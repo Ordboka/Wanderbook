@@ -1,0 +1,124 @@
+import './ui/style.css'
+import { Progress, cookieStore, parties, photos } from '@/core/progress'
+import { countries, places, type Place } from '@/core/registry'
+import { sound } from '@/engine/sound'
+import { Stage } from '@/engine/stage'
+import type { Finale } from '@/engine/party'
+import { World } from '@/engine/world'
+import { Hud, complete, score } from '@/ui/hud'
+import { Logbook } from '@/ui/logbook'
+
+const progress = new Progress(cookieStore)
+await progress.load()
+parties.load([...places.values()].filter((p) => !p.children.length && complete(progress, p)).map((p) => p.path))
+
+let here: Place | undefined
+const go = (path: string) => { location.hash = `/${path}` }
+const veil = document.querySelector<HTMLElement>('#veil')!
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+let hud: Hud | undefined
+const stage = new Stage(document.querySelector('canvas')!, document.querySelector('#labels')!, {
+  door: go,
+  covered: () => hud?.covered ?? 0,
+  panels: () => hud?.panels() ?? [],
+  compass: (degrees) => hud?.point(degrees),
+  score(path) {
+    const { sights, secrets } = score(progress, places.get(path)!, true)
+    return { short: `${sights.found + secrets.found} / ${sights.total + secrets.total}`, long: `${sights.found} of ${sights.total} sights, ${secrets.found} of ${secrets.total} secrets` }
+  },
+  refused: (message) => hud!.say(message),
+  secret({ id }) {
+    const place = here!, news = progress.add(place.path, id)
+    hud!.secret(place, id)
+    if (!news) return
+    sound.found()
+    hud!.progressed(place, 'secrets')
+  },
+  sight(id) {
+    const place = here!, news = progress.add(place.path, id)
+    sound.note(76, { voice: 'glass', vol: 0.06 })
+    hud!.sight(place, id)
+    if (news) hud!.progressed(place, 'sights')
+  },
+  read: (id) => progress.has(here!.path, id),
+  photo(id, url) {
+    // The first visit counts. Replaying a show does not replace the picture.
+    if (!photos.get(here!.path, id)) photos.set(here!.path, id, url)
+  },
+})
+const logbook = new Logbook(progress, go, (place) => party(place))
+hud = new Hud(document.querySelector('#hud')!, progress, {
+  go,
+  logbook: () => logbook.open(here!),
+  night: () => (stage.dark = !stage.dark),
+  recentre: () => stage.recentre(),
+  north: () => stage.faceNorth(),
+  closed: () => stage.leave(),
+  party: (place) => party(place),
+  skip: () => stage.endParty(),
+  aside: (pixels) => stage.aside(pixels),
+})
+progress.onChange(() => { hud!.refresh(); stage.scores() })
+
+/** The show for a complete place. It is played on its own map, so go there first if need be. */
+let invited: Place | null = null
+async function party(place: Place, other?: Finale) {
+  if (place !== here) { invited = place; return go(place.path) }
+  invited = null
+  const finale = other ?? await place.finale?.().catch((error) => void console.error(error))
+  if (place !== here || document.body.classList.contains('partying')) return
+  hud!.partying()
+  parties.mark(place.path, true)
+  stage.celebrate(finale ?? undefined, () => { if (here === place) hud!.partied(place, finale ?? undefined) })
+}
+/** After arriving: is there a show to see? Nobody who asked for less movement gets one unasked. */
+function welcome(place: Place) {
+  const due = complete(progress, place) && !parties.had(place.path) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (place === invited || due) void party(place)
+}
+
+/** Only with `npm run dev`: buttons for the shows a place can choose between. */
+async function rehearse(place: Place) {
+  const { picker } = await import('./dev/shows'), now = await place.finale?.()
+  if (here === place) await picker(place.path, now, (finale) => { stage.world!.recast(); void party(place, finale) })
+}
+
+let trip = 0
+async function travel() {
+  const place = places.get(decodeURIComponent(location.hash.replace(/^#\/?/, ''))) ?? countries[0]
+  const mine = ++trip
+  if (place !== invited) invited = null
+  if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
+  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() })))])
+  if (here && place.parent === here) await stage.enter(place.path)
+  if (mine !== trip) return
+  veil.classList.add('shut')
+  try {
+    const [[def, children]] = await Promise.all([load, wait(here ? 380 : 0)])
+    if (mine !== trip) return
+    stage.endParty() // still under way in the place we are leaving
+    here = place
+    if (import.meta.env.DEV) document.querySelector('#shows')?.remove()
+    const world = new World(place.info, def, children, sound)
+    hud!.show(place) // first, so that the stage knows how much room the list takes
+    stage.show(world, def)
+    document.title = `${place.info.name} · WorldMap`
+  } catch (error) {
+    console.error(error)
+    if (mine === trip) hud!.say(`${place.info.name} could not be loaded. Try reloading the page.`)
+  }
+  await wait(60)
+  if (mine !== trip) return
+  veil.classList.remove('shut')
+  if (here !== place) return
+  if (import.meta.env.DEV) void rehearse(place)
+  await wait(900)
+  if (mine === trip) welcome(place)
+}
+addEventListener('hashchange', travel)
+addEventListener('pointerdown', () => sound.wake(), { capture: true })
+await travel()
+if (progress.empty) hud!.say('Tap anything that looks interesting. The round markers show the big sights. The small secrets you have to find yourself.', 9)
+
+if (import.meta.env.DEV) Object.assign(window, { worldmap: { stage, progress, go, places, party: (path = here!.path) => party(places.get(path)!) } })

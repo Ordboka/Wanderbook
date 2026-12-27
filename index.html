@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#4f9fd8" />
+    <title>WorldMap</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗺️</text></svg>" />
+  </head>
+  <body>
+    <main id="stage">
+      <canvas aria-label="A 3D model of the place. Drag to turn, scroll or pinch to zoom, tap things that look interesting."></canvas>
+      <div id="labels"></div>
+    </main>
+    <div id="hud"></div>
+    <div id="veil" class="shut" aria-hidden="true"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest'
+import { Progress, decode, encode, secretKey, type Found, type ProgressStore } from '@/core/progress'
+import { countries, family, places, type Place } from '@/core/registry'
+import { complete } from '@/ui/hud'
+
+const jar = (found: Found) => [...encode(found)].map(([k, v]) => `${k}=${v}`).join('; ')
+
+describe('progress cookies', () => {
+  it('survive a round trip, next to other cookies', () => {
+    const found: Found = new Map([['norway#troll', 20000], ['norway/oslo#tiger', 20001], ['norway/oslo/sagene#saw', 20001], ['sweden/malmo#bridge', 5]])
+    expect(decode(`theme=dark; ${jar(found)}; other=1`)).toEqual(found)
+  })
+  it('shrug off damaged values', () => {
+    expect(decode('')).toEqual(new Map())
+    expect(decode('wm_norway=; wm_x=~~..--; wm_y').size).toBe(0)
+  })
+  it.each(countries.map((c) => [c.path, c] as const))('%s fits in its cookies with everything found', (_, country) => {
+    const all: Found = new Map(family(country).flatMap((p) => [...Object.keys(p.info.secrets), ...Object.keys(p.info.sights ?? {})].map((id) => [secretKey(p.path, id), 20800])))
+    const cookies = encode(all)
+    expect(cookies.size, 'browsers allow about 16 KB of cookies in all').toBeLessThanOrEqual(4)
+    for (const [name, value] of cookies) {
+      expect(name.length + value.length).toBeLessThan(3900)
+      expect(value).toMatch(/^[\w.~/-]+$/)
+    }
+    expect(decode(jar(all))).toEqual(all)
+  })
+  it('spill into a second cookie when one is full', () => {
+    const lots: Found = new Map(Array.from({ length: 900 }, (_, i) => [`norway/place${i % 60}#secret${i}`, 20800]))
+    expect(encode(lots).size).toBeGreaterThan(1)
+    expect(Math.max(...[...encode(lots).values()].map((v) => v.length))).toBeLessThan(3900)
+    expect(decode(jar(lots))).toEqual(lots)
+  })
+  it('completes a place only when everything inside it is complete', () => {
+    const p = new Progress({ load: async () => new Map(), save: async () => {} })
+    const finish = (place: Place) => { for (const id of [...Object.keys(place.info.secrets), ...Object.keys(place.info.sights ?? {})]) p.add(place.path, id) }
+    const oslo = places.get('norway/oslo')!, [last, ...rest] = oslo.children
+    finish(oslo)
+    expect(complete(p, oslo)).toBe(false)
+    rest.forEach(finish)
+    expect(complete(p, rest[0])).toBe(true)
+    expect(complete(p, oslo)).toBe(false)
+    finish(last)
+    expect(complete(p, oslo)).toBe(true)
+    expect(complete(p, countries[0])).toBe(false)
+  })
+  it('counts a secret once', () => {
+    let saves = 0
+    const store: ProgressStore = { load: async () => new Map(), save: async () => void saves++ }
+    const p = new Progress(store)
+    expect(p.add('norway', 'troll')).toBe(true)
+    expect(p.add('norway', 'troll')).toBe(false)
+    expect(saves).toBe(1)
+  })
+})

@@ -1,0 +1,142 @@
+import * as T from 'three'
+import { expect, test, vi } from 'vitest'
+
+vi.stubGlobal('matchMedia', () => ({ matches: false }))
+vi.stubGlobal('document', { body: { classList: { toggle() {} } } })
+const { Stage } = await import('../src/engine/stage')
+
+/** A stage with a camera and a mouse, but no graphics. */
+function stage(pitch = 35) {
+  const on: Record<string, (e: object) => void> = {}, view = () => ({ yaw: 20, pitch, dist: 34, target: new T.Vector3(1, 0, 2) })
+  const canvas = { clientWidth: 1000, clientHeight: 700, style: {}, setPointerCapture() {}, addEventListener: (n: string, f: (e: object) => void) => (on[n] = f), getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 700 }) }
+  const s = Object.assign(Object.create(Stage.prototype), { canvas, on: { compass() {}, covered: () => 0 }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), ray: new T.Raycaster(), goal: view(), eye: view(), home: view(), north: 0, visit: null, dive: null, margin: 0, shift: 0 })
+  const run = (frames: number) => { while (frames--) { s.move(1 / 60); s.camera.updateMatrixWorld() } }
+  const wheel = (deltaY: number, x: number, y: number) => on.wheel({ deltaY, clientX: x, clientY: y, preventDefault() {} })
+  const ground = (x: number, y: number): T.Vector3 => { s.point(x, y); return s.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Vector3()) }
+  const screen = (p: T.Vector3) => { const v = p.clone().project(s.camera); return [(v.x + 1) * 500, (1 - v.y) * 350] }
+  s.controls(); run(1)
+  return { s, on, run, wheel, ground, screen }
+}
+
+test.each([-120, 120])('the wheel (%i) keeps the spot under the mouse in place, all the way', (delta) => {
+  const { s, run, wheel, ground, screen } = stage(), spot = ground(700, 450)
+  for (let i = 0; i < 40; i++) {
+    if (i < 4) wheel(delta, 700, 450)
+    run(3)
+    const [x, y] = screen(spot)
+    expect(x).toBeCloseTo(700, 3)
+    expect(y).toBeCloseTo(450, 3)
+  }
+  expect(Math.sign(s.eye.dist - 34)).toBe(Math.sign(delta))
+})
+
+test('next to an open list the map is in the middle of what is left, and still zooms around the mouse', () => {
+  const { s, run, wheel, ground, screen } = stage()
+  s.aside(300); run(400)
+  expect(screen(s.eye.target)[0]).toBeCloseTo(650, 1)
+  expect(s.eye.dist).toBeGreaterThan(34)
+  const spot = ground(800, 450)
+  wheel(-120, 800, 450); run(100)
+  expect(screen(spot)[0]).toBeCloseTo(800, 1)
+  s.aside(0); run(600)
+  expect(screen(s.eye.target)[0]).toBeCloseTo(500, 1)
+})
+
+test('pinching keeps the spot between the fingers in place', () => {
+  const { s, on, run, ground, screen } = stage(), spot = ground(650, 420)
+  const finger = (type: string, pointerId: number, clientX: number) => on[type]({ pointerId, clientX, clientY: 420, pointerType: 'touch', buttons: 1 })
+  finger('pointerdown', 1, 600); finger('pointerdown', 2, 700)
+  for (let i = 1; i <= 50; i++) { finger('pointermove', 1, 600 - i); finger('pointermove', 2, 700 + i); run(1) }
+  run(300)
+  expect(s.eye.dist).toBeCloseTo(17, 1)
+  const [x, y] = screen(spot)
+  expect(Math.hypot(x - 650, y - 420)).toBeLessThan(5)
+})
+
+test('at the closest zoom the view stops moving', () => {
+  const { s, run, wheel } = stage()
+  for (let i = 0; i < 30; i++) wheel(-120, 700, 450)
+  const before = s.goal.target.clone()
+  wheel(-120, 200, 300); run(5)
+  expect(s.goal.target.distanceTo(before)).toBe(0)
+})
+
+test('zooming at the sky goes to the middle, and the horizon does not carry you off', () => {
+  const { s, wheel } = stage(8)
+  wheel(-120, 700, 5)
+  expect(s.goal.dist).toBeLessThan(34)
+  expect(s.goal.target.distanceTo(s.home.target)).toBe(0)
+  for (let y = 60; y < 200; y += 10) wheel(-120, 700, y)
+  expect(s.goal.target.distanceTo(s.home.target)).toBeLessThanOrEqual(13.001)
+})
+
+/** Zoom in somewhere, then watch a show there. `end()` finishes it. */
+function watching(focus: number) {
+  const it = stage(), { s, wheel, run } = it, view = () => ({ dist: s.goal.dist, at: s.goal.target.toArray() })
+  for (let i = 0; i < 5; i++) wheel(-120, 700, 450)
+  run(300)
+  const before = view()
+  let on = true
+  s.look((v: T.Vector3) => v.set(-4, 1, 3), focus, () => on)
+  run(300)
+  return { ...it, view, before, end: () => { on = false; run(300) } }
+}
+
+test('after a show the camera goes back to where it was', () => {
+  const { view, before, end } = watching(0.2)
+  expect(view()).not.toEqual(before)
+  end()
+  expect(view()).toEqual(before)
+})
+
+test('zooming or panning during a show keeps that view afterwards', () => {
+  for (const move of ['zoom', 'pan']) {
+    const { s, view, before, wheel, end } = watching(0.2)
+    move === 'zoom' ? wheel(120, 500, 350) : s.pan(60, 20)
+    const mine = view()
+    end()
+    expect(view()).toEqual(mine)
+    expect(mine).not.toEqual(before)
+  }
+})
+
+test('turning during a show keeps that angle afterwards', () => {
+  const { s, on, view, before, end } = watching(0.2)
+  const drag = (type: string, clientX: number) => on[type]({ pointerId: 1, clientX, clientY: 300, pointerType: 'mouse', buttons: 1 })
+  drag('pointerdown', 500); drag('pointermove', 600); drag('pointercancel', 600)
+  const { yaw } = s.goal
+  expect(yaw).not.toBe(20)
+  end()
+  expect(s.goal.yaw).toBe(yaw)
+  expect(view()).toEqual(before)
+})
+
+test('a show that needs room gets it, however close the visitor was', () => {
+  const { s, before } = watching(0.8)
+  expect(before.dist).toBeLessThan(34 * 0.8)
+  expect(s.goal.dist).toBeGreaterThanOrEqual(34 * 0.8)
+  expect(s.goal.dist).toBeLessThanOrEqual(34)
+})
+
+test.each([[0.12, 35], [0.3, 35], [0.3, 75], [0.6, 20]])('a show (focus %f, pitch %i) is in the middle of what the card leaves free', (focus, pitch) => {
+  const { s, run, screen } = stage(pitch), spot = new T.Vector3(-4, 1, 3)
+  let card = 0
+  s.on.covered = () => card
+  s.look((v: T.Vector3) => v.copy(spot), focus, () => true)
+  let dist = 0
+  for (card of [0, 210, 400]) {
+    run(400)
+    const [x, y] = screen(spot)
+    expect(x).toBeCloseTo(500, 0)
+    expect(y).toBeLessThanOrEqual((700 - card) / 2 + 1)
+    expect(y).toBeGreaterThan((700 - card) / 2 - 0.04 * 700)
+    expect(s.eye.dist).toBeGreaterThanOrEqual(dist - 1e-6) // a bigger card never brings the camera closer
+    dist = s.eye.dist
+  }
+})
+
+test('zooming in during a close-up does not jump out', () => {
+  const { s, wheel } = watching(0.15), was = s.goal.dist
+  wheel(-120, 500, 350)
+  expect(s.goal.dist).toBeLessThanOrEqual(was)
+})

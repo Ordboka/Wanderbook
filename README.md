@@ -1,0 +1,51 @@
+# WorldMap
+
+Small 3D dioramas of real places, each hiding a few secrets about what makes it special. Round markers show the big sights, the small secrets you have to find yourself, and the logbook counts both. Underlined names explain themselves.
+
+```
+npm install
+npm run dev        # http://localhost:5173
+npm run check      # types + tests
+npm run build      # static site in dist/
+```
+
+## How it fits together
+
+The folder tree is the map. There is no list of places to edit anywhere.
+
+```
+src/locations/norway/              #/norway
+  location.ts    facts, secrets, clues
+  scene.ts       the 3D diorama, loaded when somebody visits
+  oslo/                            #/norway/oslo
+    location.ts  scene.ts
+    landmark.ts  the little model that stands on Norway's map
+    finale.ts    the show when everything in it is found (optional)
+    sagene/                        #/norway/oslo/sagene
+```
+
+| Folder | What it does |
+| --- | --- |
+| `src/locations` | One folder per place. Contributors work here. |
+| `src/core` | Types, the place tree, saved progress. No 3D. |
+| `src/engine` | Building kit, camera, taps, sound, sparks. |
+| `src/ui` | Header, cards, logbook. |
+
+Want to add a place? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Saved progress
+
+Finds are kept in cookies per country (`wm_norway`, then `wm_norway.2` and so on when one is full), renewed on every visit. Safari deletes cookies set by scripts after 7 days without a visit. Which places have had their show is kept in `localStorage` too (`wm_parties`). Logbook photos are too big for cookies and live in `localStorage`; without them the logbook shows the icon instead.
+
+To move to accounts and a database, write another `ProgressStore` (`load` and `save`, in `src/core/progress.ts`) and pass it to `new Progress(...)` in `src/main.ts`. Nothing else knows where progress lives.
+
+Place paths and secret ids are the saved keys. Renaming one makes people lose that find.
+
+## Terrain
+
+Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`).
+
+- Coastline: [Natural Earth](https://www.naturalearthdata.com/), public domain
+- Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), by Mapzen/Tilezen. [Data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+
+Many coastlines, rivers, streets and building positions in the places were traced from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL. They are simplified and squeezed: fun to explore, not for navigation.

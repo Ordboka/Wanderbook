@@ -1,0 +1,538 @@
+// The screen side of things: renderer, light, sky, camera, taps, labels and photos.
+import * as T from 'three'
+import type { SceneDef } from '@/core/types'
+import { DOT, arrange, offset, type Box } from './labels'
+import { TAU, dice, lerp, part, ramp, smooth } from './ease'
+import { clock } from './kit'
+import type { Finale, Light } from './party'
+import { sound } from './sound'
+import { clearest, parts, type Angle, type Plan } from './view'
+import type { Running, Show, World } from './world'
+
+const DAY = { sky: ['#4f9fd8', '#dff1f2'], sun: '#fff0d2', sunPower: 3.1, sky2: '#d5ebff', ground: '#cdb795', fill: 1.9 }
+const NIGHT = { sky: ['#0b1030', '#34406f'], sun: '#a9c0ff', sunPower: 1.25, sky2: '#7f93dd', ground: '#4b4468', fill: 1.75 }
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+
+export interface StageEvents {
+  secret(run: Running): void
+  refused(message: string): void
+  door(path: string): void
+  sight(id: string): void
+  /** Has the visitor read about this sight? */
+  read(id: string): boolean
+  photo(id: string, url: string): void
+  /** How many pixels at the bottom of the screen are behind a card. */
+  covered(): number
+  /** Everything that lies on top of the map right now: the list, the buttons, a message. Labels go around it. */
+  panels(): Box[]
+  /** Where the compass needle points: degrees clockwise from straight up. */
+  compass(degrees: number): void
+  /** What a door's label says about the place behind it: "5 / 13", and the whole story when hovered. */
+  score(path: string): { short: string; long: string }
+}
+
+export class Stage {
+  readonly renderer: T.WebGLRenderer
+  readonly camera = new T.PerspectiveCamera(32, 1, 0.5, 260)
+  readonly scene = new T.Scene()
+  world?: World
+  dark = false
+  private night = 0
+  private sun = new T.DirectionalLight()
+  private fill = new T.HemisphereLight()
+  private back: T.ShaderMaterial
+  private stars: T.Points<T.BufferGeometry, T.PointsMaterial>
+  private clouds = new T.Group()
+  private sky = { day: DAY.sky, night: NIGHT.sky }
+  private last = 0
+  /** Pixels on the left behind a panel. `margin` is where it is heading, `shift` is where it is. */
+  private margin = 0
+  private shift = 0
+  private panels: Box[] = []
+  private north = 0
+  private ray = new T.Raycaster()
+  private tags: Tag[] = []
+  private ticks = 0
+
+  // The camera circles `target`. `goal` is where it is heading; `eye` is where it is.
+  private goal = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
+  private eye = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
+  private home = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
+  /** A closer look at something, for as long as `on()` says. Then the camera goes back to `from`, unless the visitor zoomed or panned meanwhile.
+   *  `plan` is what there is to see, until an angle is chosen from which nothing is in the way. */
+  private visit: { spot(v: T.Vector3): void; closer: number; on(): boolean; plan?: Plan; seated?: boolean; from: View } | null = null
+  private reading: string | null = null
+  /** Called when the show for a complete place is over, or skipped. */
+  private partyOver: (() => void) | null = null
+  private eve = 0 // how dark it was when the show began
+  private dive: { at: T.Vector3; done: () => void; since: number } | null = null
+
+  constructor(private canvas: HTMLCanvasElement, private labels: HTMLElement, private on: StageEvents) {
+    this.renderer = new T.WebGLRenderer({ canvas, antialias: true })
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    this.renderer.toneMapping = T.NeutralToneMapping
+    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.type = T.PCFShadowMap
+
+    this.sun.castShadow = true
+    this.sun.position.set(-14, 26, 12)
+    this.sun.shadow.mapSize.set(2048, 2048)
+    Object.assign(this.sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 })
+    this.sun.shadow.bias = -0.0006
+    this.sun.shadow.normalBias = 0.03
+    this.scene.add(this.sun, this.fill)
+
+    this.back = new T.ShaderMaterial({
+      depthTest: false, depthWrite: false,
+      uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() } },
+      vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}',
+      fragmentShader: 'varying vec2 v;uniform vec3 a,b;void main(){float d=distance(v,vec2(.5,.35));gl_FragColor=vec4(mix(b,a,smoothstep(.1,.95,v.y*.65+d*.5)),1.);\n#include <colorspace_fragment>\n}',
+    })
+    const quad = new T.Mesh(new T.PlaneGeometry(2, 2), this.back)
+    quad.frustumCulled = false
+    quad.renderOrder = -10
+    this.scene.add(quad)
+
+    const dots: number[] = []
+    for (let i = 0; i < 900; i++) { const y = dice(i, 1) * 2 - 1, a = dice(i, 2) * TAU, r = Math.sqrt(1 - y * y); dots.push(Math.cos(a) * r * 120, y * 120, Math.sin(a) * r * 120) }
+    this.stars = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(dots, 3)), new T.PointsMaterial({ color: '#fff3d4', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false }))
+    this.scene.add(this.stars, this.clouds)
+    const puff = new T.IcosahedronGeometry(1, 2), white = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1 })
+    for (let i = 0; i < 11; i++) {
+      const g = new T.Group(), a = (i / 11) * TAU, r = 19 + 9 * dice(i, 5)
+      g.position.set(Math.cos(a) * r, -7 - 7 * dice(i, 6), Math.sin(a) * r)
+      for (let k = 0; k < 8; k++) { const m = new T.Mesh(puff, white), s = 1.7 - Math.abs(k - 3.5) * 0.3; m.scale.set(s, s * 0.6, s); m.position.set((k - 3.5) * 0.8, 0.5 * dice(k, i), 2.2 * (dice(i, k) - 0.5)); g.add(m) }
+      g.rotation.y = -a + Math.PI / 2
+      this.clouds.add(g)
+    }
+
+    this.controls()
+    new ResizeObserver(() => this.resize()).observe(canvas.parentElement!)
+    this.resize()
+    this.renderer.setAnimationLoop((now) => this.frame(now))
+  }
+
+  show(world: World, { view = {}, sky = {}, north = 0 }: Omit<SceneDef, 'build'> = {}) {
+    this.north = north
+    this.endParty()
+    if (this.world) { this.scene.remove(this.world.root); this.world.dispose() }
+    this.world = world
+    this.visit = this.dive = null
+    // Shadows and clouds make room for big islands.
+    const reach = Math.max(20, world.kit.land.reach + 1), box = this.sun.shadow.camera
+    Object.assign(box, { left: -reach, right: reach, top: reach, bottom: -reach, far: 50 + reach })
+    box.updateProjectionMatrix()
+    this.sun.position.set(-14, 26, 12).multiplyScalar(reach / 20)
+    this.clouds.scale.setScalar(Math.max(1, reach / 20))
+    this.sky = { day: sky.day ?? DAY.sky, night: sky.night ?? NIGHT.sky }
+    this.scene.add(world.root)
+    world.root.updateMatrixWorld(true)
+    parts(world)
+    if (this.camera.aspect < 0.8) view = { ...view, ...view.portrait }
+    this.home = { yaw: view.yaw ?? 0, pitch: view.pitch ?? 36, dist: (view.distance ?? 36) * this.fit(), target: new T.Vector3(...(view.target ?? [0, 0, 0])) }
+    this.goal = { ...this.home, target: this.home.target.clone() }
+    this.eye = { ...this.home, dist: this.home.dist * (calm.matches ? 1 : 1.35), yaw: this.home.yaw - (calm.matches ? 0 : 25), target: this.home.target.clone() }
+    this.reading = null
+    this.labels.replaceChildren()
+    this.tags = world.doors.map((d) => {
+      const el = document.createElement('button')
+      el.className = 'tag'
+      el.innerHTML = '<b></b><i></i>'
+      el.querySelector('b')!.textContent = d.info.name
+      el.onclick = () => this.on.door(d.path)
+      this.labels.append(el)
+      return { el, at: d.group.position.clone().add(new T.Vector3(0, d.top + 0.25, 0)), w: 0, side: 0 }
+    })
+    for (const s of world.sights) {
+      const el = document.createElement('button')
+      el.className = 'pin'
+      el.setAttribute('aria-label', `About ${s.info.name}`)
+      el.dataset.name = s.info.name
+      el.onclick = () => this.study(s.id)
+      this.labels.append(el)
+      this.tags.push({ el, at: s.at.clone().add(new T.Vector3(0, 0.2, 0)), on: s.on, sight: s.id, w: 26, side: 0 })
+    }
+    this.ticks = 0
+    this.scores()
+  }
+  scores() {
+    this.world?.doors.forEach((d, i) => {
+      const { short, long } = this.on.score(d.path), el = this.tags[i].el
+      el.querySelector('i')!.textContent = short
+      el.title = long
+    })
+    for (const tag of this.tags) if (!tag.sight) tag.w = 0 // the numbers changed, so measure again
+    for (const { el, sight } of this.tags) if (sight) el.classList.toggle('read', this.on.read(sight))
+  }
+  /** Everything here is found: the big show. `done` is called when it has ended, also when it is skipped. */
+  celebrate(finale: Finale | undefined, done: () => void) {
+    const world = this.world
+    if (!world) return
+    this.endParty()
+    world.rest()
+    this.visit = this.dive = null
+    this.reading = null
+    const party = world.celebrate(finale)
+    this.partyOver = done
+    this.eve = this.night
+    this.direct()
+    party.start()
+  }
+  /** Also skips what is left of it. */
+  endParty() {
+    const done = this.partyOver
+    if (!done) return
+    this.partyOver = null
+    if (!this.world!.party!.over) { sound.stop(); this.world!.party!.stop(); this.world!.rest() }
+    this.recentre()
+    this.eye.yaw -= Math.round((this.eye.yaw - this.goal.yaw) / 360) * 360 // no unwinding after a walk around the island
+    done()
+  }
+  /** The camera for a show: low, with half the picture for the sky. Drag, and it is yours. */
+  private direct() {
+    const party = this.world!.party!, { screen, shot } = party, reach = Math.max(8, this.world!.kit.land.reach), fit = this.fit(0)
+    const dist = Math.max((this.home.dist / this.fit()) * fit, reach * 2.5 * fit), half = dist * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD), up = Math.min(half * 0.5, reach * 0.5)
+    screen.yaw = this.eye.yaw * T.MathUtils.DEG2RAD
+    if (!party.free) screen.yaw = (this.home.yaw + shot.turn) * T.MathUtils.DEG2RAD
+    screen.w = half * this.camera.aspect
+    screen.h = up + half * 0.9
+    screen.x = this.home.target.x
+    screen.z = this.home.target.z
+    if (party.free || calm.matches) return
+    this.goal.yaw = this.home.yaw + shot.turn
+    this.goal.pitch = shot.pitch
+    this.goal.dist = dist * shot.near
+    this.goal.target.set(screen.x, up, screen.z)
+    if (shot.target) this.goal.target.lerp(shot.target, shot.close)
+  }
+  recentre() {
+    this.dive?.done()
+    this.dive = null
+    this.visit = null
+    this.goal = { ...this.home, target: this.home.target.clone() }
+  }
+  /** Turn the map so that north is up. */
+  faceNorth() {
+    const to = -this.north
+    this.goal.yaw = to + Math.round((this.goal.yaw - to) / 360) * 360
+    this.turned()
+  }
+  /** Fly down to a door, then call back. */
+  enter(path: string) {
+    const door = this.world?.doors.find((d) => d.path === path)
+    if (!door || calm.matches) return Promise.resolve()
+    return new Promise<void>((done) => (this.dive = { at: door.group.position.clone(), done, since: performance.now() }))
+  }
+
+  /** How to show a close-up in the part of the screen that no card covers: how far to step back, and how far up to move it (as a part of the screen's height). */
+  private frameUp(closer: number) {
+    const hidden = Math.min(0.6, this.on.covered() / this.canvas.clientHeight)
+    // A touch above the middle: a show that sinks behind the card is worse than one that sits a little high.
+    // A tall screen already stands further back, so there the show fits above the card anyway.
+    const back = T.MathUtils.clamp(Math.sqrt(1 / (1 - hidden)) / this.fit(), ROOMY, 1.5)
+    return { back: Math.max(1, Math.min(back, 1 / closer)), up: Math.min(hidden, hidden / 2 + 0.035) }
+  }
+  /** Portrait screens need to stand further back. */
+  private fit(margin = this.margin) { return Math.max(1, 1.38 / (this.camera.aspect * (1 - margin / (this.canvas.clientWidth || Infinity)))) ** 0.85 }
+  /** Keep this many pixels on the left free: the map moves over, and steps back if it has to. */
+  aside(pixels: number) {
+    if (pixels !== this.margin) this.refit(() => (this.margin = pixels))
+  }
+  private resize() {
+    const { clientWidth: w, clientHeight: h } = this.canvas.parentElement!
+    if (!w || !h) return
+    this.refit(() => {
+      this.renderer.setSize(w, h, false)
+      this.camera.aspect = w / h
+      this.slide()
+    })
+  }
+  private slide() {
+    const { clientWidth: w, clientHeight: h } = this.canvas
+    this.camera.setViewOffset(w, h, -this.shift / 2, 0, w, h)
+  }
+  private refit(change: () => void) {
+    const before = this.fit()
+    change()
+    const k = this.fit() / before
+    this.home.dist *= k
+    this.goal.dist *= k
+  }
+
+  private controls() {
+    const c = this.canvas, held = new Map<number, { x: number; y: number }>()
+    let moved = 0, spread = 0
+    const gap = () => { const [a, b] = [...held.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
+    c.addEventListener('pointerdown', (e) => {
+      c.setPointerCapture(e.pointerId)
+      if (!held.size) moved = 0
+      held.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (held.size === 2) { spread = gap(); moved = 99 }
+    })
+    c.addEventListener('pointermove', (e) => {
+      const was = held.get(e.pointerId)
+      if (!was) { if (e.pointerType === 'mouse') c.style.cursor = (({ door, sight } = this.hit(e.clientX, e.clientY, true) ?? {}) => door || sight)() ? 'pointer' : 'grab'; return }
+      const dx = e.clientX - was.x, dy = e.clientY - was.y
+      held.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      moved += Math.abs(dx) + Math.abs(dy)
+      if (moved < 7) return
+      this.steer()
+      if (held.size === 2) { const now = gap(), [a, b] = [...held.values()]; this.zoom(spread / now, (a.x + b.x) / 2, (a.y + b.y) / 2); spread = now; this.pan(dx / 2, dy / 2) }
+      else if (e.shiftKey || e.buttons === 2) this.pan(dx, dy)
+      else { this.goal.yaw -= dx * 0.3; this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + dy * 0.22, 8, 82); this.turned() }
+    })
+    const up = (e: PointerEvent) => {
+      const was = held.delete(e.pointerId)
+      if (was && e.type === 'pointerup' && moved < 7 && !held.size) this.tap(e.clientX, e.clientY)
+    }
+    c.addEventListener('pointerup', up)
+    c.addEventListener('pointercancel', up)
+    c.addEventListener('contextmenu', (e) => e.preventDefault())
+    c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(T.MathUtils.clamp(e.deltaY, -120, 120) * 0.0014), e.clientX, e.clientY) }, { passive: false })
+  }
+  /** The visitor chose this angle, so it also stays after the show. */
+  private turned() {
+    if (!this.visit) return
+    this.visit.plan = undefined
+    this.visit.from.yaw = this.goal.yaw
+    this.visit.from.pitch = this.goal.pitch
+  }
+  /** From now on the visitor holds the camera, not the show. */
+  private steer() { if (this.partyOver) this.world!.party!.free = true }
+  /** Zoom by `k`, keeping whatever is under (x, y) on the screen where it is. */
+  private zoom(k: number, x: number, y: number) {
+    this.steer()
+    this.visit = null
+    const g = this.goal, was = g.dist
+    // A show may have brought the camera closer than this limit. Stay there, rather than jump back out.
+    g.dist = T.MathUtils.clamp(was * k, Math.min(this.home.dist * 0.25, 10 * this.fit(), was), this.home.dist * 1.35)
+    // Shrink the view around the spot where the finger's ray meets the ground. Pointing at the sky zooms to the middle.
+    this.point(x, y)
+    const spot = this.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -g.target.y), new T.Vector3())
+    if (!spot) return
+    // Near the horizon the ground is very far away, so don't race off towards it.
+    g.target.addScaledVector(spot.sub(g.target).clampLength(0, this.reach()), 1 - g.dist / was)
+    this.stay()
+  }
+  private pan(dx: number, dy: number) {
+    this.visit = null
+    const k = (this.eye.dist * 0.57) / this.canvas.clientHeight, a = this.eye.yaw * T.MathUtils.DEG2RAD, t = this.goal.target
+    t.x -= (dx * Math.cos(a) + dy * Math.sin(a)) * k
+    t.z -= (dy * Math.cos(a) - dx * Math.sin(a)) * k
+    this.stay()
+  }
+  private reach() { return Math.max(13, (this.world?.kit.land.reach ?? 0) * 0.85) }
+  /** Don't let the camera wander off the island. */
+  private stay() {
+    const t = this.goal.target
+    t.sub(this.home.target).clampLength(0, this.reach()).add(this.home.target)
+  }
+  /** Aim the ray at a spot on the screen. */
+  private point(x: number, y: number) {
+    const box = this.canvas.getBoundingClientRect()
+    this.ray.setFromCamera(new T.Vector2(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2), this.camera)
+  }
+
+  /** What is under the finger? Fingers are fat, so look around it too, unless `exact`. */
+  hit(x: number, y: number, exact = false): { door?: string; secret?: string; sight?: string } | null {
+    if (!this.world) return null
+    const points: [number, number][] = [[0, 0]]
+    if (!exact) for (const r of [8, 16]) for (let i = 0; i < 8; i++) points.push([Math.cos((i * TAU) / 8) * r, Math.sin((i * TAU) / 8) * r])
+    let sight: string | undefined
+    for (const [u, v] of points) {
+      this.point(x + u, y + v)
+      const first = this.ray.intersectObject(this.world.root, true).find((h) => shown(h.object) && !(h.object instanceof T.Sprite) && h.object !== this.world!.sparks.mesh && !h.object.userData.ghost)
+      for (let o = first?.object ?? null; o; o = o.parent) {
+        if (o.userData.secret || o.userData.door) return o.userData
+        if (u === 0 && v === 0) sight ??= o.userData.sight
+      }
+      // Scenery is baked together, so a sight is an area: did the finger land inside it?
+      if (first && u === 0 && v === 0) sight ??= this.world.sights.find((s) => !s.on && Math.abs(first.point.x - s.at.x) < s.size[0] / 2 && Math.abs(first.point.z - s.at.z) < s.size[1] / 2)?.id
+    }
+    return sight ? { sight } : null
+  }
+  private tap(x: number, y: number) {
+    if (this.partyOver) return
+    const o = this.hit(x, y)
+    if (!o || this.dive) return
+    if (o.door) return this.on.door(o.door)
+    if (o.secret) return this.play(o.secret)
+    this.study(o.sight!)
+  }
+  private look(spot: (v: T.Vector3) => void, closer: number, on: () => boolean, plan?: Plan) {
+    const { yaw, pitch, dist, target } = this.goal
+    if (closer < 1) this.visit = { spot, closer, on, plan, from: this.visit?.from ?? { yaw, pitch, dist, target: target.clone() } }
+  }
+  /** Read about a sight. The camera stays with it until leave(). */
+  study(id: string) {
+    const s = this.world?.sights.find((s) => s.id === id)
+    if (!s || this.dive) return
+    this.reading = id
+    const run = this.world!.perform(id), act = this.world!.acts.get(id), on = () => this.reading === id || (!!run && this.world!.running.includes(run))
+    const still = (v: T.Vector3) => { v.copy(s.at); if (s.on) s.on.localToWorld(v); v.y *= 0.6 }
+    this.look(act?.show.look ? (v) => aim(v, act.show, act.target) : still, act?.show.focus ?? 0.62, on, this.world!.running.find((r) => r.id === id))
+    this.on.sight(id)
+  }
+  leave() { this.reading = null }
+  play(id: string) {
+    const world = this.world!, busy = world.running.length, no = world.start(id)
+    if (no) return this.on.refused(no)
+    if (world.running.length === busy) return
+    const run = world.running.at(-1)!
+    this.reading = null
+    this.look((v) => aim(v, run.show, run.target), run.show.focus ?? 0.6, () => world.running.includes(run), run)
+    this.on.secret(run)
+  }
+
+  private frame(now: number) {
+    const real = Math.min(0.25, (now - this.last) / 1000 || 0.016), dt = Math.min(0.05, real)
+    this.last = now
+    clock.time.value += dt
+    const world = this.world
+    this.night = T.MathUtils.clamp(this.night + ((this.dark ? 1 : 0) - this.night > 0 ? dt : -dt) / 1.4, 0, 1)
+    // A show brings its own night, and hands over to the real time of day afterwards.
+    const party = this.partyOver ? world!.party! : null
+    if (party) this.night = lerp(this.eve, party.light.night ?? this.eve, ramp(party.t, 0, 1.2))
+    const k = smooth(this.night)
+    clock.night.value = k
+    this.light(k, dt, party?.light)
+    if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt) }
+    this.renderer.render(this.scene, this.camera)
+    if (world) { this.snap(world); this.place() }
+  }
+
+  private light(k: number, dt: number, { sky, sun, much = 0, dim = 1 }: Light = {}) {
+    const mix = (a: string, b: string, into: T.Color) => into.set(a).lerp(tone.set(b), k)
+    mix(DAY.sun, NIGHT.sun, this.sun.color)
+    this.sun.intensity = lerp(DAY.sunPower, NIGHT.sunPower, k)
+    mix(DAY.sky2, NIGHT.sky2, this.fill.color)
+    mix(DAY.ground, NIGHT.ground, this.fill.groundColor)
+    this.fill.intensity = lerp(DAY.fill, NIGHT.fill, k)
+    mix(this.sky.day[0], this.sky.night[0], this.back.uniforms.a.value)
+    mix(this.sky.day[1], this.sky.night[1], this.back.uniforms.b.value)
+    if (much) {
+      if (sun) this.sun.color.lerp(tone.set(sun), much)
+      if (sky) { this.back.uniforms.a.value.lerp(tone.set(sky[0]), much); this.back.uniforms.b.value.lerp(tone.set(sky[1]), much) }
+      this.sun.intensity *= lerp(1, dim, much)
+      this.fill.intensity *= lerp(1, (1 + dim) / 2, much)
+    }
+    this.stars.material.opacity = ramp(k, 0.4, 1) * 0.85
+    this.stars.visible = k > 0.4
+    this.clouds.rotation.y += dt * 0.006
+  }
+
+  /** Where to look and from how far for a close-up of `spot`, from the angle of `g`. */
+  private closeUp(g: View, spot: T.Vector3, closer: number, { back, up } = this.frameUp(closer)) {
+    const a = g.yaw * T.MathUtils.DEG2RAD, b = g.pitch * T.MathUtils.DEG2RAD
+    g.target.lerpVectors(this.home.target, spot, Math.min(1, (1 - closer) * 3))
+    g.dist = this.home.dist * closer * back // even from closer by: the whole show has to fit
+    // Aim below the show, along the screen, so that it ends up around the middle of what is left above the card.
+    const down = up * 2 * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD) * g.dist
+    g.target.x += Math.sin(a) * Math.sin(b) * down
+    g.target.y -= Math.cos(b) * down
+    g.target.z += Math.cos(a) * Math.sin(b) * down
+    return g
+  }
+  /** The nearest angle from which nothing is in the way of the current visit. */
+  private clear(plan: Plan) {
+    const { spot, closer } = this.visit!, room = this.frameUp(closer), reach = this.home.dist * closer * room.back * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD)
+    return clearest(this.world!, plan, this.goal, () => {
+      const about = new T.Vector3()
+      spot(about)
+      return { about, reach, eye: (angle) => eyeAt(this.closeUp({ ...angle, dist: 0, target: new T.Vector3() }, about, closer, room), new T.Vector3()) }
+    })
+  }
+  private move(dt: number) {
+    if (this.visit) {
+      const { on, from } = this.visit
+      if (on()) {
+        // Not in the first frame: only after that it is known how much room the card leaves.
+        if (this.visit.plan && this.visit.seated) { const { plan } = this.visit; this.visit.plan = undefined; const { yaw, pitch } = this.clear(plan); Object.assign(this.goal, { yaw, pitch }) }
+        this.visit.seated = true
+        this.visit.spot(spotV)
+        this.closeUp(this.goal, spotV, this.visit.closer)
+      } else { this.goal.target.copy(from.target); Object.assign(this.goal, { yaw: from.yaw, pitch: from.pitch, dist: from.dist }); this.visit = null }
+    }
+    if (this.dive) {
+      const k = part((performance.now() - this.dive.since) / 1000, 0, 0.9) // real time, so a slow device is not kept waiting
+      this.goal.target.lerp(this.dive.at, k)
+      this.goal.dist = lerp(this.goal.dist, 5, k * 0.25)
+      if (k === 1) { const { done } = this.dive; this.dive = null; done() }
+    }
+    document.body.classList.toggle('watching', !!this.visit)
+    const f = calm.matches ? 1 : 1 - Math.exp(-dt * (this.dive ? 7 : 4.5)), e = this.eye, g = this.goal
+    e.yaw += (g.yaw - e.yaw) * f
+    e.pitch += (g.pitch - e.pitch) * f
+    e.dist += (g.dist - e.dist) * f
+    e.target.lerp(g.target, f)
+    eyeAt(e, this.camera.position)
+    this.camera.lookAt(e.target)
+    const margin = this.visit || this.partyOver ? 0 : this.margin // the panel fades during a close-up
+    if (this.shift !== margin) {
+      this.shift = Math.abs(margin - this.shift) < 0.5 ? margin : lerp(this.shift, margin, f)
+      this.slide()
+    }
+    this.on.compass(e.yaw + this.north)
+  }
+
+  /** Keep the labels by their doors, and out of each other's way. One that fits nowhere shrinks to a dot until you zoom in. */
+  private place() {
+    const { clientWidth: w, clientHeight: h } = this.canvas, spots = this.tags.map(({ at, on }) => {
+      spotV.copy(at)
+      if (on) on.localToWorld(spotV)
+      spotV.project(this.camera)
+      return { x: ((spotV.x + 1) / 2) * w, y: ((1 - spotV.y) / 2) * h, z: spotV.z }
+    })
+    const spot = (tag: Tag, i: number) => ({ x: spots[i].x, y: spots[i].y, w: tag.w, side: tag.side, sight: !!tag.sight })
+    if (this.ticks++ % 8 === 0) {
+      this.panels = this.on.panels()
+      for (const tag of this.tags) if (!tag.w) { tag.el.classList.remove('dot'); tag.w = tag.el.offsetWidth }
+      arrange(this.tags.map(spot), this.panels, w).forEach((side, i) => {
+        const tag = this.tags[i]
+        if (tag.sight) return
+        tag.side = side
+        tag.el.classList.toggle('dot', side === DOT)
+        tag.el.classList.toggle('beside', side > 0 && side < DOT)
+      })
+    }
+    this.tags.forEach((tag, i) => {
+      const { x, y, z } = spots[i], at = offset(spot(tag, i), this.panels), { style } = tag.el
+      style.visibility = at ? '' : 'hidden'
+      if (at) style.transform = `translate(-50%,-100%) translate(${x + at[0]}px,${y + at[1]}px)`
+      style.zIndex = String(Math.round((1 - z) * 1e5))
+    })
+  }
+
+  /** A picture for the logbook, taken straight after a frame is drawn. */
+  private snap(world: World) {
+    for (const run of world.running) {
+      if (run.photographed || run.t < (run.show.photo ?? run.show.seconds * 0.45)) continue
+      run.photographed = true
+      const src = this.renderer.domElement, at = centre(run.target).project(this.camera)
+      const h = src.height * (this.visit ? 0.56 / this.frameUp(this.visit.closer).back : 0.56), // the logbook wants it as close as the scene asked for
+        w = Math.min(src.width, h * 1.25), H = w / 1.25
+      const x = T.MathUtils.clamp(((at.x + 1) / 2) * src.width - w / 2, 0, src.width - w), y = T.MathUtils.clamp(((1 - at.y) / 2) * src.height - H / 2, 0, src.height - H)
+      const a = document.createElement('canvas')
+      a.width = 250
+      a.height = 200
+      a.getContext('2d')!.drawImage(src, x, y, w, H, 0, 0, 250, 200)
+      this.on.photo(run.id, a.toDataURL('image/webp', 0.72))
+    }
+  }
+}
+interface View extends Angle { dist: number; target: T.Vector3 }
+interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; w: number; side: number }
+/** Close-ups stand at least this much further back than `focus` says, so that you see where you are. */
+const ROOMY = 1.1
+function aim(v: T.Vector3, { look }: Show, target: T.Object3D) {
+  v.setFromMatrixPosition((look instanceof T.Object3D ? look : target).matrixWorld)
+  if (Array.isArray(look)) target.localToWorld(v.set(...look))
+  else if (!look && v.length() < 0.01) v.copy(centre(target))
+}
+/** Where a camera hangs that circles `target`. */
+function eyeAt({ yaw, pitch, dist, target }: View, into: T.Vector3) {
+  return into.setFromSphericalCoords(dist, (90 - pitch) * T.MathUtils.DEG2RAD, yaw * T.MathUtils.DEG2RAD).add(target)
+}
+const tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()
+const centre = (o: T.Object3D) => { bounds.setFromObject(o); return bounds.isEmpty() ? new T.Vector3().setFromMatrixPosition(o.matrixWorld) : bounds.getCenter(new T.Vector3()) }
+const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))
