@@ -1,0 +1,1 @@
+import{n,t}from"./animals-D8B33zwU.js";var e=(e,r)=>{r.rotation.y=.12;let i=e.group(r,-.24,0,-.04);i.scale.setScalar(1.15),t(e,i,!1),e.ball(r,`#ffffff`,.16,-.25,0,0,.05);let{g:a}=n(e,r,.2,.01,.14,{size:.82,still:!0});a.rotation.y=-.5};export{e as default};

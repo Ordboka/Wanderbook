@@ -1,0 +1,1 @@
+var e=(e,t)=>{let n=e.group(t);n.rotation.y=-.26,e.box(n,`#b0543c`,.95,.72,.5,0,0,-.1),e.box(n,`#5f4a48`,1,.07,.55,0,.72,-.1);for(let t=0;t<3;t++)for(let r=0;r<5;r++)e.box(n,(r+t)%3?e.window:e.windowOff,.09,.12,.52,-.34+r*.17,.1+t*.21,-.1);e.disk(n,`#b0543c`,.09,1.25,-.6,0,-.1,.06);let r=e.ring(n,`#8a6a4c`,.2,.035,.62,.2,.1);r.rotation.y=-.3};export{e as default};

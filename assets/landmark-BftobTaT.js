@@ -1,0 +1,1 @@
+var e=(e,t)=>{t.rotation.y=-.72,e.box(t,`#a88560`,1.15,.06,.6,0,0,.06),[`#b8402f`,`#e2a63c`,`#f3ead6`,`#b8402f`].forEach((n,r)=>e.house(t,n,-.4+r*.27,0,{w:.25,d:.36,h:.36,y:.05,pitch:.75,floors:2,chimney:!1,door:!1}))};export{e as default};

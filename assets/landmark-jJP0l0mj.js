@@ -1,0 +1,1 @@
+import{t}from"./crab-BiMh6-6N.js";var e=(e,n)=>{e.disk(n,`#7b828c`,.44,.13,0,0,0,.36,9),e.disk(n,`#f6fafc`,.38,.05,0,.12,0,.32,9);let r=e.group(n,0,.17,0);r.rotation.y=.15,r.scale.setScalar(.4);let{claws:i}=t(e,r,!0);for(let t of i)t.rotation.x=-.9};export{e as default};

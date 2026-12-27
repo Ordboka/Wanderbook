@@ -1,0 +1,1 @@
+import{t}from"./church-Cmti2Lv-.js";var e=(e,n)=>{e.disk(n,`#7d8a80`,.5,.45,0,-.1,0,.45,9),e.disk(n,`#8fc068`,.46,.06,0,.33,0,.42,14);let r=e.group(n,0,.38,.06);r.scale.setScalar(.29),r.rotation.y=.65,t(e,r,{wall:`#5a3a29`,roof:`#2f211c`,ridge:`#8f6040`})};export{e as default};

@@ -1,0 +1,1 @@
+import{t}from"./villa-Cg34tZak.js";var e=(e,n)=>{e.disk(n,`#79a85c`,.62,.1,0,0,0,.55),e.disk(n,`#86b568`,.52,.14,0,0,0,.47);let r=e.group(n,0,.14,0);r.scale.setScalar(.5),r.rotation.y=-Math.PI/2,t(e,r)};export{e as default};

@@ -1,0 +1,1 @@
+import{t}from"./church-BLcu--v0.js";var e=(e,n)=>{n.scale.setScalar(1.25),e.disk(n,`#86b767`,.62,.16,0,0,0,.5);let r=e.group(n,.04,.15,-.08);r.scale.setScalar(.36),t(e,r,!1),e.house(n,`#c8553d`,-.24,.32,{w:.24,d:.24,h:.17,y:.13,turn:.35,roof:`#6a4a40`}),e.tree(n,.36,.28,.38,.13)};export{e as default};

@@ -1,0 +1,1 @@
+import{n}from"./ship-BxdyfZz0.js";var t=(t,e)=>{let r=t.group(e,0,.03,0);r.rotation.y=-.25,n(t,r,1.25,{thick:1.6,curl:1.45}),t.rod(r,`#6b4a35`,[0,.1,0],[0,1,0],.024);for(let n=0;n<5;n++)t.box(r,n%2?`#fff6e4`:`#c5392c`,.125,.46,.03,-.25+n*.125,.46,.03);t.rod(r,`#6b4a35`,[-.35,.94,.02],[.35,.94,.02],.02)};export{t as default};

@@ -1,0 +1,1 @@
+import{t}from"./hall-DU4QAg-7.js";var e=(e,n)=>{e.disk(n,`#f1f6fb`,.46,.04),t(e,n,.06,.03,.08,.5).scale.setScalar(.27);for(let t=0;t<9;t++){let r=.25+t/8*(Math.PI-.1),i=e.group(n,Math.cos(r)*.36,.03,-Math.sin(r)*.36+.02);i.rotation.y=r-Math.PI/2,e.box(i,`#a58b6f`,.15,.15,.13),e.box(i,e.window,.13,.07,.135,0,.045,0),e.box(i,`#ffffff`,.155,.025,.15,0,.15,0)}};export{e as default};

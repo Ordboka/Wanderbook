@@ -1,0 +1,1 @@
+var e=(e,t)=>{t.rotation.y=.5,e.disk(t,`#f4f9fc`,.6,.05);for(let n=0;n<5;n++){let r=1-Math.abs(n-1.2)*.13;e.cut(t,n%2?`#dfe8ee`:`#ffffff`,[[-.36*r,0],[.36*r,0],[0,.78*r]],.16,0,.04,.34-n*.17)}e.cut(t,e.glow(`#ffc766`,`#7fa8bd`),[[-.24,0],[.24,0],[0,.52]],.02,0,.05,.43)};export{e as default};

@@ -1,0 +1,1 @@
+var e=(e,t)=>{t.scale.setScalar(.9),e.disk(t,`#e9e2d2`,.72,.06);for(let n of[-.17,.17])e.box(t,`#a4523c`,.22,.86,.24,n,.05,-.22),e.box(t,e.window,.1,.1,.25,n,.62,-.22);e.box(t,`#a4523c`,.3,.38,.22,0,.05,-.2);let n=e.cut(t,`#ffffff`,[[-.42,0],[.26,.26],[.26,0]],.62,.1,.05,.26);n.rotation.y=.35,e.box(t,e.window,.2,.2,.26,.18,.2,.22)};export{e as default};

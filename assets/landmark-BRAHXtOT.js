@@ -1,0 +1,1 @@
+import{t}from"./library-E_jC2VsV.js";var e=(e,n)=>{let r=e.group(n,.08,.04,-.08);r.scale.setScalar(.35),r.rotation.y=-.4,e.disk(n,`#e8e4da`,.6,.05),t(e,r)};export{e as default};
