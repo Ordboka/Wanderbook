@@ -26,6 +26,14 @@ test.each(Object.entries(NEXT))('%s shows its neighbours', async (name, next) =>
 test('places without a border have no neighbours', async () => {
   const none = { around: [], lines: [] }
   expect(await around(places.get('norway/svalbard')!)).toEqual(none)
-  expect(await around(places.get('norway/oslo/sagene')!)).toEqual(none)
   expect(await around(places.get('norway')!)).toEqual(none)
 })
+/** Neighbourhoods have no borders on file: their scenes name the places around them. */
+const AROUND: Record<string, string[]> = { 'oslo/frogner': ['bygdoy', 'holmenkollen', 'sentrum', 'st-hanshaugen'], 'oslo/grunerlokka': ['gronland', 'sagene', 'st-hanshaugen', 'toyen'], 'oslo/sagene': ['grunerlokka', 'st-hanshaugen'] }
+test.each(Object.entries(AROUND))('%s shows the places around it', async (name, next) => {
+  const place = places.get(`norway/${name}`)!, world = new World(place.info, await place.scene(), [], silence, await around(place)), city = place.parent!.path
+  expect(world.neighbours.map((n) => n.path).sort()).toEqual(next.map((n) => `${city}/${n}`))
+  for (const n of world.neighbours) for (const { x, z } of n.spots) expect(world.whose(x, z)).toBe(n.path)
+  for (const s of world.sights) if (!s.on) expect(world.whose(s.at.x, s.at.z), s.id).toBeUndefined()
+  world.dispose()
+}, 60_000)

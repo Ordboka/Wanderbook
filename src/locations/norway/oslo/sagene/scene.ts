@@ -2,11 +2,12 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import { PALE, outskirts } from '@/engine/outskirts'
 import place from './location'
 
 export default defineScene(place, {
-  view: { yaw: -3, pitch: 36, distance: 48.5, target: [-0.4, 0.4, 0.5], portrait: { yaw: -6, pitch: 44, distance: 46, target: [-0.6, 1.6, -2] } },
-  build({ kit, root, sound, sparks, secret, act, every, night }) {
+  view: { yaw: -3, pitch: 36, distance: 56, target: [-0.4, 0.4, 0.5], portrait: { yaw: -6, pitch: 44, distance: 54, target: [-0.6, 1.6, -2] } },
+  build({ kit, root, sound, sparks, secret, act, every, night, beyond }) {
     // The real river: over the Bjølsen falls in the north-east, a bend around Lilleborg, west along Myraløkka, then
     // south past Hjula, under Beierbrua and over the last big fall. Around that bridge everything is drawn larger.
     const R = 17.5, H = 1.7, H2 = H + 1.1, water = kit.water('#3d8aa6', '#b7e4ea'), bridge: [number, number] = [59.93097, 10.75723]
@@ -15,7 +16,7 @@ export default defineScene(place, {
     const flow = -0.3, [bx0, bz0] = at(...bridge), gx = bx0 + 1.75 * Math.sin(flow), gz = bz0 + 1.75 * Math.cos(flow)
     const gorge = kit.group(root, gx, 0, gz); gorge.rotation.y = flow
     const W = (x: number, z: number): [number, number] => [gx + x * Math.cos(flow) + z * Math.sin(flow), gz - x * Math.sin(flow) + z * Math.cos(flow)]
-    kit.island(root, { r: R, top: '#93bf6e' })
+    kit.island(root, { r: 22.5, top: '#93bf6e' })
     // Terraces like steps: an edge from west to east, and everything north of it.
     const terrace = (c: string, edge: [number, number][], y: number, h: number) => {
       const reach = (p: [number, number], q: [number, number]): number => { let k = 0; while (Math.hypot(p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k) < R && k < 60) k += 0.02; return Math.atan2(p[1] + (q[1] - p[1]) * k, p[0] + (q[0] - p[0]) * k) }
@@ -126,6 +127,22 @@ export default defineScene(place, {
     for (const o of [-0.13, 0.13]) ribbon(vogts, '#6b6a6a', o, 0.035, 0.05)
     const span2 = kit.group(root, ux, H, uz); span2.rotation.y = 0.15; kit.box(span2, '#a39a8c', 0.62, 0.1, 2.1, 0, 0.12, 0); for (const s of [-0.29, 0.29]) kit.box(span2, '#6e4a36', 0.04, 0.2, 2.1, s, 0.2, 0)
     for (const s of [-1, 1]) kit.path(gorge, '#e4d6b6', [s < 0 ? 0.36 : 0.24, 0.5, 0.64, 0.8, 0.95].map((u) => bank(u, s * 1.5)), 0.42, { y: 0.04 })
+
+    // ---------- the city around ----------
+    // Down the river lie Grünerløkka and St. Hanshaugen, one on each bank. North and east of here is more of Oslo, but no page yet.
+    const [lx, lz] = W(-2.6, 8.6)
+    beyond(outskirts(kit, root, {
+      from: R, to: 22.5, height: ground, turn: 0.15,
+      own: (x, z) => (ground(x, z) === H2 ? '#a9cf80' : ground(x, z) === H ? '#9cc777' : '#93bf6e'),
+      next: { grunerlokka: [104, 211], 'st-hanshaugen': [211, 268] },
+      water: [{ line: [[4.75, -16.9], [4.5, -19], [5.4, -21], [5.3, -23]], width: 0.8, paint: water }, { line: [[lx + 0.2, lz - 0.14], [lx - 0.9, lz + 0.8], [lx - 1.6, lz + 2.4], [lx - 1.3, lz + 4.4], [lx - 0.2, lz + 7]], width: 2, paint: water }],
+      roads: [{ line: [[1.7, -17.1], [2.2, -19.4], [2, -23]], width: 0.5 }, { line: [[11.4, -13], [13.4, -16], [14.8, -19]], width: 0.75 }, { line: [[1, 17], [0.7, 19.6], [1.2, 23]], width: 0.75 }, { line: [[-17, -2.2], [-19.6, -2.5], [-23, -2]], width: 0.45 }, { line: [[16.8, -1.45], [19.6, -2.2], [23, -2]], width: 0.45 }, { line: [[17, 2.2], [19.6, 1.8], [23, 2.6]], width: 0.36 }],
+      green: [[-17.5, 9.5, 2.4], [9.2, 18.6, 2.2]],
+      keep: [[-17.8, 9.4, 1.4], [4.2, 20.1, 1.3]],
+    }))
+    // What you can just make out over there: the tower on the hill in St. Hanshaugen, and the old grain silo on Grünerløkka.
+    kit.hill(root, -17.8, 9.4, 1.9, 0.9, { colors: [PALE.green, PALE.ground], seed: 3 }); kit.disk(root, PALE.wall, 0.32, 1.1, -17.8, 0.8, 9.4, 0.27, 10); kit.cone(root, PALE.dark, 0.38, 0.45, -17.8, 1.9, 9.4, 10)
+    for (let i = 0; i < 6; i++) kit.disk(root, i % 2 ? PALE.wall : PALE.wall2, 0.36, 1.9, 3.6 + (i % 3) * 0.62, 0, 19.8 + Math.floor(i / 3) * 0.62, 0.36, 12)
 
     // ---------- people who only stand about: one simple figure, melted into the scenery ----------
     const tone = ['#e6b987', '#f0d6a2', '#d98d6a', '#c9d1b8', '#e8c9b8', '#b9c7cf'], coats = ['#d8573c', '#3b7ea1', '#e9b23b', '#8a5a9e', '#5b9a63', '#e58fa8', '#2f4f7a', '#f4efe2'], hairs = ['#6d4630', '#2b2024', '#e0b04a', '#a8562e', '#c9c3b5'], skins = ['#f0c09a', '#c98d62', '#8a5a3c', '#f4cfae']

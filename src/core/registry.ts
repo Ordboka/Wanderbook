@@ -75,7 +75,8 @@ export const countries = [...places.values()].filter((p) => !p.parent)
 /** The other places on the parent's map that have a border. `next` is true for those that share it with this one. */
 export async function around({ path, parent }: Place): Promise<NextDoor> {
   const folder = path.slice(path.lastIndexOf('/') + 1), [all, lines] = await Promise.all([parent?.borders?.(), parent?.lines?.()]), mine = all?.[folder]
-  if (!mine) return { around: [], lines: [] }
+  // Neighbourhoods have no borders on file. Their scene says who is next door.
+  if (!mine) return { around: all || !parent?.parent ? [] : parent.children.filter((p) => p.path !== path).map((p) => ({ path: p.path, info: p.info, border: [], next: false })), lines: [] }
   return {
     around: parent!.children.flatMap((p) => { const border = all[p.path.slice(parent!.path.length + 1)]; return p.path !== path && border ? [{ path: p.path, info: p.info, border, next: touch(mine, border) }] : [] }),
     lines: (lines ?? []).filter((l) => l[0] !== folder && l[1] !== folder),

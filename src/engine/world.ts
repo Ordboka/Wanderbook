@@ -72,7 +72,7 @@ export interface World3D<K extends string = string> {
   every(f: (t: number, dt: number) => void): void
   /** Teach this map where real coordinates are, so places inside it only need `coords`. */
   locate(f: (lat: number, lon: number) => T.Vector3): void
-  /** This map also shows some of the places next door: ground that is not our `own`. Tapping it goes there. Needs `locate`. */
+  /** This map also shows some of the places next door: ground that is not our `own`. Tapping it goes there. Needs `locate`, or `outskirts` for a neighbourhood. */
   beyond(ground: Ground): void
 }
 
@@ -157,8 +157,8 @@ export class World {
       this.sights.push({ id, info: sight, at, size: sight.size ?? own?.size ?? [1.5, 1.5] })
     }
     if (ground && around.length) {
-      if (!this.find) throw new Error('beyond() needs locate(), to know where the neighbours are')
-      const { height } = ground, { neighbours, whose, draw } = readBeyond(around, ground, this.find, this.kit)
+      if (!this.find && !ground.whose) throw new Error('beyond() needs locate(), to know where the neighbours are')
+      const { height } = ground, { neighbours, whose, draw } = readBeyond(around, ground, this.find ?? (() => new T.Vector3()), this.kit)
       draw(this.kit, this.root, lines)
       this.whose = whose
       this.neighbours.push(...neighbours.map(({ spots, ...n }) => ({ ...n, spots: spots.map(([x, z]) => new T.Vector3(x, height(x, z) + 0.3, z)) })))

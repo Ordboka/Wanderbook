@@ -2,16 +2,17 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import { PALE, outskirts } from '@/engine/outskirts'
 import { home as flats } from '../../home'
 import place from './location'
 
 export default defineScene(place, {
-  view: { yaw: 22, pitch: 36, distance: 42.5, target: [0.3, 0.4, 0.6], portrait: { yaw: 22, pitch: 44, distance: 47, target: [0, 0, 0] } },
-  build({ kit, root, sound, sparks, secret, sight, act, every }) {
+  view: { yaw: 22, pitch: 36, distance: 50, target: [0.3, 0.4, 0.6], portrait: { yaw: 22, pitch: 44, distance: 56, target: [0, 0, 0] } },
+  build({ kit, root, sound, sparks, secret, sight, act, every, beyond }) {
     // North is -z. Everything is placed by its coordinates; the parks and the brewery are bigger than life and
     // nudged off the streets they stand by.
     const R = 15.5, water = kit.water('#3d8aa6', '#a8dbe2'), at = map({ center: [59.9226, 10.7592], perKm: 20, near: 0.42, far: 0.5 })
-    kit.island(root, { r: R, top: '#cfc6b3' })
+    kit.island(root, { r: 20.5, top: '#cfc6b3' })
     // Roads and water run on past the edge and are trimmed to it.
     const road: (...a: Parameters<typeof kit.path> extends [unknown, ...infer Rest] ? Rest : never) => ReturnType<typeof kit.path> = (...a) => {
       const m = kit.path(root, ...a), p = m.geometry.attributes.position
@@ -38,6 +39,23 @@ export default defineScene(place, {
     const deck = kit.path(root, '#b9b2a6', [[-0.45, 11.35], [-1.2, 12.4], [-1.75, 13.35]], 1.05, { y: 0.1 }).curve // Nybrua
     for (const s of [-1, 1]) kit.tube(root, '#8f8a80', deck.getPoints(6).map((v) => [v.x + s * 0.45, 0.13, v.z + s * 0.27]), 0.06)
     for (const o of [-0.15, 0.15]) road('#71706f', meyer.map(([x, z]) => [x + o, z] as [number, number]), 0.04, { y: 0.03 })
+
+    // ---------- the city around ----------
+    // Up the river is Sagene, down the river is Grønland. St. Hanshaugen lies on the west bank, and Tøyen past the Botanical Garden.
+    beyond(outskirts(kit, root, {
+      from: R, to: 20.5, turn: 0.1,
+      own: (x, z) => ((x > 11 && z > -1.5 && z < 9) || (x < -12 && z > -9 && z < 8) ? '#9cc777' : '#cfc6b3'),
+      next: { sagene: [322, 28], toyen: [82, 145], gronland: [145, 212], 'st-hanshaugen': [212, 322] },
+      water: [{ line: [[-3.25, -15.3], [-3.6, -17.4], [-4.9, -19.2], [-5.2, -21.5]], width: 0.98, paint: water }, { line: [[1, 15.4], [1.5, 17], [3, 18.7], [3.6, 21]], width: 0.98, paint: water }],
+      roads: [{ line: [[TMG, -15.3], [TMG, -18], [1.4, -21.5]], width: 0.85 }, { line: [[-2.8, 15.2], [-4.4, 17.6], [-7, 20.4]], width: 0.85 }, { line: [[13.4, -5.2], [15.4, -8.6], [17.6, -12.8]], width: 0.75 }, { line: [[-15, 5], [-17, 4.6], [-21, 5.4]], width: 0.5 }, { line: [[-14.9, -5.4], [-17.4, -6.4], [-21, -6.2]], width: 0.5 }],
+      green: [[17.4, 3.2, 3.6], [-17.6, -1, 2.2]],
+      keep: [[18.2, 3.4, 1.7], [-0.9, 18.6, 1.1], [-17.8, -0.6, 1.4], [-2.2, -18.7, 1.2]],
+    }))
+    // What you can just make out over there: the glass house, the tall hotel, the tower on the hill and the church with the thick tower.
+    { const glass = kit.group(root, 18, 0, 3.4); glass.rotation.y = 0.2; for (const [z, w, h] of [[-0.95, 0.8, 0.45], [0, 1, 0.75], [0.95, 0.8, 0.45]]) { kit.box(glass, PALE.wall, w, h, 0.9, 0, 0, z); kit.ball(glass, PALE.wall2, 0.45, 0, h, z, 0.3) }
+      kit.box(root, PALE.wall2, 0.75, 3.1, 0.55, -0.9, 0, 18.6); kit.cone(root, PALE.roof, 0.42, 0.45, -0.9, 3.1, 18.6, 4)
+      kit.hill(root, -17.8, -0.6, 1.9, 0.9, { colors: [PALE.green, PALE.ground], seed: 3 }); kit.disk(root, PALE.wall, 0.3, 1, -17.8, 0.8, -0.6, 0.26, 10); kit.cone(root, PALE.dark, 0.36, 0.4, -17.8, 1.8, -0.6, 10)
+      const church = kit.group(root, -2, 0, -18.8); kit.box(church, PALE.wall2, 0.7, 0.8, 1.5); kit.box(church, PALE.wall2, 0.55, 1.6, 0.55); kit.cone(church, PALE.dark, 0.45, 1, 0, 1.6, 0, 4).rotation.y = Math.PI / 4 }
 
     // ---------- the colourful blocks ----------
     const tone = ['#e2a63c', '#d98d6a', '#e9c2a8', '#8fb0a4', '#c8553d', '#f0d6a2', '#8aa6c0', '#d9a0a0']

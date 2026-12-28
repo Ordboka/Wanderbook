@@ -14,6 +14,8 @@ export interface Ground {
   height(x: number, z: number): number
   /** Where real coordinates are out there, if the map is squeezed past its own border. Default: `locate`. */
   find?(lat: number, lon: number): P2
+  /** For a neighbourhood, which has no real borders to go by: the folder of the place next door that this spot belongs to. */
+  whose?(x: number, z: number): string | undefined
 }
 /** `spots` is where its sign can hang, the roomiest first. */
 export interface Neighbour { path: string; info: LocationInfo; spots: P2[] }
@@ -27,7 +29,7 @@ const MOST = 12
 /** Borders between two neighbours are only just darker than the ground there. */
 const FAINT = '#7d826f'
 
-export function readBeyond(around: Around[], { own, height, find }: Ground, locate: (lat: number, lon: number) => T.Vector3, { land: { inside, reach } }: Kit) {
+export function readBeyond(around: Around[], { own, height, find, whose: named }: Ground, locate: (lat: number, lon: number) => T.Vector3, { land: { inside, reach } }: Kit) {
   const at = (lat: number, lon: number): P2 => { if (find) return find(lat, lon); const v = locate(lat, lon); return [v.x, v.z] }
   const far = around.map(({ border }) => rings(border, at).map((ring) => { const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]); return { ring, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] } })
     .filter(({ box: [l, r, t, b] }) => l < reach && r > -reach && t < reach && b > -reach))
@@ -35,6 +37,7 @@ export function readBeyond(around: Around[], { own, height, find }: Ground, loca
   /** Which neighbour a spot belongs to. Nobody's: our own ground, the sea, and countries that have no page. */
   function whose(x: number, z: number): number {
     if (!inside(x, z) || height(x, z) <= 0 || own(x, z)) return -1
+    if (named) { const name = named(x, z); return name ? around.findIndex((p) => p.path.endsWith(`/${name}`)) : -1 }
     const near = far.map((all) => all.filter(({ box: [l, r, t, b] }) => x > l - slack && x < r + slack && z > t - slack && z < b + slack))
     const hit = near.findIndex((all) => all.some(({ ring }) => within(ring, x, z)))
     if (hit >= 0) return hit
@@ -50,7 +53,7 @@ export function readBeyond(around: Around[], { own, height, find }: Ground, loca
   const steps = Math.round(PLENTY / STEP), ringed = Array.from({ length: (2 * steps + 1) ** 2 }, (_, k): P2 => [Math.floor(k / (2 * steps + 1)) - steps, (k % (2 * steps + 1)) - steps]).sort((p, q) => Math.hypot(...p) - Math.hypot(...q))
   const apart = (p: P2, q: P2) => Math.hypot(p[0] - q[0], p[1] - q[1])
   const neighbours = around.flatMap(({ path, info, next }, i): Neighbour[] => {
-    if (!next) return []
+    if (!next && !named) return []
     const roomy = whole.flatMap((who, k): { p: P2; room: number }[] => {
       if (who !== i) return []
       const c = Math.floor(k / wide), r = k % wide, edge = ringed.find(([u, v]) => whole[(c + u) * wide + r + v] !== i)
@@ -65,5 +68,5 @@ export function readBeyond(around: Around[], { own, height, find }: Ground, loca
   const draw = (kit: Kit, parent: T.Object3D, lines: LineData) => dashes(kit, parent, lines.map(([, , p]) => Array.from({ length: p.length / 2 }, (_, i) => at(p[i * 2], p[i * 2 + 1]))), height, {
     color: FAINT, wide: 0.075, lift: 0.045, inside: (x, z) => inside(x, z, 0.3) && height(x, z) > 0 && !own(x, z),
   })
-  return { neighbours, draw, whose: (x: number, z: number): string | undefined => { const who = around[whose(x, z)]; return who?.next ? who.path : undefined } }
+  return { neighbours, draw, whose: (x: number, z: number): string | undefined => { const who = around[whose(x, z)]; return who && (who.next || named) ? who.path : undefined } }
 }
