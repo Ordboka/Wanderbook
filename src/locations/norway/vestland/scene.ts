@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
-import { TAU, dice, lerp, ramp } from '@/engine/ease'
+import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import border from './border.json'
@@ -89,6 +89,13 @@ export default defineScene(place, {
 
     sights(world, spot)
     tales(world, spot)
+
+    // Behind the houses in Florø somebody has just got their report card, and it is all sixes, the best there is. Nobody counts it.
+    const [qx, qz] = at(61.6, 5.03), px = qx - 0.35, pz = qz - 1.12, pupil = kit.person(root, px, height(px, pz), pz, { coat: '#f2b632', trousers: '#33405a', skin: '#6f452b', hair: '#1b1413', size: 0.74, turn: Math.PI - 0.15 })
+    kit.ball(pupil.head, '#1b1413', 0.104, 0, 0.108, -0.038, 0.09); for (let i = 0; i < 9; i++) { const a = Math.PI * (i / 8), up = i % 2 ? 0.02 : 0; kit.ball(pupil.head, '#1b1413', 0.036, 0.077 * Math.cos(a), 0.118 + 0.064 * Math.sin(a), up - 0.02) }
+    const card = kit.live(pupil.g, 0, 0.255, 0.15); card.rotation.x = -0.35; kit.box(card, '#fffdf4', 0.17, 0.2, 0.008, 0, -0.1, 0); kit.box(card, '#c8372d', 0.13, 0.014, 0.004, 0, 0.074, 0.004)
+    for (let i = 0; i < 3; i++) { const y = 0.04 - i * 0.052; kit.box(card, '#9aa3ad', 0.075, 0.01, 0.004, -0.032, y - 0.005, 0.004); kit.sign(card, '6', 0.05, 0.045, y, 0.0065, { bg: '#fffdf4', ink: '#1f3a66', font: '700 120px Georgia, serif' }) }
+    every((t) => { const u = t % 7, glad = hold(u, 4.2, 4.5, 5.6, 6), lift = 0.035 * glad; pupil.g.position.y = height(px, pz) + 0.05 * glad * Math.abs(Math.sin(u * 8)); card.position.y = 0.255 + lift; pupil.armL.rotation.x = pupil.armR.rotation.x = -1.2 - 0.25 * glad; pupil.head.rotation.x = 0.25 * hold(u, 0.6, 1.1, 2.8, 3.3) })
 
     // ---------- on the water and in the air ----------
     const lane = (points: P2[]) => new T.CatmullRomCurve3(points.map(([x, z]) => V(x, 0, z)))
