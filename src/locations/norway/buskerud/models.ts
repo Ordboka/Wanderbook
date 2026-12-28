@@ -182,3 +182,30 @@ export function waterwheel(kit: Kit, p: T.Object3D, r = 0.4) {
 }
 /** A musician in a warm hat, wrapped up to the nose. */
 export const warm = (kit: Kit, p: T.Object3D, coat: string, cap: string) => { const d = doll(kit, p, coat, { trousers: '#2f3a52' }); kit.ball(d, cap, 0.1, 0, 0.475, -0.01, 0.075); kit.ball(d, '#ffffff', 0.03, 0, 0.555, -0.01); kit.ring(d, cap, 0.075, 0.03, 0, 0.35, 0).rotation.x = Math.PI / 2; return d }
+
+// ---------- on the way up Høgevarde ----------
+/** A woman out for a walk, with a rucksack, and a bucket in her left hand. About 0.55 tall, faces +z. */
+export function berryPicker(kit: Kit, p: T.Object3D) {
+  const g = kit.live(p), body = kit.live(g, 0, 0.2, 0), coat = '#d8453a', skin = '#f0c09a', hair = '#7a4a2a'
+  kit.lathe(body, coat, [[0, -0.05], [0.095, -0.05], [0.082, 0.06], [0.072, 0.13], [0, 0.16]], 0, 0, 0, 12)
+  kit.ball(body, '#2f6f7f', 0.075, 0, 0.065, -0.095, 0.09, 0.05); kit.box(body, '#e9b23b', 0.1, 0.025, 0.03, 0, 0.135, -0.1)
+  const head = kit.live(body, 0, 0.17, 0); kit.ball(head, skin, 0.082, 0, 0.06, 0); kit.ball(head, hair, 0.088, 0, 0.082, -0.022, 0.074); kit.ball(head, hair, 0.034, 0, 0.045, -0.11, 0.065); kit.disk(head, '#2f6f7f', 0.087, 0.026, 0, 0.09, -0.004, 0.083, 14)
+  for (const s of [-1, 1]) kit.ball(head, '#241d2b', 0.011, s * 0.031, 0.062, 0.077)
+  const legs = [-1, 1].map((s) => { const l = kit.live(g, s * 0.043, 0.2, 0); kit.rod(l, '#3b4660', [0, 0, 0], [0, -0.16, 0], 0.035); kit.box(l, '#6b4630', 0.06, 0.045, 0.1, 0, -0.2, 0.015); return l })
+  const arm = (s: number) => { const a = kit.live(body, s * 0.085, 0.125, 0); kit.rod(a, coat, [0, 0, 0], [s * 0.02, -0.16, 0], 0.027); kit.ball(a, skin, 0.028, s * 0.02, -0.18, 0); return a }
+  const right = arm(-1), left = arm(1), hand = kit.live(right, -0.02, -0.2, 0), bucket = kit.live(left, 0.02, -0.185, 0)
+  for (const s of [-1, 1]) kit.rod(bucket, '#8d9097', [0, 0, 0], [s * 0.046, -0.06, 0], 0.005)
+  kit.lathe(bucket, '#f4f1ea', [[0, 0], [0.038, 0], [0.05, 0.075], [0.044, 0.075], [0.036, 0.012], [0, 0.012]], 0, -0.135, 0, 14)
+  const haul = kit.live(bucket, 0, -0.125, 0); for (let i = 0; i < 7; i++) kit.ball(haul, '#f59a23', 0.017, i ? Math.cos(i * 1.047) * 0.024 : 0, i ? 0.004 : 0.012, i ? Math.sin(i * 1.047) * 0.024 : 0)
+  const held = kit.live(hand); kit.ball(held, '#f59a23', 0.026)
+  return {
+    g, head, hand, held, haul,
+    /** `step` and `stride` move the feet, `bend` takes her down to the ground, `drop` moves her hand to the bucket, `eat` to her mouth, and `cheer` up in the air. */
+    pose({ step = 0, stride = 0, bend = 0, drop = 0, eat = 0, cheer = 0 }) {
+      const s = Math.sin(step) * stride; legs[0].rotation.x = -0.6 * s; legs[1].rotation.x = 0.6 * s
+      body.rotation.x = 1.25 * bend + 0.08 * stride; body.position.y = 0.2 + 0.012 * stride * Math.abs(Math.cos(step))
+      right.rotation.set(0.5 * s - 1.25 * bend - 0.95 * drop - 2.3 * eat - 2.9 * cheer, 0, 0.75 * drop + 0.4 * eat)
+      left.rotation.x = -0.25 - 0.75 * Math.max(bend, drop); bucket.rotation.x = -left.rotation.x - body.rotation.x
+    },
+  }
+}

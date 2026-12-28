@@ -5,7 +5,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import type { P2 } from '@/engine/kit'
 import border from './border.json'
 import place from './location'
-import { bear, cup, dancer, express, flyingHill, fridheim, goat, hat, hatGirl, jumper, mossTroll, plough, steamTrain, uvdal, warm, waterwheel } from './models'
+import { bear, berryPicker, cup, dancer, express, flyingHill, fridheim, goat, hat, hatGirl, jumper, mossTroll, plough, steamTrain, uvdal, warm, waterwheel } from './models'
 import { AWAY, RIM, autumn, doll, limb, readLand, show, trail } from './parts'
 import { RIVERS } from './water'
 
@@ -13,6 +13,7 @@ import { RIVERS } from './water'
 const SITES = {
   kast: [60.79, 9.0, 1.15], hemsedal: [60.9, 8.44, 0.6], ice: [60.475, 8.3, 0.9], heat: [60.575, 9.22, 0.6], bear: [60.445, 9.76, 0.7], steam: [60.125, 9.79, 0.4], model: [60.08, 9.42, 0.8],
   blue: [59.895, 9.76, 1.35], vikersund: [59.965, 10.12, 0.9], view: [60.055, 10.36, 0.5], logs: [60.15, 10.37, 0.3], uvdal: [60.3, 8.79, 0.95], coins: [60.21, 8.98, 0.6], kongsberg: [59.66, 9.65, 0.8], drammen: [59.74, 10.2, 0.6],
+  fyrisjoen: [60.3444, 9.4634, 0.6], hogevarde: [60.2972, 9.4666, 0.12],
 } satisfies Record<string, [number, number, number]>
 const line = (way: number[], at: (a: number, b: number) => P2) => Array.from({ length: way.length / 2 }, (_, i) => at(way[i * 2], way[i * 2 + 1]))
 
@@ -48,9 +49,12 @@ export default defineScene(place, {
     let busy = false
     const fast = express(kit, root, 3)
 
+    // The footpath from the cabins by Fyrisjøen, in Flå, to the top of Høgevarde. The trees keep off it.
+    const [topX, topZ] = at(60.2972, 9.4666), HIKE: P2[] = ([[-0.65, -1.19], [-0.3, -1.12], [-0.17, -0.84], [-0.3, -0.54], [-0.15, -0.29], [-0.05, -0.12]] as P2[]).map(([x, z]) => [topX + x, topZ + z]), hike = new T.CatmullRomCurve3(HIKE.map(([x, z]) => V(x, 0, z)))
+
     // ---------- villages and forest ----------
     const taken: [x: number, z: number, r: number][] = Object.values(SITES).map(([a, b, r]) => [...at(a, b), r + 0.25] as [number, number, number])
-    const ways = [...RIVERS.map(([, w]) => w), BERGEN, KRODER, KONGSBERG].map((w) => new T.CatmullRomCurve3(line(w, at).map(([x, z]) => V(x, 0, z))).getSpacedPoints(160)).flat(), clear = (x: number, z: number, r: number) => ways.every((v) => Math.abs(v.x - x) > r || Math.abs(v.z - z) > r || Math.hypot(v.x - x, v.z - z) > r)
+    const ways = [...RIVERS.map(([, w]) => w), BERGEN, KRODER, KONGSBERG].map((w) => new T.CatmullRomCurve3(line(w, at).map(([x, z]) => V(x, 0, z))).getSpacedPoints(160)).concat([hike.getSpacedPoints(30)]).flat(), clear = (x: number, z: number, r: number) => ways.every((v) => Math.abs(v.x - x) > r || Math.abs(v.z - z) > r || Math.hypot(v.x - x, v.z - z) > r)
     const free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && land.out(x, z) < RIM.r - 0.7
     const [fx, fz] = at(60.1672, 9.6316); taken.push([fx, fz, 1.5])
     const paint = ['#f4efe2', '#b5452f', '#e6c36a', '#f4efe2', '#a33c2a', '#d9b05a', '#8a4a2c']
@@ -198,6 +202,34 @@ export default defineScene(place, {
       },
       idle(t) { const k = Math.sin(t * 5) * Math.max(0, Math.sin(t * 0.8)); bruin.g.position.y = 0.05 * k; trunk.rotation.z = 0.03 * k },
       focus: 0.115, look: [0, 0.7, 0], photo: 3,
+    })
+
+    // ---------- Høgevarde ----------
+    // Somebody walks up from her cabin and picks cloudberries on the way. Nobody counts her.
+    const bog = hike.getPointAt(0.46), trip = kit.live(root, bog.x, height(bog.x, bog.z), bog.z), lady = berryPicker(kit, trip), SIZE = 0.5, low = (x: number, z: number) => height(x + bog.x, z + bog.z) - trip.position.y
+    trail(kit, root, '#8f7558', HIKE, 0.06, height, 0.04)
+    // Fyrisjøen, a small lake with a field of cabins around it. Hers is the one the path starts from.
+    const tarn = [topX - 0.63, topZ - 0.89], shore = spot('fyrisjoen').y, summit = spot('hogevarde'), inTarn = (x: number, z: number, near = 0) => Math.hypot((x - tarn[0]) / (0.27 + near), (z - tarn[1]) / (0.17 + near)) < 1
+    kit.area(root, blue, Array.from({ length: 14 }, (_, i): P2 => { const a = (i / 14) * TAU, q = 0.86 + 0.14 * Math.sin(a * 3 + 1); return [tarn[0] + Math.cos(a) * 0.27 * q, tarn[1] + Math.sin(a) * 0.17 * q] }), { y: shore - 0.01, h: 0.025, soft: true })
+    for (const [x, z, turn, wall, roof, s] of [[-0.7, -1.47, 0.2, '#5a3d2b', '#7f9a4c', 1], [-1.12, -1.3, 0.9, '#4a3a30', '#4f4a4c', 0.8], [-0.28, -1.5, -0.3, '#6a4630', '#5f6b78', 0.8], [-1.14, -0.86, 1.4, '#5f4030', '#7f9a4c', 0.75]] as const) kit.house(root, wall, topX + x, topZ + z, { w: 0.26 * s, d: 0.2 * s, h: 0.14 * s, y: shore - 0.01, turn, roof, trim: '#f4efe2', chimney: false })
+    for (let i = 0; i < 13; i++) { const ring = i < 6 ? 0 : i < 10 ? 1 : i < 12 ? 2 : 3, a = i * 1.05 + ring, q = [0.075, 0.05, 0.026, 0][ring]; kit.ball(root, i % 2 ? '#8d8f8c' : '#777b7e', 0.052 - ring * 0.005, summit.x + 0.13 + Math.cos(a) * q, summit.y + 0.025 + ring * 0.055, summit.z + 0.02 + Math.sin(a) * q, 0.036) } // the cairn, “varde”
+    const STOPS = [0.42, 0.47, 0.52], PICK = [3.4, 4.8, 6.2], WALK = [[0.4, 0], [3.4, STOPS[0]], [4.5, STOPS[0]], [4.8, STOPS[1]], [5.9, STOPS[1]], [6.2, STOPS[2]], [7.3, STOPS[2]], [10.7, 1], [15, 1], [22, 0], [26, 0]]
+    const stalk = (x: number, z: number, y: number, color: string) => { const b = kit.live(trip, x, y, z), f = low(x, z); kit.rod(trip, '#7a8f45', [x, f - 0.02, z], [x, y, z], 0.005); for (const s of [-1, 1]) kit.ball(trip, '#5f8a3f', 0.026, x + s * 0.022, f + 0.022, z + 0.008 * s, 0.006, 0.02); kit.ball(b, color, 0.017); return b }
+    const stroll = (t: number) => {
+      const n = WALK.findIndex(([s]) => t < s), k = n < 0 ? 1 : n ? lerp(WALK[n - 1][1], WALK[n][1], part(t, WALK[n - 1][0], WALK[n][0])) : 0, moving = n > 0 && WALK[n][1] !== WALK[n - 1][1] ? 1 : 0, v = hike.getPointAt(k), w = hike.getTangentAt(k), x = v.x - bog.x, z = v.z - bog.z
+      const over = (f: (s: number) => number) => Math.max(0, ...PICK.map(f)), aside = over((s) => hold(t, s, s + 0.2, s + 0.95, s + 1.1)), there = ramp(t, 10.7, 11.1), down = ramp(t, 14.7, 15.1), home = ramp(t, 22, 22.4), way = Math.atan2(w.x, w.z)
+      lady.g.position.set(x, low(x, z) + 0.03, z); lady.g.rotation.y = lerp(lerp(way + 1.1 * aside, 0.25, there), way + Math.PI * (1 - home), down)
+      lady.pose({ step: k * 62, stride: moving, bend: over((s) => hold(t, s + 0.1, s + 0.4, s + 0.45, s + 0.75)), drop: over((s) => hold(t, s + 0.5, s + 0.8, s + 0.9, s + 1.1)), eat: hold(t, 11.2, 11.5, 11.9, 12.1), cheer: hold(t, 12.1, 12.35, 12.8, 13.05) })
+    }
+    // The berries stand exactly where her hand comes down.
+    lady.g.scale.setScalar(SIZE); trip.updateMatrixWorld(true)
+    const ripe = PICK.map((s) => { stroll(s + 0.42); trip.updateMatrixWorld(true); const v = trip.worldToLocal(lady.hand.getWorldPosition(V(0, 0, 0))); return stalk(v.x, v.z, v.y, '#f59a23') })
+    for (let i = 0; i < 15; i++) { const v = hike.getPointAt(0.36 + 0.24 * dice(i, 21)), w = hike.getTangentAt(0.46), s = (i % 3 ? 1 : -1) * (0.13 + 0.2 * dice(i, 22)), x = v.x - bog.x + w.z * s, z = v.z - bog.z - w.x * s; if (!inTarn(x + bog.x, z + bog.z, 0.03) && ripe.every((b) => Math.hypot(b.position.x - x, b.position.z - z) > 0.06)) stalk(x, z, low(x, z) + 0.05, i % 4 ? '#f59a23' : '#d5402f') }
+    every((now) => {
+      // Three berries for the bucket, one of them eaten at the top, and home again. New ones are ripe when she comes back.
+      const t = now % 26, back = ramp(t, 23, 25.5); stroll(t); lady.head.rotation.y = 0.5 * Math.sin(now * 0.9) * hold(t, 12.9, 13.3, 14.4, 14.8)
+      ripe.forEach((b, i) => show(b, t > PICK[i] + 0.43 ? back : 1)); show(lady.haul, t < 22.5 ? PICK.filter((s) => t > s + 0.85).length / 3 : 0)
+      lady.held.visible = PICK.some((s) => t > s + 0.43 && t <= s + 0.85) || (t > 11.2 && t < 11.75)
     })
 
     // ---------- Krøderen: villa, goats, and the railway that was left over ----------
