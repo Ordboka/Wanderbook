@@ -250,12 +250,12 @@ export default defineScene(place, {
     // ---------- the art centre ----------
     const art = stand('henie'), gallery = kit.group(art, 0, 0, 0); gallery.rotation.y = 2.4; gallery.scale.setScalar(0.85); artHouse(kit, gallery)
     kit.ball(art, '#c8372d', 0.05, 0.5, 0.35, 0.42, 0.13, 0.05); kit.rod(art, '#ffc93c', [0.5, 0, 0.42], [0.5, 0.25, 0.42], 0.02)
-    const iceAt = spot(59.865, 10.575), rink = kit.live(art, iceAt.x - art.position.x, 0.02 - art.position.y, iceAt.z - art.position.z), ice = kit.live(rink); kit.disk(ice, '#e3f3fa', 0.95, 0.03, 0, 0, 0, 0.92, 26); kit.disk(ice, '#f2fafd', 0.62, 0.034, -0.05, 0, 0.05, 0.6, 22)
+    const iceAt = V(-8.76, 0, 6.08), rink = kit.live(art, iceAt.x - art.position.x, 0.02 - art.position.y, iceAt.z - art.position.z), ice = kit.live(rink); kit.disk(ice, '#e3f3fa', 0.89, 0.03, 0, 0, 0, 0.86, 26); kit.disk(ice, '#f2fafd', 0.62, 0.034, -0.05, 0, 0.05, 0.6, 22)
     const eight = (k: number) => { const a = k * TAU; return V(0.62 * Math.sin(a), 0, 0.42 * Math.sin(2 * a)) }, canvas = kit.live(rink), curve = new T.CatmullRomCurve3(Array.from({ length: 41 }, (_, i) => { const p = eight(i / 40); return V(p.x, 0, p.z) }), false), trace = new T.Mesh(new T.TubeGeometry(curve, 160, 0.02, 5), kit.lit('#2f6fb0')); trace.userData.keep = trace.userData.live = true; canvas.add(trace)
     const COL = 160 * 5 * 6, fills = [[0.31, 0, '#e2453a'], [-0.31, 0, '#ffc93c'], [0, 0, '#2f7fc0']].map(([x, z, c], i) => { const f = kit.live(canvas, x as number, -0.012, z as number); kit.ball(f, c as string, i === 2 ? 0.14 : 0.24, 0, 0, 0, 0.008, i === 2 ? 0.14 : 0.2); return f }), frame = kit.live(canvas); for (const s of [-1, 1]) { kit.box(frame, '#d9a441', 1.62, 0.05, 0.06, 0, -0.03, s * 0.58); kit.box(frame, '#d9a441', 0.06, 0.05, 1.16, s * 0.8, -0.03, 0) } kit.box(frame, '#fbf6ea', 1.56, 0.02, 1.12, 0, -0.045, 0)
     const sonja = doll(kit, rink, '#ffffff', { hair: '#f0d58a', trousers: '#f0c09a' }); kit.lathe(sonja, '#ffffff', [[0.17, 0], [0.09, 0.09], [0, 0.1]], 0, 0.13, 0, 14); for (const s of [-1, 1]) { kit.box(sonja, '#ffffff', 0.07, 0.07, 0.09, s * 0.045, 0, 0.005); kit.box(sonja, '#9aa3a8', 0.015, 0.03, 0.14, s * 0.045, -0.03, 0) } const wave = [-1, 1].map((s) => limb(kit, sonja, '#ffffff', s))
     act('henie', art, {
-      seconds: 11, focus: 0.092, look: [rink.position.x * 0.85, 0.45, rink.position.z * 0.85], photo: 8.4,
+      seconds: 11, focus: 0.092, look: [rink.position.x * 0.85, 0.45, rink.position.z * 0.85], photo: 8.4, walk: [[0, 0, 40]],
       cues: [[0.2, () => sound.tune('79:.5 84:.5 91', { bpm: 280, voice: 'glass', vol: 0.06 })], ...Array.from({ length: 5 }, (_, i): Cue => [1.2 + i * 0.9, () => { sound.tune(['67:1 76:.5 76:.5', '65:1 74:.5 74:.5', '64:1 72:.5 72:.5', '62:1 71:.5 74:.5', '60:1 72:1'][i], { bpm: 133, voice: 'glass', vol: 0.09 }); sound.hiss({ from: 2600, to: 1500, dur: 0.3, vol: 0.05 }) }]), [6, () => sound.glide(500, 1300, { dur: 0.7, vol: 0.05 })], [7.3, () => sound.glide(200, 420, { dur: 0.7, vol: 0.06 })], [8.1, () => sound.tune('72:.5 76:.5 79:.5 84:1.5', { bpm: 240, voice: 'brass', vol: 0.09 })]],
       play(t) {
         rink.visible = t > 0; const cold = hold(t, 0.1, 1, 10, 10.8); show(ice, cold)
@@ -384,20 +384,41 @@ export default defineScene(place, {
     })
 
     // ---------- the bear in the bush ----------
-    const villa = stand('villa'); villa.rotation.y = -0.6; kit.house(villa, '#f4efe2', 0, -0.12, { w: 0.44, d: 0.62, h: 0.3, roof: '#4a5560', turn: Math.PI / 2 }); kit.box(villa, '#f4efe2', 0.2, 0.22, 0.16, 0, 0, 0.16); kit.flag(villa, -0.42, 0, 0.2, { h: 0.8 }); kit.tree(villa, -0.46, -0.3, 0.55)
-    const bush = kit.live(villa, 0.62, 0, 0.32); for (const [x, y, z, r] of [[0, 0.1, 0, 0.17], [-0.13, 0.08, 0.04, 0.12], [0.13, 0.08, 0.02, 0.13]]) kit.ball(bush, '#4f8f4a', r, x, y, z)
+    // Seen at rest: a ladder up to an open window, a small white face in it, and two striped men behind a bush.
+    const villa = stand('villa'); villa.rotation.y = -0.6; kit.house(villa, '#f4efe2', 0, -0.15, { w: 0.5, d: 0.66, h: 0.5, floors: 2, roof: '#4a5560', turn: Math.PI / 2 }); kit.box(villa, '#f4efe2', 0.24, 0.24, 0.16, 0.17, 0, 0.16); kit.flag(villa, 0.5, 0, 0.1, { h: 0.8 }); kit.tree(villa, -0.5, -0.36, 0.55)
+    kit.box(villa, '#fff8ec', 0.2, 0.22, 0.03, -0.16, 0.29, 0.1); kit.box(villa, kit.glow('#ffd58a', '#2b3140'), 0.16, 0.18, 0.03, -0.16, 0.31, 0.105); for (const s of [-1, 1]) kit.box(villa, '#fff8ec', 0.02, 0.18, 0.09, -0.16 + s * 0.1, 0.31, 0.15)
+    for (const s of [-1, 1]) kit.rod(villa, '#c98a3a', [-0.16 + s * 0.055, 0, 0.34], [-0.16 + s * 0.055, 0.36, 0.13], 0.011); for (let i = 1; i < 7; i++) kit.rod(villa, '#c98a3a', [-0.215, i * 0.05, 0.34 - i * 0.029], [-0.105, i * 0.05, 0.34 - i * 0.029], 0.009)
+    const bush = kit.live(villa, -0.43, 0, 0.55); for (const [x, y, z, r] of [[0, 0.1, 0, 0.17], [-0.14, 0.08, 0.08, 0.12], [0.13, 0.08, -0.06, 0.13]]) kit.ball(bush, '#4f8f4a', r, x, y, z)
     const crooks = [0, 1].map(() => { const g = doll(kit, villa, '#e9e6de', { trousers: '#22242e', hair: '#22242e' }); for (const y of [0.17, 0.23, 0.29]) kit.disk(g, '#22242e', 0.1 - (y - 0.17) * 0.12, 0.025, 0, y, 0, 0.098 - (y - 0.17) * 0.14, 10); kit.box(g, '#22242e', 0.15, 0.035, 0.03, 0, 0.42, 0.075); return g }), marie = kit.live(villa); kit.ball(marie, '#fdfcf6', 0.1, 0, 0.09, 0, 0.065, 0.06); kit.ball(marie, '#fdfcf6', 0.055, 0.1, 0.14, 0, 0.05, 0.05); kit.ball(marie, '#e9e2d0', 0.028, 0.145, 0.13, 0, 0.022, 0.025); kit.ball(marie, '#22242e', 0.01, 0.17, 0.135, 0); for (const s of [-1, 1]) { kit.ball(marie, '#fdfcf6', 0.018, 0.09, 0.19, s * 0.035); kit.ball(marie, '#22242e', 0.008, 0.142, 0.155, s * 0.022); for (const x of [-0.06, 0.06]) kit.rod(marie, '#fdfcf6', [x, 0, s * 0.035], [x, 0.08, s * 0.035], 0.02) }
     const police = doll(kit, villa, '#22305a', { hat: '#22305a', trousers: '#22305a' }), torch = kit.live(police, 0.09, 0.28, 0.08), beam = new T.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: 0.4, depthWrite: false }); kit.box(torch, '#22242e', 0.03, 0.03, 0.09); kit.cone(torch, beam, 0.13, 0.5, 0, -0.5, 0, 12).position.set(0, 0.015, 0.05); torch.children[1].rotation.x = -Math.PI / 2; torch.children[1].position.set(0, 0.015, 0.55)
+    const LAIR = [V(-0.43, 0, 0.33), V(-0.62, 0, 0.45)], AWAY = [V(0.6, 0, 0.42), V(-0.9, 0, 0.36)], DUCK = -0.2, tiptoe = new T.CatmullRomCurve3([V(-0.16, 0, 0.4), V(0.02, 0, 0.56), V(-0.08, 0, 0.74), V(-0.3, 0, 0.76)])
+    const lurk = (g: T.Object3D, i: number, up: number, turn: number) => { show(g, 1, 0.8); g.position.copy(LAIR[i]).setY(lerp(DUCK, 0.02, up)); g.rotation.set(0, turn, 0) }
+    const indoors = (k = 1) => { show(marie, k, 1.1); marie.position.set(-0.16, 0.32, 0.09); marie.rotation.set(0, -1.25, 0) }
     secret('marie', villa, {
-      seconds: 10.5, focus: 0.074, look: [0.2, 0.32, 0.2], photo: 8.2,
-      cues: [...step(0.5, 0.42, 7, 43, 'wood', 0.12), [3.4, () => sound.tune('74 74', { bpm: 300, voice: 'bell', vol: 0.1 })], [3.7, () => sound.glide(700, 300, { dur: 0.35, vol: 0.08 })], [4.2, () => sound.hiss({ from: 900, to: 500, dur: 0.3, vol: 0.14 })], ...step(5.4, 0.35, 5, 50, 'wood', 0.12), [7.6, () => sound.tune('72:.5 76:.5 79:1.5', { bpm: 220, voice: 'glass', vol: 0.1 })]],
+      seconds: 12.4, focus: 0.074, look: [-0.2, 0.32, 0.35], photo: 10,
+      cues: [...step(0.4, 0.3, 4, 43, 'wood', 0.12), ...step(1.6, 0.2, 4, 55, 'wood', 0.1), ...step(3.3, 0.36, 5, 43, 'wood', 0.12), [5.2, () => sound.tune('74 74', { bpm: 300, voice: 'bell', vol: 0.1 })], [5.5, () => sound.glide(700, 300, { dur: 0.35, vol: 0.08 })], [6, () => sound.hiss({ from: 900, to: 500, dur: 0.3, vol: 0.14 })], ...step(7.2, 0.35, 5, 50, 'wood', 0.12), [9.4, () => sound.tune('72:.5 76:.5 79:1.5', { bpm: 220, voice: 'glass', vol: 0.1 })]],
       play(t) {
-        const flee = ramp(t, 3.9, 5.2), k = ramp(t, 0.5, 3.4), out = ramp(t, 7.4, 7.9), away = hold(t, 0.2, 0.5, 9.7, 10.2)
-        crooks.forEach((g, i) => { const x = lerp(-0.05, 0.55, k) - i * 0.22 * (1 - flee * 2) + flee * (i ? -1.2 : 0.35), z = lerp(0.32, 0.5, k) + flee * (i ? 0.45 : 0.6); show(g, t > 0 ? hold(t, 0.1, 0.4, 4.9, 5.3) : 0, 0.8); g.position.set(x, 0.02 + (0.04 + 0.05 * flee) * Math.abs(Math.sin(t * (flee > 0 ? 16 : 7.5) + i * 1.5)), z); face(g, flee > 0 ? (i ? -1 : 1) : 1, flee > 0 ? 0.6 : 0.3); g.rotation.x = 0.15 })
-        marie.visible = t > 0.2 && t < 10.2; const drop = part(t, 3.8, 4.25), hid = 1 - out; show(marie, (t > 0.2 ? 1 : 0) * away, 1.1)
-        if (t < 3.8) marie.position.copy(crooks[0].position).add(V(-0.09, 0.42, 0)); else marie.position.set(lerp(0.46, 0.62, drop), lerp(0.44, 0.04, drop) + 0.3 * hop(drop, 0, 1) * (t < 4.3 ? 1 : 0) + 0.24 * out, lerp(0.5, 0.3, drop) + 0.16 * out); marie.rotation.set(0, -0.9 * out - 0.1, 0.1 * Math.sin(t * 9) * out * hid); bush.rotation.z = 0.12 * boing(t, 4.2, 20, 4) + 0.08 * boing(t, 7.4, 20, 4)
-        show(police, hold(t, 5.1, 5.5, 9.7, 10.1), 0.85); const w = ramp(t, 5.3, 7.1); police.position.set(lerp(-0.45, 0.24, w), 0.02 + 0.02 * Math.abs(Math.sin(t * 9)) * (1 - ramp(t, 7, 7.2)) + 0.06 * hold(t, 7.7, 7.9, 9, 9.2) * Math.abs(Math.sin(t * 8)), lerp(0.75, 0.62, w)); face(police, 1, lerp(0.1, -0.5, w)); torch.rotation.y = 0.4 * Math.sin(t * 3) * (1 - w)
+        const flee = ramp(t, 5.7, 7), k = ramp(t, 3.2, 5.2), out = ramp(t, 9.2, 9.7), climb = hold(t, 1.6, 2.3, 2.5, 3.1), back = t > 11.9
+        crooks.forEach((g, i) => {
+          if (t <= 0 || back) return lurk(g, i, 0, 0)
+          show(g, 1 - ramp(t, 6.7, 7.1), 0.8)
+          const go = ramp(t, 0.3, 1.5), u = Math.max(0, k - i * 0.28 * k), p = tiptoe.getPoint(u), q = tiptoe.getPoint(Math.min(1, u + 0.02)), wait = i ? V(-0.34, 0, 0.42) : V(-0.16, 0, 0.4)
+          if (i) p.lerp(wait, 1 - ramp(t, 3.2, 3.9))
+          const x = t < 3.2 ? lerp(LAIR[i].x, wait.x, go) : lerp(p.x, AWAY[i].x, flee), z = t < 3.2 ? lerp(LAIR[i].z, wait.z, go) - (i ? 0 : 0.17 * climb) : lerp(p.z, AWAY[i].z, flee), walking = t < 1.5 || (t > 3.2 && t < 5.2) || t > 5.7
+          g.position.set(x, lerp(DUCK, 0.02, ramp(t, 0, 0.4)) + (i ? 0 : 0.2 * climb) + (walking ? (0.03 + 0.05 * flee) * Math.abs(Math.sin(t * (flee > 0 ? 16 : 7.5) + i * 1.5)) : 0), z)
+          if (flee > 0) face(g, AWAY[i].x - p.x, AWAY[i].z - p.z); else if (t < 1.5) face(g, 1, 0.25); else if (t < 3.2) face(g, i ? 0.3 : 0, i ? 1 : -1); else face(g, q.x - p.x || -1, q.z - p.z)
+          g.rotation.x = walking ? 0.15 : 0
+        })
+        if (t < 2.3) indoors(); else if (back) indoors(ramp(t, 11.9, 12.3)); else {
+          const take = ramp(t, 2.3, 2.6), drop = part(t, 5.6, 6.05), c = crooks[0].position; show(marie, 1 - ramp(t, 11.4, 11.8), 1.1)
+          if (t < 5.6) marie.position.set(-0.16, 0.32, 0.09).lerp(V(c.x, c.y + 0.4, c.z), take); else marie.position.set(lerp(-0.3, -0.43, drop) + 0.12 * out, lerp(0.42, 0.04, drop) + 0.3 * hop(drop, 0, 1) + 0.24 * out, lerp(0.76, 0.55, drop) + 0.16 * out)
+          marie.rotation.set(0, t < 5.6 ? lerp(-1.25, -0.3, take) : -0.95, 0.1 * Math.sin(t * 9) * out * (1 - ramp(t, 10.6, 11.2)))
+        }
+        bush.rotation.z = 0.12 * boing(t, 6, 20, 4) + 0.08 * boing(t, 9.2, 20, 4)
+        show(police, hold(t, 6.9, 7.3, 11.4, 11.8), 0.85); const w = ramp(t, 7.1, 8.9); police.position.set(lerp(0.55, 0.02, w), 0.02 + 0.02 * Math.abs(Math.sin(t * 9)) * (1 - ramp(t, 8.8, 9)) + 0.06 * hold(t, 9.5, 9.7, 10.8, 11) * Math.abs(Math.sin(t * 8)), lerp(0.5, 0.66, w)); face(police, -1, lerp(0.3, -0.15, w)); torch.rotation.y = 0.4 * Math.sin(t * 3) * (1 - w)
       },
+      // They come up to look at the house, and duck again. The bear looks back.
+      idle(t) { crooks.forEach((g, i) => { const c = (t + i * 0.5) % 5; lurk(g, i, hold(c, 0.6, 1, 3.8, 4.1), 0.9 + 0.8 * Math.sin(t * 1.3 + i * 2)) }); marie.rotation.y = -1.25 + 0.3 * Math.sin(t * 0.9) },
     })
   },
 })

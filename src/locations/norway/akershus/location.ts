@@ -158,7 +158,7 @@ Then the lorries took over. The walkways and the little huts are still floating 
       name: 'The bear in the bush',
       icon: '🐻‍❄️',
       difficulty: 'hidden',
-      clue: 'Two people are tiptoeing away from a white villa by the narrow eastern arm of the fjord. They have a very small bear.',
+      clue: 'A ladder leans against a white villa by the narrow eastern arm of the fjord, and the window is open. Who are the two in the bush, and who is looking at them?',
       fact: 'The explorer [Roald Amundsen](amundsen) lived in this house, and so did Marie, a stuffed polar bear cub. In 1980 burglars took her. She was found in a bush in Oslo.',
       more: `Amundsen planned his expeditions here at Svartskog. The hut he took to the South Pole was first put up in the garden, to be sure that all the parts were there. He had a pump that brought sea water straight from the fjord to his bathroom, for a proper cold bath in the morning.
 

@@ -30,10 +30,12 @@ export function fort(kit: Kit, p: T.Object3D) {
   }
   kit.disk(p, '#cbbf9f', 0.62, 0.03, 0, 0, 0, 0.62, 24); kit.flag(p, -0.05, 0.03, -0.1, { h: 1.15 })
 }
-/** One of the three great guns, barrel to +x. */
-export function gun(kit: Kit, p: T.Object3D, x: number, z: number, turn: number) {
-  const g = kit.live(p, x, 0, z); g.rotation.y = turn; kit.disk(g, '#8f8d85', 0.2, 0.1, 0, 0, 0, 0.2, 14); kit.box(g, '#4a525a', 0.2, 0.1, 0.12, -0.03, 0.08, 0)
-  const b = kit.disk(g, '#39414a', 0.055, 0.5, -0.08, 0.2, 0, 0.032, 12); b.rotation.z = -Math.PI / 2 + 0.16; return g
+/** One of the three great guns, barrel to +x. Turn `g` to aim. `barrel` slides back when it fires, `mouth` is where the shell comes out. */
+export function gun(kit: Kit, p: T.Object3D, x: number, z: number) {
+  const g = kit.live(p, x, 0, z); kit.disk(g, '#8f8d85', 0.2, 0.08, 0, 0, 0, 0.2, 14); kit.disk(g, '#5a626a', 0.14, 0.03, 0, 0.08, 0, 0.14, 14)
+  for (const s of [-1, 1]) kit.cut(g, '#4a525a', [[-0.14, 0], [0.12, 0], [0.05, 0.14], [-0.05, 0.14]], 0.025, 0, 0.11, s * 0.075)
+  const barrel = kit.live(g, 0, 0.23, 0), b = kit.disk(barrel, '#39414a', 0.06, 0.62, -0.17, 0, 0, 0.034, 12); b.rotation.z = -Math.PI / 2; barrel.rotation.z = 0.1
+  return { g, barrel, mouth: kit.live(barrel, 0.47, 0, 0) }
 }
 /** The church from 1776, in parts that can go up one by one: walls, roof, tower, spire, clock hand, and the family's private box. The tower is at +x. */
 export function church(kit: Kit, p: T.Object3D) {
