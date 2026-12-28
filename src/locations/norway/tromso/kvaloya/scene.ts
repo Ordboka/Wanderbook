@@ -195,7 +195,7 @@ export default defineScene(place, {
         draughts.armR.rotation.z = 2.4 * (hop(t, 1, 1.8) + hop(t, 2.7, 3.5) + hold(t, 4.4, 4.7, 8.6, 9)); draughts.head.rotation.y = lerp(0, -2.4, ramp(t, 4.2, 4.6)) * (1 - ramp(t, 6.4, 6.8)); draughts.head.rotation.z = 0.25 * Math.sin(t * 3) * hold(t, 1, 1.4, 4, 4.3)
         ribs.forEach((g, i) => { const k = t > 0 ? pop(part(t, 5.2 + i * 0.16, 5.6 + i * 0.16)) * (1 - ramp(t, 8.9 + (6 - i) * 0.08, 9.2 + (6 - i) * 0.08)) : 0; g.visible = k > 0.02; g.scale.set(1, Math.max(0.01, k), 1) })
       },
-      focus: 0.3, look: [0.1, 1.5, 1],
+      focus: 0.3, look: [0.1, 1.75, 0.8], walk: [[0, 5, 25, 0.8], [7, 5, 25, 0.8], [8.8, 13, 24, 0.75], [10, 13, 24, 0.75]], photo: 7.2, // from the front: only there do mountain and church have one outline
     })
 
     // ---------- Tromvik, a fishing village: children at work ----------

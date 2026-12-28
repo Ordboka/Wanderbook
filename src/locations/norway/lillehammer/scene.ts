@@ -96,7 +96,21 @@ export default defineScene(place, {
     const hafjell = kit.hill(root, -11.8, -8.9, 4.9, 5.4, { peak: 1.15, rim: R - 0.05, rough: 0.09, seed: 3, colors: wood1 })
     const west = kit.hill(root, -11.6, 9.6, 4.6, 2.5, { rim: R - 0.05, rough: 0.07, seed: 8, colors: wood1 })
     const back = kit.hill(root, 1, -14.2, 3.6, 5, { rim: R - 0.05, rough: 0.1, seed: 5, colors: wood1 }), back2 = kit.hill(root, -6.6, -13.6, 3.4, 5.2, { rim: R - 0.05, rough: 0.1, seed: 2, colors: wood1 })
-    const berg = kit.hill(root, 14.6, 7.2, 1.75, 1.9, { rim: R - 0.05, rough: 0.1, seed: 4, colors: cold1.slice(0, 4) }) // over Gjøvik, and not as solid as it looks
+    // Over Gjøvik, and not as solid as it looks: it is sawn through at x = CUTX, and the side to the lake can sink away.
+    const CUTX = 14.2, CUTZ = 6.95, rear = kit.live(root), front = kit.live(root), whole = new T.Group()
+    const berg = kit.hill(whole, 14.6, CUTZ, 2, 2.2, { rim: R - 0.05, rough: 0.1, seed: 4, colors: cold1.slice(0, 4) })
+    {
+      const { position: p, color: c } = (whole.children[0] as T.Mesh).geometry.attributes
+      for (const [side, g] of [[1, rear], [-1, front]] as const) {
+        const pos: number[] = [], col: number[] = []
+        for (let i = 0; i < p.count; i += 3) {
+          const v = [0, 1, 2].map((j): P3 => [p.getX(i + j), p.getY(i + j), p.getZ(i + j)]), kept: P3[] = []
+          v.forEach((a, j) => { const b = v[(j + 1) % 3], u = (a[0] - CUTX) * side, w = (b[0] - CUTX) * side; if (u >= 0) kept.push(a); if (u * w < 0) kept.push(a.map((q, n) => lerp(q, b[n], u / (u - w))) as P3) })
+          for (let j = 2; j < kept.length; j++) for (const q of [kept[0], kept[j - 1], kept[j]]) { pos.push(...q); col.push(c.getX(i), c.getY(i), c.getZ(i)) }
+        }
+        kit.mesh(g, kit.colored(pos, col), '#ffffff')
+      }
+    }
     const up = (x: number, z: number) => Math.max(ground(x, z), peak(x, z), berg(x, z), west(x, z), back(x, z), back2(x, z), hafjell(x, z))
     const snowy = (p: T.Object3D, x: number, z: number, h: number, y: number) => kit.spruce(p, x, z, h, y, { snow: true })
     /** Where trees would be in the way. */
@@ -109,7 +123,7 @@ export default defineScene(place, {
     trees(-11.8, -8, 4.6, 74, 4, (x, z) => taken(x, z) || slopes.some((p) => toLine(x, z, p) < 0.6)); trees(-6.6, -12.2, 3.6, 34, 5); trees(1.6, -12.8, 3.4, 30, 9)
     trees(-11.6, 11.2, 4.6, 60, 2, (x, z) => taken(x, z) || (z < 10.9 && x > -14.4)); trees(-3, 14, 4.6, 46, 17); trees(2, 14.6, 5.5, 54, 7, (x, z) => taken(x, z) || Math.hypot(x - 8, z - 13.2) < 1.6); trees(-14.5, 0.6, 2.6, 12, 12)
     trees(-7.6, -2.6, 2.4, 14, 13); trees(2.4, -4.2, 2, 9, 14, (x, z) => taken(x, z) || x < 1.2); trees(9.6, -0.4, 1.6, 9, 15)
-    trees(-16, -1, 3.4, 16, 21); trees(-13.4, 12, 3, 30, 22); trees(11.6, 13.6, 2.4, 20, 23, (x, z) => taken(x, z) || Math.hypot(x - 8, z - 13.2) < 1.9); trees(14.5, 7, 3, 9, 24, (x, z) => taken(x, z) || z > 7.4 || (x > 15 && z < 6.2))
+    trees(-16, -1, 3.4, 16, 21); trees(-13.4, 12, 3, 30, 22); trees(11.6, 13.6, 2.4, 20, 23, (x, z) => taken(x, z) || Math.hypot(x - 8, z - 13.2) < 1.9); trees(14.5, 7, 3, 9, 24, (x, z) => taken(x, z) || z > 7.4 || (x > 15 && z < 6.2) || x < CUTX + 0.5)
     trees(3, -17, 3, 26, 25); trees(10.6, -14, 3.4, 30, 26, (x, z) => taken(x, z) || Math.hypot(x - 6.6, z + 12.4) < 5.2)
 
     // ---------- the town ----------
@@ -689,21 +703,75 @@ export default defineScene(place, {
     const lorry = (c: string) => { const g = kit.car(cave, c); g.scale.setScalar(1.05); kit.box(g, '#5b6470', 0.32, 0.17, 0.24, -0.12, 0.15, 0); for (let i = 0; i < 4; i++) kit.ball(g, '#8f959c', 0.07, -0.22 + i * 0.065, 0.34, 0.05 * (i % 2 ? 1 : -1)); return g }
     const lorries = ['#e9802c', '#e9b23b', '#c8372d', '#e9802c', '#e9b23b'].map(lorry), haul = new T.CatmullRomCurve3([[0, -0.1], [0, 0.5], [-0.35, 0.95], [-0.95, 1.2], [-1.35, 1.7]].map(([x, z]) => new T.Vector3(x, 0, z)))
     const count = kit.live(cave, 0, 1.75, 0.2); kit.sign(count, '29,000 lorries', 0.32).rotation.x = -0.3
-    const keeper = kit.person(cave, 0, 0, 0.3, { coat: '#c8372d', trousers: '#22376b', hat: '#ffffff', size: 1.25 }), club = kit.live(keeper.armR, 0.03, -0.14, 0.02); kit.rod(club, '#d9b37a', [0, 0.1, 0], [0, -0.22, 0.1], 0.016); kit.box(club, '#22242e', 0.03, 0.04, 0.15, 0, -0.25, 0.17)
-    const puck = kit.live(cave); kit.disk(puck, '#17181d', 0.09, 0.05)
+    // Inside. Seen from the lake: x runs along the rink, +z comes towards you, and the mountain is cut at z = 0.
+    const inside = kit.live(root, CUTX, 0, CUTZ); inside.rotation.y = -Math.PI / 2
+    const bright = (c: string) => kit.glow(c, c, 0.55) // the lamps are on, whatever the hour
+    const over = (x: number, z: number) => berg(CUTX - z, CUTZ + x), HALF = 1.32, H = 1.02, F = 0.34, DEEP = -1.2
+    const vault = (x: number, z: number) => { const k = 1 - 0.12 * (z / DEEP); return F + Math.max(0, Math.min(H * k * Math.sqrt(Math.max(0, 1 - (x / HALF) ** 2)), over(x, z) - 0.07 - F)) }
+    const arc = (z: number, w = HALF) => Array.from({ length: 25 }, (_, i): [number, number] => { const x = -w * Math.cos((i / 24) * Math.PI); return [x, vault(x, z)] })
+    {
+      const crest = Array.from({ length: 41 }, (_, i): [number, number] => { const x = -1.9 + i * 0.095; return [x, Math.max(0.02, over(x, 0) - 0.01)] })
+      kit.cut(inside, '#8d8784', [[-1.9, 0], ...crest, [1.9, 0], [HALF, 0], ...arc(0).reverse(), [-HALF, 0]], 0.05)
+      kit.tube(inside, '#f4f8fb', crest.filter((_, i) => i % 2 === 0).map(([x, y]): P3 => [x, y, 0.03]), 0.035)
+      kit.tube(inside, '#5f5a5a', arc(0).map(([x, y]): P3 => [x, y, 0.03]), 0.03)
+      for (const [x, y, l, a] of [[-1.25, 0.62, 0.3, 0.5], [1.2, 0.66, 0.34, -0.45], [-0.35, 1.62, 0.5, 0.2], [0.45, 1.72, 0.36, -0.3], [0.1, 1.95, 0.3, 0.1], [-0.75, 1.3, 0.3, 0.6], [0.85, 1.28, 0.32, -0.5]]) if (y < over(x, 0) - 0.12) kit.box(inside, '#747070', l, 0.03, 0.02, x, y, 0.025).rotation.z = a
+      const pos: number[] = [], col: number[] = [], tone = new T.Color(), zs = [0, -0.3, -0.6, -0.9, DEEP], arcs = zs.map((q) => arc(q).map(([x, y], i): P3 => [x, y - 0.05 * dice(i, q * 9) * (q ? 1 : 0), q]))
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 24; i++) { tone.set('#8a8583').multiplyScalar(0.8 + 0.3 * dice(i, j)); const [a, b, c, d] = [arcs[j][i], arcs[j][i + 1], arcs[j + 1][i], arcs[j + 1][i + 1]]; for (const v of [a, c, b, b, c, d, a, b, c, b, d, c]) { pos.push(...v); col.push(tone.r, tone.g, tone.b) } }
+      kit.mesh(inside, kit.colored(pos, col), '#ffffff')
+      kit.cut(inside, bright('#6d6867'), [...arc(DEEP), [HALF, 0], [-HALF, 0]], 0.03, 0, 0, DEEP)
+      // The rink, with its near side left open, and the stand behind it.
+      kit.box(inside, '#8d8784', 2.5, F, 1.5, 0, 0, -0.45); kit.box(inside, kit.lit('#e9f4fb'), 2.2, 0.02, 0.86, 0, F, -0.15)
+      kit.box(inside, kit.lit('#d2404a'), 0.025, 0.005, 0.84, 0, F + 0.02, -0.15); for (const s of [-1, 1]) { kit.box(inside, kit.lit('#3f74c4'), 0.025, 0.005, 0.84, s * 0.42, F + 0.02, -0.15); kit.box(inside, kit.lit('#d2404a'), 0.012, 0.005, 0.84, s * 0.94, F + 0.02, -0.15) }
+      const spot = kit.ring(inside, kit.lit('#3f74c4'), 0.13, 0.008, 0, F + 0.018, -0.15); spot.rotation.x = Math.PI / 2
+      kit.box(inside, '#ffffff', 2.26, 0.13, 0.03, 0, F, -0.6); for (const s of [-1, 1]) kit.box(inside, '#ffffff', 0.03, 0.13, 0.86, s * 1.12, F, -0.17); ['#c8372d', '#f2c230', '#22376b', '#3f7f5a', '#c8372d', '#f2c230'].forEach((c, i) => kit.box(inside, c, 0.27, 0.07, 0.01, -0.875 + i * 0.35, F + 0.03, -0.582))
+      for (const s of [-1, 1]) { for (const u of [-0.11, 0.11]) kit.rod(inside, '#e0352b', [s * 0.94, F, -0.15 + u], [s * 0.94, F + 0.15, -0.15 + u], 0.011); kit.rod(inside, '#e0352b', [s * 0.94, F + 0.15, -0.26], [s * 0.94, F + 0.15, -0.04], 0.011); kit.box(inside, '#cfdbe3', 0.012, 0.13, 0.21, s * 1.02, F, -0.15) }
+      for (let i = 0; i < 5; i++) kit.box(inside, bright(i % 2 ? '#5c6880' : '#525d75'), 2.3 - i * 0.2, 0.1 + i * 0.085, 0.11, 0, F, -0.68 - i * 0.105)
+      for (const x of [-0.72, -0.24, 0.24, 0.72]) { const y = vault(x, -0.35) - 0.07; kit.box(inside, kit.lit('#fff6d8'), 0.2, 0.03, 0.09, x, y, -0.35); kit.halo(inside, '#fff0c4', 0.55, x, y, -0.3, { always: true, strength: 0.5 }) }
+    }
+    const crowd = Array.from({ length: 5 }, () => kit.live(inside))
+    for (let i = 0; i < 5; i++) for (let n = Math.round((2.1 - i * 0.2) / 0.105), j = 0; j < n; j++) {
+      const x = (j - (n - 1) / 2) * 0.105 + 0.02 * (dice(i, j) - 0.5), y = F + 0.1 + i * 0.085, z = -0.67 - i * 0.105, g = crowd[Math.floor(dice(j, i + 3) * 5)], c = ['#c8372d', '#c8372d', '#2b5f9e', '#f2c230', '#f4f1ea', '#6f9e5b', '#e9802c'][Math.floor(dice(i + 5, j) * 7)]
+      if (y + 0.16 > vault(x, z)) continue
+      kit.cone(g, bright(c), 0.045, 0.12, x, y, z, 6); kit.mesh(g, new T.IcosahedronGeometry(0.032, 1), bright('#f0c09a'), x, y + 0.115, z); kit.mesh(g, new T.IcosahedronGeometry(0.034, 1), bright(dice(j, i) > 0.5 ? '#c8372d' : '#22376b'), x, y + 0.13, z - 0.008)
+    }
+    const board = ['0 – 0', '1 – 0'].map((v) => { const g = kit.live(inside, 0, F + 0.66, -0.55); kit.box(g, '#22242e', 0.42, 0.2, 0.05, 0, -0.1, -0.03); const m = kit.sign(g, v, 0.17, 0, 0, 0, { bg: '#22242e', ink: '#ffd23c', font: '700 88px Arial, sans-serif' }).material as T.MeshStandardMaterial; m.emissive = new T.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.6; return g }), alarm = kit.live(inside, 1.14, F + 0.2, -0.15); kit.ball(alarm, kit.lit('#ff3b2e'), 0.045); kit.halo(alarm, '#ff5a3c', 0.6, 0, 0, 0, { always: true, strength: 0.8 })
+    // Three against three. Where each of them is: [second, x, z].
+    const PLAYS: [number, number, number][][] = [
+      [[6, -0.6, 0], [7.4, -0.15, 0.1], [8.8, 0.35, 0.12], [9.6, 0.6, 0.12], [10.3, 0.45, -0.02]],
+      [[6, -0.45, -0.4], [7.5, 0.1, -0.42], [8.6, 0.5, -0.38], [9.5, 0.62, -0.32], [10.3, 0.33, -0.2]],
+      [[6, -0.94, -0.15], [9.7, -0.9, -0.1], [10.6, -0.85, -0.15]],
+      [[6, 0, -0.15], [7.4, 0.15, 0], [8.7, 0.6, -0.02], [9.5, 0.72, -0.02], [10.4, 0.7, 0.1]],
+      [[6, 0.3, -0.35], [7.6, 0.35, -0.3], [8.8, 0.66, -0.2], [10.4, 0.72, -0.4]],
+      [[6, 0.88, -0.15], [8.9, 0.88, -0.05], [9.35, 0.88, -0.2], [10, 0.88, -0.06]],
+    ], PUCK: [number, number, number][] = [[6, -0.53, 0.06], [7.4, -0.06, 0.16], [7.75, 0.18, -0.36], [8.6, 0.57, -0.32], [8.95, 0.43, 0.18], [9.15, 0.5, 0.2], [9.4, 1, -0.08]]
+    const along = (keys: [number, number, number][], t: number): P2 => { let i = 1; while (i < keys.length - 1 && t > keys[i][0]) i++; const [a, x, z] = keys[i - 1], [b, u, w] = keys[i], k = part(t, a, b); return [lerp(x, u, k), lerp(z, w, k)] }
+    const players = PLAYS.map((_, i) => { const red = i < 3, p = kit.person(inside, 0, 0, 0, { coat: red ? '#d8322a' : '#2b5fb0', trousers: red ? '#22376b' : '#f2c230', hat: red ? '#ffffff' : '#f2c230', size: 0.55 }); kit.rod(p.armR, '#d9b37a', [0.02, -0.12, 0], [0, -0.3, 0.2], 0.016); kit.box(p.armR, '#22242e', 0.03, 0.04, 0.13, 0, -0.33, 0.25); if (i % 3 === 2) for (const q of [p.legL, p.legR]) kit.box(q, '#f4f1ea', 0.09, 0.17, 0.04, 0, -0.17, 0.05); return p })
+    const puck = kit.live(inside), eyes = kit.live(root); kit.disk(puck, '#17181d', 0.026, 0.02)
     act('fjellhallen', cave, {
-      seconds: 11,
-      cues: [[0.3, () => { sound.note(30, { voice: 'wood', dur: 0.8, vol: 0.28 }); sound.hiss({ from: 260, to: 70, dur: 1.1, vol: 0.24 }); sparks.burst([JX, jy + 0.5, JZ + 0.4], { n: 40, colors: ['#c3cbd2', '#8f959c', '#ffffff'], up: 1.4, speed: 1.7 }) }], ...[1, 1.8, 2.6, 3.4, 4.2].map((s): [number, () => void] => [s, () => sound.glide(60, 95, { dur: 0.7, type: 'sawtooth', vol: 0.06 })]), [6.3, () => { sound.note(57, { voice: 'brass', dur: 1.1, vol: 0.13 }); sound.note(61, { voice: 'brass', dur: 1.1, vol: 0.1 }) }], [6.8, () => sound.note(76, { voice: 'wood', dur: 0.12, vol: 0.25 })], [7.7, () => sound.hiss({ from: 1500, to: 400, dur: 0.3, vol: 0.12 })], [8.8, () => cheer()]],
+      seconds: 15,
+      cues: [[0.3, () => { sound.note(30, { voice: 'wood', dur: 0.8, vol: 0.28 }); sound.hiss({ from: 260, to: 70, dur: 1.1, vol: 0.24 }); sparks.burst([JX, jy + 0.5, JZ + 0.4], { n: 40, colors: ['#c3cbd2', '#8f959c', '#ffffff'], up: 1.4, speed: 1.7 }) }], ...[0.7, 1.3, 1.9, 2.5, 3.1].map((s): [number, () => void] => [s, () => sound.glide(60, 95, { dur: 0.7, type: 'sawtooth', vol: 0.06 })]), [5.2, () => sound.hiss({ from: 90, to: 240, dur: 1.5, vol: 0.24 })], [7, () => { sound.note(57, { voice: 'brass', dur: 0.7, vol: 0.1 }) }], ...[7.4, 8.6, 9.15].map((s): [number, () => void] => [s, () => sound.note(76, { voice: 'wood', dur: 0.12, vol: 0.22 })]), [9.4, () => { sound.note(57, { voice: 'brass', dur: 1.3, vol: 0.13 }); sound.note(61, { voice: 'brass', dur: 1.3, vol: 0.1 }); cheer() }], [9.6, () => sparks.burst(inside.localToWorld(new T.Vector3(0.3, F + 0.5, -0.1)), { n: 26, colors: ['#c8372d', '#ffffff', '#22376b', '#f2c230'], up: 0.9, speed: 0.8, size: 0.04 })], [10.9, () => cheer()], [12.7, () => sound.hiss({ from: 240, to: 80, dur: 1.2, vol: 0.2 })]],
       play(t) {
         // Everything that came out has to go somewhere.
-        lorries.forEach((g, i) => { const k = part(t, 0.9 + i * 0.8, 3.1 + i * 0.8), v = haul.getPointAt(k), d = haul.getTangentAt(k); g.visible = k > 0 && k < 1; g.position.set(v.x, ground(JX + v.x, JZ + v.z) - jy + 0.06, v.z); g.rotation.y = -Math.atan2(d.z, d.x); g.scale.setScalar(1.05 * Math.max(0.01, Math.min(1, k * 8, (1 - k) * 8))) })
-        const pile = 0.25 + 0.95 * part(t, 1.6, 6) * (1 - ramp(t, 9.8, 10.6)); tip.scale.setScalar(pile)
-        show2(count, pop(part(t, 3, 3.4)) * (1 - ramp(t, 5.8, 6.2)))
-        const shot = part(t, 6.8, 7.7), home2 = ramp(t, 8.7, 9.7), run2 = ramp(t, 7.2, 8.2) * (1 - home2)
-        puck.visible = t > 6.8 && t < 9.7; puck.position.set(-0.6 * shot * (1 - home2), 0.12 + 1.1 * hop(t, 6.8, 7.7) + 0.25 * hold(t, 8.3, 8.5, 9.6, 9.7), 0.2 + 1.15 * shot * (1 - home2)); puck.rotation.set(t * 6 * (shot < 1 ? 1 : 0), 0, 0)
-        show2(keeper.g, 1.25 * part(t, 7.1, 7.3) * (1 - part(t, 9.6, 9.8))); keeper.g.position.set(-0.55 * run2, 0.03, 0.25 + 0.75 * run2); keeper.g.rotation.y = home2 > 0 ? Math.PI : -0.4 * run2; keeper.walk(t * 13, (run2 > 0 && run2 < 1) ? 0.8 : 0); keeper.armL.rotation.z = -2.6 * hold(t, 8.3, 8.5, 9.3, 9.6)
+        lorries.forEach((g, i) => { const k = part(t, 0.6 + i * 0.6, 2.6 + i * 0.6), v = haul.getPointAt(k), d = haul.getTangentAt(k); g.visible = k > 0 && k < 1; g.position.set(v.x, ground(JX + v.x, JZ + v.z) - jy + 0.06, v.z); g.rotation.y = -Math.atan2(d.z, d.x); g.scale.setScalar(1.05 * Math.max(0.01, Math.min(1, k * 8, (1 - k) * 8))) })
+        const pile = 0.25 + 0.95 * part(t, 1.2, 4.6) * (1 - ramp(t, 13.9, 14.7)); tip.scale.setScalar(pile)
+        show2(count, pop(part(t, 2.2, 2.6)) * (1 - ramp(t, 4.7, 5.1)))
+        // The lake side sinks, and there they are.
+        const open = hold(t, 5.2, 6.8, 12.6, 13.8); front.scale.y = Math.max(0.001, 1 - open); front.visible = open < 0.995; inside.visible = open > 0
+        const goal = hold(t, 9.45, 9.7, 12, 12.6), [px, pz] = along(PUCK, t); puck.position.set(px, F + 0.02 + 0.05 * hop(t, 9.15, 9.4), pz)
+        players.forEach((p, i) => {
+          const [x, z] = along(PLAYS[i], t), [x2, z2] = along(PLAYS[i], t + 0.05), go = part(Math.hypot(x2 - x, z2 - z), 0, 0.01), joy = i < 3 ? goal : 0, keeps = i % 3 === 2
+          p.g.position.set(x, F + 0.02 + 0.06 * joy * Math.abs(Math.sin(t * 9 + i)), z)
+          // They follow the puck with their eyes. The winners turn to the stand on this side.
+          const to = keeps ? (i < 3 ? Math.PI / 2 : -Math.PI / 2) : Math.atan2(px - x, pz - z); p.g.rotation.set(0.2 * go * (1 - joy), lerp(to, 0.2 * i, joy), 0)
+          p.walk(t * 8 + i, 0.6 * go * (1 - joy)); if (!joy) { p.armR.rotation.x = -0.35; p.armL.rotation.x = -0.5 } p.armL.rotation.z = -2.6 * joy; p.armR.rotation.z = 2.5 * joy; p.head.rotation.x = i > 2 ? 0.5 * goal : 0
+        })
+        crowd.forEach((g, i) => { g.position.y = 0.012 * Math.abs(Math.sin(t * 4 + i * 1.3)) + 0.08 * goal * Math.abs(Math.sin(t * 8 + i * 1.1)) })
+        board[0].visible = t < 9.7; board[1].visible = !board[0].visible; alarm.visible = t > 9.4 && t < 12 && Math.sin(t * 14) > -0.3
+        // The camera looks at the gate, then into the mountain, then at the gate again.
+        const lake = hold(t, 4.6, 7, 12.4, 14.8); eyes.position.set(lerp(JX, CUTX, lake), jy + lerp(0.8, 0.2, lake), lerp(JZ + 0.6, CUTZ, lake))
       },
-      focus: 0.18, look: [0, 0.8, 0.6], photo: 4.6,
+      walk: [[0, 0, 32], [4.6, 0, 32], [7.2, -91, 25, 0.72], [12.4, -91, 25, 0.72], [14.8, 0, 32]],
+      focus: 0.18, look: eyes, photo: 10.4,
     })
     // The town between the hill and the water.
     for (const [c, x, z, a] of [['#c8473a', 15.55, 4.85, 0.2], ['#f4ead4', 16.55, 4.45, 0.4], ['#4f8d86', 12.95, 12.35, -0.3], ['#e4b04a', 12.1, 13.15, 0.1]] as const) homeAt(c, x, z, { w: 0.6, d: 0.7, h: 0.5, turn: a })

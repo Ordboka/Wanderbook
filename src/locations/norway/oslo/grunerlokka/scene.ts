@@ -536,7 +536,7 @@ export default defineScene(place, {
     for (const s of [-1, 1]) { const u = s * 1.02; for (const z of [-0.3, 0.3]) { kit.box(chainway, '#d9d2c2', 0.15, 0.95, 0.13, u, 0, z); kit.cone(chainway, '#d9d2c2', 0.12, 0.14, u, 0.95, z, 4) } kit.box(chainway, '#d9d2c2', 0.13, 0.12, 0.7, u, 0.76, 0); const slope = kit.box(chainway, '#b9b2a6', 0.5, 0.05, 0.5, s * 1.28, 0.12, 0); slope.rotation.z = -s * 0.42; for (const z of [-0.3, 0.3]) kit.rod(chainway, iron, [u, 0.88, z], [s * 1.55, 0.05, z], 0.018) }
     for (const z of [-0.28, 0.28]) { const line = Array.from({ length: 9 }, (_, i): [number, number, number] => { const u = -1 + i * 0.25; return [u, 0.12 + 0.5 * u * u, z] }); kit.tube(sway, iron, line, 0.02); for (const [u, y] of line.slice(1, -1)) kit.rod(sway, iron, [u, 0.03, z], [u, y, z], 0.01) }
     const troop = Array.from({ length: 5 }, (_, i) => { const p = kit.person(chainway, 0, 0, 0, { coat: '#2c5a8a', trousers: '#e9e4d8', hair: '#6d4630', size: 1.05 }); kit.disk(p.head, '#1f2433', 0.085, 0.15, 0, 0.11, 0, 0.075, 12); kit.box(p.g, '#ffffff', 0.03, 0.23, 0.02, 0, 0.12, 0.1).rotation.z = 0.6; if (!i) kit.ball(p.head, '#e8402f', 0.035, 0, 0.29, 0); return p })
-    const plate = kit.live(chainway, 0, 1.15, 0); plate.rotation.y = 0.48 + 0.35; kit.box(plate, iron, 1.5, 0.52, 0.04, 0, 0, -0.03); kit.sign(plate, '100 MEN: YES', 0.2, 0, 0.37, 0, { bg: '#3f4a52', ink: '#fff3c8' }); kit.sign(plate, 'MARCHING: NO', 0.2, 0, 0.14, 0, { bg: '#3f4a52', ink: '#ffb0a0' })
+    const plate = kit.live(chainway, 0, 1.15, 0); plate.rotation.y = 0.48 - 0.9; kit.box(plate, iron, 1.5, 0.52, 0.04, 0, 0, -0.03); kit.sign(plate, '100 MEN: YES', 0.2, 0, 0.37, 0, { bg: '#3f4a52', ink: '#fff3c8' }); kit.sign(plate, 'MARCHING: NO', 0.2, 0, 0.14, 0, { bg: '#3f4a52', ink: '#ffb0a0' })
     const step = (t: number) => sound.note(t % 2 ? 45 : 41, { voice: 'wood', dur: 0.1, vol: 0.2 })
     secret('march', chainway, {
       seconds: 10.5,
@@ -552,7 +552,7 @@ export default defineScene(place, {
         })
         const k = pop(part(t, 4.2, 4.7)) * (1 - ramp(t, 9.5, 10.1)); plate.visible = t > 4.2 && k > 0.02; plate.scale.setScalar(Math.max(0.01, k))
       },
-      focus: 0.23, look: [0, 0.75, 0], photo: 4.9,
+      walk: [[0, -75, 30, 0.75]], focus: 0.23, look: [0, 0.75, 0], photo: 4.9,
     })
 
     // ---------- an ordinary Saturday ----------

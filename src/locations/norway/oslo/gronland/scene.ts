@@ -383,6 +383,8 @@ export default defineScene(place, {
     arena.rotation.y = -0.73; kit.box(arena, '#9c4f3c', W, H, D); kit.box(arena, '#5f6f7c', W * 0.86, 0.22, D * 0.8, 0, H, 0); kit.box(arena, '#8fb3c4', W * 0.6, 0.14, D * 0.55, 0, H + 0.22, 0); kit.box(arena, '#33405a', W + 0.04, 0.05, D + 0.04, 0, H - 0.02, 0)
     const bricks = ['#b5694c', '#8f4636', '#c98a5a', '#a85a44', '#4f7f8a', '#d9b070']
     for (let y = 0; y < 13; y++) for (let x = 0; x < 20; x++) if (dice(x, y + 3) > 0.35) kit.box(arena, bricks[Math.floor(dice(x + 9, y) * 6)], 0.115, 0.065, 0.025, -W / 2 + 0.09 + x * 0.133, 0.05 + y * 0.09, D / 2 + 0.005)
+    // The pattern goes on round the other three walls.
+    for (const [turn, wide, out] of [[Math.PI / 2, D, W / 2], [Math.PI, W, D / 2], [-Math.PI / 2, D, W / 2]] as const) { const side = kit.group(arena), n = Math.floor((wide - 0.05) / 0.133); side.rotation.y = turn; for (let y = 0; y < 13; y++) for (let x = 0; x < n; x++) if (dice(x + 31 * turn, y + 3) > 0.35) kit.box(side, bricks[Math.floor(dice(x + 9, y + 17 * turn) * 6)], 0.115, 0.065, 0.025, (x - (n - 1) / 2) * 0.133, 0.05 + y * 0.09, out + 0.005) }
     // Each figure is a drawing in bricks: letters pick a colour, dots are left out.
     const DRAW = [['..aaa..', '.aawaa.', '.awkwa.', '.aaaaa.', '..aka..', 'b.bbb.b', 'bbbbbbb', '..bbb..', '..b.b..', '..b.b..'], ['.c...c.', '.ccccc.', '.cwcwc.', '.cckcc.', '..ccc..', 'ddddddd', 'd.ddd.d', '..ddd..', '.ddddd.', '..d.d..'], ['...e...', '..eee..', '.ewewe.', '.eeeee.', '..eke..', 'f.fff.f', 'f.fff.f', '.fffff.', '..fff..', '..f.f..']]
     const GLAZE: Record<string, string> = { a: '#ffc83d', b: '#2b6fa8', c: '#5fc0b4', d: '#e8553a', e: '#f3e3c0', f: '#3f9a63', w: '#ffffff', k: '#241d2b' }

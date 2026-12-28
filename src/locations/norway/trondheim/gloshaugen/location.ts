@@ -25,11 +25,13 @@ Another group, Propulse, builds rockets, and takes them to a contest in Portugal
       icon: '🗺️',
       difficulty: 'easy',
       clue: 'A student with a map stands outside the round house. It is not a very good map.',
-      fact: 'Behind the public halls of the round house are more than 200 rooms on 40 different levels. Nobody is sure of the exact number. Getting from one to another can take 15 to 20 turns, and most people get lost.',
+      fact: 'The round house and its wings hold 329 rooms on about 40 different levels. The exact number was only settled in 2025. Getting from one room to another can take 15 to 20 turns, and most people get lost.',
       more: `Attempts to draw the whole building on a computer have reportedly failed, because the pieces did not fit together.
 
+With the roof off you can see how it is laid out: the round entrance hall, the long stair going east from it, the dining room and the club on each side, and the little stage called Knaus at the far end. The great hall sits on top of the entrance hall. In truth these rooms are on different floors.
+
 About a thousand students run the place for free. They book the bands, mix the sound, cook, pour the beer and fix the lights, in some twenty groups called “gangs”. New members are easy to spot: they are the ones opening cupboards to see if they are corridors.`,
-      source: 'https://en.wikipedia.org/wiki/Student_Society_in_Trondheim',
+      source: 'https://no.wikipedia.org/wiki/Studentersamfundet_i_Trondhjem_(bygning)',
     },
     echo: {
       name: 'The echo in your pocket',

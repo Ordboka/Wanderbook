@@ -102,7 +102,7 @@ export default defineScene(place, {
     for (const [x, z, h] of [[-12.5, -0.95, 1], [-11.4, -0.4, 1.15], [-11.7, -1.5, 1.05], [-10.9, 0.55, 0.9], [-3.2, 3.8, 0.95], [-3.3, 2.6, 1.1], [-2.7, 2.5, 0.9], [-1.5, 3.3, 1], [-0.6, 2.2, 0.95], [-4.4, 4, 0.85], [0.4, 3.5, 0.8], [-4.2, 2.6, 0.95], [-1.35, -3.95, 0.8], [-1.75, -4.7, 0.8], [-2.75, 0.95, 0.7], [12, -0.55, 0.9], [10.9, 2.7, 0.8], [5, 3.2, 0.75], [-0.75, -3.9, 0.8]] as [number, number, number][]) kit.tree(root, x, z, h, ground(x, z) - 0.03, x < -6 ? '#5f9a56' : '#6fa653')
     for (const [x, z] of [[-11.95, 1.65], [-8.4, 1.75], [-3.2, 2], [6.6, 4.5], [10, 5.6], [-1.3, -4.6], [3.55, -4.7], [8.75, -4.55], [12.9, -4.7]]) kit.lamp(root, x, z, ground(x, z))
 
-    const boats = [[0.6, 8.6, '#f6e7c4', 1.2, 0.3], [-5.4, 7, '#c8372d', 1.3, 2.9], [4.6, 8.9, '#e8f0f2', 1.1, 0.2], [-4.2, -8.4, '#e8f0f2', 1.2, 3], [-11.4, -4.6, '#f6e7c4', 1.1, 0.8]].map(([x, z, color, len, turn]) => kit.boat(root, x as number, z as number, { color: color as string, len: len as number, turn: turn as number }))
+    const boats = [[0.6, 8.6, '#f6e7c4', 1.2, 0.3], [-5.4, 7, '#c8372d', 1.3, 2.9], [4.6, 8.9, '#e8f0f2', 1.1, 0.2], [-7.2, -5.6, '#e8f0f2', 1.2, 3], [-11.4, -4.6, '#f6e7c4', 1.1, 0.8]].map(([x, z, color, len, turn]) => kit.boat(root, x as number, z as number, { color: color as string, len: len as number, turn: turn as number }))
     const gulls = [0, 1].map(() => kit.gull(root, 0, 3, 0, 1.3))
     // Cars on Strandgaten, and people out for a walk along the ridge and in the park. They turn round at the ends.
     const lineOf = (pts: P2[]) => new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z)))
@@ -525,23 +525,27 @@ export default defineScene(place, {
     { const c = salute.children[1]; c.position.y = 0.7 }
     const gate = kit.live(port, 1.6, 0.5, -5.75) // the camera waits halfway across the "Atlantic"
     liner.scale.setScalar(1.1)
+    const LAST = 2.4 // the last call, while the camera walks round to the harbour
     secret('america', liner, {
-      seconds: 11,
-      cues: [[0.1, () => { sound.note(41, { voice: 'brass', dur: 1.1, vol: 0.12 }); sound.note(46, { voice: 'brass', dur: 1.1, vol: 0.1 }) }], [1.2, () => sound.tune('60:.5 64:.5 67 67 69:.5 67:.5 64 60 62:.5 64:.5 65 62 60:2', { bpm: 170, voice: 'organ', vol: 0.08 })], ...Array.from({ length: 6 }, (_, i): [number, () => void] => [1.7 + i * 0.17, () => sound.note(55 + (i % 2) * 4, { voice: 'wood', dur: 0.05, vol: 0.15 })]), [2.8, () => sound.glide(400, 900, { dur: 0.5, vol: 0.09 })], [3.4, () => sound.note(45, { voice: 'wood', vol: 0.25 })], [6.6, () => { sound.tune('67 72 76 79:3', { bpm: 230, voice: 'brass', vol: 0.09 }); sparks.burst([-6.9, 3.2, -9], { n: 36, colors: ['#ffcf4a', '#ffffff', '#c8372d', '#3b6fc0'], up: 2 }) }], [8, () => sound.note(41, { voice: 'brass', dur: 0.7, vol: 0.11 })]],
-      play(t) {
-        const go = ramp(t, 1.2, 7), end = ramp(t, 9.7, 10.2), arrive = pop(part(t, 5.8, 6.6)) * (1 - ramp(t, 9.8, 10.4))
+      seconds: LAST + 12,
+      cues: [[0.1, () => { sound.note(41, { voice: 'brass', dur: 1.1, vol: 0.12 }); sound.note(46, { voice: 'brass', dur: 1.1, vol: 0.1 }) }], [LAST + 1.2, () => sound.tune('60:.5 64:.5 67 67 69:.5 67:.5 64 60 62:.5 64:.5 65 62 60:2', { bpm: 170, voice: 'organ', vol: 0.08 })], ...Array.from({ length: 10 }, (_, i): [number, () => void] => [LAST + 2.1 + i * 0.18, () => sound.note(55 + (i % 2) * 4, { voice: 'wood', dur: 0.05, vol: 0.15 })]), [LAST + 3.9, () => sound.glide(400, 900, { dur: 0.6, vol: 0.09 })], [LAST + 4.6, () => sound.note(45, { voice: 'wood', vol: 0.25 })], [LAST + 7.3, () => { sound.tune('67 72 76 79:3', { bpm: 230, voice: 'brass', vol: 0.09 }); sparks.burst([-6.9, 3.2, -9], { n: 36, colors: ['#ffcf4a', '#ffffff', '#c8372d', '#3b6fc0'], up: 2 }) }], [LAST + 8.8, () => sound.note(41, { voice: 'brass', dur: 0.7, vol: 0.11 })]],
+      play(now) {
+        const t = Math.max(0, now - LAST)
+        const go = ramp(t, 1.2, 7.4), end = ramp(t, 10.7, 11.2), arrive = pop(part(t, 6.6, 7.4)) * (1 - ramp(t, 10.8, 11.4))
         // Out past the point, over the edge of the map, and home again for the next visitor.
-        liner.position.set(t > 10.2 ? 2.6 : lerp(2.6, -2.4, go), 0.02 * Math.sin(t * 2.4), lerp(-5.75, -6.5, t > 10.2 ? 0 : go)); liner.scale.setScalar(1.1 * Math.max(0.01, t > 10.2 ? pop(part(t, 10.3, 10.8)) : 1 - end)); liner.rotation.set(0.02 * Math.sin(t * 2), 0, 0.015 * Math.sin(t * 1.7) * Math.min(1, t))
-        puffs.forEach((g, i) => { const f = (t * 0.45 + i / 6) % 1; g.visible = t > 0 && t < 10; g.position.set((i % 2 ? 0.55 : -0.25) + 1.1 * f * (0.3 + go), 1.65 + f * 0.9, 0); g.scale.setScalar(Math.max(0.01, (0.4 + 1.2 * f) * (1 - f ** 4))) })
-        wavers.forEach((p, i) => { p.armR.rotation.z = 2.3 * hold(t, 0.3, 0.6, 9.4, 9.8) + 0.4 * Math.sin(t * 9 + i) * hold(t, 0.3, 0.6, 9.4, 9.8) })
-        // He is in liner coordinates: first the quay slides past, then the deck holds still.
-        const run = part(t, 1.6, 2.7), leap = part(t, 2.7, 3.4), scale = 1.1, qx0 = (lerp(5.6, 1.7, run) - liner.position.x) / scale, qz0 = (-4.45 - liner.position.z) / scale
-        late.g.visible = t > 1.6 && t < 10; late.g.position.set(lerp(qx0, -0.9, leap), lerp(0.34 / scale, 0.5, leap) + 0.9 * hop(leap, 0, 1) + 0.06 * Math.abs(Math.sin(t * 16)) * (leap === 0 ? 1 : 0), lerp(qz0, 0.12, leap)); late.g.rotation.set(leap > 0 && leap < 1 ? 0.35 : 0, leap === 1 ? -1.2 + 1.3 * hold(t, 4, 4.4, 5.8, 6.2) : -Math.PI / 2, 0, 'YXZ'); late.walk(t * 16, leap === 1 ? 0 : 1); late.armR.rotation.z = leap === 1 ? 2.4 + 0.4 * Math.sin(t * 10) : 0
-        liberty.visible = arrive > 0.02; liberty.position.y = lerp(-0.4, 0, Math.min(1, arrive)); liberty.scale.setScalar(Math.max(0.01, 1.2 * arrive)); salute.rotation.z = 0.28 * Math.sin(t * 7) * hold(t, 6.8, 7.1, 9.3, 9.7)
-        gate.position.set(lerp(1.6, -3.6, go), lerp(0.5, 1.3, go), -5.75)
+        liner.position.set(t > 11.2 ? 2.6 : lerp(2.6, -2.4, go), 0.02 * Math.sin(t * 2.4), lerp(-5.75, -6.5, t > 11.2 ? 0 : go)); liner.scale.setScalar(1.1 * Math.max(0.01, t > 11.2 ? pop(part(t, 11.3, 11.8)) : 1 - end)); liner.rotation.set(0.02 * Math.sin(t * 2), 0, 0.015 * Math.sin(t * 1.7) * Math.min(1, t))
+        puffs.forEach((g, i) => { const f = (now * 0.45 + i / 6) % 1; g.visible = now > 0 && t < 11; g.position.set((i % 2 ? 0.55 : -0.25) + 1.1 * f * (0.3 + go), 1.65 + f * 0.9, 0); g.scale.setScalar(Math.max(0.01, (0.4 + 1.2 * f) * (1 - f ** 4))) })
+        wavers.forEach((p, i) => { p.armR.rotation.z = 2.3 * hold(t, 0.3, 0.6, 10.4, 10.8) + 0.4 * Math.sin(t * 9 + i) * hold(t, 0.3, 0.6, 10.4, 10.8) })
+        // The ship has let go when he comes running, so he has to jump for the stern. He is in liner coordinates: first the quay slides past, then the deck holds still.
+        const run = part(t, 2, 3.9), leap = part(t, 3.9, 4.6), scale = 1.1, qx0 = (lerp(6.1, 2.9, run) - liner.position.x) / scale, qz0 = (-4.45 - liner.position.z) / scale
+        late.g.visible = t > 2 && t < 11; late.g.position.set(lerp(qx0, 1.68, leap), lerp(0.34 / scale, 0.5, leap) + 0.9 * hop(leap, 0, 1) + 0.06 * Math.abs(Math.sin(t * 16)) * (leap === 0 ? 1 : 0), lerp(qz0, 0, leap)); late.g.rotation.set(leap > 0 && leap < 1 ? 0.35 : 0, leap === 1 ? lerp(1.2, -2.2, ramp(t, 6.8, 7.3)) : -Math.PI / 2, 0, 'YXZ'); late.walk(t * 16, leap === 1 ? 0 : 1); late.armR.rotation.z = leap === 1 ? 2.4 + 0.4 * Math.sin(t * 10) : 0
+        liberty.visible = arrive > 0.02; liberty.position.y = lerp(-0.4, 0, Math.min(1, arrive)); liberty.scale.setScalar(Math.max(0.01, 1.2 * arrive)); salute.rotation.z = 0.28 * Math.sin(t * 7) * hold(t, 7.6, 7.9, 10.3, 10.7)
+        gate.position.set(lerp(1.6, -3.6, go), lerp(0.5, 0.8, go), -5.75)
       },
       idle(t) { puffs.forEach((g, i) => { const f = (t * 0.3 + i / 6) % 1; g.visible = i < 4; g.position.set((i % 2 ? 0.55 : -0.25) + 0.4 * f, 1.65 + f * 0.8, 0); g.scale.setScalar(Math.max(0.01, (0.35 + 0.8 * f) * (1 - f ** 4))) }) },
-      focus: 0.45, look: gate, photo: 7.4,
+      // Round the end of the quay to the harbour: from the land side the houses are in the way.
+      walk: [[0, 0, 34, 0.9], [0.5, 0, 34, 0.9], [4.5, 150, 38, 0.65], [7.5, 150, 38, 0.65], [10, 165, 34, 0.9]],
+      focus: 0.45, look: gate, photo: LAST + 4.2,
     })
 
     // ---------- Nykirken: a spire that waited ----------

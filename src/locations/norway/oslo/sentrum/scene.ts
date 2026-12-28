@@ -399,7 +399,7 @@ export default defineScene(place, {
           p.armR.rotation.set(-2.2 * shy, 0, 1.9 * lie); p.armL.rotation.z = -1.9 * lie; p.head.rotation.x = -0.3 * hold(t, 1, 2, 4, 4.4)
         })
       },
-      focus: 0.5 * close, look: [0, 1.7, 0.6],
+      walk: [[0, 22, 28]], focus: 0.5 * close, look: [0, 2.2, 0.6], photo: 6.5,
     })
 
     // ---------- the National Gallery ----------
@@ -466,16 +466,18 @@ export default defineScene(place, {
     const public_ = Array.from({ length: 7 }, (_, i) => doll(root, ['#2f6fae', '#e2a63c', '#3f8f5b', '#d9708a', '#7a4d8c', '#c8553d', '#4f8f8b'][i], { skirt: i % 2 === 0, scarf: ['#ffffff', '#c8202f', '#ffd24a'][i % 3], hair: ['#6d4630', '#e0b04a', '#2b2024', '#b9b2a6'][i % 4] }))
     const door: V3 = [TX + 2.7, 0.05, TZ - 0.5], mouth: V3 = [TENT[0] - 0.1, 0.05, TENT[2] - 1.15]
     const smoke = (n: number) => sparks.burst(at(th, 0, 2.6, -0.35), { n, colors: ['#8b8790', '#b9b5bb', '#5f5b66'], up: 1.5, speed: 0.5, gravity: -0.6, life: 1.8, size: 0.13 })
+    const roofFire = kit.live(th, 0, 2.3, -0.35), tongues = Array.from({ length: 7 }, (_, i) => { const a = i * 2.4, r = i ? 0.42 : 0, g = kit.live(roofFire, Math.cos(a) * r, 0, Math.sin(a) * r); kit.cone(g, kit.lit('#ff7a2c'), 0.2, i ? 0.6 : 0.95); kit.cone(g, kit.lit('#ffd24a'), 0.11, i ? 0.72 : 1.1); return g }); kit.halo(roofFire, '#ff8a3c', 3, 0, 0.4, 0, { strength: 0.5, always: true }); roofFire.visible = false
     act('theatre', th, {
       seconds: 11.5,
       cues: [[0.2, () => sound.tune('60 64 67 72:2', { bpm: 300, voice: 'brass', vol: 0.08 })], [1.2, () => sound.glide(260, 420, { dur: 0.5, vol: 0.07, type: 'triangle' })], ...[2.3, 2.6, 2.9, 3.2, 3.5].map((s): [number, () => void] => [s, () => smoke(12)]), [2.4, () => sound.hiss({ from: 400, to: 900, dur: 1.4, vol: 0.12 })], [4.1, () => { sound.glide(200, 900, { dur: 0.4, vol: 0.1 }); sparks.burst(at(tent, 0, 0.8, 0), { n: 34, colors: ['#d8372f', '#fff4e0', '#ffd24a'], up: 2.4 }) }], [4.6, () => sound.tune('72:.5 71:.25 70:.25 71:.5 70:.5 69:.5 68:.25 69:.25 68:.5 67 67:.5 72', { bpm: 210, voice: 'brass', vol: 0.07 })], [8, () => { sound.tune('67:.5 72:.5 76:.5 79:2', { bpm: 260, voice: 'brass', vol: 0.09 }); sparks.burst(at(tent, 0, 2.6, 0), { n: 40, colors: ['#ffd24a', '#ffffff', '#d8372f'], up: 1.8 }) }], [8.6, () => sound.hiss({ from: 2200, to: 2600, dur: 1.6, vol: 0.1 })]],
       play(t) {
         const draw = hold(t, 0.3, 0.8, 10.6, 11.2); curtains.forEach((c, i) => c.scale.set(1 - 0.75 * draw, 1, 1 + 0 * i))
+        size(roofFire, hold(t, 2.2, 2.7, 3.9, 4.7)); tongues.forEach((g, i) => g.scale.set(1, 0.85 + 0.3 * Math.sin(t * 13 + i * 2), 1))
         const run = ramp(t, 3.4, 5.5), top = ramp(t, 7.3, 7.9), end = 1 - ramp(t, 10.6, 11.1), hidden = t > 5.5 && t < 7.3
         king.g.visible = t > 0.4 && end > 0.01 && !hidden
         king.g.scale.setScalar(1.55 * Math.max(0.01, pop(part(t, 0.4, 0.8)) * end))
         king.g.position.set(top > 0 ? TENT[0] : lerp(door[0], mouth[0], run), top > 0 ? lerp(0.9, 1.6, top) : door[1] + 0.12 * Math.abs(Math.sin(t * 11)) * (run > 0 ? 1 : 0), top > 0 ? TENT[2] : lerp(door[2], mouth[2], run))
-        king.g.rotation.set(0.55 * hold(t, 8.5, 8.8, 9.2, 9.6), top > 0 ? -0.65 : lerp(-0.6 + Math.PI * 0.95 * hold(t, 2.5, 2.8, 3.1, 3.4), 1.4, run), 0, 'YXZ')
+        king.g.rotation.set(0.55 * hold(t, 8.5, 8.8, 9.2, 9.6), top > 0 ? 1.75 : lerp(-0.6 + Math.PI * 0.95 * hold(t, 2.5, 2.8, 3.1, 3.4), 1.4, run), 0, 'YXZ')
         king.armR.rotation.z = 2.2 * hold(t, 0.9, 1.3, 2, 2.4) + 2.5 * hold(t, 7.8, 8.1, 10, 10.5) + 2.6 * hold(t, 2.6, 2.8, 5, 5.4); king.armL.rotation.z = -2.6 * hold(t, 2.6, 2.8, 5, 5.4) - 2.5 * hold(t, 7.8, 8.1, 10, 10.5)
         king.legL.rotation.x = 0.8 * Math.sin(t * 14) * (run > 0 && run < 1 ? 1 : 0); king.legR.rotation.x = -king.legL.rotation.x
         const up = pop(part(t, 4, 4.6)) * end; tent.visible = up > 0.01; tent.scale.set(Math.max(0.01, up), Math.max(0.01, up * (1 + 0.12 * boing(t, 4.4, 14, 3))), Math.max(0.01, up)); tent.rotation.y = 0.15
@@ -485,7 +487,9 @@ export default defineScene(place, {
           g.position.set(lerp(sx, mouth[0] + side * (1 - k), k), 0.05 + 0.1 * Math.abs(Math.sin(t * 9 + i)) * (k > 0 ? 1 : 0) + 0.1 * hop(t, 2.5 + i * 0.05, 2.9 + i * 0.05), lerp(sz, mouth[2] + 0.1, k)); g.rotation.y = lerp(0.1, 0.9, k > 0 ? Math.min(1, k * 5) : 0)
         })
       },
-      focus: 0.42 * close, look: [0.1, 0.9, 3],
+      // From the park: first its front doors, then a little further round, to see the tent and the burnt theatre side by side.
+      walk: [[0, 116, 22, 0.78], [3.9, 116, 22, 0.78], [5.8, 140, 24, 0.74]],
+      focus: 0.42 * close, look: [0.1, 1.95, 3], photo: 8.3,
     })
 
     // ---------- the ice ----------
@@ -575,7 +579,7 @@ export default defineScene(place, {
         kid.armL.rotation.x = kid.armR.rotation.x = aboard ? -1.6 * (1 - off) - 0.3 * Math.sin(t * 9) * (1 - off) - 0.7 * off : -1.6
       },
       idle(_, dt) { turn += dt * 0.25; pose() },
-      focus: 0.42 * close, look: [0.2, 1.4, 0],
+      walk: [[0, 18, 27, 0.68]], focus: 0.42 * close, look: [0.2, 1.4, 0], photo: 6.5,
     })
 
     // ---------- the hot dog ----------

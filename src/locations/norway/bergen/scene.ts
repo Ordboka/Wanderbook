@@ -350,21 +350,41 @@ export default defineScene(place, {
     kit.mesh(line, new T.TubeGeometry(track, 50, 0.07, 5), '#5a4a44')
     for (const s of [-0.16, 0.16]) { const rail = kit.mesh(line, new T.TubeGeometry(track, 50, 0.026, 4), '#c9ced4'); rail.position.set(s, 0.05, 0) }
     kit.house(railway, '#f3dfa8', 0, 0.55, { w: 0.95, d: 0.8, h: 0.8, y: G, roof: '#a85a42', chimney: false }); kit.sign(railway, 'FLØIBANEN', 0.17, 0, G + 0.92, 0.98)
-    const top = track.getPoint(1); kit.box(line, '#f6f1e2', 1.7, 0.5, 0.7, 0.2, top.y - 0.23, top.z - 0.6); kit.box(line, kit.window, 1.5, 0.18, 0.72, 0.2, top.y, top.z - 0.6); kit.flag(railway, 1.3, top.y - 0.3, top.z - 0.4, { h: 1.1 })
+    const top = track.getPoint(1); kit.box(line, '#f6f1e2', 1.7, 0.5, 0.7, -0.4, top.y - 0.23, top.z - 0.6); kit.box(line, kit.window, 1.5, 0.18, 0.72, -0.4, top.y, top.z - 0.6); kit.flag(railway, 1.88, top.y - 0.3, top.z - 0.2, { h: 1.3 })
     const tram = kit.live(line), cabin = kit.live(tram, 0, 0.06, 0)
     cabin.scale.setScalar(1.35)
     kit.box(cabin, '#c8372d', 0.4, 0.2, 0.62); kit.box(cabin, kit.window, 0.42, 0.13, 0.56, 0, 0.18, 0); kit.box(cabin, '#f6f1e2', 0.42, 0.05, 0.64, 0, 0.32, 0)
+    // The terrace everybody walks out on, and the ones who came up for it.
+    const EDGE = top.z + 0.42, DECK = top.y - 0.1
+    kit.box(railway, '#c9bca4', 1.65, 0.08, 0.75, 1.15, DECK - 0.08, top.z + 0.08); for (const x of [0.42, 1.15, 1.88]) for (const z of [EDGE - 0.05, EDGE - 0.6]) kit.rod(railway, '#8f8676', [x, DECK - 1.3, z], [x, DECK, z], 0.04)
+    for (let i = 0; i < 7; i++) kit.rod(railway, '#f6f1e2', [0.36 + i * 0.26, DECK, EDGE], [0.36 + i * 0.26, DECK + 0.2, EDGE], 0.012); kit.rod(railway, '#f6f1e2', [0.36, DECK + 0.2, EDGE], [1.94, DECK + 0.2, EDGE], 0.018)
+    const riders = ([['#e9b23b', '#6d4630', 0.66, 1.1], ['#3b7ea1', '#e0b04a', 1.02, 1.2], ['#d8573c', '#2b2024', 1.34, 0.85], ['#8a5a9e', '#b9b2a8', 1.66, 1.15]] as const).map(([coat, hair, x, size]) => ({ p: kit.person(line, 0, 0, 0, { coat, hair }), x, size })), camera = kit.live(riders[1].p.g, 0, 0.42, 0.17), gaze = kit.live(line)
+    kit.box(camera, '#26242c', 0.12, 0.08, 0.05)
     act('funicular', line, {
-      seconds: 7,
-      cues: [[0.1, () => sound.tune('86:.5 86', { bpm: 300, vol: 0.12 })], [0.5, () => sound.glide(90, 170, { dur: 2.4, type: 'triangle', vol: 0.1 })], [3.1, () => { sound.tune('79 84', { bpm: 260 }); sparks.burst(railway.localToWorld(track.getPoint(0.97)), { n: 26 }) }], [3.9, () => sound.glide(170, 90, { dur: 2.4, type: 'triangle', vol: 0.08 })]],
+      seconds: 12.5,
+      cues: [[0.1, () => sound.tune('86:.5 86', { bpm: 300, vol: 0.12 })], [0.6, () => sound.glide(90, 170, { dur: 4, type: 'triangle', vol: 0.1 })], [4.8, () => sound.tune('79 84', { bpm: 260 })], [6.6, () => sound.tune('67:.5 72:.5 76:.5 79:2', { bpm: 170, voice: 'glass', vol: 0.12 })], ...[7.4, 8.2].map((s): [number, () => void] => [s, () => { sound.note(96, { voice: 'wood', dur: 0.05, vol: 0.12 }); sparks.burst(camera.getWorldPosition(new T.Vector3()), { n: 8, colors: ['#ffffff'], speed: 0.4, up: 0.3, life: 0.4 }) }]), [9.7, () => sound.tune('86:.5 86', { bpm: 300, vol: 0.1 })], [10, () => sound.glide(170, 90, { dur: 2.1, type: 'triangle', vol: 0.08 })]],
       play(t) {
-        const k = ramp(t, 0.4, 3) - ramp(t, 3.8, 6.6), d = track.getTangentAt(0.03 + 0.94 * k)
+        const k = ramp(t, 0.5, 4.7) - ramp(t, 9.9, 12.3), d = track.getTangentAt(0.03 + 0.94 * k)
         track.getPointAt(0.03 + 0.94 * k, tram.position)
         tram.rotation.x = Math.atan2(d.y, -d.z)
-        tram.updateMatrixWorld()
         cabin.position.x = 0.012 * Math.sin(t * 30) * (k > 0 && k < 1 ? 1 : 0)
+        // Out to the railing, a good look, and back in.
+        riders.forEach(({ p, x, size }, i) => {
+          const out = part(t, 4.9 + i * 0.15, 5.9 + i * 0.2), back = part(t, 8.8 + i * 0.1, 9.6 + i * 0.08), go = smooth(out) * (1 - smooth(back)), walks = (out > 0 && out < 1) || (back > 0 && back < 1), wave = hold(t, 6.6, 6.9, 8.4, 8.7)
+          p.g.visible = go > 0.02; p.g.scale.setScalar(Math.max(0.01, 0.9 * size * Math.min(1, go * 5)))
+          p.g.position.set(lerp(0.2, x, go), DECK, lerp(top.z + 0.05, EDGE - 0.12, go)); p.g.rotation.y = walks ? (back > 0 ? -1.6 : 1.5) : 0; p.walk(t * 12, walks ? 0.7 : 0)
+          if (i === 1) p.armL.rotation.x = p.armR.rotation.x = -1.7 * wave
+          else p.armR.rotation.z = (i === 2 ? 2.4 : i === 0 ? 1.5 : 0) * wave + 0.4 * wave * Math.sin(t * 9 + i)
+          if (i === 2) p.g.position.y += 0.1 * Math.abs(Math.sin(t * 8)) * wave
+        })
+        camera.visible = t > 6.5 && t < 8.7
+        // The eye goes up with the tram, and stays there for the view.
+        const see = ramp(t, 0.5, 5.9)
+        gaze.position.copy(track.getPointAt(0.03 + 0.94 * ramp(t, 0.5, 4.7))); gaze.position.z += 2 * see; gaze.position.y -= 0.5 * see
       },
-      focus: 0.34, look: tram, photo: 2,
+      // Round the back while it climbs: what people ride it for is the view from the top.
+      walk: [[0, 0, 27], [0.5, 0, 27], [5.9, -205, 34, 0.58]],
+      focus: 0.34, look: gaze, photo: 7.6,
     })
 
     // ---------- the goats ----------

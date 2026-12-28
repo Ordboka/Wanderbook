@@ -389,31 +389,63 @@ export default defineScene(place, {
     // ---------- the snow hotel ----------
     const hotel = kit.live(root, -11.6, G, 7.4)
     const shell = kit.live(hotel), white = '#f8fbfd', shade = '#d9e7f0'
-    kit.ball(shell, white, 1.15, 0, 0, 0, 1.02, 0.95); kit.ball(shell, white, 0.72, -1.15, 0, 0.05, 0.62, 0.65); kit.ball(shell, white, 0.72, 1.15, 0, 0.05, 0.62, 0.65)
+    // A dome that is hollow, with a back that comes off: the walk ends in the bedroom.
+    const AX = 1.15, AY = 1.02, AZ = 0.95, OPEN = -0.2, THIN = 0.87, wide = Math.acos(OPEN / AZ), inner = Math.acos(OPEN / AZ / THIN), rear = kit.live(shell)
+    const dome = (g: T.Object3D, c: string | T.Material, k: number, from: number, to: number) => kit.mesh(g, new T.SphereGeometry(k, 40, 16, 0, TAU, from, to - from).rotateX(Math.PI / 2).scale(AX, AY, AZ), c)
+    const ice = new T.MeshStandardMaterial({ color: '#a6d5ef', emissive: '#58a6d8', emissiveIntensity: 0.6, roughness: 0.6, side: T.BackSide })
+    dome(shell, white, 1, 0, wide); dome(rear, white, 1, wide, Math.PI); dome(shell, ice, THIN, 0, inner)
+    { const oval = (k: number, q: number) => Array.from({ length: 48 }, (_, i) => new T.Vector2(Math.cos((i / 48) * TAU) * AX * k * Math.sin(q), Math.sin((i / 48) * TAU) * AY * k * Math.sin(q))), rim = new T.Shape(oval(1, wide)); rim.holes.push(new T.Path(oval(THIN, inner))); kit.mesh(shell, new T.ShapeGeometry(rim).rotateY(Math.PI), '#eaf4fa', 0, 0, OPEN) }
+    // The side rooms, without the part that would stick into the bedroom.
+    for (const s of [-1, 1]) {
+      const g = new T.SphereGeometry(1, 72, 48).scale(0.66, 0.6, 0.58).translate(s * 1.28, 0, 0.14).toNonIndexed(), P = g.attributes.position, N = g.attributes.normal, pos: number[] = [], nor: number[] = []
+      for (let i = 0; i < P.count; i += 3) {
+        const [x, y, z] = [0, 1, 2].map((k) => (P.getComponent(i, k) + P.getComponent(i + 1, k) + P.getComponent(i + 2, k)) / 3)
+        if (z > OPEN - 0.03 && Math.hypot(x / AX, y / AY, z / AZ) < 0.95) continue
+        for (let j = i; j < i + 3; j++) for (let k = 0; k < 3; k++) { pos.push(P.getComponent(j, k)); nor.push(N.getComponent(j, k)) }
+      }
+      const cut = new T.BufferGeometry(); cut.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); cut.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); kit.mesh(shell, cut, white)
+      kit.ball(shell, kit.glow('#7fd4ff', '#7fb9da'), 0.13, s * 1.28, 0.32, 0.6, 0.13, 0.06)
+    }
     kit.cut(shell, shade, arch(0.44, 0.34), 0.5, 0, 0, 0.8); kit.cut(shell, kit.glow('#7fd4ff', '#5b9cc4'), arch(0.33, 0.28), 0.04, 0, 0, 1.05)
-    for (const x of [-1.15, 1.15]) kit.ball(shell, kit.glow('#7fd4ff', '#7fb9da'), 0.13, x, 0.32, 0.65, 0.13, 0.06)
+    // Inside: the way in, lanterns of ice, and what the artists carved.
+    kit.cut(shell, '#e4f4fc', arch(0.3, 0.3), 0.03, 0, 0, 0.55); kit.cut(shell, kit.lit('#3f86b8'), arch(0.23, 0.26), 0.03, 0, 0, 0.54)
+    kit.area(shell, '#e3f2fa', Array.from({ length: 21 }, (_, i): V2 => { const a = -0.25 + ((Math.PI + 0.5) * i) / 20; return [Math.cos(a) * AX * 0.86, Math.max(OPEN, Math.sin(a) * AZ * 0.86)] }), { y: 0.004, h: 0.02, soft: false })
+    for (const s of [-1, 1]) { kit.box(shell, kit.lit('#d8f6ff'), 0.09, 0.15, 0.09, s * 0.42, 0.02, 0.5); kit.box(shell, '#a8d8ee', 0.12, 0.03, 0.12, s * 0.42, 0.16, 0.5); kit.halo(shell, '#8fdcff', 0.6, s * 0.42, 0.12, 0.42, { always: true, strength: 0.35 }) }
+    { const art = kit.lit('#eefaff'), deer = kit.group(shell, 0.6, 0.36, 0.38); deer.rotation.set(0.35, Math.PI + 0.75, 0, 'YXZ'); kit.cut(deer, art, [[-0.13, 0.12], [0.08, 0.12], [0.15, 0.24], [0.23, 0.22], [0.22, 0.17], [0.16, 0.15], [0.12, 0.02], [0.11, -0.1], [0.08, -0.1], [0.07, 0.03], [-0.07, 0.03], [-0.09, -0.1], [-0.12, -0.1], [-0.14, 0.04]], 0.015); for (const k of [0, 0.05]) kit.tube(deer, art, [[0.15 - k, 0.23, 0], [0.09 - k, 0.32, 0], [0.13 - k, 0.41, 0]], 0.009)
+      const flake = kit.group(shell, -0.6, 0.45, 0.38); flake.rotation.set(0.35, Math.PI - 0.75, 0, 'YXZ'); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, v = (r: number, q = 0): [number, number, number] => [Math.cos(a + q) * r, Math.sin(a + q) * r, 0]; kit.rod(flake, art, v(0), v(0.17), 0.01); for (const q of [-0.35, 0.35]) kit.rod(flake, art, v(0.09), v(0.145, q), 0.008) } }
+    const cosy = kit.live(hotel, 0, 0.93, OPEN - 0.03); kit.sign(cosy, '−4 °C', 0.17, 0, 0, 0.012, { bg: '#1d4f7d', ink: '#ffffff', font: '800 88px system-ui, sans-serif' }); cosy.rotation.y = Math.PI
     const board = kit.live(hotel); kit.sign(board, 'HOTEL  −4°', 0.27, 0, 0.98, 1.02, { bg: '#1d4f7d', ink: '#ffffff', font: '800 88px system-ui, sans-serif' }); kit.box(board, '#1d4f7d', 1.66, 0.3, 0.3, 0, 0.83, 0.86)
     const bed = kit.live(hotel, 0, 0, 0.3)
     kit.box(bed, '#a8d8ee', 0.72, 0.2, 1.05, 0, 0, 0); kit.box(bed, '#8a6549', 0.68, 0.07, 1, 0, 0.2, 0); kit.box(bed, '#ffffff', 0.42, 0.09, 0.2, 0, 0.25, -0.38)
     const sleeper = kit.live(bed, 0, 0.32, -0.2); kit.ball(sleeper, '#d8573c', 0.17, 0, 0.02, 0.3, 0.13, 0.42); kit.ball(sleeper, '#f0c09a', 0.13, 0, 0.09, -0.13); kit.ball(sleeper, '#2f62a8', 0.135, 0, 0.13, -0.18, 0.12); kit.cone(sleeper, '#2f62a8', 0.09, 0.28, 0, 0.18, -0.2, 10).rotation.x = -0.7; kit.ball(sleeper, '#ffffff', 0.045, 0, 0.4, -0.41); for (const s of [-1, 1]) kit.ball(sleeper, '#241d2b', 0.017, s * 0.048, 0.11, 0)
+    const fur = kit.live(bed, 0, 0.27, 0.54); kit.ball(fur, '#b9a083', 0.3, 0, 0.02, -0.36, 0.17, 0.42); for (const [x, y, z] of [[-0.12, 0.15, -0.3], [0.1, 0.16, -0.42], [0.02, 0.17, -0.2], [-0.2, 0.09, -0.5], [0.2, 0.09, -0.22]]) kit.ball(fur, '#efe6d6', 0.05, x, y, z, 0.03, 0.06)
+    const gaze = kit.live(hotel), round = line([-1.9, 0, 1.4], [-2.35, 0, 0], [-1.5, 0, -1.35], [-0.2, 0, -1.15], [0, 0, 0.16])
     const pool = kit.live(hotel, 0, 0.012, 0.2); kit.area(pool, '#6fb7d4', [[-1.7, 0], [-0.9, -0.8], [0.7, -0.75], [1.75, 0.1], [0.9, 1.1], [-0.8, 1.05]], { h: 0.03 })
     const balloon = kit.live(hotel); kit.ball(balloon, '#e2453a', 1.02, 0, 0.35, 0, 0.92, 0.85); kit.ball(balloon, '#ff9a8a', 0.22, -0.42, 0.9, 0.5, 0.16, 0.12); kit.cone(balloon, '#b3332a', 0.13, 0.2, 0, 0.2, 0.92, 8).rotation.x = -1.4
     const cannon = kit.live(hotel, 2.05, 0, 1.15); cannon.rotation.y = 0.55
     kit.box(cannon, '#e9b23b', 0.4, 0.2, 0.34, 0, 0.08, 0); for (const s of [-1, 1]) kit.disk(cannon, '#22202b', 0.1, 0.05, 0.05, 0.1, s * 0.2 + 0.02, 0.1, 12).rotation.x = Math.PI / 2; const barrel = kit.disk(cannon, '#3b7ea1', 0.17, 0.42, 0.12, 0.45, 0, 0.21, 14); barrel.rotation.z = 1.05; kit.rod(cannon, '#59606c', [0, 0.25, 0], [0, 0.48, 0], 0.04)
     const sunny = kit.live(hotel, -1.6, 2.4, 0); kit.ball(sunny, kit.lit('#ffd24a'), 0.36); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; kit.rod(sunny, kit.lit('#ffd24a'), [Math.cos(a) * 0.46, Math.sin(a) * 0.46, 0], [Math.cos(a) * 0.64, Math.sin(a) * 0.64, 0], 0.03) }
     act('snowhotel', hotel, {
-      seconds: 10,
-      cues: [[0.3, () => sound.tune('76:.5 79:.5 84', { bpm: 240, voice: 'glass' })], [0.8, () => sound.hiss({ from: 900, to: 250, dur: 1.4, vol: 0.14 })], [2.3, () => sound.glide(300, 800, { dur: 0.25 })], [3.7, () => sound.glide(150, 520, { dur: 1.3, vol: 0.07, type: 'triangle' })], [5, () => sound.hiss({ from: 2600, to: 1500, dur: 2, vol: 0.14 })], [7.4, () => { sound.glide(620, 90, { dur: 1.4, type: 'sawtooth', vol: 0.07 }) }], [9, () => sound.tune('60:.5 64:.5 67', { bpm: 240, voice: 'wood' })]],
-      play(t, dt) {
+      seconds: 15.4,
+      cues: [...([[0.3, () => sound.tune('76:.5 79:.5 84', { bpm: 240, voice: 'glass' })], [0.8, () => sound.hiss({ from: 900, to: 250, dur: 1.4, vol: 0.14 })], [2.3, () => sound.glide(300, 800, { dur: 0.25 })], [3.7, () => sound.glide(150, 520, { dur: 1.3, vol: 0.07, type: 'triangle' })], [5, () => sound.hiss({ from: 2600, to: 1500, dur: 2, vol: 0.14 })], [7.4, () => { sound.glide(620, 90, { dur: 1.4, type: 'sawtooth', vol: 0.07 }) }], ] as [number, () => void][]).map(([s, f]): [number, () => void] => [s < 7.4 ? s / 1.35 : 5.5, f]), [7.2, () => sound.hiss({ from: 700, to: 300, dur: 1.3, vol: 0.08 })], [9.6, () => sound.tune('60:.5 64:.5 67', { bpm: 240, voice: 'wood' })], [11.1, () => sound.tune('79:1 76:1 72:1 67:3', { bpm: 130, voice: 'glass', vol: 0.07 })]],
+      play(now, dt) {
+        const t = now < 5.5 ? now * 1.35 : now + 1.925 // the building goes fast: the room is what it is for
         const melt = ramp(t, 0.7, 2.1), grow = ramp(t, 5.1, 7.1), k = t < 4 ? 1 - melt : grow
         shell.visible = k > 0.02; shell.scale.set(lerp(1.08, 1, k), Math.max(0.01, k), lerp(1.08, 1, k))
+        const off2 = hold(now, 6.9, 8.6, 13, 14.7); rear.visible = off2 < 0.98; rear.scale.y = Math.max(0.01, 1 - off2); size(cosy, pop(part(now, 9, 9.4)) * (1 - ramp(now, 12.9, 13.2)))
+        ice.emissiveIntensity = 0.6 - 0.3 * hold(now, 11.2, 12, 13, 14)
         board.position.set(0, -0.95 * melt * (t < 6 ? 1 : 0), 0.35 * melt * (t < 6 ? 1 : 0)); board.rotation.z = -0.12 * melt * (t < 6 ? 1 : 0); board.scale.setScalar(t < 3 ? 1 : t < 7.2 ? Math.max(0.01, 1 - part(t, 3, 3.4)) : Math.max(0.01, pop(part(t, 8.6, 9)))); board.visible = board.scale.x > 0.02
         size(sunny, pop(part(t, 0.2, 0.7)) * (1 - ramp(t, 3, 3.4))); sunny.rotation.z = t
         size(pool, melt * (1 - ramp(t, 3.4, 4.2))); pool.position.y = 0.012
-        // The guest wakes up in a puddle, sits up, looks round, and shuffles out of the way, bed and all.
-        const wake = hold(t, 2.2, 2.5, 7.2, 8), step = ramp(t, 2.9, 3.7) - ramp(t, 8, 9)
-        bed.visible = t > 0.6 && t < 9.3; bed.position.set(-1.9 * step, 0.12 * Math.abs(Math.sin(t * 12)) * (step > 0 && step < 1 ? 1 : 0), 0.3 + 1.1 * step); bed.rotation.y = 0.35 * step
+        // The guest wakes up in a puddle, sits up, looks round, and shuffles out of the way, bed and all. Then in again at the back, and under the skins.
+        const wake = ramp(t, 2.2, 2.5) * (1 - ramp(now, 7.8, 8.8)), step = ramp(t, 2.9, 3.7), home = ramp(now, 7.1, 9.8), moves = (step > 0 && step < 1) || (home > 0 && home < 1)
+        bed.visible = t > 0.6 && now < 14.9
+        if (home > 0) round.getPoint(home, bed.position); else bed.position.set(-1.9 * step, 0, 0.3 + 1.1 * step)
+        bed.position.y = (moves ? 0.08 * Math.abs(Math.sin(t * 12)) : 0) + 0.02 * home; bed.rotation.y = lerp(0.35 * step, Math.PI / 2, home); bed.scale.setScalar(1 - 0.06 * home)
+        const tuck = ramp(now, 10.6, 11.4); fur.visible = tuck > 0; fur.scale.set(1, 0.5 + 0.5 * tuck + 0.03 * Math.sin(now * 2.5), Math.max(0.05, tuck))
         sleeper.rotation.x = 1.05 * wake; sleeper.position.y = 0.32 + 0.12 * wake + 0.25 * hop(t, 2.2, 2.55); sleeper.rotation.y = 0.5 * wake * Math.sin(t * 4)
+        const look = hold(now, 6.6, 9.3, 12.5, 15); gaze.position.set(0, lerp(0, 0.3, look), lerp(0.2, 0, look)); gaze.updateMatrixWorld()
+        if (dt && now > 11.5 && now < 12.8 && Math.random() < 0.12) sparks.burst(at(bed, 0, 0.55, -0.35), { n: 1, colors: ['#ffffff'], up: 0.25, speed: 0.05, gravity: -0.05, size: 0.05, life: 1 })
         const puff = pop(part(t, 3.7, 4.9)), off = part(t, 7.4, 8.9)
         balloon.visible = t > 3.7 && off < 1
         balloon.scale.setScalar(Math.max(0.01, puff * (1 - 0.93 * Math.min(1, off * 1.4))))
@@ -421,7 +453,9 @@ export default defineScene(place, {
         cannon.position.x = 2.05 + (t > 4.9 && t < 7.1 ? 0.02 * Math.sin(t * 60) : 0)
         if (dt && t > 4.9 && t < 6.9 && Math.random() < 0.75) for (const f of [0.25, 0.6]) sparks.burst(at(hotel, lerp(1.75, 0.1, f), 0.95 + f * 0.8, lerp(0.95, 0.2, f)), { n: 3, colors: ['#ffffff', '#e6f2f8'], up: 0.7, speed: 0.6, gravity: 1.4, size: 0.09, life: 0.8 })
       },
-      focus: 0.216, look: [0, 1.65, 0.2], photo: 2.8,
+      // Round the west side, along with the bed, to the back, where the wall is gone.
+      walk: [[0, 0, 28, 0.85], [6.5, 0, 28, 0.85], [9.5, -165, 18, 0.42], [12.4, -172, 17, 0.4], [15.2, 0, 28, 0.85]],
+      focus: 0.216, look: gaze, photo: 11.9,
     })
 
     // ---------- Vardø: the fortress and its tree ----------
@@ -484,23 +518,38 @@ export default defineScene(place, {
     const still = kit.live(root, VX - 1.25, G, VZ + 2.3); still.rotation.y = -0.12 // along the south-western shore
     for (let i = 0; i < 12; i++) { const x = -1.5 + (i * 2.75) / 11; for (const s of [-1, 1]) kit.rod(still, '#c2ab88', [x, 0, s * 0.26], [x, 0.98, s * 0.2], 0.018); kit.rod(still, '#c2ab88', [x, 0.94, -0.2], [x, 0.94, 0.2], 0.014); if (i < 11) kit.rod(still, '#c2ab88', [x, i % 2 ? 0.05 : 0.9, 0.25], [x + 0.25, i % 2 ? 0.9 : 0.05, 0.25], 0.01) }
     kit.rod(still, '#c2ab88', [-1.5, 0.96, 0.2], [1.25, 0.96, 0.2], 0.014); kit.rod(still, '#c2ab88', [-1.5, 0.96, -0.2], [1.25, 0.96, -0.2], 0.014)
-    const canvas = kit.box(still, '#aaa498', 2.62, 0.5, 0.26, -0.12, 0.3, 0); canvas.name = 'corridor'
-    const lamps = Array.from({ length: 13 }, () => kit.live(still)) // 13 groups of 7: 91
-    for (let i = 0; i < 91; i++) { const x = -1.36 + (i * 2.48) / 90, y = 0.38 + 0.32 * dice(i, 8); kit.box(still, '#3b3b42', 0.042, 0.055, 0.01, x, y, 0.133); kit.box(lamps[Math.floor(i / 7)], kit.lit('#ffd070'), 0.044, 0.056, 0.012, x, y, 0.137) }
+    // The corridor hangs in the frame. Its seaward side can be rolled up, to see who is walking there.
+    kit.box(still, '#aaa498', 2.62, 0.5, 0.02, -0.12, 0.3, -0.12); kit.box(still, '#aaa498', 2.62, 0.02, 0.26, -0.12, 0.78, 0); kit.box(still, '#5b4d42', 2.62, 0.02, 0.26, -0.12, 0.3, 0); kit.box(still, '#26252b', 2.6, 0.46, 0.01, -0.12, 0.32, -0.105)
+    kit.box(still, '#a08a6c', 0.6, 0.02, 0.2, -1.71, 0.15, 0).rotation.z = 0.5
+    const veil = kit.live(still, -0.12, 0.79, 0.12), canvas = kit.box(veil, '#aaa498', 2.62, 0.49, 0.02, 0, -0.49, 0); canvas.name = 'corridor'
+    const lamps = Array.from({ length: 13 }, () => kit.live(veil)), bulbs = lamps.map(() => kit.live(still)) // 13 groups of 7: 91
+    for (let i = 0; i < 91; i++) {
+      const x = -1.36 + (i * 2.48) / 90, y = 0.38 + 0.32 * dice(i, 8), n = Math.floor(i / 7); kit.box(veil, '#3b3b42', 0.042, 0.055, 0.01, x + 0.12, y - 0.79, 0.013); kit.box(lamps[n], kit.lit('#ffd070'), 0.044, 0.056, 0.012, x + 0.12, y - 0.79, 0.017)
+      kit.box(still, '#6f8496', 0.034, 0.045, 0.006, x, y, -0.099); kit.rod(still, '#4a4850', [x, 0.78, -0.075], [x, y + 0.035, -0.075], 0.0025); kit.ball(still, '#5d5a58', 0.012, x, y + 0.025, -0.075); kit.ball(bulbs[n], kit.lit('#ffdc8c'), 0.0145, x, y + 0.024, -0.075)
+    }
+    bulbs.forEach((b, n) => kit.halo(b, '#ffb850', 0.42, -1.36 + (n * 7 + 3) * (2.48 / 90), 0.55, -0.06, { always: true, strength: 0.4 }))
     const room = kit.group(still, 1.85, 0, 0); for (const [x, z] of [[-0.36, -0.32], [0.36, -0.32], [-0.36, 0.32], [0.36, 0.32]]) kit.box(room, '#26262e', 0.04, 0.86, 0.04, x, 0, z); kit.box(room, '#26262e', 0.8, 0.05, 0.72, 0, 0.86, 0); kit.box(room, kit.glass('#3b3f4c', 0.42), 0.74, 0.84, 0.66, 0, 0.01, 0); kit.box(room, '#8d8a86', 0.16, 0.05, 0.16, 0, 0.2, 0); kit.box(room, '#8d8a86', 0.16, 0.24, 0.02, 0, 0.2, -0.08); for (const [x, z] of [[-0.07, -0.07], [0.07, -0.07], [-0.07, 0.07], [0.07, 0.07]]) kit.rod(room, '#8d8a86', [x, 0, z], [x, 0.2, z], 0.01)
     const flame = kit.live(still, 1.85, 0.25, 0); kit.cone(flame, kit.lit('#ff9a3c'), 0.07, 0.26); kit.cone(flame, kit.lit('#ffe08a'), 0.04, 0.17, 0, 0, 0.02); kit.halo(flame, '#ff9a3c', 0.9, 0, 0.12, 0, { always: true, strength: 0.35 })
-    const visitor = doll(still, '#4a4f5c', { hat: '#6f747f' })
+    const visitor = doll(still, '#8a93a6', { hat: '#aab0bb', trousers: '#5d6474' })
+    const IN = 2.4, OUT = 10.2, lit = (i: number) => lerp(IN, OUT, (i + 0.4) / 13), beside = kit.live(still)
     act('steilneset', still, {
-      seconds: 12, solo: true, // a memorial
-      cues: [[0.2, () => { sound.note(45, { voice: 'organ', dur: 5, vol: 0.08 }); sound.note(52, { voice: 'organ', dur: 5, vol: 0.05, delay: 0.6 }) }], ...lamps.map((_, i): [number, () => void] => [0.9 + i * 0.52, () => sound.note([69, 72, 76, 72, 67, 71, 74, 71, 65, 69, 72, 69, 64][i], { voice: 'glass', dur: 1, vol: 0.05 })]), [8, () => sound.note(45, { voice: 'organ', dur: 3.4, vol: 0.08 })]],
+      seconds: 15.4, solo: true, // a memorial
+      cues: [[0.2, () => { sound.note(45, { voice: 'organ', dur: 5, vol: 0.08 }); sound.note(52, { voice: 'organ', dur: 5, vol: 0.05, delay: 0.6 }) }], [5.6, () => sound.note(45, { voice: 'organ', dur: 5, vol: 0.07 })], ...lamps.map((_, i): [number, () => void] => [lit(i), () => sound.note([69, 72, 76, 72, 67, 71, 74, 71, 65, 69, 72, 69, 64][i], { voice: 'glass', dur: 1.2, vol: 0.05 })]), [11, () => sound.note(45, { voice: 'organ', dur: 4, vol: 0.08 })]],
       play(t) {
-        lamps.forEach((l, i) => (l.visible = t > 0.9 + i * 0.52 || (t === 0 && night() > 0.5)))
-        flame.visible = true; flame.scale.set(1, (0.75 + 0.9 * ramp(t, 7.6, 8.6) * (1 - ramp(t, 11, 11.9))) * (1 + 0.12 * Math.sin(t * 11)), 1)
-        // One person walks the whole length with the lights, and stops at the end.
-        const k = part(t, 0.7, 7.9); visitor.visible = t > 0.3 && t < 11.7; visitor.scale.setScalar(1.05); visitor.position.set(lerp(-1.75, 1.35, k), k > 0 && k < 1 ? 0.015 * Math.abs(Math.sin(t * 5)) : 0, 0.5); visitor.rotation.y = k <= 0 || k >= 1 ? 2.2 : Math.PI / 2
+        lamps.forEach((l, i) => (l.visible = t > lit(i) || (t === 0 && night() > 0.5))); bulbs.forEach((b, i) => (b.visible = t > lit(i)))
+        veil.scale.y = 1 - 0.97 * hold(t, 1.2, 2.8, 10.9, 12.6)
+        flame.visible = true; flame.scale.set(1, (0.75 + 0.9 * ramp(t, 11, 12.2) * (1 - ramp(t, 14.4, 15.3))) * (1 + 0.12 * Math.sin(t * 11)), 1)
+        // One person walks the whole length, and a lamp for each of the dead comes on. At the end, they stop in front of the chair.
+        const k = part(t, IN, OUT), up = part(t, 1.2, IN), down = part(t, OUT, 11.3), here = t < IN ? lerp(-2.3, -1.4, part(t, 0.4, IN)) : lerp(-1.4, 1.12, k), stands = t > 11.3
+        visitor.visible = t > 0.2 && t < 15.1; visitor.scale.setScalar(lerp(0.84, 1, down))
+        visitor.position.set(lerp(here, 1.36, down), 0.32 * up * (1 - down) + (stands ? 0 : 0.012 * Math.abs(Math.sin(t * 5))), lerp(0.02, 0.56, down))
+        visitor.rotation.y = down > 0 ? lerp(Math.PI / 2 - 1.1, 2.2, ramp(t, 10.8, 11.8)) : Math.PI / 2 + 0.9 * (hold(t, 4.6, 5, 5.6, 6) + hold(t, 7.7, 8.1, 8.7, 9.1)) // now and then a look at one of them
+        const near = hold(t, 1.4, 3, 9.8, 12.6), far = ramp(t || 15, 9.8, 12.6); /* at rest where the show ends: the camera stays while the card is open */ beside.position.set(lerp(lerp(-0.1, 0.5, far), here + 0.12, near), lerp(lerp(0.4, 0, far), 0.3, near), 0); beside.updateMatrixWorld()
       },
       idle(t) { flame.scale.y = 0.75 + 0.12 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23); for (const l of lamps) l.visible = night() > 0.5 },
-      focus: 0.165, look: [0.25, 1.3, 0],
+      // Along with the visitor, then slowly round the end: the chair in front, and all the windows behind it.
+      walk: [[0, -40, 15, 0.5], [1.2, -38, 15, 0.5], [3.4, -14, 12, 0.32], [9.6, -4, 12, 0.32], [12.9, 42, 17, 0.56]],
+      focus: 0.165, look: beside, photo: 13.4,
     })
 
     // ---------- the bird island ----------

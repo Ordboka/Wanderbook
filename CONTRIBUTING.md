@@ -91,6 +91,7 @@ secret('bell', bell, {           // the id must exist in location.ts
 - Aim at the middle of the action. The camera moves it to the middle of the space above the card by itself, and stands a little further back than `focus` says.
 - If something is in the way, the camera goes up or around until the show can be seen. To find out who to watch it plays the show ahead, silently, with `dt` 0. So `play(t)` may only depend on `t`.
 - `look: [x, y, z]` aims the camera beside or above the group; give it an object to follow that instead. `photo` picks the second for the logbook picture.
+- `walk: [[0, 0, 30], [5, 0, 30], [8, 180, 20, 0.7]]` takes the camera around something with two sides worth seeing: second, degrees from the opening view, pitch, and if you like how much of the usual distance. Check that no mountain is in the way. One stop, `[[0, 0, 30]]`, holds a fixed angle: for a sign, a painting or anything else that is flat.
 - Sounds are synthesised with `sound.note`, `tune`, `glide` and `hiss`. No audio files.
 
 ### Sights come alive

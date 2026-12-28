@@ -52,8 +52,8 @@ const tarmac = pass.getSpacedPoints(110)
 
 /** Flat places: x, z, how far they reach that way and this way, height. */
 const flats: [number, number, number, number, number][] = [
-  [-13.9, 1.2, 3.5, 2.3, G], [-10.6, -2.1, 1, 0.9, G], [-14, -6.3, 2.7, 1.2, G], [-11.1, -10.7, 1.9, 1.9, G], // Vik, Vangsnes, Balestrand, Fjærland
-  [5.6, -7.7, 1.7, 2.1, G], [-0.9, -7.2, 1, 0.8, G], [1.5, 8.9, 0.8, 0.9, G], [-9.3, 11, 1.1, 0.9, G], // Urnes, Sogndal, Aurland, Gudvangen
+  [-14.1, 1.4, 3.6, 2.5, G], [-10.6, -2.1, 1, 0.9, G], [-14, -6.3, 2.7, 1.2, G], [-11.1, -10.7, 1.9, 1.9, G], // Vik, Vangsnes, Balestrand, Fjærland
+  [5.6, -8, 2.1, 2.5, G], [-0.9, -7.2, 1, 0.8, G], [1.5, 8.9, 0.8, 0.9, G], [-9.3, 11, 1.1, 0.9, G], // Urnes, Sogndal, Aurland, Gudvangen
   [-3.1, 8.75, 2, 1.25, G], [-5.2, 8.1, 1.2, 0.9, G], [0.5, 12.2, 1.6, 1.6, G], [0.9, 15.2, 1.1, 3, 0.36], // Undredal, Flåm and its valley
   [13, -1.1, 2.4, 1.7, G], [7.7, 0.45, 1, 0.65, G], [10.6, -1.2, 1, 0.8, G], [4.9, 5.9, 2.6, 1.6, 0.5], // Borgund, and the tunnel between Aurland and Lærdal
   [1.55, -8.7, 0.65, 0.75, G], [1.5, -2.9, 0.7, 0.6, G], [1.9, 6.6, 0.42, 0.5, 2.15], // Solvorn, Kaupanger, and Stegastein high above Aurland
@@ -61,7 +61,7 @@ const flats: [number, number, number, number, number][] = [
   [-3.45, 14.15, 0.42, 0.42, 2.7], [-3.4, 15.75, 0.36, 0.36, 2.95], // where the huldra dances
 ]
 const valley = river.map(([a, b]) => [...laerdal.at(a, b), 1.25] as [number, number, number])
-const peaks: [number, number, number, number][] = [[-11.6, -15, 3, 1.5], [-5.2, -14.6, 3.2, 1.7], [-5.6, -9.5, 3, 0.9], [0.8, -12, 3.2, 1.2], [8.8, -11.5, 4, 1.6], [13.6, -7, 3.6, 1.1], [-7.4, 2, 3, 0.9], [-10.6, 7, 3.4, 0.6], [-13.4, 4.8, 2.8, -0.8], [5.5, 3.2, 2.6, 0.9], [10.8, 8.8, 3.8, 2], [4.4, 12.6, 3, 1], [2.2, 6.4, 1.5, 0.75], [-15.6, 7, 2.4, 1.3], [14, 6.2, 3, 1.2], [8.2, 13.4, 2.8, 1.4]]
+const peaks: [number, number, number, number][] = [[-11.6, -15, 3, 1.5], [-5.2, -14.6, 3.2, 1.7], [-5.6, -9.5, 3, 0.9], [0.8, -12, 3.2, 0.2], [8.8, -11.5, 4, 1.6], [13.6, -7, 3.6, 1.1], [-7.4, 2, 3, 0.9], [-10.6, 7, 3.4, 0.6], [-13.4, 4.8, 2.8, -0.8], [5.5, 3.2, 2.6, 0.9], [10.8, 8.8, 3.8, 2], [4.4, 12.6, 3, 1], [2.2, 6.4, 1.5, 0.75], [-15.6, 7, 2.4, 1.3], [14, 6.2, 3, 1.2], [8.2, 13.4, 2.8, 1.4]]
 
 /** How far it is to the water: below 0 is in it. */
 const shore = (x: number, z: number) => Math.min(...arms.map((a) => near(a, x, z)))

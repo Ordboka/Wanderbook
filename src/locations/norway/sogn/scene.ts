@@ -52,10 +52,10 @@ export default defineScene(place, {
     const steep = (x: number, z: number) => Math.abs(height(x + 0.2, z) - height(x - 0.2, z)) + Math.abs(height(x, z + 0.2) - height(x, z - 0.2)) > 1.5
     const rails = [...track.getSpacedPoints(80), ...pass.getSpacedPoints(70)]
     // Nothing grows between the camera and a show.
-    const stages = [[-12.9, 0.9], [5.5, -8], [4.9, 6], [11, 0.7], [-11.1, -11], [-3.1, 8.75], [-14.6, -6.3], [10.3, -0.9], [-5.8, 7.2], [-14.5, 1.75], [-16.4, 1.9], [-13.4, 3.4], [-15.9, -6.6], [1.2, 6.6]]
+    const stages = [[-12.9, 0.9], [5.5, -8], [5.2, -11.2], [4.8, -6.4], [4.9, 6], [11, 0.7], [-11.1, -11], [-3.1, 8.75], [-14.6, -6.3], [10.3, -0.9], [-5.8, 7.2], [-14.5, 1.75], [-16.4, 1.9], [-13.4, 3.4], [-15.9, -6.6], [1.2, 6.6]]
     const bare = (x: number, z: number) => { const h = height(x, z); return stages.some(([a, b]) => Math.hypot(x - a - 0.7, z - b - 1.75) < 2.2) || Math.hypot(x, z) > R - 0.5 || h < 0.62 || h > 2.95 || wet(x, z) || steep(x, z) || Math.hypot(x + 4.9, z - 4.1) < 0.9 || Math.hypot(x + 7.1, z - 6.5) < 0.7 || Math.hypot(x + 3.4, z - 14.9) < 1.6 || Math.hypot(x + 2.5, z - 13.4) < 1 || Math.hypot(x - 4.9, z - 5.9) < 2.7 || rails.some((v) => Math.hypot(v.x - x, v.z - z) < 0.45) }
     for (const [x, z, q, n, seed] of [[-10.5, 5.5, 5.5, 100, 3], [-5.5, -9, 4, 60, 5], [-13.5, -10, 4, 45, 6], [0.5, -7, 4, 45, 9], [9, -7.5, 5, 75, 8], [6, 3.4, 4.5, 60, 11], [8.8, 10, 6.5, 100, 12], [-4.5, 1.5, 3, 45, 14], [-6.5, 13, 3.2, 40, 16]]) kit.forest(root, x, z, q, n, { height, skip: bare, size: 0.55, seed })
-    for (const [x, z, h] of [[-15.2, 1.1, 0.8], [-15, -0.3, 0.7], [-10.6, 1.3, 0.7], [-16.5, -5.6, 0.7], [-10.8, -6.6, 0.7], [-12.8, -10.3, 0.7], [7, -8.9, 0.8], [6.8, -7.4, 0.7], [15, 0, 0.8], [12.6, -2.9, 0.7], [2.3, 12.8, 0.8], [2.1, 11.3, 0.7], [1.8, 15.6, 0.8], [1.5, 16.6, 0.7], [-12, 2.2, 0.7], [2, -8.9, 0.6]]) kit.tree(root, x, z, h, height(x, z) - 0.02, ['#6fa653', '#83b45a', '#5e9a4e'][Math.floor(dice(x, z) * 3)])
+    for (const [x, z, h] of [[-15.2, 1.1, 0.8], [-15, -0.3, 0.7], [-10.6, 1.3, 0.7], [-16.5, -5.6, 0.7], [-10.8, -6.6, 0.7], [-12.8, -10.3, 0.7], [7.75, -9.3, 0.8], [7.6, -7, 0.7], [15, 0, 0.8], [12.6, -2.9, 0.7], [2.3, 12.8, 0.8], [2.1, 11.3, 0.7], [1.8, 15.6, 0.8], [1.5, 16.6, 0.7], [-12, 2.2, 0.7], [2, -8.9, 0.6]]) kit.tree(root, x, z, h, height(x, z) - 0.02, ['#6fa653', '#83b45a', '#5e9a4e'][Math.floor(dice(x, z) * 3)])
     // The villages between the famous places: Sogndal, Aurland, Gudvangen, Lærdal, Vangsnes.
     for (const [c, x, z, t] of [['#f4efe2', -1.3, -7.3, 0.2], ['#b8433a', -0.7, -6.85, -0.1], ['#e8c04f', -0.4, -7.6, 0.3], ['#e6c36a', 1.75, 8.35, 0.2], ['#b8433a', 1.25, 9.4, 0.5], ['#f4efe2', 1.85, 9.25, 0.4], // Aurland's white church is built below
       ['#f4efe2', 1.45, -8.95, 1.2], ['#e8c04f', 1.35, -8.3, 1.5], ['#b8433a', -1.35, -7.95, 0.4], ['#f4efe2', -0.05, -7.05, 0.2],
@@ -399,39 +399,45 @@ export default defineScene(place, {
     })
 
     // ---------- Urnes ----------
-    const old = kit.live(root, 5.5, G + 0.28, -8.3); old.rotation.y = 0.12
-    kit.disk(root, '#86b861', 1.6, 0.32, 5.5, G - 0.02, -8.2, 1.3, 28)
+    const old = kit.live(root, 5.5, G + 0.28, -8.3); old.rotation.y = -0.1
+    kit.disk(root, '#86b861', 2.2, 0.32, 5.6, G - 0.02, -8.3, 1.75, 32)
     urnes(kit, old)
     const pale = '#e3b57c', dark = '#5a3a26'
-    kit.box(old, dark, 0.94, 0.86, 0.04, -0.15, 0.08, 0.46); kit.box(old, '#a87446', 0.86, 0.79, 0.045, -0.15, 0.11, 0.465)
+    // The north wall: a narrow door, and beside it the planks that everybody comes for.
+    kit.box(old, dark, 1, 0.86, 0.04, -0.15, 0.08, -0.46); kit.box(old, '#a87446', 0.92, 0.79, 0.045, -0.15, 0.11, -0.465); kit.box(old, dark, 0.22, 0.52, 0.05, -0.48, 0.05, -0.47); kit.box(old, '#1c1210', 0.15, 0.47, 0.055, -0.48, 0.05, -0.472)
     const beast = kit.live(old), body = kit.live(beast), legs = [[-0.17, -1], [-0.13, 1], [0.15, -1], [0.19, 1]].map(([x, s]) => { const l = kit.live(body, x, 0.26, s * 0.04); kit.tube(l, pale, [[0, 0, 0], [0.04, -0.1, 0], [-0.02, -0.18, 0], [0.03, -0.26, 0]], 0.022); return l })
     kit.tube(body, pale, [[-0.24, 0.24, 0], [-0.16, 0.32, 0], [0, 0.26, 0], [0.16, 0.32, 0], [0.24, 0.44, 0]], 0.048)
     kit.tube(body, pale, [[-0.24, 0.26, 0], [-0.34, 0.34, 0], [-0.3, 0.48, 0], [-0.18, 0.46, 0]], 0.022)
     const muzzle = kit.live(body, 0.25, 0.46, 0); kit.ball(muzzle, pale, 0.075, 0.02, 0, 0, 0.055, 0.045); kit.cone(muzzle, pale, 0.045, 0.16, 0.05, 0, 0, 7).rotation.z = -1.7; kit.tube(muzzle, pale, [[-0.02, 0.03, 0], [-0.1, 0.1, 0], [-0.17, 0.06, 0]], 0.02); for (const s of [-1, 1]) kit.ball(muzzle, '#3a2418', 0.018, 0.03, 0.015, s * 0.045)
     const links = Array.from({ length: 16 }, (_, i) => { const l = kit.live(old); kit.ball(l, '#a8502c', i ? 0.05 - i * 0.0016 : 0.07, 0, 0, 0, i ? undefined : 0.05); if (!i) for (const s of [-1, 1]) kit.ball(l, '#3a2418', 0.016, 0.03, 0.03, s * 0.035); return l })
     // Their pose on the wall: one knot, carved flat.
-    const carved = (i: number) => { const a = i * 0.42; return v3(-0.15 + 0.33 * Math.sin(a * 1.9 + 0.4), 0.5 + 0.31 * Math.cos(a * 1.3), 0.5) }
+    const CARVED = 0.02, carved = (i: number) => { const a = i * 0.42; return v3(CARVED - 0.28 * Math.sin(a * 1.9 + 0.4), 0.5 + 0.31 * Math.cos(a * 1.3), -0.5) }
     const still = kit.live(old); kit.tube(still, '#a8502c', Array.from({ length: 16 }, (_, i) => carved(i).toArray()), 0.026); kit.ball(still, '#a8502c', 0.06, ...carved(0).toArray(), 0.045, 0.04)
+    // Once round the church: from the north wall past the west end to the lawn in front, and home behind the chancel.
+    const lap = new T.CatmullRomCurve3(([[CARVED, -1.05], [-0.75, -1.1], [-1.3, -0.65], [-1.4, 0], [-1.25, 0.75], [-0.6, 1.15], [0.2, 1.15], [1, 1.05], [1.5, 0.55], [1.55, -0.3], [1.2, -0.95], [0.6, -1.05]] as const).map(([x, z]) => v3(x, 0, z)), true), LAP = lap.getLength()
+    const ARENA = Array.from({ length: 101 }, (_, i) => 0.3 + i * 0.004).reduce((a, k) => (lap.getPointAt(k).distanceTo(v3(0.2, 0, 1.15)) < lap.getPointAt(a).distanceTo(v3(0.2, 0, 1.15)) ? k : a), 0.3)
+    const beside = kit.live(old)
     act('urnes', old, {
-      seconds: 10.5,
-      cues: [[0.3, () => { sound.glide(120, 240, { dur: 0.6, type: 'sawtooth', vol: 0.06 }); sparks.burst(place3(old, -0.15, 0.5, 0.6), { n: 26, colors: ['#e3b57c', '#a87446'], up: 1, speed: 0.9 }) }], ...[1.6, 2, 2.4, 2.8, 3.2, 3.6].map((s): [number, () => void] => [s, () => sound.tune('48:.5 51:.5', { bpm: 330, voice: 'wood' })]), [2.2, () => sound.hiss({ from: 3500, to: 2500, dur: 0.8, vol: 0.08 })], [5.6, () => { sound.glide(300, 120, { dur: 0.4, type: 'sawtooth', vol: 0.1 }); sound.note(40, { voice: 'wood', vol: 0.2 }) }], [7.3, () => sound.tune('57:.5 60:.5 64:.5 69:2', { bpm: 220, voice: 'organ', vol: 0.08 })], [9.4, () => sound.note(43, { voice: 'wood', vol: 0.25 })]],
+      seconds: 15.5,
+      cues: [[3.6, () => { sound.glide(120, 240, { dur: 0.6, type: 'sawtooth', vol: 0.06 }); sparks.burst(place3(old, CARVED, 0.5, -0.6), { n: 26, colors: ['#e3b57c', '#a87446'], up: 1, speed: 0.9 }) }], ...[5.4, 5.8, 6.2, 6.6, 7, 7.4, 7.8, 8.2].map((s): [number, () => void] => [s, () => sound.tune('48:.5 51:.5', { bpm: 330, voice: 'wood' })]), [6, () => sound.hiss({ from: 3500, to: 2500, dur: 0.8, vol: 0.08 })], [9.9, () => { sound.glide(300, 120, { dur: 0.4, type: 'sawtooth', vol: 0.1 }); sound.note(40, { voice: 'wood', vol: 0.2 }) }], [11, () => sound.tune('57:.5 60:.5 64:.5 69:2', { bpm: 220, voice: 'organ', vol: 0.08 })], [15.1, () => sound.note(43, { voice: 'wood', vol: 0.25 })]],
       play(t) {
-        const off = ramp(t, 0.4, 1.4) * (1 - ramp(t, 8.3, 9.5)), size = lerp(1.05, 2.1, off), a = lerp(-1.5, 1.35, ramp(t, 1.4, 5.4))
-        const bx = lerp(-0.15, a * 0.55, off), bz = lerp(0.5, 1.5, off), face = 0
-        beast.position.set(bx, lerp(0.17, 0.02, off), bz); beast.scale.set(size, size, lerp(0.35, 2.1, off)); beast.rotation.y = face
-        const walk = hold(t, 1.4, 1.7, 5.1, 5.4); legs.forEach((l, i) => (l.rotation.z = walk * 0.6 * Math.sin(t * 9 + (i === 0 || i === 3 ? 0 : Math.PI))))
-        body.position.y = walk * 0.03 * Math.abs(Math.sin(t * 9)); muzzle.rotation.z = -0.5 * hold(t, 5.3, 5.6, 8.2, 8.6) + 0.15 * Math.sin(t * 4) * walk
-        const knot = ramp(t, 4.2, 5.7)
+        const off = ramp(t, 3.7, 4.9) * (1 - ramp(t, 14.6, 15.3)), size = lerp(1.05, 1.65, off), go = ARENA * ramp(t, 5, 8.7) + (1 - ARENA) * ramp(t, 12.6, 14.8)
+        const at = (k: number) => lap.getPointAt(((k % 1) + 1) % 1), here = at(go), d = lap.getTangentAt(go % 1), walk = Math.max(hold(t, 5, 5.3, 8.3, 8.7), hold(t, 12.6, 12.9, 14.4, 14.8)), face = off ? Math.atan2(-d.z, d.x) : Math.PI
+        beast.position.lerpVectors(v3(CARVED, 0.17, -0.5), v3(here.x, 0.02, here.z), off); beast.scale.set(size, size, lerp(0.37, 1.65, off)); beast.rotation.y = face
+        legs.forEach((l, i) => (l.rotation.z = walk * 0.6 * Math.sin(t * 10 + (i === 0 || i === 3 ? 0 : Math.PI))))
+        body.position.y = walk * 0.03 * Math.abs(Math.sin(t * 10)); muzzle.rotation.z = -0.5 * hold(t, 9.5, 9.9, 11.9, 12.2) + 0.15 * Math.sin(t * 4) * walk
+        const knot = hold(t, 8.5, 9.9, 11.8, 12.6), c = Math.cos(face), s = Math.sin(face)
         still.visible = t <= 0
         links.forEach((l, i) => {
           // It follows, winds itself round the beast, and bites.
-          const s = t * 1.1 - i * 0.075, trail = v3(bx - 0.75 - i * 0.11 + 0.25 * off, 0.07 + 0.02 * Math.sin(s * 9), bz + 0.3 + 0.17 * Math.sin(s * 7))
-          const w = i * 0.62 - 0.5, coil = v3(bx + 0.5 - i * 0.068, 0.62 + 0.27 * Math.cos(w), bz + 0.27 * Math.sin(w + 0.4) + 0.02)
-          if (!i) coil.set(bx + 0.62, 0.62, bz + 0.2)
-          l.visible = t > 0; l.position.lerpVectors(carved(i), trail.lerp(coil, knot), off); l.scale.setScalar(lerp(1, 1.55, off)); l.scale.z = lerp(0.5, 1.55, off)
+          const k = go - (0.6 + i * 0.09) / LAP, p = at(k), q = lap.getTangentAt(((k % 1) + 1) % 1), sway = 0.07 * Math.sin(t * 7 - i * 0.6) * (1 - knot), trail = v3(p.x - q.z * sway, 0.07, p.z + q.x * sway)
+          const w = i * 0.62 - 0.5, u = i ? 0.39 - i * 0.053 : 0.49, y = i ? 0.49 + 0.21 * Math.cos(w) : 0.5, v = i ? 0.21 * Math.sin(w + 0.4) + 0.02 : 0.16, coil = v3(here.x + u * c + v * s, y, here.z - u * s + v * c)
+          l.visible = t > 0; l.position.lerpVectors(carved(i), trail.lerp(coil, knot), off); l.rotation.y = off ? face : Math.PI; l.scale.setScalar(lerp(1, 1.3, off)); l.scale.z = lerp(0.5, 1.3, off)
         })
+        beside.position.set(0, 0, lerp(0.9, -0.7, hold(t, 0.6, 3, 5.4, 8.4)))
       },
-      focus: 0.22, look: [0, 1.3, 0.9],
+      // First round to the north wall, where the carving is. Then back with the two of them, for the bite.
+      focus: 0.22, look: beside, walk: [[0, -14, 34, 0.9], [0.5, -14, 34, 0.9], [3.4, -162, 36, 0.52], [5.3, -162, 36, 0.52], [8.5, -20, 28, 0.66], [12.4, -20, 28, 0.66], [14, -14, 34, 0.8]], photo: 10.6,
     })
 
     // ---------- the Lærdal tunnel ----------
@@ -550,10 +556,10 @@ export default defineScene(place, {
     // ---------- Fridtjof ----------
     const giant = kit.live(root, -10.6, G, -2.1), bronze = '#5f8576', shade = '#4b6c60'
     kit.disk(giant, '#8d8f88', 0.62, 0.35, 0, -0.05, 0, 0.5, 8); kit.disk(giant, '#a2a49b', 0.4, 0.75, 0, 0.28, 0, 0.32, 8); kit.disk(giant, '#8d8f88', 0.38, 0.07, 0, 1, 0, 0.38, 8)
-    const hero = kit.group(giant, 0, 1.05, 0); hero.scale.setScalar(1.2); hero.rotation.y = 0.45
+    const hero = kit.group(giant, 0, 1.05, 0); hero.scale.setScalar(1.2); hero.rotation.y = -2.46 // towards Balestrand, but he looks out the fjord
     for (const s of [-1, 1]) { kit.rod(hero, bronze, [s * 0.1, 0, s * 0.03], [s * 0.07, 0.55, 0], 0.062); kit.ball(hero, bronze, 0.07, s * 0.1, 0.03, s * 0.03 + 0.05, 0.04, 0.11) }
     kit.lathe(hero, bronze, [[0, 0], [0.2, 0], [0.13, 0.2], [0.19, 0.5], [0.12, 0.62], [0, 0.65]], 0, 0.48, 0, 14); kit.cut(hero, shade, [[-0.24, 0], [0.24, 0], [0.15, 0.95], [-0.15, 0.95]], 0.05, 0, 0.12, -0.17).rotation.x = 0.06
-    kit.ball(hero, bronze, 0.115, 0, 1.23, 0, 0.13); kit.cone(hero, shade, 0.13, 0.17, 0, 1.28, 0, 10); kit.cone(hero, bronze, 0.075, 0.16, 0, 1.03, 0.07, 8).rotation.x = Math.PI; hero.children[hero.children.length - 1].position.y = 1.19
+    const gazing = kit.group(hero); gazing.rotation.y = 0.9; kit.ball(gazing, bronze, 0.115, 0, 1.23, 0, 0.13); kit.cone(gazing, shade, 0.13, 0.17, 0, 1.28, 0, 10); kit.cone(gazing, bronze, 0.075, 0.16, 0, 1.19, 0.07, 8).rotation.x = Math.PI; kit.ball(gazing, bronze, 0.022, 0, 1.235, 0.118)
     kit.rod(hero, bronze, [-0.17, 1.05, 0], [-0.33, 0.82, 0.1], 0.05); kit.rod(hero, bronze, [-0.33, 0.82, 0.1], [-0.24, 0.62, 0.2], 0.042); kit.rod(hero, bronze, [0.17, 1.05, 0], [0.33, 0.78, 0.06], 0.05); kit.rod(hero, bronze, [0.33, 0.78, 0.06], [0.34, 0.6, 0.2], 0.042); kit.rod(hero, shade, [0.34, 0.68, 0.2], [0.34, 0, 0.22], 0.025); kit.box(hero, shade, 0.17, 0.03, 0.04, 0.34, 0.58, 0.2)
     // The saga is played out in the fjord beside him.
     const bay = kit.group(root, -8, 0, -3.55); bay.rotation.y = -0.3; const waters = kit.group(bay, 0.3, 0, -8.8)
@@ -674,26 +680,26 @@ export default defineScene(place, {
     })
 
     // ---------- Hopperstad, and its twin ----------
-    kit.disk(root, '#86b861', 1.25, 0.32, -14.5, G - 0.02, 1.75, 0.95, 24) // it stands on a mound above the village
-    const vik = kit.live(root, -14.5, G + 0.29, 1.75); vik.rotation.y = 0.35; const tarred = kit.group(vik); tarred.scale.setScalar(0.75)
+    kit.disk(root, '#86b861', 1.6, 0.32, -14.25, G - 0.02, 1.75, 1.35, 28) // it stands on a mound above the village
+    const vik = kit.live(root, -14.5, G + 0.29, 1.75); const WEST = -1.64, tarred = kit.group(vik); tarred.scale.setScalar(0.75); tarred.rotation.y = WEST // the door looks west, as in every church of its age
     hopperstad(kit, tarred, { wall: '#4e3325', roof: '#33241e', ridge: '#8a5a38' })
-    const twin2 = kit.live(vik), copy = kit.group(twin2); copy.scale.setScalar(0.75); hopperstad(kit, copy, { wall: '#d9aa6c', roof: '#b98a52', ridge: '#f0cf98' })
-    kit.rod(twin2, '#f2efe8', [0.6, 0, 0.75], [0.6, 1.15, 0.75], 0.014); for (let i = 0; i < 7; i++) kit.box(twin2, i % 2 ? '#ffffff' : '#b22234', 0.44, 0.04, 0.014, 0.83, 0.85 + i * 0.04, 0.75); kit.box(twin2, '#26356b', 0.19, 0.16, 0.02, 0.71, 0.97, 0.75)
-    const beam = kit.live(vik); kit.box(beam, kit.lit('#9fffd0'), 0.05, 0.04, 1.7)
+    const twin2 = kit.live(vik), copy = kit.group(twin2); copy.scale.setScalar(0.75); copy.rotation.y = WEST; hopperstad(kit, copy, { wall: '#d9aa6c', roof: '#b98a52', ridge: '#f0cf98' })
+    const pole = kit.group(twin2, 0.05, 0.4, 0.75); kit.rod(pole, '#f2efe8', [0.6, -0.6, 0.75], [0.6, 1.15, 0.75], 0.014); for (let i = 0; i < 7; i++) kit.box(pole, i % 2 ? '#ffffff' : '#b22234', 0.44, 0.04, 0.014, 0.83, 0.85 + i * 0.04, 0.75); kit.box(pole, '#26356b', 0.19, 0.16, 0.02, 0.71, 0.97, 0.75)
+    const beam = kit.live(vik); kit.box(beam, kit.lit('#9fffd0'), 0.05, 0.04, 1.4)
     const farmer = kit.person(vik, 0, 0, 0, { coat: '#b8433a', trousers: '#3b5a8c', hair: '#c9a25a', size: 1.1 }); kit.disk(farmer.head, '#e6d3a0', 0.17, 0.02, 0, 0.12, 0, 0.17, 14); kit.disk(farmer.head, '#e6d3a0', 0.085, 0.1, 0, 0.12, 0, 0.075, 12)
-    const blix = kit.person(vik, 0.35, -0.29, 1.35, { coat: '#4a4a58', trousers: '#33313c', hair: '#4a3a30', size: 1.1, turn: 0.4 }); kit.box(blix.armR, '#dbe7f2', 0.2, 0.26, 0.012, -0.05, -0.24, 0.04)
+    const blix = kit.person(vik, 1.3, -0.29, 1.4, { coat: '#4a4a58', trousers: '#33313c', hair: '#4a3a30', size: 1.1, turn: 0.4 }); kit.box(blix.armR, '#dbe7f2', 0.2, 0.26, 0.012, -0.05, -0.24, 0.04)
     act('hopperstad', vik, {
       seconds: 10,
-      cues: [[0.6, () => sound.glide(300, 900, { dur: 1.6, type: 'triangle', vol: 0.06 })], [2.4, () => sound.glide(200, 500, { dur: 1.6, type: 'sawtooth', vol: 0.03 })], ...[2.6, 3, 3.4, 3.8].map((s): [number, () => void] => [s, () => sound.note(55, { voice: 'wood', dur: 0.12, vol: 0.16 })]), [4.5, () => { sound.tune('67:.5 67:.5 72:.5 76:2', { bpm: 230, voice: 'brass', vol: 0.07 }); sparks.burst(place3(vik, -1.5, 1.4, 0.3), { n: 30, colors: ['#ffffff', '#b22234', '#26356b'], up: 1.4, speed: 1.2 }) }], [7.4, () => sound.tune('60:.5 64', { bpm: 220, voice: 'wood' })]],
+      cues: [[0.6, () => sound.glide(300, 900, { dur: 1.6, type: 'triangle', vol: 0.06 })], [2.4, () => sound.glide(200, 500, { dur: 1.6, type: 'sawtooth', vol: 0.03 })], ...[2.6, 3, 3.4, 3.8].map((s): [number, () => void] => [s, () => sound.note(55, { voice: 'wood', dur: 0.12, vol: 0.16 })]), [4.5, () => { sound.tune('67:.5 67:.5 72:.5 76:2', { bpm: 230, voice: 'brass', vol: 0.07 }); sparks.burst(place3(vik, -1, 1.4, 1.3), { n: 30, colors: ['#ffffff', '#b22234', '#26356b'], up: 1.4, speed: 1.2 }) }], [7.4, () => sound.tune('60:.5 64', { bpm: 220, voice: 'wood' })]],
       play(t) {
         // A light passes over the old church, as in a copying machine, and out comes another.
         const scan = part(t, 0.6, 2.2), out = ramp(t, 2.4, 4.3), gone = ramp(t, 8.8, 9.6)
-        beam.visible = t > 0.6 && t < 2.2; beam.position.set(lerp(-0.6, 0.6, scan), 0.02 + 1.95 * hop(scan, 0, 1), 0)
-        twin2.visible = t > 2.4 && gone < 1; twin2.position.set(-1.5 * out, -0.29 * out + 0.1 * Math.abs(Math.sin(t * 8)) * hold(t, 2.4, 2.6, 4, 4.3), 0.35 * out); twin2.scale.setScalar(Math.max(0.01, (0.8 + 0.2 * pop(part(t, 4.3, 4.7))) * (1 - gone)))
-        const here = pop(part(t, 4.6, 5)) * (1 - gone); farmer.g.visible = here > 0.02; farmer.g.scale.setScalar(1.1 * Math.max(0.01, here)); farmer.g.position.set(-1.3, -0.27, 1.35); farmer.g.rotation.y = 0.4 + 1.1 * hold(t, 7, 7.3, 8.6, 8.9); farmer.armL.rotation.z = -(2.3 + 0.3 * Math.sin(t * 11)) * hold(t, 5, 5.3, 6.8, 7.1); farmer.armR.rotation.x = -1.4 * hold(t, 7.1, 7.4, 8.4, 8.7)
-        const b = hold(t, 0, 0.3, 9.4, 9.8); blix.g.visible = t > 0; blix.g.scale.setScalar(1.1 * Math.max(0.01, b)); blix.g.rotation.y = lerp(2.8, 4.6, ramp(t, 4.2, 4.6)); blix.armR.rotation.x = -1.4; blix.head.rotation.y = 0.6 * Math.sin(t * 2.4) * hold(t, 4.6, 5, 7, 7.4); blix.g.position.x = lerp(0.35, -0.5, ramp(t, 6.8, 7.3) * (1 - ramp(t, 8.6, 9.2))); blix.g.position.z = 1.35; blix.g.position.y = -0.29
+        beam.visible = t > 0.6 && t < 2.2; beam.position.set(lerp(-0.9, 1.3, scan), 0.02 + 1.95 * hop(scan, 0, 1), 0)
+        twin2.visible = t > 2.4 && gone < 1; twin2.position.set(-0.95 * out, -0.29 * out + 0.1 * Math.abs(Math.sin(t * 8)) * hold(t, 2.4, 2.6, 4, 4.3), 1.35 * out); twin2.scale.setScalar(Math.max(0.01, (0.8 + 0.2 * pop(part(t, 4.3, 4.7))) * (1 - gone)))
+        const here = pop(part(t, 4.6, 5)) * (1 - gone); farmer.g.visible = here > 0.02; farmer.g.scale.setScalar(1.1 * Math.max(0.01, here)); farmer.g.position.set(0.65, -0.27, 1.5); farmer.g.rotation.y = 0.4 + 1.1 * hold(t, 7, 7.3, 8.6, 8.9); farmer.armL.rotation.z = -(2.3 + 0.3 * Math.sin(t * 11)) * hold(t, 5, 5.3, 6.8, 7.1); farmer.armR.rotation.x = -1.4 * hold(t, 7.1, 7.4, 8.4, 8.7)
+        const b = hold(t, 0, 0.3, 9.4, 9.8); blix.g.visible = t > 0; blix.g.scale.setScalar(1.1 * Math.max(0.01, b)); blix.g.rotation.y = lerp(2.8, 4.6, ramp(t, 4.2, 4.6)); blix.armR.rotation.x = -1.4; blix.head.rotation.y = 0.6 * Math.sin(t * 2.4) * hold(t, 4.6, 5, 7, 7.4); blix.g.position.x = lerp(1.3, 1.02, ramp(t, 6.8, 7.3) * (1 - ramp(t, 8.6, 9.2))); blix.g.position.z = 1.4; blix.g.position.y = -0.29
       },
-      focus: 0.22, look: [-0.6, 0.9, 0.3], photo: 6,
+      focus: 0.23, look: [-0.3, -0.2, 1.5], photo: 6,
     })
 
     // ---------- Stegastein ----------

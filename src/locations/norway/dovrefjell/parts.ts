@@ -1,5 +1,6 @@
 // The animals, trains and buildings of Dovrefjell.
 import * as T from 'three'
+import { dice } from '@/engine/ease'
 import type { Kit, P3 } from '@/engine/kit'
 
 type P = T.Object3D
@@ -108,4 +109,43 @@ export function winterNight(kit: Kit, p: P) {
       for (const s of [-1, 1]) { tree(g, [[s * 1.1, 0.1, 0.03], [s * 1.02, 0.7, 0.03], [s * 1.08, 1.45, 0.03]]); tree(g, [[s * 1.04, 0.55, 0.03], [s * 0.86, 0.85, 0.03], [s * 0.82, 1.15, 0.03]]); tree(g, [[s * 1.03, 0.8, 0.03], [s * 1.15, 1.05, 0.03], [s * 1.14, 1.3, 0.03]]); tree(g, [[s * 0.86, 0.1, 0.03], [s * 0.82, 0.35, 0.03], [s * 0.72, 0.62, 0.03]]) }
     }),
   ]
+}
+
+/** The wooden heart of Viewpoint Snøhetta: a wall of stacked pine, milled into benches and hollows on both sides. */
+export const PINE = { half: 1.36, h: 0.72, door: [0.4, 0.68] } as const
+const smooth = (pts: [y: number, z: number][], y: number) => {
+  let i = 1
+  while (i < pts.length - 1 && pts[i][0] < y) i++
+  const [a, p] = pts[i - 1], [b, q] = pts[i], k = Math.min(1, Math.max(0, (y - a) / (b - a)))
+  return p + (q - p) * k * k * (3 - 2 * k)
+}
+/** Where the surface is, seen from the sunny side (`front`) or from the fireside. */
+export function pine(x: number, y: number, front: boolean) {
+  const seat = 0.5 + 0.5 * Math.sin(x * 2.7 + 0.5), roll = Math.sin(x * 2.1 - 0.7), curl = Math.sin(x * 3.1 + 1.4)
+  return front
+    ? smooth([[0, 0.34 + 0.14 * seat], [0.13, 0.36 + 0.14 * seat], [0.25 + 0.07 * roll, 0.2 - 0.05 * roll], [0.48, 0.16 - 0.08 * curl], [0.72, 0.33 + 0.17 * roll]], y)
+    : smooth([[0, -0.18 - 0.07 * curl], [0.12, -0.2 - 0.07 * curl], [0.2, -0.07], [0.42, 0.04 + 0.04 * roll], [0.72, -0.24 - 0.14 * curl]], y)
+}
+/** The wall in `n` slices from left to right, with the doorway left open. Each is a live group standing at its own middle. */
+export function pineWall(kit: Kit, p: P, n = 10) {
+  const { half, h, door: [d0, d1] } = PINE, left = Math.round((n * (half + d0)) / (2 * half - d1 + d0)), rows = 16, cols = 6
+  const tints = ['#d99a58', '#cf8d4c', '#e0a564', '#c98546', '#d6954f'].map((c) => new T.Color(c)), cap = new T.Color('#b97a40')
+  return Array.from({ length: n }, (_, i) => {
+    const [a, b] = i < left ? [-half + ((half + d0) * i) / left, -half + ((half + d0) * (i + 1)) / left] : [d1 + ((half - d1) * (i - left)) / (n - left), d1 + ((half - d1) * (i - left + 1)) / (n - left)]
+    const mid = (a + b) / 2, g = kit.live(p, mid, 0, 0), pos: number[] = [], nor: number[] = [], col: number[] = [], v = new T.Vector3()
+    const put = (x: number, y: number, z: number, c: T.Color, m: P3) => { pos.push(x - mid, y, z); nor.push(...m); col.push(c.r, c.g, c.b) }
+    const quad = (q: [P3, P3][], c: T.Color, flip: boolean) => { for (const k of flip ? [0, 2, 1, 1, 2, 3] : [0, 1, 2, 1, 3, 2]) put(...q[k][0], c, q[k][1]) }
+    for (const front of [true, false]) for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+      const s = front ? 1 : -1, beam = r >> 1
+      const at = (x: number, y: number): [P3, P3] => { const e = 0.012, f = (u: number, w: number) => pine(u, w, front); v.set(-s * (f(x + e, y) - f(x - e, y)) / (2 * e), -s * (f(x, y + e) - f(x, y - e)) / (2 * e), s).normalize(); return [[x, y, f(x, y)], [v.x, v.y, v.z]] }
+      const x0 = a + ((b - a) * k) / cols, x1 = a + ((b - a) * (k + 1)) / cols, y0 = (h * r) / rows, y1 = (h * (r + 1)) / rows
+      quad([at(x0, y0), at(x1, y0), at(x0, y1), at(x1, y1)], tints[Math.floor(dice(beam, Math.floor((x0 + x1) / 0.9 + beam * 0.37)) * 5)], !front)
+    }
+    for (const [x, s] of [[a, -1], [b, 1]] as const) for (let r = 0; r < rows; r++) { const m: P3 = [s, 0, 0], y0 = (h * r) / rows, y1 = (h * (r + 1)) / rows; quad([[[x, y0, pine(x, y0, false)], m], [[x, y0, pine(x, y0, true)], m], [[x, y1, pine(x, y1, false)], m], [[x, y1, pine(x, y1, true)], m]], cap, s > 0) }
+    for (let k = 0; k < cols; k++) { const m: P3 = [0, 1, 0], x0 = a + ((b - a) * k) / cols, x1 = a + ((b - a) * (k + 1)) / cols; quad([[[x0, h, pine(x0, h, true)], m], [[x1, h, pine(x1, h, true)], m], [[x0, h, pine(x0, h, false)], m], [[x1, h, pine(x1, h, false)], m]], cap, false) }
+    const geo = kit.colored(pos, col)
+    geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3))
+    kit.mesh(g, geo, '#ffffff')
+    return g
+  })
 }

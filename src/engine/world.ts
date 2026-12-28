@@ -6,6 +6,7 @@ import { bake } from './bake'
 import { makeKit, type Kit } from './kit'
 import { Party, type Finale } from './party'
 import { Sparks } from './sparks'
+import { lerp, ramp } from './ease'
 import type { Sound } from './sound'
 
 export interface Show {
@@ -25,6 +26,8 @@ export interface Show {
   focus?: number
   /** Where the camera looks: a point relative to the target, or something to follow. Default: the target's own origin. */
   look?: [x: number, y: number, z: number] | T.Object3D
+  /** The camera walks around it: [second, degrees from the opening view, pitch, how much of the usual distance (1)], in order. For what has two sides worth seeing. A single stop holds one angle: for flat things, which the automatic angle may show edge-on. A visitor who turns the view takes over. */
+  walk?: [at: number, turn: number, pitch: number, near?: number][]
   /** Which second goes in the logbook as a photo. */
   photo?: number
   /** Sits out the show for a complete place, where everything plays at once. For what hides the others, needs their spot, or is no story for a party. */
@@ -32,6 +35,15 @@ export interface Show {
 }
 /** What a sight does when somebody reads about it. It never says no, so it has no `when`. */
 export type Act = Omit<Show, 'when' | 'otherwise'>
+/** Where a walk is at second `t`. `cut` jumps from stop to stop, for people who would rather not see things swing. */
+export function walkAt(walk: NonNullable<Show['walk']>, t: number, cut = false): { turn: number; pitch: number; near: number } {
+  const next = walk.findIndex(([at]) => at > t), [a, turn, pitch, near = 1] = walk[next < 0 ? walk.length - 1 : Math.max(0, next - 1)]
+  if (next < 1 || cut) return { turn, pitch, near }
+  const [b, turn2, pitch2, near2 = 1] = walk[next], k = ramp(t, a, b)
+  return { turn: lerp(turn, turn2, k), pitch: lerp(pitch, pitch2, k), near: lerp(near, near2, k) }
+}
+/** Whole turns to forget when the camera goes home from `turn` degrees away. Up to three quarters round it goes back the way it came, because that way is known to be clear. After that, home is just ahead. */
+export const wholeTurns = (turn: number) => Math.trunc((turn + Math.sign(turn) * 90) / 360) * 360
 export interface Running { id: string; show: Show; target: T.Object3D; t: number; cue: number; photographed: boolean; quiet?: boolean }
 export interface Door { path: string; info: LocationInfo; group: T.Group; top: number }
 

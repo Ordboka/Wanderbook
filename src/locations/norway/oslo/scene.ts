@@ -4,6 +4,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
 import place from './location'
+import { BLOOD, screaming, strokes, sway } from './scream'
 
 // The town between the palace and the fjord is drawn to scale. Everything past it is squeezed, so the ski jump still fits.
 const at = map({ center: [59.9125, 10.741], perKm: 10, near: 1.25, far: 0.17, shift: [1, 1] })
@@ -425,22 +426,37 @@ export default defineScene(place, {
     kit.box(tower, steel, 0.56, 0.4, 0.4, 0, 3.55, -1.35); kit.box(tower, kit.window, 0.58, 0.14, 0.42, 0, 3.68, -1.35)
     kit.rod(tower, steel, [0, -1, -0.2], [0, 3.5, -1.3], 0.1); kit.rod(tower, steel, [0, -1, -0.2], [0, 1.9, 0.1], 0.07)
     const slope = kit.cut(root, '#f7fafb', [[-1.9, -0.6], [-1.9, 1.25], [-0.7, 0.75], [0.6, 0.12], [2.1, 0.02], [2.1, -0.6]], 0.9, by(0, 2.9)[0], foot, by(0, 2.9)[1]); slope.rotation.y = JUMP - Math.PI / 2
-    const skier = kit.live(tower), pal = kit.person(skier, 0, 0.03, 0, { coat: '#e0342f', hat: '#1d3a72', size: 1.3 })
-    for (const s of [-1, 1]) kit.box(pal.g, '#ffd24a', 0.045, 0.012, 0.6, s * 0.05, 0, 0.05)
-    const lip = slide.getPoint(1), landing = new T.Vector3(0, 0.12, 4.3)
+    const jumper = (coat: string, hat: string, plank: string, trousers?: string) => { const g = kit.live(tower), p = kit.person(g, 0, 0.03, 0, { coat, hat, trousers, size: 1.3 }), skis = [-1, 1].map((s) => { const k = kit.live(p.g, s * 0.05, 0, -0.1); kit.box(k, plank, 0.045, 0.012, 0.6, 0, 0, 0.15); return k }); return { g, p, skis } }
+    // 1892: a jacket, and a bump of snow. Today: a suit you can see all the way from the fjord.
+    const pioneer = jumper('#2f5fa8', '#d8402f', '#a87b4f', '#4a3a30'), modern = jumper('#ffd21f', '#e0342f', '#e0342f', '#ffd21f')
+    const lip = slide.getPoint(1), landing = new T.Vector3(0, 0.12, 4.3), BUMP = 2.45, FIRST = 2.95, snow = (z: number) => (z < 2.2 ? lerp(1.25, 0.75, (z - 1) / 1.2) : z < 3.5 ? lerp(0.75, 0.12, (z - 2.2) / 1.3) : 0.12 - 0.1 * part(z, 3.5, 5))
+    const bump = kit.live(tower, 0, snow(BUMP), BUMP); { const w = kit.cut(bump, '#ffffff', [[-0.5, 0.18], [0, 0.12], [0, -0.1], [-0.5, 0.1]], 0.5); w.rotation.y = -Math.PI / 2; for (let i = 0; i < 5; i++) kit.rod(bump, i % 2 ? '#2f6b4a' : '#6b4a35', [-0.22 + i * 0.11, 0.1, 0.01], [-0.2 + i * 0.1, -0.1, 0.03], 0.018) }
+    // Where they landed. From behind you see how far apart the flags are.
+    const flags = ([[FIRST, '#2f5fa8'], [landing.z, '#e0342f']] as const).map(([z, c]) => [-1, 1].map((s) => { const g = kit.live(tower, s * 0.4, snow(z), z); kit.rod(g, '#f5f8fa', [0, 0, 0], [0, 0.55, 0], 0.018); kit.box(g, c, 0.24, 0.16, 0.02, s * 0.13, 0.38, 0); return g })), lens = kit.live(tower), pop0 = (g: T.Object3D, k: number) => { g.visible = k > 0.01; g.scale.setScalar(Math.max(0.01, k)) }
+    const GO = 6.1, OFF = 7.4, DOWN = 9.9, puff = (z: number, n: number) => sparks.burst(tower.localToWorld(new T.Vector3(0, snow(z) + 0.05, z)), { n, colors: ['#ffffff', '#e6f0f5'], up: 1.6 })
     act('jumper', tower, {
-      seconds: 6,
-      cues: [[0.4, () => sound.hiss({ from: 500, to: 2200, dur: 1.2, vol: 0.14 })], [1.6, () => sound.glide(320, 1100, { dur: 1.4, vol: 0.05 })], [3.3, () => { sound.hiss({ from: 900, to: 250, dur: 0.5, vol: 0.2 }); sparks.burst(tower.localToWorld(landing.clone()), { n: 40, colors: ['#ffffff', '#e6f0f5'], up: 1.6 }); sound.tune('67:.5 67:.5 72:2', { bpm: 260, voice: 'brass', vol: 0.08, delay: 0.5 }) }]],
+      seconds: 12.5,
+      cues: [[0.5, () => sound.hiss({ from: 500, to: 1100, dur: 0.8, vol: 0.09 })], [1.45, () => sound.glide(420, 620, { dur: 0.3, vol: 0.05 })], [1.95, () => { puff(FIRST, 16); sound.hiss({ from: 800, to: 300, dur: 0.3, vol: 0.14 }); sound.tune('67 72', { bpm: 260, voice: 'wood', vol: 0.12, delay: 0.3 }) }],
+        [GO, () => sound.hiss({ from: 500, to: 2400, dur: 1.3, vol: 0.14 })], [OFF, () => sound.glide(320, 1100, { dur: 2.2, vol: 0.05 })], [DOWN, () => { puff(landing.z, 40); sound.hiss({ from: 900, to: 250, dur: 0.5, vol: 0.2 }); sound.tune('67:.5 67:.5 72:.5 76:2', { bpm: 260, voice: 'brass', vol: 0.08, delay: 0.5 }) }]],
       play(t) {
-        const run = part(t, 0.3, 1.6) ** 1.7, fly = part(t, 1.6, 3.3), stop = ramp(t, 3.3, 4)
-        if (fly === 0) slide.getPoint(run, skier.position)
-        else { skier.position.lerpVectors(lip, landing, fly); skier.position.y += 2.1 * 4 * fly * (1 - fly); skier.position.z += stop * 0.9 }
-        skier.rotation.x = fly === 0 ? 0.75 : fly < 1 ? lerp(-0.2, 0.75, fly) : 0
-        pal.g.rotation.x = fly > 0 && fly < 1 ? 0.55 : 0
-        pal.armL.rotation.z = -2.6 * hold(t, 3.8, 4, 5.3, 5.6); pal.armR.rotation.z = -pal.armL.rotation.z
-        skier.visible = t < 5.7
+        { // 21.5 metres, and everybody clapped.
+          const run = part(t, 0.5, 1.45) ** 1.6, fly = part(t, 1.45, 1.95), z = fly ? lerp(BUMP, FIRST, fly) : lerp(1.25, BUMP, run), stop = ramp(t, 1.95, 2.8), { g, p } = pioneer, joy = hold(t, 2.5, 2.7, 3.5, 3.8), at = z + 1.1 * stop
+          pop0(g, t > 0 ? pop(part(t, 0.05, 0.35)) * (1 - part(t, 4, 4.4)) : 0); g.position.set(0, snow(at) + 0.16 * (1 - part(z, BUMP, FIRST)) * part(z, BUMP - 0.5, BUMP) + 0.22 * hop(fly, 0, 1), at)
+          g.rotation.x = 0.4 * (1 - stop); p.armL.rotation.z = -2.6 * joy - (fly > 0 && fly < 1 ? 1.5 + 0.8 * Math.sin(t * 30) : 0); p.armR.rotation.z = -p.armL.rotation.z
+          pop0(bump, t > 0 ? pop(part(t, 0, 0.3)) * (1 - part(t, 4.2, 4.6)) : 0)
+        }
+        const { g, p, skis } = modern, run = part(t, GO, OFF) ** 1.7, fly = part(t, OFF, DOWN), stop = ramp(t, DOWN, DOWN + 0.8), air = hold(fly, 0, 0.12, 0.86, 1), joy = hold(t, 10.5, 10.7, 11.7, 12)
+        if (fly === 0) slide.getPoint(run, g.position)
+        else { g.position.lerpVectors(lip, landing, fly); g.position.y += 2.3 * 4 * fly * (1 - fly); g.position.z += stop * 0.7 }
+        g.rotation.x = fly === 0 ? 0.75 : fly < 1 ? lerp(-0.15, 0.55, fly) : 0
+        p.g.rotation.x = 0.5 * air; skis.forEach((k, i) => (k.rotation.y = (i ? 1 : -1) * 0.3 * air)); p.armL.rotation.z = -2.6 * joy; p.armR.rotation.z = 2.6 * joy
+        pop0(g, t > 0 && t < GO - 1.6 ? 1 - part(t, 0, 0.2) : t > 12.2 ? pop(part(t, 12.2, 12.5)) : t > 11.9 ? 1 - part(t, 11.9, 12.15) : pop(t > 0 ? part(t, GO - 1.6, GO - 1.2) : 1)); if (t > 12.2) { slide.getPoint(0, g.position); g.rotation.x = 0.75 }
+        flags.forEach((pair, i) => pair.forEach((f) => pop0(f, t > 0 ? pop(part(t, i ? DOWN + 0.2 : 2.1, i ? DOWN + 0.6 : 2.5)) * (1 - part(t, 12, 12.3)) * (t > (i ? DOWN + 0.2 : 2.1) ? 1 : 0) : 0)))
+        lens.position.set(0, lerp(1.1, 2.4, ramp(t, 3.4, 6)), 2.4 + 1.2 * ramp(t, OFF, DOWN))
       },
-      focus: 0.29, look: [0, 2.8, 1.5], photo: 2.4,
+      // From below while the hill is small. Then from behind, for what the jumpers see: the town, and the fjord.
+      walk: [[0, 10, 26, 0.36], [3.3, 10, 26, 0.36], [6.7, 146, 15, 0.5], [12.5, 150, 15, 0.5]],
+      focus: 0.29, look: lens, photo: 8.6,
     })
 
     // ---------- the bells ----------
@@ -472,24 +488,26 @@ export default defineScene(place, {
     const lean = kit.group(slab, 0, 1.95, 0); lean.rotation.x = 0.3; kit.box(lean, grey, 0.56, 0.75, 0.56)
     for (let i = 0; i < 8; i++) kit.box(slab, i % 3 ? kit.window : kit.windowOff, 0.5, 0.05, 0.58, 0, 0.45 + i * 0.19, 0)
     kit.box(lean, kit.window, 0.5, 0.3, 0.58, 0, 0.3, 0)
-    const swirl = kit.live(munch, 0, 1.6, -0.7), wave = ['#e8472e', '#f58a2e', '#ffc046', '#f2662f', '#4a63a8'].map((c, i) => { const g = kit.live(swirl, 0, i * 0.34 + 0.35, -i * 0.05); kit.tube(g, c, Array.from({ length: 9 }, (_, k): [number, number, number] => [(k - 4) * 0.45, 0.16 * Math.sin(k * 1.4 + i), 0]), 0.15); return g })
-    const soul = kit.live(munch, 0, 2.6, 0.3)
-    kit.lathe(soul, '#26283a', [[0, 0], [0.17, 0], [0.12, 0.3], [0.1, 0.46], [0, 0.5]]); kit.ball(soul, '#e9d9a6', 0.13, 0, 0.62, 0.02, 0.18, 0.12)
-    const mouth = kit.live(soul, 0, 0.55, 0.13); kit.ball(mouth, '#3b2430', 0.035, 0, 0, 0, 0.055, 0.02)
-    for (const s of [-1, 1]) { kit.ball(soul, '#fff8e4', 0.034, s * 0.05, 0.67, 0.115); kit.ball(soul, '#26283a', 0.014, s * 0.05, 0.67, 0.146); kit.rod(soul, '#26283a', [s * 0.13, 0.36, 0], [s * 0.2, 0.42, 0.1], 0.035); kit.rod(soul, '#e9d9a6', [s * 0.2, 0.42, 0.1], [s * 0.125, 0.6, 0.08], 0.03) }
+    // The painting itself, standing on the roof. Whoever is in it steps out.
+    const art = kit.live(munch, 0, 2.62, -0.15), W = 1.36, TALL = 3.4, gold = '#d9a53c'
+    for (const s of [-1, 1]) { kit.box(art, gold, 0.2, TALL + 0.4, 0.2, s * (W + 0.1), 0, 0); kit.box(art, gold, 2 * W + 0.4, 0.2, 0.2, 0, s > 0 ? TALL + 0.2 : 0, 0); kit.box(art, '#f3cf72', 0.05, TALL, 0.24, s * (W + 0.02), 0.2, 0) }
+    kit.box(art, '#b39a72', 2 * W, TALL, 0.04, 0, 0.2, -0.07); kit.box(art, '#8a6a45', 0.12, TALL, 0.05, 0, 0.2, -0.09); kit.box(art, '#8a6a45', 2 * W, 0.12, 0.05, 0, TALL / 2, -0.09)
+    const oil = strokes(kit.live(art, 0, 0.2, -0.03), ['#1c2f55', '#2b4f7f', '#22406b', '#3f7f8f', '#2b4a78', '#d9a53c', ...BLOOD.slice(0, 9)], true, 40)
+    kit.cut(art, '#8a5332', [[-W, 0.2], [W, 0.2], [W, 0.3], [-W, 1.6]], 0.03, 0, 0, 0.02); for (let i = 0; i < 4; i++) kit.rod(art, '#5e3524', [-W, 0.45 + i * 0.27, 0.035], [W - 0.7 * (3 - i) * 0.6, 0.21, 0.035], 0.012)
+    for (const [a, b] of [[1.62, 0.32], [1.76, 0.68], [1.9, 1.04]]) kit.rod(art, '#a5663a', [-W, a, 0.05], [W, b, 0.08], 0.035)
+    for (const [i, x] of [-1.12, -0.82].entries()) { const p = kit.person(art, x, 1.25 - i * 0.12, 0.08, { coat: '#1d2136', trousers: '#1d2136', skin: '#3a2f3a', hair: '#1d2136', size: 1.35 }); p.g.scale.z = 0.4; kit.disk(p.head, '#1d2136', 0.075, 0.12, 0, 0.13, 0) }
+    const soul = screaming(kit, munch, 0.06, 2.75, 0.32)
     act('scream', munch, {
-      seconds: 6,
-      cues: [[0.9, () => { sound.glide(700, 1500, { dur: 2.6, vol: 0.09, type: 'triangle' }); sound.glide(710, 1470, { dur: 2.6, vol: 0.07 }) }]],
+      seconds: 8,
+      cues: [[0.3, () => sound.glide(160, 420, { dur: 0.6, vol: 0.07 })], [1.5, () => sound.note(50, { voice: 'wood', vol: 0.15 })], [2, () => { sound.glide(700, 1500, { dur: 3.6, vol: 0.09, type: 'triangle' }); sound.glide(710, 1470, { dur: 3.6, vol: 0.07 }) }]],
       play(t) {
-        const k = hold(t, 0.3, 1, 4.8, 5.7), howl = hold(t, 0.9, 1.3, 3.6, 4.2)
-        swirl.visible = soul.visible = t > 0.2
-        swirl.scale.setScalar(Math.max(0.01, k))
-        wave.forEach((w, i) => (w.position.x = 0.25 * Math.sin(t * 3 + i)))
-        soul.scale.setScalar(Math.max(0.01, pop(part(t, 0.3, 0.7)) * (1 - ramp(t, 5.1, 5.6))))
-        mouth.scale.set(1 + howl * 0.5, 1 + howl * 1.3, 1)
-        soul.rotation.z = 0.05 * howl * Math.sin(t * 40)
+        const howl = hold(t, 1.9, 2.4, 5.6, 6.2), up = t > 0 ? pop(part(t, 0.3, 0.9)) * (1 - ramp(t, 7, 7.6)) : 0, out = t > 0 ? pop(part(t, 1.3, 1.8)) * (1 - ramp(t, 6.5, 7)) : 0
+        art.visible = up > 0.01; art.scale.setScalar(Math.max(0.01, up)); soul.g.visible = out > 0.01; soul.g.scale.setScalar(Math.max(0.01, 2.15 * out))
+        if (art.visible) oil.lay((u, v, to) => to.set((u - 0.5) * 2 * W, TALL * Math.min(1, Math.max(0, v + (0.045 + 0.02 * howl) * sway(u * 0.7, v, t * (1 + howl)) * Math.min(1, 6 * v, 6 * (1 - v)))), 0))
+        soul.cry(howl); soul.g.rotation.z = 0.035 * howl * Math.sin(t * 40); soul.g.position.y = 2.75 + 0.02 * howl * Math.sin(t * 27)
       },
-      focus: 0.26, look: [0, 2.7, 0], photo: 2.2,
+      walk: [[0, 0, 22, 0.8], [1.8, 0, 15, 0.64]],
+      focus: 0.26, look: [0, 4.1, 0], photo: 3.6,
     })
 
     // ---------- the sauna ----------

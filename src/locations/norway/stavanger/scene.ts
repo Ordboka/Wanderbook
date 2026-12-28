@@ -29,6 +29,8 @@ export default defineScene(place, {
     const frame = (from: P2, to: P2, turn: number, size = 1) => { const g = kit.group(root, to[0], G, to[1]); g.rotation.y = turn; g.scale.setScalar(size); return kit.group(g, -from[0], -G, -from[1]) }
     /** A person who only has to stand there: all in one piece, so a whole queue costs a single draw. */
     const statue = (...a: Parameters<typeof kit.person>) => { const p = kit.person(...a); for (const o of [p.g, p.head, p.armL, p.armR, p.legL, p.legR]) o.userData.live = false; return p }
+    /** Moves the point the camera looks at from stop to stop. The last stop is the first one again: after a show the camera stays, and nothing may jump. */
+    const pan = (o: T.Object3D, t: number, stops: [at: number, x: number, y: number, z: number][]) => { const i = stops.findIndex(([at]) => at > t), [b, ...q] = stops[i < 0 ? stops.length - 1 : i], [a, ...p] = stops[i < 1 ? (i < 0 ? stops.length - 1 : 0) : i - 1], k = ramp(t, a, Math.max(b, a + 0.01)); o.position.set(lerp(p[0], q[0], k), lerp(p[1], q[1], k), lerp(p[2], q[2], k)) }
     const PULPIT = frame([5.65, -4], [13.9, 1.5], -0.2), KJERAG = frame([-0.2, -5.3], [19.5, 1], -1.15)
     const HARBOUR = frame([-3.1, 1.5], HEAD, 0.576, 1.2), OLD = frame([-3.18, 1.5], quay(5.5, 0), 0.576, 1.2), JAEREN = frame([-6.2, 4.6], [-2.4, 14.7], -0.35, 1.05)
     kit.island(root, { r: R, top: kit.water('#2b6f8f', '#7fc3cf'), soil: '#7d6a5c', rock: '#77716f' })
@@ -157,9 +159,10 @@ export default defineScene(place, {
     const chunks = [[3.75, -3.8, 1.25, 2.4], [4.95, -1.85, 1.15, 1.2], [6.27, -1.85, 1.35, 1.2], [7.5, -3.8, 1.2, 2.4]].flatMap(([x, z, w, d], i) => [0, 1, 2].map((k) => { const g = kit.live(pulpit, x, 0.8 + k * 1.6, z); kit.box(g, ['#bcb1a4', '#cabfb0', '#a89e93'][(i + k) % 3], w, 1.59, d, 0, -0.8, 0); return { g, x, y: 0.8 + k * 1.6, z, i, k, start: 4.6 + [0, 0.75, 1.05, 1.8][i] + k * 0.13 } }))
     const hiker = kit.person(pulpit, 5.65, PH + 0.06, -4.6, { coat: '#e8402f', size: 1.35, hat: '#f2c23a' })
     const sitter = statue(pulpit, 5.2, PH - 0.14, -2.48, { coat: '#e8402f', size: 1.35, hat: '#f2c23a' }); sitter.legL.rotation.x = sitter.legR.rotation.x = -1.1; sitter.g.userData.live = true
+    const brink = kit.live(pulpit)
     act('pulpit', pulpit, {
-      seconds: 11,
-      cues: [[0.2, () => sound.hiss({ from: 300, to: 1500, dur: 1.2, vol: 0.12 })], [2.3, () => sound.glide(240, 90, { dur: 1.2, type: 'triangle', vol: 0.06 })], ...[4.6, 5.35, 5.65, 6.4].flatMap((s, i): [number, () => void][] => [[s, () => { sound.note(35, { voice: 'wood', vol: 0.3, dur: 0.6 }); sound.hiss({ from: 500, to: 120, dur: 0.9, vol: 0.22 }) }], [s + 1, () => { sound.hiss({ from: 1600, to: 400, dur: 0.7, vol: 0.18 }); sparks.burst(at(PULPIT, [3.75, 4.9, 6.25, 7.5][i], 0.3, [-3, -1.3, -1.3, -3][i]), { n: 26, colors: ['#ffffff', '#bfe6ee'], up: 3, speed: 1.6, size: 0.09, spread: 0.5 }) }]]), [9, () => sound.tune('67 72 76:2', { bpm: 200, voice: 'glass' })]],
+      seconds: 12.6,
+      cues: [[0.2, () => sound.hiss({ from: 300, to: 1500, dur: 1.2, vol: 0.12 })], [2.3, () => sound.glide(240, 90, { dur: 1.2, type: 'triangle', vol: 0.06 })], ...[4.6, 5.35, 5.65, 6.4].flatMap((s, i): [number, () => void][] => [[s, () => { sound.note(35, { voice: 'wood', vol: 0.3, dur: 0.6 }); sound.hiss({ from: 500, to: 120, dur: 0.9, vol: 0.22 }) }], [s + 1, () => { sound.hiss({ from: 1600, to: 400, dur: 0.7, vol: 0.18 }); sparks.burst(at(PULPIT, [3.75, 4.9, 6.25, 7.5][i], 0.3, [-3, -1.3, -1.3, -3][i]), { n: 26, colors: ['#ffffff', '#bfe6ee'], up: 3, speed: 1.6, size: 0.09, spread: 0.5 }) }]]), [10.4, () => sound.tune('67 72 76:2', { bpm: 200, voice: 'glass' })]],
       play(t) {
         const up = ramp(t, 0, 1.2) * (1 - ramp(t, 2.4, 4.4))
         ice.visible = up > 0.01; ice.scale.y = Math.max(0.01, up)
@@ -171,14 +174,16 @@ export default defineScene(place, {
           g.rotation.set(f * 0.7, 0, (i === 0 ? 1 : -1) * f * 0.5)
         }
         // Somebody small walks out to try the new balcony.
-        hiker.g.visible = t > 7.3; sitter.g.visible = t === 0
-        const go = t === 0 ? 1 : ramp(t, 7.4, 9), sit = t === 0 ? 1 : ramp(t, 9.1, 9.5)
+        hiker.g.visible = t > 8.1; sitter.g.visible = t === 0
+        const go = t === 0 ? 1 : ramp(t, 8.2, 10), sit = t === 0 ? 1 : ramp(t, 10.1, 10.5)
         hiker.g.position.set(5.2, PH + 0.06 - 0.2 * sit, lerp(-5.6, -2.58, go) + 0.1 * sit)
         hiker.walk(go < 1 ? t * 11 : 0, go < 1 && t > 0 ? 0.7 : 0)
         if (sit > 0) { const w = t ? 0.25 * Math.sin(t * 5) : 0; hiker.legL.rotation.x = -1.1 * sit + w; hiker.legR.rotation.x = -1.1 * sit - w }
-        hiker.armL.rotation.z = -2.4 * hold(t, 9.6, 9.9, 10.6, 10.9); hiker.armR.rotation.z = -hiker.armL.rotation.z
+        hiker.armL.rotation.z = -2.4 * hold(t, 10.7, 11, 12, 12.4); hiker.armR.rotation.z = -hiker.armL.rotation.z
+        pan(brink, t, [[0, 5.5, 4.9, -2.7], [0.4, 5.5, 4.9, -2.7], [1.5, 5.7, 2.2, -2.7], [7.3, 5.7, 2.2, -2.7], [9.8, 5.5, 4.9, -2.7]])
       },
-      focus: 0.5 * F, look: [5.7, 4.4, -3.4],
+      // Low on the water while the cliff comes down, then up and over the edge: the other way round from Kjerag next door.
+      focus: 0.5 * F, look: brink, walk: [[0, 8, 24, 0.8], [0.4, 8, 24, 0.8], [1.9, 12, 12, 0.76], [7.3, 12, 12, 0.76], [9.8, 14, 60, 0.42]], photo: 6,
     })
 
     // ---------- Kjerag ----------
@@ -191,7 +196,7 @@ export default defineScene(place, {
     { const s = statue(waiting, 1.5, 0.05, 0.05, { coat: '#33405a', size: 1.2, turn: -Math.PI / 2 }); kit.box(s.head, '#1f1f26', 0.13, 0.09, 0.09, 0, 0.03, 0.12); s.armL.rotation.x = s.armR.rotation.x = -1.9 }
     const flash = kit.halo(stuck, '#ffffff', 2.2, 1.25, 0.55, 0.05, { always: true, strength: 1 })
     const lunch = kit.live(line[2].g, 0.1, 0.2, 0.17); kit.box(lunch, '#c98d4e', 0.13, 0.06, 0.1); kit.box(lunch, '#e2b04a', 0.12, 0.025, 0.09, 0, 0.06, 0)
-    const turns = [0.5, 3]
+    const turns = [0.5, 3], bird = kit.gull(stuck, 0, 0, 0, 0.9)
     const snaps = [1.75, 4.2, 6.7]
     act('boulder', stuck, {
       seconds: 10,
@@ -222,8 +227,11 @@ export default defineScene(place, {
           }
           p.g.position.x = x; p.g.rotation.y = turn
         })
+        // A gull takes the way underneath. There is room.
+        const fly = part(t, 5, 7.4); bird.visible = fly > 0 && fly < 1; bird.position.set(-0.9 * fly ** 3, -1.5 - 0.3 * Math.sin(fly * 3), lerp(-3.2, 3.6, fly)); bird.rotation.set(0, -Math.PI / 2, 0); bird.flap(t * 11)
       },
-      focus: 0.33 * F, look: [0, 1, 0.2], photo: 4.3,
+      // The queue from above. Then down into the crack: this is what they stand on.
+      focus: 0.33 * F, look: [0, -0.5, 0.2], walk: [[0, 0, 34], [1.9, 0, 34], [2.9, -18, 24, 0.55], [3.9, -42, 18, 0.48], [10, -44, 17, 0.46]], photo: 4.3,
     })
 
     // ---------- the cinema on the cliff ----------

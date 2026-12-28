@@ -163,8 +163,8 @@ Shipbuilders by the Hardangerfjord made the wooden part. They milled it from bea
 
 The year it opened it was named the best display building in the world. What it displays is a mountain, and the mountain is not always willing: it is often in the clouds. The fire is there for that.`,
       source: 'https://www.snohetta.com/projects/viewpoint-snohetta',
-      at: [-4.5, -7.9, 3.05],
-      size: [2.2, 1.6],
+      at: [-4.5, -7.9, 2.95],
+      size: [2.9, 2.2],
     },
     dovreline: {
       name: 'The Dovre railway',

@@ -125,7 +125,7 @@ The congregation moved to a bigger church next door in 1868. This one was bought
       name: 'Urnes stave church',
       icon: '🪵',
       fact: 'The oldest of the [stave churches](stavechurch), from about 1130, and on UNESCO’s World Heritage List. The carving on its wall is older still: a slim beast and long snakes, biting each other in one endless knot.',
-      more: `The carved wall is second-hand. It comes from an earlier church on the same spot, from around 1070, and was too good to throw away.
+      more: `The carved wall is second-hand. It comes from an earlier church on the same spot, from around 1070, and was too good to throw away. Walk round the church to find it: it is on the north side, away from the sun.
 
 Nobody knows for certain what it means. The four-legged animal may be a lion, drawn by somebody who had never seen one, and the battle may be between good and evil. It was the last great fashion of Viking art, and historians call it the Urnes style wherever they find it, even on jewellery in other countries.
 

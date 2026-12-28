@@ -91,7 +91,7 @@ export function borgund(kit: Kit, p: T.Object3D, { wall, roof, ridge, gold = '#d
   for (const s of [-1, 1]) dragon(kit, p, ridge, 2.36, s * 0.5, s, 1.15)
 }
 
-/** Urnes: a plain old church with one famous wall, which faces +z. The nave runs along x. */
+/** Urnes: a plain old church with one famous wall, the north one (-z). The nave runs along x, with the chancel in the east (+x). */
 export function urnes(kit: Kit, p: T.Object3D) {
   const wall = '#8a5a38', roof = '#54392b', ridge = '#3f2a20'
   const gable = (w: number, h: number, d: number, x: number, y: number, up: number) => {
@@ -104,5 +104,6 @@ export function urnes(kit: Kit, p: T.Object3D) {
   kit.box(p, '#8d8f88', 1.9, 0.08, 1.05, 0.1, -0.02, 0)
   gable(0.9, 0.95, 1.15, -0.15, 0.05, 0.75); gable(0.66, 0.7, 0.6, 0.72, 0.05, 0.52)
   kit.box(p, wall, 0.26, 0.4, 0.26, -0.15, 1.6, 0); skirt(kit, p, roof, [0.42, 0.42], [0.02, 0.02], 0.6, 1.98).position.x = -0.15; kit.rod(p, '#d9a53c', [-0.15, 2.5, 0], [-0.15, 2.72, 0], 0.012)
-  for (const x of [-0.66, 0.36]) kit.box(p, ridge, 0.05, 0.95, 0.03, x, 0.05, 0.45)
+  for (const s of [-1, 1]) for (const x of [-0.7, 0.4]) kit.box(p, ridge, 0.05, 0.95, 0.03, x, 0.05, s * 0.45)
+  for (const x of [-0.51, -0.33, -0.15, 0.03, 0.21]) kit.box(p, '#7a4e30', 0.02, 0.95, 0.02, x, 0.05, 0.45)
 }

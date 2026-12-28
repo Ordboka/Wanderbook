@@ -141,7 +141,7 @@ The vault opened in 2008. Norway owns the building, but not the seeds: each box 
 
 The glittering art over the door catches the midnight sun in summer, and glows by itself in winter.`,
       source: 'https://www.seedvault.no/news/withdrawal-of-icarda-aleppo-seeds-accomplished/',
-      at: [7.7, -2.2, 2.4], size: [1.3, 2.2],
+      at: [8.4, -2.3, 2.4], size: [1.3, 2.2],
     },
     houses: {
       name: 'Houses on legs',

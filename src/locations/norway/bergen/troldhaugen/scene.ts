@@ -153,7 +153,7 @@ export default defineScene(place, {
       kit.box(m, kit.window, 2.5, 0.42, 0.06, -0.12, 0.27, 0.52); for (let i = 0; i < 9; i++) kit.box(m, '#3f3a3a', 0.045, 0.52, 0.09, -1.37 + i * 0.313, 0.22, 0.53)
       kit.box(m, kit.window, 0.06, 0.42, 0.6, -1.5, 0.27, 0.05)
       kit.box(m, '#4a4744', 3.35, 0.09, 1.4, 0, 0.84, 0.02); kit.box(m, '#79a84e', 3.15, 0.06, 1.2, 0, 0.92, 0.02); kit.box(m, '#8f8a80', 0.7, 0.3, 0.6, 0.95, 0.93, -0.1)
-      const board = kit.group(m, -1.2, 1.02, 0.62); board.rotation.y = -0.8; kit.sign(board, 'MUSEUM', 0.3, 0, 0.16, 0.03, { bg: '#3a3f3c', ink: '#f6e9c6' }); kit.box(board, '#3a3f3c', 1.17, 0.34, 0.03, 0, -0.01, 0)
+      const board = kit.group(m, -1.2, 1.02, 0.62); board.rotation.y = -0.8; for (const s of [1, -1]) kit.sign(board, 'MUSEUM', 0.3, 0, 0.16, s * 0.03, { bg: '#3a3f3c', ink: '#f6e9c6' }).rotation.y = s > 0 ? 0 : Math.PI; kit.box(board, '#3a3f3c', 1.17, 0.34, 0.03, 0, -0.01, 0)
     }
 
     // ---------- the people and things that turn up again and again ----------
@@ -322,10 +322,11 @@ export default defineScene(place, {
     hall.rotation.y = Math.PI
     kit.box(hall, '#8f8676', hw * 2 + 0.12, 0.1, hd * 2 + 0.12, 0, -0.02, 0); kit.box(hall, '#c8a273', hw * 2 - 0.1, 0.1, hd * 2 - 0.1, 0, 0, 0)
     for (const s of [-1, 1]) kit.box(hall, '#a89e8c', 0.12, 0.78, hd * 2, s * hw, 0.05, 0)
-    kit.box(hall, '#a89e8c', hw * 2, 0.42, 0.1, 0, 0.05, hd); for (let i = 0; i < 6; i++) kit.box(hall, '#6d5a48', 0.05, 0.76, 0.12, -hw + 0.1 + i * 0.47, 0.05, hd)
-    for (let i = 0; i < 5; i++) kit.box(hall, kit.window, 0.4, 0.28, 0.05, -hw + 0.335 + i * 0.47, 0.5, hd)
+    // The wall behind the audience sinks into the slope, so that we can sit down with them.
+    const rear = kit.live(hall); kit.box(rear, '#a89e8c', hw * 2, 0.42, 0.1, 0, 0.05, hd); for (let i = 0; i < 6; i++) kit.box(rear, '#6d5a48', 0.05, 0.76, 0.12, -hw + 0.1 + i * 0.47, 0.05, hd)
+    for (let i = 0; i < 5; i++) kit.box(rear, kit.window, 0.4, 0.28, 0.05, -hw + 0.335 + i * 0.47, 0.5, hd)
     for (let i = 0; i < 5; i++) kit.box(hall, '#6d5a48', 0.04, 0.78, 0.06, -hw + i * 0.625, 0.05, -hd)
-    kit.box(hall, '#9fd0d8', hw * 2, 0.7, 0.02, 0, 0.08, -hd)
+    kit.box(hall, kit.glass('#bfe4ea', 0.22), hw * 2, 0.7, 0.02, 0, 0.08, -hd)
     const roof = kit.live(hall, -hw - 0.08, 0.84, 0)
     kit.box(roof, '#6d5a48', hw * 2 + 0.3, 0.07, hd * 2 + 0.3, hw + 0.08, 0, 0); kit.box(roof, '#79a84e', hw * 2 + 0.24, 0.12, hd * 2 + 0.24, hw + 0.08, 0.06, 0)
     for (let i = 0; i < 46; i++) { const x = 0.1 + dice(i, 1) * (hw * 2), z = (dice(i, 2) - 0.5) * hd * 2.1; if (x > 0.75 && x < 1.5 && Math.abs(z - 0.25) < 0.35) continue; if (i % 4 === 0) kit.ball(roof, ['#ffd24a', '#ffffff', '#d77fa8'][i % 3], 0.04, x, 0.25, z); else kit.cone(roof, i % 2 ? '#8fbf5c' : '#6a9a45', 0.035, 0.15, x, 0.16, z, 5) }
@@ -335,12 +336,13 @@ export default defineScene(place, {
     const inside = kit.live(hall), hallPiano = grand(inside, 0.2, 0.1, -0.5, 0.85); hallPiano.rotation.y = -Math.PI / 2 - 0.25
     const pianist = kit.person(inside, -0.42, 0.22, -0.48, { coat: '#b8324a', trousers: '#241d2b', hair: '#2b2024', size: 1.15, turn: Math.PI / 2 - 0.2 }); pianist.legL.rotation.x = pianist.legR.rotation.x = -1.45; stool(inside, -0.44, 0.08, -0.48)
     const rows = [0, 1].map((r) => { const g = kit.live(inside, 0, 0.24, 0.24 + r * 0.36); for (let i = 0; i < 6; i++) { const c = ['#3b7ea1', '#e9b23b', '#5b9a63', '#8a5a9e', '#d8573c', '#efe6d4'][(i * 5 + r) % 6], x = -0.95 + i * 0.38 + r * 0.05; kit.cone(g, c, 0.14, 0.3, x, 0, 0); kit.ball(g, ['#6d4630', '#e0b04a', '#2b2024', '#b9b2a8'][(i + r) % 4], 0.09, x, 0.36, 0) } return g })
+    kit.halo(inside, '#ffc874', 2.4, 0.1, 0.75, -0.3, { strength: 0.5 })
     act('troldsalen', hall, {
-      seconds: 9.5,
+      seconds: 10,
       cues: [[0.2, () => sound.hiss({ from: 300, to: 700, dur: 0.9, vol: 0.12 })], [1.2, () => { sound.tune(ANITRA, { bpm: 168, voice: 'wood', vol: 0.2 }); sound.tune(ANITRA, { bpm: 168, voice: 'glass', vol: 0.06 }) }], ...[1.6, 2.7, 3.8, 4.9, 6].map((s, i): Cue => [s, () => { sound.note(i % 2 ? 40 : 45, { voice: 'wood', dur: 0.4, vol: 0.12 }); sparks.burst(hall.localToWorld(new T.Vector3(0.1, 0.8, -0.4)), { n: 7, colors: ['#ffd76a', '#ffffff'], up: 1.5, speed: 0.6, gravity: 0.3 }) }]), [1.5, () => sound.glide(700, 240, { dur: 0.9, vol: 0.06 })], [7.6, () => applause()], [8.9, () => sound.note(36, { voice: 'wood', vol: 0.25 })]],
       play(t) {
         const open = ramp(t, 0.2, 1.4) * (1 - ramp(t, 8.1, 8.9)), slide = ramp(t, 0.9, 2.2) * (1 - ramp(t, 8.6, 9.3))
-        roof.rotation.z = 1.02 * open; inside.visible = t > 0
+        roof.rotation.z = 1.02 * open; rear.position.y = -0.62 * ramp(t, 1.6, 2.6) * (1 - ramp(t, 9, 9.7)); inside.visible = t > 0
         gardener.position.x = lerp(1.1, 0.52, slide); gardener.rotation.z = -0.25 * open + 0.05 * Math.sin(t * 20) * hold(t, 0.8, 1, 2, 2.4)
         mowMan.legL.rotation.x = 0.7 * Math.sin(t * 18) * hold(t, 0.8, 1, 2.2, 2.5); mowMan.legR.rotation.x = -mowMan.legL.rotation.x; mowMan.head.rotation.y = -0.9 * hold(t, 2.4, 2.8, 7.8, 8.2); mowMan.g.rotation.z = 0.1 * Math.sin(t * 5.6) * hold(t, 2.8, 3.2, 7.4, 7.8)
         const busy = hold(t, 1.2, 1.4, 7, 7.3)
@@ -348,7 +350,9 @@ export default defineScene(place, {
         rows.forEach((g, i) => { g.position.x = 0.06 * busy * Math.sin(t * 2.8 + i * Math.PI); g.position.y = 0.24 + 0.12 * Math.abs(Math.sin(t * 11 + i)) * hold(t, 7.4, 7.6, 8.1, 8.4) })
       },
       idle(t) { mowMan.legL.rotation.x = 0.3 * Math.sin(t * 4); mowMan.legR.rotation.x = -mowMan.legL.rotation.x; gardener.position.x = 1.1 + 0.3 * Math.sin(t * 0.6) },
-      focus: 0.29, look: [0, 0.7, -0.2],
+      // From above, while the lawn opens. Then down to the back row, for what the audience came to see.
+      walk: [[0, 0, 44, 0.9], [0.4, 0, 44, 0.9], [2.2, -60, 60, 0.8], [2.7, -60, 60, 0.8], [5.3, -150, 30, 0.66]],
+      focus: 0.29, look: [0, 0.4, -0.1], photo: 6,
     })
 
     // ---------- the bronze ----------
@@ -635,14 +639,15 @@ export default defineScene(place, {
     kit.ball(her.head, '#3f3358', 0.12, 0, 0.14, -0.01, 0.045, 0.12); kit.disk(him.head, '#2b2430', 0.12, 0.02, 0, 0.15, 0); kit.disk(him.head, '#2b2430', 0.075, 0.12, 0, 0.16, 0)
     const lantern = kit.live(him.armR, 0.03, -0.2, 0.02); kit.box(lantern, '#33313c', 0.11, 0.02, 0.11, 0, -0.17, 0); kit.box(lantern, kit.glow('#ffd070', '#fff0c8', 2), 0.085, 0.12, 0.085, 0, -0.15, 0); kit.cone(lantern, '#33313c', 0.085, 0.06, 0, -0.03, 0, 4); kit.halo(lantern, '#ffb84a', 2, 0, -0.1, 0, { strength: 0.8 })
     const gang = ([['#9db56a', '#4f7a3a', 0.95], ['#c99a6e', '#7a5230', 0.75], ['#86b0a8', '#3f6f63', 1.05], ['#c9b45e', '#80602c', 0.65]] as const).map(([p, q, s]) => { const a = kit.glow(p, p, 0.55), b = kit.glow(q, q, 0.6), m = troll(walkers, s, a, b), eyes = kit.live(m.body); for (const q of [-1, 1]) { kit.ball(eyes, kit.lit('#ffe57a'), 0.052, q * 0.075, 0.67, 0.168); kit.ball(eyes, '#241d2b', 0.022, q * 0.075, 0.67, 0.215) } const hankie = kit.live(m.body, 0.3, 0.12, 0.08); kit.rod(hankie, a, [0, 0, 0], [0.12, 0.45, 0], 0.05); kit.box(hankie, kit.lit('#ffffff'), 0.2, 0.14, 0.015, 0.2, 0.4, 0); const hide = kit.live(m.g); const hedge = kit.glow('#3f7a48', '#3f7a48', 0.45); kit.ball(hide, hedge, 0.36, 0, 0.18, 0, 0.32, 0.3); kit.ball(hide, hedge, 0.24, 0.2, 0.14, 0.1, 0.22); return { ...m, eyes, hankie, hide, s } })
+    const AHEAD = 0.28 // they wait a little way down the path, clear of the concert hall
     const looks: [number, number][] = [[2.9, 4], [5.2, 6.2]]
     const rest = (g: T.Object3D, x: number, z: number, turn: number) => { g.position.set(x, ground(x, z), z); g.rotation.y = turn }
     secret('lantern', walkers, {
       seconds: 11, when: 'night', otherwise: 'They have packed the lantern, but it is broad daylight. Come back when it is dark.',
       cues: [[0.3, () => sound.tune(MARCH, { bpm: 126, voice: 'wood', vol: 0.2 })], ...looks.flatMap(([a, b]): Cue[] => [[a, () => sound.glide(500, 900, { dur: 0.12, vol: 0.07 })], [b, () => sound.tune('57 57', { bpm: 380, voice: 'wood', vol: 0.12 })]]), [8.6, () => sound.tune('79:1 74:2', { bpm: 160, voice: 'bell', vol: 0.13 })], [9.2, () => sound.tune('65 69 74:2', { bpm: 200, voice: 'brass', vol: 0.06 })]],
       play(t) {
-        const pause = looks.reduce((a, [f, u]) => a + Math.min(u - f, Math.max(0, t - f)), 0), gone = Math.min(1, Math.max(0, (t - 0.4 - pause) / 5.7)), back = looks.reduce((a, [f, u]) => a + hold(t, f, f + 0.2, u - 0.2, u), 0), moving = back < 0.05 && gone > 0 && gone < 1, home = ramp(t, 10.2, 10.9)
-        if (t <= 0) { rest(him.g, 2.75, -0.9, 0.3); rest(her.g, 2.35, -0.6, 0.2); him.walk(0, 0); her.walk(0, 0) }
+        const pause = looks.reduce((a, [f, u]) => a + Math.min(u - f, Math.max(0, t - f)), 0), gone = lerp(AHEAD, 1, part(t, 0.4 + pause, 6.1 + pause)), back = looks.reduce((a, [f, u]) => a + hold(t, f, f + 0.2, u - 0.2, u), 0), moving = back < 0.05 && gone > AHEAD && gone < 1, home = ramp(t, 10.2, 10.9)
+        if (t <= 0) { rest(him.g, 4.35, -1.42, 0.3); rest(her.g, 3.93, -1.2, 0.2); him.walk(0, 0); her.walk(0, 0) }
         else { walkOn(him.g, down, gone, 0.1); walkOn(her.g, down, Math.max(0, gone - 0.075), -0.14); him.walk(t * 9, moving ? 0.6 : 0); her.walk(t * 9 + 1, moving ? 0.6 : 0); him.g.rotation.y -= 2.6 * back; her.g.rotation.y += 2.7 * back }
         him.g.scale.setScalar(1.35 * (1 - home)+0.001); her.g.scale.setScalar(1.3 * (1 - home)+0.001)
         him.armR.rotation.x = -1 - 0.4 * back; lantern.rotation.x = -him.armR.rotation.x

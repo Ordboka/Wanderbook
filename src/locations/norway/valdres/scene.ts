@@ -398,7 +398,7 @@ export default defineScene(place, {
 
     // ---------- Lomen, one of six ----------
     const [LX, LZ] = [LOMEN[0] + 0.3, LOMEN[1] - 1.2]
-    const lomen = kit.group(root, LX, 0, LZ); lomen.rotation.y = 0.35; kit.disk(root, '#b5b765', 1.15, 0.04, LX, 0, LZ, 1.1); plainChurch(kit, lomen, '#6b4630', '#4a3a33')
+    const lomen = kit.group(root, LX, 0, LZ); lomen.rotation.y = -1.3; kit.disk(root, '#b5b765', 1.15, 0.04, LX, 0, LZ, 1.1); plainChurch(kit, lomen, '#6b4630', '#4a3a33')
     for (let i = 0; i < 9; i++) { const a = 0.6 + i * 0.62; kit.box(root, '#b9b8b0', 0.09, 0.16, 0.04, LX + Math.cos(a) * 1.02, 0.03, LZ + Math.sin(a) * 1.02) }
     // Four of the others, small, each in its own village; the sixth is Hedalen, with the bear.
     // Like nearly all old churches they stand with the door to the west and the altar to the east. Slidredomen is the odd one out, white and of stone.

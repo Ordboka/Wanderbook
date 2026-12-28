@@ -31,11 +31,15 @@ export default defineScene(place, {
     /** From the strait's own directions to the map. */
     const W = (x: number, z: number): P2 => [sx + x * Math.cos(TURN) + z * Math.sin(TURN), sz - x * Math.sin(TURN) + z * Math.cos(TURN)]
     const tide = kit.live(salt, 0, 0, 2.5)
-    const water = current(kit, root, tide, R, [{ x: 0.05, z: 2.45, r: 1.4, deep: 1.25 }, { x: -2, z: 4.55, r: 0.68, deep: 0.65 }, { x: 1.95, z: 4.5, r: 0.8, deep: 0.75 }], seaPaint, W)
+    const pools: { x: number; z: number; r: number; deep: number }[] = [{ x: -0.1, z: -4.75, r: 1.2, deep: 1.1 }, { x: -2.45, z: -6.45, r: 0.62, deep: 0.6 }, { x: 1.95, z: -6.5, r: 0.7, deep: 0.65 }]
+    const water = current(kit, root, tide, R, [{ x: 0.05, z: 2.45, r: 1.4, deep: 1.25 }, { x: -2, z: 4.55, r: 0.68, deep: 0.65 }, { x: 1.95, z: 4.5, r: 0.8, deep: 0.75 }], pools, seaPaint, W)
     const inside: P2[] = [[1.15, -2.2], [2.7, -3], [3.6, -4.6], [3.4, -6.6], [1.8, -8.2], [-0.6, -8.8], [-3, -8], [-4.3, -6.2], [-3.9, -4.3], [-2.6, -3], [-1.15, -2.2]]
     const fjord = kit.live(tide, 0, 0, -6.4)
-    kit.area(fjord, kit.water('#2389a5', '#7fd0d6'), swell(inside, 0.45).map(([x, z]): P2 => [x, z + 3.9]), { h: 0.02, soft: false })
-    water.set(1, 0.34); fjord.position.y = 0.34
+    // Twice: whole, and with holes for the whirlpools of the flood.
+    const basin = swell(inside, 0.45).map(([x, z]): P2 => [x, z + 3.9]), fjordPaint = kit.water('#2389a5', '#7fd0d6'), whole = kit.live(fjord), holed = kit.live(fjord)
+    kit.area(whole, fjordPaint, basin, { h: 0.02, soft: false })
+    { const s = new T.Shape(basin.map(([x, z]) => new T.Vector2(x, -z))); for (const w of pools) s.holes.push(new T.Path().absarc(w.x, -w.z - 3.9, w.r, 0, TAU)); kit.mesh(holed, new T.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false, curveSegments: 48 }).rotateX(-Math.PI / 2), fjordPaint) }
+    water.set(1, 0.34); fjord.position.y = 0.34; holed.visible = false
 
     // ---------- land: Bodø's peninsula, the fjord behind the strait, and the coast going south ----------
     const main: P2[] = [
@@ -145,27 +149,36 @@ export default defineScene(place, {
     const buoy = kit.live(tide); kit.ball(buoy, '#ff5a3c', 0.2, 0, 0.08, 0); kit.ring(buoy, '#ffffff', 0.2, 0.035, 0, 0.08, 0).rotation.x = Math.PI / 2; kit.rod(buoy, '#22202b', [0, 0.25, 0], [0, 0.42, 0], 0.02)
     const skiff = kit.boat(tide, 0, 0, { color: '#e4573d', len: 1.15 }), captain = kit.person(skiff, 0.18, 0.1, 0, { coat: '#f2c230', hat: '#24304a', size: 1.25, turn: Math.PI / 2 })
     for (let i = 0; i < 6; i++) kit.box(salt, i % 2 ? '#ffffff' : '#e0442f', 0.1, 0.16, 0.1, 1.15, 0.02 + i * 0.16, -3.2)
-    const well = (r: number) => -1.25 * (1 - Math.min(1, r / 1.4)) ** 2.1
-    const setTide = (power: number, level: number) => { water.set(power, level); fjord.position.y = level }
+    const well = (r: number, wide = 1.4, deep = 1.25) => -deep * (1 - Math.min(1, r / wide)) ** 2.1, eye = kit.live(tide)
+    // Under the bridge, and to a quiet corner by the shore.
+    const passage = new T.CatmullRomCurve3(([[0.9, 4.7], [0.1, 2.6], [0, -1.6], [-0.1, -3.6], [-1.3, -5.6], [-2.75, -6.7]] as P2[]).map(([x, z]) => new T.Vector3(x, 0, z)))
+    const setTide = (power: number, level: number, rush = 0) => { water.set(power, level, rush); fjord.position.y = level; holed.visible = rush > 0.005; whole.visible = !holed.visible }
     act('current', tide, {
-      seconds: 11.5,
-      cues: [[0.1, () => sound.hiss({ from: 300, to: 700, dur: 3, vol: 0.2 })], [0.4, () => sound.glide(180, 420, { dur: 2.4, vol: 0.05, type: 'triangle' })], [2.95, () => { sound.glide(300, 900, { dur: 0.3 }); splash(over(tide, 0.05, 0.1, 0), 30, 2.6) }], [3.9, () => sound.tune('72:2 67:2 64:4', { bpm: 200, voice: 'glass', vol: 0.06 })], [4.9, () => sound.tune('60 60 64:2', { bpm: 300, voice: 'wood' })], [8.3, () => sound.hiss({ from: 250, to: 800, dur: 2.4, vol: 0.2 })], [9, () => sound.tune('48 47 46 45:3', { bpm: 220, voice: 'brass', vol: 0.07 })]],
+      seconds: 15,
+      cues: [[0.1, () => sound.hiss({ from: 300, to: 700, dur: 3, vol: 0.2 })], [0.4, () => sound.glide(180, 420, { dur: 2.4, vol: 0.05, type: 'triangle' })], [2.95, () => { sound.glide(300, 900, { dur: 0.3 }); splash(over(tide, 0.05, 0.1, 0), 30, 2.6) }], [3.9, () => sound.tune('72:2 67:2 64:4', { bpm: 200, voice: 'glass', vol: 0.06 })], [4.9, () => sound.tune('60 60 64:2', { bpm: 300, voice: 'wood' })], [8.4, () => sound.hiss({ from: 250, to: 800, dur: 4, vol: 0.2 })], [8.8, () => sound.tune('48 47 46 45:3', { bpm: 220, voice: 'brass', vol: 0.07 })], [9.6, () => sound.glide(180, 420, { dur: 2.2, vol: 0.05, type: 'triangle' })], [12, () => { sound.glide(300, 900, { dur: 0.3 }); splash(over(tide, pools[0].x, 0.2, pools[0].z - 2.5), 30, 2.6) }], [12.5, () => sound.tune('64 67 72:2', { bpm: 260, voice: 'wood' })]],
       play(t) {
-        const calm = hold(t, 3.2, 4.4, 8, 9.2)
-        setTide(lerp(1 + 0.15 * hold(t, 0, 0.6, 2.6, 3.2), 0.01, calm), lerp(0.34, 0.03, hold(t, 3.2, 4.6, 8, 10.4)))
-        // The buoy goes down the plughole, and is spat out again.
-        const k = part(t, 0, 2.9), out = part(t, 2.9, 3.9), r = lerp(1.25, 0.18, k ** 1.4), a = 1.2 + 15 * k ** 1.5
-        buoy.visible = t < 10.6
-        if (out > 0) buoy.position.set(lerp(0.05, -3.3, out), 1.5 * hop(out, 0, 1) - 0.7 * (1 - out) ** 3 + 0.02, lerp(0, 0.55, out)); else buoy.position.set(0.05 + Math.cos(a) * r, well(r) * 1.1, -0.05 + Math.sin(a) * r)
-        buoy.rotation.set(0.5 * Math.sin(t * 9) * (1 - out), 0, 0.4 * Math.cos(t * 9) * (1 - out)); seen(buoy, t > 9.8 ? 1 - ramp(t, 9.8, 10.4) : 1)
-        // The boat waits for its few minutes.
-        const go = ramp(t, 4.7, 8), z = lerp(4.7, -6.9, go)
-        skiff.position.set(lerp(0.9, 0, ramp(t, 4.6, 5.8)), 0.06 + 0.02 * Math.sin(t * 3) + fjord.position.y * part(z, -3.4, -4.6), z); skiff.rotation.y = Math.PI / 2 - 0.25 * (1 - ramp(t, 4.6, 5.4)) + 1.9 * ramp(t, 8, 9); seen(skiff, 1 - (t > 0 ? hold(t, 10.4, 10.9, 11.2, 11.5) : 0))
-        if (t > 11) skiff.position.set(0.9, 0.06, 4.7), (skiff.rotation.y = Math.PI / 2 - 0.25)
-        captain.armR.rotation.z = 2.6 * hold(t, 5.4, 5.7, 9.6, 10) + 0.35 * Math.sin(t * 9) * hold(t, 5.6, 5.9, 9.4, 9.8)
+        // Out, nothing, and in. At the very end the hours fly, and it runs out again.
+        const calm = hold(t, 3.2, 4.4, 13.8, 14.8), rush = hold(t, 8, 9.3, 12.9, 13.8), level = t < 8 ? lerp(0.34, 0.03, ramp(t, 3.2, 4.8)) : lerp(lerp(0.03, 0.16, ramp(t, 8.6, 12.8)), 0.34, ramp(t, 13.4, 14.8))
+        setTide(lerp(1 + 0.15 * hold(t, 0, 0.6, 2.6, 3.2), 0.001, calm), level, rush)
+        // The buoy goes down the plughole, and is spat out again. Then the tide turns, and it all starts from the other end.
+        const again = t > 7, s = again ? t - 9.4 : t, k = part(s, 0, again ? 2.6 : 2.9), out = part(s, again ? 2.6 : 2.9, again ? 3.5 : 3.9), wide = again ? 1.2 : 1.4, w = again ? pools[0] : { x: 0.05, z: 2.45 }, r = lerp(wide - 0.15, 0.18, k ** 1.4), a = (again ? -1.9 : 1.2) + 15 * k ** 1.5, y = again ? level : 0
+        const drift = again ? 1 - part(t, 8.3, 9.4) : 0, cx = w.x, cz = w.z - 2.5
+        if (out > 0) buoy.position.set(lerp(cx, again ? 2.35 : -3.3, out), y + 1.5 * hop(out, 0, 1) - 0.7 * (1 - out) ** 3 + 0.02, lerp(cz, again ? -6.7 : 0.55, out)); else buoy.position.set(cx + Math.cos(a) * r, y + well(r, wide, again ? 1.1 : 1.25) * 1.1, cz + Math.sin(a) * r)
+        if (drift > 0) buoy.position.x = lerp(buoy.position.x, 0.2, drift), (buoy.position.z = lerp(buoy.position.z, -0.4, drift))
+        buoy.rotation.set(0.5 * Math.sin(t * 9) * (1 - out), 0, 0.4 * Math.cos(t * 9) * (1 - out))
+        seen(buoy, again ? ramp(t, 8.2, 8.5) * (1 - ramp(t, 13.4, 13.9)) + ramp(t, 14.5, 14.9) : 1 - ramp(t, 5, 5.5))
+        if (t > 14.2) buoy.position.set(0.05 + Math.cos(1.2) * 1.25, well(1.25), -0.05 + Math.sin(1.2) * 1.25)
+        // The boat waits for its few minutes, goes through, and looks back at what it missed.
+        const go = ramp(t, 4.6, 8.2), v = passage.getPoint(go), d = passage.getTangent(go), way = Math.atan2(-d.z, d.x), back = t > 14.3
+        skiff.position.set(v.x, 0.06 + 0.02 * Math.sin(t * 3) + level * part(v.z, -3.4, -4.6), v.z); skiff.rotation.y = go < 0.001 ? Math.PI / 2 - 0.25 : lerp(Math.PI / 2 - 0.25, way < 0 ? way + TAU : way, ramp(t, 4.6, 5.2)) + 1.6 * ramp(t, 8.1, 9); seen(skiff, t > 0 ? 1 - hold(t, 13.8, 14.2, 14.4, 14.9) : 1)
+        if (back) skiff.position.set(0.9, 0.06, 4.7), (skiff.rotation.y = Math.PI / 2 - 0.25)
+        captain.armR.rotation.z = 2.6 * hold(t, 5.4, 5.7, 7.4, 7.8) + 2.6 * hold(t, 9.8, 10.1, 13, 13.4) + 0.35 * Math.sin(t * 9) * (hold(t, 5.6, 5.9, 7.2, 7.6) + hold(t, 10, 10.3, 12.8, 13.2))
+        const round = ramp(t, 4.4, 8.2); eye.position.set(0, lerp(1.1, 0.5, round), lerp(-1.6, -6.4, round))
       },
       idle(t) { setTide(0.92 + 0.08 * Math.sin(t * 0.8), 0.34); skiff.position.y = 0.06 + 0.03 * Math.sin(t * 2); skiff.rotation.z = 0.04 * Math.sin(t * 1.7); const a = t * 0.9; buoy.position.set(0.05 + Math.cos(a) * 1.25, well(1.25), -0.05 + Math.sin(a) * 1.25) },
-      focus: 0.28, look: [0, 1.1, -1.6],
+      // From the sea while it runs out. With the boat to the inside, and there it comes back in.
+      walk: [[0, 0, 38], [4.4, 0, 38], [8.2, -180, 42, 0.68]],
+      focus: 0.28, look: eye, photo: 11,
     })
 
     // ---------- the angler ----------

@@ -246,23 +246,27 @@ export default defineScene(place, {
     pod(lost, 0, 0, 0); kit.rod(lost, '#6b5a48', [-0.05, 0.05, 0], [-0.12, 0.3, 0.05], 0.02)
     const route = new T.CatmullRomCurve3([[9.4, 0.05, 7.8], [8.7, 0.05, 9.8], [7.2, 0.6, 12], [4.4, 2.4, 13.6], [0.4, 3.6, 12.6], [-4, 4.5, 7], [-6, 5.1, 0], [-7, 5.4, -7.5]].map((v) => new T.Vector3(...v))), off = new T.Vector3(), ahead = new T.Vector3()
     const moor = (t: number) => { plane.position.set(9.4, 0.05 + 0.03 * Math.sin(t * 1.7), 7.8); plane.rotation.set(0.03 * Math.sin(t * 1.2), -1.9, 0); prop.rotation.x = t * 5; scarf.rotation.y = 0.3 * Math.sin(t * 4) }
+    // The camera flies along, stays with the mist for a while, and then has nothing to go back to but the sea.
+    const gaze = kit.live(flight, 9.4, 0.8, 7.8), drift = new T.Vector3(8.7, -0.5, 7), beyond = new T.Vector3(-7, 4.4, -7)
+    const path = (t: number) => { const k = part(t, 0.3, 6); return k < 0.35 ? (k * k) / 0.35 * 0.72 : 0.252 + (k - 0.35) / 0.65 * 0.748 } // how beyond along the route
     secret('latham', flight, {
-      seconds: 11,
-      cues: [[0.1, () => { for (let i = 0; i < 26; i++) sound.note(33 + i * 0.25, { voice: 'brass', dur: 0.16, vol: 0.07, delay: i * 0.16 }) }], ...[0.6, 1.1, 1.6].map((s): [number, () => void] => [s, () => { sound.hiss({ from: 1500, to: 500, dur: 0.5, vol: 0.12 }); spark(plane.getWorldPosition(new T.Vector3()), 14, ['#ffffff', '#cfeaff'], 1.1) }]), [4.4, () => sound.glide(130, 70, { dur: 1.8, type: 'sawtooth', vol: 0.03 })], [7.2, () => sound.tune('64:2 62:2 59:4', { bpm: 110, voice: 'glass', vol: 0.07 })]],
+      seconds: 13,
+      cues: [[0.1, () => { for (let i = 0; i < 26; i++) sound.note(33 + i * 0.25, { voice: 'brass', dur: 0.16, vol: 0.07, delay: i * 0.16 }) }], ...[0.6, 1.1, 1.6].map((s): [number, () => void] => [s, () => { sound.hiss({ from: 1500, to: 500, dur: 0.5, vol: 0.12 }); spark(plane.getWorldPosition(new T.Vector3()), 14, ['#ffffff', '#cfeaff'], 1.1) }]), [4.4, () => sound.glide(130, 70, { dur: 1.8, type: 'sawtooth', vol: 0.03 })], [9, () => sound.tune('64:2 62:2 59:4', { bpm: 110, voice: 'glass', vol: 0.07 })]],
       play(t) {
-        const k = part(t, 0.3, 6), u = k < 0.35 ? (k * k) / 0.35 * 0.72 : 0.252 + (k - 0.35) / 0.65 * 0.748, gone = t >= 6 && t < 10.4
-        if (t === 0 || t >= 10.4) { moor(0); plane.scale.setScalar(t === 0 ? 1 : Math.max(0.01, part(t, 10.4, 10.95))) }
+        const u = path(t), gone = t >= 6 && t < 12.4
+        if (t === 0 || t >= 12.4) { moor(0); plane.scale.setScalar(t === 0 ? 1 : Math.max(0.01, part(t, 12.4, 12.95))) }
         else {
           route.getPointAt(Math.min(1, u), off); route.getPointAt(Math.min(1, u + 0.02), ahead); if (u > 0.97) ahead.copy(off).add(route.getTangentAt(1))
           plane.position.copy(off); const d = ahead.sub(off).normalize(), roll = 0.3 * hold(t, 3, 3.8, 5.2, 5.8)
           plane.rotation.set(-roll, Math.atan2(-d.z, d.x) - 0.0, Math.asin(d.y) * 0.8, 'YXZ'); plane.scale.setScalar(Math.max(0.01, 1 - ramp(t, 5.4, 6))); prop.rotation.x = t * 40; scarf.rotation.y = 0.5 * Math.sin(t * 24)
         }
-        if (t === 0 || t >= 10.4) plane.rotation.order = 'XYZ'
+        if (t === 0 || t >= 12.4) plane.rotation.order = 'XYZ'
         plane.visible = !gone
-        mist.forEach((c, i) => { show(c, t, 3.6 + i * 0.15, 8.6, 1.5); c.position.set(-7.6 + i * 1.1, 5.2 + 0.3 * (i % 2), -6.6 - 0.9 * i) })
-        lost.visible = t > 7 && t < 10.5; lost.scale.setScalar(Math.max(0.01, 2.4 * ramp(t, 7, 7.5) * (1 - ramp(t, 10, 10.45)))); lost.position.set(lerp(6.6, 9.2, ramp(t, 7, 10.2)), 0.04 + 0.04 * Math.sin(t * 2.2), lerp(9.6, 8.2, ramp(t, 7, 10.2))); lost.rotation.set(0.15 * Math.sin(t * 1.8), 0.25 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 2.4))
+        mist.forEach((c, i) => { show(c, t, 3.6 + i * 0.15, 9, 1.5); c.position.set(-7.6 + i * 1.1, 5.2 + 0.3 * (i % 2), -6.6 - 0.9 * i) })
+        { const flying = Math.min(5.7, t); route.getPointAt(Math.min(1, path(flying)), gaze.position); gaze.position.y += 0.6; gaze.position.lerp(beyond, ramp(t, 4.6, 6)).lerp(drift, ramp(t, 6.8, 9)) }
+        lost.visible = t > 7.6 && t < 12.5; lost.scale.setScalar(Math.max(0.01, 2.4 * ramp(t, 7.6, 8) * (1 - ramp(t, 12, 12.45)))); lost.position.set(lerp(7.3, 9.5, ramp(t, 7.8, 12.2)), 0.04 + 0.04 * Math.sin(t * 2.2), lerp(7.4, 6.9, ramp(t, 7.8, 12.2))); lost.rotation.set(0.15 * Math.sin(t * 1.8), 0.25 * Math.sin(t * 0.8), 0.12 * Math.sin(t * 2.4))
       },
-      idle: moor, focus: 0.79, look: [2.4, 1.6, 4.6], photo: 2.6,
+      idle: moor, focus: 0.45, look: gaze, walk: [[0, 0, 34, 0.75], [1, 0, 34, 0.75], [5, -62, 20, 0.62], [6.8, -62, 20, 0.85], [9.4, 4, 36, 0.65], [13, 4, 36, 0.65]], photo: 4.8,
     })
 
     // ---------- just popping aboard ----------
@@ -489,23 +493,29 @@ export default defineScene(place, {
     const crowd = Array.from({ length: 9 }, (_, i) => { const x = -0.42 + (i % 3) * 0.42 + 0.08 * (Math.floor(i / 3) % 2), z = -0.12 + Math.floor(i / 3) * 0.4; kit.box(kino, '#9c3030', 0.34, 0.24, 0.06, x, 0.06, z + 0.13); const g = kit.live(kino, x, 0.1, z); kit.cone(g, ['#2f6fb0', '#d9a441', '#5b9a63', '#8a5a9e', '#c8573c'][i % 5], 0.12, 0.28, 0, 0, 0, 9); kit.ball(g, '#f0c09a', 0.08, 0, 0.3, 0); kit.ball(g, ['#6d4630', '#e0b04a', '#2b2430'][i % 3], 0.085, 0, 0.325, 0.02, 0.07); if (i % 3 === 1) { kit.disk(g, '#33254a', 0.13, 0.015, 0, 0.37, 0); kit.disk(g, '#33254a', 0.075, 0.07, 0, 0.38, 0) } return g })
     const loft = kit.live(kino), rear = kit.live(kino, 0, 0, 1.06); kit.box(rear, '#efe3c6', 1.56, 1, 0.07); for (const x of [-0.45, 0.45]) { kit.box(rear, '#fff8ec', 0.3, 0.36, 0.09, x, 0.3, 0); kit.box(rear, kit.window, 0.24, 0.3, 0.11, x, 0.33, 0) }
     kit.cut(loft, '#efe3c6', [[-0.78, 0], [0.78, 0], [0, 0.52]], 2.14, 0, 1, 0); for (const s of [-1, 1]) { const q = kit.box(loft, '#f7fafc', 1.02, 0.08, 2.34, s * 0.42, 1.24, 0); q.rotation.z = -s * 0.59 } const name = kit.sign(loft, 'VERDENSTEATRET', 0.2, 0, 1.13, 1.12, { bg: '#24375e', ink: '#ffd76a' }); name.name = 'name'
+    // The front on Storgata: the name over the door, a row of bulbs, and what is on tonight. Three guests go in.
+    { const g = kit.group(kino, 0, 0, -1.1); g.rotation.y = Math.PI; kit.box(g, '#8d6f3c', 1.5, 0.24, 0.05, 0, 0.67, 0.03); kit.sign(g, 'VERDENSTEATRET', 0.185, 0, 0.79, 0.06, { bg: '#24375e', ink: '#ffd76a' }); kit.box(g, '#24375e', 0.7, 0.05, 0.3, 0, 0.58, 0.15); kit.box(g, '#f7fafc', 0.72, 0.03, 0.31, 0, 0.63, 0.15); for (let i = 0; i < 7; i++) kit.ball(g, kit.lit('#ffe59a'), 0.022, -0.3 + i * 0.1, 0.57, 0.3); for (const [s, c] of [[-1, '#c8573c'], [1, '#3f7f6a']] as const) { kit.box(g, '#8d6f3c', 0.28, 0.4, 0.04, s * 0.5, 0.14, 0.03); kit.box(g, c, 0.23, 0.35, 0.05, s * 0.5, 0.165, 0.035); kit.cone(g, '#fff6df', 0.07, 0.2, s * 0.5, 0.2, 0.06, 8); kit.ball(g, '#fff6df', 0.045, s * 0.5, 0.42, 0.06) } kit.box(g, kit.glow('#ffe0a0', '#4a2a28'), 0.3, 0.44, 0.02, 0, 0.02, 0.05); kit.halo(g, '#ffc766', 1.8, 0, 0.6, 0.5, { strength: 0.5 }) }
+    kit.sign(loft, '1916', 0.2, 0, 1.13, -1.09, { bg: '#efe3c6', ink: '#7a3f35' }).rotation.y = Math.PI
+    const early = [['#2f6fb0', '#33254a', 1.5], ['#c8573c', '#e0b04a', 1.35], ['#5b9a63', '#2b2430', 1.5]].map(([coat, hair, size]) => { const p = kit.person(kino, 0, 0, 0, { coat: coat as string, hair: hair as string, size: (size as number) * 0.72 }); if (coat !== '#c8573c') { kit.disk(p.head, '#33254a', 0.12, 0.015, 0, 0.13, 0); kit.disk(p.head, '#33254a', 0.075, 0.09, 0, 0.14, 0) } return p })
     const tramp = kit.live(kino, 0, 0.36, -0.92), grey = '#3c3a3e'; kit.cone(tramp, grey, 0.07, 0.2, 0, 0.06, 0, 8); kit.ball(tramp, '#8f8c88', 0.045, 0, 0.28, 0); kit.disk(tramp, grey, 0.065, 0.012, 0, 0.31, 0); kit.disk(tramp, grey, 0.04, 0.05, 0, 0.32, 0); for (const s of [-1, 1]) kit.rod(tramp, grey, [0, 0.09, 0], [s * 0.05, 0, 0], 0.015)
     const loco = kit.live(kino), iron = '#2e2d32'; for (const [r, z] of [[0.21, -0.25], [0.21, 0]]) { const d = kit.disk(loco, iron, r, 0.27, 0, 0.3, z, r, 16); d.rotation.x = Math.PI / 2 } const face = kit.disk(loco, '#8f8c88', 0.17, 0.02, 0, 0.3, 0.27, 0.17, 16); face.rotation.x = Math.PI / 2; kit.ball(loco, kit.lit('#fff6d0'), 0.06, 0, 0.33, 0.3); kit.disk(loco, iron, 0.06, 0.2, 0, 0.48, 0.12, 0.09, 10); kit.cut(loco, '#8f8c88', [[-0.24, 0.02], [0.24, 0.02], [0.15, 0.15], [-0.15, 0.15]], 0.06, 0, 0, 0.27); for (const s of [-1, 1]) for (const z of [-0.2, 0.05]) { const w = kit.disk(loco, '#6d6a6e', 0.1, 0.04, s * 0.2, 0.1, z, 0.1, 12); w.rotation.z = Math.PI / 2 }
-    const fin = card(kino, 'THE END', 0.24, [0, 1.5, -0.7], { bg: '#1f1a22', ink: '#ffffff' })
+    const fin = card(kino, 'THE END', 0.24, [0, 1.5, -0.7], { bg: '#1f1a22', ink: '#ffffff' }); fin.rotation.y = 0 // square to the last stop of the camera
     act('cinema', kino, {
-      seconds: 10.5,
-      cues: [[0.2, () => sound.glide(260, 520, { dur: 0.8, vol: 0.06 })], [1.4, () => sound.tune('72:.5 76:.5 79:.5 76:.5 72:.5 76:.5 79:.5 76:.5 74:.5 77:.5 81:.5 77:.5', { bpm: 210, voice: 'wood', vol: 0.12 })], [3.5, () => sound.tune('48 60 48 60 49 61 49 61 50 62 50 62 51 63 51 63', { bpm: 420, voice: 'wood', vol: 0.13 })], ...[3.6, 4.1, 4.5, 4.8, 5.1, 5.35].map((s): [number, () => void] => [s, () => sound.hiss({ from: 900, to: 300, dur: 0.18, vol: 0.12 })]), [5.6, () => { sound.tune('76 79 82', { bpm: 900, voice: 'brass', vol: 0.09 }); sound.hiss({ from: 500, to: 150, dur: 0.6, vol: 0.2 }); spark(by(kino, 0, 0.75, 0.15), 40, ['#ffffff', '#c9c6c0', '#8f8c88'], 1.4) }], [6.4, () => sound.tune('60 64 67 72:3', { bpm: 280, voice: 'wood', vol: 0.12 })], ...[6.6, 6.8, 7, 7.2, 7.4, 7.6].map((s): [number, () => void] => [s, () => sound.hiss({ from: 2600, to: 1500, dur: 0.09, vol: 0.08 })])],
+      seconds: 15.4,
+      cues: [[0.3, () => sound.tune('72:1 76:1 79:2', { bpm: 200, voice: 'glass', vol: 0.09 })], [3.2, () => sound.glide(260, 520, { dur: 0.8, vol: 0.06 })], [6.3, () => sound.tune('72:.5 76:.5 79:.5 76:.5 72:.5 76:.5 79:.5 76:.5 74:.5 77:.5 81:.5 77:.5', { bpm: 210, voice: 'wood', vol: 0.12 })], [8.4, () => sound.tune('48 60 48 60 49 61 49 61 50 62 50 62 51 63 51 63', { bpm: 420, voice: 'wood', vol: 0.13 })], ...[8.5, 9, 9.4, 9.7, 10, 10.25].map((s): [number, () => void] => [s, () => sound.hiss({ from: 900, to: 300, dur: 0.18, vol: 0.12 })]), [10.5, () => { sound.tune('76 79 82', { bpm: 900, voice: 'brass', vol: 0.09 }); sound.hiss({ from: 500, to: 150, dur: 0.6, vol: 0.2 }); spark(by(kino, 0, 0.75, 0.15), 40, ['#ffffff', '#c9c6c0', '#8f8c88'], 1.4) }], [11.3, () => sound.tune('60 64 67 72:3', { bpm: 280, voice: 'wood', vol: 0.12 })], ...[11.5, 11.7, 11.9, 12.1, 12.3, 12.5].map((s): [number, () => void] => [s, () => sound.hiss({ from: 2600, to: 1500, dur: 0.09, vol: 0.08 })])],
       play(t) {
-        const open = hold(t, 0.1, 1.2, 9, 10.2); loft.position.y = 2.6 * open; loft.visible = open < 0.98; rear.scale.y = Math.max(0.01, 1 - open); rear.visible = open < 0.98
-        const walk = part(t, 1.3, 3.4); tramp.visible = walk > 0 && walk < 1; tramp.position.x = lerp(-0.42, 0.42, walk); tramp.position.y = 0.36 + 0.03 * Math.abs(Math.sin(t * 13)); tramp.rotation.z = 0.2 * Math.sin(t * 13)
+        // In from the street first. Then the camera flies round to the back, and the roof comes off for it.
+        early.forEach((p, i) => { const k = ramp(t, 0.1 + i * 0.35, 1.7 + i * 0.4), on = part(t, 0.02, 0.2) * (1 - ramp(t, 1.6 + i * 0.4, 1.85 + i * 0.4)), [x, z] = [[-1.2, -1.9], [0.35, -2.3], [1.3, -1.8]][i]; p.g.visible = on > 0.01; p.g.scale.setScalar(Math.max(0.01, on * (i === 1 ? 0.97 : 1.08))); p.g.position.set(lerp(x, 0, k), 0.02, lerp(z, -1.16, k)); p.g.rotation.y = Math.atan2(-x, -1.16 - z); p.walk(t * 10, k > 0 && k < 1 ? 0.6 : 0) })
+        const u = Math.max(0, t - 4.9), open = hold(t, 3.2, 4.5, 13.9, 15.1); loft.position.y = 2.6 * open; loft.visible = open < 0.98; rear.scale.y = Math.max(0.01, 1 - open); rear.visible = open < 0.98
+        const walk = part(u, 1.3, 3.4); tramp.visible = walk > 0 && walk < 1; tramp.position.x = lerp(-0.42, 0.42, walk); tramp.position.y = 0.36 + 0.03 * Math.abs(Math.sin(u * 13)); tramp.rotation.z = 0.2 * Math.sin(u * 13)
         // It worked on every audience once.
-        const c = part(t, 3.5, 5.6) ** 2.2; loco.visible = t > 3.5 && t < 5.62; loco.scale.setScalar(0.25 + 1.15 * c); loco.position.set(0, lerp(0.42, 0.42, c), lerp(-0.9, 0.1, c)); loco.rotation.z = 0.03 * Math.sin(t * 40)
-        const duck = hold(t, 4.6, 5, 5.9, 6.3), cheer2 = hold(t, 6.4, 6.6, 8.3, 8.7); crowd.forEach((g, i) => { g.scale.y = 1 - 0.5 * duck; g.position.y = 0.1 + 0.16 * cheer2 * Math.abs(Math.sin(t * 8 + i)); g.rotation.x = 0.35 * duck; g.rotation.y = 0.2 * Math.sin(t * 1.7 + i) * (1 - duck) })
-        const play2 = hold(t, 1.3, 1.5, 6.9, 7.2), fast = t > 3.4 && t < 5.7 ? 30 : 13; pianist.armL.rotation.x = -1.2 * play2 + 0.4 * play2 * Math.sin(t * fast); pianist.armR.rotation.x = -1.2 * play2 - 0.4 * play2 * Math.sin(t * fast); pianist.head.rotation.x = 0.2 * play2 * Math.sin(t * fast * 0.5)
-        folk.forEach((f, i) => { f.position.y = 0.28 + 0.1 * cheer2 * Math.abs(Math.sin(t * 9 + i * 1.3)); f.rotation.x = 0.2 * cheer2 * Math.sin(t * 11 + i) })
-        show(fin, t, 6.1, 8.9)
+        const c = part(u, 3.5, 5.6) ** 2.2; loco.visible = u > 3.5 && u < 5.62; loco.scale.setScalar(0.25 + 1.15 * c); loco.position.set(0, lerp(0.42, 0.42, c), lerp(-0.9, 0.1, c)); loco.rotation.z = 0.03 * Math.sin(u * 40)
+        const duck = hold(u, 4.6, 5, 5.9, 6.3), cheer2 = hold(u, 6.4, 6.6, 8.3, 8.7); crowd.forEach((g, i) => { g.scale.y = 1 - 0.5 * duck; g.position.y = 0.1 + 0.16 * cheer2 * Math.abs(Math.sin(u * 8 + i)); g.rotation.x = 0.35 * duck; g.rotation.y = 0.2 * Math.sin(u * 1.7 + i) * (1 - duck) })
+        const play2 = hold(u, 1.3, 1.5, 6.9, 7.2), fast = u > 3.4 && u < 5.7 ? 30 : 13; pianist.armL.rotation.x = -1.2 * play2 + 0.4 * play2 * Math.sin(u * fast); pianist.armR.rotation.x = -1.2 * play2 - 0.4 * play2 * Math.sin(u * fast); pianist.head.rotation.x = 0.2 * play2 * Math.sin(u * fast * 0.5)
+        folk.forEach((f, i) => { f.position.y = 0.28 + 0.1 * cheer2 * Math.abs(Math.sin(u * 9 + i * 1.3)); f.rotation.x = 0.2 * cheer2 * Math.sin(u * 11 + i) })
+        show(fin, u, 6.1, 8.9)
       },
-      focus: 0.27, look: [0, 0.8, 0],
+      focus: 0.27, look: [0, 0.8, 0], walk: [[0, -188, 22, 0.5], [2.4, -188, 22, 0.5], [6, -340, 48, 0.6], [15.4, -340, 48, 0.6]], photo: 10.2,
     })
 
     // ---------- the library under the roof of a cinema ----------

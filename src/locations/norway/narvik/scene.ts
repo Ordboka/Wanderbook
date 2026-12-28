@@ -283,20 +283,22 @@ export default defineScene(place, {
       kit.disk(gent.head, '#2f2a28', 0.12, 0.015, 0, 0.12, 0); kit.disk(gent.head, '#2f2a28', 0.075, 0.09, 0, 0.125, 0); kit.ball(gent.head, '#6d4630', 0.05, 0, 0.025, 0.06, 0.03)
       const stones = Array.from({ length: 6 }, (_, i) => { const s = kit.live(hall); kit.ball(s, i % 2 ? '#a9adb1' : '#8b9096', 0.062 - i * 0.006, 0, 0, 0, 0.03).rotation.y = i; return s })
       const think = kit.live(hall, 0.1, 0.5, 0)
-      kit.ball(think, '#ffffff', 0.035, 0, -0.12, 0); kit.ball(think, '#ffffff', 0.17, 0, 0.12, 0, 0.12, 0.05)
-      const mini = kit.group(think, 0, 0.05, 0); mini.rotation.y = -2.25; kit.cut(mini, '#7f858d', [[-0.07, 0], [0.07, 0], [0.035, 0.15], [-0.03, 0.14]], 0.02, 0, 0, 0.055); kit.rod(mini, '#c22a3a', [-0.08, 0.01, 0.075], [0.08, 0.15, 0.075], 0.01)
+      kit.ball(think, '#ffffff', 0.035, 0, -0.12, 0); kit.ball(think, '#ffffff', 0.17, 0, 0.12, 0, 0.12, 0.05); think.rotation.y = 0.65 // towards where the camera ends up
+      for (const s of [0, 1]) { const mini = kit.group(think, 0, 0.05, 0); mini.rotation.y = s * Math.PI; kit.cut(mini, '#7f858d', [[-0.07, 0], [0.07, 0], [0.035, 0.15], [-0.03, 0.14]], 0.02, 0, 0, 0.055); kit.rod(mini, '#c22a3a', [-0.08, 0.01, 0.075], [0.08, 0.15, 0.075], 0.01) }
       secret('cairn', hall, {
-        seconds: 9,
-        cues: [...Array.from({ length: 6 }, (_, i): Cue => [0.7 + i * 0.55, () => sound.note(62 + i * 2, { voice: 'wood', vol: 0.13 })]), [4.6, () => sound.tune('67:.5 72', { bpm: 200, voice: 'brass', vol: 0.07 })], [5.8, () => sound.glide(480, 170, { dur: 1.1, vol: 0.07 })], [7, () => sound.note(48, { voice: 'wood' })]],
+        seconds: 11,
+        cues: [...Array.from({ length: 6 }, (_, i): Cue => [0.7 + i * 0.55, () => sound.note(62 + i * 2, { voice: 'wood', vol: 0.13 })]), [4.6, () => sound.tune('67:.5 72', { bpm: 200, voice: 'brass', vol: 0.07 })], [6.9, () => sound.glide(480, 170, { dur: 1.1, vol: 0.07 })], [8.6, () => sound.note(48, { voice: 'wood' })]],
         idle(t) { gent.head.rotation.x = -0.45 * Math.max(0, Math.sin(t * 0.7)) },
         play(t) {
           stones.forEach((s, i) => { const k = t === 0 ? 1 : part(t, 0.4 + i * 0.55, 0.7 + i * 0.55); s.visible = k > 0; s.position.set(-0.1, 0.02 + i * 0.05 + 0.3 * (1 - k) ** 2, 0.02) })
           gent.armR.rotation.x = -1.5 * Math.abs(Math.sin((t - 0.4) * 5.7)) * hold(t, 0.3, 0.6, 3.6, 4) - 2.7 * hold(t, 4.4, 4.7, 5.2, 5.6); gent.armL.rotation.x = gent.armR.rotation.x
-          gent.g.rotation.y = -2.2 + 1.3 * hold(t, 5.3, 5.8, 8.2, 8.8); gent.head.rotation.x = -0.7 * hold(t, 5.5, 6, 6.8, 7.2) + 0.5 * hold(t, 7, 7.3, 8.3, 8.8)
-          gent.g.position.y = 0.06 * hop(t, 4.4, 4.8) - 0.05 * hold(t, 7, 7.2, 8.4, 8.8)
-          show(think, pop(part(t, 6, 6.4)) * (1 - ramp(t, 8.3, 8.8)))
+          gent.g.rotation.y = -2.2 + 0.9 * hold(t, 0.1, 0.5, 5.7, 6.4) - 0.45 * hold(t, 5.7, 6.4, 10.2, 10.8); gent.head.rotation.x = -0.7 * hold(t, 6.3, 6.9, 8.4, 8.8) + 0.5 * hold(t, 8.6, 8.9, 10.2, 10.7)
+          gent.g.position.y = 0.06 * hop(t, 4.4, 4.8) - 0.05 * hold(t, 8.6, 8.8, 10.3, 10.7)
+          show(think, pop(part(t, 7.2, 7.6)) * (1 - ramp(t, 10.2, 10.7)))
         },
-        focus: 0.12, look: [-0.3, 0.6, 0],
+        // Proud, with the real summit out of the way. Then from behind him, where it stands over him like a wall.
+        walk: [[0, 8, 34], [4.4, 8, 34], [7.2, 150, 13, 0.9]],
+        focus: 0.12, look: [-0.3, 0.6, 0], photo: 8.2,
       })
     }
 
@@ -314,18 +316,21 @@ export default defineScene(place, {
       const guests = [0, 1, 2].map((i) => kit.person(park, -1.75 - 0.05 * i, height(C[0] - 1.75, C[2] - 0.3) - C[1], -0.55 + i * 0.28, { coat: COATS[i], size: i === 1 ? 0.55 : 0.75, turn: 1.4 }))
       const moon = kit.live(park, 0.9, 1.4, 0.8); kit.ball(moon, kit.lit('#fff4cf'), 0.3); kit.halo(moon, '#ffe9a8', 1.7, 0, 0, 0, { always: true, strength: 0.6 })
       const notes = Array.from({ length: 8 }, () => { const g = kit.live(park); kit.ring(g, kit.lit('#fff4cf'), 0.07, 0.011).rotation.y = -0.7; return g })
+      const home = pack.map((w) => w.g.rotation.y), w0 = pack.map((w) => w.g.position.y), to = pack.map((w, i) => { const p = guests[i % 3].g.position, a = Math.atan2(w.g.position.z - p.z, p.x - w.g.position.x); return a + Math.round((home[i] - a) / TAU) * TAU })
       act('polarpark', park, {
-        seconds: 11,
-        cues: [...([[1.6, 330, 494], [3, 415, 587], [4, 494, 660], [4.6, 294, 440]] as [number, number, number][]).flatMap(([s, a, b]): Cue[] => [[s, () => sound.glide(a, b, { dur: 0.5, vol: 0.08 })], [s + 0.45, () => sound.glide(b, b * 0.94, { dur: 1.6, vol: 0.08 })]]), [7.3, () => sound.glide(260, 420, { dur: 0.5, vol: 0.09, type: 'triangle' })], [7.8, () => { sound.glide(420, 240, { dur: 0.9, vol: 0.08, type: 'triangle' }); sound.glide(900, 640, { dur: 0.8, vol: 0.04, type: 'triangle' }) }]],
+        seconds: 12.5,
+        cues: [...([[1.6, 330, 494], [3, 415, 587], [4, 494, 660], [4.6, 294, 440]] as [number, number, number][]).flatMap(([s, a, b]): Cue[] => [[s, () => sound.glide(a, b, { dur: 0.5, vol: 0.08 })], [s + 0.45, () => sound.glide(b, b * 0.94, { dur: 1.6, vol: 0.08 })]]), [8.4, () => sound.glide(260, 420, { dur: 0.5, vol: 0.09, type: 'triangle' })], [8.9, () => { sound.glide(420, 240, { dur: 0.9, vol: 0.08, type: 'triangle' }); sound.glide(900, 640, { dur: 0.8, vol: 0.04, type: 'triangle' }) }]],
         idle(t) { pack.forEach((w, i) => { w.head.rotation.y = 0.5 * Math.sin(t * 0.5 + i * 2); w.tail.rotation.y = 0.3 * Math.sin(t * 2 + i) }) },
         play(t) {
-          show(moon, hold(t, 0.1, 1.4, 9.8, 10.8)); moon.position.y = 1 + 0.9 * hold(t, 0.1, 1.6, 9.6, 10.9)
-          pack.forEach((w, i) => { const h = hold(t, 1.3 + i * 0.75, 1.8 + i * 0.75, 6.2, 6.7); w.head.rotation.set(0, 0.9 * (i % 2 ? 1 : -1) * hold(t, 7.5, 7.9, 9.5, 10.2), 0.95 * h + 0.03 * h * Math.sin(t * 22)); w.tail.rotation.y = 0.2 * Math.sin(t * 5 + i) * h })
+          show(moon, hold(t, 0.1, 1.4, 11.3, 12.3)); moon.position.y = 1 + 0.9 * hold(t, 0.1, 1.6, 11.1, 12.4)
+          pack.forEach((w, i) => { const h = hold(t, 1.3 + i * 0.75, 1.8 + i * 0.75, 6.2, 6.7); const at = hold(t, 7.2 + i * 0.3, 7.8 + i * 0.3, 11.2, 12.2); w.g.rotation.y = lerp(home[i], to[i], at); w.g.position.y = w0[i] + 0.03 * Math.abs(Math.sin(t * 16)) * (at > 0 && at < 1 ? 1 : 0); w.head.rotation.set(0.35 * (i % 2 ? 1 : -1) * hold(t, 9.9, 10.2, 10.8, 11.1), 0, 0.95 * h + 0.03 * h * Math.sin(t * 22)); w.tail.rotation.y = 0.2 * Math.sin(t * 5 + i) * h })
           notes.forEach((n, i) => { const k = (t * 0.45 + i / 8) % 1, w = pack[i % 4].g.position; show(n, t > 2 && t < 6.6 ? Math.sin(k * Math.PI) * 1.2 : 0); n.position.set(w.x - 0.1, w.y + 0.5 + k * 0.9, w.z) })
-          // The visitors have a go as well. The wolves are polite about it.
-          guests.forEach((p, i) => { const h = hold(t, 7, 7.4, 8.6, 9); p.head.rotation.x = -0.8 * h; p.armL.rotation.x = p.armR.rotation.x = -2.3 * h; p.g.position.y = height(C[0] - 1.75, C[2] - 0.3) - C[1] + 0.05 * Math.abs(Math.sin(t * 9 + i)) * h })
+          // The visitors have a go as well. The wolves have turned round to look, and are polite about it.
+          guests.forEach((p, i) => { const h = hold(t, 8.1, 8.5, 9.8, 10.2); p.head.rotation.x = -0.8 * h; p.armL.rotation.x = p.armR.rotation.x = -2.3 * h; p.g.position.y = height(C[0] - 1.75, C[2] - 0.3) - C[1] + 0.05 * Math.abs(Math.sin(t * 9 + i)) * h })
         },
-        focus: 0.14, look: [-0.3, 0.5, 0.1], photo: 5.4,
+        // With the visitors, looking for wolves. Then with the wolves, who found the visitors long ago.
+        walk: [[0, 8, 46], [4.8, 8, 46], [8, -138, 31, 0.8]],
+        focus: 0.14, look: [-0.3, 0.5, 0.1], photo: 9.3,
       })
     }
 
@@ -513,7 +518,7 @@ export default defineScene(place, {
       const man = kit.person(strip, 0, 0, 0, { coat: '#e4553d', hat: '#e4553d', size: 0.85, turn: yaw }), east = height(A.x + D.x * 1.16, A.z + D.z * 1.14) - A.y + 0.04, swede = kit.person(strip, D.x * 1.16, east, D.z * 1.14, { coat: '#1f5fa8', hat: '#f0c52e', size: 0.8, turn: yaw + Math.PI })
       const reel = kit.live(strip, 0, 0.12, 0); kit.disk(reel, '#e9b93c', 0.06, 0.05, 0, -0.02, 0)
       const tape = kit.live(strip, 0, 0.1, 0); kit.box(tape, '#ffd94a', 0.05, 0.008, 1, 0, 0, 0.5); for (let i = 1; i < 10; i++) kit.box(tape, '#33251d', 0.05, 0.01, 0.012, 0, 0, i / 10); tape.rotation.set(-Math.atan2(D.y, far), yaw, 0, 'YXZ')
-      const board = kit.live(strip, D.x / 2, D.y / 2 + 0.75, D.z / 2); board.rotation.y = -2.25; kit.sign(board, '6.3 km', 0.26, 0, 0, 0.01, { bg: '#ffd94a' }); const mug = kit.live(swede.armR, 0.03, -0.17, 0.03); kit.disk(mug, '#ffffff', 0.035, 0.06)
+      const board = kit.live(strip, D.x / 2, D.y / 2 + 0.75, D.z / 2); board.rotation.y = -0.25; for (const s of [0, 1]) kit.sign(board, '6.3 km', 0.26, 0, 0, s * -0.01, { bg: '#ffd94a' }).rotation.y = s * Math.PI; const mug = kit.live(swede.armR, 0.03, -0.17, 0.03); kit.disk(mug, '#ffffff', 0.035, 0.06)
       secret('border', strip, {
         seconds: 9,
         cues: [[0.3, () => sound.hiss({ from: 900, to: 500, dur: 0.3, vol: 0.1 })], ...Array.from({ length: 9 }, (_, i): Cue => [1 + i * 0.36, () => sound.note(60 + i, { voice: 'wood', vol: 0.1 })]), [4.6, () => sound.tune('72:.5 79', { bpm: 240, voice: 'glass' })], [5.6, () => sound.tune('64:.5 67:.5 72', { bpm: 200, voice: 'brass', vol: 0.07 })], [7.4, () => sound.hiss({ from: 2400, to: 3400, dur: 0.8, vol: 0.08 })]],
@@ -527,6 +532,8 @@ export default defineScene(place, {
           show(board, pop(part(t, 4.5, 4.9)) * (1 - ramp(t, 7, 7.4)))
           swede.armR.rotation.x = -1.2 - 0.3 * hold(t, 5.4, 5.8, 6.8, 7.2); swede.g.position.y = east + 0.07 * hop(t, 4.6, 5)
         },
+        // From the side, like a ruler: salt water on the left, Sweden on the right.
+        walk: [[0, 70, 32], [0.6, 70, 32], [5, 100, 32]],
         focus: 0.14, look: [D.x / 2, 0.25, D.z / 2], photo: 5.2,
       })
     }

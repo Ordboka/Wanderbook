@@ -4,8 +4,8 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import type { P2 } from '@/engine/kit'
 import { fire } from '../shared'
 import place from './location'
-import { carriage, deer, doll, fox, muskox, ruff, winterNight, type Dress } from './parts'
-import { ATNSJOEN, DRIVA, FOLLA, LAGEN, OTTA, R, RAIL, ROAD, ROAD29, RONDVATNET, SITE, SNOHETTA, away, ground, mountains } from './terrain'
+import { PINE, carriage, deer, doll, fox, muskox, pine, pineWall, ruff, winterNight, type Dress } from './parts'
+import { ATNSJOEN, DRIVA, FOLLA, GRAVEL, LAGEN, OTTA, R, RAIL, ROAD, ROAD29, RONDVATNET, SITE, SNOHETTA, away, ground, mountains } from './terrain'
 
 /** The opening view comes from the south-west: Snøhetta on the left, Rondane on the right, the valley in front. */
 const YAW = -30, FACE = (YAW * Math.PI) / 180
@@ -60,7 +60,7 @@ export default defineScene(place, {
     kit.path(root, kit.water('#2a6796', '#8fc4dc'), [[10.55, 6.85], ...ATNSJOEN, [11.45, 12.1]], 1.84, { y: 0.5 })
     kit.area(root, wet, [[0.65, -5.75], [1, -6], [1.5, -5.85], [1.6, -5.4], [1.1, -5.3]], { y: 0.95, h: 0.07 }) // the tarn where the Folla begins
     const ways = [LAGEN, DRIVA, FOLLA, ROAD, RAIL, ROAD29, OTTA]
-    const busy = (x: number, z: number, more = 0) => Math.hypot(x, z) > R - 0.5 || ways.some((w, i) => away(x, z, w) < (i ? 0.38 : 0.6) + more) || Object.values(SITE).some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.35 + more) || away(x, z, ATNSJOEN) < 1.1 || away(x, z, RONDVATNET) < 0.6
+    const busy = (x: number, z: number, more = 0) => Math.hypot(x, z) > R - 0.5 || ways.some((w, i) => away(x, z, w) < (i ? 0.38 : 0.6) + more) || Object.values(SITE).some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.35 + more) || away(x, z, ATNSJOEN) < 1.1 || away(x, z, RONDVATNET) < 0.6 || away(x, z, GRAVEL) < 0.25 + more
 
     // ---------- woods, stones, villages ----------
     const low = (top: number) => (x: number, z: number) => busy(x, z) || ground(x, z) > top
@@ -116,7 +116,8 @@ export default defineScene(place, {
     const walkers = [['#d8402f', '#2f4f7f'], ['#e9b23b', '#3b6e4f'], ['#4f7fae', '#8a5a36']].map(([c, pack], i) => { const g = who(root, c, { pack, hat: i === 1 ? '#c8202f' : undefined }); kit.rod(g, '#8a6a48', [0.16, 0, 0.08], [0.13, 0.5, 0.04], 0.012); return g })
     // The pilgrims' path from Fokstugu over the high ground to Hjerkinn, and by the old Spring Path above Kongsvold.
     const pilgrim = line([[-6.6, -0.1], [-5, -0.6], [-3.4, -1.9], [-1.7, -3.6], [0.3, -4.9]])
-    { const pos: number[] = [], col: number[] = [], c = new T.Color('#d8cba4'); for (let i = 0; i < 60; i++) { const q = [i, i + 1].flatMap((k) => { const v = pilgrim.getPointAt(k / 60), d = pilgrim.getTangentAt(k / 60); return [-1, 1].map((s) => [v.x - s * d.z * 0.06, ground(v.x, v.z) + 0.035, v.z + s * d.x * 0.06]) }); for (const k of [0, 1, 2, 1, 3, 2]) { pos.push(...q[k]); col.push(c.r, c.g, c.b) } } kit.mesh(root, kit.colored(pos, col), '#ffffff') }
+    const trail = (way: T.CatmullRomCurve3, color: string, half: number) => { const pos: number[] = [], col: number[] = [], c = new T.Color(color); for (let i = 0; i < 60; i++) { const q = [i, i + 1].flatMap((k) => { const v = way.getPointAt(k / 60), d = way.getTangentAt(k / 60); return [-1, 1].map((s) => { const x = v.x - s * d.z * half, z = v.z + s * d.x * half; return [x, Math.max(ground(x, z), ground(v.x, v.z)) + 0.035, z] }) }); for (const k of [0, 1, 2, 1, 3, 2]) { pos.push(...q[k]); col.push(c.r, c.g, c.b) } } kit.mesh(root, kit.colored(pos, col), '#ffffff') }
+    trail(pilgrim, '#d8cba4', 0.06); trail(line(GRAVEL), '#c9c2b2', 0.1)
     const grazing = Array.from({ length: 9 }, (_, i) => { const g = deer(kit, root, 0.95 + 0.25 * dice(i, 3), ['#7c5f4a', '#8c7056', '#6b5241'][i % 3]), x = 6.6 + 2.6 * (dice(i, 1) - 0.5) * 1.6, z = 1.6 + 2.6 * (dice(i, 2) - 0.5); g.position.set(x, ground(x, z), z); g.rotation.y = 2.4 + 1.2 * (dice(i, 4) - 0.5); return { g, x, z } })
     let special = false, olden = false // the first train has the line to itself, and in 1612 there is no traffic at all
     every((t) => {
@@ -188,28 +189,44 @@ export default defineScene(place, {
     })
 
     // ---------- Viewpoint Snøhetta: a box of steel around a lump of wood ----------
-    const knoll = stage('view', 0.15), frame = kit.live(knoll), glass = kit.live(knoll), rust = '#54403a'
-    kit.box(knoll, rust, 2, 0.06, 1.05); kit.box(frame, rust, 2.06, 0.07, 1.1, 0, 0.86, 0); for (const s of [-1, 1]) kit.box(frame, rust, 0.06, 0.82, 1.05, s * 1, 0.05, 0)
-    kit.box(glass, kit.glass('#cfe8f0', 0.35), 1.9, 0.8, 0.03, 0, 0.06, -0.48)
-    const slices = Array.from({ length: 10 }, (_, i) => { const g = kit.live(knoll, -0.855 + i * 0.19, 0.06, 0.06), a = i * 0.75, m = kit.cut(g, i % 2 ? '#cf9656' : '#dba868', [[0, 0], [-0.36 - 0.08 * Math.sin(a), 0], [-0.38 - 0.08 * Math.sin(a + 0.4), 0.2], [-0.17 - 0.1 * Math.sin(a + 1.1), 0.34], [-0.25 - 0.13 * Math.sin(a + 2.2), 0.58], [-0.1, 0.79], [0.08, 0.79], [0.1 + 0.05 * Math.sin(a * 1.3), 0.4], [0.05, 0.2]], 0.188); m.rotation.y = Math.PI / 2; return g })
-    kit.disk(knoll, '#1f1d20', 0.045, 0.35, 0.35, 0.5, -0.16); kit.disk(knoll, '#1f1d20', 0.1, 0.05, 0.35, 0.06, -0.16)
-    const hearth = fire(kit, knoll, 0.35, 0.1, -0.16, 0.42, 0.35), guests = ['#d8402f', '#3b7ea1', '#e9b23b'].map((c, i) => { const g = who(knoll, c, { hat: i === 1 ? '#f2ead8' : undefined }); return g })
-    const timber = kit.live(knoll), mill = kit.live(knoll), stroll = deer(kit, knoll, 0.95); kit.box(timber, '#c98f52', 1.9, 0.78, 0.5, 0, 0.06, 0.28); kit.box(mill, '#e8892c', 0.22, 0.3, 0.22, 0, 0.3, 0); kit.box(mill, '#4b515c', 0.1, 0.12, 0.1, 0, 0.18, 0); kit.rod(mill, '#d5dde2', [0, 0.18, 0], [0, -0.05, 0], 0.03)
+    // Long and low, on a concrete foot. The pine faces the sun, with a bench to wait on; the glass and the fire face the mountain.
+    const knoll = stage('view'), frame = kit.live(knoll), rust = '#6b3f2c', dark = '#4a2f25', FLOOR = 0.14, LONG = 2 * PINE.half
+    kit.box(knoll, '#a7a39a', LONG - 0.3, 0.3, 0.9, 0, -0.2, 0); kit.box(knoll, dark, LONG + 0.1, 0.04, 1.16, 0, 0.1, 0)
+    kit.box(frame, rust, LONG + 0.14, 0.05, 1.2, 0, FLOOR + PINE.h, 0); for (const s of [-1, 1]) kit.box(frame, rust, 0.05, PINE.h + 0.04, 1.2, s * (PINE.half + 0.045), 0.1, 0)
+    // Plates of steel that rusted each in their own way.
+    for (let i = 0; i < 5; i++) { const c = ['#744630', '#623826', '#7b4a31', '#693d2a', '#70432e'][i]; kit.box(frame, c, (LONG + 0.12) / 5 - 0.015, 0.012, 1.18, (i - 2) * (LONG + 0.12) / 5, FLOOR + PINE.h + 0.05, 0); for (const s of [-1, 1]) kit.box(frame, c, 0.012, PINE.h - 0.01, 0.225, s * (PINE.half + 0.075), 0.13, (i - 2) * 0.235) }
+    kit.box(frame, kit.glass('#a9d3e4', 0.2), LONG, PINE.h, 0.02, 0, FLOOR, -0.56); for (let i = 1; i < 7; i++) { kit.box(frame, '#33302f', 0.012, PINE.h, 0.02, (i / 7 - 0.5) * LONG, FLOOR, -0.55); kit.box(frame, dark, 0.02, 0.2, 0.05, (i / 7 - 0.5) * LONG, FLOOR, -0.53) }
+    const [D0, D1] = PINE.door, wood = kit.live(knoll, 0, FLOOR, 0), slices = pineWall(kit, wood)
+    for (const x of [D0 + 0.015, D1 - 0.015]) kit.box(frame, dark, 0.03, PINE.h, 0.05, x, FLOOR, 0.1) // the doorway
+    const STOVE = -0.55; kit.disk(frame, '#1f1d20', 0.03, 0.5, STOVE, FLOOR + 0.22, -0.38); kit.disk(knoll, '#1f1d20', 0.06, 0.05, STOVE, FLOOR + 0.1, -0.38, 0.13)
+    const hearth = fire(kit, knoll, STOVE, FLOOR + 0.14, -0.38, 0.26, 0.3)
+    /** x, z, how they sit or stand: two on the bench in the sun, one by the fire, one at the glass. */
+    const guests = ([['#d8402f', -0.62, 1], ['#e9b23b', 0.98, 1], ['#3b7ea1', -0.95, 0], ['#4f9a63', 0.2, 0]] as const).map(([c, x, sits], i) => {
+      const g = who(knoll, c, { hat: i === 2 ? '#f2ead8' : undefined }), seat = pine(x, 0.13, true)
+      if (sits) for (const s of [-1, 1]) { kit.rod(g, '#3a4660', [s * 0.045, 0.18, 0.02], [s * 0.05, 0.18, 0.17], 0.035); kit.rod(g, '#3a4660', [s * 0.05, 0.18, 0.17], [s * 0.05, 0.02, 0.18], 0.03) }
+      g.position.set(x, sits ? FLOOR + 0.01 : FLOOR, sits ? seat - 0.07 : -0.4); g.rotation.y = sits ? 0 : Math.PI + 0.25 - 0.4 * (i - 2)
+      return g
+    })
+    const timber = kit.live(knoll), mill = kit.live(knoll), stroll = deer(kit, knoll, 0.8); kit.box(timber, '#d6a566', LONG, PINE.h - 0.02, 0.66, 0, FLOOR, 0.1); for (let i = 1; i < 8; i++) kit.box(timber, '#b98148', LONG + 0.005, 0.012, 0.67, 0, FLOOR + (i * PINE.h) / 8, 0.1)
+    kit.box(mill, '#e8892c', 0.22, 0.3, 0.22, 0, 0.3, 0); kit.box(mill, '#4b515c', 0.1, 0.12, 0.1, 0, 0.18, 0); kit.rod(mill, '#d5dde2', [0, 0.18, 0], [0, -0.05, 0], 0.03)
+    for (const [x, z, r] of [[-1.75, 0.5, 0.12], [-1.62, 0.78, 0.07], [1.72, -0.35, 0.13], [1.7, 0.75, 0.08], [-0.9, -0.95, 0.1], [0.75, -0.92, 0.07]]) { const v = new T.Vector3(x, 0, z).applyAxisAngle(new T.Vector3(0, 1, 0), FACE), X = SITE.view[0] + v.x, Z = SITE.view[1] + v.z; kit.ball(root, r > 0.09 ? '#9a9a94' : '#b9b6a4', r, X, ground(X, Z) + 0.02, Z, r * 0.7) }
     act('viewpoint', knoll, {
-      seconds: 10,
-      cues: [[0.2, () => sound.glide(200, 500, { dur: 0.6 })], ...Array.from({ length: 10 }, (_, i): [number, () => void] => [1.5 + i * 0.26, () => { sound.glide(620 + 40 * (i % 3), 900, { dur: 0.22, type: 'sawtooth', vol: 0.025 }); sparks.burst(world(knoll, -0.85 + i * 0.19, 0.75, 0.4), { n: 9, colors: ['#e8c48c', '#cf9656', '#f3ddb0'], speed: 0.9, up: 1.1, size: 0.04 }) }]), [5.15, () => { thump(0.3); sound.note(86, { voice: 'glass' }) }], [5.9, () => { sound.hiss({ from: 500, to: 1200, dur: 0.6 }); sound.tune('60 64 67 72', { bpm: 200, voice: 'wood' }) }], [7.2, () => sound.tune('79:.5 81:.5 84', { bpm: 150, voice: 'glass', vol: 0.07 })]],
+      seconds: 12,
+      cues: [[0.2, () => sound.glide(200, 500, { dur: 0.6 })], ...Array.from({ length: 10 }, (_, i): [number, () => void] => [1.5 + i * 0.26, () => { sound.glide(620 + 40 * (i % 3), 900, { dur: 0.22, type: 'sawtooth', vol: 0.025 }); sparks.burst(world(knoll, -1.22 + i * 0.27, 0.85, 0.4), { n: 9, colors: ['#e8c48c', '#cf9656', '#f3ddb0'], speed: 0.9, up: 1.1, size: 0.04 }) }]), [5.15, () => { thump(0.3); sound.note(86, { voice: 'glass' }) }], [5.9, () => { sound.hiss({ from: 500, to: 1200, dur: 0.6 }); sound.tune('60 64 67 72', { bpm: 200, voice: 'wood' }) }], [7.8, () => sound.tune('79:.5 81:.5 84', { bpm: 150, voice: 'glass', vol: 0.07 })]],
       play(t) {
         const up = hold(t, 0.1, 0.8, 4.5, 5.15), i0 = part(t, 1.4, 4.1)
-        frame.position.y = glass.position.y = 1.7 * up; frame.rotation.y = glass.rotation.y = 0.5 * up
+        frame.position.y = 1.1 * up; frame.rotation.y = 0.25 * up
         slices.forEach((g, i) => { const k = t < 0.9 ? 1 - part(t, 0.5, 0.8) : pop(part(t, 1.55 + i * 0.26, 1.85 + i * 0.26)); size(g, k) })
-        timber.visible = t > 0.7 && i0 < 0.98; timber.scale.x = Math.max(0.01, 1 - i0); timber.position.x = 0.95 * i0
-        size(mill, pop(part(t, 1, 1.3)) * (1 - part(t, 4.2, 4.5))); mill.position.set(-0.95 + 1.9 * i0, 0.75 + 0.1 * Math.sin(t * 24), 0.28 + 0.14 * Math.sin(t * 12))
-        guests.forEach((g, i) => { const k = t < 1 ? 1 - part(t, 0.2, 0.5) : pop(part(t, 5.5 + i * 0.25, 5.8 + i * 0.25)); size(g, 0.82 * k); g.position.set([-0.62, -0.2, 0.72][i], 0.06, -0.3); g.rotation.y = Math.PI - 0.2 * i })
+        timber.visible = t > 0.7 && i0 < 0.98; timber.scale.x = Math.max(0.01, 1 - i0); timber.position.x = PINE.half * i0
+        size(mill, pop(part(t, 1, 1.3)) * (1 - part(t, 4.2, 4.5))); mill.position.set(PINE.half * (2 * i0 - 1), 0.85 + 0.1 * Math.sin(t * 24), 0.28 + 0.14 * Math.sin(t * 12))
+        guests.forEach((g, i) => { const k = t < 1 ? 1 - part(t, 0.2, 0.5) : pop(part(t, 5.5 + i * 0.25, 5.8 + i * 0.25)); size(g, 0.82 * k) })
         hearth.grow(t < 1 ? 1 - part(t, 0.2, 0.5) : ramp(t, 5.9, 6.3), t)
-        size(stroll, 0.95 * part(t, 6.6, 6.9) * (1 - part(t, 9.2, 9.6))); stroll.position.set(lerp(-1, 1.05, part(t, 6.6, 9.4)), 0.05 * Math.abs(Math.sin(t * 8)), 0.86); stroll.rotation.y = 0
+        size(stroll, 0.8 * part(t, 7.4, 7.7) * (1 - part(t, 11.2, 11.6))); stroll.position.set(lerp(1.25, -1.25, part(t, 7.4, 11.4)), 0.04 * Math.abs(Math.sin(t * 8)), -1); stroll.rotation.y = Math.PI // past the glass
       },
       idle(t) { hearth.grow(1, t) },
-      focus: 0.13, look: [0, 0.6, 0], photo: 7.8,
+      // First the sunny side, while it is being made. Then around the corner: glass, fire, and what everybody came to see.
+      walk: [[0, -8, 27], [5, 8, 27], [7.8, 160, 18, 0.72], [12, 185, 18, 0.72]],
+      focus: 0.13, look: [0, 0.5, 0], photo: 9,
     })
 
     // ---------- the Dovre railway: a long wait ----------
@@ -369,25 +386,29 @@ export default defineScene(place, {
     })
 
     // ---------- the winter night, fifteen years in the making ----------
-    const shore = stage('painter'), painter = who(shore, '#2b3350', { hat: '#5a4634', hair: '#4a3426' })
+    // He looks west over the lake, because that is where the mountains are.
+    const WEST = 1.45, shore = stage('painter', WEST), painter = who(shore, '#2b3350', { hat: '#5a4634', hair: '#4a3426' })
     painter.position.set(-0.3, 0, 0.35)
     const easel = kit.live(shore, 0.3, 0, 0.3); for (const [x, z] of [[-0.2, 0.05], [0.2, 0.05], [0, -0.3]]) kit.rod(easel, '#8a6a48', [x, 0, z], [0, 0.8, -0.05], 0.018); kit.box(easel, '#e9e2d0', 0.52, 0.38, 0.03, 0, 0.3, 0.03).rotation.x = -0.12; kit.box(easel, '#2a59bd', 0.46, 0.32, 0.03, 0, 0.33, 0.045).rotation.x = -0.12; kit.cone(easel, '#c3e0fa', 0.13, 0.17, 0.06, 0.4, 0.05, 4).scale.z = 0.1
     for (const s of [-0.05, 0.05]) kit.rod(shore, '#b98a52', [-0.75 + s, 0, 0.1], [-0.7 + s, 0.95, 0], 0.02); kit.halo(shore, '#ffd58a', 1.1, -0.05, 0.5, 0.55, { strength: 0.35 }); kit.ball(shore, kit.glow('#ffd58a', '#fff3d6'), 0.06, -0.02, 0.07, 0.62)
-    const canvas = kit.live(shore, 0, 0.95, -0.35), layers = winterNight(kit, canvas), gilt = kit.live(canvas), star = kit.live(canvas, 0.08, 1.36, 0.16), dated = ['1899', '1904', '1909', '1914'].map((y) => say(shore, y, 0.26, 0, 0.78, 0.6))
-    for (const s of [-1, 1]) { kit.box(gilt, '#c99a3a', 0.12, 1.84, 0.16, s * 1.26, -0.12, 0.08); kit.box(gilt, '#c99a3a', 2.4, 0.12, 0.16, 0, s > 0 ? 1.6 : -0.12, 0.08) } kit.ball(star, kit.lit('#fffbe6'), 0.05); kit.halo(star, '#dff0ff', 0.9, 0, 0, 0.05, { always: true, strength: 0.9 })
+    const canvas = kit.live(shore, 0, 1.05, -0.35), layers = winterNight(kit, canvas), gilt = kit.live(canvas), star = kit.live(canvas, 0.08, 1.36, 0.16), dated = ['1899', '1904', '1909', '1914'].map((y) => say(shore, y, 0.24, -0.88, 2.72, -0.06))
+    const leaf = kit.glow('#d9a53c', '#c99a3a', 0.45); for (const s of [-1, 1]) { kit.box(gilt, leaf, 0.12, 1.84, 0.16, s * 1.26, -0.12, 0.08); kit.box(gilt, leaf, 2.4, 0.12, 0.16, 0, s > 0 ? 1.6 : -0.12, 0.08) } kit.ball(star, kit.lit('#fffbe6'), 0.05); kit.halo(star, '#dff0ff', 0.9, 0, 0, 0.05, { always: true, strength: 0.9 })
+    const ON = 2.4, STEP = 1.55
     secret('painting', shore, {
-      seconds: 11, when: 'night', otherwise: 'He is waiting for the stars. Come back after dark.',
-      cues: [[0.4, () => sound.tune('57 60 64', { bpm: 120, voice: 'glass' })], [2.3, () => sound.tune('55 60 64', { bpm: 120, voice: 'glass' })], [4.2, () => sound.tune('53 57 65', { bpm: 120, voice: 'glass' })], [6.1, () => sound.tune('55 59 67', { bpm: 120, voice: 'glass' })], [7.5, () => { sound.note(88, { dur: 2.5, voice: 'glass' }); sound.note(48, { dur: 2.5, voice: 'organ', vol: 0.09 }); sound.note(64, { dur: 2.5, voice: 'organ', vol: 0.06 }) }], [8.2, () => sound.note(52, { voice: 'wood' })]],
+      seconds: 14.4, when: 'night', otherwise: 'He is waiting for the stars. Come back after dark.',
+      cues: [...['57 60 64', '55 60 64', '53 57 65', '55 59 67'].map((s, i): [number, () => void] => [ON + i * STEP, () => sound.tune(s, { bpm: 120, voice: 'glass' })]), [8.7, () => { sound.note(88, { dur: 2.5, voice: 'glass' }); sound.note(48, { dur: 2.5, voice: 'organ', vol: 0.09 }); sound.note(64, { dur: 2.5, voice: 'organ', vol: 0.06 }) }], [9.5, () => sound.note(52, { voice: 'wood' })], [11.1, () => sound.tune('60:1 67:1 76:3', { bpm: 150, voice: 'glass', vol: 0.09 })]],
       play(t) {
-        const out = 1 - ramp(t, 10.3, 10.9)
-        canvas.visible = t > 0.3 && out > 0.01; canvas.scale.setScalar(Math.max(0.01, out))
-        layers.forEach((g, i) => { const k = part(t, 0.4 + i * 1.9, 1 + i * 1.9); g.visible = k > 0; g.position.x = (i % 2 ? 0.7 : -0.7) * (1 - ramp(k, 0, 1)); g.scale.set(1, Math.max(0.01, pop(k)), 1) })
-        dated.forEach((g, i) => size(g, pop(part(t, 0.5 + i * 1.9, 0.75 + i * 1.9)) * (1 - part(t, i < 3 ? 2.1 + i * 1.9 : 10.2, i < 3 ? 2.25 + i * 1.9 : 10.5))))
-        size(star, pop(part(t, 7.4, 7.9)) * (1 + 0.15 * Math.sin(t * 5))); size(gilt, pop(part(t, 8.1, 8.6)))
-        painter.rotation.y = lerp(1.4, Math.PI, hold(t, 0.3, 0.7, 10, 10.6)); painter.rotation.z = 0.08 * Math.sin(t * 9) * hold(t, 0.8, 1, 7, 7.2)
+        const out = 1 - ramp(t, 13.5, 14.1)
+        canvas.visible = t > ON && out > 0.01; canvas.scale.setScalar(lerp(1.2, 1.72, ramp(t, 11.2, 12.1)) * Math.max(0.01, out))
+        // At the end the paint goes, and the frame grows until the real mountains fit in it.
+        layers.forEach((g, i) => { const k = part(t, ON + i * STEP, ON + 0.6 + i * STEP), off = ramp(t, 11 + (3 - i) * 0.22, 11.5 + (3 - i) * 0.22); g.visible = k > 0 && off < 1; g.position.x = (i % 2 ? 0.7 : -0.7) * (1 - ramp(k, 0, 1)); g.scale.set(1, Math.max(0.01, pop(k) * (1 - off)), 1) })
+        dated.forEach((g, i) => size(g, pop(part(t, ON + 0.1 + i * STEP, ON + 0.35 + i * STEP)) * (1 - part(t, i < 3 ? ON + (i + 1) * STEP - 0.2 : 10.9, i < 3 ? ON + (i + 1) * STEP - 0.05 : 11.2))))
+        size(star, pop(part(t, 8.6, 9.1)) * (1 + 0.15 * Math.sin(t * 5))); size(gilt, pop(part(t, 9.4, 9.9)))
+        painter.rotation.y = lerp(1.4, Math.PI, hold(t, 0.3, 0.8, 13.5, 14.1)); painter.rotation.z = 0.08 * Math.sin(t * 9) * hold(t, ON, ON + 0.2, 8.2, 8.4)
       },
       idle(t) { painter.rotation.z = 0.05 * Math.sin(t * 2) },
-      focus: 0.2, look: [0, 1.45, 0], photo: 9.2,
+      walk: [[0, 60, 30, 1.1], [0.4, 60, 30, 1.1], [2.7, 113, 8, 0.8], [10.9, 113, 8, 0.8], [12.1, 113, 6, 0.95]],
+      focus: 0.2, look: [0, 1.75, 0], photo: 10.4,
     })
 
     // ---------- until Dovre falls ----------

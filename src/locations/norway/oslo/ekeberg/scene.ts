@@ -5,6 +5,7 @@ import type { P2, P3 } from '@/engine/kit'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import place from './location'
 import { couple, pine, silver } from './landmark'
+import { BLOOD, screaming, strokes, sway } from '../scream'
 
 type Person = ReturnType<import('@/engine/kit').Kit['person']>
 
@@ -286,27 +287,30 @@ export default defineScene(place, {
     kit.box(plank, '#e9eef0', 0.36, 0.05, 2.1, 0, 0, 1.05); kit.box(plank, '#4aa3cf', 0.37, 0.052, 0.4, 0, 0.002, 1.9)
     const metal = '#96682f', boy = kit.person(plank, 0, 0.05, 1.8, { coat: metal, trousers: '#6f4a20', skin: '#b07c3c', hair: '#6f4a20', size: 1.35 })
     const diver = kit.gull(root, 0, 0, 0, 2.1), lookers = ['#c8432f', '#3b7ea1', '#5b9a63'].map((coat, i) => kit.person(root, DX - 1.7 + i * 0.42, DY, DZ - 1.1 + i * 0.12, { coat, hair: ['#e0b04a', '#2b2024', '#8a4a2a'][i], size: 1.2, turn: 0.75 }))
-    const end = () => { plank.updateMatrixWorld(); return at(plank, 0, 0.1, 2) }
+    const gaze = kit.live(board), end = () => { plank.updateMatrixWorld(); return at(plank, 0, 0.1, 2) }
     secret('dilemma', board, {
-      seconds: 10.5, solo: true, // needs the same path as the walking statue
-      cues: [[0.3, () => sound.glide(500, 620, { dur: 0.2 })], ...[1.6, 2.4, 3.2].map((s, i): [number, () => void] => [s, () => sound.note(60 + i * 4, { voice: 'brass', dur: 0.3, vol: 0.08 })]), [3.9, () => sound.glide(700, 220, { dur: 0.7, vol: 0.07 })], ...[4.4, 4.7, 5, 5.3].map((s): [number, () => void] => [s, () => sound.note(52, { voice: 'wood', dur: 0.08, vol: 0.12 })]), [6.6, () => sound.tune('84 81', { bpm: 420, voice: 'wood', vol: 0.07 })], [7.7, () => sound.glide(400, 1100, { dur: 0.35 })], [8.9, () => { sound.hiss({ from: 2600, to: 500, dur: 0.5, vol: 0.2 }); sparks.burst([DX - 1, 0.2, SEA], { n: 34, colors: ['#ffffff', '#9ad6e2'], up: 3, speed: 1 }) }], [9.3, () => sound.tune('67 72 76', { bpm: 320, voice: 'brass', vol: 0.07 })]],
+      seconds: 13.4, solo: true, // needs the same path as the walking statue
+      cues: [[0.3, () => sound.glide(500, 620, { dur: 0.2 })], ...[1.6, 2.4, 3.2].map((s, i): [number, () => void] => [s, () => sound.note(60 + i * 4, { voice: 'brass', dur: 0.3, vol: 0.08 })]), [3.9, () => sound.glide(700, 220, { dur: 0.7, vol: 0.07 })], ...[4.4, 4.7, 5, 5.3].map((s): [number, () => void] => [s, () => sound.note(52, { voice: 'wood', dur: 0.08, vol: 0.12 })]), [8.7, () => sound.tune('84 81', { bpm: 420, voice: 'wood', vol: 0.07 })], [9.8, () => sound.glide(400, 1100, { dur: 0.35 })], [11, () => { sound.hiss({ from: 2600, to: 500, dur: 0.5, vol: 0.2 }); sparks.burst([DX - 1, 0.2, SEA], { n: 34, colors: ['#ffffff', '#9ad6e2'], up: 3, speed: 1 }) }], [11.4, () => sound.tune('67 72 76', { bpm: 320, voice: 'brass', vol: 0.07 })]],
       play(t) {
         // Stands up, counts to three with his arms, thinks again, walks back and sits down in the middle. Then somebody else jumps.
-        const stand = ramp(t, 0.2, 0.8) * (1 - ramp(t, 5.4, 5.9)), back = ramp(t, 4.3, 5.4), home = ramp(t, 9.5, 10.3), z = 1.8 - 0.9 * back * (1 - home), count = Math.max(...[1.6, 2.4, 3.2].map((s) => hop(t, s - 0.25, s + 0.45)))
+        const stand = ramp(t, 0.2, 0.8) * (1 - ramp(t, 5.4, 5.9)), back = ramp(t, 4.3, 5.4), late = t - 2.1, home = ramp(late, 9.5, 10.3), z = 1.8 - 0.9 * back * (1 - home), count = Math.max(...[1.6, 2.4, 3.2].map((s) => hop(t, s - 0.25, s + 0.45)))
         const sit = 1 - stand
-        boy.g.position.set(0, 0.05 - 0.19 * sit + 0.1 * hop(t, 9.5, 10.3), z)
-        boy.g.rotation.y = Math.PI * hold(t, 4, 4.3, 5.4, 5.8); boy.g.rotation.x = 0.32 * count + 0.12 * sit
+        boy.g.position.set(0, 0.05 - 0.19 * sit + 0.1 * hop(late, 9.5, 10.3), z)
+        boy.g.rotation.y = Math.PI * hold(t, 4, 4.3, 5.6, 6); boy.g.rotation.x = 0.32 * count + 0.12 * sit
         boy.legL.rotation.x = -1.4 * sit; boy.legR.rotation.x = -1.4 * sit; if (back > 0 && back < 1) boy.walk(t * 12, 0.6)
         boy.armL.rotation.set(lerp(-1.6 * count, -1.1, sit), 0, 0); boy.armR.rotation.copy(boy.armL.rotation); boy.head.rotation.x = 0.35 * sit
-        plank.rotation.x = 0.045 * count + 0.09 * Math.sin((t - 7.7) * 22) * Math.max(0, 1 - (t - 7.7) * 0.8) * (t > 7.7 ? 1 : 0)
-        const e = end(), land = ramp(t, 5.7, 6.5), air = part(t, 7.7, 8.9), walk = hold(t, 6.7, 7.2, 7.4, 7.5)
-        diver.visible = t > 5.6 && t < 8.9
+        plank.rotation.x = 0.045 * count + 0.09 * Math.sin((late - 7.7) * 22) * Math.max(0, 1 - (late - 7.7) * 0.8) * (late > 7.7 ? 1 : 0)
+        const wide = ramp(t, 5.7, 9.2), down = hold(t, 9.8, 11, 12, 13.2); gaze.position.set(-0.4 * wide - 0.6 * down, lerp(lerp(1.45, 0.3, wide), 0.8 - DY, down), lerp(lerp(0.9, 3.9, wide), SEA - DZ - 0.6, down))
+        const e = end(), land = ramp(late, 5.7, 6.5), air = part(late, 7.7, 8.9), walk = hold(late, 6.7, 7.2, 7.4, 7.5)
+        diver.visible = late > 5.6 && late < 8.9
         diver.position.set(lerp(lerp(e.x - 3, e.x, land), DX - 1, air), lerp(e.y + 2 * (1 - land), 0, air * air) + 4 * air * (1 - air), lerp(lerp(e.z - 1, e.z - 0.25 + 0.2 * walk, land), SEA, air))
         diver.rotation.set(0, -Math.PI / 2 * land, -air * (TAU + 1.3), 'YXZ'); diver.flap(t * 15 * (land < 1 ? 1 : 0))
-        lookers.forEach((p, i) => { const lean = hold(t, 0.8, 1.5, 3.6, 4); p.g.visible = t > 0.02 && t < 10.4; p.g.rotation.x = 0.22 * lean - 0.1 * hold(t, 3.9, 4.2, 5, 5.4); p.g.position.y = g(p.g.position.x, p.g.position.z) + 0.02 + 0.2 * Math.abs(Math.sin(t * 8 + i)) * hold(t, 8.9, 9.1, 10, 10.3); const cheer = hold(t, 8.9, 9.2, 9.9, 10.3); p.armL.rotation.z = -2.6 * cheer; p.armR.rotation.z = 2.6 * cheer; p.head.rotation.x = 0.4 * hold(t, 3.9, 4.2, 5.2, 5.6) })
+        lookers.forEach((p, i) => { const lean = hold(t, 0.8, 1.5, 3.6, 4); p.g.visible = t > 0.02 && t < 12.5; p.g.rotation.x = 0.22 * lean - 0.1 * hold(t, 3.9, 4.2, 5, 5.4); p.g.position.y = g(p.g.position.x, p.g.position.z) + 0.02 + 0.2 * Math.abs(Math.sin(t * 8 + i)) * hold(late, 8.9, 9.1, 10, 10.3); const cheer = hold(late, 8.9, 9.2, 9.9, 10.3); p.armL.rotation.z = -2.6 * cheer; p.armR.rotation.z = 2.6 * cheer; p.head.rotation.x = 0.4 * hold(t, 3.9, 4.2, 5.2, 5.6) })
       },
       idle(t) { boy.head.rotation.x = 0.35 + 0.15 * Math.sin(t * 0.9) },
-      focus: 0.37, look: [-0.4, 0.3, 3.9], photo: 8.1,
+      // Behind him first: this is what he sees. Then all the way out and down with the gull, because it is a long way.
+      walk: [[0, 180, 27, 0.29], [5.6, 180, 27, 0.29], [9.2, 335, 32, 0.9], [13.4, 335, 32, 0.9]],
+      focus: 0.37, look: gaze, photo: 3.4,
     })
 
     // ---------- Walking Woman ----------
@@ -594,25 +598,36 @@ export default defineScene(place, {
 
     // ---------- the evening of The Scream ----------
     const bend = site(-2.6, 0.5, SPOT.munch, -0.45)
-    for (let i = 0; i < 11; i++) { const x = -4.7 + i * 0.36, z = 0.72 + i * 0.105 + (i > 5 ? (i - 5) * 0.03 : 0); kit.rod(bend, '#9a7a58', [x, H, z + 0.16], [x, H + 0.34, z + 0.16], 0.022); if (i < 10) for (const y of [0.18, 0.31]) kit.rod(bend, '#9a7a58', [x, H + y, z + 0.16], [x + 0.36, H + y, z + 0.265 + (i > 4 ? 0.03 : 0)], 0.017) }
-    const evening = kit.live(bend, -2.5, H, 0.5), munch = kit.person(evening, 0, 0, 0, { coat: '#26283a', trousers: '#1f2130', skin: '#ecd3a8', hair: '#8a5a34', size: 1.8 }), friends = [0, 1].map((i) => { const p = kit.person(evening, 0, 0, 0, { coat: '#1f2230', trousers: '#1f2230', hair: '#3b2a20', size: 1.7 }); kit.disk(p.head, '#15161f', 0.09, 0.17, 0, 0.12, 0); kit.disk(p.head, '#15161f', 0.13, 0.02, 0, 0.12, 0); return { p, i } })
-    const glowSea = new T.MeshBasicMaterial({ color: '#ff5a2a', transparent: true, opacity: 0, depthWrite: false }), tide = kit.live(root, 0, 0.012, 0); kit.disk(tide, glowSea, R - 0.05, 0.004, 0, 0, 0, R - 0.05, 60)
-    const bands = ['#c81f2a', '#ee4a22', '#ff8a2b', '#ffc246', '#e8622a', '#a8283f'].map((c, i) => { const g = kit.live(evening, 0, 1.95 + i * 0.3, -1.9); const parts = Array.from({ length: 15 }, (_, j) => { const b = kit.live(g, (j - 7) * 0.62, 0, 0); kit.ball(b, kit.lit(c), 0.44, 0, 0, 0, 0.17, 0.09); return b }); return { g, parts, i } })
+    const evening = kit.live(bend, -2.5, H, 0.5), party = kit.live(root), who = (c: string, hair: string, s: number) => kit.person(party, 0, 0, 0, { coat: c, trousers: '#1f2230', skin: '#ecd3a8', hair, size: s })
+    const munch = who('#26283a', '#8a5a34', 1.8), howl = screaming(kit, party), friends = ['#1f2230', '#2d2733'].map((c) => { const p = who(c, '#3b2a20', 1.7); kit.disk(p.head, '#15161f', 0.09, 0.17, 0, 0.12, 0); kit.disk(p.head, '#15161f', 0.13, 0.02, 0, 0.12, 0); return p })
+    const fence = kit.group(evening, 2.5, -H, -0.5)
+    for (let i = 0; i < 11; i++) { const x = -4.7 + i * 0.36, z = 0.72 + i * 0.105 + (i > 5 ? (i - 5) * 0.03 : 0); kit.rod(fence, '#9a7a58', [x, H, z + 0.16], [x, H + 0.34, z + 0.16], 0.022); if (i < 10) for (const y of [0.18, 0.31]) kit.rod(fence, '#9a7a58', [x, H + y, z + 0.16], [x + 0.36, H + y, z + 0.265 + (i > 4 ? 0.03 : 0)], 0.017) }
+    evening.updateWorldMatrix(true, false)
+    const uphill = new T.CatmullRomCurve3([...[-1.9, -1, -0.1].map((x): P2 => { const v = at(evening, x, 0, 0.36 + 0.3 * x); return [v.x, v.z] }), ...way([59.9008, 10.7672], [59.9, 10.7658], [59.8997, 10.7635])].map(([x, z]) => v3(x, 0, z))), long = uphill.getLength()
+    /** Somebody on the way along the fence and up the path, `far` along it and `off` to the side. `back` is how much they look back. */
+    const pass = (o: T.Object3D, far: number, off: number, back = 0) => { const v = uphill.getPointAt(Math.min(1, far / long)), d = uphill.getTangentAt(Math.min(1, far / long)), x = v.x - d.z * off, z = v.z + d.x * off; o.position.set(x, Math.max(g(x, z), g(v.x, v.z) - 0.05) + 0.05, z); o.rotation.y = Math.atan2(d.x, d.z) + back }
+    const STOP = 1.7, HILL = 2.96, perch = v3(); { const o = kit.group(root); pass(o, STOP, 0); perch.copy(o.position) }
+    const lens = kit.live(root), glowSea = new T.MeshBasicMaterial({ color: '#ff6a24', transparent: true, opacity: 0, depthWrite: false }), tide = kit.live(root, 0, 0.012, 0); kit.disk(tide, glowSea, R - 0.05, 0.004, 0, 0, 0, R - 0.05, 60)
+    // The sky stands around the edge of the fjord, and can only be seen from the hill: from outside it would hide everything.
+    const blood = strokes(kit.live(root), BLOOD), rim = (a: number) => { const x = Math.sin(a), z = Math.cos(a), b = perch.x * x + perch.z * z; return -b + Math.sqrt(b * b - perch.x ** 2 - perch.z ** 2 + (R + 0.6) ** 2) }
     act('viewpoint', evening, {
-      seconds: 12.5, solo: true, // the whole fjord turns red
-      cues: [...Array.from({ length: 6 }, (_, i): [number, () => void] => [0.4 + i * 0.4, () => sound.note(i % 2 ? 50 : 53, { voice: 'wood', dur: 0.07, vol: 0.1 })]), [2.8, () => { sound.glide(110, 165, { dur: 4, vol: 0.12 }); sound.glide(116, 175, { dur: 4, vol: 0.1 }) }], [4.6, () => { sound.glide(300, 620, { dur: 3, vol: 0.09, type: 'triangle' }); sound.glide(311, 655, { dur: 3, vol: 0.08, type: 'triangle' }); sound.hiss({ from: 400, to: 1600, dur: 3, vol: 0.1 }) }], [8.6, () => sound.glide(420, 200, { dur: 0.8, vol: 0.06 })], [9.7, () => sound.tune('64 67', { bpm: 300, voice: 'wood' })]],
+      seconds: 14, solo: true, // the whole fjord turns red
+      cues: [...Array.from({ length: 7 }, (_, i): [number, () => void] => [0.4 + i * 0.4, () => sound.note(i % 2 ? 50 : 53, { voice: 'wood', dur: 0.07, vol: 0.1 })]), [3, () => { sound.glide(110, 165, { dur: 4, vol: 0.12 }); sound.glide(116, 175, { dur: 4, vol: 0.1 }) }], [5.7, () => { sound.glide(300, 620, { dur: 3.4, vol: 0.09, type: 'triangle' }); sound.glide(311, 655, { dur: 3.4, vol: 0.08, type: 'triangle' }); sound.hiss({ from: 400, to: 1600, dur: 3.4, vol: 0.1 }) }], [11, () => sound.glide(420, 200, { dur: 0.8, vol: 0.06 })], [11.9, () => sound.tune('64 67', { bpm: 300, voice: 'wood' })]],
       play(t) {
-        const here = t > 0.02 && t < 12.4, red = hold(t, 2.6, 4.4, 8, 9.6), fear = hold(t, 3.4, 4.2, 8, 8.7), path = (x: number) => 0.36 + 0.36 * x
-        munch.g.visible = here
-        const x = lerp(1.5, 0.1, ramp(t, 0, 2.8)) - 2 * ramp(t, 9.6, 12), going = hold(t, 0, 0.1, 2.6, 2.8) + hold(t, 9.6, 9.7, 11.9, 12.1)
-        munch.g.position.set(x + 0.02 * Math.sin(t * 40) * fear, 0.02, path(x) - 0.03); munch.g.rotation.y = lerp(-1.8, 0, ramp(t, 2.8, 3.4) * (1 - ramp(t, 9.2, 9.6))); munch.walk(t * (t > 9 ? 13 : 8), 0.6 * going)
-        if (fear > 0.01) { munch.armL.rotation.set(-0.5 * fear, 0, -2.55 * fear); munch.armR.rotation.set(-0.5 * fear, 0, 2.55 * fear) } else { munch.armL.rotation.z = munch.armR.rotation.z = 0 }
-        munch.g.rotation.z = 0.1 * Math.sin(t * 2.4) * fear
-        friends.forEach(({ p, i }) => { const fx = lerp(0.85 - i * 0.42, -0.95 - i * 0.42, part(t, 0, 7.4)), wait = t > 7.4; p.g.visible = here; p.g.position.set(fx, 0.02, path(fx) + (i ? 0.1 : -0.12)); p.g.rotation.y = lerp(-1.8, 1.4, ramp(t, 8.6, 9.1) * (1 - ramp(t, 11, 11.5))); p.walk(t * 8 + i, wait ? 0 : 0.6); p.armR.rotation.z = 2.7 * hold(t, 8.8, 9.2, 10.4, 10.8) * (i ? 0 : 1) })
-        glowSea.opacity = 0.62 * red; tide.visible = red > 0.01
-        bands.forEach(({ g, parts, i }) => { g.visible = red > 0.01; parts.forEach((b, j) => { const k = ramp(t, 2.6 + j * 0.08 + i * 0.1, 3.4 + j * 0.08 + i * 0.1) * (1 - ramp(t, 8 + j * 0.05, 9 + j * 0.05)); b.position.y = 0.3 * Math.sin(j * 0.62 + t * 1.5 + i * 0.55); b.rotation.z = 0.35 * Math.cos(j * 0.62 + t * 1.5 + i * 0.55); b.scale.setScalar(Math.max(0.01, k)) }) })
+        const here = t > 0.02 && t < 13.9, red = hold(t, 2.8, 5.2, 11.8, 13.6), fear = hold(t, 5.3, 5.9, 10.8, 11.4), out = 1 - part(t, 13.4, 13.8), turn = ramp(t, 3, 3.6), gone = ramp(t, 11.7, 13.8)
+        // Munch stops and looks at the fjord. For as long as the sky screams he is the one in the painting.
+        const far = lerp(0.45, STOP, part(t, 0, 3)) + 2 * gone, odd = part(t, 5, 5.3) * (1 - part(t, 11.2, 11.5)), walks = hold(t, 0, 0.1, 2.8, 3) + hold(t, 11.7, 11.9, 13.6, 13.8)
+        size(munch.g, here ? (1 - odd) * out : 0, 1.8); pass(munch.g, far, -0.05, -1.5 * turn * (1 - ramp(t, 11.4, 11.8))); munch.walk(t * (t > 9 ? 13 : 8), 0.6 * walks)
+        size(howl.g, odd, 1.45); pass(howl.g, STOP, -0.05); howl.g.rotation.y = HILL + 0.05 * Math.sin(t * 2.4); howl.g.position.x += 0.012 * Math.sin(t * 40) * fear; howl.g.rotation.z = 0.06 * Math.sin(t * 2.4) * fear; howl.cry(fear)
+        // The friends have not heard a thing. In the end they turn round: is he coming?
+        friends.forEach((p, i) => { const f = 0.8 + i * 0.5 + 0.46 * Math.min(t, 7), look = hold(t, 10.9, 11.4, 12.8, 13.2); size(p.g, here ? out : 0, 1.7); pass(p.g, f, i ? 0.14 : -0.16, 2.9 * look); p.walk(t * 8 + i, t < 7 ? 0.6 : 0); p.armR.rotation.z = (2.4 + 0.3 * Math.sin(t * 12)) * hold(t, 11.2, 11.5, 12.6, 12.9) * (i ? 0 : 1) })
+        glowSea.opacity = 0.6 * red; tide.visible = red > 0.01; blood.mesh.visible = red > 0.01
+        if (red > 0.01) blood.lay((u, v, to) => { const a = -0.05 + (0.5 - u) * 2.7, d = rim(a), up = Math.max(0, (t < 8 ? ramp(red * 1.5 - 0.5 * Math.abs(u - 0.5), 0, 1) : red) * 0.72 * v + 0.05 * sway(u, v, t) * Math.min(1, v * 5) * (0.4 + 0.6 * red) * red); to.set(perch.x + Math.sin(a) * d, -0.7 + (d * up) * 1.25, perch.z + Math.cos(a) * d) })
+        lens.position.copy(perch).add({ x: 0, y: lerp(0.7, 0.8, ramp(t, 3, 6)), z: 0 })
       },
-      focus: 0.29, look: [0, 2.7, 0],
+      // First from the town, like everybody else. Then from the hill, as in the painting: the path, the fence, the bay.
+      walk: [[0, -30, 24, 0.62], [2.6, -30, 24, 0.62], [5.7, -172, 18, 0.4], [14, -172, 18, 0.4]],
+      focus: 0.29, look: lens, photo: 8,
     })
 
     // ---------- the carvings, and the sea that used to reach them ----------

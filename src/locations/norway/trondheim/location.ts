@@ -133,11 +133,11 @@ The best known prisoner was Peder Griffenfeld. He had been the most powerful man
     dora: {
       name: 'Dora, the submarine bunker',
       icon: '🎳',
-      fact: 'Dora was built as a German submarine bunker [during the war](war), with room for 16 boats. Today it stores archives and library books, and has housed a bowling alley.',
-      more: `From Norway the submarines could reach the convoys that carried supplies across the Atlantic and to the Soviet Union. The roof is 3.5 metres of concrete and steel. Much of the hard work was done by prisoners of war.
+      fact: 'Dora was built as a German submarine bunker [during the war](war), with five docks and room for seven boats. Today it stores archives and library books, and has housed a bowling alley.',
+      more: `From Norway the submarines could reach the convoys that carried supplies across the Atlantic and to the Soviet Union. How many the bunker could hold depends on whom you ask: the big Norwegian encyclopedia says seven, others say as many as 16. The roof is 3.5 metres of concrete and steel. Much of the hard work was done by prisoners of war.
 
 After 1945 people wanted it gone, but it was simply too solid. Thick walls that keep an even temperature turned out to be just right for old paper.`,
-      source: 'https://en.wikipedia.org/wiki/Dora_1',
+      source: 'https://snl.no/Dora_I_og_II',
     },
     nidaros: {
       name: 'Nidaros Cathedral',

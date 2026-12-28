@@ -40,6 +40,9 @@ export default defineScene(place, {
     const spot = (g: T.Object3D, x = 0, y = 0, z = 0) => g.localToWorld(new T.Vector3(x, y, z))
     const size = (g: T.Object3D, k: number) => { g.visible = k > 0.01; g.scale.setScalar(Math.max(0.01, k)) }
 
+    /** Moves the point the camera looks at from stop to stop. The last stop is the first one again: after a show the camera stays, and nothing may jump. */
+    const pan = (o: T.Object3D, t: number, stops: [at: number, x: number, y: number, z: number][]) => { const i = stops.findIndex(([at]) => at > t), [b, ...q] = stops[i < 0 ? stops.length - 1 : i], [a, ...p] = stops[i < 1 ? (i < 0 ? stops.length - 1 : 0) : i - 1], k = ramp(t, a, Math.max(b, a + 0.01)); o.position.set(lerp(p[0], q[0], k), lerp(p[1], q[1], k), lerp(p[2], q[2], k)) }
+
     // ---------- the high plateau ----------
     const rimAt = (a: number): P2 => [Math.cos(a) * (R - 0.12), Math.sin(a) * (R - 0.12)]
     // The gorge of Vøringsfossen is built looking south (+z) around (4.9, -5), then turned to where it really is, at the
@@ -160,11 +163,12 @@ export default defineScene(place, {
     const slots: P2[] = [[-0.62, -0.42], [-0.85, 0.05], [-1.2, 0.42], [-1.62, 0.7]]
     const snapper = doll(kit, root, '#3f8f7a', { hair: '#2b2024' }); snapper.position.set(6.2, TOP, 7.9); snapper.rotation.y = -1.2; snapper.scale.setScalar(1.1)
     kit.box(snapper, '#23232b', 0.09, 0.06, 0.05, 0, 0.4, 0.14)
+    const chart = kit.live(out); chart.scale.setScalar(1.7); kit.box(chart, '#fff6df', 0.2, 0.01, 0.15); kit.box(chart, '#d8573c', 0.12, 0.014, 0.02, 0, 0, 0.02); kit.box(chart, '#6fa3c4', 0.05, 0.014, 0.09, -0.04)
     const TIP = 2.45
     const snaps = [1, 3.4, 5.8, 8.2]
     act('trolltunga', out, {
       seconds: 11,
-      cues: snaps.map((s): Cue => [s, () => { sound.note(96, { dur: 0.05, voice: 'wood', vol: 0.12 }); sound.hiss({ from: 5000, to: 3000, dur: 0.08, vol: 0.1 }); sparks.burst(spot(snapper, 0, 0.45, 0.2), { n: 12, colors: ['#ffffff'], speed: 0.8, up: 0.5, gravity: 0, life: 0.3, size: 0.07 }) }]).concat([[7.3, () => sound.glide(700, 420, { dur: 0.7, vol: 0.05 })]]),
+      cues: snaps.map((s): Cue => [s, () => { sound.note(96, { dur: 0.05, voice: 'wood', vol: 0.12 }); sound.hiss({ from: 5000, to: 3000, dur: 0.08, vol: 0.1 }); sparks.burst(spot(snapper, 0, 0.45, 0.2), { n: 12, colors: ['#ffffff'], speed: 0.8, up: 0.5, gravity: 0, life: 0.3, size: 0.07 }) }]).concat([[7.3, () => sound.glide(700, 420, { dur: 0.7, vol: 0.05 })], [8.5, () => sound.glide(900, 240, { dur: 1.7, vol: 0.04 })]]),
       play(t) {
         hikers.forEach(({ g, arms }, i) => {
           const at = snaps[i], [sx, sz] = slots[i]
@@ -181,11 +185,14 @@ export default defineScene(place, {
             const flat = k > 0 ? ramp(t, 7.1, 7.5) : 0
             g.rotation.set(0, Math.PI / 2, 0)
             g.rotation.x = 0
-            if (flat && t < 9.75) { g.rotation.z = -1.45 * flat * (1 - ramp(t, 9.4, 9.7)); g.rotation.y = 0; g.position.y += 0.09 * flat; g.position.x = lerp(sx, TIP - 0.55, k) + 0.02 * Math.sin(t * 40) * flat }
+            if (flat && t < 9.75) { g.rotation.z = -1.45 * flat * (1 - ramp(t, 9.4, 9.7)); g.rotation.y = 0; g.position.y += 0.09 * flat; g.position.x = lerp(sx, TIP - 0.3, k) + 0.02 * Math.sin(t * 40) * flat }
           }
         })
+        // There goes the map. It has 700 metres to fall.
+        const fall = part(t, 8.3, 10.3); chart.visible = fall > 0 && fall < 1; chart.position.set(TIP + 0.12 + 0.16 * Math.sin(fall * 13), 0.05 - 2.2 * fall ** 1.4, 0.12 * Math.cos(fall * 9)); chart.rotation.set(0.7 * Math.sin(fall * 13), fall * 4, 0.6 * Math.cos(fall * 13))
       },
-      focus: 0.28, look: [-0.5, 0.2, 0.3],
+      // First the queue and the poses. Then from the side, where there is nothing under the stone.
+      focus: 0.28, look: [1, -0.6, 0], walk: [[0, 34, 24, 0.8], [3, 34, 24, 0.8], [6.4, 64, 14, 0.64], [11, 70, 13, 0.62]], photo: 6,
     })
 
     // ---------- Vøringsfossen and the staircase bridge ----------
@@ -200,12 +207,13 @@ export default defineScene(place, {
     for (let i = 0; i <= steps; i++) { const v = stair(i / steps); kit.box(gorge, '#c9ced3', 0.18, 0.05, 0.42, v.x, v.y - 0.05, v.z); if (i % 3 === 0) for (const s of [-1, 1]) kit.rod(gorge, '#4a5058', [v.x, v.y, v.z + s * 0.2], [v.x, v.y + 0.26, v.z + s * 0.2], 0.012) }
     for (const s of [-1, 1]) { kit.rod(gorge, '#4a5058', [from.x, from.y + 0.26, from.z + s * 0.2], [to.x, to.y + 0.26, to.z + s * 0.2], 0.015); kit.rod(gorge, '#5a6068', [from.x, from.y - 0.08, from.z + s * 0.17], [to.x, to.y - 0.08, to.z + s * 0.17], 0.035) }
     const walkers = kit.live(gorge), climbers = ['#e9b23b', '#d8573c', '#3b7ea1', '#6a4c93'].map((c, i) => { const g = doll(kit, walkers, c, { pack: i % 2 ? '#3c7a5a' : undefined, hair: ['#2b2024', '#e0b04a', '#6d4630', '#a5532f'][i] }); g.scale.setScalar(1.15); return { g, arms: i === 2 ? [-1, 1].map((s) => limb(kit, g, c, s)) : [] } })
-    const ninetynine = kit.live(gorge, 7.1, TOP + 2.05, -4.85); ninetynine.rotation.y = 0.6; kit.sign(ninetynine, '99!', 0.42, 0, 0, 0.02); kit.rod(ninetynine, '#6d4c39', [0, -1.1, 0], [0, 0, 0], 0.02)
+    const ninetynine = kit.live(gorge, 7.1, TOP + 2.05, -4.85); ninetynine.rotation.y = -0.2; kit.sign(ninetynine, '99!', 0.42, 0, 0, 0.02); kit.rod(ninetynine, '#6d4c39', [0, -1.1, 0], [0, 0, 0], 0.02)
     const mist = (n = 6) => sparks.burst(spot(gorge, VX, G + 0.15, VZ + 1.15), { n, colors: ['#ffffff', '#e3f4fa'], speed: 0.7, up: 1.3, gravity: 1, life: 1.2, size: 0.09, spread: 0.25 })
     let spray = 0
+    const down = kit.live(walkers)
     act('voringsfossen', walkers, {
-      seconds: 9,
-      cues: [...Array.from({ length: 16 }, (_, i): Cue => [0.4 + i * 0.27, () => sound.note(60 + i, { dur: 0.1, voice: 'wood', vol: 0.07 })]), [0.2, () => { sound.hiss({ from: 700, to: 300, dur: 6, vol: 0.1 }); mist(20) }], [3, () => { sound.glide(900, 500, { dur: 0.6, vol: 0.06 }); mist(20) }], [5.6, () => sound.tune('72:.5 76:.5 79', { bpm: 240, voice: 'glass' })]],
+      seconds: 10,
+      cues: [...Array.from({ length: 16 }, (_, i): Cue => [0.4 + i * 0.27, () => sound.note(60 + i, { dur: 0.1, voice: 'wood', vol: 0.07 })]), [0.2, () => { sound.hiss({ from: 700, to: 300, dur: 6, vol: 0.1 }); mist(20) }], [3, () => { sound.glide(900, 500, { dur: 0.6, vol: 0.06 }); mist(20) }], [7.6, () => sound.tune('72:.5 76:.5 79', { bpm: 240, voice: 'glass' })]],
       play(t) {
         climbers.forEach(({ g, arms }, i) => {
           // Everybody climbs. Number three makes the mistake of looking down, half way.
@@ -221,12 +229,14 @@ export default defineScene(place, {
           const fear = stuck ? hold(t, 3, 3.3, 6.3, 6.6) : 0
           g.rotation.z = fear * 0.07 * Math.sin(t * 45)
           arms.forEach((a) => (a.rotation.x = -2.2 * fear))
-          g.visible = t > 0 && t < 8.6
-          const s = 1.15 * (1 - ramp(t, 8.1, 8.6)); g.scale.setScalar(Math.max(0.01, t > 0 ? s * pop(part(t, 0, 0.3)) : 1.15))
+          g.visible = t > 0 && t < 9.7
+          const s = 1.15 * (1 - ramp(t, 9.2, 9.7)); g.scale.setScalar(Math.max(0.01, t > 0 ? s * pop(part(t, 0, 0.3)) : 1.15))
         })
-        size(ninetynine, pop(part(t, 5.4, 5.8)) * (1 - ramp(t, 8, 8.4)))
+        size(ninetynine, pop(part(t, 7.4, 7.8)) * (1 - ramp(t, 9.2, 9.6)))
+        pan(down, t, [[0, VX, 1.6, -5], [2.5, VX, 1.6, -5], [4.2, VX, 3.3, -4.5], [6.6, VX, 3.3, -4.5], [8.4, VX, 1.6, -5]])
       },
-      focus: 0.31, look: [VX, 2.6, -5],
+      // The whole drop from the valley. Then what number three sees.
+      focus: 0.31, look: down, walk: [[0, -52, 15, 0.9], [2.5, -52, 15, 0.9], [4.2, -50, 70, 0.55], [6.6, -50, 70, 0.55], [8.4, -52, 15, 0.88]], photo: 5,
     })
     ninetynine.visible = false
 
@@ -504,10 +514,11 @@ export default defineScene(place, {
         dough.rotation.set(k * TAU + (k === 1 ? 0.12 * (1 - over) : 0), t > 4.7 && t < 7.9 ? 0.2 * Math.sin(t * 2) : 0, 0.12 * boing(t, 4.7, 16, 3))
         pin.position.z = 0.3 + 0.1 * Math.sin(t * 14) * roll; pin.visible = t < 2.9 || t > 8.2
         arms.forEach((a, s) => { a.rotation.x = -1.35 - 0.25 * Math.sin(t * 14) * roll - 1.2 * hold(t, 2.9, 3.1, 7.8, 8.2); a.rotation.z = (s ? 1 : -1) * 0.5 * hold(t, 3, 3.2, 7.8, 8.2) })
-        cook.scale.y = 1.5 * (1 - 0.14 * hold(t, 4.65, 4.8, 7.7, 8)); cook.rotation.y = 0.25 * Math.sin(t * 5) * hold(t, 5, 5.2, 7.4, 7.8)
+        cook.scale.y = 1.5 * (1 - 0.14 * hold(t, 4.65, 4.8, 7.7, 8)); cook.rotation.y = (1.5 + 0.25 * Math.sin(t * 5)) * hold(t, 4.8, 5.3, 7.4, 7.8)
         const b = part(t, 5.2, 5.9); butter.visible = t > 5.2 && t < 7.9; butter.position.set(0, lerp(2.4, 0.8, b * b), 0.05)
       },
-      focus: 0.26, look: [0, 0.8, 0.2], photo: 3.75,
+      // The pattern from above, and then who is underneath.
+      focus: 0.26, look: [0, -0.05, 0.2], walk: [[0, 32, 42, 0.55], [2.7, 32, 42, 0.55], [4.9, 114, 17, 0.52]], photo: 3.75,
     })
 
     // ---------- the fiddle ----------
@@ -653,7 +664,7 @@ export default defineScene(place, {
         damp.rotation.z = 0.12 * hold(t, 5.2, 5.6, 6.1, 6.3)
         wave.forEach((w, i) => (w.rotation.z = (i ? 1 : -1) * 2.4 * hold(t, 5.3, 5.6, 8, 8.4)))
       },
-      focus: 0.24, look: [0, 0.8, 0.2], photo: 4.2,
+      focus: 0.24, look: [0, 0.2, 0.2], walk: [[0, 50, 26, 0.68]], photo: 4.2,
     })
 
     // ---------- Låtefoss: two falls and a car wash ----------
@@ -756,7 +767,7 @@ export default defineScene(place, {
 
     // ---------- air ----------
     const clouds = [[-10, 6.6, -11, 1.1], [7, 7.4, -14, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), gulls = [0, 1].map((i) => kit.gull(root, 0, 3, 0, 1.2 + i * 0.1))
-    for (const [x, z] of [[1.7, 2.4], [-2.1, -4.6], [0.75, 8.35], [-0.65, 12.65], [-12.05, -4.75], [-8.9, 11.6], [4.7, -13.6]]) kit.lamp(root, x, z, G)
+    for (const [x, z] of [[1.7, 2.4], [-3.5, -4.55], [0.75, 8.35], [-0.65, 12.65], [-11.45, -5.2], [-8.9, 11.6], [4.7, -13.6]]) kit.lamp(root, x, z, G)
     every((t, dt) => {
       clouds.forEach((c, i) => (c.position.x = [-9, 7][i] + 1.5 * Math.sin(t * 0.05 + i * 2)))
       gulls.forEach((g, i) => { const a = t * 0.3 + i * 2.6, r = 2.4 + i * 0.7; g.position.set(0.4 + Math.cos(a) * r, 2.6 + i * 0.5 + 0.2 * Math.sin(t), -7 + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2; g.flap(t * 6 + i) })

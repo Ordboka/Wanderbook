@@ -50,6 +50,8 @@ export default defineScene(place, {
   sky: { day: ['#6fa6d3', '#fbe6c6'], night: ['#080d28', '#28406b'] },
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     const snow = '#e9f0f7', steel = '#4a5364'
+    /** Moves the point the camera looks at from stop to stop. The last stop is the first one again: after a show the camera stays, and nothing may jump. */
+    const pan = (o: T.Object3D, t: number, stops: [at: number, x: number, y: number, z: number][]) => { const i = stops.findIndex(([at]) => at > t), [b, ...q] = stops[i < 0 ? stops.length - 1 : i], [a, ...p] = stops[i < 1 ? (i < 0 ? stops.length - 1 : 0) : i - 1], k = ramp(t, a, Math.max(b, a + 0.01)); o.position.set(lerp(p[0], q[0], k), lerp(p[1], q[1], k), lerp(p[2], q[2], k)) }
     kit.island(root, { r: R, top: '#c9d8ea', soil: '#6d7382', rock: '#5c6272' })
 
     // ---------- the valley: cold and blue below, warm and gold above ----------
@@ -228,7 +230,7 @@ export default defineScene(place, {
     const lamps = Array.from({ length: 9 }, (_, i) => { const [x, z] = vm(((i + 0.5) / 9 - 0.5) * 3, 0.52), g = kit.live(power, x, FY + 0.15, z); g.rotation.y = FACING; if (i > 1 && i < 7) for (const y of [0.05, 0.75]) kit.box(g, kit.lit('#ffd75e'), 0.2, 0.46, 0.05, 0, y, 0); return g })
     const oven = kit.live(power, FX, 0, FZ + 0.55); for (const x of [-0.64, -0.21, 0.21, 0.64]) for (const y of [0.08, 0.5]) kit.box(oven, kit.lit('#9fe3ff'), 0.24, 0.27, 0.05, x, y, 0)
     const sack = (p: T.Object3D, s = 1) => { const g = kit.live(p); kit.ball(g, '#e6d3a4', 0.2 * s, 0, 0.17 * s, 0, 0.2 * s, 0.14 * s); kit.ball(g, '#c9b07a', 0.07 * s, 0, 0.39 * s, 0); kit.box(g, '#3f8a4a', 0.2 * s, 0.13 * s, 0.02, 0, 0.12 * s, 0.135 * s); return g }
-    const sacks = [0, 1, 2].map(() => sack(power, 1.25))
+    const sacks = [0, 1, 2].map(() => sack(power, 1.25)), follow = kit.live(power)
     act('vemork', power, {
       seconds: 10,
       cues: [[0.2, () => sound.hiss({ from: 700, to: 900, dur: 1.6, vol: 0.2 })], [1.4, () => sound.glide(900, 160, { dur: 1.4, vol: 0.09 })], [2.6, () => sound.glide(50, 130, { dur: 2, type: 'sawtooth', vol: 0.07 })], ...[4.1, 4.5, 4.9, 5.3].map((s, i): [number, () => void] => [s, () => sound.note(84 + i * 2, { voice: 'glass', dur: 0.15 })]), [5.4, () => { sound.hiss({ from: 3000, to: 1500, dur: 0.5, vol: 0.18 }); sparks.burst([FX, 1.4, FZ + 0.6], { n: 40, colors: ['#9fe3ff', '#ffffff', '#ffe25a'], up: 2, speed: 2 }) }], ...[6.2, 6.7, 7.2].map((s, i): [number, () => void] => [s, () => sound.note(52 + i * 5, { voice: 'wood', vol: 0.16 })])],
@@ -240,8 +242,10 @@ export default defineScene(place, {
         pulses.forEach(({ g, at }) => { const k = part(t, at, at + 1.3); g.visible = k > 0 && k < 1; const a = k < 0.5 ? 0 : 1, f = (k * 2) % 1; g.position.lerpVectors(wire[a], wire[a + 1], f); g.position.y -= 0.1 + 0.6 * f * (1 - f) })
         oven.visible = t > 5.4 && t < 8.6 && dice(Math.floor(t * 14), 2) > 0.25
         sacks.forEach((g, i) => { const a = 6 + i * 0.5, k = part(t, a, a + 0.8); g.visible = k > 0; g.position.set(lerp(FX - 0.35, FX - 0.75 + i * 0.55, k), 0.7 * hop(t, a, a + 0.55), lerp(FZ + 0.5, FZ + 1.15, k)); g.scale.setScalar(Math.max(0.01, 1 - ramp(t, 9.4, 9.9))); g.rotation.z = 0.2 * boing(t, a + 0.6) })
+        pan(follow, t, [[0, -2.2, 2, -6], [0.4, -2.2, 2, -6], [1.5, -0.6, 3.6, -10.6], [2.6, -2.4, 3.2, -10], [4.2, -2.6, 2.3, -9], [6, FX + 0.3, 0.5, FZ + 0.2], [7.8, FX + 0.3, 0.5, FZ + 0.2], [9.4, -2.2, 2, -6]])
       },
-      focus: 0.36, look: [-2.6, 2, -6.2],
+      // Along with the water: from the fall into the pipes, through the station, over the wires, to the factory.
+      focus: 0.36, look: follow, walk: [[0, 14, 26, 0.85], [0.4, 14, 26, 0.85], [1.5, 14, 22, 0.55], [4.2, 14, 22, 0.5], [6, 16, 26, 0.45], [7.8, 16, 26, 0.45], [9.4, 14, 26, 0.85]], photo: 5.6,
     })
 
     // ---------- the saboteurs, by night ----------
@@ -313,6 +317,7 @@ export default defineScene(place, {
     const ribs = shaft.slice(1).map((b, i) => { const a = shaft[i], g = kit.live(rail, ...a.clone().lerp(b, 0.5).toArray()); g.lookAt(b); const l = a.distanceTo(b) + 0.03; kit.box(g, '#252936', 0.62, 0.1, l, 0, -0.05, 0); for (const s of [-1, 1]) kit.box(g, '#d9dde6', 0.035, 0.05, l, s * 0.13, 0.05, 0); if (i % 3 === 1) for (const s of [-1, 1]) kit.ball(g, kit.lit('#ffd75e'), 0.055, s * 0.29, 0.07, 0); return g })
     const train = kit.live(rail); for (const z of [-0.28, 0.28]) { kit.box(train, '#e2b04a', 0.36, 0.34, 0.5, 0, 0.1, z); kit.box(train, '#5d7a58', 0.38, 0.12, 0.51, 0, 0.08, z); kit.box(train, snow, 0.32, 0.05, 0.46, 0, 0.44, z) }
     const dish = kit.live(rail, summit.x + 0.1, summit.y - 0.1, summit.z + 0.1); kit.rod(dish, steel, [0, 0, 0], [0, 0.5, 0], 0.05); { const g = kit.group(dish, 0, 0.7, 0); g.rotation.x = 1.2; kit.lathe(g, '#f2efe8', [[0, 0], [0.25, 0.05], [0.45, 0.2], [0.43, 0.21], [0, 0.04]]); kit.rod(g, steel, [0, 0, 0], [0, 0.35, 0], 0.025); kit.ball(g, '#c8372d', 0.06, 0, 0.37, 0) }
+    const upward = kit.live(rail) // follows the train up, and stops at the radio on the summit
     secret('railway', rail, {
       seconds: 9,
       cues: [[0.3, () => sound.glide(320, 140, { dur: 0.7, type: 'sawtooth', vol: 0.05 })], [1.2, () => sound.hiss({ from: 300, to: 900, dur: 1.2, vol: 0.1 })], ...Array.from({ length: 11 }, (_, i): [number, () => void] => [2.6 + i * 0.3, () => sound.note(48 + (i % 2) * 3, { voice: 'wood', dur: 0.08, vol: 0.12 })]), ...[6.4, 6.6, 6.8, 7.2, 7.4].map((s, i): [number, () => void] => [s, () => sound.note(i % 3 ? 88 : 93, { voice: 'glass', dur: 0.08, vol: 0.08 })])],
@@ -321,9 +326,10 @@ export default defineScene(place, {
         ribs.forEach((g, i) => { const s = hold(t, 1.1 + i * 0.05, 1.35 + i * 0.05, 8 + (23 - i) * 0.02, 8.3 + (23 - i) * 0.02); g.visible = s > 0.01; g.scale.set(Math.max(0.01, s), 1, 1) })
         const k = ramp(t, 2.5, 6) * 23.99, i = Math.floor(k); train.visible = t > 2.3 && t < 8.2; train.position.lerpVectors(shaft[i], shaft[i + 1], k - i); train.up.set(0, 1, 0); train.lookAt(shaft[i + 1])
         train.scale.setScalar(Math.max(0.01, 1.15 * hold(t, 2.3, 2.6, 7.9, 8.2)))
-        const s = hold(t, 6, 6.35, 8.2, 8.6); dish.visible = s > 0.01; dish.scale.setScalar(Math.max(0.01, 1.3 * pop(s))); dish.rotation.y = 0.6 * Math.sin(Math.max(0, t - 6.3) * 2)
+        const s = hold(t, 6, 6.35, 8.2, 8.6); dish.visible = s > 0.01; dish.scale.setScalar(Math.max(0.01, 1.7 * pop(s))); dish.rotation.y = 0.6 * Math.sin(Math.max(0, t - 6.3) * 2)
+        const up = ramp(t, 3, 6.2); upward.position.set(lerp(GX + 1.3, summit.x + 0.4, up), lerp(6.1, summit.y - 0.7, up), lerp(GZ + 3, summit.z + 0.5, up))
       },
-      focus: 0.43, look: [GX + 1.3, 6.1, GZ + 3], photo: 4.6,
+      focus: 0.43, look: upward, photo: 4.6,
     })
 
     // ---------- ice climbing ----------
@@ -577,6 +583,7 @@ export default defineScene(place, {
     const lanterns = [mari, oystein].map((p) => { const g = kit.live(p.armL, -0.03, -0.24, 0.03); kit.box(g, kit.lit('#ffd27a'), 0.07, 0.1, 0.07); kit.halo(g, '#ffc766', 1.1, 0, 0.05, 0, { always: true, strength: 0.7 }); return g })
     const heart = kit.live(tryst, (spotM.x + spotO.x) / 2, spotM.y + 1.35, spotM.z); for (const q of [-1, 1]) { kit.ball(heart, kit.lit('#ff6a7a'), 0.13, q * 0.09, 0.08, 0, 0.13, 0.07); kit.rod(heart, kit.lit('#ff6a7a'), [q * 0.12, 0.03, 0], [0, -0.17, 0], 0.075) }
     const spray = [0, 1, 2, 3, 4].map((i) => kit.cloud(tryst, FALL + (i - 2) * 0.6, 3, -12.3, 0.6, i % 2 ? '#dfeaf2' : '#c5d5e4')), souls = [0, 1].map((i) => { const g = kit.live(tryst); kit.ball(g, kit.lit(i ? '#ffe9b8' : '#ffd27a'), 0.09); kit.halo(g, '#ffd9a0', 1.6, 0, 0, 0, { always: true, strength: 0.7 }); return g })
+    const gaze = kit.live(tryst)
     act('fossen', tryst, {
       seconds: 12, solo: true, // Vemork takes the water away
       cues: [[0.3, () => sound.hiss({ from: 600, to: 800, dur: 3, vol: 0.09 })], [1.2, () => sound.tune('64:1 67:1 71:1 69:2', { bpm: 130, voice: 'glass', vol: 0.08 })], [3.1, () => sound.tune('72:.5 76:1', { bpm: 200, voice: 'glass', vol: 0.09 })], [5.3, () => { sound.hiss({ from: 300, to: 1300, dur: 2.2, vol: 0.2 }); sound.note(33, { voice: 'organ', dur: 2, vol: 0.09 }) }], [8.6, () => sound.tune('64:1 67:1 71:1 76:3', { bpm: 110, voice: 'glass', vol: 0.08 })]],
@@ -591,8 +598,10 @@ export default defineScene(place, {
         lanterns.forEach((g) => (g.visible = here)); const love = hold(t, 3, 3.4, 5, 5.5); heart.visible = love > 0.02; heart.scale.setScalar(Math.max(0.01, 1.2 * pop(love))); heart.position.y = spotM.y + 1.35 + 0.05 * Math.sin(t * 5)
         spray.forEach((c, i) => { c.visible = storm > 0.02; c.scale.setScalar(Math.max(0.01, storm * (1 + 0.15 * Math.sin(t * 3 + i)))); c.position.set(FALL + (i - 2) * 0.65 + 0.3 * Math.sin(t * 2 + i), 4.6 + 0.35 * Math.sin(i * 2), -12.4) })
         const up2 = ramp(t, 7.4, 11), glow = hold(t, 7.4, 8.2, 11, 11.8); souls.forEach((g, i) => { g.visible = glow > 0.02; g.scale.setScalar(Math.max(0.01, glow * 1.3)); const a = t * 1.3 + i * Math.PI; g.position.set(FALL + 0.45 * Math.cos(a), lerp(1.2, 5.6, up2), -11.7 - 1.1 * up2 + 0.3 * Math.sin(a)) })
+        pan(gaze, t, [[0, FALL, 2.7, -12], [0.5, FALL, 2.7, -12], [2.5, spotM.x - 0.25, spotM.y + 0.6, spotM.z], [4.9, spotM.x - 0.25, spotM.y + 0.6, spotM.z], [6.8, FALL, 2.7, -12]])
       },
-      focus: 0.34, look: [1.1, 3.9, -12],
+      // Close to the two of them, and back when the storm comes: now it is only the fall, all of it, and the lights.
+      focus: 0.34, look: gaze, walk: [[0, -2, 17, 0.75], [0.5, -2, 17, 0.75], [2.5, -2, 12, 0.42], [4.9, -2, 12, 0.42], [6.8, -3, 15, 0.72], [12, -7, 13, 0.68]], photo: 4,
     })
 
     // ---------- the leap from the bridge ----------
@@ -625,6 +634,7 @@ export default defineScene(place, {
       kit.rod(p.armR, '#8a5a36', [0.03, -0.14, 0], [0.03, -0.14, 0.26], 0.018); const f = kit.live(p.armR, 0.03, -0.14, 0.28); f.rotation.x = Math.PI / 2
       return { p, k, f: fire(kit, f, 0, 0, 0, 0.32, 0.6) }
     })
+    const torch = kit.live(hearth)
     secret('flame', hearth, {
       seconds: 10.5,
       cues: [[0.3, () => sound.hiss({ from: 500, to: 1200, dur: 0.9, vol: 0.12 })], ...[1.4, 3.1, 4.8, 6.5].map((s, i): [number, () => void] => [s, () => { sound.hiss({ from: 2600, to: 1400, dur: 1.2, vol: 0.08 }); sound.note(60 + [0, 4, 7, 12][i], { voice: 'brass', dur: 0.5, vol: 0.08 }) }]), [8.3, () => { sound.tune('60 64 67 72:3', { bpm: 210, voice: 'brass', vol: 0.09 }); sparks.burst(run.getPointAt(0.95).add(v3(0, 1, 0)), { n: 34, colors: ['#ffd24a', '#ff8a2a', '#ffffff'], up: 2.4 }) }]],
@@ -639,9 +649,11 @@ export default defineScene(place, {
           const has = t > (i ? s - 0.1 : 0.7) && t < (i < 4 ? s + 1.65 : 9.6), all = t > 8.2 && t < 9.6
           p.armR.rotation.x = has || all ? -2.3 : -0.5; p.armL.rotation.z = all ? -2.4 : 0; f.grow(has || all ? 1 : 0, t)
         })
+        torch.position.set(-6.1, 2.5, -3.6).lerp(run.getPointAt(0.95 * part(t, 1.6, 7.6)).add(v3(0, 0.1, 0)), hold(t, 0.4, 1.7, 7.4, 8.6))
       },
       idle(t) { ember.visible = true; ember.scale.setScalar(1 + 0.06 * Math.sin(t * 9)); flames[0].p.armR.rotation.x = -0.5 },
-      focus: 0.27, look: [-6.4, 3.6, -4], photo: 5.4,
+      // The camera goes down the hill with the fire, and sees all five at the end.
+      focus: 0.27, look: torch, walk: [[0, 22, 31, 0.95], [0.4, 22, 31, 0.95], [1.7, 22, 26, 0.55], [7.4, 22, 28, 0.55], [8.6, 22, 31, 0.95]], photo: 5.4,
     })
 
     // ---------- up on Hardangervidda ----------

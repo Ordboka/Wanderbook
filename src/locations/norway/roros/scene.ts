@@ -77,7 +77,7 @@ export default defineScene(place, {
     ;[-4.3, -2.7, -1.1, 0.5, 2.1, 3.7, 5.3, 6.9, 8.5].forEach((z, i) => home(town, paint[(i * 5 + 6) % 8], 7.45, z, { w: 0.85, h: 0.62 }))
     ;[-0.2, 1.7, 3.6, 6.6].forEach((z, i) => home(town, paint[(i * 3 + 6) % 8], -4.7, z, { w: 0.85, h: 0.7 }))
     // Grey barns round the back yards.
-    for (const [x, z] of [[-3.15, 2.2], [-3.2, 8.4], [2.85, -3.4], [2.9, 0.8], [2.85, 3.9], [2.9, 7], [8.8, 1.3], [8.75, 6]]) kit.house(town, '#77706a', x, z, { w: 0.6, d: 0.95, h: 0.45, roof: DRIFT, chimney: false, door: false, trim: '#77706a' })
+    for (const [x, z] of [[-3.15, 2.8], [-3.2, 8.4], [2.85, -3.4], [2.9, 0.8], [2.85, 3.9], [2.9, 7], [8.8, 1.3], [8.75, 6]]) kit.house(town, '#77706a', x, z, { w: 0.6, d: 0.95, h: 0.45, roof: DRIFT, chimney: false, door: false, trim: '#77706a' })
     // Sleggveien and Flanderborg: the small cottages below the slag.
     for (const [x, z, t] of [[11, 3.65, 0.7], [10.05, 4.9, 0.65], [9.1, 6.15, 0.6], [9.1, 3.25, 0.75], [7.95, 4.5, 0.8]]) kit.house(root, ['#6e5545', '#7a4b33', '#5d4a3f'][Math.round(x) % 3], x, z, { w: 0.62, d: 0.75, h: 0.42, roof: DRIFT, turn: t })
     // Hay barns out on the fields, because every yard in town had a cow to feed.
@@ -410,32 +410,57 @@ export default defineScene(place, {
     const leaves = [-1, 1].map((s) => { const g = kit.live(yard, 0.05, 0.03, s * 0.28); kit.box(g, '#5f8a64', 0.05, 0.68, 0.27, 0, 0, -s * 0.135); for (const y of [0.12, 0.5]) kit.box(g, '#f3efe2', 0.06, 0.04, 0.27, 0, y, -s * 0.135); return g })
     const nose = kit.live(yard, 0.06, 0.42, 0)
     kit.box(nose, '#8a4a30', 0.14, 0.17, 0.18, 0.02, 0, 0); kit.box(nose, '#f0c4b4', 0.06, 0.1, 0.19, 0.1, 0, 0); for (const s of [-1, 1]) { kit.ball(nose, '#1f1a22', 0.018, 0.08, 0.13, s * 0.07); kit.rod(nose, '#efe3c8', [0.02, 0.16, s * 0.06], [0.04, 0.25, s * 0.11], 0.015) }
+    // Behind the fronts: hay, wood, a pig sty and a cowshed.
+    const farm = kit.group(town, -1.18, 0, 1.75), straw = '#d9b65c'
+    kit.area(farm, '#c9b48c', [[-2.5, -1.75], [-1.1, -1.75], [-0.98, 0], [-1.05, 2.4], [-1.2, 3.6], [-2.5, 3.6], [-2.45, 1]], { y: 0.004, h: 0.025 })
+    kit.box(farm, '#4a3328', 0.03, 0.36, 0.3, -2.28, 0, 0.88); kit.box(farm, '#a53a2a', 0.03, 0.36, 0.28, -2.32, 0, 1.22).rotation.y = 0.5
+    kit.ball(farm, straw, 0.42, -1.45, 0.02, 3.0, 0.44, 0.36); kit.ball(farm, '#e6c878', 0.26, -1.7, 0.02, 3.25, 0.26); kit.ball(farm, straw, 0.24, -1.4, 0.02, -1.72, 0.2)
+    for (const [x, z, w, d] of [[-2.15, 2.05, 0.75, 0.04], [-2.52, 2.4, 0.04, 0.74], [-1.79, 2.4, 0.04, 0.74], [-2.15, 2.77, 0.75, 0.04]]) for (const y of [0.1, 0.22]) kit.box(farm, '#8a6a4c', w, 0.05, d, x, y, z)
+    kit.box(farm, '#6b4c36', 0.4, 0.1, 0.13, -2.2, 0, 2.2)
     const herd = kit.live(yard)
     const beasts = [cow(kit, herd, '#8a4a30', '#6e3823', 0.95), cow(kit, herd, '#f4f0e6', '#2b2628', 0.95), cow(kit, herd, '#b9b2a8', '#f4f0e6', 0.9)]
     const pig = kit.live(herd); pig.scale.setScalar(1.2); kit.ball(pig, '#f0a7a0', 0.2, 0, 0.2, 0, 0.14, 0.13); kit.ball(pig, '#f0a7a0', 0.1, 0.2, 0.23, 0); kit.disk(pig, '#d9827c', 0.045, 0.04, 0.32, 0.22, 0).rotation.z = Math.PI / 2; for (const s of [-1, 1]) { kit.cone(pig, '#e08f88', 0.035, 0.07, 0.17, 0.3, s * 0.06, 5); for (const u of [-0.1, 0.1]) kit.box(pig, '#e08f88', 0.05, 0.1, 0.05, u, 0, s * 0.07) }
     const hens = [0, 1, 2].map((i) => { const g = kit.live(herd); kit.ball(g, ['#fff7ea', '#b8652e', '#fff7ea'][i], 0.1, 0, 0.13, 0, 0.09, 0.08); kit.ball(g, ['#fff7ea', '#b8652e', '#fff7ea'][i], 0.055, 0.09, 0.25, 0); kit.ball(g, '#d8322a', 0.03, 0.09, 0.31, 0); kit.cone(g, '#f0a63a', 0.02, 0.05, 0.14, 0.24, 0, 5).rotation.z = -1.57; kit.cone(g, '#6b4a35', 0.05, 0.12, -0.1, 0.16, 0, 5); return g })
     const dairymaid = kit.person(herd, 0, 0, 0, { coat: '#b8322e', hair: '#e0b04a', size: 1.35 }); kit.cone(dairymaid.g, '#3d5a78', 0.17, 0.26, 0, 0, 0); kit.disk(dairymaid.armR, '#c9ced4', 0.05, 0.1, 0.03, -0.26, 0, 0.065)
-    const parade: { g: T.Object3D; from: number; step: (t: number) => void; ahead: number }[] = [
-      ...beasts.map((g, i) => ({ g, from: 0.7 + i * 0.95, step: (t: number) => { g.trot(t * 9, 0.45); g.head.rotation.z = 0.12 * Math.sin(t * 4 + i) }, ahead: 0 })),
-      { g: pig, from: 3.6, step: (t: number) => { pig.position.y = 0.05 * Math.abs(Math.sin(t * 14)) }, ahead: 0 },
-      ...hens.map((g, i) => ({ g, from: 4.2 + i * 0.35, step: (t: number) => { g.position.y = 0.12 * Math.abs(Math.sin(t * 11 + i)) }, ahead: 0 })),
-      { g: dairymaid.g, from: 5.5, step: (t: number) => { dairymaid.walk(t * 9); dairymaid.armL.rotation.z = -2.3 + 0.4 * Math.sin(t * 10) }, ahead: Math.PI / 2 },
+    const stool = kit.live(herd, -1.78, 0, -1.2); kit.disk(stool, '#8a6a4c', 0.09, 0.04, 0, 0.13, 0); for (const a of [0, 2.1, 4.2]) kit.rod(stool, '#6b4c36', [0.05 * Math.cos(a), 0.14, 0.05 * Math.sin(a)], [0.08 * Math.cos(a), 0, 0.08 * Math.sin(a)], 0.014)
+    const pail = kit.live(herd, -1.5, 0, -1.2); kit.disk(pail, '#c9ced4', 0.07, 0.13, 0, 0, 0, 0.09); kit.disk(pail, '#ffffff', 0.075, 0.01, 0, 0.125, 0)
+    const lad = kit.person(herd, -1.95, 0, 3.15, { coat: '#4f7488', trousers: '#4a4038', hat: '#a53a2a', size: 1.2, turn: 1.7 }), fork = kit.live(lad.armR, 0.03, -0.14, 0.02); kit.rod(fork, '#8a6a4c', [0, 0.16, -0.1], [0, -0.14, 0.26], 0.013); kit.ball(fork, straw, 0.09, 0, -0.12, 0.3, 0.06)
+    /** Out through the gate, round the corner and down the street. */
+    const street = (x: number, z: number, via: P2[] = []) => new T.CatmullRomCurve3([[x, z], ...via, [-0.6, 0], [0.3, 0], [1.05, 0.25], [1.15, 1.1], [1.1, 4.4]].map(([a, b]) => new T.Vector3(a, 0, b)), false, 'centripetal')
+    /** `from` is when they leave; `turn` how they stand until then. */
+    const parade: { g: T.Object3D; from: number; way: T.CatmullRomCurve3; turn: number; ahead: number; size: number; home: (t: number) => void; step: (t: number) => void }[] = [
+      { g: beasts[2], from: 7, way: street(-1.45, 0.05), turn: 0, ahead: 0, size: 0.9, home: (t) => { beasts[2].head.rotation.z = 0.3 * hold(t, 5.4, 5.7, 6.4, 6.7) + 0.06 * Math.sin(t * 3); beasts[2].head.rotation.y = 0.5 * Math.sin(t * 1.3) }, step: (t) => { beasts[2].trot(t * 9, 0.45); beasts[2].head.rotation.set(0, 0, 0.12 * Math.sin(t * 4)) } },
+      { g: beasts[0], from: 7.8, way: street(-1.35, 2.15, [[-1.3, 0.9]]), turn: -Math.PI / 2, ahead: 0, size: 0.95, home: (t) => { beasts[0].head.rotation.z = -0.5 + 0.18 * Math.sin(t * 5) }, step: (t) => { beasts[0].trot(t * 9, 0.45); beasts[0].head.rotation.z = 0.12 * Math.sin(t * 4) } },
+      { g: beasts[1], from: 8.7, way: street(-1.3, -1.05, [[-1.15, -0.4]]), turn: Math.PI / 2, ahead: 0, size: 0.95, home: (t) => { beasts[1].head.rotation.z = -0.4 + 0.12 * Math.sin(t * 4.3) }, step: (t) => { beasts[1].trot(t * 9, 0.45); beasts[1].head.rotation.z = 0.12 * Math.sin(t * 4 + 1) } },
+      { g: pig, from: 9.4, way: street(-2.1, 2.42, [[-1.4, 1.9], [-1.25, 0.8]]), turn: 2.2, ahead: 0, size: 1.2, home: (t) => { pig.position.y = 0.02 * Math.abs(Math.sin(t * 9)) }, step: (t) => { pig.position.y = 0.05 * Math.abs(Math.sin(t * 14)) + 0.45 * hop(t, 9.4, 10) } },
+      ...hens.map((g, i) => ({ g, from: 9.9 + i * 0.3, way: street([-1.75, -1.35, -1.85][i], [-0.35, 0.65, 0.2][i]), turn: [0.4, 2.4, -1.2][i], ahead: 0, size: 1, home: (t: number) => { g.rotation.z = -0.75 * Math.max(0, Math.sin(t * 5 + i * 2)) }, step: (t: number) => { g.position.y = 0.12 * Math.abs(Math.sin(t * 11 + i)) } })),
+      { g: dairymaid.g, from: 10.3, way: street(-1.78, -1.2, [[-1.3, -0.5]]), turn: Math.PI / 2, ahead: Math.PI / 2, size: 1.35, home: (t) => { const up = ramp(t, 8.1, 8.6); dairymaid.g.position.y = -0.07 * (1 - up); dairymaid.g.rotation.x = 0; dairymaid.armL.rotation.set(-1.2 * (1 - up) + 0.35 * Math.sin(t * 9) * (1 - up), 0, 0); dairymaid.armR.rotation.set(-1.2 * (1 - up) - 0.35 * Math.sin(t * 9) * (1 - up), 0, 0) }, step: (t) => { dairymaid.walk(t * 9); dairymaid.armL.rotation.z = -2.3 + 0.4 * Math.sin(t * 10) } },
     ]
+    const eyes = kit.live(yard, 0.4, 0.4, 0.4)
     secret('cow', yard, {
-      seconds: 10.5, solo: true, // the sledges to the fair come down the same street
-      cues: [[0.1, () => moo(150)], [0.6, () => sound.glide(200, 320, { dur: 0.4, type: 'triangle', vol: 0.05 })], [1.8, () => moo(130)], [2.8, () => moo(170)], [3.9, () => { sound.glide(300, 190, { dur: 0.2, type: 'sawtooth', vol: 0.06 }); sound.glide(300, 190, { dur: 0.2, type: 'sawtooth', vol: 0.06, delay: 0.3 }) }], [4.6, () => sound.tune('81:.3 81:.3 81:.3 88:.6 81:.3 81:.3 88:.6', { bpm: 280, voice: 'wood', vol: 0.07 })], [6.5, () => sound.tune('74:.5 76:.5 79 76:.5 74', { bpm: 220, voice: 'glass', vol: 0.07 })], [9.7, () => thud(48)]],
+      seconds: 14.8, solo: true, // the sledges to the fair come down the same street
+      cues: [[0.3, () => moo(150)], [2.2, () => moo(130)], [4.4, () => sound.tune('81:.3 81:.3 81:.3 88:.6 81:.3 81:.3 88:.6', { bpm: 280, voice: 'wood', vol: 0.07 })], ...[5, 5.5, 6, 6.5, 7, 7.5].map((s): [number, () => void] => [s, () => sound.hiss({ from: 2400, to: 3400, dur: 0.16, vol: 0.04 })]), [5.5, () => moo(170)], [6.5, () => sound.glide(200, 320, { dur: 0.4, type: 'triangle', vol: 0.05 })], [8.4, () => sound.tune('74:.5 76:.5 79 76:.5 74', { bpm: 220, voice: 'glass', vol: 0.07 })], [9.4, () => { sound.glide(300, 190, { dur: 0.2, type: 'sawtooth', vol: 0.06 }); sound.glide(300, 190, { dur: 0.2, type: 'sawtooth', vol: 0.06, delay: 0.3 }) }], [11, () => moo(140)], [14.4, () => thud(48)]],
       play(t) {
-        const open = hold(t, 0.4, 0.8, 9, 9.7)
-        leaves.forEach((g, i) => (g.rotation.y = (i ? 1 : -1) * 1.75 * open + (i ? 1 : -1) * (t === 0 || t > 9.7 ? 0.35 : 0.35 * (1 - open))))
-        nose.visible = t < 0.7 || t > 9.9; nose.position.x = 0.06
-        herd.visible = t > 0
-        for (const { g, from, step, ahead } of parade) {
-          const k = part(t, from, from + 3.9)
-          g.visible = k > 0 && k < 1; follow(g, [[-0.55, 0], [1, 0], [1.1, 0.4], [1.1, 4.4]], k, ahead, 0); step(t)
+        const open = hold(t, 6.4, 6.9, 13.8, 14.4)
+        leaves.forEach((g, i) => (g.rotation.y = (i ? 1 : -1) * lerp(0.35, 1.75, open)))
+        nose.visible = t < 2.6 || t > 14.5; nose.position.x = 0.06
+        herd.visible = t > 2.1 // from the street nobody would guess
+        for (const { g, from, way, turn, ahead, size, home, step } of parade) {
+          const k = part(t, from, from + 4)
+          way.getPointAt(k, g.position); g.rotation.set(0, 0, 0)
+          const d = way.getTangentAt(Math.max(k, 0.02)), to = ahead - Math.atan2(d.z, d.x)
+          g.rotation.y = turn + Math.atan2(Math.sin(to - turn), Math.cos(to - turn)) * ramp(k, 0, 0.1)
+          seen(g, 1 - part(k, 0.96, 1), size); if (k > 0) step(t); else home(t)
         }
+        pail.visible = t < 8.5; stool.visible = t < 14.2; // she takes the milk along
+        seen(lad.g, 1 - part(t, 14, 14.4), 1.2)
+        const pitch = Math.sin(t * 3); lad.armR.rotation.x = -0.9 - 0.7 * pitch; lad.armL.rotation.x = -0.7 - 0.7 * pitch; lad.g.rotation.x = 0.12 - 0.12 * pitch
+        const over = ramp(t, 1.4, 4.4); eyes.position.set(lerp(0.4, -1.65, over), 0.4, lerp(0.4, 0.75, over))
       },
       idle(t) { nose.position.x = 0.05 + 0.05 * Math.sin(t * 1.3); nose.rotation.z = 0.08 * Math.sin(t * 2.1) },
-      focus: 0.22, look: [0.6, 0.4, 1.3], photo: 4.4,
+      // First the street, all paint and good manners. Then over the roofs into the yard.
+      walk: [[0, -10, 37, 0.85], [1.5, -10, 37, 0.85], [4.8, -157, 44, 0.8]],
+      focus: 0.22, look: eyes, photo: 6,
     })
 
     // ---------- the kicksled ----------
@@ -627,6 +652,7 @@ export default defineScene(place, {
         shelf.forEach((g, i) => { const k = part(t, 5.7 + i * 0.4, 5.9 + i * 0.4); g.visible = k > 0 && t < 9.6; g.position.y = 0.02 + i * 0.09 + 0.7 * (1 - k) })
       },
       idle(t) { boy.armR.rotation.x = -1.1 + 0.1 * Math.sin(t * 8); boy.head.rotation.x = 0.35 },
+      walk: [[0, 24, 27, 0.75]],
       focus: 0.21, look: [0.1, 0.85, 0.1], photo: 7.8,
     })
 
@@ -654,7 +680,9 @@ export default defineScene(place, {
         artist.head.rotation.z = 0.3 * doubt; artist.head.rotation.y = -0.45 * hold(t, 2.8, 3, 3.5, 3.7) - 0.5 * wave; artist.g.rotation.x = -0.12 * calm
       },
       idle(t) { artist.armR.rotation.x = -1.35 + 0.16 * Math.sin(t * 6) * Math.max(0, Math.sin(t * 0.9)) },
-      focus: 0.27, look: [1.2, 1.3, -0.1], photo: 6.6,
+      // While he paints, the church. Then round to the side he did not like: the picture without the annexe, next to the annexe.
+      walk: [[0, 0, 27], [4.8, 0, 27], [6.7, -39, 24, 0.8]],
+      focus: 0.27, look: [1.2, 1.15, -0.1], photo: 7.4,
     })
 
     // ---------- a play on the slag heaps ----------

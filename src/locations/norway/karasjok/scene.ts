@@ -148,7 +148,7 @@ export default defineScene(place, {
       kit.rod(g, '#a5694a', [0, 0, 0], [0.05, 0.95, 0], 0.045)
       for (const [bx, by, bz, br] of [[0.17, 0.72, 0.05, 0.2], [-0.14, 0.86, -0.06, 0.22], [0.06, 1.08, 0.02, 0.22]]) { kit.mesh(g, tuft, '#40705a', bx, by, bz).scale.set(br, br * 0.62, br); kit.mesh(g, tuft, '#f4f8fc', bx, by + br * 0.24, bz).scale.set(br * 0.82, br * 0.46, br * 0.82) }
     }
-    const clear: [number, number, number][] = [[-0.9, 13, 2.3], [-0.6, 15, 2.2], [12.4, 13.4, 1.6], [5.4, 14.4, 1.6], [5.5, -15.1, 1.5], [ting[0], ting[1], 4.3], [-4.9, 1, 2.4], [-11.6, 1, 2.6], [0.4, -8, 2.6], [5.4, -5.6, 2.6], [7.6, -12.2, 2.9], [3.4, -15.2, 1.3], [oldChurch[0], oldChurch[1], 3.6], [5, 12.2, 2.6], [-15.2, 3.5, 2.3], [-6.9, 12.2, 2.6], [-5.4, 13.8, 1.7], [-15.6, -3, 1.7], [12, 11, 2.2], [-0.9, -11.2, 1.6], [8.5, -3, 1.6], [museum[0], museum[1], 2.4], [newChurch[0], newChurch[1], 1.4], [-10.4, 11, 1], ...lived.map(([x, z]): [number, number, number] => [x, z, 1.1])]
+    const clear: [number, number, number][] = [[-0.9, 13, 2.3], [-0.6, 15, 2.2], [12.4, 13.4, 1.6], [5.4, 14.4, 1.6], [5.5, -15.1, 1.5], [ting[0], ting[1], 4.3], [-0.9, -3.4, 1.7], [1.2, -2.6, 1.5], [-4.9, 1, 2.4], [-11.6, 1, 2.6], [0.4, -8, 2.6], [5.4, -5.6, 2.6], [7.6, -12.2, 2.9], [3.4, -15.2, 1.3], [oldChurch[0], oldChurch[1], 3.6], [5, 12.2, 2.6], [-15.2, 3.5, 2.3], [-6.9, 12.2, 2.6], [-5.4, 13.8, 1.7], [-15.6, -3, 1.7], [12, 11, 2.2], [-0.9, -11.2, 1.6], [8.5, -3, 1.6], [museum[0], museum[1], 2.4], [newChurch[0], newChurch[1], 1.4], [-10.4, 11, 1], ...lived.map(([x, z]): [number, number, number] => [x, z, 1.1])]
     const lanes = roads.flatMap((p) => new T.CatmullRomCurve3(p.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(30))
     const spots = [...clear, ...lanes.map((v): [number, number, number] => [v.x, v.z, 0.65])]
     const taken = (x: number, z: number) => Math.hypot(x, z) > R - 0.45 || wet(x, z) || spots.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)
@@ -192,67 +192,87 @@ export default defineScene(place, {
     for (const [pts, w] of [[trail, 0.16], [[[-14.6, 1.6], [-13.4, 0.2], [-10, -1.4]], 0.05]] as [P2[], number][]) for (const o of [-0.09, 0.09]) kit.path(root, '#b9cbe0', pts.map(([x, z]): P2 => [x + o, z + o]), w * 0.6, { y: 0.02 })
 
     // ---------- the parliament ----------
-    const house = kit.live(root, ting[0], 0, ting[1]); house.scale.setScalar(1.18)
-    for (let i = 0; i < 15; i++) {
-      const a = 0.12 + (i / 14) * (Math.PI + 0.1), g = kit.group(house, Math.cos(a) * 3, 0, -Math.sin(a) * 2.7)
-      g.rotation.y = a - Math.PI / 2
-      kit.box(g, i % 2 ? '#a58b6f' : '#ad9478', 0.72, 0.92, 1); kit.box(g, '#6f6257', 0.76, 0.05, 1.1, 0, 0.92, 0); kit.box(g, '#f7fafd', 0.75, 0.09, 1.04, 0, 0.97, 0)
-      kit.box(g, kit.window, 0.52, 0.5, 0.05, 0, 0.2, 0.5)
-      kit.box(g, '#7d6852', 0.03, 0.54, 0.07, 0, 0.18, 0.5)
-      kit.box(g, i % 3 ? kit.window : kit.windowOff, 0.34, 0.24, 0.05, 0, 0.42, -0.5)
+    // After its footprint in OpenStreetMap: the bend of the arc in the west, one end in the north-east and one in the
+    // south, and the hall between the arms, near the southern one. The yard opens to the east.
+    const house = kit.live(root, ting[0] - 0.1, 0, ting[1]); house.scale.setScalar(1.18)
+    for (let i = 0; i < 16; i++) {
+      const a = 1.02 + (i / 15) * 3.38, g = kit.group(house, Math.cos(a) * 2.95, 0, -Math.sin(a) * 2.95)
+      g.rotation.y = a - Math.PI / 2 // its back to the outside
+      kit.box(g, i % 2 ? '#a58b6f' : '#ad9478', 0.74, 0.92, 0.8); kit.box(g, '#6f6257', 0.77, 0.05, 0.9, 0, 0.92, 0); kit.box(g, '#f7fafd', 0.76, 0.09, 0.84, 0, 0.97, 0)
+      kit.box(g, kit.window, 0.52, 0.5, 0.05, 0, 0.2, 0.4)
+      kit.box(g, '#7d6852', 0.03, 0.54, 0.07, 0, 0.18, 0.4)
+      for (const s of [-1, 1]) kit.box(g, (i + s) % 3 ? kit.window : kit.windowOff, 0.2, 0.2, 0.05, s * 0.17, 0.56, -0.4)
+      kit.box(g, '#8d755c', 0.7, 0.05, 0.07, 0, 0.47, -0.4); kit.box(g, i % 4 ? kit.windowOff : kit.window, 0.56, 0.2, 0.05, 0, 0.16, -0.4)
     }
-    // The library in the middle: shelves behind the glass.
-    kit.box(house, '#8d755c', 1.5, 1.3, 0.75, 0, 0, -2.5); kit.box(house, '#f7fafd', 1.6, 0.1, 0.85, 0, 1.3, -2.5); kit.box(house, kit.window, 1.3, 1, 0.05, 0, 0.14, -2.12)
-    for (let r = 0; r < 3; r++) for (let i = 0; i < 11; i++) kit.box(house, ['#c8372d', '#1f5fa8', '#e9b23b', '#3f8a5a', '#f3ead6'][Math.floor(dice(i, r) * 5)], 0.075, 0.17 + 0.05 * dice(r, i), 0.04, -0.52 + i * 0.104, 0.2 + r * 0.31, -2.08)
-    hall(kit, house, 3.5, 0, 1.1, 0.35)
-    kit.box(house, kit.glow('#ffd58a', '#b9d3e2'), 0.4, 0.3, 1.1, 3.2, 0.5, 0.25); kit.box(house, '#f7fafd', 0.46, 0.05, 1.15, 3.2, 0.8, 0.25)
-    kit.halo(house, '#ffc766', 4.2, 3.5, 1.2, 1.9, { strength: 0.4 }); kit.halo(house, '#ffc766', 4, 0, 0.7, -1.4, { strength: 0.35 })
+    // The wing with the library fills the northern half of the arc. Its long front of glass and red wood looks at the hall.
+    const wing = kit.group(house, -0.38, 0, -1.23), books = ['#c8372d', '#1f5fa8', '#e9b23b', '#3f8a5a', '#f3ead6']
+    kit.area(house, '#8d755c', [[-2.3, -0.42], [1.5, -2.14], [1.3, -2.6], [0.4, -2.8], [-0.7, -2.75], [-1.7, -2.2], [-2.4, -1.3]], { h: 1.12, soft: false }); kit.area(house, '#f7fafd', [[-2.42, -0.3], [1.6, -2.1], [1.4, -2.75], [0.4, -2.95], [-0.75, -2.9], [-1.85, -2.3], [-2.55, -1.35]], { y: 1.12, h: 0.1, soft: false })
+    wing.rotation.y = 0.424
+    kit.box(wing, '#a9503a', 4.1, 0.5, 0.06, 0, 0.62, 0.05); for (const y of [0.7, 0.8, 0.9, 1]) kit.box(wing, '#8a3f30', 4.1, 0.02, 0.02, 0, y, 0.085)
+    kit.box(wing, kit.window, 4.05, 0.56, 0.05, 0, 0.05, 0.03); for (let i = 0; i < 13; i++) kit.box(wing, '#e0cfae', 0.035, 0.6, 0.05, -2 + i * 0.333, 0.02, 0.06)
+    kit.box(wing, '#6f6257', 4.2, 0.05, 0.3, 0, 1.12, 0.12); kit.box(wing, '#c9a878', 0.1, 1.55, 0.62, 2.12, 0, -0.1) // the wall that ends it, like the fin of a boat
+    // The library: shelves behind the glass.
+    kit.box(wing, '#6b4a35', 1.62, 0.92, 0.05, 1.12, 0.06, 0.09); for (let r = 0; r < 3; r++) { kit.box(wing, '#8d6a4c', 1.56, 0.03, 0.09, 1.12, 0.08 + r * 0.3, 0.13); for (let i = 0; i < 15; i++) kit.box(wing, books[Math.floor(dice(i, r) * 5)], 0.08, 0.17 + 0.06 * dice(r, i), 0.05, 0.41 + i * 0.101, 0.11 + r * 0.3, 0.13) }
+    // The hall. The gap between its halves runs from the bridge to the stairs in the yard.
+    const TENT: P2 = [0.12, 1.28], TURN = -0.3
+    hall(kit, house, TENT[0], 0, TENT[1], TURN)
+    { const g = kit.group(house, TENT[0], 0, TENT[1]); g.rotation.y = TURN + Math.PI; kit.box(g, kit.glow('#ffd58a', '#9fc0d2'), 0.3, 1.3, 0.34, 0, 0.02, 0.98); kit.box(g, '#6f6257', 0.42, 0.07, 0.5, 0, 1.32, 1); for (let i = 0; i < 5; i++) kit.box(g, '#a9b0ba', 0.28, 0.04, 0.1, 0, 0.06 + i * 0.08, 1.62 - i * 0.1) }
+    { const g = kit.group(house, -1.55, 0, 1.55); g.rotation.y = 0.18; kit.box(g, kit.glow('#ffd58a', '#b9d3e2'), 1.7, 0.3, 0.34, 0, 0.5, 0); kit.box(g, '#f7fafd', 1.74, 0.05, 0.4, 0, 0.8, 0); for (const x of [-0.35, 0.3]) kit.rod(g, '#6f6257', [x, 0, 0], [x, 0.5, 0], 0.03) }
+    kit.halo(house, '#ffc766', 4.2, TENT[0] + 0.3, 1.2, TENT[1] + 0.9, { strength: 0.4 }); kit.halo(house, '#ffc766', 4, 0.9, 0.7, -1.2, { strength: 0.35 })
+    const VIEW = 1.16 // the way the guests look at the end, out of the yard and into the camera
     const talk = [['Bures!', '#c8372d'], ['Buoris!', '#1f5fa8'], ['Buaregh!', '#2f7a4f']].map(([word, c], i) => {
-      const p = kit.person(house, 0, 0, 0, { coat: c, size: 1.5, hair: ['#4a3226', '#c08a4a', '#8d8d94'][i], trousers: '#2f3444' })
-      return { p, b: says(house, word, 0, 0, 0, 0.44, c) }
+      const p = kit.person(house, 0, 0, 0, { coat: c, size: 1.5, hair: ['#4a3226', '#c08a4a', '#8d8d94'][i], trousers: '#2f3444' }), b = says(house, word, 0, 0, 0, 0.38, c)
+      b.rotation.y = VIEW
+      return { p, b }
     })
     const sled = kit.live(talk[1].p.g) // a kick sled, the northern way to the office
     for (const s of [-1, 1]) { kit.rod(sled, '#3a3f4c', [s * 0.12, 0.02, -0.3], [s * 0.12, 0.02, 0.5], 0.012); kit.rod(sled, '#c98d4e', [s * 0.12, 0.02, 0.14], [s * 0.12, 0.34, 0.12], 0.014) }
     kit.box(sled, '#c98d4e', 0.28, 0.025, 0.2, 0, 0.16, 0.26); kit.rod(sled, '#c98d4e', [-0.14, 0.34, 0.12], [0.14, 0.34, 0.12], 0.014)
     const votes = talk.map(({ p }) => { const v = kit.live(p.armR, 0.03, -0.2, 0); kit.box(v, '#4fae5b', 0.13, 0.17, 0.02, 0, -0.13, 0); return v })
-    const from: P2[] = [[-4.4, 3.4], [0.2, 6.6], [3, 5]], to: P2[] = [[-2, 0.5], [-0.25, 1.1], [1.5, 0.6]]
+    // Up from the road in the south, past the hall and round it into the yard.
+    const come = [[0, 4.7], [0.5, 4.9], [1.05, 4.6]].map(([x, z], i) => { const [a, b] = [[1.55, 0.42], [1.95, -0.42], [2.35, -1.26]][i]; return new T.CatmullRomCurve3([[x, z], [x + 0.75, 3.3], [2.1 + i * 0.35, 1.7 - i * 0.1], [a, b]].map(([u, v]) => new T.Vector3(u, 0.03, v))) })
+    const passed = kit.live(house, TENT[0], 3.05, TENT[1]); kit.halo(passed, '#ffd27a', 3.4, 0, 0, 0, { always: true, strength: 0.8 })
+    const focal = kit.live(house) // from the hall down to the people in the yard
     act('parliament', house, {
-      seconds: 9.5,
-      cues: [[0.3, () => sound.hiss({ from: 1500, to: 900, dur: 1.6, vol: 0.05 })], ...[[2.5, '60 64'], [3.5, '62 67'], [4.5, '64 69']].map(([s, n]): [number, () => void] => [s as number, () => sound.tune(n as string, { bpm: 260, voice: 'wood', vol: 0.16 })]), [6.4, () => sound.note(76, { voice: 'wood', dur: 0.2, vol: 0.2 })], [6.7, () => { sound.tune('60 64 67 72:3', { bpm: 230, voice: 'glass', vol: 0.1 }); sparks.burst(at(house, 3.5, 3.1, 1.1), { n: 46, colors: ['#d42a24', '#1f5fa8', '#f6c21c', '#2f7a4f'], up: 2 }) }]],
+      seconds: 13,
+      cues: [[0.3, () => sound.hiss({ from: 1500, to: 900, dur: 2.6, vol: 0.05 })], ...[[5.6, '60 64'], [6.6, '62 67'], [7.6, '64 69']].map(([s, n]): [number, () => void] => [s as number, () => sound.tune(n as string, { bpm: 260, voice: 'wood', vol: 0.16 })]), [9.7, () => sound.note(76, { voice: 'wood', dur: 0.2, vol: 0.2 })], [10, () => { sound.tune('60 64 67 72:3', { bpm: 230, voice: 'glass', vol: 0.1 }); sparks.burst(at(house, TENT[0], 3.1, TENT[1]), { n: 46, colors: ['#d42a24', '#1f5fa8', '#f6c21c', '#2f7a4f'], up: 2 }) }]],
       play(t) {
         talk.forEach(({ p, b }, i) => {
-          const k = ramp(t, 0.1 + i * 0.15, 2.2 + i * 0.1), [x0, z0] = from[i], [x1, z1] = to[i], gone = ramp(t, 9, 9.4)
+          const s = 0.2 + i * 0.2, e = 5 + i * 0.15, k = ramp(t, s, e), gone = ramp(t, 12.4, 12.9), v = come[i].getPointAt(k), d = come[i].getTangentAt(k)
           size(p.g, 1.5 * part(t, 0, 0.35) * (1 - gone))
-          p.g.position.set(lerp(x0, x1, k), 0.03, lerp(z0, z1, k))
-          const way = Math.atan2(x1 - x0, z1 - z0), turned = ramp(t, 2.2, 2.6)
-          p.g.rotation.y = lerp(way > 0 ? way : way + TAU, i ? TAU * (way > 0 ? 0 : 1) + 0.05 : 0.05, turned)
-          i === 1 ? p.legR.rotation.set(k < 1 ? 0.8 * Math.sin(t * 7) : 0, 0, 0) : p.walk(t * 10, k > 0 && k < 1 ? 0.7 : 0)
-          const vote = hold(t, 6, 6.4, 8.4, 8.9)
+          p.g.position.copy(v)
+          p.g.rotation.y = Math.atan2(d.x, d.z)
+          { let turn = VIEW - Math.atan2(d.x, d.z); turn -= TAU * Math.round(turn / TAU); p.g.rotation.y += turn * ramp(t, e - 0.4, e + 0.2) }
+          const going = t > s && t < e
+          i === 1 ? p.legR.rotation.set(going ? 0.8 * Math.sin(t * 7) : 0, 0, 0) : p.walk(t * 10, going ? 0.7 : 0)
+          const vote = hold(t, 9.3, 9.7, 11.8, 12.3)
           p.armL.rotation.set(0, 0, 0); p.armR.rotation.set(0, 0, 2.9 * vote)
-          if (i === 1 && k < 1) p.armL.rotation.x = p.armR.rotation.x = -0.9
+          if (i === 1 && going) p.armL.rotation.x = p.armR.rotation.x = -0.9
           votes[i].visible = vote > 0.05
-          b.position.set(x1 + (i - 1) * 0.42, 1.35 + (i === 1 ? 0.42 : 0) + 0.03 * Math.sin(t * 4 + i), z1)
-          size(b, pop(part(t, 2.5 + i, 2.85 + i)) * (1 - ramp(t, 5.8, 6.1)))
+          const end = come[i].points[3]
+          b.position.set(end.x, 1.3 + (i === 1 ? 0.46 : 0) + 0.03 * Math.sin(t * 4 + i), end.z)
+          size(b, pop(part(t, 5.6 + i, 5.95 + i)) * (1 - ramp(t, 9, 9.3)))
         })
-        sled.visible = true
+        focal.position.set(0.7, lerp(1.05, 0.5, ramp(t, 2, 5)), 0.5)
+        size(passed, hold(t, 9.8, 10.3, 11.8, 12.6))
       },
-      focus: 0.30, look: [1.1, 0.9, 0.2],
+      focus: 0.3, look: focal, walk: [[0, -6, 22], [1.8, -6, 22], [5.2, 64, 26, 0.96], [13, 64, 26, 0.96]], photo: 10.4,
     })
 
     // ---------- 1979: the tent in front of the parliament ----------
-    const camp = kit.live(root, ting[0] + 2.35, 0, ting[1] + 4.9)
+    const camp = kit.live(root, ting[0] + 2.35, 0, ting[1] + 4.9), HALL: P2 = [TENT[0] * 1.18 - 2.45, TENT[1] * 1.18 - 4.9] // where the hall is from here
     lavvu(camp, 0, 0, 1.35, '#efe6d2'); smoke(camp, 0, 1.55, 0)
     const young = Array.from({ length: 7 }, (_, i) => { const p = kit.person(camp, 0, 0, 0, { coat: ['#1f3f94', '#8a3b2e', '#1f3f94', '#3f6b52', '#1f3f94', '#b98a3a', '#5a4a6e'][i], hair: ['#2f2320', '#5a3a28', '#c08a4a'][i % 3], size: 1.25 }); if (i % 2 === 0) gakti(p); return p })
     const crowd = Array.from({ length: 14 }, (_, i) => { const g = kit.live(camp); kit.lathe(g, wool[(i * 5) % 6], [[0, 0], [0.13, 0], [0.12, 0.2], [0.08, 0.42], [0, 0.46]], 0, 0, 0, 9); kit.ball(g, '#f0c09a', 0.1, 0, 0.55, 0); kit.ball(g, ['#4a3226', '#8d5a3a', '#d8b06a', '#c8372d'][i % 4], 0.105, 0, 0.59, -0.02, 0.085); kit.ball(g, kit.lit('#ffd257'), 0.035, 0.12, 0.33, 0.12); return g })
     const cloth = kit.live(camp, 0, 0, 0.62)
     kit.sign(cloth, 'LA ELVA LEVE', 0.34, 0, 0.52, 0.02, { bg: '#fffdf4', ink: '#1d5f9a', font: '800 84px system-ui, sans-serif' })
     kit.box(cloth, '#fffdf4', 2.26, 0.35, 0.02, 0, 0.345, 0); for (const s of [-1, 1]) kit.rod(cloth, '#7a5a42', [s * 1.14, 0, 0], [s * 1.14, 0.75, 0], 0.02)
-    const shine = kit.live(camp, 1.8, 1.3, -3.6)
+    const shine = kit.live(camp, HALL[0], 1.3, HALL[1] + 0.5)
     kit.halo(shine, '#ffd27a', 5.5, 0, 0, 1, { always: true, strength: 0.75 })
     const spark = kit.live(camp); kit.ball(spark, kit.lit('#ffe08a'), 0.07); kit.halo(spark, '#ffd27a', 0.9, 0, 0, 0, { always: true, strength: 0.8 })
     act('alta', camp, {
       seconds: 10.5,
-      cues: [[0.3, () => sound.tune('57:2 60:2 62:2 60:3', { bpm: 130, voice: 'organ', vol: 0.09 })], [2.4, () => sound.note(50, { voice: 'wood', dur: 0.4, vol: 0.2 })], [3.4, () => sound.tune('57:1 60:1 62:1 64:1 67:3', { bpm: 130, voice: 'organ', vol: 0.12 })], [7.9, () => { sound.tune('60:1 64:1 67:1 72:3', { bpm: 170, voice: 'bell', vol: 0.13 }); sparks.burst(at(camp, 1.8, 2.6, -4), { n: 40, colors: ['#ffe08a', '#fff6dd', '#1f5fa8', '#d42a24'], up: 1.4, gravity: 1.5, life: 1.9 }) }]],
+      cues: [[0.3, () => sound.tune('57:2 60:2 62:2 60:3', { bpm: 130, voice: 'organ', vol: 0.09 })], [2.4, () => sound.note(50, { voice: 'wood', dur: 0.4, vol: 0.2 })], [3.4, () => sound.tune('57:1 60:1 62:1 64:1 67:3', { bpm: 130, voice: 'organ', vol: 0.12 })], [7.9, () => { sound.tune('60:1 64:1 67:1 72:3', { bpm: 170, voice: 'bell', vol: 0.13 }); sparks.burst(at(camp, HALL[0], 3.3, HALL[1]), { n: 40, colors: ['#ffe08a', '#fff6dd', '#1f5fa8', '#d42a24'], up: 1.4, gravity: 1.5, life: 1.9 }) }]],
       play(t) {
         const gone = ramp(t, 9.8, 10.4)
         young.forEach((p, i) => {
@@ -270,7 +290,7 @@ export default defineScene(place, {
         })
         // A light goes from the tent to the hall that came of it.
         const f = ramp(t, 6.4, 7.9)
-        size(spark, f > 0 && f < 1 ? 1.5 : 0); spark.position.set(lerp(0, 1.8, f), lerp(1.6, 2.7, f) + 0.9 * hop(f, 0, 1), lerp(0, -4.1, f))
+        size(spark, f > 0 && f < 1 ? 1.5 : 0); spark.position.set(lerp(0, HALL[0], f), lerp(1.6, 3.2, f) + 0.9 * hop(f, 0, 1), lerp(0, HALL[1], f))
         size(shine, ramp(t, 7.8, 8.4) * (1 - gone))
       },
       focus: 0.34, look: [0.4, 0.95, 0],

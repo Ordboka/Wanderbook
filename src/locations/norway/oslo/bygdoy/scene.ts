@@ -668,13 +668,13 @@ export default defineScene(place, {
         const i = t < 3 ? 0 : t < 4.3 ? 1 : 2, x = lerp(lerp(lerp(4, 4, 0), 5.05, ramp(t, 2.8, 3.2)), 6.1, ramp(t, 4.1, 4.5)), aside = ramp(t, 5.3, 6); void i
         painter.g.visible = oscar.g.visible = t > 0.1 && t < 11.8
         painter.g.position.set(lerp(x, 6.55, aside), G + 0.05, lerp(-3.05, -3.3, aside)); painter.g.rotation.y = lerp(Math.PI, 5.6, aside); painter.walk(t * 10, hold(t, 5.3, 5.5, 5.8, 6) * 0.6); painter.armR.rotation.x = aside < 0.5 ? -1.5 + 0.5 * Math.sin(t * 13) : -0.2
-        oscar.g.position.set(lerp(4.6, 2.85, ramp(t, 0.4, 1.6)), G + 0.05 + 0.1 * (1 - ramp(t, 0.4, 1.4)), lerp(-4.6, -3.35, ramp(t, 0.4, 1.6))); oscar.g.rotation.y = lerp(-0.8, 1.2, ramp(t, 1.4, 1.8)); oscar.walk(t * 10, 0.6 * hold(t, 0.3, 0.5, 1.4, 1.6)); const clap = Math.max(hold(t, 5.4, 5.6, 6.6, 6.8), hold(t, 10.2, 10.4, 11, 11.2)); if (t > 1.6) oscar.armL.rotation.x = oscar.armR.rotation.x = -clap * (1.2 + 0.35 * Math.sin(t * 20))
+        oscar.g.position.set(lerp(4.6, 3.12, ramp(t, 0.4, 1.6)), G + 0.05 + 0.1 * (1 - ramp(t, 0.4, 1.4)), lerp(-4.6, -3.35, ramp(t, 0.4, 1.6))); oscar.g.rotation.y = lerp(-0.8, 1.2, ramp(t, 1.4, 1.8)); oscar.walk(t * 10, 0.6 * hold(t, 0.3, 0.5, 1.4, 1.6)); const clap = Math.max(hold(t, 5.4, 5.6, 6.6, 6.8), hold(t, 10.2, 10.4, 11, 11.2)); if (t > 1.6) oscar.armL.rotation.x = oscar.armR.rotation.x = -clap * (1.2 + 0.35 * Math.sin(t * 20))
         // Then the paintings come to life, one after another.
         cradle.rotation.z = 0.3 * Math.sin(t * 6) * hold(t, 5.8, 6.1, 7.2, 7.6); cradle.scale.setScalar(1 + 0.2 * hold(t, 5.8, 6.1, 7.2, 7.6))
         const kiss = hold(t, 7.3, 7.8, 8.6, 9); pair.forEach((p, j) => { p.position.x = (j ? 1 : -1) * lerp(0.17, 0.135, kiss); p.rotation.set(0, (j ? -1 : 1) * 1.2 * kiss, 0) })
         elder.rotation.x = 0.28 * hold(t, 9, 9.8, 10, 10.1) + 0.24 * hold(t, 10.2, 10.8, 11.2, 11.5)
       },
-      focus: 0.23, look: [0, 0.6, 1.3],
+      walk: [[0, -20, 34, 0.9]], focus: 0.23, look: [0, 0.6, 1.3], photo: 7,
     })
 
     // ---------- Huk ----------

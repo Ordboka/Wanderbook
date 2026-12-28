@@ -357,7 +357,7 @@ export default defineScene(place, {
       kit.box(plane, '#5a656d', 0.46, 0.14, 0.14, 0.05, 0.52, 0); kit.cut(plane, silver, [[-1, 0.25], [-0.72, 0.25], [-0.82, 0.62], [-1.02, 0.62]], 0.03); kit.box(plane, silver, 0.22, 0.03, 0.62, -0.88, 0.4, 0) }
     const props = [0.31, -0.21].map((x) => { const p = kit.live(plane, x, 0.6, 0); kit.box(p, '#4a3a30', 0.02, 0.46, 0.04, 0, -0.23, 0); return p })
     const sky = new T.CatmullRomCurve3(([[-0.5, 0.03, -0.75], [-1.3, 0.03, -1.45], [-2.8, 0.06, -2.15], [-5, 0.9, -2.3], [-8, 2.6, -3.2], [-9.5, 3.7, -6.2], [-7, 4.1, -9.4], [-2, 4.1, -10.8], [3, 3.6, -9.6], [7, 2.6, -7], [7.6, 1.7, -4.7], [5.6, 0.8, -3.7], [3, 0.1, -2.9], [1.2, 0.03, -2], [0.3, 0.03, -1.25]] as P3[]).map((v) => new T.Vector3(...v)), true, 'centripetal')
-    const shuttle = kit.boat(root, 0, 0, { len: 0.75, color: '#7a3b2a', cabin: '' }), fares = [['#d8573c', '#2b2028'], ['#e9d3a0', '#6d4630'], ['#3b5f8a', '#d9b56a']].map(([c, hair], i) => { const g = doll(shuttle, -0.2 + i * 0.17, 0.06, i % 2 ? 0.04 : -0.04, c, { hair, size: 0.7 }); kit.disk(g, '#3a3040', 0.13, 0.02, 0, 0.5, 0); kit.disk(g, '#3a3040', 0.08, 0.07, 0, 0.51, 0); return g })
+    const aim = kit.live(root), shuttle = kit.boat(root, 0, 0, { len: 0.75, color: '#7a3b2a', cabin: '' }), fares = [['#d8573c', '#2b2028'], ['#e9d3a0', '#6d4630'], ['#3b5f8a', '#d9b56a']].map(([c, hair], i) => { const g = doll(shuttle, -0.2 + i * 0.17, 0.06, i % 2 ? 0.04 : -0.04, c, { hair, size: 0.7 }); kit.disk(g, '#3a3040', 0.13, 0.02, 0, 0.5, 0); kit.disk(g, '#3a3040', 0.08, 0.07, 0, 0.51, 0); return g })
     act('airport', plane, {
       seconds: 14,
       cues: [[0.2, () => sound.glide(50, 95, { dur: 1.2, type: 'sawtooth', vol: 0.08 })], [1.4, () => sound.glide(95, 170, { dur: 2, type: 'sawtooth', vol: 0.09 })], [1.6, () => sound.hiss({ from: 700, to: 2200, dur: 1.6, vol: 0.16 })], [3.4, () => sound.glide(165, 150, { dur: 5, type: 'sawtooth', vol: 0.05 })], [4, () => sound.tune('60:.5 64:.5 67 72 71:.5 67:.5 69:2', { bpm: 170, voice: 'brass', vol: 0.08 })], [9.4, () => { sound.hiss({ from: 2200, to: 400, dur: 1, vol: 0.2 }); sparks.burst([2.4, 0.15, -2.7], { n: 40, colors: ['#ffffff', '#bfe8f5'], up: 2, speed: 1.6 }) }], [10.6, () => sound.glide(130, 50, { dur: 1, type: 'sawtooth', vol: 0.07 })], [11.3, () => sound.tune('79 76', { bpm: 200 })], [12, () => sound.hiss({ from: 300, to: 500, dur: 1.4, vol: 0.1 })],
@@ -365,12 +365,15 @@ export default defineScene(place, {
       play(t) {
         const run = part(t, 0.8, 10.8), k = run < 0.18 ? 2.6 * run * run : run > 0.86 ? 1 - 3.2 * (1 - run) ** 2 : lerp(2.6 * 0.18 ** 2, 1 - 3.2 * 0.14 ** 2, (run - 0.18) / 0.68), p = sky.getPointAt(k % 1), v = sky.getTangentAt(k % 1), w = sky.getTangentAt((k + 0.02) % 1), bank = T.MathUtils.clamp((v.x * w.z - v.z * w.x) * 3, -0.6, 0.6) * Math.min(1, p.y)
         plane.position.copy(p); plane.position.y += 0.02 * Math.sin(t * 2) * hold(t, 0, 0.3, 13.6, 14); plane.rotation.set(bank, Math.atan2(-v.z, v.x), Math.asin(T.MathUtils.clamp(v.y, -1, 1)) * 0.8, 'YZX')
+        const home = ramp(t, 8.8, 10.8); aim.position.set(lerp(p.x, 1.1, home), lerp(p.y + 0.5, 0.7, home), lerp(p.z, -1.7, home))
         props.forEach((o, i) => (o.rotation.x = (i ? -1 : 1) * 60 * hold(t, 0.2, 14, 14, 14.1) * part(t, 0.2, 12)))
-        const s = hold(t, 10.4, 10.8, 13.3, 13.8), sail = ramp(t, 11.7, 13.7); shuttle.visible = s > 0.01; shuttle.scale.setScalar(Math.max(0.01, s)); shuttle.position.set(lerp(0.5, 3.6, sail), 0.02 + 0.02 * Math.sin(t * 6), lerp(-1.5, -3.5, sail)); shuttle.rotation.y = 0.72
+        const s = hold(t, 10.4, 10.8, 13.3, 13.8), sail = ramp(t, 11.7, 13.7); shuttle.visible = s > 0.01; shuttle.scale.setScalar(Math.max(0.01, 1.35 * s)); shuttle.position.set(lerp(0.5, 3.6, sail), 0.02 + 0.02 * Math.sin(t * 6), lerp(-1.5, -3.5, sail)); shuttle.rotation.y = 0.72
         fares.forEach((f, i) => { const a = 10.8 + i * 0.25, j = part(t, a, a + 0.4); show(f, j > 0 ? 1 : 0, 0.7); f.position.y = 0.06 + 0.5 * (1 - j) + 0.4 * hop(t, a, a + 0.4); f.rotation.y = -0.9 + 0.3 * Math.sin(t * 5 + i) })
       },
       idle(t) { plane.position.y = 0.03 + 0.018 * Math.sin(t * 1.3); plane.rotation.x = 0.02 * Math.sin(t * 1.1) },
-      focus: 0.5, look: [-1, 0.8, -1.5],
+      // The camera flies along, and is on the north side in time for the landing: open hangar, and everybody into the boat.
+      walk: [[0, 0, 44, 0.5], [1.8, 0, 44, 0.5], [4.2, 0, 38, 0.8], [9.6, 166, 28, 0.42]],
+      focus: 0.5, look: aim, photo: 12.2,
     })
     // Gressholmen Kro, the inn, with tables outside.
     { const [x, z] = on(-8, 24), g = kit.group(root, x, up(x, z), z); g.rotation.y = F; kit.house(g, '#f3e3b8', 0, 0, { w: 0.6, d: 0.75, h: 0.4, roof: '#a3553f' }); for (const s of [-1, 1]) { kit.box(g, '#a8764a', 0.24, 0.03, 0.14, s * 0.25, 0.12, 0.65); kit.box(g, '#a8764a', 0.05, 0.12, 0.05, s * 0.25, 0, 0.65); doll(g, s * 0.25, 0, 0.5, s > 0 ? '#d8573c' : '#3b7ea1', { live: false, size: 0.7 }) } }

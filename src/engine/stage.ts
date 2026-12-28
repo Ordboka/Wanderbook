@@ -7,7 +7,7 @@ import { clock } from './kit'
 import type { Finale, Light } from './party'
 import { sound } from './sound'
 import { clearest, parts, type Angle, type Plan } from './view'
-import type { Running, Show, World } from './world'
+import { walkAt, wholeTurns, type Running, type Show, type World } from './world'
 
 const DAY = { sky: ['#4f9fd8', '#dff1f2'], sun: '#fff0d2', sunPower: 3.1, sky2: '#d5ebff', ground: '#cdb795', fill: 1.9 }
 const NIGHT = { sky: ['#0b1030', '#34406f'], sun: '#a9c0ff', sunPower: 1.25, sky2: '#7f93dd', ground: '#4b4468', fill: 1.75 }
@@ -60,7 +60,7 @@ export class Stage {
   private home = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
   /** A closer look at something, for as long as `on()` says. Then the camera goes back to `from`, unless the visitor zoomed or panned meanwhile.
    *  `plan` is what there is to see, until an angle is chosen from which nothing is in the way. */
-  private visit: { spot(v: T.Vector3): void; closer: number; on(): boolean; plan?: Plan; seated?: boolean; from: View } | null = null
+  private visit: { spot(v: T.Vector3): void; closer: number; on(): boolean; plan?: Plan; walk?: { run: Plan; yaw: number; closer: number }; seated?: boolean; from: View } | null = null
   private reading: string | null = null
   /** Called when the show for a complete place is over, or skipped. */
   private partyOver: (() => void) | null = null
@@ -293,7 +293,7 @@ export class Stage {
   /** The visitor chose this angle, so it also stays after the show. */
   private turned() {
     if (!this.visit) return
-    this.visit.plan = undefined
+    this.visit.plan = this.visit.walk = undefined
     this.visit.from.yaw = this.goal.yaw
     this.visit.from.pitch = this.goal.pitch
   }
@@ -361,7 +361,9 @@ export class Stage {
   }
   private look(spot: (v: T.Vector3) => void, closer: number, on: () => boolean, plan?: Plan) {
     const { yaw, pitch, dist, target } = this.goal
-    if (closer < 1) this.visit = { spot, closer, on, plan, from: this.visit?.from ?? { yaw, pitch, dist, target: target.clone() } }
+    // A walk decides the angle by itself. It starts from the nearest side, without unwinding whole turns.
+    const walk = plan?.show.walk && { run: plan, closer, yaw: this.home.yaw + Math.round((yaw - this.home.yaw) / 360) * 360 }
+    if (closer < 1) this.visit = { spot, closer, on, walk, plan: walk ? undefined : plan, from: this.visit?.from ?? { yaw, pitch, dist, target: target.clone() } }
   }
   /** Read about a sight. The camera stays with it until leave(). */
   study(id: string) {
@@ -449,9 +451,10 @@ export class Stage {
         // Not in the first frame: only after that it is known how much room the card leaves.
         if (this.visit.plan && this.visit.seated) { const { plan } = this.visit; this.visit.plan = undefined; const { yaw, pitch } = this.clear(plan); Object.assign(this.goal, { yaw, pitch }) }
         this.visit.seated = true
+        if (this.visit.walk) { const { run, yaw, closer } = this.visit.walk, { turn, pitch, near } = walkAt(run.show.walk!, run.t, calm.matches); Object.assign(this.goal, { yaw: yaw + turn, pitch }); this.visit.closer = closer * near }
         this.visit.spot(spotV)
         this.closeUp(this.goal, spotV, this.visit.closer)
-      } else { this.goal.target.copy(from.target); Object.assign(this.goal, { yaw: from.yaw, pitch: from.pitch, dist: from.dist }); this.visit = null }
+      } else { this.eye.yaw -= wholeTurns(this.eye.yaw - from.yaw); this.goal.target.copy(from.target); Object.assign(this.goal, { yaw: from.yaw, pitch: from.pitch, dist: from.dist }); this.visit = null }
     }
     if (this.dive) {
       const k = part((performance.now() - this.dive.since) / 1000, 0, 0.9) // real time, so a slow device is not kept waiting

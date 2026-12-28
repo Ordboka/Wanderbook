@@ -73,12 +73,12 @@ export default defineScene(place, {
       home(hx - 0.1, hz - 0.9, 0.5, 0.6, 0.4, 0.3); home(hx + 0.1, hz + 0.6, 0.5, 0.6, 0.4, 1.4); for (const [x, z] of [[0.15, -0.2], [-0.25, 0.1], [0.05, -1.7], [-0.2, 1.3]]) kit.spruce(root, hx + x, hz + z, 0.55, G, { snow: true })
     }
     // Tromsdalen, and the houses along the shore north and south of it.
-    for (const [x, z, t] of [[10.4, -2.4, 0.4], [11.7, -1.7, 0.2], [13, -1.2, 0.5], [12.1, -3.2, 0.3], [13.6, 0.4, 0.1], [12.7, 1.4, 0.4], [13, -4.7, 0.2], [13.5, -6.2, 0.1], [13.6, -7.7, 0], [13.7, -9.2, 0.1], [9.9, 4.3, 0.5], [11, 4, 0.2], [12, 3.3, 0.6], [7.5, 8.3, 0.6], [6.6, 9.3, 0.6], [6.7, 10.5, 0.5], [5.4, 10.6, 0.6], [4.2, 11.7, 0.6], [5.4, 11.7, 0.6], [3.1, 13, 0.6], [4.2, 13, 0.7], [1.7, 14.7, 0.7], [0.5, 16.2, 0.8]]) home(x, z, 0.64, 0.78, 0.5, t)
+    for (const [x, z, t] of [[10.4, -2.4, 0.4], [11.7, -1.7, 0.2], [13, -1.2, 0.5], [12.1, -3.2, 0.3], [14, -0.1, 0.1], [12.6, 0.2, 0.4], [13, -4.7, 0.2], [13.5, -6.2, 0.1], [13.6, -7.7, 0], [13.7, -9.2, 0.1], [9.9, 4.3, 0.5], [11, 4, 0.2], [12, 3.3, 0.6], [7.5, 8.3, 0.6], [6.6, 9.3, 0.6], [6.7, 10.5, 0.5], [5.4, 10.6, 0.6], [4.2, 11.7, 0.6], [5.4, 11.7, 0.6], [3.1, 13, 0.6], [4.2, 13, 0.7], [1.7, 14.7, 0.7], [0.5, 16.2, 0.8]]) home(x, z, 0.64, 0.78, 0.5, t)
     kit.path(root, '#cfd9e2', [[8.6, 4.9], [7.4, 6.9], [5.3, 9.3], [2.3, 12.9], [-0.3, 16.2], [-1, 19.2]], 0.36, { y: G + 0.02 })
     const trees = (x: number, z: number, r: number, n: number, ok: (a: number, b: number) => boolean) => kit.forest(root, x, z, r, n, { height: up, kind: (p, a, b, s, y) => kit.spruce(p, a, b, s, y, { snow: true }), size: 0.9, skip: (a, b) => !ok(a, b) || lots.some(([c, d]) => Math.hypot(a - c, b - d) < 0.72), seed: n })
     trees(...lake, 3.4, 26, (a, b) => free(a, b, 0.4)); trees(-9.5, 2.5, 3.6, 24, (a, b) => free(a, b, 0.4)); trees(-7, 9.4, 2.2, 13, (a, b) => free(a, b, 0.4) && b > 7.6); trees(-1.5, -14.5, 3, 18, (a, b) => free(a, b, 0.6)); trees(7.5, -18, 2, 9, (a, b) => free(a, b, 0.5))
     trees(6.2, 14.4, 1.9, 12, () => true); trees(1.5, 18.6, 1.6, 7, () => true); trees(-13.4, 16.3, 0.7, 4, () => true)
-    trees(14.5, 2, 2.6, 20, (a, b) => Math.hypot(a, b) < R - 1); trees(8.6, 9.4, 1.9, 12, (a, b) => Math.hypot(a - 10, b - 8.4) > 1.4); trees(14, -4.5, 1.6, 9, () => true); trees(-12.6, -16.6, 0.8, 4, () => true)
+    trees(14.5, 2, 2.6, 20, (a, b) => Math.hypot(a, b) < R - 1 && Math.hypot(a - 13.4, b - 2.3) > 2.1); trees(8.6, 9.4, 1.9, 12, (a, b) => Math.hypot(a - 10, b - 8.4) > 1.4); trees(14, -4.5, 1.6, 9, () => true); trees(-12.6, -16.6, 0.8, 4, () => true)
 
     // ---------- the bridge ----------
     const [wx, wz] = at(69.6543, 18.9645), [ex, ez] = at(69.6489, 18.9853)
@@ -88,17 +88,50 @@ export default defineScene(place, {
     kit.path(root, '#cfd9e2', [[ex, ez], [ex + 0.7, ez + 0.25], [ex + 0.75, ez + 2.6], [8.6, 4.9]], 0.42, { y: G + 0.03 })
 
     // ---------- the cathedral ----------
-    const church = kit.live(root, 10.3, G, 1), frames: T.Group[] = []
+    const church = kit.live(root, 10.3, G, 1), frames: T.Group[] = [], glassy = kit.glow('#ffd58a', '#7fb0c6', 1.4)
     church.rotation.y = at.turn([69.648, 18.9875], [69.6515, 18.965]); church.scale.setScalar(1.35) // the glass front looks over the sound to the city
-    for (let i = 0; i < 9; i++) { const s = 1.05 - Math.abs(i - 2) * 0.075, f = kit.live(church, 0, 0, 0.95 - i * 0.27); kit.cut(f, i % 2 ? ice : '#ffffff', [[-0.85 * s, 0], [0.85 * s, 0], [0.07, 1.95 * s], [-0.07, 1.95 * s]], 0.25); frames.push(f) }
-    const glassy = kit.glow('#ffd58a', '#7fb0c6', 1.4)
+    // Eleven panels, and a strip of glass between each two.
+    for (let i = 0; i < 11; i++) { const s = 1.05 - Math.abs(i - 2) * 0.056, f = kit.live(church, 0, 0, 0.95 - i * 0.222), n = s * (i < 2 ? 0.97 : 0.93); kit.cut(f, i % 2 ? ice : '#ffffff', [[-0.85 * s, 0], [0.85 * s, 0], [0.07, 1.95 * s], [-0.07, 1.95 * s]], 0.18); if (i < 10) kit.cut(church, glassy, [[-0.85 * n, 0], [0.85 * n, 0], [0, 1.95 * n]], 0.05, 0, 0, 0.839 - i * 0.222); frames.push(f) }
     kit.cut(church, glassy, [[-0.62, 0], [0.62, 0], [0, 1.45]], 0.03, 0, 0.04, 1.1); kit.box(church, '#ffffff', 0.05, 1.5, 0.05, 0, 0, 1.13); kit.box(church, '#ffffff', 0.72, 0.05, 0.05, 0, 0.62, 1.13)
     kit.halo(church, '#ffc766', 3, 0, 0.7, 1.3, { strength: 0.35 })
+    // At the back, "The Return of Christ" by Victor Sparre: a hand at the top sends out three rays, through Christ, a woman
+    // and a man. Pieces from the ground up, twice: as it looks by day from outside, and lit.
+    const WIDE = 0.47, TALL = 1.05, rose = kit.live(frames[10], 0, 0.03, -0.105), upto = { k: 0 }
+    kit.cut(rose, '#2a3040', [[-WIDE - 0.035, -0.02], [WIDE + 0.035, -0.02], [0, TALL + 0.07]], 0.02)
+    const tone = (u: number, v: number, k: number) => {
+      const ray = [-0.56, 0, 0.56].some((x) => Math.abs(u - (x * (0.88 - v)) / 0.8) < 0.045 + 0.03 * (1 - v)), any = (c: string[]) => c[Math.floor(k * c.length)]
+      if (v > 0.76) return any(['#fff0c4', '#ffd98a'])
+      if (Math.abs(u) < 0.17 && v > 0.1 && v < 0.5) return v > 0.42 ? '#ffd3a0' : u > 0.03 ? any(['#e23a2e', '#c42a34']) : any(['#fff6de', '#ffe9c0'])
+      if (Math.abs(Math.abs(u) - 0.54) < 0.12 && v < 0.29) return v > 0.21 ? '#f7c08c' : u < 0 ? any(['#c2408f', '#9a3aa8']) : any(['#f07a2c', '#d8572c'])
+      return ray ? any(['#ffc637', '#ffdf6e', '#ffb02c']) : any(['#1c49b4', '#2a78d8', '#163a94', '#37a6d0', '#5a45b0', '#1f5fc8'])
+    }
+    const tiles: number[] = [], col: number[] = [], ROWS = 19, hue = new T.Color()
+    for (let j = 0; j < ROWS; j++) {
+      const y0 = (j / ROWS) * TALL, y1 = ((j + 1) / ROWS) * TALL, w0 = WIDE * (1 - y0 / TALL), w1 = WIDE * (1 - y1 / TALL), n = Math.max(1, Math.round((w0 * 2) / 0.053)), cut = (i: number) => (i < 1 || i >= n ? i : i + 0.5 * (dice(i, j + 60) - 0.5)) / n
+      for (let i = 0; i < n; i++) {
+        const l = cut(i) * 2 - 1, r = cut(i + 1) * 2 - 1, g = 0.004, p = [[l * w0 + g, y0 + g], [r * w0 - g, y0 + g], [Math.max(l * w1 + g, r * w1 - g), y1 - g], [Math.min(l * w1 + g, r * w1 - g), y1 - g]]
+        const v = (j + 0.5) / ROWS, u = ((l + r) / 2) * (1 - v); hue.set(tone(u, v, dice(i, j)))
+        for (const q of [0, 1, 2, 0, 2, 3]) { tiles.push(p[q][0], p[q][1], 0); col.push(hue.r, hue.g, hue.b) }
+      }
+    }
+    const panes = new T.BufferGeometry(), shine = panes.clone()
+    for (const [g, k] of [[panes, 0.42], [shine, 1.15]] as const) { g.setAttribute('position', new T.Float32BufferAttribute(tiles, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col.map((c) => c * k), 3)); g.computeVertexNormals() }
+    const dull = new T.Mesh(panes, new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.4 })), bright = new T.Mesh(shine, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }))
+    dull.position.z = -0.013; bright.position.z = -0.016; dull.userData.keep = bright.userData.keep = true; rose.add(dull, bright)
+    const spill = kit.live(church, 0, 0.55, -1.75); kit.halo(spill, '#8fa8ff', 2.6, 0, 0, 0, { always: true, strength: 0.5 })
+    const light = () => { const k = Math.max(upto.k, night() > 0.5 ? 1 : 0); shine.setDrawRange(0, Math.floor((k * tiles.length) / 18) * 6); bright.visible = k > 0.01; spill.visible = upto.k > 0.02; spill.scale.setScalar(Math.max(0.01, upto.k)) }
+    every(light)
+    const focal = kit.live(church) // from the middle of the church to the window
     act('cathedral', church, {
-      seconds: 6.5,
-      cues: [[0.2, () => sound.tune('48:2 55:2 60:1 64:1 67:4', { bpm: 170, voice: 'organ', vol: 0.15 })], ...[0.5, 1.1, 1.7, 2.3].map((s): [number, () => void] => [s, () => sparks.burst(church.localToWorld(new T.Vector3(0, 2, 0.4)), { n: 14, colors: ['#ffffff', '#cfeaff', '#ffe9b8'], up: 1.4, gravity: 0.7, life: 1.8 })])],
-      play(t) { const k = hold(t, 0.1, 0.8, 5, 6.3); frames.forEach((f, i) => { const w = Math.sin(t * 5 - i * 0.7); f.position.y = k * 0.24 * Math.max(0, w); f.scale.set(1 + k * 0.05 * w, 1 + k * 0.13 * w, 1) }) },
-      focus: 0.31, look: [0, 1.5, 0.3], photo: 2.4,
+      seconds: 13.5,
+      cues: [[0.2, () => sound.tune('48:2 55:2 60:1 64:1 67:4', { bpm: 170, voice: 'organ', vol: 0.15 })], [4.4, () => sound.tune('53:2 57:2 60:2 65:2 67:1 65:1 62:3', { bpm: 170, voice: 'organ', vol: 0.12 })], [9.2, () => sound.tune('36:1 48:1 55:1 60:1 64:1 67:1 72:6', { bpm: 260, voice: 'organ', vol: 0.15 })],
+        ...[0.5, 1.1, 1.7, 2.3].map((s): [number, () => void] => [s, () => sparks.burst(church.localToWorld(new T.Vector3(0, 2, 0.4)), { n: 14, colors: ['#ffffff', '#cfeaff', '#ffe9b8'], up: 1.4, gravity: 0.7, life: 1.8 })]), [10.9, () => sparks.burst(church.localToWorld(new T.Vector3(0, 1.3, -1.5)), { n: 26, colors: ['#ffdf6e', '#2a78d8', '#e23a2e', '#37a6d0'], up: 1.2, gravity: 0.8, life: 1.9 })]],
+      play(t) {
+        const k = hold(t, 0.1, 0.8, 7.6, 9)
+        frames.forEach((f, i) => { const w = Math.sin(t * 5 - i * 0.6); f.position.y = k * 0.24 * Math.max(0, w); f.scale.set(1 + k * 0.05 * w, 1 + k * 0.13 * w, 1) })
+        focal.position.set(0, 0.6 + 0.4 * ramp(t, 4.2, 6) - 0.5 * ramp(t, 6.6, 9), -1.2 * ramp(t, 5, 9)); upto.k = part(t, 9.2, 10.9) * (1 - ramp(t, 12.9, 13.4)); light()
+      },
+      focus: 0.31, look: focal, walk: [[0, -30, 20, 0.6], [4, -32, 20, 0.5], [9, -222, 24, 0.3], [13.5, -222, 24, 0.3]], photo: 11.4,
     })
 
     // ---------- the cable car and the stairs ----------

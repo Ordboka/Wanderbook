@@ -370,36 +370,88 @@ export default defineScene(place, {
     })
 
     // ---------- the seed vault, by the airport west of town ----------
-    const vx = 7.8, vz = -2.2, vault = kit.live(root, vx, G, vz), concrete = '#9aa1a6'; vault.rotation.y = 0.25
-    kit.cut(vault, concrete, [[-1.6, 0], [0.9, 0], [0.9, 1.95], [-1.6, 1.35]], 0.62).rotation.y = -Math.PI / 2
+    // Only the door sticks out of the mountain. The hillside behind it has a slice that can be taken off, to look in from the west.
+    const vx = 8.45, vz = -2.3, vault = kit.live(root, vx, G, vz), concrete = '#9aa1a6', CUT = 0.31, DEEP = -2.4, bright = (c: string) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.4, roughness: 0.9 }), steel = bright('#c3ced4'), frost = bright('#dcebf3'); vault.rotation.y = 0.25
+    const slab = (p: T.Object3D, c: string | T.Material, outline: [z: number, y: number][], x0: number, x1: number) => { const m = kit.cut(p, c, outline, x1 - x0, (x0 + x1) / 2); m.rotation.y = -Math.PI / 2; return m }
+    const crest: [number, number][] = [[0.8, 0], [0.35, 0.55], [-0.2, 1.15], [-0.75, 1.62], [-1.6, 1.72], [-2.3, 1.5], [-2.75, 0.75], [-3.2, 0]]
+    const ridge = (z: number) => { const i = Math.max(1, crest.findIndex(([c]) => c <= z)), [a, p] = crest[i - 1], [b, q] = crest[i]; return z > 0.8 || z < -3.2 ? 0 : lerp(p, q, part(-z, -a, -b)) }
+    const slope = (x: number, z: number) => { const k = x < 0 ? 1 - ramp(-x, 0.5, 1.05) : 1 - ramp(x, 0.35, 1.5); return ridge(z) * k * (1 + 0.5 * (1 - k) * Math.sin(z * 5 + x * 4) * Math.sin(x * 7 + 1)) }
+    heights.push((x, z) => { const u = x - vx, w = z - vz, c = Math.cos(0.25), n = Math.sin(0.25); return slope(u * c - w * n, u * n + w * c) })
+    const hillside = (p: T.Object3D, x0: number, x1: number, z1 = 0.8) => {
+      const pos: number[] = [], col: number[] = [], c = new T.Color(), nx = Math.round((x1 - x0) / 0.13), nz = Math.round((z1 + 3.2) / 0.143), at = (i: number, j: number) => { const x = lerp(x0, x1, i / nx), z = lerp(-3.2, z1, j / nz); return [x, slope(x, z) - 0.01, z] }
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) for (const tri of [[at(i, j), at(i, j + 1), at(i + 1, j)], [at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)]]) {
+        const y = tri.map((v) => v[1]), steep = Math.max(...y) - Math.min(...y)
+        if (Math.max(...y) < 0) continue
+        c.set(steep > 0.17 && dice(i + 9 * x0, j) > 0.45 ? ['#8c8079', '#a39488', '#94877d'][(i + j) % 3] : dice(j, i) > 0.5 ? '#f1f6f9' : '#e2ecf2')
+        for (const v of tri) { pos.push(...v); col.push(c.r, c.g, c.b) }
+      }
+      kit.mesh(p, kit.colored(pos, col), '#ffffff')
+    }
+    hillside(vault, -1.05, -CUT); hillside(vault, -CUT, CUT, -0.74); const bank = kit.live(vault); hillside(bank, CUT, 1.5); slab(bank, concrete, [[-0.76, 0], [0.9, 0], [0.9, 1.95], [-0.76, 1.55]], CUT, CUT + 0.03)
+    slab(vault, concrete, [[-0.76, 0], [0.9, 0], [0.9, 1.95], [-0.76, 1.55], [-0.76, 0.98], [0.86, 0.98], [0.86, 0.12], [-0.76, 0.03]], -CUT, CUT)
+    const back = Array.from({ length: 13 }, (_, i) => lerp(-3.1, -0.76, i / 12)), top = back.map((z): [number, number] => [z, ridge(z) - 0.03])
+    slab(vault, bright('#7f7672'), [[-0.76, 0], [-3.1, 0], ...top.map(([z, y]): [number, number] => [z, Math.max(0.01, y - 0.09)]), [-0.76, 0.98], [DEEP, 0.98], [DEEP, 0.03], [-0.76, 0.03]], -0.5, CUT)
+    slab(vault, '#e9f2f7', [...top, ...top.map(([z, y]): [number, number] => [z, Math.max(0, y - 0.09)]).reverse()], 0.2, CUT)
+    // Layers of rock, with ice in the cracks.
+    for (const [y, c] of [[1.16, '#958a83'], [1.36, '#6d6561']] as const) slab(vault, c, back.slice(y > 1.2 ? 4 : 3).flatMap((z): [number, number][] => [[z, y + 0.05 * Math.sin(z * 4)]]).concat(back.slice(y > 1.2 ? 4 : 3).reverse().map((z): [number, number] => [z, y + 0.07 + 0.04 * Math.sin(z * 4 + 0.6)])), 0.2, CUT + 0.004)
+    for (let i = 0; i < 16; i++) { const z = i < 9 ? -0.9 - i * 0.17 : -2.5 - 0.09 * (i % 4), y = i < 9 ? 1.06 + 0.4 * dice(i, 4) : 0.12 + 0.12 * (i - 9); if (y < ridge(z) - 0.15) kit.box(vault, '#cfeaf5', 0.01, 0.02 + 0.03 * dice(i), 0.07, CUT + 0.002, y, z).rotation.x = 2 * dice(i, 7) }
+    // The tunnel down, in a tube of steel at first, and three rooms side by side at the end of it.
+    kit.box(vault, steel, 0.03, 0.96, 1.62, -0.29, 0.02, 0.05); for (let i = 0; i < 6; i++) kit.box(vault, '#93a1a9', 0.05, 0.94, 0.035, -0.27, 0.04, 0.66 - i * 0.25)
+    kit.box(vault, frost, 0.02, 0.95, 1.64, -0.49, 0.03, -1.58); kit.box(vault, steel, 0.22, 0.95, 0.04, -0.4, 0.03, -0.77); kit.box(vault, '#aebdc6', 0.8, 0.012, 1.63, -0.095, 0.025, -1.58)
+    const rooms = [-1.03, -1.58, -2.13], tones = ['#3f8f5a', '#e8722e', '#3b7ec1', '#e9c13b', '#8a5a3c', '#a63a3a', '#e8e2d4', '#5a7f8f']
+    for (const z of [-1.305, -1.855]) { kit.box(vault, '#9fb0ba', 0.42, 0.95, 0.06, -0.28, 0.03, z) }
+    rooms.forEach((z, r) => {
+      kit.box(vault, kit.lit('#eafaff'), 0.3, 0.02, 0.05, 0, 0.955, z)
+      for (const y of [0.1, 0.36, 0.62]) { kit.box(vault, '#5f7887', 0.24, 0.02, 0.47, -0.36, y, z); for (let i = 0; i < 3; i++) if (y !== 0.36 || i !== 1) { kit.box(vault, tones[Math.floor(dice(i + r * 3, y * 50) * 8)], 0.17, 0.12, 0.125, -0.33, y + 0.02, z - 0.15 + i * 0.15); kit.box(vault, '#fff8e6', 0.005, 0.045, 0.07, -0.243, y + 0.055, z - 0.15 + i * 0.15) } }
+      for (const s of [-0.225, 0.225]) kit.box(vault, '#5f7887', 0.02, 0.8, 0.02, -0.25, 0.03, z + s)
+    })
+    const cold = kit.live(vault, CUT + 0.03, 1.2, -1.58), plate = kit.sign(cold, '−18 °C', 0.2, 0, 0, 0.012, { bg: '#1d4f7d', ink: '#d8f4ff', font: '800 84px system-ui, sans-serif' }); cold.rotation.y = Math.PI / 2
+    { const m = plate.material as T.MeshStandardMaterial; if (m.map) { m.emissive.set('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.5 } }
     kit.box(vault, '#7d858b', 1.3, 0.12, 0.9, 0, 0, 1.2); kit.box(vault, '#5a6268', 0.42, 0.72, 0.04, 0, 0.1, 0.9)
     const doors = [-1, 1].map((s) => { const d = kit.live(vault, s * 0.2, 0.12, 0.93); kit.box(d, '#c3cbd0', 0.2, 0.66, 0.03, -s * 0.1, 0, 0); return d }), inside = kit.box(vault, kit.lit('#d8f4ff'), 0.36, 0.64, 0.01, 0, 0.12, 0.922)
     inside.name = 'light'
     // The glittering art above the door: mirrors by day, its own light by night.
     for (let i = 0; i < 34; i++) { const a = -0.24 + 0.16 * (i % 4) + 0.05 * (dice(i) - 0.5), b = 0.92 + Math.floor(i / 4) * 0.115; const m = kit.box(vault, kit.glow(i % 3 ? '#63f2e4' : '#d6fff6', i % 2 ? '#bfe9ee' : '#8cc9d6', 2), 0.12, 0.08, 0.03, a, b, 0.9); m.rotation.z = dice(i, 2) }
     kit.halo(vault, '#4fe8dc', 2.6, 0, 1.4, 1.1, { strength: 0.6 })
-    const plotX = 1.35, plotZ = 2.05, seedCoats = ['#e0a52e', '#3e6f97', '#4f8a72', '#7a5aa0'], boxes = ['#3f8f5a', '#e8722e', '#3b7ec1', '#e9c13b']
-    const couriers = seedCoats.map((c, i) => { const g = doll(vault, c, { hat: i % 2 ? '#ffffff' : '#c9512f', skin: ['#f0c09a', '#8a5a3c', '#e0ac7e', '#5f3d2b'][i] }, 1.3); kit.box(g, boxes[i], 0.27, 0.17, 0.2, 0, 0.2, 0.17); kit.box(g, '#fff8e6', 0.12, 0.08, 0.01, 0, 0.245, 0.275); return g })
+    const plotX = 1.2, plotZ = 2.05, seedCoats = ['#e0a52e', '#3e6f97', '#4f8a72', '#7a5aa0'], boxes = ['#3f8f5a', '#e8722e', '#3b7ec1', '#e9c13b']
+    const couriers = seedCoats.map((c, i) => { const g = doll(vault, c, { hat: i % 2 ? '#ffffff' : '#c9512f', skin: ['#f0c09a', '#8a5a3c', '#e0ac7e', '#5f3d2b'][i] }, 1.3); return g }), loads = couriers.map((_, i) => { const g = kit.live(vault); kit.box(g, boxes[i], 0.35, 0.22, 0.26); kit.box(g, '#fff8e6', 0.16, 0.1, 0.01, 0, 0.06, 0.135); return g })
     const farmer = doll(vault, '#a63a3a', { hair: '#241d22', skin: '#d9a27a' }, 1.4), crate = kit.live(vault); kit.box(crate, '#c9512f', 0.3, 0.19, 0.22); kit.box(crate, '#fff8e6', 0.16, 0.09, 0.01, 0, 0.05, 0.115)
     const field = kit.live(vault, plotX, 0, plotZ - 0.2); kit.box(field, '#6f5238', 1.1, 0.05, 0.62)
     const wheat = [0, 1, 2].map((r) => { const g = kit.live(vault, plotX, 0.04, plotZ - 0.4 + r * 0.2); for (let i = 0; i < 8; i++) { const x = -0.46 + i * 0.13; kit.rod(g, '#d9b13f', [x, 0, 0], [x + 0.02, 0.36, 0], 0.012); kit.ball(g, '#f2c94c', 0.035, x + 0.02, 0.4, 0, 0.085) } return g })
+    const lane = [-2.13, -1.72, -1.4, -1.03], shelf = [[-2.13, 0.38], [-1.58, 0.38], [-1.58, 0.76], [-1.03, 0.38]], gaze = kit.live(vault), OUT = 9.3
     act('vault', vault, {
-      seconds: 12.5,
-      cues: [[0.4, () => sound.hiss({ from: 200, to: 500, dur: 0.6, vol: 0.14 })], ...couriers.map((_, i): [number, () => void] => [1.7 + i * 0.65, () => sound.note([60, 64, 67, 72][i], { voice: 'glass', dur: 0.5 })]), [5, () => sound.tune('57 60', { bpm: 150, voice: 'organ', vol: 0.08 })], ...[7, 7.4, 7.8].map((s, i): [number, () => void] => [s, () => { sound.glide(300 + i * 100, 700 + i * 150, { dur: 0.3 }); sparks.burst([vx + plotX + 0.45, G + 0.4, vz + plotZ - 0.3], { n: 10, colors: ['#f2c94c', '#fff0b8'], up: 1.2 }) }]), [11.2, () => sound.tune('60:.5 64:.5 67:.5 72:1.5', { bpm: 240, voice: 'glass' })]],
+      seconds: 15.5,
+      cues: [[0.4, () => sound.hiss({ from: 200, to: 500, dur: 0.6, vol: 0.14 })], [3, () => sound.hiss({ from: 260, to: 120, dur: 1.4, vol: 0.2 })], [4.9, () => sound.tune('84:.5 79', { bpm: 200, voice: 'glass', vol: 0.09 })], ...couriers.map((_, i): [number, () => void] => [5.75 + i * 0.35, () => sound.note([60, 64, 67, 72][i], { voice: 'glass', dur: 0.5 })]), [7.4, () => sound.tune('57 60', { bpm: 150, voice: 'organ', vol: 0.08 })], ...[11.5, 11.9, 12.3].map((s, i): [number, () => void] => [s, () => { sound.glide(300 + i * 100, 700 + i * 150, { dur: 0.3 }); sparks.burst([vx + plotX + 0.45, G + 0.4, vz + plotZ - 0.3], { n: 10, colors: ['#f2c94c', '#fff0b8'], up: 1.2 }) }]), [14.4, () => sound.tune('60:.5 64:.5 67:.5 72:1.5', { bpm: 240, voice: 'glass' })]],
       play(t) {
-        const open = hold(t, 0.3, 0.9, 11.3, 11.9)
+        const open = hold(t, 0.3, 0.9, 14.6, 15.2), big = (z: number) => lerp(0.82, 1.3, part(z, 0, 1)), floor = (z: number) => (z > 0.9 ? 0.12 * part(z, 1.85, 1.6) : lerp(0.03, 0.12, part(z, -0.76, 0.86)))
         doors.forEach((d, i) => (d.rotation.y = (i ? 1 : -1) * 1.75 * open))
-        couriers.forEach((g, i) => { const s = i * 0.65; g.visible = t > s && t < s + 2; go(g, t, [[s, 1.9, 2.9], [s + 1.35, 0, 1.75], [s + 2, 0, 0.98]]); g.position.y = 0.12 * part(g.position.z, 1.85, 1.6) + 0.05 * Math.abs(Math.sin(t * 9 + i)) })
-        farmer.visible = crate.visible = t > 4.6 && t < 11.3
-        const moving = go(farmer, t, [[4.6, 0, 1], [5.5, 0.1, 1.95], [6.3, plotX - 0.85, 2.35, 1.9], [9.3, plotX - 0.85, 2.35], [10.2, 0, 1.85], [11.2, 0, 0.98]])
-        farmer.position.y = 0.12 * part(farmer.position.z, 1.85, 1.6) + (moving ? 0.05 * Math.abs(Math.sin(t * 9)) : 0.14 * (hop(t, 8.4, 8.7) + hop(t, 8.7, 9)))
+        const off = hold(t, 2.9, 4.5, 8.7, 9.9); bank.position.y = -2.1 * off; bank.visible = off < 0.99
+        show(cold, hold(t, 4.7, 5.1, 8.3, 8.7))
+        couriers.forEach((g, i) => {
+          const s = i * 0.6, there = 5.1 + i * 0.35, put = part(t, there + 0.25, there + 0.7), load = loads[i]
+          g.visible = load.visible = t > s && t < 9.9
+          const moving = go(g, t, [[s, 1.9, 2.9], [s + 1.25, 0, 1.75], [s + 1.9, 0, 0.98], [there, 0.1, lane[i], -Math.PI / 2], [there + 0.9, 0.1, lane[i], 0.9]]), a = g.rotation.y, z = g.position.z
+          g.scale.setScalar(big(z)); g.position.y = floor(z) + (moving ? 0.05 * Math.abs(Math.sin(t * 9 + i)) : 0.09 * (hop(t, there + 0.9, there + 1.2) + hop(t, there + 1.2, there + 1.5)))
+          const r = 0.22 * big(z) / 1.3
+          load.position.set(lerp(g.position.x + Math.sin(a) * r, -0.33, put), lerp(g.position.y + 0.2 * big(z), shelf[i][1], put) + 0.12 * hop(put, 0, 1), lerp(z + Math.cos(a) * r, shelf[i][0], put))
+          load.rotation.y = put > 0 ? Math.PI / 2 : a; load.scale.setScalar(lerp(big(z) / 1.3, 0.5, put))
+          if (i === 2) load.visible = load.visible && put < 1 // the top shelf is full: it goes behind
+        })
+        // Somebody whose own seeds are lost comes for a box, and carries it home.
+        farmer.visible = crate.visible = t > 2.7 && t < 14.6
+        const moving = go(farmer, t, [[2.7, 1.9, 2.9], [3.9, 0, 1.75], [4.5, 0, 0.98], [6.3, 0.16, -0.72, -1.9], [7.6, 0.16, -0.72], [OUT, 0, 0.98], [OUT + 0.5, 0.1, 1.95], [OUT + 1.2, plotX - 0.85, 2.35, 1.9], [OUT + 4, plotX - 0.85, 2.35], [OUT + 4.6, 0, 1.85], [OUT + 5.2, 0, 0.98]])
+        const fz = farmer.position.z, size = big(fz) * 1.06, take = ramp(t, 6.6, 7.2)
+        farmer.scale.setScalar(size); farmer.position.y = floor(fz) + (moving ? 0.05 * Math.abs(Math.sin(t * 9)) : 0.14 * (hop(t, 12.9, 13.1) + hop(t, 13.1, 13.3)))
         // The box is put down by the field, and filled again.
-        const put = hold(t, 6.3, 6.6, 9, 9.3), a = farmer.rotation.y
-        crate.position.set(farmer.position.x + Math.sin(a) * 0.24, lerp(farmer.position.y + 0.27, 0, put), farmer.position.z + Math.cos(a) * 0.24); crate.rotation.y = a
-        show(field, hold(t, 6, 6.6, 11.6, 12.3))
-        wheat.forEach((w, i) => { const k = pop(part(t, 7 + i * 0.4, 7.7 + i * 0.4)) * (1 - ramp(t, 11.5 + i * 0.1, 12.1 + i * 0.1)); w.visible = t > 7 + i * 0.4 && k > 0.01; w.scale.set(1, Math.max(0.01, k), 1); w.rotation.z = 0.07 * Math.sin(t * 2.5 + i) })
+        const put = hold(t, OUT + 1.2, OUT + 1.5, OUT + 3.7, OUT + 4), a = farmer.rotation.y, r = 0.24 * size / 1.4
+        crate.position.set(lerp(-0.33, farmer.position.x + Math.sin(a) * r, take), lerp(0.64, lerp(farmer.position.y + 0.19 * size, 0, put), take) + 0.1 * hop(take, 0, 1), lerp(-0.88, fz + Math.cos(a) * r, take)); crate.rotation.y = lerp(Math.PI / 2, a, take); crate.scale.setScalar(lerp(0.55, size / 1.4, take))
+        show(field, hold(t, 10.4, 10.9, 14.7, 15.3))
+        wheat.forEach((w, i) => { const k = pop(part(t, 11.5 + i * 0.4, 12.1 + i * 0.4)) * (1 - ramp(t, 14.6 + i * 0.1, 15.1 + i * 0.1)); w.visible = t > 11.5 + i * 0.4 && k > 0.01; w.scale.set(1, Math.max(0.01, k), 1); w.rotation.z = 0.07 * Math.sin(t * 2.5 + i) })
+        const inn = hold(t, 2.6, 4.7, 7.9, 10); gaze.position.set(lerp(0.4, 0.1, inn), lerp(-0.1, 0.42, inn), lerp(1.2, -0.95, inn)); gaze.updateMatrixWorld()
       },
-      focus: 0.229, look: [0.5, 0.85, 0.8],
+      // The door, then the slice of mountain from the west, then the door again for the one who goes home with seeds.
+      walk: [[0, 0, 28, 0.9], [2.6, 0, 28, 0.9], [4.7, 72, 15, 0.42], [7.9, 80, 15, 0.42], [10, 6, 28, 0.9]],
+      focus: 0.229, look: gaze, photo: 6.9,
     })
 
     // ---------- the coal cableway ----------
@@ -786,7 +838,13 @@ export default defineScene(place, {
     for (let i = 0; i < 4; i++) for (const s of [-1, 1]) kit.tube(beach, '#efe8d6', [[0.75 + i * 0.22, 0, -0.55 + s * 0.05], [0.75 + i * 0.22, 0.24, -0.55 + s * 0.27], [0.75 + i * 0.22, 0.52 - Math.abs(i - 1.5) * 0.07, -0.55 + s * 0.12]], 0.024)
     kit.rod(beach, '#efe8d6', [0.6, 0.04, -0.55], [1.6, 0.04, -0.55], 0.05)
     // The city of the storybooks: stage scenery, propped up from behind.
-    const cardboard = (x: number, z: number, c: string, outline: [number, number][], more: (g: T.Group) => void) => { const g = kit.live(beach, x, 0, z); kit.cut(g, c, outline, 0.05); more(g); return g }
+    const cardboard = (x: number, z: number, c: string, outline: [number, number][], more: (g: T.Group) => void) => { 
+      const g = kit.live(beach, x, 0, z), w = outline[1][0], h = outline[2][1]; kit.cut(g, c, outline, 0.05); more(g)
+      // Behind: bare boards, and a strut to hold it all up.
+      kit.cut(g, '#e6c48e', outline, 0.016, 0, 0, -0.033); for (const u of [-0.5, 0, 0.5]) kit.box(g, '#b8905c', 0.012, h, 0.01, u * w, 0, -0.042); for (const y of [0.16, h - 0.12]) kit.box(g, '#a97f4e', w * 2 - 0.04, 0.06, 0.025, 0, y, -0.052)
+      const strut = kit.live(g, 0, h - 0.1, -0.06), foot = h * 0.55; for (const s of [-1, 1]) kit.rod(strut, '#8f6b42', [s * w * 0.6, 0, 0], [s * w * 0.6, 0.1 - h, -foot], 0.022); kit.rod(strut, '#8f6b42', [-w * 0.6, (0.1 - h) * 0.6, -foot * 0.6], [w * 0.6, (0.1 - h) * 0.6, -foot * 0.6], 0.016)
+      return Object.assign(g, { strut, lean: Math.atan2(foot, h - 0.1) })
+    }
     const gable = (w: number, h: number): [number, number][] => [[-w, 0], [w, 0], [w, h], [w * 0.65, h], [w * 0.65, h + 0.14], [w * 0.3, h + 0.14], [w * 0.3, h + 0.28], [-w * 0.3, h + 0.28], [-w * 0.3, h + 0.14], [-w * 0.65, h + 0.14], [-w * 0.65, h], [-w, h]]
     const panes = (g: T.Group, w: number, rows: number) => { for (let r = 0; r < rows; r++) for (const s of [-1, 1]) kit.box(g, '#fff4d6', 0.11, 0.15, 0.02, s * w * 0.5, 0.34 + r * 0.26, 0.03); kit.box(g, '#5a3a2c', 0.13, 0.24, 0.02, 0, 0, 0.03) }
     const props = [
@@ -798,22 +856,25 @@ export default defineScene(place, {
     ]
     const digger = kit.person(beach, 0, 0, 0, { coat: '#5b7f5a', hair: '#c9a86a', size: 1.45 }); kit.disk(digger.head, '#c9a86a', 0.125, 0.02, 0, 0.12, 0); kit.rod(digger.armR, '#6b4a35', [0.03, -0.14, 0], [0.03, -0.15, 0.14], 0.014); kit.cone(digger.armR, '#aeb6bd', 0.04, 0.11, 0.03, -0.15, 0.14, 4).rotation.x = Math.PI / 2
     const crew = ['#7a5a42', '#5a6470', '#8a4a35'].map((c, i) => doll(beach, c, { hat: ['#3b4a5c', '#6b4a35', '#a63a3a'][i], trousers: '#3b3230' }, 1.2))
-    const drop = (i: number) => 5.4 + [0, 0.45, 2.1, 0.9, 1.35][i]
+    const glance = kit.live(beach), drop = (i: number) => 7 + [0, 0.45, 2.1, 0.9, 1.35][i]
     secret('blubber', beach, {
-      seconds: 12,
-      cues: [[0.3, () => sound.tune('60:.5 60:.5 60:.5 64 67 64:.5 67:.5 72:2', { bpm: 230, voice: 'brass', vol: 0.08 })], ...props.map((_, i): [number, () => void] => [0.4 + i * 0.3, () => sound.note(60 + i * 3, { voice: 'wood', dur: 0.12, vol: 0.12 })]), ...steps(3.1, 4.2), [4.9, () => sound.note(84, { voice: 'wood', dur: 0.1, vol: 0.15 })], ...props.map((_, i): [number, () => void] => [drop(i) + 0.45, () => { sound.hiss({ from: 500, to: 150, dur: 0.35, vol: 0.25 }); sparks.burst([WX + props[i].position.x, 0.27, WZ - 0.6], { n: 16, colors: ['#ddd3bd', '#efe8d6'], up: 0.9, speed: 1 }) }]), [9.2, () => { sound.glide(420, 300, { dur: 0.3, type: 'triangle' }) }], [9.3, () => sound.hiss({ from: 600, to: 1200, dur: 2, vol: 0.09 })]],
+      seconds: 14.2,
+      cues: [[0.3, () => sound.tune('60:.5 60:.5 60:.5 64 67 64:.5 67:.5 72:2', { bpm: 230, voice: 'brass', vol: 0.08 })], ...props.map((_, i): [number, () => void] => [0.4 + i * 0.3, () => sound.note(60 + i * 3, { voice: 'wood', dur: 0.12, vol: 0.12 })]), ...steps(2.4, 3.6), [6.5, () => sound.note(84, { voice: 'wood', dur: 0.1, vol: 0.15 })], ...props.map((_, i): [number, () => void] => [drop(i) + 0.45, () => { sound.hiss({ from: 500, to: 150, dur: 0.35, vol: 0.25 }); sparks.burst([WX + props[i].position.x, 0.27, WZ - 0.6], { n: 16, colors: ['#ddd3bd', '#efe8d6'], up: 0.9, speed: 1 }) }]), [11.2, () => { sound.glide(420, 300, { dur: 0.3, type: 'triangle' }) }], [10.9, () => sound.hiss({ from: 600, to: 1200, dur: 2, vol: 0.09 })]],
       play(t) {
-        props.forEach((p, i) => { const s = 0.4 + i * 0.3, k = pop(part(t, s, s + 0.45)), f = part(t, drop(i), drop(i) + 0.45) ** 2; p.visible = t > s && t < drop(i) + 1.1; p.scale.set(1.12, 1.12 * Math.max(0.01, k), 1.12); p.rotation.x = -1.55 * f + 0.02 * Math.sin(t * 5 + i) * (t > 0 ? 1 : 0); p.position.y = f === 1 ? 0.03 - 0.12 * part(t, drop(i) + 0.6, drop(i) + 1.1) : 0 })
-        digger.g.visible = t > 3 && t < 11.7
-        const walking = go(digger.g, t, [[3, 1.55, 0.85], [4.4, 0.55, 1.15, 2.9], [8.6, 0.55, 1.15, 0.2], [10.3, 0.55, 1.15], [11.7, 1.6, 0.85]])
-        digger.g.scale.setScalar(1.45 * Math.max(0.01, hold(t, 3, 3.3, 11.3, 11.7)))
+        props.forEach((p, i) => { const s = 0.4 + i * 0.3, k = pop(part(t, s, s + 0.45)), f = part(t, drop(i), drop(i) + 0.45) ** 2; p.visible = t > s && t < drop(i) + 1.1; p.scale.set(1.12, 1.12 * Math.max(0.01, k), 1.12); p.rotation.x = -1.55 * f + 0.02 * Math.sin(t * 5 + i) * (t > 0 ? 1 : 0) - 0.09 * (i === 3 || i === 2 ? 1 : 0) * boing(t, 6.5, 14, 3); p.strut.rotation.x = -p.lean * Math.min(1, f * 4); p.position.y = f === 1 ? 0.03 - 0.12 * part(t, drop(i) + 0.6, drop(i) + 1.1) : 0 })
+        const behind = hold(t, 3.4, 5.9, 9.7, 12); glance.position.set(0.05, lerp(-0.1, 0.35, behind), lerp(0.7, 0, behind)); glance.updateMatrixWorld()
+        digger.g.visible = t > 2.3 && t < 13.9
+        const walking = go(digger.g, t, [[2.3, 1.55, 0.85], [3.7, 0.45, 1.15, 2.9], [5, 0.45, 1.15], [5.6, 0.42, 0.2, Math.PI], [9.7, 0.42, 0.2], [10.6, 0.55, 1.15, 0.2], [12.5, 0.55, 1.15], [13.9, 1.6, 0.85]])
+        digger.g.scale.setScalar(1.45 * Math.max(0.01, hold(t, 2.3, 2.6, 13.5, 13.9)))
         digger.walk(t * 10, walking ? 0.6 : 0)
-        digger.armR.rotation.x = -1.5 * hold(t, 4.6, 4.8, 5.3, 5.5) - 0.4 * Math.sin(t * 18) * hold(t, 4.7, 4.8, 5.2, 5.3)
-        const shrug = hold(t, 8.9, 9.1, 9.9, 10.2); digger.armL.rotation.z = -1.3 * shrug; if (shrug > 0) digger.armR.rotation.z = 1.3 * shrug; else digger.armR.rotation.z = 0
-        digger.head.rotation.x = -0.35 * hold(t, 7, 7.2, 7.9, 8.1)
-        crew.forEach((g, i) => { const s = 8 + i * 0.2, x = [-0.55, -0.25, 1.35][i]; show(g, pop(part(t, s, s + 0.4)) * (t > s ? 1 : 0) * (1 - ramp(t, 11, 11.5)), 1.2); g.position.set(x + 0.012 * Math.sin(t * 40 + i), 0, [0.1, 0.25, 0.05][i]); g.rotation.y = 0.15 * (i - 1) })
+        digger.armR.rotation.x = -1.5 * hold(t, 6.1, 6.3, 6.9, 7.1) - 0.4 * Math.sin(t * 18) * hold(t, 6.3, 6.4, 6.8, 6.9)
+        const shrug = hold(t, 11, 11.2, 12, 12.3); digger.armL.rotation.z = -1.3 * shrug; if (shrug > 0) digger.armR.rotation.z = 1.3 * shrug; else digger.armR.rotation.z = 0
+        digger.head.rotation.x = -0.35 * hold(t, 8.2, 8.4, 9.3, 9.5)
+        crew.forEach((g, i) => { const s = 10.4 + i * 0.2, x = [-0.55, -0.25, 1.35][i]; show(g, pop(part(t, s, s + 0.4)) * (t > s ? 1 : 0) * (1 - ramp(t, 13.3, 13.8)), 1.2); g.position.set(x + 0.012 * Math.sin(t * 40 + i), 0, [0.1, 0.25, 0.05][i]); g.rotation.y = 0.15 * (i - 1) })
       },
-      focus: 0.185, look: [0.05, 0.65, 0.2], photo: 4.6,
+      // From the front a city, as in the old books. From behind it is only boards.
+      walk: [[0, 0, 34], [3.2, 0, 34], [5.9, 145, 25, 0.7], [9.7, 145, 25, 0.7], [12.1, 8, 35, 0.85]],
+      focus: 0.185, look: glance, photo: 6.6,
     })
 
     // ---------- the northern lights, over the mountains in the south ----------

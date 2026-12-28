@@ -11,7 +11,8 @@ const shore = (points: Spot[]) => points.map((p) => at(...p))
 /** Everything west of the Nidelva: the city centre inside the bend, Ila and Byåsen. */
 const WEST = shore([[63.4474, 10.3446], [63.4441, 10.3454], [63.4402, 10.3493], [63.4370, 10.3514], [63.4341, 10.3515], [63.4326, 10.3571], [63.4327, 10.3631], [63.4328, 10.3677], [63.4322, 10.3750], [63.4313, 10.3819], [63.4323, 10.3894], [63.4338, 10.3935], [63.4343, 10.3982], [63.4342, 10.4024], [63.4332, 10.4042], [63.4322, 10.4040], [63.4306, 10.4025], [63.4291, 10.4011], [63.4283, 10.4003], [63.4275, 10.4001], [63.4265, 10.4004], [63.4252, 10.3994], [63.4246, 10.3981], [63.4243, 10.3965], [63.4244, 10.3945], [63.4250, 10.3906], [63.4258, 10.3887], [63.4275, 10.3867], [63.4292, 10.3813], [63.4298, 10.3763], [63.4296, 10.3693], [63.4277, 10.3649], [63.4254, 10.3658], [63.4207, 10.3728], [63.4174, 10.3776], [63.4148, 10.3804], [63.4131, 10.3848], [63.4130, 10.3918], [63.4122, 10.3919], [63.4117, 10.3877], [63.4096, 10.3852], [63.4072, 10.3880], [63.4048, 10.3870], [63.4025, 10.3879], [63.3912, 10.3855], [63.3880, 10.3090], [63.4508, 10.3130]])
 /** Lade, Bakklandet, Gløshaugen, and Øya, the long tongue of land inside the other bend. */
-const EAST = shore([[63.4686, 10.4880], [63.4595, 10.4504], [63.4556, 10.4404], [63.4520, 10.4364], [63.4492, 10.4292], [63.4482, 10.4239], [63.4462, 10.4215], [63.4443, 10.4220], [63.4436, 10.4259], [63.4421, 10.4262], [63.4415, 10.4232], [63.4420, 10.4194], [63.4443, 10.4186], [63.4432, 10.4164], [63.4383, 10.4126], [63.4344, 10.4094], [63.4322, 10.4065], [63.4309, 10.4053], [63.4293, 10.4039], [63.4283, 10.4029], [63.4275, 10.4028], [63.4264, 10.4031], [63.4253, 10.4022], [63.4239, 10.4004], [63.4234, 10.3989], [63.4231, 10.3968], [63.4231, 10.3941], [63.4230, 10.3877], [63.4243, 10.3844], [63.4263, 10.3812], [63.4279, 10.3766], [63.4278, 10.3721], [63.4261, 10.3708], [63.4220, 10.3773], [63.4192, 10.3817], [63.4162, 10.3839], [63.4150, 10.3871], [63.4147, 10.3946], [63.4126, 10.3967], [63.4103, 10.3936], [63.4101, 10.3894], [63.4086, 10.3920], [63.4070, 10.3921], [63.4050, 10.3907], [63.4026, 10.3920], [63.3913, 10.3896], [63.3880, 10.4880]])
+// The harbour basin of Nyhavna reaches right up to the doors of Dora: those five points are drawn by hand.
+const EAST = [...shore([[63.4686, 10.4880], [63.4595, 10.4504], [63.4556, 10.4404], [63.4520, 10.4364], [63.4492, 10.4292], [63.4482, 10.4239], [63.4462, 10.4215], [63.4443, 10.4220], [63.4436, 10.4259], [63.4421, 10.4262]]), ...[[10.31, -10.21], [9.76, -9.95], [8.86, -10.33], [7.99, -10.79], [7.77, -11.5]] as [number, number][], ...shore([[63.4443, 10.4186], [63.4432, 10.4164], [63.4383, 10.4126], [63.4344, 10.4094], [63.4322, 10.4065], [63.4309, 10.4053], [63.4293, 10.4039], [63.4283, 10.4029], [63.4275, 10.4028], [63.4264, 10.4031], [63.4253, 10.4022], [63.4239, 10.4004], [63.4234, 10.3989], [63.4231, 10.3968], [63.4231, 10.3941], [63.4230, 10.3877], [63.4243, 10.3844], [63.4263, 10.3812], [63.4279, 10.3766], [63.4278, 10.3721], [63.4261, 10.3708], [63.4220, 10.3773], [63.4192, 10.3817], [63.4162, 10.3839], [63.4150, 10.3871], [63.4147, 10.3946], [63.4126, 10.3967], [63.4103, 10.3936], [63.4101, 10.3894], [63.4086, 10.3920], [63.4070, 10.3921], [63.4050, 10.3907], [63.4026, 10.3920], [63.3913, 10.3896], [63.3880, 10.4880]])]
 /** Brattøra: reclaimed land between the canal and the fjord. */
 const BRATTORA = shore([[63.4325, 10.3811], [63.4339, 10.3874], [63.4358, 10.3919], [63.4362, 10.3980], [63.4362, 10.4033], [63.4355, 10.4062], [63.4379, 10.4079], [63.4438, 10.4123], [63.4440, 10.4096], [63.4419, 10.4082], [63.4418, 10.4066], [63.4441, 10.4066], [63.4445, 10.4038], [63.4423, 10.4015], [63.4402, 10.3962], [63.4381, 10.3906], [63.4354, 10.3853]])
 // Drawn on the map above, then nudged off the river, which is twice as wide here as it should be.
@@ -53,6 +54,10 @@ export default defineScene(place, {
     kit.box(dom, stone, 1, 2.9, 1, 0, 0.05, -0.9); kit.cone(dom, green, 0.72, 2.7, 0, 2.95, -0.9, 8); kit.ball(dom, '#e2b04a', 0.07, 0, 5.7, -0.9)
     for (const [x, z] of [[-0.45, -0.45], [0.45, -0.45], [-0.45, -1.35], [0.45, -1.35]]) kit.cone(dom, green, 0.13, 0.7, x, 2.95, z, 6)
     kit.disk(dom, stone, 0.8, 1.35, 0, 0.05, -2.6, 0.8, 8); kit.cone(dom, green, 0.86, 0.9, 0, 1.4, -2.6, 8)
+    // Tall windows round the east end, over the grave of the saint, and in the transept.
+    const lancet = (p: T.Object3D, paint: string | T.Material, a: number) => { const g = kit.group(p, Math.sin(a) * 0.74, 0.32, -2.6 + Math.cos(a) * 0.74); g.rotation.y = a; for (const x of [-0.13, 0.13]) { kit.box(g, paint, 0.13, 0.62, 0.05, x); kit.cone(g, paint, 0.066, 0.12, x, 0.62, 0, 4).scale.z = 0.4 } }
+    const EASTEND = [2.5, 3.5, 4.5, 5.5].map((k) => (k * TAU) / 8); for (const a of EASTEND) lancet(dom, kit.window, a)
+    for (const s of [-1, 1]) for (const x of [-0.22, 0.22]) kit.box(dom, kit.window, 0.04, 0.7, 0.17, s * 1.51, 0.45, -0.9 + x)
     // The west front: rows of saints, a rose window and two broad towers.
     kit.box(dom, shade, 2.6, 1.95, 0.26, 0, 0.05, 1.72)
     for (const s of [-1, 1]) { kit.box(dom, stone, 0.78, 2.75, 0.8, s * 1.22, 0.05, 1.55); kit.cone(dom, green, 0.5, 0.42, s * 1.22, 2.8, 1.55, 4).rotation.y = Math.PI / 4; for (const [u, v] of [[-0.33, -0.33], [0.33, -0.33], [-0.33, 0.33], [0.33, 0.33]]) kit.cone(dom, stone, 0.07, 0.35, s * 1.22 + u, 2.78, 1.55 + v, 5) }
@@ -450,25 +455,38 @@ export default defineScene(place, {
     })
 
     // ---------- Dora ----------
-    // The submarine doors open north, to the harbour. The bowlers use the land side.
+    // Five docks (snl.no/Dora_I_og_II), and their doors open north, to the harbour. The bowlers use the land side.
     const dora = kit.live(root, 8.75, G, -10.1)
     dora.rotation.y = -0.44; dora.scale.setScalar(0.85)
     kit.box(dora, '#a3a39d', 2.5, 0.95, 1.3); kit.box(dora, '#8f908b', 2.62, 0.2, 1.42, 0, 0.9, 0)
-    for (const x of [-0.75, 0, 0.75]) kit.box(dora, '#3a3d42', 0.6, 0.62, 0.05, x, 0, -0.65); kit.box(dora, '#3a3d42', 0.62, 0.42, 0.05, 0, 0, 0.65)
+    kit.box(dora, '#85868a', 2.5, 0.5, 1.3, 0, -0.48, 0) // it stands in the harbour, with water inside
+    for (const x of [-0.96, -0.48, 0, 0.48, 0.96]) { kit.box(dora, '#23262b', 0.4, 1, 0.05, x, -0.38, -0.64); kit.box(dora, '#6f7175', 0.44, 0.1, 0.12, x, 0.62, -0.68) } for (const x of [-1.2, -0.72, -0.24, 0.24, 0.72, 1.2]) kit.box(dora, '#8f908b', 0.08, 0.42, 0.34, x, -0.42, -0.78)
+    kit.box(dora, '#3a3d42', 0.62, 0.42, 0.05, 0, 0, 0.65)
+    // One of the grey ones, drawn with its bow to the harbour (-z). At rest it is inside, where nobody sees it.
+    const sub = kit.live(dora, -0.48, -0.33, 0), steel = '#aab4bb', keel = '#7b868f'; sub.scale.set(1.2, 1.25, 1)
+    kit.ball(sub, steel, 0.15, 0, 0, 0, 0.13, 0.62); kit.box(sub, keel, 0.13, 0.035, 0.92, 0, 0.105, 0); kit.cut(sub, steel, [[-0.17, 0], [0.15, 0], [0.12, 0.2], [-0.13, 0.2]], 0.12, 0, 0.13, 0.02).rotation.y = Math.PI / 2; kit.box(sub, keel, 0.15, 0.03, 0.3, 0, 0.31, 0.02)
+    kit.rod(sub, keel, [0, 0.14, -0.3], [0, 0.17, -0.48], 0.018); kit.box(sub, keel, 0.05, 0.05, 0.08, 0, 0.13, -0.28); kit.rod(sub, keel, [0, 0.13, -0.54], [0, 0.33, -0.08], 0.006); kit.rod(sub, keel, [0, 0.13, 0.5], [0, 0.33, 0.1], 0.006); kit.box(sub, keel, 0.02, 0.16, 0.1, 0, 0.02, 0.54)
+    const scope = kit.live(sub, 0, 0.2, 0.05); kit.rod(scope, '#3a3d42', [0, 0, 0], [0, 0.34, 0], 0.013); kit.box(scope, '#3a3d42', 0.035, 0.035, 0.07, 0, 0.32, -0.02)
+    const foam = [-1, 1].map((s) => { const g = kit.live(sub, 0, 0.045, -0.58); kit.rod(g, '#e4f4f8', [0, 0, 0], [s * 0.26, 0, 0.75], 0.022); return g })
     const lane = kit.live(dora, 0, 0, 0.7); kit.box(lane, '#d9a868', 0.5, 0.05, 2)
     lane.children[0].position.z = 1
     const ball = kit.live(dora, 0, 0.15, 0.7); kit.ball(ball, '#7a2f8f', 0.12); for (const [x, y] of [[-0.03, 0.04], [0.03, 0.04], [0, 0]]) kit.ball(ball, '#1d1424', 0.018, x, y, 0.11)
     const pins = [[0, 2.1], [-0.09, 2.27], [0.09, 2.27], [-0.18, 2.44], [0, 2.44], [0.18, 2.44]].map(([x, z]) => { const p = kit.live(dora, x, 0.05, z); kit.lathe(p, '#ffffff', [[0, 0], [0.04, 0], [0.055, 0.09], [0.022, 0.18], [0.035, 0.23], [0, 0.27]], 0, 0, 0, 10); kit.ring(p, '#e0342f', 0.026, 0.008, 0, 0.18, 0).rotation.x = Math.PI / 2; return p })
+    const eyes = kit.live(dora), THEN = 4.6 // first what it was built for, on the harbour side; then what it is for now
     act('dora', dora, {
-      seconds: 5.5,
-      cues: [[0.9, () => sound.hiss({ from: 200, to: 320, dur: 1.3, vol: 0.3 })], [2.15, () => { for (let i = 0; i < 6; i++) sound.note(66 + i * 2, { delay: i * 0.05, voice: 'wood', dur: 0.15, vol: 0.16 }); sparks.burst(dora.localToWorld(new T.Vector3(0, 0.3, 2.3)), { n: 36 }) }], [2.8, () => sound.tune('67:.5 72:.5 76:.5 79:2', { bpm: 260, voice: 'brass', vol: 0.08 })]],
+      seconds: 5.5 + THEN,
+      cues: [[0.5, () => { sound.note(31, { dur: 2.4, voice: 'brass', vol: 0.07 }); sound.hiss({ from: 260, to: 420, dur: 1.8, vol: 0.12 }) }], [2.5, () => sound.note(91, { voice: 'glass', dur: 0.9, vol: 0.09 })], [3, () => sound.hiss({ from: 420, to: 220, dur: 1.5, vol: 0.1 })], ...([[0.9, () => sound.hiss({ from: 200, to: 320, dur: 1.3, vol: 0.3 })], [2.15, () => { for (let i = 0; i < 6; i++) sound.note(66 + i * 2, { delay: i * 0.05, voice: 'wood', dur: 0.15, vol: 0.16 }); sparks.burst(dora.localToWorld(new T.Vector3(0, 0.3, 2.3)), { n: 36 }) }], [2.8, () => sound.tune('67:.5 72:.5 76:.5 79:2', { bpm: 260, voice: 'brass', vol: 0.08 })]] as [number, () => void][]).map(([s, run]): [number, () => void] => [s + THEN, run])],
       play(t) {
+        const out = ramp(t, 0.4, 2.2) * (1 - ramp(t, 2.9, 4.6)), going = Math.abs(ramp(t + 0.05, 0.4, 2.2) - ramp(t - 0.05, 0.4, 2.2)) * 8
+        sub.visible = t > 0 && t < 4.6; sub.position.z = -1.25 * out; sub.position.y = -0.33 + 0.012 * Math.sin(t * 3); scope.position.y = 0.2 * hold(t, 1.7, 2.1, 2.8, 3.2); scope.rotation.y = 1.6 * Math.sin((t - 2.1) * 4) * hold(t, 2.1, 2.2, 2.7, 2.8); foam.forEach((f) => f.scale.setScalar(Math.max(0.01, Math.min(1, going))))
+        const round = ramp(t, 3, 5.8); eyes.position.set(lerp(-0.5, 0, round), lerp(0, 0.2, round), lerp(-0.9, 1.4, round))
+        t -= THEN
         const show = hold(t, 0.1, 0.6, 4.6, 5.2), roll = part(t, 0.9, 2.15), fly = part(t, 2.15, 3.1)
         lane.visible = show > 0.01; lane.scale.z = Math.max(0.01, show)
         ball.visible = t > 0.6 && t < 2.7; ball.position.z = lerp(0.7, 2.3, roll) + fly * 1; ball.position.y = 0.17 - fly * 0.4; ball.rotation.x = roll * 14
         pins.forEach((p, i) => { p.visible = show > 0.9 && fly < 1; p.position.y = 0.05 + 1.2 * hop(fly, 0, 1); p.position.x = [0, -0.09, 0.09, -0.18, 0, 0.18][i] * (1 + fly * 6); p.rotation.set(fly * 7 * (i % 2 ? 1 : -1), 0, fly * 5) })
       },
-      focus: 0.294, photo: 2.35,
+      focus: 0.294, look: eyes, walk: [[0, 222, 27, 0.42], [3, 222, 27, 0.42], [5.6, 306, 38, 0.52]], photo: THEN + 2.35,
     })
 
     // ---------- the monk ----------
@@ -498,43 +516,50 @@ export default defineScene(place, {
       const boots = [-1, 1].map((s) => { const b = kit.live(pilgrims); kit.box(b, '#5a3a26', 0.1, 0.13, 0.11); kit.box(b, '#5a3a26', 0.1, 0.06, 0.2, 0, 0, 0.05); kit.box(b, '#2b2430', 0.11, 0.02, 0.21, 0, 0, 0.05); b.userData.s = s; return b })
       return { p, staff, boots, rest: [-2.75 + i * 0.7, 0.5 + (i === 1 ? 0.14 : 0)] as const }
     })
-    const passport = kit.live(pilgrims, -4.6, 1.75, 1); passport.rotation.y = 1.1
+    const passport = kit.live(pilgrims, -4.6, 1.75, 1); passport.rotation.y = 0.12
     kit.box(passport, '#8a3a2f', 1.5, 0.66, 0.05, 0, 0, -0.03); kit.box(passport, '#fbf3dd', 1.42, 0.58, 0.05, 0, 0.04, 0)
     const stamps = [-0.45, 0, 0.45].map((x, i) => { const st = kit.live(passport, x, 0.33, 0.03); kit.disk(st, ['#c8372d', '#2f7597', '#3f8f5a'][i], 0.19, 0.02).rotation.x = Math.PI / 2; kit.disk(st, '#fbf3dd', 0.155, 0.025).rotation.x = Math.PI / 2; kit.box(st, ['#c8372d', '#2f7597', '#3f8f5a'][i], 0.05, 0.22, 0.02, 0, -0.11, 0.025); kit.box(st, ['#c8372d', '#2f7597', '#3f8f5a'][i], 0.16, 0.05, 0.02, 0, 0, 0.025); return st })
-    const laps = [2.9, 4.5, 5.9]
+    // Once round slowly, with a stop at the grave in the east end, so that the visitor sees all of it. Then twice more at a run: they have counted.
+    const SET = 1.2, GRAVE = [4.6, 5.4], laps = [8.6, 9.5, 10.4], LATE = laps[2] - 5.9, gaze = kit.live(pilgrims)
+    const shrine = kit.live(pilgrims, -2.4, G, -2.6), candle = kit.lit('#ffd98a'); shrine.scale.setScalar(1.004); for (const a of EASTEND) lancet(shrine, candle, a)
+    const gloria = kit.halo(pilgrims, '#ffc466', 5, -2.4, G + 1.1, -6.3, { always: true, strength: 0.85 })
     act('nidaros', pilgrims, {
-      seconds: 11,
+      seconds: 10.9 + LATE,
       cues: [
         [0.2, () => { for (let i = 0; i < 6; i++) sound.note(43 + (i % 2) * 3, { delay: i * 0.22, dur: 0.1, voice: 'wood', vol: 0.12 }) }],
         ...laps.map((at, i): [number, () => void] => [at, () => { sound.note(40, { dur: 0.15, voice: 'wood', vol: 0.25 }); sound.note(72 + i * 4, { dur: 0.4, voice: 'glass' }) }]),
-        [6.9, () => sound.glide(700, 160, { dur: 0.6, vol: 0.05 })],
-        [7.7, () => walkers.forEach((w) => sparks.burst(spot(pilgrims, w.rest[0], G + 0.3, w.rest[1] + 0.45), { n: 9, colors: ['#ffffff', '#dfe8ea'], gravity: -0.6, up: 0.5, speed: 0.3, size: 0.06, life: 1.6 }))],
-        [7.8, () => sound.tune('60:2 67:2 64:2 72:3', { bpm: 170, voice: 'bell', vol: 0.12 })],
+        [GRAVE[0] - 0.2, () => sound.tune('55:2 62:2 67:4', { bpm: 170, voice: 'organ', vol: 0.09 })],
+        [6.9 + LATE, () => sound.glide(700, 160, { dur: 0.6, vol: 0.05 })],
+        [7.7 + LATE, () => walkers.forEach((w) => sparks.burst(spot(pilgrims, w.rest[0], G + 0.3, w.rest[1] + 0.45), { n: 9, colors: ['#ffffff', '#dfe8ea'], gravity: -0.6, up: 0.5, speed: 0.3, size: 0.06, life: 1.6 }))],
+        [7.8 + LATE, () => sound.tune('60:2 67:2 64:2 72:3', { bpm: 170, voice: 'bell', vol: 0.12 })],
       ],
       play(t) {
         pilgrims.visible = t > 0
-        const done = part(t, 1.3, 2.9) + part(t, 2.9, 4.5) + part(t, 4.5, 5.9), sit = ramp(t, 6.8, 7.2), off = part(t, 7.2, 8.2)
+        const done = 0.66 * ramp(t, SET, GRAVE[0]) + 0.34 * ramp(t, GRAVE[1], laps[0]) + part(t, laps[0], laps[1]) + part(t, laps[1], laps[2]), quiet = hold(t, GRAVE[0] - 0.3, GRAVE[0] + 0.1, GRAVE[1], GRAVE[1] + 0.4), glow = hold(t, GRAVE[0] - 1, GRAVE[0], GRAVE[1] + 0.3, GRAVE[1] + 1.3)
+        shrine.visible = gloria.visible = glow > 0.02; gloria.scale.setScalar(Math.max(0.01, 5 * glow))
+        const round = ramp(t, SET, SET + 1.6) * (1 - ramp(t, laps[0] - 1.4, laps[0])); gaze.position.set(-2.4, lerp(1.1, 1.3, round), lerp(0.4, -2.6, round))
+        const arrive = t; t -= LATE; const sit = ramp(t, 6.8, 7.2), off = part(t, 7.2, 8.2)
         walkers.forEach(({ p, staff, boots, rest }, i) => {
           const k = Math.max(0, done - i * 0.055), home = ramp(t, 6 + i * 0.1, 6.7 + i * 0.05)
-          if (done <= i * 0.055) { const a = part(t, 0, 1.3 + i * 0.088); p.g.position.set(lerp(-6.1 - i * 0.45, -4.05, a), G + 0.05, lerp(0.75, -0.2, a)); face(p.g, 2, -0.9) }
+          if (done <= i * 0.055) { const a = part(arrive, 0, SET + [0, 0.6, 0.9][i]); p.g.position.set(lerp(-6.1 - i * 0.45, -4.05, a), G + 0.05, lerp(0.75, -0.2, a)); face(p.g, 2, -0.9) }
           else { const u = Math.min(k, 3) % 1, d = lap.getTangentAt(u); lap.getPointAt(u, p.g.position); face(p.g, d.x, d.z) }
           if (home > 0) { p.g.position.x = lerp(p.g.position.x, rest[0], home); p.g.position.z = lerp(p.g.position.z, rest[1], home); p.g.rotation.y = lerp(p.g.rotation.y, 0.55, home) }
-          p.walk(t < 1.3 ? t * 11 + i : k * 60 + i, sit > 0 ? 0 : 0.8)
+          p.walk(k > 0 ? k * 60 + i : arrive * 11 + i, sit > 0 ? 0 : 0.8 * (1 - quiet)); p.head.rotation.y = 1.1 * quiet
           p.g.position.y = G + 0.08 - 0.21 * sit + 0.05 * Math.abs(Math.sin(k * 60)) * (sit > 0 ? 0 : 1)
           p.legL.rotation.x = lerp(p.legL.rotation.x, -1.45 + 0.14 * Math.sin(t * 7 + i), sit); p.legR.rotation.x = lerp(p.legR.rotation.x, -1.45 - 0.14 * Math.sin(t * 7 + i), sit)
           p.armL.rotation.z = -2.5 * hold(t, 7.7, 8.1, 9.7, 10.2); p.armR.rotation.z = 2.5 * hold(t, 7.7, 8.1, 9.7, 10.2)
           staff.visible = sit === 0
-          p.g.scale.setScalar(Math.max(0.01, 1.5 * (1 - ramp(t, 10.4, 10.9)) * part(t, 0, 0.2)))
+          p.g.scale.setScalar(Math.max(0.01, 1.5 * (1 - ramp(t, 10.4, 10.9)) * part(arrive, 0, 0.2)))
           boots.forEach((b, j) => {
             const s = b.userData.s as number, kk = part(t, 7.2 + 0.12 * j + 0.1 * i, 8.1 + 0.12 * j + 0.1 * i)
             b.visible = off > 0 && t < 10.5
             b.position.set(rest[0] + s * (0.08 + 0.16 * kk), G + 0.1 + 1.5 * hop(kk, 0, 1), rest[1] + 0.3 + 0.35 * kk); b.rotation.set(kk * TAU * 2, s * kk * 0.7, 0)
           })
         })
-        passport.scale.setScalar(Math.max(0.01, 1.15 * hold(t, 1.2, 1.6, 7.6, 8.1)))
-        stamps.forEach((st, i) => { const k = part(t, laps[i] - 0.25, laps[i]); st.visible = k > 0; st.scale.setScalar(1 + 2.2 * (1 - k)); st.position.z = 0.03 + 0.6 * (1 - k); st.rotation.z = 0.2 * (i - 1) + 0.1 })
+        passport.scale.setScalar(Math.max(0.01, 1.15 * hold(arrive, laps[0] - 1.1, laps[0] - 0.6, 7.6 + LATE, 8.1 + LATE)))
+        stamps.forEach((st, i) => { const k = part(arrive, laps[i] - 0.25, laps[i]); st.visible = k > 0; st.scale.setScalar(1 + 2.2 * (1 - k)); st.position.z = 0.03 + 0.6 * (1 - k); st.rotation.z = 0.2 * (i - 1) + 0.1 })
       },
-      focus: 0.266, look: [-2.9, 1.5, 0.4],
+      focus: 0.266, look: gaze, walk: [[0, -65, 30, 0.7], [SET, -65, 30, 0.7], [GRAVE[0], 115, 30, 0.85], [GRAVE[1], 115, 30, 0.85], [laps[0], 295, 30, 0.65]], photo: 8.5 + LATE,
     })
 
     // ---------- the Portal of Happiness ----------

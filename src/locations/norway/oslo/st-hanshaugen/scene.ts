@@ -135,7 +135,7 @@ export default defineScene(place, {
     kit.rod(tower, '#f2efe8', [-0.2, 2.2, 0], [-0.2, 3.5, 0], 0.025); kit.rod(tower, '#f2efe8', [-0.95, 3.2, 0], [0.55, 3.2, 0], 0.02)
     const signal = (x: number, make: (g: T.Group) => void) => { const g = kit.live(tower, x, 3.2, 0.03); kit.rod(g, '#8a8378', [0, 0, 0], [0, -0.2, 0], 0.01); make(g); return g }
     const tri = signal(0.35, (g) => kit.cut(g, '#d8402f', [[-0.3, -0.72], [0.3, -0.72], [0, -0.2]], 0.07)), box = signal(-0.75, (g) => kit.box(g, '#2c3f63', 0.46, 0.46, 0.07, 0, -0.66, 0))
-    const sky = kit.live(tower, 2, 3, 2), sun = kit.live(sky), grey = kit.cloud(sky, 0, 0.2, 0.3, 1.25, '#8f9aa8'), rain = kit.live(sky), bow = kit.live(sky, 0.2, -1.7, -0.6)
+    const sky = kit.live(tower, 2, 3, 2), sun = kit.live(sky), grey = kit.cloud(sky, 0, 0.2, 0.3, 1.25, '#8f9aa8'), rain = kit.live(sky), bow = kit.live(sky, 1.5, -1.4, -0.6)
     kit.ball(sun, kit.lit('#ffd14a'), 0.42)
     for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; kit.rod(sun, kit.lit('#ffd14a'), [Math.cos(a) * 0.54, Math.sin(a) * 0.54, 0], [Math.cos(a) * 0.76, Math.sin(a) * 0.76, 0], 0.035) }
     for (let i = 0; i < 22; i++) kit.rod(rain, kit.lit('#4f9ad8'), [dice(i) * 1.7 - 0.85, -dice(i, 2) * 2.6, 0.1 + dice(i, 3) * 0.7], [dice(i) * 1.7 - 0.88, -dice(i, 2) * 2.6 - 0.24, 0.1 + dice(i, 3) * 0.7], 0.02)
@@ -150,16 +150,16 @@ export default defineScene(place, {
       play(t) {
         const on = t > 0, fine = hold(t, 0.8, 1.3, 3.2, 3.6) + ramp(t, 6.7, 7.2) * (1 - ramp(t, 8.9, 9.4)), wet = hold(t, 3.6, 4.1, 8.8, 9.3), both = hold(t, 6.8, 7.6, 8.8, 9.3)
         hoist(tri, on ? hold(t, 0.2, 0.8, 3, 3.4) + ramp(t, 6.3, 6.8) : 1, t); hoist(box, hold(t, 3.3, 3.9, 9, 9.4), t + 1)
-        size(sun, pop(Math.min(1, fine))); sun.position.set(lerp(0, 1.4, both), lerp(0.3, 0.75, both), 0); sun.rotation.z = t * 0.6
-        size(grey, 1.25 * pop(wet)); grey.position.x = lerp(1.8, lerp(0, -0.55, both), ramp(t, 3.6, 4.2))
+        size(sun, pop(Math.min(1, fine))); sun.position.set(lerp(0, 2.5, both), lerp(0.3, 0.75, both), 0); sun.rotation.z = t * 0.6
+        size(grey, 1.25 * pop(wet)); grey.position.x = lerp(1.8, 0.45, ramp(t, 3.6, 4.2)) // clear of the triangle
         rain.visible = t > 4 && t < 8.8; rain.position.set(grey.position.x, 0.1 - ((t * 3) % 0.5), 0.2)
-        size(bow, both)
+        size(bow, 0.85 * both)
         picnic.visible = on; size(guest.g, 1.5 * hold(t, 0.05, 0.25, 9.1, 9.4)); size(rug, pop(hold(t, 1.2, 1.6, 9, 9.3)))
         const sit = hold(t, 1.6, 2, 3.9, 4.1); guest.g.position.y = -0.24 * sit; guest.legL.rotation.x = guest.legR.rotation.x = -1.45 * sit
         size(brolly, pop(hold(t, 4.2, 4.5, 8.8, 9.1))); guest.armR.rotation.x = -1 * hold(t, 4.1, 4.3, 8.8, 9.1)
         guest.head.rotation.x = -0.45 * hold(t, 6.8, 7.2, 8.6, 9); guest.armL.rotation.z = -2.4 * hold(t, 7.3, 7.6, 8.6, 9)
       },
-      idle(t) { tri.rotation.z = 0.2 * Math.sin(t * 1.8) }, focus: 0.31, look: [1.3, 1.7, 1.4], photo: 7.9,
+      idle(t) { tri.rotation.z = 0.2 * Math.sin(t * 1.8) }, walk: [[0, 0, 28]], focus: 0.31, look: [1.5, 1.7, 1.4], photo: 7.9,
     })
 
     // ---------- the midsummer fire ----------
@@ -445,7 +445,7 @@ export default defineScene(place, {
         poet.armR.rotation.x = -1.2 * hold(t, 3, 3.2, 5.6, 6) + 0.25 * Math.sin(t * 24) * speech; poet.armL.rotation.x = -1.2; poet.head.rotation.x = 0.25 * speech
       },
       idle(t) { muzzle.rotation.z = -0.12 + 0.18 * Math.sin(t * 1.5); hooves[3].rotation.z = 0.5 * Math.max(0, Math.sin(t * 3)) * (Math.sin(t * 0.8) > 0.3 ? 1 : 0); poet.head.rotation.x = -0.25 },
-      focus: 0.25, look: [0.8, 1.6, 0], photo: 4,
+      walk: [[0, -30, 40, 0.78]], focus: 0.25, look: [0.8, 1.6, 0], photo: 4,
     })
 
     // ---------- the leaning street ----------

@@ -180,20 +180,26 @@ export default defineScene(place, {
     for (let i = 0; i < 4; i++) kit.box(bones.g, '#2b2430', 0.13, 0.014, 0.02, 0, 0.19 + i * 0.036, 0.085 - i * 0.008)
     for (const s of [-1, 1]) kit.ball(bones.head, '#1b1922', 0.028, s * 0.034, 0.07, 0.066)
     const born = () => { sound.tune('84:.5 88:.5 91', { bpm: 320, voice: 'glass' }); sparks.burst([0, 0.5, FOUNTAIN + 1.8], { n: 24, colors: ['#f6a9c4', '#ffffff', '#ffd24a'], up: 1.6 }) }
+    let twisting = false, alone = true // is the Monolith in a show of its own?
     act('fountain', basin, {
-      seconds: 11,
-      cues: [[0.3, () => sound.glide(90, 60, { dur: 0.6, type: 'sawtooth', vol: 0.1 })], [0.9, () => { sound.glide(70, 160, { dur: 0.5, type: 'sawtooth', vol: 0.12 }); sound.hiss({ from: 900, to: 1800, dur: 1, vol: 0.12 }) }], [1.5, born], [2.4, () => sound.tune('60 64 67 72 71 67 69 65 62 67 64:2 60 63 58 60:2 56 55:3', { bpm: 185, voice: 'glass', vol: 0.1 })], [8.35, () => sound.tune('72:.3 72:.3 72:.3', { bpm: 200, voice: 'wood', vol: 0.15 })], [9.3, born], [10.3, () => { sound.note(36, { voice: 'wood', vol: 0.25 }); sound.hiss({ from: 1500, to: 500, dur: 0.5, vol: 0.14 }) }]],
+      seconds: 13.2,
+      cues: [[0.3, () => sound.glide(90, 60, { dur: 0.6, type: 'sawtooth', vol: 0.1 })], [0.9, () => { sound.glide(70, 160, { dur: 0.5, type: 'sawtooth', vol: 0.12 }); sound.hiss({ from: 900, to: 1800, dur: 1, vol: 0.12 }) }], [1.5, born], [2.4, () => sound.tune('60 64 67 72 71 67 69 65 62 67 64:2 60 63 58 60:2 56 55:3', { bpm: 140, voice: 'glass', vol: 0.1 })], [10.3, () => sound.tune('72:.3 72:.3 72:.3', { bpm: 200, voice: 'wood', vol: 0.15 })], [11.5, born], [12.5, () => { sound.note(36, { voice: 'wood', vol: 0.25 }); sound.hiss({ from: 1500, to: 500, dur: 0.5, vol: 0.14 }) }]],
       play(t) {
-        const s = 1 - 0.2 * hold(t, 0.25, 0.7, 0.8, 1) + (0.36 + 0.02 * Math.sin(t * 23)) * hold(t, 0.9, 1.4, 10.1, 10.45)
+        // The camera comes past the Monolith, which on a tall screen stands right in front of the grown-ups. It ducks, but not at a party.
+        if (t < 1) alone = !twisting
+        pillar.position.y = 0.85 - (alone ? 3.6 * hold(t, 5, 5.6, 7.7, 8.3) : 0)
+        const s = 1 - 0.2 * hold(t, 0.25, 0.7, 0.8, 1) + (0.36 + 0.02 * Math.sin(t * 23)) * hold(t, 0.9, 1.4, 12.3, 12.65)
         giants.forEach((g) => g.scale.set(1, s, 1)); bowl.position.y = 0.24 + 0.78 * s
-        bowl.rotation.z = 0.05 * Math.sin(t * 3) * hold(t, 1, 1.6, 9.8, 10.2)
-        const k = part(t, 1.9, 9.2), way = k - 0.115 * Math.sin(k * TAU), a = Math.PI / 2 - way * TAU, now = t >= 9.3 ? 0 : k < 0.2 ? 0 : k < 0.4 ? 1 : k < 0.6 ? 2 : k < 0.8 ? 3 : 4
-        ages.forEach((g, i) => { g.visible = t > 1.5 && t < 10.6 && i === now; g.position.set(Math.cos(a) * 1.84, 0.08, Math.sin(a) * 1.84); g.rotation.y = t > 9.2 || k === 0 ? 0.35 : Math.atan2(Math.sin(a), -Math.cos(a)) })
+        bowl.rotation.z = 0.05 * Math.sin(t * 3) * hold(t, 1, 1.6, 12, 12.4)
+        const k = part(t, 1.9, 11.4), way = ramp(t, 1.9, 11.4), a = Math.PI / 2 - way * TAU, now = t >= 11.5 ? 0 : k < 0.2 ? 0 : k < 0.4 ? 1 : k < 0.6 ? 2 : k < 0.8 ? 3 : 4
+        ages.forEach((g, i) => { g.visible = t > 1.5 && t < 12.8 && i === now; g.position.set(Math.cos(a) * 1.84, 0.08, Math.sin(a) * 1.84); g.rotation.y = t > 11.4 || k === 0 ? 0.35 : Math.atan2(Math.sin(a), -Math.cos(a)) })
         baby.g.rotation.x = k > 0 && k < 1 ? 1.25 : 0; baby.g.position.y = k > 0 && k < 1 ? 0.12 : 0.15 * Math.abs(Math.sin(t * 9)) * part(t, 1.4, 1.6); baby.walk(t * 12, 0.6); if (now === 0 && (k === 0 || k === 1)) { baby.armL.rotation.z = -2.5; baby.armR.rotation.z = 2.5 } else baby.armL.rotation.z = baby.armR.rotation.z = 0
         child.g.position.y = 0.16 * Math.abs(Math.sin(t * 8)); child.walk(t * 14); pair.forEach((p, i) => p.walk(t * 9 + i)); elder.g.rotation.x = 0.3; elder.walk(t * 7, 0.4); bones.walk(t * 10, 0.9); bones.head.rotation.z = 0.25 * Math.sin(t * 10)
-        crowns.forEach((g, i) => { const v = pop(part(way * 20 - i, -0.4, 1.4)) * (1 - ramp(t, 9.7 + i * 0.02, 10.2 + i * 0.02)); g.visible = t > 0 && v > 0.01; g.scale.setScalar(Math.max(0.01, v)) })
+        crowns.forEach((g, i) => { const v = pop(part(way * 20 - i, -0.4, 1.4)) * (1 - ramp(t, 11.9 + i * 0.02, 12.4 + i * 0.02)); g.visible = t > 0 && v > 0.01; g.scale.setScalar(Math.max(0.01, v)) })
       },
-      focus: close(0.27), look: [0, 0.6, 0.35],
+      // Once around with them, at their pace: whoever is walking is always nearest.
+      walk: [[0, 0, 36, 0.9], [1.9, 0, 40, 0.8], [11.4, 360, 40, 0.8]],
+      focus: close(0.27), look: [0, 0.24, 0], photo: 6.4,
     })
     let drip = 0
     every((_, dt) => { if ((drip += dt) > 0.05) { drip = 0; const a = Math.random() * TAU; sparks.burst([Math.cos(a) * 0.77, bowl.position.y + 0.18, FOUNTAIN + Math.sin(a) * 0.77], { n: 1, colors: ['#d9f3f8'], up: 0.1, speed: 0.3, life: 0.6, size: 0.04, spread: 0.02 }) } })
@@ -251,6 +257,7 @@ export default defineScene(place, {
       seconds: 7,
       cues: [[0.2, () => sound.glide(60, 120, { dur: 1.6, type: 'sawtooth', vol: 0.08 })], [1.2, () => sound.tune('55 59 62 67 71 74 79:3', { bpm: 230, voice: 'organ', vol: 0.1 })], [4.9, () => sound.glide(120, 50, { dur: 1.2, type: 'sawtooth', vol: 0.08 })], [6.2, () => { sound.note(36, { voice: 'wood', vol: 0.3 }); sparks.burst([0, 0.9, MONOLITH], { n: 24, colors: ['#d9d3c7', '#ffffff'], up: 1, speed: 1.8 }) }]],
       play(t) {
+        twisting = t > 0
         // Everybody stretches and turns around to see who touched them.
         const k = hold(t, 0.2, 1.6, 4.9, 6.2)
         turns.forEach((g, r) => { g.rotation.y = k * (0.5 * Math.sin(t * 1.9 - r * 0.45) * 2 + (r % 2 ? 1 : -1) * t * 0.35 * k); g.position.y = r * 0.225 * (1 + 0.42 * k); const s = 1 + 0.18 * k * Math.sin(t * 3 - r * 0.6); g.scale.set(s, 1 + 0.42 * k, s) })

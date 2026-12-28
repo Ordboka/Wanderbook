@@ -179,7 +179,7 @@ export default defineScene(place, {
       })
       const bottle = kit.live(past, -0.75, 0, -0.55), cork = kit.live(past)
       kit.disk(bottle, '#2e5a3a', 0.05, 0.16); kit.disk(bottle, '#2e5a3a', 0.02, 0.1, 0, 0.16, 0); kit.disk(bottle, '#e2b04a', 0.023, 0.04, 0, 0.23, 0); kit.ball(cork, '#d9b98a', 0.03)
-      const sea: V2 = [1.3, 0.35], shore: V2 = [0.12, 0]
+      const sea: V2 = [1.3, 0.35], shore: V2 = [0.12, 0], gaze = kit.live(past)
       act('cape', past, {
         seconds: 12,
         cues: [[0.3, () => sound.note(43, { voice: 'brass', dur: 1.1, vol: 0.14 })], [1.9, () => sound.note(43, { voice: 'brass', dur: 0.5, vol: 0.1 })], ...Array.from({ length: 16 }, (_, i): [number, () => void] => [3.4 + i * 0.3, () => sound.note(52 + (i % 8) + Math.floor(i / 4), { voice: 'wood', vol: 0.07 })]), [8.9, () => { sound.note(80, { voice: 'wood', vol: 0.2 }); sound.hiss({ from: 3000, to: 900, dur: 0.7, vol: 0.12 }); sparks.burst([6.95, top(6.95, -12.55) + 0.35, -12.55], { n: 34, colors: ['#fff3c2', '#ffffff', '#ffe08a'], up: 2.3, speed: 0.7, size: 0.035 }) }], [9.2, () => sound.tune('67:.5 72:.5 76:.5 79:1.5', { bpm: 200, voice: 'brass', vol: 0.09 })]],
@@ -188,6 +188,7 @@ export default defineScene(place, {
           steamer.visible = on; steamer.position.set(lerp(2.6, sea[0], here) + gone * 1.6, 0, lerp(1.6, sea[1], here) + gone * 1.5); steamer.rotation.y = lerp(2.5, 1.7, here) - gone * 2.4; hull.rotation.x = 0.04 * Math.sin(t * 2)
           show(steamer, on ? Math.min(ramp(t, 0, 0.4), 1 - ramp(t, 11.5, 11.95)) : 0)
           puffs.forEach((p, i) => { const k = (t * 0.7 + i / 4) % 1; p.visible = on && t < 11.6; p.position.set(steamer.position.x + 0.05 - k * 0.3, 0.55 + k * 0.6, steamer.position.z); p.scale.setScalar(0.5 + k) })
+          const seen = ramp(t || 12, 5.2, 8.5); gaze.position.set(-0.5 * seen, lerp(-0.25, 0.6, seen), -0.1); gaze.updateMatrixWorld() // at rest where the show ends: the camera stays there while the card is open
           const row = ramp(t, 1.8, 3), rowBack = ramp(t, 3.6, 4.6)
           boat.visible = t > 1.7 && t < 4.7; boat.position.set(lerp(lerp(sea[0], shore[0] + 0.15, row), sea[0], rowBack), 0.01, lerp(lerp(sea[1], shore[1] + 0.05, row), sea[1], rowBack)); boat.rotation.y = Math.PI + 0.3
           guests.forEach((p, i) => {
@@ -205,7 +206,9 @@ export default defineScene(place, {
           const drink = hold(t, 7.8, 8.2, 10.7, 11.1); show(bottle, drink); bottle.position.y = top(6.95, -12.55); bottle.rotation.z = 0.18 * boing(t, 8.4, 30, 3)
           const f = part(t, 8.9, 10); cork.visible = f > 0 && f < 1; cork.position.set(-0.75 + f * 0.7, top(6.95, -12.55) + 0.3 + 2.6 * f * (1 - f) * 1.4, -0.55 + f * 0.5)
         },
-        focus: 0.17, look: [-0.4, 1.5, 0.1], photo: 9.4,
+        // From the sea in the east, where the path is. Then round to the north, to see what they were standing on.
+        walk: [[0, 58, 24, 0.95], [6.6, 62, 24, 0.95], [8.8, 118, 27, 0.88], [12, 127, 28, 0.88]],
+        focus: 0.17, look: gaze, photo: 9.6,
       })
 
       // The king’s stone, away from the crowd.

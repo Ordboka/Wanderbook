@@ -60,7 +60,7 @@ export default defineScene(place, {
     // The forecourt of the round house, Høgskoleveien up through the park, and the steps to the castle.
     kit.disk(root, '#d8cdb8', 2.75, 0.04, SX, 0, SZ)
     kit.area(root, '#d8cdb8', [[0, 8.8], [3.4, 8.8], [8, 8.4], [8.2, 10.4], [4, 10.8], [0, 10.7]], { h: 0.035 })
-    kit.path(root, '#e2d6b8', [[CX, 4.4], [CX, 5.5], [CX + 0.1, 6.6], [0.3, 7.9], [0.9, 9.6]], 0.5, { y: 0.045 })
+    kit.path(root, '#e2d6b8', [[CX, 4.4], [CX, 5.5], [CX - 0.12, 6.6], [CX - 0.2, 7.9], [0.1, 9.6]], 0.5, { y: 0.045 })
     for (let i = 0; i < 9; i++) kit.box(root, '#d6cfbf', 1, (i + 1) * (H / 9) + 0.02, 0.17, CX, 0, 4.42 - i * 0.125)
     kit.path(root, '#e2d6b8', [[CX, 3.5], [CX, 1.6], [CX, -0.1]], 0.85, { y: H + 0.03 })
     // Behind the castle: the old yard, and Stripa, the footpath that everybody uses.
@@ -149,15 +149,18 @@ export default defineScene(place, {
 
     // ---------- the round red house ----------
     const sam = kit.group(root, SX, 0.03, SZ); sam.rotation.y = SAM
-    // The new wing, where the prison used to be.
-    kit.block(root, '#a5473c', 1.7, 1.05, 1.3, SX - 3.0, SZ - 0.5, { turn: 0.12, roof: '#5a4348' })
-    const round = kit.group(sam)
+    // East is to the left. `plan` is squared up with the compass: +z is north, -x is east. The whole outside is one `shell`, so that it can be lifted off.
+    const EAST = -0.3, shell = kit.live(sam), wings = kit.group(shell); wings.rotation.y = EAST - SAM
+    // The square wings on the east side, and beyond a glass joint the new house from 2024, where the prison used to be.
+    kit.block(wings, '#a5332c', 2.25, 0.92, 2.36, -2.66, 0.04, { roof: '#5a4348', floors: 2 }); kit.box(wings, '#8a2a25', 1.1, 0.06, 0.5, -2.7, 1.02, 0.04)
+    kit.box(wings, kit.window, 0.1, 0.86, 1.7, -3.84, 0, 0.04); kit.block(wings, '#b5564a', 0.5, 1.12, 2.1, -4.14, 0.04, { roof: '#4d4a50', floors: 3 })
+    const round = kit.group(shell)
     kit.disk(round, red, 2.0, 0.95, 0, 0, 0, 2.0, 48); kit.disk(round, '#7f2b28', 2.05, 0.1, 0, 0, 0, 2.05, 48); kit.lathe(round, '#e9ddc6', [[1.3, 0.95], [2.06, 0.95], [2.06, 1.03], [1.3, 1.1]], 0, 0, 0, 48)
     kit.lathe(round, red, [[1.36, 1.0], [1.5, 1.0], [1.5, 1.78], [1.36, 1.78], [1.36, 1.0]], 0, 0, 0, 48)
     kit.disk(round, '#5c2f2b', 1.38, 0.05, 0, 1.05, 0, 1.38, 40)
     for (let i = 0; i < 22; i++) { const a = (i / 22) * TAU; for (const [r, y, h] of [[2.0, 0.34, 0.36], [1.5, 1.28, 0.3]]) { const g = kit.group(round, Math.sin(a) * r, y, Math.cos(a) * r); g.rotation.y = a; if (r > 1.9 && (i === 0 || i === 1 || i === 21)) continue; kit.box(g, '#f3e6cf', 0.24, h + 0.06, 0.03, 0, -0.03, 0); kit.box(g, kit.window, 0.17, h, 0.05) } }
     const porch = kit.group(round, 0, 0, 1.95); kit.box(porch, '#e9ddc6', 1.3, 0.12, 0.7, 0, 0.72, 0.1); for (const x of [-0.58, 0.58]) kit.disk(porch, '#e9ddc6', 0.06, 0.72, x, 0, 0.38); kit.box(porch, '#4a2b24', 0.8, 0.62, 0.1, 0, 0, 0.03); kit.box(porch, kit.window, 0.3, 0.42, 0.12, -0.19, 0.1, 0.03); kit.box(porch, kit.window, 0.3, 0.42, 0.12, 0.19, 0.1, 0.03); kit.sign(porch, 'SAMFUNDET', 0.24, 0, 0.98, 0.42, { bg: '#7f2b28', ink: '#ffe9c8' })
-    const ringG = kit.live(sam), lid = kit.live(ringG, 0, 1.78, 0)
+    const ringG = kit.live(shell), crown = kit.live(ringG), lid = kit.live(crown, 0, 1.78, 0) // `crown` is for the show below, `lid` for this one
     kit.cone(lid, '#5a4348', 1.66, 0.52, 0, 0, 0, 48); kit.disk(lid, '#e9ddc6', 1.6, 0.05, 0, -0.03, 0, 1.6, 48); kit.disk(lid, red, 0.34, 0.3, 0, 0.38, 0, 0.34, 20); kit.cone(lid, '#5a4348', 0.42, 0.22, 0, 0.68, 0, 20); kit.ball(lid, '#e2b04a', 0.06, 0, 0.93, 0)
     const floor = kit.live(ringG, 0, 1.12, 0); kit.disk(floor, '#e8c98a', 1.3, 0.08, 0, 0, 0, 1.3, 40); kit.ring(floor, '#f3efe4', 1.24, 0.07, 0, 0.1, 0).rotation.x = HALF
     const horse = kit.live(floor); kit.ball(horse, '#f3efe8', 0.33, 0, 0.5, 0, 0.18, 0.16); kit.rod(horse, '#f3efe8', [0.22, 0.55, 0], [0.4, 0.85, 0], 0.08); kit.ball(horse, '#f3efe8', 0.15, 0.47, 0.87, 0, 0.085, 0.075); kit.cone(horse, '#e4553d', 0.05, 0.22, 0.4, 0.93, 0); kit.rod(horse, '#d8c7a8', [-0.3, 0.56, 0], [-0.46, 0.28, 0], 0.045); kit.box(horse, '#d94f7d', 0.26, 0.05, 0.3, 0, 0.64, 0)
@@ -181,28 +184,111 @@ export default defineScene(place, {
     })
 
     // ---------- lost in the round house ----------
+    // The house comes off like a cake dome. The rooms lie as on the society's own map (samfundet.no/en/information/overview-map), its floors pressed into one:
+    // the round entrance hall in the west, a long sloping stair to the east, the party rooms to the north, the club to the south, the smallest stage at the far end.
+    const inside = kit.live(sam), plan = kit.group(inside); plan.rotation.y = EAST - SAM
+    const cream = '#efe3cb', at2 = (a: number, r: number): [number, number] => [Math.sin(a) * r, Math.cos(a) * r]
+    const low = (x0: number, z0: number, x1: number, z1: number, y = 0, h = 0.34, c = cream) => { const w = kit.box(plan, c, Math.hypot(x1 - x0, z1 - z0) + 0.03, h, 0.045, (x0 + x1) / 2, y, (z0 + z1) / 2); w.rotation.y = -Math.atan2(z1 - z0, x1 - x0) }
+    const bend = (r: number, from: number, to: number, y = 0, h = 0.34, c = cream) => { const n = Math.max(1, Math.round((to - from) / 0.14)); for (let i = 0; i < n; i++) low(...at2(lerp(from, to, i / n), r), ...at2(lerp(from, to, (i + 1) / n), r), y, h, c) }
+    const slab = (c: string, x0: number, x1: number, z0: number, z1: number, h: number) => kit.box(plan, c, x1 - x0, h, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2)
+    const RED = '#b8382f', IN = 1.12, OUT = 1.9
+    { // the round part: a hall with pillars, and a ring of little rooms around it
+      kit.disk(plan, '#5b5561', OUT, 0.04, 0, 0, 0, OUT, 48); kit.disk(plan, '#8c8577', IN, 0.05, 0, 0, 0, IN, 40); kit.ring(plan, '#5b5561', 0.62, 0.02, 0, 0.05, 0).rotation.x = HALF
+      kit.disk(plan, kit.glow('#ffe2a0', '#ffe9b8'), 0.13, 0.06) // the foundation stone, under glass
+      for (const [c, a, b] of [['#7d5a45', 1.02, 1.74], ['#9b9184', 1.74, 2.42], ['#c98f7a', 2.42, 3.42], ['#6d4a63', 3.42, 4.48], ['#4d6b73', 4.96, 5.72], ['#b9a676', 5.72, 6.78]] as const) kit.mesh(plan, new T.RingGeometry(IN, OUT, 8, 1, a - HALF, b - a).rotateX(-HALF), c, 0, 0.045, 0)
+      for (const a of [0.5, 1.02, 1.74, 2.42, 3.42, 4.48, 4.96, 5.72]) low(...at2(a, IN), ...at2(a, OUT))
+      for (const [a, r0, r1] of [[2.95, IN, 1.52], [3.8, 1.45, OUT], [1.38, IN, 1.48], [6.0, 1.42, OUT]]) low(...at2(a, r0), ...at2(a, r1)) // nooks that lead nowhere
+      bend(OUT, 0.92, 4.14, 0, 0.36, RED); bend(OUT, 4.4, 4.52, 0, 0.36, RED); bend(OUT, 4.92, 6.86, 0, 0.36, RED)
+      for (const [a, b] of [[0.98, 1.1], [1.6, 1.98], [2.2, 2.8], [3.04, 3.7], [3.94, 4.52], [4.92, 5.0], [5.66, 6.1], [6.36, 6.82]]) bend(IN, a, b)
+      for (let i = 0; i < 6; i++) { const [x, z] = at2(0.24 + i * TAU / 6, 0.86); kit.disk(plan, '#7a6243', 0.05, 0.34, x, 0.04, z); kit.cone(plan, '#e2b04a', 0.09, 0.09, x, 0.42, z).rotation.x = Math.PI }
+      for (let i = 0; i < 7; i++) { const [x, z] = at2(1.12 + i * 0.09, 1.74); kit.cone(plan, suits[i % 8], 0.075, 0.24, x, 0.06, z, 7) } // cloakroom
+      for (const [a, r, w, h] of [[1.86, 1.75, 0.2, 0.2], [2.32, 1.72, 0.22, 0.14], [2.32, 1.72, 0.14, 0.26]]) { const [x, z] = at2(a, r); kit.box(plan, '#b98a56', w, h, w, x, 0.05, z) }
+      { const [x, z] = at2(2.94, 1.74); const g = kit.group(plan, x, 0.05, z); g.rotation.y = 2.94 + Math.PI; kit.box(g, '#8a5a3c', 0.5, 0.14, 0.14); kit.box(g, kit.window, 0.36, 0.2, 0.02, 0, 0.15, -0.04) } // make-up table
+      for (let i = 0; i < 6; i++) { const [x, z] = at2(3.52 + i * 0.1, 1.72); kit.cone(plan, suits[(i * 3 + 2) % 8], 0.08, 0.28, x, 0.06, z, 6) } // costumes
+      for (const a of [5.12, 5.3, 5.48]) { const [x, z] = at2(a, 1.42); const b = kit.box(plan, '#2f4a50', 0.27, 0.16, 0.1, x, 0.05, z); b.rotation.y = a } // the bar
+      for (const [a, r] of [[5.95, 1.62], [6.28, 1.5], [6.6, 1.66]]) { const [x, z] = at2(a, r); kit.box(plan, '#8a5a3c', 0.3, 0.12, 0.17, x, 0.05, z); kit.box(plan, '#fffaf0', 0.1, 0.1 + 0.12 * dice(a), 0.1, x + 0.06, 0.17, z) } // paperwork
+    }
+    { // the square part, every room on a level of its own
+      for (let i = 0; i < 8; i++) slab(i % 2 ? '#8b8a80' : '#77767c', -1.1 - (i + 1) * 0.18, -1.1 - i * 0.18, -0.24, 0.24, 0.05 + (i + 1) * 0.031)
+      slab('#77767c', -3.1, -2.54, -0.42, 0.42, 0.3)
+      slab('#c9a15f', -3.1, -1.72, 0.42, 1.2, 0.26); slab('#4b3563', -3.1, -1.72, -1.12, -0.42, 0.18); slab('#7b3f86', -3.76, -3.1, 0.12, 1.2, 0.4); slab('#5f7a5a', -3.76, -3.1, -1.12, 0.12, 0.34); slab('#8c8577', -2.54, -1.8, 0.24, 0.42, 0.12); slab('#8c8577', -2.54, -1.8, -0.42, -0.24, 0.12)
+      low(-3.76, 1.2, -1.5, 1.2, 0, 0.6, RED); low(-3.76, -1.12, -1.55, -1.12, 0, 0.7, RED); low(-3.76, -1.12, -3.76, 1.2, 0, 0.72, RED)
+      low(-1.72, 0.86, -1.72, 1.2, 0, 0.56); low(-1.72, 0.42, -2.62, 0.42, 0, 0.56); low(-2.98, 0.42, -3.1, 0.42, 0, 0.62); low(-1.8, 0.24, -2.54, 0.24, 0, 0.5); low(-1.8, -0.24, -2.54, -0.24, 0, 0.5); low(-1.72, -0.42, -3.1, -0.42, 0, 0.5); low(-2.54, 0.24, -2.54, 0.42, 0, 0.5); low(-2.54, -0.24, -2.54, -0.42, 0, 0.5)
+      low(-3.1, 0.42, -3.1, 0.62, 0, 0.68); low(-3.1, 0.94, -3.1, 1.2, 0, 0.68); low(-3.1, 0.42, -3.1, -0.56, 0, 0.66); low(-3.1, -0.9, -3.1, -1.12, 0, 0.62); low(-3.1, 0.12, -3.26, 0.12, 0, 0.7); low(-3.6, 0.12, -3.76, 0.12, 0, 0.7)
+      // Knut Knaus painted people racing along the wall of the stair.
+      for (let i = 0; i < 6; i++) { const x = -1.9 - i * 0.12, y = 0.28 + i * 0.016, c = ['#d98a3a', '#7f9a4a', '#c4502f'][i % 3]; kit.rod(plan, c, [x, y, -0.21], [x - 0.05, y + 0.09, -0.21], 0.018); kit.rod(plan, c, [x, y, -0.21], [x + 0.05, y - 0.06, -0.21], 0.01); kit.rod(plan, c, [x, y, -0.21], [x - 0.04, y - 0.07, -0.21], 0.01); kit.ball(plan, '#e8c4a0', 0.022, x - 0.06, y + 0.12, -0.2) }
+      for (const x of [-2.0, -2.2, -2.4]) for (const z of [0.33, -0.33]) kit.box(plan, '#b98a56', 0.12, 0.1 + 0.16 * dice(x * 9, z), 0.12, x, 0.12, z)
+      for (const x of [-2.05, -2.5]) { kit.disk(plan, '#fffaf0', 0.16, 0.03, x, 0.4, 0.98); kit.disk(plan, '#8a5a3c', 0.03, 0.14, x, 0.26, 0.98); kit.ball(plan, kit.glow('#ffd58a', '#fff3d6'), 0.03, x, 0.47, 0.98) }
+      kit.box(plan, '#4a2b24', 0.5, 0.06, 0.34, -3.44, 0.4, 0.98)
+      for (let i = 0; i < 5; i++) for (const y of [0, 0.13]) kit.box(plan, suits[(i * 2 + (y ? 3 : 0)) % 8], 0.07, 0.11, 0.16, -3.69, 0.36 + y, -0.98 + i * 0.17)
+      kit.box(plan, '#8a5a3c', 0.18, 0.11, 0.3, -3.42, 0.34, -0.82)
+      for (const [x, z, c] of [[-1.95, -0.9, '#e2572f'], [-2.25, -0.65, '#2fa3a0'], [-2.55, -0.95, '#f2b632'], [-2.85, -0.62, '#d94f7d']] as const) kit.disk(plan, kit.glow(c), 0.12, 0.012, x, 0.18, z)
+    }
+    const extra = (x: number, y: number, z: number, coat: string, turn: number, hair = '#2b2024') => kit.person(plan, x, y, z, { coat, turn, hair, size: 0.72 })
+    const diners = [extra(-2.27, 0.26, 1.02, '#33394a', -1.2), extra(-2.76, 0.26, 1.04, '#d94f7d', 1.2, '#e0b04a')], trio = [extra(-3.58, 0.46, 1.02, '#e4553d', 2.6), extra(-3.34, 0.46, 1.04, '#2fa3a0', 3.4, '#e0b04a')], reader = extra(-3.58, 0.34, -0.72, '#3f8f5a', HALF, '#c9c4bd')
+    const club = [[-2.0, -0.62, '#8fd0e8'], [-2.2, -0.96, '#3b78b8'], [-2.86, -0.96, '#e2572f']].map(([x, z, c], i) => extra(x as number, 0.18, z as number, c as string, i * 1.7, ['#a8562e', '#2b2024', '#e0b04a'][i])), keeper = extra(...((([x, z]) => [x, 0.05, z])(at2(5.3, 1.66)) as V3), '#f3efe4', 5.3 + Math.PI)
+    trio.forEach((p, i) => { const g = kit.group(p.g, 0, 0.24, 0.13); g.rotation.z = 0.5; kit.ball(g, i ? '#f2b632' : '#3b78b8', 0.1, -0.06, 0, 0, 0.075, 0.025); kit.box(g, '#4a2b24', 0.26, 0.025, 0.02, 0.12, -0.01, 0) })
+    const disco = kit.live(plan, -2.45, 0.95, -0.78); kit.ball(disco, kit.glow('#dfe8ff', '#ffffff'), 0.11); for (let i = 0; i < 10; i++) kit.box(disco, suits[i % 8], 0.05, 0.05, 0.05, ...([Math.sin(i * 2.4) * 0.09, (i / 9 - 0.5) * 0.14, Math.cos(i * 2.4) * 0.09] as V3))
+    const brooms = [0, 1, 2].map((i) => { const [x, z] = at2(1.98 + i * 0.1, 1.76), g = kit.live(plan, x, 0.05, z); g.rotation.y = 2.08 + Math.PI; const b = kit.live(g); kit.rod(b, '#c9a15f', [0, 0, 0], [0, 0.5, 0], 0.014); kit.box(b, suits[i], 0.13, 0.1, 0.05); return b })
+    // The great hall sits on top of all that: seats in a ring as in a circus, and the stage in the east.
+    const hall2 = kit.live(ringG), arena = kit.group(hall2, 0, 1.28, 0); arena.rotation.y = EAST - SAM
+    kit.disk(arena, '#c9955a', 1.35, 0.04, 0, 0, 0, 1.35, 40); kit.box(arena, '#7a4a30', 0.62, 0.2, 1.2, -0.92, 0.02, 0); kit.box(arena, '#a3262b', 0.05, 0.62, 1.1, -1.18, 0.1, 0)
+    const seated: T.Object3D[] = []
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 9 + r * 3; i++) { const a = lerp(-0.75, Math.PI + 0.75, i / (8 + r * 3)), [x, z] = at2(a, 0.62 + r * 0.26); kit.box(arena, '#8f2f2a', 0.24, 0.06 + r * 0.11, 0.2, x, 0.02, z).rotation.y = a; const g = kit.live(arena, x, 0.08 + r * 0.11, z); g.rotation.y = a + Math.PI; kit.cone(g, suits[(i * 3 + r) % 8], 0.075, 0.2, 0, 0, 0, 8); kit.ball(g, ['#f0c09a', '#8d5a3c', '#e0a57a'][(i + r) % 3], 0.055, 0, 0.21, 0); kit.ball(g, ['#2b2024', '#e0b04a', '#a8562e', '#6d4630'][(i * 5 + r) % 4], 0.057, 0, 0.225, -0.014, 0.048); seated.push(g) }
+
     const seeker = kit.live(sam, 0.85, 0.04, 2.6), who = kit.person(seeker, 0, 0, 0, { coat: '#f2b632', trousers: '#f2b632', hair: '#a8562e', size: 1.35, turn: 0.3 })
     const map = kit.live(who.g, 0, 0.26, 0.17); kit.box(map, '#fffaf0', 0.26, 0.18, 0.012); kit.box(map, '#e4553d', 0.16, 0.02, 0.016, 0, 0.05, 0.002); kit.box(map, '#3b78b8', 0.02, 0.12, 0.016, 0.05, 0.03, 0.002); map.rotation.x = -0.6
+    const horsey = kit.live(who.head); kit.ball(horsey, '#f3efe8', 0.125, 0, 0.09, 0, 0.14); kit.ball(horsey, '#f3efe8', 0.075, 0, 0.05, 0.15, 0.065, 0.11); for (const s of [-1, 1]) { kit.cone(horsey, '#f3efe8', 0.035, 0.1, s * 0.07, 0.19, -0.01, 6); kit.ball(horsey, '#241d2b', 0.02, s * 0.085, 0.12, 0.08); kit.ball(horsey, '#6b5148', 0.012, s * 0.03, 0.06, 0.25) } kit.box(horsey, '#a8562e', 0.04, 0.22, 0.1, 0, 0.04, -0.13)
     const hole = kit.live(seeker, 1.45, 0, 0.1); kit.disk(hole, '#4b4a50', 0.24, 0.03); const cover = kit.live(hole, 0, 0.03, 0); kit.disk(cover, '#77757c', 0.23, 0.04); kit.box(cover, '#5f5d65', 0.3, 0.01, 0.04, 0, 0.04, 0)
-    // Where the poor thing turns up, seen from its own starting point: window, balcony, chimney, manhole.
-    const stops: V3[] = [[-2.45, 0.42, -1.15], [0.35, 1.05, -1.25], [-0.85, 2.7, -2.4], [1.45, 0.02, 0.1]]
+    // From the plan to the student's own starting point.
+    const own = (x: number, y: number, z: number, into = new T.Vector3()) => { const a = EAST - SAM; return into.set(x * Math.cos(a) + z * Math.sin(a) - 0.85, y - 0.04, z * Math.cos(a) - x * Math.sin(a) - 2.6) }
+    // Where the poor thing is: second, x, z, height of the floor. The same place twice is a stop.
+    const [bx, bz] = at2(2.08, 1.45), [ox, oz] = at2(6.23, 1.36), WAY = [[1.15, 1.36, 1.46, 0.04], [1.75, 0.86, 0.93, 0.05], [2.3, 0.2, 0.3, 0.05], [2.9, 0.2, 0.3, 0.05], [3.5, bx, bz, 0.05], [4.1, bx, bz, 0.05], [4.75, ox, oz, 0.05], [5.3, ox, oz, 0.05], [5.75, -0.4, 0.1, 0.05], [6.05, -1.1, 0, 0.05], [6.75, -2.54, 0, 0.3], [6.95, -2.8, 0.1, 0.3], [7.3, -2.8, 0.7, 0.26], [7.9, -2.8, 0.7, 0.26], [8.15, -3.1, 0.78, 0.35], [8.35, -3.4, 0.6, 0.4], [9, -3.4, 0.6, 0.4], [9.3, -3.43, 0.12, 0.4], [9.6, -3.36, -0.42, 0.34], [10.2, -3.36, -0.42, 0.34], [10.55, -3.1, -0.73, 0.32], [10.9, -2.52, -0.72, 0.18], [11.9, -2.52, -0.72, 0.18], [12.4, -1.72, -0.76, 0.12], [12.65, -1.36, -0.7, 0.05], [13.3, -1.36, -0.7, 0.05]]
+    const way = (t: number) => { const n = Math.min(WAY.length - 1, Math.max(1, WAY.findIndex(([s]) => s > t) >>> 0)), [a, x0, z0, y0] = WAY[n - 1], [b, x1, z1, y1] = WAY[n], k = part(t, a, b), still = Math.hypot(x1 - x0, z1 - z0) < 0.01; return { x: lerp(x0, x1, k), z: lerp(z0, z1, k), y: lerp(y0, y1, k), still, since: t - a, turn: still ? Math.atan2(x0 - WAY[Math.max(0, n - 2)][1], z0 - WAY[Math.max(0, n - 2)][2]) : Math.atan2(x1 - x0, z1 - z0) } }
+    // The name of the room, as the student enters it.
+    const names = ([['RUNDHALLEN', 0, 0.75, 0, 1.75, 2.9], ['CUPBOARD', bx, 0.75, bz - 0.25, 3.35, 4.2], ['OFFICE', ox - 0.1, 0.75, oz - 0.2, 4.6, 5.4], ['SELSKAPSSIDEN', -2.3, 1.05, 0.1, 7.1, 8], ['KNAUS', -3.45, 1.1, 0.6, 8.25, 9.1], ['LIBRARY', -3.45, 1, -0.5, 9.45, 10.35], ['KLUBBEN', -2.45, 1.3, -0.8, 10.75, 12], ['COSTUMES', -1.3, 0.8, -1.05, 12.55, 13.4]] as const).map(([text, x, y, z, a, b]) => { const g = kit.live(plan, x, y, z); g.rotation.set(-0.6, 0.2 - EAST, 0, 'YXZ'); kit.sign(g, text, 0.2, 0, 0, 0, { bg: '#7f2b28', ink: '#ffe9c8' }); return { g, a, b } })
+    const crumbs = Array.from({ length: 60 }, (_, i) => { const s = 1.8 + i * 0.18, { x, y, z, still } = way(s), g = kit.live(plan, x, y + 0.012, z); kit.disk(g, '#ffd23f', 0.042, 0.014, 0, 0, 0, 0.042, 8); return { g, s, still } }).filter(({ g, still }) => { if (still) plan.remove(g); return !still })
+    const gaze = kit.live(seeker), GAZE = [[0, 0.7, 0.5, 1.2], [1.4, 0.5, 0.6, 0.7], [2.6, -0.1, 0.2, 0], [5.6, -0.2, 0.2, 0.1], [7.2, -2.4, 0.4, -0.1], [9.2, -2.4, 0.4, -0.1], [10.6, -2.4, 0.4, -0.5], [11.9, -2.4, 0.4, -0.5], [12.8, -1.6, 0.4, -0.5], [13.9, -0.2, 1.3, 0], [15.8, -0.2, 1.3, 0], [17, 1.3, 0.4, 1.2]]
+    const DOWN = 16.3
     secret('lost', seeker, {
-      seconds: 9.5, solo: true, // the roof of the round house opens over them
-      cues: [[0.4, () => sound.tune('72 74 76', { bpm: 260, voice: 'wood' })], ...stops.map((p, i): [number, () => void] => [1.9 + i * 1.4, () => { sound.glide(300 + i * 90, 700 + i * 120, { dur: 0.18, vol: 0.1 }); sound.note([67, 65, 63, 72][i], { voice: 'wood', delay: 0.35, dur: 0.4 }); sparks.burst(seeker.localToWorld(new T.Vector3(p[0], p[1] + 0.2, p[2])), { n: 12, colors: ['#fff3dc', '#e8c98a'], up: 1.3 }) }]), [7.4, () => sound.tune('67 72 76:2', { bpm: 260, voice: 'brass' })]],
+      seconds: 18.8, solo: true, // the round house comes off
+      cues: [[0.4, () => sound.tune('72 74 76', { bpm: 260, voice: 'wood' })], [1.3, () => sound.glide(200, 760, { dur: 1.1, vol: 0.12 })], ...WAY.flatMap(([s], i) => (i > 2 && i < WAY.length - 1 && WAY[i + 1][1] !== WAY[i][1] ? [0, 0.14].map((d, k): [number, () => void] => [s + d, () => sound.note(76 + ((i * 3 + k * 2) % 7), { voice: 'wood', dur: 0.05, vol: 0.12 })]) : [])),
+        [3.55, () => { sound.glide(700, 160, { dur: 0.35, vol: 0.14 }); [0, 0.12, 0.22].forEach((delay, i) => sound.note(50 - i * 3, { voice: 'wood', delay, dur: 0.1, vol: 0.2 })) }], [4.8, () => sound.tune('60 60', { bpm: 400, voice: 'wood', vol: 0.14 })], [7.3, () => sound.tune('76 79 76', { bpm: 300, voice: 'glass', vol: 0.08 })], [8.3, () => sound.tune('52 55 57 55 52', { bpm: 460, voice: 'brass', vol: 0.1 })], [9.65, () => sound.hiss({ from: 6000, to: 5000, dur: 0.5, vol: 0.14 })],
+        ...[0, 1, 2, 3].map((i): [number, () => void] => [10.85 + i * 0.27, () => { sound.note(38, { voice: 'brass', dur: 0.12, vol: 0.2 }); sound.note(62 + [0, 3, 7, 3][i], { voice: 'organ', dur: 0.12, vol: 0.08 }) }]), [12.8, () => sound.glide(300, 900, { dur: 0.2 })], [13.2, () => sound.glide(760, 200, { dur: 1, vol: 0.12 })],
+        [14.5, () => { sound.tune('60:.5 60:.5 60:.5 64 67 72:3', { bpm: 300, voice: 'brass', vol: 0.13 }); sound.hiss({ from: 900, to: 3000, dur: 1.4, vol: 0.2 }); sparks.burst(hall(0, 2.2, 0), { n: 50, colors: suits, up: 3 }) }], [15.8, () => sound.glide(900, 120, { dur: 0.6, vol: 0.14 })], [DOWN + 0.05, () => { sound.note(48, { voice: 'wood', dur: 0.3, vol: 0.3 }); sound.tune('67 72 76:2', { bpm: 260, voice: 'brass' }) }]],
       play(t) {
-        const p = who.g; let scale = 1.35; map.visible = t < 7.2; who.head.rotation.y = 0
-        who.armL.rotation.x = who.armR.rotation.x = -1.1; who.armL.rotation.z = who.armR.rotation.z = 0
-        cover.position.set(0.35 * hold(t, 6, 6.25, 7.6, 7.9), 0.03 + 0.4 * hop(t, 5.95, 6.4), 0)
-        if (t < 1.7) { const k = ramp(t, 0.4, 1.5); p.position.set(-0.85 * k, 0, -0.35 * k); p.rotation.y = t > 0.3 ? lerp(0.3, Math.PI + 0.4, ramp(t, 0.3, 0.6)) : 0.3; who.walk(t * 12 * +(k > 0 && k < 1)); scale = 1.35 * (1 - ramp(t, 1.45, 1.7)) }
-        else if (t < 7.3) {
-          const i = Math.min(3, Math.max(0, Math.floor((t - 1.9) / 1.4))), u = t - 1.9 - i * 1.4, [x, y, z] = stops[i]
-          const k = pop(part(u, 0, 0.22)) * (i < 3 ? 1 - ramp(u, 1.1, 1.35) : 1); p.position.set(x, y - (i < 3 ? 0 : 0.35 * (1 - ramp(u, 0, 0.3))), z); p.rotation.y = 0; scale = 1.35 * Math.max(0, k)
-          who.head.rotation.y = 0.9 * Math.sin(u * 8); who.armL.rotation.set(0, 0, -1.6 - 0.5 * Math.sin(u * 14)); who.armR.rotation.set(0, 0, 1.6 + 0.5 * Math.sin(u * 14))
-        } else { const k = ramp(t, 8, 9.2); p.position.set(1.45 * (1 - k), 0.02 * (1 - k) + 0.5 * hop(t, 7.4, 7.8), 0.1 * (1 - k)); p.rotation.y = lerp(-1.3 * +(k > 0 && k < 1), 0.3, ramp(t, 9, 9.4)); if (k > 0 && k < 1) who.walk(t * 12); map.visible = t > 8.6 }
+        // The house: up and away, back without its roof, and then the roof.
+        const up = ramp(t, 1.3, 2.7) * (1 - ramp(t, 13.2, 14.3)), top = hold(t, 2.7, 2.8, 15.8, 16.8); shell.position.set(0, 5.5 * up, -1.5 * up); shell.visible = up < 0.98; inside.visible = t > 0 && t < 14.4; crown.position.y = 3.4 * top; crown.visible = top < 0.98; hall2.visible = top > 0
+        const p = who.g, w = way(t), horse = t > 12.9 && t < 18; horsey.visible = horse; horsey.scale.setScalar(horse ? Math.max(0.01, pop(part(t, 12.9, 13.2)) * (1 - ramp(t, 17.7, 18))) : 1)
+        let scale = 1.35; map.visible = t < 12.8 || t > 18; who.head.rotation.set(0, 0, 0); who.walk(0); who.armL.rotation.set(-1.1, 0, 0); who.armR.rotation.set(-1.1, 0, 0)
+        if (t < 1.15) { const k = part(t, 0.35, 1.15), d = own(1.36, 0.04, 1.46, new T.Vector3()); p.position.set(d.x * k, 0, d.z * k); p.rotation.y = t > 0.3 ? lerp(0.3, Math.PI + 0.35, ramp(t, 0.3, 0.55)) : 0.3; who.legL.rotation.x = Math.sin(t * 14) * 0.7 * +(k > 0); who.legR.rotation.x = -who.legL.rotation.x }
+        else if (t < 13.7) {
+          own(w.x, w.y, w.z, p.position); scale = lerp(1.35, 0.86, ramp(t, 1.1, 1.6)); p.rotation.y = w.turn + EAST - SAM
+          if (w.still) { who.head.rotation.y = 0.9 * Math.sin(w.since * 9); p.position.y += 0.1 * hop(w.since, 0, 0.25) } else { who.legL.rotation.x = Math.sin(t * 24) * 0.9; who.legR.rotation.x = -who.legL.rotation.x; p.position.y += 0.02 * Math.abs(Math.sin(t * 24)) }
+          if (t > 10.9 && t < 11.9) { p.rotation.y += Math.sin(t * 11.6) * 1.2; p.position.y += 0.09 * Math.abs(Math.sin((t - 10.85) * 11.6)); who.armR.rotation.set(0, 0, 2.6); who.armL.rotation.set(0, 0, -0.9) }
+          scale *= 1 - 0.99 * ramp(t, 13.45, 13.7)
+        } else if (t < DOWN) {
+          const bow = hold(t, 14.8, 15.05, 15.25, 15.5); own(-0.78, 1.5, 0, p.position); p.position.y -= 0.5 * ramp(t, 15.8, 16.05); scale = 0.95 * Math.max(0.01, pop(part(t, 14.2, 14.45)) * (1 - ramp(t, 15.9, 16.05)))
+          p.rotation.y = 0.75 + EAST - SAM + 0.5 * Math.sin(t * 5) * (1 - ramp(t, 14.7, 14.9)); p.rotation.x = 0; who.head.rotation.x = 1.1 * bow; who.armL.rotation.set(-0.9 * bow, 0, -0.5 - 1.6 * (1 - bow)); who.armR.rotation.set(-0.9 * bow, 0, 0.5 + 1.6 * (1 - bow))
+        } else {
+          const out = pop(part(t, DOWN + 0.05, DOWN + 0.35)), k = part(t, 17.4, 18.3); p.position.set(1.45 * (1 - k), -0.45 * (1 - out) + 0.45 * hop(t, 17, 17.4) - 0.25 * (1 - ramp(t, 17, 17.4)), 0.1 * (1 - k)); scale = 1.35 * Math.max(0.01, Math.min(1, out))
+          p.rotation.y = k > 0 && k < 1 ? -1.4 : k ? lerp(-1.4, 0.3, ramp(t, 18.3, 18.6)) : 0; who.head.rotation.y = k ? 0 : 0.8 * Math.sin((t - DOWN) * 8); if (k > 0 && k < 1) { who.legL.rotation.x = Math.sin(t * 14) * 0.7; who.legR.rotation.x = -who.legL.rotation.x }
+        }
         p.scale.setScalar(Math.max(0.001, scale))
+        cover.position.set(0.42 * hold(t, DOWN, DOWN + 0.25, 17.7, 18.1), 0.03 + 0.5 * hop(t, DOWN, DOWN + 0.45) + 0.2 * hop(t, 17.7, 18.1), 0)
+        // Everybody who knows the way.
+        brooms.forEach((b, i) => { const k = part(t, 3.5 + i * 0.12, 3.8 + i * 0.12); b.rotation.set(1.25 * k * k, 0, (i - 1) * 0.35 * k) })
+        diners.forEach((d, i) => { const s = hold(t, 7.3, 7.5, 8.1, 8.4); d.head.rotation.y = (i ? 1 : -1) * 0.9 * s; d.armR.rotation.x = -1.2 - 0.3 * Math.sin(t * 3 + i * 2) })
+        trio.forEach((d, i) => { const s = Math.sin(t * 11 + i); d.g.position.y = 0.46 + 0.05 * Math.abs(s); d.armR.rotation.x = -0.9 + 0.5 * Math.sin(t * 22); d.armL.rotation.set(-1, 0, -0.5); d.head.rotation.x = 0.3 * s })
+        const hush = hold(t, 9.6, 9.75, 10.2, 10.4); reader.armR.rotation.set(-2.5 * hush - 0.9 * (1 - hush), 0, -0.45 * hush); reader.armL.rotation.x = -0.9; reader.head.rotation.x = 0.35 * (1 - hush)
+        club.forEach((d, i) => { const b = t * 11.6 + i; d.g.position.y = 0.18 + 0.07 * Math.abs(Math.sin(b)); d.g.rotation.y = i * 1.7 + 0.8 * Math.sin(b / 2); d.armR.rotation.z = 1.6 + Math.sin(b); d.armL.rotation.z = -1.6 + Math.sin(b) }); disco.rotation.y = t * 2; keeper.armR.rotation.x = -1 + 0.4 * Math.sin(t * 7)
+        seated.forEach((g, i) => { g.position.y = 0.08 + [0, 0.11, 0.22][i < 9 ? 0 : i < 21 ? 1 : 2] + 0.1 * Math.abs(Math.sin(t * 9 + i * 1.3)) * hold(t, 14.4, 14.7, 15.6, 16.1) })
+        names.forEach(({ g, a, b }) => { const k = pop(part(t, a, a + 0.25)) * (1 - ramp(t, b - 0.15, b)); g.visible = k > 0.02 && t < 13.5; g.scale.setScalar(Math.max(0.01, k)) })
+        crumbs.forEach(({ g, s }) => (g.visible = t > s))
+        const n = Math.max(1, GAZE.findIndex(([s]) => s > t) < 0 ? GAZE.length - 1 : GAZE.findIndex(([s]) => s > t)), A = GAZE[n - 1], B = GAZE[n], k = ramp(t, A[0], B[0]); own(lerp(A[1], B[1], k), lerp(A[2], B[2], k), lerp(A[3], B[3], k), gaze.position)
       },
       idle: (t) => { who.head.rotation.y = 0.6 * Math.sin(t * 1.3); map.rotation.z = Math.floor(t / 2.5) % 2 ? Math.PI * ramp(t % 2.5, 0, 0.3) : Math.PI * (1 - ramp(t % 2.5, 0, 0.3)) },
-      focus: 0.32, look: [-0.5, 1, -1.4], photo: 5.1,
+      focus: 0.32, look: gaze, walk: [[0, 4, 32, 0.8], [1.2, 4, 32, 0.8], [2.9, 2, 56, 0.5], [5.6, 2, 56, 0.5], [7.2, -6, 57, 0.4], [11.9, -6, 57, 0.4], [14.1, 6, 46, 0.56], [15.8, 6, 46, 0.56], [17, 10, 34, 0.58]], photo: 11.2,
     })
 
     // ---------- the secret name ----------
@@ -445,7 +531,7 @@ export default defineScene(place, {
     // Høyskoleparken: the wooded slopes, thickest between the castle and the round house.
     const onRamp = (x: number, z: number) => Math.abs(z + 5) < 2.1 && (x > 3.7 || x < -4.9)
     turn.forEach((a, i) => { const [x, z] = edge(a, 0.25 + 0.55 * dice(i, 2)); if (Math.abs(x - CX) > 0.9 && !onRamp(x, z) && dice(i, 8) > 0.28) kit.tree(root, x, z, 0.55 + 0.35 * dice(i, 5), ground(x, z) - 0.05, i % 3 ? '#6aa14f' : '#7bb05c') })
-    for (const [x, z, s] of [[-2.2, 6.7, 1], [-3.6, 6.4, 1.1], [-1.2, 7.8, 0.9], [-4.6, 5.8, 0.9], [-3, 8, 1], [-0.7, 9.3, 0.9], [-5, 7.6, 1], [-1.2, 10.3, 0.9], [-4.3, 9.2, 0.9], [2.4, 5.7, 0.8], [7.6, 6.2, 0.8], [7.4, -0.5, 0.8], [-7.7, 4.1, 0.9], [-12.6, -3.2, 0.9], [-12.7, -4.6, 1], [-13.6, -2, 1], [-14.4, -4.6, 1], [-13.4, -6.7, 0.9], [-14.2, 0, 0.9], [-9.4, -6.6, 0.9], [-15.2, 3.4, 1], [-1.6, -13.2, 0.9], [2, -12.4, 0.9], [-11, -6.4, 0.9], [-12, -7.9, 1], [-9.8, -8.2, 0.9], [11, -12.2, 1.1], [12, -10.3, 1], [14.4, 3, 0.9], [14.6, -1.5, 1], [12.4, 9.6, 1]]) kit.tree(root, x, z, s, 0, s > 0.95 ? '#7bb05c' : '#6aa14f')
+    for (const [x, z, s] of [[-2.2, 6.7, 1], [-3.6, 6.4, 1.1], [-1.2, 7.8, 0.9], [-4.6, 5.8, 0.9], [-3, 8, 1], [-0.7, 9.3, 0.9], [-5, 7.6, 1], [-1.2, 10.3, 0.9], [-4.3, 9.2, 0.9], [7.6, 6.2, 0.8], [7.4, -0.5, 0.8], [-7.7, 4.1, 0.9], [-12.6, -3.2, 0.9], [-12.7, -4.6, 1], [-13.6, -2, 1], [-14.4, -4.6, 1], [-13.4, -6.7, 0.9], [-14.2, 0, 0.9], [-9.4, -6.6, 0.9], [-15.2, 3.4, 1], [-1.6, -13.2, 0.9], [2, -12.4, 0.9], [-11, -6.4, 0.9], [-12, -7.9, 1], [-9.8, -8.2, 0.9], [11, -12.2, 1.1], [12, -10.3, 1], [14.4, 3, 0.9], [14.6, -1.5, 1], [12.4, 9.6, 1]]) kit.tree(root, x, z, s, 0, s > 0.95 ? '#7bb05c' : '#6aa14f')
     // Singsaker and Bakklandet (left), Elgeseter (right): people live all round the hill.
     const tints = ['#e2b45c', '#c8553d', '#8fb0a4', '#f1e6cf', '#d98f6a', '#9db7cf']
     for (const [i, [x, z, a]] of ([[-9.6, 4, 0.2], [-11.4, 4.2, -0.1], [-9, 6, 0.4], [-7, 7, 0.2], [-10.6, 6.4, 0.1], [-8.8, 8.6, 0.5], [-6.2, 9.4, 0.4], [-7.5, 11.2, 0.6], [-6.3, 11.6, 0.6], [-9.7, 11.7, 0.5], [-7.2, 13.3, 0.4], [-9.2, 13.4, 0.4], [7.5, 3.4, 0], [7.5, 1.6, 0], [7.4, -2.6, 0], [7.2, -7.4, 0], [10.7, -9.6, 0.1], [10.9, -7.7, 0], [10, -11.4, 0.1], [-13.1, -5.6, 0.2], [-14.8, -5.7, 0], [-13.4, -3.3, 0.1], [-15.2, -3.2, 0.1], [-13, -7.8, 0.2], [-14.2, 2.9, -0.2], [-13.6, 7.8, 0.3]] as [number, number, number][]).entries()) kit.house(root, tints[i % 6], x, z, { turn: a, w: 0.8, d: 0.9, h: 0.65 })

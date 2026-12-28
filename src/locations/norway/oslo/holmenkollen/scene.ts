@@ -193,29 +193,30 @@ export default defineScene(place, {
     const eras = [
       { at: 0.4, year: '1892', far: '21.5 m', coat: '#4a4038', hat: '', z: -3.4, high: 0.5 },
       { at: 3.4, year: '1940', far: 'over 60 m', coat: '#8c2f36', hat: '#24406f', z: -1.5, high: 0.9 },
-      { at: 6.4, year: '2019', far: '144 m', coat: '#e8402f', hat: '#ffd24a', z: 0.9, high: 1.5 },
-    ].map((e) => {
-      const board = kit.live(J, JX + 2.05, slope(-1.6) - 0.2, -1.4); board.rotation.y = -1.3
+      { at: 6.8, year: '2019', far: '144 m', coat: '#e8402f', hat: '#ffd24a', z: 0.9, high: 1.5 },
+    ].map((e, i) => {
+      const board = kit.live(J, JX + 2.05, slope(-1.6) - 0.2, -1.4); board.rotation.y = i < 2 ? -1.3 : -0.65 // the last one has to be read from the side and from below
       kit.rod(board, '#6b4a35', [-0.4, 0, -0.1], [-0.4, 1.3, -0.1], 0.035); kit.rod(board, '#6b4a35', [0.4, 0, -0.1], [0.4, 1.3, -0.1], 0.035)
       kit.box(board, '#fff6df', 1.75, 0.95, 0.04, 0, 0.62, -0.03); kit.sign(board, e.year, 0.42, 0, 1.33, 0.01); kit.sign(board, e.far, 0.34, 0, 0.88, 0.01, { ink: '#b3203a' })
       const man = doll(J, e.coat, { hat: e.hat || undefined, trousers: e.coat, skis: e.year === '1892' ? '#a87b4f' : '#ffd24a', size: 1.55, long: 0.85 }), arms = [-1, 1].map((s) => limb(man, e.coat, s))
       const flag = kit.live(J, JX - 0.85, slope(e.z), e.z); flag.rotation.y = -1.3; kit.rod(flag, '#5b4636', [0, 0, 0], [0, 0.55, 0], 0.02); kit.box(flag, e.coat, 0.3, 0.2, 0.02, 0.16, 0.34, 0)
       return { ...e, board, man, arms, flag }
     })
-    const lip = v3(JX, 5.1, -5.6), jumping = kit.live(J, JX, 2.9, -2)
+    const lip = v3(JX, 5.1, -5.6), jumping = kit.live(J, JX, 2.9, -2), aim = kit.live(J)
     act('jump', jumping, {
-      seconds: 10, solo: true, // the ski jump is gone for most of it
-      cues: [...eras.flatMap((e, i): Cue[] => [[e.at, () => sound.hiss({ from: 500, to: 1900, dur: 0.7, vol: 0.12 })], [e.at + 0.75, () => sound.glide(330, 900 + i * 250, { dur: 0.7 + i * 0.2, vol: 0.05 })], [e.at + 1.4 + i * 0.25, () => { puff(inJ(JX, slope(e.z) + 0.1, e.z), 26); sound.hiss({ from: 900, to: 250, dur: 0.4, vol: 0.18 }); sound.tune(['67:.5 67:1', '67:.5 71:.5 74:1', '67:.5 71:.5 74:.5 79:2'][i], { bpm: 240, voice: 'brass', vol: 0.08, delay: 0.3 }) }]]), [8.9, () => sparks.burst(inJ(JX, 2.4, 1.6), { n: 60, colors: ['#e8402f', '#ffffff', '#24406f', '#ffd24a'], up: 3, speed: 2.4 })]],
+      seconds: 11, solo: true, // the ski jump is gone for most of it
+      cues: [...eras.flatMap((e, i): Cue[] => [[e.at, () => sound.hiss({ from: 500, to: 1900, dur: 0.7, vol: 0.12 })], [e.at + 0.75, () => sound.glide(330, 900 + i * 250, { dur: 0.7 + i * 0.2, vol: 0.05 })], [e.at + 1.4 + i * 0.25, () => { puff(inJ(JX, slope(e.z) + 0.1, e.z), 26); sound.hiss({ from: 900, to: 250, dur: 0.4, vol: 0.18 }); sound.tune(['67:.5 67:1', '67:.5 71:.5 74:1', '67:.5 71:.5 74:.5 79:2'][i], { bpm: 240, voice: 'brass', vol: 0.08, delay: 0.3 }) }]]), [9.5, () => sparks.burst(inJ(JX, 2.4, 1.6), { n: 60, colors: ['#e8402f', '#ffffff', '#24406f', '#ffd24a'], up: 3, speed: 2.4 })]],
       play(t) {
-        const on = t > 0 && t < 9.7
+        const on = t > 0 && t < 10.7
+        const low = on ? ramp(t, 6.6, 8.6) : 0; aim.position.set(JX, lerp(5.7, 3.3, low), lerp(-2.8, -0.4, low))
         steelTower.scale.y = on ? (t < 6 ? 0.01 : Math.max(0.01, pop(part(t, 6, 6.6)))) : 1
         steelTower.visible = !on || t >= 6
         past[0].visible = on && t < 3.1; past[0].scale.setScalar(1)
         past[1].visible = on && t >= 3.1 && t < 6; past[1].scale.y = Math.max(0.01, pop(part(t, 3.1, 3.6)))
         eras.forEach((e, i) => {
-          const end = i < 2 ? eras[i + 1].at - 0.4 : 9.7, down = 1.4 + i * 0.25, k = part(t, e.at, e.at + 0.75), fly = part(t, e.at + 0.75, e.at + down), out = ramp(t, e.at + down, e.at + down + 0.9)
+          const end = i < 2 ? eras[i + 1].at - 0.4 : 10.7, down = 1.4 + i * 0.25, k = part(t, e.at, e.at + 0.75), fly = part(t, e.at + 0.75, e.at + down), out = ramp(t, e.at + down, e.at + down + 0.9)
           const here = t > e.at && t < end
-          size(e.board, here ? pop(part(t, e.at, e.at + 0.35)) : 0, 1.4); size(e.flag, t > e.at + down && t < 9.7 ? pop(part(t, e.at + down, e.at + down + 0.3)) : 0)
+          size(e.board, here ? pop(part(t, e.at, e.at + 0.35)) : 0, 1.4); size(e.flag, t > e.at + down && t < 10.7 ? pop(part(t, e.at + down, e.at + down + 0.3)) : 0)
           e.man.visible = here
           const m = e.man.position
           if (fly === 0) { if (i) inrun.getPoint(lerp(i === 1 ? 0.35 : 0.1, 1, k ** 1.6), m); else m.set(0, lerp(4.6, 5, k), lerp(-6.6, -5.6, k)); m.x = JX; m.y += 0.08 }
@@ -224,7 +225,9 @@ export default defineScene(place, {
           e.arms.forEach((a, j) => (a.rotation.z = (j ? 1 : -1) * (fly > 0 && fly < 1 ? (i === 0 ? 1.6 + 0.5 * Math.sin(t * 24) : 0.3) : 2.6 * out)))
         })
       },
-      focus: 0.44, look: [0, 2.6, -1],
+      // From the side while the boards count the metres, then down to where the longest jump comes flying.
+      walk: [[0, 16, 24, 0.68], [5.6, 16, 24, 0.68], [8.7, 64, 18, 0.9]],
+      focus: 0.44, look: aim, photo: 8.3,
     })
     // Something to find under the finger, and something to see: the judges' box.
     kit.box(jumping, WOOD, 0.4, 0.3, 0.5, -1.55, 0.2, 0); kit.box(jumping, kit.window, 0.03, 0.14, 0.4, -1.34, 0.3, 0); kit.box(jumping, SNOW, 0.5, 0.07, 0.6, -1.55, 0.5, 0); for (const z of [-0.2, 0.2]) kit.rod(jumping, WOOD, [-1.55, -0.8, z], [-1.55, 0.2, z], 0.04)
@@ -404,7 +407,7 @@ export default defineScene(place, {
         const out = ramp(t, 6.6, 7.4) * (1 - gone); cook.g.position.set(lerp(0.2, 1.25, out), 0, lerp(0.35, 1.35, out)); cook.g.rotation.y = lerp(0, -0.9, out); cook.walk(t * 9, 0.5 * hold(t, 6.6, 6.7, 7.2, 7.4)); cook.armR.rotation.x = -1.5 * out; treat.visible = out > 0.03; treat.rotation.x = 1.5 * out; cook.armL.rotation.z = -1.8 * hold(t, 2, 2.4, 4.6, 5)
       },
       idle(_, dt) { if ((smoke += dt) > 0.8) { smoke = 0; sparks.burst(spot(inn, 0.55, 2.4, -0.65), { n: 1, colors: ['#ffffff', '#e8eef2'], up: 0.7, speed: 0.1, gravity: -0.3, size: 0.09, life: 1.7 }) } },
-      focus: 0.22, look: [0.2, 1.55, 1.2], photo: 3.1,
+      walk: [[0, 0, 33, 0.8]], focus: 0.22, look: [0.2, 1.3, 1.2], photo: 3.1,
     })
 
     // ==================== Korketrekkeren ====================

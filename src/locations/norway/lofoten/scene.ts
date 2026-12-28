@@ -369,6 +369,7 @@ export default defineScene(place, {
     {
       const hall = kit.live(root, 2.3, G, -2.6), L = 2.25, n = 14
       hall.rotation.y = Math.PI - 0.12; hall.scale.setScalar(0.88) // the door and the ship are on the inlet, which opens to the north-west
+      const shell = kit.live(hall) // the house by itself: it has to sink into the field and come up again
       const pos: number[] = [], col: number[] = [], wall = new T.Color('#7a5638'), roof = new T.Color('#4f4336')
       const at = (i: number) => { const u = (i / n) * 2 - 1, k = 1 - 0.3 * u * u; return { x: u * L, w: 0.52 * k, e: 0.36, r: 1.02 * (1 - 0.14 * u * u) } }
       const quad = (c: T.Color, k: number, ...q: V3[]) => { for (const v of [q[0], q[1], q[2], q[0], q[2], q[3]]) { pos.push(...v); col.push(c.r * k, c.g * k, c.b * k) } }
@@ -379,17 +380,17 @@ export default defineScene(place, {
           if (s > 0) { quad(wall, k, ...w); quad(roof, k, ...r) } else { quad(wall, k, ...(w.reverse() as V3[])); quad(roof, k, ...(r.reverse() as V3[])) }
         }
       }
-      kit.mesh(hall, kit.colored(pos, col), '#ffffff')
+      kit.mesh(shell, kit.colored(pos, col), '#ffffff')
       for (const s of [-1, 1]) {
-        const e = at(s > 0 ? n : 0), g = kit.cut(hall, '#6d4c33', [[-e.w, 0], [e.w, 0], [e.w, e.e], [0, e.r], [-e.w, e.e]], 0.06, e.x, 0, 0)
+        const e = at(s > 0 ? n : 0), g = kit.cut(shell, '#6d4c33', [[-e.w, 0], [e.w, 0], [e.w, e.e], [0, e.r], [-e.w, e.e]], 0.06, e.x, 0, 0)
         g.rotation.y = Math.PI / 2
-        kit.tube(hall, '#8a6238', [[e.x, e.r - 0.05, 0], [e.x + s * 0.13, e.r + 0.12, 0], [e.x + s * 0.12, e.r + 0.3, 0], [e.x + s * 0.24, e.r + 0.34, 0]], 0.035)
+        kit.tube(shell, '#8a6238', [[e.x, e.r - 0.05, 0], [e.x + s * 0.13, e.r + 0.12, 0], [e.x + s * 0.12, e.r + 0.3, 0], [e.x + s * 0.24, e.r + 0.34, 0]], 0.035)
       }
       const fire = kit.glow('#ff9a3c', '#3b2a20')
-      for (const x of [-1.5, -0.9, 1, 1.6]) kit.box(hall, fire, 0.12, 0.14, 0.03, x, 0.14, at((x / L + 1) * n / 2).w)
-      kit.box(hall, '#a57a4c', 0.44, 0.44, 0.08, 0.1, 0, 0.5); kit.box(hall, fire, 0.3, 0.36, 0.03, 0.1, 0, 0.54)
-      const leaf = kit.live(hall, -0.05, 0, 0.56); kit.box(leaf, '#5c3d28', 0.3, 0.36, 0.03, 0.15, 0, 0)
-      const smoke = [0, 1, 2].map(() => { const p = kit.live(hall); kit.ball(p, '#e9e6df', 0.13); return p })
+      for (const x of [-1.5, -0.9, 1, 1.6]) kit.box(shell, fire, 0.12, 0.14, 0.03, x, 0.14, at((x / L + 1) * n / 2).w)
+      kit.box(shell, '#a57a4c', 0.44, 0.44, 0.08, 0.1, 0, 0.5); kit.box(shell, fire, 0.3, 0.36, 0.03, 0.1, 0, 0.54)
+      const leaf = kit.live(shell, -0.05, 0, 0.56); kit.box(leaf, '#5c3d28', 0.3, 0.36, 0.03, 0.15, 0, 0)
+      const smoke = [0, 1, 2].map(() => { const p = kit.live(shell); kit.ball(p, '#e9e6df', 0.13); return p })
       const ship = kit.live(hall, -0.3, -G, 2.3), body = kit.live(ship)
       hull(body, 1.9, '#5b3b26', 0.11, 0.26)
       kit.rod(body, '#8a6a48', [0, 0.05, 0], [0, 1.5, 0], 0.028)
@@ -402,39 +403,67 @@ export default defineScene(place, {
       kit.cone(wife.g, '#b5482f', 0.15, 0.3); kit.ball(chief.head, '#c9773a', 0.06, 0, 0.01, 0.06, 0.07)
       const post = (p: T.Object3D) => { const g = kit.live(p); kit.box(g, '#b98238', 0.1, 0.72, 0.1); for (const y of [0.12, 0.3, 0.48]) kit.box(g, '#e9b93c', 0.115, 0.05, 0.115, 0, y, 0); kit.ball(g, '#e9b93c', 0.085, 0, 0.76, 0); return g }
       const seat = post(hall), herd = man(hall, 0, 0, 0, '#7a8a55', 1, '#6b4a35')
-      const down = along([[0.1, 0.65], [0.02, 1.1], [-0.12, 1.6], [-0.2, 2.05]]), sea = along([[-0.3, 2.3], [-0.7, 3], [-0.6, 4.4], [-1.4, 6.4]])
+      const down = along([[0.1, 0.65], [0.02, 1.1], [-0.12, 1.6], [-0.2, 2.05]]), sea = along([[-0.3, 2.3], [-0.7, 3], [-0.6, 4], [-1.3, 5.2]])
+      // 1981: the same ground, a thousand years later. Half of it is ploughed already, two furrows follow the tractor. All of it seen from -z.
+      const field = kit.live(hall), F = 1.95; kit.box(field, '#b7a558', 2 * F + 0.2, 0.03, 1.3)
+      const furrow = (p: T.Object3D, z: number, w: number) => { for (const [d, c] of [[0, '#5a3d29'], [0.07, '#6f4c33']] as const) { const m = kit.box(p, c, w, 0.09, 0.09, -w / 2, -0.03, z + d); m.rotation.x = Math.PI / 4 } }
+      for (const z of [0.12, 0.27, 0.42]) furrow(field, z, 0.001 + 2 * F), (field.children.slice(-2).forEach((m) => (m.position.x = 0)))
+      const fresh = kit.live(field, F, 0, 0); for (const z of [-0.18, -0.03]) furrow(fresh, z, 2 * F)
+      const tractor = kit.live(field), wheel = (x: number, z: number, r: number) => { const g = kit.live(tractor, x, r, z); for (const [c, q, w] of [['#26262b', r, 0.09], ['#e8d9a8', r * 0.55, 0.1]] as const) kit.disk(g, c, q, w, 0, -w / 2, 0, q, 14).rotation.set(0, 0, 0); g.rotation.x = Math.PI / 2; for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; kit.box(g, '#8a7c50', 0.03, 0.11, 0.03, Math.cos(a) * r * 0.36, -0.055, Math.sin(a) * r * 0.36) } return g }
+      kit.box(tractor, '#c8362b', 0.42, 0.16, 0.2, 0.2, 0.2, 0); kit.box(tractor, '#f3efe4', 0.02, 0.1, 0.16, 0.415, 0.22, 0); kit.rod(tractor, '#3a3a40', [0.25, 0.34, 0.05], [0.25, 0.55, 0.05], 0.018)
+      kit.box(tractor, '#c8362b', 0.26, 0.08, 0.36, -0.12, 0.3, 0); for (const x of [-0.22, 0.04]) for (const z of [-0.14, 0.14]) kit.rod(tractor, '#3a3a40', [x, 0.36, z], [x, 0.72, z], 0.014); kit.box(tractor, '#c8362b', 0.34, 0.035, 0.36, -0.09, 0.72, 0)
+      const wheels = [-0.21, 0.21].flatMap((z) => [wheel(-0.12, z, 0.2), wheel(0.32, z * 0.85, 0.12)])
+      for (const z of [-0.14, 0.02]) { kit.rod(tractor, '#4b515c', [-0.3, 0.2, z], [-0.62, 0.16, z], 0.02); kit.cut(tractor, '#aeb9c4', [[-0.66, 0.15], [-0.5, 0.15], [-0.44, 0], [-0.56, 0]], 0.03, 0, 0, z) }
+      const farmer = kit.person(field, 0, 0, 0, { coat: '#3f6fa8', hat: '#8a4a32', size: 1.2 }), finds = [0, 1].map((i) => { const g = kit.live(field); kit.cut(g, i ? '#c98a4b' : kit.glow('#7fe6d6', '#3fc4b6', 0.8), i ? [[-0.12, -0.08], [0.02, -0.12], [0.13, 0.02], [0.05, 0.12], [-0.1, 0.09]] : [[-0.09, -0.1], [0.08, -0.06], [0.1, 0.1], [-0.02, 0.15]], 0.035); if (i) for (const y of [-0.02, 0.05]) kit.box(g, '#6f4426', 0.16, 0.018, 0.045, 0, y, 0.0175); return g })
+      const eye = kit.live(hall), S0 = 6, PACE = 1.12, at2 = (s: number) => S0 + s / PACE, soil = (n: number) => { for (let i = 0; i < 6; i++) { const v = hall.localToWorld(new T.Vector3(-1.9 + i * 0.76, 0.1, -0.4)); sparks.burst([v.x, v.y, v.z], { n, colors: ['#5a3d29', '#6f4c33', '#8db560'], up: 1.5, speed: 0.7 }) } }
       act('borg', hall, {
-        seconds: 10,
-        cues: [[0.3, () => sound.glide(120, 260, { dur: 0.5, type: 'sawtooth', vol: 0.05 })], [0.6, () => sound.tune('50 57 55 53 50 57:2', { bpm: 170, voice: 'organ', vol: 0.12 })], [4.1, () => sound.note(43, { voice: 'wood', vol: 0.22 })], [4.6, () => sound.hiss({ from: 300, to: 1000, dur: 1.4, vol: 0.12 })], [5, () => sound.tune('50:.5 53:.5 57 62:2', { bpm: 170, voice: 'brass', vol: 0.09 })], [7.6, () => { sound.hiss({ from: 1600, to: 400, dur: 0.4, vol: 0.18 }); const v = hall.localToWorld(new T.Vector3(-2.2, 0, 7)); splash(v.x, v.z, 28) }], [8.2, () => sound.tune('62:.5 64:.5 69', { bpm: 200, vol: 0.09 })]],
+        seconds: 15,
+        cues: [[0.2, () => sound.glide(220, 70, { dur: 0.7, type: 'sawtooth', vol: 0.05 })], ...Array.from({ length: 9 }, (_, i): [number, () => void] => [0.8 + i * 0.2, () => sound.note(33 + (i % 2) * 2, { voice: 'wood', dur: 0.12, vol: 0.12 })]), [1.95, () => sound.tune('88:.5 95:1', { bpm: 260, voice: 'glass', vol: 0.12 })], [2.5, () => { const v = finds[0].getWorldPosition(new T.Vector3()); sparks.burst([v.x, v.y, v.z], { n: 14, colors: ['#bff7ee', '#ffffff', '#ffe9a8'], up: 0.7, speed: 0.6 }) }], [3.8, () => { soil(7); sound.hiss({ from: 200, to: 500, dur: 1.1, vol: 0.2 }); sound.glide(55, 130, { dur: 1.1, type: 'sawtooth', vol: 0.07 }) }], [4.7, () => sound.note(38, { voice: 'wood', vol: 0.25 })], [at2(0.3), () => sound.glide(120, 260, { dur: 0.5, type: 'sawtooth', vol: 0.05 })], [at2(0.6), () => sound.tune('50 57 55 53 50 57:2', { bpm: 170, voice: 'organ', vol: 0.12 })], [at2(4.1), () => sound.note(43, { voice: 'wood', vol: 0.22 })], [at2(4.6), () => sound.hiss({ from: 300, to: 1000, dur: 1.4, vol: 0.12 })], [at2(5), () => sound.tune('50:.5 53:.5 57 62:2', { bpm: 170, voice: 'brass', vol: 0.09 })], [at2(7.6), () => { sound.hiss({ from: 1600, to: 400, dur: 0.4, vol: 0.18 }); const v = hall.localToWorld(new T.Vector3(-2.1, 0, 5.9)); splash(v.x, v.z, 28) }], [at2(8.2), () => sound.tune('62:.5 64:.5 69', { bpm: 200, vol: 0.09 })]],
         idle(t) { ship.rotation.x = 0.03 * Math.sin(t * 1.2); smoke.forEach((p, i) => { const k = (t * 0.2 + i / 3) % 1; p.position.set(-0.6 + 0.4 * k, 1 + k, 0); p.scale.setScalar(0.3 + k * (1.2 - k * 0.8)) }) },
         play(t) {
-          const on = t > 0.4 && t < 9.7
-          leaf.rotation.y = -1.9 * hold(t, 0.1, 0.5, 9.4, 9.8)
-          smoke.forEach((p, i) => { const k = (t * 0.2 + i / 3) % 1; p.position.set(-0.6 + 0.4 * k, 1 + k, 0); p.scale.setScalar((0.3 + k * (1.2 - k * 0.8)) * (1 - 0.98 * hold(t, 4, 6, 9, 9.7))) })
-          const sailing = ramp(t, 4.8, 7.6), v = sea.getPointAt(sailing), d = sea.getTangentAt(sailing), end = ramp(t, 9.3, 9.7)
-          ship.position.set(lerp(v.x, -0.3, end), -G, lerp(v.z, 2.3, end)); ship.rotation.set(0.03 * Math.sin(t * 1.2) + 0.06 * Math.sin(t * 3) * hold(t, 4.8, 5.2, 7.4, 8), lerp(0, -Math.atan2(d.z, d.x), hold(t, 4.8, 5.4, 9.2, 9.6)), 0)
-          sail.scale.y = 0.14 + 0.86 * hold(t, 4.3, 4.9, 9, 9.5)
-          const aboard = t > 4.1
+          // 1981. The house is gone, and he only wants to plough.
+          const s = Math.max(0, (t - S0) * PACE), gone = ramp(t, 0.1, 0.8) * (1 - pop(part(t, 3.8, 4.7))), now = Math.min(pop(part(t, 0.5, 0.85)), 1 - part(t, 3.85, 4.3)), drive = part(t, 0.7, 3), x = lerp(F - 0.35, -F + 0.55, drive)
+          shell.position.y = -1.55 * gone; shell.rotation.z = 0.012 * Math.sin(t * 40) * hold(t, 3.8, 3.9, 4.4, 4.7); shell.visible = gone < 0.99
+          field.visible = t > 0.3 && t < 4.7; field.position.y = -0.12 * (1 - hold(t, 0.3, 0.7, 4, 4.6))
+          tractor.position.set(x, 0.03 + 0.012 * Math.sin(t * 30) * (drive < 1 ? 1 : 0), -0.1); tractor.rotation.y = Math.PI; tractor.scale.setScalar(Math.max(0.01, 1.15 * now)); wheels.forEach((w, i) => (w.rotation.y = -((F - x) / (i % 2 ? 0.12 : 0.2))))
+          fresh.scale.x = Math.max(0.001, (F - x - 0.5) / (2 * F)); fresh.visible = F - x > 0.5
+          // Something shines behind the plough. He climbs down to look.
+          finds.forEach((g, i) => { const k = pop(part(t, 1.95 + i * 0.35, 2.35 + i * 0.35)); g.visible = k > 0 && t < 4.3; g.scale.setScalar(Math.max(0.01, 1.5 * k * (1 - part(t, 3.9, 4.3)))); g.position.set(0.8 - i * 0.5, 0.05 + 0.55 * k + 0.03 * Math.sin(t * 4 + i), -0.2); g.rotation.set(0, Math.PI + 0.35 * Math.sin(t * 2.4 + i), 0.2 * Math.sin(t * 3 + i)) })
+          const off = part(t, 2.75, 3.2), wow = hold(t, 3.15, 3.35, 3.9, 4.1)
+          farmer.g.scale.setScalar(Math.max(0.01, 1.2 * now)); farmer.g.position.set(off ? lerp(x + 0.1, -0.1, off) : x + 0.1, off ? lerp(0.32, 0.03, ramp(off, 0, 0.5)) : 0.33, off ? lerp(-0.1, -0.42, ramp(off, 0, 0.4)) : -0.1); farmer.g.rotation.y = off ? lerp(-Math.PI / 2, 2.4, part(off, 0, 0.4)) : -Math.PI / 2
+          farmer.walk(t * 11, off > 0 && off < 1 ? 0.8 : 0); farmer.armL.rotation.z = -2.5 * wow; farmer.armR.rotation.z = 2.5 * wow; farmer.armL.rotation.x = farmer.armR.rotation.x = off ? 0 : -1.1
+          const round = ramp(t, 4.9, 8.2); eye.position.set(lerp(0, -0.3, round), lerp(0.45, 1, round), lerp(0, 1.4, round) + 2.4 * hold(t, 9.8, 11.8, 14, 15))
+          const afloat = t < 0.5 ? 1 - part(t, 0.1, 0.5) : pop(part(t, 5.2, 5.7)); ship.scale.setScalar(Math.max(0.01, afloat))
+          // A thousand years earlier, on the other side.
+          const on = s > 0.4 && s < 9.7
+          leaf.rotation.y = -1.9 * hold(s, 0.1, 0.5, 9.4, 9.8)
+          smoke.forEach((p, i) => { const k = (t * 0.2 + i / 3) % 1; p.position.set(-0.6 + 0.4 * k, 1 + k, 0); p.scale.setScalar((0.3 + k * (1.2 - k * 0.8)) * Math.max(0.01, 1 - 0.98 * hold(s, 4, 6, 9, 9.7) - gone)) })
+          const sailing = ramp(s, 4.8, 7.6), v = sea.getPointAt(sailing), d = sea.getTangentAt(sailing), end = ramp(s, 9.3, 9.7)
+          ship.position.set(lerp(v.x, -0.3, end), -G, lerp(v.z, 2.3, end)); ship.rotation.set(0.03 * Math.sin(s * 1.2) + 0.06 * Math.sin(s * 3) * hold(s, 4.8, 5.2, 7.4, 8), lerp(0, -Math.atan2(d.z, d.x), hold(s, 4.8, 5.4, 9.2, 9.6)), 0)
+          sail.scale.y = 0.14 + 0.86 * hold(s, 4.3, 4.9, 9, 9.5)
+          const aboard = s > 4.1
           ;[chief, wife].forEach((p, i) => {
-            const k = part(t, 0.7 + i * 0.7, 3.4 + i * 0.7)
+            const k = part(s, 0.7 + i * 0.7, 3.4 + i * 0.7)
             p.g.visible = on && k > 0
             walk(p.g, down, k, 0)
-            p.walk(t * 9, k < 1 ? 0.6 : 0)
+            p.walk(s * 9, k < 1 ? 0.6 : 0)
             if (k === 1) { p.g.position.set(...ship.localToWorld(new T.Vector3(i ? -0.38 : 0.35, 0.2, 0)).toArray()); hall.worldToLocal(p.g.position); p.g.rotation.y = ship.rotation.y + (i ? 1.2 : 0.7) }
           })
-          chief.armL.rotation.x = chief.armR.rotation.x = -2.6 * hold(t, 0.8, 1, 3.4, 3.6) - 2.6 * hold(t, 6.9, 7.2, 7.4, 7.6)
-          wife.armR.rotation.z = 2.4 * hold(t, 5, 5.3, 6.4, 6.7) * (1 + 0.15 * Math.sin(t * 12))
+          chief.armL.rotation.x = chief.armR.rotation.x = -2.6 * hold(s, 0.8, 1, 3.4, 3.6) - 2.6 * hold(s, 6.9, 7.2, 7.4, 7.6)
+          wife.armR.rotation.z = 2.4 * hold(s, 5, 5.3, 6.4, 6.7) * (1 + 0.15 * Math.sin(s * 12))
           // The carved post: on his shoulder, on board, and overboard, to choose the new home.
-          const fly = part(t, 7.2, 7.7), c = chief.g.position
-          seat.visible = on && t > 0.7
+          const fly = part(s, 7.2, 7.7), c = chief.g.position
+          seat.visible = on && s > 0.7
           seat.rotation.set(0, chief.g.rotation.y, fly > 0 ? lerp(1.57, 5.6, fly) : 1.57)
           seat.position.set(c.x + 0.4, c.y + 0.78, c.z)
-          if (aboard && t < 7) seat.position.set(c.x + 0.25, c.y + 0.32, c.z)
-          if (fly > 0) seat.position.set(lerp(c.x, -2.2, fly), lerp(c.y + 0.8, -G - 0.15, fly) + 0.9 * hop(fly, 0, 1) + (fly === 1 ? 0.07 * Math.sin(t * 4) : 0), lerp(c.z, 7, fly))
-          herd.visible = on && t > 5; herd.position.set(0.5, 0, 0.9); herd.rotation.z = 0.15 * Math.sin(t * 6) * hold(t, 5, 5.3, 8.5, 9); herd.rotation.y = 0.6
-          herd.scale.setScalar(Math.max(0.01, pop(part(t, 5, 5.3)) || 0.01))
+          if (aboard && s < 7) seat.position.set(c.x + 0.25, c.y + 0.32, c.z)
+          if (fly > 0) seat.position.set(lerp(c.x, -2.1, fly), lerp(c.y + 0.8, -G - 0.15, fly) + 0.9 * hop(fly, 0, 1) + (fly === 1 ? 0.07 * Math.sin(s * 4) : 0), lerp(c.z, 5.9, fly))
+          herd.visible = on && s > 5; herd.position.set(0.5, 0, 0.9); herd.rotation.z = 0.15 * Math.sin(s * 6) * hold(s, 5, 5.3, 8.5, 9); herd.rotation.y = 0.6
+          herd.scale.setScalar(Math.max(0.01, pop(part(s, 5, 5.3)) || 0.01))
         },
-        focus: 0.26, look: [-0.4, 0.5, 3],
+        // The field from the road; then round the end of the house to the water, a thousand years back.
+        walk: [[0, 0, 46, 0.62], [4.9, 0, 46, 0.62], [8.3, 170, 46, 0.7], [9.8, 170, 46, 0.7], [11.8, 170, 46, 0.82]],
+        focus: 0.26, look: eye, photo: at2(5.6),
       })
     }
 
@@ -629,7 +658,7 @@ export default defineScene(place, {
       const spot = kit.live(root, -12.9, G, 3.4), post = kit.live(spot)
       spot.rotation.y = 0.1
       for (const x of [-0.25, 0.25]) kit.rod(post, '#8b9299', [x, 0, 0], [x, 1.02, 0], 0.022)
-      const plate = () => { const g = kit.live(spot), f = kit.live(g); kit.box(f, '#1c1c20', 0.7, 0.52, 0.025, 0, -0.26, 0); kit.sign(f, 'Å', 0.46, 0, 0, 0.016, { bg: '#ffffff', ink: '#111111', font: '800 104px Arial, sans-serif' }).scale.x = 1.15; return g }
+      const plate = () => { const g = kit.live(spot), f = kit.live(g); kit.box(f, '#1c1c20', 0.7, 0.52, 0.025, 0, -0.26, 0); kit.box(f, '#aeb5ba', 0.7, 0.52, 0.01, 0, -0.26, -0.016); for (const y of [-0.16, 0.12]) kit.box(f, '#8b9299', 0.62, 0.04, 0.02, 0, y, -0.03); kit.sign(f, 'Å', 0.46, 0, 0, 0.016, { bg: '#ffffff', ink: '#111111', font: '800 104px Arial, sans-serif' }).scale.x = 1.15; return g }
       const up = plate(), next = plate(), spares = kit.live(spot)
       for (let i = 0; i < 6; i++) { const g = kit.group(spares, 0.015 * (i % 2), i * 0.06, 0); kit.box(g, '#ffffff', 0.62, 0.035, 0.46); kit.box(g, '#1c1c20', 0.66, 0.02, 0.5, 0, -0.005, 0) }
       const thief = kit.person(spot, 0, 0, 0, { coat: '#3fa7d6', hat: '#ff8fa8', size: 1.35 }); kit.box(thief.g, '#e2562f', 0.17, 0.2, 0.1, 0, 0.17, -0.11)
@@ -836,28 +865,33 @@ export default defineScene(place, {
       const walkers = ['#e4573d', '#3fa7d6', '#ffd23f'].map((c, i) => { const p = kit.person(village, 0, 0, 0, { coat: c, hat: ['#ffd23f', '#e4573d', '#5c7a8c'][i], size: 0.95 }); p.g.visible = false; p.g.position.copy(way.getPointAt(0)); kit.box(p.g, '#33405a', 0.14, 0.16, 0.08, 0, 0.18, -0.1); return p })
       const cameras = walkers.map((p) => { const g = kit.live(p.g, 0, 0.42, 0.17); kit.box(g, '#1d1a22', 0.13, 0.08, 0.05); kit.disk(g, '#5b636b', 0.03, 0.05, 0, 0.04, 0.02).rotation.x = Math.PI / 2; return g })
       // The famous picture, with a white edge all round, like the ones people send home.
-      const card = kit.live(village, 0.05, 0.95, 1.2); for (const s of [-1, 1]) { kit.box(card, '#ffffff', 2.5, 0.13, 0.05, 0, s * 0.8 - 0.065, 0); kit.box(card, '#ffffff', 0.13, 1.6, 0.05, s * 1.19, -0.8, 0) }
-      const words = kit.live(card, 0, -1.02, 0.03); kit.sign(words, 'WISH YOU WERE HERE', 0.2, 0, 0, 0, { bg: '#ffffff', ink: '#b92f27' })
+      // It hangs between the hikers and the roofs, and leans back to face the people behind the hikers: us.
+      const VIEW = (-105 * Math.PI) / 180, card = kit.live(village, -0.95, 2.1, -0.35); card.rotation.order = 'YXZ'; for (const s of [-1, 1]) { kit.box(card, '#ffffff', 2.5, 0.13, 0.05, 0, s * 0.8 - 0.065, 0); kit.box(card, '#ffffff', 0.13, 1.6, 0.05, s * 1.19, -0.8, 0) }
+      const words = kit.live(card, 0, -1.02, 0.03); for (const s of [0, 1]) kit.sign(words, 'WISH YOU WERE HERE', 0.2, 0, 0, s * -0.06, { bg: '#ffffff', ink: '#b92f27' }).rotation.y = s * Math.PI
+      const eye = kit.live(village)
       const smoke = [0, 1, 2].map(() => { const g = kit.live(village); kit.ball(g, '#eef0ef', 0.08); return g }), puff = (t: number) => smoke.forEach((g, i) => { const k = (t * 0.22 + i / 3) % 1; g.position.set(0.05 + 0.25 * k, 0.95 + 0.6 * k, 0.5); g.scale.setScalar(0.4 + k * (1.4 - k)) })
-      const flashes = [5.4, 5.8, 6.1, 6.9]
+      const flashes = [7.2, 7.6, 7.9, 8.8]
       act('reine', village, {
-        seconds: 9.5,
-        cues: [...Array.from({ length: 11 }, (_, i): [number, () => void] => [0.4 + i * 0.4, () => sound.note(55 + i * 2, { voice: 'wood', dur: 0.1, vol: 0.1 })]), ...flashes.map((s, i): [number, () => void] => [s, () => { sound.hiss({ from: 5000, to: 2500, dur: 0.07, vol: 0.12 }); const v = stair[S - 1 - (i % 3) * 3]; sparks.burst([v.x, v.y + 0.55, v.z + 0.2], { n: 9, colors: ['#ffffff', '#fff6c9'], up: 0.5, speed: 0.6 }) }]), [6.9, () => sound.tune('67:.5 72:.5 76:.5 79:2', { bpm: 230, voice: 'glass', vol: 0.1 })]],
+        seconds: 12.5,
+        cues: [...Array.from({ length: 11 }, (_, i): [number, () => void] => [0.4 + i * 0.4, () => sound.note(55 + i * 2, { voice: 'wood', dur: 0.1, vol: 0.1 })]), ...flashes.map((s, i): [number, () => void] => [s, () => { sound.hiss({ from: 5000, to: 2500, dur: 0.07, vol: 0.12 }); const v = stair[S - 1 - (i % 3) * 3]; sparks.burst([v.x, v.y + 0.55, v.z + 0.2], { n: 9, colors: ['#ffffff', '#fff6c9'], up: 0.5, speed: 0.6 }) }]), [8.7, () => sound.tune('67:.5 72:.5 76:.5 79:2', { bpm: 230, voice: 'glass', vol: 0.1 })]],
         idle: puff,
         play(t) {
           puff(t)
           walkers.forEach((p, i) => {
-            const k = ramp(t, 0.3 + i * 0.35, 4.6 + i * 0.35) * (0.98 - i * 0.09), v = way.getPointAt(k), up = hold(t, 5, 5.3, 7.1, 7.4), yes = hold(t, 7.4, 7.6, 8.6, 8.9)
-            p.g.visible = t > 0.1 && t < 9.2
+            const k = ramp(t, 0.3 + i * 0.35, 4.6 + i * 0.35) * (0.98 - i * 0.09), v = way.getPointAt(k), up = hold(t, 6.6, 7, 9.2, 9.5), yes = hold(t, 9.6, 9.8, 11, 11.3)
+            p.g.visible = t > 0.1 && t < 12.2
             p.g.position.set(v.x, v.y + 0.02 + 0.12 * Math.abs(Math.sin(t * 8 + i)) * yes, v.z); p.g.rotation.y = lerp(Math.PI, 0.9, ramp(t, 4.6 + i * 0.1, 5 + i * 0.1))
             p.walk(t * 13, t < 4.6 + i * 0.35 ? 0.7 : 0)
             if (t > 4.95) { p.armL.rotation.x = p.armR.rotation.x = -1.7 * up; p.armL.rotation.z = -2.6 * yes; p.armR.rotation.z = 2.6 * yes } else { p.armL.rotation.z = p.armR.rotation.z = 0 }
             cameras[i].visible = up > 0.4
           })
-          const drop = pop(part(t, 6.5, 6.95)), off = ramp(t, 8.9, 9.3); card.visible = t > 6.5 && off < 1
-          card.position.y = 0.95 + 2.2 * (1 - drop) + 2.4 * off; card.rotation.z = -0.04 * drop + 0.1 * boing(t, 6.95, 14, 4)
+          const drop = pop(part(t, 8.3, 8.75)), off = ramp(t, 11.7, 12.2); card.visible = t > 8.3 && off < 1
+          card.position.y = 1.5 + 2.2 * (1 - drop) + 2.4 * off; card.rotation.set(-0.6, VIEW, -0.04 * drop + 0.1 * boing(t, 8.75, 14, 4))
+          const round = ramp(t, 4.7, 7.4); eye.position.set(lerp(-0.4, -0.75, round), lerp(1.9 + 0.7 * ramp(t, 1.5, 4.6), 1.7, round), lerp(-0.4, -0.5, round))
         },
-        focus: 0.24, look: [-0.4, 1.9, -0.4], photo: 7.8,
+        // First up the mountain with them, then over their shoulders: this is the picture.
+        walk: [[0, 0, 36], [4.6, 0, 36], [7.4, -105, 52, 0.5]],
+        focus: 0.24, look: eye, photo: 10,
       })
     }
 

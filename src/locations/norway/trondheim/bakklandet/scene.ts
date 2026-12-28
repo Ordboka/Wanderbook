@@ -31,7 +31,7 @@ export default defineScene(place, {
     // The river runs dead straight from the old bridge to Bakke bridge, a little east of north. On this drawing the east bank
     // lies at z = 3.35 and the city quay at z = 7.3; x grows upstream, towards the old bridge.
     const river = frame(1.375, 2.195, -0.423), onRiver = (x: number, z: number): [number, number] => [1.375 + 0.912 * x - 0.41 * z, 2.195 + 0.41 * x + 0.912 * z]
-    const arc = (a: number, b: number): [number, number][] => Array.from({ length: 41 }, (_, i) => { const k = lerp(a, b, i / 40); return [R * Math.cos(k), R * Math.sin(k)] })
+    const arc = (a: number, b: number): [number, number][] => Array.from({ length: 41 }, (_, i) => { const k = lerp(a, b, i / 40); return [(R + 0.03) * Math.cos(k), (R + 0.03) * Math.sin(k)] })
     const bankEast: [number, number][] = [...trace([[63.4261, 10.40289], [63.42675, 10.40272], [63.42704, 10.4024], [63.42755, 10.4022], [63.4281, 10.40226]]), onRiver(6.9, 3.35), onRiver(-6.6, 3.35), ...trace([[63.4333, 10.40716], [63.434, 10.4077], [63.4345, 10.4082]]), [-11.1, -2.4], ...[[1.2, 1.41], [1.2, -1.35], [-1.2, -1.35], [-1.2, 1.41]].map(([x, z]): [number, number] => [-12.16 + 0.802 * x - 0.597 * z, -5.73 + 0.597 * x + 0.802 * z])] // the river, the basin, and the dry dock at the end of it
     const bankWest: [number, number][] = [[-15.5, 4], [-10.6, 5], onRiver(-6.6, 7.3), onRiver(7.4, 7.3), [7.5, 13.1]]
     const edge = (line: [number, number][], off: number) => { const c = new T.CatmullRomCurve3(line.map(([x, z]) => v3(x, 0, z)), false, 'catmullrom', 0.01).getSpacedPoints(180); return c.map((p, i) => { const d = c[Math.min(180, i + 1)].clone().sub(c[Math.max(0, i - 1)]).normalize(); return [p.x - d.z * off, p.z + d.x * off] as [number, number] }) }
@@ -114,7 +114,7 @@ export default defineScene(place, {
     kit.box(root, '#3f8f5a', 0.2, 0.55, 0.16, 8.98, G, 6.75); kit.box(root, '#fff6e4', 0.15, 0.16, 0.02, 8.98, G + 0.32, 6.84); kit.box(root, '#d23b2f', 0.12, 0.07, 0.1, 8.84, Y(8.84, 5.6) + 0.1, 5.6)
 
     // ---------- the wharves, legs and all ----------
-    const wharf = (p: T.Object3D, x: number, z: number, color: string, h: number, w = 1.02) => {
+    const wharf = (p: T.Object3D, x: number, z: number, color: string, h: number, door = '', w = 1.02) => {
       for (const u of [-0.4, 0, 0.4]) for (const v of [0.62, 0.2, -0.2]) kit.rod(p, '#5e4735', [x + u * w, -0.15, z + v], [x + u * w, G + 0.12, z + v], 0.045)
       for (const s of [-1, 1]) kit.rod(p, '#5e4735', [x + s * 0.4 * w, 0, z + 0.62], [x, G + 0.05, z + 0.62], 0.025)
       kit.box(p, '#7b5e45', w + 0.1, 0.09, 1.6, x, G + 0.05, z)
@@ -123,18 +123,22 @@ export default defineScene(place, {
       for (const s of [-1, 1]) kit.box(g, '#6a5550', Math.hypot(a, up) + 0.1, 0.06, 1.55, (s * a) / 2 + s * 0.03, h + up / 2 - 0.02).rotation.z = -s * Math.atan2(up, a)
       for (const f of [0, 1]) for (const s of [-1, 1]) for (const d of [-0.7, 0.7]) { const y = h * (0.14 + 0.47 * f); kit.box(g, '#fff4e2', 0.22, 0.27, 0.03, s * a * 0.62, y, d); kit.box(g, dice(x, f + s) > 0.4 ? kit.window : kit.windowOff, 0.16, 0.21, 0.05, s * a * 0.62, y + 0.03, d) }
       kit.box(g, '#4a3830', 0.3, 0.42, 0.03, 0, h * 0.58, 0.7) // the open hatch
-      for (const d of [-0.7, 0.7]) kit.box(g, '#6d4630', 0.3, 0.34, 0.03, 0, h * 0.1, d)
+      kit.box(g, '#6d4630', 0.3, 0.34, 0.03, 0, h * 0.1, 0.7)
+      // The street side is an ordinary house: a front door with a step, a little roof over it, and a window in the gable.
+      kit.box(g, '#fff4e2', 0.34, 0.53, 0.03, 0, 0, -0.7); kit.box(g, '#2f2523', 0.26, 0.48, 0.04, 0, 0, -0.7); if (door) kit.box(g, door, 0.26, 0.48, 0.05, 0, 0, -0.71)
+      kit.box(g, '#a39788', 0.42, 0.07, 0.2, 0, -0.1, -0.86); kit.box(g, '#6a5550', 0.46, 0.04, 0.24, 0, 0.56, -0.8).rotation.x = -0.35
+      kit.box(g, '#fff4e2', 0.24, 0.27, 0.03, 0, h + 0.02, -0.7); kit.box(g, dice(x, h) > 0.5 ? kit.window : kit.windowOff, 0.18, 0.21, 0.05, 0, h + 0.05, -0.7)
       kit.box(g, '#5e4735', 0.06, 0.06, 0.55, 0, h + up * 0.42, 0.85)
       return g
     }
     const WX = -3.1
-    for (const [x, c, h] of [[-5.4, '#e2a63c', 1.15], [-4.25, '#a83f33', 1.35], [WX, '#7f9a8c', 1.2], [5.15, '#c9583d', 1], [6.35, '#e8b84c', 1.15]] as [number, string, number][]) wharf(river, x, 3.75, c, h)
+    for (const [x, c, h] of [[-5.4, '#e2a63c', 1.15], [-4.25, '#a83f33', 1.35], [WX, '#7f9a8c', 1.2], [5.15, '#c9583d', 1], [6.35, '#e8b84c', 1.15]] as [number, string, number][]) { wharf(river, x, 3.75, c, h, x === WX ? '' : dice(x) > 0.5 ? '#3f6f5a' : '#7a3f35'); kit.path(river, '#bcb0a2', [[x, 1.3], [x, 2.1], [x, 2.9]], 0.36, { y: G + 0.035 }) } // the door at WX opens in the show
     const stage = (x: number, w: number) => { kit.box(river, '#8a6a4c', w, 0.08, 0.9, x, 0.36, 3.95); for (const u of [-1, 0, 1]) for (const z of [3.7, 4.3]) kit.rod(river, '#5e4735', [x + u * (w / 2 - 0.1), -0.15, z], [x + u * (w / 2 - 0.1), 0.4, z], 0.045) }
     stage(0.4, 1.5); stage(3, 2)
 
     // The town side: Kjøpmannsgata with its own row of wharves, their legs in the river and their backs to us.
     const town = kit.group(river, 0, 0, 7.55); town.rotation.y = Math.PI
-    for (const [x, c, h] of [[8.15, '#e2a63c', 0.75], [9.3, '#a83f33', 0.8], [10.45, '#d98d6a', 0.7], [-2.1, '#c8604a', 0.6], [-3.15, '#e8c56a', 0.5]] as [number, string, number][]) wharf(town, x, 0, c, h) // the row really runs all the way between the bridges, but then nobody would see the river
+    for (const [x, c, h] of [[8.15, '#e2a63c', 0.75], [9.3, '#a83f33', 0.8], [10.45, '#d98d6a', 0.7], [-2.1, '#c8604a', 0.6], [-3.15, '#e8c56a', 0.5]] as [number, string, number][]) wharf(town, x, 0, c, h, '#7a3f35') // the row really runs all the way between the bridges, but then nobody would see the river
     kit.path(river, '#b9ae9e', [[-9.4, 9.7], [-4, 9.55], [2, 9.5], [6.2, 9.3], [8.1, 8.8], [8.75, 7.5]], 0.8, { y: G + 0.03 })
     for (const x of [-7.6, -6.3, -5, -3.7, -2.4, -1.1, 0.2, 1.5, 2.8, 4.1, 7.1]) kit.tree(river, x, 10.4, 0.85, G, dice(x, 2) > 0.5 ? '#6fa653' : '#86b04f')
     const plots: [number, number, number, number][] = [[-8.4, 11.5, 1.3, 0.5], [-6.7, 11.7, 1.5, 0.6], [-4.8, 11.7, 1.6, 0.55], [-2.9, 11.8, 1.5, 0.65], [-1, 11.8, 1.6, 0.55], [0.9, 11.7, 1.4, 0.6], [2.7, 11.5, 1.4, 0.5], [4.4, 11.2, 1.2, 0.55], [5.9, 10.9, 1.2, 0.5], [-6.6, 13.3, 1.5, 0.55], [-4.7, 13.5, 1.5, 0.65], [-2.8, 13.6, 1.5, 0.55], [-0.9, 13.5, 1.5, 0.6], [1, 13.3, 1.5, 0.5]]
@@ -157,7 +161,7 @@ export default defineScene(place, {
 
     // ---------- green things ----------
     const clear = (x: number, z: number, room = 0.85) => !built.some(([a, b]) => Math.hypot(x - a, z - b) < room)
-    for (const [x, z, h] of [[4.4, 1.9, 1], [5.3, 1, 1.1], [4.2, 0.2, 0.9], [5.4, -1.8, 1.2], [10.4, 2.2, 1], [11.6, 2.9, 1.1], [12.9, 2.2, 1.2], [14.2, 2.9, 1], [11.3, 4.2, 0.9], [14.3, 4.2, 1], [8.7, -5.6, 1.2], [9.6, -7.4, 1.3], [12, -8.2, 1.2], [13.6, -7, 1.1], [-3.7, -1.7, 0.9], [-7.8, -0.4, 0.9], [-9.4, -1.1, 0.8], [2.3, -5.2, 1], [4, -4.4, 1.2]]) if (clear(x, z)) kit.tree(root, x, z, h, Y(x, z) - 0.03, dice(x, z) > 0.5 ? '#6fa653' : '#86b04f')
+    for (const [x, z, h] of [[4.4, 1.9, 1], [5.3, 1, 1.1], [4.2, 0.2, 0.9], [5.4, -1.8, 1.2], [10.4, 2.2, 1], [11.6, 2.9, 1.1], [12.9, 2.2, 1.2], [14.2, 2.9, 1], [11.3, 4.2, 0.9], [14.3, 4.2, 1], [8.7, -5.6, 1.2], [9.6, -7.4, 1.3], [8.6, -9.3, 1.2], [14.6, -4.9, 1.1], [-3.7, -1.7, 0.9], [-7.8, -0.4, 0.9], [-9.4, -1.1, 0.8], [2.3, -5.2, 1], [4, -4.4, 1.2]]) if (clear(x, z)) kit.tree(root, x, z, h, Y(x, z) - 0.03, dice(x, z) > 0.5 ? '#6fa653' : '#86b04f')
     kit.forest(root, 9.2, -10.2, 3.4, 26, { height: Y, size: 0.85, skip: (x, z) => Math.hypot(x, z) > R - 0.5 || Y(x, z) > 2.2 || !clear(x, z), seed: 6 })
     kit.forest(root, -2.4, -13, 2.6, 16, { height: Y, size: 0.8, skip: (x, z) => Math.hypot(x, z) > R - 0.5 || Y(x, z) > 1.6 || z > -11.3 || !clear(x, z), seed: 4 })
 
@@ -397,28 +401,31 @@ export default defineScene(place, {
     kit.box(keep, '#6d4630', 0.32, 0.48, 0.05, 0, 0, 0.73); kit.halo(root, '#ffe2a8', 4.2, FX, FY + 1.5, FZ + 0.9, { strength: 0.35 })
     kit.flag(fort, 1.35, 0.4, 0.7, { h: 1.9 })
 
-    const threat = kit.live(root, FX, FY, FZ), guns = kit.live(threat)
-    star.forEach(([x, z], i) => { const [u, w] = star[(i + 1) % 10]; for (const k of [0.3, 0.7]) { const a = lerp(x, u, k), b = lerp(z, w, k); if (b < -0.2) continue; const m = kit.live(guns, a, 0.44, b), g = kit.group(m); g.rotation.y = -Math.atan2(b, a); kit.rod(g, '#2b2a33', [-0.32, 0.07, 0], [0.18, 0.09, 0], 0.075); kit.box(g, '#8a5a3a', 0.26, 0.09, 0.18, -0.16, -0.03, 0); m.userData.dir = Math.atan2(b, a) } })
-    const gunList = [...guns.children] as T.Object3D[], gunHome = gunList.map((g) => g.position.clone())
+    const threat = kit.live(root, FX, FY, FZ), guns = kit.live(threat), lens = kit.live(threat)
+    star.forEach(([x, z], i) => { const [u, w] = star[(i + 1) % 10]; for (const k of [0.3, 0.7]) { const a = lerp(x, u, k), b = lerp(z, w, k); if (b < -0.2 && Math.hypot(a + 2.3, b + 0.95) < 1.15) continue; const m = kit.live(guns, a, 0.44, b), g = kit.group(m); g.rotation.y = -Math.atan2(b, a); kit.rod(g, '#2b2a33', [-0.32, 0.07, 0], [0.18, 0.09, 0], 0.075); kit.box(g, '#8a5a3a', 0.26, 0.09, 0.18, -0.16, -0.03, 0); m.userData.dir = Math.atan2(b, a) } }) // none in front of the chapel
+    // The ones that face the enemy, in the east, come out first.
+    const gunList = ([...guns.children] as T.Object3D[]).sort((a, b) => a.position.z - b.position.z), gunHome = gunList.map((g) => g.position.clone())
     const soldier = (p: T.Object3D, coat: string) => { const g = kit.live(p); kit.lathe(g, coat, [[0, 0.1], [0.13, 0.1], [0.1, 0.32], [0, 0.35]], 0, 0, 0, 9); kit.box(g, '#e8c65a', 0.13, 0.12, 0.09, 0, 0, 0); kit.ball(g, '#f0c09a', 0.085, 0, 0.42, 0); kit.cone(g, '#22252f', 0.14, 0.1, 0, 0.46, 0, 3); return g }
     const siege = Array.from({ length: 12 }, () => { const s = soldier(threat, '#2f5a94'); kit.rod(s, '#8a6a4c', [0.13, 0.1, 0], [0.13, 0.75, 0], 0.014); return s })
     const general = kit.person(threat, 0, 0, 0, { coat: '#24487c', trousers: '#e8c65a', hair: '#e9e4da', size: 1.5 }); kit.cone(general.head, '#22252f', 0.15, 0.1, 0, 0.13, 0, 3); const scope = kit.live(general.armR, 0.03, -0.15, 0); kit.rod(scope, '#e2b04a', [0, 0, 0], [0, -0.3, 0], 0.03)
     const stand = (x: number, z: number) => Y(FX + x, FZ + z) - FY + 0.02
+    // They came from the east, up the back of the hill, so that is where the camera goes. From there the whole city lies behind the walls.
+    const COME = [2.6, 5.6], GO = [11, 14], RUN = 7.4
     act('fort', threat, {
-      seconds: 11,
-      cues: [...Array.from({ length: 8 }, (_, i) => cue(0.3 + i * 0.36, () => { knock(38, 0.2)(); sound.hiss({ from: 2500, to: 1800, dur: 0.07, vol: 0.05 }) })), cue(3.6, () => sound.glide(300, 420, { dur: 0.5 })), ...[4.7, 5, 5.3, 5.6, 5.9, 6.2].map((s, i) => cue(s, knock(48 - i * 2, 0.3))), cue(7.3, () => sound.tune('64 60:2', { bpm: 170, voice: 'brass', vol: 0.08 })), ...Array.from({ length: 8 }, (_, i) => cue(8.2 + i * 0.27, knock(40, 0.16)))],
+      seconds: 14.2,
+      cues: [...Array.from({ length: 8 }, (_, i) => cue(COME[0] + i * 0.36, () => { knock(38, 0.2)(); sound.hiss({ from: 2500, to: 1800, dur: 0.07, vol: 0.05 }) })), cue(6.2, () => sound.glide(300, 420, { dur: 0.5 })), ...[0, 1, 2, 3, 4, 5].map((i) => cue(RUN + 0.1 + i * 0.26, knock(48 - i * 2, 0.3))), cue(10.1, () => sound.tune('64 60:2', { bpm: 170, voice: 'brass', vol: 0.08 })), ...Array.from({ length: 8 }, (_, i) => cue(GO[0] + 0.2 + i * 0.3, knock(40, 0.16)))],
       play(t) {
-        const come = ramp(t, 0.2, 3.2), leave = ramp(t, 7.9, 10.9)
+        const come = ramp(t, COME[0], COME[1]), leave = ramp(t, GO[0], GO[1]), k = come * (1 - leave), here = t > COME[0] && t < GO[1] - 0.05, walk = hold(t, COME[0], COME[0] + 0.2, COME[1] - 0.2, COME[1]) + hold(t, GO[0], GO[0] + 0.2, GO[1] - 0.2, GO[1]), back = Math.PI * ramp(t, GO[0] - 0.3, GO[0] + 0.1)
         siege.forEach((s, i) => {
-          const file = i % 6, row = i < 6 ? 0 : 1, x1 = 0.4 + file * 0.42, z1 = 3.35 + row * 0.42 - file * 0.14, x0 = x1 + 1.3 - row * 0.3, z0 = z1 - 0.5, k = come * (1 - leave), x = lerp(x0, x1, k), z = lerp(z0, z1, k), walk = hold(t, 0.2, 0.4, 3.1, 3.3) + hold(t, 7.9, 8.1, 10.7, 10.9)
-          s.visible = t > 0 && t < 10.95; s.position.set(x, stand(x, z) + 0.06 * walk * Math.abs(Math.sin(t * 9 + row)), z); s.scale.setScalar(1.25 * Math.max(0.01, Math.min(1, k * 6))); s.rotation.y = t < 3.2 ? lerp(-1.4, Math.PI, ramp(t, 2.8, 3.2)) : lerp(Math.PI, 1.4, ramp(t, 7.7, 8.1)); s.rotation.x = -0.25 * hold(t, 6.4, 6.6, 7.2, 7.6)
+          const file = i % 6, row = i < 6 ? 0 : 1, x = lerp(-1.1 + file * 0.34, -0.9 + file * 0.42, k), z = lerp(-5.6, -4.05, k) - row * 0.45 - 0.1 * file
+          s.visible = here; s.position.set(x, stand(x, z) + 0.06 * walk * Math.abs(Math.sin(t * 9 + row)), z); s.scale.setScalar(1.25 * Math.max(0.01, Math.min(1, k * 6))); s.rotation.set(-0.25 * hold(t, 9, 9.3, 10, 10.4), back, 0)
         })
-        const k = come * (1 - leave), x = lerp(2.6, 0.05, k), z = lerp(3.5, 3.05, k); general.g.visible = t > 0 && t < 10.95; general.g.position.set(x, stand(x, z), z); general.g.scale.setScalar(1.5 * Math.max(0.01, Math.min(1, k * 6))); general.g.rotation.y = t < 3.2 ? lerp(-1.4, Math.PI, ramp(t, 2.8, 3.2)) : lerp(Math.PI, 1.4, ramp(t, 7.6, 8)); general.walk(t * 9, 0.6 * (hold(t, 0.2, 0.4, 3, 3.2) + hold(t, 7.9, 8.1, 10.7, 10.9)))
-        const peer = hold(t, 3.5, 3.9, 6.5, 6.8); if (peer) general.armR.rotation.x = -1.75 * peer; general.head.rotation.y = peer * 0.6 * Math.sin((t - 4.6) * 1.8); general.head.rotation.x = 0
-        const shake = hold(t, 7, 7.1, 7.6, 7.7); general.head.rotation.y += 0.5 * shake * Math.sin(t * 16)
-        gunList.forEach((g, i) => { const out = ramp(t, 4.6 + i * 0.28, 4.8 + i * 0.28) * (1 - ramp(t, 9.8, 10.8)), d = g.userData.dir as number; g.position.set(gunHome[i].x + Math.cos(d) * 0.28 * out, gunHome[i].y + 0.03 * hop(t, 4.6 + i * 0.28, 4.9 + i * 0.28), gunHome[i].z + Math.sin(d) * 0.28 * out); g.scale.setScalar(1 + 0.5 * out) })
+        const gx = lerp(1.2, 1.85, k), gz = lerp(-5.5, -3.9, k); general.g.visible = here; general.g.position.set(gx, stand(gx, gz), gz); general.g.scale.setScalar(1.5 * Math.max(0.01, Math.min(1, k * 6))); general.g.rotation.y = back - 0.2 * k; general.walk(t * 9, 0.6 * walk)
+        const peer = hold(t, 6, 6.4, 9.1, 9.4); if (peer) general.armR.rotation.x = -1.75 * peer; general.head.rotation.set(0, peer * 0.5 * Math.sin((t - 7) * 1.8) + 0.6 * hold(t, 9.7, 9.8, 10.6, 10.8) * Math.sin(t * 13), 0)
+        gunList.forEach((g, i) => { const s = RUN + i * 0.13, out = ramp(t, s, s + 0.25) * (1 - ramp(t, 13.2, 14)), d = g.userData.dir as number; g.position.set(gunHome[i].x + Math.cos(d) * 0.28 * out, gunHome[i].y + 0.03 * hop(t, s, s + 0.3), gunHome[i].z + Math.sin(d) * 0.28 * out); g.scale.setScalar(1 + 0.5 * out) })
+        const east = ramp(t, 1.3, 4); lens.position.set(lerp(0.2, 0.8, east), lerp(1.3, 0.35, east), lerp(0.8, -3, east))
       },
-      focus: 0.35, look: [0.2, 1.1, 1.6],
+      focus: 0.35, look: lens, walk: [[0, 0, 27, 0.8], [1.3, 0, 27, 0.8], [4.6, 152, 25, 1.04]], photo: 9,
     })
 
     // ---------- the fire alarm ----------
@@ -555,10 +562,21 @@ export default defineScene(place, {
     const lighter = kit.boat(hoist, 0, 0.65, { color: '#6d4a35', len: 1.7, cabin: '' }), skiff = kit.boat(hoist, 0, 0.65, { color: '#e8edf0', len: 1.7, cabin: '' }); kit.box(skiff, '#d23b2f', 0.12, 0.22, 0.12, -0.85, 0.1, 0)
     const bargee = kit.person(lighter, -0.55, 0.2, 0, { coat: '#8a6a4c', trousers: '#33394a', hair: '#cfc6b8', size: 1.3 }), skipper = kit.person(skiff, -0.55, 0.2, 0, { coat: '#ffd24a', trousers: '#33476b', hair: '#d9a24a', size: 1.3 })
     const boxes = [-0.33, 0.33].map((x) => { const b = kit.live(hoist, x, 0.72, -0.04); kit.box(b, '#7a5a42', 0.28, 0.08, 0.09); for (let i = 0; i < 4; i++) kit.ball(b, i % 2 ? '#ff6f91' : '#ffd24a', 0.05, -0.1 + i * 0.068, 0.12, 0.02); return b })
+    // In by the front door, and there she is again at the hatch on the other side, waiting for her sack.
+    const leaf = kit.live(hoist, 0.13, G + 0.13, -1.53); kit.box(leaf, '#d8573c', 0.26, 0.48, 0.03, -0.13, 0, 0); kit.ball(leaf, '#e2b04a', 0.018, -0.22, 0.24, -0.025)
+    const buyer = kit.person(hoist, 0, 0, 0, { coat: '#e8c65a', trousers: '#5a4a5a', hair: '#8a4a2c', size: 1.05 }); kit.disk(buyer.g, '#fff6e4', 0.108, 0.13, 0, 0.13, 0.012, 0.09, 10); const bag = kit.live(buyer.armR, 0.03, -0.15, 0); kit.disk(bag, '#b98a55', 0.05, 0.08, 0, -0.1, 0, 0.065, 8)
+    const LATE = 2.8, gaze = kit.live(hoist), way = [[-2.1, -2.75], [-0.95, -2.7], [0, -2.35], [0, -1.35]]
     act('brygger', hoist, {
-      seconds: 12.5,
-      cues: [cue(1.4, knock(45)), ...Array.from({ length: 6 }, (_, i) => cue(1.6 + i * 0.28, () => sound.glide(260 + i * 20, 330 + i * 20, { dur: 0.16, vol: 0.04, type: 'sawtooth' }))), cue(3.7, knock(38, 0.3)), cue(5, () => sound.tune('55:.3 55:.3 55:.3 55:.3 55:.3 55:.3', { bpm: 170, voice: 'wood', vol: 0.12 })), ...Array.from({ length: 7 }, (_, i) => cue(6.7 + i * 0.28, () => sound.glide(260 + i * 20, 330 + i * 20, { dur: 0.16, vol: 0.04, type: 'sawtooth' }))), cue(8.2, () => sound.glide(600, 900, { dur: 0.25 })), cue(9.7, () => { sound.tune('67:.5 71:.5 74:.5 79:1.5', { bpm: 230 }); sparks.burst(hoist.localToWorld(v3(0, 2.2, 0.25)), { n: 26 }) })],
+      seconds: 12.5 + LATE,
+      cues: [...[0.5, 0.8, 1.1, 1.4].map((s) => cue(s, knock(52, 0.12))), cue(2.2, knock(34, 0.3)), ...([cue(1.4, knock(45)), ...Array.from({ length: 6 }, (_, i) => cue(1.6 + i * 0.28, () => sound.glide(260 + i * 20, 330 + i * 20, { dur: 0.16, vol: 0.04, type: 'sawtooth' }))), cue(3.7, knock(38, 0.3)), cue(5, () => sound.tune('55:.3 55:.3 55:.3 55:.3 55:.3 55:.3', { bpm: 170, voice: 'wood', vol: 0.12 })), ...Array.from({ length: 7 }, (_, i) => cue(6.7 + i * 0.28, () => sound.glide(260 + i * 20, 330 + i * 20, { dur: 0.16, vol: 0.04, type: 'sawtooth' }))), cue(8.2, () => sound.glide(600, 900, { dur: 0.25 })), cue(9.7, () => { sound.tune('67:.5 71:.5 74:.5 79:1.5', { bpm: 230 }); sparks.burst(hoist.localToWorld(v3(0, 2.2, 0.25)), { n: 26 }) })] as [number, () => void][]).map(([s, run]) => cue(s + LATE, run))],
       play(t) {
+        const stroll = part(t, 0.4, 2.05) * 3, leg = Math.min(2, Math.floor(stroll)), [x0, z0] = way[leg], [x1, z1] = way[leg + 1], inside = t > 2.3
+        leaf.rotation.y = -1.7 * hold(t, 1.3, 1.6, 2.05, 2.25); bag.visible = !inside
+        const lean = hold(t, LATE + 1, LATE + 1.4, LATE + 3.4, LATE + 3.8); buyer.g.visible = t > 0 && t < LATE + 4
+        if (inside) { buyer.g.position.set(0, 1.27, lerp(-0.4, 0, lean)); buyer.g.rotation.y = 0; buyer.walk(0, 0); buyer.armL.rotation.x = -1.4 * lean; buyer.armR.rotation.x = -1.4 * lean + 0.5 * lean * Math.sin(t * 9) * (1 - ramp(t, LATE + 2.6, LATE + 3)); buyer.head.rotation.x = 0.5 * lean * (1 - ramp(t, LATE + 2.4, LATE + 3.2)) } else { buyer.g.position.set(lerp(x0, x1, stroll - leg), G + 0.04 + 0.09 * ramp(t, 1.6, 1.8), lerp(z0, z1, stroll - leg)); buyer.g.rotation.y = Math.atan2(x1 - x0, z1 - z0); buyer.walk(t * 11, 0.6); buyer.head.rotation.x = 0 }
+        buyer.g.scale.setScalar(Math.max(0.01, 1.05 * part(t, 0, 0.3)))
+        const river = ramp(t, 2.1, 4.9); gaze.position.set(-0.1, lerp(0.7, 1.35, river), lerp(-1.9, -0.2, river))
+        t -= LATE
         const a1 = ramp(t, 0.1, 1.2), a2 = ramp(t, 4, 4.8), b1 = ramp(t, 4.9, 6.2), b2 = ramp(t, 11, 12.2)
         lighter.visible = t > 0 && a2 < 1; lighter.position.x = lerp(3.4, 0, a1) - 2.4 * a2; lighter.rotation.y = Math.PI; lighter.scale.setScalar(Math.max(0.01, Math.min(1, a1 * 5) * (1 - part(a2, 0.6, 1))))
         skiff.visible = t > 4.9 && b2 < 1; skiff.position.x = lerp(3.4, 0, b1) - 2.4 * b2; skiff.rotation.y = Math.PI; skiff.scale.setScalar(Math.max(0.01, Math.min(1, b1 * 5) * (1 - part(b2, 0.6, 1))))
@@ -571,7 +589,7 @@ export default defineScene(place, {
         bargee.armR.rotation.x = -2.6 * hold(t, 1.3, 1.5, 3.3, 3.6); skipper.armR.rotation.x = -2.6 * hold(t, 6.4, 6.6, 9.6, 10); bargee.g.rotation.y = skipper.g.rotation.y = 0.9
         boxes.forEach((b, i) => { const k = part(t, 9.7 + i * 0.25, 10.1 + i * 0.25) * (1 - part(t, 12, 12.4)); b.visible = k > 0; b.scale.setScalar(Math.max(0.01, pop(k))) })
       },
-      focus: 0.25, look: [0, 1.35, 0.2],
+      focus: 0.25, look: gaze, walk: [[0, 150, 45, 0.55], [2.1, 150, 45, 0.55], [4.9, 0, 25, 0.75]], photo: LATE + 8,
     })
 
     // ---------- the dry dock ----------

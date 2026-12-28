@@ -234,11 +234,12 @@ export default defineScene(place, {
     const helpers = [0, 1].map((i) => { const p = kit.person(flight, 0, 0, 0, { coat: '#7a5a42', trousers: '#5f4335', hair: '#6d4630', size: 1.35 }); const box = kit.live(p.g, 0, 0.42, 0.02); kit.box(box, i ? '#9c6b3c' : '#7a4a2c', 0.34, 0.18, 0.22, 0, 0.12, 0); kit.box(box, gold, 0.36, 0.04, 0.23, 0, 0.22, 0); if (!i) { kit.rod(box, '#d9dde2', [-0.1, 0.25, 0], [0.28, 0.5, 0], 0.018); kit.ball(box, '#d9dde2', 0.09, 0.3, 0.52, 0, 0.1, 0.015) } p.armL.rotation.z = -2.7; p.armR.rotation.z = 2.7; return p })
     const guard = kit.person(flight, 0, 0, 0, { coat: '#c8372d', trousers: '#2b2f45', hat: '#9aa2ad', size: 1.45 }), pennant = kit.live(guard.g, 0.16, 0, 0); kit.flag(pennant, 0, 0.1, 0, { h: 0.8, field: '#c8102e', cross: '#ffffff' })
     const lane = new T.CatmullRomCurve3(shore([[63.4236, 10.3957], [63.4236, 10.3978], [63.4242, 10.3999], [63.4254, 10.4013], [63.4272, 10.4016]]).map(([x, z]) => new T.Vector3(x, -G + 0.02, z)))
+    const lens = kit.live(flight) // the camera looks into the yard first, and then goes with the boat
     act('palace', flight, {
       seconds: 11,
       cues: [[0.2, () => sound.tune('48:2 48:2 48:2', { bpm: 110, vol: 0.14 })], ...[0.9, 1.3, 1.7, 2.1, 2.5].map((s): [number, () => void] => [s, () => sound.note(45, { voice: 'wood', dur: 0.08, vol: 0.14 })]), [4.4, () => sound.hiss({ from: 700, to: 300, dur: 2.4, vol: 0.1 })], [6.6, () => sound.tune('60:.5 60:.5 60:.5 65', { bpm: 260, voice: 'brass', vol: 0.09 })], [8.1, () => { sound.note(40, { voice: 'wood', vol: 0.2 }) }], [8.5, () => { sound.note(40, { voice: 'wood', vol: 0.2 }) }]],
       play(t) {
-        const all = hold(t, 0, 0.3, 10.4, 10.9), s = 0.37 * ramp(t, 4.2, 9.8), d = lane.getTangentAt(s); lane.getPointAt(s, cog.position); cog.rotation.set(0.05 * Math.sin(t * 2), Math.atan2(-d.z, d.x), 0); on(cog, all * 1.25)
+        const all = hold(t, 0, 0.3, 10.4, 10.9), s = 0.42 * ramp(t, 4.2, 9.8), d = lane.getTangentAt(s); lane.getPointAt(s, cog.position); cog.rotation.set(0.05 * Math.sin(t * 2), Math.atan2(-d.z, d.x), 0); on(cog, all * 1.25); lens.position.lerpVectors(new T.Vector3(1.2, 0.5, 12.3), new T.Vector3(cog.position.x - 0.3, 0.9, cog.position.z - 0.2), ramp(t, 2.4, 5))
         const deck = (x: number) => cog.localToWorld(new T.Vector3(x, 0.28, 0)).sub(town.getWorldPosition(new T.Vector3()))
         cog.updateMatrixWorld()
         ;[bishop, ...helpers].forEach((p, i) => {
@@ -249,7 +250,7 @@ export default defineScene(place, {
         bishop.armR.rotation.z = 2.5 * hold(t, 5.4, 5.8, 9.6, 10) + 0.35 * Math.sin(t * 8) * hold(t, 5.4, 5.8, 9.6, 10)
         const g = part(t, 5.9, 7.7); on(guard.g, hold(t, 5.8, 6.1, 10.4, 10.9) * 1.45); guard.g.position.set(lerp(0.2, 2.7, g), 0.05, lerp(12, 14, g)); guard.g.rotation.y = lerp(1.2, 0.8, ramp(t, 7.6, 7.9)); guard.walk(t * 13, g < 1 ? 0.9 : 0); if (g >= 1) { guard.legR.rotation.x = -0.9 * Math.abs(Math.sin((t - 7.7) * 7.8)) * hold(t, 7.7, 7.9, 9.4, 9.7); guard.armL.rotation.x = -2.4 }
       },
-      focus: 0.3, look: [2.4, 0.8, 13],
+      focus: 0.3, look: lens, walk: [[0, 15, 40, 0.75], [2.4, 15, 40, 0.75], [5, 82, 32, 0.75]], photo: 8,
     })
 
     // ---------- the mint ----------
