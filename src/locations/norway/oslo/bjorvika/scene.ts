@@ -2,16 +2,18 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import type { P2, P3, Paint } from '@/engine/kit'
 import { map } from '@/engine/geo'
+import { PALE, outskirts } from '@/engine/outskirts'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { library, loft } from './library'
+import { landmarks } from '../landmarks'
 import place from './location'
 
 export default defineScene(place, {
   // From the south-south-west, over the fjord: that is where the opera, The Mother and the bathers all look.
-  view: { yaw: -27, pitch: 34, distance: 50.5, target: [-2, 0, -1.4], portrait: { yaw: -27, pitch: 45, distance: 47, target: [-1, 1.2, 0.2] } },
+  view: { yaw: -27, pitch: 34, distance: 57, target: [-1.2, 0, -2.4], portrait: { yaw: -27, pitch: 45, distance: 61, target: [0.6, 1.2, -0.8] } },
   sky: { day: ['#8cc8ec', '#f1f6f5'] },
-  build({ kit, root, sound, sparks, secret, act, every }) {
-    const R = 18, G = 0.3, sea = kit.water('#2f86ab', '#97d6e0')
+  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
+    const R = 18, G = 0.3, OFF = 2.5, WIDE = R + Math.hypot(OFF, OFF), sea = kit.water('#2f86ab', '#97d6e0')
     const rim = (from: number, to: number, r = R, n = 24): P2[] => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(from, to, i / n) * Math.PI / 180; return [Math.cos(a) * r, Math.sin(a) * r] })
     const at = (o: T.Object3D, x: number, y: number, z: number) => o.localToWorld(new T.Vector3(x, y, z))
     type Folk = ReturnType<typeof kit.person>
@@ -34,7 +36,7 @@ export default defineScene(place, {
     const HERE = (-30 * Math.PI) / 180
 
     // ---------- fjord, quays and canals ----------
-    kit.island(root, { r: R, top: sea, soil: '#7b8f98', rock: '#6c757b' })
+    kit.island(root, { r: WIDE, x: OFF, z: -OFF, top: sea, soil: '#7b8f98', rock: '#6c757b' })
     const quay = '#e4e1d8', edge = '#f6f4ee', green = '#8fc06a'
     const land = (coast: P2[], ground: P2[] = coast) => {
       kit.area(root, quay, ground, { h: G, soft: false })
@@ -94,6 +96,22 @@ export default defineScene(place, {
     // Ekeberg, the wooded ridge in the south-east.
     const ridge = kit.hill(root, 13.2, 12.4, 4, 2, { rim: R - 0.05, colors: ['#86b565', '#6f9e5b', '#5c8d52'], seed: 3 }), up = (x: number, z: number) => Math.max(G, ridge(x, z))
     kit.forest(root, 13.2, 12.5, 3.8, 75, { height: up, size: 0.9, seed: 4, skip: (x, z) => Math.hypot(x, z) > R - 0.4 || ridge(x, z) < 0.35 })
+    // ---------- the city around ----------
+    // The island is wider on the land side only: the centre in the west, Grønland behind the tracks, and Ekeberg up on the ridge.
+    beyond(outskirts(kit, root, {
+      from: R, to: WIDE, shift: [OFF, -OFF], height: up, turn: GRID, own: (x, z) => (ridge(x, z) > G || (z > -2.5 && x > 10) || (z < -10.5 && x > 1.5) ? '#8fc06a' : quay),
+      shores: [[...coast, [-17.8, 2.5], [-40, 3.5], [-40, -40], [40, -40], [40, 40], [1.6, 40]]],
+      next: { sentrum: [262, 334], gronland: [334, 78], ekeberg: [102, 182] },
+      roads: [
+        { line: [[-9.4, -15.05], [-11.6, -15.6], [-13.4, -17], [-14.6, -19]], width: 0.95 }, { line: [[17.3, -3.1], [19.6, -2.9], [24.5, -4]], width: 0.95 }, { line: [[5.2, 16.9], [4.9, 18.4], [5.4, 21]], width: 0.7 }, { line: [[-16.8, -4.95], [-18.4, -4.6], [-22, -5]], width: 0.6 },
+        { line: [[4.75, -20.6], [5.2, -21.8], [5.6, -24.5]], width: 0.62 },
+      ],
+      green: [[16.4, 11.6, 3.2], [15, 15, 3]],
+      keep: [[-16.2, -13, 1.6], [3.9, -19.2, 1], [13.4, -17.2, 1.4], [18.6, 9.6, 1.4]],
+    }))
+    { const { cityHall, church, terrace } = landmarks(kit, root); cityHall(-16.2, -12.6, 0.6, G); church(13.4, -17.2, -0.6, G); terrace(18.4, 9.4, -0.6, up(18.4, 9.4)) }
+    deckOf([[3.3, 1.3, -17.4], [3.9, 1.05, -18.9], [4.75, G + 0.06, -20.7]], 0.62, PALE.road) // Nylandsbrua comes down on the far side of the tracks
+
     // Barcode: slim towers with gaps between them, north of the street. x, z, colour, metres, width, depth, turn.
     const code = kit.live(root), towers = ([[2.95, -12.75, '#39465a', 46, 0.68, 1.25, -0.36], [4.05, -12.3, '#f7f6f2', 67, 0.8, 1.35, -0.45], [5.2, -11.8, '#8fb1c0', 64, 0.52, 1.4, -0.45], [6.3, -11.3, '#dfe5e7', 71, 0.58, 1.5, -0.4], [7.15, -10.95, '#a8604a', 51, 0.36, 1.6, -0.37], [7.85, -10.65, '#f7f6f2', 56, 0.46, 1.75, -0.33], [8.85, -10.15, '#50637a', 64, 0.8, 1.9, -0.32], [9.85, -9.6, '#ffffff', 60, 0.55, 2, -0.3], [10.65, -9.15, '#7b5a4c', 73, 0.34, 1.9, -0.28], [11.25, -8.7, '#cfd9dd', 50, 0.38, 1.5, -0.26], [11.95, -8.3, '#3f6f7c', 43, 0.42, 1.5, -0.2]] as const).map(([x, z, c, m, w, d, turn]) => {
       const g = kit.live(code, x, G, z); g.rotation.y = turn; kit.block(g, c, w, m * 0.055, d, 0, 0, { roof: '#8d989f', trim: '#ffffff', bays: w < 0.5 ? 1 : 2, lit: 0.7, floors: Math.round(m / 8) }); return g
@@ -670,22 +688,22 @@ export default defineScene(place, {
 
     // ---------- the motorway under the fjord ----------
     // It crosses the bay from Langkaia in the west and turns south past Losæter; here the island is cut open along it.
-    const Q = 7, D = -0.2, A0 = 84, A1 = 170, band = (r0: number, r1: number, a0 = A0, a1 = A1): P2[] => [...rim(a0, a1, r1, 40), ...rim(a0, a1, r0, 40).reverse()]
-    const strip = (p: T.Object3D, c: Paint, r0: number, r1: number, y: number, h: number, a0 = A0, a1 = A1) => kit.area(p, c, band(r0 + Q, r1 + Q, a0, a1), { y, h, soft: false })
-    const bore = kit.group(root, 0, D, 0)
+    const Q = 7, DEEP = Q + WIDE - R, D = -0.2, A0 = 84, A1 = 170, band = (r0: number, r1: number, a0 = A0, a1 = A1): P2[] => [...rim(a0, a1, r1, 40), ...rim(a0, a1, r0, 40).reverse()]
+    const strip = (p: T.Object3D, c: Paint, r0: number, r1: number, y: number, h: number, a0 = A0, a1 = A1, q = DEEP) => kit.area(p, c, band(r0 + q, r1 + q, a0, a1), { y, h, soft: false })
+    const under = kit.group(root, OFF, 0, -OFF), bore = kit.group(under, 0, D, 0) // it follows the rim of the island, which has its middle elsewhere
     strip(bore, '#c3cbce', 9.6, 11.25, -0.95, 0.3); strip(bore, '#c3cbce', 9.6, 11.4, -1.85, 0.22); strip(bore, '#56616b', 9.8, 11.3, -1.64, 0.03); strip(bore, '#f4efe0', 10.98, 11.02, -1.62, 0.02); strip(bore, '#f0dcae', 10.4, 10.62, -1.65, 0.72)
     strip(bore, kit.lit('#fff0b8'), 10.62, 10.68, -1.1, 0.07)
-    for (let i = 0; i <= 10; i++) { const a = lerp(A0, A1, i / 10) * Math.PI / 180, m = kit.box(bore, '#aab4b9', i % 10 ? 0.09 : 0.35, 1.2, i % 10 ? 0.12 : 0.95, Math.cos(a) * (i % 10 ? 11.28 + Q : 10.9 + Q), -1.85, Math.sin(a) * (i % 10 ? 11.28 + Q : 10.9 + Q)); m.rotation.y = -a + Math.PI / 2 }
+    for (let i = 0; i <= 10; i++) { const a = lerp(A0, A1, i / 10) * Math.PI / 180, m = kit.box(bore, '#aab4b9', i % 10 ? 0.09 : 0.35, 1.2, i % 10 ? 0.12 : 0.95, Math.cos(a) * (i % 10 ? 11.28 + DEEP : 10.9 + DEEP), -1.85, Math.sin(a) * (i % 10 ? 11.28 + DEEP : 10.9 + DEEP)); m.rotation.y = -a + Math.PI / 2 }
     const paints = ['#e4553d', '#f0b23c', '#f7f6f2', '#4bb0a0', '#36506e', '#8a5a9e']
     const ride = (g: T.Object3D, deg: number, r: number, y: number, dir = 1) => { const a = deg * Math.PI / 180; g.position.set(Math.cos(a) * r, y, Math.sin(a) * r); g.rotation.y = -Math.atan2(dir * Math.cos(a), -dir * Math.sin(a)) }
-    const below = paints.map((c, i) => ({ g: kit.car(root, c), i }))
+    const below = paints.map((c, i) => ({ g: kit.car(under, c), i }))
     /** The old road and what follows lie in the open bay between She Lies and Sørenga. */
     const J = (deg: number) => lerp(131, 168, (deg - 52) / 52)
-    const over = kit.live(root); strip(over, '#6a737a', 8.75, 9.85, 0.03, 0.12, J(52), J(104)); strip(over, '#f4efe0', 9.28, 9.32, 0.15, 0.01, J(52), J(104))
+    const over = kit.live(root); strip(over, '#6a737a', 8.75, 9.85, 0.03, 0.12, J(52), J(104), Q); strip(over, '#f4efe0', 9.28, 9.32, 0.15, 0.01, J(52), J(104), Q)
     const jam = Array.from({ length: 9 }, (_, i) => { const g = kit.car(over, paints[(i * 5 + 1) % 6]); g.scale.setScalar(1.15); ride(g, J(55 + (i % 5) * 10.5 + (i > 4 ? 4 : 0)), (i > 4 ? 9.03 : 9.57) + Q, 0.15); return g })
-    const nosy = fish(root, 0, 0, 0, 1.5), ring = kit.live(root), floater = kit.person(ring, 0, -0.12, 0, { coat: '#e88aa0', hair: '#6d4630', size: 1.3 }); { const r = kit.ring(ring, '#ffd24a', 0.24, 0.085, 0, 0.1, 0); r.rotation.x = Math.PI / 2 }
+    const nosy = fish(under, 0, 0, 0, 1.5), ring = kit.live(root), floater = kit.person(ring, 0, -0.12, 0, { coat: '#e88aa0', hair: '#6d4630', size: 1.3 }); { const r = kit.ring(ring, '#ffd24a', 0.24, 0.085, 0, 0.1, 0); r.rotation.x = Math.PI / 2 }
     let rush = 0, flow = 0
-    every((_, dt) => { flow += dt * (2.8 + 6.5 * rush); below.forEach(({ g, i }) => ride(g, A0 + ((flow + i * 13.6) % (A1 - A0)), (i % 2 ? 11.13 : 10.86) + Q, -1.61 + D)) })
+    every((_, dt) => { flow += dt * (2.8 + 6.5 * rush); below.forEach(({ g, i }) => ride(g, A0 + ((flow + i * 13.6) % (A1 - A0)), (i % 2 ? 11.13 : 10.86) + DEEP, -1.61 + D)) })
     act('tunnel', over, {
       seconds: 11,
       cues: [...[0.4, 0.9, 1.1, 1.6, 2, 2.3].map((s, i): [number, () => void] => [s, () => sound.note([62, 58, 65, 60, 55, 63][i], { voice: 'brass', dur: 0.3, vol: 0.1 })]), [2.9, () => { sound.hiss({ from: 800, to: 180, dur: 1.6, vol: 0.18 }); sound.glide(300, 70, { dur: 1.5, vol: 0.09 }) }], ...[3, 3.4, 3.8, 4.2].map((s, i): [number, () => void] => [s, () => { const a = J(62 + i * 11) * Math.PI / 180; sparks.burst([Math.cos(a) * (9.3 + Q), 0.15, Math.sin(a) * (9.3 + Q)], { n: 22, colors: ['#cdeef6', '#ffffff'], up: 1.5, spread: 0.5 }) }]), [5, () => sound.glide(120, 260, { dur: 2, type: 'sawtooth', vol: 0.04 })], [6.4, () => sound.glide(260, 110, { dur: 0.4, vol: 0.12 })], [8, () => sound.tune('72:.67 74:.33 76 79:2', { bpm: 190, voice: 'glass' })]],
@@ -693,7 +711,7 @@ export default defineScene(place, {
         over.visible = t > 0 && t < 4.7; over.position.y = lerp(-0.5, 0, ramp(t, 0, 0.4)) - 0.75 * ramp(t, 2.9, 4.5)
         jam.forEach((g, i) => { g.position.y = 0.15 + 0.05 * Math.abs(Math.sin(t * 14 + i * 2)) * (Math.sin(t * 3 + i * 1.9) > 0.3 ? 1 : 0) })
         rush = hold(t, 4.4, 5, 9.6, 10.8)
-        const swim = part(t, 5, 9.8); nosy.g.visible = swim > 0 && swim < 1; ride(nosy.g, J(lerp(52, 104, swim)), 12.1 + Q, -1.05 + D + 0.1 * Math.sin(t * 3)); nosy.g.rotation.y += 0.5 * Math.sin(t * 1.8); nosy.tail.rotation.y = 0.6 * Math.sin(t * 12); nosy.g.scale.setScalar(1.5 * Math.max(0.01, Math.min(1, swim * 12, (1 - swim) * 12)))
+        const swim = part(t, 5, 9.8); nosy.g.visible = swim > 0 && swim < 1; ride(nosy.g, J(lerp(52, 104, swim)), 12.1 + DEEP, -1.05 + D + 0.1 * Math.sin(t * 3)); nosy.g.rotation.y += 0.5 * Math.sin(t * 1.8); nosy.tail.rotation.y = 0.6 * Math.sin(t * 12); nosy.g.scale.setScalar(1.5 * Math.max(0.01, Math.min(1, swim * 12, (1 - swim) * 12)))
         // Where the queue was: one bather, no engine.
         ring.visible = t > 4.8; const a = J(lerp(72, 82, part(t, 4.8, 11))) * Math.PI / 180, k = pop(part(t, 4.8, 5.4)) * (1 - ramp(t, 10.3, 10.9)); ring.position.set(Math.cos(a) * (9.4 + Q), 0.05 * Math.sin(t * 2.4), Math.sin(a) * (9.4 + Q)); ring.scale.setScalar(Math.max(0.01, k)); ring.rotation.y = 0.5 * Math.sin(t * 0.9); cheer(floater, 0.75 + 0.2 * Math.sin(t * 5))
       },

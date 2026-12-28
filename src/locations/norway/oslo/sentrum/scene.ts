@@ -2,13 +2,15 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import { PALE_SNOW, outskirts } from '@/engine/outskirts'
+import { landmarks } from '../landmarks'
 import place from './location'
 
 type V3 = [number, number, number]
 
 // Karl Johans gate runs from the palace (WNW) down to the station (ESE), 30 degrees off the compass. The scene is
 // built along the street: +x is towards the station, -z is the university's side. `north` tells the compass.
-const TILT = -30, D = 47, close = 31 / D
+const TILT = -30, D = 55, close = 31 / D
 const plain = map({ center: [59.9141, 10.7382], perKm: 54 })
 /** Where a real spot stands along the street. */
 const real = (lat: number, lon: number): [x: number, z: number] => {
@@ -17,12 +19,12 @@ const real = (lat: number, lon: number): [x: number, z: number] => {
 }
 
 export default defineScene(place, {
-  view: { yaw: -26, pitch: 38, distance: D, target: [-0.4, 0, 1.6], portrait: { yaw: -62, pitch: 46, distance: 49, target: [-0.6, 5.6, 1.4] } },
+  view: { yaw: -26, pitch: 38, distance: D, target: [-0.4, 0, 1.6], portrait: { yaw: -62, pitch: 46, distance: 57, target: [-0.6, 5.6, 1.4] } },
   north: TILT,
   sky: { day: ['#8fb4d6', '#f3e6dc'] },
-  build({ kit, root, sound, sparks, secret, act, every }) {
+  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
     const snow = '#f1f5f8', slate = '#59646e', brick = '#e0b260', stone = '#f0dfba', road = '#c3bcb4'
-    kit.island(root, { r: 15.5, top: snow, squeeze: 1.19, z: 2 }); kit.land.reach = 18.4
+    kit.island(root, { r: 20, top: snow, squeeze: 1.19, z: 2 }); kit.land.reach = 23.8
     // Karl Johans gate, Stortingsgata with the trams, and the park with the ice between them.
     const KJ = real(59.9145653, 10.7362326)[1], TRAM = 7.95 // the street's own z, and Stortingsgata's
     const UG = real(59.9145653, 10.7362326)[0] // Universitetsgata crosses here, and is Roald Amundsens gate south of it
@@ -51,6 +53,22 @@ export default defineScene(place, {
       if (topper) { kit.disk(g, '#26222e', 0.075, 0.13, 0, 0.5, -0.005, 0.08, 12); kit.disk(g, '#26222e', 0.13, 0.015, 0, 0.5, -0.005, 0.13, 14) }
       return g
     }
+
+    // ---------- the city around ----------
+    // The whole picture is turned: the palace and Frogner are to the left, the station and Grønland to the right, and the fjord is in front.
+    beyond(outskirts(kit, root, {
+      from: 15.5, to: 20, oval: { x: 0, z: 2, squeeze: 1.19, turn: 0 }, own: snow, tones: PALE_SNOW,
+      next: { frogner: [222, 288], 'st-hanshaugen': [288, 20], gronland: [20, 88], bjorvika: [88, 172] },
+      shores: [[[-60, -60], [60, -60], [60, 60], [6, 60], [3.4, 22], [1.4, 17.6], [1.4, 14.1], [-10.9, 14.1], [-12.8, 18], [-14.4, 21], [-16, 60], [-60, 60]]],
+      roads: [
+        { line: [[UG, -11.6], [UG, -14], [UG, -19]], width: 0.6 }, { line: [[-0.95, -12.9], [-0.95, -15], [-0.95, -19]], width: 0.5 }, { line: [[9.25, -11], [9.25, -14], [9.25, -18]], width: 0.55 }, { line: [[9.25, 14.9], [9.25, 17], [9.25, 21.5]], width: 0.55 },
+        { line: [[12.6, -8.95], [15, -8.95], [22, -8.95]], width: 0.42 }, { line: [[-8.2, -8.95], [-14, -8.95], [-22, -8.95]], width: 0.42 }, { line: [[13.2, 12.7], [16, 12.7], [22, 12.7]], width: 0.55 }, { line: [[16, -5], [19, -5], [24, -5]], width: 0.45 },
+        { line: [[-18.15, KJ], [-20, KJ], [-21.2, KJ]], width: 1.2 }, { line: [[18.2, KJ - 0.6], [20, KJ - 0.75], [24, KJ - 1]], width: 1.2 }, { line: [[-16.7, TRAM], [-20, TRAM], [-24, TRAM]], width: 0.8 }, { line: [[16.7, TRAM], [20, TRAM], [24, TRAM]], width: 0.8 },
+      ],
+      green: [[-19.6, 3.8, 2.2], [4.6, -15.8, 1.6]],
+      keep: [[-21.6, KJ, 1.8], [4.6, -15.8, 1.2], [20.9, -1.6, 1.4], [16, 15, 1.9], [5.4, 19.4, 2]],
+    }))
+    { const { palace, tower, plaza, opera, fortress } = landmarks(kit, root, PALE_SNOW); palace(-21.7, KJ, Math.PI / 2); tower(4.6, -15.8); plaza(20.9, -2.2); opera(16, 15.2, 0.3); fortress(5.4, 19.4, 0.2) }
 
     // ---------- the parliament ----------
     const PX = real(59.913, 10.74015)[0], PZ = KJ + 0.62 + 2.35, hall = kit.live(root, PX, 0, PZ)
@@ -293,7 +311,7 @@ export default defineScene(place, {
     const rad = kit.live(root, -8.3, 0, 12.1), tegl = '#a5563f', tegl2 = '#8f4836'
     // The square in front is to the north; to the south it looks at the harbour.
     kit.disk(root, '#d6cdbf', 1.7, 0.03, -8.4, 0, 10.6, 1.7, 32); kit.box(root, '#cfc6b8', 6.6, 0.05, 1.5, -7.4, 0, 13.3)
-    kit.area(root, kit.water('#4f86a3', '#bfe0ea'), [[-10.9, 14.15], [1.4, 14.15], [1.2, 17.42], [-0.7, 17.46], [-2.5, 17.3], [-4.2, 17.04], [-6, 16.62], [-7.7, 16.05], [-9.3, 15.35], [-10.4, 14.75]], { h: 0.035, soft: false }); kit.box(root, '#b9b2a6', 12.4, 0.12, 0.14, -4.75, 0, 14.1); kit.box(root, '#b9b2a6', 0.14, 0.12, 3.3, 1.38, 0, 15.75)
+    kit.area(root, kit.water('#4f86a3', '#bfe0ea'), [[-10.9, 14.15], [1.4, 14.15], ...Array.from({ length: 14 }, (_, i): [number, number] => { const x = 3.4 - (17.9 * i) / 13; return [x, 2 + Math.sqrt(19.95 ** 2 - (x / 1.19) ** 2)] })], { h: 0.035, soft: false }); kit.box(root, '#b9b2a6', 12.4, 0.12, 0.14, -4.75, 0, 14.1); kit.box(root, '#b9b2a6', 0.14, 0.12, 3.3, 1.38, 0, 15.75)
     kit.box(rad, '#b8b0a4', 3.5, 0.1, 2.9, 0, 0, -0.1); kit.box(rad, tegl, 2.1, 1.25, 1.1, 0, 0.1, 0.6); kit.box(rad, tegl, 1.5, 1.5, 0.7, 0, 0.1, -0.2); kit.box(rad, snow, 2.04, 0.06, 1.04, 0, 1.35, 0.6); kit.box(rad, '#e9dcc6', 2.16, 0.05, 1.16, 0, 1.28, 0.6)
     for (let i = 0; i < 6; i++) { kit.box(rad, '#e9dcc6', 0.2, 0.74, 0.03, -0.8 + i * 0.32, 0.34, 1.15); kit.box(rad, kit.window, 0.15, 0.68, 0.05, -0.8 + i * 0.32, 0.37, 1.15) }
     for (const s of [-1, 1]) { kit.box(rad, tegl2, 0.55, 0.9, 1.1, s * 1.3, 0.1, -1); kit.box(rad, snow, 0.5, 0.06, 1.05, s * 1.3, 1, -1); for (let i = 0; i < 3; i++) for (const y of [0.25, 0.62]) for (const w of [-1, 1]) kit.box(rad, (i + (y > 0.5 ? 1 : 0)) % 3 ? kit.window : kit.windowOff, 0.04, 0.22, 0.16, s * 1.3 + w * 0.27, y, -1.35 + i * 0.35) }

@@ -3,17 +3,10 @@ import * as T from 'three'
 import { dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
 import { SHIRT, home, stripes } from '../../home'
+import { CLIMB, track } from './around'
 import type place from './location'
+import { out, rim } from './oval'
 
-type P2 = [number, number]
-/** The island is an oval with the park at one end and Majorstuen at the other: its middle, half its length and width, and which way it lies. */
-export const OVAL = { x: 4.63, z: 3.24, long: 21.9, wide: 17.2, turn: 0.96 }
-/** 0 in the middle of the island, 1 at its rim. */
-export const rim = (x: number, z: number) => { const a = x - OVAL.x, b = z - OVAL.z, s = Math.sin(OVAL.turn), c = Math.cos(OVAL.turn); return Math.hypot((a * s + b * c) / OVAL.long, (a * c - b * s) / OVAL.wide) }
-/** The point at the rim, seen from the middle in the direction of this one. */
-export const edge = (x: number, z: number, k = 0.985): P2 => { const r = k / rim(x, z); return [OVAL.x + (x - OVAL.x) * r, OVAL.z + (z - OVAL.z) * r] }
-/** The same road or river, carried on to the rim. */
-export const out = (line: P2[]): P2[] => { const [a, b] = line[line.length - 2], [c, d] = line[line.length - 1], l = Math.hypot(c - a, d - b); let k = 0; while (rim(c + ((c - a) / l) * k, d + ((d - b) / l) * k) < 0.992) k += 0.05; return k ? [...line, [c + ((c - a) / l) * k, d + ((d - b) / l) * k]] : line }
 const STREET: [number, number][] = [[14.3, 7.7], [14.6, 10], [14.2, 13.5], [13.2, 19.25], [12.6, 21.2]]
 
 export function majorstuen({ kit, root, sound, sparks, secret, act, every }: World3D<keyof typeof place.secrets>, close: (focus: number) => number, lime: (p: T.Object3D, x: number, z: number, h: number) => void) {
@@ -176,37 +169,56 @@ export function majorstuen({ kit, root, sound, sparks, secret, act, every }: Wor
   // ---------- Majorstuen station ----------
   {
     const yard = kit.live(root, 16.9, 0.03, 4.95); yard.rotation.y = 0.54
-    kit.box(yard, '#9a948c', 9.4, 0.03, 0.56, 2.75, 0, 0); for (let i = 0; i < 49; i++) kit.box(yard, '#6d5a4c', 0.07, 0.02, 0.36, -1.9 + i * 0.193, 0.03, 0); for (const s of [-1, 1]) kit.box(yard, steel, 9.4, 0.025, 0.022, 2.75, 0.05, s * 0.1)
-    // Towards the centre the line goes underground here. The other way it climbs to Holmenkollen.
-    const MOUTH = -1.85, END = 7.4; { const g = kit.group(yard, MOUTH, 0, 0); kit.box(g, '#8d857a', 0.12, 0.72, 0.2, 0, 0, -0.36); kit.box(g, '#8d857a', 0.12, 0.72, 0.2, 0, 0, 0.36); kit.box(g, '#8d857a', 0.12, 0.2, 0.92, 0, 0.6, 0); kit.box(g, '#cfc8bb', 0.17, 0.05, 1, 0, 0.8, 0); kit.box(g, '#15161c', 0.04, 0.6, 0.54, -0.05, 0, 0); kit.cut(g, '#83b45f', [[0.05, 0], [0.05, 0.77], [-0.45, 0.72], [-0.95, 0.4], [-1.2, 0]], 0.9, 0, 0, 0); for (const s of [-1, 1]) kit.cut(g, '#7aa957', [[0, 0], [0, 0.7], [-0.45, 0.62], [-0.85, 0.3], [-1.05, 0]], 0.2, 0, 0, s * 0.52) } kit.box(yard, '#cfc8bb', 3.1, 0.13, 0.36, 0, 0, 0.47)
+    kit.box(yard, '#9a948c', 5.95, 0.03, 0.56, 1.025, 0, 0); for (let i = 0; i < 31; i++) kit.box(yard, '#6d5a4c', 0.07, 0.02, 0.36, -1.9 + i * 0.193, 0.03, 0); for (const s of [-1, 1]) kit.box(yard, steel, 5.95, 0.025, 0.022, 1.025, 0.05, s * 0.1)
+    // Towards the centre the line goes underground here. The other way it climbs to Holmenkollen: see `around`.
+    const MOUTH = -1.85, BEND = 4, END = BEND + CLIMB; { const g = kit.group(yard, MOUTH, 0, 0); kit.box(g, '#8d857a', 0.12, 0.72, 0.2, 0, 0, -0.36); kit.box(g, '#8d857a', 0.12, 0.72, 0.2, 0, 0, 0.36); kit.box(g, '#8d857a', 0.12, 0.2, 0.92, 0, 0.6, 0); kit.box(g, '#cfc8bb', 0.17, 0.05, 1, 0, 0.8, 0); kit.box(g, '#15161c', 0.04, 0.6, 0.54, -0.05, 0, 0); kit.cut(g, '#83b45f', [[0.05, 0], [0.05, 0.77], [-0.45, 0.72], [-0.95, 0.4], [-1.2, 0]], 0.9, 0, 0, 0); for (const s of [-1, 1]) kit.cut(g, '#7aa957', [[0, 0], [0, 0.7], [-0.45, 0.62], [-0.85, 0.3], [-1.05, 0]], 0.2, 0, 0, s * 0.52) } kit.box(yard, '#cfc8bb', 3.1, 0.13, 0.36, 0, 0, 0.47)
     kit.box(yard, '#b9693f', 1.6, 0.66, 0.42, -0.1, 0, -0.56); kit.box(yard, slate, 1.75, 0.07, 0.6, -0.1, 0.66, -0.52); for (let i = 0; i < 5; i++) kit.box(yard, i === 2 ? '#6b4332' : kit.window, 0.18, i === 2 ? 0.34 : 0.22, 0.03, -0.7 + i * 0.3, i === 2 ? 0 : 0.3, -0.345); kit.sign(yard, 'MAJORSTUEN', 0.19, -0.1, 0.83, -0.2, { bg: '#1f3f7a', ink: '#ffffff', font: '700 78px Arial, sans-serif' })
     kit.rod(yard, steel, [1.25, 0, 0.75], [1.25, 0.85, 0.75], 0.02); kit.disk(yard, '#1f5fb0', 0.17, 0.03, 1.25, 0.85, 0.77, 0.17, 18).rotation.x = Math.PI / 2; kit.sign(yard, 'T', 0.18, 1.25, 0.85, 0.805, { bg: '#1f5fb0', ink: '#ffffff', font: '900 100px Arial, sans-serif' })
     const metro = kit.live(yard, 0, 0.06, 0), coaches = [-0.95, 0, 0.95].map((u) => { const g = kit.live(metro, u); kit.box(g, '#eef1f3', 0.9, 0.34, 0.32, 0, 0.05, 0); kit.box(g, '#22242e', 0.8, 0.13, 0.33, 0, 0.2, 0); kit.box(g, '#c8372d', 0.9, 0.03, 0.33, 0, 0.07, 0); return { g, u } })
-    every((t) => {
-      // Out of the tunnel, a stop, and on up the hill. The next one comes down and goes under.
-      const c = (t / 34 + 0.3) % 1, half = (c * 2) % 1, down = c >= 0.5, k = half < 0.3 ? -((1 - part(half, 0, 0.3)) ** 2) : half < 0.62 ? 0 : part(half, 0.62, 0.95) ** 2, x = (down ? -1 : 1) * k * 9
-      coaches.forEach(({ g, u }) => { const p = u + x, k = part(p, MOUTH - 0.42, MOUTH - 0.4) * (1 - ramp(p, END - 0.75, END - 0.35)); g.visible = k > 0.01; g.position.x = p; g.scale.set(1, Math.max(0.01, k), Math.max(0.01, k)) })
+    /** Only what is between the tunnel and the shed on the hill can be seen, so a carriage slides in and out. `x` is how far along the line it is. */
+    const slide = (g: T.Object3D, x: number, len: number, y = 0, k = 1) => {
+      const a = Math.max(MOUTH, x - len / 2), b = Math.min(END, x + len / 2), l = Math.max(0, b - a), m = (a + b) / 2
+      g.visible = l > 0.01 && k > 0.01; g.scale.set(Math.max(0.01, l / len) * k, k, k); g.position.set(m, y, 0); g.rotation.set(0, 0, 0)
+      if (m > BEND) { const p = track(m - BEND), u = p.x - 16.9, v = p.z - 4.95, c = Math.cos(0.54), s = Math.sin(0.54); g.position.set(u * c - v * s, y + p.y, u * s + v * c); g.rotation.set(0, p.yaw - 0.54, p.tilt) }
+    }
+    // Out of the tunnel, a stop, and on up the hill. The next one comes down and goes under.
+    const LOW = -4, HIGH = END + 2, pull = (k: number) => (k < 0.3 ? k * k / 0.6 : k - 0.15) / 0.85
+    let clock = 8, spot0 = 0, speed = 0, away = false, busy = false
+    every((_, dt) => {
+      if (busy) { // the old train needs the track: leave by the nearest way out
+        away = true; const dir = spot0 < -1.2 ? -1 : 1; speed = Math.min(6, speed + 4.5 * dt); if (spot0 > LOW && spot0 < HIGH) spot0 += dir * speed * dt
+      } else {
+        if (away) { away = false; clock = 0 } // the next one comes out of the tunnel
+        speed = 0; clock = (clock + dt) % 56
+        const up = clock < 28, c = up ? clock : 56 - clock
+        spot0 = c < 5 ? LOW * (1 - part(c, 0.5, 5)) ** 2 : c < 11 ? 0 : HIGH * pull(part(c, 11, 26))
+      }
+      coaches.forEach(({ g, u }) => slide(g, u + spot0, 0.9))
     })
-    const wagon = kit.live(yard), teak = '#8a4f2c'; kit.box(wagon, teak, 1.25, 0.2, 0.34, 0, 0.1, 0); kit.box(wagon, kit.window, 1.2, 0.17, 0.32, 0, 0.3, 0); for (let i = 0; i < 9; i++) kit.box(wagon, teak, 0.035, 0.18, 0.35, -0.6 + i * 0.15, 0.29, 0); kit.box(wagon, '#e9e2d2', 1.38, 0.05, 0.4, 0, 0.47, 0); kit.box(wagon, '#e2b04a', 1.26, 0.02, 0.345, 0, 0.26, 0); kit.rod(wagon, steel, [0, 0.52, 0], [-0.3, 0.78, 0], 0.012); kit.sign(wagon, '1898', 0.12, 0, 0.19, 0.178, { bg: teak, ink: '#ffe08a' })
+    const wagon = kit.live(yard, 0, 0.05, 0), teak = '#8a4f2c'; kit.box(wagon, teak, 1.25, 0.2, 0.34, 0, 0.1, 0); kit.box(wagon, kit.window, 1.2, 0.17, 0.32, 0, 0.3, 0); for (let i = 0; i < 9; i++) kit.box(wagon, teak, 0.035, 0.18, 0.35, -0.6 + i * 0.15, 0.29, 0); kit.box(wagon, '#e9e2d2', 1.38, 0.05, 0.4, 0, 0.47, 0); kit.box(wagon, '#e2b04a', 1.26, 0.02, 0.345, 0, 0.26, 0); kit.rod(wagon, steel, [0, 0.52, 0], [-0.3, 0.78, 0], 0.012); kit.sign(wagon, '1898', 0.12, 0, 0.19, 0.178, { bg: teak, ink: '#ffe08a' })
     const skiers = ['#c8372d', '#2f5f8f', '#3f6b57', '#e2a83c', '#8a5a9e'].map((coat, i) => { const p = kit.person(yard, 0, 0, 0, { coat, trousers: '#3a3440', hat: ['#2f5f8f', '#c8372d', cream, '#3f6b57', '#e2a83c'][i], size: 0.85 }); for (const s of [-1, 1]) { kit.rod(p.g, '#c98f4e', [0.13 + s * 0.02, 0.02, -0.04], [0.13 + s * 0.02, 0.86, -0.1], 0.013); kit.ball(p.g, '#c98f4e', 0.02, 0.13 + s * 0.02, 0.88, -0.09) } return Object.assign(p, { i }) })
     const snow = Array.from({ length: 26 }, () => { const g = kit.live(yard); kit.ball(g, '#ffffff', 0.03); return g })
+    const eye = kit.live(yard, 0, 0.55, 0.1), ghost = new T.Object3D()
     act('majorstuen', yard, {
-      seconds: 11,
-      cues: [[0.4, () => sound.glide(110, 60, { dur: 0.9, type: 'sawtooth', vol: 0.05 })], [1.4, () => sound.tune('84:.4 84:.4', { bpm: 200, voice: 'bell', vol: 0.1 })], ...[0, 1, 2, 3, 4].map((i): [number, () => void] => [3.5 + i * 0.45, () => sound.note(62 + i * 2, { voice: 'wood', dur: 0.12, vol: 0.15 })]), [6.1, () => sound.tune('84:.4 84:.4', { bpm: 200, voice: 'bell', vol: 0.1 })], [6.4, () => sound.glide(60, 190, { dur: 2, type: 'sawtooth', vol: 0.05 })], [6.8, () => sound.tune('67:.5 72:.5 76:.5 79 76:.5 79:1.5', { bpm: 210, voice: 'brass', vol: 0.08 })]],
+      seconds: 15,
+      cues: [[0.4, () => sound.glide(110, 60, { dur: 0.9, type: 'sawtooth', vol: 0.05 })], [2, () => sound.tune('84:.4 84:.4', { bpm: 200, voice: 'bell', vol: 0.1 })], ...[0, 1, 2, 3, 4].map((i): [number, () => void] => [3.5 + i * 0.45, () => sound.note(62 + i * 2, { voice: 'wood', dur: 0.12, vol: 0.15 })]), [6.1, () => sound.tune('84:.4 84:.4', { bpm: 200, voice: 'bell', vol: 0.1 })], [6.4, () => sound.glide(60, 190, { dur: 5.5, type: 'sawtooth', vol: 0.05 })], [6.8, () => sound.tune('67:.5 72:.5 76:.5 79 76:.5 79:1.5', { bpm: 210, voice: 'brass', vol: 0.08 })]],
       play(t) {
         // The new train makes room for the first one.
-        const off = t < 5 ? ramp(t, 0.1, 0.7) : 1 - ramp(t, 9.6, 10.6); size(metro, 1 - off); metro.position.y = 0.06
-        const x = t < 5 ? lerp(-1.1, 0.05, ramp(t, 0.8, 2)) : lerp(0.05, 2.2, part(t, 6.3, 8.6) ** 2), on = ramp(t, 0.8, 1.2) * (1 - ramp(t, 8.3, 9)); size(wagon, on * 1.05); wagon.position.set(x, 0.05 + 0.9 * part(t, 7, 9) ** 2, 0); wagon.rotation.z = 0.32 * ramp(t, 6.8, 7.9)
+        busy = t > 0 && t < 14.4
+        const x = t < 5 ? lerp(-2.6, 0.05, 1 - (1 - part(t, 1.7, 3.1)) ** 2) : lerp(0.05, END + 0.9, pull(part(t, 6.3, 13)))
+        if (t > 1.7 && t < 13) slide(wagon, x, 1.38, 0.05, 1.05); else { wagon.visible = false; wagon.position.set(0, 0.05, 0); wagon.rotation.set(0, 0, 0); wagon.scale.setScalar(0.01) }
+        // The camera goes along for the ride.
+        const ride = ramp(t, 6.3, 7.6) * (1 - ramp(t, 13.6, 14.8)); eye.position.set(0, 0.55, 0.1); if (ride > 0) { slide(ghost, Math.min(x + 1.2, END - 1), 1); eye.position.lerp(ghost.position, ride) }
         skiers.forEach((p) => { const s = 3.2 + p.i * 0.45, k = part(t, s, s + 0.7), seen = pop(part(t, 1.2 + p.i * 0.18, 1.6 + p.i * 0.18)) * (1 - ramp(t, s + 0.5, s + 0.8)); p.g.visible = seen > 0.01; p.g.scale.setScalar(0.85 * Math.max(0.01, seen)); p.g.position.set(lerp(-0.75 + p.i * 0.36, 0.05, k * 0.6), 0.13 + 0.1 * Math.sin(k * Math.PI), lerp(0.47, 0.12, k)); p.g.rotation.y = Math.PI + 0.3 * Math.sin(t * 2 + p.i) * (1 - k); p.walk(t * 12, k > 0 && k < 1 ? 0.6 : 0); p.armR.rotation.z = 0.5 })
         const fall = hold(t, 1.4, 2.4, 8.4, 9.6); snow.forEach((g, i) => { const k = (t * 0.32 + dice(i, 5)) % 1; g.visible = fall > 0.02; g.scale.setScalar(Math.max(0.01, fall * Math.sin(k * Math.PI))); g.position.set(-1.5 + 3 * dice(i, 2) + 0.12 * Math.sin(t * 2 + i), 1.6 * (1 - k), -0.6 + 1.5 * dice(i, 9)) })
       },
-      focus: close(0.19), look: [0, 0.55, 0.1], photo: 5,
+      focus: close(0.19), look: eye, walk: [[0, 0, 28], [6.4, 0, 28], [9.5, 0, 30, 1.7], [13.4, 0, 30, 1.7], [14.8, 0, 28]], photo: 5,
     })
   }
 
   // ---------- the major's house ----------
   {
-    const spot = kit.live(root, 20.5, 0.03, 5.25); kit.rod(spot, '#5a3f2e', [-0.55, 0, 0.35], [-0.55, 0.78, 0.35], 0.025); kit.rod(spot, '#5a3f2e', [-0.55, 0.74, 0.35], [-0.2, 0.74, 0.35], 0.018); const board = kit.live(spot, -0.34, 0.72, 0.35); kit.box(board, '#7a2f28', 0.3, 0.3, 0.025, 0, -0.32, 0); for (const u of [-0.1, 0.1]) kit.rod(board, steel, [u, 0, 0], [u, -0.03, 0], 0.006)
+    const spot = kit.live(root, 20.5, 0.03, 5.25); kit.rod(spot, '#5a3f2e', [-1.1, 0, 0.72], [-1.1, 0.78, 0.72], 0.025); kit.rod(spot, '#5a3f2e', [-1.1, 0.74, 0.72], [-0.75, 0.74, 0.72], 0.018); const board = kit.live(spot, -0.89, 0.72, 0.72); kit.box(board, '#7a2f28', 0.3, 0.3, 0.025, 0, -0.32, 0); for (const u of [-0.1, 0.1]) kit.rod(board, steel, [u, 0, 0], [u, -0.03, 0], 0.006)
     kit.ball(board, '#f0c09a', 0.055, 0, -0.17, 0.02, 0.06, 0.014); kit.cut(board, '#22242e', [[-0.1, 0], [0.1, 0], [0, 0.07]], 0.02, 0, -0.135, 0.02); kit.box(board, '#2f5f8f', 0.14, 0.07, 0.02, 0, -0.29, 0.012); kit.box(board, '#e2b04a', 0.04, 0.02, 0.025, -0.05, -0.245, 0.014); kit.box(board, '#e2b04a', 0.04, 0.02, 0.025, 0.05, -0.245, 0.014)
     const cabin = kit.live(spot, 0.1, 0, 0), legs = [[-0.3, 0.2], [0.3, 0.2], [-0.3, -0.2], [0.3, -0.2]].map(([x, z]) => { const l = kit.live(cabin, x, 0.02, z); kit.rod(l, '#5a3f2e', [0, 0, 0], [0, -0.2, 0], 0.035); kit.box(l, '#22242e', 0.08, 0.05, 0.14, 0, -0.24, 0.03); return l })
     kit.house(cabin, '#a8452f', 0, 0, { w: 0.62, d: 0.95, h: 0.42, roof: '#6f8f4a', turn: Math.PI / 2 }); const smoke = [0, 1, 2, 3].map((i) => { const g = kit.live(cabin); kit.ball(g, '#f4f4f0', 0.08); return Object.assign(g, { i }) })

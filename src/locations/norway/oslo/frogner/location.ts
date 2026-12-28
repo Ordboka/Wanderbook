@@ -191,10 +191,12 @@ The first film under the new roof was Lawrence of Arabia: nearly four hours of d
     villas: {
       name: 'The west side',
       icon: '🏡',
-      fact: 'Fine villas and tall apartment houses from around 1900, with towers, balconies and stucco. This was, and is, the expensive side of town.',
+      fact: 'Fine villas and tall apartment houses from around 1900, with towers, balconies and stucco. This was, and is, the expensive side of town. The flags show where [embassies](embassies) have moved in.',
       more: `Oslo grew very fast in the late 1800s. Factories and workers’ flats filled the east, along [the river](akerselva). Those who could afford it moved west, away from the smoke.
 
-The grandest street is Bygdøy allé. It was planned in 1889 as a boulevard like those in Paris, until the politicians saw the price and halved the width. The chestnut trees survived the cuts. When they flower in May, the blossoms stand up like white candles, and many Norwegians start humming an old waltz: “When the chestnuts bloom in Bygdøy allé”. It was first recorded in 1950.`,
+The grandest street is Bygdøy allé. It was planned in 1889 as a boulevard like those in Paris, until the politicians saw the price and halved the width. The chestnut trees survived the cuts. When they flower in May, the blossoms stand up like white candles, and many Norwegians start humming an old waltz: “When the chestnuts bloom in Bygdøy allé”. It was first recorded in 1950.
+
+The flags in the gardens here are those of Denmark, Finland and Sweden. All three have their [embassy](embassies) in Frogner, and so do most other countries that have one in Norway.`,
       source: 'https://lokalhistoriewiki.no/wiki/Når_kastanjene_blomstrer_i_Bygdø_Allé',
       at: [-10.6, 8.4, 2],
       size: [4, 5],
@@ -218,6 +220,14 @@ Market day is for bargains. Shops put out what they did not manage to sell, and 
 
 In 1928 the trains got a tunnel to the National Theatre. It was the first underground railway in Scandinavia. There was even a station halfway. That is another story, and you may find it at a small square nearby.`,
       source: 'https://en.wikipedia.org/wiki/Majorstuen_station',
+    },
+  },
+  topics: {
+    embassies: {
+      name: 'The embassies',
+      when: 'A little bit of everywhere, in Frogner',
+      text: 'Nearly all the embassies in Oslo are in the Frogner district. Norway was in a union with Sweden until 1905, and only then could other countries open embassies here. By 1910 nine had come, among them Denmark, Russia, Cuba, and Sweden itself. Most countries still have none: their ambassador looks after Norway from Stockholm, Copenhagen, London or Berlin.',
+      source: 'https://lokalhistoriewiki.no/wiki/Ambassader_i_Oslo',
     },
   },
 })

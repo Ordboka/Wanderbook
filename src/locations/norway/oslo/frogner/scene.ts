@@ -3,11 +3,13 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import place from './location'
-import { OVAL, edge, majorstuen, out, rim } from './majorstuen'
+import { RIM, around } from './around'
+import { majorstuen } from './majorstuen'
+import { OVAL, edge, out, rim } from './oval'
 
 // Gustav Vigeland's axis runs from the gate (south-east) to the Wheel of Life (north-west), bearing 303.5 degrees.
 // Here it lies along z, with the gate nearest the camera, so north points 56.5 degrees clockwise from -z.
-const NORTH = 56.5, WIDE = 62
+const NORTH = 56.5, WIDE = 70
 const flat = map({ center: [59.9269, 10.70121], perKm: 38, near: 0.2, far: 0.6 }) // the fountain
 /** A real spot on the turned island. The streets outside the park are squeezed once more. */
 const at = (lat: number, lon: number): [x: number, z: number] => {
@@ -21,11 +23,12 @@ const close = (focus: number) => (focus * 29) / WIDE
 
 export default defineScene(place, {
   north: NORTH,
-  view: { yaw: 14, pitch: 34, distance: WIDE, target: [4.4, 0, 3.4], portrait: { yaw: 14, pitch: 42, distance: 60, target: [4.4, 1.6, 3] } },
+  view: { yaw: 14, pitch: 34, distance: WIDE, target: [4.4, 0, 3.4], portrait: { yaw: 14, pitch: 42, distance: 75, target: [4.4, 1.6, 3] } },
   build(world) {
     const { kit, root, sound, sparks, secret, act, every } = world
     const R = 16, granite = '#d9d3c7', pale = '#e9e4d9', bronze = '#6b7f6a', gravel = '#e8dcc0', street = '#c4c0ba'
-    kit.island(root, { x: OVAL.x, z: OVAL.z, r: OVAL.long, squeeze: OVAL.wide / OVAL.long, turn: OVAL.turn, top: '#93c06c' })
+    kit.island(root, { x: OVAL.x, z: OVAL.z, r: RIM, squeeze: OVAL.wide / OVAL.long, turn: OVAL.turn, top: '#b7bca7' })
+    { const g = kit.group(root, OVAL.x, 0, OVAL.z); g.scale.x = OVAL.wide / OVAL.long; g.rotation.y = OVAL.turn; kit.disk(g, '#93c06c', OVAL.long, 0.006, 0, 0, 0, OVAL.long, 72) }
     // The axis: gate, bridge, fountain, stairs, monolith, Wheel of Life.
     kit.path(root, gravel, [[0, 9.9], [0, 5], [0, -4], [0, WHEEL]], 1.5, { y: 0.03 })
     for (const s of [-1, 1]) kit.path(root, gravel, [[s * 0.5, 0.4], [s * 2.8, -0.1], [s * 4.5, -1.6], [s * 4.7, -5.4], [s * 3.4, -7.6], [s * 3.4, -11.4], [0, WHEEL + 0.6]], 0.45, { y: 0.028 })
@@ -45,9 +48,11 @@ export default defineScene(place, {
     kit.disk(root, street, 0.55, 0.031, -6.95, 0, 8.05) // Frogner plass
     kit.path(root, street, middelthun, 0.55, { y: 0.045 }) // Middelthuns gate, which crosses the brook
     { const g = kit.group(root, 11.47, 0, 0.8); g.rotation.y = 2.67; kit.box(g, street, 0.62, 0.056, 0.62); for (const e of [-1, 1]) kit.box(g, granite, 0.07, 0.2, 0.7, e * 0.33) }
-    kit.path(root, street, out([[-2.7, 9.75], [-4.2, 12.2], [-5.2, 14.9]]), 0.5, { y: 0.03 }) // Gyldenløves gate
-    kit.path(root, street, out([[-6.95, 8.3], [-7.25, 10], [-7.05, 12.1], [-7.65, 13.6]]), 0.42, { y: 0.029 }) // Frognerveien
-    kit.path(root, '#cfc8bb', out(out([[-7.7, 13.8], [-8.7, 11.8], at(59.9180, 10.7062), at(59.9187, 10.7035), at(59.9192, 10.6990), [-15.2, 0.2]]).reverse()), 0.66, { y: 0.034 }) // Bygdøy allé
+    const south = out([[-2.7, 9.75], [-4.2, 12.2], [-5.2, 14.9]]), west = out([[-6.95, 8.3], [-7.25, 10], [-7.05, 12.1], [-7.65, 13.6]]), alley = out(out([[-7.7, 13.8], [-8.7, 11.8], at(59.9180, 10.7062), at(59.9187, 10.7035), at(59.9192, 10.6990), [-15.2, 0.2]]).reverse())
+    kit.path(root, street, south, 0.5, { y: 0.03 }) // Gyldenløves gate
+    kit.path(root, street, west, 0.42, { y: 0.029 }) // Frognerveien
+    kit.path(root, '#cfc8bb', alley, 0.66, { y: 0.034 }) // Bygdøy allé
+    around(world, [halvdan, middelthun, south, west, alley, [...alley].reverse()], brooks)
     // Cars go up one side of the street and come back on the other. Norwegians keep right.
     const lap = (line: [number, number][]) => {
       const lane = (pts: [number, number][]) => pts.map(([x, z], i) => { const [a, b] = pts[Math.max(0, i - 1)], [u, v] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(u - a, v - b); return new T.Vector3(x - 0.14 * (v - b) / l, 0.05, z + 0.14 * (u - a) / l) })

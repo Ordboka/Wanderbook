@@ -1,8 +1,10 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
+import { PALE, outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { landmarks } from '../landmarks'
 import place from './location'
 import { couple, pine, silver } from './landmark'
 import { BLOOD, screaming, strokes, sway } from '../scream'
@@ -12,10 +14,10 @@ type Person = ReturnType<import('@/engine/kit').Kit['person']>
 export default defineScene(place, {
   // Built as seen from the fjord: the camera looks east, so the west is in front (+z) and north is on the left (-x).
   north: -90,
-  view: { yaw: -6, pitch: 36, distance: 47, target: [-0.9, 1.6, 0.4], portrait: { yaw: -12, pitch: 44, distance: 45, target: [-1, 2.6, -0.6] } },
+  view: { yaw: -6, pitch: 36, distance: 56, target: [-0.9, 1.2, 1.6], portrait: { yaw: -12, pitch: 44, distance: 60, target: [-1, 2.6, -0.6] } },
   sky: { day: ['#6fb0dc', '#f6e6cf'], night: ['#0b1030', '#4a3560'] },
-  build({ kit, root, sound, sparks, secret, sight, act, every }) {
-    const R = 17.5, H = 2.4 // H is where the ground lies inside a `site`
+  build({ kit, root, sound, sparks, secret, sight, act, every, beyond }) {
+    const R = 17.5, WIDE = 22.5, H = 2.4 // H is where the ground lies inside a `site`
     const v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
     const at = (g: T.Object3D, x = 0, y = 0, z = 0) => g.localToWorld(v3(x, y, z))
     const size = (g: T.Object3D, k: number, s = 1) => { g.visible = k > 0.01; g.scale.setScalar(Math.max(0.01, k * s)) }
@@ -70,7 +72,7 @@ export default defineScene(place, {
     const site = (x: number, z: number, where: [number, number], turn = 0) => { const o = kit.group(root, ...on(where)); o.rotation.y = turn; return kit.group(o, -x, -H, -z) }
 
     const water = kit.water('#2f7fa6', '#86cdd9')
-    kit.island(root, { r: R, top: water })
+    kit.island(root, { r: WIDE, top: water })
     {
       const pos: number[] = [], col: number[] = [], c = new T.Color(), grey = new T.Color(), rings = 62, seg = 210, far = R - 0.03, a = v3(), b = v3(), n = v3()
       const grid = Array.from({ length: rings + 1 }, (_, i) => Array.from({ length: seg }, (_, j) => { const r = (i / rings) ** 0.85 * far, w = (j / seg) * TAU, x = Math.cos(w) * r, z = Math.sin(w) * r; return v3(x, g(x, z), z) }))
@@ -115,6 +117,23 @@ export default defineScene(place, {
 
     trail(ROAD, 0.62, '#8d8a8c', 0.06); trail(ROAD, 0.04, '#f4efe0', 0.075); trail(RAIL, 0.5, '#b3a895', 0.05)
     { const c = new T.CatmullRomCurve3(RAIL.map(([x, z]) => v3(x, 0, z))); for (const s of [-0.09, 0.09]) trail(Array.from({ length: 60 }, (_, i): P2 => { const v = c.getPointAt(i / 59), d = c.getTangentAt(i / 59); return [v.x - d.z * s, v.z + d.x * s] }), 0.03, '#5d5a60', 0.075) }
+    // ---------- the city around ----------
+    // North is to the left: down there are Bjørvika and Grønland, and in front, out in the fjord, the first of the islands.
+    beyond(outskirts(kit, root, {
+      from: R, to: WIDE, height: g, turn: 0.1, own: (x, z) => (g(x, z) > 3.6 ? '#8fbb68' : g(x, z) < 0.5 ? '#a9b98a' : '#83b160'),
+      shores: [landward, [[-9.8, 17.2], [-7.4, 18.2], [-4, 18.9], [-1.4, 18.9], [0.4, 19.6], [-0.6, 21], [-2.6, 24], [-13, 22], [-12.4, 18.2]]],
+      next: { bjorvika: [246, 291], gronland: [291, 326], islands: [170, 215] },
+      roads: [
+        { line: [[-17.1, 1.5], [-19.6, 0.4], [-23.5, 0.8]], width: 0.62 }, { line: [[-17, 2.75], [-19.6, 1.7], [-23.5, 2.2]], width: 0.5, color: '#b0aca0' }, { line: [[16.9, -1.25], [19, -3.2], [22.8, -5.4]], width: 0.62 }, { line: [[17.1, 0], [19.2, -1.8], [23, -3.8]], width: 0.5, color: '#b0aca0' },
+        // Kongsveien and the tram beside it, out of both ends of the hill.
+        ...[0, 1].flatMap((end) => { const a = N * 2 - 1, inner = Array.from({ length: a }, (_, i) => (end ? i : a - i) / N / 2).filter((k) => { const v = spot(k); return Math.hypot(v.x, v.z) < R - 0.1 }).pop()!, d = line.getTangentAt(inner), s = end ? 1 : -1
+          return [[0.76, 0.52, PALE.road], [0, 0.82, '#b0aca0'], [-0.17, 0.05, '#8d9088'], [0.17, 0.05, '#8d9088']].map(([off, width, color]) => { const v = spot(inner, off as number); return { line: [0, 2.5, 6.5].map((u): P2 => [v.x + d.x * u * s, v.z + d.z * u * s]), width: width as number, color: color as string } }) }),
+        { line: [[-7, -15.9], [-7.2, -18.4], [-6.2, -23]], width: 0.55 }, { line: [[12.4, -12], [14.6, -12.4], [18.6, -14.8]], width: 0.55 },
+      ],
+      green: [[2, -19.6, 3], [8, -18.6, 2.4], [-6, 19.8, 3]],
+      keep: [[-19.8, 3.6, 1.2], [-17.4, -10.2, 1.4], [-6.4, 19.6, 0.8]],
+    }))
+    { const { opera, plaza } = landmarks(kit, root); opera(-20.2, 3.7, 0, 0.3); plaza(-17.4, -10.4, 0.2, g(-17.4, -10.4)); for (const [x, z, turn] of [[-7, 19.2, 0.4], [-5.2, 19.8, 0.9], [-3, 19.6, 0.1]]) kit.house(root, PALE.wall, x, z, { y: 0.12, turn, w: 0.55, d: 0.65, h: 0.4, roof: PALE.dark, door: false }) }
     // Villas with gardens fill the ridge at both ends of the plain.
     const villas: P2[] = []
     for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) villas.push([-8.3 + i * 1.2 + 0.4 * dice(i, j), -12.75 - j * 1.35 - 0.3 * dice(j, i)])
@@ -639,7 +658,7 @@ export default defineScene(place, {
     const elk = (g: T.Object3D, s: number, horns: boolean) => { const q = (pts: [number, number][], r = 0.02, closed = false) => kit.tube(g, chalk, pts.map(([x, y]): P3 => [x * s, y * s, 0]), r, closed); q([[-0.3, 0.3], [-0.05, 0.36], [0.2, 0.4], [0.36, 0.55], [0.5, 0.5], [0.36, 0.42], [0.24, 0.24], [-0.05, 0.2], [-0.28, 0.2]], 0.02, true); for (const x of [-0.26, -0.18, 0.14, 0.22]) q([[x, 0.22], [x + 0.02, 0.1], [x, 0]], 0.018); q([[-0.12, 0.34], [-0.1, 0.22]], 0.014); q([[0.05, 0.37], [0.06, 0.22]], 0.014); if (horns) q([[0.36, 0.55], [0.3, 0.68], [0.42, 0.74]], 0.016) }
     const drawn = ([[-1.02, 0.12, (g) => elk(g, 1, false)], [0.1, 0.1, (g) => elk(g, 1.15, true)], [-0.42, 0.62, (g) => elk(g, 0.8, false)], [0.62, 0.62, (g) => { kit.tube(g, chalk, [[-0.16, 0.14, 0], [0, 0.08, 0], [0.16, 0.16, 0], [0.22, 0.28, 0], [0.12, 0.22, 0], [0, 0.24, 0]], 0.018, true); kit.tube(g, chalk, [[0.02, 0.09, 0], [0.02, 0.02, 0], [0.06, 0, 0]], 0.014) }], [0.98, 0.16, (g) => { kit.tube(g, chalk, [[0, 0, 0], [0.1, 0.18, 0], [0, 0.42, 0], [-0.1, 0.18, 0]], 0.018, true); for (let i = 0; i < 4; i++) kit.tube(g, chalk, [[-0.07, 0.1 + i * 0.07, 0], [0.07, 0.1 + i * 0.07, 0]], 0.013) }]] as [number, number, (g: T.Object3D) => void][]).map(([x, y, make], i) => { const g = kit.live(slab); make(g); return { g, x, y, i } })
     const flat = (x: number, y: number) => v3(x, 0.02 + y * Math.cos(0.62) + 0.03, 0.35 - y * Math.sin(0.62) + 0.03) // a point on the slab
-    const flood = kit.live(root); kit.disk(flood, water, R - 0.03, 1, 0, 0, 0, R - 0.03, 72)
+    const flood = kit.live(root); kit.disk(flood, water, WIDE - 0.03, 1, 0, 0, 0, WIDE - 0.03, 72)
     const canoe = kit.boat(root, 0, 0, { color: '#8a5a3a', len: 1.7, cabin: '' }), hunters = ['#a5764a', '#7d5a3c'].map((coat, i) => kit.person(canoe, i ? 0.35 : -0.35, 0.1, 0, { coat, trousers: coat, hair: '#2b2024', size: 1.25, turn: Math.PI / 2 }))
     for (const p of hunters) kit.rod(p.armR, '#c9a87a', [0.03, -0.5, 0.05], [0.03, 0.3, 0.05], 0.016)
     const fish = kit.live(root); kit.ball(fish, '#e8894a', 0.2, 0, 0.09, 0, 0.09, 0.07); kit.cone(fish, '#d9703a', 0.09, 0.14, -0.17, 0.09, 0, 4).rotation.z = -Math.PI / 2; for (const s of [-1, 1]) kit.ball(fish, '#1f1a20', 0.018, 0.12, 0.12, s * 0.055)

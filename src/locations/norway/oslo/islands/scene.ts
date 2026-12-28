@@ -2,17 +2,19 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import { outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
+import { landmarks } from '../landmarks'
 import place from './location'
 
 type Cue = [at: number, run: () => void]
 
 export default defineScene(place, {
   // Seen from the outer fjord in the south-south-west, so that the city stands behind the islands. North is -z.
-  view: { yaw: -22, pitch: 43, distance: 51, target: [0.2, 0, -0.6], portrait: { yaw: -22, pitch: 52, distance: 60, target: [-0.6, 0, -2] } },
-  build({ kit, root, sound, sparks, secret, act, every }) {
-    const R = 22, G = 0.3
-    kit.island(root, { r: R, top: kit.water('#2c7ba4', '#86cfdb'), soil: '#8a6248' })
+  view: { yaw: -8, pitch: 43, distance: 60, target: [-0.8, 0, -1.8], portrait: { yaw: -22, pitch: 52, distance: 68, target: [0, 0, -3] } },
+  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
+    const R = 22, G = 0.3, OUT: P2 = [1.5, -2.7], WIDE = R + Math.hypot(...OUT)
+    kit.island(root, { r: WIDE, x: OUT[0], z: OUT[1], top: kit.water('#2c7ba4', '#86cfdb'), soil: '#8a6248' })
     // ---------- the map ----------
     // The islands are true to scale. The city, further north, is pulled in to the edge.
     const at = map({ center: [59.8842, 10.7185], perKm: 9.2, near: 2, far: 0.12 }), RIM = R - 0.05
@@ -28,6 +30,8 @@ export default defineScene(place, {
       const [, , k, dx, dz] = near.g, [u, v] = real(near.g[0], near.g[1])
       return [u + (x - u) * k + dx, v + (z - v) * k + dz]
     }
+    /** Malmøya is larger than there is room for: it goes on to the rim, and follows it. */
+    const fit = (pts: P2[]) => { const out = ([x, z]: P2) => Math.hypot(x - OUT[0], z - OUT[1]) / (WIDE - 0.3); return pts.flatMap((p, i): P2[] => { const q = pts[(i + 1) % pts.length], n = Math.max(out(p), out(q)) > 1 ? 8 : 1; return Array.from({ length: n }, (_, k): P2 => { const v: P2 = [lerp(p[0], q[0], k / n), lerp(p[1], q[1], k / n)], f = Math.max(1, out(v)); return [OUT[0] + (v[0] - OUT[0]) / f, OUT[1] + (v[1] - OUT[1]) / f] }) }) }
     const shores: Record<string, P2[]> = Object.fromEntries(Object.entries({
       hovedoya: [[138, 107], [127, 48], [113, 27], [101, 35], [104, 41], [100, 52], [89, 49], [85, 57], [88, 67], [81, 80], [66, 62], [60, 64], [73, 148], [101, 222], [114, 223], [121, 208], [121, 194], [118, 182], [108, 174], [109, 158], [103, 149], [99, 124], [104, 111], [109, 111], [118, 131], [125, 129], [135, 152], [141, 148], [131, 129], [141, 113]],
       lindoya: [[56, -4], [60, -14], [64, -2], [69, 11], [73, 7], [68, -12], [76, 0], [82, -5], [84, -12], [80, -28], [87, -23], [88, -36], [72, -101], [62, -112], [58, -125], [49, -129], [45, -143], [45, -161], [40, -166], [31, -161], [28, -177], [23, -179], [28, -164], [28, -148], [14, -168], [12, -160], [25, -115], [33, -107], [37, -101], [38, -92], [33, -84], [31, -71], [34, -56], [27, -62], [34, -42], [20, -39], [43, 11], [47, 8], [42, -14], [47, -8]],
@@ -36,10 +40,10 @@ export default defineScene(place, {
       gressholmen: [[14, 52], [2, -2], [-12, -30], [-12, -42], [-9, -51], [-1, -48], [0, -56], [4, -63], [-8, -68], [-16, -76], [-29, -92], [-32, -74], [-24, -62], [-19, -52], [-29, -53], [-33, -46], [-43, -61], [-56, -63], [-58, -50], [-65, -42], [-57, -20], [-57, 9], [-42, 54], [-34, 47], [-29, 36], [-45, -30], [-43, -41], [-35, -44], [-20, -6], [-23, 12], [-19, 38], [-9, 48], [4, 47], [11, 63]],
       langoyene: [[-115, 30], [-106, 49], [-101, 49], [-103, 1], [-120, -57], [-136, -70], [-151, -62], [-139, -38], [-145, -17], [-153, -10], [-162, -30], [-168, -26], [-168, 2], [-144, 80], [-139, 77], [-138, 57], [-131, 46], [-128, 30]],
       malmoya: [[-202, 291], [-238, 312], [-207, 412], [-193, 441], [-183, 399], [-163, 426], [-147, 410], [-139, 387], [-116, 383], [-105, 358], [-110, 345], [-120, 344], [-147, 315], [-162, 356], [-186, 364], [-191, 338], [-180, 321]],
-      kalven: [[-182, 290], [-203, 211], [-219, 213], [-223, 233], [-204, 265], [-203, 282]],
+      kalven: [[-182, 290], [-194, 232], [-201, 234], [-204, 265], [-203, 282]],
       herbern: [[141, -250], [150, -229], [141, -269], [125, -259], [129, -248]],
       skjaer: [[95, -135], [94, -143], [92, -152], [89, -151], [92, -140]],
-    } as Record<string, P2[]>).map(([k, pts]) => [k, pts.map(([a, b]) => on(a, b))]))
+    } as Record<string, P2[]>).map(([k, pts]) => [k, fit(pts.map(([a, b]) => on(a, b)))]))
     /** The same outline, `d` further out. */
     const wider = (pts: P2[], d: number): P2[] => {
       const s = Math.sign(pts.reduce((n, [x, z], i) => { const [u, v] = pts[(i + 1) % pts.length]; return n + x * v - u * z }, 0))
@@ -47,9 +51,9 @@ export default defineScene(place, {
     }
     const inPoly = (poly: P2[], x: number, z: number) => { let odd = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [a, b] = poly[i], [c, d] = poly[j]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) odd = !odd } return odd }
     /** On this island, and at least `d` from the water? */
-    const dry = (id: string, x: number, z: number, d = 0.3) => [[0, 0], [d, 0], [-d, 0], [0, d], [0, -d]].every(([a, b]) => inPoly(shores[id], x + a, z + b)) && Math.hypot(x, z) < R - 0.6
+    const dry = (id: string, x: number, z: number, d = 0.3) => [[0, 0], [d, 0], [-d, 0], [0, d], [0, -d]].every(([a, b]) => inPoly(shores[id], x + a, z + b)) && Math.hypot(x - OUT[0], z - OUT[1]) < WIDE - 0.8
     // Pale limestone along the water, green on top.
-    for (const land of Object.values(shores)) { kit.area(root, '#cfc4a8', wider(land, 0.2), { h: 0.13, rim: R - 0.01 }); kit.area(root, '#8fbf69', land, { h: G, rim: R - 0.02 }) }
+    for (const land of Object.values(shores)) { kit.area(root, '#cfc4a8', wider(land, 0.2), { h: 0.13, rim: 99 }); kit.area(root, '#8fbf69', land, { h: G, rim: 99 }) }
     // Low wooded hills. [where, radius, height, stretch]
     const soft = kit.group(root, 0, G - 0.03, 0), greens = ['#86b763', '#78a95a', '#6d9e55']
     const hills = ([[88, 185, 1.05, 0.8, 1.6], [80, 124, 0.85, 0.5, 1.5], [40, -125, 0.95, 0.5, 1.4], [68, -42, 0.8, 0.45, 1.6], [33, -236, 0.75, 0.25, 1], [-6, 8, 0.65, 0.35, 1.4], [-51, 14, 0.52, 0.4, 2], [-112, 14, 0.75, 0.55, 1.7], [-157, 14, 0.85, 0.75, 1.7], [46, 214, 0.52, 0.28, 1.6], [-220, 330, 1.6, 0.7, 1.4], [-130, 375, 1.1, 0.5, 1]] as const)
@@ -163,6 +167,18 @@ export default defineScene(place, {
     const edge = (deg: number, r: number): P2 => [Math.sin((deg * Math.PI) / 180) * r, -Math.cos((deg * Math.PI) / 180) * r]
     kit.area(root, '#d9d2c1', [edge(6, R - 0.03), edge(7, 20.2), edge(14, 20), edge(19, 20.3), edge(21, 19.3), edge(26, 19.4), edge(29, 20.4), edge(34, 19.8), edge(40, 20.1), edge(47, 20), ...arc(49, 7, R - 0.03)], { h: G, soft: false, rim: R - 0.02 })
     kit.area(root, '#8fbf69', [edge(46, 20.3), edge(52, 20.4), edge(60, 20.2), edge(70, 20.3), edge(76, 20.6), ...arc(80, 46, R - 0.03)], { h: G + 0.03, soft: false, rim: R - 0.02 })
+    // ---------- the city around ----------
+    // The mainland goes on behind the quays, with Ekeberg as a ridge in the east. Bygdøy reaches in from the north-west.
+    const ridge = (x: number, z: number) => { const deg = (Math.atan2(x, -z) * 180) / Math.PI; return G + 1.9 * ramp(Math.hypot(x, z), 22.5, 24.2) * ramp(deg, 48, 62) * (1 - ramp(deg, 74, 86)) }
+    beyond(outskirts(kit, root, {
+      from: R, to: WIDE, shift: OUT, height: ridge, turn: 0.1, own: (x, z) => (Math.atan2(x, -z) < 0.82 ? '#d9d2c1' : Math.atan2(x, -z) < 1.38 ? '#8fbf69' : '#b3b2ad'),
+      shores: [[edge(6, 21.9), edge(4.5, 23), edge(-2, 24), edge(-9, 25.6), edge(-12, 40), [40, -40], [40, 12], [25.6, 9], [24.2, 5], [23.2, 2], [21.9, 0], [18, -2], [16, -13]], [edge(-22, 27), edge(-25, 24), edge(-29, 22.9), edge(-34, 22.7), edge(-39, 22.8), edge(-44, 23.4), edge(-47, 25.4), edge(-40, 34), edge(-26, 34)]],
+      next: { sentrum: [348, 29], bjorvika: [29, 47], ekeberg: [47, 118], bygdoy: [305, 340] },
+      roads: [{ line: [[21.8, -2.6], [23.4, -2.2], [25, 0.4], [27, 5]], width: 0.5 }, { line: [edge(20, 21.9), edge(20, 23.6), edge(18, 28)], width: 0.5 }, { line: [edge(41, 21.9), edge(41, 23.6), edge(40, 28)], width: 0.5 }],
+      green: [[21.6, -9.4, 3.4], [...edge(-42, 25), 1.6], [...edge(-26, 25), 1.4]],
+      keep: [[...edge(8.5, 25), 1.9], [...edge(33.5, 24.2), 1.9], [...edge(66, 25), 1.4], [...edge(-34, 24.3), 1.4]],
+    }))
+    { const { palace, barcode, terrace, fram } = landmarks(kit, root); palace(...edge(8.5, 25), -0.1, G); barcode(...edge(33.5, 24.4), -0.5, G); terrace(...edge(66, 25), -1.1, ridge(...edge(66, 25))); fram(...edge(-34, 24.3), 0.4, G) }
     const town = (deg: number, r: number) => { const [x, z] = edge(deg, r), g = kit.group(root, x, G, z); g.rotation.y = -(deg * Math.PI) / 180; return g }
     { // The City Hall, Akershus fortress, the Opera, the Munch museum.
       const hall = town(15.4, 20.9), fort = town(23, 20.4), opera = town(34.5, 20.6), munch = town(40, 20.9)
@@ -328,7 +344,7 @@ export default defineScene(place, {
     // ---------- the line through the map ----------
     const mark = stage(80, -20), pillar = kit.live(mark, 0, 0, 0)
     kit.box(pillar, '#8f8c86', 0.26, 0.08, 0.26); kit.box(pillar, '#a9a59d', 0.15, 0.55, 0.15, 0, 0.08); kit.cone(pillar, '#a9a59d', 0.12, 0.14, 0, 0.63, 0, 4).rotation.y = Math.PI / 4; kit.box(pillar, '#6f6b65', 0.02, 0.34, 0.01, 0, 0.18, 0.078)
-    const [PX, PZ] = on(80, -20), gold = kit.lit('#ffd23f'), line = kit.live(root, PX, 0, PZ), up1 = kit.live(line), down1 = kit.live(line), rimN = Math.sqrt(R * R - PX * PX) + PZ, rimS = Math.sqrt(R * R - PX * PX) - PZ
+    const [PX, PZ] = on(80, -20), gold = kit.lit('#ffd23f'), line = kit.live(root, PX, 0, PZ), up1 = kit.live(line), down1 = kit.live(line), half = Math.sqrt(WIDE ** 2 - (PX - OUT[0]) ** 2), rimN = half + PZ - OUT[1], rimS = half + OUT[1] - PZ
     kit.box(up1, gold, 0.07, 0.03, 1, 0, 0, -0.5); kit.box(down1, gold, 0.07, 0.03, 1, 0, 0, 0.5)
     const zero = kit.live(mark, 0, 1.15, 0); kit.sign(zero, '0°', 0.5, 0, 0, 0.02, { bg: '#ffe9a8', ink: '#6b3f12' })
     const prof = kit.person(mark, 0.5, 0, 0.12, { coat: '#3a3f55', trousers: '#6b6f78', hair: '#a8a29a', size: 1.05, turn: -1.4 }); kit.disk(prof.head, '#22252f', 0.12, 0.02, 0, 0.12, 0); kit.disk(prof.head, '#22252f', 0.085, 0.16, 0, 0.13, 0)

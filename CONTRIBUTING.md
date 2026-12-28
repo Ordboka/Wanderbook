@@ -123,6 +123,8 @@ For a region where the mountains and fjords are the point, bake them instead of 
 
 Norway is divided into counties, and a town belongs inside its county: `norway/vestland/bergen`. The county's own page tells what belongs to the county and to none of the pages in it. It stands in full colour and the neighbours are pale: `readBorder` in `engine/border.ts` says which ground is its `own`, and can `draw` the border. Call `beyond({ own, height })` after `locate`, and the land next door can be tapped to go there and gets yellow signs, but only for counties that share a border with this one, and faint lines between them. So do this only where the neighbours are pale. Which county it is comes from `counties.json`; land without a page (Sweden, Finland) stays quiet. A long county can stand on an oval island: give the same `squeeze` and `turn` to `kit.island` and `readRelief`.
 
+A neighbourhood shows the places around it too. It has no real borders, so its scene says who lives where: `beyond(outskirts(kit, root, { from, to, next, … }))` lays a pale ring from the rim of the scene to the rim of the island, with houses, and streets and rivers that run on. `next` gives each neighbour its part of the compass, `shores` says where there is land if the place is by the sea, and `shift` widens the island on one side only. The well-known things that stand pale in the distance are in `oslo/landmarks.ts`. Give both neighbours a way back, and add the place to the list in `tests/beyond.test.ts`.
+
 ### How much?
 
 As much as the place deserves. A village can have a small island, two sights and two secrets. A city needs more. Nothing has to be padded to look like its neighbours.

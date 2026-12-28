@@ -2,16 +2,18 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import { PALE, outskirts } from '@/engine/outskirts'
 import type { P2 } from '@/engine/kit'
+import { landmarks } from '../landmarks'
 import place from './location'
 import { hull, vikingShip } from './ship'
 
 export default defineScene(place, {
   // Seen from the fjord in the south-east, where the museum fronts and the ferries are. North is -z.
-  view: { yaw: 62, pitch: 40, distance: 42, target: [1.6, 0, 0.4], portrait: { yaw: 62, pitch: 52, distance: 47, target: [-1.2, 0, -0.8] } },
-  build({ kit, root, sound, sparks, secret, act, every }) {
-    const R = 17, G = 0.25
-    kit.island(root, { r: R, top: kit.water('#2f80a8', '#86cfdb'), soil: '#8a6248' })
+  view: { yaw: 62, pitch: 40, distance: 50, target: [3.8, 0, 0.8], portrait: { yaw: 62, pitch: 52, distance: 56, target: [0.4, 0, -0.8] } },
+  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
+    const R = 17, G = 0.25, OUT: P2 = [2.7, -0.3], WIDE = R + Math.hypot(...OUT)
+    kit.island(root, { r: WIDE, x: OUT[0], z: OUT[1], top: kit.water('#2f80a8', '#86cfdb'), soil: '#8a6248' })
     // ---------- the map ----------
     const at = map({ center: [59.906, 10.6835], perKm: 10.6 })
     // Four museums share 100 metres of headland at Bygdøynes, and Huk is one beach wide. Both are drawn larger than life:
@@ -26,11 +28,22 @@ export default defineScene(place, {
     const outline = (pts: P2[]) => pts.map(([a, b]) => on(59.9 + a / 1e4, 10.68 + b / 1e4))
     // From the head of Bestumkilen, the bay in the north-west, down the west side to Huk, up past Bygdøynes and Frognerkilen, and out along Frogner.
     const shore: P2[] = [...outline([
-      [199, -62], [187, -46], [171, -61], [152, -114], [145, -155], [137, -174], [116, -172], [109, -156], [108, -146], [98, -140], [92, -154], [81, -164], [60, -161], [36, -159], [22, -156], [14, -136], [2, -129], [-12, -111], [-22, -100], [-34, -93], [-37, -80], [-37, -64], [-42, -57], [-54, -57], [-56, -40], [-54, -22], [-46, -10], [-42, 8], [-33, 24], [-32, 41], [-38, 50], [-32, 72], [-34, 86], [-25, 83], [-19, 80], [-10, 98], [3, 130], [12, 165], [21, 190], [31, 208], [37, 208], [41, 198], [47, 196], [51, 194], [50, 183], [40, 150], [31, 122], [29, 108], [40, 114], [61, 169], [66, 172], [71, 160], [79, 154], [81, 137], [97, 132], [113, 143], [119, 126], [134, 124], [146, 113], [154, 104], [154, 86], [160, 74], [173, 82], [178, 99], [155, 131], [149, 172], [118, 221], [104, 246], [98, 273]]), [15.3, -4.35], [16.4, -4.2], [18, -4], [24, -4], [30, -30], [-5.5, -30]]
+      [199, -62], [187, -46], [171, -61], [152, -114], [145, -155], [137, -174], [116, -172], [109, -156], [108, -146], [98, -140], [92, -154], [81, -164], [60, -161], [36, -159], [22, -156], [14, -136], [2, -129], [-12, -111], [-22, -100], [-34, -93], [-37, -80], [-37, -64], [-42, -57], [-54, -57], [-56, -40], [-54, -22], [-46, -10], [-42, 8], [-33, 24], [-32, 41], [-38, 50], [-32, 72], [-34, 86], [-25, 83], [-19, 80], [-10, 98], [3, 130], [12, 165], [21, 190], [31, 208], [37, 208], [41, 198], [47, 196], [51, 194], [50, 183], [40, 150], [31, 122], [29, 108], [40, 114], [61, 169], [66, 172], [71, 160], [79, 154], [81, 137], [97, 132], [113, 143], [119, 126], [134, 124], [146, 113], [154, 104], [154, 86], [160, 74], [173, 82], [178, 99], [155, 131], [149, 172], [118, 221], [104, 246], [98, 273]]), [15.3, -4.35], [16.4, -4.2], [18, -7], [24, -16], [30, -30], [-5.5, -30]]
     /** The same outline, `d` further out: the sand along the water. */
     const wider = (pts: P2[], d: number) => pts.map(([x, z], i): P2 => { const [a, b] = pts[(i + pts.length - 1) % pts.length], [u, v] = pts[(i + 1) % pts.length], l = Math.hypot(u - a, v - b); return [x - (d * (v - b)) / l, z + (d * (u - a)) / l] })
     const islets = [outline([[-7, 163], [-1, 166], [-3, 158], [-7, 146], [-10, 130], [-16, 133], [-23, 142], [-20, 150], [-13, 143]]), outline([[-31, 100], [-34, 107], [-29, 126], [-24, 132], [-20, 126], [-26, 112]]), outline([[125, -202], [131, -210], [120, -212], [104, -220], [84, -229], [71, -217], [68, -212], [77, -197], [90, -190], [108, -202]])]
     for (const land of [shore, ...islets]) { kit.area(root, '#e3cf9c', wider(land, 0.24), { h: 0.1, rim: R - 0.01 }); kit.area(root, '#93c16b', land, { h: land === shore ? G : G - 0.05, rim: R - 0.02 }) }
+    // ---------- the city around ----------
+    // Frogner is the whole shore across Frognerkilen, with the centre further in, and out in the fjord is the first of the islands.
+    beyond(outskirts(kit, root, {
+      from: R, to: WIDE, shift: OUT, height: () => G, turn: -0.86, own: '#93c16b',
+      shores: [[[-5.4, -15.6], [-7.6, -18], [-9, -30], [40, -30], [40, 1.4], [21.6, 0], [19.4, -2.4], [18, -3.7], [16.4, -4.2], [15.3, -4.35], [5, -11]], [[12.8, 13.1], [14.9, 11.3], [16.8, 9], [18.4, 9.4], [18.8, 11.6], [16.8, 14.4], [14, 16.6], [12.4, 16.8], [13, 14.8]]],
+      next: { frogner: [325, 68], sentrum: [68, 98], islands: [105, 160] },
+      roads: [{ line: [[16, -4.8], [18.4, -4.6], [20.4, -3.2], [23.5, -2.6]], width: 0.56 }, { line: [[-5.3, -15.6], [-6, -17], [-6.4, -20]], width: 0.56 }, { line: [[13.8, -9.4], [16, -10.4], [20, -13.4]], width: 0.5 }, { line: [[4.8, -16], [5.8, -18], [7, -21]], width: 0.5 }],
+      green: [[15.6, 12.4, 3.6]],
+      keep: [[14.2, -13.4, 1.5], [20.9, -5.6, 1.4], [15.2, 12.6, 1]],
+    }))
+    { const { monolith, cityHall } = landmarks(kit, root); monolith(14.2, -13.4, 0, G); cityHall(20.6, -6, -1.2, G); for (const [x, z, turn] of [[15, 12.2, 0.4], [16.6, 11.2, 0.9], [14.6, 13.9, 0.1]]) kit.house(root, PALE.wall, x, z, { y: G, turn, w: 0.55, d: 0.65, h: 0.4, roof: PALE.dark, door: false }) }
     // Fields of the royal farm, west and north of the farmyard.
     for (const [c, pts] of [['#d9c26a', [[118, -65], [138, -40], [137, -85], [112, -115], [98, -98]]], ['#b8cc66', [[95, -92], [108, -100], [112, -70], [90, -55], [66, -62], [67, -88]]], ['#b8cc66', [[143, -30], [166, -8], [170, -45], [142, -62]]], ['#d9c26a', [[150, 5], [165, 40], [155, 62], [142, 35], [140, 14]]], ['#e0cd7c', [[60, -75], [59, -40], [44, -40], [42, -66]]]] as [string, P2[]][]) kit.area(root, c, outline(pts), { y: G, h: 0.025 })
     // Bygdøyveien from the mainland, Huk aveny to the beach, and the two roads down to the ferries.

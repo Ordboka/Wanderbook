@@ -2,7 +2,9 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import { PALE_SNOW, outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
+import { landmarks } from '../landmarks'
 import place from './location'
 
 type Cue = [at: number, run: () => void]
@@ -31,11 +33,11 @@ const metres = (x: number, z: number) => {
 }
 
 export default defineScene(place, {
-  view: { yaw: -16, pitch: 26, distance: 55, target: [-2.8, 4.8, 0], portrait: { yaw: -16, pitch: 37, distance: 46, target: [-0.6, 7.6, 0] } },
+  view: { yaw: -16, pitch: 26, distance: 63, target: [-2.8, 4.8, 0], portrait: { yaw: -16, pitch: 37, distance: 55, target: [-0.6, 7.6, 0] } },
   sky: { day: ['#4b8fcb', '#c3dcec'] },
-  build({ kit, root, sound, sparks, secret, act, every }) {
-    const R = 18.5, SNOW = '#f4f8fb', BLUE = '#d3e3ee', TRACK = '#b9d2e2', WOOD = '#6e3d28', DARK = '#43251b', GOLD = '#dfa84c'
-    kit.island(root, { r: R, top: '#edf4f8', soil: '#8a6a55' })
+  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
+    const R = 18.5, WIDE = 23.5, SNOW = '#f4f8fb', BLUE = '#d3e3ee', TRACK = '#b9d2e2', WOOD = '#6e3d28', DARK = '#43251b', GOLD = '#dfa84c'
+    kit.island(root, { r: WIDE, top: '#edf4f8', soil: '#8a6a55' })
 
     // ==================== the lie of the land ====================
     /** The jump lives in a group of its own: +z runs down the hill, y is measured from the outrun. */
@@ -858,7 +860,7 @@ export default defineScene(place, {
     })
     { // Far below in the south-east, small as it looks from up here: the city and the fjord.
       const shore: P2[] = [], out: P2[] = [], polar = (a: number, r: number): P2 => [Math.sin(a) * r, Math.cos(a) * r]
-      for (let i = 0; i <= 24; i++) { const a = 0.16 + (i / 24) * 0.92; shore.push(polar(a, i === 0 || i === 24 ? R - 0.1 : 17.15 + 0.22 * Math.sin(i * 1.3) + 0.5 * (Math.abs(i - 12) / 12) ** 4)); out.unshift(polar(a, R - 0.03)) }
+      for (let i = 0; i <= 24; i++) { const a = 0.16 + (i / 24) * 0.92; shore.push(polar(a, i === 0 || i === 24 ? R - 0.1 : 17.15 + 0.22 * Math.sin(i * 1.3) + 0.5 * (Math.abs(i - 12) / 12) ** 4)); out.unshift(polar(a, WIDE - 0.03)) }
       kit.area(root, kit.water('#2b6f94', '#7fc0d4'), [...shore, ...out], { y: 0.09, h: 0.09, soft: false })
       const town = (a: number, r: number) => { const [x, z] = polar(a, r), g = kit.group(root, x, 0.06, z); g.rotation.y = 0.2; return g }
       for (let i = 0; i < 40; i++) { const g = town(0.36 + 0.52 * dice(i, 71), 16.1 + 0.85 * dice(i, 72)), h = 0.14 + 0.2 * dice(i, 73); kit.box(g, ['#e8d9c0', '#d9a06a', '#c9785c', '#f0ece2', '#b9c3c9'][i % 5], 0.2, h, 0.2); kit.box(g, i % 2 ? SNOW : '#8a5648', 0.22, 0.03, 0.22, 0, h, 0) }
@@ -868,6 +870,18 @@ export default defineScene(place, {
       for (const [a, r] of [[0.42, 16.6], [0.55, 16.7], [0.7, 16.6], [0.84, 16.6]]) kit.halo(town(a, r), '#ffb85c', 1.9, 0, 0.35, 0, { strength: 0.5 })
       const ferry = town(0.62, 17.8); ferry.rotation.y = 0.5; kit.box(ferry, '#ffffff', 0.3, 0.07, 0.1, 0, 0.1, 0); kit.box(ferry, '#d8343c', 0.12, 0.06, 0.07, -0.03, 0.17, 0)
     }
+
+    // ==================== what is around ====================
+    // The road and the metro go on down to Frogner. The other way there is only forest.
+    beyond(outskirts(kit, root, {
+      from: R, to: WIDE, height: (x, z) => Math.max(0.24, up(x, z)), turn: 0.2, own: '#f1f7fb', tones: { ...PALE_SNOW, green: PALE_SNOW.ground },
+      shores: [[[3.2, 18.2], [4.3, 24.2], [5, 30], [-60, 30], [-60, -60], [60, -60], [60, 33.7], [20.7, 11.6], [16.2, 9.1], [12, 10]]],
+      next: { frogner: [166, 242] },
+      roads: [{ line: [[2.3, 18.1], [2.2, 20], [0.8, 24]], width: 0.7 }, ...[-0.12, 0.12].map((s) => ({ line: [[15.5, 6.95 + s], [17.6, 7.6 + s], [20, 9 + s], [24, 11 + s]] as P2[], width: 0.05, color: '#8b9499' }))],
+      green: Array.from({ length: 17 }, (_, i): [number, number, number] => { const a = ((-112 + i * 12) * Math.PI) / 180; return [Math.sin(a) * 21.2, -Math.cos(a) * 21.2, 2.6] }),
+      keep: [[-4.6, 20.6, 1.6]],
+    }))
+    { const { monolith } = landmarks(kit, root, PALE_SNOW); monolith(-4.6, 20.6, 0, up(-4.6, 20.6)) }
 
     // ==================== the woods ====================
     const keep: [x: number, z: number, r: number][] = [[FX, FZ + 0.5, 2.4], [FX - 0.3, FZ + 2.4, 1.6], [MX, MZ + 0.7, 2.1], [MX + 0.7, MZ + 2.4, 1.6], [MX - 1.4, MZ + 1.8, 1.7], [CX - 0.4, CZ + 0.2, 2.1], [CX - 1.6, CZ + 1, 1.6], [PX, PZ, 3.4], [PX - 2.6, PZ + 0.6, 1.4], [kx, kz, 2], [kx, kz + 1.8, 1.5], [lx, lz, 2], [lx, lz + 1.8, 1.4], [BX, BZ, 2.6], [BX, BZ + 1.8, 2], [TX, TZ, 1.5], [TX - 0.2, TZ + 1.6, 1.3], [CAMP[0], CAMP[1], 1.9], [CAMP[0] + 0.4, CAMP[1] + 1.6, 1.9], [home.x, home.z, 1], [mid.x - 0.4, mid.z + 1, 1], [HX, HZ, 2.2], [HX - 0.7, HZ + 1.6, 2], [-6.4, 8.4, 1.3], [10.4, -2.7, 1.3], [11.6, -1.4, 1.2], [MAST[0], MAST[1], 1.2], [MAST[0], MAST[1] + 1.6, 1.6], [8, -9.7, 1.1], [ROYAL[0], ROYAL[1], 1.2], [ROYAL[0] - 0.2, ROYAL[1] + 1.4, 1], [3.9, 1.9, 1.9], [-1.9, -2.4, 1], ...villas.map(([x, z]): P3 => [x, z, 0.85])]

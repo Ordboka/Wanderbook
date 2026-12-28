@@ -1,22 +1,24 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
+import { outskirts } from '@/engine/outskirts'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { streets } from '../toyen/street'
 import { church } from './church'
+import { landmarks } from '../landmarks'
 import place from './location'
 
 type P2 = [x: number, z: number]
 
 export default defineScene(place, {
-  view: { yaw: 10, pitch: 37, distance: 49, target: [-0.6, 1, -0.6], portrait: { yaw: 10, pitch: 44, distance: 45, target: [-0.6, 2.2, -0.8] } },
-  build({ kit, root, sound, sparks, secret, act, every, night }) {
+  view: { yaw: 10, pitch: 37, distance: 57, target: [-0.6, 1, -0.6], portrait: { yaw: 10, pitch: 44, distance: 54, target: [-0.6, 2.2, -0.8] } },
+  build({ kit, root, sound, sparks, secret, act, every, night, beyond }) {
     const R = 17.6
     // Streets and places from the real map. The hill, the church and the pond are bigger than life, so the streets step aside for them.
     const at = map({ center: [59.9242, 10.7443], perKm: 23 })
     /** The top of the park, by the tower house, and the old church. */
     const [HX, HZ] = at(59.92765, 10.74135), [KX, KZ] = [4.3, 1.2]
-    kit.island(root, { r: R, top: '#93c06c' })
+    kit.island(root, { r: 22.6, top: '#93c06c' })
     const grass = ['#86b963', '#79ad59', '#6fa353']
     const TOP = 3.7, YARD = 1.9
     /** A hill with its top cut off flat, so that something can stand there. */
@@ -83,6 +85,23 @@ export default defineScene(place, {
     const bislettgata = avenue([[-11.7, 1.4], [-13.4, 1.4], [-14.9, 1], [-16.1, 0]], 0.38), wessels = avenue([[-2.7, 11.1], [-6.5, 11.9], [-10.2, 12.3]], 0.42)
     // Grünerløkka begins on the other bank.
     const markveien = avenue([[14.9, -7.4], [14.4, -3], [14.5, 2], [14.4, 6.6], [14.9, 8.4]], 0.42)
+    // ---------- the city around ----------
+    // Up the hill is Sagene, over the river is Grünerløkka. The streets run down to the centre, and Bislett is next to Frogner.
+    beyond(outskirts(kit, root, {
+      from: R, to: 22.6, height: up, turn: 0.15, own: '#93c06c',
+      next: { sagene: [326, 40], grunerlokka: [40, 138], sentrum: [138, 226], frogner: [226, 326] },
+      water: [{ line: [[13.7, -10.8], [14.4, -12.6], [14, -14.6], [15.4, -17.6]], width: 0.75, paint: kit.water('#3d8aa6', '#a8dbe2') }, { line: [[13, 11.7], [14, 13.2], [14, 15.4], [15.4, 17.6]], width: 0.75, paint: kit.water('#3d8aa6', '#a8dbe2') }],
+      roads: [
+        { line: [[-4.6, -16.6], [-3.8, -18.8], [-4, -23]], width: 0.5 }, { line: [[1.3, -16.9], [1.2, -19], [2, -23]], width: 0.5 }, { line: [[7.6, -15.6], [7.6, -18], [9.4, -21.4]], width: 0.6 },
+        { line: [[6.6, 16], [6.6, 18.4], [5.6, 22.8]], width: 0.6 }, { line: [[-1.9, 17.2], [-1.8, 19.4], [-2.6, 23]], width: 0.62 }, { line: [[0.8, 17.2], [0.9, 19.4], [1.6, 23]], width: 0.5 },
+        { line: [[-9, 14.8], [-8, 17], [-7.6, 21.6]], width: 0.62 }, { line: [[-12.1, -12.4], [-13.2, -14], [-15.6, -16.6]], width: 0.62 }, { line: [[-15.5, 3.2], [-18.4, 3.4], [-23, 4.6]], width: 0.42 },
+        { line: [[14.9, -7.4], [17, -9.4], [21, -11]], width: 0.42 }, { line: [[14.9, 8.4], [17, 9.8], [21, 10.4]], width: 0.42 },
+      ],
+      green: [[-19.4, -3.4, 2.4]],
+      keep: [[-19.6, -3.4, 1.6], [4.8, -20, 1.4], [19.8, -1.4, 1.4], [-4.9, 20, 1.6]],
+    }))
+    { const { church, silo, cityHall, monolith } = landmarks(kit, root); monolith(-19.6, -3.4); church(4.7, -20.2, 0.1); silo(19.9, -1.4, 1.5); cityHall(-4.9, 20.2, 0.05) }
+
     st.row(ullevaal, 1, { from: 0.12, shops: 0.8 }); st.row(ullevaal, -1, { from: 0.44, shops: 0.8 }); st.row(thranes, 1, { from: 0.2, shops: 0.8 }); st.row(thranes, -1, { from: 0.2, shops: 0.7 }); st.row(geitmyr, 1, { from: 0.45 }); st.row(geitmyr, -1, { from: 0.62 })
     for (const r of [colletts, akers, uelands, pilestredet, sofies, stensberg, dalsberg, bislettgata, wessels, markveien]) for (const s of r === akers ? [-1] : [-1, 1]) st.row(r, s, { shops: r === uelands || r === pilestredet ? 0.7 : 0.35 })
     const track = road('#c2b8a6', [[2.5, 3.7], [4.4, 4.1], [6, 3.75], [7.7, 2.7], [9.6, 1.7]], 0.75, 0.06)                              // Telthusbakken

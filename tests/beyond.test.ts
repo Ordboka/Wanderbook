@@ -29,7 +29,12 @@ test('places without a border have no neighbours', async () => {
   expect(await around(places.get('norway')!)).toEqual(none)
 })
 /** Neighbourhoods have no borders on file: their scenes name the places around them. */
-const AROUND: Record<string, string[]> = { 'oslo/frogner': ['bygdoy', 'holmenkollen', 'sentrum', 'st-hanshaugen'], 'oslo/grunerlokka': ['gronland', 'sagene', 'st-hanshaugen', 'toyen'], 'oslo/sagene': ['grunerlokka', 'st-hanshaugen'] }
+const AROUND: Record<string, string[]> = {
+  'oslo/bjorvika': ['ekeberg', 'gronland', 'sentrum'], 'oslo/bygdoy': ['frogner', 'islands', 'sentrum'], 'oslo/ekeberg': ['bjorvika', 'gronland', 'islands'],
+  'oslo/gronland': ['bjorvika', 'grunerlokka', 'sentrum', 'toyen'], 'oslo/holmenkollen': ['frogner'], 'oslo/islands': ['bjorvika', 'bygdoy', 'ekeberg', 'sentrum'],
+  'oslo/sentrum': ['bjorvika', 'frogner', 'gronland', 'st-hanshaugen'], 'oslo/st-hanshaugen': ['frogner', 'grunerlokka', 'sagene', 'sentrum'], 'oslo/toyen': ['gronland', 'grunerlokka'],
+  'oslo/frogner': ['bygdoy', 'holmenkollen', 'sentrum', 'st-hanshaugen'], 'oslo/grunerlokka': ['gronland', 'sagene', 'st-hanshaugen', 'toyen'], 'oslo/sagene': ['grunerlokka', 'st-hanshaugen'],
+}
 test.each(Object.entries(AROUND))('%s shows the places around it', async (name, next) => {
   const place = places.get(`norway/${name}`)!, world = new World(place.info, await place.scene(), [], silence, await around(place)), city = place.parent!.path
   expect(world.neighbours.map((n) => n.path).sort()).toEqual(next.map((n) => `${city}/${n}`))

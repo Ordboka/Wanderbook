@@ -2,15 +2,17 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map as chart } from '@/engine/geo'
+import { outskirts } from '@/engine/outskirts'
 import { home } from '../../home'
+import { landmarks } from '../landmarks'
 import place from './location'
 
 export default defineScene(place, {
-  view: { yaw: -48, pitch: 36, distance: 39.5, target: [0, 0.3, 0], portrait: { yaw: -48, pitch: 44, distance: 44, target: [0, 0, 0.6] } },
-  build({ kit, root, sound, sparks, secret, act, every }) {
+  view: { yaw: -48, pitch: 36, distance: 47, target: [0, 0.3, 0], portrait: { yaw: -48, pitch: 44, distance: 53, target: [0, 0, 0.6] } },
+  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
     // Positions from OpenStreetMap. The Akerselva runs between the Plaza and Grønland, and goes underground at Vaterland.
     const R = 15.5, at = chart({ center: [59.9115, 10.7637], perKm: 26, near: 0.35, far: 0.65 }), SLANT = -0.3, water = kit.water('#3d8aa6', '#a8dbe2')
-    kit.island(root, { r: R, top: '#cdc4b2' })
+    kit.island(root, { r: 20.5, top: '#cdc4b2' })
     const grass = '#8fbd6a', asphalt = '#a8a095', rim = R - 0.05
     kit.area(root, grass, [[-7.2, -9.6], [-6.6, -6.2], [-7.4, -3.6], [-8.4, -2.9], [-9, -4], [-10.4, -5.2], [-9.6, -7.4], [-8.2, -9.8]], { h: 0.02 }) // Vaterlandsparken
     kit.path(root, water, [[-3.4, -15], [-4.2, -12.4], [-6.4, -9], [-7.5, -6.6], [-7.9, -5], [-8.3, -3.2]], 1.15, { y: 0.03 })
@@ -21,7 +23,7 @@ export default defineScene(place, {
     const street = kit.path(root, asphalt, [[-14.1, -6.2], [-11, -6.7], [-7.9, -5.3], at(59.9133, 10.7591), at(59.91289, 10.76158), at(59.91252, 10.76372), at(59.9122, 10.76525), at(59.9117, 10.7667), [5.4, 1.2], [5.95, 3.3], [6.1, 5.6], [6.1, 7.6]], 0.95, { y: 0.05 }).curve
     const side = (u: number, off: number) => { const p = street.getPointAt(u), d = street.getTangentAt(u); return { x: p.x - d.z * off, z: p.z + d.x * off, way: Math.atan2(d.x, d.z) } }
     { const g = kit.group(root, -7.85, 0, -5.28); g.rotation.y = -0.45; for (const z of [-0.55, 0.55]) kit.box(g, '#8f897f', 1.8, 0.28, 0.12, 0, 0.03, z) }
-    kit.path(root, asphalt, [[-14.6, 3.6], [-11.9, 0.4], [-8.7, 0.1], [-5.2, 1.3], at(59.9105, 10.7624), at(59.9095, 10.7656), [6.1, 7.8], [9.6, 9.4], [12.1, 9.6]], 0.8, { y: 0.045 }) // Schweigaards gate
+    kit.path(root, asphalt, [[-15.6, 0.2], [-11.9, 0.4], [-8.7, 0.1], [-5.2, 1.3], at(59.9105, 10.7624), at(59.9095, 10.7656), [6.1, 7.8], [9.6, 9.4], [12.1, 9.6]], 0.8, { y: 0.045 }) // Schweigaards gate
     kit.path(root, asphalt, [[0.2, -2.9], [2.5, -4.9], [4.5, -6.4], [8.1, -9.4], [9.8, -11.9]], 0.65, { y: 0.04 }) // Tøyengata
     kit.path(root, asphalt, [[4.6, -0.5], [6.4, -1], [8.8, -0.3], [11, 1], [12.1, 2.9], [13.3, 4.3], [14.5, 5.4]], 0.6, { y: 0.04 }) // Åkebergveien
     kit.path(root, '#e3d8c2', [[-7, -2.45], [-5.3, -2.1], [-3.2, -1.9], [-2.2, -3.5]], 0.8, { y: 0.03 }) // Smalgangen
@@ -35,6 +37,23 @@ export default defineScene(place, {
     { const g = kit.group(root, -12.9, 0, 1.9); g.rotation.y = -0.35; kit.box(g, '#d8dfe2', 1.7, 0.55, 1.5); kit.box(g, kit.window, 1.5, 0.3, 1.54, 0, 0.12, 0); kit.box(g, '#8fb3c4', 1.8, 0.09, 1.6, 0, 0.55, 0) }
     // The long bus terminal, Galleri Oslo.
     { const g = kit.group(root, -7, 0, -0.75); g.rotation.y = SLANT; kit.box(g, '#d9d2c6', 3.7, 0.5, 0.72); kit.box(g, kit.window, 3.5, 0.16, 0.75, 0, 0.2, 0); kit.box(g, '#8fb3c4', 3.5, 0.13, 0.3, 0, 0.5, 0); for (const x of [-1.5, -0.5, 0.5, 1.5]) kit.box(g, '#c8372d', 0.06, 0.5, 0.78, x, 0, 0) }
+
+    // ---------- the city around ----------
+    // Up the river is Grünerløkka, over the tracks is Bjørvika. Brugata leads to the centre, and Tøyengata to Tøyen.
+    beyond(outskirts(kit, root, {
+      from: R, to: 20.5, turn: SLANT, own: (x, z) => (x > 1 && x < 6.4 && z < -13 ? grass : '#cdc4b2'),
+      next: { grunerlokka: [312, 28], toyen: [28, 112], bjorvika: [140, 236], sentrum: [236, 312] },
+      water: [{ line: [[-3.4, -15], [-3, -17], [-1.6, -19], [-1.4, -21.5]], width: 1.15, paint: water }, { line: [[-10.4, 11.4], [-11.2, 13.6], [-13, 15.4], [-14, 18]], width: 1.15, paint: water }],
+      roads: [
+        { line: [[-14.1, -6.2], [-17, -6], [-21.5, -7.6]], width: 0.95 }, { line: [[-15.5, 0.2], [-18, -0.2], [-21.5, -0.8]], width: 0.8 }, { line: [[12.1, 9.6], [15, 10.6], [18.6, 13]], width: 0.8 },
+        { line: [[9.8, -11.9], [11.6, -14.2], [14.4, -16.4]], width: 0.65 }, { line: [[14.5, 5.4], [17, 6.4], [21, 6]], width: 0.6 }, { line: [[1, -15.3], [1.6, -17.6], [1.4, -21.5]], width: 0.5 },
+        { line: [[-12.6, 4.4], [-16, 3.3], [-21.5, 2]], width: 2.1, color: '#b0aca0' }, { line: [[7.2, 12.8], [10, 14.8], [14.4, 19]], width: 2.1, color: '#b0aca0' },
+        ...[-0.75, -0.1, 0.55].flatMap((o) => [{ line: [[-12.6, 4.35 + o], [-16, 3.3 + o], [-21.5, 2 + o]], width: 0.06, color: '#8d9088' }, { line: [[7.2 - o * 0.6, 12.8 + o * 0.8], [10 - o * 0.6, 14.8 + o * 0.8], [14.4 - o * 0.6, 19 + o * 0.8]], width: 0.06, color: '#8d9088' }] as { line: [number, number][]; width: number; color: string }[]),
+      ],
+      green: [[-2.6, -18.2, 1.8], [17.6, -2.6, 2.6]],
+      keep: [[17.8, -2.4, 1.6], [4.6, -18.4, 1.2], [-8.4, 17, 1.8], [-18, -3.2, 1.5]],
+    }))
+    { const { glass, silo, opera, cityHall } = landmarks(kit, root); glass(17.8, -2.4, 0.2); silo(4.6, -18.4, 0.1); opera(-8.4, 17, -0.4); cityHall(-18.2, -3.2, 1.3) }
 
     const tone = ['#d98d6a', '#e9c2a8', '#e2a63c', '#8fb0a4', '#c98a7a', '#f0d6a2', '#a9b8c4'], awning = ['#c8372d', '#2f6b5a', '#e2a63c', '#2f7fa6', '#7a4fa0']
     // Houses in the side streets: [x, z, height, turn].

@@ -2,14 +2,16 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import { outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
+import { landmarks } from '../landmarks'
 import place from './location'
 import { streets } from './street'
 
 export default defineScene(place, {
-  view: { yaw: 14, pitch: 37, distance: 45, target: [-0.5, 0, 1], portrait: { yaw: 14, pitch: 47, distance: 46, target: [0, 0, -1] } },
+  view: { yaw: 14, pitch: 37, distance: 53, target: [-0.5, 0, 1], portrait: { yaw: 14, pitch: 47, distance: 55, target: [0, 0, -1] } },
   sky: { day: ['#5aa9d6', '#e6f4e4'] },
-  build({ kit, root, sound, sparks, secret, act, every }) {
+  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
     const R = 16.8, white = '#fbf8ee', stone = '#cfc6b3', gravel = '#ead9b8', tiny = 0.001
     const show = (o: T.Object3D, k: number) => { o.visible = k > 0.01; o.scale.setScalar(Math.max(tiny, k)) }
     const at = (o: T.Object3D, x: number, y: number, z: number) => o.localToWorld(new T.Vector3(x, y, z))
@@ -32,7 +34,7 @@ export default defineScene(place, {
     const pitchAt = spot(59.91626, 10.7781, 0.6, -0.6), kampenAt = spot(59.9125, 10.781, 0.4, 1), farmAt = spot(59.9131, 10.78555, 0.8, 0)
 
     // ---------- the ground ----------
-    kit.island(root, { r: R, top: '#a9c98a' })
+    kit.island(root, { r: 21.8, top: '#a9c98a' })
     // The garden behind its fence, a wedge between Sars' gate and Jens Bjelkes' gate.
     kit.area(root, '#93c56b', [[-5.4, -13.9], [3.9, -14], [4.2, -9.5], [3.9, -4], [1.6, 0], [0.9, 5.8], [-3, 7.3], [-8.4, 6.5], [-13.6, 1.6], [-13.8, -1.2], [-9.4, -8.2]], { h: 0.02, rim: R - 0.05 })
     // Tøyen park, over on the other side of Finnmarkgata.
@@ -49,6 +51,21 @@ export default defineScene(place, {
       [[[6.1, 7], [9.6, 6.4], [12.8, 4.2], [14.2, 0], [14, -5.6], [15.6, -6]], 0.5], // Økernveien
       [[[5.2, 12.6], [6.9, 13.15], [8.4, 13.05], [9.6, 12.95]], 0.36], // Kampengata
     ] as [P2[], number][]).map(([pts, w], i) => { kit.path(root, pavement, pts, w + 0.5, { y: 0.024 + i * 0.0007 }); kit.path(root, street, pts, w, { y: 0.032 + i * 0.0007 }); return st.road(pts, w) })
+    // ---------- the city around ----------
+    // Down Tøyengata is Grønland, and past Sars' gate is Grünerløkka. East of here is more of Oslo, but no page yet.
+    beyond(outskirts(kit, root, {
+      from: R, to: 21.8, turn: -0.5, height: narr,
+      own: (x, z) => (x > 5.3 && z < 6 ? '#86bd62' : '#a9c98a'),
+      next: { grunerlokka: [262, 12], gronland: [172, 262] },
+      roads: [
+        { line: [[-6.1, -15.5], [-5, -17.4], [-4.6, -22.5]], width: 0.6 }, { line: [[-14.9, -1.4], [-16.6, 1.6], [-18.6, 4.4], [-21.4, 7.6]], width: 0.6 }, { line: [[-1.6, 16.4], [-1.2, 18.6], [-1.8, 22.5]], width: 0.6 },
+        { line: [[-11.6, 12], [-14, 13.4], [-18, 14.6]], width: 0.6 }, { line: [[3.8, 16.2], [4.2, 18.6], [3.6, 22.5]], width: 0.55 }, { line: [[5.2, -15.8], [5.4, -18.4], [4.6, -22.5]], width: 0.7 }, { line: [[15.6, -6], [18, -7], [22.5, -6.6]], width: 0.5 },
+      ],
+      green: [[12.6, -14.2, 3], [18.4, -1, 1.8], [-14.6, -12.4, 2.2]],
+      keep: [[-14.6, -12.4, 1.4], [-18.8, -3.4, 1.4], [-7.6, 18.2, 1.3], [-14.6, 10.4, 1], [18.4, 6.4, 1.5]],
+    }))
+    { const { church, silo, plaza } = landmarks(kit, root); church(-14.6, -12.6, 0.7); silo(-19, -3.2, 1.4); plaza(-7.6, 18.6, 0.3); church(18.4, 6.2, -0.6) }
+
     // The city proper: Grønland and Sofienberg in the west, Tøyengata with its fruit shops, Kampen's brick edge in the east.
     st.row(jens, 1, { from: 0.03, to: 0.98, shops: 0.35 }); st.row(jens, -1, { from: 0.66, shops: 0.5 }); st.row(toyengata, -1, { from: 0.32, shops: 0.95 }); st.row(toyengata, 1, { from: 0.55, shops: 0.95 })
     st.row(sars, 1, { shops: 0.35 }); st.row(hagegata, 1, { from: 0.25 }); st.row(hagegata, -1, { from: 0.55 }); st.row(finnmark, 1, { from: 0.72 }); st.row(finnmark, -1, { from: 0.7, to: 0.86 })
