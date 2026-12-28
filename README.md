@@ -41,6 +41,10 @@ To move to accounts and a database, write another `ProgressStore` (`load` and `s
 
 Place paths and secret ids are the saved keys. Renaming one makes people lose that find.
 
+## Publishing
+
+Every push to `main` is tested, built and published at [kart.sandraogbenjamin.no](https://kart.sandraogbenjamin.no/) by `.github/workflows/deploy.yml`.
+
 ## Terrain
 
 Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`). Smaller regions, such as Møre og Romsdal, get their own real ground with `npm run relief` (see `scripts/bake-relief.mjs`).
