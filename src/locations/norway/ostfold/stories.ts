@@ -52,7 +52,7 @@ export function stories({ world: { kit, root, sound, sparks, secret }, G, skin, 
   // ---------- the first raincoat ----------
   const wharf = kit.live(root, -13.3, G, -15.3)
   wharf.rotation.y = -0.35
-  kit.area(root, '#c9c2b6', [[-14, -16.1], [-12.5, -16], [-12.5, -14.8], [-13.9, -14.7]], { soft: false, y: 0.05, h: G - 0.03 })
+  kit.area(root, '#c9c2b6', [[-14, -16.1], [-12.5, -16], [-12.5, -14.8], [-13.9, -14.7]], { soft: false, y: 0.05, h: G - 0.01 })
   kit.house(wharf, '#b8402f', 0.95, -0.1, { w: 0.6, d: 0.75, h: 0.5, roof: slate, chimney: false }); kit.sign(wharf, 'OILSKINS', 0.15, 0.95, 0.42, 0.4)
   for (const x of [0.62, 1.3]) kit.rod(wharf, wood, [x - 0.35, 0, 0.75], [x - 0.35, 0.62, 0.75], 0.02); kit.rod(wharf, wood, [0.22, 0.6, 0.75], [1, 0.6, 0.75], 0.014)
   const coat = (p: T.Object3D, c: string) => { const g = kit.live(p); kit.lathe(g, c, [[0, 0], [0.13, 0], [0.12, 0.1], [0.085, 0.2], [0, 0.23]], 0, 0, 0, 10); for (const s of [-1, 1]) kit.rod(g, c, [s * 0.08, 0.19, 0], [s * 0.15, 0.05, 0.01], 0.032); return g }
