@@ -49,7 +49,7 @@ export default defineScene(place, {
     const slope = (z: number) => { const i = land.findIndex(([a]) => a > z); if (i < 1) return i === 0 ? land[0][1] : 0.14; const [a, b] = land[i - 1], [c, d] = land[i]; return lerp(b, d, (z - a) / (c - a)) }
     const MAST: P2 = [0.4, -16.9], ROYAL: P2 = [2.2, 2.6] // the tower on the highest hill, and the king on his plinth
     /** Level ground where people need it: x, z, height, radius, and how softly it ends. */
-    const pads: [x: number, z: number, y: number, r: number, soft: number][] = [[...at(59.9652, 10.6685), 4.7, 2.8, 1.8], [7.2, 7.2, 3, 1.3, 1.2], [-4.6, 10.4, 2.75, 1.8, 2.6], [-0.2, 12, 2.3, 1.8, 2], [-5.9, 5.6, 4.1, 2.1, 1.3], [...at(59.96565, 10.6724), 4.5, 1.9, 1.6], [-1.6, -7.6, 5.7, 2.2, 1.6], [...at(59.9777, 10.6775), 6.9, 2.2, 1.5], [MAST[0], MAST[1] + 0.5, 8, 1.3, 1.4], [8, -9.7, 5.3, 0.7, 0.9], [ROYAL[0], ROYAL[1], 4.5, 0.9, 0.9], [-10.9, 9.3, 3.1, 1.9, 1.7]]
+    const pads: [x: number, z: number, y: number, r: number, soft: number][] = [[...at(59.9652, 10.6685), 4.7, 2.8, 1.8], [7.2, 7.2, 3, 1.3, 1.2], [-4.6, 10.4, 2.75, 1.8, 2.6], [-0.2, 12, 2.3, 1.8, 2], [-5.9, 5.6, 4.1, 2.1, 1.3], [...at(59.96565, 10.6724), 4.5, 1.9, 1.6], [-1.6, -7.6, 5.7, 2.2, 1.6], [...at(59.9777, 10.6775), 6.9, 2.2, 1.5], [MAST[0], MAST[1] + 0.5, 8, 1.3, 1.4], [8, -9.7, 5.3, 0.7, 0.9], [ROYAL[0], ROYAL[1], 4.5, 0.9, 0.9], [-10.9, 9.3, 3.1, 1.9, 1.7], [-8.4, 10.6, 3.25, 0.75, 1.3]]
     const POOL: P2 = [6, 11.1]
     const cityward = (x: number, z: number) => 1 - ramp(Math.abs(Math.atan2(x, z) - 0.62), 0.36, 0.52)
     const raw = (x: number, z: number) => {
@@ -66,6 +66,7 @@ export default defineScene(place, {
     const ROADS: P2[][] = [[[2.3, 18.2], [2.3, 16.5], [2.05, 14.9], [1.9, 13.4], [1.85, 12], [2, 10.95], [2.75, 10.15], [3.9, 9.3], [5.4, 8.8], [7.3, 8.75], [8.9, 7.9], [9.6, 6.2], [9.6, 3.5], [9.7, 1.2], [9.75, -0.8], [9.25, -2.4], [8.4, -3.6], [7.95, -5], [8.1, -7.2], [8, -9.5]], [[2, 13.7], [0.2, 14.05], [-2.2, 13.7], [-4.8, 12.6], [-6.9, 11.8], [-8, 10.4], [-7.9, 8.8], [-7.5, 7.3]]]
     /** The metro line round the hotel. West of it, not through it: here the squeezed map needs a hand. */
     const BEND: P2[] = [[-9.9, 13.3], [-12.2, 11.4], [-13.5, 8.6], [-13.2, 4.8]]
+    const DRIVE: P2[] = [[-7.72, 10.95], [-8.5, 10.58], [-9.35, 10.62]] // from Kongeveien to the terrace of the hotel
     const dug = [...ROADS, [at(59.9603, 10.6628), ...BEND, [-11.6, 2.2] as P2]].flatMap((points, i) => {
       const line = new T.CatmullRomCurve3(points.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(points.length * 6), high = line.map((p) => raw(p.x, p.z))
       return line.map((p, k): P3 => { const near = high.slice(Math.max(0, k - (i < 2 ? 1 : 4)), k + (i < 2 ? 2 : 5)); return [p.x, near.reduce((a, b) => a + b) / near.length, p.z] })
@@ -828,7 +829,8 @@ export default defineScene(place, {
     // Frognerseteren. Kongeveien, the king's road, turns off to the hotel and the museum.
     const road = route(ROADS[0], 0.06)
     const kings = route(ROADS[1], 0.06)
-    plough(road, 0.7, kings); plough(kings, 0.52, road)
+    const drive = route(DRIVE, 0.06)
+    plough(road, 0.7, kings); plough(kings, 0.52, { pts: [...road.pts, ...drive.pts.slice(2)] }); plough(drive, 0.5, kings)
     for (const [r, n] of [[road, 13], [kings, 5]] as const) for (let i = 0; i < n; i++) { const s = (i + 0.6) / n, p = r.at(s), w = r.way(s), side = (r === road ? 0.5 : 0.42) * (i % 2 ? 1 : -1), x = p.x - w.z * side, z = p.z + w.x * side; kit.lamp(root, x, z, up(x, z) - 0.12, 1.05) }
     { // Parked below the restaurant, with a sign to say what for.
       const y = up(8, -9.7) + 0.05; kit.disk(root, '#8b949d', 0.85, 0.05, 8, y - 0.05, -9.8, 0.85, 20)
@@ -844,6 +846,41 @@ export default defineScene(place, {
       every((t) => { for (const [g, from, speed, r] of traffic) { const k = (from + (t * speed) / (r.len * 2)) % 1, down = k > 0.5, s = down ? 2 - 2 * k : 2 * k; ride(g, r, s, { side: down ? -0.17 : 0.17 }); if (down) { g.rotation.y += Math.PI; g.rotation.x *= -1 } g.scale.setScalar(Math.max(0.01, Math.min(1, s * 25, (1 - s) * 30))) } })
     }
 
+    { // A father with a pram and a dog on a lead, up to the hotel and down again, until somebody falls asleep. Nobody counts him.
+      const stroll = route([[0.6, 14], [-2.2, 13.7], [-4.8, 12.6], [-6.9, 11.8], [-7.72, 10.95], [-8.4, 10.62], [-8.95, 10.6]], 0.055)
+      const all = kit.live(root); all.scale.setScalar(1.15)
+      const dad = kit.person(all, -0.05, 0, -0.17, { coat: '#3f6f5a', trousers: '#2b3040', hat: '#e0a030' })
+      const pram = kit.live(all, -0.05, 0, 0.13), navy = '#2c3a58', chrome = '#c3cfd7'
+      for (const x of [-0.07, 0.07]) for (const z of [-0.075, 0.085]) { kit.disk(pram, '#23262f', 0.042, 0.018, x + 0.009, 0.042, z, 0.042, 12).rotation.z = Math.PI / 2; kit.disk(pram, chrome, 0.018, 0.022, x + 0.011, 0.042, z, 0.018, 8).rotation.z = Math.PI / 2 }
+      for (const x of [-0.055, 0.055]) { kit.rod(pram, chrome, [x, 0.042, -0.075], [x, 0.13, 0.05], 0.008); kit.rod(pram, chrome, [x, 0.042, 0.085], [x, 0.13, -0.04], 0.008); kit.rod(pram, chrome, [x, 0.17, -0.1], [x, 0.275, -0.165], 0.008) }
+      kit.rod(pram, '#23262f', [-0.1, 0.275, -0.165], [0.1, 0.275, -0.165], 0.011)
+      kit.cut(pram, navy, [[-0.09, 0.12], [0.1, 0.12], [0.13, 0.21], [-0.12, 0.21]], 0.13).rotation.y = -Math.PI / 2
+      kit.ball(pram, '#f1efe8', 0.06, 0, 0.205, -0.045, 0.03, 0.075)
+      kit.mesh(pram, new T.SphereGeometry(0.075, 12, 8, 0, Math.PI), navy, 0, 0.215, 0.05); kit.mesh(pram, new T.CircleGeometry(0.075, 14).rotateY(Math.PI), '#1b2338', 0, 0.215, 0.05)
+      kit.ball(pram, '#f0c09a', 0.032, 0, 0.238, 0.035); kit.ball(pram, '#e8a0a8', 0.032, 0, 0.25, 0.042, 0.027)
+      const fur = '#c98a4a', pal = kit.live(all), wag = kit.live(pal, 0, 0.15, -0.1), nose = kit.live(pal, 0, 0.17, 0.09)
+      kit.ball(pal, fur, 0.055, 0, 0.135, 0, 0.05, 0.115); kit.ball(pal, '#f3e6d0', 0.04, 0, 0.125, 0.075, 0.045, 0.04)
+      kit.rod(wag, fur, [0, 0, 0], [0, 0.075, -0.05], 0.013)
+      kit.ball(nose, fur, 0.045, 0, 0.035, 0.02); kit.ball(nose, '#f3e6d0', 0.025, 0, 0.02, 0.06, 0.02, 0.032); kit.ball(nose, '#241d2b', 0.01, 0, 0.028, 0.092); for (const s of [-1, 1]) { kit.ball(nose, '#8a5a30', 0.016, s * 0.042, 0.035, 0.01, 0.032, 0.02); kit.ball(nose, '#241d2b', 0.007, s * 0.018, 0.048, 0.058) }
+      const paws = [0, 1].map((i) => { const g = kit.live(pal); for (const [s, z] of [[-1, 0.07], [1, -0.07]]) kit.rod(g, fur, [(i ? -s : s) * 0.03, 0.12, z], [(i ? -s : s) * 0.03, 0, z], 0.014); return g })
+      const lead = kit.live(all); kit.rod(lead, '#c8303f', [0, 0, 0], [0, 0, 1], 0.007)
+      const SPEED = 0.42, REST = 6, WALK = stroll.len / SPEED + 1, hand = v3(0.052, 0.275, -0.035), collar = v3(0, 0, 0), aim = v3(0, 0, 0)
+      every((t) => {
+        // Walk, rest, turn round, walk back. Setting off and stopping take a second each.
+        const now = (t + 14) % (2 * (WALK + REST)), down = now > WALK + REST, u = now - (down ? WALK + REST : 0), w = Math.min(u, WALK), far = SPEED * (w < 1 ? w * w / 2 : w > WALK - 1 ? WALK - 1 - (WALK - w) ** 2 / 2 : w - 0.5)
+        const s = (down ? stroll.len - far : far) / stroll.len, going = hold(u, 0, 1, WALK - 1, WALK), turn = ramp(u, WALK + 3.4, WALK + 5.6), step = far * 18, way = stroll.way(s), face = Math.atan2(way.x, way.z) + (down ? Math.PI : 0) + Math.PI * turn
+        stroll.at(s, all.position); const fx = Math.sin(face) * 0.2, fz = Math.cos(face) * 0.2, { x, z } = all.position, tilt = Math.atan2(up(x - fx, z - fz) - up(x + fx, z + fz), 0.4)
+        all.rotation.set(tilt, face, 0, 'YXZ')
+        const stir = Math.max(going, hold(u, WALK + 3.4, WALK + 3.7, WALK + 5.3, WALK + 5.6)), beat = step + turn * 14
+        dad.walk(beat, 0.45 * stir); dad.g.rotation.x = -tilt; dad.g.position.z = -0.17 + 0.27 * Math.sin(tilt); for (const arm of [dad.armL, dad.armR]) arm.rotation.set(-1.2, 0, 0)
+        dad.head.rotation.x = 0.3 * (1 - going) // resting, he has a look at who is in there
+        pram.rotation.x = 0.03 * Math.sin(t * 5) * (1 - stir) // and rocks a little
+        pal.position.set(0.14 + 0.02 * Math.sin(far * 1.7), 0.012 * Math.abs(Math.sin(beat * 1.5)) * stir, 0.1 + 0.05 * Math.sin(far * 0.9)); pal.rotation.y = 0.15 * Math.cos(far * 1.7)
+        paws.forEach((g, i) => { g.position.z = (i ? -1 : 1) * 0.025 * Math.sin(beat * 1.5) * stir })
+        wag.rotation.z = 0.6 * Math.sin(t * (11 - 4 * going)); nose.rotation.set(0.25 * Math.max(0, Math.sin(far * 0.8)) * going, 0.5 * Math.sin(t * 0.8) * (1 - going), 0)
+        collar.set(pal.position.x, pal.position.y + 0.17, pal.position.z + 0.07); lead.position.copy(hand); lead.scale.z = collar.distanceTo(hand); all.updateWorldMatrix(true, false); lead.lookAt(all.localToWorld(aim.copy(collar)))
+      })
+    }
     { // Midtstubakken, the smaller hill for training and for the women's and junior contests, down towards the sledge run.
       const a: P2 = [10, -3], b: P2 = [12.1, -0.9], g = kit.group(root, a[0], 0, a[1]), turn = Math.atan2(b[0] - a[0], b[1] - a[1]), long = Math.hypot(b[0] - a[0], b[1] - a[1]), ground = (z: number, x = 0) => up(a[0] + Math.sin(turn) * z + Math.cos(turn) * x, a[1] + Math.cos(turn) * z - Math.sin(turn) * x); g.rotation.y = turn
       const high = ground(0) + 0.55, low = ground(long) + 0.1, n = 10, hill = Array.from({ length: n + 1 }, (_, i): [number, number] => { const z = (i / n) * long; return [z, Math.max(ground(z), ground(z, 0.45), ground(z, -0.45), lerp(high, low, ramp(i / n, -0.15, 0.95)) - 0.06) + 0.06] })
@@ -885,9 +922,9 @@ export default defineScene(place, {
     { const { monolith } = landmarks(kit, root, PALE_SNOW); monolith(-4.6, 20.6, 0, up(-4.6, 20.6)) }
 
     // ==================== the woods ====================
-    const keep: [x: number, z: number, r: number][] = [[FX, FZ + 0.5, 2.4], [FX - 0.3, FZ + 2.4, 1.6], [MX, MZ + 0.7, 2.1], [MX + 0.7, MZ + 2.4, 1.6], [MX - 1.4, MZ + 1.8, 1.7], [CX - 0.4, CZ + 0.2, 2.1], [CX - 1.6, CZ + 1, 1.6], [PX, PZ, 3.4], [PX - 2.6, PZ + 0.6, 1.4], [kx, kz, 2], [kx, kz + 1.8, 1.5], [lx, lz, 2], [lx, lz + 1.8, 1.4], [BX, BZ, 2.6], [BX, BZ + 1.8, 2], [TX, TZ, 1.5], [TX - 0.2, TZ + 1.6, 1.3], [CAMP[0], CAMP[1], 1.9], [CAMP[0] + 0.4, CAMP[1] + 1.6, 1.9], [home.x, home.z, 1], [mid.x - 0.4, mid.z + 1, 1], [HX, HZ, 2.2], [HX - 0.7, HZ + 1.6, 2], [-6.4, 8.4, 1.3], [10.4, -2.7, 1.3], [11.6, -1.4, 1.2], [MAST[0], MAST[1], 1.2], [MAST[0], MAST[1] + 1.6, 1.6], [8, -9.7, 1.1], [ROYAL[0], ROYAL[1], 1.2], [ROYAL[0] - 0.2, ROYAL[1] + 1.4, 1], [3.9, 1.9, 1.9], [-1.9, -2.4, 1], ...villas.map(([x, z]): P3 => [x, z, 0.85])]
+    const keep: [x: number, z: number, r: number][] = [[FX, FZ + 0.5, 2.4], [FX - 0.3, FZ + 2.4, 1.6], [MX, MZ + 0.7, 2.1], [MX + 0.7, MZ + 2.4, 1.6], [MX - 1.4, MZ + 1.8, 1.7], [CX - 0.4, CZ + 0.2, 2.1], [CX - 1.6, CZ + 1, 1.6], [PX, PZ, 3.4], [PX - 2.6, PZ + 0.6, 1.4], [kx, kz, 2], [kx, kz + 1.8, 1.5], [lx, lz, 2], [lx, lz + 1.8, 1.4], [BX, BZ, 2.6], [BX, BZ + 1.8, 2], [TX, TZ, 1.5], [TX - 0.2, TZ + 1.6, 1.3], [CAMP[0], CAMP[1], 1.9], [CAMP[0] + 0.4, CAMP[1] + 1.6, 1.9], [home.x, home.z, 1], [mid.x - 0.4, mid.z + 1, 1], [HX, HZ, 2.2], [HX - 0.7, HZ + 1.6, 2], [-8.5, 11.5, 0.9], [-6.4, 8.4, 1.3], [10.4, -2.7, 1.3], [11.6, -1.4, 1.2], [MAST[0], MAST[1], 1.2], [MAST[0], MAST[1] + 1.6, 1.6], [8, -9.7, 1.1], [ROYAL[0], ROYAL[1], 1.2], [ROYAL[0] - 0.2, ROYAL[1] + 1.4, 1], [3.9, 1.9, 1.9], [-1.9, -2.4, 1], ...villas.map(([x, z]): P3 => [x, z, 0.85])]
     for (const i of [1, 5, LAST]) keep.push([...railway[i], 1.3])
-    const lanes = [[run, 0.66], [rail, 0.5], [trail, 0.6], [course, 0.5], [road, 0.75], [kings, 0.65]] as [Route, number][]
+    const lanes = [[run, 0.66], [rail, 0.5], [trail, 0.6], [course, 0.5], [road, 0.75], [kings, 0.65], [drive, 0.6]] as [Route, number][]
     const inHill = (x: number, z: number) => { const dx = x - JO[0], dz = z - JO[1], u = Math.abs(dx * Math.cos(JT) - dz * Math.sin(JT)) / JK, w = (dx * Math.sin(JT) + dz * Math.cos(JT)) / JK; return w > -11.6 && w < 6.6 && u < (w > 0.6 ? 3.6 : w > -7 ? 2.3 : 1.2) }
     const busy = (x: number, z: number) => { const r = Math.hypot(x, z); return r > R - 0.35 || (r > 15 && cityward(x, z) > 0.02) || inHill(x, z) || keep.some(([a, b, q]) => Math.hypot(x - a, z - b) < q) || lanes.some(([l, q]) => l.pts.some((p) => Math.hypot(p.x - x, p.z - z) < q)) }
     const greens = ['#1c4a3b', '#235443', '#2a5f4a', '#1f4f45'], layer = [0, 1, 2].map((i) => new T.ConeGeometry(0.31 - i * 0.07, 0.44, 7, 1, true)), powder = [0, 1, 2].map((i) => new T.ConeGeometry(0.24 - i * 0.055, 0.32, 7, 1, true))

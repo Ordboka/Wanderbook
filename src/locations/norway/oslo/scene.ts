@@ -178,6 +178,52 @@ export default defineScene(place, {
     const [HX, HZ] = at(59.9119, 10.7336), [TX0, TZ0] = at(59.9111, 10.7499)
     const keep: [number, number, number][] = [[PX, PZ, 3.3], [-5.8, -0.1, 1.5], [11, 7.3, 1.2], [0.2, -14, 1.5], [-4.7, -2.4, 1.6], [-7.6, -0.9, 2.1], [-3.3, -0.9, 1.6], [HX, HZ + 0.6, 2], [0.4, 1.2, 1.5], [0.3, 3.7, 1.5], [0.9, 4.8, 1], [-1.6, 7, 2.4], [TX0 + 0.2, TZ0 + 0.5, 1.7], [8.5, 2.5, 1.9], [7, 4.9, 1.6], [3.9, 0, 1.1], [9.1, 1.2, 0.9], [-9.6, 5.9, 1.4], [18.3, -10.4, 2.2], [-0.7, -16.2, 1.3], ...doors.map(([x, z]): [number, number, number] => [x + 0.1, z + 0.25, 1.35])]
     const row = along([59.9088, 10.756], [59.9076, 10.7625]), tilt = -0.475
+    // A house at Tåsen with a hoop by the drive. The son, in the blue of Kjelsås, shoots over his dad, and the daughter keeps a football in the air. She never drops it. Nobody counts them.
+    { const X = 3.8, Z = -16.9, g = kit.group(root, X, G, Z), wall = '#e9c46a', trim = '#fff6e4'; g.rotation.y = 0.35; take(X, Z, 0.8)
+      const house = kit.group(g, -0.05, 0, -0.42), w = 0.5, d = 0.5, h = 0.38, rise = 0.25; house.rotation.y = Math.PI / 2
+      kit.cut(house, wall, [[-w / 2, 0], [w / 2, 0], [w / 2, h], [0, h + rise], [-w / 2, h]], d + 0.1)
+      for (const s of [-1, 1]) { kit.box(house, '#4f4c50', Math.hypot(w / 2, rise) + 0.07, 0.045, d + 0.2, s * (w / 4 + 0.02), h + rise / 2 - 0.01, 0).rotation.z = -s * Math.atan2(rise, w / 2); for (const k of [-0.12, 0.12]) kit.box(house, kit.window, 0.09, 0.11, d + 0.12, k, 0.18, 0) }
+      const front = kit.group(g, -0.05, 0, -0.42 + w / 2); for (const x of [-0.17, 0.19]) { kit.box(front, trim, 0.13, 0.14, 0.02, x, 0.165, 0); kit.box(front, kit.window, 0.1, 0.11, 0.03, x, 0.18, 0) } kit.box(front, trim, 0.12, 0.23, 0.02); kit.box(front, '#2f6b5a', 0.09, 0.21, 0.03); kit.box(front, '#cfc8bb', 0.16, 0.02, 0.09, 0, 0, 0.04)
+      kit.box(g, '#a9abad', 0.82, 0.012, 0.6, 0.29, 0, 0.3); kit.box(g, trim, 0.008, 0.015, 0.34, 0.33, 0, 0.3); kit.box(g, trim, 0.32, 0.015, 0.008, 0.49, 0, 0.13); kit.box(g, trim, 0.32, 0.015, 0.008, 0.49, 0, 0.47)
+      const RIM_AT = new T.Vector3(0.545, 0.4, 0.3); kit.rod(g, '#4a5058', [0.69, 0, 0.3], [0.69, 0.45, 0.3], 0.013); kit.rod(g, '#4a5058', [0.69, 0.43, 0.3], [0.61, 0.43, 0.3], 0.01); kit.box(g, '#ffffff', 0.012, 0.15, 0.22, 0.605, 0.37, 0.3); kit.box(g, '#d8402f', 0.014, 0.055, 0.08, 0.603, 0.395, 0.3); kit.ring(g, '#e8622c', 0.046, 0.007, ...RIM_AT.toArray()).rotation.x = Math.PI / 2; kit.disk(g, kit.glass('#ffffff', 0.55), 0.026, 0.06, 0.545, 0.337, 0.3, 0.044, 10)
+      const BLUE = '#1f63c6', skin = '#f0c09a'
+      const dad = kit.person(g, 0, 0.012, 0, { coat: '#8f9aa3', trousers: '#33405a', hair: '#4a3428', size: 0.5 }), son = kit.person(g, 0, 0.012, 0, { coat: BLUE, trousers: skin, hair: '#b98a4a', size: 0.37 }), girl = kit.person(g, -0.43, 0, 0.32, { coat: '#d8405a', trousers: skin, hair: '#c9954a', size: 0.38, turn: -0.1 })
+      // A vest and wide shorts, white edges, and a number 7 front and back.
+      for (const m of [son.armL, son.armR]) { const s = m === son.armL ? -1 : 1; kit.rod(m, skin, [s * 0.006, -0.03, 0], [s * 0.025, -0.13, 0], 0.031) }
+      for (const l of [son.legL, son.legR]) { kit.box(l, BLUE, 0.08, 0.1, 0.09, 0, -0.1, 0); kit.box(l, '#ffffff', 0.082, 0.014, 0.092, 0, -0.1, 0) } kit.disk(son.g, '#ffffff', 0.05, 0.016, 0, 0.342, 0, 0.044, 12)
+      for (const s of [-1, 1]) { kit.rod(son.g, '#ffffff', [-s * 0.03, 0.29, s * 0.085], [s * 0.03, 0.29, s * 0.085], 0.008); kit.rod(son.g, '#ffffff', [s * 0.03, 0.29, s * 0.085], [-s * 0.008, 0.2, s * 0.103], 0.008) }
+      for (const l of [girl.legL, girl.legR]) { kit.box(l, '#23283a', 0.076, 0.08, 0.086, 0, -0.08, 0); kit.box(l, '#ffffff', 0.07, 0.06, 0.08, 0, -0.14, 0) } kit.ball(girl.head, '#c9954a', 0.035, 0, 0.12, -0.1); kit.rod(girl.head, '#c9954a', [0, 0.11, -0.11], [0, -0.03, -0.15], 0.026)
+      const ball = kit.live(g); kit.ball(ball, '#e07a2c', 0.029); kit.ring(ball, '#5a3020', 0.0285, 0.002); kit.ring(ball, '#5a3020', 0.0285, 0.002).rotation.y = Math.PI / 2
+      const foot = kit.live(girl.g); kit.ball(foot, '#ffffff', 0.05); for (const [x, y, z] of [[0, 0, 1], [0, 0, -1], [0.9, 0.3, 0.3], [-0.9, 0.3, 0.3], [0, 0.95, 0.3], [0, -0.95, 0.3], [0.6, -0.5, -0.6], [-0.6, 0.5, -0.6]]) kit.ball(foot, '#23262f', 0.017, x * 0.037, y * 0.037, z * 0.037)
+      // Right foot, left foot, a knee, the head: where the football is met, and how long it flies afterwards.
+      const FOOT = (s: number): [number, number, number] => [s * 0.045, 0.135, 0.17], KNEE = (s: number): [number, number, number] => [s * 0.045, 0.235, 0.17], HEAD: [number, number, number] = [0, 0.56, 0.03]
+      const touches: { p: [number, number, number]; long: number; leg: number; bend: number; from: number }[] = []; let round = 0
+      for (const [kind, s, long] of [[0, 1, 0.5], [0, -1, 0.5], [0, 1, 0.5], [0, -1, 0.55], [1, 1, 0.5], [1, -1, 0.5], [0, 1, 0.8], [2, 0, 0.5], [2, 0, 0.5], [2, 0, 0.75], [0, -1, 0.5], [0, 1, 0.5], [1, -1, 0.55]] as const) { touches.push({ p: kind === 0 ? FOOT(s) : kind === 1 ? KNEE(s) : HEAD, long, leg: s, bend: kind === 0 ? 0.9 : kind === 1 ? 1.45 : 0, from: round }); round += long }
+      const hands = (p: typeof dad, k: number, o: T.Vector3) => { const r = p.g.rotation.y; return o.set(p.g.position.x + Math.sin(r) * 0.2 * k, 0.29 * k + p.g.position.y, p.g.position.z + Math.cos(r) * 0.2 * k) }, A = new T.Vector3(), B = new T.Vector3(), fly = (a: T.Vector3, b: T.Vector3, k: number, high: number) => { ball.position.lerpVectors(a, b, k); ball.position.y += 4 * high * k * (1 - k) }
+      every((time) => {
+        // The game goes round every nine seconds: dribble, shoot over dad, cheer, and dad sends it back.
+        const t = time % 9, sway = 0.06 * Math.sin(t * TAU / 1.5) * hold(t, 0, 0.3, 1.9, 2.3), shot = hop(t, 2.25, 3), cheer = hold(t, 3.3, 3.5, 4.5, 4.8), guard = hold(t, 0.2, 0.7, 2.9, 3.2), fetch = ramp(t, 3.2, 3.9) * (1 - ramp(t, 6, 6.9))
+        son.g.position.set(0.02, 0.012 + 0.07 * shot + 0.05 * cheer * Math.abs(Math.sin(t * 9)), 0.32 + sway); son.g.rotation.y = Math.PI / 2; son.walk(t * 10, 0.35 * hold(t, 0, 0.3, 1.9, 2.3))
+        dad.g.position.set(lerp(0.27, 0.42, fetch), 0.012 + 0.03 * hop(t, 2.45, 3), 0.31 + sway * 0.8); dad.g.rotation.y = -Math.PI / 2 + Math.PI * ramp(t, 3, 3.5) * (1 - ramp(t, 4.4, 5)); dad.walk(t * 9, 0.4 * Math.max(hold(t, 3.2, 3.4, 3.7, 3.9), hold(t, 6, 6.2, 6.7, 6.9)))
+        const held = hold(t, 2, 2.2, 2.55, 2.8) // the ball goes up over the head, and off
+        son.armL.rotation.x = -2.6 * Math.max(held, cheer) - 1.2 * hold(t, 5, 5.3, 5.9, 6.1); son.armR.rotation.x = t < 2 || t > 6 ? -0.6 - 0.5 * Math.abs(Math.cos(t * Math.PI)) : son.armL.rotation.x; const reach = -2.5 * guard - 1.2 * hold(t, 3.8, 4, 5.3, 5.6); dad.armL.rotation.x = dad.armR.rotation.x = reach; dad.armL.rotation.z = -0.3 * guard; dad.armR.rotation.z = 0.3 * guard
+        const mine = hands(son, 0.37, A), his = hands(dad, 0.5, B), aside = t < 2 ? 1 - ramp(t, 1.6, 2) : ramp(t, 6, 6.4)
+        if (t < 2 || t > 6) ball.position.set(mine.x + 0.01 * aside, 0.042 + 0.077 * Math.abs(Math.cos(t * Math.PI)), mine.z + 0.02 * aside)
+        else if (t < 2.55) { ball.position.copy(mine); ball.position.y += 0.085 * held }
+        else if (t < 3.35) { mine.set(0.09, 0.26, 0.32); fly(mine, RIM_AT, part(t, 2.55, 3.35), 0.2) }
+        else if (t < 3.7) { const k = part(t, 3.35, 3.7); ball.position.set(RIM_AT.x, lerp(RIM_AT.y, 0.042, k * k), RIM_AT.z) }
+        else if (t < 4) fly(mine.set(RIM_AT.x, 0.042, RIM_AT.z), his, part(t, 3.7, 4), 0.05)
+        else if (t < 5.3) ball.position.copy(his)
+        else fly(his, mine, part(t, 5.3, 5.9), 0.08)
+        ball.rotation.z = -time * 5
+        const u = time % round, i = touches.findLastIndex((q) => q.from <= u), now = touches[i], next = touches[(i + 1) % touches.length], k = (u - now.from) / now.long
+        foot.position.set(lerp(now.p[0], next.p[0], k), lerp(now.p[1], next.p[1], k) + 0.72 * now.long ** 2 * 4 * k * (1 - k), lerp(now.p[2], next.p[2], k)); foot.rotation.x = time * 6
+        // The leg is up exactly when the ball is there.
+        const near = (q: typeof now, off: number) => q.bend * Math.max(0, 1 - Math.abs(off) / 0.2), lift = (s: number) => -(now.leg === s ? near(now, k * now.long) : 0) - (next.leg === s ? near(next, (1 - k) * now.long) : 0)
+        girl.legL.rotation.x = lift(-1); girl.legR.rotation.x = lift(1); const nod = Math.max(now.leg ? 0 : 1 - k * now.long / 0.2, next.leg ? 0 : 1 - (1 - k) * now.long / 0.2, 0)
+        girl.g.position.y = 0.012 * nod; girl.head.rotation.x = foot.position.y > 0.45 ? -0.2 : 0.25; girl.armL.rotation.z = -0.8 - 0.2 * Math.sin(time * 5); girl.armR.rotation.z = 0.8 + 0.2 * Math.sin(time * 5 + 1)
+      })
+    }
     // The old town: whole blocks where there is room, single houses in the corners that are left.
     fill(town, [1.95, 1.75], 0.42, tilt, (x, z, n) => yardBlock(x, z, 1.95, 1.75, 0.62, tilt, n, paints(x, z)))
     fill(town, [0.8, 0.66], 0.36, tilt, (x, z, n) => quiet(root, x, G, z, 0.8, 0.44 + 0.3 * dice(n, 9), 0.66, tilt, n, paints(x, z)))

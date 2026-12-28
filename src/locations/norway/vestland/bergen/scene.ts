@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
+import { home } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 
@@ -223,6 +224,30 @@ export default defineScene(place, {
     for (const [x, z, t] of [[-10.2, 10.6, 0.7], [-9.2, 11.4, 0.7], [-8.1, 12.2, 0.6], [-6.7, 12.9, 0.45], [-5.5, 13.5, 0.4], [-4.3, 14.1, 0.3], [-1.4, 14.7, 0], [-0.2, 14.8, 0], [1, 14.9, 0], [2.2, 15, 0], [5.3, 15.2, 0], [6.6, 15.2, 0], [8, 15.3, 0], [9.4, 15.6, 0.1]]) if (claim(x, z, 0.52)) modern(x, z, 0.85, 0.8 + 0.5 * dice(x, z), 0.55, Math.PI - t, facade[Math.floor(dice(z, x) * 6)])
     // The suburbs of tower blocks from the 1960s and 70s: Loddefjord behind Lyderhorn, Fyllingsdalen behind Løvstakken, Landås below Ulriken.
     for (const [x, z, t] of [[-13.6, 14.6, 0.5], [-12.4, 15.4, 0.5], [-14.7, 13.5, 0.5], [-12.9, 16.4, 0.5], [-8.6, 18.9, 0.2], [-7.3, 19.2, 0.2], [-9.9, 18.3, 0.2], [-6.4, 18, 0.2], [10.6, 17.2, -0.4], [11.9, 16.4, -0.4], [9.4, 18.3, -0.4]]) if (claim(x, z, 0.55)) modern(x, z, 1, 1.05 + 0.45 * dice(x, z), 0.42, t, facade[Math.floor(dice(x, 6) * 4)])
+    // A block of flats in Fyllingsdalen, right where it is on the map. On the third floor, with the window at the back, somebody is writing Rust: the crab on the lid says so. Nobody counts it.
+    { const x = -5.9, z = 16.8, turn = Math.PI - 0.6; taken.push([x, z, 0.55], [x + Math.sin(turn) * 0.8, z + Math.cos(turn) * 0.8, 0.45]) // room for the view
+      const { g, room } = home(kit, root, '#e3d8c6', x, z, { w: 1.02, h: 1.64, d: 0.82, floors: 4, bays: 3, turn, y: foot(x, z) - 0.03, roof: '#7c848c', floor: 2, view: 0.6, paper: kit.glow('#e0b98c', '#dccbb0') }); kit.box(g, '#7c848c', 0.36, 0.12, 0.34, 0.12, 1.7, 0)
+      const nook = kit.group(room, 0, 0, 0.055) // close to the window, so that one can look in from above
+      kit.box(nook, '#a8703f', 0.38, 0.012, 0.13, 0, 0.103, -0.135); for (const u of [-0.17, 0.17]) for (const v of [-0.185, -0.085]) kit.rod(nook, '#7a5038', [u, 0, v], [u, 0.105, v], 0.006) // the desk
+      kit.box(nook, '#2b3040', 0.09, 0.012, 0.09, 0, 0.055, -0.29); kit.box(nook, '#2b3040', 0.09, 0.12, 0.012, 0, 0.075, -0.34); kit.rod(nook, '#2b3040', [0, 0, -0.29], [0, 0.055, -0.29], 0.01) // the chair
+      const coder = kit.person(nook, 0, -0.012, -0.285, { coat: '#3f6b57', trousers: '#33405a', hair: '#3b271c', size: 0.5 }); coder.legL.rotation.x = coder.legR.rotation.x = -1.45
+      for (let i = 0; i < 26; i++) { const a = i * 2.4, up = 1 - i / 17, r = Math.sqrt(Math.max(0, 1 - up * up)), front = Math.sin(a) * r; if (up < (front > 0.15 ? 0.45 : -0.5)) continue; kit.ball(coder.head, i % 3 ? '#3b271c' : '#4a3224', 0.032, Math.cos(a) * r * 0.088, 0.078 + up * 0.08, -0.012 + front * 0.08) } // curls
+      for (const s of [-1, 1]) { kit.ring(coder.head, '#15171f', 0.027, 0.006, s * 0.034, 0.07, 0.09); kit.rod(coder.head, '#15171f', [s * 0.061, 0.074, 0.088], [s * 0.086, 0.078, 0], 0.005) } kit.rod(coder.head, '#15171f', [-0.008, 0.074, 0.092], [0.008, 0.074, 0.092], 0.005) // glasses
+      const steel = '#59616e', rust = kit.lit('#f4642c'), lid = kit.group(nook, 0, 0.12, -0.105); kit.box(nook, steel, 0.125, 0.006, 0.08, 0, 0.115, -0.145); lid.rotation.x = 0.3
+      kit.box(lid, steel, 0.125, 0.068, 0.006); kit.box(lid, kit.lit('#cfe4ff'), 0.113, 0.057, 0.002, 0, 0.006, -0.004)
+      const crab = kit.group(lid, 0, 0.03, 0.004); kit.ball(crab, rust, 0.021, 0, 0, 0, 0.013, 0.004)
+      for (const s of [-1, 1]) {
+        for (const [a, b] of [[0.022, -0.017], [0.029, -0.011], [0.032, -0.003]]) kit.rod(crab, rust, [s * 0.013, -0.004, 0], [s * a, b, 0], 0.0022)
+        kit.rod(crab, rust, [s * 0.016, 0.005, 0], [s * 0.029, 0.013, 0], 0.003); for (const [u, v, r] of [[0.027, 0.02, 0.5], [0.035, 0.018, -0.5]]) kit.ball(crab, rust, 0.0042, s * u, v, 0, 0.0075, 0.003).rotation.z = s * r
+        kit.ball(crab, '#ffffff', 0.0052, s * 0.007, 0.008, 0.004, 0.0062, 0.003); kit.ball(crab, '#15171f', 0.0027, s * 0.006, 0.008, 0.007, 0.0035, 0.002)
+      }
+      kit.disk(nook, '#c8372d', 0.013, 0.026, 0.12, 0.115, -0.12, 0.013, 10) // coffee
+      kit.box(room, '#8a5c3a', 0.2, 0.01, 0.05, -0.17, 0.2, -0.41); ['#c8372d', '#e2a63c', '#2f7fa6', '#5b9a63', '#f1efe8'].forEach((c, i) => kit.box(room, c, 0.02, 0.055 + 0.012 * (i % 3), 0.035, -0.235 + i * 0.026, 0.21, -0.41)); kit.halo(room, '#ffd9a0', 0.8, 0, 0.2, -0.1, { strength: 0.3 })
+      every((t) => { // He types in bursts, and then the compiler has something to say.
+        const busy = Math.sin(t * 0.6) > -0.35 ? 1 : 0
+        coder.armL.rotation.set(-1.12 + 0.07 * busy * Math.sin(t * 19), 0, 0.25); coder.armR.rotation.set(-1.12 + 0.07 * busy * Math.sin(t * 15 + 1), 0, -0.25); coder.head.rotation.set(0.12 + 0.03 * Math.sin(t * 1.7), 0, busy ? 0 : 0.14 * Math.sin(t * 1.1))
+      })
+    }
     // Small houses fill the rest: north through Sandviken, out on Nordnes, west in Laksevåg, and south as far as the island goes.
     for (const [x0, x1, z0, z1, turn, share] of [[-0.6, 7, -20.6, -7.4, 1.2, 0.85], [-12, -4.5, -5, 4, FACE, 0.8], [-17.5, -6, 3, 17.5, 0.7, 0.62], [-6, 4, 13.5, 21, 0.2, 0.72], [4, 16, 14, 21, -0.3, 0.72]])
       for (let x = x0, i = 0; x < x1; x += 0.95, i++) for (let z = z0, j = 0; z < z1; z += 0.95, j++) {

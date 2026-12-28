@@ -455,8 +455,12 @@ export default defineScene(place, {
     figure(root, 5.6, 0, -11.9, '#e9b23b', { turn: 0.3 }); figure(root, 6.1, 0, -12.2, '#7a5a9e', { turn: -0.5, hair: '#f4f1ea' })
     // Swans on the upper pond, and two runners who have been told that it is only one more lap.
     const swans = [0, 1, 2].map((i) => { const g = kit.live(root); kit.ball(g, '#ffffff', 0.15, 0, 0.09, 0, 0.075, 0.08); kit.ball(g, '#ffffff', 0.07, -0.12, 0.14, 0, 0.06, 0.05); kit.tube(g, '#ffffff', [[0.1, 0.1, 0], [0.18, 0.2, 0], [0.13, 0.29, 0], [0.19, 0.33, 0]], 0.024); kit.cone(g, '#f0903a', 0.018, 0.06, 0.21, 0.325, 0, 6).rotation.z = -Math.PI / 2; g.scale.setScalar(i === 2 ? 0.65 : 1); return g })
-    const loop = new T.CatmullRomCurve3([[2.8, -0.1], [4.5, -1.6], [4.7, -5.4], [3.4, -7.6], [3.4, -11.4], [1.6, -13.1], [1.35, -14.9], [-1.35, -14.9], [-1.6, -13.1], [-3.4, -11.4], [-3.4, -7.6], [-4.7, -5.4], [-4.5, -1.6], [-2.8, -0.1], [0, 0.25]].map(([x, z]) => new T.Vector3(x, 0.03, z)), true)
+    const loop = new T.CatmullRomCurve3([[1.45, 0.53], [2.6, 0.22], [4.5, -1.6], [4.7, -5.4], [3.4, -7.6], [3.4, -11.4], [1.6, -13.1], [1.35, -14.9], [-1.35, -14.9], [-1.6, -13.1], [-3.4, -11.4], [-3.4, -7.6], [-4.7, -5.4], [-4.5, -1.6], [-2.6, 0.22], [-1.45, 0.53], [0, 0.55]].map(([x, z]) => new T.Vector3(x, 0.03, z)), true)
     const runners = ['#e4553d', '#2f8fb0'].map((coat, i) => kit.person(root, 0, 0, 0, { coat, trousers: '#26242e', hair: i ? '#e0b04a' : '#3a2a22', size: 0.95 }))
+    // And one with red hair and a mighty moustache, who laps them again and again. Nobody counts him.
+    const ginger = '#b4512a', dash = kit.person(root, 0, 0, 0, { coat: '#1f3d6b', trousers: '#f0c09a', hair: ginger, size: 0.95 }), track = loop.getLength()
+    for (const s of [-1, 1]) { kit.ball(dash.head, ginger, 0.034, s * 0.026, 0.036, 0.082, 0.02, 0.02).rotation.z = -s * 0.35; kit.ball(dash.head, ginger, 0.018, s * 0.06, 0.022, 0.07, 0.013, 0.013).rotation.z = -s * 0.7; kit.ball(dash.head, ginger, 0.025, s * 0.08, 0.085, 0.01, 0.035, 0.03) }
+    for (const l of [dash.legL, dash.legR]) { kit.box(l, '#15171f', 0.078, 0.085, 0.088, 0, -0.085, 0); kit.box(l, '#e6ff3f', 0.074, 0.04, 0.12, 0, -0.172, 0.016) }
     // Frognerborgen, the castle in the playground, and somebody playing boules.
     { const g = kit.group(root, -3.5, 0, 7.9); kit.disk(g, '#ead9ac', 0.95, 0.03, 0, 0, 0, 0.95, 20); for (const [x, z, c] of [[-0.4, -0.35, '#c8372d'], [0.4, -0.35, '#3b7ea1'], [0, 0.3, '#e9b23b']] as const) { kit.box(g, '#a8703f', 0.26, 0.5, 0.26, x, 0, z); kit.cone(g, c, 0.24, 0.26, x, 0.5, z, 4).rotation.y = Math.PI / 4 } kit.box(g, '#8a5c3a', 0.6, 0.05, 0.12, 0, 0.3, -0.35); kit.rod(g, '#8a5c3a', [-0.35, 0.32, -0.2], [-0.08, 0.32, 0.2], 0.03); const s = kit.box(g, '#e4553d', 0.16, 0.03, 0.62, 0.62, 0.17, 0); s.rotation.x = 0.5; figure(g, 0.62, 0.26, -0.18, '#5b9a63', { size: 0.6, sit: true }); figure(g, -0.45, 0.03, 0.45, '#d977a0', { size: 0.6, turn: 1 }) }
     // Saturday market at Vestkanttorget, behind the camera side of Kirkeveien.
@@ -478,6 +482,9 @@ export default defineScene(place, {
       pack.forEach((g, i) => { const a = t * 1.7 - i * 0.55 + 0.4 * Math.sin(t * 0.7 + i), r = 0.95 + 0.2 * Math.sin(t * 0.9 + i * 2); g.position.set(5.75 + Math.cos(a) * r * 1.2, 0.09 * Math.abs(Math.sin(t * 9 + i)), -12.05 + Math.sin(a) * r * 0.85); g.rotation.y = -a - Math.PI / 2 })
       swans.forEach((g, i) => { const a = t * 0.12 - i * 0.32; g.position.set(4.4 + Math.cos(a) * 1.5, 0.05, 2.35 + Math.sin(a) * 0.4); g.rotation.y = Math.atan2(-Math.cos(a) * 0.4, -Math.sin(a) * 1.5) })
       runners.forEach((p, i) => { const u = (t / 60 + i * 0.016) % 1, d = loop.getTangentAt(u); loop.getPointAt(u, p.g.position); p.g.position.y = 0.03 + 0.04 * Math.abs(Math.sin(t * 9 + i)); p.g.rotation.y = Math.atan2(d.x, d.z); p.walk(t * 9 + i, 0.8) })
+      { // On the outside of the bend, so that there is room to pass.
+        const far = t * 1.95, u = (far / track + 0.8) % 1, d = loop.getTangentAt(u), g = dash.g; loop.getPointAt(u, g.position); const side = 0.21 - 0.07 * ramp(g.position.z, -0.2, 0.4); g.position.x -= d.z * side; g.position.z += d.x * side; g.position.y = 0.03 + 0.055 * Math.abs(Math.sin(far * 8)); g.rotation.set(0.2, Math.atan2(d.x, d.z), 0, 'YXZ'); dash.walk(far * 8, 1.1); dash.armL.rotation.x -= 0.4; dash.armR.rotation.x -= 0.4
+      }
     })
 
     // ---------- Surprised ----------
