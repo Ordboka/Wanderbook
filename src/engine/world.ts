@@ -9,6 +9,7 @@ import { Party, type Finale } from './party'
 import { Sparks } from './sparks'
 import { lerp, ramp } from './ease'
 import type { Sound } from './sound'
+import { surroundings } from './surroundings'
 
 export interface Show {
   /** How long the show lasts. */
@@ -114,6 +115,8 @@ export class World {
 
   constructor(public info: LocationInfo, def: SceneDef, children: Child[], private loud: Sound, { around, lines }: NextDoor = { around: [], lines: [] }) {
     let ground: Ground | undefined
+    const out = def.outside && { wide: 1.27, ...def.outside }
+    if (out) this.kit.land.wide = out.wide
     const sound = new Proxy(loud, { get: (o, k: keyof Sound) => (this.hush && typeof o[k] === 'function' ? () => {} : o[k]) })
     const inOrder = (show: Show) => ({ ...show, cues: [...(show.cues ?? [])].sort((a, b) => a[0] - b[0]) })
     def.build({
@@ -147,6 +150,7 @@ export class World {
       locate: (f) => (this.find = f),
       beyond: (g) => (ground = g),
     })
+    if (out) ground = surroundings(this.kit, this.root, out, def.north)
     for (const child of children) this.door(child)
     for (const { show } of [...this.shows.values(), ...this.acts.values()]) show.play(0, 0)
     for (const [id, sight] of Object.entries(info.sights ?? {})) {

@@ -10,6 +10,7 @@ import place from './location'
 
 export default defineScene(place, {
   view: { yaw: 2, pitch: 38, distance: 51, target: [-1, 0.9, 0.6], portrait: { yaw: 2, pitch: 52, distance: 55, target: [0, 4.6, 0] } },
+  outside: { sea: [[215, 300]] },
   sky: { day: ['#5fa9dc', '#e9f4ee'], night: ['#0a1233', '#34507a'] },
   build({ kit, root, sound, sparks, secret, sight, act, every, night }) {
     const R = 19.5, G = 0.3, S = 0.2

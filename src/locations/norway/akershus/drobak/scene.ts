@@ -15,6 +15,7 @@ const SITES = { shop: [5.0, 3.9, 0.95, 0.26], letters: [6.0, 4.75, 0.55, 0.3], c
 
 export default defineScene(place, {
   view: { yaw: -41, pitch: 37, distance: 31, target: [0.5, 0, 0.3], portrait: { yaw: -44, pitch: 47, distance: 40, target: [0, 0, 0] } },
+  outside: { sea: [[321, 338]] },
   build({ kit, root, sound, sparks, secret, act, every, locate }) {
     kit.island(root, { r: R, top: kit.water('#1f6d95', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     const shape = (y: number, x: number, z: number) => { if (x > -4.8 && x < -2.4 && z > 6) return -0.3; if (y > 0) for (const [a, b, r, h] of Object.values(SITES)) { const d = Math.hypot(x - a, z - b); if (d < r * 1.6) y = lerp(h, y, ramp(d, r, r * 1.6)) } return y }

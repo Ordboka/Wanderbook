@@ -18,6 +18,7 @@ const R = 16, GOLD = ['#e8b93c', '#dc9a35', '#d9c04a', '#c9772f']
 
 export default defineScene(place, {
   view: { yaw: 10, pitch: 41, distance: 45, target: [0, 0.4, 0.2], portrait: { yaw: 10, pitch: 50, distance: 42, target: [0.4, 1, 0.4] } },
+  outside: {},
   sky: { day: ['#5b9fd6', '#f7ecd6'] },
   build(world) {
     const { kit, root, sound, sparks, secret, act, every } = world

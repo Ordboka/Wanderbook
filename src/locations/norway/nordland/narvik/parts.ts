@@ -13,7 +13,8 @@ export function ribbon(kit: Kit, p: T.Object3D, color: string, c: T.CatmullRomCu
   }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(ix)
-  return kit.mesh(p, g, color)
+  const m = kit.mesh(p, g, color); if (!side) m.userData.way = { curve: c, width }
+  return m
 }
 /** Puts something that faces +x on a line, nose along it. `back` turns it round, `side` moves it off to the right. */
 export function ride(o: T.Object3D, c: T.CatmullRomCurve3, u: number, { back = false, side = 0, lift = 0 } = {}) {

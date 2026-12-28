@@ -14,6 +14,7 @@ const R = 22.5, OVAL = 0.66, AWAY = 64, DIST = 53
 export default defineScene(place, {
   // Seen from the mouth of the fjord, the way the boats come in: east-north-east is away from us. The Pulpit hangs over the left bank, Kjerag over the right one, and the road climbs the wall at the end.
   view: { yaw: -13, pitch: 35, distance: DIST, target: [0.6, 0, 1.6], portrait: { yaw: 0, pitch: 47, distance: 60, target: [0, 0.8, -1] } },
+  outside: {},
   north: 360 - AWAY,
   sky: { day: ['#6aa9d2', '#e9f0ee'], night: ['#0a1030', '#2b3f66'] },
   build(world) {

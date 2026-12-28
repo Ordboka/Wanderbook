@@ -12,6 +12,7 @@ type Cue = [number, () => void]
 export default defineScene(place, {
   // Seen from the north-west, as an ore ship sees it: the town in front of its mountain, the bridge to the left and Stetind to the right.
   view: { yaw: -113, pitch: 36, distance: 40, target: [-0.4, 0, 0.6], portrait: { yaw: -113, pitch: 46, distance: 56, target: [0.4, 0, 0.6] } },
+  outside: {},
   sky: { day: ['#5b9fce', '#e6eef0'], night: ['#0a1230', '#33486e'] },
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     kit.island(root, { r: R, top: kit.water('#1f6488', '#74bfd0'), soil: '#54707f', rock: '#666c76' })

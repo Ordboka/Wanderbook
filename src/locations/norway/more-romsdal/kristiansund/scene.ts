@@ -12,6 +12,7 @@ const Q = Math.PI / 2
 
 export default defineScene(place, {
   view: { yaw: 6, pitch: 39, distance: 38, target: [-0.3, 0, 0.7], portrait: { yaw: 6, pitch: 50, distance: 58, target: [0, 0, 0] } },
+  outside: {},
   sky: { day: ['#5fa9d6', '#e3f0f2'] },
   build({ kit, root, sound, sparks, secret, act, sight, every }) {
     kit.island(root, { r: R, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })

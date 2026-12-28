@@ -13,6 +13,7 @@ type Cue = [number, () => void]
 export default defineScene(place, {
   // From above the fjord, looking south up both valleys: the town in front, the wall in the left one, the hairpins at the end of the right one.
   view: { yaw: 8, pitch: 36, distance: 48, target: [0.4, 0, 3.6], portrait: { yaw: 8, pitch: 46, distance: 60, target: [0.4, 0, -8] } },
+  outside: {},
   north: -AWAY,
   sky: { day: ['#5fa9d6', '#e3f0f2'] },
   build(world) {

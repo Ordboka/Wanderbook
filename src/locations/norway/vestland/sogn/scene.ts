@@ -25,6 +25,7 @@ function goat(kit: Kit, p: T.Object3D, x: number, y: number, z: number, { coat =
 
 export default defineScene(place, {
   view: { yaw: 22, pitch: 42, distance: 43, target: [-2, 0.6, 0.3], portrait: { yaw: 22, pitch: 48, distance: 50, target: [0, 0.6, -2] } },
+  outside: {},
   sky: { day: ['#86b4d4', '#e3ede8'] },
   build({ kit, root, sound, sparks, secret, act, every }) {
     kit.island(root, { r: R - 0.1, top: kit.water('#1f7f86', '#7ccfc4'), soil: '#6f7475', rock: '#666c70' })

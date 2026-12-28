@@ -1,4 +1,5 @@
 import type { World3D } from '@/engine/world'
+import type { Outside } from '@/engine/surroundings'
 
 export type Difficulty = 'easy' | 'medium' | 'hidden'
 
@@ -75,6 +76,8 @@ export interface SceneDef<K extends string = string> {
   north?: number
   /** Sky colours, zenith then horizon. */
   sky?: { day?: [string, string]; night?: [string, string] }
+  /** Grey land around the island, that goes on where the scene ends. The least it takes is `{}`; the rest is in engine/surroundings.ts. */
+  outside?: Outside
   build(world: World3D<K>): void
 }
 

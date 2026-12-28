@@ -59,6 +59,7 @@ export class Stage {
   // The camera circles `target`. `goal` is where it is heading; `eye` is where it is.
   private goal = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
   private eye = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
+  private nearer = 1
   private home = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
   /** A closer look at something, for as long as `on()` says. Then the camera goes back to `from`, unless the visitor zoomed or panned meanwhile.
    *  `plan` is what there is to see, until an angle is chosen from which nothing is in the way. */
@@ -116,7 +117,7 @@ export class Stage {
     this.renderer.setAnimationLoop((now) => this.frame(now))
   }
 
-  show(world: World, { view = {}, sky = {}, north = 0 }: Omit<SceneDef, 'build'> = {}) {
+  show(world: World, { view = {}, sky = {}, north = 0, outside }: Omit<SceneDef, 'build'> = {}) {
     this.north = north
     this.endParty()
     if (this.world) { this.scene.remove(this.world.root); this.world.dispose() }
@@ -133,7 +134,10 @@ export class Stage {
     world.root.updateMatrixWorld(true)
     parts(world)
     if (this.camera.aspect < 0.8) view = { ...view, ...view.portrait }
-    this.home = { yaw: view.yaw ?? 0, pitch: view.pitch ?? 36, dist: (view.distance ?? 36) * this.fit(), target: new T.Vector3(...(view.target ?? [0, 0, 0])) }
+    // With grey land around it a place is seen from a little further off. Its close-ups are not.
+    const back = outside ? 1 + ((outside.wide ?? 1.27) - 1) * 0.65 : 1
+    this.nearer = 1 / back
+    this.home = { yaw: view.yaw ?? 0, pitch: view.pitch ?? 36, dist: (view.distance ?? 36) * back * this.fit(), target: new T.Vector3(...(view.target ?? [0, 0, 0])) }
     this.goal = { ...this.home, target: this.home.target.clone() }
     this.eye = { ...this.home, dist: this.home.dist * (calm.matches ? 1 : 1.35), yaw: this.home.yaw - (calm.matches ? 0 : 25), target: this.home.target.clone() }
     this.reading = null
@@ -391,6 +395,7 @@ export class Stage {
     this.study(o.sight!)
   }
   private look(spot: (v: T.Vector3) => void, closer: number, on: () => boolean, plan?: Plan) {
+    if (closer < 1) closer *= this.nearer
     const { yaw, pitch, dist, target } = this.goal
     // A walk decides the angle by itself. It starts from the nearest side, without unwinding whole turns.
     const walk = plan?.show.walk && { run: plan, closer, yaw: this.home.yaw + Math.round((yaw - this.home.yaw) / 360) * 360 }

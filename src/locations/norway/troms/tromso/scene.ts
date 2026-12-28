@@ -11,6 +11,7 @@ import { reindeer } from '../../shared'
 export default defineScene(place, {
   // Seen from Kvaløya in the west: the city, the sound, the bridge, and the mountains behind the cathedral.
   view: { yaw: -75, pitch: 31, distance: 58, target: [1.5, 1, 0.5], portrait: { yaw: -75, pitch: 44, distance: 56, target: [2, 3, 0.5] } },
+  outside: { snow: true },
   sky: { day: ['#7fb4d6', '#f3e3d6'], night: ['#070c26', '#1f3a5c'] },
   build({ kit, root, sound, sparks, secret, act, every, night, locate }) {
     const R = 22, G = 0.3, snow = '#f1f6fa', ice = '#dfe9f1', FACE = -1.309 // FACE: turned towards the opening camera

@@ -13,6 +13,7 @@ const G = 0.15, TOP = 1.95, RIM = 9.42
 // The mouth of the Namsen: the town on the north bank, Spillum on the south one, and the bridge between them. Only the waterfall has been moved.
 export default defineScene(place, {
   view: { yaw: -8, pitch: 38, distance: 28, target: [0.2, 0, -0.2], portrait: { yaw: 0, pitch: 50, distance: 31, target: [0, 0, 0] } },
+  outside: {},
   sky: { day: ['#74b0d8', '#f6e6c6'] },
   build({ kit, root, sound, sparks, secret, act, every }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z), foam = ['#ffffff', '#cfeaf4']

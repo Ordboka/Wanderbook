@@ -33,6 +33,7 @@ function height(x: number, z: number) {
 export default defineScene(place, {
   // From the south-east: the river and the falls in front, the old town with the big church on the far bank, and behind it the mountain, cut open.
   view: { yaw: 40, pitch: 33, distance: 29.5, target: [-1.1, 0.8, 0.8], portrait: { yaw: 40, pitch: 40, distance: 43, target: [-1.2, 0.4, 0.8] } },
+  outside: {},
   sky: { day: ['#6ab0dc', '#eaf3ee'] },
   build({ kit, root, sound, sparks, secret, act, every, locate, night }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z), blue = kit.water('#3a7f9f', '#a5d8dd')

@@ -13,6 +13,7 @@ const R = 9.6
 export default defineScene(place, {
   // From the south: the river and the town on the left, and forest all the way to Sweden on the right.
   view: { yaw: 8, pitch: 37, distance: 30, target: [0, 0.4, 0.3], portrait: { yaw: 8, pitch: 47, distance: 36, target: [0, 0.4, 0] } },
+  outside: {},
   sky: { day: ['#6fb1dc', '#e9f2dc'] },
   build({ kit, root, sound, sparks, secret, act, every }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)

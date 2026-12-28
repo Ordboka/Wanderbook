@@ -15,6 +15,7 @@ export default defineScene(place, {
   // The view from Varden, the hill above the town: the roofs, the islands, and the peaks on the other side of the fjord.
   // South is therefore away from the camera, or 167 degrees to be exact, so that the shore lies level.
   view: { yaw: 0, pitch: 36, distance: 44, target: [0, 0.4, 0.6], portrait: { yaw: 0, pitch: 44, distance: 56, target: [1, 0, 0] } },
+  outside: {},
   north: -AWAY,
   sky: { day: ['#5fa9d6', '#e3f0f2'] },
   build(world) {

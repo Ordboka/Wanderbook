@@ -25,6 +25,7 @@ const MID: P2 = [-4, -0.6], R = 17.6, DIST = 45
 
 export default defineScene(place, {
   view: { yaw: -20, pitch: 37, distance: DIST, target: [-3.4, 0.2, -0.4], portrait: { yaw: -20, pitch: 46, distance: 56, target: [-4, 0.4, 0.4] } },
+  outside: {},
   sky: { day: ['#6fa8cf', '#f4e9d2'], night: ['#0a1030', '#2b3f66'] },
   build(world) {
     const { kit, root, sound, sparks, secret, act, every } = world, G = 0.3, F = 38 / DIST

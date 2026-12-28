@@ -5,7 +5,7 @@ import { dashes, rings, within, type BorderData, type LineData } from './border'
 import type { Kit, P2 } from './kit'
 
 /** Another place on the map, and where it is. Only one that is `next` to this one can be visited from here. */
-export interface Around { path: string; info: LocationInfo; border: BorderData; next: boolean }
+export interface Around { path: string; info: LocationInfo; border: BorderData; next: boolean; /** The place this one is a part of. */ above?: boolean }
 /** The other places on the map, and the borders that are not ours. */
 export interface NextDoor { around: Around[]; lines: LineData }
 /** What a scene knows about its own ground. */
@@ -14,9 +14,11 @@ export interface Ground {
   height(x: number, z: number): number
   /** Where real coordinates are out there, if the map is squeezed past its own border. Default: `locate`. */
   find?(lat: number, lon: number): P2
-  /** For a neighbourhood, which has no real borders to go by: the folder of the place next door that this spot belongs to. */
+  /** For a neighbourhood, which has no real borders to go by: the folder of the place next door that this spot belongs to, or `PARENT`. */
   whose?(x: number, z: number): string | undefined
 }
+/** What `whose` says about ground that is just more of the place this one is a part of. */
+export const PARENT = '..'
 /** `spots` is where its sign can hang, the roomiest first. */
 export interface Neighbour { path: string; info: LocationInfo; spots: P2[] }
 
@@ -37,7 +39,7 @@ export function readBeyond(around: Around[], { own, height, find, whose: named }
   /** Which neighbour a spot belongs to. Nobody's: our own ground, the sea, and countries that have no page. */
   function whose(x: number, z: number): number {
     if (!inside(x, z) || height(x, z) <= 0 || own(x, z)) return -1
-    if (named) { const name = named(x, z); return name ? around.findIndex((p) => p.path.endsWith(`/${name}`)) : -1 }
+    if (named) { const name = named(x, z); return name === PARENT ? around.findIndex((p) => p.above) : name ? around.findIndex((p) => p.path.endsWith(`/${name}`)) : -1 }
     const near = far.map((all) => all.filter(({ box: [l, r, t, b] }) => x > l - slack && x < r + slack && z > t - slack && z < b + slack))
     const hit = near.findIndex((all) => all.some(({ ring }) => within(ring, x, z)))
     if (hit >= 0) return hit

@@ -16,6 +16,7 @@ import type { Tools } from './tools'
 export default defineScene(place, {
   // Seen from the open sea in the west-north-west: islands in front, the Seven Sisters in the middle, ice behind. North is to the left.
   view: { yaw: 4, pitch: 37, distance: 63, target: [-1.3, 0, 3.6], portrait: { yaw: 4, pitch: 50, distance: 74, target: [1, 0, 1] } },
+  outside: {},
   north: 360 - AWAY,
   sky: { day: ['#4f9fd4', '#f6ecd6'], night: ['#0b1233', '#4a4c80'] },
   build(world) {
@@ -64,7 +65,7 @@ export default defineScene(place, {
     {
       const pos: number[] = [], ix: number[] = [], d = new T.Vector3()
       line.forEach((v, i) => { d.subVectors(line[Math.min(N, i + 1)], line[Math.max(0, i - 1)]).setY(0).normalize(); for (const s of [-0.09, 0.09]) pos.push(v.x - d.z * s, v.y, v.z + d.x * s); if (i < N && land.out(v.x, v.z) < R - 0.1) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) } })
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); kit.mesh(root, g, '#6b5847')
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); kit.mesh(root, g, '#6b5847').userData.way = { curve, width: 0.2 }
     }
     const onRail = (k: number, out: T.Vector3) => { const f = Math.min(N - 0.001, Math.max(0, k * N)), i = Math.floor(f); return out.lerpVectors(line[i], line[i + 1], f - i) }
     const train = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.58, h: 0.24, w: 0.22, y: 0.03 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) })

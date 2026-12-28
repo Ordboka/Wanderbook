@@ -15,6 +15,7 @@ export type Haugesund = World3D<Ids>
 export default defineScene(place, {
   // From the sea in the west-south-west: the town and its quay on the left, Karmøy stretching away to the right.
   view: { yaw: -70, pitch: 38, distance: 28.5, target: [0.7, 1.3, -2], portrait: { yaw: -48, pitch: 46, distance: 40, target: [0.2, 4, -1.2] } },
+  outside: {},
   sky: { day: ['#66add6', '#edf3ee'] },
   build(world) {
     const { kit, root, every } = world

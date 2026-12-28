@@ -16,6 +16,14 @@ const bead = new T.SphereGeometry(1, 10, 7) // nobody counts the corners on some
 const cube = new T.BoxGeometry().translate(0, 0.5, 0)
 const UP = new T.Vector3(0, 1, 0)
 
+/** The island: how far it stretches, which one it is, and how many times wider it is laid than the scene asked for. */
+export interface Land {
+  reach: number
+  wide: number
+  inside(x: number, z: number, rim?: number): boolean
+  isle?: { parent: T.Object3D; r: number; x: number; z: number; squeeze: number; turn: number; sea: boolean; top: unknown }
+}
+
 /** Things that every kit shares and the stage keeps up to date. */
 export const clock = { time: { value: 0 }, night: { value: 0 } }
 
@@ -28,7 +36,7 @@ export function makeKit() {
   const glows = new Map<string, T.MeshStandardMaterial>()
   const halos: { m: T.SpriteMaterial; strength: number; always: boolean }[] = []
 
-  const land = { reach: 0, /** Is this spot on the island, and not too close to its rim? */ inside: (_x: number, _z: number, _rim = 0) => false }
+  const land: Land = { reach: 0, wide: 1, /** Is this spot on the island, and not too close to its rim? */ inside: (_x: number, _z: number, _rim = 0) => false }
 
   function paint(c: Paint): T.Material {
     if (typeof c !== 'string') return c
@@ -131,11 +139,14 @@ export function makeKit() {
     g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3))
     g.setIndex(ix)
     const m = mesh(p, g, c)
+    m.userData.way = { curve, width }
     return Object.assign(m, { curve })
   }
 
   /** The floating island every place stands on. The top is a flat disc at y = 0. `squeeze` and `turn` make it a slanted oval. */
   function island(p: Parent, { r = 12, top = '#8dbb6a' as Paint, soil = '#8a6248', rock = '#75706f', squeeze = 1, turn = 0, x = 0, z = 0 } = {}) {
+    // The first island is the one that everything stands on. With grey land around it (see surroundings.ts) it is laid out wider.
+    if (!land.isle) { land.isle = { parent: p, r, x, z, squeeze, turn, sea: typeof top !== 'string', top }; r *= land.wide }
     if (r + Math.hypot(x, z) > land.reach) {
       land.reach = r + Math.hypot(x, z)
       land.inside = (u, v, rim = 0) => Math.hypot(((u - x) * Math.cos(turn) - (v - z) * Math.sin(turn)) / squeeze, (u - x) * Math.sin(turn) + (v - z) * Math.cos(turn)) < r - rim
@@ -201,6 +212,7 @@ export function makeKit() {
   /** Water that glitters. Use it as the paint of an island, area or path. */
   function water(deep = '#2f7fa6', light = '#7cc9d8') {
     const m = new T.MeshStandardMaterial({ color: deep, roughness: 0.32 })
+    m.userData.water = true
     m.onBeforeCompile = (s) => {
       s.uniforms.time = clock.time
       s.uniforms.light = { value: new T.Color(light) }

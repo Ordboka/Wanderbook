@@ -24,20 +24,30 @@ test.each(Object.entries(NEXT))('%s shows its neighbours', async (name, next) =>
   world.dispose()
 }, 60_000)
 test('places without a border have no neighbours', async () => {
-  const none = { around: [], lines: [] }
-  expect(await around(places.get('norway/svalbard')!)).toEqual(none)
-  expect(await around(places.get('norway')!)).toEqual(none)
+  expect((await around(places.get('norway/svalbard')!)).around.map((n) => [n.path, n.above])).toEqual([['norway', true]]) // only the way back
+  expect(await around(places.get('norway')!)).toEqual({ around: [], lines: [] })
 })
-/** Neighbourhoods have no borders on file: their scenes name the places around them. */
+/** Neighbourhoods have no borders on file: their scenes name the places around them. Grey land that is nobody's leads back to the city. */
 const AROUND: Record<string, string[]> = {
   'oslo/bjorvika': ['ekeberg', 'gronland', 'sentrum'], 'oslo/bygdoy': ['frogner', 'islands', 'sentrum'], 'oslo/ekeberg': ['bjorvika', 'gronland', 'islands'],
   'oslo/gronland': ['bjorvika', 'grunerlokka', 'sentrum', 'toyen'], 'oslo/holmenkollen': ['frogner'], 'oslo/islands': ['bjorvika', 'bygdoy', 'ekeberg', 'sentrum'],
   'oslo/sentrum': ['bjorvika', 'frogner', 'gronland', 'st-hanshaugen'], 'oslo/st-hanshaugen': ['frogner', 'grunerlokka', 'sagene', 'sentrum'], 'oslo/toyen': ['gronland', 'grunerlokka'],
+  'trondelag/trondheim/midtbyen': ['bakklandet', 'gloshaugen'], 'trondelag/trondheim/bakklandet': ['gloshaugen', 'midtbyen'], 'trondelag/trondheim/gloshaugen': ['bakklandet', 'midtbyen'],
   'oslo/frogner': ['bygdoy', 'holmenkollen', 'sentrum', 'st-hanshaugen'], 'oslo/grunerlokka': ['gronland', 'sagene', 'st-hanshaugen', 'toyen'], 'oslo/sagene': ['grunerlokka', 'st-hanshaugen'],
 }
 test.each(Object.entries(AROUND))('%s shows the places around it', async (name, next) => {
   const place = places.get(`norway/${name}`)!, world = new World(place.info, await place.scene(), [], silence, await around(place)), city = place.parent!.path
-  expect(world.neighbours.map((n) => n.path).sort()).toEqual(next.map((n) => `${city}/${n}`))
+  expect(world.neighbours.map((n) => n.path).filter((p) => p !== city).sort()).toEqual(next.map((n) => `${city}/${n}`))
+  for (const n of world.neighbours) for (const { x, z } of n.spots) expect(world.whose(x, z)).toBe(n.path)
+  for (const s of world.sights) if (!s.on) expect(world.whose(s.at.x, s.at.z), s.id).toBeUndefined()
+  world.dispose()
+}, 60_000)
+/** Every other place stands in the grey land of the place it is a part of, and that is the way back. */
+const small = [...places.values()].filter((p) => p.path.split('/').length > 2 && !p.path.startsWith('norway/oslo/'))
+test.each(small.map((p) => p.path))('%s has grey land around it that leads back', async (path) => {
+  const place = places.get(path)!, def = await place.scene(), world = new World(place.info, def, [], silence, await around(place)), back = world.neighbours.find((n) => n.path === place.parent!.path)
+  expect(def.outside, 'outside').toBeDefined()
+  expect(back?.spots.length, 'grey land').toBeGreaterThan(0)
   for (const n of world.neighbours) for (const { x, z } of n.spots) expect(world.whose(x, z)).toBe(n.path)
   for (const s of world.sights) if (!s.on) expect(world.whose(s.at.x, s.at.z), s.id).toBeUndefined()
   world.dispose()

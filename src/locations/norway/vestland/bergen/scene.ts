@@ -7,6 +7,7 @@ import place from './location'
 
 export default defineScene(place, {
   view: { yaw: -42, pitch: 34, distance: 58, target: [1.2, 0.4, 0.8], portrait: { yaw: -42, pitch: 42, distance: 53, target: [1.5, 0, 1] } },
+  outside: {},
   sky: { day: ['#6c9cbd', '#dde9ec'] },
   build({ kit, root, sound, sparks, secret, act, every, locate }) {
     // ---------- the map ----------

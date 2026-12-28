@@ -32,6 +32,7 @@ const inside = (land: [number, number][], x: number, z: number) => land.reduce((
 
 export default defineScene(place, {
   view: { yaw: -28, pitch: 41, distance: 53, target: [0.6, 0, -1.2], portrait: { distance: 44, target: [0.2, 0, 3.4] } },
+  outside: { water: [{ line: [[-1.9, 15.5], [-2.5, 17.6], [-2.8, 19.2], [-2.8, 20.4]], width: 1.1 }] },
   build({ kit, root, sound, sparks, secret, act, sight, every, night, locate }) {
     const R = 20.5, G = 0.3, sea = kit.water('#2f7597', '#86c4cf')
     /** A piece of the scene with its own drawing: `from` on the drawing lands on `to` on the map, turned and scaled about the ground. */
@@ -103,7 +104,8 @@ export default defineScene(place, {
       const n = Math.round(curve.getLength() * 3), pos: number[] = [], ix: number[] = [], m = new T.BufferGeometry()
       for (let i = 0; i <= n; i++) { const p = curve.getPoint(i / n), d = curve.getTangent(i / n).setY(0).normalize(); for (const s of [-1, 1]) pos.push(p.x - (s * d.z * width) / 2, p.y + lift, p.z + (s * d.x * width) / 2); if (i < n) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } }
       m.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); m.setIndex(ix); m.computeVertexNormals()
-      return kit.mesh(root, m, color)
+      const road = kit.mesh(root, m, color); road.userData.way = { curve, width }
+      return road
     }
     const tint = ['#f0d6a2', '#e6b987', '#c9d1b8', '#e8c9b8', '#b9c7cf', '#d98d6a'], TORG = at(63.4305, 10.3951)
     const beside = (x: number, z: number, line: [number, number][]) => Math.min(...line.slice(1).map(([c, d], i) => { const [a, b] = line[i], k = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - k * (c - a), z - b - k * (d - b)) }))

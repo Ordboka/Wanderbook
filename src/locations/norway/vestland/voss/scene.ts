@@ -15,6 +15,7 @@ const R = 9.8
 export default defineScene(place, {
   // From the south-east, over the lake and the town, up to Hanguren.
   view: { yaw: 16, pitch: 32, distance: 23.5, target: [0.2, 0.9, 1], portrait: { yaw: 10, pitch: 40, distance: 27, target: [0, 0.6, 0.8] } },
+  outside: {},
   sky: { day: ['#58a5dc', '#e6f3f3'] },
   build({ kit, root, sound, sparks, secret, act, every, locate }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)

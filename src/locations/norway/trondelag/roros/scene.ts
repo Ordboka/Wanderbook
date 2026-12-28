@@ -12,6 +12,7 @@ const SNOW = '#e8eff5', DRIFT = '#f8fbfd', LOG = '#5b4030'
 
 export default defineScene(place, {
   view: { yaw: 22, pitch: 40, distance: 45.5, target: [0.2, 0.6, 0.3], portrait: { yaw: 22, pitch: 50, distance: 43, target: [0.4, 2.6, -0.6] } },
+  outside: { snow: true },
   sky: { day: ['#79aeda', '#f6e9df'], night: ['#0b1536', '#3b4f80'] },
   build({ kit, root, sound, sparks, secret, act, every }) {
     const R = 17.5

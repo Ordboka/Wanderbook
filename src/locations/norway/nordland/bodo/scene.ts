@@ -17,12 +17,14 @@ const R = 21.5, DX = -2.5, DZ = 7.5, IN = (x: number, z: number, by = 0) => Math
 
 export default defineScene(place, {
   view: { yaw: YAW, pitch: 38, distance: 52, target: [-1.1, 0, -0.4], portrait: { yaw: YAW, pitch: 50, distance: 55, target: [0.6, 0, 5] } },
+  outside: {},
   sky: { day: ['#4b9dd3', '#f3f0e2'], night: ['#0a1130', '#3a4c7c'] },
   build({ kit, root: stage, sound, sparks, secret, act, every, night }) {
     const G = 0.5, root = kit.group(stage, DX, 0, DZ)
     const grass = '#93b562', rock = '#8a8c90', foam = ['#ffffff', '#d4f5f2', '#8fdbe0']
     const seaPaint = kit.water('#1a6f99', '#58b5c8')
     kit.island(stage, { r: R, top: new T.MeshBasicMaterial({ visible: false }), soil: '#7f8488', rock: '#676c78' })
+    { const r = R * kit.land.wide; kit.lathe(stage, seaPaint, [[r, -0.16], [r, 0], [R - 0.02, 0]], 0, 0, 0, 96) } // the sea outside, where the current does not reach
     /** A piece of the scene drawn around [ox, oz], moved to [x, z] and turned. */
     const yard = (ox: number, oz: number, x: number, z: number, turn: number, size = 1) => { const g = kit.group(root, x, 0, z); g.rotation.y = turn; g.scale.setScalar(size); return kit.group(g, -ox, 0, -oz) }
 

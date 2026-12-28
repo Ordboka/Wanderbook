@@ -16,6 +16,7 @@ export default defineScene(place, {
   // Seen from the sea in the north-west, as the ships see it: the town in front, the fjords and the Alps behind it.
   // The scene is built that way round too, with south-south-east (150 degrees) at -z.
   view: { yaw: -7, pitch: 38, distance: 38, target: [-1.4, 0.6, 0.9], portrait: { yaw: -8, pitch: 46, distance: 45, target: [0, 0, -2] } },
+  outside: { coast: [[62, 205]], sea: [[230, 350]] },
   north: 210,
   sky: { day: ['#5fa9d6', '#e3f0f2'] },
   build(world) {

@@ -7,6 +7,7 @@ import place from './location'
 
 export default defineScene(place, {
   view: { yaw: 8, pitch: 34, distance: 37, target: [0.3, 0.9, -0.2], portrait: { yaw: -58, pitch: 42, distance: 36, target: [-0.4, 1.8, 0.4] } },
+  outside: {},
   // Built along the peninsula: +x runs in towards the town (south-east), +z out over Puddefjorden (south-west), -z over Vågen (north-east).
   north: -35,
   sky: { day: ['#5fa6cf', '#e3f0ee'] },

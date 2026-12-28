@@ -29,6 +29,7 @@ const roads = {
 export default defineScene(place, {
   // Seen from the fjord. The map is turned, so that the river comes towards you out of its canyon.
   view: { yaw: 0, pitch: 38, distance: 41, target: [0, 0.4, 1], portrait: { yaw: 0, pitch: 48, distance: 50, target: [0, 1.6, 1] } },
+  outside: {},
   north: 360 - AWAY,
   sky: { day: ['#5e9fca', '#dcebf0'], night: ['#081029', '#2b4468'] },
   build(world) {

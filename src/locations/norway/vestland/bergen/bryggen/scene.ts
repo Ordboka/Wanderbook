@@ -22,6 +22,7 @@ export default defineScene(place, {
   // Built along the quay: the fronts face +z, which is south-west (bearing 221.5), so north lies 41.5 degrees to the left of -z.
   north: -41.5,
   view: { yaw: 28, pitch: 36, distance: 42.5, target: [-1, 0.6, -1.7], portrait: { yaw: 34, pitch: 40, distance: 50, target: [-0.6, 0.6, -4] } },
+  outside: { gap: 4 },
   sky: { day: ['#7ba6c0', '#e6ebe4'] },
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     // Metres from the middle of the old row (60.3974, 5.3233), along the quay towards the Fish Market / out towards the water:

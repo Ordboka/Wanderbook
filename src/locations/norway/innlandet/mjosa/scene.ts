@@ -22,6 +22,7 @@ const folk = (kit: Kit, p: T.Object3D, x: number, y: number, z: number, coat: st
 
 export default defineScene(place, {
   view: { yaw: 3, pitch: 40, distance: 64, target: [0, 0.5, 1.2], portrait: { yaw: 3, pitch: 50, distance: 62, target: [0, 1, 0.8] } },
+  outside: { snow: true },
   // Straight west to east at Lillehammer. Further south the lake bends towards the east, and here it is drawn straight.
   north: -80,
   sky: { day: ['#6fb0dc', '#fbe9dc'], night: ['#080f2c', '#2b3f6d'] },
@@ -87,7 +88,7 @@ export default defineScene(place, {
     const taken = (x: number, z: number) => !onIsland(x, z) || toLine(x, z, GJOVIK) < 0.45 || SITES.some(([a, b, d]) => Math.hypot(x - a, z - b) < d) || dry(x, z) < 0.45 || toLine(x, z, E6) < 0.45 || toLine(x, z, RAILS) < 0.45 || (x > 4.2 && x < 11 && z > 12.4) || HOMES.some(([, a, b]) => Math.hypot(x - a, z - b) < 0.7) || PADS.some(([a, b, d]) => Math.hypot(x - a, z - b) < d + 0.25) || (x > -6.2 && x < 0.5 && z > -11.6 && z < -1) || (x > 2 && x < 9.6 && z > -11.8 && z < -8.4) || (x > 6.6 && x < 11 && z < -2.6 && z > -8.4) || (x > -3 && x < 9 && z > -1.2 && z < 6)
     const trees = (x: number, z: number, r: number, n: number, seed: number, skip = taken) => kit.forest(root, x, z, r, n, { height: up, kind: snowy, size: 0.95, seed, skip })
     // Pistes down Hafjell.
-    const piste = (pts: P2[], w: number, color = '#ffffff') => { const c = new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.max(60, Math.round(c.getLength() * 5)), pos: number[] = [], col: number[] = [], tone = new T.Color(color).toArray(), edge = (i: number): P3[] => { const v = c.getPointAt(i / n), d = c.getTangentAt(i / n); return [-1, 0, 1].map((s) => { const x = v.x - (s * d.z * w) / 2, z = v.z + (s * d.x * w) / 2; return [x, up(x, z) + 0.09, z] }) }; for (let i = 0; i < n; i++) { const a = edge(i), b = edge(i + 1); for (const k of [0, 1]) for (const v of [a[k], a[k + 1], b[k], a[k + 1], b[k + 1], b[k]]) { pos.push(...v); col.push(...tone) } } kit.mesh(root, kit.colored(pos, col), '#ffffff') }
+    const piste = (pts: P2[], w: number, color = '#ffffff') => { const c = new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.max(60, Math.round(c.getLength() * 5)), pos: number[] = [], col: number[] = [], tone = new T.Color(color).toArray(), edge = (i: number): P3[] => { const v = c.getPointAt(i / n), d = c.getTangentAt(i / n); return [-1, 0, 1].map((s) => { const x = v.x - (s * d.z * w) / 2, z = v.z + (s * d.x * w) / 2; return [x, up(x, z) + 0.09, z] }) }; for (let i = 0; i < n; i++) { const a = edge(i), b = edge(i + 1); for (const k of [0, 1]) for (const v of [a[k], a[k + 1], b[k], a[k + 1], b[k + 1], b[k]]) { pos.push(...v); col.push(...tone) } } kit.mesh(root, kit.colored(pos, col), '#ffffff').userData.way = { curve: c, width: w } }
     const slopes: P2[][] = [[[-11.8, -8.9], [-10.9, -7.8], [-11.4, -6.6], [-10.3, -5.6]], [[-12.1, -8.8], [-13, -7.8], [-12.8, -6.6], [-13.7, -5.5]]]
     slopes.forEach((p) => piste(p, 0.62))
     trees(-11.8, -8, 4.6, 74, 4, (x, z) => taken(x, z) || slopes.some((p) => toLine(x, z, p) < 0.6)); trees(-6.6, -12.2, 3.6, 34, 5); trees(1.6, -12.8, 3.4, 30, 9)
@@ -130,6 +131,7 @@ export default defineScene(place, {
     { const x = 5.95, z = 3.42, g = kit.group(root, x, ground(x, z) - 0.05, z), brick = '#a85440'; kit.cut(g, brick, [[-0.36, 0], [0.36, 0], [0.36, 0.55], [0, 1], [-0.36, 0.55]], 1.1, 0, 0, -0.2); for (const k of [-1, 1]) kit.box(g, '#eaf1f8', 0.62, 0.06, 1.2, k * 0.2, 0.75, -0.2).rotation.z = -k * 0.9; kit.box(g, brick, 0.38, 1.15, 0.38, 0, 0, 0.45); kit.cone(g, '#6d7f86', 0.32, 0.85, 0, 1.15, 0.45, 4).rotation.y = Math.PI / 4; kit.box(g, kit.window, 0.12, 0.26, 0.02, 0, 0.6, 0.65) }
     // The railway along the water, and the station below Storgata.
     const line = curve(RAILS), ties = Math.round(line.getLength() / 0.34)
+    kit.group(root).userData.way = { curve: line, width: 0.3 }
     const railY = (x: number, z: number) => (x < -11.2 ? Math.max(ground(x, z), Math.min(0.42, Math.max(0.3, ground(x, z))) + lift(x)) : ground(x, z)) // up on a bridge at Hunderfossen
     for (let i = 0; i < ties; i++) { const v = line.getPointAt((i + 0.5) / ties), d = line.getTangentAt((i + 0.5) / ties), len = line.getLength() / ties + 0.03, g = kit.group(root, v.x, railY(v.x, v.z) + 0.02, v.z); const e = line.getPointAt((i + 1) / ties), f = line.getPointAt(i / ties); g.rotation.order = 'YXZ'; g.rotation.set(-Math.atan2(railY(e.x, e.z) - railY(f.x, f.z), len), Math.atan2(d.x, d.z), 0)
       const up = lift(v.x), wet = dry(v.x, v.z) < 0.15, free = !wet && toLine(v.x, v.z, E6) > 0.42

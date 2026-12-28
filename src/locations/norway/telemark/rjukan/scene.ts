@@ -47,6 +47,7 @@ const on = (x: number, z: number, dy = 0) => v3(x, up(x, z) + dy, z)
 export default defineScene(place, {
   north: 90,
   view: { yaw: -3, pitch: 31, distance: 45, target: [-0.8, 2.4, 1], portrait: { yaw: -6, pitch: 36, distance: 50, target: [0, 5.4, 0] } },
+  outside: { snow: true },
   sky: { day: ['#6fa6d3', '#fbe6c6'], night: ['#080d28', '#28406b'] },
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     const snow = '#e9f0f7', steel = '#4a5364'

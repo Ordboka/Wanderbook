@@ -15,6 +15,7 @@ const FAR = 40 // how far the camera stands on the opening view; close-ups are m
 export default defineScene(place, {
   // From the sea, as the captains saw it: Grimstad to the left, Risør to the right.
   view: { yaw: 0, pitch: 36, distance: FAR, target: [-0.6, 0.2, 1.3], portrait: { yaw: -38, pitch: 44, distance: 46, target: [0, 0, 1] } },
+  outside: {},
   north: -AWAY,
   sky: { day: ['#4fa9e2', '#dff3fb'] },
   build(world) {

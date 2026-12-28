@@ -18,6 +18,7 @@ export const FRONT = -0.62
 export default defineScene(place, {
   // From the south-west: the open sea and the headland on the left, the glacier on the right, and the fjord all the way between them.
   view: { yaw: -30, pitch: 41, distance: 47.5, target: [-0.6, 0, 0.6], portrait: { yaw: -62, pitch: 48, distance: 62, target: [0, 0, 0] } },
+  outside: {},
   sky: { day: ['#579fcd', '#e4eff2'] },
   build(world) {
     const { kit, root, every } = world

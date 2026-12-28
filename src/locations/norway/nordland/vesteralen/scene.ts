@@ -18,6 +18,7 @@ const SITES = [ANDENES, BLEIK, PORT, RAMSA, NYK, RIDGE, STOK, SORT, BO]
 export default defineScene(place, {
   // From the ocean, as on the map of the county: Andøya to the left, Hadseløya to the right.
   view: { yaw: 0, pitch: 42, distance: 45, target: [-2.6, 0, 0], portrait: { yaw: 0, pitch: 52, distance: 50, target: [-0.6, 0, 1] } },
+  outside: { coast: [[60, 140]] },
   north: 360 - AWAY,
   sky: { day: ['#79bcd6', '#fdf0df'] },
   build({ kit, root, sound, sparks, secret, act, every, locate }) {

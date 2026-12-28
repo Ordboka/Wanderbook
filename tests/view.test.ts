@@ -19,7 +19,7 @@ function stage(walls: [x: number, z: number][], pitch = 10) {
     },
   }, [], silence)
   const view = () => ({ yaw: 0, pitch, dist: 34, target: new T.Vector3() })
-  const s = Object.assign(Object.create(Stage.prototype), { world, canvas: { clientWidth: 1000, clientHeight: 700 }, on: { compass() {}, covered: () => 0, secret() {} }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), goal: view(), eye: view(), home: { ...view(), pitch: 35 }, north: 0, visit: null, dive: null, margin: 0, shift: 0 })
+  const s = Object.assign(Object.create(Stage.prototype), { nearer: 1, world, canvas: { clientWidth: 1000, clientHeight: 700 }, on: { compass() {}, covered: () => 0, secret() {} }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), goal: view(), eye: view(), home: { ...view(), pitch: 35 }, north: 0, visit: null, dive: null, margin: 0, shift: 0 })
   const run = (seconds: number) => { for (let i = 0; i < seconds * 60; i++) { world.update(1 / 60); s.move(1 / 60) } }
   return { s, world, run }
 }

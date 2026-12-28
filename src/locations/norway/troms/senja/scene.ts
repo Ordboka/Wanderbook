@@ -13,6 +13,7 @@ type Cue = [number, () => void]
 // Late on an evening in June. We are out at sea, and the sun is behind us, in the north, where it stays.
 export default defineScene(place, {
   view: { yaw: 0, pitch: 34, distance: 34, target: [-0.6, 0.4, 3.4], portrait: { yaw: 0, pitch: 46, distance: 46, target: [-0.6, 0, 3] } },
+  outside: {},
   north: 360 - AWAY,
   sky: { day: ['#6fa6d6', '#ffdcb4'] },
   build({ kit, root, sound, sparks, secret, act, every, locate }) {

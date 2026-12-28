@@ -18,6 +18,7 @@ const at = map({ center: [60.3, 6.62], perKm: 0.5, near: 20, far: 0.5 })
 
 export default defineScene(place, {
   view: { yaw: -16, pitch: 41, distance: 48, target: [0.2, 0.6, 1.3], portrait: { yaw: -16, pitch: 46, distance: 49, target: [0, 1, -1.4] } },
+  outside: {},
   build({ kit, root, sound, sparks, secret, act, every }) {
     const R = 16, G = 0.3, TOP = 3.2
     const sea = kit.water('#22708a', '#6fc4c9'), white = kit.water('#d3ecf4', '#ffffff'), falling = fallPaint(), river = kit.water('#4b9db0', '#d5f1f2')

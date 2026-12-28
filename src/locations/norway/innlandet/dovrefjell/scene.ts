@@ -13,6 +13,7 @@ const YAW = -30, FACE = (YAW * Math.PI) / 180
 
 export default defineScene(place, {
   view: { yaw: YAW, pitch: 37, distance: 48, target: [0.2, 0.6, 1.2], portrait: { yaw: YAW, pitch: 47, distance: 49, target: [-0.6, 1.2, 1] } },
+  outside: {},
   sky: { day: ['#5b9fd6', '#eef1e6'], night: ['#0b1640', '#2f5596'] },
   build({ kit, root, sound, sparks, secret, act, every }) {
     kit.island(root, { r: R, top: '#98994f', soil: '#7d6650', rock: '#6f7178' })
@@ -49,7 +50,7 @@ export default defineScene(place, {
       }
       const g = new T.BufferGeometry()
       g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(ix)
-      kit.mesh(root, g, paint)
+      kit.mesh(root, g, paint).userData.way = { curve: c, width }
     }
     const wet = kit.water('#3f8fae', '#a5dbe2'), road = line(ROAD), rail = line(RAIL), side = line(ROAD29)
     ribbon(wet, line(LAGEN), 0.68, 0.07); ribbon(wet, line(DRIVA), 0.32, 0.07); ribbon(wet, line(FOLLA), 0.32, 0.07); ribbon(wet, line(OTTA), 0.4, 0.065)
