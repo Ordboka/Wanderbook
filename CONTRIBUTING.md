@@ -125,7 +125,7 @@ They have to go together. Give a show `solo: true` and it sits this one out; it 
 
 Look at it from all sides with `worldmap.party()` in the console. `npm run check` finds the shows that cover the island, but not the ones that bump into each other.
 
-A place with places inside it deserves a show of its own. There is no recipe, on purpose: tell one small story that could only happen there, with its own mood and its own ending. In Oslo a tram takes the ski jump and gets points for it, in Bergen summer lasts five seconds, in Tromsø the cathedral plays the northern lights like an organ. Then let the story write the name with whatever it is about: rails of light, umbrellas, petals (`spell` in `engine/letters.ts` gives you the strokes; add the letters you miss). Keep a city under 20 seconds. If it would work just as well for another city, find a better idea. Do not repeat a fact that is already told in the place.
+A place with places inside it deserves a show of its own. There is no recipe, on purpose: tell one small story that could only happen there, with its own mood and its own ending. In Oslo a brush paints the name around the one who screams, who turns out to be the last O, in Bergen summer lasts five seconds, in Tromsø the cathedral plays the northern lights like an organ. Then let the story write the name with whatever it is about: wet paint, umbrellas, petals (`spell` in `engine/letters.ts` gives you the strokes; add the letters you miss). Keep a city under 20 seconds. If it would work just as well for another city, find a better idea. Do not repeat a fact that is already told in the place.
 
 ```ts
 export default defineFinale({
