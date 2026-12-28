@@ -3,6 +3,7 @@ import * as T from 'three'
 import { TAU, boing, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P3 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
+import { LOCKS, SEA, UP, type Way } from './land'
 
 const v3 = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
 
@@ -21,8 +22,8 @@ export function heddalChurch({ kit, root, sound, sparks, act }: World3D, at: P3)
   const troll = kit.live(heddal), moss = '#7d8b6e', inner = kit.live(troll); kit.ball(inner, moss, 0.5, 0, 0.62, 0, 0.55, 0.42); kit.ball(inner, '#8d6a4a', 0.44, 0, 0.45, 0.06, 0.3, 0.4)
   const mug = kit.live(inner, 0, 1.15, 0.05); kit.ball(mug, moss, 0.38, 0, 0.2, 0, 0.36, 0.33); kit.ball(mug, '#97a583', 0.13, 0, 0.14, 0.42, 0.12, 0.2); for (const s of [-1, 1]) { kit.ball(mug, '#fff6d8', 0.085, s * 0.15, 0.3, 0.27); kit.ball(mug, '#241d2b', 0.04, s * 0.15, 0.3, 0.345); kit.ball(mug, moss, 0.13, s * 0.42, 0.22, 0, 0.17, 0.05); kit.ball(inner, moss, 0.17, s * 0.22, 0.1, 0.12, 0.13, 0.24) } for (let i = 0; i < 5; i++) kit.cone(mug, '#4d5a40', 0.07, 0.25, -0.2 + i * 0.1, 0.48, -0.03, 5).rotation.z = (2 - i) * 0.25; kit.rod(mug, '#3b2a26', [-0.13, 0, 0.32], [0.13, 0, 0.32], 0.022)
   const paws = [-1, 1].map((s) => { const a = kit.live(inner, s * 0.42, 0.95, 0.05); kit.rod(a, moss, [0, 0, 0], [s * 0.14, -0.5, 0.12], 0.11); kit.ball(a, moss, 0.14, s * 0.15, -0.54, 0.14); return a })
-  const raud = kit.person(heddal, -1.75, 0.3, 1.15, { coat: '#c8372d', hat: '#33405a', size: 1.45, turn: 0.9 }), cry = kit.live(heddal, -1.65, 1.6, 1.2); { const b = kit.sign(cry, 'FINN!', 0.42); b.rotation.y = -0.4; kit.sign(cry, 'FINN!', 0.42, 0, 0, -0.02).rotation.y = -0.4 + Math.PI }
-  const hide = v3(-1.95, 0.08, -0.8), work = v3(0.2, 0, 1.45), post = v3(0.15, 0, 1.4)
+  const raud = kit.person(heddal, -1.28, 0, 1.02, { coat: '#c8372d', hat: '#33405a', size: 1.45, turn: 0.9 }), cry = kit.live(heddal, -1.22, 1.35, 1.05); { const b = kit.sign(cry, 'FINN!', 0.42); b.rotation.y = -0.4; kit.sign(cry, 'FINN!', 0.42, 0, 0, -0.02).rotation.y = -0.4 + Math.PI }
+  const hide = v3(-1.8, 0, -0.55), work = v3(0.2, 0, 1.45), post = v3(0.15, 0, 1.4)
   act('finn', heddal, {
     seconds: 10.5,
     cues: [[0.3, () => sound.glide(70, 100, { dur: 0.6, type: 'sawtooth', vol: 0.12 })], ...[1.9, 2.9, 3.9].map((s, i): [number, () => void] => [s, () => { sound.note(38 + i * 5, { voice: 'wood', vol: 0.3 }); sound.hiss({ from: 400, to: 150, dur: 0.3, vol: 0.2 }); sparks.burst(heddal.localToWorld(v3(0, 0.3 + i * 0.6, 0.6)), { n: 18, colors: ['#c98a4a', '#8a5a36', '#ffffff'] }) }]), [5.9, () => { sound.tune('72 79:2', { bpm: 260, voice: 'brass', vol: 0.12 }) }], [6.5, () => sound.glide(150, 60, { dur: 0.9, type: 'sawtooth', vol: 0.16 })], ...[7, 7.6, 8.2, 8.8].map((s): [number, () => void] => [s, () => sound.note(67, { dur: 1, vol: 0.14 })])],
@@ -31,13 +32,13 @@ export function heddalChurch({ kit, root, sound, sparks, act }: World3D, at: P3)
       floors.forEach((f, i) => { const a = 1.5 + i, k = part(t, a, a + 0.4), gone = t > 0.2 && t < a; f.visible = !gone; f.position.y = t > 0.2 && k < 1 ? 2.4 * (1 - k * k) : 0; f.scale.y = 1 - 0.12 * Math.max(0, boing(t, a + 0.4, 18, 6)) })
       const out = ramp(t, 0.2, 1), side = ramp(t, 4.4, 4.9), flee = ramp(t, 7, 8.7)
       troll.position.copy(hide).lerp(work, out).lerp(post, side); troll.visible = t < 8.7 || t > 9.7
-      if (flee > 0) { troll.position.lerpVectors(post, v3(2.6, 0, 1.5), Math.min(1, flee)); }
+      if (flee > 0) { troll.position.lerpVectors(post, v3(1.75, 0, 1.0), Math.min(1, flee)); }
       if (t > 9.7) { troll.position.copy(hide) }
       troll.scale.setScalar(t > 9.7 ? ramp(t, 9.7, 10.3) || 0.01 : 1 - 0.75 * ramp(t, 7.8, 8.7)); troll.rotation.y = lerp(0.3, lerp(0, -0.6, side), out) + (t < 9.7 ? 1 : 0) * 2 * ramp(t, 6.9, 7.2)
       const heave = [2, 3, 4].reduce((s, a) => s + hold(t, a - 0.7, a - 0.3, a - 0.1, a + 0.2), 0), ears = hold(t, 6.7, 7, 8.6, 8.7), push = hold(t, 4.8, 5.1, 6, 6.3)
       paws.forEach((p, i) => { p.rotation.x = -2.7 * heave - 1.4 * push; p.rotation.z = (i ? 1 : -1) * 2.7 * ears }); inner.position.y = 0.1 * heave + 0.12 * (flee > 0 && flee < 1 ? Math.abs(Math.sin(t * 12)) : 0); mug.rotation.y = -0.9 * hold(t, 6, 6.2, 6.7, 6.9); mug.rotation.z = 0.1 * Math.sin(t * 30) * hold(t, 6.4, 6.5, 6.9, 7)
       pillar.visible = !(t > 0.2 && t < 1.9); pillar.rotation.z = 0.3 * hold(t, 1.9, 2, 8.8, 9)
-      raud.g.visible = t > 4.6 && t < 10.1; raud.armR.rotation.x = -1.6 * hold(t, 5.4, 5.7, 6.9, 7.2); const joy = hold(t, 7.3, 7.6, 9.6, 10); raud.armL.rotation.z = -2.6 * joy; raud.armR.rotation.z = 2.6 * joy; raud.g.position.y = 0.3 + 0.15 * joy * Math.abs(Math.sin(t * 9))
+      raud.g.visible = t > 4.6 && t < 10.1; raud.armR.rotation.x = -1.6 * hold(t, 5.4, 5.7, 6.9, 7.2); const joy = hold(t, 7.3, 7.6, 9.6, 10); raud.armL.rotation.z = -2.6 * joy; raud.armR.rotation.z = 2.6 * joy; raud.g.position.y = 0.15 * joy * Math.abs(Math.sin(t * 9))
       cry.visible = t > 5.8 && t < 7.4; cry.scale.setScalar(Math.max(0.01, pop(part(t, 5.8, 6.1)) * 1.1))
     },
     idle(t) { troll.position.copy(hide); troll.position.x -= 0.22 * Math.max(0, Math.sin(t * 0.8)); inner.rotation.z = 0.2 * Math.max(0, Math.sin(t * 0.8)) },
@@ -76,36 +77,41 @@ export function rosePainter({ kit, root, sound, sparks, secret }: World3D, at: P
   })
 }
 
-/** The locks at Vrangfoss. The boat climbs away from the lake, towards +x. We look at it from the low side, which is -z. */
-export function canalStairs({ kit, root, sound, sparks, act }: World3D, at: P3, turn: number) {
-  const base = kit.group(root, ...at); base.rotation.y = turn; base.scale.setScalar(0.52)
-  const lev = [0.1, 0.5, 0.95, 1.4], CX = -2.4, CW = 1.4, CD = 0.95, blue = '#5aa6c4', stairs = kit.live(base), stone = '#a8a29a'
-  kit.box(base, stone, 1.55, lev[3] - 0.03, CD + 0.36, CX + CW * 3 + 0.02, 0, 0.02); kit.box(base, blue, 1.5, 0.05, CD - 0.1, CX + CW * 3, lev[3] - 0.03, 0)
-  const basins = [0, 1, 2].map((i) => {
-    const x = CX - 0.7 + CW * i, mid = x + CW / 2
-    kit.box(base, stone, CW, lev[i + 1] + 0.16, 0.2, mid, 0, CD / 2 + 0.08); kit.box(base, '#8f8982', CW, Math.max(0.05, lev[i] - 0.06), 0.16, mid, 0, -CD / 2 - 0.06); kit.box(base, '#8fae5a', CW, 0.05, 0.22, mid, lev[i + 1] + 0.16, CD / 2 + 0.08)
-    const w = kit.live(stairs, mid, 0, 0); kit.box(w, blue, CW - 0.06, 1, CD - 0.06)
-    return w
-  })
-  const gates = [0, 1, 2, 3].map((i) => { const g = kit.live(stairs, CX - 0.7 + CW * i, 0, CD / 2), h = lev[Math.min(3, i + 1)] + 0.12; kit.box(g, '#5b3f2c', 0.09, h, CD, 0, 0, -CD / 2); kit.box(g, '#e2b04a', 0.1, 0.07, CD, 0, h - 0.03, -CD / 2); return g })
-  const victoria = kit.live(stairs), hull = kit.boat(victoria, 0, 0, { color: '#f7f4ec', len: 1.05, cabin: '#f7f4ec' }); kit.box(hull, '#c98a4a', 0.75, 0.03, 0.27, -0.08, 0.115, 0); kit.disk(hull, '#e2b04a', 0.055, 0.32, -0.12, 0.26, 0); kit.disk(hull, '#2b2430', 0.058, 0.07, -0.12, 0.54, 0); kit.rod(hull, '#c98a4a', [0.32, 0.1, 0], [0.32, 0.5, 0], 0.015); { const f = kit.flag(hull, -0.48, 0.05, 0, { h: 0.42 }); f.scale.setScalar(0.8); f.rotation.y = Math.PI }
-  const captain = kit.person(hull, 0.2, 0.12, 0, { coat: '#24304a', hat: '#ffffff', size: 0.8, turn: 3.5 })
-  const keeper = kit.person(stairs, CX - 0.2, lev[1] + 0.2, CD / 2 + 0.08, { coat: '#d8573c', hat: '#24304a', size: 1.2, turn: 3.3 })
+/** The locks at Vrangfoss, dug into the hillside between the lake and the upper canal. The lowest gate is at 0, and the boat climbs towards +x. */
+export function canalStairs({ kit, root, sound, sparks, act }: World3D, canal: Way) {
+  const { x: X, z: Z, turn, scale: S, room: CW, rooms: N } = LOCKS, base = kit.group(root, X, 0, Z), CD = 0.95, blue = '#4f9fc0', stone = '#a8a29a', cope = '#c9c3b8', stairs = kit.live(base), long = CW * N
+  base.rotation.y = turn; base.scale.setScalar(S); base.updateMatrixWorld(true)
+  const lev = Array.from({ length: N + 1 }, (_, i) => lerp(SEA, UP + 0.02, i / N) / S), here = (x: number, z: number, y = 0) => base.worldToLocal(v3(x, y, z))
+  for (const q of [-1, 1]) {
+    for (let i = 0; i < N; i++) { const top = lev[i + 1] + 0.09; kit.box(base, stone, CW + 0.02, top, 0.17, CW * (i + 0.5), 0, q * (CD / 2 + 0.085)); kit.box(base, cope, CW + 0.04, 0.035, 0.21, CW * (i + 0.5), top, q * (CD / 2 + 0.085)) }
+    // The stone ends a little way out in the lake, and lets go of the canal gently at the top.
+    kit.box(base, stone, 0.42, lev[0] + 0.13, 0.17, -0.21, 0, q * (CD / 2 + 0.085)); kit.box(base, cope, 0.46, 0.035, 0.21, -0.21, lev[0] + 0.13, q * (CD / 2 + 0.085)); kit.box(base, stone, 0.3, lev[N] + 0.09, 0.17, long + 0.15, 0, q * (CD / 2 + 0.085)); kit.box(base, cope, 0.3, 0.035, 0.21, long + 0.15, lev[N] + 0.09, q * (CD / 2 + 0.085))
+  }
+  kit.box(base, blue, 0.32, 0.05, CD, long + 0.18, lev[N] - 0.05, 0)
+  const basins = Array.from({ length: N }, (_, i) => { const w = kit.live(stairs, CW * (i + 0.5), 0, 0); kit.box(w, blue, CW - 0.02, 1, CD - 0.02); return w })
+  // Two leaves to every gate. They meet in the middle and lean against the water above them.
+  const gates = Array.from({ length: N + 1 }, (_, i) => [-1, 1].map((q) => { const g = kit.live(stairs, CW * i, 0, (q * CD) / 2), h = lev[Math.min(N, i + 1)] + 0.05; kit.box(g, '#5b3f2c', 0.07, h, CD / 2 + 0.03, 0, 0, -q * (CD / 4 + 0.01)); kit.box(g, '#e2b04a', 0.09, 0.05, CD / 2 + 0.03, 0, h, -q * (CD / 4 + 0.01)); return { g, q } }))
+  const victoria = kit.live(stairs), hull = kit.boat(victoria, 0, 0, { color: '#f7f4ec', len: 0.95, cabin: '#f7f4ec' }); kit.box(hull, '#c98a4a', 0.68, 0.03, 0.25, -0.08, 0.105, 0); kit.disk(hull, '#e2b04a', 0.052, 0.3, -0.12, 0.24, 0); kit.disk(hull, '#2b2430', 0.055, 0.065, -0.12, 0.5, 0); kit.rod(hull, '#c98a4a', [0.29, 0.1, 0], [0.29, 0.46, 0], 0.014); { const f = kit.flag(hull, -0.44, 0.05, 0, { h: 0.4 }); f.scale.setScalar(0.75); f.rotation.y = Math.PI }
+  const captain = kit.person(hull, 0.18, 0.12, 0, { coat: '#24304a', hat: '#ffffff', size: 0.72, turn: 1.4 })
+  const keeper = kit.person(stairs, 0.24, lev[1] + 0.125, CD / 2 + 0.085, { coat: '#d8573c', hat: '#24304a', size: 1, turn: Math.PI })
+  // Out on the lake, round to the gate, up the stairs, and along the canal until the trees.
+  const wait = here(X + 0.52, Z + 0.72), away = [0.25, 0.75].map((d) => canal.at(d + 0.1)).map((p) => here(p.x, p.z)), route = new T.CatmullRomCurve3([wait, here(X + 0.56, Z + 0.4), v3(-0.62, 0, 0), v3(-0.1, 0, 0), v3(CW / 2, 0, 0)].map((p) => p.setY(0)), false, 'centripetal'), out = new T.CatmullRomCurve3([v3(CW * (N - 0.5), 0, 0), v3(long + 0.1, 0, 0), ...away.map((p) => p.setY(0))], false, 'centripetal')
+  const pose = (c: T.Curve<T.Vector3>, k: number, y: number) => { const p = c.getPointAt(k), d = c.getTangentAt(k); hull.position.set(p.x, y, p.z); hull.rotation.y = Math.atan2(-d.z, d.x) }, STEP = 2.8, LAST = 0.4 + N * STEP, DIP = 0.02
+  const keep = (x: number, y: number) => keeper.g.position.set(x, y + 0.125, CD / 2 + 0.085)
   act('locks', stairs, {
-    seconds: 11,
-    cues: [[0.2, () => { sound.note(57, { voice: 'brass', dur: 0.5, vol: 0.12 }); sound.note(64, { voice: 'brass', dur: 0.5, vol: 0.1 }) }], ...[0, 1, 2].flatMap((i): [number, () => void][] => [[0.5 + i * 2.9, () => sound.glide(130, 90, { dur: 0.4, type: 'sawtooth', vol: 0.06 })], [2 + i * 2.9, () => { sound.hiss({ from: 500, to: 1300, dur: 1, vol: 0.14 }); sound.glide(220 + i * 80, 420 + i * 120, { dur: 1, vol: 0.06 }) }]]), [10, () => { sound.tune('57:.6 r:.2 64:1.2', { bpm: 160, voice: 'brass', vol: 0.14 }); sparks.burst(base.localToWorld(v3(CX + CW * 3, 2.3, 0)), { n: 34 }) }]],
+    seconds: 11.6,
+    cues: [[0.2, () => { sound.note(57, { voice: 'brass', dur: 0.5, vol: 0.12 }); sound.note(64, { voice: 'brass', dur: 0.5, vol: 0.1 }) }], ...[0, 1, 2].flatMap((i): [number, () => void][] => [[0.5 + i * STEP, () => sound.glide(130, 90, { dur: 0.4, type: 'sawtooth', vol: 0.06 })], [2 + i * STEP, () => { sound.hiss({ from: 500, to: 1300, dur: 1, vol: 0.14 }); sound.glide(220 + i * 80, 420 + i * 120, { dur: 1, vol: 0.06 }) }]]), [LAST + 0.7, () => { sound.tune('57:.6 r:.2 64:1.2', { bpm: 160, voice: 'brass', vol: 0.14 }); sparks.burst(base.localToWorld(v3(long, 1.6, 0)), { n: 30 }) }]],
     play(t) {
-      const step = Math.min(2, Math.floor(Math.max(0, t - 0.4) / 2.9)), s = t - 0.4 - step * 2.9, end = 1 - ramp(t, 10.6, 10.95)
-      let x = CX - 1.75, y = 0.06
-      if (t > 0.4) { const from = CX - 1.75, to = CX + CW * step; x = lerp(step ? CX + CW * (step - 1) : from, to, ramp(s, 0.35, 1.3)); y = lerp(step ? lev[step] : 0.06, lev[step + 1], ramp(s, 1.6, 2.6)) }
-      if (t > 9.1) x = lerp(CX + CW * 2, CX + CW * 3 - 0.1, ramp(t, 9.2, 10.1))
-      hull.position.set(x, y + 0.02 * Math.sin(t * 3) * part(t, 0, 0.5), 0); hull.scale.setScalar(t > 10.95 ? 1 : Math.max(0.01, end)); captain.armR.rotation.z = 2.5 * hold(t, 9.8, 10.1, 10.6, 10.9)
-      basins.forEach((w, i) => { const a = 0.4 + i * 2.9; w.scale.y = lerp(lev[i], lev[i + 1], ramp(t, a + 1.6, a + 2.6) * (1 - ramp(t, 10.3, 10.95))) })
-      gates.forEach((g, i) => { const a = 0.4 + i * 2.9; g.rotation.y = 1.45 * (i < 3 ? hold(t, a, a + 0.35, a + 1.2, a + 1.55) : hold(t, 8.9, 9.25, 10.2, 10.5)) })
-      const kx = t > 10.7 ? 0 : 0.4 + step * 2.9; keeper.g.position.set(CX - 0.2 + CW * (t > 0 ? lerp(Math.max(0, step - 1), step, ramp(t, kx, kx + 0.5)) : 0) * (1 - ramp(t, 10.5, 10.9)), lerp(lev[Math.max(1, step)], lev[step + 1], ramp(s, 0, 0.5)) + 0.2, CD / 2 + 0.08)
-      if (t === 0) keeper.g.position.set(CX - 0.2, lev[1] + 0.2, CD / 2 + 0.08)
-      const crank = hold(s, 1.5, 1.7, 2.5, 2.7) * (t > 0.4 && t < 9.2 ? 1 : 0); keeper.armL.rotation.x = keeper.armR.rotation.x = -1.4 * crank + 0.5 * crank * Math.sin(t * 14)
+      const step = Math.min(N - 1, Math.floor(Math.max(0, t - 0.4) / STEP)), s = t - 0.4 - step * STEP, back = t > 11.15, rise = ramp(s, 1.6, 2.5)
+      if (t < 0.4 || back) pose(route, 0, lev[0] - DIP); else if (t > LAST) pose(out, ramp(t, LAST + 0.3, 11), lev[N] - DIP); else if (!step) pose(route, ramp(s, 0.1, 1.35), lerp(lev[0], lev[1], rise) - DIP); else { hull.position.set(CW * (step - 0.5 + ramp(s, 0.3, 1.25)), lerp(lev[step], lev[step + 1], rise) - DIP, 0); hull.rotation.y = 0 }
+      hull.position.y += 0.01 * Math.sin(t * 3); hull.scale.setScalar(Math.max(0.01, back ? ramp(t, 11.2, 11.55) : 1 - ramp(t, 10.75, 11.1))); captain.armR.rotation.z = 2.5 * hold(t, LAST + 0.5, LAST + 0.8, 10.6, 10.9)
+      basins.forEach((w, i) => { const a = 0.4 + i * STEP; w.scale.y = lerp(lev[i], lev[i + 1], ramp(t, a + 1.6, a + 2.5) * (1 - ramp(t, 10.9, 11.5))) })
+      gates.forEach((leaves, i) => { const a = 0.4 + i * STEP, open = i < N ? hold(t, a, a + 0.35, a + 1.2, a + 1.55) : hold(t, LAST, LAST + 0.35, 10.2, 10.55); leaves.forEach(({ g, q }) => (g.rotation.y = q * (0.14 + 1.36 * open))) })
+      // The lock keeper walks along on the wall, one room at a time, and turns the crank.
+      const kx = 0.4 + step * STEP, up = t < 0.4 || t > 11.1 ? 0 : step ? lerp(step - 1, step, ramp(t, kx, kx + 0.6)) : 0, home = 1 - ramp(t, 10.4, 11.1), at = up * home; keep(0.24 + CW * at, lev[Math.min(N, Math.floor(at + 0.2) + 1)])
+      const crank = hold(s, 1.5, 1.7, 2.4, 2.6) * (t > 0.4 && t < LAST ? 1 : 0); keeper.armL.rotation.x = keeper.armR.rotation.x = -1.4 * crank + 0.5 * crank * Math.sin(t * 14); keeper.walk(t * 9, Math.abs(at % 1) > 0.02 && Math.abs(at % 1) < 0.98 ? 0.5 : 0); if (crank) keeper.armL.rotation.x = keeper.armR.rotation.x = -1.4 * crank + 0.5 * crank * Math.sin(t * 14)
     },
-    focus: 0.12, look: [CX + 1.3, 0.9, 0], photo: 5.6,
+    idle(t) { pose(route, 0, lev[0] - DIP + 0.01 * Math.sin(t * 1.6)) },
+    focus: 0.1, look: [CW * 1.4, 0.7, 0], photo: 5.6,
   })
 }

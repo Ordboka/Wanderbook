@@ -8,10 +8,10 @@ export interface Skier {
   kneel(k: number, side: number): void
   play?(t: number): void
 }
-interface Look { trousers?: string; hair?: string; skirt?: string; skin?: string; ski?: string; size?: number; wide?: number }
+export interface Look { trousers?: string; hair?: string; skirt?: string; skin?: string; ski?: string; size?: number; wide?: number }
 
 /** About 0.55 tall, faces +z, with skis on. */
-function skier(kit: Kit, p: T.Object3D, coat: string, { trousers = '#33384a', hair = '#6d4630', skirt, skin = '#f0c09a', ski = '#c98a4a', size = 1, wide = 1 }: Look = {}): Skier {
+export function skier(kit: Kit, p: T.Object3D, coat: string, { trousers = '#33384a', hair = '#6d4630', skirt, skin = '#f0c09a', ski = '#c98a4a', size = 1, wide = 1 }: Look = {}): Skier {
   const g = kit.live(p), body = kit.live(g), skis = [-1, 1].map((s) => { const k = kit.live(g, s * 0.055, 0, 0); kit.box(k, ski, 0.05, 0.018, 0.62, 0, 0, 0.02); kit.box(k, ski, 0.046, 0.016, 0.1, 0, 0.012, 0.35).rotation.x = -0.45; return k })
   const legs = [-1, 1].map((s) => { const l = kit.live(g, s * 0.05, 0.19, 0), shin = kit.live(l, 0, -0.09, 0); kit.rod(l, trousers, [0, 0.01, 0], [0, -0.09, 0], 0.036); kit.rod(shin, trousers, [0, 0, 0], [0, -0.09, 0], 0.032); return { l, shin } })
   if (skirt) kit.lathe(body, skirt, [[0, 0], [0.155 * wide, 0], [0.1, 0.16], [0, 0.19]], 0, 0.05, 0, 12)
@@ -24,7 +24,7 @@ function skier(kit: Kit, p: T.Object3D, coat: string, { trousers = '#33384a', ha
   } }
 }
 const brim = (kit: Kit, h: T.Object3D, c: string, tall = 0.07, wide = 0.135) => { kit.disk(h, c, 0.088, tall, 0, 0.115, -0.005, 0.08); kit.disk(h, c, wide, 0.02, 0, 0.115, 0.005) }
-const cap = (kit: Kit, h: T.Object3D, c: string, bob?: string) => { kit.ball(h, c, 0.096, 0, 0.105, -0.008, 0.075); if (bob) kit.ball(h, bob, 0.034, 0, 0.19, 0) }
+export const cap = (kit: Kit, h: T.Object3D, c: string, bob?: string) => { kit.ball(h, c, 0.096, 0, 0.105, -0.008, 0.075); if (bob) kit.ball(h, bob, 0.034, 0, 0.19, 0) }
 
 /** A poor man from Morgedal, in his everyday clothes, with one long stick. */
 export function farmer(kit: Kit, p: T.Object3D) {

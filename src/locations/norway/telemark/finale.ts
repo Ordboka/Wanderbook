@@ -4,7 +4,7 @@ import { spell } from '@/engine/letters'
 import { NOISE, show } from '@/engine/lights'
 import { defineFinale, type Cue } from '@/engine/party'
 import { cast, farmer, granny, type Skier } from './cast'
-import { SPOT, telemark } from './land'
+import { telemark } from './land'
 
 type P = [x: number, y: number]
 /** The name as one line of a pen, joined up like handwriting. Each piece goes from where the pen is: two handles and a point, or just a point. A turn on the spot is a jump turn. */
@@ -56,7 +56,7 @@ export default defineFinale({
 
     // ---------- the first snow ----------
     // The same ground as the map, a finger's width higher. The snow line comes down from the mountains to the sea.
-    const line = { value: 9 }, cover = telemark(Object.values(SPOT)).build(kit, root, () => '#ffffff', 0.17)
+    const line = { value: 9 }, cover = telemark().build(kit, root, () => '#ffffff', 0.17)
     cover.position.y = 0.035; cover.material = new T.ShaderMaterial({ uniforms: { line }, vertexShader: 'varying vec3 p,n;void main(){p=position;n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `${NOISE}varying vec3 p,n;uniform float line;void main(){float e=p.y+.5*cloud(p.xz*1.3)+.2*cloud(p.xz*5.)-line;if(e<0.)discard;float l=clamp(dot(normalize(n),normalize(vec3(-.5,.75,.45))),0.,1.);gl_FragColor=vec4(mix(vec3(.56,.67,.86),vec3(1.,.965,.93),smoothstep(.25,.95,l)),1.);
     }` }); show(root, cover)
     const FLAKES = 420, flakes = show(root, new T.InstancedMesh(new T.IcosahedronGeometry(0.075, 0), new T.MeshBasicMaterial({ color: '#ffffff' }), FLAKES)), m4 = new T.Matrix4(), q0 = new T.Quaternion(), va = V(0, 0, 0), vb = V(0, 0, 0)

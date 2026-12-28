@@ -99,7 +99,11 @@ export default defineScene(place, {
     kit.box(root, '#3b3f4c', 0.4, 0.5, 0.04, FX - 0.35, 0, FZ + 0.52)
     // Trees on both sides, below the rock.
     const busy = (x: number, z: number) => Math.hypot(x, z) > R - 0.5 || up(x, z) > 3.4 || up(x, z) < 0.12 || (x > 0 && (Math.abs(z - IZ) < 1 || Math.abs(z - CZ) < 0.8 || Math.hypot(x - 5.6, z - 1) < 1.8 || Math.hypot(x - 3.4, z - 5.2) < 1.45 || nearLine(x, z))) || Math.hypot(x - VX, z - VZ) < 2.6 || Math.hypot(x - FX, z - FZ) < 1.5 || (x > -8.8 && x < -6.4 && z > 8) || (z < -2.2 && z > -5.6 && Math.abs(x + 4.3 - (z + 2.2) * 0.95) < 0.75)
-    for (const [x, z, r, n, s] of [[5.2, 4.2, 1.9, 16, 2], [3.4, -7.6, 1.4, 9, 5], [-6.4, 2.2, 1.8, 14, 8], [-5, -5, 1.9, 16, 3], [8.6, 5.6, 2, 16, 4], [-10.5, 11.2, 1.8, 10, 6], [12.6, 7.6, 1.6, 9, 9]]) kit.forest(root, x, z, r, n, { height: up, skip: busy, seed: s, size: 0.72, kind: (p, a, b, h, y) => kit.spruce(p, a, b, h, y, { snow: true, color: '#2d5f56' }) })
+    // No tree stands on the ski slope, by the house of the ski lift, or inside another tree.
+    const trees: [number, number][] = [], LIFT = { x: -6.7, z: 1.2 }, HUT = { x: LIFT.x + 0.55, z: LIFT.z + 1.15 }
+    const slope = (x: number, z: number) => { const u = x - LIFT.x, w = z - LIFT.z, along = -0.754 * u - 0.657 * w, side = -0.657 * u + 0.754 * w; return along > -0.5 && along < 5.4 && side > -0.45 && side < 1.6 }
+    const taken = (x: number, z: number) => slope(x, z) || Math.hypot(x - HUT.x, z - HUT.z) < 0.65 || trees.some(([a, b]) => Math.hypot(x - a, z - b) < 0.3)
+    for (const [x, z, r, n, s] of [[5.2, 4.2, 1.9, 16, 2], [3.4, -7.6, 1.4, 9, 5], [-6.4, 2.2, 1.8, 14, 8], [-5, -5, 1.9, 16, 3], [8.6, 5.6, 2, 16, 4], [-10.5, 11.2, 1.8, 10, 6], [12.6, 7.6, 1.6, 9, 9]]) kit.forest(root, x, z, r, n, { height: up, skip: (a, b) => busy(a, b) || taken(a, b), seed: s, size: 0.72, kind: (p, a, b, h, y) => { trees.push([a, b]); return kit.spruce(p, a, b, h, y, { snow: true, color: '#2d5f56' }) } })
 
     // ---------- the sun mirrors ----------
     const LX = 6.6, LZ = 1, MY = up(LX, LZ) + 1, mirrors: T.Group[] = []
@@ -429,7 +433,7 @@ export default defineScene(place, {
       kit.house(mael, '#efe6d2', -5.6, 12.4, { w: 0.95, d: 0.7, h: 0.6, roof: snow, trim: '#5f7d72', turn: 0.35, floors: 2 }); kit.house(mael, '#b8433a', -4.1, 13.2, { w: 1.2, d: 0.78, h: 0.55, roof: snow, trim: '#fff8ec', chimney: false, turn: -0.25 })
       for (let i = 0; i < 9; i++) { const x = -3 + i * 0.36, z = 14.5 - 0.02 * i * i; kit.rod(mael, '#8a6a4c', [x, 0, z], [x + 0.02, 0.26, z], 0.018); if (i) for (const y of [0.1, 0.2]) kit.rod(mael, '#8a6a4c', [x - 0.36, y, 14.5 - 0.02 * (i - 1) ** 2], [x, y, z], 0.012) }
       kit.path(mael, '#dfe6ee', [[-0.9, 11.1], [-2.2, 11.6], [-3.7, 12], [-4.6, 12.15]], 0.34, { y: 0.02 }); kit.path(mael, '#dfe6ee', [[-2.6, 11.6], [-3.3, 11.4]], 0.3, { y: 0.02 })
-      for (const [x, z, r, n, s] of [[-7.6, 12.9, 1.2, 9, 12], [-1.4, 14.6, 0.8, 6, 3], [-5.6, 9.9, 0.9, 7, 7]]) kit.forest(mael, x, z, r, n, { height: up, skip: (a, b) => Math.hypot(a, b) > R - 0.4 || up(a, b) > 3 || Math.hypot(a + 3.7, b - 10.2) < 1.4, seed: s, size: 0.7, kind: (p, a, b, h, y) => kit.spruce(p, a, b, h, y, { snow: true, color: '#2d5f56' }) })
+      for (const [x, z, r, n, s] of [[-7.6, 12.9, 1.2, 9, 12], [-1.4, 14.6, 0.8, 6, 3], [-5.6, 9.9, 0.9, 7, 7]]) kit.forest(mael, x, z, r, n, { height: up, skip: (a, b) => Math.hypot(a, b) > R - 0.4 || up(a, b) > 3 || Math.hypot(a + 3.7, b - 10.2) < 1.4 || Math.hypot(a + 7.7, b - 11.9) < 1.15 || taken(a, b), seed: s, size: 0.7, kind: (p, a, b, h, y) => { trees.push([a, b]); return kit.spruce(p, a, b, h, y, { snow: true, color: '#2d5f56' }) } })
     }
     // Two children with one kicksled, all the way to the church and back.
     const spark = kit.live(root), rider = kit.person(spark, 0, 0.12, 0.12, { coat: '#e0442f', hat: '#ffd400', size: 0.95 }), pusher = kit.person(spark, 0, 0.02, -0.28, { coat: '#2f8fd0', hat: '#c8372d', size: 1.1 }), kick = new T.CatmullRomCurve3([v3(-1.2, 0.03, 11.35), v3(-2.3, 0.03, 11.75), v3(-3.4, 0.03, 12), v3(-4.35, 0.03, 12.15), v3(-3.3, 0.03, 12.35), v3(-1.9, 0.03, 12.2)], true)
@@ -581,9 +585,9 @@ export default defineScene(place, {
 
     // ---------- the ski lift at Gaustablikk ----------
     {
-      const a = on(-6.7, 1.2), b = on(-10.6, -2.2), masts = [0.03, 0.35, 0.67, 0.97].map((k) => { const p = on(lerp(a.x, b.x, k), lerp(a.z, b.z, k)); return p.setY(p.y + 1) }), wireAt = (k: number) => { const f = Math.min(2.999, Math.max(0, k) * 3), i = Math.floor(f); return masts[i].clone().lerp(masts[i + 1], f - i) }
+      const a = on(LIFT.x, LIFT.z), b = on(-10.6, -2.2), masts = [0.03, 0.35, 0.67, 0.97].map((k) => { const p = on(lerp(a.x, b.x, k), lerp(a.z, b.z, k)); return p.setY(p.y + 1) }), wireAt = (k: number) => { const f = Math.min(2.999, Math.max(0, k) * 3), i = Math.floor(f); return masts[i].clone().lerp(masts[i + 1], f - i) }
       const pylons = kit.group(root); for (const m of masts) { kit.rod(pylons, steel, [m.x, m.y - 1.2, m.z], m.toArray(), 0.045); kit.box(pylons, steel, 0.5, 0.05, 0.05, m.x, m.y - 0.03, m.z).rotation.y = -0.85 } for (let i = 0; i < 3; i++) kit.rod(pylons, '#2f3442', masts[i].toArray(), masts[i + 1].toArray(), 0.014)
-      kit.house(pylons, '#8c3b2e', a.x + 0.75, a.z + 0.35, { w: 0.6, d: 0.6, h: 0.4, y: up(a.x + 0.75, a.z + 0.35) - 0.06, roof: snow, trim: '#fff8ec', chimney: false })
+      kit.house(pylons, '#8c3b2e', HUT.x, HUT.z, { w: 0.6, d: 0.6, h: 0.4, y: up(HUT.x, HUT.z) - 0.06, roof: snow, trim: '#fff8ec', chimney: false })
       const riders = ['#ff8a2e', '#2f8fd0', '#e2385a', '#5aa04a', '#ffd400'].map((c, i) => { const p = kit.person(root, 0, 0, 0, { coat: c, trousers: '#24304a', hat: ['#ffffff', '#ffd400', '#2f6fb0'][i % 3], size: 1.15 }), bar = kit.live(root); for (const s of [-1, 1]) kit.box(p.g, '#2b2f3c', 0.05, 0.02, 0.55, s * 0.05, 0, 0.03); kit.rod(bar, '#3a3f4c', [0, 0, 0], [0, -0.75, 0], 0.012); return { p, bar } })
       every((t) => riders.forEach(({ p, bar }, i) => {
         // Slowly up, and down again in half the time.
