@@ -2,7 +2,7 @@
 // and a bed for every road, railway and river. The map and the first snow of the finale both stand on it.
 import type { Kit, P2, P3, Paint } from '@/engine/kit'
 import { within } from '@/engine/border'
-import { lerp, ramp } from '@/engine/ease'
+import { lerp, ramp, part } from '@/engine/ease'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import * as T from 'three'
 import lakesData from './lakes.json'
@@ -22,6 +22,18 @@ export const SPOT = {
   eidsborg: { x: -4.72, z: -6.55, r: 0.72 }, mill: { x: -2.77, z: -15.27, r: 0.85 }, rose: { x: -1.23, z: -10.81, r: 0.95 }, fen: { x: 4.3, z: 8.3, r: 0.75 }, dalen: { x: -7.4, z: -7.15, r: 1.2, y: 0.62 }, fyresdal: { x: -8.5, z: 0.7, r: 1.05 },
   rjukan: { x: 6.92, z: -11.12, r: 0.9 }, skien: { x: 8.5, z: 13.38, r: 0.8 },
 } satisfies Record<string, Spot>
+
+/** Sondre Norheim's slope in Morgedal: from the top of a small hill down to a level spot by the road. `s` goes down the middle of it, `side` out to the left of the skier. */
+const TOP_OF_RUN: P2 = [-3.05, -8.85], RUN_WAY: P2 = [0.515, 0.857]
+export const RUN = {
+  long: 3.4, half: 0.72, turn: Math.atan2(RUN_WAY[0], RUN_WAY[1]), /** The barn stands in the slope, from here to there. */ barn: [2, 2.5] as P2,
+  at: (s: number, side = 0): P2 => [TOP_OF_RUN[0] + RUN_WAY[0] * s + RUN_WAY[1] * side, TOP_OF_RUN[1] + RUN_WAY[1] * s - RUN_WAY[0] * side],
+  of: (x: number, z: number): P2 => { const u = x - TOP_OF_RUN[0], w = z - TOP_OF_RUN[1]; return [u * RUN_WAY[0] + w * RUN_WAY[1], u * RUN_WAY[1] - w * RUN_WAY[0]] },
+  /** The ground on it: a slope, a step that the barn hides, and a run-out. */
+  y: (s: number) => (s < 2 ? lerp(2.15, 1.53, part(s, 0, 2)) : s < 2.4 ? lerp(1.53, 1.14, part(s, 2, 2.4)) : lerp(1.14, 1.05, part(s, 2.4, 3.4))),
+  /** Snow has stayed here, with an uneven edge. */
+  snowy: (x: number, z: number) => { const [s, side] = RUN.of(x, z), wave = 0.1 * Math.sin(s * 4.1) + 0.06 * Math.sin(s * 9.3 + side * 3); return s > -0.25 + wave && s < 3.5 + wave && Math.abs(side) < 0.8 + wave },
+}
 
 /** The staircase: the lowest gate is here, on the shore of Norsjø, and it climbs along `turn`. */
 export const LOCKS = { x: 5.35, z: 7.35, turn: 2.7, scale: 0.52, room: 1.3, rooms: 3 }
@@ -80,6 +92,7 @@ export function telemark(rise = RISE) {
   const ORDER: Record<Sort, number> = { snow: 0, rail: 1, road: 2, river: 3, stairs: 4 }
   const land = readRelief(data as ReliefData, { ...LOOK, rise, shape(y, x, z) {
     for (const f of flats) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.r + 0.6) y = lerp(y, f.y, 1 - ramp(d, f.r, f.r + 0.6)) }
+    { const [s, side] = RUN.of(x, z), w = ramp(s, -0.65, -0.05) * (1 - ramp(s, RUN.long, RUN.long + 0.55)) * (1 - ramp(Math.abs(side), RUN.half, RUN.half + 0.8)); if (w > 0) y = lerp(y, RUN.y(s), w) }
     for (const l of lakes) if (near(l, x, z)) {
       const d = off(l.ring, x, z) - l.fat
       if (d < 0) return Math.max(0.01, l.y - 0.02 - 0.22 * ramp(-d, 0, 0.12))
@@ -119,7 +132,8 @@ export function telemark(rise = RISE) {
   /** How far to the nearest road, track or river. */
   const clear = (x: number, z: number) => { let best = 9; for (const w of ways) for (let i = 0; i < w.pts.length; i += 2) best = Math.min(best, Math.hypot(x - w.pts[i].x, z - w.pts[i].z) - w.wide / 2); return best }
   // ---------- the houses find a place each ----------
-  const reserved = (x: number, z: number, room: number) => flats.some((f) => Math.hypot(x - f.x, z - f.z) < f.r + room || (Math.abs(x - f.x) < f.r * 0.7 && z > f.z && z < f.z + f.r + 0.75))
+  const onRun = (x: number, z: number, room: number) => { const [s, side] = RUN.of(x, z); return s > -0.4 - room && s < RUN.long + 0.4 + room && Math.abs(side) < RUN.half + 0.3 + room }
+  const reserved = (x: number, z: number, room: number) => onRun(x, z, room) || flats.some((f) => Math.hypot(x - f.x, z - f.z) < f.r + room || (Math.abs(x - f.x) < f.r * 0.7 && z > f.z && z < f.z + f.r + 0.75))
   for (const [vx, vz, n, white = false] of VILLAGES) for (let i = 0, built = 0; i < 160 && built < n; i++) {
     const a = i * 2.4, d = 0.24 * Math.sqrt(i * 1.5), x = vx + Math.cos(a) * d, z = vz + Math.sin(a) * d, hs = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => height(x + 0.3 * Math.cos(k * 0.785), z + 0.3 * Math.sin(k * 0.785)))
     if (Math.min(...hs) < 0.08 || Math.max(...hs) - Math.min(...hs) > 0.42 || land.out(x, z) > R - 1.2 || wet(x, z, 0.28) || clear(x, z) < 0.27 || reserved(x, z, 0.28) || homes.some((h) => Math.hypot(h.x - x, h.z - z) < 0.52)) continue

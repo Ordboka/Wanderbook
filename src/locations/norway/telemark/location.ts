@@ -15,9 +15,7 @@ export default defineLocation({
       fact: 'The torch for the 1952 Winter Olympics in Oslo was not lit in Greece, but in the fireplace of a cottage in [Morgedal](morgedal). Then 94 skiers carried it to the city, one after another, for about 225 kilometres.',
       more: `It was the first torch relay of any Winter Games. The cottage was chosen because Sondre Norheim was born there in 1825. He was a poor farmer who bent and turned on his skis like nobody before him, and made people want to try.
 
-The International Olympic Committee calls it a “symbolic” flame, since a proper one has to come from Olympia. Nobody in Morgedal seems to have lost any sleep over it. The fireplace was used again for the Games of 1960, and for a relay in 1994.
-
-Look at the skiers’ knees: one foot forward, one heel up. That is a telemark turn.`,
+The International Olympic Committee calls it a “symbolic” flame, since a proper one has to come from Olympia. Nobody in Morgedal seems to have lost any sleep over it. The fireplace was used again for the Games of 1960, and for a relay in 1994.`,
       source: 'https://en.wikipedia.org/wiki/1952_Winter_Olympics_torch_relay',
     },
     rose: {
@@ -154,6 +152,21 @@ The factories closed one by one, and the town needed a new tune. Every August it
 
 The Mississippi Blues Trail, which marks the places that matter in the history of the blues, put up its first sign outside America in Notodden.`,
       source: 'https://en.wikipedia.org/wiki/Notodden_Blues_Festival',
+    },
+    norheim: {
+      name: 'Sondre Norheim’s slope',
+      icon: '⛷️',
+      fact: 'Skiers all over the world know the word Telemark. In a telemark turn you slide one ski forward, bend both knees and lift the back heel. Sondre Norheim from [Morgedal](morgedal) made it famous in the 1860s.',
+      more: `Ski jumpers still land that way: one foot in front of the other, knees bent, arms out. It is called a telemark landing. Five judges give up to 20 points each, and landing with your feet side by side costs you at least two.
+
+Norheim was a tenant farmer, a carpenter and a wood carver. He made shorter skis with a waist, and bindings of twisted twigs around the heel. Until then a ski was mostly a way of getting to the neighbours. Now you could turn it, and jump without losing it.
+
+People in Morgedal raced down hills full of bumps and trees. In 1868 Norheim went on skis to the capital, three days away, and won there too. A newspaper wrote that even the trees shook when he jumped.
+
+Life as a tenant was hard, and in 1884 he left for America with his family. He ended up on the prairie of North Dakota, which is very flat. They say there was always a pair of skis outside his door.
+
+The barn and the score cards are our addition.`,
+      source: 'https://nbl.snl.no/Sondre_Norheim',
     },
     treetops: {
       name: 'A walk in the treetops',

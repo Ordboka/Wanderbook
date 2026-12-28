@@ -6,8 +6,9 @@ import type { P2, P3 } from '@/engine/kit'
 import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
 import { canalStairs, heddalChurch, rosePainter } from './classics'
-import { AWAY, R, SEA, SPOT, bridges, ribbon, telemark, type Way } from './land'
+import { AWAY, R, RUN, SEA, SPOT, bridges, ribbon, telemark, type Way } from './land'
 import place from './location'
+import { norheim } from './norheim'
 import { home } from './parts'
 import { dreamer, fiddler, morgedal, serpent, volcano, whetstone } from './secrets'
 import { blues, dalenHotel, kragero, treetops } from './sights'
@@ -38,6 +39,7 @@ export default defineScene(place, {
     land.build(kit, root, (m, steep, w, x, z) => {
       const n = 0.5 + 0.28 * Math.sin(x * 1.5 + 1.4 * Math.sin(z * 1.1)) + 0.22 * Math.sin(z * 2.3 - x * 1.2 + 2 * Math.sin(x * 0.7)), k = Math.min(1, Math.max(0, n)) * 0.75 + w * 0.25
       if (!own(x, z)) return m > 1250 ? '#dcdfdd' : mix('#bcbfab', '#c6c8b7', w)
+      if (RUN.snowy(x, z)) return mix('#f7fafb', '#e9f1f7', w)
       if (m > 1280 + k * 260 && steep < 2) return '#f7fafb'
       if (steep > 1.6 && m > 60) return mix('#86837f', '#9c958d', w)
       if (m > 1060 + k * 120) return mix('#9c9688', '#a98a78', k)
@@ -59,7 +61,7 @@ export default defineScene(place, {
 
     // ---------- the stories ----------
     const [kx, kz] = at(58.815, 9.50)
-    morgedal(world, put('morgedal'), ways.relay)
+    morgedal(world, put('morgedal'), ways.relay); norheim(world, height)
     serpent(world, [2.05, land.lakes.seljord.y, -0.1], -Math.atan2(3.4, 2), put('tower'))
     dreamer(world, put('dream')); whetstone(world, put('eidsborg')); fiddler(world, put('mill')); volcano(world, put('fen'))
     heddalChurch(world, put('heddal')); rosePainter(world, put('rose')); canalStairs(world, ways.canal)
