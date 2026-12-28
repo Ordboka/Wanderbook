@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import type { Cue } from '@/engine/party'
+import * as vehicles from '@/locations/norway/vehicles'
 import { doll, face, limb, show } from '../../more-romsdal/parts'
 import { elk } from '../models'
 import place from './location'
@@ -232,7 +233,7 @@ export default defineScene(place, {
     }
 
     // ---------- an ordinary day ----------
-    const truck = kit.live(root), canoe = kit.live(root), paddle = kit.live(canoe, 0.05, 0.14, 0), birds = [0, 1, 2].map((i) => kit.gull(root, 0, 0, 0, 0.8, i ? '#3a3f4a' : '#5a5048')), clouds = [[-6, 4.6, -5.5, 0.9], [4.5, 5.2, -7, 1.1], [8, 4.2, 3.5, 0.7]].map(([x, y, z, s]) => ({ g: kit.cloud(root, x, y, z, s), x })), cars = Array.from({ length: 3 }, () => { const c = kit.live(root); kit.box(c, '#c8372d', 0.78, 0.27, 0.24, 0, 0.08, 0); kit.box(c, '#f2ead8', 0.785, 0.04, 0.245, 0, 0.12, 0); kit.box(c, kit.window, 0.66, 0.08, 0.248, 0, 0.21, 0); kit.box(c, '#4d5260', 0.74, 0.03, 0.2, 0, 0.35, 0); return c })
+    const truck = kit.live(root), canoe = kit.live(root), paddle = kit.live(canoe, 0.05, 0.14, 0), birds = [0, 1, 2].map((i) => kit.gull(root, 0, 0, 0, 0.8, i ? '#3a3f4a' : '#5a5048')), clouds = [[-6, 4.6, -5.5, 0.9], [4.5, 5.2, -7, 1.1], [8, 4.2, 3.5, 0.7]].map(([x, y, z, s]) => ({ g: kit.cloud(root, x, y, z, s), x })), cars = Array.from({ length: 3 }, (_, i) => vehicles.railcar(kit, kit.live(root), 'roros', { len: 0.82, h: 0.27, w: 0.24, y: 0.07, nose: ([1, 0, -1] as const)[i] }))
     kit.box(truck, '#2f6f9f', 0.17, 0.2, 0.18, 0.32, 0.05, 0); kit.box(truck, '#22303f', 0.03, 0.08, 0.15, 0.4, 0.15, 0); kit.box(truck, '#3a3f4a', 0.62, 0.04, 0.16, -0.1, 0.06, 0); for (let i = 0; i < 5; i++) kit.rod(truck, i % 2 ? '#c08a56' : '#a06c41', [-0.42, 0.13 + (i > 2 ? 0.065 : 0), ((i % 3) - (i > 2 ? 0.5 : 1)) * 0.062], [0.2, 0.13 + (i > 2 ? 0.065 : 0), ((i % 3) - (i > 2 ? 0.5 : 1)) * 0.062], 0.034); for (const x of [-0.32, -0.16, 0.3]) for (const s of [-1, 1]) kit.disk(truck, '#22202b', 0.05, 0.03, x, 0.05, s * 0.09 - 0.015, 0.05, 10).rotation.x = Math.PI / 2
     kit.ball(canoe, '#c8553d', 0.36, 0, 0.03, 0, 0.055, 0.09); const rower = doll(kit, canoe, '#f0b429', { hair: '#6d4630' }); rower.scale.setScalar(0.55); rower.position.set(-0.06, 0.03, 0); rower.rotation.y = Math.PI / 2; kit.rod(paddle, '#8a6040', [0, 0.06, -0.16], [0, -0.06, 0.18], 0.01)
     const main = new T.CatmullRomCurve3(ways[0].map(([x, z]) => V(x, 0, z))), long = main.getLength(), railway = line.getLength(), over = (x: number) => { const d = Math.abs(x - mid(-0.8)), w = half(-0.8) + 0.3; return d < w ? 0.2 : 0.05 + 0.15 * (1 - ramp(d, w, w + 0.6)) }

@@ -2,6 +2,7 @@
 import * as T from 'three'
 import type { Kit, P2 } from '@/engine/kit'
 import { dice } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 
 const WALL = '#efe3c2', TRIM = '#fffaf0', SLATE = '#4b4f5c'
 /** Eidsvoll House, front to +z. The front opens like the doors of a doll's house, and inside is the hall where they sat. */
@@ -70,9 +71,7 @@ export function timber(kit: Kit, p: T.Object3D) {
 }
 /** Today's local train: one carriage, 0.55 long. */
 export function carriage(kit: Kit, p: T.Object3D, front: 0 | 1 | -1) {
-  const g = kit.live(p); kit.box(g, '#d8d9dc', 0.54, 0.15, 0.15, 0, 0.04, 0); kit.box(g, '#c8202f', 0.55, 0.04, 0.155, 0, 0.045, 0); kit.box(g, kit.glow('#ffe2a0', '#33405a'), 0.5, 0.055, 0.157, 0, 0.11, 0); kit.box(g, '#7d8794', 0.48, 0.02, 0.1, 0, 0.19, 0)
-  if (front) { kit.box(g, '#c8202f', 0.06, 0.15, 0.152, front * 0.27, 0.04, 0); kit.box(g, '#22242e', 0.065, 0.055, 0.12, front * 0.272, 0.11, 0) }
-  return g
+  return vehicles.railcar(kit, kit.live(p), 'vy', { len: 0.55, h: 0.15, w: 0.15, y: 0.04, nose: front })
 }
 /** The art centre: five rooms spread like a hand of cards, low and pale. */
 export function artHouse(kit: Kit, p: T.Object3D) {

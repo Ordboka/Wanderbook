@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
+import * as vehicles from '@/locations/norway/vehicles'
 import { doll, face, limb, show } from '../more-romsdal/parts'
 import { ground } from './ground'
 import { church, elk, fortress, jutul, skier } from './models'
@@ -65,7 +66,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage, at: Spots, { ru
     const long = line.getLength(), u0 = nearest(line, V(at.stop.x, 0, at.stop.z)), p0 = line.getPointAt(u0), way = line.getTangentAt(u0), D = u0 * long
     const site = kit.live(root, p0.x, height(p0.x, p0.z) + 0.05, p0.z); site.rotation.y = Math.atan2(-way.z, way.x) // +x is along the rails, going north
     kit.box(site, '#b9b2a6', 1.5, 0.08, 0.26, -0.55, -0.02, 0.3); kit.house(site, '#d9a441', -0.75, 0.62, { w: 0.42, d: 0.75, h: 0.36, turn: Math.PI / 2, roof: '#5b5f66', trim: '#8a3f2f' }); kit.house(site, '#d9a441', -0.1, 0.66, { w: 0.28, d: 0.34, h: 0.24, roof: '#5b5f66', trim: '#8a3f2f', chimney: false }); kit.lamp(site, 0.18, 0.4, 0, 0.5)
-    const cars = [0, 1, 2].map((i) => { const c = kit.live(root); kit.box(c, '#c8372d', 0.5, 0.22, 0.2, 0, 0.05, 0); kit.box(c, '#f2ead8', 0.505, 0.035, 0.205, 0, 0.08, 0); kit.box(c, kit.window, 0.42, 0.07, 0.208, 0, 0.16, 0); kit.box(c, '#4d5260', 0.48, 0.025, 0.17, 0, 0.27, 0); if (!i) { kit.box(c, '#33405a', 0.02, 0.08, 0.15, 0.25, 0.15, 0); kit.box(c, kit.lit('#fff2b8'), 0.02, 0.035, 0.12, 0.255, 0.08, 0) } return c })
+    const cars = [0, 1, 2].map((i) => { return vehicles.railcar(kit, kit.live(root), 'roros', { len: 0.52, h: 0.22, w: 0.2, nose: ([1, 0, -1] as const)[i] }) })
     const beast = elk(kit, site, { size: 0.68 }), guard = doll(kit, site, '#26324a', { hat: '#26324a' }), wag = limb(kit, guard, '#26324a', 1), flag = kit.live(wag, 0.02, -0.17, 0), puff = [0, 1, 2].map(() => { const q = kit.live(site); kit.ball(q, '#6d6f76', 0.1); return q }); kit.rod(flag, '#6b4a35', [0, 0, 0], [0, -0.22, 0], 0.01); kit.box(flag, '#d8202a', 0.14, 0.11, 0.01, 0.07, -0.24, 0)
     const STOP = D - 0.45, away = V(0.9, -0.02, 0.62)
     act('rorosline', site, {

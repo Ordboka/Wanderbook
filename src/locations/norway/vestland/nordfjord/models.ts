@@ -34,7 +34,7 @@ export function longship(kit: Kit, p: T.Object3D) {
 export function cabin(kit: Kit, p: T.Object3D) {
   const g = kit.live(p)
   kit.rod(g, '#5b636e', [0, 0.02, 0], [0, -0.2, 0], 0.014); kit.box(g, '#5b636e', 0.16, 0.03, 0.04, 0, -0.01, 0)
-  kit.box(g, '#22282f', 0.3, 0.06, 0.2, 0, -0.48, 0); kit.box(g, kit.window, 0.29, 0.15, 0.19, 0, -0.42, 0); kit.box(g, '#d8433a', 0.31, 0.05, 0.21, 0, -0.27, 0)
+  kit.box(g, '#22282f', 0.3, 0.06, 0.2, 0, -0.48, 0); kit.box(g, kit.window, 0.29, 0.15, 0.19, 0, -0.42, 0); kit.box(g, '#22282f', 0.31, 0.05, 0.21, 0, -0.27, 0)
   for (const x of [-0.14, 0, 0.14]) for (const s of [-1, 1]) kit.box(g, '#22282f', 0.015, 0.15, 0.012, x, -0.42, s * 0.097)
   return g
 }

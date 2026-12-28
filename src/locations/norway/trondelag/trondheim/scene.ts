@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 
 // True to the map: north is -z. Seen from the south-west, across the bend of the river, with the fjord behind.
@@ -210,8 +211,7 @@ export default defineScene(place, {
       o.position.set(p.x - d.z * lane, p.y, p.z + d.x * lane); o.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(Math.max(-1, Math.min(1, d.y)))); o.rotation.order = 'YXZ'
       o.scale.setScalar(Math.max(0.01, size * Math.min(1, k / fade, (1 - k) / fade))); o.visible = k > 0 && k < 1
     }
-    const coach = (color: string, nose: boolean) => { const g = kit.live(root); kit.box(g, color, 0.62, 0.17, 0.19, 0, 0.05, 0); kit.box(g, kit.window, 0.52, 0.06, 0.195, 0, 0.12, 0); kit.box(g, '#c9ccd2', 0.6, 0.03, 0.17, 0, 0.22, 0); kit.box(g, '#2b2a33', 0.5, 0.05, 0.12); if (nose) for (const x of [-0.32, 0.32]) kit.box(g, '#33405a', 0.03, 0.09, 0.16, x, 0.11, 0); return g }
-    const train = ['#c8372d', '#dfe3e6', '#c8372d'].map((c, i) => coach(c, i !== 1)), LENGTH = rail.getLength(), RUN_TIME = 26
+    const train = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'trondelag', { len: 0.64, h: 0.18, w: 0.19, nose })), LENGTH = rail.getLength(), RUN_TIME = 26
     const traffic = [[0, '#d8573c', 0.055, 0.1], [0, '#3b7ea1', 0.05, 0.6], [1, '#f4efe2', 0.06, 0.3], [1, '#6f9e5b', 0.05, 0.8], [3, '#e9b23b', 0.05, 0.2], [3, '#c9ccd2', 0.045, 0.7], [4, '#7a5aa8', 0.08, 0.5]].map(([road, c, speed, at], i) => ({ car: kit.car(root, c as string), curve: roads[road as number], speed: speed as number, at: at as number, back: i % 2 === 1 }))
     every((t) => {
       // One train every 40 seconds, in turn from each side.

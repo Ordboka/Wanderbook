@@ -3,6 +3,7 @@ import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P3, PersonLook } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
+import * as vehicles from '@/locations/norway/vehicles'
 import { SHIRT, home, stripes } from '../../home'
 import type place from './location'
 import { GJOVIK, NEAR, curve, ground } from './region'
@@ -232,7 +233,7 @@ export function south({ kit, sound, secret, act, every }: World, root: T.Object3
     for (let i = 0; i < ties; i++) { const v = line.getPointAt((i + 0.5) / ties), d = line.getTangentAt((i + 0.5) / ties), g = kit.group(root, v.x, ground(v.x, v.z) + 0.02, v.z); g.rotation.y = Math.atan2(d.x, d.z); kit.box(g, '#8f8a86', 0.3, 0.03, len / ties + 0.03); for (const k of [-0.09, 0.09]) kit.box(g, steel, 0.025, 0.03, len / ties + 0.03, k, 0.03) }
     const Y = 0.37, spot = kit.live(root, 25.8, 0, 13.4), park = kit.live(spot, -25.8, 0, -13.4)
     kit.box(root, '#b9c2ca', 3.7, 0.16, 0.42, 25.7, ground(25.7, 11.5) - 0.06, 11.42); kit.box(root, '#f0c22e', 3.7, 0.012, 0.03, 25.7, ground(25.7, 11.5) + 0.1, 11.24); homeAt('#e4b04a', 23.1, 11.95, { w: 0.62, d: 0.9, h: 0.5, turn: Math.PI / 2 }); { const g = kit.group(root, 24.6, ground(24.6, 11.6) + 0.1, 11.55); for (const x of [-0.5, 0.5]) kit.rod(g, '#33394a', [x, 0, 0], [x, 0.62, 0], 0.016); kit.sign(g, 'GJØVIK', 0.2, 0, 0.62, 0.01, { bg: '#24304a', ink: '#ffffff' }) }
-    const carriages = [0, 1, 2].map((i) => { const g = kit.live(park); kit.box(g, i ? '#c8372d' : '#8f2a22', 0.28, 0.34, 0.98); kit.box(g, kit.window, 0.29, 0.11, 0.8, 0, 0.16, 0); kit.box(g, '#8d9298', 0.26, 0.03, 0.94, 0, 0.34, 0); kit.box(g, '#f4ead4', 0.29, 0.2, 0.13, 0, 0.05, 0.28); return g })
+    const carriages = [0, 1, 2].map((i) => { const g = kit.live(park), along = kit.group(g); along.rotation.y = -Math.PI / 2; vehicles.railcar(kit, along, 'vy', { len: 0.99, h: 0.33, w: 0.28, y: 0.02, nose: ([1, 0, -1] as const)[i] }); return g })
     // Spring comes with the season of the posts.
     const grass = kit.live(park, 25.7, Y - 0.02, 13.4), turf = kit.disk(grass, '#a5cf78', 1, 0.035, 0, 0, 0, 1, 36); turf.scale.set(2.05, 1, 1.35); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = Math.sqrt(i / 26); kit.ball(grass, ['#ffffff', '#f2c230', '#8a6fd0'][i % 3], 0.032, 1.85 * r * Math.cos(a), 0.055, 1.2 * r * Math.sin(a)) }
     const post = (x: number, z: number, c: string, p: T.Object3D = park) => { const g = kit.live(p, x, Math.max(Y, ground(x, z)), z); kit.box(g, '#c99a62', 0.075, 0.55, 0.075); kit.box(g, c, 0.085, 0.09, 0.085, 0, 0.49, 0); kit.box(g, '#ffffff', 0.17, 0.17, 0.02, 0, 0.27, 0.045); for (const [u, v] of [[-0.045, 0.385], [0.045, 0.385], [-0.045, 0.295], [0.012, 0.335], [0.05, 0.3]]) kit.box(g, '#22202b', 0.038, 0.038, 0.006, u, v - 0.015, 0.057); return g }

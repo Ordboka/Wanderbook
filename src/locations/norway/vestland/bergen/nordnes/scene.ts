@@ -582,8 +582,8 @@ export default defineScene(place, {
 
     // ---------- Beffen, the smallest ferry ----------
     const FX = 8.3, HERE = -7.35, OVER = -9, ferry = kit.live(root, FX, 0.02, HERE), craft = kit.live(ferry); craft.rotation.y = Math.PI / 2
-    kit.area(craft, '#c8372d', [[-0.55, -0.24], [0.4, -0.24], [0.66, 0], [0.4, 0.24], [-0.55, 0.24]], { h: 0.16, soft: false }); kit.area(craft, '#fbf6ea', [[-0.57, -0.26], [0.41, -0.26], [0.69, 0], [0.41, 0.26], [-0.57, 0.26]], { y: 0.15, h: 0.05, soft: false })
-    for (const x of [-0.45, 0.32]) for (const z of [-0.2, 0.2]) kit.rod(craft, '#fbf6ea', [x, 0.18, z], [x, 0.58, z], 0.018); kit.box(craft, '#fbf6ea', 0.95, 0.05, 0.52, -0.07, 0.57, 0); kit.box(craft, kit.window, 0.05, 0.17, 0.36, 0.33, 0.33, 0); kit.sign(craft, 'B.E.F.', 0.11, -0.05, 0.1, 0.247, { bg: '#c8372d', ink: '#ffffff' })
+    kit.area(craft, '#2c6b4d', [[-0.55, -0.24], [0.4, -0.24], [0.66, 0], [0.4, 0.24], [-0.55, 0.24]], { h: 0.16, soft: false }); kit.area(craft, '#fbf6ea', [[-0.57, -0.26], [0.41, -0.26], [0.69, 0], [0.41, 0.26], [-0.57, 0.26]], { y: 0.15, h: 0.05, soft: false })
+    for (const x of [-0.45, 0.32]) for (const z of [-0.2, 0.2]) kit.rod(craft, '#fbf6ea', [x, 0.18, z], [x, 0.58, z], 0.018); kit.box(craft, '#fbf6ea', 0.95, 0.05, 0.52, -0.07, 0.57, 0); kit.box(craft, kit.window, 0.05, 0.17, 0.36, 0.33, 0.33, 0); kit.sign(craft, 'B.E.F.', 0.11, -0.05, 0.1, 0.247, { bg: '#2c6b4d', ink: '#ffffff' })
     const fares = [['#ffc928', -0.3, 0.08], ['#3b7ea1', -0.08, -0.08], ['#5b9a63', 0.14, 0.08]].map(([coat, x, z]) => kit.person(craft, x as number, 0.13, z as number, { coat: coat as string, size: 0.8, turn: Math.PI / 2 }))
     const bolt = kit.live(ferry, 0, 1.15, 0); kit.cut(bolt, kit.lit('#ffd24a'), [[0.08, 0.42], [-0.17, 0.02], [-0.02, 0.02], [-0.1, -0.34], [0.18, 0.12], [0.03, 0.12]], 0.06)
     const pipe = kit.live(craft, -0.35, 0.6, 0); kit.disk(pipe, '#3a3f4a', 0.06, 0.34); const soot = Array.from({ length: 7 }, () => { const g = kit.live(ferry); kit.ball(g, '#5a5c66', 0.13); return g })

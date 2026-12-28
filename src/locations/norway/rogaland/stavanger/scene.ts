@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { concertHall, geopark, iron, ironMan, nuart, sloop, vagen } from './town'
 
@@ -416,7 +417,7 @@ export default defineScene(place, {
     const cars = ([['#e8402f', 0, 0.05, 0], ['#f4f1ea', 0, 0.044, 0.7], ['#2f6f8f', 0, 0.047, 1.4], ['#f2c23a', 1, 0.04, 0.3]] as const).map(([c, on, v, at0]) => ({ g: kit.car(root, c), on, v, at0 }))
     for (const [x, z] of LAMPS) kit.lamp(root, x, z, G)
     // The local train to Jæren: out over the edge of the map, and back.
-    const wagons = [0, 1].map((i) => { const g = kit.live(root), s = i ? -1 : 1; kit.box(g, '#f4f1ea', 0.8, 0.2, 0.22, 0, 0.06, 0); kit.box(g, '#d8402f', 0.82, 0.05, 0.225, 0, 0.06, 0); kit.box(g, '#6d7075', 0.74, 0.03, 0.18, 0, 0.26, 0); kit.box(g, kit.window, 0.62, 0.07, 0.23, -0.04 * s, 0.16, 0); kit.box(g, '#2f3b4a', 0.02, 0.09, 0.17, 0.405 * s, 0.15, 0); return g }), LONG = railway.getLength()
+    const wagons = [0, 1].map((i) => { return vehicles.railcar(kit, kit.live(root), 'silver', { len: 0.84, h: 0.2, w: 0.22, y: 0.06, nose: i ? -1 : 1 }) }), LONG = railway.getLength()
     every((t) => {
       const h = 0.5 - 0.5 * Math.cos(t * 0.16), at0 = 0.5 + Math.min(1, Math.max(0, h * 1.5 - 0.1)) * (LONG - 0.9)
       wagons.forEach((g, i) => { const d0 = at0 + (i ? -0.43 : 0.43), k = Math.min(1, Math.max(0, d0 / LONG)), p = railway.getPointAt(k), d = railway.getTangentAt(k); g.position.set(p.x, G + 0.05, p.z); g.rotation.y = Math.atan2(-d.z, d.x); g.scale.setScalar(Math.max(0.01, Math.min(1, (LONG - d0) * 2.2))) })

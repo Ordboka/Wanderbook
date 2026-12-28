@@ -4,6 +4,7 @@ import { readBorder } from '@/engine/border'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
 import { jaeren } from './jaeren'
 import place from './location'
@@ -104,7 +105,7 @@ export default defineScene(place, {
 
     // ---------- the train along the coast ----------
     trail(kit, root, '#6d5c52', RAIL, 0.12, height, 0.035); const track = new T.CatmullRomCurve3(RAIL.map(([x, z]) => V(x, 0, z)), false, 'catmullrom', 0.5), LONG = track.getLength()
-    const wagons = [0, 1, 2].map((i) => { const g = kit.live(root); kit.box(g, i === 1 ? '#f4f1ea' : '#e2572f', 0.36, 0.13, 0.13, 0, 0.03, 0); kit.box(g, '#2f3b4a', 0.32, 0.05, 0.135, 0, 0.09, 0); kit.box(g, '#e8ebec', 0.34, 0.02, 0.12, 0, 0.16, 0); return g }), p = V(), q = V()
+    const wagons = [0, 1, 2].map((i) => { return vehicles.railcar(kit, kit.live(root), 'silver', { len: 0.38, h: 0.13, w: 0.13, y: 0.03, nose: (i - 1) as -1 | 0 | 1 }) }), p = V(), q = V()
     const onRail = (g: T.Object3D, d: number) => { const k = Math.min(1, Math.max(0, d / LONG)); track.getPointAt(k, p); track.getTangentAt(k, q); const y = height(p.x, p.z), y2 = height(p.x + q.x * 0.16, p.z + q.z * 0.16); g.position.set(p.x, Math.max(0, y) + 0.07, p.z); g.rotation.set(0, Math.atan2(-q.z, q.x), Math.atan2(Math.max(-0.05, Math.min(0.05, y2 - y)), 0.16), 'YXZ') }
 
     // ---------- on the water and in the air ----------

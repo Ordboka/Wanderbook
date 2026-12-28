@@ -77,8 +77,8 @@ export function doll(kit: Kit, p: P, coat: string, { trousers = '#3a4660', hair 
   return g
 }
 
-/** One piece of a train, 1 long, along +x. */
-export function carriage(kit: Kit, p: P, kind: 'loco' | 'steam' | 'coach' | 'old') {
+/** One piece of the train of 1921, 1 long, along +x. */
+export function carriage(kit: Kit, p: P, kind: 'steam' | 'old') {
   const g = kit.live(p)
   for (const u of [-0.3, 0, 0.3]) for (const s of [-1, 1]) kit.disk(g, '#23222a', 0.07, 0.03, u, 0.07, s * 0.12 - 0.015, 0.07, 12).rotation.x = Math.PI / 2
   if (kind === 'steam') {
@@ -88,10 +88,8 @@ export function carriage(kit: Kit, p: P, kind: 'loco' | 'steam' | 'coach' | 'old
     kit.cone(g, '#b23a2c', 0.16, 0.2, 0.44, 0.1, 0, 4).rotation.z = -Math.PI / 2 // the snow plough
     return g
   }
-  const c = kind === 'old' ? '#7a4a2e' : '#c33a35', top = kind === 'old' ? '#3f3a3a' : '#5c6068'
-  kit.box(g, c, 0.94, 0.3, 0.27, 0, 0.12, 0); kit.box(g, top, 0.9, 0.05, 0.25, 0, 0.42, 0)
-  if (kind === 'loco') { kit.box(g, c, 0.14, 0.18, 0.25, 0.5, 0.12, 0); kit.box(g, '#26303f', 0.05, 0.11, 0.22, 0.465, 0.29, 0); for (const s of [-1, 1]) kit.ball(g, kit.glow('#fff2b8', '#fff7dd'), 0.03, 0.57, 0.18, s * 0.08) }
-  kit.box(g, kind === 'old' ? '#e3c795' : '#e9e5da', 0.945, 0.035, 0.275, 0, 0.2, 0)
+  kit.box(g, '#7a4a2e', 0.94, 0.3, 0.27, 0, 0.12, 0); kit.box(g, '#3f3a3a', 0.9, 0.05, 0.25, 0, 0.42, 0)
+  kit.box(g, '#e3c795', 0.945, 0.035, 0.275, 0, 0.2, 0)
   for (const u of [-0.32, -0.11, 0.11, 0.32]) for (const s of [-1, 1]) kit.box(g, kit.window, 0.13, 0.11, 0.02, u, 0.26, s * 0.135)
   return g
 }

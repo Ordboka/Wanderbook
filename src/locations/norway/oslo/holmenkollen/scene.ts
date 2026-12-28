@@ -4,6 +4,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import { map } from '@/engine/geo'
 import { PALE_SNOW, outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { landmarks } from '../landmarks'
 import place from './location'
 
@@ -429,7 +430,7 @@ export default defineScene(place, {
       kit.box(stop, '#b8c4cc', 1.3, 0.92, 0.6, 0, -0.8, 0); kit.box(stop, WOOD, 1, 0.5, 0.1, 0, 0.12, -0.2); kit.box(stop, '#d8343c', 0.7, 0.05, 0.16, 0, 0.26, -0.06); kit.box(stop, SNOW, 1.2, 0.08, 0.6, 0, 0.62, 0.08); kit.rod(stop, '#6d7780', [0.75, 0, 0.1], [0.75, 0.9, 0.1], 0.025)
       const t = kit.group(stop, 0.75, 0.95, 0.1); t.rotation.y = -stop.rotation.y - 0.28; kit.disk(t, '#ffffff', 0.2, 0.03).rotation.x = Math.PI / 2; kit.sign(t, 'T', 0.23, 0, 0, 0.04, { ink: '#1d5fb0', font: '700 110px Arial, sans-serif' })
     }
-    const metro = kit.live(root), eye = kit.live(root), MID = stopAt(1), TOP = 0.985, CAR = 1.02 / rail.len, cars = [0, 1].map(() => { const g = kit.live(metro); kit.box(g, '#f1f4f5', 0.42, 0.4, 0.95, 0, 0.1, 0); kit.box(g, kit.window, 0.43, 0.15, 0.8, 0, 0.27, 0); kit.box(g, '#d8343c', 0.43, 0.06, 0.96, 0, 0.13, 0); kit.box(g, SNOW, 0.4, 0.05, 0.9, 0, 0.5, 0); return g })
+    const metro = kit.live(root), eye = kit.live(root), MID = stopAt(1), TOP = 0.985, CAR = 1.02 / rail.len, cars = [0, 1].map((i) => { const g = kit.live(metro), along = kit.group(g); along.rotation.y = -Math.PI / 2; vehicles.railcar(kit, along, 'metro', { len: 0.98, h: 0.4, w: 0.42, y: 0.1, nose: i ? -1 : 1 }); kit.box(g, SNOW, 0.36, 0.04, 0.86, 0, 0.52, 0); return g })
     const sledger = (c: string, hat: string) => { const g = kit.live(metro), d = doll(g, c, { hat, size: 1.35 }, true); d.position.set(0, 0.02, -0.05); for (const s of [-1, 1]) { kit.box(d, '#33405a', 0.07, 0.07, 0.24, s * 0.055, 0.08, 0.13); kit.box(g, '#a9794f', 0.03, 0.05, 0.75, s * 0.15, 0, 0.06) } kit.box(g, '#c8303f', 0.36, 0.035, 0.62, 0, 0.07, 0.02); const arms = [-1, 1].map((s) => limb(g, c, s)); arms.forEach((a) => { a.position.set(a.position.x * 1.35, 0.46, -0.05); a.scale.setScalar(1.35) }); return { g, arms } }
     const team = [sledger('#2f78b7', '#ffd24a'), sledger('#ff8fb4', '#ffffff'), sledger('#3f8f6c', '#e8402f')]
     let where = MID // the train goes up and down all day, and waits at the bottom when somebody is on their way
@@ -837,7 +838,7 @@ export default defineScene(place, {
       const wheels = (g: T.Object3D) => { const w = kit.live(root); g.removeFromParent(); w.add(g); g.position.set(0, 0, 0); g.rotation.y = -Math.PI / 2; return w }
       const family = kit.car(root, '#e9b23b'); family.scale.setScalar(1.25); for (const z of [-0.05, 0.05]) kit.box(family, '#c8303f', 0.44, 0.02, 0.035, -0.02, 0.27, z) // skis on the roof
       const van = kit.car(root, '#3f8f6c'); van.scale.setScalar(1.25)
-      const bus = kit.live(root); kit.box(bus, '#d8343c', 1.05, 0.34, 0.3, 0, 0.07, 0); kit.box(bus, kit.window, 0.94, 0.13, 0.31, 0, 0.23, 0); kit.box(bus, SNOW, 1, 0.04, 0.27, 0, 0.41, 0); for (const x of [-0.34, 0.34]) { const w = kit.disk(bus, '#22202b', 0.07, 0.32, x, 0.07, -0.16, 0.07, 12); w.rotation.x = Math.PI / 2 }
+      const bus = vehicles.bus(kit, kit.live(root), 'oslo', { len: 1.05, h: 0.34, w: 0.3, y: 0.07 }); kit.box(bus, SNOW, 0.98, 0.03, 0.26, 0, 0.43, 0)
       const traffic = [[wheels(family), 0, 1.25, road], [wheels(van), 0.5, 1.1, road], [wheels(bus), 0.27, 0.9, road]] as [T.Object3D, number, number, Route][]
       // Up on the right-hand side, a turn in the car park, down again.
       every((t) => { for (const [g, from, speed, r] of traffic) { const k = (from + (t * speed) / (r.len * 2)) % 1, down = k > 0.5, s = down ? 2 - 2 * k : 2 * k; ride(g, r, s, { side: down ? -0.17 : 0.17 }); if (down) { g.rotation.y += Math.PI; g.rotation.x *= -1 } g.scale.setScalar(Math.max(0.01, Math.min(1, s * 25, (1 - s) * 30))) } })

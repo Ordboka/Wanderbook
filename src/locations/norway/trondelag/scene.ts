@@ -4,6 +4,7 @@ import { readBorder } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import * as vehicles from '@/locations/norway/vehicles'
 import { face, rowboat, show, trail } from '../more-romsdal/parts'
 import border from './border.json'
 import place from './location'
@@ -306,7 +307,7 @@ export default defineScene(place, {
 
     // ---------- Hell ----------
     const hell = kit.live(root, -3.7, G(3), 2.75); station(kit, hell); kit.box(hell, '#7a736b', 2.6, 0.03, 0.3, 0, 0, 0.9); for (const z of [0.83, 0.97]) kit.box(hell, '#4d4a4c', 2.6, 0.03, 0.02, 0, 0.03, z)
-    const special = wagons(kit, hell, ['#c8372d', '#c8372d'], 0.62), devil = local(kit, hell, '#d8322c', { trousers: '#a3211f', hair: '#2b1a1a', skin: '#e8604c', bart: '#22151a' }), horns = kit.live(devil); for (const s of [-1, 1]) kit.cone(horns, '#f4e6c8', 0.028, 0.1, s * 0.055, 0.51, 0, 7).rotation.z = -s * 0.4; kit.tube(horns, '#a3211f', [[0, 0.2, -0.09], [0, 0.12, -0.24], [0, 0.26, -0.32]], 0.013); const bag = kit.live(devil.arms[0], 0, -0.2, 0); kit.box(bag, '#7a4a2c', 0.07, 0.13, 0.19, 0, -0.13, 0); const woolly = kit.live(devil); kit.disk(woolly, '#fbf8ef', 0.1, 0.1, 0, 0.47, 0, 0.075, 12); kit.ball(woolly, '#cf3329', 0.045, 0, 0.6, 0); kit.ring(woolly, '#fbf8ef', 0.085, 0.03, 0, 0.35, 0).rotation.x = Math.PI / 2
+    const special = ([1, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(hell), 'trondelag', { len: 0.62, h: 0.17, w: 0.17, nose })), devil = local(kit, hell, '#d8322c', { trousers: '#a3211f', hair: '#2b1a1a', skin: '#e8604c', bart: '#22151a' }), horns = kit.live(devil); for (const s of [-1, 1]) kit.cone(horns, '#f4e6c8', 0.028, 0.1, s * 0.055, 0.51, 0, 7).rotation.z = -s * 0.4; kit.tube(horns, '#a3211f', [[0, 0.2, -0.09], [0, 0.12, -0.24], [0, 0.26, -0.32]], 0.013); const bag = kit.live(devil.arms[0], 0, -0.2, 0); kit.box(bag, '#7a4a2c', 0.07, 0.13, 0.19, 0, -0.13, 0); const woolly = kit.live(devil); kit.disk(woolly, '#fbf8ef', 0.1, 0.1, 0, 0.47, 0, 0.075, 12); kit.ball(woolly, '#cf3329', 0.045, 0, 0.6, 0); kit.ring(woolly, '#fbf8ef', 0.085, 0.03, 0, 0.35, 0).rotation.x = Math.PI / 2
     const tourist = local(kit, hell, '#e9a13a', { hair: '#e6cf8a', trousers: '#6b7a8a', hat: '#f4efe2' }), camera = kit.live(tourist); kit.box(camera, '#22242e', 0.12, 0.08, 0.05, 0, 0.38, 0.12); kit.ball(camera, '#8fb0c4', 0.025, 0, 0.42, 0.15); const flash = kit.halo(camera, '#ffffff', 1, 0, 0.44, 0.17, { always: true, strength: 0.9 })
     const ice = kit.live(hell), frost = '#eaf5fb'; for (const [x, z, w, d, y] of [[0, 0.58, 2.35, 0.42, 0.065], [0, 0.95, 2.6, 0.36, 0.05]]) kit.box(ice, frost, w, 0.03, d, x, y, z); for (let i = 0; i < 22; i++) { const x = -0.95 + i * 0.092; kit.cone(ice, '#d5ecf7', 0.018, 0.09 + 0.09 * dice(i, 1), x, 0.46, 0.275, 6).rotation.x = Math.PI } for (const [x, y, z, r] of [[-0.45, 0.8, 0.15, 0.3], [0.62, 0.56, 0.12, 0.3], [-0.415, 0.76, 0.62, 0.35]]) kit.ball(ice, '#ffffff', r, x, y, z, 0.05, r * 0.5)
     const snow = Array.from({ length: 26 }, (_, i) => { const g = kit.live(hell); kit.ball(g, '#ffffff', 0.022 + 0.012 * dice(i, 3)); return g })
@@ -385,7 +386,7 @@ export default defineScene(place, {
     })
 
     // ---------- everyday life ----------
-    const nordland = wagons(kit, root, ['#c8372d', '#f3f1ea', '#f3f1ea'], 0.46), rail = mainline.curve, long = rail.getLength()
+    const nordland = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.45, h: 0.16, w: 0.17 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) }), rail = mainline.curve, long = rail.getLength()
     const lane = new T.CatmullRomCurve3(([[-20.5, -8.4], [-16, -13], [-10, -14.8], [-5.8, -12.6], [-5.2, -9.8], [0, -13.4], [7, -15.6], [14, -13.8], [20, -10.6]] as P2[]).map(([x, z]) => V(x, 0, z)))
     const liner = kit.live(root); kit.area(liner, '#22242e', [[-0.6, -0.14], [0.36, -0.14], [0.68, 0], [0.36, 0.14], [-0.6, 0.14]], { h: 0.14, soft: false, y: -0.02 }); kit.box(liner, '#c8372d', 1, 0.035, 0.27, -0.08, 0.11, 0); kit.box(liner, '#ffffff', 0.84, 0.14, 0.24, -0.1, 0.14, 0); kit.box(liner, kit.window, 0.74, 0.04, 0.25, -0.1, 0.19, 0); kit.box(liner, '#ffffff', 0.52, 0.1, 0.2, -0.02, 0.28, 0); kit.disk(liner, '#c8372d', 0.06, 0.16, -0.16, 0.38, 0)
     // The widest open water in the inner fjord, for a rowing boat to go round in.
@@ -395,7 +396,7 @@ export default defineScene(place, {
     // The combine goes up and down its barley, as it does day and night when the weather holds.
     const crop = V(-0.9, 0, 2.75), cy = height(crop.x, crop.z); barley(kit, root, crop.x, crop.z, 0.9, 0.6, cy - 0.01)
     const combine = kit.live(root); combine.scale.setScalar(0.8); kit.box(combine, '#e2b52e', 0.3, 0.17, 0.2, -0.03, 0.07, 0); kit.box(combine, '#33405a', 0.1, 0.12, 0.17, 0.12, 0.2, 0); kit.box(combine, '#c8372d', 0.09, 0.05, 0.36, 0.25, 0.02, 0); for (const [x, r] of [[0.09, 0.075], [-0.12, 0.05]]) for (const s of [-1, 1]) kit.disk(combine, '#22242e', r, 0.04, x, r, s * 0.11 - 0.02, r, 12).rotation.x = Math.PI / 2
-    const plane = kit.live(root); kit.ball(plane, '#ffffff', 0.34, 0, 0, 0, 0.055, 0.055); kit.box(plane, '#dfe5ea', 0.12, 0.015, 0.66, 0.02, -0.01, 0); kit.cut(plane, '#c8372d', [[-0.32, 0], [-0.2, 0], [-0.32, 0.17], [-0.38, 0.17]], 0.015); kit.box(plane, '#dfe5ea', 0.07, 0.012, 0.24, -0.29, 0.03, 0)
+    const plane = kit.live(root); kit.ball(plane, '#ffffff', 0.34, 0, 0, 0, 0.055, 0.055); kit.box(plane, '#dfe5ea', 0.12, 0.015, 0.66, 0.02, -0.01, 0); kit.cut(plane, '#1f3468', [[-0.32, 0], [-0.2, 0], [-0.32, 0.17], [-0.38, 0.17]], 0.015); kit.box(plane, '#dfe5ea', 0.07, 0.012, 0.24, -0.29, 0.03, 0)
     const clouds = [[-17, 8.8, 1.2], [17, 7.4, 1.1], [6, -8.6, 1]].map(([x, z, s]) => ({ g: kit.cloud(root, x, 4.4 + s, z, s), x }))
     every((t) => {
       const s = (t * 0.32) % (long + 6), at = Math.min(long, s); nordland.forEach((g, i) => { const u = Math.min(1, Math.max(0, (at - 0.3 - i * 0.48) / long)), p = rail.getPointAt(u), d = rail.getTangentAt(u), q = rail.getPointAt(Math.min(1, u + 0.004)); g.position.set(p.x, Math.max(0, height(p.x, p.z)) + 0.06, p.z); g.rotation.set(0, Math.atan2(-d.z, d.x), 0); g.rotation.z = 0.6 * Math.atan2(height(q.x, q.z) - height(p.x, p.z), Math.max(0.01, p.distanceTo(q))); show(g, Math.min(1, part(u, 0.004, 0.02)) * (1 - part(u, 0.955, 0.975))) })

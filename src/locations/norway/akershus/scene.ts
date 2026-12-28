@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
 import type { Cue } from '@/engine/party'
+import * as vehicles from '@/locations/norway/vehicles'
 import { home as flats } from '../home'
 import { ground, RIM, type Site } from './land'
 import place from './location'
@@ -80,7 +81,7 @@ export default defineScene(place, {
     const cars = ['#e2453a', '#3fa9e0', '#fbf6ea', '#ffc93c', '#5b7a4a', '#22242e'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
     every((t) => cars.forEach((c, i) => { const k = (t * 0.016 + i / 6 + 0.02 * i) % 1, back = i % 2 === 1; ride(c, e6, 0.02 + 0.96 * (back ? 1 - k : k), height, 0.078, back); c.position.x += back ? -0.035 : 0.035; c.scale.setScalar(0.42 * Math.max(0.02, hold(k, 0, 0.02, 0.98, 1))) }))
     // The ferry between the city and Nesodden, electric since 2019, and boats for fun.
-    const quay = [land.at(59.902, 10.715), land.at(59.878, 10.655)], ferry = kit.boat(root, 0, 0, { len: 0.6, color: '#e8eef0', cabin: WHITE }); kit.box(ferry, '#2f7fc0', 0.5, 0.03, 0.2, -0.02, 0.05, 0)
+    const quay = [land.at(59.902, 10.715), land.at(59.878, 10.655)], ferry = vehicles.fjordBoat(kit, kit.live(root), 0.66)
     every((t) => { const { k, back } = shuttle(t, 13); ferry.position.set(lerp(quay[0][0], quay[1][0], k), 0.02, lerp(quay[0][1], quay[1][1], k)); ferry.rotation.y = Math.atan2(-(quay[1][1] - quay[0][1]), quay[1][0] - quay[0][0]) + (back ? Math.PI : 0) })
     const open = (p: T.Vector3) => { for (let i = 0; i < 400; i++) { const x = p.x + Math.cos(i * 2.4) * 0.09 * Math.sqrt(i), z = p.z + Math.sin(i * 2.4) * 0.09 * Math.sqrt(i); if ([0, 1, 2, 3, 4, 5, 6, 7, 8].every((k) => height(x + 0.55 * Math.cos(k * 0.785) * +(k < 8), z + 0.72 * Math.sin(k * 0.785) * +(k < 8)) < -0.01)) return V(x, 0, z) } return p } // the nearest spot with room to sail
     const sails = [[59.79, 10.605], [59.735, 10.6], [59.56, 10.6]].map(([a, b], i) => { const p = open(spot(a, b)), g = kit.boat(root, p.x, p.z, { len: 0.45, cabin: '', color: WHITE }); kit.rod(g, '#8a6a4c', [0.02, 0, 0], [0.02, 0.62, 0], 0.012); kit.cut(g, ['#ffffff', '#ffe3a0', '#ffffff'][i], [[0, 0.1], [0, 0.58], [-0.24, 0.12]], 0.01); kit.cut(g, '#f4f1ea', [[0.04, 0.1], [0.04, 0.5], [0.2, 0.1]], 0.01); return { g, x: p.x, z: p.z } })

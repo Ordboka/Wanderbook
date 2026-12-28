@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
 import type { P2, Paint } from '@/engine/kit'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import { villa } from './villa'
 import place from './location'
 
@@ -538,7 +539,7 @@ export default defineScene(place, {
     kit.path(root, '#b5aa98', Array.from({ length: 16 }, (_, i) => { const v = rail.getPointAt(TOP + ((END - TOP) * i) / 15); return [v.x, v.z] as P2 }), 0.55, { y: G + 0.03 })
     const stop = (x: number, z: number, turn: number, text: string) => { const g = kit.group(root, x, G, z); g.rotation.y = turn; kit.box(g, '#cfc8ba', 1.15, 0.09, 0.36); kit.box(g, '#4a5560', 0.5, 0.04, 0.32, -0.3, 0.72, 0); for (const s of [-0.5, -0.1]) kit.rod(g, '#4a5560', [s, 0.08, -0.1], [s, 0.72, -0.1], 0.018); for (const s of [0.18, 0.44]) kit.rod(g, '#4a5560', [s, 0.08, 0], [s, 0.9, 0], 0.016); kit.sign(g, text, 0.28, 0.31, 1.04, 0.03, { bg: '#24507a', ink: '#ffffff', font: '700 84px Arial, sans-serif' }); kit.box(g, '#24507a', 0.28 * (0.7 + text.length * 0.5) + 0.05, 0.32, 0.03, 0.31, 0.88, 0) }
     for (const [u, text] of [[HOP, 'HOP'], [PAR, 'PARADIS']] as const) { const [x, z] = beside(u, 0, 0.62), d = rail.getTangentAt(u); stop(x, z, Math.atan2(-d.z, d.x), text) }
-    const line1 = kit.live(root, 0, G + 0.06, 0), cars = [0, 1].map((i) => { const c = kit.live(line1); kit.box(c, '#f4f1ea', 0.98, 0.42, 0.36, 0, 0.05, 0); kit.box(c, kit.window, 0.86, 0.16, 0.37, 0, 0.24, 0); kit.box(c, '#e2662f', 0.99, 0.06, 0.37, 0, 0.07, 0); kit.box(c, '#4a5560', 0.7, 0.05, 0.26, 0, 0.47, 0); kit.box(c, '#e2662f', 0.1, 0.36, 0.34, (i ? -1 : 1) * 0.47, 0.07, 0); return c })
+    const line1 = kit.live(root, 0, G + 0.06, 0), cars = [0, 1].map((i) => { return vehicles.railcar(kit, kit.live(line1), 'bybanen', { len: 1, h: 0.42, w: 0.36, nose: i ? -1 : 1 }) })
     const hoppers = ['#d8573c', '#e9b23b', '#3b7ea1'].map((c, i) => { const p = kit.person(line1, 0, 0, 0, { coat: c, hair: ['#6d4630', '#e0b04a', '#2b2024'][i], size: 1.35 }), a = kit.live(p.g); kit.ring(a, '#ffe08a', 0.085, 0.014, 0, 0.6, 0).rotation.x = Math.PI / 2; for (const s of [-1, 1]) { const w = kit.ball(a, '#ffffff', 0.12, s * 0.16, 0.32, -0.08, 0.075, 0.03); w.rotation.z = s * 0.6 } return { p, a } })
     const clouds = Array.from({ length: 7 }, (_, i) => { const [x, z] = beside(PAR, -1.1 + i * 0.36, 0.75 + 0.28 * (i % 2)), c = kit.live(line1, x, -0.02, z); kit.ball(c, '#ffffff', 0.24, 0, 0, 0, 0.17, 0.2); kit.ball(c, '#fdf3e6', 0.16, 0.17, 0.02, 0.05, 0.12, 0.14); return c })
     const heaven = beside(PAR, 0, 0.8), beam = kit.live(line1, heaven[0], 0.7, heaven[1]), ray = kit.halo(beam, '#ffe9a8', 3.2, 0, 0, 0, { strength: 0.6, always: true })

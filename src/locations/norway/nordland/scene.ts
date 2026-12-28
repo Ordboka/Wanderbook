@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { reindeer } from '../shared'
 import { doll, limb, show, trail } from '../more-romsdal/parts'
 import border from './border.json'
@@ -59,8 +60,8 @@ export default defineScene(place, {
     // ---------- the coast road, where it turns into a ferry ----------
     const quayA = sea(66.36, 12.7), lane = kit.live(root, quayA.x - 1.75, 0, quayA.z + 0.55), HALF = 2
     for (const s of [-1, 1]) { const q = kit.group(lane, s * HALF, 0, 0); kit.area(q, '#8fb965', [[s * 0.35, -0.6], [s * 1.5, -0.65], [s * 1.7, 0.1], [s * 1.3, 0.6], [s * 0.3, 0.55]], { y: -0.05, h: 0.18 }); kit.box(q, '#7a7f86', 1.15, 0.03, 0.26, s * 0.75, 0.13, 0); for (const x of [0.45, 0.8, 1.15]) kit.box(q, '#ffffff', 0.12, 0.006, 0.02, s * x, 0.16, 0); kit.box(q, '#9a9388', 0.3, 0.14, 0.4, s * 0.12, -0.02, 0); kit.house(q, s < 0 ? '#c8553d' : '#e6c36a', s * 0.95, -0.38, { w: 0.26, d: 0.3, h: 0.22, y: 0.12, chimney: false, turn: 0.2 }); kit.lamp(q, s * 0.32, 0.3, 0.12, 0.4) }
-    const ferry = kit.live(lane); kit.area(ferry, '#1f6f5b', [[-0.78, -0.24], [0.78, -0.24], [0.95, 0], [0.78, 0.24], [-0.78, 0.24], [-0.95, 0]], { h: 0.16, soft: false, y: -0.03 }); kit.box(ferry, '#5b6069', 1.6, 0.02, 0.4, 0, 0.13, 0)
-    for (const s of [-1, 1]) kit.box(ferry, '#ffffff', 0.9, 0.22, 0.05, 0, 0.14, s * 0.22); kit.box(ferry, '#ffffff', 0.72, 0.14, 0.5, 0, 0.36, 0); kit.box(ferry, kit.window, 0.6, 0.06, 0.51, 0, 0.4, 0); kit.box(ferry, '#ffffff', 0.26, 0.12, 0.34, 0, 0.5, 0); kit.box(ferry, kit.window, 0.27, 0.05, 0.35, 0, 0.54, 0); kit.box(ferry, '#e4573d', 0.09, 0.16, 0.1, -0.24, 0.5, 0)
+    const ferry = kit.live(lane); kit.area(ferry, '#1f3358', [[-0.78, -0.24], [0.78, -0.24], [0.95, 0], [0.78, 0.24], [-0.78, 0.24], [-0.95, 0]], { h: 0.16, soft: false, y: -0.03 }); kit.box(ferry, '#5b6069', 1.6, 0.02, 0.4, 0, 0.13, 0)
+    for (const s of [-1, 1]) kit.box(ferry, '#ffffff', 0.9, 0.22, 0.05, 0, 0.14, s * 0.22); kit.box(ferry, '#ffffff', 0.72, 0.14, 0.5, 0, 0.36, 0); kit.box(ferry, kit.window, 0.6, 0.06, 0.51, 0, 0.4, 0); kit.box(ferry, '#ffffff', 0.26, 0.12, 0.34, 0, 0.5, 0); kit.box(ferry, kit.window, 0.27, 0.05, 0.35, 0, 0.54, 0); kit.box(ferry, '#1f3358', 0.09, 0.16, 0.1, -0.24, 0.5, 0)
     const line = kit.live(lane); for (let i = 0; i < 13; i++) kit.box(line, i % 2 ? '#ffffff' : '#e0442f', 0.1, 0.03, 0.27, 0, 0.012, -1.6 + i * 0.27)
     const label = kit.live(lane, 0, 1.75, 0); kit.sign(label, 'ARCTIC CIRCLE', 0.26)
     const eater = doll(kit, ferry, '#e9b23b', { hat: '#2f7fc0' }), biteArm = limb(kit, eater, '#e9b23b', 1); eater.position.set(0.22, 0.5, 0.17)
@@ -275,7 +276,7 @@ export default defineScene(place, {
     // ---------- everyday life ----------
     // The train runs from Trøndelag over Saltfjellet, and stops a few metres before the sea.
     trail(kit, root, '#6b6258', LINE, 0.1, height, 0.045)
-    const train = Array.from({ length: 4 }, (_, i) => { const g = kit.live(root); kit.box(g, i ? '#c8372d' : '#e2453a', 0.38, 0.13, 0.13, 0, 0.03, 0); kit.box(g, '#d9dde0', 0.37, 0.02, 0.125, 0, 0.16, 0); kit.box(g, kit.window, 0.3, 0.045, 0.135, 0, 0.09, 0); return g })
+    const train = Array.from({ length: 4 }, (_, i) => { const g = kit.live(root), size = { len: 0.39, h: 0.13, w: 0.13, y: 0.03 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) })
     const ride = (g: T.Object3D, k: number) => { const p = rail.getPointAt(k), q = rail.getPointAt(Math.min(1, k + 0.004)), y = Math.max(0, height(p.x, p.z)); g.position.set(p.x, y + 0.05, p.z); g.rotation.set(0, Math.atan2(-(q.z - p.z), q.x - p.x), Math.max(-0.6, Math.min(0.6, Math.atan2(height(q.x, q.z) - y, 0.1) * 0.6)), 'YXZ') }
     const route = new T.CatmullRomCurve3(([[64.95, 11.3], [65.45, 11.75], [65.95, 12.2], [66.4, 12.5], [66.85, 13.1], [67.2, 13.95], [67.55, 14.3], [67.95, 14.35], [68.13, 14.45]] as P2[]).map(([a, b]) => sea(a, b)))
     const express = kit.live(root); kit.area(express, '#22242e', [[-0.55, -0.13], [0.34, -0.13], [0.62, 0], [0.34, 0.13], [-0.55, 0.13]], { h: 0.13, soft: false, y: -0.02 }); kit.box(express, '#c8372d', 0.92, 0.03, 0.25, -0.08, 0.1, 0); kit.box(express, '#ffffff', 0.78, 0.13, 0.22, -0.1, 0.13, 0); kit.box(express, kit.window, 0.7, 0.04, 0.23, -0.1, 0.18, 0); kit.box(express, '#ffffff', 0.48, 0.09, 0.19, -0.02, 0.26, 0); kit.disk(express, '#c8372d', 0.055, 0.15, -0.16, 0.35, 0)

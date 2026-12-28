@@ -1010,7 +1010,7 @@ export default defineScene(place, {
     const cars = ['#e4573d', '#f3efe4', '#2f6fb0', '#e0a92e'].map((c, i) => { const g = kit.car(root, c); if (i === 1) { kit.box(g, '#f3efe4', 0.44, 0.2, 0.22, -0.04, 0.14, 0); kit.box(g, kit.window, 0.2, 0.07, 0.23, -0.08, 0.22, 0) } g.scale.setScalar(0.46); return g }) // the white one is a camper van, of course
     const spot = new T.Vector3(), dir = new T.Vector3()
     const working = ['#e4573d', '#2f7a6a', '#f3efe4'].map((c) => kit.boat(root, 0, 0, { color: c, len: 0.95 }))
-    const ferry = kit.live(root); kit.cut(ferry, '#1f3f66', [[-0.95, 0.24], [-0.9, 0], [0.8, 0], [1.05, 0.26]], 0.52); kit.box(ferry, '#ffffff', 1.65, 0.2, 0.46, -0.05, 0.24, 0); kit.box(ferry, kit.window, 1.5, 0.06, 0.47, -0.05, 0.31, 0); kit.box(ferry, '#ffffff', 0.75, 0.16, 0.38, 0.2, 0.44, 0); kit.box(ferry, kit.window, 0.6, 0.06, 0.39, 0.24, 0.5, 0); kit.box(ferry, '#d8342c', 0.16, 0.22, 0.2, -0.35, 0.44, 0) // from Bodø to Moskenes
+    const ferry = kit.live(root); kit.cut(ferry, '#1f3f66', [[-0.95, 0.24], [-0.9, 0], [0.8, 0], [1.05, 0.26]], 0.52); kit.box(ferry, '#ffffff', 1.65, 0.2, 0.46, -0.05, 0.24, 0); kit.box(ferry, kit.window, 1.5, 0.06, 0.47, -0.05, 0.31, 0); kit.box(ferry, '#ffffff', 0.75, 0.16, 0.38, 0.2, 0.44, 0); kit.box(ferry, kit.window, 0.6, 0.06, 0.39, 0.24, 0.5, 0); kit.box(ferry, '#1f3358', 0.16, 0.22, 0.2, -0.35, 0.44, 0) // from Bodø to Moskenes
     const lineOut = along([[-11.3, 5.1], [-9, 5.7], [-7.6, 7.3], [-4, 8], [0, 7.95], [3.2, 9.3], [6.5, 7.9], [10.5, 7.4]])
 
     // ---------- air ----------

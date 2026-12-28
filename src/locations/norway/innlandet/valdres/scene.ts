@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import type { P2, P3 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { cow, horse } from '../../trondelag/roros/parts'
 import { beitostolen } from './beitostolen'
 import place from './location'
@@ -422,7 +423,7 @@ export default defineScene(place, {
     // ---------- Bygdin: the boat ----------
     const course = line([[-4.3, -11.65], [-5.8, -11.1], [-7.6, -10.2], [-8.9, -9.75]])
     kit.house(root, '#a5402f', -2.95, -11.45, { w: 0.55, d: 0.7, h: 0.42, turn: -0.5 }); kit.box(root, '#8d6f52', 0.8, 0.06, 0.2, -3.6, 0.03, -11.5).rotation.y = -0.1
-    const boat = kit.boat(root, -4.3, -11.65, { len: 1.35, color: '#f7f4ea', cabin: '#ffffff', y: 0.06 }); kit.box(boat, '#b8392c', 1.0, 0.035, 0.4, -0.12, 0.13, 0); kit.disk(boat, '#c9302c', 0.05, 0.2, -0.3, 0.32, 0); kit.rod(boat, '#8a5a36', [0.3, 0.15, 0], [0.3, 0.68, 0], 0.012)
+    const boat = kit.boat(root, -4.3, -11.65, { len: 1.35, color: '#f7f4ea', cabin: '#ffffff', y: 0.06 }); kit.box(boat, '#8a4a30', 0.44, 0.03, 0.3, -0.16, 0.35, 0); kit.disk(boat, '#f2c230', 0.05, 0.16, -0.3, 0.36, 0); kit.disk(boat, '#22242e', 0.052, 0.05, -0.3, 0.5, 0); kit.rod(boat, '#8a5a36', [0.3, 0.15, 0], [0.3, 0.68, 0], 0.012)
     const crew = [['#d8402f', 0.32], ['#e9b23b', 0.12], ['#4f9a63', -0.55]].map(([coat, x], i) => kit.person(boat, x as number, 0.14, i % 2 ? 0.09 : -0.08, { coat: coat as string, size: 0.72, turn: 0.4 }))
     let wake = 0
     act('bygdin', boat, {
@@ -587,7 +588,7 @@ export default defineScene(place, {
     })
 
     // ---------- small signs of life ----------
-    const bus = kit.car(root, '#c8302c', 0, 0.03, 0), trip = line(E16)
+    const bus = vehicles.bus(kit, kit.live(root, 0, 0.03, 0), 'innlandet', { len: 0.62, h: 0.2, w: 0.2, y: 0.04 }), trip = line(E16)
     const others = [[kit.car(root, '#e9e6dc', 0, 0.03, 0), trip, 0.022, 0.9, 0.05], [kit.car(root, '#3f6f9a', 0, 0.03, 0), line(ROAD51), 0.03, 0.4, 0.05]] as const; for (const [g] of others) g.scale.setScalar(0.8)
     // Somebody is after trout for the barrel.
     const drift = line([[4.7, 1.75], [5.7, 2.55], [7, 3.2]]), rower = kit.boat(root, 5, 1.5, { len: 0.7, color: '#8a5a36', cabin: '', y: 0.045 }), fisher = kit.person(rower, -0.08, 0.02, 0, { coat: '#4f7a4a', hat: '#c9a03c', size: 0.8, turn: 0.3 }); kit.rod(fisher.armR, '#c9a872', [0.02, -0.13, 0], [0.05, -0.2, 0.7], 0.008)

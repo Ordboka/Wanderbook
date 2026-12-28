@@ -22,7 +22,7 @@ What you hear is how his piano concerto begins: a drum roll, and then the pianis
       name: 'Next stop: Paradise',
       icon: '🚊',
       difficulty: 'easy',
-      clue: 'The white tram behind the hill has a rather promising destination.',
+      clue: 'The white and orange tram behind the hill has a rather promising destination.',
       fact: 'The light rail south of Bergen stops at Hop, and then at Paradis, which means exactly what you think. Every stop has its own little melody, so you can hear where you are with your eyes shut.',
       more: `Paradis is an ordinary, pleasant part of town with houses and a bus stop. The older railway stopped here too, from 1932, so people have been able to buy a ticket to Paradise for generations. Most of them bought a return.
 

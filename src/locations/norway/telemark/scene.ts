@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
 import { dice, lerp } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { trail } from '../more-romsdal/parts'
 import border from './border.json'
 import { canalStairs, heddalChurch, rosePainter } from './classics'
@@ -94,7 +95,7 @@ export default defineScene(place, {
     // ---------- traffic ----------
     const lift = (x: number, z: number) => Math.max(height(x, z), height(x + 0.1, z), height(x - 0.1, z), height(x, z + 0.1), height(x, z - 0.1), 0)
     const curve = (p: P2[], closed = false) => new T.CatmullRomCurve3(p.map(([x, z]) => V(x, 0, z)), closed), ride = (o: T.Object3D, c: T.CatmullRomCurve3, u: number, back: boolean, over: number) => { const k = Math.min(0.998, Math.max(0.002, u)), p = c.getPointAt(k), d = c.getTangentAt(k), s = back ? -1 : 1; o.position.set(p.x, lift(p.x, p.z) + over, p.z); o.rotation.y = Math.atan2(-d.z * s, d.x * s) }
-    const trains = [{ c: curve(main), color: '#c8372d', speed: 0.012, n: 4 }, { c: curve(branch), color: '#3f8a6a', speed: 0.02, n: 2 }].map(({ c, color, speed, n }) => ({ c, speed, long: c.getLength(), cars: Array.from({ length: n }, (_, i) => { const g = kit.live(root); kit.box(g, color, 0.3, 0.1, 0.12, 0, 0.02, 0); kit.box(g, kit.window, 0.26, 0.04, 0.125, 0, 0.06, 0); kit.box(g, '#e9e4d8', 0.3, 0.02, 0.12, 0, 0.12, 0); if (!i || i === n - 1) kit.box(g, '#f0c04a', 0.03, 0.05, 0.1, i ? -0.145 : 0.145, 0.03, 0); return g }) }))
+    const trains = [{ c: curve(main), name: 'sorlandet', speed: 0.012, n: 4 }, { c: curve(branch), name: 'vy', speed: 0.02, n: 2 }].map(({ c, name, speed, n }) => ({ c, speed, long: c.getLength(), cars: Array.from({ length: n }, (_, i) => { return vehicles.railcar(kit, kit.live(root), name as vehicles.Rail, { len: 0.31, h: 0.11, w: 0.12, y: 0.02, nose: i ? (i === n - 1 ? -1 : 0) : 1 }) }) }))
     const cars = ['#e2453a', '#f2efe8', '#3f7fc0', '#e9b23b'].map((c, i) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return { g, i } }), highway = curve(road)
     const henrik = kit.live(root); { const b = kit.boat(henrik, 0, 0, { color: '#fbf8f0', len: 0.62, cabin: '#fbf8f0' }); kit.disk(b, '#e2b04a', 0.035, 0.15, -0.07, 0.15, 0) }
     const course = curve(real([59.232, 9.45], [59.255, 9.41], [59.285, 9.33], [59.31, 9.285], [59.345, 9.245], [59.372, 9.215]))

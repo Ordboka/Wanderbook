@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import type { Paint, P2, P3 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { reindeer } from '../../../shared'
 import { fluke } from './landmark'
 import place from './location'
@@ -551,7 +552,7 @@ export default defineScene(place, {
     const gulls = [0, 1, 2].map((i) => kit.gull(root, 0, 0, 0, 1.2 - i * 0.12))
     const mist = kit.cloud(root, 0.4, 5.4, -10, 1.1), mist2 = kit.cloud(root, 14, 5.4, -11, 1)
     // The bus to Sommarøy, and a car to Ersfjordbotn.
-    const bus = kit.live(root); kit.box(bus, '#3f8f5f', 0.72, 0.26, 0.24, 0, 0.06, 0); kit.box(bus, '#ffffff', 0.7, 0.03, 0.23, 0, 0.32, 0); kit.box(bus, kit.window, 0.66, 0.1, 0.25, 0, 0.17, 0); for (const u of [-0.22, 0.22]) for (const v of [-0.1, 0.1]) { const w = kit.disk(bus, '#22202b', 0.06, 0.04, u, 0.06, v - 0.02, 0.06, 10); w.rotation.x = Math.PI / 2 }
+    const bus = vehicles.bus(kit, kit.live(root), 'svipper', { len: 0.74, h: 0.26, w: 0.24, y: 0.06 })
     const cars: [T.Object3D, T.CatmullRomCurve3, number, number, number][] = [[bus, loop, 46, 0.35, 0.94], [kit.car(root, '#e0442f'), west, 21, 0.1, 0.74]]
     every((t) => {
       for (const [g, way, s, off, end] of cars) {

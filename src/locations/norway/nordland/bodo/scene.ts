@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import type { P2, P3 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { keiser, mjelle } from './north'
 import { current, eagle, swell, u2 } from './parts'
 import place from './location'
@@ -262,7 +263,7 @@ export default defineScene(place, {
     // ---------- the Nordland railway ----------
     const track = kit.path(root, '#7d6a58', RAIL, 0.2, { y: G + 0.025 }).curve
     const CAR = 0.7 / track.getLength() // from one carriage to the next
-    const train = [0, 1, 2].map((i) => { const g = kit.live(root); kit.box(g, i ? '#c9ced2' : '#b5342a', 0.62, 0.26, 0.24, 0, 0.05, 0); kit.box(g, kit.window, 0.5, 0.09, 0.25, 0, 0.17, 0); kit.box(g, '#4a4f58', 0.6, 0.03, 0.2, 0, 0.31, 0); return g })
+    const train = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.64, h: 0.26, w: 0.24 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) })
 
     kit.house(root, '#e3b9a0', -2.72, -14.38, { w: 0.5, d: 1, h: 0.42, y: G, turn: 1.3, roof: '#565b63', chimney: false }) // the station, the end of the line
 

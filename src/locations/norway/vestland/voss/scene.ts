@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import * as vehicles from '@/locations/norway/vehicles'
 import { chute, doll, face, falls, limb, ring, sheep, show, trail, wayfinder } from '../parts'
 import place from './location'
 import { bottle, cabin, church, coach, dinner, egg, partyHouse } from './models'
@@ -78,7 +79,7 @@ export default defineScene(place, {
       const t = kit.group(base, TOP.x, TOP.y - 0.75, TOP.z); kit.box(t, '#8f979b', 1.2, 0.5, 0.75, -0.08, -0.42, -0.22); kit.box(t, '#7c5a3e', 1.0, 0.3, 0.44, -0.08, 0.08, -0.32); kit.box(t, kit.window, 1.02, 0.17, 0.46, -0.08, 0.14, -0.32); kit.box(t, '#59463a', 1.16, 0.05, 0.6, -0.08, 0.38, -0.3); kit.box(t, '#8d6a48', 0.62, 0.05, 0.56, 0, 0.8, -0.05); for (const x of [-0.27, 0.27]) kit.rod(t, '#5b626d', [x, 0.4, -0.1], [x, 0.8, -0.1], 0.018)
       for (const k of PYLON) { const p = ropeAt(k, 0), low = height(p.x, p.z) - 0.1; kit.rod(base, '#8d949c', [p.x, low, p.z], [p.x, p.y, p.z], 0.03); kit.box(base, '#8d949c', 0.42, 0.03, 0.05, p.x, p.y - 0.02, p.z) }
       for (const s of [-1, 1]) kit.tube(base, '#3c424c', Array.from({ length: 13 }, (_, i) => ropeAt(i / 12, s).toArray()), 0.008)
-      for (let i = 0; i < 8; i++) cab.push(cabin(kit, base, i % 2 ? '#d8372f' : '#f4f1ea'))
+      for (let i = 0; i < 8; i++) cab.push(cabin(kit, base, i % 2 ? '#d8372f' : '#f2c230'))
     }
     let ride = 0
     const spin = () => cab.forEach((c, i) => { const u = (ride + i / 8) % 1, up = u < 0.5; ropeAt(up ? u * 2 : 2 - u * 2, up ? 1 : -1, c.position) })
@@ -110,7 +111,7 @@ export default defineScene(place, {
     })
 
     // ---------- the train ----------
-    const train = [0, 1, 2].map((i) => { const c = kit.live(root); kit.box(c, '#c8372d', 0.62, 0.2, 0.17, 0, 0.05, 0); kit.box(c, '#2f3b4c', 0.56, 0.075, 0.176, 0, 0.14, 0); kit.box(c, '#8d949c', 0.6, 0.03, 0.15, 0, 0.25, 0); if (!i) kit.box(c, '#ffd24a', 0.02, 0.09, 0.15, 0.31, 0.06, 0); return c })
+    const train = [0, 1, 2].map((i) => { return vehicles.railcar(kit, kit.live(root), 'vy', { len: 0.64, h: 0.2, w: 0.17, nose: ([1, 0, -1] as const)[i] }) })
     const long = bed.curve.getLength(), onRail = (c: T.Object3D, s: number) => { const k = Math.min(0.999, Math.max(0.001, s / long)), v = bed.curve.getPointAt(k), d = bed.curve.getTangentAt(k), h = (o: number) => { const w = bed.curve.getPointAt(Math.min(1, Math.max(0, k + o / long))); return Math.max(0, height(w.x, w.z)) }; c.position.set(v.x, Math.max(h(0), (h(0.25) + h(-0.25)) / 2) + 0.075, v.z); c.rotation.set(0, Math.atan2(-d.z, d.x), Math.atan2(h(0.25) - h(-0.25), 0.5), 'YXZ'); c.visible = s > 0.35 && s < long - 0.35 }
     const STOP = (() => { let best = 0, d = 9; for (let i = 0; i <= 200; i++) { const v = bed.curve.getPointAt(i / 200), e = Math.hypot(v.x + 1, v.z - 1.65); if (e < d) { d = e; best = i / 200 } } return best * long + 0.7 })()
     const cars = ['#f4f1ea', '#3f7fb8', '#e9b23b', '#5a8a5c'].map((c) => { const m = kit.car(root, c); m.scale.setScalar(0.52); return m }), roadLong = road.curve.getLength()

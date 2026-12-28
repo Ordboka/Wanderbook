@@ -2,15 +2,11 @@
 import type * as T from 'three'
 import type { Kit } from '@/engine/kit'
 import { TAU, dice } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 
 /** One carriage of the train on the Rauma Line. `nose` 1 or -1 makes it a front or a rear. */
-export function carriage(kit: Kit, p: T.Object3D, nose = 0) {
-  const g = kit.live(p), L = 0.82
-  kit.box(g, '#c62f35', L, 0.13, 0.24, 0, 0.06, 0); kit.box(g, '#e8e6e0', L, 0.13, 0.235, 0, 0.19, 0); kit.box(g, kit.window, L * 0.86, 0.075, 0.245, nose * -0.03, 0.215, 0); kit.box(g, '#8f959c', L * 0.98, 0.03, 0.2, 0, 0.32, 0)
-  for (const u of [-0.26, 0.26]) kit.box(g, '#2b2a33', 0.2, 0.07, 0.17, u, 0, 0)
-  for (const v of [-0.123, 0.123]) kit.box(g, '#f2c230', 0.07, 0.2, 0.008, nose * 0.27 || 0.3, 0.07, v)
-  if (nose) { kit.box(g, '#2b3547', 0.03, 0.1, 0.2, nose * L * 0.5, 0.2, 0); kit.box(g, '#f2c230', 0.035, 0.05, 0.22, nose * L * 0.5, 0.08, 0); for (const v of [-0.08, 0.08]) kit.ball(g, nose > 0 ? kit.glow('#fff2b8', '#fff7dd') : kit.glow('#ff5040', '#c8372d'), 0.018, nose * (L * 0.5 + 0.015), 0.15, v) }
-  return g
+export function carriage(kit: Kit, p: T.Object3D, nose: -1 | 0 | 1 = 0) {
+  return vehicles.railcar(kit, kit.live(p), 'rauma', { len: 0.84, h: 0.26, w: 0.24, y: 0.06, nose })
 }
 /** The carriage that became a church. Along z. */
 export function chapel(kit: Kit, p: T.Object3D) {
@@ -27,7 +23,7 @@ export function chapel(kit: Kit, p: T.Object3D) {
 export function cabin(kit: Kit, p: T.Object3D) {
   const g = kit.live(p)
   kit.box(g, '#3a4048', 0.3, 0.03, 0.05, 0, -0.04, 0); kit.rod(g, '#3a4048', [0, -0.03, 0], [0, -0.24, 0], 0.016)
-  kit.box(g, '#23272e', 0.46, 0.04, 0.32, 0, -0.62, 0); kit.box(g, kit.glow('#ffd58a', '#a8d3e6', 0.8), 0.43, 0.27, 0.29, 0, -0.58, 0); kit.box(g, '#d9442f', 0.47, 0.06, 0.33, 0, -0.31, 0)
+  kit.box(g, '#23272e', 0.46, 0.04, 0.32, 0, -0.62, 0); kit.box(g, kit.glow('#ffd58a', '#a8d3e6', 0.8), 0.43, 0.27, 0.29, 0, -0.58, 0); kit.box(g, '#23272e', 0.47, 0.06, 0.33, 0, -0.31, 0)
   for (const x of [-0.215, 0.215]) for (const z of [-0.145, 0.145]) kit.box(g, '#23272e', 0.025, 0.3, 0.025, x, -0.6, z)
   return g
 }
@@ -45,11 +41,8 @@ export function church(kit: Kit, p: T.Object3D) {
   kit.disk(p, '#f7f3e8', 0.12, 0.2, 0, 0.74, 0, 0.12, 8); kit.cone(p, '#4a4a50', 0.15, 0.42, 0, 0.93, 0, 8); kit.box(p, '#e2b04a', 0.02, 0.12, 0.02, 0, 1.33, 0); kit.box(p, '#e2b04a', 0.07, 0.018, 0.02, 0, 1.39, 0)
   for (let i = 0; i < 8; i++) { const w = kit.group(p); w.rotation.y = ((i + 0.5) / 8) * TAU; kit.box(w, '#f7f3e8', 0.14, 0.22, 0.03, 0, 0.17, 0.42); kit.box(w, i === 7 ? '#5a3a2c' : kit.window, 0.1, 0.18, 0.045, 0, 0.18, 0.42) }
 }
-export function bus(kit: Kit, p: T.Object3D, color = '#e9b23b') {
-  const g = kit.live(p)
-  kit.box(g, color, 0.62, 0.24, 0.22, 0, 0.05, 0); kit.box(g, '#2b3547', 0.56, 0.1, 0.23, 0.01, 0.16, 0); kit.box(g, '#f7f3e8', 0.6, 0.03, 0.21, 0, 0.29, 0)
-  for (const u of [-0.18, 0.2]) kit.box(g, '#22202b', 0.1, 0.09, 0.24, u, 0, 0)
-  return g
+export function bus(kit: Kit, p: T.Object3D) {
+  return vehicles.bus(kit, kit.live(p), 'fram', { len: 0.64, h: 0.24, w: 0.22 })
 }
 export function camper(kit: Kit, p: T.Object3D) {
   const g = kit.live(p)

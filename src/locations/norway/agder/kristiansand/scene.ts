@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import type { P2 } from '@/engine/kit'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import * as vehicles from '@/locations/norway/vehicles'
 import { TILE as tile, TURF as turf, WASHED as granite2, WHITE as white, curve, doll, sail, ship, size, skerry, spot, statue } from '../parts'
 import place from './location'
 import { cannon, fishquay, ravnedalen, tallship, zoo } from './sights'
@@ -74,7 +75,7 @@ export default defineScene(place, {
     kit.boat(root, -0.5, 3.75, { len: 0.8, color: '#3b7ea1', turn: 0.1 }).userData.live = false; kit.boat(root, 1.4, 3.8, { len: 0.7, color: '#d8573c', turn: 3 }).userData.live = false
     kit.lathe(root, white, [[0.24, 0], [0.18, 0.7], [0, 0.7]], 6.2, G, 12, 12); kit.disk(root, '#d2322c', 0.22, 0.12, 6.2, G + 0.7, 12, 0.12, 12)
     // The ferry to Denmark at its quay in the western harbour.
-    const ferry = kit.boat(root, -5.4, -2.2, { len: 2.3, color: '#fffdf6', cabin: '', turn: -1.15 }); ferry.userData.live = false; kit.box(ferry, '#fffdf6', 1.4, 0.4, 0.55, -0.25, 0.3, 0); kit.box(ferry, kit.window, 1.3, 0.09, 0.57, -0.25, 0.46, 0); kit.box(ferry, '#1d3a72', 1.9, 0.06, 0.74, -0.2, 0.1, 0); kit.disk(ferry, '#d2322c', 0.12, 0.25, -0.5, 0.7, 0)
+    { const ferry = kit.group(root, -5.4, 0, -2.2); ferry.rotation.y = -1.15; vehicles.colorLine(kit, ferry, 2.4, { decks: 4 }) }
 
     // ---------- Kvadraturen ----------
     const tones = [white, '#f7f1df', white, '#fdf6e6', '#f3dfa6', white]

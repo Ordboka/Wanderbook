@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import { reindeer } from '../../shared'
 import place from './location'
 import { BLOSSOM, apple, beach, crown, doll, falls, fiddle, limb, massif, mountains, tongue, trunk } from './parts'
@@ -757,7 +758,7 @@ export default defineScene(place, {
     // ---------- traffic ----------
     const local = [['#d8573c', 0, 70, 0], ['#3b7ea1', 2, 110, 0.2], ['#e9b23b', 2, 110, 0.7], ['#ffffff', 1, 60, 0.4], ['#8fb0c4', 3, 90, 0.6]].map(([c, r, s, o]) => ({ g: kit.car(root, c as string), road: roads[r as number], lap: s as number, off: o as number }))
     local.forEach(({ g }) => g.scale.setScalar(0.72))
-    const ferry = kit.boat(root, 0, 0, { len: 1.05, color: '#ffffff' }); kit.box(ferry, '#2f8f6b', 0.8, 0.035, 0.29, -0.05, 0.07, 0)
+    const ferry = vehicles.carFerry(kit, kit.live(root), 'norled', 1.1)
     const lane = new T.CatmullRomCurve3([[1.2, -4], [0.3, -5.6], [-0.9, -6.6], [-1.9, -7.6], [-2.3, -8.35]].map(([x, z]) => new T.Vector3(x, 0, z))) // Kinsarvik, Utne, Kvanndal
     every((t) => {
       // There and back again, on the right-hand side, fading in and out at the ends of the road.

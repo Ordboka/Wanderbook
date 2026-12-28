@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { RAILS, RIM, ROUTES, autumn, ground, trail } from './ground'
 import place from './location'
 import { elk } from './models'
@@ -65,18 +66,18 @@ export default defineScene(place, {
     farms.slice(0, 26).forEach(([x, z], i) => { for (let k = 0; k < 2; k++) { const u = x + 0.42 * Math.cos(i * 2 + k), v = z + 0.42 * Math.sin(i * 2 + k); if (free(u, v, 0.07)) kit.disk(root, '#f0ead6', 0.055, 0.09, u, height(u, v) + 0.05, v, 0.055, 10).rotation.x = Math.PI / 2 } })
 
     // ---------- trains, on their real lines ----------
-    const train = (color: string, n: number, stripe: string) => Array.from({ length: n }, (_, i) => { const c = kit.live(root); kit.box(c, color, 0.42, 0.17, 0.16, 0, 0.05, 0); kit.box(c, stripe, 0.425, 0.03, 0.165, 0, 0.07, 0); kit.box(c, kit.window, 0.35, 0.055, 0.168, 0, 0.13, 0); kit.box(c, '#5a5f6b', 0.4, 0.02, 0.14, 0, 0.22, 0); if (!i) kit.box(c, kit.glow('#fff2b8', '#fff7dd'), 0.02, 0.04, 0.1, 0.21, 0.08, 0); return c })
+    const train = (name: vehicles.Rail, n: number) => Array.from({ length: n }, (_, i) => vehicles.railcar(kit, kit.live(root), name, { len: 0.44, h: 0.17, w: 0.16, nose: i ? (i === n - 1 ? -1 : 0) : 1 }))
     /** Puts the cars on the line, the first at `d` units from the start. */
     const run = (cars: T.Object3D[], line: T.CatmullRomCurve3, d: number, back = false) => { const long = line.getLength(); cars.forEach((c, i) => {
       const k = Math.min(0.999, Math.max(0.001, (d + (back ? 1 : -1) * i * 0.45) / long)), p = line.getPointAt(k), w = line.getTangentAt(k).multiplyScalar(back ? -1 : 1), y = (q: T.Vector3) => land.deck(q.x, q.z)
       const a = y(p.clone().addScaledVector(w, 0.16)), b = y(p.clone().addScaledVector(w, -0.16)); c.position.set(p.x, Math.max(a, b, y(p)) + 0.07, p.z); c.rotation.set(0, Math.atan2(-w.z, w.x), Math.atan2(a - b, 0.32), 'YXZ')
     }) }
-    const south = train('#2f5f8f', 3, '#e9eef0'), north = train('#b8402f', 4, '#f2ead8')
+    const south = train('roros', 3), north = train('dovre', 4)
     const shuttle = (cars: T.Object3D[], line: T.CatmullRomCurve3, t: number, speed: number) => { const long = line.getLength() - 1.8, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(cars, line, back ? long + 0.9 - Math.min(long, k - long - 2) - 0.45 * 0 : 1.5 + Math.min(long, k), back) }
 
     // ---------- life ----------
     const steamer = kit.live(root), [mx, mz] = at(60.72, 10.93), clouds = [[-14, 7.5, -13, 1.5], [9, 7, -17, 1.2], [18, 6.5, 6, 1.1]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), smokes = [[60.93, 12.25], [61.45, 11.9]].map(([a, b]) => { const p = land.locate(a, b); return [0, 1, 2].map((i) => { const s = kit.live(root); kit.ball(s, '#eef0f0', 0.1); return { s, p, i } }) }).flat()
-    kit.box(steamer, '#f6f2e8', 0.62, 0.09, 0.16, 0, 0, 0); kit.box(steamer, '#ffffff', 0.34, 0.08, 0.13, -0.02, 0.09, 0); kit.disk(steamer, '#e8b53c', 0.03, 0.2, 0.04, 0.17, 0); for (const s of [-1, 1]) kit.disk(steamer, '#c8402c', 0.085, 0.03, 0, 0.07, s * 0.09 - 0.015, 0.085, 12).rotation.x = Math.PI / 2
+    kit.box(steamer, '#f6f2e8', 0.62, 0.09, 0.16, 0, 0, 0); kit.box(steamer, '#ffffff', 0.34, 0.08, 0.13, -0.02, 0.09, 0); kit.disk(steamer, '#efe3c2', 0.03, 0.17, 0.04, 0.17, 0); kit.disk(steamer, '#22242e', 0.032, 0.05, 0.04, 0.33, 0); for (const s of [-1, 1]) kit.disk(steamer, '#f2c94c', 0.085, 0.03, 0, 0.07, s * 0.09 - 0.015, 0.085, 12).rotation.x = Math.PI / 2
     // Elk in the forest and on the edge of the fields. They have all day.
     const herd = [[61.02, 11.65, 0.5], [60.98, 11.67, 0.38], [61.6, 11.75, 0.52], [60.52, 11.75, 0.48], [61.85, 11.5, 0.45], [61.18, 10.95, 0.45]].map(([a, b, size], i) => { const [x, z] = at(a, b), e = elk(kit, root, { size, bull: i % 2 === 0 }); e.g.position.set(x, height(x, z), z); e.g.rotation.y = i * 1.9; return e })
     const cranes = kit.live(root), wings = Array.from({ length: 9 }, (_, i) => { const r = Math.ceil(i / 2), b = kit.gull(cranes, -r * 0.42, 0, (i % 2 ? 1 : -1) * r * 0.32, 0.8, '#8d949c'); return b })

@@ -5,6 +5,7 @@ import { dashes } from '@/engine/border'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
 import { fade } from '@/engine/border'
+import * as vehicles from '@/locations/norway/vehicles'
 import { RIM, readEdge } from './edge'
 import place from './location'
 import { BLOOD, screaming, strokes, sway } from './scream'
@@ -276,9 +277,7 @@ export default defineScene(place, {
     kit.box(cargo, '#f2f3f0', 0.3, 0.6, 0.46, -1.05, 0.3, 0); kit.box(cargo, kit.window, 0.31, 0.08, 0.47, -1.05, 0.72, 0); kit.box(cargo, '#c8553d', 0.12, 0.2, 0.16, -1.1, 0.9, 0)
     for (let i = 0; i < 15; i++) for (let k = 0; k < 1 + Math.floor(dice(i, 4) * 2.6); k++) kit.box(cargo, crates[Math.floor(dice(i, k + 5) * 6)], 0.32, 0.13, 0.14, -0.68 + (i % 5) * 0.34, 0.3 + k * 0.132, (Math.floor(i / 5) - 1) * 0.16)
     // The night ferry to Germany, with streets, shops and a pool inside, at its own quay.
-    const kiel = ship(-10.45, 8, -1.32, 3, '#f4f5f2')
-    kit.box(kiel, '#23407a', 2, 0.07, 0.725, -0.45, 0.12, 0); for (let i = 0; i < 3; i++) { kit.box(kiel, '#f4f5f2', 2.1 - i * 0.18, 0.17, 0.62 - i * 0.05, -0.3 - i * 0.05, 0.3 + i * 0.17, 0); for (let k = 0; k < 9; k++) kit.box(kiel, dice(i, k) < 0.7 ? kit.window : kit.windowOff, 0.12, 0.07, 0.64 - i * 0.05, -1.1 + k * 0.19, 0.35 + i * 0.17, 0) }
-    kit.box(kiel, '#23407a', 0.34, 0.26, 0.26, -0.75, 0.81, 0); kit.box(kiel, '#c8343c', 0.35, 0.06, 0.27, -0.75, 0.93, 0); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(kiel, '#ff8a2f', 0.16, 0.07, 0.06, -0.6 + i * 0.3, 0.4, s * 0.34)
+    const kiel = kit.group(root, -10.45, 0, 8); kiel.rotation.y = -1.32; vehicles.colorLine(kit, kiel, 3.1, { decks: 5 })
     // The museum of modern art on Tjuvholmen, two glass sails and a canal, and the quay at Aker Brygge.
     const sails = kit.group(root, -9.75, G, 6); sails.rotation.y = -0.7
     for (const [x, z, w, a] of [[-0.42, 0.05, 0.6, 0.62], [0.36, -0.1, 0.68, 0.5]]) {
@@ -300,7 +299,7 @@ export default defineScene(place, {
     kit.area(root, '#c9b28c', [[9.3, 10], [9.4, 11.2], [7.7, 12.6], [6.8, 11.9], [7.7, 11]], { h: G + 0.02, soft: false })
     for (const [x, z, h, c] of [[8.75, 10.7, 0.75, '#e9e2d3'], [8.1, 11.25, 0.62, '#a7553f'], [7.5, 11.8, 0.5, '#d9c7a4']] as const) quiet(root, x, G + 0.02, z, 0.62, h, 0.42, 0.75, Math.round(h * 100), [c])
 
-    // ---------- traffic: cars on the big roads, the red train, the blue tram ----------
+    // ---------- traffic: cars on the big roads, the green train, the blue tram ----------
     const moving: ((t: number) => void)[] = []
     const drive = (road: T.CatmullRomCurve3, y: number, pieces: T.Object3D[], gap: number, side: number, trip: (t: number) => { k: number; back: boolean }) => {
       const long = road.getLength(), v = new T.Vector3(), w = new T.Vector3()
@@ -317,16 +316,15 @@ export default defineScene(place, {
     const curves = [1, 0, 4, 3, 5, 2].map((i) => mains[i]).map((r) => new T.CatmullRomCurve3(r.map(([x, z]) => new T.Vector3(x, 0, z))))
     ;[[0, 0], [0, 0.22], [0, 0.45], [0, 0.72], [1, 0.1], [1, 0.6], [2, 0.3], [2, 0.8], [3, 0.2], [3, 0.7], [4, 0.5], [5, 0.4]].forEach(([r, at], i) => {
       const g = kit.live(root), bus = i % 5 === 2, long = curves[r].getLength(), back = i % 2 === 1
-      if (bus) { kit.box(g, '#d8343c', 0.52, 0.2, 0.17, 0, 0.03, 0); kit.box(g, '#26303c', 0.46, 0.08, 0.175, 0, 0.11, 0) }
-      else { kit.box(g, ['#f4f4ef', '#2f3f57', '#b8323a', '#8fa3ad', '#e0a63c'][i % 5], 0.3, 0.08, 0.15, 0, 0.03, 0); kit.box(g, '#33405a', 0.17, 0.07, 0.13, -0.02, 0.1, 0) }
-      kit.box(g, kit.glow('#fff2b8', '#fff7dd'), 0.015, 0.03, 0.12, bus ? 0.26 : 0.15, 0.06, 0)
+      if (bus) vehicles.bus(kit, g, 'oslo', { len: 0.56, h: 0.2, w: 0.17, y: 0.03 })
+      else { kit.box(g, ['#f4f4ef', '#2f3f57', '#b8323a', '#8fa3ad', '#e0a63c'][i % 5], 0.3, 0.08, 0.15, 0, 0.03, 0); kit.box(g, '#33405a', 0.17, 0.07, 0.13, -0.02, 0.1, 0); kit.box(g, kit.glow('#fff2b8', '#fff7dd'), 0.015, 0.03, 0.12, 0.15, 0.06, 0) }
       drive(curves[r], G + 0.06, [g], 0, 0.085, (t) => { const k = (at + (t * 0.9) / long) % 1; return { k: back ? 1 - k : k, back } })
     })
-    const wagon = (c: string, len: number, w: number, h: number) => { const g = kit.live(root); kit.box(g, '#3a3f48', len * 0.86, 0.04, w * 0.8); kit.box(g, c, len, h, w, 0, 0.03, 0); kit.box(g, kit.window, len * 0.8, h * 0.34, w + 0.015, 0, h * 0.52, 0); kit.box(g, '#dfe5e6', len * 0.94, 0.025, w * 0.8, 0, h + 0.03, 0); return g }
+    const wagon = (name: vehicles.Rail, nose: -1 | 0 | 1, len: number, w: number, h: number) => vehicles.railcar(kit, kit.live(root), name, { len, h, w, y: 0.03, nose })
     /** There and back again, with a rest at both ends. */
     const shuttle = (seconds: number, from: number, to: number) => (t: number) => { const k = ((t / seconds) % 1) * 2, back = k > 1; return { k: lerp(from, to, back ? 1 - ramp(k - 1, 0.06, 0.94) : ramp(k, 0.06, 0.94)), back } }
-    drive(main, G + 0.075, [0, 1, 2].map(() => wagon('#c8303a', 0.78, 0.22, 0.24)), 0.82, 0.13, shuttle(70, 0.16, 0.9))
-    drive(new T.CatmullRomCurve3(roads[1].map(([x, z]) => new T.Vector3(x, 0, z))), G + 0.06, [0, 1].map(() => wagon('#2c6fc4', 0.6, 0.19, 0.24)), 0.64, 0, shuttle(48, 0.1, 0.92))
+    drive(main, G + 0.075, ([1, 0, -1] as const).map((n) => wagon('vy', n, 0.8, 0.22, 0.24)), 0.82, 0.13, shuttle(70, 0.16, 0.9))
+    drive(new T.CatmullRomCurve3(roads[1].map(([x, z]) => new T.Vector3(x, 0, z))), G + 0.06, ([1, -1] as const).map((n) => wagon('oslotram', n, 0.62, 0.19, 0.24)), 0.64, 0, shuttle(48, 0.1, 0.92))
     every((t) => moving.forEach((f) => f(t)))
     // Barcode: a row of slim towers that refuse to match.
     const [BX, BZ] = at(59.908, 10.7596), bars = kit.group(root, BX, G, BZ); bars.rotation.y = -0.27; bars.scale.setScalar(1.1)
@@ -375,7 +373,7 @@ export default defineScene(place, {
     const [IX, IZ] = at(59.8901, 10.7115)
     isle0(59.8901, 10.7115, 3.1, [[59.8922, 10.7208], [59.8939, 10.716], [59.8922, 10.7099], [59.8905, 10.7065], [59.8895, 10.7035], [59.8872, 10.7045], [59.8868, 10.709], [59.8866, 10.7158], [59.8885, 10.7212]])
     for (const [x, z, h] of [[-0.75, -0.45, 0.6], [-0.2, -0.75, 0.7], [0.35, -0.7, 0.55], [0.85, -0.6, 0.5], [1.15, -0.35, 0.55]]) kit.spruce(root, IX + x, IZ + z, h, 0.18)
-    const ferry = kit.boat(root, 0, 6, { len: 1.35, color: '#f4f4ef' }), sail = kit.boat(root, -8.6, 9.2, { len: 0.8, color: '#ffffff', cabin: '' })
+    const ferry = vehicles.fjordBoat(kit, kit.live(root, 0, 0, 6), 1.35), sail = kit.boat(root, -8.6, 9.2, { len: 0.8, color: '#ffffff', cabin: '' })
     // The ferry's round trip between the City Hall pier and Lindøya. The islands' act borrows it.
     const lane = new T.CatmullRomCurve3([[IX + 0.1, IZ + 1.65], [IX + 2, IZ + 0.9], [IX + 2.5, IZ - 1.6], [-5.2, 9], [-5.5, 6], [-6.6, 6], [-7.3, 9], [-9.2, 11.4], [IX - 2, IZ + 0.4]].map(([x, z]) => new T.Vector3(x, 0, z)), true), stop = 0
     let trip = 0.5, moored = false

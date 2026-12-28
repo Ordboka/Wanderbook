@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { stream, terrain } from '../ground'
 import { doll, limb, show, trail } from '../parts'
 import place from './location'
@@ -191,7 +192,7 @@ export default defineScene(place, {
     }
 
     // ---------- every day ----------
-    const boats = ['#c8372d', '#f4f1ea', '#e9b23b'].map((c) => kit.boat(root, 0, 0, { len: 0.44, color: c })), lane = new T.CatmullRomCurve3(E18.map(([x, z]) => V(x, 1.2, z))), auto = Array.from({ length: 6 }, (_, i) => { const g = kit.car(root, ['#f4f1ea', '#c8372d', '#2f6fb0', '#59626b', '#e9b23b', '#3f9a5a'][i]); g.scale.setScalar(0.42); return g }), train = [0, 1, 2].map((i) => { const g = kit.live(root); kit.box(g, '#d8342c', 0.52, 0.2, 0.16, 0, 0.05, 0); kit.box(g, '#e9ebed', 0.52, 0.03, 0.165, 0, 0.08, 0); kit.box(g, kit.window, 0.44, 0.07, 0.165, 0, 0.145, 0); if (i !== 1) kit.box(g, '#22262e', 0.03, 0.12, 0.14, i ? -0.26 : 0.26, 0.11, 0); return g }), track = new T.CatmullRomCurve3(RAIL.map(([x, z]) => V(x, 0, z))), long = track.getLength(), p = V(0, 0, 0), swim = [0, 1, 2].map((i) => { const g = kit.live(root); kit.ball(g, '#f0c09a', 0.05, 0, 0.03, 0); kit.ball(g, ['#e2352c', '#ffd24a', '#3f9a5a'][i], 0.052, 0, 0.045, -0.005, 0.04); return g }), clouds = [[-6, -5, 0.8], [7, -6, 0.65]].map(([x, z, s]) => ({ g: kit.cloud(root, x, 7.2, z, s), x }))
+    const boats = ['#c8372d', '#f4f1ea', '#e9b23b'].map((c) => kit.boat(root, 0, 0, { len: 0.44, color: c })), lane = new T.CatmullRomCurve3(E18.map(([x, z]) => V(x, 1.2, z))), auto = Array.from({ length: 6 }, (_, i) => { const g = kit.car(root, ['#f4f1ea', '#c8372d', '#2f6fb0', '#59626b', '#e9b23b', '#3f9a5a'][i]); g.scale.setScalar(0.42); return g }), train = [0, 1, 2].map((i) => { return vehicles.railcar(kit, kit.live(root), 'vy', { len: 0.54, h: 0.2, w: 0.16, nose: ([1, 0, -1] as const)[i] }) }), track = new T.CatmullRomCurve3(RAIL.map(([x, z]) => V(x, 0, z))), long = track.getLength(), p = V(0, 0, 0), swim = [0, 1, 2].map((i) => { const g = kit.live(root); kit.ball(g, '#f0c09a', 0.05, 0, 0.03, 0); kit.ball(g, ['#e2352c', '#ffd24a', '#3f9a5a'][i], 0.052, 0, 0.045, -0.005, 0.04); return g }), clouds = [[-6, -5, 0.8], [7, -6, 0.65]].map(([x, z, s]) => ({ g: kit.cloud(root, x, 7.2, z, s), x }))
     every((t) => {
       boats.forEach((b, i) => { const q = (t * 0.011 + i * 0.66) % 2, back = q > 1, k = 0.12 + 0.74 * (back ? 2 - q : q), v = river.curve.getPointAt(k, p), w = river.curve.getTangentAt(k), s = back ? -1 : 1; b.position.set(v.x - w.z * 0.36 * s, 0.04 + 0.01 * Math.sin(t * 2 + i), v.z + w.x * 0.36 * s); b.rotation.y = Math.atan2(-w.z * s, w.x * s) })
       auto.forEach((g, i) => { const s = i % 2 ? -1 : 1, k = (t * 0.05 + i / 6) % 1, v = lane.getPointAt(s > 0 ? k : 1 - k, p), w = lane.getTangentAt(0.5); g.position.set(v.x - w.z * 0.09 * s, 1.2, v.z + w.x * 0.09 * s); g.rotation.y = Math.atan2(-w.z * s, w.x * s); show(g, hold(k, 0, 0.03, 0.97, 1), 0.42) })

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import { doll, limb, rowboat, show } from '../../more-romsdal/parts'
 import { beast, birch } from '../parts'
 import { AWAY, R, SITES, land } from './ground'
@@ -274,7 +275,7 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     // The ferry to Andøya, boats coming home with the cod, a car over the bridge, gulls, and an eagle that has seen it all.
-    const ferry = kit.boat(root, 0, 0, { len: 1.15, color: '#2b4f8a' }), boats = [kit.boat(root, 0, 0, { len: 0.7, color: '#c8372d' }), kit.boat(root, 0, 0, { len: 0.6, color: '#e9b23b' }), kit.boat(root, 0, 0, { len: 0.65, color: '#4d8a55' })], bus = kit.car(root, '#e9b23b'), gulls = Array.from({ length: 5 }, (_, i) => kit.gull(root, 0, 0, 0, 0.75 + 0.2 * dice(i))), eagle = kit.gull(root, 0, 0, 0, 1.5, '#6b5038'); kit.box(ferry, '#ffffff', 0.7, 0.14, 0.3, -0.1, 0.14, 0); kit.box(ferry, kit.window, 0.71, 0.045, 0.305, -0.1, 0.2, 0); bus.scale.setScalar(0.42)
+    const ferry = vehicles.carFerry(kit, kit.live(root), 'torghatten', 1.2), boats = [kit.boat(root, 0, 0, { len: 0.7, color: '#c8372d' }), kit.boat(root, 0, 0, { len: 0.6, color: '#e9b23b' }), kit.boat(root, 0, 0, { len: 0.65, color: '#4d8a55' })], bus = vehicles.bus(kit, kit.live(root), 'svipper', { len: 0.8, h: 0.27, w: 0.23 }), gulls = Array.from({ length: 5 }, (_, i) => kit.gull(root, 0, 0, 0, 0.75 + 0.2 * dice(i))), eagle = kit.gull(root, 0, 0, 0, 1.5, '#6b5038'); bus.scale.setScalar(0.42)
     const sea = new T.CatmullRomCurve3([[8.6, 9.7], [10.4, 11.4], [11, 12.3]].map(([x, z]) => V(x, 0, z)))
     every((t) => {
       const k = 0.5 - 0.5 * Math.cos(t * 0.1), p = sea.getPointAt(k), d = sea.getTangentAt(k), s = Math.sin(t * 0.1) > 0 ? 1 : -1; ferry.position.copy(p); ferry.rotation.y = Math.atan2(-d.z * s, d.x * s)

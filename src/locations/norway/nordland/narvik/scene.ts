@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { G, R, height, inland, lake, mountains, north, oldRoad, piste, rail, shoreRoad, south, street, traffic } from './land'
 import place from './location'
 import { PEAK, SHOULDER, bridge, engine, junkers, oreShip, ribbon, ride, sleeper, stetind, wagon, wolf } from './parts'
@@ -594,7 +595,7 @@ export default defineScene(place, {
     {
       const bus = kit.live(root), car = kit.car(root, '#e9e6df'), van = kit.car(root, '#c9503a'), taxi = kit.car(root, '#e0a92e'), camper = kit.car(root, '#f4f1e8')
       taxi.scale.setScalar(0.6); camper.scale.setScalar(0.6); car.scale.setScalar(0.6); van.scale.setScalar(0.6)
-      kit.box(bus, '#2f8f86', 0.4, 0.17, 0.14, 0, 0.04, 0); kit.box(bus, kit.window, 0.41, 0.07, 0.145, 0, 0.11, 0)
+      vehicles.bus(kit, bus, 'nordland', { len: 0.42, h: 0.17, w: 0.14, y: 0.04 })
       const boats = [kit.boat(root, 0, 0, { len: 0.75, color: '#b8443a' }), kit.boat(root, 0, 0, { len: 0.6, color: '#3f6f9c' })], trawl = way([[-1.4, 0.02, -6], [0.3, 0.02, -7.7], [1.2, 0.02, -6.6], [0.9, 0.02, -4.9], [-0.7, 0.02, -4.7]]), fjord = way([[4.4, 0.02, -4], [6.4, 0.02, -3.7], [7.1, 0.02, -3.35], [6.2, 0.02, -3.25], [4.6, 0.02, -3.75]])
       trawl.closed = fjord.closed = true
       const gulls = Array.from({ length: 5 }, (_, i) => kit.gull(root, 0, 0, 0, 0.6 + 0.1 * (i % 3)))
@@ -603,7 +604,7 @@ export default defineScene(place, {
       const clouds = [kit.cloud(root, 9, 6.6, 9, 0.8), kit.cloud(root, 13, 5.8, -6, 0.7), kit.cloud(root, -9, 7, 14, 0.6)]
       kit.boat(root, -5.1, 4.9, { len: 0.5, color: '#f1ece0', turn: 1.8 }); kit.boat(root, 1.45, -8.7, { len: 0.5, color: '#b8443a', turn: 2.2 }); kit.boat(root, -8.3, -5.7, { len: 0.5, color: '#3f6f9c', turn: 1.2 })
       // The afternoon flight.
-      const jet = kit.live(root); kit.ball(jet, '#f4f6f8', 0.26, 0, 0.1, 0, 0.05, 0.05); kit.box(jet, '#c22a3a', 0.09, 0.13, 0.015, -0.23, 0.11, 0)
+      const jet = kit.live(root); kit.ball(jet, '#f4f6f8', 0.26, 0, 0.1, 0, 0.05, 0.05); kit.box(jet, '#1f3468', 0.09, 0.13, 0.015, -0.23, 0.11, 0)
       for (const s of [-1, 1]) { const w = kit.box(jet, '#dfe4e8', 0.09, 0.012, 0.3, -0.04, 0.09, s * 0.16); w.rotation.y = s * 0.4; kit.box(jet, '#dfe4e8', 0.06, 0.01, 0.12, -0.24, 0.13, s * 0.06); kit.ball(jet, '#8d9197', 0.05, 0.02, 0.065, s * 0.14, 0.022, 0.022) }
       const route = way([[-14.1, 0.24, -6.2], [-12.4, 0.24, -6.35], [-10.9, 0.3, -6.45], [-8.6, 1.7, -6.8], [-4, 4.6, -4.6], [2, 6.6, -4], [12, 8.2, -2], [22, 9.5, 2]])
       every((t) => {

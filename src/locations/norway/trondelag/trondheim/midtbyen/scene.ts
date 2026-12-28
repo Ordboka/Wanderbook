@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import type { P2, P3 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 
 // True to the map: north is -z. Seen from the west, because the cathedral and the wooden palace both face that way.
@@ -596,7 +597,7 @@ export default defineScene(place, {
     const west = line([...PRINSENS.slice(0, -1), [-3.75, -0.5], ...KONGENS.slice(0, 3).reverse()], 0.06), shops = line(OLAVS, 0.06), rail = line([...KONGENS.slice(0, 3), [-8.6, -0.72], [-7.45, -1.1], [-7.2, -2], [-7.55, -3.6], [-7.85, -5]], 0.05)
     { const stop = kit.group(town, -8.35, 0, -4.2); stop.rotation.y = GRID + Math.PI; kit.box(stop, '#4d5560', 0.9, 0.05, 0.4, 0, 0.62, 0); kit.box(stop, kit.window, 0.84, 0.42, 0.03, 0, 0.14, -0.14); for (const x of [-0.4, 0.4]) kit.box(stop, '#4d5560', 0.04, 0.62, 0.04, x, 0, 0.12); kit.box(stop, '#8a7a68', 0.6, 0.05, 0.14, 0, 0.16, -0.04) }
     for (const s of [-0.09, 0.09]) kit.path(town, '#8f887e', Array.from({ length: 30 }, (_, i): P2 => { const p = rail.getPointAt((i / 29) * 0.93), d = rail.getTangentAt((i / 29) * 0.93); return [p.x - d.z * s, p.z + d.x * s] }), 0.035, { y: 0.052 })
-    const bus = kit.live(town); kit.box(bus, '#d5dde0', 0.95, 0.3, 0.3, 0, 0.07, 0); kit.box(bus, '#2f7a5f', 0.96, 0.07, 0.305, 0, 0.07, 0); kit.box(bus, kit.window, 0.88, 0.12, 0.31, 0, 0.2, 0); kit.box(bus, '#2b2a33', 0.7, 0.07, 0.26)
+    const bus = vehicles.bus(kit, kit.live(town), 'atb', { len: 0.98, h: 0.31, w: 0.3, y: 0.06 })
     const tram = kit.live(town); for (const x of [-0.42, 0.42]) { kit.box(tram, '#f7f5ee', 0.78, 0.3, 0.26, x, 0.08, 0); kit.box(tram, '#2f7a5f', 0.785, 0.07, 0.265, x, 0.08, 0); kit.box(tram, kit.window, 0.7, 0.12, 0.27, x, 0.21, 0) } kit.box(tram, '#2b2a33', 1.5, 0.08, 0.18); kit.rod(tram, '#33394a', [0.3, 0.38, 0], [0.5, 0.62, 0], 0.014)
     const cars = [['#d8573c', 0.1], ['#3b7ea1', 0.55], ['#f4efe2', 0.3], ['#e9b23b', 0.8]].map(([c, a], i) => ({ g: kit.car(town, c as string), a: a as number, on: i < 2 ? west : shops, back: i % 2 === 1 }))
     const strolls = [line([[0.5, 1.1], [0.95, 2.3], [1.45, 4.2]], 0.06), line([[-1.05, -5.2], [-1.6, -7.4], [-2.1, -9]], 0.06), line([[3.2, -3.7], [2.75, -5.4], [2.3, -8.2]], 0.06), line([[5, -3.8], [2.9, -3.1], [1.9, -0.4], [-0.4, 0.9]], 0.06)], walkers = ['#c8553d', '#2f9a86', '#e9b23b', '#7a5aa8'].map((coat, i) => kit.person(town, 0, 0.06, 0, { coat, hair: ['#33241d', '#d9a53c', '#6d4630', '#2b2024'][i], size: 1.15 }))

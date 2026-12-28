@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import { PALE, outskirts } from '@/engine/outskirts'
+import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 
 export default defineScene(place, {
@@ -310,9 +311,8 @@ export default defineScene(place, {
       o.rotation.set(0, Math.atan2(-(b.z - a.z) * d, (b.x - a.x) * d), Math.atan2((b.y - a.y) * d, STEP))
       const edge = Math.min(s, r.length - s); o.visible = edge > 0.05; o.scale.setScalar(size * Math.min(1, Math.max(0.01, edge * 1.6)))
     }
-    const coach = (c: string, len: number, h: number) => { const g = kit.live(root); kit.box(g, c, len, h, 0.27, 0, 0.05, 0); kit.box(g, kit.window, len * 0.92, h * 0.4, 0.28, 0, 0.05 + h * 0.46, 0); kit.box(g, '#f4f1ea', len, 0.04, 0.28, 0, 0.05 + h, 0); return g }
-    const trams = [0, 1].map((i) => ({ i, cars: [0, 1, 2].map((k) => { const g = coach('#4aa3cf', 0.62, 0.36); if (k === 1) kit.rod(g, '#33394a', [0.15, 0.44, 0], [-0.05, 0.64, 0], 0.012); return g }) }))
-    const bus = coach('#d8323f', 0.95, 0.36)
+    const trams = [0, 1].map((i) => ({ i, cars: [0, 1, 2].map((k) => { const g = vehicles.railcar(kit, kit.live(root), 'oslotram', { len: 0.64, h: 0.36, w: 0.27, nose: k === 0 ? 1 : k === 2 ? -1 : 0 }); if (k === 1) kit.rod(g, '#33394a', [0.15, 0.44, 0], [-0.05, 0.64, 0], 0.012); return g }) }))
+    const bus = vehicles.bus(kit, kit.live(root), 'oslo', { len: 0.95, h: 0.36, w: 0.27 })
     const cars = ([['#e9b23b', maridalsveien, 0.55, 0], ['#3b7ea1', maridalsveien, 0.5, 0.5], ['#f4f1ea', uelands, 0.45, 0.3], ['#5b9a63', hegermanns, 0.4, 0.6]] as const).map(([c, r, v, start], i) => ({ g: kit.car(root, c), r, v, start, back: i % 2 === 1 }))
     const strollers = ([[vogts, 0.28], [vogts, 0.55], [vogts, 0.84], [arendalsgata, 0.4], [maridalsveien, 0.33], [maridalsveien, 0.5], [hegermanns, 0.85], [vogts, 0.4], [uelands, 0.5]] as const).map(([r, k], i) => { const g = kit.live(root); folk(g, 0, 0, 0, i * 3 + 1, Math.PI / 2); return { g, r, from: Math.max(0.6, k * r.length - 2), i } })
     every((t) => {

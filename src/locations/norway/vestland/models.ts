@@ -2,6 +2,7 @@
 import * as T from 'three'
 import type { Kit, P3 } from '@/engine/kit'
 import { TAU, dice } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import { doll } from './parts'
 
 /** Hornelen: straight up in front (+z), a long green back. `wall(x, k)` is a spot on the face, k from the sea (0) to the edge (1). */
@@ -66,10 +67,10 @@ export function gantry(kit: Kit, p: T.Object3D) {
 }
 /** Ferries and ships. Points along +x. `kind` 'express' is the coastal ship, 'ferry' takes cars, 'cat' is the fast one. */
 export function ship(kit: Kit, p: T.Object3D, kind: 'express' | 'ferry' | 'cat') {
-  const len = { express: 1.5, ferry: 0.8, cat: 0.55 }[kind], g = kit.boat(p, 0, 0, { len, color: kind === 'express' ? '#22262e' : kind === 'ferry' ? '#2f6fa8' : '#f4f1ea', cabin: '' })
+  if (kind === 'ferry') return vehicles.carFerry(kit, kit.live(p), 'fjord1', 0.85)
+  const g = kit.boat(p, 0, 0, { len: kind === 'express' ? 1.5 : 0.55, color: kind === 'express' ? '#22262e' : '#f4f1ea', cabin: '' })
   if (kind === 'express') { kit.box(g, '#c8372d', 1.1, 0.05, 0.36, -0.1, 0.17, 0); kit.box(g, '#f7f4ec', 1.0, 0.17, 0.32, -0.12, 0.2, 0); kit.box(g, kit.window, 0.9, 0.035, 0.33, -0.12, 0.27, 0); kit.box(g, '#f7f4ec', 0.7, 0.09, 0.26, -0.18, 0.37, 0); kit.box(g, kit.window, 0.62, 0.03, 0.27, -0.16, 0.4, 0); kit.box(g, '#c8372d', 0.16, 0.16, 0.12, -0.3, 0.46, 0); kit.box(g, '#22262e', 0.17, 0.04, 0.13, -0.3, 0.6, 0) }
-  else if (kind === 'ferry') { kit.box(g, '#f7f4ec', 0.62, 0.13, 0.25, -0.05, 0.1, 0); kit.box(g, '#2f3b4c', 0.63, 0.05, 0.2, -0.05, 0.12, 0); kit.box(g, '#f7f4ec', 0.2, 0.09, 0.2, -0.05, 0.23, 0); kit.box(g, kit.window, 0.21, 0.035, 0.21, -0.05, 0.26, 0) }
-  else { kit.box(g, '#d8372f', 0.42, 0.03, 0.19, -0.04, 0.07, 0); kit.box(g, '#ffffff', 0.32, 0.09, 0.16, -0.06, 0.1, 0); kit.box(g, '#2f3b4c', 0.33, 0.035, 0.165, -0.05, 0.13, 0) }
+  else { kit.box(g, '#23272e', 0.42, 0.03, 0.19, -0.04, 0.07, 0); kit.box(g, '#ffffff', 0.32, 0.09, 0.16, -0.06, 0.1, 0); kit.box(g, '#2f3b4c', 0.33, 0.035, 0.165, -0.05, 0.13, 0) }
   return g
 }
 /** A longship with shields along the side. Points along +x. */

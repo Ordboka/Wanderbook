@@ -6,6 +6,7 @@ import { canal } from './canal'
 import { EAST_LINE, NORTH, RIM, find, own } from './edge'
 import place from './location'
 import { fade } from '@/engine/border'
+import * as vehicles from '@/locations/norway/vehicles'
 import { stories, type Shared } from './stories'
 
 // True to the map: north is -z, about 1.1 units per kilometre, with the outskirts pulled in. The Glomma comes down from the
@@ -618,7 +619,7 @@ export default defineScene(place, {
       g.position.set(eye.x - way.z * lane * s, eye.y + 0.01, eye.z + way.x * lane * s); g.rotation.set(0, Math.atan2(-way.z * s, way.x * s), Math.asin(Math.max(-1, Math.min(1, way.y))) * s); g.visible = k > 0.012 && k < 0.988 && !(line === OLDROAD && !middle.visible)
     }))
     // The ferry between Moss and Horten, the busiest in the country, and the traffic in the skerries.
-    const basto = kit.live(root); kit.area(basto, '#fffdf6', [[-0.95, 0], [-0.7, -0.26], [0.7, -0.26], [0.95, 0], [0.7, 0.26], [-0.7, 0.26]], { soft: false, y: -0.04, h: 0.24 }); kit.area(basto, '#2f7f5f', [[-0.97, 0], [-0.71, -0.27], [0.71, -0.27], [0.97, 0], [0.71, 0.27], [-0.71, 0.27]], { soft: false, y: -0.02, h: 0.08 }); kit.box(basto, '#fffdf6', 1.05, 0.2, 0.44, 0, 0.2, 0); kit.box(basto, kit.window, 1, 0.07, 0.46, 0, 0.28, 0); kit.box(basto, '#fffdf6', 0.26, 0.14, 0.34, 0, 0.4, 0); kit.box(basto, kit.window, 0.28, 0.06, 0.32, 0, 0.45, 0)
+    const basto = vehicles.carFerry(kit, kit.live(root), 'basto', 2)
     const fjord = curve([[-14.75, 0, -13.7], [-16.6, 0, -12.9], [-22.6, 0, -12.2]]); kit.box(root, '#8a8f94', 0.7, 0.1, 0.36, -14, 0.25, -13.95).rotation.y = -0.25
     every((t) => { const k = 0.5 - 0.5 * Math.cos(t * 0.13), v = Math.min(1, Math.max(0, k * 1.16 - 0.08)); sail(basto, fjord, v) })
     const trawler = kit.boat(root, 0, 0, { len: 1, color: '#c8372d' }); kit.rod(trawler, '#33394a', [-0.32, 0.1, 0], [-0.32, 0.62, 0], 0.016); for (const s of [-1, 1]) kit.rod(trawler, '#33394a', [-0.32, 0.5, 0], [-0.45, 0.3, s * 0.3], 0.012)
@@ -633,8 +634,7 @@ export default defineScene(place, {
       sailboats.forEach((g, i) => { loop(g, seas[i + 1], t * 0.014 + i * 0.4); g.rotation.x = 0.12 + 0.05 * Math.sin(t * 1.3 + i) })
     })
     // The overnight ferry from Kiel, on its way up to Oslo.
-    const liner = kit.live(root), up0 = curve([[-9, 0, 23.4], [-15.6, 0, 19], [-20, 0, 8], [-21.8, 0, -4], [-21.4, 0, -12.4]]); kit.area(liner, '#fffdf6', [[-1.5, -0.27], [0.9, -0.27], [1.6, 0], [0.9, 0.27], [-1.5, 0.27]], { soft: false, y: -0.04, h: 0.32 }); kit.area(liner, '#1d3a72', [[-1.52, -0.28], [0.91, -0.28], [1.63, 0], [0.91, 0.28], [-1.52, 0.28]], { soft: false, y: -0.02, h: 0.12 })
-    for (const [w, y, d] of [[2.2, 0.28, 0.48], [2, 0.46, 0.44], [1.7, 0.64, 0.4]]) { kit.box(liner, '#fffdf6', w, 0.18, d, -0.3, y, 0); kit.box(liner, kit.window, w - 0.06, 0.06, d + 0.02, -0.3, y + 0.07, 0) } kit.disk(liner, '#1d3a72', 0.16, 0.26, -0.8, 0.82, 0, 0.13, 12)
+    const liner = kit.live(root), up0 = curve([[-9, 0, 23.4], [-15.6, 0, 19], [-20, 0, 8], [-21.8, 0, -4], [-21.4, 0, -12.4]]); vehicles.colorLine(kit, liner, 3.2, { decks: 5 })
     every((t) => { const k = (t * 0.011 + 0.35) % 1; sail(liner, up0, k); size(liner, ramp(k, 0, 0.05) * (1 - ramp(k, 0.95, 1))) })
     // A tractor on the ploughland: this is one of the granaries of the country.
     const tractor = kit.live(root); kit.box(tractor, '#3f8a4f', 0.26, 0.12, 0.14, 0.05, 0.09, 0); kit.box(tractor, '#3f8a4f', 0.13, 0.17, 0.15, -0.09, 0.1, 0); kit.box(tractor, kit.window, 0.135, 0.09, 0.155, -0.09, 0.2, 0); for (const z of [-0.1, 0.1]) { for (const [x, r] of [[-0.1, 0.09], [0.14, 0.055]]) { const w = kit.disk(tractor, '#22202b', r, 0.045, x, r, z - 0.022, r, 12); w.rotation.x = Math.PI / 2 } } kit.box(tractor, '#d8573c', 0.12, 0.05, 0.4, -0.3, 0.05, 0)

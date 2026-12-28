@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import { reindeer } from '../../shared'
 import { aurora, birch, camper, lavvu, plane, smallCar, smoke, traffic, type Trip } from '../shared'
 import { CX, CZ, G, R, makeLand, roads, type V2 } from './land'
@@ -68,7 +69,7 @@ export default defineScene(place, {
 
     // ---------- traffic ----------
     const cars: Trip[] = [], drive = (g: T.Object3D, id: string, v: number, k: number) => void cars.push({ g, c: ways[id], v: v / ways[id].getLength(), k, dir: 1, side: 0.055 })
-    const bus = () => { const g = kit.live(root); kit.box(g, '#c8372d', 0.46, 0.17, 0.14, 0, 0.05, 0); kit.box(g, kit.window, 0.4, 0.065, 0.146, 0.02, 0.12, 0); for (const u of [-0.15, 0.15]) kit.box(g, '#22202b', 0.07, 0.07, 0.15, u, 0, 0); return g }
+    const bus = () => vehicles.bus(kit, kit.live(root), 'snelandia', { len: 0.48, h: 0.17, w: 0.14 })
     drive(smallCar(kit, root, '#d8573c'), 'e6west', 0.5, 0.4); drive(camper(kit, root), 'e6east', 0.42, 0.3); drive(smallCar(kit, root, '#e0b23c'), 'rv94', 0.5, 0.5); drive(smallCar(kit, root, '#4f7fa8'), 'rv94', 0.45, 0.1); drive(camper(kit, root), 'e69south', 0.4, 0.2); drive(bus(), 'e69north', 0.34, 0.1); drive(camper(kit, root), 'e69north', 0.4, 0.75); drive(smallCar(kit, root, '#6f9a6b'), 'honningsvag', 0.3, 0.3)
     traffic(every, cars, deck)
 

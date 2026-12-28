@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { fade, within } from '@/engine/border'
 import { map } from '@/engine/geo'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { doll, hull, lantern, lighthouse, longship, spinnaker, whale } from './parts'
 
@@ -382,7 +383,7 @@ export default defineScene(place, {
     kit.box(mount, '#c9ced3', 2.3, 0.66, 0.02, 0.025, 0.1, -0.79); for (let i = 0; i < 9; i++) kit.box(mount, kit.lit('#fff0c4'), 0.14, 0.05, 0.02, -0.98 + i * 0.25, 0.6, -0.775)
     for (const s of [-1, 1]) kit.cut(mount, WALL2, [[0, 0], [0, 0.22], [-s * 0.3, 0.22]], 0.8, 0.025 + s * 1.17, 0.57, -0.4)
     kit.box(mount, '#4b4a50', 2.3, 0.02, 0.24, 0.025, 0.1, -0.62); kit.box(mount, '#4b4a50', 2.3, 0.02, 0.24, 0.025, 0.1, -0.3); kit.box(mount, '#b9bdc2', 2.3, 0.07, 0.17, 0.025, 0.1, -0.08); kit.box(mount, '#f0c22e', 2.3, 0.012, 0.025, 0.025, 0.17, -0.145)
-    const wagon = (p: T.Object3D, x: number, len: number, body: string, stripe: string, nose = 0) => { kit.box(p, body, len, 0.24, 0.17, x, 0.05, 0); kit.box(p, kit.glow('#ffe2a0', '#2c3847', 1.4), len * 0.86, 0.08, 0.175, x, 0.16, 0); kit.box(p, stripe, len, 0.035, 0.178, x, 0.07, 0); if (nose) kit.cut(p, body, [[0, 0], [nose * 0.16, 0], [nose * 0.06, 0.16], [0, 0.24]], 0.168, x + (nose * len) / 2, 0.05, 0) }
+    const wagon = (p: T.Object3D, x: number, nose: -1 | 0 | 1) => vehicles.railcar(kit, p, 'vy', { len: 0.64, h: 0.24, w: 0.17, x, nose })
     const station = kit.live(mount, 0, 0, 0)
     const cabin = kit.live(station, RX, 0.17, -0.09); kit.box(cabin, kit.glass('#d5f0f7', 0.5), 0.2, 0.36, 0.17); kit.box(cabin, kit.lit('#fff0c4'), 0.2, 0.02, 0.17, 0, 0.36, 0); kit.box(cabin, '#6a7078', 0.2, 0.02, 0.17, 0, 0, 0)
     for (const s of [-1, 1]) kit.box(mount, '#dfe3e6', 0.025, TOP2 - 0.1, 0.03, RX + s * 0.12, 0.17, 0)
@@ -650,14 +651,14 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     // The train from Holmestrand to Larvik and on into the mountain towards Porsgrunn.
-    const L = track.curve.getLength(), train = [0, 1, 2].map((i) => { const g = kit.live(root); wagon(g, 0, 0.56, '#d8dde0', '#c33b2e', i === 0 ? 1 : i === 2 ? -1 : 0); return g })
+    const L = track.curve.getLength(), train = [0, 1, 2].map((i) => { return wagon(kit.live(root), 0, ([1, 0, -1] as const)[i]) })
     // Where the middle of the train stands when it is at the platform, and how it gets going.
     const HALT = new T.Vector2(...inHall(0, -0.3)), STOP = L * Array.from({ length: 401 }, (_, i) => i / 4000).reduce((a, b) => { const far = (k: number) => { const v = track.curve.getPointAt(k); return Math.hypot(v.x - HALT.x, v.z - HALT.y) }; return far(b) < far(a) ? b : a })
     const speedUp = (k: number) => (k < 0.14 ? (k * k) / 0.28 : k - 0.07) / 0.93
     let middle = STOP, from = STOP, late = 10, mode: 'free' | 'leave' | 'come' | 'arrive' | 'done' = 'free'
     const cars = ['#c33b2e', '#f4f1e8', '#3f64a8', '#e2b04a'].map((c, i) => { const g = kit.car(root, c); g.scale.setScalar(0.7); return { g, way: i % 2 ? 1 : -1, off: i * 0.27 } })
     const place3 = (g: T.Object3D, curve: T.Curve<T.Vector3>, k: number, side: number, y: number, back = false) => { const v = curve.getPointAt(k), d = curve.getTangentAt(k); g.position.set(v.x - d.z * side, y, v.z + d.x * side); g.rotation.y = Math.atan2(-d.z, d.x) + (back ? Math.PI : 0) }
-    const ferry = kit.live(root, 9.4, 0, -12.6); hull(kit, ferry, ['#f4f1e8', '#2f5d8a'], { len: 1.25, beam: 0.44, side: 0.16, rise: 0.03, sharp: 4 }); kit.box(ferry, '#ffffff', 0.85, 0.16, 0.34, 0, 0.14, 0); kit.box(ferry, kit.window, 0.8, 0.06, 0.35, 0, 0.2, 0); kit.box(ferry, '#ffffff', 0.35, 0.12, 0.26, 0, 0.3, 0); kit.disk(ferry, '#2f5d8a', 0.06, 0.16, -0.1, 0.42, 0)
+    const ferry = kit.live(root, 9.4, 0, -12.6); vehicles.carFerry(kit, ferry, 'basto', 1.35)
     kit.box(root, '#8f959b', 0.5, 0.08, 0.34, 8.85, 0.18, -12.6)
     const yachts = ([[10.8, 4.6, '#2f7fc1', 1.1], [3.2, 14.4, '#e0402f', 0.8], [12.4, -2.6, '#f0b429', 1.3], [-0.4, 12.9 + 0.2, '#3f9d6a', 0.6]] as const).map(([x, z, c, r], i) => ({ g: sailboat(root, c, i % 2 === 0), x, z, r, s: 0.1 + 0.03 * i }))
     // A freighter on its way in to Oslo, and three porpoises that keep it company.

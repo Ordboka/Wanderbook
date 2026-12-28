@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map as chart } from '@/engine/geo'
 import { outskirts } from '@/engine/outskirts'
+import * as vehicles from '@/locations/norway/vehicles'
 import { home } from '../../home'
 import { landmarks } from '../landmarks'
 import place from './location'
@@ -33,7 +34,7 @@ export default defineScene(place, {
     // The railway out of Oslo S.
     kit.area(root, '#9b958c', [[-13.4, 3], [-8, 4.2], [0, 7.4], [6, 10.2], [9.4, 12.3], [6.6, 14], [2, 11.2], [-4, 8], [-9, 5.9], [-13.6, 5.2]], { h: 0.025, rim })
     const rails = [0, 0.62, 1.24].map((o) => { const line: [number, number][] = [[-12.6, 3.7 + o * 0.7], [-8, 4.8 + o], [-1, 7.9 + o], [5, 10.7 + o], [7.8 - o * 0.4, 12.3 + o * 0.5]]; kit.path(root, '#6d6a68', line, 0.3, { y: 0.035 }); return kit.path(root, '#c9ced2', line, 0.05, { y: 0.05 }).curve })
-    const train = [0, 1].map((i) => { const g = kit.live(root); kit.box(g, '#d9402f', 1.15, 0.34, 0.32, 0, 0.08, 0); kit.box(g, '#33405a', 1.16, 0.12, 0.33, 0, 0.23, 0); kit.box(g, '#dfe3e6', 1.1, 0.04, 0.28, 0, 0.42, 0); return { g, i } })
+    const train = [0, 1].map((i) => ({ g: vehicles.railcar(kit, kit.live(root), 'vy', { len: 1.18, h: 0.34, w: 0.32, y: 0.08, nose: i ? -1 : 1 }), i }))
     { const g = kit.group(root, -12.9, 0, 1.9); g.rotation.y = -0.35; kit.box(g, '#d8dfe2', 1.7, 0.55, 1.5); kit.box(g, kit.window, 1.5, 0.3, 1.54, 0, 0.12, 0); kit.box(g, '#8fb3c4', 1.8, 0.09, 1.6, 0, 0.55, 0) }
     // The long bus terminal, Galleri Oslo.
     { const g = kit.group(root, -7, 0, -0.75); g.rotation.y = SLANT; kit.box(g, '#d9d2c6', 3.7, 0.5, 0.72); kit.box(g, kit.window, 3.5, 0.16, 0.75, 0, 0.2, 0); kit.box(g, '#8fb3c4', 3.5, 0.13, 0.3, 0, 0.5, 0); for (const x of [-1.5, -0.5, 0.5, 1.5]) kit.box(g, '#c8372d', 0.06, 0.5, 0.78, x, 0, 0) }

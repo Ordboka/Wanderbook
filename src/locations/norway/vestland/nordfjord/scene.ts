@@ -3,6 +3,7 @@ import { defineScene, type LocationInfo } from '@/core/types'
 import type { World3D } from '@/engine/world'
 import { TAU, dice } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { coast } from './coast'
 import { inland } from './inland'
 import { EID, KRAAK, LOEN, MALOY, R, SQUEEZE, TURN, at, fairway, height, hornindal, land } from './land'
@@ -70,7 +71,7 @@ export default defineScene(place, {
     const cruise = kit.live(root), hull: P2[] = [[-0.62, -0.13], [0.4, -0.13], [0.7, 0], [0.4, 0.13], [-0.62, 0.13]]
     kit.area(cruise, '#22406b', hull, { y: -0.05, h: 0.17, soft: false }); for (let i = 0; i < 3; i++) { kit.box(cruise, kit.window, 0.95 - i * 0.1, 0.035, 0.225 - i * 0.02, -0.12, 0.12 + i * 0.085, 0); kit.box(cruise, '#ffffff', 0.98 - i * 0.1, 0.05, 0.24 - i * 0.02, -0.12, 0.155 + i * 0.085, 0) } kit.box(cruise, '#e2b04a', 0.14, 0.15, 0.1, -0.35, 0.37, 0)
     sail(cruise, fairway.slice(4), 95, 60)
-    const ferry = kit.live(root); kit.box(ferry, '#f7f8f8', 0.44, 0.09, 0.2, 0, -0.02, 0); kit.box(ferry, '#2f8f6a', 0.46, 0.03, 0.21, 0, 0.07, 0); kit.box(ferry, '#f7f8f8', 0.24, 0.1, 0.16, 0, 0.1, 0); kit.box(ferry, kit.window, 0.25, 0.04, 0.165, 0, 0.14, 0)
+    const ferry = kit.live(root); vehicles.carFerry(kit, ferry, 'fjord1', 0.5)
     sail(ferry, [[1.55, 1.62], [2.15, 0.92]], 14)
     const trawler = kit.boat(root, 0, 0, { color: '#2f6f9f', len: 0.5 }); kit.rod(trawler, '#f0f2f2', [0.08, 0.08, 0], [0.08, 0.36, 0], 0.012); kit.rod(trawler, '#f0f2f2', [0.08, 0.34, 0], [-0.2, 0.2, 0], 0.008)
     sail(trawler, [at(61.916, 5.118), at(61.9, 5.1), at(61.89, 5.03), at(61.96, 4.93), at(62.02, 4.93)], 60, 10)

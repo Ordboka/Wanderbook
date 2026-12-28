@@ -2,6 +2,7 @@
 import * as T from 'three'
 import type { Kit, Paint } from '@/engine/kit'
 import { TAU, hop, lerp, part, ramp } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import { doll, pull } from './parts'
 
 // ---------- the halling ----------
@@ -94,9 +95,8 @@ export function mossTroll(kit: Kit, p: T.Object3D, skin = '#7d6a4e') {
 /** A row of carriages, each at its own place on the track. All face +x. */
 export function express(kit: Kit, p: T.Object3D, n = 3) {
   return Array.from({ length: n }, (_, i) => {
-    const g = kit.live(p); kit.box(g, '#b5243a', 0.52, 0.17, 0.15, 0, 0.05, 0); kit.box(g, '#e9e4da', 0.52, 0.03, 0.155, 0, 0.06, 0); kit.box(g, '#5a2531', 0.5, 0.03, 0.13, 0, 0.22, 0)
-    kit.box(g, kit.window, 0.42, 0.05, 0.157, i ? 0 : -0.03, 0.13, 0); if (!i) kit.box(g, '#2b3246', 0.03, 0.08, 0.12, 0.25, 0.13, 0)
-    return g
+    const g = kit.live(p), size = { len: 0.54, h: 0.17, w: 0.15 }
+    return i ? vehicles.railcar(kit, g, 'bergen', size) : vehicles.engine(kit, g, 'bergen', size)
   })
 }
 export function steamTrain(kit: Kit, p: T.Object3D) {

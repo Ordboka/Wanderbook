@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import { PALE_SNOW, outskirts } from '@/engine/outskirts'
+import * as vehicles from '@/locations/norway/vehicles'
 import { landmarks } from '../landmarks'
 import place from './location'
 
@@ -697,10 +698,10 @@ export default defineScene(place, {
     for (const x of [-9.4, -1, 9.2]) { for (const z of [KJ - 0.78, KJ + 0.78]) kit.rod(root, '#33394a', [x, 0, z], [x, 1.75, z], 0.025); kit.tube(root, '#3f7f55', [[x, 1.72, KJ - 0.78], [x, 1.45, KJ - 0.38], [x, 1.38, KJ], [x, 1.45, KJ + 0.38], [x, 1.72, KJ + 0.78]], 0.045); for (let i = 0; i < 7; i++) { const k = i / 6; kit.ball(root, kit.glow('#ffd76a', '#f6e2a8', 1.8), 0.05, x, 1.72 - 0.34 * Math.sin(k * Math.PI) - 0.06, lerp(KJ - 0.78, KJ + 0.78, k)) } const s = kit.cone(root, kit.glow('#ffb347', '#e2b04a', 1.6), 0.13, 0.17, x, 1.12, KJ, 5); s.name = 'star' }
     for (const [x, z] of [[-15.6, 2.7], [-12.4, 2.7], [-5.3, 2.75], [-1.9, 2.7], [4.2, 2.65], [-9, 7.3], [-5.3, 7.2], [2.3, 7.35], [-6.4, 8.7], [-2.6, 8.7], [1.4, 8.7], [5.6, 8.7], [15.6, 2]]) kit.lamp(root, x, z, 0, 0.95)
     for (const [x, z, c, a, hat] of [[-3.2, 1.6, '#7a4d8c', 1.4, '#ffd24a'], [-7, 1.9, '#2f6fae', -1.2, ''], [1.7, 4.2, '#3f8f5b', 0.6, '#c8202f'], [0.5, 4.3, '#c8553d', 2.2, ''], [7, 1.6, '#e2a63c', -1.5, '#ffffff'], [-10.6, 3.4, '#8a5a9e', 2.4, '#3f8f5b'], [2.2, 8.7, '#4f8f8b', 1.2, '#e2a63c'], [11.4, 1.5, '#c8553d', -1.5, '#ffd24a'], [-14.2, 1.7, '#3f8f8b', 1.5, ''], [-8.4, -1, '#d9708a', 0.2, '#ffffff']] as [number, number, string, number, string][]) { const g = doll(root, c, { hat, scarf: '#ffffff' }); g.position.set(x, 0.05, z); g.rotation.y = a; g.scale.setScalar(1.15) }
-    // A pale blue tram goes up and down Stortingsgata, and somebody has been busy with the snow.
+    // The blue tram goes up and down Stortingsgata, and somebody has been busy with the snow.
     const tram = kit.live(root)
     for (const d of [-0.13, 0.13]) kit.path(root, '#7d7a7a', [[-16.7, TRAM + d], [-6, TRAM + d], [2, TRAM + d], [16.7, TRAM + d]], 0.035, { y: 0.04 })
-    for (const x of [-1.2, 0, 1.2]) { kit.box(tram, '#4aa3cf', 1.14, 0.42, 0.44, x, 0.12, 0); kit.box(tram, kit.window, 1, 0.17, 0.46, x, 0.31, 0); kit.box(tram, '#f4f1ea', 1.16, 0.05, 0.46, x, 0.54, 0); kit.box(tram, snow, 1.1, 0.04, 0.4, x, 0.59, 0); kit.box(tram, '#33394a', 0.9, 0.09, 0.34, x, 0.04, 0) }
+    for (const n of [-1, 0, 1] as const) { vehicles.railcar(kit, tram, 'oslotram', { len: 1.18, h: 0.42, w: 0.44, y: 0.11, x: n * 1.2, nose: n }); kit.box(tram, snow, n ? 0.85 : 1.05, 0.04, 0.38, n * 1.12, 0.56, 0) }
     kit.rod(tram, '#33394a', [0.15, 0.6, 0], [-0.1, 0.9, 0], 0.014)
     // Christmas trees for sale, by the kiosk.
     for (const [x, z, h] of [[-0.75, 10.9, 0.62], [-0.2, 10.75, 0.78], [0.4, 10.85, 0.66], [0.95, 10.75, 0.72], [-0.45, 11.45, 0.55], [0.75, 11.4, 0.58]]) kit.spruce(root, x, z, h, 0, { snow: true })
@@ -709,7 +710,7 @@ export default defineScene(place, {
     for (const [x, z, a, c] of [[9.25, 3.4, Math.PI / 2, '#3b7ea1'], [9.25, -7, Math.PI / 2, '#c8553d'], [-0.95, -2.6, Math.PI / 2, '#e9e6df'], [-8.5, -10, Math.PI / 2, '#4f8f8b'], [9.25, 10.8, -Math.PI / 2, '#e2a63c'], [3.4, -8.95, 0, '#7a4d8c']] as const) { const g = kit.car(root, c, x, 0.03, z); g.rotation.y = a; g.userData.live = false }
     for (const [x, z, c, a] of [[-7.6, 10.2, '#c8372d', 2.6], [-9.2, 10.4, '#3b7ea1', -2.4], [-9, 9.8, '#e2a63c', 0.8], [-5.6, 13.6, '#3f8f5b', 0.3], [-10.6, 13.3, '#d9708a', 0.2], [-1.3, 11.8, '#4a6a3a', 0.8], [1.5, 11.6, '#c8553d', -1.2], [14.6, 2.3, '#2f6fae', 2.6], [6.2, 12.2, '#8a5a9e', 0.5], [-3.6, -8.6, '#4f8f8b', 1.2], [2.6, -4.6, '#c8372d', -1.3], [12.9, 1.9, '#24406e', 0.4]] as const) { const g = doll(root, c, { hat: ['#ffffff', '#c8202f', '#ffd24a'][Math.floor(dice(x, z) * 3)], scarf: '#ffffff' }); g.position.set(x, 0.04, z); g.rotation.y = a; g.scale.setScalar(1.15); g.userData.live = false }
     for (const [x, z] of [[-9.9, 11], [-6.7, 10.6], [-5.4, 13.8], [-1.6, 13.9], [5, 12.2], [11.4, 12.2], [15.3, -1.35], [12.4, -9.3], [-1.7, -9.3]]) kit.lamp(root, x, z, 0, 0.95)
-    const ferry = kit.boat(root, 0, 15.5, { len: 1.9, color: '#ffffff', cabin: '#f4e6c8' }), cars = ['#c8372d', '#f4f1ea', '#2f6fae', '#3a3f4a'].map((c) => kit.car(root, c))
+    const ferry = vehicles.fjordBoat(kit, kit.live(root, 0, 0, 15.5), 1.9), cars = ['#c8372d', '#f4f1ea', '#2f6fae', '#3a3f4a'].map((c) => kit.car(root, c))
     const busy = Array.from({ length: 9 }, (_, i) => { const p = kit.person(root, 0, 0.05, 0, { coat: ['#c8553d', '#2f6fae', '#3f8f5b', '#e2a63c', '#7a4d8c'][i % 5], hat: ['#ffffff', '#c8202f', '#ffd24a', '#24406e'][i % 4], size: 1.1 }); if (i % 3 === 0) { kit.box(p.armR, '#c8202f', 0.1, 0.13, 0.13, 0.04, -0.3, 0); kit.box(p.armR, '#ffd76a', 0.105, 0.13, 0.025, 0.04, -0.3, 0) } return p })
     const ends = (g: T.Object3D, k: number, sc = 1) => g.scale.setScalar(sc * Math.max(0.01, Math.min(1, k * 14, (1 - k) * 14)))
     every((t) => {

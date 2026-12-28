@@ -17,7 +17,7 @@ export function rowboat(kit: Kit, p: T.Object3D, c: string, size = 1) {
 }
 
 /** The ferry and the boats for visitors. Points along +x. */
-export function ferry(kit: Kit, p: T.Object3D, trim = '#2f6f9e') {
+export function ferry(kit: Kit, p: T.Object3D, trim = '#23272e') {
   const g = kit.live(p); kit.area(g, trim, [[-0.7, -0.2], [0.45, -0.22], [0.85, 0], [0.45, 0.22], [-0.7, 0.2]], { h: 0.18, soft: false, y: -0.03 }); kit.box(g, '#ffffff', 1.05, 0.17, 0.36, -0.12, 0.15, 0); kit.box(g, kit.window, 0.96, 0.07, 0.37, -0.12, 0.2, 0); kit.box(g, '#ffffff', 0.4, 0.13, 0.28, 0.16, 0.32, 0); kit.box(g, kit.window, 0.41, 0.06, 0.24, 0.16, 0.36, 0); kit.rod(g, '#8b98a8', [-0.5, 0.32, 0], [-0.5, 0.6, 0], 0.012); kit.box(g, '#ba1f33', 0.16, 0.1, 0.01, -0.59, 0.49, 0)
   for (const [x, z, c] of [[-0.5, 0.1, '#e8402f'], [-0.35, -0.08, '#f2c23a'], [-0.2, 0.11, '#5b9a63']] as const) { const d = doll(kit, g, c); d.position.set(x, 0.32, z); d.scale.setScalar(0.42); d.rotation.y = 0.4; d.userData.live = false }
   return g

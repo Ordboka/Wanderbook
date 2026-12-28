@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, hold } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { reindeer } from '../shared'
 import { makeStage } from './alta/stage'
 import { divorce } from './border-show'
@@ -65,7 +66,7 @@ export default defineScene(place, {
 
     // ---------- roads ----------
     const cars: Trip[] = [], drive = (g: T.Object3D, id: RoadId, v: number, k: number) => void cars.push({ g, c: lanes[id], v: v / lanes[id].getLength(), k, dir: k > 0.5 ? -1 : 1, side: 0.035 })
-    const bus = () => { const g = kit.live(root); kit.box(g, '#c8372d', 0.44, 0.17, 0.14, 0, 0.05, 0); kit.box(g, kit.window, 0.38, 0.065, 0.146, 0.02, 0.12, 0); for (const u of [-0.15, 0.15]) kit.box(g, '#22202b', 0.07, 0.07, 0.15, u, 0, 0); return g }
+    const bus = () => vehicles.bus(kit, kit.live(root), 'snelandia', { len: 0.46, h: 0.17, w: 0.14 })
     drive(camper(kit, root), 'e6west', 0.42, 0.12); drive(smallCar(kit, root, '#d8573c'), 'e6west', 0.55, 0.4); drive(bus(), 'e6west', 0.45, 0.8); drive(smallCar(kit, root, '#f0efe9'), 'e6tana', 0.55, 0.2); drive(smallCar(kit, root, '#4f7fa8'), 'e6east', 0.5, 0.7); drive(camper(kit, root), 'e69', 0.4, 0.3); drive(camper(kit, root), 'e69', 0.38, 0.75); drive(smallCar(kit, root, '#e0b23c'), 'e75', 0.5, 0.5); drive(bus(), 'r93', 0.42, 0.3); drive(smallCar(kit, root, '#6f9a6b'), 'r98', 0.5, 0.6); drive(smallCar(kit, root, '#4f7fa8'), 'r94', 0.4, 0.5); drive(smallCar(kit, root, '#d8573c'), 'r890', 0.45, 0.3)
     traffic(every, cars, deck)
 

@@ -35,10 +35,10 @@ export function oreShip(kit: Kit, p: T.Object3D) {
   return { g, holds }
 }
 
-/** One of the orange engines of the ore trains, 0.62 long, and a wagon, 0.34 long. Both face +x, and both have nothing that moves. */
-export function engine(kit: Kit, p: T.Object3D, color = '#d9622b') {
+/** One of the engines of the ore trains, dark blue and orange, 0.62 long, and a wagon, 0.34 long. Both face +x, and both have nothing that moves. */
+export function engine(kit: Kit, p: T.Object3D, color = '#22345c') {
   const g = kit.live(p)
-  kit.box(g, '#2b2d36', 0.56, 0.05, 0.15, 0, 0.02, 0); kit.box(g, color, 0.58, 0.17, 0.17, 0, 0.06, 0); kit.box(g, '#37506b', 0.585, 0.05, 0.175, 0, 0.08, 0); kit.box(g, '#59616c', 0.5, 0.03, 0.13, 0, 0.23, 0)
+  kit.box(g, '#2b2d36', 0.56, 0.05, 0.15, 0, 0.02, 0); kit.box(g, color, 0.58, 0.17, 0.17, 0, 0.06, 0); kit.box(g, '#d9622b', 0.585, 0.055, 0.175, 0, 0.06, 0); kit.box(g, '#59616c', 0.5, 0.03, 0.13, 0, 0.23, 0)
   for (const s of [-1, 1]) { kit.box(g, '#1f2935', 0.02, 0.06, 0.13, s * 0.285, 0.15, 0); kit.box(g, kit.glow('#fff2b8', '#fff7dd'), 0.015, 0.03, 0.12, s * 0.295, 0.09, 0) }
   kit.rod(g, '#3b3f49', [-0.12, 0.25, 0], [0.02, 0.36, 0], 0.01); kit.box(g, '#3b3f49', 0.03, 0.012, 0.13, 0.02, 0.36, 0)
   return g

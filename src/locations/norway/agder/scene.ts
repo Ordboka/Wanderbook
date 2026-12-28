@@ -4,6 +4,7 @@ import { readBorder } from '@/engine/border'
 import { dice, hold, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
 import { outerCoast } from './coast'
 import place from './location'
@@ -78,12 +79,12 @@ export default defineScene(place, {
     }
 
     // The express to Stavanger: three carriages, and a great many tunnels it does not mention.
-    const express = [0, 1, 2].map((i) => { const g = kit.live(root); kit.box(g, i === 1 ? '#c9ced4' : '#d8323c', 0.62, 0.2, 0.2, 0, 0.04, 0); kit.box(g, kit.window, 0.54, 0.07, 0.21, 0, 0.13, 0); kit.box(g, '#6b7078', 0.62, 0.03, 0.19, 0, 0.24, 0); g.scale.setScalar(0.62); return g })
+    const express = [0, 1, 2].map((i) => { const g = vehicles.railcar(kit, kit.live(root), 'sorlandet', { len: 0.64, h: 0.2, w: 0.2, y: 0.04, nose: ([1, 0, -1] as const)[i] }); g.scale.setScalar(0.62); return g })
     every((t) => { const u = (t * 0.011) % 2, back = u > 1, k = lerp(0.05, 0.97, back ? 2 - u : u); express.forEach((g, i) => { main.drive(g, k + (back ? 1 : -1) * i * 0.415 / main.long, back) }) })
 
     // ---------- the steam train to Setesdal ----------
     const train = kit.live(root), engine = kit.live(train), coaches = [0, 1].map(() => kit.live(train)), wheels = (g: T.Object3D, xs: number[], r: number) => { for (const x of xs) for (const s of [-1, 1]) kit.disk(g, '#8c2f2a', r, 0.03, x, r, s * 0.1 - 0.015, r, 12).rotation.x = Math.PI / 2 }
-    const barrel = kit.disk(engine, '#23262e', 0.1, 0.42, -0.02, 0.2, 0, 0.1, 14); barrel.rotation.z = -Math.PI / 2; kit.box(engine, '#23262e', 0.6, 0.06, 0.24, 0.05, 0.07, 0); kit.box(engine, '#3f7a58', 0.2, 0.26, 0.26, -0.16, 0.12, 0); kit.box(engine, '#23262e', 0.26, 0.03, 0.31, -0.16, 0.38, 0); kit.disk(engine, '#23262e', 0.035, 0.16, 0.3, 0.28, 0, 0.055, 10); kit.ball(engine, '#e2b04a', 0.05, 0.12, 0.31, 0); kit.ball(engine, kit.glow('#ffe39a', '#fff1c9', 1.8), 0.035, 0.42, 0.22, 0); wheels(engine, [-0.1, 0.1, 0.28], 0.065)
+    const barrel = kit.disk(engine, '#23262e', 0.1, 0.42, -0.02, 0.2, 0, 0.1, 14); barrel.rotation.z = -Math.PI / 2; kit.box(engine, '#23262e', 0.6, 0.06, 0.24, 0.05, 0.07, 0); kit.box(engine, '#23262e', 0.2, 0.26, 0.26, -0.16, 0.12, 0); kit.box(engine, '#23262e', 0.26, 0.03, 0.31, -0.16, 0.38, 0); kit.disk(engine, '#23262e', 0.035, 0.16, 0.3, 0.28, 0, 0.055, 10); kit.ball(engine, '#e2b04a', 0.05, 0.12, 0.31, 0); kit.ball(engine, kit.glow('#ffe39a', '#fff1c9', 1.8), 0.035, 0.42, 0.22, 0); wheels(engine, [-0.1, 0.1, 0.28], 0.065)
     coaches.forEach((g, i) => { kit.box(g, i ? '#a8502c' : '#c07a38', 0.6, 0.2, 0.25, 0, 0.09, 0); kit.box(g, kit.window, 0.52, 0.08, 0.26, 0, 0.18, 0); kit.box(g, '#e6dfcc', 0.66, 0.04, 0.3, 0, 0.29, 0); wheels(g, [-0.2, 0.2], 0.05) })
     for (const g of [engine, ...coaches]) g.scale.setScalar(0.9)
     const HOME = 0.13, halt = old.at(HOME + 0.03), crew = kit.person(train, halt.x - 0.42, height(halt.x - 0.42, halt.z + 0.3), halt.z + 0.3, { coat: '#23356b', trousers: '#23262e', hair: '#d8d8d8', size: 0.75, turn: 0.4 }); kit.disk(crew.head, '#23262e', 0.09, 0.05, 0, 0.11, 0)
@@ -131,7 +132,7 @@ export default defineScene(place, {
     const fleet = ([[-13.6, 17.4, 1.5, 0.7, 0.13, '#b9783c', '#d8573c'], [-4.5, 17.6, 2.2, 0.8, -0.11, '#fffdf6', '#3b7ea1'], [3.2, 16.4, 1.6, 0.8, 0.14, '#a8622f', '#e9b23b'], [10.5, 14.2, 1.9, 0.9, -0.12, '#c58a4a', '#5b9a78'], [16.5, 11, 1.4, 1, 0.13, '#3f7f9f', '#8c4fa0'], [19.6, 6.4, 1, 1.2, -0.15, '#b9783c', '#e8402f']] as const).map(([x, z, a, b, v, wood, coat], i) => ({ ...snekke(kit, root, wood, coat, { len: 0.8, hat: i % 3 === 0 ? '#23356b' : '' }), x, z, a, b, v }))
     const sails = ([[-9, 21, 0.5], [7.5, 20.4, 2.1], [17, 15.4, 4]] as const).map(([x, z, s]) => { const g = kit.live(root), b = kit.boat(g, 0, 0, { color: '#ffffff', len: 0.85, cabin: '' }); b.userData.live = false; kit.rod(b, '#8a6a4a', [0.06, 0, 0], [0.06, 1.05, 0], 0.014); kit.cut(b, '#fffdf6', [[0.03, 0.15], [-0.4, 0.18], [0.03, 1]], 0.012); kit.cut(b, s > 3 ? '#e8546a' : '#fffdf6', [[0.09, 0.14], [0.42, 0.12], [0.09, 0.85]], 0.012); return { g, x, z, s } })
     // The ferry to Denmark leaves Kristiansand, disappears for a while, and is back.
-    const ferry = kit.live(root); { const b = kit.boat(ferry, 0, 0, { color: WHITE, len: 1.9, cabin: '' }); b.userData.live = false; kit.box(b, WHITE, 1.25, 0.3, 0.46, -0.18, 0.26, 0); kit.box(b, kit.window, 1.15, 0.07, 0.475, -0.18, 0.4, 0); kit.box(b, '#1d3a72', 1.6, 0.05, 0.62, -0.16, 0.1, 0); kit.disk(b, '#d2322c', 0.1, 0.2, -0.45, 0.56, 0) }
+    const ferry = kit.live(root); vehicles.colorLine(kit, ferry, 1.9, { decks: 3 })
     const gulls = [0, 1, 2].map((i) => kit.gull(root, 0, 0, 0, 0.8))
     const busy = () => !!regatta.root?.visible
     every((t) => {

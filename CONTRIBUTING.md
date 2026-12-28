@@ -59,6 +59,7 @@ Official arms are protected by law (straffeloven § 165 b). Anyone may use them 
 - People face `+z`. Boats, cars, gulls and reindeer face `+x`.
 - Anything that moves must be in a `kit.live()` group. Everything else is merged into a few meshes, which keeps it fast.
 - `kit.window` and `kit.glow()` light up at night.
+- Trains, trams, buses and ferries of today come from `@/locations/norway/vehicles`, in the colours of the region. What is right where, and why, is in [VEHICLES.md](VEHICLES.md).
 - `kit.island`, `area`, `path`, `hill`, `forest`, `house`, `block` do most of the ground work. The existing places are the best examples.
 
 ### True to the map

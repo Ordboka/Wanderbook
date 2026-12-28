@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import { doll, face, limb, rowboat, show, trail } from '../more-romsdal/parts'
 import border from './border.json'
 import { AWAY, LEAN, R, RIVERS, SITES, SQUEEZE, land } from './ground'
@@ -364,7 +365,7 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     // The ferry over the Lyngenfjord, the coastal steamer, boats that fish, an eagle, and the reindeer on their way to the winter pastures.
-    const [fx, fz, gx, gz] = [-11.9, 4.25, -11.15, 2.75], ferry = kit.boat(root, 0, 0, { len: 0.75, color: '#2f6fae' }), liner = kit.boat(root, 0, 0, { len: 1.25, color: '#22283a' })
+    const [fx, fz, gx, gz] = [-11.9, 4.25, -11.15, 2.75], ferry = vehicles.carFerry(kit, kit.live(root), 'torghatten', 0.75), liner = kit.boat(root, 0, 0, { len: 1.25, color: '#22283a' })
     kit.box(liner, '#c8372d', 0.95, 0.05, 0.36, -0.08, 0.14, 0); kit.box(liner, '#ffffff', 0.7, 0.18, 0.28, -0.12, 0.2, 0); kit.box(liner, kit.window, 0.71, 0.05, 0.285, -0.12, 0.28, 0); kit.disk(liner, '#c8372d', 0.07, 0.17, -0.18, 0.38, 0, 0.06, 10)
     const lane = new T.CatmullRomCurve3([[18.4, 11.7], [15, 12.4], [11, 13], [5, 14], [-1, 15], [-7, 16.4], [-10, 16.8]].map(([x, z]) => V(x, 0, z))), smack = rowboat(kit, root, '#c8372d', 0.6), smack2 = kit.boat(root, 0, 0, { len: 0.6, color: '#e9b23b' })
     const eagle = kit.gull(root, 0, 0, 0, 1.7, '#6b5038'), deer = kit.live(root), [dx, dz] = at(69.2, 21.9), does = Array.from({ length: 9 }, (_, i) => { const d = kit.live(deer), c = ['#a89a88', '#8a7a68', '#c4b8a6'][i % 3]; kit.ball(d, c, 0.12, 0, 0.17, 0, 0.065, 0.055); kit.ball(d, c, 0.05, 0.13, 0.24, 0, 0.04, 0.035); for (const s of [-1, 1]) { kit.rod(d, '#5a4a3a', [0.12, 0.27, s * 0.02], [0.05, 0.38, s * 0.06], 0.008); kit.rod(d, '#6a5a4a', [0.07 * s, 0.14, 0.03], [0.07 * s, 0, 0.03], 0.012); kit.rod(d, '#6a5a4a', [0.07 * s, 0.14, -0.03], [0.07 * s, 0, -0.03], 0.012) } return d })

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { eagle } from '../bodo/parts'
 import { reindeer } from '../../shared'
 import { cave, ducks, sisters, torghatten } from './coast'
@@ -66,7 +67,7 @@ export default defineScene(place, {
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); kit.mesh(root, g, '#6b5847')
     }
     const onRail = (k: number, out: T.Vector3) => { const f = Math.min(N - 0.001, Math.max(0, k * N)), i = Math.floor(f); return out.lerpVectors(line[i], line[i + 1], f - i) }
-    const train = [0, 1, 2].map((i) => { const g = kit.live(root); kit.box(g, i ? '#c9ced2' : '#b5342a', 0.56, 0.24, 0.22, 0, 0.03, 0); kit.box(g, kit.window, 0.46, 0.08, 0.23, 0, 0.14, 0); kit.box(g, '#4a4f58', 0.54, 0.03, 0.18, 0, 0.27, 0); return g })
+    const train = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.58, h: 0.24, w: 0.22, y: 0.03 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) })
 
     // ---------- villages, forest and several thousand islands ----------
     const taken: [x: number, z: number, r: number][] = [...Object.entries(SPOT).map(([id, [x, z]]): [number, number, number] => [x, z, { torghatten: 2.6, vega: 2.9, traena: 2.8, mosjoen: 2.6, mo: 3.3, circle: 2.7, bronnoysund: 1.5, sandnessjoen: 0 }[id] ?? 2]), ...ROW.map(([x, z]): [number, number, number] => [x, z, 0.75]), ...[2.3, 2.8, 3.3, 3.8, 4.3].map((x): [number, number, number] => [x, 4.3, 0.28])]

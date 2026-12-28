@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { dice } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 
 const plaster = ['#e2a63c', '#d9795a', '#f0d6a2', '#7fa99b', '#c8553d', '#e9b7a4', '#86a5bf', '#f3e6cc', '#b9c08a'], tiles = ['#8a4a3a', '#5f5560', '#a3563f', '#64707a'], awnings = ['#c8372d', '#2f6b5a', '#24508a', '#e2a63c']
 const coats = ['#d8573c', '#3b7ea1', '#e9b23b', '#8a5a9e', '#5b9a63', '#e58fa8', '#2f4f7a', '#f4efe2'], hairs = ['#6d4630', '#2b2024', '#e0b04a', '#a8562e', '#c9c3b5'], skins = ['#f0c09a', '#c98d62', '#8a5a3c', '#f4cfae']
@@ -60,7 +61,7 @@ export function streets(kit: Kit, root: T.Object3D, { rim, ground = () => 0, kee
       const u = Math.min(1, Math.max(0, (back ? r.length - s : s) / r.length)), v = r.c.getPointAt(u), d = r.c.getTangentAt(u).multiplyScalar(back ? -1 : 1), edge = Math.min(s, r.length - s), x = v.x - d.z * off, z = v.z + d.x * off, y = ground(x, z)
       o.visible = edge > 0.05; o.position.set(x, y + lift, z); o.rotation.set(0, Math.atan2(-d.z, d.x), Math.atan2(ground(x + d.x * 0.3, z + d.z * 0.3) - ground(x - d.x * 0.3, z - d.z * 0.3), 0.6), 'YXZ'); o.scale.setScalar(size * Math.min(1, Math.max(0.01, edge * 1.6)))
     },
-    bus(c = '#d8323f', len = 1, h = 0.36) { const g = kit.live(root); kit.box(g, c, len, h, 0.28, 0, 0.05, 0); kit.box(g, kit.window, len * 0.92, h * 0.4, 0.29, 0, 0.05 + h * 0.46, 0); kit.box(g, '#f4f1ea', len, 0.04, 0.29, 0, 0.05 + h, 0); for (const x of [-0.3, 0.3]) kit.box(g, '#22202b', 0.12, 0.08, 0.3, x * len, 0, 0); return g },
+    bus() { return vehicles.bus(kit, kit.live(root), 'oslo', { len: 1, h: 0.36, w: 0.28 }) },
     /** On a bicycle, heading for +x. */
     cyclist(i: number) { const g = kit.live(root); for (const x of [-0.13, 0.13]) kit.ring(g, '#2b2a33', 0.09, 0.012, x, 0.1, 0); kit.rod(g, coats[(i + 3) % 8], [-0.13, 0.1, 0], [0.08, 0.24, 0], 0.013); kit.rod(g, coats[(i + 3) % 8], [0.13, 0.1, 0], [0.09, 0.3, 0], 0.013); const p = folk(g, -0.04, 0.12, 0, i, Math.PI / 2); p.rotation.order = 'YXZ'; p.rotation.x = 0.25; return g },
   }

@@ -4,6 +4,7 @@ import type { P2, P3, Paint } from '@/engine/kit'
 import { map } from '@/engine/geo'
 import { PALE, outskirts } from '@/engine/outskirts'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import { library, loft } from './library'
 import { landmarks } from '../landmarks'
 import place from './location'
@@ -171,9 +172,9 @@ export default defineScene(place, {
     })
 
     // ---------- traffic ----------
-    const wagon = (c: string, band: string, len: number, nose: number) => { const g = kit.live(root); kit.box(g, c, len, 0.3, 0.32, 0, 0.05, 0); kit.box(g, kit.window, len * 0.9, 0.13, 0.33, 0, 0.17, 0); kit.box(g, band, len + 0.01, 0.05, 0.33, 0, 0.07, 0); kit.box(g, '#8d989f', len * 0.92, 0.04, 0.24, 0, 0.35, 0); if (nose) { kit.ball(g, c, 0.16, nose * len / 2, 0.19, 0, 0.15, 0.16); kit.box(g, kit.glow('#fff2b8', '#33405a'), 0.05, 0.08, 0.2, nose * (len / 2 + 0.13), 0.19, 0) } return g }
-    const tram = [wagon('#3f9bcb', '#f4f1ea', 0.8, -1), wagon('#3f9bcb', '#f4f1ea', 0.8, 1)]
-    const trains = [['#c9d0d3', '#f08a2c', -0.26], ['#2f6b55', '#e9f2ec', 0.26]].map(([c, band, off]) => ({ off: off as number, cars: [-1, 0, 1].map((n) => wagon(c as string, band as string, 0.95, n)) }))
+    const wagon = (name: vehicles.Rail, len: number, nose: -1 | 0 | 1) => vehicles.railcar(kit, kit.live(root), name, { len, h: 0.31, w: 0.32, nose })
+    const tram = [wagon('oslotram', 0.86, -1), wagon('oslotram', 0.86, 1)]
+    const trains = ([['flytoget', -0.26], ['vy', 0.26]] as const).map(([name, off]) => ({ off, cars: ([-1, 0, 1] as const).map((n) => wagon(name, 1, n)) }))
     const cars = ([[street, '#e4553d', 0.1], [street, '#f7f6f2', 0.6], [south, '#f0b23c', 0], [south, '#36506e', 0.45], [south, '#4bb0a0', 0.75], [west, '#8a5a9e', 0.3]] as const).map(([c, paint, from], i) => { const g = kit.car(root, paint); g.scale.setScalar(0.8); return { g, c, from, back: i % 2 === 1, off: c === street ? 0.35 : 0.17 } })
     const OUT = ballast.getLength()
     every((t) => {

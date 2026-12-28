@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 
 export default defineScene(place, {
@@ -65,7 +66,7 @@ export default defineScene(place, {
     // Ulriken has a mast and a cable car.
     { const [x, z] = ULRIK, y = ground(x, z); kit.rod(root, '#e8e4da', [x + 0.7, y - 0.5, z - 0.5], [x + 0.7, y + 1.5, z - 0.5], 0.05); kit.box(root, '#c8372d', 0.12, 0.3, 0.12, x + 0.7, y + 0.9, z - 0.5)
       const a: [number, number] = [x - 4.9, z - 1.6], ya = ground(...a); kit.rod(root, '#3a3f49', [a[0], ya + 0.6, a[1]], [x - 0.6, y + 0.35, z - 0.2], 0.018); kit.box(root, '#f6f1e2', 0.7, 0.6, 0.6, a[0], ya - 0.1, a[1]); kit.box(root, '#f6f1e2', 0.8, 0.5, 0.6, x - 0.7, y - 0.35, z - 0.2)
-      const cars = [0, 1].map(() => { const g = kit.live(root); kit.box(g, '#d8322b', 0.34, 0.26, 0.26, 0, -0.32, 0); kit.box(g, kit.window, 0.35, 0.11, 0.27, 0, -0.2, 0); return g })
+      const cars = [0, 1].map(() => { const g = kit.live(root); kit.box(g, '#23262c', 0.34, 0.26, 0.26, 0, -0.32, 0); kit.box(g, '#f2c230', 0.345, 0.03, 0.265, 0, -0.32, 0); kit.box(g, '#f2c230', 0.345, 0.025, 0.265, 0, -0.075, 0); kit.box(g, kit.window, 0.35, 0.11, 0.27, 0, -0.2, 0); return g })
       // One up, one down, and a pause at each end.
       every((t) => cars.forEach((g, i) => { const w = ((t / 26 + i / 2) % 1) * 2, k = 0.05 + 0.9 * smooth(part(w < 1 ? w : 2 - w, 0.12, 0.88)); g.position.set(lerp(a[0], x - 0.6, k), lerp(ya + 0.6, y + 0.35, k), lerp(a[1], z - 0.2, k) + (i ? 0.17 : -0.17)) })) }
 
@@ -103,7 +104,7 @@ export default defineScene(place, {
     const lanes = [[...south, [lerp(A[0], B[0], 0.33), lerp(A[1], B[1], 0.33)], [lerp(A[0], B[0], 0.67), lerp(A[1], B[1], 0.67)], ...west], north].map((w) => new T.CatmullRomCurve3((w as [number, number][]).map(([x, z]) => new T.Vector3(x, 0, z)))), kerb = lanes.flatMap((c) => c.getSpacedPoints(80))
     const cars = ['#d8402f', '#f3f0e6', '#2f6fb0', '#e9b23b', '#3a3f49', '#4f8a6a', '#f3f0e6', '#d8402f'].map((c, i) => {
       const g = kit.live(root); g.scale.setScalar(0.74)
-      if (i % 4 === 1) { kit.box(g, '#d9322b', 1, 0.3, 0.27, 0, 0.05, 0); kit.box(g, kit.window, 1.01, 0.13, 0.28, 0, 0.17, 0) } // a city bus
+      if (i % 4 === 1) vehicles.bus(kit, g, 'skyss', { len: 1, h: 0.3, w: 0.27 }) // a city bus
       else { kit.box(g, c, 0.46, 0.12, 0.22, 0, 0.04, 0); kit.box(g, '#33405a', 0.25, 0.1, 0.19, -0.02, 0.16, 0); kit.box(g, c, 0.23, 0.02, 0.2, -0.02, 0.25, 0) }
       return { g, lane: lanes[i < 5 ? 0 : 1], off: [0, 0.17, 0.4, 0.62, 0.83, 0.1, 0.45, 0.8][i] }
     }), spotAt = new T.Vector3(), way = new T.Vector3()
@@ -180,7 +181,7 @@ export default defineScene(place, {
       kit.box(g, grey, 0.14, 0.62, 1.02, -0.66, 0, 0); arch(0.5, 0.14, grey, -0.66); for (const s of [-1, 1]) kit.box(g, '#8f897e', 0.2, 0.75, 0.2, -0.66, 0, s * 0.46); kit.box(g, '#3f3a36', 0.16, 0.3, 0.3, -0.67, 0, 0); kit.disk(g, '#fffaf0', 0.09, 0.17, -0.65, 0.62, 0, 0.09, 14).rotation.z = Math.PI / 2
       kit.box(g, '#7d776c', 2.6, 0.03, 0.3, 1.2, 0.01, 0); for (const s of [-0.06, 0.06]) kit.box(g, '#d5d9dc', 2.6, 0.02, 0.02, 1.2, 0.04, s)
       kit.box(g, '#6a9a55', 0.7, 0.5, 0.6, 2.3, 0, 0); kit.box(g, '#a39d90', 0.12, 0.56, 0.66, 1.92, 0, 0); kit.box(g, '#17151a', 0.05, 0.36, 0.3, 1.85, 0.04, 0)
-      const train = kit.live(g); for (let i = 0; i < 3; i++) { const x = (i - 1) * 0.4; kit.box(train, i === 1 ? '#b7bcc1' : '#c8372d', 0.37, 0.2, 0.16, x, 0.07, 0); kit.box(train, kit.window, 0.375, 0.07, 0.165, x, 0.16, 0) }
+      const train = kit.live(g); for (const n of [-1, 0, 1] as const) vehicles.railcar(kit, train, 'vy', { len: 0.39, h: 0.2, w: 0.16, x: n * 0.4, nose: n })
       every((t) => { const w = (t / 34) % 1; train.position.x = 3 * (ramp(w, 0.3, 0.42) - ramp(w, 0.8, 0.92)) })
     }
     { // Kjøttbasaren, the meat bazaar, between the wharf and the market
@@ -232,7 +233,7 @@ export default defineScene(place, {
     for (let i = 0; i < 520; i++) { const a = dice(i, 31) * TAU, d = 14 + 7.6 * Math.sqrt(dice(i, 32)), x = Math.cos(a) * d, z = Math.sin(a) * d, y = foot(x, z, 0.1); if (y < G + 2.2 && claim(x, z, 0.24)) (dice(i, 33) < 0.6 ? pine : kit.tree)(root, x, z, 0.62 + 0.4 * dice(i, 34), y - 0.03) }
     for (let i = 0; i < 420; i++) { const x = -18 + 36 * dice(i, 21), z = -18 + 39 * dice(i, 22); if (ground(x, z) < G + 0.8 && claim(x, z, 0.17)) bush(x, z, 0.5 + 0.25 * dice(i, 23)) }
 
-    const bybane = [0, 1, 2].map(() => { const g = kit.live(root); kit.box(g, '#f4f4f1', 0.46, 0.2, 0.19, 0, 0.04, 0); kit.box(g, kit.window, 0.47, 0.08, 0.2, 0, 0.12, 0); kit.box(g, '#e8712f', 0.47, 0.03, 0.2, 0, 0.05, 0); return g }), rides = tracks.getLength()
+    const bybane = ([-1, 0, 1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'bybanen', { len: 0.48, h: 0.21, w: 0.19, y: 0.04, nose })), rides = tracks.getLength()
     every((t) => {
       // Out and back, with a rest at each end.
       const k = lerp(0.8, rides - 0.8, smooth(Math.min(1, Math.max(0, 1.15 * Math.abs(((t / 44) % 1) * 2 - 1) - 0.075))))

@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import { PALE, outskirts } from '@/engine/outskirts'
+import * as vehicles from '@/locations/norway/vehicles'
 import { home as flats } from '../../home'
 import place from './location'
 
@@ -163,7 +164,7 @@ export default defineScene(place, {
     for (const [x, z] of [[-13.2, 1], [-12.6, -2.4], [-9.6, -6.4], [-12.2, 5], [-12.9, 3.6], [9.4, 9.8], [-9.8, -11], [-8.4, -7.4], [-8.5, -5.8], [-12.3, -5.5], [-12, -8.4], [11.6, 7.4], [10.8, 5.6], [12.6, 4.4], [13.6, 1.8], [10, 11.4], [11, -3.3], [-4.05, 2.7], [-4, 5.3], [4.2, -14.2], [1.7, -14.1], [6.3, -13.6], [7.8, -12.4], [7, -11.6], [9.1, -11.3], [-6.6, 12.4], [-5.6, 13.1]]) kit.tree(root, x, z, 1.05)
     // The tram has its own zero: the stop at Olaf Ryes plass.
     const rails = kit.group(root, TMG, 0, -1.2)
-    const tram = kit.live(rails, 0, 0.03, 0); for (const s of [-1, 1]) { kit.box(tram, '#4aa3cf', 0.36, 0.36, 0.95, 0, 0.07, s * 0.52); kit.box(tram, kit.window, 0.37, 0.14, 0.82, 0, 0.23, s * 0.52); kit.box(tram, '#f4f1ea', 0.37, 0.05, 0.96, 0, 0.43, s * 0.52) }
+    const tram = kit.live(rails, 0, 0.03, 0); const along = kit.group(tram); along.rotation.y = -Math.PI / 2; for (const s of [-1, 1] as const) vehicles.railcar(kit, along, 'oslotram', { len: 0.98, h: 0.36, w: 0.36, y: 0.07, x: s * 0.52, nose: s })
     kit.rod(tram, '#33394a', [0, 0.48, 0.3], [0, 0.72, 0.1], 0.012)
     sight('tram', tram, 0.75)
 
@@ -664,7 +665,7 @@ export default defineScene(place, {
     for (const [x, z, a, c] of [[-3.05, 5.6, Math.PI / 2, '#3b7ea1'], [5.6, -5.2, Math.PI / 2, '#a85a44'], [5.55, -9.2, Math.PI / 2, '#d9d5cb'], [5.6, 1.85, 0, '#4a5262']] as const) { const g = kit.car(root, c, x, 0.03, z); g.rotation.y = a; g.userData.live = false }
     // Trondheimsveien, Markveien and the pavements never stop.
     const trond = kit.path(root, '#a8a095', [[2.6, 12], [5.8, 9.4], [7.9, 5.2], [11, -1.2], [13.6, -5.4]], 0.2, { y: 0.018 }).curve, mark = kit.path(root, '#b3aa9d', [[-3.25, 7.9], [-3.25, 2], [-3.25, -4], [-2.75, -11.5]], 0.2, { y: 0.017 }).curve
-    const cars = ['#e8402f', '#f4f1ea', '#3b7ea1'].map((c) => kit.car(root, c)), bus = kit.live(root); for (const x of [-0.42, 0.42]) { kit.box(bus, '#c8372d', 0.8, 0.38, 0.28, x, 0.07, 0); kit.box(bus, kit.window, 0.74, 0.14, 0.29, x, 0.23, 0) } kit.box(bus, '#4a4450', 0.08, 0.32, 0.25, 0, 0.09, 0); for (const x of [-0.6, 0.6]) kit.box(bus, '#22202b', 0.14, 0.09, 0.3, x, 0, 0)
+    const cars = ['#e8402f', '#f4f1ea', '#3b7ea1'].map((c) => kit.car(root, c)), bus = kit.live(root); vehicles.bus(kit, bus, 'oslo', { len: 0.8, h: 0.38, w: 0.28, x: 0.42, joint: -1 }); vehicles.bus(kit, bus, 'oslo', { len: 0.8, h: 0.38, w: 0.28, x: -0.42, joint: 1 }); kit.box(bus, '#4a4450', 0.08, 0.32, 0.25, 0, 0.09, 0)
     const riders2 = ['#ffc12e', '#d9608a'].map((coat, i) => { const g = kit.live(root); for (const u of [-0.15, 0.15]) { kit.ring(g, '#2b2430', 0.1, 0.013, u, 0.1, 0) } for (const [a, b] of [[[-0.15, 0.1], [-0.05, 0.26]], [[-0.05, 0.26], [0.12, 0.28]], [[0.15, 0.1], [0.12, 0.34]]] as const) kit.rod(g, i ? '#5fc0b4' : '#c8372d', [a[0], a[1], 0], [b[0], b[1], 0], 0.014); const p = kit.person(g, -0.06, 0.13, 0, { coat, hair: locks[i], turn: Math.PI / 2, size: 0.95 }); p.armL.rotation.x = p.armR.rotation.x = -1.1; kit.ball(p.head, i ? '#ffffff' : '#3b7ea1', 0.097, 0, 0.1, -0.01, 0.07); return { g, p } })
     const strollers = Array.from({ length: 8 }, (_, i) => kit.person(root, 0, 0.03, 0, { coat: coats[(i * 3) % 8], hair: locks[i % 4], skin: ['#f0c09a', '#8a5a3c', '#e8b48c'][i % 3], size: 0.95 }))
     const fade = (g: T.Object3D, k: number, size = 1) => g.scale.setScalar(size * Math.max(0.01, Math.min(1, k * 25, (1 - k) * 25)))

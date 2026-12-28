@@ -632,7 +632,7 @@ export default defineScene(place, {
       gulls.forEach((g, i) => { const a = t * 0.32 + i * 2.1, r = 2.8 + i * 0.9; g.position.set(2 + Math.cos(a) * r, 2.6 + i * 0.35, 8 + Math.sin(a) * r); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })
     })
     // Beffen, the little electric ferry that has crossed the harbour since 1894. Over, a rest, and back.
-    const beffen = kit.boat(root, 1.1, 4.2, { len: 1.5, color: '#f3f0e6', cabin: '' }); kit.box(beffen, '#c8372d', 1.05, 0.04, 0.52, -0.2, 0.13, 0); kit.box(beffen, '#b5733c', 0.8, 0.26, 0.36, -0.2, 0.17, 0); kit.box(beffen, kit.window, 0.82, 0.12, 0.38, -0.2, 0.26, 0); kit.box(beffen, '#f3f0e6', 0.98, 0.04, 0.46, -0.2, 0.43, 0); kit.flag(beffen, -0.7, 0.2, 0, { h: 0.5 }).rotation.y = Math.PI
+    const beffen = kit.boat(root, 1.1, 4.2, { len: 1.5, color: '#2c6b4d', cabin: '' }); kit.box(beffen, '#f3f0e6', 1.05, 0.04, 0.52, -0.2, 0.13, 0); kit.box(beffen, '#b8362b', 0.8, 0.26, 0.36, -0.2, 0.17, 0); kit.box(beffen, kit.window, 0.82, 0.12, 0.38, -0.2, 0.26, 0); kit.box(beffen, '#f3f0e6', 0.98, 0.04, 0.46, -0.2, 0.43, 0); kit.flag(beffen, -0.7, 0.2, 0, { h: 0.5 }).rotation.y = Math.PI
     every((t) => { const w = (t / 44) % 1, k = ramp(w, 0.08, 0.42) - ramp(w, 0.58, 0.92); beffen.position.set(lerp(1.1, -0.6, k), 0.02 * Math.sin(t * 1.4), lerp(4.2, 14.6, k)); beffen.rotation.y = -1.73 * ramp(w, 0.05, 0.14) + Math.PI * (ramp(w, 0.5, 0.6)) - 1.41 * ramp(w, 0.88, 0.97) })
     kit.boat(root, 9.4, 6.6, { len: 1.3, color: '#c8553d', turn: 1.45 }); kit.boat(root, 7.4, 9.4, { len: 0.9, color: '#e4e0d2', cabin: '', turn: 0.9 })
     for (const x of [-14.3, -9.3, -6.6, -2.2, 4.4, 8.25]) kit.lamp(root, x, 2.35, G + 0.05, 0.85)

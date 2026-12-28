@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { fire } from '../../shared'
 import place from './location'
 import { PINE, carriage, deer, doll, fox, muskox, pine, pineWall, ruff, winterNight, type Dress } from './parts'
@@ -111,7 +112,7 @@ export default defineScene(place, {
       const v = rail.getPointAt(q), d = rail.getTangentAt(q)
       c.position.set(v.x, v.y + 0.05, v.z); c.rotation.set(0, -Math.atan2(d.z, d.x), Math.asin(d.y), 'YXZ')
     })
-    const modern = (['loco', 'coach', 'coach'] as const).map((k) => carriage(kit, root, k)), cars = ['#3b7ea1', '#e8e4da', '#d8402f', '#4f9a63'].map((c) => kit.car(root, c))
+    const modern = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'dovre', { len: 0.98, h: 0.31, w: 0.27, y: 0.11, nose })), cars = ['#3b7ea1', '#e8e4da', '#d8402f', '#4f9a63'].map((c) => kit.car(root, c))
     const eagle = kit.gull(root, 0, 0, 0, 2.2, '#5b4330'), clouds = [[-9, 9.6, -8, 1.2], [8, 9, 3, 1], [3, 9.8, -13, 1.3]].map(([x, y, z, k]) => kit.cloud(root, x, y, z, k))
     const walkers = [['#d8402f', '#2f4f7f'], ['#e9b23b', '#3b6e4f'], ['#4f7fae', '#8a5a36']].map(([c, pack], i) => { const g = who(root, c, { pack, hat: i === 1 ? '#c8202f' : undefined }); kit.rod(g, '#8a6a48', [0.16, 0, 0.08], [0.13, 0.5, 0.04], 0.012); return g })
     // The pilgrims' path from Fokstugu over the high ground to Hjerkinn, and by the old Spring Path above Kongsvold.

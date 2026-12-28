@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import type { P2, P3 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { fire as campfire, reindeer } from '../../shared'
 import { cow, doll, horse, sledge } from './parts'
 import place from './location'
@@ -98,7 +99,7 @@ export default defineScene(place, {
     kit.house(stop, '#c9a25a', 0, 0, { w: 1, d: 2.3, h: 0.8, roof: DRIFT, pitch: 0.45, turn: Math.PI / 2 }); kit.house(stop, '#c9a25a', 0, 0.05, { w: 0.9, d: 1.3, h: 0.95, roof: DRIFT, pitch: 0.45, chimney: false })
     kit.box(stop, '#b7bcc4', 3.4, 0.1, 0.42, -0.1, 0, 1.08); kit.lamp(stop, 1.3, 0.95, 0.1, 0.65); kit.lamp(stop, -1.3, 0.95, 0.1, 0.65)
     // The line has no overhead wires, so the train runs on its own engine. It calls at the station and goes on.
-    const cars = [0, 1].map((i) => { const g = kit.live(root); kit.box(g, '#b8322e', 1.25, 0.42, 0.4, 0, 0.12, 0); kit.box(g, kit.window, 1.08, 0.15, 0.42, 0, 0.31, 0); kit.box(g, '#e9edf1', 1.2, 0.06, 0.36, 0, 0.54, 0); kit.box(g, '#2b2d36', 1.1, 0.07, 0.3, 0, 0.06, 0); kit.box(g, '#23252e', 0.05, 0.17, 0.32, i ? -0.62 : 0.62, 0.31, 0); return g })
+    const cars = [0, 1].map((i) => { return vehicles.railcar(kit, kit.live(root), 'roros', { len: 1.29, h: 0.42, w: 0.4, y: 0.1, nose: i ? -1 : 1 }) })
     every((t) => {
       const HALT = 0.125, u = t % 74, back = u > 37, w = u % 37, k = w < 5 ? lerp(-0.12, HALT, 1 - (1 - part(w, 0, 5)) ** 2) : w < 13 ? HALT : lerp(HALT, 1.12, part(w, 13, 31) ** 1.35), lead = back ? 1 - k : k
       cars.forEach((g, i) => {
@@ -349,7 +350,7 @@ export default defineScene(place, {
       kit.area(g, ['#cfe2ec', '#d8e8f0', '#c8dde9'][i % 3], Array.from({ length: n }, (_, j): P2 => { const a = (j / n) * TAU + i, d = r * (0.88 + 0.2 * dice(i, j)), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, o = Math.hypot(px + L[0], pz + L[1]), k = o > R - 0.02 ? (R - 0.02) / o : 1; return [(px + L[0]) * k - L[0] - x, (pz + L[1]) * k - L[1] - z] }), { h: 0.02, soft: false })
       return g
     })
-    const ship = kit.boat(lake, 0, 0, { len: 1.7, color: '#f6f6f1', cabin: '' }); ship.scale.setScalar(0.88)
+    const ship = kit.boat(lake, 0, 0, { len: 1.7, color: '#23252c', cabin: '' }); ship.scale.setScalar(0.88)
     kit.box(ship, '#8c3527', 1.35, 0.05, 0.5, -0.12, 0.02, 0); kit.box(ship, '#f6f6f1', 0.95, 0.24, 0.36, -0.18, 0.18, 0); kit.box(ship, kit.window, 0.86, 0.1, 0.38, -0.18, 0.26, 0); kit.box(ship, '#8a5a36', 1.05, 0.035, 0.44, -0.18, 0.42, 0)
     kit.box(ship, '#f6f6f1', 0.26, 0.2, 0.3, 0.14, 0.45, 0); kit.box(ship, kit.window, 0.27, 0.08, 0.31, 0.14, 0.52, 0); kit.disk(ship, '#23232b', 0.085, 0.5, -0.18, 0.45, 0); kit.disk(ship, '#d8a63c', 0.09, 0.08, -0.18, 0.72, 0)
     kit.flag(ship, -0.76, 0.18, 0, { h: 0.55 })

@@ -4,6 +4,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import { readBorder } from '@/engine/border'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { atlanticRoad, crutchChurch, eagle, eiffel, kettle, ona, recliner, skier, speech, troll, trollChurch, turbine } from './models'
 import { doll, face, ground, limb, rowboat, show } from './parts'
@@ -384,7 +385,7 @@ export default defineScene(place, {
     // The coastal express passes outside the islands, and small ferries tie the roads together.
     const lane = new T.CatmullRomCurve3(([[20, 9.2], [15, 9.4], [9.5, 10.8], [4, 11.6], [-3, 9.9], [-9, 9], [-13.5, 10.6], [-17, 14]] as P2[]).map(([x, z]) => V(x, 0, z)))
     const express = kit.live(root); kit.area(express, '#22242e', [[-0.6, -0.14], [0.36, -0.14], [0.68, 0], [0.36, 0.14], [-0.6, 0.14]], { h: 0.14, soft: false, y: -0.02 }); kit.box(express, '#c8372d', 1, 0.035, 0.27, -0.08, 0.11, 0); kit.box(express, '#ffffff', 0.84, 0.14, 0.24, -0.1, 0.14, 0); kit.box(express, kit.window, 0.74, 0.04, 0.25, -0.1, 0.19, 0); kit.box(express, '#ffffff', 0.52, 0.1, 0.2, -0.02, 0.28, 0); kit.disk(express, '#c8372d', 0.06, 0.16, -0.16, 0.38, 0)
-    const ferries = [[62.72, 7.13, 62.64, 7.1], [62.37, 6.31, 62.41, 6.33], [62.4, 6.15, 62.375, 6.06], [62.3, 6.96, 62.32, 7.0], [62.99, 8.05, 63.02, 8.12]].map(([a, b, c, d], i) => { const p = spot(a, b).setY(0), q = spot(c, d).setY(0), g = kit.live(root); kit.area(g, '#2f6f9e', [[-0.25, -0.09], [0.25, -0.09], [0.32, 0], [0.25, 0.09], [-0.25, 0.09], [-0.32, 0]], { h: 0.07, soft: false }); kit.box(g, '#ffffff', 0.3, 0.07, 0.15, 0, 0.07, 0); kit.box(g, '#ffffff', 0.1, 0.08, 0.12, 0, 0.14, 0); g.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); return { g, p, q, i } })
+    const ferries = [[62.72, 7.13, 62.64, 7.1], [62.37, 6.31, 62.41, 6.33], [62.4, 6.15, 62.375, 6.06], [62.3, 6.96, 62.32, 7.0], [62.99, 8.05, 63.02, 8.12]].map(([a, b, c, d], i) => { const p = spot(a, b).setY(0), q = spot(c, d).setY(0), g = vehicles.carFerry(kit, kit.live(root), 'fjord1', 0.66, 0.02); g.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); return { g, p, q, i } })
     const smacks = [[62.75, 6.35, 0.6], [62.6, 5.75, 0.5], [63.2, 7.15, 0.7], [63.3, 7.0, 0.6]].map(([a, b, r], i) => ({ g: i % 2 ? kit.boat(root, 0, 0, { len: 0.5, color: '#2f6f9e' }) : rowboat(kit, root, '#c8553d', 0.42), v: spot(a, b).setY(0), r }))
     const gulls = [0, 1, 2, 3, 4].map((i) => kit.gull(root, 0, 3, 0, 0.8 + i * 0.05)), nests = [onaAt, rundeAt, V(STRAIT[0], 0, STRAIT[1])]
     const clouds = [[62.0, 8.0, 1.3], [62.35, 8.45, 1.1], [62.05, 6.3, 1.2]].map(([a, b, s]) => { const v = spot(a, b); return { g: kit.cloud(root, v.x, 4.6 + s, v.z, s), x: v.x } })
