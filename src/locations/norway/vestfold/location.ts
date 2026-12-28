@@ -123,6 +123,32 @@ In June the nights are too light to see it, so it belongs to the end of the summ
     },
   },
   sights: {
+    oseberg: {
+      name: 'The Oseberg mound',
+      icon: '🦊',
+      fact: 'This grassy heap used to be called Revehaugen, “the Fox Mound”. In August 1903 the farmer here travelled to a museum in Oslo with a piece of old wood he had dug out of it. Below lay the finest [Viking ship](bygdoyship) anybody has ever found.',
+      more: `The professor who looked at the wood, Gabriel Gustafson, went to see for himself, and knew at once what it was. He came back the next spring and dug from May until just before Christmas.
+
+What came up was less a ship than a jigsaw puzzle for giants. It was crushed under a load of stones, and every bit had to be drawn, numbered and kept wet. Putting it together took many years. Nearly all of what you see in the museum is the old wood.
+
+Afterwards the mound was built up again. The two women who had been buried in the ship were brought back in 1948, and rest here now. In 1961 the farm women of Vestfold put up a stone for them. It says nothing about foxes.`,
+      source: 'https://www.world-archaeology.com/great-discoveries/gustafson-at-oseberg/',
+      at: [8.35, -6, 0.9],
+      size: [1.2, 1.2],
+    },
+    kaupang: {
+      name: 'Kaupang, the first town',
+      icon: '📿',
+      fact: 'Shortly after the year 800, Norway got what is thought to be its first town. It lay here, by a shallow fjord east of Larvik. Some 500 people made glass beads, cast metal and traded with half of Europe. In the 900s they left. Nobody knows why.',
+      more: `“Kaupang” simply means market place. But people lived here all year, in small plots side by side along the shore, with a fire in the middle of every house. In the ground lay pottery from the Rhine, a coin from the Franks, and silver that had come all the way from the Arab world.
+
+Around 890 a chieftain from the far north, Ottar, told the English king Alfred about his travels. He lived further north than any other Norwegian, he said, and from there it could take a month to sail to a port in the south called Sciringes heal. Most researchers think that he meant this place.
+
+Do not expect a skyline. There is a field, a quiet bay, a house built the old way, and in summer a small centre where you can try your hand at being a Viking on a weekday.`,
+      source: 'https://snl.no/Kaupang',
+      at: [-3.75, 14.2, 0.9],
+      size: [1.7, 1.2],
+    },
     castle: {
       name: 'Slottsfjellet, the Castle Hill',
       icon: '🏰',

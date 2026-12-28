@@ -2,7 +2,9 @@
 // norway/stavanger/location.ts is enough for Stavanger to exist inside Norway.
 import type { LocationInfo, SceneDef } from './types'
 import type { Finale } from '@/engine/party'
+import type { NextDoor } from '@/engine/beyond'
 import type { Landmark } from '@/engine/world'
+import { touch, type BorderData, type LineData } from '@/engine/border'
 
 export interface Place {
   /** 'norway/oslo/sagene': folder, URL and logbook key in one. */
@@ -10,16 +12,25 @@ export interface Place {
   info: LocationInfo
   parent?: Place
   children: Place[]
+  /** Address of the picture of its coat of arms, for counties and municipalities: `arms.webp` in its folder. */
+  arms?: string
   scene(): Promise<SceneDef>
   landmark?(): Promise<Landmark>
   /** What makes the show for a complete place its own. */
   finale?(): Promise<Finale>
+  /** Where the places inside are, by folder. */
+  borders?(): Promise<Record<string, BorderData>>
+  /** The borders between them. */
+  lines?(): Promise<LineData>
 }
 
 const infos = import.meta.glob<LocationInfo>('/src/locations/**/location.ts', { eager: true, import: 'default' })
 const scenes = import.meta.glob<SceneDef>('/src/locations/**/scene.ts', { import: 'default' })
 const landmarks = import.meta.glob<Landmark>('/src/locations/**/landmark.ts', { import: 'default' })
+const arms = import.meta.glob<string>('/src/locations/**/arms.webp', { eager: true, query: '?url', import: 'default' })
 const finales = import.meta.glob<Finale>('/src/locations/**/finale.ts', { import: 'default' })
+const borders = import.meta.glob<Record<string, BorderData>>('/src/locations/**/counties.json', { import: 'default' })
+const lines = import.meta.glob<LineData>('/src/locations/**/lines.json', { import: 'default' })
 
 const ROOT = '/src/locations/'
 export const places = new Map<string, Place>()
@@ -33,22 +44,43 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
     info: infos[file],
     parent,
     children: [],
+    arms: arms[`${ROOT}${path}/arms.webp`],
     scene: scenes[`${ROOT}${path}/scene.ts`],
     landmark: landmarks[`${ROOT}${path}/landmark.ts`],
     finale: finales[`${ROOT}${path}/finale.ts`],
+    borders: borders[`${ROOT}${path}/counties.json`],
+    lines: lines[`${ROOT}${path}/lines.json`],
   }
   places.set(path, place)
   parent?.children.push(place)
 }
 for (const p of places.values()) p.children.sort((a, b) => a.info.name.localeCompare(b.info.name))
 
-/** Where finds have moved to: 'norway/alesund#jazz' → 'norway/more-romsdal/molde'. */
-export const moved = new Map([...places.values()].flatMap((p) => (p.info.was ?? []).map((key): [string, string] => [key, p.path])))
+const ids = ({ info }: Place) => [...Object.keys(info.secrets), ...Object.keys(info.sights ?? {})]
+const was = [...places.values()].flatMap((p) => (p.info.was ?? []).map((old): [string, Place] => [old, p]))
+/** Where finds have moved to: 'norway/alesund#jazz' → 'norway/more-romsdal/molde'. A whole folder that moved brings along everything that is still in it; what is listed by name has gone somewhere else. */
+export const moved = new Map([
+  ...was.filter(([old]) => !old.includes('#')).flatMap(([old, p]) => family(p).flatMap((q) => ids(q).map((id): [string, string] => [`${old}${q.path.slice(p.path.length)}#${id}`, q.path]))),
+  ...was.filter(([old]) => old.includes('#')).map(([old, p]): [string, string] => [old, p.path]),
+])
 /** The place at a path. An old link to a place that has moved deeper into the tree still finds it. */
-export const lookup = (path: string) => places.get(path) ?? ([...moved.keys()].some((key) => key.startsWith(`${path}#`)) ? [...places.values()].find((p) => p.path.endsWith(path.slice(path.lastIndexOf('/')))) : undefined)
+export function lookup(path: string): Place | undefined {
+  const here = places.get(path), folder = was.find(([old]) => path === old || path.startsWith(`${old}/`))
+  if (here || folder) return here ?? places.get(folder![1].path + path.slice(folder![0].length))
+  return was.some(([old]) => old.startsWith(`${path}#`)) ? [...places.values()].find((p) => p.path.endsWith(path.slice(path.lastIndexOf('/')))) : undefined
+}
 
 export const countries = [...places.values()].filter((p) => !p.parent)
 
+/** The other places on the parent's map that have a border. `next` is true for those that share it with this one. */
+export async function around({ path, parent }: Place): Promise<NextDoor> {
+  const folder = path.slice(path.lastIndexOf('/') + 1), [all, lines] = await Promise.all([parent?.borders?.(), parent?.lines?.()]), mine = all?.[folder]
+  if (!mine) return { around: [], lines: [] }
+  return {
+    around: parent!.children.flatMap((p) => { const border = all[p.path.slice(parent!.path.length + 1)]; return p.path !== path && border ? [{ path: p.path, info: p.info, border, next: touch(mine, border) }] : [] }),
+    lines: (lines ?? []).filter((l) => l[0] !== folder && l[1] !== folder),
+  }
+}
 /** Root first, the place itself last. */
 export function trail(place: Place): Place[] {
   return place.parent ? [...trail(place.parent), place] : [place]

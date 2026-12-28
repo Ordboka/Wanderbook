@@ -22,6 +22,8 @@ src/locations/norway/              #/norway
     landmark.ts  the little model that stands on Norway's map
     finale.ts    the show when everything in it is found (optional)
     sagene/                        #/norway/oslo/sagene
+  vestland/                        #/norway/vestland, a county with real ground and its real border
+    bergen/bryggen/                #/norway/vestland/bergen/bryggen
 ```
 
 | Folder | What it does |
@@ -47,9 +49,10 @@ Every push to `main` is tested, built and published at [kart.sandraogbenjamin.no
 
 ## Terrain
 
-Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`). Smaller regions, such as Møre og Romsdal, get their own real ground with `npm run relief` (see `scripts/bake-relief.mjs`).
+Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`). The counties get their own real ground with `npm run relief` (see `scripts/bake-relief.mjs`), and their borders with `npm run borders`.
 
 - Coastline: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), by Mapzen/Tilezen. [Data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+- County borders: [Kartverket](https://www.kartverket.no/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), through [fylker-og-kommuner](https://github.com/robhop/fylker-og-kommuner). Simplified.
 
 Many coastlines, rivers, streets and building positions in the places were traced from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL. They are simplified and squeezed: fun to explore, not for navigation.

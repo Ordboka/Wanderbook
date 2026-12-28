@@ -3,12 +3,12 @@ import { DOT, arrange, type Box, type Spot } from '@/engine/labels'
 
 const door = (x: number, y: number, w = 150): Spot => ({ x, y, w, side: 0 })
 
-test('labels with room sit above their doors', () => {
+test('names with room sit above their rings', () => {
   expect(arrange([door(200, 200), door(600, 200)], [], 1000)).toEqual([0, 0])
 })
-test('a label makes way for the dot of a place that has no room for its own', () => {
+test('a label makes way for the ring of a place that has no room for its own', () => {
   // The second place sits under the first one's label, and its own label is wider than the screen.
-  expect(arrange([door(300, 200, 200), door(330, 180, 700)], [], 620)).toEqual([1, DOT])
+  expect(arrange([door(300, 200, 200), door(330, 180, 700)], [], 620)).toEqual([2, DOT])
 })
 test('labels go around panels', () => {
   const list: Box = [20, 200, 300, 700]
@@ -24,4 +24,14 @@ test('crowds settle: nothing jumps about while the map stands still', () => {
     for (let i = 0; i < 6; i++) pass()
     expect(pass(), `crowd ${seed}`).toBe(pass())
   }
+})
+test('a name never lies on the ring of another place', () => {
+  const [first] = arrange([door(300, 200), door(300, 180, 700)], [], 620)
+  expect(first).not.toBe(0)
+})
+test('the sign to a neighbour takes the first of its spots that is free, and gives way to names', () => {
+  const way = (...spots: Spot['spots'] & {}): Spot => ({ x: 0, y: 0, w: 100, side: 0, spots })
+  expect(arrange([way([400, 300], [600, 300])], [], 1000)).toEqual([0])
+  expect(arrange([door(400, 325), way([400, 300], null, [600, 300])], [], 1000)).toEqual([0, 2])
+  expect(arrange([way([150, 300], [980, 300])], [[20, 200, 300, 700]], 1000)).toEqual([DOT])
 })

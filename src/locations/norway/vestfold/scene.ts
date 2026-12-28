@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { fade, within } from '@/engine/border'
 import { map } from '@/engine/geo'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import place from './location'
@@ -14,9 +15,9 @@ type Cue = [at: number, run: () => void]
 const at = map({ center: [59.22, 10.28], perKm: 0.65, near: 20, far: 0.6, shift: [1.5, 1] })
 
 export default defineScene(place, {
-  view: { yaw: 36, pitch: 42, distance: 53, target: [1.6, 0, 1.6], portrait: { yaw: 36, pitch: 50, distance: 58, target: [0.2, 0, -0.5] } },
-  build({ kit, root, sound, sparks, secret, act, every, night, locate }) {
-    const R = 19, SQ = 0.84, G = 0.28
+  view: { yaw: 36, pitch: 42, distance: 58, target: [1.6, 0, 1.6], portrait: { yaw: 36, pitch: 50, distance: 64, target: [0.2, 0, -0.5] } },
+  build({ kit, root, sound, sparks, secret, act, every, night, locate, beyond }) {
+    const R = 22, SQ = 0.88, G = 0.28
     locate(at.spot(G))
     const sea = kit.water('#23789a', '#79c6d2'), lake = kit.water('#2f86a3', '#93d2da')
     kit.island(root, { r: R, squeeze: SQ, top: sea, soil: '#7d6249' })
@@ -30,15 +31,18 @@ export default defineScene(place, {
     // ---------- land ----------
     const GRASS = '#93bf69', SAND = '#dcc7a6'
     const coast: P2[] = [
-      // Holmestrand, Horten, Åsgårdstrand, Slagen, Tønsberg.
-      [3.3, -18.6], [3.95, -17.9], [4.45, -16.9], [4.7, -15.6], [5, -14.2], [6.6, -13.8], [8.3, -13.4], [8.9, -12.2], [8.6, -10.8], [8.4, -9.6], [8.6, -8.2], [9.5, -6.6], [10.6, -5.9], [10.5, -4.3], [9.7, -3.2], [9.3, -1.9], [8.2, -1.6], [6.8, -1.75], [5.5, -1.85],
+      // Svelvik, which is in Buskerud, and the bay by Sande. Then Holmestrand, Horten, Åsgårdstrand, Slagen, Tønsberg.
+      [5, -23.5], [4.7, -21.6], [4.9, -20.2], [4.5, -19.3], [3.8, -19.1], [3.3, -18.6], [3.95, -17.9], [4.45, -16.9], [4.7, -15.6], [5, -14.2], [6.6, -13.8], [8.3, -13.4], [8.9, -12.2], [8.6, -10.8], [8.4, -9.6], [8.6, -8.2], [9.5, -6.6], [10.6, -5.9], [10.5, -4.3], [9.7, -3.2], [9.3, -1.9], [8.2, -1.6], [6.8, -1.75], [5.5, -1.85],
       // Down the west side of the strait to Sandefjord, with the two long peninsulas.
       [4.6, -1.7], [4.4, -0.4], [4, 1.2], [3.4, 2.8], [3.2, 4.6], [3, 6.4], [2.9, 8.6], [2.9, 10.8], [2.4, 11.9], [1.9, 10.6], [1.7, 8.9], [1.3, 8.3], [1, 9.2], [1, 11.4], [0.6, 12.7], [0.1, 11.8], [0, 10], [-0.1, 8.6], [-0.5, 7.85], [-1.2, 7.85], [-1.6, 8.7],
       // West to Larvik and Stavern.
-      [-1.7, 10], [-1.5, 11.6], [-1.3, 13], [-2, 14.3], [-3.3, 14.9], [-4.3, 14.6], [-4.8, 13.8], [-5.3, 13], [-6.1, 12.7], [-6.9, 12.9], [-7.2, 13.8], [-6.7, 15], [-7, 16], [-7.7, 16.35], [-8.4, 16.5]]
-    const west: P2[] = [[-13, 16], [-19, 6], [-19, -8], [-10, -20], [0, -22]]
+      [-1.7, 10], [-1.5, 11.6], [-1.3, 13], [-2, 14.3], [-3.3, 14.9], [-4.3, 14.6], [-4.8, 13.8], [-5.3, 13], [-6.1, 12.7], [-6.9, 12.9], [-7.2, 13.8], [-6.7, 15], [-7, 16], [-7.7, 16.35], [-8.4, 16.5],
+      // Past Stavern, and across the fjord into Telemark.
+      [-9.6, 16.6], [-11.1, 16.2], [-12.2, 15.3], [-12.5, 13.7], [-13.1, 12.2], [-13.9, 12.5], [-14.3, 13.7], [-15.3, 14.9], [-15, 16.4], [-16.6, 18.4]], CROSS = coast.length - 6
+    const west: P2[] = [[-24, 14], [-26, 0], [-21, -16], [-10, -25], [0, -26], [5, -26]]
     kit.area(oval, GRASS, wide([...coast, ...west]), { h: G, rim: R - 0.02 })
-    kit.path(root, SAND, coast.slice(1, -1), 0.4, { y: 0.05 })
+    kit.path(root, SAND, coast.slice(3, CROSS + 1), 0.4, { y: 0.05 })
+    for (const far of [coast.slice(0, 4), coast.slice(CROSS)]) kit.path(root, '#cdc7b2', far.filter(([x, z]) => inside(x, z, 0.99)), 0.4, { y: 0.052 })
     const isle = (pts: P2[], color = GRASS, h = G) => { kit.area(root, color, pts, { h }); kit.path(root, SAND, pts, 0.36, { y: 0.05, closed: true }) }
     isle([[5.6, -0.15], [7, -0.35], [7.9, 0.8], [8.1, 2.4], [7.6, 3.8], [6.8, 4.6], [5.5, 4.5], [5, 3.1], [5, 1.2]]) // Nøtterøy
     isle([[5.6, 5.5], [7, 5.5], [7.4, 7], [7.2, 9], [7.2, 11.2], [6.9, 12.9], [5.8, 12.9], [5.7, 10.8], [5.4, 8.4], [5.3, 6.6]]) // Tjøme
@@ -58,23 +62,35 @@ export default defineScene(place, {
       for (let i = 0; i < Math.floor(w / 0.24); i++) kit.box(g, dark, 0.07, 0.04, d * 0.94, -w / 2 + 0.16 + i * 0.24, 0, 0)
     }
     for (const [x, z, w, d, t, k] of [
-      [-3.6, -14.6, 1.9, 1.5, 0.1, 0], [-3.4, -12.7, 1.7, 1.6, 0.05, 2], [-5.9, -13.6, 1.8, 1.6, 0.2, 4], [-6.3, -11.4, 1.9, 1.8, 0.1, 1], [-3, -10.4, 1.5, 1.8, -0.15, 5], [0.6, -11.2, 1.5, 1.5, 0.3, 0], [3, -10.6, 1.6, 1.4, 0.2, 3],
+      [-4.6, -18.9, 1.8, 1.4, 0.1, 1], [-3.3, -20.3, 1.5, 1.2, 0.2, 3], [0.2, -19.9, 1.5, 1.3, 0, 0], [-6.6, -18.7, 1.4, 1.3, 0.2, 5], [-3.6, -14.6, 1.9, 1.5, 0.1, 0], [-3.4, -12.7, 1.7, 1.6, 0.05, 2], [-5.9, -13.6, 1.8, 1.6, 0.2, 4], [-6.3, -11.4, 1.9, 1.8, 0.1, 1], [-3, -10.4, 1.5, 1.8, -0.15, 5], [0.6, -11.2, 1.5, 1.5, 0.3, 0], [3, -10.6, 1.6, 1.4, 0.2, 3],
       [3, -8.6, 1.7, 1.6, 0.1, 1], [-1.3, -7.9, 1.8, 1.7, -0.25, 3], [-3.9, -7.4, 1.8, 2, -0.1, 0], [-6.2, -8.4, 1.5, 2, 0.05, 2], [-1.6, -5.3, 1.8, 1.7, -0.2, 4], [-4.2, -4.8, 2, 1.8, 0, 5], [-0.9, -2.7, 1.5, 1.6, 0.1, 0], [-3.4, -2.4, 1.8, 1.7, 0.2, 1], [-5.9, -2.6, 1.6, 1.8, 0.1, 3],
       [2.4, -2.6, 1.0, 1.3, -0.3, 2], [-3.2, 0.2, 1.7, 1.6, 0.35, 2], [-5.5, 0.3, 1.6, 1.8, 0.2, 0], [1.2, 0.9, 1.0, 1.3, 0.4, 1], [2.6, 2.5, 0.9, 1.4, 0.2, 5], [-4.9, 2.8, 1.8, 1.6, 0.4, 4], [-3.4, 7.5, 0.7, 0.9, 0.3, 3], [-3.1, 10.2, 1.3, 1.4, 0.2, 0], [9.5, -5.3, 1.1, 1, 0.2, 0], [7.5, -7.1, 1.2, 1.1, 0.1, 5]] as const) field(x, z, w, d, t, k)
 
     // The wooded hills in the west and north, and Farris, the lake behind Larvik.
+    const PALE = '#b7c0a2'
+    const EDGE: P2[] = [[-13.1, 12.2], [-12.6, 11.2], [-12.6, 9], [-13.5, 6.4], [-12.3, 4.2], [-12.8, 0.5], [-13.9, -3], [-14.4, -5.5], [-14.1, -8], [-13.7, -11.6], [-11.4, -13.1], [-8.9, -14], [-6.7, -14.1], [-5.5, -14.7], [-6.2, -16.2], [-7.3, -17.6], [-8.6, -19.2], [-8.4, -20.4], [-7.6, -21.4]]
+    const SVELVIK: P2[] = [[2.4, -22.8], [3.1, -21.6], [3.4, -20.1], [3.8, -19.1]], HURUM: P2[] = [[6.4, -26], [6.5, -21.4], [6, -19.6], [5.9, -17.7], [6.9, -16.8], [8.4, -16.7], [9.9, -17.3], [11.1, -18.4], [12.5, -26]]
+    const main = [...coast, ...west], ours: P2[] = [...EDGE, [-9, -26], [2.4, -26], ...SVELVIK, [5.3, -18], [5.4, -15.8], [30, -15.8], [30, 30], [-13.1, 30]], own = (x: number, z: number) => within(ours, x, z)
     const tree3 = ['#8bb763', '#7fae5c', '#74a355']
-    const hills = [[-10.7, -8.6, 3.6, 1.5, 2], [-11.8, -2.6, 3.2, 1.7, 5], [-8.3, -14, 3, 1.2, 3], [-12.3, 4.2, 2.6, 1.5, 4], [-6.3, 5.6, 1.7, 0.75, 6], [-11.4, 12.4, 1.7, 1.05, 7]].map(([x, z, r, h, seed]) => kit.hill(oval, x / SQ, z, r, h + G, { rim: R - 0.05, seed, colors: tree3, rough: 0.1, stretch: 1 / SQ }))
+    const slopes = oval.children.length, hills = [[-10.7, -8.6, 3.6, 1.5, 2], [-11.8, -2.6, 3.2, 1.7, 5], [-8.3, -14, 3, 1.2, 3], [-12.3, 4.2, 2.6, 1.5, 4], [-6.3, 5.6, 1.7, 0.75, 6], [-11.4, 12.4, 1.7, 1.05, 7]].map(([x, z, r, h, seed]) => kit.hill(oval, x / SQ, z, r, h + G, { rim: R - 0.05, seed, colors: tree3, rough: 0.1, stretch: 1 / SQ }))
+    for (const hill of oval.children.slice(slopes)) if (hill instanceof T.Mesh) fade(hill, (x, z) => own(x * SQ, z), PALE)
+    hills.push(...[[-17.2, -3.4, 2.6, 1.1, 8], [-16.2, 3.4, 2.2, 0.8, 9], [-13.4, -15.6, 2.6, 0.9, 10], [-16.4, 9, 1.5, 0.5, 11], [8.6, -19.2, 1.5, 0.5, 12]].map(([x, z, r, h, seed]) => kit.hill(oval, x / SQ, z, r, h + G, { rim: R - 0.05, seed, colors: [PALE, '#afb99b'], rough: 0.1, stretch: 1 / SQ })))
     const land = (x: number, z: number) => Math.max(G, ...hills.map((f) => f(x / SQ, z)))
     kit.area(root, lake, [[-8.7, 11], [-8.4, 10.2], [-8.5, 8.4], [-8.1, 6.2], [-8.3, 4], [-8.9, 3.3], [-9.4, 4.4], [-9.3, 6.4], [-9.8, 8.6], [-9.7, 10.3], [-9.2, 11]], { y: G - 0.01, h: 0.03 })
     kit.path(root, lake, [[-8.7, 10.8], [-8.3, 11.8], [-7.5, 12.5], [-7, 13.2]], 0.22, { y: G + 0.015 })
     kit.area(root, lake, [[0.3, 0.9], [0.6, 0.2], [0.4, -0.7], [0, -0.5], [-0.2, 0.4]], { y: G - 0.01, h: 0.03 }) // Akersvannet
+    // Where Vestfold ends: Telemark in the west, Buskerud in the north and a corner of Akershus across the fjord lie outside, paler, behind a dashed line.
+    kit.area(oval, PALE, wide([...coast.slice(CROSS).reverse(), ...EDGE.slice(1), [-9, -26], [-21, -16], [-26, 0], [-24, 14]]), { h: 0.012, y: G, rim: R - 0.03 })
+    kit.area(oval, PALE, wide([...SVELVIK, ...coast.slice(0, 4).reverse(), [5, -26], [2.4, -26]]), { h: 0.012, y: G, rim: R - 0.03 })
+    kit.area(oval, PALE, wide(HURUM), { h: G + 0.012, rim: R - 0.03 }); kit.path(root, '#cdc7b2', HURUM.slice(1, -2), 0.36, { y: 0.05 })
+    for (const pts of [EDGE, SVELVIK]) { const line = new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.round(line.getLength() / 0.55), v = (k: number): [number, number, number] => { const p = line.getPointAt(k); return [p.x, land(p.x, p.z) + 0.05, p.z] }; for (let i = 0; i < n; i++) if (inside(v(i / n)[0], v(i / n)[2], 0.985)) kit.rod(root, '#fff3d6', v(i / n), v((i + 0.55) / n), 0.03) }
+    beyond({ own, height: (x, z) => (within(main, x, z) || within(HURUM, x, z) ? land(x, z) : -1) })
     // Numedalslågen, the big river, comes down from the hills and reaches the sea just east of Larvik.
     const LAGEN: P2[] = [[-7.7, -6.9], [-7.2, -4.8], [-7.35, -2.6], [-7.6, -0.4], [-8, 1.4], [-7.4, 2.9], [-6.1, 3.85], [-4.95, 4.4], [-4.3, 5.4], [-4.2, 6.8], [-4.05, 8], [-3.92, 9.3], [-4.3, 10.6], [-4.75, 11.8], [-4.95, 13.6]]
     kit.path(root, SAND, LAGEN, 0.46, { y: G + 0.008 }); kit.path(root, lake, LAGEN, 0.34, { y: G + 0.015 })
 
     // ---------- roads and rails ----------
-    const E18: P2[] = [[-1.3, -18.5], [-1.2, -15.5], [-0.7, -12.4], [0.6, -8.7], [1.3, -5.4], [0.7, -2.6], [-1.1, 0.2], [-1.9, 2.9], [-3.3, 5.6], [-5.4, 8.2], [-7.4, 9.3], [-9, 9.5], [-11, 9.6], [-13.3, 9.9]]
+    const E18: P2[] = [[-1.7, -21.6], [-1.3, -18.5], [-1.2, -15.5], [-0.7, -12.4], [0.6, -8.7], [1.3, -5.4], [0.7, -2.6], [-1.1, 0.2], [-1.9, 2.9], [-3.3, 5.6], [-5.4, 8.2], [-7.4, 9.3], [-9, 9.5], [-11, 9.6], [-13.3, 9.9], [-15, 10.6], [-16.4, 11.1]]
     const road = '#5c6068', lane = '#8b8d90'
     const motorway = kit.path(root, road, E18, 0.42, { y: G + 0.035 })
     kit.path(root, '#f1e9c9', E18, 0.03, { y: G + 0.045 })
@@ -100,10 +116,10 @@ export default defineScene(place, {
     const town = (list: readonly (readonly [number, number, number, string, number?])[]) => { for (const [x, z, turn, c, s = 1] of list) kit.house(root, c, x, z, { w: 0.58 * s, d: 0.72 * s, h: 0.5 * s, y: land(x, z), turn, roof: roofs[Math.floor(dice(x, z) * 4)], chimney: dice(z, x) > 0.4 }) }
     town([
       // Tønsberg, east of the castle hill. The wharf, Bryggen, comes further down.
-      [7.3, -4.2, 0.2, YEL], [7.3, -3.35, 0, WHITE], [8.65, -4.2, 0.3, WHITE], [8.9, -3.2, 0.3, BLUE], [9.45, -4, 0.2, WHITE], [6.6, -5, 0.5, RED], [8.3, -5.1, 0.2, PINK],
+      [7.3, -4.2, 0.2, YEL], [7.3, -3.35, 0, WHITE], [8.65, -4.2, 0.3, WHITE], [8.9, -3.2, 0.3, BLUE], [9.45, -4, 0.2, WHITE], [6.6, -5, 0.5, RED], [7.9, -5.0, 0.2, PINK],
       // Horten and Åsgårdstrand.
       [6.75, -13.15, 0.1, WHITE], [7.5, -13.1, -0.1, YEL], [7, -12.05, 0.1, RED], [6.2, -12.05, 0.1, BLUE], [8.4, -12.2, 1.4, WHITE, 0.9], [8.4, -11.55, 1.4, YEL, 0.8],
-      [8.12, -9.3, 1.5, WHITE, 0.8], [6.1, -8.3, 0.2, WHITE], [8.55, -7.15, 0.8, WHITE, 0.9], [6.75, -7.7, 0.1, YEL], [8.95, -6.35, 0.7, RED, 0.75],
+      [8.12, -9.3, 1.5, WHITE, 0.8], [6.1, -8.3, 0.2, WHITE], [8.5, -7.25, 0.8, WHITE, 0.85], [6.75, -7.7, 0.1, YEL], [9.4, -6.2, 0.7, RED, 0.7],
       // Nøtterøy, Tjøme and Hvasser: summer houses, most of them white.
       [6.95, 0.4, 0.3, WHITE], [7.3, 1.5, 1.4, YEL], [5.65, 0.95, 1.6, WHITE], [5.55, 2, 1.55, RED], [7.3, 2.7, 1.4, WHITE], [5.6, 3.2, 1.6, WHITE], [7, 3.6, 0.6, BLUE], [5.78, 6.5, 1.55, WHITE, 0.8], [6.9, 7.3, 1.5, RED, 0.8], [5.85, 8.5, 1.6, WHITE, 0.7], [6.85, 9.3, 1.5, YEL, 0.75], [8.25, 10.3, 0.4, WHITE, 0.6], [8.2, 11.2, 0.9, RED, 0.6], [4.3, 6.2, 0.2, RED, 0.7],
       // Sandefjord.
@@ -111,7 +127,7 @@ export default defineScene(place, {
       // Larvik and Stavern.
       [-6.7, 10.4, 0.1, YEL], [-6.6, 11.35, 0, WHITE, 0.8], [-4.5, 9.2, 0.3, WHITE], [-5.45, 9.45, -0.2, BLUE], [-7.42, 14.45, 1.45, YEL, 0.75], [-7.35, 15.15, 1.5, WHITE, 0.7], [-8.6, 14.5, 1.5, RED, 0.8], [-8.6, 13.7, 1.5, WHITE, 0.8]])
     // Farms: a white house, a red barn and a silo.
-    for (const [x, z, t] of [[-4.7, -13.1, 0.2], [-4.7, -10.1, 0.5], [-1.35, -10.4, -0.3], [1.9, -9.6, 0.2], [-2.6, -6.4, 0.1], [-6, -5.6, 0.4], [-2.1, -0.9, 0.7], [-4.6, -0.9, 0.2], [-6.9, 1.6, 0.3], [3.65, -0.1, -1.25], [-3.4, 3.6, 0.6]] as const) {
+    for (const [x, z, t] of [[-5.2, -20.4, 0.3], [1.9, -20.2, 0.1], [-4.7, -13.1, 0.2], [-4.7, -10.1, 0.5], [-1.35, -10.4, -0.3], [1.9, -9.6, 0.2], [-2.6, -6.4, 0.1], [-6, -5.6, 0.4], [-2.1, -0.9, 0.7], [-4.6, -0.9, 0.2], [-6.9, 1.6, 0.3], [3.65, -0.1, -1.25], [-3.4, 3.6, 0.6]] as const) {
       const g = kit.group(root, x, G, z); g.rotation.y = t
       kit.house(g, WHITE, -0.42, 0.1, { w: 0.46, d: 0.6, h: 0.42, roof: '#5b5557' }); kit.house(g, '#a8402e', 0.35, 0, { w: 0.55, d: 0.95, h: 0.42, roof: '#6b655f', chimney: false, door: false, pitch: 0.6 }); kit.disk(g, '#d9dde0', 0.11, 0.62, 0.78, 0, -0.2); kit.ball(g, '#c3c8cc', 0.11, 0.78, 0.62, -0.2, 0.07)
     }
@@ -120,8 +136,8 @@ export default defineScene(place, {
     // Churches in Sandefjord and Larvik, brick and wood.
     const church = (x: number, z: number, turn: number, wall: string, roof: string) => { const g = kit.group(root, x, G, z); g.rotation.y = turn; kit.house(g, wall, 0, -0.35, { w: 0.6, d: 1, h: 0.55, roof, chimney: false, door: false, pitch: 0.75 }); kit.box(g, wall, 0.34, 1, 0.34, 0, 0, 0.3); kit.cone(g, roof, 0.27, 0.65, 0, 1, 0.3, 4).rotation.y = Math.PI / 4; kit.box(g, kit.window, 0.12, 0.2, 0.02, 0, 0.6, 0.475) }
     church(1.5, 6.2, -0.3, '#a8553f', '#4f6b62'); church(-5.4, 11.35, 0.1, WHITE, '#6d3f33') // Larvik’s stands down by the harbour
-    // The two famous grave mounds, Oseberg and Gokstad. Their ships are in Oslo now.
-    for (const [x, z, r] of [[8.35, -6, 0.42], [1.5, 7.35, 0.38]] as const) { kit.lathe(root, '#7fae55', [[r, 0], [r * 0.88, 0.1], [r * 0.6, 0.23], [r * 0.25, 0.29], [0, 0.29]], x, G - 0.01, z, 18); kit.box(root, '#8b857c', 0.1, 0.16, 0.06, x + r + 0.06, G, z + 0.1) }
+    // The mound of Gokstad. Its ship is in Oslo now, like the one from Oseberg.
+    for (const [x, z, r] of [[1.5, 7.35, 0.38]] as const) { kit.lathe(root, '#7fae55', [[r, 0], [r * 0.88, 0.1], [r * 0.6, 0.23], [r * 0.25, 0.29], [0, 0.29]], x, G - 0.01, z, 18); kit.box(root, '#8b857c', 0.1, 0.16, 0.06, x + r + 0.06, G, z + 0.1) }
     // Minnehallen in Stavern: a pyramid with the names of the sailors who did not come home from two world wars.
     kit.disk(root, '#a39c92', 0.62, 0.08, -7.55, G, 15.85, 0.62, 4).rotation.y = Math.PI / 4; kit.cone(root, '#8f887e', 0.5, 0.62, -7.55, G + 0.08, 15.85, 4).rotation.y = Math.PI / 4
     // Bryggen in Tønsberg: old warehouses with their gables to the water, and tables in front.
@@ -132,15 +148,15 @@ export default defineScene(place, {
     kit.block(root, '#c79a5e', 1.2, 0.5, 0.45, 5.6, -13.3, { floors: 2, turn: 0.1, roof: '#8d4433' })
     { const g = kit.live(root, 6.6, 0, -14.45); g.rotation.y = 0.15; hull(kit, g, ['#7f8a92', '#929da5'], { len: 1.7, beam: 0.34, side: 0.2, rise: 0.06, sharp: 3 }); kit.box(g, '#8f9aa2', 0.6, 0.18, 0.22, -0.05, 0.16, 0); kit.box(g, '#a4aeb5', 0.24, 0.16, 0.18, 0.05, 0.34, 0); kit.rod(g, '#5f6a72', [0.02, 0.5, 0], [0.02, 0.85, 0], 0.015); kit.rod(g, '#6d7880', [0.45, 0.22, 0], [0.68, 0.27, 0], 0.02) }
     for (const [x, z] of [[8.45, -3.6], [6.15, -1.95], [9.1, -1.95], [8.25, -8.7], [8.1, -12.9], [-1.55, 7.55], [0, 7.6], [-5.8, 12.3], [4.15, -15.3], [4.2, -15], [6.6, 12.1], [5.95, 0], [-8.2, 14.9]] as const) kit.lamp(root, x, z, G)
-    for (const [x, z, h] of [[9.2, -5.2, 1], [-1.9, 7.75, 1], [6.9, 11.2, 0.9], [10.2, -10.5, 1], [-7.45, 13.6, 0.9]] as const) kit.flag(root, x, G, z, { h })
+    for (const [x, z, h] of [[-1.9, 7.75, 1], [6.9, 11.2, 0.9], [10.2, -10.5, 1], [-7.45, 13.6, 0.9]] as const) kit.flag(root, x, G, z, { h })
 
     // ---------- trees ----------
     const busy: [number, number, number][] = [[5.6, -3.5, 1.7], [2.9, -5.3, 1.2], [7.4, -10.6, 1.6], [2, -15.8, 2.2], [-3.3, 12.8, 1.4], [-7.9, 11.1, 1.1], [-7.6, -9.9, 1], [-10, 12.5, 1.2], [-9, 7, 1.2]]
     const onWay = [E18, RAIL, LAGEN].map((p) => new T.CatmullRomCurve3(p.map(([x, z]) => new T.Vector3(x, 0, z))).getPoints(160)).flat()
-    const taken = (x: number, z: number) => !inside(x, z) || busy.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || onWay.some((v) => Math.hypot(x - v.x, z - v.z) < 0.5) || (x > -9.9 && x < -8 && z > 3 && z < 11.3)
-    for (const [x, z, r, n, s] of [[-10, -8.4, 3, 34, 1], [-11, -2.6, 2.8, 32, 2], [-8.2, -13.8, 2.6, 26, 3], [-11.4, 4.4, 2.4, 28, 4], [-6.4, 5.7, 1.5, 15, 5], [-11, 12, 1.6, 9, 6], [-12, 8, 1.3, 7, 7], [-2.8, -16.6, 1.5, 10, 8], [-7.4, 3.4, 0.9, 5, 9], [-6.8, 8, 0.7, 4, 10], [-8.6, -5.6, 1.4, 11, 11], [-9.4, 1.2, 1.3, 11, 12], [-4.7, -16.4, 1.2, 9, 13], [-7.6, -11.9, 1, 5, 14]] as const) kit.forest(root, x, z, r, n, { height: land, size: 0.85, seed: s, skip: taken })
+    const taken = (x: number, z: number) => !inside(x, z) || !own(x, z) || busy.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || onWay.some((v) => Math.hypot(x - v.x, z - v.z) < 0.5) || (x > -9.9 && x < -8 && z > 3 && z < 11.3)
+    for (const [x, z, r, n, s] of [[-10, -8.4, 3, 34, 1], [-11, -2.6, 2.8, 32, 2], [-8.2, -13.8, 2.6, 26, 3], [-11.4, 4.4, 2.4, 28, 4], [-6.4, 5.7, 1.5, 15, 5], [-11, 12, 1.6, 9, 6], [-12, 8, 1.3, 7, 7], [-2.8, -16.6, 1.5, 10, 8], [-7.4, 3.4, 0.9, 5, 9], [-6.8, 8, 0.7, 4, 10], [-8.6, -5.6, 1.4, 11, 11], [-9.4, 1.2, 1.3, 11, 12], [-4.7, -16.4, 1.2, 9, 13], [-7.6, -11.9, 1, 5, 14], [-7.4, -20.4, 1, 6, 15], [-2.9, -18.4, 0.8, 4, 16]] as const) kit.forest(root, x, z, r, n, { height: land, size: 0.85, seed: s, skip: taken })
     const leafy = (x: number, z: number, h: number) => kit.tree(root, x, z, h, land(x, z) - 0.02, ['#7fae55', '#6fa04c', '#8dbb5f'][Math.floor(dice(x, z) * 3)])
-    for (const [x, z] of [[6, 2.7], [5.9, 4], [6.6, 6.4], [6.55, 8.5], [5.95, 9.6], [6.75, 10.4], [4.2, 5.8], [4.4, 6.7], [8.45, 10.8], [2.2, 10.4], [2.5, 4.6], [0.6, 10.4], [0.4, 12], [-2, 9.4], [9.8, -5.3], [6.2, -7.4], [3.1, 1.6], [3.6, -9.7], [1.8, -7.6], [-0.4, -4.1], [-2.3, -3.8], [-4.8, -6.4], [-5.2, -12.4], [-2, -12], [-1.8, -14], [0, -6.4], [-2, 1.6], [-4.1, 1.7], [-0.6, 3.1], [-4.3, 7], [-9.2, 15], [-8.7, 15.8], [-9.6, 13.9], [5.6, -12.3], [-3.9, -9.1], [-0.6, -14.2]] as const) if (!onWay.some((v) => Math.hypot(x - v.x, z - v.z) < 0.4)) leafy(x, z, 0.75 + 0.35 * dice(x, z))
+    for (const [x, z] of [[6, 2.7], [5.9, 4], [6.6, 6.4], [6.55, 8.5], [5.95, 9.6], [6.75, 10.4], [4.2, 5.8], [4.4, 6.7], [8.45, 10.8], [2.2, 10.4], [2.5, 4.6], [0.6, 10.4], [0.4, 12], [-2, 9.4], [10.15, -5.6], [6.2, -7.4], [3.1, 1.6], [3.6, -9.7], [1.8, -7.6], [-0.4, -4.1], [-2.3, -3.8], [-4.8, -6.4], [-5.2, -12.4], [-2, -12], [-1.8, -14], [0, -6.4], [-2, 1.6], [-4.1, 1.7], [-0.6, 3.1], [-4.3, 7], [-9.2, 15], [-8.7, 15.8], [-9.6, 13.9], [5.6, -12.3], [-3.9, -9.1], [-0.6, -14.2]] as const) if (!onWay.some((v) => Math.hypot(x - v.x, z - v.z) < 0.4)) leafy(x, z, 0.75 + 0.35 * dice(x, z))
 
     // ---------- the castle hill in Tønsberg ----------
     const CX = 5.6, CZ = -3.5, TOP = 1.05
@@ -201,6 +217,41 @@ export default defineScene(place, {
       },
       idle(t) { cows.forEach((c, i) => (c.head.rotation.z = -0.7 * Math.max(0, Math.sin(t * 0.5 + i * 2)))); maker.armR.rotation.x = -0.6 + 0.25 * Math.sin(t * 2) },
       focus: 0.14, look: [0, 0.3, 0], photo: 5.2,
+    })
+
+    // ---------- the mound at Oseberg ----------
+    // It opens like a box. The finale takes the whole mound away for a while, and brings one of its own.
+    const oseberg = kit.live(root, 8.35, G - 0.02, -6), tomb = { r: 0.58, h: 0.42 }
+    kit.disk(oseberg, '#6b86a0', tomb.r * 0.9, 0.03); kit.box(oseberg, '#8b857c', 0.11, 0.2, 0.06, 0.5, 0, 0.42).rotation.y = 0.5
+    const faces: T.Object3D[] = [] // the blue clay inside, hidden while the mound is shut
+    const turf = [0, 1].map((i) => {
+      const side = kit.group(oseberg); side.rotation.y = 0.65 + i * Math.PI
+      const g = kit.live(side, -tomb.r), half: P2[] = [[tomb.r, 0], [tomb.r * 0.9, tomb.h * 0.36], [tomb.r * 0.62, tomb.h * 0.8], [tomb.r * 0.28, tomb.h], [0, tomb.h]]
+      const cap = kit.group(g, tomb.r); kit.mesh(cap, new T.LatheGeometry(half.map(([a, b]) => new T.Vector2(Math.max(a, 1e-4), b)), 12, Math.PI, Math.PI), '#7fae55'); const face = kit.live(cap); faces.push(face); kit.cut(face, '#7b8c9c', [...half.map(([a, b]): P2 => [-a, b]), ...half.slice(0, -1).reverse()], 0.02, -0.014, -0.004).rotation.y = Math.PI / 2
+      return g
+    })
+    const relic = kit.live(oseberg, 0, 0.12, 0); relic.rotation.y = 0.65 + Math.PI / 2
+    // The ship as a jigsaw: planks along both sides, frames, and the two carved ends.
+    const jig = Array.from({ length: 26 }, (_, i) => {
+      const g = kit.live(relic), tone = ['#6b4227', '#7d5030', '#8a5c38'][i % 3]
+      if (i < 18) { const s = i % 2 ? 1 : -1, row = Math.floor(i / 2) % 3, col = Math.floor(i / 6) - 1; g.position.set(col * 0.29, 0.03 + row * 0.055, s * (0.07 + row * 0.035) * (col ? 0.75 : 1)); g.rotation.y = -s * col * 0.32; kit.box(g, tone, 0.3, 0.05, 0.02) } else if (i < 24) { g.position.set((i - 20.5) * 0.13, 0.02, 0); kit.box(g, '#a8713f', 0.03, 0.03, 0.2) } else { const s = i === 24 ? 1 : -1; g.position.set(s * 0.42, 0.05, 0); kit.tube(g, '#c98f4c', [[0, 0, 0], [s * 0.09, 0.13, 0], [s * 0.09, 0.3, 0], [s * 0.01, 0.37, 0], [-s * 0.05, 0.31, 0], [0, 0.26, 0]], 0.022) }
+      return { g, x: g.position.x, y: g.position.y, z: g.position.z, turn: g.rotation.y }
+    })
+    const digger = doll(kit, oseberg, '#3f64a8', 0.12, tomb.h - 0.03, 0.05, { hat: '#d9bd7a', hair: '#a5532f' }); digger.scale.setScalar(0.8)
+    const fox = kit.live(oseberg); kit.ball(fox, '#d9702e', 0.12, 0, 0.12, 0, 0.065, 0.055); kit.ball(fox, '#d9702e', 0.055, 0.14, 0.17, 0); kit.cone(fox, '#f7efe0', 0.03, 0.07, 0.17, 0.16, 0, 7).rotation.z = -Math.PI / 2; for (const s of [-1, 1]) { kit.cone(fox, '#8a3f1c', 0.018, 0.05, 0.13, 0.21, s * 0.03, 4); for (const u of [-0.07, 0.07]) kit.box(fox, '#5a2f1c', 0.02, 0.09, 0.02, u, 0, s * 0.03) } const brush = kit.live(fox, -0.1, 0.13, 0); kit.ball(brush, '#d9702e', 0.09, -0.08, 0, 0, 0.035, 0.035); kit.ball(brush, '#f7efe0', 0.03, -0.16, 0, 0)
+    every(() => { oseberg.visible = !oseberg.userData.away; oseberg.userData.away = false })
+    act('oseberg', oseberg, {
+      seconds: 11, solo: true,
+      cues: [[0.3, () => sound.tune('79:.3 82:.3', { bpm: 220, voice: 'glass' })], ...[1.6, 2.1, 2.6].map((s, i): Cue => [s, () => { sound.hiss({ from: 700, to: 260, dur: 0.15, vol: 0.18 }); if (i === 2) sound.note(84, { voice: 'glass' }); sparks.burst(spot(oseberg, 0.15, tomb.h, 0.15), { n: 6, colors: ['#6a4a34', '#7fae55'], up: 1, speed: 0.5 }) }]), [3.2, () => { sound.glide(60, 130, { dur: 0.9, type: 'sawtooth', vol: 0.07 }); sound.hiss({ from: 200, to: 600, dur: 0.9, vol: 0.18 }) }], [4.3, () => sound.glide(300, 900, { dur: 0.7, vol: 0.07 })], ...Array.from({ length: 13 }, (_, i): Cue => [5.6 + i * 0.14, () => sound.note([62, 64, 65, 69, 67, 69, 72, 74, 72, 74, 77, 79, 81][i], { voice: 'wood', dur: 0.12, vol: 0.16 })]), [7.6, () => sound.tune('74:.5 77:.5 81:1.5', { bpm: 190, voice: 'glass' })], [9.5, () => sound.note(38, { voice: 'wood', dur: 0.3, vol: 0.26 })]],
+      play(t) {
+        const open = hold(t, 3.1, 4.1, 8.9, 9.6), up = hold(t, 3.8, 5, 8.2, 9.1); turf.forEach((g) => (g.rotation.z = 1.5 * open)); for (const f of faces) f.visible = open > 0.01; relic.visible = open > 0.02; relic.position.y = 0.03 + 0.62 * up; relic.scale.setScalar(1 + 0.5 * up)
+        // Up it comes, all over the place, and somebody has to find out what goes where.
+        jig.forEach(({ g, x, y, z, turn }, i) => { const loose = hold(t, 4.3, 4.9, 5.5 + i * 0.07, 5.85 + i * 0.07), a = i * 2.4; g.position.set(x + Math.cos(a) * 0.45 * loose, y + (0.1 + 0.45 * dice(i, 3)) * loose, z + Math.sin(a) * 0.4 * loose); g.rotation.set(5 * dice(i, 5) * loose, turn + 4 * dice(i, 6) * loose, 3 * dice(i, 7) * loose) })
+        const flee = part(t, 1, 1.9), back = ramp(t, 9.8, 10.7); fox.visible = t < 1.9 || t > 9.8; fox.position.set(t < 5 ? 0.02 + 1.1 * flee : lerp(1.2, 0.02, back), t < 5 ? lerp(tomb.h - 0.01, 0, Math.min(1, flee * 2)) + 0.12 * Math.abs(Math.sin(flee * 12)) : lerp(0, tomb.h - 0.01, ramp(back, 0.4, 1)), 0.1); fox.rotation.y = t < 5 || back >= 1 ? 0 : Math.PI; brush.rotation.z = 0.25 * Math.sin(t * 6)
+        size(digger, 0.8 * hold(t, 1.2, 1.5, 9.4, 9.8)); digger.position.set(lerp(0.12, 0.72, ramp(t, 2.8, 3.3)), lerp(tomb.h - 0.03, 0, ramp(t, 2.9, 3.3)) + 0.1 * Math.max(...[2.8, 7.7, 8].map((s) => hop(t, s, s + 0.3))), lerp(0.05, 0.62, ramp(t, 2.8, 3.3))); digger.rotation.set(0.45 * Math.max(...[1.5, 2, 2.5].map((s) => hop(t, s, s + 0.3))), lerp(0.6, -2.4, ramp(t, 3, 3.4)), 0)
+      },
+      idle(t) { for (const f of faces) f.visible = false; brush.rotation.z = 0.2 * Math.sin(t * 2.2) },
+      focus: 0.14, look: [0, 0.45, 0], photo: 7.8,
     })
 
     // ---------- the ship in Tønsberg ----------
@@ -531,6 +582,33 @@ export default defineScene(place, {
       focus: 0.16, look: [0.05, 0.5, 0.3], photo: 4.8,
     })
 
+    // ---------- Kaupang, the first town ----------
+    const market = kit.live(root, -3.75, G, 14.2); market.rotation.y = -0.15
+    const thatch = (p: T.Object3D, x: number, z: number, turn: number, s = 1) => { const g = kit.group(p, x, 0, z); g.rotation.y = turn; g.scale.setScalar(s); kit.house(g, '#8a6238', 0, 0, { w: 0.4, d: 0.62, h: 0.16, roof: '#c2a560', pitch: 1, chimney: false, trim: '#6d4c30' }); return g }
+    thatch(market, 0.62, -0.05, 1.2) // the one that was built again, for visitors
+    kit.box(market, '#a07c57', 0.16, 0.06, 0.6, -0.62, -0.08, 0.55)
+    const flock = [[-0.1, 0.1, 0.4], [0.2, 0.32, 2.4], [-0.38, -0.02, 1.5]].map(([x, z, a]) => { const g = kit.live(market, x, 0, z); g.rotation.y = a; kit.ball(g, '#f3eee2', 0.085, 0, 0.12, 0, 0.065, 0.06); kit.ball(g, '#4a403c', 0.032, 0.09, 0.15, 0); for (const u of [-0.04, 0.04]) for (const v of [-0.025, 0.025]) kit.box(g, '#4a403c', 0.015, 0.07, 0.015, u, 0, v); return g })
+    const booths = [[-0.62, -0.02, 0.2], [-0.18, -0.28, -0.1], [0.18, -0.02, 1.3], [-0.12, 0.17, 0.3], [0.2, 0.36, 1.2]].map(([x, z, a], i) => { const g = kit.live(market, x, 0, z); if (i % 2) thatch(g, 0, 0, a, 0.72); else { const b = kit.group(g); b.rotation.y = a; kit.box(b, '#8a6238', 0.3, 0.12, 0.14); for (const s of [-1, 1]) kit.rod(b, '#6d4c30', [s * 0.15, 0, -0.08], [s * 0.15, 0.32, -0.08], 0.012); const c = kit.box(b, ['#c33b2e', '#e2b04a', '#3f8f7a'][i / 2], 0.38, 0.015, 0.3, 0, 0.3, 0.02); c.rotation.x = 0.35; for (let k = 0; k < 4; k++) kit.ball(b, ['#3fa9e0', '#ffd23f', '#e2352c', '#7fd6a0'][k], 0.03, -0.1 + k * 0.07, 0.14, 0.03) } return g })
+    const knarrs = [0, 1, 2].map((i) => { const g = longship(kit, market, { sail: ['#d9a441', '#3f64a8', '#c33b2e'][i], light: '#a97a48' }); g.scale.setScalar(0.4); return g })
+    const folk = ['#b23a2e', '#3f64a8', '#d9a441', '#3f8f6a', '#7a4fa0', '#c96a3d', '#5a6b7d'].map((c, i) => { const g = doll(kit, market, c, -0.5 + (i % 4) * 0.24, 0, [0.14, 0.02, 0.44, 0.2, 0.5, -0.12, 0.62][i], { skirt: i % 3 === 1, hair: ['#e0b04a', '#a5532f', '#6d4630'][i % 3] }); g.scale.setScalar(0.62); return g })
+    // What the glass makers left in the ground, seen through the eyes of whoever finds one.
+    const beads = kit.live(market, 0, 0.95, 0.1), pearls = Array.from({ length: 11 }, (_, i) => { const a = Math.PI * (1.08 + 0.84 * (i / 10)), g = kit.live(beads, Math.cos(a) * 0.62, 0.32 + Math.sin(a) * 0.42, 0); kit.ball(g, kit.lit(['#2f8fe0', '#ffcf3a', '#e2402f', '#3fbf9a', '#fff3dc'][i % 5]), i === 5 ? 0.1 : 0.07); if (i % 2 === 0) kit.ring(g, '#fffaf0', i === 5 ? 0.09 : 0.062, 0.014); return g }); kit.tube(beads, '#8a6238', pearls.map((g): [number, number, number] => [g.position.x, g.position.y, 0]), 0.012)
+    const string = beads.children[beads.children.length - 1]
+    act('kaupang', market, {
+      seconds: 11,
+      cues: [[0.3, () => sound.hiss({ from: 400, to: 900, dur: 2, vol: 0.1 })], ...booths.map((_, i): Cue => [1.7 + i * 0.28, () => sound.note(48 + i * 3, { voice: 'wood', dur: 0.12, vol: 0.16 })]), ...Array.from({ length: 10 }, (_, i): Cue => [3.3 + i * 0.32, () => sound.note(i % 2 ? 91 : 86, { voice: 'glass', dur: 0.06, vol: 0.06 })]), ...pearls.map((_, i): Cue => [4.6 + i * 0.16, () => sound.note([62, 65, 67, 69, 72, 74, 72, 69, 67, 65, 74][i], { voice: 'glass', dur: 0.3, vol: 0.1 })]), [8.9, () => sound.hiss({ from: 900, to: 250, dur: 1.4, vol: 0.12 })], [10.2, () => sound.glide(330, 270, { dur: 0.35, vol: 0.05, type: 'sawtooth' })]],
+      play(t) {
+        // Ships come in, a town pops up, everybody sells something to everybody. Then it is over, and the sheep are back.
+        knarrs.forEach((g, i) => { const come = ramp(t, 0.2 + i * 0.35, 1.9 + i * 0.35), go = ramp(t, 8.6 + i * 0.2, 10.2 + i * 0.15); g.visible = t > 0.2 && come > 0 && go < 1; g.position.set(lerp(-2.4, [-0.95, -0.55, -0.15][i], come) - 1.8 * go, -G + 0.02 + 0.01 * Math.sin(t * 3 + i), [1.06, 1.32, 1.58][i] + 0.1 * (1 - come)); g.rotation.y = go > 0 ? Math.PI * ramp(go, 0, 0.25) : 0; g.scale.setScalar(0.4 * Math.max(0.03, Math.min(1, come * 5) * (1 - ramp(go, 0.8, 1)))); g.cloth.scale.y = lerp(1, 0.2, ramp(t, 1.7 + i * 0.35, 2.2 + i * 0.35) * (1 - ramp(t, 8.3, 8.7))) })
+        booths.forEach((g, i) => size(g, t > 1.6 ? pop(part(t, 1.6 + i * 0.28, 1.95 + i * 0.28)) * (1 - ramp(t, 8.6 + i * 0.12, 9.1 + i * 0.12)) : 0))
+        folk.forEach((g, i) => { size(g, t > 2.2 ? 0.62 * pop(part(t, 2.2 + i * 0.16, 2.5 + i * 0.16)) * (1 - ramp(t, 8.4 + i * 0.07, 8.7 + i * 0.07)) : 0); g.rotation.y = i * 1.7 + 1.1 * Math.sin(t * 1.6 + i * 2); g.position.y = 0.05 * Math.abs(Math.sin(t * 5 + i)) * hold(t, 3, 3.4, 8, 8.4) })
+        flock.forEach((g, i) => size(g, t > 0 ? 1 - hold(t, 1.3 + i * 0.1, 1.6 + i * 0.1, 9.6 + i * 0.15, 10 + i * 0.15) : 1))
+        pearls.forEach((g, i) => { size(g, t > 4.5 ? pop(part(t, 4.6 + i * 0.16, 4.9 + i * 0.16)) * (1 - ramp(t, 8.2, 8.6)) : 0) }); string.visible = t > 5.5 && t < 8.4; beads.rotation.y = 0.35 + 0.3 * Math.sin(t * 1.3); beads.position.y = 0.95 + 0.03 * Math.sin(t * 2)
+      },
+      idle(t) { flock.forEach((g, i) => (g.rotation.z = -0.12 * Math.max(0, Math.sin(t * 0.8 + i * 2)))) },
+      focus: 0.11, look: [-0.25, 0.35, 0.4], photo: 6.6,
+    })
+
     // ---------- Colin Archer's boat ----------
     const rescue = kit.live(root, -4.2, 0, 16.3)
     const RS = kit.live(rescue); hull(kit, RS, ['#f7f4ec', '#c33b2e'], { len: 1.15, beam: 0.42, depth: 0.13, side: 0.17, rise: 0.13, sharp: 3 })
@@ -575,7 +653,24 @@ export default defineScene(place, {
     const bathers = [[7.35, 11.55 - 0.1, '#e0402f'], [5.2, 13.15, '#2f7fc1']].map(([x, z, c], i) => { const g = kit.live(root, x as number, 0, z as number); kit.ball(g, '#f0c09a', 0.06, 0, 0.09, 0); kit.ball(g, c as string, 0.062, 0, 0.12, 0, 0.045); return { g, i } })
     // People in the towns.
     for (const [x, z, c, t, s] of [[7.1, -1.72, '#d8573c', 0.3, 0], [8.1, -1.72, '#2f7fc1', 2, 1], [8.75, -1.75, '#e2b04a', 1, 0], [-1.65, 7.65, '#7a4fa0', 1, 1], [-0.15, 7.6, '#3f8f7a', -0.6, 0], [-5.9, 11.85, '#e36fa0', 0.6, 1], [7.65, -9.6, '#d8573c', 1.4, 0], [6.65, 11.9, '#2f7fc1', 0.4, 0], [8.2, -12.95 + 0.1, '#e2b04a', 1.2, 1], [3.75, -16.6, '#3f64a8', 1.4, 0], [3.95, -15.1, '#d8573c', 1.6, 1]] as const) { const g = doll(kit, root, c, x, G, z, { turn: t, skirt: !!s, hair: ['#6d4630', '#e0b04a', '#2b2024'][Math.floor(dice(x, z) * 3)] }); g.scale.setScalar(0.72); g.userData.live = false }
+    // On the grass below Holmestrand somebody is out on stolpejakt: from post to post, a scan at each. Nobody counts it.
+    const stolper = ([[3.3, -13.2, '#4f9a4a'], [4.3, -12.9, '#2f7fc1'], [4.7, -11.5, '#c8372d'], [3.8, -12.1, '#22202b']] as const).map(([x, z, c]) => {
+      // The walker stops on the inside of the ring of posts, so that no way from one to the next goes through a third.
+      const g = kit.group(root, x, G, z), l = Math.hypot(4.03 - x, -12.43 - z), nx = (4.03 - x) / l, nz = (-12.43 - z) / l; g.rotation.y = Math.atan2(nx, nz)
+      kit.box(g, '#c99a62', 0.04, 0.26, 0.04); kit.box(g, c, 0.046, 0.045, 0.046, 0, 0.225, 0)
+      for (const s of [-1, 1]) kit.box(g, '#ffffff', 0.085, 0.085, 0.012, 0, 0.125, s * 0.025)
+      for (const s of [-1, 1]) for (const [u, v] of [[-0.022, 0.182], [0.022, 0.182], [-0.022, 0.138], [0.006, 0.158], [0.024, 0.142]]) kit.box(g, '#22202b', 0.02, 0.02, 0.004, u, v - 0.01, s * 0.032)
+      return { x: x + nx * 0.25, z: z + nz * 0.25, px: x, pz: z }
+    })
+    const hunter = kit.person(root, 0, G, 0, { coat: '#ef7d2d', trousers: '#33405a', hair: '#e0b04a', size: 0.74 }); kit.box(hunter.g, '#2f6b5a', 0.13, 0.17, 0.07, 0, 0.17, -0.115)
+    const phone = kit.live(hunter.armR, 0.028, -0.165, 0.01); kit.box(phone, '#22202b', 0.045, 0.012, 0.08); kit.box(phone, kit.lit('#bfeaff'), 0.037, 0.003, 0.068, 0, 0.012, 0)
+    const blink = kit.halo(hunter.g, '#d8ffd0', 0.32, 0, 0.3, 0.2, { always: true, strength: 0.7 })
     every((t) => {
+      { const LEG = 7.5, u = t % LEG, i = Math.floor(t / LEG) % stolper.length, a = stolper[i], b = stolper[(i + 1) % stolper.length], k = part(u, 3, LEG), scan = hold(u, 0.2, 0.7, 2.3, 2.9), to = Math.atan2(b.x - a.x, b.z - a.z), look = Math.atan2(a.px - a.x, a.pz - a.z), was = stolper[(i + stolper.length - 1) % stolper.length], from = Math.atan2(a.x - was.x, a.z - was.z)
+        const turn = (p: number, q: number, w: number) => p + Math.atan2(Math.sin(q - p), Math.cos(q - p)) * w
+        hunter.g.position.set(lerp(a.x, b.x, k), G, lerp(a.z, b.z, k)); hunter.g.rotation.y = u < 1.5 ? turn(from, look, ramp(u, 0, 0.4)) : turn(look, to, ramp(u, 2.7, 3.2))
+        hunter.walk(k * Math.hypot(b.x - a.x, b.z - a.z) * 22, 0.6 * hold(u, 2.9, 3.2, LEG - 0.2, LEG)); hunter.armR.rotation.x = lerp(hunter.armR.rotation.x, -1.35, scan); hunter.head.rotation.x = 0.22 * scan
+        blink.visible = u > 1.5 && u < 1.8 }
       const lap = 84, u = (t + 14) % lap, out = u < lap / 2, k = part(out ? u : u - lap / 2, 1, 37)
       train.forEach((g, i) => { const w = (out ? k : 1 - k) + ((out ? 1 : -1) * (1 - i) * 0.72) / L; g.visible = w > 0.004 && w < 0.996; if (g.visible) place3(g, track.curve, w, 0, G + 0.04, !out) })
       cars.forEach(({ g, way, off }) => { const w = (t * 0.022 + off) % 1; place3(g, motorway.curve, 0.012 + 0.976 * (way > 0 ? w : 1 - w), way * 0.11, land(motorway.curve.getPointAt(way > 0 ? w : 1 - w).x, motorway.curve.getPointAt(way > 0 ? w : 1 - w).z) + 0.05, way < 0) })

@@ -713,15 +713,30 @@ export default defineScene(place, {
 
     // ---------- life on the water ----------
     const dinghy = kit.live(root, -13.4, 0, 6.2); hull(kit, dinghy, { len: 0.9, beam: 0.34, h: 0.16, rise: 0.06, keel: 0.1, planks: ['#ffffff', '#ffffff', '#3b7ea1'] }); kit.rod(dinghy, '#b98352', [0.05, 0.05, 0], [0.05, 1.15, 0], 0.016); kit.cut(dinghy, '#ffffff', [[0.02, 0.2], [-0.42, 0.22], [0.02, 1.1]], 0.012); kit.cut(dinghy, '#e4553d', [[0.09, 0.2], [0.42, 0.16], [0.09, 0.95]], 0.012)
-    // The sailing school is out, and two kayaks go round Bygdøy, as somebody always does.
+    // The sailing school is out, and two kayaks go round Bygdøy, as somebody always does. The red one keeps
+    // tipping over and has to roll back up, and the yellow one gets it all on film. Nobody counts it.
     const fleet = [0, 1, 2, 3].map((i) => { const g = kit.live(root); hull(kit, g, { len: 0.6, beam: 0.26, h: 0.12, rise: 0.03, keel: 0.06, planks: ['#ffffff', ['#e4553d', '#3b7ea1', '#e9b23b', '#5b9a63'][i]], inside: '#e8e0d0' }); kit.rod(g, '#b98352', [0.12, 0.05, 0], [0.12, 0.75, 0], 0.012); kit.cut(g, '#ffffff', [[0.1, 0.14], [-0.28, 0.16], [-0.2, 0.66], [0.1, 0.55]], 0.012); return g })
     const kayaks = ['#e4553d', '#f0b429'].map((c) => { const g = kit.live(root); kit.ball(g, c, 0.42, 0, 0.05, 0, 0.055, 0.085); const p = kit.live(g, 0, 0.32, 0); kit.rod(p, '#2b2f38', [0.05, 0, -0.32], [0.05, 0, 0.32], 0.01); for (const s of [-1, 1]) kit.ball(p, '#ffffff', 0.03, 0.05, 0, s * 0.34, 0.012, 0.06); kit.lathe(g, '#3b7ea1', [[0, 0], [0.09, 0], [0.07, 0.17], [0, 0.2]], 0, 0.06, 0, 10); kit.ball(g, '#f0c09a', 0.075, 0, 0.33, 0); kit.ball(g, '#6d4630', 0.078, -0.015, 0.355, 0, 0.065); return Object.assign(g, { p }) })
+    const filming = kit.live(kayaks[1], 0.02, 0.22, 0.085); kit.rod(filming, '#3b7ea1', [0, 0, 0], [0.13, 0, 0], 0.022); kit.ball(filming, '#f0c09a', 0.024, 0.145, 0, 0); kit.rod(filming, '#2b2f38', [0.145, -0.01, 0], [0.2, 0.05, 0], 0.007)
+    const gopro = kit.live(filming, 0.2, 0.05, 0); kit.box(gopro, '#23262d', 0.03, 0.045, 0.06); kit.rod(gopro, '#8fa3b5', [0.014, 0.027, 0.012], [0.024, 0.027, 0.012], 0.013); kit.ball(gopro, kit.lit('#ff3b30'), 0.007, -0.016, 0.036, -0.018)
+    const foam = Array.from({ length: 7 }, (_, i) => { const g = kit.live(root); kit.ball(g, '#ffffff', 0.05, 0, 0, 0, 0.02); return Object.assign(g, { i }) })
     const gulls = [0, 1, 2].map((i) => kit.gull(root, 0, 3, 0, 1.3 + i * 0.1))
     every((t) => {
       jib.rotation.y = -2.7 + 0.15 * Math.sin(t * 0.15)
       dinghy.position.z = 6.2 + 0.7 * Math.sin(t * 0.18); dinghy.rotation.set(0.07 * Math.sin(t * 1.1), 0.5, 0)
       fleet.forEach((g, i) => { const a = t * 0.11 + i * 0.55; g.position.set(12.9 + 1.5 * Math.cos(a), 0, -1.7 + 1.35 * Math.sin(a)); g.rotation.set(0.1 * Math.sin(t * 1.3 + i), Math.atan2(-1.35 * Math.cos(a), -1.5 * Math.sin(a)), 0) })
-      kayaks.forEach((g, i) => { const a = -t * 0.05 + i * 0.16; g.position.set(-13.4 + 1.1 * Math.cos(a), 0.02 * Math.sin(t * 2 + i), 0.9 + 4 * Math.sin(a)); g.rotation.y = Math.atan2(4 * Math.cos(a), 1.1 * Math.sin(a)); g.p.rotation.x = 0.55 * Math.sin(t * 3.4 + i) })
+      // Every 26 seconds they drift to a stop. Down he goes, the first try is not enough, the second one is.
+      const u = t % 26, gone = Math.floor(t / 26) * 19 + u - 7 * ramp(u, 14, 26), film = hold(u, 15, 16, 24.2, 25.2), rest = hold(u, 16.6, 17, 23.4, 24.2)
+      const roll = Math.PI * (ramp(u, 17, 17.6) + 0.62 * hold(u, 19.2, 19.8, 19.9, 20.5) + ramp(u, 21.8, 22.7)) + 0.12 * Math.sin(u * 7) * hold(u, 17.5, 17.8, 21.5, 22) + 0.22 * Math.sin((u - 22.7) * 6) * hold(u, 22.6, 22.8, 22.9, 24.4)
+      kayaks.forEach((g, i) => {
+        const a = -gone * 0.1 + i * 0.95, rx = 1.6, rz = 2, calm = i ? film : rest
+        g.position.set(-14.35 + rx * Math.cos(a), 0.02 * Math.sin(t * 2 + i) + (i ? 0 : 0.05 * (1 - Math.cos(roll))), 2.35 + rz * Math.sin(a)); g.rotation.set(i ? 0 : roll, Math.atan2(rz * Math.cos(a), rx * Math.sin(a)), 0, 'YXZ')
+        g.p.rotation.x = 0.55 * Math.sin(t * 3.4 + i) * (1 - calm); g.p.position.y = 0.32 - (i ? 0.13 * film : 0)
+      })
+      const [red, yellow] = kayaks.map((g) => g.position), aim = Math.atan2(yellow.z - red.z, red.x - yellow.x) - kayaks[1].rotation.y
+      filming.rotation.set(0, (Math.atan2(Math.sin(aim), Math.cos(aim)) + 0.08 * Math.sin(t * 0.9)) * film, lerp(-0.75, 0.45, film))
+      const wash = Math.max(hold(u, 17.2, 17.5, 17.8, 18.8), hold(u, 19.3, 19.7, 20.5, 21.2), hold(u, 21.9, 22.2, 22.8, 24)), tub = kayaks[0].position
+      foam.forEach((g) => { const b = g.i * 2.4, r = 0.16 + 0.05 * Math.sin(t * 5 + g.i * 2); g.visible = wash > 0.02; g.position.set(tub.x + Math.cos(b) * r, 0.015, tub.z + Math.sin(b) * r * 1.7); g.scale.setScalar(Math.max(0.01, wash * (0.8 + 0.4 * Math.sin(t * 8 + g.i)))) })
       gulls.forEach((g, i) => { const a = t * 0.3 + i * 2.1, r = 2.2 + i * 0.7; g.position.set(6 + Math.cos(a) * r, 3.4 + i * 0.3, 10 + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })
     })
   },

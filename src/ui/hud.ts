@@ -22,6 +22,17 @@ export function complete(progress: Progress, place: Place) {
   const { sights, secrets } = score(progress, place, true)
   return done(sights) && done(secrets)
 }
+/** How much is found in a place and everything inside it, from 0 to 1. Exactly 1 means complete. */
+export function share(progress: Progress, place: Place) {
+  const { sights, secrets } = score(progress, place, true), total = sights.total + secrets.total
+  return total ? (sights.found + secrets.found) / total : 1
+}
+/** The ring that also marks the place on the map. */
+function ring(part: number) {
+  const el = h(part === 1 ? 'i.ring.complete' : 'i.ring', { 'aria-hidden': 'true' })
+  el.style.setProperty('--part', String(part))
+  return el
+}
 /** A star when the place is complete, otherwise how far along it is, with everything inside counted. */
 export function standing(progress: Progress, place: Place) {
   const { sights, secrets } = score(progress, place, true)
@@ -46,20 +57,20 @@ export class Hud {
   covered = 0
 
   constructor(root: HTMLElement, private progress: Progress, private act: Actions) {
-    const night = h('button.round', { 'aria-label': 'Switch between day and night', 'aria-pressed': 'false', onclick: () => {
+    const sky = h('span.icon.sun'), night = h('button.round', { 'aria-label': 'Switch between day and night', 'aria-pressed': 'false', onclick: () => {
       const dark = act.night()
-      night.textContent = dark ? '☾' : '☀'
+      sky.className = dark ? 'icon moon' : 'icon sun'
       night.setAttribute('aria-pressed', String(dark))
       document.body.classList.toggle('dark', dark)
       sound.note(dark ? 62 : 74, { voice: 'glass', vol: 0.07 })
-    } }, '☀')
-    const mute = h('button.round.mute', { 'aria-label': 'Sound', 'aria-pressed': 'true', onclick: () => {
+    } }, sky)
+    const speaker = h('span.icon.sound'), mute = h('button.round.mute', { 'aria-label': 'Sound', 'aria-pressed': 'true', onclick: () => {
       sound.on = !sound.on
       sound.wake()
-      mute.classList.toggle('off', !sound.on)
+      speaker.className = sound.on ? 'icon sound' : 'icon silent'
       mute.setAttribute('aria-pressed', String(sound.on))
-    } }, '♫')
-    this.tools.append(night, mute, h('button.round', { 'aria-label': 'Compass: turn north up', onclick: () => act.north() }, this.needle), h('button.round', { 'aria-label': 'Back to the starting view', onclick: () => act.recentre() }, '⌂'), h('button.book', { onclick: () => act.logbook() }, 'Logbook ', this.count))
+    } }, speaker)
+    this.tools.append(night, mute, h('button.round', { 'aria-label': 'Compass: turn north up', onclick: () => act.north() }, this.needle), h('button.round', { 'aria-label': 'Back to the starting view', title: 'Back to the starting view', onclick: () => act.recentre() }, h('span.icon.frame')), h('button.book', { onclick: () => act.logbook() }, h('span.icon.book-open'), 'Logbook ', this.count))
     root.append(
       this.card,
       this.tools,
@@ -77,12 +88,12 @@ export class Hud {
     this.place = place
     const path = trail(place)
     this.card.replaceChildren(...[
-      h('nav.trail', { 'aria-label': 'Where you are' }, ...path.slice(0, -1).flatMap((p) => [h('button', { onclick: () => this.act.go(p.path) }, p.info.name), h('span', { 'aria-hidden': 'true' }, '›')])),
-      h('h1', {}, place.info.name),
-      h('p', {}, place.info.tagline),
-      h('div.score'),
+      h('div.plate', {}, path.length > 1 && h('nav.trail', { 'aria-label': 'Where you are' }, ...path.slice(0, -1).flatMap((p) => [h('button', { onclick: () => this.act.go(p.path) }, p.info.name), h('span', { 'aria-hidden': 'true' }, '›')])),
+        h(place.info.name.length > 12 ? 'h1.long' : 'h1', {}, place.arms && h('img.arms', { src: place.arms, alt: '' }), h('span', {}, place.info.name)),
+        h('p', {}, place.info.tagline)),
+      h('div.plate.score'),
       // Folded on small screens, where the list would cover the map.
-      place.children.length > 0 && h('details.inside', { open: !matchMedia('(max-width: 900px)').matches, ontoggle: () => this.makeRoom() }, h('summary'), h('ul')),
+      place.children.length > 0 && h('details.plate.inside', { open: !matchMedia('(max-width: 900px)').matches, ontoggle: () => this.makeRoom() }, h('summary'), h('ul')),
     ].filter((x) => !!x))
     this.waiting = null
     this.cards.replaceChildren()
@@ -97,7 +108,7 @@ export class Hud {
   }
   /** What covers the map right now, as [left, top, right, bottom]. */
   panels() {
-    return [this.card.querySelector('details'), this.tools, this.whispers.querySelector('.whisper:not(.gone)'), this.cards.firstElementChild].filter((el) => !!el)
+    return [...this.card.children, this.tools, this.whispers.querySelector('.whisper:not(.gone)'), this.cards.firstElementChild].filter((el) => !!el)
       .map((el) => el.getBoundingClientRect()).map((r): [number, number, number, number] => [r.left, r.top, r.right, r.bottom])
   }
   refresh() {
@@ -105,14 +116,21 @@ export class Hud {
     const place = this.place, here = score(this.progress, place)
     const row = (kind: Kind, word: string) => here[kind].total > 0 && h(`div.dots.${kind}`, { role: 'img', 'aria-label': `${here[kind].found} of ${here[kind].total} ${kind} found here` },
       h('span', {}, word), ...Object.keys(place.info[kind]!).map((id) => h(this.progress.has(place.path, id) ? 'i.on' : 'i')), h('span', {}, `${here[kind].found}/${here[kind].total}`))
-    const again = complete(this.progress, place) && h('button.replay', { onclick: () => this.act.party(place) }, h('span', { 'aria-hidden': 'true' }, '★'), ' Complete. Watch the celebration')
+    const again = complete(this.progress, place) && h('button.replay', { onclick: () => this.act.party(place) }, h('span.icon.star-full', { 'aria-hidden': 'true' }), 'Complete. Watch the celebration')
     this.card.querySelector('.score')!.replaceChildren(...[row('sights', 'Sights'), row('secrets', 'Secrets'), again].filter((x) => !!x))
     const inside = place.children, finished = inside.filter((c) => complete(this.progress, c)).length
     this.card.querySelector('.inside summary')?.replaceChildren(`Places: ${finished} of ${inside.length} complete`)
     this.card.querySelector('.inside ul')?.replaceChildren(...inside.map((c) => h('li', {},
-      h('button', { onclick: () => this.act.go(c.path) }, h('span', {}, c.info.name), h('small', {}, ...standing(this.progress, c))))))
+      this.row(c))))
     const all = score(this.progress, trail(place)[0], true)
     this.count.replaceChildren(badge('sights', all.sights), badge('secrets', all.secrets))
+  }
+
+  /** A place in the list: the same ring as on the map, and how much is found. The logbook has the details. */
+  private row(place: Place) {
+    const { sights, secrets } = score(this.progress, place, true), found = sights.found + secrets.found, total = sights.total + secrets.total
+    const words = `${sights.found} of ${sights.total} sights, ${secrets.found} of ${secrets.total} secrets`
+    return h('button', { title: words, onclick: () => this.act.go(place.path) }, ring(share(this.progress, place)), h('span', {}, place.info.name), h('small', {}, `${found}/${total}`))
   }
 
   /** Called every frame, so it only touches the page when the needle has moved. */

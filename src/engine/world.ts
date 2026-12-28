@@ -3,6 +3,7 @@
 import * as T from 'three'
 import type { LocationInfo, SceneDef, SightInfo } from '@/core/types'
 import { bake } from './bake'
+import { readBeyond, type Ground, type NextDoor } from './beyond'
 import { makeKit, type Kit } from './kit'
 import { Party, type Finale } from './party'
 import { Sparks } from './sparks'
@@ -71,6 +72,8 @@ export interface World3D<K extends string = string> {
   every(f: (t: number, dt: number) => void): void
   /** Teach this map where real coordinates are, so places inside it only need `coords`. */
   locate(f: (lat: number, lon: number) => T.Vector3): void
+  /** This map also shows some of the places next door: ground that is not our `own`. Tapping it goes there. Needs `locate`. */
+  beyond(ground: Ground): void
 }
 
 /** What can be seen of an object: the middle of its top, and its width and depth. */
@@ -93,6 +96,10 @@ export class World {
   readonly sparks = new Sparks()
   readonly doors: Door[] = []
   readonly sights: Sight[] = []
+  /** The places next door, as far as they can be seen from here. */
+  readonly neighbours: (Child & { spots: T.Vector3[] })[] = []
+  /** Which neighbour's ground this is. */
+  whose: (x: number, z: number) => string | undefined = () => undefined
   readonly shows = new Map<string, { show: Show; target: T.Object3D }>()
   readonly acts = new Map<string, { show: Show; target: T.Object3D }>()
   readonly running: Running[] = []
@@ -105,7 +112,8 @@ export class World {
   /** True while an encore runs: sixteen shows at once are a feast for the eyes only. */
   private hush = false
 
-  constructor(public info: LocationInfo, def: SceneDef, children: Child[], private loud: Sound) {
+  constructor(public info: LocationInfo, def: SceneDef, children: Child[], private loud: Sound, { around, lines }: NextDoor = { around: [], lines: [] }) {
+    let ground: Ground | undefined
     const sound = new Proxy(loud, { get: (o, k: keyof Sound) => (this.hush && typeof o[k] === 'function' ? () => {} : o[k]) })
     const inOrder = (show: Show) => ({ ...show, cues: [...(show.cues ?? [])].sort((a, b) => a[0] - b[0]) })
     def.build({
@@ -137,6 +145,7 @@ export class World {
       },
       every: (f) => this.frames.push(f),
       locate: (f) => (this.find = f),
+      beyond: (g) => (ground = g),
     })
     for (const child of children) this.door(child)
     for (const { show } of [...this.shows.values(), ...this.acts.values()]) show.play(0, 0)
@@ -146,6 +155,13 @@ export class World {
       const at = sight.at ? new T.Vector3(sight.at[0], sight.at[2], sight.at[1]) : sight.coords && this.find ? this.find(...sight.coords) : own?.top
       if (!at) throw new Error(`The sight "${id}" needs a place: at, coords, an act(), or sight() in the scene`)
       this.sights.push({ id, info: sight, at, size: sight.size ?? own?.size ?? [1.5, 1.5] })
+    }
+    if (ground && around.length) {
+      if (!this.find) throw new Error('beyond() needs locate(), to know where the neighbours are')
+      const { height } = ground, { neighbours, whose, draw } = readBeyond(around, ground, this.find, this.kit)
+      draw(this.kit, this.root, lines)
+      this.whose = whose
+      this.neighbours.push(...neighbours.map(({ spots, ...n }) => ({ ...n, spots: spots.map(([x, z]) => new T.Vector3(x, height(x, z) + 0.3, z)) })))
     }
     bake(this.root)
     this.root.add(this.sparks.mesh)

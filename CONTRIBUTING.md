@@ -10,7 +10,7 @@ Open `#/norway/stavanger`. You now have a working island with three placeholder 
 ## What makes a good one
 
 - **Recognisable from the start view.** Pick the three or four things a local would draw.
-- **At least three secrets, one of them easy.** `easy` moves or stands out, `medium` needs a closer look, `hidden` rewards curiosity.
+- **A few secrets, one of them easy.** Two is enough for a village. `easy` moves or stands out, `medium` needs a closer look, `hidden` rewards curiosity.
 - **The show tells the fact.** Something should happen that you could only see here.
 - **True, with a source.** `fact` is one to three sentences (270 characters at most).
 - **Written for somebody from the other side of the world.** Never assume they know the person, the food or the word. Explain it, or make it tappable (see below).
@@ -27,7 +27,7 @@ Where the landmark stands on the parent's map: use `coords` (real latitude and l
 Not every text has to look the same. Use what the story needs:
 
 - `more` is background behind a "Read more" button. Blank lines make paragraphs. Leave it out when the fact says it all.
-- `sights` are the big things: a building, a mountain, a bridge, a whole street. They are not hidden. A round marker shows them, and tapping the building works too.
+- `sights` are the big things: a building, a mountain, a bridge, a whole street. They are not hidden. A brown sign with a looped square (⌘, as on Norwegian roads) shows them, and tapping the building works too.
 
 **Sight or secret?** If it would be on a postcard, or if people would ask "what is that big thing?", it is a sight. A secret is small: a person, an animal, a statue, an object, a story in a window. A secret may well stand on or next to a sight. The two are counted separately in the logbook, and a place is complete when both are, in it and in every place inside it.
 - `topics` explain people, foods and words. Write `[Edvard Munch](munch)` in any text, and the name can be tapped. A topic works in the place that defines it and everywhere inside it, so look at the country's list first.
@@ -44,6 +44,12 @@ topics: {
 `at` is [x, z, height of the top] and `size` the width and depth that answer to a tap. Use `coords` instead of `at` on a country map. Leave them out and the marker stands on top of the object you give to `act`. For something that moves, call `sight('tram', tram)` in the scene.
 
 Every sight also does something when somebody reads about it. See `act` below.
+
+### Coat of arms
+
+A place that is exactly one county or municipality can have `arms.webp` in its folder: 160 pixels high, with a thin white edge so that a blue shield shows on the blue sign. It then appears on the map's sign and next to the title. The ones here come from Wikimedia Commons (public domain, Senja CC0). Regions, neighbourhoods and pages about two towns have none.
+
+Official arms are protected by law (straffeloven § 165 b). Anyone may use them for plain information, [says Store norske leksikon](https://snl.no/kommunev%C3%A5pen), as long as it is quite clear that the municipality is not behind it. So use them only to mark the place itself, never as the site's logo or on something for sale, and keep the note at the bottom of the logbook.
 
 ## scene.ts
 
@@ -113,9 +119,17 @@ It takes the same options as a secret, except `when`: people can look at a sight
 
 For a region where the mountains and fjords are the point, bake them instead of guessing: `npm run relief -- norway/lyngen 69.3 70 19.6 20.8` writes `relief.json`, and `readRelief` in `engine/relief.ts` turns it into land with a `height(x, z)` and an `at(lat, lon)`. Narrow fjords vanish at a low `--zoom`; look at the map before you build on it. `norway/more-romsdal` shows how.
 
+### A county
+
+Norway is divided into counties, and a town belongs inside its county: `norway/vestland/bergen`. The county's own page tells what belongs to the county and to none of the pages in it. It stands in full colour and the neighbours are pale: `readBorder` in `engine/border.ts` says which ground is its `own`, and can `draw` the border. Call `beyond({ own, height })` after `locate`, and the land next door can be tapped to go there and gets yellow signs, but only for counties that share a border with this one, and faint lines between them. So do this only where the neighbours are pale. Which county it is comes from `counties.json`; land without a page (Sweden, Finland) stays quiet. A long county can stand on an oval island: give the same `squeeze` and `turn` to `kit.island` and `readRelief`.
+
+### How much?
+
+As much as the place deserves. A village can have a small island, two sights and two secrets. A city needs more. Nothing has to be padded to look like its neighbours.
+
 ### Moving things to another place
 
-Finds are saved by place and id. If you split a place or move a secret, list the old addresses in the new place's `was: ['norway/alesund#jazz']`, and people keep what they found. Old links go on working too.
+Finds are saved by place and id. If you split a place or move a secret, list the old addresses in the new place's `was: ['norway/alesund#jazz']`, and people keep what they found. When a whole folder moves, `was: ['norway/bergen']` is enough for everything in it. Old links go on working too.
 
 ## landmark.ts
 

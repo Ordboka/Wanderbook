@@ -11,6 +11,9 @@ export interface ReliefLook {
   rise: number
   /** The land ends at this distance from the middle, and slopes down to it over `slope` units. */
   rim: number
+  /** For a long county: the island is an oval, with the same `squeeze` and `turn` as you give `kit.island`. `rim` is then the long way. */
+  squeeze?: number
+  turn?: number
   slope?: number
   /** How high the lowest shore is. */
   bank?: number
@@ -25,7 +28,7 @@ export interface ReliefLook {
 }
 
 /** Real ground on a toy island. `height` for standing things on it, `at` and `locate` for real coordinates. */
-export function readRelief(data: ReliefData, { perKm, rise, rim, slope = 1.4, bank = 0.12, soft = 1, center = [data.lat0, data.lon0], away = 0, shape = (y) => y }: ReliefLook) {
+export function readRelief(data: ReliefData, { perKm, rise, rim, squeeze = 1, turn: lean = 0, slope = 1.4, bank = 0.12, soft = 1, center = [data.lat0, data.lon0], away = 0, shape = (y) => y }: ReliefLook) {
   const { cols, rows, cell } = data, unit = cell * perKm, bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
   const shore = Float32Array.from(bytes(data.shore), (v) => v / 255), wide = 111.32 * Math.cos((data.lat0 * Math.PI) / 180)
   let metres = Float32Array.from(bytes(data.high), (v) => (v / 255) ** 2 * data.top)
@@ -43,9 +46,11 @@ export function readRelief(data: ReliefData, { perKm, rise, rim, slope = 1.4, ba
     const k = r * cols + c, a = u - c, b = v - r
     return lerp(lerp(from[k], from[k + 1], a), lerp(from[k + cols], from[k + cols + 1], a), b)
   }
+  /** How far from the middle, measured so that the edge of an oval is as far away everywhere. */
+  const out = (x: number, z: number) => (squeeze === 1 ? Math.hypot(x, z) : Math.hypot((x * Math.cos(lean) - z * Math.sin(lean)) / squeeze, x * Math.sin(lean) + z * Math.cos(lean)))
   /** Below zero is water. */
   function height(x: number, z: number) {
-    const y = shape(sample(levels, x, z, -0.35), x, z), d = Math.hypot(x, z)
+    const y = shape(sample(levels, x, z, -0.35), x, z), d = out(x, z)
     return y <= bank ? y : d > rim ? bank : lerp(bank, y, ramp(rim - d, 0, slope))
   }
   const at = (lat: number, lon: number) => spin((lon - data.lon0) * wide * perKm - mid[0], (data.lat0 - lat) * 110.57 * perKm - mid[1])
@@ -56,7 +61,7 @@ export function readRelief(data: ReliefData, { perKm, rise, rim, slope = 1.4, ba
     const spots = Array.from({ length: row * row }, (_, k) => {
       const i = (k % row) - n, j = Math.floor(k / row) - n
       let x = (i + 0.3 * (dice(i, j) - 0.5)) * step, z = (j + 0.3 * (dice(j, i) - 0.5)) * step
-      const d = Math.hypot(x, z); if (d > rim) { x *= rim / d; z *= rim / d }
+      const d = out(x, z); if (d > rim) { x *= rim / d; z *= rim / d }
       return [x, height(x, z), z] as const
     })
     for (let j = 0; j < row - 1; j++) for (let i = 0; i < row - 1; i++) {
@@ -75,6 +80,6 @@ export function readRelief(data: ReliefData, { perKm, rise, rim, slope = 1.4, ba
   }
   /** `at.turn(from, to)`: the rotation.y that makes something facing +z look from one real spot towards another. */
   const facing = (from: [number, number], to: [number, number]) => { const [a, b] = at(...from), [c, d] = at(...to); return Math.atan2(c - a, d - b) }
-  return { height, at: Object.assign(at, { turn: facing }), locate, build, /** Metres above the sea in real life. */ metres: (x: number, z: number) => sample(metres, x, z, 0), /** True where the ground is level enough for a house: `r` is half its width. */
+  return { height, /** Below `rim` is on the island. */ out, at: Object.assign(at, { turn: facing }), locate, build, /** Metres above the sea in real life. */ metres: (x: number, z: number) => sample(metres, x, z, 0), /** True where the ground is level enough for a house: `r` is half its width. */
     level: (x: number, z: number, r = 0.4, most = 0.2) => { const hs = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].map(([a, b]) => height(x + a, z + b)); return Math.min(...hs) > 0.02 && Math.max(...hs) - Math.min(...hs) < most } }
 }

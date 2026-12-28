@@ -3,7 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Frogner',
   kind: 'area',
-  tagline: 'Fine villas, small dogs, and a park full of naked people made of bronze and granite.',
+  tagline: 'Fine villas, small dogs, and a park full of naked people made of bronze and granite. At the northern end is Majorstuen, where the trams, the trains and the shoppers meet.',
   coords: [59.927, 10.7005],
   pin: [-7.6, -0.6, 0.3],
   secrets: {
@@ -93,6 +93,43 @@ Norwegian police arrested her on 26 November 1942, and the ship left the same da
 The figure was finished in 1942, but not cast in bronze and put up here until 2002. In 2012 the prime minister apologised for what Norwegians had done that day.`,
       source: 'https://en.wikipedia.org/wiki/Ruth_Maier',
     },
+    valkyrie: {
+      name: 'The next train will not stop',
+      icon: '🚇',
+      difficulty: 'hidden',
+      clue: 'There is a small square off Bogstadveien with a snack bar in an odd little building. The sign says more than the menu does.',
+      fact: 'Under Valkyrie plass there is an underground station where no train has stopped since 1985. It was too short for the new, longer trains, and too close to the next one. The trains still pass through it. It even gets cleaned.',
+      more: `It was never meant to be here at all. In 1912 the workers were digging a tunnel when the street above them fell in and left an enormous hole. Since there was a hole anyway, it was made into a station. It opened with the tunnel in 1928.
+
+The way down is a snack bar now, but the stairs are still there in case of an emergency. The platform is dark, so you have to be quick to see it from the train: look out just after Majorstuen, on the way to the centre.
+
+In 2017 it became famous. In the TV series Valkyrien a doctor runs a secret hospital in the closed station.`,
+      source: 'https://www.nrk.no/stor-oslo/valkyrien_-oslos-underjordiske-hemmelighet-1.13299440',
+    },
+    ticket: {
+      name: 'Too fast for Kristiania',
+      icon: '👮',
+      difficulty: 'medium',
+      clue: 'A policeman in Bogstadveien keeps looking at his watch. Something blue should be here soon. Too soon.',
+      fact: 'The first person in Norway to get a speeding ticket was not driving a car. In 1894, the year the electric tram came to Bogstadveien, one of its drivers went faster than the limit. The limit was 18 kilometres an hour.',
+      more: `Until then the trams in the city, then called Kristiania, had been pulled by horses, and a horse knows when it has had enough. The new line ran from Majorstuen to the eastern railway station, down this street and through Briskeby. It was the first electric tramway in Scandinavia.
+
+The trams were painted blue, and people called the company Blåtrikken, “the blue tram”. Trams still run in Bogstadveien, and they are blue again. They get stuck behind delivery vans, so the police can relax.`,
+      source: 'https://en.wikipedia.org/wiki/Briskeby_Line',
+    },
+    major: {
+      name: 'The major’s little house',
+      icon: '🏠',
+      difficulty: 'medium',
+      clue: 'By the station hangs an old inn sign with an officer on it. But where is the inn?',
+      fact: 'Majorstuen means “the major’s cottage”. Michael Wilhelm Sundt, an officer with the title of major, had a small house here around 1750, when this was countryside. Later there was an inn on the spot. Now 5 metro lines meet here.',
+      more: `The major’s own house was probably pulled down by the next man who rented the land. He built a larger one between 1812 and 1818, and the name stayed. Townspeople came out here to eat and drink, a comfortable distance from their neighbours.
+
+In 1913 a new railway needed the space. The inn was taken apart and moved to Husebyveien, some way further out. It is still there, although it lost its upper floor on the way and has been much rebuilt. So the major’s cottage is not the major’s, and is not at Majorstuen.
+
+You will see both Majorstuen and Majorstua on signs and maps. Both are fine. Norwegians have argued about smaller things.`,
+      source: 'https://lokalhistoriewiki.no/wiki/Majorstua',
+    },
   },
   sights: {
     monolith: {
@@ -161,6 +198,26 @@ The grandest street is Bygdøy allé. It was planned in 1889 as a boulevard like
       source: 'https://lokalhistoriewiki.no/wiki/Når_kastanjene_blomstrer_i_Bygdø_Allé',
       at: [-10.6, 8.4, 2],
       size: [4, 5],
+    },
+    bogstadveien: {
+      name: 'Bogstadveien',
+      icon: '🛍️',
+      fact: 'One of Oslo’s busiest shopping streets, with a shop or a café in almost every house. Twice a year, in spring and autumn, the cars have to stay away and the whole street becomes a market.',
+      more: `It was once the country road to Sørkedalen, a valley in the forest, and was called Sørkedalsveien. In 1879 it was named after Bogstad, a large manor out that way. The old name is still in use further out, where the road leaves Majorstuen.
+
+The first houses were small and made of wood. The poet Aasmund Olavsson Vinje lived in one of them when he was newly married. It was pulled down in 1932. By then the street had got its tall stone houses, with shops below and flats above.
+
+Market day is for bargains. Shops put out what they did not manage to sell, and people carry home what they did not know they needed.`,
+      source: 'https://lokalhistoriewiki.no/Bogstadveien',
+    },
+    majorstuen: {
+      name: 'Majorstuen station',
+      icon: '🚉',
+      fact: 'In 1898 a railway opened from here up towards Holmenkollen, and it is now the oldest part of the Oslo metro. All five metro lines stop at Majorstuen. In winter you will meet people here on their way to the forest, with skis on their shoulders.',
+      more: `The line first went to Besserud, just below the ski jump. Down here it simply ended, and if you were going into town you changed to the blue tram.
+
+In 1928 the trains got a tunnel to the National Theatre. It was the first underground railway in Scandinavia. There was even a station halfway. That is another story, and you may find it at a small square nearby.`,
+      source: 'https://en.wikipedia.org/wiki/Majorstuen_station',
     },
   },
 })

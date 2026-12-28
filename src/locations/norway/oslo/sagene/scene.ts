@@ -219,6 +219,19 @@ export default defineScene(place, {
     for (const [x, z] of [[-9.9, -9.2], [-9.8, -4.6], [-6.2, -9.5], [-10.1, -6.9]]) leafy(root, x, z, 1.15, H)
     for (const [r, k, s] of [[vogts, 0.2, 1], [vogts, 0.42, -1], [vogts, 0.58, 1], [vogts, 0.84, -1], [arendalsgata, 0.4, 1], [maridalsveien, 0.3, -1], [maridalsveien, 0.52, 1], [hegermanns, 0.12, -1]] as [Road, number, number][]) { const i = Math.round(k * (r.line.length - 1)), v = r.line[i], n = r.side[i]; kit.lamp(root, v.x + n.x * s * (r.width / 2 + 0.12), v.z + n.z * s * (r.width / 2 + 0.12), v.y) }
 
+    // Just north of the church somebody walks home from the shop. Dinner is sorted: a frozen pizza and a bottle of Pepsi Max. Nobody counts it.
+    const homeward = kit.path(root, '#cdd19a', [[-1.05, -11.95], [-1.7, -12.05], [-3.2, -11.8], [-5, -11.75], [-7.2, -11.6], [-8.98, -11.4]], 0.24, { y: H2 + 0.012 }).curve
+    { const g = kit.group(root, -9.04, H2, -11.4); g.rotation.y = -0.18; kit.box(g, '#fff2da', 0.05, 0.31, 0.2); kit.box(g, '#2f6b5a', 0.07, 0.28, 0.15) } // the back door
+    const shopper = kit.person(root, 0, H2, 0, { coat: '#5f7f6a', trousers: '#33405a', hair: '#6d4630', size: 0.92 }), pizza = kit.live(shopper.g, -0.15, 0.2, 0.03), cola = kit.live(shopper.armR, 0.03, -0.16, 0.02)
+    kit.box(pizza, '#c8372d', 0.022, 0.2, 0.2, 0, -0.06, 0); kit.box(pizza, '#fff2da', 0.025, 0.035, 0.2, 0, 0.09, 0); for (const [r, c, w] of [[0.07, '#d99a4a', 0.028], [0.058, '#ffe08a', 0.031]] as const) kit.disk(pizza, c, r, w, w / 2, 0.015, 0, r, 14).rotation.z = Math.PI / 2; for (const [y, z] of [[0.05, 0.012], [0.004, -0.036], [-0.022, 0.02], [0.034, -0.03], [0.014, 0.004], [-0.026, -0.016], [0.022, 0.04]]) kit.box(pizza, '#d8432f', 0.035, 0.018, 0.018, 0, y, z)
+    kit.disk(cola, '#17181d', 0.032, 0.1, 0, -0.14, 0, 0.032, 10); kit.cone(cola, '#17181d', 0.032, 0.05, 0, -0.04, 0, 10); kit.disk(cola, '#1f5fc4', 0.013, 0.018, 0, -0.012, 0, 0.013, 8); kit.disk(cola, '#1f5fc4', 0.034, 0.012, 0, -0.065, 0, 0.034, 10); kit.disk(cola, '#1f5fc4', 0.034, 0.012, 0, -0.125, 0, 0.034, 10)
+    for (const s of [-1, 1]) { kit.ball(cola, '#ffffff', 0.019, 0, -0.088, s * 0.021, 0.019, 0.016); kit.box(cola, '#d8343c', 0.026, 0.009, 0.004, 0, -0.083, s * 0.037); kit.box(cola, '#1f5fc4', 0.026, 0.009, 0.004, 0, -0.102, s * 0.037) } // the round label
+    every((t) => {
+      const u = t % 34, k = part(u, 0.5, 27), v = homeward.getPointAt(k), d = homeward.getTangentAt(k)
+      shopper.g.visible = u > 0.3 && u < 27.3; shopper.g.scale.setScalar(0.92 * Math.max(0.01, Math.min(1, (u - 0.3) * 3, (27.3 - u) * 3)))
+      shopper.g.position.set(v.x, H2 + 0.02, v.z); shopper.g.rotation.y = Math.atan2(d.x, d.z); shopper.walk(u * 6, 0.55); shopper.armL.rotation.x = -0.15; shopper.armR.rotation.x *= 0.35; cola.rotation.x = -shopper.armR.rotation.x
+    })
+
     // ---------- Myraløkka on a warm day ----------
     const meadow = kit.group(root, mx - 0.5, H + 0.02, mz - 0.75)
     ;[[0.4, 0.75, '#c8553d'], [1.15, 0.35, '#3b7ea1'], [-0.35, 1.5, '#e9b23b']].forEach(([x, z, c], i) => { const g = kit.group(meadow, x as number, 0, z as number); g.rotation.y = i * 0.7; kit.box(g, c as string, 0.56, 0.012, 0.42); kit.box(g, '#fff6e6', 0.56, 0.014, 0.07); folk(g, -0.17, 0.01, 0, i * 2 + 1, 1, true); folk(g, 0.18, 0.01, 0.05, i * 2 + 2, -1.2, true); kit.box(g, '#a07c58', 0.13, 0.09, 0.1, 0, 0.01, -0.12) })

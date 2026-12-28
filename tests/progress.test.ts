@@ -59,10 +59,16 @@ describe('progress cookies', () => {
     expect(p.has('norway/old', 'fish')).toBe(false)
     expect([...saved]).toEqual([['norway/new#fish', 7], ['norway/old#boat', 8]])
   })
-  it.each([...moved])('%s now lives in %s', (key, path) => {
+  it('knows where everything that moved is now', () => { for (const [key, path] of moved) {
     const id = key.slice(key.indexOf('#') + 1), { secrets, sights } = places.get(path)!.info
     expect(places.has(key.slice(0, key.indexOf('#'))), 'the old place is still there').toBe(false)
-    expect(id in secrets || id in (sights ?? {})).toBe(true)
+    expect(id in secrets || id in (sights ?? {}), `${key} in ${path}`).toBe(true)
+  } })
+  it('takes a whole folder along, with the places in it', () => {
+    expect(moved.get('norway/bergen/bryggen#' + Object.keys(places.get('norway/vestland/bergen/bryggen')!.info.secrets)[0])).toBe('norway/vestland/bergen/bryggen')
+    expect(lookup('norway/bergen/bryggen')?.path).toBe('norway/vestland/bergen/bryggen')
+    expect(lookup('norway/rjukan')?.path).toBe('norway/telemark/rjukan')
+    expect(lookup('norway/bergen/atlantis')).toBeUndefined()
   })
   it('finds a place that has moved deeper into the tree', () => {
     expect(lookup('norway/alesund')?.path).toBe('norway/more-romsdal/alesund')

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map as chart } from '@/engine/geo'
+import { home } from '../../home'
 import place from './location'
 
 export default defineScene(place, {
@@ -37,7 +38,21 @@ export default defineScene(place, {
 
     const tone = ['#d98d6a', '#e9c2a8', '#e2a63c', '#8fb0a4', '#c98a7a', '#f0d6a2', '#a9b8c4'], awning = ['#c8372d', '#2f6b5a', '#e2a63c', '#2f7fa6', '#7a4fa0']
     // Houses in the side streets: [x, z, height, turn].
-    ;([[-3.2, -7.6, 1.3], [-4.7, -7.8, 1.15], [-3.1, -10.4, 1.05], [-1.5, -11.1, 0.95], [-1.5, -7.3, 1.2], [0.1, -6.75, 1.1], [3.1, -7.4, 1.3, -0.75], [4.5, -8.7, 1.2, -0.75], [2.6, -9.5, 1], [5.9, -10.1, 1.05, -0.75], [4.2, -4.3, 1.1, -0.75], [5.7, -5.7, 1.1, -0.75], [1.2, 1.35, 0.9], [4.2, 4.2, 0.9], [1.6, 3.4, 0.85], [-0.1, 2.75, 0.8], [-5, 4.1, 0.85], [-7.5, 2.3, 0.8], [0.3, 6.1, 0.8], [3.1, 7.5, 0.75]] as [number, number, number, number?][]).forEach(([x, z, h, turn], i) => { const g = kit.block(root, tone[(i * 3) % 7], 1.3, h, 1.1, x, z, { floors: 3, bays: 3, turn: turn ?? SLANT - (x > 2 && z > -1 ? 0.25 : 0) }); kit.box(g, awning[i % 5], 1.15, 0.06, 0.2, 0, 0.34, 0.6); if (i % 2) { kit.rod(g, '#8d8f96', [0.35, h, 0.2], [0.35, h + 0.28, 0.2], 0.014); const dish = kit.ball(g, '#e9e9e4', 0.11, 0.35, h + 0.3, 0.24, 0.11, 0.03); dish.rotation.x = -0.5 } else kit.box(g, '#9c5a48', 0.12, 0.28, 0.12, -0.35, h, -0.2) })
+    ;([[-3.2, -7.6, 1.3], [-4.7, -7.8, 1.15], [-3.1, -10.4, 1.05], [-1.5, -11.1, 0.95], [-1.5, -7.3, 1.2], [0.1, -6.75, 1.1], [3.1, -7.4, 1.3, -0.75], [4.5, -8.7, 1.2, -0.75], [2.6, -9.5, 1], [5.9, -10.1, 1.05, -0.75], [4.2, -4.3, 1.1, -0.75], [5.7, -5.7, 1.1, -0.75], [1.2, 1.35, 0.9], [4.2, 4.2, 0.9], , [-0.1, 2.75, 0.8], [-5, 4.1, 0.85], [-7.5, 2.3, 0.8], [0.3, 6.1, 0.8], [3.1, 7.5, 0.75]] as [number, number, number, number?][]).forEach(([x, z, h, turn], i) => { const g = kit.block(root, tone[(i * 3) % 7], 1.3, h, 1.1, x, z, { floors: 3, bays: 3, turn: turn ?? SLANT - (x > 2 && z > -1 ? 0.25 : 0) }); kit.box(g, awning[i % 5], 1.15, 0.06, 0.2, 0, 0.34, 0.6); if (i % 2) { kit.rod(g, '#8d8f96', [0.35, h, 0.2], [0.35, h + 0.28, 0.2], 0.014); const dish = kit.ball(g, '#e9e9e4', 0.11, 0.35, h + 0.3, 0.24, 0.11, 0.03); dish.rotation.x = -0.5 } else kit.box(g, '#9c5a48', 0.12, 0.28, 0.12, -0.35, h, -0.2) })
+    // One more house, with the curtains open: somebody on the second floor is only going to finish this level. Nobody counts it, and the window is at the back.
+    { const { g, room } = home(kit, root, '#d98d6a', 1.6, 3.4, { w: 1.3, h: 1.05, d: 1.1, floors: 3, bays: 3, turn: SLANT + Math.PI, floor: 2, view: 0.72, paper: kit.glow('#7f86d8', '#b9c2dc') }); kit.box(g, awning[4], 1.15, 0.06, 0.2, 0, 0.3, -0.6); kit.box(g, '#9c5a48', 0.12, 0.28, 0.12, 0.35, 1.05, 0.2)
+      kit.box(room, '#3f6f78', 0.17, 0.06, 0.18, -0.1, 0, -0.1); kit.box(room, '#3f6f78', 0.05, 0.14, 0.18, -0.19, 0, -0.1) // the sofa
+      const gamer = kit.person(room, -0.1, -0.005, -0.075, { coat: '#e9b23b', trousers: '#3a4660', hair: '#4a3428', size: 0.48, turn: Math.PI / 2 }); gamer.legL.rotation.x = gamer.legR.rotation.x = -1.45
+      for (const s of [-1, 1]) kit.ball(gamer.head, '#22242e', 0.032, s * 0.088, 0.07, 0); kit.tube(gamer.head, '#22242e', [[-0.09, 0.09, 0], [-0.06, 0.16, 0], [0, 0.182, 0], [0.06, 0.16, 0], [0.09, 0.09, 0]], 0.012) // headphones
+      const pad = kit.live(gamer.g, 0, 0.235, 0.17); kit.box(pad, '#22242e', 0.11, 0.022, 0.05); kit.ball(pad, '#ff6a4a', 0.009, 0.03, 0.024, 0); kit.ball(pad, '#5fe0c0', 0.009, -0.03, 0.024, 0)
+      kit.box(room, '#6b4a3a', 0.09, 0.06, 0.22, 0.29, 0, -0.13); const tv = kit.group(room, 0.3, 0.06, -0.13); kit.halo(room, '#6fb8ff', 0.7, 0.12, 0.15, -0.02, { strength: 0.45 }); kit.box(tv, '#22242e', 0.02, 0.15, 0.24); kit.box(tv, kit.lit('#58b6f0'), 0.006, 0.13, 0.22, -0.012, 0.01, 0); kit.box(tv, kit.lit('#58b85a'), 0.008, 0.03, 0.22, -0.013, 0.01, 0) // a platform game
+      const hero = kit.live(tv), coins = [0, 1, 2].map(() => { const c = kit.live(tv); kit.box(c, kit.lit('#ffd24a'), 0.006, 0.016, 0.016, -0.018, 0, 0); return c }); kit.box(hero, kit.lit('#e8402f'), 0.008, 0.028, 0.02, -0.018, 0, 0)
+      every((t) => {
+        const jump = Math.max(0, Math.sin(t * 2.6)), busy = Math.sin(t * 0.7) > -0.4 ? 1 : 0.2
+        hero.position.set(0, 0.04 + 0.045 * jump, -0.05); coins.forEach((c, i) => { const k = (t * 0.45 + i / 3) % 1; c.position.set(0, 0.095, lerp(0.1, -0.1, k)); c.visible = Math.abs(c.position.z + 0.05) > 0.016 })
+        gamer.armL.rotation.set(-1.05 + 0.07 * busy * Math.sin(t * 17), 0, 0.32); gamer.armR.rotation.set(-1.05 + 0.07 * busy * Math.sin(t * 13 + 1), 0, -0.32); pad.rotation.z = 0.25 * jump * Math.sin(t * 1.3); gamer.g.rotation.z = -0.05 * jump * busy; gamer.head.rotation.z = 0.1 * Math.sin(t * 1.3) * jump
+      })
+    }
     // A shop in every house along the street, with its goods out on the pavement.
     ;([[0.315, -1.5, 1.4, 'KEBAB'], [0.655, 1.45, 0.95, 'FRISØR'], [0.76, 1.45, 0.95, 'SARI'], [0.66, -1.5, 1.05, 'GULL']] as const).forEach(([u, off, h, name], i) => {
       const q = side(u, off), g = kit.block(root, tone[(i * 2 + 1) % 7], 1.3, h, 1.1, q.x, q.z, { floors: 3, bays: 3, turn: q.way + (off < 0 ? -1 : 1) * Math.PI / 2 })

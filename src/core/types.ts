@@ -54,7 +54,7 @@ export interface LocationInfo<K extends string = string> {
   secrets: Record<K, SecretInfo>
   sights?: Record<string, SightInfo>
   topics?: Record<string, Topic>
-  /** Finds that used to live in another place, as 'norway/oslo#tiger'. Whoever had them keeps them. */
+  /** Where this used to be, so that people keep what they found and old links go on working. 'norway/bergen' is the whole folder, with everything in it. 'norway/oslo#tiger' is one find that came from another place. */
   was?: string[]
 }
 

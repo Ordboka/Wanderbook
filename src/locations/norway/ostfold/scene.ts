@@ -2,16 +2,20 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import type { P2, P3, Paint } from '@/engine/kit'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { canal } from './canal'
+import { EAST_LINE, NORTH, RIM, find, own } from './edge'
 import place from './location'
+import { fade } from '@/engine/border'
+import { stories, type Shared } from './stories'
 
 // True to the map: north is -z, about 1.1 units per kilometre, with the outskirts pulled in. The Glomma comes down from the
 // north, over the falls at Sarpsborg, and bends south-west to the sea at Fredrikstad. The Old Town lies on its east bank,
 // the rest of the city on the west bank. Moss is far up in the north-west, Halden and the Swedish border in the south-east.
-const R = 26, G = 0.3
+const R = RIM, G = 0.3
 const arc = (from: number, to: number): P2[] => Array.from({ length: 13 }, (_, i) => { const a = ((from + ((to - from) * i) / 12) * Math.PI) / 180; return [Math.sin(a) * (R + 0.6), -Math.cos(a) * (R + 0.6)] })
-const WEST: P2[] = [[-13.2, -19.4], [-13.3, -17], [-14, -14.5], [-14.6, -11], [-14.4, -8.6], [-12.7, -9.3], [-12.5, -7.2], [-13.4, -4], [-13.4, -0.8], [-12.6, 1.8], [-11.9, 4.9], [-10.7, 4.4], [-10.2, 2.2], [-9.7, 1.1], [-8.6, 0.8], [-8, 0], [-6.9, -1.6], [-4.8, -3.8], [-2.7, -5.8], [-0.4, -7.1], [2.4, -7.5], [4.3, -7.9], [5.1, -8.7], [5.3, -12], [6.2, -17], [7.4, -21], ...arc(17, -29)]
-const EAST: P2[] = [[6.8, -8.2], [6.1, -7], [3.7, -5.8], [0.5, -5.3], [-1.4, -4.1], [-3.4, -2.1], [-5.1, -0.3], [-6, 1], [-6.1, 2.8], [-5.7, 4.2], [-5, 5.6], [-4.1, 5.2], [-3.2, 4.4], [-2.3, 3.9], [-1.6, 5.4], [0.5, 7.6], [2.8, 8.2], [3.7, 6.3], [4.4, 4.2], [5.6, 5.2], [6.9, 6.8], [8, 5.6], [8.4, 3], [9.3, 5.5], [9.5, 8.6], [9.9, 10.2], [11, 10.9], [12.7, 10.9], [14, 9.9], [15.2, 8.9], [15.7, 9.9], [16, 11.3], [16.9, 13.1], [17.7, 15.4], [18.6, 18], ...arc(133, 17), [6.6, -20], [5, -14], [5, -9]]
-const SWEDEN: P2[] = [[10.4, 13.6], [12.7, 13.3], [13.8, 12.8], [14.5, 12.8], [14.9, 13.6], [15.2, 15], [15.7, 17.4], ...arc(140, 169), [5.2, 21.6], [5.6, 18.8], [6.8, 16.5], [8.6, 14.8]]
+const WEST: P2[] = [[-13.2, -19.4], [-13.3, -17], [-14, -14.5], [-14.6, -11], [-14.4, -8.6], [-12.7, -9.3], [-12.5, -7.2], [-13.4, -4], [-13.4, -0.8], [-12.6, 1.8], [-11.9, 4.9], [-10.7, 4.4], [-10.2, 2.2], [-9.7, 1.1], [-8.6, 0.8], [-8, 0], [-6.9, -1.6], [-4.8, -3.8], [-2.7, -5.8], [-0.4, -7.1], [2.4, -7.5], [4.3, -7.9], [5.1, -8.7], [5.3, -12], [6.2, -17], [7.4, -21], [8.2, -25], ...arc(17, -27), [-13.4, -23.4]]
+const EAST: P2[] = [[6.8, -8.2], [6.1, -7], [3.7, -5.8], [0.5, -5.3], [-1.4, -4.1], [-3.4, -2.1], [-5.1, -0.3], [-6, 1], [-6.1, 2.8], [-5.7, 4.2], [-5, 5.6], [-4.1, 5.2], [-3.2, 4.4], [-2.3, 3.9], [-1.6, 5.4], [0.5, 7.6], [2.8, 8.2], [3.7, 6.3], [4.4, 4.2], [5.6, 5.2], [6.9, 6.8], [8, 5.6], [8.4, 3], [9.3, 5.5], [9.5, 8.6], [9.9, 10.2], [11, 10.9], [12.7, 10.9], [14, 9.9], [15.2, 8.9], [15.7, 9.9], [16, 11.3], [16.9, 13.1], [17.7, 15.4], [18.6, 18], [19.6, 20], ...arc(136, 17), [6.6, -20], [5, -14], [5, -9]]
+const SWEDEN: P2[] = [[10.4, 13.6], [12.7, 13.3], [13.8, 12.8], [14.5, 12.8], [14.9, 13.6], [15.2, 15], [15.7, 17.4], [17.4, 20.2], ...arc(143, 169), [5, 22.6], [5.6, 18.8], [6.8, 16.5], [8.6, 14.8]]
 const KRAKEROY: P2[] = [[-8.7, 1.9], [-7.6, 2.3], [-7.2, 4.6], [-6.5, 6.4], [-6.9, 8.4], [-8.2, 8.4], [-9.1, 6.6], [-9, 4], [-9.3, 2.6]]
 const JELOY: P2[] = [[-15.3, -20.6], [-14.2, -18.3], [-14.35, -16.7], [-14.9, -15.4], [-16, -14.6], [-17.4, -15.5], [-17.6, -17.8]]
 const VESTER: P2[] = [[-8.6, 10.2], [-7.4, 11], [-7, 12.7], [-8, 13.8], [-9.4, 13], [-10, 11.4]], SPJAER: P2[] = [[-5.9, 10.8], [-5, 12.4], [-5.4, 13.6], [-6.4, 12.9], [-6.5, 11.4]], ASMAL: P2[] = [[-5, 14.3], [-3.9, 15.1], [-3.3, 16.9], [-4.4, 17.2], [-5.6, 15.6]]
@@ -23,16 +27,25 @@ const inside = (land: P2[], x: number, z: number) => land.reduce((yes, [a, b], i
 const wider = (o: P2[], d: number) => o.map(([x, z], i): P2 => { const [a, b] = o[(i + o.length - 1) % o.length], [e, f] = o[(i + 1) % o.length], n = Math.hypot(e - a, f - b) || 1, u = (f - b) / n, v = -(e - a) / n, s = inside(o, x + u * 0.1, z + v * 0.1) ? -d : d; return [x + u * s, z + v * s] })
 /** Height of the shelf in the north. The ice left a ridge of gravel right across the county, and the Glomma has to jump off it. */
 const EDGE: P2[] = [[0, -10.6], [3.9, -9.7], [4.6, -8.7], [6.9, -8.4], [8, -8.2], [11, -7], [17, -4.4], [27, -2.4]], SHELF = 1.15
+/** The upper of the two lakes on the Halden Canal lies this much higher. The locks at Ørje climb it in three steps. */
+const LOCK = { x: 16.9, low: -10.7, high: -13.5, up: 0.54 }
 const shelf = (x: number, z: number) => {
   if (x < 0.2 || z > -2) return 0
+  return ridge(x, z) + LOCK.up * ramp(-z, -LOCK.low, -LOCK.high) * ramp(x, 13.4, 15.4)
+}
+const ridge = (x: number, z: number) => {
   const i = Math.max(1, EDGE.findIndex(([a]) => a > x)), [a, b] = EDGE[i - 1], [c, d] = EDGE[i], brink = b + ((d - b) * (x - a)) / (c - a)
   return SHELF * ramp(brink - z, 0, 0.3 + 1.7 * ramp(Math.abs(x - 5.75), 1, 2.4)) * ramp(x, 0.2, 2.3)
 }
 
+/** The border with Sweden, down the middle of the fjords in the south and through the forest in the east, and the one with Akershus. */
+const BORDER: P2[][] = [[[5.4, 14.2], [7.6, 12.6], [9.6, 12.2], [11.8, 12.15], [13.6, 11.75], [15.1, 11.5], [15.6, 13.4], [16.7, 16], [17.5, 18.6], [19, 19.9]], EAST_LINE, NORTH]
+
 export default defineScene(place, {
-  view: { yaw: -16, pitch: 41, distance: 64, target: [0.4, 0, 3.4], portrait: { yaw: -16, pitch: 50, distance: 74, target: [0.5, 3, 1] } },
+  view: { yaw: -16, pitch: 41, distance: 70, target: [0.4, 0, 3.4], portrait: { yaw: -16, pitch: 50, distance: 81, target: [0.5, 3, 1] } },
   sky: { day: ['#4a9fdd', '#e2f3f6'] },
-  build({ kit, root, sound, sparks, secret, act, every, night }) {
+  build(world) {
+    const { kit, root, sound, sparks, secret, act, every, night, locate, beyond } = world, pale = '#b7c0a2'
     const pink = '#d9b7a4', pink2 = '#c19c8b', turf = '#93c06e', white = '#fffdf6', tile = '#c4573d', slate = '#54525c', wood = '#8a5a3a', barn = '#a8392f', skin = '#f0c09a'
     kit.island(root, { r: R, top: kit.water('#2580b4', '#8fd6e6'), soil: '#8a6248' })
 
@@ -68,9 +81,10 @@ export default defineScene(place, {
     }
 
     // ---------- the land ----------
-    for (const o of LANDS) { kit.area(root, pink2, wider(o, 0.26), { h: 0.13, rim: R - 0.01 }); kit.area(root, turf, o, { h: G, rim: R }) }
-    const green = ['#86b364', '#6f9f58', '#7ca45f'], hills = [
-      kit.hill(root, -17, -17.2, 1.7, 0.55, { rim: R - 0.05, colors: green, seed: 2 }), // Jeløya
+    for (const o of LANDS) { kit.area(root, pink2, wider(o, 0.26), { h: 0.13, rim: R - 0.01 }); kit.area(root, o === SWEDEN ? '#b7c0a2' : turf, o, { h: G, rim: R }) } // Sweden is paler: the neighbours are, on every county map
+    kit.area(root, pale, [...NORTH, ...EAST_LINE.slice(1), [17.8, 21], ...arc(145, -27), [-13.4, -23.4]], { y: G, h: 0.012, rim: R - 0.02 })
+    const slopes = root.children.length, green = ['#86b364', '#6f9f58', '#7ca45f'], hills = [
+      kit.hill(root, -16.6, -17.1, 1.25, 0.45, { rim: R - 0.05, colors: green, seed: 2 }), // Jeløya
       kit.hill(root, -10.6, -7.2, 2.6, 0.7, { rim: R - 0.05, colors: green, seed: 3 }),
       kit.hill(root, -1.8, -14.8, 3.4, 0.9, { rim: R - 0.05, colors: green, seed: 4 }),
       kit.hill(root, -4, -20.5, 3.6, 1, { rim: R - 0.05, colors: green, seed: 5 }),
@@ -79,14 +93,18 @@ export default defineScene(place, {
       kit.hill(root, 13.4, 0.2, 2.5, 0.6, { rim: R - 0.05, colors: green, seed: 9 }),
       kit.hill(root, 19.3, 11.7, 2.7, 2.3, { rim: R - 0.05, colors: ['#86b364', '#8d9a78', '#a39d95', '#a39d95'], peak: 1, rough: 0.14, seed: 3 }), // the fortress stands on this one
       kit.hill(root, 22.8, 3.9, 2.1, 1.5, { rim: R - 0.05, colors: ['#86b364', '#7b9a66', '#8b8a84'], rough: 0.2, seed: 7 }), // Månefjellet, with something inside
+      ...([[-7.6, -26.6, 2.4, 0.7, 11], [2.6, -27.4, 2.2, 0.8, 12], [14.4, -24.4, 2.4, 0.9, 13], [24.6, -11.4, 2.6, 1, 14], [27.4, 7.4, 1.8, 0.6, 15], [23.6, 17, 2.2, 0.7, 16]] as const).map(([x, z, r, h, seed]) => kit.hill(root, x, z, r, h, { rim: R - 0.05, colors: [pale, '#afb99b'], seed })),
       kit.hill(root, 13.15, 9, 1.3, 1.2, { rim: R - 0.05, colors: ['#86b364', '#7ca45f', '#a39d95'], seed: 2 }), // the ends of the two Svinesund bridges
       kit.hill(root, 10.7, 9.1, 1.55, 1.2, { rim: R - 0.05, colors: ['#86b364', '#7ca45f', '#a39d95'], seed: 5 }),
-      kit.hill(root, 13.2, 15.2, 1.8, 1.2, { rim: R - 0.05, colors: ['#86b364', '#7ca45f', '#a39d95'], seed: 4 }),
-      kit.hill(root, 10.5, 15.4, 1.75, 1.2, { rim: R - 0.05, colors: ['#86b364', '#7ca45f', '#a39d95'], seed: 6 }),
-      kit.hill(root, 9, 20.4, 3, 0.8, { rim: R - 0.05, colors: green, seed: 8 }),
+      kit.hill(root, 13.2, 15.2, 1.8, 1.2, { rim: R - 0.05, colors: ['#b7c0a2', '#a9b395', '#a39d95'], seed: 4 }),
+      kit.hill(root, 10.5, 15.4, 1.75, 1.2, { rim: R - 0.05, colors: ['#b7c0a2', '#a9b395', '#a39d95'], seed: 6 }),
+      kit.hill(root, 9, 20.4, 3, 0.8, { rim: R - 0.05, colors: ['#b0ba9b', '#a5b08f', '#abb596'], seed: 8 }),
       kit.hill(root, 0.3, 14.6, 1.4, 0.4, { rim: R - 0.05, colors: ['#86b364', '#b9a48f'], seed: 8 }),
       kit.hill(root, -8.6, 12, 1.1, 0.35, { rim: R - 0.05, colors: ['#86b364', '#b9a48f'], seed: 4 }),
     ], up = (x: number, z: number) => G + Math.max(shelf(x, z), Math.max(...hills.map((h) => h(x, z))) - 0.02)
+    for (const hill of root.children.slice(slopes)) if (hill instanceof T.Mesh) fade(hill, own, pale)
+    locate((lat, lon) => { const [x, z] = find(lat, lon); return new T.Vector3(x, up(x, z), z) })
+    beyond({ own, height: (x, z) => (LANDS.some((o) => inside(o, x, z)) || (x > 17.5 && z > 17.5) ? up(x, z) : -1) })
     { // the shelf: one skin over the flat land, with a wall where the island ends
       const pos: number[] = [], col: number[] = [], c = new T.Color(), n = 0.42
       const tri = (q: number[][], tone: string, k: number) => { c.set(tone).multiplyScalar(k); for (const v of q) { pos.push(...v); col.push(c.r, c.g, c.b) } }
@@ -95,8 +113,8 @@ export default defineScene(place, {
         if (Math.hypot(i * n, j * n) > R) continue
         const q = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)], hs = q.map((v) => v[1])
         if (Math.max(...hs) < G) continue
-        const steep = Math.max(...hs) - Math.min(...hs) > 0.42
-        for (const t of [[0, 1, 2], [1, 3, 2]]) tri(t.map((k) => q[k]), steep && i * n > 4.2 && i * n < 8.6 ? '#a39d95' : hs[0] > G + 1 ? '#8fbc6b' : '#84b161', 0.96 + 0.08 * dice(i + t[0], j))
+        const steep = Math.max(...hs) - Math.min(...hs) > 0.42, abroad = !own(i * n + n / 2, -j * n - n / 2)
+        for (const t of [[0, 1, 2], [1, 3, 2]]) tri(t.map((k) => q[k]), abroad ? '#b7c0a2' : steep && i * n > 4.2 && i * n < 8.6 ? '#a39d95' : hs[0] > G + 1 ? '#8fbc6b' : '#84b161', 0.96 + 0.08 * dice(i + t[0], j))
       }
       for (let i = 0; i < 90; i++) { const [a, b] = [i, i + 1].map((k) => { const w = (k / 90) * (Math.PI / 2), x = Math.sin(w) * R, z = -Math.cos(w) * R; return [x, z, G - 0.03 + shelf(x, z) * 1.02] }); tri([[a[0], 0, a[1]], [b[0], 0, b[1]], [a[0], a[2], a[1]]], '#8a6248', 1); tri([[b[0], 0, b[1]], [b[0], b[2], b[1]], [a[0], a[2], a[1]]], '#8a6248', 1) }
       const m = kit.mesh(root, kit.colored(pos, col), '#ffffff'); m.name = 'shelf'
@@ -118,18 +136,26 @@ export default defineScene(place, {
 
     // ---------- water on land ----------
     const river = kit.water('#2a7fa8', '#86cfdf'), calm = kit.water('#2f86ad', '#9bdcea')
-    const upper: P2[] = [[5.75, -8.72], [5.6, -10.6], [6.4, -13.5], [6.6, -17], [7.8, -21], [8.5, -24.5]]
+    const upper: P2[] = [[5.75, -8.72], [5.6, -10.6], [6.4, -13.5], [6.6, -17], [7.8, -21], [8.5, -24.5], [9.3, -27.8]]
     drape('#b7a88c', upper, 1.75, 0.03, (x, z) => Math.max(up(x, z), G + SHELF)); drape(river, upper, 1.4, 0.05, (x, z) => Math.max(up(x, z), G + SHELF))
     kit.area(root, calm, [[-10.2, -16.6], [-8.4, -17.6], [-6.8, -16.6], [-7.2, -15.2], [-8.6, -13.8], [-10.2, -14.2], [-9.4, -15.4]], { y: G - 0.02, h: 0.05 }) // Vansjø
     kit.path(root, calm, [[-10, -16.2], [-11.4, -16.9], [-13.6, -17.2]], 0.42, { y: G + 0.035 }) // Mosseelva
     const tista: P2[] = [[24.2, 7.4], [22.4, 7.2], [20.2, 7.2], [18.2, 7.7], [16.6, 8.2], [15.6, 8.5], [15.25, 8.85], [15.22, 9.2]]
     kit.path(root, river, tista, 0.72, { y: G + 0.035 })
 
+    // The Halden Canal: a string of long lakes in the forest along the border, and the stream that brings their water down to Halden.
+    const lakeLow: P2[] = [[16.5, -10.7], [17.3, -10.7], [18, -9.7], [18.5, -8.6], [18.2, -7.6], [18.7, -6.9], [18.1, -6.5], [17.2, -7], [16.8, -8], [16.1, -8.8], [16.1, -9.8]], lakeHigh: P2[] = [[16.5, -13.4], [17.3, -13.4], [17.9, -14.5], [17.5, -15.6], [17.8, -16.6], [17.1, -18], [16.3, -17.8], [16.4, -16.4], [15.8, -15.4], [16.1, -14.2]]
+    kit.area(root, '#b7a88c', wider(lakeLow, 0.13), { y: G + SHELF - 0.1, h: 0.105 }); kit.area(root, calm, lakeLow, { y: G + SHELF - 0.1, h: 0.13 })
+    kit.area(root, '#b7a88c', wider(lakeHigh, 0.13), { y: G + SHELF + LOCK.up - 0.1, h: 0.105 }); kit.area(root, calm, lakeHigh, { y: G + SHELF + LOCK.up - 0.1, h: 0.13 })
+    const outlet: P2[] = [[18.72, -6.8], [20.2, -6.2], [22.4, -4.6], [23.9, -2.4], [24.2, -0.6]]; drape(river, outlet, 0.3, 0.045)
+    kit.area(root, calm, [[23.7, -0.9], [24.7, -0.9], [25, 0.4], [24.6, 1.5], [23.9, 1.2], [23.6, 0.2]], { y: G - 0.02, h: 0.05 }); drape(river, [[24.6, 1.2], [25.1, 3], [25, 5], [24.6, 6.6], [24, 7.4]], 0.34, 0.045)
+    for (const line of BORDER) { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.round(c.getLength() / 0.6), v = (k: number): P3 => { const p = c.getPointAt(k), dry = LANDS.some((o) => inside(o, p.x, p.z)); return [p.x, (dry ? up(p.x, p.z) : 0) + 0.06, p.z] }; for (let i = 0; i < n; i++) if (Math.hypot(v(i / n)[0], v(i / n)[2]) < R - 0.6) kit.rod(root, '#fff3d6', v(i / n), v((i + 0.55) / n), 0.035) }
+
     // ---------- roads ----------
     const asphalt = '#6d6a70', bridges: [x: number, from: number, to: number][] = [[10.6, 9.5, 14.9], [13.2, 9.6, 14.8]], DECK = 1.5
     const roadY = (x: number, z: number) => { const b = bridges.find(([a, f, t]) => Math.abs(a - x) < 0.6 && z > f && z < t); return b ? DECK : up(x, z) }
-    const E6 = drape(asphalt, [[-11.4, -23.2], [-11.7, -19], [-11.3, -14.4], [-9.4, -12.2], [-5.6, -11], [-1.8, -10.2], [-0.2, -8.6], [0.9, -6.4], [2.4, -3.4], [5.2, -1], [8.6, 0.7], [10.4, 3], [10.8, 6], [10.6, 9], [10.6, 12], [10.6, 15], [10.9, 18.5], [11.6, 23.2]], 0.52, 0.06, roadY)
-    drape('#f3ead2', [[-11.4, -23.2], [-11.7, -19], [-11.3, -14.4], [-9.4, -12.2], [-5.6, -11], [-1.8, -10.2], [-0.2, -8.6], [0.9, -6.4], [2.4, -3.4], [5.2, -1], [8.6, 0.7], [10.4, 3], [10.8, 6], [10.6, 9], [10.6, 12], [10.6, 15], [10.9, 18.5], [11.6, 23.2]], 0.03, 0.075, roadY)
+    const E6 = drape(asphalt, [[-10.9, -27.2], [-11.4, -23.2], [-11.7, -19], [-11.3, -14.4], [-9.4, -12.2], [-5.6, -11], [-1.8, -10.2], [-0.2, -8.6], [0.9, -6.4], [2.4, -3.4], [5.2, -1], [8.6, 0.7], [10.4, 3], [10.8, 6], [10.6, 9], [10.6, 12], [10.6, 15], [10.9, 18.5], [11.6, 23.2], [12.4, 26.5]], 0.52, 0.06, roadY)
+    drape('#f3ead2', [[-10.9, -27.2], [-11.4, -23.2], [-11.7, -19], [-11.3, -14.4], [-9.4, -12.2], [-5.6, -11], [-1.8, -10.2], [-0.2, -8.6], [0.9, -6.4], [2.4, -3.4], [5.2, -1], [8.6, 0.7], [10.4, 3], [10.8, 6], [10.6, 9], [10.6, 12], [10.6, 15], [10.9, 18.5], [11.6, 23.2], [12.4, 26.5]], 0.03, 0.075, roadY)
     kit.box(root, '#b9b2a6', 0.62, 0.12, 2.9, 0.75, G - 0.09, -6.7).rotation.y = 0.45; for (const z of [-7.1, -6.3]) kit.box(root, '#a39d95', 0.3, 0.32, 0.2, 0.75 - (z + 6.7) * -0.45, -0.05, z)
     const OLDROAD = drape(asphalt, [[10.9, 5.4], [12.2, 7.9], [13.2, 9.6], [13.2, 12.2], [13.2, 14.8], [12.8, 17], [11.2, 18.6]], 0.36, 0.055, roadY)
     drape(asphalt, [[10.6, 3.9], [12, 4], [13.8, 4.15], [15.4, 4.75], [16.4, 5.6], [16.9, 6.6]], 0.32) // to Halden
@@ -144,25 +170,31 @@ export default defineScene(place, {
     for (const [x, z, turn] of [[-4.45, 15.75, 3.4], [-1.35, 15.6, 0.75]]) { const g = kit.group(root, x, G, z); g.rotation.y = turn; kit.ball(g, '#a89a86', 0.42, 0, 0, -0.12, 0.4, 0.36); kit.cut(g, '#d8d2c6', [[-0.26, 0], [-0.26, 0.16], [-0.15, 0.3], [0.15, 0.3], [0.26, 0.16], [0.26, 0]], 0.12, 0, 0, 0.2); kit.cut(g, '#26222c', [[-0.19, 0], [-0.19, 0.14], [-0.1, 0.23], [0.1, 0.23], [0.19, 0.14], [0.19, 0]], 0.12, 0, 0, 0.21) }
     drape(asphalt, [[-1.2, 15.9], [-0.4, 16.7], [0.9, 16.4], [1.7, 15.8]], 0.24)
 
+    // The road through the farming country in the north, from the bridge at Askim to Mysen, Ørje and Sweden.
+    const E18 = drape(asphalt, [[3.6, -29], [5.2, -26.4], [7.3, -23.6], [9.6, -20.6], [12, -17.6], [14, -14.6], [15.2, -12.2], [16.9, -10.95], [18.6, -11.6], [20.6, -12.3], [22.6, -12.4], [25.9, -13.4]], 0.34, 0.075); kit.box(root, '#b9b2a6', 0.5, 0.1, 1.3, 16.95, G + SHELF - 0.02, -10.95).rotation.y = Math.PI / 2
+
     // ---------- fields and farms ----------
     const wheat = '#e3c667', rape = '#eedb52', plough = '#b08b66', hay = '#b6cf74'
     const field = (c: string, x: number, z: number, w: number, d: number, turn = 0) => { const s = Math.sin(turn), k = Math.cos(turn); kit.area(root, c, ([[-w, -d], [w, -d], [w, d], [-w, d]] as P2[]).map(([a, b]) => [x + a * k + b * s, z - a * s + b * k]), { y: G - 0.02, h: 0.045, soft: false }) }
     for (const [c, x, z, w, d, t] of [[wheat, -9.6, -10, 1, 0.7, 0.5], [hay, -7.6, -9.4, 0.9, 0.7, 0.3], [wheat, -5.8, -9.4, 0.8, 0.6, 0.2], [plough, -5.2, -7.6, 1, 0.6, 0.6], [rape, -7.4, -7.5, 0.9, 0.6, 0.5], [wheat, -3.4, -8.6, 0.9, 0.7, 0.4], [hay, -12, -12.4, 0.5, 1.1, 0.1],
       [wheat, 0.4, -2.4, 1, 0.8, 0.5], [hay, 2.3, -0.8, 0.9, 0.7, 0.6], [plough, 4.6, -3.6, 0.9, 0.7, 0.4], [wheat, 6.6, -3.9, 0.9, 0.8, 0.4], [rape, 7.6, -1.9, 0.8, 0.6, 0.5], [hay, -1.6, 2.2, 0.8, 0.8, 0.1], [wheat, 3.6, 2.6, 0.5, 0.9, 0], [wheat, 11, 0.9, 0.7, 0.5, 0.7], [hay, 14.8, 3.4, 0.9, 0.6, 0.2], [plough, 17, 4.4, 0.8, 0.5, 0.1]] as [string, number, number, number, number, number][]) field(c, x, z, w, d, t)
+    // Mysen, Askim and Trøgstad: some of the best soil in the country.
+    const acre = (c: string, x: number, z: number, w: number, d: number, turn: number) => { const g = kit.group(root, x, G + SHELF - 0.02, z); g.rotation.y = turn; kit.box(g, c, w, 0.05, d); for (let i = 0; i < Math.floor(w / 0.3); i++) kit.box(g, c === wheat ? '#cfb055' : c === plough ? '#9d794e' : '#9fc060', 0.07, 0.065, d * 0.95, -w / 2 + 0.2 + i * 0.3, 0, 0) }
+    const acres = [[wheat, 10.2, -17.7, 1.6, 1.2, 0.8], [hay, 11.6, -20.2, 1.5, 1.1, 0.8], [plough, 9.2, -15.6, 1.5, 1.1, 0.5], [wheat, 11, -14.6, 1.6, 1.2, 0.7], [hay, 12.6, -13, 1.2, 1.1, 0.9], [wheat, 13.9, -17.9, 1.3, 1, 0.8]] as [string, number, number, number, number, number][]; for (const a of acres) acre(...a)
     const farm = (x: number, z: number, turn: number) => { const g = kit.group(root, x, up(x, z), z); g.rotation.y = turn; kit.house(g, barn, 0, 0, { w: 0.6, d: 1, h: 0.42, roof: slate, chimney: false }); kit.house(g, white, 0.85, 0.2, { w: 0.5, d: 0.62, h: 0.4, roof: tile }); kit.disk(g, '#cfd6d8', 0.13, 0.62, -0.5, 0, -0.3) }
-    const farms: P2[] = [[-8.6, -8.5], [-4.6, -9.1], [-6.3, -8.6], [1.6, -1.7], [5.9, -2.8], [16, 3], [11.9, -3.2], [15.5, -8], [11, -11.5]]
+    const farms: P2[] = [[-8.6, -8.5], [-4.6, -9.1], [-6.3, -8.6], [1.6, -1.7], [5.9, -2.8], [16, 3], [11.9, -3.2], [13.4, -8.4], [11, -11.5], [9, -18.4], [13.2, -20.4]]
     farms.forEach(([x, z], i) => farm(x, z, dice(i, 3) * 3))
 
     // ---------- homes and forest ----------
-    const busy: [number, number, number][] = [[-3.9, 1.8, 2.9], [-0.3, -3, 2], [6, 1.5, 1.8], [12.8, 6.5, 1.6], [18.9, 11.4, 2.7], [21.9, 5.2, 2.3], [2.6, -8.7, 1.9], [-12.4, -18.4, 1.4], [-12.7, -15.6, 1.4], [18.6, 15.6, 1.7], [-9, -2.2, 2.6], [3, -12.4, 2.4], [16.8, 7.4, 2.4], [13.2, 9, 1.3], [10.6, 9, 1.3], [13.2, 15, 1.3], [10.6, 15, 1.3], [7.6, -7.4, 1], [-8.6, -15.6, 2.2], [1.6, 16, 1], [-1.1, 3.6, 0.9], [7.7, 1.3, 0.6], ...farms.map(([x, z]): [number, number, number] => [x, z, 1.2])]
-    const lines = [E6, OLDROAD, R110].map((c) => c.getSpacedPoints(90)).flat(), wet = [...upper, [6.1, -12], [6.5, -15.4], [7.2, -19.2], [8.2, -23], ...tista, [23.3, 7.3], [21.3, 7.2], [19.2, 7.4], [17.4, 8], [15.8, 8.4]] as P2[]
-    const land = (x: number, z: number, d = 0.4) => Math.hypot(x, z) < R - 0.4 && LANDS.some((o) => [[-d, 0], [d, 0], [0, -d], [0, d]].every(([a, b]) => inside(o, x + a, z + b)))
+    const busy: [number, number, number][] = [[-3.9, 1.8, 2.9], [-0.3, -3, 2], [6, 1.5, 1.8], [12.8, 6.5, 1.6], [18.9, 11.4, 2.7], [21.9, 5.2, 2.3], [2.6, -8.7, 1.9], [-12.4, -18.4, 1.4], [-12.7, -15.6, 1.4], [18.6, 15.6, 1.7], [-9, -2.2, 2.6], [3, -12.4, 2.4], [16.8, 7.4, 2.4], [13.2, 9, 1.3], [10.6, 9, 1.3], [13.2, 15, 1.3], [10.6, 15, 1.3], [7.6, -7.4, 1], [-8.6, -15.6, 2.2], [1.6, 16, 1], [-1.1, 3.6, 0.9], [7.7, 1.3, 0.6], [16.9, -12.1, 1.1], [16.8, -13.2, 1], [16.9, -9.6, 1.5], [17.9, -7.5, 1.3], [16.9, -14.6, 1.3], [17, -16.8, 1.3], [24.3, 0.2, 1.1], [21, -5.6, 0.5], [22.4, -4.6, 0.5], [23.6, -3, 0.5], ...acres.map(([, x, z]): [number, number, number] => [x, z, 1.05]), ...farms.map(([x, z]): [number, number, number] => [x, z, 1.2])]
+    const lines = [E6, OLDROAD, R110, E18].map((c) => c.getSpacedPoints(90)).flat(), wet = [...upper, [6.1, -12], [6.5, -15.4], [7.2, -19.2], [8.2, -23], ...tista, [23.3, 7.3], [21.3, 7.2], [19.2, 7.4], [17.4, 8], [15.8, 8.4]] as P2[]
+    const land = (x: number, z: number, d = 0.4) => Math.hypot(x, z) < 25.6 && (own(x, z) || (z > 11 && x < 20)) && LANDS.some((o) => [[-d, 0], [d, 0], [0, -d], [0, d]].every(([a, b]) => inside(o, x + a, z + b)))
     const free = (x: number, z: number, d = 0) => !busy.some(([a, b, c]) => Math.hypot(a - x, b - z) < c + d) && !lines.some((p) => Math.hypot(p.x - x, p.z - z) < 0.45 + d) && !wet.some(([a, b]) => Math.hypot(a - x, b - z) < 1.35 + d)
     const homes: P2[] = [], home = (x: number, z: number, i: number, y = up(x, z) - 0.03, s = 1) => { homes.push([x, z]); kit.house(root, [white, '#f0d9a0', barn, '#fdf6e6', '#dfe6df', '#d98e62'][Math.floor(dice(i, 91) * 6)], x, z, { w: 0.52 * s, d: 0.62 * s, h: 0.4 * s, y, turn: dice(i, 17) * 3, pitch: 0.58, roof: dice(i, 5) > 0.45 ? tile : slate }) }
     /** Scatters houses over a neighbourhood, on dry land and off the roads. */
     const village = (x: number, z: number, r: number, n: number, seed: number, gap = 0.72) => { for (let i = 0, made = 0; i < n * 9 && made < n; i++) { const a = dice(i, seed) * TAU, d = Math.sqrt(dice(i, seed + 4)) * r, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d; if (land(u, v, 0.4) && !homes.some(([p, q]) => Math.hypot(p - u, q - v) < gap) && !lines.some((p) => Math.hypot(p.x - u, p.z - v) < 0.6) && !wet.some(([p, q]) => Math.hypot(p - u, q - v) < 1.1) && free2(u, v)) { home(u, v, i + seed * 40); made++ } } }
     const free2 = (x: number, z: number) => !keep.some(([a, b, c]) => Math.hypot(a - x, b - z) < c)
-    const keep: [number, number, number][] = [[-3.9, 1.8, 3], [-0.3, -3, 1.95], [6, 1.5, 2], [12.8, 6.5, 1.8], [18.9, 11.4, 2.6], [21.9, 5.2, 2.2], [2.6, -8.7, 2], [-12.4, -18.4, 1.5], [-12.7, -15.4, 1.3], [18.6, 15.6, 1.8], [-8.6, -15.6, 2.4], [-7.6, -2.2, 1.6], [-4.6, -2.8, 2.5], [2.9, -12.3, 1.9], [-12.6, -13.6, 1.25], [-14, -14, 0.6], [1.7, 16.2, 0.4], [-8.4, 1, 0.7], [-0.95, 18, 0.5], [16.4, 8.4, 0.5]]
+    const keep: [number, number, number][] = [[-3.9, 1.8, 3], [-0.3, -3, 1.95], [6, 1.5, 2], [12.8, 6.5, 1.8], [18.9, 11.4, 2.6], [21.9, 5.2, 2.2], [2.6, -8.7, 2], [-12.4, -18.4, 1.5], [-12.7, -15.4, 1.3], [18.6, 15.6, 1.8], [-8.6, -15.6, 2.4], [-7.6, -2.2, 1.6], [-4.6, -2.8, 2.5], [2.9, -12.3, 1.9], [-12.6, -13.6, 1.25], [-14, -14, 0.6], [1.7, 16.2, 0.4], [-8.4, 1, 0.7], [-0.95, 18, 0.5], [16.4, 8.4, 0.5], [16.9, -12.1, 1.2], [11.4, -16.1, 0.85], ...acres.map(([, x, z]): [number, number, number] => [x, z, 1.1]), ...farms.map(([x, z]): [number, number, number] => [x, z, 0.9])]
 
     // Fredrikstad west of the river: the newer, bigger half.
     ;[[-9.2, -2.2, 0.9, 0.9, 0.8, '#d8937a'], [-8.2, -2.3, 0.8, 1.15, 0.8, '#efe6d2'], [-7.75, -1.2, 0.9, 0.8, 0.7, '#e8c79a'], [-8.75, -1.15, 0.7, 0.7, 0.8, '#c9d1c8'], [-7.3, -3.2, 0.8, 1.6, 0.7, '#e9eef0'], [-8.2, -0.25, 0.7, 0.55, 0.6, '#f0d9a0'], [-7.6, -2.3, 0.35, 0.7, 0.6, '#b9533b']].forEach(([x, z, w, h, d, c]) => kit.block(root, c as string, w as number, h as number, d as number, x as number, z as number, { y: G - 0.02, turn: 0.78 }))
@@ -173,6 +205,9 @@ export default defineScene(place, {
     { const g = kit.group(root, 3.05, G + SHELF - 0.02, -12.6); kit.house(g, '#b9b2a6', 0, -0.1, { w: 0.42, d: 0.6, h: 0.4, roof: slate, pitch: 0.9, chimney: false }); kit.box(g, '#b9b2a6', 0.26, 0.85, 0.26, 0, 0, 0.25); kit.cone(g, '#5f9a86', 0.2, 0.6, 0, 0.85, 0.25, 4).rotation.y = Math.PI / 4 }
     village(2.4, -14.6, 2.6, 18, 21); village(8.6, -9, 1.7, 9, 22); village(9.6, -5.4, 1.3, 5, 24)
     { const g = kit.group(root, 7.75, up(7.75, -7.35), -7.2); g.rotation.y = -0.7; kit.house(g, white, 0, 0, { w: 0.5, d: 1.15, h: 0.45, roof: tile, pitch: 0.7, turn: Math.PI / 2, floors: 2 }); kit.box(g, white, 0.3, 0.62, 0.55, 0, 0, 0.1) } // Hafslund manor
+    // Mysen, with its church, and the village by the locks at Ørje.
+    village(12.6, -15.7, 1.2, 8, 51, 0.66); village(15.1, -10.6, 1, 4, 52, 0.66); village(18.7, -12.6, 0.8, 2, 53, 0.66)
+    { homes.push([11.5, -16.2]); const g = kit.group(root, 11.4, up(11.4, -16.1) - 0.02, -16.1); g.rotation.y = 0.6; kit.house(g, white, 0, -0.3, { w: 0.42, d: 0.7, h: 0.4, roof: slate, pitch: 0.8, chimney: false, door: false }); kit.box(g, white, 0.26, 0.8, 0.26, 0, 0, 0.15); kit.cone(g, '#5f9a86', 0.2, 0.55, 0, 0.8, 0.15, 4).rotation.y = Math.PI / 4 }
     // Moss and the island Jeløya, with the canal between them.
     ;[[-12.1, -13.3, 0.6, 0.85, 0.7, '#d8937a'], [-12.15, -14.3, 0.6, 0.6, 0.7, '#e8c79a'], [-13.05, -13.9, 0.7, 0.7, 0.6, '#efe6d2'], [-13, -12.9, 0.7, 0.6, 0.7, '#c9d1c8']].forEach(([x, z, w, h, d, c]) => kit.block(root, c as string, w as number, h as number, d as number, x as number, z as number, { y: G - 0.02 }))
     village(-13, -11.2, 1.9, 9, 31); village(-12.5, -20.6, 1.3, 6, 32); village(-15.8, -17.6, 1.9, 13, 33)
@@ -188,7 +223,20 @@ export default defineScene(place, {
 
     const clear = (x: number, z: number) => !land(x, z, 0.35) || !free(x, z) || homes.some(([a, b]) => Math.hypot(a - x, b - z) < 0.7) || (Math.abs(shelf(x, z) - SHELF / 2) < SHELF * 0.42 && x < 9)
     const fields = (x: number, z: number) => [[-9.6, -10, 1.3], [-7.6, -9.4, 1.2], [-5.8, -9.4, 1.1], [-5.2, -7.6, 1.2], [-7.4, -7.5, 1.2], [-3.4, -8.6, 1.2], [0.4, -2.4, 1.3], [2.3, -0.8, 1.2], [4.6, -3.6, 1.2], [6.6, -3.9, 1.2], [7.6, -1.9, 1.1], [-1.6, 2.2, 1.2], [3.6, 2.6, 1.1], [11, 0.9, 1], [14.8, 3.4, 1.2], [17, 4.4, 1.1], [-12, -12.4, 1.2], [9.2, -3, 0.7], [-10.5, -9, 0.7], [13.4, 4.8, 0.6], [-9, -5.6, 0.7], [7.2, -9, 0.6], [1.6, -11.4, 0.6]].some(([a, b, r]) => Math.hypot(a - x, b - z) < r)
-    const woods = (x: number, z: number, r: number, n: number, seed: number, s = 0.8, kind: (p: T.Object3D, x: number, z: number, h: number, y: number) => unknown = kit.spruce) => kit.forest(root, x, z, r, n, { height: up, size: s, seed, kind, skip: (a, b) => clear(a, b) || fields(a, b) })
+    // Orienteering in the forest north of Halden: a tall girl with a map and a compass runs from flag to flag. Nobody counts her. The trees leave her room.
+    const RUN: P2[] = [[16.6, -0.75], [17.9, -0.8], [18.8, -1.5], [18.9, -2.7], [18, -3.6], [16.6, -3.9], [15.4, -3.3], [15, -2.1], [15.5, -1.1]], jog = new T.CatmullRomCurve3(RUN.map(([x, z]) => new T.Vector3(x, up(x, z), z)), true), steps = jog.getSpacedPoints(70)
+    { const girl = kit.person(root, 0, 0, 0, { coat: '#ff6fa0', trousers: '#2b2f3f', hair: '#c98a3f' }), tail = kit.live(girl.head, 0, 0.11, -0.085); girl.g.scale.set(0.72, 0.98, 0.72); girl.head.scale.set(1, 0.8, 1)
+      kit.ball(tail, '#c98a3f', 0.032, 0, -0.045, -0.03, 0.07); kit.ball(tail, '#2f8f8a', 0.022); kit.ring(girl.head, '#2f8f8a', 0.086, 0.011, 0, 0.1, -0.004).rotation.x = Math.PI / 2
+      // The map: white forest, yellow fields, a blue lake, and the course in purple. The compass sits on the other thumb.
+      const chart = kit.live(girl.armR, 0, -0.15, 0.03); kit.box(chart, '#ffffff', 0.17, 0.006, 0.2, -0.03, 0, 0.06); kit.box(chart, '#f5c04a', 0.07, 0.008, 0.08, -0.07, 0, 0.11); kit.box(chart, '#8fcf7a', 0.06, 0.008, 0.1, 0.01, 0, 0.02); kit.box(chart, '#4fa3d8', 0.05, 0.008, 0.04, 0, 0, 0.12); kit.rod(chart, '#b0308f', [-0.08, 0.01, 0], [0.02, 0.01, 0.07], 0.004); kit.rod(chart, '#b0308f', [0.02, 0.01, 0.07], [-0.05, 0.01, 0.13], 0.004)
+      const compass = kit.live(girl.armL, 0, -0.155, 0.04), needle = kit.live(compass, 0, 0.016, 0); kit.disk(compass, '#dff1f7', 0.036, 0.014, 0, 0, 0, 0.036, 14); kit.box(needle, '#e2352b', 0.009, 0.005, 0.03, 0, 0, 0.015); kit.box(needle, '#24304a', 0.009, 0.005, 0.03, 0, 0, -0.015)
+      const LEGS = 4, RUNS = 6.2, STOPS = 3, flag = (k: number) => { const v = jog.getPointAt(k), d = jog.getTangentAt(k), x = v.x + d.z * 0.2 + d.x * 0.1, z = v.z - d.x * 0.2 + d.z * 0.1, g = kit.group(root, x, up(x, z), z); kit.rod(g, '#8b939d', [0, 0, 0], [0, 0.3, 0], 0.008); for (const a of [0, 1, 2]) { const s = kit.group(g, 0, 0.15, 0); s.rotation.y = (a * TAU) / 3; kit.box(s, '#ffffff', 0.13, 0.13, 0.008, 0, 0, 0.037); kit.cut(s, '#ff7a1a', [[-0.065, 0], [0.065, 0], [0.065, 0.13]], 0.012, 0, 0, 0.037) } }
+      for (let i = 0; i < LEGS; i++) flag((i + 1) / LEGS - 0.0001)
+      every((t) => { const w = t / (RUNS + STOPS), n = Math.floor(w), u = (w - n) * (RUNS + STOPS), k = (((n % LEGS) + part(u, 0, RUNS)) / LEGS) % 1, v = jog.getPointAt(k), d = jog.getTangentAt(k), go = 1 - hold(u, RUNS - 0.15, RUNS + 0.1, RUNS + STOPS - 0.2, RUNS + STOPS), punch = hold(u, RUNS + 0.2, RUNS + 0.45, RUNS + 0.7, RUNS + 0.95), read = hold(u, RUNS + 0.9, RUNS + 1.2, RUNS + 2.3, RUNS + 2.7)
+        girl.g.position.set(v.x, up(v.x, v.z) + 0.04 * Math.abs(Math.sin(t * 8)) * go, v.z); girl.g.rotation.set(0.12 * go, Math.atan2(d.x, d.z) + 0.5 * read * Math.sin((u - RUNS) * 3), 0, 'YXZ')
+        girl.walk(t * 8, 0.95 * go); girl.armR.rotation.set(-1.25 - 0.15 * read + 0.15 * Math.sin(t * 8) * go, 0, -0.35 * read); girl.armL.rotation.set(girl.armL.rotation.x * go - 0.5 * go - 1.4 * read - 1.1 * punch, 0, 0.35 * read - 0.5 * punch); chart.rotation.x = 1.25; compass.rotation.x = 1.25 * (1 - go) + 0.5 * go
+        girl.head.rotation.x = 0.5 * read; needle.rotation.y = -girl.g.rotation.y + 0.3 * Math.sin(t * 7) * (go + 0.2); tail.rotation.set(-0.35 + 0.35 * Math.sin(t * 16) * go, 0, 0.5 * Math.sin(t * 8) * go) }) }
+    const woods = (x: number, z: number, r: number, n: number, seed: number, s = 0.8, kind: (p: T.Object3D, x: number, z: number, h: number, y: number) => unknown = kit.spruce) => kit.forest(root, x, z, r, n, { height: up, size: s, seed, kind, skip: (a, b) => clear(a, b) || fields(a, b) || steps.some((v) => Math.hypot(v.x - a, v.z - b) < 0.3) })
     woods(-3, -17.5, 6.5, 150, 1, 0.85); woods(-10.6, -7, 2.7, 34, 2); woods(18.5, -1, 6.5, 150, 3, 0.85); woods(15, -11, 8, 190, 4, 0.85); woods(-8.5, -20.5, 3.5, 40, 5); woods(1.2, 4.4, 3, 40, 6); woods(9.6, 20, 5.5, 90, 7); woods(14, 18, 3.5, 34, 8); woods(22, 9.5, 3.4, 34, 9); woods(21, 13, 4, 26, 10); woods(11.8, -2, 3, 34, 11); woods(-16, -17.5, 2.4, 18, 12); woods(-7.9, 6.4, 1.9, 24, 13); woods(-12.4, -3.8, 2.6, 24, 14); woods(0.3, 14.8, 1.8, 26, 15, 0.65); woods(-8.7, 12, 1.6, 16, 16, 0.65); woods(-4.4, 15.9, 1, 5, 17, 0.6); woods(8.6, -19, 3, 24, 18); woods(3, 6.4, 1.5, 12, 19, 0.7); woods(9, 7.4, 1.2, 8, 20)
     woods(-16.1, -2.1, 2, 16, 21, 0.7); woods(-1, 0, 3.5, 12, 31, 0.75, kit.tree); woods(4, -1, 3.5, 14, 32, 0.75, kit.tree); woods(-6, -8, 4.5, 18, 33, 0.75, kit.tree); woods(-10, -2, 3, 12, 34, 0.75, kit.tree); woods(16.5, 6, 2.6, 10, 35, 0.7, kit.tree); woods(2.5, -13, 3, 9, 36, 0.7, kit.tree)
     // Bare rock and open sea outside the islands.
@@ -554,180 +602,10 @@ export default defineScene(place, {
       focus: 0.12, look: [0, 0.7, 0], photo: 5,
     })
 
-    // ---------- a radar in the grass ----------
-    const dig = kit.live(root, 12.7, G, 6.4)
-    kit.area(dig, '#c9b36c', [[-1.25, -0.8], [1.25, -0.8], [1.25, 0.95], [-1.25, 0.95]], { soft: false, y: -0.02, h: 0.05 }); for (let i = 0; i < 7; i++) kit.box(dig, '#b59f5c', 2.4, 0.012, 0.03, 0, 0.03, -0.68 + i * 0.25)
-    { const g = kit.group(dig, 1, 0, -1.3); kit.lathe(g, '#7fae5f', [[0.62, 0], [0.5, 0.25], [0.24, 0.42], [0, 0.45]], 0, 0, 0, 16); kit.tree(g, 0.05, 0, 0.45, 0.42) } // Jellhaugen, the mound that everybody could see
-    const ghost = kit.live(dig, 0, 0.05, 0.05), glowing = kit.lit('#7dffd0'), frame: T.Object3D[] = []
-    const shipLine = (p: T.Object3D, y: number, k: number) => { for (const s of [-1, 1]) kit.tube(p, glowing, Array.from({ length: 9 }, (_, i): P3 => { const u = -1 + i / 4; return [u * k, y + 0.28 * Math.abs(u) ** 3 * (y > 0.02 ? 1 : 0), s * 0.36 * (1 - Math.abs(u) ** 2.4) * (y > 0.02 ? 1 : 0.8)] }), 0.02) }
-    for (let i = 0; i < 6; i++) { const g = kit.live(ghost, 0, 0, 0), x = -0.75 + i * 0.3; kit.rod(g, glowing, [x, 0.005, -0.3 * (1 - Math.abs(x) ** 2.4)], [x, 0.005, 0.3 * (1 - Math.abs(x) ** 2.4)], 0.016); frame.push(g) }
-    const outlineG = kit.live(ghost); shipLine(outlineG, 0.005, 0.95); kit.rod(outlineG, glowing, [-0.95, 0.005, 0], [0.95, 0.005, 0], 0.02)
-    const spirit = kit.live(dig, 0, 0, 0); shipLine(spirit, 0.22, 1.05); shipLine(spirit, 0.12, 0.98); for (const s of [-1, 1]) kit.tube(spirit, glowing, [[s * 1.02, 0.42, 0], [s * 1.16, 0.7, 0], [s * 1.08, 0.88, 0], [s * 0.98, 0.8, 0]], 0.025); for (let i = 0; i < 5; i++) { const x = -0.6 + i * 0.3, w = 0.36 * (1 - Math.abs(x) ** 2.4); kit.tube(spirit, glowing, [[x, 0.24, -w], [x, 0.03, 0], [x, 0.24, w]], 0.016) } kit.rod(spirit, glowing, [0, 0.05, 0], [0, 1.15, 0], 0.022); kit.box(spirit, kit.glass('#7dffd0', 0.35), 0.03, 0.62, 0.9, 0.04, 0.45, 0); spirit.children[spirit.children.length - 1].rotation.y = 0.5
-    const quad = kit.live(dig), wheels: [number, number][] = [[-0.12, -0.1], [0.12, -0.1], [-0.12, 0.1], [0.12, 0.1]]
-    kit.box(quad, '#d8573c', 0.3, 0.09, 0.14, 0, 0.09, 0); for (const [x, z] of wheels) { const w = kit.disk(quad, '#22202b', 0.07, 0.05, x, 0.07, z - 0.025, 0.07, 10); w.rotation.x = Math.PI / 2 } kit.rod(quad, '#33394a', [0.1, 0.16, -0.08], [0.1, 0.24, 0.08], 0.014); kit.box(quad, '#ffd23f', 0.14, 0.08, 0.36, 0.34, 0.03, 0)
-    { const m = doll(quad, '#ffb03a', { hat: '#ffffff' }, -0.05, 0, Math.PI / 2); m.position.y = 0.1; m.scale.setScalar(0.72) }
-    const lanes: P2[] = [[-1.05, -0.6], [1.0, -0.6], [1.05, -0.2], [-1, -0.2], [-1.05, 0.2], [1, 0.2], [1.05, 0.6], [-1.05, 0.75]], sweep = curve(lanes.map(([x, z]): P3 => [x, 0.03, z]))
-    secret('radar', dig, {
-      seconds: 11,
-      cues: [
-        [0.2, () => sound.glide(90, 130, { dur: 4.6, type: 'sawtooth', vol: 0.035 })], ...[0.8, 1.5, 2.1, 2.6, 3, 3.4, 3.8, 4.2, 4.6].map((s, i): [number, () => void] => [s, () => sound.note(i > 2 ? 88 : 76, { voice: 'glass', dur: 0.12, vol: 0.09 })]),
-        [5.4, () => sound.tune('50:1 57:1 62:2', { voice: 'organ', bpm: 100, vol: 0.12 })], [8.4, () => sound.hiss({ from: 700, to: 250, dur: 1.4, vol: 0.08 })],
-      ],
-      play(t) {
-        const k = ramp(t, 0.2, 5.2) - (t > 9.6 ? 1 : 0), u = Math.max(0.001, Math.min(0.999, k))
-        sail(quad, sweep, u); size(quad, t > 9 && t < 9.6 ? 1 - part(t, 9, 9.5) : t >= 9.6 ? pop(part(t, 9.7, 10.3)) : 1)
-        const fade = 1 - ramp(t, 9, 9.8)
-        frame.forEach((g, i) => { const v = ramp(t, 1.6 + i * 0.4, 2.1 + i * 0.4) * fade; g.visible = v > 0.02; g.scale.z = Math.max(0.01, v) })
-        const o = ramp(t, 3.4, 5) * fade; outlineG.visible = o > 0.02; outlineG.scale.set(Math.max(0.01, o), 1, Math.max(0.01, o))
-        const s = ramp(t, 5.2, 6.4) * (1 - ramp(t, 8.4, 9.4)); size(spirit, s); spirit.position.set(0.05 * Math.sin(t * 1.3), 0.12 + 0.4 * s + 0.05 * Math.sin(t * 2.4), 0.05); spirit.rotation.set(0.07 * Math.sin(t * 1.9), 0, 0.06 * Math.sin(t * 2.4 + 1))
-      },
-      focus: 0.12, look: [0, 0.6, 0], photo: 7,
-    })
-
-    // ---------- the first raincoat ----------
-    const wharf = kit.live(root, -13.3, G, -15.3)
-    wharf.rotation.y = -0.35
-    kit.area(root, '#c9c2b6', [[-14, -16.1], [-12.5, -16], [-12.5, -14.8], [-13.9, -14.7]], { soft: false, y: 0.05, h: G - 0.03 })
-    kit.house(wharf, '#b8402f', 0.95, -0.1, { w: 0.6, d: 0.75, h: 0.5, roof: slate, chimney: false }); kit.sign(wharf, 'OILSKINS', 0.15, 0.95, 0.42, 0.4)
-    for (const x of [0.62, 1.3]) kit.rod(wharf, wood, [x - 0.35, 0, 0.75], [x - 0.35, 0.62, 0.75], 0.02); kit.rod(wharf, wood, [0.22, 0.6, 0.75], [1, 0.6, 0.75], 0.014)
-    const coat = (p: T.Object3D, c: string) => { const g = kit.live(p); kit.lathe(g, c, [[0, 0], [0.13, 0], [0.12, 0.1], [0.085, 0.2], [0, 0.23]], 0, 0, 0, 10); for (const s of [-1, 1]) kit.rod(g, c, [s * 0.08, 0.19, 0], [s * 0.15, 0.05, 0.01], 0.032); return g }
-    const drying = [0, 1].map((i) => { const g = coat(wharf, '#f4bd2a'); g.position.set(0.45 + i * 0.34, 0.34, 0.75); return g }) // hung out to dry between coats of oil
-    const captain = kit.person(wharf, -0.15, 0, 0.35, { coat: '#3f5e86', trousers: '#33394a', hair: '#8a5a3a', size: 1.35 }); kit.ball(captain.head, '#8a5a3a', 0.075, 0, 0.01, 0.045, 0.05, 0.05)
-    const oilskin = coat(captain.g, '#f4bd2a'); oilskin.position.y = 0.1; const hood = kit.live(captain.head, 0, 0.115, 0); kit.disk(hood, '#f4bd2a', 0.15, 0.02, 0, 0, -0.03, 0.13, 12); kit.ball(hood, '#f4bd2a', 0.095, 0, 0.02, -0.01, 0.075)
-    const maren = kit.person(wharf, 0.62, 0, 0.42, { coat: '#7a4d8c', hair: '#c9a14f', size: 1.3 }); kit.lathe(maren.g, '#5b3a6b', [[0, 0], [0.15, 0], [0.1, 0.2], [0, 0.22]], 0, 0, 0, 10); kit.box(maren.g, '#fffdf6', 0.12, 0.22, 0.02, 0, 0.03, 0.12)
-    const brush = kit.live(maren.armR, 0.03, -0.15, 0); kit.rod(brush, wood, [0, 0, 0], [0, 0, 0.2], 0.014); kit.box(brush, '#e2b04a', 0.05, 0.08, 0.08, 0, -0.04, 0.22); kit.disk(wharf, '#8fa3ad', 0.08, 0.14, 0.42, 0, 0.6, 0.1, 12); kit.disk(wharf, '#e2b04a', 0.085, 0.01, 0.42, 0.13, 0.6, 0.085, 12)
-    const shower = kit.cloud(wharf, -0.15, 1.75, 0.35, 0.75, '#8b95a5'), rain = Array.from({ length: 14 }, (_, i) => { const g = kit.live(wharf); kit.rod(g, '#bfe4f2', [0, 0, 0], [0, 0.14, 0], 0.013); return g })
-    secret('raincoat', wharf, {
-      seconds: 11,
-      cues: [
-        [0.5, () => sound.hiss({ from: 2600, to: 2200, dur: 2.6, vol: 0.09 })], [1.6, () => sound.glide(420, 240, { dur: 0.4, type: 'triangle' })], [2.9, () => splash(spot(captain.g, 0, 0.3, 0), 22)],
-        ...[3.8, 4.3, 4.8].map((s, i): [number, () => void] => [s, () => sound.note(64 + i * 3, { voice: 'wood', dur: 0.15 })]), [5.6, () => sound.tune('67:.5 72:.5 76', { voice: 'glass', bpm: 190 })],
-        [6.4, () => sound.hiss({ from: 3000, to: 2600, dur: 3, vol: 0.1 })], ...[7, 7.5, 8, 8.5].map((s): [number, () => void] => [s, () => sound.note(91, { voice: 'wood', dur: 0.06, vol: 0.1 })]), [8.8, () => sound.tune('60:.5 64:.5 67:.5 72', { voice: 'brass', bpm: 200 })],
-      ],
-      play(t) {
-        const wet1 = hold(t, 0.4, 0.7, 2.7, 3), wet2 = hold(t, 6.2, 6.5, 9, 9.4), on = hold(t, 5.3, 5.6, 9.8, 10.2)
-        size(shower, 0.75 * (hold(t, 0.1, 0.5, 2.9, 3.4) + hold(t, 5.9, 6.3, 9.2, 9.8)))
-        rain.forEach((g, i) => { const k = (t * 1.9 + dice(i, 3)) % 1, a = dice(i, 5) * TAU, r = 0.36 * Math.sqrt(dice(i, 6)), hit = wet2 > 0.1 && r < 0.2 && k > 0.62; g.visible = wet1 + wet2 > 0.1; g.position.set(-0.15 + Math.cos(a) * r * (hit ? 1 + (k - 0.62) * 5 : 1), hit ? 0.72 + 0.3 * hop(k, 0.62, 1) : 1.6 - 1.5 * k, 0.35 + Math.sin(a) * r * (hit ? 1 + (k - 0.62) * 5 : 1)); g.rotation.z = hit ? 1.2 * Math.cos(a) : 0 })
-        size(oilskin, on); size(hood, on)
-        const sad = hold(t, 0.7, 1.2, 2.6, 2.9); captain.head.rotation.x = 0.45 * sad; captain.armL.rotation.z = -0.4 * sad; captain.armR.rotation.z = 0.4 * sad + 2.6 * hold(t, 8.7, 9, 9.7, 10); captain.g.rotation.y = 0.5 * Math.sin(t * 26) * hold(t, 2.9, 3, 3.4, 3.5) + 0.6 * hold(t, 3.6, 3.9, 5, 5.3); captain.g.position.y = 0.12 * Math.abs(Math.sin(t * 7)) * hold(t, 7, 7.2, 8.6, 8.8)
-        drying[0].position.set(lerp(0.45, 0.2, hold(t, 5, 5.3, 10.2, 10.6)), 0.34, 0.75); size(drying[0], 1 - on)
-        const paintIt = hold(t, 3.6, 3.9, 5, 5.3); maren.g.rotation.y = -0.3 + 0.1 * Math.sin(t * 9) * paintIt; maren.armR.rotation.x = -(1.1 + 0.5 * Math.sin(t * 12)) * paintIt; maren.armL.rotation.z = -2.4 * hold(t, 8.7, 9, 9.7, 10)
-      },
-      focus: 0.11, look: [0.2, 0.85, 0.35], photo: 7.6,
-    })
-
-    // ---------- the Convention House ----------
-    const manor = kit.live(root, -12.3, G, -18.5); manor.rotation.y = -0.15
-    kit.box(manor, '#f2d58e', 1.6, 0.62, 0.6, 0, 0, -0.35); kit.cut(manor, '#4b4a55', [[-0.36, 0], [0.36, 0], [0.2, 0.3], [-0.2, 0.3]], 1.7, 0, 0.62, -0.35).rotation.y = Math.PI / 2; kit.box(manor, '#fffdf6', 1.66, 0.05, 0.66, 0, 0.59, -0.35)
-    for (let i = 0; i < 7; i++) for (const y of [0.1, 0.37]) if (i !== 3 || y > 0.2) for (const z of [-0.655, -0.045]) { kit.box(manor, '#fffdf6', 0.13, 0.19, 0.03, -0.66 + i * 0.22, y - 0.02, z); kit.box(manor, kit.window, 0.09, 0.15, 0.05, -0.66 + i * 0.22, y, z) }
-    kit.box(manor, '#fffdf6', 0.2, 0.32, 0.04, 0, 0, -0.045); kit.box(manor, '#5b4334', 0.14, 0.27, 0.06, 0, 0, -0.045); kit.cut(manor, '#f2d58e', [[-0.26, 0], [0.26, 0], [0, 0.22]], 0.3, 0, 0.62, -0.18); for (const x of [-0.5, 0.5]) kit.box(manor, '#9c5a48', 0.1, 0.24, 0.1, x, 0.86, -0.35)
-    kit.box(manor, stone, 0.3, 0.05, 0.16, 0, 0, 0.05); for (const x of [-0.62, 0.62]) kit.tree(manor, x, 0.25, 0.5)
-    const tableG = kit.live(manor, 0, 0, 0.62); kit.box(tableG, '#6b4a3a', 0.62, 0.03, 0.3, 0, 0.24, 0); for (const x of [-0.26, 0.26]) kit.box(tableG, '#6b4a3a', 0.04, 0.24, 0.22, x, 0, 0)
-    const paper = kit.live(tableG, 0, 0.275, 0); kit.box(paper, '#fff6df', 0.26, 0.012, 0.2); for (let i = 0; i < 4; i++) kit.box(paper, '#8a7f70', 0.18, 0.004, 0.008, 0, 0.012, -0.06 + i * 0.035)
-    const quill = kit.live(tableG, 0.05, 0.29, 0.04); kit.cone(quill, '#ffffff', 0.025, 0.24, 0, 0.02, 0, 5); quill.rotation.z = -0.5
-    const clerks = [doll(tableG, '#2b2d36', { hair: '#d8d4cc' }, -0.18, -0.26), doll(tableG, '#5b4334', { hair: '#6d4630' }, 0.18, -0.26)], seal = kit.live(tableG, 0.07, 0.29, 0.06); kit.disk(seal, '#c8202f', 0.035, 0.015)
-    const kings = [['#a8202f', '#8a5a3a'], ['#1f62a8', '#4b3a2c']].map(([c, h], i) => { const p = kit.person(manor, i ? 0.95 : -0.95, 0, 0.7, { coat: c, trousers: '#fffdf6', hair: h, size: 1.35 }); if (i) kit.ball(p.head, '#23283a', 0.13, 0, 0.17, 0, 0.05, 0.06); else for (let j = 0; j < 6; j++) { const a = (j / 6) * TAU; kit.cone(p.head, '#e2b04a', 0.022, 0.09, Math.cos(a) * 0.07, 0.13, Math.sin(a) * 0.07 - 0.01, 5) } kit.box(p.g, '#e2b04a', 0.13, 0.02, 0.02, 0, 0.3, 0.085); return p })
-    secret('treaty', manor, {
-      seconds: 11,
-      cues: [
-        [0.3, () => sound.tune('60:.5 60:.5 64', { voice: 'brass', bpm: 180, vol: 0.08 })], [1.6, () => sound.glide(300, 180, { dur: 0.3, type: 'triangle' })], [2.1, () => sound.glide(260, 160, { dur: 0.3, type: 'triangle' })],
-        ...[3.4, 3.8, 4.2, 4.6].map((s): [number, () => void] => [s, () => sound.hiss({ from: 3400, to: 2400, dur: 0.2, vol: 0.08 })]), [5.4, () => { sound.note(43, { voice: 'wood', vol: 0.25 }); sparks.burst(spot(tableG, 0.07, 0.36, 0.1), { n: 10, colors: ['#c8202f'] }) }], [6.6, () => sound.note(79, { voice: 'glass' })], [7.4, () => sound.tune('67:.5 71:.5 74:.5 79', { voice: 'glass', bpm: 180 })],
-      ],
-      play(t) {
-        const here = hold(t, 0.1, 0.6, 9.8, 10.4)
-        size(tableG, here)
-        quill.position.set(-0.08 + 0.13 * part(t, 3.3, 4.8), 0.29 + 0.015 * Math.sin(t * 30) * hold(t, 3.3, 3.4, 4.7, 4.8), 0.04); size(seal, t > 5.3 ? pop(part(t, 5.35, 5.7)) : 0)
-        paper.position.y = 0.275 + 0.45 * hold(t, 6.4, 7, 8.8, 9.3); paper.rotation.x = 1.1 * hold(t, 6.4, 7, 8.8, 9.3); paper.scale.setScalar(1 + 0.9 * hold(t, 6.4, 7, 8.8, 9.3)); seal.visible = t > 5.3 && t < 6.4
-        clerks.forEach((g, i) => { g.position.y = 0.08 * Math.abs(Math.sin(t * 8 + i)) * hold(t, 7.2, 7.4, 8.8, 9); g.rotation.x = 0.25 * hold(t, 3.2, 3.5, 5, 5.3) })
-        kings.forEach((p, i) => { // neither will look at the other, so neither may sign
-          const s = i ? 1 : -1, huff = ramp(t, 1.5 + i * 0.4, 1.9 + i * 0.4), peek = hold(t, 5.8, 6.1, 6.7, 7)
-          size(p.g, 1.35 * here); p.g.position.set(s * (1.35 - 0.4 * ramp(t, 0.5, 1.4)), 0, 0.7); p.walk(t * 10, 0.6 * hold(t, 0.4, 0.6, 1.2, 1.4)); p.g.rotation.y = s * (-Math.PI / 2 + Math.PI * huff) * (1 - ramp(t, 9.4, 9.8)); p.head.rotation.y = s * 0.9 * peek; p.armL.rotation.set(-1.2 * huff, 0, 0.8 * huff); p.armR.rotation.x = p.armR.rotation.x * (1 - huff) - 1.2 * huff; p.armR.rotation.z = -0.8 * huff; p.head.rotation.x = -0.25 * huff * (1 - peek)
-        })
-      },
-      focus: 0.11, look: [0, 0.75, 0.4], photo: 4.4,
-    })
-
-    // ---------- the youngest traveller ----------
-    const yard = kit.live(root, -0.2, G, -3.9)
-    yard.rotation.y = -0.2
-    kit.house(yard, white, -0.45, -0.35, { w: 0.62, d: 1, h: 0.5, roof: tile, turn: Math.PI / 2, pitch: 0.7, floors: 1 }); kit.box(yard, stone, 0.18, 0.42, 0.1, 0.55, 0, -0.35); kit.disk(yard, '#6d6158', 0.07, 0.03, 0.55, 0.28, -0.3).rotation.x = Math.PI / 2; for (const x of [-1, 0.25]) kit.tree(yard, x, -0.75, 0.6)
-    const cradle = kit.live(yard, 0.3, 0, 0.42), sled = kit.live(cradle)
-    for (const s of [-1, 1]) { kit.tube(sled, wood, [[-0.3, 0.02, s * 0.12], [0.2, 0.02, s * 0.12], [0.34, 0.12, s * 0.12]], 0.018); kit.rod(sled, wood, [-0.18, 0.02, s * 0.12], [-0.18, 0.12, s * 0.11], 0.014); kit.rod(sled, wood, [0.12, 0.02, s * 0.12], [0.12, 0.12, s * 0.11], 0.014) }
-    kit.box(sled, '#c98a4a', 0.44, 0.13, 0.24, -0.04, 0.11, 0); kit.box(sled, '#ffffff', 0.4, 0.06, 0.2, -0.04, 0.2, 0); kit.box(sled, '#7fb4d8', 0.26, 0.05, 0.22, 0.05, 0.235, 0)
-    const baby = kit.live(cradle, -0.14, 0.32, 0); kit.ball(baby, '#e9d9c0', 0.115, 0, 0, 0); kit.ball(baby, skin, 0.09, 0.045, 0, 0); for (const s of [-1, 1]) { kit.ball(baby, '#241d2b', 0.013, 0.125, 0.02, s * 0.035) } kit.ball(baby, '#e88a80', 0.02, 0.135, -0.03, 0); kit.cone(baby, '#c98a4a', 0.07, 0.1, 0, 0.08, 0, 8)
-    const pups = [0, 1, 2, 3].map((i) => { const g = kit.live(cradle, 0.62 + Math.floor(i / 2) * 0.32, 0, (i % 2 ? 1 : -1) * 0.12), c = ['#6d6158', '#fffdf6', '#4b3a2c', '#a39d95'][i]; kit.ball(g, c, 0.11, 0, 0.13, 0, 0.065, 0.06); kit.ball(g, c, 0.055, 0.12, 0.19, 0); kit.ball(g, '#2b2024', 0.018, 0.175, 0.185, 0); for (const s of [-1, 1]) { kit.cone(g, c, 0.022, 0.05, 0.1, 0.225, s * 0.03, 4); for (const x of [-0.07, 0.07]) kit.rod(g, c, [x, 0.12, s * 0.035], [x, 0, s * 0.035], 0.018) } kit.tube(g, c, [[-0.1, 0.16, 0], [-0.17, 0.22, 0], [-0.13, 0.28, 0]], 0.02); return g }), traces = kit.live(cradle); for (const s of [-1, 1]) kit.rod(traces, '#8a5a3a', [0.3, 0.12, s * 0.06], [0.98, 0.14, s * 0.12], 0.008)
-    const banner = kit.live(cradle, -0.3, 0.2, 0); kit.flag(banner, 0, 0, 0, { h: 0.7 })
-    const parents = [doll(yard, '#33394a', { hat: '#23283a' }), doll(yard, '#a8433a', { skirt: '#5b4a6b', hair: '#8a5a3a' })]
-    const loopY = curve([[0.3, 0, 0.42], [0.75, 0, 0.5], [0.85, 0, 0.88], [0.4, 0, 1.18], [-0.5, 0, 1.12], [-0.9, 0, 0.78], [-0.5, 0, 0.44], [0.3, 0, 0.42]])
-    secret('traveller', yard, {
-      seconds: 9.5,
-      cues: [
-        [0.3, () => sound.glide(700, 950, { dur: 0.3 })], [1, () => sound.glide(700, 950, { dur: 0.3 })], [1.8, () => { sound.tune('72:.5 76:.5 79', { voice: 'glass', bpm: 200 }); sparks.burst(spot(cradle, 0.7, 0.2, 0), { n: 24, colors: ['#ffffff', '#e8f4fa'], up: 0.8 }) }],
-        ...[2.4, 3.1, 3.8, 4.5, 5.2, 5.9].map((s, i): [number, () => void] => [s, () => { sound.glide(500 + (i % 3) * 90, 300, { dur: 0.09, type: 'square', vol: 0.045 }); sound.glide(560, 320, { dur: 0.09, delay: 0.16, type: 'square', vol: 0.045 }) }]), [7.2, () => sound.tune('67:.5 72:.5 76:.5 79', { voice: 'brass', bpm: 200 })],
-      ],
-      play(t) {
-        const k = ramp(t, 2.1, 7), snow = hold(t, 1.7, 2.1, 7.9, 8.5)
-        if (t > 0 && k > 0 && k < 1) sail(cradle, loopY, k); else { cradle.position.set(0.3, 0, 0.42); cradle.rotation.y = 0 }
-        cradle.rotation.z = 0.35 * Math.sin(t * 4) * hold(t, 0, 0.2, 1.3, 1.6) * 0.4; cradle.scale.setScalar(1 + 0.15 * snow)
-        pups.forEach((g, i) => { size(g, snow * pop(part(t, 1.7 + i * 0.08, 2.2 + i * 0.08))); g.position.y = 0.05 * Math.abs(Math.sin(t * 13 + i * 1.6)) * snow }); traces.visible = snow > 0.5; size(banner, snow)
-        baby.position.y = 0.32 + 0.05 * snow + 0.09 * Math.abs(Math.sin(t * 9)) * hold(t, 7, 7.2, 7.9, 8.1); baby.rotation.y = 0.4 * Math.sin(t * 2.2)
-        parents.forEach((g, i) => { size(g, t > 0 ? 1.05 * part(t, 0, 0.3) * (1 - ramp(t, 8.8, 9.3)) : 0); g.position.set(-0.05 + i * 0.32, 0.1 * hop(t, 2.2, 2.6), 0.12); g.rotation.y = 0.2 + 1.2 * Math.sin(k * TAU) * (t > 2 ? 1 : 0) })
-      },
-      idle(t) { cradle.rotation.z = 0.09 * Math.sin(t * 1.8); baby.rotation.y = 0.5 * Math.sin(t * 0.9) },
-      focus: 0.1, look: [0, 0.45, 0.3], photo: 4,
-    })
-
-    // ---------- something inside the mountain ----------
-    const papermill = kit.group(root, 20.95, G, 5.45); papermill.rotation.y = 0.2
-    for (const [x, z, w, h, d, c] of [[-0.55, 0, 0.6, 0.55, 0.6, '#b9624a'], [0.1, 0, 0.7, 0.42, 0.6, '#d9dee0']] as [number, number, number, number, number, string][]) kit.block(papermill, c, w, h, d, x, z, { roof: '#6f7d78' }); kit.disk(papermill, '#a9583f', 0.08, 1.35, -0.3, 0, -0.38, 0.06, 12)
-    const cave = kit.live(root, 22.6, G, 5.55); cave.rotation.y = -0.15
-    kit.ball(cave, '#8b8a84', 0.75, 0, 0.1, -0.55, 0.85, 0.5); kit.box(cave, '#c9c5bd', 0.86, 0.68, 0.2, 0, 0, -0.1); kit.box(cave, '#2b2d36', 0.58, 0.5, 0.06, 0, 0, 0.0)
-    const doors = [-1, 1].map((s) => { const g = kit.live(cave, s * 0.29, 0, 0.05); kit.box(g, '#d9a23a', 0.28, 0.48, 0.04, -s * 0.14, 0, 0); for (let i = 0; i < 3; i++) kit.box(g, '#33394a', 0.27, 0.04, 0.045, -s * 0.14, 0.06 + i * 0.16, 0); return g })
-    const core = kit.live(cave, 0, 0.05, -0.02), halo = kit.live(cave, 0, 0.3, 0.25); kit.box(core, kit.lit('#59c8ff'), 0.52, 0.4, 0.05); for (let i = 0; i < 5; i++) kit.box(core, '#e8f9ff', 0.03, 0.36, 0.06, -0.2 + i * 0.1, 0.02, 0); kit.halo(halo, '#59b8ff', 1.7, 0, 0, 0, { always: true, strength: 0.75 })
-    const pipe = kit.live(cave), pipeline: P3[] = [[-0.5, 0.35, 0.05], [-0.62, 0.5, 0.2], [-0.85, 0.5, 0.25], [-1.1, 0.4, 0.2], [-1.25, 0.3, 0.12]]; kit.tube(pipe, '#cfd6d8', pipeline, 0.045); for (const x of [-0.7, -1]) kit.rod(pipe, '#8a8f94', [x, 0, 0.24], [x, 0.46, 0.24], 0.014)
-    const lump = [0, 1, 2].map(() => { const g = kit.live(cave); kit.ball(g, '#e9f4f8', 0.085); return g }), steamway = curve(pipeline)
-    const roll = kit.live(cave, -1.5, 0, 0.75), sheetP = kit.live(roll, 0, 0, 0); { const m = kit.disk(roll, '#ffffff', 0.2, 0.5, -0.25, 0.2, 0, 0.2, 18); m.rotation.z = -Math.PI / 2; const c = kit.disk(roll, '#c9a87a', 0.05, 0.54, -0.27, 0.2, 0, 0.05, 8); c.rotation.z = -Math.PI / 2 } kit.box(sheetP, '#ffffff', 0.46, 0.015, 1, 0, 0.012, 0.5); for (let i = 0; i < 7; i++) kit.box(sheetP, '#8a7f70', 0.34, 0.004, 0.03, 0, 0.027, 0.18 + i * 0.11)
-    const scientist = kit.person(cave, 0.62, 0, 0.35, { coat: '#ffffff', trousers: '#3a4660', hair: '#4b3a2c', size: 1.05 }); kit.disk(scientist.head, '#ffd23f', 0.1, 0.05, 0, 0.12, 0, 0.07, 12)
-    secret('reactor', cave, {
-      seconds: 11,
-      cues: [
-        [0.3, () => sound.tune('76:.5 72:.5 76:.5 72:.5', { voice: 'brass', bpm: 190, vol: 0.06 })], [1.1, () => sound.glide(70, 120, { dur: 1.2, type: 'sawtooth', vol: 0.07 })], [2.4, () => sound.tune('45:4 52:4', { voice: 'organ', bpm: 100, vol: 0.12 })],
-        ...[3.4, 4.2, 5, 5.8].map((s): [number, () => void] => [s, () => sound.hiss({ from: 1600, to: 700, dur: 0.6, vol: 0.13 })]), ...[4.8, 5.3, 5.8, 6.3, 6.8].map((s, i): [number, () => void] => [s, () => sound.note(50 + (i % 2) * 7, { voice: 'wood', dur: 0.15 })]), [7.4, () => sound.tune('72:.5 76:.5 79', { voice: 'glass', bpm: 190 })], [8.8, () => sound.note(36, { voice: 'wood', vol: 0.25, dur: 0.8 })],
-      ],
-      play(t) {
-        const open = hold(t, 0.8, 2, 8, 8.8), hot = hold(t, 1.6, 2.6, 7.4, 8.4)
-        doors.forEach((g, i) => (g.rotation.y = (i ? 1 : -1) * 1.7 * open))
-        core.visible = hot > 0.02; core.scale.y = Math.max(0.01, hot * (1 + 0.04 * Math.sin(t * 13))); size(halo, hot)
-        lump.forEach((g, i) => { const k = ((t - 3.2) * 0.75 + i / 3) % 1, on = t > 3.2 && t < 7.4; g.visible = on && k > 0; g.position.copy(steamway.getPointAt(on ? Math.min(1, Math.max(0, k)) : 0)) })
-        pipe.position.y = 0.012 * Math.sin(t * 34) * hold(t, 3.2, 3.4, 7.2, 7.4)
-        size(roll, t > 0 ? pop(part(t, 4.3, 4.7)) * (t > 4.3 ? 1 : 0) * (1 - ramp(t, 9.6, 10.2)) : 0); sheetP.scale.z = 0.02 + 1.2 * ramp(t, 4.7, 7.2)
-        scientist.g.rotation.y = -0.7 * hold(t, 0.4, 0.7, 7.6, 8); scientist.armR.rotation.x = -1.7 * hold(t, 0.5, 0.8, 1.6, 2); scientist.armL.rotation.z = -2.5 * hold(t, 7.3, 7.6, 8.4, 8.7)
-      },
-      focus: 0.12, look: [-0.4, 0.55, 0.3], photo: 6.4,
-    })
-
-    // ---------- the block that became a crowd ----------
-    const quarry = kit.live(root, 18.9, G, 15.7); quarry.rotation.y = -0.5
-    kit.area(quarry, '#cfc9c1', [[-0.9, -0.9], [0.9, -0.95], [1, 0.8], [-0.95, 0.85]], { soft: false, h: 0.035 }); for (const [x, z, w, h, d] of [[0.55, -0.85, 1.1, 0.75, 0.4], [-0.35, -0.95, 0.8, 0.5, 0.3], [1.05, -0.2, 0.4, 0.5, 0.9]]) kit.box(quarry, '#bdb7af', w, h, d, x, 0, z)
-    for (const [x, z] of [[0.6, 0.6], [0.85, 0.45], [0.7, 0.8]]) kit.box(quarry, '#d6d1ca', 0.2, 0.14, 0.18, x, 0.03, z).rotation.y = x * 3
-    kit.rod(quarry, wood, [-0.75, 0, -0.55], [-0.75, 1.05, -0.55], 0.035); kit.rod(quarry, wood, [-0.75, 0.2, -0.55], [0, 1.15, -0.25], 0.028); kit.rod(quarry, '#33394a', [-0.75, 1.05, -0.55], [0, 1.15, -0.25], 0.01) // a derrick
-    const block = kit.live(quarry, 0, 0.05, 0.1), raw = kit.live(block), done = kit.live(block); kit.box(raw, '#d6d1ca', 0.4, 1.3, 0.4); kit.box(raw, '#c5bfb7', 0.42, 0.12, 0.42, 0.01, 0.3, 0); kit.box(raw, '#c5bfb7', 0.42, 0.1, 0.42, -0.01, 0.85, 0)
-    kit.disk(done, '#cbc5bd', 0.19, 1.24, 0, 0, 0, 0.12, 10); for (let i = 0; i < 34; i++) { const h = 0.07 + (i / 34) * 1.18, a = i * 2.1, r = 0.19 - 0.06 * (i / 34), x = Math.cos(a) * r, z = Math.sin(a) * r, s = 1 - 0.35 * (i / 34); kit.ball(done, i % 3 ? '#dcd7d0' : '#cfc9c1', 0.055 * s, x * 1.12, h + 0.07, z * 1.12); kit.ball(done, i % 2 ? '#d6d1ca' : '#c5bfb7', 0.07 * s, x, h - 0.03, z, 0.1 * s) } kit.ball(done, '#e4dfd8', 0.07, 0, 1.28, 0)
-    const masons = [0, 1, 2].map((i) => { const a = [2.6, 0.5, 1.6][i], g = doll(quarry, ['#6b7a55', '#3b7ea1', '#a8433a'][i], { hat: i === 1 ? '#3a2f35' : undefined, hair: ['#8a5a3a', '#6d4630', '#d9b26a'][i] }, Math.cos(a) * 0.5, 0.1 + Math.sin(a) * 0.45, -a - Math.PI / 2); g.position.y = 0.03; return g }), taps = Array.from({ length: 10 }, (_, i) => 3 + i * 0.3)
-    secret('block', quarry, {
-      seconds: 11,
-      cues: [
-        [0.3, () => sound.glide(80, 140, { dur: 1.6, type: 'sawtooth', vol: 0.07 })], [2.2, () => sound.note(33, { voice: 'wood', vol: 0.3, dur: 0.8 })],
-        ...taps.map((s, i): [number, () => void] => [s, () => { sound.note(86 + (i % 3) * 2, { voice: 'bell', dur: 0.1, vol: 0.09 }); sparks.burst(spot(block, 0, 0.2 + i * 0.1, 0), { n: 7, colors: ['#e4dfd8', '#ffffff'], up: 0.8, speed: 0.9, size: 0.035 }) }]), [6.2, () => sound.tune('60:1 64:1 67:1 72:2', { voice: 'organ', bpm: 140, vol: 0.11 })],
-      ],
-      play(t) {
-        const down = t <= 0 ? 1 : 1 - ramp(t, 0.3, 2.2) + ramp(t, 9.6, 10.6), k = ramp(t, 2.9, 6) * (1 - ramp(t, 9, 9.6))
-        block.rotation.z = (-Math.PI / 2) * down; block.position.set(-0.62 * down, 0.05 + 0.2 * down, 0.1 + 0.1 * down) // it lies there until somebody raises it
-        raw.visible = k < 0.98; raw.scale.set(1 - 0.35 * k, 1 - 0.1 * k, 1 - 0.35 * k); done.visible = k > 0.02; done.scale.set(0.5 + 0.55 * k, 0.55 + 0.5 * k, 0.5 + 0.55 * k); done.rotation.y = 2.4 * ramp(t, 6, 9)
-        masons.forEach((g, i) => { g.rotation.x = 0.26 * Math.max(0, Math.sin(t * 21 + i * 2)) * hold(t, 2.8, 3, 5.9, 6.1); g.position.y = 0.03 + 0.09 * Math.abs(Math.sin(t * 7 + i)) * hold(t, 6.2, 6.4, 8.2, 8.4) })
-      },
-      focus: 0.11, look: [0, 0.8, 0], photo: 7,
-    })
+    // ---------- the small stories, and the canal ----------
+    const shared: Shared = { world, G, skin, slate, tile, white, wood, barn, stone, size, spot, curve, sail, splash, doll }
+    stories(shared)
+    canal(shared, SHELF, LOCK)
 
     // ---------- every day ----------
     // The E6: Oslo one way, Gothenburg the other.

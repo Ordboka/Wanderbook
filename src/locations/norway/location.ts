@@ -3,7 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Norway',
   kind: 'country',
-  tagline: 'Long, steep and mostly outdoors. Pick a city, or poke at the scenery.',
+  tagline: 'Long, steep and mostly outdoors. Pick a county, or poke at the scenery.',
   coords: [64.5, 14],
   secrets: {
     ship: {
@@ -141,7 +141,7 @@ It also helps explain modern Norway. [Oil and gas](oil) turned a country of fish
 
 The first hut up there, from 1888, was taken by a storm in 1919. Storms took the next two as well. The one you see is from 1975, made of stone and glass, and still holding on.
 
-It stands in Jotunheimen, “the home of the giants”, which has a place of its own on this map: look for the green lake and the blue one, just south-east of here. Ask there about the neighbour who was taller for a while.`,
+It stands in Jotunheimen, “the home of the giants”, which has a place of its own inside Innlandet, the county with the elk. Ask there about the neighbour who was taller for a while.`,
       source: 'https://en.wikipedia.org/wiki/Galdh%C3%B8piggen',
       at: [-13.71, 7.9, 2.3],
       size: [1.6, 1.4],
@@ -165,7 +165,7 @@ For most of history the water was the road. People rowed to church, to weddings 
 
 People mostly come for the midnight sun. From the middle of May to the end of July it sinks towards the sea in the north, changes its mind, and climbs again. The steel globe on the edge of the cliff was put up in 1978.
 
-How people got up here before there was a road, and which king signed a stone, you can find out in Nordkapp & Alta, a little further south on this map.`,
+How people got up here before there was a road, and which king signed a stone, you can find out inside Finnmark, under Nordkapp & Hammerfest.`,
       source: 'https://en.wikipedia.org/wiki/North_Cape_(Norway)',
       at: [7.75, -20.05, 1.45],
       size: [1.6, 1.3],

@@ -3,6 +3,7 @@ import { dice, hold, lerp, part, ramp, smooth } from '@/engine/ease'
 import { spell } from '@/engine/letters'
 import { NOISE, heaven, mirror, show } from '@/engine/lights'
 import { defineFinale, type Cue } from '@/engine/party'
+import { RIM } from './edge'
 import { canvas, screamer } from './munch'
 
 export default defineFinale({
@@ -12,7 +13,7 @@ export default defineFinale({
   // A brush that nobody holds. It dabs a sun on The Scream, fetches blue in the fjord, and writes. The last O is already there: it only needs a ring around it.
   show({ kit, root, sound, sky, facing, reach, perform }) {
     const RED = 0.8, SCREAM = 3.9, HUSH = 5.4, COME = 5.5, DAB = 6.9, DIP = 8.75, WRITE = 9.7, DONE = 15.3, END = 19.8, HOP = 0.26
-    const name = spell('OSLO', { sky, facing, reach }), air = heaven({ sky, facing, reach }), sea = mirror(root, 24.6), heart = new T.Vector3(), uniforms = canvas(root, heart)
+    const name = spell('OSLO', { sky, facing, reach }), air = heaven({ sky, facing, reach }), sea = mirror(root, RIM - 0.4), heart = new T.Vector3(), uniforms = canvas(root, heart)
     // The one who screams is going to be the last O.
     const LAST = name.strokes.at(-1)!, foot = new T.Vector3(), top = new T.Vector3(), eye = new T.Vector3(), scream = screamer(root, uniforms, foot, top, eye)
 

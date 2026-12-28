@@ -28,7 +28,7 @@ export function makeKit() {
   const glows = new Map<string, T.MeshStandardMaterial>()
   const halos: { m: T.SpriteMaterial; strength: number; always: boolean }[] = []
 
-  const land = { reach: 0 }
+  const land = { reach: 0, /** Is this spot on the island, and not too close to its rim? */ inside: (_x: number, _z: number, _rim = 0) => false }
 
   function paint(c: Paint): T.Material {
     if (typeof c !== 'string') return c
@@ -136,7 +136,10 @@ export function makeKit() {
 
   /** The floating island every place stands on. The top is a flat disc at y = 0. `squeeze` and `turn` make it a slanted oval. */
   function island(p: Parent, { r = 12, top = '#8dbb6a' as Paint, soil = '#8a6248', rock = '#75706f', squeeze = 1, turn = 0, x = 0, z = 0 } = {}) {
-    land.reach = Math.max(land.reach, r + Math.hypot(x, z))
+    if (r + Math.hypot(x, z) > land.reach) {
+      land.reach = r + Math.hypot(x, z)
+      land.inside = (u, v, rim = 0) => Math.hypot(((u - x) * Math.cos(turn) - (v - z) * Math.sin(turn)) / squeeze, (u - x) * Math.sin(turn) + (v - z) * Math.cos(turn)) < r - rim
+    }
     if (squeeze !== 1 || x || z) { p = group(p, x, 0, z); p.scale.x = squeeze; p.rotation.y = turn }
     disk(p, top, r, 0.16, 0, -0.16, 0, r, 72)
     const rings: [number, number, string][] = [[1, -0.16, soil], [0.985, -0.75, soil], [0.93, -0.8, rock], [0.8, -1.9, rock], [0.55, -3.1, rock], [0.27, -4.2, rock], [0.02, -4.9, rock]]

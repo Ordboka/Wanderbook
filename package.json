@@ -11,9 +11,13 @@
     "check": "tsc --noEmit && vitest run",
     "new": "node scripts/new-location.mjs",
     "terrain": "node scripts/bake-terrain.mjs",
-    "relief": "node scripts/bake-relief.mjs"
+    "relief": "node scripts/bake-relief.mjs",
+    "borders": "node scripts/bake-borders.mjs"
   },
   "dependencies": {
+    "@fontsource/alegreya": "^6.0.1",
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/barlow": "^6.0.1",
     "three": "^0.188.0"
   },
   "devDependencies": {

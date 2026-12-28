@@ -1,11 +1,13 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { readBorder } from '@/engine/border'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import place from './location'
 import { atlanticRoad, crutchChurch, eagle, eiffel, kettle, ona, recliner, skier, speech, troll, trollChurch, turbine } from './models'
 import { doll, face, ground, limb, rowboat, show } from './parts'
+import border from './border.json'
 import data from './relief.json'
 
 type Cue = [number, () => void]
@@ -18,7 +20,7 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 42, distance: 57, target: [0, 0.4, -3], portrait: { yaw: 0, pitch: 52, distance: 66, target: [0, 0, -7.5] } },
   north: 360 - AWAY,
   sky: { day: ['#5fa9d6', '#e3f0f2'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
     kit.island(root, { r: R, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     // The islands of the Atlantic Road are smaller than one square of the height map, so their strait is cut by hand, at (-7.6, 4.9).
@@ -35,10 +37,16 @@ export default defineScene(place, {
       return bay < 1.25 ? lerp(-0.35, Math.min(y, 0.1), ramp(bay, 0.8, 1.25)) : k > 1 ? y : lerp(Math.max(y, side), side, k < 0 ? 0 : 1 - ramp(out, 0, 0.5))
     }
     const land = readRelief(data as ReliefData, { ...look, shape: (y, x, z) => lawns.reduce((v, l) => lerp(v, l.y, 1 - ramp(Math.hypot(x - l.x, z - l.z), l.r, l.r + 0.5)), slogen(cut(y, x, z), x, z)) })
-    const tint = ground({ fields: 70, trees: 420, rock: 950, snow: 1300, cliff: 1.6 })
-    land.build(kit, root, (metres, steep, wobble, x, z) => { const [k, v] = onto(x, z); return Math.hypot(k * LONG, v) < 0.62 + 0.25 * wobble || (k > 0 && k < 0.92 && steep < 2.6 && Math.abs(v) < half(k) + 0.75 * wobble * (1 - ramp(k, 0.5, 0.95))) ? '#f5f9fb' : tint(metres, steep, wobble) }, 0.17)
-    locate(land.locate)
+    // The border is finer than the ground, so what lies within a kilometre and a half of our own shore is ours too, and so is the ground made for the stories.
+    const { own: inside, draw, lines } = readBorder(border, land, 0.42), inland = lines.flat()
+    /** The border leaves out the smallest islets. Those off our own coast are ours. */
+    const islet = (x: number, z: number) => [0, 1, 2, 3, 4, 5, 6, 7].some((i) => inside(x + 1.1 * Math.cos(i * 0.785), z + 1.1 * Math.sin(i * 0.785))) && inland.every(([a, b]) => Math.hypot(x - a, z - b) > 1.8)
+    const own = (x: number, z: number) => inside(x, z) || islet(x, z) || lawns.some((l) => Math.hypot(x - l.x, z - l.z) < l.r + 0.6)
     const { at, height, locate: spot } = land
+    const tint = ground({ fields: 70, trees: 420, rock: 950, snow: 1300, cliff: 1.6 })
+    land.build(kit, root, (metres, steep, wobble, x, z) => { if (!own(x, z)) return metres > 1420 ? '#dde1df' : steep > 1.7 ? '#a9ada2' : wobble > 0.5 ? '#b9bda9' : '#b2b8a4'; const [k, v] = onto(x, z); return Math.hypot(k * LONG, v) < 0.62 + 0.25 * wobble || (k > 0 && k < 0.92 && steep < 2.6 && Math.abs(v) < half(k) + 0.75 * wobble * (1 - ramp(k, 0.5, 0.95))) ? '#f5f9fb' : tint(metres, steep, wobble) }, 0.17)
+    draw(kit, root, { inside: (x, z) => land.out(x, z) < R - 0.2 && [0, 1, 2, 3, 4, 5, 6, 7].every((i) => height(x + 0.5 * Math.cos(i * 0.785), z + 0.5 * Math.sin(i * 0.785)) > 0), lift: 0.07 })
+    locate(land.locate); beyond({ own, height })
     const splash = (v: T.Vector3, n = 26) => { sound.hiss({ from: 1700, to: 350, dur: 0.5, vol: 0.16 }); sparks.burst(v, { n, colors: ['#ffffff', '#a9ddec'], up: 1.9, speed: 1 }) }
 
     // ---------- villages, farms and forest ----------
@@ -56,7 +64,7 @@ export default defineScene(place, {
       }
     }
     for (const [lat, lon, n] of [[62.3427, 5.8469, 7], [62.3704, 6.0292, 4], [62.3421, 5.6342, 5], [62.1451, 6.0668, 6], [62.2011, 6.1239, 5], [62.3929, 6.5807, 5], [62.3081, 6.9474, 5], [62.0853, 6.8697, 2], [62.6236, 7.0896, 5], [62.4405, 6.1909, 4], [62.8533, 7.1551, 5], [62.9073, 6.9141, 4], [63.0527, 7.6315, 5], [62.6752, 8.5633, 7], [62.9736, 8.7262, 6], [63.4646, 8.0118, 3], [62.55, 7.72, 4], [62.7375, 7.16, 6], [63.111, 7.73, 5], [62.472, 6.155, 4], [62.6, 6.45, 4], [62.7, 6.9, 2], [62.92, 8.15, 4], [63.23, 8.3, 4], [62.75, 8.0, 3], [62.5, 6.7, 3], [62.55, 6.12, 3]]) village(lat, lon, n)
-    const wood = (lat: number, lon: number, r: number, n: number) => { const [x, z] = at(lat, lon); kit.forest(root, x, z, r, n, { height, size: 0.36, seed: Math.round(lat * 100), skip: (u, v) => { const h = height(u, v); return h < 0.12 || h > 0.75 || !land.level(u, v, 0.12, 0.2) || !free(u, v, 0.12) } }) }
+    const wood = (lat: number, lon: number, r: number, n: number) => { const [x, z] = at(lat, lon); kit.forest(root, x, z, r, n, { height, size: 0.36, seed: Math.round(lat * 100), skip: (u, v) => { const h = height(u, v); return !own(u, v) || h < 0.12 || h > 0.75 || !land.level(u, v, 0.12, 0.2) || !free(u, v, 0.12) } }) }
     for (const [lat, lon, r, n] of [[62.8, 7.5, 3.4, 70], [62.95, 8.3, 3.4, 80], [62.45, 6.6, 2.6, 45], [62.6, 8.2, 2.6, 40], [62.68, 7.7, 1.8, 30], [62.25, 6.05, 2.2, 36], [62.55, 7.1, 2, 32], [62.3, 7.05, 1.8, 24], [63.1, 8.6, 2.4, 46], [62.15, 6.5, 1.8, 20]]) wood(lat, lon, r, n)
 
     // ---------- the Atlantic Road ----------

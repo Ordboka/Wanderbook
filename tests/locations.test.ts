@@ -28,7 +28,7 @@ describe.each([...places.values()].map((p) => [p.path, p] as const))('%s', (path
   it('has a valid location.ts', () => {
     expect(path).toMatch(/^[a-z0-9-]+(\/[a-z0-9-]+)*$/)
     expect(place.scene, 'scene.ts is missing').toBeTypeOf('function')
-    expect(secrets.length).toBeGreaterThanOrEqual(3)
+    expect(secrets.length).toBeGreaterThanOrEqual(2) // a village may be small, but not empty
     expect(secrets.some(([, s]) => s.difficulty === 'easy'), 'at least one easy secret').toBe(true)
     for (const [id, s] of secrets) {
       expect(id, 'ids end up in cookies: short, lower case').toMatch(/^[a-z0-9]{2,16}$/)

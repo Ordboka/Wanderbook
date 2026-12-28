@@ -1,80 +1,101 @@
 :root {
   --ink: #24304a; --paper: #fffaf0; --soft: #6b7386; --line: #e3d9c4; --red: #d4472f; --gold: #e9a92f;
-  --title: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
-  --text: ui-rounded, 'Hiragino Maru Gothic ProN', Quicksand, Nunito, 'Segoe UI', system-ui, sans-serif;
-  font: 16px/1.45 var(--text); color: var(--ink);
+  --title: Alegreya, 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --text: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  font: 16px/1.45 var(--text); font-size-adjust: .5; font-feature-settings: 'lnum'; word-spacing: .06em; color: var(--ink);
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: #8cc4e2; }
-button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+button { font: inherit; word-spacing: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 #stage { position: fixed; inset: 0; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 canvas:active { cursor: grabbing; }
 #labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.tag {
-  position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; padding: 6px 13px 7px; border-radius: 99px;
-  background: var(--paper); box-shadow: 0 2px 0 #0002, 0 6px 16px #1b2a4433; font-size: 15px;
+/* Places have the blue signs of Norwegian roads, with the coat of arms if there is one. A ring stands on the place, and the sign goes around it (`data-side`, see labels.ts). */
+/* The ring fills up like a pie as things are found, white for what is left and blue for what is found, on the map and on the board alike. Complete is a star. Even sizes, so that the star sits in the middle. */
+.ring { display: grid; place-items: center; flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--road); background: conic-gradient(var(--road) calc(var(--part, 0) * 1turn), #fff 0); }
+.ring.complete { background: var(--road); }
+.ring.complete::after { content: ''; width: 12px; height: 12px; background: #fff; mask: var(--star) center / 12px no-repeat; }
+.tag { position: absolute; left: 0; top: 0; width: 20px; height: 20px; padding: 0; pointer-events: auto; }
+.tag .ring { position: absolute; inset: 2px; box-shadow: 0 0 0 2px #fff, 0 2px 6px 1px #1b2a4460; transition: transform .15s; }
+.tag b {
+  position: absolute; height: 26px; display: flex; align-items: center; gap: 6px; padding: 0 9px; white-space: nowrap;
+  font: 600 16px/1 var(--sign); word-spacing: 0; color: #fff; background: var(--road); border: 1.5px solid #fff; border-radius: 5px; box-shadow: 0 2px 7px #1b2a4460;
 }
-.tag::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px; margin-left: -6px; background: inherit; transform: rotate(45deg); border-radius: 2px; }
-.tag b { font-weight: 700; }
-.tag i { font-style: normal; font-size: 12.5px; color: var(--soft); margin-left: 7px; font-variant-numeric: tabular-nums; }
-.tag:hover { background: #ffe9a8; }
+.tag img { height: 20px; flex: none; margin-left: -5px; }
+.tag b, .tag[data-side='0'] b { left: 50%; bottom: calc(100% + 1px); transform: translateX(-50%); }
+.tag[data-side='1'] b { left: calc(100% + 1px); bottom: -3px; transform: none; }
+.tag[data-side='2'] b { left: auto; right: calc(100% + 1px); bottom: -3px; transform: none; }
+.tag[data-side='3'] b { top: calc(100% + 1px); bottom: auto; }
+.tag[data-side='-1'] b { opacity: 0; pointer-events: none; }
+/* No room for the sign: only the shield, right on the place. */
+.tag.armed[data-side='-1']:not(:hover, :focus-visible) { & .ring, & span { display: none; } }
+.tag.armed[data-side='-1'] b { opacity: 1; pointer-events: auto; }
+.tag.armed[data-side='-1']:not(:hover, :focus-visible) b { bottom: -3px; padding: 0 3px; & img { margin: 0; } }
+.tag::before { content: ''; position: absolute; inset: -5px; }
+.tag:hover, .tag:focus-visible { z-index: 300000 !important; }
+.tag:hover b, .tag:focus-visible b { background: #1a62d6; }
+.tag:hover .ring, .tag:focus-visible .ring { transform: scale(1.2); }
+.tag:hover b, .tag:focus-visible b { opacity: 1; }
 
-.tag.beside::after { display: none; }
-.tag.dot { width: 20px; height: 20px; padding: 0; border: 3px solid var(--red); }
-.tag.dot::after { display: none; }
-.tag.dot::before { content: ''; position: absolute; inset: -14px; }
-.tag.dot b { position: absolute; left: 50%; bottom: calc(100% + 7px); transform: translateX(-50%); background: var(--paper); padding: 4px 12px; border-radius: 99px; opacity: 0; pointer-events: none; }
-.tag.dot i { display: none; }
-.tag.dot:hover, .tag.dot:focus-visible { z-index: 200000 !important; }
-.tag.dot:hover b, .tag.dot:focus-visible b { opacity: 1; }
+/* To the places next door: the yellow direction signs. Without room for the sign, the land itself can still be tapped. */
+.way {
+  position: absolute; left: 0; top: 0; height: 24px; display: flex; align-items: center; padding: 0 8px; white-space: nowrap; pointer-events: auto;
+  font: 600 14.5px/1 var(--sign); word-spacing: 0; color: #1d1d1b; background: #ffcb2e; border: 1.5px solid #1d1d1b; border-radius: 5px; box-shadow: 0 0 0 1.5px #ffcb2e, 0 2px 7px #1b2a4460;
+}
+.way::before { content: ''; position: absolute; inset: -5px; }
+.way[data-side='-1'] { visibility: hidden; }
+.way:is(:hover, :focus-visible, .lit) { visibility: visible; z-index: 300000 !important; background: #ffdf70; }
 
 #hud { position: fixed; inset: 0; pointer-events: none; padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); transition: color .8s; }
 #hud button { pointer-events: auto; }
 .dark #hud { color: #fff6e2; }
-.card { max-width: 330px; text-shadow: 0 0 5px #ffffffd0, 0 0 14px #ffffffb0, 0 0 26px #ffffff90; }
-.dark .card { text-shadow: 0 0 5px #111a3ce0, 0 0 14px #111a3cc0, 0 0 26px #111a3c90; }
-body.watching .card { opacity: 0; }
-.card { transition: opacity .5s; }
-.trail { display: flex; gap: 6px; align-items: center; min-height: 26px; font-weight: 600; font-size: 15px; }
-.trail button { padding: 2px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.card h1 { font: 600 clamp(38px, 5.4vw, 62px)/1 var(--title); letter-spacing: -.02em; margin: 2px 0 8px; }
-.card p { font-size: 16px; text-wrap: balance; }
-:root { --sight: #2d6f8f; }
-.score { display: grid; gap: 5px; margin-top: 12px; font-size: 14px; font-weight: 600; }
-.dots { display: flex; align-items: center; gap: 6px; }
-.dots span:first-child { width: 62px; }
-.dots span:last-child { margin-left: 3px; font-variant-numeric: tabular-nums; }
-.dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; opacity: .55; }
-.dots i.on { background: var(--gold); border-color: var(--gold); opacity: 1; }
-.dots.sights i.on { background: var(--sight); border-color: var(--sight); }
-.dark .dots.sights i.on { background: #6db7d8; border-color: #6db7d8; }
-.card { display: flex; flex-direction: column; max-height: 100%; }
+/* Where you are: plates on two posts, like by the road. The sign of the place, and white plates with what is found and the places inside. White, so that a ring there reads like one on the map. */
+.card { width: 300px; display: flex; flex-direction: column; gap: 6px; max-height: 100%; transition: opacity .5s; font-family: var(--sign); word-spacing: 0; }
 .card > * { flex: none; }
-.card .inside { flex: 0 1 auto; min-height: 34px; width: fit-content; max-width: 100%; margin-top: 14px; padding: 5px 12px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; font-size: 14px; color: var(--ink); text-shadow: none; background: var(--paper); border-radius: 16px; box-shadow: 0 2px 0 #0002, 0 4px 12px #1b2a4422; pointer-events: auto; }
-.card .inside[open] { width: 280px; padding-bottom: 8px; }
-.inside summary { cursor: pointer; font-weight: 700; padding: 2px 0; }
-.inside ul { list-style: none; padding: 3px 0 0; }
-.inside li button { width: calc(100% + 12px); margin: 0 -6px; display: flex; justify-content: space-between; gap: 10px; align-items: baseline; text-align: left; padding: 2px 6px; border-radius: 8px; }
-.inside li button:hover { background: #ffe9a8; }
-.inside small { flex: none; font-size: 13px; color: var(--soft); }
+body.watching .card { opacity: 0; }
+.plate { position: relative; padding: 12px 14px 13px; color: #fff; background: var(--road); border: 2px solid #fff; border-radius: 8px; box-shadow: 0 3px 10px #1b2a4455; pointer-events: auto; }
+.plate:not(:last-child)::after { content: ''; position: absolute; left: 44px; right: 44px; top: calc(100% + 2px); height: 6px; border: solid #8d97a3; border-width: 0 7px; }
+.trail { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: center; margin: -3px 0 6px; font-weight: 600; font-size: 14px; }
+.trail button { padding: 2px 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.card h1 { display: flex; align-items: center; gap: 11px; font: 600 34px/1.05 var(--sign); overflow-wrap: anywhere; }
+.card h1.long { font-size: 26px; }
+.card .arms { height: 52px; }
+.card p { margin-top: 8px; font-size: 15px; line-height: 1.35; text-wrap: pretty; }
+:root { --sight: #96501f; --road: #0a47a9; --sign: Barlow, 'DIN Alternate', 'Segoe UI', sans-serif; }
+.score { display: grid; gap: 5px; padding: 9px 14px; font-size: 14px; font-weight: 600; }
+.score, .inside { color: var(--ink); background: #fff; box-shadow: inset 0 0 0 1.5px var(--ink), 0 3px 10px #1b2a4455; }
+.dots { display: flex; align-items: center; gap: 4px; }
+.dots span:first-child { flex: none; width: 54px; }
+.dots span:last-child { margin-left: auto; padding-left: 4px; font-variant-numeric: tabular-nums; }
+.dots i { flex: 0 1 12px; min-width: 0; aspect-ratio: 1; border-radius: 50%; border: 2px solid #98a0ae; }
+.dots i.on { background: var(--gold); border-color: var(--gold); }
+.dots.sights i { border-radius: 4px; }
+.dots.sights i.on { background: var(--sight); border-color: var(--sight); }
+.card .inside { flex: 0 1 auto; min-height: 38px; padding: 7px 14px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #24304a70 #0000; font-size: 15px; font-weight: 500; }
+.card .inside[open] { padding-bottom: 9px; }
+.inside summary { cursor: pointer; font-weight: 600; padding: 1px 0; }
+.inside ul { list-style: none; padding: 4px 0 0; }
+.inside li button { width: calc(100% + 16px); margin: 0 -8px; display: flex; gap: 9px; align-items: center; text-align: left; padding: 2px 8px; border-radius: 5px; }
+.inside li button:hover { background: #dfe9fa; }
+.inside small { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; font-size: 14px; }
 .star { color: var(--red); font-size: 16px; line-height: 1; }
 .tree .star { color: inherit; }
 body.watching #hud .card :is(button, .inside) { pointer-events: none; }
 .badge, .key { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .badge::before, .key::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; background: var(--gold); }
-.badge.sights::before, .key.sights::before { background: #4d9cc0; }
+.badge.sights::before, .key.sights::before { background: #b9672f; border-radius: 2.5px; }
 .badge + .badge { margin-left: 9px; }
 .tools { position: absolute; right: 20px; top: max(18px, env(safe-area-inset-top)); display: flex; gap: 8px; color: var(--ink); }
-.round, .book { height: 44px; border-radius: 99px; background: var(--paper); box-shadow: 0 2px 0 #0002, 0 4px 12px #1b2a4422; }
-.round { width: 44px; font-size: 19px; }
+.round, .book { height: 44px; border-radius: 99px; background: #fff; box-shadow: 0 2px 0 #0002, 0 4px 12px #1b2a4422; }
+.round { width: 44px; display: grid; place-items: center; }
 .needle { display: inline-block; width: 10px; height: 28px; vertical-align: middle; background: linear-gradient(var(--red) 50%, #9aa5b5 50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.round.off { color: #aab; text-decoration: line-through; }
-.book { padding: 0 17px; font-weight: 700; }
-.book span { color: var(--soft); font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; }
-@media (pointer: coarse) { .pin::before { padding: 10px; margin: -10px; } }
+.book { padding: 0 17px 0 14px; font: 600 15.5px/1.4 var(--sign); word-spacing: 0; }
+.book .icon { margin-right: 8px; vertical-align: -5px; }
+.book span:not(.icon) { color: var(--soft); font-weight: 600; margin-left: 4px; font-variant-numeric: tabular-nums; }
+@media (pointer: coarse) { :is(.tag, .way)::before { inset: -12px; } .pin::before { width: 44px; height: 44px; margin: -10px; } }
 .round:hover, .book:hover { background: #ffe9a8; }
 
 .notes { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(540px, calc(100vw - 24px)); display: grid; gap: 10px; justify-items: center; color: var(--ink); }
@@ -84,7 +105,7 @@ body.watching #hud .card :is(button, .inside) { pointer-events: none; }
 .find { display: flex; gap: 15px; align-items: flex-start; background: var(--paper); padding: 16px 20px 18px 16px; border-radius: 18px; max-height: min(52dvh, 460px); overflow: auto; overscroll-behavior: contain; animation: rise .45s cubic-bezier(.2, 1.3, .4, 1); }
 .find b { font: 600 20px/1.2 var(--title); }
 .find > div { flex: 1; min-width: 0; padding-right: 34px; }
-.find.sight .stamp { background: #d7ecf3; border: 2px solid #2d6f8f; transform: none; }
+.find.sight .stamp { background: #f6e3d3; border: 2px solid var(--sight); transform: none; }
 .dismiss { position: absolute; right: 14px; top: 10px; width: 40px; height: 40px; border-radius: 50%; font-size: 25px; line-height: 1; background: #f1e8d5; }
 .dismiss:hover { background: #ffe9a8; }
 .story p { font-size: 15.5px; line-height: 1.5; margin-top: 5px; }
@@ -95,14 +116,15 @@ body.watching #hud .card :is(button, .inside) { pointer-events: none; }
 .topic { background: #e6f2f5; border-radius: 12px; padding: 11px 15px 13px; margin: 9px 0 11px; }
 .story .topic small { display: block; font-size: 13.5px; color: #47607a; margin: 0; }
 .more { font-size: 15px; font-weight: 700; color: #a83420; padding: 6px 0 2px; text-decoration: underline; text-underline-offset: 3px; }
-.pin { position: absolute; left: 0; top: 0; pointer-events: auto; width: 26px; height: 26px; border-radius: 50%; background: #2d6f8f; border: 2px solid var(--paper); box-shadow: 0 2px 8px #1b2a4455; color: #fff; font: 700 15px/1 var(--title); }
-.pin::before { content: 'i'; }
-.pin::after { content: attr(data-name); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; background: var(--ink); color: #fff8e8; font: 600 14px var(--text); padding: 4px 11px; border-radius: 99px; opacity: 0; pointer-events: none; }
-.pin:hover, .pin:focus-visible { z-index: 200000 !important; }
+/* Sights wear the brown sign for a place worth seeing, without the white square of the real one: too much at this size. It fades once you have been there.
+   Whole and even sizes only, or the browser rounds plate and symbol differently and the symbol sits off centre. */
+.pin { position: absolute; left: 0; top: 0; pointer-events: auto; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 6px; background: var(--sight); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 7px #1b2a4460; }
+.pin::before { content: ''; width: 18px; height: 18px; background: currentColor; mask: var(--loop) center / 18px no-repeat; }
+.pin::after { content: attr(data-name); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; background: var(--sight); color: #fff; font: 600 15.5px/1 var(--sign); padding: 5px 10px 6px; border: 1.5px solid #fff; border-radius: 5px; box-shadow: 0 2px 7px #1b2a4460; opacity: 0; pointer-events: none; }
+.pin:hover, .pin:focus-visible { z-index: 300000 !important; }
 .pin:hover::after, .pin:focus-visible::after { opacity: 1; }
-.pin.read { background: #7fa3b3; }
-.pin.read::before { content: '✓'; font-family: var(--text); }
-body.watching .pin, body.watching .tag { opacity: 0; pointer-events: none; }
+.pin.read { background: #c39a7e; }
+body.watching :is(.pin, .tag, .way) { opacity: 0; pointer-events: none; }
 .stamp { flex: none; width: 58px; height: 58px; display: grid; place-items: center; font-size: 31px; border-radius: 50%; background: #ffe6a3; border: 2px dashed var(--red); transform: rotate(-7deg); }
 .find.all .stamp { background: var(--red); color: #fff; border-color: #fff; }
 .find.all b { font-size: 24px; }
@@ -110,9 +132,9 @@ body.watching .pin, body.watching .tag { opacity: 0; pointer-events: none; }
 .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
 .finished { flex: none; display: grid; justify-items: end; gap: 10px; }
 .finished .done { justify-self: end; }
-.replay { justify-self: start; margin-top: 4px; height: 38px; padding: 0 16px; border-radius: 99px; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 700; text-shadow: none; box-shadow: 0 2px 0 #0002, 0 4px 12px #1b2a4422; }
-.replay span { color: var(--red); }
-.replay:hover { background: #ffe9a8; }
+.replay { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 4px 0 2px; height: 34px; border-radius: 5px; background: var(--road); color: #fff; font-size: 14px; font-weight: 600; }
+.replay .icon { width: 16px; height: 16px; }
+.replay:hover { background: #1a62d6; }
 body.watching .replay { pointer-events: none !important; }
 body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility: hidden; }
 #labels, .tools > * { transition: opacity .5s; }
@@ -137,6 +159,8 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 .tree button:hover { background: #ffffff1c; }
 .tree [aria-current] { background: #fdf3dc; color: var(--ink); font-weight: 700; }
 .tree small { flex: none; }
+.unofficial { margin-top: auto; padding: 14px 10px 0; font-size: 13px; line-height: 1.35; opacity: .85; }
+.reset + .unofficial { margin-top: 0; padding-top: 6px; }
 .reset { margin-top: auto; padding: 14px 10px 4px; text-align: left; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
 .sheet { overflow: auto; padding: 28px 30px 34px; }
 .sheet > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding-right: 48px; margin-bottom: 22px; }
@@ -152,8 +176,8 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 .sheet header + h4 { margin-top: 0; }
 .sheet h4 .key::before { width: 13px; height: 13px; margin-right: 9px; }
 .sheet h4 small { font: 14.5px var(--text); color: var(--soft); }
-.entry.sight .stamp { background: #d7ecf3; border: 2px solid var(--sight); transform: none; }
-.unknown.sight .photo { background: #e3eef1; border-color: #a9c6d2; }
+.entry.sight .stamp { background: #f6e3d3; border: 2px solid var(--sight); transform: none; }
+.unknown.sight .photo { background: #f3e2d5; border-color: #cda287; }
 .unknown.sight .photo span { filter: grayscale(1); opacity: .45; }
 .photo { position: relative; aspect-ratio: 5 / 4; background: #fff; border: 7px solid #fff; border-radius: 3px; box-shadow: 0 1px 2px #0003, 0 5px 14px #3b2d1026; display: grid; place-items: center; font-size: 58px; }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
@@ -164,9 +188,17 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 .close { position: absolute; right: 16px; top: 16px; width: 42px; height: 42px; border-radius: 50%; font-size: 28px; line-height: 1; background: #f1e8d5; }
 
 @media (max-width: 700px) {
-  .card { max-width: none; padding-top: 50px; }
-  .card h1 { font-size: 38px; }
-  .card p { font-size: 15px; max-width: 300px; }
+  .card { width: 100%; padding-top: 52px; }
+  .card h1 { font-size: 27px; }
+  .card .arms { height: 38px; }
+  .plate:first-child { padding: 9px 12px 10px; }
+  .card p { margin-top: 5px; font-size: 14.5px; }
+  .card .inside { width: fit-content; }
+  .score { grid-template-columns: 1fr 1fr; gap: 5px 26px; padding: 7px 12px; }
+  .score .dots i { display: none; }
+  .replay { grid-column: 1 / -1; }
+  #hud { padding-left: 16px; padding-right: 16px; }
+  .card .inside[open] { width: 100%; }
   .tools { left: 16px; right: 16px; }
   .find { display: block; padding: 14px 16px 16px; }
   .find > .stamp { float: left; width: 46px; height: 46px; font-size: 25px; margin: 0 12px 4px 0; }
@@ -177,9 +209,11 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
   .find > div > b { padding-right: 0; }
   .book { margin-left: auto; padding: 0 14px; font-size: 14px; line-height: 1.25; }
   .book span { margin: 0; font-size: 12.5px; }
-  .book > span { display: block; }
+  .book > span:not(.icon) { display: block; }
+  .book .icon { display: none; }
   .badge + .badge { margin-left: 7px; }
-  .tag { font-size: 14px; padding: 5px 10px 6px; }
+  .tag b { font-size: 14.5px; padding: 0 7px; }
+  .way { font-size: 13px; height: 22px; padding: 0 6px; }
   .spread { display: block; overflow: auto; }
   .logbook aside { padding: 20px 14px 14px; overflow: visible; }
   .tree ul { display: contents; }

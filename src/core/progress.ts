@@ -135,9 +135,9 @@ export const photos = {
 const SEEN = 'wm_parties'
 let had: Set<string> | null = null
 export const parties = {
-  /** `old` are places to leave in peace: they were complete before there were any shows. */
-  load(old: string[] = []) {
-    try { const kept = localStorage.getItem(SEEN); had = new Set<string>(kept ? JSON.parse(kept) : old); if (!kept) this.save() } catch { had ??= new Set(old) }
+  /** `old` are places to leave in peace: they were complete before there were any shows. `now` tells where a place has moved to. */
+  load(old: string[] = [], now = (path: string) => path) {
+    try { const kept = localStorage.getItem(SEEN); had = new Set<string>(kept ? (JSON.parse(kept) as string[]).map(now) : old); if (!kept) this.save() } catch { had ??= new Set(old) }
   },
   save() { try { localStorage.setItem(SEEN, JSON.stringify([...had!])) } catch { /* then it lasts until the page is closed */ } },
   had: (path: string) => !!had?.has(path),

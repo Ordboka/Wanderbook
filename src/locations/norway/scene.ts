@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
+import { counties } from './counties'
 import place from './location'
 import { PLAIN, nextDoor } from './nextdoor'
 import { reindeer } from './shared'
@@ -10,18 +11,19 @@ import data from './terrain.json'
 const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, turn: -0.62, x: -3.75, z: -2.5 }
 
 export default defineScene(place, {
-  view: { yaw: 6, pitch: 43.5, distance: 47, target: [-5.6, 0, 2.6], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
+  view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
   build({ kit, root, sound, sparks, secret, act, every, locate, night }) {
     const land = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE })
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
-    land.build(kit, root, (m, z, wobble) => {
+    const shires = counties(land.locate, land.height)
+    land.build(kit, root, (m, z, wobble, x) => {
       const snow = 1180 + z * 24 + wobble * 260 // the snow line drops as you go north
       if (m > snow) return '#f4f8fa'
-      if (m > snow - 380) return wobble > 0.5 ? '#a7a795' : '#98a08a'
-      if (m > 420) return '#86a56b'
-      return wobble > 0.5 ? '#7fb35f' : '#76aa59'
+      if (m > snow - 380) return shires.tint(wobble > 0.5 ? '#a7a795' : '#98a08a', x, z, 0.22)
+      return shires.tint(m > 420 ? '#86a56b' : wobble > 0.5 ? '#7fb35f' : '#76aa59', x, z, 0.55)
     })
+    shires.draw(kit, root)
     const spot = (lat: number, lon: number) => land.locate(lat, lon)
     const { on: abroad, sail } = nextDoor(kit, root, { size: SIZE, rim: RIM, spot, height: land.height })
     every(sail)
@@ -29,7 +31,7 @@ export default defineScene(place, {
     const ground = (x: number, z: number) => Math.max(land.height(x, z), abroad(x, z) ? PLAIN : 0)
     // Forest where Norway is forest: the south-east and Trøndelag.
     for (const [lat, lon, r, n] of [[60.9, 11.7, 1.8, 60], [59.45, 9.4, 1.3, 34], [63.9, 12, 1.5, 38], [65.6, 13.6, 1.1, 20], [58.7, 8.3, 1.1, 22]]) {
-      const c = spot(lat, lon), mirrors = spot(59.76, 8.7) // Telemark's landmark needs a clearing
+      const c = spot(lat, lon), mirrors = spot(59.45, 8.6) // Telemark's landmark needs a clearing
       kit.forest(root, c.x, c.z, r, n, { size: 0.36, seed: lat, height: land.height, skip: (x, z) => { const h = land.height(x, z); return h < 0.06 || h > 0.75 || Math.hypot(x - mirrors.x, z - mirrors.z - 0.3) < 0.75 } })
     }
 
@@ -536,7 +538,7 @@ export default defineScene(place, {
 
     // ---------- the cabin ----------
     // On the Hardangervidda plateau, just south of the Bergen Line.
-    const plot = spot(60.25, 8.1), hytte = kit.live(root, plot.x, plot.y + 0.1, plot.z), W = 0.92, D = 0.78
+    const plot = spot(60.12, 7.6), hytte = kit.live(root, plot.x, plot.y + 0.1, plot.z), W = 0.92, D = 0.78
     hytte.rotation.y = -0.4
     hytte.scale.setScalar(0.75); kit.ball(hytte, '#f7fafc', 1.02, 0.08, -0.06, 0.05, 0.14, 0.88)
     const cosy = kit.group(hytte, -0.08, 0.05, -0.12)

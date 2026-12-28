@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import { home as flats } from '../../home'
 import place from './location'
 
 export default defineScene(place, {
@@ -56,7 +57,70 @@ export default defineScene(place, {
     ;[['#e2c25a', -10.1, -9.7], ['#c8553d', -10.6, -8.4], ['#f1ece0', -10.8, -7.1], ['#8fb0a4', -10.95, -5.8], ['#d98d6a', -11, -4.5]].forEach(([c, x, z], i) => { kit.house(root, c as string, x as number, z as number, { w: 0.85, d: 0.8, h: 0.5, turn: 1.35 - i * 0.04 }); kit.ball(root, i % 2 ? '#e88fa8' : '#6fa653', 0.13, (x as number) + 0.62, 0.1, (z as number) + 0.6, 0.12) })
     // The sailcloth mill, now the art school, and the brick halls and new blocks of Vulkan across the river.
     kit.block(root, '#b8604a', 1.3, 1.05, 2.9, -4.95, -7.4, { floors: 3, roof: '#5b5560', turn: -0.25 })
-    kit.block(root, '#a5523c', 1.7, 0.8, 1.3, -9.9, -2, { floors: 2, roof: '#5b5560', turn: 0.1 }); kit.block(root, '#4b5563', 1.2, 1.7, 1.2, -11.9, 0.2, { turn: 0.1 }); kit.block(root, '#e9e2d3', 1.2, 1.35, 1.2, -11.7, 2.3, { turn: 0.1 })
+    kit.block(root, '#4b5563', 1.2, 1.7, 1.2, -11.9, 0.2, { turn: 0.1 }); kit.block(root, '#e9e2d3', 1.2, 1.35, 1.2, -11.7, 2.3, { turn: 0.1 })
+    // The hall behind Mathallen stands in the slope: only the river side of its basement has windows, and there the Tigers
+    // are at practice, in burgundy. Nobody counts them.
+    { const g = kit.group(root, -9.9, 0, -2), H = 0.58, W = 1.7, D = 1.8, stone = '#8d8580', trim = '#fff4e2'; g.rotation.y = 0.1
+      kit.block(g, '#a5523c', W, 0.72, D, 0, 0, { y: H, floors: 2, roof: '#5b5560' })
+      // Grass up to the ground floor on three sides, falling away towards the river.
+      for (const s of [-1, 1]) kit.cut(g, '#9cc777', [[-1.38, 0], [0.8, 0], [-0.3, H - 0.04], [-1.05, H - 0.04]], 0.26, 0, 0, s * (D / 2 + 0.12))
+      kit.cut(g, '#9cc777', [[-1.38, 0], [-0.8, 0], [-0.8, H - 0.04], [-1.05, H - 0.04]], D, 0, 0, 0)
+      // Inside, +z is the river and the court lies along x.
+      const court = kit.group(g, W / 2, 0, 0); court.rotation.y = Math.PI / 2
+      const deep = 1.2, half = D / 2
+      kit.box(court, stone, D, H, W - deep, 0, 0, -(W + deep) / 2); for (const s of [-1, 1]) kit.box(court, stone, 0.05, H, deep, s * (half - 0.025), 0, -deep / 2)
+      kit.box(court, kit.glow('#ffe2b0', '#efe6d2'), D - 0.1, H, 0.01, 0, 0, -deep + 0.005); kit.box(court, kit.glow('#d99a55', '#d29a5c'), D - 0.1, 0.03, deep - 0.06, 0, 0, -deep / 2 - 0.03)
+      kit.box(court, stone, D, 0.07, 0.05, 0, 0, -0.025); kit.box(court, stone, D, 0.05, 0.05, 0, H - 0.05, -0.025)
+      for (const x of [-0.87, -0.29, 0.29, 0.87]) kit.box(court, trim, 0.035, H - 0.1, 0.04, x, 0.06, -0.015)
+      kit.box(court, trim, D - 0.06, 0.025, 0.05, 0, 0.06, -0.01)
+      kit.box(court, trim, 0.012, 0.004, deep - 0.1, 0, 0.03, -deep / 2); kit.ring(court, trim, 0.13, 0.006, 0, 0.032, -0.55).rotation.x = Math.PI / 2
+      for (const s of [-1, 1]) { kit.box(court, '#ffffff', 0.012, 0.13, 0.2, s * 0.8, 0.36, -0.55); kit.box(court, '#7a1f35', 0.014, 0.05, 0.07, s * 0.798, 0.385, -0.55); kit.ring(court, '#e8622c', 0.042, 0.006, s * 0.745, 0.385, -0.55).rotation.x = Math.PI / 2; kit.disk(court, kit.glass('#ffffff', 0.55), 0.024, 0.055, s * 0.745, 0.327, -0.55, 0.04, 10) }
+      type Leg = [at: number, x: number, z: number]
+      // Every third time round the one with the red hair gets the ball instead, and dunks it. These are the ways they run then.
+      const DUNK: Leg[][] = [
+        [[0, -0.5, -0.4], [2.4, -0.02, -0.35], [4.6, 0.12, -0.25], [7.8, -0.5, -0.4]],
+        [[0, 0.1, -0.7], [2.2, 0.36, -0.22], [6.6, 0.4, -0.22], [9.4, 0.1, -0.7]],
+        [[0, 0.2, -0.95], [3.6, 0.42, -0.95], [6.6, 0.42, -0.95], [9.2, 0.2, -0.95]],
+        [[0, -0.2, -0.75], [4.6, 0.02, -0.92], [5.6, 0.05, -0.9], [6.4, 0.38, -0.58], [7.8, 0.12, -0.6], [9.6, -0.2, -0.75]],
+        [[0, 0.3, -0.5], [2.6, -0.1, -0.6], [4.5, 0, -0.58], [5.4, 0.42, -0.55], [5.9, 0.645, -0.55], [6.9, 0.645, -0.55], [7.6, 0.5, -0.4], [9.4, 0.3, -0.5]],
+      ]
+      const LOOP = 10, team = ([
+        ['#f0c09a', '#2b2024', '7', [[0, -0.5, -0.4], [2.4, -0.02, -0.35], [4.6, 0.12, -0.3], [7.8, -0.5, -0.4]]],
+        ['#8a5a3c', '#1d1718', '11', [[0, 0.1, -0.7], [2.2, 0.36, -0.22], [4, 0.45, -0.3], [6.4, 0.45, -0.3], [9.4, 0.1, -0.7]]],
+        ['#e8b48c', '#d9a441', '23', [[0, 0.2, -0.95], [3.6, 0.42, -0.8], [6, 0.42, -0.8], [9.2, 0.2, -0.95]]],
+        ['#6d4630', '#1d1718', '4', [[0, -0.2, -0.75], [4.6, 0.22, -0.55], [6.2, 0.5, -0.55], [7.8, 0.12, -0.6], [9.6, -0.2, -0.75]]],
+        ['#f3c9a8', '#d9481c', '15', [[0, 0.3, -0.5], [3.8, 0.27, -0.92], [6.2, 0.27, -0.92], [9.4, 0.3, -0.5]]],
+      ] as [string, string, string, Leg[]][]).map(([skin, hair, no, usual], n) => {
+        const p = kit.person(court, 0, 0.03, 0, { coat: '#7a1f35', trousers: '#7a1f35', skin, hair, size: 0.54 })
+        for (const [a, s] of [[p.armL, -1], [p.armR, 1]] as const) kit.rod(a, skin, [s * 0.006, -0.03, 0], [s * 0.025, -0.135, 0], 0.031) // sleeveless
+        for (const l of [p.legL, p.legR]) kit.box(l, skin, 0.069, 0.075, 0.079, 0, -0.135, 0)
+        for (const s of [-1, 1]) kit.sign(p.g, no, 0.075, 0, 0.23, s * 0.098, { bg: '#7a1f35', ink: '#ffffff' }).rotation.y = s < 0 ? Math.PI : 0
+        const where = (t: number, dunk: boolean): [number, number] => { const legs = dunk ? DUNK[n] : usual; let i = 0; while (i < legs.length - 1 && t >= legs[i + 1][0]) i++; const a = legs[i], b = legs[i + 1] ?? [LOOP, legs[0][1], legs[0][2]], k = ramp(t, a[0], b[0]); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k)] }
+        return { ...p, where }
+      })
+      const ball = kit.live(court); kit.ball(ball, '#e8772e', 0.026)
+      // Who has the ball, and when it is in the air: 7 brings it up, over to 11, over to 23, who shoots; 4 takes it and gives it back.
+      const HOOP: [number, number, number] = [0.745, 0.4, -0.55]
+      every((time) => {
+        const t = time % LOOP, dunk = Math.floor(time / LOOP) % 3 === 2, at = team.map((p) => p.where(t, dunk)), jump = dunk ? 0 : hop(t, 5, 5.6), star = dunk ? 4 : 2
+        // Up, a moment on the rim, and down again.
+        const fly15 = dunk ? 0.135 * hold(t, 5.4, 5.8, 6.45, 6.75) + 0.035 * hop(t, 5.5, 6) : 0, hang = dunk ? hold(t, 5.35, 5.6, 6.45, 6.75) : 0
+        const hand = (i: number, dribble = true): [number, number, number] => { const g = team[i].g.rotation.y, [x, z] = at[i]; return [x + 0.07 * Math.sin(g), dribble ? 0.056 + 0.1 * Math.abs(Math.cos(t * 7)) : 0.18, z + 0.07 * Math.cos(g)] }
+        const fly = (a: [number, number, number], b: [number, number, number], from: number, to: number, up: number): [number, number, number] => { const k = part(t, from, to); return [lerp(a[0], b[0], k), lerp(a[1], b[1], k) + up * 4 * k * (1 - k), lerp(a[2], b[2], k)] }
+        const has = t < 2.4 ? 0 : t < 4.2 ? 1 : t < 5.2 ? star : t < 8.2 ? 3 : 0
+        const face = [[0.745, -0.55], [0.745, -0.55], [0.745, -0.55], [t < 6.8 ? 0.745 : -0.5, t < 6.8 ? -0.55 : -0.4], dunk && t > 4.2 && t < 7.2 ? [0.8, -0.55] : dunk ? [0.36, -0.22] : at[2]]
+        team.forEach((p, i) => {
+          const [x, z] = at[i], [px, pz] = p.where(Math.max(0, t - 0.05), dunk), run = Math.min(1, Math.hypot(x - px, z - pz) * 60), [fx, fz] = i === 0 && t > 4.6 && t < 7.8 ? [-0.9, -0.4] : face[i]
+          p.g.position.set(x, 0.03 + (i === 2 ? 0.07 * jump : i === 4 ? (dunk ? fly15 : 0.05 * hop(t, 5.1, 5.7)) : 0), z); p.g.rotation.y = Math.atan2(fx - x, fz - z)
+          p.walk(t * 11 + i, i === 4 && hang > 0.1 ? 0.3 : 0.75 * run); p.armL.rotation.z = p.armR.rotation.z = 0
+          if (i === has) p.armR.rotation.x = -0.75 - 0.35 * Math.cos(t * 14)
+        })
+        const shoot = dunk ? 0 : hold(t, 4.6, 4.95, 5.4, 5.9), guard = dunk ? 0 : hold(t, 4.4, 4.8, 5.7, 6.1), cheer = hold(t, 6, 6.2, 6.8, 7.1)
+        for (const [i, k] of [[2, Math.max(shoot, cheer)], [4, guard], [1, cheer]] as const) { team[i].armL.rotation.x = lerp(team[i].armL.rotation.x, -2.7, k); team[i].armR.rotation.x = lerp(team[i].armR.rotation.x, -2.7, k) }
+        for (const a of [team[4].armL, team[4].armR]) a.rotation.x = lerp(a.rotation.x, -2.2, hang)
+        const high: [number, number, number] = [at[2][0] + 0.05, 0.3 + 0.07 * jump, at[2][1] + 0.03]
+        ball.position.set(...(t < 2.4 ? hand(0) : t < 2.8 ? fly(hand(0, false), hand(1, false), 2.4, 2.8, 0.03) : t < 4.2 ? hand(1) : t < 4.6 ? fly(hand(1, false), hand(star, false), 4.2, 4.6, 0.03) : dunk && t < 5.35 ? hand(4) : dunk && t < 5.95 ? fly(hand(4, false), [at[4][0] + 0.09, 0.28 + fly15, -0.55], 5.35, 5.6, 0) : t < 5.25 ? fly(hand(2, false), high, 4.6, 5, 0) : t < 5.95 ? fly(high, HOOP, 5.25, 5.95, 0.09) : t < 6.2 ? fly(HOOP, [0.72, 0.056, -0.55], 5.95, 6.2, 0) : t < 6.5 ? fly([0.72, 0.056, -0.55], hand(3, false), 6.2, 6.5, 0.05) : t < 8.2 ? hand(3) : t < 8.7 ? fly(hand(3, false), hand(0, false), 8.2, 8.7, 0.04) : hand(0)))
+      }) }
     // Churches: Paulus looks over Birkelunden, Sofienberg stands in its own park.
     const church = (x: number, z: number, turn: number, wall: string) => { const g = kit.group(root, x, 0, z); g.rotation.y = turn; kit.cut(g, wall, [[-0.45, 0], [0.45, 0], [0.45, 0.8], [0, 1.35], [-0.45, 0.8]], 1.5, 0, 0, -0.45); kit.box(g, wall, 0.5, 1.6, 0.5, 0, 0, 0.5); kit.cone(g, '#5f7f76', 0.36, 1.1, 0, 1.6, 0.5, 4).rotation.y = Math.PI / 4; kit.box(g, '#5a3a30', 0.2, 0.36, 0.04, 0, 0, 0.76); kit.box(g, kit.window, 0.14, 0.3, 0.04, 0, 0.75, 0.76); for (const s of [-1, 1]) for (const v of [-0.9, -0.5, -0.1]) kit.box(g, kit.window, 0.04, 0.4, 0.13, s * 0.45, 0.25, v) }
     church(-1.2, -8.9, Math.PI / 2, '#a5523c')
@@ -402,7 +466,19 @@ export default defineScene(place, {
 
     // ---------- one room, then and now ----------
     const home = kit.live(root, 3.5, 0, 4.2), wall = '#e2a63c', paper = '#d9c3a0'
-    kit.block(home, wall, 1.4, 0.95, 1.1, 0, 0, { y: 1.05, floors: 2 }); kit.cut(home, wall, [[-0.25, 0], [0.25, 0], [0, 0.32]], 0.9, 0, 2, 0.1)
+    // Upstairs, with the window at the back, somebody is making pancakes. Nobody counts it.
+    { const { room } = flats(kit, home, wall, 0, 0, { w: 1.4, h: 0.95, d: 1.1, floors: 2, bays: 4, y: 1.05, turn: Math.PI, roof: '#6a5a58', floor: 1, view: 0.62, paper: kit.glow('#ffd9a0', '#f1e6c4') })
+      kit.box(room, '#f4f1ea', 0.17, 0.13, 0.24, 0.17, 0, -0.14); kit.box(room, '#33394a', 0.14, 0.008, 0.2, 0.17, 0.13, -0.14); kit.box(room, '#2b2f36', 0.008, 0.07, 0.12, 0.083, 0.025, -0.14) // the stove
+      kit.disk(room, '#c8372d', 0.035, 0.045, 0.19, 0.138, -0.2, 0.035, 12); kit.box(room, '#8a5f3e', 0.09, 0.1, 0.2, -0.24, 0, -0.14); kit.disk(room, '#ffffff', 0.04, 0.006, -0.24, 0.1, -0.12, 0.045, 14); for (let i = 0; i < 4; i++) kit.disk(room, '#e2a84f', 0.032, 0.007, -0.24, 0.107 + i * 0.008, -0.12, 0.032, 12)
+      kit.halo(room, '#ffb85c', 0.7, 0, 0.26, -0.02, { strength: 0.35 })
+      const cook = kit.person(room, 0, 0, -0.11, { coat: '#3f8f9a', trousers: '#3a4660', hair: '#4a3428', size: 0.52, turn: Math.PI / 2 }); kit.box(cook.g, '#fff8ec', 0.13, 0.18, 0.02, 0, 0.12, 0.092)
+      const pan = kit.live(room), cake = kit.live(room); kit.disk(pan, '#2b2f36', 0.034, 0.012, 0, 0, 0, 0.042, 14); kit.rod(pan, '#2b2f36', [-0.035, 0.008, 0], [-0.095, 0.014, 0], 0.007); kit.disk(cake, '#e9b45c', 0.03, 0.007, 0, -0.003, 0, 0.03, 12)
+      const steam = [0, 1, 2].map(() => { const s = kit.live(room); kit.ball(s, '#ffffff', 0.014); return s })
+      every((t) => { const u = t % 5, toss = part(u, 2.6, 3.5), jerk = hold(u, 2.4, 2.6, 2.65, 2.9), catchIt = hold(u, 3.4, 3.5, 3.5, 3.75), py = 0.142 + 0.035 * jerk - 0.01 * catchIt
+        pan.position.set(0.15, py, -0.09); pan.rotation.z = 0.25 * jerk; cake.position.set(0.15, py + 0.014 + 0.13 * hop(toss, 0, 1), -0.09); cake.rotation.z = toss * TAU * 0.5 * 3
+        cook.armL.rotation.set(-1.15 - 0.3 * jerk, 0, 0.1); cook.armR.rotation.set(-1.15 - 0.3 * jerk, 0, -0.1); cook.head.rotation.x = 0.25 - 0.55 * hop(toss, 0, 1); cook.g.rotation.z = 0.03 * Math.sin(t * 2)
+        steam.forEach((s, i) => { const k = (t * 0.35 + i / 3) % 1; s.position.set(0.19 + 0.012 * Math.sin(t * 2 + i * 2), 0.19 + 0.13 * k, -0.2); s.scale.setScalar(Math.max(0.01, Math.sin(k * Math.PI))) }) }) }
+    kit.cut(home, wall, [[-0.25, 0], [0.25, 0], [0, 0.32]], 0.9, 0, 2, 0.1)
     for (const s of [-1, 1]) kit.box(home, wall, 0.06, 1.05, 1.1, s * 0.67, 0, 0)
     kit.box(home, paper, 1.3, 1.05, 0.06, 0, 0, -0.52); kit.box(home, '#a8764a', 1.3, 0.04, 1.06, 0, 0, 0)
     const front = kit.live(home, -0.7, 0, 0.55); kit.box(front, wall, 1.4, 1.05, 0.06, 0.7, 0, 0); kit.box(front, '#2f6b5a', 1.2, 0.05, 0.16, 0.7, 0.42, 0.06)

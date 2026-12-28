@@ -3,9 +3,22 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Østfold',
   kind: 'city',
-  tagline: 'The south-east corner: warm rocks, golden fields, star-shaped forts, and Sweden just across the water.',
+  tagline: 'The south-east corner: warm rocks, golden fields, star-shaped forts, a canal in the forest, and Sweden just across the water.',
   coords: [59.4, 11.12],
   secrets: {
+    steamer: {
+      name: 'Engineer, aged fifteen',
+      icon: '♨️',
+      difficulty: 'medium',
+      clue: 'On a lake in the forest near the Swedish border somebody is shovelling coal, and is not old enough to drive.',
+      fact: 'The steamship Engebret Soot was launched in 1862 to tow timber on these lakes, and still sails here in summer. It is one of the oldest propeller steamers in the world that still runs. Some of those who learn to keep the engine going are only 15.',
+      more: `It was the very first ship from the Nyland yard in Oslo, and is named after the man who built the canal. It carried people for a while, and then pulled logs for most of a century, with a few breaks.
+
+In 1974 it was taken to Oslo. The people at Ørje wanted it back, and kept asking. In 1987 it came home by road, and in 1995, after years of repairs, it was back in the water.
+
+It is looked after by a club of about 200 friends, who also train the next crew. You learn to feed the fire, oil everything that moves, and stay calm. No screen is involved.`,
+      source: 'https://no.wikipedia.org/wiki/DS_%C2%ABEngebret_Soot%C2%BB',
+    },
     whale: {
       name: 'The whale islands',
       icon: '🐋',
@@ -43,7 +56,7 @@ A former mayor says that when the ferries became free, the number of passengers 
 The factory began by making pulp for paper. A tree is only partly paper, so what do you do with the rest? The answer here is fish feed, cement additives, alcohol, and the taste of ice cream.
 
 In Norway you will meet vanilla in a [school bun](skolebrod). If you find it tastes faintly of forest, that is your imagination.`,
-      source: 'https://www.borregaard.com/company/news-archive/the-flavor-that-carries-vanillin-for-50-years/',
+      source: 'https://www.borregaard.com/product-areas/biovanillin/',
     },
     radar: {
       name: 'The ship under the wheat',
@@ -125,6 +138,21 @@ Moving the block took patience. It did not reach the park until the late 1920s, 
     },
   },
   sights: {
+    canal: {
+      name: 'The locks at Ørje',
+      icon: '🛶',
+      fact: 'At Ørje, a few kilometres from Sweden, boats climb ten metres in three steps. The locks were built around 1860 to get timber down to the sawmills in Halden. The gates are still opened by hand. Now it is mostly canoes that ask.',
+      more: `The Halden Canal is about 75 kilometres long, but most of it was there already: long, narrow lakes in the forest, one after the other. Only the waterfalls between them were in the way.
+
+A man called Engebret Soot worked out how to get past. He built his first canal in the 1840s, further north, and then started on this one. He died in 1859, the year before the locks here were ready.
+
+Further south, at Brekke, four locks in a row lift a boat 26.6 metres. That is higher than any other flight of locks in Northern Europe.
+
+The last logs went through in the early 1980s. Since then it has been very quiet here, which is what people come for: a tent, a canoe, and nobody in a hurry.`,
+      source: 'https://en.wikipedia.org/wiki/Halden_Canal',
+      at: [16.9, -12.1, 2.6],
+      size: [1.6, 2.8],
+    },
     oldtown: {
       name: 'The Old Town of Fredrikstad',
       icon: '⭐',

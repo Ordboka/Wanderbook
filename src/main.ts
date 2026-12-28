@@ -1,16 +1,18 @@
+import './ui/fonts.css'
+import './ui/icons.css'
 import './ui/style.css'
 import { Progress, cookieStore, parties, photos } from '@/core/progress'
-import { countries, lookup, moved, places, type Place } from '@/core/registry'
+import { around, countries, lookup, moved, places, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
 import { World } from '@/engine/world'
-import { Hud, complete, score } from '@/ui/hud'
+import { Hud, complete, share, score } from '@/ui/hud'
 import { Logbook } from '@/ui/logbook'
 
 const progress = new Progress(cookieStore, moved)
 await progress.load()
-parties.load([...places.values()].filter((p) => !p.children.length && complete(progress, p)).map((p) => p.path))
+parties.load([...places.values()].filter((p) => !p.children.length && complete(progress, p)).map((p) => p.path), (path) => lookup(path)?.path ?? path)
 
 let here: Place | undefined
 const go = (path: string) => { location.hash = `/${path}` }
@@ -25,8 +27,9 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
   compass: (degrees) => hud?.point(degrees),
   score(path) {
     const { sights, secrets } = score(progress, places.get(path)!, true)
-    return { short: `${sights.found + secrets.found} / ${sights.total + secrets.total}`, long: `${sights.found} of ${sights.total} sights, ${secrets.found} of ${secrets.total} secrets` }
+    return { part: share(progress, places.get(path)!), long: `${sights.found} of ${sights.total} sights, ${secrets.found} of ${secrets.total} secrets` }
   },
+  arms: (path) => places.get(path)?.arms,
   refused: (message) => hud!.say(message),
   secret({ id }) {
     const place = here!, news = progress.add(place.path, id)
@@ -90,17 +93,17 @@ async function travel() {
   const mine = ++trip
   if (place !== invited) invited = null
   if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
-  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() })))])
-  if (here && place.parent === here) await stage.enter(place.path)
+  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place)])
+  if (here) await stage.enter(place.path)
   if (mine !== trip) return
   veil.classList.add('shut')
   try {
-    const [[def, children]] = await Promise.all([load, wait(here ? 380 : 0)])
+    const [[def, children, nextDoor]] = await Promise.all([load, wait(here ? 380 : 0)])
     if (mine !== trip) return
     stage.endParty() // still under way in the place we are leaving
     here = place
     if (import.meta.env.DEV) document.querySelector('#shows')?.remove()
-    const world = new World(place.info, def, children, sound)
+    const world = new World(place.info, def, children, sound, nextDoor)
     hud!.show(place) // first, so that the stage knows how much room the list takes
     stage.show(world, def)
     document.title = `${place.info.name} · WorldMap`
@@ -119,6 +122,6 @@ async function travel() {
 addEventListener('hashchange', travel)
 addEventListener('pointerdown', () => sound.wake(), { capture: true })
 await travel()
-if (progress.empty) hud!.say('Tap anything that looks interesting. The round markers show the big sights. The small secrets you have to find yourself.', 9)
+if (progress.empty) hud!.say('Tap anything that looks interesting. The brown signs show the big sights. The small secrets you have to find yourself.', 9)
 
 if (import.meta.env.DEV) Object.assign(window, { worldmap: { stage, progress, go, places, party: (path = here!.path) => party(places.get(path)!) } })

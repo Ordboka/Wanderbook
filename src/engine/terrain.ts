@@ -41,8 +41,8 @@ export function readTerrain(data: TerrainData, { rise = 0.75, size = 1 } = {}) {
     const z = -6371 * k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l)) * unit
     return new T.Vector3(x, Math.max(0, height(x, z)), z)
   }
-  /** `tint` picks a colour from metres above sea level and z (north is negative). */
-  function build(kit: Kit, parent: T.Object3D, tint: (metres: number, z: number, wobble: number) => string) {
+  /** `tint` picks a colour from metres above sea level, z (north is negative), a dice for variety, and x. */
+  function build(kit: Kit, parent: T.Object3D, tint: (metres: number, z: number, wobble: number, x: number) => string) {
     const pos: number[] = [], col: number[] = [], c = new T.Color()
     for (let r = 0; r < rows - 1; r++)
       for (let q = 0; q < cols - 1; q++) {
@@ -50,7 +50,7 @@ export function readTerrain(data: TerrainData, { rise = 0.75, size = 1 } = {}) {
         if (corner.every((n) => coast[n] < -1.5)) continue
         for (const tri of [[0, 2, 1], [1, 2, 3]]) {
           const m = tri.reduce((s, i) => s + metres[corner[i]], 0) / 3
-          c.set(tint(m, Z(r), dice(q, r)))
+          c.set(tint(m, Z(r), dice(q, r), X(q)))
           for (const i of tri) { pos.push(X(q + (i & 1)), level(corner[i]), Z(r + (i >> 1))); col.push(c.r, c.g, c.b) }
         }
       }

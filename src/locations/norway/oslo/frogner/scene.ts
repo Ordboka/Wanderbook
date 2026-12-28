@@ -3,10 +3,11 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import place from './location'
+import { OVAL, edge, majorstuen, out, rim } from './majorstuen'
 
 // Gustav Vigeland's axis runs from the gate (south-east) to the Wheel of Life (north-west), bearing 303.5 degrees.
 // Here it lies along z, with the gate nearest the camera, so north points 56.5 degrees clockwise from -z.
-const NORTH = 56.5, WIDE = 46
+const NORTH = 56.5, WIDE = 62
 const flat = map({ center: [59.9269, 10.70121], perKm: 38, near: 0.2, far: 0.6 }) // the fountain
 /** A real spot on the turned island. The streets outside the park are squeezed once more. */
 const at = (lat: number, lon: number): [x: number, z: number] => {
@@ -20,31 +21,33 @@ const close = (focus: number) => (focus * 29) / WIDE
 
 export default defineScene(place, {
   north: NORTH,
-  view: { yaw: 14, pitch: 34, distance: WIDE, target: [0, 0.4, 0.4], portrait: { yaw: 14, pitch: 42, distance: 44, target: [0, 2.2, 0] } },
-  build({ kit, root, sound, sparks, secret, act, every }) {
+  view: { yaw: 14, pitch: 34, distance: WIDE, target: [4.4, 0, 3.4], portrait: { yaw: 14, pitch: 42, distance: 60, target: [4.4, 1.6, 3] } },
+  build(world) {
+    const { kit, root, sound, sparks, secret, act, every } = world
     const R = 16, granite = '#d9d3c7', pale = '#e9e4d9', bronze = '#6b7f6a', gravel = '#e8dcc0', street = '#c4c0ba'
-    kit.island(root, { r: R, top: '#93c06c' })
+    kit.island(root, { x: OVAL.x, z: OVAL.z, r: OVAL.long, squeeze: OVAL.wide / OVAL.long, turn: OVAL.turn, top: '#93c06c' })
     // The axis: gate, bridge, fountain, stairs, monolith, Wheel of Life.
     kit.path(root, gravel, [[0, 9.9], [0, 5], [0, -4], [0, WHEEL]], 1.5, { y: 0.03 })
     for (const s of [-1, 1]) kit.path(root, gravel, [[s * 0.5, 0.4], [s * 2.8, -0.1], [s * 4.5, -1.6], [s * 4.7, -5.4], [s * 3.4, -7.6], [s * 3.4, -11.4], [0, WHEEL + 0.6]], 0.45, { y: 0.028 })
     // Frognerdammen lies across the axis: the upper pond to the right (north-east), the lower one to the left, and the brook in and out.
     const wet = kit.water('#3d8aa6', '#a8dbe2')
     kit.area(root, wet, [[-7.2, -0.2], [-5, 0.5], [-3, 1.3], [-1.2, 1.7], [0.7, 1.8], [3, 1.4], [5.2, 1.1], [7.2, 0.7], [8.7, 0.6], [8.7, 1.6], [7.4, 2.5], [5.8, 3], [4.2, 3.7], [2.4, 3.9], [0.7, 3.7], [-1.2, 3.4], [-3, 2.8], [-5, 1.9], [-7.2, 0.7]], { y: 0.02, h: 0.05 })
-    kit.path(root, wet, [[-7, 0.25], at(59.92391, 10.69872), at(59.92355, 10.69789), at(59.92274, 10.69621), [-15.2, -4.6]], 0.42, { y: 0.05 })
-    kit.path(root, wet, [[8.5, 1.1], [9.8, 1.35], [11.5, 0.75], [13.3, -0.5], [14.5, -2.1], [15.3, -3.6]], 0.36, { y: 0.05 })
+    const brooks = [out([[-7, 0.25], at(59.92391, 10.69872), at(59.92355, 10.69789), at(59.92274, 10.69621), [-15.2, -4.6]]), out([[8.5, 1.1], [9.8, 1.35], [11.5, 0.75], [13.3, -0.5], [14.5, -2.1], [15.3, -3.6]])]
+    kit.path(root, wet, brooks[0], 0.42, { y: 0.05 })
+    kit.path(root, wet, brooks[1], 0.36, { y: 0.05 })
 
     // ---------- the streets around the park ----------
     const kirkeveien: [number, number][] = [[-6.9, 8.1], [-3, 9.7], [0, 10.15], [4.5, 10.6], [8.4, 10.4], [11.2, 9.1], [13.7, 7.8]]
     const tracks = kit.path(root, street, kirkeveien, 0.85, { y: 0.032 }).curve
-    const halvdan: [number, number][] = [[-6.9, 8.1], [-9.1, 4.7], at(59.9234, 10.7004), at(59.9225, 10.6971), [-15.3, -3.6]]
-    const middelthun: [number, number][] = [[10.7, 9.4], [10.8, 6.4], [10.6, 3.3], [11.3, 1.2], [12.4, -1], [13.2, -3.2], [13.9, -6.6]]
+    const halvdan = out([[-6.9, 8.1], [-9.1, 4.7], at(59.9234, 10.7004), at(59.9225, 10.6971), [-15.3, -3.6]])
+    const middelthun = out([[10.7, 9.4], [10.8, 6.4], [10.6, 3.3], [11.3, 1.2], [12.4, -1], [13.2, -3.2], [13.9, -6.6]])
     kit.path(root, street, halvdan, 0.55, { y: 0.03 }) // Halvdan Svartes gate
     kit.disk(root, street, 0.55, 0.031, -6.95, 0, 8.05) // Frogner plass
     kit.path(root, street, middelthun, 0.55, { y: 0.045 }) // Middelthuns gate, which crosses the brook
     { const g = kit.group(root, 11.47, 0, 0.8); g.rotation.y = 2.67; kit.box(g, street, 0.62, 0.056, 0.62); for (const e of [-1, 1]) kit.box(g, granite, 0.07, 0.2, 0.7, e * 0.33) }
-    kit.path(root, street, [[-2.7, 9.75], [-4.2, 12.2], [-5.2, 14.9]], 0.5, { y: 0.03 }) // Gyldenløves gate
-    kit.path(root, street, [[-6.95, 8.3], [-7.25, 10], [-7.05, 12.1], [-7.65, 13.6]], 0.42, { y: 0.029 }) // Frognerveien
-    kit.path(root, '#cfc8bb', [[-7.7, 13.8], [-8.7, 11.8], at(59.9180, 10.7062), at(59.9187, 10.7035), at(59.9192, 10.6990), [-15.2, 0.2]], 0.66, { y: 0.034 }) // Bygdøy allé
+    kit.path(root, street, out([[-2.7, 9.75], [-4.2, 12.2], [-5.2, 14.9]]), 0.5, { y: 0.03 }) // Gyldenløves gate
+    kit.path(root, street, out([[-6.95, 8.3], [-7.25, 10], [-7.05, 12.1], [-7.65, 13.6]]), 0.42, { y: 0.029 }) // Frognerveien
+    kit.path(root, '#cfc8bb', out(out([[-7.7, 13.8], [-8.7, 11.8], at(59.9180, 10.7062), at(59.9187, 10.7035), at(59.9192, 10.6990), [-15.2, 0.2]]).reverse()), 0.66, { y: 0.034 }) // Bygdøy allé
     // Cars go up one side of the street and come back on the other. Norwegians keep right.
     const lap = (line: [number, number][]) => {
       const lane = (pts: [number, number][]) => pts.map(([x, z], i) => { const [a, b] = pts[Math.max(0, i - 1)], [u, v] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(u - a, v - b); return new T.Vector3(x - 0.14 * (v - b) / l, 0.05, z + 0.14 * (u - a) / l) })
@@ -53,7 +56,8 @@ export default defineScene(place, {
     const traffic = ([[halvdan.slice(0), '#e9b23b', 0], [middelthun.slice(1), '#c8372d', 0], [middelthun.slice(1), '#f4f4f0', 0.42]] as const).map(([line, color, from]) => { const c = kit.car(root, color); c.scale.setScalar(0.85); return { c, from, way: lap([...line]) } })
     every((t) => traffic.forEach(({ c, from, way }) => { const k = (t / 44 + from) % 1, d = way.getTangentAt(k); way.getPointAt(k, c.position); c.rotation.y = Math.atan2(-d.z, d.x) }))
     // South of the park the town begins: stone from wall to wall.
-    kit.area(root, '#d9d3c6', [[-7.1, 8.5], [-3, 10.1], [0, 10.55], [4.5, 11], [8.4, 10.8], [11.4, 9.5], [13.4, 8.4], [12.6, 9.8], [9.5, 13], [5, 15.2], [0, 16], [-5, 15.2], [-7.5, 14.1], [-7.3, 11]], { h: 0.024, soft: false, rim: R - 0.15 })
+    kit.area(root, '#d9d3c6', [[-7.1, 8.5], [-3, 10.1], [0, 10.55], [4.5, 11], [8.4, 10.8], [11.4, 9.5], [13.7, 8.1], [16.5, 7.9], [18.3, 8.3], [18.9, 11], [18.6, 15], ...([[18.3, 18.5], [16, 20], [13, 21.4], [10, 21.5], [7, 21], [4, 20], [1, 19], [-2, 17.5], [-5, 16], [-7.4, 14.4]] as const).map(([x, z]) => edge(x, z)), [-7.3, 11]], { h: 0.024, soft: false })
+    kit.path(root, street, [[-4.9, 14.6], [-1, 16.1], [4, 16.25], [7.6, 14.9], [10, 13.1], [10.9, 11.2], [11.2, 9.4]], 0.5, { y: 0.031 }) // the back streets of the apartment houses
     // The blue tram has a stop right outside the gate.
     const tram = kit.live(root), rail = new T.Vector3()
     for (const u of [-0.52, 0.52]) { kit.box(tram, '#2f6db3', 0.98, 0.3, 0.36, u, 0.09, 0); kit.box(tram, kit.window, 0.86, 0.14, 0.38, u, 0.2, 0); kit.box(tram, '#dfe6ea', 0.94, 0.05, 0.32, u, 0.39, 0); kit.box(tram, '#2b2f3a', 0.7, 0.08, 0.26, u, 0.03, 0) }
@@ -299,7 +303,7 @@ export default defineScene(place, {
       if (kind) { kit.box(g, '#fff8ec', 0.66, 0.05, 0.32, -0.18, 0.5, 0.68); kit.box(g, '#fff8ec', 0.66, 0.12, 0.03, -0.18, 0.55, 0.83); for (const u of [-0.47, 0.11]) kit.box(g, '#fff8ec', 0.045, 0.5, 0.045, u, 0, 0.8) }
     })
     // Apartment houses from the 1890s: stucco, shops at street level, and a turret on the corner.
-    const flats: [x: number, z: number, w: number, d: number, turn: number, color: string][] = [[-5.55, 11.3, 1.5, 1.7, 0.2, '#e9c2a8'], [-6.05, 13.6, 1.3, 1.1, 0.3, '#f5e3bb'], [-2.15, 13, 2.1, 1.2, 0, '#cfdbd8'], [2.5, 14.6, 1.7, 1, -0.1, '#e8b48c'], [4.6, 13.1, 2.1, 1.2, 0.05, '#fdf8ec'], [7.15, 12.8, 2, 1.2, 0.2, '#f0cf8c'], [9.45, 11.65, 1.6, 1.1, 0.62, '#dfe3ea'], [13.35, 1.75, 1.5, 1.2, -0.25, '#e9c2a8']]
+    const flats: [x: number, z: number, w: number, d: number, turn: number, color: string][] = [[-5.55, 11.3, 1.5, 1.7, 0.2, '#e9c2a8'], [-6.05, 13.6, 1.3, 1.1, 0.3, '#f5e3bb'], [-2.15, 13, 2.1, 1.2, 0, '#cfdbd8'], [2.5, 14.6, 1.7, 1, -0.1, '#e8b48c'], [4.6, 13.1, 2.1, 1.2, 0.05, '#fdf8ec'], [7.15, 12.8, 2, 1.2, 0.2, '#f0cf8c'], [9.45, 11.65, 1.6, 1.1, 0.62, '#dfe3ea'], [13.35, 1.75, 1.5, 1.2, -0.25, '#e9c2a8'], [1.1, 17.9, 1.9, 1.2, -0.05, '#f5e3bb'], [3.5, 18.2, 1.9, 1.2, 0, '#e9c2a8'], [5.95, 18.1, 1.9, 1.2, 0.12, '#dfe3ea'], [8.2, 16.9, 1.7, 1.2, 0.55, '#fdf8ec'], [7.4, 20, 1.8, 1.1, 0.12, '#f0cf8c'], [9.9, 18.7, 1.4, 1.2, 0.3, '#e8b48c'], [-3.3, 17, 1.5, 1, -0.35, '#cfdbd8']]
     flats.forEach(([x, z, w, d, turn, c], i) => {
       const h = 1.25, roof = i % 2 ? clay : slate, g = kit.block(root, c, w, h, d, x, z, { turn, floors: 3, roof })
       kit.box(g, roof, w * 0.86, 0.18, d * 0.8, 0, h + 0.09, 0)
@@ -405,13 +409,19 @@ export default defineScene(place, {
     for (const s of [-1, 1]) for (const z of [-0.55, 0.15]) { kit.box(root, '#5c8f4a', 0.75, 0.1, 0.42, s * 1.45, 0, z); for (let i = 0; i < 8; i++) kit.ball(root, ['#d8405a', '#f6a9c4', '#fff1e0'][i % 3], 0.055, s * 1.45 - 0.29 + (i % 4) * 0.19, 0.13, z - 0.1 + Math.floor(i / 4) * 0.2) }
     const crown = new T.SphereGeometry(1, 9, 6)
     const lime = (p: T.Object3D, x: number, z: number, h: number, y = 0, color = '') => { const g = kit.group(p, x, y, z), c = color || (dice(x, z) > 0.5 ? '#6fa653' : dice(z, x) > 0.5 ? '#83b45f' : '#5f9a52'); g.scale.setScalar(h); g.rotation.y = dice(x, z) * TAU; kit.disk(g, '#7a5a42', 0.055, 0.45, 0, 0, 0, 0.04, 6); kit.mesh(g, crown, c, 0, 0.7, 0).scale.set(0.31, 0.34, 0.31); kit.mesh(g, crown, c, 0.19, 0.56, 0.06).scale.setScalar(0.2) }
+    majorstuen(world, close, lime)
     for (let i = 0; i < 5; i++) lime(root, -1.55, 5 + i * 0.85, 1.05)
     const near = (x: number, z: number, list: readonly (readonly [number, number, ...unknown[]])[], r: number) => list.some(([a, b]) => Math.hypot(x - a, z - b) < r)
     const lines = [tracks, ...[[[-6.9, 8.1], [-9.1, 4.7], [-10.6, 1.8], [-13.6, -1.6], [-15.3, -3.6]], middelthun, [[-7, 0.25], [-11, -1.5], [-13.7, -3.1], [-15.2, -4.6]], [[8.5, 1.1], [9.8, 1.35], [11.5, 0.75], [13.3, -0.5], [14.5, -2.1], [15.3, -3.6]], [[3, 0], [4.6, -1.6], [4.7, -5.4], [3.4, -7.6], [3.4, -11.4], [0, -13.4]], [[-3, 0], [-4.6, -1.6], [-4.7, -5.4], [-3.4, -7.6], [-3.4, -11.4], [0, -13.4]], [[-2.7, 9.75], [-4.2, 12.2], [-5.2, 14.9]]].map((l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z))))].flatMap((c) => c.getSpacedPoints(40).map((v) => [v.x, v.z] as [number, number]))
     const taken = (x: number, z: number) => Math.hypot(x, z) > R - 0.5 || Math.abs(x) < 1.9 && z > -13 || (Math.abs(x) < 3 && z > -6.6 && z < -0.6) || Math.hypot(x, z - MONOLITH) < 3.1 || Math.hypot(x, z - WHEEL) < 1.5 || near(x, z, lines, 0.62) || near(x, z, homes, 1.15) || (x > -8 && x < 9.2 && z > -0.8 && z < 4.3) || near(x, z, flats, 1.5) || Math.hypot(x + 5, z - 4.8) < 2.4 || Math.hypot(x + 12.3, z - 2.1) < 1.9 || Math.hypot(x - 12.75, z - 4.65) < 2.4 || Math.hypot(x - 6.7, z + 3.6) < 2.2 || Math.hypot(x - 5.7, z + 12) < 2 || Math.hypot(x + 6.5, z + 1.5) < 1.1 || near(x, z, [[-3.5, 7.8]], 1.3)
-      || (x > 1.2 && x < 10.4 && z > 2.6 && z < 10) || (x < -6.5 && z > 2.5) || (z > 10.4 && x > -6 && x < 9)
+      || (x > 1.2 && x < 10.4 && z > 2.6 && z < 10) || (x < -6.5 && z > 2.5) || (z > 10.4 && x > -6) || (x > 10.5 && z > 5.6) || (x > 14.6 && z > 3)
     const woods: [number, number][] = []
     for (let i = 0; i < 420 && woods.length < 88; i++) { const a = dice(i, 4) * TAU, d = Math.sqrt(dice(i, 11)) * R, x = Math.cos(a) * d, z = Math.sin(a) * d; if (taken(x, z) || near(x, z, woods, 0.72)) continue; woods.push([x, z]); lime(root, x, z, (z < -4 ? 1.25 : 1) * (0.75 + 0.55 * dice(i, 7)), -0.03) }
+    // The same on the new ground outside the old circle, but not in the town or on the line to Holmenkollen.
+    const roads = [halvdan, middelthun, ...brooks].flatMap((l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(60).map((v): [number, number] => [v.x, v.z]))
+    for (let i = 0, n = 0; i < 900 && n < 62; i++) { const a = dice(i, 21) * TAU, d = Math.sqrt(dice(i, 33)) * OVAL.long, x = OVAL.x + Math.cos(a) * d, z = OVAL.z + Math.sin(a) * d
+      if (rim(x, z) > 0.965 || Math.hypot(x, z) < R - 0.4 || near(x, z, roads, 0.6) || near(x, z, woods, 0.8) || near(x, z, homes, 1.15) || (z > 7.6 && x > -9.5 && x < 19.4) || (x > 13.4 && z > 0.8 && z < 7.9 && (x < 19.6 || Math.abs((x - 16.9) * 0.514 + (z - 4.95) * 0.857) < 0.75 || z > 3.9))) continue
+      woods.push([x, z]); n++; lime(root, x, z, 0.85 + 0.5 * dice(i, 7), -0.03) }
     for (const [x, z] of [[-0.95, 8.3], [0.95, 6.9], [-0.95, 5.6], [0.95, 5.2], [-2.55, -1], [2.55, -1], [-2.55, -6.1], [2.55, -6.1]]) kit.lamp(root, x, z)
     ;['#d8573c', '#3b7ea1', '#e9b23b', '#8a5a9e', '#5b9a63'].forEach((c, i) => kit.person(root, -0.35 + 0.7 * dice(i, 2), 0.04, i > 2 ? 0.2 - (i - 3) * 0.7 : 8.3 - i * 0.8, { coat: c, turn: i * 2.1, size: 0.9 }))
 

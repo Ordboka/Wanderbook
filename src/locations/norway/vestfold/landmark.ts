@@ -1,20 +1,15 @@
 import type { Landmark } from '@/engine/world'
-import { lantern, whale } from './parts'
+import { longship } from './parts'
 
-// The tipping lantern at the World's End on its rock, and a whale going down behind it.
+/** The Oseberg ship on its way out of the mound, bow first, with gold in both its curls. */
 const vestfold: Landmark = (kit, g) => {
-  g.scale.setScalar(0.56)
-  const rock = kit.group(g); rock.scale.set(1.25, 1, 0.9)
-  kit.lathe(rock, '#c9ab98', [[0.7, 0], [0.66, 0.08], [0.5, 0.15], [0, 0.18]], 0, 0, 0, 11)
-  const light = kit.group(g, -0.2, 0.12, 0.05)
-  light.rotation.y = -0.25
-  const { arm, basket } = lantern(kit, light)
-  arm.rotation.z = 0.5
-  basket.rotation.z = -0.5
-  kit.ball(basket, kit.glow('#ff9a3c', '#e8762e', 2), 0.1, 0, -0.17, 0)
-  kit.halo(basket, '#ff9a3c', 1.5, 0, -0.15, 0)
-  const w = whale(kit, g, '#3f6f8f', 1.25)
-  w.position.set(0.2, 0.02, 0.85); w.rotation.set(0, 0.4, -0.55)
-  w.tail.rotation.z = -0.5
+  const turf = '#79ab50', earth = '#6a4a34'
+  kit.lathe(g, turf, [[0.66, -0.06], [0.62, 0.05], [0.5, 0.2], [0.36, 0.27], [0, 0.27]], 0, 0, 0, 20)
+  // A tear in the grass, with the soil pushed up along it.
+  const hole = kit.disk(g, earth, 0.36, 0.05, 0, 0.25, 0, 0.33, 14); hole.scale.z = 0.62
+  for (let i = 0; i < 13; i++) { const a = (i / 13) * Math.PI * 2; kit.ball(g, i % 3 ? turf : earth, 0.075, Math.cos(a) * 0.36, 0.28, Math.sin(a) * 0.23, 0.055) }
+  const ship = longship(kit, g, { wood: '#6b4227', light: '#c98f45', sail: '#c33b2e' })
+  ship.position.set(0.03, 0.4, 0); ship.rotation.set(0, 0.25, 0.2); ship.scale.setScalar(0.62); ship.rig.rotation.y = 1.05 // the sail turned so that its stripes are seen
+  for (const s of [-1, 1]) kit.tube(ship, kit.lit('#ffc84a'), [[s * 1, 0.62, 0.03], [s * 1.04, 0.82, 0.03], [s * 0.94, 1, 0.03], [s * 0.81, 0.94, 0.03], [s * 0.82, 0.81, 0.03], [s * 0.92, 0.84, 0.03]], 0.026)
 }
 export default vestfold

@@ -28,7 +28,8 @@ export class Logbook {
     this.box.replaceChildren(
       h('div.spread', {},
         h('aside', {}, h('h2', {}, 'Logbook'), h('p.sum', {}, h('span.key.sights', {}, `${sights.found} of ${sights.total} sights`), h('span.key.secrets', {}, `${secrets.found} of ${secrets.total} secrets`)), h('ul.tree', {}, ...countries.map((c) => this.branch(c))),
-          sights.found + secrets.found > 0 && h('button.reset', { onclick: () => { if (confirm('Empty the logbook and start again?')) { this.progress.clear(); photos.clear(); parties.clear(); this.draw() } } }, 'Start again')),
+          sights.found + secrets.found > 0 && h('button.reset', { onclick: () => { if (confirm('Empty the logbook and start again?')) { this.progress.clear(); photos.clear(); parties.clear(); this.draw() } } }, 'Start again'),
+          h('p.unofficial', {}, 'A private hobby project, with no ties to any county or municipality. Coats of arms only show which place is which.')),
         this.sheet(this.page)),
       h('button.close', { 'aria-label': 'Close the logbook', onclick: () => this.box.close() }, '×'),
     )
@@ -47,7 +48,7 @@ export class Logbook {
         h('div', {}, up && h('small', {}, up), h('h3', {}, place.info.name), h('p', {}, place.info.tagline)),
         complete(this.progress, place) ? h('div.finished', {}, h('span.done', {}, 'Complete'), h('button.more', { onclick: () => { this.box.close(); this.party(place) } }, 'Watch the celebration')) : h('button.go', { onclick: () => { this.box.close(); this.go(place.path) } }, 'Go there')),
       ...(sights.total ? [
-        this.title('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the round markers.`),
+        this.title('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`),
         h('ol.entries', {}, ...Object.entries(place.info.sights!).map(([id, s]) => this.progress.has(place.path, id)
           ? this.entry(place, id, s, 'sight')
           : h('li.entry.unknown.sight', {}, h('div.photo', {}, h('span', {}, s.icon)), h('small', {}, 'Not seen yet'), h('b', {}, s.name)))),

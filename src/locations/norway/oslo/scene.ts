@@ -1,8 +1,11 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { dashes } from '@/engine/border'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
+import { fade } from '@/engine/border'
+import { RIM, readEdge } from './edge'
 import place from './location'
 import { BLOOD, screaming, strokes, sway } from './scream'
 
@@ -20,18 +23,22 @@ const inside = (poly: P2[], x: number, z: number) => {
 const away = (line: P2[], x: number, z: number) => Math.min(...line.slice(1).map(([c, d], i) => { const [a, b] = line[i], k = part((x - a) * (c - a) + (z - b) * (d - b), 0, (c - a) ** 2 + (d - b) ** 2); return Math.hypot(x - lerp(a, c, k), z - lerp(b, d, k)) }))
 
 export default defineScene(place, {
-  view: { yaw: 27, pitch: 46, distance: 68, target: [-0.8, 0, -1.8], portrait: { yaw: 27, pitch: 52, distance: 60, target: [-4.3, 0, -8.4] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate }) {
+  view: { yaw: 27, pitch: 46, distance: 73, target: [-0.8, 0, -1.8], portrait: { yaw: 27, pitch: 52, distance: 68, target: [-4.3, 0, -8.4] } },
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+    // The city reaches to R. The land around it, up to the rim, is pale: that is Akershus, and a bit of Buskerud.
     const R = 25, G = 0.3 // street level
-    kit.island(root, { r: R, top: kit.water('#2f7fa6', '#83cbd8'), soil: '#8a6248' })
+    const edge = readEdge(at), PALE_LAND = '#b7bca7'
+    kit.island(root, { r: RIM, top: kit.water('#2f7fa6', '#83cbd8'), soil: '#8a6248' })
     // The shore, from Fornebu in the west, round Bygdøy and the harbour, to Bekkelaget in the south-east.
     const shore = along([59.8945, 10.603], [59.8875, 10.612], [59.884, 10.627], [59.8925, 10.636], [59.9016, 10.634], [59.9065, 10.64], [59.9125, 10.648], [59.9167, 10.6605], [59.92, 10.673], [59.9169, 10.6735], [59.9137, 10.664], [59.9095, 10.665], [59.9024, 10.6638], [59.8963, 10.6704], [59.8945, 10.677], [59.8965, 10.6888], [59.9025, 10.7], [59.9045, 10.6985], [59.904, 10.6925], [59.9081, 10.6935], [59.9153, 10.69], [59.9178, 10.6895], [59.91, 10.707], [59.9065, 10.7088], [59.9061, 10.7117], [59.9083, 10.7187], [59.9073, 10.7215], [59.9078, 10.7238], [59.9092, 10.725], [59.9108, 10.7301], [59.9109, 10.734], [59.9083, 10.7345], [59.9067, 10.735], [59.9052, 10.7358], [59.9025, 10.7398], [59.9016, 10.742], [59.9035, 10.7445], [59.9066, 10.746], [59.9088, 10.7492], [59.9085, 10.7535], [59.907, 10.7552], [59.9052, 10.7546], [59.9046, 10.7558], [59.9036, 10.756], [59.902, 10.758], [59.899, 10.7555], [59.8961, 10.754], [59.8925, 10.7585], [59.8895, 10.756], [59.8872, 10.7475], [59.886, 10.748], [59.8868, 10.76], [59.885, 10.7655], [59.881, 10.764], [59.8775, 10.774], [59.8685, 10.7823], [59.8506, 10.785])
-    const rim = Array.from({ length: 24 }, (_, i): P2 => { const a = lerp(0.95, -3.45, i / 23); return [Math.cos(a) * (R + 3), Math.sin(a) * (R + 3)] })
-    const coast = [...shore, ...rim]
-    kit.area(root, '#98bd77', coast, { h: G, rim: R })
+    const rim = Array.from({ length: 36 }, (_, i): P2 => { const a = lerp(1.45, -3.5, i / 35); return [Math.cos(a) * (RIM + 3), Math.sin(a) * (RIM + 3)] })
+    const coast = [...shore, ...along([59.838, 10.779], [59.8281, 10.768], [59.81, 10.764], [59.79, 10.748]), ...rim, ...along([59.875, 10.51], [59.888, 10.55], [59.893, 10.585])]
+    kit.area(root, PALE_LAND, coast, { h: G - 0.02, rim: RIM - 0.02 })
+    const border = edge.line.filter(([x, z]) => inside(coast, x, z))
+    kit.area(root, '#98bd77', [...shore.slice(6), ...border.toReversed()], { h: G, soft: false }) // from the Lysaker river, along the fjord, and back through the forest
     // Everything inside the edge of the forest is built on. From Lysaker over Røa and Kjelsås to the Grorud valley, and down to Nordstrand.
     const built = along([59.9125, 10.637], [59.92, 10.6], [59.947, 10.62], [59.957, 10.66], [59.96, 10.69], [59.966, 10.725], [59.966, 10.762], [59.957, 10.79], [59.953, 10.83], [59.968, 10.885], [59.966, 10.95], [59.93, 10.95], [59.922, 10.87], [59.908, 10.85], [59.888, 10.85], [59.86, 10.835], [59.845, 10.8], [59.8506, 10.787], [59.8685, 10.785], [59.8775, 10.7765], [59.89, 10.7705], [59.901, 10.763], [59.906, 10.76], [59.915, 10.73], [59.912, 10.705], [59.9185, 10.69], [59.9205, 10.676], [59.917, 10.662])
-    kit.area(root, '#b9ca97', built, { y: G - 0.045, h: 0.055, rim: R - 0.05 })
+    kit.area(root, '#b9ca97', edge.trim(built), { y: G - 0.045, h: 0.055, soft: false })
     const town = along([59.9088, 10.7215], [59.9106, 10.729], [59.9112, 10.7345], [59.9085, 10.7358], [59.906, 10.7385], [59.9055, 10.7435], [59.9068, 10.7465], [59.909, 10.7495], [59.9088, 10.7545], [59.907, 10.759], [59.904, 10.764], [59.906, 10.772], [59.914, 10.779], [59.923, 10.772], [59.93, 10.764], [59.937, 10.763], [59.94, 10.75], [59.936, 10.735], [59.931, 10.72], [59.929, 10.71], [59.92, 10.7], [59.915, 10.7035], [59.9115, 10.713])
     kit.area(root, '#d9d2c1', town, { y: G - 0.04, h: 0.06 })
     // The Akerselva, from the lake in the forest to the fjord beside the opera.
@@ -55,6 +62,8 @@ export default defineScene(place, {
     const e6 = along([59.9125, 10.7815], [59.9135, 10.799], [59.92, 10.8155], [59.9265, 10.838], [59.935, 10.863], [59.9405, 10.88]), rv4 = along([59.935, 10.783], [59.9405, 10.7965], [59.946, 10.816], [59.955, 10.85], [59.9585, 10.866])
     const mains = [ring2, ring3, e18west, e18south, e6, rv4].map(within)
     for (const r of mains) kit.path(root, '#96989c', r, 0.36, { y: G + 0.06 })
+    // Out of town they go on, but that is no longer our business.
+    for (const [r, w] of [...mains.map((r) => [r, 0.3] as const), [tracks, 0.4] as const]) for (const [x, z] of [r[0], r[r.length - 1]]) { const d = Math.hypot(x, z); if (d > R - 0.4) kit.path(root, '#a3a798', [[x, z], [(x / d) * (RIM - 0.15), (z / d) * (RIM - 0.15)]], w, { y: G + 0.02 }) }
     // Under the centre the big road is a tunnel, and these are its mouths.
     for (const [[x, z], [a, b]] of [[mains[2].at(-1)!, mains[2].at(-2)!], [mains[3][0], mains[3][1]], [mains[0].at(-1)!, mains[0].at(-2)!]]) {
       const g = kit.group(root, x, G, z); g.rotation.y = Math.atan2(a - x, b - z)
@@ -74,7 +83,7 @@ export default defineScene(place, {
     }
     const JX = -12.5, JZ = -17.4, JUMP = face(120), jx = Math.sin(JUMP), jz = Math.cos(JUMP) // the ski jump runs down towards the city
     const by = (a: number, b: number): P2 => [JX + a * jz + b * jx, JZ - a * jx + b * jz]
-    const OX = -6.4, OZ = -9.3, green = ['#8fb56c', '#6f9e5b', '#5c8d52'], brow = R - 0.05
+    const OX = -6.4, OZ = -9.3, green = ['#8fb56c', '#6f9e5b', '#5c8d52'], brow = RIM - 0.05, slopes = root.children.length
     const ridge = kit.hill(root, ...by(-1.2, 1.2), 5.4, 2.6, { rim: brow, colors: green, seed: 2 })
     const north = kit.hill(root, 3.4 + OX, -10.2 + OZ, 5.2, 1.7, { rim: brow, colors: green, seed: 4 })
     const east = kit.hill(root, 14.9, -17.6, 5, 1.9, { rim: brow, colors: green, seed: 6 }) // Grefsenkollen, beside the lake
@@ -82,20 +91,27 @@ export default defineScene(place, {
     const west = kit.hill(root, -20.4, -8.4, 4.6, 1.5, { rim: brow, colors: green, seed: 8 })
     // Ekeberg, the wooded ridge on the south-east shore.
     const [EX, EZ] = at(59.8965, 10.7685), eke = kit.hill(root, EX, EZ, 3.5, 1.1, { colors: ['#9dbf77', '#7fa95f', '#8fb56c'], seed: 3, rough: 0.05, rim: brow })
-    const up = (x: number, z: number) => G + Math.max(0, ridge(x, z) - 0.27, north(x, z) - 0.27, east(x, z) - 0.2, west(x, z) - 0.2, far(x, z) - 0.2, eke(x, z) - 0.05)
+    for (const hill of root.children.slice(slopes)) if (hill instanceof T.Mesh) fade(hill, edge.own)
+    // Low hills all the way round, because hardly anything out there is flat. The highest are in the north-west, towards Buskerud.
+    const beyondUs = ([[205, 30, 3.6, 0.9], [226, 31.5, 4, 1.5], [246, 32, 4, 1.3], [283, 32.5, 4.2, 1], [306, 31, 4, 0.9], [349, 30.5, 3.8, 0.7], [27, 30.5, 3.8, 0.8], [47, 30, 3.6, 0.6], [68, 30.5, 3.6, 0.5]] as const).map(([a, d, r, h], i) => { const t = (a / 360) * TAU; return kit.hill(root, Math.cos(t) * d, Math.sin(t) * d, r, h, { rim: brow, colors: ['#b7bca7', '#afb5a0'], seed: i + 11 }) })
+    const up = (x: number, z: number) => G + Math.max(0, ...beyondUs.map((h) => h(x, z) - 0.27), ridge(x, z) - 0.27, north(x, z) - 0.27, east(x, z) - 0.2, west(x, z) - 0.2, far(x, z) - 0.2, eke(x, z) - 0.05)
     locate(at.spot((x, z) => (Math.hypot(x + 3.5, z - 18.8) < 1 ? 0.19 : up(x, z)))) // Langøyene is lower than the mainland
+    const tip = along([59.871, 10.6565], [59.86, 10.6766], [59.85, 10.685], [59.83, 10.69], [59.8, 10.703], [59.77, 10.7], [59.77, 10.62], [59.8, 10.612], [59.83, 10.625], [59.855, 10.651]) // Nesodden, across the fjord
+    const own = (x: number, z: number) => edge.own(x, z) && !inside(tip, x, z)
+    beyond({ own, height: (x, z) => (inside(coast, x, z) || inside(tip, x, z) ? up(x, z) : -1), find: edge.find })
+    dashes(kit, root, [border], up, { lift: 0.07 })
     const trail = new T.CatmullRomCurve3([[3, -6], [2.5, -7], [3.4, -7.9], [2.6, -8.9], [3.5, -9.8]].map(([x, z]) => new T.Vector3(x, up(x + OX, z + OZ), z)))
     const course = trail.getPoints(40), skiing = (k: number) => { const v = trail.getPoint(k); v.y = up(v.x + OX, v.z + OZ) + 0.05; return v }
     kit.tube(root, '#f7fafb', course.filter((_, i) => i % 2 === 0).map((v) => [v.x + OX, up(v.x + OX, v.z + OZ), v.z + OZ]), 0.1)
     const doors: P2[] = along([59.9127, 10.7402], [59.9088, 10.7524], [59.904, 10.684], [59.8985, 10.765], [59.927, 10.7005], [59.9126, 10.7619], [59.9229, 10.7583], [59.955, 10.6625], [59.9376, 10.7545], [59.9273, 10.7414], [59.9184, 10.7698])
     // Lit ski tracks, a tenth of the real spider's web.
-    const loipes: P2[][] = [[[-2.9, -19.1], [-0.6, -20.6], [2, -20.2], [3.6, -21.3], [5.6, -20.4], [6.4, -18.6]], [[-2.9, -19.1], [-5, -20.4], [-7.6, -20.2], [-9.3, -21], [-12, -20.6]], [[-14.9, -15.9], [-17, -13.6], [-18.6, -10.4], [-21, -9.4], [-22.8, -6.4]], [[12.2, -20.2], [13.4, -17.6], [15.6, -16.6], [17.6, -17.3]], [[22.6, 9.6], [22.2, 7], [23.4, 4.6]]]
+    const loipes: P2[][] = [[[-2.9, -19.1], [-0.6, -20.6], [2, -20.2], [3.6, -21.3], [5.6, -20.4], [6.4, -18.6]], [[-2.9, -19.1], [-5, -20.4], [-7.6, -20.2], [-9.3, -21], [-12, -20.6]], [[-14.9, -15.9], [-17, -13.6], [-18.6, -10.4]], [[12.2, -20.2], [13.4, -17.6], [15.6, -16.6], [17.6, -17.3]], [[22.6, 9.6], [22.2, 7], [23.4, 4.6]]]
     for (const l of loipes) {
       const curve = new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z))), n = l.length * 5
       kit.tube(root, '#f7fafb', Array.from({ length: n + 1 }, (_, i): [number, number, number] => { const v = curve.getPoint(i / n); return [v.x, up(v.x, v.z) + 0.01, v.z] }), 0.075)
       for (let i = 1; i < n; i += 3) { const v = curve.getPoint(i / n), y = up(v.x, v.z); kit.rod(root, '#5a4a40', [v.x + 0.2, y, v.z], [v.x + 0.2, y + 0.5, v.z], 0.015); kit.ball(root, kit.glow('#ffe2a0', '#fff3d6'), 0.045, v.x + 0.2, y + 0.52, v.z) }
     }
-    const dry = (x: number, z: number, m = 0.45) => [[m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inside(coast, x + a, z + b) || Math.hypot(x + a, z + b) > R - 1 && z < 6)
+    const dry = (x: number, z: number, m = 0.45) => own(x, z) && [[m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inside(coast, x + a, z + b) || Math.hypot(x + a, z + b) > R - 1 && z < 6)
     const wild = (x: number, z: number) => !inside(town, x, z) && dry(x, z, 0.3) && !doors.some(([a, b]) => Math.hypot(x - a, z - b) < 1.25) && away(river, x, z) > 0.5 && roads.every((r) => away(r, x, z) > 0.4) && mains.every((r) => away(r, x, z) > 0.42) && away(tracks, x, z) > 0.5 && loipes.every((r) => away(r, x, z) > 0.45)
     const clear = (x: number, z: number) => {
       if (Math.hypot(x - 9.4, z - 9) < 1.5) return true
@@ -106,8 +122,8 @@ export default defineScene(place, {
     const taken: [x: number, z: number, r: number][] = [], room = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > r + c), take = (x: number, z: number, r: number) => { taken.push([x, z, r]); return true }
     const plant = () => {
       for (const [x, z, r] of [[1.6, 11, 2.6], [-9.8, 6.2, 2.4], [6.2, 14.6, 1.9], [18.3, -10.4, 1.9]]) take(x, z, r) // the harbour is no place for trees, nor is the farmer's field
-      for (let i = 0; i < 1500; i++) {
-        const a = dice(i, 1) * TAU, d = Math.sqrt(dice(i, 8)) * (R - 0.6), x = Math.cos(a) * d, z = Math.sin(a) * d, h = up(x, z), deep = !inside(built, x, z) || h > G + 0.7
+      for (let i = 0; i < 1900; i++) {
+        const a = dice(i, 1) * TAU, d = Math.sqrt(dice(i, 8)) * (R + 3), x = Math.cos(a) * d, z = Math.sin(a) * d, h = up(x, z), deep = !inside(built, x, z) || h > G + 0.7
         if (!wild(x, z) || clear(x, z) || !room(x, z, 0.2) || (!deep && dice(i, 5) > 0.5)) continue
         deep && Math.hypot(x - EX, z - EZ) > 3.6 ? fir(root, x, z, 0.75 + 0.5 * dice(i, 3), h - 0.03) : bush(root, x, z, 0.5 + 0.35 * dice(i, 3), h - 0.03)
       }
@@ -222,6 +238,22 @@ export default defineScene(place, {
     const pitch = kit.group(root, -0.7, G, -16.2); pitch.rotation.y = 0.35; pitch.scale.setScalar(0.72)
     kit.box(pitch, '#5fae57', 1.2, 0.05, 0.8); for (const k of [-0.36, 0, 0.36]) kit.box(pitch, '#74bf67', 0.18, 0.052, 0.8, k, 0, 0)
     for (const s of [-1, 1]) { kit.box(pitch, '#c8343c', 1.7, 0.3, 0.2, 0, 0, s * 0.55); kit.box(pitch, '#f2f3f0', 1.75, 0.05, 0.4, 0, 0.42, s * 0.6); kit.box(pitch, '#2f5f9a', 0.2, 0.3, 0.9, s * 0.78, 0, 0); kit.box(pitch, '#f2f3f0', 0.4, 0.05, 1.3, s * 0.82, 0.42, 0); for (const z of [-0.7, 0.7]) kit.box(pitch, '#8b9096', 0.12, 0.44, 0.12, s * 0.9, 0, z) }
+    // In front of it a car park with one free space. The silver car would love to have it, but it is too wide. It does not count as anything.
+    const lot = kit.group(root, -0.31, G + 0.012, -15.22), BAY = 0.17, bay = (i: number) => -0.68 + i * BAY, FREE = 5
+    kit.box(lot, '#85878c', 1.78, 0.012, 0.6); for (let i = 0; i <= 9; i++) kit.box(lot, '#f4f1ea', 0.01, 0.016, 0.28, bay(i) - BAY / 2, 0, 0.15)
+    ;['#b8323a', '#2f3f57', '#f4f4ef', '#e0a63c', '#4f7a5a', '', '#2b2f3a', '#7a4a6a', '#3b7ea1'].forEach((c, i) => { if (i === FREE) return; const g = kit.group(lot, bay(i), 0.014, 0.15); g.rotation.y = i % 3 ? Math.PI / 2 : -Math.PI / 2; kit.box(g, c, 0.26, 0.07, 0.13, 0, 0.02, 0); kit.box(g, '#33405a', 0.15, 0.06, 0.115, -0.015, 0.085, 0); kit.box(g, c, 0.13, 0.012, 0.11, -0.015, 0.145, 0) })
+    { const g = kit.group(lot, -0.86, 0, -0.24); kit.rod(g, '#8b9096', [0, 0, 0], [0, 0.3, 0], 0.01); kit.box(g, '#1f5fae', 0.11, 0.11, 0.012, 0, 0.27, 0); kit.box(g, '#ffffff', 0.016, 0.075, 0.016, -0.018, 0.288, 0); kit.ring(g, '#ffffff', 0.018, 0.007, 0, 0.342, 0.007) }
+    const silver = kit.live(lot), brake = kit.live(silver); kit.box(silver, '#c3c9ce', 0.27, 0.07, 0.235, 0, 0.02, 0); kit.box(silver, '#33405a', 0.155, 0.06, 0.21, -0.015, 0.085, 0); kit.box(silver, '#d5dade', 0.135, 0.012, 0.2, -0.015, 0.145, 0); for (const x of [-0.08, 0.08]) kit.box(silver, '#22202b', 0.05, 0.03, 0.242, x, 0, 0)
+    for (const z of [-0.08, 0.08]) { kit.box(silver, kit.glow('#fff2b8', '#fff7dd'), 0.012, 0.024, 0.045, 0.132, 0.05, z); kit.box(brake, kit.lit('#ff4a3a'), 0.012, 0.022, 0.045, -0.134, 0.055, z) }
+    const mirrors = [-1, 1].map((s) => { const m = kit.live(silver, 0.055, 0.088, s * 0.112); kit.box(m, '#c3c9ce', 0.018, 0.022, 0.036, 0, 0, s * 0.018); return m })
+    // Second, place along the row, how far it has turned towards the space, how far forward. In it goes: no. A little to the left: no. With the mirrors folded in: no.
+    const GAP = bay(FREE), HUNT: [number, number, number, number][] = [[0, -0.66, 0, -0.17], [1.2, -0.66, 0, -0.17], [4, GAP - 0.16, 0, -0.17], [4.8, GAP - 0.16, 0, -0.17], [6.6, GAP, 1, -0.158], [7.2, GAP, 1, -0.158], [7.7, GAP, 1, -0.121], [8.5, GAP, 1, -0.121], [9, GAP, 1, -0.158], [9.6, GAP - 0.025, 1.05, -0.158], [10.2, GAP - 0.02, 1.02, -0.121], [11, GAP - 0.02, 1.02, -0.121], [11.6, GAP, 1, -0.158], [13, GAP, 1, -0.158], [14, GAP, 1, -0.121], [15.6, GAP, 1, -0.121], [16.2, GAP, 1, -0.158], [17.8, GAP - 0.16, 0, -0.17], [18.5, GAP - 0.16, 0, -0.17], [21.5, -0.66, 0, -0.17], [23, -0.66, 0, -0.17]]
+    every((t) => {
+      const u = t % 23, i = Math.max(1, HUNT.findIndex((h) => h[0] > u)), [a, b] = [HUNT[i - 1], HUNT[i]], k = ramp(u, a[0], b[0]), fold = hold(u, 12, 12.6, 16.6, 17.2)
+      silver.position.set(lerp(a[1], b[1], k), 0.014, lerp(a[3], b[3], k)); silver.rotation.y = (-Math.PI / 2) * lerp(a[2], b[2], k)
+      brake.visible = (a[1] === b[1] && a[3] === b[3]) || b[1] < a[1] || b[3] < a[3]
+      mirrors.forEach((m, s) => (m.rotation.y = (s ? 1 : -1) * -1.45 * fold))
+    })
     // The television tower at Tryvann, the highest point on the skyline.
     const mast = kit.group(root, -9.8, up(-9.8, -21.6) - 0.05, -21.6)
     kit.disk(mast, '#e8e6e0', 0.14, 2.3, 0, 0, 0, 0.09, 12); kit.lathe(mast, '#c9d3d8', [[0.09, 0], [0.26, 0.16], [0.26, 0.34], [0.09, 0.44]], 0, 1.7, 0, 14); kit.disk(mast, kit.window, 0.265, 0.08, 0, 1.91, 0); kit.rod(mast, '#c8343c', [0, 2.3, 0], [0, 3.2, 0], 0.03); kit.ball(mast, kit.lit('#ff5a4a'), 0.04, 0, 3.22, 0)
@@ -339,8 +371,7 @@ export default defineScene(place, {
     isle0(59.8714, 10.7205, 3.3, long0); grove(59.8714, 10.7205, 1.5, 22, (x, z) => Math.hypot(x + 3.5, z - 18.8) < 1.15 || !inside(langoyene, x, z))
     isle0(59.868, 10.756, 2.2, [[59.8648, 10.7491], [59.8612, 10.7512], [59.8643, 10.7612], [59.8657, 10.7641], [59.8687, 10.7626], [59.8734, 10.7583], [59.8748, 10.7544], [59.8703, 10.7515]]); grove(59.868, 10.756, 0.8, 11)
     for (const [a, b, c] of [[59.889, 10.6955, '#3f7f56'], [59.8825, 10.7215, '#c8553d'], [59.8682, 10.7582, '#fff3dc']] as const) { const [x, z] = at(a, b); kit.house(root, c, x, z, { w: 0.3, d: 0.34, h: 0.28, y: 0.2 }) }
-    // The tip of Nesodden, across the fjord.
-    { const tip = along([59.871, 10.6565], [59.86, 10.6766], [59.85, 10.685], [59.8412, 10.68], [59.8412, 10.6421], [59.855, 10.651]); kit.area(root, '#8fb56c', tip, { h: G, rim: R }); for (let i = 0; i < 26; i++) { const [x, z] = at(59.842 + 0.026 * dice(i, 31), 10.646 + 0.036 * dice(i, 32)); if (inside(tip, x, z) && Math.hypot(x, z) < R - 0.6) fir(root, x, z, 0.8, G) } }
+    kit.area(root, PALE_LAND, tip, { h: G, rim: RIM - 0.02 })
     const [IX, IZ] = at(59.8901, 10.7115)
     isle0(59.8901, 10.7115, 3.1, [[59.8922, 10.7208], [59.8939, 10.716], [59.8922, 10.7099], [59.8905, 10.7065], [59.8895, 10.7035], [59.8872, 10.7045], [59.8868, 10.709], [59.8866, 10.7158], [59.8885, 10.7212]])
     for (const [x, z, h] of [[-0.75, -0.45, 0.6], [-0.2, -0.75, 0.7], [0.35, -0.7, 0.55], [0.85, -0.6, 0.5], [1.15, -0.35, 0.55]]) kit.spruce(root, IX + x, IZ + z, h, 0.18)

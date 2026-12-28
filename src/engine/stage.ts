@@ -1,7 +1,7 @@
 // The screen side of things: renderer, light, sky, camera, taps, labels and photos.
 import * as T from 'three'
 import type { SceneDef } from '@/core/types'
-import { DOT, arrange, offset, type Box } from './labels'
+import { arrange, offset, type Box } from './labels'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
 import type { Finale, Light } from './party'
@@ -27,8 +27,10 @@ export interface StageEvents {
   panels(): Box[]
   /** Where the compass needle points: degrees clockwise from straight up. */
   compass(degrees: number): void
-  /** What a door's label says about the place behind it: "5 / 13", and the whole story when hovered. */
-  score(path: string): { short: string; long: string }
+  /** How far along the place behind a door is: from 0 to 1 for its ring, and in words when hovered. */
+  score(path: string): { part: number; long: string }
+  /** The coat of arms on a door's sign, if the place has one. */
+  arms(path: string): string | undefined
 }
 
 export class Stage {
@@ -75,6 +77,8 @@ export class Stage {
     this.renderer.shadowMap.type = T.PCFShadowMap
 
     this.sun.castShadow = true
+    // Names were measured in a stand-in font if theirs was still on its way.
+    document.fonts.addEventListener('loadingdone', () => { for (const tag of this.tags) if (!tag.sight) tag.w = 0 })
     this.sun.position.set(-14, 26, 12)
     this.sun.shadow.mapSize.set(2048, 2048)
     Object.assign(this.sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 })
@@ -137,8 +141,14 @@ export class Stage {
     this.tags = world.doors.map((d) => {
       const el = document.createElement('button')
       el.className = 'tag'
-      el.innerHTML = '<b></b><i></i>'
-      el.querySelector('b')!.textContent = d.info.name
+      el.innerHTML = '<i class="ring"></i><b><span></span></b>'
+      el.querySelector('span')!.textContent = d.info.name
+      const src = this.on.arms(d.path)
+      if (src) {
+        el.classList.add('armed')
+        const arms = Object.assign(new Image(), { src, alt: '', onload: () => { for (const tag of this.tags) if (tag.el === el) tag.w = 0 } })
+        el.querySelector('b')!.prepend(arms)
+      }
       el.onclick = () => this.on.door(d.path)
       this.labels.append(el)
       return { el, at: d.group.position.clone().add(new T.Vector3(0, d.top + 0.25, 0)), w: 0, side: 0 }
@@ -150,18 +160,28 @@ export class Stage {
       el.dataset.name = s.info.name
       el.onclick = () => this.study(s.id)
       this.labels.append(el)
-      this.tags.push({ el, at: s.at.clone().add(new T.Vector3(0, 0.2, 0)), on: s.on, sight: s.id, w: 26, side: 0 })
+      this.tags.push({ el, at: s.at.clone().add(new T.Vector3(0, 0.2, 0)), on: s.on, sight: s.id, w: 28, side: 0 })
+    }
+    for (const n of world.neighbours) {
+      const el = document.createElement('button')
+      el.className = 'way'
+      el.textContent = n.info.name
+      el.setAttribute('aria-label', `Go to ${n.info.name}`)
+      el.onclick = () => this.on.door(n.path)
+      this.labels.append(el)
+      this.tags.push({ el, at: n.spots[0], spots: n.spots, next: n.path, w: 0, side: 0 })
     }
     this.ticks = 0
     this.scores()
   }
   scores() {
     this.world?.doors.forEach((d, i) => {
-      const { short, long } = this.on.score(d.path), el = this.tags[i].el
-      el.querySelector('i')!.textContent = short
+      const { part, long } = this.on.score(d.path), el = this.tags[i].el, ring = el.querySelector('i')!
+      ring.style.setProperty('--part', String(part))
+      ring.classList.toggle('complete', part === 1)
       el.title = long
     })
-    for (const tag of this.tags) if (!tag.sight) tag.w = 0 // the numbers changed, so measure again
+    for (const { el, next } of this.tags) if (next) el.title = this.on.score(next).long
     for (const { el, sight } of this.tags) if (sight) el.classList.toggle('read', this.on.read(sight))
   }
   /** Everything here is found: the big show. `done` is called when it has ended, also when it is skipped. */
@@ -217,11 +237,11 @@ export class Stage {
     this.goal.yaw = to + Math.round((this.goal.yaw - to) / 360) * 360
     this.turned()
   }
-  /** Fly down to a door, then call back. */
+  /** Fly down to a door, or over to a neighbour, then call back. Right away if the place is neither. */
   enter(path: string) {
-    const door = this.world?.doors.find((d) => d.path === path)
-    if (!door || calm.matches) return Promise.resolve()
-    return new Promise<void>((done) => (this.dive = { at: door.group.position.clone(), done, since: performance.now() }))
+    const next = this.tags.find((t) => t.next === path), at = this.world?.doors.find((d) => d.path === path)?.group.position ?? next?.spots![next.side] ?? next?.at
+    if (!at || calm.matches) return Promise.resolve()
+    return new Promise<void>((done) => (this.dive = { at: at.clone(), done, since: performance.now() }))
   }
 
   /** How to show a close-up in the part of the screen that no card covers: how far to step back, and how far up to move it (as a part of the screen's height). */
@@ -271,7 +291,13 @@ export class Stage {
     })
     c.addEventListener('pointermove', (e) => {
       const was = held.get(e.pointerId)
-      if (!was) { if (e.pointerType === 'mouse') c.style.cursor = (({ door, sight } = this.hit(e.clientX, e.clientY, true) ?? {}) => door || sight)() ? 'pointer' : 'grab'; return }
+      if (!was) {
+        if (e.pointerType !== 'mouse') return
+        const { door, sight, next } = this.hit(e.clientX, e.clientY, true) ?? {}
+        c.style.cursor = door || sight || next ? 'pointer' : 'grab'
+        this.pointOut(next)
+        return
+      }
       const dx = e.clientX - was.x, dy = e.clientY - was.y
       held.set(e.pointerId, { x: e.clientX, y: e.clientY })
       moved += Math.abs(dx) + Math.abs(dy)
@@ -286,10 +312,13 @@ export class Stage {
       if (was && e.type === 'pointerup' && moved < 7 && !held.size) this.tap(e.clientX, e.clientY)
     }
     c.addEventListener('pointerup', up)
+    c.addEventListener('pointerleave', () => this.pointOut())
     c.addEventListener('pointercancel', up)
     c.addEventListener('contextmenu', (e) => e.preventDefault())
     c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(T.MathUtils.clamp(e.deltaY, -120, 120) * 0.0014), e.clientX, e.clientY) }, { passive: false })
   }
+  /** The mouse is over the land of a neighbour: its sign lights up. */
+  private pointOut(path?: string) { for (const { el, next } of this.tags) if (next) el.classList.toggle('lit', next === path) }
   /** The visitor chose this angle, so it also stays after the show. */
   private turned() {
     if (!this.visit) return
@@ -334,11 +363,11 @@ export class Stage {
   }
 
   /** What is under the finger? Fingers are fat, so look around it too, unless `exact`. */
-  hit(x: number, y: number, exact = false): { door?: string; secret?: string; sight?: string } | null {
+  hit(x: number, y: number, exact = false): { door?: string; secret?: string; sight?: string; next?: string } | null {
     if (!this.world) return null
     const points: [number, number][] = [[0, 0]]
     if (!exact) for (const r of [8, 16]) for (let i = 0; i < 8; i++) points.push([Math.cos((i * TAU) / 8) * r, Math.sin((i * TAU) / 8) * r])
-    let sight: string | undefined
+    let sight: string | undefined, next: string | undefined
     for (const [u, v] of points) {
       this.point(x + u, y + v)
       const first = this.ray.intersectObject(this.world.root, true).find((h) => shown(h.object) && !(h.object instanceof T.Sprite) && h.object !== this.world!.sparks.mesh && !h.object.userData.ghost)
@@ -348,14 +377,16 @@ export class Stage {
       }
       // Scenery is baked together, so a sight is an area: did the finger land inside it?
       if (first && u === 0 && v === 0) sight ??= this.world.sights.find((s) => !s.on && Math.abs(first.point.x - s.at.x) < s.size[0] / 2 && Math.abs(first.point.z - s.at.z) < s.size[1] / 2)?.id
+      // During a show a tap on the land next door is more likely a miss.
+      if (first && u === 0 && v === 0 && !this.visit) next = this.world.whose(first.point.x, first.point.z)
     }
-    return sight ? { sight } : null
+    return sight ? { sight } : next ? { next } : null
   }
   private tap(x: number, y: number) {
     if (this.partyOver) return
     const o = this.hit(x, y)
     if (!o || this.dive) return
-    if (o.door) return this.on.door(o.door)
+    if (o.door ?? o.next) return this.on.door((o.door ?? o.next)!)
     if (o.secret) return this.play(o.secret)
     this.study(o.sight!)
   }
@@ -478,31 +509,32 @@ export class Stage {
     this.on.compass(e.yaw + this.north)
   }
 
-  /** Keep the labels by their doors, and out of each other's way. One that fits nowhere shrinks to a dot until you zoom in. */
+  /** Keep the labels by their doors, and out of each other's way. A name that fits nowhere is left out until you zoom in; its ring stays. */
   private place() {
-    const { clientWidth: w, clientHeight: h } = this.canvas, spots = this.tags.map(({ at, on }) => {
+    const { clientWidth: w, clientHeight: h } = this.canvas, onScreen = (at: T.Vector3, on?: T.Object3D) => {
       spotV.copy(at)
       if (on) on.localToWorld(spotV)
       spotV.project(this.camera)
       return { x: ((spotV.x + 1) / 2) * w, y: ((1 - spotV.y) / 2) * h, z: spotV.z }
-    })
-    const spot = (tag: Tag, i: number) => ({ x: spots[i].x, y: spots[i].y, w: tag.w, side: tag.side, sight: !!tag.sight })
+    }
+    const spots = this.tags.map(({ at, on, spots, side }) => onScreen(spots?.[side] ?? at, on))
+    const spot = (tag: Tag, i: number) => ({ x: spots[i].x, y: spots[i].y, w: tag.w, side: tag.side, sight: !!tag.sight, spots: tag.spots?.map((at): [number, number] | null => { const { x, y, z } = onScreen(at); return z < 1 && y > 16 && y < h - 16 ? [x, y] : null }) })
     if (this.ticks++ % 8 === 0) {
       this.panels = this.on.panels()
-      for (const tag of this.tags) if (!tag.w) { tag.el.classList.remove('dot'); tag.w = tag.el.offsetWidth }
+      for (const tag of this.tags) if (!tag.w) { tag.el.dataset.side = '0'; tag.w = (tag.el.querySelector('b') ?? tag.el).offsetWidth } // the whole sign, not only its shield
       arrange(this.tags.map(spot), this.panels, w).forEach((side, i) => {
         const tag = this.tags[i]
         if (tag.sight) return
         tag.side = side
-        tag.el.classList.toggle('dot', side === DOT)
-        tag.el.classList.toggle('beside', side > 0 && side < DOT)
+        tag.el.dataset.side = String(side)
       })
     }
     this.tags.forEach((tag, i) => {
+      if (tag.next) { const { x, y } = onScreen(tag.spots![tag.side] ?? tag.at); tag.el.style.transform = `translate(-50%,-50%) translate(${whole(x)}px,${whole(y)}px)`; return }
       const { x, y, z } = spots[i], at = offset(spot(tag, i), this.panels), { style } = tag.el
       style.visibility = at ? '' : 'hidden'
-      if (at) style.transform = `translate(-50%,-100%) translate(${x + at[0]}px,${y + at[1]}px)`
-      style.zIndex = String(Math.round((1 - z) * 1e5))
+      if (at) style.transform = `translate(-50%,-100%) translate(${whole(x + at[0])}px,${whole(y + at[1])}px)`
+      style.zIndex = String(Math.round((1 - z) * 1e5) + (tag.sight ? 0 : 1e5 - 1)) // a ring is smaller than a sign, so it goes on top
     })
   }
 
@@ -524,7 +556,7 @@ export class Stage {
   }
 }
 interface View extends Angle { dist: number; target: T.Vector3 }
-interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; w: number; side: number }
+interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; /** A place next door, and where its sign can hang. */ next?: string; spots?: T.Vector3[]; w: number; side: number }
 /** Close-ups stand at least this much further back than `focus` says, so that you see where you are. */
 const ROOMY = 1.1
 function aim(v: T.Vector3, { look }: Show, target: T.Object3D) {
@@ -536,6 +568,8 @@ function aim(v: T.Vector3, { look }: Show, target: T.Object3D) {
 function eyeAt({ yaw, pitch, dist, target }: View, into: T.Vector3) {
   return into.setFromSphericalCoords(dist, (90 - pitch) * T.MathUtils.DEG2RAD, yaw * T.MathUtils.DEG2RAD).add(target)
 }
+/** To the nearest pixel of the screen. In between two, signs get blurry and their symbols slide off centre. */
+const whole = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio
 const tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()
 const centre = (o: T.Object3D) => { bounds.setFromObject(o); return bounds.isEmpty() ? new T.Vector3().setFromMatrixPosition(o.matrixWorld) : bounds.getCenter(new T.Vector3()) }
 const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))
