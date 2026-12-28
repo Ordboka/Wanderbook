@@ -39,6 +39,19 @@ export function longship(kit: Kit, p: Parent, { wood = '#7a5230', light = '#a97a
   return Object.assign(g, { rig, cloth })
 }
 
+/** The big striped sail at the bow, full of wind: a head at the masthead, two lower corners, and a belly that leans forward (+x). */
+export function spinnaker(kit: Kit, p: Parent, color: string) {
+  const U = 12, V = 10, pos: number[] = [], col: number[] = [], c = new T.Color()
+  const at = (i: number, j: number) => { const u = (i / U) * 2 - 1, v = j / V, wide = 0.15 * (1 + 1.1 * v) * (1 - v) ** 0.7; return [0.09 + 0.13 * (1 - v) + 0.12 * (1 - u * u) * Math.sin(Math.PI * Math.min(1, v * 0.8 + 0.12)), 0.15 + 0.55 * v + 0.03 * (1 - v) * u * u, u * wide] }
+  for (let i = 0; i < U; i++) for (let j = 0; j < V; j++) {
+    const q = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)]
+    c.set(i >= 4 && i < 8 && j < 8 ? '#fffaf0' : color)
+    for (const tri of [[0, 1, 2], [1, 3, 2], [0, 2, 1], [1, 2, 3]]) for (const k of tri) { pos.push(...q[k]); col.push(c.r, c.g, c.b) }
+  }
+  for (const s of [-1, 1]) kit.rod(p, '#dfe3e6', [0.22, 0.18, s * 0.15], [-0.2, 0.07, s * 0.05], 0.004)
+  return kit.mesh(p, kit.colored(pos, col), '#ffffff')
+}
+
 /** Points along +x. Any paint, so that it can be made of water. */
 export function whale(kit: Kit, p: Parent, paint: Paint, size = 1) {
   const g = kit.live(p)
