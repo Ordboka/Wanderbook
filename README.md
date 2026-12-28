@@ -43,7 +43,7 @@ Place paths and secret ids are the saved keys. Renaming one makes people lose th
 
 ## Terrain
 
-Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`).
+Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`). Smaller regions, such as Møre og Romsdal, get their own real ground with `npm run relief` (see `scripts/bake-relief.mjs`).
 
 - Coastline: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), by Mapzen/Tilezen. [Data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)

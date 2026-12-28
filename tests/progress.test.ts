@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Progress, decode, encode, secretKey, type Found, type ProgressStore } from '@/core/progress'
-import { countries, family, places, type Place } from '@/core/registry'
+import { countries, family, lookup, moved, places, type Place } from '@/core/registry'
 import { complete } from '@/ui/hud'
 
 const jar = (found: Found) => [...encode(found)].map(([k, v]) => `${k}=${v}`).join('; ')
@@ -50,5 +50,23 @@ describe('progress cookies', () => {
     expect(p.add('norway', 'troll')).toBe(true)
     expect(p.add('norway', 'troll')).toBe(false)
     expect(saves).toBe(1)
+  })
+  it('takes finds along when they move to another place', async () => {
+    let saved: Found = new Map()
+    const p = new Progress({ load: async () => new Map([['norway/old#fish', 7], ['norway/old#boat', 8]]), save: async (f) => void (saved = new Map(f)) }, new Map([['norway/old#fish', 'norway/new']]))
+    await p.load()
+    expect(p.has('norway/new', 'fish')).toBe(true)
+    expect(p.has('norway/old', 'fish')).toBe(false)
+    expect([...saved]).toEqual([['norway/new#fish', 7], ['norway/old#boat', 8]])
+  })
+  it.each([...moved])('%s now lives in %s', (key, path) => {
+    const id = key.slice(key.indexOf('#') + 1), { secrets, sights } = places.get(path)!.info
+    expect(places.has(key.slice(0, key.indexOf('#'))), 'the old place is still there').toBe(false)
+    expect(id in secrets || id in (sights ?? {})).toBe(true)
+  })
+  it('finds a place that has moved deeper into the tree', () => {
+    expect(lookup('norway/alesund')?.path).toBe('norway/more-romsdal/alesund')
+    expect(lookup('norway/oslo')?.path).toBe('norway/oslo')
+    expect(lookup('norway/atlantis')).toBeUndefined()
   })
 })

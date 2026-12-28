@@ -76,10 +76,17 @@ export const cookieStore: ProgressStore = {
 export class Progress {
   private found: Found = new Map()
   private listeners = new Set<() => void>()
-  constructor(private store: ProgressStore) {}
+  /** `moved` says which finds live in another place now. */
+  constructor(private store: ProgressStore, private moved: ReadonlyMap<string, string> = new Map()) {}
 
   async load() {
-    this.found = await this.store.load()
+    this.found = new Map([...await this.store.load()].map(([key, day]) => {
+      const path = this.moved.get(key)
+      if (!path) return [key, day]
+      const id = key.slice(key.indexOf('#') + 1)
+      photos.move(key, secretKey(path, id))
+      return [secretKey(path, id), day]
+    }))
     // Browsers expire cookies; every visit renews them.
     if (this.found.size) await this.store.save(this.found)
   }
@@ -115,6 +122,9 @@ export const photos = {
   },
   set(path: string, id: string, url: string) {
     try { localStorage.setItem(album(secretKey(path, id)), url) } catch { /* full or blocked: the stamp is enough */ }
+  },
+  move(from: string, to: string) {
+    try { const url = localStorage.getItem(album(from)); if (url) { localStorage.setItem(album(to), url); localStorage.removeItem(album(from)) } } catch { /* fine */ }
   },
   clear() {
     try { Object.keys(localStorage).filter((k) => k.startsWith('wm_photo:')).forEach((k) => localStorage.removeItem(k)) } catch { /* fine */ }

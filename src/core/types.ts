@@ -54,6 +54,8 @@ export interface LocationInfo<K extends string = string> {
   secrets: Record<K, SecretInfo>
   sights?: Record<string, SightInfo>
   topics?: Record<string, Topic>
+  /** Finds that used to live in another place, as 'norway/oslo#tiger'. Whoever had them keeps them. */
+  was?: string[]
 }
 
 export interface View {

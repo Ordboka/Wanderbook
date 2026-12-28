@@ -1,6 +1,6 @@
 import './ui/style.css'
 import { Progress, cookieStore, parties, photos } from '@/core/progress'
-import { countries, places, type Place } from '@/core/registry'
+import { countries, lookup, moved, places, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
@@ -8,7 +8,7 @@ import { World } from '@/engine/world'
 import { Hud, complete, score } from '@/ui/hud'
 import { Logbook } from '@/ui/logbook'
 
-const progress = new Progress(cookieStore)
+const progress = new Progress(cookieStore, moved)
 await progress.load()
 parties.load([...places.values()].filter((p) => !p.children.length && complete(progress, p)).map((p) => p.path))
 
@@ -86,7 +86,7 @@ async function rehearse(place: Place) {
 
 let trip = 0
 async function travel() {
-  const place = places.get(decodeURIComponent(location.hash.replace(/^#\/?/, ''))) ?? countries[0]
+  const place = lookup(decodeURIComponent(location.hash.replace(/^#\/?/, ''))) ?? countries[0]
   const mine = ++trip
   if (place !== invited) invited = null
   if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded

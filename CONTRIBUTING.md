@@ -109,6 +109,14 @@ act('palace', parade, {                          // the id is among the sights i
 
 It takes the same options as a secret, except `when`: people can look at a sight at any hour. The first visit counts, and `photo` picks the second for the logbook picture.
 
+### Real ground
+
+For a region where the mountains and fjords are the point, bake them instead of guessing: `npm run relief -- norway/lyngen 69.3 70 19.6 20.8` writes `relief.json`, and `readRelief` in `engine/relief.ts` turns it into land with a `height(x, z)` and an `at(lat, lon)`. Narrow fjords vanish at a low `--zoom`; look at the map before you build on it. `norway/more-romsdal` shows how.
+
+### Moving things to another place
+
+Finds are saved by place and id. If you split a place or move a secret, list the old addresses in the new place's `was: ['norway/alesund#jazz']`, and people keep what they found. Old links go on working too.
+
 ## landmark.ts
 
 One mini model, about 1 unit wide, that people tap on the parent's map to enter.

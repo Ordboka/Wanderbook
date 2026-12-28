@@ -42,6 +42,11 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
 }
 for (const p of places.values()) p.children.sort((a, b) => a.info.name.localeCompare(b.info.name))
 
+/** Where finds have moved to: 'norway/alesund#jazz' → 'norway/more-romsdal/molde'. */
+export const moved = new Map([...places.values()].flatMap((p) => (p.info.was ?? []).map((key): [string, string] => [key, p.path])))
+/** The place at a path. An old link to a place that has moved deeper into the tree still finds it. */
+export const lookup = (path: string) => places.get(path) ?? ([...moved.keys()].some((key) => key.startsWith(`${path}#`)) ? [...places.values()].find((p) => p.path.endsWith(path.slice(path.lastIndexOf('/')))) : undefined)
+
 export const countries = [...places.values()].filter((p) => !p.parent)
 
 /** Root first, the place itself last. */
