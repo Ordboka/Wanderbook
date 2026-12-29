@@ -52,6 +52,7 @@ export class Hud {
   private whispers = h('div', { role: 'status' })
   private waiting: (() => void) | null = null
   private count = h('span')
+  private book = h('button.book', { title: 'Wanderbook', onclick: () => this.act.logbook() }, h('span.icon.book-open'), this.count)
   private tools = h('nav.tools')
   private needle = h('span.needle', { 'aria-hidden': 'true' })
   private heading = NaN
@@ -72,7 +73,7 @@ export class Hud {
       speaker.className = sound.on ? 'icon sound' : 'icon silent'
       mute.setAttribute('aria-pressed', String(sound.on))
     } }, speaker)
-    this.tools.append(night, mute, h('button.round', { 'aria-label': 'Compass: turn north up', onclick: () => act.north() }, this.needle), h('button.round', { 'aria-label': 'Back to the starting view', title: 'Back to the starting view', onclick: () => act.recentre() }, h('span.icon.frame')), h('button.book', { onclick: () => act.logbook() }, h('span.icon.book-open'), 'Logbook ', this.count))
+    this.tools.append(night, mute, h('button.round', { 'aria-label': 'Compass: turn north up', onclick: () => act.north() }, this.needle), h('button.round', { 'aria-label': 'Back to the starting view', title: 'Back to the starting view', onclick: () => act.recentre() }, h('span.icon.frame')), this.book)
     root.append(
       this.card,
       this.tools,
@@ -129,6 +130,7 @@ export class Hud {
       this.row(c))))
     const all = score(this.progress, trail(place)[0], true)
     this.count.replaceChildren(badge('sights', all.sights), badge('secrets', all.secrets))
+    this.book.setAttribute('aria-label', `Wanderbook: ${all.sights.found} of ${all.sights.total} sights, ${all.secrets.found} of ${all.secrets.total} secrets`)
   }
 
   /** A place in the list: the same ring as on the map, and how much is found. The logbook has the details. */
@@ -212,7 +214,7 @@ export class Hud {
     const next = address(place).slice(0, -1).reverse().find((p) => complete(this.progress, p) && !parties.had(p.path))
     this.open(place, 'all', '★', new Date(),
       h('b', {}, `${place.info.name} is complete`),
-      h('p', {}, 'Every sight seen and every secret found. There is a stamp in your logbook.'),
+      h('p', {}, 'Every sight seen and every secret found. There is a stamp in your Wanderbook.'),
       !!about?.text && story(place, { fact: about.text, source: about.source }),
       next && h('p', {}, `That was the last one, so ${next.info.name} is complete too!`),
       h('div.choices', {},

@@ -48,7 +48,7 @@ const number = (at: number, side: number) => (at - TITLE) * 2 + side
 const part = (place: Place): Place => (overview(place) || overview(place.parent!) || overview(place.parent!.parent!) ? place : part(place.parent!))
 
 export class Logbook {
-  private box = h('dialog.logbook', { 'aria-label': 'Logbook' })
+  private box = h('dialog.logbook', { 'aria-label': 'Wanderbook' })
   private book = new Book(() => this.focus())
   /** The stamp to go back to, after a look at its page. */
   private last?: string
@@ -156,7 +156,7 @@ export class Logbook {
     const all = [{ at: CONTENTS }, ...kept].sort((a, b) => a.at - b.at)
     this.marks.replaceChildren(
       h('div.before', {}, ...all.filter(({ at }) => at <= this.at).map(ribbon)), h('div.after', {}, ...all.filter(({ at }) => at > this.at).map(ribbon)),
-      h('button.close', { 'aria-label': 'Close the logbook', onclick: () => this.close() }, '×'))
+      h('button.close', { 'aria-label': 'Close the Wanderbook', onclick: () => this.close() }, '×'))
     this.marks.dataset.shut = shut(this.at)
     this.book.depth(this.at / spreads.length)
   }
@@ -198,14 +198,14 @@ export class Logbook {
     return [this.at === TITLE ? both[1] : this.at === END ? both[0] : both[this.side]]
   }
   private front() {
-    return h('section.cloth.front-cover', { 'aria-label': 'Front cover' }, h('span', {}, 'Logbook'), h('div.world', {}, h('img', { src: cover, alt: 'The globe, with Norway in red' }), globe()),
+    return h('section.cloth.front-cover', { 'aria-label': 'Front cover' }, h('span', {}, 'Wanderbook'), h('div.world', {}, h('img', { src: cover, alt: 'The globe, with Norway in red' }), globe()),
       h('button.opener', { 'aria-label': 'Open the book', onclick: () => this.show(TITLE) }), h('button.over', { onclick: () => this.show(BACK) }, 'Turn it over'))
   }
   private back() {
     const all = family(world), { sights, secrets } = score(this.progress, world, true)
     return h('section.cloth.back-cover', { 'aria-label': 'Back cover' }, h('div.blurb', {},
       h('h3', {}, 'The world, in small pieces'),
-      h('p', {}, 'WorldMap is a collection of small 3D models of real places. Each one hides a few secrets about what makes the place special.'),
+      h('p', {}, 'Wanderbook is a collection of small 3D models of real places. Each one hides a few secrets about what makes the place special.'),
       h('p', {}, `It started in Norway, with ${all.filter((p) => !overview(p)).length} maps so far. On them are ${sights.total} sights to see and ${secrets.total} secrets to find. Whatever you come across gets a stamp in this book.`),
       h('p', {}, 'A place where everything is found puts on a show of its own.'),
       h('p.small', {}, 'A private hobby project, with no ties to any county or municipality.')),
@@ -233,10 +233,10 @@ export class Logbook {
   }
   private title() {
     const { sights, secrets } = score(this.progress, world, true)
-    const clear = () => { if (confirm('Empty the logbook and start again?')) { this.progress.clear(); void photos.clear(); parties.clear(); this.show(this.at, 0, true) } }
+    const clear = () => { if (confirm('Empty the Wanderbook and start again?')) { this.progress.clear(); void photos.clear(); parties.clear(); this.show(this.at, 0, true) } }
     return [
       this.lining(-1),
-      this.page(1, undefined, 'front', false, h('h2', { tabindex: '-1' }, 'Logbook'), h('p', {}, 'Everything seen and found on the map'),
+      this.page(1, undefined, 'front', false, h('h2', { tabindex: '-1' }, 'Wanderbook'), h('p', {}, 'Everything seen and found on the map'),
         h('p.sum', {}, h('span.key.sights', {}, `${sights.found} of ${sights.total} sights`), h('span.key.secrets', {}, `${secrets.found} of ${secrets.total} secrets`)),
         sights.found + secrets.found > 0 && h('button.ask', { onclick: clear }, 'Start again')),
     ]

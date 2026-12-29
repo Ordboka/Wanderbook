@@ -1,6 +1,6 @@
-# WorldMap
+# Wanderbook
 
-Small 3D dioramas of real places, each hiding a few secrets about what makes it special. Round markers show the big sights, the small secrets you have to find yourself, and the logbook counts both. Underlined names explain themselves.
+Small 3D dioramas of real places, each hiding a few secrets about what makes it special. Round markers show the big sights, the small secrets you have to find yourself, and the Wanderbook counts both. Underlined names explain themselves.
 
 ```
 npm install
@@ -36,13 +36,14 @@ src/locations/norway/              #/norway
 | `src/locations` | One folder per place. Contributors work here. |
 | `src/core` | Types, the place tree, saved progress. No 3D. |
 | `src/engine` | Building kit, camera, taps, sound, sparks. |
-| `src/ui` | Header, cards, logbook, and tools for drawing patterns. |
+| `public` | The logo: `favicon.svg`, and PNGs of it for older browsers and phones. |
+| `src/ui` | Header, cards, the Wanderbook (`logbook.ts`), and tools for drawing patterns. |
 
 Want to add a place? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Saved progress
 
-Finds are kept in cookies per country (`wm_norway`, then `wm_norway.2` and so on when one is full), renewed on every visit. Safari deletes cookies set by scripts after 7 days without a visit. Which places have had their show is kept in `localStorage` (`wm_parties`), and so are the bookmarks in the logbook (`wm_bookmarks`). Logbook photos are too big for that and live in IndexedDB (the first ones, which were smaller, in `localStorage`); without them the logbook shows the icon instead.
+Finds are kept in cookies per country (`wb_norway`, then `wb_norway.2` and so on when one is full), renewed on every visit. Safari deletes cookies set by scripts after 7 days without a visit. Which places have had their show is kept in `localStorage` (`wb_parties`), and so are the bookmarks in the Wanderbook (`wb_bookmarks`). Its photos are too big for that and live in IndexedDB (`wanderbook`); without them the Wanderbook shows the icon instead.
 
 To move to accounts and a database, write another `ProgressStore` (`load` and `save`, in `src/core/progress.ts`) and pass it to `new Progress(...)` in `src/main.ts`. Nothing else knows where progress lives.
 

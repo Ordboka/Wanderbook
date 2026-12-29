@@ -22,7 +22,7 @@ describe('progress cookies', () => {
   })
   it('shrug off damaged values', () => {
     expect(decode('')).toEqual(new Map())
-    expect(decode('wm_norway=; wm_x=~~..--; wm_y').size).toBe(0)
+    expect(decode('wb_norway=; wb_x=~~..--; wb_y').size).toBe(0)
   })
   it.each(countries.map((c) => [c.path, c] as const))('%s fits in its cookies with everything found', (_, country) => {
     const all: Found = new Map(family(country).flatMap((p) => [...Object.keys(p.info.secrets), ...Object.keys(p.info.sights ?? {})].map((id) => [secretKey(p.path, id), 20800])))

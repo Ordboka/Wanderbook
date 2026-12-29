@@ -12,9 +12,9 @@ export const secretKey = (path: string, id: string) => `${path}#${id}`
 const today = () => Math.floor(Date.now() / 864e5)
 
 // A cookie holds about 4 KB. Each country gets its own, and a second or third when it is full:
-//   wm_norway   = .troll-fys.ship-fys~oslo.tiger-fys~oslo/sagene.saw-fyt
-//   wm_norway.2 = tromso.aurora-fyu
-const PREFIX = 'wm_'
+//   wb_norway   = .troll-fys.ship-fys~oslo.tiger-fys~oslo/sagene.saw-fyt
+//   wb_norway.2 = tromso.aurora-fyu
+const PREFIX = 'wb_'
 const FULL = 3600
 const YEAR = 60 * 60 * 24 * 365
 
@@ -114,11 +114,11 @@ export class Progress {
   }
 }
 
-// Logbook photos are far too big for cookies, and too many for localStorage. Losing them costs nothing but a picture.
+// Its photos are far too big for cookies, and too many for localStorage. Losing them costs nothing but a picture.
 const PHOTOS = 'photos'
 let opened: Promise<IDBDatabase> | undefined
 const album = () => (opened ??= new Promise((yes, no) => {
-  const ask = indexedDB.open('worldmap', 1)
+  const ask = indexedDB.open('wanderbook', 1)
   ask.onupgradeneeded = () => ask.result.createObjectStore(PHOTOS)
   ask.onsuccess = () => yes(ask.result)
   ask.onerror = () => no(ask.error)
@@ -130,27 +130,23 @@ async function use<R>(mode: IDBTransactionMode, f: (store: IDBObjectStore) => ID
     return await new Promise((yes, no) => { ask.onsuccess = () => yes(ask.result); ask.onerror = () => no(ask.error) })
   } catch { return null }
 }
-/** The first photos were smaller and are still in localStorage. */
-const old = (key: string) => { try { return localStorage.getItem(`wm_photo:${key}`) } catch { return null } }
 export const photos = {
-  get: async (path: string, id: string) => (await use<string | undefined>('readonly', (s) => s.get(secretKey(path, id)))) ?? old(secretKey(path, id)),
-  /** The first visit counts: a replay changes nothing, except where there was only a small old photo. */
+  get: async (path: string, id: string) => (await use<string | undefined>('readonly', (s) => s.get(secretKey(path, id)))) ?? null,
+  /** The first visit counts: a replay changes nothing. */
   async add(path: string, id: string, url: string) { await use('readwrite', (s) => s.add(url, secretKey(path, id))) },
   async move(from: string, to: string) {
-    const url = (await use<string | undefined>('readonly', (s) => s.get(from))) ?? old(from)
+    const url = await use<string | undefined>('readonly', (s) => s.get(from))
     if (!url) return
     await use('readwrite', (s) => s.put(url, to))
     await use('readwrite', (s) => s.delete(from))
-    try { localStorage.removeItem(`wm_photo:${from}`) } catch { /* fine */ }
   },
   async clear() {
-    try { Object.keys(localStorage).filter((k) => k.startsWith('wm_photo:')).forEach((k) => localStorage.removeItem(k)) } catch { /* fine */ }
     await use('readwrite', (s) => s.clear())
   },
 }
 
 /** The pages of the logbook with a bookmark: 'norway/oslo' for a place, 'norway/oslo#tiger' for something in it. */
-const MARKS = 'wm_bookmarks'
+const MARKS = 'wb_bookmarks'
 let marked: Set<string> | null = null
 /** As many as fit side by side above the logbook on a phone. */
 export const MOST_BOOKMARKS = 8
@@ -168,7 +164,7 @@ export const bookmarks = {
 }
 
 /** Which places have had their big show. One that has not gets it on the next visit. */
-const SEEN = 'wm_parties'
+const SEEN = 'wb_parties'
 let had: Set<string> | null = null
 export const parties = {
   /** `old` are places to leave in peace: they were complete before there were any shows. `now` tells where a place has moved to. */

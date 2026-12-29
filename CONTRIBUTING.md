@@ -29,7 +29,7 @@ Not every text has to look the same. Use what the story needs:
 - `more` is background behind a "Read more" button. Blank lines make paragraphs. Leave it out when the fact says it all.
 - `sights` are the big things: a building, a mountain, a bridge, a whole street. They are not hidden. A brown sign with a looped square (⌘, as on Norwegian roads) shows them, and tapping the building works too.
 
-**Sight or secret?** If it would be on a postcard, or if people would ask "what is that big thing?", it is a sight. A secret is small: a person, an animal, a statue, an object, a story in a window. A secret may well stand on or next to a sight. The two are counted separately in the logbook, and a place is complete when both are, in it and in every place inside it.
+**Sight or secret?** If it would be on a postcard, or if people would ask "what is that big thing?", it is a sight. A secret is small: a person, an animal, a statue, an object, a story in a window. A secret may well stand on or next to a sight. The two are counted separately in the Wanderbook, and a place is complete when both are, in it and in every place inside it.
 - `topics` explain people, foods and words. Write `[Edvard Munch](munch)` in any text, and the name can be tapped. A topic works in the place that defines it and everywhere inside it, so look at the country's list first.
 
 ```ts
@@ -49,7 +49,7 @@ Every sight also does something when somebody reads about it. See `act` below.
 
 A place that is exactly one county or municipality can have `arms.webp` in its folder: 160 pixels high, with a thin white edge so that a blue shield shows on the blue sign. It then appears on the map's sign and next to the title. The ones here come from Wikimedia Commons (public domain, Senja CC0). Regions, neighbourhoods and pages about two towns have none.
 
-Official arms are protected by law (straffeloven § 165 b). Anyone may use them for plain information, [says Store norske leksikon](https://snl.no/kommunev%C3%A5pen), as long as it is quite clear that the municipality is not behind it. So use them only to mark the place itself, never as the site's logo or on something for sale, and keep the note at the bottom of the logbook.
+Official arms are protected by law (straffeloven § 165 b). Anyone may use them for plain information, [says Store norske leksikon](https://snl.no/kommunev%C3%A5pen), as long as it is quite clear that the municipality is not behind it. So use them only to mark the place itself, never as the site's logo or on something for sale, and keep the note at the bottom of the Wanderbook.
 
 ## scene.ts
 
@@ -97,7 +97,7 @@ secret('bell', bell, {           // the id must exist in location.ts
 - `when: 'night'` makes it work only after dark; `otherwise` is what people are told by day.
 - Aim at the middle of the action. The camera moves it to the middle of the space above the card by itself, and stands a little further back than `focus` says.
 - If something is in the way, the camera goes up or around until the show can be seen. To find out who to watch it plays the show ahead, silently, with `dt` 0. So `play(t)` may only depend on `t`.
-- `look: [x, y, z]` aims the camera beside or above the group; give it an object to follow that instead. `photo` picks the second for the logbook picture.
+- `look: [x, y, z]` aims the camera beside or above the group; give it an object to follow that instead. `photo` picks the second for the Wanderbook picture.
 - `walk: [[0, 0, 30], [5, 0, 30], [8, 180, 20, 0.7]]` takes the camera around something with two sides worth seeing: second, degrees from the opening view, pitch, and if you like how much of the usual distance. Check that no mountain is in the way. One stop, `[[0, 0, 30]]`, holds a fixed angle: for a sign, a painting or anything else that is flat.
 - Sounds are synthesised with `sound.note`, `tune`, `glide` and `hiss`. No audio files.
 
@@ -114,7 +114,7 @@ act('palace', parade, {                          // the id is among the sights i
 })
 ```
 
-It takes the same options as a secret, except `when`: people can look at a sight at any hour. The first visit counts, and `photo` picks the second for the logbook picture.
+It takes the same options as a secret, except `when`: people can look at a sight at any hour. The first visit counts, and `photo` picks the second for the Wanderbook picture.
 
 ### Real ground
 
@@ -124,7 +124,7 @@ For a region where the mountains and fjords are the point, bake them instead of 
 
 `npm run new sweden "Sweden"` makes one on the map of Europe: `within: 'europe'` puts it there, and `coords` says where its `landmark.ts` stands. In `europe/scene.ts` its pale ground then has to make way for real ground in full colour, as Norway's does (`npm run terrain` bakes it). The country also gets a `flag.svg` for its sign. Without anything else the sign is a plain label in the colours of the continent; give it the look of the country's own road signs in `ui/style.css` (`[data-country='norway']` shows how). The names on the ground come from `npm run world`, which finds the biggest size that fits.
 
-For another continent, make a folder with `kind: 'continent'` and `within: 'world'`, and give it its colour in `world/scene.ts`. Its sign is already in `ui/continents.ts`. The world and the continents only show the way: no sights, no secrets and no show. Their page in the logbook shows the places inside them.
+For another continent, make a folder with `kind: 'continent'` and `within: 'world'`, and give it its colour in `world/scene.ts`. Its sign is already in `ui/continents.ts`. The world and the continents only show the way: no sights, no secrets and no show. Their page in the Wanderbook shows the places inside them.
 
 ### A county
 
@@ -148,7 +148,7 @@ One mini model, about 1 unit wide, that people tap on the parent's map to enter.
 
 ## design.ts
 
-What the place writes on: the pattern along the top of its cards and its pages in the logbook (and on the bookmarks in them), the colours, the font of the titles, and what the buttons are made of. It counts for the places inside it too, so a place only needs one when it has an idea of its own. For the same reason a county's design is about the whole county: what one town is known for goes in the folder of that town. A country without any has that of its continent (marble and coins for Europe), and a continent without any that of the globe. The stamp and the postmark are the same everywhere.
+What the place writes on: the pattern along the top of its cards and its pages in the Wanderbook (and on the bookmarks in them), the colours, the font of the titles, and what the buttons are made of. It counts for the places inside it too, so a place only needs one when it has an idea of its own. For the same reason a county's design is about the whole county: what one town is known for goes in the folder of that town. A country without any has that of its continent (marble and coins for Europe), and a continent without any that of the globe. The stamp and the postmark are the same everywhere.
 
 Pick what people know the place for, and look at how the real thing is made. `ui/patterns.ts` has knitting, stone, wood and paper. Buttons can have any shape (houses in Bergen, apples in Hardanger): `buttons()` draws them, at most 46 wide and 54 high so that they fit on a phone. Keep the middle calm, so that the icon and the compass stay easy to read.
 
@@ -159,7 +159,7 @@ export default defineDesign(() => ({
   accent: '#a14a20', stamp: '#3f8f7f',
   css: `
   ${buttons(46, 54, 17, (i) => `…`)}  // sun, sound, compass and starting view: 17 px of room above the icon
-  ${book('#fff', 'background: …;')}   // the logbook`,
+  ${book('#fff', 'background: …;')}   // the Wanderbook`,
 }))
 ```
 
@@ -175,7 +175,7 @@ They have to go together. Give a show `solo: true` and it sits this one out; it 
 - needs a spot or an object that another show needs at the same time,
 - is about people who died, or anything else you would not put in a party.
 
-Look at it from all sides with `worldmap.party()` in the console. `npm run check` finds the shows that cover the island, but not the ones that bump into each other.
+Look at it from all sides with `wanderbook.party()` in the console. `npm run check` finds the shows that cover the island, but not the ones that bump into each other.
 
 A place with places inside it deserves a show of its own. There is no recipe, on purpose: tell one small story that could only happen there, with its own mood and its own ending. In Oslo a brush paints the name around the one who screams, who turns out to be the last O, in Bergen summer lasts five seconds, in Tromsø the cathedral plays the northern lights like an organ. Then let the story write the name with whatever it is about: wet paint, umbrellas, petals (`spell` in `engine/letters.ts` gives you the strokes; add the letters you miss). Keep a city under 20 seconds. If it would work just as well for another city, find a better idea. Do not repeat a fact that is already told in the place.
 
@@ -195,7 +195,7 @@ export default defineFinale({
 })
 ```
 
-`sky(x, y)` is a point as the audience sees it: x from -1 to 1, y from 0 (just above the island) to 1. To watch the show without finding everything, open the place with `npm run dev` and type `worldmap.party()` in the console.
+`sky(x, y)` is a point as the audience sees it: x from -1 to 1, y from 0 (just above the island) to 1. To watch the show without finding everything, open the place with `npm run dev` and type `wanderbook.party()` in the console.
 
 ## Before you open a pull request
 

@@ -23,7 +23,7 @@ export default defineLocation({
       name: 'TODO',
       icon: '🎈',
       difficulty: 'easy',
-      clue: 'A hint for the logbook. Tease, do not tell.',
+      clue: 'A hint for the Wanderbook. Tease, do not tell.',
       fact: 'The true thing that makes this place special.',
       source: 'https://example.org',
     },

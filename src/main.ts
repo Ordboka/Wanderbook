@@ -107,7 +107,7 @@ async function travel() {
     const world = new World(place.info, def, children, sound, nextDoor)
     hud!.show(place) // first, so that the stage knows how much room the list takes
     stage.show(world, def)
-    document.title = `${place.info.name} · WorldMap`
+    document.title = `${place.info.name} · Wanderbook`
   } catch (error) {
     console.error(error)
     if (mine === trip) hud!.say(`${place.info.name} could not be loaded. Try reloading the page.`)
@@ -126,4 +126,4 @@ addEventListener('hashchange', travel)
 addEventListener('pointerdown', () => sound.wake(), { capture: true })
 await travel()
 
-if (import.meta.env.DEV) Object.assign(window, { worldmap: { stage, progress, go, places, party: (path = here!.path) => party(places.get(path)!) } })
+if (import.meta.env.DEV) Object.assign(window, { wanderbook: { stage, progress, go, places, party: (path = here!.path) => party(places.get(path)!) } })
