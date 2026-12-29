@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Västra Götaland',
   kind: 'area',
   tagline: 'Pink rock and salt water on one side, a lake like a sea on the other, and in between a plain where the cranes come to dance.',
-  coords: [58.12, 12.95],
+  coords: [57.8, 12.75],
   secrets: {
     lobster: {
       name: 'First is always first',

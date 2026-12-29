@@ -32,6 +32,28 @@ It went well. Everybody drove so carefully that there were fewer accidents than 
 The tourist association thought of it, to mark 250 years since Sweden stopped censoring the press. Most of the calls came from the United States, Turkey and Britain.`,
       source: 'https://en.wikipedia.org/wiki/The_Swedish_Number',
     },
+    lucia: {
+      name: 'Breakfast by candlelight',
+      icon: '🕯️',
+      difficulty: 'easy',
+      clue: 'South of the great lake Vänern somebody is fast asleep. It is 13 December, so not for long.',
+      fact: 'On the dark morning of 13 December, Swedes are woken by song: Lucia, in white with candles in her hair, brings coffee and saffron buns. The oldest one known came to a manor here in the west in 1764, with angel wings.',
+      more: `Saint Lucia was from Sicily, and the song is about the harbour of Naples. The night, though, was very Swedish. In the old calendar it was the longest of the year, and people stayed up to guard their farm against whatever was about in the dark.
+
+It was a custom of the west until a Stockholm newspaper held a competition for the best Lucia in the 1920s. Now every school, hospital and office has one, with a whole train behind her: girls with candles, boys in pointed hats with stars, and here and there a gingerbread man. The candles are mostly electric these days. Mothers are glad.`,
+      source: 'https://www.nordiskamuseet.se/en/traditions-celebrations/lucia/',
+    },
+  },
+  sights: {
+    islands: {
+      name: 'More islands than anybody',
+      icon: '🏝️',
+      fact: 'Sweden has 267,570 islands, more than any other country is known to have. Fewer than a thousand of them have somebody living there all year.',
+      more: `Somebody really counted, on the maps of the land survey, in 2013. Anything with water all around it is an island, in the sea or in a lake. Most of them are not here off Stockholm but up in Norrbotten, in the lakes and rivers of the far north.
+
+About 8,000 have a building on them, and that is often a red cottage with a jetty that is full in July and empty in November. Counted this way more than half of the people around Stockholm live on an island too, though many of them have never thought about it.`,
+      source: 'https://scb.se/en/finding-statistics/statistics-by-subject-area/housing-construction-and-building/land-use/land-use-in-proximity-to-shoreline/pong/statistical-news/coast-shores-and-islands-in-sweden-2013',
+    },
   },
   topics: {
     vasa: {

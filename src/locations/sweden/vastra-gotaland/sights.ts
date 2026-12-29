@@ -46,7 +46,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
         show(bow, hold(t, 4.4, 5.4, 7.8, 8.6))
         fans.forEach(({ d, a, brolly, y, wet }, i) => { const joy = hold(t, 2.4 + i * 0.05, 2.9 + i * 0.05, 7.6, 8.2) * (wet ? 1 - ramp(t, 3.6, 3.9) : 1), clap = hold(t, 8.8, 9, 10.6, 11); d.position.y = y + 0.035 * Math.abs(Math.sin(t * 7 + i)) * joy; show(brolly, wet ? pop(part(t, 3.7, 4.1)) * (1 - ramp(t, 8.8, 9.2)) : 0); a.forEach((m, j) => { m.rotation.set(-2.7 * joy - 1.35 * clap - (wet && j ? 0.9 * hold(t, 3.6, 3.9, 8.8, 9.2) : 0), 0, (j ? 1 : -1) * (0.2 + 0.25 * joy) - (j ? 1 : -1) * 0.45 * clap * (0.5 + 0.5 * Math.sin(t * 16 + i))) }) })
       },
-      focus: 0.108, look: [0, 0.62, 0.0], walk: [[0, 0, 42], [5, 0, 42], [8, 14, 38]], photo: 6.1,
+      focus: 0.095, look: [0, 0.62, 0.0], walk: [[0, 0, 42], [5, 0, 42], [8, 14, 38]], photo: 6.1,
     })
   }
 
@@ -74,7 +74,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
         tufts.forEach((q, i) => { const b = birds[[0, 1, 6][i]], a = [3.1, 5.4, 7.2][i], k = part(t, a, a + 1.1), y = b.g.rotation.y; show(q, k > 0 && k < 1 ? 1 : 0, 1.3); q.position.set(b.x + Math.sin(y) * (0.16 + 0.1 * k), 0.3 + 1.5 * k * (1 - k) - 0.28 * k, b.z + Math.cos(y) * (0.16 + 0.1 * k)); q.rotation.set(k * 7, k * 3, k * 5) })
         folk.forEach(({ d, a, glasses }, i) => { const dance = i === 2 ? 0 : hold(t, 7.4 + i * 0.7, 7.8 + i * 0.7, 11.2, 11.7), q = (t * 1.5 + i * 0.4) % 1; glasses.visible = dance < 0.3; a.forEach((m, j) => { m.rotation.set(-2.2 * (1 - dance), 0, (j ? 1 : -1) * ((1 - dance) * -0.25 + dance * (1.2 + 0.5 * Math.sin(t * 9)))) }); d.position.y = 0.1 * hop(q, 0.5, 0.95) * dance; d.rotation.x = 0.55 * hold(q, 0, 0.2, 0.3, 0.48) * dance })
       },
-      idle: (t) => pose(0, t), focus: 0.108, look: [0, 0.24, 0.25], walk: [[0, 0, 36]], photo: 6.35,
+      idle: (t) => pose(0, t), focus: 0.095, look: [0, 0.24, 0.25], walk: [[0, 0, 36]], photo: 6.35,
     })
   }
 
@@ -175,7 +175,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
         // He waves his arms like somebody who conducts an orchestra of builders. Then he packs.
         const leave = part(t, 10.9, 13); show(magnus.d, hold(t, 5.5, 5.9, 12.7, 13.2), 0.44); magnus.d.position.set(lerp(0.0, 0.86, leave), 0.09 + 0.02 * Math.abs(Math.sin(t * 8)) * (leave > 0 && leave < 1 ? 1 : 0) - 0.05 * ramp(leave, 0.6, 1), 0.47 - 0.08 * leave); magnus.d.rotation.set(0.25 * hold(t, 10.3, 10.7, 12.8, 13), lerp(0, Math.PI / 2, ramp(t, 10.7, 11)), 0); const busy = hold(t, 6, 6.3, 9, 9.3), proud = hold(t, 9.2, 9.5, 10.2, 10.5); magnus.a.forEach((a, i) => { a.rotation.set(-(1.6 + 0.9 * Math.sin(t * 7 + i * 2.5)) * busy - 2.6 * proud, 0, (i ? 1 : -1) * (0.2 + 0.3 * proud)) }); show(bag, hold(t, 10.5, 10.8, 13, 13.3))
       },
-      focus: 0.115, look: [0.04, 0.38, 0.1], walk: [[0, -8, 32]], photo: 9.6,
+      focus: 0.09, look: [0.04, 0.38, 0.1], walk: [[0, -8, 32]], photo: 9.6,
     })
   }
 }

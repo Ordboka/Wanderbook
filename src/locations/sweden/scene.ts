@@ -7,6 +7,7 @@ import type { P2 } from '@/engine/kit'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
 import { counties } from './counties'
 import place from './location'
+import { islands, lucia } from './finds'
 import { PLAIN as NEXT, nextDoor } from './nextdoor'
 import { BLUE, YELLOW, doll, limb, show } from './shared'
 import data from './terrain.json'
@@ -17,11 +18,11 @@ const SIZE = 1.4, RIM = { r: 23, squeeze: 0.54, turn: -0.27, x: -1, z: 0 }
 const PLAIN = 0.085, LAKE = 0.07
 const PALE = '#bcc2aa'
 /** Level ground for the finds: where, and how wide. A county keeps a spot free for its own landmark. */
-const SITES = { dagenh: [60.33, 14.55, 1.05], number: [61.55, 13.75, 0.75] } satisfies Record<string, [lat: number, lon: number, r: number]>
+const SITES = { dagenh: [60.33, 14.55, 1.05], number: [61.55, 13.75, 0.75], lucia: [58.45, 13.75, 0.8], islands: [59.15, 19.55, 0.8] } satisfies Record<string, [lat: number, lon: number, r: number]>
 
 export default defineScene(place, {
-  view: { yaw: 2, pitch: 47, distance: 45, target: [-1.2, 0, 1.2], portrait: { yaw: -8, pitch: 46, distance: 46, target: [-1, 0, -0.6] } },
-  build({ kit, root, sound, sparks, secret, every, locate, country, beyond, pages }) {
+  view: { yaw: 2, pitch: 50, distance: 52, target: [-1.4, 0, 2.7], portrait: { yaw: -8, pitch: 46, distance: 46, target: [-1, 0, -0.6] } },
+  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, pages }) {
     const flatMap = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE }), at = (lat: number, lon: number): P2 => { const v = flatMap.locate(lat, lon); return [v.x, v.z] }
     const shires = counties(flatMap.locate, pages), lakes = water.lakes.map(({ ring }) => { const p = Array.from({ length: ring.length / 2 }, (_, i): P2 => at(ring[i * 2], ring[i * 2 + 1])), xs = p.map((v) => v[0]), zs = p.map((v) => v[1]); return { ring: p, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], mid: [xs.reduce((a, b) => a + b, 0) / p.length, zs.reduce((a, b) => a + b, 0) / p.length] as P2, y: LAKE } })
     const lakeAt = (x: number, z: number) => lakes.find(({ ring, box: [l, r, t, b] }) => x > l && x < r && z > t && z < b && within(ring, x, z))
@@ -32,7 +33,9 @@ export default defineScene(place, {
       const lake = lakeAt(x, z); if (lake) return lake.y - 0.05
       if (!shires.open(x, z)) return PLAIN
       for (const s of sites) y = lerp(s.y, y, ramp(Math.hypot(x - s.x, z - s.z), s.r, s.r + 0.6))
-      return Math.max(PLAIN, y)
+      // The hills come down to the pale county next door, or its border would hang on a cliff.
+      let far = 0.6; for (const r of [0.45, 0.3, 0.15]) for (let k = 0; k < 8; k++) if (!shires.open(x + Math.cos(k * 0.785) * r, z + Math.sin(k * 0.785) * r)) { far = r; break }
+      return Math.max(PLAIN, far < 0.6 ? lerp(PLAIN + 0.02, y, ramp(far, 0, 0.6)) : y)
     } })
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
@@ -117,6 +120,9 @@ export default defineScene(place, {
         focus: 0.12, look: [0, 0.38, 0.2], walk: [[0, 0, 24]], photo: 5.9,
       })
     }
+
+    const stage = { kit, root, sound, sparks, secret, act }, stand = (id: string, f: (g: typeof stage, s: (typeof sites)[number]) => void) => { const s = sites.find((q) => q.id === id)!; if (shires.open(s.x, s.z)) f(stage, s) }
+    stand('lucia', lucia); stand('islands', islands)
 
     // ---------- life ----------
     const ferry = kit.live(root), [p, q] = [at(58.75, 18.1), at(57.75, 18.15)]

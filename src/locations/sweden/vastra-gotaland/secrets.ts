@@ -41,7 +41,7 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
         crowd.forEach(({ d, a, x, z, at }, i) => { show(d, hold(t, 4.7 + i * 0.08, 5.1 + i * 0.08, 12.1, 12.7), 0.56); d.position.set(x, D + 0.05 * Math.abs(Math.sin(t * 7 + i)) * hold(t, 8.6, 8.8, 10.8, 11.2), z); face(d, TX - x, TZ - z + 0.15); a.rotation.x = -2.9 * Math.max(hold(t, at - 0.2, at, at + 0.4, at + 0.7), hold(t, 8.7, 9, 10.8, 11.2)) })
         prices.forEach((q, i) => { const a = [5.9, 6.5, 7.1, 7.7][i], b = [6.5, 7.1, 7.7, 11.9][i]; show(q, t > a && t < b + 0.3 ? pop(part(t, a, a + 0.25)) * (i < 3 ? (t < b ? 1 : 0) : 1 - ramp(t, b, b + 0.3)) : 0); q.position.set(TX, D + 0.62 + (i === 3 ? 0.03 * Math.sin(t * 5) : 0), 0.5) })
       },
-      idle(t) { boat.position.set(-0.05, 0.012 * Math.sin(t * 1.4), 0.98); boat.rotation.z = 0.02 * Math.sin(t * 1.1) }, focus: 0.105, look: [0.02, 0.44, 0.5], walk: [[0, 0, 30]], photo: 9.2,
+      idle(t) { boat.position.set(-0.05, 0.012 * Math.sin(t * 1.4), 0.98); boat.rotation.z = 0.02 * Math.sin(t * 1.1) }, focus: 0.088, look: [0.02, 0.44, 0.5], walk: [[0, 0, 30]], photo: 9.2,
     })
   }
 
@@ -70,7 +70,7 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
         const near = ramp(t, 4.6, 5.3), off = ramp(t, 6, 6.4), give = ramp(t, 8.9, 9.5); show(nils, hold(t, 3.2, 3.6, 13, 13.5), 0.62); nils.position.set(lerp(lerp(-0.3, HOME - 0.05, near), -0.05, off) + 0.1 * give, 0.012 + 0.02 * Math.abs(Math.sin(t * 9)) * (hold(t, 4.6, 4.7, 5.2, 5.3) + hold(t, 6, 6.1, 6.3, 6.4)), lerp(0.62, 0.5, near)); nils.position.z = lerp(nils.position.z, 0.5, off); nils.rotation.y = lerp(lerp(-0.4, Math.PI, near), 0.5, off); hands.forEach((a, i) => { a.rotation.set(-1.5 * hold(t, 5.1, 5.4, 5.9, 6.2) - 2.5 * hold(t, 9, 9.3, 11.8, 12.2) * (i ? 0.8 : 1), 0, (i ? 1 : -1) * 0.25) })
         others.forEach(({ car, who, x: X, z, from, turn, at }, i) => { const k = ramp(t, at - 0.5, at + 0.6); show(car, hold(t, at - 0.5, at - 0.2, 12.6, 13.2), 0.8); car.position.set(lerp(from, X, k), 0.012, z); car.rotation.y = turn; car.belt.visible = t > 10.3 + i * 0.5; car.belt.scale.setScalar(Math.max(0.2, pop(part(t, 10.3 + i * 0.5, 10.6 + i * 0.5)))); who.arms.forEach((a, j) => { a.rotation.z = (1.9 + 0.3 * Math.sin(t * 9 + j)) * hold(t, 10.7 + i * 0.5, 11 + i * 0.5, 12.3, 12.6) }) })
       },
-      focus: 0.112, look: [0.05, 0.24, 0.22], walk: [[0, 0, 32]], photo: 2.35,
+      focus: 0.092, look: [0.05, 0.24, 0.22], walk: [[0, 0, 32]], photo: 2.35,
     })
   }
 
@@ -102,7 +102,7 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
         crew.forEach(({ d, a }, i) => { d.rotation.y = 0.2 + i * 0.4; a.rotation.set(-2.8 * hold(t, 4.3, 4.6, 5.9, 6.2), 0, 0.4 * Math.sin(t * 10 + i)) }); greet.rotation.set(-2.7 * hold(t, 4.4, 4.7, 5.6, 5.9), 0, -0.3 - 0.35 * Math.sin(t * 10)); rod.rotation.x = -0.6 * hold(t, 5.9, 6.2, 7.6, 8) + 0.06 * boing(t, 6.2, 18, 3); angler.rotation.y = -1.7 + 0.9 * hold(t, 4.2, 4.6, 5.6, 5.9)
         const k = part(t, 6.1, 7.2); fish.visible = k > 0 && k < 1; fish.position.set(lerp(0.0, 0.22, k), 0.06 + 1.3 * k * (1 - k) + 0.06 * k, 0.5); fish.rotation.z = 1.2 - 2.6 * k
       },
-      idle(t) { still(t); boat.position.y = TY + 0.012 + 0.004 * Math.sin(t * 1.5) }, focus: 0.1, look: [0, 0.5, 0.05], walk: [[0, 0, 28]], photo: 5.0,
+      idle(t) { still(t); boat.position.y = TY + 0.012 + 0.004 * Math.sin(t * 1.5) }, focus: 0.085, look: [0, 0.5, 0.05], walk: [[0, 0, 28]], photo: 5.0,
     })
   }
 }
