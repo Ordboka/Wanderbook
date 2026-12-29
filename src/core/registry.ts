@@ -12,7 +12,7 @@ export interface Place {
   info: LocationInfo
   parent?: Place
   children: Place[]
-  /** Address of the picture of its coat of arms, for counties and municipalities: `arms.webp` in its folder. */
+  /** Address of the picture on its sign: the coat of arms of a county or municipality (`arms.webp` in its folder), the flag of a country (`flag.svg`). */
   arms?: string
   /** Its own paper and buttons. Without one it has those of the place around it. */
   design?(): Design
@@ -30,6 +30,7 @@ const infos = import.meta.glob<LocationInfo>('/src/locations/**/location.ts', { 
 const scenes = import.meta.glob<SceneDef>('/src/locations/**/scene.ts', { import: 'default' })
 const landmarks = import.meta.glob<Landmark>('/src/locations/**/landmark.ts', { import: 'default' })
 const arms = import.meta.glob<string>('/src/locations/**/arms.webp', { eager: true, query: '?url', import: 'default' })
+const flags = import.meta.glob<string>('/src/locations/**/flag.svg', { eager: true, query: '?url', import: 'default' })
 const designs = import.meta.glob<() => Design>('/src/locations/**/design.ts', { eager: true, import: 'default' })
 const finales = import.meta.glob<Finale>('/src/locations/**/finale.ts', { import: 'default' })
 const borders = import.meta.glob<Record<string, BorderData>>('/src/locations/**/counties.json', { import: 'default' })
@@ -47,7 +48,7 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
     info: infos[file],
     parent,
     children: [],
-    arms: arms[`${ROOT}${path}/arms.webp`],
+    arms: arms[`${ROOT}${path}/arms.webp`] ?? flags[`${ROOT}${path}/flag.svg`],
     design: designs[`${ROOT}${path}/design.ts`],
     scene: scenes[`${ROOT}${path}/scene.ts`],
     landmark: landmarks[`${ROOT}${path}/landmark.ts`],
@@ -57,6 +58,12 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
   }
   places.set(path, place)
   parent?.children.push(place)
+}
+for (const p of places.values()) if (p.info.within) {
+  const parent = places.get(p.info.within)
+  if (!parent) throw new Error(`${p.path} is within ${p.info.within}, but there is no such folder`)
+  p.parent = parent
+  parent.children.push(p)
 }
 for (const p of places.values()) p.children.sort((a, b) => a.info.name.localeCompare(b.info.name))
 
@@ -74,7 +81,11 @@ export function lookup(path: string): Place | undefined {
   return was.some(([old]) => old.startsWith(`${path}#`)) ? [...places.values()].find((p) => p.path.endsWith(path.slice(path.lastIndexOf('/')))) : undefined
 }
 
-export const countries = [...places.values()].filter((p) => !p.parent)
+/** The top of the map, where everybody starts. */
+export const world = places.get('world')!
+/** A map that only shows the way to other maps: the world, or a continent. */
+export const overview = ({ info: { kind } }: Place) => kind === 'world' || kind === 'continent'
+export const countries = [...places.values()].filter((p) => p.info.kind === 'country')
 
 /** The other places on the parent's map that have a border. `next` is true for those that share it with this one. */
 export async function around({ path, parent }: Place): Promise<NextDoor> {
@@ -93,6 +104,8 @@ export async function around({ path, parent }: Place): Promise<NextDoor> {
 export function trail(place: Place): Place[] {
   return place.parent ? [...trail(place.parent), place] : [place]
 }
+/** The same, from the country down: for stamps and addresses, where the rest goes without saying. */
+export const address = (place: Place) => trail(place).filter((p) => !overview(p))
 /** The place and everything inside it. */
 export function family(place: Place): Place[] {
   return [place, ...place.children.flatMap(family)]

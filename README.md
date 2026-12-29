@@ -11,9 +11,11 @@ npm run build      # static site in dist/
 
 ## How it fits together
 
-The folder tree is the map. There is no list of places to edit anywhere.
+The folder tree is the map. There is no list of places to edit anywhere. It starts with a globe (`world`), then a continent (`europe`), then the countries. Those three levels lie side by side as folders, and `within: 'europe'` in a country's `location.ts` says which map it is on. That way links and saved finds start at the country.
 
 ```
+src/locations/world/               #/world, the globe, where everybody starts
+src/locations/europe/              #/europe
 src/locations/norway/              #/norway
   location.ts    facts, secrets, clues
   scene.ts       the 3D diorama, loaded when somebody visits
@@ -52,7 +54,9 @@ Every push to `main` is tested, built and published at [kart.sandraogbenjamin.no
 
 Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`). The counties get their own real ground with `npm run relief` (see `scripts/bake-relief.mjs`), and their borders with `npm run borders`.
 
-- Coastline: [Natural Earth](https://www.naturalearthdata.com/), public domain
+The outlines on the globe and on the map of Europe come from `npm run world` (see `scripts/bake-world.mjs`).
+
+- Coastlines and countries: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), by Mapzen/Tilezen. [Data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - County borders: [Kartverket](https://www.kartverket.no/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), through [fylker-og-kommuner](https://github.com/robhop/fylker-og-kommuner). Simplified.
 

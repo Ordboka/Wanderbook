@@ -1,13 +1,13 @@
 // When a place is complete, everything in it plays at once. This finds the shows that are too big for company.
 import { describe, expect, it } from 'vitest'
 import * as T from 'three'
-import { places } from '@/core/registry'
+import { overview, places } from '@/core/registry'
 import type { Sound } from '@/engine/sound'
 import { World } from '@/engine/world'
 
 const sound = new Proxy({}, { get: () => () => 0 }) as Sound
 
-describe.each([...places.values()].map((p) => [p.path, p] as const))('the cast of %s', (_, place) => {
+describe.each([...places.values()].filter((p) => !overview(p)).map((p) => [p.path, p] as const))('the cast of %s', (_, place) => {
   it('has nobody who covers or empties the island', async () => {
     const children = await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() })))
     const world = new World(place.info, await place.scene(), children, sound), live: T.Mesh[] = [], size = new T.Vector3(), box = new T.Box3()

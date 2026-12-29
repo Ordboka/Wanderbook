@@ -1,4 +1,4 @@
-import { trail, type Place } from '@/core/registry'
+import { address, type Place } from '@/core/registry'
 import { h } from './dom'
 
 let count = 0
@@ -12,4 +12,4 @@ export function postmark({ info }: Place, when: Date) {
   return el
 }
 /** What it says on the stamps from here: the country, in its own words. */
-export const country = (place: Place) => { const { info } = trail(place)[0]; return info.endonym ?? info.name }
+export const country = (place: Place) => { const { info } = address(place)[0]; return info.endonym ?? info.name }

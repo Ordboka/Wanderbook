@@ -209,10 +209,11 @@ export function makeKit() {
     return height
   }
 
-  /** Water that glitters. Use it as the paint of an island, area or path. */
-  function water(deep = '#2f7fa6', light = '#7cc9d8') {
-    const m = new T.MeshStandardMaterial({ color: deep, roughness: 0.32 })
+  /** Water that glitters. Use it as the paint of an island, area or path. `round` is for the sea on a globe. */
+  function water(deep = '#2f7fa6', light = '#7cc9d8', { round = false } = {}) {
+    const m = new T.MeshStandardMaterial({ color: deep, roughness: round ? 0.62 : 0.32 })
     m.userData.water = true
+    if (round) m.customProgramCacheKey = () => 'round water'
     m.onBeforeCompile = (s) => {
       s.uniforms.time = clock.time
       s.uniforms.light = { value: new T.Color(light) }
@@ -220,7 +221,7 @@ export function makeKit() {
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vSea;uniform float time;uniform vec3 light;')
         .replace('#include <color_fragment>', `#include <color_fragment>
-          vec2 q=vSea.xz*1.15;
+          vec2 q=${round ? 'vec2(atan(vSea.x,vSea.z),asin(normalize(vSea).y))*10.' : 'vSea.xz*1.15'};
           float a=sin(q.x*1.7+time*.7+sin(q.y*1.3+time*.4)*1.6)*sin(q.y*2.1-time*.5+sin(q.x*.9)*1.8);
           float b=sin(q.x*4.3-time*.9+q.y*1.1)*sin(q.y*3.7+time*.6);
           diffuseColor.rgb=mix(diffuseColor.rgb,light,.2+.09*a+.42*smoothstep(.74,.8,a*.6+b*.42));`)

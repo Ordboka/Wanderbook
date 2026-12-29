@@ -174,21 +174,20 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 #veil.shut { opacity: 1; }
 
 /* The logbook is an album. Every section is on the paper of its place. */
-.logbook { width: min(1040px, calc(100vw - 28px)); height: min(740px, calc(100dvh - 28px)); margin: auto; padding: 0; border: 0; border-radius: 8px; background: #fbf7ea; color: var(--ink); box-shadow: 0 30px 80px #0b153866; overflow: hidden; }
+.logbook { width: min(1064px, calc(100vw - 28px)); height: min(740px, calc(100dvh - 28px)); margin: auto; padding: 0; border: 0; border-radius: 8px; background: #fbf7ea; color: var(--ink); box-shadow: 0 30px 80px #0b153866; overflow: hidden; }
 .logbook :is(aside, .sheet):focus-visible { outline: none; } /* they scroll, so the browser puts the focus on them */
 .logbook::backdrop { background: #16214080; }
 .logbook[open] { animation: rise .35s; }
-.spread { display: grid; grid-template-columns: 292px 1fr; height: 100%; }
-.logbook aside { background: linear-gradient(90deg, #0003, #0000 14px), #7e1d26; box-shadow: inset -12px 0 14px -10px #0007; color: #fff6e6; padding: 26px 16px 18px; overflow: auto; display: flex; flex-direction: column; }
+.spread { display: grid; grid-template-columns: 316px 1fr; height: 100%; }
+.logbook aside { background: #e8e2d5; box-shadow: inset -12px 0 14px -11px #4a3f2c66; color: var(--ink); padding: 26px 16px 18px; overflow: auto; display: flex; flex-direction: column; }
 .logbook h2 { font: 600 32px/1 var(--title); padding: 0 10px; }
 .sum { padding: 7px 10px 16px; opacity: .9; display: grid; gap: 1px; }
 .tree, .tree ul { list-style: none; padding: 0; }
-.tree ul { padding-left: 14px; margin-left: 10px; border-left: 1px solid #ffffff38; }
+.tree ul { padding-left: 14px; margin-left: 10px; border-left: 1px solid #2b2a2430; }
+.tree > li > ul, .tree > li > ul > li > ul { padding-left: 3px; margin-left: 7px; } /* the world and the continent, so there is room for the rest */
 .tree button { width: 100%; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; text-align: left; padding: 7px 10px; border-radius: 3px; }
-.tree button:hover { background: #ffffff1c; }
-.logbook aside .sights::before { background: #e08a4f; }
-.logbook aside [aria-current] .sights::before { background: var(--sight); }
-.tree [aria-current] { background: #fffdf6; color: var(--ink); font-weight: 700; }
+.tree button:not([aria-current]):hover { background: #ffffff80; }
+.tree [aria-current] { background: #fffdf6; font-weight: 700; box-shadow: 0 1px 3px #4a3f2c4d; }
 .tree small { flex: none; }
 .unofficial { margin-top: auto; padding: 14px 10px 0; font-size: 13px; line-height: 1.35; opacity: .85; }
 .reset + .unofficial { margin-top: 0; padding-top: 6px; }
@@ -202,7 +201,7 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 .go { flex: none; background: var(--accent); color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 5px; }
 .go:hover { filter: brightness(1.15); }
 .done { flex: none; color: #1f2b4d; border: 2.5px solid; border-radius: 50%; padding: 16px 13px; font: 600 15px var(--sign); text-transform: uppercase; letter-spacing: .06em; transform: rotate(-6deg); }
-.entries { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 28px 22px; }
+.entries { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 28px 22px; }
 .entry small { display: block; color: var(--soft); margin-top: 11px; font-size: 13.5px; }
 .entry b { font: var(--weight, 700) 18.5px/1.2 var(--face, Alegreya), var(--title); color: var(--pen); }
 .entry p { font-size: 14.5px; margin-top: 4px; }
@@ -222,6 +221,12 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 .unknown .photo { background: #ffffff70; border: 1.5px dashed color-mix(in srgb, var(--pen) 45%, #0000); border-radius: 3px; color: color-mix(in srgb, var(--pen) 45%, #fff); font-family: var(--title); }
 .unknown.sight .photo span { filter: grayscale(1); opacity: .45; }
 .unknown b { opacity: .7; }
+/* A continent or a country, which has a page of its own. */
+.entry.map button { width: 100%; padding: 0; text-align: left; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 11px 8px; }
+.entry.map small { margin: 0; }
+.entry.map .photo { width: 100%; padding: 16px; background: #fff; border: 1.5px solid color-mix(in srgb, var(--pen) 40%, #0000); border-radius: 4px; box-shadow: 0 2px 7px #3b2d1026; transition: translate .15s; }
+.entry.map button:is(:hover, :focus-visible) .photo { translate: 0 -3px; }
+.entry.map .photo :is(img, svg) { width: 100%; height: 100%; object-fit: contain; min-height: 0; }
 .ask { font-size: 14.5px; font-weight: 600; color: var(--accent); padding: 5px 0; text-decoration: underline; text-underline-offset: 3px; }
 .clue { font-style: italic; }
 .close { position: absolute; right: 16px; top: 16px; width: 42px; height: 42px; border-radius: 50%; padding: 0; font-size: 28px; line-height: 1; background: #fffdf5; border: 2px solid var(--ink); }
@@ -258,7 +263,8 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
   .tree ul { display: contents; }
   .tree li { display: contents; }
   .tree { display: flex; flex-wrap: wrap; gap: 5px; max-height: 178px; overflow: auto; }
-  .tree button { width: auto; background: #ffffff1c; padding: 6px 11px; }
+  .tree button { width: auto; background: #ffffff70; padding: 6px 11px; }
+  .tree [aria-current] { background: #fffdf6; outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
   .reset { padding-top: 12px; }
   .sheet { overflow: visible; padding: 0 18px 30px; }
   .sheet::before { margin: 0 -18px 18px; }
@@ -268,3 +274,38 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
   .photo .mark { width: 100px; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; transition: none !important; } }
+
+/* ---- Outside Norway: no road signs. The panel takes after the design of the world or the continent (design.ts), and the signs take its colours. */
+body:not([data-signs='road']) {
+  --road: #1c5c60; --sign: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif; --label: #f8eed6; --rim: #c9993a;
+  &[data-signs='europe'] { --road: #1f3f77; --label: #fbfaf5; --rim: #d3a13a; }
+  & .tag:not([data-country='norway'], .own) b { height: 28px; font-weight: 700; font-size: 17px; color: var(--road); background: var(--label); border: 1.5px solid var(--road); border-radius: 4px; }
+  & .tag:not([data-country='norway'], .own):is(:hover, :focus-visible) b { background: #ffeebb; }
+  & .tag img { height: 17px; margin-left: -3px; box-shadow: 0 0 0 1px #0002; }
+  & .way { height: 27px; font-weight: 700; font-size: 15.5px; color: var(--road); background: var(--label); border: 2px solid var(--rim); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--road), 0 2px 7px #1b2a4460; }
+  & .way:is(:hover, :focus-visible, .lit) { background: #ffeebb; }
+  /* A country keeps the signs of its own roads, also when seen from here. */
+  & .tag[data-country='norway'] { --road: #0a47a9; --sign: Barlow, 'DIN Alternate', 'Segoe UI', sans-serif; }
+  & .card, & .tag b, & .way { word-spacing: .1em; }
+  & .plate { color: var(--ink); background: var(--paper); border: 0; border-radius: 4px; box-shadow: 0 3px 10px #1b2a4455; }
+  & :is(small, .dots span, .book span, summary) { font-variant-numeric: lining-nums tabular-nums; }
+  & .plate::after { display: none; }
+  & .plate:first-child { padding-top: 28px; }
+  & .plate:first-child::before { content: ''; position: absolute; inset: 0 0 auto; height: 18px; border-radius: 4px 4px 0 0; background: var(--band) 0 0 / auto 100%; }
+  & .card h1 { font: var(--weight, 700) 37px/1.1 var(--face), var(--title); color: var(--road); }
+  & .trail { color: var(--road); }
+}
+/* A continent has a sign with a shape of its own (continents.ts). The pale ones have no page yet. */
+body .tag.own b, body .tag.own:is(:hover, :focus-visible) b { height: auto; padding: 0; background: none; border: 0; box-shadow: none; filter: drop-shadow(0 2px 3px #1b2a4470); }
+/* The drawing grows, not the sign around it: that is shifted to its place, and the shift would grow too. */
+.tag.own svg { transition: scale .15s; transform-origin: 50% 100%; }
+.tag.own:is(:hover, :focus-visible) svg { scale: 1.08; }
+.still { position: absolute; left: 0; top: 0; pointer-events: none; }
+.still svg { display: block; scale: .82; filter: saturate(.3) contrast(.85) brightness(1.08) drop-shadow(0 2px 2px #1b2a4450); }
+body.watching .still, body.partying .still { visibility: hidden; }
+@media (max-width: 700px) {
+  body:not([data-signs='road']) { & .card h1 { font-size: 28px; } & .plate:first-child { padding-top: 22px; } & .tag:not([data-country='norway'], .own) b { font-size: 15.5px; } }
+  body:not([data-signs='road']) .plate:first-child::before { height: 14px; }
+  .still svg { scale: .55; }
+  .tag.own svg { width: 100px; height: auto; }
+}

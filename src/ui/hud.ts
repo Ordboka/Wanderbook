@@ -1,5 +1,5 @@
 import { parties, type Progress } from '@/core/progress'
-import { family, trail, type Place } from '@/core/registry'
+import { address, family, overview, trail, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
 import { dress } from './designs'
 import { h } from './dom'
@@ -89,12 +89,14 @@ export class Hud {
   show(place: Place) {
     this.place = place
     dress(this.root, place)
+    // The road signs are Norway's. Everywhere else they go with the continent, or with the world.
+    document.body.dataset.signs = address(place)[0]?.path === 'norway' ? 'road' : trail(place).findLast(overview)!.path
     const path = trail(place)
     this.card.replaceChildren(...[
       h('div.plate', {}, path.length > 1 && h('nav.trail', { 'aria-label': 'Where you are' }, ...path.slice(0, -1).flatMap((p) => [h('button', { onclick: () => this.act.go(p.path) }, p.info.name), h('span', { 'aria-hidden': 'true' }, '›')])),
         h(place.info.name.length > 12 ? 'h1.long' : 'h1', {}, place.arms && h('img.arms', { src: place.arms, alt: '' }), h('span', {}, place.info.name)),
         h('p', {}, place.info.tagline)),
-      h('div.plate.score'),
+      !overview(place) && h('div.plate.score'),
       // Folded on small screens, where the list would cover the map.
       place.children.length > 0 && h('details.plate.inside', { open: !matchMedia('(max-width: 900px)').matches, ontoggle: () => this.makeRoom() }, h('summary'), h('ul')),
     ].filter((x) => !!x))
@@ -119,8 +121,8 @@ export class Hud {
     const place = this.place, here = score(this.progress, place)
     const row = (kind: Kind, word: string) => here[kind].total > 0 && h(`div.dots.${kind}`, { role: 'img', 'aria-label': `${here[kind].found} of ${here[kind].total} ${kind} found here` },
       h('span', {}, word), ...Object.keys(place.info[kind]!).map((id) => h(this.progress.has(place.path, id) ? 'i.on' : 'i')), h('span', {}, `${here[kind].found}/${here[kind].total}`))
-    const again = complete(this.progress, place) && h('button.replay', { onclick: () => this.act.party(place) }, h('span.icon.star-full', { 'aria-hidden': 'true' }), 'Complete. Watch the celebration')
-    this.card.querySelector('.score')!.replaceChildren(...[row('sights', 'Sights'), row('secrets', 'Secrets'), again].filter((x) => !!x))
+    const again = !overview(place) && complete(this.progress, place) && h('button.replay', { onclick: () => this.act.party(place) }, h('span.icon.star-full', { 'aria-hidden': 'true' }), 'Complete. Watch the celebration')
+    this.card.querySelector('.score')?.replaceChildren(...[row('sights', 'Sights'), row('secrets', 'Secrets'), again].filter((x) => !!x))
     const inside = place.children, finished = inside.filter((c) => complete(this.progress, c)).length
     this.card.querySelector('.inside summary')?.replaceChildren(`Places: ${finished} of ${inside.length} complete`)
     this.card.querySelector('.inside ul')?.replaceChildren(...inside.map((c) => h('li', {},
@@ -154,7 +156,7 @@ export class Hud {
 
   /** Cards stay until the visitor closes them, or opens another. */
   private open(place: Place, kind: 'secret' | 'sight' | 'all', icon: string, when: Date, ...text: (Node | false | undefined)[]) {
-    const corner = h(`div.corner.${kind}`, {}, h('span.stamp', { 'data-country': country(place) }, icon, postmark(place, when)), h('div.address', { 'aria-hidden': 'true' }, ...trail(place).reverse().map((p) => h('span', {}, p.info.name))))
+    const corner = h(`div.corner.${kind}`, {}, h('span.stamp', { 'data-country': country(place) }, icon, postmark(place, when)), h('div.address', { 'aria-hidden': 'true' }, ...address(place).reverse().map((p) => h('span', {}, p.info.name))))
     const letter = h('article.find', {}, h('div', {}, ...text))
     // The stamp is stuck to the letter, so it goes along when somebody scrolls.
     letter.addEventListener('scroll', () => { corner.style.transform = `translateY(${-letter.scrollTop}px)`; corner.style.opacity = String(Math.max(0, 1 - letter.scrollTop / 70)) }, { passive: true })
@@ -190,7 +192,7 @@ export class Hud {
   /** Waits until whatever is being read has been closed. */
   private celebrate(place: Place) {
     // The last find in Sagene can be the last one in Oslo too, and even in Norway. Each gets its own show, on its own map.
-    for (const p of trail(place)) if (complete(this.progress, p)) parties.mark(p.path, false)
+    for (const p of address(place)) if (complete(this.progress, p)) parties.mark(p.path, false)
     // Whoever asked for less movement decides for themselves.
     const show = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? this.partied(place) : this.act.party(place))
     if (this.cards.firstChild) this.waiting = show
@@ -207,7 +209,7 @@ export class Hud {
   partied(place: Place, about?: { text?: string; source?: string }) {
     document.body.classList.remove('partying')
     this.whispers.replaceChildren()
-    const next = trail(place).slice(0, -1).reverse().find((p) => complete(this.progress, p) && !parties.had(p.path))
+    const next = address(place).slice(0, -1).reverse().find((p) => complete(this.progress, p) && !parties.had(p.path))
     this.open(place, 'all', '★', new Date(),
       h('b', {}, `${place.info.name} is complete`),
       h('p', {}, 'Every sight seen and every secret found. There is a stamp in your logbook.'),

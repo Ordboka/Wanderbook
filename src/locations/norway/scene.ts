@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { PARENT } from '@/engine/beyond'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
 import { counties } from './counties'
@@ -12,7 +13,7 @@ const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, 
 
 export default defineScene(place, {
   view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, night }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, night }) {
     const land = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE })
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
@@ -29,6 +30,8 @@ export default defineScene(place, {
     every(sail)
     /** The ground on either side of the border. */
     const ground = (x: number, z: number) => Math.max(land.height(x, z), abroad(x, z) ? PLAIN : 0)
+    // Sweden and Finland have no page yet, so they lead back to Europe.
+    beyond({ height: ground, own: (x, z) => land.height(x, z) > 0 || !abroad(x, z), whose: () => PARENT })
     // Forest where Norway is forest: the south-east and Trøndelag.
     for (const [lat, lon, r, n] of [[60.9, 11.7, 1.8, 60], [59.45, 9.4, 1.3, 34], [63.9, 12, 1.5, 38], [65.6, 13.6, 1.1, 20], [58.7, 8.3, 1.1, 22]]) {
       const c = spot(lat, lon), mirrors = spot(59.45, 8.6) // Telemark's landmark needs a clearing

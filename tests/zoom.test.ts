@@ -9,7 +9,7 @@ const { Stage } = await import('../src/engine/stage')
 function stage(pitch = 35) {
   const on: Record<string, (e: object) => void> = {}, view = () => ({ yaw: 20, pitch, dist: 34, target: new T.Vector3(1, 0, 2) })
   const canvas = { clientWidth: 1000, clientHeight: 700, style: {}, setPointerCapture() {}, addEventListener: (n: string, f: (e: object) => void) => (on[n] = f), getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 700 }) }
-  const s = Object.assign(Object.create(Stage.prototype), { nearer: 1, canvas, on: { compass() {}, covered: () => 0 }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), ray: new T.Raycaster(), goal: view(), eye: view(), home: view(), north: 0, visit: null, dive: null, margin: 0, shift: 0 })
+  const s = Object.assign(Object.create(Stage.prototype), { nearer: 1, globe: 0, closest: 10, canvas, on: { compass() {}, covered: () => 0 }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), ray: new T.Raycaster(), goal: view(), eye: view(), home: view(), north: 0, visit: null, dive: null, margin: 0, shift: 0 })
   const run = (frames: number) => { while (frames--) { s.move(1 / 60); s.camera.updateMatrixWorld() } }
   const wheel = (deltaY: number, x: number, y: number) => on.wheel({ deltaY, clientX: x, clientY: y, preventDefault() {} })
   const ground = (x: number, y: number): T.Vector3 => { s.point(x, y); return s.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Vector3()) }

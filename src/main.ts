@@ -2,11 +2,12 @@ import './ui/fonts.css'
 import './ui/icons.css'
 import './ui/style.css'
 import { Progress, cookieStore, parties, photos } from '@/core/progress'
-import { around, countries, lookup, moved, places, type Place } from '@/core/registry'
+import { around, lookup, moved, overview, places, world as top, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
 import { World } from '@/engine/world'
+import { continents } from '@/ui/continents'
 import { Hud, complete, share, score } from '@/ui/hud'
 import { Logbook } from '@/ui/logbook'
 
@@ -30,6 +31,7 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
     return { part: share(progress, places.get(path)!), long: `${sights.found} of ${sights.total} sights, ${secrets.found} of ${secrets.total} secrets` }
   },
   arms: (path) => places.get(path)?.arms,
+  sign: (id) => continents[id],
   refused: (message) => hud!.say(message),
   secret({ id }) {
     const place = here!, news = progress.add(place.path, id)
@@ -77,7 +79,7 @@ async function party(place: Place, other?: Finale) {
 }
 /** After arriving: is there a show to see? Nobody who asked for less movement gets one unasked. */
 function welcome(place: Place) {
-  const due = complete(progress, place) && !parties.had(place.path) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  const due = !overview(place) && complete(progress, place) && !parties.had(place.path) && !matchMedia('(prefers-reduced-motion: reduce)').matches
   if (place === invited || due) void party(place)
 }
 
@@ -87,9 +89,11 @@ async function rehearse(place: Place) {
   if (here === place) await picker(place.path, now, (finale) => { stage.world!.recast(); void party(place, finale) })
 }
 
+/** How it works is only worth saying where there is something to find. */
+let greeted = false
 let trip = 0
 async function travel() {
-  const place = lookup(decodeURIComponent(location.hash.replace(/^#\/?/, ''))) ?? countries[0]
+  const place = lookup(decodeURIComponent(location.hash.replace(/^#\/?/, ''))) ?? top
   const mine = ++trip
   if (place !== invited) invited = null
   if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
@@ -117,11 +121,12 @@ async function travel() {
   if (here !== place) return
   if (import.meta.env.DEV) void rehearse(place)
   await wait(900)
-  if (mine === trip) welcome(place)
+  if (mine !== trip) return
+  if (progress.empty && !greeted && !overview(place)) { greeted = true; hud!.say('Tap anything that looks interesting. The brown signs show the big sights. The small secrets you have to find yourself.', 9) }
+  welcome(place)
 }
 addEventListener('hashchange', travel)
 addEventListener('pointerdown', () => sound.wake(), { capture: true })
 await travel()
-if (progress.empty) hud!.say('Tap anything that looks interesting. The brown signs show the big sights. The small secrets you have to find yourself.', 9)
 
 if (import.meta.env.DEV) Object.assign(window, { worldmap: { stage, progress, go, places, party: (path = here!.path) => party(places.get(path)!) } })

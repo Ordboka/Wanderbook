@@ -1,6 +1,7 @@
 // Sweden, Finland and a corner of Russia: flat and pale, so that it is clear whose map this is.
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
+import { clipper } from '@/engine/clip'
 import type { Kit } from '@/engine/kit'
 import data from './terrain.json'
 
@@ -21,25 +22,7 @@ const WOODS: [lat: number, lon: number, r: number, n: number][] = [[61.3, 13.6, 
 export function nextDoor(kit: Kit, root: T.Object3D, { size, rim: { r, squeeze, turn, x, z }, spot, height }: { size: number; height: (x: number, z: number) => number; rim: { r: number; squeeze: number; turn: number; x: number; z: number }; spot: (lat: number, lon: number) => T.Vector3 }) {
   // The edge of the island, corner by corner, a hair wider so that you see the land in the cut.
   const edge = Array.from({ length: 72 }, (_, i): P2 => { const a = (i / 72) * TAU, u = Math.cos(a) * r * squeeze * 1.004, v = Math.sin(a) * r * 1.004; return [x + u * Math.cos(turn) + v * Math.sin(turn), z - u * Math.sin(turn) + v * Math.cos(turn)] })
-  const cut = (ring: P2[]) => edge.reduce((out, a, i) => {
-    const b = edge[(i + 1) % edge.length], side = (p: P2) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
-    return out.flatMap((q, k): P2[] => {
-      const p = out.at(k - 1)!, s = side(p), t = side(q), hit: P2 = [p[0] + (s / (s - t)) * (q[0] - p[0]), p[1] + (s / (s - t)) * (q[1] - p[1])]
-      return t >= 0 ? (s >= 0 ? [q] : [hit, q]) : s >= 0 ? [hit] : []
-    })
-  }, ring)
-  // A bay beyond the edge leaves a line that runs along it and back again: those corners have to go.
-  const clip = (ring: P2[]) => {
-    const out = cut(ring)
-    for (let i = 0, calm = 0; out.length > 2 && calm < out.length; ) {
-      i %= out.length
-      const a = out.at(i - 1)!, b = out[i], c = out[(i + 1) % out.length], u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - b[0], c[1] - b[1]]
-      if (Math.hypot(...u) < 1e-5 || (Math.abs(u[0] * v[1] - u[1] * v[0]) < 0.01 * Math.hypot(...u) * Math.hypot(...v) && u[0] * v[0] + u[1] * v[1] < 0)) { out.splice(i, 1); i = Math.max(0, i - 1); calm = 0 } else { i++; calm++ }
-    }
-    // Where the shore touches itself at the edge, the smaller loop is a crumb.
-    for (let i = 0; i < out.length; i++) for (let j = out.length - 1; j > i; j--) if (Math.hypot(out[i][0] - out[j][0], out[i][1] - out[j][1]) < 1e-3) { const loop = out.splice(i, j - i); if (loop.length > out.length) out.splice(0, out.length, ...loop); j = Math.min(j, out.length) }
-    return out
-  }
+  const clip = clipper(edge)
   const within = (ring: P2[], px: number, pz: number) => ring.reduce((odd, b, i) => { const a = ring.at(i - 1)!; return a[1] > pz !== b[1] > pz && px < a[0] + ((pz - a[1]) / (b[1] - a[1])) * (b[0] - a[0]) ? !odd : odd }, false)
   const flat = { soft: false }, lands: P2[][] = []
   for (const [i, { name, rings }] of data.neighbours.entries()) for (const ring of rings) {

@@ -37,3 +37,12 @@ export function map({ center: [lat0, lon0], perKm, near = Infinity, far = 1, shi
     },
   })
 }
+
+/** For maps of a whole continent, where the earth is round: [x, z] in kilometres from the middle. Distances from there and directions are true (azimuthal equidistant). */
+export function azimuthal(lat0: number, lon0: number) {
+  const rad = Math.PI / 180, p0 = lat0 * rad
+  return (lat: number, lon: number): [x: number, z: number] => {
+    const p = lat * rad, l = (lon - lon0) * rad, c = Math.acos(Math.min(1, Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l))), k = c < 1e-9 ? 1 : c / Math.sin(c)
+    return [6371 * k * Math.cos(p) * Math.sin(l), -6371 * k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l))]
+  }
+}

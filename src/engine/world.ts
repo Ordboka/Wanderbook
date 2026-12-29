@@ -73,6 +73,8 @@ export interface World3D<K extends string = string> {
   every(f: (t: number, dt: number) => void): void
   /** Teach this map where real coordinates are, so places inside it only need `coords`. */
   locate(f: (lat: number, lon: number) => T.Vector3): void
+  /** A sign for something that has no page yet. What it looks like is in ui/continents.ts. */
+  label(id: string, at: T.Vector3): void
   /** This map also shows some of the places next door: ground that is not our `own`. Tapping it goes there. Needs `locate`, or `outskirts` for a neighbourhood. */
   beyond(ground: Ground): void
 }
@@ -97,6 +99,7 @@ export class World {
   readonly sparks = new Sparks()
   readonly doors: Door[] = []
   readonly sights: Sight[] = []
+  readonly labels: { id: string; at: T.Vector3 }[] = []
   /** The places next door, as far as they can be seen from here. */
   readonly neighbours: (Child & { spots: T.Vector3[] })[] = []
   /** Which neighbour's ground this is. */
@@ -148,10 +151,11 @@ export class World {
       },
       every: (f) => this.frames.push(f),
       locate: (f) => (this.find = f),
+      label: (id, at) => this.labels.push({ id, at }),
       beyond: (g) => (ground = g),
     })
     if (out) ground = surroundings(this.kit, this.root, out, def.north)
-    for (const child of children) this.door(child)
+    for (const child of children) this.door(child, !!def.globe)
     for (const { show } of [...this.shows.values(), ...this.acts.values()]) show.play(0, 0)
     for (const [id, sight] of Object.entries(info.sights ?? {})) {
       if (this.sights.some((s) => s.id === id)) continue
@@ -172,11 +176,12 @@ export class World {
     this.kit.setNight(0)
   }
 
-  private door({ path, info, landmark }: Child) {
+  private door({ path, info, landmark }: Child, round: boolean) {
     const at = info.coords && this.find ? this.find(...info.coords) : info.pin ? new T.Vector3(info.pin[0], info.pin[2] ?? 0, info.pin[1]) : null
     if (!at) throw new Error(`${path} needs a pin (or coords, if its parent map has a locate function)`)
     const group = new T.Group()
     group.position.copy(at)
+    if (round) group.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), at.clone().normalize())
     group.userData.live = true
     group.userData.door = path
     this.root.add(group)

@@ -14,6 +14,8 @@ export interface Ground {
   height(x: number, z: number): number
   /** Where real coordinates are out there, if the map is squeezed past its own border. Default: `locate`. */
   find?(lat: number, lon: number): P2
+  /** Where no sign may hang, because there is something to read. */
+  taken?(x: number, z: number): boolean
   /** For a neighbourhood, which has no real borders to go by: the folder of the place next door that this spot belongs to, or `PARENT`. */
   whose?(x: number, z: number): string | undefined
 }
@@ -31,7 +33,7 @@ const MOST = 12
 /** Borders between two neighbours are only just darker than the ground there. */
 const FAINT = '#7d826f'
 
-export function readBeyond(around: Around[], { own, height, find, whose: named }: Ground, locate: (lat: number, lon: number) => T.Vector3, { land: { inside, reach } }: Kit) {
+export function readBeyond(around: Around[], { own, height, find, taken, whose: named }: Ground, locate: (lat: number, lon: number) => T.Vector3, { land: { inside, reach } }: Kit) {
   const at = (lat: number, lon: number): P2 => { if (find) return find(lat, lon); const v = locate(lat, lon); return [v.x, v.z] }
   const far = around.map(({ border }) => rings(border, at).map((ring) => { const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]); return { ring, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] } })
     .filter(({ box: [l, r, t, b] }) => l < reach && r > -reach && t < reach && b > -reach))
@@ -51,7 +53,7 @@ export function readBeyond(around: Around[], { own, height, find, whose: named }
     return who
   }
   // A sign hangs where there is most of the neighbour around it, and a big neighbour has room for more than one try.
-  const n = Math.ceil(reach / STEP), wide = 2 * n + 1, whole = Array.from({ length: wide * wide }, (_, k) => { const x = (Math.floor(k / wide) - n) * STEP, z = ((k % wide) - n) * STEP; return inside(x, z, 0.5) ? whose(x, z) : -1 })
+  const n = Math.ceil(reach / STEP), wide = 2 * n + 1, whole = Array.from({ length: wide * wide }, (_, k) => { const x = (Math.floor(k / wide) - n) * STEP, z = ((k % wide) - n) * STEP; return inside(x, z, 0.5) && !taken?.(x, z) ? whose(x, z) : -1 })
   const steps = Math.round(PLENTY / STEP), ringed = Array.from({ length: (2 * steps + 1) ** 2 }, (_, k): P2 => [Math.floor(k / (2 * steps + 1)) - steps, (k % (2 * steps + 1)) - steps]).sort((p, q) => Math.hypot(...p) - Math.hypot(...q))
   const apart = (p: P2, q: P2) => Math.hypot(p[0] - q[0], p[1] - q[1])
   const neighbours = around.flatMap(({ path, info, next }, i): Neighbour[] => {

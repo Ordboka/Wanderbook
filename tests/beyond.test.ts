@@ -25,8 +25,17 @@ test.each(Object.entries(NEXT))('%s shows its neighbours', async (name, next) =>
 }, 60_000)
 test('places without a border have no neighbours', async () => {
   expect((await around(places.get('norway/svalbard')!)).around.map((n) => [n.path, n.above])).toEqual([['norway', true]]) // only the way back
-  expect(await around(places.get('norway')!)).toEqual({ around: [], lines: [] })
+  expect(await around(places.get('world')!)).toEqual({ around: [], lines: [] })
 })
+test.each([['norway', 'europe'], ['europe', 'world']])('the pale land on the map of %s leads back to %s', async (path, back) => {
+  const place = places.get(path)!, world = new World(place.info, await place.scene(), [], silence, await around(place))
+  expect(world.neighbours.map((n) => n.path)).toEqual([back])
+  for (const { x, z } of world.neighbours[0].spots) expect(world.whose(x, z)).toBe(back)
+  for (const child of place.children) if (child.info.coords) { const { x, z } = world.where(...child.info.coords); expect(world.whose(x, z), child.path).toBeUndefined() }
+  // One of Norway's sights is the border itself. A tap there finds the sight first.
+  for (const s of world.sights) if (!s.on && s.id !== 'border') expect(world.whose(s.at.x, s.at.z), s.id).toBeUndefined()
+  world.dispose()
+}, 60_000)
 /** Neighbourhoods have no borders on file: their scenes name the places around them. Grey land that is nobody's leads back to the city. */
 const AROUND: Record<string, string[]> = {
   'oslo/bjorvika': ['ekeberg', 'gronland', 'sentrum'], 'oslo/bygdoy': ['frogner', 'islands', 'sentrum'], 'oslo/ekeberg': ['bjorvika', 'gronland', 'islands'],

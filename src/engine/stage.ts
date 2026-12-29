@@ -29,8 +29,10 @@ export interface StageEvents {
   compass(degrees: number): void
   /** How far along the place behind a door is: from 0 to 1 for its ring, and in words when hovered. */
   score(path: string): { part: number; long: string }
-  /** The coat of arms on a door's sign, if the place has one. */
+  /** The coat of arms or the flag on a door's sign, if the place has one. */
   arms(path: string): string | undefined
+  /** A sign with a shape of its own, as SVG. The continents have one. */
+  sign(id: string): string | undefined
 }
 
 export class Stage {
@@ -55,6 +57,11 @@ export class Stage {
   private ray = new T.Raycaster()
   private tags: Tag[] = []
   private ticks = 0
+  /** The radius of the world, if this is a globe. Then the camera only goes around it, and zooming never leaves the middle. */
+  private globe = 0
+  private closest = 10
+  /** Names that lead nowhere (yet). */
+  private stills: { el: HTMLElement; at: T.Vector3 }[] = []
 
   // The camera circles `target`. `goal` is where it is heading; `eye` is where it is.
   private goal = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
@@ -117,7 +124,10 @@ export class Stage {
     this.renderer.setAnimationLoop((now) => this.frame(now))
   }
 
-  show(world: World, { view = {}, sky = {}, north = 0, outside }: Omit<SceneDef, 'build'> = {}) {
+  show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0, closest = 10 }: Omit<SceneDef, 'build'> = {}) {
+    this.globe = globe
+    this.closest = closest
+    this.clouds.visible = !globe // they float below an island. Here there is no below.
     this.north = north
     this.endParty()
     if (this.world) { this.scene.remove(this.world.root); this.world.dispose() }
@@ -139,14 +149,17 @@ export class Stage {
     this.nearer = 1 / back
     this.home = { yaw: view.yaw ?? 0, pitch: view.pitch ?? 36, dist: (view.distance ?? 36) * back * this.fit(), target: new T.Vector3(...(view.target ?? [0, 0, 0])) }
     this.goal = { ...this.home, target: this.home.target.clone() }
-    this.eye = { ...this.home, dist: this.home.dist * (calm.matches ? 1 : 1.35), yaw: this.home.yaw - (calm.matches ? 0 : 25), target: this.home.target.clone() }
+    this.eye = { ...this.home, dist: this.home.dist * (calm.matches ? 1 : 1.35), yaw: this.home.yaw - (calm.matches ? 0 : globe ? 80 : 25), target: this.home.target.clone() }
     this.reading = null
     this.labels.replaceChildren()
     this.tags = world.doors.map((d) => {
       const el = document.createElement('button')
       el.className = 'tag'
+      el.dataset.country = d.path.split('/')[0] // every country can have signs of its own
       el.innerHTML = '<i class="ring"></i><b><span></span></b>'
       el.querySelector('span')!.textContent = d.info.name
+      const own = this.on.sign(d.path)
+      if (own) { el.classList.add('own'); el.setAttribute('aria-label', d.info.name); el.querySelector('b')!.innerHTML = own }
       const src = this.on.arms(d.path)
       if (src) {
         el.classList.add('armed')
@@ -166,6 +179,13 @@ export class Stage {
       this.labels.append(el)
       this.tags.push({ el, at: s.at.clone().add(new T.Vector3(0, 0.2, 0)), on: s.on, sight: s.id, w: 28, side: 0 })
     }
+    this.stills = world.labels.map(({ id, at }) => {
+      const el = document.createElement('div')
+      el.className = 'still'
+      el.innerHTML = this.on.sign(id) ?? ''
+      this.labels.append(el)
+      return { el, at }
+    })
     for (const n of world.neighbours) {
       const el = document.createElement('button')
       el.className = 'way'
@@ -237,6 +257,7 @@ export class Stage {
   }
   /** Turn the map so that north is up. */
   faceNorth() {
+    if (this.globe) return this.recentre() // north is always up
     const to = -this.north
     this.goal.yaw = to + Math.round((this.goal.yaw - to) / 360) * 360
     this.turned()
@@ -245,6 +266,11 @@ export class Stage {
   enter(path: string) {
     const next = this.tags.find((t) => t.next === path), at = this.world?.doors.find((d) => d.path === path)?.group.position ?? next?.spots![next.side] ?? next?.at
     if (!at || calm.matches) return Promise.resolve()
+    if (this.globe) { // turn it, rather than fly right through
+      const { phi, theta } = new T.Spherical().setFromVector3(at), yaw = theta * T.MathUtils.RAD2DEG
+      this.goal.pitch = 90 - phi * T.MathUtils.RAD2DEG
+      this.goal.yaw = yaw + Math.round((this.goal.yaw - yaw) / 360) * 360
+    }
     return new Promise<void>((done) => (this.dive = { at: at.clone(), done, since: performance.now() }))
   }
 
@@ -309,7 +335,7 @@ export class Stage {
       this.steer()
       if (held.size === 2) { const now = gap(), [a, b] = [...held.values()]; this.zoom(spread / now, (a.x + b.x) / 2, (a.y + b.y) / 2); spread = now; this.pan(dx / 2, dy / 2) }
       else if (e.shiftKey || e.buttons === 2) this.pan(dx, dy)
-      else { this.goal.yaw -= dx * 0.3; this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + dy * 0.22, 8, 82); this.turned() }
+      else this.turn(dx, dy)
     })
     const up = (e: PointerEvent) => {
       const was = held.delete(e.pointerId)
@@ -323,6 +349,12 @@ export class Stage {
   }
   /** The mouse is over the land of a neighbour: its sign lights up. */
   private pointOut(path?: string) { for (const { el, next } of this.tags) if (next) el.classList.toggle('lit', next === path) }
+  private turn(dx: number, dy: number) {
+    const k = this.globe ? Math.min(1, (this.goal.dist - this.globe) / (this.home.dist - this.globe)) : 1 // from close by the same drag covers less of the world
+    this.goal.yaw -= dx * 0.3 * k
+    this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + dy * (this.globe ? 0.3 : 0.22) * k, this.globe ? -82 : 8, 82)
+    this.turned()
+  }
   /** The visitor chose this angle, so it also stays after the show. */
   private turned() {
     if (!this.visit) return
@@ -338,7 +370,8 @@ export class Stage {
     this.visit = null
     const g = this.goal, was = g.dist
     // A show may have brought the camera closer than this limit. Stay there, rather than jump back out.
-    g.dist = T.MathUtils.clamp(was * k, Math.min(this.home.dist * 0.25, 10 * this.fit(), was), this.home.dist * 1.35)
+    g.dist = T.MathUtils.clamp(was * k, Math.min(this.home.dist * 0.25, this.closest * this.fit(), was), this.home.dist * 1.35)
+    if (this.globe) { g.dist = Math.max(g.dist, this.globe * 1.7); return }
     // Shrink the view around the spot where the finger's ray meets the ground. Pointing at the sky zooms to the middle.
     this.point(x, y)
     const spot = this.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -g.target.y), new T.Vector3())
@@ -348,6 +381,7 @@ export class Stage {
     this.stay()
   }
   private pan(dx: number, dy: number) {
+    if (this.globe) return this.turn(dx, dy)
     this.visit = null
     const k = (this.eye.dist * 0.57) / this.canvas.clientHeight, a = this.eye.yaw * T.MathUtils.DEG2RAD, t = this.goal.target
     t.x -= (dx * Math.cos(a) + dy * Math.sin(a)) * k
@@ -494,8 +528,8 @@ export class Stage {
     }
     if (this.dive) {
       const k = part((performance.now() - this.dive.since) / 1000, 0, 0.9) // real time, so a slow device is not kept waiting
-      this.goal.target.lerp(this.dive.at, k)
-      this.goal.dist = lerp(this.goal.dist, 5, k * 0.25)
+      if (!this.globe) this.goal.target.lerp(this.dive.at, k)
+      this.goal.dist = lerp(this.goal.dist, this.globe ? this.globe * 1.5 : 5, k * 0.25)
       if (k === 1) { const { done } = this.dive; this.dive = null; done() }
     }
     document.body.classList.toggle('watching', !!this.visit)
@@ -511,7 +545,8 @@ export class Stage {
       this.shift = Math.abs(margin - this.shift) < 0.5 ? margin : lerp(this.shift, margin, f)
       this.slide()
     }
-    this.on.compass(e.yaw + this.north)
+    if (this.globe) this.sun.position.set(-14, 26, 12).applyAxisAngle(EAST, (35 - e.pitch) * T.MathUtils.DEG2RAD).applyAxisAngle(UP, e.yaw * T.MathUtils.DEG2RAD) // the light stays behind the visitor
+    this.on.compass(this.globe ? 0 : e.yaw + this.north)
   }
 
   /** Keep the labels by their doors, and out of each other's way. A name that fits nowhere is left out until you zoom in; its ring stays. */
@@ -519,6 +554,7 @@ export class Stage {
     const { clientWidth: w, clientHeight: h } = this.canvas, onScreen = (at: T.Vector3, on?: T.Object3D) => {
       spotV.copy(at)
       if (on) on.localToWorld(spotV)
+      if (this.globe && spotV.dot(this.camera.position) < this.globe ** 2) return { x: -999, y: -999, z: 2 } // on the far side of the world
       spotV.project(this.camera)
       return { x: ((spotV.x + 1) / 2) * w, y: ((1 - spotV.y) / 2) * h, z: spotV.z }
     }
@@ -533,6 +569,12 @@ export class Stage {
         tag.side = side
         tag.el.dataset.side = String(side)
       })
+    }
+    for (const { el, at } of this.stills) {
+      // Near the edge of the globe they would crowd together, so they fade.
+      const { x, y } = onScreen(at), facing = this.globe ? spotV.copy(at).normalize().dot(this.camera.position) / this.globe : 2
+      el.style.opacity = String(ramp(facing, 1.25, 1.7))
+      el.style.transform = `translate(-50%,-50%) translate(${whole(x)}px,${whole(y)}px)`
     }
     this.tags.forEach((tag, i) => {
       if (tag.next) { const { x, y } = onScreen(tag.spots![tag.side] ?? tag.at); tag.el.style.transform = `translate(-50%,-50%) translate(${whole(x)}px,${whole(y)}px)`; return }
@@ -575,6 +617,6 @@ function eyeAt({ yaw, pitch, dist, target }: View, into: T.Vector3) {
 }
 /** To the nearest pixel of the screen. In between two, signs get blurry and their symbols slide off centre. */
 const whole = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio
-const tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()
+const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()
 const centre = (o: T.Object3D) => { bounds.setFromObject(o); return bounds.isEmpty() ? new T.Vector3().setFromMatrixPosition(o.matrixWorld) : bounds.getCenter(new T.Vector3()) }
 const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))

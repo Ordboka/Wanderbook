@@ -1,7 +1,7 @@
 // Runs over every location in the tree, so a new place is covered the moment its folder exists.
 import { describe, expect, it } from 'vitest'
 import * as T from 'three'
-import { places } from '@/core/registry'
+import { overview, places } from '@/core/registry'
 import { TERM, topic } from '@/ui/story'
 import { World } from '@/engine/world'
 import type { Sound } from '@/engine/sound'
@@ -28,6 +28,7 @@ describe.each([...places.values()].map((p) => [p.path, p] as const))('%s', (path
   it('has a valid location.ts', () => {
     expect(path).toMatch(/^[a-z0-9-]+(\/[a-z0-9-]+)*$/)
     expect(place.scene, 'scene.ts is missing').toBeTypeOf('function')
+    if (overview(place)) return void expect({ secrets, sights: place.info.sights }, 'the world and the continents only show the way').toEqual({ secrets: [], sights: undefined })
     expect(secrets.length).toBeGreaterThanOrEqual(2) // a village may be small, but not empty
     expect(secrets.some(([, s]) => s.difficulty === 'easy'), 'at least one easy secret').toBe(true)
     for (const [id, s] of secrets) {

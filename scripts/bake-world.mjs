@@ -1,0 +1,140 @@
+// The outlines for the globe and for the map of Europe: src/locations/world/land.json and src/locations/europe/countries.json.
+//
+//   npm run world
+//
+// Natural Earth 1:50m (public domain), via the world-atlas package. It draws who controls what. Here Crimea is in Ukraine,
+// and Cyprus is one country, as Norway and the UN see it.
+import { readFile, writeFile } from 'node:fs/promises'
+import { feature } from 'topojson-client'
+
+const atlas = JSON.parse(await readFile(new URL('../node_modules/world-atlas/countries-50m.json', import.meta.url)))
+const EUROPE = 'Vatican,Jersey,Guernsey,Isle of Man,United Kingdom,Ukraine,Switzerland,Sweden,Spain,Slovakia,Slovenia,Serbia,San Marino,Russia,Romania,Portugal,Poland,Norway,Netherlands,Montenegro,Moldova,Monaco,Malta,Macedonia,Luxembourg,Lithuania,Liechtenstein,Latvia,Kosovo,Italy,Ireland,Iceland,Hungary,Greece,Germany,France,Åland,Finland,Estonia,Faeroe Is.,Denmark,Czechia,Cyprus,Croatia,Bulgaria,Bosnia and Herz.,Belgium,Belarus,Austria,Andorra,Albania'.split(',')
+/** On the map of Europe these are too far from the edge to be the way out. */
+const BETWEEN = ['Turkey', 'Georgia', 'Armenia', 'Azerbaijan']
+/** Russia is in both. The Urals are close to this meridian. */
+const URALS = 60
+
+const area = (ring) => ring.reduce((s, b, i) => { const a = ring.at(i - 1); return s + (a[0] * b[1] - b[0] * a[1]) / 2 }, 0)
+/** Straightens every border on its own (Visvalingam), so that the countries on either side still fit. `least` is in square degrees, as they are at the equator. */
+function straighten(topology, least) {
+  const { scale: [sx, sy], translate: [tx, ty] } = topology.transform
+  const arcs = topology.arcs.map((arc) => {
+    let x = 0, y = 0
+    const p = arc.map(([dx, dy]) => [(x += dx) * sx + tx, (y += dy) * sy + ty]), closed = String(p[0]) === String(p.at(-1))
+    const size = (i) => { const [a, b, c] = [p[i - 1], p[i], p[i + 1]]; return (Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2) * Math.cos((b[1] * Math.PI) / 180) }
+    while (p.length > (closed ? 5 : 2)) {
+      let at = 0, small = least
+      for (let i = 1; i < p.length - 1; i++) { const s = size(i); if (s < small) { small = s; at = i } }
+      if (!at) break
+      p.splice(at, 1)
+    }
+    return p
+  })
+  return { ...topology, transform: undefined, arcs }
+}
+/** Every country as a list of islands, without holes: whatever is in a hole is a country too. */
+function countries(topology) {
+  const all = new Map()
+  for (const { properties: { name }, geometry: g } of feature(topology, topology.objects.countries).features) {
+    const home = name === 'N. Cyprus' ? 'Cyprus' : name
+    if (!all.has(home)) all.set(home, [])
+    // The coast is the longest ring. It is the first one everywhere but in Antarctica.
+    for (const rings of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) all.get(home).push(rings.reduce((a, b) => (b.length > a.length ? b : a)).slice(0, -1))
+  }
+  // Where a ring steps over the date line it goes on past 180, and one that goes all the way around has the pole in it.
+  for (const rings of all.values()) for (const ring of rings) {
+    for (let i = 1; i < ring.length; i++) ring[i] = [ring[i][0] + 360 * Math.round((ring[i - 1][0] - ring[i][0]) / 360), ring[i][1]]
+    const [a, b] = [ring[0], ring.at(-1)]
+    if (Math.abs(a[0] - b[0]) > 180) { const pole = a[1] < 0 ? -90 : 90, end = a[0] + 360 * Math.sign(b[0] - a[0]); ring.push([end, a[1]], [end, pole], [a[0], pole]) }
+  }
+  const mid = (ring, k) => ring.reduce((s, p) => s + p[k], 0) / ring.length
+  const crimea = (r) => mid(r, 0) > 32.4 && mid(r, 0) < 36.7 && mid(r, 1) > 44.3 && mid(r, 1) < 46.3
+  const russia = all.get('Russia'), moved = russia.filter(crimea)
+  if (moved.length !== 1) throw new Error('Where is Crimea?')
+  all.set('Russia', russia.filter((r) => !crimea(r)))
+  all.get('Ukraine').push(...moved)
+  return all
+}
+/** The part of a ring on one side of a meridian. */
+const side = (ring, lon, west) => ring.flatMap((b, i) => {
+  const a = ring.at(i - 1), keep = (p) => p[0] < lon === west, t = (lon - a[0]) / (b[0] - a[0]), cut = [lon, a[1] + t * (b[1] - a[1])]
+  return keep(b) ? (keep(a) ? [b] : [cut, b]) : keep(a) ? [cut] : []
+})
+const save = async (path, data) => { const file = new URL(`../src/locations/${path}`, import.meta.url), text = JSON.stringify(data); await writeFile(file, text); console.log(`${(text.length / 1024).toFixed(0)} KB → ${file.pathname}`) }
+
+// ---------- the globe: [lon, lat, lon, lat, …] in tenths of a degree ----------
+const europe = [], others = []
+for (const [name, rings] of countries(straighten(atlas, 0.12))) for (const ring of rings) {
+  const parts = name === 'Russia' ? [[side(ring, URALS, true), true], [side(ring, URALS, false), false]] : [[ring, EUROPE.includes(name) && ring.every(([lon, lat]) => lon > -32 && lat > 30)]]
+  for (const [part, ours] of parts) {
+    const lat = part.reduce((s, p) => s + p[1], 0) / part.length
+    if (part.length < 3 || Math.abs(area(part)) * Math.cos((lat * Math.PI) / 180) < 0.25) continue
+    ;(ours ? europe : others).push(part.flat().map((v) => Math.round(v * 10)))
+  }
+}
+await save('world/land.json', { europe, others })
+
+// ---------- Europe: [x, z, x, z, …] in kilometres from the middle, east and south ----------
+const LAT = 53.5, LON = 15, FAR = 2900, UNDER = 22, rad = Math.PI / 180
+// Azimuthal equidistant, as in engine/geo.ts.
+function project([lon, lat]) {
+  const p = lat * rad, p0 = LAT * rad, l = (lon - LON) * rad, c = Math.acos(Math.min(1, Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l))), k = c < 1e-9 ? 1 : c / Math.sin(c)
+  return [6371 * k * Math.cos(p) * Math.sin(l), -6371 * k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l))]
+}
+const near = countries(straighten(atlas, 0.012)), norway = new Set(near.get('Norway').flat().map(String))
+const list = [...near].filter(([name]) => name !== 'Norway').map(([name, rings]) => ({
+  name, corners: new Set(rings.flat().map(String)),
+  rings: rings.flatMap((ring) => {
+    if (!ring.some((p) => Math.hypot(...project(p)) < FAR)) return []
+    // Far away the projection folds things over, so what is way out goes first.
+    if (name === 'Russia') ring = side(ring, 75, true)
+    const flat = ring.map(project), turn = Math.sign(area(flat))
+    if (Math.abs(area(flat)) < (['Andorra', 'Liechtenstein', 'Monaco'].includes(name) ? 1 : 350)) return [] // those three would leave a hole
+    // Along Norway they reach in under it, so that no water shows through the seam.
+    return [flat.map((p, i) => {
+      if (!norway.has(String(ring[i]))) return p
+      const a = flat.at(i - 1), b = flat[(i + 1) % flat.length], d = [b[0] - a[0], b[1] - a[1]], long = Math.hypot(...d) || 1
+      return [p[0] + (turn * d[1] * UNDER) / long, p[1] - (turn * d[0] * UNDER) / long]
+    }).flat().map(Math.round)]
+  }),
+})).filter((c) => c.rings.length)
+// Neighbours get different shades.
+for (const c of list) { const taken = list.filter((o) => o.shade !== undefined && [...o.corners].some((p) => c.corners.has(p))).map((o) => o.shade); c.shade = [0, 1, 2, 3, 4].find((n) => !taken.includes(n)) }
+
+// Names lie on the ground, as big as fits: [text, x, z, height, degrees anticlockwise, 1 if it is on the water], in kilometres. The smallest are for those who zoom in.
+const RIM = 2560, MOST = 175, LEAST = 11.5
+const FULL = { 'Bosnia and Herz.': 'Bosnia and\nHerzegovina', Macedonia: 'North\nMacedonia', 'Faeroe Is.': 'Faroe\nIslands', 'United Kingdom': 'United\nKingdom' }
+/** Too small to draw to scale, so they get a dot. */
+const DOTS = { Andorra: [42.55, 1.57], Monaco: [43.74, 7.42], Liechtenstein: [47.15, 9.55], 'San Marino': [43.94, 12.46], 'Vatican City': [41.9, 12.45], Malta: [35.9, 14.4] }
+/** Where its name goes, if just below would be half in the sea. */
+const BESIDE = { Monaco: [-8, -16], 'Vatican City': [30, -15] }
+/** The room a text takes: half its width and half its height, for letters of height 1. */
+const room = (text) => { const lines = text.split('\n'); return [(Math.max(...lines.map((l) => l.length)) * 0.5 + 0.2) / 2, (lines.length * 0.9 - 0.25) / 2] }
+const inside = (ring, x, z) => ring.reduce((odd, b, i) => { const a = ring.at(i - 1); return a[1] > z !== b[1] > z && x < a[0] + ((z - a[1]) / (b[1] - a[1])) * (b[0] - a[0]) ? !odd : odd }, false)
+const taken = []
+const frame = ([hw, hh], x, z, h, turn, n = 7) => { const c = Math.cos(turn * rad), s = Math.sin(turn * rad), out = []; for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const u = (i / (n - 1) * 2 - 1) * hw * h, v = (j - 1) * hh * h; out.push([x + u * c + v * s, z - u * s + v * c]) } return out }
+const hits = ([x, z], t) => { const c = Math.cos(t.turn * rad), s = Math.sin(t.turn * rad), dx = x - t.x, dz = z - t.z; return Math.abs(dx * c - dz * s) < t.w && Math.abs(dx * s + dz * c) < t.h }
+const names = [], SEA = ['Malta', 'Isle of Man', 'Faroe Islands']
+const write = (text, x, z, h, turn) => { const [w, high] = room(text); taken.push({ x, z, turn, w: w * h + 3, h: high * h + 3 }); names.push([text.toUpperCase(), Math.round(x), Math.round(z), +h.toFixed(1), turn, ...(SEA.includes(text.replace('\n', ' ')) ? [1] : [])]) }
+const dots = Object.entries(DOTS).map(([name, [lat, lon]]) => { const [x, z] = project([lon, lat]).map(Math.round); taken.push({ x, z, turn: 0, w: 9, h: 9 }); const [dx, dz] = BESIDE[name] ?? [0, 16]; write(name, x + dx, z + dz, LEAST, 0); return [x, z] })
+const size = (c) => Math.max(...c.rings.map((r) => Math.abs(area(pairs(r))))), pairs = (r) => Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]])
+for (const c of [...list].filter((c) => !DOTS[c.name] && c.name !== 'Vatican' && c.name !== 'Åland').sort((a, b) => size(a) - size(b))) {
+  const ring = c.rings.map(pairs).sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))[0], xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1])
+  const [l, r, t, b] = [Math.max(-RIM, Math.min(...xs)), Math.min(RIM, Math.max(...xs)), Math.max(-RIM, Math.min(...zs)), Math.min(RIM, Math.max(...zs))], full = FULL[c.name] ?? c.name
+  let best = null
+  for (const text of new Set([full, full.replace('\n', ' '), full.replace(' ', '\n')])) for (let i = 1; i < 24; i++) for (let j = 1; j < 24; j++) {
+    const x = l + ((r - l) * i) / 24, z = t + ((b - t) * j) / 24
+    if (Math.hypot(x, z) > RIM || !inside(ring, x, z)) continue
+    for (let turn = -70; turn <= 70; turn += 10) {
+      const worth = 1 - Math.abs(turn) / 110, fits = (h) => frame(room(text), x, z, h, turn).every((p) => Math.hypot(...p) < RIM && !taken.some((k) => hits(p, k)) && inside(ring, ...p))
+      let h = Math.max(4, best ? (best.score / worth) * 1.03 : 4)
+      if (h > MOST / 0.8 || !fits(h)) continue
+      while (h < MOST / 0.8 && fits(h * 1.05)) h *= 1.05
+      best = { text, x, z, h, turn, score: h * worth }
+    }
+  }
+  if (!best) { if (c.ours && EUROPE.includes(c.name)) throw new Error(`No room for ${c.name}`); continue }
+  if (best.h * 0.8 < LEAST) { if (EUROPE.includes(c.name)) { console.log('small:', c.name); write(best.text, best.x, best.z, LEAST, 0) } continue }
+  write(best.text, best.x, best.z, best.h * 0.8, best.turn)
+}
+await save('europe/countries.json', { lat: LAT, lon: LON, names, dots, countries: list.map(({ name, rings, shade }) => ({ name, shade, ours: [...EUROPE, ...BETWEEN].includes(name), rings })) })

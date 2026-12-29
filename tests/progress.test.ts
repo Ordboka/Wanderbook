@@ -1,9 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { Progress, decode, encode, secretKey, type Found, type ProgressStore } from '@/core/progress'
-import { countries, family, lookup, moved, places, type Place } from '@/core/registry'
+import { address, countries, family, lookup, moved, places, trail, world, type Place } from '@/core/registry'
 import { complete } from '@/ui/hud'
 
 const jar = (found: Found) => [...encode(found)].map(([k, v]) => `${k}=${v}`).join('; ')
+
+describe('the way down from the world', () => {
+  it('goes through Europe, but stamps, cookies and addresses start at the country', () => {
+    const oslo = places.get('norway/oslo')!
+    expect(trail(oslo).map((p) => p.path)).toEqual(['world', 'europe', 'norway', 'norway/oslo'])
+    expect(address(oslo).map((p) => p.path)).toEqual(['norway', 'norway/oslo'])
+    expect(countries.every((c) => c.info.kind === 'country' && c.parent)).toBe(true)
+    expect([...places.values()].filter((p) => !p.parent)).toEqual([world])
+  })
+})
 
 describe('progress cookies', () => {
   it('survive a round trip, next to other cookies', () => {
