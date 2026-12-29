@@ -53,6 +53,8 @@ const BUS = {
   /** Skånetrafiken: yellow between the towns, green inside them (https://sv.wikipedia.org/wiki/Skånetrafiken). */
   skane: { body: '#f2b61d' },
   skaneCity: { body: '#4f9a3c' },
+  /** Blekingetrafiken: red all over (https://sv.wikipedia.org/wiki/Blekingetrafiken). */
+  blekinge: { body: '#d5252f' },
 } satisfies Record<string, BusLivery>
 export type Bus = keyof typeof BUS
 export const bus = (kit: Kit, g: T.Object3D, name: Bus, look: Parameters<typeof anyBus>[3]) => { g.name ||= `vehicle ${name}`; return anyBus(kit, g, BUS[name], look) }
