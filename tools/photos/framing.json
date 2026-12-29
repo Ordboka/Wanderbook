@@ -160,5 +160,10 @@
   "norway/vestland/sogn": {
     "urnes": {"look": true},
     "fridtjof": {"look": true}
+  },
+  "sweden/uppsala": {
+    "linnaeus": {"zoom": 1.05, "dx": 0.08, "dy": -0.02},
+    "mounds": {"zoom": 1.1, "dx": 0.04, "dy": -0.04},
+    "rafts": {"yaw": 14, "pitch": 40, "zoom": 0.95, "dy": -0.05}
   }
 }
