@@ -118,9 +118,10 @@ export default defineScene(place, {
 
     // ---------- on the water and in the air ----------
     const ferries = ([[59.0, 5.8, 59.05, 5.9], [59.05, 5.6, 59.065, 5.47], [59.31, 5.86, 59.27, 6.02], [59.27, 5.4, 59.2, 5.55]] as const).map(([a, b, c, d], i) => { const p = spot(a, b).setY(0), q = spot(c, d).setY(0), g = kit.live(root); kit.area(g, '#2f6f9e', [[-0.25, -0.09], [0.25, -0.09], [0.32, 0], [0.25, 0.09], [-0.25, 0.09], [-0.32, 0]], { h: 0.07, soft: false }); kit.box(g, '#ffffff', 0.3, 0.07, 0.15, 0, 0.07, 0); kit.box(g, '#ffffff', 0.1, 0.08, 0.12, 0, 0.14, 0); g.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); return { g, p, q, i } })
-    const smacks = ([[-7.5, 13, 0.7, '#c8372d'], [0.4, 17, 0.7, '#2f6f9e'], [14.2, 11, 0.7, '#c8372d'], [-15.8, 12.7, 0.4, '#2f6f9e']] as const).map(([x, z, r, color]) => ({ g: kit.boat(root, 0, 0, { len: 0.55, color }), x, z, r }))
+    const smacks = ([[-7.5, 13, 0.7, '#c8372d'], [0.4, 17, 0.7, '#2f6f9e'], [14.2, 11, 0.7, '#c8372d'], [-15.8, 12.7, 0.4, '#2f6f9e']] as const).map(([x, z, r, color]) => ({ g: kit.boat(root, 0, 0, { len: 0.55, color }), x, z, r })); smacks.forEach(({ g }) => (g.name = 'at sea'))
     // A supply ship keeps the platform in potatoes.
-    const supply = kit.live(root); kit.area(supply, '#d8573c', [[-0.62, -0.15], [0.4, -0.15], [0.7, 0], [0.4, 0.15], [-0.62, 0.15]], { h: 0.15, soft: false }); kit.box(supply, '#ffffff', 0.26, 0.26, 0.24, 0.3, 0.14, 0); kit.box(supply, kit.window, 0.27, 0.06, 0.2, 0.3, 0.3, 0); for (const [x, c] of [[-0.45, '#3f6f9a'], [-0.22, '#f2c23a'], [0, '#5b7a4a']] as const) kit.box(supply, c, 0.18, 0.1, 0.2, x, 0.14, 0)
+    const supply = kit.live(root); supply.name = 'at sea'; // the finale needs the water to itself
+    kit.area(supply, '#d8573c', [[-0.62, -0.15], [0.4, -0.15], [0.7, 0], [0.4, 0.15], [-0.62, 0.15]], { h: 0.15, soft: false }); kit.box(supply, '#ffffff', 0.26, 0.26, 0.24, 0.3, 0.14, 0); kit.box(supply, kit.window, 0.27, 0.06, 0.2, 0.3, 0.3, 0); for (const [x, c] of [[-0.45, '#3f6f9a'], [-0.22, '#f2c23a'], [0, '#5b7a4a']] as const) kit.box(supply, c, 0.18, 0.1, 0.2, x, 0.14, 0)
     const gulls = [0, 1, 2, 3, 4, 5].map((i) => kit.gull(root, 0, 3, 0, 0.75 + i * 0.05)), nests = [V(ux + 0.4, 0, uz), V(-3.9, 0, 9.5), V(12.4, 0.2, 14)]
     const clouds = ([[-14, 5, -9, 1.2], [9, 5.2, -11, 1.3], [16.5, 4.6, -5, 1]] as const).map(([x, y, z, s]) => ({ g: kit.cloud(root, x, y, z, s), x }))
     // At either end they turn round, and nobody meets anybody head on.
