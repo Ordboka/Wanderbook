@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import { home } from '@/locations/norway/home'
 import { doll, face, limb, rowboat, show } from '../parts'
 import { GRIP, R, height, settle, shore } from './land'
 import * as M from './models'
@@ -23,7 +24,7 @@ export default defineScene(place, {
     const still = (p: T.Object3D, x: number, y: number, z: number, turn: number, coat: string, look: Parameters<typeof doll>[3] = {}, size = 1.15) => { const d = doll(kit, p, coat, look); d.userData.live = false; d.position.set(x, y, z); d.rotation.y = turn; d.scale.setScalar(size); return d }
 
     // ---------- where things stand ----------
-    const KIRK: P2 = [-5.45, -1.75], FEST: P2 = [-6.65, 2.1], NORM: P2 = [-4.2, 2.3], VARDE: P2 = [-9.15, -4.05], ROPE: P2 = [-7, -8.6], PAINT: P2 = [-9.7, -2.25], SHED: P2 = [-3.92, -7.1]
+    const KIRK: P2 = [-5.45, -1.75], FEST: P2 = [-6.65, 2.1], NORM: P2 = [-4.2, 2.3], VARDE: P2 = [-9.15, -4.05], ROPE: P2 = [-7, -8.6], PAINT: P2 = [-9.7, -2.25], SHED: P2 = [-3.92, -7.1], POINT: P2 = [16.8, -2.95]
     const mz = shore(3.2, -3, 0)[1], MILN: P2 = [3.2, mz - 0.12]
     const seaside: [x: number, z: number, turn: number, color: string, w: number, out?: number][] = [
       [-3.6, -4.75, Q, '#f3efe3', 0.52], [-3.1, -4.05, Q, '#e0a93c', 0.46], [-1.9, -2.5, Q, '#f3efe3', 0.5],
@@ -34,6 +35,7 @@ export default defineScene(place, {
     const wharves = seaside.map(([x, z, t, c, w, out = -0.04]) => { const [a, b] = shore(x, z, t); return { x: a + Math.sin(t) * out, z: b + Math.cos(t) * out, t, c, w } })
     const signAt = (i: number, off = 0): P2 => [lerp(6.3, 8.35, i / 11) - off, lerp(0.75, 2.6, i / 11) + off]
     const town = settle(kit, root, [
+      [POINT[0], POINT[1], 0.6],
       [KIRK[0], KIRK[1] - 0.8, 1.05], [KIRK[0], KIRK[1] + 0.3, 1.15], [KIRK[0] + 0.1, KIRK[1] + 1.1, 0.8], [...FEST, 0.95], [FEST[0] + 0.75, FEST[1] + 0.75, 0.75], [...NORM, 0.95], [...VARDE, 0.8], [VARDE[0] + 0.9, VARDE[1] + 0.3, 0.6],
       ...[-1.6, -0.9, -0.2, 0.5, 1.2, 1.9].map((d): [number, number, number] => [ROPE[0] + d, ROPE[1], 0.5]), ...[-0.9, 0, 0.9, 1.7].map((d): [number, number, number] => [ROPE[0] + d, ROPE[1] + 0.8, 0.45]), ...[-1.75, -1.1, -0.45, 0.2, 0.85, 1.5].map((d): [number, number, number] => [PAINT[0] + d, PAINT[1] + 0.1, 0.45]),
       [SHED[0], SHED[1] - 0.65, 0.5], [...SHED, 0.6], [SHED[0], SHED[1] + 0.65, 0.5], [-3.6, -6, 0.6], [-2.2, 3.3, 0.7], [-1.1, 3.7, 0.95], [-1.1, 2.5, 0.7], [-2.5, 0.85, 0.8], [1.9, 7.25, 1], [6.8, 5.2, 0.8],
@@ -49,6 +51,43 @@ export default defineScene(place, {
       for (const u of [-1, 1]) for (const v of [0.3, 0.05]) kit.rod(g, '#5d4c3e', [u * (w / 2 - 0.03), -0.3, v], [u * (w / 2 - 0.03), 0.18, v], 0.025)
       kit.box(g, '#8f8b84', w, up(x, z) + 0.2, d * 0.5, 0, -0.05, -d * 0.25); kit.house(g, c, 0, 0, { w, d, h: 0.5, floors: 2, y: Math.max(0.17, up(x, z) - 0.05), roof: ['#a4553f', '#5c5a60', '#8f4a38'][Math.floor(dice(x, z) * 3)], pitch: 0.55, chimney: false })
       kit.rod(g, '#6b4a35', [0, 0.85, d / 2], [0, 0.85, d / 2 + 0.16], 0.02)
+    }
+    // A house by itself by the north coast of Nordlandet, as close to the airport as this map goes. Somebody in there is having coffee and a chat with a robot. Nobody counts it, and the window looks out over the sea.
+    {
+      const w = 0.88, h = 0.38, d = 0.72, S = 0.75, turn = -2.5, corner = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => { const u = a * w * S / 2, v = b * d * S / 2; return up(POINT[0] + u * Math.cos(turn) + v * Math.sin(turn), POINT[1] - u * Math.sin(turn) + v * Math.cos(turn)) })), high = Math.max(...corner), base = (high - Math.min(...corner)) / S + 0.08
+      const plot = kit.group(root, POINT[0], high + 0.03, POINT[1]); plot.name = 'robot'; plot.rotation.y = turn; plot.scale.setScalar(S)
+      const { g, room: flat } = home(kit, plot, '#f3efe3', 0, 0, { w, h, d, floors: 1, bays: 2, y: 0, roof: '#4d4a52', gable: 0.36, floor: 0, view: 0.74, paper: kit.glow('#e3a878', '#efd9bd') })
+      kit.box(g, '#8f8b84', w + 0.02, base, d + 0.02, 0, -base, 0); kit.box(g, '#a8a296', 0.2, base, 0.1, 0, -base - 0.01, -d / 2 - 0.05); kit.box(g, '#8f4a38', 0.1, 0.24, 0.1, 0.2, h + 0.17, -0.12)
+      for (let i = 0; i < 13; i++) { const k = i / 12, x = lerp(POINT[0] + 0.24, 16.78, k) + 0.09 * Math.sin(k * Math.PI), z = lerp(POINT[1] + 0.33, -0.48, k); kit.disk(root, i % 2 ? '#b5b0a4' : '#a8a296', 0.06, 0.05, x, up(x, z) - 0.03, z, 0.06, 7) } // stepping stones from the road
+      const room = kit.group(flat); room.scale.setScalar(0.8) // small and low, so that the frame of the window hides nothing
+      const wood = '#9a6a45', sofa = '#3f7f8a', white = '#eef1f2', teal = '#2f9fb0', dark = '#1d2530', glow = kit.lit('#6ff0ff'), Z = -0.13
+      kit.box(room, '#d8685a', 0.56, 0.004, 0.24, 0, 0, -0.14); kit.box(room, wood, 0.12, 0.01, 0.1, 0, 0.062, -0.2); kit.box(room, wood, 0.02, 0.062, 0.02, 0, 0, -0.2)
+      kit.lathe(room, '#b8bdc4', [[0, 0], [0.017, 0], [0.019, 0.02], [0.012, 0.045], [0, 0.047]], 0.022, 0.072, -0.215, 12); kit.rod(room, dark, [0.038, 0.082, -0.215], [0.038, 0.108, -0.215], 0.003); kit.disk(room, '#ffffff', 0.02, 0.003, -0.025, 0.072, -0.19, 0.022, 12); kit.ball(room, '#c98a4a', 0.012, -0.025, 0.079, -0.19, 0.009) // the pot, and a bun
+      kit.box(room, wood, 0.012, 0.17, 0.012, -0.4, 0, -0.27); kit.cone(room, kit.glow('#ffd9a0', '#fff3d6'), 0.04, 0.05, -0.4, 0.16, -0.27, 12); kit.halo(room, '#ffcf94', 0.7, -0.1, 0.17, -0.12, { strength: 0.35 })
+      const chair = kit.group(room, -0.23, 0, Z); chair.rotation.y = 0.95; kit.box(chair, sofa, 0.13, 0.062, 0.12); kit.box(chair, sofa, 0.15, 0.16, 0.035, 0, 0, -0.065); for (const s of [-1, 1]) kit.box(chair, sofa, 0.025, 0.09, 0.12, s * 0.075, 0, 0)
+      const p = kit.person(chair, 0, -0.004, 0, { coat: '#d9a03a', trousers: '#33405a', hair: '#241d20', size: 0.48 }); p.legL.rotation.x = p.legR.rotation.x = -1.4
+      const mug = kit.live(p.g); kit.disk(mug, '#c8402f', 0.03, 0.06, 0, -0.03, 0, 0.034, 12); kit.disk(mug, '#4a2c1c', 0.027, 0.003, 0, 0.029, 0, 0.027, 12); kit.ring(mug, '#c8402f', 0.018, 0.006, 0.042, 0, 0)
+      const steam = [0, 1, 2].map(() => { const m = kit.live(p.g); kit.ball(m, '#ffffff', 0.012); return m })
+      // The robot: one wheel, a round body, a dark face with two eyes and a mouth that lights up when it talks.
+      const bot = kit.live(room, 0.22, 0, Z); bot.rotation.y = -0.95; kit.disk(bot, dark, 0.034, 0.024, 0, 0.034, -0.012, 0.034, 14).rotation.x = Q; kit.box(bot, teal, 0.055, 0.02, 0.055, 0, 0.052, 0)
+      kit.lathe(bot, white, [[0, 0], [0.04, 0], [0.052, 0.03], [0.045, 0.075], [0, 0.088]], 0, 0.066, 0, 14); kit.ball(bot, teal, 0.013, 0, 0.105, 0.045, 0.013, 0.008)
+      const head = kit.live(bot, 0, 0.158, 0); kit.rod(head, '#b8bdc4', [0, -0.012, 0], [0, 0.01, 0], 0.012); kit.box(head, white, 0.1, 0.072, 0.075, 0, 0.004, 0); kit.box(head, dark, 0.084, 0.054, 0.006, 0, 0.013, 0.037); for (const s of [-1, 1]) kit.disk(head, teal, 0.016, 0.012, s * 0.055, 0.04, 0, 0.016, 10).rotation.z = Q
+      kit.rod(head, '#b8bdc4', [0, 0.074, 0], [0, 0.1, 0], 0.003); const bulb = kit.live(head, 0, 0.105, 0); kit.ball(bulb, kit.lit('#ff7a5a'), 0.009)
+      const eyes = [-1, 1].map((s) => { const e = kit.live(head, s * 0.02, 0.05, 0.042); kit.ball(e, glow, 0.009, 0, 0, 0, 0.011, 0.003); return e }), mouth = [-2, -1, 0, 1, 2].map((i) => { const m = kit.live(head, i * 0.009, 0.026, 0.042); kit.box(m, glow, 0.006, 0.012, 0.003, 0, -0.006, 0); return m })
+      const arms = [-1, 1].map((s) => { const a = kit.live(bot, s * 0.05, 0.132, 0); kit.rod(a, '#b8bdc4', [0, 0, 0], [s * 0.012, -0.055, 0], 0.007); kit.ball(a, teal, 0.013, s * 0.013, -0.062, 0); return a })
+      const rest = V(0.028, -0.145, 0).normalize(), hand = V(0, 0, 0), to = V(0, 0, 0)
+      every((time) => {
+        // The robot tells something, over a sip of coffee. Then an answer, a good laugh, and another sip.
+        const t = time % 18, bots = hold(t, 0.2, 0.5, 5.8, 6.1), mine = hold(t, 6.6, 6.9, 11, 11.3), laugh = hold(t, 11.4, 11.7, 13.4, 13.9), sip = Math.max(hold(t, 2.2, 3, 4.2, 5), hold(t, 14.4, 15.2, 16.4, 17.2)), beat = Math.max(0, Math.sin(time * 7) * Math.sin(time * 2.3 + 1))
+        hand.set(lerp(0.085, 0.03, sip), lerp(0.25, 0.385, sip) + 0.01 * laugh * Math.sin(t * 16), lerp(0.14, 0.13, sip)); mug.position.copy(hand); mug.position.z += 0.02; mug.rotation.x = -0.75 * sip
+        to.copy(hand).sub(p.armR.position); const long = to.length(); p.armR.quaternion.setFromUnitVectors(rest, to.normalize()); p.armR.scale.setScalar(Math.min(1.35, Math.max(0.75, long / 0.147)))
+        steam.forEach((m, i) => { const k = (time * 0.45 + i / 3) % 1; m.position.set(hand.x + 0.012 * Math.sin(time * 2 + i * 2), hand.y + 0.05 + 0.12 * k, hand.z + 0.02); m.scale.setScalar(Math.max(0.01, Math.sin(Math.PI * k) * (1 - sip))) })
+        p.armL.rotation.set(-0.5 - mine * (0.75 + 0.3 * Math.sin(time * 4.2)), 0, -mine * (0.25 + 0.25 * Math.sin(time * 3.1))); p.head.rotation.set(-0.16 * sip - 0.18 * laugh + 0.07 * mine * Math.sin(time * 5) + 0.05 * bots * Math.sin(time * 2.2), 0, 0.08 * mine * Math.sin(time * 2.6)); p.g.position.y = -0.004 + 0.006 * laugh * Math.abs(Math.sin(t * 9))
+        const talk = Math.max(bots, laugh); mouth.forEach((m, i) => (m.scale.y = 0.25 + talk * (0.3 + 1.3 * Math.abs(Math.sin(time * (9 + i * 1.7) + i * 2)))))
+        const blink = Math.min(1, Math.abs(((time + 1) % 3.7) - 0.1) * 12 + 0.1); eyes.forEach((e) => e.scale.set(1, blink * (1 - 0.55 * laugh), 1)); bulb.scale.setScalar(1 + 0.35 * bots * beat)
+        head.rotation.set(0.12 * mine * Math.sin(time * 2.4) - 0.1 * laugh, 0.12 * bots * Math.sin(time * 1.7), 0.16 * mine * Math.sin(time * 0.9) + 0.1 * laugh * Math.sin(t * 9)); bot.position.y = 0.008 * laugh * Math.abs(Math.sin(t * 9 + 1)); bot.rotation.y = -0.95 + 0.08 * Math.sin(time * 1.1)
+        arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.set(-0.35 - bots * (0.8 + 0.5 * Math.sin(time * 3.4 + i * 2)) - 1.6 * laugh, 0, s * (0.15 + 0.4 * laugh + 0.2 * bots)) })
+      })
     }
     // Quays for the ferry, and for whoever waits there.
     const quay = (x: number, z: number, w: number, d: number, top = 0.16) => { kit.box(root, '#a8a296', w, top + 0.3, d, x, -0.3, z); kit.box(root, '#c4bdae', w - 0.06, 0.012, d - 0.06, x, top, z) }

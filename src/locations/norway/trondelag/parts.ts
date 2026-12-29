@@ -1,6 +1,6 @@
 // The models on the map of Trøndelag, and the moustache.
 import * as T from 'three'
-import { TAU, dice } from '@/engine/ease'
+import { TAU, dice, hold, lerp } from '@/engine/ease'
 import type { Kit, P2, P3, Paint } from '@/engine/kit'
 import { doll, limb, type Dress } from '../more-romsdal/parts'
 
@@ -163,4 +163,26 @@ export function guitar(kit: Kit, p: T.Object3D) {
   kit.cut(g, '#c98a4a', [[0.37, -0.03], [0.41, -0.045], [0.5, -0.03], [0.52, 0.01], [0.47, 0.045], [0.41, 0.04], [0.37, 0.03]], 0.025, 0, 0, 0.012); for (let i = 0; i < 6; i++) kit.ball(g, '#dfe2e6', 0.0085, 0.4 + i * 0.018, 0.052 - i * 0.001, 0.012)
   for (let i = 0; i < 6; i++) kit.box(g, '#f2f2ee', 0.79, 0.0022, 0.002, 0.005, -0.019 + i * 0.0076, 0.052)
   return g
+}
+
+export interface BikerLook { paint: string; coat: string; trousers: string; hair: string; helmet: string; /** A heavy machine with a high handlebar and leather bags. */ old?: boolean }
+/** A motorcycle and its rider, 0.6 long, on its way towards +z. `move` takes the time, how far they have come, and the speed from 0 to 1. */
+export function motorbike(kit: Kit, p: T.Object3D, { paint, coat, trousers, hair, helmet, old = false }: BikerLook) {
+  const g = kit.live(p), ink = '#22242e', steel = '#c3c9ce', bar = old ? 0.4 : 0.34; g.rotation.order = 'YXZ'
+  const wheels = [-0.19, old ? 0.23 : 0.2].map((z) => { kit.ring(g, ink, 0.088, 0.024, 0, 0.112, z).rotation.y = Math.PI / 2; const w = kit.live(g, 0, 0.112, z); for (const a of [0, 1, 2]) kit.rod(w, steel, [0, 0.08 * Math.cos(a * 1.047), 0.08 * Math.sin(a * 1.047)], [0, -0.08 * Math.cos(a * 1.047), -0.08 * Math.sin(a * 1.047)], 0.006); return w }), front = old ? 0.23 : 0.2
+  kit.box(g, '#6f7680', 0.09, 0.11, 0.14, 0, 0.08, 0.01); for (const y of [0.1, 0.125, 0.15]) kit.box(g, steel, 0.1, 0.01, 0.12, 0, y, 0.01) // the engine
+  kit.ball(g, paint, 0.055, 0, 0.245, 0.055, 0.045, 0.1); kit.box(g, ink, 0.085, 0.035, 0.2, 0, 0.215, -0.11); kit.ball(g, paint, 0.035, 0, 0.215, -0.2, 0.03, 0.08)
+  for (const s of [-1, 1]) { kit.rod(g, steel, [s * 0.03, 0.112, front], [s * 0.03, 0.3, front - 0.09], 0.01); kit.rod(g, steel, [s * 0.055, 0.09, 0.05], [s * 0.055, 0.085, -0.27], 0.016); kit.rod(g, steel, [s * 0.03, 0.3, front - 0.09], [s * 0.085, bar, 0.08], 0.008); kit.rod(g, ink, [s * 0.08, bar, 0.085], [s * 0.12, bar, 0.06], 0.013) }
+  kit.ball(g, ink, 0.036, 0, 0.29, front - 0.06); kit.ball(g, kit.glow('#fff2b8', '#fff7dd'), 0.03, 0, 0.29, front - 0.042); kit.box(g, kit.glow('#ff5a4a', '#c8303c'), 0.04, 0.02, 0.012, 0, 0.225, -0.282)
+  if (old) for (const s of [-1, 1]) kit.box(g, '#5a3a28', 0.035, 0.085, 0.12, s * 0.075, 0.13, -0.2) // leather bags
+  else kit.cut(g, kit.glass('#bfe4f2', 0.6), [[-0.05, 0], [0.05, 0], [0.03, 0.08], [-0.03, 0.08]], 0.008, 0, 0.32, front - 0.05).rotation.x = -0.5
+  const who = kit.person(g, 0, 0.11, -0.09, { coat, trousers, hair, size: 0.86 }), h = who.head; who.g.rotation.x = old ? -0.04 : 0.24
+  kit.ball(h, helmet, 0.099, 0, 0.1, -0.014, 0.082, 0.104); kit.ball(h, hair, 0.088, 0, 0.045, -0.024, 0.058, 0.074)
+  if (old) kit.box(who.g, '#5a3a28', 0.11, 0.1, 0.012, 0, 0.19, -0.085); else { kit.box(h, ink, 0.13, 0.03, 0.02, 0, 0.055, 0.075); kit.box(who.g, '#e8742c', 0.12, 0.018, 0.012, 0, 0.22, -0.088) }
+  for (const [l, s] of [[who.legL, -1], [who.legR, 1]] as const) l.rotation.set(old ? -1.15 : -0.75, 0, s * 0.3)
+  return { g, move(t: number, far: number, speed: number) {
+    const wave = speed > 0.5 ? hold(t % 13, 5, 5.4, 6.8, 7.2) : 0, look = hold(t % 17, 9, 9.4, 10.4, 10.8), up = old ? -1.5 : -1.25; for (const w of wheels) w.rotation.x = far / 0.052
+    who.armL.rotation.set(lerp(up, -0.5, wave), 0, -0.3 - 0.9 * wave); who.armR.rotation.set(up, 0, 0.3); h.rotation.set(old ? 0 : -0.15, (old ? 0.9 : -0.4) * look, 0)
+    who.g.position.y = 0.11 + 0.003 * Math.sin(t * 37); who.legL.rotation.z = -0.3 - 0.35 * (1 - Math.min(1, speed * 4)) // a foot on the ground while they wait
+  } }
 }

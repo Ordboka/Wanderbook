@@ -8,7 +8,7 @@ import * as vehicles from '@/locations/norway/vehicles'
 import { face, rowboat, show, trail } from '../more-romsdal/parts'
 import border from './border.json'
 import place from './location'
-import { barley, barn, cheeseWheel, eagle, farm, lighthouse, local, mitten, monastery, pen, reindeer, spectator, star, station, wagons } from './parts'
+import { barley, barn, cheeseWheel, eagle, farm, lighthouse, local, mitten, monastery, motorbike, pen, reindeer, spectator, star, station, wagons } from './parts'
 import data from './relief.json'
 
 type Cue = [number, () => void]
@@ -59,6 +59,10 @@ export default defineScene(place, {
     const road = '#efe6d2'
     trail(kit, root, road, [[3.35, 1.4], [2.7, 0.75], [2.55, 0.1], [2.2, -0.85], [2.75, -1.35], [3.55, -1.05], [4.5, -0.7]], 0.09, height, 0.055)
 
+    // The road from Trondheim to Namsos: along the fjord as far as Steinkjer, and then north through the forest.
+    const E6: P2[] = [[-6.48, 0.72], [-6.14, 1.01], [-5.81, 1.31], [-5.48, 1.59], [-5.16, 1.84], [-4.83, 1.94], [-4.47, 1.88], [-4.08, 1.76], [-3.68, 1.66], [-3.29, 1.54], [-2.91, 1.39], [-2.54, 1.24], [-2.16, 1.16], [-1.76, 1.12], [-1.36, 1.12], [-0.96, 1.15], [-0.56, 1.17], [-0.16, 1.15], [0.24, 1.09], [0.64, 1.06], [1.04, 1.11], [1.44, 1.21], [1.83, 1.31], [2.21, 1.38], [2.56, 1.46], [2.91, 1.55], [3.28, 1.57], [3.68, 1.43], [4.08, 1.2], [4.48, 1.01], [4.87, 0.91], [5.22, 0.82], [5.49, 0.66], [5.61, 0.39], [5.62, 0.06], [5.7, -0.3], [5.97, -0.67], [6.3, -0.85], [6.63, -1.03], [6.88, -1.31], [7.03, -1.62], [7.21, -1.92], [7.47, -2.22], [7.75, -2.56], [7.98, -2.93], [8.23, -3.3], [8.52, -3.69], [8.82, -4.08], [9.12, -4.48], [9.42, -4.86], [9.73, -5.12]]
+    const highway = trail(kit, root, road, E6, 0.13, height, 0.042).curve
+
     // ---------- farms and woods ----------
     const doors = [land.at(63.43, 10.395), land.at(62.68, 11.32), land.at(64.47, 11.7)]
     const taken: [number, number, number][] = [...doors.map(([x, z]): [number, number, number] => [x, z, 0.95]), [-13.65, 0.3, 0.3], ...yards.map(({ x, z, r }): [number, number, number] => [x, z, r + 0.1])]
@@ -66,6 +70,8 @@ export default defineScene(place, {
     const free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && lines.every((p) => Math.hypot(p.x - x, p.z - z) > r + 0.06) && land.out(x, z) < RIM.r - 0.8 && lakeAt(x, z) > r + 0.35
     const farms: [number, number, number, string, boolean][] = [[-1.6, 3.6, 0.3, '#fbf7ec', true], [0.1, 1.7, -0.4, '#f0d489', true], [-1.9, 1.95, 0.6, '#fbf7ec', false], [5.6, 1.6, 0.2, '#e9c9c0', true], [6.1, 2.9, -0.5, '#fbf7ec', false], [5.3, -1.5, 0.5, '#fbf7ec', true], [-7.9, 2.0, 0.2, '#f0d489', true], [-9.3, 1.6, -0.5, '#fbf7ec', false], [-11.6, 2.4, 0.4, '#fbf7ec', false], [-0.4, 4.9, 0.1, '#fbf7ec', true], [1.1, -2.5, 0.5, '#fbf7ec', false], [-5.9, -2.6, -0.2, '#fbf7ec', false], [12.9, -3.4, 0.4, '#fbf7ec', true], [14.6, -2.6, -0.3, '#f0d489', false], [-17.6, 6.7, 0.3, '#8a5a40', false], [-6.3, 3.5, 0.2, '#fbf7ec', true], [4.9, 4.3, 0.2, '#f0d489', false], [-2.4, 5.6, -0.2, '#fbf7ec', false]]
     for (const [x, z, t, c, s] of farms) { let put = false; for (let n = 0; n < 24 && !put; n++) { const u = x + 0.13 * n * Math.cos(n * 2.4), v = z + 0.13 * n * Math.sin(n * 2.4); if (own(u, v) && land.level(u, v, 0.38, 0.2) && free(u, v, 0.42)) { farm(kit, root, u, v, height(u, v), t, c, s); taken.push([u, v, 0.5]); put = true } } }
+    lines.push(...highway.getSpacedPoints(240)) // no houses or trees on the road
+    taken.push([5.78, -0.72, 0.12]) // a narrow bend between the town and the lake
     // Small towns along the fjord and the coast.
     const paint = ['#fbf7ec', '#c8553d', '#e6c36a', '#fbf7ec', '#8fb0c4', '#d9b05a'], roofs = ['#b5563c', '#6a5550', '#5f6b78', '#8a4c3a']
     for (const [la, lo, n] of [[64.01, 11.5, 7], [63.75, 11.3, 6], [63.47, 10.93, 4], [63.71, 9.62, 4], [63.31, 9.88, 4], [62.59, 9.69, 5], [63.68, 8.72, 5], [64.87, 11.24, 5], [63.05, 10.29, 3], [64.08, 10.2, 3], [64.45, 12.3, 4], [64.24, 12.36, 3], [63.58, 9.1, 3]] as const) {
@@ -398,6 +404,25 @@ export default defineScene(place, {
     const combine = kit.live(root); combine.scale.setScalar(0.8); kit.box(combine, '#e2b52e', 0.3, 0.17, 0.2, -0.03, 0.07, 0); kit.box(combine, '#33405a', 0.1, 0.12, 0.17, 0.12, 0.2, 0); kit.box(combine, '#c8372d', 0.09, 0.05, 0.36, 0.25, 0.02, 0); for (const [x, r] of [[0.09, 0.075], [-0.12, 0.05]]) for (const s of [-1, 1]) kit.disk(combine, '#22242e', r, 0.04, x, r, s * 0.11 - 0.02, r, 12).rotation.x = Math.PI / 2
     const plane = kit.live(root); kit.ball(plane, '#ffffff', 0.34, 0, 0, 0, 0.055, 0.055); kit.box(plane, '#dfe5ea', 0.12, 0.015, 0.66, 0.02, -0.01, 0); kit.cut(plane, '#1f3468', [[-0.32, 0], [-0.2, 0], [-0.32, 0.17], [-0.38, 0.17]], 0.015); kit.box(plane, '#dfe5ea', 0.07, 0.012, 0.24, -0.29, 0.03, 0)
     const clouds = [[-17, 8.8, 1.2], [17, 7.4, 1.1], [6, -8.6, 1]].map(([x, z, s]) => ({ g: kit.cloud(root, x, 4.4 + s, z, s), x }))
+    // Two on motorcycles, from Trondheim to Namsos and back again. The one in front is over sixty, the one behind is in the thirties. Nobody counts them.
+    {
+      const tour = kit.live(root), far = highway.getLength(), GAP = 0.36, FAST = 0.75; tour.name = 'motorbikes'
+      const riders = [motorbike(kit, tour, { paint: '#8f1f26', coat: '#2a2a30', trousers: '#33405a', hair: '#c9cacc', helmet: '#22242e', old: true }), motorbike(kit, tour, { paint: '#e8742c', coat: '#3f5f7a', trousers: '#26282e', hair: '#5a3a28', helmet: '#f4f1ea' })]
+      const ride = highway.getSpacedPoints(600), rail = mainline.curve.getSpacedPoints(900), crossings: { from: number; to: number; at: T.Vector3[] }[] = []
+      // A crossing is the whole stretch where the train would touch them, because the road runs beside the rails for a while.
+      { const gap = ride.map((p) => Math.min(...rail.map((q) => q.distanceTo(p)))); gap.forEach((d, i) => { if (d > 0.04 || crossings.some((c) => (i / 600) * far < c.to)) return; let a = i, b = i; while (a > 0 && gap[a] < 0.24) a--; while (b < 600 && gap[b] < 0.24) b++; crossings.push({ from: (a / 600) * far, to: (b / 600) * far, at: ride.slice(a, b + 1) }) }) }
+      let s = 0.1, way = 1, speed = 0, rest = 0
+      every((t, dt) => {
+        // They wait at the crossing when the train is near. In both towns they stop for a coffee before they turn round.
+        const ahead = crossings.filter((c) => nordland.some((g) => g.visible && c.at.some((p) => Math.hypot(g.position.x - p.x, g.position.z - p.z) < 1.1))).map((c) => (way > 0 ? c.from - s : s - c.to)).filter((d) => d > 0.08), most = Math.min(FAST, ...ahead.map((d) => Math.max(0, d - 0.14) * 1.8))
+        if (rest > 0) { rest -= dt; speed = 0; if (rest <= 0) { way = -way; s = way > 0 ? 0 : far } } else { speed = Math.min(most, speed + dt * 0.6); s += way * speed * dt; if (way > 0 ? s > far + GAP : s < -GAP) rest = 6 }
+        riders.forEach((m, i) => {
+          const at = s - way * i * GAP, u = Math.min(1, Math.max(0, at / far)), p = highway.getPointAt(u), d = highway.getTangentAt(u).multiplyScalar(way), n = highway.getTangentAt(Math.min(1, Math.max(0, u + (way * 0.2) / far))).multiplyScalar(way), y = (k: number) => { const x = p.x + d.x * k, z = p.z + d.z * k; return Math.max(0, height(x, z), height(x - d.z * 0.06, z + d.x * 0.06), height(x + d.z * 0.06, z - d.x * 0.06)) }, front = y(0.09), back = y(-0.09), side = 0.025 // on the right
+          m.g.position.set(p.x - d.z * side, (front + back) / 2 + 0.058, p.z + d.x * side); m.g.rotation.set(-Math.atan2(front - back, 0.18), Math.atan2(d.x, d.z), -0.9 * (d.z * n.x - d.x * n.z) * (speed / FAST))
+          show(m.g, rest > 0 ? 0 : Math.min(1, part(at, 0, 0.25)) * (1 - part(at, far - 0.25, far)), 0.52); m.move(t + i, at * way, speed / FAST)
+        })
+      })
+    }
     every((t) => {
       const s = (t * 0.32) % (long + 6), at = Math.min(long, s); nordland.forEach((g, i) => { const u = Math.min(1, Math.max(0, (at - 0.3 - i * 0.48) / long)), p = rail.getPointAt(u), d = rail.getTangentAt(u), q = rail.getPointAt(Math.min(1, u + 0.004)); g.position.set(p.x, Math.max(0, height(p.x, p.z)) + 0.06, p.z); g.rotation.set(0, Math.atan2(-d.z, d.x), 0); g.rotation.z = 0.6 * Math.atan2(height(q.x, q.z) - height(p.x, p.z), Math.max(0.01, p.distanceTo(q))); show(g, Math.min(1, part(u, 0.004, 0.02)) * (1 - part(u, 0.955, 0.975))) })
       const k = 0.5 - 0.5 * Math.cos(t * 0.02 + 1.5), way = Math.sin(t * 0.02 + 1.5) >= 0 ? 1 : -1, d = lane.getTangentAt(k); lane.getPointAt(k, liner.position); liner.position.y = 0.01 * Math.sin(t * 1.4); liner.rotation.y = Math.atan2(-d.z * way, d.x * way)

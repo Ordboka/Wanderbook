@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import { PALE, outskirts } from '@/engine/outskirts'
+import { home as seeThrough } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 
@@ -168,11 +169,43 @@ export default defineScene(place, {
       for (let f = from; f < floors; f++) for (let k = 0; k < n; k++) { const u = ((k + 0.5) / n - 0.5) * len, y = f * each + each * 0.52; pane(frame, 0.18, each * 0.6, u, y, 0.012); pane(dice(k + i, f * 3 + off) < 0.6 ? kit.window : kit.windowOff, 0.125, each * 0.48, u, y, 0.022) }
     }
     const roof = (g: T.Object3D, c: string, w: number, d: number, y: number, h = 0.36) => { kit.cut(g, c, [[-d / 2 - 0.05, 0], [d / 2 + 0.05, 0], [d * 0.3, h * 0.75], [0, h], [-d * 0.3, h * 0.75]], w, 0, y, 0).rotation.y = Math.PI / 2 }
+    /** On a top floor in the north of Bjølsen, east of Maridalsveien, somebody looks after a lot of services, and all of them work. Nearly always. Nobody counts it, and the window is at the back, towards the north. */
+    const onCall = (flat: T.Object3D) => {
+      const room = kit.group(flat); room.scale.setScalar(0.82) // small and low, so that the frame of the window hides nothing
+      const wood = '#a9764c', dark = '#23262e', green = kit.lit('#2fb36a'), amber = kit.lit('#f0a52e'), W = 0.4, H = 0.172
+      const text = (p: T.Object3D, s: string, h: number, x: number, y: number, z: number, bg: string, ink: string) => { const m = kit.sign(p, s, h, x, y, z, { bg, ink, font: '700 92px Arial, Helvetica, sans-serif' }), { map } = m.material as T.MeshStandardMaterial; if (map) m.material = new T.MeshBasicMaterial({ map }); return m }
+      const desk = kit.group(room, -0.13, -0.022, -0.15); desk.rotation.y = 0.22
+      kit.box(desk, wood, 0.5, 0.014, 0.15, 0.03, 0.086, 0.01); for (const s of [-0.21, 0.27]) kit.box(desk, wood, 0.014, 0.064, 0.13, s, 0.022, 0.01)
+      kit.box(desk, dark, 0.09, 0.006, 0.05, 0, 0.1, -0.03); kit.box(desk, dark, 0.02, 0.03, 0.012, 0, 0.1, -0.035); kit.box(desk, dark, W + 0.014, H + 0.014, 0.012, 0, 0.113, -0.025)
+      const screen = kit.group(desk, 0, 0.12, -0.018); kit.box(screen, kit.lit('#f4f7f9'), W, H, 0.003)
+      // The banner that everybody likes to see, and the one that nobody does.
+      const banner = (c: T.Material, bg: string, s: string) => { const g = kit.live(screen, 0, H - 0.025, 0.003); kit.box(g, c, W - 0.016, 0.04, 0.002, 0, -0.02, 0); text(g, s, 0.028, 0.014, 0, 0.0028, bg, '#ffffff'); return g }
+      const good = banner(green, '#2fb36a', 'All services operational'), bad = banner(amber, '#f0a52e', 'Looking into it …')
+      const tick = kit.lit('#ffffff'); kit.rod(good, tick, [-0.179, 0, 0.003], [-0.173, -0.007, 0.003], 0.0018); kit.rod(good, tick, [-0.173, -0.007, 0.003], [-0.161, 0.01, 0.003], 0.0018)
+      // One line for each service: its name, ninety good days, and a light.
+      const rows = ['Login', 'Payments', 'Reports', 'E-mail', 'Coffee'].map((name, r) => { const y = 0.11 - r * 0.0238; text(screen, name, 0.0165, -0.143, y, 0.0028, '#f4f7f9', '#33405a'); for (let i = 0; i < 20; i++) kit.box(screen, dice(i, r + 40) < 0.04 ? amber : kit.lit('#6fd09a'), 0.007, 0.013, 0.002, -0.07 + i * 0.0103, y - 0.0065, 0.002); const lamp = (c: T.Material) => { const g = kit.live(screen, 0.165, y, 0.003); kit.ball(g, c, 0.006, 0, 0, 0, 0.006, 0.002); return g }; return { on: lamp(green), off: lamp(amber) } })
+      kit.box(desk, '#e8ebee', 0.1, 0.007, 0.036, 0.14, 0.1, 0.055); kit.halo(room, '#bfe8d2', 0.6, -0.05, 0.2, -0.1, { strength: 0.3 })
+      kit.disk(room, '#c9795a', 0.022, 0.035, -0.4, 0, -0.05, 0.027, 10); for (let i = 0; i < 6; i++) kit.ball(room, i % 2 ? '#4f8f5a' : '#66a868', 0.02, -0.4 + 0.02 * Math.cos(i * 1.05), 0.055 + 0.012 * (i % 3), -0.05 + 0.02 * Math.sin(i * 1.05), 0.03) // a plant that is doing fine too
+      // The office chair stands beside the desk, so that the screen can be read past it.
+      const seat = kit.live(room, 0.27, 0, -0.15); seat.rotation.y = -1.15; kit.disk(seat, '#3a3f4a', 0.05, 0.01, 0, 0, 0, 0.05, 10); kit.rod(seat, '#3a3f4a', [0, 0, 0], [0, 0.06, 0], 0.01); kit.box(seat, '#3a3f4a', 0.11, 0.018, 0.1, 0, 0.055, 0); kit.box(seat, '#3a3f4a', 0.1, 0.12, 0.014, 0, 0.075, -0.06)
+      const p = kit.person(seat, 0, -0.002, 0, { coat: '#3f7f78', trousers: '#2f3a52', hair: '#241d20', size: 0.46 }); p.legL.rotation.x = p.legR.rotation.x = -1.4
+      every((time) => {
+        // Leans back with both hands behind the head. Once in a while a lamp turns orange, and is dealt with.
+        const t = time % 32, fuss = t > 22 && t < 26.4, work = hold(t, 22.2, 22.6, 26.2, 26.5), yes = hold(t, 26.5, 26.8, 28.4, 29), calm = 1 - Math.max(work, yes)
+        good.visible = !fuss; bad.visible = fuss; rows.forEach(({ on, off }, r) => { const down = fuss && r === 4; on.visible = !down; off.visible = down && Math.floor(t * 4) % 2 === 0; on.scale.setScalar(1 + 0.18 * Math.sin(time * 2.4 - r * 0.7)) })
+        seat.rotation.y = -1.15 + 0.1 * calm * Math.sin(time * 0.7); p.g.rotation.x = -0.1 * calm + 0.12 * work; p.g.position.y = -0.002 + 0.008 * yes * Math.abs(Math.sin(t * 9))
+        for (const [arm, s] of [[p.armL, -1], [p.armR, 1]] as const) arm.rotation.set(-3.35 * calm - 1.25 * work - 2.9 * yes + 0.1 * work * Math.sin(time * 18 + s), 0, s * (-0.3 * calm - 0.2 * work + 0.35 * yes))
+        p.head.rotation.set(-0.06 * calm + 0.12 * work, 0.12 * Math.sin(time * 0.5) * calm, 0.06 * Math.sin(time * 0.9) * calm)
+      })
+    }
     const placed: [number, number][] = []
     const townhouse = (x: number, z: number, y: number, turn: number, w: number, i: number, shop: boolean) => {
+      const calm = Math.hypot(x - 3.19, z + 15.25) < 0.4 // at Bjølsen, east of Maridalsveien, see onCall
       const g = kit.group(root, x, y, z), c = plaster[(i * 4 + (i >> 3)) % 9], floors = dice(i, 7) > 0.45 ? 4 : 3, each = 0.36, h = floors * each, d = 0.84; g.rotation.y = turn
-      kit.box(g, c, w, h, d); kit.box(g, '#fff2da', w + 0.03, 0.05, d + 0.07, 0, h - 0.03, 0); kit.box(g, '#fff2da', w + 0.015, 0.03, d + 0.03, 0, each, 0); roof(g, tiles[Math.floor(dice(i, 3) * 4)], w, d, h)
-      windows(g, w, d / 2, false, floors, each, 1, i); windows(g, w, -d / 2, false, floors, each, 0, i + 5); for (const s of [-1, 1]) windows(g, d, (s * w) / 2, true, floors, each, 0, i + s)
+      if (calm) onCall(seeThrough(kit, g, c, 0, 0, { w, h, d, floors, bays: 1, turn: Math.PI, floor: floors - 1, view: 0.72, paper: kit.glow('#8fa3b8', '#cfdbe2'), bare: true }).room)
+      else kit.box(g, c, w, h, d)
+      kit.box(g, '#fff2da', w + 0.03, 0.05, d + 0.07, 0, h - 0.03, 0); kit.box(g, '#fff2da', w + 0.015, 0.03, d + 0.03, 0, each, 0); roof(g, tiles[Math.floor(dice(i, 3) * 4)], w, d, h)
+      windows(g, w, d / 2, false, floors, each, 1, i); windows(g, w, -d / 2, false, calm ? floors - 1 : floors, each, 0, i + 5); for (const s of [-1, 1]) windows(g, d, (s * w) / 2, true, floors, each, 0, i + s)
       if (i % 3 === 0) { kit.cut(g, c, [[-0.2, 0], [0.2, 0], [0.2, 0.2], [0, 0.38], [-0.2, 0.2]], 0.3, 0, h, d / 2 - 0.12); kit.box(g, kit.window, 0.12, 0.14, 0.03, 0, h + 0.05, d / 2 + 0.03) }
       kit.box(g, '#8f5444', 0.12, 0.26, 0.12, w * 0.28, h + 0.2, -0.12)
       if (!shop) { windows(g, w, d / 2, false, 1, each, 0, i); kit.box(g, '#6a3f35', 0.15, 0.27, 0.05, w * 0.02, 0, d / 2); return g }
