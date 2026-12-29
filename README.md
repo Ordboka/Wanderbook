@@ -56,12 +56,14 @@ Every push to `main` is tested, built and published at [kart.sandraogbenjamin.no
 
 ## Terrain
 
-Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`). The counties get their own real ground with `npm run relief` (see `scripts/bake-relief.mjs`), and their borders with `npm run borders`.
+Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`). The counties get their own real ground with `npm run relief` (see `scripts/bake-relief.mjs`), and their borders with `npm run borders`. Sweden is made the same way, with its lakes and rivers from `npm run water` (see `scripts/bake-water.mjs`).
 
 The outlines on the globe and on the map of Europe come from `npm run world` (see `scripts/bake-world.mjs`).
 
 - Coastlines and countries: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), by Mapzen/Tilezen. [Data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - County borders: [Kartverket](https://www.kartverket.no/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), through [fylker-og-kommuner](https://github.com/robhop/fylker-og-kommuner). Simplified.
+- Swedish county borders: [Statistics Sweden (SCB)](https://www.scb.se/vara-tjanster/oppna-data/oppna-geodata/), CC0. Put together from its RegSO areas, and simplified.
+- Swedish lakes and rivers: [Natural Earth](https://www.naturalearthdata.com/), public domain
 
 Many coastlines, rivers, streets and building positions in the places were traced from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL. They are simplified and squeezed: fun to explore, not for navigation.

@@ -1,6 +1,6 @@
 // Turns a country into a small terrain.json: real coastline, real mountains.
 //
-//   npm run terrain -- <location path> <country name> [--south --north --west --east] [--neighbours A,B]
+//   npm run terrain -- <location path> <country name> [--south --north --west --east] [--neighbours A,B] [--margin 150]
 //   npm run terrain -- norway Norway --south 57 --north 72 --west 4 --east 32 --neighbours Sweden,Finland,Russia
 //
 // Coastline: Natural Earth 1:10m (public domain), via the world-atlas package.
@@ -138,7 +138,7 @@ for (let r = 0; r < rows; r++) {
 
 // The countries next door: only an outline, in km. Along a border they reach a little way in under this
 // country, which is higher there, and over each other, so that no water shows through the seam.
-const under = 5, margin = 150, small = 40
+const under = 5, margin = flags.margin ?? 150, small = 40
 const cross = (ring, k, edge, keep) => ring.flatMap((b, i) => { // cuts a ring along one straight edge
   const a = ring.at(i - 1), t = (edge - a[k]) / (b[k] - a[k]), cut = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]
   return keep(b[k]) ? (keep(a[k]) ? [b] : [cut, b]) : keep(a[k]) ? [cut] : []

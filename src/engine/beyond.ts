@@ -41,7 +41,7 @@ export function readBeyond(around: Around[], { own, height, find, taken, whose: 
   /** Which neighbour a spot belongs to. Nobody's: our own ground, the sea, and countries that have no page. */
   function whose(x: number, z: number): number {
     if (!inside(x, z) || height(x, z) <= 0 || own(x, z)) return -1
-    if (named) { const name = named(x, z); return name === PARENT ? around.findIndex((p) => p.above) : name ? around.findIndex((p) => p.path.endsWith(`/${name}`)) : -1 }
+    if (named) { const name = named(x, z); return name === PARENT ? around.findIndex((p) => p.above) : name ? around.findIndex((p) => `/${p.path}`.endsWith(`/${name}`)) : -1 }
     const near = far.map((all) => all.filter(({ box: [l, r, t, b] }) => x > l - slack && x < r + slack && z > t - slack && z < b + slack))
     const hit = near.findIndex((all) => all.some(({ ring }) => within(ring, x, z)))
     if (hit >= 0) return hit

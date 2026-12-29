@@ -96,8 +96,10 @@ export class Hud {
     const moves = globe ? [['Drag', 'turn'], ['Scroll', 'zoom']] : [['Drag', 'move'], ['Ctrl + drag', 'turn and tilt'], ['Scroll', 'zoom']]
     this.moves.replaceChildren(...moves.flatMap(([how, what]) => [h('dt', {}, how), h('dd', {}, what)]))
     dress(this.root, place)
-    // The road signs are Norway's. Everywhere else they go with the continent, or with the world.
-    document.body.dataset.signs = address(place)[0]?.path === 'norway' ? 'road' : trail(place).findLast(overview)!.path
+    // A country has the signs of its own roads (style.css). Everywhere else they go with the continent, or with the world.
+    const land = address(place)[0]?.path
+    document.body.dataset.signs = land ? 'road' : trail(place).findLast(overview)!.path
+    document.body.dataset.land = land ?? ''
     const path = trail(place)
     this.card.replaceChildren(...[
       h('div.plate', {}, path.length > 1 && h('nav.trail', { 'aria-label': 'Where you are' }, ...path.slice(0, -1).flatMap((p) => [h('button', { onclick: () => this.act.go(p.path) }, called(p)), h('span', { 'aria-hidden': 'true' }, '›')])),

@@ -31,8 +31,8 @@ export default defineScene(place, {
     /** The ground on either side of the border. */
     const ground = (x: number, z: number) => Math.max(land.height(x, z), abroad(x, z) ? PLAIN : 0)
     country((x, z) => (land.height(x, z) > 0 ? undefined : abroad(x, z)))
-    // Sweden and Finland have no page yet, so they lead back to Europe.
-    beyond({ height: ground, own: (x, z) => land.height(x, z) > 0 || !abroad(x, z), whose: () => PARENT })
+    // Sweden has a map of its own. Finland has no page yet, so it leads back to Europe.
+    beyond({ height: ground, own: (x, z) => land.height(x, z) > 0 || !abroad(x, z), whose: (x, z) => (abroad(x, z) === 'SE' ? 'sweden' : PARENT) })
     // Forest where Norway is forest: the south-east and Trøndelag.
     for (const [lat, lon, r, n] of [[60.9, 11.7, 1.8, 60], [59.45, 9.4, 1.3, 34], [63.9, 12, 1.5, 38], [65.6, 13.6, 1.1, 20], [58.7, 8.3, 1.1, 22]]) {
       const c = spot(lat, lon), mirrors = spot(59.45, 8.6) // Telemark's landmark needs a clearing

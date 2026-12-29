@@ -55,6 +55,8 @@ export interface Sight { id: string; info: SightInfo; at: T.Vector3; size: [w: n
 export type Landmark = (kit: Kit, group: T.Group) => void
 export interface Child { path: string; info: LocationInfo; landmark?: Landmark }
 
+export type Pages = Map<string, [lat: number, lon: number] | undefined>
+
 /** What a scene's build() gets to work with. */
 export interface World3D<K extends string = string> {
   kit: Kit
@@ -79,6 +81,8 @@ export interface World3D<K extends string = string> {
   label(id: string, at: T.Vector3): void
   /** This map also shows some of the places next door: ground that is not our `own`. Tapping it goes there. Needs `locate`, or `outskirts` for a neighbourhood. */
   beyond(ground: Ground): void
+  /** The places inside this one that have a page, by folder, and where they are. A map can colour in what is ready. */
+  pages: Pages
 }
 
 /** What can be seen of an object: the middle of its top, and its width and depth. */
@@ -158,6 +162,7 @@ export class World {
       country: (f) => (this.country = f),
       label: (id, at) => this.labels.push({ id, at }),
       beyond: (g) => (ground = g),
+      pages: new Map(children.map((c) => [c.path.slice(c.path.lastIndexOf('/') + 1), c.info.coords])),
     })
     if (out) ground = surroundings(this.kit, this.root, out, def.north)
     for (const child of children) this.door(child, !!def.globe)

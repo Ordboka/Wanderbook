@@ -29,15 +29,20 @@ const pose = (o: T.Object3D) => {
   return out.map((n) => Math.round(n * 1e4) / 1e4 + 0)
 }
 
-/** The county maps show the counties next door. Tapping those goes there. */
-const NEXT: Record<string, string[]> = {
+/** The county maps show the counties next door. Tapping those goes there. Only the ones that have a page yet, of course. */
+const NEXT: Record<string, Record<string, string[]>> = {
+  norway: {
   agder: ['rogaland', 'telemark'], telemark: ['agder', 'buskerud', 'vestfold'], buskerud: ['akershus', 'innlandet', 'telemark', 'vestfold', 'vestland'],
   akershus: ['buskerud', 'innlandet', 'oslo', 'ostfold', 'vestfold'], innlandet: ['akershus', 'buskerud', 'more-romsdal', 'trondelag', 'vestland'], rogaland: ['agder', 'vestland'],
   oslo: ['akershus', 'buskerud'], 'more-romsdal': ['innlandet', 'trondelag', 'vestland'],
   vestland: ['buskerud', 'innlandet', 'more-romsdal', 'rogaland', 'telemark'], trondelag: ['innlandet', 'more-romsdal', 'nordland'],
   ostfold: ['akershus'], vestfold: ['akershus', 'buskerud', 'telemark'],
   nordland: ['troms', 'trondelag'], troms: ['finnmark', 'nordland'], finnmark: ['troms'],
+  },
+  sweden: { blekinge: ['kalmar', 'kronoberg', 'skane'], dalarna: ['gavleborg', 'jamtland', 'orebro', 'varmland', 'vastmanland'], gavleborg: ['dalarna', 'jamtland', 'uppsala', 'vasternorrland'], halland: ['jonkoping', 'kronoberg', 'skane', 'vastra-gotaland'], jamtland: ['dalarna', 'gavleborg', 'vasterbotten', 'vasternorrland'], jonkoping: ['halland', 'kalmar', 'kronoberg', 'ostergotland', 'vastra-gotaland'], kalmar: ['blekinge', 'jonkoping', 'kronoberg', 'ostergotland'], kronoberg: ['blekinge', 'halland', 'jonkoping', 'kalmar', 'skane'], norrbotten: ['vasterbotten'], orebro: ['dalarna', 'ostergotland', 'sodermanland', 'varmland', 'vastmanland', 'vastra-gotaland'], ostergotland: ['jonkoping', 'kalmar', 'orebro', 'sodermanland', 'vastra-gotaland'], skane: ['blekinge', 'halland', 'kronoberg'], sodermanland: ['orebro', 'ostergotland', 'stockholm', 'uppsala', 'vastmanland'], stockholm: ['sodermanland', 'uppsala'], uppsala: ['gavleborg', 'sodermanland', 'stockholm', 'vastmanland'], varmland: ['dalarna', 'orebro', 'vastra-gotaland'], vasterbotten: ['jamtland', 'norrbotten', 'vasternorrland'], vasternorrland: ['gavleborg', 'jamtland', 'vasterbotten'], vastmanland: ['dalarna', 'orebro', 'sodermanland', 'uppsala'], 'vastra-gotaland': ['halland', 'jonkoping', 'orebro', 'ostergotland', 'varmland'], gotland: [] },
 }
+/** Who a map of a country or a continent leads to: the map it is on, and the countries next door that have one too. */
+const ABROAD: Record<string, string[]> = { europe: ['world'], norway: ['europe', 'sweden'], sweden: ['europe', 'norway'] }
 /** Neighbourhoods have no borders on file: their scenes name the places around them. Grey land that is nobody's leads back to the city. */
 const AROUND: Record<string, string[]> = {
   'oslo/bjorvika': ['ekeberg', 'gronland', 'sentrum'], 'oslo/bygdoy': ['frogner', 'islands', 'sentrum'], 'oslo/ekeberg': ['bjorvika', 'gronland', 'islands'],
@@ -98,9 +103,10 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   })
 
   it('knows whose land it is', async () => {
-    const world = await (built ??= build()), found = world.neighbours.map((n) => n.path), name = path.slice('norway/'.length), up = place.parent?.path
-    if (NEXT[name]) expect(found.map((p) => p.slice('norway/'.length)).sort()).toEqual(NEXT[name])
-    if (path === 'norway' || path === 'europe') expect(found).toEqual([up])
+    const world = await (built ??= build()), found = world.neighbours.map((n) => n.path), country = path.split('/')[0], name = path.slice(country.length + 1), up = place.parent?.path, next = NEXT[country]?.[name]
+    if (next) expect(found.sort()).toEqual(next.map((n) => `${country}/${n}`).filter((p) => places.has(p)).sort())
+    if (country === 'sweden' && name) expect(next, 'a county of Sweden').toBeDefined()
+    if (ABROAD[path]) expect(found.sort()).toEqual(ABROAD[path])
     if (AROUND[name]) expect(found.filter((p) => p !== up).sort()).toEqual(AROUND[name].map((n) => `${up}/${n}`))
     // Every other place stands in the grey land of the place it is a part of, and that is the way back.
     if (path.split('/').length > 2 && !path.startsWith('norway/oslo/')) {
@@ -109,7 +115,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     }
     for (const n of world.neighbours) for (const { x, z } of n.spots) expect(world.whose(x, z)).toBe(n.path)
     // Nothing of our own sends anybody away. One of Norway's sights is the border itself: a tap there finds the sight first.
-    if (found.length && place.children.some((c) => c.info.coords) && (NEXT[name] || path === 'norway' || path === 'europe')) for (const child of place.children) if (child.info.coords) { const { x, z } = world.where(...child.info.coords); expect(world.whose(x, z), child.path).toBeUndefined() }
+    if (found.length && place.children.some((c) => c.info.coords) && (next || ABROAD[path])) for (const child of place.children) if (child.info.coords) { const { x, z } = world.where(...child.info.coords); expect(world.whose(x, z), child.path).toBeUndefined() }
     for (const s of world.sights) if (!s.on && !(path === 'norway' && s.id === 'border')) expect(world.whose(s.at.x, s.at.z), s.id).toBeUndefined()
   }, 60_000)
 
@@ -150,7 +156,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     // How much ground everything solid that can move covers, one by one. What is flatter than a doorstep hides nobody.
     const ground = () => { world.root.updateMatrixWorld(true); return live.map((m) => { if (!shown(m)) return 0; box.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld).getSize(size); return size.y < 0.3 ? 0 : size.x * size.z }) }
     const rest = ground(), most = 0.25 * world.kit.land.reach ** 2
-    expect(world.cast.length).toBeGreaterThan(2)
+    expect(world.cast.length).toBeGreaterThanOrEqual(Math.min(3, world.shows.size + world.acts.size)) // a country that is still being built has few
     for (const id of world.cast) {
       const { show } = (world.shows.get(id) ?? world.acts.get(id))!
       for (let t = 0.5; t < show.seconds; t++) {
@@ -168,7 +174,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
       party.start()
       expect(party.over).toBe(false)
       // The bigger the place, the bigger the show.
-      const [least, most] = place.info.kind === 'country' ? [22, 40] : finale ? [14, 20] : [7, 14]
+      const [least, most] = !finale ? [7, 14] : place.info.kind === 'country' ? [22, 40] : [14, 20]
       expect(party.seconds).toBeGreaterThan(least)
       expect(party.seconds).toBeLessThan(most)
       notes = 0

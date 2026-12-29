@@ -8,7 +8,7 @@ type P = T.Object3D
 /** So that a vehicle can be found again in a finished scene, to look at it or to test it. */
 const tag = (g: P, name: string) => { g.name ||= `vehicle ${name}` }
 
-type RailLivery = {
+export type RailLivery = {
   body: string
   roof: string
   /** The front of the first and last carriage, if it is not like the rest. */
@@ -51,10 +51,10 @@ export type Rail = keyof typeof RAIL
 
 type Size = { len: number; h: number; w: number; y?: number; x?: number }
 
-/** One carriage. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. `y` is the bottom of the body. */
-export function railcar(kit: Kit, g: P, name: Rail, { len, h, w, y = 0.05, x = 0, nose = 0 }: Size & { nose?: -1 | 0 | 1 | 2 }) {
-  tag(g, name)
-  const c: RailLivery = RAIL[name], a = len / 2, back = h * 0.9 * c.rake, front = nose === 1 || nose === 2, rear = nose === -1 || nose === 2
+/** One carriage, in one of the colours above or in those of another country. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. `y` is the bottom of the body. */
+export function railcar(kit: Kit, g: P, name: Rail | RailLivery, { len, h, w, y = 0.05, x = 0, nose = 0 }: Size & { nose?: -1 | 0 | 1 | 2 }) {
+  tag(g, typeof name === 'string' ? name : 'train')
+  const c: RailLivery = typeof name === 'string' ? RAIL[name] : name, a = len / 2, back = h * 0.9 * c.rake, front = nose === 1 || nose === 2, rear = nose === -1 || nose === 2
   const o = kit.group(g, x, y, 0), chin = Math.min(h * 0.12, back)
   const end = (s: number, on: boolean): [number, number][] => (on ? [[s * (a - chin), 0], [s * a, h * 0.2], [s * (a - back * 0.25), h * 0.45], [s * (a - back), h]] : [[s * a, 0], [s * a, h]])
   kit.cut(o, c.body, [...end(1, front), ...end(-1, rear).reverse()], w)
@@ -100,7 +100,7 @@ export function engine(kit: Kit, g: P, name: keyof typeof ENGINES, { len, h, w, 
   return g
 }
 
-type BusLivery = { body: string; front?: string; rear?: string; roof?: string; skirt?: string; slash?: string; mark?: string }
+export type BusLivery = { body: string; front?: string; rear?: string; roof?: string; skirt?: string; slash?: string; mark?: string }
 const BUS = {
   /** Ruter in the city of Oslo, and Ruter in Akershus around it. */
   oslo: { body: '#d8232f' },
@@ -119,9 +119,9 @@ const BUS = {
 export type Bus = keyof typeof BUS
 
 /** A bus in the colours of the county. `y` is the bottom of the body; the wheels stand on 0. A long bus is two halves: `joint` -1 is the front one, 1 the one behind. */
-export function bus(kit: Kit, g: P, name: Bus, { len, h, w, y = 0.05, x = 0, joint = 0 }: Size & { joint?: -1 | 0 | 1 }) {
-  tag(g, name)
-  const c: BusLivery = BUS[name], a = len / 2, o = kit.group(g, x, y, 0), r = Math.min(h * 0.24, y + h * 0.16)
+export function bus(kit: Kit, g: P, name: Bus | BusLivery, { len, h, w, y = 0.05, x = 0, joint = 0 }: Size & { joint?: -1 | 0 | 1 }) {
+  tag(g, typeof name === 'string' ? name : 'bus')
+  const c: BusLivery = typeof name === 'string' ? BUS[name] : name, a = len / 2, o = kit.group(g, x, y, 0), r = Math.min(h * 0.24, y + h * 0.16)
   kit.box(o, c.body, len, h, w)
   if (c.skirt) kit.box(o, c.skirt, len * 1.004, h * 0.14, w * 1.012, 0, 0, 0)
   if (c.slash) for (const u of [-0.32, -0.22]) kit.cut(o, c.slash, [[u * len, 0], [u * len + len * 0.05, 0], [u * len + len * 0.05 + h * 0.6, h], [u * len + h * 0.6, h]], w * 1.014)

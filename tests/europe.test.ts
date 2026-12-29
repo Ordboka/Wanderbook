@@ -5,11 +5,12 @@ import data from '@/locations/europe/countries.json'
 import { continents } from '@/ui/continents'
 
 const EUROPE = `AD AL AT BA BE BG BY CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT LU LV MC MD ME MK MT NL PL PT RO RS RU SE SI SK SM TR UA VA XK`.split(' ')
-it('names every country in Europe once, but Norway, which has a sign', () => {
+it('names every country in Europe once, but those with a page, which have a sign', () => {
   const codes = data.names.map(([code]) => String(code))
-  expect(EUROPE.filter((c) => !codes.includes(c))).toEqual([])
+  const signs = countries.map((c) => c.info.code as string)
+  expect(EUROPE.filter((c) => !codes.includes(c) && !signs.includes(c))).toEqual([])
   expect(new Set(codes).size).toBe(codes.length)
-  expect(codes).not.toContain('NO')
+  expect(codes.filter((c) => signs.includes(c))).toEqual([])
 })
 it('writes them as they do at home', () => {
   const written = Object.fromEntries(data.names.map(([code, text]) => [code, text]))
