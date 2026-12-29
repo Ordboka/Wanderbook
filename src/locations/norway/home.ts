@@ -3,10 +3,10 @@ import type * as T from 'three'
 import { dice } from '@/engine/ease'
 import type { Kit, Paint } from '@/engine/kit'
 
-export interface HomeLook { w: number; h: number; d: number; floors: number; bays: number; turn?: number; y?: number; roof?: string; /** Which floor, from 0. */ floor: number; /** How wide the big window is. */ view: number; paper: Paint; /** A pitched roof this high instead of a flat one, with the gable over the big window. A front door on the other side comes with it. */ gable?: number }
+export interface HomeLook { w: number; h: number; d: number; floors: number; bays: number; turn?: number; y?: number; roof?: string; /** Windows in a row on the end walls, when that is not the same as `bays`. */ ends?: number; /** Which floor, from 0. */ floor: number; /** How wide the big window is. */ view: number; paper: Paint; /** A pitched roof this high instead of a flat one, with the gable over the big window. A front door on the other side comes with it. */ gable?: number }
 
 /** Returns the house, and the room: its origin is on the floor, in the middle of the window, and the street is towards +z. */
-export function home(kit: Kit, p: T.Object3D, color: string, x: number, z: number, { w, h, d, floors, bays, turn = 0, y = 0, roof = '#6a5a58', floor, view, paper, gable = 0 }: HomeLook) {
+export function home(kit: Kit, p: T.Object3D, color: string, x: number, z: number, { w, h, d, floors, bays, ends = bays, turn = 0, y = 0, roof = '#6a5a58', floor, view, paper, gable = 0 }: HomeLook) {
   const g = kit.group(p, x, y, z), each = h / floors, low = floor * each, high = low + each, deep = d * 0.55, side = (w - view) / 2, trim = '#fff4e2', wall = 0.03
   g.rotation.y = turn
   // The house, built around a hole.
@@ -26,7 +26,7 @@ export function home(kit: Kit, p: T.Object3D, color: string, x: number, z: numbe
     for (const s of [-1, 1]) kit.box(g, roof, Math.hypot(w / 2, gable) + 0.05, 0.035, d + 0.09, s * (w / 4 + 0.015), h + gable / 2 - 0.005, 0).rotation.z = -s * Math.atan2(gable, w / 2)
     kit.box(g, trim, 0.1, each * 0.66, 0.03, 0, 0, -d / 2); kit.box(g, '#7a3f35', 0.075, each * 0.62, 0.05, 0, 0, -d / 2)
   } else kit.box(g, trim, w + 0.05, 0.04, d + 0.05, 0, h - 0.02, 0), kit.box(g, roof, w - 0.04, 0.07, d - 0.04, 0, h + 0.02, 0)
-  const row = (len: number, off: number, across: boolean) => {
+  const row = (len: number, off: number, across: boolean, bays: number) => {
     for (let f = 0; f < floors; f++) for (let i = 0; i < bays; i++) for (const s of [-1, 1]) {
       const u = ((i + 0.5) / bays - 0.5) * len, a = Math.min(0.15, (len / bays) * 0.45), b = each * 0.46, v = (f + 0.3) * each
       if (!across && s > 0 && f === floor && Math.abs(u) < (view + a) / 2 + 0.03) continue
@@ -34,7 +34,7 @@ export function home(kit: Kit, p: T.Object3D, color: string, x: number, z: numbe
       pane(trim, 0.03, 0.025); pane(dice(u * 7 + x + s, f + z) < 0.6 ? kit.window : kit.windowOff, 0, 0.04)
     }
   }
-  row(w, d / 2, false); row(d, w / 2, true)
+  row(w, d / 2, false, bays); row(d, w / 2, true, ends)
   return { g, room: kit.group(g, 0, low + 0.01, d / 2 - wall) }
 }
 

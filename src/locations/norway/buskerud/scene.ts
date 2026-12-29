@@ -3,9 +3,10 @@ import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import { home } from '@/locations/norway/home'
 import border from './border.json'
 import place from './location'
-import { bear, berryPicker, cup, dancer, express, flyingHill, fridheim, goat, hat, hatGirl, jumper, mossTroll, plough, steamTrain, uvdal, warm, waterwheel } from './models'
+import { bear, berryPicker, dogWalker, cup, dancer, express, flyingHill, fridheim, goat, hat, hatGirl, jumper, mossTroll, plough, referee, steamTrain, uvdal, warm, waterwheel } from './models'
 import { AWAY, RIM, autumn, doll, limb, readLand, show, trail } from './parts'
 import { RIVERS } from './water'
 
@@ -13,7 +14,7 @@ import { RIVERS } from './water'
 const SITES = {
   kast: [60.79, 9.0, 1.15], hemsedal: [60.9, 8.44, 0.6], ice: [60.475, 8.3, 0.9], heat: [60.575, 9.22, 0.6], bear: [60.445, 9.76, 0.7], steam: [60.125, 9.79, 0.4], model: [60.08, 9.42, 0.8],
   blue: [59.895, 9.76, 1.35], vikersund: [59.965, 10.12, 0.9], view: [60.055, 10.36, 0.5], logs: [60.15, 10.37, 0.3], uvdal: [60.3, 8.79, 0.95], coins: [60.21, 8.98, 0.6], kongsberg: [59.66, 9.65, 0.8], drammen: [59.74, 10.2, 0.6],
-  fyrisjoen: [60.3444, 9.4634, 0.6], hogevarde: [60.2972, 9.4666, 0.12],
+  linneslia: [59.8386, 10.2616, 0.38], fyrisjoen: [60.3444, 9.4634, 0.6], hogevarde: [60.2972, 9.4666, 0.12],
 } satisfies Record<string, [number, number, number]>
 const line = (way: number[], at: (a: number, b: number) => P2) => Array.from({ length: way.length / 2 }, (_, i) => at(way[i * 2], way[i * 2 + 1]))
 
@@ -56,9 +57,10 @@ export default defineScene(place, {
     const taken: [x: number, z: number, r: number][] = Object.values(SITES).map(([a, b, r]) => [...at(a, b), r + 0.25] as [number, number, number])
     const ways = [...RIVERS.map(([, w]) => w), BERGEN, KRODER, KONGSBERG].map((w) => new T.CatmullRomCurve3(line(w, at).map(([x, z]) => V(x, 0, z))).getSpacedPoints(160)).concat([hike.getSpacedPoints(30)]).flat(), clear = (x: number, z: number, r: number) => ways.every((v) => Math.abs(v.x - x) > r || Math.abs(v.z - z) > r || Math.hypot(v.x - x, v.z - z) > r)
     const free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && land.out(x, z) < RIM.r - 0.7
+    const LIER = spot('linneslia'), LOOK = 1; taken.push([LIER.x + Math.sin(LOOK) * 0.75, LIER.z + Math.cos(LOOK) * 0.75, 0.15]) // nothing in front of the bedroom window
     const [fx, fz] = at(60.1672, 9.6316); taken.push([fx, fz, 1.5])
     const paint = ['#f4efe2', '#b5452f', '#e6c36a', '#f4efe2', '#a33c2a', '#d9b05a', '#8a4a2c']
-    for (const [lat, lon, n] of [[60.533, 8.23, 9], [60.69, 8.97, 8], [60.63, 8.58, 6], [60.565, 9.08, 6], [60.43, 9.5, 5], [60.17, 10.29, 13], [59.95, 9.96, 6], [59.88, 9.93, 5], [59.77, 9.93, 8], [59.745, 10.08, 9], [59.755, 10.25, 8], [59.71, 10.15, 7], [60.86, 8.56, 7], [60.27, 8.95, 4], [59.86, 9.49, 4], [59.49, 10.0, 4], [59.68, 9.7, 8], [59.65, 9.58, 5], [60.06, 9.56, 4], [60.24, 9.95, 3], [60.03, 10.28, 5], [60.02, 9.3, 3], [60.52, 8.02, 4], [59.61, 10.4, 5], [59.8, 10.25, 5]] as const) {
+    for (const [lat, lon, n] of [[60.533, 8.23, 9], [60.69, 8.97, 8], [60.63, 8.58, 6], [60.565, 9.08, 6], [60.43, 9.5, 5], [60.17, 10.29, 13], [59.95, 9.96, 6], [59.88, 9.93, 5], [59.77, 9.93, 8], [59.745, 10.08, 9], [59.755, 10.25, 8], [59.71, 10.15, 7], [60.86, 8.56, 7], [60.27, 8.95, 4], [59.86, 9.49, 4], [59.49, 10.0, 4], [59.68, 9.7, 8], [59.65, 9.58, 5], [60.06, 9.56, 4], [60.24, 9.95, 3], [60.03, 10.28, 5], [60.02, 9.3, 3], [60.52, 8.02, 4], [59.61, 10.4, 5], [59.8, 10.25, 5], [59.8386, 10.2616, 5]] as const) {
       const [x, z] = at(lat, lon)
       for (let i = 0, built = 0; i < 130 && built < n; i++) {
         const a = i * 2.4, d = 0.2 * Math.sqrt(i * 1.5), u = x + Math.cos(a) * d, v = z + Math.sin(a) * d
@@ -231,6 +233,34 @@ export default defineScene(place, {
       ripe.forEach((b, i) => show(b, t > PICK[i] + 0.43 ? back : 1)); show(lady.haul, t < 22.5 ? PICK.filter((s) => t > s + 0.85).length / 3 : 0)
       lady.held.visible = PICK.some((s) => t > s + 0.43 && t <= s + 0.85) || (t > 11.2 && t < 11.75)
     })
+
+    // ---------- Linneslia in Lier ----------
+    // Two referees from American football are asleep, and somebody takes the dog out. Nobody counts them. The bedroom window faces away, towards the county line.
+    {
+      const SIZE = 0.66, w = 0.72, d = 0.62, h = 0.36, plot = kit.group(root, LIER.x, LIER.y, LIER.z); plot.rotation.y = LOOK; plot.scale.setScalar(SIZE)
+      const { g, room } = home(kit, plot, '#a33c2a', 0, 0, { w, h, d, floors: 1, bays: 2, y: 0.01, floor: 0, view: 0.6, roof: '#5a4a4a', gable: 0.3, paper: kit.glow('#8f9fd0', '#cfd9e6') }); kit.box(g, '#9c5a48', 0.08, 0.2, 0.08, 0.17, 0.5, -0.12)
+      const beds = [-0.146, 0.146].map((x, i) => {
+        const bed = kit.group(room, x, 0, -0.115), wood = '#a5774a', quilt = ['#3f6fa8', '#b5483c'][i]; bed.rotation.y = i ? -Math.PI / 2 : Math.PI / 2 // foot to foot, along the window
+        kit.box(bed, wood, 0.17, 0.04, 0.29); kit.box(bed, wood, 0.17, 0.12, 0.015, 0, 0, -0.142); kit.box(bed, '#ffffff', 0.155, 0.025, 0.275, 0, 0.04, 0); kit.ball(bed, '#ffffff', 0.065, 0, 0.075, -0.1, 0.02, 0.036)
+        const man = referee(kit, bed, i ? '#23262f' : '#ffffff', i ? '#4a3428' : '#c9954a'); man.g.position.set(0, 0.088, 0.1); man.g.rotation.x = -Math.PI / 2 + 0.06; man.g.scale.setScalar(0.42)
+        const cover = kit.live(bed, 0, 0.065, 0.055); kit.ball(cover, quilt, 0.07, 0, 0.022, 0, 0.034, 0.07); kit.box(cover, quilt, 0.165, 0.03, 0.17, 0, -0.005, 0); kit.ball(cover, quilt, 0.055, 0, 0.022, 0.05, 0.05, 0.035); kit.box(cover, '#ffffff', 0.167, 0.032, 0.022, 0, -0.005, -0.08)
+        return { man, cover }
+      })
+      kit.box(room, '#7a5038', 0.09, 0.07, 0.06, 0, 0, -0.27); kit.ball(room, '#8a4a2c', 0.034, 0, 0.09, -0.27, 0.02, 0.02) // and their ball
+      kit.box(room, '#f7d21e', 0.05, 0.006, 0.04, 0.02, 0.01, -0.015).rotation.y = 0.5 // a penalty flag on the floor
+      kit.halo(room, '#b9c8ff', 0.7, 0, 0.2, -0.1, { strength: 0.22 })
+      // The front door is on the other side. It opens outwards.
+      kit.box(plot, '#2a2430', 0.09, 0.225, 0.052, 0, 0.01, -d / 2); const leaf = kit.live(plot, 0.047, 0.01, -d / 2 - 0.03); kit.box(leaf, '#7a3f35', 0.092, 0.225, 0.01, -0.046, 0, 0); kit.ball(leaf, '#e2b04a', 0.006, -0.08, 0.11, -0.008); kit.box(plot, '#b9b2a6', 0.17, 0.02, 0.1, 0, -0.01, -d / 2 - 0.05)
+      const { all, move } = dogWalker(kit, plot), WAY = new T.CatmullRomCurve3(([[0, -0.1], [0, -0.3], [0.01, -0.46], [0.2, -0.62], [0.5, -0.5], [0.62, -0.08], [0.56, 0.38], [0.28, 0.64], [-0.12, 0.7], [-0.5, 0.48], [-0.62, 0.05], [-0.5, -0.45], [-0.2, -0.62], [-0.01, -0.46], [0, -0.3], [0, -0.1]] as P2[]).map(([x, z]) => V(x, 0, z))), long = WAY.getLength()
+      const cos = Math.cos(LOOK), sin = Math.sin(LOOK), ground = (x: number, z: number) => Math.max(0, height(LIER.x + SIZE * (x * cos + z * sin), LIER.z + SIZE * (z * cos - x * sin)) - LIER.y) / SIZE, OUT = 4, SNIFF = 19, BACK = 31, PULL = 1.5
+      every((now) => {
+        // Four seconds indoors, and then the dog has to be dragged along, one pull at a time. Halfway something smells interesting, and from there it leads the way home.
+        const t = (now + 6) % 34, pulls = part(t, OUT, SNIFF) * (SNIFF - OUT) / PULL, tug = pulls % 1, step = ramp(tug, 0.4, 1), far = 0.42 * (Math.floor(pulls) + step) * PULL / (SNIFF - OUT) + 0.58 * part(t, SNIFF + 3.5, BACK), out = t > OUT && t < BACK, drag = 1 - ramp(t, SNIFF + 0.4, SNIFF + 1.4), sniff = hold(t, SNIFF + 1.3, SNIFF + 1.7, SNIFF + 3.1, SNIFF + 3.5), v = WAY.getPointAt(far), q = WAY.getTangentAt(far)
+        leaf.rotation.y = -1.9 * Math.max(hold(t, OUT - 0.6, OUT, OUT + 5.4, OUT + 6), hold(t, BACK - 2.4, BACK - 1.8, BACK, BACK + 0.6))
+        all.visible = out; all.position.set(v.x, ground(v.x, v.z), v.z); all.rotation.y = Math.atan2(q.x, q.z); move(now, far * long, t < SNIFF ? hold(tug, 0.35, 0.5, 0.9, 1) : ramp(t, SNIFF + 3.4, SNIFF + 3.8), sniff, drag, t < SNIFF ? 1 - step : 0)
+        beds.forEach(({ man, cover }, i) => { const b = Math.sin(now * 1.5 + i * 2); cover.scale.y = 1 + 0.09 * b; man.g.position.y = 0.088 + 0.002 * b; man.head.rotation.y = (i ? -0.3 : 0.3) + 0.25 * Math.sin(now * 0.21 + i * 3) })
+      })
+    }
 
     // ---------- Krøderen: villa, goats, and the railway that was left over ----------
     const lake = land.lakes[1].y, isle = kit.live(root, fx, lake, fz), villa = kit.group(isle, 0.1, 0.13, -0.12); isle.rotation.y = 0.15; fridheim(kit, villa)

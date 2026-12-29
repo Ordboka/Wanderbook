@@ -209,3 +209,38 @@ export function berryPicker(kit: Kit, p: T.Object3D) {
     },
   }
 }
+
+// ---------- a house in Lier ----------
+/** An American football referee, fast asleep: striped shirt, white trousers, cap, whistle, and closed eyes. Stands and faces +z like kit.person; lay him down. */
+export function referee(kit: Kit, p: T.Object3D, cap: string, hair: string) {
+  const m = kit.person(p, 0, 0, 0, { coat: '#ffffff', trousers: '#f4f4f2', hair }), ink = '#15171f', skin = '#f0c09a'
+  const at = (a: number, r: number, y: number): [number, number, number] => [Math.sin(a) * r, y, Math.cos(a) * r]
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; kit.rod(m.g, ink, at(a, 0.101, 0.145), at(a, 0.097, 0.23), 0.012); kit.rod(m.g, ink, at(a, 0.097, 0.23), at(a, 0.066, 0.335), 0.012) }
+  for (const [arm, s] of [[m.armL, -1], [m.armR, 1]] as const) { for (const k of [0.15, 0.5, 0.85]) kit.ball(arm, ink, 0.031, s * 0.025 * k, -0.13 * k, 0, 0.011); arm.rotation.set(-0.35, 0, -s * 0.5) } // hands on the stomach
+  for (const s of [-1, 1]) { kit.ball(m.head, skin, 0.018, s * 0.032, 0.07, 0.076); kit.rod(m.head, ink, [s * 0.018, 0.064, 0.094], [s * 0.046, 0.064, 0.087], 0.004) }
+  kit.ball(m.head, cap, 0.093, 0, 0.105, -0.012, 0.074); kit.ball(m.head, cap, 0.062, 0, 0.115, 0.075, 0.012, 0.05); for (const a of [-0.6, 0, 0.6]) kit.rod(m.head, cap === ink || cap === '#23262f' ? '#ffffff' : '#c9ccd2', [Math.sin(a) * 0.08, 0.13, Math.cos(a) * 0.08 - 0.012], [0, 0.18, -0.012], 0.004)
+  kit.rod(m.g, ink, [-0.03, 0.33, 0.07], [0, 0.26, 0.1], 0.005); kit.rod(m.g, ink, [0.03, 0.33, 0.07], [0, 0.26, 0.1], 0.005); kit.ball(m.g, '#e2b04a', 0.014, 0, 0.25, 0.108)
+  return m
+}
+/** A woman with a dog on a lead, 0.21 tall, walking towards +z. `move` takes the time, how far they have come, how briskly she walks, and how busy the dog is with a smell. With `drag` it hangs behind and digs its paws in, and `tug` is how hard she is pulling just now. */
+export function dogWalker(kit: Kit, p: T.Object3D) {
+  const all = kit.live(p), size = 0.42, inner = kit.live(all), her = kit.person(inner, 0, 0, 0, { coat: '#c2477a', trousers: '#2f3a52', hair: '#8a5a30' }); inner.scale.setScalar(size)
+  kit.ball(her.head, '#8a5a30', 0.05, 0, 0.02, -0.075, 0.1, 0.04); for (const s of [-1, 1]) kit.ball(her.head, '#8a5a30', 0.026, s * 0.076, 0.03, -0.02, 0.075, 0.035)
+  const fur = '#dfc49c', dog = kit.live(inner, -0.1, 0, 0.2), nose = kit.live(dog, 0, 0.17, 0.09), wag = kit.live(dog, 0, 0.15, -0.1)
+  kit.ball(dog, fur, 0.055, 0, 0.135, 0, 0.052, 0.115); kit.ball(dog, fur, 0.04, 0, 0.125, 0.075, 0.045, 0.042); kit.ring(dog, '#d8322c', 0.04, 0.009, 0, 0.16, 0.085).rotation.x = 0.7
+  kit.ball(nose, fur, 0.045, 0, 0.035, 0.02); kit.ball(nose, fur, 0.025, 0, 0.02, 0.06, 0.02, 0.032); kit.ball(nose, '#15171f', 0.01, 0, 0.028, 0.092); for (const s of [-1, 1]) { kit.ball(nose, fur, 0.016, s * 0.042, 0.04, 0.01, 0.034, 0.02); kit.ball(nose, '#15171f', 0.007, s * 0.02, 0.05, 0.06) }
+  kit.rod(wag, fur, [0, 0, 0], [0, 0.07, -0.05], 0.014); kit.ball(wag, fur, 0.018, 0, 0.075, -0.053)
+  const paws = [0, 1].map((i) => { const g = kit.live(dog); for (const [s, z] of [[-1, 0.07], [1, -0.07]]) { const x = (i ? -s : s) * 0.03; kit.rod(g, fur, [x, 0.12, z], [x, 0.03, z], 0.015); kit.ball(g, fur, 0.017, x, 0.017, z) } return g })
+  const lead = kit.live(inner), hand = new T.Vector3(), aim = new T.Vector3(); kit.rod(lead, '#d8322c', [0, 0, 0], [0, 0, 1], 0.007);
+  return { all, move(t: number, far: number, going: number, sniff: number, drag: number, tug: number) {
+    const beat = far * 32, pull = drag * tug, passing = Math.sin(Math.PI * drag), trot = Math.max(going * (1 - drag), passing), feet = beat * 1.5 + drag * 16
+    her.walk(beat, 0.5 * going); her.g.rotation.x = 0.1 * drag + 0.16 * pull; her.armL.rotation.set(lerp(-0.78, 0.95, drag), 0, 0); her.head.rotation.set(0.25 * sniff, -0.4 * sniff - 1.1 * pull, 0) // she looks back at it
+    // Behind her it leans back on stiff legs and shakes its head. In front it trots.
+    dog.position.set(-0.1 - 0.05 * passing - 0.015 * Math.sin(far * 6) * (1 - drag), 0.012 * Math.abs(Math.sin(feet)) * trot, lerp(0.2 + 0.03 * Math.sin(far * 4), -0.36 - 0.03 * (1 - tug), drag)); dog.rotation.set(-0.2 * drag - 0.08 * pull, -0.5 * sniff + 0.1 * pull * Math.sin(t * 9), 0)
+    paws.forEach((g, i) => { g.position.z = (i ? -1 : 1) * 0.028 * Math.sin(feet) * trot + 0.03 * drag }); wag.rotation.set(-1.7 * drag, 0, 0.6 * Math.sin(t * (9 + 5 * sniff)) * (1 - drag))
+    nose.rotation.set(sniff * (1 + 0.12 * Math.sin(t * 14)) + 0.15 * drag, 0.35 * pull * Math.sin(t * 11), 0); nose.position.y = 0.17 - 0.07 * sniff
+    // The lead goes from her hand to the collar, wherever they are.
+    for (const o of [her.armL, her.g, dog]) o.updateMatrix(); hand.set(-0.028, -0.145, 0).applyMatrix4(her.armL.matrix).applyMatrix4(her.g.matrix); aim.set(0, 0.17, 0.08).applyMatrix4(dog.matrix)
+    lead.position.copy(hand); lead.scale.z = aim.distanceTo(hand); lead.rotation.set(-Math.asin((aim.y - hand.y) / lead.scale.z), Math.atan2(aim.x - hand.x, aim.z - hand.z), 0, 'YXZ')
+  } }
+}

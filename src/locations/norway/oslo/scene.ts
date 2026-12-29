@@ -5,6 +5,7 @@ import { dashes } from '@/engine/border'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
 import { fade } from '@/engine/border'
+import { home as seeThrough } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import { RIM, readEdge } from './edge'
 import place from './location'
@@ -195,6 +196,36 @@ export default defineScene(place, {
       }
       bush(g, 0.05, 0, 0.75, 0.02)
     }
+    /** The block across the path from Ullevål stadion. It has a flat in the basement, with a window in a pit in the lawn, and somebody down there is hoovering. Nobody counts him. */
+    const basementBlock = (x: number, z: number, w: number, d: number, h: number, turn: number, n: number, colors: string[]) => {
+      const g = kit.group(root, x, G, z), deep = 0.46, W = 0.7, rest = w - W, lawn = '#a9bd86', stone = '#b9b2a6'
+      g.rotation.y = turn; take(x - w / 2 - 0.35, z, 0.75)
+      kit.box(g, lawn, rest - 0.1, 0.035, d - 0.1, W / 2); bush(g, 0.15, 0, 0.6, 0.02)
+      for (const s of [-1, 1]) for (const k of [0, 1]) quiet(g, -w / 2 + W + rest * (0.25 + 0.5 * k), 0, s * (d - deep) * 0.5, rest / 2, h * (0.86 + 0.3 * dice(n, k + s * 3)), deep, 0, n * 7 + k + s * 3, colors)
+      quiet(g, (w - deep) / 2, 0, 0, d - deep * 2, h, deep, Math.PI / 2, n * 7 + 6, colors)
+      const { g: house, room } = seeThrough(kit, g, '#edcf94', -(w - W) / 2, 0, { w: d, h: 0.9, d: W, floors: 3, bays: 4, ends: 2, turn: -Math.PI / 2, floor: 0, view: 0.8, roof: '#8a5648', paper: kit.glow('#e8bf86', '#eadcc0') })
+      // The lawn is higher than his floor, and the pit in front of the window has walls of stone.
+      const bank = kit.group(house, 0, 0, W / 2), TOP = 0.15, PIT = 0.27; bank.rotation.y = -Math.PI / 2
+      for (const s of [-1, 1]) { kit.cut(bank, lawn, [[0, 0], [0.44, 0], [0.35, TOP], [0, TOP]], d / 2 - 0.44, 0, 0, s * (d / 4 + 0.22)); kit.box(bank, stone, PIT + 0.03, TOP + 0.015, 0.03, PIT / 2, 0, s * 0.435); kit.cut(bank, stone, [[0, 0], [0.45, 0], [0.36, TOP + 0.012], [0, TOP + 0.012]], 0.03, 0, 0, s * (d / 2 - 0.01)) }
+      kit.cut(bank, lawn, [[PIT, 0], [0.44, 0], [0.35, TOP], [PIT, TOP]], 0.88); kit.box(bank, stone, 0.03, TOP + 0.015, 0.9, PIT + 0.005, 0, 0); kit.box(bank, '#cfc8bb', PIT, 0.03, 0.86, PIT / 2, 0, 0)
+      // An armchair, a lamp, a picture and a rug, on a floor that lies clear of the ground of the town.
+      room.position.y += 0.022; kit.box(room, '#b98a5a', 0.79, 0.02, 0.35, 0, -0.02, -0.178)
+      const chair = kit.group(room, 0.32, 0, -0.28); chair.rotation.y = -0.5; kit.box(chair, '#2f6b6f', 0.11, 0.045, 0.1); kit.box(chair, '#285c60', 0.12, 0.11, 0.03, 0, 0, -0.05); for (const s of [-1, 1]) kit.box(chair, '#285c60', 0.022, 0.07, 0.1, s * 0.055, 0, 0)
+      kit.rod(room, '#33394a', [-0.36, 0, -0.32], [-0.36, 0.17, -0.32], 0.005); kit.cone(room, kit.glow('#ffd58a', '#fff3d6'), 0.035, 0.045, -0.36, 0.16, -0.32, 12); kit.halo(room, '#ffd9a0', 0.8, -0.2, 0.15, -0.1, { strength: 0.3 })
+      kit.box(room, '#7a5038', 0.15, 0.1, 0.008, -0.08, 0.115, -0.35); kit.box(room, '#8fc0d8', 0.13, 0.08, 0.01, -0.08, 0.125, -0.349); kit.cut(room, '#4f7f5a', [[-0.06, 0], [0.06, 0], [0.02, 0.05], [-0.01, 0.025], [-0.03, 0.04]], 0.012, -0.08, 0.125, -0.348)
+      kit.box(room, '#b5483c', 0.6, 0.006, 0.17, -0.04, 0.008, -0.11); kit.box(room, '#ecd9b0', 0.55, 0.008, 0.125, -0.04, 0.008, -0.11); kit.box(room, '#b5483c', 0.52, 0.01, 0.1, -0.04, 0.008, -0.11)
+      // He and the vacuum cleaner turn round together: the red one rolls behind him, and the nozzle goes first.
+      const crew = kit.live(room, 0, 0.018, 0), man = kit.person(crew, 0, 0, 0, { coat: '#4f7fb0', trousers: '#3a3f4c', hair: '#5a3a26', size: 0.35 }), tool = kit.live(crew), pot = kit.live(crew, 0.02, 0, -0.125), black = '#23262f', steel = '#c3cfd7'
+      kit.ball(pot, '#d8322c', 0.04, 0, 0.038, 0, 0.034, 0.05); kit.disk(pot, black, 0.03, 0.01, 0, 0.066, 0, 0.026, 14); for (const s of [-1, 1]) kit.disk(pot, black, 0.021, 0.012, s * 0.038 + 0.006, 0.021, -0.012, 0.021, 12).rotation.z = Math.PI / 2
+      kit.rod(tool, steel, [0.03, 0.095, 0.035], [0.012, 0.014, 0.135], 0.0055); kit.box(tool, black, 0.085, 0.013, 0.028, 0.012, 0, 0.14)
+      kit.tube(tool, black, [[0.03, 0.095, 0.035], [0.055, 0.125, 0], [0.07, 0.08, -0.05], [0.045, 0.055, -0.09], [0.02, 0.05, -0.115]], 0.0075)
+      every((t) => {
+        // Across the rug in short strokes, round, and back again.
+        const u = t % 16, back = u >= 8, v = u % 8, go = ramp(v, 0, 6.4), turning = ramp(v, 6.6, 7.8), spin = hold(v, 6.5, 6.8, 7.6, 7.9), stroke = Math.sin(t * 4.2) * (1 - spin)
+        crew.position.x = lerp(-0.2, 0.08, back ? 1 - go : go); crew.position.z = -0.06 - 0.11 * hold(v, 6, 6.7, 7.4, 7.95); crew.rotation.y = Math.PI / 2 + Math.PI * (turning + (back ? 1 : 0)) // by way of the back wall, never out of the window
+        tool.position.z = 0.018 * stroke - 0.02 * spin; man.walk(t * 5, 0.22 + 0.15 * spin); man.armR.rotation.set(-0.95 - 0.16 * stroke, 0, 0.2); man.armL.rotation.set(-0.85 - 0.16 * stroke, 0, 0.45); man.head.rotation.set(0.28, 0.15 * Math.sin(t * 0.9), 0); man.g.rotation.x = 0.05 + 0.04 * stroke
+      })
+    }
     /** A rectangle as a row of circles, for keeping things apart. */
     const spots = (x: number, z: number, w: number, d: number, turn: number) => { const n = Math.ceil(w / d), r = d / 2; return Array.from({ length: n }, (_, i): [number, number, number] => { const a = n > 1 ? lerp(-w / 2 + r, w / 2 - r, i / (n - 1)) : 0; return [x + a * Math.cos(turn), z - a * Math.sin(turn), r] }) }
     /** Is there room for a rectangle here, clear of roads, water, sights and what is there already? */
@@ -266,7 +297,7 @@ export default defineScene(place, {
     // The old town: whole blocks where there is room, single houses in the corners that are left.
     // Sagene and Torshov: brick blocks around green yards, on both sides of the river and the tram.
     for (const [zone, turn] of [[[[10.9, -10.6], [13.9, -10.6], [13.9, -13.4], [12, -15.8], [11.2, -15.8]], -0.3], [[[4.6, -12.8], [9.6, -11.6], [9.8, -16.7], [4.6, -17]], -0.15], [[[-0.7, -14.2], [4.7, -13], [4.7, -17], [-0.7, -16.9]], 0.05]] as [P2[], number][]) {
-      fill(zone, [1.75, 1.6], 0.26, turn, (x, z, n) => yardBlock(x, z, 1.75, 1.6, 0.6, turn, n, x > 5 ? BRICK : WARM), 0.2)
+      fill(zone, [1.75, 1.6], 0.26, turn, (x, z, n) => (Math.hypot(x - 0.8, z + 16) < 0.5 ? basementBlock : yardBlock)(x, z, 1.75, 1.6, 0.6, turn, n, x > 5 ? BRICK : WARM), 0.2)
       fill(zone, [0.8, 0.66], 0.24, turn, (x, z, n) => quiet(root, x, G, z, 0.8, 0.5 + 0.2 * dice(n, 9), 0.66, turn, n, paints(x, z)), 0.3)
     }
     fill(town, [1.95, 1.75], 0.42, tilt, (x, z, n) => yardBlock(x, z, 1.95, 1.75, 0.62, tilt, n, paints(x, z)))
