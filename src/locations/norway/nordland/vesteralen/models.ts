@@ -3,15 +3,19 @@ import * as T from 'three'
 import { TAU, dice, lerp } from '@/engine/ease'
 import type { Kit, P3, Paint } from '@/engine/kit'
 
-/** A sperm whale, 2.3 long, points along +x with its square head. Its middle is at 0. */
+/** Cuts through a sperm whale from nose to tail: where, how far down and up, how wide, and how square. A third of it is head. */
+const WHALE = [[1.12, -0.1, 0.17, 0.13, 3], [1.15, -0.14, 0.23, 0.17, 3], [1.1, -0.17, 0.27, 0.2, 3.4], [0.8, -0.19, 0.3, 0.22, 3.4], [0.45, -0.23, 0.29, 0.25, 2.7], [0.15, -0.27, 0.28, 0.27, 2.2], [-0.2, -0.25, 0.27, 0.24, 2], [-0.42, -0.2, 0.28, 0.19, 1.8], [-0.5, -0.17, 0.24, 0.17, 1.8], [-0.62, -0.12, 0.235, 0.13, 1.8], [-0.68, -0.09, 0.205, 0.115, 1.8], [-0.78, -0.04, 0.2, 0.085, 1.8], [-0.84, -0.01, 0.175, 0.07, 1.8], [-1.02, 0.05, 0.15, 0.045, 1.8]] as const
+/** A sperm whale, 2.3 long, points along +x with its square head. Its middle is at 0, the tail a little higher. */
 export function spermWhale(kit: Kit, p: T.Object3D) {
-  const g = kit.live(p), skin = '#5b6470', body = kit.lathe(g, skin, [[0, 0], [0.17, 0.01], [0.27, 0.07], [0.3, 0.3], [0.31, 0.75], [0.29, 1.05], [0.21, 1.5], [0.11, 1.9], [0.055, 2.15], [0, 2.2]], 0, 0, 0, 18)
-  body.rotation.z = Math.PI / 2; body.position.x = 1.15; body.scale.set(1, 1, 0.86)
-  const jaw = kit.ball(g, '#8b949d', 0.4, 0.62, -0.25, 0, 0.07, 0.09); jaw.rotation.z = 0.05
-  for (const s of [-1, 1]) { kit.ball(g, '#1f232b', 0.024, 0.42, -0.1, s * 0.255); const f = kit.ball(g, '#4d5661', 0.17, 0.2, -0.24, s * 0.26, 0.03, 0.09); f.rotation.set(s * 0.5, s * 0.5, 0) }
-  for (const [x, r] of [[-0.42, 0.1], [-0.62, 0.06], [-0.76, 0.045]]) kit.ball(g, skin, r, x, 0.2 - (-0.42 - x) * 0.18, 0, r * 0.8, 0.05)
-  for (let i = 0; i < 9; i++) kit.tube(g, '#4d5661', [[-0.1 - i * 0.07, 0.1, 0.235 - i * 0.012], [-0.14 - i * 0.07, 0, 0.268 - i * 0.014], [-0.17 - i * 0.07, -0.1, 0.24 - i * 0.012]], 0.009)
-  const tail = kit.live(g, -0.98, 0, 0); fluke(kit, tail, 0.85, skin)
+  const g = kit.live(p), skin = '#5b6470', m = 20, pos: number[] = [], col: number[] = [], c = new T.Color()
+  const at = (i: number, j: number): P3 => { const [x, low, high, wide, square] = WHALE[i], a = (j / m) * TAU, u = Math.cos(a), v = Math.sin(a), k = (Math.abs(u) ** square + Math.abs(v) ** square) ** (-1 / square); return [x, (low + high) / 2 + (v * k * (high - low)) / 2, u * k * wide] }
+  for (let i = 0; i + 1 < WHALE.length; i++) for (let j = 0; j < m; j++) { c.set(Math.sin(((j + 0.5) / m) * TAU) < -0.45 ? '#79838e' : dice(i, j) > 0.5 ? '#5b6470' : '#56606c'); for (const [a, b] of [[0, 0], [0, 1], [1, 0], [0, 1], [1, 1], [1, 0]]) { pos.push(...at(i + a, j + b)); col.push(c.r, c.g, c.b) } }
+  for (let j = 0; j < m; j++) { c.set('#66707b'); for (const q of [[1.12, 0.03, 0] as P3, at(0, j + 1), at(0, j)]) { pos.push(...q); col.push(c.r, c.g, c.b) } }
+  kit.mesh(g, kit.colored(pos, col), '#ffffff')
+  const jaw = kit.cut(g, '#aab2b8', [[0.28, -0.2], [0.88, -0.2], [0.9, -0.225], [0.86, -0.24], [0.28, -0.29]], 0.09); jaw.rotation.z = -0.02
+  for (const s of [-1, 1]) { kit.ball(g, '#1f232b', 0.024, 0.36, -0.12, s * 0.25); const f = kit.ball(g, '#4d5661', 0.17, 0.12, -0.22, s * 0.28, 0.03, 0.09); f.rotation.set(s * 0.5, s * 0.5, 0) }
+  const hole = kit.ball(g, '#2f353e', 0.035, 1.06, 0.265, 0.07, 0.012, 0.018); hole.rotation.y = 0.5
+  const tail = kit.live(g, -0.98, 0.1, 0); fluke(kit, tail, 0.85, skin)
   return Object.assign(g, { tail })
 }
 /** The tail of a whale, lies flat and points along -x, `wide` from tip to tip. */
@@ -67,7 +71,7 @@ export function seaDragon(kit: Kit, p: T.Object3D) {
   const flesh = kit.mesh(live, new T.SphereGeometry(1, 18, 12).scale(0.62, 0.21, 0.19), hide, -0.02, 0, 0); flesh.renderOrder = 2; kit.cone(live, hide, 0.075, 0.5, 0.5, 0.01, 0, 9).rotation.z = -Math.PI / 2; kit.cut(live, hide, [[-0.05, 0.17], [-0.22, 0.38], [-0.3, 0.16]], 0.03); kit.cut(live, hide, [[-0.55, 0.03], [-0.95, 0.27], [-0.82, -0.04], [-0.95, -0.34], [-0.55, -0.08]], 0.04)
   return { g, bones, live }
 }
-/** A puffin, 0.27 tall, faces +x. */
+/** A puffin, 0.27 tall, faces +x. `flap(1.35)` folds the wings along the body. */
 export function puffin(kit: Kit, p: T.Object3D, size = 1) {
   const g = kit.live(p); g.scale.setScalar(size)
   kit.ball(g, '#22242e', 0.07, 0, 0.1, 0, 0.095, 0.065); kit.ball(g, '#ffffff', 0.055, 0.03, 0.09, 0, 0.08, 0.052); kit.ball(g, '#22242e', 0.05, 0.01, 0.21, 0); kit.ball(g, '#f4f4f0', 0.04, 0.026, 0.21, 0, 0.037, 0.045); kit.cone(g, '#ff7a2e', 0.03, 0.08, 0.05, 0.205, 0, 7).rotation.z = -Math.PI / 2

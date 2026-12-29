@@ -7,20 +7,21 @@ import { limb } from '../../more-romsdal/parts'
 /** Segla: from the village a long slope, towards the fjord a wall. `slope(k)` is the way up, from 0 at the foot to 1 at the top. */
 export function sail(kit: Kit, p: T.Object3D) {
   const N = 11, top = 2.55, W = 2.1, pos: number[] = [], col: number[] = [], c = new T.Color()
-  const rise = (k: number) => top * (0.2 * k + 0.8 * k ** 1.75), deep = (k: number) => lerp(0.72, 0.05, k ** 0.8)
-  const v = (i: number, j: number): [number, number, number] => { // j: 0 front foot, 1 front shoulder, 2 ridge, 3 back shoulder, 4 back foot
-    const k = i / N, x = -W * (1 - k), h = rise(k), d = deep(k), s = [1, 0.5, 0, -0.5, -1][j], rough = j === 2 ? 0 : 0.14 * (dice(i, j) - 0.5)
-    return [x + rough * 0.6, h * [0, 0.62, 1, 0.62, 0][j] + (j % 4 ? rough : 0) - (j % 4 ? 0 : 0.35), s * d * (j % 4 ? 1 : 1.25) + (j === 2 ? 0 : rough)]
+  // Across the mountain, from the front foot over the ridge to the back foot: how far to the side, and how much of the height.
+  const over = [[1.2, 0], [0.86, 0.2], [0.6, 0.48], [0.3, 0.78], [0, 1], [-0.3, 0.78], [-0.6, 0.48], [-0.86, 0.2], [-1.2, 0]]
+  const rise = (k: number) => top * (0.2 * k + 0.8 * k ** 1.75), deep = (k: number) => lerp(0.7, 0.62, k)
+  const v = (i: number, j: number): number[] => {
+    const k = i / N, foot = j % 8 === 0, r = foot || j === 4 || i === N ? 0 : 0.13 * (dice(i, j) - 0.5)
+    return [-W * (1 - k) + r * 0.6, foot ? -0.35 : rise(k) * over[j][1] + r, over[j][0] * deep(k) + r]
   }
-  const tri = (a: number[], b: number[], d: number[], color: string, seed: number) => { c.set(color).multiplyScalar(0.9 + 0.2 * dice(seed, a[1])); for (const q of [a, b, d]) { pos.push(...q); col.push(c.r, c.g, c.b) } }
-  for (let i = 0; i < N; i++) for (let j = 0; j < 4; j++) {
-    const k = i / N, tone = j === 0 || j === 3 ? (k < 0.3 ? '#6d9a52' : i % 3 ? '#727a82' : '#666e77') : k < 0.42 ? '#7fae5a' : k < 0.65 ? '#8aa460' : k < 0.85 ? '#8b9188' : '#9aa1a6'
+  const tri = (a: number[], b: number[], d: number[], color: string, seed: number) => { c.set(color).multiplyScalar(0.9 + 0.2 * dice(seed, a[1])); for (const q of [a, b, d, a, d, b]) { pos.push(...q); col.push(c.r, c.g, c.b) } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < 8; j++) {
+    const k = i / N, side = Math.abs(j - 3.5), grass = side < 1 ? 0.9 : side < 2 ? 0.62 : side < 3 ? 0.4 : 0.3, tone = k < grass * 0.45 ? '#7fae5a' : k < grass * 0.75 ? '#8aa460' : k < grass ? '#8f9474' : (i + j) % 3 ? '#727a82' : '#828a91'
     tri(v(i, j), v(i + 1, j), v(i, j + 1), tone, i); tri(v(i + 1, j), v(i + 1, j + 1), v(i, j + 1), tone, i + 40)
   }
-  // The wall. It leans out a little at the top, which is what makes people so quiet up there.
-  const M = 7, wall = (a: number, b: number): [number, number, number] => { const h = (a / M) * top, w = lerp(0.95, 0.05, (a / M) ** 1.25) * 0.78; return [0.34 * (1 - a / M) ** 2.2 + (a && a < M ? 0.13 * (dice(a, b) - 0.5) : 0), h - (a ? 0 : 0.35), (b / 2 - 1) * -w] }
-  for (let a = 0; a < M; a++) for (let b = 0; b < 4; b++) { const tone = ['#59616b', '#6b737c', '#7c848b', '#646c76'][(a + b * 3) % 4]; tri(wall(a, b), wall(a, b + 1), wall(a + 1, b), tone, a * 9 + b); tri(wall(a, b + 1), wall(a + 1, b + 1), wall(a + 1, b), tone, a * 9 + b + 50) }
-  const flip = [...pos], fcol = [...col]; for (let i = 0; i < flip.length; i += 9) for (const o of [0, 6, 3]) { pos.push(flip[i + o], flip[i + o + 1], flip[i + o + 2]); col.push(fcol[i], fcol[i + 1], fcol[i + 2]) }
+  // The wall, sewn to the edge of the slope. It bulges at the foot and is sheer at the top, which is what makes people so quiet up there.
+  const M = 4, wall = (r: number, q: number): number[] => { const a = v(N, r), b = v(N, 8 - r), h = over[r][1], k = q / M; return [q % M ? (0.34 * (1 - h) ** 2 + (r && r < 4 ? 0.12 * (dice(r, q) - 0.4) : 0)) * Math.sin(k * Math.PI) : a[0], a[1], lerp(a[2], b[2], k)] }
+  for (let r = 0; r < 4; r++) for (let q = 0; q < M; q++) { const tone = ['#59616b', '#6b737c', '#7c848b', '#646c76'][(r + q * 3) % 4]; tri(wall(r, q), wall(r, q + 1), wall(r + 1, q), tone, r * 9 + q); if (r < 3) tri(wall(r, q + 1), wall(r + 1, q + 1), wall(r + 1, q), tone, r * 9 + q + 50) }
   kit.mesh(p, kit.colored(pos, col), '#ffffff')
   return { top, slope: (k: number): [number, number, number] => [-W * (1 - k), rise(k) + 0.01, 0] }
 }
@@ -29,7 +30,7 @@ export function sail(kit: Kit, p: T.Object3D) {
 export function tooth(r: number, h: number, seed: number) {
   const n = 7, pos: number[] = [], col: number[] = [], c = new T.Color(), at = [[1.12, -0.3], [0.8, 0.3], [0.42, 0.68], [0.17, 0.88], [0, 1]]
   const q = (i: number, j: number) => { const a = ((j % n) / n) * TAU + seed, k = i && i < 4 ? 0.75 + 0.5 * dice(i + seed, j % n) : 1; return [Math.cos(a) * at[i][0] * r * k * 0.8 + 0.12 * at[i][1] * h * 0.4, at[i][1] * h, Math.sin(a) * at[i][0] * r * k * 1.1] }
-  for (let i = 0; i < 4; i++) for (let j = 0; j < n; j++) for (const t of [[q(i, j), q(i + 1, j), q(i, j + 1)], [q(i, j + 1), q(i + 1, j), q(i + 1, j + 1)]]) { c.set(['#5f7a4d', '#6d757e', '#7f878f', '#8d959c'][i]).multiplyScalar(0.84 + 0.3 * dice(j + i * 3, seed)); for (const v of t) { pos.push(...v); col.push(c.r, c.g, c.b) } }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < n; j++) for (const t of [[q(i, j), q(i + 1, j), q(i, j + 1)], [q(i, j + 1), q(i + 1, j), q(i + 1, j + 1)]]) { c.set(['#666e70', '#6d757e', '#7f878f', '#8d959c'][i]).multiplyScalar(0.84 + 0.3 * dice(j + i * 3, seed)); for (const v of t) { pos.push(...v); col.push(c.r, c.g, c.b) } }
   return [pos, col] as const
 }
 
@@ -45,8 +46,11 @@ export function troll(kit: Kit, p: T.Object3D, { wife = false, skin = '#b98d68',
   return { g, head, arms }
 }
 
-/** A house on Husøy. */
-export function hut(kit: Kit, p: T.Object3D, color: string, x: number, z: number, y: number, turn: number, s = 1) { return kit.house(p, color, x, z, { w: 0.26 * s, d: 0.32 * s, h: 0.24 * s, y, turn, chimney: dice(x, z) > 0.4, roof: ['#5a4a4a', '#6a5550', '#4f5966', '#8a4c3a'][Math.floor(dice(z, x) * 4)] }) }
+/** A small house with thin eaves, level on a foundation of stone. */
+export function hut(kit: Kit, p: T.Object3D, color: string, x: number, z: number, y: number, turn: number, s = 1) {
+  const g = kit.house(p, color, x, z, { w: 0.84, d: 1.03, h: 0.77, y, turn, chimney: dice(x, z) > 0.4, roof: ['#5a4a4a', '#6a5550', '#4f5966', '#8a4c3a'][Math.floor(dice(z, x) * 4)] })
+  kit.box(g, '#8f8c86', 0.88, 0.8, 1.07, 0, -0.8, 0); g.scale.setScalar(0.31 * s); return g
+}
 
 /** A halibut, 1 long, flat, with both eyes on top. Swims along +x. */
 export function halibut(kit: Kit, p: T.Object3D) {
@@ -84,7 +88,7 @@ export function pine(kit: Kit, p: T.Object3D, x: number, z: number, h: number, y
 }
 
 /** An elk with antlers like shovels. Its parts come from `beast`. */
-export function antlers(kit: Kit, head: T.Object3D) { for (const s of [-1, 1]) { kit.ball(head, '#c9b48a', 0.14, 0.1, 0.42, s * 0.2, 0.035, 0.1); for (let i = 0; i < 4; i++) kit.cone(head, '#c9b48a', 0.022, 0.1, 0.02 + i * 0.055, 0.43, s * (0.27 - Math.abs(i - 1.5) * 0.02), 5) } kit.ball(head, '#4a352a', 0.055, 0.33, 0.24, 0, 0.06, 0.055); kit.ball(head, '#4a352a', 0.03, 0.2, 0.08, 0, 0.08, 0.025) }
+export function antlers(kit: Kit, head: T.Object3D) { for (const s of [-1, 1]) { kit.rod(head, '#c9b48a', [0.19, 0.31, s * 0.03], [0.12, 0.41, s * 0.14], 0.018); kit.ball(head, '#c9b48a', 0.13, 0.1, 0.42, s * 0.2, 0.028, 0.09); for (let i = 0; i < 4; i++) kit.cone(head, '#c9b48a', 0.02, 0.09, 0.02 + i * 0.055, 0.43, s * (0.27 - Math.abs(i - 1.5) * 0.02), 5) } kit.ball(head, '#4a352a', 0.055, 0.33, 0.24, 0, 0.06, 0.055); kit.ball(head, '#4a352a', 0.03, 0.2, 0.08, 0, 0.08, 0.025) }
 
 /** Two arms that swing apart, for people who are amazed. */
 export const pair = (kit: Kit, d: T.Object3D, coat: string) => [-1, 1].map((s) => limb(kit, d, coat, s))

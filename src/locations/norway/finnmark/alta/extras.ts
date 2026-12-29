@@ -8,7 +8,7 @@ type Cue = [number, () => void]
 const TINY = 0.001
 
 /** The winter market, the slate quarry and the battleship. */
-export function extras({ kit, root, sound, sparks, secret, act, sight, height, show, spots }: Stage) {
+export function extras({ kit, root, sound, sparks, secret, act, sight, height, show, spots, past }: Stage) {
   // ---------- the market in Bossekop ----------
   {
     const [X, Z] = spots.market, y0 = height(X, Z), square = kit.live(root, X, y0, Z), y = (x: number, z: number) => Math.max(0, height(X + x, Z + z) - y0) + 0.035
@@ -20,7 +20,7 @@ export function extras({ kit, root, sound, sparks, secret, act, sight, height, s
       for (let i = 0; i < 5; i++) { const b = kit.box(s, i % 2 ? '#f6f1e4' : c, 0.094, 0.018, 0.34, -0.188 + i * 0.094, 0.42, 0.03); b.rotation.x = 0.35 }
       for (let i = 0; i < 4; i++) kit.ball(s, ['#d9b05a', '#8a5a3a', '#f0ede6', '#b5492f'][i], 0.035, -0.14 + i * 0.09, 0.155, 0.06)
     }
-    const sleigh = kit.group(square, -0.62, y(-0.62, 0.22), 0.22), deer = stiff(reindeer(kit, square, -0.3, y(-0.3, 0.42), 0.42, { size: 0.62, coat: '#c9b49a' })); sleigh.rotation.y = -0.5; kit.area(sleigh, '#8a5a34', [[-0.22, -0.07], [0.18, -0.06], [0.26, 0], [0.18, 0.06], [-0.22, 0.07]], { h: 0.08 }); kit.box(sleigh, '#b9a184', 0.24, 0.06, 0.1, -0.06, 0.07, 0); deer.rotation.y = -0.5
+    const sleigh = kit.group(square, -0.6, y(-0.6, 0.41), 0.41), deer = stiff(reindeer(kit, square, -0.24, y(-0.24, 0.61), 0.61, { size: 0.62, coat: '#c9b49a' })); sleigh.rotation.y = -0.5; kit.area(sleigh, '#8a5a34', [[-0.22, -0.07], [0.18, -0.06], [0.26, 0], [0.18, 0.06], [-0.22, 0.07]], { h: 0.08 }); kit.box(sleigh, '#b9a184', 0.24, 0.06, 0.1, -0.06, 0.07, 0); deer.rotation.y = -0.5; for (const s of [-1, 1]) kit.rod(sleigh, '#5a3a28', [0.18, 0.07, s * 0.05], [0.5, 0.12, s * 0.045], 0.007)
     // A herder from the plateau, a Kven farmer, a merchant from the south, a fisherman from the coast.
     const who = [['#2f5f9a', '#c8372d', 0.1], ['#6b5a48', '#8a4a3a', 1], ['#2b2b33', '', 2], ['#e0a53a', '#4f7fa8', 3]] as const, ring = who.map((_, i) => { const a = i * TAU / 4 + 0.5; return new T.Vector3(Math.sin(a) * 0.3, 0, Math.cos(a) * 0.3 + 0.12) })
     const folk = who.map(([coat, hat], i) => { const p = kit.person(square, ring[i].x, y(ring[i].x, ring[i].z), ring[i].z, { coat, hat: hat || undefined, size: 0.66, turn: i * TAU / 4 + 0.5 + Math.PI }); if (i === 0) { kit.box(p.g, '#c8372d', 0.2, 0.022, 0.2, 0, 0.16, 0); kit.box(p.g, '#e8c34a', 0.19, 0.012, 0.19, 0, 0.19, 0) } if (!hat) { kit.disk(p.head, '#1f1f26', 0.11, 0.014, 0, 0.12, 0); kit.disk(p.head, '#1f1f26', 0.072, 0.12, 0, 0.12, 0) } return p })
@@ -76,10 +76,10 @@ export function extras({ kit, root, sound, sparks, secret, act, sight, height, s
 
   // ---------- Tirpitz in Kåfjord ----------
   {
-    const [X, Z] = spots.tirpitz, [mx, mz] = spots.warmuseum, BERTH = 0.35, fjord = kit.live(root, X, 0, Z), y = height(mx, mz) - 0.02
+    const [X, Z] = spots.tirpitz, [mx, mz] = spots.warmuseum, BERTH = 0.15, fjord = kit.live(root, X, 0, Z), y = height(mx, mz) - 0.02
     // The museum: a timber house with an anchor in front.
     const house = kit.house(root, '#b8894f', mx, mz, { w: 0.42, d: 0.66, h: 0.32, y, roof: '#4c4f56', turn: 0.4 }); house.scale.setScalar(0.9); sight('tirpitz', house)
-    { const a = kit.group(root, mx + 0.42, height(mx + 0.42, mz + 0.25), mz + 0.25); kit.rod(a, '#3b4149', [0, 0.03, 0], [0, 0.26, 0], 0.018); kit.rod(a, '#3b4149', [-0.09, 0.22, 0], [0.09, 0.22, 0], 0.014); const c = kit.mesh(a, new T.TorusGeometry(0.1, 0.02, 6, 14, Math.PI), '#3b4149', 0, 0.13, 0); c.rotation.z = Math.PI; kit.ring(a, '#3b4149', 0.03, 0.01, 0, 0.29, 0) }
+    { const a = kit.group(root, mx - 0.34, height(mx - 0.34, mz + 0.28), mz + 0.28); kit.rod(a, '#3b4149', [0, 0.03, 0], [0, 0.26, 0], 0.018); kit.rod(a, '#3b4149', [-0.09, 0.22, 0], [0.09, 0.22, 0], 0.014); const c = kit.mesh(a, new T.TorusGeometry(0.1, 0.02, 6, 14, Math.PI), '#3b4149', 0, 0.13, 0); c.rotation.z = Math.PI; kit.ring(a, '#3b4149', 0.03, 0.01, 0, 0.29, 0) }
     const ship = kit.live(fjord), hull = kit.live(ship), steel = '#7f8a94', dark = '#5b656f'; ship.rotation.y = BERTH
     const deckLine: [number, number][] = [[-0.72, -0.1], [-0.3, -0.14], [0.3, -0.13], [0.82, 0], [0.3, 0.13], [-0.3, 0.14], [-0.72, 0.1]]
     kit.area(hull, dark, deckLine, { h: 0.17, y: -0.05 }); kit.area(hull, '#a8977a', deckLine.map(([a, b]) => [a * 0.96, b * 0.86]), { h: 0.012, y: 0.12 })
@@ -93,11 +93,13 @@ export function extras({ kit, root, sound, sparks, secret, act, sight, height, s
     act('tirpitz', fjord, {
       seconds: 11, solo: true, // the war
       cues: [[0.3, () => sound.note(33, { voice: 'organ', dur: 3, vol: 0.14 })], ...[1.4, 2.6, 3.8].map((a): Cue => [a, () => { sound.note(86, { voice: 'glass', vol: 0.13, dur: 0.9 }); sound.note(86, { voice: 'glass', vol: 0.05, dur: 0.9, delay: 0.3 }) }]), [5, () => sound.tune('45:1 45:1 45:1 45:1', { bpm: 150, voice: 'wood', vol: 0.12 })], [6.7, () => { sound.note(28, { voice: 'wood', vol: 0.4, dur: 1.2 }); sound.hiss({ from: 260, to: 80, dur: 1.6, vol: 0.3 }); sparks.burst([X, 0.1, Z], { n: 60, colors: ['#ffffff', '#c9e2ea', '#8fb6c4'], up: 2.4, speed: 1.1, gravity: 5, size: 0.05, spread: 0.5 }) }], [8.4, () => sound.tune('57:1 60:1 64:2', { bpm: 110, voice: 'organ', vol: 0.08 })]],
-      play(t) {
+      idle() { past.forEach((f) => f(false)) },
+      play(t, dt) {
+        if (dt) past.forEach((f) => f(t > 0 && t < 10.9))
         const here = hold(t, 0.1, 1.1, 10, 10.8), hit = Math.max(0, t - 6.7); ship.visible = net.visible = here > 0.01; ship.scale.setScalar(Math.max(TINY, here)); net.scale.setScalar(Math.max(TINY, here))
         hull.position.y = 0.012 * Math.sin(t * 1.6) + 0.17 * hop(t, 6.7, 7.4); hull.rotation.x = 0.16 * ramp(hit, 0.5, 1.4) + 0.05 * boing(t, 6.7, 14, 2); hull.rotation.z = 0.05 * boing(t, 6.7, 11, 2)
         // Two of the small boats get under the net. The four charges go off after the crews have been taken on board.
-        subs.forEach(({ g, s }, i) => { const k = part(t, 0.6 + i * 0.5, 5.2 + i * 0.3), u = lerp(-2.1, -0.1 + i * 0.3, k), v = s * lerp(0.5, 0.1, ramp(k, 0.2, 0.9)), deep = -0.02 - 0.1 * ramp(k, 0.55, 0.75) + 0.02 * Math.sin(t * 3 + i); g.visible = t > 0.6 && t < 6; g.position.set(u * c + v * s0, deep, -u * s0 + v * c); g.rotation.y = ship.rotation.y; g.scale.setScalar(Math.max(TINY, hold(t, 0.6, 1, 5.5, 6))) })
+        subs.forEach(({ g, s }, i) => { const k = part(t, 0.6 + i * 0.5, 5.2 + i * 0.3), u = lerp(-1.75, -0.1 + i * 0.3, k), v = s * lerp(0.4, 0.1, ramp(k, 0.2, 0.9)), deep = -0.02 - 0.1 * ramp(k, 0.55, 0.75) + 0.02 * Math.sin(t * 3 + i); g.visible = t > 0.6 && t < 6; g.position.set(u * c + v * s0, deep, -u * s0 + v * c); g.rotation.y = ship.rotation.y; g.scale.setScalar(Math.max(TINY, hold(t, 0.6, 1, 5.5, 6))) })
         pings.forEach(({ g, m }, i) => { const k = part(t, 1.4 + i * 1.2, 2.9 + i * 1.2); g.visible = k > 0 && k < 1; g.scale.setScalar(1 + 5 * k); m.opacity = 0.7 * (1 - k) })
         crew.forEach((p, i) => { show(p.g, 0.3 * hold(t, 5.6 + i * 0.2, 5.9 + i * 0.2, 10, 10.6)); p.armL.rotation.z = -2.7; p.armR.rotation.z = 2.7 })
       },

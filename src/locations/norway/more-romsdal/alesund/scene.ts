@@ -246,7 +246,7 @@ export default defineScene(place, {
         crew.forEach((c, i) => { c.visible = t > 0; const joy = t > 5.4 && t < 12 ? 1 : 0; c.position.y = 0.2 + joy * 0.2 * Math.abs(Math.sin(t * 8 + i * 1.3)); face(c, -c.position.x, -c.position.z); c.rotation.z = t < 3.9 && t > 0 ? 0.12 * Math.sin(t * 8 + i) : 0 })
         flock.forEach((b, i) => { b.visible = t > 0; b.position.y = 0.02 * Math.sin(t * 3 + i) - 0.06 })
       },
-      focus: 0.35, look: [0, 1.9, 0], photo: 7.2,
+      focus: 0.35, look: [0, 3.2, 0], photo: 7.2,
     })
 
     // ---------- Giske, and the road under the sea ----------

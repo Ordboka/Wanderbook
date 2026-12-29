@@ -22,9 +22,9 @@ export default defineFinale({
   source: 'https://bristol.ac.uk/news/2012/8865.html',
 
   // Noon in the polar night. A shoal of herring rises out of the sea and becomes the name. A humpback takes the O for a hoop, and for lunch, and has to give it back.
-  show({ kit, root, sound, sparks, sky, facing, reach, perform }) {
+  show({ kit, root, sound, sparks, sky, facing, reach, perform, target }) {
     const RISE = 2.6, WRITTEN = 8.4, BREACH = 10, GULP = 10.95, SPLASH = 12.35, UP = 13.5, BLOW = 14.1, WHOLE = 15.7, SLAP = 18.1, END = 19.6
-    const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z), name = spell('TROMS', { sky, facing, reach }, SHOAL), sea = mirror(root, 18.4), front = V(0, 0, 1)
+    const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z), name = spell('TROMS', { sky, facing, reach }, SHOAL), sea = mirror(root, 18.4), front = V(0, 0, 1), shore = target('lyngen').userData
     /** The name hangs over the open sea in front of the islands. */
     const lay = () => { name.lay(0, 0.27); front.crossVectors(name.right, name.rise); name.middle.addScaledVector(front, 11.5).setY(3 + name.size * 0.62) }
 
@@ -73,9 +73,10 @@ export default defineFinale({
         [WHOLE, () => { perform(); [38, 50, 57, 62, 66, 69, 74].forEach((n) => sound.note(n, { voice: 'organ', dur: 2.3, vol: 0.05 })); sound.tune('74:.5 78:.5 81:.5 86:.5 81:.5 86:2', { bpm: 230, voice: 'brass', vol: 0.08 }); sound.tune('86:.5 90:.5 93:.5 98:2', { bpm: 230, voice: 'bell', vol: 0.08 }) }], song(16.7, 130, 210, 0.9, 0.09),
         splash(SLAP, 110, () => low.clone().addScaledVector(name.right, name.size * 1.75).addScaledVector(front, 3.6).setY(0.3), 3), ...[0, 1, 2, 3, 4].map((i): Cue => [SLAP + 0.35 + i * 0.07, () => sound.hiss({ from: 2200, to: 500, dur: 0.4, vol: 0.09 })]), [SLAP + 0.9, () => sound.tune('74:1 62:2', { bpm: 200, voice: 'glass', vol: 0.09 })],
       ],
-      shots: [{ at: 0, turn: -14, pitch: 24, near: 0.42, target: [1.5, 0.5, 13.5] }, { at: RISE, turn: -6, pitch: 15, near: 0.5, target: [1.5, 2, 13] }, { at: 6, turn: 2, pitch: 8, near: 0.8, target: middle.toArray() }, { at: WRITTEN, turn: 0, pitch: 7, near: 0.86, target: middle.toArray() }, { at: 9.4, turn: 0, pitch: 7, near: 0.86, target: middle.toArray() }, { at: BREACH + 0.3, turn: -5, pitch: 5, near: 0.62, target: [-3, 6, 11.5] }, { at: SPLASH - 0.3, turn: -7, pitch: 6, near: 0.62, target: [-3, 6, 11.5] }, { at: UP, turn: -3, pitch: 7, near: 0.8, target: middle.toArray() }, { at: WHOLE, turn: 0, pitch: 7, near: 0.86, target: middle.toArray() }, { at: SLAP, turn: 2, pitch: 8, near: 0.84, target: middle.toArray() }, { at: END, turn: 0, pitch: 16, near: 0.98 }],
+      shots: [{ at: 0, turn: -14, pitch: 24, near: 0.42, target: [1.5, 0.5, 13.5] }, { at: RISE, turn: -6, pitch: 15, near: 0.5, target: [1.5, 2, 13] }, { at: 6, turn: 2, pitch: 8, near: 0.8, target: middle.toArray() }, { at: WRITTEN, turn: 0, pitch: 7, near: 0.86, target: middle.toArray() }, { at: 9.4, turn: 0, pitch: 7, near: 0.86, target: middle.toArray() }, { at: BREACH + 0.3, turn: -5, pitch: 5, near: 0.76, target: [-1.2, 6.2, 11.5] }, { at: SPLASH - 0.3, turn: -7, pitch: 6, near: 0.76, target: [-1.2, 6.2, 11.5] }, { at: UP, turn: -3, pitch: 7, near: 0.8, target: middle.toArray() }, { at: WHOLE, turn: 0, pitch: 7, near: 0.86, target: middle.toArray() }, { at: SLAP, turn: 2, pitch: 8, near: 0.84, target: middle.toArray() }, { at: END, turn: 0, pitch: 16, near: 0.98 }],
       light: (t) => ({ night: 0.8, sky: ['#14235a', '#d995ad'], sun: '#ffc3cc', dim: 0.72, much: 0.94 * hold(t, 0, 1.2, END - 1, END) }),
       play(t) {
+        shore.whale = 4 // the boats keep away, until nobody has said so for a few frames
         lay(); const s = name.size, letter = name.strokes.filter((o) => o.letter === HOLE)[0], foot = letter.at(0), roof = letter.at(0.5)
         name.put({ x: (foot.x + roof.x) / 2, y: (foot.y + roof.y) / 2 }, hole); low.copy(hole).setY(0)
         const fits = Math.min(1, s / 7) // on a phone everything is smaller, whale included

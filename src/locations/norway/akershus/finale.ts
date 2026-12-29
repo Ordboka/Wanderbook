@@ -4,6 +4,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/en
 import { arc, bends, spell, type Pen } from '@/engine/letters'
 import { show } from '@/engine/lights'
 import { defineFinale, type Cue } from '@/engine/party'
+import { PARADE } from './land'
 import { doll, limb } from './parts'
 
 /** The name as a ribbon would lie: as few pieces as possible, and round where it turns. */
@@ -22,12 +23,10 @@ const PLACES: [letter: number, x: number, y: number][] = [
   [0, 0.37, 1], [0, 0.37, 0.34], [1, 0, 1], [1, 0.58, 1], [2, 0.2, 1], [2, 0.46, 1], [2, 0.3, 0.52], [2, 0.24, 0], [2, 0.48, 0], [3, 0.24, 1], [3, 0.26, 0.48], [4, 0.3, 1], [4, 0.3, 0],
   [5, 0, 1], [5, 0.2, 0.52], [5, 0.44, 0.52], [5, 0.64, 1], [6, 0, 1], [6, 0.66, 1], [7, 0.3, 0],
 ]
-// The way of the parade: from Eidsvoll past Lillestrøm, Ski and Drøbak, over the fjord to Asker and Bærum, right round the capital.
-const WAY: [lat: number, lon: number][] = [[60.252, 11.2], [60.215, 11.3], [60.14, 11.385], [60.05, 11.33], [59.98, 11.22], [59.915, 11.06], [59.84, 11.05], [59.76, 10.955], [59.68, 10.86], [59.64, 10.74], [59.65, 10.55], [59.73, 10.45], [59.82, 10.36], [59.9, 10.385], [59.968, 10.46]]
 /** From which side we look, and on which side of the road somebody eats an ice cream. */
 const TURN = 22, ICY = 0.56
 /** Where we stand when it comes by. */
-const STREET: [lat: number, lon: number] = [60.008, 11.272]
+const STREET = [4.32, -2.05]
 const UP: [x: number, y: number, z: number][] = [[-11.4, 1.4, -1.8], [-13, 3.2, -4.4], [-15.6, 5.2, -5]]
 
 /** Many of the same thing in one draw. They never count as scenery. */
@@ -72,12 +71,12 @@ export default defineFinale({
     const o = locate(60, 11), a1 = locate(60.4, 11).sub(o), b1 = locate(60, 11.4).sub(o), det = a1.x * b1.z - a1.z * b1.x
     const y0 = (x: number, z: number) => { const u = x - o.x, v = z - o.z; return Math.max(0, locate(60 + (0.4 * (u * b1.z - v * b1.x)) / det, 11 + (0.4 * (v * a1.x - u * a1.z)) / det).y) }
     const spill = [[0.47, 0.306, 0.24], [0.4, 0.306, 0.31], [0.36, 0.3, 0.345], [0.35, 0.2, 0.355], [0.34, 0.12, 0.37], [0.24, 0.115, 0.46], [0.08, 0.115, 0.6], [0, 0.1, 0.7], [0, 0.05, 0.84], [0.02, 0.04, 1.05]].map(([x, y, z]) => local(x, y, z)), INDOORS = spill.length - 1
-    const land = WAY.map(([lat, lon]) => locate(lat, lon)), course = new T.CatmullRomCurve3([...spill, local(0.25, 0, 1.75).setY(0), ...land, ...UP.map((p) => V(...p))], false, 'centripetal'), N = 900, long = course.getLength()
+    const land = PARADE.map(([x, z]) => V(x, y0(x, z), z)), course = new T.CatmullRomCurve3([...spill, local(0.25, 0, 1.75).setY(0), ...land, ...UP.map((p) => V(...p))], false, 'centripetal'), N = 900, long = course.getLength()
     const raw = Array.from({ length: N + 1 }, (_, i) => course.getPointAt(i / N)), start = raw.findIndex((p) => p.distanceTo(spill[INDOORS]) < long / N), high = raw.findIndex((p, i) => i > N / 2 && p.y > 1.2)
     const ground = raw.map((p) => y0(p.x, p.z)), points = raw.map((p, i) => { if (i < start) return p; let top = 0; for (let k = -5; k <= 5; k++) top = Math.max(top, ground[Math.min(N, Math.max(start, i + k))]); return V(p.x, Math.max(i > high ? p.y : 0, top + 0.13 * ramp(i, start, start + 9) + 0.03), p.z) })
     for (let n = 0; n < 6; n++) for (let i = start + 2; i < N; i++) points[i].y = Math.max((points[i - 1].y + points[i + 1].y) / 2, ground[i] + 0.09)
     const track = (u: number, out = V(0, 0, 0)) => { const k = Math.min(N - 0.001, Math.max(0, u * N)), i = Math.floor(k); return out.lerpVectors(points[i], points[i + 1], k - i) }
-    const split = start / N, [sx, , sz] = locate(...STREET).toArray(), here = raw.reduce((best, p, k) => (k > start && Math.hypot(p.x - sx, p.z - sz) < Math.hypot(raw[best].x - sx, raw[best].z - sz) ? k : best), start) / N
+    const split = start / N, [sx, sz] = STREET, here = raw.reduce((best, p, k) => (k > start && Math.hypot(p.x - sx, p.z - sz) < Math.hypot(raw[best].x - sx, raw[best].z - sz) ? k : best), start) / N
     /** How far the ribbon is along the road, in units: a dash to the street, a walk past us, and then right round the county. */
     const run = (t: number) => { const a = split * long, b = here * long - 0.7, c = b + (AWAY - NEAR) * 1.75; return t < OUT ? a * part(t, POUR, OUT) ** 1.4 : t < NEAR ? lerp(a, b, part(t, OUT, NEAR)) : t < AWAY ? lerp(b, c, part(t, NEAR, AWAY)) : lerp(c, long, 0.15 * part(t, AWAY, JUMP) + 0.85 * part(t, AWAY, JUMP) ** 1.7) }
     const far = (t: number) => run(t) / long
@@ -191,6 +190,7 @@ export default defineFinale({
       ],
       light: (t) => ({ night: 0, sky: ['#3f86d8', '#ffe6bd'], sun: '#fff0d0', much: 0.9 * hold(t, 0, 1, END - 0.8, END) }),
       play(t) {
+        home.userData.parade = t > 0.6 && t < END ? 4 : 0 // the roads are closed, until nobody has said so for a few frames
         home.userData.wide = hold(t, 0.1, 0.8, 9, 9.8); hall.visible = t < 9.9
         name.lay(0.3, 0.3, 0.05); sheet.position.copy(name.middle); sheet.quaternion.setFromRotationMatrix(basis.makeBasis(name.right, name.rise, ez.crossVectors(name.right, name.rise))); sheet.scale.setScalar(name.size); sheet.updateWorldMatrix(true, false)
         const gone = t < GO ? 0 : lerp(JUMP, WRITTEN + 0.01, part(t, GO, END - 0.45)), off = part(t, GO, GO + 0.8); clock.t.value = t; clock.off.value = off; eaten.value = gone

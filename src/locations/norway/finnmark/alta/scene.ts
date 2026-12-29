@@ -1,30 +1,37 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
-import { dice, hold, lerp, ramp } from '@/engine/ease'
+import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { reindeer } from '../../shared'
 import { stiff } from '../nordkapp/rest'
-import { aurora, birch, camper, lavvu, pine, plane, smallCar, traffic, type Trip } from '../shared'
+import { aurora, birch, camper, lavvu, pine, plane, smallCar } from '../shared'
 import { extras } from './extras'
 import { AWAY, G, R, at, makeLand, type Site, type V2 } from './land'
 import place from './location'
 import { sights } from './sights'
 import { makeStage } from './stage'
 import { tales } from './tales'
+import { drive, type Lane, type Road, type network } from './ways'
 
+/** On the real map, and then moved a little to where there is room. */
+const by = (lat: number, lon: number, x = 0, z = 0): P2 => { const p = at(lat, lon); return [p[0] + x, p[1] + z] }
 const spots = {
-  cathedral: at(69.9661, 23.2644), carvings: at(69.951, 23.183), museum: at(69.942, 23.183), market: at(69.9601, 23.2349), race: at(69.94, 23.385), copper: at(69.9376, 23.0282),
-  haldde: at(69.9392, 22.923), slate: at(69.8534, 23.306), tirpitz: at(69.9535, 23.092), warmuseum: at(69.9306, 23.0163), airport: at(69.9776, 23.3471),
+  cathedral: by(69.9661, 23.2644, -0.56, -0.1), carvings: by(69.951, 23.183, 0.35, 0.1), museum: by(69.942, 23.183, 0.5, -1.2), market: by(69.9601, 23.2349, 0.16), race: at(69.94, 23.385), copper: by(69.9376, 23.0282, 0.2, -0.06),
+  haldde: at(69.9392, 22.923), slate: by(69.8534, 23.306, 2.47, 1.56), tirpitz: by(69.9535, 23.092, -0.8, -0.07), warmuseum: by(69.9306, 23.0163, -1.05, -0.5),
 } satisfies Record<string, P2>
 const site = ([x, z]: P2, r: number, y = G, soft?: number): Site => ({ x, z, r, y, soft })
-// The real roads: E6 along the fjord, the old road to Kåfjord, and road 93 to Kautokeino.
-const way = (...pts: V2[]) => pts.map(([a, b]) => at(a, b))
-const roads = {
-  e6west: way([70.045, 22.95], [70.0146, 23.03], [69.9984, 23.092], [69.9699, 23.1], [69.9488, 23.0648], [69.9449, 23.0473], [69.9311, 23.0886], [69.9272, 23.1135], [69.9338, 23.1281], [69.9473, 23.1787], [69.9525, 23.209], [69.96, 23.238], [69.9668, 23.2674], [69.9726, 23.2827], [69.9755, 23.31], [69.973, 23.36], [69.9627, 23.3922], [69.9616, 23.4042], [69.9709, 23.4409], [69.99, 23.489], [70.0148, 23.5362], [70.045, 23.54]),
-  kafjord: way([69.9285, 23.09], [69.9275, 23.05], [69.931, 23.018]),
-  south: way([69.9601, 23.24], [69.948, 23.238], [69.936, 23.235], [69.915, 23.25], [69.89, 23.25], [69.87, 23.262], [69.853, 23.275], [69.825, 23.27], [69.79, 23.27], [69.74, 23.29]),
-  valley: way([69.9616, 23.4042], [69.945, 23.44], [69.9227, 23.497], [69.9, 23.55]),
-}
+/** The runway lies half in the fjord, as the real one does. */
+const RUNWAY: [V2, V2] = [[-5.35, 7.82], [-3.12, 8.6]], BERTH = 0.15
+// The real roads: E6 around every bay of the fjord, road 93 to Kautokeino, and the one up the other side of the river.
+const lines = {
+  e6: [[6.35, 15.18], [5.85, 14.4], [4.95, 13.85], [4.1, 13.2], [3.8, 12.3], [4.1, 11.2], [4.3, 10.2], [4.25, 9.4], [4.6, 8.6], [5.2, 8.05], [5.85, 7.6], [6.12, 7.05], [6, 6.45], [5.6, 5.95], [5.1, 5.45], [4.5, 5.2], [3.95, 5.4], [3.65, 5.7], [3.2, 5.84], [2.65, 5.53], [1.9, 5.42], [1, 5.7], [0, 5.95], [-1, 6.1], [-2.05, 6.36], [-2.8, 6.62], [-3.6, 6.98], [-4.3, 7.24], [-4.85, 7.05], [-5.25, 6.55], [-5.7, 6.05], [-6.3, 5.95], [-7.3, 6.45], [-8.5, 6.72], [-9.5, 7.5], [-10.05, 8.55], [-11, 9.45], [-11.9, 10.4], [-12.4, 10.85]],
+  south: [[0.35, 5.86], [0.42, 5.2], [0.35, 4.2], [0.4, 2.86], [0.95, 0.46], [1.06, -1.57], [1.0, -3.32], [1.5, -4.8], [2.1, -6.3], [2.86, -9.33], [3.4, -13], [3.6, -16.05]],
+  valley: [[-6.05, 5.94], [-6.5, 5.1], [-6.95, 4.05], [-7.6, 2.5], [-8.25, 1.2], [-8.75, 0.3]],
+} satisfies Record<string, V2[]>
+/** Where a reindeer grazes, and where the herder has a tent. */
+const GRAZE: P2[] = ([[69.86, 23.16], [69.863, 23.168], [69.858, 23.17], [69.867, 23.155], [69.9, 23.4], [69.897, 23.41], [69.83, 23.33], [69.832, 23.34], [70.03, 23.5], [69.98, 23.04], [69.8, 23.42]] as V2[]).map(([a, b]) => at(a, b)), TENT = by(69.855, 23.2, 1.1, -0.5)
+/** Where the road up the valley ends, at the last farm. */
+const TURN: V2 = [-8.9, 0.05]
 
 export default defineScene(place, {
   // Seen from the fjord. The map is turned, so that the river comes towards you out of its canyon.
@@ -35,50 +42,74 @@ export default defineScene(place, {
   build(world) {
     const { kit, root, every, night } = world
     kit.island(root, { r: R, top: kit.water('#1e6787', '#5fb3c4'), soil: '#6f5a48', rock: '#5f656e' })
-    const land = makeLand(kit, root, [site(spots.cathedral, 1), site(spots.carvings, 0.95), site(spots.museum, 0.45), site(spots.market, 0.75), site(spots.race, 1.35, 0.3), site(spots.copper, 1.1, 0.24), site(spots.warmuseum, 0.45, 0.24), site(spots.slate, 1, 0.75), site(spots.haldde, 0.6, 2.5, 0.8), site(spots.airport, 0.7)])
-    const { height, deck, road, wet } = land, stage = makeStage(world, height, spots)
-    const lanes = Object.fromEntries(Object.entries(roads).map(([id, p]) => [id, road('#6b6e75', p, id.startsWith('e6') ? 0.2 : 0.16)])) as Record<keyof typeof roads, T.CatmullRomCurve3>
+    let net!: ReturnType<typeof network>, e6!: Road, south!: Road, valley!: Road
+    const land = makeLand(kit, root, {
+      sites: [site(spots.cathedral, 1.2), site([spots.cathedral[0], spots.cathedral[1] + 0.9], 0.6), site(spots.carvings, 1.16, G, 0.25), site(spots.museum, 0.5, 0.24, 0.5), site(spots.market, 0.95, G, 0.4), site(spots.race, 1.35, 0.3), site(spots.copper, 1.2, 0.24, 0.6), site(spots.warmuseum, 0.5, 0.24), site(spots.slate, 1.15, 0.9), site(TURN, 0.35, 0.5)],
+      strip: [...RUNWAY, 0.42], top: [...spots.haldde, 2.85, 2.25], berth: [...spots.tirpitz, BERTH, 1, 0.44],
+      roads(n) { net = n; e6 = n.lay(lines.e6, 0.14); south = n.lay(lines.south, 0.13, e6); valley = n.lay([...lines.valley, TURN], 0.12, e6) },
+    })
+    const { height, wet, free, under } = land, stage = makeStage(world, height, spots), asphalt = '#6b6e75'
+    for (const r of [south, valley, e6]) net.draw(kit, root, r, asphalt)
+    { const y = valley.pts.at(-1)!.y; kit.disk(root, asphalt, 0.33, 0.06, TURN[0], y - 0.062, TURN[1], 0.31, 24); kit.disk(root, '#7fa854', 0.09, 0.03, TURN[0], y - 0.005, TURN[1], 0.08, 12) }
     sights(stage); tales(stage); extras(stage)
 
     // ---------- the town ----------
     // One strip of town between the fjord and the river: Bossekop, the centre by the church, Elvebakken. Farms and houses follow the river inland.
-    const taken: [x: number, z: number, r: number][] = [...([['cathedral', 1.05], ['carvings', 1.3], ['museum', 0.6], ['market', 1], ['race', 1.6], ['copper', 1.35], ['warmuseum', 0.6], ['slate', 1.3], ['haldde', 0.9]] as const).map(([k, r]): [number, number, number] => [...spots[k], r])]
-    const lines = Object.values(lanes).map((l) => l.getSpacedPoints(110)), runway: [V2, V2] = [at(69.978, 23.318), at(69.9755, 23.362)]
-    const clear = (x: number, z: number, r: number) => Math.hypot(x, z) < R - 0.5 && height(x, z) > 0.1 && wet(x, z) > 0.45 + r && taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && lines.every((l) => l.every((v) => Math.hypot(x - v.x, z - v.z) > (r > 0.15 ? 0.25 : 0.12) + r)) && [0, 0.25, 0.5, 0.75, 1].every((k) => Math.hypot(x - lerp(runway[0][0], runway[1][0], k), z - lerp(runway[0][1], runway[1][1], k)) > 0.3 + r)
+    const taken: [x: number, z: number, r: number][] = [...([['cathedral', 1], ['carvings', 1.3], ['museum', 0.6], ['market', 0.95], ['race', 1.6], ['copper', 1.4], ['warmuseum', 0.6], ['slate', 1.4], ['haldde', 0.9]] as const).map(([k, r]): [number, number, number] => [...spots[k], r]), [spots.cathedral[0] + 0.1, spots.cathedral[1] + 1.2, 0.95], [...TURN, 0.35], [...TENT, 0.4], ...GRAZE.map(([x, z]): [number, number, number] => [x, z, 0.36])]
+    const [air0, air1] = RUNWAY, clear = (x: number, z: number, r: number) => Math.hypot(x, z) < R - 0.5 && height(x, z) > 0.1 && wet(x, z) > 0.45 + r && free(x, z) > r + 0.03 && taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && Array.from({ length: 9 }, (_, i) => i / 8).every((k) => Math.hypot(x - lerp(air0[0], air1[0], k), z - lerp(air0[1], air1[1], k)) > 0.36 + r)
     const paints = ['#d9a441', '#c14b38', '#f3efe4', '#5f8aa5', '#6f9a6b', '#e3c9a0', '#b8583f', '#8fb0bd'], roofs = ['#4c4f56', '#6a4a42', '#5b5f66']
-    const home = (x: number, z: number, turn: number, i: number, size = 1) => { const y = height(x, z); kit.box(root, '#8f8b83', 0.31 * size, 0.3, 0.4 * size, x, y - 0.31, z).rotation.y = turn; kit.house(root, paints[i % 8], x, z, { w: 0.33 * size, d: 0.42 * size, h: 0.25 * size, y: y - 0.02, turn, roof: roofs[i % 3], pitch: 0.62, chimney: i % 3 === 0 }) }
-    const village = (lat: number, lon: number, n: number, wide: number, seed = 1, facing = 0) => { const [x, z] = at(lat, lon); for (let i = 0, built = 0; i < 120 && built < n; i++) { const a = i * 2.4 + seed, d = wide * Math.sqrt(i / (n * 2.2)), u = x + Math.cos(a) * d, v = z + Math.sin(a) * d * 0.8; if (!clear(u, v, 0.2) || !land.level(u, v, 0.27, 0.17)) continue; home(u, v, facing + 0.5 * (dice(i, seed) - 0.5) + (dice(i, seed + 3) > 0.7 ? Math.PI / 2 : 0), i + seed); taken.push([u, v, 0.34]); built++ } }
+    /** Level on its foundation, so that the door is free and no corner hangs in the air. */
+    const home = (x: number, z: number, turn: number, i: number) => { const [y, low] = under(x, z, 0.36, 0.46, turn); if (low < 0.1 || y - low > 0.16) return false; kit.box(root, '#8f8b83', 0.32, y - low + 0.06, 0.41, x, low - 0.05, z).rotation.y = turn; kit.house(root, paints[i % 8], x, z, { w: 0.33, d: 0.42, h: 0.25, y: y + 0.005, turn, roof: roofs[i % 3], pitch: 0.62, chimney: i % 3 === 0 }); return true }
+    const village = ([x, z]: P2, n: number, wide: number, seed = 1, facing = 0) => { for (let i = 0, built = 0; i < 160 && built < n; i++) { const a = i * 2.4 + seed, d = wide * Math.sqrt(i / (n * 2.2)), u = x + Math.cos(a) * d, v = z + Math.sin(a) * d * 0.8; if (height(u, v) > 0.8 || !clear(u, v, 0.3) || !home(u, v, facing + 0.5 * (dice(i, seed) - 0.5) + (dice(i, seed + 3) > 0.7 ? Math.PI / 2 : 0), i + seed)) continue; taken.push([u, v, 0.36]); built++ } }
     // The big buildings of the middle first: the shopping centre, the school, the culture house, the hospital.
-    for (const [la, lo, c, w, h, d] of [[69.9695, 23.283, '#e6e1d5', 0.75, 0.36, 0.4], [69.9672, 23.294, '#b9674b', 0.45, 0.42, 0.5], [69.9628, 23.284, '#8fa3ad', 0.7, 0.4, 0.36], [69.9725, 23.268, '#d8c08a', 0.5, 0.5, 0.4], [69.9668, 23.317, '#c9cdd0', 0.55, 0.34, 0.36]] as [number, number, string, number, number, number][]) { const [x, z] = at(la, lo); if (clear(x, z, 0.25)) { kit.block(root, c, w, h, d, x, z, { y: height(x, z) - 0.03, turn: 0.26, roof: '#5b6068' }); taken.push([x, z, 0.5]) } }
-    for (const [la, lo, n, w, s] of [[69.9666, 23.28, 12, 1.1, 1], [69.957, 23.225, 8, 0.8, 2], [69.968, 23.365, 11, 0.9, 3], [69.9672, 23.335, 7, 0.7, 4], [69.977, 23.29, 6, 0.6, 5], [69.93, 23.245, 5, 0.9, 6], [69.96, 23.415, 7, 0.8, 7], [69.9227, 23.48, 7, 1, 8], [70.012, 23.525, 5, 0.6, 9], [69.9269, 23.11, 3, 0.4, 10], [70.035, 22.965, 5, 0.6, 11], [69.984, 23.47, 3, 0.5, 12], [69.9, 23.245, 3, 0.7, 13], [69.875, 23.25, 2, 0.4, 14]]) village(la, lo, n, w, s, 0.26)
+    for (const [x, z, c, w, h, d] of [[-3.45, 7.5, '#e6e1d5', 0.75, 0.36, 0.4], [-0.6, 5.72, '#b9674b', 0.45, 0.42, 0.4], [-2.9, 7.95, '#8fa3ad', 0.6, 0.4, 0.36], [1.15, 5.1, '#d8c08a', 0.5, 0.5, 0.4], [-7.5, 5.7, '#c9cdd0', 0.55, 0.34, 0.36]] as [number, number, string, number, number, number][]) if (clear(x, z, 0.32)) { const [y, low] = under(x, z, w, d, 0.26); kit.box(root, '#8f8b83', w, y - low + 0.05, d, x, low - 0.05, z).rotation.y = 0.26; kit.block(root, c, w, h, d, x, z, { y, turn: 0.26, roof: '#5b6068' }); taken.push([x, z, 0.45]) }
+    for (const [spot, n, w, s] of [[at(69.9666, 23.28), 8, 1.3, 1], [[0.5, 6.4], 6, 1, 2], [[-4.2, 7.5], 3, 0.6, 4], [[-2.7, 9.3], 5, 0.8, 5], [[-2.3, 4.5], 4, 0.8, 16], [[0.9, 3.4], 12, 1.5, 6], [at(69.96, 23.415), 7, 0.9, 7], [[-7.6, 2], 7, 1.1, 8], [[-11.3, 9.2], 5, 0.8, 9], [at(69.9269, 23.11), 3, 0.6, 10], [[5.3, 13.6], 4, 0.7, 11], [[-8.9, 7], 5, 1, 12], [[1.4, 1.1], 8, 1.3, 13], [at(69.875, 23.25), 2, 0.6, 14], [TURN, 2, 1, 15]] as [P2, number, number, number][]) village(spot, n, w, s, 0.26)
     // The airport by the fjord, and its plane.
-    { const [a, b] = runway, dx = b[0] - a[0], dz = b[1] - a[1], turn = -Math.atan2(dz, dx); kit.path(root, '#5b5e66', [a, b], 0.2, { y: G + 0.05 }); for (let i = 0; i < 6; i++) kit.box(root, '#ffffff', 0.12, 0.01, 0.018, lerp(a[0], b[0], 0.1 + i * 0.16), G + 0.05, lerp(a[1], b[1], 0.1 + i * 0.16)).rotation.y = turn
-      const wing = plane(kit, root), n = new T.Vector2(dx, dz).normalize(), air = new T.CatmullRomCurve3([[b[0], G + 0.12, b[1]], [lerp(b[0], a[0], 0.75), G + 0.14, lerp(b[1], a[1], 0.75)], [a[0] - n.x * 2, 1.2, a[1] - n.y * 2], [a[0] - n.x * 5 + 2, 3.2, a[1] - n.y * 5 + 2.4], [6, 5, 11.5], [-1, 5.4, 13], [-8, 4, 10.5], [b[0] + n.x * 3, 1.5, b[1] + n.y * 3], [b[0], G + 0.12, b[1]]].map((p) => new T.Vector3(...(p as [number, number, number]))))
-      every((t) => { const k = ramp(t % 70, 12, 58), v = air.getPointAt(k), d = air.getTangentAt(Math.min(0.999, Math.max(0.001, k))); wing.position.copy(v); wing.rotation.set(0, -Math.atan2(d.z, d.x), Math.asin(d.y), 'YXZ') }) }
+    {
+      const dx = air1[0] - air0[0], dz = air1[1] - air0[1], long = Math.hypot(dx, dz), ux = dx / long, uz = dz / long, turn = -Math.atan2(dz, dx), Y = G + 0.05, on = (s: number, side = 0): P2 => [air0[0] + ux * s - uz * side, air0[1] + uz * s + ux * side]
+      kit.path(root, '#5b5e66', [on(-0.12), on(long + 0.12)], 0.26, { y: Y }); for (let i = 0; i < 8; i++) kit.box(root, '#ffffff', 0.13, 0.008, 0.018, on(0.35 + i * 0.24)[0], Y, on(0.35 + i * 0.24)[1]).rotation.y = turn
+      const wing = plane(kit, root); for (const [x, z] of [[0.2, 0], [-0.02, 0.07], [-0.02, -0.07]]) kit.box(wing, '#2b2d36', 0.045, 0.05, 0.02, x, -0.09, z)
+      // It takes off over the water, away from the people by the cathedral, has a look at the fjord, comes in the same way, and turns round where it began.
+      const UP = Y + 0.095, START = long - 0.25, TOP = 1.5, tour = new T.CatmullRomCurve3([[...on(START - 0.9), 0], [...on(0.3), 0.02], [...on(-1.2), 0.75], [-9, 7.6, 1.9], [-10.9, 10, 2.8], [-8.6, 13, 3.5], [-3, 14.6, 4], [1.8, 13.8, 4], [2.2, 11.6, 3.8], [-2, 10.9, 3.4], [-7, 11, 2.9], [-10.3, 9.4, 2.4], [-10.2, 7, 2], [...on(-3.4), 1.6], [...on(-1.5), 0.62], [...on(-0.05), 0.03], [...on(0.5), 0]].map(([x, z, y]) => new T.Vector3(x, UP + y, z))), far = tour.getLength()
+      every((time) => {
+        const t = time % 80, put = (s: number, yaw: number) => { const [x, z] = on(s); wing.position.set(x, UP, z); wing.rotation.set(0, turn + yaw, 0) }
+        const off = 14, run = 1.8 / TOP, fly = far / TOP, down = off + run + fly, stop = 2 * (START - 0.5) / TOP, end = down + stop
+        if (t < off) put(START, Math.PI)
+        else if (t < off + run) put(START - (TOP / 2 / run) * (t - off) ** 2, Math.PI)
+        else if (t < down) { const k = Math.min(1, (t - off - run) / fly), v = tour.getPointAt(k), d = tour.getTangentAt(k), e = tour.getTangentAt(Math.min(1, k + 0.02)), bank = Math.atan2(d.x * e.z - d.z * e.x, d.x * e.x + d.z * e.z); wing.position.copy(v); wing.rotation.set(Math.min(0.5, Math.max(-0.5, bank * 2.4)) * ramp(v.y - UP, 0.1, 0.8), -Math.atan2(d.z, d.x), Math.asin(d.y) + 0.1 * ramp(v.y - UP, 0, 0.1) * (1 - ramp(v.y - UP, 0.3, 1)), 'YXZ') }
+        else if (t < end) { const q = t - down; put(0.5 + TOP * q - (TOP / 2 / stop) * q * q, 0) }
+        else put(START, Math.PI * ramp(t, end + 0.6, end + 3.2))
+      })
+    }
 
     // ---------- forest, heath and hay ----------
     // Alta is the last place with a real pine forest. Higher up the birch takes over, and then nothing does.
     const trees = (la: number, lo: number, r: number, n: number, kind: typeof kit.spruce | ReturnType<typeof pine>, size: number, low: number, high: number, seed: number) => { const [x, z] = at(la, lo); kit.forest(root, x, z, r, n, { height, kind: kind as ReturnType<typeof pine>, size, seed, skip: (u, v) => { const h = height(u, v); return h < low || h > high || !clear(u, v, 0.1) || !land.level(u, v, 0.15, 0.34) } }) }
     const P = pine(kit), B = birch(kit)
-    for (const [la, lo, r, n, s] of [[69.95, 23.3, 2.6, 110, 1], [69.92, 23.25, 2.4, 80, 2], [69.955, 23.42, 2.3, 60, 3], [69.885, 23.26, 2.4, 60, 4], [69.972, 23.3, 2, 30, 5], [69.925, 23.36, 2.2, 45, 6], [69.94, 23.14, 1.8, 40, 7]]) trees(la, lo, r, n, P, 0.55, 0.12, 0.85, s)
+    for (const [la, lo, r, n, s] of [[69.95, 23.3, 2.6, 110, 1], [69.92, 23.25, 2.4, 80, 2], [69.955, 23.42, 2.3, 60, 3], [69.885, 23.26, 2.4, 60, 4], [69.985, 23.31, 0.9, 30, 5], [69.925, 23.36, 2.2, 45, 6], [69.94, 23.14, 1.8, 40, 7]]) trees(la, lo, r, n, P, 0.55, 0.12, 0.85, s)
     for (const [la, lo, r, n, s] of [[69.86, 23.2, 4, 60, 11], [69.9, 23.45, 3.4, 60, 12], [69.84, 23.4, 3.6, 40, 13], [69.99, 23.5, 2.6, 30, 14], [69.91, 23.08, 3.2, 40, 15], [70.03, 23.05, 2.6, 24, 16], [69.81, 23.25, 3.5, 30, 17], [70.05, 23.4, 3, 26, 18]]) trees(la, lo, r, n, B, 0.5, 0.2, 1.7, s)
     kit.forest(root, 0, 0, R - 1, 210, { height, size: 1, seed: 9, skip: (x, z) => !clear(x, z, 0.1), kind: (p, x, z, h, y) => { const m = kit.ball(p, dice(x) > 0.5 ? '#8d8a82' : '#a09c92', 0.09 * h, x, y + 0.03, z, 0.06 * h, 0.075 * h); m.rotation.y = x * 5 } })
-    for (const [la, lo] of [[69.936, 23.262], [69.952, 23.45]]) { const [x, z] = at(la, lo); for (let i = 0; i < 9; i++) { const u = x + (i % 3) * 0.3, w = z + Math.floor(i / 3) * 0.3; if (clear(u, w, 0.08)) kit.disk(root, i % 4 ? '#f2f1ea' : '#d8c06a', 0.06, 0.1, u, height(u, w), w, 0.06, 10) } }
-    for (const l of [lines[0], lines[2]]) l.forEach((v, i) => { if (i % 5 === 0 && i > 20 && i < 88 && height(v.x, v.z) > 0.1) kit.lamp(root, v.x + 0.16, v.z + 0.1, height(v.x + 0.16, v.z + 0.1), 0.38) })
+    for (const [x, z] of [[-3.75, 5.15], [-8.2, 3.3]]) { for (let i = 0; i < 9; i++) { const u = x + (i % 3) * 0.3, w = z + Math.floor(i / 3) * 0.3; if (clear(u, w, 0.08)) kit.disk(root, i % 4 ? '#f2f1ea' : '#d8c06a', 0.06, 0.1, u, height(u, w), w, 0.06, 10) } }
+    // Street lamps where people live.
+    for (const [r, a, b, side] of [[e6, 0.4, 0.9, 1], [south, 0.03, 0.42, -1], [valley, 0.12, 0.8, -1]] as [Road, number, number, number][]) { const n = r.pts.length - 1; for (let i = Math.round(a * n); i < b * n; i += 13) { const p = r.pts[i], w = side * (r.half + 0.06), x = p.x - p.dz * w, z = p.z + p.dx * w; if (!p.open && height(x, z) > 0.1 && free(x, z) > 0.03 && taken.every(([u, v, c]) => Math.hypot(x - u, z - v) > Math.min(c, 1.15) + (c < 0.5 ? 0.04 : -0.08))) { kit.lamp(root, x, z, height(x, z) - 0.01, 0.38); taken.push([x, z, 0.03]) } } }
 
     // ---------- traffic, boats, animals ----------
-    const cars: Trip[] = [], drive = (g: T.Object3D, id: keyof typeof roads, v: number, k: number) => void cars.push({ g, c: lanes[id], v: v / lanes[id].getLength(), k, dir: 1, side: 0.05 })
-    drive(smallCar(kit, root, '#d8573c', 0.42), 'e6west', 0.5, 0.1); drive(smallCar(kit, root, '#4f7fa8', 0.42), 'e6west', 0.45, 0.4); drive(smallCar(kit, root, '#f0efe9', 0.42), 'e6west', 0.55, 0.62); drive(camper(kit, root), 'e6west', 0.38, 0.8); drive(smallCar(kit, root, '#e0b23c', 0.42), 'south', 0.45, 0.5); drive(camper(kit, root), 'south', 0.38, 0.15); drive(smallCar(kit, root, '#6f9a6b', 0.42), 'valley', 0.4, 0.5)
-    traffic(every, cars, deck)
-    for (const [i, [la, lo, turn, color, len]] of ([[69.992, 23.23, 0.4, '#d9e6ea', 0.5], [70.0, 23.36, 2.4, '#2f6fa8', 0.55], [69.962, 23.15, 1, '#c8372d', 0.45], [70.03, 23.2, 2.8, '#c8372d', 0.6], [69.999, 23.45, 0.2, '#6f9a6b', 0.45]] as [number, number, number, string, number][]).entries()) { const [x, z] = at(la, lo), b = kit.boat(root, x, z, { color, len, turn, y: 0.02 }); every((t) => { b.rotation.x = 0.05 * Math.sin(t * 1.5 + i); b.position.y = 0.02 + 0.012 * Math.sin(t * 1.2 + i * 2) }) }
-    { const [x, z] = at(70.03, 23.32); for (const [u, v] of [[0, 0], [0.6, 0.2], [0.2, 0.62], [0.82, 0.8]]) { kit.ring(root, '#2b3038', 0.24, 0.022, x + u, 0.03, z + v).rotation.x = Math.PI / 2; kit.ring(root, '#e8b23c', 0.24, 0.01, x + u, 0.12, z + v).rotation.x = Math.PI / 2 } }
+    // Everybody drives as fast as the others, so nobody meets anybody in a bend. The round is the same for all.
+    const J93 = net.along(e6, lines.south[0]), JV = net.along(e6, lines.valley[0]), EVERY = 84, SPEED = 0.5, today = kit.group(root)
+    const in6 = net.lane([e6, 0, 1]), out6 = net.lane([e6, 1, 0]), down = net.lane([south, 1, 0], [e6, J93, 1]), up = net.lane([e6, 1, J93], [south, 0, 1]), farm = net.lane([e6, 1, JV], [valley, 0, 1], TURN, [valley, 1, 0], [e6, JV, 1])
+    const cars = ([[in6, '#d8573c', 0], [in6, '#4f7fa8', 34], [in6, '', 60], [out6, '#f0efe9', 6], [out6, '#8a5a78', 40], [out6, '', 62], [down, '#e0b23c', 20], [down, '#5f8aa5', 66], [up, '', 28], [up, '#3b4a5c', 74], [farm, '#6f9a6b', 16]] as [Lane, string, number][]).map(([l, color, from]) => { const g = color ? smallCar(kit, today, color, 0.42) : camper(kit, today); return { g, l, from, size: color ? 1 : 0.8 } })
+    stage.past.push((on) => (today.visible = !on))
+    every((t) => { for (const { g, l, from, size } of cars) { const s = ((t + from) % EVERY) * SPEED, end = l.at(-1)!.s; g.visible = s < end; if (g.visible) { drive(g, l, s); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, end - s), 0, 0.3))) } } })
+    for (const [i, [la, lo, turn, color, len]] of ([[69.992, 23.23, 0.4, '#d9e6ea', 0.5], [70.0, 23.36, 2.4, '#2f6fa8', 0.55], [70.004, 23.19, 1, '#c8372d', 0.45], [70.03, 23.2, 2.8, '#c8372d', 0.6], [69.999, 23.45, 0.2, '#6f9a6b', 0.45]] as [number, number, number, string, number][]).entries()) { const [x, z] = at(la, lo), b = kit.boat(root, x, z, { color, len, turn, y: 0.02 }); every((t) => { b.rotation.x = 0.05 * Math.sin(t * 1.5 + i); b.position.y = 0.02 + 0.012 * Math.sin(t * 1.2 + i * 2) }) }
+    // A salmon farm: rings of floats, with a railing and a net.
+    for (const [x, z] of [[-4.1, 11.5], [-3.5, 11.7], [-3.9, 12.12], [-3.28, 12.3]]) { kit.disk(root, '#17455f', 0.23, 0.006, x, 0.012, z, 0.23, 24); kit.ring(root, '#2b3038', 0.24, 0.022, x, 0.025, z).rotation.x = Math.PI / 2; kit.ring(root, '#e8b23c', 0.225, 0.007, x, 0.1, z).rotation.x = Math.PI / 2; for (let i = 0; i < 8; i++) kit.rod(root, '#e8b23c', [x + Math.cos((i * TAU) / 8) * 0.225, 0.02, z + Math.sin((i * TAU) / 8) * 0.225], [x + Math.cos((i * TAU) / 8) * 0.225, 0.1, z + Math.sin((i * TAU) / 8) * 0.225], 0.006) }
     // A whale comes by now and then. It has heard about the herring.
     { const [x, z] = at(70.045, 23.27), whale = kit.live(root); kit.ball(whale, '#2f3a48', 0.5, 0, 0, 0, 0.17, 0.17); kit.cone(whale, '#2f3a48', 0.06, 0.12, -0.12, 0.13, 0, 5); const puff = kit.live(whale, 0.3, 0.2, 0); kit.cone(puff, '#eef8fb', 0.09, 0.42, 0, 0.42, 0, 8).rotation.x = Math.PI
       every((t) => { const c = t % 26, k = hold(c, 2, 5, 9, 12); whale.visible = k > 0.02; whale.position.set(x + c * 0.09, -0.24 + 0.24 * k, z); whale.rotation.z = 0.25 * (1 - k) * (c < 6 ? 1 : -1); puff.scale.setScalar(Math.max(0.001, hold(c, 5, 5.5, 6, 7.4))) }) }
-    const herd = ([[69.86, 23.17], [69.862, 23.18], [69.858, 23.185], [69.866, 23.165], [69.9, 23.4], [69.897, 23.41], [69.83, 23.33], [69.832, 23.34], [70.03, 23.5], [69.98, 23.04], [69.8, 23.42]] as V2[]).map(([la, lo], i) => { const [x, z] = at(la, lo), g = reindeer(kit, root, x, height(x, z), z, { size: 0.56, coat: ['#8a6549', '#c9b49a', '#77563f'][i % 3] }); return { g: stiff(g, g.head), x, z, i } })
+    const herd = GRAZE.map(([x, z], i) => { const g = reindeer(kit, root, x, height(x, z), z, { size: 0.56, coat: ['#8a6549', '#c9b49a', '#77563f'][i % 3] }); return { g: stiff(g, g.head), x, z, i } })
     every((t) => { for (const { g, x, z, i } of herd) { const a = t * 0.05 + i * 2, u = x + 0.2 * Math.cos(a), w = z + 0.2 * Math.sin(a * 1.3); g.position.set(u, height(u, w), w); g.rotation.y = i * 1.7 + 0.5 * Math.sin(t * 0.12 + i); g.head.rotation.z = -1.1 * hold(Math.sin(t * 0.3 + i), -0.5, 0, 2, 3); g.head.position.y = 0.46 + 0.16 * g.head.rotation.z } })
-    { const [x, z] = at(69.855, 23.2); lavvu(kit, root, x, height(x, z), z); stage.smoke(x, height(x, z) + 0.6, z) }
-    const gulls = Array.from({ length: 5 }, () => kit.gull(root, 0, 0, 0, 0.6)), [gx, gz] = at(69.995, 23.4)
+    { const [x, z] = TENT; lavvu(kit, root, x, height(x, z), z); stage.smoke(x, height(x, z) + 0.6, z) }
+    const gulls = Array.from({ length: 5 }, () => kit.gull(root, 0, 0, 0, 0.6)), [gx, gz] = [-6.4, 11] /* clear of the planes */
     every((t) => gulls.forEach((g, i) => { const a = t * (0.35 + 0.05 * i) + i * 2.1, r = 0.8 + 0.25 * i; g.position.set(gx + Math.cos(a) * r, 0.9 + 0.25 * i + 0.1 * Math.sin(t + i), gz + Math.sin(a) * r); g.rotation.y = -a - Math.PI / 2; g.flap(t * 6 + i) }))
     aurora(kit, root, every, night, [-1, 6.5, -4, 24, 4.6, 0], [3, 8.4, -10, 26, 5.4, 2])
     for (const [x, y, z, s] of [[-14, 7.5, -9, 1.3], [13, 8.5, -12, 1.5]]) { const c = kit.cloud(root, x, y, z, s); every((t) => { c.position.x = x + 0.8 * Math.sin(t * 0.05 + z) }) }

@@ -39,10 +39,11 @@ export default defineFinale({
       vertexShader: `varying vec3 w;varying float wall;void main(){wall=position.y;w=vec3(cameraPosition.x+position.x,mix(${SEA.toFixed(3)},max(cameraPosition.y,.1),position.y),cameraPosition.z+position.z);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
       fragmentShader: `${NOISE}varying vec3 w;varying float wall;uniform sampler2D tex;uniform vec3 sun,haze,deep;uniform vec2 beat;uniform float time,wide,glow,reveal,ink,round;
       void main(){
-        float edge=length(vec2(w.x,w.z/.6))+1.6*cloud(w.xz*.35+time*.3);
-        if(edge>wide)discard;
         // Where you would hit the water if it went on for ever: on the rim that is far behind the picture.
-        vec3 ray=w-cameraPosition;vec2 f=normalize(ray.xz);float low=max(-ray.y,0.)/length(ray.xz),dist=(cameraPosition.y+.1)/max(low,.0006);vec2 spot=cameraPosition.xz+f*dist;
+        vec3 ray=w-cameraPosition;vec2 f=normalize(ray.xz);float low=max(-ray.y,0.)/length(ray.xz),dist=(cameraPosition.y-${SEA.toFixed(3)})/max(low,.0006);vec2 spot=cameraPosition.xz+f*dist;
+        // The edge of the water runs out to the horizon itself, and back from it.
+        float edge=length(vec2(spot.x,spot.y/.6))+1.6*cloud(spot*.35+time*.3),end=wide/max(1.-smoothstep(27.,480.,wide),.00001);
+        if(edge>end)discard;
         // Bands of waves, wide near you and thin far out.
         float rows=32.*log(dist+1.),row=floor(rows),calm=smoothstep(330.,60.,dist);
         vec3 c=mix(deep*.86,deep*1.22,smoothstep(.35,.7,mix(.5,cloud(vec2(spot.y*.16+hash(row)*3.,spot.x*.4-time*.25)),calm)));
@@ -68,7 +69,7 @@ export default defineFinale({
           }
         }
         c+=mix(gold,hot,.25)*path*glow*shine*(.2+1.35*dash);c=mix(c,word,letter);
-        float foam=smoothstep(wide-2.4,wide,edge);c=mix(c,vec3(.93,.98,1.),foam*.85*step(wide,250.)*step(wall,.001));
+        float foam=smoothstep(end-2.4,end,edge);c=mix(c,vec3(.93,.98,1.),foam*.85*step(wide,250.)*step(wall,.001));
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,

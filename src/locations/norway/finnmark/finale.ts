@@ -19,6 +19,8 @@ const TRAILS: Record<string, [wide: number, draw: Pen]> = {
   R: [0.62, () => { const p = bends(0.14, [0, 0], [0, 1], [0.3, 1]); arc(p, 0.3, 0.74, 0.29, 0.26, 90, -90); bends(0.07, [0.3, 0.48], [0.07, 0.48], [0.62, 0]).curves.forEach((c) => p.curves.push(c)); return [p] }],
   K: [0.66, (p) => [p([0.04, 1], [0.04, 0]), bends(0.07, [0.62, 1], [0.07, 0.46], [0.66, 0])]],
 }
+/** The herder's camp, clear of the race at Kautokeino. */
+const CAMP = { x: -6, z: 14.8 }
 /** Where the name lies: flat on the snow, across the whole county. */
 const MID = 2.6
 const HERE = 2.4, WHIRL = 5.6, WRITE = 9.1, RUN = 2.7, LATE = 14.1, DONE = 15.9, LEAVE = 17.9, END = 19.6
@@ -104,7 +106,8 @@ export default defineFinale({
     const clown = herd.filter((d) => d.calf).at(-1)!
     const place = (d: Deer, t: number, out: T.Vector3) => {
       const s = strokes[d.s]
-      if (t < d.go) { if (d.calf) return out.copy(d.p0).addScaledVector(d.v0, (t - d.go) / 1.7); const k = smooth(part(t, HERE + d.r * 0.12, WHIRL + 0.5 + d.r * 0.08)); whirl(d, t, out); return out.lerp(d.from, 1 - k) }
+      // Before the whirl they run past the camp on both sides, not through the tent.
+      if (t < d.go) { if (d.calf) return out.copy(d.p0).addScaledVector(d.v0, (t - d.go) / 1.7); const k = smooth(part(t, HERE + d.r * 0.12, WHIRL + 0.5 + d.r * 0.08)); whirl(d, t, out).lerp(d.from, 1 - k); const u = out.x - CAMP.x + 0.5, v = out.z - CAMP.z + 0.2, away = Math.hypot(u, v); if (away < 3.4) { const f = (1.9 + away * (1 - 1.9 / 3.4)) / Math.max(0.01, away); out.x += u * (f - 1); out.z += v * (f - 1) } return out }
       if (t < d.wait) { const k = part(t, d.go, d.wait), k2 = k * k, k3 = k2 * k; return out.set(0, 0, 0).addScaledVector(d.p0, 2 * k3 - 3 * k2 + 1).addScaledVector(d.v0, k3 - 2 * k2 + k).addScaledVector(d.p1, 3 * k2 - 2 * k3).addScaledVector(d.v1, k3 - k2) }
       const k = Math.min(d.k, (t - d.wait) / s.takes); s.at(k, out); const w = s.way(k); out.x -= w.z * d.side; out.z += w.x * d.side
       if (d === clown) out.x += 3.1 * (part(t, d.wait + 0.05, d.wait + 0.55) * (1 - ramp(t, d.wait + 0.75, d.wait + 1.35)))
@@ -116,7 +119,7 @@ export default defineFinale({
     const shades = many(root, new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, -0.5), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: clock, vertexShader: 'varying vec2 v;varying vec2 p;void main(){v=uv;vec4 w=instanceMatrix*vec4(position,1.);p=w.xz;gl_Position=projectionMatrix*modelViewMatrix*w;}', fragmentShader: `varying vec2 v;varying vec2 p;uniform float dawn;${DAWN}void main(){float a=(1.-smoothstep(.25,.5,abs(v.x-.5)))*pow(1.-v.y,.7)*smoothstep(0.,.06,v.y);gl_FragColor=vec4(.2,.26,.5,a*mix(.3,.42,day(p)));}` }), herd.length); shades.renderOrder = 2
 
     // ---------- the herder ----------
-    const camp = kit.live(root, -9.2, 0, 12.6), cy = foot(-9.2, 12.6); camp.position.y = cy; lavvu(kit, camp, -1.35, 0, -0.75, 2.1); const glow = kit.live(camp, -1.35, 0.35, -0.6); kit.halo(glow, '#ffb060', 2.4, 0, 0, 0, { always: true, strength: 0.4 })
+    const camp = kit.live(root, CAMP.x, 0, CAMP.z), cy = foot(CAMP.x, CAMP.z); camp.position.y = cy; lavvu(kit, camp, -1.35, 0, -0.75, 2.1); const glow = kit.live(camp, -1.35, 0.35, -0.6); kit.halo(glow, '#ffb060', 2.4, 0, 0, 0, { always: true, strength: 0.4 })
     const flame = fire(kit, camp, 0.5, 0, 0.25, 0.75, 0.8); for (let i = 0; i < 4; i++) kit.rod(camp, '#5a4030', [0.5 + Math.cos(i * 1.6) * 0.25, 0.02, 0.25 + Math.sin(i * 1.6) * 0.25], [0.5, 0.16, 0.25], 0.03)
     const look = { coat: '#2451a0', trousers: '#5a4638', hat: '#c8372d', size: 1.75 }, singer = kit.person(camp, -0.35, 0, 0.45, { ...look, turn: 0.25 }), bands = (p: typeof singer) => { kit.disk(p.g, '#c8372d', 0.118, 0.03, 0, 0.14, 0, 0.114, 14); kit.disk(p.g, '#ffd24a', 0.12, 0.012, 0, 0.17, 0, 0.116, 14); kit.ring(p.g, '#c8372d', 0.066, 0.022, 0, 0.335, 0).rotation.x = Math.PI / 2 }, mouth = kit.live(singer.head, 0, 0.032, 0.078); bands(singer); kit.ball(mouth, '#6b2430', 0.02, 0, 0, 0, 0.022, 0.012); kit.ball(camp, '#b99b78', 0.42, -0.35, 0.02, 0.42, 0.04, 0.32)
     const sled = kit.live(root), rider = kit.person(sled, -0.12, 0.3, 0, { ...look, size: 1.6, turn: Math.PI / 2 }); bands(rider); kit.box(sled, '#ffc93c', 0.62, 0.16, 0.3, 0.32, 0.12, 0); kit.box(sled, '#22242e', 0.75, 0.13, 0.26, -0.28, 0.12, 0); kit.box(sled, '#33405a', 0.03, 0.2, 0.28, 0.38, 0.27, 0); kit.box(sled, '#22242e', 0.8, 0.1, 0.2, -0.2, 0.01, 0); for (const s of [-1, 1]) kit.box(sled, '#c8372d', 0.62, 0.035, 0.09, 0.38, 0, s * 0.2); rider.legL.rotation.x = rider.legR.rotation.x = -1.3; kit.halo(sled, '#fff2c8', 1.5, 0.75, 0.22, 0, { always: true, strength: 0.6 })

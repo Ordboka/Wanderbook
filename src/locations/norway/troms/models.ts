@@ -32,7 +32,7 @@ export function hourglass(kit: Kit, p: T.Object3D) {
 
 /** Målselvfossen, with its stairs for salmon on the right. Falls towards +z. Returns the pools, from the bottom up. */
 export function rapids(kit: Kit, p: T.Object3D) {
-  const rock = ['#7d828a', '#8d9198', '#6f747d'], foam = '#f4fafc', river = kit.water('#2e7f9e', '#bfe6ec'), steps = [[0.95, 0.1], [0.45, 0.26], [0, 0.42], [-0.45, 0.6]] as const
+  const rock = ['#7d828a', '#8d9198', '#6f747d'], foam = '#f4fafc', river = kit.water('#1f6290', '#7fc3d8'), steps = [[0.95, 0.1], [0.45, 0.26], [0, 0.42], [-0.45, 0.6]] as const
   steps.forEach(([z, y], i) => {
     kit.box(p, rock[i % 3], 1.5, y + 0.3, 0.56, 0.1, -0.3, z); kit.box(p, river, 0.86, 0.02, 0.5, -0.18, y, z)
     if (!i) return
@@ -56,11 +56,19 @@ export function canyon(kit: Kit, p: T.Object3D) {
   for (let i = 0; i < U; i++) for (let j = 0; j <= L; j++) for (const t of [[v(i, j), v(i + 1, j), v(i, j + 1)], [v(i + 1, j), v(i + 1, j + 1), v(i, j + 1)]]) { c.set(j === L ? (dice(i, 1) > 0.5 ? '#b5843c' : '#a59e4c') : tone[j % 4]).multiplyScalar(0.94 + 0.12 * dice(i * 2 + t[2][0], j)); for (const q of t) { pos.push(...q); col.push(c.r, c.g, c.b) } }
   const wall = kit.mesh(p, kit.colored(pos, col), '#ffffff'); wall.name = 'cliff'
   for (let i = 0; i < 13; i++) { const u = -1.25 + i * 0.21; if (Math.abs(u) > 0.15) birch(kit, p, u, -0.85 + 0.45 * u * u - 0.15 * dice(i, 3), 0.3 + 0.1 * dice(i, 2), rim(Math.round(((u / 1.42 + 1) / 2) * U)) - 0.09) }
-  for (let i = 0; i < 12; i++) kit.ball(p, tone[i % 4], 0.1 + 0.09 * dice(i, 6), -1.2 + i * 0.22, 0.03, 0.02 + 0.3 * ((i - 5.5) / 5.5) ** 2 + 0.08 * dice(i, 7), 0.1)
-  kit.box(p, '#eaf4f8', 0.13, 0.8, 0.04, 0, 0.8, -0.72); kit.box(p, '#d3e8f0', 0.2, 0.86, 0.05, 0, 0, -0.55); kit.box(p, '#ffffff', 0.05, 1.6, 0.05, 0.02, 0.02, -0.6)
-  for (let i = 0; i < 9; i++) kit.ball(p, '#ffffff', 0.08 + 0.05 * dice(i, 8), -0.28 + 0.07 * i, 0.06, -0.38 + 0.12 * dice(i, 9), 0.07)
-  kit.box(p, kit.water('#2b7a92', '#a6dbe2'), 2.9, 0.05, 0.62, 0, 0, 0.58)
-  for (let i = 0; i < 7; i++) birch(kit, p, -1.3 + i * 0.43, 1.02 + 0.1 * dice(i, 1), 0.36, 0)
+  for (let i = 0; i < 12; i++) if (i < 2 || i > 9) kit.ball(p, tone[i % 4], 0.1 + 0.09 * dice(i, 6), -1.2 + i * 0.22, 0.03, 0.02 + 0.3 * ((i - 5.5) / 5.5) ** 2 + 0.08 * dice(i, 7), 0.1)
+  // The brook on the plateau, and the fall: thin at the lip, a wide veil at the foot, in front of the wall all the way.
+  const river = kit.water('#1f6290', '#7fc3d8'), lip = 1.72 - 0.02
+  kit.box(p, river, 0.13, 0.02, 0.62, 0, lip - 0.02, -1.13)
+  for (const [n, hue, wide, out] of [[0, '#c4e0ea', 0.34, 0], [1, '#e8f4f9', 0.22, 0.03], [2, '#ffffff', 0.1, 0.055]] as const) {
+    const veil: number[] = [], M = 14, edge = (m: number, s: number) => { const q = m / M, w = 0.05 + wide * q ** 1.3 * (0.75 + 0.5 * dice(m * 2 + s, n + 4)); return [s ? w / 2 : -w / 2, lip * (1 - q) + 0.03, -0.8 + 0.34 * Math.sqrt(q) * (0.6 + 0.4 * q) + out + 0.05 * Math.sin(Math.PI * Math.min(1, q * 5))] }
+    for (let m = 0; m < M; m++) veil.push(...edge(m, 0), ...edge(m + 1, 0), ...edge(m, 1), ...edge(m, 1), ...edge(m + 1, 0), ...edge(m + 1, 1))
+    const c2 = new T.Color(hue); kit.mesh(p, kit.colored(veil, veil.map((_, q) => [c2.r, c2.g, c2.b][q % 3])), '#ffffff')
+  }
+  for (let i = 0; i < 11; i++) kit.ball(p, '#ffffff', 0.07 + 0.05 * dice(i, 8), -0.27 + 0.054 * i, 0.06, -0.36 + 0.14 * dice(i, 9), 0.06)
+  // The river comes past, with a bay in to the foot of the fall.
+  for (const [w, d, z, y] of [[1.42, 0.42, 0.6, -0.018], [0.78, 0.62, 0.05, -0.014]]) kit.disk(p, river, 1, 0.045, 0, y, z, 1, 28).scale.set(w, 1, d)
+  for (let i = 0; i < 6; i++) if (i !== 3 && i !== 4) birch(kit, p, -1.3 + i * 0.43, 1.1 + 0.08 * dice(i, 1), 0.36, 0) // not where Reisa leaves
 }
 
 /** A river boat, long and thin, along +x. */

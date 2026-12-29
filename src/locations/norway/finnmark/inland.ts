@@ -17,9 +17,9 @@ export function inland({ kit, root, sound, sparks, act, secret, nap, show, heigh
     const ice = kit.live(spot, 0, 0.02, 0); kit.area(ice, '#dceef4', rim(1.02), { h: 0.02 }); kit.area(ice, '#f4fafc', [[-0.8, -0.3], [-0.1, -0.5], [0.4, -0.35], [0.1, -0.05], [-0.6, 0.05]], { y: 0.004, h: 0.02 })
     const hole = kit.live(spot, 0.32, 0.043, 0.12); kit.disk(hole, '#123f58', 0.1, 0.006); kit.ring(hole, '#ffffff', 0.105, 0.012).rotation.x = Math.PI / 2
     const fisher = kit.person(spot, 0, 0, 0, { coat: '#2f5f9a', trousers: '#3a3f4a', hat: '#c8372d', size: 0.95 }), skin = kit.live(spot, -0.12, 0.045, 0.12); kit.ball(skin, '#b99b78', 0.2, 0, 0, 0, 0.025, 0.15); kit.ball(skin, '#e6d9c6', 0.1, 0.1, 0.005, 0, 0.025, 0.09)
-    const drill = kit.live(spot); kit.rod(drill, '#d8573c', [0, 0, 0], [0, 0.36, 0], 0.02); kit.rod(drill, '#4a4f58', [0, 0.36, 0], [0.1, 0.36, 0], 0.014); kit.rod(drill, '#4a4f58', [0.1, 0.36, 0], [0.1, 0.5, 0], 0.014); kit.rod(drill, '#4a4f58', [0.1, 0.5, 0], [0, 0.5, 0], 0.014)
+    const drill = kit.live(spot); kit.rod(drill, '#d8573c', [0, 0, 0], [0, 0.24, 0], 0.02); kit.rod(drill, '#4a4f58', [0, 0.24, 0], [0.07, 0.24, 0], 0.014); kit.rod(drill, '#4a4f58', [0.07, 0.24, 0], [0.07, 0.35, 0], 0.014); kit.rod(drill, '#4a4f58', [0.07, 0.35, 0], [0, 0.35, 0], 0.014)
     const stick = kit.live(fisher.armR, 0.03, -0.14, 0); kit.rod(stick, '#7a5236', [0, 0, 0], [0.05, -0.2, 0.05], 0.012)
-    const cord = kit.live(spot); kit.disk(cord, kit.lit('#ffffff'), 0.006, 1, 0, 0, 0, 0.006, 5)
+    const tip = new T.Vector3(), up = new T.Vector3(0, 1, 0), cord = kit.live(spot); kit.disk(cord, kit.lit('#ffffff'), 0.006, 1, 0, 0, 0, 0.006, 5)
     // An Arctic char: green back, red belly, white edges on the fins.
     const char = kit.live(spot); kit.ball(char, '#5f7a5a', 0.42, 0, 0, 0, 0.15, 0.11); kit.ball(char, '#e2583a', 0.37, 0.02, -0.05, 0, 0.115, 0.1); kit.cut(char, '#c8482f', [[-0.36, 0], [-0.62, 0.19], [-0.54, 0], [-0.62, -0.19]], 0.03); kit.cut(char, '#5f7a5a', [[-0.08, 0.1], [0.12, 0.12], [-0.1, 0.25]], 0.025); for (const s of [-1, 1]) { kit.ball(char, '#f4f1e6', 0.036, 0.3, 0.035, s * 0.082); kit.ball(char, '#1d1a22', 0.02, 0.315, 0.035, s * 0.105); kit.cut(char, '#f4e9dc', [[0.05, -0.1], [0.16, -0.12], [0.02, -0.22]], 0.02, 0, 0, s * 0.06) }
     nap('vidda', [spot])
@@ -31,10 +31,10 @@ export function inland({ kit, root, sound, sparks, act, secret, nap, show, heigh
         const here = hold(t, 1.8, 2.1, 10.2, 10.6); show(fisher.g, 0.95 * here); show(skin, hold(t, 4, 4.3, 10.2, 10.6)); show(drill, hold(t, 2, 2.2, 4, 4.2)); drill.position.set(0.32, 0.12 - 0.12 * part(t, 2.3, 3.9), 0.12); drill.rotation.y = -t * 9
         const split = pop(part(t, 7.15, 7.6)); show(hole, hold(t, 2.4, 3.8, 10.4, 10.8)); hole.scale.x = hole.scale.z = Math.max(0.01, hold(t, 2.4, 3.8, 10.4, 10.8) * (1 + 2.6 * (t > 7.15 ? split : 0)))
         const sit = ramp(t, 4, 4.4) * (1 - ramp(t, 7.1, 7.3)), tug = hold(t, 5.9, 6.1, 7.1, 7.2), sleep = hold(t, 4.8, 5.4, 5.8, 5.95), fall = hop(t, 7.15, 7.8), joy = hold(t, 8.3, 8.6, 9.8, 10.1)
-        fisher.g.position.set(-0.12 + 0.17 * tug * (0.6 + 0.4 * Math.sin(t * 16)) - 0.3 * ramp(t, 7.15, 7.8), 0.045 - 0.13 * sit + 0.35 * fall + 0.1 * joy * Math.abs(Math.sin(t * 8)), 0.12); fisher.g.rotation.set(0, 1.4, 0.0); fisher.g.rotation.x = 0.35 * tug - 0.5 * fall; fisher.legL.rotation.x = fisher.legR.rotation.x = -1.45 * sit; fisher.head.rotation.x = 0.6 * sleep + 0.05 * Math.sin(t * 2) * sleep
+        fisher.g.position.set(lerp(0.1, -0.12, ramp(t, 4, 4.4)) + 0.17 * tug * (0.6 + 0.4 * Math.sin(t * 16)) - 0.3 * ramp(t, 7.15, 7.8), 0.045 - 0.13 * sit + 0.35 * fall + 0.1 * joy * Math.abs(Math.sin(t * 8)), 0.12); fisher.g.rotation.set(0, 1.4, 0.0); fisher.g.rotation.x = 0.35 * tug - 0.5 * fall; fisher.legL.rotation.x = fisher.legR.rotation.x = -1.45 * sit; fisher.head.rotation.x = 0.6 * sleep + 0.05 * Math.sin(t * 2) * sleep
         fisher.armR.rotation.x = t < 4 ? -1.2 + 0.25 * Math.sin(t * 9) : lerp(-1.1 - 0.5 * tug, -2.7, joy); fisher.armL.rotation.x = t < 4 ? -1.3 + 0.25 * Math.cos(t * 9) : lerp(-0.6 - tug, -2.7, joy); stick.visible = t > 4.1 && t < 7.2
         const f = part(t, 7.15, 8.1), out = 1 - ramp(t, 10.3, 10.8); char.visible = t > 7.12 && out > 0.02; char.position.set(lerp(0.32, 0.86, f), lerp(-0.25, 0.17, f) + 1.05 * hop(t, 7.15, 8.1), lerp(0.12, 0.3, f) + 0.12 * Math.abs(boing(t, 8.1, 18, 2))); char.rotation.set(f >= 1 ? 1.2 : 0.4, -0.5, lerp(1.4, 0, f) + 0.35 * boing(t, 8.1, 22, 1.1)); char.scale.setScalar(Math.max(0.01, 1.05 * out * Math.min(1, 0.4 + 2 * f)))
-        const on = t > 4.3 && t < 7.15; cord.visible = on; cord.position.set(0.32, 0.045, 0.12); cord.scale.y = on ? 0.24 + 0.05 * tug * Math.sin(t * 16) : 1; cord.rotation.z = on ? 0.95 : 0
+        const on = t > 4.3 && t < 7.15; cord.visible = on; cord.position.set(0.32, 0.045, 0.12); if (on) { spot.worldToLocal(stick.localToWorld(tip.set(0.05, -0.2, 0.05))).sub(cord.position); cord.scale.y = Math.max(0.01, tip.length()); cord.quaternion.setFromUnitVectors(up, tip.normalize()) }
       },
       focus: 0.1, look: [0.1, 0.3, 0.1], photo: 8.8, walk: [[0, -8, 36, 1]],
     })
@@ -63,10 +63,10 @@ export function inland({ kit, root, sound, sparks, act, secret, nap, show, heigh
         team.forEach(({ deer, who, line, v }, i) => {
           // The middle one changes its mind. What one reindeer does, all reindeer do.
           const turn = [3.75, 3.3, 3.6][i], go = part(t, 1.5, turn), mid = [0.12, 0.3, 0.2][i], home = part(t, turn + 0.45, turn + 2.7), spin = ramp(t, turn, turn + 0.45), dx = home > 0 ? lerp(mid, START, home) : lerp(START, mid, go * go * (3 - 2 * go)), run = (go > 0 && go < 1) || (home > 0 && home < 1)
-          deer.position.set(dx, 0.03 + (run ? 0.07 * Math.abs(Math.sin(t * 15 + i)) : 0), v); deer.rotation.set(0, Math.PI * spin * (i === 2 ? -1 : 1) * (1 - ramp(t, 8, 8.6)), run ? 0.12 * Math.sin(t * 15 + i) : 0); deer.trot(t * 15 + i, run ? 0.9 : 0); deer.head.rotation.z = run ? -0.15 : 0
-          // The skiers have no such choice.
+          deer.position.set(dx, 0.03 + (run ? 0.07 * Math.abs(Math.sin(t * 15 + i)) : 0), v + (i === 2 ? 0.14 * hold(t, 3.35, 3.6, 3.95, 4.2) : 0)); deer.rotation.set(0, Math.PI * spin * (i === 2 ? -1 : 1) * (1 - ramp(t, 8, 8.6)), run ? 0.12 * Math.sin(t * 15 + i) : 0); deer.trot(t * 15 + i, run ? 0.9 : 0); deer.head.rotation.z = run ? -0.15 : 0
+          // The skiers have no such choice. They pass on the outside.
           const goal = [7.7, 7.2, 8.4][i], s0 = START - 0.62, let0 = mid - 0.62, glide = part(t, turn, goal), sx = t < turn ? dx - 0.62 : lerp(let0, long - 0.02 - 0.25 * [0.9, 0, 1.7][i], 1 - (1 - glide) ** 1.8), joy = hold(t, goal, goal + 0.3, 9.8, 10.2)
-          who.g.visible = back < 0.98 || t > 10.7; who.g.position.set(t > 10.7 ? s0 : sx, 0.03 + 0.1 * joy * Math.abs(Math.sin(t * 8 + i)), v + (t > turn && t < 10.7 ? 0.14 * (i - 1) * 0.3 : 0)); who.g.rotation.set(t > 1.5 && t < turn ? -0.25 : 0, Math.PI / 2 - (t < 10.7 ? 1.3 * joy : 0), 0.18 * Math.sin(t * 7 + i) * part(t, turn, turn + 0.2) * (1 - glide), 'YXZ'); who.g.scale.setScalar(0.86 * Math.max(0.01, t > 10.7 ? again : 1 - back))
+          who.g.visible = back < 0.98 || t > 10.7; who.g.position.set(t > 10.7 ? s0 : sx, 0.03 + 0.1 * joy * Math.abs(Math.sin(t * 8 + i)), v + [-0.24, 0.16, 0.26][i] * hold(t, turn - 0.15, turn + 0.2, turn + 1.4, turn + 2)); who.g.rotation.set(t > 1.5 && t < turn ? -0.25 : 0, Math.PI / 2 - (t < 10.7 ? 1.3 * joy : 0), 0.18 * Math.sin(t * 7 + i) * part(t, turn, turn + 0.2) * (1 - glide), 'YXZ'); who.g.scale.setScalar(0.86 * Math.max(0.01, t > 10.7 ? again : 1 - back))
           const pull = t < turn; who.armL.rotation.x = who.armR.rotation.x = lerp(pull ? -1.35 : -0.9 + 0.8 * Math.sin(t * 9 + i) * (1 - glide), -2.8, joy); who.legL.rotation.x = who.legR.rotation.x = 0; who.head.rotation.y = 0.9 * hold(t, turn + 0.3, turn + 0.6, turn + 1.4, turn + 1.7) * (i ? 1 : -1)
           line.visible = pull || t > 11.2 || t === 0; a.set((pull ? sx : s0) + 0.13, 0.29, v); b.set((pull ? dx : START) - 0.12, 0.36, v).sub(a); line.position.copy(a); line.scale.y = b.length(); line.quaternion.setFromUnitVectors(up, b.normalize())
         })
@@ -110,11 +110,11 @@ export function inland({ kit, root, sound, sparks, act, secret, nap, show, heigh
   // ---------- the pines ----------
   {
     const [x, z] = spots.pines, spot = kit.live(root, x, height(x, z), z), ground = (u: number, v: number) => height(x + u, z + v) - spot.position.y
-    const trees = ([[-0.45, 0.25, 1.05], [0.05, 0.4, 1.25], [0.5, 0.2, 1.1], [-0.2, -0.05, 1.3], [0.32, -0.15, 1.05], [-0.62, -0.1, 0.9], [-1, 0.5, 0.9]] as const).map(([u, v, s], i) => {
+    const trees = ([[-0.5, 0.38, 1], [0.08, 0.5, 1.15], [0.66, 0.32, 1.05], [-0.2, -0.12, 1.2], [0.42, -0.24, 1], [-0.78, -0.16, 0.88], [-1.12, 0.55, 0.88]] as const).map(([u, v, s], i) => {
       const g = kit.live(spot, u, 0, v), body = kit.live(g); g.scale.setScalar(s); kit.disk(body, '#9a6242', 0.06, 0.5, 0, 0, 0, 0.042, 7); kit.ball(body, '#3f7350', 0.24, 0, 0.6, 0, 0.18, 0.22); kit.ball(body, '#4a8058', 0.18, 0.05, 0.78, 0.03, 0.15); for (const e of [-1, 1]) { kit.ball(body, '#ffffff', 0.045, e * 0.055, 0.56, 0.205); kit.ball(body, '#1d1a22', 0.022, e * 0.055, 0.56, 0.24) } for (const e of [-1, 1]) kit.box(body, '#7d4d34', 0.05, 0.03, 0.08, e * 0.04, 0, 0.03)
       const scarf = kit.live(body); if (i === 6) { kit.ring(scarf, '#d8573c', 0.06, 0.026, 0, 0.28, 0).rotation.x = Math.PI / 2; kit.box(scarf, '#d8573c', 0.04, 0.14, 0.02, 0.04, 0.14, 0.06) } return { g, body, u, v, i, s }
     })
-    const cold = kit.live(spot, -1, 0, 0.5); kit.ball(cold, '#f4f9fb', 0.34, 0, 0.0, 0, 0.03, 0.26)
+    const cold = kit.live(spot, -1.12, 0, 0.55); kit.ball(cold, '#f4f9fb', 0.34, 0, 0.0, 0, 0.03, 0.26)
     nap('pines', ...trees.map((q): Rest => [q.g]))
     secret('pines', spot, {
       seconds: 10.5,

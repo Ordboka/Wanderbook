@@ -3,6 +3,16 @@ import * as T from 'three'
 import { TAU } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
 
+/** How high the ground is as it is drawn: the triangles are a little above or below the real slope. No ground is -0.3. */
+export function surface(mesh: T.Mesh, S = 0.25) {
+  const p = mesh.geometry.attributes.position, tiles = new Map<number, number[]>(), key = (x: number, z: number) => Math.floor(x / S) * 4096 + Math.floor(z / S)
+  for (let k = 0; k < p.count; k += 3) { const xs = [0, 1, 2].map((i) => p.getX(k + i)), zs = [0, 1, 2].map((i) => p.getZ(k + i)); for (let a = Math.floor(Math.min(...xs) / S); a <= Math.floor(Math.max(...xs) / S); a++) for (let b = Math.floor(Math.min(...zs) / S); b <= Math.floor(Math.max(...zs) / S); b++) { const l = tiles.get(a * 4096 + b); if (l) l.push(k); else tiles.set(a * 4096 + b, [k]) } }
+  return (x: number, z: number) => {
+    let y = -0.3
+    for (const k of tiles.get(key(x, z)) ?? []) { const ax = p.getX(k), az = p.getZ(k), bx = p.getX(k + 1) - ax, bz = p.getZ(k + 1) - az, cx = p.getX(k + 2) - ax, cz = p.getZ(k + 2) - az, d = bx * cz - bz * cx, u = ((x - ax) * cz - (z - az) * cx) / d, v = ((z - az) * bx - (x - ax) * bz) / d; if (u > -1e-6 && v > -1e-6 && u + v < 1 + 1e-6) y = Math.max(y, p.getY(k) * (1 - u - v) + p.getY(k + 1) * u + p.getY(k + 2) * v) }
+    return y
+  }
+}
 /** The Christmas house: an old prayer house, yellow, with tall windows, and a wreath that never comes down. */
 export function yule(kit: Kit, p: T.Object3D) {
   const Y = '#f2bf3a', W = '#fffaf0', R = '#c8372d', G = '#2f7a4a'

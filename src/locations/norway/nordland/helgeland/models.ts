@@ -13,11 +13,12 @@ export function pierced(kit: Kit, p: T.Object3D, { w = 1.3, h = 1.8, d = 0.5, ho
   for (let i = 0; i < N; i++) {
     for (let k = 0; k < 4; k++) {
       const A = outer(i, k), B = outer(i + 1, k), C = outer(i, k + 1), D = outer(i + 1, k + 1); tri(A, B, C); tri(B, D, C)
+      if (back && !k) continue // nothing to see behind the back wall
       const a = inner(i, k), b = inner(i + 1, k), e = inner(i, k + 1), f = inner(i + 1, k + 1), tone = inside[0]; tri(a, e, b, tone); tri(b, e, f, tone)
     }
     tri(outer(i, 4), outer(i + 1, 4), inner(i, 4)); tri(outer(i + 1, 4), inner(i + 1, 4), inner(i, 4))
     if (back) tri(inner(i, 1), inner(i + 1, 1), [hx, hy, slices[1][0] * d], inside.at(-1))
-    tri(outer(i + 1, 0), outer(i, 0), inner(i, 0)); tri(outer(i + 1, 0), inner(i, 0), inner(i + 1, 0))
+    if (back) tri(outer(i + 1, 0), outer(i, 0), [0, hy, slices[0][0] * d]); else { tri(outer(i + 1, 0), outer(i, 0), inner(i, 0)); tri(outer(i + 1, 0), inner(i, 0), inner(i + 1, 0)) }
   }
   return kit.mesh(p, kit.colored(pos, col), '#ffffff')
 }

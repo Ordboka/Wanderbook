@@ -32,7 +32,7 @@ export function manor(kit: Kit, p: T.Object3D) {
     kit.box(h, TRIM, 0.29, 0.05, 0.16, a(s * 0.145), 0.5, 0.09); kit.box(h, TRIM, 0.28, 0.09, 0.02, a(s * 0.14), 0.55, 0.16)
     return h
   })
-  return { floor: 0.1, front: f, /** 0 shut, 1 wide open. */ open(k: number) { halves.forEach((h, i) => (h.rotation.y = (i ? 1 : -1) * 2.15 * k)) } }
+  return { floor: 0.1, front: f, /** 0 shut, 1 wide open. */ open(k: number) { halves.forEach((h, i) => (h.rotation.y = (i ? 1 : -1) * 1.75 * k)) } }
 }
 /** An airliner, nose to +x. */
 export function plane(kit: Kit, p: T.Object3D, tail = '#c8202f', body = '#fbfbf8') {

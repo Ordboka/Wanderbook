@@ -9,6 +9,8 @@ export function makeStage<K extends string>(world: World3D<K>, height: (x: numbe
   const { kit, root, every, sparks } = world, naps = new Map<string, Rest[]>()
   return {
     ...world, height, spots,
+    /** Who has to go while a show tells about long ago. */
+    past: [] as ((on: boolean) => void)[],
     /** While a show waits, its parts stand still as one piece. `nap` names them, and the few that move all the same. */
     nap: (id: string, ...rests: Rest[]) => void naps.set(id, rests),
     secret: ((id, target, show) => world.secret(id as K, target, resting(show, ...(naps.get(id) ?? [])))) as World3D<string>['secret'],

@@ -3,6 +3,7 @@ import * as T from 'three'
 import { dice, lerp } from '@/engine/ease'
 import type { Kit, P3 } from '@/engine/kit'
 
+const inverse = new T.Matrix4(), side = new T.Vector3()
 const curve = (pts: [number, number][], y: number) => { let i = 1; while (i < pts.length - 1 && pts[i][0] < y) i++; const [a, p] = pts[i - 1], [b, q] = pts[i], k = Math.min(1, Math.max(0, (y - a) / (b - a))); return lerp(p, q, k * k * (3 - 2 * k)) }
 
 /** The open hull of a Nordland boat, points along +x: overlapping planks, slim, high at both ends. `from` and `to` (-1 to 1) leave part of it out. */
@@ -18,23 +19,30 @@ export function hull(kit: Kit, p: T.Object3D, len: number, tones: [string, strin
   for (const s of [-1, 1]) if ((s < 0 && from === -1) || (s > 0 && to === 1)) kit.tube(p, tones[2], [[s * half * 0.8, len * 0.05, 0], [s * half * 0.97, len * 0.16, 0], [s * half * 1.06, len * 0.38, 0]], len * 0.018)
   for (const x of [-0.45, -0.1, 0.3]) if (x > from + 0.1 && x < to - 0.1) kit.box(p, tones[1], len * 0.05, len * 0.012, len * 0.25 * (1 - Math.abs(x) ** 2), x * half, len * 0.085, 0)
 }
-/** One square sail that fills with wind towards +x. `hoist(k)` pulls it up, `fill(k)` blows into it. */
+/** One square sail that fills with wind towards +x. `hoist(k)` pulls it up, yard and all, `fill(k)` blows into it. */
 export function squareSail(kit: Kit, p: T.Object3D, wide: number, tall: number, foot: number, cloth = '#f3ead6') {
   const g = kit.live(p), sail = kit.live(g), pos: number[] = [], n = 7, bulge = 0.24 * wide
-  kit.rod(g, '#8a5f3c', [0, 0, 0], [0, foot + tall + wide * 0.16, 0], wide * 0.022)
+  kit.rod(g, '#8a5f3c', [0, foot * 0.2, 0], [0, foot + tall + wide * 0.16, 0], wide * 0.022)
   const at = (i: number, j: number): P3 => { const u = (i / n) * 2 - 1, v = j / n; return [bulge * (1 - u * u * 0.8) * Math.sin(Math.PI * (0.12 + 0.8 * (1 - v))), v * tall - tall, (u * wide * lerp(1.12, 0.9, v)) / 2] }
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]) pos.push(...at(i + a, j + b))
   const shape = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); shape.computeVertexNormals()
   kit.mesh(sail, shape, new T.MeshStandardMaterial({ color: cloth, roughness: 0.9, side: T.DoubleSide }))
   for (const v of [0.33, 0.62]) kit.tube(sail, '#c9b893', Array.from({ length: 5 }, (_, i): P3 => { const u = i / 2 - 1; return [bulge * (1 - u * u * 0.8) * Math.sin(Math.PI * (0.12 + 0.8 * (1 - v))) + 0.008, v * tall - tall, (u * wide * lerp(1.12, 0.9, v)) / 2] }), wide * 0.007)
-  kit.rod(g, '#8a5f3c', [0, foot + tall, -wide * 0.52], [0, foot + tall, wide * 0.52], wide * 0.02)
-  sail.position.y = foot + tall
-  return { g, sail, hoist(k: number) { sail.scale.y = Math.max(0.05, k) }, fill(k: number) { sail.scale.x = Math.max(0.1, k) } }
+  const yard = kit.live(g); kit.rod(yard, '#8a5f3c', [0, 0, -wide * 0.52], [0, 0, wide * 0.52], wide * 0.02)
+  sail.position.y = yard.position.y = foot + tall
+  return { g, sail, yard, hoist(k: number) { sail.scale.y = Math.max(0.05, k); sail.position.y = yard.position.y = foot + lerp(0.24 * tall, tall, k) }, fill(k: number) { sail.scale.x = Math.max(0.1, k) } }
 }
-/** Two oars that dip together. */
-export function oars(kit: Kit, p: T.Object3D, long: number, y: number, wide: number) {
-  const pair = [-1, 1].map((s) => { const o = kit.live(p, 0, y, s * wide); kit.rod(o, '#d8b98a', [0, 0, -s * long * 0.3], [0, 0, s * long * 0.7], long * 0.018); kit.box(o, '#d8b98a', long * 0.09, 0.012, long * 0.2, 0, 0, s * long * 0.72); return { o, s } })
-  return (t: number) => pair.forEach(({ o, s }) => { o.rotation.set(s * (0.28 + 0.2 * Math.sin(t)), s * 0.45 * Math.cos(t), 0, 'YXZ') })
+/** Two oars that dip together. A `rower` with two arms holds on to them. Stowed (1) they lie along the side. */
+export function oars(kit: Kit, p: T.Object3D, long: number, y: number, wide: number, rower?: T.Object3D, arms: T.Object3D[] = [], reach = 0.2) {
+  const pair = [-1, 1].map((s) => { const o = kit.live(p, 0, y, s * wide); kit.rod(o, '#d8b98a', [0, 0, -s * long * 0.3], [0, 0, s * long * 0.7], long * 0.018); kit.box(o, '#d8b98a', long * 0.09, 0.012, long * 0.2, 0, 0, s * long * 0.72); return { o, s } }), grip = new T.Vector3(), down = new T.Vector3(0, -1, 0)
+  return (t: number, stow = 0) => {
+    pair.forEach(({ o, s }) => { o.rotation.set(s * lerp(0.28 + 0.2 * Math.sin(t), 0.02, stow), s * lerp(0.45 * Math.cos(t), -1.42, stow), 0, 'YXZ'); o.position.z = s * (wide + 0.03 * stow) })
+    if (!rower) return
+    rower.updateMatrix(); arms.forEach((arm) => {
+      const { o, s } = pair[side.copy(arm.position).applyMatrix4(rower.matrix).z > 0 ? 1 : 0]; o.updateMatrix(); grip.set(0, 0, -s * long * 0.27).applyMatrix4(o.matrix).applyMatrix4(inverse.copy(rower.matrix).invert()).sub(arm.position)
+      const far = grip.length(); arm.quaternion.setFromUnitVectors(down, grip.normalize()); arm.scale.y = lerp(far / reach, 1, stow); if (stow > 0.5) arm.rotation.set(-0.5, 0, 0)
+    })
+  }
 }
 /** Stretched out like a fish, points along +x. */
 export function cod(kit: Kit, p: T.Object3D, size = 1, color = '#8d9a6b') {

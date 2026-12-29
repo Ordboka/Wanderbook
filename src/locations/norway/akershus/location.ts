@@ -40,7 +40,7 @@ At Eidsvoll the line met the paddle steamers on Mjøsa, the country’s biggest 
 
 The same stretch is still used by commuters. The fast trains to the airport run beside it, mostly in a tunnel at first, and take about twenty minutes from Oslo. There is no timber on those.`,
       source: 'https://snl.no/Hovedbanen',
-      coords: [60.253, 11.24],
+      coords: [60.253, 11.266],
       size: [0.7, 1.6],
     },
     delta: {

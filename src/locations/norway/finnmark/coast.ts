@@ -6,6 +6,7 @@ import { reindeer } from '../shared'
 import type { Stage } from './alta/stage'
 import type { Rest } from './nordkapp/rest'
 import { smallCar } from './shared'
+import { TANA } from './ways'
 
 export function coast({ kit, root, sound, sparks, act, secret, nap, show, height, spots }: Stage) {
   const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
@@ -34,7 +35,7 @@ export function coast({ kit, root, sound, sparks, act, secret, nap, show, height
         const on = t > 0.05 && t < 8.7
         rocks.forEach((g, i) => { const k = t === 0 ? 1 : Math.max(1 - ramp(t, 0.05, 0.5), t > 8 + i * 0.25 ? 0.8 + 0.2 * pop(part(t, 8 + i * 0.25, 8.4 + i * 0.25)) : 0); g.visible = k > 0.02; g.scale.setScalar(SIZE[i] * Math.max(0.01, k)) })
         trolls.forEach(({ g, arms }, i) => {
-          const come = part(t, 0.3, 3 + i * 0.05), [u, v] = seats[i], shore = [-0.35, 0.15, 0.62][i], dig = hold(t, 3.9, 4.1, 5.5, 5.7), dread = ramp(t, 7.3, 7.7), inPit = i === 2 ? hold(t, 5.9, 6.3, 7.1, 7.4) : 0, back = ramp(t, 7.2, 7.95), stand = [[-0.1, 0.6], [0.25, 0.32], [0.62, 0.6]][i]
+          const come = part(t, 0.3, 3 + i * 0.05), [u, v] = seats[i], shore = [-0.35, 0.15, 0.62][i], dig = hold(t, 3.9, 4.1, 5.5, 5.7), dread = ramp(t, 7.3, 7.7), inPit = i === 2 ? hold(t, 5.9, 6.3, 7.1, 7.4) : 0, back = ramp(t, 7.2, 7.95), stand = [[-0.18, 0.62], [0.25, 0.22], [0.67, 0.6]][i]
           const x0 = lerp(-2 + i * 0.5, shore, come), z0 = lerp(0.1, 0.35, come), w = ramp(t, 3.4, 3.95); let px = lerp(lerp(x0, stand[0], w), u, back), pz = lerp(lerp(z0, stand[1], w), v, back); px = lerp(px, 0.25, inPit); pz = lerp(pz, 0.62, inPit)
           g.visible = on && t < 8 + i * 0.25; const ground = Math.max(-0.02, height(x + px, z + pz) - spot.position.y), step = (come > 0 && come < 1) || (back > 0 && back < 1)
           g.position.set(px, ground + (step ? 0.05 * Math.abs(Math.sin(t * 7 + i * 1.4)) : 0) - 0.2 * inPit + 0.06 * dig * Math.abs(Math.sin(t * 7.8 + i * 2)), pz); g.rotation.set(0.35 * dig, step && come < 1 ? 1.4 : lerp([1.0, 0, -1.0][i], 0.3 - i * 0.3, Math.max(back, inPit)), step ? 0.09 * Math.sin(t * 7 + i) : 0, 'YXZ'); g.scale.setScalar(SIZE[i] * Math.max(0.01, ramp(t, 0.05, 0.4)))
@@ -51,12 +52,12 @@ export function coast({ kit, root, sound, sparks, act, secret, nap, show, height
   {
     const [x, z] = spots.whales, spot = kit.live(root, x, height(x, z), z)
     kit.box(spot, '#a8845d', 1.2, 0.05, 0.34, 0.1, -0.02, -0.52); for (const u of [-0.4, 0.1, 0.6]) kit.rod(spot, '#5d4636', [u, -0.3, -0.62], [u, 0.03, -0.62], 0.03)
-    const hall = kit.live(spot, -0.05, 0, 0), planks = kit.live(spot, -0.05, 0, 0); kit.house(hall, '#a8402f', 0, 0, { w: 0.62, d: 0.9, h: 0.42, turn: Math.PI / 2, roof: '#5b5f66', chimney: false }); kit.house(hall, '#b8583f', -0.62, 0.1, { w: 0.4, d: 0.5, h: 0.26, roof: '#6a5a50', chimney: false })
+    const hall = kit.live(spot, -0.05, 0, 0), planks = kit.live(spot, -0.05, 0, 0); kit.house(hall, '#a8402f', 0, 0, { w: 0.62, d: 0.9, h: 0.42, turn: Math.PI / 2, roof: '#5b5f66', chimney: false }); kit.house(hall, '#b8583f', -0.74, 0.1, { w: 0.4, d: 0.5, h: 0.26, roof: '#6a5a50', chimney: false })
     for (let i = 0; i < 16; i++) { const b = kit.box(planks, i % 3 ? '#a8402f' : '#7a5a42', 0.4, 0.03, 0.07, -0.45 + 0.9 * dice(i), 0.03 * (i % 4), -0.25 + 0.5 * dice(i, 3)); b.rotation.y = i * 1.3; b.rotation.z = 0.2 * Math.sin(i * 3) }
     const stack = kit.live(spot, 0.62, 0, 0.06), top = kit.live(stack, 0, 0.35, 0); kit.disk(stack, '#9a5a44', 0.15, 0.36, 0, 0, 0, 0.13, 14); kit.disk(top, '#a5634b', 0.13, 0.85, 0, 0, 0, 0.085, 14); kit.disk(top, '#7d4636', 0.105, 0.07, 0, 0.83, 0); for (const y of [0.2, 0.45]) kit.disk(top, '#c9b8a4', 0.13 - y * 0.05, 0.03, 0, y, 0)
     const men = Array.from({ length: 7 }, (_, i) => kit.person(spot, 0, 0, 0, { coat: ['#4b5b6b', '#6a4a3a', '#e0b23c', '#3f5a4b', '#7a6a55', '#4b5b6b', '#c8553d'][i], hat: i % 2 ? '#3a3f4a' : '#e0b23c', trousers: '#33302a', size: 0.74 })), ropes = [0, 1].map(() => { const g = kit.live(spot); kit.disk(g, '#d9c49a', 0.012, 1, 0, 0, 0, 0.012, 5); return g })
     const whale = kit.live(spot), tail = kit.live(whale, -0.62, 0.05, 0), jet = kit.live(whale, 0.3, 0.26, 0); kit.ball(whale, '#33475a', 0.68, 0, 0, 0, 0.27, 0.26); kit.ball(whale, '#c9d3d8', 0.6, 0.06, -0.09, 0, 0.21, 0.23); kit.ball(tail, '#33475a', 0.24, -0.08, 0.02, 0, 0.08, 0.08); for (const s of [-1, 1]) { kit.ball(tail, '#33475a', 0.13, -0.3, 0.04, s * 0.14, 0.035, 0.19).rotation.y = s * 0.5; kit.ball(whale, '#ffffff', 0.035, 0.42, 0.03, s * 0.2); kit.ball(whale, '#1d1a22', 0.019, 0.44, 0.032, s * 0.222) }
-    const fin = kit.live(whale, 0.12, -0.02, 0.22); kit.ball(fin, '#33475a', 0.09, 0, 0, 0.15, 0.03, 0.2); kit.cone(jet, kit.lit('#eaf6fa'), 0.16, 0.6, 0, 0.6, 0, 9).rotation.x = Math.PI
+    const fin = kit.live(whale, 0.12, -0.02, 0.22); kit.ball(fin, '#33475a', 0.09, 0, 0, 0.15, 0.03, 0.2); for (let i = 0; i < 18; i++) { const k = i / 17, a = i * 2.4; kit.ball(jet, kit.lit('#eaf6fa'), 0.025 + 0.035 * k, Math.cos(a) * 0.13 * k * k, 0.55 * k, Math.sin(a) * 0.13 * k * k) }
     const a = V(0, 0, 0), b = V(0, 0, 0), up = V(0, 1, 0)
     nap('whales', [spot])
     secret('whales', spot, {
@@ -66,7 +67,7 @@ export function coast({ kit, root, sound, sparks, act, secret, nap, show, height
         const heave = [2, 2.8, 3.6].reduce((s, q) => s + hop(t, q, q + 0.6), 0), fall = part(t, 4.3, 5.25) ** 2, back = pop(part(t, 10.8, 11.6)), again = t > 10.8
         top.rotation.set(-(0.06 * heave + 2.2 * fall), 0, 0); top.visible = t < 5.35 || again; if (again) top.rotation.set(0, 0, 0); top.scale.setScalar(again ? Math.max(0.01, back) : 1)
         const crash = ramp(t, 5.7, 6.1); hall.visible = crash < 0.98 || again; hall.scale.set(1 + 0.2 * (again ? 0 : crash), Math.max(0.01, again ? back : 1 - crash), 1); hall.rotation.z = again ? 0 : 0.03 * heave; show(planks, hold(t, 5.8, 6.1, 10.6, 11))
-        men.forEach((p, i) => { const k = hold(t, 0.1 + i * 0.06, 0.6 + i * 0.06, 10.2, 10.7), v = i / 6, joy = hold(t, 8.6, 8.9, 10, 10.3), px = lerp(-0.6, 1.25, v), pz = -0.02 + 0.95 - 0.3 * Math.abs(v - 0.5) + 0.12 * heave + 0.25 * hop(t, 4.4, 5); show(p.g, 0.74 * k); p.g.position.set(px, height(x + px, z + pz) - spot.position.y + 0.1 * joy * Math.abs(Math.sin(t * 8 + i)), pz); p.g.rotation.set(-0.2 * heave - 1.3 * hop(t, 4.4, 5.6), Math.PI, 0, 'YXZ'); p.armL.rotation.x = p.armR.rotation.x = lerp(t < 4.4 ? -1.5 : -0.2, -2.8, joy) })
+        men.forEach((p, i) => { const k = hold(t, 0.1 + i * 0.06, 0.6 + i * 0.06, 10.2, 10.7), v = i / 6, joy = hold(t, 8.6, 8.9, 10, 10.3), px = lerp(-0.72, 0.98, v), pz = -0.02 + 0.95 - 0.3 * Math.abs(v - 0.5) + 0.12 * heave + 0.25 * hop(t, 4.4, 5); show(p.g, 0.74 * k); p.g.position.set(px, height(x + px, z + pz) - spot.position.y + 0.1 * joy * Math.abs(Math.sin(t * 8 + i)), pz); const down = hop(t, 4.4, 5.6), foot = p.g.position.y; p.g.position.y += 0.07 * down; p.g.rotation.set(-0.2 * heave - (1.3 - Math.atan2(height(x + px, z + pz + 0.35) - spot.position.y - foot, 0.35)) * down, Math.PI, 0, 'YXZ'); p.armL.rotation.x = p.armR.rotation.x = lerp(t < 4.4 ? -1.5 : -0.2, -2.8, joy) })
         ropes.forEach((r, i) => { const m = men[i ? 5 : 2].g.position, on = t > 0.8 && t < 4.6; r.visible = on; stack.updateMatrix(); top.updateMatrix(); a.set(0, 0.82, 0).applyMatrix4(top.matrix).applyMatrix4(stack.matrix); b.set(m.x, m.y + 0.22, m.z - 0.1).sub(a); r.position.copy(a); r.scale.y = on ? Math.max(0.01, b.length()) : 1; r.quaternion.setFromUnitVectors(up, on ? b.normalize() : up) })
         const rise = ramp(t, 6.8, 7.8) * (1 - ramp(t, 10, 11)); whale.visible = rise > 0.01; whale.position.set(0.35, -0.55 + 0.6 * rise - spot.position.y, -1.45); whale.rotation.set(0, -0.45, 0.28 * rise + 0.04 * Math.sin(t * 2)); fin.rotation.x = -0.9 * hold(t, 8.8, 9.1, 9.8, 10.1) * (1 + 0.4 * Math.sin(t * 10)); tail.rotation.z = 0.35 * Math.sin(t * 2.4); show(jet, hold(t, 8.1, 8.3, 8.6, 9.2))
       },
@@ -131,16 +132,14 @@ export function coast({ kit, root, sound, sparks, act, secret, nap, show, height
 
   // ---------- the bridge at Tana ----------
   {
-    const [x, z] = spots.tana, y0 = 0.12, spot = kit.live(root, x, y0, z), HALF = 1.0; spot.rotation.y = 0.1
-    // Here the river is as wide as it feels.
-    kit.area(spot, '#b9ab86', [[-0.62, -1.1], [0.55, -1.15], [0.68, 0], [0.6, 1.1], [-0.55, 1.15], [-0.7, 0]], { y: -0.03, h: 0.022 }); kit.area(spot, kit.water('#2b7ea6', '#86cfdb'), [[-0.5, -1.05], [0.42, -1.1], [0.56, 0], [0.48, 1.05], [-0.42, 1.1], [-0.58, 0]], { y: -0.02, h: 0.024 })
-    for (const s of [-1, 1]) { const b = kit.box(spot, '#6b6970', 0.42, 0.13, 0.24, s * 0.86, 0, 0); b.rotation.z = -s * 0.14 }
-    const grand = kit.live(spot), wood = kit.live(spot), white = '#f2f3f0'; kit.box(grand, '#8d929a', HALF * 2 - 0.4, 0.045, 0.24, 0, 0.13, 0); kit.box(grand, white, HALF * 2 - 0.4, 0.02, 0.27, 0, 0.12, 0)
-    const bulbs: T.MeshBasicMaterial[] = []; for (const s of [-1, 1]) { const px = s * 0.36; for (const w of [-1, 1]) { kit.rod(grand, white, [px, -0.1, w * 0.15], [px, 1.05, w * 0.03], 0.028); for (let i = 1; i < 5; i++) for (const e of [-1, 1]) { const u = px + e * i * 0.095; if (Math.abs(u) < 0.83) kit.rod(grand, white, [px, 1.02 - i * 0.05, w * 0.035], [u, 0.17, w * 0.13], 0.006) } } const m = new T.MeshBasicMaterial({ color: '#ffffff' }); bulbs.push(m); const l = kit.live(grand, px, 1.07, 0); kit.ball(l, m, 0.045); const row = kit.live(grand); for (let i = 0; i < 6; i++) for (const w of [-1, 1]) kit.ball(row, m, 0.018, s * (0.06 + i * 0.13), 0.15, w * 0.14) }
+    const [x, z] = spots.tana, y0 = TANA.y, spot = kit.live(root, x, y0, z); spot.rotation.y = TANA.turn
+    const ramps = kit.live(spot); for (const s of [-1, 1]) kit.cut(ramps, '#6b6970', [[s * 0.62, -0.14], [s * 1.1, -0.14], [s * 1.1, TANA.foot - 0.008], [s * 0.62, 0.174]], 0.25)
+    const grand = kit.live(spot), wood = kit.live(spot), white = '#f2f3f0'; kit.box(grand, '#6b6970', 1.28, 0.045, 0.26, 0, 0.13, 0); kit.box(grand, white, 1.28, 0.02, 0.3, 0, 0.12, 0)
+    const bulbs: T.MeshBasicMaterial[] = []; for (const s of [-1, 1]) { const px = s * 0.36; for (const w of [-1, 1]) { kit.rod(grand, white, [px, -0.1, w * 0.21], [px, 1.05, w * 0.03], 0.022); for (let i = 1; i < 5; i++) for (const e of [-1, 1]) { const u = px + e * i * 0.095; if (Math.abs(u) < 0.83) kit.rod(grand, white, [px, 1.02 - i * 0.05, w * 0.035], [u, 0.15, w * 0.147], 0.006) } } const m = new T.MeshBasicMaterial({ color: '#ffffff' }); bulbs.push(m); const l = kit.live(grand, px, 1.07, 0); kit.ball(l, m, 0.045); const row = kit.live(grand); for (let i = 0; i < 6; i++) for (const w of [-1, 1]) kit.ball(row, m, 0.018, s * (0.06 + i * 0.13), 0.15, w * 0.152) }
     const boards = Array.from({ length: 11 }, (_, i) => { const g = kit.live(wood, -0.7 + i * 0.14, 0.12, 0); kit.box(g, i % 2 ? '#a87d50' : '#9a7046', 0.13, 0.03, 0.26); return g }), legs = kit.live(wood); for (const u of [-0.45, 0, 0.45]) for (const w of [-1, 1]) kit.rod(legs, '#7a5a42', [u, -0.12, w * 0.1], [u, 0.12, w * 0.1], 0.024); for (const w of [-1, 1]) kit.rod(legs, '#8a6243', [-0.75, 0.1, w * 0.1], [0.75, 0.1, w * 0.1], 0.018)
-    const ice = kit.live(spot, 0, 0.028, 0), floes = Array.from({ length: 9 }, (_, i) => { const g = kit.live(spot); kit.disk(g, '#e6f2f6', 0.17 + 0.07 * dice(i), 0.035, 0, 0, 0, 0.17, 6); return g }); kit.area(ice, '#dceaf0', [[-0.5, -1.05], [0.42, -1.1], [0.56, 0], [0.48, 1.05], [-0.42, 1.1], [-0.58, 0]], { h: 0.014 }); kit.box(ice, '#c3d6df', 1.1, 0.018, 0.2, 0, 0, 0)
+    const ice = kit.live(spot, 0, 0.028, 0), floes = Array.from({ length: 9 }, (_, i) => { const g = kit.live(spot); kit.disk(g, '#e6f2f6', 0.17 + 0.07 * dice(i), 0.035, 0, 0, 0, 0.17, 6); return g }); kit.area(ice, '#dceaf0', [[-0.42, -0.72], [0.42, -0.72], [0.47, 0], [0.42, 0.72], [-0.42, 0.72], [-0.47, 0]], { h: 0.014 }); kit.box(ice, '#c3d6df', 0.92, 0.018, 0.2, 0, 0, 0)
     const car = smallCar(kit, spot, '#d8573c', 0.62), man = kit.person(spot, 0, 0, 0, { coat: '#5a6b4a', hat: '#c8372d', size: 0.8 }), pile = (i: number) => V(-1.02 + 0.03 * (i % 2), 0.0 + Math.floor(i / 2) * 0.032, 0.42 + 0.14 * (i % 2)), colors = ['#4fb0ff', '#b45ac0', '#53f0a0', '#ffc93c']
-    const hue = new T.Color(), v = V(0, 0, 0)
+    const hue = new T.Color()
     nap('tana', [grand])
     act('tana', spot, {
       seconds: 13,
@@ -152,7 +151,10 @@ export function coast({ kit, root, sound, sparks, act, secret, nap, show, height
         show(man.g, 0.8 * hold(t, 0.6, 0.9, 8.8, 9.2)); const mx = t < 3.2 ? lerp(-0.75, 0.6, part(t, 1, 3)) : -0.85, busy = (t > 1 && t < 3) || (t > 7.2 && t < 8.6); man.g.position.set(t < 3.2 ? mx : lerp(0.6, -0.86, ramp(t, 3.3, 4.1)), t < 3.2 ? 0.15 : 0.03, t < 3.2 ? 0.02 : 0.42 - 0.1 * ramp(t, 3.3, 4)); man.g.rotation.y = t < 3.2 ? -1.5 : 1.2; man.walk(t * 10, busy ? 0.4 : 0); man.armL.rotation.x = man.armR.rotation.x = busy ? -1.3 - 0.6 * Math.abs(Math.sin(t * 9)) : -2.6 * hold(t, 4.6, 4.9, 5.4, 5.7)
         const frost = hold(t, 3.2, 4.1, 5.85, 5.95); show(ice, frost > 0.01 ? 1 : 0); ice.scale.set(Math.max(0.01, frost), 1, Math.max(0.01, frost))
         const drift = part(t, 5.85, 8); floes.forEach((f, i) => { f.visible = drift > 0 && drift < 1; f.position.set(-0.36 + 0.34 * (i % 3) + 0.05 * Math.sin(t * 2 + i), 0.02, 0.7 - 0.55 * Math.floor(i / 3) - 1.6 * drift * (0.6 + 0.5 * dice(i))); f.rotation.set(0.12 * Math.sin(t * 5 + i), t * (dice(i) - 0.5) * 2, 0.12 * Math.cos(t * 4 + i)); f.scale.setScalar(Math.max(0.01, 1 - ramp(-f.position.z, 0.75, 1.1))) })
-        const over = part(t, 4.2, 5.75), later = ramp(t, 10, 12.4), home = t === 0 || later > 0; v.set(home ? lerp(-0.98, 0.98, t ? later : 0.5) : lerp(-0.98, 0.98, over), 0, 0); const bank = ramp(Math.abs(v.x), 0.5, 0.8); car.position.set(v.x, home ? 0.175 - 0.03 * ramp(Math.abs(v.x), 0.8, 1) : lerp(0.03, 0.14, bank), 0); car.rotation.set(0, 0, home ? 0 : -0.3 * Math.sin(over * TAU) * bank); show(car, 1); car.visible = t === 0 || (t > 4.1 && t < 6.6) || t > 10; car.scale.setScalar(t > 6.2 && t < 6.7 ? Math.max(0.01, 1 - part(t, 6.2, 6.6)) : t > 9 ? Math.max(0.01, ramp(t, 10, 10.3)) : t > 4 ? Math.max(0.01, ramp(t, 4.1, 4.3)) : 1); if (t > 12.4) { car.position.x = lerp(0.98, 0, ramp(t, 12.4, 13)) }
+        // On the ice first, and in the end over the new bridge. Every other day the ordinary traffic does that.
+        const over = part(t, 4.2, 5.75), later = part(t, 10, 12.7), fresh = t > 9, cx = fresh ? lerp(-1.25, 1.45, later) : lerp(-1.1, 1.1, over), up = (q: number) => lerp(TANA.deck, TANA.foot, part(Math.abs(q), 0.62, 1.07)); car.visible = fresh ? later > 0 && later < 1 : t > 4.1 && t < 6.1
+        car.position.set(cx, fresh ? up(cx) : lerp(0.05, TANA.foot, ramp(Math.abs(cx), 0.55, 0.95)), 0); car.rotation.set(0, 0, fresh ? Math.atan2(up(cx + 0.1) - up(cx - 0.1), 0.2) : 0); car.scale.setScalar(Math.max(0.01, fresh ? hold(later, 0, 0.08, 0.93, 1) : hold(t, 4.1, 4.3, 5.8, 6.1)))
+        ramps.scale.y = Math.max(0.05, now, hold(t, 0.4, 0.8, 2.9, 3.3), hold(t, 7.1, 7.5, 9, 9.3))
         const glow = hold(t, 9.9, 10.2, 12.2, 12.9), c = Math.max(0, (t - 10.1) / 0.5); bulbs.forEach((m, i) => m.color.set('#f4f4f0').lerp(hue.set(colors[(Math.floor(c) + i) % 4]), glow))
       },
       focus: 0.1, look: [0, 0.35, 0], photo: 10.7, walk: [[0, -18, 28, 1]],
@@ -163,13 +165,13 @@ export function coast({ kit, root, sound, sparks, act, secret, nap, show, height
   {
     const [x, z] = spots.plane, spot = kit.live(root, x, height(x, z), z), L = 1.0; spot.rotation.y = 0.35
     kit.box(spot, '#5b5e66', L * 2.3, 0.02, 0.3, 0, 0, 0); for (let i = 0; i < 8; i++) kit.box(spot, '#ffffff', 0.13, 0.024, 0.025, -0.95 + i * 0.27, 0, 0); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(spot, '#ffffff', 0.09, 0.024, 0.022, s * (L + 0.02), 0, -0.1 + i * 0.066)
-    kit.box(spot, '#f2efe6', 0.5, 0.2, 0.26, -0.3, 0, -0.42); kit.box(spot, kit.window, 0.4, 0.08, 0.27, -0.3, 0.07, -0.42); kit.box(spot, '#3f8a5a', 0.54, 0.04, 0.3, -0.3, 0.2, -0.42); kit.box(spot, '#f2efe6', 0.15, 0.42, 0.15, 0.07, 0, -0.42); kit.box(spot, kit.window, 0.19, 0.09, 0.19, 0.07, 0.42, -0.42); kit.box(spot, '#3f8a5a', 0.21, 0.03, 0.21, 0.07, 0.51, -0.42)
-    kit.rod(spot, '#f2efe8', [0.42, 0, -0.38], [0.42, 0.4, -0.38], 0.012); const sock = kit.live(spot, 0.42, 0.38, -0.38); kit.cone(sock, '#ff8a3c', 0.05, 0.24, 0, 0, 0, 8).rotation.z = -Math.PI / 2
+    kit.box(spot, '#f2efe6', 0.5, 0.2, 0.26, -0.5, 0, -0.64); kit.box(spot, kit.window, 0.4, 0.08, 0.27, -0.5, 0.07, -0.64); kit.box(spot, '#3f8a5a', 0.54, 0.04, 0.3, -0.5, 0.2, -0.64); kit.box(spot, '#f2efe6', 0.15, 0.42, 0.15, -0.13, 0, -0.64); kit.box(spot, kit.window, 0.19, 0.09, 0.19, -0.13, 0.42, -0.64); kit.box(spot, '#3f8a5a', 0.21, 0.03, 0.21, -0.13, 0.51, -0.64)
+    kit.rod(spot, '#f2efe8', [0.42, 0, -0.64], [0.42, 0.4, -0.64], 0.012); const sock = kit.live(spot, 0.42, 0.38, -0.64); kit.cone(sock, '#ff8a3c', 0.05, 0.24, 0, 0, 0, 8).rotation.z = -Math.PI / 2
     const bird = kit.live(spot), body = kit.live(bird); kit.ball(body, '#f7f7f3', 0.42, 0, 0.14, 0, 0.085, 0.085); kit.box(body, '#3f8a5a', 0.6, 0.025, 0.172, 0, 0.125, 0); for (let i = 0; i < 5; i++) kit.box(body, '#33405a', 0.05, 0.035, 0.166, -0.18 + i * 0.09, 0.155, 0); kit.box(body, '#33405a', 0.07, 0.04, 0.11, 0.28, 0.16, 0); kit.box(body, '#f7f7f3', 0.17, 0.02, 1.02, 0.03, 0.215, 0); kit.box(body, '#3f8a5a', 0.13, 0.2, 0.025, -0.36, 0.15, 0); kit.box(body, '#3f8a5a', 0.1, 0.02, 0.36, -0.38, 0.33, 0)
     const props = [-1, 1].map((s) => { kit.ball(body, '#3f8a5a', 0.13, 0.08, 0.185, s * 0.24, 0.045, 0.045); const g = kit.live(body, 0.215, 0.185, s * 0.24); kit.box(g, '#22242e', 0.012, 0.22, 0.02, 0, -0.11, 0); kit.box(g, '#22242e', 0.012, 0.02, 0.22, 0, -0.01, 0); return g }); for (const [u, w] of [[0.24, 0], [-0.02, 0.1], [-0.02, -0.1]]) { kit.rod(body, '#6b7078', [u, 0.1, w], [u, 0.04, w], 0.01); kit.disk(body, '#22202b', 0.032, 0.025, u, 0.032, w - 0.012, 0.032, 10).rotation.x = Math.PI / 2 }
     const folk = [['#c8372d', '#ffd24a'], ['#2f6fa8', undefined], ['#8a5aa0', '#f4f1ea'], ['#e0b23c', '#2f5fa8']].map(([coat, hat], i) => { const p = kit.person(spot, 0, 0, 0, { coat: coat as string, hat, size: 0.62 }), bag = kit.live(p.armR, 0.03, -0.2, 0); if (i === 1) kit.ball(bag, '#ffffff', 0.05); else if (i === 2) { kit.disk(bag, '#f4e2c4', 0.075, 0.05); kit.disk(bag, '#e2583a', 0.05, 0.02, 0, 0.05, 0) } else kit.box(bag, i ? '#7a5236' : '#4f7a4a', 0.12, 0.09, 0.05, 0, -0.06, 0); return p })
     // Round the bay and back. It stops where the runway does.
-    const STOP = -0.35, air = new T.CatmullRomCurve3([[STOP, 0.01, 0], [0.4, 0.02, 0], [0.95, 0.16, 0], [1.9, 0.75, -0.25], [2.5, 1.1, -1.3], [1.4, 1.4, -2.2], [-0.9, 1.35, -2], [-2.5, 1.05, -1.1], [-2.3, 0.7, -0.15], [-1.55, 0.3, 0], [-0.95, 0.01, 0], [-0.3, 0.01, 0], [0.4, 0.01, 0], [1.0, 0.01, 0]].map((p) => V(...(p as [number, number, number]))), false, 'centripetal')
+    const STOP = -0.35, air = new T.CatmullRomCurve3([[STOP, 0.01, 0], [0.4, 0.02, 0], [0.95, 0.16, 0], [1.9, 0.68, -0.25], [2.4, 0.95, -1.1], [1.35, 1.15, -1.8], [-0.85, 1.1, -1.65], [-2.4, 0.9, -1.0], [-2.25, 0.62, -0.15], [-1.55, 0.3, 0], [-0.95, 0.01, 0], [-0.3, 0.01, 0], [0.4, 0.01, 0], [1.0, 0.01, 0]].map((p) => V(...(p as [number, number, number]))), false, 'centripetal')
     nap('plane', [spot, ...props])
     secret('plane', spot, {
       seconds: 12,
@@ -181,12 +183,12 @@ export function coast({ kit, root, sound, sparks, act, secret, nap, show, height
         body.rotation.z = -0.16 * boing(t, 8.9, 9, 1.6) - 0.05 * hold(t, 8.7, 8.9, 9.4, 9.8); props.forEach((q) => (q.rotation.x = t * (t > 1.4 && t < 9.6 ? 34 : 9))); sock.rotation.y = 0.5 * Math.sin(t * 3)
         folk.forEach((q, i) => {
           // Two get off and two get on, and then the other way round.
-          const off = i < 2, door: [number, number] = [STOP - 0.12, 0.16], hall: [number, number] = [-0.3 + i * 0.1, -0.24], w = part(t, 0.1 + i * 0.25, 1.4 + i * 0.12), a = off ? w : 1 - w, land = i === 2 || i === 3 ? part(t, 9.5 + (i - 2) * 0.3, 10.6 + (i - 2) * 0.2) : 0
-          const px = land > 0 ? lerp(0.85, 0.42 - (i - 2) * 0.2, land) : lerp(door[0], hall[0], a), pz = land > 0 ? lerp(0.12, 0.42, land) : lerp(door[1], hall[1], a), seen = (w > 0.02 && w < 0.98) || (land > 0 && t < 11.7)
+          const off = i < 2, door: [number, number] = [STOP - (off ? 0.24 : 0.14), -0.15], hall: [number, number] = [-0.72 + i * 0.13, -0.46], w = part(t, [0.1, 0.4, 0.8, 1.1][i], [0.85, 1.15, 1.55, 1.85][i]), a = off ? w : 1 - w, land = i === 2 || i === 3 ? part(t, 9.5 + (i - 2) * 0.3, 10.6 + (i - 2) * 0.2) : 0
+          const px = land > 0 ? lerp(0.85, 0.46 - (i - 2) * 0.22, land) : lerp(door[0], hall[0], a), pz = land > 0 ? lerp(0.12, 0.42, land) : lerp(door[1], hall[1], a), seen = (w > 0.02 && w < 0.98) || (land > 0 && t < 11.7)
           q.g.visible = seen; q.g.position.set(px, 0.02, pz); q.g.rotation.y = land > 0 ? (land < 1 ? -0.8 : 0.2) : Math.atan2(hall[0] - door[0], hall[1] - door[1]) + (off ? 0 : Math.PI); q.walk(t * 12 + i, w < 1 || (land > 0 && land < 1) ? 0.6 : 0); q.armL.rotation.z = -2.5 * hold(t, 10.7, 10.9, 11.3, 11.6) * (land > 0 ? 1 : 0); q.g.scale.setScalar(0.62 * (land > 0 ? Math.max(0.01, 1 - ramp(t, 11.3, 11.7)) : 1))
         })
       },
-      focus: 0.13, look: [0, 0.45, -0.4], photo: 5.5, walk: [[0, 4, 32, 1]],
+      focus: 0.13, look: [0, 0.45, -0.4], photo: 5.5, walk: [[0, 4, 32, 1], [2.2, 4, 32, 1], [3.7, 4, 30, 1.35], [6.6, 4, 30, 1.35], [8.4, 4, 32, 1]],
     })
   }
 }
