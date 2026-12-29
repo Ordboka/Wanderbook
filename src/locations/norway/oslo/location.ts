@@ -187,7 +187,7 @@ There are over 2,600 kilometres of ski tracks, around 100 of them lit in the eve
 
 Going out for no particular reason, on foot or on skis, is called “å gå på tur”. It may be the closest thing Norway has to a national religion.`,
       source: 'https://en.wikipedia.org/wiki/Oslomarka',
-      at: [-2.8, -18.3, 2.9],
+      at: [-2.8, -21.6, 2.9],
       size: [8, 6],
     },
   },

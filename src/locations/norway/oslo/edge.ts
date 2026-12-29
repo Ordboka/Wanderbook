@@ -3,7 +3,7 @@ import type { P2 } from '@/engine/kit'
 import lines from '../lines.json'
 
 /** The rim of the island. The city itself reaches to about 25, and the counties around it get the rest. */
-export const RIM = 31.5
+export const RIM = 32.5
 const TURN = 2 * Math.PI, STEPS = 360
 
 export function readEdge(at: (lat: number, lon: number) => P2) {
