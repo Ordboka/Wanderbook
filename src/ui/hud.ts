@@ -1,7 +1,9 @@
 import { parties, type Progress } from '@/core/progress'
 import { family, trail, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
+import { dress } from './designs'
 import { h } from './dom'
+import { country, postmark } from './postmark'
 import { story } from './story'
 
 export type Kind = 'sights' | 'secrets'
@@ -39,7 +41,7 @@ export function standing(progress: Progress, place: Place) {
   return complete(progress, place) ? [h('span.star', { title: 'Complete', role: 'img', 'aria-label': 'Complete' }, '★')] : [badge('sights', sights), badge('secrets', secrets)]
 }
 /** "3/6" with the colour of its kind: blue for sights, gold for secrets. */
-export const badge = (kind: Kind, t: Tally) => h(`span.badge.${kind}`, { title: `${t.found} of ${t.total} ${kind}`, 'aria-label': `${t.found} of ${t.total} ${kind}` }, `${t.found}/${t.total}`)
+export const badge = (kind: Kind, t: Tally) => h(`span.badge.${kind}`, { title: `${t.found} of ${t.total} ${kind}`, 'aria-label': `${t.found} of ${t.total} ${kind}` }, String(t.found), h('i', {}, `/${t.total}`))
 
 interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; skip(): void; aside(pixels: number): void }
 
@@ -56,7 +58,7 @@ export class Hud {
   /** How many pixels at the bottom of the screen are behind a card. */
   covered = 0
 
-  constructor(root: HTMLElement, private progress: Progress, private act: Actions) {
+  constructor(private root: HTMLElement, private progress: Progress, private act: Actions) {
     const sky = h('span.icon.sun'), night = h('button.round', { 'aria-label': 'Switch between day and night', 'aria-pressed': 'false', onclick: () => {
       const dark = act.night()
       sky.className = dark ? 'icon moon' : 'icon sun'
@@ -86,6 +88,7 @@ export class Hud {
 
   show(place: Place) {
     this.place = place
+    dress(this.root, place)
     const path = trail(place)
     this.card.replaceChildren(...[
       h('div.plate', {}, path.length > 1 && h('nav.trail', { 'aria-label': 'Where you are' }, ...path.slice(0, -1).flatMap((p) => [h('button', { onclick: () => this.act.go(p.path) }, p.info.name), h('span', { 'aria-hidden': 'true' }, '›')])),
@@ -150,8 +153,12 @@ export class Hud {
   }
 
   /** Cards stay until the visitor closes them, or opens another. */
-  private open(el: HTMLElement) {
-    this.cards.replaceChildren(el, h('button.dismiss', { 'aria-label': 'Close', onclick: () => this.close() }, '×'))
+  private open(place: Place, kind: 'secret' | 'sight' | 'all', icon: string, when: Date, ...text: (Node | false | undefined)[]) {
+    const corner = h(`div.corner.${kind}`, {}, h('span.stamp', { 'data-country': country(place) }, icon, postmark(place, when)), h('div.address', { 'aria-hidden': 'true' }, ...trail(place).reverse().map((p) => h('span', {}, p.info.name))))
+    const letter = h('article.find', {}, h('div', {}, ...text))
+    // The stamp is stuck to the letter, so it goes along when somebody scrolls.
+    letter.addEventListener('scroll', () => { corner.style.transform = `translateY(${-letter.scrollTop}px)`; corner.style.opacity = String(Math.max(0, 1 - letter.scrollTop / 70)) }, { passive: true })
+    this.cards.replaceChildren(h('div.letter', {}, letter, corner, h('button.dismiss', { 'aria-label': 'Close', onclick: () => this.close() }, '×')))
   }
   close() {
     if (!this.cards.firstChild) return
@@ -163,11 +170,11 @@ export class Hud {
   }
   secret(place: Place, id: string) {
     const s = place.info.secrets[id]
-    this.open(h('article.find', {}, h('span.stamp', {}, s.icon), h('div', {}, h('b', {}, s.name), story(place, s))))
+    this.open(place, 'secret', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s))
   }
   sight(place: Place, id: string) {
     const s = place.info.sights![id]
-    this.open(h('article.find.sight', {}, h('span.stamp', {}, s.icon), h('div', {}, h('b', {}, s.name), story(place, s))))
+    this.open(place, 'sight', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s))
   }
   /** After something new: is that the last sight, the last secret, or the last of everything? */
   progressed(place: Place, kind: Kind) {
@@ -201,13 +208,13 @@ export class Hud {
     document.body.classList.remove('partying')
     this.whispers.replaceChildren()
     const next = trail(place).slice(0, -1).reverse().find((p) => complete(this.progress, p) && !parties.had(p.path))
-    this.open(h('article.find.all', {}, h('span.stamp', {}, '★'), h('div', {},
+    this.open(place, 'all', '★', new Date(),
       h('b', {}, `${place.info.name} is complete`),
       h('p', {}, 'Every sight seen and every secret found. There is a stamp in your logbook.'),
-      about?.text && story(place, { fact: about.text, source: about.source }),
+      !!about?.text && story(place, { fact: about.text, source: about.source }),
       next && h('p', {}, `That was the last one, so ${next.info.name} is complete too!`),
       h('div.choices', {},
         next && h('button.go', { onclick: () => { this.close(); this.act.party(next) } }, `Celebrate ${next.info.name}`),
-        h('button.more', { onclick: () => { this.close(); this.act.party(place) } }, 'Watch it again')))))
+        h('button.more', { onclick: () => { this.close(); this.act.party(place) } }, 'Watch it again')))
   }
 }

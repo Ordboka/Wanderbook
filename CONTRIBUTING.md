@@ -140,6 +140,25 @@ Finds are saved by place and id. If you split a place or move a secret, list the
 
 One mini model, about 1 unit wide, that people tap on the parent's map to enter.
 
+## design.ts
+
+What the place writes on: the pattern along the top of its cards and its pages in the logbook, the colours, the font of the titles, and what the buttons are made of. It counts for the places inside it too, so a place only needs one when it has an idea of its own. For the same reason a county's design is about the whole county: what one town is known for goes in the folder of that town. Without any it is plain airmail, which suits every country. The stamp and the postmark are the same everywhere.
+
+Pick what people know the place for, and look at how the real thing is made. `ui/patterns.ts` has knitting, stone, wood and paper. Buttons can have any shape (houses in Bergen, apples in Hardanger): `buttons()` draws them, at most 46 wide and 54 high so that they fit on a phone. Keep the middle calm, so that the icon and the compass stay easy to read.
+
+```ts
+export default defineDesign(() => ({
+  band: svg(120, 72, `…`),            // 72 high, repeats sideways, still clear at 46
+  paper: '#fffaf0', pen: '#7a3717',   // light paper, dark titles
+  accent: '#a14a20', stamp: '#3f8f7f',
+  css: `
+  ${buttons(46, 54, 17, (i) => `…`)}  // sun, sound, compass and starting view: 17 px of room above the icon
+  ${book('#fff', 'background: …;')}   // the logbook`,
+}))
+```
+
+Titles can use the fonts in `ui/fonts.css`. Look at it on a phone too, where the buttons have to fit in one row.
+
 ## finale.ts
 
 When everything in a place is found, there is a show. You get one for free: a curtain call, where everything you found plays at once while the camera walks around the island.

@@ -17,7 +17,14 @@
   "dependencies": {
     "@fontsource/alegreya": "^6.0.1",
     "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/almendra": "^6.0.0",
     "@fontsource/barlow": "^6.0.1",
+    "@fontsource/berkshire-swash": "^6.0.0",
+    "@fontsource/federo": "^6.0.0",
+    "@fontsource/im-fell-english": "^6.0.0",
+    "@fontsource/kalam": "^6.0.0",
+    "@fontsource/oleo-script": "^6.0.0",
+    "@fontsource/stardos-stencil": "^6.0.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

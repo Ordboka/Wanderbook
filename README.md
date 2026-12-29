@@ -21,6 +21,7 @@ src/locations/norway/              #/norway
     location.ts  scene.ts
     landmark.ts  the little model that stands on Norway's map
     finale.ts    the show when everything in it is found (optional)
+    design.ts    its own buttons and paper (optional)
     sagene/                        #/norway/oslo/sagene
   vestland/                        #/norway/vestland, a county with real ground and its real border
     bergen/bryggen/                #/norway/vestland/bergen/bryggen
@@ -31,7 +32,7 @@ src/locations/norway/              #/norway
 | `src/locations` | One folder per place. Contributors work here. |
 | `src/core` | Types, the place tree, saved progress. No 3D. |
 | `src/engine` | Building kit, camera, taps, sound, sparks. |
-| `src/ui` | Header, cards, logbook. |
+| `src/ui` | Header, cards, logbook, and tools for drawing patterns. |
 
 Want to add a place? See [CONTRIBUTING.md](CONTRIBUTING.md).
 

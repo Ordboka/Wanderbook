@@ -47,6 +47,8 @@ export interface Topic {
 export interface LocationInfo<K extends string = string> {
   name: string
   kind: 'country' | 'city' | 'area'
+  /** What a country calls itself. It is on the stamps. */
+  endonym?: string
   tagline: string
   /** Real position. The parent map uses it when it knows how (see `locate` in a scene). */
   coords?: [lat: number, lon: number]
@@ -86,3 +88,30 @@ export const defineLocation = <const K extends string>(info: LocationInfo<K>) =>
 
 /** A location's diorama. Loaded only when somebody visits. The first argument types the secret ids. */
 export const defineScene = <K extends string>(_place: LocationInfo<K>, scene: SceneDef<K>) => scene
+
+/** What a place writes on: the buttons, the cards and its pages in the logbook. It counts for everything inside the place too. The stamp and the postmark are the same everywhere. */
+export interface Design {
+  /** The pattern along the top of a card, as a CSS picture 72 high that repeats sideways (see ui/patterns.ts). */
+  band: string
+  /** How much of its height the band gets. 1 if left out. */
+  tall?: number
+  /** Any CSS background. Texts are dark, so keep it light. */
+  paper: string
+  /** The colour of the titles. */
+  pen: string
+  /** Links and buttons. */
+  accent: string
+  /** What is behind the picture on the stamp of a sight. */
+  stamp: string
+  /** The font of the titles, one of those in ui/fonts.css, with its weight and its size on a card. */
+  face?: string
+  weight?: number
+  size?: string
+  /** The two halves of the compass needle. */
+  north?: string
+  south?: string
+  /** The buttons: `& .round` for the four small ones, `& .book` for the logbook. */
+  css?: string
+}
+/** Made the first time somebody comes by, so it may draw as much as it likes. */
+export const defineDesign = (design: () => Design) => design

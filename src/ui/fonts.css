@@ -9,3 +9,12 @@
 @import '@fontsource/barlow/latin-ext-600.css';
 @import '@fontsource/alegreya/latin-700.css';
 @import '@fontsource/alegreya/latin-ext-700.css';
+/* For the titles of places with a design of their own. A browser only fetches the ones it needs. */
+@import '@fontsource/kalam/latin-400.css';
+@import '@fontsource/kalam/latin-700.css';
+@import '@fontsource/im-fell-english/latin-400.css';
+@import '@fontsource/almendra/latin-700.css';
+@import '@fontsource/federo/latin-400.css';
+@import '@fontsource/oleo-script/latin-400.css';
+@import '@fontsource/berkshire-swash/latin-400.css';
+@import '@fontsource/stardos-stencil/latin-700.css';

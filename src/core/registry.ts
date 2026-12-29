@@ -1,6 +1,6 @@
 // The folder tree under src/locations IS the map. There is no list to edit: adding
 // norway/stavanger/location.ts is enough for Stavanger to exist inside Norway.
-import type { LocationInfo, SceneDef } from './types'
+import type { Design, LocationInfo, SceneDef } from './types'
 import type { Finale } from '@/engine/party'
 import type { NextDoor } from '@/engine/beyond'
 import type { Landmark } from '@/engine/world'
@@ -14,6 +14,8 @@ export interface Place {
   children: Place[]
   /** Address of the picture of its coat of arms, for counties and municipalities: `arms.webp` in its folder. */
   arms?: string
+  /** Its own paper and buttons. Without one it has those of the place around it. */
+  design?(): Design
   scene(): Promise<SceneDef>
   landmark?(): Promise<Landmark>
   /** What makes the show for a complete place its own. */
@@ -28,6 +30,7 @@ const infos = import.meta.glob<LocationInfo>('/src/locations/**/location.ts', { 
 const scenes = import.meta.glob<SceneDef>('/src/locations/**/scene.ts', { import: 'default' })
 const landmarks = import.meta.glob<Landmark>('/src/locations/**/landmark.ts', { import: 'default' })
 const arms = import.meta.glob<string>('/src/locations/**/arms.webp', { eager: true, query: '?url', import: 'default' })
+const designs = import.meta.glob<() => Design>('/src/locations/**/design.ts', { eager: true, import: 'default' })
 const finales = import.meta.glob<Finale>('/src/locations/**/finale.ts', { import: 'default' })
 const borders = import.meta.glob<Record<string, BorderData>>('/src/locations/**/counties.json', { import: 'default' })
 const lines = import.meta.glob<LineData>('/src/locations/**/lines.json', { import: 'default' })
@@ -45,6 +48,7 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
     parent,
     children: [],
     arms: arms[`${ROOT}${path}/arms.webp`],
+    design: designs[`${ROOT}${path}/design.ts`],
     scene: scenes[`${ROOT}${path}/scene.ts`],
     landmark: landmarks[`${ROOT}${path}/landmark.ts`],
     finale: finales[`${ROOT}${path}/finale.ts`],

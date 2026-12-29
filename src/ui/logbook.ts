@@ -1,8 +1,10 @@
 import { parties, photos, type Progress } from '@/core/progress'
 import { countries, trail, type Place } from '@/core/registry'
 import type { SecretInfo, SightInfo } from '@/core/types'
+import { dress } from './designs'
 import { h } from './dom'
 import { complete, score, standing, type Kind } from './hud'
+import { country, postmark } from './postmark'
 import { story } from './story'
 
 const order = { easy: 0, medium: 1, hidden: 2 }
@@ -43,7 +45,7 @@ export class Logbook {
   private sheet(place: Place) {
     const { sights, secrets } = score(this.progress, place), up = trail(place).slice(0, -1).map((p) => p.info.name).join(', ')
     const entries = Object.entries(place.info.secrets).sort(([, a], [, b]) => order[a.difficulty] - order[b.difficulty])
-    return h('section.sheet', {},
+    const sheet = h('section.sheet', {},
       h('header', {},
         h('div', {}, up && h('small', {}, up), h('h3', {}, place.info.name), h('p', {}, place.info.tagline)),
         complete(this.progress, place) ? h('div.finished', {}, h('span.done', {}, 'Complete'), h('button.more', { onclick: () => { this.box.close(); this.party(place) } }, 'Watch the celebration')) : h('button.go', { onclick: () => { this.box.close(); this.go(place.path) } }, 'Go there')),
@@ -60,15 +62,17 @@ export class Logbook {
         const ask = h('button.ask', { onclick: () => { clue.hidden = false; ask.remove() } }, 'Give me a clue')
         return h('li.entry.unknown', {}, h('div.photo', {}, h('span', {}, '?')), h('small', {}, words[s.difficulty]), h('b', {}, 'Not found yet'), clue, ask)
       })))
+    dress(sheet, place)
+    return sheet
   }
   private title(kind: Kind, name: string, text: string) {
     return h('h4', {}, h(`span.key.${kind}`, {}, name), h('small', {}, text))
   }
   private entry(place: Place, id: string, s: SecretInfo | SightInfo, kind: 'sight' | 'secret') {
-    const picture = photos.get(place.path, id)
+    const picture = photos.get(place.path, id), when = this.progress.when(place.path, id)!
     return h(`li.entry.${kind}`, {},
-      h('div.photo', {}, picture ? h('img', { src: picture, alt: '' }) : h('span', {}, s.icon), picture && h('span.stamp', {}, s.icon)),
-      h('small', {}, this.progress.when(place.path, id)!.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })),
+      h('div.photo.stamp', { 'data-country': country(place) }, picture ? h('img', { src: picture, alt: '' }) : h('span', {}, s.icon), postmark(place, when)),
+      h('small', {}, when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })),
       h('b', {}, s.name), story(place, s))
   }
 }
