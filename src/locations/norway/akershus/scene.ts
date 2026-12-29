@@ -99,22 +99,42 @@ export default defineScene(place, {
     every((t) => elks.forEach((n, i) => (n.rotation.z = -0.75 * Math.max(0, Math.sin(t * 0.35 + i * 2)))))
 
     // ---------- small lives: nobody counts these, they are just there ----------
-    // A child in Bærum, in the blue stripes of Stabæk, takes the ball around the cones and scores. Every time.
-    const lawn: P2 = [-8.5, 2.62], turf = (x: number, z: number) => Math.max(0, height(lawn[0] + x, lawn[1] + z)), kid = kit.person(root, 0, 0, 0, { coat: '#1f5fc4', trousers: '#1f5fc4', hair: '#d9b45a', size: 0.46 }), ball = kit.live(root)
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; kit.rod(kid.g, '#14284f', [Math.cos(a) * 0.106, 0.15, Math.sin(a) * 0.106], [Math.cos(a) * 0.08, 0.33, Math.sin(a) * 0.08], 0.013) } // navy stripes
+    // A man in Bærum, in the blue stripes of Stabæk, takes the ball around the cones and shoots. In goal stands a woman with a baby on the way: she saves one in three, and claps for the others.
+    const lawn: P2 = [-8.75, 2.62], turf = (x: number, z: number) => Math.max(0, height(lawn[0] + x, lawn[1] + z)), player = kit.person(root, 0, 0, 0, { coat: '#1f5fc4', trousers: '#1f5fc4', hair: '#6d4630', size: 0.64 }), ball = kit.live(root)
+    for (const l of [player.legL, player.legR]) kit.box(l, '#f0c09a', 0.069, 0.045, 0.079, 0, -0.09, 0) // shorts and long socks
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; kit.rod(player.g, '#14284f', [Math.cos(a) * 0.106, 0.15, Math.sin(a) * 0.106], [Math.cos(a) * 0.08, 0.33, Math.sin(a) * 0.08], 0.013) } // navy stripes
     kit.ball(ball, '#ffffff', 0.03); for (const [x, y, z] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) kit.ball(ball, '#22242e', 0.012, x * 0.022, y * 0.022, z * 0.022)
     for (const x of [-0.24, -0.04, 0.16]) kit.cone(root, '#ff8a2f', 0.022, 0.055, lawn[0] + x, turf(x, 0) - 0.005, lawn[1], 8)
-    { const x = lawn[0] + 0.52, y = turf(0.52, 0), z = lawn[1]; for (const s of [-0.1, 0.1]) { kit.rod(root, '#ffffff', [x, y - 0.03, z + s], [x, y + 0.14, z + s], 0.008); kit.rod(root, '#ffffff', [x, y + 0.14, z + s], [x + 0.08, y - 0.02, z + s], 0.005) } kit.rod(root, '#ffffff', [x, y + 0.14, z - 0.1], [x, y + 0.14, z + 0.1], 0.008) }
+    const GOAL = 0.66, MOUTH = 0.25, BAR = 0.33
+    { const x = lawn[0] + GOAL, z = lawn[1], y = Math.max(turf(GOAL, -MOUTH), turf(GOAL, MOUTH)), deep = 0.13, net = '#e9eef0', foot = (s: number): P3 => [x + deep, turf(GOAL + deep, s * MOUTH), z + s * MOUTH]
+      for (const s of [-1, 1]) { kit.rod(root, '#ffffff', [x, turf(GOAL, s * MOUTH) - 0.03, z + s * MOUTH], [x, y + BAR, z + s * MOUTH], 0.01); kit.rod(root, '#ffffff', [x, y + BAR, z + s * MOUTH], foot(s), 0.006) }
+      kit.rod(root, '#ffffff', [x, y + BAR, z - MOUTH], [x, y + BAR, z + MOUTH], 0.01); kit.rod(root, '#ffffff', foot(-1), foot(1), 0.006)
+      const [a, b] = [foot(-1), foot(1)]
+      for (let i = 1; i < 8; i++) kit.rod(root, net, [x, y + BAR, z + lerp(-MOUTH, MOUTH, i / 8)], [x + deep, lerp(a[1], b[1], i / 8), z + lerp(-MOUTH, MOUTH, i / 8)], 0.0025)
+      for (let i = 1; i < 5; i++) { const k = i / 5; kit.rod(root, net, [x + deep * k, lerp(y + BAR, a[1], k), z - MOUTH], [x + deep * k, lerp(y + BAR, b[1], k), z + MOUTH], 0.0025) } }
+    const keeper = kit.person(root, 0, 0, 0, { coat: '#e4577f', trousers: '#2f3550', hair: '#5a3826', size: 0.6, turn: -Math.PI / 2 }), POST = GOAL - 0.07
+    kit.ball(keeper.g, '#e4577f', 0.09, 0, 0.215, 0.068, 0.088, 0.092) // the baby
+    kit.ball(keeper.head, '#5a3826', 0.034, 0, 0.1, -0.105); kit.rod(keeper.head, '#5a3826', [0, 0.09, -0.115], [0, -0.05, -0.125], 0.026) // a ponytail
+    for (const [a, s] of [[keeper.armL, -1], [keeper.armR, 1]] as const) kit.ball(a, '#f7f4e8', 0.037, s * 0.028, -0.15, 0) // gloves
     const slalom = (k: number): P2 => [lerp(-0.42, 0.3, k), 0.085 * Math.sin((k - 0.115) * Math.PI * 3.6) * hold(k, 0, 0.12, 0.88, 1)]
     every((t) => {
-      const u = t % 11, k = part(u, 0.4, 5.6), shot = part(u, 5.7, 6.2), back = ramp(u, 7.4, 10.6), [x, z] = slalom(k), [bx, bz] = slalom(Math.min(1, k + 0.06)), cheer = hold(u, 6.2, 6.4, 7.1, 7.4), px = lerp(x, -0.42, back), pz = z + 0.17 * hop(back, 0, 1)
-      kid.g.position.set(lawn[0] + px, turf(px, pz) + 0.035 * cheer * Math.abs(Math.sin(u * 9)), lawn[1] + pz)
-      kid.g.rotation.y = u < 5.7 ? Math.atan2(bx - x || 0.01, bz - z) : lerp(Math.PI / 2, -Math.PI / 2, ramp(u, 7.2, 7.5)) + Math.PI * ramp(u, 10.6, 11)
-      kid.walk(u * 13, (k > 0 && k < 1) || (back > 0 && back < 1) ? 0.75 : 0); if (shot > 0 && shot < 1) kid.legR.rotation.x = -1.1 * hop(shot, 0, 1)
-      kid.armL.rotation.z = -2.6 * cheer; kid.armR.rotation.z = 2.6 * cheer
-      // The ball runs a little ahead of the feet, into the goal, and home again under the arm.
-      const touch = 0.05 + 0.02 * Math.sin(u * 13), way = kid.g.rotation.y, carry = u > 7.4 && u < 10.6, qx = carry ? px : u >= 10.6 ? -0.42 + touch : shot > 0 ? lerp(0.35, 0.56, shot) : x + touch * Math.sin(way), qz = carry ? pz - 0.045 : shot > 0 && u < 10.6 ? lerp(z, 0.03, shot) : u >= 10.6 ? 0 : z + touch * Math.cos(way)
-      ball.position.set(lawn[0] + qx, turf(qx, qz) + (carry ? 0.1 : 0.028), lawn[1] + qz); ball.rotation.z = -qx * 30
+      const u = t % 11, n = Math.floor(t / 11) % 3, saved = n === 1, side = n ? 1 : -1, k = part(u, 0.4, 5.6), shot = part(u, 5.7, 6.2), back = ramp(u, 7.4, 10.6), [x, z] = slalom(k), [bx, bz] = slalom(Math.min(1, k + 0.06)), cheer = saved ? 0 : hold(u, 6.2, 6.4, 7.1, 7.4), px = lerp(x, -0.42, back), pz = z + 0.17 * hop(back, 0, 1)
+      player.g.position.set(lawn[0] + px, turf(px, pz) + 0.035 * cheer * Math.abs(Math.sin(u * 9)), lawn[1] + pz)
+      player.g.rotation.y = u < 5.7 ? Math.atan2(bx - x || 0.01, bz - z) : lerp(Math.PI / 2, -Math.PI / 2, ramp(u, 7.2, 7.5)) + Math.PI * ramp(u, 10.6, 11)
+      player.walk(u * 13, (k > 0 && k < 1) || (back > 0 && back < 1) ? 0.75 : 0); if (shot > 0 && shot < 1) player.legR.rotation.x = -1.1 * hop(shot, 0, 1)
+      player.armL.rotation.z = -2.6 * cheer; player.armR.rotation.z = 2.6 * cheer
+      // The ball runs a little ahead of the feet, into the net or the gloves, back out again, and home under the arm.
+      const touch = 0.07 + 0.02 * Math.sin(u * 13), way = player.g.rotation.y, carry = hold(u, 7.3, 7.55, 10.5, 10.75), out = saved ? part(u, 6.85, 7.3) : ramp(u, 6.3, 7.3), end: P3 = saved ? [POST - 0.105, 0.2, 0] : [GOAL + 0.05, 0.03, side * 0.17]
+      const [fx, fy, fz] = u >= 10 ? [-0.42 + touch, 0.028, 0] : shot > 0 ? [lerp(lerp(0.37, end[0], shot), 0.38, out), lerp(lerp(0.028, end[1], shot), 0.028, out) + (saved ? 0 : 0.07 * hop(shot, 0, 1)), lerp(end[2] * shot, 0, out)] : [x + touch * Math.sin(way), 0.028, z + touch * Math.cos(way)]
+      const qx = lerp(fx, px, carry), qz = lerp(fz, pz - 0.07, carry)
+      ball.position.set(lawn[0] + qx, turf(qx, qz) + lerp(fy, 0.14, carry), lawn[1] + qz); ball.rotation.z = -qx * 30
+      // She keeps a hand on the baby until it gets serious, and when it is a goal she went the wrong way.
+      const ready = hold(u, 4.2, 4.8, 7.4, 8), miss = saved ? 0 : hold(u, 5.75, 6.1, 6.4, 6.8), grab = saved ? hold(u, 5.8, 6.15, 7.1, 7.5) : 0, clap = saved ? 0 : hold(u, 6.7, 6.9, 8.6, 8.9), calm = 1 - Math.max(ready, clap), kz = 0.02 * Math.sin(t * 2.4) * (1 - Math.max(grab, miss)) - side * 0.06 * miss
+      keeper.g.position.set(lawn[0] + POST, turf(POST, kz), lawn[1] + kz); keeper.head.rotation.x = 0.12 * ready * (1 - clap)
+      const open = ready * (1 - Math.max(grab, clap)), front = Math.max(grab, clap), beat = clap * 0.2 * Math.sin(u * 16)
+      keeper.armL.rotation.set(-0.5 * open - 1.5 * front, 0, -0.7 * open * (1 - miss) - (side > 0 ? 1.7 : 0.5) * miss + 0.3 * front + beat - 0.12 * calm)
+      keeper.armR.rotation.set(-0.5 * open - 1.5 * front - 1.25 * calm, 0, 0.7 * open * (1 - miss) + (side > 0 ? 0.5 : 1.7) * miss - 0.3 * front - beat - 0.5 * calm)
+      keeper.legL.rotation.z = -0.16 * ready; keeper.legR.rotation.z = 0.16 * ready
     })
     // Up in Lommedalen somebody plays golf. Two balls out of three stop right beside the hole.
     { const TEE: P2 = [-10.74, 0.55], HOLE: P2 = [-10.86, -0.32], h = (x: number, z: number) => Math.max(height(x, z), 0), gy = Math.max(...[[0, 0], [0.14, 0], [-0.14, 0], [0, 0.14], [0, -0.14]].map(([a, b]) => h(HOLE[0] + a, HOLE[1] + b))) + 0.012, ty = h(...TEE) + 0.012, way = Math.atan2(HOLE[0] - TEE[0], HOLE[1] - TEE[1])
