@@ -28,6 +28,16 @@ export const show = (o: T.Object3D, k: number, size = 1) => { o.visible = k > 0.
 export const face = (o: T.Object3D, dx: number, dz: number) => { if (dx || dz) o.rotation.y = Math.atan2(dx, dz) }
 
 type Ground = (x: number, z: number) => number
+/** The ground as it is drawn, triangle by triangle: `height` is a little above or below it on every slope. No ground is -0.3. */
+export function surface(mesh: T.Mesh, size = 0.25): Ground {
+  const p = mesh.geometry.attributes.position, squares = new Map<number, number[]>(), key = (i: number, j: number) => i * 4096 + j, cell = (v: number) => Math.floor(v / size)
+  for (let k = 0; k < p.count; k += 3) { const xs = [0, 1, 2].map((i) => p.getX(k + i)), zs = [0, 1, 2].map((i) => p.getZ(k + i)); for (let i = cell(Math.min(...xs)); i <= cell(Math.max(...xs)); i++) for (let j = cell(Math.min(...zs)); j <= cell(Math.max(...zs)); j++) { const l = squares.get(key(i, j)); if (l) l.push(k); else squares.set(key(i, j), [k]) } }
+  return (x, z) => {
+    let y = -0.3
+    for (const k of squares.get(key(cell(x), cell(z))) ?? []) { const ax = p.getX(k), az = p.getZ(k), ux = p.getX(k + 1) - ax, uz = p.getZ(k + 1) - az, vx = p.getX(k + 2) - ax, vz = p.getZ(k + 2) - az, d = ux * vz - uz * vx, a = ((x - ax) * vz - (z - az) * vx) / d, b = ((z - az) * ux - (x - ax) * uz) / d; if (a > -1e-6 && b > -1e-6 && a + b < 1 + 1e-6) y = Math.max(y, p.getY(k) * (1 - a - b) + p.getY(k + 1) * a + p.getY(k + 2) * b) }
+    return y
+  }
+}
 /** A road, a railway or a river that follows the ground, through [x, z] points. `over` lifts it, `height` is the ground. */
 export function trail(kit: Kit, p: T.Object3D, color: Paint, points: P2[], width: number, height: Ground, over = 0.05) {
   const m = kit.path(p, color, points, width, { y: 0 }), at = m.geometry.attributes.position

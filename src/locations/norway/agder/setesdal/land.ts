@@ -26,12 +26,15 @@ export function along(x: number, z: number) {
 /** The valley floor at a spot along the river. */
 export const floor = (k: number) => { const i = Math.min(RIVER.length - 2, Math.floor(k)); return level(lerp(RIVER[i][2], RIVER[i + 1][2], k - i)) }
 
+/** The lake pours over an edge from `LIP`, and lands at `POOL`. */
+export const LIP = 20.2, POOL = 20.5
+
 /** Level ground for the stories: middle, and how far it is flat. */
 const place = (lat: number, lon: number, dx: number, dz: number, r: number) => { const [x, z] = at(lat, lon), p = { x: x + dx, z: z + dz, r }; return { ...p, y: floor(along(p.x, p.z).k) } }
 export const spots = {
   hovden: place(59.505, 7.395, -1.0, 0, 0.7),
   bykle: place(59.353, 7.35, 1.05, 0.25, 0.85),
-  rygnestad: place(59.27, 7.47, -0.95, 0.1, 0.8),
+  rygnestad: place(59.27, 7.47, -1.15, 0.49, 0.8),
   valle: place(59.21, 7.527, 1.05, -0.1, 0.8),
   silver: place(59.09, 7.54, -0.95, 0.15, 0.8),
   lice: place(59.0, 7.58, 1.0, -0.25, 0.75),
@@ -49,10 +52,11 @@ function shape(y: number, x: number, z: number) {
   y = lerp(f, y, ramp(d, wide, wide + 1.35))
   // The near side rises gently, and more gently still in front of a story: the visitor is looking in from there.
   if (side > 0) y = lerp(Math.min(y, f + Math.max(0, d - wide) * 0.42), y, ramp(d, 2, 6))
-  for (const s of Object.values(spots)) { const a = (52 * Math.PI) / 180, u = (x - s.x) * Math.sin(a) + (z - s.z) * Math.cos(a), v = Math.abs((x - s.x) * Math.cos(a) - (z - s.z) * Math.sin(a)); if (u > 0) y = lerp(Math.min(y, s.y + Math.max(0, u - s.r) * 0.2), y, Math.max(ramp(v, 0.8 + u * 0.1, 3.2), ramp(u, 3, 6.5))) }
+  for (const [id, s] of Object.entries(spots)) { const a = ((id === 'rygnestad' ? 20 : 52) * Math.PI) / 180, u = (x - s.x) * Math.sin(a) + (z - s.z) * Math.cos(a), v = Math.abs((x - s.x) * Math.cos(a) - (z - s.z) * Math.sin(a)); if (u > -1.4) y = lerp(Math.min(y, s.y + Math.max(0, u - s.r) * 0.2), y, Math.max(ramp(v, 0.8 + Math.max(0, u) * 0.1, 3.2), ramp(u, 3, 6.5), 1 - ramp(u, -1.4, 0.2), 1 - ramp(d, 0.15, 0.6))) }
   for (const s of Object.values(spots)) y = lerp(s.y, y, ramp(Math.hypot(x - s.x, z - s.z), s.r, s.r + 0.75))
   { const { u, v } = onSlope(x, z), foot = spots.hovden.y; y = lerp(y, foot + 1.55 * part(u, 0, 1.03), (1 - ramp(Math.abs(v), slope.half, slope.half + 0.8)) * ramp(u, -0.15, 0) * (1 - ramp(u, 1.05, 1.4))) }
   if (lake) { const w = lakeWidth(k); y = d < w ? f - 0.25 : Math.max(y - 0.08 * (1 - ramp(d, w, w + 0.2)), f + 0.02) }
+  else if (k > LAKE[1] && k < LAKE[1] + 1) { const s = level(lerp(203, 60, ramp(k, LIP, POOL))); y = d < 0.2 ? s - 0.06 : lerp(Math.max(s + 0.02, y), y, ramp(d, 0.25, 0.45)) }
   else if (d < 0.13) y = Math.min(y, f - 0.04)
   return y
 }

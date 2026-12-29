@@ -36,6 +36,7 @@ export function partyHouse(kit: Kit, p: T.Object3D) {
   kit.box(up, dark, 1.24, 0.05, 0.86, 0, 0.37, 0)
   for (const s of [-1, 1]) { const r = kit.box(lid, '#5f6a58', 1.4, 0.05, 0.62, 0, 0.13, s * 0.245); r.rotation.x = s * 0.62 } // slate with moss
   for (const s of [-1, 1]) { const g = kit.cut(lid, log, [[-0.4, 0], [0.4, 0], [0, 0.3]], 0.03); g.rotation.y = Math.PI / 2; g.position.x = s * 0.58 }
+  kit.box(up, '#2f221b', 0.02, 0.29, 0.17, 0.585, 0.05, 0.1)
   const stair = kit.group(body, 0.72, 0, 0.1); for (let i = 0; i < 6; i++) kit.box(stair, '#8a6246', 0.14, 0.03, 0.24, 0.32 - i * 0.055, 0.03 + i * 0.07, 0)
   return { body, up, lid }
 }
@@ -43,8 +44,8 @@ export function partyHouse(kit: Kit, p: T.Object3D) {
 /** A gondola cabin. It hangs from its middle, 0.42 below the rope. */
 export function cabin(kit: Kit, p: T.Object3D, color: string) {
   const g = kit.live(p)
-  kit.rod(g, '#4b525e', [0, 0, 0], [0, -0.14, 0], 0.012); kit.box(g, color, 0.26, 0.05, 0.22, 0, -0.17, 0); kit.box(g, '#2f3b4c', 0.25, 0.13, 0.21, 0, -0.3, 0); kit.box(g, color, 0.27, 0.09, 0.23, 0, -0.39, 0)
-  for (const x of [-0.12, 0.12]) for (const z of [-0.1, 0.1]) kit.box(g, color, 0.02, 0.14, 0.02, x, -0.3, z)
+  kit.rod(g, '#4b525e', [0, 0, 0], [0, -0.14, 0], 0.012); kit.box(g, color, 0.26, 0.05, 0.22, 0, -0.17, 0); kit.box(g, color, 0.27, 0.09, 0.23, 0, -0.39, 0) // open windows, so that you see who is in it
+  for (const x of [-0.12, 0.12]) for (const z of [-0.1, 0.1]) kit.box(g, '#2f3b4c', 0.025, 0.14, 0.025, x, -0.3, z)
   return g
 }
 

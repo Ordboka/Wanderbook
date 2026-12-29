@@ -32,13 +32,13 @@ export function outerCoast({ kit, sound, sparks, secret, act, every, night }: Wo
   const grate = kit.live(old); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; kit.rod(grate, '#33323c', [Math.cos(a) * 0.17, 0, Math.sin(a) * 0.17], [Math.cos(a) * 0.3, 0.5, Math.sin(a) * 0.3], 0.025) } kit.ring(grate, '#33323c', 0.3, 0.025, 0, 0.48, 0).rotation.x = Math.PI / 2; for (let i = 0; i < 7; i++) kit.ball(grate, i % 2 ? '#26242c' : '#3a353f', 0.1, 0.16 * Math.cos(i * 2.1), 0.32 + 0.03 * (i % 3), 0.16 * Math.sin(i * 2.1))
   const blaze = [0, 1, 2, 3, 4].map((i) => { const g = kit.live(grate, 0.13 * Math.cos(i * 1.26), 0.36, 0.13 * Math.sin(i * 1.26)); kit.cone(g, kit.lit(i % 2 ? '#ff8a2a' : '#ff5a24'), 0.15, 0.85, 0, 0, 0, 7); kit.cone(g, kit.lit('#ffe27a'), 0.09, 0.5, 0, 0, 0.06, 7); return g }), blush = kit.halo(grate, '#ff9a3a', 2.6, 0, 0.8, 0, { always: true, strength: 0.55 })
   const keeper = kit.person(old, 0.6, 0.02, 0.1, { coat: '#2f4468', trousers: '#3b3530', hair: '#d8d8d8', size: 1.35, turn: -1.4 }), spade = kit.live(keeper.armR, 0.03, -0.14, 0); kit.rod(spade, '#a87a4c', [0, 0, -0.1], [0, 0, 0.3], 0.016); kit.box(spade, '#4a4852', 0.13, 0.02, 0.15, 0, -0.01, 0.36)
-  const trader = ship(kit, cape, '#7a4a35', '#fff3d6', 1.7, 1.15), wrong = curve([[3.9, 7], [4.4, 4.8], [3.3, 2]], -top + 0.05), right = curve([[3.3, 2], [3.7, 2.9], [2.4, 3.6], [0.6, 3.6], [-1, 3]], -top + 0.05)
-  const reef = kit.live(CAPE, -4.3, 0, 8.05); kit.ball(reef, '#a99184', 0.35, 0, 0.02, 0, 0.17, 0.26); kit.ball(reef, '#dcc4b2', 0.22, 0.12, 0.1, 0.03, 0.13)
+  const trader = ship(kit, cape, '#7a4a35', '#fff3d6', 1.7, 1.15), wrong = curve([[4.6, 8.4], [3.6, 6.5], [2.15, 4.75]], -top + 0.05), FREE = 0.68, off = wrong.getPointAt(FREE), ahead = wrong.getTangentAt(FREE), right = curve([[off.x, off.z], [off.x + ahead.x * 0.5, off.z + ahead.z * 0.5], [1.4, 5.1], [0, 4.7], [-1.8, 3.9]], -top + 0.05)
+  const reef = kit.live(CAPE, -5.35, 0, 9.7); kit.ball(reef, '#a99184', 0.35, 0, 0.02, 0, 0.17, 0.26); kit.ball(reef, '#dcc4b2', 0.22, 0.12, 0.1, 0.03, 0.13)
   act('lindesnes', cape, {
     seconds: 11,
     cues: [
       [0.4, () => sound.tune('79:.25 81:.25 83:.25 86:.5', { voice: 'glass', bpm: 160 })],
-      [3, () => { sound.note(36, { voice: 'wood', vol: 0.3 }); sound.hiss({ from: 400, to: 120, dur: 0.6, vol: 0.22 }); splash(spot(cape, 3.5, 0.2 - top, 2.1), 18) }],
+      [3, () => { sound.note(36, { voice: 'wood', vol: 0.3 }); sound.hiss({ from: 400, to: 120, dur: 0.6, vol: 0.22 }); splash(spot(cape, 1.75, 0.2 - top, 4.1), 18) }],
       [3.5, () => sound.tune('62:.5 60:.5 57', { voice: 'brass', bpm: 170 })],
       [4.2, () => sound.hiss({ from: 2600, to: 1200, dur: 0.3, vol: 0.12 })],
       [5.6, () => { sound.hiss({ from: 300, to: 900, dur: 1.4, vol: 0.24 }); sparks.burst(spot(old, 0, 0.7, 0), { n: 34, colors: ['#ffb03a', '#ff6a2a', '#ffe27a'], up: 2.4, speed: 0.6, gravity: 1 }) }],
@@ -50,7 +50,7 @@ export function outerCoast({ kit, sound, sparks, secret, act, every, night }: Wo
       size(grate, t > 5 ? pop(part(t, 5, 5.35)) * (1 - ramp(t, 10.3, 10.8)) : 0)
       const fire = hold(t, 5.5, 5.9, 9.9, 10.3); blaze.forEach((f, i) => size(f, fire * (0.95 + 0.22 * Math.sin(t * 15 + i * 2) + 0.35 * [6.3, 7.1, 7.9].reduce((v, s) => v + hop(t, s, s + 0.6), 0)))); blush.visible = fire > 0.05
       sweep = hold(t, 9, 9.4, 10.2, 10.7)
-      if (t < 3.8) sail(trader, wrong, ramp(t, 0.1, 3.4)); else sail(trader, right, ramp(t, 6.4, 10.2))
+      if (t < 7) sail(trader, wrong, ramp(t, 0.1, 3.4) - (1 - FREE) * ramp(t, 6, 7)); else sail(trader, right, ramp(t, 7, 10.4)) // stern first off the rock, and then round it
       size(trader, t > 0 ? part(t, 0, 0.4) * (1 - ramp(t, 9.9, 10.5)) : 0); trader.rotation.z = 0.2 * hold(t, 3, 3.1, 5.8, 6.4); trader.rotation.x = 0.14 * boing(t, 3, 14, 2.5)
       size(keeper.g, t > 0 ? 1.35 * part(t, 0.3, 0.6) * (1 - ramp(t, 10.3, 10.8)) : 0)
       keeper.g.rotation.y = lerp(0.9, -1.4, ramp(t, 4.3, 4.7)); const dig = [6.1, 6.9, 7.7].reduce((v, s) => v + hop(t, s, s + 0.5), 0)
@@ -91,20 +91,20 @@ export function outerCoast({ kit, sound, sparks, secret, act, every, night }: Wo
   act('under', under, {
     seconds: 11.4,
     cues: [
-      [0.1, () => { sound.glide(110, 260, { dur: 1.3, type: 'triangle', vol: 0.12 }); sound.hiss({ from: 400, to: 1500, dur: 1.4, vol: 0.18 }) }], [0.9, () => drip(8)], [1.4, () => drip(6)], [11, () => splash(spot(under, 0, -0.2, 3.4), 30)],
+      [0.1, () => { sound.glide(110, 260, { dur: 1.3, type: 'triangle', vol: 0.12 }); sound.hiss({ from: 400, to: 1500, dur: 1.4, vol: 0.18 }) }], [0.9, () => drip(8)], [1.4, () => drip(6)], [11, () => splash(spot(under, 0, -0.3, 0.9), 30)],
       [0.4, () => sound.tune('72 69 65 60', { voice: 'glass', bpm: 150 })],
       ...seat.map((_, i): Cue => [1.6 + i * 0.35, () => sound.glide(300 + i * 40, 500 + i * 50, { dur: 0.15, vol: 0.09 })]),
       [6.2, () => { sound.note(84, { voice: 'bell' }); sound.note(88, { voice: 'bell', delay: 0.1 }) }],
       [6.8, () => { sound.glide(900, 200, { dur: 0.5 }); sound.hiss({ from: 900, to: 300, dur: 0.6, vol: 0.15 }); sparks.burst(spot(under, 0, -1.1, 2), { n: 34, colors: ['#ffffff', '#cdeefa'], up: 1.2, speed: 1.4, gravity: -1.6, size: 0.05 }) }],
     ],
     play(t) {
-      const lift = ramp(t, 0.1, 1.5) * (1 - ramp(t, 9.9, 11.1)); under.position.set(-1.5, REST + 2.05 * lift, 12 + 3 * lift); under.rotation.y = -turn * lift; slice.visible = t > 0; glimmer.visible = t <= 0 // out to open water, and round to face us
+      const lift = ramp(t, 0.1, 1.5) * (1 - ramp(t, 9.9, 11.1)); under.position.set(-1.5 - 4.2 * lift, REST + 2.05 * lift, 12 + 4.5 * lift); under.rotation.y = -turn * lift; slice.visible = t > 0; glimmer.visible = t <= 0 // out to open water, and round to face us
       dining.visible = t <= 0; eaters.forEach((e) => (e.g.visible = t > 0)); const flee = part(t, 6.8, 7.6), home = ramp(t, 8.6, 10)
       fish.forEach(({ g, tail }, i) => {
         g.visible = t > 0
         const base = swim(i, t), a = t * 0.45 + i * 1.26, here = new T.Vector3(seat[i][0], seat[i][1] + 0.03 * Math.sin(t * 3 + i), 1.95), k = ramp(t, 0.9 + i * 0.35, 2 + i * 0.35)
         const free = Math.atan2(-Math.cos(a) * 0.5, -Math.sin(a) * 1.5)
-        const run = new T.Vector3(here.x + [-1.5, -1.1, 0.5, 1.1, 1.5][i], here.y + [0, 0.5, 0.55, 0.5, 0][i], 2.4)
+        const run = new T.Vector3(here.x + [-1, -0.9, 0.5, 0.9, 1][i], here.y + [0, 0.5, 0.55, 0.5, 0][i], 2.4)
         g.position.copy(base).lerp(here, t > 0 ? k * (1 - home) : 0); if (flee > 0) g.position.copy(here).lerp(run, ramp(flee, 0, 1)).lerp(base, home)
         const face = Math.PI / 2 + (i - 2) * 0.12
         g.rotation.y = flee > 0 ? lerp(i < 2 ? Math.PI : 0, free, home) : lerp(free, face, k); tail.rotation.y = 0.5 * Math.sin((flee > 0 && flee < 1 ? 5 : 1) * t * 7 + i)
@@ -142,10 +142,10 @@ export function outerCoast({ kit, sound, sparks, secret, act, every, night }: Wo
       [10, () => sound.note(57, { voice: 'organ', dur: 1.2, vol: 0.08 })],
     ],
     play(t) {
-      greys.forEach((g, i) => { sail(g, lane, part(t, 0.1 + i * 1.1, 7.2 + i * 1.1)); size(g, t > 0 ? part(t, 0.1 + i * 1.1, 0.7 + i * 1.1) * (1 - ramp(t, 6.4 + i * 1.1, 7.2 + i * 1.1)) : 0) })
+      greys.forEach((g, i) => { sail(g, lane, part(t, 0.1 + i * 2, 7.2 + i * 2)); size(g, t > 0 ? part(t, 0.1 + i * 2, 0.7 + i * 2) * (1 - ramp(t, 6.4 + i * 2, 7.2 + i * 2)) : 0) })
       const spy = hold(t, 0.8, 1.1, 4.8, 5.1), duck = hold(t, 3.4, 3.7, 4.4, 4.7), walk = ramp(t, 5.2, 6.1), inside = t > 6.1 && t < 10.4
       watch.g.visible = !inside; watch.g.scale.setScalar(1.35 * (t > 10.4 ? part(t, 10.4, 10.8) + 0.01 : 1 - 0.5 * ramp(t, 5.9, 6.1)))
-      watch.g.position.set(t > 10.4 ? 0.42 : lerp(0.42, -0.32, walk), -0.12 * duck, t > 10.4 ? 0.2 : lerp(0.2, 0.3, Math.min(1, walk * 2)))
+      watch.g.position.set(t > 10.4 ? 0.42 : lerp(0.42, -0.2, walk), -0.12 * duck, t > 10.4 ? 0.2 : lerp(0.2, 0.44, Math.min(1, walk * 4)) - 0.16 * ramp(walk, 0.8, 1))
       watch.g.rotation.y = t > 10.4 ? 1 : lerp(lerp(-2.5, -0.8, part(t, 0.8, 5)), -1.6, ramp(t, 5, 5.3)) ; if (t <= 0) watch.g.rotation.y = 1
       watch.armL.rotation.x = watch.armR.rotation.x = -2.35 * spy; glasses.visible = spy > 0.5; watch.legL.rotation.x = 0.6 * Math.sin(t * 13) * hold(t, 5.2, 5.4, 5.9, 6.1); watch.legR.rotation.x = -watch.legL.rotation.x
       const send = hold(t, 6.3, 6.8, 9.7, 10.2); mast.position.y = 0.55 + 0.45 * send; lamp.visible = send > 0.9 && Math.sin(t * 21) > -0.2

@@ -33,7 +33,7 @@ export function kinn(kit: Kit, p: T.Object3D) {
     for (let j = 0; j < 6; j++) for (const t of [[at(0, j), at(0, j + 1), at(n, j)], [at(0, j + 1), at(n, j + 1), at(n, j)]]) { const f = s > 0 ? t : [t[0], t[2], t[1]]; c.set(['#5f666e', '#6e757c'][j % 2]); for (const q of f) { pos.push(...q); col.push(c.r, c.g, c.b) } }
     kit.mesh(p, kit.colored(pos, col), '#ffffff')
   }
-  const k = kit.group(p, -0.5, 0.1, 0.24); k.rotation.y = 0.16
+  const k = kit.group(p, -0.72, 0.1, 0.36); k.rotation.y = 0.16
   const hall = (x: number, w: number, d: number, h: number, up: number) => { const m = kit.cut(k, '#c9c5b8', [[-d / 2, 0], [d / 2, 0], [d / 2, h], [0, h + up], [-d / 2, h]], w); m.rotation.y = Math.PI / 2; m.position.x = x; for (const s of [-1, 1]) { const r = kit.box(k, '#565d66', w + 0.05, 0.035, Math.hypot(up, d / 2) + 0.06, x, h + up / 2 - 0.005, (s * d) / 4 + s * 0.012); r.rotation.x = s * Math.atan2(up, d / 2) } }
   hall(0, 0.5, 0.3, 0.25, 0.22); hall(0.36, 0.24, 0.22, 0.2, 0.15); kit.box(k, '#6d4a34', 0.015, 0.15, 0.09, -0.253, 0, 0); for (const x of [-0.12, 0.1]) kit.box(k, kit.window, 0.035, 0.12, 0.012, x, 0.08, 0.151); kit.box(k, '#f4f1ea', 0.1, 0.12, 0.1, -0.14, 0.42, 0); kit.cone(k, '#565d66', 0.09, 0.13, -0.14, 0.54, 0, 4).rotation.y = Math.PI / 4
 }

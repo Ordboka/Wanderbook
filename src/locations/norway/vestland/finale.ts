@@ -60,7 +60,7 @@ export default defineFinale({
     const pos: number[] = [], info: number[] = [], tone: number[] = []
     for (let j = 0; j < 2 * nz; j++) for (let i = 0; i < 2 * nx; i++) { const k = j * row + i; for (const f of (i + j) % 2 ? [[k, k + row, k + 1], [k + 1, k + row, k + row + 1]] : [[k, k + row, k + row + 1], [k, k + row + 1, k + 1]]) { if (f.every((m) => spots[m].o > 1)) continue; const c = dice(i * 2 + f[1], j); for (const m of f) { const s = spots[m]; pos.push(s.x, 0, s.z); info.push(s.a, s.b, s.i); tone.push(c) } } }
     const u = { front: { value: 60 }, level: { value: 4 }, carve: { value: 0 }, green: { value: 0 }, cold: { value: 0 } }
-    const land = kit.live(root), sea = kit.live(land), ground = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('info', new T.Float32BufferAttribute(info, 3)).setAttribute('tone', new T.Float32BufferAttribute(tone, 1))
+    const land = Object.assign(kit.live(root), { name: 'old country' }), sea = kit.live(land), ground = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('info', new T.Float32BufferAttribute(info, 3)).setAttribute('tone', new T.Float32BufferAttribute(tone, 1))
     light(land, new T.Mesh(ground, new T.ShaderMaterial({
       side: T.DoubleSide, uniforms: u,
       vertexShader: `attribute vec3 info;attribute float tone;uniform float front,level,carve;varying vec3 w;varying float ice,dry,far,dot1;

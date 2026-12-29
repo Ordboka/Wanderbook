@@ -74,6 +74,16 @@ export function fiddle(kit: Kit, p: Parent, color = '#b5651d') {
   return g
 }
 
+/** Puts a fiddle under a doll's chin, the neck out to the left, and the bow across the strings. `bow(k)` draws it, -1 to 1. */
+export function fiddling(kit: Kit, g: Parent, coat: Paint, { color, skin = '#f0c09a', out = 0 }: { color?: string; skin?: Paint; out?: number } = {}) {
+  const hold = kit.live(g), f = fiddle(kit, hold, color), stroke = kit.live(g), z = 0.13 + out
+  f.position.set(0.03, 0.35, z); f.rotation.y = -0.8; f.scale.setScalar(1.4)
+  kit.rod(hold, coat, [0.085, 0.32, 0], [0.18, 0.32, z + 0.15], 0.028); kit.ball(hold, skin, 0.03, 0.185, 0.33, z + 0.16)
+  kit.rod(stroke, coat, [-0.085, 0.32, 0], [-0.11, 0.385, z + 0.13], 0.028); kit.ball(stroke, skin, 0.03, -0.115, 0.392, z + 0.14)
+  kit.rod(stroke, '#f7f3ea', [-0.125, 0.398, z + 0.155], [0.12, 0.398, z - 0.09], 0.011)
+  return { bow: (k: number) => stroke.position.set(-0.035 * k, 0, 0.035 * k), show: (on: boolean) => { hold.visible = stroke.visible = on } }
+}
+
 /** A mountain wall around `edge`, wider at the foot, with a flat top. Any outline will do. */
 export function massif(kit: Kit, p: Parent, edge: [number, number][], top: number, foot: number, rim: number, cap: string) {
   const pts: [number, number][] = []

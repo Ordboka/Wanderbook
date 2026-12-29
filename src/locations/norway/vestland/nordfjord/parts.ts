@@ -1,5 +1,5 @@
 // Small people in one piece, rowing boats, roads that follow the ground, and the colours of the ground.
-import type * as T from 'three'
+import * as T from 'three'
 import type { Kit, P2, Paint } from '@/engine/kit'
 
 export interface Dress { trousers?: string; hair?: string; hat?: string; tall?: boolean; skirt?: string; skin?: string; scarf?: string }
@@ -39,6 +39,18 @@ export function trail(kit: Kit, p: T.Object3D, color: Paint, points: P2[], width
   }
   m.geometry.computeVertexNormals()
   return m // m.curve is flat: lift what drives on it with `height`
+}
+/** Something with one outline in x/y that swells and tapers along z, like a wave. Stations: [z, scale, shift in x]. */
+export function loft(kit: Kit, p: T.Object3D, color: Paint, outline: P2[], stations: [z: number, k: number, x: number][]) {
+  const pos: number[] = [], pt = ([x, y]: P2, [z, k, dx]: [number, number, number]) => [x * k + dx, y * k, z]
+  for (let j = 1; j < stations.length; j++) outline.forEach((a, i) => { const b = outline[(i + 1) % outline.length], [s, e] = [stations[j - 1], stations[j]]; pos.push(...pt(a, s), ...pt(b, s), ...pt(b, e), ...pt(a, s), ...pt(b, e), ...pt(a, e)) })
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals()
+  return kit.mesh(p, g, color)
+}
+/** The water of a long lake: one sheet that runs in under the shores, so that there are no edges to see. */
+export function tarn(kit: Kit, p: T.Object3D, water: Paint, line: P2[], y = 0.012) {
+  const beyond = ([a, b]: P2, [c, d]: P2): P2 => { const k = 0.45 / Math.hypot(a - c, b - d); return [a + (a - c) * k, b + (b - d) * k] }
+  return kit.path(p, water, [beyond(line[0], line[1]), ...line, beyond(line[line.length - 1], line[line.length - 2])], 1.05, { y })
 }
 /** The ground of the west coast, for `readRelief().build`: fields by the sea, birch and heather above, then rock, and snow on the tops. */
 export function ground({ fields = 60, trees = 450, rock = 900, snow = 1250, cliff = 1.5 } = {}) {

@@ -32,7 +32,7 @@ export default defineFinale({
     const name = spell('ROGALAND', { sky, facing, reach }, FLOW), air = heaven({ sky, facing, reach }), sea = mirror(root, 20), old = target('rig'), from = root.worldToLocal(old.getWorldPosition(V())).setY(0), to = V(-2.7, 0, 13.4)
 
     // ---------- the platform ----------
-    const LONG = 1, FLOOR = -0.14, rig = platform(kit, root, { boots: true, long: LONG }), SIZE = 0.82, crew = [[-0.2, 0.52, '#ff8a2e', '#ffffff'], [0.62, 0.02, '#ff8a2e', '#f2c23a'], [-0.55, 0.55, '#3f8fbf', '#ffffff']].map(([x, z, c, h]) => { const d = doll(kit, rig.deck, c as string, { trousers: c as string, hat: h as string }); d.position.set(x as number, 0.2, z as number); return { d, x: x as number, z: z as number, arms: [-1, 1].map((s) => limb(kit, d, c as string, s)) } })
+    const LONG = 1, FLOOR = -0.14, rig = platform(kit, root, { boots: true, long: LONG }), SIZE = 0.82, crew = [[0.12, 0.5, '#ff8a2e', '#ffffff'], [0.66, 0.05, '#ff8a2e', '#f2c23a'], [-0.55, 0.55, '#3f8fbf', '#ffffff']].map(([x, z, c, h]) => { const d = doll(kit, rig.deck, c as string, { trousers: c as string, hat: h as string }); d.position.set(x as number, 0.2, z as number); return { d, x: x as number, z: z as number, arms: [-1, 1].map((s) => limb(kit, d, c as string, s)) } })
     const him: [number, number, number] = [from.x, 1.5, from.z], away = Math.atan2(to.x - from.x, to.z - from.z)
     /** Bends the legs, and says how high the hips are when the lowest boot stands on the bottom. */
     const pose = (bend: (leg: number) => [hip: number, knee: number]) => Math.max(...rig.legs.map(({ hip, knee }, i) => { const [a, b] = bend(i); hip.rotation.x = a; knee.rotation.x = b; return LONG * (Math.cos(a) + Math.cos(a + b)) }))
@@ -61,7 +61,7 @@ export default defineFinale({
     const DROPS = 230, jet = many(root, new T.SphereGeometry(1, 10, 8), new T.MeshStandardMaterial({ color: '#17101a', roughness: 0.18, metalness: 0.2, emissive: '#1b1220' }), DROPS), curve = new T.CubicBezierCurve3(V(), V(), V(), V()), spout = V()
 
     // ---------- the pig ----------
-    const pig = kit.live(root), pink = '#f58fb0', deep = '#e4708f', PIG = V(2.3, -0.3, 11.7), body = kit.live(pig)
+    const pig = kit.live(root), pink = '#f58fb0', deep = '#e4708f', PIG = V(1.9, -0.3, 13.5), body = kit.live(pig)
     kit.ball(body, pink, 0.5, 0, 0.52, -0.05, 0.43, 0.6); kit.ball(body, pink, 0.34, 0, 0.62, 0.42, 0.31, 0.3); kit.disk(body, deep, 0.15, 0.13, 0, 0.56, 0.66, 0.14, 20).rotation.x = Math.PI / 2; for (const s of [-1, 1]) { kit.ball(body, '#8c2f4d', 0.035, s * 0.055, 0.56, 0.79, 0.045, 0.02); const ear = kit.cone(body, deep, 0.12, 0.24, s * 0.2, 0.84, 0.38, 4); ear.rotation.z = -s * 0.5; ear.rotation.x = 0.35; for (const z of [-0.36, 0.26]) kit.disk(body, deep, 0.11, 0.24, s * 0.26, 0, z, 0.13, 12); kit.ball(body, '#ffc2d3', 0.07, s * 0.23, 0.56, 0.64, 0.05, 0.04) }
     for (const [x, y, z] of [[0.42, 0.62, -0.05], [-0.43, 0.6, -0.1], [0.36, 0.42, -0.4], [-0.38, 0.45, -0.42]]) { const f = kit.group(body, x, y, z); for (let i = 0; i < 5; i++) kit.ball(f, '#ffffff', 0.045, 0, 0.06 * Math.cos(i * 1.257), 0.06 * Math.sin(i * 1.257), 0.045, 0.045); kit.ball(f, '#ffd23f', 0.045, Math.sign(x) * 0.025, 0, 0) } // painted flowers, as on every proper piggy bank
     kit.tube(body, deep, [[0, 0.62, -0.62], [0.09, 0.7, -0.7], [0, 0.78, -0.74], [-0.07, 0.7, -0.78], [0.02, 0.64, -0.84]], 0.03); kit.box(body, '#5a1f33', 0.3, 0.02, 0.055, 0, 0.945, -0.05)
@@ -113,7 +113,7 @@ export default defineFinale({
 
         // The pig comes to see what is falling from the sky, and is just the right shape for it.
         let inn = 0, last = -9; for (const s of landed) if (t > s) { inn++; last = s } const full = inn / landed.length, trot = ramp(t, 11.6, 12.7), fat = lerp(1.7, 4.2, smooth(full)) * (1 - 0.99 * ramp(t, HOME + 0.1, END - 0.05)), no = hold(t, TUG + 0.1, TUG + 0.2, TUG + 0.75, TUG + 0.85), gulp = Math.exp(-Math.max(0, t - last) * 14) * (inn < landed.length ? 1 : 0.4)
-        pig.visible = t > 11.5 && t < END - 0.05; pig.position.set(lerp(4.4, PIG.x, trot), lerp(0.15, PIG.y, trot) + 0.14 * Math.abs(Math.sin(t * 13)) * (trot < 1 ? 1 : 0) + 0.35 * hop(t, 12.75, 13.05) + 0.12 * hop(t, FULL, FULL + 0.3), lerp(8.6, PIG.z, trot)); pig.scale.setScalar(Math.max(0.01, fat)); pig.rotation.y = lerp(-0.9, 0.16, ramp(t, 12.4, 12.8)) + 0.24 * Math.sin((t - TUG) * 17) * no
+        pig.visible = t > 11.5 && t < END - 0.05; pig.position.set(lerp(1.3, PIG.x, trot), lerp(0.15, PIG.y, trot) + 0.14 * Math.abs(Math.sin(t * 13)) * (trot < 1 ? 1 : 0) + 0.35 * hop(t, 12.75, 13.05) + 0.12 * hop(t, FULL, FULL + 0.3), lerp(9.6, PIG.z, trot)); pig.scale.setScalar(Math.max(0.01, fat * ramp(t, 11.5, 11.75))); pig.rotation.y = lerp(0.1, 0.16, ramp(t, 12.4, 12.8)) + 0.24 * Math.sin((t - TUG) * 17) * no
         body.scale.set(1 + 0.07 * gulp * full + 0.1 * full, 1 - 0.05 * gulp, 1 + 0.04 * gulp); body.rotation.x = -0.12 * hold(t, FALL - 0.2, FALL + 0.2, FULL - 0.4, FULL) - 0.25 * hop(t, GIFT - 0.1, GIFT + 0.25); eyes.scale.y = t % 2.7 < 0.13 ? 0.1 : 1; eyes.position.x = 0.02 * hold(t, FULL + 0.3, FULL + 0.5, TUG + 1.5, TUG + 1.7)
         pig.updateWorldMatrix(true, true); root.worldToLocal(body.localToWorld(mouth.set(0, 0.96, -0.05)))
         coins.visible = t > FALL - 0.05 && t < FULL + 0.4

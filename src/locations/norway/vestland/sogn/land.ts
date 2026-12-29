@@ -31,20 +31,20 @@ const near = (line: Arm, x: number, z: number) => {
   return best
 }
 
-/** Lærdal keeps the shape of its river, turned to run west-north-west into the fjord. Its show stands in a group with this pose. */
-export const river: P2[] = [[10.4, 1.9], [9.6, 2.9], [7.9, 3.5], [6.9, 4.7], [6.7, 6], [5.6, 7], [4.4, 7.3], [2.6, 7]]
+/** Lærdal keeps the shape of its river, turned to run west-north-west from the rim into the fjord. Its show stands in a group with this pose. */
+export const river: P2[] = [[12.6, -0.5], [11.5, 0.8], [10.4, 1.9], [9.6, 2.9], [7.9, 3.5], [6.9, 4.7], [6.7, 6], [5.6, 7], [4.4, 7.3], [2.6, 7]]
 export const laerdal = (() => {
   const turn = -0.96, size = 0.85, c = Math.cos(turn) * size, s = Math.sin(turn) * size, spin = (x: number, z: number): P2 => [x * c + z * s, -x * s + z * c], [ox, oz] = spin(2.6, 7), x = 8.3 - ox, z = -0.6 - oz
   return { turn, size, x, z, at: (a: number, b: number): P2 => { const [u, v] = spin(a, b); return [u + x, v + z] } }
 })()
 
 /** The Flåm line: up the valley, round inside the rock, back north, round again, and south to the mountain. */
-export const track = new T.CatmullRomCurve3(([[0.55, 10.95, 0.38], [0.2, 12.2, 0.42], [-0.1, 13.6, 0.6], [-0.4, 15, 0.9], [-1, 16.2, 1.25], [-2, 16.4, 1.5], [-2.45, 15.4, 1.8], [-2.4, 14, 2.05], [-2.5, 12.9, 2.2], [-3, 11.9, 2.4], [-3.95, 11.7, 2.65], [-4.45, 12.6, 2.9], [-4.6, 14, 3.2], [-4.55, 15.4, 3.5], [-4.3, 16.7, 3.8]] as [number, number, number][]).map(([x, z, y]) => new T.Vector3(x, y, z)))
+export const track = new T.CatmullRomCurve3(([[0.2, 11, 0.38], [0.2, 12.2, 0.42], [-0.1, 13.6, 0.6], [-0.4, 15, 0.9], [-1, 16.2, 1.25], [-2, 16.4, 1.5], [-2.45, 15.4, 1.8], [-2.4, 14, 2.05], [-2.5, 12.9, 2.2], [-3, 11.9, 2.4], [-3.95, 11.7, 2.65], [-4.45, 12.6, 2.9], [-4.6, 14, 3.2], [-4.55, 15.4, 3.5], [-4.3, 16.7, 3.8]] as [number, number, number][]).map(([x, z, y]) => new T.Vector3(x, y, z)))
 /** Where it runs in the open. The rest is inside. */
-const open = (k: number) => k < 0.27 || (k > 0.4 && k < 0.565) || k > 0.735
+const open = (k: number) => k < 0.27 || (k > 0.4 && k < 0.58) || k > 0.735
 const cuts = Array.from({ length: 220 }, (_, i) => i / 219).filter(open).map((k) => track.getPointAt(k))
 /** Rock for the line to turn round in. */
-const knobs: [number, number, number, number][] = [[-1.75, 16.75, 1.15, 2.7], [-3.35, 11.45, 1.2, 3.15]]
+const knobs: [number, number, number, number][] = [[-1.75, 16.75, 1.15, 2.7], [-3.35, 11.45, 1.4, 3.15]]
 
 /** The Snow Road: from Aurland over the mountain to Lærdal, right above the tunnel that took its traffic. */
 export const pass = new T.CatmullRomCurve3(([[2.3, 9.05, 0.34], [2.75, 8.45, 0.72], [3.7, 8.3, 1.12], [5.1, 8.55, 1.32], [6.6, 8.95, 1.55], [8, 8.75, 1.85], [9, 7.8, 2.15], [9.2, 6.5, 1.85], [8.9, 5.3, 1.45], [9.1, 4.2, 1.45], [8.9, 3.2, 1], [8.45, 2.5, 0.52], [8.45, 1.85, 0.33]] as [number, number, number][]).map(([x, z, y]) => new T.Vector3(x, y, z)))
@@ -52,13 +52,14 @@ const tarmac = pass.getSpacedPoints(110)
 
 /** Flat places: x, z, how far they reach that way and this way, height. */
 const flats: [number, number, number, number, number][] = [
-  [-14.1, 1.4, 3.6, 2.5, G], [-10.6, -2.1, 1, 0.9, G], [-14, -6.3, 2.7, 1.2, G], [-11.1, -10.7, 1.9, 1.9, G], // Vik, Vangsnes, Balestrand, Fjærland
-  [5.6, -8, 2.1, 2.5, G], [-0.9, -7.2, 1, 0.8, G], [1.5, 8.9, 0.8, 0.9, G], [-9.3, 11, 1.1, 0.9, G], // Urnes, Sogndal, Aurland, Gudvangen
+  [-14.1, 1.6, 3.6, 2.9, G], [-10.6, -2.1, 1, 0.9, G], [-13.7, -6.3, 3, 1.35, G], [-11.3, -10.9, 2.1, 2.1, G], // Vik, Vangsnes, Balestrand, Fjærland
+  [5.6, -8, 2.1, 2.5, G], [-0.8, -7.3, 1.25, 1.05, G], [1.55, 8.95, 0.95, 1.05, G], [-9.4, 11, 1.3, 1.15, G], // Urnes, Sogndal, Aurland, Gudvangen
   [-3.1, 8.75, 2, 1.25, G], [-5.2, 8.1, 1.2, 0.9, G], [0.5, 12.2, 1.6, 1.6, G], [0.9, 15.2, 1.1, 3, 0.36], // Undredal, Flåm and its valley
-  [13, -1.1, 2.4, 1.7, G], [7.7, 0.45, 1, 0.65, G], [10.6, -1.2, 1, 0.8, G], [4.9, 5.9, 2.6, 1.6, 0.5], // Borgund, and the tunnel between Aurland and Lærdal
-  [1.55, -8.7, 0.65, 0.75, G], [1.5, -2.9, 0.7, 0.6, G], [1.9, 6.6, 0.42, 0.5, 2.15], // Solvorn, Kaupanger, and Stegastein high above Aurland
+  [13, -1.1, 2.4, 1.7, G], [7.6, 0.4, 1.25, 0.75, G], [10.6, -1.2, 1, 0.8, G], [4.9, 5.9, 2.6, 1.6, 0.5], // Borgund, and the tunnel between Aurland and Lærdal
+  [1.5, -8.7, 0.7, 0.95, G], [1.5, -2.9, 0.7, 0.6, G], [1.9, 6.6, 0.42, 0.5, 2.15], // Solvorn, Kaupanger, and Stegastein high above Aurland
   [-4.9, 4.1, 0.7, 0.6, 1.75], [-7.1, 6.5, 0.32, 0.32, 0.95], // Stigen, and a ledge at the narrows
   [-3.45, 14.15, 0.42, 0.42, 2.7], [-3.4, 15.75, 0.36, 0.36, 2.95], // where the huldra dances
+  [-4.95, 16.3, 0.35, 0.45, 3.74], // the last station
 ]
 const valley = river.map(([a, b]) => [...laerdal.at(a, b), 1.25] as [number, number, number])
 const peaks: [number, number, number, number][] = [[-11.6, -15, 3, 1.5], [-5.2, -14.6, 3.2, 1.7], [-5.6, -9.5, 3, 0.9], [0.8, -12, 3.2, 0.2], [8.8, -11.5, 4, 1.6], [13.6, -7, 3.6, 1.1], [-7.4, 2, 3, 0.9], [-10.6, 7, 3.4, 0.6], [-13.4, 4.8, 2.8, -0.8], [5.5, 3.2, 2.6, 0.9], [10.8, 8.8, 3.8, 2], [4.4, 12.6, 3, 1], [2.2, 6.4, 1.5, 0.75], [-15.6, 7, 2.4, 1.3], [14, 6.2, 3, 1.2], [8.2, 13.4, 2.8, 1.4]]
@@ -91,7 +92,7 @@ export function height(x: number, z: number): number {
   if (x < 1.2 && x > -5.6 && z > 10) {
     let d0 = 9, y = 0
     for (const v of cuts) { const d = Math.hypot(v.x - x, v.z - z); if (d < d0) { d0 = d; y = v.y } }
-    if (d0 < 0.7) h = lerp(h, y - 0.06, 1 - ramp(d0, 0.28, 0.7))
+    if (d0 < 0.7) h = lerp(h, y - 0.09, 1 - ramp(d0, 0.34, 0.75))
   }
   if (x > 1.9 && x < 10.2 && z > 1.4 && z < 10) {
     let d0 = 9, y = 0
@@ -142,8 +143,8 @@ export function buildLand(kit: Kit, root: T.Object3D) {
     const p = rim(k), q = rim(k + 1)
     if (p[1] < 0 && q[1] < 0) continue
     // A lip that closes the seam between the ground and the cut.
-    const lip = (v: number[]) => { const x = v[0] * 0.975, z = v[2] * 0.975; return [x, height(x, z) + 0.01, z] }, u = lip(p), w = lip(q)
-    c.set(tones.grass[1])
+    const lip = (v: number[]) => { const x = v[0] * 0.975, z = v[2] * 0.975; return [x, height(x, z) - 0.04, z] }, u = lip(p), w = lip(q)
+    c.set(p[1] > 3.3 ? tones.snow[1] : p[1] > 2.9 ? tones.high[0] : tones.grass[1])
     if (p[1] > 0 && q[1] > 0) for (const v of [u, w, p, w, q, p]) { pos.push(...v); col.push(c.r, c.g, c.b) }
     const layers = 4
     for (let l = 0; l < layers; l++) {
@@ -169,7 +170,7 @@ export function fallPaint() {
 }
 /** A ribbon that follows the ground from high to low, always a little in front of it. */
 export function waterfall(kit: Kit, p: T.Object3D, paint: T.Material, line: [x: number, z: number][], width: number) {
-  const curve = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), n = 60, pos: number[] = [], ix: number[] = []
+  const curve = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.min(60, Math.ceil(curve.getLength() * 14)), pos: number[] = [], ix: number[] = []
   let last = 99
   for (let i = 0; i <= n; i++) {
     const v = curve.getPointAt(i / n), d = curve.getTangentAt(i / n), w = width * (0.75 + 0.5 * (i / n)) + 0.03 * Math.sin(i), a = (d.z * w) / 2, b = (-d.x * w) / 2
@@ -180,6 +181,21 @@ export function waterfall(kit: Kit, p: T.Object3D, paint: T.Material, line: [x: 
   }
   const g = new T.BufferGeometry()
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals()
+  return kit.mesh(p, g, paint)
+}
+
+/** Where a river leaves its bed and runs down over the beach into the fjord. */
+export function mouth(kit: Kit, p: T.Object3D, paint: T.Material, line: P2[], width: number, from: number) {
+  const curve = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), n = 24, pos: number[] = [], nor: number[] = [], ix: number[] = []
+  let last = 99
+  for (let i = 0; i <= n; i++) {
+    const v = curve.getPointAt(i / n), d = curve.getTangentAt(i / n), w = width * (1 + 0.35 * (i / n)), a = (d.z * w) / 2, b = (-d.x * w) / 2
+    last = i ? Math.min(last, Math.max(-0.06, height(v.x, v.z) + 0.045)) : from // and on under the surface
+    pos.push(v.x - a, last, v.z - b, v.x + a, last, v.z + b); nor.push(0, 1, 0, 0, 1, 0)
+    if (i < n) { const k = i * 2; ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3) }
+  }
+  const g = new T.BufferGeometry()
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(ix)
   return kit.mesh(p, g, paint)
 }
 

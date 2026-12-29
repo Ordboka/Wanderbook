@@ -46,7 +46,7 @@ export default defineFinale({
       const come = new T.CubicBezierCurve3(start, V(start.x + (a.x - start.x) * 0.1, 0, start.z + far * 0.32), a.clone().addScaledVector(dir(s.way(0)), -Math.min(4.5, far * 0.4)), a)
       const out = b.distanceTo(park), leave = new T.CubicBezierCurve3(b, b.clone().addScaledVector(dir(s.way(1)), Math.min(1.7, out * 0.5)), V(park.x - Math.min(2.2, out * 0.6), 0, ROW), park)
       const L = come.getLength(), S = s.long * TALL, O = leave.getLength(), end = write + S / PACE
-      const at = (d: number) => (d < L ? come.getPointAt(Math.max(0, d / L)) : d < L + S ? lay(s.at((d - L) / S)) : leave.getPointAt(Math.min(1, (d - L - S) / O)))
+      const at = (d: number) => (d < L ? come.getPointAt(Math.max(0, d / L)) : d < L + S ? lay(s.at((d - L) / S)) : leave.getPointAt(Math.min(1, Math.max(0, (d - L - S) / O))))
       // Knots of time, way and speed. In between, the speed changes gently.
       const knots: [t: number, d: number, v: number][] = i === LAST ? [[go, 0, 0], [write, L, PACE * 0.9], [STALL, L + S * 0.5, 0], [AGAIN, L + S * 0.5, 0], [WRITTEN, L + S, 2], [17.2, L + S + O, 0]] : [[go, 0, 0], [write, L, PACE], [end, L + S, PACE], [end + O / 1.7 + 0.2, L + S + O, 0]]
       const gone = (t: number) => {

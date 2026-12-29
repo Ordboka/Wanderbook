@@ -49,7 +49,7 @@ export function ship(kit: Kit, p: T.Object3D, hull: string, canvas: string, len 
   for (const [i, x] of [[0, -0.3], [1, 0], [2, 0.26]]) {
     const h = len * (i === 1 ? 0.95 : 0.8)
     kit.rod(g, '#7a5238', [x * len, 0.05, 0], [x * len, h, 0], 0.024)
-    for (const k of [0.32, 0.58, 0.82]) { const s = kit.box(g, furled ? '#b99a6e' : canvas, 0.035, h * (furled ? 0.035 : 0.2), len * (0.42 - k * 0.24), x * len + 0.03, h * k - 0.04, 0); s.rotation.y = yard }
+    for (const k of furled ? [0.64, 0.77, 0.9] : [0.32, 0.58, 0.82]) { const s = kit.box(g, furled ? '#b99a6e' : canvas, 0.035, h * (furled ? 0.035 : 0.2), len * (0.42 - k * 0.24), x * len + 0.03, h * k - 0.04, 0); s.rotation.y = yard }
   }
   kit.rod(g, '#7a5238', [len * 0.45, 0.1, 0], [len * 0.7, len * 0.24, 0], 0.02)
   return g
@@ -87,14 +87,16 @@ export function sheep(kit: Kit, p: T.Object3D, wool = '#f7f3e8', face = '#4b433f
 export type Ground = (x: number, z: number) => number
 /** Something that runs along the ground: a road, a river, a railway. It is laid on the highest ground nearby, and smoothed, so that nothing sticks through. */
 export function lay(pts: P2[], height: Ground, over = 0.03, calm = 3) {
-  const flat = curve(pts), n = pts.length * 10, ps = Array.from({ length: n + 1 }, (_, i) => flat.getPointAt(i / n)), dig = ps.map((p) => Math.max(0, height(p.x, p.z), ...[0, 1, 2, 3].map((k) => height(p.x + 0.1 * Math.cos(k * 1.57), p.z + 0.1 * Math.sin(k * 1.57)))))
+  const flat = curve(pts), n = pts.length * 10, ps = Array.from({ length: n + 1 }, (_, i) => flat.getPointAt(i / n)), dig = ps.map((p) => Math.max(0, height(p.x, p.z), ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => height(p.x + 0.13 * Math.cos(k * 0.785), p.z + 0.13 * Math.sin(k * 0.785)))))
   const ys = dig.map((_, i) => { let a = 0, w = 0; for (let k = -calm; k <= calm; k++) { const j = i + k; if (j >= 0 && j <= n) { a += dig[j]; w++ } } return Math.max(a / w, dig[i]) + over })
   const at = (u: number, out = V(0, 0, 0)) => { const k = Math.min(n - 0.001, Math.max(0, u * n)), i = Math.floor(k); return out.lerpVectors(ps[i], ps[i + 1], k - i).setY(lerp(ys[i], ys[i + 1], k - i)) }
   return {
     at, long: flat.getLength(),
-    ribbon(kit: Kit, p: T.Object3D, color: Paint, width: number, lift = 0) {
+    /** `tip`: how much of the width is left at both ends, for a lake that grows out of its river. */
+    ribbon(kit: Kit, p: T.Object3D, color: Paint, width: number, lift = 0, tip = 1) {
       const m = kit.path(p, color, pts, width, { y: 0 }), a = m.geometry.attributes.position
       for (let i = 0; i <= n; i++) { a.setY(i * 2, ys[i] + lift); a.setY(i * 2 + 1, ys[i] + lift) }
+      if (tip < 1) for (let i = 0; i <= n; i++) { const k = lerp(tip, 1, Math.sin((i / n) * Math.PI) ** 0.6), l = i * 2, r = l + 1, x = (a.getX(l) + a.getX(r)) / 2, z = (a.getZ(l) + a.getZ(r)) / 2; for (const v of [l, r]) { a.setX(v, x + (a.getX(v) - x) * k); a.setZ(v, z + (a.getZ(v) - z) * k) } }
       m.geometry.computeVertexNormals(); return m
     },
     /** Puts something that faces +x on it, also uphill. */

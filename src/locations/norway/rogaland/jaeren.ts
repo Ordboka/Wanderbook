@@ -20,29 +20,29 @@ export function jaeren({ kit, root, sound, sparks, secret, act }: World3D<keyof 
   }
   for (let i = 3; i < 6; i++) for (let k = 0; k < 7; k++) kit.ball(JAEREN, '#5f9a48', 0.09, -7.15 + k * 0.33, G + 0.08, 3.95 + i * 0.27 + k * 0.01, 0.08)
   cow(kit, JAEREN, -3.9, G, 4.4, 0.4); cow(kit, JAEREN, -3.1, G, 5.1, 2.6)
-  kit.house(JAEREN, '#c0452f', -3.3, 3.15, { w: 0.9, d: 1.1, h: 0.6, turn: 0.5, y: G, roof: '#6d6a6a' })
+  kit.house(JAEREN, '#c0452f', -3.3, 2.85, { w: 0.9, d: 1.1, h: 0.6, turn: 0.5, y: G, roof: '#6d6a6a' })
   for (const [x, z] of [[-2.3, 4.2], [-2.15, 4.5], [-2.35, 4.8], [-4.5, 3.4]]) kit.ball(JAEREN, '#f4f6f4', 0.17, x, G + 0.14, z, 0.16) // hay in white plastic
 
   // ---------- Jæren: the crop nobody planted ----------
   const plot = kit.live(JAEREN, -6.2, G + 0.02, 4.55)
   const digger = kit.person(plot, -1, 0, -0.55, { coat: '#3f6f9a', trousers: '#4a4438', hair: '#c9a05a', size: 1.35 }); kit.ball(digger.head, '#6b5a45', 0.1, 0, 0.12, 0, 0.05); kit.box(digger.head, '#6b5a45', 0.12, 0.015, 0.07, 0, 0.1, 0.09)
   const crowbar = kit.live(digger.armR, 0.03, -0.15, 0); kit.rod(crowbar, '#3b3f4c', [0, 0.1, -0.05], [0, -0.22, 0.34], 0.016)
-  const greys = ['#b5b0a8', '#98938d', '#c9c3b8'], stones = Array.from({ length: 8 }, (_, i) => { const g = kit.live(plot); kit.ball(g, greys[i % 3], 0.13, 0, 0, 0, 0.1, 0.11); return { g, s: 0.7 + i * 0.68, x: -0.98 + i * 0.27 } })
+  const greys = ['#b5b0a8', '#98938d', '#c9c3b8'], stones = Array.from({ length: 8 }, (_, i) => { const g = kit.live(plot); kit.ball(g, greys[i % 3], 0.13, 0, 0, 0, 0.1, 0.11); return { g, s: 0.7 + i * 0.68, x: -0.68 + i * 0.235 } })
   const bully = kit.live(plot); kit.ball(bully, '#8f8a84', 0.32, 0, 0, 0, 0.26, 0.28); kit.ball(bully, '#a8a29a', 0.16, 0.16, 0.12, 0.08)
   act('jaeren', plot, {
     seconds: 10,
-    cues: [...stones.map(({ s }, i): [number, () => void] => [s, () => { sound.note(40 + i, { voice: 'wood', dur: 0.2, vol: 0.22 }); sound.note(58 + i * 2, { voice: 'wood', dur: 0.1, delay: 0.5, vol: 0.12 }) }]), [6.6, () => sound.tune('67:.5 71:.5 74', { bpm: 190, voice: 'wood' })], [7.6, () => { sound.note(33, { voice: 'wood', dur: 0.8, vol: 0.35 }); sparks.burst(at(plot, 1.05, 0.1, 0.05), { n: 24, colors: ['#8a6a4a', '#6d5238'], up: 1.8, speed: 1 }) }], [8.2, () => sound.tune('58 53:2', { bpm: 150, voice: 'brass', vol: 0.06 })]],
+    cues: [...stones.map(({ s }, i): [number, () => void] => [s, () => { sound.note(40 + i, { voice: 'wood', dur: 0.2, vol: 0.22 }); sound.note(58 + i * 2, { voice: 'wood', dur: 0.1, delay: 0.5, vol: 0.12 }) }]), [6.6, () => sound.tune('67:.5 71:.5 74', { bpm: 190, voice: 'wood' })], [7.6, () => { sound.note(33, { voice: 'wood', dur: 0.8, vol: 0.35 }); sparks.burst(at(plot, 0.85, 0.1, 0.4), { n: 24, colors: ['#8a6a4a', '#6d5238'], up: 1.8, speed: 1 }) }], [8.2, () => sound.tune('58 53:2', { bpm: 150, voice: 'brass', vol: 0.06 })]],
     idle(t) { digger.head.rotation.y = 0.6 * Math.sin(t * 0.6) },
     play(t) {
       const gone = 1 - ramp(t, 9.4, 9.9)
       stones.forEach(({ g, s, x }) => { const k = part(t, s, s + 0.5); g.position.set(x, lerp(-0.1, 0.24, k) + 0.5 * hop(k, 0, 1), lerp(-0.3, -1.06, k)); show(g, t > s ? gone : 0) })
       const walk = part(t, 0.7, 5.9), busyNow = t > 0.7 && t < 5.9, home = ramp(t, 9.3, 9.9)
-      digger.g.position.set(lerp(-1 + 2.05 * walk, -1, home), 0.4 * hop(t, 7.6, 8), lerp(-0.55 + 0.6 * ramp(t, 6, 6.5), -0.55, home)); digger.walk(t * 9, busyNow ? 0.35 : 0)
-      digger.g.rotation.y = 0.9 * hold(t, 0.4, 0.7, 5.9, 6.2); digger.armR.rotation.x = busyNow ? -0.7 - 0.6 * Math.abs(Math.sin(((t - 0.7) / 0.68) * Math.PI)) : 0; digger.head.rotation.set(0.5 * hold(t, 8, 8.3, 9, 9.3), 0, 0.3 * Math.sin(t * 5) * hold(t, 8.2, 8.4, 9, 9.3))
+      digger.g.position.set(lerp(-1 + 1.8 * walk, -1, home), 0.4 * hop(t, 7.6, 8), lerp(-0.55 + 0.6 * ramp(t, 6, 6.5), -0.55, home)); digger.walk(t * 9, busyNow || (t > 9.3 && t < 9.9) ? 0.35 : 0)
+      digger.g.rotation.y = 0.9 * hold(t, 0.4, 0.7, 5.9, 6.2); digger.armR.rotation.x = busyNow ? 0.05 - 0.55 * Math.abs(Math.sin(((t - 0.7) / 0.68) * Math.PI)) : 0; digger.head.rotation.set(0.5 * hold(t, 8, 8.3, 9, 9.3), 0, 0.3 * Math.sin(t * 5) * hold(t, 8.2, 8.4, 9, 9.3))
       digger.armL.rotation.z = -2.6 * hold(t, 6.4, 6.7, 7.3, 7.6); crowbar.visible = t < 6.2 || t > 9.5
-      bully.position.set(1.05, lerp(-0.3, 0.02, pop(part(t, 7.6, 7.9))), 0.42); show(bully, t > 7.55 ? gone : 0)
+      bully.position.set(0.82, lerp(-0.3, 0.02, pop(part(t, 7.6, 7.9))), 0.42); show(bully, t > 7.55 ? gone : 0)
     },
-    focus: 0.27 * F, look: [0, 1.1, 0], walk: [[0, -20, 34], [10, 12, 30]],
+    focus: 0.23 * F, look: [0, 1, 0], walk: [[0, -20, 34], [10, 12, 30]],
   })
 
   // ---------- Bryne: best player gets the eggs ----------
@@ -74,12 +74,12 @@ export function jaeren({ kit, root, sound, sparks, secret, act }: World3D<keyof 
       keeper.g.position.set(lerp(1.4, 1, up * (1 - end)), 0.3 * dive, 0.2 * dive); keeper.g.rotation.set(0, -Math.PI / 2 * (1 - up * (1 - end)), 0); keeper.g.rotateX(-1.2 * dive)
       keeper.armL.rotation.z = -2.7 * Math.max(dive, hold(t, 4.8, 5.1, 9.8, 10.2)); keeper.armR.rotation.z = -keeper.armL.rotation.z; keeper.head.rotation.x = 0.7 * hold(t, 7.4, 7.7, 9.6, 9.9)
       crowd.forEach((p, i) => { p.armL.rotation.z = -2.6 * cheer; p.armR.rotation.z = t ? 2.6 * cheer : 1.2; p.g.position.y = 0.5 + 0.12 * cheer * Math.abs(Math.sin(t * 9 + i)) })
-      const come = ramp(t, 3.4, 4.6), away = ramp(t, 5.2, 6.4); giver.g.visible = t > 3.3 && t < 6.5; giver.g.position.set(lerp(0.6, 0.72, come), 0, lerp(lerp(-1.2, -0.25, come), -1.2, away)); giver.g.rotation.y = away > 0 ? Math.PI : 0.3; giver.walk(t * 11, 0.5 * (hold(t, 3.4, 3.5, 4.5, 4.6) + hold(t, 5.2, 5.4, 6.2, 6.4))); if (t < 4.9) giver.armL.rotation.x = giver.armR.rotation.x = -1.4
-      const hands = giver.g.position; trays.visible = t > 3.3 && t < 10; trays.position.set(lerp(hands.x + 0.05, 1, give), lerp(0.42, 0.74, give), lerp(hands.z + 0.25, 0.02, give)); if (give === 1) { trays.position.set(1, 0.74, 0.02) } trays.rotation.z = 0.16 * Math.sin(t * 5) * hold(t, 5.6, 6.2, 7.2, 7.8)
+      const come = ramp(t, 3.4, 4.6), away = ramp(t, 5.2, 6.4); giver.g.position.set(lerp(lerp(0.6, 0.72, come), 0.6, away), 0, lerp(lerp(-1.2, -0.25, come), -1.2, away)); giver.g.rotation.y = lerp(0.3 * come, Math.PI, hold(t, 5, 5.25, 6.4, 6.7)); giver.walk(t * 11, 0.5 * (hold(t, 3.4, 3.5, 4.5, 4.6) + hold(t, 5.2, 5.4, 6.2, 6.4))); if (t < 4.9 || t > 10.1) giver.armL.rotation.x = giver.armR.rotation.x = -1.4
+      const hands = giver.g.position, late = t > 10.1; show(trays, 1 - hold(t, 9.8, 10.05, 10.15, 10.4)); trays.position.set(lerp(hands.x + 0.05, 1, give), lerp(0.42, 0.74, give), lerp(hands.z + 0.25, 0.02, give)); if (give === 1) trays.position.set(late ? 0.65 : 1, late ? 0.42 : 0.74, late ? -0.95 : 0.02); trays.rotation.z = 0.16 * Math.sin(t * 5) * hold(t, 5.6, 6.2, 7.2, 7.8)
       const drop = part(t, 6.8, 7.35); loose.visible = drop > 0 && drop < 1; loose.position.set(1 - 0.15 * drop, lerp(1.06, 0.06, drop * drop), 0.1 + 0.25 * drop); loose.rotation.z = drop * 5
       show(chick, t > 7.4 ? pop(part(t, 7.4, 7.7)) * (1 - ramp(t, 9.9, 10.3)) * 1.3 : 0); chick.position.set(0.85 - 0.25 * ramp(t, 8, 9), 0.1 * Math.abs(Math.sin(t * 9)) * hold(t, 7.7, 7.9, 9.4, 9.8), 0.35 + 0.15 * ramp(t, 8, 9))
     },
-    focus: 0.27 * F, look: [0.4, 1.2, 0], photo: 7.9,
+    focus: 0.22 * F, look: [0.4, 1, 0], photo: 7.9,
   })
 
   // ---------- surf ----------
@@ -91,28 +91,35 @@ export function jaeren({ kit, root, sound, sparks, secret, act }: World3D<keyof 
   const rosa = cow(kit, surf, -2.1, 0.14, -0.95, 0.5)
   const breaker = () => { const g = kit.live(surf); kit.cut(g, '#3f9fb5', [[-1.5, -0.02], [1.6, -0.02], [1.5, 0.2], [0.9, 0.55], [0.1, 0.72], [-0.7, 0.5], [-1.2, 0.2]], 0.34); for (let i = 0; i < 11; i++) kit.ball(g, i % 3 ? '#ffffff' : '#d9f1f5', 0.15 - 0.03 * dice(i, 1), -1.05 + i * 0.25, [0.27, 0.42, 0.56, 0.66, 0.73, 0.74, 0.7, 0.62, 0.5, 0.35, 0.2][i], 0.06 + 0.08 * dice(i, 2)); return g }
   const wave = breaker()
-  const ride = (t: number, a: number) => part(t, a, a + 2.9)
+  const ride = (t: number, a: number) => part(t, a, a + 2.9), GO = 6.6
+  /** Where somebody is who walks from place to place: [second, x, z]. Sand is a little higher than water. */
+  const way = (t: number, stops: [at: number, x: number, z: number][]) => {
+    const i = Math.max(0, stops.findIndex(([s]) => t < s) < 0 ? stops.length - 2 : stops.findIndex(([s]) => t < s) - 1), [a, x, z] = stops[i], [b, u, v] = stops[i + 1], k = part(t, a, b), go = k > 0 && k < 1 && (u !== x || v !== z), nz = lerp(z, v, k)
+    return { x: lerp(x, u, k), z: nz, y: lerp(0.12, 0.02, ramp(nz, -0.35, 0.05)), go, turn: go ? Math.atan2(u - x, v - z) : 0 }
+  }
   secret('surf', surf, {
-    seconds: 9.6,
-    cues: [[1.4, () => sound.hiss({ from: 300, to: 900, dur: 3.2, vol: 0.18 })], [1.7, () => sound.tune('64:.5 67:.5 69:.5 71:.5 69:.5 67:.5 64', { bpm: 200, voice: 'brass', vol: 0.05 })], [4.9, () => sound.glide(200, 130, { dur: 0.7, type: 'sawtooth', vol: 0.07 })], [5.6, () => sound.hiss({ from: 300, to: 900, dur: 3.2, vol: 0.18 })], [6, () => sound.tune('64:.5 67:.5 69:.5 71:.5 69:.5 67:.5 64', { bpm: 230, voice: 'wood', vol: 0.1 })], [7.4, () => sound.glide(210, 140, { dur: 0.8, type: 'sawtooth', vol: 0.09 })]],
+    seconds: 11.4,
+    cues: [[1.4, () => sound.hiss({ from: 300, to: 900, dur: 3.2, vol: 0.18 })], [1.7, () => sound.tune('64:.5 67:.5 69:.5 71:.5 69:.5 67:.5 64', { bpm: 200, voice: 'brass', vol: 0.05 })], [4.8, () => sound.glide(200, 130, { dur: 0.7, type: 'sawtooth', vol: 0.07 })], [GO - 0.1, () => sound.hiss({ from: 300, to: 900, dur: 3.2, vol: 0.18 })], [GO + 0.3, () => sound.tune('64:.5 67:.5 69:.5 71:.5 69:.5 67:.5 64', { bpm: 230, voice: 'wood', vol: 0.1 })], [GO + 1.7, () => sound.glide(210, 140, { dur: 0.8, type: 'sawtooth', vol: 0.09 })]],
     idle(t) { wave.visible = false; rider.armR.rotation.z = 1.2 + 0.4 * Math.sin(t * 4); rosa.head.rotation.z = 0.15 * Math.sin(t * 1.3) },
     play(t) {
-      const one = ride(t, 1.6), two = ride(t, 5.7), x = (k: number) => lerp(2.5, -3.1, k), high = (k: number) => 0.28 * Math.sin(k * Math.PI)
-      const first = t > 1.3 && t < 4.7, second = t > 5.4 && t < 8.8, k = second ? two : one
-      wave.visible = first || second; const size = k < 1 ? ramp(k, 0, 0.15) * (1 - ramp(k, 0.88, 1)) : 0; wave.scale.set(1, Math.max(0.01, size), 1); wave.position.set(x(k) + 0.35, 0, 0.55); wave.rotation.y = 0.04 * Math.sin(t * 3)
-      // First the oilman.
-      const run = ramp(t, 0.5, 1.4), up = one > 0 && one < 1
-      rider.g.position.set(one > 0 ? x(one) : lerp(1.9, 2.5, run), one > 0 ? 0.14 + high(one) : 0.12 + 0.2 * hop(t, 1.1, 1.6), one > 0 ? 0.95 - 1.7 * ramp(t, 4.4, 4.7) : lerp(-0.75, 0.95, run))
-      rider.g.rotation.y = up ? -0.9 : 0; rider.g.rotation.z = up ? 0.12 * Math.sin(t * 5) : 0; rider.walk(t * 12, 0.7 * (run > 0 && run < 1 ? 1 : 0)); if (up) { rider.legL.rotation.x = 0.35; rider.legR.rotation.x = -0.35 } rider.armL.rotation.z = up ? -1.5 + 0.3 * Math.sin(t * 6) : 0; rider.armR.rotation.z = up ? 1.5 + 0.3 * Math.sin(t * 6) : 1.2
-      if (t > 8.9) rider.g.position.set(1.9, 0.12, -0.75)
-      const rest = t < 0.5 || t > 8.9; board.position.set(rest ? 2.45 : one > 0 ? x(one) : lerp(2.2, 2.5, run), rest ? 0.72 : one > 0 ? 0.05 + high(one) : 0.35 - 0.25 * run, rest ? -0.75 : one > 0 ? 0.95 - 1.5 * ramp(t, 4.4, 4.7) : lerp(-0.6, 0.95, run)); board.rotation.set(0, rest ? Math.PI / 2 : 0, rest ? Math.PI / 2 : up ? 0.12 * Math.sin(t * 5) - 0.1 : 0)
-      // The farmer has watched carefully. So has the cow.
-      const off = t > 5.3 && t < 9, y2 = 0.12 + high(two)
-      farmer.head.rotation.y = t > 0 && t < 5 ? lerp(1.1, -1.1, one) : 0; farmer.armR.rotation.x = -2.4 * hold(t, 4.8, 5, 5.2, 5.4)
-      door.visible = t > 5 && t < 9.1; door.position.set(off ? x(two) - 0.05 : -0.7, off ? y2 - 0.04 : 0.5, off ? 0.95 : -0.6); door.rotation.z = off ? 0.08 * Math.sin(t * 5) : 1.2
-      farmer.g.position.set(off ? x(two) + 0.33 : -1.2, off ? y2 + 0.05 : 0.12 + 0.2 * hop(t, 4.8, 5.3), off ? 0.95 : -0.95); farmer.g.rotation.y = off ? -0.9 : 0; farmer.armL.rotation.z = off ? -1.5 + 0.3 * Math.sin(t * 7) : 0; farmer.armR.rotation.z = off ? 1.5 + 0.3 * Math.sin(t * 7) : 0
-      rosa.g.position.set(off ? x(two) - 0.28 : -2.1, off ? y2 + 0.03 : 0.14, off ? 0.98 : -0.95); rosa.g.rotation.y = off ? Math.PI + 0.25 : 0.5; rosa.head.rotation.set(0, t > 0 && !off ? 0.6 - 1.2 * one : 0, off ? 0.3 : 0)
+      const one = ride(t, 1.6), two = ride(t, GO), x = (k: number) => lerp(2.5, -2.4, k), high = (k: number) => 0.28 * Math.sin(k * Math.PI)
+      const first = t > 1.3 && t < 4.7, second = t > GO - 0.3 && t < GO + 3, k = second ? two : one
+      wave.visible = first || second; const size = k < 1 ? ramp(k, 0, 0.15) * (1 - ramp(k, 0.88, 1)) : 0; wave.scale.set(1, Math.max(0.01, size), 1); wave.position.set(x(k) + 0.35, 0, 0.5); wave.rotation.y = 0.04 * Math.sin(t * 3)
+      // First the oilman. He wades ashore at the far end, and carries his board back along the sand.
+      const up = one > 0 && one < 1, w = t < 1.6 ? way(t, [[0.4, 1.9, -0.75], [1.5, 2.5, 0.95]]) : way(t, [[4.5, -2.4, 0.95], [5.2, -2, -0.2], [7.6, 1.55, -0.2], [8, 1.9, -0.75]]), carry = !up && t > 0.3 && t < 8.1
+      rider.g.position.set(up ? x(one) : w.x, up ? 0.14 + high(one) : w.y, up ? 0.95 : w.z)
+      rider.g.rotation.y = up ? -0.9 : w.turn; rider.g.rotation.z = up ? 0.12 * Math.sin(t * 5) : 0; rider.walk(t * 12, w.go && !up ? 0.6 : 0); if (up) { rider.legL.rotation.x = 0.35; rider.legR.rotation.x = -0.35 } rider.armL.rotation.z = up ? -1.5 + 0.3 * Math.sin(t * 6) : 0; rider.armR.rotation.z = up ? 1.5 + 0.3 * Math.sin(t * 6) : carry ? 0.5 : 1.2
+      if (up) { board.position.set(x(one), 0.05 + high(one), 0.95); board.rotation.set(0, 0, 0.12 * Math.sin(t * 5) - 0.1) }
+      else if (carry) { board.position.set(w.x + 0.24 * Math.cos(rider.g.rotation.y), w.y + 0.36, w.z - 0.24 * Math.sin(rider.g.rotation.y)); board.rotation.set(0, rider.g.rotation.y - Math.PI / 2, 0); board.rotateX(Math.PI / 2) }
+      else { board.position.set(2.45, 0.72, -0.75); board.rotation.set(0, Math.PI / 2, Math.PI / 2) }
+      // The farmer has watched carefully. So has the cow. They have no board, but they do have a barn door.
+      const off = t > GO && t < GO + 2.9, y2 = 0.12 + high(two), lift = hold(t, 4.8, 5.1, 10.9, 11.2)
+      const f = t < GO + 1 ? way(t, [[5.1, -1.2, -0.95], [6.1, 1.6, -0.95], [GO, 2.83, 0.95]]) : way(t, [[GO + 2.9, -2.07, 0.95], [GO + 4.1, -1.2, -0.95]]), c = t < GO + 1 ? way(t, [[5.1, -2.1, -0.95], [6.1, 0.8, -0.95], [GO, 2.22, 0.95]]) : way(t, [[GO + 2.9, -2.68, 0.95], [GO + 4.1, -2.1, -0.95]])
+      farmer.head.rotation.y = t > 0 && t < 5 ? lerp(1.1, -1.1, one) : 0; farmer.walk(t * 13, f.go && !off ? 0.6 : 0)
+      farmer.g.position.set(off ? x(two) + 0.33 : f.x, off ? y2 + 0.05 : f.y, off ? 0.95 : f.z); farmer.g.rotation.y = off ? -0.9 : f.turn; farmer.armL.rotation.z = off ? -1.5 + 0.3 * Math.sin(t * 7) : -2.8 * lift; farmer.armR.rotation.z = off ? 1.5 + 0.3 * Math.sin(t * 7) : 2.8 * lift; if (lift && !off) farmer.armL.rotation.x = farmer.armR.rotation.x = 0
+      if (off) { door.position.set(x(two) - 0.05, y2 - 0.04, 0.95); door.rotation.set(0, 0, 0.08 * Math.sin(t * 5)) } else { door.position.set(f.x + 0.75 * (1 - lift), f.y + lerp(0.13, 0.76, lift), f.z - 0.28 * (1 - lift)); door.rotation.set(0, 0.25 * (1 - lift) + (f.go ? f.turn - Math.PI / 2 : 0) * lift, 0) }
+      rosa.g.position.set(off ? x(two) - 0.28 : c.x, off ? y2 + 0.03 : c.y + 0.02 + (c.go ? 0.05 * Math.abs(Math.sin(t * 13)) : 0), off ? 0.98 : c.z); rosa.g.rotation.y = off ? Math.PI + 0.25 : c.go ? c.turn - Math.PI / 2 : 0.5; rosa.head.rotation.set(0, t > 0 && t < 5 ? 0.6 - 1.2 * one : 0, off ? 0.3 : 0)
     },
-    focus: 0.3 * F, look: [-0.4, 1.3, 0.2], photo: 7.3,
+    focus: 0.26 * F, look: [0, 1.2, 0.2], photo: 8.2,
   })
 }

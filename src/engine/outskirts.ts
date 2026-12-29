@@ -79,7 +79,7 @@ export function outskirts(kit: Kit, root: T.Object3D, { from, to, oval = { x: 0,
   // The ground, laid in small tiles over the shape of the land, with a wall down to the island at its outer rim.
   const pos: number[] = [], col: number[] = [], tone = new T.Color(), turns = 300, rows = Math.ceil((to + Math.hypot(sx, sz) - from) / 0.25)
   const tri = (c: string, k: number, ...v: [number, number, number][]) => { tone.set(c).multiplyScalar(k); for (const p of v) { pos.push(...p); col.push(tone.r, tone.g, tone.b) } }
-  const rims = Array.from({ length: turns + 1 }, (_, i) => Math.max(from, rim((i / turns) * 360) - 0.01))
+  const rims = Array.from({ length: turns + 1 }, (_, i) => Math.max(from, rim((i / turns) * 360) + (shores || deep ? 0.02 : -0.01))) // out over the corners of the island, or they shine through as dashes
   const at = (i: number, j: number): [number, number, number] => { const a = (i / turns) * 360, first = start(...spot(a, from)), [x, z] = spot(a, first + ((rims[i] - first) * j) / rows); return [x, height(x, z) + Math.min(0.03, 0.01 + j * 0.005), z] }
   type Spot = [x: number, y: number, z: number, inland: number]
   /** One triangle, cut along the shore, with a low bank down to the water. */
@@ -102,7 +102,7 @@ export function outskirts(kit: Kit, root: T.Object3D, { from, to, oval = { x: 0,
     if (dry >= 0 && dry2 >= 0 && (ay > 0.1 || by > 0.1)) { tri(BANK, 1, [ax, ay, az], [bx, by, bz], [ax, foot, az]); tri(BANK, 1, [bx, by, bz], [bx, foot, bz], [ax, foot, az]) }
   }
   kit.mesh(root, kit.colored(pos, col), '#ffffff')
-  if (!shores && !deep) { const g = kit.group(root, cx + sx, 0, cz + sz); g.rotation.y = oval.turn; g.scale.x = oval.squeeze; kit.lathe(g, tones.ground, [[to + 0.01, -0.165], [to + 0.01, 0.03]], 0, 0, 0, 72) } // around the side of the island
+  if (!shores && !deep) { const g = kit.group(root, cx + sx, 0, cz + sz); g.rotation.y = oval.turn; g.scale.x = oval.squeeze; kit.lathe(g, tones.ground, [[to + 0.02, -0.165], [to + 0.02, 0.03]], 0, 0, 0, 72) } // around the side of the island
 
   /** A ribbon over that ground, cut off at the rim of the island. */
   const ribbon = (paint: Paint, line: P2[], width: number, lift: number, abroad = false) => {

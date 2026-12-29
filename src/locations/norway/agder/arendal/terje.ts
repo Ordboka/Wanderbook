@@ -18,7 +18,7 @@ export function terjeVigen({ kit, sound, sparks, secret }: World, TERJE: T.Objec
   const yacht = kit.live(story); { const b = kit.boat(yacht, 0, 0, { color: '#ffffff', len: 1.4, cabin: '' }); kit.rod(b, '#8a6a4a', [0.1, 0, 0], [0.1, 1.4, 0], 0.025); kit.cut(b, '#fff8e6', [[0.06, 0.25], [-0.6, 0.3], [0.06, 1.35]], 0.02) }
   const rescued = [doll(kit, story, '#23356b', { hair: '#8a8a8a', trousers: '#f4efe2' }), doll(kit, story, '#7fb0a0', { hair: '#b5642f', skirt: '#7fb0a0' }), doll(kit, story, '#ffd23f', { hair: '#e0b04a', skirt: '#ffd23f' })]
   const over = curve([[-6.8, 2.1], [-4.6, 3], [-2.6, 4.6], [-0.6, 6.4], [1.6, 7.9], [4, 8.9]]), pier = new T.Vector3(5, 0.2, 9.35), eye = kit.live(story)
-  const hunt = curve([[6, 6.6], [4.4, 6.2], [2.6, 6.5], [1.2, 6.5]], 0), away = curve([[1.2, 6.5], [-0.2, 7.2], [0.5, 9.4], [2.4, 11.2]], 0)
+  const hunt = curve([[6, 6.6], [4.4, 6.2], [3.4, 6.4], [2.3, 6.5]], 0), away = curve([[2.3, 6.5], [1.75, 6.7], [1.6, 7.5], [1.8, 9.2], [2.8, 11.2]], 0)
   /** farrom the rowing boat to the coordinates of the story. */
   const inStory = (v: T.Vector3) => story.worldToLocal(dinghy.localToWorld(v))
   secret('terje', story, {
@@ -40,7 +40,9 @@ export function terjeVigen({ kit, sound, sparks, secret }: World, TERJE: T.Objec
       if (t < 8 && t > 4.2 && t < 4.6) dinghy.rotation.y -= 0.6 * hop(t, 4.2, 4.6)
       dinghy.position.y = 0.03 * Math.sin(t * 4) 
       dinghy.rotation.x = 0.16 * boing(t, 5.8, 11, 2)
-      const taken = ramp(t, 7.1, 7.5) * (t < 8.2 ? 1 : 0)
+      // Taken: he has to follow in the wake of the warship.
+      const wake = away.getPointAt(Math.max(0, ramp(t, 7.3, 8.4) - 0.4)), tow = t < 8.2 ? ramp(t, 7.55, 8.1) : 0, taken = t < 8.2 ? ramp(t, 8, 8.2) : 0
+      if (tow) { dinghy.position.x = lerp(dinghy.position.x, wake.x, tow); dinghy.position.z = lerp(dinghy.position.z, wake.z, tow) }
       size(dinghy, 1 - taken); if (t >= 8.2 && t < 8.5) size(dinghy, part(t, 8.2, 8.5)); if (t > 12.5) size(dinghy, t < 12.7 ? 1 - part(t, 12.5, 12.7) : part(t, 12.7, 12.95))
       size(grey, later ? 1 : 0)
       const row = hold(t, 0.1, 0.3, 2.7, 2.9) + hold(t, 4.1, 4.3, 5.4, 5.6) + hold(t, 8.3, 8.5, 9.7, 9.9) + hold(t, 11.1, 11.3, 12.4, 12.6)
@@ -50,9 +52,9 @@ export function terjeVigen({ kit, sound, sparks, secret }: World, TERJE: T.Objec
       dinghy.updateMatrixWorld()
       casks.forEach((g, i) => {
         const j = part(t, 3 + i * 0.3, 3.35 + i * 0.3), seat = inStory(new T.Vector3(0.42 - (i === 1 ? 0.02 : 0) - (i === 2 ? 0.22 : 0), 0.13, (i - 1) * 0.0 + (i === 0 ? -0.11 : i === 1 ? 0.13 : 0)))
-        const quay = pier.clone().add(new T.Vector3(i * 0.32 - 0.1, 0, (i % 2) * 0.25)), drop = part(t, 5.8 + i * 0.12, 6.4 + i * 0.12), sink = ramp(t, 6.7 + i * 0.2, 7.5 + i * 0.2)
+        const quay = pier.clone().add(new T.Vector3(i * 0.32 - 0.1, 0, (i % 2) * 0.25)), drop = part(t, 5.8 + i * 0.12, 6.4 + i * 0.12), sink = ramp(t, 6.4 + i * 0.12, 7 + i * 0.1)
         g.position.lerpVectors(quay, seat, j); g.position.y += 0.7 * hop(j, 0, 1); g.rotation.set(0, 0, 0)
-        if (drop > 0) { const fall = new T.Vector3(1.5 + i * 0.5, 0, 6.9 + 0.75 * ((i + 1) % 2) + i * 0.2); g.position.lerp(fall, drop); g.position.y = lerp(0.13, -0.02, drop) + 0.6 * hop(drop, 0, 1) - 0.4 * sink; g.rotation.z = drop * 1.3 }
+        if (drop > 0) { const fall = inStory(new T.Vector3(0.62 - i * 0.12, 0, [-0.62, 0.62, 0.95][i])); g.position.lerp(fall, drop); g.position.y = lerp(0.13, -0.02, drop) + 0.6 * hop(drop, 0, 1) - 0.4 * sink; g.rotation.z = drop * 1.3 }
         size(g, t >= 8.2 ? (t > 12.7 ? part(t, 12.7, 12.95) : 0) : 1 - (drop > 0 ? sink : 0)); if (t >= 8.2) { g.position.copy(quay); g.rotation.set(0, 0, 0) }
       })
       const come = ramp(t, 4.2, 5.8), leave = ramp(t, 7.3, 8.4)

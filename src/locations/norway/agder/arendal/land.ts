@@ -18,6 +18,7 @@ const sounds: [P2[], number][] = [
   [line([[58.594, 9.0], [58.6, 9.03], [58.612, 9.07], [58.628, 9.105], [58.645, 9.14], [58.655, 9.18]]), 0.25], // inside Lyngør
   [line([[58.69, 9.08], [58.697, 9.14], [58.702, 9.19], [58.7, 9.26]]), 0.2], // Sandnesfjord
   [line([[58.738, 9.085], [58.742, 9.13], [58.739, 9.17], [58.744, 9.22], [58.742, 9.29]]), 0.2], // inside Risør
+  [[[-8.33, 1.3], [-8.2, 2]], 0.2], // where the river Nidelva meets the sea
   [line([[58.372, 8.616], [58.355, 8.607], [58.335, 8.602], [58.318, 8.6]]), 0.2], // Vikkilen, by Grimstad
 ]
 /** How far a spot is from the line through `pts`. */
@@ -49,6 +50,9 @@ function shape(y: number, x: number, z: number) {
   // Pollen, the harbour in the middle of Arendal.
   { const u = x - sites.arendal.x, v = z - sites.arendal.z; if (u > -0.2 && u < 0.62 && v > 0.03 && v < 1.6) y = -0.3; if (u > -0.1 && u < 1.05 && v > 1.15 && v < 2.3) y = -0.3; if (u > 0 && u < 2 && v > 1.7 && v < 2.7) y = -0.3 }
   if (Math.hypot(x + 12.45, z - 3.05) < 0.6) y = -0.3 // where Terje's boat lies
+  // Single rocks that the digging left standing like teeth in the harbours.
+  if (x > -6.7 && x < -5.2 && z > 1.8 && z < 2.8) y = -0.3
+  for (const [a, b] of [[-14.63, 2.73], [9.52, 1.35], [15.83, 0.01], [11.88, -3.59], [3.06, 1.36], [-7.65, 3.15]]) if (Math.hypot(x - a, z - b) < 0.16) y = -0.3
   const c = Math.hypot((x - crag.x) / 1.15, z - crag.z); if (c < 0.85) y = Math.max(y, crag.y * (1 - ramp(c, 0.32, 0.85)))
   return y
 }

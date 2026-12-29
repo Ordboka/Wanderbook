@@ -28,7 +28,7 @@ export function longship(kit: Kit, p: T.Object3D) {
   kit.ball(g, '#d9a53c', 0.06, 0.92, 0.5, 0, 0.045, 0.04); kit.cone(g, '#d9a53c', 0.025, 0.07, 0.85, 0.52, 0, 5)
   for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { const x = -0.5 + i * 0.125, z = s * (0.185 - 0.17 * x * x); const d = kit.disk(g, ['#e2b04a', '#2b2a33'][i % 2], 0.055, 0.02, x, 0.09, z - 0.01, 0.055, 10); d.rotation.x = Math.PI / 2; kit.ball(g, '#cfd6da', 0.018, x, 0.09, z + s * 0.02) }
   const oars = [-1, 1].map((s) => { const o = kit.live(g, 0, 0.12, s * 0.15); for (let i = 0; i < 6; i++) { const x = -0.35 + i * 0.14; kit.rod(o, '#d8b682', [x, 0.02, 0], [x - 0.04, -0.15, s * 0.38], 0.012) } return o })
-  return Object.assign(g, { /** Rows: feed it something that grows. */ row(k: number, amount = 1) { oars.forEach((o, i) => { o.rotation.y = Math.sin(k) * 0.28 * amount * (i ? -1 : 1); o.rotation.x = Math.max(0, Math.cos(k)) * 0.22 * amount * (i ? -1 : 1) }) } })
+  return Object.assign(g, { /** Oars in (0) or out (1). */ reach(k: number) { oars.forEach((o) => { o.visible = k > 0.02; o.scale.z = Math.max(0.02, k) }) }, /** Rows: feed it something that grows. */ row(k: number, amount = 1) { oars.forEach((o, i) => { o.rotation.y = Math.sin(k) * 0.28 * amount * (i ? -1 : 1); o.rotation.x = Math.max(0, Math.cos(k)) * 0.22 * amount * (i ? -1 : 1) }) } })
 }
 /** The Loen Skylift car. Hangs from the point it is put at. */
 export function cabin(kit: Kit, p: T.Object3D) {

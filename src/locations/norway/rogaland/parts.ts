@@ -1,5 +1,6 @@
 // What the pages in Rogaland share: small people in one piece, animals, a tractor, and the platform that also has the leading part in the finale.
 import * as T from 'three'
+import { dice } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
 
 export type Cue = [at: number, run: () => void]
@@ -28,6 +29,16 @@ export function limb(kit: Kit, g: T.Object3D, coat: string, s: number, long = 0.
   const a = kit.live(g, s * 0.085, 0.325, 0)
   kit.rod(a, coat, [0, 0, 0], [s * 0.02, -long, 0], 0.03); kit.ball(a, skin, 0.032, s * 0.02, -long - 0.015, 0)
   return a
+}
+/** A boulder with edges, not a ball: `r` is half its size each way. */
+export function crag(kit: Kit, p: T.Object3D, colors: string[], [x, y, z]: [number, number, number], r: [number, number, number], detail = 2) {
+  const at = new T.IcosahedronGeometry(1, detail).attributes.position, pos: number[] = [], col: number[] = [], c = new T.Color()
+  for (let i = 0; i < at.count; i++) {
+    const v = [at.getX(i), at.getY(i), at.getZ(i)], k = 0.93 + 0.14 * dice(Math.round(v[0] * 40) + x * 7, Math.round(v[1] * 40) * 3 + Math.round(v[2] * 40) * 11)
+    if (i % 3 === 0) c.set(colors[Math.floor(dice(i, x + z) * colors.length)])
+    pos.push(x + v[0] * r[0] * k, y + v[1] * r[1] * k, z + v[2] * r[2] * k); col.push(c.r, c.g, c.b)
+  }
+  return kit.mesh(p, kit.colored(pos, col), '#ffffff')
 }
 /** Faces +x. */
 export function sheep(kit: Kit, p: T.Object3D, wool = '#f6f3ea') {
@@ -62,6 +73,8 @@ export function helicopter(kit: Kit, p: T.Object3D) {
   return { g, rotor }
 }
 
+/** The stairs from the helicopter deck: from x and y, to x and y, and z. */
+export const STAIRS = [-0.36, 0.78, -0.06, 0.2, 0.5] as const
 export const PAD: [x: number, y: number, z: number] = [-0.74, 0.8, 0.42]
 /**
  * An oil platform. The deck is 0.95 above the sea when it works, and everything on it is part of `deck`.
@@ -71,7 +84,7 @@ export function platform(kit: Kit, p: T.Object3D, { boots = false, long = 0.62 }
   const g = kit.live(p), yellow = '#f2b92e', steel = '#c9d0d4', deck = kit.live(g, 0, 0.95, 0)
   const legs = [[-0.72, -0.45], [0.72, -0.45], [-0.72, 0.45], [0.72, 0.45]].map(([x, z]) => {
     const hip = kit.live(deck, x, -0.02, z), knee = kit.live(hip, 0, -long, 0)
-    kit.disk(hip, yellow, 0.12, long, 0, -long, 0, 0.12, 14); kit.ball(knee, '#d99a1e', 0.125)
+    kit.disk(hip, yellow, 0.12, long, 0, -long, 0, 0.12, 14); kit.ball(knee, '#d99a1e', 0.117)
     kit.disk(knee, yellow, 0.12, long, 0, -long, 0, 0.12, 14)
     if (boots) { kit.ball(knee, '#3f7a4a', 0.2, 0, -long + 0.02, 0.07, 0.13, 0.27); kit.disk(knee, '#3f7a4a', 0.16, 0.26, 0, -long, 0, 0.17, 14); kit.disk(knee, '#f2e6c8', 0.175, 0.04, 0, -long + 0.25, 0, 0.175, 14) } // rubber boots: it is going to be wet
     return { hip, knee }
@@ -80,6 +93,7 @@ export function platform(kit: Kit, p: T.Object3D, { boots = false, long = 0.62 }
   // Where people live: a white block with a helicopter deck on top.
   kit.box(deck, '#f4f1ea', 0.62, 0.54, 0.7, -0.6, 0.2, -0.22); for (const y of [0.28, 0.46, 0.62]) { kit.box(deck, kit.window, 0.52, 0.07, 0.72, -0.6, y, -0.22); kit.box(deck, kit.window, 0.64, 0.07, 0.6, -0.6, y, -0.22) }
   kit.disk(deck, '#4b7a5a', 0.46, 0.05, PAD[0], 0.74, PAD[2] - 0.2, 0.46, 20); kit.ring(deck, '#f2e6c8', 0.3, 0.018, PAD[0], 0.8, PAD[2] - 0.2).rotation.x = Math.PI / 2; kit.rod(deck, steel, [-0.95, 0.2, 0.55], [-0.95, 0.74, 0.4], 0.03)
+  for (const s of [-1, 1]) { kit.rod(deck, yellow, [STAIRS[0], STAIRS[1], STAIRS[4] + s * 0.09], [STAIRS[2], STAIRS[3], STAIRS[4] + s * 0.09], 0.014); kit.rod(deck, yellow, [STAIRS[0], STAIRS[1] + 0.13, STAIRS[4] + s * 0.09], [STAIRS[2], STAIRS[3] + 0.13, STAIRS[4] + s * 0.09], 0.008) } for (let i = 0; i < 8; i++) kit.box(deck, steel, 0.07, 0.014, 0.17, STAIRS[0] + ((STAIRS[2] - STAIRS[0]) * (i + 0.5)) / 8, STAIRS[1] + ((STAIRS[3] - STAIRS[1]) * (i + 0.5)) / 8, STAIRS[4])
   // The derrick over the well.
   const DX = 0.3, DZ = -0.05, H = 1.75
   for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kit.rod(deck, yellow, [DX + a * 0.27, 0.2, DZ + b * 0.27], [DX + a * 0.07, H, DZ + b * 0.07], 0.024)

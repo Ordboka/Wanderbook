@@ -40,7 +40,7 @@ About 800,000 Norwegians followed over the next hundred years, and only Ireland 
       difficulty: 'medium',
       clue: 'A lady by the harbour is very worried about a man in the water. He does not seem to be worried at all.',
       fact: 'The British artist Antony Gormley put 23 iron men in Stavanger. All are the same, and as tall as he is. They stand in a line through the town, from the art museum down to the harbour. The last one is up to his chest in the sea.',
-      more: `The work is called Broken Column, and it dates from 2003. If you could stack the men on top of each other, each would begin where the one before him ends: every one stands exactly his own height lower than the last.
+      more: `The work is called Broken Column, and it dates from 2003. If you could stack the men on top of each other, each would begin where the one before him ends: every one stands exactly his own height lower than the last. On this map the steps are smaller, or the first man would be up among the gulls.
 
 They stand where people live: in a street, by a car park, in somebody’s way. Most of the town walks past without looking up. Visitors tend to apologise when they bump into one.`,
       source: 'https://www.fjordnorway.com/en/see-and-do/broken-column',

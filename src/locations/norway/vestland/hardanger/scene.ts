@@ -5,7 +5,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import * as vehicles from '@/locations/norway/vehicles'
 import { reindeer } from '../../shared'
 import place from './location'
-import { BLOSSOM, apple, beach, crown, doll, falls, fiddle, limb, massif, mountains, tongue, trunk } from './parts'
+import { BLOSSOM, apple, beach, crown, doll, falls, fiddling, limb, massif, mountains, tongue, trunk } from './parts'
 import { fallPaint } from '../sogn/land'
 
 type P2 = [x: number, z: number]
@@ -18,7 +18,7 @@ const at = map({ center: [60.3, 6.62], perKm: 0.5, near: 20, far: 0.5 })
 
 export default defineScene(place, {
   view: { yaw: -16, pitch: 41, distance: 48, target: [0.2, 0.6, 1.3], portrait: { yaw: -16, pitch: 46, distance: 49, target: [0, 1, -1.4] } },
-  outside: {},
+  outside: { roads: [{ line: [[0.32, 14.6], [0.48, 15.2], [0.64, 15.86]], width: 0.29 }] }, // south from the bridge at Låtefoss
   build({ kit, root, sound, sparks, secret, act, every }) {
     const R = 16, G = 0.3, TOP = 3.2
     const sea = kit.water('#22708a', '#6fc4c9'), white = kit.water('#d3ecf4', '#ffffff'), falling = fallPaint(), river = kit.water('#4b9db0', '#d5f1f2')
@@ -42,6 +42,17 @@ export default defineScene(place, {
     const spot = (g: T.Object3D, x = 0, y = 0, z = 0) => g.localToWorld(new T.Vector3(x, y, z))
     const size = (g: T.Object3D, k: number) => { g.visible = k > 0.01; g.scale.setScalar(Math.max(0.01, k)) }
 
+    /** A river that ends in the fjord: it stops at the shore and runs down over the stones. */
+    const stream = (points: P2[], wide: number, y = G + 0.02) => {
+      const pts = new T.CatmullRomCurve3(points.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(60), end = pts.findIndex((v) => !ground(v.x, v.z)), a = pts[end - 1], b = pts[end], l = Math.hypot(b.x - a.x, b.z - a.z), u = (b.x - a.x) / l, w = (b.z - a.z) / l, pos: number[] = []
+      const m = kit.path(root, river, pts.slice(0, end).filter((_, i) => i % 4 === 0).concat(a).map((v): P2 => [v.x, v.z]), wide, { y })
+      const row = (far: number, up: number, k: number) => [-1, 1].map((s) => [a.x + u * far - w * s * wide * k, up, a.z + w * far + u * s * wide * k])
+      const rows = [row(0, y, 0.5), row(0.1, y - 0.03, 0.55), row(0.34, 0.012, 0.75)]
+      for (let i = 0; i < 2; i++) for (const v of [rows[i][0], rows[i][1], rows[i + 1][0], rows[i][1], rows[i + 1][1], rows[i + 1][0]]) pos.push(...v)
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.mesh(root, g, river)
+      return m
+    }
+
     /** Moves the point the camera looks at from stop to stop. The last stop is the first one again: after a show the camera stays, and nothing may jump. */
     const pan = (o: T.Object3D, t: number, stops: [at: number, x: number, y: number, z: number][]) => { const i = stops.findIndex(([at]) => at > t), [b, ...q] = stops[i < 0 ? stops.length - 1 : i], [a, ...p] = stops[i < 1 ? (i < 0 ? stops.length - 1 : 0) : i - 1], k = ramp(t, a, Math.max(b, a + 0.01)); o.position.set(lerp(p[0], q[0], k), lerp(p[1], q[1], k), lerp(p[2], q[2], k)) }
 
@@ -56,15 +67,17 @@ export default defineScene(place, {
       [11.4, -0.5], [10, -0.3], [8.6, 0], [7.4, 0.5], [6.7, 1.8], [6, 3.3], [4.7, 4.5], [3.6, 5.3], [2.9, 6], [2.7, 7], [3.2, 7.9], [4.6, 8.4], [6.5, 8.3], [8.5, 7.9], [10.6, 7.6], [12, 7.6], [13.7, 7.4]]
     massif(kit, root, [...front, ...[0.44, 0.25, 0.05, -0.15, -0.35, -0.55, -0.75, -0.88].map(rimAt)], TOP, G, R - 0.04, '#f1f6f9')
     // Bare heather where the wind has taken the snow, and a frozen lake.
-    for (const [x, z, a, b, c] of [[9.2, 4.6, 1.2, 0.4, '#b59f74'], [12.8, 0.2, 1.1, 0.4, '#b59f74'], [4, 6, 0.6, 0.35, '#a99b78'], [8.9, 6.6, 1.2, 0.35, '#c3ae83'], [12.6, -9.2, 1.1, 0.4, '#b59f74'], [6.8, 4.5, 0.9, 0.35, '#a8d3e2'],
-      [13.4, -5.9, 0.9, 0.5, '#a99b78'], [14.3, 1.7, 0.7, 0.4, '#a8d3e2'], [11, -1.5, 0.7, 0.3, '#c3ae83'], [6.9, 6.3, 0.6, 0.3, '#b59f74'], [13.4, 6.6, 0.9, 0.3, '#a99b78'], [12.2, -10.4, 0.6, 0.3, '#a8d3e2'], [9.9, 5.7, 0.5, 0.25, '#a99b78'], [14.6, -1.2, 0.6, 0.35, '#b59f74']] as const)
-      kit.area(root, c, [[x - a, z], [x - a * 0.3, z - b], [x + a * 0.8, z - b * 0.7], [x + a, z + b * 0.3], [x + a * 0.1, z + b]], { y: TOP, h: 0.015 })
+    for (const [x, z, a, b, c] of [[8.6, 3.9, 0.85, 0.35, '#b59f74'], [12.8, 0.2, 1.1, 0.4, '#b59f74'], [4.9, 6, 0.6, 0.3, '#a99b78'], [7.7, 7.3, 0.8, 0.28, '#c3ae83'], [12.6, -9.2, 1.1, 0.4, '#b59f74'], [6.8, 4.5, 0.9, 0.35, '#a8d3e2'],
+      [13.3, -7, 0.8, 0.35, '#a99b78'], [14.3, 1.7, 0.7, 0.4, '#a8d3e2'], [9.3, 6.2, 0.55, 0.25, '#a8d3e2'], [4.25, 6.8, 0.4, 0.22, '#a8d3e2'], [12.2, -10.4, 0.6, 0.3, '#a8d3e2'], [14.6, -1.2, 0.6, 0.35, '#b59f74']] as const)
+      kit.area(root, c, [[x - a, z], [x - a * 0.3, z - b], [x + a * 0.8, z - b * 0.7], [x + a, z + b * 0.3], [x + a * 0.1, z + b]], c === '#a8d3e2' ? { y: TOP + 0.03, h: 0.045 } : { y: TOP, h: 0.015 }) // the streams start under the ice
+    // The streams that feed the two waterfalls at the south edge.
+    for (const p of [[[9.7, 6.25], [10.2, 6.55], [10.55, 6.95], [10.6, 7.5]], [[4.2, 6.85], [3.75, 7.05], [3.3, 7.28], [2.95, 7.45]]] as P2[][]) kit.path(root, river, p, 0.3, { y: TOP + 0.022 })
     // Hårteigen, the mountain that looks like a hat and shows walkers the way.
     kit.hill(root, 12.1, 5.2, 2.5, 0.8, { colors: ['#f1f6f9', '#e3ebf0', '#f6fafc'], rim: R - 0.1, seed: 3, peak: 1 })
     root.children[root.children.length - 1].position.y = TOP - 0.02
     const hat = kit.group(root, 12.1, TOP + 0.45, 5.2); hat.scale.set(1.3, 1, 0.85); hat.rotation.y = 0.3; kit.disk(hat, '#7f7d83', 1, 0.75, 0, 0, 0, 0.72, 8); kit.disk(hat, '#94918f', 0.76, 0.35, -0.08, 0.7, 0, 0.5, 7); kit.disk(hat, '#f8fbfd', 0.53, 0.14, -0.1, 1.02, 0, 0.3, 7)
     // A cabin for hikers.
-    kit.house(root, '#8f3a2e', 13.1, -8.3, { w: 0.55, d: 0.7, h: 0.4, y: TOP - 0.01, turn: 0.8, roof: '#4f5a50' })
+    kit.house(root, '#8f3a2e', 12.5, -8.5, { w: 0.55, d: 0.7, h: 0.4, y: TOP - 0.01, turn: 0.8, roof: '#4f5a50' })
     for (const [x, z, r] of [[7.9, 5.6, 0.2], [10.6, 3.4, 0.24], [13.6, 3.1, 0.17], [12.2, -7.6, 0.25], [5.2, 5.2, 0.14], [14.2, -2.4, 0.2]]) kit.ball(root, '#8d8b8f', r, x, TOP + r * 0.2, z, r * 0.6)
 
     // ---------- Folgefonna ----------
@@ -91,7 +104,7 @@ export default defineScene(place, {
       kit.mesh(root, kit.colored(pos, col), '#ffffff')
     }
     // Its water goes the long way: into Sandvinvatnet, the lake behind the town, and from there through Odda to the fjord.
-    kit.path(root, river, [[-4.58, 11.8], [-4.5, 12.4], [-4.35, 13.4], [-3.75, 14.35], [-2.9, 14.6], [-2, 14.7]], 0.22, { y: G + 0.012 })
+    kit.path(root, river, [[-4.58, 11.8], [-4.5, 12.4], [-4.35, 13.4], [-3.75, 14.4], [-2.9, 14.66], [-2, 14.7]], 0.22, { y: G + 0.012 })
     kit.area(root, kit.water('#2d8098', '#86ccd2'), [[-2.25, 14.75], [-1.7, 14.3], [-0.95, 14.15], [-0.45, 14.5], [-0.6, 15.05], [-1.3, 15.35], [-2, 15.2]], { y: G, h: 0.03 })
     // Mountains straight up from the north and west shore, and south of the lake. Villages keep their flat patch.
     const lull = [[-12.3, -5.1, 1.8], [-11, -6.2, 1], [3.1, -12.9, 2.3], [6.6, -13.1, 1.7], [1.3, -13.3, 0.7], [-13.7, -1.6, 0.8], [-4.7, -9.6, 0.8], [0.5, 15.1, 0.5]], domes = [[-7.2, -11.8, 4, 1.3], [-1.2, -14, 3, 0.9], [-15, 1.5, 4, 0.2], [-10.8, -9.6, 3, 0.7], [5, 14, 3.4, 0.9]]
@@ -111,28 +124,33 @@ export default defineScene(place, {
     // Where the shore is too steep they go inside: at both ends of the bridge there is a way in and a way out.
     const roads = ([
       [[-0.9, 12.05], [-0.5, 11.75], [-0.2, 11.1], ...inland([-0.35, 10.1], [2.6, -3.7], 0.42), [3.55, -3.55], [4.7, -3.74], [5.58, -4.28], [6, -4.75]], // Odda, Tyssedal, Lofthus, Kinsarvik, and the tunnel to the bridge
-      [[-1.28, -4.75], ...inland([-1.1, -3.7], [-2.6, 11], 0.3), [-2.45, 11.55]], // Utne to Odda
       [[1.75, -12.68], [1.1, -12.8], [0.55, -12.35], [0.5, -11.4], ...inland([0.75, -10.4], [-14.3, 8.7], 0.5)], // the tunnel, Granvin, Norheimsund, and on towards the sea
-      [[-8.7, 11.8], [-8.45, 11.05], [-7.82, 10.45], [-7.75, 9.6], [-8.15, 8.7], ...inland([-8.8, 7.8], [-2.2, -5.4], 0.45), [-1.6, -5.02], [-1.28, -4.75]], // Rosendal, Jondal, Utne
-      [[5.15, -12.5], [5.55, -12], [6, -11.8], [6.4, -11.85]], // out of the mountain again, to Ulvik
+      [[-8.7, 11.8], [-8.45, 11.05], [-7.82, 10.45], [-7.75, 9.6], [-8.15, 8.7], ...inland([-8.8, 7.8], [-2.6, -5.2], 0.45), [-1.95, -5.05], [-1.55, -4.95], [-1.34, -4.6], [-1.33, -4.1], ...inland([-1.1, -3.4], [-2.6, 11], 0.3), [-2.45, 11.55]], // Rosendal, Jondal, Utne, Odda
+      [[5.15, -12.5], [5.5, -12.02], [5.95, -11.8], [6.5, -11.82]], // out of the mountain again, to Ulvik
       [[8.05, -5.48], [8.6, -5.42], [9, -5.1], [9.1, -4.5], [9.6, -3.75], [10.2, -3], [10.6, -2.2], [10.7, -1.3]], // Eidfjord, and up the valley to the waterfall
-    ] as P2[][]).map((p) => p.filter(([x, z]) => Math.hypot(x, z) < R - 0.15)).map((p) => kit.path(root, '#73757a', p, 0.23, { y: G + 0.02 }).curve)
+    ] as P2[][]).map((p) => p.filter(([x, z]) => Math.hypot(x, z) < R - 0.15)).map((p) => kit.path(root, '#73757a', p, 0.29, { y: G + 0.02 }).curve)
     const tarmac = roads.flatMap((c) => c.getSpacedPoints(90)), south: P2[] = [[-2.45, 11.55], [-1.9, 12.05], [-0.9, 12.05], [-0.35, 12.45], [-0.08, 12.95]]
-    tarmac.push(...kit.path(root, '#73757a', south, 0.23, { y: G + 0.02 }).curve.getSpacedPoints(40))
+    const south_ = kit.path(root, '#73757a', south, 0.29, { y: G + 0.02 }).curve; tarmac.push(...south_.getSpacedPoints(40))
     tarmac.push(new T.Vector3(0.1, 0, 13.6), new T.Vector3(0.3, 0, 14.4), new T.Vector3(0.5, 0, 15.2)) // the bridge at Låtefoss
+    kit.disk(root, '#73757a', 0.24, 0.02, 6.55, G, -11.82) // the village square of Ulvik, where the road ends
     // Tunnel mouths, each looking down its own road.
-    for (const [x, z, turn] of [[6.15, -4.83, -2.05], [1.88, -12.68, -Math.PI / 2], [5, -12.62, 0.75], [7.92, -5.48, 1.45], [10.7, -1.1, Math.PI]] as const) {
+    for (const [x, z, turn] of [[6.3, -4.76, -2.05], [1.88, -12.68, -Math.PI / 2], [5, -12.62, 0.75], [7.92, -5.48, 1.45], [10.7, -1.1, Math.PI]] as const) {
       const g = kit.group(root, x, G, z); g.rotation.y = turn
       kit.disk(g, '#a8aaa6', 0.3, 0.3, 0, 0, -0.12, 0.3, 16).rotation.x = Math.PI / 2; kit.disk(g, '#23252c', 0.22, 0.31, 0, 0, -0.12, 0.22, 16).rotation.x = Math.PI / 2
     }
+    const homes: [x: number, z: number, turn: number, color: string][] = [
+      [3.35, -2.55, 0.5, '#c14a36'], [4.1, -4.27, 0.3, '#fbf6ea'], [5.12, -5, -0.4, '#e0b04c'], [9.8, -8.5, 0.2, '#fbf6ea'], [8.15, -3.7, -0.1, '#c14a36'], // Kinsarvik, Eidfjord
+      [-3, 12.78, 0.05, '#fbf6ea'], [-1.92, 12.75, 0, '#e0b04c'], [0.36, 11.55, 0.35, '#c14a36'], [-2.45, 13.9, 0.1, '#7f97b0'], [-4.68, 14.7, 0.1, '#c14a36'], [-5.35, 13.35, 0.4, '#e0b04c'], // Odda, and a farm in the valley below the glacier
+      [-11.7, -5.95, 0.6, '#fbf6ea'], [-10.7, -6.98, 0.4, '#c14a36'], [-13.95, -1.5, 1.2, '#e0b04c'], [-7.85, 0.5, 1.4, '#fbf6ea'], [-7.62, 1.9, 1.3, '#c14a36'], [5.75, -14, -0.2, '#c14a36'], [1.05, -13.72, 0.1, '#e0b04c'], [-4.05, -9.85, 0.3, '#fbf6ea'], [-5.25, -9.35, 0.3, '#c14a36']]
+    const built = (x: number, z: number, near = 0.95) => homes.some(([a, b]) => Math.hypot(a - x, b - z) < near)
     const brooks: P2[] = [[10.6, -3.5], [9.7, -4.5], [9.5, -5.6], [8.9, -6.6], [-4.5, 12.4], [-4.35, 13.4], [-3.75, 14.4], [-1.4, 14.7]]
-    const wet = (x: number, z: number) => Math.hypot(x, z) > R - 0.6 || ice(x, z) > 1.2 || tarmac.some((v) => Math.hypot(v.x - x, v.z - z) < 0.4) || brooks.some(([a, b]) => Math.hypot(a - x, b - z) < 0.75) || Math.hypot(x + 4.7, z + 9.6) < 1.25 || Math.hypot(x + 7.65, z - 1.9) < 0.75 || Math.hypot(x + 7.75, z - 0.65) < 0.8 || Math.hypot(x + 5.2, z - 13.6) < 0.9 || (z > 8.7 && z < 10.6 && x > 0.8 && x < 8.2) || Math.hypot(x + 7.3, z - 12.7) < 1.9 || Math.hypot(x - 0.9, z - 14.1) < 1.5
+    const wet = (x: number, z: number) => Math.hypot(x, z) > R - 0.6 || built(x, z) || ice(x, z) > 1.2 || tarmac.some((v) => Math.hypot(v.x - x, v.z - z) < 0.4) || brooks.some(([a, b]) => Math.hypot(a - x, b - z) < 0.75) || Math.hypot(x + 4.7, z + 9.6) < 1.25 || Math.hypot(x + 7.65, z - 1.9) < 0.75 || Math.hypot(x + 7.75, z - 0.65) < 0.8 || Math.hypot(x + 5.2, z - 13.6) < 0.9 || (z > 8.7 && z < 10.6 && x > 0.8 && x < 8.2) || Math.hypot(x + 7.3, z - 12.7) < 1.9 || Math.hypot(x - 0.9, z - 14.1) < 1.5
     kit.forest(root, -6.6, 1, 2.2, 22, { height: up, size: 0.7, seed: 5, skip: (x, z) => wet(x, z) || x < -8.2 || x > -3.5 })
     kit.forest(root, -6.4, 13.4, 1.8, 14, { height: up, size: 0.75, seed: 6, skip: (x, z) => wet(x, z) || x < -8.4 })
     for (const [x, z, r, n, s] of [[-7, -10.2, 3.4, 46, 2], [-11.2, -7.9, 2, 20, 3], [-1.6, -12, 2.4, 26, 4], [-14.2, 2, 3, 26, 8], [-14.6, 5.4, 2, 12, 10], [5.4, 12.4, 3.2, 40, 7], [2.6, 13.1, 1.7, 14, 9], [9.4, -3.4, 1.2, 7, 11], [13.2, 9.6, 1.3, 7, 12], [6, -13.7, 1, 5, 13], [9, -11.9, 1, 9, 14], [-5, 14.1, 1.3, 9, 15]]) kit.forest(root, x, z, r, n, { height: land, size: 0.75, seed: s, skip: (x, z) => wet(x, z) || !ground(x, z) || land(x, z) > 1.75 || (x < -11 && Math.hypot(x + 12.5, z + 4.9) < 2.2) || Math.hypot(x - 6.9, z + 13.1) < 1.5 || Math.hypot(x - 3.1, z + 12.9) < 2.3 })
     // Ringedalsvatnet, the long lake under Trolltunga.
     kit.area(root, kit.water('#2d8098', '#86ccd2'), [[1.1, 9.3], [2.4, 8.9], [4.4, 9], [6.6, 9], [8, 9.5], [6.8, 10.2], [4.4, 10.4], [2.2, 10.5], [1.1, 10.1]], { y: G, h: 0.03 })
-    kit.box(root, '#c9c6bd', 0.16, 0.16, 1, 0.98, G, 9.7).rotation.y = 0.1; kit.path(root, river, [[0.9, 9.7], [0.3, 9.8], [0.02, 9.75]], 0.2, { y: G + 0.012 })
+    kit.box(root, '#c9c6bd', 0.16, 0.16, 1, 0.98, G, 9.7).rotation.y = 0.1; stream([[0.9, 9.7], [0.3, 9.8], [-0.1, 9.72], [-0.5, 9.7]], 0.2, G + 0.012)
 
     // ---------- orchards ----------
     const LX = 4.3, LZ = -0.3 // Lofthus
@@ -141,16 +159,13 @@ export default defineScene(place, {
     const rows = (cx: number, cz: number, nx: number, nz: number, turn: number, skip: (x: number, z: number) => boolean) => {
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
         const u = (i - (nx - 1) / 2) * 0.82, v = (j - (nz - 1) / 2) * 1.05, x = cx + u * Math.cos(turn) + v * Math.sin(turn), z = cz - u * Math.sin(turn) + v * Math.cos(turn)
-        if (Math.hypot(x, z) < R - 0.7 && ground(x, z) && Math.hypot(coast[nearest(x, z)].x - x, coast[nearest(x, z)].y - z) > 0.35 && !skip(x, z) && !tarmac.some((v) => Math.hypot(v.x - x, v.z - z) < 0.42)) apple(kit, root, x, z, 0.92 + 0.2 * dice(i, j), lift(x, z) - 0.02)
+        if (Math.hypot(x, z) < R - 0.7 && ground(x, z) && Math.hypot(coast[nearest(x, z)].x - x, coast[nearest(x, z)].y - z) > 0.35 && !skip(x, z) && !tarmac.some((v) => Math.hypot(v.x - x, v.z - z) < 0.45) && !built(x, z)) apple(kit, root, x, z, 0.92 + 0.2 * dice(i, j), lift(x, z) - 0.02)
       }
     }
-    rows(4.2, -0.4, 7, 7, 0.1, (x, z) => (Math.abs(x - LX) < 1.75 && z > LZ - 1.1 && z < LZ + 1.5) || Math.hypot(x - 2.3, z - 3.5) < 1.4 || x < 1.9 - 0.1 * z || x > 6.9 - 0.35 * Math.max(0, z) || z < -3.6 || Math.hypot(x - 3.35, z + 2.55) < 0.85)
-    rows(-5.6, -1.9, 8, 3, 0.28, (x, z) => Math.hypot(x + 5.5, z + 2) < 1.35 || Math.hypot(x + 2.2, z + 3) < 1.6 || z < -3.6 || x > -2.9 || ice(x, z) > 0.4)
-    for (const [x, z, t, c] of [
-      [3.35, -2.55, 0.5, '#c14a36'], [4, -4.3, 0.3, '#fbf6ea'], [5.05, -4.95, -0.4, '#e0b04c'], [8.05, -6.15, 0.2, '#fbf6ea'], [8.35, -4.55, -0.1, '#c14a36'], // Kinsarvik, Eidfjord
-      [-2.75, 12.6, 0.2, '#fbf6ea'], [-1.8, 12.75, -0.1, '#e0b04c'], [0.48, 11.72, 0.4, '#c14a36'], [-2.15, 13.72, 0.1, '#7f97b0'], [-3.62, 13.72, 0.2, '#c14a36'], [-5.2, 13.6, 0.5, '#e0b04c'], // Odda, and a farm in the valley below the glacier
-      [-11.7, -5.95, 0.6, '#fbf6ea'], [-10.85, -6.9, 0.4, '#c14a36'], [-13.95, -1.5, 1.2, '#e0b04c'], [-7.85, 0.6, 1.4, '#fbf6ea'], [-7.65, 1.9, 1.3, '#c14a36'], [7, -13.35, 0.1, '#fbf6ea'], [5.7, -13.9, -0.2, '#c14a36'], [1.05, -13.72, 0.1, '#e0b04c'], [-4.15, -9.8, 0.3, '#fbf6ea'], [-5.2, -9.4, 0.3, '#c14a36']] as const) kit.house(root, c, x, z, { w: 0.75, d: 0.9, h: 0.6, y: Math.max(lift(x, z), land(x, z)) - 0.02, turn: t, roof: '#5b5557' })
-    for (const [x, z] of [[0.9, 4.2], [0.8, 5.2], [2, 5]] as const) apple(kit, root, x, z, 0.95, lift(x, z) - 0.02)
+    rows(4.2, -0.4, 7, 7, 0.1, (x, z) => (Math.abs(x - LX) < 1.8 && z > LZ - 1.75 && z < LZ + 1.5) || Math.hypot(x - 2.3, z - 3.5) < 1.4 || x < 1.9 - 0.1 * z || x > 6.9 - 0.35 * Math.max(0, z) || z < -3.6 || Math.hypot(x - 3.35, z + 2.55) < 0.85)
+    rows(-5.6, -1.9, 8, 3, 0.28, (x, z) => Math.hypot(x + 5.5, z + 2) < 1.35 || Math.hypot(x + 2.85, z + 3.3) < 1.7 || (x > -5.2 && z > -2.75) || z < -3.6 || x > -2.9 || ice(x, z) > 0.4)
+    for (const [x, z, t, c] of homes) kit.house(root, c, x, z, { w: 0.75, d: 0.9, h: 0.6, y: Math.max(lift(x, z), land(x, z)) - 0.02, turn: t, roof: '#5b5557' })
+    for (const [x, z] of [[1.45, 4.2], [1.4, 5.15], [2.15, 4.95]] as const) apple(kit, root, x, z, 0.95, lift(x, z) - 0.02)
     // A boathouse and a jetty for the wedding.
     kit.house(root, '#a5432f', -8.55, 9.9, { w: 0.62, d: 0.85, h: 0.42, y: G, turn: -1.5, chimney: false, roof: '#6a6460' })
     kit.box(root, '#a07c57', 1, 0.07, 0.3, -9.5, 0.16, 9.9)
@@ -162,6 +177,7 @@ export default defineScene(place, {
     // The queue. Local +x points out over the fjord, +z away from the visitor.
     const face = 2.4 - 0.25
     const hikers = (['#e0402f', '#2f7fc1', '#f0b429', '#7a4fa0'] as const).map((c, i) => { const g = doll(kit, out, c, { pack: i ? ['#3c7a5a', '#d8573c', '#2f4a78'][i - 1] : undefined, hat: ['', '#f0b429', '', '#e8eef2'][i] || undefined, hair: ['#6d4630', '#2b2024', '#e0b04a', '#6d4630'][i], skin: ['#f0c09a', '#b97a50', '#f0c09a', '#8a5a3c'][i] }); g.scale.setScalar(1.1); return { g, arms: [-1, 1].map((s) => limb(kit, g, c, s)) } })
+    hikers[3].g.rotation.order = 'ZYX' // falls flat on the face, not on the side
     const slots: P2[] = [[-0.62, -0.42], [-0.85, 0.05], [-1.2, 0.42], [-1.62, 0.7]]
     const snapper = doll(kit, root, '#3f8f7a', { hair: '#2b2024' }); snapper.position.set(6.2, TOP, 7.9); snapper.rotation.y = -1.2; snapper.scale.setScalar(1.1)
     kit.box(snapper, '#23232b', 0.09, 0.06, 0.05, 0, 0.4, 0.14)
@@ -177,7 +193,7 @@ export default defineScene(place, {
           let k = ramp(t, at - 1.3, at - 0.35) * (1 - ramp(t, at + 0.5, at + 1.35)) // 0 in the queue, 1 on the tip
           if (i === 0) k = t < 1 ? 1 : 1 - ramp(t, 1.5, 2.35) + ramp(t, 9.8, 10.8)
           const pose = hold(t, at - 0.35, at - 0.1, at + 0.35, at + 0.5), walks = k > 0 && k < 1
-          g.position.set(lerp(sx, TIP, k), 0.02 + (walks ? 0.04 * Math.abs(Math.sin(t * 14)) : 0), lerp(sz, 0, k))
+          g.position.set(lerp(sx, TIP, k), 0.02 + (walks ? 0.04 * Math.abs(Math.sin(t * 14)) : 0), lerp(sz, 0, k) + (walks ? (t < at ? 0.2 : -0.25) * Math.sin(k * Math.PI) * (i ? 1 : t < 5 ? -1 : 1) : 0))
           g.rotation.set(0, walks ? (t < at ? Math.PI / 2 : -Math.PI / 2) : i && k === 0 ? Math.PI / 2 : face, 0)
           arms.forEach((a, s) => (a.rotation.z = (s ? 1 : -1) * 2.5 * (i === 2 ? 0 : i === 3 ? 0 : pose)))
           if (i === 0 && (t === 0 || k === 1)) arms.forEach((a, s) => (a.rotation.z = (s ? 1 : -1) * 2.5))
@@ -187,29 +203,29 @@ export default defineScene(place, {
             const flat = k > 0 ? ramp(t, 7.1, 7.5) : 0
             g.rotation.set(0, Math.PI / 2, 0)
             g.rotation.x = 0
-            if (flat && t < 9.75) { g.rotation.z = -1.45 * flat * (1 - ramp(t, 9.4, 9.7)); g.rotation.y = 0; g.position.y += 0.09 * flat; g.position.x = lerp(sx, TIP - 0.3, k) + 0.02 * Math.sin(t * 40) * flat }
+            if (flat && t < 9.75) { g.rotation.z = -1.45 * flat * (1 - ramp(t, 9.4, 9.7)); g.position.y += 0.12 * flat; g.position.x = lerp(sx, TIP - 0.3, k) + 0.02 * Math.sin(t * 40) * flat }
           }
         })
         // There goes the map. It has 700 metres to fall.
         const fall = part(t, 8.3, 10.3); chart.visible = fall > 0 && fall < 1; chart.position.set(TIP + 0.12 + 0.16 * Math.sin(fall * 13), 0.05 - 2.2 * fall ** 1.4, 0.12 * Math.cos(fall * 9)); chart.rotation.set(0.7 * Math.sin(fall * 13), fall * 4, 0.6 * Math.cos(fall * 13))
       },
       // First the queue and the poses. Then from the side, where there is nothing under the stone.
-      focus: 0.28, look: [1, -0.6, 0], walk: [[0, 34, 24, 0.8], [3, 34, 24, 0.8], [6.4, 64, 14, 0.64], [11, 70, 13, 0.62]], photo: 6,
+      focus: 0.28, look: [1, 0.1, 0], walk: [[0, 34, 24, 0.8], [3, 34, 24, 0.8], [6.4, 64, 14, 0.64], [11, 70, 13, 0.62]], photo: 6,
     })
 
     // ---------- Vøringsfossen and the staircase bridge ----------
     const VX = 4.9, VZ = -6.42
     falls(kit, gorge, falling, [[VX, TOP + 0.03, VZ - 0.3], [VX, TOP + 0.03, VZ + 0.06], [VX, 2.6, VZ + 0.32], [VX, 1.2, VZ + 0.6], [VX + 0.05, G, VZ + 0.85]], 0.8)
-    kit.path(gorge, river, [[VX, -7.7], [VX + 0.1, -7], [VX, -6.4]], 0.6, { y: TOP + 0.025 })
+    kit.path(gorge, river, [[VX - 0.1, -8.52], [VX, -7.7], [VX + 0.1, -7], [VX, -6.4]], 0.6, { y: TOP + 0.025 })
     kit.disk(gorge, white, 0.75, 0.03, VX, G, VZ + 1.1)
-    kit.path(root, river, [cleft([VX, VZ + 1]), cleft([VX, -4.2]), [10.6, -3.5], [9.7, -4.5], [9.5, -5.6], [8.9, -6.6], [8.4, -7.4]], 0.5, { y: G + 0.025 })
+    stream([cleft([VX, VZ + 1]), cleft([VX, -4.2]), [10.6, -3.5], [9.75, -4.45], [9.5, -5.6], [8.95, -6.6], [8.6, -7.6]], 0.5, G + 0.025)
     const steps = 22, from = new T.Vector3(3.15, TOP + 0.06, -4.75), to = new T.Vector3(6.75, TOP + 0.95, -4.75)
     kit.box(gorge, '#8b898c', 0.75, 0.95, 0.75, 7.1, TOP - 0.02, -4.75); kit.box(gorge, '#f1f6f9', 0.8, 0.05, 0.8, 7.1, TOP + 0.92, -4.75)
     const stair = (k: number) => new T.Vector3().lerpVectors(from, to, k)
-    for (let i = 0; i <= steps; i++) { const v = stair(i / steps); kit.box(gorge, '#c9ced3', 0.18, 0.05, 0.42, v.x, v.y - 0.05, v.z); if (i % 3 === 0) for (const s of [-1, 1]) kit.rod(gorge, '#4a5058', [v.x, v.y, v.z + s * 0.2], [v.x, v.y + 0.26, v.z + s * 0.2], 0.012) }
-    for (const s of [-1, 1]) { kit.rod(gorge, '#4a5058', [from.x, from.y + 0.26, from.z + s * 0.2], [to.x, to.y + 0.26, to.z + s * 0.2], 0.015); kit.rod(gorge, '#5a6068', [from.x, from.y - 0.08, from.z + s * 0.17], [to.x, to.y - 0.08, to.z + s * 0.17], 0.035) }
+    for (let i = 0; i <= steps; i++) { const v = stair(i / steps); kit.box(gorge, '#c9ced3', 0.18, 0.05, 0.52, v.x, v.y - 0.05, v.z); if (i % 3 === 0) for (const s of [-1, 1]) kit.rod(gorge, '#4a5058', [v.x, v.y, v.z + s * 0.25], [v.x, v.y + 0.26, v.z + s * 0.25], 0.012) }
+    for (const s of [-1, 1]) { kit.rod(gorge, '#4a5058', [from.x, from.y + 0.26, from.z + s * 0.25], [to.x, to.y + 0.26, to.z + s * 0.25], 0.015); kit.rod(gorge, '#5a6068', [from.x, from.y - 0.08, from.z + s * 0.2], [to.x, to.y - 0.08, to.z + s * 0.2], 0.035) }
     const walkers = kit.live(gorge), climbers = ['#e9b23b', '#d8573c', '#3b7ea1', '#6a4c93'].map((c, i) => { const g = doll(kit, walkers, c, { pack: i % 2 ? '#3c7a5a' : undefined, hair: ['#2b2024', '#e0b04a', '#6d4630', '#a5532f'][i] }); g.scale.setScalar(1.15); return { g, arms: i === 2 ? [-1, 1].map((s) => limb(kit, g, c, s)) : [] } })
-    const ninetynine = kit.live(gorge, 7.1, TOP + 2.05, -4.85); ninetynine.rotation.y = -0.2; kit.sign(ninetynine, '99!', 0.42, 0, 0, 0.02); kit.rod(ninetynine, '#6d4c39', [0, -1.1, 0], [0, 0, 0], 0.02)
+    const ninetynine = kit.live(gorge, 7.42, TOP + 2.05, -5.02); ninetynine.rotation.y = -0.2; kit.sign(ninetynine, '99!', 0.42, 0, 0, 0.02); kit.rod(ninetynine, '#6d4c39', [0, -1.1, 0], [0, 0, 0], 0.02)
     const mist = (n = 6) => sparks.burst(spot(gorge, VX, G + 0.15, VZ + 1.15), { n, colors: ['#ffffff', '#e3f4fa'], speed: 0.7, up: 1.3, gravity: 1, life: 1.2, size: 0.09, spread: 0.25 })
     let spray = 0
     const down = kit.live(walkers)
@@ -225,17 +241,18 @@ export default defineScene(place, {
           const v = stair(k), moving = stuck ? (k > 0 && k < 0.5) : k > 0 && k < 1
           g.position.copy(v)
           g.position.y += moving ? 0.07 * Math.abs(Math.sin(k * steps * Math.PI * 0.5)) : 0
-          g.position.z += stuck ? 0.1 : -0.09 + 0.05 * (i % 2)
-          if (!stuck && k === 1) g.position.x += 0.12 + (2 - (i > 2 ? 2 : i)) * 0.18
+          g.position.z += stuck ? 0.13 : -0.12
+          if (!stuck && k === 1) g.position.x += 0.12 + (2 - (i > 2 ? 2 : i)) * 0.26
           g.rotation.set(0, stuck && t > 6.6 ? -Math.PI / 2 : stuck && k === 0.5 ? 0.2 : k === 1 ? 0.2 : Math.PI / 2, 0)
           const fear = stuck ? hold(t, 3, 3.3, 6.3, 6.6) : 0
           g.rotation.z = fear * 0.07 * Math.sin(t * 45)
           arms.forEach((a) => (a.rotation.x = -2.2 * fear))
-          g.visible = t > 0 && t < 9.7
-          const s = 1.15 * (1 - ramp(t, 9.2, 9.7)); g.scale.setScalar(Math.max(0.01, t > 0 ? s * pop(part(t, 0, 0.3)) : 1.15))
+          const come = start - 0.3 // one after the other, out of the crowd at the car park
+          g.visible = t > come && t > 0 && t < 9.7
+          g.scale.setScalar(Math.max(0.01, 1.15 * (1 - ramp(t, 9.2, 9.7)) * pop(part(t, come, come + 0.3))))
         })
         size(ninetynine, pop(part(t, 7.4, 7.8)) * (1 - ramp(t, 9.2, 9.6)))
-        pan(down, t, [[0, VX, 1.6, -5], [2.5, VX, 1.6, -5], [4.2, VX, 3.3, -4.5], [6.6, VX, 3.3, -4.5], [8.4, VX, 1.6, -5]])
+        pan(down, t, [[0, VX, 2.6, -5], [2.5, VX, 2.6, -5], [4.2, VX, 3.8, -5.2], [6.6, VX, 3.8, -5.2], [8.4, VX, 2.6, -5]])
       },
       // The whole drop from the valley. Then what number three sees.
       focus: 0.31, look: down, walk: [[0, -52, 15, 0.9], [2.5, -52, 15, 0.9], [4.2, -50, 70, 0.55], [6.6, -50, 70, 0.55], [8.4, -52, 15, 0.88]], photo: 5,
@@ -289,6 +306,7 @@ export default defineScene(place, {
       if (i < 6) for (const v of [-1, 1]) kit.tube(g, '#c9a57c', [[0.2, 0.5, v * 0.02], [0.13, 0.62, v * 0.08], [0.19, 0.74, v * 0.11]], 0.012)
       return g
     }
+    const full = deer.map((g) => g.scale.x) // small at both ends of the way: they come out of the distance
     const trek = new T.CatmullRomCurve3([[15.2, 2.3], [13.4, 1.5], [11.4, 1], [9.6, 0.9], [8.2, 1.1], [7.5, 2], [6.9, 3.3], [5.6, 5.3]].map(([x, z]) => new T.Vector3(x, 0, z)))
     const lone = reindeer(kit, root, 11.6, TOP, 2.6, { size: 1.25 }); lone.rotation.y = 2.6
     secret('reindeer', spy, {
@@ -300,7 +318,7 @@ export default defineScene(place, {
           const last = i === 6, k = last ? part(t, 1.6, 5.4) * 0.66 + part(t, 7.8, 9.2) * 0.34 : part(t, 0.2 + i * 0.42, 5.4 + i * 0.42)
           g.visible = k > 0 && k < 1
           const v = trek.getPoint(k), d = trek.getTangent(k), side = last ? 0 : (i % 2 ? 0.24 : -0.24)
-          g.position.set(v.x, 0.09 * Math.abs(Math.sin(t * 9 + i)), v.z + side); g.rotation.set(0, Math.atan2(-d.z, d.x), 0.08 * Math.sin(t * 9 + i))
+          g.scale.setScalar(Math.max(0.01, full[i] * Math.min(1, k * 14, (1 - k) * 14))); g.position.set(v.x, 0.09 * Math.abs(Math.sin(t * 9 + i)), v.z + side); g.rotation.set(0, Math.atan2(-d.z, d.x), 0.08 * Math.sin(t * 9 + i))
           if (last) { const steal = hold(t, 5.4, 6.2, 7.6, 8); g.position.x = lerp(g.position.x, 7.95, steal); g.position.z = lerp(g.position.z, 2.45, steal); g.rotation.y = lerp(g.rotation.y, 0, steal > 0.5 ? 1 : 0); if (t > 5.4 && t < 7.8) { g.position.y = 0; g.rotation.z = -0.35 * hold(t, 6.6, 7, 7.3, 7.6) } }
         })
         lunch.visible = t < 7.4 || t === 0
@@ -328,8 +346,9 @@ export default defineScene(place, {
     const pulses = [0, 1, 2, 3, 4, 5].map((i) => { const g = kit.live(works); kit.ball(g, kit.lit('#7fe0ff'), 0.12, 0, 0, 0); g.userData.pipe = (i % 3) * 0.24 - 0.24; return g })
     const bulb = kit.live(works, 0.25, 0.8, 0); kit.disk(bulb, '#6b6e74', 0.11, 0.16); kit.lathe(bulb, kit.lit('#ffe99a'), [[0, 0.12], [0.1, 0.14], [0.14, 0.3], [0.27, 0.48], [0.29, 0.64], [0.2, 0.82], [0, 0.9]]); kit.halo(bulb, '#ffd980', 2.6, 0, 0.6, 0, { always: true, strength: 0.5 })
     // The waterfall that went into the pipes.
-    const old = kit.live(works, 1.45, TOP - G + 0.03, -1.35)
-    falls(kit, old, falling, [[0, 0, -0.4], [0, 0, -0.12], [0, -0.65, 0.05], [0, -1.9, 0.3], [0.05, -2.86, 0.62]], 0.36)
+    const old = kit.live(works, 1.25, TOP - G + 0.03, -1.2)
+    falls(kit, old, falling, [[0, 0, -0.2], [0, 0, 0.12], [0, -0.35, 0.22], [0, -1.05, 0.38], [0, -1.95, 0.58], [0.05, -2.9, 0.86]], 0.36)
+    kit.disk(works, river, 0.36, 0.025, 1.28, 0, -0.2); { const v = works.localToWorld(new T.Vector3(1.28, 0, -0.1)); kit.path(root, river, [[v.x, v.z], [v.x + 0.05, 8.4], [2.45, 9.1]], 0.2, { y: G + 0.012 }) }
     const lineman = doll(kit, works, '#2f5d8a', { trousers: '#2f5d8a', hat: '#6b4a35' }); lineman.position.set(1.15, 0, 0.5); lineman.rotation.y = -0.4; lineman.scale.setScalar(1.15); const pull = limb(kit, lineman, '#2f5d8a', 1)
     kit.rod(works, '#c23b2f', [1.4, 0, 0.5], [1.4, 0.4, 0.5], 0.03); kit.ball(works, '#e2b04a', 0.05, 1.4, 0.42, 0.5)
     act('power', works, {
@@ -338,7 +357,7 @@ export default defineScene(place, {
       play(t) {
         pull.rotation.z = 1.3 * hold(t, 0.1, 0.4, 0.6, 1) + 1.3 * hold(t, 7.1, 7.4, 7.6, 8)
         const shut = hold(t, 0.6, 1.9, 7.6, 8.8)
-        old.scale.set(1, Math.max(0.01, 1 - shut), 1); old.visible = shut < 0.98
+        old.scale.set(Math.max(0.01, 1 - shut), 1, 1); old.visible = shut < 0.98
         pulses.forEach((g, i) => { const k = ((t - 1.2) * 0.75 + i / 6) % 1; g.visible = t > 1.2 + (1 - i / 6) / 0.75 * 0.5 && t < 7.6; g.position.copy(pipeAt(g.visible ? Math.min(1, Math.max(0, k)) : 0, g.userData.pipe)).z += 0.04 })
         shining.visible = (t > 2.7 && t < 7.7) && !(t < 3.3 && Math.sin(t * 40) > 0)
         size(bulb, pop(part(t, 3.9, 4.4)) * (1 - ramp(t, 7.6, 8)))
@@ -379,7 +398,7 @@ export default defineScene(place, {
     kit.box(cars[0], '#d8573c', 0.26, 0.09, 0.17, -0.02, 0.27, 0) // too much luggage
     const maybe = kit.live(cars[0], 0, 0.62, 0); kit.sign(maybe, '?', 0.34, 0, 0, 0.05); kit.sign(maybe, '?', 0.34, 0, 0, -0.05).rotation.y = Math.PI
     const drive = (g: T.Object3D, t: number, start: number, laps: number) => {
-      const IN = 1.5, lap = 1.15, home = -5.6, a0 = start + IN, a1 = a0 + laps * lap, x = t - start
+      const IN = 1.5, lap = 1.15, home = -5.1, a0 = start + IN, a1 = a0 + laps * lap, x = t - start
       const place = (px: number, pz: number, turn: number) => { g.position.set(px, DECK - 0.01, pz); g.rotation.y = turn }
       g.visible = x > 0 && t < a1 + IN
       if (t < a0) place(lerp(home, MX - 0.95, part(t, start, a0)), BZ + 0.1, 0)
@@ -396,7 +415,7 @@ export default defineScene(place, {
         drive(cars[0], t, 1.2, 4.0); drive(cars[1], t, 2.5, 1)
         size(maybe, hold(t, 3.8, 4, 7.3, 7.6)); maybe.rotation.y = -cars[0].rotation.y - TURN - 0.3
       },
-      focus: 0.36, look: [-1.3, 0.5, 0],
+      focus: 0.31, look: [-1.1, 0.6, 0],
     })
 
     // ---------- skiing down to the apple trees ----------
@@ -442,7 +461,7 @@ export default defineScene(place, {
     const bx = 0.1, bz = 0.75, by = lift(LX + 0.1, LZ + 0.75)
     kit.box(root, '#b98a56', 0.62, 0.05, 0.44, LX + bx, by, LZ + bz); for (const s of [-1, 1]) { kit.box(root, '#c9995f', 0.62, 0.26, 0.04, LX + bx, by, LZ + bz + s * 0.21); kit.box(root, '#c9995f', 0.04, 0.26, 0.44, LX + bx + s * 0.3, by, LZ + bz) }
     const heap = kit.live(year, bx, by, bz); for (let i = 0; i < 14; i++) kit.ball(heap, i % 4 ? '#d8262c' : '#e8a02c', 0.085, 0.2 * Math.sin(i * 2.2), 0.2 + 0.1 * (i > 8 ? 1 : 0), 0.13 * Math.cos(i * 1.7))
-    const bottle = kit.live(year, bx, by + 0.2, bz); kit.lathe(bottle, '#2f6b45', [[0, 0], [0.13, 0], [0.13, 0.36], [0.05, 0.55], [0.05, 0.72], [0, 0.72]]); kit.disk(bottle, '#fff3df', 0.134, 0.16, 0, 0.12); kit.ball(bottle, '#d8262c', 0.05, 0, 0.2, 0.12)
+    const bottle = kit.live(year, bx, by + 0.2, bz); kit.lathe(bottle, '#d99a2e', [[0, 0], [0.13, 0], [0.13, 0.36], [0.05, 0.55], [0.05, 0.72], [0, 0.72]]); kit.disk(bottle, '#fff3df', 0.134, 0.16, 0, 0.12); kit.ball(bottle, '#d8262c', 0.05, 0, 0.2, 0.12)
     const cork = kit.live(year); kit.disk(cork, '#d9b382', 0.055, 0.12)
     const over = (dy: number) => year.localToWorld(new T.Vector3(0, dy + 1, 0))
     act('orchards', year, {
@@ -457,8 +476,8 @@ export default defineScene(place, {
           g.rotation.z = 0.06 * Math.sin(t * 9 + i) * hold(t, 4.3, 4.6, 5.6, 6)
         })
         size(heap, pop(part(t, 5.2, 5.7)) * (1 - ramp(t, 6.1, 6.4)))
-        size(bottle, 1.5 * pop(part(t, 6.2, 6.6)) * (1 - ramp(t, 8.6, 8.9)))
-        const f = part(t, 6.8, 8.2); cork.visible = t > 6.3 && f < 1; cork.position.set(bx - f * 2.4, by + 1.28 + 2.4 * 4 * f * (1 - f) * 0.7, bz + f); cork.rotation.z = f * 14
+        size(bottle, 1.8 * pop(part(t, 6.2, 6.6)) * (1 - ramp(t, 8.6, 8.9)))
+        const f = part(t, 6.8, 8.2); cork.visible = t > 6.3 && f < 1; cork.position.set(bx - f * 2.4, by + 1.5 + 2.4 * 4 * f * (1 - f) * 0.7, bz + f); cork.rotation.z = f * 14
       },
       focus: 0.33, look: [0, 1.4, 0],
     })
@@ -493,34 +512,40 @@ export default defineScene(place, {
 
     // ---------- Agatunet, and the bread that would not stop ----------
     const brown = ['#6b4630', '#7a5238', '#5f3f2d', '#83593c']
-    const yard: [number, number, number, number, number][] = [[-3.2, -1.3, 0.2, 0.9, 0.65], [-2.72, -0.2, -1.4, 0.7, 0.55], [-4.35, -0.75, 1.2, 0.75, 0.55], [-3.6, 0.35, 1.6, 0.7, 0.5], [-2.7, 1.1, 0.2, 0.65, 0.5]]
-    yard.forEach(([x, z, turn, w, h], i) => { kit.box(root, '#8f8d8a', w + 0.05, 0.14, w + 0.35, x, up(x, z) - 0.08, z).rotation.y = turn; kit.house(root, brown[i % 4], x, z, { w, d: w + 0.3, h, turn, y: Math.max(up(x, z), lift(x, z)) + 0.04, roof: ['#7f9b58', '#6f7276'][i % 2], trim: '#d9c8a8', chimney: i === 0, pitch: 0.5 }) })
+    const yard: [number, number, number, number, number][] = [[-3.12, -1.5, 0.2, 0.9, 0.65], [-2.68, -0.12, -1.5, 0.7, 0.55], [-4.5, -0.75, 1.2, 0.75, 0.55], [-3.92, 0.5, 1.6, 0.7, 0.5], [-2.72, 1.15, 0.2, 0.65, 0.5]]
+    yard.forEach(([x, z, turn, w, h], i) => {
+      // Level, on a wall of stones that is higher on the side of the valley.
+      const d = w + 0.3, y = Math.max(...[-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => { const u = (a * w) / 2, v = (b * d) / 2; return up(x + u * Math.cos(turn) + v * Math.sin(turn), z - u * Math.sin(turn) + v * Math.cos(turn)) }))) + 0.05
+      kit.box(root, '#8f8d8a', w + 0.05, y - G + 0.05, d + 0.05, x, G - 0.05, z).rotation.y = turn; kit.house(root, brown[i % 4], x, z, { w, d, h, turn, y: y - 0.005, roof: ['#7f9b58', '#6f7276'][i % 2], trim: '#d9c8a8', chimney: i === 0, pitch: 0.5 })
+    })
     const bake = kit.live(root, -2.85, G, -3.95)
     const cook = doll(kit, bake, '#c7343c', { skirt: '#27304a', apron: '#ffffff', hair: '#e0b04a', hat: '#ffffff' }); cook.scale.setScalar(1.5)
-    const arms = [-1, 1].map((s) => limb(kit, cook, '#ffffff', s))
+    const arms = [-1, 1].map((s) => limb(kit, cook, '#ffffff', s, 0.26))
     kit.box(bake, '#a87b4f', 0.95, 0.06, 0.5, 0.05, 0.36, 0.52); for (const x of [-0.34, 0.44]) for (const z of [0.34, 0.7]) kit.rod(bake, '#8a6340', [x, 0, z], [x, 0.36, z], 0.03)
-    const pin = kit.live(cook, 0, 0.29, 0.3); kit.rod(pin, '#d9a868', [-0.17, 0, 0], [0.17, 0, 0], 0.035); kit.rod(pin, '#8a6340', [-0.24, 0, 0], [0.24, 0, 0], 0.014)
+    const pin = kit.live(cook, 0, 0.34, 0.27); kit.rod(pin, '#d9a868', [-0.13, 0, 0], [0.13, 0, 0], 0.035); kit.rod(pin, '#8a6340', [-0.23, 0, 0], [0.23, 0, 0], 0.014)
     const dough = kit.live(bake, 0.05, 0.43, 0.52); kit.disk(dough, '#efd9ac', 0.5, 0.03); for (let i = -4; i <= 4; i++) { const w = 0.98 * Math.sqrt(1 - (i / 5.2) ** 2); kit.box(dough, '#c79b5f', w, 0.012, 0.022, 0, 0.026, i * 0.1); kit.box(dough, '#c79b5f', 0.022, 0.012, w, i * 0.1, 0.026, 0) }
     // The oven: an open fire under a slab.
     kit.box(bake, '#8f8d8a', 0.5, 0.22, 0.42, 0.95, 0, 0.25); kit.box(bake, '#6f6c6e', 0.56, 0.05, 0.48, 0.95, 0.22, 0.25); kit.box(bake, kit.glow('#ff8a2b', '#d8632a', 1.6), 0.3, 0.13, 0.02, 0.95, 0.03, 0.465)
     const butter = kit.live(bake); kit.box(butter, '#ffd84a', 0.2, 0.1, 0.14)
+    const gaze = kit.live(bake)
     secret('krote', bake, {
       seconds: 9.5,
       cues: [...[0.3, 0.75, 1.2, 1.65, 2.1, 2.5].map((s, i): Cue => [s, () => sound.note(50 + i * 2, { dur: 0.12, voice: 'wood', vol: 0.12 })]), [3, () => sound.glide(250, 900, { dur: 0.7 })], [4.1, () => sound.glide(900, 300, { dur: 0.6 })], [4.7, () => { sound.hiss({ from: 700, to: 200, dur: 0.4, vol: 0.18 }); sparks.burst(spot(bake, 0, 0.6, 0.2), { n: 30, colors: ['#ffffff', '#f7ecd2'], speed: 1.4, up: 0.9, gravity: 1.5, size: 0.06 }) }], [5.9, () => { sound.note(64, { dur: 0.12, voice: 'wood', vol: 0.2 }); sparks.burst(spot(bake, 0, 1.1, 0), { n: 18, colors: ['#ffffff'], speed: 0.5, up: 0.7, size: 0.025 }) }], [6.6, () => sound.tune('72 76 79:2', { bpm: 240, voice: 'glass' })]],
       play(t) {
+        pan(gaze, t, [[0, 0, 0.1, 0.35], [2.7, 0, 0.1, 0.35], [3.5, 0, 1.3, 0.2], [4.7, 0, 1, 0.1], [7.6, 0, 1, 0.1], [8.9, 0, 0.1, 0.35]])
         const roll = hold(t, 0.2, 0.4, 2.7, 2.9), grow = ramp(t, 0.3, 2.8), k = part(t, 3, 4.7), over = part(t, 7.9, 8.7)
-        const wide = lerp(lerp(0.35, 2.2, grow), 0.35, over)
+        const wide = lerp(lerp(0.5, 1.8, grow), 0.5, over), flat = 0.21 + 0.5 * wide * lerp(1, 0.75, grow) // away from the baker, over the edge of the table
         dough.scale.set(wide, 1, wide * (k > 0 && over < 1 ? 1 : lerp(1, 0.75, grow)))
         // Up it goes, over, and down on the baker's head.
-        dough.position.set(lerp(lerp(0.05, 0, k), 0.05, over), lerp(lerp(0.43, 0.76, k), 0.43, over) + 1.5 * 4 * k * (1 - k), lerp(lerp(0.52, 0.02, k), 0.52, over))
+        dough.position.set(lerp(lerp(0.05, 0, k), 0.05, over), lerp(lerp(0.43, 0.76, k), 0.43, over) + 1.5 * 4 * k * (1 - k) + 0.5 * 4 * over * (1 - over), lerp(lerp(flat, 0.02, k), flat, over))
         dough.rotation.set(k * TAU + (k === 1 ? 0.12 * (1 - over) : 0), t > 4.7 && t < 7.9 ? 0.2 * Math.sin(t * 2) : 0, 0.12 * boing(t, 4.7, 16, 3))
-        pin.position.z = 0.3 + 0.1 * Math.sin(t * 14) * roll; pin.visible = t < 2.9 || t > 8.2
-        arms.forEach((a, s) => { a.rotation.x = -1.35 - 0.25 * Math.sin(t * 14) * roll - 1.2 * hold(t, 2.9, 3.1, 7.8, 8.2); a.rotation.z = (s ? 1 : -1) * 0.5 * hold(t, 3, 3.2, 7.8, 8.2) })
-        cook.scale.y = 1.5 * (1 - 0.14 * hold(t, 4.65, 4.8, 7.7, 8)); cook.rotation.y = (1.5 + 0.25 * Math.sin(t * 5)) * hold(t, 4.8, 5.3, 7.4, 7.8)
+        pin.position.z = 0.27 + 0.07 * Math.sin(t * 11) * roll; pin.visible = t < 2.9 || t > 8.2
+        arms.forEach((a, s) => { const free = hold(t, 2.9, 3.1, 7.8, 8.2); a.rotation.x = -1.6 - 0.95 * free; a.rotation.z = (s ? 1 : -1) * 0.42; a.scale.y = lerp(pin.position.z / 0.262, 0.8, free) })
+        cook.scale.y = 1.5 * (1 - 0.14 * hold(t, 4.65, 4.8, 7.7, 8)); cook.rotation.y = (0.95 + 0.25 * Math.sin(t * 5)) * hold(t, 4.8, 5.3, 7.4, 7.8)
         const b = part(t, 5.2, 5.9); butter.visible = t > 5.2 && t < 7.9; butter.position.set(0, lerp(2.4, 0.8, b * b), 0.05)
       },
       // The pattern from above, and then who is underneath.
-      focus: 0.26, look: [0, -0.05, 0.2], walk: [[0, 32, 42, 0.55], [2.7, 32, 42, 0.55], [4.9, 114, 17, 0.52]], photo: 3.75,
+      focus: 0.26, look: gaze, walk: [[0, 32, 44, 0.55], [2.7, 32, 44, 0.55], [4.6, 66, 19, 0.45]], photo: 3.75,
     })
 
     // ---------- the fiddle ----------
@@ -569,9 +594,15 @@ export default defineScene(place, {
     const party = kit.live(craft, 0, 0.17, 0), sit = (g: T.Object3D, x: number, z: number, turn: number, s = 1.3) => { g.position.set(x, 0, z); g.rotation.y = turn; g.scale.setScalar(s); return g }
     const bride = sit(doll(kit, party, '#b3202c', { skirt: '#1f2a44', apron: '#ffffff', hair: '#e0b04a' }), 0.12, -0.02, 0.3, 1.45); kit.disk(bride, '#f0c14b', 0.085, 0.07, 0, 0.5, -0.01, 0.12); for (let i = 0; i < 7; i++) kit.ball(bride, i % 2 ? '#d8262c' : '#fff0b8', 0.024, Math.cos((i / 7) * TAU) * 0.115, 0.585, Math.sin((i / 7) * TAU) * 0.115 - 0.01)
     const groom = sit(doll(kit, party, '#22315c', { trousers: '#e9dfc8', hair: '#6d4630', hat: '#b3202c' }), 0.44, 0, 0.3, 1.4), groomArm = limb(kit, groom, '#22315c', 1)
-    const player = sit(doll(kit, party, '#3f6b4a', { hair: '#8a5a34', hat: '#26242c' }), 0.98, 0.02, -0.5, 1.3); const f1 = fiddle(kit, player); f1.position.set(-0.05, 0.34, 0.13); f1.rotation.set(0.5, 0.35, 0); f1.scale.setScalar(1.5); const bowArm = limb(kit, player, '#3f6b4a', 1); kit.rod(bowArm, '#6d3b1e', [0.02, -0.17, 0.02], [-0.18, -0.19, 0.22], 0.012); bowArm.rotation.x = -1.2
-    const rowers = [-0.32, -0.76].map((x, i) => { sit(doll(kit, party, ['#c9b28a', '#8c3b34'][i], { hat: ['#26242c', '#b3202c'][i] }), x, 0, -Math.PI / 2, 1.2); const o = kit.live(party, x, 0.2, 0); for (const s of [-1, 1]) { kit.rod(o, '#d9b382', [0, 0.05, s * 0.12], [-0.1, -0.24, s * 0.95], 0.024); kit.ball(o, '#d9b382', 0.07, -0.1, -0.25, s * 0.98, 0.02, 0.13) } return o })
-    const frame = kit.live(root, WX, 0, WZ + 0.65), FW = 3.5, FH = 1.95; frame.rotation.y = -0.2
+    const player = sit(doll(kit, party, '#3f6b4a', { hair: '#8a5a34', hat: '#26242c' }), 0.98, 0.02, 0.35, 1.3), tune = fiddling(kit, player, '#3f6b4a')
+    // Each oar turns on the edge of the boat, and the hands have hold of its inner end.
+    const rowers = [-0.32, -0.8].map((x, i) => {
+      const coat = ['#c9b28a', '#8c3b34'][i], g = sit(doll(kit, party, coat, { hat: ['#26242c', '#b3202c'][i] }), x, 0, -Math.PI / 2, 1.2), arms = [-1, 1].map((s) => limb(kit, g, coat, s))
+      const oars = [-1, 1].map((s) => { const o = kit.live(party, x - 0.15, 0.11, s * 0.34); kit.rod(o, '#d9b382', [0, 0.13, -s * 0.23], [0, -0.32, s * 0.62], 0.022); kit.ball(o, '#d9b382', 0.07, 0, -0.34, s * 0.66, 0.02, 0.13); return o })
+      return (swing: number, lift: number) => { oars.forEach((o, k) => o.rotation.set((k ? -1 : 1) * lift, (k ? 1 : -1) * swing, 0)); arms.forEach((a) => (a.rotation.x = -0.85 - swing * 0.9 + lift * 0.4)) }
+    })
+    const stroke = (t: number, much: number, lift = 0) => rowers.forEach((row) => row(much * Math.sin(t), lift + 0.7 * much * Math.max(0, Math.cos(t))))
+    const frame = kit.live(root, WX + 0.1, 0, WZ + 0.8), FW = 3.5, FH = 1.95; frame.rotation.y = -0.2
     for (const y of [0, FH]) { kit.box(frame, '#d9a531', FW + 0.36, 0.2, 0.14, 0, y - 0.1, 0); kit.box(frame, '#f4cf6a', FW + 0.1, 0.07, 0.17, 0, y - 0.035, 0) }
     for (const s of [-1, 1]) { kit.box(frame, '#d9a531', 0.2, FH + 0.2, 0.14, s * (FW / 2 + 0.08), -0.1, 0); kit.box(frame, '#f4cf6a', 0.07, FH, 0.17, s * (FW / 2 + 0.05), 0, 0); for (const y of [0, FH]) { kit.ball(frame, '#f4cf6a', 0.19, s * (FW / 2 + 0.08), y, 0.02, 0.19, 0.12); kit.ball(frame, '#d9a531', 0.08, s * (FW / 2 + 0.08), y, 0.13) } }
     const plate = kit.live(frame, 0, FH + 0.32, 0.1); kit.sign(plate, 'Düsseldorf, 1848', 0.36, 0, 0, 0, { bg: '#f4cf6a' })
@@ -584,15 +615,15 @@ export default defineScene(place, {
         frame.visible = t > 0.5 && away < 1; frame.position.y = lerp(6, 0.05, down) + 5 * away; frame.rotation.z = 0.05 * boing(t, 1.1, 14, 3)
         size(plate, pop(part(t, 1.9, 2.3)))
         // Everybody holds still for the painters, then rows out of the picture.
-        const still = hold(t, 1.1, 1.3, 4.1, 4.4), row = ramp(t, 4.3, 7), back = ramp(t, 7.7, 10.2)
-        wedding.position.x = WX + 0.4 * row * (1 - back) - 0.8 * Math.sin(back * Math.PI); wedding.position.z = WZ - 3.4 * row + 3.4 * back // north, up the fjord
-        wedding.rotation.y = -0.2 + 1.7 * ramp(t, 4.3, 5.4) + (TAU - 1.7) * back
+        const still = hold(t, 0.4, 0.8, 4, 4.3), u = TAU * ramp(t, 4.1, 10.3), x = 1.2 * Math.sin(u), z = 1.35 * (Math.cos(u) - 1) // a round on the fjord, bow first
+        wedding.position.set(WX + x * Math.cos(0.2) - z * Math.sin(0.2), 0, WZ + x * Math.sin(0.2) + z * Math.cos(0.2))
+        wedding.rotation.y = -0.2 + (u > 0 && u < TAU ? (Math.atan2(1.35 * Math.sin(u), 1.2 * Math.cos(u)) + TAU) % TAU : 0)
         craft.position.y = 0.025 * Math.sin(t * 3) * (1 - still); craft.rotation.x = 0.03 * Math.sin(t * 2.2) * (1 - still)
-        rowers.forEach((o) => { o.rotation.y = 0.4 * Math.sin(t * 5) * (1 - still) * (t > 0 ? 1 : 0); o.rotation.x = 0 })
-        bowArm.rotation.x = -1.2 + 0.35 * Math.sin(t * 10) * (1 - still)
+        stroke(t * 5, 0.4 * (1 - still) * ramp(t, 0, 0.3), 0.42 * still) // oars up for the painters
+        tune.bow(Math.sin(t * 10) * (1 - still))
         groomArm.rotation.z = (2.4 + 0.4 * Math.sin(t * 9)) * hold(t, 4.8, 5.2, 6.9, 7.3)
       },
-      idle(t) { craft.position.y = 0.025 * Math.sin(t * 1.5); craft.rotation.x = 0.03 * Math.sin(t * 1.1); rowers.forEach((o) => (o.rotation.y = 0.25 * Math.sin(t * 1.6))); bowArm.rotation.x = -1.2 + 0.3 * Math.sin(t * 5) },
+      idle(t) { craft.position.y = 0.025 * Math.sin(t * 1.5); craft.rotation.x = 0.03 * Math.sin(t * 1.1); stroke(t * 1.6, 0.25); tune.bow(Math.sin(t * 5)) },
       focus: 0.26, look: [0.5, 0.9, 0.3], photo: 3,
     })
 
@@ -605,14 +636,13 @@ export default defineScene(place, {
     const grim = kit.live(pool, 0, 0.1, 0.15), gs = 1.9; grim.scale.setScalar(gs)
     kit.lathe(grim, mirage, [[0, 0], [0.16, 0], [0.13, 0.15], [0.09, 0.3], [0, 0.34]]); kit.ball(grim, mirage, 0.1, 0, 0.42, 0); kit.ball(grim, beard, 0.11, 0, 0.46, -0.04, 0.1); kit.cone(grim, beard, 0.075, 0.26, 0, 0.38, 0.07, 8).rotation.x = Math.PI - 0.15
     for (const s of [-1, 1]) { kit.ball(grim, '#10303c', 0.016, s * 0.04, 0.44, 0.092); kit.tube(grim, beard, [[s * 0.08, 0.46, -0.03], [s * 0.15, 0.3, -0.04], [s * 0.12, 0.12, -0.02]], 0.03) }
-    const gf = fiddle(kit, grim, '#d98a3a'); gf.position.set(-0.07, 0.31, 0.14); gf.rotation.set(0.4, 0.4, 0); gf.scale.setScalar(1.5)
-    const ga = kit.live(grim, 0.1, 0.29, 0.03); kit.rod(ga, mirage, [0, 0, 0], [0.04, -0.13, 0.03], 0.03); kit.rod(ga, '#f7f3ea', [0.03, -0.14, 0.03], [-0.18, -0.13, 0.26], 0.012)
+    const his = fiddling(kit, grim, mirage, { color: '#d98a3a', skin: mirage, out: 0.06 })
     kit.halo(grim, '#7fe3ff', 1.1, 0, 0.35, 0, { strength: 0.5 })
     const eyes = kit.live(pool, 0, 0.95, -0.12); for (const s of [-1, 1]) kit.ball(eyes, kit.glow('#c9f6ff', '#d3ecf4', 1.6), 0.05, s * 0.11, 0, 0)
     const red = kit.glow('#e8483a', '#c7343c', 0.7)
     // Somebody has left a lantern here. It is Thursday.
     kit.box(pool, '#3a3036', 0.14, 0.03, 0.14, -0.45, 0, 1.5); kit.box(pool, kit.glow('#ffc65c', '#c9b48a', 1.5), 0.1, 0.14, 0.1, -0.45, 0.03, 1.5); kit.cone(pool, '#3a3036', 0.1, 0.08, -0.45, 0.17, 1.5, 4); kit.halo(pool, '#ffb85c', 1.3, -0.45, 0.12, 1.5, { strength: 0.5 })
-    const pupil = doll(kit, pool, red, { hat: kit.glow('#3f6cc0', '#2f4a78', 0.6), trousers: kit.glow('#6b5340', '#4a3b30', 0.5), skin: kit.glow('#f0c09a', '#f0c09a', 0.6) }); pupil.scale.setScalar(1.45); const pArm = limb(kit, pupil, red, 1); kit.rod(pArm, '#f7f3ea', [0.02, -0.17, 0.02], [-0.18, -0.19, 0.22], 0.012); const pf = kit.live(pupil, -0.05, 0.33, 0.13); fiddle(kit, pf).rotation.set(0.5, 0.35, 0); pf.scale.setScalar(1.5)
+    const pupil = doll(kit, pool, red, { hat: kit.glow('#3f6cc0', '#2f4a78', 0.6), trousers: kit.glow('#6b5340', '#4a3b30', 0.5), skin: kit.glow('#f0c09a', '#f0c09a', 0.6) }); pupil.scale.setScalar(1.45); const pArm = limb(kit, pupil, red, 1), other = limb(kit, pupil, red, -1); const lesson = fiddling(kit, pupil, red)
     kit.halo(pupil, '#ffd9a0', 1.1, 0, 0.35, 0.1, { strength: 0.3 })
     const joint = (s: number, meat: boolean) => { const g = kit.live(pool); g.scale.setScalar(s); kit.rod(g, '#fff3df', [0, 0, 0], [0.34, 0, 0], 0.035); for (const y of [-0.03, 0.03]) kit.ball(g, '#fff3df', 0.04, 0.35, y, 0); kit.ball(g, '#b0493a', meat ? 0.2 : 0.06, -0.02, 0, 0, meat ? 0.15 : 0.05, meat ? 0.14 : 0.05); return g }
     const mean = joint(1, false), generous = joint(1.7, true)
@@ -621,21 +651,22 @@ export default defineScene(place, {
     secret('fossegrim', pool, {
       when: 'night', otherwise: 'Just a small waterfall, humming to itself. He only teaches after dark.',
       seconds: 13,
-      cues: [[0.2, () => sound.tune('57:.5 60:.5 64', { bpm: 130, voice: 'glass', vol: 0.06 })], [1.5, () => sound.glide(300, 700, { dur: 0.5 })], [2.1, () => { sound.hiss({ from: 1400, to: 400, dur: 0.3, vol: 0.14 }) }], [2.5, () => sound.glide(200, 600, { dur: 0.6, vol: 0.06 })], [3.5, () => sound.tune('55 54', { bpm: 200, voice: 'brass', vol: 0.07 })], ...[4.4, 4.9, 5.4].map((s, i): Cue => [s, () => sound.note([69, 68, 69.4][i], { dur: 0.4, voice: 'brass', vol: 0.06 })]), [7, () => sound.glide(200, 500, { dur: 0.7 })], [7.8, () => { sound.hiss({ from: 1000, to: 200, dur: 0.6, vol: 0.22 }); sparks.burst(pool.localToWorld(new T.Vector3(0, 0.2, 0.6)), { n: 40, colors: ['#ffffff', '#8fe6ff'], up: 2.6, speed: 1.2 }) }], [8.6, () => sound.tune(`${reel} ${reel}`, { bpm: 175, voice: 'brass', vol: 0.07 })], ...[8.8, 9.6, 10.4, 11.2].map((s): Cue => [s, () => sparks.burst(pool.localToWorld(new T.Vector3(PX + 0.2, 1.1, PZ)), { n: 14, colors: ['#ffd76a', '#8fe6ff', '#ff8fa8'], up: 1.4, speed: 1.1, gravity: 0.6, life: 1.4 })])],
+      cues: [[0.2, () => sound.tune('57:.5 60:.5 64', { bpm: 130, voice: 'glass', vol: 0.06 })], [1.5, () => sound.glide(300, 700, { dur: 0.5 })], [2.1, () => { sound.hiss({ from: 1400, to: 400, dur: 0.3, vol: 0.14 }) }], [2.5, () => sound.glide(200, 600, { dur: 0.6, vol: 0.06 })], [3.5, () => sound.tune('55 54', { bpm: 200, voice: 'brass', vol: 0.07 })], ...[4.4, 4.9, 5.4].map((s, i): Cue => [s, () => sound.note([69, 68, 69.4][i], { dur: 0.4, voice: 'brass', vol: 0.06 })]), [7, () => sound.glide(200, 500, { dur: 0.7 })], [7.8, () => { sound.hiss({ from: 1000, to: 200, dur: 0.6, vol: 0.22 }); sparks.burst(pool.localToWorld(new T.Vector3(0.8, 0.4, 0.35)), { n: 40, colors: ['#ffffff', '#8fe6ff'], up: 2.6, speed: 1.2 }) }], [8.6, () => sound.tune(`${reel} ${reel}`, { bpm: 175, voice: 'brass', vol: 0.07 })], ...[8.8, 9.6, 10.4, 11.2].map((s): Cue => [s, () => sparks.burst(pool.localToWorld(new T.Vector3(PX + 0.2, 1.1, PZ)), { n: 14, colors: ['#ffd76a', '#8fe6ff', '#ff8fa8'], up: 1.4, speed: 1.1, gravity: 0.6, life: 1.4 })])],
       play(t) {
         const here = ramp(t, 0.1, 1), left = ramp(t, 5.8, 6.2), again = ramp(t, 6.3, 7), off = ramp(t, 12.2, 12.9), x = PX - 1.6 * (1 - here) - 1.6 * left + 1.6 * again
         pupil.visible = t > 0.05 && off < 1
         const jig = hold(t, 8.6, 8.9, 11.9, 12.2)
         pupil.position.set(x - 1.6 * off, 0.28 * Math.abs(Math.sin(t * 7)) * jig, PZ); pupil.rotation.y = t > 5.7 && t < 6.25 || off > 0 ? -1.6 : lerp(2.2, 0.4 + 0.9 * Math.sin(t * 3.5), jig) - 1.6 * hold(t, 4, 4.2, 5.5, 5.7)
-        pupil.rotation.z = 0.14 * Math.sin(t * 7) * jig; pf.visible = t > 3.9 && t < 5.8 || t > 8.4
-        pArm.rotation.x = -1.2 + 0.5 * Math.sin(t * 13) * hold(t, 4.3, 4.5, 5.4, 5.6) * 0.5 + 0.6 * Math.sin(t * 24) * jig - 1.6 * hold(t, 1.2, 1.4, 1.6, 1.8)
+        pupil.rotation.z = 0.14 * Math.sin(t * 7) * jig; const plays = t > 3.9 && t < 5.8 || t > 8.4; lesson.show(plays); pArm.visible = other.visible = !plays; other.rotation.x = -3 * hold(t, 6.2, 6.4, 7, 7.3)
+        lesson.bow(Math.sin(t * 13) * hold(t, 4.3, 4.5, 5.4, 5.6) + Math.sin(t * 24) * jig); pArm.rotation.x = -1.2 - 1.6 * hold(t, 1.2, 1.4, 1.6, 1.8) - 1.8 * hold(t, 6.2, 6.4, 7, 7.3)
         for (const [g, a, b, end] of [[mean, 1.5, 2.1, 5.6], [generous, 7, 7.8, 12.4]] as const) {
           const f = part(t, a, b), carried = f === 0; g.visible = t > (a < 2 ? 0.05 : 6.2) && t < end
-          g.position.set(lerp(x + 0.25, 0.42, f), lerp(0.75, 0.62, f) + 1.1 * hop(f, 0, 1), lerp(PZ + 0.1, 0.55, f)); g.rotation.z = carried ? 0.5 : f < 1 ? f * TAU : 0.4 + 0.1 * Math.sin(t * 5)
+          const heavy = g === generous // over the head, it is too big to carry in one hand. Both end up on the stone next to him.
+          g.position.set(lerp(x + (heavy ? 0.08 : 0.25), 0.82, f), lerp(heavy ? 1.03 : 0.75, heavy ? 0.44 : 0.29, f) + 1.1 * hop(f, 0, 1), lerp(PZ + (heavy ? 0 : 0.1), 0.3, f)); g.rotation.set(0, -0.9 * f, carried ? (heavy ? 0.15 : 0.5) : 0.1 + (1 - f) * TAU)
         }
         const rise = hold(t, 2.2, 2.9, 12, 12.7); grim.visible = rise > 0; grim.position.y = lerp(-1, 0.1, rise); grim.scale.setScalar(gs * Math.max(0.3, rise))
         grim.rotation.y = -0.35 + 0.45 * Math.sin(t * 9) * hold(t, 3.1, 3.3, 3.9, 4.1); grim.rotation.z = 0.1 * Math.sin(t * 7) * jig
-        ga.rotation.y = 0.5 * Math.sin(t * 24) * jig + 0.3 * Math.sin(t * 13) * hold(t, 4.3, 4.5, 5.4, 5.6)
+        his.bow(Math.sin(t * 24) * jig + Math.sin(t * 13) * hold(t, 4.3, 4.5, 5.4, 5.6))
         eyes.visible = t < 2.2 || t > 12.7
       },
       idle(t) { eyes.scale.set(1, Math.sin(t * 0.9) > 0.94 ? 0.1 : 1, 1); eyes.position.x = 0.04 * Math.sin(t * 0.5) },
@@ -647,12 +678,12 @@ export default defineScene(place, {
     kit.cut(step, '#7f827f', [[-1.25, 0], [1.25, 0], [1.05, 0.8], [0.8, 1.5], [0.45, 1.72], [-0.5, 1.78], [-0.95, 1.4], [-1.15, 0.7]], 1.1, 0, 0, -0.75)
     kit.cut(step, '#6c706f', [[-0.75, 0], [0.8, 0], [0.62, 0.4], [-0.6, 0.36]], 0.5, 0, 1.34, -0.05) // the overhang
     kit.area(step, '#86b566', [[-1, -1.25], [1, -1.25], [0.85, -0.2], [0.55, -0.05], [-0.6, -0.05], [-0.95, -0.25]], { y: 1.66, h: 0.12 })
-    for (const [x, y, z, r] of [[-0.95, 0.1, 0.1, 0.3], [0.95, 0.1, 0.15, 0.34], [-0.55, 0, 0.75, 0.16], [0.6, 0, 0.8, 0.2]]) kit.ball(step, '#767a78', r, x, y, z, r * 0.8)
+    for (const [x, y, z, r] of [[-0.95, 0.1, 0.1, 0.3], [0.95, 0.1, 0.15, 0.34], [-0.6, 0, 0.42, 0.16], [0.62, 0, 0.42, 0.2]]) kit.ball(step, '#767a78', r, x, y, z, r * 0.8)
     kit.box(step, '#a99a80', 2.3, 0.05, 0.26, 0, 0.44, -0.08); for (const x of [-1, -0.6, -0.2, 0.2, 0.6, 1]) kit.rod(step, '#5a4a3c', [x, 0.46, 0.05], [x, 0.68, 0.05], 0.011); kit.rod(step, '#5a4a3c', [-1.1, 0.68, 0.05], [1.1, 0.68, 0.05], 0.013)
     falls(kit, step, falling, [[0, 1.8, -0.7], [0, 1.8, 0.16], [0, 1.45, 0.34], [0, 0.7, 0.44], [0, 0.03, 0.5]], 0.62)
     kit.disk(step, white, 0.5, 0.03, 0, 0, 0.72)
     const beck = step.localToWorld(new T.Vector3(0, 0, 0.9))
-    kit.path(root, river, [[beck.x, beck.z], [-12.15, -3.98], [-11.6, -3.78]], 0.24, { y: G + 0.012 }) // under the road, like all the others
+    stream([[beck.x, beck.z], [-12.15, -3.98], [-11.6, -3.78], [-11, -3.6]], 0.24, G + 0.012) // under the road, like all the others
     const dry = doll(kit, step, '#e9b23b', { hair: '#6d4630' }), damp = doll(kit, step, '#7a4fa0', { hair: '#2b2024' }), wave = [-1, 1].map((s) => limb(kit, dry, '#e9b23b', s))
     act('steinsdalsfossen', step, {
       seconds: 9.5,
@@ -677,7 +708,8 @@ export default defineScene(place, {
     kit.path(wash, river, [[0, 0.3], [0, 0.7], [-0.1, 1.1]], 0.62, { y: 0.03 })
     // North through Odda and into the fjord, under the road.
     kit.path(root, river, [[0.05, 14.35], [-0.35, 14.45], [-0.75, 14.55]], 0.34, { y: G + 0.012 })
-    kit.path(root, river, [[-1.2, 14.4], [-1.05, 13.6], [-1.15, 12.9], [-1.1, 12.2], [-1.25, 11.5]], 0.34, { y: G + 0.012 })
+    stream([[-1.2, 14.4], [-1.05, 13.6], [-1.12, 12.9], [-1.1, 12.2], [-1.25, 11.5], [-1.4, 11]], 0.34, G + 0.012).userData.way = undefined // not out over the lake again
+    kit.path(root, river, [[-1.25, 15.2], [-1.2, 15.6], [-1.3, 15.93]], 0.34, { y: G + 0.012 }) // and this one comes from the south
     for (const s of [-1, 1]) kit.cut(wash, '#73757a', [[s * 1.15, 0], [s * 1.15, 0.4], [s * 1.6, 0.02], [s * 1.6, 0]], 0.36, 0, 0, 0.68)
     kit.box(wash, '#9d9a92', 2.3, 0.1, 0.4, 0, 0.3, 0.68); for (const s of [-1, 1]) kit.box(wash, '#b3afa5', 2.3, 0.1, 0.05, 0, 0.4, 0.68 + s * 0.19)
     for (let i = 0; i < 7; i++) kit.box(wash, '#8d8a83', 0.09, 0.32, 0.38, -1.02 + i * 0.34, 0, 0.68); for (let i = 0; i < 6; i++) kit.ring(wash, '#8d8a83', 0.14, 0.03, -0.85 + i * 0.34, 0.16, 0.88)
@@ -688,7 +720,7 @@ export default defineScene(place, {
       play(t) {
         // In goes a brown car. Out comes a yellow one.
         const x = t < 2.3 ? lerp(-1.5, -0.3, ramp(t, 0.2, 2.3)) : t < 5 ? lerp(-0.3, 0.3, part(t, 2.3, 5)) : lerp(0.3, 1.5, ramp(t, 5.6, 7.8)), clean = ramp(t, 2.6, 4.8)
-        size(muddy, 1.05 * pop(part(t, 0, 0.3)) * (1 - ramp(t, 7.9, 8.4))); muddy.position.set(x, 0.41 + 0.015 * Math.sin(t * 30) * hold(t, 2.3, 2.5, 4.8, 5), 0.68)
+        size(muddy, 1.05 * pop(part(t, 0, 0.3)) * (1 - ramp(t, 7.9, 8.4))); const down = Math.max(0, Math.abs(x) - 1.15); muddy.position.set(x, 0.41 - 0.6 * down + 0.015 * Math.sin(t * 30) * hold(t, 2.3, 2.5, 4.8, 5), 0.68); muddy.rotation.z = -Math.sign(x) * Math.min(0.5, down * 3)
         dirt.visible = clean < 0.98; dirt.scale.set(1.01 - clean * 0.3, Math.max(0.02, 1 - clean), 1.01)
         muddy.rotation.x = 0.1 * Math.sin(t * 22) * hold(t, 5, 5.1, 5.4, 5.6) // shakes itself like a dog
       },
@@ -718,7 +750,7 @@ export default defineScene(place, {
         const shut = t > 0 && t < 3.7, off = part(t, 3, 4.4), here = pop(part(t, 0.5, 0.9)) * (1 - ramp(t, 9.4, 10))
         size(house, t <= 0 ? 1 : pop(part(t, 3.6, 4.5)))
         size(parcel, shut ? pop(part(t, 0, 0.5)) * (1 - ramp(t, 3.4, 3.7)) : 0)
-        size(cover, t > 0 && off < 1 ? pop(part(t, 0, 0.5)) : 0); cover.position.set(1.8 * off, 1.05 + 2.2 * 4 * off * (1 - off) * 0.6, -0.8 * off); cover.rotation.z = -3 * off
+        size(cover, t > 0 && off < 1 ? pop(part(t, 0, 0.5)) * (1 - ramp(off, 0.75, 1)) : 0); cover.position.set(1.8 * off, 1.05 + 2.2 * 4 * off * (1 - off) * 0.6, -0.8 * off); cover.rotation.z = -3 * off
         size(karen, 1.05 * here); size(ludvig, 1.1 * here); karen.position.set(-0.13, 0.14 * hop(t, 3.7, 4.1), 1.38); ludvig.position.set(0.14, 0.14 * hop(t, 3.9, 4.3), 1.38)
         const turn = ramp(t, 4.8, 5.3); karen.rotation.y = lerp(Math.PI - 0.2, 0.3, turn); ludvig.rotation.y = lerp(Math.PI + 0.2, -0.3, turn)
         cheer.forEach((a, i) => (a.rotation.z = (i % 2 ? 1 : -1) * 2.4 * hold(t, 3.6, 3.9, 4.7, 5)))
@@ -734,8 +766,8 @@ export default defineScene(place, {
     const poet = doll(kit, garden, '#4f6b8a', { trousers: '#5a5148', hair: '#d9d4c8' }); poet.scale.setScalar(1.35); poet.position.set(-0.35, 0, 0.35); poet.rotation.y = 0.35; kit.disk(poet, '#6b6157', 0.1, 0.03, 0, 0.5, 0.01, 0.09)
     const pen = limb(kit, poet, '#4f6b8a', 1), pad = limb(kit, poet, '#4f6b8a', -1); kit.box(pad, '#fff8e6', 0.13, 0.02, 0.17, 0.05, -0.19, 0.05); kit.rod(pen, '#e2b04a', [0.02, -0.17, 0], [0.02, -0.17, 0.12], 0.012)
     kit.box(garden, '#a87b4f', 0.4, 0.2, 0.3, -0.75, 0, -0.1)
-    const kirk = kit.group(root, 7.95, G, -13.3); kirk.rotation.y = 0.4; kirk.scale.setScalar(0.85); kit.house(kirk, '#fbf8ef', 0, 0, { w: 0.6, d: 1, h: 0.5, pitch: 0.75, roof: '#4c5257', chimney: false }); kit.box(kirk, '#fbf8ef', 0.24, 0.5, 0.24, 0, 0.7, 0.35); kit.cone(kirk, '#4c5257', 0.2, 0.5, 0, 1.2, 0.35, 4).rotation.y = Math.PI / 4
-    for (const [x, z] of [[-1, -0.9], [-0.1, -1.2], [1.15, -0.8]]) apple(kit, garden, x, z, 0.9)
+    const kirk = kit.group(root, 7.8, G, -13.2); kirk.rotation.y = 0.4; kirk.scale.setScalar(0.85); kit.house(kirk, '#fbf8ef', 0, 0, { w: 0.6, d: 1, h: 0.5, pitch: 0.75, roof: '#4c5257', chimney: false }); kit.box(kirk, '#fbf8ef', 0.24, 0.5, 0.24, 0, 0.7, 0.35); kit.cone(kirk, '#4c5257', 0.2, 0.5, 0, 1.2, 0.35, 4).rotation.y = Math.PI / 4
+    for (const [x, z] of [[0.2, -1.15], [2.15, -0.35]]) apple(kit, garden, x, z, 0.85)
     secret('hauge', garden, {
       seconds: 10,
       cues: [...[0.4, 0.7, 1, 1.3].map((s): Cue => [s, () => sound.hiss({ from: 3200, to: 2600, dur: 0.12, vol: 0.06 })]), ...[0, 1, 2, 3].map((i): Cue => [2.1 + i * 1.3, () => { sound.tune(['67', '71', '74', '79'][i], { voice: 'glass', vol: 0.12 }); sparks.burst(spot(words[i].g, 0, 0, 0.1), { n: 12, colors: ['#fff6df', '#d8262c'], up: 0.6, speed: 0.6 }) }]), [7.4, () => sound.tune('67:.5 71:.5 74:.5 79:2', { bpm: 170, voice: 'glass', vol: 0.08 })]],
@@ -754,22 +786,26 @@ export default defineScene(place, {
     })
 
     // ---------- the old smelting works in Odda ----------
-    kit.block(root, '#b9a58c', 1.05, 0.5, 0.6, -3.55, 11.85, { y: G - 0.02, turn: 0.15, floors: 1, roof: '#7b6a5c' }); kit.disk(root, '#a5604a', 0.1, 1.5, -3.95, G, 11.5, 0.065, 12)
+    kit.block(root, '#b9a58c', 1.05, 0.5, 0.6, -3.55, 11.85, { y: G - 0.02, turn: 0.15, floors: 1, roof: '#7b6a5c' }); kit.disk(root, '#a5604a', 0.1, 1.5, -4.17, G, 11.92, 0.065, 12)
 
     // ---------- traffic ----------
-    const local = [['#d8573c', 0, 70, 0], ['#3b7ea1', 2, 110, 0.2], ['#e9b23b', 2, 110, 0.7], ['#ffffff', 1, 60, 0.4], ['#8fb0c4', 3, 90, 0.6]].map(([c, r, s, o]) => ({ g: kit.car(root, c as string), road: roads[r as number], lap: s as number, off: o as number }))
-    local.forEach(({ g }) => g.scale.setScalar(0.72))
+    // Two roads: all the way along the south shore, and the one on the north side. The cars on one road never catch up with each other.
+    const via = (...p: T.Vector3[][]) => new T.CatmullRomCurve3(p.flatMap((l, i) => (i ? l.slice(1) : l))), dots = (c: T.CatmullRomCurve3) => c.getSpacedPoints(Math.round(c.getLength() * 3))
+    const through = dots(south_).filter((v) => v.x < -0.95), ways = [via(dots(roads[2]), through, dots(roads[0]).slice(1)), roads[1]]
+    const local = [['#d8573c', 0, 0.1], ['#ffffff', 0, 0.42], ['#8fb0c4', 0, 0.75], ['#3b7ea1', 1, 0.2], ['#e9b23b', 1, 0.7]].map(([c, r, o]) => ({ g: kit.car(root, c as string), road: ways[r as number], lap: ways[r as number].getLength() * 3.4, off: o as number }))
     const ferry = vehicles.carFerry(kit, kit.live(root), 'norled', 1.1)
-    const lane = new T.CatmullRomCurve3([[1.2, -4], [0.3, -5.6], [-0.9, -6.6], [-1.9, -7.6], [-2.3, -8.35]].map(([x, z]) => new T.Vector3(x, 0, z))) // Kinsarvik, Utne, Kvanndal
+    const lane = new T.CatmullRomCurve3([[1.42, -4], [0.3, -5.6], [-0.9, -6.7], [-1.9, -7.7], [-2.35, -8.3]].map(([x, z]) => new T.Vector3(x, 0, z))) // Kinsarvik, Utne, Kvanndal
+    for (const [x, z, turn] of [[1.92, -3.24, 0.6], [-2.78, -8.9, 0.64]]) kit.box(root, '#8d8f92', 0.42, 0.2, 0.55, x, 0.06, z).rotation.y = turn
     every((t) => {
       // There and back again, on the right-hand side, fading in and out at the ends of the road.
-      local.forEach(({ g, road, lap, off }) => { const c = ((t / lap + off) % 1) * 2, k = c < 1 ? c : 2 - c, dir = c < 1 ? 1 : -1, v = road.getPointAt(k), d = road.getTangentAt(k).multiplyScalar(dir); g.position.set(v.x - d.z * 0.055, G + 0.03, v.z + d.x * 0.055); g.rotation.y = Math.atan2(-d.z, d.x); size(g, 0.72 * Math.min(1, k * 40, (1 - k) * 40)) })
-      const c = (t / 50) % 2, k = ramp(c < 1 ? c : 2 - c, 0.06, 0.94), d = lane.getTangentAt(k).multiplyScalar(c < 1 ? 1 : -1); lane.getPointAt(k, ferry.position); ferry.position.y = 0.015 * Math.sin(t * 2); ferry.rotation.y = Math.atan2(-d.z, d.x)
+      local.forEach(({ g, road, lap, off }) => { const c = ((t / lap + off) % 1) * 2, k = c < 1 ? c : 2 - c, dir = c < 1 ? 1 : -1, v = road.getPointAt(k), d = road.getTangentAt(k).multiplyScalar(dir); g.position.set(v.x - d.z * 0.075, G + 0.03, v.z + d.x * 0.075); g.rotation.y = Math.atan2(-d.z, d.x); size(g, 0.52 * Math.min(1, k * 60, (1 - k) * 60)) })
+      // The ferry has a bow at both ends and never turns.
+      const c = (t / 50) % 2, k = ramp(c < 1 ? c : 2 - c, 0.06, 0.94), d = lane.getTangentAt(k); lane.getPointAt(k, ferry.position); ferry.position.y = 0.015 * Math.sin(t * 2); ferry.rotation.y = Math.atan2(-d.z, d.x)
     })
 
     // ---------- air ----------
     const clouds = [[-10, 6.6, -11, 1.1], [7, 7.4, -14, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), gulls = [0, 1].map((i) => kit.gull(root, 0, 3, 0, 1.2 + i * 0.1))
-    for (const [x, z] of [[1.7, 2.4], [-3.5, -4.55], [0.75, 8.35], [-0.65, 12.65], [-11.45, -5.2], [-8.9, 11.6], [4.7, -13.6]]) kit.lamp(root, x, z, G)
+    for (const [x, z] of [[1.7, 2.4], [-4, -4.6], [0.75, 8.35], [-0.65, 12.65], [-11.45, -5.2], [-9, 11.45], [4.7, -13.6]]) kit.lamp(root, x, z, G)
     every((t, dt) => {
       clouds.forEach((c, i) => (c.position.x = [-9, 7][i] + 1.5 * Math.sin(t * 0.05 + i * 2)))
       gulls.forEach((g, i) => { const a = t * 0.3 + i * 2.6, r = 2.4 + i * 0.7; g.position.set(0.4 + Math.cos(a) * r, 2.6 + i * 0.5 + 0.2 * Math.sin(t), -7 + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2; g.flap(t * 6 + i) })

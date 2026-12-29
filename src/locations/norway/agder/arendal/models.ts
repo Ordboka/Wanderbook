@@ -35,6 +35,11 @@ export function skerry(kit: Kit, p: T.Object3D, x: number, z: number, r: number,
   kit.area(p, '#c9ae9c', ringOf(1, 0), { y: -0.02, h: h * 0.6 }); kit.area(p, granite, ringOf(0.84, 0), { h })
   if (green) kit.area(p, '#9cc777', ringOf(green, 3), { h: h + 0.015 })
 }
+/** A house as small as they are here. `kit.house` has eaves for a bigger one, so it is built at double size. */
+export function cottage(kit: Kit, p: T.Object3D, color: string, x: number, z: number, look: { w: number; d: number; h: number; roof?: string; turn?: number; y?: number; floors?: number; chimney?: boolean; door?: boolean }) {
+  const g = kit.house(p, color, x, z, { ...look, w: look.w * 2, d: look.d * 2, h: look.h * 2 }); g.scale.setScalar(0.5)
+  return g
+}
 /** A lighthouse on its rock, `h` high. Returns the lamp room's height. */
 export function lighthouse(kit: Kit, p: T.Object3D, h: number, r = 0.11) {
   kit.lathe(p, white, [[r * 1.25, 0], [r, h * 0.12], [r * 0.72, h], [0, h]], 0, 0, 0, 14)
@@ -45,7 +50,7 @@ export function lighthouse(kit: Kit, p: T.Object3D, h: number, r = 0.11) {
 /** One word in a bubble with a tail. Faces +z. */
 export function bubble(kit: Kit, p: T.Object3D, color: Paint, text = '', size = 0.3, ink = '#2b2430') {
   const g = kit.live(p)
-  kit.ball(g, color, size * 0.62, 0, size * 0.75, 0, size * 0.45, size * 0.13); const c = kit.cone(g, color, size * 0.13, size * 0.35, 0, 0.02, 0, 8); c.rotation.x = Math.PI; c.position.y = size * 0.42
+  kit.ball(g, color, size * Math.max(0.62, 0.26 * (0.7 + text.length * 0.5)), 0, size * 0.75, 0, size * 0.45, size * 0.13); const c = kit.cone(g, color, size * 0.13, size * 0.35, 0, 0.02, 0, 8); c.rotation.x = Math.PI; c.position.y = size * 0.42
   if (text) kit.sign(g, text, size * 0.42, 0, size * 0.75, size * 0.135, { bg: typeof color === 'string' ? color : '#ffffff', ink })
   else for (const k of [-1, 0, 1]) kit.box(g, '#ffffff', size * (0.6 - Math.abs(k) * 0.12), size * 0.06, size * 0.02, 0, size * (0.72 + k * 0.17), size * (0.125 - Math.abs(k) * 0.02))
   return g

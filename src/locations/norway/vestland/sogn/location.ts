@@ -202,7 +202,7 @@ The style is called Swiss, with carved balconies and big verandas. It was the fa
 
 Somewhere in the house is an ordinary chair with a story underneath. Have a look on the lawn.`,
       source: 'https://no.wikipedia.org/wiki/Kviknes_Hotel',
-      at: [-12.5, -7, 1.9], size: [2.2, 1],
+      at: [-12.2, -7.05, 1.9], size: [2.2, 1],
     },
   },
   topics: {
