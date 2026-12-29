@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { describe, expect, test, vi } from 'vitest'
-import { places } from '@/core/registry'
 import type { Sound } from '@/engine/sound'
 import { World } from '@/engine/world'
 
@@ -43,19 +42,4 @@ describe('something in the way of a show', () => {
     s.play('log'); run(2)
     expect(s.goal).toMatchObject({ yaw: 0, pitch: 30 })
   })
-})
-
-test('the log boat on Bygdøy can be seen from every side, however low the camera was', async () => {
-  vi.stubGlobal('document', undefined) // signs are drawn on a canvas, if there is one
-  const place = places.get('norway/oslo/bygdoy')!, world = new World(place.info, await place.scene(), [], silence), { s } = stage([])
-  s.world = world
-  world.root.updateMatrixWorld(true)
-  Object.assign(s.home, { yaw: 62, pitch: 40, dist: 42 })
-  for (let yaw = 0; yaw < 360; yaw += 45) {
-    const { show, target } = world.shows.get('logboat')!
-    Object.assign(s.goal, { yaw, pitch: 8 })
-    s.visit = { spot: (v: T.Vector3) => target.localToWorld(v.set(0, 0.6, 0.1)), closer: show.focus }
-    expect(s.clear({ show, target, t: 0 }).seen, `from ${yaw}`).toBeGreaterThan(0.75)
-  }
-  world.dispose()
 })

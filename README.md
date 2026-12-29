@@ -6,6 +6,7 @@ Small 3D dioramas of real places, each hiding a few secrets about what makes it 
 npm install
 npm run dev        # http://localhost:5173
 npm run check      # types + tests
+npm run test:place norway/oslo   # only the tests of one place
 npm run build      # static site in dist/
 ```
 
