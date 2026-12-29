@@ -44,7 +44,7 @@ export default defineScene(place, {
     kit.disk(root, '#a9543f', 0.035, 0.62, e.x - 0.28, e.y, e.z - 0.52, 0.024, 10); for (let i = 0; i < 4; i++) home(kit, root, 'falu', e.x - 0.41 + i * 0.275, e.z + 0.42, { y: e.y, w: 0.16, d: 0.2, h: 0.12, i, chimney: true })
     const towns = [[59.37, 16.5, 1.7], [58.76, 16.97, 1.3], [59.0, 16.21, 0.9], [59.37, 17.02, 0.8], [58.68, 17.07, 0.6]].map(([a, b, r]) => [...land.at(a, b), r])
     for (const h of land.homes) {
-      if (hides(h.x, h.z) || h.i % 8 === 6 || Math.hypot(h.x - 4.9, h.z + 2.1) < 0.15) continue
+      if (hides(h.x, h.z) || h.i % 8 === 6 || [[4.9, -2.1], [6.9, -8.7]].some(([x, z]) => Math.hypot(h.x - x, h.z - z) < 0.15)) continue // one stood on the rails, one in the castle
       const y = h.y - 0.02, d = land.clear(h.x, h.z) < 0.4 ? 0.22 : 0.34
       if (towns.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r)) home(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, w: 0.26, d, h: 0.25, floors: 2, wall: ['#e3bd84', '#efe2c4', '#d9a06c', '#c9705a', '#dcc79a', '#e2c9b4'][h.i % 6] })
       else home(kit, root, h.i % 5 === 3 ? 'ochre' : h.i % 7 === 2 ? 'shed' : 'falu', h.x, h.z, { y, d, turn: h.turn, i: h.i })
