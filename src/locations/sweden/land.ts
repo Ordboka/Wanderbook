@@ -209,6 +209,10 @@ export interface Dress {
   sea?: [deep: string, light: string]
   lake?: [deep: string, light: string]
   river?: [deep: string, light: string]
+  /** In winter: what lakes and rivers are made of instead of water. */
+  ice?: Paint
+  /** The ground next door, if it is not summer. */
+  pale?: string[]
   road?: string
   soil?: string
   rock?: string
@@ -220,11 +224,11 @@ export interface Dress {
 export interface Line { way: Way; /** The top of the rails or the road. */ y(d: number): number }
 
 /** Lays the land on the island: ground, border, lakes, rivers, roads and rails. Returns the lines that things can drive on, by name. */
-export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2d7ea8', '#79c7d6'], lake = ['#23699a', '#7fc4d8'], river = ['#2f7fae', '#8fd0de'], road = '#6f6e72', soil = '#8a6b4c', rock = '#77706c', step = 0.2, abroad = [] }: Dress) {
+export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2d7ea8', '#79c7d6'], lake = ['#23699a', '#7fc4d8'], river = ['#2f7fae', '#8fd0de'], road = '#6f6e72', soil = '#8a6b4c', rock = '#77706c', step = 0.2, abroad = [], ice, pale = PALE }: Dress) {
   const { own, inside } = land
-  land.cover(land.build(kit, root, (m, steep, wobble, x, z) => (own(x, z) ? tint(m, steep, wobble, x, z) : m > 1100 ? '#d3d9d6' : pick(x, z, wobble, PALE)), step).geometry)
+  land.cover(land.build(kit, root, (m, steep, wobble, x, z) => (own(x, z) ? tint(m, steep, wobble, x, z) : m > 1100 ? '#d3d9d6' : pick(x, z, wobble, pale)), step).geometry)
   land.draw(kit, root)
-  const blue = kit.water(...lake), flow = kit.water(...river), rimmed = clipRim(land)
+  const blue = ice ?? kit.water(...lake), flow = ice ?? kit.water(...river), rimmed = clipRim(land)
   for (const { ring, y } of land.lakes) {
     const s = area2(ring) > 0 ? 1 : -1, wide = rimmed(ring.map(([x, z], i): P2 => { const [a, b] = [ring.at(i - 1)!, ring[(i + 1) % ring.length]], dx = b[0] - a[0], dz = b[1] - a[1], d = Math.hypot(dx, dz) || 1; return [x + (s * dz * 0.09) / d, z - (s * dx * 0.09) / d] }))
     if (wide.length > 2) kit.area(root, blue, wide, { y: y - 0.02, h: 0.02, soft: false })
