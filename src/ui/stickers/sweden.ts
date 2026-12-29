@@ -1,7 +1,5 @@
 import { times } from '../patterns'
-import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, SNOW, c, down, fir, l, p, r, sticker, waves } from './kit'
-import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, c, down, fir, l, move, p, r, sticker, twice } from './kit'
-import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, SEA, c, down, fir, l, p, r, sticker } from './kit'
+import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, SEA, SNOW, c, down, fir, l, move, p, r, sticker, twice, waves } from './kit'
 
 const FALU = '#9b3a2c'
 export const sweden: Record<string, () => string> = {
