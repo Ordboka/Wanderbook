@@ -15,7 +15,7 @@ writeFileSync(`${dir}/location.ts`, `import { defineLocation } from '@/core/type
 
 export default defineLocation({
   name: ${JSON.stringify(name)},
-  kind: '${kind}',${depth === 1 ? "\n  within: 'europe', // which map it is on\n  coords: [60, 15], // TODO where its landmark stands there" : ''}
+  kind: '${kind}',${depth === 1 ? "\n  code: 'XX', // TODO its ISO code: src/core/countries.json has what it calls itself\n  within: 'europe', // which map it is on\n  coords: [60, 15], // TODO where its landmark stands there" : ''}
   tagline: 'One line that makes people want to look around.',
   ${depth === 2 ? '// TODO the real position: the country map puts the landmark there.\n  coords: [60, 10],' : depth > 2 ? "// TODO where the landmark stands on the parent's diorama: [x, z, ground height].\n  pin: [0, 0, 0.3]," : ''}
   secrets: {

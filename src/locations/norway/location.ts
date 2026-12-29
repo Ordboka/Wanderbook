@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Norway',
   kind: 'country',
   within: 'europe',
-  endonym: 'Norge',
+  code: 'NO',
   tagline: 'Long, steep and mostly outdoors. Pick a county, or poke at the scenery.',
   coords: [64.5, 14],
   secrets: {

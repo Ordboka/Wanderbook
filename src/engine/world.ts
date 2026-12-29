@@ -73,6 +73,8 @@ export interface World3D<K extends string = string> {
   every(f: (t: number, dt: number) => void): void
   /** Teach this map where real coordinates are, so places inside it only need `coords`. */
   locate(f: (lat: number, lon: number) => T.Vector3): void
+  /** Which country this ground is in, by its ISO code. Pointing at it shows the name in the language of the visitor. */
+  country(f: (x: number, z: number) => string | undefined): void
   /** A sign for something that has no page yet. What it looks like is in ui/continents.ts. */
   label(id: string, at: T.Vector3): void
   /** This map also shows some of the places next door: ground that is not our `own`. Tapping it goes there. Needs `locate`, or `outskirts` for a neighbourhood. */
@@ -102,6 +104,8 @@ export class World {
   readonly labels: { id: string; at: T.Vector3 }[] = []
   /** The places next door, as far as they can be seen from here. */
   readonly neighbours: (Child & { spots: T.Vector3[] })[] = []
+  /** Which country this is, on a map with more than one. */
+  country: (x: number, z: number) => string | undefined = () => undefined
   /** Which neighbour's ground this is. */
   whose: (x: number, z: number) => string | undefined = () => undefined
   readonly shows = new Map<string, { show: Show; target: T.Object3D }>()
@@ -151,6 +155,7 @@ export class World {
       },
       every: (f) => this.frames.push(f),
       locate: (f) => (this.find = f),
+      country: (f) => (this.country = f),
       label: (id, at) => this.labels.push({ id, at }),
       beyond: (g) => (ground = g),
     })

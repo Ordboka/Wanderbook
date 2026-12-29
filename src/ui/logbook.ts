@@ -1,7 +1,9 @@
 import { MOST_BOOKMARKS, bookmarks, parties, photos, type Progress } from '@/core/progress'
 import { address, family, lookup, moved, overview, trail, world, type Place } from '@/core/registry'
 import type { SecretInfo, SightInfo } from '@/core/types'
+import { ownName } from '@/core/language'
 import { Book, narrow, type Shut } from './book'
+import { calledBoth } from './called'
 import { continents } from './continents'
 import cover from './cover.svg?url'
 import { dress } from './designs'
@@ -141,7 +143,7 @@ export class Logbook {
     const kept = [...bookmarks.all()].map((key) => ({ key, at: find(key) })).filter(({ at }) => at >= 0)
     const ribbon = ({ key, at }: { key?: string; at: number }) => {
       const s = spreads[at], name = key ? this.name(s) : 'Contents'
-      const lines = twoLines(name), el = h('div.ribbon', { 'data-here': this.at === at, 'data-long': lines.some((l) => l.length > 12) },
+      const lines = twoLines(s.place && !s.id ? ownName(s.place.info).text : name), el = h('div.ribbon', { 'data-here': this.at === at, 'data-long': lines.some((l) => l.length > 12) },
         h('button.to', { title: name, 'aria-label': name, 'aria-current': this.at === at ? 'page' : undefined, onclick: () => { if (!key) this.chosen = spreads[this.at].place ?? this.chosen; this.show(at) } }, h('span', {}, ...lines.map((l) => h('i', {}, l)))),
         key && h('button.out', { title: 'Remove bookmark', 'aria-label': `Remove the bookmark for ${name}`, onclick: () => {
           bookmarks.toggle(key)
@@ -249,7 +251,7 @@ export class Logbook {
     const right = h('div.part')
     const choose = (place: Place) => {
       const rows = (p: Place, deep: number): HTMLElement[] => [this.line(p, deep), ...(overview(p) || p.info.kind === 'country' ? [] : p.children.flatMap((c) => rows(c, deep + 1)))]
-      right.replaceChildren(h('header', {}, this.picture(place), h('div', {}, h('h3', {}, place.info.name), h('p', {}, place.info.tagline))), h('ul.lines', {}, ...rows(place, 0)))
+      right.replaceChildren(h('header', {}, this.picture(place), h('div', {}, h('h3', {}, calledBoth(place)), h('p', {}, place.info.tagline))), h('ul.lines', {}, ...rows(place, 0)))
       dress(right, place)
     }
     choose(mine)
@@ -264,7 +266,7 @@ export class Logbook {
         right.classList.remove('fresh')
         void right.offsetWidth // so that it starts again
         right.classList.add('fresh')
-      } }, ring(share(this.progress, p)), h('span', {}, p.info.name), h('i.leader'), h('small', {}, String(number(chapter(p), 0))))
+      } }, ring(share(this.progress, p)), calledBoth(p), h('i.leader'), h('small', {}, String(number(chapter(p), 0))))
       return h('li', { 'data-deep': overview(p) || p.info.kind === 'country' ? '0' : '1' }, button)
     }))
     return [
@@ -273,7 +275,7 @@ export class Logbook {
     ]
   }
   private line(place: Place, deep: number) {
-    return h('li', { 'data-deep': String(deep) }, h('button', { onclick: () => this.show(chapter(place)) }, h('span', {}, place.info.name), h('i.leader'), h('span.stand', {}, ...standing(this.progress, place)), h('small', {}, String(number(chapter(place), 0)))))
+    return h('li', { 'data-deep': String(deep) }, h('button', { onclick: () => this.show(chapter(place)) }, calledBoth(place), h('i.leader'), h('span.stand', {}, ...standing(this.progress, place)), h('small', {}, String(number(chapter(place), 0)))))
   }
   private picture(place: Place) {
     const el = h('div.shield', { 'aria-hidden': 'true' }, place.arms && h('img', { src: place.arms, alt: '' }))
@@ -284,11 +286,11 @@ export class Logbook {
   private place(place: Place) {
     const { sights, secrets } = score(this.progress, place), up = (overview(place) ? trail(place) : address(place)).slice(0, -1)
     const things = (kind: 'sight' | 'secret') => h('ol.stamps', {}, ...spreads.map((s, at) => [s, at] as const).filter(([s]) => s.place === place && s.kind === kind).map(([s, at]) => this.small(s, at)))
-    const above = up.length > 0 && h('nav', { 'aria-label': 'Where this is' }, ...up.flatMap((p, i) => [i > 0 && ' › ', h('button', { onclick: () => this.show(chapter(p)) }, p.info.name)]).filter((x) => !!x))
+    const above = up.length > 0 && h('nav', { 'aria-label': 'Where this is' }, ...up.flatMap((p, i) => [i > 0 && ' › ', h('button', { onclick: () => this.show(chapter(p)) }, calledBoth(p))]).filter((x) => !!x))
     return [
       this.page(0, place, 'opening', false,
         h('header', {}, place.arms && this.picture(place),
-          h('div', {}, above, h('h3', { tabindex: '-1' }, place.info.name), h('p', {}, place.info.tagline),
+          h('div', {}, above, h('h3', { tabindex: '-1' }, calledBoth(place)), h('p', {}, place.info.tagline),
             !overview(place) && complete(this.progress, place) ? h('button.more', { onclick: () => this.close(() => this.party(place)) }, 'Watch the celebration') : h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go there')),
           !overview(place) && complete(this.progress, place) && h('span.done', {}, 'Complete')),
         ...(sights.total ? [this.heading('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`), things('sight')] : [])),
@@ -304,7 +306,7 @@ export class Logbook {
     const ready = children.filter((p) => complete(this.progress, p)).length
     return [
       h('h4', {}, info.kind === 'world' ? 'Continents' : 'Countries', h('small', {}, `${ready} of ${children.length} complete. More to come.`)),
-      h('ol.maps', {}, ...children.map((p) => h('li', {}, h('button', { onclick: () => this.show(chapter(p)) }, this.picture(p), h('b', {}, p.info.name), h('small', {}, ...standing(this.progress, p)))))),
+      h('ol.maps', {}, ...children.map((p) => h('li', {}, h('button', { onclick: () => this.show(chapter(p)) }, this.picture(p), h('b', {}, calledBoth(p)), h('small', {}, ...standing(this.progress, p)))))),
     ]
   }
   private heading(kind: Kind, name: string, text: string) {
@@ -326,7 +328,7 @@ export class Logbook {
   /** One sight or secret: the picture on the left, what there is to know on the right. */
   private thing(s: Spread) {
     const place = s.place!, info = this.info(s), found = this.found(s), sight = s.kind === 'sight', one = narrow()
-    const back = h('button', { onclick: () => this.show(chapter(place), one && !sight ? 1 : 0) }, `‹ ${place.info.name}`)
+    const back = h('button', { onclick: () => this.show(chapter(place), one && !sight ? 1 : 0) }, '‹ ', calledBoth(place))
     const title = (name: string) => h('h3', { tabindex: '-1' }, name)
     const when = found && this.progress.when(place.path, s.id!)!.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     const big = h('div.big', {}, this.stamp(s), h('p.when', {}, when ? `${sight ? 'Seen' : 'Found'} ${when}` : sight ? 'Not seen yet' : 'Not found yet'))

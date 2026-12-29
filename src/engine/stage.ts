@@ -1,5 +1,6 @@
 // The screen side of things: renderer, light, sky, camera, taps, labels and photos.
 import * as T from 'three'
+import { countryName, ownName } from '@/core/language'
 import type { SceneDef } from '@/core/types'
 import { arrange, offset, type Box } from './labels'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
@@ -60,6 +61,9 @@ export class Stage {
   /** The radius of the world, if this is a globe. Then the camera only goes around it, and zooming never leaves the middle. */
   private globe = 0
   private closest = 10
+  /** The name of the country under the mouse, in the language of the visitor. */
+  private tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true })
+  private tipUntil = 0
   /** Names that lead nowhere (yet). */
   private stills: { el: HTMLElement; at: T.Vector3 }[] = []
 
@@ -151,13 +155,21 @@ export class Stage {
     this.goal = { ...this.home, target: this.home.target.clone() }
     this.eye = { ...this.home, dist: this.home.dist * (calm.matches ? 1 : 1.35), yaw: this.home.yaw - (calm.matches ? 0 : globe ? 80 : 25), target: this.home.target.clone() }
     this.reading = null
-    this.labels.replaceChildren()
+    this.labels.replaceChildren(this.tip)
+    this.tell()
     this.tags = world.doors.map((d) => {
       const el = document.createElement('button')
       el.className = 'tag'
       el.dataset.country = d.path.split('/')[0] // every country can have signs of its own
       el.innerHTML = '<i class="ring"></i><b><span></span></b>'
-      el.querySelector('span')!.textContent = d.info.name
+      const { text, lang } = ownName(d.info), name = el.querySelector('span')!
+      name.textContent = text
+      if (lang) name.lang = lang
+      if (d.info.code) {
+        el.setAttribute('aria-label', d.info.name)
+        el.onpointermove = (e) => { if (e.pointerType === 'mouse') this.tell(d.info.name, e.clientX, e.clientY) }
+        el.onpointerleave = () => this.tell()
+      }
       const own = this.on.sign(d.path)
       if (own) { el.classList.add('own'); el.setAttribute('aria-label', d.info.name); el.querySelector('b')!.innerHTML = own }
       const src = this.on.arms(d.path)
@@ -189,7 +201,7 @@ export class Stage {
     for (const n of world.neighbours) {
       const el = document.createElement('button')
       el.className = 'way'
-      el.textContent = n.info.name
+      el.textContent = ownName(n.info).text
       el.setAttribute('aria-label', `Go to ${n.info.name}`)
       el.onclick = () => this.on.door(n.path)
       this.labels.append(el)
@@ -317,15 +329,17 @@ export class Stage {
       c.setPointerCapture(e.pointerId)
       if (!held.size) moved = 0
       held.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      this.tell()
       if (held.size === 2) { spread = gap(); moved = 99 }
     })
     c.addEventListener('pointermove', (e) => {
       const was = held.get(e.pointerId)
       if (!was) {
         if (e.pointerType !== 'mouse') return
-        const { door, sight, next } = this.hit(e.clientX, e.clientY, true) ?? {}
+        const { door, sight, next, country } = this.hit(e.clientX, e.clientY, true) ?? {}, home = door ? this.world!.doors.find((d) => d.path === door)?.info : undefined
         c.style.cursor = door || sight || next ? 'pointer' : 'grab'
         this.pointOut(next)
+        this.tell(home?.code ? home.name : country && countryName(country), e.clientX, e.clientY)
         return
       }
       const dx = e.clientX - was.x, dy = e.clientY - was.y
@@ -339,16 +353,25 @@ export class Stage {
     })
     const up = (e: PointerEvent) => {
       const was = held.delete(e.pointerId)
-      if (was && e.type === 'pointerup' && moved < 7 && !held.size) this.tap(e.clientX, e.clientY)
+      if (was && e.type === 'pointerup' && moved < 7 && !held.size) this.tap(e.clientX, e.clientY, e.pointerType !== 'mouse')
     }
     c.addEventListener('pointerup', up)
-    c.addEventListener('pointerleave', () => this.pointOut())
+    c.addEventListener('pointerleave', () => { this.pointOut(); if (!this.tipUntil) this.tell() })
     c.addEventListener('pointercancel', up)
     c.addEventListener('contextmenu', (e) => e.preventDefault())
     c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(T.MathUtils.clamp(e.deltaY, -120, 120) * 0.0014), e.clientX, e.clientY) }, { passive: false })
   }
   /** The mouse is over the land of a neighbour: its sign lights up. */
   private pointOut(path?: string) { for (const { el, next } of this.tags) if (next) el.classList.toggle('lit', next === path) }
+  /** Shows a name just above a spot on the screen, or none. A finger does not stay there, so after a tap it goes away by itself. */
+  private tell(name?: string, x = 0, y = 0, seconds = 0) {
+    this.tip.hidden = !name
+    this.tipUntil = name && seconds ? performance.now() + seconds * 1000 : 0
+    if (!name) return
+    this.tip.textContent = name
+    const half = this.tip.offsetWidth / 2 + 6, low = y < 60
+    this.tip.style.transform = `translate(${whole(T.MathUtils.clamp(x, half, Math.max(half, this.canvas.clientWidth - half)))}px,${whole(low ? y + 26 : y - 14)}px) translate(-50%,${low ? 0 : -100}%)`
+  }
   private turn(dx: number, dy: number) {
     const k = this.globe ? Math.min(1, (this.goal.dist - this.globe) / (this.home.dist - this.globe)) : 1 // from close by the same drag covers less of the world
     this.goal.yaw -= dx * 0.3 * k
@@ -401,11 +424,11 @@ export class Stage {
   }
 
   /** What is under the finger? Fingers are fat, so look around it too, unless `exact`. */
-  hit(x: number, y: number, exact = false): { door?: string; secret?: string; sight?: string; next?: string } | null {
+  hit(x: number, y: number, exact = false): { door?: string; secret?: string; sight?: string; next?: string; country?: string } | null {
     if (!this.world) return null
     const points: [number, number][] = [[0, 0]]
     if (!exact) for (const r of [8, 16]) for (let i = 0; i < 8; i++) points.push([Math.cos((i * TAU) / 8) * r, Math.sin((i * TAU) / 8) * r])
-    let sight: string | undefined, next: string | undefined
+    let sight: string | undefined, next: string | undefined, country: string | undefined
     for (const [u, v] of points) {
       this.point(x + u, y + v)
       const first = this.ray.intersectObject(this.world.root, true).find((h) => shown(h.object) && !(h.object instanceof T.Sprite) && h.object !== this.world!.sparks.mesh && !h.object.userData.ghost)
@@ -416,17 +439,18 @@ export class Stage {
       // Scenery is baked together, so a sight is an area: did the finger land inside it?
       if (first && u === 0 && v === 0) sight ??= this.world.sights.find((s) => !s.on && Math.abs(first.point.x - s.at.x) < s.size[0] / 2 && Math.abs(first.point.z - s.at.z) < s.size[1] / 2)?.id
       // During a show a tap on the land next door is more likely a miss.
-      if (first && u === 0 && v === 0 && !this.visit) next = this.world.whose(first.point.x, first.point.z)
+      if (first && u === 0 && v === 0 && !this.visit) { next = this.world.whose(first.point.x, first.point.z); country = this.world.country(first.point.x, first.point.z) }
     }
-    return sight ? { sight } : next ? { next } : null
+    return sight ? { sight } : next || country ? { next, country } : null
   }
-  private tap(x: number, y: number) {
+  private tap(x: number, y: number, finger = false) {
     if (this.partyOver) return
     const o = this.hit(x, y)
     if (!o || this.dive) return
     if (o.door ?? o.next) return this.on.door((o.door ?? o.next)!)
     if (o.secret) return this.play(o.secret)
-    this.study(o.sight!)
+    if (o.sight) return this.study(o.sight)
+    if (finger && o.country) this.tell(countryName(o.country), x, y, 2.5)
   }
   private look(spot: (v: T.Vector3) => void, closer: number, on: () => boolean, plan?: Plan) {
     if (closer < 1) closer *= this.nearer
@@ -551,6 +575,7 @@ export class Stage {
 
   /** Keep the labels by their doors, and out of each other's way. A name that fits nowhere is left out until you zoom in; its ring stays. */
   private place() {
+    if (this.tipUntil && performance.now() > this.tipUntil) this.tell()
     const { clientWidth: w, clientHeight: h } = this.canvas, onScreen = (at: T.Vector3, on?: T.Object3D) => {
       spotV.copy(at)
       if (on) on.localToWorld(spotV)

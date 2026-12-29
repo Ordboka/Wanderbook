@@ -1,6 +1,7 @@
 import { parties, type Progress } from '@/core/progress'
 import { address, family, overview, trail, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
+import { called } from './called'
 import { dress } from './designs'
 import { h } from './dom'
 import { country, postmark } from './postmark'
@@ -94,8 +95,8 @@ export class Hud {
     document.body.dataset.signs = address(place)[0]?.path === 'norway' ? 'road' : trail(place).findLast(overview)!.path
     const path = trail(place)
     this.card.replaceChildren(...[
-      h('div.plate', {}, path.length > 1 && h('nav.trail', { 'aria-label': 'Where you are' }, ...path.slice(0, -1).flatMap((p) => [h('button', { onclick: () => this.act.go(p.path) }, p.info.name), h('span', { 'aria-hidden': 'true' }, '›')])),
-        h(place.info.name.length > 12 ? 'h1.long' : 'h1', {}, place.arms && h('img.arms', { src: place.arms, alt: '' }), h('span', {}, place.info.name)),
+      h('div.plate', {}, path.length > 1 && h('nav.trail', { 'aria-label': 'Where you are' }, ...path.slice(0, -1).flatMap((p) => [h('button', { onclick: () => this.act.go(p.path) }, called(p)), h('span', { 'aria-hidden': 'true' }, '›')])),
+        h(place.info.name.length > 12 ? 'h1.long' : 'h1', {}, place.arms && h('img.arms', { src: place.arms, alt: '' }), called(place)),
         h('p', {}, place.info.tagline)),
       !overview(place) && h('div.plate.score'),
       // Folded on small screens, where the list would cover the map.
@@ -137,7 +138,7 @@ export class Hud {
   private row(place: Place) {
     const { sights, secrets } = score(this.progress, place, true), found = sights.found + secrets.found, total = sights.total + secrets.total
     const words = `${sights.found} of ${sights.total} sights, ${secrets.found} of ${secrets.total} secrets`
-    return h('button', { title: words, onclick: () => this.act.go(place.path) }, ring(share(this.progress, place)), h('span', {}, place.info.name), h('small', {}, `${found}/${total}`))
+    return h('button', { title: words, onclick: () => this.act.go(place.path) }, ring(share(this.progress, place)), called(place), h('small', {}, `${found}/${total}`))
   }
 
   /** Called every frame, so it only touches the page when the needle has moved. */
@@ -158,7 +159,7 @@ export class Hud {
 
   /** Cards stay until the visitor closes them, or opens another. */
   private open(place: Place, kind: 'secret' | 'sight' | 'all', icon: string, when: Date, ...text: (Node | false | undefined)[]) {
-    const corner = h(`div.corner.${kind}`, {}, h('span.stamp', { 'data-country': country(place) }, icon, postmark(place, when)), h('div.address', { 'aria-hidden': 'true' }, ...address(place).reverse().map((p) => h('span', {}, p.info.name))))
+    const corner = h(`div.corner.${kind}`, {}, h('span.stamp', { 'data-country': country(place) }, icon, postmark(place, when)), h('div.address', { 'aria-hidden': 'true' }, ...address(place).reverse().map(called)))
     const letter = h('article.find', {}, h('div', {}, ...text))
     // The stamp is stuck to the letter, so it goes along when somebody scrolls.
     letter.addEventListener('scroll', () => { corner.style.transform = `translateY(${-letter.scrollTop}px)`; corner.style.opacity = String(Math.max(0, 1 - letter.scrollTop / 70)) }, { passive: true })

@@ -1,3 +1,4 @@
+import type { Country } from './language'
 import type { World3D } from '@/engine/world'
 import type { Outside } from '@/engine/surroundings'
 
@@ -50,8 +51,8 @@ export interface LocationInfo<K extends string = string> {
   kind: 'world' | 'continent' | 'country' | 'city' | 'area'
   /** For a country or a continent: the folder of the map it is on. Addresses and saved finds start at the country, so those folders do not lie inside each other. */
   within?: string
-  /** What a country calls itself. It is on the stamps. */
-  endonym?: string
+  /** Of a country: its ISO code. Signs, stamps and the logbook show what it calls itself (countries.json), and `name` when pointed at. */
+  code?: Country
   tagline: string
   /** Real position. The parent map uses it when it knows how (see `locate` in a scene). */
   coords?: [lat: number, lon: number]

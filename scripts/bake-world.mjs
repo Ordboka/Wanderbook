@@ -101,9 +101,20 @@ const list = [...near].filter(([name]) => name !== 'Norway').map(([name, rings])
 // Neighbours get different shades.
 for (const c of list) { const taken = list.filter((o) => o.shade !== undefined && [...o.corners].some((p) => c.corners.has(p))).map((o) => o.shade); c.shade = [0, 1, 2, 3, 4].find((n) => !taken.includes(n)) }
 
-// Names lie on the ground, as big as fits: [text, x, z, height, degrees anticlockwise, 1 if it is on the water], in kilometres. The smallest are for those who zoom in.
+// Names lie on the ground, as big as fits: [code, text, x, z, height, degrees anticlockwise, 1 if it is on the water], in kilometres. The smallest are for those who zoom in.
+// They are what the countries call themselves (src/core/countries.json).
 const RIM = 2560, MOST = 175, LEAST = 11.5
-const FULL = { 'Bosnia and Herz.': 'Bosnia and\nHerzegovina', Macedonia: 'North\nMacedonia', 'Faeroe Is.': 'Faroe\nIslands', 'United Kingdom': 'United\nKingdom' }
+const OWN = JSON.parse(await readFile(new URL('../src/core/countries.json', import.meta.url)))
+/** Countries by the name they have in English, and those that Natural Earth shortens. */
+const CODES = { 'Bosnia and Herz.': 'BA', Macedonia: 'MK', 'Faeroe Is.': 'FO', Vatican: 'VA', Turkey: 'TR', Åland: 'AX', Armenia: 'AM', Azerbaijan: 'AZ', Egypt: 'EG', Greenland: 'GL', Iran: 'IR', Iraq: 'IQ', Israel: 'IL', Jordan: 'JO', Lebanon: 'LB', Palestine: 'PS' }, english = new Intl.DisplayNames(['en'], { type: 'region' })
+for (const code of Object.keys(OWN)) CODES[english.of(code)] ??= code
+/** In capitals, by the rules of the language: the Turkish i keeps its dot. The Georgian ones are too new for most fonts. */
+const capitals = (code) => Object.entries(OWN[code]).map(([lang, name]) => (lang === 'ka' ? name : name.toLocaleUpperCase(lang)))
+/** All the ways to write a name on one or more lines. Two names on one line have a dot between them. */
+function ways(code) {
+  const names = capitals(code), parts = names.length > 1 ? names : names[0].split(' '), dot = names.length > 1 ? ' · ' : ' '
+  return Array.from({ length: 2 ** (parts.length - 1) }, (_, k) => parts.reduce((text, part, i) => `${text}${(k >> (i - 1)) & 1 ? '\n' : dot}${part}`))
+}
 /** Too small to draw to scale, so they get a dot. */
 const DOTS = { Andorra: [42.55, 1.57], Monaco: [43.74, 7.42], Liechtenstein: [47.15, 9.55], 'San Marino': [43.94, 12.46], 'Vatican City': [41.9, 12.45], Malta: [35.9, 14.4] }
 /** Where its name goes, if just below would be half in the sea. */
@@ -114,15 +125,16 @@ const inside = (ring, x, z) => ring.reduce((odd, b, i) => { const a = ring.at(i 
 const taken = []
 const frame = ([hw, hh], x, z, h, turn, n = 7) => { const c = Math.cos(turn * rad), s = Math.sin(turn * rad), out = []; for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) { const u = (i / (n - 1) * 2 - 1) * hw * h, v = (j - 1) * hh * h; out.push([x + u * c + v * s, z - u * s + v * c]) } return out }
 const hits = ([x, z], t) => { const c = Math.cos(t.turn * rad), s = Math.sin(t.turn * rad), dx = x - t.x, dz = z - t.z; return Math.abs(dx * c - dz * s) < t.w && Math.abs(dx * s + dz * c) < t.h }
-const names = [], SEA = ['Malta', 'Isle of Man', 'Faroe Islands']
-const write = (text, x, z, h, turn) => { const [w, high] = room(text); taken.push({ x, z, turn, w: w * h + 3, h: high * h + 3 }); names.push([text.toUpperCase(), Math.round(x), Math.round(z), +h.toFixed(1), turn, ...(SEA.includes(text.replace('\n', ' ')) ? [1] : [])]) }
-const dots = Object.entries(DOTS).map(([name, [lat, lon]]) => { const [x, z] = project([lon, lat]).map(Math.round); taken.push({ x, z, turn: 0, w: 9, h: 9 }); const [dx, dz] = BESIDE[name] ?? [0, 16]; write(name, x + dx, z + dz, LEAST, 0); return [x, z] })
+const names = [], SEA = ['MT', 'IM', 'FO']
+const write = (code, text, x, z, h, turn) => { const [w, high] = room(text); taken.push({ x, z, turn, w: w * h + 3, h: high * h + 3 }); names.push([code, text, Math.round(x), Math.round(z), +h.toFixed(1), turn, ...(SEA.includes(code) ? [1] : [])]) }
+const dots = Object.entries(DOTS).map(([name, [lat, lon]]) => { const [x, z] = project([lon, lat]).map(Math.round); taken.push({ x, z, turn: 0, w: 9, h: 9 }); const [dx, dz] = BESIDE[name] ?? [0, 16]; write(CODES[name], ways(CODES[name])[0], x + dx, z + dz, LEAST, 0); return [x, z] })
 const size = (c) => Math.max(...c.rings.map((r) => Math.abs(area(pairs(r))))), pairs = (r) => Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]])
 for (const c of [...list].filter((c) => !DOTS[c.name] && c.name !== 'Vatican' && c.name !== 'Åland').sort((a, b) => size(a) - size(b))) {
   const ring = c.rings.map(pairs).sort((a, b) => Math.abs(area(b)) - Math.abs(area(a)))[0], xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1])
-  const [l, r, t, b] = [Math.max(-RIM, Math.min(...xs)), Math.min(RIM, Math.max(...xs)), Math.max(-RIM, Math.min(...zs)), Math.min(RIM, Math.max(...zs))], full = FULL[c.name] ?? c.name
+  const [l, r, t, b] = [Math.max(-RIM, Math.min(...xs)), Math.min(RIM, Math.max(...xs)), Math.max(-RIM, Math.min(...zs)), Math.min(RIM, Math.max(...zs))], code = CODES[c.name]
+  if (!OWN[code]) { if (EUROPE.includes(c.name)) throw new Error(`What does ${c.name} call itself?`); continue }
   let best = null
-  for (const text of new Set([full, full.replace('\n', ' '), full.replace(' ', '\n')])) for (let i = 1; i < 24; i++) for (let j = 1; j < 24; j++) {
+  for (const text of ways(code)) for (let i = 1; i < 24; i++) for (let j = 1; j < 24; j++) {
     const x = l + ((r - l) * i) / 24, z = t + ((b - t) * j) / 24
     if (Math.hypot(x, z) > RIM || !inside(ring, x, z)) continue
     for (let turn = -70; turn <= 70; turn += 10) {
@@ -134,7 +146,7 @@ for (const c of [...list].filter((c) => !DOTS[c.name] && c.name !== 'Vatican' &&
     }
   }
   if (!best) { if (c.ours && EUROPE.includes(c.name)) throw new Error(`No room for ${c.name}`); continue }
-  if (best.h * 0.8 < LEAST) { if (EUROPE.includes(c.name)) { console.log('small:', c.name); write(best.text, best.x, best.z, LEAST, 0) } continue }
-  write(best.text, best.x, best.z, best.h * 0.8, best.turn)
+  if (best.h * 0.8 < LEAST) { if (EUROPE.includes(c.name)) { console.log('small:', c.name); write(code, best.text, best.x, best.z, LEAST, 0) } continue }
+  write(code, best.text, best.x, best.z, best.h * 0.8, best.turn)
 }
-await save('europe/countries.json', { lat: LAT, lon: LON, names, dots, countries: list.map(({ name, rings, shade }) => ({ name, shade, ours: [...EUROPE, ...BETWEEN].includes(name), rings })) })
+await save('europe/countries.json', { lat: LAT, lon: LON, names, dots, countries: list.map(({ name, rings, shade }) => ({ name, code: CODES[name], shade, ours: [...EUROPE, ...BETWEEN].includes(name), rings })) })

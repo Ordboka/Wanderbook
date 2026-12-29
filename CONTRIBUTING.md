@@ -124,6 +124,8 @@ For a region where the mountains and fjords are the point, bake them instead of 
 
 `npm run new sweden "Sweden"` makes one on the map of Europe: `within: 'europe'` puts it there, and `coords` says where its `landmark.ts` stands. In `europe/scene.ts` its pale ground then has to make way for real ground in full colour, as Norway's does (`npm run terrain` bakes it). The country also gets a `flag.svg` for its sign. Without anything else the sign is a plain label in the colours of the continent; give it the look of the country's own road signs in `ui/style.css` (`[data-country='norway']` shows how). The names on the ground come from `npm run world`, which finds the biggest size that fits.
 
+Countries are written as they write themselves, on the map, on stamps and in the Wanderbook: `src/core/countries.json` has the names by ISO code, one for each official language, and `code` in `location.ts` points to it. `name` is still the English one, for sentences and for whoever points at the sign. The Wanderbook has both: “Norge (Norway)”. The hover names of countries without a page come from the browser, in the language that `src/core/language.ts` says. After a change in the list, run `npm run world`.
+
 For another continent, make a folder with `kind: 'continent'` and `within: 'world'`, and give it its colour in `world/scene.ts`. Its sign is already in `ui/continents.ts`. The world and the continents only show the way: no sights, no secrets and no show. Their page in the Wanderbook shows the places inside them.
 
 ### A county
