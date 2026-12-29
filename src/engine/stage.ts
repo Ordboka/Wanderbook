@@ -3,7 +3,7 @@ import * as T from 'three'
 import { countryName, ownName } from '@/core/language'
 import type { SceneDef } from '@/core/types'
 import { arrange, offset, type Box } from './labels'
-import { gesture, twist, type Finger } from './fingers'
+import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
 import type { Finale, Light } from './party'
@@ -15,6 +15,8 @@ const DAY = { sky: ['#4f9fd8', '#dff1f2'], sun: '#fff0d2', sunPower: 3.1, sky2: 
 const NIGHT = { sky: ['#0b1030', '#34406f'], sun: '#a9c0ff', sunPower: 1.25, sky2: '#7f93dd', ground: '#4b4468', fill: 1.75 }
 /** How near the camera may come: to the middle of the picture, and to whatever is under the finger. `FAR` is further than anything. */
 const CLOSEST = 3, TOUCH = 1.5, FAR = 260
+/** A second tap within this many milliseconds and pixels makes it a double tap. A finger wobbles more than a mouse before it means to drag. */
+const AGAIN = 300, NEARBY = 40, WOBBLE = { mouse: 7, touch: 12 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 export interface StageEvents {
@@ -73,6 +75,8 @@ export class Stage {
   private eye = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
   private nearer = 1
   private grip = 0
+  /** A tap that may still turn out to be the first half of a double tap. */
+  private waiting: { x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null
   private home = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
   /** A closer look at something, for as long as `on()` says. Then the camera goes back to `from`, unless the visitor zoomed or panned meanwhile.
    *  `plan` is what there is to see, until an angle is chosen from which nothing is in the way. */
@@ -132,6 +136,7 @@ export class Stage {
 
   show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0 }: Omit<SceneDef, 'build'> = {}) {
     this.globe = globe
+    this.unwait()
     this.clouds.visible = !globe // they float below an island. Here there is no below.
     this.north = north
     this.endParty()
@@ -323,73 +328,144 @@ export class Stage {
   }
 
   /** Drag to move, like any map. Drag with Ctrl, Shift or the right button to turn and tilt. Two fingers zoom, turn, tilt and move.
+   *  Tap twice to zoom in, and keep the second tap down to zoom by sliding. Tap with two fingers to zoom out.
    *  A globe has nowhere to move to, so there every drag turns it. */
   private controls() {
     const c = this.canvas, held = new Map<number, Finger>()
-    let moved = 0, spread = 0, angle = 0, twisted = false, two: ReturnType<typeof gesture>
-    const pair = () => { const [a, b] = [...held.values()]; return { a, b, gap: Math.hypot(a.x - b.x, a.y - b.y), angle: Math.atan2(b.y - a.y, b.x - a.x), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }
-    c.addEventListener('pointerdown', (e) => {
-      c.setPointerCapture(e.pointerId)
-      if (!held.size) { moved = 0; this.grab(e.clientX, e.clientY) }
+    let moved = 0, again = false, sliding = false
+    let spread = 0, angle = 0, least = 0, twisted = false, since = 0, stirred = 0, mid = { x: 0, y: 0 }, two: ReturnType<typeof gesture>
+    const pair = () => { const [a, b] = [...held.values()]; return { a, b, gap: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), angle: Math.atan2(b.y - a.y, b.x - a.x), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }
+    const begin = () => {
+      for (const f of held.values()) { f.x0 = f.x; f.y0 = f.y }
+      mid = pair();
+      ({ gap: spread, angle } = pair())
+      least = spread; moved = 99; twisted = again = false; two = undefined; stirred = 0; since = performance.now()
+      this.grab(mid.x, mid.y)
+    }
+    const down = (e: PointerEvent, label = false) => {
+      if (!held.size) {
+        const w = this.waiting
+        moved = 0; sliding = false
+        again = !label && !!w && Math.hypot(e.clientX - w.x, e.clientY - w.y) < NEARBY
+        this.unwait()
+        if (w && !again) this.tap(w.x, w.y, true)
+        this.grab(e.clientX, e.clientY)
+      }
       held.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY })
       this.tell()
-      if (held.size !== 2) return
-      for (const f of held.values()) { f.x0 = f.x; f.y0 = f.y }
-      const now = pair()
-      spread = now.gap; angle = now.angle; moved = 99; twisted = false; two = undefined
-      this.grab(now.x, now.y)
-    })
-    c.addEventListener('pointermove', (e) => {
+      if (held.size === 2) begin()
+      if (!label) c.setPointerCapture(e.pointerId)
+    }
+    const move = (e: PointerEvent) => {
       const f = held.get(e.pointerId)
-      if (!f) {
-        if (e.pointerType !== 'mouse') return
-        const { door, secret, sight, next, country } = (!this.partyOver && this.hit(e.clientX, e.clientY, true)) || {}, home = door ? this.world!.doors.find((d) => d.path === door)?.info : undefined
-        c.toggleAttribute('data-over', !!(door || secret || sight || next))
-        this.pointOut(next)
-        this.tell(home?.code ? home.name : country && countryName(country), e.clientX, e.clientY)
-        return
-      }
+      if (!f) return
       const dx = e.clientX - f.x, dy = e.clientY - f.y
       moved = Math.max(moved, Math.abs(dx) + Math.abs(dy))
-      if (moved < 7) return // still a tap. After this it catches up, so the spot stays under the mouse.
+      if (moved < wobble(e)) return // still a tap. After this it catches up, so the spot stays under the mouse.
+      c.setPointerCapture(e.pointerId) // it may have come down on a sign
       this.steer()
       if (held.size === 1) {
         const turn = e.ctrlKey || e.shiftKey || e.metaKey || (e.buttons & 2) > 0
         c.dataset.held = turn && !this.globe ? 'turn' : 'move'
-        if (turn) this.turn(dx, dy)
+        if (again) {
+          if (!sliding) this.halt()
+          sliding = true
+          this.follow(() => this.zoom(2 ** (-dy / 100), f.x0, f.y0))
+        } else if (turn) this.turn(dx, dy)
         else this.pan(f.x, f.y, e.clientX, e.clientY)
         f.x = e.clientX; f.y = e.clientY
         return
       }
-      const was = pair()
       f.x = e.clientX; f.y = e.clientY
       if (held.size > 2) return
       const now = pair()
-      two ??= this.globe ? 'move' : gesture(now.a, now.b)
-      if (two === 'tilt') this.turn(0, now.y - was.y)
-      if (two !== 'move') return
-      this.zoom(spread / Math.max(1, now.gap), now.x, now.y)
-      spread = Math.max(1, now.gap)
+      if (!two) {
+        if (Math.hypot(f.x - f.x0, f.y - f.y0) >= 3) stirred ||= performance.now()
+        two = this.globe ? 'move' : gesture(now.a, now.b, stirred ? performance.now() - stirred : 0)
+        if (!two) return
+        if (two === 'move') this.visit = null
+        this.halt()
+      }
+      // All of this at once, without easing: the map is held.
+      const was = mid
+      mid = now
+      if (two === 'tilt') return this.follow(() => this.spin(0, (now.y - was.y) * 0.4))
+      this.follow(() => this.zoom(spread / now.gap, was.x, was.y))
+      spread = now.gap
+      least = Math.min(least, spread)
       this.pan(was.x, was.y, now.x, now.y)
-      // Fingers that pinch always turn a little. Only a real twist counts.
+      this.aim()
       const by = twist(angle, now.angle)
-      if (this.globe || (!twisted && Math.abs(by) < 8)) return
-      if (twisted) this.spin(by, 0)
+      if (this.globe || (!twisted && Math.abs(by) < slip(least))) return
+      if (twisted) this.twirl(by, now.x, now.y)
       twisted = true
       angle = now.angle
-    })
-    const up = (e: PointerEvent) => {
-      const was = held.delete(e.pointerId)
-      if (!held.size) delete c.dataset.held
-      // The finger that stays goes on from where it is.
-      for (const f of held.values()) this.grab(f.x, f.y)
-      if (was && e.type === 'pointerup' && moved < 7 && !held.size) this.tap(e.clientX, e.clientY, e.pointerType !== 'mouse')
     }
-    c.addEventListener('pointerup', up)
+    const up = (e: PointerEvent, label = false) => {
+      const f = held.get(e.pointerId), lifted = e.type === 'pointerup'
+      if (!f) return
+      if (lifted && held.size === 2 && !two && performance.now() - since < AGAIN) this.zoom(2, mid.x, mid.y)
+      held.delete(e.pointerId)
+      if (!held.size) delete c.dataset.held
+      if (held.size === 2) begin()
+      // The finger that stays goes on from where it is.
+      else for (const f of held.values()) this.grab(f.x, f.y)
+      if (!lifted || label || held.size || moved >= wobble(e)) return
+      const { clientX: x, clientY: y } = e
+      if (e.pointerType === 'mouse') this.tap(x, y)
+      else if (again) this.zoom(0.5, x, y)
+      else this.waiting = { x, y, timer: setTimeout(() => { this.waiting = null; this.tap(x, y, true) }, AGAIN) }
+    }
+    c.addEventListener('pointerdown', (e) => down(e))
+    c.addEventListener('pointermove', (e) => {
+      if (held.has(e.pointerId)) return move(e)
+      if (e.pointerType !== 'mouse') return
+      const { door, secret, sight, next, country } = (!this.partyOver && this.hit(e.clientX, e.clientY, true)) || {}, home = door ? this.world!.doors.find((d) => d.path === door)?.info : undefined
+      c.toggleAttribute('data-over', !!(door || secret || sight || next))
+      this.pointOut(next)
+      this.tell(home?.code ? home.name : country && countryName(country), e.clientX, e.clientY)
+    })
+    c.addEventListener('pointerup', (e) => up(e))
+    c.addEventListener('pointercancel', (e) => up(e))
+    // Signs lie on top of the map, and on a phone there is hardly a way around them. A finger that comes down on one can still drag and pinch.
+    const l = this.labels
+    l.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') down(e, true); else if (!held.size) moved = 0 })
+    l.addEventListener('pointermove', move)
+    l.addEventListener('pointerup', (e) => up(e, true))
+    l.addEventListener('pointercancel', (e) => up(e, true))
+    l.addEventListener('click', (e) => { if (e.detail && moved >= WOBBLE.touch) e.stopPropagation() }, { capture: true })
     c.addEventListener('pointerleave', () => { this.pointOut(); if (!this.tipUntil) this.tell() })
-    c.addEventListener('pointercancel', up)
     c.addEventListener('contextmenu', (e) => e.preventDefault())
     c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(T.MathUtils.clamp(e.deltaY, -120, 120) * 0.0014), e.clientX, e.clientY) }, { passive: false })
+  }
+  private unwait() { clearTimeout(this.waiting?.timer); this.waiting = null }
+  /** Fingers take hold of a camera that is still on its way: it stops there. */
+  private halt() {
+    const { yaw, pitch, dist, target } = this.eye
+    Object.assign(this.goal, this.visit ? { yaw, pitch } : { yaw, pitch, dist, target: target.clone() })
+  }
+  /** Do something to the goal, and take the camera along at once. */
+  private follow(change: () => void) {
+    const g = this.goal, e = this.eye, { yaw, pitch, dist } = g, target = g.target.clone()
+    change()
+    e.yaw += g.yaw - yaw
+    e.pitch += g.pitch - pitch
+    e.dist *= g.dist / dist
+    e.target.add(target.subVectors(g.target, target))
+    this.aim()
+  }
+  /** Puts the camera where `eye` says. */
+  private aim() {
+    eyeAt(this.eye, this.camera.position)
+    this.camera.lookAt(this.eye.target)
+    this.camera.updateMatrixWorld()
+  }
+  /** Turns the map around what is held at (x, y), rather than around the middle of the screen. */
+  private twirl(by: number, x: number, y: number) {
+    const from = this.under(x, y)
+    this.follow(() => this.spin(by, 0))
+    const to = this.under(x, y)
+    if (from && to) this.follow(() => { this.goal.target.add(from.sub(to).clampLength(0, this.reach())); this.stay() })
   }
   /** The mouse is over the land of a neighbour: its sign lights up. */
   private pointOut(path?: string) { for (const { el, next } of this.tags) if (next) el.classList.toggle('lit', next === path) }
@@ -450,13 +526,14 @@ export class Stage {
     const { ray } = this.ray, solid = parts(this.world).scenery.reach(ray, this.camera.near, FAR)
     if (solid < FAR) this.grip = ray.at(solid, new T.Vector3()).y
   }
+  /** What is at (x, y) on the screen, at the height of what is held. */
+  private under(x: number, y: number) { this.point(x, y); return this.ray.ray.intersectPlane(new T.Plane(UP, -this.grip), new T.Vector3()) }
   /** Pulls the map along, so that what was under (x0, y0) comes under (x, y). At once, without easing: it is held. */
   private pan(x0: number, y0: number, x: number, y: number) {
     const dx = x - x0, dy = y - y0
     if (this.globe) return this.turn(dx, dy)
     this.visit = null
-    const plane = new T.Plane(UP, -this.grip), under = (x: number, y: number) => { this.point(x, y); return this.ray.ray.intersectPlane(plane, new T.Vector3()) }
-    const from = under(x0, y0), to = under(x, y), k = (this.eye.dist * 0.57) / this.canvas.clientHeight, t = this.goal.target, was = t.clone()
+    const from = this.under(x0, y0), to = this.under(x, y), k = (this.eye.dist * 0.57) / this.canvas.clientHeight, t = this.goal.target, was = t.clone()
     // Near the horizon a pixel is a very long way, so there is a limit. In the sky there is nothing to hold: then it goes by the middle of the picture.
     if (from && to) t.add(from.sub(to).clampLength(0, 8 * k * Math.hypot(dx, dy)))
     else {
@@ -626,8 +703,7 @@ export class Stage {
     e.pitch += (g.pitch - e.pitch) * f
     e.dist += (g.dist - e.dist) * f
     e.target.lerp(g.target, f)
-    eyeAt(e, this.camera.position)
-    this.camera.lookAt(e.target)
+    this.aim()
     const margin = this.visit || this.partyOver ? 0 : this.margin // the panel fades during a close-up
     if (this.shift !== margin) {
       this.shift = Math.abs(margin - this.shift) < 0.5 ? margin : lerp(this.shift, margin, f)
@@ -687,6 +763,7 @@ function aim(v: T.Vector3, { look }: Show, target: T.Object3D) {
 function eyeAt({ yaw, pitch, dist, target }: View, into: T.Vector3) {
   return into.setFromSphericalCoords(dist, (90 - pitch) * T.MathUtils.DEG2RAD, yaw * T.MathUtils.DEG2RAD).add(target)
 }
+const wobble = (e: PointerEvent) => (e.pointerType === 'mouse' ? WOBBLE.mouse : WOBBLE.touch)
 /** To the nearest pixel of the screen. In between two, signs get blurry and their symbols slide off centre. */
 const whole = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio
 const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()

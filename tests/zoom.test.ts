@@ -8,14 +8,15 @@ const { Stage } = await import('../src/engine/stage')
 /** A stage with a camera and a mouse, but no graphics. */
 function stage(pitch = 35) {
   const on: Record<string, (e: object) => void> = {}, view = () => ({ yaw: 20, pitch, dist: 34, target: new T.Vector3(1, 0, 2) })
+  const signs: Record<string, (e: object) => void> = {}, labels = { addEventListener: (n: string, f: (e: object) => void) => (signs[n] = f) }
   const canvas = { clientWidth: 1000, clientHeight: 700, style: {}, dataset: {}, setPointerCapture() {}, addEventListener: (n: string, f: (e: object) => void) => (on[n] = f), getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 700 }) }
-  const s = Object.assign(Object.create(Stage.prototype), { nearer: 1, tip: {}, globe: 0, canvas, on: { compass() {}, covered: () => 0 }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), ray: new T.Raycaster(), goal: view(), eye: view(), home: view(), north: 0, visit: null, dive: null, margin: 0, shift: 0 })
+  const s = Object.assign(Object.create(Stage.prototype), { nearer: 1, tip: {}, globe: 0, canvas, labels, waiting: null, on: { compass() {}, covered: () => 0 }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), ray: new T.Raycaster(), goal: view(), eye: view(), home: view(), north: 0, visit: null, dive: null, margin: 0, shift: 0 })
   const run = (frames: number) => { while (frames--) { s.move(1 / 60); s.camera.updateMatrixWorld() } }
   const wheel = (deltaY: number, x: number, y: number) => on.wheel({ deltaY, clientX: x, clientY: y, preventDefault() {} })
   const ground = (x: number, y: number): T.Vector3 => { s.point(x, y); return s.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Vector3()) }
   const screen = (p: T.Vector3) => { const v = p.clone().project(s.camera); return [(v.x + 1) * 500, (1 - v.y) * 350] }
   s.controls(); run(1)
-  return { s, on, run, wheel, ground, screen }
+  return { s, on, signs, run, wheel, ground, screen }
 }
 
 test.each([-120, 120])('the wheel (%i) keeps the spot under the mouse in place, all the way', (delta) => {
@@ -253,4 +254,69 @@ test('a crooked pinch does not turn the map', () => {
   fingers(it, (k) => [[450 - 80 * k, 350 - 8 * k], [550 + 80 * k, 350 + 8 * k]])
   expect(it.s.goal.dist).toBeLessThan(20)
   expect(it.s.goal).toMatchObject({ yaw: 20, pitch: 35 })
+})
+
+test('two fingers tilt as well when the phone reports one long before the other', () => {
+  const it = stage()
+  fingers(it, (k) => [[450, 350 + 900 * k], [550, 350 + 900 * k]].map(([x, y]) => [x, Math.min(y, 440)])) // 30 pixels at a time
+  expect(it.s.goal.pitch).toBeGreaterThan(45)
+  expect(it.s.goal).toMatchObject({ yaw: 20, dist: 34 })
+})
+
+test('a twist turns around the fingers, at once', () => {
+  const it = stage(60), spot = it.ground(700, 450)
+  const touch = (type: string, a: number) => [0, Math.PI].forEach((b, pointerId) => it.on[type]({ pointerId, clientX: 700 + 100 * Math.cos(a + b), clientY: 450 + 100 * Math.sin(a + b), pointerType: 'touch', buttons: 1 }))
+  touch('pointerdown', 0)
+  for (let i = 1; i <= 30; i++) touch('pointermove', i / 30)
+  expect(it.s.eye.yaw).toBeCloseTo(it.s.goal.yaw, 6)
+  expect(it.s.goal.yaw).toBeGreaterThan(50)
+  const [x, y] = it.screen(spot)
+  expect(Math.hypot(x - 700, y - 450)).toBeLessThan(8)
+})
+
+/** A tap with a finger, on the map or on a sign. */
+function tap(on: Record<string, (e: object) => void>, clientX: number, clientY: number, pointerId = 1) {
+  for (const type of ['pointerdown', 'pointerup']) on[type]({ type, pointerId, clientX, clientY, pointerType: 'touch', buttons: 1 })
+}
+
+test('a double tap zooms in on that spot, and opens nothing', () => {
+  vi.useFakeTimers()
+  const { s, on, run, ground, screen } = stage(), spot = ground(700, 450)
+  s.tap = vi.fn()
+  tap(on, 700, 450); vi.advanceTimersByTime(150); tap(on, 706, 455)
+  vi.advanceTimersByTime(1000); run(300)
+  expect(s.eye.dist).toBeCloseTo(17, 1)
+  expect(Math.hypot(screen(spot)[0] - 700, screen(spot)[1] - 450)).toBeLessThan(10)
+  expect(s.tap).not.toHaveBeenCalled()
+  vi.useRealTimers()
+})
+
+test('one tap, or two far apart, are just taps', () => {
+  vi.useFakeTimers()
+  const { s, on } = stage()
+  s.tap = vi.fn()
+  tap(on, 700, 450); vi.advanceTimersByTime(400)
+  expect(s.tap).toHaveBeenCalledTimes(1)
+  tap(on, 700, 450); vi.advanceTimersByTime(100); tap(on, 300, 200); vi.advanceTimersByTime(400)
+  expect(s.tap).toHaveBeenCalledTimes(3)
+  expect(s.goal.dist).toBe(34)
+  vi.useRealTimers()
+})
+
+test('sliding after a double tap zooms, and a tap with two fingers zooms out', () => {
+  const { s, on } = stage()
+  tap(on, 700, 350)
+  on.pointerdown({ pointerId: 1, clientX: 700, clientY: 350, pointerType: 'touch' })
+  on.pointermove({ pointerId: 1, clientX: 700, clientY: 450, pointerType: 'touch' })
+  on.pointerup({ type: 'pointerup', pointerId: 1, clientX: 700, clientY: 450, pointerType: 'touch' })
+  expect(s.eye.dist).toBeCloseTo(17, 3)
+  for (const type of ['pointerdown', 'pointerup']) for (const pointerId of [1, 2]) on[type]({ type, pointerId, clientX: 400 + 100 * pointerId, clientY: 350, pointerType: 'touch' })
+  expect(s.goal.dist).toBeCloseTo(34, 3)
+})
+
+test('a pinch works with a finger on a sign', () => {
+  const { s, on, signs } = stage(), at = (pointerId: number, clientX: number) => ({ pointerId, clientX, clientY: 350, pointerType: 'touch' })
+  signs.pointerdown(at(1, 450)); on.pointerdown(at(2, 550))
+  for (let i = 1; i <= 25; i++) { signs.pointermove(at(1, 450 - 2 * i)); on.pointermove(at(2, 550 + 2 * i)) }
+  expect(s.goal.dist).toBeCloseTo(17, 1)
 })
