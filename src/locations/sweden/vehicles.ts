@@ -44,6 +44,9 @@ export const train = (kit: Kit, root: T.Object3D, name: Rail, n: number, { len =
 const BUS = {
   /** SL in Stockholm: the ordinary red ones. */
   sl: { body: '#d3222c' },
+  /** Skånetrafiken: yellow between the towns, green inside them (https://sv.wikipedia.org/wiki/Skånetrafiken). */
+  skane: { body: '#f2b61d' },
+  skaneCity: { body: '#4f9a3c' },
 } satisfies Record<string, BusLivery>
 export type Bus = keyof typeof BUS
 export const bus = (kit: Kit, g: T.Object3D, name: Bus, look: Parameters<typeof anyBus>[3]) => { g.name ||= `vehicle ${name}`; return anyBus(kit, g, BUS[name], look) }
