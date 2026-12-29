@@ -1,5 +1,5 @@
 import { times } from '../patterns'
-import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, c, down, fir, l, p, r, sticker } from './kit'
+import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, SNOW, c, down, fir, l, p, r, sticker, waves } from './kit'
 
 const FALU = '#9b3a2c'
 export const sweden: Record<string, () => string> = {
@@ -11,4 +11,6 @@ export const sweden: Record<string, () => string> = {
   'sweden/skane': () => sticker('round', '#8fcdf0', `${down(76, '#f3cf1e')}${times(16, (i) => c(4 + i * 7.6, 76 + (i % 2) * 2, 3, i % 3 ? '#f9dc3e' : '#e0b812'))}${r(28, 70, 64, 17, '#fbf6ea')}${times(6, (i) => r(30 + i * 11.6, 70, 2, 17, '#5a4636'))}${r(35, 75, 6, 6, NIGHT)}${r(58, 74, 6, 13, '#4f7a5a')}${r(81, 75, 6, 6, NIGHT)}${p('M22 72L34 53h52l12 19z', '#b8995a')}${l('M34 54h52', '#94783f', 3)}${p('M46 53l3-8h22l3 8z', '#6f5a44')}${l('M44 47l30 2M46 51l28-4', '#9c8767', 1.800)}${l('M57 46V34M62 46V34', '#e0482c', 1.800)}${p('M42 34q6-10 20-7 6-1 8 2-2 9-14 9-8 0-14-4z', '#fff', `stroke="${INK}" stroke-width="1"`)}${p('M40 35q6-6 16-3-4 6-16 3z', INK)}${l('M66 29q5-5 2-12', '#fff', 4.500)}${c(69, 15, 4.500, '#fff', `stroke="${INK}" stroke-width=".6"`)}${l('M73 15l16 3', '#e0482c', 2.600)}${c(70, 14, 1, INK)}`, 'SKÅNE', { band: RED, y: 101, ink: '#ffe25a' }),
   // The church of Kiruna, out for a drive.
   'sweden/norrbotten': () => sticker('wide', '#8fc4e2', `${c(97, 30, 9, '#ffe2a0')}${down(84, '#f4fafc')}${p('M10 84l16-18 10 9 9-6 12 15z', '#dcebf3')}${p('M36 75l5-15 15-9L60 20l4 31 15 9 5 15z', '#a2473a')}${p('M44 53l16-31 16 31z', '#94392c')}${p('M50 51l10-20 10 20z', '#fff')}${p('M52.500 49.500l7.500-15 7.500 15z', '#6fa3c4')}${l('M60 34v16M56 42v8M64 42v8M53 45h14', '#fff', 1.500)}${l('M60 22V13', '#3f7f6c', 3.500)}${c(60, 11.500, 2, GOLD)}${times(4, (i) => c(47 + i * 8.700, 60, 1.700, GOLD))}${r(41, 67, 38, 3.500, '#fff')}${r(30, 75, 60, 4, '#f0b428')}${times(8, (i) => c(33.500 + i * 7.600, 82, 3.600, NIGHT) + c(33.500 + i * 7.600, 82, 1.300, '#dfe5e8'))}`, 'NORRBOTTEN', { band: '#2f7ea8', y: 97, ink: CREAM }),
+  // The monster of the big lake, on a clear autumn day.
+  'sweden/jamtland': () => sticker('round', '#a9d3e6', `${p('M-5 66L22 34l16 16 20-26 24 30 14-12 32 26z', '#b9633a')}${p('M48 37l10-13 10 13-6-2-5 4-4-4z', SNOW)}${times(9, (i) => c(8 + i * 13, 66 - (i % 2) * 4, 7, ['#eab331', '#d98a2b', '#f0c94f'][i % 3]))}${down(70, '#2a6d9c')}${l('M20 84a11 13 0 0 1 22 0M46 84a13 16 0 0 1 26 0', '#2f7358', 9)}${p('M76 88V52q-1-13 10-15 9-2 14 4l8 4q4 5-3 7H91q-4 1-4 8v28z', '#2f7358')}${p('M82 41q-8-1-8 9 1 6 5 3 3-5 3-12z', '#1f5340')}${c(92, 44, 3.600, '#fff')}${c(93, 44.500, 1.700, INK)}${c(107, 48, 1.400, INK)}${waves(86, '#cfe8ef', 4)}`, 'JÄMTLAND', { band: '#1f5340', y: 99, ink: CREAM, size: 24 }),
 }

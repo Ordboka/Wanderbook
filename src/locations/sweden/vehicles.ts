@@ -31,6 +31,8 @@ const RAIL = {
   varmland: { body: '#eef0ee', roof: '#f0b83a', nose: '#f3c14c', skirt: '#4f9a4c', rake: 0.6 },
   /** X-tåget, Gävleborg: grey and white, with red. */
   xtag: { body: '#d6d8da', roof: '#d2303a', nose: '#e0453f', slash: '#d2303a', rake: 0.6 },
+  /** Norrtåg, from the four counties of the north: blue, with yellow under the roof and around the front. */
+  norrtag: { body: '#2f4fae', roof: '#e9a63a', nose: '#e9a63a', skirt: '#263c80', rake: 0.75 },
   /** The airport train to Arlanda. */
   arlanda: { body: '#f0ce22', roof: '#dcdde0', rake: 0.95 },
 } satisfies Record<string, RailLivery>
