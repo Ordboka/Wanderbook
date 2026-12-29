@@ -40,6 +40,8 @@ export interface Plan<S extends string = string> {
   villages?: [lat: number, lon: number, n: number][]
   /** Lakes that are left out, by their place in water.json. */
   skip?: number[]
+  /** Outlines that are sea, whatever the relief says: a sound between islands that is too narrow for it, or room for a boat. Spots inside stay dry. */
+  dig?: Coord[][]
 }
 export interface Way { name: string; wide: number; kind: Route['kind']; pts: { x: number; z: number; y: number; dx: number; dz: number; /** Over water or air: no ground under it. */ bridge: boolean }[]; long: number; at(d: number): { x: number; y: number; z: number; dx: number; dz: number } }
 export interface Home { x: number; z: number; y: number; turn: number; i: number }
@@ -49,7 +51,8 @@ const pairs = (a: number[]): Coord[] => Array.from({ length: a.length / 2 }, (_,
 
 export function survey<S extends string>(plan: Plan<S>) {
   const { rim, bank = 0.1, spots, routes = [], villages = [] } = plan, look = { perKm: plan.perKm, rise: plan.rise, rim: rim - 0.05, bank, soft: plan.soft ?? 1, squeeze: plan.squeeze, turn: plan.turn, center: plan.center }
-  const raw = readRelief(plan.relief, look), inside = (x: number, z: number, more = 0.25) => raw.out(x, z) < rim - more
+  const holes: P2[][] = [], dug = (x: number, z: number) => holes.some((h) => within(h, x, z)), raw = readRelief(plan.relief, { ...look, shape: (y, x, z) => (dug(x, z) ? Math.min(y, -0.2) : y) }), inside = (x: number, z: number, more = 0.25) => raw.out(x, z) < rim - more
+  for (const ring of plan.dig ?? []) holes.push(ring.map(([a, b]) => raw.at(a, b)))
   const lakes = plan.water.lakes.filter((_, i) => !plan.skip?.includes(i)).flatMap(({ name, ring: flat }) => {
     const ring = pairs(flat).map(([a, b]): P2 => raw.at(a, b)); if (!ring.some(([x, z]) => inside(x, z, -1))) return []
     const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]), hs = ring.filter(([x, z]) => inside(x, z)).map(([x, z]) => raw.height(x, z)).sort((a, b) => a - b)
@@ -70,6 +73,7 @@ export function survey<S extends string>(plan: Plan<S>) {
   const beds = new Map<number, [way: Way, i: number][]>(), plots = new Map<number, Home[]>(), file = <V>(m: Map<number, V[]>, x: number, z: number, r: number, v: V) => { const n = Math.ceil(r / CELL); for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const k = key(x + i * CELL, z + j * CELL), l = m.get(k); if (l) l.push(v); else m.set(k, [v]) } }
   const half = (w: Way) => w.wide / 2 + 0.14
   const land = readRelief(plan.relief, { ...look, shape(y, x, z) {
+    if (dug(x, z)) y = Math.min(y, -0.2)
     for (const f of flats) { const d = Math.hypot(x - f.x, z - f.z); if (d < f.r + 0.7) y = d < f.r || y > 0 ? lerp(f.y, y, ramp(d, f.r, f.r + 0.7)) : y } // a sight on a small island gets the ground it needs
     if (y <= 0) return y
     const bed = beds.get(key(x, z))
