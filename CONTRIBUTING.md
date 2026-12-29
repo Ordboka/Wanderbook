@@ -148,7 +148,7 @@ One mini model, about 1 unit wide, that people tap on the parent's map to enter.
 
 ## design.ts
 
-What the place writes on: the pattern along the top of its cards and its pages in the logbook, the colours, the font of the titles, and what the buttons are made of. It counts for the places inside it too, so a place only needs one when it has an idea of its own. For the same reason a county's design is about the whole county: what one town is known for goes in the folder of that town. A country without any has that of its continent (marble and coins for Europe), and a continent without any that of the globe. The stamp and the postmark are the same everywhere.
+What the place writes on: the pattern along the top of its cards and its pages in the logbook (and on the bookmarks in them), the colours, the font of the titles, and what the buttons are made of. It counts for the places inside it too, so a place only needs one when it has an idea of its own. For the same reason a county's design is about the whole county: what one town is known for goes in the folder of that town. A country without any has that of its continent (marble and coins for Europe), and a continent without any that of the globe. The stamp and the postmark are the same everywhere.
 
 Pick what people know the place for, and look at how the real thing is made. `ui/patterns.ts` has knitting, stone, wood and paper. Buttons can have any shape (houses in Bergen, apples in Hardanger): `buttons()` draws them, at most 46 wide and 54 high so that they fit on a phone. Keep the middle calm, so that the icon and the compass stay easy to read.
 

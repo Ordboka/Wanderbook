@@ -1,98 +1,349 @@
-import { parties, photos, type Progress } from '@/core/progress'
-import { address, overview, trail, world, type Place } from '@/core/registry'
+import { MOST_BOOKMARKS, bookmarks, parties, photos, type Progress } from '@/core/progress'
+import { address, family, lookup, moved, overview, trail, world, type Place } from '@/core/registry'
 import type { SecretInfo, SightInfo } from '@/core/types'
+import { Book, narrow, type Shut } from './book'
 import { continents } from './continents'
+import cover from './cover.svg?url'
 import { dress } from './designs'
 import { h } from './dom'
-import { complete, score, standing, type Kind } from './hud'
+import { globe } from './globe'
+import { complete, ring, score, share, standing, type Kind } from './hud'
 import { country, postmark } from './postmark'
 import { story } from './story'
 
 const order = { easy: 0, medium: 1, hidden: 2 }
 const words = { easy: 'In plain sight', medium: 'Look closer', hidden: 'Well hidden' }
 
+/** Two facing pages: a place, or one thing in a place. Without a place it is one of the special ones. */
+interface Spread { place?: Place; id?: string; kind?: 'sight' | 'secret' }
+const FRONT = 0, TITLE = 1, CONTENTS = 2
+/** The whole book, in order, covers and all. What is not found yet has its page too, so the numbers never change. */
+const spreads: Spread[] = [{}, {}, {}, ...family(world).flatMap((place) => [
+  { place },
+  ...Object.keys(place.info.sights ?? {}).map((id) => ({ place, id, kind: 'sight' as const })),
+  ...Object.entries(place.info.secrets).sort(([, a], [, b]) => order[a.difficulty] - order[b.difficulty]).map(([id]) => ({ place, id, kind: 'secret' as const })),
+]), {}, {}]
+const BACK = spreads.length - 1, END = BACK - 1
+const shut = (at: number): Shut => (at === FRONT ? 'front' : at === BACK ? 'back' : '')
+const keyOf = ({ place, id }: Spread) => place!.path + (id ? `#${id}` : '')
+/** Where a bookmark is, also when its place has moved since. -1 if it is gone. */
+function find(key: string) {
+  const [path, id] = key.split('#'), place = id ? moved.get(key) ?? path : lookup(path)?.path
+  return spreads.findIndex((s) => s.place?.path === place && s.id === id)
+}
+/** A name for a bookmark, which has room for two short lines. */
+function twoLines(name: string) {
+  const lines = ['']
+  for (const word of name.replace(/^The /, '').split(' ')) {
+    const now = `${lines.at(-1)} ${word}`.trim()
+    if (now.length <= 13 || !lines.at(-1)) lines[lines.length - 1] = now
+    else lines.push(word)
+  }
+  lines[0] = lines[0].charAt(0).toUpperCase() + lines[0].slice(1)
+  return (lines.length > 2 ? [lines[0], `${lines[1].slice(0, 12)}…`] : lines).map((l) => (l.length > 17 ? `${l.slice(0, 15)}…` : l))
+}
+const chapter = (place: Place) => spreads.findIndex((s) => s.place === place && !s.id)
+const number = (at: number, side: number) => (at - TITLE) * 2 + side
+/** The chapter in the contents that a place is listed under: its county, or the country or the continent itself. */
+const part = (place: Place): Place => (overview(place) || overview(place.parent!) || overview(place.parent!.parent!) ? place : part(place.parent!))
+
 export class Logbook {
   private box = h('dialog.logbook', { 'aria-label': 'Logbook' })
-  private page!: Place
+  private book = new Book(() => this.focus())
+  /** The stamp to go back to, after a look at its page. */
+  private last?: string
+  /** The buttons at the bottom of the pages, which have to hear about it when a bookmark comes or goes. */
+  private buttons: (() => void)[] = []
+  private marked() { this.buttons.forEach((f) => f()) }
+  private marks = h('nav.marks', { 'aria-label': 'Bookmarks' })
+  /** Which spread is open, and which half of it on a screen with room for one page. */
+  private at = CONTENTS
+  private side = 0
+  private chosen!: Place
 
   constructor(private progress: Progress, private go: (path: string) => void, private party: (place: Place) => void) {
     document.body.append(this.box)
-    this.box.addEventListener('click', (e) => { if (e.target === this.box) this.box.close() })
+    const desk = h('div.desk', {}, h('div.lying', {}, this.book.el, this.marks))
+    this.box.append(desk)
+    this.box.addEventListener('click', (e) => { if ([this.box, desk, desk.firstChild].includes(e.target as HTMLElement)) this.close() })
+    this.box.addEventListener('cancel', (e) => { e.preventDefault(); this.close() })
+    // Not on the dialog: nothing has the focus while a page is on its way.
+    addEventListener('keydown', (e) => {
+      if (!this.box.open || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') this.step(1)
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') this.step(-1)
+      else if (e.key === 'Home' || e.key === 'End') this.show(e.key === 'Home' ? FRONT : BACK)
+      else return
+      e.preventDefault()
+    })
+    let from: Touch | null = null
+    this.box.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !this.marks.contains(e.target as Node) ? e.touches[0] : null }, { passive: true })
+    this.box.addEventListener('touchend', (e) => {
+      const to = e.changedTouches[0], x = from ? to.clientX - from.clientX : 0, y = from ? to.clientY - from.clientY : 0
+      if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) this.step(x < 0 ? 1 : -1)
+    }, { passive: true })
+    let one = narrow()
+    addEventListener('resize', () => {
+      if (!this.box.open) return
+      if (one !== narrow()) this.show(this.at, this.side, true)
+      else this.book.fit()
+      one = narrow()
+    })
+    // The titles are in fonts that arrive a moment later, and may be wider.
+    document.fonts.addEventListener('loadingdone', () => { if (this.box.open) this.book.fit() })
   }
   open(place: Place) {
-    this.page = place
-    this.draw()
+    this.chosen = place
+    this.at = chapter(place)
+    this.side = 0
+    this.last = undefined
     this.box.showModal()
-    this.box.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
+    this.settled()
+    this.book.open(this.pages(), this.front())
+  }
+  private close(then?: () => void) {
+    if (this.box.classList.contains('closing')) return
+    this.box.classList.add('closing')
+    this.book.close(this.front(), () => { this.box.classList.remove('closing'); this.box.close() })
+    then?.()
   }
 
-  private draw() {
+  // ---- Turning pages
+  private show(at: number, side = 0, still = false) {
+    if (this.box.classList.contains('closing') || (!still && at === this.at && side === this.side)) return
+    const old = this.at, way = still ? 0 : (Math.sign(at - old || side - this.side) as 1 | -1 | 0), from = spreads[old]
+    this.at = at
+    this.side = side
+    this.last = from.id && from.place === spreads[at].place ? from.id : undefined
+    this.settled()
+    this.book.turn(this.pages(), way, Math.abs(at - old), shut(at))
+  }
+  /** One page on. The empty pages of what is not found yet are skipped: they open from the frames in the chapter. */
+  private step(way: 1 | -1) {
+    const next = this.next(way)
+    if (next) this.show(...next)
+  }
+  private next(way: 1 | -1): [number, number] | null {
+    const last = (at: number) => (narrow() && this.halves(spreads[at], at) ? 1 : 0)
+    if (narrow() && (way > 0 ? this.side < last(this.at) : this.side > 0)) return [this.at, this.side + way]
+    let at = this.at + way
+    while (spreads[at]?.id && !this.found(spreads[at])) at += way
+    return spreads[at] ? [at, way > 0 ? 0 : last(at)] : null
+  }
+  private found = ({ place, id }: Spread) => this.progress.has(place!.path, id!)
+  private info = ({ place, id, kind }: Spread): SecretInfo | SightInfo => (kind === 'sight' ? place!.info.sights![id!] : place!.info.secrets[id!])
+  /** Is there something on the second page, when the two do not lie side by side? */
+  private halves(s: Spread, at: number) {
+    return s.id ? this.found(s) && !!this.info(s).more : !!s.place || at === CONTENTS
+  }
+  /** The bookmarks and the piles of paper go along. What is further back sticks out on the left, what is still to come on the right. */
+  private settled() {
+    const kept = [...bookmarks.all()].map((key) => ({ key, at: find(key) })).filter(({ at }) => at >= 0)
+    const ribbon = ({ key, at }: { key?: string; at: number }) => {
+      const s = spreads[at], name = key ? this.name(s) : 'Contents'
+      const lines = twoLines(name), el = h('div.ribbon', { 'data-here': this.at === at, 'data-long': lines.some((l) => l.length > 12) },
+        h('button.to', { title: name, 'aria-label': name, 'aria-current': this.at === at ? 'page' : undefined, onclick: () => { if (!key) this.chosen = spreads[this.at].place ?? this.chosen; this.show(at) } }, h('span', {}, ...lines.map((l) => h('i', {}, l)))),
+        key && h('button.out', { title: 'Remove bookmark', 'aria-label': `Remove the bookmark for ${name}`, onclick: () => {
+          bookmarks.toggle(key)
+          this.marked()
+          el.classList.add('leaving') // down between the pages
+          setTimeout(() => { if (el.isConnected) { this.settled(); this.focus() } }, 200)
+        } }, '×'))
+      if (s.place) dress(el, s.place)
+      else el.classList.add('list')
+      return el
+    }
+    const all = [{ at: CONTENTS }, ...kept].sort((a, b) => a.at - b.at)
+    this.marks.replaceChildren(
+      h('div.before', {}, ...all.filter(({ at }) => at <= this.at).map(ribbon)), h('div.after', {}, ...all.filter(({ at }) => at > this.at).map(ribbon)),
+      h('button.close', { 'aria-label': 'Close the logbook', onclick: () => this.close() }, '×'))
+    this.marks.dataset.shut = shut(this.at)
+    this.book.depth(this.at / spreads.length)
+  }
+  /** What a page is called. A secret stays one until it is found. */
+  private name(s: Spread) { return !s.id ? s.place!.info.name : s.kind === 'secret' && !this.found(s) ? `A secret in ${s.place!.info.name}` : this.info(s).name }
+  private bookmark() {
+    const s = spreads[this.at], key = s.place && ([...bookmarks.all()].find((k) => find(k) === this.at) ?? keyOf(s))
+    if (!key) return
+    const word = h('span'), el = h('button.mark-it', { onclick: () => {
+      bookmarks.toggle(key)
+      this.marked()
+      this.settled()
+      if (bookmarks.all().has(key)) this.marks.querySelector('[data-here]')?.classList.add('new')
+    } }, h('i'), word)
+    const say = () => {
+      const on = bookmarks.all().has(key), full = !on && [...bookmarks.all()].filter((k) => find(k) >= 0).length >= MOST_BOOKMARKS
+      el.setAttribute('aria-pressed', String(on))
+      el.disabled = full
+      word.textContent = on ? 'Remove bookmark' : full ? `All ${MOST_BOOKMARKS} bookmarks used` : 'Add bookmark'
+    }
+    say()
+    this.buttons.push(say)
+    return el
+  }
+  /** For the keyboard and for screen readers: on to the new page, or back on the stamp that was open. */
+  private focus() {
+    const to = this.last && this.box.querySelector<HTMLElement>(`[data-id='${this.last}']`)
+    ;(to || this.box.querySelector<HTMLElement>('.page :is(h2, h3), .slot .opener'))?.focus({ preventScroll: true })
+  }
+
+  // ---- What is on them
+  private pages() {
+    this.buttons = []
+    const s = spreads[this.at]
+    if (this.at === FRONT) return [this.front()]
+    if (this.at === BACK) return [this.back()]
+    const both = s.id ? this.thing(s) : s.place ? this.place(s.place) : this.at === TITLE ? this.title() : this.at === END ? this.end() : this.contents()
+    if (!narrow()) return both
+    return [this.at === TITLE ? both[1] : this.at === END ? both[0] : both[this.side]]
+  }
+  private front() {
+    return h('section.cloth.front-cover', { 'aria-label': 'Front cover' }, h('span', {}, 'Logbook'), h('div.world', {}, h('img', { src: cover, alt: 'The globe, with Norway in red' }), globe()),
+      h('button.opener', { 'aria-label': 'Open the book', onclick: () => this.show(TITLE) }), h('button.over', { onclick: () => this.show(BACK) }, 'Turn it over'))
+  }
+  private back() {
+    const all = family(world), { sights, secrets } = score(this.progress, world, true)
+    return h('section.cloth.back-cover', { 'aria-label': 'Back cover' }, h('div.blurb', {},
+      h('h3', {}, 'The world, in small pieces'),
+      h('p', {}, 'WorldMap is a collection of small 3D models of real places. Each one hides a few secrets about what makes the place special.'),
+      h('p', {}, `It started in Norway, with ${all.filter((p) => !overview(p)).length} maps so far. On them are ${sights.total} sights to see and ${secrets.total} secrets to find. Whatever you come across gets a stamp in this book.`),
+      h('p', {}, 'A place where everything is found puts on a show of its own.'),
+      h('p.small', {}, 'A private hobby project, with no ties to any county or municipality.')),
+      h('button.opener', { 'aria-label': 'Open the book at the last page', onclick: () => this.show(END) }), h('button.over', { onclick: () => this.show(FRONT) }, 'Turn it over'))
+  }
+  private end() {
+    return [
+      this.page(0, undefined, 'front', false, h('h2', { tabindex: '-1' }, 'The end, for now'), h('p', {}, 'More places are on their way.'), h('button.ask', { onclick: () => this.show(CONTENTS) }, 'Back to the contents')),
+      this.lining(1),
+    ]
+  }
+  private page(side: 0 | 1, place: Place | undefined, kind: string, head: string | HTMLElement | false, ...body: (Node | string | false | undefined | null)[]) {
+    const way = side ? 1 : -1, corner = (way: 1 | -1) => this.next(way) && h('button.corner-turn', { 'data-way': String(way), 'aria-label': way > 0 ? 'Next page' : 'Previous page', onclick: () => this.step(way) }, way > 0 ? '›' : '‹')
+    const el = h('section.page', {},
+      head && h('div.running', {}, head),
+      h('div.body', {}, ...body),
+      h('footer', {}, narrow() ? corner(-1) : side === 0 && corner(way), h('div.foot', {}, (side === 1 || narrow()) && this.bookmark(), h('span', {}, String(number(this.at, side)))), narrow() ? corner(1) : side === 1 && corner(way)))
+    el.classList.add(kind, side ? 'recto' : 'verso')
+    if (place) dress(el, place)
+    return el
+  }
+  /** The inside of a cover, with the way to the outside of it. */
+  private lining(way: 1 | -1) {
+    return h(way > 0 ? 'section.page.endpaper.recto' : 'section.page.endpaper.verso', {}, h('div.body'), h('footer', {}, h('button.corner-turn', { 'data-way': String(way), 'aria-label': way > 0 ? 'Back cover' : 'Front cover', onclick: () => this.step(way) }, way > 0 ? '›' : '‹')))
+  }
+  private title() {
     const { sights, secrets } = score(this.progress, world, true)
-    this.box.replaceChildren(
-      h('div.spread', {},
-        h('aside', {}, h('h2', {}, 'Logbook'), h('p.sum', {}, h('span.key.sights', {}, `${sights.found} of ${sights.total} sights`), h('span.key.secrets', {}, `${secrets.found} of ${secrets.total} secrets`)), h('ul.tree', {}, this.branch(world)),
-          sights.found + secrets.found > 0 && h('button.reset', { onclick: () => { if (confirm('Empty the logbook and start again?')) { this.progress.clear(); photos.clear(); parties.clear(); this.draw() } } }, 'Start again'),
-          h('p.unofficial', {}, 'A private hobby project, with no ties to any county or municipality. Coats of arms only show which place is which.')),
-        this.sheet(this.page)),
-      h('button.close', { 'aria-label': 'Close the logbook', onclick: () => this.box.close() }, '×'),
-    )
+    const clear = () => { if (confirm('Empty the logbook and start again?')) { this.progress.clear(); void photos.clear(); parties.clear(); this.show(this.at, 0, true) } }
+    return [
+      this.lining(-1),
+      this.page(1, undefined, 'front', false, h('h2', { tabindex: '-1' }, 'Logbook'), h('p', {}, 'Everything seen and found on the map'),
+        h('p.sum', {}, h('span.key.sights', {}, `${sights.found} of ${sights.total} sights`), h('span.key.secrets', {}, `${secrets.found} of ${secrets.total} secrets`)),
+        sights.found + secrets.found > 0 && h('button.ask', { onclick: clear }, 'Start again')),
+    ]
   }
-  private turn(place: Place) {
-    this.page = place
-    this.draw()
-    this.box.querySelector<HTMLElement>('[aria-current]')?.focus()
+
+  /** On the left the parts of the book, on the right everything in the one that is chosen. */
+  private contents() {
+    const mine = part(this.chosen), land = address(this.chosen)[0]
+    const all = family(world).filter((p) => overview(p) || overview(p.parent!)).flatMap((p) => (p === land || (!land && p.info.kind === 'country') ? [p, ...p.children] : [p]))
+    const right = h('div.part')
+    const choose = (place: Place) => {
+      const rows = (p: Place, deep: number): HTMLElement[] => [this.line(p, deep), ...(overview(p) || p.info.kind === 'country' ? [] : p.children.flatMap((c) => rows(c, deep + 1)))]
+      right.replaceChildren(h('header', {}, this.picture(place), h('div', {}, h('h3', {}, place.info.name), h('p', {}, place.info.tagline))), h('ul.lines', {}, ...rows(place, 0)))
+      dress(right, place)
+    }
+    choose(mine)
+    const list = h('ul.lines', {}, ...all.map((p) => {
+      const button: HTMLElement = h('button', { 'aria-current': p === mine ? 'true' : undefined, onclick: () => {
+        list.querySelector('[aria-current]')?.removeAttribute('aria-current')
+        button.setAttribute('aria-current', 'true')
+        this.chosen = p
+        if (narrow()) return this.show(CONTENTS, 1)
+        choose(p)
+        this.book.fit()
+        right.classList.remove('fresh')
+        void right.offsetWidth // so that it starts again
+        right.classList.add('fresh')
+      } }, ring(share(this.progress, p)), h('span', {}, p.info.name), h('i.leader'), h('small', {}, String(number(chapter(p), 0))))
+      return h('li', { 'data-deep': overview(p) || p.info.kind === 'country' ? '0' : '1' }, button)
+    }))
+    return [
+      this.page(0, undefined, 'contents', false, h('h2', { tabindex: '-1' }, 'Contents'), list),
+      this.page(1, undefined, 'contents', false, right, h('p.covers', {}, h('button.ask', { onclick: () => this.show(FRONT) }, 'Front cover'), h('button.ask', { onclick: () => this.show(BACK) }, 'Back cover')), h('p.unofficial', {}, 'A private hobby project, with no ties to any county or municipality. Coats of arms only show which place is which.')),
+    ]
   }
-  private branch(place: Place): HTMLElement {
-    return h('li', {},
-      h('button', { 'aria-current': place === this.page ? 'page' : undefined, onclick: () => this.turn(place) },
-        place.info.name, h('small', {}, ...standing(this.progress, place))),
-      place.children.length > 0 && h('ul', {}, ...place.children.map((c) => this.branch(c))))
+  private line(place: Place, deep: number) {
+    return h('li', { 'data-deep': String(deep) }, h('button', { onclick: () => this.show(chapter(place)) }, h('span', {}, place.info.name), h('i.leader'), h('span.stand', {}, ...standing(this.progress, place)), h('small', {}, String(number(chapter(place), 0)))))
   }
-  private sheet(place: Place) {
-    const { sights, secrets } = score(this.progress, place), up = (overview(place) ? trail(place) : address(place)).slice(0, -1).map((p) => p.info.name).join(', ')
-    const entries = Object.entries(place.info.secrets).sort(([, a], [, b]) => order[a.difficulty] - order[b.difficulty])
-    const sheet = h('section.sheet', {},
-      h('header', {},
-        h('div', {}, up && h('small', {}, up), h('h3', {}, place.info.name), h('p', {}, place.info.tagline)),
-        !overview(place) && complete(this.progress, place) ? h('div.finished', {}, h('span.done', {}, 'Complete'), h('button.more', { onclick: () => { this.box.close(); this.party(place) } }, 'Watch the celebration')) : h('button.go', { onclick: () => { this.box.close(); this.go(place.path) } }, 'Go there')),
-      ...(sights.total ? [
-        this.title('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`),
-        h('ol.entries', {}, ...Object.entries(place.info.sights!).map(([id, s]) => this.progress.has(place.path, id)
-          ? this.entry(place, id, s, 'sight')
-          : h('li.entry.unknown.sight', {}, h('div.photo', {}, h('span', {}, s.icon)), h('small', {}, 'Not seen yet'), h('b', {}, s.name)))),
-      ] : []),
-      ...(overview(place) ? this.inside(place) : [
-        this.title('secrets', 'Secrets', `${secrets.found} of ${secrets.total} found. Small things, with no marker.`),
-        h('ol.entries', {}, ...entries.map(([id, s]) => {
-          if (this.progress.has(place.path, id)) return this.entry(place, id, s, 'secret')
-          const clue = h('p.clue', { hidden: true }, s.clue)
-          const ask = h('button.ask', { onclick: () => { clue.hidden = false; ask.remove() } }, 'Give me a clue')
-          return h('li.entry.unknown', {}, h('div.photo', {}, h('span', {}, '?')), h('small', {}, words[s.difficulty]), h('b', {}, 'Not found yet'), clue, ask)
-        })),
-      ]))
-    dress(sheet, place)
-    return sheet
+  private picture(place: Place) {
+    const el = h('div.shield', { 'aria-hidden': 'true' }, place.arms && h('img', { src: place.arms, alt: '' }))
+    if (!place.arms && continents[place.path]) el.innerHTML = continents[place.path]
+    return el
+  }
+
+  private place(place: Place) {
+    const { sights, secrets } = score(this.progress, place), up = (overview(place) ? trail(place) : address(place)).slice(0, -1)
+    const things = (kind: 'sight' | 'secret') => h('ol.stamps', {}, ...spreads.map((s, at) => [s, at] as const).filter(([s]) => s.place === place && s.kind === kind).map(([s, at]) => this.small(s, at)))
+    const above = up.length > 0 && h('nav', { 'aria-label': 'Where this is' }, ...up.flatMap((p, i) => [i > 0 && ' › ', h('button', { onclick: () => this.show(chapter(p)) }, p.info.name)]).filter((x) => !!x))
+    return [
+      this.page(0, place, 'opening', false,
+        h('header', {}, place.arms && this.picture(place),
+          h('div', {}, above, h('h3', { tabindex: '-1' }, place.info.name), h('p', {}, place.info.tagline),
+            !overview(place) && complete(this.progress, place) ? h('button.more', { onclick: () => this.close(() => this.party(place)) }, 'Watch the celebration') : h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go there')),
+          !overview(place) && complete(this.progress, place) && h('span.done', {}, 'Complete')),
+        ...(sights.total ? [this.heading('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`), things('sight')] : [])),
+      this.page(1, place, 'opening', false,
+        ...(overview(place) ? this.inside(place) : [
+          this.heading('secrets', 'Secrets', `${secrets.found} of ${secrets.total} found. Small things, with no marker.`), things('secret'),
+          ...(place.children.length ? [h('h4', {}, 'Further in'), h('ul.lines.further', {}, ...place.children.map((c) => h('li', {}, h('button', { onclick: () => this.show(chapter(c)) }, ring(share(this.progress, c)), h('span', {}, c.info.name), h('i.leader'), h('small', {}, String(number(chapter(c), 0)))))))] : []),
+        ])),
+    ]
   }
   /** The world and the continents have nothing to find of their own. Their page shows where to look further. */
   private inside({ info, children }: Place) {
     const ready = children.filter((p) => complete(this.progress, p)).length
     return [
       h('h4', {}, info.kind === 'world' ? 'Continents' : 'Countries', h('small', {}, `${ready} of ${children.length} complete. More to come.`)),
-      h('ol.entries', {}, ...children.map((p) => {
-        const picture = h('div.photo', {}, p.arms && h('img', { src: p.arms, alt: '' }))
-        if (!p.arms) picture.innerHTML = continents[p.path] ?? ''
-        return h('li.entry.map', {}, h('button', { onclick: () => this.turn(p) }, picture, h('b', {}, p.info.name), h('small', {}, ...standing(this.progress, p))))
-      })),
+      h('ol.maps', {}, ...children.map((p) => h('li', {}, h('button', { onclick: () => this.show(chapter(p)) }, this.picture(p), h('b', {}, p.info.name), h('small', {}, ...standing(this.progress, p)))))),
     ]
   }
-  private title(kind: Kind, name: string, text: string) {
+  private heading(kind: Kind, name: string, text: string) {
     return h('h4', {}, h(`span.key.${kind}`, {}, name), h('small', {}, text))
   }
-  private entry(place: Place, id: string, s: SecretInfo | SightInfo, kind: 'sight' | 'secret') {
-    const picture = photos.get(place.path, id), when = this.progress.when(place.path, id)!
-    return h(`li.entry.${kind}`, {},
-      h('div.photo.stamp', { 'data-country': country(place) }, picture ? h('img', { src: picture, alt: '' }) : h('span', {}, s.icon), postmark(place, when)),
-      h('small', {}, when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })),
-      h('b', {}, s.name), story(place, s))
+  /** A stamp with its picture, or an empty frame. */
+  private stamp(s: Spread) {
+    const { icon } = this.info(s)
+    if (!this.found(s)) return h(`div.photo.empty.${s.kind!}`, {}, h('span', {}, s.kind === 'sight' ? icon : '?'))
+    const el = h(`div.photo.stamp.${s.kind!}`, { 'data-country': country(s.place!) }, h('span', {}, icon), postmark(s.place!, this.progress.when(s.place!.path, s.id!)!))
+    void photos.get(s.place!.path, s.id!).then((src) => { if (src) el.firstElementChild!.replaceWith(h('img', { src, alt: '' })) })
+    return el
+  }
+  private small(s: Spread, at: number) {
+    const found = this.found(s), secret = !found && s.kind === 'secret', name = secret ? words[(this.info(s) as SecretInfo).difficulty] : this.info(s).name
+    return h('li', {}, h('button', { 'data-id': s.id, 'aria-label': found ? name : secret ? `Not found yet: ${name}` : `Not seen yet: ${name}`, onclick: () => this.show(at) }, this.stamp(s), h(found ? 'b' : 'span.not', {}, name)))
+  }
+
+  /** One sight or secret: the picture on the left, what there is to know on the right. */
+  private thing(s: Spread) {
+    const place = s.place!, info = this.info(s), found = this.found(s), sight = s.kind === 'sight', one = narrow()
+    const back = h('button', { onclick: () => this.show(chapter(place), one && !sight ? 1 : 0) }, `‹ ${place.info.name}`)
+    const title = (name: string) => h('h3', { tabindex: '-1' }, name)
+    const when = found && this.progress.when(place.path, s.id!)!.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    const big = h('div.big', {}, this.stamp(s), h('p.when', {}, when ? `${sight ? 'Seen' : 'Found'} ${when}` : sight ? 'Not seen yet' : 'Not found yet'))
+    if (!found) {
+      const hint = sight ? h('p', {}, 'Look for its brown sign on the map.') : h('p.clue', { hidden: true }, (info as SecretInfo).clue)
+      const ask = !sight && h('button.ask', { onclick: () => { hint.hidden = false; (ask as HTMLElement).remove() } }, 'Give me a clue')
+      const text = [title(sight ? info.name : 'Still a secret'), !sight && h('p', {}, `${words[(info as SecretInfo).difficulty]}, somewhere in ${place.info.name}.`), hint, ask, h('div', {}, h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go and look'))]
+      const left = this.page(0, place, 'plate-page', back, big, ...(one ? text : []))
+      return one ? [left] : [left, this.page(1, place, 'text', sight ? 'Sight' : 'Secret', ...text)]
+    }
+    if (one) {
+      // The picture and the short version, and the rest on the next page. Only the page that shows is made.
+      const page = this.side
+        ? this.page(1, place, 'text', back, title(info.name), story(place, { fact: info.more!, source: info.source }, true))
+        : this.page(0, place, 'plate-page', back, big, title(info.name), story(place, { fact: info.fact, source: info.more ? undefined : info.source }, true), info.more && h('button.more', { onclick: () => this.step(1) }, 'Read more ›'))
+      return [page, page]
+    }
+    return [this.page(0, place, 'plate-page', back, big), this.page(1, place, 'text', sight ? 'Sight' : 'Secret', title(info.name), story(place, info, true))]
   }
 }

@@ -13,7 +13,8 @@
     "terrain": "node scripts/bake-terrain.mjs",
     "relief": "node scripts/bake-relief.mjs",
     "borders": "node scripts/bake-borders.mjs",
-    "world": "node scripts/bake-world.mjs"
+    "world": "node scripts/bake-world.mjs",
+    "cover": "node scripts/draw-cover.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya": "^6.0.1",

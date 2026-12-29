@@ -47,10 +47,7 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
     if (news) hud!.progressed(place, 'sights')
   },
   read: (id) => progress.has(here!.path, id),
-  photo(id, url) {
-    // The first visit counts. Replaying a show does not replace the picture.
-    if (!photos.get(here!.path, id)) photos.set(here!.path, id, url)
-  },
+  photo: (id, url) => void photos.add(here!.path, id, url),
 })
 const logbook = new Logbook(progress, go, (place) => party(place))
 hud = new Hud(document.querySelector('#hud')!, progress, {

@@ -30,7 +30,7 @@ export function share(progress: Progress, place: Place) {
   return total ? (sights.found + secrets.found) / total : 1
 }
 /** The ring that also marks the place on the map. */
-function ring(part: number) {
+export function ring(part: number) {
   const el = h(part === 1 ? 'i.ring.complete' : 'i.ring', { 'aria-hidden': 'true' })
   el.style.setProperty('--part', String(part))
   return el

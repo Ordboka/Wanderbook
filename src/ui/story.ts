@@ -26,7 +26,8 @@ function paragraphs(place: Place, text: string, explain: (t: Topic, from: HTMLBu
 }
 const link = (url: string) => h('a', { href: url, target: '_blank', rel: 'noreferrer' }, `Source: ${new URL(url).hostname.replace(/^(www|en|no)\./, '')}`)
 
-export function story(place: Place, { fact, more, source }: { fact: string; more?: string; source?: string }) {
+/** `book`: everything at once, and an explanation is a slip of paper laid on the page, so that the text stays where it is. */
+export function story(place: Place, { fact, more, source }: { fact: string; more?: string; source?: string }, book = false) {
   const box = h('div.story')
   let open: HTMLButtonElement | null = null, aside: HTMLElement | null = null
   const shut = () => { aside?.remove(); open?.setAttribute('aria-expanded', 'false'); open = aside = null }
@@ -37,11 +38,21 @@ export function story(place: Place, { fact, more, source }: { fact: string; more
     open = from
     from.setAttribute('aria-expanded', 'true')
     aside = h('aside.topic', {}, h('b', {}, t.name), t.when && h('small', {}, t.when), ...paragraphs(place, t.text, () => {}).map((p) => { p.querySelectorAll('button').forEach((b) => b.replaceWith(b.textContent!)); return p }), t.source && link(t.source))
+    const page = book && from.closest<HTMLElement>('.page')
+    if (page) {
+      const { top, height } = page.getBoundingClientRect()
+      // Never on top of the word it explains.
+      aside.classList.add('slip', from.getBoundingClientRect().top - top > height / 2 ? 'high' : 'low')
+      aside.append(h('button.dismiss', { 'aria-label': 'Close', onclick: () => { shut(); from.focus() } }, '×'))
+      page.append(aside)
+      return
+    }
     from.closest('p')!.after(aside)
     aside.scrollIntoView({ block: 'nearest' })
   }
   box.append(...paragraphs(place, fact, explain))
-  if (more) {
+  if (more && book) box.append(...paragraphs(place, more, explain), ...(source ? [link(source)] : []))
+  else if (more) {
     const rest = h('div.rest', { hidden: true }, ...paragraphs(place, more, explain), source && link(source))
     const ask: HTMLButtonElement = h('button.more', { onclick: () => { rest.hidden = false; ask.remove() } }, 'Read more')
     box.append(ask, rest)

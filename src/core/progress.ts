@@ -84,7 +84,7 @@ export class Progress {
       const path = this.moved.get(key)
       if (!path) return [key, day]
       const id = key.slice(key.indexOf('#') + 1)
-      photos.move(key, secretKey(path, id))
+      void photos.move(key, secretKey(path, id))
       return [secretKey(path, id), day]
     }))
     // Browsers expire cookies; every visit renews them.
@@ -114,20 +114,56 @@ export class Progress {
   }
 }
 
-// Logbook photos are far too big for cookies, and losing them costs nothing but a picture.
-const album = (key: string) => `wm_photo:${key}`
+// Logbook photos are far too big for cookies, and too many for localStorage. Losing them costs nothing but a picture.
+const PHOTOS = 'photos'
+let opened: Promise<IDBDatabase> | undefined
+const album = () => (opened ??= new Promise((yes, no) => {
+  const ask = indexedDB.open('worldmap', 1)
+  ask.onupgradeneeded = () => ask.result.createObjectStore(PHOTOS)
+  ask.onsuccess = () => yes(ask.result)
+  ask.onerror = () => no(ask.error)
+}))
+/** Null when the browser has no room or does not allow it: then the stamp is enough. */
+async function use<R>(mode: IDBTransactionMode, f: (store: IDBObjectStore) => IDBRequest<R>): Promise<R | null> {
+  try {
+    const ask = f((await album()).transaction(PHOTOS, mode).objectStore(PHOTOS))
+    return await new Promise((yes, no) => { ask.onsuccess = () => yes(ask.result); ask.onerror = () => no(ask.error) })
+  } catch { return null }
+}
+/** The first photos were smaller and are still in localStorage. */
+const old = (key: string) => { try { return localStorage.getItem(`wm_photo:${key}`) } catch { return null } }
 export const photos = {
-  get(path: string, id: string) {
-    try { return localStorage.getItem(album(secretKey(path, id))) } catch { return null }
+  get: async (path: string, id: string) => (await use<string | undefined>('readonly', (s) => s.get(secretKey(path, id)))) ?? old(secretKey(path, id)),
+  /** The first visit counts: a replay changes nothing, except where there was only a small old photo. */
+  async add(path: string, id: string, url: string) { await use('readwrite', (s) => s.add(url, secretKey(path, id))) },
+  async move(from: string, to: string) {
+    const url = (await use<string | undefined>('readonly', (s) => s.get(from))) ?? old(from)
+    if (!url) return
+    await use('readwrite', (s) => s.put(url, to))
+    await use('readwrite', (s) => s.delete(from))
+    try { localStorage.removeItem(`wm_photo:${from}`) } catch { /* fine */ }
   },
-  set(path: string, id: string, url: string) {
-    try { localStorage.setItem(album(secretKey(path, id)), url) } catch { /* full or blocked: the stamp is enough */ }
-  },
-  move(from: string, to: string) {
-    try { const url = localStorage.getItem(album(from)); if (url) { localStorage.setItem(album(to), url); localStorage.removeItem(album(from)) } } catch { /* fine */ }
-  },
-  clear() {
+  async clear() {
     try { Object.keys(localStorage).filter((k) => k.startsWith('wm_photo:')).forEach((k) => localStorage.removeItem(k)) } catch { /* fine */ }
+    await use('readwrite', (s) => s.clear())
+  },
+}
+
+/** The pages of the logbook with a bookmark: 'norway/oslo' for a place, 'norway/oslo#tiger' for something in it. */
+const MARKS = 'wm_bookmarks'
+let marked: Set<string> | null = null
+/** As many as fit side by side above the logbook on a phone. */
+export const MOST_BOOKMARKS = 8
+export const bookmarks = {
+  all() {
+    if (!marked) try { marked = new Set(JSON.parse(localStorage.getItem(MARKS) ?? '[]') as string[]) } catch { marked = new Set() }
+    return marked
+  },
+  /** Puts one in, or takes it out. */
+  toggle(key: string) {
+    const all = this.all()
+    if (!all.delete(key)) all.add(key)
+    try { localStorage.setItem(MARKS, JSON.stringify([...all])) } catch { /* then it lasts until the page is closed */ }
   },
 }
 

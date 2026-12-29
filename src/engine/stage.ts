@@ -595,9 +595,9 @@ export class Stage {
         w = Math.min(src.width, h * 1.25), H = w / 1.25
       const x = T.MathUtils.clamp(((at.x + 1) / 2) * src.width - w / 2, 0, src.width - w), y = T.MathUtils.clamp(((1 - at.y) / 2) * src.height - H / 2, 0, src.height - H)
       const a = document.createElement('canvas')
-      a.width = 250
-      a.height = 200
-      a.getContext('2d')!.drawImage(src, x, y, w, H, 0, 0, 250, 200)
+      a.width = 600
+      a.height = 480
+      a.getContext('2d')!.drawImage(src, x, y, w, H, 0, 0, 600, 480)
       this.on.photo(run.id, a.toDataURL('image/webp', 0.72))
     }
   }
