@@ -7,6 +7,7 @@ import place from './location'
 import { RIM, around } from './around'
 import { majorstuen } from './majorstuen'
 import { OVAL, edge, out, rim } from './oval'
+import { visma } from './visma'
 
 // Gustav Vigeland's axis runs from the gate (south-east) to the Wheel of Life (north-west), bearing 303.5 degrees.
 // Here it lies along z, with the gate nearest the camera, so north points 56.5 degrees clockwise from -z.
@@ -416,6 +417,7 @@ export default defineScene(place, {
     const crown = new T.SphereGeometry(1, 9, 6)
     const lime = (p: T.Object3D, x: number, z: number, h: number, y = 0, color = '') => { const g = kit.group(p, x, y, z), c = color || (dice(x, z) > 0.5 ? '#6fa653' : dice(z, x) > 0.5 ? '#83b45f' : '#5f9a52'); g.scale.setScalar(h); g.rotation.y = dice(x, z) * TAU; kit.disk(g, '#7a5a42', 0.055, 0.45, 0, 0, 0, 0.04, 6); kit.mesh(g, crown, c, 0, 0.7, 0).scale.set(0.31, 0.34, 0.31); kit.mesh(g, crown, c, 0.19, 0.56, 0.06).scale.setScalar(0.2) }
     majorstuen(world, close, lime)
+    visma(world)
     for (let i = 0; i < 5; i++) lime(root, -1.55, 5 + i * 0.85, 1.05)
     const near = (x: number, z: number, list: readonly (readonly [number, number, ...unknown[]])[], r: number) => list.some(([a, b]) => Math.hypot(x - a, z - b) < r)
     const lines = [tracks, ...[[[-6.9, 8.1], [-9.1, 4.7], [-10.6, 1.8], [-13.6, -1.6], [-15.3, -3.6]], middelthun, [[-7, 0.25], [-11, -1.5], [-13.7, -3.1], [-15.2, -4.6]], [[8.5, 1.1], [9.8, 1.35], [11.5, 0.75], [13.3, -0.5], [14.5, -2.1], [15.3, -3.6]], [[3, 0], [4.6, -1.6], [4.7, -5.4], [3.4, -7.6], [3.4, -11.4], [0, -13.4]], [[-3, 0], [-4.6, -1.6], [-4.7, -5.4], [-3.4, -7.6], [-3.4, -11.4], [0, -13.4]], [[-2.7, 9.75], [-4.2, 12.2], [-5.2, 14.9]]].map((l) => new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z))))].flatMap((c) => c.getSpacedPoints(40).map((v) => [v.x, v.z] as [number, number]))
