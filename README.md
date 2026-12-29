@@ -7,6 +7,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run check      # types + tests
 npm run test:place norway/oslo   # only the tests of one place
+npm run test:changed             # only what your changes can have broken
 npm run build      # static site in dist/
 ```
 

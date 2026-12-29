@@ -50,7 +50,7 @@ const AROUND: Record<string, string[]> = {
 /** The places for file `n`: the big maps come first, so that every file gets its share of them. */
 function share(n: number): Place[] {
   const only = process.env.PLACE?.split(' ').filter(Boolean)
-  if (only) return only.map((path) => { const place = places.get(path); if (!place) throw new Error(`There is no place called "${path}"`); return place })
+  if (only) return only.filter((_, i) => i % Number(process.env.PLACE_FILES ?? 1) === n - 1).map((path) => { const place = places.get(path); if (!place) throw new Error(`There is no place called "${path}"`); return place })
   const all = [...places.values()].sort((a, b) => a.path.split('/').length - b.path.split('/').length || (a.path < b.path ? -1 : 1))
   return all.filter((_, i) => i % FILES === n - 1)
 }
