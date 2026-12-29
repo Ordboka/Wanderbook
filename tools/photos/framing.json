@@ -1,0 +1,164 @@
+{
+  "norway": {
+    "hessdalen": {"zoom": 0.7}
+  },
+  "norway/agder": {
+    "sheep": {"zoom": 0.55, "dx": 0.1, "dy": 0.08},
+    "privateers": {"yaw": 25},
+    "mandal": {"zoom": 0.75}
+  },
+  "norway/agder/setesdal": {
+    "hovden": {"zoom": 1.15, "dy": 0.08}
+  },
+  "norway/akershus/drobak": {
+    "april": {"look": true, "at": 5.1, "dx": 0.2, "zoom": 0.8, "dy": 0.05}
+  },
+  "norway/buskerud": {
+    "view": {"look": true}
+  },
+  "norway/buskerud/drammen": {
+    "cars": {"look": true, "pitch": 48, "zoom": 1.1}
+  },
+  "norway/buskerud/kongsberg": {
+    "mine": {"look": true}
+  },
+  "norway/finnmark/alta": {
+    "sled": {"zoom": 0.7}
+  },
+  "norway/finnmark/nordkapp": {
+    "bears": {"yaw": -40}
+  },
+  "norway/innlandet": {
+    "racer": {"at": 4.0, "yaw": 30},
+    "jutulhogget": {"zoom": 0.6, "dy": 0.25}
+  },
+  "norway/innlandet/dovrefjell": {
+    "range": {"zoom": 0.8},
+    "guri": {"look": true},
+    "snohetta": {"look": true}
+  },
+  "norway/innlandet/mjosa": {
+    "fjellhallen": {"look": true, "zoom": 1.2, "dx": 0.15}
+  },
+  "norway/innlandet/valdres": {
+    "stols": {"zoom": 0.65, "dy": -0.1},
+    "march": {"look": true},
+    "kongevegen": {"look": true}
+  },
+  "norway/more-romsdal/alesund": {
+    "aksla": {"look": true}
+  },
+  "norway/more-romsdal/andalsnes": {
+    "chapel": {"zoom": 1.6, "dy": -0.1}
+  },
+  "norway/more-romsdal/geiranger": {
+    "sisters": {"auto": false, "zoom": 0.95, "pitch": 12, "dx": -0.06, "dy": 0.06, "sharp": [[0.3, 0.3], [0.28, 0.92], [0.64, 0.85], [0.76, 0.25]]},
+    "village": {"auto": false, "zoom": 0.85, "pitch": 25},
+    "eagleroad": {"auto": false, "zoom": 0.95, "pitch": 12},
+    "ladder": {"auto": false, "zoom": 0.72, "pitch": 18},
+    "photo": {"auto": false, "zoom": 0.75, "pitch": 20},
+    "dalsnibba": {"auto": false, "zoom": 0.66, "pitch": 20, "dy": 0.1},
+    "crack": {"auto": false, "zoom": 0.95},
+    "race": {"auto": false, "zoom": 0.6, "pitch": 20},
+    "hay": {"auto": false, "zoom": 0.95, "pitch": 20},
+    "cars": {"auto": false, "zoom": 0.65},
+    "choc": {"auto": false, "zoom": 0.75},
+    "brand": {"auto": false, "zoom": 0.85, "pitch": 20},
+    "storseter": {"auto": false, "zoom": 0.72, "pitch": 16},
+    "hellesylt": {"auto": false, "zoom": 0.92, "pitch": 18, "dy": -0.09}
+  },
+  "norway/nordland/bodo": {
+    "carpet": {"zoom": 0.85}
+  },
+  "norway/oslo": {
+    "marka": {"zoom": 0.6, "dx": -0.25, "dy": -0.35},
+    "tiger": {"pitch": 22, "yaw": 0, "crop": [0.5, 0.61, 0.22], "sharp": [[0.5, 0.55]]},
+    "karljohan": {"pitch": 40, "yaw": -22}
+  },
+  "norway/oslo/bygdoy": {
+    "fram": {"at": 7.5, "look": true},
+    "kontiki": {"at": 3.4, "look": true},
+    "gol": {"at": 10}
+  },
+  "norway/oslo/ekeberg": {
+    "viewpoint": {"zoom": 1.35, "dx": -0.12, "dy": -0.2, "look": true},
+    "king": {"look": true, "zoom": 0.85}
+  },
+  "norway/oslo/gronland": {
+    "lost": {"pitch": 40, "zoom": 1.2}
+  },
+  "norway/oslo/sagene": {
+    "saw": {"auto": false, "zoom": 0.56, "pitch": 20},
+    "girls": {"auto": false, "zoom": 0.5, "pitch": 20},
+    "torches": {"auto": false, "zoom": 0.58, "pitch": 20, "sharp": [[0.32, 0.75], [0.62, 0.55], [0.85, 0.3]]},
+    "soap": {"auto": false, "zoom": 0.6, "pitch": 24},
+    "syver": {"auto": false, "zoom": 0.45, "pitch": 20},
+    "bull": {"auto": false, "at": 3, "zoom": 0.55, "dx": 0.1, "dy": 0.17},
+    "hens": {"auto": false, "zoom": 0.6, "pitch": 20},
+    "salmon": {"auto": false, "zoom": 0.62, "pitch": 20, "sharp": [[0.4, 0.5], [0.5, 0.15]]},
+    "paper": {"auto": false, "zoom": 0.6, "pitch": 20},
+    "garden": {"auto": false, "zoom": 0.55},
+    "mill": {"auto": false, "zoom": 0.8, "pitch": 24},
+    "church": {"auto": false, "zoom": 0.6},
+    "falls": {"auto": false, "zoom": 0.62, "pitch": 20},
+    "park": {"auto": false, "zoom": 0.5, "pitch": 26},
+    "soria": {"auto": false, "zoom": 0.6, "pitch": 20},
+    "flour": {"auto": false, "zoom": 0.6, "pitch": 20}
+  },
+  "norway/oslo/sentrum": {
+    "theatre": {"zoom": 1.2, "dx": -0.15, "look": true},
+    "grand": {"zoom": 1.1, "dy": 0.12}
+  },
+  "norway/oslo/st-hanshaugen": {
+    "candles": {"yaw": 35, "pitch": 35, "zoom": 1.1, "look": true},
+    "dragon": {"look": true}
+  },
+  "norway/oslo/toyen": {
+    "narr": {"zoom": 1.1, "dy": 0.3, "look": true},
+    "dung": {"look": true}
+  },
+  "norway/rogaland": {
+    "lobster": {"zoom": 0.75}
+  },
+  "norway/rogaland/haugesund": {
+    "avaldsnes": {"look": true}
+  },
+  "norway/telemark/rjukan": {
+    "gunnerside": {"look": true},
+    "sunmirror": {"look": true}
+  },
+  "norway/trondelag": {
+    "thamshavn": {"look": true, "zoom": 0.6},
+    "golden": {"look": true, "zoom": 0.7, "yaw": 60, "pitch": 34}
+  },
+  "norway/trondelag/trondheim/gloshaugen": {
+    "chip": {"dy": -0.12}
+  },
+  "norway/trondelag/trondheim/midtbyen": {
+    "varfrue": {"zoom": 1.4}
+  },
+  "norway/vestfold": {
+    "beech": {"yaw": -22, "pitch": 30, "at": 3.4}
+  },
+  "norway/vestland/bergen": {
+    "rain": {"look": true},
+    "buekorps": {"look": true},
+    "funicular": {"look": true}
+  },
+  "norway/vestland/bergen/troldhaugen": {
+    "paradis": {"look": true},
+    "lantern": {"look": true}
+  },
+  "norway/vestland/hardanger": {
+    "bride": {"zoom": 1.2, "dx": 0.08},
+    "hansteen": {"look": true},
+    "bridge": {"look": true}
+  },
+  "norway/vestland/nordfjord": {
+    "lovatnet": {"zoom": 0.65, "dy": -0.05}
+  },
+  "norway/vestland/sogn": {
+    "urnes": {"look": true},
+    "fridtjof": {"look": true}
+  }
+}

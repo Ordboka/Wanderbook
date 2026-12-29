@@ -36,10 +36,11 @@ src/locations/norway/              #/norway
 | `src/locations` | One folder per place. Contributors work here. |
 | `src/core` | Types, the place tree, saved progress. No 3D. |
 | `src/engine` | Building kit, camera, taps, sound, sparks. |
+| `tools` | Takes pictures and finds collisions. See [docs/polish.md](docs/polish.md). |
 | `public` | The logo: `favicon.svg`, and PNGs of it for older browsers and phones. |
 | `src/ui` | Header, cards, the Wanderbook (`logbook.ts`), and tools for drawing patterns. |
 
-Want to add a place? See [CONTRIBUTING.md](CONTRIBUTING.md).
+Want to add a place? See [CONTRIBUTING.md](CONTRIBUTING.md), [what we like](docs/taste.md) and [the usual mistakes](docs/polish.md).
 
 ## Saved progress
 

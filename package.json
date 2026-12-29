@@ -17,7 +17,13 @@
     "relief": "node scripts/bake-relief.mjs",
     "borders": "node scripts/bake-borders.mjs",
     "world": "node scripts/bake-world.mjs",
-    "cover": "node scripts/draw-cover.mjs"
+    "cover": "node scripts/draw-cover.mjs",
+    "look": "scripts/queue.sh 3 node tools/look.mjs",
+    "hits": "node tools/check.mjs hits",
+    "audit": "node tools/check.mjs audit",
+    "clash": "node tools/check.mjs clash",
+    "photos": "scripts/queue.sh 3 node tools/photos/shoot.mjs",
+    "map": "node tools/map.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya": "^6.0.1",
@@ -35,6 +41,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
+    "playwright": "^1.66.1",
     "pngjs": "^7.0.0",
     "topojson-client": "^3.1.0",
     "typescript": "^7.1.2",

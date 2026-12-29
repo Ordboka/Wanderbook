@@ -7,6 +7,8 @@ npm run dev
 
 Open `#/norway/stavanger`. You now have a working island with three placeholder secrets. A pull request for a place should only touch its own folder.
 
+Two more things to read: [what we like](docs/taste.md), and [the usual mistakes, with the tools that find them](docs/polish.md).
+
 ## What makes a good one
 
 - **Recognisable from the start view.** Pick the three or four things a local would draw.
@@ -144,6 +146,10 @@ As much as the place deserves. A village can have a small island, two sights and
 
 Finds are saved by place and id. If you split a place or move a secret, list the old addresses in the new place's `was: ['norway/alesund#jazz']`, and people keep what they found. When a whole folder moves, `was: ['norway/bergen']` is enough for everything in it. Old links go on working too.
 
+### Pictures for the Wanderbook
+
+Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `npm run photos -- <place path>` takes the ones that are missing, and `npm run photos` lists what is missing everywhere. Until there is one, the page shows the icon.
+
 ## landmark.ts
 
 One mini model, about 1 unit wide, that people tap on the parent's map to enter.
@@ -205,4 +211,4 @@ export default defineFinale({
 
 ## Before you open a pull request
 
-While you work, `npm run test:place norway/oslo/sagene` checks only that place, in seconds. `npm run test:changed` follows the imports and tests everything your changes since the last commit can have broken; name places or folders to look only at those. `npm run types` is the type check, which remembers the last time and is quick after that. Before you commit, `npm run check` builds every place, plays every secret and checks the texts. New places are covered automatically. Tests wait their turn for free cores; put `scripts/queue.sh 3` in front of other heavy commands, such as taking pictures. Only tests in `tests/` are run, so experiments in `.cache` need their own config. Also look at yours by night and on a phone-sized window.
+While you work, `npm run test:place norway/oslo/sagene` checks only that place, in seconds. `npm run test:changed` follows the imports and tests everything your changes since the last commit can have broken; name places or folders to look only at those. `npm run types` is the type check, which remembers the last time and is quick after that. Before you commit, `npm run check` builds every place, plays every secret and checks the texts. New places are covered automatically. Tests wait their turn for free cores; put `scripts/queue.sh 3` in front of other heavy commands, such as taking pictures. Only tests in `tests/` are run, so experiments in `.cache` need their own config. Also look at yours by night and on a phone-sized window; [docs/polish.md](docs/polish.md) has the commands for that.
