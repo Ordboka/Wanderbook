@@ -107,7 +107,7 @@ async function travel() {
     here = place
     if (import.meta.env.DEV) document.querySelector('#shows')?.remove()
     const world = new World(place.info, def, children, sound, nextDoor)
-    hud!.show(place) // first, so that the stage knows how much room the list takes
+    hud!.show(place, !!def.globe) // first, so that the stage knows how much room the list takes
     stage.show(world, def)
     document.title = `${place.info.name} · Wanderbook`
   } catch (error) {

@@ -3,6 +3,7 @@ import * as T from 'three'
 import { countryName, ownName } from '@/core/language'
 import type { SceneDef } from '@/core/types'
 import { arrange, offset, type Box } from './labels'
+import { gesture, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
 import type { Finale, Light } from './party'
@@ -71,6 +72,7 @@ export class Stage {
   private goal = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
   private eye = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
   private nearer = 1
+  private grip = 0
   private home = { yaw: 0, pitch: 35, dist: 34, target: new T.Vector3() }
   /** A closer look at something, for as long as `on()` says. Then the camera goes back to `from`, unless the visitor zoomed or panned meanwhile.
    *  `plan` is what there is to see, until an angle is chosen from which nothing is in the way. */
@@ -320,38 +322,67 @@ export class Stage {
     this.goal.dist *= k
   }
 
+  /** Drag to move, like any map. Drag with Ctrl, Shift or the right button to turn and tilt. Two fingers zoom, turn, tilt and move.
+   *  A globe has nowhere to move to, so there every drag turns it. */
   private controls() {
-    const c = this.canvas, held = new Map<number, { x: number; y: number }>()
-    let moved = 0, spread = 0
-    const gap = () => { const [a, b] = [...held.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
+    const c = this.canvas, held = new Map<number, Finger>()
+    let moved = 0, spread = 0, angle = 0, twisted = false, two: ReturnType<typeof gesture>
+    const pair = () => { const [a, b] = [...held.values()]; return { a, b, gap: Math.hypot(a.x - b.x, a.y - b.y), angle: Math.atan2(b.y - a.y, b.x - a.x), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } }
     c.addEventListener('pointerdown', (e) => {
       c.setPointerCapture(e.pointerId)
-      if (!held.size) moved = 0
-      held.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      if (!held.size) { moved = 0; this.grab(e.clientX, e.clientY) }
+      held.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY })
       this.tell()
-      if (held.size === 2) { spread = gap(); moved = 99 }
+      if (held.size !== 2) return
+      for (const f of held.values()) { f.x0 = f.x; f.y0 = f.y }
+      const now = pair()
+      spread = now.gap; angle = now.angle; moved = 99; twisted = false; two = undefined
+      this.grab(now.x, now.y)
     })
     c.addEventListener('pointermove', (e) => {
-      const was = held.get(e.pointerId)
-      if (!was) {
+      const f = held.get(e.pointerId)
+      if (!f) {
         if (e.pointerType !== 'mouse') return
-        const { door, sight, next, country } = this.hit(e.clientX, e.clientY, true) ?? {}, home = door ? this.world!.doors.find((d) => d.path === door)?.info : undefined
-        c.style.cursor = door || sight || next ? 'pointer' : 'grab'
+        const { door, secret, sight, next, country } = (!this.partyOver && this.hit(e.clientX, e.clientY, true)) || {}, home = door ? this.world!.doors.find((d) => d.path === door)?.info : undefined
+        c.toggleAttribute('data-over', !!(door || secret || sight || next))
         this.pointOut(next)
         this.tell(home?.code ? home.name : country && countryName(country), e.clientX, e.clientY)
         return
       }
-      const dx = e.clientX - was.x, dy = e.clientY - was.y
-      held.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      moved += Math.abs(dx) + Math.abs(dy)
-      if (moved < 7) return
+      const dx = e.clientX - f.x, dy = e.clientY - f.y
+      moved = Math.max(moved, Math.abs(dx) + Math.abs(dy))
+      if (moved < 7) return // still a tap. After this it catches up, so the spot stays under the mouse.
       this.steer()
-      if (held.size === 2) { const now = gap(), [a, b] = [...held.values()]; this.zoom(spread / now, (a.x + b.x) / 2, (a.y + b.y) / 2); spread = now; this.pan(dx / 2, dy / 2) }
-      else if (e.shiftKey || e.buttons === 2) this.pan(dx, dy)
-      else this.turn(dx, dy)
+      if (held.size === 1) {
+        const turn = e.ctrlKey || e.shiftKey || e.metaKey || (e.buttons & 2) > 0
+        c.dataset.held = turn && !this.globe ? 'turn' : 'move'
+        if (turn) this.turn(dx, dy)
+        else this.pan(f.x, f.y, e.clientX, e.clientY)
+        f.x = e.clientX; f.y = e.clientY
+        return
+      }
+      const was = pair()
+      f.x = e.clientX; f.y = e.clientY
+      if (held.size > 2) return
+      const now = pair()
+      two ??= this.globe ? 'move' : gesture(now.a, now.b)
+      if (two === 'tilt') this.turn(0, now.y - was.y)
+      if (two !== 'move') return
+      this.zoom(spread / Math.max(1, now.gap), now.x, now.y)
+      spread = Math.max(1, now.gap)
+      this.pan(was.x, was.y, now.x, now.y)
+      // Fingers that pinch always turn a little. Only a real twist counts.
+      const by = twist(angle, now.angle)
+      if (this.globe || (!twisted && Math.abs(by) < 8)) return
+      if (twisted) this.spin(by, 0)
+      twisted = true
+      angle = now.angle
     })
     const up = (e: PointerEvent) => {
       const was = held.delete(e.pointerId)
+      if (!held.size) delete c.dataset.held
+      // The finger that stays goes on from where it is.
+      for (const f of held.values()) this.grab(f.x, f.y)
       if (was && e.type === 'pointerup' && moved < 7 && !held.size) this.tap(e.clientX, e.clientY, e.pointerType !== 'mouse')
     }
     c.addEventListener('pointerup', up)
@@ -373,8 +404,11 @@ export class Stage {
   }
   private turn(dx: number, dy: number) {
     const k = this.globe ? Math.min(1, (this.goal.dist - this.globe) / (this.home.dist - this.globe)) : 1 // from close by the same drag covers less of the world
-    this.goal.yaw -= dx * 0.3 * k
-    this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + dy * (this.globe ? 0.3 : 0.22) * k, this.globe ? -82 : 8, 82)
+    this.spin(-dx * 0.3 * k, dy * (this.globe ? 0.3 : 0.22) * k)
+  }
+  private spin(yaw: number, pitch: number) {
+    this.goal.yaw += yaw
+    this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + pitch, this.globe ? -82 : 8, 82)
     this.turned()
     this.rise()
   }
@@ -408,13 +442,30 @@ export class Stage {
     g.target.addScaledVector(spot.sub(g.target).clampLength(0, this.reach()), 1 - g.dist / was)
     this.stay()
   }
-  private pan(dx: number, dy: number) {
+  /** A drag begins here. `grip` is how high the thing is that is held: a roof, a hill, or the ground. */
+  private grab(x: number, y: number) {
+    this.grip = this.goal.target.y
+    if (!this.world || this.globe) return
+    this.point(x, y)
+    const { ray } = this.ray, solid = parts(this.world).scenery.reach(ray, this.camera.near, FAR)
+    if (solid < FAR) this.grip = ray.at(solid, new T.Vector3()).y
+  }
+  /** Pulls the map along, so that what was under (x0, y0) comes under (x, y). At once, without easing: it is held. */
+  private pan(x0: number, y0: number, x: number, y: number) {
+    const dx = x - x0, dy = y - y0
     if (this.globe) return this.turn(dx, dy)
     this.visit = null
-    const k = (this.eye.dist * 0.57) / this.canvas.clientHeight, a = this.eye.yaw * T.MathUtils.DEG2RAD, t = this.goal.target
-    t.x -= (dx * Math.cos(a) + dy * Math.sin(a)) * k
-    t.z -= (dy * Math.cos(a) - dx * Math.sin(a)) * k
+    const plane = new T.Plane(UP, -this.grip), under = (x: number, y: number) => { this.point(x, y); return this.ray.ray.intersectPlane(plane, new T.Vector3()) }
+    const from = under(x0, y0), to = under(x, y), k = (this.eye.dist * 0.57) / this.canvas.clientHeight, t = this.goal.target, was = t.clone()
+    // Near the horizon a pixel is a very long way, so there is a limit. In the sky there is nothing to hold: then it goes by the middle of the picture.
+    if (from && to) t.add(from.sub(to).clampLength(0, 8 * k * Math.hypot(dx, dy)))
+    else {
+      const a = this.eye.yaw * T.MathUtils.DEG2RAD, far = dy / Math.max(0.3, Math.sin(this.eye.pitch * T.MathUtils.DEG2RAD))
+      t.x -= (dx * Math.cos(a) + far * Math.sin(a)) * k
+      t.z -= (far * Math.cos(a) - dx * Math.sin(a)) * k
+    }
     this.stay()
+    this.eye.target.add(was.subVectors(t, was))
     this.rise()
   }
   /** From close by: go over what stands in the way, not into it. */

@@ -56,6 +56,7 @@ export class Hud {
   private count = h('span')
   private book = h('button.book', { title: 'Wanderbook', onclick: () => this.act.logbook() }, h('span.icon.book-open'), this.count)
   private tools = h('nav.tools')
+  private moves = h('dl.moves', { 'aria-label': 'How to get around' })
   private needle = h('span.needle', { 'aria-hidden': 'true' })
   private heading = NaN
   /** How many pixels at the bottom of the screen are behind a card. */
@@ -80,6 +81,7 @@ export class Hud {
       this.card,
       this.tools,
       h('div.notes', {}, this.whispers, this.cards),
+      this.moves,
     )
     new ResizeObserver(() => {
       const { height, bottom } = this.cards.getBoundingClientRect()
@@ -89,8 +91,10 @@ export class Hud {
     addEventListener('keydown', (e) => { if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; document.body.classList.contains('partying') ? act.skip() : this.close() })
   }
 
-  show(place: Place) {
+  show(place: Place, globe = false) {
     this.place = place
+    const moves = globe ? [['Drag', 'turn'], ['Scroll', 'zoom']] : [['Drag', 'move'], ['Ctrl + drag', 'turn and tilt'], ['Scroll', 'zoom']]
+    this.moves.replaceChildren(...moves.flatMap(([how, what]) => [h('dt', {}, how), h('dd', {}, what)]))
     dress(this.root, place)
     // The road signs are Norway's. Everywhere else they go with the continent, or with the world.
     document.body.dataset.signs = address(place)[0]?.path === 'norway' ? 'road' : trail(place).findLast(overview)!.path
@@ -116,8 +120,8 @@ export class Hud {
   }
   /** What covers the map right now, as [left, top, right, bottom]. */
   panels() {
-    return [...this.card.children, this.tools, this.whispers.querySelector('.whisper:not(.gone)'), this.cards.firstElementChild].filter((el) => !!el)
-      .map((el) => el.getBoundingClientRect()).map((r): [number, number, number, number] => [r.left, r.top, r.right, r.bottom])
+    return [...this.card.children, this.tools, this.moves, this.whispers.querySelector('.whisper:not(.gone)'), this.cards.firstElementChild].filter((el) => !!el)
+      .map((el) => el.getBoundingClientRect()).filter((r) => r.width).map((r): [number, number, number, number] => [r.left, r.top, r.right, r.bottom])
   }
   refresh() {
     if (!this.place) return

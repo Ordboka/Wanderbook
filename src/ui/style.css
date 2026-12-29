@@ -12,6 +12,9 @@ button { font: inherit; word-spacing: inherit; color: inherit; border: 0; backgr
 #stage { position: fixed; inset: 0; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 canvas:active { cursor: grabbing; }
+canvas[data-over] { cursor: pointer; }
+canvas[data-held='move'] { cursor: grabbing; }
+canvas[data-held='turn'] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%2324304a' stroke-width='5.500'%3E%3Cpath d='M6 13a10.500 10.500 0 0 1 19.500-1.500M26 5v7h-7M26 19a10.500 10.500 0 0 1-19.500 1.500M6 27v-7h7'/%3E%3C/g%3E%3Cpath stroke='%23fff' stroke-width='2.500' d='M6 13a10.500 10.500 0 0 1 19.500-1.500M26 5v7h-7M26 19a10.500 10.500 0 0 1-19.500 1.500M6 27v-7h7'/%3E%3C/svg%3E") 16 16, move; }
 #labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 /* Places have the blue signs of Norwegian roads, with the coat of arms if there is one. A ring stands on the place, and the sign goes around it (`data-side`, see labels.ts). */
 /* The ring fills up like a pie as things are found, white for what is left and blue for what is found, on the map and on the board alike. Complete is a star. Even sizes, so that the star sits in the middle. */
@@ -110,6 +113,13 @@ body.watching #hud .card :is(button, .inside) { pointer-events: none; }
 .notes { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(600px, calc(100vw - 24px)); display: grid; gap: 10px; justify-items: center; color: var(--ink); }
 .cards { position: relative; width: 100%; pointer-events: auto; }
 .cards:empty { display: none; }
+/* How to get around, in the corner. */
+.moves { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto auto; gap: 1px 9px; padding: 7px 12px 8px; border-radius: 6px; font-size: 14px; line-height: 1.35; color: var(--ink); background: #fffaf0d9; box-shadow: 0 2px 8px #1b2a4440; transition: opacity .4s; }
+.moves dt { font-weight: 700; text-align: right; }
+body.partying .moves { opacity: 0; }
+@media (hover: none) { .moves { display: none; } } /* fingers find out by themselves */
+/* No room for both: messages and cards go first. */
+@media (max-width: 1080px) { .notes:has(.whisper, .cards > *) ~ .moves { opacity: 0; } }
 /* A passing remark, with a piece of the band. */
 .whisper { position: relative; color: var(--ink); background: var(--paper); padding: 10px 20px 10px 62px; border-radius: 6px; overflow: hidden; text-align: center; box-shadow: 0 4px 14px #1b2a4450; animation: rise .35s; }
 .whisper::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 46px; background: var(--band) 0 0 / auto 46px; box-shadow: 1px 0 3px #0004; }

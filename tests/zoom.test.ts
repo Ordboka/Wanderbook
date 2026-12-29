@@ -8,7 +8,7 @@ const { Stage } = await import('../src/engine/stage')
 /** A stage with a camera and a mouse, but no graphics. */
 function stage(pitch = 35) {
   const on: Record<string, (e: object) => void> = {}, view = () => ({ yaw: 20, pitch, dist: 34, target: new T.Vector3(1, 0, 2) })
-  const canvas = { clientWidth: 1000, clientHeight: 700, style: {}, setPointerCapture() {}, addEventListener: (n: string, f: (e: object) => void) => (on[n] = f), getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 700 }) }
+  const canvas = { clientWidth: 1000, clientHeight: 700, style: {}, dataset: {}, setPointerCapture() {}, addEventListener: (n: string, f: (e: object) => void) => (on[n] = f), getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 700 }) }
   const s = Object.assign(Object.create(Stage.prototype), { nearer: 1, tip: {}, globe: 0, canvas, on: { compass() {}, covered: () => 0 }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), ray: new T.Raycaster(), goal: view(), eye: view(), home: view(), north: 0, visit: null, dive: null, margin: 0, shift: 0 })
   const run = (frames: number) => { while (frames--) { s.move(1 / 60); s.camera.updateMatrixWorld() } }
   const wheel = (deltaY: number, x: number, y: number) => on.wheel({ deltaY, clientX: x, clientY: y, preventDefault() {} })
@@ -92,7 +92,7 @@ test('after a show the camera goes back to where it was', () => {
 test('zooming or panning during a show keeps that view afterwards', () => {
   for (const move of ['zoom', 'pan']) {
     const { s, view, before, wheel, end } = watching(0.2)
-    move === 'zoom' ? wheel(120, 500, 350) : s.pan(60, 20)
+    move === 'zoom' ? wheel(120, 500, 350) : s.pan(500, 350, 560, 370)
     const mine = view()
     end()
     expect(view()).toEqual(mine)
@@ -102,7 +102,7 @@ test('zooming or panning during a show keeps that view afterwards', () => {
 
 test('turning during a show keeps that angle afterwards', () => {
   const { s, on, view, before, end } = watching(0.2)
-  const drag = (type: string, clientX: number) => on[type]({ pointerId: 1, clientX, clientY: 300, pointerType: 'mouse', buttons: 1 })
+  const drag = (type: string, clientX: number) => on[type]({ pointerId: 1, clientX, clientY: 300, pointerType: 'mouse', buttons: 1, ctrlKey: true })
   drag('pointerdown', 500); drag('pointermove', 600); drag('pointercancel', 600)
   const { yaw } = s.goal
   expect(yaw).not.toBe(20)
@@ -167,8 +167,90 @@ test('you can always come close, and zooming goes to a roof, not through it', ()
 test('from close by the camera goes over a house, not into it', () => {
   const { s, run } = withHouse()
   s.goal.dist = 3; s.goal.target.set(1, 0, 8); run(300)
-  for (let i = 0; i < 60; i++) { s.pan(0, 20); run(3) }
+  for (let i = 0; i < 60; i++) { s.pan(500, 350, 500, 370); run(3) }
   run(300)
   const { x, y, z } = s.camera.position
   expect(Math.abs(x - 1) < 3 && Math.abs(z - 2) < 3 ? y : 9).toBeGreaterThan(4.4)
+})
+
+/** Drag the mouse from one spot to another in ten steps. */
+function drag({ on, run }: ReturnType<typeof stage>, from: number[], to: number[], keys = {}) {
+  const mouse = (type: string, k: number) => on[type]({ pointerId: 1, clientX: from[0] + (to[0] - from[0]) * k, clientY: from[1] + (to[1] - from[1]) * k, pointerType: 'mouse', buttons: 1, ...keys })
+  mouse('pointerdown', 0)
+  for (let i = 1; i <= 10; i++) { mouse('pointermove', i / 10); run(1) }
+  mouse('pointercancel', 1)
+}
+
+test.each([[35, 500, 350], [35, 200, 150], [75, 700, 500], [20, 600, 450]])('at pitch %i the ground at (%i, %i) stays under the mouse', (pitch, x, y) => {
+  const it = stage(pitch), spot = it.ground(x, y), { yaw } = it.s.goal
+  drag(it, [x, y], [x + 90, y + 60])
+  expect(it.screen(spot)[0]).toBeCloseTo(x + 90, 3)
+  expect(it.screen(spot)[1]).toBeCloseTo(y + 60, 3)
+  it.run(100)
+  expect(it.screen(spot)[1]).toBeCloseTo(y + 60, 3) // and it stays there
+  expect(it.s.goal.yaw).toBe(yaw)
+})
+
+test('a roof that is grabbed stays under the mouse too', () => {
+  const it = withHouse(), roof = new T.Vector3(1, 4, 2)
+  it.run(5)
+  const [x, y] = it.screen(roof)
+  drag(it, [x, y], [x - 80, y + 50])
+  expect(it.screen(roof)[0]).toBeCloseTo(x - 80, 1)
+  expect(it.screen(roof)[1]).toBeCloseTo(y + 50, 1)
+})
+
+test.each([{ ctrlKey: true }, { shiftKey: true }, { buttons: 2 }])('with %o a drag turns, and does not move', (keys) => {
+  const it = stage()
+  drag(it, [500, 350], [600, 400], keys)
+  expect(it.s.goal.yaw).toBeLessThan(20)
+  expect(it.s.goal.pitch).toBeGreaterThan(35)
+  expect(it.s.goal.target.toArray()).toEqual([1, 0, 2])
+})
+
+test('dragging the sky never throws you off', () => {
+  const it = stage(8)
+  drag(it, [500, 5], [500, 300])
+  expect(it.s.goal.target.distanceTo(it.s.home.target)).toBeLessThanOrEqual(13.001)
+})
+
+test('a globe turns, also without a key', () => {
+  const it = stage()
+  Object.assign(it.s, { globe: 8, sun: new T.DirectionalLight() })
+  drag(it, [500, 350], [600, 350])
+  expect(it.s.goal.yaw).toBeLessThan(20)
+  expect(it.s.goal.target.toArray()).toEqual([1, 0, 2])
+})
+
+/** Two fingers: where each is at `k` from 0 to 1. */
+function fingers({ on, run }: ReturnType<typeof stage>, path: (k: number) => number[][]) {
+  const touch = (type: string, k: number) => path(k).forEach(([clientX, clientY], pointerId) => on[type]({ pointerId, clientX, clientY, pointerType: 'touch', buttons: 1 }))
+  touch('pointerdown', 0)
+  for (let i = 1; i <= 30; i++) { touch('pointermove', i / 30); run(1) }
+  touch('pointercancel', 1)
+  run(300)
+}
+
+test('two fingers up or down together tilt, and nothing else', () => {
+  const it = stage()
+  fingers(it, (k) => [[450, 350 + 90 * k], [550, 350 + 90 * k]])
+  expect(it.s.goal.pitch).toBeGreaterThan(45)
+  expect(it.s.goal).toMatchObject({ yaw: 20, dist: 34 })
+  expect(it.s.goal.target.toArray()).toEqual([1, 0, 2])
+})
+
+test('twisting two fingers turns the map along with them', () => {
+  const it = stage(75), east = it.ground(600, 350)
+  fingers(it, (k) => [0, Math.PI].map((a) => [500 + 100 * Math.cos(a + k), 350 + 100 * Math.sin(a + k)]))
+  const [x, y] = it.screen(east), turned = Math.atan2(y - 350, x - 500)
+  expect(turned).toBeGreaterThan(0.6) // clockwise, like the fingers: 1 radian, less what it takes to notice
+  expect(turned).toBeLessThan(1.05)
+  expect(it.s.goal.dist).toBeCloseTo(34, 0)
+})
+
+test('a crooked pinch does not turn the map', () => {
+  const it = stage()
+  fingers(it, (k) => [[450 - 80 * k, 350 - 8 * k], [550 + 80 * k, 350 + 8 * k]])
+  expect(it.s.goal.dist).toBeLessThan(20)
+  expect(it.s.goal).toMatchObject({ yaw: 20, pitch: 35 })
 })
