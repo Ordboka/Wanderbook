@@ -6,7 +6,7 @@ export default defineLocation({
   within: 'europe',
   code: 'SE',
   tagline: 'Red cottages, more lakes than anybody has time for, and a good deal of forest in between. Pick a county in colour: the pale ones are waiting for their turn.',
-  coords: [62.2, 15.2],
+  coords: [59.6, 15.4],
   secrets: {
     dagenh: {
       name: 'Everybody change sides',
