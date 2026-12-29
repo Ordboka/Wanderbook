@@ -31,6 +31,10 @@ const RAIL = {
   varmland: { body: '#eef0ee', roof: '#f0b83a', nose: '#f3c14c', skirt: '#4f9a4c', rake: 0.6 },
   /** X-tåget, Gävleborg: grey and white, with red. */
   xtag: { body: '#d6d8da', roof: '#d2303a', nose: '#e0453f', slash: '#d2303a', rake: 0.6 },
+  /** SL's commuter trains (X60) around Stockholm: white, with blue doors and a blue sweep around the dark front. */
+  pendel: { body: '#eef1f5', roof: '#dfe4ea', nose: '#3f8fd0', doors: '#2f7fc6', rake: 0.6 },
+  /** Roslagsbanan (X10p), the narrow line to Täby and Kårsta: light blue, with a grey skirt. */
+  roslag: { body: '#5aa6d6', roof: '#aeb8bf', skirt: '#8b969d', nose: '#5aa6d6', doors: '#4a94c6', rake: 0.08 },
   /** The airport train to Arlanda. */
   arlanda: { body: '#f0ce22', roof: '#dcdde0', rake: 0.95 },
 } satisfies Record<string, RailLivery>
