@@ -1,5 +1,6 @@
 import { times } from '../patterns'
 import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, SNOW, c, down, fir, l, p, r, sticker, waves } from './kit'
+import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, c, down, fir, l, move, p, r, sticker, twice } from './kit'
 
 const FALU = '#9b3a2c'
 export const sweden: Record<string, () => string> = {
@@ -13,4 +14,6 @@ export const sweden: Record<string, () => string> = {
   'sweden/norrbotten': () => sticker('wide', '#8fc4e2', `${c(97, 30, 9, '#ffe2a0')}${down(84, '#f4fafc')}${p('M10 84l16-18 10 9 9-6 12 15z', '#dcebf3')}${p('M36 75l5-15 15-9L60 20l4 31 15 9 5 15z', '#a2473a')}${p('M44 53l16-31 16 31z', '#94392c')}${p('M50 51l10-20 10 20z', '#fff')}${p('M52.500 49.500l7.500-15 7.500 15z', '#6fa3c4')}${l('M60 34v16M56 42v8M64 42v8M53 45h14', '#fff', 1.500)}${l('M60 22V13', '#3f7f6c', 3.500)}${c(60, 11.500, 2, GOLD)}${times(4, (i) => c(47 + i * 8.700, 60, 1.700, GOLD))}${r(41, 67, 38, 3.500, '#fff')}${r(30, 75, 60, 4, '#f0b428')}${times(8, (i) => c(33.500 + i * 7.600, 82, 3.600, NIGHT) + c(33.500 + i * 7.600, 82, 1.300, '#dfe5e8'))}`, 'NORRBOTTEN', { band: '#2f7ea8', y: 97, ink: CREAM }),
   // The monster of the big lake, on a clear autumn day.
   'sweden/jamtland': () => sticker('round', '#a9d3e6', `${p('M-5 66L22 34l16 16 20-26 24 30 14-12 32 26z', '#b9633a')}${p('M48 37l10-13 10 13-6-2-5 4-4-4z', SNOW)}${times(9, (i) => c(8 + i * 13, 66 - (i % 2) * 4, 7, ['#eab331', '#d98a2b', '#f0c94f'][i % 3]))}${down(70, '#2a6d9c')}${l('M20 84a11 13 0 0 1 22 0M46 84a13 16 0 0 1 26 0', '#2f7358', 9)}${p('M76 88V52q-1-13 10-15 9-2 14 4l8 4q4 5-3 7H91q-4 1-4 8v28z', '#2f7358')}${p('M82 41q-8-1-8 9 1 6 5 3 3-5 3-12z', '#1f5340')}${c(92, 44, 3.600, '#fff')}${c(93, 44.500, 1.700, INK)}${c(107, 48, 1.400, INK)}${waves(86, '#cfe8ef', 4)}`, 'JÄMTLAND', { band: '#1f5340', y: 99, ink: CREAM, size: 24 }),
+  // Too big for the rock it sits on, and it knows what it costs.
+  'sweden/vastra-gotaland': () => sticker('wide', '#8fc9d8', `${p('M-4 74q18-24 44-20 26-14 48 0 22-4 36 20v20H-4z', '#e3ab98')}${l('M40 54l-6 16M88 54l5 16', '#c98d7c', 2)}${move(6, 10, 0.9, `${twice(`${l('M53 62L38 72M53 67L39 79M54 71L43 84', '#a5281d', 3)}${l('M55 40Q47 20 24 19', '#c23b2a', 1.800)}${l('M52 52Q38 52 35 42', '#c23b2a', 5)}${p('M35 46Q22 44 23 31q1-8 7-11l3 11 6-9q6 8 2 18-2 5-6 6z', '#d5402c', `stroke="${INK}" stroke-width="1.200"`)}`)}${p('M60 34q11 3 11 20 0 12-5 20H54q-5-8-5-20 0-17 11-20z', '#d5402c', `stroke="${INK}" stroke-width="1.200"`)}${l('M52 56q8 4 16 0M53 63q7 4 14 0M54 70q6 3 12 0', '#8f2318', 1.800)}${c(55, 41, 3, '#fff')}${c(65, 41, 3, '#fff')}${c(55.5, 41.5, 1.500, INK)}${c(64.500, 41.5, 1.500, INK)}`)}${down(80, '#2b7ea6')}`, 'VÄSTRA GÖTALAND', { band: '#1f5474', y: 96, wide: 92 }),
 }
