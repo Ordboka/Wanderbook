@@ -62,8 +62,15 @@ export default defineScene(place, {
     // One more house, with the curtains open: somebody on the second floor is only going to finish this level. Nobody counts it, and the window is at the back.
     { const { g, room } = home(kit, root, '#d98d6a', 1.6, 3.4, { w: 1.3, h: 1.05, d: 1.1, floors: 3, bays: 3, turn: SLANT + Math.PI, floor: 2, view: 0.72, paper: kit.glow('#7f86d8', '#b9c2dc') }); kit.box(g, awning[4], 1.15, 0.06, 0.2, 0, 0.3, -0.6); kit.box(g, '#9c5a48', 0.12, 0.28, 0.12, 0.35, 1.05, 0.2)
       kit.box(room, '#3f6f78', 0.17, 0.06, 0.18, -0.1, 0, -0.1); kit.box(room, '#3f6f78', 0.05, 0.14, 0.18, -0.19, 0, -0.1) // the sofa
-      const gamer = kit.person(room, -0.1, -0.005, -0.075, { coat: '#e9b23b', trousers: '#3a4660', hair: '#4a3428', size: 0.48, turn: Math.PI / 2 }); gamer.legL.rotation.x = gamer.legR.rotation.x = -1.45
-      for (const s of [-1, 1]) kit.ball(gamer.head, '#22242e', 0.032, s * 0.088, 0.07, 0); kit.tube(gamer.head, '#22242e', [[-0.09, 0.09, 0], [-0.06, 0.16, 0], [0, 0.182, 0], [0.06, 0.16, 0], [0.09, 0.09, 0]], 0.012) // headphones
+      // The flag of Pakistan on the wall behind his head, across from the television.
+      { const flag = kit.group(room, -0.347, 0.15, -0.14), white = '#ffffff', arc = (r: number, x: number, y: number, from: number, to: number) => Array.from({ length: 15 }, (_, i): [number, number] => { const a = from + ((to - from) * i) / 14; return [x + r * Math.cos(a), y + r * Math.sin(a)] })
+        flag.rotation.y = Math.PI / 2; kit.box(flag, '#01411c', 0.18, 0.12, 0.006); kit.box(flag, white, 0.045, 0.12, 0.008, -0.0675)
+        const sign = kit.group(flag, 0.0225, 0.06, 0.004); sign.rotation.z = Math.PI / 4 // the moon opens towards the upper corner, with the star in it
+        kit.cut(sign, white, [...arc(0.036, 0, 0, 0.62, Math.PI * 2 - 0.62), ...arc(0.0303, 0.0098, 0, Math.PI * 2 - 0.76, 0.76)], 0.004)
+        kit.cut(sign, white, Array.from({ length: 10 }, (_, i): [number, number] => { const r = i % 2 ? 0.005 : 0.0125, a = (i * Math.PI) / 5; return [0.022 + r * Math.cos(a), r * Math.sin(a)] }), 0.004) }
+      const gamer = kit.person(room, -0.1, -0.005, -0.075, { coat: '#e9b23b', trousers: '#3a4660', skin: '#b98058', hair: '#1d1a1e', size: 0.48, turn: Math.PI / 2 }); gamer.legL.rotation.x = gamer.legR.rotation.x = -1.45
+      for (const s of [-1, 1]) kit.ball(gamer.head, '#e8e6e0', 0.032, s * 0.088, 0.07, 0); kit.tube(gamer.head, '#e8e6e0', [[-0.09, 0.09, 0], [-0.06, 0.16, 0], [0, 0.182, 0], [0.06, 0.16, 0], [0.09, 0.09, 0]], 0.012) // headphones
+      kit.ball(gamer.head, '#1d1a1e', 0.079, 0, 0.03, 0.02, 0.042, 0.071) // a short beard
       const pad = kit.live(gamer.g, 0, 0.235, 0.17); kit.box(pad, '#22242e', 0.11, 0.022, 0.05); kit.ball(pad, '#ff6a4a', 0.009, 0.03, 0.024, 0); kit.ball(pad, '#5fe0c0', 0.009, -0.03, 0.024, 0)
       kit.box(room, '#6b4a3a', 0.09, 0.06, 0.22, 0.29, 0, -0.13); const tv = kit.group(room, 0.3, 0.06, -0.13); kit.halo(room, '#6fb8ff', 0.7, 0.12, 0.15, -0.02, { strength: 0.45 }); kit.box(tv, '#22242e', 0.02, 0.15, 0.24); kit.box(tv, kit.lit('#58b6f0'), 0.006, 0.13, 0.22, -0.012, 0.01, 0); kit.box(tv, kit.lit('#58b85a'), 0.008, 0.03, 0.22, -0.013, 0.01, 0) // a platform game
       const hero = kit.live(tv), coins = [0, 1, 2].map(() => { const c = kit.live(tv); kit.box(c, kit.lit('#ffd24a'), 0.006, 0.016, 0.016, -0.018, 0, 0); return c }); kit.box(hero, kit.lit('#e8402f'), 0.008, 0.028, 0.02, -0.018, 0, 0)
