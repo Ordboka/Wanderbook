@@ -1,5 +1,5 @@
 import { picture } from '@/core/pictures'
-import { MOST_BOOKMARKS, bookmarks, collected, parties, photos, type Progress } from '@/core/progress'
+import { MOST_BOOKMARKS, bookmarks, collected, parties, type Progress } from '@/core/progress'
 import { address, family, lookup, moved, overview, trail, world, type Place } from '@/core/registry'
 import type { SecretInfo, SightInfo } from '@/core/types'
 import { ownName } from '@/core/language'
@@ -329,7 +329,7 @@ export class Logbook {
   }
   private title() {
     const { sights, secrets } = score(this.progress, world, true), far = share(this.progress, world)
-    const clear = () => { if (confirm('Empty the Wanderbook and start again?')) { this.progress.clear(); void photos.clear(); parties.clear(); this.show(this.at, 0, true) } }
+    const clear = () => { if (confirm('Empty the Wanderbook and start again?')) { this.progress.clear(); parties.clear(); this.show(this.at, 0, true) } }
     const page = this.page(1, undefined, 'front', false, h('h2', { tabindex: '-1' }, 'Wanderbook'), h('p', {}, 'Everything seen and found on the map'), ticket(far),
       h('p.sum', {}, h('span.key.sights', {}, `${sights.found} of ${sights.total} sights`), h('span.key.secrets', {}, `${secrets.found} of ${secrets.total} secrets`)),
       sights.found + secrets.found > 0 && h('button.ask', { onclick: clear }, 'Start again'))

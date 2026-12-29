@@ -30,7 +30,7 @@ export interface Show {
   look?: [x: number, y: number, z: number] | T.Object3D
   /** The camera walks around it: [second, degrees from the opening view, pitch, how much of the usual distance (1)], in order. For what has two sides worth seeing. A single stop holds one angle: for flat things, which the automatic angle may show edge-on. A visitor who turns the view takes over. */
   walk?: [at: number, turn: number, pitch: number, near?: number][]
-  /** Which second goes in the logbook as a photo. */
+  /** Which second makes the best picture for the Wanderbook. */
   photo?: number
   /** Sits out the show for a complete place, where everything plays at once. For what hides the others, needs their spot, or is no story for a party. */
   solo?: boolean
@@ -46,7 +46,7 @@ export function walkAt(walk: NonNullable<Show['walk']>, t: number, cut = false):
 }
 /** Whole turns to forget when the camera goes home from `turn` degrees away. Up to three quarters round it goes back the way it came, because that way is known to be clear. After that, home is just ahead. */
 export const wholeTurns = (turn: number) => Math.trunc((turn + Math.sign(turn) * 90) / 360) * 360
-export interface Running { id: string; show: Show; target: T.Object3D; t: number; cue: number; photographed: boolean; quiet?: boolean }
+export interface Running { id: string; show: Show; target: T.Object3D; t: number; cue: number; quiet?: boolean }
 export interface Door { path: string; info: LocationInfo; group: T.Group; top: number }
 
 export interface Sight { id: string; info: SightInfo; at: T.Vector3; size: [w: number, d: number]; on?: T.Object3D }
@@ -200,7 +200,7 @@ export class World {
   perform(id: string): Running | undefined {
     const act = this.acts.get(id)
     if (!act || this.running.some((r) => r.id === id)) return
-    const run = { id, ...act, t: 0, cue: 0, photographed: false }
+    const run = { id, ...act, t: 0, cue: 0 }
     this.running.push(run)
     return run
   }
@@ -212,7 +212,7 @@ export class World {
     const { show, target } = found, dark = this.night > 0.5
     if (show.when && (show.when === 'night') !== dark)
       return show.otherwise ?? (dark ? 'Fast asleep. Try again in daylight.' : 'Nothing happens. Maybe after dark?')
-    this.running.push({ id, show, target, t: 0, cue: 0, photographed: false })
+    this.running.push({ id, show, target, t: 0, cue: 0 })
     return null
   }
 
@@ -229,10 +229,10 @@ export class World {
   }
   /** Who joins in when everything here plays at once. */
   get cast() { return [...this.shows, ...this.acts].filter(([, { show }]) => !show.solo).map(([id]) => id) }
-  /** One more time, at any hour, without a sound or a photo. */
+  /** One more time, at any hour, without a sound. */
   encore(id: string) {
     const found = this.shows.get(id) ?? this.acts.get(id)
-    if (found && !this.running.some((r) => r.id === id)) this.running.push({ id, ...found, t: 0, cue: 0, photographed: true, quiet: true })
+    if (found && !this.running.some((r) => r.id === id)) this.running.push({ id, ...found, t: 0, cue: 0, quiet: true })
   }
   /** Forget the show, to try another one. */
   recast() { this.party?.stop(); this.party?.root.removeFromParent(); this.party?.works.dispose(); this.party = undefined }

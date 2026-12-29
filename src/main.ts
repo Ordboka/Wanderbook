@@ -1,7 +1,7 @@
 import './ui/fonts.css'
 import './ui/icons.css'
 import './ui/style.css'
-import { Progress, cookieStore, parties, photos } from '@/core/progress'
+import { Progress, cookieStore, parties } from '@/core/progress'
 import { around, lookup, moved, overview, places, world as top, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
 import { Stage } from '@/engine/stage'
@@ -47,7 +47,6 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
     if (news) hud!.progressed(place, 'sights')
   },
   read: (id) => progress.has(here!.path, id),
-  photo: (id, url) => void photos.add(here!.path, id, url),
 })
 const logbook = new Logbook(progress, go, (place) => party(place))
 hud = new Hud(document.querySelector('#hud')!, progress, {

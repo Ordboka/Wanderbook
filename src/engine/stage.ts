@@ -1,4 +1,4 @@
-// The screen side of things: renderer, light, sky, camera, taps, labels and photos.
+// The screen side of things: renderer, light, sky, camera, taps and labels.
 import * as T from 'three'
 import { countryName, ownName } from '@/core/language'
 import type { SceneDef } from '@/core/types'
@@ -21,7 +21,6 @@ export interface StageEvents {
   sight(id: string): void
   /** Has the visitor read about this sight? */
   read(id: string): boolean
-  photo(id: string, url: string): void
   /** How many pixels at the bottom of the screen are behind a card. */
   covered(): number
   /** Everything that lies on top of the map right now: the list, the buttons, a message. Labels go around it. */
@@ -494,7 +493,7 @@ export class Stage {
     this.light(k, dt, party?.light)
     if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt) }
     this.renderer.render(this.scene, this.camera)
-    if (world) { this.snap(world); this.place() }
+    if (world) this.place()
   }
 
   private light(k: number, dt: number, { sky, sun, much = 0, dim = 1 }: Light = {}) {
@@ -608,23 +607,6 @@ export class Stage {
       if (at) style.transform = `translate(-50%,-100%) translate(${whole(x + at[0])}px,${whole(y + at[1])}px)`
       style.zIndex = String(Math.round((1 - z) * 1e5) + (tag.sight ? 0 : 1e5 - 1)) // a ring is smaller than a sign, so it goes on top
     })
-  }
-
-  /** A picture for the logbook, taken straight after a frame is drawn. */
-  private snap(world: World) {
-    for (const run of world.running) {
-      if (run.photographed || run.t < (run.show.photo ?? run.show.seconds * 0.45)) continue
-      run.photographed = true
-      const src = this.renderer.domElement, at = centre(run.target).project(this.camera)
-      const h = src.height * (this.visit ? 0.56 / this.frameUp(this.visit.closer).back : 0.56), // the logbook wants it as close as the scene asked for
-        w = Math.min(src.width, h * 1.25), H = w / 1.25
-      const x = T.MathUtils.clamp(((at.x + 1) / 2) * src.width - w / 2, 0, src.width - w), y = T.MathUtils.clamp(((1 - at.y) / 2) * src.height - H / 2, 0, src.height - H)
-      const a = document.createElement('canvas')
-      a.width = 600
-      a.height = 480
-      a.getContext('2d')!.drawImage(src, x, y, w, H, 0, 0, 600, 480)
-      this.on.photo(run.id, a.toDataURL('image/webp', 0.72))
-    }
   }
 }
 interface View extends Angle { dist: number; target: T.Vector3 }

@@ -43,7 +43,7 @@ Want to add a place? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Saved progress
 
-Finds are kept in cookies per country (`wb_norway`, then `wb_norway.2` and so on when one is full), renewed on every visit. Safari deletes cookies set by scripts after 7 days without a visit. Which places have had their show is kept in `localStorage` (`wb_parties`), and so are the bookmarks in the Wanderbook (`wb_bookmarks`). Its photos are too big for that and live in IndexedDB (`wanderbook`); without them the Wanderbook shows the icon instead.
+Finds are kept in cookies per country (`wb_norway`, then `wb_norway.2` and so on when one is full), renewed on every visit. Safari deletes cookies set by scripts after 7 days without a visit. Which places have had their show is kept in `localStorage` (`wb_parties`), and so are the bookmarks in the Wanderbook (`wb_bookmarks`). A find's picture comes from `public/photos/<place path>/<id>.webp`; without one the Wanderbook shows the icon instead.
 
 To move to accounts and a database, write another `ProgressStore` (`load` and `save`, in `src/core/progress.ts`) and pass it to `new Progress(...)` in `src/main.ts`. Nothing else knows where progress lives.
 

@@ -83,9 +83,7 @@ export class Progress {
     this.found = new Map([...await this.store.load()].map(([key, day]) => {
       const path = this.moved.get(key)
       if (!path) return [key, day]
-      const id = key.slice(key.indexOf('#') + 1)
-      void photos.move(key, secretKey(path, id))
-      return [secretKey(path, id), day]
+      return [secretKey(path, key.slice(key.indexOf('#') + 1)), day]
     }))
     // Browsers expire cookies; every visit renews them.
     if (this.found.size) await this.store.save(this.found)
@@ -112,37 +110,6 @@ export class Progress {
   onChange(f: () => void) {
     this.listeners.add(f)
   }
-}
-
-// Its photos are far too big for cookies, and too many for localStorage. Losing them costs nothing but a picture.
-const PHOTOS = 'photos'
-let opened: Promise<IDBDatabase> | undefined
-const album = () => (opened ??= new Promise((yes, no) => {
-  const ask = indexedDB.open('wanderbook', 1)
-  ask.onupgradeneeded = () => ask.result.createObjectStore(PHOTOS)
-  ask.onsuccess = () => yes(ask.result)
-  ask.onerror = () => no(ask.error)
-}))
-/** Null when the browser has no room or does not allow it: then the stamp is enough. */
-async function use<R>(mode: IDBTransactionMode, f: (store: IDBObjectStore) => IDBRequest<R>): Promise<R | null> {
-  try {
-    const ask = f((await album()).transaction(PHOTOS, mode).objectStore(PHOTOS))
-    return await new Promise((yes, no) => { ask.onsuccess = () => yes(ask.result); ask.onerror = () => no(ask.error) })
-  } catch { return null }
-}
-export const photos = {
-  get: async (path: string, id: string) => (await use<string | undefined>('readonly', (s) => s.get(secretKey(path, id)))) ?? null,
-  /** The first visit counts: a replay changes nothing. */
-  async add(path: string, id: string, url: string) { await use('readwrite', (s) => s.add(url, secretKey(path, id))) },
-  async move(from: string, to: string) {
-    const url = await use<string | undefined>('readonly', (s) => s.get(from))
-    if (!url) return
-    await use('readwrite', (s) => s.put(url, to))
-    await use('readwrite', (s) => s.delete(from))
-  },
-  async clear() {
-    await use('readwrite', (s) => s.clear())
-  },
 }
 
 /** The pages of the logbook with a bookmark: 'norway/oslo' for a place, 'norway/oslo#tiger' for something in it. */
