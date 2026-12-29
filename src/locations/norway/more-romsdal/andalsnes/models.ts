@@ -15,7 +15,8 @@ export function chapel(kit: Kit, p: T.Object3D) {
   for (const u of [-0.45, 0.45]) kit.box(g, '#2b2a33', 0.24, 0.1, 0.3, 0, 0, u)
   const tints = ['#ff9f5a', '#6fc3ff', '#ffd75e', '#9be28a', '#ff8fb0']
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { kit.box(g, '#f2e6cf', 0.02, 0.15, 0.17, s * 0.16, 0.18, -0.5 + i * 0.21); kit.box(g, kit.glow(tints[i], ['#d98a56', '#6aa9cf', '#dcbf5a', '#86bd78', '#d58299'][i], 1.6), 0.03, 0.12, 0.14, s * 0.16, 0.195, -0.5 + i * 0.21) }
-  kit.box(g, '#4a2a22', 0.02, 0.2, 0.14, 0.165, 0.11, 0.56)
+  for (const s of [-1, 1]) kit.box(g, '#4a2a22', 0.02, 0.2, 0.14, s * 0.165, 0.11, 0.56)
+  kit.box(g, '#8f8b80', 0.12, 0.05, 0.2, -0.22, -0.02, 0.56) // the step
   kit.box(g, '#f7f3e8', 0.035, 0.3, 0.035, 0, 0.44, 0.55); kit.box(g, '#f7f3e8', 0.17, 0.035, 0.035, 0, 0.62, 0.55)
   return g
 }

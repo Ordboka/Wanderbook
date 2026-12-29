@@ -162,7 +162,7 @@ The last stretch is a toll road. It is open from about May to October, once the 
     storseter: {
       name: 'Storseterfossen, from behind',
       icon: '💦',
-      at: [12.65, -1.5, 2.75],
+      at: [13.05, -1.55, 2.75],
       size: [1.9, 1.5],
       fact: 'Most waterfalls are looked at from the front. At Storseterfossen the path goes in behind the water, on a shelf in the rock, and you see the valley through a thundering curtain. Nobody comes out quite dry.',
       more: `The river runs out over an edge of hard rock, and there is room to walk underneath. A railing helps, since the stones are wet.

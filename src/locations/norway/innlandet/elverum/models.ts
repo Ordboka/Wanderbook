@@ -34,11 +34,14 @@ export function horse(kit: Kit, p: T.Object3D, coat = '#c99a5a', mane = '#efe3c8
   const legs = [[0.15, 0.06], [0.15, -0.06], [-0.16, 0.06], [-0.16, -0.06]].map(([x, z]) => { const l = kit.live(g, x, 0.36, z); kit.rod(l, coat, [0, 0, 0], [0, -0.34, 0], 0.035); return l })
   return { g, body, head, walk(k: number, amount = 0.5) { legs.forEach((l, i) => (l.rotation.z = Math.sin(k + (i === 0 || i === 3 ? 0 : Math.PI)) * amount)) } }
 }
-/** The folk high school: long, white-yellow, two floors, with the gym at one end. The front faces +z. */
+/** The folk high school: long, white-yellow, two floors, with the gym at one end. The front faces +z. Returns the front door. */
 export function school(kit: Kit, p: T.Object3D) {
   const long = kit.group(p, -0.35, 0, -0.45); long.rotation.y = Math.PI / 2
   kit.house(long, '#ead9a8', 0, 0, { w: 0.85, d: 2.1, h: 0.78, floors: 2, roof: '#8a4a3c', pitch: 0.5, door: false })
   kit.house(p, '#ead9a8', 1.0, -0.3, { w: 0.85, d: 1.25, h: 0.66, roof: '#8a4a3c', pitch: 0.5, door: false, chimney: false })
-  kit.box(p, '#fff8ec', 0.42, 0.44, 0.2, -0.35, 0, 0.06); kit.box(p, '#6a4030', 0.2, 0.32, 0.03, -0.35, 0.03, 0.17); for (const s of [-1, 1]) kit.rod(p, '#fff8ec', [-0.35 + s * 0.24, 0, 0.32], [-0.35 + s * 0.24, 0.46, 0.32], 0.02); const cap = kit.group(p, -0.35, 0.46, 0.18); kit.cut(cap, '#8a4a3c', [[-0.32, 0], [0.32, 0], [0, 0.17]], 0.42)
-  kit.box(p, '#c9c2b4', 0.6, 0.06, 0.3, -0.35, -0.01, 0.3)
+  // The porch is high enough for a king.
+  kit.box(p, '#fff8ec', 0.46, 0.68, 0.2, -0.35, 0, 0.06); kit.box(p, '#2a1d18', 0.32, 0.6, 0.012, -0.35, 0.04, 0.16); for (const s of [-1, 1]) kit.rod(p, '#fff8ec', [-0.35 + s * 0.26, 0, 0.34], [-0.35 + s * 0.26, 0.69, 0.34], 0.02); const cap = kit.group(p, -0.35, 0.68, 0.18); kit.cut(cap, '#8a4a3c', [[-0.34, 0], [0.34, 0], [0, 0.15]], 0.42)
+  kit.box(p, '#c9c2b4', 0.66, 0.06, 0.3, -0.35, -0.01, 0.31)
+  const door = kit.live(p, -0.51, 0.05, 0.172); kit.box(door, '#6a4030', 0.32, 0.59, 0.02, 0.16, 0, 0); kit.ball(door, '#d9a83e', 0.013, 0.285, 0.28, 0.016)
+  return door
 }

@@ -25,6 +25,7 @@ export function giske({ kit, root, sound, sparks, act }: World, x: number, z: nu
   const whole = kit.live(g); kit.cut(whole, plaster, [[-a - 0.014, 0], [a + 0.014, 0], [a + 0.014, H], [0, H + UP], [-a - 0.014, H]], D + 0.026) // no seams once it is done
   const lid = kit.live(g), slope = Math.atan2(UP, a), len = Math.hypot(UP, a) + 0.1
   for (const s of [-1, 1]) kit.box(lid, slate, len, 0.05, D + 0.14, s * (a / 2 + 0.03), H + UP / 2 - 0.02, 0).rotation.z = -s * slope
+  kit.box(lid, slate, 0.09, 0.05, D + 0.14, 0, H + UP - 0.005, 0)
   kit.box(lid, plaster, 0.2, 0.2, 0.2, 0, H + UP - 0.1, D / 2 - 0.16); kit.cone(lid, slate, 0.18, 0.34, 0, H + UP + 0.1, D / 2 - 0.16, 4).rotation.y = Math.PI / 4
   const trim = kit.live(g); for (const s of [-1, 1]) for (const u of [-0.26, 0.1]) { kit.box(trim, slate, 0.03, 0.25, 0.13, s * (a + 0.012), 0.17, u); kit.box(trim, kit.window, 0.04, 0.21, 0.09, s * (a + 0.012), 0.19, u) }
   kit.box(trim, '#b9a08f', 0.24, 0.3, 0.03, 0, 0, D / 2 + 0.012); kit.ball(trim, '#b9a08f', 0.12, 0, 0.3, D / 2 + 0.012, 0.12, 0.016); kit.box(trim, '#6b3f30', 0.16, 0.3, 0.05, 0, 0, D / 2 + 0.012)
@@ -51,12 +52,12 @@ export function giske({ kit, root, sound, sparks, act }: World, x: number, z: nu
       const done = !on || t > dab(N - 1) + 0.24; whole.visible = done
       white.forEach((s, i) => { const k = t < 0.8 ? 1 - ramp(t, 0.3, 0.75) : part(t, dab(i), dab(i) + 0.22); s.visible = k > 0.01 && !done; s.scale.set(1, Math.max(0.01, k), 1) })
       const roof = t < 0.7 ? 1 - ramp(t, 0.25, 0.6) : pop(part(t, 3.5, 3.85)); show(lid, roof); lid.position.y = t > 1 ? 0.5 * (1 - part(t, 3.5, 3.85)) : 0; trim.visible = done
-      const sail = part(t, 0.5, 1.6), gone = ramp(t, 4, 5.2); show(ship, hold(t, 0.4, 0.7, 4.8, 5.2)); ship.position.set(1.5, -0.13 + 0.02 * Math.sin(t * 3), lerp(2.1, 0.9, ramp(sail, 0, 1)) + 1.1 * gone); ship.rotation.y = lerp(1.57, 1.25, sail) + 3 * ramp(t, 3.7, 4.4)
+      const sail = part(t, 0.5, 1.6), gone = part(t, 3.5, 4.8) ** 2; show(ship, hold(t, 0.4, 0.7, 4.4, 4.8)); ship.position.set(1.54 + 0.5 * gone, -0.13 + 0.02 * Math.sin(t * 3), lerp(2.1, 0.9, ramp(sail, 0, 1)) - 0.85 * gone); ship.rotation.y = lerp(1.57, 1.25, sail) - 0.2 * gone
       blocks.forEach((b, i) => { const s = 1.4 + i * 0.36, k = part(t, s, s + 0.36); b.visible = t > 0.5 && k < 1; const w = V(ship.position.x - 0.12 + 0.1 * (i % 3), 0.12 + 0.13 * Math.floor(i / 3), ship.position.z + 0.14 - 0.12 * (i % 3)); b.position.lerpVectors(w, V(0, 0.2, slice(i)), k); b.position.y += 0.9 * 4 * k * (1 - k); b.rotation.y = k * 3 })
       const shock = hold(t, 6.6, 6.9, 9.8, 10.2), proud = hold(t, 3.7, 3.9, 4.5, 4.7)
       show(mason, hold(t, 0.8, 1.1, 10, 10.4), 1.35); mason.position.set(0.95, 0.1 * proud * Math.abs(Math.sin(t * 10)), 0.82); mason.rotation.y = lerp(0.8, -0.9, ramp(t, 3.4, 3.7)) + 0.12 * shock * Math.sin(t * 9); mason.rotation.x = -0.1 * shock
       hands.forEach((h, i) => { h.rotation.x = -2.6 * proud - 2.75 * shock; h.rotation.z = (i ? -1 : 1) * 0.35 * shock })
-      const go = part(t, 4.8, 6.7), pace = V(-side - 0.02, 0, lerp(-0.42, 0.5, go)), leave = ramp(t, 6.9, 8)
+      const go = part(t, 4.8, 6.7), pace = V(-side - 0.02, 0, lerp(-0.3, 0.5, go)), leave = ramp(t, 6.9, 8)
       show(painter, hold(t, 4.3, 4.6, 7.7, 8.1), 1.3); painter.position.set(pace.x + 0.15 * leave, 0.03 * Math.abs(Math.sin(t * 9)), pace.z + 0.55 * leave); painter.rotation.y = lerp(1.2, 0.2, ramp(t, 6.7, 7)); brush.rotation.x = t < 6.8 ? -1.7 + 0.8 * Math.sin(t * 16) : -0.3
       const come = part(t, 7.4, 8.3), kiss = hold(t, 8.3, 8.5, 8.8, 9); show(pilgrim, hold(t, 7.3, 7.6, 10, 10.4), 1.3); pilgrim.position.set(lerp(0.5, 0.24, come), 0.03 * Math.abs(Math.sin(t * 10)) * (come < 1 ? 1 : 0) + 0.14 * Math.abs(Math.sin(t * 9)) * hold(t, 9, 9.1, 9.8, 10), D / 2 + lerp(0.75, 0.2, come) - 0.05 * kiss); pilgrim.rotation.set(-0.2 * kiss, t < 9 ? Math.PI + 0.3 * (1 - come) : lerp(Math.PI, 0, ramp(t, 9, 9.2)), 0)
       show(sum, pop(part(t, 8.8, 9.1)) * out); sum.position.set(0.75, 1.2 + 0.12 * part(t, 8.8, 10), 0.75)
@@ -100,9 +101,9 @@ export function alnes({ kit, root, sound, sparks, act }: World, x: number, z: nu
       show(boat, hold(t, 1.4, 1.8, 10.2, 10.7)); boat.position.copy(p); boat.position.y += 0.06 + 0.015 * Math.sin(t * 3) + 0.06 * Math.max(0, bump); boat.rotation.set(0.25 * bump, 0.05 + 0.25 * Math.sin(t * 1.4) * (t < 4.3 ? 1 : 0), 0.3 * bump)
       const seek = hold(t, 2.2, 2.5, 4.1, 4.3), cross = hold(t, 4.7, 4.9, 5.4, 5.6), joy = hold(t, 6.6, 6.8, 9.8, 10.1)
       fisher.rotation.y = 1.2 * Math.sin(t * 2.2) * seek + 0.6 * (cross + joy); fisher.position.y = 0.06 + 0.07 * joy * Math.abs(Math.sin(t * 8)); fisher.scale.setScalar(1.05); peer.rotation.x = -2.3 * seek - (2.5 + 0.5 * Math.sin(t * 22)) * cross - 2.8 * joy
-      const step = ramp(t, 7.3, 8.1); show(keeper, t < 6 ? hold(t, 1, 1.3, 4.9, 5.2) : hold(t, 7.1, 7.4, 10.2, 10.7), 1.3); keeper.position.set(t < 6 ? 0.42 : lerp(0.1, 0.02, step), 0.02 * Math.abs(Math.sin(t * 9)) * (step > 0 && step < 1 ? 1 : 0), t < 6 ? 0.36 : lerp(0.3, 0.6, step)); keeper.rotation.y = t < 6 ? -0.8 + 0.6 * ramp(t, 2.1, 2.4) : -0.15
+      const step = ramp(t, 7.3, 8.1); show(keeper, t < 6 ? hold(t, 1, 1.3, 4.9, 5.2) : hold(t, 7.1, 7.4, 10.2, 10.7), 1.3); keeper.position.set(t < 6 ? 0.42 : lerp(0.12, 0.34, step), 0.02 * Math.abs(Math.sin(t * 9)) * (step > 0 && step < 1 ? 1 : 0), t < 6 ? 0.36 : lerp(0.3, 0.6, step)); keeper.rotation.y = t < 6 ? -0.8 + 0.6 * ramp(t, 2.1, 2.4) : -0.15
       arms.forEach((m, i) => { m.rotation.x = t < 6 ? (i ? 0 : -1.7 * hold(t, 1.1, 1.3, 2, 2.3)) - 0.3 * hold(t, 4.4, 4.6, 5, 5.2) : -1.45 })
-      show(cake, hold(t, 7.4, 7.8, 10.2, 10.7)); cake.position.set(keeper.position.x - 0.03, keeper.position.y + 0.37, keeper.position.z + 0.27); wicks.forEach((f, i) => show(f, part(t, 8.2 + i * 0.15, 8.4 + i * 0.15) * out))
+      show(cake, hold(t, 7.4, 7.8, 10.2, 10.7), 0.62); cake.position.set(keeper.position.x - 0.03, keeper.position.y + 0.33, keeper.position.z + 0.27); wicks.forEach((f, i) => show(f, part(t, 8.2 + i * 0.15, 8.4 + i * 0.15) * out))
     },
     focus: 0.14, look: [-0.3, 0.5, 0.45], walk: [[0, 0, 27, 1]],
   })
@@ -142,6 +143,7 @@ export function church({ kit, root, sound, sparks, secret }: World, x: number, z
     },
     focus: 0.16, look: [0.15, 0.95, 0.4], photo: 3.1, walk: [[0, 34, 27, 1]],
   })
+  return g
 }
 
 // ---------- the Swan Pharmacy by the canal ----------
@@ -157,16 +159,16 @@ export function pharmacy({ kit, root, sound, sparks, secret, every }: World, at:
   const wings = [-1, 1].map((s) => { const w = kit.live(swan, s * 0.07, 0.13, 0); kit.ball(w, '#f1f4f7', 0.03, s * 0.02, 0, -0.03, 0.05, 0.14); const far = kit.live(w); kit.ball(far, snow, 0.12, s * 0.13, 0.01, -0.03, 0.014, 0.09); return { w, far } })
   const phial = kit.live(neck, 0, 0.2, 0.17); kit.disk(phial, '#7a4a2e', 0.035, 0.08, 0, -0.05, 0); kit.disk(phial, '#7a4a2e', 0.014, 0.04, 0, 0.03, 0); kit.box(phial, '#fff6e4', 0.05, 0.035, 0.05, 0, -0.03, 0.012)
   const patient = mr.doll(kit, g, '#8a5a9e', { hair: '#6d4630', scarf: '#6d4630' }), arms = [-1, 1].map((s) => mr.limb(kit, patient, '#8a5a9e', s)), scarf = kit.disk(patient, '#e9b23b', 0.095, 0.06, 0, 0.335, 0), nose = kit.live(patient, 0, 0.42, 0.095); kit.ball(nose, '#e2453a', 0.03); scarf.name = 'scarf'
-  const bubbles = Array.from({ length: 6 }, (_, i) => { const b = kit.live(g); kit.ball(b, ['#8fe0b0', '#b6f0d0'][i % 2], 0.045); return b }), perch = V(px, py, pz), land = V(-0.36, 0, 0.78), stand = V(0.2, 0, 0.78)
+  const bubbles = Array.from({ length: 6 }, (_, i) => { const b = kit.live(g); kit.ball(b, ['#8fe0b0', '#b6f0d0'][i % 2], 0.045); return b }), perch = V(px, py, pz), land = V(-0.12, 0, 0.84), stand = V(0.48, 0, 0.8)
   every(() => { g.visible = there() })
   secret('swan', g, {
     seconds: 10,
-    cues: [...[0.6, 0.85, 1.1].map((s): Cue => [s, () => sound.hiss({ from: 700, to: 300, dur: 0.12, vol: 0.12 })]), [1.9, () => { sound.glide(300, 900, { dur: 0.3, vol: 0.12 }); sound.hiss({ from: 2500, to: 500, dur: 0.4, vol: 0.2, delay: 0.3 }); }], [2.25, () => sparks.burst(g.localToWorld(V(0.2, 0.6, 0.95)), { n: 14, colors: ['#ffffff', '#cfeef6'], up: 0.6, speed: 1 })], [2.9, () => sound.tune('67:.5 64:.5', { bpm: 190, voice: 'brass', vol: 0.1 })], ...[3.3, 3.6, 3.9].map((s): Cue => [s, () => sound.hiss({ from: 500, to: 250, dur: 0.16, vol: 0.1 })]),
+    cues: [...[0.6, 0.85, 1.1].map((s): Cue => [s, () => sound.hiss({ from: 700, to: 300, dur: 0.12, vol: 0.12 })]), [1.9, () => { sound.glide(300, 900, { dur: 0.3, vol: 0.12 }); sound.hiss({ from: 2500, to: 500, dur: 0.4, vol: 0.2, delay: 0.3 }); }], [2.25, () => sparks.burst(g.localToWorld(V(0.48, 0.6, 0.97)), { n: 14, colors: ['#ffffff', '#cfeef6'], up: 0.6, speed: 1 })], [2.9, () => sound.tune('67:.5 64:.5', { bpm: 190, voice: 'brass', vol: 0.1 })], ...[3.3, 3.6, 3.9].map((s): Cue => [s, () => sound.hiss({ from: 500, to: 250, dur: 0.16, vol: 0.1 })]),
       [4.7, () => sound.glide(700, 300, { dur: 0.4, vol: 0.1 })], [5.3, () => sound.glide(200, 120, { dur: 0.3, type: 'sawtooth', vol: 0.05 })], ...[5.9, 6.25, 6.6].map((s, i): Cue => [s, () => sound.note(76 + i * 4, { voice: 'glass', vol: 0.14, dur: 0.15 })]), [7, () => sound.tune('72:.5 76:.5 79:.5 84:1', { bpm: 240, voice: 'bell', vol: 0.1 })]],
     play(t) {
       // A cold walks in. The sign over the door has seen worse.
       const cough = 0.12 * Math.abs(Math.sin(t * 12)) * hold(t, 0.4, 0.5, 1.2, 1.4), wind = hold(t, 1.8, 2.15, 2.2, 2.3), blow = hold(t, 2.2, 2.27, 2.4, 2.7)
-      show(patient, hold(t, 0.1, 0.4, 9.3, 9.7), 1.3); const come = part(t, 0.2, 1.6), well = hold(t, 7, 7.2, 9, 9.3); patient.position.copy(stand).add(V(0.75 * (1 - come), 0.03 * Math.abs(Math.sin(t * 9)) * (come < 1 ? 1 : 0) + 0.18 * well * Math.abs(Math.sin(t * 9)), 0.35 * (1 - come)))
+      show(patient, hold(t, 0.1, 0.4, 9.3, 9.7), 1.3); const come = part(t, 0.2, 1.6), well = hold(t, 7, 7.2, 9, 9.3); patient.position.copy(stand).add(V(0.5 * (1 - come), 0.03 * Math.abs(Math.sin(t * 9)) * (come < 1 ? 1 : 0) + 0.18 * well * Math.abs(Math.sin(t * 9)), 0.35 * (1 - come)))
       patient.rotation.set(-0.3 * wind + 0.45 * blow + cough, lerp(-1.6, 0.1, ramp(t, 1.4, 1.7)) - 0.9 * hold(t, 3.8, 4.1, 7, 7.2) + TAU * ramp(t, 7.1, 8), 0.12 * Math.sin(t * 26) * hold(t, 5.1, 5.3, 5.8, 6)); arms.forEach((m) => (m.rotation.x = -1.4 * hold(t, 0.4, 0.5, 1.2, 1.4) - 2.7 * well)); show(nose, (t < 7 ? 1 : 1 - ramp(t, 7, 7.3)) * (1 + 0.6 * wind))
       const down = ramp(t, 3.1, 4.1), up = ramp(t, 7.9, 9), fly = hold(t, 3, 3.2, 4, 4.2) + hold(t, 7.8, 8, 8.9, 9.1), way = down - up; swan.position.lerpVectors(perch, land, way); swan.position.y += 0.35 * Math.sin(Math.PI * way) * (way > 0 && way < 1 ? 1 : 0); swan.scale.setScalar(1.55)
       swan.rotation.set(0.35 * boing(t, 2.35, 18, 3), 1.3 * hold(t, 3.4, 4, 7.6, 8.4), 0.3 * boing(t, 2.35, 14, 3)); neck.rotation.x = 0.35 * hold(t, 2.7, 2.9, 3.1, 3.3) + 0.55 * hold(t, 4.5, 4.8, 5.2, 5.5) + 0.12 * Math.sin(t * 9) * well
@@ -174,6 +176,6 @@ export function pharmacy({ kit, root, sound, sparks, secret, every }: World, at:
       show(phial, hold(t, 3, 3.2, 7.4, 7.7)); phial.rotation.x = 1.5 * hold(t, 4.6, 4.8, 5.2, 5.5)
       bubbles.forEach((b, i) => { const k = part(t, 5.9 + i * 0.2, 7.2 + i * 0.2); show(b, k > 0 && k < 1 ? Math.sin(Math.PI * k) : 0, 1 + 0.3 * (i % 3)); b.position.set(stand.x - 0.1 + 0.12 * Math.sin(i * 2.3 + k * 5), 0.6 + 0.8 * k, stand.z + 0.12) })
     },
-    focus: 0.13, look: [0, 0.6, 0.6], photo: 4.9, walk: [[0, 3, 40, 1]],
+    focus: 0.13, look: [0.1, 0.6, 0.6], photo: 4.9, walk: [[0, 85, 33, 1]],
   })
 }

@@ -10,10 +10,10 @@ const Q = Math.PI / 2
 export function ferry(kit: Kit, p: P) {
   const b = kit.live(p), hull = (k: number): P2[] => [[-0.52 * k, -0.2 * k], [0.32 * k, -0.2 * k], [0.55 * k, 0], [0.32 * k, 0.2 * k], [-0.52 * k, 0.2 * k]]
   kit.area(b, '#1f5a45', hull(1), { h: 0.13, y: -0.05, soft: false }); kit.area(b, '#e9b52e', hull(1.03), { h: 0.05, y: 0.07, soft: false }); kit.area(b, '#3f7a60', hull(0.96), { h: 0.02, y: 0.115, soft: false })
-  kit.box(b, '#fbfaf4', 0.68, 0.2, 0.33, -0.12, 0.12, 0); kit.box(b, kit.window, 0.6, 0.08, 0.345, -0.13, 0.19, 0); for (let i = 0; i < 5; i++) kit.box(b, '#fbfaf4', 0.03, 0.09, 0.35, -0.36 + i * 0.115, 0.185, 0)
-  kit.box(b, '#fbfaf4', 0.2, 0.15, 0.25, 0.09, 0.32, 0); kit.box(b, '#a8683c', 0.21, 0.09, 0.26, 0.095, 0.36, 0); kit.box(b, kit.window, 0.22, 0.07, 0.22, 0.095, 0.37, 0); kit.box(b, '#fbfaf4', 0.24, 0.025, 0.29, 0.09, 0.47, 0)
-  kit.rod(b, '#f2efe8', [0.05, 0.48, 0], [0.03, 0.72, 0], 0.012); kit.ball(b, kit.glow('#7dff9a', '#9fe0b0'), 0.022, 0.03, 0.73, 0); kit.ring(b, '#e2552e', 0.05, 0.018, 0.225, 0.22, 0.09).rotation.y = Q
-  for (const z of [-0.12, 0.12]) kit.disk(b, '#e8ecee', 0.045, 0.1, -0.35, 0.32, z, 0.045, 10)
+  kit.box(b, '#fbfaf4', 0.54, 0.2, 0.33, -0.2, 0.12, 0); kit.box(b, kit.window, 0.46, 0.08, 0.345, -0.2, 0.19, 0); for (let i = 0; i < 4; i++) kit.box(b, '#fbfaf4', 0.03, 0.09, 0.35, -0.365 + i * 0.11, 0.185, 0)
+  kit.box(b, '#fbfaf4', 0.2, 0.15, 0.25, -0.05, 0.32, 0); kit.box(b, '#a8683c', 0.21, 0.09, 0.26, -0.045, 0.36, 0); kit.box(b, kit.window, 0.22, 0.07, 0.22, -0.045, 0.37, 0); kit.box(b, '#fbfaf4', 0.24, 0.025, 0.29, -0.05, 0.47, 0)
+  kit.rod(b, '#f2efe8', [-0.09, 0.48, 0], [-0.11, 0.72, 0], 0.012); kit.ball(b, kit.glow('#7dff9a', '#9fe0b0'), 0.022, -0.11, 0.73, 0); kit.ring(b, '#e2552e', 0.05, 0.018, 0.085, 0.22, 0.09).rotation.y = Q
+  for (const z of [-0.12, 0.12]) kit.disk(b, '#e8ecee', 0.045, 0.1, -0.37, 0.32, z, 0.045, 10)
   return b
 }
 

@@ -2,18 +2,18 @@
 import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { doll, limb, show } from '../more-romsdal/parts'
-import { ground } from './ground'
+import { LAWNS, MOUNDS, ground } from './ground'
 import { racer } from './models'
-import type { Cue, Spots, Stage } from './sights'
+import type { Cue, Stage } from './sights'
 
 const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
 
-export function secrets({ kit, root, sound, sparks, secret }: Stage, at: Spots) {
-  const { height } = ground()
+export function secrets({ kit, root, sound, sparks, secret }: Stage) {
+  const { height, spot } = ground()
 
   // ---------- Il Tempo Gigante ----------
   {
-    const s = at.racer, site = kit.live(root, s.x, s.y, s.z), ring = Array.from({ length: 20 }, (_, i): [number, number] => [Math.cos((i / 20) * TAU) * 0.98, Math.sin((i / 20) * TAU) * 0.72])
+    const s = spot('racer'), site = kit.live(root, s.x, s.y, s.z), ring = Array.from({ length: 20 }, (_, i): [number, number] => [Math.cos((i / 20) * TAU) * 0.98, Math.sin((i / 20) * TAU) * 0.72])
     kit.path(site, '#c9b083', ring, 0.42, { y: 0.03, closed: true }); kit.house(site, '#e9e4d6', 0, -0.05, { w: 0.5, d: 0.72, h: 0.32, turn: Math.PI / 2, roof: '#55606a', chimney: false }); for (const [x, c] of [[-0.42, '#c8402c'], [0.44, '#e0a93e']] as const) { kit.rod(site, '#efe9da', [x, 0, 0.32], [x, 0.5, 0.32], 0.012); kit.box(site, c, 0.18, 0.11, 0.012, x + 0.09, 0.38, 0.32) }
     const r = racer(kit, site), flame = kit.live(r.car, -0.75, 0.32, 0), smoke = Array.from({ length: 7 }, () => { const q = kit.live(site); kit.ball(q, '#e9e6e0', 0.1); return q }); kit.cone(flame, kit.lit('#ff8a2a'), 0.085, 0.36, 0, 0, 0, 8).rotation.z = Math.PI / 2; kit.cone(flame, kit.lit('#ffe07a'), 0.045, 0.2, 0, 0, 0, 8).rotation.z = Math.PI / 2
     const SIZE = 0.62, spin = (t: number) => { const k = part(t, 1.4, 6.6); return TAU * 4 * (k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2) }
@@ -35,8 +35,8 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage, at: Spots) 
 
   // ---------- Løten, December 1863 ----------
   {
-    const s = at.birth, site = kit.live(root, s.x, s.y, s.z), cast = kit.live(site), sky = kit.live(cast, 0, 0, -0.62)
-    /* the Røros line runs between the farm and the family */ kit.house(site, '#f2ead8', -0.5, -0.74, { w: 0.5, d: 0.72, h: 0.36, turn: Math.PI / 2, roof: '#5b4a48' }); kit.house(site, '#a8402f', 0.3, -1.05, { w: 0.34, d: 0.46, h: 0.26, y: -0.05, turn: 0.2, roof: '#4d4a50', chimney: false }); kit.tree(site, 0.86, 0.2, 0.55, 0, '#d99a34')
+    const s = spot('birth'), site = kit.live(root, s.x, s.y, s.z), cast = kit.live(site), sky = kit.live(cast, 0, 0, -0.62)
+    kit.house(site, '#f2ead8', -0.5, -0.74, { w: 0.5, d: 0.72, h: 0.36, turn: Math.PI / 2, roof: '#5b4a48' }); kit.house(site, '#a8402f', 0.3, -1.05, { w: 0.34, d: 0.46, h: 0.26, y: -0.05, turn: 0.2, roof: '#4d4a50', chimney: false }); kit.tree(site, 0.86, 0.2, 0.55, 0, '#d99a34')
     const cradle = kit.live(site, 0.05, 0, 0.3), baby = kit.live(cradle, 0, 0.17, 0), hands = [-1, 1].map((q) => { const h = kit.live(baby, q * 0.12, 0.05, 0.05); kit.rod(h, '#f4efe6', [q * 0.02, -0.12, -0.03], [0, 0, 0], 0.028); kit.ball(h, '#efc39f', 0.034, 0, 0.01, 0, 0.05, 0.03); return h }), mouth = kit.live(baby, 0, 0.055, 0.105)
     kit.box(cradle, '#8a5a3a', 0.42, 0.13, 0.24, 0, 0.05, 0); kit.box(cradle, '#f6f2ea', 0.36, 0.03, 0.19, 0, 0.17, 0); for (const q of [-0.16, 0.16]) kit.cut(cradle, '#6a4630', [[-0.17, 0.06], [-0.1, 0], [0.1, 0], [0.17, 0.06]], 0.03, q, 0, 0).rotation.y = Math.PI / 2; for (const q of [-1, 1]) kit.cut(cradle, '#8a5a3a', [[-0.12, 0], [0.12, 0], [0.12, 0.16], [0, 0.24], [-0.12, 0.16]], 0.025, q * 0.21, 0.05, 0).rotation.y = Math.PI / 2
     kit.lathe(baby, '#f4efe6', [[0, -0.12], [0.11, -0.12], [0.08, 0], [0, 0.02]], 0, 0, 0, 12); kit.ball(baby, '#efc39f', 0.105, 0, 0.11, 0.01, 0.125, 0.1); kit.ball(baby, '#c9a06a', 0.03, 0, 0.235, 0.02, 0.018, 0.03); for (const q of [-1, 1]) kit.ball(baby, '#2a2230', 0.018, q * 0.042, 0.135, 0.1, 0.022, 0.012); kit.ball(mouth, '#5a2430', 0.032, 0, 0, 0, 0.045, 0.014)
@@ -59,7 +59,7 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage, at: Spots) 
 
   // ---------- potato gold ----------
   {
-    const s = at.farm, site = kit.live(root, s.x, s.y, s.z), cast = kit.live(site)
+    const s = spot('farm'), site = kit.live(root, s.x, s.y, s.z), cast = kit.live(site)
     kit.house(site, '#a8402f', -0.62, -0.42, { w: 0.46, d: 0.7, h: 0.32, turn: Math.PI / 2, roof: '#4d4a50', chimney: false }); kit.box(site, '#f2ead8', 0.5, 0.36, 0.4, 0.45, 0, -0.5); kit.box(site, '#8a8f98', 0.54, 0.04, 0.44, 0.45, 0.36, -0.5); kit.disk(site, '#c9ccd0', 0.05, 0.42, 0.6, 0.36, -0.55); kit.sign(site, 'POTETGULL', 0.11, 0.45, 0.24, -0.29, { bg: '#c8372d', ink: '#ffe39a', font: '900 84px Arial, sans-serif' })
     kit.box(site, '#8a6a48', 1.7, 0.05, 0.78, 0, -0.02, 0.42); for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { kit.ball(site, '#79593b', 0.12, -0.74 + i * 0.185, 0.03, 0.14 + r * 0.19, 0.045, 0.06); if (!(r === 2 && i > 3 && i < 7)) kit.ball(site, (i + r) % 3 ? '#6f9a4a' : '#8aa84a', 0.055, -0.74 + i * 0.185, 0.09, 0.14 + r * 0.19, 0.05) }
     const farmer = doll(kit, site, '#4f6f9a', { hat: '#d9b05a', trousers: '#5a4a3a' }), arm = limb(kit, farmer, '#4f6f9a', 1), fork = kit.live(arm, 0.02, -0.17, 0); kit.rod(fork, '#8a6040', [0, 0.16, 0], [0, -0.26, 0], 0.013); for (const x of [-0.04, 0, 0.04]) kit.rod(fork, '#7a7f88', [x, -0.26, 0], [x, -0.36, 0.01], 0.009); farmer.position.set(0.52, 0.04, 0.52); farmer.rotation.y = -1.2; arm.rotation.x = -0.5
@@ -83,8 +83,8 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage, at: Spots) 
 
   // ---------- Morokulien ----------
   {
-    const s = at.fun, site = kit.live(root, s.x, s.y, s.z), stone = '#ded8cb'
-    kit.area(site, '#a9c065', [[-0.95, -0.75], [0.95, -0.75], [1.05, 0.2], [0.8, 0.9], [-0.8, 0.9], [-1.05, 0.2]], { y: -0.06, h: 0.08 }); kit.box(site, '#fff3d6', 0.035, 0.012, 1.7, 0, 0.022, 0.06)
+    const s = spot('fun'), site = kit.live(root, s.x, s.y, s.z), stone = '#ded8cb'
+    kit.area(site, '#a9c065', LAWNS.fun, { y: -0.26, h: 0.28 }); kit.box(site, '#fff3d6', 0.035, 0.012, 1.7, 0, 0.022, 0.06)
     kit.box(site, '#b5afa2', 0.62, 0.08, 0.5, 0, 0, -0.32); kit.box(site, stone, 0.44, 0.1, 0.34, 0, 0.08, -0.32); for (const q of [-1, 1]) { const c = kit.box(site, stone, 0.12, 1.05, 0.18, q * 0.085, 0.18, -0.32); c.rotation.z = q * 0.02; const m = kit.group(site, q * 0.13, 1.22, -0.32); kit.lathe(m, stone, [[0, 0], [0.06, 0], [0.05, 0.13], [0, 0.16]], 0, 0, 0, 8); kit.ball(m, stone, 0.045, 0, 0.19, 0); kit.rod(m, stone, [0, 0.12, 0.02], [-q * 0.13, 0.1, 0.03], 0.02) }
     kit.house(site, '#a8402f', 0.62, -0.42, { w: 0.34, d: 0.42, h: 0.22, roof: '#4d4a50', turn: -0.3 }); kit.flag(site, -0.72, 0, -0.2, { h: 0.95 }); kit.flag(site, 0.4, 0, -0.02, { h: 0.95, field: '#1f66a8', edge: '#f7cc2f', cross: '#f7cc2f' })
     const pair = [doll(kit, site, '#ba1f33', { hair: '#d9b05a' }), doll(kit, site, '#1f66a8', { hair: '#6d4630' })], arms = pair.map((p, i) => limb(kit, p, ['#ba1f33', '#1f66a8'][i], i ? -1 : 1, 0.16)), waves = [0, 1, 2].map(() => { const q = kit.live(site, 0.62, 0.62, -0.42); kit.ring(q, kit.lit('#ffd77a'), 0.2, 0.012); return q }), mast = kit.group(site, 0.62, 0.4, -0.42); kit.rod(mast, '#7a7f88', [0, 0, 0], [0, 0.4, 0], 0.01)
@@ -105,8 +105,8 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage, at: Spots) 
 
   // ---------- Hundorp, 1021 ----------
   {
-    const s = at.thing, site = kit.live(root, s.x, s.y, s.z), wood = '#8a5a36', deep = '#6d4427'
-    kit.area(site, '#b5b85e', [[-0.95, -0.7], [0.95, -0.7], [1.05, 0.3], [0.7, 0.9], [-0.7, 0.9], [-1.05, 0.3]], { y: -0.06, h: 0.08 }); for (const [x, z, r] of [[-0.75, -0.62, 0.3], [0.05, -0.85, 0.36], [0.85, -0.55, 0.26]]) kit.ball(site, '#93ab54', r, x, 0, z, r * 0.55)
+    const s = spot('thing'), site = kit.live(root, s.x, s.y, s.z), wood = '#8a5a36', deep = '#6d4427'
+    kit.area(site, '#b5b85e', LAWNS.thing, { y: -0.26, h: 0.28 }); for (const [x, z, r] of MOUNDS) kit.ball(site, '#93ab54', r, x, 0, z, r * 0.55)
     // Thor, in two halves, which nobody has noticed yet.
     const god = kit.live(site, -0.1, 0.02, -0.1); kit.disk(god, '#8f8a80', 0.26, 0.09, 0, 0, 0, 0.22, 9)
     const halves = [-1, 1].map((q) => { const h = kit.live(god, q * 0.02, 0.09, 0); const g = new T.LatheGeometry([[0, 0], [0.17, 0], [0.19, 0.25], [0.15, 0.5], [0.12, 0.56], [0.15, 0.64], [0.15, 0.8], [0.1, 0.9], [0, 0.92]].map(([a, b]) => new T.Vector2(a, b)), 9, q > 0 ? 0 : Math.PI, Math.PI); kit.mesh(h, g, wood).position.x = -q * 0.02; kit.box(h, '#33241a', 0.012, 0.8, 0.2, 0, 0.04, 0); kit.ball(h, '#fff1c9', 0.032, q * 0.052, 0.74, 0.135); kit.ball(h, '#241d2b', 0.016, q * 0.05, 0.74, 0.163); kit.box(h, deep, 0.085, 0.024, 0.04, q * 0.055, 0.785, 0.14).rotation.z = q * 0.3; kit.cone(h, '#b5562f', 0.075, 0.3, q * 0.05, 0.4, 0.115, 6).rotation.set(Math.PI, 0, 0); h.children.at(-1)!.position.y = 0.66; kit.rod(h, wood, [q * 0.15, 0.48, 0], [q * 0.24, 0.3, 0.1], 0.04); return h })
@@ -133,7 +133,7 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage, at: Spots) 
 
   // ---------- Skjåk ----------
   {
-    const s = at.dry, site = kit.live(root, s.x, s.y, s.z), cast = kit.live(site), brown = kit.live(site), green = kit.live(site), field = [[-0.6, 0.12], [0.55, 0.1], [0.65, 0.72], [-0.55, 0.76]] as [number, number][]
+    const s = spot('dry'), site = kit.live(root, s.x, s.y, s.z), cast = kit.live(site), brown = kit.live(site), green = kit.live(site), field = [[-0.6, 0.12], [0.55, 0.1], [0.65, 0.72], [-0.55, 0.76]] as [number, number][]
     kit.area(brown, '#cdb06a', field, { y: -0.01, h: 0.05 }); for (let i = 0; i < 18; i++) kit.rod(brown, '#b8934a', [-0.45 + 0.18 * (i % 6), 0.03, 0.24 + 0.18 * Math.floor(i / 6)], [-0.45 + 0.18 * (i % 6) + 0.03, 0.1, 0.24 + 0.18 * Math.floor(i / 6)], 0.012)
     kit.area(green, '#79b344', field, { y: 0, h: 0.055 }); for (let i = 0; i < 18; i++) kit.ball(green, i % 2 ? '#a5cf63' : '#8fc552', 0.062, -0.45 + 0.18 * (i % 6), 0.08, 0.24 + 0.18 * Math.floor(i / 6), 0.05)
     kit.house(site, '#7a5236', 0.62, -0.25, { w: 0.34, d: 0.46, h: 0.24, turn: 0.3, roof: '#6f8a4a' })

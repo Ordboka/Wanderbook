@@ -1,6 +1,31 @@
 // The bigger toys of the Geirangerfjord. They face +x (vehicles, animals) or +z (houses, people), like the ones in the kit.
 import * as T from 'three'
-import type { Kit } from '@/engine/kit'
+import type { Kit, P2, P3, Paint } from '@/engine/kit'
+
+type Floor = (x: number, z: number) => number
+/** A road or a river that lies on the ground as it is drawn: both edges at one height, and a wall or a bank under them where the ground falls away. `thin` is the share of a river that is still growing. Returns its middle, and how high it is `at` any share of it. */
+export function track(kit: Kit, p: T.Object3D, paint: Paint, line: P2[], width: number, floor: Floor, { over = 0.025, side = paint, thin = 0 }: { over?: number; side?: Paint; thin?: number } = {}) {
+  const m = kit.path(p, paint, line, width, { y: 0 }), at = m.geometry.attributes.position, n = at.count / 2 - 1, edge = (i: number, s: number) => [at.getX(i * 2 + s), at.getZ(i * 2 + s)]
+  if (thin) for (let i = 0; i <= n * thin; i++) { const [a, b] = edge(i, 0), [c, d] = edge(i, 1), k = 0.1 + 0.9 * Math.sqrt(i / (n * thin)), x = (a + c) / 2, z = (b + d) / 2; at.setX(i * 2, x + (a - x) * k); at.setZ(i * 2, z + (b - z) * k); at.setX(i * 2 + 1, x + (c - x) * k); at.setZ(i * 2 + 1, z + (d - z) * k) }
+  const across = (i: number, j: number) => { const [a, b] = edge(i, 0), [c, d] = edge(i, 1), [e, f] = edge(j, 0), [g, h] = edge(j, 1); let y = -1; for (const k of [0, 0.25, 0.5, 0.75, 1]) y = Math.max(y, floor(((a + e) * (1 - k) + (c + g) * k) / 2, ((b + f) * (1 - k) + (d + h) * k) / 2)); return y }
+  const mid = (i: number) => { const [a, b] = edge(i, 0), [c, d] = edge(i, 1); return floor((a + c) / 2, (b + d) / 2) }
+  const ys = Array.from({ length: n + 1 }, (_, i) => (mid(i) <= 0 ? 0.012 : over + Math.max(0.01, across(i, i), i ? across(i - 1, i) : 0, i < n ? across(i, i + 1) : 0)))
+  const pos: number[] = []
+  for (let i = 0; i <= n; i++) { at.setY(i * 2, ys[i]); at.setY(i * 2 + 1, ys[i]) }
+  for (let i = 0; i < n; i++) for (const s of [0, 1]) {
+    const [a, b] = edge(i, s), [c, d] = edge(i + 1, s), e = Math.min(ys[i], floor(a, b)) - 0.05, f = Math.min(ys[i + 1], floor(c, d)) - 0.05, q = [[a, ys[i], b], [c, ys[i + 1], d], [a, e, b], [c, f, d]]
+    for (const k of s ? [0, 1, 2, 1, 3, 2] : [0, 2, 1, 1, 2, 3]) pos.push(...q[k])
+  }
+  m.geometry.computeVertexNormals()
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.mesh(p, g, side)
+  return Object.assign(m.curve, { at: (k: number) => { const i = Math.min(1, Math.max(0, k)) * n, j = Math.min(n - 1, Math.floor(i)); return ys[j] + (ys[j + 1] - ys[j]) * (i - j) } })
+}
+/** Falling water: a stream that begins as a trickle. */
+export function fall(kit: Kit, p: T.Object3D, paint: Paint, points: P3[], r: number, up = false) {
+  const m = kit.tube(p, paint, up ? [...points].reverse() : points, r), g = m.geometry as T.TubeGeometry, { path, tubularSegments: n, radialSegments: s } = g.parameters, at = g.attributes.position
+  for (let i = 0; i <= n; i++) { const c = path.getPointAt(i / n), k = Math.min(1, 0.12 + (i / n) * 5); for (let j = 0; j <= s; j++) { const v = i * (s + 1) + j; at.setXYZ(v, c.x + (at.getX(v) - c.x) * k, c.y + (at.getY(v) - c.y) * k, c.z + (at.getZ(v) - c.z) * k) } }
+  return m
+}
 
 /** A cruise ship, 2.3 long. The funnel is at [-0.55, 1, 0]. */
 export function liner(kit: Kit, p: T.Object3D) {
@@ -58,7 +83,7 @@ export function eagle(kit: Kit, p: T.Object3D) {
   kit.ball(g, brown, 0.17, 0, 0, 0, 0.065, 0.07); kit.ball(g, '#e9dcc0', 0.055, 0.17, 0.045, 0); kit.cone(g, '#f0b33a', 0.022, 0.07, 0.21, 0.035, 0, 6).rotation.z = -Math.PI / 2 - 0.3; kit.box(g, '#f7f4ea', 0.13, 0.015, 0.12, -0.2, 0, 0)
   for (const s of [-1, 1]) kit.ball(g, '#241d2b', 0.01, 0.2, 0.065, s * 0.03)
   const wings = [-1, 1].map((s) => { const w = kit.live(g, 0.02, 0.03, s * 0.05); kit.box(w, brown, 0.17, 0.018, 0.26, 0, 0, s * 0.13); kit.box(w, '#4a3626', 0.13, 0.016, 0.2, -0.015, 0.002, s * 0.34); for (let i = 0; i < 3; i++) kit.box(w, '#3a2a20', 0.03, 0.012, 0.1, 0.03 - i * 0.045, 0.002, s * 0.47); return w })
-  return Object.assign(g, { /** `k` from -1 (down) to 1 (up). */ flap(k: number) { wings.forEach((w, i) => (w.rotation.x = (i ? -1 : 1) * k * 0.6)) } })
+  return Object.assign(g, { /** `k` from -1 (down) to 1 (up), `fold` 1 when it sits. */ flap(k: number, fold = 0) { wings.forEach((w, i) => { w.rotation.set((i ? -1 : 1) * k * 0.6, (i ? -1 : 1) * 1.4 * fold, 0); w.scale.z = 1 - 0.45 * fold }) } })
 }
 /** Text that can be read from both sides. Faces +z. */
 export function board(kit: Kit, p: T.Object3D, text: string, h: number, y = 0, look?: { bg?: string; ink?: string }) {

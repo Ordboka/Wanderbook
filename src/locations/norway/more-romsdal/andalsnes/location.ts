@@ -156,7 +156,7 @@ The line opened in 1924. Further up the valley the slope is too steep for a trai
 
 The journey takes an hour and 40 minutes. Tickets are checked inside the train.`,
       source: 'https://www.visitnorway.com/places-to-go/mission-impossible-locations',
-      at: [-7.4, -1.6, 0.9],
+      at: [-8.55, -1.6, 0.9],
       size: [1.6, 5],
     },
     ridge: {

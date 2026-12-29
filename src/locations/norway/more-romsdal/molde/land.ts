@@ -50,16 +50,17 @@ export const birch = at(62.7401, 7.1277), varden = at(62.7483, 7.1262)
 // Houses are bigger than life on a map like this, so a few neighbours have moved apart by the width of a garden.
 export const site = {
   church: pad({ x: churchX - 0.55, z: churchZ - 0.02, w: 1.15, d: 0.42, y: 0.72, soft: 0.3 }),
-  townhall: pad({ x: churchX + 1.35, z: churchZ - 0.1, w: 0.7, d: 0.55, y: 0.6, soft: 0.25 }),
+  townhall: pad({ x: churchX + 1.35, z: churchZ - 0.1, w: 0.7, d: 0.49, y: 0.6, soft: 0.13 }),
   torget: pad({ x: torgetX, z: torgetZ - 0.55, w: 1.55, d: 0.68, y: 0.26, soft: 0.12 }),
   stadium: pad({ x: stadiumX, z: stadiumZ - 0.65, w: 1.4, d: 0.98, y: 0.26, soft: 0.15 }),
   hotel: pad({ x: hotelX + 0.45, z: hotelZ + 0.15, w: 0.85, d: 0.55, y: 0.26, soft: 0.15 }),
-  museum: pad({ x: museumX, z: museumZ - 0.65, w: 1.45, d: 0.85, y: 1.15, soft: 0.7 }),
+  museum: pad({ x: museumX, z: museumZ - 0.65, w: 1.45, d: 0.85, y: 0.92, soft: 0.4 }),
   ferry: pad({ x: ferryX, z: ferryZ - 0.45, w: 1.35, d: 0.42, y: 0.26, soft: 0.12 }),
   birch: pad({ x: birch[0], z: birch[1], w: 0.5, d: 0.5, y: 1.35, soft: 0.8 }),
-  varden: pad({ x: varden[0], z: varden[1], w: 0.55, d: 0.4, y: 3.5, soft: 1 }),
+  varden: pad({ x: varden[0], z: varden[1], w: 0.75, d: 0.4, y: 3.5, soft: 1 }),
   hut: pad({ x: 4.9, z: -3.6, w: 0.75, d: 0.45, y: 0.34, soft: 0.5 }), // on Hjertøya
   beach: pad({ x: 9.6, z: 4.95, w: 0.7, d: 0.32, y: 0.24, soft: 0.2 }),
+  vestnes: pad({ x: 4.3, z: -13.65, w: 0.6, d: 0.4, y: 0.26, soft: 0.2 }), // the quay on the other side
   garden: pad({ x: -4.6, z: 12.4, w: 0.6, d: 0.5, y: rough(-4.6, 12.4), soft: 0.7 }),
 }
 
@@ -67,7 +68,7 @@ function shape(_: number, x: number, z: number) {
   const [a, b] = km(x, z)
   let y = Math.max(raw.height(a, b), alps(x, z))
   for (const p of pads) {
-    const c = Math.cos(p.turn ?? 0), s = Math.sin(p.turn ?? 0), u = Math.abs((x - p.x) * c - (z - p.z) * s) - p.w, v = Math.abs((x - p.x) * s + (z - p.z) * c) - p.d, e = Math.max(u, v)
+    const c = Math.cos(p.turn ?? 0), s = Math.sin(p.turn ?? 0), u = Math.abs((x - p.x) * c - (z - p.z) * s) - p.w, v = Math.abs((x - p.x) * s + (z - p.z) * c) - p.d, e = u > 0 && v > 0 ? Math.hypot(u, v) : Math.max(u, v)
     y = lerp(p.y, y, ramp(e, 0, p.soft ?? 0.3))
   }
   return y
@@ -90,16 +91,21 @@ export function build(kit: Kit, root: T.Object3D) {
 // ---------- the streets, from the map ----------
 /** Ten-thousandths of a degree north of 62.7 and east of 7. */
 const street = (s: string) => s.split(' ').map((p) => { const [a, b] = p.split(',').map(Number); return at(62.7 + a / 1e4, 7 + b / 1e4) }).filter(([x, z]) => Math.hypot(x, z) < R - 0.4)
+/** A few streets bend a little: round the squares and quays that are bigger than life here. */
+const detour = (line: P2[], from: number, count: number, ...by: P2[]) => { line.splice(from, count, ...by); return line }
 export const main = {
-  storgata: street('347,1120 347,1209 350,1265 350,1330 344,1390 342,1430 341,1480 342,1522 346,1541 359,1566 371,1580 374,1605 375,1627 375,1645 373,1664 372,1690 370,1739 371,1778 384,1815 390,1829 397,1890 398,1980 401,2050 405,2145 410,2250'),
+  storgata: detour(street('347,1120 347,1209 350,1265 350,1330 344,1390 342,1430 341,1480 342,1522 346,1541 359,1566 371,1580 374,1605 375,1627 375,1645 373,1664 372,1690 370,1739 371,1778 384,1815 390,1829 397,1890 398,1980 401,2050 405,2145 410,2250'), 7, 10, [3.95, 4.05], [3.2, 4.9], [2.77, 5.67], [1.7, 5.82], [0.4, 5.85], [-1.25, 5.86], [-2.3, 5.72], [-3.1, 5.55], [-3.95, 5.2], [-5.1, 4.92], [-6.3, 4.72], [-7.3, 4.2]),
   upper: street('350,1237 361,1236 372,1248 390,1288 393,1351 399,1399 399,1476 406,1532 417,1580 418,1624 430,1687 437,1780 442,1863 435,1956 451,2032 476,2212'),
-  church: street('350,1330 372,1320 388,1305 382,1353 382,1407 374,1433 365,1475 374,1525 384,1568 390,1593 390,1636 390,1661 383,1687 395,1715 388,1764 385,1799 384,1815'),
+  church: detour(street('350,1330 372,1320 388,1305 382,1353 382,1407 374,1433 365,1475 374,1525 384,1568 390,1593 390,1636 390,1661 383,1687 395,1715 388,1764 385,1799 384,1815'), 7, 4, [2.7, 6.55], [1.8, 6.98], [1.15, 7.4], [0.1, 7.47], [-1.5, 7.45], [-3.3, 7.3]),
 }
-export const lanes = [
+const lane = [
   '439,1662 431,1607 431,1574 430,1522 419,1470', '375,1500 389,1545 406,1583 413,1600', '397,1923 383,1918 376,1862 372,1819',
   '391,1568 393,1586 398,1621 398,1669 404,1729 407,1817 418,1917 435,1956', '390,1286 393,1235 386,1181 362,1172 347,1165', '414,1779 415,1850 425,1869', '391,1331 375,1324 363,1269 350,1262',
   '366,1421 353,1388 352,1342', '435,1663 424,1598 417,1580', '448,1782 445,1787 440,1750 430,1692', '451,1738 471,1708 489,1700 512,1698', '448,1782 455,1832 461,1870 482,1894 541,2190', '441,2073 415,2015 398,1980', '396,1371 413,1384 411,1353 393,1351',
   '485,1883 481,1823 478,1804 448,1782', '458,2085 445,2054 417,2009', '492,2255 472,2148 457,2023 445,1994',
 ].map(street)
+// Lanes that would end in a lawn go on to the next street.
+lane[1].splice(0, 1, [3.55, 6.42], [3.35, 6.92], [2.6, 6.98], [1.7, 7.05], [1.2, 7.45]); lane[3].unshift([1.1, 7.9]); lane[2].push([-9.45, 3.95]); lane[7].push([10.4, 6.5])
+export const lanes = lane
 /** Up through the forest to the viewpoint. */
-export const vardevegen = street('418,1595 431,1574 446,1540 475,1500 500,1480 528,1590 519,1541 509,1387 499,1335 488,1300')
+export const vardevegen = detour(street('418,1595 431,1574 446,1540 475,1500 500,1480 528,1590 519,1541 509,1387 499,1335 488,1300'), 4, 3, [0.4, 13.95], [-1.5, 14.2], [-2.5, 14.5], [-1.6, 14.85], [1, 14.98])

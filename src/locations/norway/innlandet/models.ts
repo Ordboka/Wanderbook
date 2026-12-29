@@ -104,7 +104,7 @@ export function skier(kit: Kit, p: T.Object3D, color: string, { hat = '#ffffff',
 /** The fortress above the river: low stone walls with corners like arrowheads, and yellow barracks. */
 export function fortress(kit: Kit, p: T.Object3D) {
   const wall = '#9a948a', grass = '#9db862', out: [number, number][] = []
-  for (let i = 0; i < 5; i++) { const a = (i * TAU) / 5 + 0.3; for (const [d, r] of [[-0.42, 0.86], [-0.17, 0.95], [0, 1.32], [0.17, 0.95], [0.42, 0.86]] as const) out.push([Math.cos(a + d) * r, Math.sin(a + d) * r]) }
+  for (let i = 0; i < 5; i++) { const a = (i * TAU) / 5 + 0.3; for (const [d, r] of [[-0.42, 0.84], [-0.2, 0.86], [-0.27, 1.08], [0, 1.3], [0.27, 1.08], [0.2, 0.86], [0.42, 0.84]] as const) out.push([Math.cos(a + d) * r, Math.sin(a + d) * r]) }
   kit.area(p, wall, out, { y: -0.45, h: 0.7, soft: false }); kit.area(p, grass, out.map(([x, z]): [number, number] => [x * 0.93, z * 0.93]), { y: 0.2, h: 0.09, soft: false })
   kit.area(p, '#cbb98e', out.map(([x, z]): [number, number] => { const d = Math.hypot(x, z); return [(x / d) * 0.62, (z / d) * 0.62] }), { y: 0.25, h: 0.05 })
   for (const [x, z, w, d, turn] of [[0, -0.42, 0.34, 0.95, Math.PI / 2], [-0.5, 0.06, 0.32, 0.7, 0.12]] as const) kit.house(p, '#e8c465', x, z, { w, d, h: 0.3, y: 0.29, turn, roof: '#9c4a38', pitch: 0.5 })

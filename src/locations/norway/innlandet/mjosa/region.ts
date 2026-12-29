@@ -1,6 +1,6 @@
 // Lake Mjøsa and its shores: where the water, the roads and the railways are, and how high the ground is.
 import * as T from 'three'
-import { hold, lerp, part, ramp } from '@/engine/ease'
+import { lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { map } from '@/engine/geo'
 
@@ -13,7 +13,7 @@ export const S = 0.78, SHIFT = -11.3, R = 26, OVAL = 0.72
 /** From a point on the island to ours. */
 export const own = (x: number, z: number): P2 => [(x - SHIFT) / S, z / S]
 /** Shows stand closer to the camera than on a small island, or everybody would be a dot. */
-export const NEAR = 0.62
+export const NEAR = 0.47
 /** Is it on the island, at least `rim` from the edge? */
 export const inside = (x: number, z: number, rim = 0.35) => Math.hypot(x * S + SHIFT, (z * S) / OVAL) < R - rim
 
@@ -39,11 +39,11 @@ export const toLine = (x: number, z: number, line: P2[], closed = false) => {
   return best
 }
 /** The Dovre line: on the western side of the valley down to Hunderfossen, over the road and the river there, along the water, and on past Brumunddal and Hamar. */
-export const RAILS: P2[] = [[-18.05, -0.95], [-17, -0.85], [-15.9, -1.1], [-14.8, -1.75], [-13.7, -2.22], [-12.6, -2.1], [-11.4, -1.55], [-10, -0.75], [-7.6, 1.85], [-6, 3.7], [-3.6, 4.55], [0, 4.6], [4, 4.6], [7, 4.35], [9.6, 3.6], [12.6, 2.4], [16, 1.5], [19.2, 0.7], [21.3, -1.4], [22.1, -4.4], [22.6, -7.6], [24.4, -9.6], [27.4, -10.7], [31, -11.1], [35, -11.2], [38.6, -11.7], [42, -11.2], [44.6, -8.4], [46.3, -5], [47.65, -2]]
+export const RAILS: P2[] = [[-18.05, -0.95], [-17, -0.85], [-15.9, -1.1], [-14.8, -1.75], [-13.7, -2.22], [-12.6, -2.1], [-11.4, -1.55], [-10, -0.75], [-7.6, 1.85], [-6, 3.7], [-3.6, 4.55], [0, 4.6], [4, 4.6], [7, 4.35], [9.6, 3.6], [12.6, 2.4], [16, 1.5], [19.2, 0.7], [21.3, -1.4], [22.1, -4.4], [22.6, -7.6], [24.4, -9.6], [27.4, -10.7], [31, -11.1], [35, -11.2], [38.6, -11.7], [42, -11.2], [43.6, -10.3], [44.75, -9.55]]
 /** The other line comes up from Oslo through Toten, and ends by the lake in Gjøvik. */
 export const GJOVIK: P2[] = [[37.6, 17.35], [37.3, 14.4], [36.2, 12.2], [33.6, 10.95], [30, 10.8], [27, 10.95], [23.4, 11.1]]
 /** The main road: down the valley between the railway and the water, over the bridge, and south through Gjøvik to Toten. */
-export const E6: P2[] = [[-17.75, -4.95], [-15.6, -3.35], [-12.75, -1.75], [-10.2, -0.38], [-8, 2.05], [-6.3, 4.05], [-3.7, 4.98], [0, 5.04], [4, 5.04], [6.3, 4.98], [7.3, 4.8], [7.66, 5.05], [7.85, 7.4], [8.1, 11], [8.25, 12.5], [9.2, 13.1], [12, 12.7], [15.5, 11.3], [19, 11.2], [21.2, 12.8], [22.4, 15.4], [24.8, 17], [28, 17.3], [31.4, 17.05], [33.6, 15.8], [34.4, 13.6], [35.2, 11.4], [37, 10.1], [40.5, 9.5], [45.6, 8.7]]
+export const E6: P2[] = [[-17.4, -5.6], [-15.7, -3.75], [-12.75, -1.75], [-10.2, -0.38], [-8, 2.05], [-6.3, 4.05], [-3.7, 4.98], [0, 5.04], [4, 5.04], [6, 5.04], [7.1, 5.25], [7.62, 6], [7.85, 7.6], [8.1, 11], [8.35, 12.5], [9.3, 13.1], [12, 12.7], [15.5, 11.3], [19, 11.2], [21.2, 12.8], [22.4, 15.4], [24.8, 17.1], [28, 17.6], [31.6, 17.6], [34.1, 16.5], [34.9, 14], [35.3, 11.7], [37, 10], [40.2, 9.35], [43, 9.35], [45.05, 9.75]]
 /** How far it is to the water; less than nothing out on it. */
 export const dry = (x: number, z: number) => {
   const within = (line: P2[]) => { let on = false; for (let i = 0, j = line.length - 1; i < line.length; j = i++) { const [a, b] = line[i], [c, d] = line[j]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) on = !on } return on }
@@ -70,6 +70,15 @@ export const ground = (x: number, z: number) => {
   for (const [px, pz, r, y] of PADS) { const o = Math.hypot(x - px, z - pz); if (o < r + 1.1) h = lerp(h, y, 1 - ramp(o, r, r + 1.1)) }
   return h
 }
-/** The railway is up on a bridge at Hunderfossen. */
-export const lift = (x: number) => 0.52 * hold(-x, 11.2, 13, 15.6, 17.2)
+/** The ground is drawn in rings of flat triangles: how many, and where their corners are. */
+export const RINGS = 96, SEGS = 280
+export const corner = (i: number, j: number): P2 => { const a = (j / SEGS) * Math.PI * 2, r = (i / RINGS) * (R + 0.03); return own(Math.cos(a) * r, Math.sin(a) * r * OVAL) }
+const known = new Float32Array((RINGS + 2) * SEGS).fill(NaN)
+export const cornerY = (i: number, j: number) => { const k = i * SEGS + (j % SEGS); return (known[k] = isNaN(known[k]) ? ground(...corner(i, j)) : known[k]) }
+/** How high the ground is where it is drawn, which is not quite what `ground` says: things that lie flat on it have to follow this. */
+export const land = (x: number, z: number) => {
+  const u = x * S + SHIFT, v = (z * S) / OVAL, r = Math.min(RINGS, (Math.hypot(u, v) / (R + 0.03)) * RINGS), a = ((Math.atan2(v, u) / (Math.PI * 2) + 1) % 1) * SEGS
+  const i = Math.floor(r), j = Math.floor(a), p = r - i, q = a - j, A = cornerY(i, j), B = cornerY(i, j + 1), C = cornerY(i + 1, j), D = cornerY(i + 1, j + 1)
+  return p + q < 1 ? A + (C - A) * p + (B - A) * q : D + (B - D) * (1 - p) + (C - D) * (1 - q)
+}
 export const curve = (line: P2[]) => new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z)))

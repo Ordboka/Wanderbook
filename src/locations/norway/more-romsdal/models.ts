@@ -9,15 +9,27 @@ export const DECK: P3[] = [[5.6, 0.24, 8.7], [6.4, 0.25, 8.15], [7.3, 0.3, 7.5],
 export function atlanticRoad(kit: Kit, p: T.Object3D) {
   for (const [x, z, r] of [[6.1, 8.35, 0.8], [7.35, 7.35, 0.42], [9.6, 5.45, 0.75], [10.7, 4.2, 0.65]]) { kit.area(p, '#8f938f', [[x - r, z + 0.1], [x - 0.1, z - r * 0.8], [x + r, z - 0.1], [x + 0.2, z + r * 0.8]], { h: 0.16 }); kit.area(p, '#8cb468', [[x - r * 0.7, z + 0.05], [x - 0.05, z - r * 0.5], [x + r * 0.7, z - 0.05], [x + 0.1, z + r * 0.5]], { h: 0.2 }) }
   const deck = new T.CatmullRomCurve3(DECK.map((v) => new T.Vector3(...v)))
-  for (let i = 0; i < 60; i++) {
-    const a = deck.getPointAt(i / 60), b = deck.getPointAt((i + 1) / 60), d = b.clone().sub(a), g = kit.group(p, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)
+  pave(kit, p, deck, 60)
+  for (const k of [0.41, 0.6]) { const v = deck.getPointAt(k); kit.box(p, '#dcdad2', 0.14, v.y + 0.1, 0.24, v.x, -0.15, v.z) }
+  return deck
+}
+/** Tarmac with railings along a line, in `n` pieces. */
+export function pave(kit: Kit, p: T.Object3D, deck: T.Curve<T.Vector3>, n: number) {
+  for (let i = 0; i < n; i++) {
+    const a = deck.getPointAt(i / n), b = deck.getPointAt((i + 1) / n), d = b.clone().sub(a), g = kit.group(p, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2)
     g.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(d.y / d.length()), 'YXZ'); kit.box(g, '#4c4f58', d.length() + 0.03, 0.05, 0.34, 0, -0.05, 0)
     if (a.y > 0.3) kit.box(g, '#e6e4dc', d.length() + 0.02, 0.1, 0.36, 0, -0.15, 0)
     for (const s of [-1, 1]) kit.box(g, '#f4f1ea', d.length() + 0.03, 0.05, 0.02, 0, 0.03, s * 0.17)
     if (i % 3 === 0) kit.box(g, '#ffffff', 0.07, 0.01, 0.02, 0, 0, 0)
   }
-  for (const k of [0.41, 0.6]) { const v = deck.getPointAt(k); kit.box(p, '#dcdad2', 0.14, v.y + 0.1, 0.24, v.x, -0.15, v.z) }
-  return deck
+}
+
+/** A breaking wave that rolls towards -x: `w` from front to back, `h` high, `d` to each side. */
+export function swell(kit: Kit, p: T.Object3D, w: number, h: number, d: number) {
+  const line: P2[] = [[0.62, -0.1], [0.44, 0.16], [0.24, 0.5], [0.06, 0.84], [-0.1, 1], [-0.27, 0.94], [-0.33, 0.76], [-0.22, 0.56], [-0.2, 0.3], [-0.38, -0.1]], tone = ['#2f86ad', '#3489b0', '#4297ba', '#cfeaf2', '#ffffff', '#ffffff', '#dff1f6', '#5fb0cb', '#3a8fb4'], N = 14
+  const pos: number[] = [], col: number[] = [], c = new T.Color(), at = (i: number, j: number): P3 => { const v = (i / N) * 2 - 1, k = Math.max(0, 1 - v * v) ** 0.6, [x, y] = line[j], foam = j > 2 && j < 7 ? (dice(i, j) - 0.5) * 0.09 * k : 0; return [(x * (0.35 + 0.65 * k) + 0.3 * v * v + foam) * w, (y * k + foam) * h, v * d] }
+  for (let i = 0; i < N; i++) for (let j = 0; j < line.length - 1; j++) for (const f of [[at(i, j), at(i, j + 1), at(i + 1, j)], [at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)]]) { c.set(tone[j]); if (dice(i * 3, j) > 0.6) c.multiplyScalar(0.96); for (const v of f) { pos.push(...v); col.push(c.r, c.g, c.b) } }
+  return kit.mesh(p, kit.colored(pos, col), '#ffffff')
 }
 
 /** Rødven stave church, about 1.3 high. The poles stay where they are; `body` can sway. Its door faces +x. */
@@ -61,7 +73,7 @@ export function ona(kit: Kit, p: T.Object3D) {
   const y = rock(-0.2, -0.22) - 0.04, x = -0.2, z = -0.22
   kit.disk(p, '#d3cab8', 0.19, 0.06, x, y, z); kit.disk(p, '#d2342a', 0.15, 0.6, x, y + 0.04, z, 0.105, 14); kit.disk(p, '#f7f5ee', 0.15, 0.03, x, y + 0.64, z, 0.15, 14)
   kit.disk(p, kit.glow('#ffe08a', '#cfe4ea'), 0.085, 0.14, x, y + 0.67, z, 0.085, 10); kit.cone(p, '#d2342a', 0.13, 0.14, x, y + 0.81, z, 12); kit.halo(p, '#ffe08a', 1.7, x, y + 0.74, z + 0.1, { strength: 0.55 })
-  for (const [c, u, v, t] of [['#f4efe2', 0.32, -0.02, 0.2], ['#c8553d', 0.66, 0.05, -0.2], ['#e6c36a', 0.45, -0.4, 0.5], ['#f4efe2', -0.12, 0.35, 0.1], ['#8fb0c4', -0.52, 0.28, -0.3], ['#c8553d', 0.22, 0.38, 0], ['#f4efe2', 0.84, -0.2, 0.7]] as [string, number, number, number][]) kit.house(p, c, u, v, { w: 0.24, d: 0.28, h: 0.2, y: Math.max(0.17, rock(u, v) - 0.02), turn: t })
+  for (const [c, u, v, t] of [['#8fb0c4', -0.9, 0.06, 0.4], ['#f4efe2', -0.62, 0.36, 0.1], ['#e6c36a', -0.2, 0.4, -0.1], ['#c8553d', 0.2, 0.36, 0.1], ['#f4efe2', 0.62, 0.2, -0.2], ['#c8553d', 0.45, -0.26, 0.4], ['#f4efe2', 0.88, -0.14, 0.6]] as [string, number, number, number][]) kit.house(p, c, u, v, { w: 0.18, d: 0.2, h: 0.17, y: Math.max(0.17, rock(u, v) - 0.03), turn: t, chimney: false, roof: v > 0.3 ? '#6a5550' : '#5f6b78' })
   return new T.Vector3(x, y + 0.74, z)
 }
 
