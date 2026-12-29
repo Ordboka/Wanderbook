@@ -70,9 +70,12 @@ async function party(place: Place, other?: Finale) {
   invited = null
   const finale = other ?? await place.finale?.().catch((error) => void console.error(error))
   if (place !== here || document.body.classList.contains('partying')) return
+  const first = !parties.had(place.path) && complete(progress, place) && !matchMedia('(prefers-reduced-motion: reduce)').matches
   hud!.partying()
   parties.mark(place.path, true)
-  stage.celebrate(finale ?? undefined, () => { if (here === place) hud!.partied(place, finale ?? undefined) })
+  const after = () => { if (here === place) hud!.partied(place, finale ?? undefined) }
+  // The first time, its sticker goes on the Wanderbook before there is anything to read.
+  stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook.award(place, after); else after() })
 }
 /** After arriving: is there a show to see? Nobody who asked for less movement gets one unasked. */
 function welcome(place: Place) {

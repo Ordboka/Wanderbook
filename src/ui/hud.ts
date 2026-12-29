@@ -5,6 +5,7 @@ import { called } from './called'
 import { dress } from './designs'
 import { h } from './dom'
 import { country, postmark } from './postmark'
+import { stuck } from './stickers'
 import { story } from './story'
 
 export type Kind = 'sights' | 'secrets'
@@ -159,7 +160,7 @@ export class Hud {
 
   /** Cards stay until the visitor closes them, or opens another. */
   private open(place: Place, kind: 'secret' | 'sight' | 'all', icon: string, when: Date, ...text: (Node | false | undefined)[]) {
-    const corner = h(`div.corner.${kind}`, {}, h('span.stamp', { 'data-country': country(place) }, icon, postmark(place, when)), h('div.address', { 'aria-hidden': 'true' }, ...address(place).reverse().map(called)))
+    const corner = h(`div.corner.${kind}`, {}, kind === 'all' ? stuck(place) : h('span.stamp', { 'data-country': country(place) }, icon, postmark(place, when)), h('div.address', { 'aria-hidden': 'true' }, ...address(place).reverse().map(called)))
     const letter = h('article.find', {}, h('div', {}, ...text))
     // The stamp is stuck to the letter, so it goes along when somebody scrolls.
     letter.addEventListener('scroll', () => { corner.style.transform = `translateY(${-letter.scrollTop}px)`; corner.style.opacity = String(Math.max(0, 1 - letter.scrollTop / 70)) }, { passive: true })
@@ -215,7 +216,7 @@ export class Hud {
     const next = address(place).slice(0, -1).reverse().find((p) => complete(this.progress, p) && !parties.had(p.path))
     this.open(place, 'all', '★', new Date(),
       h('b', {}, `${place.info.name} is complete`),
-      h('p', {}, 'Every sight seen and every secret found. There is a stamp in your Wanderbook.'),
+      h('p', {}, 'Every sight seen and every secret found. There is a new sticker on your Wanderbook.'),
       !!about?.text && story(place, { fact: about.text, source: about.source }),
       next && h('p', {}, `That was the last one, so ${next.info.name} is complete too!`),
       h('div.choices', {},

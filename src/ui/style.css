@@ -122,6 +122,7 @@ body.watching #hud .card :is(button, .inside) { pointer-events: none; }
 .corner { position: absolute; right: 20px; top: 14px; width: 86px; pointer-events: none; --ground: var(--find); }
 .corner.sight { --ground: var(--stamp); }
 .corner.all { --ground: var(--accent); color: #fff; }
+.corner .stuck { width: 112px; height: 112px; margin: -6px 0 0 -18px; }
 .corner .stamp { height: 102px; padding-bottom: 12px; font-size: 41px; transform: rotate(1.5deg); --hole: 3.5px; --rim: 18px; }
 .corner .stamp::after { left: 0; right: 0; bottom: 13px; text-align: center; font-size: 11px; }
 .corner .mark { width: 136px; right: 4px; top: 42px; transform: rotate(-9deg); }
@@ -162,8 +163,6 @@ body.watching #hud .card :is(button, .inside) { pointer-events: none; }
 body.watching :is(.pin, .tag, .way) { opacity: 0; pointer-events: none; }
 .find.all p { margin-top: 4px; }
 .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
-.finished { flex: none; display: grid; justify-items: end; gap: 10px; }
-.finished .done { justify-self: end; }
 .replay { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 4px 0 2px; height: 34px; border-radius: 5px; background: var(--road); color: #fff; font-size: 14px; font-weight: 600; }
 .replay .icon { width: 16px; height: 16px; }
 .replay:hover { background: #1a62d6; }
@@ -172,13 +171,14 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 #labels, .tools > * { transition: opacity .5s; }
 .notes .skip { padding: 9px 24px; border-radius: 99px; background: #fffaf0e0; font-weight: 700; box-shadow: 0 4px 14px #0004; animation: rise .4s 1s both; }
 .notes .skip:hover { background: #ffe9a8; }
+body:has(.award) .notes .skip { display: none; } /* the show is over, its sticker is being put on */
 .gone { opacity: 0; transform: translateY(12px); transition: .4s; }
 @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.96); } }
 
 #veil { position: fixed; inset: 0; pointer-events: none; background: #f4f9fb; opacity: 0; transition: opacity .35s; }
 #veil.shut { opacity: 1; }
 
-/* The logbook is a real book: a cloth cover, two pages, and leaves that turn (book.ts). Every place is on its own paper. */
+/* The logbook is a real book: a cover like a trunk (trunk.ts), two pages, and leaves that turn (book.ts). Every place is on its own paper. */
 .logbook { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: none; color: var(--ink); overflow: hidden; }
 .logbook::backdrop { background: #101a35b8; animation: dim .4s; }
 .logbook.closing::backdrop { background: #101a3500; transition: background .4s; }
@@ -215,7 +215,6 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 .cloth.back-cover { inset: -11px 0 -11px -21px; border-radius: 9px 3px 3px 9px; background: linear-gradient(270deg, #0006, #0000 5%, #ffffff14 7%, #0000 9%), var(--cloth); padding: 46px 70px 46px 50px; }
 .cloth::before { content: ''; position: absolute; inset: 24px 24px 24px 44px; border: 2px solid #d9b25c; outline: 1px solid #d9b25c; outline-offset: -8px; border-radius: 3px; pointer-events: none; }
 .back-cover::before { inset: 24px 44px 24px 24px; }
-.cloth > span { font: 600 clamp(38px, 5vw, 60px)/1 var(--title); color: #e6c477; text-shadow: 0 -1px 0 #0008, 0 1px 0 #fff3; }
 .world { position: relative; width: 100%; min-height: 0; flex: 0 1 auto; aspect-ratio: 1; }
 .world > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; cursor: inherit; }
 .opener { position: absolute; inset: 0; border-radius: inherit; }
@@ -264,7 +263,9 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 .go { flex: none; background: var(--accent); color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 5px; }
 .page .go { padding: 7px 16px; }
 .go:hover { filter: brightness(1.15); }
-.done { flex: none; color: #1f2b4d; border: 2.5px solid; border-radius: 50%; padding: 16px 13px; font: 600 15px var(--sign); text-transform: uppercase; letter-spacing: .06em; transform: rotate(-6deg); }
+.stuck { flex: none; display: block; filter: drop-shadow(0 1px 2px #0007); transform: rotate(7deg); }
+.sticker { display: block; width: 100%; height: 100%; font-family: var(--sign); font-weight: 600; }
+.page .stuck { width: 104px; margin: 0 -4px -14px 0; }
 .stamps { --cols: 4; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 12px 12px; }
 .stamps button { width: 100%; padding: 0; display: block; text-align: center; }
 .stamps :is(b, .not) { display: block; margin-top: 5px; font: 600 14px/1.15 var(--text); text-wrap: balance; overflow-wrap: anywhere; }
@@ -309,8 +310,6 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 .clue { font-style: italic; }
 
 /* The title page and the contents. */
-.endpaper { background: linear-gradient(#26406ecc 0 0), var(--cloth); }
-.endpaper::before { content: ''; position: absolute; inset: 0; opacity: .3; background: radial-gradient(circle at 50% 50%, #0000 20px, #e6c477 20.5px 21.5px, #0000 22px) 0 0 / 42px 42px, radial-gradient(circle at 50% 50%, #0000 20px, #e6c477 20.5px 21.5px, #0000 22px) 21px 21px / 42px 42px; }
 .endpaper .corner-turn { position: relative; color: #e6c477; }
 .endpaper .corner-turn:hover { background: #ffffff1f; }
 .front .body { display: grid; align-content: center; justify-items: center; text-align: center; gap: 12px; }
@@ -346,6 +345,18 @@ body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility
 .maps .shield :is(img, svg) { width: 100%; max-width: 100%; height: 100%; min-height: 0; }
 .maps b { font: var(--weight, 700) 19px/1.2 var(--face, Alegreya), var(--title); color: var(--pen); }
 .logbook .read { font-weight: 400; opacity: .75; } .logbook h3 .read { font-size: .7em; }
+
+/* The drawings on the trunk (trunk.ts), which can measure the cover (cqw, cqh): behind everything on a cover or a page, or in the middle of it. */
+.cloth { container-type: size; }
+.art.outside { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+/* The map (atlas.ts) on the page of the world or a continent. */
+.opening .body:has(> .atlas) { display: flex; flex-direction: column; }
+.atlas { flex: 1; min-height: 0; margin: 14px 0 8px; display: grid; }
+.atlas svg { width: 100%; height: 100%; min-height: 0; }
+.atlas .sea { fill: color-mix(in srgb, var(--pen) 16%, var(--paper)); }
+.atlas .net { fill: none; stroke: var(--pen); stroke-opacity: .22; }
+.atlas .land { fill: color-mix(in srgb, var(--accent) 24%, var(--paper)); stroke: color-mix(in srgb, var(--pen) 70%, #0000); stroke-width: .7; stroke-linejoin: round; & .open { fill: #d4472f; } }
+.atlas .rim { fill: none; stroke: var(--pen); stroke-width: 1.8; }
 
 /* A full page is set tighter, step by step. */
 .page[data-tight='1'] { & .stamps { --cols: 5; gap: 9px 10px; } & .lines { font-size: 15.5px; } & .lines button { padding-block: 1px; } & .story p { font-size: 16.5px; } & .big { width: min(100%, 330px); } }

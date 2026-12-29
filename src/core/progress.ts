@@ -180,3 +180,17 @@ export const parties = {
   },
   clear() { had = new Set(); this.save() },
 }
+
+/** The stickers on the logbook, in the order they were earned. The logbook itself only knows the day. */
+const STICKERS = 'wb_stickers'
+export const collected = {
+  /** All that are complete now, the newest last. What is new comes on top: by day, and on the same day a place before the one around it. */
+  sort(all: { path: string; day: number }[]) {
+    let kept: string[] = []
+    try { kept = JSON.parse(localStorage.getItem(STICKERS) ?? '[]') as string[] } catch { /* then the days will have to do */ }
+    const old = kept.filter((path) => all.some((p) => p.path === path)), deep = (path: string) => path.split('/').length
+    const now = [...old, ...all.filter((p) => !old.includes(p.path)).sort((a, b) => a.day - b.day || deep(b.path) - deep(a.path)).map((p) => p.path)]
+    try { if (now.join() !== kept.join()) localStorage.setItem(STICKERS, JSON.stringify(now)) } catch { /* fine */ }
+    return now
+  },
+}

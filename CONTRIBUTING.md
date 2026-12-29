@@ -167,6 +167,10 @@ export default defineDesign(() => ({
 
 Titles can use the fonts in `ui/fonts.css`. Look at it on a phone too, where the buttons have to fit in one row.
 
+## The sticker
+
+Whoever finds everything in a place gets a sticker, on the Wanderbook and on the page of the place. Draw one for every new place, 120 by 120, in `src/ui/stickers/` (`east.ts`, `south.ts` or `north.ts`). Pick the one thing the place is known for, and keep it so simple that it can be recognised at the size of a thumbnail. `kit.ts` has the shapes and the paint, and makes the name fit. A test fails when one is missing.
+
 ## finale.ts
 
 When everything in a place is found, there is a show. You get one for free: a curtain call, where everything you found plays at once while the camera walks around the island.
