@@ -15,7 +15,8 @@ export function town({ kit, root, sound, sparks, secret, act, every }: Haugesund
   const spot = (s: number, d: number, y = G) => { const [x, z] = Q(s, d), g = kit.live(root, x, y, z); g.rotation.y = SEA; return g }
 
   // ---------- the streets ----------
-  for (const [a, b, d0, d1] of [[-0.45, 5.85, 0, 0.3]]) kit.area(root, '#c9c2b2', [Q(a, d0), Q(b, d0), Q(b, d1), Q(a, d1)], { y: 0, h: G + 0.02, soft: false })
+  // The quay wall stands a little way out from the rock of the land. On the same line the two would flicker.
+  for (const [a, b, d0, d1] of [[-0.45, 5.85, -0.028, 0.3]]) kit.area(root, '#c9c2b2', [Q(a, d0), Q(b, d0), Q(b, d1), Q(a, d1)], { y: 0, h: G + 0.02, soft: false })
   for (let i = 0; i < 24; i++) { const [x, z] = Q(-0.35 + i * 0.265, 0.02); kit.rod(root, '#5b463a', [x, -0.06, z], [x, G + 0.06, z], 0.018) }
   for (const [s, d] of [[0.67, 0.33], [1.67, 0.33], [3.58, 0.3], [5.02, 0.2]]) { const [x, z] = Q(s, d); kit.lamp(root, x, z, G, 0.32) }
   const tones = ['#fbf9f2', '#e8c56a', '#c8553d', '#f4efe2', '#e9b7a0', '#a9c3c9', '#fbf9f2', '#d98a5a', '#f1dfae', '#b8503f'], tiles = ['#8a5648', '#5a6068', '#a3654c', '#75808a']
