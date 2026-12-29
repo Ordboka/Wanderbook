@@ -12,7 +12,7 @@ export function canal({ world: { kit, root, sound, sparks, secret, act }, G, ski
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { kit.box(locks, ashlar, 0.17, floor(i + 1) + 0.18, LONG, s * 0.36, -0.12, -LONG * (i + 0.5)); kit.box(locks, '#c4beb4', 0.2, 0.04, LONG + 0.01, s * 0.36, floor(i + 1) + 0.05, -LONG * (i + 0.5)) }
   const pools = [0, 1, 2].map((i) => { const g = kit.live(locks, 0, 0, -LONG * (i + 0.5)); kit.box(g, wet2, 0.56, 0.02, LONG); return g })
   const gates = [0, 1, 2, 3].map((i) => [-1, 1].map((s) => { const g = kit.live(locks, s * 0.28, 0, -LONG * i), low = floor(Math.max(0, i - 1)) - 0.06, high = floor(Math.min(3, i + 1)) + 0.09; kit.box(g, '#6b4a35', 0.29, high - low, 0.045, -s * 0.14, low, 0); kit.box(g, '#f3ede0', 0.56, 0.035, 0.045, s * 0.02, high, 0); return { g, s } })) // each with a long white beam to push
-  kit.house(locks, barn, 0.86, -1.5, { w: 0.4, d: 0.5, h: 0.32, y: 0.32, roof: slate, turn: -0.4 }); kit.flag(locks, -0.72, 0.42, -2.1, { h: 0.9 })
+  kit.house(locks, barn, 1.0, -1.5, { w: 0.4, d: 0.5, h: 0.32, y: 0.32, roof: slate, turn: -0.4 }); kit.flag(locks, -0.72, 0.42, -2.1, { h: 0.9 })
   const canoe = kit.live(locks); kit.ball(canoe, '#d8412f', 0.3, 0, 0.035, 0, 0.055, 0.085); kit.ball(canoe, '#8f2a1e', 0.24, 0, 0.065, 0, 0.03, 0.055)
   const crew = [['#3b7ea1', '#e0b04a', 0.12], ['#e9b23b', '#2b2024', -0.12]].map(([c, h, x]) => { const g = kit.live(canoe, x as number, 0.05, 0); g.rotation.y = Math.PI / 2; g.scale.setScalar(0.5); kit.lathe(g, c as string, [[0, 0], [0.12, 0], [0.09, 0.2], [0, 0.22]], 0, 0, 0, 10); kit.ball(g, skin, 0.09, 0, 0.3, 0); kit.ball(g, h as string, 0.093, 0, 0.325, -0.02, 0.078); const oar = kit.live(g, 0.1, 0.16, 0.08); kit.rod(oar, '#d9b27a', [-0.16, 0.2, 0], [0.2, -0.24, 0], 0.014); kit.box(oar, '#d9b27a', 0.08, 0.14, 0.02, 0.22, -0.34, 0); return { g, oar } })
   const keeper = kit.person(locks, 0.62, 0, 0, { coat: '#2f4468', trousers: '#2b2d36', hat: '#23283a', hair: '#8c8c8c', size: 0.62 })
@@ -32,16 +32,16 @@ export function canal({ world: { kit, root, sound, sparks, secret, act }, G, ski
       const who = [...ENTER, OUT].findLastIndex((s) => t > s - 0.8), i = Math.max(0, who), at = [...ENTER, OUT][i], from = Math.max(0, i - 1), walk = ramp(t, at - 0.9, at - 0.4) * (t > 0 ? 1 : 0), end = ramp(t, 11.6, 12.8), u = lerp(lerp(from, i, walk), 0, end)
       keeper.g.position.set(0.56, 0.09 + floor(Math.min(3, u + 0.4)) - 0.03, -LONG * u + 0.12); keeper.g.rotation.y = walk > 0 && walk < 1 ? Math.PI : end > 0 && end < 1 ? 0 : -Math.PI / 2; keeper.walk(t * 13, 0.6 * (hop(walk, 0, 1) + hop(end, 0, 1))); const push = hold(t, at - 0.4, at - 0.2, at + 1.2, at + 1.4) * (t > 0 ? 1 : 0); keeper.armL.rotation.x = keeper.armR.rotation.x = -1.4 * push
     },
-    focus: 0.11, look: [0, 0.3, -1.3], photo: 5.9,
+    focus: 0.11, look: [0, 0.5, -1.3], photo: 5.9,
   })
   // ---------- the oldest apprentice's place ----------
   // The steam tug Engebret Soot from 1862, with a raft of logs. The one with the shovel is fifteen.
-  const tug = kit.live(root), engine = kit.live(tug), raft = kit.live(root), roundLake = new T.CatmullRomCurve3([[17.1, -9.9], [17.6, -9.1], [17.95, -8.3], [17.6, -7.5], [17.2, -8], [16.75, -8.9], [16.65, -9.7]].map(([x, z]) => new T.Vector3(x, lockY + 0.05, z)), true)
+  const tug = kit.live(root), engine = kit.live(tug), raft = kit.live(root), roundLake = new T.CatmullRomCurve3([[17.15, -9.35], [17.6, -8.9], [17.95, -8.3], [17.6, -7.5], [17.2, -8], [16.75, -8.6], [16.7, -9.15]].map(([x, z]) => new T.Vector3(x, lockY + 0.05, z)), true)
   kit.area(engine, '#2b2d36', [[-0.42, -0.1], [-0.34, -0.14], [0.2, -0.14], [0.45, 0], [0.2, 0.14], [-0.34, 0.14], [-0.42, 0.1]], { soft: false, y: -0.03, h: 0.12 }); kit.area(engine, '#c8372d', [[-0.43, -0.1], [-0.35, -0.145], [0.2, -0.145], [0.47, 0], [0.2, 0.145], [-0.35, 0.145], [-0.43, 0.1]], { soft: false, y: 0.075, h: 0.025 }); kit.area(engine, '#c99a63', [[-0.38, -0.1], [0.18, -0.11], [0.38, 0], [0.18, 0.11], [-0.38, 0.1]], { soft: false, y: 0.09, h: 0.02 })
   kit.box(engine, '#fffdf6', 0.2, 0.17, 0.17, 0.05, 0.1, 0); kit.box(engine, kit.window, 0.205, 0.06, 0.175, 0.05, 0.18, 0); kit.box(engine, wood, 0.25, 0.02, 0.2, 0.05, 0.27, 0); kit.disk(engine, '#22202b', 0.042, 0.34, -0.13, 0.1, 0); kit.disk(engine, '#e2b04a', 0.047, 0.03, -0.13, 0.36, 0)
   const youth = kit.person(engine, -0.29, 0.1, 0, { coat: '#3b6ea5', trousers: '#3b6ea5', hair: '#e0b04a', size: 0.5, turn: Math.PI / 2 }), shovel = kit.live(youth.armR, 0.03, -0.14, 0.03); kit.rod(shovel, '#8a6238', [0, 0.1, 0], [0, -0.22, 0], 0.014); kit.box(shovel, '#5b646b', 0.1, 0.12, 0.02, 0, -0.32, 0); kit.ball(youth.head, '#22202b', 0.03, 0.05, 0.05, 0.065)
   for (let i = 0; i < 6; i++) kit.rod(raft, i % 2 ? '#9b6b45' : '#b58358', [-0.3 - (i % 3) * 0.03, 0.01, -0.13 + i * 0.052], [0.3 - (i % 2) * 0.05, 0.01, -0.13 + i * 0.052], 0.026)
-  const voyage = (u: number) => { const on = (g: T.Object3D, k: number) => { const v = ((k % 1) + 1) % 1, p = roundLake.getPointAt(v), d = roundLake.getTangentAt(v); g.position.copy(p); g.rotation.y = Math.atan2(-d.z, d.x) }; on(tug, u); on(raft, u - 0.17) }
+  const voyage = (u: number) => { const on = (g: T.Object3D, k: number) => { const v = ((k % 1) + 1) % 1, p = roundLake.getPointAt(v), d = roundLake.getTangentAt(v); g.position.copy(p); g.rotation.y = Math.atan2(-d.z, d.x) }; on(tug, u); on(raft, u - 0.205) }
   const chug = (k = 1) => sparks.burst(spot(engine, -0.13, 0.46, 0), { n: Math.round(5 * k), colors: ['#5b5a62', '#8a8890', '#ffffff'], up: 0.8, speed: 0.14, gravity: -0.4, life: 1.4, size: 0.07 })
   let puffs = 0
   secret('steamer', tug, {

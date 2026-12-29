@@ -46,20 +46,20 @@ export function stories({ world: { kit, root, sound, sparks, secret }, G, skin, 
       const o = ramp(t, 3.4, 5) * fade; outlineG.visible = o > 0.02; outlineG.scale.set(Math.max(0.01, o), 1, Math.max(0.01, o))
       const s = ramp(t, 5.2, 6.4) * (1 - ramp(t, 8.4, 9.4)); size(spirit, s); spirit.position.set(0.05 * Math.sin(t * 1.3), 0.12 + 0.4 * s + 0.05 * Math.sin(t * 2.4), 0.05); spirit.rotation.set(0.07 * Math.sin(t * 1.9), 0, 0.06 * Math.sin(t * 2.4 + 1))
     },
-    focus: 0.12, look: [0, 0.6, 0], photo: 7,
+    focus: 0.12, look: [0, 0.85, 0], photo: 7,
   })
 
   // ---------- the first raincoat ----------
   const wharf = kit.live(root, -13.3, G, -15.3)
   wharf.rotation.y = -0.35
   kit.area(root, '#c9c2b6', [[-14, -16.1], [-12.5, -16], [-12.5, -14.8], [-13.9, -14.7]], { soft: false, y: 0.05, h: G - 0.01 })
-  kit.house(wharf, '#b8402f', 0.95, -0.1, { w: 0.6, d: 0.75, h: 0.5, roof: slate, chimney: false }); kit.sign(wharf, 'OILSKINS', 0.15, 0.95, 0.42, 0.4)
+  kit.house(wharf, '#b8402f', 0.95, -0.22, { w: 0.6, d: 0.7, h: 0.5, roof: slate, chimney: false }); kit.sign(wharf, 'OILSKINS', 0.15, 0.95, 0.42, 0.19)
   for (const x of [0.62, 1.3]) kit.rod(wharf, wood, [x - 0.35, 0, 0.75], [x - 0.35, 0.62, 0.75], 0.02); kit.rod(wharf, wood, [0.22, 0.6, 0.75], [1, 0.6, 0.75], 0.014)
   const coat = (p: T.Object3D, c: string) => { const g = kit.live(p); kit.lathe(g, c, [[0, 0], [0.13, 0], [0.12, 0.1], [0.085, 0.2], [0, 0.23]], 0, 0, 0, 10); for (const s of [-1, 1]) kit.rod(g, c, [s * 0.08, 0.19, 0], [s * 0.15, 0.05, 0.01], 0.032); return g }
   const drying = [0, 1].map((i) => { const g = coat(wharf, '#f4bd2a'); g.position.set(0.45 + i * 0.34, 0.34, 0.75); return g }) // hung out to dry between coats of oil
   const captain = kit.person(wharf, -0.15, 0, 0.35, { coat: '#3f5e86', trousers: '#33394a', hair: '#8a5a3a', size: 1.35 }); kit.ball(captain.head, '#8a5a3a', 0.075, 0, 0.01, 0.045, 0.05, 0.05)
   const oilskin = coat(captain.g, '#f4bd2a'); oilskin.position.y = 0.1; const hood = kit.live(captain.head, 0, 0.115, 0); kit.disk(hood, '#f4bd2a', 0.15, 0.02, 0, 0, -0.03, 0.13, 12); kit.ball(hood, '#f4bd2a', 0.095, 0, 0.02, -0.01, 0.075)
-  const maren = kit.person(wharf, 0.62, 0, 0.42, { coat: '#7a4d8c', hair: '#c9a14f', size: 1.3 }); kit.lathe(maren.g, '#5b3a6b', [[0, 0], [0.15, 0], [0.1, 0.2], [0, 0.22]], 0, 0, 0, 10); kit.box(maren.g, '#fffdf6', 0.12, 0.22, 0.02, 0, 0.03, 0.12)
+  const maren = kit.person(wharf, 0.66, 0, 0.46, { coat: '#7a4d8c', hair: '#c9a14f', size: 1.3 }); kit.lathe(maren.g, '#5b3a6b', [[0, 0], [0.15, 0], [0.1, 0.2], [0, 0.22]], 0, 0, 0, 10); kit.box(maren.g, '#fffdf6', 0.12, 0.22, 0.02, 0, 0.03, 0.12)
   const brush = kit.live(maren.armR, 0.03, -0.15, 0); kit.rod(brush, wood, [0, 0, 0], [0, 0, 0.2], 0.014); kit.box(brush, '#e2b04a', 0.05, 0.08, 0.08, 0, -0.04, 0.22); kit.disk(wharf, '#8fa3ad', 0.08, 0.14, 0.42, 0, 0.6, 0.1, 12); kit.disk(wharf, '#e2b04a', 0.085, 0.01, 0.42, 0.13, 0.6, 0.085, 12)
   const shower = kit.cloud(wharf, -0.15, 1.75, 0.35, 0.75, '#8b95a5'), rain = Array.from({ length: 14 }, (_, i) => { const g = kit.live(wharf); kit.rod(g, '#bfe4f2', [0, 0, 0], [0, 0.14, 0], 0.013); return g })
   secret('raincoat', wharf, {
@@ -113,17 +113,19 @@ export function stories({ world: { kit, root, sound, sparks, secret }, G, skin, 
   })
 
   // ---------- the youngest traveller ----------
-  const yard = kit.live(root, -0.2, G, -3.9)
+  const yard = kit.live(root, -0.1, G, -3.78)
   yard.rotation.y = -0.2
-  kit.house(yard, white, -0.45, -0.35, { w: 0.62, d: 1, h: 0.5, roof: tile, turn: Math.PI / 2, pitch: 0.7, floors: 1 }); kit.box(yard, stone, 0.18, 0.42, 0.1, 0.55, 0, -0.35); kit.disk(yard, '#6d6158', 0.07, 0.03, 0.55, 0.28, -0.3).rotation.x = Math.PI / 2; for (const x of [-1, 0.25]) kit.tree(yard, x, -0.75, 0.6)
-  const cradle = kit.live(yard, 0.3, 0, 0.42), sled = kit.live(cradle)
+  kit.house(yard, white, -0.45, -0.35, { w: 0.62, d: 1, h: 0.5, roof: tile, turn: Math.PI / 2, pitch: 0.7, floors: 1 }); kit.box(yard, stone, 1.02, 0.24, 0.64, -0.45, -0.22, -0.35); kit.box(yard, stone, 0.18, 0.42, 0.1, 0.55, 0, -0.35); kit.disk(yard, '#6d6158', 0.07, 0.03, 0.55, 0.28, -0.3).rotation.x = Math.PI / 2; for (const x of [-1.24, 0.42]) kit.tree(yard, x, -0.6, 0.5)
+  const cradle = kit.live(yard, 0.15, 0, 0.56), sled = kit.live(cradle)
   for (const s of [-1, 1]) { kit.tube(sled, wood, [[-0.3, 0.02, s * 0.12], [0.2, 0.02, s * 0.12], [0.34, 0.12, s * 0.12]], 0.018); kit.rod(sled, wood, [-0.18, 0.02, s * 0.12], [-0.18, 0.12, s * 0.11], 0.014); kit.rod(sled, wood, [0.12, 0.02, s * 0.12], [0.12, 0.12, s * 0.11], 0.014) }
   kit.box(sled, '#c98a4a', 0.44, 0.13, 0.24, -0.04, 0.11, 0); kit.box(sled, '#ffffff', 0.4, 0.06, 0.2, -0.04, 0.2, 0); kit.box(sled, '#7fb4d8', 0.26, 0.05, 0.22, 0.05, 0.235, 0)
   const baby = kit.live(cradle, -0.14, 0.32, 0); kit.ball(baby, '#e9d9c0', 0.115, 0, 0, 0); kit.ball(baby, skin, 0.09, 0.045, 0, 0); for (const s of [-1, 1]) { kit.ball(baby, '#241d2b', 0.013, 0.125, 0.02, s * 0.035) } kit.ball(baby, '#e88a80', 0.02, 0.135, -0.03, 0); kit.cone(baby, '#c98a4a', 0.07, 0.1, 0, 0.08, 0, 8)
   const pups = [0, 1, 2, 3].map((i) => { const g = kit.live(cradle, 0.62 + Math.floor(i / 2) * 0.32, 0, (i % 2 ? 1 : -1) * 0.12), c = ['#6d6158', '#fffdf6', '#4b3a2c', '#a39d95'][i]; kit.ball(g, c, 0.11, 0, 0.13, 0, 0.065, 0.06); kit.ball(g, c, 0.055, 0.12, 0.19, 0); kit.ball(g, '#2b2024', 0.018, 0.175, 0.185, 0); for (const s of [-1, 1]) { kit.cone(g, c, 0.022, 0.05, 0.1, 0.225, s * 0.03, 4); for (const x of [-0.07, 0.07]) kit.rod(g, c, [x, 0.12, s * 0.035], [x, 0, s * 0.035], 0.018) } kit.tube(g, c, [[-0.1, 0.16, 0], [-0.17, 0.22, 0], [-0.13, 0.28, 0]], 0.02); return g }), traces = kit.live(cradle); for (const s of [-1, 1]) kit.rod(traces, '#8a5a3a', [0.3, 0.12, s * 0.06], [0.98, 0.14, s * 0.12], 0.008)
   const banner = kit.live(cradle, -0.3, 0.2, 0); kit.flag(banner, 0, 0, 0, { h: 0.7 })
   const parents = [doll(yard, '#33394a', { hat: '#23283a' }), doll(yard, '#a8433a', { skirt: '#5b4a6b', hair: '#8a5a3a' })]
-  const loopY = curve([[0.3, 0, 0.42], [0.75, 0, 0.5], [0.85, 0, 0.88], [0.4, 0, 1.18], [-0.5, 0, 1.12], [-0.9, 0, 0.78], [-0.5, 0, 0.44], [0.3, 0, 0.42]])
+  const loopY = curve([[0.15, 0, 0.56], [0.8, 0, 0.58], [1.28, 0, 0.93], [0.9, 0, 1.36], [0.1, 0, 1.46], [-1.05, 0, 1.4], [-1.6, 0, 0.98], [-1.1, 0, 0.6], [0.15, 0, 0.56]]), ahead = new T.Vector3()
+  /** The dogs follow the track in front of the sledge, so they swing out neither into the farm nor into the parents. */
+  const lead = (k: number, far: number, bend: number) => { const way = k + (far * 1.15) / loopY.getLength(); loopY.getPointAt(Math.min(1, way), ahead).x += Math.max(0, way - 1) * loopY.getLength(); ahead.sub(cradle.position).applyAxisAngle(new T.Vector3(0, 1, 0), -cradle.rotation.y).divideScalar(1.15); return ahead.set(lerp(far, ahead.x, bend), 0, lerp(0, ahead.z, bend)) }
   secret('traveller', yard, {
     seconds: 9.5,
     cues: [
@@ -132,11 +134,11 @@ export function stories({ world: { kit, root, sound, sparks, secret }, G, skin, 
     ],
     play(t) {
       const k = ramp(t, 2.1, 7), snow = hold(t, 1.7, 2.1, 7.9, 8.5)
-      if (t > 0 && k > 0 && k < 1) sail(cradle, loopY, k); else { cradle.position.set(0.3, 0, 0.42); cradle.rotation.y = 0 }
+      if (t > 0 && k > 0 && k < 1) sail(cradle, loopY, k); else { cradle.position.set(0.15, 0, 0.56); cradle.rotation.y = 0 }
       cradle.rotation.z = 0.35 * Math.sin(t * 4) * hold(t, 0, 0.2, 1.3, 1.6) * 0.4; cradle.scale.setScalar(1 + 0.15 * snow)
-      pups.forEach((g, i) => { size(g, snow * pop(part(t, 1.7 + i * 0.08, 2.2 + i * 0.08))); g.position.y = 0.05 * Math.abs(Math.sin(t * 13 + i * 1.6)) * snow }); traces.visible = snow > 0.5; size(banner, snow)
+      pups.forEach((g, i) => { size(g, snow * pop(part(t, 1.7 + i * 0.08, 2.2 + i * 0.08))); const row = 0.62 + Math.floor(i / 2) * 0.32, bend = ramp(k, 0.02, 0.12), near = lead(k, row - 0.12, bend).clone(), at = lead(k, row, bend), way = Math.atan2(near.z - at.z, at.x - near.x), side = (i % 2 ? 1 : -1) * 0.12; g.position.set(at.x + side * Math.sin(way), 0.05 * Math.abs(Math.sin(t * 13 + i * 1.6)) * snow, at.z + side * Math.cos(way)); g.rotation.y = way; if (i === 2) traces.rotation.y = Math.atan2(-at.z, at.x) }); traces.visible = snow > 0.5; size(banner, snow)
       baby.position.y = 0.32 + 0.05 * snow + 0.09 * Math.abs(Math.sin(t * 9)) * hold(t, 7, 7.2, 7.9, 8.1); baby.rotation.y = 0.4 * Math.sin(t * 2.2)
-      parents.forEach((g, i) => { size(g, t > 0 ? 1.05 * part(t, 0, 0.3) * (1 - ramp(t, 8.8, 9.3)) : 0); g.position.set(-0.05 + i * 0.32, 0.1 * hop(t, 2.2, 2.6), 0.12); g.rotation.y = 0.2 + 1.2 * Math.sin(k * TAU) * (t > 2 ? 1 : 0) })
+      parents.forEach((g, i) => { size(g, t > 0 ? 1.05 * part(t, 0, 0.3) * (1 - ramp(t, 8.8, 9.3)) : 0); g.position.set(-0.05 + i * 0.32, 0.1 * hop(t, 2.2, 2.6), 0.08); g.rotation.y = 0.2 + 1.2 * Math.sin(k * TAU) * (t > 2 ? 1 : 0) })
     },
     idle(t) { cradle.rotation.z = 0.09 * Math.sin(t * 1.8); baby.rotation.y = 0.5 * Math.sin(t * 0.9) },
     focus: 0.1, look: [0, 0.45, 0.3], photo: 4,
@@ -168,7 +170,7 @@ export function stories({ world: { kit, root, sound, sparks, secret }, G, skin, 
       size(roll, t > 0 ? pop(part(t, 4.3, 4.7)) * (t > 4.3 ? 1 : 0) * (1 - ramp(t, 9.6, 10.2)) : 0); sheetP.scale.z = 0.02 + 1.2 * ramp(t, 4.7, 7.2)
       scientist.g.rotation.y = -0.7 * hold(t, 0.4, 0.7, 7.6, 8); scientist.armR.rotation.x = -1.7 * hold(t, 0.5, 0.8, 1.6, 2); scientist.armL.rotation.z = -2.5 * hold(t, 7.3, 7.6, 8.4, 8.7)
     },
-    focus: 0.12, look: [-0.4, 0.55, 0.3], photo: 6.4,
+    focus: 0.1, look: [-0.4, 0.55, 0.3], photo: 6.4,
   })
 
   // ---------- the block that became a crowd ----------
@@ -178,7 +180,8 @@ export function stories({ world: { kit, root, sound, sparks, secret }, G, skin, 
   kit.rod(quarry, wood, [-0.75, 0, -0.55], [-0.75, 1.05, -0.55], 0.035); kit.rod(quarry, wood, [-0.75, 0.2, -0.55], [0, 1.15, -0.25], 0.028); kit.rod(quarry, '#33394a', [-0.75, 1.05, -0.55], [0, 1.15, -0.25], 0.01) // a derrick
   const block = kit.live(quarry, 0, 0.05, 0.1), raw = kit.live(block), done = kit.live(block); kit.box(raw, '#d6d1ca', 0.4, 1.3, 0.4); kit.box(raw, '#c5bfb7', 0.42, 0.12, 0.42, 0.01, 0.3, 0); kit.box(raw, '#c5bfb7', 0.42, 0.1, 0.42, -0.01, 0.85, 0)
   kit.disk(done, '#cbc5bd', 0.19, 1.24, 0, 0, 0, 0.12, 10); for (let i = 0; i < 34; i++) { const h = 0.07 + (i / 34) * 1.18, a = i * 2.1, r = 0.19 - 0.06 * (i / 34), x = Math.cos(a) * r, z = Math.sin(a) * r, s = 1 - 0.35 * (i / 34); kit.ball(done, i % 3 ? '#dcd7d0' : '#cfc9c1', 0.055 * s, x * 1.12, h + 0.07, z * 1.12); kit.ball(done, i % 2 ? '#d6d1ca' : '#c5bfb7', 0.07 * s, x, h - 0.03, z, 0.1 * s) } kit.ball(done, '#e4dfd8', 0.07, 0, 1.28, 0)
-  const masons = [0, 1, 2].map((i) => { const a = [2.6, 0.5, 1.6][i], g = doll(quarry, ['#6b7a55', '#3b7ea1', '#a8433a'][i], { hat: i === 1 ? '#3a2f35' : undefined, hair: ['#8a5a3a', '#6d4630', '#d9b26a'][i] }, Math.cos(a) * 0.5, 0.1 + Math.sin(a) * 0.45, -a - Math.PI / 2); g.position.y = 0.03; return g }), taps = Array.from({ length: 10 }, (_, i) => 3 + i * 0.3)
+  const stands: P2[] = [[-0.32, 0.56], [0.36, 0.56], [0.02, 0.62]] // clear of the block while it lies there
+  const masons = [0, 1, 2].map((i) => { const [x, z] = stands[i], g = doll(quarry, ['#6b7a55', '#3b7ea1', '#a8433a'][i], { hat: i === 1 ? '#3a2f35' : undefined, hair: ['#8a5a3a', '#6d4630', '#d9b26a'][i] }, x, z, Math.atan2(-x, 0.1 - z)); g.position.y = 0.03; return g }), taps = Array.from({ length: 10 }, (_, i) => 3 + i * 0.3)
   secret('block', quarry, {
     seconds: 11,
     cues: [
@@ -189,7 +192,7 @@ export function stories({ world: { kit, root, sound, sparks, secret }, G, skin, 
       const down = t <= 0 ? 1 : 1 - ramp(t, 0.3, 2.2) + ramp(t, 9.6, 10.6), k = ramp(t, 2.9, 6) * (1 - ramp(t, 9, 9.6))
       block.rotation.z = (-Math.PI / 2) * down; block.position.set(-0.62 * down, 0.05 + 0.2 * down, 0.1 + 0.1 * down) // it lies there until somebody raises it
       raw.visible = k < 0.98; raw.scale.set(1 - 0.35 * k, 1 - 0.1 * k, 1 - 0.35 * k); done.visible = k > 0.02; done.scale.set(0.5 + 0.55 * k, 0.55 + 0.5 * k, 0.5 + 0.55 * k); done.rotation.y = 2.4 * ramp(t, 6, 9)
-      masons.forEach((g, i) => { g.rotation.x = 0.26 * Math.max(0, Math.sin(t * 21 + i * 2)) * hold(t, 2.8, 3, 5.9, 6.1); g.position.y = 0.03 + 0.09 * Math.abs(Math.sin(t * 7 + i)) * hold(t, 6.2, 6.4, 8.2, 8.4) })
+      masons.forEach((g, i) => { g.position.z = stands[i][1] - 0.13 * (1 - down); g.rotation.x = 0.26 * Math.max(0, Math.sin(t * 21 + i * 2)) * hold(t, 2.8, 3, 5.9, 6.1); g.position.y = 0.03 + 0.09 * Math.abs(Math.sin(t * 7 + i)) * hold(t, 6.2, 6.4, 8.2, 8.4) })
     },
     focus: 0.11, look: [0, 0.8, 0], photo: 7,
   })
