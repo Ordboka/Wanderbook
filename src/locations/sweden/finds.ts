@@ -51,6 +51,40 @@ export function lucia({ kit, root, sound, sparks, secret }: Stage, s: Site) {
   })
 }
 
+/** Two brothers, two pots, and a king who was sure. */
+export function coffee({ kit, root, sound, sparks, secret }: Stage, s: Site) {
+  const g = kit.live(root, s.x, s.y + 0.02, s.z), oak = '#8a6a4c'
+  kit.disk(g, '#b9b4a6', 0.82, 0.05, 0, -0.03, 0, 0.8, 26)
+  // Half a cell: a wall with a barred window.
+  kit.box(g, '#a49d92', 1.3, 0.62, 0.07, 0, 0, -0.44); for (let i = 0; i < 9; i++) kit.box(g, ['#b3aca0', '#978f84'][i % 2], 0.2, 0.085, 0.02, -0.52 + (i % 5) * 0.26, 0.08 + Math.floor(i / 5) * 0.34, -0.4); kit.box(g, '#26324f', 0.26, 0.2, 0.02, 0, 0.34, -0.395); for (const x of [-0.08, 0, 0.08]) kit.rod(g, '#3e4350', [x, 0.34, -0.38], [x, 0.54, -0.38], 0.011)
+  kit.box(g, oak, 0.62, 0.03, 0.3, 0, 0.2, 0); for (const x of [-0.26, 0.26]) for (const z of [-0.11, 0.11]) kit.rod(g, oak, [x, 0, z], [x, 0.2, z], 0.018)
+  const pot = (x: number, c: string) => { const p = kit.live(g, x, 0.23, 0); kit.lathe(p, c, [[0, 0], [0.065, 0], [0.075, 0.06], [0.045, 0.13], [0.05, 0.15], [0, 0.17]], 0, 0, 0, 14); kit.ball(p, c, 0.016, 0, 0.175, 0); kit.rod(p, c, [0.05, 0.05, 0], [0.12, 0.12, 0], 0.014); const h = kit.ring(p, c, 0.04, 0.009, -0.075, 0.085, 0); h.name = 'handle'; return p }, pots = [pot(-0.15, '#b5653a'), pot(0.17, '#e9e4d8')]; pots[1].scale.x = -1
+  const twins = [-1, 1].map((k) => {
+    const d = doll(kit, g, '#9a8f7c', { trousers: '#6f675a', hair: '#8a5a34' }), arm = limb(kit, d, '#9a8f7c', k < 0 ? 1 : -1), cup = kit.live(arm, 0, -0.19, 0.02), old = kit.live(d); kit.disk(cup, k < 0 ? '#4a2a1c' : '#c9964a', 0.03, 0.05, 0, -0.02, 0, 0.036, 12)
+    kit.ball(old, '#f4f4f0', 0.1, 0, 0.462, -0.026, 0.082); kit.cone(old, '#f4f4f0', 0.075, 0.2, 0, 0.21, 0.065, 9).rotation.x = Math.PI - 0.15; old.children.at(-1)!.position.y = 0.4
+    for (let i = 0; i < 2; i++) kit.box(d, '#6f675a', 0.215, 0.022, 0.215, 0, 0.17 + i * 0.07, 0)
+    d.position.set(k * 0.44, 0.02, 0); d.scale.setScalar(0.78); d.rotation.y = -k * 1.05; return { d, arm, old, k }
+  })
+  const cast = kit.live(g), king = doll(kit, cast, '#2f5a9a', { trousers: '#f0ead8', hair: '#e9e6dd' }), point = limb(kit, king, '#2f5a9a', 1); kit.disk(king, '#f2c230', 0.075, 0.045, 0, 0.52, 0, 0.09, 10); for (let i = 0; i < 5; i++) kit.cone(king, '#f2c230', 0.022, 0.05, Math.cos((i / 5) * TAU) * 0.072, 0.56, Math.sin((i / 5) * TAU) * 0.072, 4); kit.box(king, '#c8282e', 0.24, 0.3, 0.03, 0, 0.06, -0.1)
+  const docs = [0, 1].map((i) => { const d = doll(kit, cast, '#26262e', { trousers: '#26262e', hair: '#d8d4ca', hat: '#26262e' }); kit.box(d, '#fff', 0.07, 0.03, 0.02, 0, 0.33, 0.075); kit.box(d, '#f4efe2', 0.09, 0.12, 0.012, 0.06, 0.18, 0.13); return { d, i } })
+  const drink = (t: number, k: number) => 0.5 + 0.5 * Math.sin(t * 5 + (k < 0 ? 0 : 1.6))
+  const pose = (t: number, sip: (k: number) => number, age: number) => twins.forEach(({ arm, old, k }) => { arm.rotation.set(-1.25 - 1.0 * sip(k), 0, (k < 0 ? -1 : 1) * 0.4); show(old, age); void t })
+  secret('coffee', g, {
+    seconds: 14,
+    cues: [[0.9, () => sound.tune('60:.5 64:.5 67', { bpm: 170, voice: 'brass', vol: 0.12 })], ...[2.4, 3.7, 5, 6.3, 7.6, 8.9].map((q, i): [number, () => void] => [q, () => { sound.glide(500, 180, { dur: 0.18, vol: 0.06 }); sound.note(55 + i, { voice: 'wood', dur: 0.1, vol: 0.12 }) }]), [4.4, () => sound.glide(420, 260, { dur: 0.6, vol: 0.05 })], [6.4, () => sound.glide(400, 240, { dur: 0.6, vol: 0.05 })], [8, () => sound.glide(360, 200, { dur: 0.8, vol: 0.05 })], [10.4, () => { sound.note(84, { voice: 'glass', dur: 0.7, vol: 0.18 }); sound.tune('60:.5 64:.5 67:.5 72:1.5', { bpm: 200, voice: 'wood', vol: 0.12, delay: 0.2 }); sparks.burst(new T.Vector3(s.x, s.y + 0.6, s.z), { n: 18, colors: ['#fff3cf', '#c9964a', '#6b4a35'], up: 0.7, speed: 0.5 }) }]],
+    play(t) {
+      cast.visible = t > 0; const age = hold(t, 5, 9, 12.8, 13.6), toast = hold(t, 9.9, 10.35, 11.6, 12.1)
+      pose(t, (k) => Math.max(drink(t, k) * hold(t, 2, 2.3, 9.4, 9.8), 0.1 * toast), age); twins.forEach(({ d, arm, k }) => { d.position.y = 0.02 + 0.03 * hop(t, 10.3, 10.6); if (toast > 0) arm.rotation.x = -1.4 - 0.5 * toast; d.rotation.y = -k * (1.05 + 0.4 * toast) })
+      // The king and his doctors come to wait for the result. One by one they stop coming.
+      show(king, hold(t, 0.5, 0.9, 7.8, 8.6), 0.78); king.position.set(lerp(0.75, 0.12, ramp(t, 0.6, 1.5)), 0.02 + 0.03 * Math.abs(Math.sin(t * 9)) * (t < 1.5 ? 1 : 0), 0.52); king.rotation.y = t < 1.4 ? -1.5 : Math.PI + 0.4; point.rotation.x = -1.6 * hold(t, 1.5, 1.8, 2.6, 3)
+      docs.forEach(({ d, i }) => { const go = [6.2, 4.2][i]; show(d, hold(t, 0.7 + i * 0.2, 1.1 + i * 0.2, go, go + 0.8), 0.72); d.position.set(lerp(-0.85, -0.2 - i * 0.26, ramp(t, 0.8 + i * 0.2, 1.8 + i * 0.2)), 0.02, 0.5 + 0.06 * i); d.rotation.y = Math.PI - 0.3; d.rotation.x = 0.12 * Math.sin(t * 2 + i) })
+      pots.forEach((p, i) => { p.rotation.z = (i ? 1 : -1) * 0.12 * Math.max(0, Math.sin(t * 4 + i)) * hold(t, 2, 2.3, 9.4, 9.8) })
+    },
+    idle(t) { pose(t, (k) => Math.max(0, Math.sin(t * 0.8 + k) - 0.6) * 2, 0); twins.forEach(({ d, k }) => { d.position.y = 0.02; d.rotation.y = -k * 1.05 }) },
+    focus: 0.115, look: [0, 0.32, 0.1], walk: [[0, 0, 32]], photo: 10.6,
+  })
+}
+
 /** Somebody has to count them: a rowing boat with a clerk in it, and islands that will not stop coming up. */
 export function islands({ kit, root, sound, sparks, act }: Stage, s: Site) {
   const g = kit.live(root, s.x, 0, s.z), rock = ['#a9a39b', '#b8aea4', '#9d9890'], isle = (o: T.Object3D, r: number, i: number) => { kit.ball(o, rock[i % 3], r, 0, 0, 0, r * 0.45, r * (0.7 + 0.4 * dice(i, 1))); if (i % 4 !== 1) kit.ball(o, '#7f9f5a', r * 0.7, 0, r * 0.2, 0, r * 0.32, r * 0.55) }

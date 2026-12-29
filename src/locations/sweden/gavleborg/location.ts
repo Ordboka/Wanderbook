@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Gävleborg',
   kind: 'area',
   tagline: 'Deep snow, a light in every window, and one goat that hopes to see the New Year.',
-  coords: [61.45, 16.05],
+  coords: [60.85, 16.7],
   secrets: {
     cars: {
       name: 'Sweden’s most sold car',

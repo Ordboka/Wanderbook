@@ -9,7 +9,7 @@ import borders from './lines.json'
 type County = keyof typeof data
 /** Roughly the colour of the county on its own map. Neighbours have to differ. */
 const LOOK: Record<County, string> = {
-  norrbotten: '#d9e4e4', vasterbotten: '#5f9a63', jamtland: '#c09a3e', vasternorrland: '#4a8f6d', gavleborg: '#9db54e', dalarna: '#5f9a46', varmland: '#3f8450', uppsala: '#cdbd5c', stockholm: '#6fa88a', vastmanland: '#86b050', orebro: '#a9b04e',
+  norrbotten: '#d9e4e4', vasterbotten: '#5f9a63', jamtland: '#c09a3e', vasternorrland: '#4a8f6d', gavleborg: '#c4d8ea', dalarna: '#5f9a46', varmland: '#a8803a', uppsala: '#cdbd5c', stockholm: '#6fa88a', vastmanland: '#86b050', orebro: '#a9b04e',
   sodermanland: '#93bd5a', ostergotland: '#cdc264', 'vastra-gotaland': '#7db356', jonkoping: '#4c8f52', kronoberg: '#8aa845', kalmar: '#c2bd5e', gotland: '#cfc387', blekinge: '#5a9f6c', halland: '#c6bd5a', skane: '#e2cd5a',
 }
 const NAMES = Object.keys(data) as County[]

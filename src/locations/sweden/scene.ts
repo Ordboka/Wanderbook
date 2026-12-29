@@ -7,7 +7,7 @@ import type { P2 } from '@/engine/kit'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
 import { counties } from './counties'
 import place from './location'
-import { islands, lucia } from './finds'
+import { coffee, islands, lucia } from './finds'
 import { PLAIN as NEXT, nextDoor } from './nextdoor'
 import { BLUE, YELLOW, doll, limb, show } from './shared'
 import data from './terrain.json'
@@ -18,7 +18,7 @@ const SIZE = 1.4, RIM = { r: 23, squeeze: 0.54, turn: -0.27, x: -1, z: 0 }
 const PLAIN = 0.085, LAKE = 0.07
 const PALE = '#bcc2aa'
 /** Level ground for the finds: where, and how wide. A county keeps a spot free for its own landmark. */
-const SITES = { dagenh: [60.33, 14.55, 1.05], number: [61.55, 13.75, 0.75], lucia: [58.45, 13.75, 0.8], islands: [59.15, 19.55, 0.8] } satisfies Record<string, [lat: number, lon: number, r: number]>
+const SITES = { dagenh: [60.33, 14.55, 1.05], number: [61.55, 13.75, 0.75], lucia: [58.45, 13.75, 0.8], coffee: [61.72, 16.2, 0.8], islands: [59.15, 19.55, 0.8] } satisfies Record<string, [lat: number, lon: number, r: number]>
 
 export default defineScene(place, {
   view: { yaw: 2, pitch: 50, distance: 52, target: [-1.4, 0, 2.7], portrait: { yaw: -8, pitch: 46, distance: 46, target: [-1, 0, -0.6] } },
@@ -122,7 +122,7 @@ export default defineScene(place, {
     }
 
     const stage = { kit, root, sound, sparks, secret, act }, stand = (id: string, f: (g: typeof stage, s: (typeof sites)[number]) => void) => { const s = sites.find((q) => q.id === id)!; if (shires.open(s.x, s.z)) f(stage, s) }
-    stand('lucia', lucia); stand('islands', islands)
+    stand('lucia', lucia); stand('coffee', coffee); stand('islands', islands)
 
     // ---------- life ----------
     const ferry = kit.live(root), [p, q] = [at(58.75, 18.1), at(57.75, 18.15)]

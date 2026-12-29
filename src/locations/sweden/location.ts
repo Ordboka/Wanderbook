@@ -43,6 +43,17 @@ The tourist association thought of it, to mark 250 years since Sweden stopped ce
 It was a custom of the west until a Stockholm newspaper held a competition for the best Lucia in the 1920s. Now every school, hospital and office has one, with a whole train behind her: girls with candles, boys in pointed hats with stars, and here and there a gingerbread man. The candles are mostly electric these days. Mothers are glad.`,
       source: 'https://www.nordiskamuseet.se/en/traditions-celebrations/lucia/',
     },
+    coffee: {
+      name: 'The coffee experiment',
+      icon: '☕',
+      difficulty: 'medium',
+      clue: 'In the snow north of Stockholm two brothers are drinking from two pots, on the king’s orders. Give them time.',
+      fact: 'King Gustav III was sure that coffee kills. So, the story goes, he had two twins spared from execution: one had to drink three pots of coffee a day, the other three of tea. Two doctors watched. The doctors died first.',
+      more: `Then the king died, and only after that one of the brothers: the tea drinker, at 83. Nobody knows how old the other one got. Historians are not sure that it happened at all, but it has been told in Sweden ever since, usually over coffee.
+
+The bans were real enough. Between 1756 and 1823 coffee was forbidden five times, and people who were caught lost their cups and saucers. It did not help. Swedes are now among the biggest coffee drinkers in the world, and have a word, “fika”, for stopping work to have some.`,
+      source: 'https://en.wikipedia.org/wiki/Gustav_III_of_Sweden%27s_coffee_experiment',
+    },
   },
   sights: {
     islands: {
