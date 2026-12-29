@@ -9,7 +9,7 @@ const { Stage } = await import('../src/engine/stage')
 function stage(pitch = 35) {
   const on: Record<string, (e: object) => void> = {}, view = () => ({ yaw: 20, pitch, dist: 34, target: new T.Vector3(1, 0, 2) })
   const canvas = { clientWidth: 1000, clientHeight: 700, style: {}, setPointerCapture() {}, addEventListener: (n: string, f: (e: object) => void) => (on[n] = f), getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 700 }) }
-  const s = Object.assign(Object.create(Stage.prototype), { nearer: 1, tip: {}, globe: 0, closest: 10, canvas, on: { compass() {}, covered: () => 0 }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), ray: new T.Raycaster(), goal: view(), eye: view(), home: view(), north: 0, visit: null, dive: null, margin: 0, shift: 0 })
+  const s = Object.assign(Object.create(Stage.prototype), { nearer: 1, tip: {}, globe: 0, canvas, on: { compass() {}, covered: () => 0 }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), ray: new T.Raycaster(), goal: view(), eye: view(), home: view(), north: 0, visit: null, dive: null, margin: 0, shift: 0 })
   const run = (frames: number) => { while (frames--) { s.move(1 / 60); s.camera.updateMatrixWorld() } }
   const wheel = (deltaY: number, x: number, y: number) => on.wheel({ deltaY, clientX: x, clientY: y, preventDefault() {} })
   const ground = (x: number, y: number): T.Vector3 => { s.point(x, y); return s.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Vector3()) }
@@ -139,4 +139,36 @@ test('zooming in during a close-up does not jump out', () => {
   const { s, wheel } = watching(0.15), was = s.goal.dist
   wheel(-120, 500, 350)
   expect(s.goal.dist).toBeLessThanOrEqual(was)
+})
+
+/** A house of 4 high, right in front of the camera. */
+function withHouse() {
+  const it = stage(), house = new T.Mesh(new T.BoxGeometry(6, 4, 6), new T.MeshBasicMaterial()), root = new T.Group().add(house)
+  house.position.set(1, 2, 2)
+  root.updateMatrixWorld(true)
+  it.s.world = { root, sparks: {}, kit: { land: { reach: 20 } } }
+  return it
+}
+
+test('you can always come close, and zooming goes to a roof, not through it', () => {
+  const { s, run, wheel, screen } = withHouse(), roof = new T.Vector3(1, 4, 2)
+  run(5)
+  const [x, y] = screen(roof)
+  for (let i = 0; i < 40; i++) { wheel(-120, x, y); run(3) }
+  run(300)
+  expect(s.eye.dist).toBeLessThan(7)
+  expect(s.camera.position.y).toBeGreaterThan(4.5)
+  expect(screen(roof)[0]).toBeCloseTo(x, 0)
+  expect(screen(roof)[1]).toBeCloseTo(y, 0)
+  for (let i = 0; i < 40; i++) wheel(120, 500, 350)
+  expect(s.goal.target.y).toBeCloseTo(0, 2)
+})
+
+test('from close by the camera goes over a house, not into it', () => {
+  const { s, run } = withHouse()
+  s.goal.dist = 3; s.goal.target.set(1, 0, 8); run(300)
+  for (let i = 0; i < 60; i++) { s.pan(0, 20); run(3) }
+  run(300)
+  const { x, y, z } = s.camera.position
+  expect(Math.abs(x - 1) < 3 && Math.abs(z - 2) < 3 ? y : 9).toBeGreaterThan(4.4)
 })

@@ -92,8 +92,18 @@ export class Logbook {
       const to = e.changedTouches[0], x = from ? to.clientX - from.clientX : 0, y = from ? to.clientY - from.clientY : 0
       if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) this.step(x < 0 ? 1 : -1)
     }, { passive: true })
+    const grow = () => {
+      // The book as it was drawn, with room for the bookmarks above it. It may be a little wider if the screen is.
+      const size = narrow() ? 1 : Math.min(2.5, (innerWidth - 76) / 1100, innerHeight / (720 + 106 + 22)), large = size > 1
+      desk.style.zoom = large ? String(size) : ''
+      desk.style.setProperty('--wide', large ? `${Math.min(1240, (innerWidth - 76) / size)}px` : '')
+      desk.style.setProperty('--high', large ? '720px' : '')
+      desk.classList.toggle('large', large)
+    }
+    grow()
     let one = narrow()
     addEventListener('resize', () => {
+      grow()
       if (!this.box.open) return
       if (one !== narrow()) this.show(this.at, this.side, true)
       else this.book.fit()

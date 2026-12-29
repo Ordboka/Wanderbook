@@ -47,7 +47,7 @@ export class Ceremony {
   async slap(target: HTMLElement, book: HTMLElement) {
     const shown = !!this.flying, el = this.flying ??= this.sheet()
     const to = target.getBoundingClientRect(), from = el.getBoundingClientRect(), big = el.offsetWidth
-    const x = to.x + to.width / 2 - (from.x + from.width / 2), y = to.y + to.height / 2 - (from.y + from.height / 2), small = target.offsetWidth / big
+    const x = to.x + to.width / 2 - (from.x + from.width / 2), y = to.y + to.height / 2 - (from.y + from.height / 2), wide = target.offsetWidth * (target.currentCSSZoom ?? 1), small = wide / big
     const { rotate, transform } = getComputedStyle(target), m = new DOMMatrix(transform === 'none' ? '' : transform), turn = (rotate === 'none' ? 0 : parseFloat(rotate)) + (Math.atan2(m.b, m.a) * 180) / Math.PI
     const at = (k: number, lift = 0, more = 0) => `translate(${x}px, ${y - lift}px) rotate(${turn + more}deg) scale(${small * k})`, air = 'drop-shadow(0 26px 18px #0007)', down = 'drop-shadow(0 1px 1.5px #000a)'
     sound.hiss({ from: 500, to: 1500, dur: 0.25, vol: 0.03, delay: shown ? 0.1 : 0 })
@@ -64,7 +64,7 @@ export class Ceremony {
     sound.note(38, { voice: 'wood', vol: 0.2, dur: 0.2 })
     const base = getComputedStyle(book).transform, still = base === 'none' ? '' : base
     void this.play(book, [{ transform: still || 'none' }, { transform: `${still} scale(.988)` }, { transform: still || 'none' }], { duration: 170 }).catch(() => { /* skipped */ })
-    const ring = h('i', { style: `left:${to.x + to.width / 2}px;top:${to.y + to.height / 2}px;width:${target.offsetWidth}px` })
+    const ring = h('i', { style: `left:${to.x + to.width / 2}px;top:${to.y + to.height / 2}px;width:${wide}px` })
     this.table.append(ring)
     void this.play(ring, [{ transform: 'translate(-50%, -50%) scale(.85)', opacity: 0.9 }, { transform: 'translate(-50%, -50%) scale(1.5)', opacity: 0 }], { duration: 420, easing: 'ease-out' }).then(() => ring.remove(), () => { /* skipped */ })
     await this.play(target, [{ scale: 0.93 }, { scale: 1.03, offset: 0.5 }, { scale: 1 }], { duration: 260 })

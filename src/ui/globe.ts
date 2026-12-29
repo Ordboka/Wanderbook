@@ -103,7 +103,7 @@ export function globe() {
     if (!canvas.isConnected) return
     turned = (turned + (Math.min(100, last ? now - last : 0) / 1000) * (360 / DAY)) % 1440 // four turns, after which the clouds are back as well
     last = now
-    const size = Math.round(Math.min(canvas.offsetWidth, canvas.offsetHeight) * Math.min(2, devicePixelRatio))
+    const size = Math.round(Math.min(canvas.offsetWidth, canvas.offsetHeight) * Math.min(2, devicePixelRatio) * (canvas.currentCSSZoom ?? 1))
     if (size) {
       if (canvas.height !== size || canvas.width !== size) canvas.width = canvas.height = size
       g.setTransform(size / SIZE, 0, 0, size / SIZE, 0, 0)

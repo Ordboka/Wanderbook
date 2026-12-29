@@ -63,33 +63,37 @@ class Scenery {
   }
 
   /** Is anything between `from` and `far` along this ray? Meshes that `skip` marks do not count. */
-  blocks({ origin: o, direction: d }: T.Ray, from: number, far: number, skip?: Uint8Array) {
+  blocks(ray: T.Ray, from: number, far: number, skip?: Uint8Array) { return this.reach(ray, from, far, skip, true) < far }
+  /** How far it is along this ray to the first thing, or `far` if there is nothing. With `any` it does not have to be the first. */
+  reach({ origin: o, direction: d }: T.Ray, from: number, far: number, skip?: Uint8Array, any = false) {
     // Walk from square to square, as seen from above.
     let i = Math.floor((o.x + d.x * from - this.x0) / CELL), j = Math.floor((o.z + d.z * from - this.z0) / CELL), t = from
     const si = d.x > 0 ? 1 : -1, sj = d.z > 0 ? 1 : -1, di = Math.abs(CELL / d.x), dj = Math.abs(CELL / d.z)
     let ti = d.x ? (this.x0 + (i + +(si > 0)) * CELL - o.x) / d.x : Infinity, tj = d.z ? (this.z0 + (j + +(sj > 0)) * CELL - o.z) / d.z : Infinity
-    while (t < far) {
+    let first = far
+    while (t < first) {
       const end = Math.min(ti, tj, far)
       if (i >= 0 && j >= 0 && i < this.nx && j < this.nz) {
         const cell = j * this.nx + i
-        if (Math.min(o.y + d.y * t, o.y + d.y * end) <= this.top[cell]) for (let n = this.start[cell]; n < this.start[cell + 1]; n++) if (!skip?.[this.owner[this.list[n]]] && this.meets(this.list[n], o, d, from, far)) return true
+        if (Math.min(o.y + d.y * t, o.y + d.y * end) <= this.top[cell]) for (let n = this.start[cell]; n < this.start[cell + 1]; n++) if (!skip?.[this.owner[this.list[n]]]) { first = this.meets(this.list[n], o, d, from, first); if (any && first < far) return first }
       }
       t = end
       if (ti < tj) { i += si; ti += di } else { j += sj; tj += dj }
     }
-    return false
+    return first
   }
+  /** How far it is to triangle `k`, or `far` if the ray misses it. */
   private meets(k: number, o: T.Vector3, d: T.Vector3, from: number, far: number) {
     const q = this.tri, i = k * 9, ax = q[i], ay = q[i + 1], az = q[i + 2]
     const ux = q[i + 3] - ax, uy = q[i + 4] - ay, uz = q[i + 5] - az, vx = q[i + 6] - ax, vy = q[i + 7] - ay, vz = q[i + 8] - az
     const px = d.y * vz - d.z * vy, py = d.z * vx - d.x * vz, pz = d.x * vy - d.y * vx, det = ux * px + uy * py + uz * pz
-    if (this.both[k] ? Math.abs(det) < 1e-9 : det < 1e-9) return false // the back of a wall is not drawn
+    if (this.both[k] ? Math.abs(det) < 1e-9 : det < 1e-9) return far // the back of a wall is not drawn
     const sx = o.x - ax, sy = o.y - ay, sz = o.z - az, a = (sx * px + sy * py + sz * pz) / det
-    if (a < 0 || a > 1) return false
+    if (a < 0 || a > 1) return far
     const rx = sy * uz - sz * uy, ry = sz * ux - sx * uz, rz = sx * uy - sy * ux, b = (d.x * rx + d.y * ry + d.z * rz) / det
-    if (b < 0 || a + b > 1) return false
+    if (b < 0 || a + b > 1) return far
     const t = (vx * rx + vy * ry + vz * rz) / det
-    return t > from && t < far
+    return t > from && t < far ? t : far
   }
 }
 

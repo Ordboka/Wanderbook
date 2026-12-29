@@ -164,7 +164,7 @@ export const inside = `
   & .front .body > * { position: relative; }
   & .front footer { position: relative; z-index: 1; color: ${INK}; }
   & .front .scenery { position: absolute; left: 0; right: 0; bottom: 0; height: 43%; pointer-events: none; }
-  & .ticket { width: min(100%, 420px); rotate: -2deg; margin: 8px 0 6px; filter: drop-shadow(0 3px 5px #0005); & svg { display: block; width: 100%; max-height: calc((100dvh - 142px) * .27); font-family: var(--sign); font-weight: 600; } }
+  & .ticket { width: min(100%, 420px); rotate: -2deg; margin: 8px 0 6px; filter: drop-shadow(0 3px 5px #0005); & svg { display: block; width: 100%; max-height: calc(var(--high) * .27); font-family: var(--sign); font-weight: 600; } }
   & .sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin: 4px 0 0; padding: 6px 18px; }
   & .departures { width: min(100%, 470px); margin: 0 0 12px; padding: 10px 14px 12px; background: #16191c; border: 7px solid #4a4f55; border-radius: 10px; box-shadow: 0 5px 12px #0006; font-family: var(--sign); font-weight: 600;
     & header { display: flex; align-items: center; gap: 12px; margin-bottom: 7px; color: #f0b93c; font-size: 20px; & small { flex: 1; text-align: left; font-size: 14px; color: #b9b6a8; } & svg { width: 30px; } }

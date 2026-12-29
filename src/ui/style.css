@@ -179,18 +179,20 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 #veil.shut { opacity: 1; }
 
 /* The logbook is a real book: a cover like a trunk (trunk.ts), two pages, and leaves that turn (book.ts). Every place is on its own paper. */
-.logbook { width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: none; color: var(--ink); overflow: hidden; }
+/* On a large screen everything in the book is larger too, not only the paper: logbook.ts says how much. */
+.logbook { --wide: min(1100px, 100vw - 76px); --high: min(720px, 100dvh - 142px); width: 100vw; height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: none; color: var(--ink); overflow: hidden; }
 .logbook::backdrop { background: #101a35b8; animation: dim .4s; }
 .logbook.closing::backdrop { background: #101a3500; transition: background .4s; }
 @keyframes dim { from { background: #101a3500; } }
 .desk { height: 100%; display: grid; place-items: center; padding-top: 86px; }
+.desk.large { padding: 106px 0 22px; }
 .desk:has(.moving) { perspective: 2600px; }
 .lying { position: relative; }
 .lying:has(.moving) { transform-style: preserve-3d; }
 /* These lie in front of the pages, as far as the browser is concerned, so taps have to go through them. */
 .lying, .tome { pointer-events: none; }
 :is(.boards, .slot, .marks > *) { pointer-events: auto; }
-.tome { --before: 4px; --after: 8px; position: relative; width: min(1100px, 100vw - 76px); height: min(720px, 100dvh - 142px); }
+.tome { --before: 4px; --after: 8px; position: relative; width: var(--wide); height: var(--high); }
 .tome.moving { transform-style: preserve-3d; & > .boards { transform: translateZ(-5px); } & > .pile { transform: translateZ(-4px); } & > .slot { transform: translateZ(-3px); } }
 .boards { position: absolute; inset: -11px -21px; border-radius: 9px; background: linear-gradient(90deg, #0000 calc(50% - 16px), #0005 50%, #0000 calc(50% + 16px)), var(--cloth); box-shadow: 0 30px 70px #060c1e99, inset 0 0 0 1px #ffffff1a; }
 .logbook { --cloth: repeating-linear-gradient(0deg, #ffffff0a 0 1px, #0000 1px 3px), repeating-linear-gradient(90deg, #0000001f 0 1px, #0000 1px 3px), #263a63; }

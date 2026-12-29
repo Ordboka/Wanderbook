@@ -12,6 +12,8 @@ import { walkAt, wholeTurns, type Running, type Show, type World } from './world
 
 const DAY = { sky: ['#4f9fd8', '#dff1f2'], sun: '#fff0d2', sunPower: 3.1, sky2: '#d5ebff', ground: '#cdb795', fill: 1.9 }
 const NIGHT = { sky: ['#0b1030', '#34406f'], sun: '#a9c0ff', sunPower: 1.25, sky2: '#7f93dd', ground: '#4b4468', fill: 1.75 }
+/** How near the camera may come: to the middle of the picture, and to whatever is under the finger. `FAR` is further than anything. */
+const CLOSEST = 3, TOUCH = 1.5, FAR = 260
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 export interface StageEvents {
@@ -59,7 +61,6 @@ export class Stage {
   private ticks = 0
   /** The radius of the world, if this is a globe. Then the camera only goes around it, and zooming never leaves the middle. */
   private globe = 0
-  private closest = 10
   /** The name of the country under the mouse, in the language of the visitor. */
   private tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true })
   private tipUntil = 0
@@ -127,9 +128,8 @@ export class Stage {
     this.renderer.setAnimationLoop((now) => this.frame(now))
   }
 
-  show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0, closest = 10 }: Omit<SceneDef, 'build'> = {}) {
+  show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0 }: Omit<SceneDef, 'build'> = {}) {
     this.globe = globe
-    this.closest = closest
     this.clouds.visible = !globe // they float below an island. Here there is no below.
     this.north = north
     this.endParty()
@@ -376,6 +376,7 @@ export class Stage {
     this.goal.yaw -= dx * 0.3 * k
     this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + dy * (this.globe ? 0.3 : 0.22) * k, this.globe ? -82 : 8, 82)
     this.turned()
+    this.rise()
   }
   /** The visitor chose this angle, so it also stays after the show. */
   private turned() {
@@ -392,12 +393,17 @@ export class Stage {
     this.visit = null
     const g = this.goal, was = g.dist
     // A show may have brought the camera closer than this limit. Stay there, rather than jump back out.
-    g.dist = T.MathUtils.clamp(was * k, Math.min(this.home.dist * 0.25, this.closest * this.fit(), was), this.home.dist * 1.35)
+    g.dist = T.MathUtils.clamp(was * k, Math.min(this.home.dist * 0.25, CLOSEST * this.fit(), was), this.home.dist * 1.35)
     if (this.globe) { g.dist = Math.max(g.dist, this.globe * 1.7); return }
-    // Shrink the view around the spot where the finger's ray meets the ground. Pointing at the sky zooms to the middle.
+    // Shrink the view around whatever the finger points at. Pointing at the sky zooms to the middle.
     this.point(x, y)
-    const spot = this.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -g.target.y), new T.Vector3())
+    const { ray } = this.ray, solid = k < 1 && this.world ? parts(this.world).scenery.reach(ray, this.camera.near, FAR) : FAR
+    // A roof or a hillside, so that the camera goes straight to it, not through it to the ground below. On the way out the ground will do.
+    const spot = solid < FAR ? ray.at(solid, new T.Vector3()) : ray.intersectPlane(new T.Plane(UP, -g.target.y), new T.Vector3())
     if (!spot) return
+    if (solid < FAR) g.dist = Math.max(g.dist, was * Math.min(1, TOUCH / eyeAt(g, new T.Vector3()).distanceTo(spot)))
+    // All the way out it is back at the height where it began.
+    if (g.dist > was) g.target.y = lerp(g.target.y, this.home.target.y, Math.min(1, (g.dist - was) / Math.max(1e-6, this.home.dist - was)))
     // Near the horizon the ground is very far away, so don't race off towards it.
     g.target.addScaledVector(spot.sub(g.target).clampLength(0, this.reach()), 1 - g.dist / was)
     this.stay()
@@ -409,6 +415,14 @@ export class Stage {
     t.x -= (dx * Math.cos(a) + dy * Math.sin(a)) * k
     t.z -= (dy * Math.cos(a) - dx * Math.sin(a)) * k
     this.stay()
+    this.rise()
+  }
+  /** From close by: go over what stands in the way, not into it. */
+  private rise() {
+    const g = this.goal
+    if (!this.world || this.globe || this.visit || g.dist > 10) return
+    const eye = eyeAt(g, new T.Vector3()), top = FAR - parts(this.world).scenery.reach(new T.Ray(new T.Vector3(eye.x, FAR, eye.z), new T.Vector3(0, -1, 0)), 0, 2 * FAR)
+    g.target.y += Math.max(0, top + 0.6 - eye.y)
   }
   private reach() { return Math.max(13, (this.world?.kit.land.reach ?? 0) * 0.85) }
   /** Don't let the camera wander off the island. */
@@ -552,7 +566,7 @@ export class Stage {
     if (this.dive) {
       const k = part((performance.now() - this.dive.since) / 1000, 0, 0.9) // real time, so a slow device is not kept waiting
       if (!this.globe) this.goal.target.lerp(this.dive.at, k)
-      this.goal.dist = lerp(this.goal.dist, this.globe ? this.globe * 1.5 : 5, k * 0.25)
+      this.goal.dist = lerp(this.goal.dist, this.globe ? this.globe * 1.5 : Math.min(5, this.goal.dist), k * 0.25)
       if (k === 1) { const { done } = this.dive; this.dive = null; done() }
     }
     document.body.classList.toggle('watching', !!this.visit)

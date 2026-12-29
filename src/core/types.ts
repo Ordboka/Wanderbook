@@ -82,8 +82,6 @@ export interface SceneDef<K extends string = string> {
   north?: number
   /** Sky colours, zenith then horizon. */
   sky?: { day?: [string, string]; night?: [string, string] }
-  /** How close the camera can zoom in, for a map with small print. Default: about 10. */
-  closest?: number
   /** This is no island but a ball with this radius, around [0, 0, 0] (see engine/globe.ts). The camera can go all the way around. */
   globe?: number
   /** Grey land around the island, that goes on where the scene ends. The least it takes is `{}`; the rest is in engine/surroundings.ts. */
