@@ -47,6 +47,7 @@ export function majorstuen({ kit, root, sound, sparks, secret, act, every }: Wor
   rows.forEach(([side, z, w, c], i) => {
     const { x, bend } = at(z), h = i === 3 ? H * 1.25 : H + 0.18 * (dice(i, 6) - 0.5), g = kit.group(root, x + side * (0.76 + D / 2), 0, z); g.rotation.y = bend - (side * Math.PI) / 2
     if (i === 3) chess(home(kit, g, c, 0, 0, { w, h, d: D, floors: 5, bays: 3, turn: Math.PI, floor: 4, view: 0.8, paper: kit.glow('#e2b98a', '#e6d3b4') }).room)
+    else if (i === 1) hacker(home(kit, g, c, 0, 0, { w, h, d: D, floors: 4, bays: 3, turn: Math.PI, floor: 2, view: 0.8, paper: kit.glow('#7f9fa8', '#c9d6d6') }).room)
     else kit.block(g, c, w, h, D, 0, 0, { floors: 4 })
     dress(g, c, w, h, D, i)
   })
@@ -70,6 +71,44 @@ export function majorstuen({ kit, root, sound, sparks, secret, act, every }: Wor
       fan.armR.rotation.set(-0.5 - 0.95 * a, 0, 0); fan.armL.rotation.set(-0.6 - 1.7 * think, 0, 0.35 * think); fan.head.rotation.set(0.25, 0, 0.1 * Math.sin(time * 0.7) * think + 0.12 * joy * Math.sin(t * 9))
       child.armR.rotation.set(-0.5 - 1 * b, 0, 2.5 * joy); child.armL.rotation.set(-0.5 * (1 - joy), 0, -2.5 * joy); child.head.rotation.x = 0.2 * (1 - joy)
       child.legL.rotation.x = -1.2 + 0.25 * Math.sin(time * 5); child.legR.rotation.x = -1.2 - 0.25 * Math.sin(time * 5); child.g.position.y = 0.04 + 0.025 * joy * Math.abs(Math.sin(t * 8))
+    })
+  }
+  // Further up, close to the underground golf, somebody is coding, and it looks just like hacking does in films. The uniform for the day job hangs on the wall: cabin crew at Norwegian. Nobody counts it, and this window is at the back too.
+  function hacker(room: T.Object3D) {
+    const navy = '#1b2747', red = '#d8232f', white = '#fbfaf5', wood = '#6b4a3a', dark = '#1c1f26'
+    // The desk stands across the corner, so that the screens can be seen from the window.
+    const nook = kit.group(room, 0.16, 0, -0.2); nook.rotation.y = -0.6 // the screens face +z in here
+    kit.box(nook, wood, 0.4, 0.015, 0.15, 0, 0.12, -0.06); for (const x of [-0.18, 0.18]) kit.box(nook, wood, 0.015, 0.12, 0.13, x, 0, -0.06)
+    kit.box(nook, dark, 0.13, 0.008, 0.04, 0, 0.135, -0.015); for (let i = 0; i < 3; i++) kit.box(nook, kit.lit('#38e07a'), 0.115, 0.002, 0.005, 0, 0.143, -0.027 + i * 0.011); kit.ball(nook, '#c8372d', 0.013, 0.16, 0.148, -0.02, 0.014)
+    const face = (w: number, h: number, x: number, turn: number) => { const g = kit.group(nook, x, 0.135, -0.09); g.rotation.y = turn; kit.box(g, dark, 0.05, 0.006, 0.04); kit.box(g, dark, 0.012, 0.035, 0.01); kit.box(g, dark, w + 0.012, h + 0.012, 0.012, 0, 0.03, 0); kit.box(g, kit.lit('#04140a'), w, h, 0.004, 0, 0.036, 0.006); return g }
+    const main = face(0.2, 0.135, -0.075, 0.12), side = face(0.13, 0.135, 0.115, -0.3)
+    // Green signs raining down the big screen. Each column has a bright one in front and a tail behind it.
+    const rain = Array.from({ length: 10 }, (_, i) => Array.from({ length: 5 }, (_, k) => { const m = kit.live(main, -0.09 + i * 0.02, 0, 0.0095); const c = kit.lit(['#d8ffe4', '#4dff8f', '#2bd46a', '#1a9a4a', '#0f6a33'][k]); if (dice(i, k) < 0.5) { kit.box(m, c, 0.01, 0.003, 0.002, 0, 0.007, 0); kit.box(m, c, 0.003, 0.012, 0.002, (dice(k, i) - 0.5) * 0.007, 0, 0) } else { kit.box(m, c, 0.003, 0.012, 0.002, -0.004, 0, 0); kit.box(m, c, 0.009, 0.003, 0.002, 0, 0.004, 0) } return m }))
+    // Then a green box in the middle: somebody is in.
+    const granted = kit.live(main, 0, 0.1035, 0.0125); kit.box(granted, kit.lit('#4dff8f'), 0.13, 0.05, 0.002, 0, -0.025, 0); kit.box(granted, kit.lit('#04140a'), 0.122, 0.042, 0.003, 0, -0.021, 0); { const g = kit.group(granted, -0.036, 0, 0.003), c = kit.lit('#4dff8f'); kit.rod(g, c, [-0.012, 0, 0], [-0.003, -0.01, 0], 0.003); kit.rod(g, c, [-0.003, -0.01, 0], [0.013, 0.012, 0], 0.003); kit.box(granted, c, 0.055, 0.006, 0.004, 0.02, 0.004, 0); kit.box(granted, c, 0.038, 0.006, 0.004, 0.0115, -0.01, 0) }
+    // The code itself, on the other screen, one line after another.
+    const lines = Array.from({ length: 8 }, (_, i) => { const m = kit.live(side, -0.056 + 0.01 * [0, 1, 2, 2, 1, 1, 2, 0][i], 0.157 - i * 0.0145, 0.0095); kit.box(m, kit.lit(i % 3 === 1 ? '#d8ffe4' : '#2bd46a'), 0.03 + 0.055 * dice(i, 4), 0.005, 0.002, (0.03 + 0.055 * dice(i, 4)) / 2, 0, 0); return m })
+    kit.halo(room, '#4dff8f', 0.75, 0.08, 0.2, -0.12, { strength: 0.4 })
+    kit.box(nook, '#3a3f4a', 0.12, 0.02, 0.11, -0.02, 0.07, 0.13); kit.rod(nook, '#3a3f4a', [-0.02, 0, 0.13], [-0.02, 0.07, 0.13], 0.012); kit.box(nook, '#3a3f4a', 0.1, 0.012, 0.1, -0.02, 0, 0.13) // an office chair, low at the back
+    const coder = kit.person(nook, -0.02, 0.01, 0.12, { coat: '#3b3f4c', trousers: '#33405a', hair: '#7a5030', size: 0.46, turn: Math.PI }); coder.legL.rotation.x = coder.legR.rotation.x = -1.45; kit.ball(coder.g, '#3b3f4c', 0.075, 0, 0.34, -0.055, 0.045, 0.045) // the hood is down
+    // The uniform on a hanger, on the back wall: a dark blue suit, white shirt, red tie, wings on the chest and stripes on the sleeves.
+    kit.box(room, kit.glow('#7f9fa8', '#c9d6d6'), 0.32, 0.405, 0.27, -0.235, -0.005, -0.485) // this wall is closer to the window
+    const suit = kit.group(room, -0.19, 0.275, -0.347), cloth = (c: string, o: [number, number][], z: number, p: T.Object3D = suit) => kit.cut(p, c, o, 0.006, 0, 0, z)
+    suit.scale.setScalar(0.92); kit.tube(suit, '#c9ccd2', [[0, -0.012, 0.004], [0, 0.006, 0.004], [0.008, 0.013, 0.004], [0.002, 0.02, 0.004]], 0.003)
+    for (const s of [-1, 1]) { cloth(navy, [[s * 0.004, -0.17], [s * 0.034, -0.17], [s * 0.036, -0.27], [s * 0.01, -0.27]], 0.003); const arm = kit.group(suit, s * 0.052, -0.026, 0.006); arm.rotation.z = s * 0.16; kit.box(arm, navy, 0.026, 0.125, 0.012, 0, -0.125, 0); for (const y of [-0.11, -0.101]) kit.box(arm, '#d9b45a', 0.028, 0.004, 0.014, 0, y, 0) }
+    cloth(navy, [[-0.02, -0.01], [0.02, -0.01], [0.056, -0.028], [0.046, -0.1], [0.052, -0.175], [-0.052, -0.175], [-0.046, -0.1], [-0.056, -0.028]], 0.009)
+    cloth(white, [[-0.02, -0.01], [0.02, -0.01], [0, -0.09]], 0.014); cloth(red, [[-0.006, -0.014], [0.006, -0.014], [0.004, -0.026], [0.008, -0.07], [0, -0.084], [-0.008, -0.07], [-0.004, -0.026]], 0.018)
+    for (const s of [-1, 1]) cloth('#2a3a66', [[s * 0.02, -0.008], [s * 0.031, -0.04], [s * 0.001, -0.094]], 0.017); for (const y of [-0.112, -0.137]) kit.ball(suit, '#d9b45a', 0.004, 0, y, 0.014)
+    kit.box(suit, '#d9b45a', 0.02, 0.004, 0.004, 0.036, -0.058, 0.014); kit.ball(suit, '#d9b45a', 0.0045, 0.036, -0.056, 0.015); cloth(red, [[-0.041, -0.07], [-0.026, -0.07], [-0.028, -0.06], [-0.034, -0.064], [-0.039, -0.058]], 0.014)
+    { const g = kit.group(room, -0.325, 0, -0.26); g.rotation.y = 0.35; kit.box(g, navy, 0.085, 0.105, 0.05, 0, 0.01, 0); kit.box(g, red, 0.087, 0.008, 0.052, 0, 0.075, 0); for (const s of [-1, 1]) { kit.rod(g, '#c9ccd2', [s * 0.022, 0.11, -0.015], [s * 0.022, 0.165, -0.015], 0.003); kit.ball(g, dark, 0.011, s * 0.03, 0.01, 0) } kit.rod(g, dark, [-0.025, 0.165, -0.015], [0.025, 0.165, -0.015], 0.005) } // and the bag, packed
+    every((time) => {
+      // Typing in bursts, and every now and then the box comes up and both arms go in the air.
+      const t = time % 16, yes = hold(t, 12.2, 12.5, 14.4, 14.9), busy = 1 - hold(t, 5.4, 5.7, 6.8, 7.1) - hold(t, 11.6, 11.8, 14.9, 15.3)
+      rain.forEach((column, i) => { const speed = 5 + 5 * dice(i, 8), row = Math.floor(time * speed + 14 * dice(i, 2)) % 14; column.forEach((m, k) => { const r = row - k; m.visible = r >= 0 && r < 9; m.position.y = 0.158 - r * 0.0137 }) })
+      granted.visible = t > 12 && t < 14.8 && (t > 13 || Math.floor(t * 6) % 2 === 0)
+      const typed = part(t, 0.2, 11.6) * 16; lines.forEach((m, i) => { const k = part((typed % 8.6) - i, 0, 1); m.visible = k > 0; m.scale.x = Math.max(0.01, k) })
+      coder.armL.rotation.set(-1.15 + 0.09 * busy * Math.sin(time * 19) - 1.6 * yes, 0, 0.28 - 0.5 * yes); coder.armR.rotation.set(-1.15 + 0.09 * busy * Math.sin(time * 15 + 1) - 1.6 * yes, 0, -0.28 + 0.5 * yes)
+      coder.head.rotation.set(0.08 - 0.2 * yes, 0.22 * Math.sin(time * 0.6) - 0.25, 0); coder.g.position.y = 0.01 + 0.006 * yes * Math.abs(Math.sin(t * 9))
     })
   }
   for (const [x, z, h] of [[17.6, 9.2, 1.1], [19.9, 12.8, 1.1], [17.9, 15.4, 1], [20.2, 9.4, 1.2], [20.6, 11.6, 1.05], [19.9, 14.4, 1.2], [19.2, 16.2, 1], [21, 8, 0.95], [11, 15.2, 1], [10.9, 13.6, 1.1], [10.6, 16.9, 0.95], [17, 17.3, 1], [16.9, 18.7, 0.9], [2.3, 19.4, 1], [-0.6, 17.9, 0.95], [4.7, 19.7, 1.05], [6.2, 16.6, 0.9], [9.3, 20.6, 1], [-1.6, 16.9, 0.9], [2.2, 16.95, 0.85], [9.6, 14.9, 0.95]] as const) if (rim(x, z) < 0.96) lime(root, x, z, h)

@@ -330,7 +330,43 @@ export default defineScene(place, {
     // Between the rings in the east, and at Majorstuen: more city, a little lower.
     for (const zone of [[[13.4, -10], [16, -8], [15.4, 0], [15, 6], [13, 5.6], [13.6, 0]], [[-10.4, -9.6], [-5, -12.4], [-3.4, -14], [-3.4, -17], [-8, -16], [-12, -11.8]]] as P2[][]) fill(zone, [0.8, 0.66], 0.36, 0.1, (x, z, n) => quiet(root, x, G, z, 0.8, 0.46 + 0.2 * dice(n, 9), 0.66, 0.1, n, PALE), 0.4)
     // Villas with gardens on the sunny slopes in the west and north, and along the fjord at Nordstrand.
+    /** The white house right below Grefsenkollen. Somebody in there is drawing a user interface on paper, with a pencil, in front of a full bookcase. Nobody counts him, and the window is at the back, towards the forest. */
+    const designer = (x: number, z: number) => {
+      // Clear of the hillside, so that no grass comes up through the floor.
+      const X = x - 0.17, Z = z + 0.32, high = Math.max(...[-0.27, 0, 0.27].flatMap((a) => [-0.27, 0, 0.27].map((b) => up(X + a, Z + b)))), base = (high - G) / 0.7 + 0.03, plot = kit.group(root, X, high, Z); plot.rotation.y = -2.8; plot.scale.setScalar(0.7)
+      const { g, room } = seeThrough(kit, plot, '#fbf6ea', 0, 0, { w: 0.72, h: 0.5, d: 0.68, floors: 1, bays: 2, y: 0.02, floor: 0, view: 0.58, roof: '#4f4c50', gable: 0.32, paper: kit.glow('#e8bf86', '#e6dcc6') }); kit.box(g, '#b9b2a6', 0.74, base, 0.7, 0, -base, 0); for (const i of [0, 1, 2]) kit.box(g, '#cfc8bb', 0.17, base * (1 - i / 3), 0.05, 0, -base, -0.375 - i * 0.05) // steps up to the door
+      const wood = '#8a5c3a', pale = '#c99a68', lead = '#3c3f48', TOP = 0.135
+      // The bookcase covers the whole back wall.
+      const shelf = kit.group(room, 0, 0, -0.312), covers = ['#b8402a', '#2f5f8f', '#e2a83c', '#3f6b57', '#f1ede2', '#8a5a9e', '#d977a0', '#33405a', '#5fa8a0']; kit.box(shelf, '#6b4332', 0.54, 0.43, 0.01, 0, 0, -0.022); for (const s of [-1, 0, 1]) kit.box(shelf, wood, 0.012, 0.43, 0.05, s * 0.264, 0, 0)
+      for (let r = 0; r < 5; r++) { kit.box(shelf, wood, 0.54, 0.01, 0.05, 0, r * 0.105, 0); if (r < 4) for (const s of [-1, 1]) for (let u = 0.012, i = 0; u < 0.236; i++) { const w = 0.011 + 0.012 * dice(i, r * 3 + s), h = 0.058 + 0.028 * dice(i + 4, r + s * 5); if (dice(i, r * 7 + s) < 0.9) kit.box(shelf, covers[Math.floor(dice(i * 3 + r, s + 2) * 9)], w - 0.0015, h, 0.034, s * 0.132 - 0.126 + u + w / 2, r * 0.105 + 0.01, 0.002); u += w } }
+      kit.box(room, pale, 0.4, 0.014, 0.11, 0, TOP - 0.014, -0.075); for (const s of [-1, 1]) for (const v of [-0.12, -0.03]) kit.rod(room, wood, [s * 0.185, 0, v], [s * 0.185, TOP - 0.01, v], 0.008)
+      kit.rod(room, '#2f6b6f', [0.165, TOP, -0.1], [0.15, TOP + 0.09, -0.11], 0.004); kit.cone(room, '#2f6b6f', 0.026, 0.03, 0.137, TOP + 0.07, -0.1, 12); kit.ball(room, kit.glow('#ffe2a0', '#fff3d6'), 0.014, 0.137, TOP + 0.072, -0.1); kit.halo(room, '#ffd9a0', 0.7, 0.03, 0.22, -0.08, { strength: 0.3 })
+      kit.disk(room, '#d8573c', 0.012, 0.024, -0.16, TOP, -0.1, 0.012, 10); for (const [u, c] of [[-0.004, '#e9b23b'], [0.004, '#3b7ea1']] as const) kit.rod(room, c, [-0.16 + u, TOP + 0.01, -0.1], [-0.16 + u * 3, TOP + 0.045, -0.1 + u], 0.003) // more pencils
+      // A screen of an earlier idea hangs on the side wall.
+      { const w = kit.group(room, -0.282, 0.2, -0.15); w.rotation.y = Math.PI / 2; kit.box(w, '#ffffff', 0.085, 0.12, 0.004); for (const [u, v, a, b] of [[0, 0.1, 0.066, 0.005], [0, 0.06, 0.066, 0.03], [-0.012, 0.045, 0.042, 0.004], [-0.018, 0.034, 0.03, 0.004], [0, 0.012, 0.05, 0.013]]) kit.box(w, lead, a, b, 0.006, u, v, 0) }
+      kit.box(room, wood, 0.09, 0.012, 0.08, 0, 0.078, -0.205); for (const s of [-1, 1]) kit.box(room, wood, 0.01, 0.078, 0.07, s * 0.036, 0, -0.205)
+      const man = kit.person(room, 0, 0.004, -0.205, { coat: '#4f87a0', trousers: '#33405a', hair: '#5a3a28', size: 0.5 }); man.g.rotation.x = 0.3; man.legL.rotation.x = man.legR.rotation.x = -1.75
+      // The sheet, the right way up for him: x runs to his right, z towards him. A browser window, a menu, a picture, some text and a button.
+      const sheet = kit.live(room, 0, TOP, -0.072); sheet.rotation.y = Math.PI; kit.box(sheet, '#ffffff', 0.13, 0.002, 0.086)
+      const box = (a: number, b: number, c: number, d: number): number[][] => [[a, b, c, b], [c, b, c, d], [c, d, a, d], [a, d, a, b]]
+      const strokes = [...box(-0.057, -0.036, 0.057, 0.036), [-0.057, -0.024, 0.057, -0.024], [-0.05, -0.03, -0.034, -0.03], [0.02, -0.03, 0.05, -0.03], ...box(-0.048, -0.016, -0.004, 0.012), [-0.048, -0.016, -0.004, 0.012], [-0.004, -0.016, -0.048, 0.012], [0.008, -0.013, 0.048, -0.013], [0.008, -0.005, 0.044, -0.005], [0.008, 0.003, 0.034, 0.003], ...box(0.008, 0.014, 0.04, 0.026), [0.015, 0.02, 0.033, 0.02], [-0.048, 0.022, -0.01, 0.022]].map(([a, b, c, d]) => { const m = kit.live(sheet, a, 0.002, b), long = Math.hypot(c - a, d - b); m.rotation.y = -Math.atan2(d - b, c - a); kit.box(m, lead, long, 0.0012, 0.0024, long / 2, 0, 0); return { m, a, b, c, d, long } })
+      const all = strokes.reduce((n, q) => n + q.long + 0.03, 0), pencil = kit.live(room); kit.rod(pencil, '#f2b632', [0, 0.01, 0], [0, 0.055, 0], 0.0036); kit.cone(pencil, '#e8c9a0', 0.0036, 0.01, 0, 0, 0, 8).rotation.x = Math.PI; pencil.children[1].position.y = 0.01; kit.ball(pencil, '#d977a0', 0.004, 0, 0.056, 0); pencil.rotation.set(-0.45, 0, 0.5)
+      const inv = new T.Matrix4(), v = new T.Vector3(), rest = [-1, 1].map((s) => new T.Vector3(s * 0.025, -0.145, 0).normalize()), tip = new T.Vector3()
+      /** Puts a hand somewhere in the room. */
+      const reach = (arm: T.Object3D, i: number, x: number, y: number, z: number) => { v.set(x, y, z).applyMatrix4(inv).sub(arm.position); const long = v.length(); arm.quaternion.setFromUnitVectors(rest[i], v.normalize()); arm.scale.setScalar(Math.min(1.35, Math.max(0.75, long / 0.147))) }
+      every((time) => {
+        // Sixteen seconds of drawing. Then he sits back, has a look at it, and starts on a new sheet.
+        const t = time % 22, far = part(t, 0.8, 16.8) * all, look = hold(t, 17, 17.6, 19.4, 20), swap = ramp(t, 20, 20.6), fresh = ramp(t, 20.9, 21.6); let from = 0, x = -0.057, z = -0.036, lift = 0
+        for (const q of strokes) { const k = part(far - from, 0, q.long), hop = part(far - from, q.long, q.long + 0.03); q.m.visible = k > 0 && fresh === 0; q.m.scale.x = Math.max(0.001, k); if (far >= from) { const n = strokes[strokes.indexOf(q) + 1] ?? q; x = lerp(lerp(q.a, q.c, k), n.a, hop); z = lerp(lerp(q.b, q.d, k), n.b, hop); lift = 0.008 * Math.sin(Math.PI * hop) } from += q.long + 0.03 }
+        // The finished sheet slides off to the side, and a new one comes in from there.
+        sheet.position.x = 0.09 * (swap - fresh); sheet.position.y = TOP + 0.004 * (swap - fresh); sheet.scale.setScalar(Math.max(0.01, 1 - swap + fresh))
+        const away = Math.max(look, hold(t, 19.4, 20, 21.4, 22)); tip.set(lerp(-x, -0.09, away), TOP + 0.003 + lift + 0.05 * away, lerp(-0.072 - z, -0.09, away)); pencil.position.copy(tip)
+        man.g.rotation.x = 0.3 - 0.22 * look; man.g.updateMatrix(); inv.copy(man.g.matrix).invert(); reach(man.armL, 0, tip.x - 0.012, tip.y + 0.022, tip.z - 0.012); reach(man.armR, 1, lerp(0.06, 0.03, look), TOP + 0.012 + 0.07 * look, lerp(-0.1, -0.12, look))
+        man.head.rotation.set(0.28 - 0.1 * look, lerp(-(tip.x) * -2.2, 0, away), 0.16 * look * Math.sin((t - 17) * 2.4))
+      })
+    }
     const villa = (x: number, z: number, n: number) => {
+      if (Math.hypot(x - 12.35, z + 18.6) < 0.4) { designer(x, z); take(x - 0.17, z + 0.32, 0.5); bush(root, x + 0.46, z + 0.1, 0.5, up(x + 0.46, z + 0.1) - 0.02); return }
       const g = kit.group(root, x, up(x, z) - 0.05, z), w = 0.38 + 0.1 * dice(n, 1), d = 0.46 + 0.12 * dice(n, 2), h = 0.36, rise = w * 0.5, tilt = Math.atan2(rise, w / 2)
       g.rotation.y = Math.floor(dice(n, 3) * 4) * (Math.PI / 2) + 0.4 * dice(n, 4)
       kit.cut(g, ['#fbf6ea', '#e9c46a', '#b8493a', '#f4f1ea', '#a9bfae', '#6f5a48', '#dfe6e8', '#fbf6ea'][n % 8], [[-w / 2, -0.15], [w / 2, -0.15], [w / 2, h], [0, h + rise], [-w / 2, h]], d)
@@ -339,6 +375,42 @@ export default defineScene(place, {
       if (n % 3 && kerb(x + 0.42, z + 0.3 * dice(n, 6)) > 0.3) bush(root, x + 0.42, z + 0.3 * dice(n, 6), 0.42 + 0.2 * dice(n, 7), up(x + 0.42, z) - 0.02)
     }
     for (const [zone, steep] of [[[[-23.6, 0], [-20, -5.4], [-22, -7], [-16.6, -17.6], [-12.4, -15], [-9.6, -13], [-12.6, -5.6], [-13.6, -2.6], [-19, -0.8]], 0.55], [[[-9.4, -20.5], [-4, -20.9], [2, -21.3], [8, -21.7], [12.6, -19.9], [12.6, -15.6], [3, -17.6], [-4, -17.2], [-8, -16]], 0.4], [[[9.6, 14.6], [13.4, 14], [12.6, 19.6], [9.6, 22.6], [7, 22.6], [8.4, 18.4]], 0.4], [[[18.8, 3], [21.4, 3], [21, 8], [22, 14], [18.6, 15.4]], 0.45]] as [P2[], number][]) fill(zone, [0.52, 0.58], 0.52, 0.2, (x, z, n) => { if (dice(n, 8) < 0.86 && !clear(x, z) && up(x, z) < G + steep && wild(x, z) && kerb(x, z) > 0.48) villa(x, z, n) }, 0.5)
+    // A lane between the villas at Røa, where a father is out cycling with his two young daughters. The smallest sits behind him and waves, the other has a bicycle of her own, with a flag on it. Nobody counts them.
+    { const LANE: P2[] = [[-16.785, -10.94], [-16.955, -10.76], [-16.95, -10.4], [-16.78, -10.0], [-16.3, -9.95], [-15.8, -10.2], [-15.25, -10.36], [-15.05, -10.85], [-15.15, -11.4], [-15.35, -11.72], [-15.58, -11.45], [-15.72, -11.12], [-16.25, -11.04]]
+      const lane = kit.path(root, '#ddd3b8', LANE, 0.2, { y: G + 0.03, closed: true }).curve, exit = kit.path(root, '#ddd3b8', [[-15.2, -10.4], [-14.75, -10.42], [-14.3, -10.3], [-13.95, -9.95], [-13.62, -9.6]], 0.2, { y: G + 0.028 }).curve
+      for (const v of [...lane.getSpacedPoints(30), ...exit.getSpacedPoints(8)]) take(v.x, v.z, 0.14)
+      const family = kit.live(root), ink = '#26282e', skin = '#f0c09a', long = lane.getLength(); family.name = 'roa-bikes'
+      const helmet = (head: T.Object3D, color: string) => { kit.ball(head, color, 0.097, 0, 0.098, -0.012, 0.08, 0.105); for (const x of [-0.035, 0.035]) kit.rod(head, '#ffffff', [x, 0.165, 0.05], [x, 0.165, -0.07], 0.008) }
+      /** A bicycle that points along +z, and whoever rides it. */
+      const cycle = (size: number, frame: string, look: Parameters<typeof kit.person>[4], lid: string) => {
+        const g = kit.live(family); g.scale.setScalar(size); g.rotation.order = 'YXZ'
+        const wheels = [-0.17, 0.17].map((z) => { kit.ring(g, ink, 0.1, 0.013, 0, 0.112, z).rotation.y = Math.PI / 2; const w = kit.live(g, 0, 0.112, z); for (const a of [0, 1, 2]) kit.rod(w, '#c9ccd2', [0, 0.095 * Math.cos(a * 1.047), 0.095 * Math.sin(a * 1.047)], [0, -0.095 * Math.cos(a * 1.047), -0.095 * Math.sin(a * 1.047)], 0.004); return w })
+        for (const [a, b] of [[[0.112, -0.17], [0.27, -0.06]], [[0.27, -0.06], [0.27, 0.12]], [[0.34, 0.11], [0.112, 0.17]], [[0.112, -0.17], [0.11, 0]], [[0.11, 0], [0.27, -0.06]], [[0.11, 0], [0.27, 0.12]]]) kit.rod(g, frame, [0, a[0], a[1]], [0, b[0], b[1]], 0.014)
+        kit.rod(g, ink, [-0.085, 0.345, 0.1], [0.085, 0.345, 0.1], 0.012); kit.box(g, ink, 0.055, 0.025, 0.09, 0, 0.275, -0.07); kit.ball(g, kit.glow('#fff2b8', '#fff7dd'), 0.018, 0, 0.31, 0.14); kit.ball(g, kit.glow('#c8303c', '#ff5a4a'), 0.015, 0, 0.23, -0.14)
+        const crank = kit.live(g, 0, 0.11, 0); for (const s of [-1, 1]) { kit.rod(crank, ink, [s * 0.02, 0, 0], [s * 0.02, s * 0.05, 0], 0.007); kit.box(crank, ink, 0.05, 0.012, 0.035, s * 0.045, s * 0.05 - 0.006, 0) }
+        const who = kit.person(g, 0, 0.14, -0.07, { size: 0.85, ...look }); who.g.rotation.x = 0.22; helmet(who.head, lid); who.armL.rotation.x = who.armR.rotation.x = -1.05
+        return { g, who, roll(far: number) { const k = far / size; for (const w of wheels) w.rotation.x = k / 0.112; crank.rotation.x = k * 3.4; who.legL.rotation.x = -0.75 - 0.42 * Math.cos(k * 3.4); who.legR.rotation.x = -0.75 + 0.42 * Math.cos(k * 3.4) } }
+      }
+      const dad = cycle(0.62, '#2f6fa0', { coat: '#3f7a5a', trousers: '#3a4660', hair: '#231a17' }, '#e8e6e0'), girl = cycle(0.42, '#e0559a', { coat: '#f2b632', trousers: '#6a4a9e', hair: '#d9a95a' }, '#e0559a')
+      kit.ball(dad.who.head, '#231a17', 0.088, 0, 0.05, -0.022, 0.055, 0.075) // dark hair below the helmet
+      // The small one has a seat with a high back, on the luggage rack.
+      kit.rod(dad.g, ink, [0, 0.24, -0.09], [0, 0.24, -0.27], 0.014); kit.box(dad.g, '#4a5058', 0.13, 0.03, 0.12, 0, 0.25, -0.215); kit.box(dad.g, '#4a5058', 0.13, 0.2, 0.025, 0, 0.26, -0.282); for (const s of [-1, 1]) kit.box(dad.g, '#4a5058', 0.02, 0.09, 0.1, s * 0.068, 0.26, -0.225)
+      const tot = kit.person(dad.g, 0, 0.19, -0.215, { coat: '#e2574c', trousers: '#4f87a0', hair: '#d9a95a', size: 0.52 }); tot.legL.rotation.x = tot.legR.rotation.x = -1.2; helmet(tot.head, '#5fb8c9')
+      for (const [m, bow] of [[girl.who, '#ffffff'], [tot, '#f2b632']] as const) { m.head.scale.setScalar(1.18); for (const s of [-1, 1]) { kit.rod(m.head, '#d9a95a', [s * 0.075, 0.045, -0.03], [s * 0.115, -0.055, -0.045], 0.022); kit.ball(m.head, bow, 0.022, s * 0.086, 0.02, -0.033) } kit.ball(m.head, skin, 0.014, 0, 0.05, 0.085) }
+      kit.rod(girl.g, '#f4f4ee', [0.02, 0.112, -0.18], [0.02, 0.72, -0.22], 0.006); const pennant = kit.live(girl.g, 0.02, 0.7, -0.22); kit.cut(pennant, '#ff7a2c', [[0, -0.055], [0, 0.055], [0.15, 0]], 0.008).rotation.y = Math.PI / 2
+      const ride = (b: typeof dad, far: number, wobble: number) => {
+        const u = (((far / long) % 1) + 1) % 1, v = lane.getPointAt(u), a = lane.getTangentAt(u), c = lane.getTangentAt((u + 0.02) % 1), turn = a.z * c.x - a.x * c.z
+        b.g.position.set(v.x, up(v.x, v.z) + 0.03, v.z); b.g.rotation.set(0, Math.atan2(a.x, a.z) + wobble * 0.4, -0.5 * turn + wobble * 0.5); b.roll(far)
+      }
+      every((t) => {
+        // She falls behind, and then pedals hard to catch up. Dad looks back to see that she is there.
+        const far = t * 0.27, late = 0.5 + 0.5 * Math.sin(t * 0.45), look = hold(t % 11, 6, 6.5, 7.8, 8.3), wave = hold(t % 9, 2, 2.4, 5, 5.4)
+        ride(dad, far, 0); ride(girl, far - 0.36 - 0.2 * late, 0.12 * Math.sin(t * 5))
+        dad.who.head.rotation.y = -1.25 * look; dad.who.g.rotation.y = -0.2 * look
+        tot.armR.rotation.set(-0.5, 0, lerp(0.2, 2.5 + 0.35 * Math.sin(t * 11), wave)); tot.armL.rotation.x = -0.6; tot.head.rotation.y = 0.5 * Math.sin(t * 0.7) * (1 - wave) + 0.7 * wave
+        pennant.rotation.y = 0.35 * Math.sin(t * 9)
+      })
+    }
     plant()
     // Church towers over the roofs: the cathedral at the market square, Kampen in the east, Torshov, and Ullern.
     const church = (x: number, z: number, s: number, wall: string, turn: number) => {

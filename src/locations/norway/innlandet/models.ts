@@ -1,6 +1,6 @@
 // The larger models of the Innlandet map. People come from Møre & Romsdal, where they are made in one piece.
-import type * as T from 'three'
-import { TAU } from '@/engine/ease'
+import * as T from 'three'
+import { TAU, hold, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, Paint } from '@/engine/kit'
 
 export interface ElkLook { coat?: Paint; dark?: Paint; leg?: Paint; antler?: Paint; bull?: boolean; size?: number }
@@ -109,4 +109,53 @@ export function fortress(kit: Kit, p: T.Object3D) {
   kit.area(p, '#cbb98e', out.map(([x, z]): [number, number] => { const d = Math.hypot(x, z); return [(x / d) * 0.62, (z / d) * 0.62] }), { y: 0.25, h: 0.05 })
   for (const [x, z, w, d, turn] of [[0, -0.42, 0.34, 0.95, Math.PI / 2], [-0.5, 0.06, 0.32, 0.7, 0.12]] as const) kit.house(p, '#e8c465', x, z, { w, d, h: 0.3, y: 0.29, turn, roof: '#9c4a38', pitch: 0.5 })
   kit.flag(p, 0.52, 0.29, -0.28, { h: 0.85 })
+}
+
+/** A house with a room under the pointed roof, open at the gable towards +z, 0.72 wide and 0.76 high. The front door is on the other side. A woman is painting the wall up there, first blue and then yellow again. `move` takes the time. */
+export function attic(kit: Kit, p: T.Object3D, base: number) {
+  const W = 0.36, D = 0.68, LOW = 0.3, RISE = 0.46, DEEP = 0.27, tilt = Math.atan2(RISE, W), slope = Math.hypot(RISE, W), wall = '#f2ead8', trim = '#fffaf0', roof = '#7a4438', colors = ['#f0c65c', '#5f9fb4']
+  kit.box(p, '#a9a294', 0.74, base, D + 0.02, 0, -base, 0); kit.box(p, wall, W * 2, LOW, D)
+  // The back half of the attic is closed. In front of it are only the two sides of the roof, with boards on the inside.
+  kit.cut(p, wall, [[-W, 0], [W, 0], [0, RISE]], D - DEEP, 0, LOW, -DEEP / 2)
+  for (const s of [-1, 1]) {
+    const side = (c: string, thick: number, off: number, deep: number, z: number, more = 0) => { const m = kit.box(p, c, slope + more, thick, deep, s * (W / 2 + off * Math.sin(tilt)), LOW + RISE / 2 + off * Math.cos(tilt) - thick / 2, z); m.rotation.z = -s * tilt; return m }
+    side(roof, 0.035, 0.018, D + 0.08, 0, 0.07); side('#f7f1e4', 0.012, -0.006, DEEP - 0.01, D / 2 - DEEP / 2); for (const k of [0.25, 0.5, 0.75]) kit.box(p, '#d9cfba', 0.004, 0.004, DEEP - 0.02, s * W * k * 0.96, LOW + RISE * (1 - k) - 0.022, D / 2 - DEEP / 2)
+    side(trim, 0.03, -0.012, 0.02, D / 2 + 0.002)
+    for (const z of [-0.18, 0.18]) for (const [c, m, o] of [[trim, 0.03, 0.01], [kit.window, 0, 0.02]] as const) kit.box(p, c, 0.02, 0.13 + m, 0.12 + m, s * (W + o - 0.006), 0.1 - m / 2, z)
+    for (const x of [-0.2, 0.2]) for (const [c, m, o] of [[trim, 0.03, 0.01], [kit.window, 0, 0.02]] as const) kit.box(p, c, 0.12 + m, 0.13 + m, 0.02, x, 0.1 - m / 2, s * (D / 2 + o - 0.006))
+  }
+  for (const [c, m, o] of [[trim, 0.03, 0.01], [kit.window, 0, 0.02]] as const) kit.box(p, c, 0.1 + m, 0.11 + m, 0.02, 0, LOW + 0.12 - m / 2, -D / 2 - o + 0.006)
+  kit.box(p, trim, 0.13, 0.225, 0.02, 0, 0, -D / 2 - 0.004); kit.box(p, '#2f5f6f', 0.1, 0.21, 0.02, 0, 0, -D / 2 - 0.012); for (const i of [0, 1, 2]) kit.box(p, '#c4bdae', 0.17, base * (1 - i / 3), 0.05, 0, -base, -D / 2 - 0.035 - i * 0.05)
+  kit.box(p, '#9c5a48', 0.09, 0.2, 0.09, 0.15, LOW + RISE * 0.55, -0.16)
+
+  // The room: its floor, and the wall she is working on.
+  const room = kit.group(p, 0, LOW, D / 2), BACK = -DEEP, top = (x: number) => (RISE - 0.03) * (1 - Math.abs(x) / (W - 0.024))
+  kit.box(room, '#b98a5a', W * 2 - 0.03, 0.012, DEEP - 0.005, 0, 0, -DEEP / 2); kit.box(room, '#eee9dd', 0.5, 0.003, 0.17, 0, 0.012, BACK + 0.095); kit.box(room, trim, W * 2 + 0.03, 0.03, 0.02, 0, -0.018, 0.004)
+  kit.cut(room, colors[0], [[-0.33, 0.012], [0.33, 0.012], [0, RISE - 0.03]], 0.004, 0, 0, BACK + 0.003)
+  // Every layer of paint is a row of strips, each as high as the roof allows. The second colour goes on top of the first.
+  const N = 8, WIDE = 0.6 / N, coats = [1, 0].map((c, layer) => Array.from({ length: N }, (_, i) => { const a = -0.3 + i * WIDE, b = a + WIDE, m = kit.live(room, 0, 0.012, BACK + 0.007 + layer * 0.003); kit.cut(m, colors[c], [[a, 0], [b, 0], [b, top(b) - 0.012], [a, top(a) - 0.012]], 0.003); return m }))
+  kit.rod(room, '#33394a', [0, RISE - 0.03, -0.1], [0, RISE - 0.075, -0.1], 0.003); kit.ball(room, kit.glow('#ffe2a0', '#fff3d6'), 0.016, 0, RISE - 0.085, -0.1); kit.halo(room, '#ffdca0', 0.8, 0, 0.2, -0.06, { strength: 0.45 })
+  colors.forEach((c, i) => { const x = i ? 0.2 : 0.245, z = i ? -0.07 : -0.13; kit.disk(room, '#c3c9ce', 0.021, 0.036, x, 0.014, z, 0.024, 12); kit.disk(room, c, 0.02, 0.003, x, 0.048, z, 0.02, 12) })
+  { const g = kit.group(room, -0.235, 0.012, -0.12); g.rotation.y = 0.5; for (const s of [-1, 1]) for (const k of [-1, 1]) kit.rod(g, '#c9ccd2', [s * 0.025, 0, k * 0.03], [s * 0.02, 0.09, k * 0.005], 0.003); for (const [y, z] of [[0.03, 0.02], [0.06, 0.0125], [0.09, 0]]) kit.box(g, '#c9ccd2', 0.05, 0.004, 0.018, 0, y, z) } // a stepladder that she does not need
+
+  const hair = '#ffeaa8', denim = '#4a6a94', her = kit.person(room, 0, 0.012, BACK + 0.15, { coat: '#f4f1ea', trousers: denim, hair, size: 0.46, turn: Math.PI })
+  kit.lathe(her.g, denim, [[0, 0], [0.108, 0], [0.104, 0.09], [0.096, 0.1]], 0, 0.138, 0, 12); for (const s of [-1, 1]) for (const z of [-1, 1]) kit.rod(her.g, denim, [s * 0.05, 0.23, z * 0.082], [s * 0.045, 0.345, z * 0.03], 0.012) // dungarees
+  kit.ball(her.head, hair, 0.04, 0, 0.175, -0.03); kit.ring(her.head, '#d8573c', 0.084, 0.014, 0, 0.1, -0.012).rotation.x = Math.PI / 2 - 0.25; kit.ball(her.head, colors[1], 0.012, 0.05, 0.045, 0.066, 0.009)
+  const tool = kit.live(room), POLE = 0.17; kit.rod(tool, '#a5673f', [0, 0, 0.02], [0, 0, POLE], 0.0045); kit.rod(tool, '#c9ccd2', [0, 0, 0], [0, 0, 0.022], 0.003)
+  const roller = kit.live(room), sleeves = colors.map((c) => { const g = kit.live(roller); kit.rod(g, c, [-0.027, 0, 0], [0.027, 0, 0], 0.011); return g })
+  const at = new T.Vector3(), grip = new T.Vector3(), way = new T.Vector3(), v = new T.Vector3(), inv = new T.Matrix4(), rest = [-1, 1].map((s) => new T.Vector3(s * 0.025, -0.145, 0).normalize()), Z = new T.Vector3(0, 0, 1)
+  return (time: number) => {
+    // Three seconds for each strip, up and down. Then she steps back to look, and is not quite sure about the colour.
+    const ROUND = N * 3 + 5, all = time % (ROUND * 2), round = all < ROUND ? 0 : 1, t = all % ROUND, i = Math.min(N - 1, Math.floor(t / 3)), k = Math.min(1, t / 3 - i), think = hold(t, N * 3, N * 3 + 0.8, ROUND - 0.9, ROUND), mid = (n: number) => -0.3 + (n + 0.5) * WIDE
+    coats.forEach((coat, layer) => coat.forEach((m, n) => { const h = layer < round ? 1 : layer > round ? 0 : n < i ? 1 : n > i ? 0 : ramp(k, 0.08, 0.72); m.visible = h > 0.001; m.scale.y = Math.max(0.001, h) }))
+    const next = i < N - 1 ? mid(i + 1) : mid(i), step = ramp(k, 0.86, 1), x = lerp(lerp(mid(i), next, step), mid(0), hold(t, ROUND - 0.9, ROUND, ROUND + 1, ROUND + 2)), high = Math.max(0.03, top(Math.abs(mid(i)) + WIDE / 2) - 0.02)
+    const y = lerp(0.028, high, k < 0.72 ? ramp(k, 0.08, 0.72) : 1 - ramp(k, 0.72, 0.98)), stand = Math.max(-0.1, Math.min(0.1, x * 0.6 + 0.03))
+    her.g.position.set(lerp(stand, 0, think), 0.012, BACK + 0.15 + 0.035 * think); her.g.rotation.y = Math.PI - (x - stand) * 1.6 * (1 - think); her.walk(time * 8, 0.25 * hold(k, 0.84, 0.88, 0.97, 1) * (1 - think))
+    at.set(lerp(x, 0.14, think), lerp(y, 0.16, think), BACK + 0.022 + 0.09 * think); grip.set(her.g.position.x + lerp(0.02, 0.05, think), lerp(0.09 + y * 0.12, 0.05, think), her.g.position.z - 0.05); way.subVectors(grip, at).normalize()
+    tool.position.copy(at); tool.quaternion.setFromUnitVectors(Z, way); roller.position.copy(at); roller.rotation.x = y * 60; sleeves.forEach((g, c) => (g.visible = c === 1 - round))
+    her.g.updateMatrix(); inv.copy(her.g.matrix).invert()
+    for (const [arm, n, d] of [[her.armL, 0, 0.11], [her.armR, 1, 0.155]] as const) { v.copy(way).multiplyScalar(d).add(at).applyMatrix4(inv).sub(arm.position); const long = v.length(); arm.quaternion.setFromUnitVectors(rest[n], v.normalize()); arm.scale.setScalar(Math.min(1.3, Math.max(0.75, long / 0.147))) }
+    if (think > 0.5) { her.armL.scale.setScalar(1); her.armL.rotation.set(-2.1, 0, 0.75) } // a hand on the chin
+    her.head.rotation.set(lerp(-0.5 * part(y, 0.1, 0.35), -0.15, think), 0, 0.2 * think * Math.sin((t - N * 3) * 2.2))
+  }
 }

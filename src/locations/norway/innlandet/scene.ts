@@ -5,7 +5,7 @@ import type { P2 } from '@/engine/kit'
 import * as vehicles from '@/locations/norway/vehicles'
 import { RAILS, RIM, ROUTES, autumn, ground, trail } from './ground'
 import place from './location'
-import { elk } from './models'
+import { attic, elk } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
 
@@ -40,6 +40,8 @@ export default defineScene(place, {
     const taken: [number, number, number][] = [...doors.map(([x, z]): [number, number, number] => [x, z, 1.15]), ...Object.values(spots).map(({ x, z }): [number, number, number] => [x, z, 1.05])]
     const canyon = land.gorge, hill = at(61.33, 12.12); taken.push([canyon[0], canyon[1], 1.9], [hill[0], hill[1] + 0.5, 1.7])
     const free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => (x - a) ** 2 + (z - b) ** 2 > (c + r) ** 2) && lines.every((l) => l.every(([a, b]) => (x - a) ** 2 + (z - b) ** 2 > (0.17 + r) ** 2)) && land.dry(x, z, r) && land.inside(x, z)
+    // Her house at Gran, below the Sister Churches. The gable with the attic looks north, away from Oslo.
+    const [gx, gz] = [1.66, 13.35]; taken.push([gx, gz, 0.3], [gx - 0.13, gz - 0.42, 0.2], [gx + 0.12, gz + 0.38, 0.22])
     const barns = ['#a8402f', '#f2ead8', '#a8402f', '#e6c36a', '#f2ead8', '#b34a35', '#9fb3a6'], farms: [number, number][] = []
     /** Red barns and white houses, wherever there is a bit of level ground. */
     const village = (lat: number, lon: number, n: number, gap = 0.27) => {
@@ -50,7 +52,7 @@ export default defineScene(place, {
         kit.house(root, barns[(i + built) % 7], u, v, { w: 0.24, d: 0.32, h: 0.2, y: height(u, v) - 0.04, turn: dice(i, lat) * 3, chimney: false, roof: ['#4d4a50', '#7a4438', '#5b5f66'][i % 3] }); taken.push([u, v, 0.28]); farms.push([u, v]); built++
       }
     }
-    for (const [a, b, n] of [[60.8, 11.12, 9], [60.79, 10.66, 7], [60.67, 10.75, 5], [60.89, 11.5, 6], [60.2, 11.96, 5], [60.26, 11.7, 4], [60.46, 12.1, 4], [60.62, 11.98, 4], [60.7, 11.72, 3], [61.14, 11.42, 3], [61.57, 11.1, 4], [61.31, 12.3, 5], [62.28, 10.8, 5], [62.41, 11.06, 3], [62.1, 10.72, 3], [61.88, 9.15, 3], [61.77, 9.6, 4], [61.6, 9.72, 3], [61.53, 10.2, 3], [62.07, 9.1, 4], [61.84, 8.62, 3], [60.98, 9.2, 4], [60.82, 9.6, 3], [60.72, 11.0, 5], [60.6, 11.3, 4], [60.7, 10.6, 4], [60.42, 10.55, 4], [60.84, 10.08, 3], [61.42, 11.0, 2], [60.95, 11.2, 3]] as const) village(a, b, n)
+    for (const [a, b, n] of [[60.8, 11.12, 9], [60.79, 10.66, 7], [60.67, 10.75, 5], [60.89, 11.5, 6], [60.2, 11.96, 5], [60.26, 11.7, 4], [60.46, 12.1, 4], [60.62, 11.98, 4], [60.7, 11.72, 3], [61.14, 11.42, 3], [61.57, 11.1, 4], [61.31, 12.3, 5], [62.28, 10.8, 5], [62.41, 11.06, 3], [62.1, 10.72, 3], [61.88, 9.15, 3], [61.77, 9.6, 4], [61.6, 9.72, 3], [61.53, 10.2, 3], [62.07, 9.1, 4], [61.84, 8.62, 3], [60.98, 9.2, 4], [60.82, 9.6, 3], [60.72, 11.0, 5], [60.6, 11.3, 4], [60.7, 10.6, 4], [60.42, 10.55, 3], [60.84, 10.08, 3], [61.42, 11.0, 2], [60.95, 11.2, 3]] as const) village(a, b, n)
     // The forest: more than half of the county, and thickest in the east.
     let trees = 0
     for (let i = 0; i < 9000 && trees < 1350; i++) {
@@ -64,6 +66,9 @@ export default defineScene(place, {
     // Timber along the forest roads, and straw in round bales on the stubble.
     for (const [a, b] of [[60.95, 11.75], [61.05, 11.9], [60.55, 12.25], [61.45, 11.6], [60.4, 12.3], [61.75, 11.3]] as const) { const [x, z] = at(a, b); if (!free(x, z, 0.2)) continue; const g = kit.group(root, x, height(x, z), z); g.rotation.y = a * 9; for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) { const l = kit.rod(g, i % 2 ? '#a87848' : '#94683f', [-0.24, 0.05 + r * 0.075, (i - (3 - r) / 2) * 0.09], [0.24, 0.05 + r * 0.075, (i - (3 - r) / 2) * 0.09], 0.044); void l } }
     farms.slice(0, 26).forEach(([x, z], i) => { for (let k = 0; k < 2; k++) { const u = x + 0.42 * Math.cos(i * 2 + k), v = z + 0.42 * Math.sin(i * 2 + k); if (free(u, v, 0.07)) kit.disk(root, '#f0ead6', 0.055, 0.09, u, height(u, v) + 0.05, v, 0.055, 10).rotation.x = Math.PI / 2 } })
+
+    // Somebody at Gran is painting the room under her roof. Nobody counts her.
+    { const SIZE = 0.47, floor = Math.max(...[-0.2, 0, 0.2].flatMap((a) => [-0.2, 0, 0.2].map((b) => height(gx + a, gz + b)))) - 0.045, low = Math.min(...[-0.2, 0.2].flatMap((a) => [-0.3, 0.2].map((b) => height(gx + a, gz + b)))), g = kit.group(root, gx, floor, gz); g.rotation.y = Math.PI + 0.3; g.scale.setScalar(SIZE); every(attic(kit, g, (floor - low) / SIZE + 0.05)) }
 
     // ---------- trains, on their real lines ----------
     const train = (name: vehicles.Rail, n: number) => Array.from({ length: n }, (_, i) => vehicles.railcar(kit, kit.live(root), name, { len: 0.44, h: 0.17, w: 0.16, nose: i ? (i === n - 1 ? -1 : 0) : 1 }))
