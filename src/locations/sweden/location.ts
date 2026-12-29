@@ -5,7 +5,7 @@ export default defineLocation({
   kind: 'country',
   within: 'europe',
   code: 'SE',
-  tagline: 'Red cottages, more lakes than anybody has time for, and a good deal of forest in between. Pick a county in colour: the pale ones are waiting for their turn.',
+  tagline: 'Red cottages, more lakes than anybody has time for, and a good deal of forest in between. Every county has a page of its own, from the reindeer in the north to the yellow fields in the south.',
   coords: [59.6, 15.4],
   secrets: {
     dagenh: {
