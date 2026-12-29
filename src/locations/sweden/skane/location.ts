@@ -3,7 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Skåne',
   kind: 'area',
-  tagline: 'The far south, flat and yellow and full of good things to eat. It was Danish until 1658, and you can still hear it.',
+  tagline: 'The far south, flat and yellow and full of good things to eat. It was Danish until 1658.',
   coords: [55.93, 13.62],
   secrets: {
     stork: {
