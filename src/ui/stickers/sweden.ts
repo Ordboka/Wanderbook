@@ -1,6 +1,7 @@
 import { times } from '../patterns'
 import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, SNOW, c, down, fir, l, p, r, sticker, waves } from './kit'
 import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, c, down, fir, l, move, p, r, sticker, twice } from './kit'
+import { BLUE, CREAM, GOLD, GREEN, INK, NIGHT, RED, SEA, c, down, fir, l, p, r, sticker } from './kit'
 
 const FALU = '#9b3a2c'
 export const sweden: Record<string, () => string> = {
@@ -16,4 +17,6 @@ export const sweden: Record<string, () => string> = {
   'sweden/jamtland': () => sticker('round', '#a9d3e6', `${p('M-5 66L22 34l16 16 20-26 24 30 14-12 32 26z', '#b9633a')}${p('M48 37l10-13 10 13-6-2-5 4-4-4z', SNOW)}${times(9, (i) => c(8 + i * 13, 66 - (i % 2) * 4, 7, ['#eab331', '#d98a2b', '#f0c94f'][i % 3]))}${down(70, '#2a6d9c')}${l('M20 84a11 13 0 0 1 22 0M46 84a13 16 0 0 1 26 0', '#2f7358', 9)}${p('M76 88V52q-1-13 10-15 9-2 14 4l8 4q4 5-3 7H91q-4 1-4 8v28z', '#2f7358')}${p('M82 41q-8-1-8 9 1 6 5 3 3-5 3-12z', '#1f5340')}${c(92, 44, 3.600, '#fff')}${c(93, 44.500, 1.700, INK)}${c(107, 48, 1.400, INK)}${waves(86, '#cfe8ef', 4)}`, 'JÄMTLAND', { band: '#1f5340', y: 99, ink: CREAM, size: 24 }),
   // Too big for the rock it sits on, and it knows what it costs.
   'sweden/vastra-gotaland': () => sticker('wide', '#8fc9d8', `${p('M-4 74q18-24 44-20 26-14 48 0 22-4 36 20v20H-4z', '#e3ab98')}${l('M40 54l-6 16M88 54l5 16', '#c98d7c', 2)}${move(6, 10, 0.9, `${twice(`${l('M53 62L38 72M53 67L39 79M54 71L43 84', '#a5281d', 3)}${l('M55 40Q47 20 24 19', '#c23b2a', 1.800)}${l('M52 52Q38 52 35 42', '#c23b2a', 5)}${p('M35 46Q22 44 23 31q1-8 7-11l3 11 6-9q6 8 2 18-2 5-6 6z', '#d5402c', `stroke="${INK}" stroke-width="1.200"`)}`)}${p('M60 34q11 3 11 20 0 12-5 20H54q-5-8-5-20 0-17 11-20z', '#d5402c', `stroke="${INK}" stroke-width="1.200"`)}${l('M52 56q8 4 16 0M53 63q7 4 14 0M54 70q6 3 12 0', '#8f2318', 1.800)}${c(55, 41, 3, '#fff')}${c(65, 41, 3, '#fff')}${c(55.5, 41.5, 1.500, INK)}${c(64.500, 41.5, 1.500, INK)}`)}${down(80, '#2b7ea6')}`, 'VÄSTRA GÖTALAND', { band: '#1f5474', y: 96, wide: 92 }),
+  // A sheep under two sea stacks, and one poppy.
+  'sweden/gotland': () => sticker('oval', '#a9dcec', `${c(92, 32, 8, '#fff3c4')}${down(66, '#2fa6b0')}${l('M10 72q6-4 12 0t12 0M86 71q6-4 12 0t12 0', '#bff0e8', 2)}${p('M24 82l3-20q-5-6 0-13-5-10 4-15 10-5 15 3 5 7-1 13 5 5 1 13l3 19z', '#ece4cf', `stroke="${INK}" stroke-width="1.500"`)}${p('M70 82l2-17q-4-5 0-10-6-9 3-14 12-4 16 4 3 8-3 12 4 5 0 10l3 15z', '#dfd4b8', `stroke="${INK}" stroke-width="1.500"`)}${l('M28 48q9 4 17 1M29 63q8 3 15 0M73 55q8 3 15-1', '#b3a581', 1.800)}${down(81, '#e9dfc4')}${r(50, 78, 3.500, 11, INK)}${r(66, 78, 3.500, 11, INK)}${times(7, (i) => c(49 + (i % 4) * 6.500, 73 + (i > 3 ? 5 : 0) - (i % 2) * 2, 6, i % 2 ? '#7f7d7e' : '#949191'))}${p('M70 66q8-3 11 4 1 7-6 7-5-1-6-6z', INK)}${c(76, 70, 1.300, '#fff')}${l('M36 90v-7', GREEN, 1.800)}${c(36, 81, 4, '#e2382c')}`, 'GOTLAND', { band: SEA, y: 100, ink: CREAM }),
 }
