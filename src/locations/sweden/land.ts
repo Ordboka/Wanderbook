@@ -38,6 +38,8 @@ export interface Plan<S extends string = string> {
   routes?: Route[]
   /** Where people live, and how many houses that is. */
   villages?: [lat: number, lon: number, n: number][]
+  /** Leaves out the border where it runs through a lake, for steep shores that would stand the dashes on end. */
+  ashore?: boolean
   /** Lakes that are left out, by their place in water.json. */
   skip?: number[]
 }
@@ -182,7 +184,7 @@ export function survey<S extends string>(plan: Plan<S>) {
     keep(x: number, z: number, r: number) { extra.push([x, z, r]) },
     /** The nearest free and level spot of this size, which is then taken. */
     clearing(lat: number, lon: number, r: number): P2 { const [x, z] = land.at(lat, lon); for (let i = 0; i < 1500; i++) { const d = 0.07 * Math.sqrt(i), u = x + d * Math.cos(i * 2.4), v = z + d * Math.sin(i * 2.4); if (open(u, v, r) && own(u, v) && land.level(u, v, r, 0.14)) { taken.push([u, v]); extra.push([u, v, r]); return [u, v] } } return [x, z] },
-    draw: (kit: Kit, root: T.Object3D) => border(kit, root, { color: '#fff3d6', inside: (x, z) => inside(x, z) }),
+    draw: (kit: Kit, root: T.Object3D) => border(kit, root, { color: '#fff3d6', inside: (x, z) => inside(x, z) && !(plan.ashore && near(x, z, 0.4)) }),
     /** Trees where they belong. `kind` says what grows at a spot, or nothing; it is asked at every candidate, `most` trees at most. */
     plant(most: number, kind: (x: number, z: number, metres: number, i: number) => ((x: number, z: number, y: number) => unknown) | undefined | false, { room = 0.27, seed = 3, tries = most * 14 } = {}) {
       let n = 0
