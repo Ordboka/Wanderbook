@@ -4,9 +4,10 @@ import type { Kit } from '@/engine/kit'
 import { dots } from '@/engine/letters'
 import { NOISE } from '@/engine/lights'
 import { defineFinale, type Cue } from '@/engine/party'
+import { ink } from '@/engine/landscape'
 import { V, beat, chord, crowd, mould, onLand } from '@/engine/stagecraft'
 import { cod } from '../models'
-import { clear, isTall, seen, spelt } from '../stage'
+import { clear, footing, isTall, offing, seen, spelt } from '../stage'
 
 export const title = 'Somebody was having a bath'
 
@@ -30,26 +31,36 @@ export default defineFinale({
   text: 'The whirlpools of Saltstraumen can be five metres deep. All that churning lifts the fish up towards the surface, and the birds come for the fish. That is probably why people settled here too, about 10,000 years ago.',
   source: 'https://www.lifeinnorway.net/saltstraumen-maelstrom/',
 
-  // A fisherman in a small boat gets a very heavy bite: it is the plug. The sea goes down the hole, and what is at the bottom comes to light: the name, and somebody in a bathtub. He wants his water back.
+  // Off Bodø, where the water of Saltstraumen comes out, a fisherman gets a very heavy bite: it is the plug. The sea sinks along the whole coast, the boats sit down on the bottom, and what lay there comes to light: the name, and somebody in a bathtub. He wants his water back.
   show(stage) {
-    const { kit, root, sound, sparks, perform } = stage, tall = isTall(), BITE = 1.0, POP = 3.0, DRY = 7.6, SEEN = 8.4, UP = 9.6, THERE = 12.2, TAKE = 12.8, BACK = 14.1, FULL = 15.5, FISH = 15.7, END = 19.3
-    clear(stage, [-22, 1.9, 24, 17], 'reef', 'utrost', 'whisky', 'lundehund')
-    const MID = tall ? [2, 9.2] : [3.2, 9.3], WIDE = tall ? 7 : 12.6, name = onLand(stage, spelt(tall), () => 0.02, { at: [MID[0], MID[1]], wide: WIDE }), S = name.size, HOLE = V(tall ? 0.4 : -5.0, 0, tall ? 13.2 : 10.6), BOAT = HOLE.clone().add(V(-1.15, 0, 0.25)), TUB = V(tall ? 3.6 : MID[0] + 1.4, 0.03, tall ? 5.0 : 6.9)
-    const RX = tall ? 5.6 : 9.4, RZ = tall ? 6.1 : 4.7, CX = tall ? 1.8 : 1.7, CZ = tall ? 9.4 : 9.2
+    const { kit, root: world, sound, sparks, perform } = stage, tall = isTall(), BITE = 1.0, POP = 2.8, DRY = 7.6, SEEN = 8.4, UP = 9.6, THERE = 12.2, TAKE = 12.8, BACK = 14.1, FULL = 15.7, FISH = 15.7, END = 19.5
+    clear(stage, [-28, 0.2, 28, 17], 'reef', 'utrost', 'boat')
+    const MID = tall ? [3.4, 10.4] : [5.3, 10.2], name = onLand(stage, spelt(tall), () => 0.02, { at: [MID[0], MID[1]], wide: tall ? 9.4 : 23 }), S = name.size
+    /** Everybody by the hole is at the scale of the map, in a small world of their own with the hole in the middle. */
+    const SMALL = 0.72, SPOT = V(-2.5, 0, 2.2), root = kit.live(world, SPOT.x, 0, SPOT.z), HOLE = V(), BOAT = V(-1.15, 0, 0.25), TUB = V(2.7, 0.03, 1.35), out = (v: T.Vector3) => v.clone().multiplyScalar(SMALL).add(SPOT); root.scale.setScalar(SMALL)
 
-    // ---------- the bottom of the sea, and the sea that draws back from it ----------
-    // The edge of the water stands up a little, so that the bottom looks low.
-    const u = { k: { value: 0 }, time: { value: 0 }, clear: { value: 0 } }, bed = new T.Mesh(new T.PlaneGeometry(26, 15, 1, 1).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u, vertexShader: 'varying vec2 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `${NOISE}varying vec2 p;uniform float k,time,clear;
-      void main(){vec2 q=(p-vec2(${CX.toFixed(2)},${CZ.toFixed(2)}))/vec2(${RX.toFixed(2)},${RZ.toFixed(2)});float a=atan(q.y,q.x),d=pow(pow(abs(q.x),3.)+pow(abs(q.y),3.),.3333)+.035*sin(a*7.+time*.6)+.02*sin(a*13.-time),e=k-d;
-        if(e<-.06)discard;
-        float grain=cloud(p*3.)*.5+cloud(p*9.)*.5,rip=.5+.5*sin(p.y*17.+2.6*cloud(p*1.2)*3.+p.x*1.5);vec3 sand=mix(vec3(.72,.63,.44),vec3(.88,.80,.60),grain*.6+rip*.4);
-        float wall=smoothstep(.0,.055,e),wet=1.-smoothstep(.05,.3,e);sand=mix(sand,sand*vec3(.62,.72,.74),wet*.8);
-        vec3 deep=mix(vec3(.03,.21,.33),vec3(.10,.42,.55),smoothstep(-.02,.055,e));vec3 c=mix(deep,sand,wall);float foam=smoothstep(-.05,-.012,e)*(1.-smoothstep(-.008,.012,e))*(.7+.3*cloud(vec2(a*30.,time*2.)));c=mix(c,vec3(.95,.99,1.),foam);foam=smoothstep(.04,.052,e)*(1.-smoothstep(.055,.075,e))*step(.45,cloud(vec2(a*40.,time*3.)));c=mix(c,vec3(.93,.98,1.),foam*.8);
-        // Clear shallow water, when it has come back.
-        float net=pow(1.-abs(sin(p.x*2.6+1.7*cloud(p*1.3+time*.3)*3.)*sin(p.y*3.1+1.7*cloud(p*1.1-time*.25)*3.)),7.);vec3 pool=mix(sand*vec3(.36,.83,.86),vec3(.85,1.,.97),net*.35);c=mix(c,pool,clear*step(.012,e));
-        gl_FragColor=vec4(c*.96,(1.-clear*smoothstep(.16,.0,e))*smoothstep(-.06,-.03,e));
+    // ---------- the bottom of the real sea ----------
+    // The further from land, the deeper. The water leaves the shores first, so every fjord and every island shows its foot.
+    const written = ink(name.strokes, name.strokes.map(() => 0), name.wide, name.tall), u = { k: { value: 0 }, time: { value: 0 }, clear: { value: 0 }, far: { value: offing(footing(stage)) }, name: { value: written.map } }, bed = new T.Mesh(new T.PlaneGeometry(58, 36).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u, vertexShader: 'varying vec2 p;void main(){vec4 w=modelMatrix*vec4(position,1.);p=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: `${NOISE}varying vec2 p;uniform float k,time,clear;uniform sampler2D far,name;
+      float letter(vec2 q){vec2 l=vec2(q.x-${MID[0].toFixed(3)},-(q.y-${MID[1].toFixed(3)}))/${S.toFixed(4)},uv=${written.uv('l.x', 'l.y')};return any(greaterThan(abs(uv-.5),vec2(.5)))?9.:texture2D(name,uv).r;}
+      // How deep: 0 at the shore, 1 far out. Banks and channels in between.
+      float deep(vec2 q){float f=texture2D(far,q*vec2(1./57.,1./35.)+.5).r,n=cloud(q*.55+3.)*.6+cloud(q*1.4)*.28+cloud(q*3.7)*.12,l=letter(q);return clamp((1.-exp(-f/3.4))*.82+(n-.5)*.5*smoothstep(0.,1.2,f),0.,1.)*(1.-.45*smoothstep(.26,.1,l));}
+      void main(){
+        if(length(p/vec2(1.,.6))>28.4)discard;
+        float d=deep(p),e=k-d;if(e<-.05)discard;
+        vec2 h=vec2(.05,0.);vec3 n=normalize(vec3((deep(p+h.xy)-deep(p-h.xy))*15.,1.,(deep(p+h.yx)-deep(p-h.yx))*15.));float sun=clamp(dot(n,normalize(vec3(-.55,.75,.35))),0.,1.)/.75;
+        float grain=cloud(p*7.)*.6+cloud(p*19.)*.4,rip=.5+.5*sin(p.y*15.+p.x*3.+5.*cloud(p*1.1)),weed=smoothstep(.52,.66,cloud(p*1.7+9.)*.7+cloud(p*6.)*.3);
+        vec3 bed=mix(vec3(.62,.53,.35),vec3(.80,.72,.52),grain*.6+rip*.4);bed=mix(bed,vec3(.24,.33,.31),smoothstep(.2,.85,d)*.85);bed=mix(bed,vec3(.25,.27,.10),weed*.7);bed*=.35+.68*sun;
+        // Pools that stay behind, and the line where the water is just now.
+        float pool=smoothstep(.61,.64,cloud(p*.9+20.)*.75+cloud(p*3.)*.25)*smoothstep(.02,.1,e);bed=mix(bed,vec3(.13,.40,.52),pool*.85);
+        bed*=mix(.62,1.,smoothstep(.02,.3,e));float edge=smoothstep(-.05,-.01,e)*(1.-smoothstep(.0,.03,e));vec3 c=mix(vec3(.10,.42,.55),bed,smoothstep(-.012,.012,e));c=mix(c,vec3(.94,.99,1.),edge*(.65+.35*cloud(p*5.+time)));
+        // Back again, and clear as glass above the reef.
+        float net=pow(1.-abs(sin(p.x*2.1+5.*cloud(p*1.1+time*.3))*sin(p.y*2.5+5.*cloud(p*.9-time*.25))),7.);c=mix(c,mix(vec3(.16,.60,.66),vec3(.75,.97,.95),net*.3),clear*.94);float near=1.-smoothstep(.09,.23,letter(p));
+        gl_FragColor=vec4(c*.96,smoothstep(-.05,-.03,e)*mix(1.,near*.72,clear));
         #include <colorspace_fragment>
-      }` })); bed.position.set(CX, 0.022, CZ); bed.userData.keep = bed.userData.ghost = true; bed.frustumCulled = false; root.add(bed)
+      }` })); bed.position.y = 0.022; bed.userData.keep = bed.userData.ghost = true; bed.frustumCulled = false; world.add(bed)
+    // Boats all along the coast, which will have to sit down for a while.
+    const afloat = ([[-10.2, 3.2, 0.9], [-1.4, 5.6, 1.2], [8.6, 4, 0.8], [15.2, 4.2, 1.1], [20.2, 3.4, 1], [-15.5, 5.2, 1], [-7.6, 0.9, 0.8]] as const).map(([x, z, size], i) => { const g = kit.boat(world, x, z, { len: 0.62, color: ['#c8553d', '#f4efe2', '#2f6f9e', '#e6b84a'][i % 4] }); g.userData.live = true; g.scale.setScalar(size); return { g, turn: i * 1.9, when: 0 } })
     // The whirlpool, a funnel that turns.
     const spin = new T.Mesh(new T.CircleGeometry(1, 48).rotateX(-Math.PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { time: u.time, power: { value: 0 } }, vertexShader: 'varying vec2 p;void main(){p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `${NOISE}varying vec2 p;uniform float time,power;void main(){float r=length(p),a=atan(p.y,p.x),s=sin(a*3.+9.*log(r+.06)-time*9.),t=sin(a*5.+14.*log(r+.05)-time*12.);vec3 c=mix(vec3(.02,.10,.17),vec3(.16,.50,.64),smoothstep(.05,.8,r));c=mix(c,vec3(.93,.99,1.),smoothstep(.55,.95,s)*.75+smoothstep(.8,1.,t)*.35);c=mix(c,vec3(.01,.03,.06),1.-smoothstep(.08,.17,r));gl_FragColor=vec4(c,power*(1.-smoothstep(.8,1.,r)));
         #include <colorspace_fragment>
@@ -57,42 +68,45 @@ export default defineFinale({
     const drain = kit.live(root, HOLE.x, 0.03, HOLE.z); kit.disk(drain, '#c9d2d6', 0.34, 0.03, 0, 0, 0, 0.32, 28); kit.disk(drain, '#17222c', 0.24, 0.012, 0, 0.024, 0, 0.24, 24); for (const a of [0, 1]) kit.box(drain, '#c9d2d6', a ? 0.03 : 0.48, 0.014, a ? 0.48 : 0.03, 0, 0.028, 0)
 
     // ---------- the name: a reef of dark mussels, weed and stars ----------
-    const dot = dots(name.strokes, 0.058), stones = crowd(root, new T.IcosahedronGeometry(0.075, 0), dot.length * 2, new T.MeshStandardMaterial({ roughness: 0.55, flatShading: true })), weed = crowd(root, new T.ConeGeometry(0.03, 0.2, 5).translate(0, 0.1, 0), dot.length), stars = crowd(root, mould((g) => { for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; kit.ball(g, '#ffffff', 0.05, Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05, 0.022, 0.03).rotation.y = -a } }), 26); stones.mesh.castShadow = true
+    const dot = dots(name.strokes, 0.058), stones = crowd(world, new T.IcosahedronGeometry(0.075, 0), dot.length * 2, new T.MeshStandardMaterial({ roughness: 0.55, flatShading: true })), weed = crowd(world, new T.ConeGeometry(0.03, 0.2, 5).translate(0, 0.1, 0), dot.length), stars = crowd(world, mould((g) => { for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; kit.ball(g, '#ffffff', 0.05, Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05, 0.022, 0.03).rotation.y = -a } }), 26); stones.mesh.castShadow = true
     ;(weed.mesh.material as T.MeshStandardMaterial).vertexColors = false; (weed.mesh.material as T.MeshStandardMaterial).needsUpdate = true
     const reef = dot.flatMap((d, i) => [-1, 1].map((s) => { const nx = -Math.sin(d.turn), ny = Math.cos(d.turn), off = s * (0.033 + 0.02 * dice(i, s + 3)); return { at: name.put(d.x + nx * off, d.y + ny * off), size: (1 + 0.6 * dice(i, s + 9)) * (S / 1.75), turn: dice(i, s) * 6, i: i * 2 + (s > 0 ? 1 : 0) } })); reef.forEach(({ i }) => stones.tint(i, ['#23324f', '#2c3d63', '#1d2940', '#34305a', '#28506a'][Math.floor(dice(i, 7) * 5)])); dot.forEach((_, i) => weed.tint(i, i % 3 ? '#c4622a' : '#d9882f')); for (let i = 0; i < stars.n; i++) stars.tint(i, i % 2 ? '#ff7a4a' : '#ffb0a0')
     // Fish that did not see that coming.
-    const flop = Array.from({ length: 7 }, (_, i) => { const f = cod(kit, root, 0.85, i % 2 ? '#7c8a5c' : '#8d9a6b'); f.userData.at = V(CX - RX * 0.72 + (i * RX * 1.5) / 7, 0.08, i % 2 ? CZ + RZ * 0.68 : CZ - RZ * (tall ? 0.78 : 0.62)); return f })
+    const flop = Array.from({ length: 7 }, (_, i) => { const f = cod(kit, world, 0.7, i % 2 ? '#7c8a5c' : '#8d9a6b'); f.userData.at = V(MID[0] - S * name.wide * 0.45 + (i * S * name.wide * 0.9) / 6, 0.08, MID[1] + (i % 2 ? 1 : -1) * S * (name.tall / 2 + 0.22)); return f })
 
     // ---------- the fisherman ----------
     const smack = kit.boat(root, 0, 0, { len: 1.9, color: '#c8553d', cabin: '' }); kit.box(smack, '#8a6a4c', 1.2, 0.02, 0.42, -0.15, 0.2, 0); kit.box(smack, '#fffaf0', 0.2, 0.06, 0.5, -0.65, 0.2, 0); const man = kit.person(smack, 0.05, 0.21, 0, { coat: '#e9b23b', trousers: '#c98f1f', hat: '#2f6f9e', size: 1.55, turn: Math.PI / 2 }), rod = kit.live(smack, 0.27, 0.62, 0), cane = kit.live(rod); kit.rod(cane, '#4a3324', [-0.1, -0.03, 0], [0.45, 0.32, 0], 0.017); const tipA = kit.live(cane, 0.45, 0.32, 0); kit.rod(tipA, '#6b4a34', [0, 0, 0], [0.35, 0.26, 0], 0.011); const tip = kit.live(tipA, 0.35, 0.26, 0); kit.disk(cane, '#c9d2d6', 0.045, 0.05, 0.02, -0.05, 0)
     const plug = kit.live(root); kit.disk(plug, '#3a3f48', 0.2, 0.1, 0, 0, 0, 0.27, 20); kit.disk(plug, '#4d545f', 0.28, 0.035, 0, 0.1, 0, 0.26, 20); kit.ring(plug, '#dfe6ea', 0.06, 0.014, 0, 0.18, 0); const links = crowd(root, new T.TorusGeometry(0.036, 0.011, 5, 10), 40, new T.MeshStandardMaterial({ color: '#e6edf0', metalness: 0.2, roughness: 0.4 }))
     const him = merman(kit, root), tub = bathtub(kit, root); tub.g.position.copy(TUB); tub.g.rotation.y = -0.2; him.g.scale.setScalar(1.1); const thanks = cod(kit, root, 1.5, '#7f94a8'), arm = kit.live(root); kit.rod(arm, '#7fb59a', [0, -0.5, 0], [0, 0.42, 0], 0.075); kit.ball(arm, '#7fb59a', 0.1, 0, 0.47, 0)
 
-    const p = V(), q = new T.Quaternion(), e = new T.Euler(), a = V(), b = V(), WAY = new T.CatmullRomCurve3([TUB.clone().add(V(-0.75, 0, 0.45)), ...(tall ? [V(-2.6, 0.03, 7), V(-2.7, 0.03, 11)] : [V(-2.6, 0.03, 7.3), V(-4.1, 0.03, 8.9)]), HOLE.clone().add(V(tall ? 0.1 : 0.35, 0.03, -0.62))], false, 'centripetal')
-    const full: [number, number, number] = tall ? [1.9, 0, 9.2] : [1.6, 0.2, 9.0], view = { turn: 0, pitch: tall ? 56 : 44, near: tall ? 0.27 : 0.31, target: full }, boatShot: [number, number, number] = [HOLE.x - 0.5, 0.55, HOLE.z]
+    const p = V(), q = new T.Quaternion(), e = new T.Euler(), a = V(), b = V(), WAY = new T.CatmullRomCurve3([TUB.clone().add(V(-0.75, 0, 0.45)), V(1.3, 0.03, 0.4), HOLE.clone().add(V(0.35, 0.03, -0.62))], false, 'centripetal')
+    const wide: [number, number, number] = tall ? [3, 0, 6] : [2.4, 0, 3.6], view = { turn: 0, pitch: tall ? 52 : 44, near: tall ? 0.44 : 0.66, target: wide }, at = (x: number, y: number, z: number) => out(V(x, y, z)).toArray() as [number, number, number], boatShot = at(-0.4, 0.6, 0)
+    /** How low the water has to be before this bit of the reef looks out. */
+    const shows = (v: T.Vector3) => 0.34 + 0.07 * Math.sin(v.x * 1.1) + 0.04 * Math.cos(v.z * 2 + v.x * 0.4)
     return {
       seconds: END,
       cues: [
         [0.2, () => sound.tune('67:.5 69:.5 71:.5 67:.5', { bpm: 170, voice: 'wood', vol: 0.12 })], ...beat(BITE, 0.13, 13, (i) => sound.note(70 - (i % 3), { voice: 'wood', dur: 0.03, vol: 0.1 })), [BITE + 0.3, () => sound.glide(140, 300, { dur: POP - BITE - 0.35, type: 'sawtooth', vol: 0.05 })],
-        [POP, () => { sound.glide(180, 1100, { dur: 0.12, vol: 0.25 }); sound.note(40, { voice: 'wood', vol: 0.4, dur: 0.2 }); sparks.burst(HOLE.clone().setY(0.2), { n: 50, colors: ['#ffffff', '#a9ddec'], up: 3, speed: 1.6 }) }],
+        [POP, () => { sound.glide(180, 1100, { dur: 0.12, vol: 0.25 }); sound.note(40, { voice: 'wood', vol: 0.4, dur: 0.2 }); sparks.burst(out(V(0, 0.2, 0)), { n: 50, colors: ['#ffffff', '#a9ddec'], up: 3, speed: 1.6 }) }],
         [POP + 0.3, () => sound.hiss({ from: 1000, to: 220, dur: 4, vol: 0.2 })], ...beat(POP + 0.6, 0.36, 11, (i) => { sound.glide(260 - i * 13, 120, { dur: 0.16, vol: 0.12 }); sound.glide(150, 300 - i * 9, { dur: 0.12, vol: 0.1, delay: 0.17 }) }), [DRY - 0.4, () => { sound.glide(90, 420, { dur: 0.35, type: 'sawtooth', vol: 0.08 }); sound.glide(430, 80, { dur: 0.5, type: 'sawtooth', vol: 0.07, delay: 0.36 }) }],
         ...[0, 1, 2, 3, 4, 5, 6, 7].map((i): Cue => [POP + 1.7 + i * 0.36, () => sound.note([60, 64, 67, 72, 71, 67, 74, 76][i], { voice: 'glass', dur: 1, vol: 0.08 })]),
         [SEEN + 0.35, () => sound.tune('79:.3 79:.3 74:.8', { bpm: 230, voice: 'brass', vol: 0.05 })], [UP - 0.2, () => sound.glide(130, 90, { dur: 0.5, type: 'sawtooth', vol: 0.09 })], ...beat(UP + 0.25, 0.2, 10, (i) => sound.note(i % 2 ? 43 : 47, { voice: 'wood', dur: 0.09, vol: 0.26 })), [THERE, () => { sound.glide(150, 110, { dur: 0.25, type: 'sawtooth', vol: 0.1 }); sound.glide(170, 95, { dur: 0.35, type: 'sawtooth', vol: 0.1, delay: 0.3 }) }],
-        [BACK, () => { sound.note(36, { voice: 'wood', dur: 0.3, vol: 0.45 }); sound.glide(700, 160, { dur: 0.12, vol: 0.2 }) }], [BACK + 0.2, () => sound.hiss({ from: 250, to: 1300, dur: 1.7, vol: 0.18 })], [FULL, () => perform('boat')], chord(sound, FULL, [48, 55, 60, 64, 67, 72], { dur: 3, vol: 0.05 }), [FISH, () => { sound.hiss({ from: 1500, to: 400, dur: 0.4, vol: 0.14 }); sparks.burst(HOLE.clone().setY(0.1), { n: 26, colors: ['#ffffff', '#a9ddec'], up: 2, speed: 1 }) }], [FISH + 0.75, () => { sound.note(52, { voice: 'wood', dur: 0.1, vol: 0.35 }) }], [FISH + 1, () => sound.complete()],
+        [BACK, () => { sound.note(36, { voice: 'wood', dur: 0.3, vol: 0.45 }); sound.glide(700, 160, { dur: 0.12, vol: 0.2 }) }], [BACK + 0.2, () => sound.hiss({ from: 250, to: 1300, dur: 1.7, vol: 0.18 })], [FULL, () => perform('boat')], chord(sound, FULL, [48, 55, 60, 64, 67, 72], { dur: 3, vol: 0.05 }), [FISH, () => { sound.hiss({ from: 1500, to: 400, dur: 0.4, vol: 0.14 }); sparks.burst(out(V(0, 0.1, 0)), { n: 26, colors: ['#ffffff', '#a9ddec'], up: 2, speed: 1 }) }], [FISH + 0.75, () => { sound.note(52, { voice: 'wood', dur: 0.1, vol: 0.35 }) }], [FISH + 1, () => sound.complete()],
       ],
       shots: seen(tall, [
-        { at: 0, turn: 10, pitch: 13, near: 0.085, high: 0.075, target: boatShot }, { at: POP + 0.5, turn: 6, pitch: 20, near: 0.09, high: 0.08, target: boatShot }, { at: POP + 2.6, ...view }, { at: DRY, ...view }, { at: SEEN + 0.1, turn: 6, pitch: 16, near: 0.09, high: 0.075, target: [TUB.x, 0.6, TUB.z] }, { at: UP - 0.1, turn: 6, pitch: 16, near: 0.09, high: 0.075, target: [TUB.x, 0.6, TUB.z] },
-        { at: THERE - 0.2, turn: -10, pitch: 18, near: 0.1, high: 0.08, target: [HOLE.x - 0.2, 0.55, HOLE.z - 0.2] }, { at: BACK + 0.15, turn: -10, pitch: 20, near: 0.1, high: 0.08, target: [HOLE.x - 0.2, 0.55, HOLE.z - 0.2] }, { at: FISH, turn: 8, pitch: 17, near: 0.09, high: 0.08, target: [HOLE.x - 0.4, 0.5, HOLE.z] }, { at: FISH + 1.2, turn: 8, pitch: 17, near: 0.09, high: 0.08, target: [HOLE.x - 0.4, 0.5, HOLE.z] }, { at: FISH + 2.5, ...view }, { at: END, ...view },
+        { at: 0, turn: 12, pitch: 17, near: 0.12, high: 0.1, target: boatShot }, { at: POP + 0.3, turn: 8, pitch: 21, near: 0.13, high: 0.11, target: boatShot }, { at: POP + 2.4, ...view }, { at: DRY + 0.1, ...view }, { at: SEEN + 0.5, turn: 6, pitch: 22, near: 0.12, high: 0.1, target: at(1.9, 0.6, 0.9) }, { at: UP - 0.1, turn: 6, pitch: 22, near: 0.12, high: 0.1, target: at(1.9, 0.6, 0.9) },
+        { at: THERE - 0.2, turn: -8, pitch: 21, near: 0.12, high: 0.1, target: at(-0.2, 0.55, -0.1) }, { at: BACK + 0.15, turn: -8, pitch: 22, near: 0.13, high: 0.1, target: at(-0.2, 0.55, -0.1) }, { at: FISH, turn: 6, pitch: 22, near: 0.14, high: 0.1, target: at(-0.3, 0.5, 0) }, { at: FISH + 1.1, turn: 6, pitch: 21, near: 0.125, high: 0.1, target: at(-0.3, 0.5, 0) }, { at: FISH + 2.4, ...view }, { at: END, ...view },
       ]),
       light: (t) => ({ night: 0, sky: ['#5fa4dc', '#e9f4f2'], sun: '#fff2d6', much: 0.7 * hold(t, 0, 0.6, END - 0.8, END) }),
       play(t) {
-        const low = pop0(part(t, POP + 0.35, DRY - 0.2)), fill = ramp(t, BACK + 0.15, FULL), bottom = ramp(t, POP + 0.5, DRY - 0.5) * (1 - fill)
-        u.time.value = t; u.k.value = 1.02 * low; u.clear.value = fill; bed.visible = t > POP + 0.35; spin.visible = t > POP && t < DRY + 0.1 || (t > BACK && t < BACK + 0.4); spin.scale.setScalar(Math.max(0.01, 1.7 * hold(t, POP, POP + 0.5, DRY - 0.9, DRY))); (spin.material as T.ShaderMaterial).uniforms.power.value = hold(t, POP, POP + 0.2, DRY - 0.3, DRY)
-        drain.visible = t > POP + 1.2; const gone = 1 - ramp(t, END - 0.2, END)
+        const low = pop0(part(t, POP + 0.35, DRY - 0.2)), fill = ramp(t, BACK + 0.15, FULL), bottom = ramp(t, POP + 0.5, DRY - 0.5) * (1 - fill), end = ramp(t, END - 0.2, END)
+        u.time.value = t; u.k.value = -0.06 + 1.12 * low - 1.3 * end; u.clear.value = fill; bed.visible = t > POP + 0.3
+        afloat.forEach(({ g, turn }, i) => { const sat = hold(t, POP + 1 + 0.25 * i, POP + 1.35 + 0.25 * i, BACK + 0.7, FULL); g.rotation.set(0.42 * sat * (i % 2 ? 1 : -1) + 0.05 * Math.sin(t * 2 + i) * (1 - sat) + 0.12 * boing(t, POP + 1.35 + 0.25 * i, 14, 5), turn, 0, 'YXZ'); g.position.y = 0.02 * Math.sin(t * 1.7 + i) * (1 - sat) }); spin.visible = t > POP && t < DRY + 0.1 || (t > BACK && t < BACK + 0.4); spin.scale.setScalar(Math.max(0.01, 1.7 * hold(t, POP, POP + 0.5, DRY - 0.9, DRY))); (spin.material as T.ShaderMaterial).uniforms.power.value = hold(t, POP, POP + 0.2, DRY - 0.3, DRY)
+        drain.visible = t > POP + 1.2; const gone = 1 - end
         // As the water sinks, the highest stones show first, from the hole outwards.
-        reef.forEach(({ at, size, turn, i }) => { const near = Math.hypot((at.x - CX) / RX, (at.z - CZ) / RZ), k = ramp(low * 1.02, near - 0.02, near + 0.16); p.copy(at); p.y = -0.14 + 0.2 * k; stones.put(i, p, q.setFromEuler(e.set(turn, turn * 2, 0)), k < 0.02 ? 0.001 : size * gone) }); stones.send()
-        dot.forEach((d, i) => { const on = i % 3 !== 1, at = reef[i * 2].at, near = Math.hypot((at.x - CX) / RX, (at.z - CZ) / RZ), k = ramp(low * 1.02, near + 0.05, near + 0.2), lies = 1.25 * (1 - fill); p.copy(at); p.y = 0.12; weed.put(i, p, q.setFromEuler(e.set(lies * Math.cos(i * 2.4) + 0.3 * fill * Math.sin(t * 2.2 + d.x * 3), 0, lies * Math.sin(i * 2.4) + 0.3 * fill * Math.cos(t * 1.8 + i))), on && k > 0.02 ? 0.9 * k * gone : 0.001) }); weed.send()
-        for (let i = 0; i < stars.n; i++) { const r = reef[Math.floor(((i + 0.5) / stars.n) * reef.length)], near = Math.hypot((r.at.x - CX) / RX, (r.at.z - CZ) / RZ), k = ramp(low * 1.02, near + 0.1, near + 0.2); p.copy(r.at); p.y = 0.17; stars.put(i, p, q.setFromEuler(e.set(0, i, 0)), k > 0.02 ? 1.25 * k * gone : 0.001) } stars.send()
+        reef.forEach(({ at, size, turn, i }) => { const near = shows(at), k = ramp(low, near - 0.02, near + 0.16); p.copy(at); p.y = -0.14 + 0.2 * k; stones.put(i, p, q.setFromEuler(e.set(turn, turn * 2, 0)), k < 0.02 ? 0.001 : size * gone) }); stones.send()
+        dot.forEach((d, i) => { const on = i % 3 !== 1, at = reef[i * 2].at, near = shows(at), k = ramp(low, near + 0.05, near + 0.2), lies = 1.25 * (1 - fill); p.copy(at); p.y = 0.12; weed.put(i, p, q.setFromEuler(e.set(lies * Math.cos(i * 2.4) + 0.3 * fill * Math.sin(t * 2.2 + d.x * 3), 0, lies * Math.sin(i * 2.4) + 0.3 * fill * Math.cos(t * 1.8 + i))), on && k > 0.02 ? 0.9 * k * gone : 0.001) }); weed.send()
+        for (let i = 0; i < stars.n; i++) { const r = reef[Math.floor(((i + 0.5) / stars.n) * reef.length)], near = shows(r.at), k = ramp(low, near + 0.1, near + 0.2); p.copy(r.at); p.y = 0.17; stars.put(i, p, q.setFromEuler(e.set(0, i, 0)), k > 0.02 ? 1.25 * k * gone : 0.001) } stars.send()
         flop.forEach((f, i) => { const at = f.userData.at as T.Vector3, on = bottom > 0.8; f.visible = low > 0.9 && t < FULL; f.position.copy(at); f.position.y = 0.06 + (on ? 0.22 * Math.abs(Math.sin(t * 8 + i * 2)) ** 3 : 0.1) ; f.rotation.set(1.3 * (1 - fill), i * 1.3 + (on ? 0.4 * Math.sin(t * 8 + i) : 0), on ? 0.6 * Math.sin(t * 16 + i) : 0, 'YXZ'); f.position.x += fill * 2.5; f.scale.setScalar(0.85 * (1 - ramp(fill, 0.7, 1)) + 0.001) })
 
         // ---------- the fisherman and his catch ----------
@@ -115,4 +129,4 @@ export default defineFinale({
   },
 })
 /** Fast at first, then slower, as a bath empties seen from the top. */
-const pop0 = (k: number) => 1 - (1 - k) ** 1.7
+const pop0 = (k: number) => 1 - (1 - k) ** 1.25
