@@ -36,6 +36,7 @@
     "@fontsource/kalam": "^6.0.0",
     "@fontsource/oleo-script": "^6.0.0",
     "@fontsource/stardos-stencil": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

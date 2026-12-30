@@ -1,0 +1,20 @@
+# A free Supabase project is paused after a week without visitors. This asks it something a few times a day.
+name: Keep the accounts awake
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          url=$(jq -r .url src/core/server.json) key=$(jq -r .key src/core/server.json)
+          [ -n "$url" ] || { echo 'No server yet.'; exit 0; }
+          curl --fail --silent --show-error --retry 3 -X POST "$url/rest/v1/rpc/awake" -H "apikey: $key" -H 'Content-Type: application/json' -d '{}'
