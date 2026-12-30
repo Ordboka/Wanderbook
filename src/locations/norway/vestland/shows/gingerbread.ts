@@ -1,0 +1,111 @@
+import * as T from 'three'
+import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import type { P2 } from '@/engine/kit'
+import { dots } from '@/engine/letters'
+import { defineFinale, type Cue } from '@/engine/party'
+import { V, band, beat, chord, crowd, onLand, pen } from '@/engine/stagecraft'
+import { doll, limb, many } from '../parts'
+import { ISLANDS, clear, isTall, seen, spelt } from '../stage'
+
+export const title = 'Do not eat the houses'
+const DARK = '#8f5528', BREAD = '#c07f42', LIGHT = '#d3964f', ICING = '#fffdf8'
+
+export default defineFinale({
+  text: 'The people of Bergen have baked a whole town of gingerbread before Christmas every year since 1991. They say it is the largest in the world. Any child under twelve may build a house in it, free of charge. Please do not eat the neighbours.',
+  source: 'https://en.wikipedia.org/wiki/Gingerbread_house',
+
+  // Eight pairs of small bakers write a letter each with a bag of icing, once it has gone off in their father's face. The town gets its lights. Then one of them has just a little taste, and is caught by somebody who has been thinking of the same thing.
+  show(stage) {
+    const { kit, root, sound, sparks, perform } = stage, tall = isTall(), SPLAT = 1.75, WRITE = 3.2, DONE = 9.3, PLUG = 11, NIBBLE = 13.9, CAUGHT = 15.2, CRACK = 16.3, END = 19.2, TOP = 0.42
+    clear(stage, ...ISLANDS, 'gold')
+    const W = tall ? 8.4 : 16.2, MID = tall ? 15.35 : 15.6, name = onLand(stage, spelt(tall), () => TOP, { at: [0, MID], wide: W }), size = name.size, high = (tall ? 2.36 : 1) * size, HX = W / 2 + (tall ? 0.7 : 1.45), Z0 = MID - high / 2 - 2.5, Z1 = MID + high / 2 + 0.72
+
+    // ---------- a baking tray, and the dough on it ----------
+    const tray = kit.live(root), rect = (a: number, b: number, c: number, r = 0.35): P2[] => [[-a + r, b], [a - r, b], [a, b + r], [a, c - r], [a - r, c], [-a + r, c], [-a, c - r], [-a, b + r]]; kit.area(tray, '#6f7a84', rect(HX + 0.3, Z0 - 0.28, Z1 + 0.28), { y: -0.05, h: 0.26, soft: false }); for (const [w, d, x, z] of [[2 * HX + 0.5, 0.07, 0, Z0 - 0.26], [2 * HX + 0.5, 0.07, 0, Z1 + 0.26], [0.07, Z1 - Z0 + 0.4, -HX - 0.28, (Z0 + Z1) / 2], [0.07, Z1 - Z0 + 0.4, HX + 0.28, (Z0 + Z1) / 2]]) kit.box(tray, '#9aa5ae', w, 0.2, d, x, 0.16, z)
+    const wavy = (a: number, b: number, c: number) => { const out: P2[] = [], step = 0.36; const side = (x0: number, z0: number, x1: number, z1: number) => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / step); for (let i = 0; i < n; i++) { const k = i / n, o = i % 2 ? 0.07 : 0, u = Math.sign(z1 - z0), v = -Math.sign(x1 - x0); out.push([lerp(x0, x1, k) + u * o, lerp(z0, z1, k) + v * o]) } }; side(-a, b, a, b); side(a, b, a, c); side(a, c, -a, c); side(-a, c, -a, b); return out }
+    kit.area(tray, '#a06a35', wavy(HX, Z0, Z1), { y: 0.16, h: TOP - 0.17, soft: false }); kit.area(tray, '#94602e', wavy(HX - 0.1, Z0 + 0.1, Z1 - 0.1), { y: TOP - 0.03, h: 0.028, soft: false })
+
+    // ---------- the town: the old wharf, a stave church and seven mountains ----------
+    const lamps = new T.MeshBasicMaterial({ color: '#5a3018' }), dim = new T.Color('#4a2814'), warm = new T.Color('#ffcf6e'), town = kit.live(root), trim = (g: T.Object3D, a: [number, number, number], b: [number, number, number], r = 0.02) => kit.rod(g, ICING, a, b, r)
+    const bread = (x: number, z: number, w: number, h: number, d: number, { c = BREAD, turn = 0, y = TOP, p = town as T.Object3D, roof = true, floors = 1, rise = 0.5 } = {}) => {
+      const g = kit.group(p, x, y, z), up = w * rise; g.rotation.y = turn; kit.cut(g, c, [[-w / 2, 0], [w / 2, 0], [w / 2, h], [0, h + up], [-w / 2, h]], d); const a = Math.atan2(up, w / 2), len = Math.hypot(up, w / 2) + 0.08
+      if (roof) for (const s of [-1, 1]) { const r = kit.box(g, DARK, len, 0.045, d + 0.1, (s * w) / 4 + s * 0.02, h + up / 2 - 0.01, 0); r.rotation.z = -s * a; trim(g, [s * (w / 2 + 0.05), h - 0.035, d / 2 + 0.06], [0, h + up + 0.03, d / 2 + 0.06], 0.022); for (let i = 0; i < 5; i++) kit.ball(g, ICING, 0.026, s * (w / 2 + 0.05), h - 0.05, d * (i / 4 - 0.5)) }
+      for (const s of [-1, 1]) trim(g, [s * w / 2, 0, d / 2 + 0.005], [s * w / 2, h, d / 2 + 0.005], 0.014)
+      for (let f = 0; f < floors; f++) for (const s of floors > 1 || w < 0.4 ? [-0.24, 0.24] : [0.22]) { const wy = (h / floors) * (f + 0.32), ww = w * 0.2, wh = (h / floors) * 0.42; kit.box(g, ICING, ww + 0.045, wh + 0.045, 0.012, s * w, wy - 0.022, d / 2 + 0.004); kit.box(g, lamps, ww, wh, 0.02, s * w, wy, d / 2 + 0.004) }
+      if (floors === 1 && w >= 0.4) { kit.box(g, ICING, w * 0.26 + 0.04, h * 0.62, 0.012, -w * 0.2, 0, d / 2 + 0.004); kit.box(g, DARK, w * 0.26, h * 0.58, 0.02, -w * 0.2, 0, d / 2 + 0.004); kit.ball(g, '#e2453a', 0.016, -w * 0.12, h * 0.28, d / 2 + 0.016) }
+      return g
+    }
+    const back = Z0 + 1.35, span = HX - 0.5, peaks = tall ? 4 : 7; for (let i = 0; i < peaks; i++) { const x = lerp(-span + 0.6, span - 0.6, i / (peaks - 1)), h = 1.35 + 0.65 * dice(i, 6), r = tall ? 1.05 : 1.25; kit.cone(town, ['#a8703a', '#b57c42'][i % 2], r, h, x, TOP - 0.02, Z0 + 0.72, 7).scale.z = 0.5; const c = kit.cone(town, ICING, r * 0.42, h * 0.42, x, TOP - 0.02 + h * 0.6, Z0 + 0.72, 7); c.scale.z = 0.52; for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU; kit.ball(town, ICING, 0.09, x + Math.cos(a) * r * 0.37, TOP + h * 0.6, Z0 + 0.72 + Math.sin(a) * r * 0.2, 0.13) } }
+    const wharf = tall ? -2.3 : -4.6; for (let i = 0; i < 6; i++) bread(wharf + (i - 2.5) * 0.52, back, 0.46, 0.62 + 0.08 * dice(i), 0.55, { c: [BREAD, LIGHT, '#ae6a3a', LIGHT, BREAD, '#ae6a3a'][i], floors: 2, rise: 0.62 })
+    { // Stave church: roof upon roof upon roof, and a dragon on every end.
+      const g = kit.group(town, tall ? 1.6 : 1.0, TOP, back - 0.05), hall = (w: number, h: number, d: number, y: number) => { const b = bread(0, 0, w, h, d, { p: g, y, c: DARK, rise: 0.75, floors: 2 }); for (const s of [-1, 1]) { const u = h + w * 0.75; kit.tube(b, ICING, [[0, u, s * (d / 2 + 0.03)], [0, u + 0.09, s * (d / 2 + 0.08)], [0.0, u + 0.13, s * (d / 2 + 0.17)], [0, u + 0.09, s * (d / 2 + 0.2)]], 0.018) } }
+      hall(1.0, 0.3, 0.74, 0); hall(0.62, 0.34, 0.56, 0.6); hall(0.34, 0.24, 0.36, 1.12); kit.cone(g, DARK, 0.1, 0.42, 0, 1.55, 0, 6); kit.ball(g, '#e2453a', 0.035, 0, 1.98, 0)
+    }
+    const plots: [number, number, number, number][] = tall ? [[3.4, back, 0.55, -0.3]] : [[-7.6, back + 0.05, 0.6, 0.3], [-6.7, back - 0.1, 0.5, 0.1], [-2.1, back, 0.55, 0], [-1.1, back + 0.1, 0.5, 0.2], [2.7, back, 0.6, -0.1], [3.6, back + 0.1, 0.5, 0.15], [4.6, back - 0.05, 0.62, -0.2], [5.7, back + 0.05, 0.52, 0.1], [6.7, back - 0.05, 0.6, -0.25], [7.8, back + 0.1, 0.55, -0.35]]
+    plots.forEach(([x, z, w, turn], i) => bread(x, z, w, 0.34 + 0.08 * dice(i), 0.5, { turn, c: [BREAD, LIGHT][i % 2] })); for (let i = 0; i < (tall ? 7 : 18); i++) { const x = lerp(-span, span, dice(i, 21)), z = back + 0.52 + 0.12 * dice(i, 3); for (let k = 0; k < 3; k++) { kit.cone(town, '#4f8f4a', 0.12 - k * 0.03, 0.16, x, TOP + k * 0.1, z, 7); kit.ball(town, ICING, 0.018, x + 0.07 - k * 0.02, TOP + 0.05 + k * 0.1, z + 0.07 - k * 0.02) } }
+
+    // ---------- the icing, and those who squeeze it ----------
+    const ice = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.45, emissive: '#ffffff', emissiveIntensity: 0.4 }), COATS = ['#e2453a', '#3f8fd0', '#f2b632', '#4f9f5a', '#c76ab0', '#ff8a2e', '#5fb0b0', '#8a6fd0'], HAIR = ['#6d4630', '#e0b04a', '#2b2024', '#8a4a24'], SKIN = ['#f0c09a', '#f0c09a', '#8a5a3a', '#e0a878']
+    const hatted = (d: T.Object3D) => { kit.disk(d, '#ffffff', 0.085, 0.09, 0, 0.49, -0.015, 0.09, 12); for (let i = 0; i < 5; i++) kit.ball(d, '#ffffff', 0.055, 0.06 * Math.cos(i * 1.257), 0.6, -0.015 + 0.06 * Math.sin(i * 1.257)) }, apron = (d: T.Object3D) => { kit.box(d, '#ffffff', 0.13, 0.17, 0.012, 0, 0.15, 0.1).rotation.x = -0.09 }
+    const baker = (i: number, s: number) => { const c = COATS[i % 8], skin = SKIN[(i * 3 + 1) % 4], d = doll(kit, root, c, { hair: HAIR[i % 4], skin, skirt: i % 3 === 1 ? c : undefined }); hatted(d); apron(d); d.scale.setScalar(s); return { d, arms: [-1, 1].map((k) => limb(kit, d, c, k, 0.15, skin)) } }
+    const ids = [...new Set(name.strokes.map((s) => s.letter))], teams = ids.map((l, i) => {
+      const strokes = name.strokes.filter((s) => s.letter === l), line = pen(strokes, 0.16), rope = band(root, strokes, line.starts, ice, { half: 0.078, z: 0.012, put: (x, y, z) => name.put(x, y, z) }), bag = kit.live(root); kit.lathe(bag, '#f4f1ea', [[0.012, 0], [0.03, 0.07], [0.14, 0.32], [0.15, 0.42], [0.06, 0.52], [0.075, 0.58], [0, 0.59]], 0, 0, 0, 14); kit.lathe(bag, '#b9c3cb', [[0.012, 0], [0.036, 0.08], [0.03, 0.085]], 0, 0, 0, 10); kit.lathe(bag, COATS[i], [[0.128, 0.285], [0.146, 0.33], [0.152, 0.37]], 0, 0, 0, 14); bag.scale.setScalar(0.95)
+      return { line, rope, bag, strokes, kids: [baker(i, 0.92), baker(i + 3, 0.84)], end: Math.min(DONE, WRITE + 1.1 + (line.long / 3.9) * (DONE - WRITE - 1.1)), i }
+    })
+    const smarties = ['#e2453a', '#f2b632', '#4f9f5a', '#3f8fd0', '#c76ab0', '#ff8a2e'], sweets = crowd(root, new T.SphereGeometry(0.075, 10, 7).scale(1, 0.5, 1), 200, new T.MeshStandardMaterial({ roughness: 0.3 })), drops = dots(name.strokes, 0.17).slice(0, 200).map((d, i) => ({ p: name.put(d.x, d.y, 0.022).setY(TOP + 0.05), at: DONE + 0.2 + 0.05 * dice(i, 2) + (i / 118) * 1.1 })); drops.forEach((_, i) => sweets.tint(i, smarties[i % 6]))
+
+    // ---------- father, and the house in the corner ----------
+    const HOME = V(-HX + (tall ? 0.62 : 0.72), TOP, tall ? Z1 - 0.38 : Z1 - 1.05), shed = kit.live(root, HOME.x, TOP, HOME.z), tile = [0, 1, 2, 3, 4, 5].map((i) => { const g = kit.live(shed, 0.17, 0.52, (i % 3 - 1) * 0.17); g.rotation.z = -0.8; kit.box(g, DARK, 0.27, 0.05, 0.165, i > 2 ? 0.0 : 0, 0, 0); if (i < 3) kit.ball(g, ICING, 0.03, 0.14, 0.02, 0); g.visible = i < 3; return g }).slice(0, 3)
+    { const g = bread(0, 0, 0.6, 0.36, 0.48, { p: shed, y: 0, roof: false, c: LIGHT }); void g; const l = kit.box(shed, DARK, 0.46, 0.05, 0.52, -0.17, 0.5, 0); l.rotation.z = 0.8; trim(shed, [-0.36, 0.33, 0.27], [0, 0.69, 0.27], 0.022) } const stack = kit.live(shed, 0.1, 0.5, -0.14); kit.box(stack, BREAD, 0.11, 0.3, 0.11); kit.box(stack, ICING, 0.14, 0.04, 0.14, 0, 0.28, 0)
+    const dad = doll(kit, root, '#f4f1ea', { hair: '#6d4630', trousers: '#33405a' }), dadArms = [-1, 1].map((s) => limb(kit, dad, '#f4f1ea', s)); hatted(dad); kit.box(dad, '#c8372d', 0.15, 0.19, 0.012, 0, 0.13, 0.102).rotation.x = -0.09; kit.ball(dad, '#6d4630', 0.05, 0, 0.395, 0.075, 0.018, 0.022); dad.scale.setScalar(1.35)
+    const mask = kit.live(dad, 0, 0.43, 0.06); kit.ball(mask, ICING, 0.082, 0, 0, 0, 0.076, 0.045); for (let i = 0; i < 7; i++) kit.ball(mask, ICING, 0.03, Math.cos(i * 0.9) * 0.075, Math.sin(i * 0.9) * 0.07, 0.012); const nose = kit.live(dad, 0, 0.42, 0.093); kit.ball(nose, ICING, 0.026, 0, 0, 0)
+    const thief = baker(4, 0.95), cheeks = kit.live(thief.d); for (const s of [-1, 1]) kit.ball(cheeks, SKIN[(4 * 3 + 1) % 4], 0.045, s * 0.06, 0.405, 0.055); const bite = kit.live(root); kit.box(bite, DARK, 0.15, 0.035, 0.1); const chunk = kit.live(root); kit.box(chunk, BREAD, 0.11, 0.3, 0.11, 0, -0.15, 0); kit.box(chunk, ICING, 0.14, 0.04, 0.14, 0, 0.13, 0)
+    const socket = V(HOME.x + 0.46, TOP, HOME.z + (tall ? 0.25 : 0.5)), box = kit.live(root, socket.x, TOP, socket.z), handle = kit.live(box, 0.06, 0.24, 0)
+    kit.box(box, '#e9edf0', 0.1, 0.3, 0.2); kit.rod(handle, '#d8372f', [0, 0, 0], [0.12, 0.05, 0], 0.016); kit.ball(handle, '#d8372f', 0.03, 0.13, 0.055, 0); kit.tube(box, '#2b2f38', [[-0.04, 0.03, 0], [-0.42, 0.02, 0.1], [-0.62, 0.02, -0.3], [-0.58, 0.02, -1.2], [-0.2, 0.02, -2.4], [0.3, 0.02, tall ? -5.6 : -3.2]], 0.014)
+    const sugar = many(root, new T.IcosahedronGeometry(0.03, 0), new T.MeshBasicMaterial({ color: '#ffffff' }), 260), halos = Array.from({ length: tall ? 4 : 8 }, (_, i) => { const n = tall ? 4 : 8, g = kit.live(root, lerp(-span + 0.6, span - 0.6, i / (n - 1)), TOP + 0.45, back + 0.4); kit.halo(g, '#ffb04a', 2.6, 0, 0, 0, { always: true, strength: 0.42 }); return g })
+
+    const p = V(), w = V(), q = new T.Quaternion(), m4 = new T.Matrix4(), spotV = teams[0].line.at(0, V()), start = name.put(spotV.x, spotV.y, 0, V()), close: [number, number, number] = [start.x + 0.12, TOP + 0.45, start.z + 0.1], corner: [number, number, number] = [HOME.x + 0.42, TOP + 0.4, HOME.z + 0.1], wide: [number, number, number] = [0, 0.7, (Z0 + Z1) / 2 + 0.1]
+    const munch = (at: number, n: number, vol = 0.12): Cue[] => Array.from({ length: n }, (_, i) => [at + i * 0.17, () => { sound.hiss({ from: 2600, to: 1100, dur: 0.07, vol }); sound.note(60 - (i % 2) * 3, { voice: 'wood', dur: 0.03, vol: vol * 0.7 }) }])
+    // A tune for bakers in a hurry, made up for this.
+    const TUNE = '67:.5 72:.5 72:.5 74:.5 76:1 72:.5 76:.5 74:.5 71:.5 67:.5 71:.5 72:1 67:1 69:.5 72:.5 72:.5 77:.5 76:1 72:.5 76:.5 74:.5 76:.5 74:.5 71:.5 72:2'
+    return {
+      seconds: END,
+      cues: [
+        ...[0.5, 1.05].map((at): Cue => [at, () => { sound.glide(300, 380, { dur: 0.35, type: 'triangle', vol: 0.06 }); sound.hiss({ from: 400, to: 700, dur: 0.3, vol: 0.06 }) }]), [SPLAT, () => { sound.glide(500, 90, { dur: 0.3, type: 'sawtooth', vol: 0.07 }); sound.hiss({ from: 1500, to: 300, dur: 0.35, vol: 0.2 }); sparks.burst(V(start.x + 0.34, TOP + 0.6, start.z + 0.1), { n: 26, colors: ['#ffffff', '#fffdf8'], up: 1.1, speed: 0.9, size: 0.035 }) }], [SPLAT + 0.45, () => sound.tune('84:.3 86:.3 84:.3 88:.5', { bpm: 260, voice: 'glass', vol: 0.07 })],
+        [WRITE, () => sound.tune(TUNE, { bpm: 176, voice: 'glass', vol: 0.085 })], ...beat(WRITE, 0.341, 18, (i) => sound.note(i % 2 ? 60 : [48, 48, 43, 48, 53, 48, 43, 48, 48][i >> 1], { voice: 'wood', dur: 0.1, vol: 0.12 })), ...beat(WRITE, 0.75, 8, () => sound.hiss({ from: 500, to: 900, dur: 0.6, vol: 0.05 })),
+        ...beat(DONE + 0.2, 0.05, 24, (i) => sound.note(79 + [0, 5, 9, 12, 16, 17][i % 6], { voice: 'glass', dur: 0.12, vol: 0.05 })), [PLUG - 0.02, () => sound.note(50, { voice: 'wood', dur: 0.08, vol: 0.28 })], chord(sound, PLUG + 0.03, [48, 55, 60, 64, 67, 72], { dur: 2.8 }), [PLUG + 0.1, () => { sound.tune('84:.5 88:.5 91:.5 96:2', { bpm: 170, voice: 'bell', vol: 0.07 }); perform('astrup', 'herring') }],
+        ...munch(NIBBLE + 0.25, 3), ...munch(NIBBLE + 0.95, 2), [CAUGHT, () => sound.tune('55:.4 54:.8', { bpm: 170, voice: 'brass', vol: 0.09 })], [CRACK, () => { sound.note(72, { voice: 'wood', dur: 0.05, vol: 0.3 }); sound.hiss({ from: 3000, to: 1500, dur: 0.06, vol: 0.2 }) }], ...munch(CRACK + 0.42, 5, 0.14), [CRACK + 0.6, () => sound.tune('67:.5 72:.5 76:.5 79:.5 84:2', { bpm: 230, voice: 'bell', vol: 0.08 })], chord(sound, CRACK + 1.35, [48, 55, 60, 64, 67], { dur: 1.7 }),
+      ],
+      shots: seen(tall, [
+        { at: 0, turn: -10, pitch: 20, near: 0.055, target: close }, { at: SPLAT + 0.9, turn: -4, pitch: 20, near: 0.05, target: close }, { at: WRITE + 1.4, turn: -3, pitch: 38, near: 0.13, target: [start.x + 1.3, 0.6, MID - (tall ? high / 4 : 0)] }, { at: 7, turn: 0, pitch: 54, near: 0.36, high: 0.33, target: wide }, { at: DONE + 0.8, turn: 0, pitch: 52, near: 0.35, high: 0.325, target: wide }, { at: PLUG - 0.15, turn: 4, pitch: 30, near: 0.125, target: [HOME.x + 1.6, 0.7, HOME.z - (tall ? 1.6 : 1.3)] }, { at: PLUG + 0.35, turn: 4, pitch: 30, near: 0.13, target: [HOME.x + 1.7, 0.7, HOME.z - (tall ? 1.6 : 1.3)] }, { at: PLUG + 1.6, turn: 0, pitch: 51, near: 0.35, high: 0.325, target: wide }, { at: NIBBLE - 0.75, turn: 0, pitch: 50, near: 0.35, high: 0.325, target: wide },
+        { at: NIBBLE + 0.35, turn: 6, pitch: 18, near: 0.055, target: corner }, { at: CRACK + 0.8, turn: 0, pitch: 18, near: 0.052, target: corner }, { at: CRACK + 2, turn: 0, pitch: 51, near: 0.355, high: 0.33, target: wide }, { at: END, turn: 0, pitch: 51, near: 0.36, high: 0.335, target: wide },
+      ]),
+      light: (t) => ({ night: 0.95 * hold(t, 0, 0.5, END - 0.5, END + 0.4), sky: ['#141d42', '#3a3a68'], sun: '#ffe2bc', much: 0.95 * hold(t, 0, 0.5, END - 0.4, END + 0.4), dim: 1.1 }),
+      play(t) {
+        const lit = t >= PLUG ? 1 : 0; lamps.color.lerpColors(dim, warm, lit * (0.94 + 0.06 * Math.sin(t * 9))); halos.forEach((g, i) => { g.visible = lit > 0; g.scale.setScalar(pop(part(t, PLUG + i * 0.03, PLUG + 0.35 + i * 0.03)) + 0.01) })
+        teams.forEach(({ line, rope, bag, kids, end, i, strokes }) => {
+          const k = part(t, WRITE, end), d = k * line.long, over = ramp(t, end + 0.1, end + 1), press = k > 0 && k < 1; line.at(d, w); name.put(w.x, w.y, 0, p); p.y = TOP + 0.05 + Math.max(0, w.z) * size * 0.8; rope.shown(k > 0 ? d : -1)
+          // They step out of the letter, bag and all, to have a look at it.
+          const home = name.put((strokes[0].at(0).x + line.at(line.long, w).x) / 2 + (i === 3 || i === 7 ? 0.05 : 0), (tall && i < 4 ? 0.68 : tall ? -0.68 : 0) - 0.5 - 0.17, 0, V()); if (over > 0) p.set(lerp(p.x, home.x, over), TOP + 0.05, lerp(p.z, home.z, over))
+          const pump = i === 0 ? hop(t, 0.45, 0.85) + hop(t, 1, 1.4) + 1.6 * hop(t, SPLAT - 0.15, SPLAT + 0.2) : 0, squeeze = press ? 0.08 * Math.sin(t * 14 + i) : 0.16 * pump; bag.position.copy(p); bag.scale.set(0.95 - squeeze, 0.95 + 0.5 * squeeze - 0.12 * k, 0.95 - squeeze); bag.rotation.set(0, 0, i === 0 ? -0.95 * hold(t, 1.35, 1.6, SPLAT + 0.3, SPLAT + 0.7) : 0.08 * Math.sin(t * 6 + i))
+          const glad = hold(t, end + 1, end + 1.2, DONE + 1.9, DONE + 2.2) + hold(t, PLUG + 0.1, PLUG + 0.3, PLUG + 1.7, PLUG + 2)
+          kids.forEach(({ d: g, arms }, j) => { const s = j ? 1 : -1, step = press ? 0.03 * Math.abs(Math.sin(t * 13 + j * 1.6 + i)) : 0.06 * Math.abs(Math.sin(t * 13 + j)) * hop(over, 0, 1); g.position.set(p.x + s * 0.24, TOP + step + 0.1 * Math.abs(Math.sin(t * 9 + j + i)) * Math.min(1, glad) + (i === 0 ? 0.05 * Math.abs(Math.sin(t * 15 + j)) * hold(t, SPLAT + 0.4, SPLAT + 0.5, SPLAT + 1.2, SPLAT + 1.3) : 0), p.z - 0.05); g.rotation.y = -s * 1.15 * (1 - Math.min(1, glad)); g.rotation.x = 0.1 * (press ? 1 : pump); arms.forEach((a, n) => a.rotation.set(lerp(-1.5 - 0.25 * squeeze * 6, j === n ? -2.8 : -1.4, Math.min(1, glad)), 0, 0)) })
+        })
+        drops.forEach(({ p: o, at }, i) => { const k = part(t, at - 0.35, at); sweets.put(i, w.set(o.x, o.y + 1.5 * (1 - k * k) + 0.12 * hop(t, at, at + 0.2), o.z), q.identity(), k > 0 ? 1 : 0) }); for (let i = drops.length; i < 200; i++) sweets.put(i, w, q, 0); sweets.send()
+        for (let i = 0; i < 260; i++) { const k = (t * (0.16 + 0.08 * dice(i, 2)) + dice(i, 3)) % 1, s = Math.max(0.001, hold(t, PLUG, PLUG + 1.2, END, END + 1) * (0.5 + 0.6 * dice(i, 6))); sugar.setMatrixAt(i, m4.makeScale(s, s, s).setPosition(lerp(-HX, HX, dice(i, 1)) + 0.25 * Math.sin(k * 9 + i), lerp(4.6, TOP, k), lerp(Z0, Z1, dice(i, 5)))) } sugar.instanceMatrix.needsUpdate = true
+
+        // Father takes a close look at the nozzle. Later he does his rounds.
+        const grab = hold(t, CRACK - 0.35, CRACK - 0.08, CRACK + 0.1, CRACK + 0.3)
+        const away = ramp(t, WRITE - 0.3, WRITE + 0.9), round = ramp(t, NIBBLE + 0.55, CAUGHT - 0.05), look = hold(t, CAUGHT + 0.35, CAUGHT + 0.5, CAUGHT + 0.65, CAUGHT + 0.75) - hold(t, CAUGHT + 0.75, CAUGHT + 0.85, CRACK - 0.25, CRACK - 0.1), a = V(start.x + 0.62, TOP, start.z + 0.12), b = V(HOME.x + 0.25, TOP, HOME.z - (tall ? 0.72 : 1.1)), at = V(HOME.x + 0.98 - 0.36 * grab, TOP, HOME.z - 0.16)
+        dad.position.lerpVectors(a, b, away).lerp(at, round); dad.position.y = TOP + 0.05 * Math.abs(Math.sin(t * 11)) * (hop(away, 0, 1) + hop(round, 0, 1)); dad.rotation.set(0.3 * hold(t, 0.8, 1.2, SPLAT, SPLAT + 0.12) - 0.2 * hop(t, SPLAT, SPLAT + 0.5), lerp(lerp(-1.25, -0.5, ramp(t, SPLAT + 0.2, SPLAT + 0.6)), 0.3, away) - 0.85 * round + 0.9 * look - 1.0 * grab + 0.75 * ramp(t, CRACK + 0.25, CRACK + 0.5), 0)
+        mask.visible = t > SPLAT + 0.04 && t < WRITE + 1.4; mask.scale.setScalar(Math.max(0.01, pop(part(t, SPLAT + 0.02, SPLAT + 0.2)))); nose.visible = t >= WRITE + 1.4
+        const eat = ramp(t, CRACK + 0.12, CRACK + 0.35), hips = hold(t, CAUGHT - 0.2, CAUGHT, CAUGHT + 0.6, CRACK - 0.4); dadArms.forEach((m, i) => m.rotation.set(i ? -1.15 * grab - 2.0 * eat - 0.2 * Math.sin(t * 18) * eat : -0.3 * eat, 0, (i ? 1 : -1) * 0.75 * hips + (i ? -0.35 * eat : 0) + (t > SPLAT && t < WRITE ? (i ? 1 : -1) * 0.9 : 0)))
+        stack.visible = t < CRACK; chunk.visible = t >= CRACK && t < CRACK + 1.6; const c = part(t, CRACK, CRACK + 0.35), gone = part(t, CRACK + 0.4, CRACK + 1.3); chunk.position.set(lerp(HOME.x + 0.1, dad.position.x + 0.04, c), lerp(TOP + 0.65, TOP + 0.53, c) + 0.12 * hop(c, 0, 1), lerp(HOME.z - 0.14, dad.position.z + 0.19, c)); chunk.rotation.z = 1.2 * c; chunk.scale.setScalar(Math.max(0.01, 0.9 - 0.75 * Math.floor(gone * 5) / 5))
+        // Nobody is looking.
+        handle.rotation.z = lerp(0.5, -0.9, ramp(t, PLUG - 0.12, PLUG)); const sneak = ramp(t, NIBBLE - 0.7, NIBBLE + 0.1), froze = t > CAUGHT - 0.05, guilt = hold(t, CAUGHT, CAUGHT + 0.12, CRACK + 0.2, CRACK + 0.5); thief.d.visible = true; const from = V(socket.x + 0.3, TOP, socket.z + 0.03), by = V(HOME.x + 0.54, TOP, HOME.z + (tall ? 0.02 : 0.16)); thief.d.position.lerpVectors(from, by, sneak); thief.d.position.y = TOP + 0.04 * Math.abs(Math.sin(t * 9)) * hop(sneak, 0, 1) + 0.09 * hop(t, CAUGHT, CAUGHT + 0.22) + 0.05 * Math.abs(Math.sin(t * 9)) * ramp(t, CRACK + 0.7, CRACK + 0.9)
+        thief.d.rotation.y = lerp(-1.4, -1.35, sneak) + 1.15 * hold(t, NIBBLE + 0.62, NIBBLE + 0.74, NIBBLE + 0.86, NIBBLE + 0.96) + 0.75 * guilt + 0.8 * ramp(t, CRACK + 0.5, CRACK + 0.8); const chew = !froze && t > NIBBLE + 0.2 ? 1 : 0; thief.arms.forEach((m, i) => m.rotation.set(t < PLUG + 0.3 ? -1.6 * hold(t, PLUG - 0.6, PLUG - 0.2, PLUG + 0.1, PLUG + 0.3) : chew ? -2.05 - 0.25 * Math.sin(t * 18) : -0.35 * sneak, 0, (i ? -1 : 1) * 0.3 * chew + (i ? 1 : -1) * 0.5 * guilt)); cheeks.visible = t > NIBBLE + 0.4; cheeks.scale.set(1.15, 1.1, 1.1)
+        tile.forEach((g, i) => { g.visible = t < NIBBLE + 0.15 + (2 - i) * 0.45 || i === 0 }); bite.visible = chew > 0; bite.position.set(thief.d.position.x - 0.17, TOP + 0.4 + 0.012 * Math.sin(t * 18), thief.d.position.z + 0.04)
+      },
+    }
+  },
+})
