@@ -67,6 +67,8 @@ In 1702 most of Uppsala burnt. Rudbeck, past 70, stood on a roof and shouted ord
       fact: 'In the 1700s the best iron in England came from these woods. An L in a ring, stamped into the bar, meant that it was from here. It was shipped from the small port of Öregrund, and English buyers made that into “Oregrounds iron”.',
       more: `It went into the steel for knives and forks in Sheffield. The ore from the mine at Dannemora was unusually pure, and the smiths knew a method from Wallonia, in what is now Belgium. The owner, Louis De Geer, had brought them here in the 1600s.
 
+There is a dark side to it too. Steel from this iron became the machetes that enslaved people had to work with in Jamaica, and De Geer had himself helped to start Sweden’s own slave trade.
+
 In 1719 the Russian navy burnt the whole place down. It was built up again on the same plan: a manor, a pond, and one long straight street. Around 1,300 people lived here then, and fewer than a hundred do today. It looks like a painting. It was not quite one: the workers were paid in housing and grain, and nearly all of them were in debt to the owner.
 
 The last iron was made in 1926. At Österbybruk, to the south, one Walloon forge still works, the only one there is.`,
