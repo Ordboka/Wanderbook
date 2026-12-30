@@ -9,7 +9,7 @@ export const title = 'The paddle steamer whips the cream'
 const LAKE: [number, number] = [0.9, 18.3], LEVEL = 1.12, SIZE = 0.47
 
 export default defineFinale({
-  text: 'What do you order on board the old paddle steamer Skibladner? Salmon, and strawberries. The dining saloon on Lake Mjøsa has kept up that tradition for nearly 170 years. The cream is usually whipped in the kitchen.',
+  text: 'What do you order on board the old paddle steamer Skibladner? Salmon, and strawberries. The dining saloon on Lake Mjøsa has kept up that tradition for well over a hundred years. The cream is usually whipped in the kitchen.',
   source: 'https://www.skibladner.no/',
 
   // Two farmers tip their cream into the lake, and the paddle wheels do what a whisk does. Then come the strawberries, and one of them goes down the funnel.

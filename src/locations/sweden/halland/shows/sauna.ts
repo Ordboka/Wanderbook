@@ -10,7 +10,7 @@ import { clear, leap, name, stand, walk } from '../stage'
 export const title = 'Hot people, thin ice'
 
 export default defineFinale({
-  text: 'The cold bath house in Varberg stands on 383 wooden poles that go down into the sea bed. Salt water, wind and shipworm have been nibbling at it since 1903. Some of the poles were changed in 2010, and about 80 more are waiting for their turn.',
+  text: 'The cold bath house in Varberg stands on 383 wooden poles that go down into the sea bed. Salt water, wind and shipworm have been nibbling at it since 1903. Some of the poles had to be changed in 2010, and they will not have been the last.',
   source: 'https://www.svt.se/nyheter/lokalt/halland/da-stanger-varbergs-kallbadhus-for-renovering',
 
   // Winter. Seven people come out of the sauna so hot that they melt the name into the ice. They come out of the water with the ice still round their middles, and one of them does not fit through the door.
