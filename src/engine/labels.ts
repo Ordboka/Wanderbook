@@ -1,15 +1,15 @@
 // Where the labels on the map go: by their doors, out of each other's way, and clear of whatever covers the map.
 export type Box = [left: number, top: number, right: number, bottom: number]
-/** A door: a ring that stays on the place, and a name `w` wide next to it. Or the marker of a sight. `side` is where the name sat last time.
+/** A door: a ring that stays on the place, and a name `w` wide and `h` high next to it. Or the marker of a sight. `side` is where the name sat last time.
  *  A neighbour has no ring, only a sign: `spots` is where it can hang, and `side` says at which one. Null is off the screen. */
-export interface Spot { x: number; y: number; w: number; side: number; sight?: boolean; spots?: ([x: number, y: number] | null)[] }
+export interface Spot { x: number; y: number; w: number; h?: number; side: number; sight?: boolean; spots?: ([x: number, y: number] | null)[] }
 
 /** Half the size of a ring and of a sight's marker. */
 const RING = 10, SIGHT = 14
-/** Half the height of a name. */
+/** Half the height of a name that does not say how high it is. */
 const HALF = 13
 /** Where the middle of a name may sit, seen from the middle of its ring: above, right, left, below. style.css does the same with `data-side`. */
-const SIDES = [(_: number) => [0, -RING - HALF - 1], (w: number) => [RING + w / 2 + 1, 0], (w: number) => [-RING - w / 2 - 1, 0], (_: number) => [0, RING + HALF + 1]]
+const SIDES = [(_: number, half: number) => [0, -RING - half - 1], (w: number) => [RING + w / 2 + 1, 0], (w: number) => [-RING - w / 2 - 1, 0], (_: number, half: number) => [0, RING + half + 1]]
 /** A name that fits nowhere is left out. The ring stays, and shows the name when pointed at. */
 export const DOT = -1
 
@@ -54,10 +54,10 @@ export function arrange(spots: Spot[], panels: Box[], width: number): number[] {
       const at = own[side], half = spots[i].w / 2
       return at && at[0] > half && at[0] < width - half ? [at[0] - half - room, at[1] - HALF - room, at[0] + half + room, at[1] + HALF + room] : null
     }
-    const mark = marks[i], { x, w } = spots[i]
+    const mark = marks[i], { x, w } = spots[i], tall = spots[i].h ? spots[i].h / 2 : HALF
     if (!mark || side === DOT) return null
-    const [dx, dy] = SIDES[side](w), cx = (mark[0] + mark[2]) / 2 + dx, cy = (mark[1] + mark[3]) / 2 + dy
-    const box: Box = [cx - w / 2 - room, cy - HALF - room, cx + w / 2 + room, cy + HALF + room]
+    const [dx, dy] = SIDES[side](w, tall), cx = (mark[0] + mark[2]) / 2 + dx, cy = (mark[1] + mark[3]) / 2 + dy
+    const box: Box = [cx - w / 2 - room, cy - tall - room, cx + w / 2 + room, cy + tall + room]
     return x > 0 && x < width && (box[0] < 0 || box[2] > width) ? null : box
   }
   const names: (Box | null)[] = spots.map((s, i) => (s.sight ? null : place(i, s.side, 0)))
