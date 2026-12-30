@@ -37,6 +37,8 @@ canvas[data-held='turn'] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://
 .tag.armed[data-side='-1']:not(:hover, :focus-visible) { & .ring, & span { display: none; } }
 .tag.armed[data-side='-1'] b { opacity: 1; pointer-events: auto; }
 .tag.armed[data-side='-1']:not(:hover, :focus-visible) b { bottom: -3px; padding: 0 3px; & img { margin: 0; } }
+/* A country needs no ring: its sign lies right on it. */
+.tag.flat { & .ring { display: none; } &[data-side='0'] b { bottom: 0; } &[data-side='1'] b { left: 50%; bottom: 12px; transform: translateX(-50%); } &[data-side='2'] b { left: 50%; right: auto; bottom: -12px; transform: translateX(-50%); } }
 .tag::before { content: ''; position: absolute; inset: -5px; }
 .tag:hover, .tag:focus-visible { z-index: 300000 !important; }
 .tag:hover b, .tag:focus-visible b { background: #1a62d6; }
@@ -575,7 +577,7 @@ body:not([data-signs='road']) {
 /* A continent has room for fifty countries only if their signs are small. The capitals of all of them are equally high. */
 body[data-signs='europe'] {
   & .tag:not(.own) b { height: 20px; gap: 4px; padding: 0 6px; font-size: 12.5px; border-width: 1px; }
-  & .tag:not(.own):is([data-side='1'], [data-side='2'], [data-side='-1']) b { bottom: 0; }
+  & .tag:not(.own)[data-side='-1'] b { bottom: 0; }
   & .tag[data-country='sweden'] b { font-size: 10.5px; }
   & .tag[data-country='lithuania'] b { font-size: 15px; box-shadow: 0 0 0 1px #fff, 0 2px 7px #1b2a4460; }
   & .tag:not(.own) img { height: 12px; margin-left: -2px; }

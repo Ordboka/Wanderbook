@@ -124,7 +124,7 @@ For a region where the mountains and fjords are the point, bake them instead of 
 
 ### A country
 
-`npm run new sweden "Sweden"` makes one on the map of Europe: `within: 'europe'` puts it there, and `coords` says where its `landmark.ts` stands. In `europe/scene.ts` its pale ground then has to make way for real ground in full colour, as Norway's does (`npm run terrain` bakes it). The country also gets a `flag.svg` for its sign. Without anything else the sign is a plain label in the colours of the continent; give it the look of the country's own road signs in `ui/style.css` (`[data-country='sweden']` shows how): the sign where a town begins for its places, the direction sign for the way next door, and the lettering of the real ones if there is a font for it that may be used (`ui/fonts.css`). The names on the ground come from `npm run world`, which finds the biggest size that fits.
+`npm run new sweden "Sweden"` makes one on the map of Europe: `within: 'europe'` puts it there, and `coords` says where its sign lies: in the middle of the country, or where it is widest. A country has no `landmark.ts`. In `europe/scene.ts` its pale ground then has to make way for real ground in full colour, as Norway's does (`npm run terrain` bakes it). The country also gets a `flag.svg` for its sign. Without anything else the sign is a plain label in the colours of the continent; give it the look of the country's own road signs in `ui/style.css` (`[data-country='sweden']` shows how): the sign where a town begins for its places, the direction sign for the way next door, and the lettering of the real ones if there is a font for it that may be used (`ui/fonts.css`). The names on the ground come from `npm run world`, which finds the biggest size that fits.
 
 A country brings its own things, and does not borrow Norway's because they are there:
 - **The sign for a sight** in `ui/style.css` (`--sight` is its colour, `--seen` the paler one after a visit). If the real signs show a drawing of the sight, as in Lithuania, each sight has one as `sign` in `location.ts`.
@@ -164,7 +164,7 @@ Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `n
 
 ## landmark.ts
 
-One mini model, about 1 unit wide, that people tap on the parent's map to enter.
+One mini model, about 1 unit wide, that people tap on the parent's map to enter. Countries have none: on the map of the continent you tap the country itself.
 
 ## design.ts
 

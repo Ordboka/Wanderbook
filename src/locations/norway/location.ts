@@ -6,7 +6,7 @@ export default defineLocation({
   within: 'europe',
   code: 'NO',
   tagline: 'Long, steep and mostly outdoors. Pick a county, or poke at the scenery.',
-  coords: [64.5, 14],
+  coords: [62, 9],
   secrets: {
     ship: {
       name: 'The coastal express',

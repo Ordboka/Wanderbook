@@ -186,7 +186,9 @@ export class Stage {
       }
       el.onclick = () => this.on.door(d.path)
       this.labels.append(el)
-      return { el, at: d.group.position.clone().add(new T.Vector3(0, d.top + 0.25, 0)), w: 0, side: 0 }
+      const flat = d.info.kind === 'country'
+      el.classList.toggle('flat', flat)
+      return { el, at: d.group.position.clone().add(new T.Vector3(0, flat ? 0 : d.top + 0.25, 0)), w: 0, side: 0, flat }
     })
     for (const s of world.sights) {
       const el = document.createElement('button')
@@ -725,7 +727,7 @@ export class Stage {
       return { x: ((spotV.x + 1) / 2) * w, y: ((1 - spotV.y) / 2) * h, z: spotV.z }
     }
     const spots = this.tags.map(({ at, on, spots, side }) => onScreen(spots?.[side] ?? at, on))
-    const spot = (tag: Tag, i: number) => ({ x: spots[i].x, y: spots[i].y, w: tag.w, h: tag.h, side: tag.side, sight: !!tag.sight, spots: tag.spots?.map((at): [number, number] | null => { const { x, y, z } = onScreen(at); return z < 1 && y > 16 && y < h - 16 ? [x, y] : null }) })
+    const spot = (tag: Tag, i: number) => ({ x: spots[i].x, y: spots[i].y, w: tag.w, h: tag.h, side: tag.side, sight: !!tag.sight, flat: tag.flat, spots: tag.spots?.map((at): [number, number] | null => { const { x, y, z } = onScreen(at); return z < 1 && y > 16 && y < h - 16 ? [x, y] : null }) })
     if (this.ticks++ % 8 === 0) {
       this.panels = this.on.panels()
       for (const tag of this.tags) if (!tag.w) { const sign = tag.el.querySelector('b'); tag.el.dataset.side = '0'; tag.w = (sign ?? tag.el).offsetWidth; if (sign && !tag.el.classList.contains('own')) tag.h = sign.offsetHeight } // the whole sign, not only its shield
@@ -752,7 +754,7 @@ export class Stage {
   }
 }
 interface View extends Angle { dist: number; target: T.Vector3 }
-interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; /** A place next door, and where its sign can hang. */ next?: string; spots?: T.Vector3[]; w: number; /** Only of the names on a map: a continent has a drawing instead. */ h?: number; side: number }
+interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; /** A place next door, and where its sign can hang. */ next?: string; spots?: T.Vector3[]; w: number; /** Only of the names on a map: a continent has a drawing instead. */ h?: number; side: number; /** The sign lies right on its place. */ flat?: boolean }
 /** Close-ups stand at least this much further back than `focus` says, so that you see where you are. */
 const ROOMY = 1.1
 function aim(v: T.Vector3, { look }: Show, target: T.Object3D) {

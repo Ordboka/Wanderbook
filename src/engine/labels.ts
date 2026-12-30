@@ -2,7 +2,7 @@
 export type Box = [left: number, top: number, right: number, bottom: number]
 /** A door: a ring that stays on the place, and a name `w` wide and `h` high next to it. Or the marker of a sight. `side` is where the name sat last time.
  *  A neighbour has no ring, only a sign: `spots` is where it can hang, and `side` says at which one. Null is off the screen. */
-export interface Spot { x: number; y: number; w: number; h?: number; side: number; sight?: boolean; spots?: ([x: number, y: number] | null)[] }
+export interface Spot { x: number; y: number; w: number; h?: number; side: number; sight?: boolean; /** A country: the sign lies right on it, without a ring. */ flat?: boolean; spots?: ([x: number, y: number] | null)[] }
 
 /** Half the size of a ring and of a sight's marker. */
 const RING = 10, SIGHT = 14
@@ -10,6 +10,8 @@ const RING = 10, SIGHT = 14
 const HALF = 13
 /** Where the middle of a name may sit, seen from the middle of its ring: above, right, left, below. style.css does the same with `data-side`. */
 const SIDES = [(_: number, half: number) => [0, -RING - half - 1], (w: number) => [RING + w / 2 + 1, 0], (w: number) => [-RING - w / 2 - 1, 0], (_: number, half: number) => [0, RING + half + 1]]
+/** A sign without a ring: right on its place, or half its height up or down, so that it is still on it. */
+const FLAT = [() => [0, 0], (_: number, half: number) => [0, -half - 2], (_: number, half: number) => [0, half + 2]] as typeof SIDES
 /** A name that fits nowhere is left out. The ring stays, and shows the name when pointed at. */
 export const DOT = -1
 
@@ -27,8 +29,8 @@ function beside([l, t, r, b]: Box, x: number, y: number): [number, number] | nul
 }
 
 /** How far the middle of the bottom of a ring or marker is from its spot. Null for one that has to hide behind a panel. */
-export function offset({ x, y, sight }: Spot, panels: Box[]): [number, number] | null {
-  const low = sight ? 0 : 5, middle = sight ? SIGHT : RING
+export function offset({ x, y, sight, flat }: Spot, panels: Box[]): [number, number] | null {
+  const low = sight ? 0 : flat ? RING : 5, middle = sight ? SIGHT : RING
   let dx = 0, dy = low
   for (const panel of panels) {
     const out = beside(panel, x + dx, y + dy - middle)
@@ -56,7 +58,7 @@ export function arrange(spots: Spot[], panels: Box[], width: number): number[] {
     }
     const mark = marks[i], { x, w } = spots[i], tall = spots[i].h ? spots[i].h / 2 : HALF
     if (!mark || side === DOT) return null
-    const [dx, dy] = SIDES[side](w, tall), cx = (mark[0] + mark[2]) / 2 + dx, cy = (mark[1] + mark[3]) / 2 + dy
+    const [dx, dy] = (spots[i].flat ? FLAT : SIDES)[side](w, tall), cx = (mark[0] + mark[2]) / 2 + dx, cy = (mark[1] + mark[3]) / 2 + dy
     const box: Box = [cx - w / 2 - room, cy - tall - room, cx + w / 2 + room, cy + tall + room]
     return x > 0 && x < width && (box[0] < 0 || box[2] > width) ? null : box
   }
@@ -70,7 +72,7 @@ export function arrange(spots: Spot[], panels: Box[], width: number): number[] {
   return spots.map((s, i) => {
     if (s.sight) return 0
     if (settled && s.side !== DOT) return s.side
-    for (const side of [s.side, ...(s.spots ?? SIDES).keys()]) {
+    for (const side of [s.side, ...(s.spots ?? (s.flat ? FLAT : SIDES)).keys()]) {
       const box = place(i, side, side === s.side ? 0 : 3)
       if (box && clear(i, box)) { names[i] = box; return side }
     }

@@ -195,9 +195,10 @@ export class World {
     group.userData.live = true
     group.userData.door = path
     this.root.add(group)
+    // A country is its own landmark: its sign lies right on it.
     if (landmark) landmark(this.kit, group)
-    else { this.kit.rod(group, '#fff6e0', [0, 0, 0], [0, 0.7, 0], 0.04); this.kit.ball(group, '#e4553d', 0.2, 0, 0.8, 0) }
-    const top = new T.Box3().setFromObject(group).max.y - at.y
+    else if (info.kind !== 'country') { this.kit.rod(group, '#fff6e0', [0, 0, 0], [0, 0.7, 0], 0.04); this.kit.ball(group, '#e4553d', 0.2, 0, 0.8, 0) }
+    const top = group.children.length ? new T.Box3().setFromObject(group).max.y - at.y : 0
     this.doors.push({ path, info, group, top })
   }
 
