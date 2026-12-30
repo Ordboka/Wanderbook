@@ -2,6 +2,7 @@
 // Knows nothing about the screen, so the tests can build every place without a browser.
 import * as T from 'three'
 import type { LocationInfo, SceneDef, SightInfo } from '@/core/types'
+import { Awake } from './awake'
 import { bake } from './bake'
 import { readBeyond, type Ground, type NextDoor } from './beyond'
 import { makeKit, type Kit } from './kit'
@@ -47,7 +48,7 @@ export function walkAt(walk: NonNullable<Show['walk']>, t: number, cut = false):
 /** Whole turns to forget when the camera goes home from `turn` degrees away. Up to three quarters round it goes back the way it came, because that way is known to be clear. After that, home is just ahead. */
 export const wholeTurns = (turn: number) => Math.trunc((turn + Math.sign(turn) * 90) / 360) * 360
 export interface Running { id: string; show: Show; target: T.Object3D; t: number; cue: number; quiet?: boolean }
-export interface Door { path: string; info: LocationInfo; group: T.Group; top: number }
+export interface Door { path: string; info: LocationInfo; group: T.Group; top: number; /** Of a place with a model here, not of a country or a continent. */ awake?: Awake }
 
 export interface Sight { id: string; info: SightInfo; at: T.Vector3; size: [w: number, d: number]; on?: T.Object3D }
 
@@ -165,7 +166,7 @@ export class World {
       pages: new Map(children.map((c) => [c.path.slice(c.path.lastIndexOf('/') + 1), c.info.coords])),
     })
     if (out) ground = surroundings(this.kit, this.root, out, def.north)
-    for (const child of children) this.door(child, !!def.globe)
+    for (const child of children) this.door(child, !!def.globe, def.view?.yaw)
     for (const { show } of [...this.shows.values(), ...this.acts.values()]) show.play(0, 0)
     for (const [id, sight] of Object.entries(info.sights ?? {})) {
       if (this.sights.some((s) => s.id === id)) continue
@@ -186,7 +187,7 @@ export class World {
     this.kit.setNight(0)
   }
 
-  private door({ path, info, landmark }: Child, round: boolean) {
+  private door({ path, info, landmark }: Child, round: boolean, yaw?: number) {
     const at = info.coords && this.find ? this.find(...info.coords) : info.pin ? new T.Vector3(info.pin[0], info.pin[2] ?? 0, info.pin[1]) : null
     if (!at) throw new Error(`${path} needs a pin (or coords, if its parent map has a locate function)`)
     const group = new T.Group()
@@ -199,7 +200,7 @@ export class World {
     if (landmark) landmark(this.kit, group)
     else if (info.kind !== 'country') { this.kit.rod(group, '#fff6e0', [0, 0, 0], [0, 0.7, 0], 0.04); this.kit.ball(group, '#e4553d', 0.2, 0, 0.8, 0) }
     const top = group.children.length ? new T.Box3().setFromObject(group).max.y - at.y : 0
-    this.doors.push({ path, info, group, top })
+    this.doors.push({ path, info, group, top, awake: info.kind === 'city' || info.kind === 'area' ? new Awake(this.kit, group, yaw) : undefined })
   }
 
   /** Starts a sight's act. Returns nothing if it has none, or is already at it. */
@@ -258,6 +259,7 @@ export class World {
     this.time += dt
     this.party?.update(real)
     this.kit.setNight(this.night)
+    for (const { awake } of this.doors) awake?.update(this.night, this.time, dt)
     for (const f of this.frames) f(this.time, dt)
     for (const [id, { show }] of [...this.shows, ...this.acts]) if (show.idle && !this.running.some((r) => r.id === id)) show.idle(this.time, dt)
     for (const r of [...this.running]) {

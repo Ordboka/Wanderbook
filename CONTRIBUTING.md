@@ -166,6 +166,8 @@ Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `n
 
 One mini model, about 1 unit wide, that people tap on the parent's map to enter. Countries have none: on the map of the continent you tap the country itself.
 
+When everything in a place is found, its model wakes up (`engine/awake.ts`): a flag goes up beside it by day, and at night its windows and a few lanterns are lit. Until then `kit.window`, `kit.glow()` and `kit.halo` in a landmark stay dark. You do not have to do anything for it, but do not put the country's own flag on a model: on the map that means finished. `npm run look -- norway .cache/norway.png home,found home,night,found` shows it.
+
 ## design.ts
 
 What the place writes on: the pattern along the top of its cards and its pages in the Wanderbook (and on the bookmarks in them), the colours, the font of the titles, and what the buttons are made of. It counts for the places inside it too, so a place only needs one when it has an idea of its own. For the same reason a county's design is about the whole county: what one town is known for goes in the folder of that town. A country without any has that of its continent (marble and coins for Europe), and a continent without any that of the globe. The stamp and the postmark are the same everywhere.

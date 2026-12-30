@@ -39,6 +39,7 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
     return { part: share(progress, places.get(path)!), long: `${sights.found} of ${sights.total} sights, ${secrets.found} of ${secrets.total} secrets` }
   },
   arms: (path) => places.get(path)?.arms,
+  flag: (path) => places.get(path.split('/')[0])?.arms,
   sign: (id) => continents[id],
   refused: (message) => hud!.say(message),
   secret({ id }) {

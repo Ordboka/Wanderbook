@@ -10,6 +10,7 @@
 //   yaw=30,pitch=40,dist=12   your own camera, in degrees. x= y= z= is what it looks at
 //   night                     after dark
 //   names                     writes the ids of sights, secrets and [places] on the picture
+//   found                     every place on this map is finished: flags by day, light by night. found=oslo+troms for only those
 //   t=20                      after 20 seconds of everyday life (traffic!)
 //   play=saw@2.5              a show at 2.5 seconds, with its own camera. @40% works too, and play=finale@8 is the celebration
 //   play=saw@2.5,free,dist=6  the same, with your own camera
@@ -59,7 +60,9 @@ await withPlace(place, { width: W, height: H }, async (page) => {
       for (const k of ['yaw', 'pitch', 'dist']) if (k in v) cam[k] = v[k]
       if ('x' in v || 'z' in v) cam.target.set(v.x ?? 0, v.y ?? 0, v.z ?? 0)
       const put = () => { s.goal = { ...cam, target: cam.target.clone() }; s.eye = { ...cam, target: cam.target.clone() } }
-      if (!big) { put(); film.pass(v.t || 0.1) }
+      const done = v.found && (v.found === true || String(v.found).split('+'))
+      for (const d of w.doors) d.awake?.set(done === true || !!done && done.includes(d.path.split('/').pop()), s.on.flag(d.path))
+      if (!big) { put(); film.pass(v.t || (done ? 3 : 0.1)) }
       if (id && !big) {
         const it = w.shows.get(id) ?? w.acts.get(id)
         if (!it) return `No show called ${id}`

@@ -36,6 +36,8 @@ export interface StageEvents {
   score(path: string): { part: number; long: string }
   /** The coat of arms or the flag on a door's sign, if the place has one. */
   arms(path: string): string | undefined
+  /** The flag of the country a place is in. */
+  flag(path: string): string | undefined
   /** A sign with a shape of its own, as SVG. The continents have one. */
   sign(id: string): string | undefined
 }
@@ -225,6 +227,7 @@ export class Stage {
       ring.style.setProperty('--part', String(part))
       ring.classList.toggle('complete', part === 1)
       el.title = long
+      d.awake?.set(part === 1, this.on.flag(d.path))
     })
     for (const { el, next } of this.tags) if (next) el.title = this.on.score(next).long
     for (const { el, sight } of this.tags) if (sight) el.classList.toggle('read', this.on.read(sight))

@@ -24,6 +24,13 @@ export interface Land {
   isle?: { parent: T.Object3D; r: number; x: number; z: number; squeeze: number; turn: number; sea: boolean; top: unknown }
 }
 
+/** Lights a material from `kit.glow`: 0 is off, 1 is as bright as it gets. */
+export function shine(m: T.MeshStandardMaterial, k: number) {
+  const { day, night, strength } = m.userData as { day: T.Color; night: T.Color; strength: number }
+  m.emissiveIntensity = k * strength
+  m.color.lerpColors(day, night, k)
+}
+
 /** Things that every kit shares and the stage keeps up to date. */
 export const clock = { time: { value: 0 }, night: { value: 0 } }
 
@@ -429,11 +436,7 @@ export function makeKit() {
     spruce, tree, forest, person, house, block, lamp, flag, boat, car, gull, cloud, colored,
     /** The stage calls this; scenes never need to. */
     setNight(k: number) {
-      for (const m of glows.values()) {
-        const { day, night, strength } = m.userData as { day: T.Color; night: T.Color; strength: number }
-        m.emissiveIntensity = k * strength
-        m.color.lerpColors(day, night, k)
-      }
+      for (const m of glows.values()) shine(m, k)
       for (const h of halos) if (!h.always) { h.m.opacity = h.strength * k; h.m.visible = k > 0.02 }
     },
     lerp,
