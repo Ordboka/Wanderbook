@@ -32,14 +32,14 @@ export default defineFinale({
     const him = man(kit, root, '#e8e0cc', { trousers: '#4a5560', hat: '#3a4a5c' }, 0.42), boat = kit.live(root), hull = kit.boat(boat, 0, 0, { color: '#8f4f35', len: 0.95, cabin: '' }); kit.box(hull, '#c9a36c', 0.62, 0.02, 0.27, -0.12, 0.09, 0); kit.box(hull, '#6a3b28', 0.05, 0.035, 0.3, 0.12, 0.1, 0); const rower = man(kit, boat, '#1f3f78', { hat: '#1c1f2a', trousers: '#f2ead6' }, 0.42), oars = [-1, 1].map((q) => { const o = kit.live(boat, 0.14, 0.15, q * 0.15); kit.rod(o, '#d9b98a', [0, 0.03, -q * 0.1], [0, -0.08, q * 0.42], 0.012); kit.box(o, '#d9b98a', 0.05, 0.012, 0.13, 0, -0.1, q * 0.44); return o })
 
     // ---------- the rope: out of the west door, round the islands, and then letters ----------
-    const DOOR = V(s.x - 1.02, FL + 0.09, HZ), lead = new T.CatmullRomCurve3([DOOR, V(s.x - 1.4, 0.13, HZ), V(5.6, 0.03, 4.45), V(6.0, 0.02, 5.3), V(6.2, 0.02, 6.4), V(5.2, 0.02, 7.05), V(4.5, 0.02, 6.95), V(3.5, 0.02, 7.45), V(2.2, 0.02, 7.7), V(-1.5, 0.02, 7.85), V(-5.2, 0.02, 7.75), V(-6.5, 0.02, 8.3), V(-6.4, 0.02, 9.6), V(-6.1, 0.02, 10.6), name.put(name.strokes[0].at(0).x, name.strokes[0].at(0).y)], false, 'centripetal'), L0 = lead.getLength(), LONG = L0 + line.long * K
+    const DOOR = V(s.x - 1.02, FL + 0.09, HZ), lead = new T.CatmullRomCurve3([DOOR, V(s.x - 1.4, 0.13, HZ), V(5.6, 0.03, 4.45), V(6.0, 0.02, 5.3), V(6.2, 0.02, 6.4), V(5.0, 0.02, 6.75), V(3.06, 0.02, 6.2), V(-0.2, 0.02, 6.02), V(-3.26, 0.02, 5.47), V(-5, 0.02, 5.5), V(-6.4, 0.02, 5.4), V(-7.3, 0.02, 6.2), V(-7.5, 0.02, 7.2), V(-7.75, 0.02, 8.2), V(-7.1, 0.02, 9.6), V(-6.2, 0.02, 10.9), name.put(name.strokes[0].at(0).x, name.strokes[0].at(0).y)], false, 'centripetal'), L0 = lead.getLength(), LONG = L0 + line.long * K
     const R = 0.1, STEP = 0.2, PIECE = strand(STEP, R), bits: { p: T.Vector3; w: T.Vector3; at: number; k: number }[] = [], n0 = Math.round(L0 / STEP)
     for (let i = 0; i < n0; i++) { const k = (i + 0.5) / n0; bits.push({ p: lead.getPointAt(k), w: lead.getTangentAt(k), at: k * L0, k: 0 }) }
     for (const d of along(name.strokes, line.starts, STEP / K)) bits.push({ p: name.put(d.x, d.y), w: heading(name.put, { x: Math.cos(d.turn), y: Math.sin(d.turn) }), at: L0 + d.at * K, k: 1 })
     const INNER = Math.ceil(1.95 / STEP), TOW = 26, rope = crowd(root, PIECE, bits.length + INNER + TOW + 8); rope.mesh.castShadow = true
     const spot = (d: number, out = V()) => { if (d < L0) return lead.getPointAt(Math.max(0, d / L0), out); line.at((d - L0) / K, out); return name.put(out.x, out.y, 0, out) }
     // Quick around the islands, calmer in the letters.
-    const far = (t: number) => (t < GO ? 0 : t < GO + 1.7 ? L0 * 0.98 * ((k) => k * k * (1.6 - 0.6 * k))(part(t, GO, GO + 1.7)) : lerp(L0 * 0.98, LONG, pace(t, GO + 1.7, DONE, 0.05)))
+    const far = (t: number) => (t < GO ? 0 : t < GO + 2.3 ? L0 * 0.98 * ((k) => k * k * (1.6 - 0.6 * k))(part(t, GO, GO + 2.3)) : lerp(L0 * 0.98, LONG, pace(t, GO + 2.3, DONE, 0.05)))
 
     // ---------- the ship that has waited for it ----------
     const { g: ship, sails } = warship(kit, kit.live(root), 1.9, true, -1), hold2 = ship.parent!, BERTH = V(10.35, -0.02, 8.7), GONE = V(12.7, -0.02, 7.5), sailor = man(kit, hold2, '#1f3f78', { hat: '#1c1f2a', trousers: '#f2ead6' }, 0.5)
@@ -47,7 +47,7 @@ export default defineFinale({
     /** How far everything that hangs on the rope has been pulled, seconds after it went tight. */
     const pulled = (t: number, late: number) => ramp(t, TAUT + late, TAUT + late + 0.35) * 0.35 + 0.65 * ramp(t, TAUT + late, END + 0.6)
     const AFLOAT = V(7.2, -0.045, 5.35), house = (t: number, out = V()) => { const k = ramp(t, JERK, JERK + 1.5); out.lerpVectors(home0, AFLOAT, k); out.y += 0.12 * hop(t, JERK + 0.15, JERK + 0.75) + (k > 0.9 ? 0.014 * Math.sin(t * 2.6) : 0); return out }, home0 = V(s.x, s.y, HZ)
-    const wide: [number, number, number] = [2.6, 0, 8.7], STEPS = 0.19
+    const wide: [number, number, number] = [2.6, 0, 7.7], STEPS = 0.19
     return {
       seconds: END,
       cues: [
@@ -56,10 +56,10 @@ export default defineFinale({
         ...beat(GO + 0.1, 0.5, 16, (i) => { sound.hiss({ from: 420, to: 950, dur: 0.3, vol: 0.07 }); sound.tune(['62:1 69:1', '65:1 69:1', '60:1 67:1', '65:1 72:1'][Math.floor(i / 2) % 4], { bpm: 240, voice: 'wood', vol: 0.1 }); sound.note([38, 38, 41, 41, 36, 36, 43, 45][i % 8], { voice: 'organ', dur: 0.45, vol: 0.05 }) }),
         [DONE + 0.25, () => { sound.note(74, { voice: 'bell', vol: 0.14, dur: 0.8 }); sound.note(74, { voice: 'bell', vol: 0.14, dur: 1, delay: 0.22 }) }], ...beat(SAIL, 0.12, 6, (i) => sound.hiss({ from: 400 + i * 60, to: 1300, dur: 0.24, vol: 0.09 })), [SAIL + 0.1, () => sound.tune('62:.5 65:.5 69:.5 74:1.5', { bpm: 190, voice: 'brass', vol: 0.09 })],
         [TAUT, () => { sound.glide(70, 340, { dur: 0.5, vol: 0.14, type: 'triangle' }); sound.note(40, { voice: 'wood', dur: 0.5, vol: 0.25 }) }], [JERK, () => { sound.glide(210, 90, { dur: 0.7, vol: 0.12, type: 'sawtooth' }); sound.note(31, { voice: 'wood', dur: 0.8, vol: 0.35 }) }],
-        [JERK + 0.75, () => { sound.hiss({ from: 1500, to: 160, dur: 1.1, vol: 0.26 }); sound.note(29, { voice: 'wood', dur: 0.7, vol: 0.34 }); for (const x of [-0.8, 0, 0.8]) sparks.burst([7.2 + x, 0.05, 5.1 - x * 0.4], { n: 22, colors: ['#ffffff', '#cfeef0', '#a5dfe0'], up: 1.8, speed: 0.9, size: 0.06 }) }],
+        [JERK + 0.75, () => { sound.hiss({ from: 1500, to: 160, dur: 1.1, vol: 0.26 }); sound.note(29, { voice: 'wood', dur: 0.7, vol: 0.34 }); for (const x of [-0.8, 0, 0.8]) sparks.burst([7.2 + x, 0.05, 5.1 - x * 0.4], { n: 22, colors: ['#ffffff', '#cfeef0', '#a5dfe0'], up: 1.4, speed: 0.7, size: 0.035 }) }],
         [JERK + 1.9, () => sound.tune('62:.5 r:.5 62:.5 65:.5 69:.5 65:.5 67:.5 64:.5 62:2', { bpm: 210, voice: 'wood', vol: 0.14 })], chord(sound, JERK + 3.6, [38, 50, 57, 62, 66], { dur: 1.3, vol: 0.04 }),
       ],
-      shots: [{ at: 0, turn: -6, pitch: 24, near: 0.066, target: [s.x + 0.1, 0.24, HZ] }, { at: 1.5, turn: -10, pitch: 22, near: 0.066, target: [s.x - 0.55, 0.2, HZ + 0.05] }, { at: OFF, turn: -8, pitch: 22, near: 0.072, target: [s.x - 1.5, 0.15, HZ + 0.1] }, ...follow((t) => spot(far(t)), GO + 0.2, GO + 1.7, (t) => ({ turn: -4, pitch: lerp(26, 36, part(t, GO, GO + 1.7)), near: lerp(0.12, 0.24, part(t, GO, GO + 1.7)) })), { at: GO + 3.2, turn: 0, pitch: 46, near: 0.38, target: [-1.5, 0, 9.2] }, { at: 8.4, turn: 0, pitch: 50, near: 0.5, target: [1.6, 0, 9] }, { at: DONE - 0.4, turn: 0, pitch: 46, near: 0.42, target: [3.6, 0, 8.9] }, { at: SAIL + 0.5, turn: 2, pitch: 30, near: 0.24, target: [9.2, 0.5, 8.9] }, { at: TAUT + 0.15, turn: 2, pitch: 32, near: 0.27, target: [8.6, 0.4, 8.6] }, { at: JERK + 0.35, turn: -4, pitch: 26, near: 0.15, target: [7.1, 0.1, 4.6] }, { at: JERK + 1.9, turn: -3, pitch: 28, near: 0.12, target: [7.0, 0.15, 5.3] }, { at: JERK + 3.4, turn: 0, pitch: 50, near: 0.49, target: wide }, { at: END, turn: 0, pitch: 49, near: 0.5, target: wide }],
+      shots: [{ at: 0, turn: -6, pitch: 24, near: 0.066, target: [s.x + 0.1, 0.24, HZ] }, { at: 1.5, turn: -10, pitch: 22, near: 0.066, target: [s.x - 0.55, 0.2, HZ + 0.05] }, { at: OFF, turn: -8, pitch: 22, near: 0.072, target: [s.x - 1.5, 0.15, HZ + 0.1] }, ...follow((t) => spot(far(t)), GO + 0.2, GO + 2.3, (t) => ({ turn: -4, pitch: lerp(26, 36, part(t, GO, GO + 2.3)), near: lerp(0.12, 0.24, part(t, GO, GO + 2.3)) })), { at: GO + 3.5, turn: 0, pitch: 46, near: 0.38, target: [-1.5, 0, 8.3] }, { at: 8.4, turn: 0, pitch: 50, near: 0.5, target: [1.6, 0, 8] }, { at: DONE - 0.4, turn: 0, pitch: 46, near: 0.42, target: [3.6, 0, 8.1] }, { at: SAIL + 0.5, turn: 2, pitch: 30, near: 0.24, target: [9.2, 0.5, 8.9] }, { at: TAUT + 0.15, turn: 2, pitch: 32, near: 0.27, target: [8.6, 0.4, 8.6] }, { at: JERK + 0.35, turn: -4, pitch: 26, near: 0.15, target: [7.1, 0.1, 4.6] }, { at: JERK + 1.9, turn: -3, pitch: 28, near: 0.12, target: [7.0, 0.15, 5.3] }, { at: JERK + 3.4, turn: 0, pitch: 50, near: 0.49, target: wide }, { at: END, turn: 0, pitch: 49, near: 0.5, target: wide }],
       light: () => ({ night: 0 }),
       play(t) {
         const d = far(t), jerk = JERK - TAUT
@@ -83,7 +83,7 @@ export default defineFinale({
         const shift = (late: number, o: T.Vector3) => o.addScaledVector(drag, pulled(t, late)), seen = t < OFF ? 0 : Math.min(d - 0.05, LONG); let n = 0; house(t, a)
         const door = V(-1.02, 0.11, 0).applyMatrix4((home.updateMatrix(), home.matrix))
         for (const e of bits) {
-          if (e.at > seen || (e.at > L0 - 3.6 && !e.k)) { // The last bit before the B is under water, or it looks like another letter.
+          if (e.at > seen || (e.at > L0 - 2.6 && !e.k)) { // The last bit before the B is under water, or it looks like another letter.
             rope.put(n++, e.p, q, 0); continue }
           const late = jerk * (1 - e.at / LONG), wave = Math.exp(-Math.abs(t - TAUT - late) * 9); p.copy(e.p); shift(late, p); p.y += 0.008 * Math.sin(t * 2.4 + p.x * 1.3) + 0.2 * wave * (e.k ? 1 : 0.6); p.z += 0.09 * wave * Math.sin(e.at * 2.2)
           // The beginning of it follows the house out to sea.
