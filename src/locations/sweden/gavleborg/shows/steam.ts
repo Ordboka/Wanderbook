@@ -2,10 +2,10 @@ import * as T from 'three'
 import { TAU, boing, dice, hold, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, chord, crowd, ground as sheetOf } from '@/engine/stagecraft'
+import { V, away, chord, crowd, ground as sheetOf } from '@/engine/stagecraft'
 import { dots } from '@/engine/letters'
 import { ground } from '../ground'
-import { NAME, hand, hush } from '../stage'
+import { NAME, county, hand, hush, over, repaint } from '../stage'
 import { WARM } from '../models'
 
 export const title = 'Out of steam'
@@ -38,32 +38,33 @@ export default defineFinale({
   text: 'The engine Prins August came from England in 1856 and stopped work fifty years later. For its hundredth birthday it was mended, and it is now one of the oldest engines in the world that can still run. The railway museum in Gävle lets it out now and then.',
   source: 'https://sv.wikipedia.org/wiki/Prins_August_(lok)',
 
-  // The oldest engine of the museum steams along the real line into Gävle, and every puff is a letter. It is not young. For the last one it needs help from the driver.
+  // The oldest engine of the museum steams out of Gävle and along the real coast to Hudiksvall, and every puff is a letter. It is not young. For the last one it needs help from the driver.
   show(stage) {
-    const { kit, root, sound, sparks, perform } = stage, land = ground(), way = land.way('bergslag'); hush(stage)
+    const { kit, root, sound, sparks, perform } = stage, land = ground(), way = land.way('kust'); hush(stage); const foot = over()
     const GO = 2.7, DRY = 11.9, PIPE = 13.5, WHOLE = 15.6, END = 19, BIG = 1.12, WIDE = 12.4
-    // The line starts in the forest next door, at the end of `way`, and comes into town.
-    const LONG = way.long, track = (d: number) => { const a = way.at(LONG - d); return V(a.x, a.y + 0.03, a.z) }, FROM = 2.35, TO = LONG - 4.75
-    // Letters of steam above the line, high enough to have the sky behind them.
-    const MIDX = 0.1, high = 3.25, sheet = sheetOf(stage, NAME, { at: [MIDX, high, 9.6], wide: WIDE, lean: 0 }), last = NAME.length - 1
-    // Next door the line is only a stripe on the map. Tonight it needs rails.
-    for (let d = 0; d < TO + 0.7; d += 0.14) { const p = track(d), n = track(d + 0.14), w = n.clone().sub(p).normalize(), tie = kit.box(root, '#5b4a45', 0.05, 0.02, 0.36, p.x, p.y - 0.022, p.z); tie.rotation.y = Math.atan2(-w.z, w.x); for (const s of [-0.13, 0.13]) kit.rod(root, '#9aa3b8', [p.x - w.z * s, p.y - 0.004, p.z + w.x * s], [n.x - w.z * s, n.y - 0.004, n.z + w.x * s], 0.011) }
+    // Out of Gävle and up along the coast, seen from the sea. What comes in from there with snow has the evening off.
+    const track = (d: number) => { const a = way.at(d); return V(a.x, a.y + 0.045, a.z) }, FROM = 2.3, TO = 13.6; for (const o of stage.target('snow').children) if (o.position.x > 1.3) away(root, o)
+    // Letters of steam above the coast, high enough to have the sky behind them.
+    const MIDZ = -1.1, high = 3.7, sheet = sheetOf(stage, NAME, { at: [5.4, high, MIDZ], wide: WIDE, lean: 0, yaw: 90 }), last = NAME.length - 1
+    // The real line, with rails that carry an engine of this size.
+    const line: T.Vector3[] = []; for (let d = 0.1; d < TO + 0.9; d += 0.14) { const p = track(d), n = track(d + 0.14), w = n.clone().sub(p).normalize(), tie = kit.box(root, '#5b4a45', 0.05, 0.02, 0.36, p.x, p.y - 0.022, p.z); line.push(p); tie.rotation.y = Math.atan2(-w.z, w.x); for (const s of [-0.13, 0.13]) kit.rod(root, '#9aa3b8', [p.x - w.z * s, p.y - 0.004, p.z + w.x * s], [n.x - w.z * s, n.y - 0.004, n.z + w.x * s], 0.011) }
+    const c = county(stage), stops = [FROM - 0.4, TO - 0.2].map(track); c.aside(({ x, z }) => (line.some((p) => Math.hypot(p.x - x, p.z - z) < 0.42) || stops.some((p) => x > p.x && x < p.x + 1.6 && Math.abs(z - p.z) < 1.5) ? 0.3 : -1)); const u0 = repaint(stage, c, 'gavleborg steam', {}, {})
     const loco = engine(kit, root), wagon = carriage(kit, root); for (const o of [loco, wagon]) o.scale.setScalar(BIG)
     const crewOf = kit.live(loco, 0, 0.21, 0), driver = hand(kit, crewOf, 6, '#2f3f66'), stoker = hand(kit, crewOf, 3, '#8a4a3a'); driver.scale.setScalar(0.7); stoker.scale.setScalar(0.62)
     const shovel = kit.live(stoker.r, 0.0, -0.17, 0); kit.rod(shovel, '#8a6a4c', [0, 0.1, 0], [0, -0.2, 0], 0.012); kit.box(shovel, '#6d7480', 0.11, 0.12, 0.02, 0, -0.3, 0); const coal = kit.live(shovel, 0, -0.27, 0.03); for (let i = 0; i < 4; i++) kit.ball(coal, '#23232b', 0.032, (i % 2 - 0.5) * 0.05, (i >> 1) * 0.045 - 0.02, 0.01)
     const pipe = kit.live(driver.r, -0.02, -0.19, 0.0); kit.tube(pipe, '#5a3422', [[0, 0, 0.0], [0, -0.05, 0.03], [0, -0.1, 0.02]], 0.014); kit.disk(pipe, '#5a3422', 0.036, 0.06, 0, -0.02, -0.03, 0.034, 10).rotation.x = Math.PI / 2; const ember = kit.ball(pipe, kit.lit('#ff9a3a'), 0.022, 0, -0.02, 0.025); void ember
     // On the platform they have been waiting for a while.
-    const guests = [0, 1, 2, 3].map((i) => { const at = track(TO - 0.2 + i * 0.24), d = hand(kit, root, i + 1, ['#b8433a', '#d99a35', '#4c7d62', '#7d5a93', '#3f6fa3'][i]); d.scale.setScalar(i === 2 ? 0.55 : 0.72); d.position.set(at.x, land.floor(at.x, at.z + 0.55), at.z + 0.55); return d })
+    const guests = [0, 1, 2, 3].map((i) => { const at = track(TO - 0.2 + i * 0.24), d = hand(kit, root, i + 1, ['#b8433a', '#d99a35', '#4c7d62', '#7d5a93', '#3f6fa3'][i]); d.scale.setScalar(i === 2 ? 0.55 : 0.72); d.position.set(at.x + 0.5, foot(at.x + 0.5, at.z), at.z); return d })
 
     // How far it is, and when. It runs well, then not so well, then not at all.
-    const run = (t: number) => FROM + (TO - FROM) * (() => { const k = part(t, GO, DRY); return k < 0.12 ? (k * k) / 0.24 / 0.86 : k < 0.84 ? (k - 0.06) / 0.86 : (0.78 + (k - 0.84) - ((k - 0.84) ** 2) / 0.32) / 0.86 })(), chimney = (t: number) => { const p = track(run(t)); return V(p.x + 0.4 * BIG, p.y + 0.8 * BIG, p.z) }
+    const run = (t: number) => FROM + (TO - FROM) * (() => { const k = part(t, GO, DRY); return k < 0.12 ? (k * k) / 0.24 / 0.86 : k < 0.84 ? (k - 0.06) / 0.86 : (0.78 + (k - 0.84) - ((k - 0.84) ** 2) / 0.32) / 0.86 })(), chimney = (t: number) => { const p = track(run(t)); return V(p.x, p.y + 0.8 * BIG, p.z - 0.4 * BIG) }
     const puffs = dots(sheet.strokes, 0.052).map((d, i) => { const to = sheet.put(d.x, d.y), big = d.letter === last, letterAt = d.letter; return { to, letterAt, i, big, r: 0.115 + 0.045 * dice(i, 2), off: V((dice(i, 3) - 0.5) * 0.07, (dice(i, 4) - 0.5) * 0.07, (dice(i, 5) - 0.5) * 0.14) } })
     // A letter goes up in one breath, and the wind takes it to its place.
     const starts = [...NAME].map((_, k) => { return { at: k === last ? PIPE + 0.35 : GO + 0.25 + k * 1.08, n: puffs.filter((p) => p.letterAt === k).length } }), rank = new Map<number, number>(), born = puffs.map((p) => { const n = rank.get(p.letterAt) ?? 0; rank.set(p.letterAt, n + 1); return starts[p.letterAt].at + (n / starts[p.letterAt].n) * (p.big ? 1.15 : 0.62) })
     const steam = crowd(root, new T.IcosahedronGeometry(1, 2), puffs.length, new T.MeshStandardMaterial({ color: '#ffffff', emissive: '#b9a3b6', emissiveIntensity: 0.42, roughness: 1 })), wisps = crowd(root, new T.IcosahedronGeometry(1, 1), 40, new T.MeshStandardMaterial({ color: '#f4eef4', emissive: '#a08fa8', emissiveIntensity: 0.3, roughness: 1, transparent: true, opacity: 0.75, depthWrite: false })), q = new T.Quaternion(), p = V(), w = V(), mouth = V()
     /** Beats of the engine: one for every quarter turn of the wheels. */
     const chuffs: number[] = []; for (let t = GO, d = 0; t < DRY; t += 0.01) { const x = run(t) - FROM; if (x > d) { chuffs.push(t); d += 0.29 } }
-    const tail = (t: number) => part(t, DRY, DRY + 0.7)
+    const off = (d: number, back: number, up: number): [number, number, number] => { const a = track(d); return [a.x, a.y + up, a.z + back] }
     return {
       seconds: END,
       cues: [
@@ -71,15 +72,15 @@ export default defineFinale({
         ...chuffs.map((t, i): Cue => [t, () => { sound.hiss({ from: i % 4 ? 520 : 760, to: 210, dur: 0.16, vol: i % 4 ? 0.13 : 0.22 }) }]),
         ...starts.slice(0, last).map(({ at }, i): Cue => [at, () => { sound.hiss({ from: 380, to: 1500, dur: 0.7, vol: 0.22 }); for (const n of [[48, 64], [52, 67], [55, 72], [53, 69], [57, 72], [60, 76], [59, 74], [62, 79]][i]) sound.note(n, { voice: 'organ', dur: 0.9, vol: 0.065 }) }]),
         [DRY - 0.5, () => sound.glide(340, 120, { dur: 1.1, vol: 0.07 })], [DRY + 0.3, () => { sound.hiss({ from: 1400, to: 300, dur: 0.5, vol: 0.13 }) }], [DRY + 0.85, () => sound.tune('55:.5 54:1', { bpm: 160, voice: 'brass', vol: 0.06 })], [PIPE - 0.1, () => sound.hiss({ from: 700, to: 1600, dur: 0.4, vol: 0.07 })],
-        [PIPE + 0.35, () => { sound.glide(150, 420, { dur: 1.2, vol: 0.06 }); sound.hiss({ from: 400, to: 1500, dur: 1.4, vol: 0.2 }) }], [WHOLE, () => { perform('staffan', 'bandy'); for (const d of [0, 0.32]) for (const n of [76, 79, 83, 88]) sound.note(n, { voice: 'organ', dur: d ? 0.9 : 0.2, vol: 0.06, delay: d }); sparks.burst(track(TO).add(V(0.1, 0.7, 0)), { n: 16, colors: ['#ffffff'], up: 1.2, speed: 0.5, size: 0.05 }) }], chord(sound, WHOLE + 0.35, [48, 55, 60, 64, 67, 72], { dur: 2.6 }),
+        [PIPE + 0.35, () => { sound.glide(150, 420, { dur: 1.2, vol: 0.06 }); sound.hiss({ from: 400, to: 1500, dur: 1.4, vol: 0.2 }) }], [WHOLE, () => { perform('staffan', 'bandy'); for (const d of [0, 0.32]) for (const n of [76, 79, 83, 88]) sound.note(n, { voice: 'organ', dur: d ? 0.9 : 0.2, vol: 0.06, delay: d }); sparks.burst(track(TO).add(V(0, 0.7, -0.1)), { n: 16, colors: ['#ffffff'], up: 1.2, speed: 0.5, size: 0.05 }) }], chord(sound, WHOLE + 0.35, [48, 55, 60, 64, 67, 72], { dur: 2.6 }),
       ],
       shots: [
-        { at: 0, turn: -14, pitch: 13, near: 0.085, target: [track(FROM).x - 0.35, track(FROM).y + 0.42, track(FROM).z] }, { at: GO - 0.2, turn: -10, pitch: 12, near: 0.095, target: [track(FROM).x - 0.2, track(FROM).y + 0.45, track(FROM).z] }, { at: GO + 1.7, turn: -8, pitch: 8, near: 0.3, target: [-2.6, 1.9, 10] }, { at: 8, turn: -7, pitch: 6, near: 0.38, target: [0, 2.15, 10] }, { at: DRY - 1, turn: -6, pitch: 6, near: 0.39, target: [0.2, 2.2, 10] },
-        { at: DRY + 0.7, turn: 4, pitch: 25, near: 0.082, target: [track(TO).x - 0.3, track(TO).y + 0.42, track(TO).z] }, { at: PIPE - 0.3, turn: 8, pitch: 20, near: 0.047, target: [track(TO).x - 0.36, track(TO).y + 0.55, track(TO).z] }, { at: PIPE + 0.6, turn: 6, pitch: 20, near: 0.05, target: [track(TO).x - 0.36, track(TO).y + 0.62, track(TO).z] }, { at: WHOLE + 0.4, turn: -7, pitch: 6, near: 0.38, target: [0.15, 2.2, 10] }, { at: END, turn: -7, pitch: 6, near: 0.36, target: [0.15, 2.2, 10] },
+        { at: 0, turn: 74, pitch: 17, near: 0.1, target: off(FROM, 0.35, 0.42) }, { at: GO - 0.2, turn: 78, pitch: 15, near: 0.11, target: off(FROM, 0.2, 0.45) }, { at: GO + 1.7, turn: 81, pitch: 11, near: 0.32, target: [6, 2.0, 1.6] }, { at: 8, turn: 82, pitch: 9, near: 0.39, target: [5.6, 2.2, MIDZ + 0.2] }, { at: DRY - 1, turn: 83, pitch: 9, near: 0.4, target: [5.6, 2.25, MIDZ] },
+        { at: DRY + 0.7, turn: 94, pitch: 25, near: 0.09, target: off(TO, 0.3, 0.42) }, { at: PIPE - 0.3, turn: 98, pitch: 20, near: 0.06, target: off(TO, 0.36, 0.55) }, { at: PIPE + 0.6, turn: 96, pitch: 20, near: 0.065, target: off(TO, 0.36, 0.62) }, { at: WHOLE + 0.4, turn: 82, pitch: 9, near: 0.38, target: [5.6, 2.25, MIDZ] }, { at: END, turn: 82, pitch: 9, near: 0.38, target: [5.6, 2.25, MIDZ] },
       ],
       light: (t) => ({ night: 0.62 * hold(t, 0, 0.5, END - 0.7, END), sky: ['#1c2350', '#d9735f'], sun: '#ff9d74', much: hold(t, 0, 0.5, END - 0.7, END) }),
       play(t) {
-        const d = run(t), roll = d - FROM, at = (o: T.Object3D, dist: number) => { p.copy(track(dist)); w.copy(track(dist + 0.12)).sub(track(dist - 0.12)); o.position.copy(p); o.rotation.set(0, Math.atan2(-w.z, w.x), Math.atan2(w.y, Math.hypot(w.x, w.z)), 'YXZ') }
+        u0.now.value = t; u0.there.value = hold(t, 0, 0.3, END - 0.3, END); const d = run(t), roll = d - FROM, at = (o: T.Object3D, dist: number) => { p.copy(track(dist)); w.copy(track(dist + 0.12)).sub(track(dist - 0.12)); o.position.copy(p); o.rotation.set(0, Math.atan2(-w.z, w.x), Math.atan2(w.y, Math.hypot(w.x, w.z)), 'YXZ') }
         at(loco, d); at(wagon, d - 1.68 * BIG); const work = t > GO && t < DRY ? 1 : 0; loco.position.y += 0.006 * Math.sin(roll * 22) * work
         loco.wheels.forEach((o, i) => { const r = [0.09, 0.14, 0.14][i % 3] ?? 0.07; o.rotation.z = -roll / BIG / (i < 6 ? r : 0.07) }); wagon.wheels.forEach((o) => (o.rotation.z = -roll / BIG / 0.07))
         loco.rods.forEach((o, i) => { const u = -roll / BIG / 0.14 + i * 1.57; o.position.set(-0.08 + Math.cos(u) * 0.075, 0.145 + Math.sin(u) * 0.075, o.position.z) }); const shiver = 0.012 * boing(t, DRY + 0.3, 30, 5); loco.rotation.z += shiver
@@ -90,18 +91,18 @@ export default defineFinale({
         loco.fire.visible = t < DRY - 0.2 && Math.sin(t * 23) > -0.8
         loco.updateMatrixWorld(true); crewOf.localToWorld(mouth.set(-0.43, 0.32, 0.18)); const inv = root.matrixWorld.clone().invert(); mouth.applyMatrix4(inv)
         // One breath, one letter.
-        puffs.forEach(({ to, r, off, i, big }, k) => {
+        puffs.forEach(({ to, r, off: jit, i, big }, k) => {
           const s = born[k], u = part(t, s, s + (big ? 1.0 : 0.8)); if (u <= 0) return steam.put(k, to, q, 0)
           p.copy(big ? mouth : chimney(s)); const e = 1 - (1 - u) ** 2.2, x = lerp(p.x, to.x, smooth(u) * 0.55 + e * 0.45), y = lerp(p.y, to.y, e), z = lerp(p.z, to.z, e), live = 0.02 * Math.sin(t * 1.7 + i * 0.9)
-          p.set(x + off.x + Math.sin(u * Math.PI) * 0.18 * Math.sin(i), y + off.y + live, z + off.z); steam.put(k, p, q, r * lerp(big ? 0.22 : 0.3, 1, u) * (1 + 0.09 * Math.sin(t * 2.1 + i * 1.3)) * pop(Math.min(1, u * 5 + 0.3)))
+          p.set(x + jit.z, y + jit.y + live, z + jit.x + Math.sin(u * Math.PI) * 0.18 * Math.sin(i)); steam.put(k, p, q, r * lerp(big ? 0.22 : 0.3, 1, u) * (1 + 0.09 * Math.sin(t * 2.1 + i * 1.3)) * pop(Math.min(1, u * 5 + 0.3)))
         }); steam.send()
         // And a little that belongs to no letter.
         for (let i = 0; i < wisps.n; i++) {
           const sad = i > 35, every = 1.15, s = sad ? DRY + 0.25 + (i - 36) * 0.12 : Math.floor((t - (i / 36) * every) / every) * every + (i / 36) * every, age = t - s, u = age / (sad ? 0.9 : every), from = sad ? s : Math.min(s, DRY)
           if (s < 0 || u < 0 || u > 1 || (!sad && s > DRY)) { wisps.put(i, V(0, -5, 0), q, 0); continue }
-          const low = i % 3 === 0 && !sad, c = chimney(from); if (low) c.y -= 0.72 * BIG; p.set(c.x - (sad ? 0 : 0.25) * u + (dice(i, 1) - 0.5) * 0.15 * u, c.y + (low ? 0.05 : sad ? 0.3 : 0.55) * u, c.z + (low ? (i % 2 ? 0.45 : -0.4) * u : 0)); wisps.put(i, p, q, (sad ? 0.05 : 0.035 + 0.07 * u) * Math.sin(Math.min(1, u * 1.1) * Math.PI) * 1.5)
-        } wisps.send(); void tail
-        guests.forEach((g, i) => { const joy = hold(t, WHOLE, WHOLE + 0.2, END - 0.7, END - 0.3); g.rotation.y = lerp(-2.3, 0.3, ramp(t, WHOLE - 0.2, WHOLE + 0.2)); g.r.rotation.x = -2.8 * joy - 0.3; g.r.rotation.z = 0.4 * Math.sin(t * 11 + i) * joy; g.position.y = land.floor(g.position.x, g.position.z) + 0.07 * joy * Math.abs(Math.sin(t * 8 + i)) })
+          const low = i % 3 === 0 && !sad, c = chimney(from); if (low) c.y -= 0.72 * BIG; p.set(c.x + (low ? (i % 2 ? 0.45 : -0.4) * u : 0), c.y + (low ? 0.05 : sad ? 0.3 : 0.55) * u, c.z + (sad ? 0 : 0.25) * u + (dice(i, 1) - 0.5) * 0.15 * u); wisps.put(i, p, q, (sad ? 0.05 : 0.035 + 0.07 * u) * Math.sin(Math.min(1, u * 1.1) * Math.PI) * 1.5)
+        } wisps.send()
+        guests.forEach((g, i) => { const joy = hold(t, WHOLE, WHOLE + 0.2, END - 0.7, END - 0.3); g.rotation.y = Math.PI / 2 + lerp(-2.3, 0.3, ramp(t, WHOLE - 0.2, WHOLE + 0.2)); g.r.rotation.x = -2.8 * joy - 0.3; g.r.rotation.z = 0.4 * Math.sin(t * 11 + i) * joy; g.position.y = foot(g.position.x, g.position.z) + 0.07 * joy * Math.abs(Math.sin(t * 8 + i)) })
       },
     }
   },

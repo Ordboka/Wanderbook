@@ -1,109 +1,80 @@
 import * as T from 'three'
-import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import type { Kit } from '@/engine/kit'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, chord, crowd, mould } from '@/engine/stagecraft'
-import { spell } from '@/engine/letters'
-import { NAME, hand, hush, step, yard } from '../stage'
-import { STRAW, folk } from '../models'
+import { V, band, beat, chord, onLand, pace, pen } from '@/engine/stagecraft'
+import { ground } from '../ground'
+import { NAME, TREE, county, draped, hand, hush, over, reachOf, repaint, step } from '../stage'
 
-export const title = 'The tablecloth has a mistake'
-const LONG = 12.2, DEEP = 2.5, CELL = 0.0325, BLUE = [44, 88, 158], COFFEE = '#4f2a12'
+export const title = 'The linen got away'
+const BLUE = '#2c589e', LINEN = '#fffaf0'
 
-/** Linen with the name in it, thread by thread. The weaver has forgotten something. Comes with where that belongs. */
-function damask(stage: Parameters<typeof spell>[1]) {
-  const name = spell(NAME, stage), size = 10.9 / name.wide, W = Math.round(LONG / CELL), H = Math.round(DEEP / CELL), data = new Uint8Array(W * H * 4), ink = name.strokes.filter((s) => s.long > 0.1).flatMap((s) => Array.from({ length: 90 }, (_, i) => s.at(i / 89)))
-  const near = new Uint8Array(W * H), R = 0.085 * size
-  for (const p of ink) { const x = p.x * size + LONG / 2, y = (p.y - 0.06) * size + DEEP / 2; for (let j = Math.floor((y - R) / CELL); j <= (y + R) / CELL; j++) for (let i = Math.floor((x - R) / CELL); i <= (x + R) / CELL; i++) if (Math.hypot((i + 0.5) * CELL - x, (j + 0.5) * CELL - y) < R) near[j * W + i] = 1 }
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    // A border of small diamonds, and a thread that is a little lighter wherever it goes over another one.
-    const e = Math.min(j, H - 1 - j), f = Math.min(i, W - 1 - i), d = Math.min(e, f), along = e <= f ? i : j, blue = near[j * W + i] || d === 2 || d === 10 || (d > 3 && d < 9 && Math.abs(((along + 4) % 8) - 4) + Math.abs(d - 6) < 2.4), over = (i + j) % 2 ? 1 : 0.93, c = blue ? BLUE : [244, 238, 224]
-    data.set([...c.map((v) => v * (blue ? (over > 0.95 ? 1.12 : 0.92) : over)), 255], (j * W + i) * 4)
-  }
-  const map = new T.DataTexture(data, W, H); map.colorSpace = T.SRGBColorSpace; map.magFilter = T.LinearFilter; map.minFilter = T.LinearMipmapLinearFilter; map.generateMipmaps = true; map.anisotropy = 8; map.needsUpdate = true
-  return { map, dots: name.strokes.filter((s) => s.long < 0.1).map((s) => { const p = s.at(0.5); return { x: p.x * size, z: -(p.y - 0.06 - 0.02) * size } }) }
+/** Everybody's dog, .3 long, looking along +x. */
+function hound(kit: Kit, p: T.Object3D) {
+  const g = kit.live(p), coat = '#e9e2d2', dark = '#4a3a34'; kit.ball(g, coat, 0.12, 0, 0.13, 0, 0.055, 0.055); kit.ball(g, dark, 0.06, -0.04, 0.155, 0, 0.04, 0.05); kit.ball(g, coat, 0.052, 0.13, 0.21, 0); kit.ball(g, coat, 0.035, 0.18, 0.195, 0, 0.024, 0.026); kit.ball(g, '#1f1b22', 0.012, 0.213, 0.2, 0); for (const s of [-1, 1]) { kit.ball(g, dark, 0.03, 0.115, 0.215, s * 0.045, 0.04, 0.014); kit.ball(g, '#1f1b22', 0.008, 0.172, 0.228, s * 0.024) }
+  const legs = [[0.07, 0.035], [0.07, -0.035], [-0.08, 0.035], [-0.08, -0.035]].map(([x, z]) => { const l = kit.live(g, x, 0.11, z); kit.rod(l, coat, [0, 0, 0], [0, -0.11, 0], 0.015); return l }), tail = kit.live(g, -0.11, 0.16, 0); kit.rod(tail, coat, [0, 0, 0], [-0.05, 0.1, 0], 0.013); return Object.assign(g, { legs, tail })
 }
 
 export default defineFinale({
-  text: 'In the 1700s a linen mill at Flor, near Söderhamn, wove damask tablecloths and napkins for most of the royal courts of Europe. Flax made the farmers of Hälsingland rich. The dots over the Ä are not from the mill.',
+  text: 'In the 1700s a linen mill at Flor, near Söderhamn, wove damask tablecloths and napkins for most of the courts of Europe. Flax made the farmers of Hälsingland rich. The dots over the Ä are not from the mill.',
   source: 'https://vaxbolin.se/en/linets-historia-i-halsingland',
 
-  // The longest tablecloth in the province comes off the loom and is rolled out for a party in the snow. Then the weaver sees what is missing. Two guests who have seen nothing put down their coffee.
+  // Summer comes to the county and the flax is in flower. A weaver wants to lay her linen out in the sun, and drops the bolt. It rolls off over the real fields, the railway and the river, and is the name when it is empty. Two dots are missing, but then it is time for coffee.
   show(stage) {
-    const { kit, root, sound, sparks, perform } = stage, TOP = 1.02, C = V(-7, TOP, 5), UP = 0.24; hush(stage); yard(stage, { at: [-7.4, 5.2], wide: 18.6, deep: 8.6, top: TOP, color: '#eef4fb' })
-    const CUT = 2.3, ROLL = 3.2, LAID = 8.2, SEE = 9, PUT = 11, LIFT = 12.4, END = 18, LEFT = C.x - LONG / 2, y = TOP + UP, { map, dots } = damask(stage)
+    const { kit, root, sound, sparks, perform } = stage, land = ground(), soft = draped(over()), foot = over(false); hush(stage, (o) => o.position.y > 1.2)
+    const SPRING = 0.3, DROP = 2.5, WRITE = 3.7, DONE = 10.3, SEE = 11.2, CLOTH = 12.7, SIP = 14.3, END = 18.4, AT: [number, number] = [-0.25, -0.3], WIDE = 10.9
+    const sheet = onLand(stage, NAME, soft, { at: AT, wide: WIDE }), S = sheet.size, put = (x: number, y: number, z = 0, out = V()) => sheet.put(x, y, z, out), strokes = sheet.strokes.filter((s) => s.long > 0.1), dots = sheet.strokes.filter((s) => s.long <= 0.1).map((s) => { const p = s.at(0.5); return put(p.x, p.y + 0.07, 0.02) }), way = pen(strokes, 0.4)
+    const cloth = new T.MeshStandardMaterial({ color: LINEN, roughness: 0.95, side: T.DoubleSide, emissive: '#fff6e0', emissiveIntensity: 0.12 }), edge = new T.MeshStandardMaterial({ color: BLUE, roughness: 0.95, side: T.DoubleSide }), hem = band(root, strokes, way.starts, edge, { half: 0.104, z: 0.022, put }), sheetOf = band(root, strokes, way.starts, cloth, { half: 0.084, z: 0.04, put })
 
-    // ---------- the table ----------
-    for (let i = 0; i < 5; i++) kit.box(root, ['#c99a62', '#d3a56c', '#c08f58'][i % 3], LONG + 0.1, 0.045, DEEP / 5 - 0.015, C.x, y - 0.055, C.z + (i - 2) * (DEEP / 5)); for (let i = 0; i < 10; i++) for (const s of [-1, 1]) kit.box(root, '#a87a48', 0.07, UP - 0.03, 0.07, C.x - LONG / 2 + 0.25 + (i * (LONG - 0.5)) / 9, TOP - 0.02, C.z + s * (DEEP / 2 - 0.16))
-    const N = 240, pos: number[] = [], uv: number[] = [], ix: number[] = []; for (let i = 0; i <= N; i++) { const u = i / N, x = LEFT + u * LONG; for (const [z, h, v] of [[-DEEP / 2 - 0.02, y - 0.12, 1], [-DEEP / 2 - 0.02, y + 0.004, 0.955], [DEEP / 2 + 0.02, y + 0.004, 0.045], [DEEP / 2 + 0.02, y - 0.12, 0]] as const) { pos.push(x, h, C.z + z); uv.push(u, v) } if (i < N) for (let e = 0; e < 3; e++) { const q = i * 4 + e; ix.push(q, q + 1, q + 4, q + 1, q + 5, q + 4) } }
-    const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('uv', new T.Float32BufferAttribute(uv, 2)).setIndex(ix); g.computeVertexNormals()
-    const cloth = new T.Mesh(g, new T.MeshStandardMaterial({ map, roughness: 0.95, side: T.DoubleSide })); cloth.userData.keep = cloth.userData.ghost = true; cloth.receiveShadow = true; cloth.frustumCulled = false; root.add(cloth)
-    const roll = kit.live(root), bale = kit.live(roll), tube = kit.disk(bale, '#efe8d6', 1, DEEP + 0.03, 0, 0, 0, 1, 24); tube.rotation.x = Math.PI / 2; tube.position.z = -DEEP / 2 - 0.015; for (const s of [-1, 1]) for (const r of [0.3, 0.55, 0.8]) { const m = kit.ring(bale, '#c9bfa8', r, 0.03, 0, 0, s * (DEEP / 2 + 0.018)); m.scale.z = 0.1 } for (let i = 0; i < 3; i++) kit.box(bale, '#2c589e', 0.05, 0.02, DEEP + 0.03, 0, 0.985, 0)
-    kit.rod(roll, '#8a6a4c', [0, 0, -DEEP / 2 - 0.42], [0, 0, DEEP / 2 + 0.42], 0.03)
+    // ---------- the way there, and whatever stands in it ----------
+    const farm = land.spot('farm'), YARD = V(farm.x - 0.25, farm.y + 0.03, farm.z + 0.9), first = way.at(0), G0 = put(first.x, first.y), run = new T.CatmullRomCurve3([YARD.clone().add(V(-0.3, 0, 0.12)), V(-1.5, 0, -1.75), V(-3, 0, -1.55), V(G0.x + 0.6, 0, G0.z - 0.35), G0.clone()].map((p) => p.setY(0)))
+    const lane = (x: number) => AT[1] + S * 0.5 + 0.42 + 0.95 * hold(x, 1.7, 2.5, 4.5, 5.2), track = run.getSpacedPoints(50), far = reachOf(strokes, (x, y) => put(x, y)), c = county(stage)
+    c.aside(({ x, z, kind }) => (far(x, z) < (kind === TREE ? 0.34 : 0.56) || track.some((p) => Math.hypot(p.x - x, p.z - z) < 0.3) || dots.some((d) => Math.hypot(d.x - x, d.z - z) < 0.7) || (x > -6 && x < 5.8 && Math.abs(z - lane(x)) < 0.3) || (z > lane(x) && z < lane(x) + 0.75 && Math.abs(x) < 5.8 && kind === TREE) ? 0.5 + 0.12 * Math.abs(x + 0.5) : -1))
+    const f = (v: number) => v.toFixed(2), u = repaint(stage, c, 'gavleborg linen', { spring: { value: 0 } }, { head: 'uniform float spring;', warm: `smoothstep(0.,1.6,spring-distance(w.xz,vec2(${f(farm.x)},${f(farm.z)}))+.5*sin(w.x*1.7+w.z*2.3))` })
 
-    // ---------- the loom ----------
-    const loom = kit.live(root, LEFT - 0.75, TOP, C.z), wood = '#a8713e'; { for (const x of [-0.34, 0.34]) for (const s of [-1, 1]) kit.box(loom, wood, 0.07, x < 0 ? 0.62 : 1.05, 0.07, x, 0, s * 0.62); for (const s of [-1, 1]) { kit.box(loom, wood, 0.78, 0.06, 0.06, 0, 0.1, s * 0.62); kit.box(loom, wood, 0.78, 0.06, 0.06, 0, 0.56, s * 0.62) } kit.rod(loom, '#8a5a30', [0.34, 1.02, -0.66], [0.34, 1.02, 0.66], 0.05); kit.rod(loom, '#8a5a30', [-0.34, 0.5, -0.66], [-0.34, 0.5, 0.66], 0.045)
-      for (let i = 0; i < 34; i++) { const z = -0.5 + (i / 33); kit.rod(loom, i % 2 ? '#f6f0e0' : '#e3dac4', [0.34, 1.02, z], [-0.02, 0.56, z], 0.005) } }
-    const made = kit.live(loom), piece = kit.box(made, '#f4eee0', 0.36, 0.012, 1.02, -0.18, 0.548, 0); void piece; for (const z of [-0.42, 0.42]) kit.box(made, '#2c589e', 0.36, 0.013, 0.03, -0.18, 0.549, z); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(made, '#2c589e', 0.05, 0.013, 0.05, -0.3 + i * 0.08, 0.549, s * 0.24).rotation.y = Math.PI / 4
-    const reed = kit.live(loom, 0.1, 0.95, 0); kit.box(reed, '#7d5230', 0.045, 0.05, 1.16, 0, -0.5, 0); kit.box(reed, '#7d5230', 0.045, 0.04, 1.16, 0, -0.27, 0); for (let i = 0; i < 20; i++) kit.box(reed, '#d9c9a0', 0.01, 0.2, 0.008, 0, -0.47, -0.5 + i / 19); for (const s of [-1, 1]) kit.rod(reed, '#7d5230', [0, -0.3, s * 0.55], [0, 0.05, s * 0.55], 0.014)
-    const shuttle = kit.live(loom, 0, 0.59, 0); kit.ball(shuttle, '#c2703a', 0.04, 0, 0, 0, 0.022, 0.11); kit.box(shuttle, '#2c589e', 0.03, 0.02, 0.09, 0, 0.012, 0)
-    const weaver = hand(kit, root, 1, '#2f7f74'); kit.lathe(weaver, '#33415e', [[0, 0], [0.16, 0], [0.11, 0.17], [0, 0.2]], 0, 0.01, 0, 12); kit.box(weaver, '#f4efe3', 0.11, 0.14, 0.02, 0, 0.06, 0.125); const scissors = kit.live(weaver.r, 0.02, -0.2, 0.02), blades = [-1, 1].map((s) => { const b = kit.live(scissors); kit.rod(b, '#d5dae0', [0, 0, 0], [0, -0.15, 0], 0.01); kit.ring(b, '#c2473c', 0.025, 0.008, s * 0.02, 0.03, 0); return { b, s } })
+    // ---------- the bolt ----------
+    const roll = kit.live(root), bale = kit.live(roll), tube = kit.disk(bale, LINEN, 1, 0.26, 0, 0, 0, 1, 20); tube.rotation.x = Math.PI / 2; tube.position.z = -0.13; for (const s of [-1, 1]) { for (const r of [0.3, 0.55, 0.8]) kit.ring(bale, '#cfc5ae', r, 0.035, 0, 0, s * 0.132).scale.z = 0.1; const m = kit.disk(bale, BLUE, 1.01, 0.02, 0, 0, 0, 1.01, 20); m.rotation.x = Math.PI / 2; m.position.z = s * 0.105 - 0.01 } kit.rod(roll, '#8a6a4c', [0, 0, -0.19], [0, 0, 0.19], 0.022)
+    const lead = (t: number) => way.long * pace(t, WRITE, DONE, 0.1), fat = (d: number) => Math.sqrt(lerp(0.17 ** 2, 0.03 ** 2, d / way.long))
 
-    // ---------- those who carry, and those who are hungry ----------
-    const carriers = [-1, 1].map((s) => ({ s, d: hand(kit, root, s + 3, s < 0 ? '#c96f43' : '#39506e') })), SIDE = 13, kinds = [0, 1, 2, 3].map((k) => crowd(root, mould((q) => { const d = folk(kit, q, k, ['#b8433a', '#3f6fa3', '#d99a35', '#7d5a93'][k]); kit.box(d, '#ffffff', 0.1, 0.1, 0.012, 0, 0.19, 0.1) }), Math.ceil((SIDE * 2) / 4) + 1)); kinds.forEach((k) => (k.mesh.castShadow = true))
-    const seats = Array.from({ length: SIDE * 2 }, (_, i) => { const s = i % 2 ? 1 : -1, x = C.x + (Math.floor(i / 2) - (SIDE - 1) / 2) * 0.92; return { x, s, i } }).filter(({ x, s }) => s > 0 || ![...dots, { x: (dots[0].x + dots[1].x) / 2 - 1.12 }].some((d) => Math.abs(C.x + d.x - x) < 0.4))
-    const DISH = [
-      (q: T.Group) => { kit.disk(q, '#ffffff', 0.13, 0.02); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; kit.ball(q, '#d9903a', 0.045, Math.cos(a) * 0.065, 0.045, Math.sin(a) * 0.065, 0.035) } kit.ball(q, '#d9903a', 0.045, 0, 0.09, 0, 0.035) },
-      (q: T.Group) => { kit.disk(q, '#d9b35a', 0.05, 0.02); kit.rod(q, '#d9b35a', [0, 0, 0], [0, 0.12, 0], 0.014); kit.disk(q, '#fbf6ea', 0.02, 0.13, 0, 0.12, 0); kit.ball(q, kit.lit('#ffd36a'), 0.022, 0, 0.275, 0, 0.034) },
-      (q: T.Group) => { kit.disk(q, '#e9e4da', 0.11, 0.05, 0, 0, 0, 0.14); kit.disk(q, STRAW, 0.12, 0.05, 0, 0.03, 0, 0.1); kit.ball(q, '#b8433a', 0.03, 0, 0.09, 0) },
-    ].map((f) => crowd(root, mould(f), 12))
-
-    // ---------- two cups ----------
-    const pair = dots.map((d, i) => { const at = V(C.x + d.x, y + 0.006, C.z + d.z), who = hand(kit, root, i ? 2 : 6, i ? '#b8433a' : '#4c7d62'), cup = kit.live(root); cup.scale.setScalar(1.12); kit.lathe(cup, '#ffffff', [[0, 0], [0.085, 0], [0.105, 0.04], [0.112, 0.14], [0.1, 0.14], [0.094, 0.04]], 0, 0, 0, 20); kit.disk(cup, '#4a2a16', 0.1, 0.004, 0, 0.115, 0); kit.ring(cup, '#ffffff', 0.04, 0.012, i ? 0.14 : -0.14, 0.075, 0); const b = kit.ring(cup, '#2c589e', 0.112, 0.005, 0, 0.11, 0); b.rotation.x = Math.PI / 2
-      const mark = kit.live(root, at.x, at.y, at.z); kit.disk(mark, '#a8713c', 0.13, 0.002); const r = kit.ring(mark, COFFEE, 0.125, 0.034, 0, 0.002, 0); r.rotation.x = Math.PI / 2; r.scale.z = 0.12; kit.disk(mark, COFFEE, 0.016, 0.003, 0.2, 0, 0.05); kit.disk(mark, COFFEE, 0.011, 0.003, -0.17, 0, 0.12); return { at, who, cup, mark, i } })
-    const A = C.x + (dots[0].x + dots[1].x) / 2, q = new T.Quaternion(), WX = A - 1.12, e = new T.Euler(), p = V(), beats = [0.35, 0.85, 1.35, 1.85]
-    const front = (t: number) => LEFT + LONG * ramp(t, ROLL, LAID)
+    // ---------- she, the children and the dog ----------
+    const weaver = hand(kit, root, 1, '#2f7f74'); kit.lathe(weaver, '#33415e', [[0, 0], [0.16, 0], [0.11, 0.17], [0, 0.2]], 0, 0.01, 0, 12); kit.box(weaver, '#f4efe3', 0.11, 0.14, 0.02, 0, 0.06, 0.125); weaver.scale.setScalar(0.92)
+    const kids = ['#d99a35', '#c2473c'].map((k, i) => { const d = hand(kit, root, i + 3, k); d.scale.setScalar(0.62); return d }), dog = hound(kit, root)
+    // Two cloths that are round, with everything that belongs on them.
+    const LOOK = [['#b8433a', '#3f6fa3', '#d99a35'], ['#4c7d62', '#7d5a93', '#c96f43']], picnic = dots.map((at, i) => {
+      const g = kit.live(root, at.x, at.y + 0.025, at.z), r = 0.19; kit.disk(g, BLUE, r * 1.16, 0.008, 0, -0.002, 0, r * 1.16, 26); kit.disk(g, LINEN, r, 0.008, 0, 0.004, 0, r, 26); const meal = kit.live(g, 0, 0.012, 0)
+      kit.lathe(meal, '#b8683a', [[0, 0], [0.034, 0], [0.036, 0.03], [0.018, 0.06], [0.02, 0.072], [0, 0.076]], 0.03, 0, -0.03, 12); kit.rod(meal, '#b8683a', [0.055, 0.03, -0.03], [0.085, 0.06, -0.03], 0.007); for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.8; kit.disk(meal, '#ffffff', 0.016, 0.022, Math.cos(a) * 0.095, 0, Math.sin(a) * 0.095, 0.02, 10); kit.disk(meal, '#4a2a16', 0.016, 0.003, Math.cos(a) * 0.095, 0.021, Math.sin(a) * 0.095, 0.016, 10) } for (let k = 0; k < 4; k++) kit.ball(meal, '#d9903a', 0.016, -0.045 + (k % 2) * 0.024, 0.01, 0.0 + (k >> 1) * 0.024, 0.011)
+      const guests = LOOK[i].map((k, n) => { const d = hand(kit, root, n + i * 3, k), a = [[-3.0, -2.3, -1.6], [-1.6, -0.9, -0.15]][i][n]; d.scale.setScalar(n === 1 ? 0.46 : 0.6); const cup = kit.live(d.r, 0.02, -0.2, 0.02); kit.disk(cup, '#ffffff', 0.03, 0.05, 0, -0.02, 0, 0.038, 12); return { d, cup, a } }); return { g, meal, guests, at, i }
+    })
+    const A = (dots[0].x + dots[1].x) / 2, WAIT = V(A - 0.05, 0, lane(A) - 0.02), p = V(), q = V(), w = V(), beats = beat(WRITE, 0.316, 21, (i) => sound.note([38, 45, 50, 45, 43, 50, 55, 50][i % 8], { voice: 'wood', dur: 0.12, vol: 0.12 }))
+    const home: [number, number, number] = [YARD.x - 0.1, YARD.y + 0.3, YARD.z], wide = { turn: -8, pitch: 47, near: 0.37, target: [-0.1, 0.3, -1.2] as [number, number, number] }
     return {
       seconds: END,
       cues: [
-        ...beats.flatMap((t, i): Cue[] => [[t, () => { sound.note(43 + (i % 2) * 5, { voice: 'wood', dur: 0.12, vol: 0.26 }); sound.note(67, { voice: 'wood', dur: 0.05, vol: 0.08 }) }], [t + 0.2, () => sound.hiss({ from: 1300, to: 2600, dur: 0.16, vol: 0.07 })]]), [CUT, () => { sound.note(96, { voice: 'glass', dur: 0.08, vol: 0.1 }); sound.hiss({ from: 5200, to: 3200, dur: 0.12, vol: 0.2 }) }],
-        [ROLL, () => { sound.hiss({ from: 420, to: 900, dur: 5, vol: 0.1 }); sound.tune('62:.67 66:.33 69:.67 74:.33 73:.67 71:.33 69:1 67:.67 71:.33 74:.67 71:.33 69:.67 66:.33 62:1 62:.67 66:.33 69:.67 74:.33 76:.67 73:.33 69:1 71:.67 67:.33 64:.67 61:.33 62:1.5', { bpm: 190, voice: 'brass', vol: 0.055 }) }], ...Array.from({ length: 16 }, (_, i): Cue => [ROLL + i * 0.316, () => sound.note(38 + (i % 2) * 7, { voice: 'wood', dur: 0.1, vol: 0.12 })]),
-        [LAID + 0.25, () => { sound.note(50, { voice: 'wood', dur: 0.2, vol: 0.2 }); sound.tune('74:.5 78:.5 81:1', { bpm: 260, voice: 'glass', vol: 0.08 }) }],
-        [SEE + 0.55, () => { for (const n of [59, 60, 66]) sound.note(n, { voice: 'organ', dur: 1.1, vol: 0.06 }) }], [SEE + 1.25, () => sound.tune('57:.5 56:.5 55:1', { bpm: 190, voice: 'brass', vol: 0.05 })],
-        ...[0, 1].flatMap((i): Cue[] => [[PUT + i * 0.45, () => { sound.note(88 + i * 3, { voice: 'glass', dur: 0.5, vol: 0.14 }); sound.note(45, { voice: 'wood', dur: 0.1, vol: 0.22 }); sparks.burst(pair[i].at.clone().setY(y + 0.12), { n: 12, colors: ['#4a2a16', '#6d4122'], up: 1.1, speed: 0.4, size: 0.02 }) }], [LIFT + i * 0.3, () => sound.note(76 + i * 5, { voice: 'glass', dur: 0.7, vol: 0.12 })]]), [LIFT + 0.75, () => sound.hiss({ from: 700, to: 1500, dur: 0.35, vol: 0.09 })],
-        [LIFT + 1.2, () => { perform('bandy', 'staffan'); sound.tune('69:.5 74:.5 78:.5 81:.5 78:.5 81:1.5', { bpm: 250, voice: 'brass', vol: 0.07 }) }], chord(sound, LIFT + 1.9, [38, 50, 57, 62, 66, 69], { dur: 2.6 }),
+        [0.1, () => { sound.hiss({ from: 500, to: 1900, dur: 2, vol: 0.07 }); sound.tune('69:.5 74:.5 78:.5 81:1', { bpm: 170, voice: 'glass', vol: 0.06 }) }], ...beat(0.9, 0.35, 4, (i) => sound.note([88, 93, 90, 95][i], { voice: 'glass', dur: 0.1, vol: 0.035 })), [DROP - 0.1, () => sound.glide(640, 300, { dur: 0.3, vol: 0.07 })], [DROP + 0.25, () => { sound.note(41, { voice: 'wood', dur: 0.2, vol: 0.26 }); sparks.burst(YARD.clone().add(V(-0.3, 0.05, 0.12)), { n: 10, colors: ['#8cb45a', '#fffaf0'], up: 0.6, speed: 0.5, size: 0.025 }) }], [DROP + 0.4, () => sound.hiss({ from: 300, to: 800, dur: 7, vol: 0.09 })],
+        [WRITE, () => sound.tune('62:.67 66:.33 69:.67 74:.33 73:.67 71:.33 69:1 67:.67 71:.33 74:.67 71:.33 69:.67 66:.33 62:1 62:.67 66:.33 69:.67 74:.33 76:.67 73:.33 69:1 71:.67 67:.33 64:.67 61:.33 62:1.5', { bpm: 190, voice: 'brass', vol: 0.055 })], ...beats, ...beat(WRITE + 0.6, 1.3, 5, (i) => { sound.glide(520 + i * 20, 380, { dur: 0.09, vol: 0.06, type: 'square' }); sound.glide(560, 390, { dur: 0.09, delay: 0.16, vol: 0.06, type: 'square' }) }),
+        [DONE + 0.05, () => { sound.note(50, { voice: 'wood', dur: 0.2, vol: 0.2 }); sound.tune('74:.5 78:.5 81:1', { bpm: 260, voice: 'glass', vol: 0.08 }) }], [SEE + 0.35, () => { for (const n of [59, 60, 66]) sound.note(n, { voice: 'organ', dur: 0.9, vol: 0.06 }) }],
+        ...[0, 1].flatMap((i): Cue[] => [[CLOTH + i * 0.5, () => { sound.hiss({ from: 700, to: 1700, dur: 0.3, vol: 0.12 }); sound.note(50 + i * 7, { voice: 'wood', dur: 0.2, vol: 0.2 }) }], [CLOTH + 0.45 + i * 0.5, () => sound.note(86 + i * 5, { voice: 'glass', dur: 0.5, vol: 0.12 })]]), [SIP, () => { perform('staffan'); sound.tune('69:.5 74:.5 78:.5 81:.5 78:.5 81:1.5', { bpm: 230, voice: 'brass', vol: 0.07 }) }], chord(sound, SIP + 1.1, [38, 50, 57, 62, 66, 69], { dur: 2.6 }), ...[0, 1, 2].map((i): Cue => [SIP + 0.5 + i * 0.33, () => sound.note(91 + i * 2, { voice: 'glass', dur: 0.3, vol: 0.07 })]),
       ],
       shots: [
-        { at: 0, turn: -24, pitch: 22, near: 0.105, target: [loom.position.x - 0.1, TOP + 0.42, C.z] }, { at: CUT + 0.2, turn: -18, pitch: 22, near: 0.115, target: [loom.position.x + 0.15, TOP + 0.4, C.z] }, { at: ROLL + 1.6, turn: -9, pitch: 34, near: 0.22, target: [LEFT + 3, y, C.z] }, { at: LAID - 0.6, turn: -8, pitch: 50, near: 0.36, target: [C.x, y - 0.2, C.z] }, { at: SEE - 0.1, turn: -8, pitch: 52, near: 0.36, target: [C.x, y - 0.2, C.z] },
-        { at: SEE + 1.2, turn: -10, pitch: 36, near: 0.125, target: [A - 0.3, y + 0.1, C.z + 0.25] }, { at: LIFT + 0.9, turn: -5, pitch: 38, near: 0.105, target: [A - 0.2, y + 0.1, C.z - 0.3] }, { at: LIFT + 2.2, turn: -8, pitch: 54, near: 0.34, target: [C.x, y - 0.2, C.z] }, { at: END, turn: -8, pitch: 52, near: 0.35, target: [C.x, y - 0.2, C.z] },
+        { at: 0, turn: -14, pitch: 21, near: 0.13, target: home }, { at: DROP - 0.2, turn: -10, pitch: 24, near: 0.15, target: home }, { at: WRITE + 0.1, turn: -8, pitch: 38, near: 0.25, target: [-2.8, 0.5, -1.2] }, { at: WRITE + 2.2, ...wide }, { at: DONE + 0.3, ...wide }, { at: SEE + 0.4, turn: -8, pitch: 40, near: 0.16, target: [A + 0.1, 0.6, AT[1] - 0.15] }, { at: SIP + 0.5, turn: -4, pitch: 38, near: 0.15, target: [A + 0.1, 0.6, AT[1] - 0.25] }, { at: SIP + 2.2, ...wide, near: 0.35 }, { at: END, ...wide, near: 0.36 },
       ],
-      light: (t) => ({ night: 0, sky: ['#3f86d6', '#dcefff'], sun: '#fff3d8', much: hold(t, 0, 0.4, END - 0.7, END) }),
+      light: (t) => ({ night: 0, sky: ['#4a90dc', '#e4f3ff'], sun: '#fff0cc', much: hold(t, 0, 1.4, END - 0.7, END) }),
       play(t) {
-        // Thump, thump, thump, snip.
-        const beat = beats.reduce((k, b) => k + Math.exp(-(((t - b) / 0.09) ** 2)), 0), throwAt = beats.findLast((b) => b <= t) ?? 0, n = beats.indexOf(throwAt), fly = part(t, throwAt + 0.16, throwAt + 0.38), weaving = t < 2.1
-        reed.rotation.z = weaving ? -0.34 * beat : 0; shuttle.position.z = (n % 2 ? 1 : -1) * lerp(0.62, -0.62, fly); shuttle.position.x = 0.0
-        const far = front(t), up = ramp(t, CUT + 0.15, ROLL), r = Math.sqrt(lerp(0.2 ** 2, 0.045 ** 2, part(far, LEFT, LEFT + LONG))), rx = lerp(loom.position.x + 0.1, LEFT + 0.02, up), done = part(t, LAID, LAID + 0.6)
-        made.visible = t < CUT + 0.15; roll.visible = t > CUT - 5 && done < 1; roll.position.set(t < ROLL ? rx : far, t < ROLL ? lerp(TOP + 0.26, y + r, up) + 0.55 * hop(up, 0, 1) : y + r, C.z); bale.scale.set(r, r, 1); bale.rotation.z = -(far - LEFT) / 0.13; roll.scale.z = t < ROLL ? lerp(0.42, 1, up) : 1
-        if (done > 0) { roll.position.x += 0.9 * done; roll.position.y -= 0.05 * done }
-        g.setDrawRange(0, Math.round(((far - LEFT) / LONG) * N) * 18); cloth.visible = t > ROLL
-        // The weaver: at work, proud, and then not.
-        const walk = ramp(t, ROLL + 0.8, SEE - 0.4), shock = hold(t, SEE + 0.5, SEE + 0.65, LIFT + 0.3, LIFT + 0.6), glad = hold(t, LIFT + 0.7, LIFT + 0.9, END - 0.6, END - 0.2), stand = C.z - DEEP / 2 - 0.27, z0 = C.z, wx = lerp(loom.position.x - 0.58, WX, Math.max(0, (walk - 0.12) / 0.88)), wz = lerp(z0, stand, Math.min(1, walk / 0.12))
-        weaver.position.set(wx, TOP + (weaving ? 0.13 : 0) + step(t) * (walk > 0 && walk < 1 ? 1 : 0) + 0.13 * glad * Math.abs(Math.sin(t * 8.5)), wz); weaver.rotation.y = walk < 0.1 ? Math.PI / 2 : walk < 1 ? Math.PI / 2 : 0.25 + shock * 0.45 * Math.sin(t * 3); const snip = hold(t, 2.05, 2.15, CUT + 0.2, CUT + 0.4)
-        const work = weaving ? 1 : 0; weaver.r.rotation.x = -1.25 * work - 0.5 * beat * work - 1.45 * snip - 2.35 * shock - 2.7 * glad; weaver.l.rotation.x = -1.25 * work + 0.3 * beat * work - 0.4 * snip - 2.35 * shock - 2.7 * glad; weaver.r.rotation.z = -0.55 * shock; weaver.l.rotation.z = 0.55 * shock; scissors.visible = snip > 0; blades.forEach(({ b, s }) => (b.rotation.z = s * 0.4 * Math.abs(Math.cos(part(t, 2.1, CUT) * Math.PI * 1.5))))
-        carriers.forEach(({ s, d }) => { const hold2 = C.z + s * (DEEP / 2 + 0.36) * (t < ROLL ? lerp(0.62, 1, up) : 1), go = t > CUT && t < LAID ? 1 : 0, off = ramp(t, LAID + 0.5, LAID + 1.2); d.position.set(roll.position.x - 0.12 + (done >= 1 ? 0 : 0) + 0.1 * off, TOP + step(t, s, 0.035) * go, hold2 + s * 0.05); d.rotation.y = Math.PI / 2; d.l.rotation.x = d.r.rotation.x = -1.15 * (1 - off) - 2.6 * glad * Math.abs(Math.sin(t * 6 + s)); if (off > 0) d.rotation.y = lerp(Math.PI / 2, s < 0 ? 0.3 : Math.PI - 0.3, off) })
-        // The guests close in as soon as there is something to put a plate on.
-        const used = [0, 0, 0, 0], dish = [0, 0, 0]
-        seats.forEach(({ x, s, i }, k) => {
-          const pass = ROLL + (LAID - ROLL) * (0.5 - Math.sin(Math.asin(1 - 2 * part(x, LEFT, LEFT + LONG)) / 3)), u = ramp(t, pass + 0.35, pass + 1), z = C.z + s * lerp(DEEP / 2 + 1.25, DEEP / 2 + 0.24, u), kind = (i * 3 + (i >> 2)) % 4, joy = hold(t, LIFT + 1, LIFT + 1.2, END - 0.6, END - 0.2)
-          p.set(x, TOP + step(t, i) * (u > 0 && u < 1 ? 1 : 0) + 0.11 * joy * Math.abs(Math.sin(t * 8 + i * 1.7)), z); kinds[kind].put(used[kind]++, p, q.setFromEuler(e.set(0, (s > 0 ? Math.PI : 0) + 0.18 * Math.sin(t * 1.3 + i), 0)), 0.92 + 0.08 * dice(i))
-          if (k % 2 || dots.some((d) => Math.abs(C.x + d.x - x) < 0.6 && s < 0)) return; const v = part(t, pass + 0.85, pass + 1.2), what = (k >> 1) % 3
-          p.set(x + 0.32, y + 0.008 + 0.25 * hop(v, 0, 1), C.z + s * lerp(DEEP / 2 + 0.1, DEEP / 2 - 0.17, v)); DISH[what].put(dish[what]++, p, q.identity(), v > 0 ? pop(Math.min(1, v * 2)) * 0.95 : 0)
-        }); kinds.forEach((k, i) => { for (let j = used[i]; j < k.n; j++) k.put(j, p, q, 0); k.send() }); DISH.forEach((k, i) => { for (let j = dish[i]; j < k.n; j++) k.put(j, p, q, 0); k.send() })
-        // Clink, clink. They have not noticed anything, and never will.
-        pair.forEach(({ at, who, cup, mark, i }) => {
-          const put = part(t, PUT - 0.3 + i * 0.45, PUT + i * 0.45), lift = ramp(t, LIFT + i * 0.3, LIFT + 0.45 + i * 0.3), come = ramp(t, SEE - 0.4 + i * 0.2, SEE + 0.9 + i * 0.2), s = i ? 1 : -1, wz2 = C.z - lerp(DEEP / 2 + 1.7, DEEP / 2 + 0.17, come), wx2 = at.x + s * 0.1; who.position.set(wx2, TOP + step(t, i) * (come > 0 && come < 1 ? 1 : 0) + 0.1 * glad * Math.abs(Math.sin(t * 8 + i)) * part(t, LIFT + 1.4, LIFT + 1.6), wz2); who.rotation.y = -s * (0.15 + 0.35 * hold(t, PUT + 0.5, PUT + 0.7, LIFT - 0.3, LIFT)); who.visible = t > LAID - 0.4
-          const held = V(wx2 + s * 0.02, TOP + 0.33 + 0.1 * lift + who.position.y - TOP, wz2 + 0.2); cup.visible = who.visible; const k = put * put * (1 - lift); cup.position.lerpVectors(held, at, k); cup.rotation.x = -0.45 * hold(t, LIFT + 0.75, LIFT + 1, LIFT + 1.7, LIFT + 1.9)
-          const reach = lerp(-1.35, -1.05, k) - 0.35 * lift; who.r.rotation.x = who.l.rotation.x = reach; who.r.rotation.z = -0.3; who.l.rotation.z = 0.3; who.rotation.x = 0.16 * k; mark.visible = t > PUT + i * 0.45
-        })
+        const back = ramp(t, END - 0.8, END); u.now.value = t; u.there.value = 1 - back; u.spring.value = 24 * ramp(t, SPRING, SPRING + 2.1) * (1 - back)
+        const d = lead(t), r = fat(d), at = way.at(d, p), off = part(t, DROP + 0.25, WRITE), yaw = V(); hem.shown(t < WRITE ? -1 : d); sheetOf.shown(t < WRITE ? -1 : d)
+        // Out of her arms, down the hill, and off.
+        if (t < DROP + 0.25) { q.set(YARD.x - 0.3, YARD.y + r, YARD.z + 0.12); yaw.set(-1, 0, 0) } else if (off < 1) { const k = off * off * (1.6 - 0.6 * off); run.getPointAt(k, q); run.getTangentAt(k, yaw); q.y = soft(q.x, q.z) + r + 0.13 * hop(off, 0.2, 0.42) + 0.09 * hop(off, 0.5, 0.7) } else { put(at.x, at.y, at.z, q); q.y += r + 0.02; const v = way.way(d, 0.08, w); yaw.set(v.x, 0, -v.y) }
+        const rest = ramp(t, DONE, DONE + 0.5); roll.position.copy(q); roll.position.x += 0.25 * rest; roll.rotation.y = Math.atan2(-yaw.z, yaw.x); bale.scale.set(r, r, 1); bale.rotation.z = -(off * 5 + d * S) / 0.12
+        // Too late, and too slow, and it goes on like that.
+        const runner = (lag: number, out: T.Vector3) => { const a = way.at(lead(t - lag), w), x = put(a.x, 0).x - 0.2, k = ramp(t, DROP + 0.3 + lag * 0.3, WRITE + 0.9 + lag * 0.3); run.getPointAt(Math.min(0.93, k * 0.95), out); return out.lerp(w.set(x, 0, lane(x)), ramp(k, 0.55, 1)) }
+        const busy = hold(t, DROP + 0.3, DROP + 0.5, DONE + 0.1, DONE + 0.5), back2 = ramp(t, DONE + 0.2, SEE + 0.3); runner(0.35, q); if (t < DROP + 0.3) q.set(YARD.x, 0, YARD.z); q.lerp(w.copy(WAIT), back2); weaver.position.set(q.x, t < DROP + 0.35 ? YARD.y : foot(q.x, q.z), q.z); weaver.position.y += step(t, 0, 0.05) * Math.max(busy, hold(t, DONE + 0.2, DONE + 0.4, SEE + 0.1, SEE + 0.3)) + 0.02 * Math.abs(Math.sin(t * 7)) * (t < DROP ? 1 : 0)
+        const woe = hold(t, SEE + 0.3, SEE + 0.5, CLOTH + 0.2, CLOTH + 0.6), glad = ramp(t, CLOTH + 0.6, CLOTH + 1), west = t > DONE + 0.2 && t < SEE + 0.3; weaver.rotation.y = t < DROP + 0.3 ? lerp(-1.1, 0.9, hold(t, DROP - 0.7, DROP - 0.4, DROP, DROP + 0.25)) : west ? -Math.PI / 2 : t > SEE + 0.2 ? lerp(0.15, Math.PI * 0.93, hold(t, SEE + 0.2, SEE + 0.4, END, END + 1)) : t < WRITE + 0.6 ? -1.6 : Math.PI / 2
+        const arms = t < DROP - 0.6 ? -0.95 : lerp(lerp(-2.3 - 0.3 * Math.sin(t * 15), -0.2, ramp(t, DONE, DONE + 0.5)), -2.75, Math.max(woe, glad * Math.abs(Math.sin(t * 5)))); weaver.l.rotation.x = arms; weaver.r.rotation.x = arms; weaver.l.rotation.z = -0.35 * woe; weaver.r.rotation.z = 0.35 * woe
+        kids.forEach((k, i) => { runner(0.75 + i * 0.35, q); q.z += 0.16 + 0.1 * i; const start = V(YARD.x + 0.5 + i * 0.32, 0, YARD.z - 0.05 + i * 0.12), go = ramp(t, DROP + 0.3, DROP + 0.8); q.lerpVectors(start, w.copy(q), go); q.lerp(w.set(A - 0.45 + i * 0.85, 0, lane(A) + 0.1), ramp(t, DONE + 0.4, SEE + 0.5)); k.position.set(q.x, t < DROP + 0.4 ? YARD.y : foot(q.x, q.z), q.z); k.position.y += step(t, i + 1, 0.05) * (t < SEE + 0.5 || t > SIP ? 1 : 0); k.rotation.y = t < DROP + 0.4 ? -1.1 : t < WRITE + 0.8 ? -1.6 : t < DONE + 0.4 ? Math.PI / 2 : t < SEE + 0.5 ? -Math.PI / 2 : Math.PI; k.l.rotation.x = k.r.rotation.x = -1.5 - 1.2 * Math.abs(Math.sin(t * 8 + i)) })
+        { runner(0.12, q); q.x += 0.35 * ramp(t, WRITE, WRITE + 1); q.z += 0.1; const nap = ramp(t, DONE + 0.2, DONE + 1); if (t < DROP + 0.3) q.set(YARD.x + 0.25, 0, YARD.z + 0.36); const end = put(way.at(way.long).x, way.at(way.long).y); q.lerp(w.set(end.x - 0.1, 0, end.z + 0.09), nap); dog.position.set(q.x, t < DROP + 0.35 ? YARD.y : nap > 0.5 ? soft(q.x, q.z) + 0.02 - 0.05 * ramp(t, DONE + 1, DONE + 1.4) : foot(q.x, q.z), q.z); dog.position.y += 0.07 * Math.abs(Math.sin(t * 13)) * busy; dog.rotation.y = t < DROP + 0.3 ? 2.2 : t < WRITE + 0.7 ? Math.PI : 0; dog.scale.setScalar(1.05); dog.tail.rotation.x = 0.7 * Math.sin(t * 22); dog.legs.forEach((l, i) => { l.rotation.z = 0.9 * Math.sin(t * 20 + (i % 3 ? 0 : Math.PI)) * busy + (i < 2 ? 1.3 : -1.3) * ramp(t, DONE + 1, DONE + 1.4) }) }
+        // Coffee, wherever there is room.
+        picnic.forEach(({ g, meal, guests, at: spot, i }) => { const c0 = CLOTH + i * 0.5, k = part(t, c0 - 0.3, c0 + 0.12), laid = part(t, c0 + 0.35, c0 + 0.6); g.visible = k > 0; g.position.set(spot.x, spot.y + 0.025 + 0.42 * (1 - k * k), spot.z); g.scale.set(Math.max(0.01, pop(k)), 1, Math.max(0.01, pop(k))); g.rotation.x = 0.7 * (1 - k); meal.visible = laid > 0; meal.scale.setScalar(Math.max(0.01, pop(laid)))
+          guests.forEach(({ d: who, cup, a }, n) => { const come = ramp(t, CLOTH - 1.7 + i * 0.4 + n * 0.1, c0 - 0.3 + n * 0.12), sit = ramp(t, c0 + 0.3 + n * 0.08, c0 + 0.65 + n * 0.08), R = lerp(0.4, 0.33, sit), x = lerp(spot.x + (i ? 1.5 : -1.1) + n * 0.2, spot.x + Math.cos(a) * R, come), z = lerp(spot.z - 1.15 - 0.1 * n, spot.z + Math.sin(a) * R, come); who.visible = t > CLOTH - 1.7; who.position.set(x, foot(x, z) + step(t, n + i, 0.045) * (come > 0 && come < 1 ? 1 : 0) - 0.085 * sit, z); who.rotation.y = come < 0.95 ? (i ? -0.8 : 0.8) : Math.atan2(spot.x - x, spot.z - z) + 0.0; const sip = Math.max(0, Math.sin((t - SIP) * 2.6 - n * 0.7 - i)) * ramp(t, SIP, SIP + 0.4); cup.visible = sit > 0.9; who.l.rotation.x = n === 0 && k < 1 ? -1.5 : -0.5; who.r.rotation.x = lerp(n === 0 && k < 1 ? -1.5 : -0.9, -2.2, sip * sit) }) })
       },
     }
   },
