@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Progress, decode, encode, secretKey, type Found, type ProgressStore } from '@/core/progress'
 import { address, countries, family, lookup, moved, places, trail, world, type Place } from '@/core/registry'
 import { complete } from '@/ui/hud'
@@ -84,5 +84,33 @@ describe('progress cookies', () => {
     expect(lookup('norway/alesund')?.path).toBe('norway/more-romsdal/alesund')
     expect(lookup('norway/oslo')?.path).toBe('norway/oslo')
     expect(lookup('norway/atlantis')).toBeUndefined()
+  })
+})
+
+describe('starting again', () => {
+  const memory = (full = false) => { const kept = new Map<string, string>(); vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { if (full) throw new Error('full'); kept.set(k, v) }, removeItem: (k: string) => void kept.delete(k) }) }
+  afterEach(() => vi.unstubAllGlobals())
+  it('can be taken back, and keeps what was found since', async () => {
+    memory()
+    const p = new Progress({ load: async () => new Map([['norway#troll', 7]]), save: async () => {} })
+    await p.load()
+    expect(p.lost()).toBeNull()
+    expect(p.clear()).toBe(true)
+    expect(p.empty).toBe(true)
+    p.add('norway', 'fish')
+    expect(p.lost()!.n).toBe(1)
+    p.restore()
+    expect([...p.all().keys()].sort()).toEqual(['norway#fish', 'norway#troll'])
+    expect(p.all().get('norway#troll')).toBe(7)
+    expect(p.lost()).toBeNull()
+  })
+  it('does nothing when no copy can be kept, unless that is what somebody wants', () => {
+    memory(true)
+    const p = new Progress({ load: async () => new Map(), save: async () => {} })
+    p.add('norway', 'troll')
+    expect(p.clear()).toBe(false)
+    expect(p.empty).toBe(false)
+    expect(p.clear(true)).toBe(true)
+    expect(p.empty).toBe(true)
   })
 })
