@@ -160,6 +160,7 @@ body.partying .moves { opacity: 0; }
 .story a { display: inline-block; font-size: 13.5px; color: var(--accent); margin-top: 8px; }
 .term { font-weight: 600; color: #1f6486; text-decoration: underline dotted; text-underline-offset: 3px; padding: 0; }
 .term:hover, .term[aria-expanded=true] { background: #d7ecf3; border-radius: 4px; }
+.term.place { text-decoration-style: solid; text-decoration-thickness: 1px; }
 .topic { background: color-mix(in srgb, var(--pen) 9%, #fff); border-left: 4px solid var(--pen); border-radius: 5px; padding: 11px 15px 13px; margin: 9px 0 11px; }
 .story .topic small { display: block; font-size: 13.5px; color: #47607a; margin: 0; }
 .find .topic b { font-size: 18px; }
@@ -318,6 +319,7 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .slip { font-size: 15px; }
 .slip small { display: block; color: #47607a; }
 .slip a { display: inline-block; margin-top: 6px; font-size: 13.5px; color: var(--accent); }
+.page .slip .go { margin-top: 0; }
 .slip b { font: 700 18px/1.2 var(--title); color: var(--pen); }
 .slip .dismiss { right: -11px; top: -13px; width: 32px; height: 32px; font-size: 20px; }
 .ask { font-size: 15px; font-weight: 600; color: var(--accent); padding: 5px 0; text-decoration: underline; text-underline-offset: 3px; }

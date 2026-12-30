@@ -33,6 +33,7 @@ Not every text has to look the same. Use what the story needs:
 
 **Sight or secret?** If it would be on a postcard, or if people would ask "what is that big thing?", it is a sight. A secret is small: a person, an animal, a statue, an object, a story in a window. A secret may well stand on or next to a sight. The two are counted separately in the Wanderbook, and a place is complete when both are, in it and in every place inside it.
 - `topics` explain people, foods and words. Write `[Edvard Munch](munch)` in any text, and the name can be tapped. A topic works in the place that defines it and everywhere inside it, so look at the country's list first.
+- Other places need no brackets. When a story in Ålesund mentions Bergen, the name can be tapped by itself, and leads there. If people know your place by another name, or your page is about a region with a town in it, add `also: ['Kirkenes']` below `name`. Something that only sounds like a place (Akershus fortress is in Oslo) goes in the list in `ui/mentions.ts`.
 
 ```ts
 sights: {
