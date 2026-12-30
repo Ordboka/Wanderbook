@@ -38,7 +38,7 @@ export default defineFinale({
     // ---------- the herd ----------
     const herd = crowd(root, mould((g) => dalaHorse(kit, g, 1)), gap), from = V(0.6, 0, -0.4), COLORS = ['#ffffff', '#ffffff', '#ffffff', '#7e9be0', '#ffffff', '#8d8480']
     const runs = spots.slice(0, gap).map((home, i) => {
-      const u = i / gap, start = V(from.x + (dice(i, 1) - 0.5) * 2.4, 0, from.z + (dice(i, 2) - 0.5) * 1.6), a = V(-3 + dice(i, 3) * 2, 0, 6.5 + dice(i, 4) * 2), curve = new T.CatmullRomCurve3([start, a, V(lerp(a.x, home.x, 0.6), 0, 14.2 + dice(i, 5) * 1.4), home.clone().setY(0)], false, 'centripetal')
+      const u = i / gap, start = V(from.x + (dice(i, 1) - 0.5) * 2.4, 0, from.z + (dice(i, 2) - 0.5) * 1.6), a = V(-3 + dice(i, 3) * 2, 0, 6.5 + dice(i, 4) * 2), curve = new T.CatmullRomCurve3([start, a, V(lerp(a.x, home.x, 0.6), 0, 12.6 + dice(i, 5) * 0.8), home.clone().setY(0)], false, 'centripetal')
       return { home, curve, go: RUN + u * 2.6 + dice(i, 6) * 0.3, long: 3.4 + 0.4 * dice(i, 7), i }
     }); herd.mesh.castShadow = true
     runs.forEach(({ i }) => herd.tint(i, COLORS[Math.floor(dice(i, 9) * COLORS.length)]))
@@ -68,9 +68,9 @@ export default defineFinale({
         const k = part(t, 0.3, CARVED), out = ramp(t, RUN + 1.5, RUN + 2.2); block.visible = k < 0.98; block.scale.set(1 - 0.15 * k, 1 - 0.5 * k, 1 - 0.3 * k)
         first.wood.visible = k > 0.4; first.coat.visible = t > PAINTED - 0.6; first.flowers.visible = t > FLOWERS - 0.4
         first.coat.scale.set(1, Math.max(0.01, ramp(t, PAINTED - 0.7, PAINTED)), 1); first.flowers.scale.set(1, 1, Math.max(0.01, pop(part(t, FLOWERS - 0.45, FLOWERS))))
-        const shake = hold(t, FLOWERS, FLOWERS + 0.1, LEAP - 0.35, LEAP - 0.2) * Math.sin(t * 34) * 0.12, j = part(t, LEAP, LEAP + 0.6), g = part(t, LEAP + 0.6, STOOD - 0.4), s0 = runs[0].home
+        const shake = hold(t, FLOWERS, FLOWERS + 0.1, LEAP - 0.35, LEAP - 0.2) * Math.sin(t * 34) * 0.12, j = part(t, LEAP, LEAP + 0.6), g = part(t, LEAP + 0.6, STOOD - 0.4)
         p.copy(cafe); p.x += 0
-        if (g > 0) { const u = ramp(g, 0, 1), a = V(BENCH[0] + 1.4, 0, BENCH[1] + 0.2); p.lerpVectors(a, V(s0.x - 0.9, 0, s0.z + 0.2), u); p.y = y(p.x, p.z) + hoof(t, 0, 0.36 * (g < 1 ? 1 : 0))[0]; first.rotation.set(0, lerp(0.1, 2.9, hold(g, 0, 0.12, 0.88, 1)) * (g < 1 ? 1 : 0), g < 1 ? hoof(t, 0, 1)[1] : 0) } else { p.x += 1.4 * j; p.z += 0.2 * j; p.y = lerp(p.y, y(p.x, p.z), j * j) + 0.6 * hop(j, 0, 1); first.rotation.set(shake, 0.1 * j, 0.5 * Math.sin(j * Math.PI * 2) * 0.6) }
+        if (g > 0) { const u = ramp(g, 0, 1), a = V(BENCH[0] + 1.4, 0, BENCH[1] + 0.2); p.lerpVectors(a, V(-6.6, 0, 13.1), u); p.y = y(p.x, p.z) + hoof(t, 0, 0.36 * (g < 1 ? 1 : 0))[0]; first.rotation.set(0, lerp(0.1, 2.9, hold(g, 0, 0.12, 0.88, 1)) * (g < 1 ? 1 : 0), g < 1 ? hoof(t, 0, 1)[1] : 0) } else { p.x += 1.4 * j; p.z += 0.2 * j; p.y = lerp(p.y, y(p.x, p.z), j * j) + 0.6 * hop(j, 0, 1); first.rotation.set(shake, 0.1 * j, 0.5 * Math.sin(j * Math.PI * 2) * 0.6) }
         first.position.copy(p); first.scale.setScalar(lerp(0.72, 0.42, ramp(t, LEAP + 0.4, LEAP + 1.4)))
         const cut = t < CARVED ? Math.sin(t * 24) : 0; cutL.rotation.x = -1.15; cutR.rotation.x = -1.25 + 0.28 * cut; dabR.rotation.x = -1.2 + 0.3 * hold(t, CARVED, CARVED + 0.2, FLOWERS, FLOWERS + 0.2) * Math.sin(t * 15) - 1.4 * hold(t, LEAP, LEAP + 0.3, RUN + 2, RUN + 2.4)
         painter.position.x = lerp(0.42, 0.14, hold(t, CARVED - 0.2, CARVED + 0.2, FLOWERS, FLOWERS + 0.5)); carver.rotation.y = 0.35 - 0.2 * out; painter.rotation.y = -0.2
