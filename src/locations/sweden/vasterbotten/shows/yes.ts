@@ -1,38 +1,45 @@
 import * as T from 'three'
 import { dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { ink } from '@/engine/landscape'
 import { dots } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, band, beat, chord, crowd, onLand } from '@/engine/stagecraft'
-import { ground } from '../ground'
+import { V, beat, chord, crowd, onLand } from '@/engine/stagecraft'
 import { bubble, heart, mark } from '../models'
-import { HATS, hush, local, woolly } from '../stage'
+import { HATS, county, crossings, floor, hush, local, reach, repaint, spread, woolly } from '../stage'
 
 export const title = 'Everybody breathes in'
-const MID: [number, number] = [13.95, 9.75], YAW = 54
+const MID: [number, number] = [4.8, 5.25], YAW = 0, WIDE = 13.6
 
 export default defineFinale({
   text: 'Saying yes on the way in is not only a northern habit. The oldest report we know of is in a book about Greenland from 1765: the women there said yes like that too. In the north of Sweden the breath alone will do. Please hold on to your hat.',
   source: 'https://en.wikipedia.org/wiki/Ingressive_sound',
 
-  // A visitor asks where this is. Twelve people breathe in a yes, one after the other, and the snow on the sea ice goes with it. Then the visitor tries it too, and is much too good at it.
+  // A visitor in the forest asks where this is. Twelve people breathe in a yes, one after the other, and the snow of the real forest goes with it, until there is a name in the moss. Then the visitor tries it too, and is much too good at it.
   show(stage) {
-    const { kit, root, sound, sparks } = stage, land = ground(), y = (x: number, z: number) => Math.max(land.floor(x, z), 0.06)
-    const S = 1.35, name = onLand(stage, 'VÄSTERBOTTEN', y, { at: MID, wide: 11.6, yaw: YAW }), q = new T.Quaternion(), e = new T.Euler(), p = V(), a = V(), face = (YAW * Math.PI) / 180
-    hush(stage, (x, z) => { const v = V(x - MID[0], 0, z - MID[1]).applyAxisAngle(V(0, 1, 0), -face); return Math.abs(v.x) < 6.6 && v.z > -1.6 && land.height(x, z) < 0.05 })
-    // ---------- the sea has frozen, and it has snowed on it ----------
-    const cover = (r: number, c: string, over: number) => { const pos: number[] = [], ix: number[] = [], N = 60; for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) { let u = 3 + (i / N) * 16.5, v = -6 + (j / N) * 25; const k = Math.min(1, r / Math.hypot(u, v)); u *= k; v *= k; pos.push(u, over, v); if (i < N && j < N) { const o = i * (N + 1) + j; ix.push(o, o + 1, o + N + 1, o + 1, o + N + 2, o + N + 1) } } const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setIndex(ix); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: c, roughness: 0.9 })); m.receiveShadow = true; m.userData.keep = m.userData.ghost = true; root.add(m) }
-    cover(18.95, '#f4eef8', 0.055)
-    // One pen for each letter, so that each breath uncovers its own.
-    const deep = new T.MeshStandardMaterial({ color: '#1b3f96', roughness: 0.2, side: T.DoubleSide }), shine = new T.MeshStandardMaterial({ color: '#3f7fd6', roughness: 0.15, side: T.DoubleSide }), put = (u: number, v: number, z: number) => name.put(u, v, z)
-    const LETTERS = Array.from({ length: 12 }, (_, i) => { const own = name.strokes.filter((s) => s.letter === i), starts: number[] = []; let long = 0; for (const s of own) { starts.push(long); long += s.long } const xs = own.flatMap((s) => [0, 0.25, 0.5, 0.75, 1].map((k) => s.at(k).x)); return { own, long, mid: (Math.min(...xs) + Math.max(...xs)) / 2, ice: band(root, own, starts, deep, { half: 0.105, z: 0.012, put }), core: band(root, own, starts, shine, { half: 0.055, z: 0.018, put }), bits: own.flatMap((s, k) => dots([s], 0.075).map((d, n, all) => ({ ...d, at: (starts[k] + ((n + 0.5) / all.length) * s.long) / long }))) } })
+    const { kit, root, sound, sparks } = stage, y = (x: number, z: number) => floor(x, z)
+    const S = 0.92, name = onLand(stage, 'VÄSTERBOTTEN', y, { at: MID, wide: WIDE, yaw: YAW }), q = new T.Quaternion(), e = new T.Euler(), p = V(), a = V(), face = (YAW * Math.PI) / 180, back = 0.78
+    hush(stage)
+    const LETTERS = Array.from({ length: 12 }, (_, i) => { const own = name.strokes.filter((s) => s.letter === i), starts: number[] = []; let long = 0; for (const s of own) { starts.push(long); long += s.long } const xs = own.flatMap((s) => [0, 0.25, 0.5, 0.75, 1].map((k) => s.at(k).x)); return { own, long, starts, mid: (Math.min(...xs) + Math.max(...xs)) / 2, bits: own.flatMap((s, k) => dots([s], 0.075).map((d, n, all) => ({ ...d, at: (starts[k] + ((n + 0.5) / all.length) * s.long) / long }))) } })
     const START = [1.7, 3.5, ...Array.from({ length: 10 }, (_, i) => 5.1 + i * 0.44)], LONG = 0.62, TRY = 12.2, PLOP = 13.9, LAST = 15.7, END = 18.4
-    const flakes = crowd(root, new T.IcosahedronGeometry(0.062, 0), LETTERS.reduce((s, l) => s + l.bits.length, 0) + 260, new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }))
+
+    // ---------- the real snow: what was under it is moss and lingonberries ----------
+    const ROW = 9, page = ink(name.strokes, name.strokes.map((s) => { const l = LETTERS[s.letter]; return s.letter * ROW + l.starts[l.own.indexOf(s)] }), name.wide, 1.4), clock = { value: 0 }, far = { value: LETTERS.map(() => 0) }, gust = { value: 0 }, here = name.put(-5.86, back + 0.06)
+    const land = county(stage), close = reach([...spread(name.strokes, name.put, (i) => START[name.strokes[i].letter] + 0.1), ...LETTERS.map((l): [number, number, number] => { const o = name.put(l.mid, back); return [o.x, o.z, 0.1] })], 0.8)
+    // A tree in front of a letter would hide it, so that one goes too.
+    repaint(stage, land, clock, { page: { value: page.map }, far, gust }, {
+      gone: land.aside((x, z) => { const { far: f, at } = close(x, z); const low = close(x, z - 0.34); return Math.hypot(x - here.x - 0.3, z - here.z - 0.45) < 1.25 ? 0 : f < 0.38 ? at : low.far < 0.2 ? low.at : -1 }), head: 'uniform sampler2D page;uniform float far[12],gust;',
+      color: `if(kind==0.){vec2 u=${page.uv(`(w.x-${MID[0].toFixed(2)})/${name.size.toFixed(4)}`, `(${MID[1].toFixed(2)}-w.z)/${name.size.toFixed(4)}`)};if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec2 k=texture2D(page,u).rg;int i=int(floor(k.g/${ROW.toFixed(1)}+.001));if(k.r<.21&&i>=0&&i<12){float s=k.g-float(i)*${ROW.toFixed(1)},on=step(s,far[i]),edge=.096+.02*nn(w.xz*9.);
+        vec3 moss=mix(vec3(.13,.36,.05),vec3(.25,.50,.06),nn(w.xz*7.));vec2 g=w.xz*11.,o=fract(g)-.5;moss=mix(moss,vec3(.72,.03,.05),step(.72,hh(floor(g)))*step(length(o),.3));c=mix(c,vec3(.42,.5,.72),on*(1.-smoothstep(edge+.02,edge+.045,k.r)));c=mix(c,moss,on*(1.-smoothstep(edge,edge+.012,k.r)));}}}
+        else if(kind!=4.&&distance(w.xz,vec2(${here.x.toFixed(2)},${here.z.toFixed(2)}))<gust)c=bare(was,kind==7.?1.:kind,w);`,
+    })
+    const over = crossings(root, LETTERS, (x, y) => name.put(x, y), '#74ac3c', 0.104)
+    const flakes = crowd(root, new T.IcosahedronGeometry(0.05, 0), LETTERS.reduce((s, l) => s + l.bits.length, 0) + 260, new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9 }))
     flakes.mesh.castShadow = true
 
     // ---------- the twelve, and one from somewhere else ----------
-    const COATS = ['#8a3b52', '#2f6f8f', '#c8553c', '#3f7a4f', '#5a4fa0', '#d08a2f', '#2f3f8f', '#b0446a', '#4f8f8a', '#9a5a3a', '#6f5fb0', '#33606f'], back = 1.02
-    const folk = COATS.map((c, i) => { const d = local(kit, root, c, i % 3 === 1 ? { skirt: '#3a3f5c', hair: '#d9c08a' } : { hair: ['#6d4630', '#c9c2b6', '#d8a24a', '#3a2f2c'][i % 4] }), at = name.put(LETTERS[i].mid - (i ? 0 : 0.05), back + 0.05 * (i % 2)); d.g.position.copy(at); d.g.rotation.y = face; d.g.scale.setScalar(S * (0.94 + 0.12 * dice(i, 4))); return { ...d, at } })
-    const guest = local(kit, root, '#ff7a2a', { trousers: '#2f3a55', hair: '#4a3024' }), stand = name.put(-5.78, back - 0.12); guest.g.position.copy(stand); guest.g.scale.setScalar(S)
+    const COATS = ['#8a3b52', '#2f6f8f', '#c8553c', '#3f7a4f', '#5a4fa0', '#d08a2f', '#2f3f8f', '#b0446a', '#4f8f8a', '#9a5a3a', '#6f5fb0', '#33606f']
+    const folk = COATS.map((c, i) => { const d = local(kit, root, c, i % 3 === 1 ? { skirt: '#3a3f5c', hair: '#d9c08a' } : { hair: ['#6d4630', '#c9c2b6', '#d8a24a', '#3a2f2c'][i % 4] }), at = name.put(LETTERS[i].mid - (i ? 0 : 0.05), back + ([-0.1, 0.24][i] ?? 0.04 * (i % 2))); d.g.position.copy(at); d.g.rotation.y = face; d.g.scale.setScalar(S * (0.94 + 0.12 * dice(i, 4))); return { ...d, at } })
+    const guest = local(kit, root, '#ff7a2a', { trousers: '#2f3a55', hair: '#4a3024' }), stand = here; guest.g.position.copy(stand); guest.g.scale.setScalar(S)
     kit.box(guest.g, '#2f8fb0', 0.17, 0.2, 0.1, 0, 0.15, -0.13); kit.box(guest.g, '#1f6f8c', 0.13, 0.08, 0.05, 0, 0.17, -0.19); kit.rod(guest.g, '#ffd23f', [-0.1, 0.38, -0.13], [0.1, 0.38, -0.13], 0.03)
     const map = kit.live(guest.g, 0, 0.27, 0.2); map.rotation.x = -0.9; kit.box(map, '#fffdf4', 0.22, 0.004, 0.15); kit.box(map, '#9ccf8f', 0.09, 0.006, 0.12, -0.04, 0, 0); kit.box(map, '#7fb8e0', 0.07, 0.006, 0.12, 0.055, 0, 0); kit.box(map, '#e2342e', 0.02, 0.009, 0.02, -0.03, 0, 0.01)
     const cap = woolly(kit, root, '#ffffff', '#1267a8'), hats = folk.map((_, i) => woolly(kit, root, ...HATS[i % HATS.length])), ask = bubble(kit, root, mark(kit, '#c22f4b')), love = kit.live(root); { const h = heart(kit, love, 0.09, '#f0486a'); h.position.y = 0.1 } ask.rotation.y = love.rotation.y = face
@@ -41,7 +48,7 @@ export default defineFinale({
     const mask = kit.live(head); kit.ball(mask, '#ffffff', 0.128, 0, 0, 0.004); for (const s of [-1, 1]) kit.ball(mask, '#2a2230', 0.016, s * 0.042, 0.03, 0.12); kit.cone(mask, '#ff8a2a', 0.02, 0.13, 0, 0, 0.12, 8).rotation.x = Math.PI / 2; const scarf = kit.ring(body, '#ff7a2a', 0.11, 0.03, 0, 0.352, 0); scarf.rotation.x = Math.PI / 2
     const sayYes = (at: number, i: number, vol = 0.16): Cue[] => [[at, () => sound.hiss({ from: 500 + 40 * i, to: 3600, dur: LONG * 0.8, vol })], [at + LONG * 0.78, () => sound.note(50 + [0, 3, 5, 7, 10, 12][i % 6] + (i > 5 ? 2 : 0), { voice: 'wood', dur: 0.12, vol: 0.13 })]]
     const mouthOf = (i: number, out: T.Vector3) => out.set(0, 0.4, 0.11).multiplyScalar(S).applyAxisAngle(V(0, 1, 0), face).add(folk[i].at), gulp = V(0, 0.42, 0.11).multiplyScalar(S).applyAxisAngle(V(0, 1, 0), face).add(stand)
-    const near = name.put(-5.25, 0.86).setY(0.42).toArray(), mid = name.put(0, 0.2).setY(0.2).toArray(), left = name.put(-4.9, 0.72).setY(0.62).toArray(), tower = name.put(-5.1, 0.72).setY(0.85).toArray()
+    const near: [number, number, number] = [stand.x + 0.45, stand.y + 0.22, stand.z + 0.2], left: [number, number, number] = [stand.x + 0.75, stand.y + 0.35, stand.z + 0.3], tower: [number, number, number] = [stand.x + 0.45, stand.y + 0.55, stand.z + 0.1], all: [number, number, number] = [MID[0], 0.8, MID[1] - 0.6]
     return {
       seconds: END,
       cues: [
@@ -54,18 +61,17 @@ export default defineFinale({
         ...sayYes(LAST, 2, 0.26), [LAST + 0.55, () => { sparks.burst(gulp, { n: 20, colors: ['#ffffff'], up: 0.7, speed: 1, size: 0.035 }); sound.tune('72:.5 76:.5 79:.5 84:2', { bpm: 230, voice: 'glass', vol: 0.1 }) }], chord(sound, LAST + 0.6, [48, 60, 64, 67, 72], { dur: 2 }),
       ],
       shots: [
-        { at: 0, turn: YAW + 6, pitch: 15, near: 0.1, target: near }, { at: 2.6, turn: YAW + 2, pitch: 24, near: 0.115, target: name.put(-5.2, 0.45).setY(0.3).toArray() }, { at: 4.4, turn: YAW, pitch: 28, near: 0.145, target: name.put(-4.7, 0.4).setY(0.3).toArray() }, { at: 6.6, turn: YAW - 4, pitch: 38, near: 0.3, target: name.put(-1.8, 0.2).setY(0.2).toArray() }, { at: 9.6, turn: YAW, pitch: 46, near: 0.35, target: mid }, { at: 10.7, turn: YAW, pitch: 46, near: 0.35, target: mid },
-        { at: TRY - 0.1, turn: YAW + 4, pitch: 22, near: 0.16, target: left }, { at: PLOP - 0.5, turn: YAW - 2, pitch: 24, near: 0.17, target: left }, { at: PLOP + 0.4, turn: YAW + 2, pitch: 14, near: 0.135, target: tower }, { at: LAST + 0.9, turn: YAW + 5, pitch: 13, near: 0.125, target: tower }, { at: END - 0.5, turn: YAW, pitch: 45, near: 0.35, target: mid }, { at: END, turn: YAW, pitch: 45, near: 0.35, target: mid },
+        { at: 0, turn: 8, pitch: 22, near: 0.095, target: near }, { at: 2.6, turn: 4, pitch: 27, near: 0.11, target: near }, { at: 4.4, turn: 2, pitch: 31, near: 0.14, target: [near[0] + 0.6, near[1], near[2] + 0.2] }, { at: 6.6, turn: -3, pitch: 41, near: 0.32, target: [MID[0] - 2.4, 0.8, MID[1]] }, { at: 9.6, turn: 0, pitch: 47, near: 0.43, target: all }, { at: 10.8, turn: 0, pitch: 47, near: 0.43, target: all },
+        { at: TRY - 0.1, turn: 4, pitch: 28, near: 0.17, target: left }, { at: PLOP - 0.5, turn: 0, pitch: 30, near: 0.2, target: left }, { at: PLOP + 0.5, turn: 3, pitch: 22, near: 0.12, target: tower }, { at: LAST + 0.9, turn: 5, pitch: 21, near: 0.115, target: tower }, { at: END - 0.6, turn: 0, pitch: 47, near: 0.42, target: all }, { at: END, turn: 0, pitch: 47, near: 0.42, target: all },
       ],
-      light: (t) => ({ night: 0, sky: ['#5b74d0', '#ffc2c0'], sun: '#ffe0cc', much: 0.6 * hold(t, 0, 0.8, END - 0.8, END) }),
       play(t) {
-        let n = 0
+        let n = 0; clock.value = t; gust.value = 13 * part(t, TRY + 0.3, PLOP) ** 1.5
         LETTERS.forEach((l, i) => {
-          const at = START[i], k = part(t, at + 0.12, at + LONG * 0.85); l.ice.shown(k * l.long); l.core.shown(k * l.long); mouthOf(i, a)
+          const at = START[i], k = part(t, at + 0.12, at + LONG * 0.85); over[i].shown((far.value[i] = k > 0 ? k * l.long + 0.01 : -1)); mouthOf(i, a)
           for (const b of l.bits) { const go = at + 0.12 + b.at * (LONG * 0.73), f = part(t, go - 0.05, go + 0.26); if (f > 0 && f < 1) { name.put(b.x + (dice(n, 1) - 0.5) * 0.2, b.y + (dice(n, 2) - 0.5) * 0.2, 0, p).lerp(a, f * f); p.y += 0.22 * hop(f, 0, 1) } flakes.put(n++, p, q.setFromEuler(e.set(n, t * 9, 0)), f > 0 && f < 1 ? (1.5 - f) * (0.7 + 0.7 * dice(n, 3)) : 0) }
         })
         // Everything loose for miles around.
-        for (let i = 0; i < 260; i++) { const go = TRY + 0.15 + 1.1 * dice(i, 1), f = part(t, go, go + 0.5); if (f > 0 && f < 1) { name.put(-5.8 + 6 * dice(i, 2) ** 1.4 + 0.4, 0.9 - 2.2 * dice(i, 3), 0, p).lerp(gulp, f * f); p.y += 0.5 * hop(f, 0, 1) } flakes.put(n++, p, q.setFromEuler(e.set(i, t * 9, 0)), f > 0 && f < 1 ? (1.6 - f) * (0.6 + 0.9 * dice(i, 4)) : 0) }
+        for (let i = 0; i < 260; i++) { const go = TRY + 0.15 + 1.1 * dice(i, 1), f = part(t, go, go + 0.5); if (f > 0 && f < 1) { p.set(stand.x + 0.4 + 11 * dice(i, 2) ** 1.4, 0, stand.z - 3 + 6 * dice(i, 3)); p.y = floor(p.x, p.z) + 0.4; p.lerp(gulp, f * f); p.y += 0.5 * hop(f, 0, 1) } flakes.put(n++, p, q.setFromEuler(e.set(i, t * 9, 0)), f > 0 && f < 1 ? (1.6 - f) * (0.6 + 0.9 * dice(i, 4)) : 0) }
         flakes.send()
         folk.forEach(({ g, arms, gape, at }, i) => {
           const b = hold(t, START[i], START[i] + 0.18, START[i] + LONG * 0.8, START[i] + LONG) + 0.85 * hold(t, LAST, LAST + 0.16, LAST + LONG * 0.8, LAST + LONG), late = t > PLOP, pull = hold(t, TRY + 0.2, TRY + 0.7, PLOP - 0.1, PLOP + 0.2), cheer = hold(t, LAST + 0.7, LAST + 0.9, END - 0.4, END)
