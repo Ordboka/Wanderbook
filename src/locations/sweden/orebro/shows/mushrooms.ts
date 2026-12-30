@@ -1,10 +1,10 @@
 import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, away, band, beat, chord, crowd, mould, onLand, pace, pen } from '@/engine/stagecraft'
+import { V, away, band, beat, chord, crowd, mould, pace, pen } from '@/engine/stagecraft'
 import { mushroom, rainbow, toadstool } from '../models'
 import { ground } from '../ground'
-import { DOTTED, NAME, along, floor, folk, from, quiet } from '../stage'
+import { along, bedOf, blocks, floor, folk, from, makeRoom, nameOn, quiet, reach, trail } from '../stage'
 
 export const title = 'Mushrooms like water'
 
@@ -12,11 +12,11 @@ export default defineFinale({
   text: 'There is a café on top of Svampen, and there are toilets. Both stood right above the town’s drinking water, and the Swedish water industry was never sure that it liked the idea. Örebro has built another reservoir since. The Mushroom stays, for the view.',
   source: 'https://www.svt.se/nyheter/lokalt/orebro/nya-vattentornet',
 
-  // An empty basket, and a mushroom full of water. He opens the tap, she aims the hose from the roof, and where it lands they come up. Then he goes home past the biggest one of all, and takes out his knife.
+  // An empty basket, and a mushroom full of water. He opens the tap, she aims the hose from the roof, and where it lands, over in the woods of Kilsbergen, they come up. Then he goes home past the biggest one of all, and takes out his knife.
   show(stage) {
     const { kit, root, sound, sparks, target } = stage, land = ground(), s = land.spot('svampen')
     const TURN = 0.9, ON = 2.1, LAND = 3.5, DONE = 9.6, OFF = 9.9, PICK = 10.1, WALK = 12.1, KNIFE = 13.7, SINK = 14.5, CUP = 16.2, UP = 17.5, END = 19.4
-    quiet(stage, 0.5, 12, 10, 16); away(root, target('svampen'))
+    quiet(stage, -5.2, 1.6, -1.5, 2.4); away(root, target('svampen'))
 
     // ---------- the tower, which can go down as well as up ----------
     const lawn = kit.live(root, s.x, s.y, s.z); kit.disk(lawn, '#79bd4c', 0.98, 0.02, 0, -0.01, 0, 0.97, 32); kit.disk(lawn, '#c9bfae', 0.4, 0.02, 0, 0, 0, 0.39, 24)
@@ -33,17 +33,19 @@ export default defineFinale({
     valve.rotation.y = YAW; knife.scale.setScalar(1.7); const cup = kit.live(root); kit.disk(cup, '#ffffff', 0.024, 0.04, 0, 0, 0, 0.032, 12); kit.disk(cup, '#5a3a24', 0.027, 0.004, 0, 0.037, 0, 0.027, 12); kit.disk(cup, '#ffffff', 0.05, 0.006, 0, -0.005, 0, 0.05, 14)
 
     // ---------- the name: moss where the water lands, and then what grows in it ----------
-    const name = onLand(stage, NAME, floor, { at: [5.8, 13.4], wide: 6.6, own: DOTTED }), line = pen(name.strokes, 0.02), moss = band(root, name.strokes, line.starts, new T.MeshStandardMaterial({ color: '#4f7f35', roughness: 1 }), { half: 0.105, z: 0.02, put: name.put })
-    const cap = (g: T.Group, c: string) => { toadstool(kit, g, 0, 0, 1, c) }, kinds = ['#dc3524', '#ffae14', '#8f4f28'].map((c) => mould((g) => cap(g, c)))
-    const all = along(name.strokes, line.starts, 0.098).map((d, i) => ({ p: name.put(d.x + 0.02 * (dice(i, 1) - 0.5), d.y + 0.02 * (dice(i, 2) - 0.5)), at: d.at, kind: d.letter % 3, big: 0.2 + 0.07 * dice(i, 3), i })), beds = kinds.map((g, k) => crowd(root, g, all.filter((m) => m.kind === k).length)); beds.forEach((b) => (b.mesh.castShadow = true))
-    const PICKED = [2.62, 2.95, 3.28].map((x) => all.reduce((a, m, i) => (Math.hypot(m.p.x - x, m.p.z - 14) < Math.hypot(all[a].p.x - x, all[a].p.z - 14) ? i : a), 0))
+    const name = nameOn(stage, { at: [-2.2, 0.35], wide: 5.3 }), line = pen(name.strokes, 0.02), moss = band(root, name.strokes, line.starts, new T.MeshStandardMaterial({ color: '#4f7f35', roughness: 1 }), { half: 0.105, z: 0.02, put: name.put })
+    const cap = (g: T.Group, c: string) => { toadstool(kit, g, 0, 0, 1, c) }, kinds = ['#dc3524', '#ffae14', '#f6ead2'].map((c) => mould((g) => cap(g, c)))
+    const all = along(name.strokes, line.starts, 0.098).map((d, i) => ({ p: name.put(d.x + 0.02 * (dice(i, 1) - 0.5), d.y + 0.02 * (dice(i, 2) - 0.5)), at: d.at, kind: d.letter % 3, big: 0.19 + 0.06 * dice(i, 3), i })), beds = kinds.map((g, k) => crowd(root, g, all.filter((m) => m.kind === k).length)); beds.forEach((b) => (b.mesh.castShadow = true))
+    const PICKED = [0.12, 0.38, 0.64].map((l) => name.put(l - name.wide / 2, -0.5)).map((q) => all.reduce((a, m, i) => (m.p.distanceTo(q) < all[a].p.distanceTo(q) ? i : a), 0)), FEET = name.put(0, -0.5).z + 0.36
 
     // ---------- the jet ----------
     const N = 170, FLY = LAND - ON - 0.2, jet = crowd(root, new T.SphereGeometry(1, 7, 5), N, new T.MeshStandardMaterial({ color: '#d5f1ff', roughness: 0.2, emissive: '#4aa3d0', emissiveIntensity: 0.25 })), splash = crowd(root, new T.SphereGeometry(1, 6, 4), 60, new T.MeshBasicMaterial({ color: '#ffffff' }))
     const mouth = V(at(0.76, 0.2)[0], s.y + 1.725 + 0.24, at(0.76, 0.2)[1]), far = (t: number) => pace(t, LAND, DONE, 0.05) * line.long, p = V(), a = V(), b = V(), q = new T.Quaternion(), e = new T.Euler()
     const aim = (t: number, out: T.Vector3) => { line.at(far(t), a); return name.put(a.x, a.y, 0.05, out) }
-    const bow = rainbow(kit, root, 4.4, 0.75); bow.position.set(5.2, 0, 11)
-    const path = new T.CatmullRomCurve3([V(3, 0, 14.75), V(1.6, 0, 11), V(1.3, 0, 7), V(3.7, 0, 3.6), V(at(0.98, -0.55)[0], 0, at(0.98, -0.55)[1])])
+    const bow = rainbow(kit, root, 3.4, 0.55); bow.position.set(-1.7, 0.2, -2.2)
+    const FROM = all[PICKED[2]].p.x - 0.05, path = trail([FROM, FEET], [-2.2, FEET + 0.12], [-0.4, FEET + 0.1], [1.3, 1.5], [at(0.98, -0.55)[0], at(0.98, -0.55)[1]])
+    // The trees make room for what grows faster.
+    const steps = reach([...path.points, ...Array.from({ length: 16 }, (_, i): [number, number] => [FROM - i * 0.12, FEET])]), room = makeRoom(stage, 'mushrooms', { bed: bedOf(name.near, 0.12, 0.32), gone: (x, z) => (steps(x, z) < 0.2 || (Math.abs(x - FROM + 0.3) < 0.8 && z > FEET && z < FEET + 0.9) ? LAND : blocks(name.near, x, z, 0.24) ? LAND - 0.5 + 0.9 * (x + 5) : -1) })
     const WALTZ = [[53, 65, 69], [48, 64, 70], [53, 65, 72], [46, 65, 74]]
     return {
       seconds: END,
@@ -58,11 +60,12 @@ export default defineFinale({
       ],
       shots: [
         { at: 0, turn: from(36), pitch: 14, near: 0.066, target: [at(0.5)[0], 0.6, at(0.5)[1]] }, { at: ON - 0.3, turn: from(34), pitch: 14, near: 0.066, target: [at(0.5)[0], 0.64, at(0.5)[1]] }, { at: ON + 0.6, turn: from(26), pitch: 18, near: 0.12, target: [s.x + 0.5, 1.8, s.z + 1.4] },
-        { at: LAND + 0.8, turn: from(-4), pitch: 38, near: 0.3, target: [5, 0.4, 12.6] }, { at: 7, turn: from(0), pitch: 48, near: 0.27, target: [5.5, 0.3, 12.7] }, { at: PICK, turn: from(0), pitch: 48, near: 0.27, target: [5.5, 0.3, 12.7] },
-        { at: PICK + 0.9, turn: from(-6), pitch: 26, near: 0.12, target: [3.5, 0.5, 13.9] }, { at: WALK, turn: from(-6), pitch: 26, near: 0.14, target: [3, 0.5, 13.6] }, { at: KNIFE - 0.2, turn: from(48), pitch: 12, near: 0.085, target: [at(0.5)[0], 0.85, at(0.5)[1]] }, { at: SINK + 0.6, turn: from(50), pitch: 15, near: 0.07, target: [at(0.5)[0], 0.55, at(0.5)[1]] }, { at: UP, turn: from(48), pitch: 16, near: 0.07, target: [at(0.5)[0], 0.58, at(0.5)[1]] }, { at: END - 0.3, turn: from(2), pitch: 47, near: 0.5, target: [4.6, 0.4, 9.3] }, { at: END, turn: from(2), pitch: 47, near: 0.5, target: [4.6, 0.4, 9.3] },
+        { at: LAND + 0.8, turn: from(-4), pitch: 38, near: 0.29, target: [-0.8, 0.5, 0.5] }, { at: 7, turn: from(0), pitch: 48, near: 0.27, target: [-1.1, 0.4, 0.5] }, { at: PICK, turn: from(0), pitch: 48, near: 0.27, target: [-1.1, 0.4, 0.5] },
+        { at: PICK + 0.9, turn: from(-6), pitch: 26, near: 0.12, target: [FROM + 0.3, 0.6, FEET - 0.2] }, { at: WALK, turn: from(-6), pitch: 26, near: 0.14, target: [FROM + 0.7, 0.6, FEET - 0.2] }, { at: KNIFE - 0.2, turn: from(48), pitch: 12, near: 0.085, target: [at(0.5)[0], 0.85, at(0.5)[1]] }, { at: SINK + 0.6, turn: from(50), pitch: 15, near: 0.07, target: [at(0.5)[0], 0.55, at(0.5)[1]] }, { at: UP, turn: from(48), pitch: 16, near: 0.07, target: [at(0.5)[0], 0.58, at(0.5)[1]] }, { at: END - 0.3, turn: from(2), pitch: 44, near: 0.3, target: [-0.7, 0.6, 0.5] }, { at: END, turn: from(2), pitch: 44, near: 0.3, target: [-0.7, 0.6, 0.5] },
       ],
       light: (t) => t < 7 ? { night: 0.12, sky: ['#6d7f95', '#c5ccd0'], sun: '#cfd8e2', much: 0.7 * hold(t, 0, 0.8, 5, 7) } : { night: 0, sky: ['#5fa4e0', '#fdf0c4'], sun: '#ffe2a0', much: 0.7 * hold(t, 7, 8.5, END - 1, END) },
       play(t) {
+        room.clock.value = t; room.front.value = lerp(-6, 3, part(t, LAND - 0.6, DONE - 0.6))
         // The tower shivers when the water starts, and again when it sees the knife.
         const down = ramp(t, SINK, SINK + 0.7) * (1 - ramp(t, UP, UP + 1)), fear = hold(t, KNIFE + 0.3, KNIFE + 0.4, SINK, SINK + 0.1); tower.position.set(s.x + 0.012 * Math.sin(t * 55) * fear, s.y - 1.42 * down + 0.03 * boing(t, SINK + 0.7, 22, 6) + 0.03 * boing(t, UP + 1, 18, 5), s.z); tower.scale.set(1, 1 + 0.03 * boing(t, ON - 0.1, 26, 3), 1)
         hand.rotation.z = -TAU * 1.5 * (ramp(t, TURN, TURN + 0.35) + ramp(t, TURN + 0.4, TURN + 0.75) + ramp(t, TURN + 0.8, TURN + 1.15)) / 3; valve.visible = t < 11
@@ -74,8 +77,8 @@ export default defineFinale({
         // Him: at the tap, then among the letters, and home again.
         const home = part(t, WALK, KNIFE - 0.1), pick = t > 5 && t < WALK; let step = 0
         if (t < 5) { man.position.set(at(0.55, -0.05)[0], s.y + 0.02, at(0.55, -0.05)[1]); man.rotation.y = YAW + lerp(0.5, 2.7, ramp(t, 0.35, 0.75)) - 1.9 * ramp(t, ON + 0.3, ON + 0.8) }
-        else if (pick) { const k = Math.min(2.99, Math.max(0, (t - PICK) / 0.5)), i = Math.floor(k), f = k - i, m = all[PICKED[i]].p, n = all[PICKED[Math.max(0, i - 1)]].p, u = ramp(f, 0, 0.35); man.position.set(lerp(n.x, m.x, u) - 0.05, 0, 14.5); man.position.x -= 2.4 * (1 - part(t, 7.6, PICK)); man.position.y = floor(man.position.x, 14.5); man.rotation.y = Math.PI - 0.1 - 1.5 * (1 - ramp(t, PICK - 0.3, PICK + 0.2)); step = t < PICK ? +(t > 7.6) : 1 - u; man.visible = t > 7.6 }
-        else { path.getPoint(ramp(home, 0, 1), man.position); man.position.y = floor(man.position.x, man.position.z); path.getTangent(Math.min(0.999, ramp(home, 0, 1)), p); man.rotation.y = lerp(Math.atan2(p.x, p.z), YAW + 1.75, ramp(home, 0.9, 1)); step = home < 1 ? 1 : 0; if (Math.hypot(man.position.x - s.x, man.position.z - s.z) < 1) man.position.y = s.y + 0.015 }
+        else if (pick) { const k = Math.min(2.99, Math.max(0, (t - PICK) / 0.5)), i = Math.floor(k), f = k - i, m = all[PICKED[i]].p, n = all[PICKED[Math.max(0, i - 1)]].p, u = ramp(f, 0, 0.35); man.position.set(lerp(n.x, m.x, u) - 0.05, 0, FEET); man.position.x -= 1.2 * (1 - part(t, 7.6, PICK)); man.position.y = floor(man.position.x, FEET); man.rotation.y = Math.PI - 0.1 - 1.5 * (1 - ramp(t, PICK - 0.3, PICK + 0.2)); step = t < PICK ? +(t > 7.6) : 1 - u; man.visible = t > 7.6 }
+        else { path.at(ramp(home, 0, 1), man.position); man.position.y = floor(man.position.x, man.position.z); path.way(ramp(home, 0, 1), p); man.rotation.y = lerp(Math.atan2(p.x, p.z), YAW + 1.75, ramp(home, 0.9, 1)); step = home < 1 ? 1 : 0; if (Math.hypot(man.position.x - s.x, man.position.z - s.z) < 1) man.position.y = s.y + 0.015 }
         man.position.y += 0.035 * Math.abs(Math.sin(t * 13)) * step; const bend = pick && t > PICK ? hop(((t - PICK) % 0.5) / 0.5, 0.3, 1) : 0; man.rotation.x = 0.5 * bend; man.rotation.z = 0.05 * Math.sin(t * 13) * step
         const look = hold(t, KNIFE - 0.05, KNIFE + 0.15, SINK, SINK + 0.4); if (look) man.rotation.x = -0.22 * look
         const crank = hold(t, 0.6, 0.85, ON, ON + 0.3), take = hold(t, CUP - 0.2, CUP + 0.1, END, END + 1), cut = hold(t, KNIFE - 0.1, KNIFE + 0.1, SINK + 0.8, SINK + 1.2)
