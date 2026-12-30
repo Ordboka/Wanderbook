@@ -66,7 +66,7 @@ export default defineFinale({
       play(t) {
         u.clock.value = t; const again = hold(t, BITE - 0.25, BITE + 0.05, BITE + 0.6, BITE + 0.85), bad = hold(t, BITE, BITE + 0.12, BITE + 0.75, BITE + 0.95) * (dice(Math.floor(t * 14)) < 0.65 ? 1 : 0.35), wake = ramp(t, SEES, SEES + 0.15), work = t > HELPS ? 1 : 0, run = dRun(t)
         // It flickers as long as he only half means it.
-        glow.value = run > 0 ? (run < 1 ? run * (0.25 + 0.75 * +(dice(Math.floor(t * 16)) < 0.3 + run * 0.6)) : 1) * (1 - 0.92 * bad) : 0; dim.value = 1 - 0.95 * bad
+        glow.value = run > 0 ? (run < 1 ? run * (0.25 + 0.75 * +(dice(Math.floor(t * 5)) < 0.3 + run * 0.6)) : 1) * (1 - 0.92 * bad) : 0; dim.value = 1 - 0.95 * bad
         for (const { l, line, way, far, go, there, done, g, lamp } of crew) {
           const x = Math.max(0, t - go), d = Math.min(far, 3.9 * (x < 0.6 ? (x * x) / 1.2 : x - 0.3)), on = l === LAST ? 0 : part(t, there, done), along = on * line.long; if (l < LAST) (u as unknown as Record<string, { value: number }>)[`r${l}`].value = t > there ? along + (on >= 1 ? 1 : 0) : -1
           if (on <= 0) { way.getPointAt(d / far, p); way.getPointAt(Math.min(1, (d + 0.1) / far), a); way.getPointAt(Math.max(0, (d - 0.1) / far), b); a.sub(b) } else { line.at(along, w); word.put(w.x, w.y, 0, p); line.at(Math.min(line.long, along + 0.06), w); word.put(w.x, w.y, 0, a); line.at(Math.max(0, along - 0.06), w); a.sub(word.put(w.x, w.y, 0, b)) }
