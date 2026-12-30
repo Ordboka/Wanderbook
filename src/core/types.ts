@@ -93,7 +93,7 @@ export interface SceneDef<K extends string = string> {
   build(world: World3D<K>): void
 }
 
-/** A location's facts and secrets. Loaded for every place up front, so keep it free of 3D code. */
+/** A location's facts and secrets. Loaded for every place up front, except the long texts (see scripts/split-texts.mjs), so keep it plain data. */
 export const defineLocation = <const K extends string>(info: LocationInfo<K>) => info
 
 /** A location's diorama. Loaded only when somebody visits. The first argument types the secret ids. */

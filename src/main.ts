@@ -3,7 +3,7 @@ import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, parties } from '@/core/progress'
-import { around, lookup, moved, overview, places, world as top, type Place } from '@/core/registry'
+import { around, lookup, moved, overview, places, read, world as top, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
@@ -106,7 +106,7 @@ async function travel() {
   const mine = ++trip
   if (place !== invited) invited = null
   if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
-  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place)])
+  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), read(place)])
   if (here) await stage.enter(place.path)
   if (mine !== trip) return
   veil.classList.add('shut')

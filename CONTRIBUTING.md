@@ -20,7 +20,7 @@ Two more things to read: [what we like](docs/taste.md), and [the usual mistakes,
 
 ## location.ts
 
-Names, facts and clues. It is loaded for every place up front, so no 3D code here.
+Names, facts and clues. The names of every place are loaded up front, so no 3D code here. The long texts come when somebody goes there or opens the page in the Wanderbook: the build takes them out of the file, so write them as plain texts, not as variables or sums. Code that shows them calls `read(place)` first.
 
 Where the landmark stands on the parent's map: use `coords` (real latitude and longitude) if the parent scene calls `locate`, as Norway does. Otherwise use `pin: [x, z, height]`.
 
