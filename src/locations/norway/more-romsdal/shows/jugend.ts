@@ -1,10 +1,11 @@
 import * as T from 'three'
-import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
-import type { Paint } from '@/engine/kit'
+import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import type { P2 } from '@/engine/kit'
 import { arc, bends, type spell } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, band, beat, chord, ground } from '@/engine/stagecraft'
-import { NAME, clear, worker, writer } from '../stage'
+import { V, band, beat, chord, crowd, follow, ground, mould, steer } from '@/engine/stagecraft'
+import { villa } from '../alesund/villa'
+import { NAME, clear, footing, worker, writer } from '../stage'
 
 export const title = 'He only wanted a straight line'
 /** Letters as they were drawn around 1905: narrow at the waist, and no more corners than they need. */
@@ -16,111 +17,94 @@ const YOUNG: NonNullable<Parameters<typeof spell>[2]> = {
   A: [0.74, (p) => [arc(p([0, 0], [0.06, 0.62]), 0.37, 0.64, 0.31, 0.36, 180, 0).lineTo(0.74, 0) as T.Path, p([0.05, 0.36], [0.69, 0.36])]],
   L: [0.56, (p) => [(p([0.04, 1], [0.03, 0.24]) as T.Path).bezierCurveTo(0.03, 0, 0.3, 0.04, 0.58, 0.02) as T.Path]],
 }
-const Z = 12.9, FRONT = Z + 0.02, FOOT = 1.55, WIDE = 11.6, W = 15, H = 7.9, DESK: [number, number] = [-4.1, 17.4], Q = 0.32
-
-// Which letters each shoot writes. The space and the new line count as well.
-const JOBS = [[0, 2, 7], [1, 3, 8], [5, 9, 11], [10, 12, 13]]
+/** The name lies off Ålesund, turned towards somebody who looks from the south-west. The desk stands on an islet by the town. */
+const TURN = 24, MID: [number, number, number] = [7.6, 0.05, 13.4], WIDE = 14.4, DESK = [13.82, 3.45], K = 0.5, SLASH = 2, AIM: [number, number, number] = [7.7, 0, 8.7]
 
 export default defineFinale({
   text: 'Nobody planned to make Ålesund an Art Nouveau town. According to the people at its Art Nouveau centre, several architects with the same sort of ideas simply turned up at the same time. It has been hard to find a straight line there ever since.',
   source: 'https://www.fjordnorway.com/en/inspiration/alesund--the-art-nouveau-town',
 
-  // An architect draws one straight line for a plain grey house. The line has other plans: it grows leaves, runs up the wall and flowers into the name. In the end only his moustache is still straight.
+  // An architect rules one straight line. The line has other plans: it slips off his board and into the sea, every plain grey house it swims past becomes a villa with a tower, and out on the water it puts out leaves and flowers and curls into the name. He throws his ruler after it, and that is just what the Ø was missing: one straight line.
   show(stage) {
-    const { kit, root, sound, sparks } = stage, RULE = 0.5, BOLT = 2.7, WRITE = 4.9, WROTE = 10.6, BLOOM = 11, TASH = 14.8, END = 19
-    clear(stage, 'ona')
-    const name = ground(stage, NAME, { at: [0, FOOT + 3.1, FRONT + 0.1], wide: WIDE, lean: 0, own: YOUNG }), gold = new T.MeshStandardMaterial({ color: '#d9a02e', roughness: 0.35, metalness: 0.35, emissive: '#6a3f08', emissiveIntensity: 0.55 }), leafy = '#4f8a55'
+    const { kit, root, sound, sparks } = stage, RULE = 0.4, BOLT = 2.5, SEA = 5.3, WRITE = 6.4, WROTE = 11.5, FLING = 12.9, SPLASH = 14.1, TASH = 15.9, END = 19.3
+    clear(stage, 'xbow')
+    const floor = footing(stage), all = ground(stage, NAME, { at: MID, wide: WIDE, yaw: TURN, own: YOUNG }), slash = all.strokes[SLASH], strokes = all.strokes.filter((_, i) => i !== SLASH), pen = writer(strokes, WRITE, WROTE, 0.05)
 
-    // ---------- the quay ----------
-    kit.box(root, '#8d8a86', 18.6, Q + 0.3, 8.6, 0, -0.3, 15.2); kit.box(root, '#b4afa6', 18.8, 0.07, 8.8, 0, Q - 0.06, 15.2)
-    for (let i = 0; i < 13; i++) kit.rod(root, '#6d5a48', [-9 + i * 1.5, -0.2, 19.72], [-9 + i * 1.5, Q + 0.12, 19.72], 0.09)
-    for (const x of [-7.4, 7.4]) { kit.disk(root, '#33394a', 0.12, 0.26, x, Q, 19.1, 0.15) ; kit.ball(root, '#33394a', 0.17, x, Q + 0.28, 19.1, 0.07) }
-
-    // ---------- the house, first as it was meant ----------
-    const plain = kit.live(root, 0, Q, Z), fine = kit.live(root, 0, Q, Z), grey: Paint = '#a7a8a6'
-    kit.box(plain, grey, W, H, 2.4, 0, 0, -1.25); kit.box(plain, '#8f918f', W + 0.1, 0.12, 2.5, 0, H, -1.25)
-    const door = (g: T.Object3D, x: number, c: Paint, round: boolean) => { const w = 0.9, h = 1.0; kit.box(g, c, w, h, 0.08, x, 0, 0.02); if (round) { const a = kit.disk(g, c, w / 2, 0.08, x, h, -0.02, w / 2, 24); a.rotation.x = Math.PI / 2 } }
-    for (let i = 0; i < 7; i++) { const x = (i - 3) * 2; door(plain, x, i === 3 ? '#5b5048' : '#5d6670', false) }
-    // The coat of plaster, which spreads from below.
-    const coat = kit.live(fine), dress = kit.live(fine), towers = [-1, 1].map((s) => kit.live(fine, s * (W / 2 - 0.1), 0, -0.9)), crown = kit.live(fine, 0, H, -0.2), CREAM = '#f3e4c3', STONE = '#c9a58c'
-    kit.box(coat, CREAM, W + 0.08, H, 2.46, 0, 0, -1.25)
-    kit.box(dress, STONE, W + 0.16, 0.34, 2.56, 0, 0, -1.26); kit.box(dress, STONE, W + 0.14, 0.09, 2.54, 0, FOOT + 0.02, -1.25); const lamps = kit.glow('#ffcf7a', '#4f6f86')
-    for (let i = 0; i < 7; i++) { const x = (i - 3) * 2, big = i === 3; for (const [k, c, z] of [[1.22, STONE, 0], [1, big ? '#2f6a5c' : lamps, 0.05]] as const) { const g = kit.group(dress, x, 0, z); g.scale.set(k, k * 0.98, 1); door(g, 0, c, true) } if (!big) { kit.box(dress, '#fff8ea', 0.05, 1.4, 0.04, x, 0, 0.11); kit.box(dress, '#fff8ea', 0.9, 0.05, 0.04, x, 0.95, 0.11) } else for (const s of [-1, 1]) kit.ball(dress, '#d9a02e', 0.05, x + s * 0.1, 0.6, 0.13) }
-    towers.forEach((g, i) => { const h = H + (i ? 1.5 : 0.7), r = 0.95, roof = '#4f9a86'; kit.disk(g, i ? '#ecd3b4' : CREAM, r, h, 0, 0, 0, r, 20); kit.disk(g, STONE, r + 0.06, 0.36, 0, 0, 0, r + 0.04, 20); for (const y of [2.2, 4.2, 6.2]) for (const a of [-0.5, 0.35]) { const w = kit.group(g, Math.sin(a) * r, y, Math.cos(a) * r); w.rotation.y = a; kit.box(w, STONE, 0.42, 0.95, 0.07); kit.box(w, lamps, 0.3, 0.8, 0.1, 0, 0.07, 0) } kit.disk(g, STONE, r + 0.12, 0.14, 0, h, 0, r + 0.18, 20)
-      kit.lathe(g, roof, i ? [[1.12, 0], [1.02, 0.3], [0.62, 0.85], [0.4, 1.5], [0.2, 2.2], [0, 2.9]] : [[1.08, 0], [1.2, 0.35], [1.12, 0.8], [0.7, 1.2], [0.3, 1.45], [0.16, 1.9], [0, 2.5]], 0, h + 0.14, 0, 20); kit.ball(g, '#d9a02e', 0.13, 0, h + (i ? 3.05 : 2.65), 0) })
-    { // a gable that nobody could have drawn with a ruler
-      const o: [number, number][] = [], arcs = 44; for (let i = 0; i <= arcs; i++) { const u = (i / arcs) * 2 - 1, y = 1.75 * Math.cos((u * Math.PI) / 2) ** 0.75 + 0.42 * Math.cos(u * Math.PI * 2.5) * (1 - u * u); o.push([u * 4.3, Math.max(0, y)]) }
-      kit.cut(crown, STONE, [[-4.5, -0.1], ...o.map(([x, y]): [number, number] => [x * 1.04, y + 0.13]), [4.5, -0.1]], 0.5, 0, 0, 0); kit.cut(crown, CREAM, [[-4.3, -0.1], ...o, [4.3, -0.1]], 0.56, 0, 0, 0); kit.disk(crown, STONE, 0.62, 0.62, 0, 1.05, -0.31, 0.62, 28).rotation.x = Math.PI / 2; const eye = kit.disk(crown, lamps, 0.5, 0.68, 0, 1.05, -0.31, 0.5, 28); eye.rotation.x = Math.PI / 2; for (let i = 0; i < 4; i++) kit.box(crown, '#fff8ea', 0.04, 1, 0.04, 0, 1.05, 0.38).rotation.z = (i * Math.PI) / 4
-    }
-
-    // ---------- the drawing board ----------
-    const desk = kit.live(root, DESK[0], Q, DESK[1]), board = kit.live(desk, 0, 0.68, 0); board.rotation.x = 0.34
+    // ---------- the drawing board, on an islet in front of the town ----------
+    const set = kit.live(root, DESK[0], Math.max(floor(DESK[0], DESK[1]), floor(DESK[0] + 0.15, DESK[1]), floor(DESK[0], DESK[1] - 0.3)) + 0.01, DESK[1]); set.scale.setScalar(K); kit.disk(set, '#8f938f', 1.25, 0.3, 0, -0.32, -0.3, 1.15, 11); kit.disk(set, '#8cbd68', 1.12, 0.04, 0, -0.035, -0.3, 1.05, 11)
+    const desk = kit.live(set), board = kit.live(desk, 0, 0.68, 0); board.rotation.x = 0.34
     for (const s of [-1, 1]) { kit.rod(desk, '#7d5c3e', [s * 0.62, 0, 0.3], [s * 0.45, 0.68, 0], 0.035); kit.rod(desk, '#7d5c3e', [s * 0.62, 0, -0.35], [s * 0.45, 0.68, 0], 0.035) } kit.box(board, '#a8825a', 1.7, 0.05, 1.05, 0, -0.05, 0); kit.box(board, '#fdfaf0', 1.55, 0.012, 0.9, 0, 0, 0); for (const [x, z, w, d] of [[0.45, -0.1, 0.5, 0.012], [0.45, -0.34, 0.5, 0.012], [0.2, -0.22, 0.012, 0.25], [0.7, -0.22, 0.012, 0.25]]) kit.box(board, '#8a90a0', w, 0.004, d, x, 0.012, z) // a box: that is his house
-    kit.box(root, '#8a6846', 1.3, 0.22, 0.5, DESK[0], Q, DESK[1] - 0.8)
+    kit.box(set, '#8a6846', 1.3, 0.22, 0.5, 0, 0, -0.8)
     const ruler = kit.live(board, -0.05, 0.02, 0.13), bent = kit.live(ruler), stiff = kit.live(ruler); kit.box(stiff, '#e0b54a', 1.3, 0.02, 0.09); kit.tube(bent, '#e0b54a', Array.from({ length: 14 }, (_, i): [number, number, number] => [-0.65 + i * 0.1, 0.02 + 0.03 * Math.sin(i), 0.13 * Math.sin(i * 1.05)]), 0.03)
-    const he = worker(kit, root, { coat: '#3b4458', trousers: '#2b3040', hair: '#4a3326', size: 2.1 }), pencil = kit.live(root); kit.rod(pencil, '#c8443a', [0, 0.05, 0], [0, 0.34, 0], 0.02); kit.cone(pencil, '#e9d2a0', 0.02, 0.05, 0, 0.05, 0, 8).rotation.x = Math.PI
+    const he = worker(kit, set, { coat: '#3b4458', trousers: '#2b3040', hair: '#4a3326', size: 2.1 }), pencil = kit.live(set); kit.rod(pencil, '#c8443a', [0, 0.05, 0], [0, 0.34, 0], 0.02); kit.cone(pencil, '#e9d2a0', 0.02, 0.05, 0, 0.05, 0, 8).rotation.x = Math.PI
     kit.disk(he.head, '#22242e', 0.092, 0.11, 0, 0.115, -0.01, 0.088); kit.disk(he.head, '#22242e', 0.13, 0.014, 0, 0.115, -0.005); kit.box(he.g, '#fbf6ea', 0.07, 0.1, 0.02, 0, 0.27, 0.078); kit.box(he.g, '#c8443a', 0.05, 0.025, 0.02, 0, 0.32, 0.085); kit.ball(he.head, '#eab48e', 0.018, 0, 0.045, 0.09)
     const tash = [-1, 1].map((s) => Array.from({ length: 13 }, (_, i) => { const b = kit.live(he.head); kit.ball(b, '#3a2518', lerp(0.019, 0.007, i / 12)); return { b, s, u: i / 12 } })).flat()
-    const mason = worker(kit, root, { coat: '#c9803f', trousers: '#5d5348', hair: '#c8702e', hat: '#7a6a58', size: 1.75 }), boy = worker(kit, root, { coat: '#5d8a6a', trousers: '#4d4038', hair: '#e0b04a', size: 1.3 }), pot = kit.live(root); kit.disk(pot, '#b5563c', 0.12, 0.2, 0, 0, 0, 0.16)
+    const onBoard = (x: number, z: number) => { desk.updateMatrix(); board.updateMatrix(); return V(x, 0.03, z).applyMatrix4(board.matrix).applyMatrix4(desk.matrix) }, L0 = onBoard(-0.65, 0.06), L1 = onBoard(0.6, 0.06), out = (v: T.Vector3) => v.clone().multiplyScalar(K).add(set.position)
 
-    // ---------- the line that grows ----------
-    const line = (pts: [number, number, number][]) => new T.CatmullRomCurve3(pts.map((p) => V(...p)), false, 'centripetal'), onBoard = (x: number, z: number) => { desk.updateMatrix(); board.updateMatrix(); return V(x, 0.03, z).applyMatrix4(board.matrix).applyMatrix4(desk.matrix) }
-    const L0 = onBoard(-0.65, 0.06), L1 = onBoard(0.6, 0.06), wall = (x: number, y: number): [number, number, number] => [x, y, FRONT + 0.12], X = W / 2 - 1.12
-    const stems = [
-      { c: line([L0.toArray(), L1.toArray()] as [number, number, number][]), a: RULE + 0.3, b: BOLT - 0.5 },
-      { c: line([L1.toArray() as [number, number, number], [-2.9, 1.7, 17.4], [-2.2, 1.0, 17], [-2.4, 0.42, 16.3], [-1.2, 0.4, 15.4], [-2.6, 0.4, 14.7], [-4.6, 0.4, 14.9], [-5.6, 0.42, 14], [-6.3, 0.5, 13.3], wall(-X, 1.2), wall(-X - 0.12, 2.6), wall(-X + 0.12, 4.2), wall(-X - 0.1, 5.8), wall(-X + 0.1, 7), wall(-X + 0.6, 7.65), wall(-X + 1.25, 7.55), wall(-X + 1.35, 7.1), wall(-X + 0.95, 7)]), a: BOLT, b: WRITE + 1.6 },
-      { c: line([[-1.2, 0.4, 15.4], [0.6, 0.4, 15.9], [2.4, 0.4, 14.9], [4.6, 0.4, 15.3], [5.8, 0.42, 14], [6.3, 0.5, 13.3], wall(X, 1.2), wall(X + 0.12, 2.6), wall(X - 0.12, 4.2), wall(X + 0.1, 5.8), wall(X - 0.1, 7), wall(X - 0.6, 7.65), wall(X - 1.25, 7.55), wall(X - 1.35, 7.1), wall(X - 0.95, 7)]), a: BOLT + 0.75, b: WRITE + 2.1 },
-    ].map((s, i) => { const n = i ? 260 : 40, m = new T.Mesh(new T.TubeGeometry(s.c, n, i ? 0.062 : 0.02, 7), i ? gold : kit.lit('#3a3f52')); m.userData.keep = m.userData.ghost = true; m.frustumCulled = false; root.add(m); return { ...s, m, n } })
-    const PENS = JOBS.map((letters, i) => { const strokes = name.strokes.filter((s) => letters.includes(s.letter)); return writer(strokes, WRITE + i * 0.35, WROTE - (3 - i) * 0.3, 0.02) }), GROUPS = JOBS.map((l) => name.strokes.filter((s) => l.includes(s.letter)))
-    const shade = new T.MeshStandardMaterial({ color: '#7a3f22', roughness: 0.9 }), inks = PENS.flatMap((p, i) => [[gold, 0.072, 8, 0], [shade, 0.112, 0, -0.035]].map(([m, half, round, z]) => ({ i, b: band(name.group, GROUPS[i], p.starts, m as T.Material, { half: half as number, round: round as number, z: z as number, step: 0.025 }) })))
-    // Leaves along the stems, and flowers where something ends.
-    const sprout = (at: T.Vector3, turn: number, when: number, big: number, flower: string | null) => {
-      const g = kit.live(root); g.position.copy(at); g.rotation.z = turn
-      if (flower) { for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU, b = kit.ball(g, flower, 0.115, Math.cos(a) * 0.12, Math.sin(a) * 0.12, 0.03, 0.062, 0.03); b.rotation.z = a } kit.ball(g, '#f6d25a', 0.07, 0, 0, 0.07, 0.07, 0.04) } else { kit.ball(g, leafy, 0.17, 0.17, 0, 0, 0.065, 0.025); kit.ball(g, '#7fb56a', 0.12, 0.16, 0.01, 0.018, 0.022, 0.014) }
-      return { g, when, big, flower: !!flower }
-    }
-    const buds = [...stems.slice(1).flatMap((s, j) => Array.from({ length: 30 }, (_, i) => { const u = (i + 1) / 31, p = s.c.getPointAt(u), d = s.c.getTangentAt(u), flat = p.z > FRONT + 0.3, side = i % 2 ? 1 : -1; const b = sprout(p, flat ? 0 : Math.atan2(d.y, d.x) + side * 0.95, lerp(s.a, s.b, u) + 0.12, 1 + 0.3 * dice(i, j), i % 7 === 6 && !flat ? '#d8483c' : null); if (flat) { b.g.rotation.set(0, Math.atan2(-d.z, d.x) + side * 0.95, 0.3); b.g.position.y += 0.03 } return b })),
-      ...stems.slice(1).map((s, j) => sprout(s.c.getPointAt(1).add(V(0, 0, 0.05)), 0, s.b + 0.1 + j * 0.05, 2.1, '#d8483c')),
-      ...GROUPS.flatMap((g, i) => g.flatMap((s, j) => { const end = s.at(1), w = s.way(1), p = name.put(end.x, end.y, 0.05), when = PENS[i].when(PENS[i].starts[j] + s.long); return s.long < 0.75 ? [] : [sprout(p, 0, Math.max(when, BLOOM - 1.2 + end.x * 0.12 + 0.4), 0.86, ['#d8483c', '#e8857a'][j % 2]), sprout(p.clone().add(V(0, 0, -0.06)), Math.atan2(w.y, w.x) + 0.7, when + 0.1, 0.75, null)] }))]
+    // ---------- plain grey houses, and what becomes of them ----------
+    const HOUSES = ([[13.15, 0.72, 0.5, '#f0c763', 1], [14.32, 2.08, 0.2, '#e79a86', -1], [15.42, 1.0, -0.1, '#9fc4b4', 1], [16.35, 2.25, -0.35, '#f3e4c3', -1]] as const).map(([x, z, turn, color, turret], i) => {
+      const y = 0.03 + 0.5 * Math.max(...[[0, 0], [0.18, 0.15], [-0.18, 0.15], [0.18, -0.15], [-0.18, -0.15]].map(([a, b]) => floor(x + a, z + b))), g = kit.live(root, x, y, z), plain = kit.live(g), fine = kit.live(g); g.rotation.y = turn; kit.disk(g, '#8f938f', 0.42, y + 0.1, 0, -y - 0.08, 0, 0.36, 9)
+      kit.box(plain, '#a7a8a6', 0.5, 0.5, 0.42); kit.box(plain, '#8f918f', 0.53, 0.03, 0.45, 0, 0.5, 0); for (const u of [-0.15, 0, 0.15]) for (const v of [0.08, 0.3]) kit.box(plain, u || v > 0.1 ? '#5d6670' : '#5b5048', 0.08, u || v > 0.1 ? 0.11 : 0.18, 0.02, u, u || v > 0.1 ? v : 0, 0.21)
+      villa(kit, fine, color, 0, 0, { w: 0.52, d: 0.46, h: 0.62, turret, floors: 2, plain: true, dome: ['#4f9c86', '#5f7fa8', '#b5563c', '#4f9c86'][i] })
+      return { g, plain, fine, x, z, when: 0 }
+    })
 
-    const B = 60 / 168, WALTZ = '67:1 72:1 76:1 79:2 76:1 77:1 74:1 71:1 74:2 67:1 69:1 72:1 77:1 81:2 77:1 76:1 72:1 74:1 72:3'
-    const plop = (at: number, k: number): Cue => [at, () => sound.note(k, { voice: 'glass', dur: 0.4, vol: 0.055 })]
+    // ---------- the line that has a will of its own ----------
+    const first = all.put(strokes[0].at(0).x, strokes[0].at(0).y), a0 = out(L1), WAY: P2[] = [[13.75, 2.5], [13.3, 1.55], [13.9, 1.3], [14.7, 1.55], [15.1, 1.6], [15.75, 1.65], [15.95, 2.7], [15.3, 3.4], [15.2, 4.5], [13.9, 6.2], [14.3, 7.6], [12.4, 8.2], [10.6, 9.5], [8.4, 9.1], [6.2, 10.3], [3.6, 10.6], [1.6, 12.6], [1.2, 14.6]]
+    const course = new T.CatmullRomCurve3([a0, a0.clone().add(V(0.09, 0.03, -0.03)), a0.clone().add(V(0.13, -0.06, -0.3)), ...WAY.map(([x, z]) => V(x, Math.max(0.05, floor(x, z) + 0.03), z)), first], false, 'centripetal'), N = 520, spots = course.getSpacedPoints(N).map((p, i) => (i < 12 ? p : p.setY(Math.max(0, floor(p.x, p.z)) + 0.05))), swim = (t: number) => (t < SEA ? 0.36 * part(t, BOLT, SEA) : 0.36 + 0.64 * part(t, SEA, WRITE)), at = (t: number) => { const k = Math.min(N - 0.001, swim(t) * N), i = Math.floor(k); return V().lerpVectors(spots[i], spots[i + 1], k - i) }, when = (u: number) => (u < 0.36 ? lerp(BOLT, SEA, u / 0.36) : lerp(SEA, WRITE, (u - 0.36) / 0.64))
+    for (const h of HOUSES) { let best = 9; spots.slice(0, 210).forEach((p, i) => { const d = Math.hypot(p.x - h.x, p.z - h.z); if (d < best) { best = d; h.when = when(i / N) } }) }
+    const green = new T.MeshStandardMaterial({ color: '#d5ec9c', roughness: 0.7, emissive: '#6f8a30', emissiveIntensity: 0.5 }), stem = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(spots.filter((_, i) => i % 2 === 0)), N, 0.045, 6), green); stem.userData.keep = stem.userData.ghost = true; stem.frustumCulled = false; root.add(stem)
+    const ruled = new T.Mesh(new T.TubeGeometry(new T.LineCurve3(L0, L1), 40, 0.02, 7), kit.lit('#3a3f52')); ruled.userData.keep = ruled.userData.ghost = true; set.add(ruled)
+    const letters = band(all.group, strokes, pen.starts, green, { half: 0.052, round: 8, z: 0.02, step: 0.025 })
+    // Leaves of water lilies on both sides, and a flower here and there.
+    const s = all.size, leaf = mould((g) => { const pts: P2[] = Array.from({ length: 15 }, (_, i) => { const a = 0.35 + (i / 14) * (TAU - 0.7); return [Math.cos(a) * 0.17, Math.sin(a) * 0.17] }); kit.area(g, '#ffffff', [[0.02, 0], ...pts], { h: 0.014, soft: false }) }), lily = mould((g) => { for (const [n, r, y, c] of [[8, 0.12, 0.03, '#f7b9cf'], [6, 0.075, 0.07, '#ffffff']] as const) for (let k = 0; k < n; k++) { const b = kit.ball(g, c, 0.075, Math.cos((k / n) * TAU) * r, y, Math.sin((k / n) * TAU) * r, 0.022, 0.036); b.rotation.set(0, -(k / n) * TAU, 0.5, 'YXZ') } kit.ball(g, '#ffc93a', 0.045, 0, 0.09, 0, 0.04) })
+    const pads = [
+      ...Array.from({ length: 64 }, (_, i) => { const u = 0.1 + (0.89 * i) / 64, k = Math.floor(u * N), p = spots[k], d = spots[k + 1].clone().sub(p).normalize(), side = i % 2 ? 1 : -1; return { p: V(p.x - d.z * side * 0.17, Math.max(0.03, floor(p.x - d.z * side * 0.17, p.z + d.x * side * 0.17) + 0.03), p.z + d.x * side * 0.17), when: when(u) + 0.15, big: 0.8 + 0.4 * dice(i), turn: dice(i, 2) * TAU, flower: i % 9 === 5, stays: false } }),
+      ...strokes.flatMap((l, j) => { const n = Math.round(l.long / 0.105); return Array.from({ length: n }, (_, i) => { const k = (i + 0.5) / n, p = l.at(k), w = l.way(k), side = i % 2 ? 1 : -1, o = 0.07; return { p: all.put(p.x - w.y * side * o, p.y + w.x * side * o, 0).setY(0.045 + 0.004 * (i % 3)), when: pen.when(pen.starts[j] + k * l.long) + 0.12, big: (0.62 + 0.22 * dice(i, j)) * (s / 2.3), turn: dice(i, j + 3) * TAU, flower: false, stays: true } }) }),
+      ...strokes.map((l, j) => { const p = l.at(j % 2 ? 0 : 1); return { p: all.put(p.x, p.y, 0.05), when: pen.when(pen.starts[j] + (j % 2 ? 0 : l.long)) + 0.3, big: 1.35, turn: j, flower: true, stays: true } }),
+    ], leaves = pads.filter((p) => !p.flower), lilies = pads.filter((p) => p.flower), low = crowd(root, leaf, leaves.length), high = crowd(root, lily, lilies.length); low.mesh.castShadow = false
+    leaves.forEach((_, i) => low.tint(i, ['#5fa850', '#79bb58', '#4b9455'][Math.floor(dice(i, 7) * 3)]))
+
+    // ---------- the ruler, once more ----------
+    const s0 = all.put(slash.at(0).x, slash.at(0).y), s1 = all.put(slash.at(1).x, slash.at(1).y), goal = s0.clone().lerp(s1, 0.5).setY(0.16), LONG = s0.distanceTo(s1), thrown = kit.live(root); kit.box(thrown, '#f2b93a', 1, 0.05, 0.085, 0, -0.025, 0); for (let i = 1; i < 14; i++) kit.box(thrown, '#7a4a20', 0.006, 0.004, i % 5 ? 0.03 : 0.05, i / 14 - 0.5, 0.025, i % 5 ? 0.025 : 0.016); const straight = steer(new T.Quaternion(), s1.clone().sub(s0)), hand0 = out(V(-0.1, 1.05, -0.5))
+
+    const B = 60 / 168, WALTZ = '67:1 72:1 76:1 79:2 76:1 77:1 74:1 71:1 74:2 67:1 69:1 72:1 77:1 81:2 77:1 76:1 72:1 74:1 72:2'
+    const q = new T.Quaternion(), e = new T.Euler(), HIM = out(V(0, 0.75, -0.2)).toArray() as [number, number, number]
     return {
       seconds: END,
       cues: [
-        [RULE + 0.3, () => sound.hiss({ from: 3200, to: 3600, dur: 1.3, vol: 0.045 })], [BOLT - 0.4, () => sound.note(72, { voice: 'wood', dur: 0.1, vol: 0.16 })], [BOLT, () => sound.glide(300, 1100, { dur: 0.6, vol: 0.08, type: 'triangle' })], [3.55, () => sound.glide(500, 180, { dur: 0.35, vol: 0.09, type: 'triangle' })],
+        [RULE + 0.3, () => sound.hiss({ from: 3200, to: 3600, dur: 1.2, vol: 0.045 })], [BOLT - 0.35, () => sound.note(72, { voice: 'wood', dur: 0.1, vol: 0.16 })], [BOLT, () => sound.glide(300, 1100, { dur: 0.6, vol: 0.08, type: 'triangle' })], [BOLT + 0.35, () => sound.hiss({ from: 1800, to: 700, dur: 0.3, vol: 0.09 })],
+        ...HOUSES.map((h, i): Cue => [h.when, () => { sound.glide(150 + i * 40, 520 + i * 90, { dur: 0.4, vol: 0.1, type: 'triangle' }); sound.note([72, 76, 79, 84][i], { voice: 'glass', dur: 0.6, vol: 0.09 }); sparks.burst([h.x, h.g.position.y + 0.7, h.z], { n: 18, colors: ['#4f9a86', '#d9a02e', '#f3e4c3'], up: 1, speed: 0.8, size: 0.035 }) }]),
         // A waltz, made up for this, since nothing here can walk straight.
-        [WRITE - 0.4, () => sound.tune(WALTZ, { bpm: 168, voice: 'organ', vol: 0.06 })], ...beat(WRITE - 0.4, B, 21, (i) => { const c = [48, 43, 43, 53, 48, 43, 48][Math.floor(i / 3)]; if (i % 3) { sound.note(c + 12, { voice: 'wood', dur: 0.12, vol: 0.07 }); sound.note(c + 16, { voice: 'wood', dur: 0.12, vol: 0.06 }) } else sound.note(c, { voice: 'wood', dur: 0.25, vol: 0.15 }) }),
-        ...buds.filter((b) => b.flower).map((b, i): Cue => plop(b.when, [84, 88, 91, 96, 93, 88][i % 6])), [WRITE + 0.3, () => sound.hiss({ from: 400, to: 1300, dur: 2.2, vol: 0.08 })],
-        ...[BLOOM, BLOOM + 0.35].map((s, i): Cue => [s, () => { sound.glide(150 + i * 40, 520 + i * 90, { dur: 0.45, vol: 0.1, type: 'triangle' }); sparks.burst([i ? W / 2 : -W / 2, H + 1.5, Z], { n: 24, colors: ['#4f9a86', '#d9a02e', '#f3e4c3'], up: 1.6, size: 0.07 }) }]), [BLOOM + 0.7, () => { sound.glide(120, 420, { dur: 0.5, vol: 0.1, type: 'triangle' }) }], chord(sound, BLOOM + 1.1, [48, 55, 60, 64, 67, 72], { dur: 2.4 }),
-        [TASH - 0.75, () => sound.tune('64:.5 64:.5', { bpm: 260, voice: 'wood', vol: 0.12 })], [TASH, () => { sound.glide(260, 980, { dur: 0.22, vol: 0.12, type: 'triangle' }) }], [TASH + 0.3, () => { sound.glide(300, 1240, { dur: 0.25, vol: 0.12, type: 'triangle' }) }], [16.4, () => sound.tune('67:1 72:1 76:1 84:3', { bpm: 240, voice: 'glass', vol: 0.1 })], chord(sound, 17.05, [48, 60, 64, 67], { dur: 1.7 }),
+        [SEA, () => sound.tune(WALTZ, { bpm: 168, voice: 'organ', vol: 0.06 })], ...beat(SEA, B, 21, (i) => { const c = [48, 43, 43, 53, 48, 43, 48][Math.floor(i / 3)]; if (i % 3) { sound.note(c + 12, { voice: 'wood', dur: 0.12, vol: 0.07 }); sound.note(c + 16, { voice: 'wood', dur: 0.12, vol: 0.06 }) } else sound.note(c, { voice: 'wood', dur: 0.25, vol: 0.15 }) }),
+        ...lilies.slice(-strokes.length).map((l, i): Cue => [l.when, () => sound.note([84, 88, 91, 96, 93, 88][i % 6], { voice: 'glass', dur: 0.4, vol: 0.05 })]),
+        [FLING - 0.45, () => sound.glide(180, 120, { dur: 0.3, type: 'sawtooth', vol: 0.08 })], [FLING, () => sound.glide(420, 1300, { dur: 0.5, type: 'triangle', vol: 0.08 })], ...Array.from({ length: 7 }, (_, i): Cue => [FLING + 0.1 + i * 0.15, () => sound.hiss({ from: 1800, to: 900, dur: 0.07, vol: 0.06 })]),
+        [SPLASH, () => { sound.hiss({ from: 1700, to: 350, dur: 0.5, vol: 0.18 }); sound.note(48, { voice: 'wood', dur: 0.3, vol: 0.24 }); for (const v of [s0, goal, s1]) sparks.burst(v, { n: 22, colors: ['#ffffff', '#a9ddec'], up: 2, speed: 1, size: 0.07 }) }], chord(sound, SPLASH + 0.1, [48, 55, 60, 64, 67, 72], { dur: 2 }),
+        [TASH, () => { sound.glide(260, 980, { dur: 0.22, vol: 0.12, type: 'triangle' }) }], [TASH + 0.3, () => { sound.glide(300, 1240, { dur: 0.25, vol: 0.12, type: 'triangle' }) }], [TASH + 1, () => sound.tune('67:1 72:1 76:1 84:3', { bpm: 240, voice: 'glass', vol: 0.1 })], chord(sound, TASH + 1.7, [48, 60, 64, 67], { dur: 1.5 }),
       ],
       shots: [
-        { at: 0, turn: 8, pitch: 22, near: 0.066, target: [DESK[0] + 0.05, 1.25, DESK[1] - 0.2] }, { at: BOLT - 0.1, turn: 3, pitch: 22, near: 0.066, target: [DESK[0] + 0.15, 1.25, DESK[1] - 0.2] }, { at: 3.9, turn: 4, pitch: 22, near: 0.17, target: [-2.8, 1.5, 15.6] }, { at: WRITE + 1.4, turn: -5, pitch: 11, near: 0.33, target: [-0.6, 4, 14] }, { at: BLOOM + 0.2, turn: 5, pitch: 9, near: 0.4, target: [0, 5, 14] },
-        { at: 13.3, turn: 3, pitch: 9, near: 0.41, target: [0, 5.1, 14] }, { at: TASH - 0.35, turn: 6, pitch: 7, near: 0.062, target: [DESK[0] + 1.45, 1.35, DESK[1] + 0.9] }, { at: 16.2, turn: 0, pitch: 7, near: 0.062, target: [DESK[0] + 1.45, 1.35, DESK[1] + 0.9] }, { at: 17.6, turn: 0, pitch: 9, near: 0.4, target: [0, 5, 14] }, { at: END, turn: 0, pitch: 9, near: 0.41, target: [0, 5, 14] },
+        { at: 0, turn: 14, pitch: 26, near: 0.075, target: HIM }, { at: BOLT - 0.1, turn: 12, pitch: 26, near: 0.075, target: HIM }, ...follow(at, BOLT + 0.4, SEA, (t) => ({ turn: lerp(12, 16, part(t, BOLT, SEA)), pitch: 33, near: lerp(0.1, 0.17, ramp(t, BOLT, SEA)), off: [0, 0.3, 0] })),
+        { at: WRITE + 0.7, turn: TURN, pitch: 42, near: 0.55, target: AIM }, { at: WROTE + 0.45, turn: TURN, pitch: 42, near: 0.55, target: AIM }, { at: FLING - 0.35, turn: 14, pitch: 22, near: 0.075, target: HIM }, { at: FLING + 0.05, turn: 14, pitch: 22, near: 0.08, target: HIM }, { at: SPLASH - 0.05, turn: TURN, pitch: 42, near: 0.55, target: AIM }, { at: SPLASH + 0.8, turn: TURN, pitch: 42, near: 0.55, target: AIM },
+        { at: TASH - 0.2, turn: 10, pitch: 13, near: 0.042, target: out(V(0, 1.0, -0.6)).toArray() as [number, number, number] }, { at: TASH + 0.9, turn: 8, pitch: 13, near: 0.042, target: out(V(0, 1.0, -0.6)).toArray() as [number, number, number] }, { at: TASH + 2.1, turn: TURN, pitch: 42, near: 0.55, target: AIM }, { at: END, turn: TURN, pitch: 41, near: 0.56, target: AIM },
       ],
-      light: (t) => ({ night: lerp(0.08, 0.55, ramp(t, 9, 13)), sky: ['#7f8fd0', '#ffd6a0'], sun: '#ffc489', much: 0.9 * hold(t, 0, 0.8, END - 0.9, END) }),
+      light: (t) => ({ night: 0.12, sky: ['#7f9fdc', '#ffd9a4'], sun: '#ffcf96', much: 0.85 * hold(t, 0, 0.8, END - 0.9, END) }),
       play(t) {
         // One line with a ruler. It holds still for half a second.
-        const draw = part(t, RULE + 0.3, BOLT - 0.5), wig = hold(t, BOLT - 0.4, BOLT - 0.1, BOLT + 0.6, BOLT + 0.9)
-        stems.forEach(({ m, n, a, b }, i) => { const k = i ? smooth(part(t, a, b)) * 0.6 + 0.4 * part(t, a, b) : draw; m.visible = k > 0.001 && (i > 0 || t < WRITE); m.geometry.setDrawRange(0, Math.floor(k * n) * 7 * 6) }); stems[0].m.position.y = 0.02 * wig * Math.sin(t * 40)
-        const soft = ramp(t, BOLT + 0.5, BOLT + 0.7); stiff.visible = soft < 0.5; bent.visible = soft >= 0.5; bent.scale.set(1, 1, 1 + 0.6 * boing(t, BOLT + 0.6, 22, 4)); ruler.position.y = 0.02 + 0.06 * wig
-        inks.forEach(({ i, b }) => b.shown(t < WRITE ? -1 : PENS[i].far(t)))
-        buds.forEach(({ g, when, big, flower }) => { const k = part(t, when, when + 0.45); g.visible = k > 0; g.scale.setScalar(Math.max(0.01, big * pop(k) * (1 + (flower ? 0.12 * boing(t, BLOOM + 1.1, 12, 3) : 0)))) })
-        // Plaster from below, then turrets, then the gable.
-        const c = ramp(t, WRITE + 0.2, WRITE + 2.6), up = (g: T.Object3D, at: number) => { const k = part(t, at, at + 0.55); g.visible = k > 0; g.scale.set(1, Math.max(0.01, pop(k)), 1) }
-        coat.visible = c > 0; coat.scale.y = Math.max(0.01, c); up(dress, WRITE + 0.3); up(towers[0], BLOOM - 0.1); up(towers[1], BLOOM + 0.25); up(crown, BLOOM + 0.6)
-        // The architect: he draws, he looks after it, he goes to have a word with it.
-        const hand = onBoard(lerp(-0.65, 0.6, draw), 0.06), far = ramp(t, 3.6, 4.7), turn = ramp(t, TASH - 1.2, TASH - 0.8); he.g.position.set(lerp(DESK[0] + lerp(-0.25, 0.3, draw), DESK[0] + 1.45, far), Q + 0.22 * (1 - ramp(t, 3.5, 3.7)), lerp(DESK[1] - 0.8, DESK[1] + 0.9, far)); if (far > 0 && far < 1) he.g.position.x += 0.75 * hop(far, 0, 1)
-        he.g.rotation.y = t < BOLT ? 0 : lerp(lerp(1.1 * ramp(t, BOLT, BOLT + 0.3), Math.PI, far), TAU, turn); he.walk(t * 13, far > 0 && far < 1 ? 0.6 : 0); he.g.rotation.x = 0.12 * (1 - ramp(t, BOLT, BOLT + 0.2)); he.head.rotation.x = 0.12 * (1 - ramp(t, BOLT, BOLT + 0.2)) - 0.35 * hold(t, 4.8, 5.4, TASH - 1.3, TASH - 1)
-        if (t < BOLT) { he.armR.rotation.x = -1.35; he.armL.rotation.x = -1.2; he.armR.rotation.z = 0.35 - 0.3 * draw } else { const huff = hold(t, 5.2, 5.6, 9, 9.6); he.armR.rotation.x = -0.5 * huff - 2.6 * hold(t, BOLT, BOLT + 0.2, 3.4, 3.7) - 2.2 * hold(t, 9.6, 9.9, 12, 12.6); he.armL.rotation.x = he.armR.rotation.x; he.armR.rotation.z = 0.7 * huff; he.armL.rotation.z = -0.7 * huff }
-        he.g.rotation.x *= t < BOLT ? 0.3 : 1; pencil.visible = t < BOLT + 0.15; pencil.position.copy(hand); pencil.rotation.set(-0.35, 0, -0.35)
+        const draw = part(t, RULE + 0.3, BOLT - 0.5), wig = hold(t, BOLT - 0.4, BOLT - 0.1, BOLT + 0.2, BOLT + 0.4), gone = part(t, BOLT + 0.1, BOLT + 0.5), v = V()
+        ruled.visible = draw > 0 && gone < 1; ruled.geometry.setDrawRange(Math.floor(gone * 40) * 7 * 6, Math.max(0, Math.floor(draw * 40) - Math.floor(gone * 40)) * 7 * 6); ruled.position.y = 0.02 * wig * Math.sin(t * 40)
+        stem.visible = t > BOLT; stem.geometry.setDrawRange(0, Math.floor(swim(t) * N) * 36); letters.shown(t < WRITE ? -1 : pen.far(t))
+        for (const [list, c] of [[leaves, low], [lilies, high]] as const) { list.forEach((l, i) => { const k = part(t, l.when, l.when + 0.4); v.copy(l.p); if (l.p.y < 0.07) v.y += 0.012 * Math.sin(t * 2.4 + l.p.x * 1.5); c.put(i, v, q.setFromEuler(e.set(0, l.turn, 0)), k > 0 ? l.big * pop(k) * (l.flower ? 1.1 + 0.25 * boing(t, SPLASH + 0.1 + goal.distanceTo(l.p) * 0.04, 12, 3) : 1) : 0) }); c.send() }
+        for (const h of HOUSES) { const k = part(t, h.when, h.when + 0.5); h.plain.visible = k < 0.2; h.plain.scale.set(1 + 0.6 * k, 1 - 2 * Math.min(0.4, k), 1); h.fine.visible = k > 0.12; h.fine.scale.set(lerp(0.8, 1, k), Math.max(0.01, pop(k)), lerp(0.8, 1, k)); h.fine.rotation.y = 0.12 * boing(t, h.when + 0.3, 13, 4) }
+        // The architect: he draws, he shouts after it, he throws what he has in his hand.
+        const hand = onBoard(lerp(-0.65, 0.6, draw), 0.06), look = ramp(t, BOLT, BOLT + 0.3), cross = hold(t, BOLT + 0.1, BOLT + 0.3, 5, 5.5) + hold(t, WROTE + 0.4, WROTE + 0.7, FLING - 0.4, FLING - 0.3), wind = hold(t, FLING - 0.4, FLING - 0.1, FLING, FLING + 0.12), proud = ramp(t, SPLASH, SPLASH + 0.4)
+        he.g.position.set(lerp(-0.25, 0.3, draw) * (1 - 0.8 * look), 0.22 + 0.12 * cross * Math.abs(Math.sin(t * 9)), -0.8); he.g.rotation.set(t < BOLT ? 0.04 : 0, lerp(1.0 * look, -0.5, ramp(t, 5.4, 6.2)) * (1 - ramp(t, SPLASH, SPLASH + 0.6)), 0); he.head.rotation.x = 0.12 * (1 - look)
+        if (t < BOLT) { he.armR.rotation.set(-1.35, 0, 0.35 - 0.3 * draw); he.armL.rotation.set(-1.2, 0, 0) } else { he.armR.rotation.set(-2.5 * cross - 2.9 * wind - 1.2 * hold(t, FLING, FLING + 0.1, FLING + 0.5, FLING + 0.8) - 0.6 * proud, 0, 0.45 * proud + 0.3 * cross * Math.sin(t * 18)); he.armL.rotation.set(-2.5 * cross - 0.6 * proud, 0, -0.45 * proud - 0.3 * cross * Math.sin(t * 18)) }
+        pencil.visible = t < BOLT + 0.15; pencil.position.copy(hand); pencil.rotation.set(-0.35, 0, -0.35)
         // Straight, straight, straight, and then not.
         tash.forEach(({ b, s, u }) => { const at = TASH + (s > 0 ? 0.3 : 0), k = Math.max(0, pop(part(t, at, at + 0.5))) * (1 + 0.3 * boing(t, at + 0.4, 18, 4)), long = 0.15, bend = k * 7.2; let x = 0, y = 0, a = 0; const n = 14; for (let i = 0; i < n * u; i++) { a = bend * Math.max(0, i / n - 0.25) ** 1.25; x += (Math.cos(a) * long * (1 + 0.45 * k)) / n; y += (Math.sin(a) * long * (1 + 0.45 * k)) / n } b.position.set(s * (0.008 + x), 0.022 + y, 0.093 - 0.16 * x * (1 - 0.4 * k)) })
-        const wow = hold(t, 15.5, 15.7, 17.2, 17.6), bow = hop(t, 17.3, 18.3); if (t > TASH) { he.armL.rotation.x = he.armR.rotation.x = -0.15 - 0.4 * wow; he.armL.rotation.z = -1.5 * wow; he.armR.rotation.z = 1.5 * wow; he.g.rotation.x = 0.55 * bow }
-        // The mason watches with the boy, and is the first to notice.
-        const near = ramp(t, 12.6, 13.6); mason.g.position.set(lerp(-7.2, DESK[0] + 2.35, near), Q, lerp(16.6, DESK[1] + 0.75, near)); mason.g.rotation.y = near > 0 && near < 1 ? 1.4 : t < 12.6 ? (t < WRITE ? 1.3 : 2.6) : -1.15 + 0.9 * ramp(t, 16.2, 16.6); mason.walk(t * 13, near > 0 && near < 1 ? 0.6 : 0); if (near === 1) mason.armR.rotation.x = -1.75 * hold(t, TASH - 0.95, TASH - 0.7, 16, 16.4)
-        boy.g.position.set(3.2, Q, 17.3); boy.g.rotation.y = lerp(Math.PI + 0.5, 0.2, ramp(t, 12, 12.6)); boy.armL.rotation.x = boy.armR.rotation.x = -2.8 * hold(t, BLOOM, BLOOM + 0.3, 13, 13.4) - 2.8 * hold(t, 17.4, 17.6, 19, 20); boy.g.position.y += 0.2 * (hold(t, BLOOM, BLOOM + 0.3, 12.6, 13) + hold(t, 17.3, 17.5, 18.6, 18.9)) * Math.abs(Math.sin(t * 8)); pot.position.set(3.9, Q, 17.3)
+        const wow = hold(t, TASH + 0.65, TASH + 0.8, END, END + 1); if (wow) { he.armL.rotation.set(-0.5 * wow, 0, -1.4 * wow); he.armR.rotation.set(-0.5 * wow, 0, 1.4 * wow) }
+        ruler.visible = t < FLING - 0.4; bent.visible = false; ruler.position.y = 0.02 + 0.06 * wig
+        const f = part(t, FLING, SPLASH), size = lerp(1.3 * K, LONG, ramp(f, 0, 0.9)); thrown.visible = t >= FLING - 0.4; thrown.position.lerpVectors(hand0, goal, f); thrown.position.y += 3.4 * hop(f, 0, 1) + (f >= 1 ? 0.12 * Math.max(0, boing(t, SPLASH, 9, 3)) : 0) + (t < FLING ? 0.12 * wind : 0); thrown.scale.set(size, lerp(0.4, 1.6, f), lerp(0.6, 3.6, f)); thrown.quaternion.copy(straight); if (f < 1) thrown.quaternion.premultiply(q.setFromEuler(e.set(0, (1 - f) * TAU * 3, 0)))
       },
     }
   },
