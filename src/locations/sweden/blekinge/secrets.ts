@@ -115,7 +115,7 @@ export function secrets(stage: Stage) {
         b.scale.setScalar(0.62 * Math.max(0.02, 1 - part(t, 12.95, 13.3))); burnt.arms.forEach((a, s) => a.rotation.set(t < 10.4 ? -0.6 : t > 11.1 ? -2.6 + 0.5 * Math.sin(t * 22 + s * 3) : -0.2, 0, (s ? 1 : -1) * (t < 10.4 ? 0.9 : 0.2))); stars.visible = t > 8.2 && t < 11.1; stars.position.set(t < 10.2 ? BX : OUTB[0], t < 10.2 ? 0.52 : 0.4, t < 10.2 ? BZ : OUTB[1]); stars.rotation.y = t * 4
       },
       idle() { guest.d.visible = burnt.d.visible = hammer.visible = cloud.visible = bolt.visible = stars.visible = false },
-      focus: 0.088, look: [0.1, 0.92, 0], walk: [[0, 0, 24]], photo: 9.1,
+      focus: 0.088, look: [0.1, 0.78, 0.15], walk: [[0, 0, 24]], photo: 9.1,
     })
   }
 }

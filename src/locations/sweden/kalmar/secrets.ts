@@ -58,7 +58,7 @@ export function secrets(stage: Stage) {
         { const k = hold(t, 13.1, 13.6, 15, 15.5); witch.visible = k > 0; witch.position.set(-0.33, 0.06 + 0.21 * k, 0.03 - 0.1 * (1 - k)); witch.rotation.z = 0.12 * Math.sin(t * 5) * k; kettle.rotation.z = -0.5 * Math.max(0, Math.sin(t * 4)) }
       },
       idle(t) { boat.position.y = 0.012 * Math.sin(t * 1.4); boat.rotation.x = 0.04 * Math.sin(t * 1.1); gem.scale.setScalar(1 + 0.12 * Math.max(0, Math.sin(t * 2.2))) },
-      focus: 0.072, look: [-0.08, 0.44, 0.72], walk: [[0, 0, 28]], photo: 5.46,
+      focus: 0.072, look: [-0.08, 0.26, 0.9], walk: [[0, 0, 28]], photo: 5.46,
     })
   }
 

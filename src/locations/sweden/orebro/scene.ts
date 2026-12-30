@@ -65,11 +65,15 @@ export default defineScene(place, {
     // ---------- the weather ----------
     const rains = [{ size: 1.15, from: [-9, -10], to: [9, -12], v: 0.021, at: 0.3 }, { size: 0.95, from: [9.5, -1.5], to: [8, 7], v: 0.017, at: 0.55 }, { size: 1.05, from: [-9.5, 9], to: [5, 14.5], v: 0.019, at: 0.72 }].map((r) => ({ ...r, g: shower(kit, root, { size: r.size, tall: 4.2 }) })), bow = rainbow(kit, root, 7.4, 1.15), clouds = [[-6, 6.6, -15, 1.2], [8, 7, -8, 1], [-10, 6.2, 5, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#ffffff')), birds = Array.from({ length: 9 }, () => kit.gull(root, 0, 0, 0, 0.55, '#a9aeb3'))
     bow.position.set(1.6, -0.6, -8.5)
+    // A shower that drifts in front of a show is in the way, so it makes room for a camera that comes close.
+    let eye: T.Camera | undefined
+    const watch = () => rains[0].g.traverse((o) => { if (!eye && (o as T.Mesh).isMesh) { o.frustumCulled = false; o.onBeforeRender = (_r, _s, camera) => { eye = camera } } }), apart = (g: T.Object3D) => (eye ? Math.min(1, Math.max(0, (Math.hypot(eye.position.x - g.position.x, eye.position.y - g.position.y, eye.position.z - g.position.z) - 9) / 4)) : 1)
     every((t) => {
       ride(express, lines.stambanan, t + 6, 0.75); ride(local, lines.godsstraket, t + 10, 0.6); ride(north, lines.bergslagsbanan, t + 4, 0.5, [1.2, lines.bergslagsbanan.way.long]); ride(west, lines.varmland, t + 9, 0.5, [1, lines.varmland.way.long]); ride(old, lines.noraban, t + 3, 0.3, [0.2, lines.noraban.way.long - 0.1], 0.42)
       const f = old[0]; puffs.forEach((q, i) => { const k = (t * 0.45 + i / 6) % 1; q.position.set(f.position.x - Math.cos(f.rotation.y) * 0.5 * k, f.position.y + 0.32 + 0.5 * k, f.position.z + Math.sin(f.rotation.y) * 0.5 * k); q.scale.setScalar(Math.max(0.01, Math.min(1, k * 6) * (0.4 + 1.1 * k) * Math.min(1, 3 * (1 - k)))) })
       ;[lines.e20, lines.e18, lines.r50, lines.r50n, lines.r63].forEach((l, i) => { drive(cars[i * 2], l, t + i * 9, 0.5); drive(cars[i * 2 + 1], l, t + i * 9 + l.way.long, 0.5) })
-      rains.forEach(({ g, from, to, v, at, size }) => { const k = (t * v + at) % 1; g.position.set(lerp(from[0], to[0], k), 4.2, lerp(from[1], to[1], k)); g.fall(t); g.scale.setScalar(Math.max(0.01, Math.min(1, k * 9, (1 - k) * 9))); void size })
+      if (!eye) watch()
+      rains.forEach(({ g, from, to, v, at, size }) => { const k = (t * v + at) % 1; g.position.set(lerp(from[0], to[0], k), 4.2, lerp(from[1], to[1], k)); g.fall(t); g.scale.setScalar(Math.max(0.01, Math.min(1, k * 9, (1 - k) * 9) * apart(g))); void size })
       // It comes out for half a minute, and then somebody has moved a cloud.
       bow.set(hold((t + 12) % 46, 2, 7, 34, 40) * (1 - clock.night.value))
       { const c = land.locate(59.2, 15.72); birds.forEach((b, i) => { const a = t * 0.16 + i * 0.16, r = 1.7 + 0.1 * (i % 3); b.position.set(c.x + Math.cos(a) * r, 1.9 + 0.08 * Math.sin(t + i), c.z + Math.sin(a) * r * 1.3); b.rotation.y = -a - Math.PI / 2; b.flap(t * 5 + i) }) }
