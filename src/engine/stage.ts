@@ -193,6 +193,7 @@ export class Stage {
       el.className = 'pin'
       el.setAttribute('aria-label', `About ${s.info.name}`)
       el.dataset.name = s.info.name
+      if (s.info.sign) el.style.setProperty('--picture', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${s.info.sign}'/></svg>`)}")`)
       el.onclick = () => this.study(s.id)
       this.labels.append(el)
       this.tags.push({ el, at: s.at.clone().add(new T.Vector3(0, 0.2, 0)), on: s.on, sight: s.id, w: 28, side: 0 })

@@ -3,7 +3,7 @@ import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P3 } from '@/engine/kit'
 import { FALU, WHITE, doll, face, home, limb, show } from '../shared'
 import { ground } from './ground'
-import { horse, manor, puff } from './models'
+import { manor, orlov, puff } from './models'
 import { V, step, type Cue, type Stage } from './sights'
 
 export function secrets({ kit, root, sound, sparks, secret }: Stage) {
@@ -59,7 +59,7 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
     const desk = kit.live(cast); kit.box(desk, '#7a5030', 0.42, 0.21, 0.16); kit.box(desk, '#8f6240', 0.47, 0.025, 0.2, 0, 0.21, 0); kit.box(desk, '#643f26', 0.34, 0.13, 0.012, 0, 0.04, 0.082)
     const judge = doll(kit, cast, '#23222b', { trousers: '#23222b', hair: '#efece4' }), hand = limb(kit, judge, '#23222b', 1), gavel = kit.live(hand, 0.02, -0.19, 0); kit.rod(gavel, '#8a5a34', [0, 0, 0], [0, -0.02, 0.16], 0.012); kit.rod(gavel, '#8a5a34', [0, -0.06, 0.16], [0, 0.03, 0.16], 0.03); kit.box(judge, WHITE, 0.06, 0.1, 0.02, 0, 0.23, 0.088); for (const k of [-1, 1]) kit.ball(judge, '#efece4', 0.035, k * 0.09, 0.41, 0, 0.06)
     const lawyer = doll(kit, cast, '#4a5f8a', { trousers: '#3a3f4a', hat: '#2b2f3a', tall: true, hair: '#6d4630' }), points = limb(kit, lawyer, '#4a5f8a', 1), papers = kit.live(lawyer, -0.08, 0.22, 0.12); kit.box(papers, '#fffaf0', 0.1, 0.13, 0.02)
-    const horses = ([['#f0eee8', '#cfcbc2'], ['#34323a', '#17161b'], ['#9aa0a8', '#e4e4e2']] as const).map(([coat, mane]) => { const h = horse(kit, cast, coat, mane); return h })
+    const horses = ([['#f0eee8', '#cfcbc2'], ['#34323a', '#17161b'], ['#9aa0a8', '#e4e4e2']] as const).map(([coat, mane]) => orlov(kit, cast, coat, mane))
     const medal = kit.live(cast), gold = '#f2c230'; { const q = kit.disk(medal, gold, 0.15, 0.03, 0, 0, 0, 0.15, 28); q.rotation.x = Math.PI / 2; q.position.z = -0.015; const r = kit.ring(medal, '#d9a01e', 0.135, 0.012, 0, 0, 0.012); r.scale.z = 1; kit.ring(medal, '#d9a01e', 0.135, 0.012, 0, 0, -0.012); kit.halo(medal, '#ffe9a0', 0.9, 0, 0, 0, { always: true, strength: 0.35 }) }
     const LINE = [[0.34, 0.3], [0.44, 0.58], [0.5, 0.86]], KNOCK = [9, 9.3]
     secret('horses', g, {

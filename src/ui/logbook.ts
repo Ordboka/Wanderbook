@@ -397,7 +397,7 @@ export class Logbook {
           h('div', {}, above, h('h3', { tabindex: '-1' }, calledBoth(place)), h('p', {}, place.info.tagline),
             !overview(place) && complete(this.progress, place) ? h('button.more', { onclick: () => this.close(() => this.party(place)) }, 'Watch the celebration') : h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go there')),
           !overview(place) && complete(this.progress, place) && stuck(place)),
-        ...(sights.total ? [this.heading('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`), things('sight')] : []), overview(place) && this.map(place)),
+        ...(sights.total ? [this.heading('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the square signs.`), things('sight')] : []), overview(place) && this.map(place)),
       this.page(1, place, 'opening', false,
         ...(overview(place) ? this.inside(place) : [
           this.heading('secrets', 'Secrets', `${secrets.found} of ${secrets.total} found. Small things, with no marker.`), things('secret'),
@@ -442,7 +442,7 @@ export class Logbook {
     const when = found && this.progress.when(place.path, s.id!)!.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     const big = h('div.big', {}, this.stamp(s), h('p.when', {}, when ? `${sight ? 'Seen' : 'Found'} ${when}` : sight ? 'Not seen yet' : 'Not found yet'))
     if (!found) {
-      const hint = sight ? h('p', {}, 'Look for its brown sign on the map.') : h('p.clue', { hidden: true }, (info as SecretInfo).clue)
+      const hint = sight ? h('p', {}, 'Look for its square sign on the map.') : h('p.clue', { hidden: true }, (info as SecretInfo).clue)
       const ask = !sight && h('button.ask', { onclick: () => { hint.hidden = false; (ask as HTMLElement).remove() } }, 'Give me a clue')
       const text = [title(sight ? info.name : 'Still a secret'), !sight && h('p', {}, `${words[(info as SecretInfo).difficulty]}, somewhere in ${place.info.name}.`), hint, ask, h('div', {}, h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go and look'))]
       const left = this.page(0, place, 'plate-page', back, big, ...(one ? text : []))

@@ -33,6 +33,8 @@ export interface SightInfo {
   coords?: [lat: number, lon: number]
   /** Width and depth of the area that answers to a tap. */
   size?: [w: number, d: number]
+  /** For a country whose signs show a drawing of the sight itself: white shapes for its sign, as an SVG path 24 by 24. Without it the sign has the symbol of the country. */
+  sign?: string
 }
 
 /** A person, a food, a word: something a text mentions and a visitor may not know.
@@ -47,6 +49,8 @@ export interface Topic {
 
 export interface LocationInfo<K extends string = string> {
   name: string
+  /** What a country in the European Union calls itself on the blue sign at its border, among the stars. A new line for every line. */
+  border?: string
   /** The world and the continents are only for finding the way: nothing to find, no stamp, no show. */
   kind: 'world' | 'continent' | 'country' | 'city' | 'area'
   /** For a country or a continent: the folder of the map it is on. Addresses and saved finds start at the country, so those folders do not lie inside each other. */

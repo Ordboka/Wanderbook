@@ -123,7 +123,7 @@ async function travel() {
   if (import.meta.env.DEV) void rehearse(place)
   await wait(900)
   if (mine !== trip) return
-  if (progress.empty && !greeted && !overview(place)) { greeted = true; hud!.say('Tap anything that looks interesting. The brown signs show the big sights. The small secrets you have to find yourself.', 9) }
+  if (progress.empty && !greeted && !overview(place)) { greeted = true; hud!.say('Tap anything that looks interesting. The square signs show the big sights. The small secrets you have to find yourself.', 9) }
   welcome(place)
 }
 addEventListener('hashchange', travel)

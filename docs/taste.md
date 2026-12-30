@@ -5,7 +5,7 @@ Learnt while making Norway: what was chosen, what was sent back, and why. How to
 ## The place
 
 - **It should feel right to somebody who lives there.** Which side of the river, which way the front door faces, what stands next door. If the exact spot and the real surroundings do not both fit, the surroundings win: the bull at Torshov is off its spot on purpose, because it belongs between its four apartment blocks. Look at photos of what is around a thing, not only at its coordinates.
-- **Things look like the real ones of that country.** Trains, trams, buses and ferries in the colours of the region ([VEHICLES.md](../VEHICLES.md)), the country's own road signs, its own houses, vegetation and light. Vehicles in a story from the past keep the colours of their time.
+- **Things look like the real ones of that country.** Trains, trams, buses and ferries in the colours of the region ([VEHICLES.md](../VEHICLES.md)), the country's own road signs, its own houses, vegetation and light, and animals of its own breeds. Where a train or a boat has another shape there, it gets a model of its own, not a Norwegian one in new colours. Vehicles in a story from the past keep the colours of their time.
 - **Size follows the place.** A small town gets a small island and a few finds, a city gets more. Equal counts feel mechanical and lead to padding. But never give the best-known place the fewest.
 - **A name fits everything that is shown.** Half of Nordland is not "Bodø", so that page is called "Salten & Helgeland".
 - **Too crowded? Divide it.** The map of the country has the counties, the page of a county has its towns, a city has its neighbourhoods. The county tells only what belongs to none of its pages.

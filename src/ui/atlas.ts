@@ -29,5 +29,5 @@ export async function atlas(path: string) {
     const edge = world ? `<circle cx="${cx}" cy="${cy}" r="${R}"/>` : '<rect x="10" y="10" width="600" height="410" rx="3"/>'
     return `<defs><clipPath id="${id}">${edge}</clipPath></defs><g class="sea">${edge}</g><g clip-path="url(#${id})"><path class="net" d="${net}"/><g class="land">${land}</g></g><g class="rim">${edge}${world ? `<circle cx="${cx}" cy="${cy}" r="${R + 6}"/>` : '<rect x="4" y="4" width="612" height="422" rx="5"/>'}</g>`
   }
-  return `<svg viewBox="${world ? '0 0 820 412' : '0 0 620 430'}" preserveAspectRatio="xMidYMin" role="img" aria-label="${world ? 'Both halves of the globe, with Norway in colour' : 'Europe, with Norway in colour'}">${views.map(half).join('')}</svg>`
+  return `<svg viewBox="${world ? '0 0 820 412' : '0 0 620 430'}" preserveAspectRatio="xMidYMin" role="img" aria-label="${world ? 'Both halves of the globe, with the countries that have a page in red' : 'Europe, with the countries that have a page in red'}">${views.map(half).join('')}</svg>`
 }

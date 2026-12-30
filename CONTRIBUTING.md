@@ -29,7 +29,7 @@ Where the landmark stands on the parent's map: use `coords` (real latitude and l
 Not every text has to look the same. Use what the story needs:
 
 - `more` is background behind a "Read more" button. Blank lines make paragraphs. Leave it out when the fact says it all.
-- `sights` are the big things: a building, a mountain, a bridge, a whole street. They are not hidden. A brown sign with a looped square (⌘, as on Norwegian roads) shows them, and tapping the building works too.
+- `sights` are the big things: a building, a mountain, a bridge, a whole street. They are not hidden. A square sign shows them, like the one for a sight on the roads of that country (in Norway a white ⌘ on brown), and tapping the building works too.
 
 **Sight or secret?** If it would be on a postcard, or if people would ask "what is that big thing?", it is a sight. A secret is small: a person, an animal, a statue, an object, a story in a window. A secret may well stand on or next to a sight. The two are counted separately in the Wanderbook, and a place is complete when both are, in it and in every place inside it.
 - `topics` explain people, foods and words. Write `[Edvard Munch](munch)` in any text, and the name can be tapped. A topic works in the place that defines it and everywhere inside it, so look at the country's list first.
@@ -125,6 +125,14 @@ For a region where the mountains and fjords are the point, bake them instead of 
 ### A country
 
 `npm run new sweden "Sweden"` makes one on the map of Europe: `within: 'europe'` puts it there, and `coords` says where its `landmark.ts` stands. In `europe/scene.ts` its pale ground then has to make way for real ground in full colour, as Norway's does (`npm run terrain` bakes it). The country also gets a `flag.svg` for its sign. Without anything else the sign is a plain label in the colours of the continent; give it the look of the country's own road signs in `ui/style.css` (`[data-country='sweden']` shows how): the sign where a town begins for its places, the direction sign for the way next door, and the lettering of the real ones if there is a font for it that may be used (`ui/fonts.css`). The names on the ground come from `npm run world`, which finds the biggest size that fits.
+
+A country brings its own things, and does not borrow Norway's because they are there:
+- **The sign for a sight** in `ui/style.css` (`--sight` is its colour, `--seen` the paler one after a visit). If the real signs show a drawing of the sight, as in Lithuania, each sight has one as `sign` in `location.ts`.
+- **The sign at the border**, for the title of the country itself: `border` in `location.ts` is what the blue sign of a country in the European Union says among the stars.
+- **Its trains, buses, boats and houses**, with their own shape and not only their own colours where the real ones look different ([VEHICLES.md](VEHICLES.md)).
+- **Its animals.** A horse, a cow, a sheep or a dog is of a breed from there, or of the breed in the story (`sweden/animals.ts`, and Nobel's Russian horses in `sweden/orebro/models.ts`). Wild animals that are the same on both sides of a border can be shared.
+
+`npm run cover` then colours the country on the maps in the Wanderbook.
 
 Countries are written as they write themselves, on the map, on stamps and in the Wanderbook: `src/core/countries.json` has the names by ISO code, one for each official language, and `code` in `location.ts` points to it. `name` is still the English one, for sentences and for whoever points at the sign. The Wanderbook has both: “Norge (Norway)”. The hover names of countries without a page come from the browser, in the language that `src/core/language.ts` says. After a change in the list, run `npm run world`.
 

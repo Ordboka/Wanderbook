@@ -5,6 +5,7 @@ export default defineLocation({
   kind: 'country',
   within: 'europe',
   code: 'SE',
+  border: 'SVERIGE',
   tagline: 'Red cottages, more lakes than anybody has time for, and a good deal of forest in between. Every county has a page of its own.',
   coords: [59.6, 15.4],
   secrets: {

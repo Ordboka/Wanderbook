@@ -104,7 +104,7 @@ export class Hud {
     const path = trail(place)
     this.card.replaceChildren(...[
       h('div.plate', {}, path.length > 1 && h('nav.trail', { 'aria-label': 'Where you are' }, ...path.slice(0, -1).flatMap((p) => [h('button', { onclick: () => this.act.go(p.path) }, called(p)), h('span', { 'aria-hidden': 'true' }, '›')])),
-        h(place.info.name.length > 12 ? 'h1.long' : 'h1', { style: `--letters: ${Math.max(...ownName(place.info).text.split(' ').map((w) => w.length))}` }, place.arms && h('img.arms', { src: place.arms, alt: '' }), called(place)),
+        place.info.border ? h('h1.border', { title: place.info.name, 'data-read': place.info.name, 'aria-label': ownName(place.info).text }, h('span', { lang: ownName(place.info).lang }, place.info.border)) : h(place.info.name.length > 12 ? 'h1.long' : 'h1', { style: `--letters: ${Math.max(...ownName(place.info).text.split(' ').map((w) => w.length))}` }, place.arms && h('img.arms', { src: place.arms, alt: '' }), called(place)),
         h('p', {}, place.info.tagline)),
       !overview(place) && h('div.plate.score'),
       // Folded on small screens, where the list would cover the map.
