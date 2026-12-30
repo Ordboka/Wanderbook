@@ -6,6 +6,7 @@ import { arrange, offset, type Box } from './labels'
 import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
+import type { Journey } from './journey'
 import type { Finale, Light } from './party'
 import { sound } from './sound'
 import { clearest, parts, type Angle, type Plan } from './view'
@@ -85,6 +86,8 @@ export class Stage {
   /** Called when the show for a complete place is over, or skipped. */
   private partyOver: (() => void) | null = null
   private eve = 0 // how dark it was when the show began
+  /** On board: how the visitor has turned and zoomed, compared with where the ship's camera would be. */
+  private aboard: { yaw: number; pitch: number; near: number; eve: number; since: number } | null = null
   private dive: { at: T.Vector3; done: () => void; since: number } | null = null
 
   constructor(private canvas: HTMLCanvasElement, private labels: HTMLElement, private on: StageEvents) {
@@ -140,6 +143,8 @@ export class Stage {
     this.clouds.visible = !globe // they float below an island. Here there is no below.
     this.north = north
     this.endParty()
+    this.aboard = null
+    document.body.classList.remove('aboard')
     if (this.world) { this.scene.remove(this.world.root); this.world.dispose() }
     this.world = world
     this.visit = this.dive = null
@@ -270,7 +275,48 @@ export class Stage {
     this.goal.target.set(screen.x, up, screen.z)
     if (shot.target) this.goal.target.lerp(shot.target, shot.close)
   }
+  /** Aboard a ship: the camera goes along, and dragging looks around. */
+  board(journey: Journey) {
+    const world = this.world!
+    this.unwait()
+    world.rest()
+    this.visit = this.dive = null
+    this.reading = null
+    world.embark(journey)
+    this.aboard = { yaw: 0, pitch: 0, near: 1, eve: this.night, since: performance.now() }
+    this.moor()
+    document.body.classList.add('aboard')
+    this.stills = journey.signs.map(({ port, at }) => {
+      const el = Object.assign(document.createElement('div'), { className: 'still port', textContent: port })
+      this.labels.append(el)
+      return { el, at }
+    })
+  }
+  /** Back to the map, seen from where it began. */
+  disembark() {
+    if (!this.aboard) return
+    this.aboard = null
+    this.world!.embark()
+    for (const { el } of this.stills) el.remove()
+    this.stills = []
+    document.body.classList.remove('aboard')
+    this.recentre()
+    this.eye.yaw -= Math.round((this.eye.yaw - this.goal.yaw) / 360) * 360
+  }
+  /** Where the camera of the ship is heading. It looks a little ahead of her, and lower down so that the ticket does not cover her. */
+  private moor() {
+    const { ship, yaw } = this.world!.journey!, { yaw: turn, pitch, near } = this.aboard!, g = this.goal, to = yaw + turn
+    g.yaw = to + Math.round((this.eye.yaw - to) / 360) * 360
+    g.pitch = RAIL.pitch + pitch
+    g.dist = RAIL.dist * near * this.fit(0) ** 0.7
+    const hidden = Math.min(0.5, this.on.covered() / this.canvas.clientHeight), down = (hidden / 2) * 2 * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD) * g.dist, a = g.yaw * T.MathUtils.DEG2RAD, b = g.pitch * T.MathUtils.DEG2RAD
+    g.target.copy(ship.position)
+    g.target.x += Math.sin(a) * Math.sin(b) * down
+    g.target.y += 0.3 - Math.cos(b) * down
+    g.target.z += Math.cos(a) * Math.sin(b) * down
+  }
   recentre() {
+    if (this.aboard) { Object.assign(this.aboard, { yaw: 0, pitch: 0, near: 1 }); return }
     this.dive?.done()
     this.dive = null
     this.visit = null
@@ -280,6 +326,7 @@ export class Stage {
   faceNorth() {
     if (this.globe) return this.recentre() // north is always up
     const to = -this.north
+    if (this.aboard) { this.aboard.yaw = to - this.world!.journey!.yaw; return }
     this.goal.yaw = to + Math.round((this.goal.yaw - to) / 360) * 360
     this.turned()
   }
@@ -423,7 +470,7 @@ export class Stage {
     c.addEventListener('pointermove', (e) => {
       if (held.has(e.pointerId)) return move(e)
       if (e.pointerType !== 'mouse') return
-      const { door, secret, sight, next, country } = (!this.partyOver && this.hit(e.clientX, e.clientY, true)) || {}, home = door ? this.world!.doors.find((d) => d.path === door)?.info : undefined
+      const { door, secret, sight, next, country } = (!this.partyOver && !this.aboard && this.hit(e.clientX, e.clientY, true)) || {}, home = door ? this.world!.doors.find((d) => d.path === door)?.info : undefined
       c.toggleAttribute('data-over', !!(door || secret || sight || next))
       this.pointOut(next)
       this.tell(home?.code ? home.name : country && countryName(country), e.clientX, e.clientY)
@@ -486,6 +533,7 @@ export class Stage {
     this.spin(-dx * 0.3 * k, dy * (this.globe ? 0.3 : 0.22) * k)
   }
   private spin(yaw: number, pitch: number) {
+    if (this.aboard) { this.aboard.yaw += yaw; this.aboard.pitch = T.MathUtils.clamp(this.aboard.pitch + pitch, 12 - RAIL.pitch, 80 - RAIL.pitch); return this.moor() }
     this.goal.yaw += yaw
     this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + pitch, this.globe ? -82 : 8, 82)
     this.turned()
@@ -504,6 +552,7 @@ export class Stage {
   private zoom(k: number, x: number, y: number) {
     this.steer()
     this.visit = null
+    if (this.aboard) { this.aboard.near = T.MathUtils.clamp(this.aboard.near * k, 0.45, 4); return this.moor() }
     const g = this.goal, was = g.dist
     // A show may have brought the camera closer than this limit. Stay there, rather than jump back out.
     g.dist = T.MathUtils.clamp(was * k, Math.min(this.home.dist * 0.25, CLOSEST * this.fit(), was), this.home.dist * 1.35)
@@ -534,7 +583,7 @@ export class Stage {
   /** Pulls the map along, so that what was under (x0, y0) comes under (x, y). At once, without easing: it is held. */
   private pan(x0: number, y0: number, x: number, y: number) {
     const dx = x - x0, dy = y - y0
-    if (this.globe) return this.turn(dx, dy)
+    if (this.globe || this.aboard) return this.turn(dx, dy)
     this.visit = null
     const from = this.under(x0, y0), to = this.under(x, y), k = (this.eye.dist * 0.57) / this.canvas.clientHeight, t = this.goal.target, was = t.clone()
     // Near the horizon a pixel is a very long way, so there is a limit. In the sky there is nothing to hold: then it goes by the middle of the picture.
@@ -588,7 +637,7 @@ export class Stage {
     return sight ? { sight } : next || country ? { next, country } : null
   }
   private tap(x: number, y: number, finger = false) {
-    if (this.partyOver) return
+    if (this.partyOver || this.aboard) return
     const o = this.hit(x, y)
     if (!o || this.dive) return
     if (o.door ?? o.next) return this.on.door((o.door ?? o.next)!)
@@ -633,9 +682,11 @@ export class Stage {
     // A show brings its own night, and hands over to the real time of day afterwards.
     const party = this.partyOver ? world!.party! : null
     if (party) this.night = lerp(this.eve, party.light.night ?? this.eve, ramp(party.t, 0, 1.2))
+    const trip = world?.journey
+    if (this.aboard && trip) this.night = lerp(this.aboard.eve, trip.light.night!, ramp((now - this.aboard.since) / 1000, 0, 1.2))
     const k = smooth(this.night)
     clock.night.value = k
-    this.light(k, dt, party?.light)
+    this.light(k, dt, party?.light ?? trip?.light)
     if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt) }
     this.renderer.render(this.scene, this.camera)
     if (world) this.place()
@@ -683,6 +734,7 @@ export class Stage {
     })
   }
   private move(dt: number) {
+    if (this.aboard) this.moor()
     if (this.visit) {
       const { on, from } = this.visit
       if (on()) {
@@ -707,7 +759,7 @@ export class Stage {
     e.dist += (g.dist - e.dist) * f
     e.target.lerp(g.target, f)
     this.aim()
-    const margin = this.visit || this.partyOver ? 0 : this.margin // the panel fades during a close-up
+    const margin = this.visit || this.partyOver || this.aboard ? 0 : this.margin // the panel fades during a close-up
     if (this.shift !== margin) {
       this.shift = Math.abs(margin - this.shift) < 0.5 ? margin : lerp(this.shift, margin, f)
       this.slide()
@@ -755,6 +807,8 @@ export class Stage {
 }
 interface View extends Angle { dist: number; target: T.Vector3 }
 interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; /** A place next door, and where its sign can hang. */ next?: string; spots?: T.Vector3[]; w: number; /** Only of the names on a map: a continent has a drawing instead. */ h?: number; side: number; /** The sign lies right on its place. */ flat?: boolean }
+/** The view from the rail of a ship. */
+const RAIL = { pitch: 27, dist: 6.4 }
 /** Close-ups stand at least this much further back than `focus` says, so that you see where you are. */
 const ROOMY = 1.1
 function aim(v: T.Vector3, { look }: Show, target: T.Object3D) {

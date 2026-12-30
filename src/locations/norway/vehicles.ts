@@ -179,3 +179,26 @@ export function colorLine(kit: Kit, g: P, len: number, { decks = 4, y = 0 } = {}
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(o, '#ff8a2f', 0.11, 0.04, 0.03, -0.55 + i * 0.2, 0.225, s * 0.185)
   return g
 }
+/** A ship of the coastal route, half a unit long: black below, white above, with a red band between them. The bow is low and open, for the cargo. */
+export function coastalShip(kit: Kit, g: P) {
+  tag(g, 'coastal ship')
+  const o = kit.group(g), white = '#fbf8f0', black = '#22242e', red = '#c8372d', hull = (k: number, w: number): [number, number][] => [[-k, -0.15 * w], [-0.86 * k, -0.19 * w], [0.5 * k, -0.19 * w], [0.8 * k, -0.11 * w], [k, 0], [0.8 * k, 0.11 * w], [0.5 * k, 0.19 * w], [-0.86 * k, 0.19 * w], [-k, 0.15 * w]]
+  o.scale.setScalar(0.26)
+  kit.area(o, black, hull(0.97, 0.94), { y: -0.05, h: 0.13, soft: false }); kit.area(o, black, hull(1, 1), { y: 0.08, h: 0.09, soft: false }); kit.area(o, red, hull(1.004, 1.01), { y: 0.165, h: 0.03, soft: false }); kit.area(o, '#8f4a3a', hull(0.97, 0.9), { y: 0.19, h: 0.015, soft: false })
+  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) kit.box(o, kit.window, 0.05, 0.022, 0.01, -0.78 + i * 0.15, 0.115, s * 0.189)
+  for (const [i, [from, to, w]] of ([[-0.92, 0.5, 0.36], [-0.88, 0.45, 0.355], [-0.8, 0.38, 0.31], [-0.55, 0.3, 0.26]] as const).entries()) {
+    const y = 0.2 + i * 0.095, long = to - from, mid = (from + to) / 2
+    kit.box(o, white, long, 0.085, w, mid, y, 0); kit.box(o, '#d9dcd8', long + 0.03, 0.012, w + 0.025, mid, y + 0.083, 0)
+    for (const s of [-1, 1]) for (let k = 0; k < Math.floor(long / 0.085); k++) kit.box(o, kit.window, 0.05, 0.036, 0.008, from + 0.06 + k * 0.085, y + 0.028, s * w * 0.5)
+    kit.box(o, kit.window, 0.008, 0.036, w * 0.8, to, y + 0.028, 0)
+  }
+  kit.box(o, white, 0.16, 0.08, 0.4, 0.2, 0.58, 0); kit.box(o, '#27384a', 0.165, 0.034, 0.405, 0.205, 0.61, 0) // the bridge, with wings over the side
+  kit.box(o, red, 0.2, 0.17, 0.13, -0.36, 0.58, 0); kit.box(o, black, 0.21, 0.045, 0.14, -0.36, 0.74, 0); kit.box(o, white, 0.205, 0.035, 0.135, -0.36, 0.67, 0)
+  kit.rod(o, white, [0.12, 0.66, 0], [0.1, 0.9, 0], 0.012); kit.rod(o, white, [0.105, 0.8, -0.07], [0.105, 0.8, 0.07], 0.008)
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { kit.ball(o, '#ff8a2f', 0.055, -0.62 + i * 0.19, 0.435, s * 0.19, 0.03, 0.03); kit.box(o, white, 0.1, 0.012, 0.045, -0.62 + i * 0.19, 0.4, s * 0.185) }
+  kit.rod(o, '#e0b03c', [0.62, 0.2, 0], [0.6, 0.42, 0], 0.016); kit.rod(o, '#e0b03c', [0.6, 0.42, 0], [0.82, 0.36, 0], 0.012) // her crane
+  for (const [i, c] of ['#d8573c', '#2f6f9f', '#e9b23b', '#3f7a4d'].entries()) { kit.box(o, c, 0.018, 0.05, 0.022, -0.86 + i * 0.05, 0.38, (i % 2 ? 1 : -1) * 0.08); kit.ball(o, '#f0c09a', 0.012, -0.86 + i * 0.05, 0.44, (i % 2 ? 1 : -1) * 0.08) }
+  const flag = kit.flag(o, -0.97, 0.2, 0, { h: 0.34 }); flag.rotation.y = Math.PI
+  kit.halo(o, '#ffcf80', 1.9, -0.1, 0.4, 0, { strength: 0.5 })
+  return g
+}

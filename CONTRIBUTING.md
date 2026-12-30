@@ -138,6 +138,10 @@ Countries are written as they write themselves, on the map, on stamps and in the
 
 For another continent, make a folder with `kind: 'continent'` and `within: 'world'`, and give it its colour in `world/scene.ts`. Its sign is already in `ui/continents.ts`. The world and the continents only show the way: no sights, no secrets and no show. Their page in the Wanderbook shows the places inside them.
 
+### A voyage
+
+A country can have a ship (or a train) that calls at its places: `voyage.ts` next to its `location.ts`, as in `norway`. It has the stops with their times from the real timetable, the way between them in latitude and longitude, and the secret on the map that is this ship. `channel(legs(voyage, locate))` in the scene opens the sounds that are too narrow for the map. The landmark of every place she calls at is borrowed for its harbour. What stands in the way of the view on board gets `userData.ashore = true` and is hidden there. `tests/voyage.test.ts` sails the whole route and says where she runs aground.
+
 ### A county
 
 Norway is divided into counties, and a town belongs inside its county: `norway/vestland/bergen`. The county's own page tells what belongs to the county and to none of the pages in it. It stands in full colour and the neighbours are pale: `readBorder` in `engine/border.ts` says which ground is its `own`, and can `draw` the border. Call `beyond({ own, height })` after `locate`, and the land next door can be tapped to go there and gets yellow signs, but only for counties that share a border with this one, and faint lines between them. So do this only where the neighbours are pale. Which county it is comes from `counties.json`; land without a page (Sweden, Finland) stays quiet. On the map of Norway itself it leads back to Europe. A long county can stand on an oval island: give the same `squeeze` and `turn` to `kit.island` and `readRelief`.

@@ -4,7 +4,9 @@ import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, parties } from '@/core/progress'
 import { around, lookup, moved, overview, places, world as top, type Place } from '@/core/registry'
+import { ticket } from '@/core/voyage'
 import { sound } from '@/engine/sound'
+import { Journey } from '@/engine/journey'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
 import { World } from '@/engine/world'
@@ -56,7 +58,7 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
   },
   read: (id) => progress.has(here!.path, id),
 })
-const logbook = new Logbook(progress, go, (place) => party(place), account)
+const logbook = new Logbook(progress, go, (place) => party(place), account, (place) => void board(place))
 hud = new Hud(document.querySelector('#hud')!, progress, {
   go,
   logbook: () => logbook.open(here!),
@@ -67,6 +69,14 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   party: (place) => party(place),
   skip: () => stage.endParty(),
   aside: (pixels) => stage.aside(pixels),
+  board: (from) => void board(from),
+  ashore() { const { voyage, stop } = stage.world!.journey!; go(`${here!.path}/${voyage.stops[stop].place}`) },
+  cruise() { ticket.drop(); hud!.landed(); stage.disembark() },
+  waits() {
+    const t = ticket.get(), at = t && places.get(t.path), port = at?.voyage?.stops[t!.stop]?.port
+    return at && port ? { port, at } : undefined
+  },
+  tear: () => ticket.drop(),
 })
 progress.onChange(() => { hud!.refresh(); stage.scores() })
 
@@ -84,10 +94,25 @@ async function party(place: Place, other?: Finale) {
   // The first time, its sticker goes on the Wanderbook before there is anything to read.
   stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook.award(place, after); else after() })
 }
+/** On board the ship of a country, where the ticket says she is waiting, or else in her first port. */
+let boarding: Place | null = null
+async function board(place?: Place) {
+  if (!place?.voyage) return
+  if (place !== here) { boarding = place; return go(place.path) }
+  boarding = null
+  const world = stage.world!, { voyage } = place
+  const [vessel, ...marks] = await Promise.all([voyage.vessel(), ...voyage.stops.map((s) => places.get(`${place.path}/${s.place}`)?.landmark?.())]).catch((error) => { console.error(error); hud!.say('The ship could not come in. Try reloading the page.'); return [] })
+  if (!vessel || stage.world !== world || world.journey) return
+  const journey = new Journey(world, voyage, vessel, marks), waits = ticket.get()
+  if (waits?.path === place.path && waits.stop < voyage.stops.length) journey.lie(waits.stop)
+  stage.board(journey)
+  hud!.aboard(place, journey)
+}
 /** After arriving: is there a show to see? Nobody who asked for less movement gets one unasked. */
 function welcome(place: Place) {
   const due = !overview(place) && complete(progress, place) && !parties.had(place.path) && !matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (place === invited || due) void party(place)
+  if (place === boarding) void board(place)
+  else if (place === invited || due) void party(place)
 }
 
 /** Only with `npm run dev` and ?shows in the address: buttons for the shows a place can choose between. */
@@ -105,6 +130,9 @@ async function travel() {
   const place = lookup(decodeURIComponent(location.hash.replace(/^#\/?/, ''))) ?? top
   const mine = ++trip
   if (place !== invited) invited = null
+  if (place !== boarding) boarding = null
+  // Whoever goes ashore, or anywhere else, finds the ship where they left her.
+  if (place !== here && stage.world?.journey) ticket.keep(here!.path, stage.world.journey.stop)
   if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
   const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place)])
   if (here) await stage.enter(place.path)

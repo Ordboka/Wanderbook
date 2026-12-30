@@ -1,6 +1,8 @@
 import { ownName } from '@/core/language'
 import { parties, type Progress } from '@/core/progress'
 import { address, family, overview, trail, type Place } from '@/core/registry'
+import { clock, day, hours } from '@/core/voyage'
+import type { Journey } from '@/engine/journey'
 import { sound } from '@/engine/sound'
 import { called } from './called'
 import { dress } from './designs'
@@ -46,7 +48,7 @@ export function standing(progress: Progress, place: Place) {
 /** "3/6" with the colour of its kind: blue for sights, gold for secrets. */
 export const badge = (kind: Kind, t: Tally) => h(`span.badge.${kind}`, { title: `${t.found} of ${t.total} ${kind}`, 'aria-label': `${t.found} of ${t.total} ${kind}` }, String(t.found), h('i', {}, `/${t.total}`))
 
-interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; skip(): void; aside(pixels: number): void }
+interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; skip(): void; aside(pixels: number): void; board(from?: Place): void; ashore(): void; cruise(): void; waits(): { port: string; at: Place } | undefined; tear(): void }
 
 export class Hud {
   private place?: Place
@@ -54,6 +56,9 @@ export class Hud {
   private cards = h('div.cards', { 'aria-live': 'polite' })
   private whispers = h('div', { role: 'status' })
   private waiting: (() => void) | null = null
+  /** The ticket, while on board. */
+  private passage = h('div.passage')
+  private passing?: ReturnType<typeof setInterval>
   private count = h('span')
   private book = h('button.book', { title: 'Wanderbook', onclick: () => this.act.logbook() }, h('span.icon.book-open'), this.count)
   private tools = h('nav.tools')
@@ -81,19 +86,22 @@ export class Hud {
     root.append(
       this.card,
       this.tools,
-      h('div.notes', {}, this.whispers, this.cards),
+      h('div.notes', {}, this.whispers, this.cards, this.passage),
       this.moves,
     )
-    new ResizeObserver(() => {
-      const { height, bottom } = this.cards.getBoundingClientRect()
+    const cover = new ResizeObserver(() => {
+      const { height, bottom } = (this.passage.firstChild ? this.passage : this.cards).getBoundingClientRect()
       this.covered = height && height + Math.max(0, innerHeight - bottom)
-    }).observe(this.cards)
+    })
+    cover.observe(this.cards)
+    cover.observe(this.passage)
     addEventListener('resize', () => this.makeRoom())
-    addEventListener('keydown', (e) => { if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; document.body.classList.contains('partying') ? act.skip() : this.close() })
+    addEventListener('keydown', (e) => { if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; document.body.classList.contains('partying') ? act.skip() : this.passage.firstChild ? act.cruise() : this.close() })
   }
 
   show(place: Place, globe = false) {
     this.place = place
+    this.landed()
     const moves = globe ? [['Drag', 'turn'], ['Scroll', 'zoom']] : [['Drag', 'move'], ['Ctrl + drag', 'turn and tilt'], ['Scroll', 'zoom']]
     this.moves.replaceChildren(...moves.flatMap(([how, what]) => [h('dt', {}, how), h('dd', {}, what)]))
     dress(this.root, place)
@@ -107,6 +115,7 @@ export class Hud {
         place.info.border ? h('h1.border', { title: place.info.name, 'data-read': place.info.name, 'aria-label': ownName(place.info).text }, h('span', { lang: ownName(place.info).lang }, place.info.border)) : h(place.info.name.length > 12 ? 'h1.long' : 'h1', { style: `--letters: ${Math.max(...ownName(place.info).text.split(' ').map((w) => w.length))}` }, place.arms && h('img.arms', { src: place.arms, alt: '' }), called(place)),
         h('p', {}, place.info.tagline)),
       !overview(place) && h('div.plate.score'),
+      this.gangway(),
       // Folded on small screens, where the list would cover the map.
       place.children.length > 0 && h('details.plate.inside', { open: !matchMedia('(max-width: 900px)').matches, ontoggle: () => this.makeRoom() }, h('summary'), h('ul')),
     ].filter((x) => !!x))
@@ -183,7 +192,7 @@ export class Hud {
   }
   secret(place: Place, id: string) {
     const s = place.info.secrets[id]
-    this.open(place, 'secret', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s))
+    this.open(place, 'secret', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s), place.voyage?.ship === id && h('div.choices', {}, h('button.go', { onclick: () => { this.close(); this.act.board(place) } }, `Come aboard: ${place.voyage.from} to ${place.voyage.to}`)))
   }
   sight(place: Place, id: string) {
     const s = place.info.sights![id]
@@ -209,6 +218,46 @@ export class Hud {
     if (this.cards.firstChild) this.waiting = show
     else show()
   }
+  // ---- On board
+  /** Ashore somewhere, with a ticket in the pocket: the way back to the ship. */
+  private gangway() {
+    const ship = this.act.waits()
+    if (!ship) return
+    const el = h('div.plate.gangway', {}, h('button.go', { onclick: () => this.act.board(ship.at) }, 'Back on board'), h('small', {}, `The ship is waiting in ${ship.port}`), h('button.tear', { 'aria-label': 'Throw the ticket away', title: 'Throw the ticket away', onclick: () => { this.act.tear(); el.remove() } }, '×'))
+    return el
+  }
+  /** The ticket: where she is, what time it is there, and what to do in port. */
+  aboard(place: Place, journey: Journey) {
+    const { voyage } = journey, last = voyage.stops.length - 1, time = h('time'), ship = h('i.vessel'), dots = voyage.stops.map((s) => h('i', { title: s.port }))
+    const text = h('div.berth', { 'aria-live': 'polite' }), sail = (name: string) => h('button.go', { onclick: () => { journey.sail(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return journey.skip(); sound.note(46, { dur: 1.2, voice: 'brass', vol: 0.15 }); sound.note(53, { dur: 1.2, voice: 'brass', vol: 0.11 }); draw() } }, name)
+    this.close()
+    this.whispers.replaceChildren()
+    this.card.querySelector('.gangway')?.remove()
+    const draw = () => {
+      const { here, next, sailing } = journey
+      if (sailing) return text.replaceChildren(h('b', {}, `Next stop: ${next.port}`), h('div.choices', {}, h('p', {}, `Arrives at ${clock(hours(next.arrive!))}`), h('button.more', { onclick: () => journey.skip() }, 'Skip ahead')))
+      const town = place.children.flatMap(family).find((p) => p.path === `${place.path}/${here.place}`)!, stay = !here.arrive ? `Leaves at ${clock(hours(here.leave!))}.` : here.leave ? `In port from ${clock(hours(here.arrive))} to ${clock(hours(here.leave))}.` : 'The end of the line. Here she turns round, and sails all the way back.'
+      text.replaceChildren(h('b', {}, here.port), h('span.stand', {}, ...standing(this.progress, town)), h('p', {}, stay, ' ', town.info.tagline),
+        h('div.choices', {}, next && sail(`Sail to ${next.port}`), h(next ? 'button.quay' : 'button.go', { onclick: () => this.act.ashore() }, town.info.name === here.port ? 'Go ashore' : `Go ashore: ${town.info.name}`)))
+    }
+    const tick = () => {
+      const at = journey.stop + journey.way
+      time.textContent = `Day ${day(journey.time)}, ${clock(journey.time)}`
+      ship.style.left = `${(at / last) * 100}%`
+      dots.forEach((d, i) => d.classList.toggle('on', i <= at))
+    }
+    journey.onArrive = () => { sound.tune('67:.5 72:.5 76', { bpm: 200, voice: 'bell', vol: 0.08 }); draw() }
+    this.landed()
+    this.passage.replaceChildren(h('section.boarding', { 'aria-label': `On board, from ${voyage.from} to ${voyage.to}` },
+      h('header', {}, h('span', {}, `${voyage.from} – ${voyage.to}`), time),
+      h('div.line', { 'aria-hidden': 'true' }, ...dots, ship), text, h('button.dismiss', { 'aria-label': 'Leave the ship', title: 'Leave the ship', onclick: () => this.act.cruise() }, '×')))
+    draw()
+    tick()
+    this.passing = setInterval(tick, 80)
+  }
+  /** Off the ship. */
+  landed() { clearInterval(this.passing); this.passage.replaceChildren() }
+
   /** Clears the screen for the show. */
   partying() {
     this.waiting = null

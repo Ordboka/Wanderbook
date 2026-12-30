@@ -69,6 +69,9 @@ Shapes are approximate: right kind of front, window band, stripes, number of cab
 - **Already right:** the Flåm train (dark green), Hurtigruten (black, red and white), Sundbåten in Kristiansund, the two Krossobanen cabins (one red, one blue), the red Fløibanen car, Widerøe's green tails, the Telemark canal boats.
 - **Right for their story:** the red and grey tram at Ekeberg (the old Ekeberg colours, as its text says), the red train on the map of Norway (the slow TV ride of 2009), steam trains, wartime ferries, old trams.
 
+## The voyage from Bergen to Kirkenes
+The ship to go aboard is `coastalShip`: black, red and white, like the coastal ships elsewhere on the map. She is no ship in particular. Her times are those of [Havila Voyages](https://www.havilavoyages.com/en/itinerary), without the summer and autumn detours into the fjords.
+
 ## Not confirmed
 No good source was found for these, so they keep their old look: the Trondheim tram's current colours, the boats on Gjende, the city ferry in Fredrikstad, and the small ferries at Drøbak, Haugesund, Kirkenes and outside Stavanger.
 Less certain than the rest:

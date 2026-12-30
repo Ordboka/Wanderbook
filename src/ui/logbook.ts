@@ -75,7 +75,7 @@ export class Logbook {
   private account?: () => HTMLElement
   private shared: () => boolean
 
-  constructor(private progress: Progress, private go: (path: string) => void, private party: (place: Place) => void, account: Account) {
+  constructor(private progress: Progress, private go: (path: string) => void, private party: (place: Place) => void, account: Account, private board: (place: Place) => void) {
     this.shared = () => !!account.user
     if (account.possible) this.account = accountBox(account, () => this.again(), () => { if (this.box.open) this.book.fit() })
     document.body.append(this.box)
@@ -321,8 +321,8 @@ export class Logbook {
   }
   private end() {
     const near = family(world).filter((p) => !overview(p)).map((place) => { const { sights, secrets } = score(this.progress, place, true), found = sights.found + secrets.found; return { place, found, left: sights.total + secrets.total - found } })
-      .filter(({ found, left }) => found && left).sort((a, b) => a.left - b.left).slice(0, 4)
-    const page = this.page(0, undefined, 'front', false, departures(near, (place) => this.show(chapter(place))), h('h2', { tabindex: '-1' }, 'The end, for now'), h('p', {}, 'More places are on their way.'), h('button.ask', { onclick: () => this.show(CONTENTS) }, 'Back to the contents'))
+      .filter(({ found, left }) => found && left).sort((a, b) => a.left - b.left).slice(0, 3)
+    const page = this.page(0, undefined, 'front', false, departures(near, (place) => this.show(chapter(place)), family(world).filter((p) => p.voyage), (place) => this.close(() => this.board(place))), h('h2', { tabindex: '-1' }, 'The end, for now'), h('p', {}, 'More places are on their way.'), h('button.ask', { onclick: () => this.show(CONTENTS) }, 'Back to the contents'))
     page.classList.add('last-page')
     page.prepend(platform())
     return [page, this.lining(1)]

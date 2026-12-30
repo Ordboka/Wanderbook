@@ -2,19 +2,22 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { PARENT } from '@/engine/beyond'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { channel, legs } from '@/engine/journey'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
 import { counties } from './counties'
 import place from './location'
 import { PLAIN, nextDoor } from './nextdoor'
 import { reindeer } from './shared'
 import data from './terrain.json'
+import voyage from './voyage'
 
 const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, turn: -0.62, x: -3.75, z: -2.5 }
 
 export default defineScene(place, {
   view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
   build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night }) {
-    const land = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE })
+    // The coastal ship sails inside the islands, through sounds that are too narrow for this map. They are opened for her.
+    const look = { rise: 0.74, size: SIZE }, land = readTerrain(data as TerrainData, { ...look, shape: channel(legs(voyage, readTerrain(data as TerrainData, look).locate)) })
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
     const shires = counties(land.locate, land.height)
@@ -24,7 +27,9 @@ export default defineScene(place, {
       if (m > snow - 380) return shires.tint(wobble > 0.5 ? '#a7a795' : '#98a08a', x, z, 0.22)
       return shires.tint(m > 420 ? '#86a56b' : wobble > 0.5 ? '#7fb35f' : '#76aa59', x, z, 0.55)
     })
-    shires.draw(kit, root)
+    const borders = kit.live(root)
+    borders.userData.ashore = true // from the deck of a ship they look like logs in the grass
+    shires.draw(kit, borders)
     const spot = (lat: number, lon: number) => land.locate(lat, lon)
     const { country: abroad, sail } = nextDoor(kit, root, { size: SIZE, rim: RIM, spot, height: land.height })
     every(sail)
@@ -372,6 +377,7 @@ export default defineScene(place, {
 
     // ---------- the North Cape ----------
     const cape = kit.live(root, 7.75, 0, -20.05), cliff: [number, number][] = [[-0.8, 0.35], [-0.75, -0.3], [-0.2, -0.65], [0.45, -0.6], [0.8, -0.1], [0.65, 0.45], [0, 0.6]]
+    cape.userData.ashore = true // from the deck it stands in front of the harbour
     kit.area(cape, '#6f6a68', cliff, { h: 0.42, y: -0.02, soft: false }); kit.area(cape, '#a3a77c', cliff.map(([x, z]): [number, number] => [x * 0.97, z * 0.97]), { h: 0.05, y: 0.39, soft: false })
     const iron = '#3d4650', globe = kit.group(cape, 0, 0.44, -0.15)
     kit.disk(globe, '#b9b2a6', 0.26, 0.09); kit.disk(globe, '#a59d90', 0.16, 0.12, 0, 0.09); kit.rod(globe, iron, [0, 0.2, 0], [0, 0.3, 0], 0.03)

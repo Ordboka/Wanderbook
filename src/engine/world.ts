@@ -5,6 +5,7 @@ import type { LocationInfo, SceneDef, SightInfo } from '@/core/types'
 import { bake } from './bake'
 import { readBeyond, type Ground, type NextDoor } from './beyond'
 import { makeKit, type Kit } from './kit'
+import type { Journey } from './journey'
 import { Party, type Finale } from './party'
 import { Sparks } from './sparks'
 import { lerp, ramp } from './ease'
@@ -117,6 +118,10 @@ export class World {
   readonly running: Running[] = []
   /** The show for when everything here is found. */
   party?: Party
+  /** While the visitor is on board a ship. */
+  journey?: Journey
+  /** How high the ground is, as far as the scene has told (see `beyond`). */
+  ground: (x: number, z: number) => number = () => 0
   night = 0
   time = 0
   private frames: ((t: number, dt: number) => void)[] = []
@@ -165,6 +170,7 @@ export class World {
       pages: new Map(children.map((c) => [c.path.slice(c.path.lastIndexOf('/') + 1), c.info.coords])),
     })
     if (out) ground = surroundings(this.kit, this.root, out, def.north)
+    if (ground) this.ground = ground.height
     for (const child of children) this.door(child, !!def.globe)
     for (const { show } of [...this.shows.values(), ...this.acts.values()]) show.play(0, 0)
     for (const [id, sight] of Object.entries(info.sights ?? {})) {
@@ -248,6 +254,14 @@ export class World {
     if (!this.party.root.parent) this.root.add(this.party.root)
     return this.party
   }
+  /** On board, or ashore again. The signs and models of the counties make room for the ports. */
+  embark(journey?: Journey) {
+    this.journey?.dispose()
+    if (this.journey) this.shows.get(this.journey.voyage.ship)!.target.visible = true
+    this.journey = journey
+    if (journey) this.root.add(journey.root)
+    for (const o of [...this.doors.map((d) => d.group), ...this.root.children.filter((o) => o.userData.ashore)]) o.visible = !journey
+  }
   /** Sends everybody from the encore back to their places. */
   rest() {
     for (const r of this.running.filter((r) => r.quiet)) { r.show.play(0, 0); this.running.splice(this.running.indexOf(r), 1) }
@@ -270,6 +284,8 @@ export class World {
       if (over) this.running.splice(this.running.indexOf(r), 1)
     }
     this.hush = false
+    // Last, because the ship on the map that everybody else sees moves by itself.
+    if (this.journey) { this.journey.update(dt); this.shows.get(this.journey.voyage.ship)!.target.visible = false }
     this.sparks.update(dt)
   }
 
