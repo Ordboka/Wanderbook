@@ -1,108 +1,81 @@
 import * as T from 'three'
-import { hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { dots } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, beat, chord, crowd } from '@/engine/stagecraft'
-import { doll, face, limb } from '../../shared'
-import { NAME, clear, corner, hurry, lapels } from '../stage'
+import { V, beat, chord, crowd, follow, mould, pen } from '@/engine/stagecraft'
+import { doll, face, home, limb } from '../../shared'
+import { ground } from '../ground'
+import { chart, clear, county, floor, lapels, nameOn, reach, repaint, seen } from '../stage'
 
-export const title = 'A window for every neighbour to see'
-/** The letters as windows, seven floors high. */
-const PANES: Record<string, string> = {
-  S: '.### #... #... .##. ...# ...# ###.', Ö: '.##. #..# #..# #..# #..# #..# .##.', D: '###. #..# #..# #..# #..# #..# ###.', E: '#### #... #... ###. #... #... ####', R: '###. #..# #..# ###. #.#. #..# #..#',
-  M: '#...# ##.## #.#.# #.#.# #...# #...# #...#', A: '.##. #..# #..# #### #..# #..# #..#', N: '#..# ##.# ##.# #.## #.## #..# #..#', L: '#... #... #... #... #... #... ####',
-}
-const YAW = -72, W = 0.218, H = 0.245, LOW = 0.34, HIGH = LOW + 7 * H + 0.1
+export const title = 'Nobody said anything about candles'
+const YAW = 50, MID: [number, number] = [-1.6, -2.7]
 
 export default defineFinale({
   text: 'From 1743 until about 1810, Sweden had a tax on windows. The more of them your house had, the more you paid. In a county full of manors, that must have made for some long evenings with a candle and a pencil.',
   source: 'https://sv.wikipedia.org/wiki/F%C3%B6nsterskatt',
 
-  // A count wants a bigger house than his neighbour, and gets one. All the windows are lit, and then somebody comes to count them.
+  // The man from the tax office comes to count windows, starting at Gripsholm. The castle, the manors and every cottage go dark just before he gets there. Then they all go out into the fields, with candles. There is one lit window left in the county, and it is his own.
   show(stage) {
-    const { kit, sound, sparks } = stage, C = corner(stage, YAW, 13.5), { g, floor } = C, END = 19.4
-    clear(stage, C.x, C.z, 8)
-    const GROW = 1.9, CLAP = 5.2, LIT = 5.6, FULL = 10.7, TAX = 12, OUT = 13.5, LEAVE = 15.7, AGAIN = 16.5, CAUGHT = 17.4, LAST = 18.2
-    let base = 0; for (let x = -7; x <= 7; x += 0.4) for (const z of [-0.8, -0.4, 0, 0.3]) base = Math.max(base, floor(x, z)); base += 0.02
+    const { kit, root, sound } = stage, land = ground(), G0 = land.spot('gripsholm'), COUNT = 0.9, GO = 2.4, HOME = 6.4, WRITE = 6.6, DONE = 12, TURN = 13.7, PAY = 14.7, BOOK = 15.6, ON = 16.5, END = 19
+    clear(stage, 0, 0, 40)
+    const name = nameOn(stage, { at: MID, wide: 15.8, yaw: YAW }), { strokes, put } = name, line = pen(strokes, 0.1), a0 = (YAW * Math.PI) / 180, side = V(Math.cos(a0), 0, -Math.sin(a0)), out = V(Math.sin(a0), 0, Math.cos(a0)), { manors } = county(stage)
 
-    // ---------- the house, one bay for each letter ----------
-    const letters = [...NAME], wide = letters.map((c) => PANES[c].indexOf(' ')), cols = wide.reduce((a, b) => a + b + 1, -1), dim = '#26314f', gold = '#ffd27a'
-    let at = -cols / 2; const bays = letters.map((c, i) => {
-      const n = wide[i], x = (at + n / 2) * W, w = (n + 1) * W, o = kit.live(g, x, base, 0), big = i === 5, left = at; at += n + 1
-      kit.box(o, '#b8aa94', w + 0.004, 0.5, 0.86, 0, -0.42, -0.4); kit.box(o, i % 2 ? '#e6bd66' : '#ecc877', w, HIGH, 0.8, 0, 0, -0.4); kit.box(o, '#fbf6e8', w + 0.03, 0.05, 0.88, 0, HIGH - 0.03, -0.4); kit.box(o, '#fbf6e8', w + 0.002, 0.026, 0.82, 0, LOW - 0.05, -0.4)
-      for (const s of [-1, 1]) kit.box(o, '#fbf6e8', 0.045, HIGH, 0.02, (s * w) / 2, 0, 0.008)
-      const r = kit.cut(o, '#3d3f46', [[-0.45, 0], [0.45, 0], [0.31, 0.44], [-0.31, 0.44]], w, 0, HIGH + 0.02, -0.4); r.rotation.y = Math.PI / 2
-      if (big || i === 0 || i === 11) { kit.disk(o, '#5f8a7c', w * 0.36, 0.2, 0, HIGH + 0.44, -0.4, w * 0.24, 8); kit.cone(o, '#5f8a7c', w * 0.24, 0.5, 0, HIGH + 0.64, -0.4, 8); kit.ball(o, '#e2b04a', 0.035, 0, HIGH + 1.16, -0.4) } else for (const s of [-1, 1]) kit.box(o, '#b06a52', 0.09, 0.24, 0.12, s * w * 0.3, HIGH + 0.4, -0.5)
-      for (const s of [-1, 1]) { kit.box(o, '#d9c9a4', 0.17, 0.2, 0.2, s * W, HIGH + 0.06, 0.0); kit.box(o, '#3d3f46', 0.21, 0.035, 0.24, s * W, HIGH + 0.25, 0.0) }
-      if (big) { kit.box(o, '#7a5230', 0.17, 0.27, 0.02, 0, 0, 0.006); for (let k = 0; k < 4; k++) kit.box(o, '#d8cdb6', 0.3 + k * 0.05, 0.4, 0.07, 0, -0.42 - k * 0.055, 0.06 + k * 0.065) }
-      return { o, x, i, left, up: GROW + (Math.abs(i - 5) - (i > 5 ? 0.5 : 0)) * 0.46 }
-    })
-    type Pane = { x: number; y: number; z?: number; bay: number; on: boolean; when: number }
-    const panes: Pane[] = []
-    // Four candles, three letters each, and through a letter column by column.
-    letters.forEach((c, i) => { const rows = PANES[c].split(' '), { left } = bays[i], crew = i % 3, mine: Pane[] = []
-      for (let u = 0; u < wide[i]; u++) for (let k = 0; k < 7; k++) { const v = u % 2 ? k : 6 - k, p = { x: (left + u + 0.5) * W, y: LOW + (6 - v) * H + 0.02, bay: i, on: rows[v][u] === '#', when: 0 }; panes.push(p); if (p.on) mine.push(p) }
-      for (const s of [-1, 1]) { const p = { x: bays[i].x + s * W, y: HIGH + 0.085, z: 0.1, bay: i, on: c === 'Ö', when: 0 }; panes.push(p); if (p.on) mine.push(p) }
-      for (let u = 0; u < wide[i]; u++) if (i !== 5 || Math.abs(u - 2) > 0.5) panes.push({ x: (left + u + 0.5) * W, y: 0.08, bay: i, on: false, when: 0 })
-      mine.forEach((p, k) => (p.when = LIT + ((crew + k / mine.length) / 3) * (FULL - LIT)))
-    })
-    const box = new T.BoxGeometry(0.118, 0.17, 0.02).translate(0, 0.085, 0.012), frames = crowd(g, new T.BoxGeometry(0.15, 0.2, 0.014).translate(0, 0.085, 0.006), panes.length, new T.MeshStandardMaterial({ roughness: 0.9 })), glass = crowd(g, box, panes.length, new T.MeshBasicMaterial())
-    const flames = [0, 1, 2, 3].map((k) => ({ k, h: kit.halo(g, '#ffc46a', 1.1, 0, 0, 0.16, { always: true, strength: 0.75 }), way: panes.filter((p) => p.on && Math.floor(p.bay / 3) === k).sort((a, b) => a.when - b.when) }))
-    // The light that falls on the ground in front.
-    const pool = Array.from({ length: 8 }, (_, i) => kit.halo(g, '#ffb55c', 2.6, -5.6 + i * 1.6, base + 0.1, 0.5, { always: true, strength: 0.2 }))
+    // ---------- his own house: the nearest level spot in front of the name ----------
+    const H = (() => { const want = [MID[0] + out.x * 4.6 - side.x * 1.4, MID[1] + out.z * 4.6 - side.z * 1.4]; for (let i = 0; i < 900; i++) { const r = 0.09 * Math.sqrt(i), x = want[0] + r * Math.cos(i * 2.4), z = want[1] + r * Math.sin(i * 2.4); if (land.own(x, z) && land.clear(x, z) > 0.75 && land.dry(x, z, 0.8) && land.level(x, z, 0.5, 0.08)) return V(x, land.floor(x, z), z) } return V(want[0], floor(want[0], want[1]), want[1]) })()
+    const cottage = kit.live(root, H.x, H.y - 0.01, H.z); cottage.rotation.y = a0 + 0.25; home(kit, cottage, 'ochre', 0, 0, { w: 0.5, d: 0.42, h: 0.34, chimney: true })
+    const pane = kit.live(cottage, 0.13, 0.13, 0.215), shine = kit.lit('#ffd070'); kit.box(pane, '#fff8ea', 0.15, 0.17, 0.014); kit.box(pane, shine, 0.12, 0.14, 0.022, 0, 0.015, 0); kit.box(pane, '#fff8ea', 0.012, 0.14, 0.028, 0, 0.015, 0); kit.box(pane, '#fff8ea', 0.12, 0.012, 0.028, 0, 0.08, 0); const beam = kit.halo(pane, '#ffc45a', 1.1, 0, 0.09, 0.08, { always: true, strength: 0.75 })
 
-    // ---------- the count, the architect, the man from the tax office, and somebody with a book ----------
-    const S = 0.66, wig = '#f4f0e6', count = doll(kit, g, '#a8323e', { hair: wig, trousers: '#f4efe2' }), build = doll(kit, g, '#5c7a5a', { hair: '#5a3a2a', trousers: '#4a4650', hat: '#3a3a44' }), tax = doll(kit, g, '#2b2f3e', { hair: '#4a4038', trousers: '#2b2f3e', hat: '#1f222c', tall: true })
-    lapels(kit, count, '#f2c23a'); for (const [x, y, r] of [[0, 0.56, 0.075], [0, 0.64, 0.05], [-0.09, 0.42, 0.04], [0.09, 0.42, 0.04]]) kit.ball(count, wig, r, x, y, -0.02)
-    const cl = limb(kit, count, '#a8323e', -1), cr = limb(kit, count, '#a8323e', 1), bl = limb(kit, build, '#5c7a5a', -1), br = limb(kit, build, '#5c7a5a', 1), tl = limb(kit, tax, '#2b2f3e', -1), tr = limb(kit, tax, '#2b2f3e', 1), plan = kit.live(build, 0, 0.25, 0.16), book = kit.live(tl, -0.02, -0.19, 0.03)
-    kit.box(plan, '#dfe8f2', 0.24, 0.16, 0.008); for (const y of [0.04, 0.08, 0.12]) kit.box(plan, '#3f6fa8', 0.18, 0.008, 0.012, 0, y, 0); kit.box(book, '#7a3b30', 0.1, 0.02, 0.14); kit.box(book, '#fbf6e8', 0.085, 0.01, 0.125, 0, 0.018, 0)
-    const lamp = kit.live(tr, 0.02, -0.24, 0.02); kit.box(lamp, '#33394a', 0.05, 0.012, 0.05, 0, 0.05, 0); kit.box(lamp, kit.lit('#ffe2a0'), 0.036, 0.05, 0.036); kit.halo(lamp, '#ffc46a', 0.9, 0, 0.02, 0, { always: true, strength: 0.7 })
-    const coin = kit.live(g); kit.disk(coin, '#f2c23a', 0.03, 0.01).rotation.x = Math.PI / 2
-    // Her window is on the first floor, right above them. It is not part of a letter, or it would have been lit already.
-    const HERS = panes.findIndex((p) => p.bay === 7 && !p.on && Math.abs(p.y - LOW - 0.02) < 0.01), her = panes[HERS], maid = doll(kit, g, '#7f9fc0', { hair: '#d8a85a', scarf: '#ffffff' }), wave = limb(kit, maid, '#7f9fc0', 1), candle = kit.halo(g, '#ffc46a', 0.7, her.x, base + her.y + 0.12, 0.2, { always: true, strength: 0.6 }); maid.scale.setScalar(0.42); kit.box(g, '#7a5230', 0.17, 0.075, 0.1, her.x, base + her.y - 0.085, 0.06); for (let i = 0; i < 5; i++) kit.ball(g, i % 2 ? '#e0555f' : '#f4b8c4', 0.022, her.x - 0.066 + i * 0.033, base + her.y - 0.005, 0.085)
-    const CX = her.x + 0.34, CZ = 0.86, TX = her.x + 0.86, still = new T.Quaternion(), p = V(), size = V(), col = new T.Color(), lit = new T.Color(gold), dark = new T.Color(dim), START: [number, number] = [bays[5].x - 0.3, 0.74]
-    const shine = (t: number, q: Pane) => { if (!q.on || t < q.when) return 0; if (t < OUT) return 1; const off = OUT + (6.8 - q.x) * 0.045; if (t < off) return 1; if (t < AGAIN) return 0; return t < CAUGHT || t > LAST ? 1 : 0 }
-    const [ax, , az] = C.point(-1.4, 0, 0), look = (x: number, y: number, z = 0) => C.point(x, y, z), wideShot = { turn: YAW - 8, pitch: 17, near: 0.405, target: look(0, 1.15) }; void ax; void az
+    // ---------- the way round: from the castle past Harpsund and Stora Sundby, and home ----------
+    const L = V(G0.x + 0.05, 0, G0.z + 0.98), way = new T.CatmullRomCurve3(([[L.x, L.z], [3.4, -4.9], [0.6, -5.4], [-2.2, -5.4], [-5.4, -4.4], [-7.1, -3.6], [-6.4, -0.4], [-3.6, 1], [-1, 1.4], [H.x - side.x * 0.7 + out.x * 0.4, H.z - side.z * 0.7 + out.z * 0.4]] as [number, number][]).map(([x, z]) => V(x, 0, z)), false, 'centripetal'), walk = (t: number) => ramp(t, GO, HOME)
+    const steps = Array.from({ length: 80 }, (_, i) => { const t = lerp(GO, HOME, i / 79), p = way.getPointAt(walk(t)); return [p.x, p.z, t] }), lawn = (x: number, z: number) => Math.hypot(x - G0.x, z - G0.z) < 1.75
+    // Each house goes dark a moment before he gets there. On the castle he can watch it happen, from left to right.
+    const dark = chart((x, z) => { if (lawn(x, z)) return (COUNT + (part((x - G0.x) * 0.9 - (z - G0.z) * 0.3, -0.75, 1.25)) * 1.25) / 20; let k = 99; for (const [u, v, t] of steps) k = Math.min(k, t - 0.55 + 0.3 * Math.hypot(u - x, v - z)); return Math.min(HOME, k) / 20 }, 500)
+
+    // ---------- people with candles ----------
+    const first = (d: number) => lerp(WRITE + 1.2, DONE, d / line.long), spots = strokes.flatMap((s, i) => dots([s], 0.115).map((d, k, all) => { const p = put(d.x, d.y), when = first(line.starts[i] + ((k + 0.5) / all.length) * s.long), from = manors.length ? manors.reduce((a, b) => (Math.hypot(b[0] - p.x, b[1] - p.z) < Math.hypot(a[0] - p.x, a[1] - p.z) ? b : a)) : MID, far = Math.hypot(from[0] - p.x, from[1] - p.z); return { p, when, from: V(from[0], 0, from[1] + 0.3), go: when - Math.min(1.5, 0.5 + far * 0.4), i: k * 7 + i } })), N = spots.length
+    const coats = ['#8a4a3a', '#4a6a8a', '#b98a3a', '#5a7a4a', '#7a5a8a', '#c9b48a'], folk = crowd(root, mould((g) => { kit.lathe(g, '#ffffff', [[0, 0], [0.055, 0], [0.035, 0.11], [0, 0.13]], 0, 0, 0, 7); kit.ball(g, '#f3cfae', 0.034, 0, 0.155, 0) }), N), wicks = crowd(root, new T.SphereGeometry(0.028, 7, 6).scale(1, 1.7, 1), N, new T.MeshBasicMaterial({ color: '#fff0b8' }))
+    const glare = (() => { const n = 32, data = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) data.set([255, 255, 255, 255 * Math.max(0, 1 - Math.hypot((i % n) - 15.5, Math.floor(i / n) - 15.5) / 15.5) ** 2.2], i * 4); const t = new T.DataTexture(data, n, n); t.magFilter = T.LinearFilter; t.needsUpdate = true; return t })(), glow = crowd(root, new T.PlaneGeometry(0.5, 0.5), N, new T.MeshBasicMaterial({ map: glare, color: '#ff9a35', transparent: true, opacity: 0.5, depthWrite: false, blending: T.AdditiveBlending })), facing = new T.Quaternion().setFromEuler(new T.Euler(-0.8, a0, 0, 'YXZ')); folk.mesh.castShadow = false
+    spots.forEach((_, i) => folk.tint(i, coats[i % 6]))
+    // Where candles stand, the field is lit.
+    const near = reach(strokes, line.starts, (x, y) => put(x, y)), warm = chart((x, z) => 1 - near(x, z).far / 0.6, 800), when = chart((x, z) => { const r = near(x, z); return r.far < 0.75 ? first(r.at) / 20 : 1 }, 800)
+    const clock = repaint(stage, 'windows', { dark: { value: dark }, warm: { value: warm }, when: { value: when } }, {
+      map: `vec2 q=w.xz/40.+.5;float lit=pow(texture2D(warm,q).r,1.6)*smoothstep(-.1,.4,clock-texture2D(when,q).r*20.);glow+=c*vec3(1.,.62,.2)*lit*1.5;`,
+      panes: `float d=clock-texture2D(dark,at/40.+.5).r*20.,back=clock-${ON.toFixed(2)}-.5*fract(sin(dot(floor(at*3.),vec2(12.9,78.2)))*43758.5);on=max(1.-smoothstep(0.,.12,d),smoothstep(0.,.1,back));c*=mix(.25,1.,on);`,
+    }, (x, z) => (Math.hypot(x - H.x, z - H.z) < 0.75 || Math.hypot(x - H.x - out.x * 1.3, z - H.z - out.z * 1.3) < 1.1 ? 0 : name.blocks(x, z, 0.32) ? WRITE - 0.4 : -1))
+
+    // ---------- the man from the tax office ----------
+    const tax = doll(kit, root, '#2f3340', { hat: '#1d2028', tall: true, trousers: '#1d2028', hair: '#8d8478' }), left = limb(kit, tax, '#2f3340', -1), right = limb(kit, tax, '#2f3340', 1), book = kit.live(left, -0.01, -0.21, 0.02), quill = kit.live(right, 0.02, -0.2, 0); lapels(kit, tax, '#c9b48a'); kit.box(book, '#7a3b30', 0.16, 0.014, 0.12, 0.05, 0, 0.03); kit.box(book, '#fbf6e8', 0.145, 0.012, 0.105, 0.05, 0.012, 0.03); kit.rod(quill, '#ffffff', [0, 0, 0], [0.02, 0.13, -0.03], 0.007)
+    const lamp = kit.live(tax, 0.21, 0.3, 0.1); kit.rod(lamp, '#6b4a35', [0, -0.3, -0.06], [0, 0.22, -0.06], 0.01); kit.rod(lamp, '#6b4a35', [0, 0.21, -0.07], [0, 0.21, 0.01], 0.008); kit.rod(lamp, '#2b2f38', [0, 0.14, 0], [0, 0.21, 0], 0.005); kit.box(lamp, '#2b2f38', 0.07, 0.014, 0.07); kit.box(lamp, kit.lit('#ffe09a'), 0.05, 0.09, 0.05, 0, 0.014, 0); kit.cone(lamp, '#2b2f38', 0.055, 0.05, 0, 0.105, 0, 4).rotation.y = Math.PI / 4; const halo = kit.halo(lamp, '#ffc060', 1.5, 0, 0.06, 0, { always: true, strength: 0.7 })
+    const coin = kit.live(root); kit.disk(coin, '#f2c23a', 0.034, 0.012, 0, -0.006, 0).rotation.x = Math.PI / 2
+    const S = 0.66, DOOR = V(H.x + out.x * 0.62 - side.x * 0.06, 0, H.z + out.z * 0.62 - side.z * 0.06), p = V(), q = new T.Quaternion(), UP = V(0, 1, 0), big = V(), look = (u: number, v: number) => face(tax, side.x * u + out.x * v, side.z * u + out.z * v), at = (t: number, o = V()) => way.getPointAt(walk(t), o)
+    const wide = { turn: YAW - 8, pitch: 46, near: 0.45, target: [MID[0] + 0.5, 0, MID[1] + 0.4] as [number, number, number] }, den: [number, number, number] = [H.x + out.x * 0.35, H.y + 0.27, H.z + out.z * 0.35]
     return {
       seconds: END,
       cues: [
-        [0.5, () => sound.tune('72:.5 71:.5 72:.5 76:1', { bpm: 230, voice: 'brass', vol: 0.06 })], [1.3, () => sound.tune('55:.5 55:.5', { bpm: 230, voice: 'wood', vol: 0.12 })],
-        ...bays.map(({ up, i, x }): Cue => [up, () => { sound.note(38 + (Math.abs(i - 5) % 6) * 2, { voice: 'wood', dur: 0.3, vol: 0.22 }); sound.note(60 + [0, 2, 4, 5, 7, 9, 11][Math.abs(i - 5)], { voice: 'brass', dur: 0.2, vol: 0.05 }); if (i !== 5) sparks.burst(C.point(x, base, 0.3), { n: 9, colors: ['#d9cba6', '#efe6d0'], up: 0.9, speed: 1, size: 0.05 }) }]),
-        [CLAP, () => sound.note(76, { voice: 'wood', dur: 0.06, vol: 0.2 })], [CLAP + 0.22, () => sound.note(76, { voice: 'wood', dur: 0.06, vol: 0.2 })],
-        ...panes.filter((q) => q.on && q.bay % 3 >= 0).sort((a, b) => a.when - b.when).filter((_, i) => i % 5 === 0).map((q, i): Cue => [q.when, () => sound.note([60, 64, 67, 71, 72, 76, 79, 83][i % 8] + (i > 24 ? 5 : 0), { voice: 'glass', dur: 0.4, vol: 0.05 })]),
-        chord(sound, FULL, [48, 55, 60, 64, 67, 72], { dur: 1.6 }), ...beat(TAX - 0.1, 0.24, 6, (i) => sound.note(i % 2 ? 43 : 45, { voice: 'wood', dur: 0.08, vol: 0.18 })),
-        [OUT - 0.55, () => sound.glide(500, 1100, { dur: 0.18, vol: 0.07 })], [OUT, () => { sound.hiss({ from: 2400, to: 300, dur: 0.7, vol: 0.16 }); sound.glide(640, 90, { dur: 0.8, vol: 0.07 }) }],
-        [14.35, () => sound.note(84, { voice: 'glass', dur: 0.7, vol: 0.12 })], [14.8, () => sound.note(72, { voice: 'wood', dur: 0.1, vol: 0.15 })], [15.35, () => sound.tune('96:.5 100:1', { bpm: 400, voice: 'glass', vol: 0.08 })], ...beat(LEAVE, 0.24, 7, (i) => sound.note(i % 2 ? 43 : 45, { voice: 'wood', dur: 0.08, vol: 0.13 })),
-        chord(sound, AGAIN, [60, 64, 67, 72, 76], { dur: 0.6, voice: 'glass', vol: 0.06 }), [CAUGHT, () => sound.hiss({ from: 2400, to: 300, dur: 0.22, vol: 0.18 })], [CAUGHT + 0.12, () => sound.note(41, { voice: 'wood', dur: 0.2, vol: 0.2 })], chord(sound, LAST, [48, 60, 64, 67, 72, 76, 84], { dur: 1.8, voice: 'glass', vol: 0.06 }),
+        ...beat(COUNT, 0.16, 8, (i) => sound.note(76 - i, { voice: 'wood', dur: 0.05, vol: 0.13 })), [GO - 0.35, () => sound.tune('60:.5 59:.5 58:1', { bpm: 230, voice: 'brass', vol: 0.07 })], ...beat(GO, 0.2, 20, (i) => sound.note([48, 55, 51, 55, 46, 53, 50, 53][i % 8], { voice: 'wood', dur: 0.12, vol: 0.13 })), ...beat(GO + 0.1, 0.4, 10, (i) => sound.note(84 - i * 2, { voice: 'glass', dur: 0.15, vol: 0.05 })),
+        ...beat(WRITE + 0.9, 0.225, 24, (i) => { sound.note([60, 64, 67, 72, 71, 67, 64, 67, 62, 65, 69, 74, 72, 69, 65, 69, 64, 67, 71, 76, 74, 71, 67, 71][i] + 12, { voice: 'glass', dur: 0.5, vol: 0.055 }) }), ...[48, 50, 52, 53, 55, 55].map((n, i): Cue => [WRITE + 0.9 + i * 0.9, () => [n, n + 7].forEach((k) => sound.note(k, { voice: 'organ', dur: 0.95, vol: 0.05 }))]), chord(sound, DONE + 0.2, [48, 55, 60, 64, 67], { dur: 1.3 }),
+        [TURN, () => sound.tune('72:.5 71:1', { bpm: 200, voice: 'glass', vol: 0.11 })], [TURN + 0.55, () => sound.glide(300, 190, { dur: 0.45, vol: 0.09, type: 'triangle' })], [PAY + 0.5, () => { sound.note(91, { voice: 'bell', dur: 0.4, vol: 0.12 }); sound.note(96, { voice: 'bell', dur: 0.4, vol: 0.08, delay: 0.09 }) }], [BOOK, () => sound.note(43, { voice: 'wood', dur: 0.15, vol: 0.25 })], ...beat(ON, 0.06, 9, (i) => sound.note(72 + [0, 4, 7, 12, 16, 19, 24, 28, 31][i], { voice: 'glass', dur: 0.4, vol: 0.06 })), chord(sound, ON + 0.5, [48, 55, 60, 64, 67, 72], { dur: 2 }),
       ],
-      shots: [
-        { at: 0, turn: YAW - 2, pitch: 12, near: 0.078, target: look(START[0] + 0.3, base + 0.42, 0.5) }, { at: 1.6, turn: YAW - 6, pitch: 12, near: 0.078, target: look(START[0] + 0.3, base + 0.42, 0.5) }, { at: 5, ...wideShot }, { at: FULL + 0.9, ...wideShot },
-        { at: TAX + 0.75, turn: YAW - 14, pitch: 12, near: 0.075, target: look(CX + 0.16, base + 0.42, 0.6) }, { at: LEAVE - 0.05, turn: YAW - 12, pitch: 12, near: 0.07, target: look(CX + 0.12, base + 0.42, 0.6) }, { at: AGAIN + 0.35, ...wideShot }, { at: END, ...wideShot, near: 0.39 },
-      ],
-      light: (t) => ({ night: hold(t, 3, 5.6, END - 0.5, END + 0.4) }),
+      shots: seen([
+        { at: 0, turn: 2, pitch: 17, near: 0.09, target: [L.x + 0.3, G0.y + 0.5, L.z - 0.5] }, { at: GO, turn: 6, pitch: 18, near: 0.09, target: [L.x + 0.3, G0.y + 0.48, L.z - 0.45] }, ...follow((t) => at(t).setY(0.3), GO + 0.2, HOME - 1.2, (t) => { const k = ramp(t, GO, HOME - 1.4); return { turn: lerp(6, YAW - 8, k), pitch: lerp(20, 44, k), near: lerp(0.1, 0.42, k), off: [1.8 * k, 0, 0] } }),
+        { at: HOME + 0.4, ...wide }, { at: DONE + 0.5, ...wide }, { at: TURN - 0.3, turn: YAW - 2, pitch: 20, near: 0.075, target: den }, { at: BOOK + 0.25, turn: YAW - 6, pitch: 20, near: 0.075, target: den }, { at: ON + 0.9, ...wide, near: 0.46 }, { at: END, ...wide, near: 0.46 },
+      ]),
+      light: (t) => ({ night: hold(t, 0, 0.5, END - 0.2, END + 0.5) }),
       play(t) {
-        const up = bays.map((b) => (b.i === 5 ? 1 : pop(part(t, b.up, b.up + 0.4))))
-        bays.forEach(({ o, up: at }, i) => { o.visible = i === 5 || t > at; o.scale.set(1, Math.max(0.01, up[i]), 1) })
-        panes.forEach((q, i) => {
-          const k = Math.max(0.001, up[q.bay]), on = i === HERS ? (t > 14.3 && t < CAUGHT + 0.0 ? 1 : 0) : shine(t, q), fresh = q.on && t < OUT ? 1 + 0.35 * hop(t, q.when, q.when + 0.4) : 1; p.set(q.x, base + q.y * k, q.z ?? 0)
-          frames.put(i, p, still, k < 0.02 ? 0.0001 : size.set(1, k, 1)); glass.put(i, p, still, k < 0.02 ? 0.0001 : size.set(fresh, k * fresh, 1)); glass.tint(i, col.copy(t < 4 ? dark.clone().lerp(new T.Color('#7f93ab'), 1 - part(t, 2.8, 4)) : dark).lerp(lit, on))
-        }); frames.send(); glass.send()
-        flames.forEach(({ h, way }) => { const n = way.findIndex((q) => q.when > t), a = way[Math.max(0, n - 1)], b = way[Math.max(0, n)]; h.visible = t > LIT - 0.1 && n >= 0; if (n >= 0) { const k = part(t, a.when, b.when); h.position.set(lerp(a.x, b.x, k), base + lerp(a.y, b.y, k) + 0.1, 0.16) } })
-        const bright = panes.reduce((s, q) => s + shine(t, q), 0) / panes.filter((q) => q.on).length; pool.forEach((h) => { h.visible = bright > 0.02; (h.material as T.SpriteMaterial).opacity = 0.2 * bright })
-        // The count: more. And more. Then he hears steps.
-        const fright = hold(t, OUT - 0.55, OUT - 0.4, OUT + 0.4, OUT + 0.8), caught = hold(t, CAUGHT - 0.05, CAUGHT + 0.05, LAST - 0.1, LAST)
-        for (const d of [count, build, tax]) d.scale.setScalar(S)
-        if (!hurry(count, t, 10.2, 11.6, START, [CX, CZ], floor)) face(count, t < 0.5 ? 0.3 : t < 1.7 ? 1 : t < 4 ? -0.2 : t < OUT - 0.5 ? 0.3 : t < OUT + 0.3 ? 0.2 : 1, t < 1.7 ? 0.5 : t > OUT - 0.5 && t < OUT + 0.3 ? -1 : t > LEAVE + 0.4 ? 1 : 0.35)
-        count.position.y += 0.09 * hop(t, OUT - 0.6, OUT - 0.35) + 0.05 * hop(t, CAUGHT, CAUGHT + 0.2); const clap = hold(t, CLAP - 0.25, CLAP - 0.1, CLAP + 0.3, CLAP + 0.5)
-        cr.rotation.set(-1.7 * hold(t, 0.4, 0.7, 1.7, 2) - 1.4 * clap - 2.9 * fright - 1.4 * hold(t, 15.1, 15.3, 15.6, 15.8) - 2.7 * hold(t, AGAIN, AGAIN + 0.2, CAUGHT - 0.1, CAUGHT) - 2.8 * hold(t, LAST + 0.1, LAST + 0.3, END, END + 1), 0, (0.4 * Math.abs(Math.cos((t - CLAP) * 14.3)) - 0.5) * clap + 0.3 * fright * Math.sin(t * 24)); cl.rotation.set(-1.4 * clap - 2.9 * fright - 2.8 * hold(t, LAST + 0.1, LAST + 0.3, END, END + 1), 0, -(0.4 * Math.abs(Math.cos((t - CLAP) * 14.3)) - 0.5) * clap - 0.3 * fright * Math.sin(t * 24)); void caught
-        // The architect knows better than to ask.
-        const away = hurry(build, t, 4.4, 6.4, [START[0] + 0.62, 0.8], [-6.2, 1.0], floor); if (!away) face(build, -1, 0.5); build.visible = t < 6.4; build.rotation.x = 0.5 * hop(t, 1.2, 1.7); bl.rotation.x = br.rotation.x = -1.1; bl.rotation.z = 0.25; br.rotation.z = -0.25; plan.visible = true
-        // The man from the tax office counts to one.
-        const goes = t > LEAVE; tax.visible = t > TAX - 0.6; const moves = goes ? hurry(tax, Math.min(t, CAUGHT - 0.1), LEAVE, LEAVE + 2.6, [TX, CZ], [6, 2.4], floor) : hurry(tax, t, TAX - 0.6, TAX + 1.4, [5.9, 2.3], [TX, CZ], floor)
-        if (goes && t > CAUGHT - 0.1) face(tax, t < LAST - 0.25 ? -0.9 : 1, t < LAST - 0.25 ? -0.5 : 0.3); else if (!moves && !goes) face(tax, t < 14.4 ? -0.5 : t < 15 ? -0.55 : -1, t < 14.4 ? (t < 13.9 ? -0.75 : 0.6) : t < 15 ? -0.5 : 0.2)
-        tax.rotation.x = -0.18 * hold(t, 13.5, 13.7, 14.6, 14.9); tl.rotation.x = -1.35; tr.rotation.x = -0.5 - 1.6 * hold(t, 14.55, 14.75, 15.1, 15.3) - 1.3 * hold(t, CAUGHT - 0.1, CAUGHT, LAST - 0.3, LAST - 0.2)
-        const pay = part(t, 15.3, 15.6); coin.visible = t > 15.15 && pay < 1; coin.position.set(lerp(CX + 0.1, TX - 0.1, pay), floor(CX, CZ) + 0.24 + 0.16 * hop(pay, 0, 1), CZ + 0.06); coin.rotation.y = t * 12
-        // Somebody has just got to the exciting part of her book.
-        const out = ramp(t, 14.25, 14.5) * (1 - ramp(t, CAUGHT - 0.1, CAUGHT)); maid.visible = candle.visible = out > 0.05; maid.position.set(her.x, base + her.y - 0.09, -0.05 + 0.1 * out); wave.rotation.x = -2.6 + 0.3 * Math.sin(t * 9); wave.rotation.z = 0.35 * Math.sin(t * 9)
+        clock.value = t
+        // He counts, and there is less and less to count.
+        const home1 = t > HOME, k = part(t, 0.1, 0.8), trot = t > GO && !home1; if (t < GO) { tax.position.set(L.x - 0.35 * (1 - k), 0, L.z + 0.15 * (1 - k)); face(tax, k < 1 ? 1 : 0.45 + 0.7 * part(t, COUNT, GO - 0.3), k < 1 ? -0.4 : -1) } else if (!home1) { at(t, tax.position); at(Math.min(HOME, t + 0.05), p); face(tax, p.x - tax.position.x, p.z - tax.position.z) } else { at(HOME, p); tax.position.lerpVectors(p, DOOR, ramp(t, HOME, HOME + 0.6)); look(0.1, 1) }
+        const small = lerp(S, 1.25, hold(t, GO, GO + 1.2, DONE + 0.3, DONE + 1)); tax.scale.setScalar(small); tax.position.y = floor(tax.position.x, tax.position.z) + (trot ? 0.09 * Math.abs(Math.sin(t * 14)) : k < 1 ? 0.03 * Math.abs(Math.sin(t * 14)) : 0); tax.rotation.z = trot ? 0.09 * Math.sin(t * 14) : 0
+        const nods = hold(t, COUNT, COUNT + 0.1, GO - 0.3, GO - 0.2), seen = ramp(t, TURN, TURN + 0.3), front = ramp(t, TURN + 0.75, TURN + 1), note = hold(t, PAY + 0.65, PAY + 0.8, BOOK - 0.25, BOOK - 0.1), shut = ramp(t, BOOK - 0.1, BOOK)
+        if (t > HOME + 0.6) look(lerp(lerp(0.1, 0.45, seen), 0.05, front), lerp(lerp(1, -1, seen), 1, front)); tax.position.y += 0.08 * hop(t, TURN + 0.25, TURN + 0.5); tax.rotation.x = 0.1 * hold(t, TURN + 0.8, TURN + 1, PAY - 0.1, PAY)
+        right.rotation.set(-0.3 - 1.5 * nods - 0.3 * nods * Math.sin(t * 20) - 1.0 * note - 1.7 * hold(t, PAY, PAY + 0.15, PAY + 0.45, PAY + 0.6), 0, note ? -0.45 + 0.12 * Math.sin(t * 24) : 0); left.rotation.x = -1.35 * (1 - 0.7 * shut); book.scale.x = 1 - 0.5 * shut
+        // One window. That will be one coin, from his right hand to his left.
+        { const c = part(t, PAY + 0.1, PAY + 0.5); coin.visible = t > PAY + 0.05 && c < 1; coin.position.set(tax.position.x + side.x * lerp(0.08, -0.07, c) + out.x * 0.16, tax.position.y + 0.3 + 0.24 * hop(c, 0, 1), tax.position.z + side.z * lerp(0.08, -0.07, c) + out.z * 0.16); coin.rotation.y = t * 14 }
+        pane.visible = true; beam.visible = t > HOME - 1; halo.scale.setScalar(1.5 * (home1 ? 0.7 : 1) * (1 + 0.04 * Math.sin(t * 17)))
+        spots.forEach(({ p: o, when: w, from, go: g, i: n }, i) => {
+          const u = part(t, g, w), e = u * u * (3 - 2 * u), x = lerp(from.x, o.x, e), z = lerp(from.z, o.z, e), on = u > 0 ? Math.min(1, u * 6) : 0, y = (u < 1 && u > 0 ? floor(x, z) + 0.05 * Math.abs(Math.sin(t * 15 + n)) : o.y) + 0.08 * hop(t, ON + 0.3 + dice(n, 1) * 0.5, ON + 0.6 + dice(n, 1) * 0.5), fl = 1 + 0.16 * Math.sin(t * 9 + n * 2.3)
+          p.set(x, y, z); folk.put(i, p, q.setFromAxisAngle(UP, a0 + 0.6 * (dice(n, 2) - 0.5)), on * 1.25); p.y += 0.27; p.addScaledVector(out, 0.04); wicks.put(i, p, q.identity(), on ? big.set(1, fl, 1).multiplyScalar(pop(on) * 1.25) : 0); glow.put(i, p, facing, on * fl * (u < 1 ? 1.3 : 1.05))
+        }); folk.send(); wicks.send(); glow.send()
       },
     }
   },
