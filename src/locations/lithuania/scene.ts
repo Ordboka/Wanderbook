@@ -25,7 +25,7 @@ export default defineScene(place, {
     locate(land.locate)
     // Everything out there leads to the map of Europe, and says whose it is.
     const lands = around.neighbours.flatMap(({ name, rings }) => rings.map((ring) => ({ code: CODES[name], ring: (ring as [number, number][]).map(([e, s]): P2 => { const lat = around.lat0 - s / 110.9; return at(lat, around.lon0 + e / (111.32 * Math.cos((lat * Math.PI) / 180))) }) })))
-    country((x, z) => (land.own(x, z) ? 'LT' : lands.find(({ ring }) => within(ring, x, z))?.code)); beyond({ ...land, whose: () => PARENT })
+    country((x, z) => (land.own(x, z) ? undefined : lands.find(({ ring }) => within(ring, x, z))?.code)); beyond({ ...land, whose: () => PARENT })
 
     // ---------- the shows need their places before anything grows ----------
     const world = { kit, root, sound, sparks, secret, act, every }

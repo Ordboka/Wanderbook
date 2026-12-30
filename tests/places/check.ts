@@ -127,6 +127,8 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     for (const n of world.neighbours) for (const { x, z } of n.spots) expect(world.whose(x, z)).toBe(n.path)
     // Nothing of our own sends anybody away. One of Norway's sights is the border itself: a tap there finds the sight first.
     if (found.length && place.children.some((c) => c.info.coords) && (next || ABROAD[path])) for (const child of place.children) if (child.info.coords) { const { x, z } = world.where(...child.info.coords); expect(world.whose(x, z), child.path).toBeUndefined() }
+    // Whoever points at a country on its own map knows where they are. Only the land across the border says its name.
+    if (place.info.code) for (const s of world.sights) expect(world.country(s.at.x, s.at.z), s.id).not.toBe(place.info.code)
     for (const s of world.sights) if (!s.on && !(path === 'norway' && s.id === 'border')) expect(world.whose(s.at.x, s.at.z), s.id).toBeUndefined()
   }, 60_000)
 
