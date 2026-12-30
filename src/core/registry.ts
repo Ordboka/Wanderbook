@@ -95,8 +95,10 @@ export async function around({ path, parent }: Place): Promise<NextDoor> {
     const plain = (p: Place, above = false) => ({ path: p.path, info: p.info, border: [], next: false, above })
     return { around: parent ? [...(all ? [] : parent.children.filter((p) => p.path !== path).map((p) => plain(p))), plain(parent, true)] : [], lines: [] }
   }
+  // The land across the border belongs to a country with a map of its own. A sign there leads to that map.
+  const abroad = await Promise.all(countries.filter((c) => c !== parent && c.borders).map(async (c) => ({ path: c.path, info: c.info, border: Object.values(await c.borders!()).flat(), next: true })))
   return {
-    around: parent!.children.flatMap((p) => { const border = all[p.path.slice(parent!.path.length + 1)]; return p.path !== path && border ? [{ path: p.path, info: p.info, border, next: touch(mine, border) }] : [] }),
+    around: [...parent!.children.flatMap((p) => { const border = all[p.path.slice(parent!.path.length + 1)]; return p.path !== path && border ? [{ path: p.path, info: p.info, border, next: touch(mine, border) }] : [] }), ...abroad.filter((c) => touch(mine, c.border))],
     lines: (lines ?? []).filter((l) => l[0] !== folder && l[1] !== folder),
   }
 }

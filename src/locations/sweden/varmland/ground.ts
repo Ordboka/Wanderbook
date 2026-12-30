@@ -8,7 +8,7 @@ import water from './water.json'
 const plan = {
   relief, border, water, perKm: 0.136, rise: 2.1, rim: 19.2, squeeze: 0.76, soft: 3, ashore: true, center: [59.93, 13.08],
   spots: {
-    marbacka: [59.795, 13.37, 1.1, 0.34], crest: [60.13, 13.29, 1.3, 0.42], raft: [60.69, 12.86, 0.6, 0.24], sola: [59.4, 13.5, 0.85], elk: [59.88, 12.5, 1.05], cars: [59.4, 11.98, 1.1],
+    marbacka: [59.795, 13.37, 1.1, 0.34], crest: [60.13, 13.29, 1.3, 0.42], raft: [60.69, 12.86, 0.6, 0.24], sola: [59.4, 13.5, 0.85], seal: [59.575, 13.75, 1.25], elk: [59.88, 12.5, 1.05], cars: [59.4, 11.98, 1.1],
     // Banks of sand that the river has to go around: Klarälven is known for its bends.
     bend1: [60.608, 13.047, 0.36, 0.22], bend2: [60.522, 13.1, 0.36, 0.21], bend3: [60.442, 13.24, 0.36, 0.2], bend4: [60.27, 13.56, 0.38],
   },

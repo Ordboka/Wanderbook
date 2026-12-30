@@ -53,7 +53,7 @@ The canal joins the long lakes of Dalsland with Vänern. Most of it was there al
       fact: 'On most days this is a dry gorge: the river is busy making electricity. But for three days in July the gates are opened, six times a day. Then 300,000 litres of water come down every second, and people stand waiting for it with their cameras ready.',
       more: `Once the falls never stopped, and you could hear them all over the place. Mills and factories moved in to use the water. In the end two big power stations took nearly all of it, and the river was led around its own waterfall.
 
-So now the falls have a timetable. In 2026 it was twelve, two, four, six and eight o’clock, and then eleven at night. The best place is Oscarsbron, the bridge across the gorge.
+So now the falls have a timetable. The last time of the day is late in the evening, when it is dark. The best place is Oscarsbron, the bridge across the gorge.
 
 Sometimes the water comes without being asked. When the big lake above is too full, the gates are opened on an ordinary day, and whoever happens to walk past is lucky.`,
       source: 'https://www.vastsverige.com/en/trollhattan-vanersborg/produkter/trollhattan-waterfalls/',
@@ -61,7 +61,7 @@ Sometimes the water comes without being asked. When the big lake above is too fu
     cranes: {
       name: 'The dance at Hornborgasjön',
       icon: '🪶',
-      fact: 'Every spring thousands of cranes rest by this shallow lake on their way north. They eat, and they dance: wings out, a jump, a deep bow, and a tuft of grass thrown in the air. The record is 27,300 birds in one evening, on 3 April 2019.',
+      fact: 'Every spring thousands of cranes rest by this shallow lake on their way north. They eat, and they dance: wings out, a jump, a deep bow, and a tuft of grass thrown in the air. On one evening in April 2019 somebody counted 27,300 of them.',
       more: `Nobody has to dance, and there is no fixed time. It starts with one pair, and then it spreads. Researchers think that it keeps couples together. The noise is part of it: they trumpet, and you hear it from far away.
 
 They used to come for the potatoes that were grown here for the distilleries. Now they are given barley instead, 120 tonnes a year, so that they leave the farmers’ fields alone. Volunteers count them every evening when they fly in to sleep.

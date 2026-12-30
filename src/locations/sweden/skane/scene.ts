@@ -22,7 +22,7 @@ export default defineScene(place, {
     locate(land.locate); beyond(land)
 
     // The camera looks in from the south, so nothing tall grows there.
-    for (const [k, r] of [['stork', 0.9], ['spettekaka', 0.8], ['apples', 0.7], ['quarter', 0.6]] as const) { const s = land.spot(k); for (const x of [-0.6, 0, 0.6]) land.keep(s.x + x, s.z + s.r + r * 0.7, r) }
+    for (const [k, r] of [['stork', 0.9], ['spettekaka', 0.8], ['apples', 0.7], ['quarter', 0.6], ['finn', 0.5]] as const) { const s = land.spot(k); for (const x of [-0.6, 0, 0.6]) land.keep(s.x + x, s.z + s.r + r * 0.7, r) }
 
     // ---------- castles, churches and mills, before anybody else gets the ground ----------
     for (const [lat, lon, brick] of [[55.86, 14.13, '#a5533e'], [56.06, 14.33, '#a5533e'], [55.52, 14.2, '#cfc6b4'], [56.17, 13.3, '#f2ecdf'], [55.56, 13.5, '#a5533e']] as const) { const [x, z] = land.clearing(lat, lon, 0.5); castle(kit, root, x, z, land.floor(x, z), brick) }

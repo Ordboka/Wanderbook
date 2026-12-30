@@ -48,6 +48,11 @@ const NEXT: Record<string, Record<string, string[]>> = {
 }
 /** Who a map of a country or a continent leads to: the map it is on, and the countries next door that have one too. */
 const ABROAD: Record<string, string[]> = { europe: ['world'], norway: ['europe', 'sweden'], sweden: ['europe', 'norway'], lithuania: ['europe'] }
+/** The counties along the border between Norway and Sweden, where a sign leads across. */
+const OVER: Record<string, string[]> = {
+  norway: ['akershus', 'innlandet', 'nordland', 'ostfold', 'troms', 'trondelag'],
+  sweden: ['dalarna', 'jamtland', 'norrbotten', 'varmland', 'vasterbotten', 'vastra-gotaland'],
+}
 /** Neighbourhoods have no borders on file: their scenes name the places around them. Grey land that is nobody's leads back to the city. */
 const AROUND: Record<string, string[]> = {
   'oslo/bjorvika': ['ekeberg', 'gronland', 'sentrum'], 'oslo/bygdoy': ['frogner', 'islands', 'sentrum'], 'oslo/ekeberg': ['bjorvika', 'gronland', 'islands'],
@@ -109,8 +114,9 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
 
   it('knows whose land it is', async () => {
     const world = await (built ??= build()), found = world.neighbours.map((n) => n.path), country = path.split('/')[0], name = path.slice(country.length + 1), up = place.parent?.path, next = NEXT[country]?.[name]
-    if (next) expect(found.sort()).toEqual(next.map((n) => `${country}/${n}`).filter((p) => places.has(p)).sort())
+    if (next) expect(found.filter((p) => p.includes('/')).sort()).toEqual(next.map((n) => `${country}/${n}`).filter((p) => places.has(p)).sort())
     if (country === 'sweden' && name) expect(next, 'a county of Sweden').toBeDefined()
+    if (next) expect(found.filter((p) => !p.includes('/')), 'the country across the border').toEqual(OVER[country].includes(name) ? [country === 'norway' ? 'sweden' : 'norway'] : [])
     if (ABROAD[path]) expect(found.sort()).toEqual(ABROAD[path])
     if (AROUND[name]) expect(found.filter((p) => p !== up).sort()).toEqual(AROUND[name].map((n) => `${up}/${n}`))
     // Every other place stands in the grey land of the place it is a part of, and that is the way back.
