@@ -1,56 +1,66 @@
 import * as T from 'three'
-import { TAU, dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
+import { dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
+import type { P2 } from '@/engine/kit'
 import { defineFinale } from '@/engine/party'
 import { V, beat, chord, crowd, follow, mould, onLand, pace, pen, steer } from '@/engine/stagecraft'
 import { doll, limb } from '../../shared'
-import { ground } from '../ground'
-import { clearSky, dotted, hill, ribbon } from '../stage'
+import { HOUSE, TREE, bedding, clear, county, dotted, isTall, repaint, seen, spelt, trace } from '../stage'
 
 export const title = 'The night shift in Åre'
-const MID: [number, number] = [-6.6, -11.6]
+/** South of the valley of Åre, on the real mountains. */
+const MID: P2 = [-6.35, 4.85]
 
 export default defineFinale({
   text: 'The stripes on a freshly made ski slope are not just for show. They give the snow a bigger surface, so that the cold night air can freeze it harder. The people who make them drive up and down while everybody else sleeps, and only when the slopes are closed.',
   source: 'https://www.skistar.com/en/inspiration/preparation-of-slopes/',
 
-  // Two snow groomers write the name in the dark, each from its own end. The sun comes up, the lift starts, the drivers take the very first run, and fall asleep where they stop.
+  // It has snowed on the mountains. Two snow groomers leave Åre in the dark and write the name on them, each from its own end. The sun comes up, the drivers take the very first run, and fall asleep where they stop.
   show(stage) {
-    const { kit, root, sound, sparks } = stage, land = ground(); clearSky(stage)
-    const GO = 1.9, DONE = 11.6, FIRST = 12.7, STOP = 15.5, END = 19.2
-    // The mountain faces the audience, so that all of the name can be read.
-    const snow = new T.MeshStandardMaterial({ color: '#f1f6fd', roughness: 0.85 }), slope = hill(root, snow, land.floor, { at: MID, wide: 12.6, deep: 7.4, edge: 0.78, top: (x, z) => 1.75 + 0.52 * (MID[1] + 2.9 - z) + 0.04 * Math.sin(x * 1.3 + z) }), floor = (x: number, z: number) => slope.floor(x, z) + 0.02
-    const name = onLand(stage, 'JÄMTLAND', floor, { at: [MID[0] - 0.12, MID[1] + 0.25], wide: 8.7, own: { Ä: [0.7, (p) => [p([0, 0], [0.35, 1], [0.7, 0]), p([0.17, 0.34], [0.53, 0.34]), ...[0.12, 0.58].map((x) => p([x - 0.07, 1.2], [x + 0.07, 1.2]))]] } }), { lines, dots } = dotted(name.strokes), S = name.size, put = (x: number, y: number, z: number) => name.put(x, y, z)
-    const DARK = '#2f5fa8', PALE = '#a9c8ee', lanes = Array.from({ length: 9 }, (_, i): [number, number, string] => [-0.112 + i * 0.0249, -0.112 + (i + 1) * 0.0249, i % 2 ? PALE : DARK])
-    // Each machine has four letters, and the dots are the last thing the first one does.
-    const crews = [[...lines.filter((s) => s.letter < 4), ...dots], lines.filter((s) => s.letter > 3)].map((own, i) => {
-      const line = pen(own, 0), g = kit.live(root), RED = ['#d8402f', '#e8a02c'][i]
+    const { kit, root, sound, sparks } = stage, tall = isTall(), GO = 2.2, DONE = 11.6, FIRST = 12.7, STOP = 15.5, END = 19.2; clear(stage, [-12.5, 0.7, -2.4, 2.4]); const land = county(stage)
+    const sheet = onLand(stage, spelt(tall), land.ground, { at: MID, wide: tall ? 5.6 : 10.6, own: { Ä: [0.7, (p) => [p([0, 0], [0.35, 1], [0.7, 0]), p([0.17, 0.34], [0.53, 0.34]), ...[0.12, 0.58].map((x) => p([x - 0.07, 1.2], [x + 0.07, 1.2]))]] } }), page = { ...sheet, put: (x: number, y: number, z = 0, out = V()) => sheet.put(x, y * 1.16, z, out) }, { lines, dots } = dotted(page.strokes), S = page.size, WIDE = page.wide * S, DEEP = page.tall * S * 1.16, HALF = 0.112 * S, TOP = MID[1] - DEEP / 2 - 0.55, LOW = MID[1] + DEEP / 2 + 0.32
+    // From the valley to where each of them begins. The dots are the last thing the first one does.
+    const teams = [[...lines.filter((s) => s.letter < 4), ...dots], lines.filter((s) => s.letter > 3)].map((own, i) => {
+      const line = pen(own, 0), a = page.put(own[0].at(0).x, own[0].at(0).y), up = new T.CatmullRomCurve3([[-7.0 + i * 0.9, 1.95], ...(i ? [] : [[-8.4, 2.3], [-9.8, 2.55]]), [a.x + (i ? 0.2 : 0.5), a.z - 0.7], [a.x, a.z]].map(([x, z]) => V(x, 0, z)), false, 'centripetal'), lead = up.getLength() / S
+      const far = (t: number) => (t < GO ? lead * ramp(t, 0.2, GO) : lead + line.long * pace(t, GO, DONE, 0.06)), when = (d: number) => { let a = GO, b = DONE; for (let k = 0; k < 20; k++) { const m = (a + b) / 2; if (far(m) < d) a = m; else b = m } return a }
+      return { own, line, up, lead, far, when }
+    })
+    // The first run: down both sides of the name, and together at the bottom.
+    const X0 = MID[0] - 0.1, Z0 = TOP + 0.05, Z1 = LOW + 0.1, W = WIDE / 2 - 0.05, /** Beside the small lake. */ OFF = 1.15, bend = (k: number, i: number, out = V()) => { const s = i ? 1 : -1, u = Math.min(1, k); return out.set(X0 + OFF * ramp(u, 0.6, 1) + s * (0.1 + (W + 0.45) * Math.sin((Math.min(1, u * 3.3) * Math.PI) / 2) * (1 - ramp(u, 0.68, 1))) + 0.13 * Math.sin(u * 34) * hold(u, 0.05, 0.15, 0.8, 0.95), 0, lerp(Z0, Z1, u)) }, gone = (t: number) => part(t, FIRST, STOP) ** 1.15
+    const ink = trace(teams.flatMap(({ own, line, lead, when }) => own.flatMap((s, j) => { const n = Math.ceil(s.long / 0.02); return Array.from({ length: n + 1 }, (_, k): [number, number, number] => { const o = s.at(k / n), v = page.put(o.x, o.y); return [v.x, v.z, when(lead + line.starts[j] + (k / n) * s.long)] }) })), 0.75), thin = trace([0, 1].flatMap((i) => Array.from({ length: 401 }, (_, k): [number, number, number] => { const v = bend(k / 400, i); return [v.x, v.z, FIRST + (STOP - FIRST) * (k / 400) ** (1 / 1.15)] })), 0.6, 40)
+    const { bed, floor } = bedding(land, (x, z) => Math.min(ink.near(x, z), thin.near(x, z) + (thin.near(x, z) > 0.55 ? 1 : 0.1)), 0.9, 0.34, 0.75), put = (x: number, y: number, z = 0, out = V()) => { page.put(x, y, 0, out); return out.setY(floor(out.x, out.z) + z * S) }
+    land.aside((x, z, kind) => (kind === TREE || kind === HOUSE) && (ink.near(x, z) < 0.42 || thin.near(x, z) < 0.25 || Math.hypot(x - X0 - OFF, z - Z1 - 0.2) < 0.8 || (Math.abs(z - TOP) < 0.3 && Math.abs(x - X0) < 2.6)) ? 0 : -1)
+    const u = { ink: ink.map, box: ink.box, thin: thin.map, boxT: thin.box, bed, now: { value: 0 }, there: { value: 0 }, wide: { value: HALF } }
+    repaint(stage, land, 'jamtland nightshift', u, {
+      head: 'uniform sampler2D ink,thin,bed;uniform vec4 box,boxT;uniform float now,there,wide;', shape: 'vec2 at=home.z==1.||home.z==3.?home.xy:w.xz;w.y+=(texture2D(bed,uvOf(at)).r-.5)*2.*there;if(home.w>=0.)w.y-=1.4*there;',
+      color: `{vec3 n=normalize(cross(dFdx(w),dFdy(w)));float up=abs(n.y),g=ns(w.xz*2.3),high=smoothstep(.55,1.15,w.y+.3*(g-.5)+(home.z==0.?0.:-.1)),lie=smoothstep(0.,.9,there*1.6-g*.6)*high*(home.z==0.?smoothstep(.12,.42,up+.1*(g-.5)):home.z==4.?.7*step(.7,up):.8*smoothstep(.35,.6,up));
+        vec3 snow=mix(vec3(.55,.64,.83),vec3(.80,.84,.92),smoothstep(.5,.98,up))*(.95+.07*g);c=mix(c,snow,lie);
+        if(home.z==0.){vec2 t=rd(thin,boxT,w.xz);float s=smoothstep(.016,.03,t.x)*(1.-smoothstep(.05,.066,t.x))*smoothstep(0.,.03,now-t.y)*there;c=mix(c,vec3(.33,.45,.70),s*step(t.x,.5)*.8);
+          vec2 r=rd(ink,box,w.xz);if(r.x<.7){float on=smoothstep(0.,.05,now-r.y)*there;c=mix(c,vec3(.93,.95,1.),(1.-smoothstep(wide+.03,wide+.12,r.x))*on);float rib=smoothstep(-.35,.35,cos(r.x/wide*15.7));c=mix(c,mix(vec3(.06,.18,.45),vec3(.27,.43,.72),rib),(1.-smoothstep(wide-.012,wide+.012,r.x))*on);}}}`,
+    })
+    const crews = teams.map(({ far, up, lead, line }, i) => {
+      const g = kit.live(root), RED = ['#d8402f', '#e8a02c'][i]
       kit.box(g, '#23262e', 0.44, 0.09, 0.09, 0, 0, 0.14); kit.box(g, '#23262e', 0.44, 0.09, 0.09, 0, 0, -0.14); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const w = kit.disk(g, '#8d95a0', 0.036, 0.01, -0.15 + k * 0.1, 0.045, s * 0.19, 0.036, 10); w.rotation.x = Math.PI / 2 }
       kit.box(g, RED, 0.4, 0.1, 0.24, 0, 0.09, 0); kit.box(g, RED, 0.19, 0.03, 0.23, 0.06, 0.35, 0); kit.box(g, kit.glow('#ffe2a0', '#8fb6d0'), 0.17, 0.16, 0.21, 0.06, 0.19, 0); kit.box(g, '#4a4f58', 0.12, 0.05, 0.2, -0.13, 0.19, 0)
       const blade = kit.box(g, '#e9edf2', 0.03, 0.13, 0.46, 0.3, 0.005, 0); blade.rotation.z = -0.2; kit.rod(g, '#4a4f58', [0.18, 0.07, 0], [0.29, 0.07, 0], 0.02); kit.box(g, '#23262e', 0.13, 0.05, 0.42, -0.3, 0.015, 0); kit.rod(g, '#4a4f58', [-0.18, 0.08, 0], [-0.3, 0.05, 0], 0.02)
       const lamp = kit.live(g, 0.06, 0.39, 0); kit.ball(lamp, kit.lit('#ffb52e'), 0.032); const flash = kit.live(lamp); kit.halo(flash, '#ffa52e', 1.1, 0, 0.05, 0, { always: true, strength: 0.75 })
       const beams = kit.live(g); for (const s of [-1, 1]) { kit.ball(g, kit.lit('#fff6d0'), 0.026, 0.2, 0.17, s * 0.085); kit.halo(beams, '#fff0bd', 0.8, 0.42, 0.1, s * 0.12, { always: true, strength: 0.7 }) } kit.halo(beams, '#fff0bd', 1.7, 0.8, 0.08, 0, { always: true, strength: 0.45 })
-      return { line, g, flash, beams, track: ribbon(root, own, line.starts, lanes, put, 0.012), i }
+      return { line, g, flash, beams, i, spot(t: number, out = V(), more = 0) { const d = far(t) + more; if (d < lead) { up.getPointAt(Math.max(0, d / lead), out); return out.setY(floor(out.x, out.z) + 0.01) } line.at(Math.min(line.long, d - lead), out); return put(out.x, out.y, 0.006, out) } }
     })
-    const flakes = crowd(root, mould((g) => kit.ball(g, '#ffffff', 0.05)), 70)
+    const BIG = tall ? 0.6 : 0.5, flakes = crowd(root, mould((g) => kit.ball(g, '#ffffff', 0.05)), 70)
 
-    // ---------- spruces with snow on them, and the lift along the side ----------
-    const wood = kit.live(root); for (let i = 0; i < 46; i++) { const a = -0.25 + (i / 46) * TAU, r = 0.86 + 0.1 * dice(i, 1), x = MID[0] + Math.cos(a) * r * 6.3, z = MID[1] + Math.sin(a) * r * 3.7; if (z > MID[1] + 2 && Math.abs(x - MID[0]) < 3.6) continue; const h = 0.42 + 0.25 * dice(i, 2), y = floor(x, z) - 0.04; kit.spruce(wood, x, z, h, y, { color: ['#2c5a50', '#37695a'][i % 2] }); kit.cone(wood, '#f4f8fd', h * 0.2, h * 0.34, x, y + h * 0.78, z, 8); kit.cone(wood, '#f4f8fd', h * 0.29, h * 0.2, x, y + h * 0.5, z, 8) }
-    const L0 = V(-1.3, 0, -9.6), L1 = V(-1.85, 0, -13), masts = [0, 1, 2, 3].map((k) => { const p = L0.clone().lerp(L1, k / 3); return p.setY(floor(p.x, p.z)) }), UPY = 0.92, lift = kit.live(root)
-    masts.forEach((p, k) => { kit.rod(lift, '#8a93a0', [p.x, p.y - 0.1, p.z], [p.x, p.y + UPY, p.z], 0.032); kit.rod(lift, '#8a93a0', [p.x - 0.24, p.y + UPY, p.z], [p.x + 0.24, p.y + UPY, p.z], 0.024); if (k) for (const s of [-1, 1]) kit.rod(lift, '#33373f', [masts[k - 1].x + s * 0.23, masts[k - 1].y + UPY + 0.02, masts[k - 1].z], [p.x + s * 0.23, p.y + UPY + 0.02, p.z], 0.01) })
-    { const p = masts[0]; const hut = kit.house(lift, '#9b3a2c', p.x + 0.05, p.z + 0.62, { w: 0.62, d: 0.5, h: 0.34, y: floor(p.x + 0.05, p.z + 0.62) - 0.04, turn: 0, roof: '#f4f8fd', trim: '#f8f4ea', pitch: 0.42 }); kit.sign(hut, 'ÅRE', 0.15, 0, 0.43, 0.3, { bg: '#1c4f86', ink: '#ffffff' }) }
-    const SUITS = ['#e2453a', '#2a8fc0', '#f2c230', '#7a4fa8', '#2f8f5f'], rider = SUITS.map((c) => crowd(root, mould((g) => { kit.rod(g, '#33373f', [0, 0, 0], [0, -0.32, -0.05], 0.012); kit.box(g, '#4a4f58', 0.3, 0.03, 0.14, 0, -0.52, 0.02); kit.box(g, '#4a4f58', 0.3, 0.2, 0.025, 0, -0.5, -0.05); for (const s of [-1, 1]) { const d = doll(kit, g, c, { hat: s > 0 ? c : '#33415e' }); d.scale.setScalar(0.62); d.position.set(s * 0.075, -0.56, 0.03) } }), 3))
+    const SUITS = ['#e2453a', '#2a8fc0', '#f2c230', '#7a4fa8', '#2f8f5f']
     // The queue at the top. Everybody wants to be the first.
     const skier = (g: T.Object3D, c: string) => { const d = doll(kit, g, c, { trousers: '#23283a', hat: c }); d.position.y = 0.03; for (const s of [-1, 1]) { kit.box(g, '#f2c230', 0.035, 0.014, 0.6, s * 0.05, 0.005, 0.05); const a = limb(kit, d, c, s); a.rotation.x = -0.9; kit.rod(a, '#3a3f4c', [s * 0.03, -0.17, 0], [s * 0.06, -0.3, -0.24], 0.009) } }
-    const queue = SUITS.map((c) => crowd(root, mould((g) => skier(g, c)), 4)), TOP = MID[1] - 2.35
+    const queue = SUITS.map((c) => crowd(root, mould((g) => skier(g, c)), 4))
     // ---------- the drivers ----------
     const team = crews.map((_, i) => { const g = kit.live(root), c = ['#d8402f', '#e8a02c'][i], lean = kit.live(g), d = doll(kit, lean, c, { trousers: '#3b414c', hat: '#2b3350' }), arms = [-1, 1].map((s) => limb(kit, d, c, s)); d.position.y = 0.03; const skis = kit.live(g); for (const s of [-1, 1]) kit.box(skis, '#2a6fc0', 0.04, 0.016, 0.66, s * 0.055, 0.006, 0.05); kit.box(d, '#e9f05a', 0.16, 0.03, 0.17, 0, 0.22, 0); const lids = kit.live(d); for (const s of [-1, 1]) kit.ball(lids, '#e2ac86', 0.018, s * 0.034, 0.437, 0.081); return { g, lean, arms, lids } })
-    const X0 = MID[0] - 0.1, Z0 = TOP + 0.35, Z1 = MID[1] + 2.75, W = 4.25, run = (k: number, i: number, out = V()) => { const s = i ? 1 : -1, u = Math.min(1, k), x = X0 + s * (0.12 + (W + 0.45) * Math.sin(Math.min(1, u * 3.3) * Math.PI / 2) * (1 - ramp(u, 0.68, 1))) + 0.16 * Math.sin(u * 34) * hold(u, 0.05, 0.15, 0.8, 0.95), z = lerp(Z0, Z1, u); return out.set(x, floor(x, z), z) }
-    const line2 = [0, 1].map((i) => { const pts = Array.from({ length: 121 }, (_, k) => run(k / 120, i)), g = new T.BufferGeometry(), pos: number[] = [], ix: number[] = []; pts.forEach((p, k) => { const a = pts[Math.min(120, k + 1)], b = pts[Math.max(0, k - 1)], dx = a.x - b.x, dz = a.z - b.z, l = Math.hypot(dx, dz) || 1; for (const o of [-0.055, -0.03, 0.03, 0.055]) pos.push(p.x - (dz / l) * o, p.y + 0.012, p.z + (dx / l) * o); if (k) for (const j of [0, 2]) { const q = (k - 1) * 4 + j; ix.push(q, q + 4, q + 1, q + 1, q + 4, q + 5) } }); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setIndex(ix); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshStandardMaterial({ color: '#7f9fd0', side: T.DoubleSide })); m.userData.keep = m.userData.ghost = true; m.frustumCulled = false; root.add(m); return m })
+    const run = (k: number, i: number, out = V()) => { bend(k, i, out); return out.setY(floor(out.x, out.z)) }
     const zs = [0, 1, 2].map(() => { const g = kit.live(root); for (const [a, b] of [[[-0.5, 0.5], [0.5, 0.5]], [[0.5, 0.5], [-0.5, -0.5]], [[-0.5, -0.5], [0.5, -0.5]]]) kit.rod(g, '#2b4f8a', [a[0] * 0.2, a[1] * 0.2, 0], [b[0] * 0.2, b[1] * 0.2, 0], 0.026); return g })
 
-    const q = new T.Quaternion(), e = new T.Euler(), p = V(), w = V(), o = V(), up = V(), far = (t: number, i: number) => pace(t, GO, DONE, 0.08) * crews[i].line.long, spot = (t: number, i: number, out = V()) => { crews[i].line.at(far(t, i) + 0.12 * 0, out); return name.put(out.x, out.y, 0.012, out) }
-    const sun = (t: number) => ramp(t, DONE - 1.2, FIRST), gone = (t: number) => part(t, FIRST, STOP) ** 1.15
+    const q = new T.Quaternion(), e = new T.Euler(), p = V(), w = V(), up = V(), slope = (x: number, z: number, out: T.Vector3) => out.set(floor(x - 0.2, z) - floor(x + 0.2, z), 0.4, floor(x, z - 0.2) - floor(x, z + 0.2)).normalize()
+    const sun = (t: number) => ramp(t, DONE - 1.2, FIRST)
     const lull = [57, 64, 61, 64, 59, 66, 62, 66]
+    const ALL: [number, number, number] = [MID[0] + 0.2, 1.4, MID[1] - 0.1], BED: [number, number, number] = [X0 + OFF, floor(X0 + OFF, Z1) + 0.3, Z1]
     return {
       seconds: END,
       cues: [
@@ -62,34 +72,29 @@ export default defineFinale({
         [STOP - 0.1, () => { sound.hiss({ from: 3400, to: 500, dur: 0.5, vol: 0.24 }); for (const i of [0, 1]) sparks.burst(run(1, i), { n: 26, colors: ['#ffffff', '#dfeef8'], up: 1.6, speed: 1.3, size: 0.05 }) }],
         ...beat(STOP + 0.75, 1.15, 3, (): void => { sound.glide(75, 130, { dur: 0.45, vol: 0.1, type: 'sawtooth' }); sound.glide(520, 300, { dur: 0.4, vol: 0.04, delay: 0.5 }) }), [STOP + 1, () => sound.tune('81:1 76:1 73:1 69:3', { bpm: 130, voice: 'glass', vol: 0.08 })],
       ],
-      shots: [
-        { at: 0, turn: 6, pitch: 20, near: 0.11, target: spot(0, 0).add(V(0.2, 0.2, 0)).toArray() }, { at: GO, turn: 0, pitch: 17, near: 0.07, target: spot(GO, 0).add(V(0.1, 0.15, 0)).toArray() },
-        ...follow((t) => spot(t, 0), GO + 0.3, 5.2, (t) => ({ turn: -5, pitch: lerp(18, 26, part(t, GO, 5.2)), near: lerp(0.1, 0.2, part(t, GO, 5.2)), off: [0.2, 0.1, 0.2] })),
-        { at: 7.4, turn: -6, pitch: 30, near: 0.33, target: [-6.4, 2.9, -11.5] }, { at: FIRST - 0.4, turn: -6, pitch: 28, near: 0.33, target: [-6.4, 2.9, -11.5] }, { at: STOP - 0.6, turn: -6, pitch: 28, near: 0.31, target: [-6.4, 2.7, -11.3] }, { at: STOP + 0.4, turn: -4, pitch: 16, near: 0.075, target: [X0, 2.15, Z1] }, { at: STOP + 1.7, turn: -4, pitch: 16, near: 0.075, target: [X0, 2.15, Z1] }, { at: STOP + 2.8, turn: -6, pitch: 28, near: 0.32, target: [-6.4, 2.7, -11.3] }, { at: END, turn: -6, pitch: 28, near: 0.33, target: [-6.4, 2.8, -11.3] },
-      ],
-      light: (t) => ({ night: 0.88 * hold(t, 0, 0.7, DONE - 1.4, FIRST), sky: t < DONE - 0.6 ? ['#101c44', '#3b5694'] : ['#6f9fdc', '#ffcfae'], sun: t < DONE - 0.6 ? '#9db8ff' : '#ffd2a8', much: t < DONE - 0.6 ? 0.8 * hold(t, 0, 0.7, DONE - 1.3, DONE - 0.6) : 0.8 * hold(t, DONE - 0.6, FIRST, END - 1, END) }),
+      shots: seen(tall, [
+        { at: 0, turn: -2, pitch: 26, near: 0.12, target: [-7.1, 1.5, 1.8] }, ...follow((t) => crews[0].spot(t), 0.6, 5, (t) => ({ turn: -6, pitch: lerp(26, 34, part(t, 0.6, 5)), near: lerp(0.11, 0.2, part(t, 0.6, 5)), off: [0.2, 0.1, 0.1] })),
+        { at: 7, turn: -6, pitch: 47, near: 0.33, high: 0.27, target: ALL }, { at: FIRST - 0.4, turn: -6, pitch: 46, near: 0.33, high: 0.27, target: ALL }, { at: STOP - 0.6, turn: -6, pitch: 45, near: 0.31, high: 0.26, target: ALL }, { at: STOP + 0.4, turn: -4, pitch: 25, near: 0.105, target: BED }, { at: STOP + 1.7, turn: -4, pitch: 25, near: 0.105, target: BED }, { at: STOP + 2.8, turn: -6, pitch: 46, near: 0.33, high: 0.27, target: ALL }, { at: END, turn: -6, pitch: 46, near: 0.33, high: 0.27, target: ALL },
+      ]),
+      light: (t) => ({ night: 0.75 * hold(t, 0, 0.7, DONE - 1.4, FIRST), sky: t < DONE - 0.6 ? ['#101c44', '#3b5694'] : ['#6f9fdc', '#ffcfae'], sun: t < DONE - 0.6 ? '#9db8ff' : '#ffd2a8', much: t < DONE - 0.6 ? 0.8 * hold(t, 0, 0.7, DONE - 1.3, DONE - 0.6) : 0.8 * hold(t, DONE - 0.6, FIRST, END - 1, END) }),
       play(t) {
-        slope.spread(t > 0 && t < END ? 1 : 0); let n = 0
-        crews.forEach(({ line, g, flash, beams, track }, i) => {
-          const d = far(t, i); track.shown(t > GO ? d : -1); spot(t, i, p)
-          line.way(Math.min(line.long - 0.02, d), 0.07, o); name.put(line.at(d, w).x + o.x * 0.1, w.y + o.y * 0.1, 0.012, up).sub(p); w.set(0, 1, 0.5).normalize(); steer(g.quaternion, up.lengthSq() > 1e-7 ? up : up.set(1, 0, 0), w)
+        u.now.value = t; u.there.value = hold(t, 0, 0.7, END - 0.3, END); let n = 0
+        crews.forEach(({ g, flash, beams, spot }, i) => {
+          spot(t, p, -0.07); spot(t, w, 0.07); up.subVectors(w, p); spot(t, p); steer(g.quaternion, up, slope(p.x, p.z, w))
           // When they are done they roll down off the name, and stand there.
-          const park = ramp(t, DONE + 0.1, FIRST + 0.2); if (park > 0) { const x = MID[0] + (i ? 2.3 : -2.5), z = MID[1] + 1.6; w.set(x, floor(x, z), z); p.lerp(w, park); p.y = floor(p.x, p.z); up.set(i ? 0.6 : -0.6, 0, 1); steer(o2.setFromAxisAngle(YUP, 0), up); g.quaternion.slerp(o2, Math.min(1, park * 3)) }
-          g.position.copy(p); g.position.y += 0.004 * Math.sin(t * 40); g.scale.setScalar(S * 0.62); g.visible = t < END; flash.visible = Math.sin(t * 9 + i * 2) > 0 && sun(t) < 0.7; beams.visible = sun(t) < 0.6
-          for (let k = 0; k < 35; k++, n++) { const life = (t * 1.9 + dice(k, i)) % 1, on = t > GO && t < DONE; w.set(-0.42 - 0.25 * life, 0.05 + 0.3 * life * (1 - life) * 4 * dice(k, 3), (dice(k, 4) - 0.5) * 0.5).multiplyScalar(S * 0.62).applyQuaternion(g.quaternion).add(p); flakes.put(n, w, q.identity(), on ? (1 - life) * 0.8 : 0) }
+          const park = ramp(t, DONE + 0.1, FIRST + 0.2); if (park > 0) { const x = MID[0] + (i ? 2.6 : -2.3), z = LOW - 0.15; w.set(x, floor(x, z), z); p.lerp(w, park); p.y = floor(p.x, p.z); up.set(i ? 0.6 : -0.6, 0, 1); steer(o2.identity(), up, slope(p.x, p.z, w)); g.quaternion.slerp(o2, Math.min(1, park * 3)) }
+          g.position.copy(p); g.position.y += 0.004 * Math.sin(t * 40); g.scale.setScalar(S * BIG); g.visible = t < END; flash.visible = Math.sin(t * 9 + i * 2) > 0 && sun(t) < 0.7; beams.visible = sun(t) < 0.6
+          for (let k = 0; k < 35; k++, n++) { const life = (t * 1.9 + dice(k, i)) % 1, on = t > GO && t < DONE; w.set(-0.42 - 0.25 * life, 0.05 + 0.3 * life * (1 - life) * 4 * dice(k, 3), (dice(k, 4) - 0.5) * 0.5).multiplyScalar(S * BIG).applyQuaternion(g.quaternion).add(p); flakes.put(n, w, q.identity(), on ? (1 - life) * 0.8 : 0) }
         }); flakes.send()
-        const dawn = sun(t), ride = t > FIRST - 0.6 ? (t - FIRST + 0.6) * 0.09 : 0
-        rider.forEach((c, k) => { for (let i = 0; i < c.n; i++) { const u = ((k + i * 5) / 15 + ride) % 1, a = u * 2, back = a > 1, v = back ? 2 - a : a; p.lerpVectors(masts[0], masts[3], v); let j = Math.min(2, Math.floor(v * 3)); const f = v * 3 - j; p.y = lerp(masts[j].y, masts[j + 1].y, f) + UPY + 0.02; p.x += back ? -0.23 : 0.23; j = 0; c.put(i, p, q.setFromEuler(e.set(0, back ? 0 : Math.PI, 0.05 * Math.sin(t * 2 + k + i))), dawn > 0.4 ? 0.85 : 0) } c.send() })
-        queue.forEach((c, k) => { for (let i = 0; i < c.n; i++) { const m = k + i * 5, side = m % 2 ? 1 : -1, x = MID[0] + side * (0.75 + 0.27 * Math.floor(m / 2)), z = TOP + 0.12 * Math.sin(m * 2), late = STOP + 0.9 + 0.12 * Math.floor(m / 2), go = part(t, late, late + 3.4), pop0 = ramp(t, DONE - 0.4 + 0.05 * m, DONE + 0.05 * m)
-          // Behind the drivers the others may start, down the two sides and never over the letters.
-          const gx = MID[0] + side * lerp(Math.abs(x - MID[0]), 4.85 - 0.02 * m, ramp(go, 0, 0.26)) + 0.12 * Math.sin(go * 40 + m) * hold(go, 0.02, 0.1, 0.9, 1), gz = lerp(z, MID[1] + 2.2, go); p.set(gx, floor(gx, gz) + 0.07 * Math.abs(Math.sin(t * 8 + m)) * hold(t, FIRST - 0.6, FIRST - 0.3, STOP - 0.6, STOP), gz); c.put(i, p, q.setFromEuler(e.set(go > 0 && go < 1 ? 0.35 : 0.1, go > 0 && go < 1 ? side * lerp(1.1, 0.1, ramp(go, 0.2, 0.4)) + 0.5 * Math.cos(go * 40 + m) : 0, 0)), pop0 * 0.62) } c.send() })
+        queue.forEach((c, k) => { for (let i = 0; i < c.n; i++) { const m = k + i * 5, side = m % 2 ? 1 : -1, x = MID[0] + side * (0.45 + 0.21 * Math.floor(m / 2)), z = TOP - 0.05 + 0.08 * Math.sin(m * 2), late = STOP + 0.9 + 0.12 * Math.floor(m / 2), go = part(t, late, late + 3.4), come = part(t, DONE - 1.9 + 0.05 * m, DONE + 0.05 * m)
+          // They come up from Åre. Behind the drivers the others may start, down the two sides and never over the letters.
+          const gx = MID[0] + side * lerp(Math.abs(x - MID[0]), W + 0.55 - 0.02 * m, ramp(go, 0, 0.26)) + 0.12 * Math.sin(go * 40 + m) * hold(go, 0.02, 0.1, 0.9, 1), gz = lerp(z, LOW + 0.1, go) - 1.5 * (1 - come); p.set(gx, floor(gx, gz) + 0.07 * Math.abs(Math.sin(t * 8 + m)) * hold(t, FIRST - 0.6, FIRST - 0.3, STOP - 0.6, STOP), gz); c.put(i, p, q.setFromEuler(e.set(go > 0 && go < 1 ? 0.35 : 0.1, go > 0 && go < 1 ? side * lerp(1.1, 0.1, ramp(go, 0.2, 0.4)) + 0.5 * Math.cos(go * 40 + m) : 0, 0)), Math.min(1, come * 8) * 0.55) } c.send() })
         // The first run of the day belongs to those who made it.
         const k = gone(t), tired = ramp(t, STOP + 0.35, STOP + 1)
-        team.forEach(({ g, lean, arms, lids }, i) => { g.visible = t > DONE + 0.3 && t < END; run(k, i, p); run(Math.min(1, k + 0.01), i, w).sub(p); g.position.copy(p); g.rotation.set(0, k > 0 && k < 0.985 ? Math.atan2(w.x, w.z) : 0, 0); g.scale.setScalar(0.72 * ramp(t, DONE + 0.3, DONE + 0.7) + 0.001); lean.rotation.set(k > 0 && k < 1 ? 0.35 : 0.06 * tired, 0, (i ? 1 : -1) * (0.3 * tired - 0.05 * hop(t, STOP, STOP + 0.4)) + (k < 1 ? 0.25 * Math.cos(k * 34) * hold(k, 0.03, 0.1, 0.85, 1) : 0) + 0.02 * tired * Math.sin(t * 2.7)); arms.forEach((a, s) => { a.rotation.x = k > 0 && k < 1 ? -0.9 : -2.7 * hold(t, STOP, STOP + 0.15, STOP + 0.4, STOP + 0.7); a.rotation.z = (s ? 1 : -1) * (k > 0 && k < 1 ? 0.5 : 0.05) }); lids.visible = tired > 0.7 })
-        line2.forEach((m) => { m.visible = k > 0; m.geometry.setDrawRange(0, Math.round(k * 120) * 12) })
-        zs.forEach((z, i) => { const u = ((t - STOP - 0.9) * 0.45 + i / 3) % 1; z.visible = t > STOP + 0.9 + i * 0.35 && t < END; z.position.set(X0 + 0.1 + 0.35 * u + 0.05 * Math.sin(t * 3 + i), floor(X0, Z1) + 0.55 + 0.75 * u, Z1); z.scale.setScalar(0.25 + 0.7 * Math.sin(u * Math.PI)) })
+        team.forEach(({ g, lean, arms, lids }, i) => { g.visible = t > DONE + 0.3 && t < END; run(k, i, p); run(Math.min(1, k + 0.01), i, w).sub(p); g.position.copy(p); g.rotation.set(0, k > 0 && k < 0.985 ? Math.atan2(w.x, w.z) : 0, 0); g.scale.setScalar(0.66 * ramp(t, DONE + 0.3, DONE + 0.7) + 0.001); lean.rotation.set(k > 0 && k < 1 ? 0.35 : 0.06 * tired, 0, (i ? 1 : -1) * (0.3 * tired - 0.05 * hop(t, STOP, STOP + 0.4)) + (k < 1 ? 0.25 * Math.cos(k * 34) * hold(k, 0.03, 0.1, 0.85, 1) : 0) + 0.02 * tired * Math.sin(t * 2.7)); arms.forEach((a, s) => { a.rotation.x = k > 0 && k < 1 ? -0.9 : -2.7 * hold(t, STOP, STOP + 0.15, STOP + 0.4, STOP + 0.7); a.rotation.z = (s ? 1 : -1) * (k > 0 && k < 1 ? 0.5 : 0.05) }); lids.visible = tired > 0.7 })
+        zs.forEach((z, i) => { const u = ((t - STOP - 0.9) * 0.45 + i / 3) % 1; z.visible = t > STOP + 0.9 + i * 0.35 && t < END; z.position.set(X0 + OFF + 0.1 + 0.35 * u + 0.05 * Math.sin(t * 3 + i), floor(X0 + OFF, Z1) + 0.45 + 0.7 * u, Z1); z.scale.setScalar(0.25 + 0.7 * Math.sin(u * Math.PI)) })
       },
     }
   },
 })
-const o2 = new T.Quaternion(), YUP = V(0, 1, 0)
+const o2 = new T.Quaternion()
