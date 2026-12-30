@@ -32,6 +32,7 @@ This is what people remember, so it matters most.
 - **One thing turns into the next.** Glass flies out of the real rose window and becomes the name. No cross-fading.
 - **People at work, seen from close by, with a bit of humour**, and an ending that lands: the bare sheep ends up in the jumper that was knitted off its back.
 - **The name is written by what the story is about**, smoothly, in one go, by something that could really do it: a road, wakes of boats, a pipeline, ski tracks. Physical things on the map beat letters in the sky. Look at every letter from close by.
+- **It happens in the landscape, not in front of it.** The real mountains, fjords, towns and roads stay in view and take part: water runs down the real valleys, the real hills burst into flower, the name lies on the land or the sea. No slab, wall, field or stage of its own that hides the county. Things to help with that are in `engine/landscape.ts`.
 - Real music of the place is welcome when it is free to use (the composer died more than 70 years ago).
 - Sent back: niche facts, chaos, fireworks because it is a party, anything that would do for another city as well.
 - An improved version of a show that is already liked usually beats a new one. When a show falls flat, first try a closer camera, people who do the work, and a better ending.
