@@ -14,7 +14,10 @@
     "april": {"look": true, "at": 5.1, "dx": 0.2, "zoom": 0.8, "dy": 0.05}
   },
   "norway/buskerud": {
-    "view": {"look": true}
+    "view": {"look": true},
+    "bear": {"at": 6.6, "zoom": 0.7, "dy": 0.1},
+    "logs": {"yaw": -30},
+    "steam": {"yaw": -45}
   },
   "norway/buskerud/drammen": {
     "cars": {"look": true, "pitch": 48, "zoom": 1.1}

@@ -2,10 +2,11 @@
 import * as T from 'three'
 import type { Kit, P2 } from '@/engine/kit'
 import { within } from '@/engine/border'
-import { ramp } from '@/engine/ease'
+import { lerp, ramp } from '@/engine/ease'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import data from './relief.json'
 import { LAKES } from './water'
+import { draw, plan, settle } from './ways'
 
 export { doll, face, limb, show, trail } from '../more-romsdal/parts'
 
@@ -14,35 +15,57 @@ export const AWAY = 30, RIM = { r: 27, squeeze: 0.74, turn: 1.22 }
 const look = { perKm: 0.235, rise: 1.25, rim: RIM.r - 0.05, squeeze: RIM.squeeze, turn: RIM.turn, center: [60.2, 8.985] as [number, number], away: AWAY, bank: 0.1, soft: 0 }
 const pairs = (v: number[]) => Array.from({ length: v.length / 2 }, (_, i): [number, number] => [v[i * 2], v[i * 2 + 1]])
 
-/** The real ground. `flat` are building sites: x, z, half the width, and how high (left out: as high as it is in the middle). */
-export function readLand(sites: [lat: number, lon: number, r: number, y?: number][] = []) {
-  const raw = readRelief(data as ReliefData, look)
+/** The real ground, with level sites, lakes, and beds for the rivers and rails. `pools` are round pieces of lake, wider than the real one: [lat, lon, r]. */
+export function readLand(sites: [lat: number, lon: number, r: number][] = [], pools: [lat: number, lon: number, r: number][] = []) {
+  const raw = readRelief(data as ReliefData, look), plots: { x: number; z: number; r: number; y: number }[] = []
   const lakes = Object.values(LAKES).map((l) => {
-    const shore = pairs(l).map(([a, b]) => raw.at(a, b)), xs = shore.map((p) => p[0]), zs = shore.map((p) => p[1]), hs = shore.map(([x, z]) => raw.height(x, z)).sort((a, b) => a - b)
-    return { shore, y: Math.max(0.12, hs[Math.floor(hs.length * 0.15)]), box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)] }
+    const line = pairs(l).map(([a, b]) => raw.at(a, b)), n = line.length, hs = line.map(([x, z]) => raw.height(x, z)).sort((a, b) => a - b)
+    // A little wider than life, or the narrow ones would fall between the triangles.
+    const wide = line.map(([x, z], i): P2 => { const [a, b] = line[(i + n - 1) % n], [c, d] = line[(i + 1) % n], len = Math.hypot(c - a, d - b) || 1, nx = (d - b) / len, nz = (a - c) / len, s = within(line, x + nx * 0.03, z + nz * 0.03) ? -1 : 1; return [x + nx * 0.09 * s, z + nz * 0.09 * s] })
+    return { shore: wide.filter(([x, z]) => raw.out(x, z) < RIM.r - 0.1), y: Math.max(0.12, hs[Math.floor(hs.length * 0.15)]) }
   })
-  const lots = sites.map(([a, b, r, y]) => { const [x, z] = raw.at(a, b); return { x, z, r, y: y ?? raw.height(x, z) } })
-  const inside = (l: (typeof lakes)[0], x: number, z: number) => x > l.box[0] && x < l.box[1] && z > l.box[2] && z < l.box[3] && within(l.shore, x, z)
+  for (const [lat, lon, r] of pools) { const [x, z] = raw.at(lat, lon), home = lakes.reduce((a, b) => (off(b.shore, x, z) < off(a.shore, x, z) ? b : a)); lakes.push({ y: home.y, shore: Array.from({ length: 40 }, (_, i): P2 => { const a = (i / 40) * Math.PI * 2, q = r * (1 + 0.05 * Math.sin(a * 3)); return [x + Math.cos(a) * q, z + Math.sin(a) * q] }) }) }
+  const waters = lakes.filter((l) => l.shore.length > 2).map((l) => { const xs = l.shore.map((p) => p[0]), zs = l.shore.map((p) => p[1]); return { ...l, box: [Math.min(...xs) - 0.5, Math.max(...xs) + 0.5, Math.min(...zs) - 0.5, Math.max(...zs) + 0.5] } })
+  const lots = sites.map(([a, b, r]) => { const [x, z] = raw.at(a, b); return { x, z, r, y: raw.height(x, z) } })
+  const near = (l: (typeof waters)[0], x: number, z: number) => x > l.box[0] && x < l.box[1] && z > l.box[2] && z < l.box[3], under = (x: number, z: number) => waters.find((l) => near(l, x, z) && within(l.shore, x, z))
+  let ways: ReturnType<typeof plan> | undefined
   const land = readRelief(data as ReliefData, {
     ...look,
     shape(y, x, z) {
-      for (const l of lots) { const d = Math.hypot(x - l.x, z - l.z); if (d < l.r + 0.6) y = y + (l.y - y) * (1 - ramp(d, l.r, l.r + 0.6)) }
-      for (const l of lakes) if (inside(l, x, z)) return l.y - 0.16
-      return y
-    },
-  })
-  return Object.assign(land, {
-    lakes,
-    /** On a lake, or right beside one. */
-    wet: (x: number, z: number, near = 0) => lakes.some((l) => inside(l, x, z) || (near > 0 && l.shore.some(([a, b]) => Math.hypot(x - a, z - b) < near))),
-    /** The water of all the lakes. The shore covers its edge. */
-    fill(kit: Kit, p: T.Object3D, paint: T.Material) {
-      for (const { shore, y } of lakes) {
-        const n = shore.length, wide = shore.map(([x, z], i): P2 => { const [a, b] = shore[(i + n - 1) % n], [c, d] = shore[(i + 1) % n], len = Math.hypot(c - a, d - b) || 1, nx = (d - b) / len, nz = (a - c) / len, s = within(shore, x + nx * 0.03, z + nz * 0.03) ? -1 : 1; return [x + nx * 0.1 * s, z + nz * 0.1 * s] })
-        kit.area(p, paint, wide.filter(([x, z]) => land.out(x, z) < RIM.r - 0.1), { y: y - 0.06, h: 0.03, soft: false })
+      const l = under(x, z); if (l) return l.y - 0.03 - Math.min(0.13, off(l.shore, x, z))
+      if (y > 0) {
+        for (const s of lots) { const d = Math.hypot(x - s.x, z - s.z); if (d < s.r + 0.8) y = lerp(s.y, y, ramp(d, s.r, s.r + 0.8)) }
+        let most = 0, sum = 0, all = 0; for (const s of plots) { const d = Math.hypot(x - s.x, z - s.z), k = 1 - ramp(d, s.r, s.r + 0.4); if (k > 0) { const heavy = k ** 6; most = Math.max(most, k); sum += s.y * heavy; all += heavy } } if (all) y = lerp(y, sum / all, most)
       }
+      for (const l of waters) if (near(l, x, z)) { const d = off(l.shore, x, z); if (d < 0.5) y = Math.max(l.y + 0.03 * ramp(d, 0, 0.2), lerp(l.y, y, ramp(d, 0.05, 0.5))) }
+      return y > 0 && ways ? ways.bed(y, x, z) : y
     },
   })
+  const lines = (ways = plan(land.height, (x, z) => under(x, z)?.y))
+  return Object.assign(land, {
+    lakes: waters, ways: lines,
+    /** Levels the ground for a house. Before the ground is built. */
+    plot(x: number, z: number, r: number) { plots.push({ x, z, r, y: land.height(x, z) }) },
+    /** On a lake, or right beside one. */
+    wet: (x: number, z: number, by = 0) => waters.some((l) => near(l, x, z) && (within(l.shore, x, z) || (by > 0 && off(l.shore, x, z) < by))),
+    /** The water, the rivers and the rails, on the ground as it is drawn. Gives back how high that is. */
+    dress(kit: Kit, p: T.Object3D, mesh: T.Mesh, blue: T.Material) {
+      for (const { shore, y } of waters) kit.area(p, blue, shore, { y: y - 0.045, h: 0.06, soft: false })
+      const skin = surface(mesh); for (const w of lines.all) { if (w.sort === 'river') for (const q of w.pts) q.wet = !!under(q.x, q.z) || land.out(q.x, q.z) > RIM.r - 0.1; settle(w, skin, w.sort === 'river' ? 0.02 : 0.045) }
+      draw(kit, p, lines, blue); return skin
+    },
+  })
+}
+/** How far it is to the shore. */
+function off(ring: P2[], x: number, z: number) { let d = 99; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, az] = ring[j], dx = ring[i][0] - ax, dz = ring[i][1] - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - ax - t * dx, z - az - t * dz)) } return d }
+/** The ground as it is drawn, in big triangles: a little above or below `height`. */
+function surface(mesh: T.Mesh) {
+  const a = mesh.geometry.attributes.position.array, C = 0.3, W = 200, bins: number[][] = Array.from({ length: W * W }), at = (v: number) => Math.floor(v / C) + W / 2
+  for (let i = 0; i < a.length; i += 9) for (let u = at(Math.min(a[i], a[i + 3], a[i + 6])); u <= at(Math.max(a[i], a[i + 3], a[i + 6])); u++) for (let v = at(Math.min(a[i + 2], a[i + 5], a[i + 8])); v <= at(Math.max(a[i + 2], a[i + 5], a[i + 8])); v++) (bins[u * W + v] ??= []).push(i)
+  return (x: number, z: number) => {
+    for (const i of bins[at(x) * W + at(z)] ?? []) { const ax = a[i], az = a[i + 2], bx = a[i + 3], bz = a[i + 5], cx = a[i + 6], cz = a[i + 8], d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz), u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d; if (u > -1e-4 && v > -1e-4 && u + v < 1.0001) return u * a[i + 1] + v * a[i + 4] + (1 - u - v) * a[i + 7] }
+    return 0
+  }
 }
 /** Autumn: birches have turned in the valleys, the heather is rust on the plateau, and the first snow lies on the tops. The spruce forest takes no notice. Colours come in patches, not in dots. */
 export const autumn = (m: number, steep: number, wobble: number, x: number, z: number) => {
