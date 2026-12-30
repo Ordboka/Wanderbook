@@ -85,6 +85,11 @@ body.watching .card { opacity: 0; }
 .dots i.on { background: var(--gold); border-color: var(--gold); }
 .dots.sights i { border-radius: 4px; }
 .dots.sights i.on { background: var(--sight); border-color: var(--sight); }
+/* An empty dot has a clue. It is small, so it answers a little around itself too. */
+.dots button { position: relative; flex: 0 1 12px; min-width: 0; padding: 0; }
+.dots button i { display: block; }
+.dots button::before { content: ''; position: absolute; inset: -7px -2px; }
+.dots button:is(:hover, :focus-visible) i { border-color: var(--gold); background: #e9a92f55; }
 .card .inside { flex: 0 1 auto; min-height: 38px; padding: 7px 14px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #24304a70 #0000; font-size: 15px; font-weight: 500; }
 .card .inside[open] { padding-bottom: 9px; }
 .inside summary { cursor: pointer; font-weight: 600; padding: 1px 0; }
@@ -133,6 +138,8 @@ body.partying .moves { opacity: 0; }
 .find b { font: var(--weight, 700) var(--size, 23px)/1.2 var(--face, Alegreya), var(--title); color: var(--pen); }
 .corner { position: absolute; right: 20px; top: 14px; width: 86px; pointer-events: none; --ground: var(--find); }
 .corner.sight { --ground: var(--stamp); }
+/* Nothing found yet, so an empty frame like in the logbook. */
+.corner .photo.empty { height: 86px; aspect-ratio: auto; font-size: 40px; background: var(--paper); transform: rotate(1.5deg); }
 .corner.all { --ground: var(--accent); color: #fff; }
 .corner .stuck { width: 112px; height: 112px; margin: -6px 0 0 -18px; }
 .corner .stamp { height: 102px; padding-bottom: 12px; font-size: 41px; transform: rotate(1.5deg); --hole: 3.5px; --rim: 18px; }
@@ -501,6 +508,9 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
   .card .inside { width: fit-content; }
   .score { grid-template-columns: 1fr 1fr; gap: 5px 26px; padding: 7px 12px; }
   .score .dots i { display: none; }
+  /* One empty dot is left, big enough for a finger. */
+  .score .dots button { display: none; }
+  .score .dots button:first-of-type { display: block; flex: none; width: 22px; margin: -2px 0 -2px 2px; &::before { inset: -11px; } & i { display: grid; place-items: center; font: 700 13px/1 var(--text); color: var(--soft); &::after { content: '?'; } } }
   .replay { grid-column: 1 / -1; }
   #hud { padding-left: 16px; padding-right: 16px; }
   .card .inside[open] { width: 100%; }

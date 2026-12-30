@@ -14,7 +14,7 @@ import cover from './cover.svg?url'
 import { dress, dressedBy, mail } from './designs'
 import { h } from './dom'
 import { globe } from './globe'
-import { complete, ring, score, share, standing, type Kind } from './hud'
+import { complete, ring, score, share, standing, words, type Kind } from './hud'
 import { country, postmark } from './postmark'
 import { departures, journey, lid, packed, platform, ticket } from './lining'
 import { draw, stuck } from './stickers'
@@ -23,7 +23,6 @@ import { sure } from './sure'
 import { pack, trunk } from './trunk'
 
 const order = { easy: 0, medium: 1, hidden: 2 }
-const words = { easy: 'In plain sight', medium: 'Look closer', hidden: 'Well hidden' }
 
 /** Two facing pages: a place, or one thing in a place. Without a place it is one of the special ones. */
 interface Spread { place?: Place; id?: string; kind?: 'sight' | 'secret' }
