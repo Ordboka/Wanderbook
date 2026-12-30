@@ -28,7 +28,9 @@ export default defineFinale({
     const WAY = new T.CatmullRomCurve3([[-5.35, 5.1], [-5.2, 4.2], [-5.0, 3.3], [-4.85, 2.5], [-4.8, 1.9], [-4.85, 1.55]].map(([x, z]) => V(x, 0, z)), false, 'centripetal'), trail = close(WAY.getSpacedPoints(50).filter((p) => p.z < 4.6).map((p) => w(p.x, 0, p.z)))
     clear(stage, (o) => trail(o.position.x, o.position.z).far < 0.5); still(stage, (x, z) => trail(x, z).far < 0.45)
     // The message as a picture for the shader: what was sent at which moment. Further away it is what was sent earlier.
-    const LONG = 20, tape = new Uint8Array(1024 * 4); for (const m of [...SEND, ...TACK]) for (let i = Math.floor((m.at / LONG) * 1024); i <= ((m.at + m.long) / LONG) * 1024; i++) tape[i * 4] = 255
+    // Dots alone would make the whole land flash six times a second, and more than three is dangerous for some. So a letter is one soft wave, with its dots and dashes only just seen in it.
+    const LONG = 20, tape = new Uint8Array(1024 * 4), sentAt = [SEND, TACK].flatMap((all) => [...new Set(all.map((m) => m.letter))].map((n) => { const mine = all.filter((m) => m.letter === n), last = mine.at(-1)!; return { mine, from: mine[0].at, till: last.at + last.long } }))
+    for (let i = 0; i < 1024; i++) { const t = (i / 1024) * LONG; for (const { mine, from, till } of sentAt) { const wave = hold(t, from - 0.12, from + 0.16, till - 0.1, till + 0.2); if (wave > 0) tape[i * 4] = Math.max(tape[i * 4], 255 * wave * (mine.some((m) => t >= m.at && t < m.at + m.long) ? 1 : 0.88)) } }
     const code = new T.DataTexture(tape, 1024, 1); code.magFilter = code.minFilter = T.LinearFilter; code.needsUpdate = true; const now = { value: 0 }, mid = w(SX, 0, SZ)
     repaint(stage, 'morse', { now, code: { value: code } }, (x, z, kind) => (trail(x, z).far < (kind === HOUSE ? 0.46 : 0.4) ? 0.05 : -1), { head: 'uniform float now;uniform sampler2D code;', color: `float r=distance(w.xz,vec2(${mid.x.toFixed(3)},${mid.z.toFixed(3)})),sig=texture2D(code,vec2((now-r/7.)/${LONG.toFixed(1)},.5)).r;glow+=(c*1.5+vec3(.22,.12,.03))*vec3(1.,.72,.36)*sig*.68*exp(-r*.085)*smoothstep(.2,1.4,r);` })
     // ---------- the telegraphist ----------
