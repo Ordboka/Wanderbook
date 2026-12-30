@@ -5,8 +5,9 @@ import type { P2 } from '@/engine/kit'
 import { doll, face as turnTo, ground, limb, show } from '../parts'
 import place from './location'
 import { AWAY, G, R, at, away, bend, climb, e136, edge, camp, fv63, halt, horn, istra, ladder, land, quay, rails, river, setnes, skin, until } from './land'
-import { boxcar, cabin, carriage, chapel as makeChapel, church, lorry, steamer, tindesenter } from './models'
+import { boxcar, cabin, carriage, chapel as makeChapel, church, lorry, steamer } from './models'
 import { HOTEL, peaks } from './peaks'
+import { tindesenter } from './tindesenter'
 import { way, type Way } from './ways'
 
 type Cue = [number, () => void]
@@ -106,8 +107,8 @@ export default defineScene(place, {
     const lie = 0.495, yard = kit.group(root, 7.07, G, 14.52); yard.rotation.y = lie // the station lies along the rails
     kit.box(yard, '#b9b2a2', 0.26, 0.07, 1.75, 0.31, 0, -0.1); kit.box(yard, '#f2ead8', 0.03, 0.075, 1.75, 0.2, 0, -0.1)
     kit.house(yard, '#ecd9a4', 0.7, -0.05, { w: 0.44, d: 0.72, h: 0.36, roof: '#7c4a3e' })
-    const name = kit.sign(yard, 'Åndalsnes', 0.13, 0.31, 0.34, 0.76, { bg: '#24557c', ink: '#ffffff', font: '700 84px system-ui, sans-serif' }); name.rotation.y = -lie; for (const s of [-0.25, 0.25]) kit.rod(yard, '#8d929c', [0.31 + s * 0.88, 0.05, 0.75 + s * 0.47], [0.31 + s * 0.88, 0.3, 0.75 + s * 0.47], 0.012)
-    const centre = kit.group(root, 7.98, G, 15.66); centre.rotation.y = 0.12; tindesenter(kit, centre)
+    { const g = kit.group(root, 6.84, G, 15.97); g.rotation.y = 0.12; kit.sign(g, 'Åndalsnes', 0.13, 0, 0.19, 0.012, { bg: '#24557c', ink: '#ffffff', font: '700 84px system-ui, sans-serif' }); for (const s of [-0.2, 0.2]) kit.rod(g, '#8d929c', [s, 0, 0], [s, 0.2, 0], 0.012) } // by the quay, where neither the tower nor the chapel is in the way
+    const centre = kit.group(root, 7.98, G, 15.66); centre.rotation.y = 0.12; const { tower, pose } = tindesenter(kit, centre)
     const kirk = kit.group(root, setnes[0], G, setnes[1]); church(kit, kirk); for (let i = 0; i < 9; i++) kit.box(root, '#a5a59f', 0.06, 0.09, 0.025, setnes[0] - 0.02 + (i % 3) * 0.15, G, setnes[1] + 0.72 + Math.floor(i / 3) * 0.17)
     const homes: [string, number, number, number, number?][] = [['#b9c9a4', 8.31, 14.66, 0, 2], ['#f4f1ea', 8.2, 13.72, 0.08], ['#8fb0c4', 7.02, 13.28, 0.42], ['#c8553d', 7.62, 13.03, 0.2], ['#f4f1ea', 9.16, 14.02, -0.1],
       // Across the river at Veblungsnes and Setnes.
@@ -230,6 +231,15 @@ export default defineScene(place, {
         climbs.forEach((c, i) => { show(c, pop(part(t, laps[i] + 1.6, laps[i] + 1.9)) * (i < 2 ? 1 - ramp(t, laps[i + 1] + 1.4, laps[i + 1] + 1.6) : 1 - ramp(t, 9, 9.4)), i > 1 ? 1.25 : 1) }); tally.position.set(-0.32, 1.3, 0.1)
       },
       focus: 0.11, look: [0, 1.2, 0.1], photo: 7.4,
+    })
+
+    // ---------- the climbing hall ----------
+    secret('belay', tower, {
+      seconds: 14.8,
+      idle(t) { pose(0, 0.13 * hold(t % 7, 3, 3.8, 5, 5.8)) }, // the front is not quite shut
+      cues: [[0.1, () => sound.glide(140, 260, { dur: 0.9, type: 'triangle', vol: 0.08 })], ...Array.from({ length: 6 }, (_, i): Cue => [1.7 + i * 0.6, () => sound.note(60 + [0, 2, 4, 5, 7, 9][i], { voice: 'wood', vol: 0.13, dur: 0.12 })]), [5.6, () => sound.glide(900, 260, { dur: 0.3, vol: 0.1 })], [5.8, () => sound.tune('45:.4 48:.4', { bpm: 260, voice: 'brass', vol: 0.09 })], ...Array.from({ length: 4 }, (_, i): Cue => [7.5 + i * 0.55, () => sound.note(65 + [0, 2, 4, 6][i], { voice: 'wood', vol: 0.13, dur: 0.12 })]), [9.7, () => sound.tune('72:.4 76:.4 79:.4 84:1', { bpm: 240, voice: 'glass', vol: 0.12 })], [11.3, () => sound.glide(520, 170, { dur: 2.4, type: 'triangle', vol: 0.07 })], [13.8, () => sound.glide(260, 130, { dur: 0.8, type: 'triangle', vol: 0.08 })]],
+      play(t) { pose(Math.max(0, t - 0.6), hold(t, 0.1, 1.1, 13.7, 14.7)) },
+      focus: 0.06, look: [0.13, 0.62, 0], walk: [[0, 2, 14]], photo: 6.3,
     })
 
     // ---------- salmon ----------

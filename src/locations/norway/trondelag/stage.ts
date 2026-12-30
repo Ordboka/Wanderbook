@@ -16,6 +16,9 @@ export const spelt = (tall: boolean) => (tall ? 'TRØN\nDELAG' : 'TRØNDELAG')
 /** The same shots on a phone, which starts 68 degrees further round and from further away. `high` is `near` on a phone. */
 export const seen = (tall: boolean, shots: (Shot & { high?: number })[]): Shot[] => shots.map(({ high, ...s }) => (tall ? { ...s, turn: (s.turn ?? 0) - 68, near: high ?? (s.near ?? 1) * 0.76 } : s))
 
+let land: ReturnType<typeof readRelief> | undefined
+/** The ground without the roads and yards of the scene: right for the pale land and the hills, where the shows are. */
+export const bare = (x: number, z: number) => Math.max(0, (land ??= readRelief(data as ReliefData, { perKm: 0.135, rise: 1.15, rim: RIM.r - 0.05, squeeze: RIM.squeeze, turn: RIM.turn, center: [63.75, 11.05], away: AWAY, bank: 0.1 })).height(x, z))
 /** Clouds, planes and gulls wait, and so does whatever comes into the box between these corners. */
 export function clear({ root, target }: Stagehand, [x0, z0, x1, z1]: [number, number, number, number], ...ids: string[]) {
   const mine = ids.map((id) => target(id)); for (const o of mine) away(root, o)

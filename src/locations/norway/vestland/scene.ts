@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { paint as solid } from '@/engine/bake'
 import { readBorder } from '@/engine/border'
 import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
@@ -8,7 +9,7 @@ import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
 import place from './location'
 import { ship } from './models'
-import { falls, many, surface, trail, wayfinder } from './parts'
+import { falls, many, surface, trail, wayfinder, type Country } from './parts'
 import data from './relief.json'
 import { sights } from './sights'
 import { tales } from './tales'
@@ -28,7 +29,7 @@ export default defineScene(place, {
   sky: { day: ['#6aa9cf', '#e6f0ee'] },
   build(world) {
     const { kit, root, every, locate } = world, V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
-    kit.island(root, { ...RIM, top: kit.water('#1f6a8f', '#79c6d2'), soil: '#2c6d92', rock: '#69707c' })
+    const plate = kit.island(root, { ...RIM, top: kit.water('#1f6a8f', '#79c6d2'), soil: '#2c6d92', rock: '#69707c' })
     const look = { perKm: 0.145, rise: 0.95, rim: RIM.r - 0.05, squeeze: RIM.squeeze, turn: RIM.turn, center: [60.86, 6.4] as [number, number], away: AWAY, bank: 0.1, soft: 0 }, raw = readRelief(data as ReliefData, look)
     const flat = LAWNS.map(([a, b, r, y, dip = 0]) => { const [x, z] = raw.at(a, b); return { x, z, r, y, dip } }), [hx, hz] = raw.at(61.856, 5.247), [bx, bz] = raw.at(60.525, 5.26), [sx, sz] = raw.at(59.76, 5.47)
     const pool = (y: number, x: number, z: number, cx: number, cz: number, rx: number, rz: number) => Math.abs(x - cx) > rx * 1.2 || Math.abs(z - cz) > rz * 1.2 ? y : lerp(-0.35, y, ramp(Math.hypot((x - cx) / rx, (z - cz) / rz), 0.8, 1.2))
@@ -50,7 +51,7 @@ export default defineScene(place, {
     const ICE = ([[61.67, 6.98, 2.6, 0.9, 0.5], [60.0, 6.35, 1.9, 0.75, 0.15], [60.53, 7.4, 0.75, 0.75, 0], [61.75, 5.68, 0.75, 0.6, 0]] as const).map(([a, b, rx, rz, turn]) => { const [x, z] = at(a, b); return { x, z, rx, rz, c: Math.cos(turn), s: Math.sin(turn) } })
     const ice = (x: number, z: number) => Math.min(...ICE.map(({ x: a, z: b, rx, rz, c, s }) => { const u = x - a, v = z - b; return Math.hypot((u * c + v * s) / rx, (v * c - u * s) / rz) }))
     const [fx, fz] = at(60.6, 7.5)
-    const ground = surface(land.build(kit, root, (m, steep, wobble, x, z) => {
+    const tint: Country['tint'] = (m, steep, wobble, x, z) => {
       const pick = (...c: string[]) => c[Math.floor(wobble * c.length * 0.999)]
       if (!own(x, z)) return m > 1450 ? pick('#e3e9ea', '#dbe2e3') : steep > 1.5 ? pick('#a5aba6', '#aeb3ac') : pick('#b7bfaa', '#afb8a3', '#bdc4b0')
       if (Math.hypot(x - fx, z - fz) < 1.75) return pick('#f8fbfd', '#eef4f8', '#f4f8fb')
@@ -60,7 +61,11 @@ export default defineScene(place, {
       if (m > 950) return pick('#a09f86', '#94997c', '#a8a48c'); if (m > 600) return pick('#8fa568', '#9aa871', '#86a062')
       if (z > 8.6 + 0.5 * Math.sin(x * 0.8) + 0.35 * Math.sin(x * 2.3) + 0.7 * (wobble - 0.5)) return pick('#93b56c', '#a0ad78', '#87ad63', '#9aa38a') // wind and heather on the outside
       return m > 220 ? pick('#5f9e4f', '#69a856', '#579549') : pick('#79bb58', '#83c462', '#6fb150')
-    }))
+    }
+    const ground = surface(land.build(kit, root, tint))
+    // The celebration digs in this very ground, and takes away all that stands on it. The rock below is the one thing it needs to keep, so that is not melted together with the rest.
+    plate.userData.keep = true; plate.material = solid; plate.castShadow = plate.receiveShadow = true
+    root.userData.country = { height, metres: land.metres, own, tint, glaciers: ICE, plate, express: ship(kit, root, 'express') } satisfies Country
     edge.draw(kit, root, { inside: (x, z) => land.out(x, z) < RIM.r - 0.2 && !coast(x, z) && Array.from({ length: 9 }, (_, i) => height(x + (i ? 0.7 * Math.cos(i * 0.785) : 0), z + (i ? 0.7 * Math.sin(i * 0.785) : 0))).every((h) => h > 0.03) && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => !own(x + 0.4 * Math.cos(i * 0.785), z + 0.4 * Math.sin(i * 0.785))) })
     locate(land.locate); world.beyond({ own, height })
 
@@ -110,7 +115,7 @@ export default defineScene(place, {
     const afloat = (lat: number, lon: number): P2 => { const [x, z] = at(lat, lon); for (let i = 0; i < 900; i++) { const a = i * 2.4, r = 0.05 * Math.sqrt(i), u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; if (wet(u, v) && wet(u + 0.16, v) && wet(u - 0.16, v)) return [u, v] } return [x, z] }
     const sail = (...stops: [number, number][]) => { const p = stops.map(([a, b]) => afloat(a, b)); return lane(p.slice(1).flatMap((b, i) => steer(p[i], b).slice(i ? 1 : 0))) }
     const boats = [
-      { g: ship(kit, root, 'express'), s: 0.62, w: 0.02, c: lane([[20.9, 11.4], [17.2, 12.9], [12, 13.6], [6, 13.7], [0, 13.75], [-3, 13.4], [-6.5, 15.3], [-11, 16.2], [-15, 14.4], [-18.6, 12]]) },
+      { g: (root.userData.country as Country).express, s: 0.62, w: 0.02, c: lane([[20.9, 11.4], [17.2, 12.9], [12, 13.6], [6, 13.7], [0, 13.75], [-3, 13.4], [-6.5, 15.3], [-11, 16.2], [-15, 14.4], [-18.6, 12]]) },
       { g: ship(kit, root, 'cat'), s: 0.75, w: 0.045, c: sail([61.12, 6.0], [61.13, 6.4]) },
       { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.1, c: sail([61.12, 6.55], [61.19, 6.55]) }, { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.085, c: sail([59.93, 5.55], [59.84, 5.85]) }, { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.09, c: lane([[6.95, -0.6], [7.3, 0], [7.6, 0.75]]) },
     ]
@@ -125,9 +130,7 @@ export default defineScene(place, {
     const gulls = [0, 1, 2, 3, 4, 5].map((i) => kit.gull(root, 0, 3, 0, 0.75 + i * 0.04)), nests = [spot(61.6, 5.0), spot(61.037, 4.51), spot(60.26, 4.96)]
     const berg = spot(60.393, 5.324), grey = kit.live(root, berg.x, 4.2, berg.z), drops = many(grey, new T.BoxGeometry(0.014, 0.16, 0.014), new T.MeshBasicMaterial({ color: '#cfe6f0', transparent: true, opacity: 0.7 }), 46), m = new T.Matrix4(); kit.cloud(grey, 0, 0, 0, 0.75, '#aab4bd')
     const clouds = [[61.9, 7.4, 1.1], [60.3, 7.6, 1.2], [59.5, 6.6, 1.0]].map(([a, b, s]) => { const [x, z] = at(a, b); return { g: kit.cloud(root, x, 4.4 + s * 0.5, z, s), x } })
-    let old: T.Object3D | undefined // the country of the finale: it lies as high as our clouds, so they make way for it
     every((t) => {
-      if (!old?.parent?.parent) old = root.getObjectByName('old country'); const clear = old?.visible && old.parent!.visible ? 1 - ramp(old.position.y, 0.6, 2.2) : 1; for (const g of [grey, ...clouds.map((c) => c.g), ...gulls]) g.visible = clear > 0.5
       // The ferries are the same at both ends and never turn. The others swing round slowly where they lie.
       boats.forEach(({ g, s, w, c }, i) => { const q = t * w * TAU * 0.5 + i * 1.3, k = 0.5 - 0.5 * Math.cos(q), d = c.getTangentAt(k); c.getPointAt(k, g.position); g.position.y = 0.012 * Math.sin(t * 1.7 + i); g.rotation.y = Math.atan2(-d.z, d.x) + (i < 2 ? Math.PI * (1 - ramp(Math.sin(q), -0.35, 0.35)) : 0); g.scale.setScalar(s) })
       const k0 = 0.15 / long + (0.5 - 0.5 * Math.cos(t * 0.045)) * (1 - 1.2 / long)

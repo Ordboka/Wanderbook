@@ -55,6 +55,19 @@ During the war he was in the resistance. In 1958, at 53, he climbed the great pi
 He also collected old ropes, ice axes and boots from everybody who had been up here before him. The collection is now in [Norsk Tindesenter](tindesenter), the tall building by the fjord.`,
       source: 'https://lokalhistoriewiki.no/wiki/Arne_Randers_Heen',
     },
+    belay: {
+      name: 'Somebody has to hold the rope',
+      icon: '🪢',
+      difficulty: 'medium',
+      clue: 'The pointed tower by the fjord looks like a mountain with snow on it. Its front is not quite shut.',
+      fact: 'The climbing wall at [Norsk Tindesenter](tindesenter) has about 60 ways up. Slipping is part of it, because a friend below holds the rope. The friend has to show a card first, to prove that they know how.',
+      more: `There are two cards. With the small one you may hold a rope that already hangs from the top. For the big one, “brattkort” (steep card), you also learn to hold somebody who brings the rope up with them.
+
+Have you come without a friend? A few machines can hold the rope as well. They are strong and patient, but they do not shout “well done”.
+
+The front of the real building does not open. You have to use the door.`,
+      source: 'https://www.tindesenteret.no/klatrevegg',
+    },
     littleman: {
       name: 'Any minute now',
       icon: '⏳',
@@ -187,7 +200,7 @@ You walk towards Åndalsnes, so the best view is in front of you all day: the Tr
     tindesenter: {
       name: 'Norsk Tindesenter',
       when: 'The Norwegian Mountaineering Centre, since 2016',
-      text: 'The tall, folded building by the fjord in Åndalsnes. Inside are a museum about climbing in Norway and an indoor climbing wall that is 21 metres high. So on days with rain, and there are some, you can be frightened indoors.',
+      text: 'The pointed tower by the fjord in Åndalsnes. It is covered in small metal diamonds, bronze below and more and more silver towards the top, like snow on a mountain. Inside are a museum about climbing in Norway and an indoor climbing wall that is 21 metres high. So on days with rain, and there are some, you can be frightened indoors.',
       source: 'https://fjordnorway.com/en/see-and-do/norsk-tindesenter',
     },
     base: {

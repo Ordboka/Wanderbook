@@ -28,6 +28,8 @@ export const show = (o: T.Object3D, k: number, size = 1) => { o.visible = k > 0.
 export const face = (o: T.Object3D, dx: number, dz: number) => { if (dx || dz) o.rotation.y = Math.atan2(dx, dz) }
 
 type Ground = (x: number, z: number) => number
+/** What the scene tells the celebration about the real ground, in `root.userData.country`. */
+export interface Country { height: Ground; metres: Ground; own(x: number, z: number): boolean; tint(metres: number, steep: number, wobble: number, x: number, z: number): string; glaciers: { x: number; z: number }[]; /** The coastal ship, which sails right past the boat of the celebration. */ express: T.Object3D; /** What stays when everything that stands on the map is taken away. */ plate: T.Object3D }
 /** The ground as it is drawn, triangle by triangle: `height` is a little above or below it on every slope. No ground is -0.3. */
 export function surface(mesh: T.Mesh, size = 0.25): Ground {
   const p = mesh.geometry.attributes.position, squares = new Map<number, number[]>(), key = (i: number, j: number) => i * 4096 + j, cell = (v: number) => Math.floor(v / size)
