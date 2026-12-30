@@ -18,7 +18,8 @@ export default defineScene(place, {
     const land = ground()
     kit.island(root, { r: land.rim, squeeze: 0.82, top: kit.water('#1d4469', '#4d7ea6'), soil: '#6f5a58', rock: '#5f6170' })
     const lines = dress(kit, root, land, { tint: dusk, ice: kit.paint('#a3c4e4'), pale: GREY, road: '#7f8ba0' })
-    locate(land.locate); beyond(land)
+    // Västmanland meets this county in one single point, at the river. That is not next door, so it gets no sign.
+    const corner = land.at(60.195, 16.705); locate(land.locate); beyond({ ...land, taken: (x, z) => x > corner[0] - 9 && x < corner[0] + 1.5 && z > corner[1] - 0.5 })
     // The camera looks in from the south, so nothing tall grows there.
     for (const [k, r] of [['goat', 0.8], ['snow', 0.7], ['cars', 0.7], ['farm', 0.9], ['bandy', 0.8], ['staffan', 0.7]] as const) { const s = land.spot(k); for (const x of [-0.7, 0, 0.7]) land.keep(s.x + x, s.z + s.r + r * 0.6, r) }
 
