@@ -31,6 +31,20 @@ export function air(s: Stagehand, word: string, own?: Parameters<typeof spell>[2
   return sheet
 }
 
+/** The name on the ground itself, uphill and down: `floor` says how high that is. `at` is [x, z]. Things written with it use `put`, and bands take it as an option. */
+export function onLand(s: Stagehand, word: string, floor: (x: number, z: number) => number, { at, wide, yaw = 0, own }: { at: [number, number]; wide: number; yaw?: number; own?: Parameters<typeof spell>[2] }) {
+  const name = spell(word, s, own), size = wide / name.wide, c = Math.cos((yaw * Math.PI) / 180), n = Math.sin((yaw * Math.PI) / 180), rows = word.split('\n').length
+  return { strokes: name.strokes, wide: name.wide, tall: 1 + (rows - 1) * 1.36, size, put(x: number, y: number, z = 0, out = V()) { const u = x * size, v = -y * size; out.set(at[0] + u * c + v * n, 0, at[1] - u * n + v * c); return out.setY(floor(out.x, out.z) + z * size) } }
+}
+/** Something laid over the land that spreads from the middle: snow, sand, a field. `k` goes from 0 to 1. Its edge is ragged. */
+export function blanket(parent: T.Object3D, material: T.Material, floor: (x: number, z: number) => number, { at: [x, z], wide, deep, over = 0.05, rim = Infinity }: { at: [number, number]; wide: number; deep: number; over?: number; /** Nothing hangs over the edge of an island this big. */ rim?: number }) {
+  const R = 34, A = 90, pos: number[] = [], ix: number[] = []
+  for (let i = 0; i <= R; i++) for (let j = 0; j <= A; j++) { const a = (j / A) * Math.PI * 2, r = (i / R) * (1 + 0.05 * Math.sin(a * 5 + 1) + 0.04 * Math.sin(a * 11)), u0 = x + (Math.cos(a) * r * wide) / 2, v0 = z + (Math.sin(a) * r * deep) / 2, k = Math.min(1, rim / Math.hypot(u0, v0)), u = u0 * k, v = v0 * k; pos.push(u, floor(u, v) + over * (i > R - 2 ? 0.1 : 1), v); if (i < R && j < A) { const q = i * (A + 1) + j; ix.push(q, q + 1, q + A + 1, q + 1, q + A + 2, q + A + 1) } }
+  const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setIndex(ix); g.computeVertexNormals()
+  const m = new T.Mesh(g, material); m.userData.keep = m.userData.ghost = true; m.receiveShadow = true; m.frustumCulled = false; parent.add(m)
+  return { m, spread(k: number) { m.visible = k > 0; g.setDrawRange(0, Math.round(k * R) * A * 6) } }
+}
+
 /** One pen that writes all strokes in turn, and is lifted in between. Distances are in letters. */
 export function pen(strokes: Stroke[], lift = 0.35) {
   const legs: { s?: Stroke; from: number; long: number; at(k: number, out: T.Vector3): T.Vector3 }[] = [], starts: number[] = []; let sum = 0
@@ -47,18 +61,18 @@ export function pen(strokes: Stroke[], lift = 0.35) {
 }
 
 /** The strokes as a band that grows. `shown(d)` says how far the pen has come, in letters, and `z` lifts it off the paper. A `round` one is a rope or a pipe instead. */
-export function band(parent: T.Object3D, strokes: Stroke[], starts: number[], material: T.Material, { half = 0.06, z = 0, round = 0, step = 0.02 } = {}) {
+export function band(parent: T.Object3D, strokes: Stroke[], starts: number[], material: T.Material, { half = 0.06, z = 0, round = 0, step = 0.02, put }: { half?: number; z?: number; round?: number; step?: number; put?: (x: number, y: number, z: number) => T.Vector3 } = {}) {
   const meshes = strokes.map((s, i) => {
     const n = Math.max(2, Math.ceil(s.long / step)), pos: number[] = [], nor: number[] = [], ix: number[] = [], sides = round || 1
     for (let k = 0; k <= n; k++) {
       const p = s.at(k / n), w = s.way(k / n)
-      for (let e = 0; e <= sides; e++) { const a = round ? (e / sides) * Math.PI * 2 : e * Math.PI, c = Math.cos(a), h = round ? Math.sin(a) : 0; pos.push(p.x - w.y * half * c, p.y + w.x * half * c, z + half * h); nor.push(round ? -w.y * c : 0, round ? w.x * c : 0, round ? h : 1) }
+      for (let e = 0; e <= sides; e++) { const a = round ? (e / sides) * Math.PI * 2 : e * Math.PI, c = Math.cos(a), h = round ? Math.sin(a) : 0; const v: [number, number, number] = [p.x - w.y * half * c, p.y + w.x * half * c, z + half * h]; pos.push(...(put ? put(...v).toArray() : v)); nor.push(...(put && !round ? [0, 1, 0] : [round ? -w.y * c : 0, round ? w.x * c : 0, round ? h : 1])) }
       if (k < n) for (let e = 0; e < sides; e++) { const q = k * (sides + 1) + e; ix.push(q, q + 1, q + sides + 1, q + 1, q + sides + 2, q + sides + 1) }
     }
     const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('normal', new T.Float32BufferAttribute(nor, 3)).setIndex(ix), m = new T.Mesh(g, material)
     m.userData.keep = m.userData.ghost = true; m.frustumCulled = false; parent.add(m)
     // Round ends, or a letter looks sawn off.
-    const caps = [0, 1].map((k) => { const p = s.at(k), c = new T.Mesh(round ? new T.SphereGeometry(half, 10, 8) : new T.CircleGeometry(half, 14), material); c.position.set(p.x, p.y, z); c.userData.keep = c.userData.ghost = true; parent.add(c); return c })
+    const caps = [0, 1].map((k) => { const p = s.at(k), c = new T.Mesh(round ? new T.SphereGeometry(half, 10, 8) : new T.CircleGeometry(half, 14), material); if (put) { c.position.copy(put(p.x, p.y, z)); const u = put(p.x + 1, p.y, z).setY(c.position.y); c.scale.setScalar(u.distanceTo(c.position)); c.rotation.x = -Math.PI / 2 } else c.position.set(p.x, p.y, z); c.userData.keep = c.userData.ghost = true; parent.add(c); return c })
     return { m, caps, n, per: sides * 6, from: starts[i], long: s.long }
   })
   return { shown(d: number) { for (const { m, caps, n, per, from, long } of meshes) { const k = part(d, from, from + long); m.visible = k > 0; m.geometry.setDrawRange(0, Math.round(k * n) * per); caps[0].visible = k > 0; caps[1].visible = k >= 1 } } }
