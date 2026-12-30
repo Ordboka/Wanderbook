@@ -77,7 +77,7 @@ The king, [Gustav Vasa](vasa), had begun the castle in 1545 as a fortress agains
 
 The planning can take two years. Every plant has its place on a drawing, and those that stand together should be the same size. The gardeners wear special gloves, and use pieces of polystyrene to hold the worst ones.
 
-The picture is usually a birthday present to somebody in town: the fire brigade, the gasworks, the symphony orchestra, the football referees. In 2026 the cacti turned 100, and finally got one about themselves.`,
+The picture is usually a birthday present to somebody in town: the fire brigade, the gasworks, the symphony orchestra, the football referees. When the cacti turned 100, they finally got one about themselves.`,
       source: 'https://norrkoping.se/nyheter/nyheter/2026-04-10-100-arsjubileum---sa-skapas-norrkopings-kaktusplantering',
     },
   },

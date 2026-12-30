@@ -11,10 +11,10 @@ export default defineLocation({
       icon: '📺',
       difficulty: 'easy',
       clue: 'Far up the big river in the north-west, somebody has put cameras in the trees and a sofa in the forest.',
-      fact: 'Every spring the elk (moose, to Americans) swim across this river to their summer pastures. Swedish television shows it live, day and night, for about three weeks. Mostly nothing happens. In 2024 there were nine million viewers.',
+      fact: 'Every spring the elk (moose, to Americans) swim across this river to their summer pastures. Swedish television shows it live, day and night, for about three weeks. Mostly nothing happens. Millions of people watch.',
       more: `It is called “Den stora älgvandringen”, the great elk walk, and it is [slow TV](slowtv) at its slowest. Nobody comments. There is forest, there is the river Ångermanälven with ice drifting by, and there are cameras that nobody stands behind. Then something brown comes out between the trees, and a large part of the country puts down its coffee.
 
-In 2025 it went on for 478 hours, and 70 elk swam across. They had started walking early because the spring was warm, so the programme had to start a week early too.`,
+One spring it went on for 478 hours, and 70 elk swam across. The elk decide when it begins. If the spring is warm and they start walking early, the programme has to start early too.`,
       source: 'https://www.cp24.com/news/world/2025/05/04/24-hour-live-coverage-of-swedens-epic-moose-migration-ends-after-20-days/',
     },
     herring: {
@@ -73,7 +73,7 @@ Sundsvall was a sawmill town, so there was money, and it shows. The new houses l
     slowtv: {
       name: 'Slow TV',
       when: 'Since 2009',
-      text: 'Television that shows something ordinary from beginning to end, without cutting. It began in Norway with a train journey of seven hours. The elk have their own fans: one of them, asked by a reporter about the 20 days and nights of 2025, said: “Sleep? Forget it. I don’t sleep.”',
+      text: 'Television that shows something ordinary from beginning to end, without cutting. It began in Norway with a train journey of seven hours. The elk have their own fans: one of them, asked by a reporter about 20 days and nights of it, said: “Sleep? Forget it. I don’t sleep.”',
       source: 'https://abcnews.go.com/International/wireStory/great-moose-migration-inspires-mega-fans-follow-swedish-120814551',
     },
   },

@@ -12,7 +12,7 @@ export default defineLocation({
       difficulty: 'easy',
       clue: 'Off Skellefteå the sea has frozen, but somebody has sawn a swimming pool out of it. Listen for a verse.',
       fact: 'Every winter, swimmers from all over the world come to a pool sawn out of the frozen sea. Before the races there is a poetry contest, held in the water. You have thirty seconds. The first ten go on learning to breathe again.',
-      more: `The water is about zero degrees, the pool is 25 metres long, and most people keep a woolly hat on. In 2025 the air was at minus twenty and the pool would not stay open, so they swam between lumps of ice.
+      more: `The water is about zero degrees, the pool is 25 metres long, and most people keep a woolly hat on. One year the air was at minus twenty and the pool would not stay open, so they swam between lumps of ice.
 
 One winner of the poetry came from Liverpool. His poem was about good food, good friends and somebody to help you up when you slip. There is also a contest for music in the hole. One man brought a pipe, and kept it dry in his felt hat.
 
@@ -77,7 +77,7 @@ The town still calls itself Björkarnas stad, the City of Birches. Its ice hocke
 
 Tärnaby has two small slopes with simple lifts. One is called Ingemarbacken, after him, and the other Anjabacken, after Anja Pärson, who also grew up here and won seven world titles. The children go skiing in the school breaks. In 2007 somebody did the sum: people from this one village had won 124 World Cup races, and all the rest of Sweden 54.
 
-He has not learned to sit still. In 2026, a month before he turned 70, he set a Swedish record for his age in the pole vault.`,
+He has not learned to sit still. A month before he turned 70 he set a Swedish record for his age in the pole vault.`,
       source: 'https://www.thelocal.com/20070227/6537',
     },
   },

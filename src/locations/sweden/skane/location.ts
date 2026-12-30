@@ -11,7 +11,7 @@ export default defineLocation({
       icon: '🪺',
       difficulty: 'easy',
       clue: 'By the lake in the middle of the county, somebody very tall has moved in on a roof.',
-      fact: 'Storks nested on the farms of Skåne for centuries. Then nine tenths of the wetlands were drained to grow crops, the frogs went, and in the 1950s so did the last stork. People have been bringing them back ever since. Now 54 pairs breed here.',
+      fact: 'Storks nested on the farms of Skåne for centuries. Then nine tenths of the wetlands were drained to grow crops, the frogs went, and in the 1950s so did the last stork. People have been bringing them back ever since. Now they nest here again.',
       more: `Volunteers raise storks in large pens and let the young ones go together, in summer. In a crowd they dare to fly to Africa. On their own they tend to stay, and a Swedish winter is no place for a bird that lives on frogs.
 
 Those that make it stay away for about three years. Then many find the way back to Skåne to build a nest of their own. A platform on a pole, or on a roof, helps them decide. All the storks that breed in Sweden breed in this county.`,
@@ -27,6 +27,19 @@ Those that make it stay away for about three years. Then many find the way back 
 
 By the fountain in front of the university lies a small plaque. It marks “the meridian of the academic quarter”, the line on the map where it really is a quarter of an hour later. A society of student actors put it there in 1996. It is about 500 kilometres off.`,
       source: 'https://www.lusem.lu.se/article/academic-quarter-yes-no-sometimes',
+    },
+    finn: {
+      name: 'The giant under the cathedral',
+      icon: '🧌',
+      difficulty: 'medium',
+      clue: 'South of Lund you can look in under a church. Somebody very large is holding on to a pillar down there.',
+      fact: 'In the crypt of Lund Cathedral a man of stone has his arms around a pillar. He is Finn, they say, the giant who built the church. When the monk Lars found out his name, he lost his pay, tried to shake the whole cathedral down, and turned to stone.',
+      more: `The price was high: Lars had to get him the sun and the moon to play with for his children, or else give him his own eyes. The only way out was to guess the giant’s name. Lars tried Gunnar, Philip and Magnus. Then he heard a mother singing to her child on a hill, and she sang that father Finn would soon be home.
+
+At another pillar in the crypt is his wife with the child. The story was first written down in 1654. Scholars think that the man may really be Samson from the Bible, who also had a bad day with some pillars.
+
+You may have met him before. The stave church at Heddal in Norway was built by a Finn as well, and Trondheim tells nearly the same story about its cathedral. He seems to have been busy, and never once got paid.`,
+      source: 'https://kulturportallund.se/en/the-legend-of-finn-the-giant/',
     },
     spettekaka: {
       name: 'A cake that needs a saw',

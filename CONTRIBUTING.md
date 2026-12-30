@@ -49,9 +49,9 @@ Every sight also does something when somebody reads about it. See `act` below.
 
 ### Coat of arms
 
-A place that is exactly one county or municipality can have `arms.webp` in its folder: 160 pixels high, with a thin white edge so that a blue shield shows on the blue sign. It then appears on the map's sign and next to the title. The ones here come from Wikimedia Commons (public domain, Senja CC0). Regions, neighbourhoods and pages about two towns have none.
+A place that is exactly one county or municipality can have `arms.webp` in its folder: 160 pixels high, with a thin white edge so that a blue shield shows on the blue sign. It then appears on the map's sign and next to the title. The ones here come from Wikimedia Commons (Norway: public domain, Senja CC0; Sweden: CC BY-SA, credited in the README, so a new one is credited there too). Regions, neighbourhoods and pages about two towns have none.
 
-Official arms are protected by law (straffeloven § 165 b). Anyone may use them for plain information, [says Store norske leksikon](https://snl.no/kommunev%C3%A5pen), as long as it is quite clear that the municipality is not behind it. So use them only to mark the place itself, never as the site's logo or on something for sale, and keep the note at the bottom of the Wanderbook.
+Official arms are protected by law (straffeloven § 165 b). Anyone may use them for plain information, [says Store norske leksikon](https://snl.no/kommunev%C3%A5pen), as long as it is quite clear that the municipality is not behind it. In Sweden [lag (1970:498)](https://lagen.nu/1970:498) forbids registered arms as a mark for goods and services in business. So use them only to mark the place itself, never as the site's logo or on something for sale, and keep the note at the bottom of the Wanderbook.
 
 ## scene.ts
 

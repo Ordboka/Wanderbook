@@ -17,6 +17,17 @@ export default defineLocation({
 She stands in bronze outside the Stadshotellet. She also has a bus and a sports hall named after her, which is more than most innkeepers get.`,
       source: 'https://sv.wikipedia.org/wiki/Sola_i_Karlstad',
     },
+    seal: {
+      name: 'The seal that stayed at home',
+      icon: '🕯️',
+      difficulty: 'medium',
+      clue: 'Outside Karlstad, eight men in black sit at a long table. One of them keeps patting his pockets.',
+      fact: 'In 1905 Sweden and Norway met in Karlstad to end their union, with soldiers ready on both sides. They agreed. But Norway’s prime minister, Christian Michelsen, had left his seal at home. So he used that of a mayor of Karlstad who had just died: Carl Moberg. C.M.',
+      more: `They had shared a king since 1814. In June 1905 the Norwegian parliament declared the union over, and Sweden wanted it done properly. Four men from each side met in the lodge of the Freemasons from the end of August. The hardest question was the Norwegian forts along the border, and at one point they went home for a week.
+
+On 23 September they had a deal. Most of the forts had to go, the Sami kept their right to take reindeer across the border, and future quarrels would go to the court in The Hague. Sweden recognised Norway as a country of its own, and nobody had fired a shot.`,
+      source: 'https://sv.wikipedia.org/wiki/Karlstadskonventionen',
+    },
     elk: {
       name: 'Three years for one elk',
       icon: '🫎',

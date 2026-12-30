@@ -21,7 +21,7 @@ export default defineScene(place, {
     const lines = dress(kit, root, land, { tint: october, lake: ['#2f6a8c', '#9cc3cf'], river: ['#2b6f93', '#8fcbd6'], abroad: [['NORGE', 60.42, 11.9, 0.9, 68]] })
     locate(land.locate); beyond(land)
     // The camera looks in from the south, so nothing tall grows there.
-    for (const [k, r] of [['marbacka', 0.6], ['crest', 0.6], ['elk', 0.6], ['cars', 0.6]] as const) { const s = land.spot(k); for (const x of [-0.6, 0, 0.6]) land.keep(s.x + x, s.z + s.r + r * 0.6, r) }
+    for (const [k, r] of [['marbacka', 0.6], ['crest', 0.6], ['seal', 0.6], ['elk', 0.6], ['cars', 0.6]] as const) { const s = land.spot(k); for (const x of [-0.6, 0, 0.6]) land.keep(s.x + x, s.z + s.r + r * 0.6, r) }
     for (const w of land.way('klaralven').pts) if (w.z > -13 && w.z < -5) for (const o of [-0.35, 0, 0.35]) land.keep(w.x + o, w.z + 0.5, 0.24) // the raft goes this way
 
     // ---------- churches, works, and piles of timber, before the forest takes the ground ----------

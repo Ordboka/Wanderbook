@@ -59,8 +59,8 @@ At Easter, Swedish children still dress up as witches and go from door to door f
       icon: '🌡️',
       difficulty: 'easy',
       clue: 'There is a roundabout in the forest where you never have to ask how warm it is.',
-      fact: 'Målilla has 1,400 people and a thermometer 15 metres high. On 29 June 1947 it was 38 °C here, which is still a Swedish record. It has also been −33.8. Soon after the thermometer was put up in 2000, somebody drove into it and it needed a new bulb.',
-      more: `Målilla shares the record with Ultuna near Uppsala, which had 38 °C in 1933. Nowhere in Sweden has been warmer since, although Målilla itself came close in July 2022, with 37.2.
+      fact: 'Målilla has 1,400 people and a thermometer 15 metres high. On 29 June 1947 it was 38 °C here, a Swedish record that has stood for generations. It has also been −33.8. Soon after the thermometer was put up in 2000, somebody drove into it and it needed a new bulb.',
+      more: `Målilla shares the record with Ultuna near Uppsala, which had 38 °C in 1933. In July 2022 Målilla nearly broke it again, with 37.2.
 
 It is the cold nights that go with the hot days that make the place special, and it is known as the temperature capital of Sweden.`,
       source: 'https://en.wikipedia.org/wiki/M%C3%A5lilla',
