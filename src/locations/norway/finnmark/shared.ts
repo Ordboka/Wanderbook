@@ -20,7 +20,7 @@ export function aurora(kit: Kit, root: T.Object3D, every: (f: (t: number) => voi
 }
 
 /** The mountain birch: small, golden in autumn, and bent by the wind. */
-export const birch = (kit: Kit, colors = ['#93a845', '#a9b34b', '#7f9d47']) => (p: T.Object3D, x: number, z: number, h: number, y: number) => { const g = kit.group(p, x, y, z), c = colors[Math.floor(dice(x, z) * colors.length)]; g.scale.setScalar(h); g.rotation.set(0, x * 7, 0.18); kit.disk(g, '#e8e3d8', 0.03, 0.42, 0, 0, 0, 0.022, 5); kit.ball(g, c, 0.17, 0.02, 0.5, 0, 0.14); kit.ball(g, c, 0.11, -0.12, 0.4, 0.05, 0.09) }
+export const birch = (kit: Kit, colors = ['#93a845', '#a9b34b', '#7f9d47']) => (p: T.Object3D, x: number, z: number, h: number, y: number) => { const g = kit.is('tree', kit.group(p, x, y, z)), c = colors[Math.floor(dice(x, z) * colors.length)]; g.scale.setScalar(h); g.rotation.set(0, x * 7, 0.18); kit.disk(g, '#e8e3d8', 0.03, 0.42, 0, 0, 0, 0.022, 5); kit.ball(g, c, 0.17, 0.02, 0.5, 0, 0.14); kit.ball(g, c, 0.11, -0.12, 0.4, 0.05, 0.09) }
 /** The pine, about as far north as it gets. */
 export const pine = (kit: Kit) => (p: T.Object3D, x: number, z: number, h: number, y: number) => { const g = kit.group(p, x, y, z); g.scale.setScalar(h); kit.disk(g, '#9a6242', 0.045, 0.5, 0, 0, 0, 0.035, 6); kit.ball(g, '#3f7350', 0.2, 0, 0.58, 0, 0.17); kit.ball(g, '#4a8058', 0.14, 0.05, 0.76, 0.03, 0.13) }
 /** A Sámi tent, for a herder on the way. */

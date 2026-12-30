@@ -74,6 +74,8 @@ export function makeKit() {
     p.add(m)
     return m
   }
+  /** Says what something is, so that it can answer a tap (see tapped.ts). */
+  const is = <O extends Parent>(what: string, o: O) => { o.userData.is = what; return o }
   /** Something that moves. Still parts inside it are merged; the group itself keeps its own transform. */
   function live(p: Parent, x = 0, y = 0, z = 0) {
     const g = group(p, x, y, z)
@@ -123,7 +125,7 @@ export function makeKit() {
     // Anything past the rim of the island is pulled back to it.
     if (rim < Infinity) pts = pts.map((v) => (v.length() > rim ? v.setLength(rim) : v))
     const g = new T.ExtrudeGeometry(new T.Shape(pts), { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2)
-    return mesh(p, g, c, 0, y, 0)
+    return is('ground', mesh(p, g, c, 0, y, 0))
   }
   /** A ribbon along the ground: roads, rivers, tracks. */
   function path(p: Parent, c: Paint, points: P2[], width: number, { y = 0.03, closed = false } = {}) {
@@ -139,7 +141,7 @@ export function makeKit() {
     g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3))
     g.setIndex(ix)
     const m = mesh(p, g, c)
-    m.userData.way = { curve, width }
+    is('ground', m).userData.way = { curve, width }
     return Object.assign(m, { curve })
   }
 
@@ -152,7 +154,7 @@ export function makeKit() {
       land.inside = (u, v, rim = 0) => Math.hypot(((u - x) * Math.cos(turn) - (v - z) * Math.sin(turn)) / squeeze, (u - x) * Math.sin(turn) + (v - z) * Math.cos(turn)) < r - rim
     }
     if (squeeze !== 1 || x || z) { p = group(p, x, 0, z); p.scale.x = squeeze; p.rotation.y = turn }
-    disk(p, top, r, 0.16, 0, -0.16, 0, r, 72)
+    is('ground', disk(p, top, r, 0.16, 0, -0.16, 0, r, 72))
     const rings: [number, number, string][] = [[1, -0.16, soil], [0.985, -0.75, soil], [0.93, -0.8, rock], [0.8, -1.9, rock], [0.55, -3.1, rock], [0.27, -4.2, rock], [0.02, -4.9, rock]]
     const pos: number[] = [], col: number[] = [], seg = 44, c = new T.Color(), deep = Math.max(1, r / 14)
     const at = (i: number, j: number) => {
@@ -274,7 +276,7 @@ export function makeKit() {
   // ---------- props ----------
 
   function spruce(p: Parent, x: number, z: number, h = 1, y = 0, { snow = false, color = '#2f6b4a' } = {}) {
-    const g = group(p, x, y, z)
+    const g = is('tree', group(p, x, y, z))
     g.scale.setScalar(h)
     g.rotation.y = dice(x, z) * TAU
     disk(g, '#6b4a35', 0.05, 0.2, 0, 0, 0, 0.05, 6)
@@ -285,7 +287,7 @@ export function makeKit() {
     return g
   }
   function tree(p: Parent, x: number, z: number, h = 1, y = 0, color = '#6fa653') {
-    const g = group(p, x, y, z)
+    const g = is('tree', group(p, x, y, z))
     g.scale.setScalar(h)
     g.rotation.y = dice(x, z) * TAU
     disk(g, '#7a5a42', 0.055, 0.45, 0, 0, 0, 0.04, 6)
@@ -304,7 +306,7 @@ export function makeKit() {
 
   /** A little person, 0.5 tall. Turn the parts to make them act. Faces +z. */
   function person(p: Parent, x: number, y: number, z: number, { coat = '#d8573c', trousers = '#3a4660', skin = '#f0c09a', hair = '#6d4630', hat, size = 1, turn = 0 }: PersonLook = {}) {
-    const g = live(p, x, y, z)
+    const g = is('person', live(p, x, y, z))
     g.scale.setScalar(size)
     g.rotation.y = turn
     const leg = (s: number) => { const l = live(g, s * 0.045, 0.17, 0); box(l, trousers, 0.065, 0.17, 0.075, 0, -0.17, 0); box(l, '#2b2430', 0.07, 0.035, 0.11, 0, -0.17, 0.015); return l }
@@ -326,7 +328,7 @@ export function makeKit() {
   }
   /** A wooden house with a pitched roof. The gable faces +z. */
   function house(p: Parent, color: string, x: number, z: number, { w = 0.8, d = 1, h = 0.8, roof = '#5a4a4a', pitch = 0.55, turn = 0, y = 0, trim = '#fff8ec', floors = 1, chimney = true, door = true }: HouseLook = {}) {
-    const g = group(p, x, y, z), a = w / 2, up = w * pitch
+    const g = is('house', group(p, x, y, z)), a = w / 2, up = w * pitch
     g.rotation.y = turn
     cut(g, color, [[-a, 0], [a, 0], [a, h], [0, h + up], [-a, h]], d)
     const slope = Math.atan2(up, a), len = Math.hypot(up, a) + 0.09
@@ -349,7 +351,7 @@ export function makeKit() {
   }
   /** A city block with rows of windows and a flat, tidy roof. */
   function block(p: Parent, color: string, w: number, h: number, d: number, x: number, z: number, { roof = ['#6a5a58', '#8a5648', '#75808a', '#a3654c'][Math.floor(dice(x, z) * 4)], turn = 0, y = 0, floors = Math.max(1, Math.round(h / 0.42)), trim = '#fff4e2', lit: share = 0.6, bays = 0 }: BlockLook = {}) {
-    const g = group(p, x, y, z)
+    const g = is('house', group(p, x, y, z))
     g.rotation.y = turn
     box(g, color, w, h, d)
     box(g, trim, w + 0.07, 0.05, d + 0.07, 0, h - 0.03, 0)
@@ -387,7 +389,7 @@ export function makeKit() {
   }
   /** Points along +x. */
   function boat(p: Parent, x: number, z: number, { color = '#d9e6ea', len = 1, y = 0, cabin = '#ffffff', turn = 0 } = {}) {
-    const g = live(p, x, y, z), a = len / 2, b = len * 0.17
+    const g = is('boat', live(p, x, y, z)), a = len / 2, b = len * 0.17
     g.rotation.y = turn
     const hull = new T.Shape([[-a, -b], [a * 0.35, -b], [a, 0], [a * 0.35, b], [-a, b]].map(([u, v]) => new T.Vector2(u, v)))
     const m = mesh(g, new T.ExtrudeGeometry(hull, { depth: len * 0.16, bevelEnabled: false }).rotateX(-Math.PI / 2), color, 0, -len * 0.05, 0)
@@ -397,7 +399,7 @@ export function makeKit() {
   }
   /** Drives along +x. */
   function car(p: Parent, color: string, x = 0, y = 0, z = 0) {
-    const g = live(p, x, y, z)
+    const g = is('car', live(p, x, y, z))
     box(g, color, 0.46, 0.11, 0.22, 0, 0.05, 0)
     box(g, '#33405a', 0.25, 0.1, 0.19, -0.02, 0.15, 0)
     box(g, color, 0.23, 0.02, 0.2, -0.02, 0.24, 0)
@@ -407,7 +409,7 @@ export function makeKit() {
   }
   /** Flap it with flap(t). Faces +x. */
   function gull(p: Parent, x = 0, y = 0, z = 0, size = 1, color = '#ffffff') {
-    const g = live(p, x, y, z)
+    const g = is('bird', live(p, x, y, z))
     g.scale.setScalar(size)
     ball(g, color, 0.13, 0, 0, 0, 0.055, 0.055)
     ball(g, color, 0.045, 0.14, 0.035, 0)
@@ -416,7 +418,7 @@ export function makeKit() {
     return Object.assign(g, { flap(t: number) { wings.forEach((w, i) => (w.rotation.x = (i ? -1 : 1) * Math.sin(t) * 0.55)) } })
   }
   function cloud(p: Parent, x: number, y: number, z: number, size = 1, color = '#ffffff') {
-    const g = live(p, x, y, z)
+    const g = is('cloud', live(p, x, y, z))
     g.scale.setScalar(size)
     for (const [u, v, r] of [[0, 0, 0.5], [0.5, -0.08, 0.36], [-0.52, -0.06, 0.38], [0.2, 0.22, 0.36], [-0.24, 0.2, 0.33]]) ball(g, color, r, u, v, 0, r * 0.72, r * 0.8)
     return g
@@ -425,7 +427,7 @@ export function makeKit() {
   return {
     /** How far the island stretches, for the stage. */
     land,
-    paint, glow, lit, glass, window, windowOff, water, mesh, group, live, box, ball, cone, disk, ring, rod, tube, lathe, cut, area, path, island, hill, sign, halo,
+    is, paint, glow, lit, glass, window, windowOff, water, mesh, group, live, box, ball, cone, disk, ring, rod, tube, lathe, cut, area, path, island, hill, sign, halo,
     spruce, tree, forest, person, house, block, lamp, flag, boat, car, gull, cloud, colored,
     /** The stage calls this; scenes never need to. */
     setNight(k: number) {

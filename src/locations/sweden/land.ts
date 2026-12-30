@@ -296,7 +296,7 @@ function ribbon(kit: Kit, p: T.Object3D, { floor, own, near, height }: Land, col
   for (const mine of [true, false]) {
     const pos: number[] = [], ix: number[] = []; pts.forEach((_, i) => { for (const s of [-1, 1]) { const [x, z] = side(i, (s * wide) / 2); pos.push(x, ys[i], z) } if (i < n && ours[i] === mine) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) } })
     if (!ix.length) continue
-    const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setIndex(ix); g.computeVertexNormals(); kit.mesh(p, g, colors[mine ? 0 : 1])
+    const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setIndex(ix); g.computeVertexNormals(); kit.is('ground', kit.mesh(p, g, colors[mine ? 0 : 1]))
   }
   return { ys }
 }

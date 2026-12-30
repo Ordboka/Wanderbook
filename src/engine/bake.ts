@@ -12,17 +12,19 @@ export function bake(parent: T.Object3D) {
   parent.updateMatrixWorld(true)
   const home = parent.matrixWorld.clone().invert()
   const groups = new Map<T.Material, T.Mesh[]>()
-  const live: T.Object3D[] = []
-  const visit = (o: T.Object3D) => {
+  const live: T.Object3D[] = [], kinds = new Map<T.Mesh, string>()
+  const visit = (o: T.Object3D, is = '') => {
     if (o.userData.live) return void live.push(o)
+    is = o.userData.is ?? is
     if (o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && !o.userData.keep) {
       const m = o.material as T.Material, target = isPlain(m) ? paint : m
       if (!groups.has(target)) groups.set(target, [])
       groups.get(target)!.push(o)
+      kinds.set(o, is || (o.geometry.attributes.color ? 'ground' : walls(o) ? 'walls' : ''))
     }
-    o.children.forEach(visit)
+    o.children.forEach((c) => visit(c, is))
   }
-  parent.children.forEach(visit)
+  parent.children.forEach((c) => visit(c))
 
   const v = new T.Vector3(), n = new T.Matrix3(), at = new T.Matrix4()
   const merged: T.Mesh[] = []
@@ -32,6 +34,8 @@ export function bake(parent: T.Object3D) {
     for (const { geometry: g } of list) { count += g.attributes.position.count; length += g.index?.count ?? g.attributes.position.count }
     const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), index = new Uint32Array(length)
     const col = material === paint ? new Float32Array(count * 3) : null, uvs = uv ? new Float32Array(count * 2) : null
+    /** What is what in the melted mesh, for whoever taps it: up to which corner, and the name. */
+    const what: [end: number, is: string][] = []
     let p = 0, k = 0
     for (const o of list) {
       const g = o.geometry, a = g.attributes.position, b = g.attributes.normal, own = g.attributes.color, c = (o.material as T.MeshStandardMaterial).color
@@ -50,6 +54,8 @@ export function bake(parent: T.Object3D) {
         index[k++] = p + (g.index ? g.index.getX(s) : s)
       }
       p += a.count
+      const is = kinds.get(o)!, last = what.at(-1)
+      if (last?.[1] === is) last[0] = k; else what.push([k, is])
     }
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.BufferAttribute(pos, 3))
@@ -57,6 +63,7 @@ export function bake(parent: T.Object3D) {
     if (col) g.setAttribute('color', new T.BufferAttribute(col, 3))
     if (uvs) g.setAttribute('uv', new T.BufferAttribute(uvs, 2))
     g.setIndex(new T.BufferAttribute(index, 1))
+    g.userData.what = what
     const m = new T.Mesh(g, material)
     m.castShadow = m.receiveShadow = !(material instanceof T.MeshBasicMaterial) && !material.transparent
     merged.push(m)
@@ -67,5 +74,13 @@ export function bake(parent: T.Object3D) {
   live.forEach(bake)
   scale.copy(waiting)
 }
+/** A box as big as a house is most likely a part of one. */
+function walls({ geometry: g, matrixWorld }: T.Mesh) {
+  if (g.type !== 'BoxGeometry' && g.type !== 'ExtrudeGeometry') return false
+  if (!g.boundingBox) g.computeBoundingBox()
+  const { x, y, z } = box.copy(g.boundingBox!).applyMatrix4(matrixWorld).getSize(size)
+  return Math.min(x, y, z) > 0.2
+}
+const box = new T.Box3(), size = new T.Vector3()
 const empty = new T.BufferGeometry()
 empty.setAttribute('position', new T.Float32BufferAttribute([], 3))

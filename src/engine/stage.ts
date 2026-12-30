@@ -2,12 +2,14 @@
 import * as T from 'three'
 import { countryName, ownName } from '@/core/language'
 import type { SceneDef } from '@/core/types'
+import { Answers } from './answers'
 import { arrange, offset, type Box } from './labels'
 import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
 import type { Finale, Light } from './party'
 import { sound } from './sound'
+import { tapped, type Tapped } from './tapped'
 import { clearest, parts, type Angle, type Plan } from './view'
 import { walkAt, wholeTurns, type Running, type Show, type World } from './world'
 
@@ -52,6 +54,7 @@ export class Stage {
   private back: T.ShaderMaterial
   private stars: T.Points<T.BufferGeometry, T.PointsMaterial>
   private clouds = new T.Group()
+  private answers = new Answers()
   private sky = { day: DAY.sky, night: NIGHT.sky }
   private last = 0
   /** Pixels on the left behind a panel. `margin` is where it is heading, `shift` is where it is. */
@@ -118,7 +121,7 @@ export class Stage {
     const dots: number[] = []
     for (let i = 0; i < 900; i++) { const y = dice(i, 1) * 2 - 1, a = dice(i, 2) * TAU, r = Math.sqrt(1 - y * y); dots.push(Math.cos(a) * r * 120, y * 120, Math.sin(a) * r * 120) }
     this.stars = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(dots, 3)), new T.PointsMaterial({ color: '#fff3d4', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false }))
-    this.scene.add(this.stars, this.clouds)
+    this.scene.add(this.stars, this.clouds, this.answers.root)
     const puff = new T.IcosahedronGeometry(1, 2), white = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1 })
     for (let i = 0; i < 11; i++) {
       const g = new T.Group(), a = (i / 11) * TAU, r = 19 + 9 * dice(i, 5)
@@ -140,6 +143,7 @@ export class Stage {
     this.clouds.visible = !globe // they float below an island. Here there is no below.
     this.north = north
     this.endParty()
+    this.answers.clear()
     if (this.world) { this.scene.remove(this.world.root); this.world.dispose() }
     this.world = world
     this.visit = this.dive = null
@@ -567,15 +571,16 @@ export class Stage {
     this.ray.setFromCamera(new T.Vector2(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2), this.camera)
   }
 
-  /** What is under the finger? Fingers are fat, so look around it too, unless `exact`. */
-  hit(x: number, y: number, exact = false): { door?: string; secret?: string; sight?: string; next?: string; country?: string } | null {
+  /** What is under the finger? Fingers are fat, so look around it too, unless `exact`. `seen` gets all that the finger met, the middle first. */
+  hit(x: number, y: number, exact = false, seen?: (T.Intersection | undefined)[]): { door?: string; secret?: string; sight?: string; next?: string; country?: string } | null {
     if (!this.world) return null
     const points: [number, number][] = [[0, 0]]
     if (!exact) for (const r of [8, 16]) for (let i = 0; i < 8; i++) points.push([Math.cos((i * TAU) / 8) * r, Math.sin((i * TAU) / 8) * r])
     let sight: string | undefined, next: string | undefined, country: string | undefined
     for (const [u, v] of points) {
       this.point(x + u, y + v)
-      const first = this.ray.intersectObject(this.world.root, true).find((h) => shown(h.object) && !(h.object instanceof T.Sprite) && h.object !== this.world!.sparks.mesh && !h.object.userData.ghost)
+      const met = this.ray.intersectObject(this.world.root, true).filter((h) => shown(h.object) && !(h.object instanceof T.Sprite) && h.object !== this.world!.sparks.mesh && !h.object.userData.ghost), first = met.at(0)
+      seen?.push(met.find((h) => !airy(h.object as T.Mesh)))
       for (let o = first?.object ?? null; o; o = o.parent) {
         if (o.userData.secret || o.userData.door) return o.userData
         if (u === 0 && v === 0) sight ??= o.userData.sight
@@ -589,12 +594,28 @@ export class Stage {
   }
   private tap(x: number, y: number, finger = false) {
     if (this.partyOver) return
-    const o = this.hit(x, y)
-    if (!o || this.dive) return
+    const seen: (T.Intersection | undefined)[] = [], o = this.hit(x, y, false, seen)
+    if (this.dive) return
+    if (!o || o.country && !o.next) this.answer(x, y, seen)
+    if (!o) return
     if (o.door ?? o.next) return this.on.door((o.door ?? o.next)!)
     if (o.secret) return this.play(o.secret)
     if (o.sight) return this.study(o.sight)
     if (finger && o.country) this.tell(countryName(o.country), x, y, 2.5)
+  }
+  /** Nothing to find here, but something happens all the same. */
+  private answer(x: number, y: number, seen: (T.Intersection | undefined)[]) {
+    const world = this.world!, { scenery } = parts(world)
+    this.point(x, y)
+    const { ray } = this.ray
+    // Somebody close to the finger was probably meant, rather than the grass between them.
+    const all = seen.map((h) => h && tapped(world, h, !!this.globe)), found: Tapped | undefined = all.find((f) => f?.who) ?? all[0]
+    const cloud = !found && this.clouds.visible ? this.ray.intersectObject(this.clouds, true)[0] : undefined
+    const at = cloud?.point ?? ray.at(this.dark ? 150 : this.eye.dist * 0.9, new T.Vector3())
+    this.answers.give(found ?? { what: cloud ? 'cloud' : 'sky', at, normal: UP, color: tone.clone(), who: cloud?.object.parent ?? undefined }, {
+      sound, sparks: this.globe ? undefined : world.sparks, dark: this.night > 0.5, calm: calm.matches, camera: this.camera, round: !!this.globe,
+      top: (u, w) => FAR - scenery.reach(new T.Ray(new T.Vector3(u, FAR, w), DOWN), 0, 2 * FAR),
+    })
   }
   private look(spot: (v: T.Vector3) => void, closer: number, on: () => boolean, plan?: Plan) {
     if (closer < 1) closer *= this.nearer
@@ -637,7 +658,10 @@ export class Stage {
     clock.night.value = k
     this.light(k, dt, party?.light)
     if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt) }
+    this.answers.update(dt)
+    this.answers.lift()
     this.renderer.render(this.scene, this.camera)
+    this.answers.land()
     if (world) this.place()
   }
 
@@ -769,6 +793,8 @@ function eyeAt({ yaw, pitch, dist, target }: View, into: T.Vector3) {
 const wobble = (e: PointerEvent) => (e.pointerType === 'mouse' ? WOBBLE.mouse : WOBBLE.touch)
 /** To the nearest pixel of the screen. In between two, signs get blurry and their symbols slide off centre. */
 const whole = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio
-const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()
+/** Northern lights and beams: what you see is behind them. */
+const airy = ({ material: m }: T.Mesh) => m instanceof T.ShaderMaterial || (m instanceof T.Material && m.transparent && (m.blending === T.AdditiveBlending || m.opacity < 0.05))
+const UP = new T.Vector3(0, 1, 0), DOWN = new T.Vector3(0, -1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()
 const centre = (o: T.Object3D) => { bounds.setFromObject(o); return bounds.isEmpty() ? new T.Vector3().setFromMatrixPosition(o.matrixWorld) : bounds.getCenter(new T.Vector3()) }
 const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))

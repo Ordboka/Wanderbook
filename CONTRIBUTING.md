@@ -158,6 +158,10 @@ As much as the place deserves. A village can have a small island, two sights and
 
 Finds are saved by place and id. If you split a place or move a secret, list the old addresses in the new place's `was: ['norway/alesund#jazz']`, and people keep what they found. When a whole folder moves, `was: ['norway/bergen']` is enough for everything in it. Old links go on working too.
 
+### Every tap answers
+
+Where nothing is hidden a tap still does something small: water ripples, birds leave a tree, snow puffs, a car honks. It comes by itself, from what `kit` built and from the colour of the rest (`engine/tapped.ts` finds out what it is, `engine/answers.ts` answers). If your own model gets the wrong answer, say what it is: `kit.is('tree', group)`, or `house`, `person`, `bird`, `car`, `boat`, `train`. A new answer has to stay smaller and softer than a find: no card, no camera, over in about two seconds, and not counted.
+
 ### Pictures for the Wanderbook
 
 Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `npm run photos -- <place path>` takes the ones that are missing, and `npm run photos` lists what is missing everywhere. Until there is one, the page shows the icon.

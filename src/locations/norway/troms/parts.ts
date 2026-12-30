@@ -16,8 +16,8 @@ export function peak(kit: Kit, p: T.Object3D, x: number, z: number, r: number, h
 const crown = new T.IcosahedronGeometry(1, 0), stem = new T.CylinderGeometry(0.5, 1, 1, 4).translate(0, 0.5, 0)
 /** A birch of 26 triangles, so that there can be a wood of them. */
 export function birch(kit: Kit, p: T.Object3D, x: number, z: number, h: number, y: number, colors = ['#e8b23c', '#d9982c', '#c9b04a', '#e0c050']) {
-  const s = kit.mesh(p, stem, '#efe9dc', x, y, z); s.scale.set(h * 0.05, h * 0.5, h * 0.05)
-  const c = kit.mesh(p, crown, colors[Math.floor(dice(x, z) * colors.length)], x, y + h * 0.68, z); c.scale.set(h * 0.27, h * 0.38, h * 0.27); c.rotation.y = dice(z, x) * TAU
+  const s = kit.is('tree', kit.mesh(p, stem, '#efe9dc', x, y, z)); s.scale.set(h * 0.05, h * 0.5, h * 0.05)
+  const c = kit.is('tree', kit.mesh(p, crown, colors[Math.floor(dice(x, z) * colors.length)], x, y + h * 0.68, z)); c.scale.set(h * 0.27, h * 0.38, h * 0.27); c.rotation.y = dice(z, x) * TAU
 }
 
 /** Half a tube around the x axis, from ring to ring: [x, radius up, radius sideways, height of the middle]. `from` and `to` in half turns: 0 is +z, 0.5 is up, 1.5 is down. */

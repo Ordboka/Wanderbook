@@ -120,7 +120,7 @@ export type Bus = keyof typeof BUS
 
 /** A bus in the colours of the county. `y` is the bottom of the body; the wheels stand on 0. A long bus is two halves: `joint` -1 is the front one, 1 the one behind. */
 export function bus(kit: Kit, g: P, name: Bus | BusLivery, { len, h, w, y = 0.05, x = 0, joint = 0 }: Size & { joint?: -1 | 0 | 1 }) {
-  tag(g, typeof name === 'string' ? name : 'bus')
+  tag(kit.is('car', g), typeof name === 'string' ? name : 'bus')
   const c: BusLivery = typeof name === 'string' ? BUS[name] : name, a = len / 2, o = kit.group(g, x, y, 0), r = Math.min(h * 0.24, y + h * 0.16)
   kit.box(o, c.body, len, h, w)
   if (c.skirt) kit.box(o, c.skirt, len * 1.004, h * 0.14, w * 1.012, 0, 0, 0)
@@ -145,7 +145,7 @@ const FERRIES = {
 }
 /** A car ferry: the same at both ends, so it never has to turn. The bridge sits in the middle, over the cars. */
 export function carFerry(kit: Kit, g: P, name: keyof typeof FERRIES, len: number, y = 0) {
-  tag(g, name)
+  tag(kit.is('boat', g), name)
   const c = FERRIES[name], o = kit.group(g, 0, y, 0), white = '#f7f8f7'; o.scale.setScalar(len / 2)
   const hull = (k: number): [number, number][] => [[-1 * k, 0], [-0.8 * k, -0.27 * k], [0.8 * k, -0.27 * k], [1 * k, 0], [0.8 * k, 0.27 * k], [-0.8 * k, 0.27 * k]]
   kit.area(o, c.hull, hull(1), { y: -0.08, h: 0.17, soft: false }); kit.area(o, '#6d747b', hull(0.97), { y: 0.085, h: 0.015, soft: false })
@@ -160,7 +160,7 @@ export function carFerry(kit: Kit, g: P, name: keyof typeof FERRIES, len: number
 
 /** A white passenger boat with one dark band of windows, as in the Oslofjord. The bow points along +x. */
 export function fjordBoat(kit: Kit, g: P, len: number, { trim = '#dfe5e8', y = 0 } = {}) {
-  tag(g, 'fjordboat')
+  tag(kit.is('boat', g), 'fjordboat')
   const o = kit.group(g, 0, y, 0), hull: [number, number][] = [[-1, -0.3], [0.45, -0.3], [1, 0], [0.45, 0.3], [-1, 0.3]]; o.scale.setScalar(len / 2)
   kit.area(o, '#f5f7f6', hull, { y: -0.08, h: 0.28, soft: false }); kit.area(o, trim, hull.map(([a, b]) => [a * 1.012, b * 1.02]), { y: 0.03, h: 0.05, soft: false })
   kit.box(o, '#f5f7f6', 1.36, 0.25, 0.5, -0.2, 0.2, 0); kit.box(o, '#1f252e', 1.3, 0.13, 0.515, -0.18, 0.27, 0); kit.box(o, kit.window, 1.2, 0.07, 0.525, -0.18, 0.3, 0)
@@ -170,7 +170,7 @@ export function fjordBoat(kit: Kit, g: P, len: number, { trim = '#dfe5e8', y = 0
 
 /** Color Line: a navy hull under a white ship. To Kiel from Oslo, and to Denmark from Kristiansand and Larvik. */
 export function colorLine(kit: Kit, g: P, len: number, { decks = 4, y = 0 } = {}) {
-  tag(g, 'colorline')
+  tag(kit.is('boat', g), 'colorline')
   const o = kit.group(g, 0, y, 0), navy = '#17294f', hull = (k: number): [number, number][] => [[-1 * k, -0.18], [0.6 * k, -0.18], [1 * k, 0], [0.6 * k, 0.18], [-1 * k, 0.18]]; o.scale.setScalar(len / 2)
   kit.area(o, navy, hull(1), { y: -0.04, h: 0.22, soft: false }); kit.area(o, '#ffffff', hull(0.985), { y: 0.18, h: 0.03, soft: false })
   for (const s of [-1, 1]) kit.box(o, '#ffffff', 0.62, 0.05, 0.01, -0.1, 0.08, s * 0.181)
