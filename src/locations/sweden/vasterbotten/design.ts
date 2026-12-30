@@ -8,6 +8,7 @@ const hanger = (x: number) => `<path d="M${x} 13v9" stroke="${INK}" stroke-width
 
 // The long ropeway over the forest, in the two hours of pink that pass for a day. The four buttons are cabins on the line.
 export default defineDesign(() => ({
+  about: 'The ropeway that carried ore over the forest, 96 kilometres of it, in the pink light of a short winter day. The four buttons are cabins hanging on the line.',
   band: svg(200, 72, `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${DUSK}"/><stop offset=".45" stop-color="#a98bd0"/><stop offset="1" stop-color="${PINK}"/></linearGradient></defs><rect width="200" height="72" fill="url(#g)"/>${times(14, (i) => `<circle cx="${(i * 61) % 200}" cy="${4 + ((i * 17) % 40)}" r="1.100" fill="#fff"/>`)}${times(10, (i) => tree(10 + i * 20, 26 + ((i * 13) % 11)))}<path d="M0 66q25-5 50 0t50 0 50 0 50 0v6H0z" fill="${SNOW}"/><path d="M0 13h200" stroke="${INK}" stroke-width="1.800"/>${hanger(50)}${hanger(150)}`),
   paper: '#fffafc',
   pen: '#37408f',

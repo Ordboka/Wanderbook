@@ -8,6 +8,7 @@ const piece = (x: number, foot: number, i: number, k = 1) => `<g transform="tran
 
 // A shelf in the window of a glassworks, with the wet forest behind it. The buttons are blown bowls, each in its own colour, and the Wanderbook has every colour along the edge.
 export default defineDesign(() => ({
+  about: 'A shelf in the window of a glassworks, with the forest behind it. The forest is why they are here: the ovens burned wood day and night. The buttons are bowls, each blown in its own colour.',
   band: svg(240, 72, `<rect width="240" height="72" fill="#d9ebee"/>${times(16, (i) => spruce(i * 16 - 2, 60, 34 + ((i * 7) % 4) * 6, i % 2 ? '#9cc3ae' : '#b0d0bd'))}${times(9, (i) => piece(14 + i * 26.6, 58, i, 0.95 + (i % 3) * 0.12))}<rect y="58" width="240" height="6" fill="#c9a070"/><rect y="64" width="240" height="8" fill="#a87a4c"/>${times(9, (i) => `<ellipse cx="${18 + i * 26.6}" cy="61" rx="10" ry="2" fill="${RAINBOW[(i * 3) % 7]}" opacity=".55"/>`)}`),
   paper: PAPER,
   pen: INK,

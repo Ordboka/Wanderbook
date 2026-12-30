@@ -3,6 +3,7 @@ import { book, buttons, svg } from '@/ui/patterns'
 
 // The Seven Sisters, falling into the fjord.
 export default defineDesign(() => ({
+  about: 'The Seven Sisters, the seven waterfalls that run side by side into the Geirangerfjord. Go on, count them. The buttons are drops of water.',
   band: svg(290, 72, `<rect width="290" height="72" fill="#a9d3e2"/><path d="M0 14L30 6L70 10L120 4L170 9L214 3L256 10L290 14V62H0z" fill="#3f7048"/><path d="M0 14L30 6L70 10L120 4L170 9L214 3L256 10L290 14L276 24L250 18L214 26L176 17L140 24L100 15L60 24L26 16z" fill="#6d9a55"/><path d="M18 26L26 60M236 24L244 60M268 26L262 60M206 28L212 60" stroke="#2b5236" stroke-width="5"/>${[44, 62, 84, 101, 124, 144, 163].map((x, i) => `<path d="M${x} ${10 + (i % 3) * 2}q3 12 0 22t2 28" fill="none" stroke="#fff" stroke-width="${[3.4, 2.2, 4.4, 2, 3.6, 2.4, 4][i]}"/><ellipse cx="${x + 2}" cy="60" rx="8" ry="3.6" fill="#ffffffa0"/>`).join('')}<path d="M216 34h22l6 4h-34z" fill="#8bb062"/><path d="M220 34v-6l5 -4l5 4v6z" fill="#8f3a2c"/><rect y="60" width="290" height="12" fill="#1b6f80"/><path d="M20 66h22M110 68h28M180 65h14" stroke="#8fd0d6" stroke-width="1.7"/><path d="M212 61H262L256 69H217z" fill="#fff"/><path d="M220 55H252V61H220zM226 51H246V55H226z" fill="#f4f6f6"/><path d="M222 58H250M219 64H256" stroke="#27506b" stroke-dasharray="2 2"/><path d="M236 46h5v5h-5z" fill="#c4362a"/>`),
   paper: 'linear-gradient(#fcfefd, #eaf5f3)',
   pen: '#1c5a4c',

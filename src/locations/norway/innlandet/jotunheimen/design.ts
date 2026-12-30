@@ -3,6 +3,7 @@ import { book, buttons, svg, times } from '@/ui/patterns'
 
 // The map of the highest mountains, and the cairns along the path with their red T.
 export default defineDesign(() => ({
+  about: 'A hiking map: the closer together the brown lines, the steeper the mountain. The dotted line is the path. The buttons are cairns with a red T, which show the way when there is fog.',
   band: svg(280, 72, `<rect width="280" height="72" fill="#e9ecd2"/><path d="M0 20Q30 34 60 22T120 18T180 30T240 14T280 20V0H0z" fill="#cfdcae"/>${[[70, 34], [196, 38]].map(([x, y]) => times(5, (k) => { const r = 50 - k * 10; return `<path d="M${x - r} ${y}Q${x - r * 0.9} ${y - r * 0.62} ${x - r * 0.1} ${y - r * 0.6}T${x + r} ${y - 2}Q${x + r * 0.8} ${y + r * 0.6} ${x} ${y + r * 0.56}T${x - r} ${y}z" fill="${['#e4dfb8', '#e2d3a2', '#dcc48f', '#e9e4d8', '#fff'][k]}" stroke="#a5703c" stroke-width="${k % 2 ? 0.8 : 1.3}"/>` })).join('')}<path d="M112 72Q118 52 132 44T142 18Q146 6 138 0H150Q156 14 150 28T142 50Q134 60 134 72z" fill="#8cc4dc" stroke="#3b82a5"/><path d="M0 58Q34 66 62 40T112 34M154 38Q176 58 206 40T280 58" fill="none" stroke="#c4261d" stroke-width="2.4" stroke-dasharray="7 4"/><path d="M70 26l5 9h-10zM196 30l5 9h-10z" fill="#2c2620"/><path d="M20 12h12M26 12v12M246 54h12M252 54v12" stroke="#c4261d" stroke-width="4"/>`),
   paper: '#fbfaf0',
   pen: '#6b4218',

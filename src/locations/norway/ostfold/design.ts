@@ -3,6 +3,7 @@ import { svg, times, noise } from '@/ui/patterns'
 
 // The ships that were carved into the rocks here in the Bronze Age.
 export default defineDesign(() => ({
+  about: 'Ships and people that were carved into the rocks here in the Bronze Age, about 3,000 years ago. The red paint is new. The buttons are round stones.',
   band: svg(300, 72, `${noise(300, 72, '#a99c94', '#6f6561', '.05 .07', 4, 2.4, -.95)}<g fill="none" stroke="#a62f1b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${[[14, 10, 1], [186, 4, 1.05]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M8 40Q44 50 82 40L94 24M8 40L-2 22M10 33Q46 41 82 33L88 20${times(9, (i) => `M${17 + i * 7.4} ${35 + Math.sin(i / 8 * 3.14) * 2}v-11`)}"/></g>`).join('')}<circle cx="138" cy="26" r="13"/><path d="M125 26h26M138 13v26"/><path d="M138 39v8M150 62l-12-14-12 14"/><path d="M168 60v-14l-6-8M168 46l6-8M168 60l-5 8M168 60l5 8"/><circle cx="168" cy="34" r="2.5" fill="#a62f1b"/></g>`),
   paper: '#faf6f1',
   pen: '#7d2717',

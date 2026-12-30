@@ -4,6 +4,7 @@ import type { Place } from '@/core/registry'
 import { svg } from './patterns'
 
 export const mail = defineDesign(() => ({
+  about: 'The edge of an airmail envelope. The buttons are stamps, and the Wanderbook is the letter.',
   band: svg(52, 72, '<rect width="52" height="72" fill="#fffdf6"/><path d="M0 72L36 0H52L16 72zM-52 72L-16 0H0L-36 72z" fill="#c8202f"/><path d="M26 72L62 0H78L42 72zM-26 72L10 0H26L-10 72z" fill="#27408b"/>'),
   tall: 0.2,
   paper: '#fffdf5',

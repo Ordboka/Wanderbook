@@ -11,6 +11,7 @@ const ISLES = [[34, 20, 13], [62, 50, 9], [104, 14, 7], [128, 46, 15], [172, 22,
 
 // A sea chart: yellow land, blue where it is shallow, and the way the boat goes between them.
 export default defineDesign(() => ({
+  about: 'A sea chart of the archipelago. The land is yellow, the shallow water is blue, the numbers are the depth, and the dotted line is the way the boat goes. The buttons are lifebuoys.',
   band: svg(300, 72, `<rect width="300" height="72" fill="${DEEP}"/><path d="M0 36H300M75 0V72M225 0V72" stroke="#9fc3d1" stroke-width=".8"/>${ISLES.map(([x, y, r], i) => isle(x, y, r, i)).join('')}<path d="M0 38C22 38 26 40 44 40S82 48 90 40 84 24 124 24 150 28 154 40 168 66 182 66 212 62 212 50 232 48 250 46 270 38 300 38" fill="none" stroke="#b0307e" stroke-width="2" stroke-dasharray="7 4"/><g font-family="Georgia, serif" font-style="italic" font-size="8" fill="${INK}" text-anchor="middle">${[[8, 26, 14], [80, 12, 31], [92, 70, 27], [146, 30, 8], [140, 70, 19], [192, 34, 42], [222, 60, 23], [262, 32, 36], [294, 58, 12], [290, 30, 55], [30, 66, 9]].map(([x, y, n]) => `<text x="${x}" y="${y}">${n}</text>`).join('')}</g><path d="M74 30l3 -9 3 9zM166 50l3 -9 3 9z" fill="${GREEN}" stroke="${INK}" stroke-width=".8"/><path d="M116 32v-8h5v8zM246 60v-8h5v8z" fill="${RED}" stroke="${INK}" stroke-width=".8"/><path d="M0 1.500H300M0 70.500H300" stroke="${INK}" stroke-width="3"/><path d="M0 1.500H300M0 70.500H300" stroke="#fff" stroke-width="1.600" stroke-dasharray="15 15"/>`),
   paper: 'linear-gradient(#fdfbf2, #f0f7f9)',
   pen: '#1d4668',

@@ -3,6 +3,7 @@ import { grid, knit, rose, woolly } from '@/ui/patterns'
 
 // The mittens from Selbu, black on white.
 export default defineDesign(() => ({
+  about: 'The mittens from Selbu, black on white. Marit Emstad knitted the star with eight petals into a pair in 1857, and wore them to church. The buttons are knitted, and the Wanderbook is a whole mitten.',
   band: knit(grid(18, 21, (x, y) => (y === 1 || y === 19 ? '#' : y === 2 || y === 18 ? (x % 2 ? '#' : '.') : y > 3 && y < 17 && (rose(x - 7, y - 10) || (x === 16 && y % 2 === 0) || ((x === 15 || x === 17) && y % 2)) ? '#' : '.')), { '.': '#f4efe3', '#': '#26231f' }, '#c5bdab'),
   paper: '#fbf9f3',
   pen: '#26231f',

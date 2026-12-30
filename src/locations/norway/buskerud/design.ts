@@ -4,6 +4,7 @@ import { book, buttons, spruce, svg, times } from '@/ui/patterns'
 // The deep forest of the fairy-tale collectors: a dark pond, and hills that turn out to have eyes.
 const troll = (x: number, s: number) => `<g transform="translate(${x} 60) scale(${s} 1)"><path d="M-24 2Q-26 -22 -10 -31Q4 -37 14 -26Q17 -22 16 -19Q27 -18 27 -13Q26 -9 15 -11Q17 -4 22 2z" fill="#0b1512"/><circle cx="11" cy="-22" r="2.2" fill="#ffd95a"/></g>`
 export default defineDesign(() => ({
+  about: 'The deep forest of the fairy tales. Look at the hills on both sides of the pond: they have eyes. The buttons are trolls with trees growing on their heads.',
   band: svg(300, 72, `<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#173040"/><stop offset="1" stop-color="#6d8f86"/></linearGradient></defs><rect width="300" height="72" fill="url(#s)"/><circle cx="150" cy="19" r="10" fill="#fdf3cf"/><circle cx="150" cy="19" r="16" fill="#fdf3cf22"/>${times(30, (i) => spruce(i * 10 + 5, 61, 26 + ((i * 7) % 5) * 4, '#2c4f4a'))}${times(13, (i) => (i > 4 && i < 8 ? '' : spruce(i * 25, 62, 40 + ((i * 3) % 4) * 6, '#13241f')))}<rect y="60" width="300" height="12" fill="#0f2229"/><path d="M118 65h64M128 69h40" stroke="#fdf3cf90" stroke-width="1.6"/>${troll(82, 1)}${spruce(72, 32, 17, '#0b1512')}${spruce(82, 29, 20, '#0b1512')}${troll(222, -1)}${spruce(231, 32, 20, '#0b1512')}${spruce(220, 29, 15, '#0b1512')}<path d="M20 67h14M250 67h18" stroke="#6d8f8690" stroke-width="2"/>`),
   paper: '#f8f7ea',
   pen: '#2b4b36',

@@ -4,6 +4,7 @@ import { book, buttons, svg, times } from '@/ui/patterns'
 // The Palm House, and the plants in it.
 const leaf = (x: number, y: number, r: number, s: number, c: string, v: string) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0Q-9 -16 -4 -34L0 -40L4 -34Q9 -16 0 0z" fill="${c}"/><path d="M0 0V-37M0 -10l-5 -6M0 -10l5 -6M0 -19l-5 -6M0 -19l5 -6M0 -28l-3 -4M0 -28l3 -4" stroke="${v}" stroke-width="1.2" fill="none"/></g>`
 export default defineDesign(() => ({
+  about: 'The Botanical Garden and the plants in its old Palm House. The buttons are leaves with deep cuts in them, and the Wanderbook is the greenhouse.',
   band: svg(288, 72, `<rect width="288" height="72" fill="#0f3a2c"/>${times(24, (i) => leaf(i * 12 + 4, 76, ((i * 37) % 50) - 25, 1 + ((i * 5) % 4) * 0.1, ['#17553d', '#1f6b47', '#174f45'][i % 3], '#0f3a2c'))}${times(3, (k) => { const x = k * 96 + 48; return times(9, (i) => leaf(x, 78, -80 + i * 20, 1.3, i % 2 ? '#3f9a56' : '#2f8449', '#1a5c36')) + `<path d="M${x - 40} 24Q${x - 48} 14 ${x - 40} 6Q${x - 32} 14 ${x - 40} 24zM${x - 40} 24Q${x - 53} 24 ${x - 54} 14Q${x - 44} 14 ${x - 40} 24zM${x - 40} 24Q${x - 27} 24 ${x - 26} 14Q${x - 36} 14 ${x - 40} 24z" fill="${['#f2607a', '#f7a63c', '#e9d45a'][k]}"/>` })}<path d="M0 68H288V72H0z" fill="#e9efe6"/>`),
   paper: '#fafcf4',
   pen: '#1c5c3a',

@@ -7,6 +7,7 @@ const block = (x: number, y: number, w: number, h: number, i: number) => `<path 
 
 // The walls of the Icehotel, but the ice is everybody's: it lies on every lake and river here for half the year.
 export default defineDesign(() => ({
+  about: 'The walls of the Icehotel in Jukkasjärvi, which is built again every winter from blocks of ice out of the river. The buttons are ice cubes. In spring they go back to where they came from.',
   band: svg(160, 72, `<rect width="160" height="72" fill="${DEEP}"/>${block(0, 8, 58, 31, 0)}${block(58, 8, 44, 31, 1)}${block(102, 8, 58, 31, 2)}${block(-30, 39, 60, 33, 3)}${block(30, 39, 52, 33, 2)}${block(82, 39, 48, 33, 0)}${block(130, 39, 60, 33, 3)}<path d="M0 0h160v10q-10 8-20 1-9-6-18 2-10 7-22-1-10-6-19 1-11 7-22 0-9-7-19 0-10 7-20 0-11-6-20-1z" fill="${SNOW}"/>`),
   tall: 0.85,
   paper: '#f6fbfd',

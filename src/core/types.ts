@@ -101,6 +101,8 @@ export const defineScene = <K extends string>(_place: LocationInfo<K>, scene: Sc
 
 /** What a place writes on: the buttons, the cards and its pages in the logbook. It counts for everything inside the place too. The stamp and the postmark are the same everywhere. */
 export interface Design {
+  /** What the pattern and the buttons are, and why. At the bottom of the page of a place where everything is found, and of the places inside that share the design. */
+  about: string
   /** The pattern along the top of a card, as a CSS picture 72 high that repeats sideways (see ui/patterns.ts). */
   band: string
   /** How much of its height the band gets. 1 if left out. */

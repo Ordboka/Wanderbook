@@ -174,6 +174,7 @@ Pick what people know the place for, and look at how the real thing is made. `ui
 
 ```ts
 export default defineDesign(() => ({
+  about: 'The … . The buttons are …',  // what they are and why, for whoever has found everything
   band: svg(120, 72, `…`),            // 72 high, repeats sideways, still clear at 46
   paper: '#fffaf0', pen: '#7a3717',   // light paper, dark titles
   accent: '#a14a20', stamp: '#3f8f7f',
@@ -182,6 +183,8 @@ export default defineDesign(() => ({
   ${book('#fff', 'background: …;')}   // the Wanderbook`,
 }))
 ```
+
+`about` is shown at the bottom of the page of a finished place, and of the places inside that share its design. Say first what the pattern is, then the buttons, in at most 250 characters. It has to be true like any other fact, so compare the drawing with the real thing. If you made something up, say so.
 
 Titles can use the fonts in `ui/fonts.css`. Look at it on a phone too, where the buttons have to fit in one row.
 

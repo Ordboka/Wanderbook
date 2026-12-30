@@ -8,6 +8,7 @@ const waves = (y: number, colour: string, w: number, at = 0) => `<path d="M${-20
 
 // The long animal of Lake Storsjön, past the yellow birches. The four buttons are its head, two humps and its tail.
 export default defineDesign(() => ({
+  about: 'Something long is said to live in Lake Storsjön, and here it is among the yellow birches. Look at the four buttons together: they are its head, two humps and its tail.',
   band: svg(160, 72, `<rect width="160" height="72" fill="#f6e2a8"/>${times(8, (i) => `<path d="M${10 + i * 20} 34V22" stroke="#fffdf4" stroke-width="2.500"/><ellipse cx="${10 + i * 20}" cy="${15 + (i % 3) * 2}" rx="8" ry="${11 - (i % 2) * 2}" fill="${['#e9a92c', '#f0c443', '#d9862b', '#e8b638'][i % 4]}"/>`)}<path d="M0 32h160v40H0z" fill="${LAKE}"/>${hump(40, 22, 15)}${hump(120, 22, 15)}<path d="M0 60h160v12H0z" fill="${LAKE}"/>${waves(60, FOAM, 2)}${waves(67, '#5fa3c4', 1.6, 6)}`),
   paper: PAPER, pen: INK, accent: '#a4512a', stamp: LAKE, face: 'Alegreya', north: GOLD, south: '#ffffff',
   css: `

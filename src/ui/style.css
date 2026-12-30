@@ -364,6 +364,10 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 /* The drawings on the trunk (trunk.ts), which can measure the cover (cqw, cqh): behind everything on a cover or a page, or in the middle of it. */
 .cloth { container-type: size; }
 .art.outside { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+/* What the pattern and the buttons are: a cutting of the pattern, and a few words. */
+.about { display: flex; gap: 14px; align-items: center; margin: 18px 0 4px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--pen) 25%, #0000); font-size: 15px; line-height: 1.35; color: #565e72; & p { margin: 0; text-wrap: pretty; } & b { display: block; color: var(--pen); } & i { flex: none; width: 74px; height: 52px; background: var(--band) 0 0 / auto 100%; border-radius: 2px; box-shadow: 0 1px 3px #0005; transform: rotate(-2deg); } }
+.page:not([data-tight='0'], [data-tight='1']) .about { font-size: 13px; line-height: 1.25; margin-top: 9px; padding-top: 7px; & i { width: 54px; height: 38px; } }
+@media (max-width: 700px) and (max-height: 700px) { .page:not([data-tight='0']) .about { font-size: 12.5px; & i { display: none; } } }
 /* The map (atlas.ts) on the page of the world or a continent. */
 .opening .body:has(> .atlas) { display: flex; flex-direction: column; }
 .atlas { flex: 1; min-height: 0; margin: 14px 0 8px; display: grid; }

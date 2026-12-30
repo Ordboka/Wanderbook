@@ -12,6 +12,7 @@ const goose = `<path d="M8 6Q3 7-1 11q5 2 9 1 1 6-3 13-4 6-3 12 2 14 20 15 14 0 
 
 // A lake in October with the forest in it twice, mist in between, and the geese going south. The Wanderbook is bound like an old school book.
 export default defineDesign(() => ({
+  about: 'A lake in October, with the forest in it upside down and geese flying south. The buttons are the goose that carried Nils Holgersson, in the book by Selma Lagerlöf, who came from here.',
   band: svg(240, 72, `<rect width="240" height="72" fill="${SKY}"/><g transform="translate(0 46)">${shore}</g><rect y="46" width="240" height="26" fill="${LAKE}"/><g transform="translate(0 46) scale(1 -.62)" opacity=".42">${shore}</g>${times(5, (i) => `<rect x="${(i * 53) % 200}" y="${50 + i * 4}" width="${40 + (i % 3) * 14}" height="1.200" rx=".6" fill="#e6f0f0" opacity=".7"/>`)}<path d="M0 46q30-5 60-1t60 0 60 0 60 1v4q-30 3-60 1t-60 1-60-1-60 0z" fill="#fff8ea" opacity=".75"/>${flying(134, 14, 0.8)}${[1, 2, 3].map((n) => flying(134 - n * 15, 14 - n * 3.4, 0.7) + flying(134 - n * 15, 14 + n * 3.4, 0.7)).join('')}`),
   paper: PAPER,
   pen: INK,

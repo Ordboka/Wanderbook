@@ -3,6 +3,7 @@ import { book, buttons, svg } from '@/ui/patterns'
 
 // The Pulpit Rock, with somebody sitting on the edge, and the stone that got stuck.
 export default defineDesign(() => ({
+  about: 'The Pulpit Rock, 604 metres straight above the fjord, with somebody sitting on the edge. One of the buttons is Kjeragbolten, the boulder that got stuck in a crack.',
   band: svg(290, 72, `<rect width="290" height="72" fill="#c4dae6"/><path d="M60 72L74 30L100 22L130 34L160 26L196 36L214 72z" fill="#9db3bf"/><path d="M0 72V14H70L74 17L70 24L73 40L66 72z" fill="#8a8378"/><path d="M0 14H70L74 17L70 24L38 21L0 24z" fill="#b8b1a3"/><path d="M58 24L56 72M40 23L42 72M18 25L16 72" stroke="#655f56" stroke-width="2"/><path d="M290 72V20L226 18L218 26L224 44L216 72z" fill="#7a7469"/><path d="M290 20L226 18L218 26L252 25L290 28z" fill="#a9a294"/><path d="M240 27L238 72M262 27L265 72" stroke="#58534b" stroke-width="2"/><path d="M66 60H222V72H66z" fill="#1c5f74"/><path d="M80 66h24M150 69h30M190 64h14" stroke="#9fd0dc" stroke-width="1.8"/><path d="M122 64h34l-5 6h-24zM128 64v-4h20v4z" fill="#fff"/><circle cx="66" cy="4" r="2.6" fill="#c4362a"/><path d="M66 7V13L71 14V20" stroke="#c4362a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 14V6M38 14V7" stroke="#2f5a80" stroke-width="3.2" stroke-linecap="round"/><circle cx="30" cy="3.5" r="2" fill="#e9c9a0"/><circle cx="38" cy="4.5" r="2" fill="#e9c9a0"/>`),
   paper: 'linear-gradient(#fcfcfa, #eef2f3)',
   pen: '#4a463e',

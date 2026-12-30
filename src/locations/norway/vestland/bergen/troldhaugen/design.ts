@@ -5,6 +5,7 @@ import { svg, times } from '@/ui/patterns'
 const MORNING = [4, 2, 1, 0, 1, 2, 4, 2, 1, 0, 1, 2, 1, 2] // steps above the first line of the staff
 
 export default defineDesign(() => ({
+  about: 'Edvard Grieg lived here, and these are the first notes of his “Morning Mood”. You can play them if you have a piano. The buttons are black and shiny like a grand piano, and the Wanderbook has the keys.',
   band: svg(300, 72, `<rect width="300" height="72" fill="#f6ead0"/><path d="${times(5, (i) => `M0 ${18 + i * 9}h300`)}M4 18v36M131 18v36" stroke="#5a4a38" stroke-width="1.1"/><path d="M299 18v36" stroke="#5a4a38" stroke-width="1.1"/>
     ${MORNING.map((n, i) => { const x = 22 + i * 19 + (i > 5 ? 9 : 0), y = 54 - n * 4.5; return `<ellipse cx="${x}" cy="${y}" rx="5.6" ry="4" transform="rotate(-22 ${x} ${y})" fill="#231c18"/><path d="M${x + 5} ${y - 1}V${y - 27}" stroke="#231c18" stroke-width="1.7"/>` }).join('')}
     ${[[0, 2, 0], [3, 5, 0], [6, 8, 0], [9, 13, 0], [10, 13, 7]].map(([a, b, down]) => { const at = (i: number) => 27 + i * 19 + (i > 5 ? 9 : 0), top = (i: number) => 54 - MORNING[i] * 4.5 - 27; return `<path transform="translate(0 ${down})" d="M${at(a)} ${top(a)}L${at(b)} ${top(b)}v4.5L${at(a)} ${top(a) + 4.5}z" fill="#231c18"/>` }).join('')}`),

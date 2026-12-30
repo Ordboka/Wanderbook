@@ -7,6 +7,7 @@ const boot = (c: string) => `<path d="M8 5h24v26q3 5 10 7 5 2 4 9H8z" fill="${c}
 
 // For a hundred years this county made the shoes of Sweden, in Kumla and in Örebro. So the cards are laced up, and in April the buttons are boots.
 export default defineDesign(() => ({
+  about: 'A laced shoe, from one side to the other. In the 1930s half of the shoe factories in Sweden were in this county. The buttons are rubber boots, because it is April here and it has been raining.',
   band: svg(120, 72, `<rect width="120" height="72" fill="${LEATHER}"/>${times(10, (i) => `<path d="M${(i * 37) % 120} ${(i * 23) % 72}q9 3 15-2" stroke="#8f4823" stroke-width="1.500" fill="none" opacity=".6"/>`)}<path d="M0 25h120v22H0z" fill="#6b3319"/><path d="M0 6h120M0 66h120M0 20h120M0 52h120" stroke="${THREAD}" stroke-width="1.800" stroke-dasharray="6 4"/>${times(4, (i) => `<path d="M${i * 30} 16L${i * 30 + 30} 56" stroke="${DARK}" stroke-width="7"/><path d="M${i * 30} 16L${i * 30 + 30} 56" stroke="${LACE}" stroke-width="4.500"/>`)}${times(4, (i) => `<path d="M${i * 30} 56L${i * 30 + 30} 16" stroke="${DARK}" stroke-width="7"/><path d="M${i * 30} 56L${i * 30 + 30} 16" stroke="${LACE}" stroke-width="4.500"/>`)}${times(5, (i) => [16, 56].map((y) => `<circle cx="${i * 30}" cy="${y}" r="5.500" fill="${BRASS}" stroke="${DARK}" stroke-width="1.500"/><circle cx="${i * 30}" cy="${y}" r="2" fill="${DARK}"/>`).join(''))}`),
   paper: '#fff9ec',
   pen: '#6b3319',
