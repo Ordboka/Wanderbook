@@ -47,6 +47,10 @@ topics: {
 
 Every sight also does something when somebody reads about it. See `act` below.
 
+### The index
+
+The index at the back of the Wanderbook makes itself (`ui/register.ts`): places, sights, topics, secrets once they are found, and things that many stories are about, such as trolls and coffee (`subjects`). A topic is listed with every find that links to it. A person is listed under the last name if `when` ends with the years: “Painter, 1863–1944” or “Singer, born 1956”.
+
 ### Coat of arms
 
 A place that is exactly one county or municipality can have `arms.webp` in its folder: 160 pixels high, with a thin white edge so that a blue shield shows on the blue sign. It then appears on the map's sign and next to the title. The ones here come from Wikimedia Commons (Norway: public domain, Senja CC0; Sweden: CC BY-SA, credited in the README, so a new one is credited there too). Regions, neighbourhoods and pages about two towns have none.

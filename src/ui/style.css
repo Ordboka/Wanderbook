@@ -379,6 +379,33 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .maps b { font: var(--weight, 700) 19px/1.2 var(--face, Alegreya), var(--title); color: var(--pen); }
 .logbook .read { font-weight: 400; opacity: .75; } .logbook h3 .read { font-size: .7em; }
 
+/* The index: columns that run on from page to page (backmatter.ts), and the letters along the edge. */
+.page.index { padding-right: 46px; }
+.index .body { display: flex; flex-direction: column; padding-top: 8px; }
+.index :is(.running h2, .running span) { font: 600 15px/1.45 var(--title); color: var(--soft); }
+.index .body > h2 { align-self: flex-start; font: 600 32px/1 var(--title); }
+.index .body > p { margin: 5px 0 12px; color: #565e72; }
+.register { flex: 1; min-height: 0; list-style: none; padding: 0; columns: 2; column-gap: 24px; column-fill: auto; font-size: 14.5px; line-height: 1.3; }
+.register li { break-inside: avoid; padding: 1px 0; overflow-wrap: anywhere; }
+.register li:not(:has(> button:only-child)), .register button:only-child { padding-left: 14px; text-indent: -14px; }
+.register .initial { break-after: avoid; padding: 9px 0 1px; text-indent: 0; }
+.register .initial:first-child { padding-top: 0; }
+.register h3 { font: 600 23px/1 var(--title); color: var(--accent); }
+.register button { padding: 0; text-align: left; border-radius: 3px; }
+.register button:only-child { display: block; width: 100%; }
+.register button:hover { background: #24304a14; }
+.register i { font-style: normal; color: var(--soft); }
+.register small { font-size: .88em; color: var(--soft); }
+.register b { font: 500 1em var(--title); font-variant-numeric: oldstyle-nums; color: var(--accent); }
+.register [data-new], .register [data-new] b { color: var(--soft); }
+.register [data-place] { font-weight: 700; }
+.thumb { position: absolute; right: 0; top: 14px; bottom: 44px; width: 30px; display: flex; flex-direction: column; }
+.thumb button { flex: 1; min-height: 0; padding: 0; display: grid; place-items: center; font: 600 14px/1 var(--title); color: var(--accent); border-radius: 5px 0 0 5px; }
+.thumb button:enabled:hover { background: #24304a14; }
+.thumb [aria-current] { color: #fff; background: var(--accent); }
+.thumb button[aria-current]:hover { background: var(--accent); }
+.thumb :disabled { color: var(--soft); opacity: .45; cursor: default; }
+
 /* The drawings on the trunk (trunk.ts), which can measure the cover (cqw, cqh): behind everything on a cover or a page, or in the middle of it. */
 .cloth { container-type: size; }
 .art.outside { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
@@ -482,13 +509,16 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
   .further .leader { min-width: 0; }
   .further small { min-width: 0; }
   .slip { left: 14px; right: 14px; }
+  .page.index { padding-right: 42px; }
+  .register { columns: 1; font-size: 16px; & li { padding-block: 3px; } }
+  .thumb { width: 34px; top: 8px; }
   .marks, .marks[data-shut] { left: 0; right: 0; bottom: calc(100% - 1px); grid-template-columns: auto auto; justify-content: space-between; padding-right: 36px; }
   .marks > div, .marks .after, .marks[data-shut='back'] .before { gap: 3px; padding: 0 2px; }
-  .ribbon { --wide: 31px; height: 84px; }
+  .ribbon { --wide: min(31px, (100vw - 74px) / var(--ribbons, 1) - 3px); height: 84px; }
   .ribbon:is(:hover, [data-here]) { height: 90px; }
   .ribbon.leaving { height: 0; }
   .ribbon .to { padding-top: 4px; }
-  .ribbon span { width: 25px; max-height: 72px; padding: 4px 0; font-size: 11.5px; line-height: 12px; }
+  .ribbon span { width: calc(var(--wide) - 6px); max-height: 72px; padding: 4px 0; font-size: 11.5px; line-height: 12px; }
   .close { right: -8px; }
 }
 
