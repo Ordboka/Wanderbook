@@ -14,8 +14,8 @@ export default defineFinale({
 
   // The keeper lays the table for one and lights his lamp. Every fishing boat on the ocean sees it and comes to anchor beside him, and now he needs more cups.
   show(stage) {
-    const { kit, root, sound, perform } = stage, tall = isTall(), POUR = 0.7, LIT = 2.9, IN = 10.6, TOOT = 11.2, DOOR = 13.2, OUT = 14.5, END = 19.4
-    clear(stage, [-6.6, -17.5, 14, -9.6], 'fosen', 'kjeung')
+    const { kit, root, sound, perform } = stage, tall = isTall(), POUR = 0.7, LIT = 2.9, IN = 10.6, TOOT = 11.2, DOOR = 13.2, OUT = 14.5, END = 19.4, K = 0.68 // as big as the other houses out here
+    clear(stage, [-6.6, -17.5, 14, -9.6])
     const MID = tall ? V(2.6, 0, -12.6) : V(3.3, 0, -12.75), ROCK = V(tall ? -2.9 : -4.35, 0, -11.9), name = onLand(stage, spelt(tall), () => 0, { at: [MID.x, MID.z], wide: tall ? 6.2 : 11.5 })
 
     // ---------- the rock, the tower with its two black rings, and the house ----------
@@ -44,7 +44,7 @@ export default defineFinale({
     const bulbs = crowd(root, new T.SphereGeometry(0.034, 8, 6), N, new T.MeshBasicMaterial({ color: '#fff3c4' })), glowing = (r: number, color: string, opacity: number) => { const n = 18, pos = [0, 0, 0], col = [1, 1, 1], ix: number[] = []; for (let i = 0; i <= n; i++) { const a = (i / n) * TAU; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); col.push(0, 0, 0); if (i) ix.push(0, i + 1, i) } const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('color', new T.Float32BufferAttribute(col, 3)).setIndex(ix); return crowd(root, g, N, new T.MeshBasicMaterial({ color, vertexColors: true, transparent: true, opacity, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide })) }, pools = glowing(0.36, '#ffb347', 0.85)
     const fleet = order.map(({ to, i }, n) => { const at = LIT + 1.1 + 5.4 * (n / N), from = V(to.x + 5 * (dice(i, 1) - 0.35), 0, -17.1 - 0.4 * dice(i, 2)); const m = Math.hypot(from.x / 27, from.z / 17.2); if (m > 1) from.multiplyScalar(1 / m); return { from, to, at, long: 1.5 + 0.5 * dice(i, 3), i, turn: (dice(i, 4) - 0.5) * 0.7, n } })
 
-    const p = V(), q = new T.Quaternion(), d = V(), UP = V(0, 1, 0), O = V(), wide: [number, number, number] = tall ? [1.0, 0.2, -12.2] : [2.1, 0.3, -12.3], close: [number, number, number] = [ROCK.x + 0.42, 0.5, ROCK.z + 0.42], drip = POUR + 0.95
+    const p = V(), q = new T.Quaternion(), d = V(), UP = V(0, 1, 0), O = V(), wide: [number, number, number] = tall ? [1.0, 0.2, -12.2] : [2.1, 0.3, -12.3], close: [number, number, number] = [ROCK.x + 0.3, 0.36, ROCK.z + 0.27], drip = POUR + 0.95
     return {
       seconds: END,
       cues: [
@@ -56,12 +56,12 @@ export default defineFinale({
         [OUT + 1.75, () => sound.tune('81:.5 80:.5 79:.5 80:.5 81:1', { bpm: 330, voice: 'glass', vol: 0.06 })], [OUT + 2.5, () => { perform('hell', 'thamshavn'); sound.tune('69:.5 73:.5 76:.5 81:2', { bpm: 230, voice: 'brass', vol: 0.08 }) }], chord(sound, OUT + 2.5, [45, 57, 61, 64, 69], { dur: 2.2 }),
       ],
       shots: seen(tall, [
-        { at: 0, turn: 6, pitch: 15, near: 0.048, target: close }, { at: LIT - 0.6, turn: 2, pitch: 13, near: 0.055, target: close }, { at: LIT + 0.5, turn: 0, pitch: 12, near: 0.12, target: [ROCK.x + 0.3, 1.35, ROCK.z] }, { at: LIT + 1.5, turn: 0, pitch: 15, near: 0.16, target: [ROCK.x + 1.2, 1.1, ROCK.z] }, { at: 6.8, turn: -5, pitch: 34, near: 0.33, high: 0.3, target: wide }, { at: IN, turn: -2, pitch: 40, near: 0.285, high: 0.29, target: wide }, { at: TOOT + 0.7, turn: -2, pitch: 40, near: 0.285, high: 0.29, target: wide },
-        { at: DOOR - 0.2, turn: 0, pitch: 16, near: 0.066, target: [ROCK.x + 0.45, 0.62, ROCK.z + 0.1] }, { at: OUT + 0.3, turn: -3, pitch: 15, near: 0.075, target: [ROCK.x + 0.42, 0.85, ROCK.z + 0.1] }, { at: OUT + 2, turn: -4, pitch: 15, near: 0.082, target: [ROCK.x + 0.4, 0.95, ROCK.z + 0.1] }, { at: OUT + 3.4, turn: -2, pitch: 40, near: 0.285, high: 0.29, target: wide }, { at: END, turn: -2, pitch: 40, near: 0.285, high: 0.29, target: wide },
+        { at: 0, turn: 80, pitch: 21, near: 0.066, target: close }, { at: LIT - 0.6, turn: 74, pitch: 20, near: 0.07, target: close }, { at: LIT + 0.7, turn: 62, pitch: 20, near: 0.12, target: [ROCK.x + 0.2, 0.95, ROCK.z] }, { at: LIT + 1.5, turn: 44, pitch: 24, near: 0.18, target: [ROCK.x + 0.8, 0.8, ROCK.z] }, { at: 7.2, turn: -5, pitch: 35, near: 0.34, high: 0.3, target: wide }, { at: IN, turn: -2, pitch: 40, near: 0.3, high: 0.29, target: wide }, { at: TOOT + 0.7, turn: -2, pitch: 40, near: 0.3, high: 0.29, target: wide },
+        { at: DOOR - 0.2, turn: -10, pitch: 30, near: 0.075, target: [ROCK.x + (tall ? 0.45 : 0.9), 0.3, ROCK.z + 0.1] }, { at: OUT + 0.3, turn: -12, pitch: 29, near: 0.078, target: [ROCK.x + (tall ? 0.45 : 0.9), 0.4, ROCK.z + 0.1] }, { at: OUT + 2, turn: -14, pitch: 28, near: 0.082, target: [ROCK.x + (tall ? 0.45 : 0.9), 0.4, ROCK.z + 0.1] }, { at: OUT + 3.4, turn: -2, pitch: 40, near: 0.3, high: 0.29, target: wide }, { at: END, turn: -2, pitch: 40, near: 0.3, high: 0.29, target: wide },
       ]),
-      light: (t) => ({ night: lerp(0.72, 0.97, ramp(t, 0.5, LIT)) * (1 - ramp(t, END - 0.5, END)), sky: ['#141d47', '#4d5f97'], sun: '#9fb4ff', much: 0.9 * hold(t, 0, 0.5, END - 0.6, END) }),
+      light: (t) => ({ night: lerp(0.45, 0.7, ramp(t, 0.5, LIT + 3)) * (1 - ramp(t, END - 0.5, END)), sky: ['#33427f', '#f0a07c'], sun: '#ffc4a0', much: 0.9 * hold(t, 0, 0.5, END - 0.6, END) }),
       play(t) {
-        const there = ramp(t, 0, 0.35) * (1 - ramp(t, END - 0.35, END)); isle.position.y = -1.2 * (1 - there) * (t < 1 ? 0 : 1); isle.scale.setScalar(Math.max(0.01, t < 1 ? 1 : there))
+        const there = ramp(t, 0, 0.35) * (1 - ramp(t, END - 0.35, END)); isle.position.y = -1.2 * (1 - there) * (t < 1 ? 0 : 1); isle.scale.setScalar(K * Math.max(0.01, t < 1 ? 1 : there))
         // Coffee, and then the lamp.
         const on = ramp(t, LIT, LIT + 0.35); pane.color.lerpColors(PANE[0], PANE[1], on); flare.scale.setScalar(Math.max(0.01, (2.4 + 0.3 * Math.sin(t * 5)) * on)); rays.opacity = 0.42 * on; const sweep = t - LIT; beams.rotation.y = lerp(1.9, -0.1, ramp(sweep, 0, 1.6)) - 0.75 * Math.max(0, sweep - 0.8); beams.rotation.z = 0
         const pour = hold(t, POUR, POUR + 0.2, POUR + 0.75, POUR + 0.95), pull = hold(t, LIT - 0.45, LIT - 0.15, LIT + 0.05, LIT + 0.4), inside = hold(t, DOOR, DOOR + 0.35, OUT - 0.35, OUT), away = ramp(t, TOOT + 1.5, DOOR), back = ramp(t, OUT - 0.1, OUT + 1.5), stand = ramp(t, LIT - 0.9, LIT - 0.5), gone = away > 0.99 && back < 0.01
