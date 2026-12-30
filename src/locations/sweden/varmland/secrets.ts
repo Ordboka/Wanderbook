@@ -80,7 +80,7 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
         show(cushion, hold(t, 8.9, 9.05, 11.3, 11.6)); cushion.position.set(cx - 0.13, 0.24 + 0.02 * Math.abs(Math.sin(t * 15)) * (run > 0 && run < 1 ? 1 : 0), 0.42); show(cm, t > 10.15 && t < 11.7 ? pop(part(t, 10.15, 10.4)) * (1 - ramp(t, 11.4, 11.7)) : 0); cm.position.set(cx - 0.16, 0.84, 0.3)
         seals.forEach((o, i) => { const q = STAMP[i], k = ramp(t, q - 0.35, q), back = ramp(t, q + 0.15, q + 0.5), from = i ? V(cx - 0.13, 0.275, 0.42) : V(0.42, 0.3, 0.12), on = V(i ? -0.09 : 0.09, TOP + 0.06, 0.02); show(o, i ? hold(t, 8.9, 9.05, 11.5, 11.7) : hold(t, 6.2, 6.4, 7.3, 7.5)); o.position.lerpVectors(from, on, k - back * k); o.position.y += 0.22 * Math.sin(Math.PI * (back > 0 ? back : k)) * (back > 0 || k < 1 ? 1 : 0); o.rotation.x = 0.4 * k * (1 - back) })
       },
-      focus: 0.084, look: [0, 0.42, 0.1], walk: [[0, 0, 24]], photo: 10.75,
+      focus: 0.09, look: [0, 0.05, 0.4], walk: [[0, 0, 24]], photo: 10.75,
     })
   }
 

@@ -78,7 +78,7 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
         const run = ramp(t, 11.2, 12.2), seat = V(0.72, 0.1, 0.44); wife.g.position.lerpVectors(seat, HER, run); if (run > 0 && run < 1) wife.g.position.z += 0.2 * Math.sin(run * Math.PI); show(wife.g, t > 6.7 && t < FREEZE ? part(t, 6.7, 7.1) : 0, lerp(0.42, 0.34, run)); wife.g.rotation.y = lerp(-0.35, -0.95, run); wife.g.rotation.z = 0.08 * Math.sin(t * 3.2) * hold(t, 7, 7.4, 9.6, 9.9); wife.hug(0.25)
         notes.forEach((o, i) => { const f = ((t - 7.5) * 0.7 + i / 3) % 1; show(o, t > 7.5 + i * 0.3 && t < 9.7 ? Math.min(1, 5 * f, 5 * (1 - f)) : 0); o.position.set(0.66 - 0.4 * f, 0.5 + 0.28 * f + 0.02 * Math.sin(t * 6 + i), 0.52) }); show(song, t > 8.3 && t < 9.8 ? pop(part(t, 8.3, 8.55)) * (1 - ramp(t, 9.5, 9.8)) : 0); song.position.set(0.66, 0.62, 0.52)
       },
-      focus: 0.106, look: [0, 0.72, 0.1], walk: [[0, 0, 22]], photo: 10.35,
+      focus: 0.12, look: [0, 0.05, 0.55], walk: [[0, 0, 22]], photo: 10.35,
     })
   }
 
