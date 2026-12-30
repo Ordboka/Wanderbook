@@ -10,7 +10,7 @@ The site stays on GitHub Pages. The browser talks straight to [Supabase](https:/
 | `src/core/account.ts` | Logging in and out, and when to save |
 | `src/core/sync.ts` | Puts the copy in the browser and the one in the account together |
 | `src/ui/account.ts` | What it says on the title page |
-| `supabase/schema.sql` | The database |
+| `supabase/migrations` | The database. A change is a new file there (`npx supabase migration new <name>`), never an edit of an old one |
 | `public/privacy.html` | What we store. Change it when that changes |
 | `.github/workflows/awake.yml` | Stops the free project from being paused |
 
@@ -25,8 +25,8 @@ The site stays on GitHub Pages. The browser talks straight to [Supabase](https:/
 
 Once, by the owner. It takes a Supabase and a Google account, and no payment card.
 
-1. **Supabase:** make a project at [supabase.com/dashboard](https://supabase.com/dashboard). Region: Stockholm (`eu-north-1`). It cannot be changed later. Nothing here needs the database password, but keep it in a password manager.
-2. **Table:** paste all of `supabase/schema.sql` into the SQL Editor and run it.
+1. **Supabase:** make a project at [supabase.com/dashboard](https://supabase.com/dashboard). Ours is in Ireland (`eu-west-1`). It cannot be changed later. Nothing here needs the database password, but keep it in a password manager.
+2. **Table:** `npx supabase login`, `npx supabase link --project-ref <ref>`, then `npx supabase db push --remote --dry-run` to see what will happen, and `npx supabase db push --remote` to do it.
 3. **Google:** at [console.cloud.google.com](https://console.cloud.google.com/auth/overview) make a project and fill in the Google Auth Platform pages.
    - Audience: External. Branding: Wanderbook, with `https://kart.sandraogbenjamin.no/` and `https://kart.sandraogbenjamin.no/privacy.html`.
    - Data access: only `openid`, `userinfo.email` and `userinfo.profile`.

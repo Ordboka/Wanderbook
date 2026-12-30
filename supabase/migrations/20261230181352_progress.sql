@@ -1,4 +1,4 @@
--- The whole database: one row for each visitor who logs in. Paste it into the SQL editor of a new Supabase project.
+-- The whole database: one row for each visitor who logs in.
 -- The key in the web page is public, so these rules are all that keeps people out of each other's rows.
 
 create table public.progress (
