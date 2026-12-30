@@ -5,7 +5,7 @@ import type { P2 } from '@/engine/kit'
 import { dress, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { train } from '../vehicles'
-import { bog, farmed, field, frost, ground, isle } from './ground'
+import { bog, farmed, field, frost, ground, isle, vattern } from './ground'
 import place from './location'
 import { birch, church, faint, ferry, mist as veil, smoke, spruce, wall } from './models'
 import { secrets } from './secrets'
@@ -64,7 +64,7 @@ export default defineScene(place, {
 
     // ---------- trains and cars, and the ferry to the island ----------
     const express = train(kit, root, 'sj', 4), krosa = [0, 1, 2].map(() => train(kit, root, 'krosa', 2)), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#b9bec4'].map((q) => { const g = kit.car(root, q); g.scale.setScalar(0.42); return g }), boat = ferry(kit, root), clouds = [[-11, 6.6, -9, 1.2], [9, 6.8, -13, 1.1], [15, 6.2, 4, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff2ee'))
-    faint(boat); const [ax, az] = land.at(58.022, 14.45), [bx, bz] = land.at(58.03, 14.375), sea = land.lakes[1].y
+    faint(boat); const [ax, az] = land.at(58.022, 14.45), [bx, bz] = land.at(58.03, 14.375), sea = vattern()
     /** Every carriage keeps its place in the train, also at the end of the line. */
     const ride = (o: T.Object3D[], line: Line, t: number, speed: number, [a, b]: [number, number] = [0, line.way.long]) => { const long = 0.48 * (o.length - 1), from = a + long + 0.3, to = b - 0.3, d = to - from, k = (t * speed) % (2 * d + 4), back = k > d + 2; run(o, line, back ? to - long - Math.min(d, k - d - 2) : from + Math.min(d, k), back) }
     every((t) => {
