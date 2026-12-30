@@ -3,6 +3,7 @@ import { hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { defineFinale, type Cue } from '@/engine/party'
 import { V, beat, chord, crowd, follow, mould, onLand, pace, pen } from '@/engine/stagecraft'
 import { train } from '../../vehicles'
+import { ground } from '../ground'
 import { ROUND, folk, stand } from '../stage'
 
 export const title = 'The bridge takes the long way'
@@ -12,7 +13,7 @@ export default defineFinale({
   text: 'Coming from Denmark, the Öresund Bridge starts as a tunnel. A tall bridge there would have stood in the way of the planes landing in Copenhagen. So the first four kilometres go under the sea, and only then does the train come up to look at the view.',
   source: 'https://sv.wikipedia.org/wiki/%C3%96resundsbron',
 
-  // Two engineers have a drawing. The bridge comes up out of the sea just in front of the train and dives again after every stroke, as the real one does. The ring of the Å has no way out.
+  // Two engineers stand on the real beach at Falsterbo with a drawing. The bridge comes up out of the sea just in front of the train and dives again after every stroke, as the real one does. The ring of the Å has no way out.
   show(stage) {
     const { kit, root, sound, sparks, perform } = stage, GO = 2, RINGED = 12.6, TURNED = 16.4, END = 19.3, S = 0.62
     // Rails do not take corners, so these letters have bends.
@@ -36,7 +37,7 @@ export default defineFinale({
 
     // ---------- the train, and the two with the drawing ----------
     const cars = train(kit, root, 'oresund', 4); cars.forEach((c) => c.scale.setScalar(S)); const beam = kit.live(root); kit.halo(beam, '#fff1c0', 0.9, 0, 0, 0, { strength: 0.9, always: true })
-    const PIER = V(-6.3, 0, 13.9), islet = kit.live(root, PIER.x, 0, PIER.z); kit.disk(islet, '#8d938f', 0.75, 0.12, 0, -0.04, 0, 0.62, 14); kit.disk(islet, '#a9b27a', 0.6, 0.03, 0, 0.07, 0, 0.56, 14)
+    const PIER = V(-6.98, 0, 12.62); PIER.y = ground().floor(PIER.x, PIER.z)
     const boss = folk(kit, root, '#f29a2e', { hat: '#ffffff' }), mate = folk(kit, root, '#f29a2e', { hat: '#ffd23f', trousers: '#2f4a78' }), plan = kit.live(root), lantern = kit.live(root); for (const f of [boss.g, mate.g]) for (const y of [0.18, 0.25]) kit.disk(f, '#e8f4a0', 0.106, 0.02, 0, y, 0, 0.1, 10)
     kit.box(plan, '#3f74b8', 0.46, 0.3, 0.008); { const W = 0.09; for (const s of name.strokes) for (let k = 0; k < 14; k++) { const a = s.at(k / 13); kit.ball(plan, '#ffffff', 0.008, (a.x) * W, 0.13 + a.y * W, 0.006, 0.008, 0.003) } } kit.rod(lantern, '#3a3a44', [0, 0, 0], [0, 0.5, 0], 0.012); kit.ball(lantern, kit.lit('#ffd98a'), 0.045, 0, 0.52, 0); kit.halo(lantern, '#ffc060', 1.7, 0, 0.52, 0, { strength: 0.75, always: true })
     const isle = kit.live(root, HUB.x, 0, HUB.z); kit.disk(isle, '#8d938f', 0.27, 0.42, 0, -0.04, 0, 0.23, 14); kit.disk(isle, '#a9b27a', 0.22, 0.03, 0, 0.37, 0, 0.2, 14)
@@ -46,7 +47,7 @@ export default defineFinale({
     /** A place on the line. In between two strokes it is under water, and past the end it goes round and round. */
     const spot = (d: number, out = V()) => { if (d > line.starts[last]) d = line.starts[last] + ((d - line.starts[last]) % loop.long); const i = Math.max(0, line.starts.findLastIndex((s) => s <= d)), on = d >= 0 && d - line.starts[i] <= name.strokes[i].long; line.at(Math.max(0, d), w); name.put(w.x, w.y, 0, out); if (d < 0) { const u = name.strokes[0].way(0); out.x += u.x * d * name.size; out.z -= u.y * d * name.size } return out.setY(on ? (d > line.starts[last] ? high(last, Math.max(d - line.starts[last], far(now) > line.long ? 1 : 0)) : high(i, d - line.starts[i])) : -0.5) }
     let now = 0
-    const mid: [number, number, number] = [MID[0], 0.2, MID[1] + 0.1], LEN = 0.47 * S / name.size
+    const mid: [number, number, number] = [MID[0], 0.2, MID[1] - 0.8], LEN = 0.47 * S / name.size
     const dives = name.strokes.slice(1).map((_, i) => { const d = line.starts[i + 1]; let a = GO; while (far(a) < d && a < RINGED) a += 0.02; return { t: a, p: name.put(name.strokes[i + 1].at(0.02).x, name.strokes[i + 1].at(0.02).y) } })
     const rattle = (from: number, n: number, v: number): Cue[] => beat(from, 0.3, n, (i) => { sound.note(45, { voice: 'wood', dur: 0.05, vol: v }); sound.note(43, { voice: 'wood', dur: 0.05, vol: v * 0.8, delay: 0.08 }); if (i % 2) sound.hiss({ from: 700, to: 900, dur: 0.25, vol: 0.02 }) })
     const LINE = ['57:.5 60:.5 64:.5 69:.5 67:.5 64:.5 60:.5 64:.5', '55:.5 59:.5 62:.5 67:.5 66:.5 62:.5 59:.5 62:.5', '53:.5 57:.5 60:.5 65:.5 64:.5 60:.5 57:.5 60:.5', '52:.5 56:.5 59:.5 64:.5 68:.5 71:.5 68:.5 64:.5']
@@ -72,7 +73,7 @@ export default defineFinale({
         // Every carriage follows the one in front, also under water.
         cars.forEach((c, i) => { const x = d - (i + 0.5) * LEN; spot(x + LEN * 0.42, p); spot(x - LEN * 0.42, z); w.subVectors(p, z); c.visible = t > GO - 0.2 && Math.max(p.y, z.y) > -0.19 && x > -0.4; if (p.y < -0.4) p.y = -0.45; if (z.y < -0.4) z.y = -0.45; w.y = p.y - z.y; c.position.addVectors(p, z).multiplyScalar(0.5); c.position.y += 0.012; c.rotation.set(0, Math.atan2(-w.z, w.x), Math.atan2(w.y, Math.hypot(w.x, w.z)), 'YXZ'); if (!i) { beam.visible = c.visible; beam.position.copy(p).setY(p.y + 0.1) } })
         // Everything was done exactly as on the drawing. It was upside down.
-        const there = t > RINGED + 0.6, base = there ? HUB : PIER, y = there ? 0.4 : 0.1, k = there ? 0.62 : 1, look = spot(d, V()), on = hold(t, 0, 0.25, END, END + 1), turnPlan = ramp(t, TURNED - 0.5, TURNED); islet.visible = t < RINGED - 1; isle.visible = d > line.starts[last] - 0.6; isle.position.y = -0.5 * (1 - ramp(d, line.starts[last] - 0.6, line.starts[last] - 0.1)) 
+        const there = t > RINGED + 0.6, base = there ? HUB : PIER, y = there ? 0.4 : PIER.y, k = there ? 0.62 : 1, look = spot(d, V()), on = hold(t, 0, 0.25, END, END + 1), turnPlan = ramp(t, TURNED - 0.5, TURNED); isle.visible = d > line.starts[last] - 0.6; isle.position.y = -0.5 * (1 - ramp(d, line.starts[last] - 0.6, line.starts[last] - 0.1)) 
         stand(boss.g, base.x - 0.17 * k, y, base.z, there ? undefined : { x: base.x + 0.4, z: base.z + 2 }); stand(mate.g, base.x + 0.17 * k, y + 0.05 * hop(t, 1.35, 1.6), base.z + 0.02, there ? undefined : { x: base.x - 0.6, z: base.z + 2 }); for (const f of [boss.g, mate.g]) { f.scale.setScalar((there ? 0.5 : 0.9) * on); f.visible = t < RINGED - 1 || there }
         if (there) { boss.g.rotation.y = 0.1 + 0.25 * Math.sin(t * 1.3); mate.g.rotation.y = t < 15.6 ? Math.atan2(look.x - mate.g.position.x, look.z - mate.g.position.z) : -0.6 }
         const ps = there ? 0.55 : 0.95; plan.visible = boss.g.visible; plan.scale.setScalar(ps); plan.position.set(0, 0.24, 0.23).applyQuaternion(boss.g.quaternion).multiplyScalar(there ? 0.5 : 0.9).add(boss.g.position); plan.rotation.set(-0.75, boss.g.rotation.y, 0, 'YXZ'); plan.translateY(-0.13 * ps); if (there) { plan.translateY(0.13 * ps); plan.rotateZ(Math.PI * (1 + turnPlan)); plan.translateY(-0.13 * ps) }
