@@ -5,6 +5,7 @@ import type { SceneDef } from '@/core/types'
 import { arrange, offset, type Box } from './labels'
 import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
+import { Keys } from './keys'
 import { clock } from './kit'
 import type { Finale, Light } from './party'
 import { sound } from './sound'
@@ -17,6 +18,8 @@ const NIGHT = { sky: ['#0b1030', '#34406f'], sun: '#a9c0ff', sunPower: 1.25, sky
 const CLOSEST = 3, TOUCH = 1.5, FAR = 260
 /** A second tap within this many milliseconds and pixels makes it a double tap. A finger wobbles more than a mouse before it means to drag. */
 const AGAIN = 300, NEARBY = 40, WOBBLE = { mouse: 7, touch: 12 }
+/** With the keyboard, in one second: how much of the height of the picture goes by, how many degrees it turns and tilts, and how many times it doubles in size. */
+const SPEED = { move: 0.75, turn: 80, tilt: 45, zoom: 1.5 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 export interface StageEvents {
@@ -86,6 +89,11 @@ export class Stage {
   private partyOver: (() => void) | null = null
   private eve = 0 // how dark it was when the show began
   private dive: { at: T.Vector3; done: () => void; since: number } | null = null
+  /** The ring in the middle of the map: what the keyboard points with. */
+  private ring = Object.assign(document.createElement('i'), { className: 'aim' })
+  /** How far the ring is from the middle, in pixels to the right and up. It only leaves it where the map can go no further: for the rim, and for what is up in the sky. */
+  private astray = { x: 0, y: 0 }
+  private keys: Keys
 
   constructor(private canvas: HTMLCanvasElement, private labels: HTMLElement, private on: StageEvents) {
     this.renderer = new T.WebGLRenderer({ canvas, antialias: true })
@@ -129,6 +137,13 @@ export class Stage {
     }
 
     this.controls()
+    canvas.after(this.ring)
+    this.keys = new Keys(canvas, {
+      move: (right, up, turn) => this.push(right, up, turn),
+      zoom: (nearer) => { const { x, y } = this.spot(); this.zoom(2 ** (-nearer * SPEED.zoom), x, y) },
+      // Not while the map is on its way to or from a close-up: then there is no ring.
+      tap: () => { if (this.visit) return; const { x, y } = this.spot(); this.tap(x, y, true) },
+    })
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement!)
     this.resize()
     this.renderer.setAnimationLoop((now) => this.frame(now))
@@ -161,6 +176,7 @@ export class Stage {
     this.goal = { ...this.home, target: this.home.target.clone() }
     this.eye = { ...this.home, dist: this.home.dist * (calm.matches ? 1 : 1.35), yaw: this.home.yaw - (calm.matches ? 0 : globe ? 80 : 25), target: this.home.target.clone() }
     this.reading = null
+    this.settle(0, 0)
     this.labels.replaceChildren(this.tip)
     this.tell()
     this.tags = world.doors.map((d) => {
@@ -275,6 +291,7 @@ export class Stage {
     this.dive = null
     this.visit = null
     this.goal = { ...this.home, target: this.home.target.clone() }
+    this.settle(0, 0)
   }
   /** Turn the map so that north is up. */
   faceNorth() {
@@ -287,11 +304,7 @@ export class Stage {
   enter(path: string) {
     const next = this.tags.find((t) => t.next === path), at = this.world?.doors.find((d) => d.path === path)?.group.position ?? next?.spots![next.side] ?? next?.at
     if (!at || calm.matches) return Promise.resolve()
-    if (this.globe) { // turn it, rather than fly right through
-      const { phi, theta } = new T.Spherical().setFromVector3(at), yaw = theta * T.MathUtils.RAD2DEG
-      this.goal.pitch = 90 - phi * T.MathUtils.RAD2DEG
-      this.goal.yaw = yaw + Math.round((this.goal.yaw - yaw) / 360) * 360
-    }
+    if (this.globe) this.face(at) // turn it, rather than fly right through
     return new Promise<void>((done) => (this.dive = { at: at.clone(), done, since: performance.now() }))
   }
 
@@ -321,6 +334,13 @@ export class Stage {
   private slide() {
     const { clientWidth: w, clientHeight: h } = this.canvas
     this.camera.setViewOffset(w, h, -this.shift / 2, 0, w, h)
+    this.settle()
+  }
+  /** Puts the ring where `astray` says, but never off the screen. */
+  private settle(x = this.astray.x, y = this.astray.y) {
+    const { clientWidth: w, clientHeight: h } = this.canvas, wide = Math.max(0, (w - this.shift) / 2 - 24), high = Math.max(0, h / 2 - 24)
+    this.astray = { x: T.MathUtils.clamp(x, -wide, wide), y: T.MathUtils.clamp(y, -high, high) }
+    this.ring.style.translate = `${this.shift / 2 + this.astray.x}px ${-this.astray.y}px`
   }
   private refit(change: () => void) {
     const before = this.fit()
@@ -437,9 +457,19 @@ export class Stage {
     l.addEventListener('pointerup', (e) => up(e, true))
     l.addEventListener('pointercancel', (e) => up(e, true))
     l.addEventListener('click', (e) => { if (e.detail && moved >= WOBBLE.touch) e.stopPropagation() }, { capture: true })
+    // The browser scrolls to a sign that gets the focus off the screen. The map has to move instead.
+    l.addEventListener('scroll', () => l.scrollTo(0, 0))
+    l.addEventListener('focusin', (e) => { if (this.keys.tabbed) this.bring(e.target as HTMLElement) })
+    c.addEventListener('blur', () => { this.ring.removeAttribute('data-over'); this.pointOut() })
     c.addEventListener('pointerleave', () => { this.pointOut(); if (!this.tipUntil) this.tell() })
     c.addEventListener('contextmenu', (e) => e.preventDefault())
     c.addEventListener('wheel', (e) => { e.preventDefault(); this.zoom(Math.exp(T.MathUtils.clamp(e.deltaY, -120, 120) * 0.0014), e.clientX, e.clientY) }, { passive: false })
+  }
+  /** The ring fills when there is something to tap in it. It says as much as the hand of the mouse does, and no more. */
+  private sense() {
+    const { x, y } = this.spot(), { door, secret, sight, next } = (!this.partyOver && !this.visit && this.hit(x, y, true)) || {}
+    this.ring.toggleAttribute('data-over', !!(door || secret || sight || next))
+    this.pointOut(next)
   }
   private unwait() { clearTimeout(this.waiting?.timer); this.waiting = null }
   /** Fingers take hold of a camera that is still on its way: it stops there. */
@@ -539,14 +569,54 @@ export class Stage {
     const from = this.under(x0, y0), to = this.under(x, y), k = (this.eye.dist * 0.57) / this.canvas.clientHeight, t = this.goal.target, was = t.clone()
     // Near the horizon a pixel is a very long way, so there is a limit. In the sky there is nothing to hold: then it goes by the middle of the picture.
     if (from && to) t.add(from.sub(to).clampLength(0, 8 * k * Math.hypot(dx, dy)))
-    else {
-      const a = this.eye.yaw * T.MathUtils.DEG2RAD, far = dy / Math.max(0.3, Math.sin(this.eye.pitch * T.MathUtils.DEG2RAD))
-      t.x -= (dx * Math.cos(a) + far * Math.sin(a)) * k
-      t.z -= (far * Math.cos(a) - dx * Math.sin(a)) * k
-    }
+    else this.drift(this.eye, dx * k, dy * k)
     this.stay()
     this.eye.target.add(was.subVectors(t, was))
     this.rise()
+  }
+  /** Moves the map along the ground, as seen from `from`: to the right and towards the visitor. */
+  private drift({ yaw, pitch }: Angle, dx: number, dy: number) {
+    const a = yaw * T.MathUtils.DEG2RAD, far = dy / Math.max(0.3, Math.sin(pitch * T.MathUtils.DEG2RAD)), t = this.goal.target
+    t.x -= dx * Math.cos(a) + far * Math.sin(a)
+    t.z -= far * Math.cos(a) - dx * Math.sin(a)
+  }
+  /** Where the ring is on the screen. */
+  private spot() { return { x: (this.canvas.clientWidth + this.shift) / 2 + this.astray.x, y: this.canvas.clientHeight / 2 - this.astray.y } }
+  /** The arrow keys: look further to the right or further up, or go around that way. */
+  private push(right: number, up: number, turn: boolean) {
+    this.steer()
+    if (this.globe) return this.turn(-right * SPEED.turn / 0.3, up * SPEED.turn / 0.3)
+    if (turn) return this.spin(right * SPEED.turn, up * SPEED.tilt)
+    this.visit = null
+    const h = this.canvas.clientHeight, k = (2 * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD) * this.goal.dist) / h, go = h * SPEED.move, { x, y } = this.astray
+    // A ring that has left the middle goes back there first.
+    const back = (by: number, from: number) => (by * from < 0 ? Math.sign(by) * Math.min(Math.abs(by), Math.abs(from)) : 0), dx = back(right * go, x), dy = back(up * go, y)
+    this.drift(this.goal, (dx - right * go) * k, (up * go - dy) * k)
+    const { yaw, pitch, target } = this.goal, short = target.clone(), a = yaw * T.MathUtils.DEG2RAD
+    this.stay()
+    short.sub(target)
+    this.settle(x + dx + (short.x * Math.cos(a) - short.z * Math.sin(a)) / k, y + dy - ((short.x * Math.sin(a) + short.z * Math.cos(a)) * Math.max(0.3, Math.sin(pitch * T.MathUtils.DEG2RAD))) / k)
+    this.rise()
+  }
+  /** Somebody went to this sign with Tab. If it is off the screen, or almost, the map moves there. */
+  private bring(el: HTMLElement) {
+    const tag = this.tags.find((t) => t.el === el)
+    if (!tag || this.dive || this.partyOver) return
+    const at = (tag.spots?.[tag.side] ?? tag.at).clone()
+    if (tag.on) tag.on.localToWorld(at)
+    if (this.globe) return this.face(at)
+    const { x, y } = at.clone().project(this.camera)
+    if (!this.visit && Math.abs(x) < 0.85 && Math.abs(y) < 0.8) return
+    this.visit = null
+    this.goal.target.set(at.x, this.goal.target.y, at.z)
+    this.stay()
+    this.settle(0, 0)
+  }
+  /** Turns the globe until this spot is in front. */
+  private face(at: T.Vector3) {
+    const { phi, theta } = new T.Spherical().setFromVector3(at), yaw = theta * T.MathUtils.RAD2DEG
+    this.goal.pitch = 90 - phi * T.MathUtils.RAD2DEG
+    this.goal.yaw = yaw + Math.round((this.goal.yaw - yaw) / 360) * 360
   }
   /** From close by: go over what stands in the way, not into it. */
   private rise() {
@@ -627,6 +697,7 @@ export class Stage {
   private frame(now: number) {
     const real = Math.min(0.25, (now - this.last) / 1000 || 0.016), dt = Math.min(0.05, real)
     this.last = now
+    this.keys.pass(real)
     clock.time.value += dt
     const world = this.world
     this.night = T.MathUtils.clamp(this.night + ((this.dark ? 1 : 0) - this.night > 0 ? dt : -dt) / 1.4, 0, 1)
@@ -639,6 +710,7 @@ export class Stage {
     if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt) }
     this.renderer.render(this.scene, this.camera)
     if (world) this.place()
+    if (this.keys.on && this.ticks % 6 === 0) this.sense()
   }
 
   private light(k: number, dt: number, { sky, sun, much = 0, dim = 1 }: Light = {}) {

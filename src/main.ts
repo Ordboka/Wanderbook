@@ -135,7 +135,7 @@ async function travel() {
   welcome(place)
 }
 addEventListener('hashchange', travel)
-addEventListener('pointerdown', () => sound.wake(), { capture: true })
+for (const touch of ['pointerdown', 'keydown']) addEventListener(touch, () => sound.wake(), { capture: true })
 void account.start()
 await travel()
 

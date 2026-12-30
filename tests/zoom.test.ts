@@ -10,7 +10,7 @@ function stage(pitch = 35) {
   const on: Record<string, (e: object) => void> = {}, view = () => ({ yaw: 20, pitch, dist: 34, target: new T.Vector3(1, 0, 2) })
   const signs: Record<string, (e: object) => void> = {}, labels = { addEventListener: (n: string, f: (e: object) => void) => (signs[n] = f) }
   const canvas = { clientWidth: 1000, clientHeight: 700, style: {}, dataset: {}, setPointerCapture() {}, addEventListener: (n: string, f: (e: object) => void) => (on[n] = f), getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 700 }) }
-  const s = Object.assign(Object.create(Stage.prototype), { nearer: 1, tip: {}, globe: 0, canvas, labels, waiting: null, on: { compass() {}, covered: () => 0 }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), ray: new T.Raycaster(), goal: view(), eye: view(), home: view(), north: 0, visit: null, dive: null, margin: 0, shift: 0 })
+  const s = Object.assign(Object.create(Stage.prototype), { nearer: 1, tip: {}, globe: 0, canvas, labels, waiting: null, on: { compass() {}, covered: () => 0 }, camera: new T.PerspectiveCamera(32, 1000 / 700, 0.5, 260), ray: new T.Raycaster(), goal: view(), eye: view(), home: view(), north: 0, visit: null, dive: null, margin: 0, shift: 0, ring: { style: {} }, astray: { x: 0, y: 0 } })
   const run = (frames: number) => { while (frames--) { s.move(1 / 60); s.camera.updateMatrixWorld() } }
   const wheel = (deltaY: number, x: number, y: number) => on.wheel({ deltaY, clientX: x, clientY: y, preventDefault() {} })
   const ground = (x: number, y: number): T.Vector3 => { s.point(x, y); return s.ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), 0), new T.Vector3()) }
@@ -319,4 +319,19 @@ test('a pinch works with a finger on a sign', () => {
   signs.pointerdown(at(1, 450)); on.pointerdown(at(2, 550))
   for (let i = 1; i <= 25; i++) { signs.pointermove(at(1, 450 - 2 * i)); on.pointermove(at(2, 550 + 2 * i)) }
   expect(s.goal.dist).toBeCloseTo(17, 1)
+})
+
+test('the arrow keys move the map, and at the rim the ring goes on by itself', () => {
+  const { s, run } = stage(), ahead = (seconds: number) => { for (let i = 0; i < seconds * 20; i++) s.push(0, 0.05, false) }
+  ahead(0.3); run(300)
+  expect(s.spot()).toEqual({ x: 500, y: 350 })
+  expect(s.eye.target.distanceTo(new T.Vector3(1, 0, 2))).toBeGreaterThan(3)
+  ahead(3)
+  expect(s.spot().y).toBeCloseTo(24)
+  expect(s.spot().x).toBeCloseTo(500, 0)
+  const rim = s.goal.target.clone()
+  s.push(0, -0.2, false) // back to the middle first
+  expect(s.goal.target.distanceTo(rim)).toBeCloseTo(0)
+  s.push(0, -3, false)
+  expect(s.spot().y).toBeCloseTo(676, 0) // and across the island to the other rim
 })

@@ -15,6 +15,12 @@ canvas:active { cursor: grabbing; }
 canvas[data-over] { cursor: pointer; }
 canvas[data-held='move'] { cursor: grabbing; }
 canvas[data-held='turn'] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%2324304a' stroke-width='5.500'%3E%3Cpath d='M6 13a10.500 10.500 0 0 1 19.500-1.500M26 5v7h-7M26 19a10.500 10.500 0 0 1-19.500 1.500M6 27v-7h7'/%3E%3C/g%3E%3Cpath stroke='%23fff' stroke-width='2.500' d='M6 13a10.500 10.500 0 0 1 19.500-1.500M26 5v7h-7M26 19a10.500 10.500 0 0 1-19.500 1.500M6 27v-7h7'/%3E%3C/svg%3E") 16 16, move; }
+canvas:focus { outline: none; }
+/* The keyboard points with this ring, in the middle of the map. It is only there when the keyboard is used, and fills when there is something to tap. */
+.aim { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 2px var(--ink); pointer-events: none; opacity: 0; }
+.aim::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--ink); scale: 0; transition: scale .12s; }
+.aim[data-over]::after { scale: 1; }
+body.keys:not(.watching, .partying) canvas:focus + .aim { opacity: 1; }
 #labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 /* Places have the blue signs of Norwegian roads, with the coat of arms if there is one. A ring stands on the place, and the sign goes around it (`data-side`, see labels.ts). */
 /* The ring fills up like a pie as things are found, white for what is left and blue for what is found, on the map and on the board alike. Complete is a star. Even sizes, so that the star sits in the middle. */
@@ -119,7 +125,8 @@ body.watching #hud .card :is(button, .inside) { pointer-events: none; }
 .moves { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto auto; gap: 1px 9px; padding: 7px 12px 8px; border-radius: 6px; font-size: 14px; line-height: 1.35; color: var(--ink); background: #fffaf0d9; box-shadow: 0 2px 8px #1b2a4440; transition: opacity .4s; }
 .moves dt { font-weight: 700; text-align: right; }
 body.partying .moves { opacity: 0; }
-@media (hover: none) { .moves { display: none; } } /* fingers find out by themselves */
+body:not(.keys) .moves .by-keys, body.keys .moves .by-hand { display: none; }
+@media (hover: none) { body:not(.keys) .moves { display: none; } } /* fingers find out by themselves */
 /* No room for both: messages and cards go first. */
 @media (max-width: 1080px) { .notes:has(.whisper, .cards > *) ~ .moves { opacity: 0; } }
 /* A passing remark, with a piece of the band. */
@@ -129,6 +136,7 @@ body.partying .moves { opacity: 0; }
 .letter { --high: calc(46px * var(--tall)); position: relative; padding-top: .02px; border-radius: 9px; background: var(--paper); box-shadow: 0 1px 0 #0002, 0 10px 30px #1b2a4460; animation: rise .45s cubic-bezier(.2, 1.3, .4, 1); }
 .letter::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--high); border-radius: 9px 9px 0 0; background: var(--band) 0 0 / auto 100%; box-shadow: 0 1px 3px #0004; }
 .find { margin-top: var(--high); padding: 14px 22px 17px; min-height: 128px; max-height: min(48dvh, 420px); overflow: auto; overscroll-behavior: contain; }
+.find:focus { outline: none; }
 .find::before { content: ''; float: right; width: 142px; height: 86px; } /* the text goes around the stamp */
 .find b { font: var(--weight, 700) var(--size, 23px)/1.2 var(--face, Alegreya), var(--title); color: var(--pen); }
 .corner { position: absolute; right: 20px; top: 14px; width: 86px; pointer-events: none; --ground: var(--find); }

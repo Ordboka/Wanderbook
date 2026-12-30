@@ -60,6 +60,8 @@ export class Hud {
   private moves = h('dl.moves', { 'aria-label': 'How to get around' })
   private needle = h('span.needle', { 'aria-hidden': 'true' })
   private heading = NaN
+  /** What had the focus before a card was opened with the keyboard. */
+  private from: HTMLElement | null = null
   /** How many pixels at the bottom of the screen are behind a card. */
   covered = 0
 
@@ -95,7 +97,9 @@ export class Hud {
   show(place: Place, globe = false) {
     this.place = place
     const moves = globe ? [['Drag', 'turn'], ['Scroll', 'zoom']] : [['Drag', 'move'], ['Ctrl + drag', 'turn and tilt'], ['Scroll', 'zoom']]
-    this.moves.replaceChildren(...moves.flatMap(([how, what]) => [h('dt', {}, how), h('dd', {}, what)]))
+    const keys = [['Arrows', globe ? 'turn' : 'move'], ...(globe ? [] : [['Shift + arrows', 'turn and tilt']]), ['+ and −', 'zoom'], ['Enter', 'tap in the ring'], ['Tab', 'next sign']]
+    const list = (rows: string[][], by: 'hand' | 'keys') => rows.flatMap(([how, what]) => [h(`dt.by-${by}`, {}, how), h(`dd.by-${by}`, {}, what)])
+    this.moves.replaceChildren(...list(moves, 'hand'), ...list(keys, 'keys'))
     dress(this.root, place)
     // A country has the signs of its own roads (style.css). Everywhere else they go with the continent, or with the world.
     const land = address(place)[0]?.path
@@ -168,14 +172,21 @@ export class Hud {
   /** Cards stay until the visitor closes them, or opens another. */
   private open(place: Place, kind: 'secret' | 'sight' | 'all', icon: string, when: Date, ...text: (Node | false | undefined)[]) {
     const corner = h(`div.corner.${kind}`, {}, kind === 'all' ? stuck(place) : h('span.stamp', { 'data-country': country(place) }, icon, postmark(place, when)), h('div.address', { 'aria-hidden': 'true' }, ...address(place).reverse().map(called)))
-    const letter = h('article.find', {}, h('div', {}, ...text))
+    const letter = h('article.find', { tabindex: '-1' }, h('div', {}, ...text))
     // The stamp is stuck to the letter, so it goes along when somebody scrolls.
     letter.addEventListener('scroll', () => { corner.style.transform = `translateY(${-letter.scrollTop}px)`; corner.style.opacity = String(Math.max(0, 1 - letter.scrollTop / 70)) }, { passive: true })
+    const from = document.activeElement as HTMLElement | null, keys = document.body.classList.contains('keys')
+    if (!keys) this.from = null
+    else if (!this.cards.contains(from)) this.from = from
     this.cards.replaceChildren(h('div.letter', {}, letter, corner, h('button.dismiss', { 'aria-label': 'Close', onclick: () => this.close() }, '×')))
+    if (keys) letter.focus({ preventScroll: true }) // so that the arrows scroll it, and Tab goes to what is on it
   }
   close() {
     if (!this.cards.firstChild) return
+    const { from } = this, inside = this.cards.contains(document.activeElement)
+    this.from = null
     this.cards.replaceChildren()
+    if (inside && from?.isConnected) from.focus({ preventScroll: true })
     this.act.closed()
     const next = this.waiting
     this.waiting = null
