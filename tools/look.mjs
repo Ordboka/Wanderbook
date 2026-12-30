@@ -14,7 +14,7 @@
 //   play=saw@2.5              a show at 2.5 seconds, with its own camera. @40% works too, and play=finale@8 is the celebration
 //   play=saw@2.5,free,dist=6  the same, with your own camera
 // And these become many views:
-//   film=saw/0.5              a whole show, a picture every half second (every second without /0.5). film=finale too
+//   film=saw/0.5              a whole show, a picture every half second (every second without /0.5). film=finale too, and film=finale:geese is the one in shows/geese.ts
 //   all=35+70                 every show of the place at 35 % and at 70 %
 //
 // W= and H= set the size of a picture, COLS= how many stand beside each other. HUD=1 is the whole page with cards and signs, for one view:
@@ -25,6 +25,8 @@ import { withPlace } from './page.mjs'
 
 const [place, out, ...asked] = process.argv.slice(2)
 if (!place || !out) { console.error('Usage: npm run look -- <place> <out.png> [<view> ...]   What a view is, is explained at the top of tools/look.mjs'); process.exit(1) }
+/** The celebration, or one that is waiting to be chosen. */
+const party = (id) => /^finale(:|$)/.test(id)
 const { env } = process, many = asked.length > 2 || asked.some((v) => /^(film|all)=/.test(v)), W = +(env.W ?? (many ? 560 : 960)), H = +(env.H ?? (many ? 350 : 600))
 const parse = (view) => Object.fromEntries(view.split(',').filter(Boolean).map((p) => { const [k, v] = p.split('='); return [k, v === undefined ? true : isNaN(v) ? v : +v] }))
 mkdirSync(dirname(out), { recursive: true })
@@ -35,30 +37,30 @@ await withPlace(place, { width: W, height: H }, async (page) => {
     const [first, ...rest] = view.split(','), [kind, what] = first.split('='), more = rest.map((r) => `,${r}`).join('')
     if (kind === 'all') return shows.flatMap(([id]) => String(what ?? 50).split('+').map((p) => `play=${id}@${p}%${more}`))
     if (kind !== 'film') return [view]
-    const [id, step = 1] = what.split('/'), seconds = id === 'finale' ? await page.evaluate(async () => { film.rest(false); wanderbook.party(); await new Promise((r) => setTimeout(r, 500)); return wanderbook.stage.world.party.seconds }) : shows.find((s) => s[0] === id)?.[1]
+    const [id, step = 1] = what.split('/'), seconds = party(id) ? await page.evaluate(async (show) => { film.rest(false); await wanderbook.party(undefined, show); return wanderbook.stage.world.party.seconds }, id.split(':')[1]) : shows.find((s) => s[0] === id)?.[1]
     if (!seconds) throw new Error(`No show called ${id}. There are: ${shows.map((s) => s[0]).join(' ')}`)
     return Array.from({ length: Math.ceil(seconds / step) }, (_, i) => `play=${id}@${+Math.max(0.1, i * step).toFixed(2)}${more}`)
   }))).flat()
 
   const pose = async (v) => {
     const [id, at] = String(v.play ?? '').split('@')
-    if (id === 'finale') {
+    if (party(id)) {
       // A celebration only runs forwards. Going on from the last picture saves playing it from the start each time.
-      const goes = await page.evaluate((at) => { const p = wanderbook.stage.world.party; return !!p && !p.over && p.t <= at }, +at || 1)
-      if (!goes) { await page.evaluate((night) => { film.rest(night); document.body.classList.remove('partying'); wanderbook.party() }, !!v.night); await page.waitForFunction(() => { const p = wanderbook.stage.world.party; return p && !p.over }, null, { polling: 50, timeout: 20_000 }) }
+      const goes = await page.evaluate(({ at, id }) => { const p = wanderbook.stage.world.party; return !!p && !p.over && p.t <= at && window.playing === id }, { at: +at || 1, id })
+      if (!goes) { await page.evaluate(({ night, id }) => { film.rest(night); document.body.classList.remove('partying'); window.playing = id; return wanderbook.party(undefined, id.split(':')[1]) }, { night: !!v.night, id }); await page.waitForFunction(() => { const p = wanderbook.stage.world.party; return p && !p.over }, null, { polling: 50, timeout: 20_000 }) }
       await page.evaluate((at) => film.pass(at - wanderbook.stage.world.party.t), +at || 1)
     }
-    const wrong = await page.evaluate(({ v, id, at }) => {
+    const wrong = await page.evaluate(({ v, id, at, big }) => {
       const s = wanderbook.stage, w = s.world, h = s.home
       // Some shows only play after dark.
-      if (id !== 'finale') film.rest(!!v.night || (w.shows.get(id) ?? w.acts.get(id))?.show.when === 'night')
+      if (!big) film.rest(!!v.night || (w.shows.get(id) ?? w.acts.get(id))?.show.when === 'night')
       const cam = { yaw: h.yaw, pitch: h.pitch, dist: h.dist, target: h.target.clone() }
       if (v.top) { Object.assign(cam, { yaw: -s.north, pitch: 89.9, dist: w.kit.land.reach * 3.65 * Math.max(1, 1 / s.camera.aspect) }); cam.target.set(0, 0, 0) }
       for (const k of ['yaw', 'pitch', 'dist']) if (k in v) cam[k] = v[k]
       if ('x' in v || 'z' in v) cam.target.set(v.x ?? 0, v.y ?? 0, v.z ?? 0)
       const put = () => { s.goal = { ...cam, target: cam.target.clone() }; s.eye = { ...cam, target: cam.target.clone() } }
-      if (id !== 'finale') { put(); film.pass(v.t || 0.1) }
-      if (id && id !== 'finale') {
+      if (!big) { put(); film.pass(v.t || 0.1) }
+      if (id && !big) {
         const it = w.shows.get(id) ?? w.acts.get(id)
         if (!it) return `No show called ${id}`
         w.shows.has(id) ? s.play(id) : s.study(id)
@@ -67,7 +69,7 @@ await withPlace(place, { width: W, height: H }, async (page) => {
       if (v.free || !id) put()
       s.camera.far = 900
       s.camera.updateProjectionMatrix()
-    }, { v, id, at })
+    }, { v, id, at, big: party(id) })
     if (wrong) throw new Error(wrong)
   }
 
