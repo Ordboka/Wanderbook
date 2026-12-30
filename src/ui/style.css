@@ -507,19 +507,24 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 :is(body[data-land='sweden'], .tag[data-country='sweden']) { --road: #1360a8; }
 body[data-land='sweden'] { --sight: #7c4a26; & .way { background: #fff; box-shadow: 0 0 0 1.5px #fff, 0 2px 7px #1b2a4460; } & .way:is(:hover, :focus-visible, .lit) { background: #ffeebb; } }
 
+/* ---- Lithuania: green signs, as along its motorways. */
+:is(body[data-land='lithuania'], .tag[data-country='lithuania']) { --road: #00704a; }
+body[data-land='lithuania'] { --sight: #7c4a26; }
+
 /* ---- Outside the countries: no road signs. The panel takes after the design of the world or the continent (design.ts), and the signs take its colours. */
 body:not([data-signs='road']) {
   --road: #1c5c60; --sign: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif; --label: #f8eed6; --rim: #c9993a;
   &[data-signs='europe'] { --road: #1f3f77; --label: #fbfaf5; --rim: #d3a13a; }
-  & .tag:not([data-country='norway'], [data-country='sweden'], .own) b { height: 28px; font-weight: 700; font-size: 17px; color: var(--road); background: var(--label); border: 1.5px solid var(--road); border-radius: 4px; }
-  & .tag:not([data-country='norway'], [data-country='sweden'], .own):is(:hover, :focus-visible) b { background: #ffeebb; }
+  & .tag:not([data-country='norway'], [data-country='sweden'], [data-country='lithuania'], .own) b { height: 28px; font-weight: 700; font-size: 17px; color: var(--road); background: var(--label); border: 1.5px solid var(--road); border-radius: 4px; }
+  & .tag:not([data-country='norway'], [data-country='sweden'], [data-country='lithuania'], .own):is(:hover, :focus-visible) b { background: #ffeebb; }
   & .tag img { height: 17px; margin-left: -3px; box-shadow: 0 0 0 1px #0002; }
   & .way { height: 27px; font-weight: 700; font-size: 15.5px; color: var(--road); background: var(--label); border: 2px solid var(--rim); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--road), 0 2px 7px #1b2a4460; }
   & .way:is(:hover, :focus-visible, .lit) { background: #ffeebb; }
   /* A country keeps the signs of its own roads, also when seen from here. */
   & .tag[data-country='norway'] { --road: #0a47a9; }
   & .tag[data-country='sweden'] { --road: #1360a8; }
-  & .tag:is([data-country='norway'], [data-country='sweden']) { --sign: Barlow, 'DIN Alternate', 'Segoe UI', sans-serif; }
+  & .tag[data-country='lithuania'] { --road: #00704a; }
+  & .tag:is([data-country='norway'], [data-country='sweden'], [data-country='lithuania']) { --sign: Barlow, 'DIN Alternate', 'Segoe UI', sans-serif; }
   & .card, & .tag b, & .way { word-spacing: .1em; }
   & .plate { color: var(--ink); background: var(--paper); border: 0; border-radius: 4px; box-shadow: 0 3px 10px #1b2a4455; }
   & :is(small, .dots span, .book span, summary) { font-variant-numeric: lining-nums tabular-nums; }
@@ -538,7 +543,7 @@ body .tag.own b, body .tag.own:is(:hover, :focus-visible) b { height: auto; padd
 .still svg { display: block; scale: .82; filter: saturate(.3) contrast(.85) brightness(1.08) drop-shadow(0 2px 2px #1b2a4450); }
 body.watching .still, body.partying .still { visibility: hidden; }
 @media (max-width: 700px) {
-  body:not([data-signs='road']) { & .card h1 { font-size: 28px; } & .plate:first-child { padding-top: 22px; } & .tag:not([data-country='norway'], [data-country='sweden'], .own) b { font-size: 15.5px; } }
+  body:not([data-signs='road']) { & .card h1 { font-size: 28px; } & .plate:first-child { padding-top: 22px; } & .tag:not([data-country='norway'], [data-country='sweden'], [data-country='lithuania'], .own) b { font-size: 15.5px; } }
   body:not([data-signs='road']) .plate:first-child::before { height: 14px; }
   .still svg { scale: .55; }
   .tag.own svg { width: 100px; height: auto; }

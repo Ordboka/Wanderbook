@@ -79,6 +79,9 @@ Less certain than the rest:
 ## Sweden
 The colours are in [src/locations/sweden/vehicles.ts](src/locations/sweden/vehicles.ts), with the same shapes. The trains were checked against photographs at [nic.funet.fi](https://www.nic.funet.fi/pub/pics/railways/Sweden/). A bus or a boat is added with the county where it runs, and its comment says where it was seen.
 
+## Lithuania
+The train is LTG Link's electric one: red, with a pale nose and a dark band of windows. The colours come from [Railway Gazette](https://www.railwaygazette.com/business/2024/11/05/ltg-link-unveils-appearance-of-flirt-multiple-units/), and the model is in [src/locations/lithuania/models.ts](src/locations/lithuania/models.ts). The cars and the buses of the Baltic Way have no particular owner.
+
 ## Sources
 Mostly photographs on these pages:
 - Trains: [Norske tog, lines](https://www.norsketog.no/en/lines), [Vy trains](https://mirrors.nic.funet.fi/index/railways/Norway/Vy/index.html), [SJ trains](https://mirrors.nic.funet.fi/index/railways/Norway/sj/index.html), [Railcolor News](https://railcolornews.com/?p=73338), [LKAB's ore engines](https://en.wikipedia.org/wiki/IORE), [Flåm Line](https://en.wikipedia.org/wiki/Fl%C3%A5m_Line)
