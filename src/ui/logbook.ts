@@ -375,7 +375,7 @@ export class Logbook {
     }))
     return [
       this.page(0, undefined, 'contents', false, h('h2', { tabindex: '-1' }, 'Contents'), list),
-      this.page(1, undefined, 'contents', false, right, h('p.covers', {}, h('button.ask', { onclick: () => this.show(FRONT) }, 'Front cover'), h('button.ask', { onclick: () => this.show(BACK) }, 'Back cover')), h('p.unofficial', {}, 'A private hobby project, with no ties to any county or municipality. Coats of arms only show which place is which.')),
+      this.page(1, undefined, 'contents', false, right, h('p.covers', {}, h('button.ask', { onclick: () => this.show(FRONT) }, 'Front cover'), h('button.ask', { onclick: () => this.show(BACK) }, 'Back cover')), h('p.unofficial', {}, 'A private hobby project, with no ties to any county or municipality. Coats of arms only show which place is which. The letters on the signs of Sweden are Tratex by Vägverket, and those of Lithuania ', h('a', { href: 'https://github.com/shoorick/russian-road-sign-font', target: '_blank', rel: 'noopener' }, 'Russian Road Sign'), ' by Alexander Sapozhnikov (', h('a', { href: 'https://creativecommons.org/licenses/by-sa/3.0/', target: '_blank', rel: 'noopener' }, 'CC BY-SA 3.0'), ').')),
     ]
   }
   private line(place: Place, deep: number) {

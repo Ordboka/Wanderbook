@@ -348,6 +348,7 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .part.fresh { animation: fresh .35s; }
 @keyframes fresh { from { opacity: 0; transform: translateX(18px); } }
 .unofficial { margin-top: auto; padding-top: 10px; font-size: 13px; line-height: 1.35; color: #565e72; }
+.unofficial a { color: inherit; }
 .further { columns: 2; column-gap: 30px; font-size: 15.5px; }
 .further li { break-inside: avoid; }
 .maps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
@@ -503,13 +504,37 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 }
 @media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; transition: none !important; } }
 
-/* ---- Sweden: a lighter blue, and the way to the next place in black on white. */
-:is(body[data-land='sweden'], .tag[data-country='sweden']) { --road: #1360a8; }
-body[data-land='sweden'] { --sight: #7c4a26; & .way { background: #fff; box-shadow: 0 0 0 1.5px #fff, 0 2px 7px #1b2a4460; } & .way:is(:hover, :focus-visible, .lit) { background: #ffeebb; } }
+/* ---- Sweden: the blue sign with the name of a place (F10), and to the next place black on white, as in a town. Names in capitals, in Tratex, which has one cut for white letters and one for black. */
+:is(body[data-land='sweden'], .tag[data-country='sweden']) { --road: #005596; }
+.tag[data-country='sweden'] b { padding: 0 8px; font: 12px/1 TratexNeg, var(--sign); text-transform: uppercase; border-radius: 3px; }
+.tag[data-country='sweden']:is(:hover, :focus-visible) b { background: #0a6dba; }
+body[data-land='sweden'] {
+  --sight: #7c4a26;
+  & .plate { border-radius: 5px; }
+  & .card h1 { /* As big as the longest word allows. */ font: min(25px, 216px / var(--letters))/1.15 TratexNeg, var(--sign); text-transform: uppercase; }
+  & .pin::after { font: 13px/1 TratexVit, var(--sign); border-radius: 3px; }
+  & .way { font: 11.5px/1 TratexPos, var(--sign); text-transform: uppercase; background: #fff; border-radius: 3px; box-shadow: 0 0 0 1.5px #fff, 0 2px 7px #1b2a4460; }
+  & .way:is(:hover, :focus-visible, .lit) { background: #ffeebb; }
+}
 
-/* ---- Lithuania: green signs, as along its motorways. */
-:is(body[data-land='lithuania'], .tag[data-country='lithuania']) { --road: #00704a; }
-body[data-land='lithuania'] { --sight: #7c4a26; }
+/* ---- Lithuania: the white sign where a town begins (550), and to the next place white on blue, as on the roads in between (606). Names in capitals. */
+:is(body[data-land='lithuania'], .tag[data-country='lithuania']) { --road: #004a9c; }
+.tag[data-country='lithuania'] b { font: 18px/1 RoadGost, var(--sign); letter-spacing: .06em; text-transform: uppercase; color: #191919; background: #fff; border-color: #191919; box-shadow: 0 0 0 1.5px #fff, 0 2px 7px #1b2a4460; }
+.tag[data-country='lithuania']:is(:hover, :focus-visible) b { background: #ffeebb; }
+body[data-land='lithuania'] {
+  --sight: #7c4a26;
+  & .plate:first-child { color: #191919; background: #fff; border-color: #191919; box-shadow: 0 0 0 2px #fff, 0 3px 10px 2px #1b2a4455; }
+  & .card h1 { font: 39px/1.05 RoadGost, var(--sign); letter-spacing: .06em; text-transform: uppercase; }
+  & .pin::after { font: 18px/1 RoadGost, var(--sign); word-spacing: -.2em; }
+  & .way { font: 16.5px/1 RoadGost, var(--sign); letter-spacing: .04em; text-transform: uppercase; color: #fff; background: var(--road); border-color: #fff; box-shadow: 0 2px 7px #1b2a4460; }
+  & .way:is(:hover, :focus-visible, .lit) { background: #1a62b8; }
+}
+@media (max-width: 700px) {
+  .tag[data-country='sweden'] b { font-size: 11px; padding: 0 7px; }
+  .tag[data-country='lithuania'] b { font-size: 16.5px; }
+  body[data-land='sweden'] { & .way { font-size: 10.5px; } }
+  body[data-land='lithuania'] { & .card h1 { font-size: 32px; } & .way { font-size: 15px; } }
+}
 
 /* ---- Outside the countries: no road signs. The panel takes after the design of the world or the continent (design.ts), and the signs take its colours. */
 body:not([data-signs='road']) {
@@ -522,8 +547,8 @@ body:not([data-signs='road']) {
   & .way:is(:hover, :focus-visible, .lit) { background: #ffeebb; }
   /* A country keeps the signs of its own roads, also when seen from here. */
   & .tag[data-country='norway'] { --road: #0a47a9; }
-  & .tag[data-country='sweden'] { --road: #1360a8; }
-  & .tag[data-country='lithuania'] { --road: #00704a; }
+  & .tag[data-country='sweden'] { --road: #005596; }
+  & .tag[data-country='lithuania'] { --road: #004a9c; }
   & .tag:is([data-country='norway'], [data-country='sweden'], [data-country='lithuania']) { --sign: Barlow, 'DIN Alternate', 'Segoe UI', sans-serif; }
   & .card, & .tag b, & .way { word-spacing: .1em; }
   & .plate { color: var(--ink); background: var(--paper); border: 0; border-radius: 4px; box-shadow: 0 3px 10px #1b2a4455; }
