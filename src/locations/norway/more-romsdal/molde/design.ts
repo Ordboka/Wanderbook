@@ -5,6 +5,7 @@ import { book, buttons, svg, times } from '@/ui/patterns'
 const rose = (x: number, y: number, s: number, c: string, d: string) => `<g transform="translate(${x} ${y}) scale(${s})">${times(6, (i) => `<circle cx="${(6 * Math.cos(i * 1.047)).toFixed(1)}" cy="${(6 * Math.sin(i * 1.047)).toFixed(1)}" r="5.6" fill="${c}" stroke="${d}" stroke-width=".8"/>`)}<circle r="6.5" fill="${c}"/><path d="M-5 1Q-4 -6 2 -5T4 2T-2 3T-1 -1.5T1.5 0" fill="none" stroke="${d}" stroke-width="1.5" stroke-linecap="round"/></g>`
 const note = (x: number, y: number, c: string, d: string, up = true) => `<path d="M${x + (up ? 5 : -5)} ${y}v${up ? -32 : 32}" stroke="#5fa667" stroke-width="2.4"/><path d="M${x + (up ? 5 : -5)} ${y + (up ? -16 : 16)}q8 -7 12 -1q-7 5 -12 1z" fill="#5fa667"/>${rose(x, y, 0.82, c, d)}`
 export default defineDesign(() => ({
+  about: 'Molde is the town of roses and of jazz, so here the notes are roses. The buttons are roses as well. Whether you can play it is another matter.',
   band: svg(280, 72, `<rect width="280" height="72" fill="#17264a"/><path d="M0 16H280M0 26H280M0 36H280M0 46H280M0 56H280" stroke="#8fa3d060" stroke-width="1.2"/>${note(22, 51, '#e2405f', '#8e1737')}${note(58, 41, '#f59ab0', '#b83a5c')}<path d="M99 14L135 9V15L99 20z" fill="#5fa667"/>${note(94, 46, '#e2405f', '#8e1737')}${note(130, 41, '#fbe3c0', '#c98a4a')}${note(170, 51, '#f59ab0', '#b83a5c')}${note(208, 24, '#e2405f', '#8e1737', false)}${note(248, 46, '#fbe3c0', '#c98a4a')}`),
   paper: 'linear-gradient(#fffafa, #fdf1f3)',
   pen: '#8e1f43',

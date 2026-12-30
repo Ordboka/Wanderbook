@@ -3,6 +3,7 @@ import { book, buttons, svg, times } from '@/ui/patterns'
 
 // Ibsen’s town: a small theatre for every button, and a ticket.
 export default defineDesign(() => ({
+  about: 'Henrik Ibsen, who wrote plays that are on stage all over the world, was born in Skien. So this is a curtain, the buttons are small theatres, and the Wanderbook is a ticket.',
   band: svg(240, 72, `<defs><linearGradient id="v" x2="1"><stop stop-color="#6d0f18"/><stop offset=".45" stop-color="#c42a35"/><stop offset=".7" stop-color="#a11a26"/><stop offset="1" stop-color="#6d0f18"/></linearGradient></defs>${times(12, (i) => `<rect x="${i * 20}" width="20.5" height="72" fill="url(#v)"/>`)}<path d="M0 66H240V69H0z" fill="#e0ac3a"/><path d="${times(60, (i) => `M${i * 4 + 2} 68V72`)}" stroke="#e0ac3a" stroke-width="2.4"/>${times(4, (i) => `<path d="M${i * 60} 0H${i * 60 + 60}V6Q${i * 60 + 30} 34 ${i * 60} 6z" fill="#8a1420"/><path d="M${i * 60} 7Q${i * 60 + 30} 35 ${i * 60 + 60} 7" fill="none" stroke="#e0ac3a" stroke-width="3"/><path d="M${i * 60 + 12} 0Q${i * 60 + 18} 12 ${i * 60 + 30} 16M${i * 60 + 48} 0Q${i * 60 + 42} 12 ${i * 60 + 30} 16" fill="none" stroke="#5c0a12" stroke-width="1.5"/><path d="M${i * 60} 6v9" stroke="#f0c960" stroke-width="4" stroke-linecap="round"/>`)}<path d="M240 6v9" stroke="#f0c960" stroke-width="4" stroke-linecap="round"/>`),
   paper: '#fdf9ee',
   pen: '#7d141f',

@@ -10,6 +10,7 @@ const anemone = (i: number) => `<path d="M7 40q-4 6 2 9 6 0 8-6M39 40q4 6-2 9-6 
 
 // A morning in May in the archipelago: green islands, white sails, a red cottage, and the white flowers of the beech wood for buttons.
 export default defineDesign(() => ({
+  about: 'A May morning in the archipelago: green islands with oaks, white sails and a red cottage. The buttons are wood anemones, the small white flowers that cover the forest floor in spring.',
   band: svg(260, 72, `<rect width="260" height="72" fill="#cdeaf4"/><path d="M0 46q32-9 65 0t65 0 65 0 65 0v26H0z" fill="#a9d7c4"/><rect y="54" width="260" height="18" fill="#3f9ab8"/>${isle(46, 34, 0)}${isle(178, 42, 1)}<path d="M36 51V40l8-6 8 6v11z" fill="#a5392b"/><path d="M34 41l10-8 10 8" fill="none" stroke="#fff" stroke-width="1.800"/><rect x="41" y="43" width="6" height="8" fill="#fff"/>${sail(108, 1.05)}${sail(243, 0.8)}<path d="M0 66q6.500-4 13 0t13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0" fill="none" stroke="#c9ecf0" stroke-width="1.800"/>`),
   paper: '#fbfdf2',
   pen: INK,

@@ -5,6 +5,7 @@ import { svg, times } from '@/ui/patterns'
 const house = (x: number, w: number, y: number) => `<path d="M${x} 60V${y + 8}l${w / 2}-8 ${w / 2} 8V60z"/><path d="M${x + w * 0.22} ${y + 13}h4v5h-4zM${x + w * 0.6} ${y + 13}h4v5h-4z" fill="#f3b98d"/>`
 
 export default defineDesign(() => ({
+  about: 'The church, the slag heaps and the two crossed hammers of the miners, beaten into a plate of copper. Copper is what the town was built on. The buttons are copper as well.',
   band: svg(288, 72, `<defs><linearGradient id="c" x2="0" y2="1"><stop stop-color="#f0ac7d"/><stop offset=".5" stop-color="#c8703f"/><stop offset="1" stop-color="#a65228"/></linearGradient></defs><rect width="288" height="72" fill="url(#c)"/>
     <g fill="#ffd9b8" opacity=".25">${times(70, (i) => `<ellipse cx="${(i * 41) % 288}" cy="${8 + ((i * 23) % 56)}" rx="5" ry="3.5"/>`)}</g>
     <path d="M150 60l24-21 13 6 17-15 34 30zM238 60l16-12 14 5 12-6 8 6v7z" fill="#8a4120" opacity=".7"/>

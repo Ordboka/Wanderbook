@@ -9,7 +9,7 @@ import { calledBoth } from './called'
 import { Ceremony, SKIPPED } from './ceremony'
 import { continents } from './continents'
 import cover from './cover.svg?url'
-import { dress } from './designs'
+import { dress, dressedBy, mail } from './designs'
 import { h } from './dom'
 import { globe } from './globe'
 import { complete, ring, score, share, standing, type Kind } from './hud'
@@ -109,6 +109,8 @@ export class Logbook {
       else this.book.fit()
       one = narrow()
     })
+    // A coat of arms arrives a moment later, and leaves the text beside it less room.
+    this.box.addEventListener('load', (e) => { if ((e.target as Element).closest('.shield')) this.book.fit() }, true)
     // The titles are in fonts that arrive a moment later, and may be wider.
     document.fonts.addEventListener('loadingdone', () => { if (this.box.open) this.book.fit() })
   }
@@ -397,13 +399,18 @@ export class Logbook {
           h('div', {}, above, h('h3', { tabindex: '-1' }, calledBoth(place)), h('p', {}, place.info.tagline),
             !overview(place) && complete(this.progress, place) ? h('button.more', { onclick: () => this.close(() => this.party(place)) }, 'Watch the celebration') : h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go there')),
           !overview(place) && complete(this.progress, place) && stuck(place)),
-        ...(sights.total ? [this.heading('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`), things('sight')] : []), overview(place) && this.map(place)),
+        ...(sights.total ? [this.heading('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`), things('sight')] : []), overview(place) && this.map(place), complete(this.progress, place) && this.about(place)),
       this.page(1, place, 'opening', false,
         ...(overview(place) ? this.inside(place) : [
           this.heading('secrets', 'Secrets', `${secrets.found} of ${secrets.total} found. Small things, with no marker.`), things('secret'),
           ...(place.children.length ? [h('h4', {}, 'Further in'), h('ul.lines.further', {}, ...place.children.map((c) => h('li', {}, h('button', { onclick: () => this.show(chapter(c)) }, ring(share(this.progress, c)), h('span', {}, c.info.name), h('i.leader'), h('small', {}, String(number(chapter(c), 0)))))))] : []),
         ])),
     ]
+  }
+  /** What the pattern and the buttons are, once everything is found. */
+  private about(place: Place) {
+    const by = dressedBy(place)
+    return h('aside.about', {}, h('i', { 'aria-hidden': 'true' }), h('p', {}, h('b', {}, by && by !== place ? `The pattern and the buttons, shared with ${by.info.name}` : 'The pattern and the buttons'), (by?.design ?? mail)().about))
   }
   private map(place: Place) {
     const el = h('div.atlas')

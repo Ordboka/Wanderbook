@@ -5,6 +5,7 @@ import { svg, times } from '@/ui/patterns'
 const house = (x: number, w: number, top: number) => `<path d="M${x} 62V${top + 13}h${w}V62z" fill="#fff"/><path d="${times(6, (i) => `M${x} ${top + 18 + i * 5}h${w}`)}" stroke="#d5dfe6" stroke-width=".8"/><path d="M${x - 3} ${top + 14}l5-14h${w - 4}l5 14z" fill="#cf5a35"/><path d="${times(5, (i) => `M${x + 3 + (i * (w - 6)) / 4} ${top + 1}v12`)}" stroke="#a63f20" stroke-width=".9"/>${[0.16, 0.62].map((f) => `<path d="M${x + w * f} ${top + 20}h8v10h-8z" fill="#7fb4d0" stroke="#4c7f9c" stroke-width="1.2"/><path d="M${x + w * f + 4} ${top + 20}v10m-4-5h8" stroke="#fff"/>`).join('')}`
 
 export default defineDesign(() => ({
+  about: 'The white wooden towns by the sea in the south, with red tiles on the roofs and roses along the fence. The buttons are painted white boards, like the walls.',
   band: svg(272, 72, `<rect width="272" height="72" fill="#8fcbe8"/><path d="M0 46h272v26H0z" fill="#2f86b5"/><path d="${times(14, (i) => `M${(i * 61) % 262} ${49 + (i % 3) * 4}h9`)}" stroke="#bfe4f3"/>
     <path d="M120 58q8-9 20-7t18-4 20 4 22 7v14h-80z" fill="#c9a58d"/><g transform="translate(152 10)"><path d="M0 38L2 9h8l2 29z" fill="#fff"/><path d="M1 24h10l.6 7H.5z" fill="#c8302c"/><path d="M1 3h10v6H1z" fill="#ffe08a" stroke="#c8302c"/><path d="M0 3l6-5 6 5z" fill="#c8302c"/></g>
     <path d="M226 46l1-32 15 30zM224 46V18l-11 26z" fill="#fff"/><path d="M208 46h38l-6 6h-26z" fill="#8a4a22"/>

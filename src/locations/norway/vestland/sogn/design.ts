@@ -5,6 +5,7 @@ import { svg, times } from '@/ui/patterns'
 const fall = (x: number, y: number, to: number) => `<path d="M${x} ${y}q-2 6 1 ${(to - y) / 2}t-1 ${(to - y) / 2}" fill="none" stroke="#fff" stroke-width="2"/>`
 
 export default defineDesign(() => ({
+  about: 'The Sognefjord, one mountain behind the other, with a stave church and the ferry that takes you across. The buttons are the view from a round window on board.',
   band: svg(320, 72, `<defs><linearGradient id="k" x2="0" y2="1"><stop stop-color="#a9d3e6"/><stop offset="1" stop-color="#eef8f6"/></linearGradient><linearGradient id="v" x2="0" y2="1"><stop stop-color="#2f7f8c"/><stop offset="1" stop-color="#174f63"/></linearGradient></defs><rect width="320" height="72" fill="url(#k)"/>
     <path d="M0 34l28-16 22 9 30-19 26 17 24-8 34 14 30-22 28 15 26-12 34 17 20-9 18 14V60H0z" fill="#8fb9cb"/><path d="M72 13l8-5 11 7-7 2-5-2-4 4zM186 14l8-5 10 5-6 3-4-2-3 3zM240 15l8-3 8 4-7 2z" fill="#fff"/>
     <path d="M0 46l20-22 24 12 22 15 24 4 22-20 20-9 30 24 26 5 18-19 26-8 24 17 20 8 24-22 20 15V60H0z" fill="#5b93a3"/>

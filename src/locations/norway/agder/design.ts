@@ -3,6 +3,7 @@ import { grid, knit, woolly } from '@/ui/patterns'
 
 // The jumper from Setesdal, with its lice and its pewter clasp.
 export default defineDesign(() => ({
+  about: 'A “lusekofte”, the jumper from Setesdal: black, with small white dots that are called lice. The coloured edge is the trimming at the neck and the wrists. The buttons are knitted too, and the Wanderbook is closed with a pewter clasp.',
   band: knit(grid(12, 21, (x, y) => (y < 2 ? 'r' : y === 2 ? (x % 4 < 2 ? 'y' : 'g') : y === 3 ? 'r' : y === 5 || y === 11 ? '#' : y > 5 && y < 11 ? ((x < 6 ? (x > 0 && Math.abs(x - 3) === Math.abs(y - 8)) : Math.abs(x - 9) + Math.abs(y - 8) === 2) ? '#' : '.') : (y === 14 && x % 6 === 2) || (y === 17 && x % 6 === 5) || (y === 20 && x % 6 === 2) ? '#' : '.')), { '.': '#1f1e22', '#': '#f3efe4', r: '#b8232c', y: '#e8b23a', g: '#2f8a57' }, '#0b0b0d'),
   paper: '#faf7ef',
   pen: '#1f1e22',

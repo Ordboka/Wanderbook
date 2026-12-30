@@ -3,6 +3,7 @@ import { book, buttons, spruce, svg, times } from '@/ui/patterns'
 
 // The forest that goes on into Sweden: birches, an elk standing very still, and the river.
 export default defineDesign(() => ({
+  about: 'The forest that begins here and goes on into Sweden, with birches and an elk who thinks that nobody has seen it. The buttons are birch bark, white with short black lines.',
   band: svg(280, 72, `<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#e7efc8"/><stop offset="1" stop-color="#9dbb78"/></linearGradient></defs><rect width="280" height="72" fill="url(#s)"/>${times(14, (i) => spruce(i * 20 + 10, 60, 36 + ((i * 5) % 4) * 6, '#7fa36f'))}<rect y="58" width="280" height="14" fill="#5c8a45"/><path d="M118 62Q114 40 122 34L144 33Q150 24 158 25L170 30L168 35L158 35Q156 44 152 46V63H148V48L128 49V63H124L122 50z" fill="#4a3222"/><path d="M157 25Q148 22 146 12Q152 17 154 11Q157 18 160 10Q164 18 168 11Q170 21 161 25z" fill="#c9a774"/>${[8, 34, 62, 92, 188, 212, 244, 266].map((x, i) => `<path d="M${x} 0H${x + 8 + (i % 3) * 2}V${64 + (i % 3) * 3}H${x - 1}z" fill="#fbfaf4"/><path d="M${x} 9h5M${x + 4} 18h4M${x} 27h4M${x + 3} 38h5M${x} 47h6M${x + 4} 57h4" stroke="#2f2b28" stroke-width="2.4"/>`).join('')}${times(18, (i) => `<ellipse cx="${(i * 43) % 278}" cy="${2 + (i % 3) * 3}" rx="8" ry="5" fill="${i % 2 ? '#8fb84a' : '#a9c95a'}"/>`)}`),
   paper: '#fcfcf4',
   pen: '#3f5c26',
