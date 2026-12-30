@@ -1,96 +1,111 @@
 import * as T from 'three'
 import { boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import type { P2 } from '@/engine/kit'
+import { coat } from '@/engine/landscape'
 import { dots } from '@/engine/letters'
-import { defineFinale } from '@/engine/party'
-import { V, band, beat, chord, crowd, mould, onLand, pace, pen } from '@/engine/stagecraft'
+import { defineFinale, type Cue } from '@/engine/party'
+import { V, beat, chord, crowd, mould } from '@/engine/stagecraft'
 import { doll, limb } from '../../more-romsdal/parts'
-import { NAME, clear, shelf } from '../stage'
+import { ground } from '../ground'
+import { NAME, clear, shot, tops, written, type Look } from '../stage'
 
 export const title = 'Has anybody seen my other ski?'
-/** Seen from the west, with Jotunheimen behind it. Along the name is north to south, and the ice slopes down towards the audience. */
-const YAW = -90, FIELD: [number, number] = [-19.9, -1.3]
+/** Seen from the west, over the highest mountains. Along the name is north to south. */
+const WIDE: Look = { target: [-10.6, 0.6, -4.8], side: -90, pitch: 47, near: 0.56 }
 
 export default defineFinale({
   text: 'In 2014 archaeologists found a ski in melting ice on the mountain Digervarden. It was 1,300 years old, and alone. They kept an eye on the ice for seven years. In 2021 the other one came out, five metres away.',
   source: 'https://www.livescience.com/iron-age-ski-discovered-norway',
 
-  // Three archaeologists melt lost things out of the ice with hairdryers, and find everything except the other ski. The last lump of ice has somebody in it who knows where it is: on his foot.
+  // Somebody skis over Digervarden long ago, falls head over heels into the snow and is not seen again. Thirteen hundred summers later the snow melts off the real mountains, and what is left of it is the name. One of the archaeologists has found a ski. The other one is still on its owner's foot.
   show(stage) {
-    const { kit, root, sound, sparks, perform } = stage; clear(stage)
-    const FOUND = 1.3, GO = 2.7, DONE = 11.2, ALL = 12.3, AWAKE = 14.4, TAKE = 16, AWAY = 16.9, END = 19.5
-    const level = (x: number) => 2.7 + (x + 19.6) * 0.2, patch = shelf(root, ['#eef6fb', '#e3eff7', '#d8e8f3'], level, { at: FIELD, wide: 16.6, deep: 5.2, bank: 1.1, yaw: YAW }), up = V(-0.2, 1, 0).normalize()
-    const name = onLand(stage, NAME, level, { at: [FIELD[0] + 0.45, FIELD[1] - 0.35], wide: 13, yaw: YAW }), S = name.strokes, put = (z: number) => (x: number, y: number, h: number) => name.put(x, y, h + z)
-    // Each of them does three letters: the bare ground, with a wet edge, and what lies on it.
-    const TEAMS = [[0, 2], [3, 5], [6, 8]].map(([a, b]) => { const mine = S.filter((s) => s.letter >= a && s.letter <= b), line = pen(mine, 0.05); return { mine, line, wet: band(root, mine, line.starts, new T.MeshStandardMaterial({ color: '#8fc3de', roughness: 0.25, side: T.DoubleSide }), { half: 0.135, z: 0.008, put: put(0) }), bare: band(root, mine, line.starts, new T.MeshStandardMaterial({ color: '#4b4740', roughness: 1, side: T.DoubleSide }), { half: 0.108, z: 0.014, put: put(0) }), finds: mine.flatMap((s, i) => { const n = Math.max(2, Math.round(s.long / 0.21)); return dots([s], s.long / n).map((d, k) => ({ x: d.x, y: d.y, turn: d.turn, at: line.starts[i] + ((k + 0.5) / n) * s.long })) }) } })
-    const long = Math.max(...TEAMS.map((o) => o.line.long))
+    const { kit, root, sound, sparks } = stage, land = ground(), floor = land.floor; clear(stage)
+    const FALL = 1.65, AGES = 2.6, FOUND = 4.9, DONE = 11.2, TIP = 12.7, POP = 14.35, TAKE = 15.35, GO = 16.2, END = 19.4
+    const name = written(stage, floor, WIDE, { at: [-12.1, -4.5], wide: 19.6, tall: 1.2 }), all = dots(name.strokes, 0.1)
+    const u = { page: name.page, snow: { value: 0 }, melt: { value: 0 }, dry: { value: 0 } }
+    // The snow line climbs up the mountains, and only where the name is it stays: deep drifts with a wet edge.
+    coat(stage, u, `${name.glsl}float n=ns(at.xz*1.4)*.6+ns(at.xz*4.7)*.4,h=at.y+.7*(n-.5),old=step(.8,min(c.r,min(c.g,c.b)));
+      float white=smoothstep(0.,.3,snow*1.3-n)*smoothstep(-.09,.09,h-mix(-.6,2.95,melt)),r=k.r+.05*(ns(at.xz*2.6)-.5),line=1.-smoothstep(.1,.118,r),wet=(1.-smoothstep(.11,.17,r))*smoothstep(.2,.5,melt);
+      vec3 rock=mix(vec3(.3,.17,.1),vec3(.25,.24,.24),smoothstep(.42,.6,n));
+      c.rgb=mix(c.rgb,rock,old);c.a=old*dry;c.rgb=mix(c.rgb,vec3(.12,.09,.08),wet*(1.-white));c.a=max(c.a,wet*.8);
+      float keep=max(white,line*step(.01,snow));c.rgb=mix(c.rgb,mix(vec3(.8,.88,.97),vec3(.7,.77,.86),dry)-.1*smoothstep(.55,.75,ns(at.xz*3.)),keep);c.a=max(c.a,keep);glow=line*.2*melt*melt;`, (x, z) => x < 14 && Math.hypot(x, z) < 24.9)
 
-    // ---------- what people lost on the way over the mountain ----------
+    // ---------- skis ----------
+    const plank = (g: T.Object3D) => { kit.box(g, '#d9a868', 0.09, 0.024, 0.78, 0, 0, 0); kit.box(g, '#d9a868', 0.09, 0.024, 0.16, 0, 0.026, 0.45).rotation.x = -0.4; kit.box(g, '#b98548', 0.085, 0.03, 0.17, 0, 0.02, -0.02); kit.ring(g, '#7a5230', 0.045, 0.011, 0, 0.055, 0.03).rotation.x = 0.3 }
+    const I = name.strokes[0], a0 = I.at(0), a1 = I.at(1), FOOT = name.put(a0.x, a0.y + 0.06), HEAD = name.put(a1.x, a1.y), LOST = V(FOOT.x - 0.15, 0, FOOT.z + 1.15); LOST.y = floor(LOST.x, LOST.z)
+    const BIG = 0.95, lost = kit.live(root); plank(lost); lost.scale.setScalar(BIG)
+
+    // ---------- the owner: a skier in skins, with a beard ----------
+    const owner = kit.live(root), he = doll(kit, owner, '#8a4f34', { trousers: '#6b5a3a', hair: '#c9763a' }), mitts = [-1, 1].map((s) => { const a = limb(kit, he, '#8a4f34', s); kit.ball(a, '#5a7a9a', 0.045, s * 0.02, -0.19, 0); return a }); kit.lathe(he, '#8d7a62', [[0.115, 0], [0.13, 0.1], [0.09, 0.2], [0, 0.22]], 0, 0.15, -0.02, 9); kit.cone(he, '#c9763a', 0.075, 0.17, 0, 0.42, 0.055, 7).rotation.x = Math.PI - 0.2; kit.ball(he, '#c9763a', 0.07, 0, 0.395, 0.06, 0.035, 0.04); kit.disk(he, '#6a4a34', 0.1, 0.07, 0, 0.49, -0.02)
+    const skis = [-1, 1].map((s) => { const g = kit.live(owner, s * 0.055, 0.015, 0.06); plank(g); return g }), rime = kit.live(he); kit.ball(rime, '#f4fafd', 0.1, 0, 0.56, -0.02, 0.05); for (const s of [-1, 1]) kit.ball(rime, '#f4fafd', 0.055, s * 0.09, 0.35, 0, 0.035); kit.ball(rime, '#f4fafd', 0.05, 0, 0.32, 0.11, 0.05, 0.025); he.position.y = 0.03; owner.scale.setScalar(BIG)
+    const stick = kit.live(root); plank(stick); stick.scale.setScalar(BIG)
+    const heap = kit.live(root); kit.ball(heap, '#eaf3fa', 0.3, 0, 0, 0, 0.17); kit.ball(heap, '#f6fbff', 0.2, 0.05, 0.05, 0.12, 0.15); kit.ball(heap, '#dfebf5', 0.18, 0, 0.02, -0.18, 0.12)
+
+    // ---------- the archaeologists, and what else comes out ----------
+    const her = kit.live(root), she = doll(kit, her, '#3f9a5a', { trousers: '#33384a', hair: '#a5623a' }), hands = [-1, 1].map((s) => limb(kit, she, '#3f9a5a', s)); kit.ball(she, '#f2c230', 0.1, 0, 0.49, -0.01, 0.07); kit.ball(she, '#f2c230', 0.035, 0, 0.57, -0.01); kit.box(she, '#c8553c', 0.15, 0.18, 0.09, 0, 0.17, -0.12); her.scale.setScalar(BIG)
+    const top = tops(stage, floor), spots: P2[] = []; for (let i = 0; i < 900 && spots.length < 17; i++) { const l: P2 = [(dice(i, 1) - 0.5) * (name.wide + 0.5), (dice(i, 2) - 0.5) * 1.75], [x, z] = name.flat(...l); if (all.some((d) => Math.hypot(d.x - l[0], (d.y - l[1]) * 1.2) < 0.25) || !land.own(x, z) || !land.dry(x, z, 0.3) || top(x, z) - floor(x, z) > 0.1 || spots.some(([a, b]) => Math.hypot(a - x, b - z) < 1.5) || Math.hypot(x - LOST.x, z - LOST.z) < 1.6) continue; spots.push([x, z]) }
     const wood = '#e3b878', things = [
-      mould((g) => { kit.rod(g, wood, [-0.19, 0.03, 0], [0.19, 0.03, 0.01], 0.022); kit.ball(g, '#c89a5c', 0.03, 0.19, 0.03, 0.01) }), // a staff
-      mould((g) => { kit.ball(g, '#e2604a', 0.085, -0.03, 0.035, 0, 0.035, 0.06); kit.ball(g, '#e2604a', 0.035, 0.01, 0.035, 0.075, 0.028, 0.04); kit.box(g, '#f4e3c0', 0.07, 0.06, 0.11, 0.075, 0.005, 0) }), // a mitten
-      mould((g) => { kit.rod(g, wood, [-0.17, 0.03, 0], [0.14, 0.03, 0], 0.013); kit.cone(g, '#dfe6ea', 0.03, 0.08, 0.14, 0.03, 0, 4).rotation.z = -Math.PI / 2; for (const s of [-1, 1]) kit.box(g, '#f4f1e6', 0.08, 0.008, 0.035, -0.13, 0.028, s * 0.02) }), // an arrow
-      mould((g) => { for (let i = 0; i < 9; i++) { const a = -2.3 + (i / 8) * 4.6; kit.ball(g, '#b9c2c9', 0.026, Math.cos(a) * 0.085, 0.022, Math.sin(a) * 0.075, 0.018) } }), // a horseshoe
-      mould((g) => { kit.ball(g, '#c98a4e', 0.12, 0, 0.03, 0, 0.04, 0.055); kit.ball(g, '#c98a4e', 0.055, -0.065, 0.06, 0, 0.055, 0.045); kit.ball(g, '#5a3a24', 0.035, -0.065, 0.1, 0, 0.02, 0.03) }), // a shoe
-      mould((g) => { kit.rod(g, wood, [-0.15, 0.03, 0], [0.05, 0.03, 0], 0.014); kit.ball(g, wood, 0.06, 0.1, 0.03, 0, 0.022, 0.042) }), // a spoon
-    ], bag = TEAMS.flatMap((o) => o.finds.map((f) => ({ ...f, o }))), kinds = bag.map((_, i) => [0, 1, 0, 3, 0, 4, 2, 1, 0, 5][i % 10]), piles = things.map((g, k) => crowd(root, g, Math.max(1, kinds.filter((o) => o === k).length))); piles.forEach((o) => (o.mesh.castShadow = true))
+      mould((g) => { kit.rod(g, wood, [-0.19, 0.03, 0], [0.14, 0.03, 0], 0.016); kit.cone(g, '#dfe6ea', 0.035, 0.09, 0.14, 0.03, 0, 4).rotation.z = -Math.PI / 2; for (const s of [-1, 1]) kit.box(g, '#f4f1e6', 0.08, 0.01, 0.04, -0.15, 0.028, s * 0.022) }), // an arrow
+      mould((g) => { kit.ball(g, '#e2604a', 0.1, -0.03, 0.035, 0, 0.04, 0.07); kit.ball(g, '#e2604a', 0.04, 0.01, 0.035, 0.085, 0.03, 0.05); kit.box(g, '#f4e3c0', 0.07, 0.07, 0.13, 0.085, 0.005, 0) }), // a mitten
+      mould((g) => { for (let i = 0; i < 9; i++) { const a = -2.3 + (i / 8) * 4.6; kit.ball(g, '#b9c2c9', 0.034, Math.cos(a) * 0.11, 0.022, Math.sin(a) * 0.1, 0.02) } }), // a horseshoe
+      mould((g) => { kit.ball(g, '#c98a4e', 0.13, 0, 0.03, 0, 0.045, 0.06); kit.ball(g, '#c98a4e', 0.06, -0.065, 0.06, 0, 0.06, 0.05); kit.ball(g, '#5a3a24', 0.04, -0.065, 0.11, 0, 0.02, 0.035) }), // a shoe
+    ], piles = things.map((g) => crowd(root, g, 5)), pins = crowd(root, mould((g) => { kit.rod(g, '#ffffff', [0, 0, 0], [0, 0.42, 0], 0.012); kit.box(g, '#ff6a1f', 0.012, 0.12, 0.18, 0, 0.29, 0.095) }), spots.length)
+    /** When the snow is gone from there. */
+    const bare = spots.map(([x, z]) => FOUND + (DONE - FOUND) * Math.min(0.93, Math.max(0.06, ((floor(x, z) + 0.8) / 3.55 - 0.12) / 0.88)))
+    const JACKETS = ['#f08a2c', '#2f8fb0', '#d8455a', '#8a5ab0'], team = JACKETS.map((c, i) => { const g = kit.live(root), body = doll(kit, g, c, { trousers: '#33384a', hair: ['#6d4630', '#d9b36a', '#3a2f2a', '#e6e2dc'][i] }); kit.ball(body, '#f4f1ea', 0.1, 0, 0.49, -0.01, 0.07); kit.ball(body, c, 0.035, 0, 0.57, -0.01); const arms = [-1, 1].map((s) => limb(kit, body, c, s)); g.scale.setScalar(BIG); const mine = spots.map((s, k) => ({ s, at: bare[k] })).filter((_, k) => k % 4 === i).sort((a, b) => a.at - b.at); return { g, body, arms, stops: [{ s: [FOOT.x + 0.8 + 0.5 * i, FOOT.z + 2.2 + 0.7 * i] as P2, at: FOUND - 0.6 }, ...mine, { s: [[-0.55, 1.5], [0.45, 1.75], [0.95, -0.85], [-0.35, -1.25]].map(([a, b]) => [FOOT.x + a, FOOT.z + b] as P2)[i], at: TIP + 0.4 }] } })
 
-    // ---------- the archaeologists ----------
-    const COATS = ['#f08a2c', '#2f8fb0', '#d8455a'], dryers = COATS.map((c, i) => { const g = kit.live(root), body = doll(kit, g, c, { trousers: '#33384a', hat: undefined, hair: ['#6d4630', '#d9b36a', '#3a2f2a'][i] }); kit.ball(body, ['#f4f1ea', '#c8372d', '#f2c230'][i], 0.1, 0, 0.49, -0.01, 0.07); kit.ball(body, ['#f4f1ea', '#c8372d', '#f2c230'][i], 0.035, 0, 0.57, -0.01); const arm = limb(kit, body, c, 1), other = limb(kit, body, c, -1), tool = kit.live(arm, 0.02, -0.19, 0); kit.rod(tool, '#ff6fa8', [0, 0, -0.04], [0, -0.17, -0.04], 0.052); kit.rod(tool, '#c94a82', [0, -0.17, -0.04], [0, -0.22, -0.04], 0.04); kit.rod(tool, '#ff6fa8', [0, -0.03, -0.02], [0, -0.03, 0.1], 0.024); kit.box(body, '#4a5266', 0.15, 0.17, 0.09, 0, 0.17, -0.12); g.scale.setScalar(1.15); return { g, body, arm, other } })
-    const steam = crowd(root, mould((g) => kit.ball(g, '#ffffff', 0.09)), 42)
-    // One ski: broad, with a raised place for the foot and a bend in front.
-    const plank = (g: T.Object3D) => { kit.box(g, '#d9a868', 0.09, 0.022, 0.78, 0, 0, 0); kit.box(g, '#d9a868', 0.09, 0.022, 0.16, 0, 0.026, 0.45).rotation.x = -0.4; kit.box(g, '#b98548', 0.085, 0.03, 0.17, 0, 0.02, -0.02); kit.ring(g, '#7a5230', 0.045, 0.011, 0, 0.055, 0.03).rotation.x = 0.3 }
-    const ski = kit.live(root); plank(ski)
-    const boss = kit.live(root), her = doll(kit, boss, '#4f8a5a', { trousers: '#33384a', hair: '#a5623a' }), holds = [-1, 1].map((s) => limb(kit, her, '#4f8a5a', s)); kit.ball(her, '#e9d9b0', 0.1, 0, 0.49, -0.01, 0.07); boss.scale.setScalar(1.2)
-    const HERS = V(-21.1, 0, -7.6), MEET = V(-21.45, 0, 4.0), LUMP = V(-21.05, 0, 5.45); for (const o of [HERS, MEET, LUMP]) o.y = level(o.x)
-
-    // ---------- and the owner ----------
-    const lump = kit.live(root); lump.position.copy(LUMP); const clear2 = kit.glass('#a9dcf2', 0.62), ice = kit.live(lump); { const m = kit.lathe(ice, clear2, [[0, 0], [0.46, 0], [0.43, 0.36], [0.35, 0.78], [0.18, 1.0], [0, 1.03]], 0, -0.05, 0, 7); m.userData.keep = true } const white = kit.live(ice); kit.ball(white, '#f4fafd', 0.22, 0.02, 0.96, 0, 0.1); for (let i = 0; i < 6; i++) kit.ball(white, '#f4fafd', 0.17, Math.cos(i * 1.05) * 0.42, 0, Math.sin(i * 1.05) * 0.42, 0.09)
-    const owner = kit.live(root), he = doll(kit, owner, '#8a4f34', { trousers: '#6b5a3a', hair: '#c9763a' }), mitts = [-1, 1].map((s) => { const a = limb(kit, he, '#8a4f34', s); kit.ball(a, '#5a7a9a', 0.045, s * 0.02, -0.19, 0); return a }); kit.lathe(he, '#8d7a62', [[0.115, 0], [0.13, 0.1], [0.09, 0.2], [0, 0.22]], 0, 0.15, -0.02, 9); kit.cone(he, '#c9763a', 0.075, 0.17, 0, 0.42, 0.055, 7).rotation.x = Math.PI - 0.2; kit.ball(he, '#c9763a', 0.07, 0, 0.395, 0.06, 0.035, 0.04); kit.lathe(he, '#7a6248', [[0.112, 0], [0.108, 0.05], [0.06, 0.13], [0, 0.17]], 0, 0.47, -0.01, 9); kit.ring(he, '#e9e2d2', 0.108, 0.022, 0, 0.48, -0.01).rotation.x = Math.PI / 2
-    const frost = kit.live(he); for (let i = 0; i < 6; i++) kit.cone(frost, '#dff2fb', 0.016, 0.09, -0.075 + i * 0.03, 0.4 - 0.05 * (i % 2), 0.12, 5).rotation.x = Math.PI; kit.ball(frost, '#f4fafd', 0.09, 0, 0.63, -0.01, 0.035)
-    const lids = kit.live(he); for (const s of [-1, 1]) kit.ball(lids, '#eab58c', 0.021, s * 0.034, 0.437, 0.082); const left = kit.live(owner, -0.055, 0, 0.06), right = kit.live(owner, 0.055, 0, 0.06); plank(left); plank(right); owner.scale.setScalar(1.35); he.position.y = 0.035
-
-    const p = V(), v = V(), w = V(), q = new T.Quaternion(), m = new T.Matrix4(), flat = (dir: T.Vector3) => { v.copy(dir).addScaledVector(up, -dir.dot(up)).normalize(); return q.setFromRotationMatrix(m.makeBasis(v, up, w.crossVectors(v, up))) }
-    const speed = long / (DONE - GO), far = (k: number, t: number) => pace(t, GO, GO + TEAMS[k].line.long / speed, 0.06) * TEAMS[k].line.long, mid: [number, number, number] = [-19.9, 2.7, -1.1], LIFT = V(-0.02, 0.62, 0)
-    const PLAY = '64:.5 67:.5 71:1 69:.5 67:.5 66:1 62:.5 66:.5 69:1 67:.5 66:.5 64:1 71:.5 74:.5 76:1 74:.5 71:.5 69:1 67:.5 66:.5 64:.5 62:.5 64:2'
+    // From one patch to the next, on whatever snow there is left.
+    const patches = [...NAME].map((_, i) => { const on = all.filter((d) => d.letter === i), low = Math.min(...on.map((d) => d.y)); const d = on.find((o) => o.y < low + 0.03)!; return name.put(d.x, d.y + 0.1) }), JUMP = (END - GO - 0.5) / 8.4
+    const p = V(), v = V(), w = V(), q = new T.Quaternion(), e = new T.Euler(), UP = V(0, 1, 0), WEST = -Math.PI / 2, close: [number, number, number] = [FOOT.x, FOOT.y + 0.25, FOOT.z + 0.35]
+    const turnTo = (a: T.Vector3, b: T.Vector3) => Math.atan2(b.x - a.x, b.z - a.z), swish = '62:.5 66:.5 69:.5 74:1 r:.5 71:.5 69:.5 66:1 r:.5 64:.5 67:.5 71:.5 76:1 r:.5 74:.5 71:.5 69:1.5'
     return {
       seconds: END,
       cues: [
-        [0, () => sound.hiss({ from: 380, to: 620, dur: 2.4, vol: 0.08 })], [FOUND, () => { sound.note(52, { voice: 'wood', dur: 0.2, vol: 0.25 }); sound.tune('76:.4 83:1', { bpm: 220, voice: 'glass', vol: 0.09 }) }],
-        [GO - 0.25, () => { for (const d of [0, 0.12, 0.24]) sound.note(86, { voice: 'wood', dur: 0.04, vol: 0.12, delay: d }) }], ...beat(GO, 1.05, 9, () => sound.hiss({ from: 1500, to: 1650, dur: 1.3, vol: 0.085 })), [GO, () => sound.glide(120, 236, { dur: 0.6, vol: 0.05, type: 'triangle' })],
-        [GO + 0.4, () => sound.tune(PLAY, { bpm: 178, voice: 'glass', vol: 0.08 })], ...beat(GO + 0.4, 0.674, 12, (i) => sound.note([40, 47, 38, 45][Math.floor(i / 2) % 4], { voice: 'wood', dur: 0.2, vol: 0.12 })), ...beat(GO + 0.5, 0.21, 38, (i) => sound.note(88 + [0, 3, 7, 10, 12][Math.floor(dice(i) * 5)], { voice: 'glass', dur: 0.12, vol: 0.03 })),
-        [DONE + 0.15, () => sound.glide(236, 90, { dur: 0.5, vol: 0.05, type: 'triangle' })], [ALL, () => sound.hiss({ from: 1500, to: 1800, dur: AWAKE - ALL + 0.2, vol: 0.13 })], ...beat(ALL + 0.3, 0.16, 11, (i) => sound.note(93 - i, { voice: 'glass', dur: 0.1, vol: 0.05 })),
-        [AWAKE, () => { sound.hiss({ from: 2600, to: 1200, dur: 0.35, vol: 0.2 }); sound.note(90, { voice: 'glass', dur: 0.5, vol: 0.08 }); sparks.burst(LUMP.clone().setY(LUMP.y + 0.6), { n: 40, colors: ['#c9ecfa', '#ffffff', '#9fd4ee'], up: 1.8, speed: 1.4 }) }], [AWAKE + 0.7, () => { sound.glide(260, 420, { dur: 0.22, vol: 0.09, type: 'triangle' }); sound.hiss({ from: 3000, to: 700, dur: 0.3, vol: 0.2, delay: 0.24 }) }], // a sneeze
-        [TAKE, () => { sound.note(57, { voice: 'wood', dur: 0.12, vol: 0.2 }); sound.note(64, { voice: 'wood', dur: 0.2, vol: 0.2, delay: 0.42 }) }], [AWAY, () => { sound.hiss({ from: 1200, to: 3200, dur: 2.2, vol: 0.12 }); sound.tune('64:.5 71:.5 76:.5 79:.5 83:2', { bpm: 230, voice: 'brass', vol: 0.08 }); perform('dry') }], chord(sound, AWAY + 0.5, [40, 52, 59, 64, 67, 71], { dur: 2.2 }),
+        [0.15, () => { sound.hiss({ from: 1600, to: 3600, dur: FALL - 0.2, vol: 0.13 }); sound.tune('62:.5 66:.5 69:.5 74:1', { bpm: 200, voice: 'wood', vol: 0.12 }) }], [FALL, () => { sound.note(38, { voice: 'wood', dur: 0.2, vol: 0.3 }); sound.glide(500, 1300, { dur: 0.35, vol: 0.07 }) }], [FALL + 0.5, () => { sound.hiss({ from: 900, to: 250, dur: 0.4, vol: 0.25 }); sound.note(33, { voice: 'wood', dur: 0.3, vol: 0.3 }); sparks.burst(FOOT.clone(), { n: 34, colors: ['#ffffff', '#dcebf7'], up: 1.7, speed: 1, size: 0.06 }) }],
+        ...beat(AGES, 0.17, 11, (i) => { sound.note(86 - (i % 2) * 5, { voice: 'wood', dur: 0.04, vol: 0.13 }); sound.hiss({ from: 400 + 120 * i, to: 700 + 120 * i, dur: 0.12, vol: 0.05 }) }), [FOUND, () => sound.tune('74:.5 78:.5 81:1.5', { bpm: 230, voice: 'glass', vol: 0.11 })],
+        [FOUND + 0.7, () => sound.tune(swish, { bpm: 190, voice: 'glass', vol: 0.06 })], ...beat(FOUND + 0.7, 0.21, 27, (i) => sound.note(79 + [0, 5, 2, 9, 7, 12][(i * 5) % 6], { voice: 'glass', dur: 0.14, vol: 0.045 })), ...bare.map((at, i): Cue => [at + 0.1, () => sound.note(62 + [0, 4, 7, 12, 9][i % 5], { voice: 'wood', dur: 0.12, vol: 0.13 })]), chord(sound, DONE - 0.2, [50, 57, 62, 66, 69], { dur: 1.8, vol: 0.05 }), [FOUND + 0.7, () => sound.hiss({ from: 700, to: 1300, dur: 5, vol: 0.05 })],
+        [TIP, () => sound.tune('81:.5 80:.5', { bpm: 260, voice: 'wood', vol: 0.12 })], ...[0, 0.36, 0.72].map((d): Cue => [POP - 1.1 + d, () => sound.glide(160 + 70 * d, 300 + 160 * d, { dur: 0.3, vol: 0.09, type: 'triangle' })]), [POP, () => { sound.note(74, { voice: 'wood', dur: 0.1, vol: 0.25 }); sound.glide(300, 1200, { dur: 0.25, vol: 0.09 }); sound.hiss({ from: 2500, to: 600, dur: 0.4, vol: 0.2 }); sparks.burst(FOOT.clone(), { n: 44, colors: ['#ffffff', '#dcebf7'], up: 2.2, speed: 1.2, size: 0.06 }) }],
+        [POP + 0.55, () => { sound.hiss({ from: 3000, to: 800, dur: 0.2, vol: 0.14 }); sound.note(50, { voice: 'brass', dur: 0.2, vol: 0.08 }) }], [TAKE, () => sound.note(69, { voice: 'wood', dur: 0.1, vol: 0.2 })], [TAKE + 0.35, () => sound.note(57, { voice: 'wood', dur: 0.15, vol: 0.25 })], [GO, () => sound.hiss({ from: 1400, to: 3400, dur: 0.6, vol: 0.14 })],
+        ...patches.map((_, i): Cue => [GO + 0.45 + i * JUMP, () => { sound.note([62, 66, 69, 74, 71, 74, 78, 81, 86][i], { voice: 'glass', dur: 0.4, vol: 0.12 }); sound.hiss({ from: 2600, to: 1200, dur: 0.16, vol: 0.09 }) }]), chord(sound, GO + 0.45 + 8 * JUMP, [50, 57, 62, 66, 69, 74], { dur: 1.3, vol: 0.05 }),
       ],
       shots: [
-        { at: 0, turn: -84, pitch: 18, near: 0.075, target: [-21, 3.05, -7.3] }, { at: GO - 0.3, turn: -82, pitch: 20, near: 0.09, target: [-20.8, 3.00, -7] }, { at: GO + 1.4, turn: -80, pitch: 30, near: 0.16, target: [-20.3, 2.80, -5.6] }, { at: GO + 3.6, turn: -80, pitch: 38, near: 0.27, target: [-20.1, 2.80, -3.4] }, { at: 8.6, turn: -82, pitch: 44, near: 0.335, target: mid }, { at: ALL - 0.5, turn: -82, pitch: 45, near: 0.335, target: mid },
-        { at: ALL + 0.7, turn: -76, pitch: 17, near: 0.085, target: [-21, 3.00, 5] }, { at: AWAY, turn: -80, pitch: 17, near: 0.078, target: [-21.1, 3.00, 5] }, { at: AWAY + 1.3, turn: -82, pitch: 40, near: 0.34, target: mid }, { at: END, turn: -82, pitch: 42, near: 0.335, target: mid },
+        { at: 0, turn: -88, pitch: 27, near: 0.13, target: [FOOT.x + 0.9, FOOT.y + 0.3, FOOT.z] }, { at: FALL, turn: -86, pitch: 26, near: 0.1, target: close }, { at: FOUND + 0.4, turn: -82, pitch: 27, near: 0.1, target: close }, shot(FOUND + 2.6, WIDE), shot(TIP - 1, WIDE), { at: TIP + 0.1, turn: -78, pitch: 24, near: 0.085, target: close }, { at: GO + 0.15, turn: -76, pitch: 24, near: 0.08, target: close }, { at: GO + 1.1, turn: -82, pitch: 34, near: 0.22, target: [FOOT.x + 0.9, FOOT.y, FOOT.z + 2.6] }, shot(GO + 2.3, WIDE), shot(END, WIDE),
       ],
-      light: (t) => ({ night: 0, sky: t < 1 ? ['#5d7fae', '#c9d8e8'] : ['#6fa9d8', '#eaf1f4'], sun: t < GO ? '#a9c4ea' : '#fff0d0', much: 0.8 * hold(t, 0, 1, END - 0.8, END) }),
+      light: (t) => { const ages = hold(t, AGES, AGES + 0.25, 4.1, 4.4), sun = ramp(t, 4.1, 6); return { night: 0.75 * ages * (0.5 - 0.5 * Math.cos((t - AGES) * 11.2)), sky: sun < 0.5 ? ['#7fa6cf', '#e8eef4'] : ['#58a4dc', '#ffeccb'], sun: sun < 0.5 ? '#e6efff' : '#ffe9bd', much: 0.75 * hold(t, 0, 0.8, 4, 4.9) + 0.75 * hold(t, 5, 6.2, END - 0.6, END) } },
       play(t) {
-        patch.rise(ramp(t, 0, 0.4)); const here = t > 0.38; let n = 0; const seen = things.map(() => 0)
-        TEAMS.forEach(({ line, wet, bare }, k) => {
-          const d = far(k, t), o = dryers[k]; wet.shown(d); bare.shown(d - 0.08)
-          // They walk beside their work, a step to the south of it, and point.
-          line.at(d, p); const spot = name.put(p.x, p.y).clone(), home = V(-21.4, 0, -6.4 + k * 0.45), work = hold(t, GO - 0.35, GO, DONE + 0.3, DONE + 0.9), help = V([-20.75, -20.35, -20.45][k], 0, [4.55, 5.1, 6.1][k]), came = ramp(t, DONE + 0.1, ALL + 0.05), side = V(-0.42, 0, 0.1)
-          const from = t < DONE ? home.lerp(spot.clone().add(side), ramp(t, GO - 1.1, GO)) : spot.clone().add(side).lerp(help, came); from.y = level(from.x) + 0.05 * Math.abs(Math.sin(t * 13 + k)) * ((t > GO - 1.1 && t < DONE) || (came > 0 && came < 1) ? 1 : 0) + 0.12 * hop(t, AWAKE + 0.9, AWAKE + 1.2); o.g.visible = here; o.g.position.copy(from)
-          const aim = t < DONE + 0.2 ? (t < GO - 1.1 ? HERS : spot) : t < AWAY ? LUMP : V(-23, 0, 2); o.g.rotation.y = Math.atan2(aim.x - from.x, aim.z - from.z); const blow = Math.max(work * (t < DONE + 0.3 ? 1 : 0), hold(t, ALL - 0.1, ALL + 0.1, AWAKE, AWAKE + 0.2)); o.arm.rotation.x = -0.3 - (t < DONE + 0.5 ? 0.55 : 1.1) * blow + 0.12 * Math.sin(t * 17 + k) * blow; o.other.rotation.x = -0.3 - 2.3 * (hold(t, AWAKE + 0.9, AWAKE + 1.05, AWAKE + 1.6, AWAKE + 1.9) + hold(t, AWAY + 0.2, AWAY + 0.4, END, END + 1)) + 0.3 * Math.sin(t * 11 + k) * ramp(t, AWAY + 0.2, AWAY + 0.4)
-          for (let i = 0; i < 14; i++) { const a = (t * 1.3 + i / 14) % 1, on = (work * (t < DONE ? 1 : 0) + hold(t, ALL, ALL + 0.2, AWAKE - 0.1, AWAKE + 0.2)) * (1 - ramp(a, 0.5, 1)), at = t < DONE + 0.4 ? spot : LUMP; steam.put(n++, p.set(at.x + (dice(i, k) - 0.5) * 0.3 + 0.25 * a, at.y + 0.1 + a * 0.9 + (t > DONE + 0.4 ? 0.5 * dice(i, 3) : 0), at.z + (dice(i, k + 4) - 0.5) * 0.35 - 0.2 * a), new T.Quaternion(), on * (0.35 + 0.9 * a)) }
-        }); steam.send()
-        bag.forEach((f, i) => { const k = part(far(TEAMS.indexOf(f.o), t), f.at + 0.1, f.at + 0.42), kind = kinds[i], c = Math.cos(f.turn + (kind === 0 ? 0.1 * (dice(i) - 0.5) : 0.7 * (dice(i) - 0.5))), s = Math.sin(f.turn + (kind === 0 ? 0.1 * (dice(i) - 0.5) : 0.7 * (dice(i) - 0.5))); name.put(f.x, f.y, 0.012, p); p.y += 0.16 * hop(k, 0, 1); piles[kind].put(seen[kind]++, p, flat(name.put(f.x + c * 0.1, f.y + s * 0.1).sub(name.put(f.x, f.y))), k > 0 ? (kind === 0 ? 0.98 : 1.12) * pop(k) : 0) }); piles.forEach((o) => o.send())
+        u.snow.value = ramp(t, 0, 0.45); u.melt.value = 0.12 * ramp(t, AGES, FOUND) + 0.88 * part(t, FOUND, DONE); u.dry.value = ramp(t, FOUND, FOUND + 1.5)
 
-        // She has one ski, and holds it up for the rest of the show.
-        const pull = ramp(t, FOUND - 0.5, FOUND), walk = ramp(t, DONE - 0.3, ALL + 0.1), given = part(t, TAKE - 0.15, TAKE + 0.35), sigh = hold(t, FOUND + 0.7, FOUND + 0.9, GO - 0.2, GO); boss.visible = ski.visible = here; boss.position.lerpVectors(HERS, MEET, walk); boss.position.y = level(boss.position.x) + 0.05 * Math.abs(Math.sin(t * 13)) * (walk > 0 && walk < 1 ? 1 : 0) + 0.1 * hop(t, FOUND, FOUND + 0.3); boss.rotation.y = t < DONE - 0.3 ? lerp(-0.75, 0.35, ramp(t, GO, GO + 0.6)) + 0.5 * Math.sin(t * 9) * sigh : lerp(0, lerp(0.3, -2.3, ramp(t, AWAY + 0.3, AWAY + 0.9)), part(t, DONE - 0.3, DONE)); her.rotation.x = -0.25 * hold(t, 0.4, FOUND - 0.4, FOUND - 0.1, FOUND)
-        holds.forEach((o, i) => (o.rotation.x = given > 0.2 ? -0.35 - (i ? 2.2 : 0) * hold(t, AWAY + 0.4, AWAY + 0.7, END, END + 1) + 0.3 * Math.sin(t * 12) * i * ramp(t, AWAY + 0.4, AWAY + 0.7) : -1.5 - 0.35 * pull)); boss.updateMatrixWorld(true)
-        // The lump, and who comes out of it.
-        const melt = ramp(t, ALL + 0.1, AWAKE), open = t > AWAKE + 0.45, down = part(t, AWAY, END - 0.2), sneeze = hop(t, AWAKE + 0.85, AWAKE + 1.05), shake = hold(t, AWAKE, AWAKE + 0.05, AWAKE + 0.5, AWAKE + 0.7)
-        lump.visible = here && t < AWAKE + 0.05; ice.scale.set(1.12 - 0.3 * melt, 1.12 - 0.22 * melt, 1.12 - 0.3 * melt); white.scale.setScalar(Math.max(0.01, 1 - melt)); owner.visible = here; const y = LUMP.y
-        owner.position.set(LUMP.x - 0.05 - 1.35 * ramp(down, 0, 0.35) + 0.28 * Math.sin(down * 14) * hold(down, 0.15, 0.4, 0.95, 1.1), 0, LUMP.z - 0.02 - 13 * down * down); owner.position.y = (down > 0 ? patch.y(owner.position.x, owner.position.z) : y) + 0.02 + 0.06 * hop(t, TAKE + 0.35, TAKE + 0.6); const drift = Math.atan2(-1.6 * (1 - ramp(down, 0.1, 0.5)) + 1.6 * Math.cos(down * 14) * hold(down, 0.15, 0.4, 0.95, 1.1), -13 * down * 2 - 0.4)
-        owner.rotation.set(0, down > 0 ? drift : -2.55 + 0.05 * Math.sin(t * 60) * shake + 0.25 * hold(t, TAKE + 0.2, TAKE + 0.4, TAKE + 0.7, AWAY), 0); he.rotation.set(0.5 * sneeze - 0.22 * hold(t, AWAKE + 0.72, AWAKE + 0.84, AWAKE + 0.86, AWAKE + 0.95) + 0.3 * hold(t, AWAKE + 1.15, AWAKE + 1.3, AWAKE + 1.45, AWAKE + 1.55) + 0.32 * hold(down, 0, 0.08, 0.9, 1), 0, 0.1 * Math.sin(down * 14) * (down > 0 ? 1 : 0)); lids.visible = !open; frost.visible = t < AWAKE + 0.9; frost.scale.setScalar(1)
-        mitts.forEach((o, i) => (o.rotation.x = t < AWAKE + 1.3 ? -0.9 : i === 0 ? -0.9 + (-0.75 * hold(t, TAKE - 0.4, TAKE - 0.15, TAKE + 0.1, TAKE + 0.35)) + 0.5 * (down > 0 ? 1 : 0) : -0.5 - 2.2 * hold(t, AWAY - 0.5, AWAY - 0.3, AWAY + 1.6, AWAY + 2) + 0.35 * Math.sin(t * 12) * hold(t, AWAY - 0.5, AWAY - 0.3, AWAY + 1.6, AWAY + 2))); left.visible = given >= 1
-        // The ski itself: out of the ice, into her hands, onto his foot.
-        owner.updateMatrixWorld(true); const hers = boss.localToWorld(p.set(0, 0.3 + 0.12 * pull, 0.24)).clone(), his = owner.localToWorld(v.set(-0.055, 0.02, 0.06)).clone(), turned = boss.rotation.y; ski.visible = here && given < 1; ski.scale.setScalar(1.35)
-        if (t < FOUND) { ski.position.copy(hers).add(V(-0.02, -0.35 * (1 - pull), 0)); ski.rotation.set(-Math.PI / 2 + 0.25, turned, 0, 'YXZ') } else { ski.position.lerpVectors(hers, his, ramp(given, 0, 1)).add(LIFT.clone().multiplyScalar(0.5 * hop(given, 0, 1))); ski.rotation.set(lerp(-Math.PI / 2 + 0.25 + 0.1 * boing(t, FOUND, 14, 4), 0, given), lerp(turned, owner.rotation.y, given), 0, 'YXZ') }
+        // ---------- long ago ----------
+        const run = part(t, 0.1, FALL), dive = part(t, FALL, FALL + 0.55), sink = ramp(t, FALL + 0.75, FALL + 1.05), out = part(t, POP, POP + 0.42), on = part(t, TAKE + 0.1, TAKE + 0.4), go = part(t, GO, GO + 0.45), then = t < POP - 0.02, south = turnTo(FOOT, LOST)
+        owner.visible = t < FALL + 1.1 || t > POP - 0.02; skis[1].visible = t < FALL || on >= 1; rime.visible = t < POP + 0.62; rime.scale.setScalar(t > POP - 0.1 ? 1 : 0.001)
+        if (then) {
+          p.lerpVectors(HEAD, FOOT, run * run * 0.4 + run * 0.6); p.y = lerp(p.y, floor(p.x, p.z), 0.5) + 0.03 + 0.16 * hop(run, 0.45, 0.72); p.y = Math.max(p.y, floor(p.x, p.z) + 0.02); p.y += 0.75 * hop(dive, 0, 1) + 0.33 * dive - 0.6 * sink; owner.position.copy(p); q.setFromAxisAngle(UP, WEST + 0.2 * Math.sin(run * 14) * (1 - dive)); owner.quaternion.copy(q).multiply(new T.Quaternion().setFromAxisAngle(V(1, 0, 0), dive * (Math.PI + 6.283) + 0.12 * Math.sin(t * 26) * (dive >= 1 ? 1 : 0)))
+        } else {
+          // Out he comes, shakes himself, and takes back what is his.
+          p.copy(FOOT).add(V(-0.12, 0.02, -0.1)); p.y = floor(p.x, p.z) + 0.05 + 1.15 * hop(out, 0, 1) - 0.25 * (1 - out); const s = (t - GO - 0.45) / JUMP, i = Math.max(0, Math.min(7, Math.floor(s))), k = Math.min(1, Math.max(0, s - i))
+          if (go > 0) { w.copy(p); if (s < 0) p.lerp(patches[0], go); else { p.lerpVectors(patches[i], patches[i + 1], s > 8 ? 1 : k); p.y += 0.55 * hop(k, 0.2, 1) * (s < 8 ? 1 : 0); p.y = Math.max(p.y, floor(p.x, p.z) + 0.03) } }
+          const face = lerp(-1.35, south - 0.25, ramp(t, POP + 0.75, POP + 1)); owner.position.copy(p); owner.quaternion.setFromEuler(e.set(0, lerp(face + 0.1 * Math.sin(t * 55) * hold(t, POP + 0.45, POP + 0.5, POP + 0.7, POP + 0.8), 0.08, ramp(t, GO - 0.2, GO + 0.1)), 0))
+        }
+        owner.scale.setScalar(BIG * (1 + 0.7 * ramp(t, GO + 0.6, GO + 1.8))); he.rotation.x = then ? 0.35 * (run < 1 ? 1 : 0) : 0.4 * hold(t, GO - 0.55, GO - 0.4, GO - 0.35, GO - 0.2) + 0.3 * hold(t, GO, GO + 0.2, END, END + 1); mitts.forEach((o, i) => (o.rotation.x = then ? (dive > 0 ? -2.6 : -0.7 + 0.5 * Math.sin(t * 9)) : i === 0 ? -0.5 - 1.1 * hold(t, TAKE - 0.35, TAKE - 0.1, TAKE + 0.1, TAKE + 0.3) + 0.4 * Math.sin(t * 9) * (go > 0 ? 1 : 0) : -0.4 - 2.3 * hold(t, GO - 0.1, GO + 0.15, END, END + 1) + 0.3 * Math.sin(t * 12)))
+        const deep = part(t, FALL + 0.5, FALL + 1), rest = ramp(t, TIP - 0.5, TIP + 0.2), gone = part(t, POP - 0.02, POP + 0.1); heap.visible = deep > 0 && gone < 1; heap.position.set(FOOT.x, floor(FOOT.x, FOOT.z) - 0.02, FOOT.z); heap.scale.setScalar(Math.max(0.01, 1.05 * deep * (1 - 0.35 * rest) * (1 - gone)))
+
+        // ---------- the ski that flew off ----------
+        const fly = part(t, FALL, FALL + 0.75), up = ramp(t, FOUND - 0.35, FOUND), under = ramp(t, AGES, AGES + 0.6), tug = Math.max(hop(t, POP - 1.1, POP - 0.8), hop(t, POP - 0.74, POP - 0.44), hop(t, POP - 0.38, POP)), scared = hold(t, POP, POP + 0.1, POP + 0.5, POP + 0.9)
+        const came = ramp(t, 3.7, 4.5), seen = ramp(t, TIP + 0.15, TIP + 0.55), roam = hold(t, FOUND + 1, FOUND + 1.8, DONE - 0.6, TIP - 0.5); her.visible = t > 3.6; p.set(lerp(FOOT.x + 2.4, LOST.x + 0.02, came), 0, lerp(LOST.z + 2.6, LOST.z + 0.36, came)); v.set(LOST.x + 0.9 + 0.9 * Math.sin(t * 0.9), 0, LOST.z + 1.6 + 1.1 * Math.sin(t * 1.3)); p.lerp(v, roam); p.lerp(v.set(FOOT.x - 0.06, 0, FOOT.z + 0.5), seen); p.z += 0.16 * ramp(t, POP, POP + 0.15); p.y = floor(p.x, p.z) + 0.05 * Math.abs(Math.sin(t * 12)) * Math.max(hold(t, 3.7, 3.8, 4.4, 4.5), roam) + 0.18 * hop(t, POP, POP + 0.3) + 0.08 * hop(t, FOUND, FOUND + 0.25); her.position.copy(p)
+        her.rotation.y = lerp(lerp(-Math.PI + 0.5, WEST - 0.1, ramp(t, FOUND, FOUND + 0.3)), Math.PI + 0.25, ramp(t, TIP, TIP + 0.4)) + 0.9 * Math.sin(t * 2.1) * roam + 2.6 * ramp(t, GO + 0.2, GO + 0.6); she.rotation.x = 0.35 * hold(t, FOUND - 0.75, FOUND - 0.5, FOUND - 0.3, FOUND) - 0.28 * tug; hands[0].rotation.x = -1.35 - 0.7 * up + 0.5 * (on > 0 ? 1 : 0) - 0.5 * scared; hands[1].rotation.x = on > 0 ? -0.4 - 2.2 * ramp(t, GO + 0.3, GO + 0.5) + 0.3 * Math.sin(t * 13) : -0.6 - 0.9 * ramp(t, TIP + 0.6, TIP + 0.8) - 1.2 * scared; her.updateMatrixWorld(true); owner.updateMatrixWorld(true)
+        const hers = she.localToWorld(v.set(-0.12, 0.42 + 0.1 * up, 0.24)); lost.visible = t > FALL && on < 1
+        if (t < FOUND - 0.35) { lost.position.lerpVectors(FOOT, LOST, fly); lost.position.y += 1.1 * hop(fly, 0, 1) + 0.03 - 0.1 * under; lost.rotation.set(fly * 12.56 * (fly < 1 ? 1 : 0) + 0.1, 0.9 + fly, 0, 'YXZ') }
+        else if (on <= 0) { lost.position.lerpVectors(w.copy(LOST).setY(LOST.y), hers, up); lost.rotation.set(lerp(0.1, -Math.PI / 2 + 0.12, up), her.rotation.y * up + 1.9 * (1 - up), 0, 'YXZ') }
+        else { const k = ramp(on, 0, 1); lost.position.lerpVectors(hers, owner.localToWorld(w.set(0.055, 0.015, 0.06)), k); lost.position.y += 0.3 * hop(k, 0, 1); lost.rotation.set(lerp(-Math.PI / 2 + 0.12, 0, k), lerp(her.rotation.y, owner.rotation.y, k), 0, 'YXZ') }
+        // The other one, sticking up out of the last of the snow, with somebody on the end of it.
+        const peep = ramp(t, TIP - 0.1, TIP + 0.25); if (t > TIP - 0.2 && then) { owner.visible = false; stick.visible = true; stick.position.set(FOOT.x, floor(FOOT.x, FOOT.z) - 0.5 + 0.5 * peep + 0.16 * tug + 0.05 * ramp(t, POP - 1.1, POP), FOOT.z + 0.05); stick.rotation.set(-Math.PI / 2 + 0.1, her.rotation.y * 0 + 0.2, 0.05 * Math.sin(t * 40) * tug, 'YXZ') } else stick.visible = false
+
+        // ---------- everybody else ----------
+        const seenOf = things.map(() => 0); spots.forEach(([x, z], i) => { const k = part(t, bare[i], bare[i] + 0.35), y = floor(x, z), kind = i % 4; piles[kind].put(seenOf[kind]++, p.set(x, y + 0.03 + 0.12 * hop(k, 0, 1), z), q.setFromAxisAngle(UP, i * 1.7), k > 0 ? 1.35 * pop(k) : 0); const f = part(t, bare[i] + 0.35, bare[i] + 0.65); pins.put(i, p.set(x + 0.05, y - 0.02, z + 0.3), q.setFromEuler(e.set(0.12 * boing(f, 0.5, 20, 6), 0.1 * Math.sin(t * 3 + i), 0)), f > 0 ? 1.25 * pop(f) : 0) }); for (const c of [...piles, pins]) c.send()
+        team.forEach(({ g, body, arms, stops }, n) => {
+          let i = stops.findLastIndex((s) => s.at <= t); i = Math.max(0, i); const a = stops[i], b = stops[Math.min(stops.length - 1, i + 1)], k = ramp(t, Math.max(a.at + 0.4, b.at - 1.5), b.at - 0.05), off = (s: typeof a, j: number): P2 => (j && j < stops.length - 1 ? [s.s[0] - 0.3, s.s[1] + 0.1] : s.s), [ax, az] = off(a, i), [bx, bz] = off(b, Math.min(stops.length - 1, i + 1)), x = lerp(ax, bx, k), z = lerp(az, bz, k), move = k > 0 && k < 1 ? 1 : 0, wow = hold(t, POP + 0.05, POP + 0.2, POP + 0.6, POP + 0.8) + hold(t, GO + 0.2, GO + 0.4, END, END + 1)
+          g.visible = t > 3.9 + n * 0.15; g.position.set(x, floor(x, z) + 0.05 * Math.abs(Math.sin(t * 13 + n)) * move + 0.12 * hop(t, POP + 0.03 * n, POP + 0.3), z); g.rotation.y = move ? Math.atan2(bx - ax, bz - az) : t > TIP ? turnTo(g.position, FOOT) + (t > GO + 0.3 ? 0.9 : 0) : 1.2; body.rotation.x = 0.3 * hold(t - a.at, -0.05, 0.1, 0.3, 0.5) * (i ? 1 : 0); arms.forEach((o, s) => (o.rotation.x = -0.35 - 2.3 * wow + 0.5 * Math.sin(t * 13 + s * 3) * move))
+        })
       },
     }
   },
