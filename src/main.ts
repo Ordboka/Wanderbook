@@ -3,7 +3,7 @@ import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, parties } from '@/core/progress'
-import { around, lookup, moved, overview, places, world as top, type Place } from '@/core/registry'
+import { around, asked, link, lookup, moved, overview, places, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
@@ -24,7 +24,11 @@ const account = new Account(progress, (key) => {
 }, (text) => hud!.say(text, 7), sure)
 
 let here: Place | undefined
-const go = (path: string) => { location.hash = `/${path}` }
+const go = (path: string) => {
+  if (link(path) === location.pathname) return
+  history.pushState(null, '', link(path) + location.search)
+  void travel()
+}
 const veil = document.querySelector<HTMLElement>('#veil')!
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
@@ -102,7 +106,9 @@ async function rehearse(place: Place) {
 let greeted = false
 let trip = 0
 async function travel() {
-  const place = lookup(decodeURIComponent(location.hash.replace(/^#\/?/, ''))) ?? top
+  const place = asked(location)
+  // Whoever copies the address gets the one with the picture, also after coming in by an old link.
+  if (location.hash || location.pathname !== link(place.path)) history.replaceState(null, '', link(place.path) + location.search)
   const mine = ++trip
   if (place !== invited) invited = null
   if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
@@ -134,7 +140,7 @@ async function travel() {
   if (progress.empty && !greeted && !overview(place)) { greeted = true; hud!.say('Tap anything that looks interesting. The square signs show the big sights. The small secrets you have to find yourself.', 9) }
   welcome(place)
 }
-addEventListener('hashchange', travel)
+addEventListener('popstate', travel) // back and forward, and a # typed behind the address
 addEventListener('pointerdown', () => sound.wake(), { capture: true })
 void account.start()
 await travel()

@@ -8,7 +8,6 @@ const named = process.argv.filter((a) => a.endsWith('.test.ts')).length
 const share = Math.max(1, Math.floor(availableParallelism() / 2) - 1)
 
 export default defineConfig({
-  base: './',
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: { chunkSizeWarningLimit: 900 },
   // .cache is scrap paper: thousands of pictures, old copies and experiments.

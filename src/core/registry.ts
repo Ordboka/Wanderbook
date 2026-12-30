@@ -83,6 +83,11 @@ export function lookup(path: string): Place | undefined {
 
 /** The top of the map, where everybody starts. */
 export const world = places.get('world')!
+/** The address of a place. Every place has a page of its own there (scripts/pages.mjs), so that a link can show what it leads to. */
+export const link = (path: string) => (path === world.path ? '/' : `/${path}/`)
+const read = (text: string) => { try { return lookup(decodeURIComponent(text).replace(/^#?\/*|\/+$/g, '')) } catch { return undefined } }
+/** The place an address is about. All places used to share one page, and had their path behind a #: those links go on working. */
+export const asked = ({ pathname, hash }: { pathname: string; hash: string }) => read(hash) ?? read(pathname) ?? world
 /** A map that only shows the way to other maps: the world, or a continent. */
 export const overview = ({ info: { kind } }: Place) => kind === 'world' || kind === 'continent'
 export const countries = [...places.values()].filter((p) => p.info.kind === 'country')
