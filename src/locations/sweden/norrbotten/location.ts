@@ -76,7 +76,7 @@ It started by accident. There was an exhibition of ice art in a big igloo here, 
       name: 'Kebnekaise',
       icon: '🏔️',
       fact: 'The highest mountain in Sweden has two tops. The southern one used to be the highest, but it is made of ice, and the ice is melting. Since 2019 the northern one, which is only rock, has been the top of Sweden.',
-      more: `Every September somebody from the university’s research station climbs up to measure. In 2026 the southern top was at 2,088.3 metres. The northern one is at 2,096.8 and stays there. In fifty years the ice has lost some 24 metres.
+      more: `Every September somebody from the university’s research station climbs up to measure. The northern top is at 2,096.8 metres and stays there. The southern one is a little lower each time. In fifty years it lost some 24 metres.
 
 Below the tops lies Storglaciären, “the big glacier”. It has been weighed every year since 1946, as if it had a bank account: snow is paid in, melted water is taken out. No other glacier in the world has had its accounts kept in such detail for so long.`,
       source: 'https://www.su.se/nyheter/nyhetsartiklar/2026-09-16-kebnekaises-sydtopp-fortsatter-att-smalta',

@@ -11,7 +11,7 @@ export default defineLocation({
       icon: '🍬',
       difficulty: 'easy',
       clue: 'South-west of Gävle something pink is overtaking something green. Neither of them has a driver.',
-      fact: 'In 1953 a sweet factory in Gävle tried to make American marshmallows. They came out too small. A worker thought that they looked like a French sports car, so that is what they became. Now some 2.6 billion of these cars are sold every year.',
+      fact: 'In 1953 a sweet factory in Gävle tried to make American marshmallows. They came out too small. A worker thought that they looked like a French sports car, so that is what they became. Now billions of these cars are sold every year.',
       more: `They are pink, green and white, and soft as a pillow. At first they were sold loose, one by one. The shape has not changed since, and what exactly they taste of is a secret of the firm. It likes to call them Sweden’s most sold car, and admits that the brakes are poor: there is only one way to stop them.
 
 The company, Ahlgrens, had begun in 1885 as a shop for paint and wallpaper. The cars were made in Gävle until 2014. In 2009 a Swedish astronaut took some along to the space station.`,
@@ -46,12 +46,10 @@ The song belongs to 26 December, the day of Saint Stephen. Young men used to rid
     goat: {
       name: 'The Gävle Goat',
       icon: '🐐',
-      fact: 'Every Advent since 1966 Gävle puts up a straw goat, today ten metres tall. Burning it is a crime, and it has guards and a camera. In its first 60 winters it burnt down 30 times. The latest fire was in 2021. Each year the town builds a new one.',
+      fact: 'Every Advent since 1966 Gävle puts up a straw goat, some ten metres tall. Burning it is a crime, and it has guards and a camera. All the same, about every second goat has gone up in flames. Each year the town builds a new one.',
       more: `Small goats of straw are an old Christmas decoration in Sweden. This one weighs three tonnes. The first of them burnt on New Year’s Eve 1966, and by now people all over the world watch the goat on a webcam to see how long it lasts.
 
-Fire is not its only worry. A student once drove a Volvo into its back legs. A guard was offered 50,000 kronor to look away while it was flown to Stockholm by helicopter. In 2001 a visitor from the United States set fire to it, sure that this was a perfectly legal tradition. The court kept his lighter, because he was clearly not able to handle it. In 2023 the straw had too much grain in it, and jackdaws ate the goat down to its frame. In 2025 a storm laid it on its nose two days after Christmas.
-
-In 2026 it turned 60. When this was written, on 29 December, it was still standing.`,
+Fire is not its only worry. A student once drove a Volvo into its back legs. A guard was offered 50,000 kronor to look away while it was flown to Stockholm by helicopter. In 2001 a visitor from the United States set fire to it, sure that this was a perfectly legal tradition. The court kept his lighter, because he was clearly not able to handle it. One year the straw had too much grain in it, and jackdaws ate the goat down to its frame.`,
       source: 'https://en.wikipedia.org/wiki/G%C3%A4vle_goat',
     },
     farm: {

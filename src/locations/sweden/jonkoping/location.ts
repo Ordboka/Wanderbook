@@ -38,7 +38,7 @@ Their first factory by Lake Vättern is a museum now. Matches are still made in 
       fact: 'For more than twenty years, thousands of people carried their computers to this hall in Jönköping to play together, day and night. In November 2013 there were 22,810 visitors, and 8,714 had brought a computer. No party of the kind has been bigger.',
       more: `DreamHack began in the early 1990s with some friends from school in a basement in Malung, further north. It moved to the school canteen, then to a sports hall, and in 2001 to the Elmia halls in Jönköping. It came twice a year, in summer and in winter.
 
-People brought screens, cables, sleeping bags, and some of them their own office chair. There were halls to sleep in, for those who thought of it. In 2024 it left the city, and the hall got some sleep.`,
+People brought screens, cables, sleeping bags, and some of them their own office chair. There were halls to sleep in, for those who thought of it. In the end it left the city, and the hall got some sleep.`,
       source: 'https://www.guinnessworldrecords.com/world-records/largest-lan-party',
     },
   },

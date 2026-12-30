@@ -11,7 +11,7 @@ export default defineLocation({
       icon: '🪺',
       difficulty: 'easy',
       clue: 'By the lake in the middle of the county, somebody very tall has moved in on a roof.',
-      fact: 'Storks nested on the farms of Skåne for centuries. Then nine tenths of the wetlands were drained to grow crops, the frogs went, and in the 1950s so did the last stork. People have been bringing them back ever since. Now 54 pairs breed here.',
+      fact: 'Storks nested on the farms of Skåne for centuries. Then nine tenths of the wetlands were drained to grow crops, the frogs went, and in the 1950s so did the last stork. People have been bringing them back ever since. Now they nest here again.',
       more: `Volunteers raise storks in large pens and let the young ones go together, in summer. In a crowd they dare to fly to Africa. On their own they tend to stay, and a Swedish winter is no place for a bird that lives on frogs.
 
 Those that make it stay away for about three years. Then many find the way back to Skåne to build a nest of their own. A platform on a pole, or on a roof, helps them decide. All the storks that breed in Sweden breed in this county.`,

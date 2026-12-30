@@ -85,7 +85,7 @@ People have drilled deep into the crater to look for gas, twice. They did not ge
       fact: 'On the first Sunday in March, more than 15,000 people ski 90 kilometres from Sälen to Mora, all in one race. They follow a refugee: [Gustav Vasa](vasa), who fled this way from the king’s soldiers in the winter of 1520–21.',
       more: `He had asked the people of Mora to join him against the Danish king. They said no. Then they heard how bad things were in the rest of the country, and sent their two best skiers after him. They caught up with him in Sälen, and he turned round. The race goes the way he came back.
 
-The first one was in 1922, with 119 people at the start. The winner took seven and a half hours. The record from 2021 is under three and a half. The rest get warm blueberry soup on the way. Over the finish in Mora it says that you have skied in the tracks of your fathers, for victories to come.`,
+The first one was in 1922, with 119 people at the start. The winner took seven and a half hours. The best now need less than half of that. The rest get warm blueberry soup on the way. Over the finish in Mora it says that you have skied in the tracks of your fathers, for victories to come.`,
       source: 'https://en.wikipedia.org/wiki/Vasaloppet',
     },
     dalhalla: {
