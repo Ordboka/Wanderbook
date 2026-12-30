@@ -28,11 +28,12 @@ const go = (path: string) => { location.hash = `/${path}` }
 const veil = document.querySelector<HTMLElement>('#veil')!
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-let hud: Hud | undefined
+let hud: Hud | undefined, logbook: Logbook | undefined
 const stage = new Stage(document.querySelector('canvas')!, document.querySelector('#labels')!, {
   door: go,
   covered: () => hud?.covered ?? 0,
   panels: () => hud?.panels() ?? [],
+  behind: () => logbook?.isOpen ?? false,
   compass: (degrees) => hud?.point(degrees),
   score(path) {
     const { sights, secrets } = score(progress, places.get(path)!, true)
@@ -56,10 +57,10 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
   },
   read: (id) => progress.has(here!.path, id),
 })
-const logbook = new Logbook(progress, go, (place) => party(place), account)
+logbook = new Logbook(progress, go, (place) => party(place), account)
 hud = new Hud(document.querySelector('#hud')!, progress, {
   go,
-  logbook: () => logbook.open(here!),
+  logbook: () => logbook!.open(here!),
   night: () => (stage.dark = !stage.dark),
   recentre: () => stage.recentre(),
   north: () => stage.faceNorth(),
@@ -82,7 +83,7 @@ async function party(place: Place, other?: Finale) {
   parties.mark(place.path, true)
   const after = () => { if (here === place) hud!.partied(place, finale ?? undefined) }
   // The first time, its sticker goes on the Wanderbook before there is anything to read.
-  stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook.award(place, after); else after() })
+  stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook!.award(place, after); else after() })
 }
 /** After arriving: is there a show to see? Nobody who asked for less movement gets one unasked. */
 function welcome(place: Place) {

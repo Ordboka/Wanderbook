@@ -160,7 +160,7 @@ Finds are saved by place and id. If you split a place or move a secret, list the
 
 ### Pictures for the Wanderbook
 
-Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `npm run photos -- <place path>` takes the ones that are missing, and `npm run photos` lists what is missing everywhere. Until there is one, the page shows the icon.
+Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `npm run photos -- <place path>` takes the ones that are missing, and `npm run photos` lists what is missing everywhere. Until there is one, the page shows the icon. The small ones for the stamps are made from these when the site is built.
 
 ## landmark.ts
 
