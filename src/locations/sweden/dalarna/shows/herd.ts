@@ -59,7 +59,7 @@ export default defineFinale({
         ...trot(LATE, 17, 0.1), [HOME, () => { perform(); sound.tune('74:.5 78:.5 81:.5 86:2', { bpm: 220, voice: 'brass', vol: 0.08 }); sparks.burst(last.clone().setY(last.y + 0.3), { n: 40, colors: ['#e2521f', '#f2c230', '#2a5aa8', '#ffffff'], up: 2.4, size: 0.06 }) }], chord(sound, HOME, [50, 57, 62, 66, 69, 74], { dur: 2.6 }),
       ],
       shots: [
-        { at: 0, turn: -8, pitch: 20, near: 0.1, target: [BENCH[0], cafe.y + 0.35, BENCH[1]] }, { at: LEAP - 0.3, turn: 6, pitch: 16, near: 0.1, target: [BENCH[0], cafe.y + 0.35, BENCH[1]] }, { at: RUN + 1.6, turn: -4, pitch: 28, near: 0.46, target: [-5.5, 0.8, 8.4] },
+        { at: 0, turn: -14, pitch: 21, near: 0.14, target: [BENCH[0] + 0.5, cafe.y + 0.6, BENCH[1]] }, { at: LEAP - 0.3, turn: -10, pitch: 20, near: 0.13, target: [BENCH[0] + 0.5, cafe.y + 0.6, BENCH[1]] }, { at: RUN + 1.6, turn: -4, pitch: 28, near: 0.46, target: [-5.5, 0.8, 8.4] },
         { at: 9, turn: -6, pitch: 40, near: 0.46, target: [MID[0], 0.6, 11] }, { at: STOOD, turn: -8, pitch: 50, near: 0.45, target: [MID[0], 0.6, 11] }, { at: LATE + 0.3, turn: -6, pitch: 30, near: 0.24, target: [-6, 0.7, 13] }, { at: HOME - 0.2, turn: -5, pitch: 34, near: 0.15, target: [last.x - 0.4, 0.7, last.z + 0.3] }, { at: HOME + 1.4, turn: -8, pitch: 50, near: 0.45, target: [MID[0], 0.6, 11] }, { at: END, turn: -8, pitch: 48, near: 0.5, target: [MID[0], 0.6, 10.6] },
       ],
       light: (t) => ({ night: 0, ...SUNRISE, much: 0.35 * hold(t, 0, 1, END - 1, END) }),
