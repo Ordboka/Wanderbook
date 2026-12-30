@@ -9,7 +9,7 @@ export interface ProgressStore {
 export type Found = Map<string, number>
 
 export const secretKey = (path: string, id: string) => `${path}#${id}`
-const today = () => Math.floor(Date.now() / 864e5)
+export const today = () => Math.floor(Date.now() / 864e5)
 
 // A cookie holds about 4 KB. Each country gets its own, and a second or third when it is full:
 //   wb_norway   = .troll-fys.ship-fys~oslo.tiger-fys~oslo/sagene.saw-fyt
@@ -111,15 +111,61 @@ export class Progress {
     void this.store.save(this.found)
     this.listeners.forEach((f) => f())
   }
-  clear() {
+  /** Starts again. The old book is laid away first; when that is impossible nothing happens, unless `anyway`. */
+  clear(anyway = false) {
+    const old: Before = { found: Object.fromEntries(this.found), parties: parties.all(), stickers: collected.all(), day: today() }
+    if (!before.put(joined(before.get(), old)) && !anyway) return false
     this.onClear?.()
-    this.found.clear()
-    void this.store.save(this.found)
-    this.listeners.forEach((f) => f())
+    this.replace(new Map())
+    return true
+  }
+  /** What can be brought back, if there is anything that is not in the book by now. */
+  lost() {
+    const old = before.get(), n = Object.keys(old?.found ?? {}).filter((key) => !this.found.has(this.where(key))).length
+    return old && n ? { n, until: new Date((old.day + KEEP) * 864e5) } : null
+  }
+  /** Puts the old book back, together with what was found since. */
+  restore() {
+    const old = before.get()
+    if (!old) return
+    const all = new Map(this.found)
+    for (const [key, day] of Object.entries(old.found)) all.set(this.where(key), Math.min(day, all.get(this.where(key)) ?? Infinity))
+    parties.replace([...new Set([...old.parties, ...parties.all()])])
+    collected.replace([...new Set([...old.stickers, ...collected.all()])])
+    this.replace(all)
+    before.put(undefined) // last, so that there is always a copy somewhere
+  }
+  private where(key: string) {
+    const path = this.moved.get(key)
+    return path ? secretKey(path, key.slice(key.indexOf('#') + 1)) : key
   }
   onChange(f: () => void) {
     this.listeners.add(f)
   }
+}
+
+/** The book from before the visitor started again. It can be brought back for some months. */
+export interface Before { found: Record<string, number>; parties: string[]; stickers: string[]; day: number }
+export const KEEP = 90
+/** Two old books in one. Starting again twice must not cost the first one. */
+export function joined(a: Before | undefined, b: Before | undefined): Before | undefined {
+  if (!a || !b) return a ?? b
+  const found = { ...a.found }
+  for (const [key, day] of Object.entries(b.found)) found[key] = Math.min(day, found[key] ?? Infinity)
+  return { found, parties: [...new Set([...a.parties, ...b.parties])], stickers: [...new Set([...a.stickers, ...b.stickers])], day: Math.max(a.day, b.day) }
+}
+const BEFORE = 'wb_before'
+export const before = {
+  get(): Before | undefined {
+    try {
+      const old = JSON.parse(localStorage.getItem(BEFORE) ?? 'null') as Before | null
+      return old?.found && Array.isArray(old.parties) && Array.isArray(old.stickers) && old.day > today() - KEEP ? old : undefined
+    } catch { return undefined }
+  },
+  /** False when the browser refuses to keep it. */
+  put(old: Before | undefined) {
+    try { if (old) localStorage.setItem(BEFORE, JSON.stringify(old)); else localStorage.removeItem(BEFORE); return true } catch { return false }
+  },
 }
 
 const keepers = new Set<() => void>()

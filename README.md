@@ -44,7 +44,7 @@ Want to add a place? See [CONTRIBUTING.md](CONTRIBUTING.md), [what we like](docs
 
 ## Saved progress
 
-Finds are kept in cookies per country (`wb_norway`, then `wb_norway.2` and so on when one is full), renewed on every visit. Safari deletes cookies set by scripts after 7 days without a visit. Which places have had their show is kept in `localStorage` (`wb_parties`), and so are the bookmarks in the Wanderbook (`wb_bookmarks`). A find's picture comes from `public/photos/<place path>/<id>.webp`; without one the Wanderbook shows the icon instead.
+Finds are kept in cookies per country (`wb_norway`, then `wb_norway.2` and so on when one is full), renewed on every visit. Safari deletes cookies set by scripts after 7 days without a visit. Which places have had their show is kept in `localStorage` (`wb_parties`), and so are the bookmarks in the Wanderbook (`wb_bookmarks`) and what was in it before the visitor started again (`wb_before`, for 90 days). A find's picture comes from `public/photos/<place path>/<id>.webp`; without one the Wanderbook shows the icon instead.
 
 Visitors can log in with Google to have the same finds on several devices. The browser still keeps its own copy, and `src/core/sync.ts` keeps the two the same. How that works and how to set it up is in [docs/accounts.md](docs/accounts.md).
 
