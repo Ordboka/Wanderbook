@@ -2,6 +2,7 @@ import { defineVoyage } from '@/core/voyage'
 
 // The way the ship really goes, inside the islands wherever she can. `via` is the water between the last port and this one,
 // and the map opens a channel along it (see scene.ts), because the narrowest sounds are lost at this scale.
+// Off Stad she keeps well out, round the headland that the scene has built there.
 // The times are the winter ones, when the ship does not go into the Geirangerfjord or the Hjørundfjord on the way.
 export default defineVoyage({
   name: 'The coastal express',
@@ -11,7 +12,7 @@ export default defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.coastalShip),
   stops: [
     { port: 'Bergen', place: 'vestland/bergen', at: [60.41, 5.28], leave: [1, 20.5] },
-    { port: 'Ålesund', place: 'more-romsdal/alesund', at: [62.49, 6.1], arrive: [2, 9.75], leave: [2, 20], via: [[60.5, 5.13], [60.65, 4.98], [60.85, 4.85], [61.1, 4.78], [61.4, 4.85], [61.62, 4.92], [61.93, 5.0], [62.08, 4.98], [62.24, 5.0], [62.33, 5.35], [62.42, 5.8]] },
+    { port: 'Ålesund', place: 'more-romsdal/alesund', at: [62.49, 6.1], arrive: [2, 9.75], leave: [2, 20], via: [[60.5, 5.13], [60.65, 4.98], [60.85, 4.85], [61.1, 4.78], [61.4, 4.85], [61.6, 4.85], [61.8, 4.6], [62.02, 4.34], [62.3, 4.14], [62.5, 4.35], [62.53, 4.98], [62.48, 5.6]] },
     { port: 'Molde', place: 'more-romsdal/molde', at: [62.72, 7.05], arrive: [2, 22 + 35 / 60], leave: [2, 23 + 5 / 60], via: [[62.58, 6.13], [62.66, 6.4], [62.69, 6.7]] },
     { port: 'Kristiansund', place: 'more-romsdal/kristiansund', at: [63.13, 7.7], arrive: [3, 2.75], leave: [3, 3], via: [[62.74, 6.85], [62.83, 6.83], [62.98, 6.9], [63.07, 7.2]] },
     { port: 'Trondheim', place: 'trondelag/trondheim', at: [63.47, 10.35], arrive: [3, 9.75], leave: [3, 12.75], via: [[63.2, 7.95], [63.33, 8.3], [63.45, 8.75], [63.58, 9.3], [63.66, 9.68], [63.6, 9.87], [63.5, 10.05]] },

@@ -517,7 +517,9 @@ export default defineScene(place, {
     // Stad: a stormy headland, and a low neck of land behind it.
     kit.area(root, '#86a56b', [[-17.3, 6.0], [-17.85, 6.05], [-18.35, 5.65], [-18.7, 5.2], [-18.9, 4.7], [-18.6, 4.5], [-18.25, 4.8], [-17.8, 5.25]], { h: 0.1, y: -0.02 })
     kit.hill(root, -18.58, 4.85, 0.4, 0.36, { colors: ['#86a56b', '#8f9a80', '#8b8d88'], seed: 6, rough: 0.35 })
-    const knarr = kit.live(root), wooden = '#a8703f', ride2 = kit.live(knarr)
+    const knarr = kit.live(root)
+    knarr.userData.ashore = true // she would sail right in front of us
+    const wooden = '#a8703f', ride2 = kit.live(knarr)
     kit.area(ride2, '#7c4c2b', [[-0.62, 0], [-0.35, -0.15], [0.3, -0.15], [0.62, 0], [0.3, 0.15], [-0.35, 0.15]], { h: 0.12, y: -0.03, soft: false }); kit.area(ride2, wooden, [[-0.66, 0], [-0.35, -0.18], [0.3, -0.18], [0.66, 0], [0.3, 0.18], [-0.35, 0.18]], { h: 0.05, y: 0.08, soft: false })
     kit.tube(ride2, wooden, [[0.56, 0.08, 0], [0.72, 0.22, 0], [0.7, 0.42, 0], [0.8, 0.46, 0]], 0.035); kit.ball(ride2, wooden, 0.065, 0.79, 0.47, 0, 0.05, 0.05); kit.tube(ride2, wooden, [[-0.56, 0.08, 0], [-0.74, 0.24, 0], [-0.68, 0.4, 0], [-0.6, 0.36, 0]], 0.03)
     kit.rod(ride2, '#6b4a35', [0, 0.1, 0], [0, 0.95, 0], 0.022); kit.rod(ride2, '#6b4a35', [0, 0.88, -0.36], [0, 0.88, 0.36], 0.016)
