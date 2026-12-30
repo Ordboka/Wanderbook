@@ -1,6 +1,6 @@
 import type { Account } from '@/core/account'
 import { picture } from '@/core/pictures'
-import { MOST_BOOKMARKS, bookmarks, collected, parties, type Progress } from '@/core/progress'
+import { KEEP, MOST_BOOKMARKS, bookmarks, collected, parties, type Progress } from '@/core/progress'
 import { address, family, lookup, moved, overview, trail, world, type Place } from '@/core/registry'
 import type { SecretInfo, SightInfo } from '@/core/types'
 import { ownName } from '@/core/language'
@@ -19,6 +19,7 @@ import { country, postmark } from './postmark'
 import { departures, journey, lid, packed, platform, ticket } from './lining'
 import { draw, stuck } from './stickers'
 import { story } from './story'
+import { sure } from './sure'
 import { pack, trunk } from './trunk'
 
 const order = { easy: 0, medium: 1, hidden: 2 }
@@ -72,8 +73,10 @@ export class Logbook {
   private chosen!: Place
   /** For the title page, if there is anything to log in to. */
   private account?: () => HTMLElement
+  private shared: () => boolean
 
   constructor(private progress: Progress, private go: (path: string) => void, private party: (place: Place) => void, account: Account) {
+    this.shared = () => !!account.user
     if (account.possible) this.account = accountBox(account, () => this.again(), () => { if (this.box.open) this.book.fit() })
     document.body.append(this.box)
     const desk = h('div.desk', {}, h('div.lying', {}, this.book.el, this.marks))
@@ -84,7 +87,7 @@ export class Logbook {
     progress.onChange(() => void this.stickers())
     // Not on the dialog: nothing has the focus while a page is on its way.
     addEventListener('keydown', (e) => {
-      if (!this.box.open || e.altKey || e.ctrlKey || e.metaKey) return
+      if (!this.box.open || document.querySelector('dialog.sure') || e.altKey || e.ctrlKey || e.metaKey) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown') this.step(1)
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') this.step(-1)
       else if (e.key === 'Home' || e.key === 'End') this.show(e.key === 'Home' ? FRONT : BACK)
@@ -342,12 +345,25 @@ export class Logbook {
     const all = spreads.flatMap((s, at) => (s.id && this.found(s) ? [{ s, at, day: +this.progress.when(s.place!.path, s.id)! }] : []))
     return all.sort((a, b) => b.day - a.day).map(({ s, at }) => ({ name: this.info(s).name, picture: () => picture(s.place!.path, s.id!), open: () => this.show(at) }))
   }
+  /** Whether the account is there matters: then it is about every device. */
+  private async empty() {
+    const n = this.progress.all().size
+    if (!await sure({ title: 'Start again?', text: `This empties your Wanderbook${this.shared() ? ' here, in your account and on your other devices' : ''}: ${n} ${n === 1 ? 'find' : 'finds'}. You can bring ${n === 1 ? 'it' : 'them'} back from this page for ${KEEP} days.`, go: 'Empty my book', stay: 'Keep my finds', word: 'empty' })) return
+    if (!this.progress.clear() && !(await sure({ title: 'This cannot be undone', text: 'Your browser does not let us keep a copy, so your finds would be gone for good.', go: 'Empty it for good', stay: 'Keep my finds', word: 'for good' }) && this.progress.clear(true))) return
+    parties.clear()
+    this.show(this.at, this.side, true)
+  }
   private again() {
-    return !this.progress.empty && h('button.ask', { onclick: () => { if (confirm('Empty the Wanderbook and start again?')) { this.progress.clear(); parties.clear(); this.show(this.at, this.side, true) } } }, 'Start again')
+    return !this.progress.empty && h('button.ask', { onclick: () => void this.empty() }, 'Start again')
+  }
+  /** After starting again: the way back. */
+  private rescue() {
+    const old = this.progress.lost()
+    return old && h('p', {}, h('button.ask', { onclick: () => { this.progress.restore(); this.show(this.at, this.side, true) } }, `Bring back ${old.n} ${old.n === 1 ? 'find' : 'finds'}`), ` (until ${old.until.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })})`)
   }
   private title() {
     const { sights, secrets } = score(this.progress, world, true), far = share(this.progress, world)
-    const page = this.page(1, undefined, 'front', false, h('h2', { tabindex: '-1' }, 'Wanderbook'), h('p', {}, 'Everything seen and found on the map'), ticket(far),
+    const page = this.page(1, undefined, 'front', false, h('h2', { tabindex: '-1' }, 'Wanderbook'), this.rescue() || h('p', {}, 'Everything seen and found on the map'), ticket(far),
       h('p.sum', {}, h('span.key.sights', {}, `${sights.found} of ${sights.total} sights`), h('span.key.secrets', {}, `${secrets.found} of ${secrets.total} secrets`)),
       this.account ? this.account() : this.again())
     page.classList.add('title')

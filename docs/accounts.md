@@ -17,9 +17,11 @@ The site stays on GitHub Pages. The browser talks straight to [Supabase](https:/
 ## How two copies become one
 
 - A find is in the book if either copy has it, with the earliest day. **It is never removed because it is missing from one of them**, since browsers throw cookies away. Only "Start again" removes finds. It counts up `round`: everything in the account from an earlier round goes, and so does what the other devices had already saved there.
+- What "Start again" takes away is laid in `before`, in the browser and in the account, and can be brought back on every device for 90 days. **A find that either copy has always ends up in `found` or in `before`**; a test tries that with random books.
 - Bookmarks and seen shows can also be taken away. The browser remembers what both agreed on last time (`wb_sync`), so what is gone since then was removed on purpose.
 - Each save says which version it builds on. If another device was first, it reads again and puts the two together again.
-- Logging out saves first and then empties the browser, so that the next person at the computer does not get your finds. Without a connection it refuses.
+- Logging out saves first and then empties the browser, so that the next person at the computer does not get your finds. It asks the account whether everything is there first, and refuses if not.
+- When somebody else logs in, the finds of the last one are added to theirs or put aside (`wb_aside`) until the last one is back. They are never thrown away.
 
 ## Setting it up
 

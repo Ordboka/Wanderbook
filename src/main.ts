@@ -11,6 +11,7 @@ import { World } from '@/engine/world'
 import { continents } from '@/ui/continents'
 import { Hud, complete, share, score } from '@/ui/hud'
 import { Logbook } from '@/ui/logbook'
+import { sure } from '@/ui/sure'
 
 const progress = new Progress(cookieStore, moved)
 await progress.load()
@@ -20,7 +21,7 @@ parties.load([...places.values()].filter((p) => !p.children.length && complete(p
 const account = new Account(progress, (key) => {
   const [path, id] = key.split('#')
   return id ? `${moved.get(key) ?? path}#${id}` : lookup(path)?.path ?? path
-}, (text) => hud!.say(text, 7))
+}, (text) => hud!.say(text, 7), sure)
 
 let here: Place | undefined
 const go = (path: string) => { location.hash = `/${path}` }
