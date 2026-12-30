@@ -1,6 +1,7 @@
 import './ui/fonts.css'
 import './ui/icons.css'
 import './ui/style.css'
+import { Account } from '@/core/account'
 import { Progress, cookieStore, parties } from '@/core/progress'
 import { around, lookup, moved, overview, places, world as top, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
@@ -14,6 +15,12 @@ import { Logbook } from '@/ui/logbook'
 const progress = new Progress(cookieStore, moved)
 await progress.load()
 parties.load([...places.values()].filter((p) => !p.children.length && complete(progress, p)).map((p) => p.path), (path) => lookup(path)?.path ?? path)
+
+// Before anybody looks at the address: whoever comes back from logging in has more in it than a place.
+const account = new Account(progress, (key) => {
+  const [path, id] = key.split('#')
+  return id ? `${moved.get(key) ?? path}#${id}` : lookup(path)?.path ?? path
+}, (text) => hud!.say(text, 7))
 
 let here: Place | undefined
 const go = (path: string) => { location.hash = `/${path}` }
@@ -48,7 +55,7 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
   },
   read: (id) => progress.has(here!.path, id),
 })
-const logbook = new Logbook(progress, go, (place) => party(place))
+const logbook = new Logbook(progress, go, (place) => party(place), account)
 hud = new Hud(document.querySelector('#hud')!, progress, {
   go,
   logbook: () => logbook.open(here!),
@@ -126,6 +133,7 @@ async function travel() {
 }
 addEventListener('hashchange', travel)
 addEventListener('pointerdown', () => sound.wake(), { capture: true })
+void account.start()
 await travel()
 
 if (import.meta.env.DEV) Object.assign(window, { wanderbook: { stage, progress, go, places, party: (path = here!.path) => party(places.get(path)!) } })
