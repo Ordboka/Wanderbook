@@ -1,6 +1,6 @@
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { elk } from '@/locations/norway/innlandet/models'
-import { doll, face, home, limb, show } from '../shared'
+import { doll, face, flag, home, limb, show } from '../shared'
 import { ground } from './ground'
 import { birch, inn, mist, oldCar, sun, waitress } from './models'
 import { V, type Cue, type Stage } from './sights'
@@ -38,6 +38,49 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
         lady.left.rotation.set(-1.5 * SERVE.reduce((m, q) => m + hop(t, q - 0.35, q + 0.35), 0), 0, -0.5 * hold(t, 7.4, 7.8, 10, 10.3)); lady.tray.rotation.z = 0.06 * Math.sin(t * 9); lady.head.rotation.z = 0.12 * Math.sin(t * 2.2) * hold(t, 7.4, 7.8, 10, 10.3); lady.mugs.forEach((m, i) => { m.visible = t < SERVE[i] || t > 10.6 })
       },
       focus: 0.104, look: [0.02, 0.6, 0.05], walk: [[0, 0, 22]], photo: 8.9,
+    })
+  }
+
+  // ---------- the seal that stayed at home ----------
+  {
+    const s = spot('seal'), g = kit.live(root, s.x, s.y, s.z), black = '#2b2a31', TOP = 0.235
+    kit.disk(g, '#8f9a48', 1.02, 0.03, 0, -0.015, 0, 1.0, 30)
+    // The room in the lodge, with the wall towards us taken away.
+    kit.box(g, '#a87b4d', 1.6, 0.03, 0.92, 0, 0.012, -0.12); for (let i = 0; i < 5; i++) kit.box(g, '#94693f', 1.6, 0.002, 0.012, 0, 0.042, -0.42 + i * 0.15); kit.box(g, '#7d2f35', 1.2, 0.004, 0.6, 0, 0.042, -0.06)
+    kit.box(g, '#d9c58e', 1.6, 0.86, 0.05, 0, 0.03, -0.58); kit.box(g, '#6b4630', 1.62, 0.2, 0.06, 0, 0.03, -0.578); kit.box(g, '#f3ead2', 1.66, 0.05, 0.09, 0, 0.88, -0.58); for (const x of [-0.42, 0.42]) { kit.box(g, '#f3ead2', 0.26, 0.42, 0.02, x, 0.34, -0.55); for (const [u, v] of [[-0.055, 0], [0.055, 0], [-0.055, 0.19], [0.055, 0.19]]) kit.box(g, kit.window, 0.09, 0.17, 0.02, x + u, 0.365 + v, -0.546) }
+    flag(kit, g, 0.68, 0.04, -0.46, 0.76); kit.flag(g, -0.74, 0.04, -0.46, { h: 0.76 }); const lamp = kit.group(g, 0, 0.7, -0.5); kit.rod(lamp, '#c9a24a', [-0.1, 0, 0], [0.1, 0, 0], 0.012); for (const x of [-0.1, 0, 0.1]) { kit.ball(lamp, kit.lit('#ffe2a0'), 0.03, x, 0.05, 0.01); kit.halo(lamp, '#ffd58a', 0.4, x, 0.05, 0.05) }
+    kit.box(g, '#2f5b45', 0.92, 0.03, 0.34, 0, TOP - 0.03, -0.08); kit.box(g, '#264b39', 0.94, 0.07, 0.36, 0, TOP - 0.085, -0.08); for (const x of [-0.4, 0.4]) for (const z of [-0.2, 0.04]) kit.box(g, '#5a3b26', 0.04, 0.18, 0.04, x, 0.03, z)
+    const cannon = (q: number) => { const o = kit.live(g, q * 0.72, 0.02, 0.6); for (const z of [-0.07, 0.07]) { const w = kit.ring(o, '#6b4630', 0.065, 0.013, 0, 0.075, z); void w; kit.ball(o, '#3a3438', 0.02, 0, 0.075, z) } kit.rod(o, '#4b4f57', [-0.1, 0.09, 0], [0.22, 0.14, 0], 0.036); kit.rod(o, '#6b4630', [-0.02, 0.07, 0], [-0.22, 0.02, 0], 0.018); const f = kit.live(o, 0.23, 0.145, 0); for (let i = 0; i < 5; i++) { kit.rod(f, '#4f8f3f', [0, 0, 0], [0.09, 0.05 * Math.sin(i * 1.3), 0.05 * Math.cos(i * 1.3)], 0.006); kit.ball(f, ['#ffffff', '#e8536a', '#ffd23f', '#5a8fd8', '#ffffff'][i], 0.024, 0.1, 0.055 * Math.sin(i * 1.3), 0.055 * Math.cos(i * 1.3)) } return { o, f, q } }, guns = [cannon(-1), cannon(1)]
+    // The treaty stands up a little, so that it can be read from here.
+    const deed = kit.live(g, 0, TOP + 0.004, 0); { const m = kit.live(deed); m.rotation.x = -0.5; kit.box(m, '#fbf3dc', 0.34, 0.26, 0.008); for (let i = 0; i < 5; i++) kit.box(m, '#8a8172', i ? 0.26 : 0.16, 0.009, 0.004, 0, 0.21 - i * 0.026, 0.005) } const wax = [1, -1].map((q) => { const o = kit.live(deed, q * 0.09, 0.047, -0.018); o.rotation.x = -0.5; const m = kit.disk(o, q > 0 ? '#c22f35' : '#a8242c', 0.036, 0.014, 0, 0, 0, 0.036, 14); m.rotation.x = Math.PI / 2; kit.box(o, '#e8737a', 0.024, 0.005, 0.004, 0, 0.003, 0.016); return o })
+    const seal = (metal: string) => { const o = kit.live(g); kit.disk(o, metal, 0.032, 0.03, 0, 0, 0, 0.032, 12); kit.disk(o, '#4a2f22', 0.014, 0.08, 0, 0.03, 0, 0.022, 10); kit.ball(o, '#4a2f22', 0.026, 0, 0.115, 0); return o }, seals = [seal('#c9a24a'), seal('#cfd3d8')]
+    const fort = kit.live(g, 0, TOP, 0.0), stones = [0, 1, 2].map((i) => { const o = kit.live(fort); if (i < 2) { kit.box(o, '#8f929a', 0.26 - i * 0.08, 0.07, 0.16 - i * 0.04, 0, i * 0.07, 0); for (let k = -1; k < 2; k++) kit.box(o, '#a5a8af', 0.04, 0.025, 0.17 - i * 0.04, k * (0.1 - i * 0.03), 0.07 + i * 0.07, 0) } else { kit.disk(o, '#8f929a', 0.045, 0.1, 0, 0.14, 0, 0.045, 10); kit.rod(o, '#efe9dc', [0, 0.24, 0], [0, 0.36, 0], 0.006); kit.box(o, '#ba1f33', 0.08, 0.05, 0.006, 0.043, 0.3, 0) } return o })
+    // Four from each side. The one nearest to us on the left is Christian Michelsen.
+    const men = Array.from({ length: 8 }, (_, i) => { const q = i < 4 ? -1 : 1, k = i % 4, d = doll(kit, g, k ? black : '#3a3f55', { trousers: '#3a3a42', hair: ['#5b4632', '#c9c5bd', '#2f2622', '#a87d4a'][(k + (q > 0 ? 1 : 0)) % 4] }), a = [-1, 1].map((e) => limb(kit, d, k ? black : '#3a3f55', e)); kit.box(d, '#f7f4ec', 0.05, 0.09, 0.02, 0, 0.24, 0.085); if (k !== 2) kit.ball(d, ['#4a3828', '#c9c5bd', '', '#8a6a44'][k], 0.045, 0, 0.395, 0.08, 0.018, 0.02); return { d, a, q, k, x: q * (k < 2 ? 0.6 : 0.3 - (k - 2) * 0.0) - (k === 3 ? q * 0.16 : 0), z: [0.12, -0.16, -0.36, -0.4][k] } })
+    const clerk = doll(kit, g, '#5a6f8a', { hat: '#2f3b52', trousers: '#2f3440' }), hands = [-1, 1].map((e) => limb(kit, clerk, '#5a6f8a', e)), cushion = kit.live(g); kit.ball(cushion, '#7d2f55', 0.09, 0, 0.02, 0, 0.026, 0.07)
+    const tag = (text: string, h: number, bg: string, ink: string) => { const o = kit.live(g); kit.sign(o, text, h, 0, 0, 0, { bg, ink }); return o }, huh = tag('?', 0.2, '#fffdf4', '#b8322c'), cm = tag('C. M.', 0.17, '#fff6df', '#5a2f1c'), FALL = [3.0, 3.5, 4.0], STAMP = [6.9, 11.0], TALK = [1.3, 1.8, 2.3, 2.7]
+    secret('seal', g, {
+      seconds: 15.5,
+      cues: [...TALK.map((q, i): Cue => [q, () => sound.glide(i % 2 ? 260 : 190, i % 2 ? 200 : 260, { dur: 0.3, type: 'sawtooth', vol: 0.06 })]), [0.6, () => sound.tune('48:.5 48:.25 48:.25 48:.5', { bpm: 150, voice: 'wood', vol: 0.2 })], ...FALL.map((q, i): Cue => [q, () => { sound.note(45 - i * 4, { voice: 'wood', dur: 0.25, vol: 0.3 }); sparks.burst(V(s.x, s.y + TOP + 0.2 - i * 0.07, s.z), { n: 9, colors: ['#a5a8af', '#8f929a'], up: 0.5, speed: 0.6 }) }]), [5, () => sound.tune('60:.5 64:.5 67:1', { bpm: 170, voice: 'brass', vol: 0.14 })], ...STAMP.map((q): Cue => [q, () => { sound.note(40, { voice: 'wood', dur: 0.2, vol: 0.34 }); sound.note(76, { voice: 'glass', dur: 0.7, vol: 0.14 }) }]), ...[7.7, 7.95, 8.2, 8.45, 8.7].map((q, i): Cue => [q, () => sound.note(57 + (i % 2) * 3, { voice: 'wood', dur: 0.05, vol: 0.16 })]), [8.0, () => sound.glide(520, 300, { dur: 0.5, vol: 0.08 })], ...Array.from({ length: 7 }, (_, i): Cue => [9.05 + i * 0.16, () => sound.note(64 + i, { voice: 'wood', dur: 0.05, vol: 0.12 })]), [10.2, () => sound.tune('72:.25 76:.25 79:.75', { bpm: 170, voice: 'glass', vol: 0.18 })], [11.5, () => { sound.tune('60:.5 64:.5 67:.5 72:1 67:.5 72:2', { bpm: 170, voice: 'brass', vol: 0.14 }); for (const q of [-1, 1]) sparks.burst(V(s.x + q * 0.5, s.y + 0.6, s.z + 0.5), { n: 18, colors: ['#ba1f33', '#ffffff', '#1d3a72', '#fbcb16', '#1267a8'], up: 1.2, speed: 0.7 }) }]],
+      play(t) {
+        const there = hold(t, 0.1, 0.5, 14.4, 15.1), cheer = hold(t, 11.4, 11.6, 13.7, 14), pat = hold(t, 7.5, 7.7, 9, 9.3), now = t < 0.05
+        // The guns look at each other until the men have shaken hands. Afterwards they have something better in them.
+        guns.forEach(({ o, f, q }) => { const war = hold(t, 0.2, 0.7, 4.8, 5.4); o.rotation.y = q > 0 ? lerp(-0.7, -Math.PI, war) : lerp(Math.PI + 0.7, Math.PI * 2, war); show(f, now ? 1 : t < 2 ? 1 - ramp(t, 0.05, 0.3) : pop(part(t, 11.4, 11.8))) })
+        show(fort, hold(t, 0.8, 1.1, 4.2, 4.3)); stones.forEach((o, i) => { const q = FALL[2 - i], f = part(t, q, q + 0.4); show(o, 1 - f); o.position.set(0.25 * f * (i % 2 ? 1 : -1), 0.12 * hop(f, 0, 1), 0.1 * f) })
+        men.forEach(({ d, a, q, k, x, z }, i) => {
+          const mine = TALK.reduce((m, u, n) => m + ((n % 2 ? 1 : -1) === q && (n >> 1) % 2 === k % 2 ? hold(t, u, u + 0.1, u + 0.35, u + 0.5) : 0), 0), shake = k ? 0 : hold(t, 4.7, 5, 5.7, 6), me = i === 0 ? 1 : 0, hopping = cheer * Math.abs(Math.sin(t * 7 + i))
+          show(d, there, 0.66); d.position.set(x - q * 0.2 * shake, 0.045 + 0.09 * hopping, lerp(z, 0.24, shake)); const gaze = pat && !me ? Math.atan2(men[0].x - x, men[0].z - z || 0.01) : k < 2 ? -q * 1.15 : -q * 0.35; d.rotation.set(0.24 * mine, lerp(k < 2 ? -q * 1.15 : -q * 0.35, gaze, pat && !me ? 0.8 * pat : 0) * (1 - 0.6 * cheer) + me * pat * 0.9 + (shake ? -q * 0.42 * shake : 0), me * pat * 0.08 * Math.sin(t * 15))
+          a.forEach((o, n) => { const slap = me * pat * (0.5 + 0.5 * Math.sin(t * 12.5 + n * Math.PI)); o.rotation.set(-1.9 * mine * n - (q < 0 ? n : 1 - n) * 1.5 * shake - 2.8 * cheer - (0.5 + 0.7 * slap) * me * pat - (!k && !me && n ? 1.3 * hold(t, 6.4, 6.8, 7, 7.3) : 0) - (me && n ? 1.3 * hold(t, 10.5, 10.9, 11.1, 11.4) : 0), 0, (n ? 1 : -1) * (0.05 + 0.3 * cheer - 0.7 * me * pat * (1 - slap))) })
+        })
+        show(huh, t > 7.9 && t < 9.4 ? pop(part(t, 7.9, 8.15)) * (1 - ramp(t, 9.1, 9.4)) : 0); huh.position.set(men[0].x, 0.54, 0.16); huh.rotation.z = 0.12 * Math.sin(t * 5)
+        // A paper that is finished lies on the table before and after. In between it has to be written and sealed.
+        show(deed, now ? 1 : t < 3 ? 1 - ramp(t, 0.1, 0.4) : pop(part(t, 5.9, 6.3))); deed.position.y = TOP + 0.004 + 0.26 * hold(t, 11.4, 11.8, 13.6, 14.1); wax.forEach((o, i) => show(o, now ? 1 : pop(part(t, STAMP[i], STAMP[i] + 0.2))))
+        // From the right a clerk comes running, with what a dead man no longer needs.
+        const run = ramp(t, 9, 10.1), leave = ramp(t, 13.4, 14.3), cx = lerp(0.98, 0.3, run) + 0.68 * leave; show(clerk, hold(t, 8.9, 9.05, 14.1, 14.3), 0.66); clerk.position.set(cx, 0.045 + 0.04 * Math.abs(Math.sin(t * 15)) * (run > 0 && run < 1 ? 1 : 0) + 0.07 * cheer * Math.abs(Math.sin(t * 7)) * (1 - leave), 0.36); clerk.rotation.y = leave > 0 ? 1.4 : lerp(-1.5, -0.8, ramp(t, 10, 10.3)); hands.forEach((o) => (o.rotation.x = -1.5 - 1.2 * cheer))
+        show(cushion, hold(t, 8.9, 9.05, 11.3, 11.6)); cushion.position.set(cx - 0.13, 0.24 + 0.02 * Math.abs(Math.sin(t * 15)) * (run > 0 && run < 1 ? 1 : 0), 0.42); show(cm, t > 10.15 && t < 11.7 ? pop(part(t, 10.15, 10.4)) * (1 - ramp(t, 11.4, 11.7)) : 0); cm.position.set(cx - 0.16, 0.84, 0.3)
+        seals.forEach((o, i) => { const q = STAMP[i], k = ramp(t, q - 0.35, q), back = ramp(t, q + 0.15, q + 0.5), from = i ? V(cx - 0.13, 0.275, 0.42) : V(0.42, 0.3, 0.12), on = V(i ? -0.09 : 0.09, TOP + 0.06, 0.02); show(o, i ? hold(t, 8.9, 9.05, 11.5, 11.7) : hold(t, 6.2, 6.4, 7.3, 7.5)); o.position.lerpVectors(from, on, k - back * k); o.position.y += 0.22 * Math.sin(Math.PI * (back > 0 ? back : k)) * (back > 0 || k < 1 ? 1 : 0); o.rotation.x = 0.4 * k * (1 - back) })
+      },
+      focus: 0.084, look: [0, 0.42, 0.1], walk: [[0, 0, 24]], photo: 10.75,
     })
   }
 

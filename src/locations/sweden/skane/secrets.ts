@@ -2,7 +2,7 @@ import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { doll, face, limb, show } from '../shared'
 import { ground } from './ground'
-import { blossom, farm, nest, stork } from './models'
+import { blossom, cathedral, farm, giant, nest, stork } from './models'
 import { V, type Cue, type Stage } from './sights'
 
 export function secrets({ kit, root, sound, sparks, secret }: Stage) {
@@ -36,6 +36,49 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
       },
       idle(t) { mate.visible = false; bird.spread(0); bird.rotation.y = -0.5 + 0.5 * Math.sin(t * 0.4); bird.clatter(Math.max(0, Math.sin(t * 0.7) - 0.75) * 4, t); chicks.forEach(({ c }) => (c.visible = false)) },
       focus: 0.1, look: [0.1, 0.42, 0.3], walk: [[0, 0, 28]], photo: 6.9,
+    })
+  }
+
+  // ---------- the giant under the cathedral ----------
+  {
+    const s = spot('finn'), g = kit.live(root, s.x, s.y, s.z), stone = '#a9a498', dark = '#8b867b', T0 = 0.56, BAY = 0.46
+    kit.disk(g, '#8dbb55', 1.02, 0.03, 0, -0.015, 0, 1.0, 30); kit.disk(g, '#cbbd97', 0.5, 0.01, 0.1, 0.014, 0.62, 0.48, 24)
+    // The crypt, cut open like a doll's house: three bays of round arches.
+    const crypt = kit.group(g, 0, 0, -0.3); kit.box(crypt, dark, 1.5, 0.03, 0.66, 0, 0.012, 0); kit.box(crypt, '#6f6a62', 1.5, T0, 0.05, 0, 0, -0.32); for (const x of [-0.75, 0.75]) kit.box(crypt, dark, 0.06, T0, 0.68, x, 0, 0); kit.box(crypt, '#7da650', 1.66, 0.05, 0.84, 0, T0 - 0.02, 0)
+    const pillar = (x: number, z: number) => { kit.disk(crypt, stone, 0.042, 0.29, x, 0.04, z, 0.042, 12); kit.box(crypt, stone, 0.12, 0.03, 0.12, x, 0.03, z); kit.box(crypt, stone, 0.12, 0.05, 0.12, x, 0.31, z) }
+    for (const z of [-0.18, 0.2]) { for (const x of [-BAY / 2, BAY / 2]) pillar(x, z); for (let i = -1; i < 2; i++) { const R = BAY / 2 - 0.05, a = Array.from({ length: 11 }, (_, k): [number, number] => [-R * Math.cos((k / 10) * Math.PI), 0.33 + R * 0.8 * Math.sin((k / 10) * Math.PI)]); kit.cut(crypt, z > 0 ? stone : dark, [[-BAY / 2, 0.33], ...a, [BAY / 2, 0.33], [BAY / 2, T0 - 0.02], [-BAY / 2, T0 - 0.02]], 0.07, i * BAY, 0, z) } }
+    const lamp = kit.live(g, 0, 0.33, -0.36); kit.ball(lamp, kit.lit('#ffd98a'), 0.025); kit.halo(lamp, '#ffc870', 0.8, 0, 0, 0.1, { always: true, strength: 0.35 })
+    const church = kit.live(g, 0, T0 + 0.03, -0.3); cathedral(kit, church).scale.setScalar(1.02)
+    // Two of each: one that lives, and one that has stood here for nine hundred years.
+    const HUG = V(-BAY / 2 - 0.125, 0.045, -0.04), HER = V(BAY / 2 + 0.115, 0.045, -0.04), SMALL = 0.4, statues = [giant(kit, g, true), giant(kit, g, true, true)], [finn, wife] = [giant(kit, g), giant(kit, g, false, true)]
+    statues.forEach((o, i) => { o.g.position.copy(i ? HER : HUG); o.g.rotation.y = i ? -0.95 : 1.05; o.g.scale.setScalar(i ? 0.34 : SMALL); o.hug(i ? 0.25 : 1) })
+    kit.ball(g, '#7fb648', 0.27, 0.72, -0.05, 0.42, 0.17, 0.22) // the hill she sings on
+    const lars = doll(kit, g, '#f1ece0', { skirt: '#2f2a30', hair: '#8a6a48' }), arms = [-1, 1].map((q) => limb(kit, lars, '#f1ece0', q)); kit.disk(lars, '#e8bd98', 0.05, 0.012, 0, 0.533, -0.02)
+    const sun = kit.live(g), moon = kit.live(g); kit.ball(sun, kit.lit('#ffd23f'), 0.085); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; kit.rod(sun, kit.lit('#ffb52e'), [Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0], [Math.cos(a) * 0.14, Math.sin(a) * 0.14, 0], 0.011) } kit.cut(moon, kit.lit('#e9edf6'), [...Array.from({ length: 13 }, (_, k): [number, number] => { const a = -1.9 + k * 0.317; return [-Math.cos(a) * 0.1, Math.sin(a) * 0.1] }), ...Array.from({ length: 11 }, (_, k): [number, number] => { const a = 1.55 - k * 0.31; return [0.045 - Math.cos(a) * 0.09, Math.sin(a) * 0.082] })], 0.03)
+    const say = (text: string, h: number, bg = '#fffdf4', ink = '#33251d') => { const o = kit.live(g); kit.sign(o, text, h, 0, 0, 0, { bg, ink }); return o }, wrong = [say('GUNNAR?', 0.12), say('MAGNUS?', 0.12)], name = say('FINN!', 0.24, '#c8402f', '#fff6df'), song = say('…Finn…', 0.1, '#e6efd4', '#4f6b34'), notes = [0, 1, 2].map((i) => { const o = kit.live(g), c = ['#5a3f8a', '#b8402f', '#2f6f9a'][i]; kit.ball(o, c, 0.024, 0, 0, 0, 0.018, 0.012); kit.box(o, c, 0.008, 0.09, 0.008, 0.02, 0, 0); kit.box(o, c, 0.035, 0.015, 0.008, 0.036, 0.075, 0); return o })
+    const BUILD = [1.8, 2.5, 3.2], WORK = V(-0.72, 0.014, 0.42), ASK = [5.6, 6.5], SHOUT = 9.9, FREEZE = 14.1
+    secret('finn', g, {
+      seconds: 17,
+      cues: [[0.2, () => sound.hiss({ from: 700, to: 200, dur: 0.7, vol: 0.12 })], ...BUILD.map((q, i): Cue => [q, () => { sound.note(33 + i * 5, { voice: 'wood', dur: 0.3, vol: 0.34 }); sparks.burst(V(s.x, s.y + T0 + 0.15, s.z + 0.05), { n: 12, colors: ['#cfc8b8', '#a9a498'], up: 0.8, speed: 0.9 }) }]), [4.1, () => sound.note(79, { voice: 'glass', dur: 0.8, vol: 0.14 })], [4.5, () => sound.note(72, { voice: 'glass', dur: 0.8, vol: 0.14 })], ...ASK.flatMap((q): Cue[] => [[q, () => sound.glide(300, 420, { dur: 0.25, vol: 0.1 })], [q + 0.45, () => sound.tune('41:.5 38:1', { bpm: 200, voice: 'brass', vol: 0.12 })]]), [7.5, () => sound.tune('76:1 74:.5 72:1 74:.5 76:1 72:.5 69:1.5', { bpm: 170, voice: 'bell', vol: 0.12 })], [SHOUT, () => { sound.tune('67:.3 79:1', { bpm: 170, voice: 'brass', vol: 0.18 }); sound.note(43, { voice: 'organ', dur: 0.9, vol: 0.14 }) }], [10.5, () => sound.glide(190, 70, { dur: 0.9, type: 'sawtooth', vol: 0.14 })], ...[12.3, 12.75, 13.2, 13.65].map((q, i): Cue => [q, () => { sound.note(30 + (i % 2) * 2, { voice: 'wood', dur: 0.3, vol: 0.32 }); sparks.burst(V(s.x + (i % 2 ? 0.3 : -0.3), s.y + T0 + 0.05, s.z + 0.12), { n: 9, colors: ['#cfc8b8', '#a9a498'], up: 0.3, speed: 0.6 }) }]), [FREEZE, () => { sound.note(84, { voice: 'glass', dur: 1.4, vol: 0.2 }); sound.note(36, { voice: 'organ', dur: 1.2, vol: 0.14 }); for (const p of [HUG, HER]) sparks.burst(V(s.x + p.x, s.y + 0.25, s.z + p.z), { n: 14, colors: ['#d8d3c6', '#a9a498', '#ffffff'], up: 0.5, speed: 0.5 }) }]],
+      play(t) {
+        const old = t < 0.05 || t >= FREEZE; statues.forEach(({ g: o }, i) => { const k = old ? 1 : 1 - ramp(t, 0.1, 0.5); show(o, k, i ? 0.34 : SMALL) })
+        // Three armfuls, and there is a cathedral. At the end he does his best to undo it.
+        const up = t < 0.05 ? 1 : t < 1.5 ? 1 - ramp(t, 0.1, 0.8) : BUILD.reduce((m, q) => m + pop(part(t, q, q + 0.35)) / 3, 0), shake = hold(t, 12.2, 12.5, 13.8, FREEZE); church.visible = up > 0.01; church.scale.y = Math.max(0.01, up); church.rotation.z = 0.035 * shake * Math.sin(t * 28); church.position.y = T0 + 0.03 + 0.012 * shake * Math.abs(Math.sin(t * 28))
+        const heave = BUILD.reduce((m, q) => m + hold(t, q - 0.4, q - 0.12, q, q + 0.25), 0), flee = ramp(t, 10.9, 12), price = hold(t, 3.9, 4.3, 10, 10.3), mad = hold(t, 10.0, 10.2, 10.9, 11.2)
+        const pos = V(0, 0, 0).lerpVectors(WORK, HUG, flee); if (flee > 0 && flee < 1) pos.z += 0.25 * Math.sin(flee * Math.PI); finn.g.position.copy(pos); finn.g.position.y += 0.05 * mad * Math.abs(Math.sin(t * 16)) + 0.04 * heave
+        show(finn.g, t > 0.8 && t < FREEZE ? pop(part(t, 0.8, 1.2)) : 0, lerp(0.92, SMALL, flee)); finn.g.rotation.y = lerp(lerp(0.5, 1.7, hold(t, 3.4, 3.8, 10.7, 11)), 1.05, flee) - 1.0 * heave + 0.02 * shake * Math.sin(t * 28); finn.head.rotation.y = 0.55 * ASK.reduce((m, q) => m + hold(t, q + 0.35, q + 0.45, q + 0.8, q + 0.9) * Math.sin((t - q) * 17), 0)
+        finn.arms.forEach((a, i) => { a.rotation.set(-2.7 * heave - 1.45 * price * (1 - mad), 0, (i ? 1 : -1) * (0.25 + 0.35 * price + 2.5 * mad)) }); if (flee > 0.5) finn.hug(ramp(flee, 0.5, 1))
+        const drop = ramp(t, SHOUT + 0.05, SHOUT + 0.4); [sun, moon].forEach((o, i) => { show(o, t > 4 + i * 0.4 && t < 10.4 ? pop(part(t, 4 + i * 0.4, 4.35 + i * 0.4)) * (1 - drop) : 0); o.position.set(-0.36 - i * 0.02 + (i ? 0.3 : 0), 1.0 + 0.03 * Math.sin(t * 3 + i * 2) + 0.35 * drop, 0.42 + i * 0.05); o.rotation.z = i ? 0 : t * 0.8 })
+        // Lars asks, listens, and then he knows.
+        const there = hold(t, 1.0, 1.4, 15.9, 16.6), listen = hold(t, 7.3, 7.6, 9.3, 9.6), worry = hold(t, 4.3, 4.6, 5.3, 5.5), joy = hold(t, SHOUT, SHOUT + 0.15, 11.2, 11.6), bless = hold(t, 14.6, 15, 15.6, 15.9)
+        show(lars, there, 0.66); lars.position.set(0.12 + 0.12 * listen, 0.022 + 0.06 * joy * Math.abs(Math.sin(t * 9)), 0.68); lars.rotation.y = lerp(lerp(-0.9, 1.2, listen), 0.1, Math.max(joy, 0)) + (t > 11.6 ? 0.0 : 0) - 0.5 * bless; lars.rotation.z = -0.18 * listen + 0.05 * worry * Math.sin(t * 24)
+        arms.forEach((a, i) => { a.rotation.set(-2.6 * worry - 1.5 * bless - (i ? 0.5 : 2.5) * listen - 2.7 * joy - 1.2 * ASK.reduce((m, q) => m + hold(t, q, q + 0.12, q + 0.3, q + 0.5), 0) * i, 0, (i ? 1 : -1) * (0.1 + 0.4 * joy)) })
+        wrong.forEach((o, i) => { const q = ASK[i], f = part(t, q + 0.5, q + 0.8); show(o, t > q && t < q + 0.8 ? pop(part(t, q, q + 0.2)) * (1 - f) : 0); o.position.set(0.18, 0.5 - 0.25 * f, 0.72); o.rotation.z = -0.5 * f }); show(name, t > SHOUT && t < 11.5 ? pop(part(t, SHOUT, SHOUT + 0.22)) * (1 - ramp(t, 11.2, 11.5)) : 0); name.position.set(0.16, 0.58, 0.74); name.rotation.z = 0.07 * boing(t, SHOUT)
+        // The lullaby gives him away. Then there is nothing left to sing about.
+        const run = ramp(t, 11.2, 12.2), seat = V(0.72, 0.1, 0.44); wife.g.position.lerpVectors(seat, HER, run); if (run > 0 && run < 1) wife.g.position.z += 0.2 * Math.sin(run * Math.PI); show(wife.g, t > 6.7 && t < FREEZE ? part(t, 6.7, 7.1) : 0, lerp(0.42, 0.34, run)); wife.g.rotation.y = lerp(-0.35, -0.95, run); wife.g.rotation.z = 0.08 * Math.sin(t * 3.2) * hold(t, 7, 7.4, 9.6, 9.9); wife.hug(0.25)
+        notes.forEach((o, i) => { const f = ((t - 7.5) * 0.7 + i / 3) % 1; show(o, t > 7.5 + i * 0.3 && t < 9.7 ? Math.min(1, 5 * f, 5 * (1 - f)) : 0); o.position.set(0.66 - 0.4 * f, 0.5 + 0.28 * f + 0.02 * Math.sin(t * 6 + i), 0.52) }); show(song, t > 8.3 && t < 9.8 ? pop(part(t, 8.3, 8.55)) * (1 - ramp(t, 9.5, 9.8)) : 0); song.position.set(0.66, 0.62, 0.52)
+      },
+      focus: 0.106, look: [0, 0.72, 0.1], walk: [[0, 0, 22]], photo: 10.35,
     })
   }
 
