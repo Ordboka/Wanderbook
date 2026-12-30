@@ -2,11 +2,11 @@ import * as T from 'three'
 import { boing, dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import { defineFinale, type Cue } from '@/engine/party'
 import { V, away, band, beat, chord, follow, onLand, pace, pen } from '@/engine/stagecraft'
-import { NAME, clear, ground, over, shelf, towards } from '../stage'
+import { NAME, clear, county, over, towards } from '../stage'
 
 export const title = 'Do not pull the loose end'
 /** The top of the North Cape, a size bigger than on the map, and the pedestal on it. */
-const CX = -1.98, CZ = -13.75, TOP = 1.3, FOOT = V(CX, TOP + 0.34, CZ - 0.25), R = 0.52, BALL = V(FOOT.x, FOOT.y + 0.12 + R, FOOT.z)
+const CX = -1.98, CZ = -13.75, TOP = 0.85, FOOT = V(CX, TOP + 0.34, CZ - 0.25), R = 0.52, BALL = V(FOOT.x, FOOT.y + 0.12 + R, FOOT.z)
 
 export default defineFinale({
   text: 'The globe at the North Cape has stood there since 1978. Its steel rings are the lines of latitude and longitude, and it leans exactly as the Earth does. From the middle of May to the end of July the sun behind it never sets.',
@@ -16,8 +16,8 @@ export default defineFinale({
   show(stage) {
     const { kit, root, sound, sparks, doors } = stage; clear(stage, (p) => p.z < -10.5 && p.x > -6 && p.x < 3); for (const d of doors) if (d.path.endsWith('nordkapp')) away(root, d.group)
     const TUG = 1.35, SPIN = 1.9, ROLL = 2.75, WRITE = 4.7, DONE = 11.7, BACK = 12.9, SIT = 15.2, WIDE = 16.7, END = 19.4
-    const floor = ground(stage), level = over(floor, 0.06), field = shelf(root, floor, level, { at: [6.6, 8.3], wide: 14, deep: 4.4, bank: 0.6, colors: ['#bcbda9', '#b5b7a3', '#c0c1ae'] })
-    const name = onLand(stage, NAME, (x, z) => field.y(x, z), { at: [6.4, 8.3], wide: 12.3 }), S = name.strokes, line = pen(S, 0.22), steel = new T.MeshStandardMaterial({ color: '#27303b', roughness: 0.45, metalness: 0.25, side: T.DoubleSide }), wire = band(root, S, line.starts, steel, { half: 0.07, z: 0.075, round: 8, put: (x, y, z) => name.put(x, y, z) })
+    const floor = county(stage).ground, level = over(floor, 0.02, 0.12)
+    const name = onLand(stage, NAME, level, { at: [6.4, 8.3], wide: 12.3 }), S = name.strokes, line = pen(S, 0.22), steel = new T.MeshStandardMaterial({ color: '#27303b', roughness: 0.45, metalness: 0.25, side: T.DoubleSide }), wire = band(root, S, line.starts, steel, { half: 0.07, z: 0.075, round: 8, put: (x, y, z) => name.put(x, y, z) })
 
     // ---------- the cape ----------
     const cliff = kit.live(root, CX, 0, CZ), edge = (k: number): [number, number][] => Array.from({ length: 15 }, (_, i) => { const a = (i / 15) * 6.283, r = k * (1.5 + 0.22 * Math.sin(i * 2.7)); return [Math.cos(a) * r * 1.15, Math.sin(a) * r * 0.92] })
@@ -44,7 +44,7 @@ export default defineFinale({
 
     // ---------- the sun: it comes along the horizon, and never goes below ----------
     const sun = kit.live(root), disc = kit.mesh(sun, new T.SphereGeometry(1, 40, 28), new T.MeshBasicMaterial({ color: '#ffd873' })); disc.castShadow = false; const glare = kit.halo(sun, '#ff9a3c', 6.4, 0, 0, 0, { always: true, strength: 0.6 }); glare.renderOrder = -1
-    const HOMES = V(FOOT.x, 0, -24), SUNR = 1.25, sunAt = (t: number, out = V()) => out.set(HOMES.x - 11 * (1 - ramp(t, 0, SIT)), 3.4 - 2.0 * ramp(t, 9, SIT), HOMES.z)
+    const HOMES = V(FOOT.x, 0, -24), SUNR = 1.25, sunAt = (t: number, out = V()) => out.set(HOMES.x - 11 * (1 - ramp(t, 0, SIT)), 3.5 - 2.5 * ramp(t, 9, SIT), HOMES.z)
     const p = V(), q = V(), far = (t: number) => pace(t, WRITE, DONE, 0.06) * line.long, ball = (t: number, out = V()) => { if (t < ROLL) return out.copy(BALL); if (t < WRITE) return fly(part(t, ROLL, WRITE) ** 0.9, out); const v = line.at(far(t)); return name.put(v.x, v.y, v.z + 0.1, out) }
     const mid: [number, number, number] = [6.6, 0.5, 8.5], cape: [number, number, number] = [CX, TOP + 0.55, CZ]
     const REEL = '74:.5 78:.5 81:.5 78:.5 86:.5 81:.5 78:.5 81:.5 79:.5 83:.5 86:.5 83:.5 81:.5 78:.5 74:.5 78:.5 76:.5 79:.5 83:.5 79:.5 81:.5 85:.5 88:.5 85:.5 86:.5 81:.5 78:.5 81:.5 86:1'
@@ -59,13 +59,13 @@ export default defineFinale({
         [SIT - 0.9, () => sound.glide(290, 880, { dur: 0.95, vol: 0.05 })], [SIT, () => { sound.note(62, { voice: 'bell', dur: 1.6, vol: 0.16 }); sound.tune('74:.5 78:.5 81:.5 86:2.5', { bpm: 220, voice: 'glass', vol: 0.09 }) }], ...beat(SIT + 0.35, 0.13, 10, (i) => { sound.hiss({ from: 4200, to: 2800, dur: 0.05, vol: 0.1 }); if (i % 3 === 0) sound.note(96, { voice: 'wood', dur: 0.03, vol: 0.05 }) }), chord(sound, SIT + 0.1, [38, 50, 57, 62, 66], { dur: 2.2 }), chord(sound, WIDE + 0.8, [38, 50, 57, 62, 66, 74], { dur: 1.8 }),
       ],
       shots: [
-        { at: 0, turn: 16, pitch: 12, near: 0.078, target: cape }, { at: ROLL - 0.2, turn: 6, pitch: 14, near: 0.085, target: cape },
-        ...follow((t) => ball(t), ROLL + 0.25, WRITE, () => ({ turn: 2, pitch: 34, near: 0.2 }), 0.35), ...follow((t) => ball(t).lerp(V(...mid), 0.25 + 0.6 * ramp(t, 6.5, 10)), WRITE + 0.3, 10.3, (t) => ({ turn: 0, pitch: lerp(38, 52, ramp(t, 5, 10)), near: lerp(0.19, 0.33, ramp(t, 5, 10)) }), 0.5),
-        { at: DONE - 0.3, turn: 0, pitch: 53, near: 0.34, target: mid }, { at: BACK - 0.35, turn: 0, pitch: 53, near: 0.34, target: mid }, { at: BACK + 0.8, turn: 0, pitch: 5, near: 0.085, target: cape }, { at: WIDE - 0.1, turn: 0, pitch: 5, near: 0.085, target: cape }, { at: WIDE + 1.3, turn: 0, pitch: 25, near: 0.56, target: [4, 0, 0.5] }, { at: END, turn: 0, pitch: 25, near: 0.56, target: [4, 0, 0.5] },
+        { at: 0, turn: -34, pitch: 19, near: 0.094, target: cape }, { at: ROLL - 0.2, turn: -26, pitch: 20, near: 0.1, target: cape },
+        ...follow((t) => ball(t), ROLL + 0.25, WRITE, () => ({ turn: -4, pitch: 36, near: 0.21 }), 0.35), ...follow((t) => ball(t).lerp(V(...mid), 0.25 + 0.6 * ramp(t, 6.5, 10)), WRITE + 0.3, 10.3, (t) => ({ turn: 0, pitch: lerp(38, 52, ramp(t, 5, 10)), near: lerp(0.19, 0.33, ramp(t, 5, 10)) }), 0.5),
+        { at: DONE - 0.3, turn: 0, pitch: 53, near: 0.34, target: mid }, { at: BACK - 0.35, turn: 0, pitch: 53, near: 0.34, target: mid }, { at: BACK + 0.8, turn: 0, pitch: 9, near: 0.105, target: cape }, { at: WIDE - 0.1, turn: 0, pitch: 9, near: 0.105, target: cape }, { at: WIDE + 1.3, turn: 0, pitch: 25, near: 0.56, target: [4, 0, 0.5] }, { at: END, turn: 0, pitch: 25, near: 0.56, target: [4, 0, 0.5] },
       ],
       light: (t) => ({ night: 0, sky: ['#6f7fc0', '#ffb469'], sun: '#ffab5e', much: 0.95 * hold(t, 0, 0.7, END - 0.25, END + 0.3) }),
       play(t) {
-        field.rise(1); const d = far(t), gone = t < WRITE ? 0.1 * part(t, SPIN, WRITE) : 0.1 + 0.9 * (d / line.long), left = 1 - gone, r = R * lerp(0.2, 1, Math.sqrt(left)), spin = ramp(t, SPIN, ROLL)
+        const d = far(t), gone = t < WRITE ? 0.1 * part(t, SPIN, WRITE) : 0.1 + 0.9 * (d / line.long), left = 1 - gone, r = R * lerp(0.2, 1, Math.sqrt(left)), spin = ramp(t, SPIN, ROLL)
         ball(t, p); globe.visible = t < DONE + 0.7; globe.position.copy(p); if (t > WRITE) globe.position.y += r * 0.75; globe.scale.setScalar(r * (1 - ramp(t, DONE + 0.3, DONE + 0.7) * 0.99)); if (t < ROLL) { globe.rotation.set(0, 14 * spin * spin, 0.05 * boing(t, TUG, 24, 5)); globe.position.y += 0.06 * spin * Math.abs(Math.sin(t * 24)) } else { ball(t + 0.02, q).sub(p); globe.rotation.set((t - ROLL) * 11, Math.atan2(q.x, q.z), 0, 'YXZ') }
         tilt.rotation.z = 0.33 * (1 - spin); rings.forEach((g, i) => (g.visible = t < SPIN + 0.3 || i / 13 < left * 1.02 + 0.08))
         thread.visible = t > ROLL; const n = thread.geometry.index!.count; thread.geometry.setDrawRange(0, Math.floor((n * part(t, ROLL, WRITE) ** 0.9) / 36) * 36); wire.shown(d); for (const l of LINKS) if (l) l.m.visible = d >= l.at - 0.02
