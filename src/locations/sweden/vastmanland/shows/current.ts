@@ -1,93 +1,85 @@
 import * as T from 'three'
-import { dice, hold, lerp, part, ramp } from '@/engine/ease'
-import { dots } from '@/engine/letters'
+import { dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, band, beat, chord, crowd, mould } from '@/engine/stagecraft'
-import { NAME, UP, hush, letter, name, site } from '../stage'
+import { V, beat, chord, crowd, pen } from '@/engine/stagecraft'
+import type { Kit } from '@/engine/kit'
+import { ground } from '../ground'
+import { cyclist } from '../models'
+import { NAME, floor, from, hush, nameOn, repaint } from '../stage'
 
 export const title = 'Somebody is not pedalling'
-const SKIN = '#f0c09a', DARK = '#26262c', LAST = 10
-const LOOKS = [['#4f6a8a', '#3b4a5c'], ['#a34f3c', '#5b5148'], ['#6b7a52', '#e0bd62'], ['#c79a3f', '#3b3440'], ['#3f7a78', '#7a3f35'], ['#8a5a78', '#e2c9a0'], ['#54698f', '#2f3a4a'], ['#b5653f', '#4f5f50'], ['#5d7f5a', '#6d4630'], ['#8f9aa6', '#a34f3c'], ['#d8a93c', '#4a5a7a']]
+const LAST = 10, SIZE = 1.35, LOOKS = [['#4f7ab0', '#3b4a5c'], ['#c0553c', '#5b5148'], ['#7f9a52', '#e0bd62'], ['#e0a93f', '#3b3440'], ['#3f8f8a', '#7a3f35'], ['#a55a88', '#e2c9a0'], ['#5a72b0', '#2f3a4a'], ['#d0653f', '#4f5f50'], ['#5d9a5a', '#6d4630'], ['#a9b4c0', '#a34f3c'], ['#f0c03c', '#4a5a7a']]
+
+/** Somebody who takes a break on his bicycle: he leans back with his feet on the handlebars, until he has to. Rides along +x like the others. */
+function lazy(kit: Kit, p: T.Object3D) {
+  const [coat, cap] = LOOKS[LAST], g = cyclist(kit, p, coat, { cap }), rider = g.children.filter((o) => !(o instanceof T.Mesh) || o.position.y > 0.23)
+  const work = kit.live(g), rest = kit.live(g); rider.forEach((o) => work.add(o))
+  const body = kit.live(rest, -0.04, 0.19, 0); body.rotation.z = 0.5; kit.lathe(body, coat, [[0, 0], [0.048, 0], [0.056, 0.085], [0.028, 0.12], [0, 0.125]], 0, 0, 0, 9); const head = kit.live(body, 0.005, 0.162, 0); kit.ball(head, '#f0c09a', 0.042); kit.ball(head, cap, 0.044, -0.008, 0.014, 0, 0.032); for (const s of [-1, 1]) kit.ball(head, '#241d2b', 0.006, 0.039, 0.006, s * 0.016); const cheek = kit.live(head, 0.03, -0.014, 0.014); kit.ball(cheek, '#f0c09a', 0.018)
+  for (const s of [-1, 1]) { kit.rod(rest, '#3a3f4c', [-0.02, 0.205, s * 0.024], [0.055, 0.25, s * 0.03], 0.017); kit.rod(rest, '#3a3f4c', [0.055, 0.25, s * 0.03], [0.105, 0.225, s * 0.03], 0.014); kit.box(rest, '#26262c', 0.02, 0.045, 0.024, 0.115, 0.215, s * 0.03) }
+  kit.rod(rest, coat, [-0.085, 0.29, -0.05], [-0.11, 0.2, -0.06], 0.014)
+  const arm = kit.live(g, -0.075, 0.285, 0.052); kit.rod(arm, coat, [0, 0, 0], [0.085, 0, 0], 0.014); kit.ball(arm, '#f0c09a', 0.016, 0.092, 0, 0); const bread = kit.live(arm, 0.105, 0.012, 0); kit.box(bread, '#d9a25e', 0.045, 0.012, 0.05, 0, -0.008, 0); kit.box(bread, '#6db554', 0.05, 0.007, 0.055, 0, 0.004, 0); kit.box(bread, '#e7b36f', 0.045, 0.012, 0.05, 0, 0.011, 0)
+  return { g, work, rest, head, cheek, arm }
+}
 
 export default defineFinale({
   text: 'No town in Sweden has more cycle paths than Västerås: about 340 kilometres in all. There are special maps for cyclists, which show the main routes. It takes a while to try them all, and pedalling is not optional.',
   source: 'https://sv.wikipedia.org/wiki/V%C3%A4ster%C3%A5s',
 
-  // The works in Västerås made electricity, and the workers came by bicycle. Here they do both at once: one long bicycle, and everybody keeps a letter alight. All but one of them.
+  // It is evening, and the county is dark. Eleven workers leave the electrical works in Västerås on bicycles with a dynamo, and wherever they come the villages light up. Each of them rides one glowing letter, all but the last one, who has his feet up and a sandwich. Everybody looks at him. He pedals, and the rest of the county lights up as well, until he takes one more bite.
   show(stage) {
-    const { kit, sound } = stage; hush(stage)
-    const FIRST = 1.9, EACH = 0.6, STARE = 9.1, CLOSE = 10.6, SEES = 11.9, HELPS = 12.7, LIT = 14.1, BITE = 16.2, END = 18.6, at = site(stage, [13.9, -3.4], 90, 0.45), { g } = at
-    kit.box(g, '#77706c', 12.7, 0.7, 3.5, 0, -0.76, -0.1); kit.box(g, '#9a8f86', 12.5, 0.06, 3.3, 0, -0.06, -0.1); for (let i = 0; i < 12; i++) kit.box(g, '#867b74', 12.4, 0.003, 0.014, 0, 0, -1.6 + i * 0.27)
+    const { kit, root, sound } = stage; hush(stage)
+    const GO = 1.5, STARE = 9, CLOSE = 10.4, SEES = 11.8, HELPS = 12.5, LIT = 14.1, BITE = 16.1, END = 18.8, MID: [number, number] = [-1.35, -3.75], LANE = -2.35
+    const word = nameOn(stage, { at: MID, wide: 16.4, deep: 1.16 }), M = word.size, START = V(4.5, 0, -1.72), letters = [...NAME].map((_, l) => { const strokes = word.strokes.filter((s) => s.letter === l); return { strokes, line: pen(strokes, 0.02), a: word.put(strokes[0].at(0).x, strokes[0].at(0).y) } })
+    // Out of town, along a path below the letters, and up to where each one begins. The first letter has the longest way, so its rider goes first.
+    const riders = letters.map(({ line, a }, l) => { const d = new T.CatmullRomCurve3([V(START.x + 0.27 * l, 0, START.z + 0.26 * (l % 2)), V(START.x + 0.27 * l - 0.35, 0, START.z + 0.13 * (l % 2)), ...(a.x < 4 ? [V(4, 0, LANE + 0.35)] : []), ...(a.x < 2.5 ? [V(3, 0, LANE), V((a.x + 3) / 2, 0, LANE)] : []), V(a.x + 0.05, 0, LANE - 0.12), a.clone().setY(0)], false, 'centripetal'); d.arcLengthDivisions = 400; const far = d.getLength(), go = GO + 0.13 * l, there = go + far / 3.9 + 0.3, long = line.long * M, done = l === LAST ? 99 : there + long / 2.35; return { l, line, way: d, far, go, there, long, done } })
+    const TOWN = V(5.5, 0, 0.5), first = (x: number, z: number) => { let best = 99; for (const r of riders) for (let i = 0; i <= 24; i++) { const p = r.way.getPointAt(i / 24), d = Math.hypot(p.x - x, p.z - z); if (d < 1.9) best = Math.min(best, r.go + (i / 24) * (r.far / 3.9) + d * 0.35) } return Math.min(best, 1.2 + Math.hypot(x - TOWN.x, z - TOWN.z) * 0.72) }
+    // Whatever lies north and west of the name waits for the last letter.
+    const wakes = (x: number, z: number) => (z < -5.4 || x < -9.5 ? LIT + 0.1 * Math.hypot(x - 6.5, z + 4) : Math.min(8.8, first(x, z)))
+    const page = word.map, glow = { value: 0 }, dim = { value: 1 }, u = repaint(stage, 'current', { page, pen: { value: 0 }, last: glow, dim, ...Object.fromEntries(riders.slice(0, LAST).map((r) => [`r${r.l}`, { value: 0 }])) }, {
+      map: `${word.glsl('page')}
+        float on=0.;${riders.slice(0, LAST).map((r) => { const s0 = word.strokes.findIndex((s) => s.letter === r.l), from = word.line.starts[s0]; return `{float a=${from.toFixed(4)};if(I.g>=a-.001)on=smoothstep(0.,.08,r${r.l}-(I.g-a));}` }).join('')}if(I.g>=${word.line.starts[word.strokes.findIndex((s) => s.letter === LAST)].toFixed(4)}-.001)on=last;
+        if(kind<.5){float core=1.-smoothstep(.035,.06,I.r),halo=exp(-I.r*I.r*90.)*step(I.r,.5);c=mix(c,vec3(1.,.86,.5),core*on);glow+=vec3(1.,.62,.2)*(core*1.15+halo*.42)*on;}
+        if(kind>1.5&&kind<2.5&&when>=0.){float k=smoothstep(0.,.25,clock-when)*(when>${(LIT - 0.2).toFixed(2)}?dim:1.);glow+=c*vec3(1.,.62,.28)*.32*k;}`,
+      panes: `lamp=when<0.?smoothstep(1.,1.6,clock):smoothstep(0.,.12,clock-when)*(when>${(LIT - 0.2).toFixed(2)}?dim:1.)*(1.-.7*step(clock,when+.35)*step(.5,fract(clock*9.+when*3.)));glow+=vec3(1.,.66,.26)*lamp*.55;`, when: (x, z) => wakes(x, z),
+    }, (x, z, house) => { const q = word.blocks(x, z, house ? 0.46 : 0.31); if (q) return 0.5 + 0.9 * dice(x, z); const near = riders.some((r) => { for (let i = 2; i <= 40; i++) { const p = r.way.getPointAt(i / 40); if (Math.hypot(p.x - x, p.z - z) < 0.24 + (house ? 0.12 : 0)) return true } return false }); return near || (Math.abs(x - 6.9) < 1.5 && z > -3.6 && z < -1.3) || (x > 3.8 && x < 7.7 && z > -2.3 && z < -1.05) ? 0.05 : -1 })
 
-    // ---------- the sign ----------
-    const LEAN = -0.3, sign = kit.live(g, 0, 0.98, -0.92); sign.rotation.x = LEAN; const word = name(stage, 11, [0, 0]), M = word.size
-    kit.box(sign, '#2a3040', 11.9, 1.95, 0.07, 0, -0.75, -0.08); kit.box(sign, '#a4523c', 12.04, 0.05, 0.12, 0, 1.2, -0.08); kit.box(sign, '#a4523c', 12.04, 0.05, 0.12, 0, -0.79, -0.08); for (const x of [-1, 1]) kit.box(sign, '#a4523c', 0.05, 2.0, 0.12, x * 5.99, -0.77, -0.08)
-    for (let i = 0; i < 7; i++) { const x = -5.7 + i * 1.9; kit.rod(g, '#59626c', [x, 0, -0.76], [x, 1.0, -1.02], 0.03); kit.rod(g, '#59626c', [x, 0, -1.6], [x, 1.55, -1.24], 0.025) }
-    const bulbs = NAME.split('').map((_, l) => letter(word.strokes, l).flatMap((s) => (s.long < 0.1 ? [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => V((s.at(0.5).x + a * 0.034) * M, (s.at(0.5).y + b * 0.034) * M, 0)) : dots([s], 0.088).map((d) => V(d.x * M, d.y * M, 0))))), many = bulbs.reduce((a, b) => a + b.length, 0), lamps = crowd(sign, new T.IcosahedronGeometry(0.034, 2), many, new T.MeshBasicMaterial()), q = new T.Quaternion()
-    { let n = 0; bulbs.flat().forEach((p) => lamps.put(n++, p, q)) } const off = new T.Color('#5a6478'), on = new T.Color('#ffe7ac'), hue = new T.Color()
-    const glows = NAME.split('').map((_, l) => { const m = new T.MeshBasicMaterial({ color: '#ffae4a', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthFunc: T.LessDepth, side: T.DoubleSide }); band(sign, letter(word.strokes, l), letter(word.strokes, l).map(() => 0), m, { half: 0.075, put: (x, y) => V(x * M, y * M, -0.025) }).shown(99); return m })
-
-    // ---------- one bicycle for eleven, with its nose to the left ----------
-    const bike = kit.live(g, 0, 0, 0.62), wheel = (x: number) => { const w = kit.live(bike, x, 0.15, 0); kit.ring(w, DARK, 0.135, 0.016, 0, 0, 0); for (let i = 0; i < 4; i++) { const a = i * 0.785; kit.rod(w, '#b4bac0', [-Math.cos(a) * 0.13, -Math.sin(a) * 0.13, 0], [Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0], 0.004) } return w }, xs = word.middle.map((x) => x + 0.05), front = xs[0] - 0.55, back = xs[LAST] + 0.42, wheels = [front, ...[1, 3, 5, 7].map((i) => (xs[i] + xs[i + 1]) / 2), back].map(wheel), paint = '#c8402f'
-    kit.rod(bike, paint, [xs[0] - 0.3, 0.34, 0], [back - 0.28, 0.34, 0], 0.017); kit.rod(bike, paint, [xs[0] - 0.05, 0.17, 0], [back, 0.15, 0], 0.014); kit.rod(bike, paint, [xs[0] - 0.3, 0.34, 0], [xs[0] - 0.05, 0.17, 0], 0.015); kit.rod(bike, paint, [front, 0.15, 0], [xs[0] - 0.36, 0.58, 0], 0.015); kit.rod(bike, paint, [back, 0.15, 0], [back - 0.28, 0.34, 0], 0.013); for (const w of wheels.slice(1, -1)) kit.rod(bike, paint, [w.position.x, 0.15, 0], [w.position.x, 0.34, 0], 0.012)
-    const beam = kit.live(bike, front + 0.02, 0.47, 0); kit.ball(beam, kit.lit('#fff3cf'), 0.036); kit.halo(beam, '#ffd98a', 0.8, 0, 0, 0, { always: true, strength: 0.55 })
-    for (const [i, x] of xs.entries()) {
-      kit.rod(bike, paint, [x + 0.02, 0.17, 0], [x + 0.09, 0.44, 0], 0.013); kit.box(bike, DARK, 0.11, 0.022, 0.07, x + 0.095, 0.44, 0); if (i) kit.rod(bike, paint, [x - 0.24, 0.34, 0], [x - 0.28, 0.58, 0], 0.012); kit.rod(bike, DARK, [x - 0.29, 0.585, -0.09], [x - 0.29, 0.585, 0.09], 0.013)
-      // What the pedals drive: a dynamo, and a cable to the letter.
-      kit.box(g, '#5a7f74', 0.24, 0.15, 0.16, x + 0.02, 0, 0.2); const c = kit.disk(g, '#c98b3f', 0.05, 0.05, x + 0.02, 0.085, 0.28, 0.05, 12); c.rotation.x = Math.PI / 2; kit.tube(g, '#1f2128', [[x + 0.02, 0.1, 0.12], [x + 0.03, 0.03, -0.15], [x + 0.02, 0.05, -0.55], [x, 0.3, -0.72]], 0.014)
-    }
-
-    // ---------- the riders ----------
-    const crew = xs.map((x, i) => {
-      const [coat, hair] = LOOKS[i], o = kit.live(bike, x + 0.09, 0.47, 0), body = kit.live(o); o.rotation.y = Math.PI
-      kit.rod(body, coat, [0, 0.03, 0], [0.09, 0.2, 0], 0.072); kit.ball(body, coat, 0.08, 0.092, 0.2, 0); kit.ball(body, coat, 0.078, 0, 0.03, 0)
-      const head = kit.live(body, 0.12, 0.345, 0); kit.ball(head, SKIN, 0.078); kit.ball(head, hair, 0.08, -0.018, 0.02, 0, 0.068); for (const s of [-1, 1]) kit.ball(head, '#241d2b', 0.011, 0.07, 0.012, s * 0.03); if (i % 3 !== 2) { kit.ball(head, hair, 0.083, -0.004, 0.042, 0, 0.05); kit.box(head, hair, 0.07, 0.012, 0.09, 0.08, 0.04, 0) } else kit.ball(head, hair, 0.045, -0.075, 0.05, 0)
-      const arms = [-1, 1].map((s) => { const a = kit.live(body, 0.095, 0.215, s * 0.075); kit.rod(a, coat, [0, 0, 0], [0.2, 0, 0], 0.026); kit.ball(a, SKIN, 0.03, 0.225, 0, 0); return a }); return { o, body, head, arms }
-    }), lazy = crew[LAST], bread = kit.live(lazy.arms[1], 0.25, 0.02, 0)
-    kit.box(bread, '#c98f4e', 0.1, 0.02, 0.085, 0, -0.012, 0); kit.box(bread, '#6db554', 0.108, 0.012, 0.093, 0, 0.008, 0); kit.box(bread, '#e7b36f', 0.1, 0.02, 0.085, 0, 0.02, 0)
-    const cheek = kit.live(lazy.head, 0.055, -0.022, 0.028); kit.ball(cheek, SKIN, 0.034)
-    const legs = crowd(bike, new T.CylinderGeometry(0.85, 1, 1, 9).translate(0, 0.5, 0), 44, new T.MeshStandardMaterial({ roughness: 0.9 })), feet = crowd(bike, mould((o) => kit.box(o, DARK, 0.095, 0.034, 0.045, -0.018, -0.03, 0)), 22), cranks = crowd(bike, mould((o) => { kit.box(o, '#c4cad0', 0.02, 0.075, 0.014, 0, 0, 0); kit.box(o, DARK, 0.03, 0.014, 0.05, 0, 0.068, 0.02) }), 22)
-    for (let i = 0; i < 22; i++) for (const k of [0, 1]) legs.tint(i * 2 + k, k ? '#4a4f5e' : '#4a4f5e')
-    const hip = V(), foot = V(), knee = V(), d = V(), p = V(), size = V(), bone = (n: number, a: T.Vector3, b: T.Vector3, r: number) => { d.subVectors(b, a); const long = d.length(); legs.put(n, a, q.setFromUnitVectors(UP, d.normalize()), size.set(r, long, r)) }
-
-    const lights = NAME.split('').map((_, i) => (i < LAST ? FIRST + i * EACH : HELPS + 0.5)), bright = (t: number, i: number) => {
-      const a = lights[i], k = part(t, a, a + (i < LAST ? 0.5 : LIT - a)), flick = k > 0 && k < 1 ? k * (0.35 + 0.65 * +(dice(Math.floor(t * 16), i) < 0.35 + k * 0.6)) : k
-      return flick * (i === LAST ? 1 - 0.9 * hold(t, BITE, BITE + 0.12, BITE + 0.75, BITE + 0.95) * (0.5 + 0.5 * +(dice(Math.floor(t * 14)) < 0.6)) : 1) * (1 + (i < LAST ? 0.12 * hold(t, STARE - 0.6, STARE - 0.2, STARE + 1, STARE + 1.4) : 0))
-    }, turning = (t: number) => { const e = Math.max(0, t - 0.8); return e < 5 ? 0.55 * e * e : 13.75 + 5.5 * (e - 5) }, SCALE = [55, 59, 62, 67, 66, 62, 64, 67, 71, 74]
-    const bell = (t: number, n: number, v = 0.07): Cue[] => beat(t, 0.09, 3, () => sound.note(n, { voice: 'bell', dur: 0.12, vol: v }))
+    // ---------- the riders, and a lamp each ----------
+    const crew = riders.map((r) => { const o = r.l === LAST ? lazy(kit, root) : { g: cyclist(kit, root, LOOKS[r.l][0], { cap: LOOKS[r.l][1], skirt: r.l % 4 === 2 ? '#7a5a8a' : '' }) }; o.g.scale.setScalar(SIZE); const lamp = kit.live(o.g, 0.105, 0.185, 0); kit.ball(lamp, kit.lit('#fff3cf'), 0.018); kit.halo(lamp, '#ffd98a', 0.62, 0.02, 0, 0, { always: true, strength: 0.6 }); return { ...r, o, g: o.g, lamp } }), idler = crew[LAST].o as ReturnType<typeof lazy>
+    // A pool of light around every house that has some.
+    const spot = (() => { const n = 32, data = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { const d = Math.hypot((i % n) - 15.5, Math.floor(i / n) - 15.5) / 15.5; data.set([255, 176, 84, Math.round(255 * Math.max(0, 1 - d) ** 2)], i * 4) } const m = new T.DataTexture(data, n, n); m.colorSpace = T.SRGBColorSpace; m.magFilter = T.LinearFilter; m.needsUpdate = true; return m })(), homes = ground().homes.map((h) => ({ at: V(h.x, h.y + 0.12, h.z), when: wakes(h.x, h.z), off: word.near(h.x, h.z).far < 0.5 })), pools = crowd(root, new T.PlaneGeometry(1.9, 1.9).rotateX(-Math.PI / 2), homes.length, new T.MeshBasicMaterial({ map: spot, transparent: true, opacity: 0.42, blending: T.AdditiveBlending, depthTest: false, depthWrite: false }))
+    const p = V(), a = V(), b = V(), w = V(), q = new T.Quaternion(), hue = new T.Color(), DUTY = letters[LAST].a, dRun = (t: number) => part(t, HELPS + 0.15, LIT)
+    const SCALE = [55, 59, 62, 67, 66, 62, 64, 67, 71, 74], bell = (t: number, n: number, v = 0.07): Cue[] => beat(t, 0.09, 3, () => sound.note(n, { voice: 'bell', dur: 0.12, vol: v })), ALL: [number, number, number] = [-1.1, 0, -3.2], HIS: [number, number, number] = [DUTY.x + 0.05, DUTY.y + 0.27, DUTY.z]
     return {
       seconds: END,
       cues: [
-        [0.15, () => { sound.glide(420, 640, { dur: 0.9, vol: 0.06, type: 'triangle' }); sound.hiss({ from: 1500, to: 2100, dur: 0.9, vol: 0.05 }) }], ...beat(1.2, 1.5, 11, (i) => sound.note(31, { voice: 'organ', dur: 1.7, vol: 0.02 + 0.006 * Math.min(6, i) })),
-        ...lights.slice(0, LAST).flatMap((t, i): Cue[] => [[t, () => sound.hiss({ from: 6000, to: 3000, dur: 0.12, vol: 0.05 })], [t + 0.3, () => { sound.note(SCALE[i], { voice: 'glass', dur: 1, vol: 0.11 }); sound.note(SCALE[i] - 12, { voice: 'organ', dur: 0.6, vol: 0.05 }) }]]), ...beat(FIRST, 0.15, 48, (i) => sound.note(i % 2 ? 90 : 86, { voice: 'wood', dur: 0.02, vol: 0.02 })),
-        [FIRST + LAST * EACH + 0.3, () => sound.tune('54:.5 53:1', { bpm: 200, voice: 'brass', vol: 0.05 })], ...[0, 1, 2, 3, 4].map((i): Cue => [STARE + i * 0.26, () => sound.note(62 - i * 2, { voice: 'wood', dur: 0.12, vol: 0.1 })]), ...beat(CLOSE + 0.3, 0.24, 5, () => sound.hiss({ from: 1500, to: 900, dur: 0.07, vol: 0.13 })), [SEES + 0.1, () => sound.glide(300, 150, { dur: 0.35, vol: 0.09 })],
-        [HELPS - 0.2, () => sound.note(48, { voice: 'wood', dur: 0.15, vol: 0.2 })], ...beat(HELPS + 0.5, 0.11, 12, (i) => sound.hiss({ from: 5000, to: 2500, dur: 0.05, vol: 0.03 + 0.03 * dice(i) })), [LIT, () => sound.tune('67:.5 71:.5 74:.5 79:1.5', { bpm: 260, voice: 'glass', vol: 0.1 })], chord(sound, LIT + 0.25, [43, 55, 59, 62, 67, 71], { dur: 2.2 }), ...bell(LIT + 0.5, 91), ...bell(LIT + 0.8, 88), ...bell(LIT + 1.05, 95),
+        [0.3, () => sound.tune('69:.6 69:.6 69:1', { bpm: 170, voice: 'bell', vol: 0.06 })], ...bell(1.2, 91), ...bell(1.5, 88), ...beat(GO, 1.2, 14, (i) => sound.note(31, { voice: 'organ', dur: 1.4, vol: 0.02 + 0.006 * Math.min(6, i) })), ...beat(GO + 0.2, 0.15, 46, (i) => sound.note(i % 2 ? 90 : 86, { voice: 'wood', dur: 0.02, vol: 0.022 })),
+        ...riders.slice(0, LAST).flatMap((r): Cue[] => [[r.there, () => sound.hiss({ from: 6000, to: 3000, dur: 0.12, vol: 0.05 })], [r.there + 0.25, () => { sound.note(SCALE[r.l], { voice: 'glass', dur: 1, vol: 0.1 }); sound.note(SCALE[r.l] - 12, { voice: 'organ', dur: 0.6, vol: 0.045 }) }]]),
+        [STARE - 0.4, () => sound.tune('54:.5 53:1', { bpm: 200, voice: 'brass', vol: 0.05 })], ...[0, 1, 2, 3, 4].flatMap((i) => bell(STARE + 0.3 + i * 0.22, [88, 91, 86, 93, 95][i], 0.05)), ...beat(CLOSE + 0.3, 0.24, 5, () => sound.hiss({ from: 1500, to: 900, dur: 0.07, vol: 0.13 })), [SEES + 0.1, () => sound.glide(300, 150, { dur: 0.35, vol: 0.09 })],
+        [HELPS - 0.1, () => sound.note(48, { voice: 'wood', dur: 0.15, vol: 0.2 })], ...beat(HELPS + 0.3, 0.11, 14, (i) => sound.hiss({ from: 5000, to: 2500, dur: 0.05, vol: 0.03 + 0.03 * dice(i) })), [LIT, () => sound.tune('67:.5 71:.5 74:.5 79:1.5', { bpm: 260, voice: 'glass', vol: 0.1 })], chord(sound, LIT + 0.25, [43, 55, 59, 62, 67, 71], { dur: 1.8 }), ...beat(LIT + 0.1, 0.12, 12, (i) => sound.note(74 + ((i * 5) % 12), { voice: 'glass', dur: 0.3, vol: 0.035 })),
         [BITE, () => sound.glide(260, 120, { dur: 0.6, vol: 0.07, type: 'triangle' })], ...[0, 1, 2, 3].flatMap((i) => bell(BITE + 0.4 + i * 0.07, 88 + i * 3, 0.06)), [BITE + 1, () => sound.note(79, { voice: 'glass', dur: 1.2, vol: 0.12 })], chord(sound, BITE + 1, [43, 55, 62, 67, 71, 74], { dur: 1.6 }),
       ],
       shots: [
-        { at: 0, turn: at.turn - 18, pitch: 9, near: 0.05, target: at.aim(xs[0] - 0.05, 0.6, 0.5) }, { at: 1.7, turn: at.turn - 14, pitch: 9, near: 0.055, target: at.aim(xs[0] + 0.05, 0.75, 0.3) }, { at: 3.6, turn: at.turn - 8, pitch: 12, near: 0.1, target: at.aim(-3.2, 0.95, 0) }, { at: 6.4, turn: at.turn - 3, pitch: 14, near: 0.16, target: at.aim(0.4, 0.95, 0) }, { at: STARE - 0.2, turn: at.turn, pitch: 21, near: 0.31, target: at.aim(0, 0.8, 0) }, { at: STARE + 0.7, turn: at.turn - 6, pitch: 15, near: 0.15, target: at.aim(2.9, 0.8, 0) },
-        { at: CLOSE + 0.4, turn: at.turn - 24, pitch: 9, near: 0.05, target: at.aim(xs[LAST] - 0.12, 0.68, 0.5) }, { at: HELPS + 0.6, turn: at.turn - 22, pitch: 9, near: 0.055, target: at.aim(xs[LAST] - 0.12, 0.8, 0.4) }, { at: LIT + 0.9, turn: at.turn, pitch: 20, near: 0.3, target: at.aim(0, 0.8, 0) }, { at: END, turn: at.turn, pitch: 21, near: 0.31, target: at.aim(0, 0.8, 0) },
+        { at: 0, turn: from(16), pitch: 42, near: 0.075, target: [5.7, 0.25, -1.3] }, { at: GO, turn: from(14), pitch: 43, near: 0.085, target: [5.5, 0.2, -1.3] }, { at: 3.6, turn: from(10), pitch: 40, near: 0.26, target: [1.6, 0, -2] }, { at: 5.6, turn: from(8), pitch: 45, near: 0.42, target: ALL }, { at: STARE + 0.2, turn: from(8), pitch: 45, near: 0.43, target: ALL }, { at: STARE + 0.8, turn: from(10), pitch: 38, near: 0.22, target: [4.4, 0, -3.4] },
+        { at: CLOSE + 0.4, turn: from(6), pitch: 20, near: 0.05, target: HIS }, { at: HELPS + 0.1, turn: from(6), pitch: 20, near: 0.052, target: HIS }, { at: HELPS + 0.9, turn: from(8), pitch: 32, near: 0.11, target: [DUTY.x + 0.2, 0.2, MID[1]] }, { at: LIT + 1.2, turn: from(8), pitch: 44, near: 0.5, target: [-0.9, 0, -4.2] }, { at: END, turn: from(8), pitch: 44, near: 0.53, target: [-0.9, 0, -4.4] },
       ],
-      light: (t) => ({ night: 0.72 * hold(t, 0, 0.6, END - 0.6, END), sky: ['#2b3a78', '#d98a78'], sun: '#b9a8ff', much: 0.85 * hold(t, 0, 0.6, END - 0.6, END) }),
+      light: (t) => ({ night: 0.86 * hold(t, 0, 0.6, END - 0.7, END), sky: ['#1f2a5e', '#8a5a78'], sun: '#a9a4ff', much: 0.88 * hold(t, 0, 0.6, END - 0.7, END) }),
       play(t) {
-        let n = 0; const roll = turning(t), wake = ramp(t, SEES, SEES + 0.15), work = ramp(t, HELPS - 0.35, HELPS), again = hold(t, BITE - 0.25, BITE + 0.05, BITE + 0.6, BITE + 0.85)
-        bulbs.forEach((b, l) => { const k = bright(t, l); hue.copy(off).lerp(on, Math.min(1, k)); for (let i = 0; i < b.length; i++) lamps.mesh.setColorAt(n++, hue); glows[l].opacity = 0.5 * k }); lamps.send(); beam.scale.setScalar(Math.max(0.01, ramp(t, 1, 1.8)))
-        wheels.forEach((w) => (w.rotation.z = roll * 1.6))
-        crew.forEach(({ o, body, head, arms }, i) => {
-          const idle = i === LAST, spin = idle ? Math.max(0, t - HELPS) * 5.2 : roll + i * 0.35, push = idle ? work : ramp(t, 0.8, 2) + 0.7 * hold(t, STARE - 0.9, STARE - 0.6, STARE + 0.1, STARE + 0.5), sit = idle ? 1 - work : 0
-          body.position.y = 0.012 * push * Math.sin(spin * 2); body.rotation.set(0.05 * push * Math.sin(spin), 0, sit * 0.62 - 0.12 * Math.min(1, push) * (idle ? 0.5 : 1)); o.position.x = xs[i] + 0.09 + 0.05 * sit
-          // From the front to the back they look round, to see who it is.
-          const from = STARE + i * 0.13, look = idle ? 0 : hold(t, from, from + 0.3, HELPS + 0.3 + i * 0.05, HELPS + 0.7 + i * 0.05) + hold(t, BITE + 0.15, BITE + 0.4, BITE + 1.2, BITE + 1.5) * +(i > 4); head.rotation.set(0, idle ? -0.75 * hold(t, SEES, SEES + 0.12, SEES + 0.4, SEES + 0.6) : -2.35 * Math.min(1, look), idle ? 0.12 * wake * (1 - work) - 0.35 * sit : -0.05)
-          if (look > 0 && !idle) body.rotation.y = -0.5 * Math.min(1, look)
-          arms.forEach((a, k) => (a.rotation.set(0, k ? 0.05 : -0.05, -0.55 + 0.1 * push)))
-        })
-        { const sit = 1 - work, eat = Math.max(sit * (0.55 + 0.45 * Math.sin(t * 5)) * (1 - wake), again), a = lazy.arms[1]; a.rotation.set(0, lerp(0.1, 0.55, eat), lerp(-0.25, 0.62, eat) + 0.2 * work * (1 - again)); lazy.arms[0].rotation.set(0, 0, lerp(-1.25, -0.5, work)); cheek.scale.setScalar(0.7 + 0.45 * Math.abs(Math.sin(t * 9)) * (sit * (1 - wake) + again)); bread.rotation.z = -0.3 }
-        for (let i = 0; i < 11; i++) for (const s of [0, 1]) {
-          const idle = i === LAST, z = s ? 0.05 : -0.05, a = (idle ? Math.max(0, t - HELPS) * 5.2 : turning(t) + i * 0.35) + s * Math.PI, cx = xs[i] + 0.02, up = idle ? 1 - ramp(t, HELPS - 0.4 + s * 0.12, HELPS - 0.12 + s * 0.12) : 0
-          foot.set(cx + 0.07 * Math.cos(a), 0.19 + 0.07 * Math.sin(a), z); cranks.put(i * 2 + s, p.set(cx, 0.19, z * 0.7), q.setFromAxisAngle(V(0, 0, 1), a - Math.PI / 2)); if (up) foot.lerp(p.set(xs[i] - 0.33 - s * 0.03, 0.64 + 0.01 * s, z * 0.8), up)
-          hip.set(xs[i] + 0.085 + 0.05 * up, 0.49, z); d.subVectors(foot, hip); const far = Math.min(0.399, d.length()), h = Math.sqrt(0.2 ** 2 - (far / 2) ** 2); d.normalize(); knee.copy(hip).addScaledVector(d, far / 2); knee.x += h * d.y * 1; knee.y -= h * d.x * 1; if (up > 0.5) knee.y += 0.02
-          foot.copy(hip).addScaledVector(d, far); const f = i * 4 + s * 2; p.copy(knee); bone(f, hip, p, 0.036); bone(f + 1, p, foot, 0.027); feet.put(i * 2 + s, foot, q.setFromAxisAngle(V(0, 0, 1), -1.2 * up))
-        } legs.send(); feet.send(); cranks.send()
+        u.clock.value = t; const again = hold(t, BITE - 0.25, BITE + 0.05, BITE + 0.6, BITE + 0.85), bad = hold(t, BITE, BITE + 0.12, BITE + 0.75, BITE + 0.95) * (dice(Math.floor(t * 14)) < 0.65 ? 1 : 0.35), wake = ramp(t, SEES, SEES + 0.15), work = t > HELPS ? 1 : 0, run = dRun(t)
+        // It flickers as long as he only half means it.
+        glow.value = run > 0 ? (run < 1 ? run * (0.25 + 0.75 * +(dice(Math.floor(t * 16)) < 0.3 + run * 0.6)) : 1) * (1 - 0.92 * bad) : 0; dim.value = 1 - 0.95 * bad
+        for (const { l, line, way, far, go, there, done, g, lamp } of crew) {
+          const x = Math.max(0, t - go), d = Math.min(far, 3.9 * (x < 0.6 ? (x * x) / 1.2 : x - 0.3)), on = l === LAST ? 0 : part(t, there, done), along = on * line.long; if (l < LAST) (u as unknown as Record<string, { value: number }>)[`r${l}`].value = t > there ? along + (on >= 1 ? 1 : 0) : -1
+          if (on <= 0) { way.getPointAt(d / far, p); way.getPointAt(Math.min(1, (d + 0.1) / far), a); way.getPointAt(Math.max(0, (d - 0.1) / far), b); a.sub(b) } else { line.at(along, w); word.put(w.x, w.y, 0, p); line.at(Math.min(line.long, along + 0.06), w); word.put(w.x, w.y, 0, a); line.at(Math.max(0, along - 0.06), w); a.sub(word.put(w.x, w.y, 0, b)) }
+          g.position.set(p.x, floor(p.x, p.z) + 0.012, p.z); let turn = Math.atan2(-a.z, a.x), lean = 0
+          // Who has finished turns round to see who has not.
+          if (l < LAST && on >= 1) { const k = ramp(t, Math.max(done, STARE - 0.3 + l * 0.05), Math.max(done, STARE - 0.3 + l * 0.05) + 0.4), to = Math.atan2(-(DUTY.z - p.z), DUTY.x - p.x); let e = to - turn; e -= Math.round(e / (Math.PI * 2)) * Math.PI * 2; turn += e * k; g.position.y += 0.05 * hop(t, STARE + 0.4 + l * 0.05, STARE + 0.65 + l * 0.05) + 0.05 * Math.abs(Math.sin(t * 8 + l)) * hold(t, LIT + 0.4, LIT + 0.6, BITE - 0.2, BITE) }
+          if (l === LAST && d >= far) { turn = lerp(turn, -0.12, ramp(t, there - 0.3, there)); lean = 0 }
+          if (l === LAST && t > HELPS) g.position.y += 0.012 * Math.abs(Math.sin(t * 19)) * (1 - again)
+          g.rotation.set(0, turn, lean, 'YXZ'); g.pedal(l === LAST ? (t > HELPS ? t * 17 : 0) : t > go ? t * 12 + l : 0); lamp.scale.setScalar(Math.max(0.01, l === LAST ? (d < far && t > go ? 0.4 : run * (1 - 0.8 * bad)) : ramp(t, go, go + 0.4)))
+        }
+        homes.forEach((h, i) => { const k = h.off ? 0 : ramp(t, h.when, h.when + 0.35) * (h.when > LIT - 0.2 ? 1 - 0.95 * bad : 1); pools.put(i, h.at, q, 1); pools.tint(i, hue.setScalar(k)) }); pools.send()
+        // The last one coasts along with his feet up, chews, sees them all, and gets to work.
+        const { rest, work: busy, head, cheek, arm } = idler, eat = Math.max((0.5 + 0.5 * Math.sin(t * 5)) * (1 - wake), again); rest.visible = !work; busy.visible = !!work; head.rotation.set(0, 0.9 * Math.sin((t - SEES) * 5) * hold(t, SEES, SEES + 0.12, HELPS - 0.15, HELPS), 0.12 * wake - 0.45); cheek.scale.setScalar(0.7 + 0.45 * Math.abs(Math.sin(t * 9)) * (1 - wake)); arm.rotation.z = work ? lerp(-0.5, 1.0, again) : lerp(0.1, 0.95, eat); arm.position.set(work ? 0 : -0.075, work ? 0.29 : 0.285, 0.052)
       },
     }
   },
