@@ -1,8 +1,10 @@
+import type { Account } from '@/core/account'
 import { picture } from '@/core/pictures'
 import { MOST_BOOKMARKS, bookmarks, collected, parties, type Progress } from '@/core/progress'
 import { address, family, lookup, moved, overview, trail, world, type Place } from '@/core/registry'
 import type { SecretInfo, SightInfo } from '@/core/types'
 import { ownName } from '@/core/language'
+import { accountBox } from './account'
 import { atlas } from './atlas'
 import { Book, narrow, type Shut } from './book'
 import { calledBoth } from './called'
@@ -68,8 +70,11 @@ export class Logbook {
   private at = CONTENTS
   private side = 0
   private chosen!: Place
+  /** For the title page, if there is anything to log in to. */
+  private account?: () => HTMLElement
 
-  constructor(private progress: Progress, private go: (path: string) => void, private party: (place: Place) => void) {
+  constructor(private progress: Progress, private go: (path: string) => void, private party: (place: Place) => void, account: Account) {
+    if (account.possible) this.account = accountBox(account, () => this.again(), () => { if (this.box.open) this.book.fit() })
     document.body.append(this.box)
     const desk = h('div.desk', {}, h('div.lying', {}, this.book.el, this.marks))
     this.box.append(desk)
@@ -337,12 +342,14 @@ export class Logbook {
     const all = spreads.flatMap((s, at) => (s.id && this.found(s) ? [{ s, at, day: +this.progress.when(s.place!.path, s.id)! }] : []))
     return all.sort((a, b) => b.day - a.day).map(({ s, at }) => ({ name: this.info(s).name, picture: () => picture(s.place!.path, s.id!), open: () => this.show(at) }))
   }
+  private again() {
+    return !this.progress.empty && h('button.ask', { onclick: () => { if (confirm('Empty the Wanderbook and start again?')) { this.progress.clear(); parties.clear(); this.show(this.at, this.side, true) } } }, 'Start again')
+  }
   private title() {
     const { sights, secrets } = score(this.progress, world, true), far = share(this.progress, world)
-    const clear = () => { if (confirm('Empty the Wanderbook and start again?')) { this.progress.clear(); parties.clear(); this.show(this.at, 0, true) } }
     const page = this.page(1, undefined, 'front', false, h('h2', { tabindex: '-1' }, 'Wanderbook'), h('p', {}, 'Everything seen and found on the map'), ticket(far),
       h('p.sum', {}, h('span.key.sights', {}, `${sights.found} of ${sights.total} sights`), h('span.key.secrets', {}, `${secrets.found} of ${secrets.total} secrets`)),
-      sights.found + secrets.found > 0 && h('button.ask', { onclick: clear }, 'Start again'))
+      this.account ? this.account() : this.again())
     page.classList.add('title')
     page.prepend(journey(far))
     return [this.lining(-1), page]

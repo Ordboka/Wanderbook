@@ -1,5 +1,5 @@
-// What the visitor has found. Everything goes through ProgressStore, so a logged-in, database
-// backed store can replace the cookies later without the rest of the app noticing.
+// What the visitor has found, as this browser remembers it. That goes for everybody. For who is logged in,
+// sync.ts keeps it the same as the copy in their account.
 
 export interface ProgressStore {
   load(): Promise<Found>
@@ -76,6 +76,8 @@ export const cookieStore: ProgressStore = {
 export class Progress {
   private found: Found = new Map()
   private listeners = new Set<() => void>()
+  /** Called when the visitor starts again, just before everything goes. */
+  onClear?: () => void
   /** `moved` says which finds live in another place now. */
   constructor(private store: ProgressStore, private moved: ReadonlyMap<string, string> = new Map()) {}
 
@@ -102,7 +104,15 @@ export class Progress {
     this.listeners.forEach((f) => f())
     return true
   }
+  all = (): Found => new Map(this.found)
+  /** What came from the account. */
+  replace(found: Found) {
+    this.found = new Map(found)
+    void this.store.save(this.found)
+    this.listeners.forEach((f) => f())
+  }
   clear() {
+    this.onClear?.()
     this.found.clear()
     void this.store.save(this.found)
     this.listeners.forEach((f) => f())
@@ -111,6 +121,11 @@ export class Progress {
     this.listeners.add(f)
   }
 }
+
+const keepers = new Set<() => void>()
+/** Hears about new bookmarks and shows that have been seen. */
+export const onKept = (f: () => void) => void keepers.add(f)
+const kept = () => keepers.forEach((f) => f())
 
 /** The pages of the logbook with a bookmark: 'norway/oslo' for a place, 'norway/oslo#tiger' for something in it. */
 const MARKS = 'wb_bookmarks'
@@ -126,7 +141,12 @@ export const bookmarks = {
   toggle(key: string) {
     const all = this.all()
     if (!all.delete(key)) all.add(key)
-    try { localStorage.setItem(MARKS, JSON.stringify([...all])) } catch { /* then it lasts until the page is closed */ }
+    this.replace([...all])
+    kept()
+  },
+  replace(all: string[]) {
+    marked = new Set(all)
+    try { localStorage.setItem(MARKS, JSON.stringify(all)) } catch { /* then it lasts until the page is closed */ }
   },
 }
 
@@ -136,7 +156,7 @@ let had: Set<string> | null = null
 export const parties = {
   /** `old` are places to leave in peace: they were complete before there were any shows. `now` tells where a place has moved to. */
   load(old: string[] = [], now = (path: string) => path) {
-    try { const kept = localStorage.getItem(SEEN); had = new Set<string>(kept ? (JSON.parse(kept) as string[]).map(now) : old); if (!kept) this.save() } catch { had ??= new Set(old) }
+    try { const seen = localStorage.getItem(SEEN); had = new Set<string>(seen ? (JSON.parse(seen) as string[]).map(now) : old); if (!seen) this.save() } catch { had ??= new Set(old) }
   },
   save() { try { localStorage.setItem(SEEN, JSON.stringify([...had!])) } catch { /* then it lasts until the page is closed */ } },
   had: (path: string) => !!had?.has(path),
@@ -144,8 +164,11 @@ export const parties = {
     had ??= new Set()
     seen ? had.add(path) : had.delete(path)
     this.save()
+    kept()
   },
-  clear() { had = new Set(); this.save() },
+  all: () => [...had ?? []],
+  replace(all: string[]) { had = new Set(all); this.save() },
+  clear() { this.replace([]); kept() },
 }
 
 /** The stickers on the logbook, in the order they were earned. The logbook itself only knows the day. */
@@ -153,11 +176,12 @@ const STICKERS = 'wb_stickers'
 export const collected = {
   /** All that are complete now, the newest last. What is new comes on top: by day, and on the same day a place before the one around it. */
   sort(all: { path: string; day: number }[]) {
-    let kept: string[] = []
-    try { kept = JSON.parse(localStorage.getItem(STICKERS) ?? '[]') as string[] } catch { /* then the days will have to do */ }
-    const old = kept.filter((path) => all.some((p) => p.path === path)), deep = (path: string) => path.split('/').length
+    const before = this.all()
+    const old = before.filter((path) => all.some((p) => p.path === path)), deep = (path: string) => path.split('/').length
     const now = [...old, ...all.filter((p) => !old.includes(p.path)).sort((a, b) => a.day - b.day || deep(b.path) - deep(a.path)).map((p) => p.path)]
-    try { if (now.join() !== kept.join()) localStorage.setItem(STICKERS, JSON.stringify(now)) } catch { /* fine */ }
+    if (now.join() !== before.join()) this.replace(now)
     return now
   },
+  all(): string[] { try { return JSON.parse(localStorage.getItem(STICKERS) ?? '[]') as string[] } catch { return [] } }, // then the days will have to do
+  replace(all: string[]) { try { localStorage.setItem(STICKERS, JSON.stringify(all)) } catch { /* fine */ } },
 }
