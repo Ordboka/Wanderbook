@@ -18,6 +18,7 @@ export default defineDesign(() => ({
   pen: GREEN,
   accent: '#97242a',
   stamp: GREEN,
+  blank: `<path d="M10 40h28M24 40V14M13 24h22M16 14h16M24 14V6M19 9h10M17 24v5M31 24v5"/><circle cx="24" cy="24" r="3"/>`,
   north: GOLD,
   south: LINEN,
   css: `

@@ -3,6 +3,7 @@
 import type { Design, LocationInfo, SceneDef } from './types'
 import type { Finale } from '@/engine/party'
 import type { NextDoor } from '@/engine/beyond'
+import type { Touches } from '@/engine/touches'
 import type { Landmark } from '@/engine/world'
 import { touch, type BorderData, type LineData } from '@/engine/border'
 
@@ -20,6 +21,8 @@ export interface Place {
   landmark?(): Promise<Landmark>
   /** What makes the show for a complete place its own. */
   finale?(): Promise<Finale>
+  /** How you arrive, what a find sounds like, what is below and what happens if you wait. */
+  touches?(): Promise<Touches>
   /** Where the places inside are, by folder. */
   borders?(): Promise<Record<string, BorderData>>
   /** The borders between them. */
@@ -33,6 +36,7 @@ const arms = import.meta.glob<string>('/src/locations/**/arms.webp', { eager: tr
 const flags = import.meta.glob<string>('/src/locations/**/flag.svg', { eager: true, query: '?url', import: 'default' })
 const designs = import.meta.glob<() => Design>('/src/locations/**/design.ts', { eager: true, import: 'default' })
 const finales = import.meta.glob<Finale>('/src/locations/**/finale.ts', { import: 'default' })
+const touches = import.meta.glob<Touches>('/src/locations/**/touches.ts', { import: 'default' })
 const borders = import.meta.glob<Record<string, BorderData>>('/src/locations/**/counties.json', { import: 'default' })
 const lines = import.meta.glob<LineData>('/src/locations/**/lines.json', { import: 'default' })
 
@@ -53,6 +57,7 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
     scene: scenes[`${ROOT}${path}/scene.ts`],
     landmark: landmarks[`${ROOT}${path}/landmark.ts`],
     finale: finales[`${ROOT}${path}/finale.ts`],
+    touches: touches[`${ROOT}${path}/touches.ts`],
     borders: borders[`${ROOT}${path}/counties.json`],
     lines: lines[`${ROOT}${path}/lines.json`],
   }
@@ -111,4 +116,10 @@ export const address = (place: Place) => trail(place).filter((p) => !overview(p)
 /** The place and everything inside it. */
 export function family(place: Place): Place[] {
   return [place, ...place.children.flatMap(family)]
+}
+/** The small things of a place. How you arrive and the sound of a find come from the place around it if it has none of its own, but not from a whole country. */
+export async function touched(place: Place): Promise<Touches> {
+  const above = place.parent && !overview(place.parent) && place.parent.info.kind !== 'country' ? touched(place.parent) : undefined
+  const [own, around] = await Promise.all([place.touches?.(), above])
+  return { arrival: around?.arrival, found: around?.found, ...own }
 }

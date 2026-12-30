@@ -9,6 +9,7 @@ export default defineDesign(() => ({
   pen: '#a3211f',
   accent: '#1f6b43',
   stamp: '#a3211f',
+  blank: `<rect x="9" y="19" width="30" height="22"/><path d="M7 13h34v6H7zM24 13v28M24 13q-9-9-11-4t11 4q9-9 11-4t-11 4"/>`,
   face: 'Berkshire Swash',
   weight: 400,
   north: '#ffd97a',

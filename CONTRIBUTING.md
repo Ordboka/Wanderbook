@@ -188,6 +188,34 @@ export default defineDesign(() => ({
 
 Titles can use the fonts in `ui/fonts.css`. Look at it on a phone too, where the buttons have to fit in one row.
 
+## touches.ts
+
+The small things that make a place unlike every other, besides its scene. All of it is optional: leave out what you have no good idea for, and the place is as it is everywhere. Best is something the place already tells about, so that nobody needs an explanation. Do not bring in new facts here, because there is no card to explain them.
+
+```ts
+import { defineTouches, gallery } from '@/engine/touches'
+import { cart, shuttle, stopBy } from '@/engine/things'
+import { prowler } from '@/engine/critters'
+import { frost } from '@/ui/arrivals'
+
+export default defineTouches({
+  arrival: frost(),            // how the map comes into view, see src/ui/arrivals.ts
+  found: 'anvil',              // what the tune of a find is played on, see src/engine/instruments.ts
+  clouds: '#c2ccd3',           // the clouds below, or false for none
+  dusk: { sky: ['#12399a', '#5b9be8'], seconds: 6 },
+  under(c) { shuttle(c, gallery(c, { from: -50, to: 40 }), [cart(c, '#c98a4a')]) },
+  build(c) {},                 // what floats around the island (orbit, flock, sink, mist) and the lights of the evening (lamplighter)
+  wait: (c) => stopBy(c, prowler(c, { coat: '#4b4a52' })),
+})
+```
+
+- The arrival and the sound also count for the places inside, unless they have their own. They do not come from a whole country.
+- `under` is what is in the rock. Where there is something, the map can be tilted until you see it from below. Angles are degrees from the front of the opening view, and `deep` goes from 0 at the rim to 1 at the tip.
+- `wait` happens when nobody has touched anything for a minute. It is not a find, and nobody is told about it. It is a `play(t)` like the one of a secret, so `play(0)` has to be the resting pose. `stopBy` finds its own way between the houses; say `swims` if the visitor can cross water.
+- In `design.ts`, `blank` is what is in the frame of a secret that is not found yet: something of the place that is still empty, shut or unpainted, as lines in an SVG of 48 by 48.
+
+Look at them with `pitch=-8` (from below), `t=20` (what floats by), `dusk=0.5` and `night`, and `film=wait`.
+
 ## The sticker
 
 Whoever finds everything in a place gets a sticker, on the Wanderbook and on the page of the place. Draw one for every new place, 120 by 120, in `src/ui/stickers/` (`east.ts`, `south.ts`, `north.ts`, `sweden.ts` or `lithuania.ts`). Pick the one thing the place is known for, and keep it so simple that it can be recognised at the size of a thumbnail. `kit.ts` has the shapes and the paint, and makes the name fit. A test fails when one is missing.

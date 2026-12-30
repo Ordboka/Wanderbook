@@ -18,6 +18,7 @@ export default defineDesign(() => ({
   pen: INK,
   accent: '#a1452f',
   stamp: '#5a6aa8',
+  blank: `<path d="M10 26q0-13 14-13t14 13zM10 26v6h28v-6M10 32q-6 1-6 5 8 2 18-2"/><circle cx="24" cy="29" r="1.6"/>`,
   north: BRICK,
   south: '#e9e3d6',
   css: `

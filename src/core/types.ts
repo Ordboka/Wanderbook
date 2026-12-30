@@ -115,6 +115,8 @@ export interface Design {
   accent: string
   /** What is behind the picture on the stamp of a sight. */
   stamp: string
+  /** What is in the frame of a secret that is not found yet, instead of a question mark: something of this place that is still empty, shut or unpainted. Drawn with a pencil: shapes for an SVG of 48 by 48, without colours. */
+  blank?: string
   /** The font of the titles, one of those in ui/fonts.css, with its weight and its size on a card. */
   face?: string
   weight?: number

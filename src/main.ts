@@ -3,12 +3,13 @@ import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, parties } from '@/core/progress'
-import { around, lookup, moved, overview, places, world as top, type Place } from '@/core/registry'
+import { around, lookup, moved, overview, places, touched, world as top, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
 import { World } from '@/engine/world'
 import { continents } from '@/ui/continents'
+import { Curtain } from '@/ui/curtain'
 import { Hud, complete, share, score } from '@/ui/hud'
 import { Logbook } from '@/ui/logbook'
 import { sure } from '@/ui/sure'
@@ -25,7 +26,7 @@ const account = new Account(progress, (key) => {
 
 let here: Place | undefined
 const go = (path: string) => { location.hash = `/${path}` }
-const veil = document.querySelector<HTMLElement>('#veil')!
+const curtain = new Curtain(document.querySelector('#veil')!)
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 let hud: Hud | undefined
@@ -45,7 +46,7 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
     const place = here!, news = progress.add(place.path, id)
     hud!.secret(place, id)
     if (!news) return
-    sound.found()
+    sound.found(stage.world!.touches.found)
     hud!.progressed(place, 'secrets')
   },
   sight(id) {
@@ -105,18 +106,19 @@ async function travel() {
   const place = lookup(decodeURIComponent(location.hash.replace(/^#\/?/, ''))) ?? top
   const mine = ++trip
   if (place !== invited) invited = null
-  if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
-  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place)])
+  if (place === here) { stage.recentre(); curtain.open(); return } // back again before the next place had loaded
+  const small = touched(place)
+  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), small])
   if (here) await stage.enter(place.path)
   if (mine !== trip) return
-  veil.classList.add('shut')
+  curtain.shut(small.then((t) => t.arrival))
   try {
-    const [[def, children, nextDoor]] = await Promise.all([load, wait(here ? 380 : 0)])
+    const [[def, children, nextDoor, touches]] = await Promise.all([load, small.then(() => wait(here ? 380 : 0))])
     if (mine !== trip) return
     stage.endParty() // still under way in the place we are leaving
     here = place
     if (import.meta.env.DEV) document.querySelector('#shows')?.remove()
-    const world = new World(place.info, def, children, sound, nextDoor)
+    const world = new World(place.info, def, children, sound, nextDoor, touches)
     hud!.show(place, !!def.globe) // first, so that the stage knows how much room the list takes
     stage.show(world, def)
     document.title = `${place.info.name} · Wanderbook`
@@ -126,7 +128,7 @@ async function travel() {
   }
   await wait(60)
   if (mine !== trip) return
-  veil.classList.remove('shut')
+  curtain.open()
   if (here !== place) return
   if (import.meta.env.DEV) void rehearse(place)
   await wait(900)

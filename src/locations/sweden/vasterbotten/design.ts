@@ -14,6 +14,7 @@ export default defineDesign(() => ({
   pen: '#37408f',
   accent: '#a02a4c',
   stamp: GREEN,
+  blank: `<ellipse cx="24" cy="30" rx="18" ry="9"/><ellipse cx="24" cy="30" rx="11" ry="5"/><path d="M14 14l2 2M24 9v4M34 14l-2 2"/>`,
   north: RED,
   south: '#9fb4ee',
   css: `

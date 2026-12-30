@@ -10,6 +10,7 @@ export default defineDesign(() => ({
   pen: '#1c5a8a',
   accent: '#b3301f',
   stamp: '#4f8a4e',
+  blank: `<path d="M6 22q2-14 18-14t18 14q-4-4-9 0-4-4-9 0-5-4-9 0-5-4-9 0zM6 22l17 18M42 22L25 40M15 22l8 18M33 22l-8 18M20 40h8v3h-8z"/>`,
   north: '#ffe28a',
   south: '#fff',
   css: `

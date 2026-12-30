@@ -14,6 +14,7 @@ export default defineDesign(() => ({
   pen: '#7a2620',
   accent: '#9a2c22',
   stamp: FOREST,
+  blank: `<path d="M6 14h26v20H6zM32 18h10v12H32M11 19h16v10H11z"/>`,
   face: 'Alegreya',
   north: RED,
   south: '#8a7a5c',

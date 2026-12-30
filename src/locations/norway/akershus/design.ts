@@ -9,6 +9,7 @@ export default defineDesign(() => ({
   pen: '#4a2c17',
   accent: '#a11d22',
   stamp: '#a11d22',
+  blank: `<rect x="10" y="10" width="28" height="30" rx="1"/><path d="M15 17h18M15 22h18M15 27h12"/><circle cx="31" cy="34" r="3.5"/><path d="M29 37l-1 6 3-2 3 2-1-6"/>`,
   face: 'IM Fell English',
   weight: 400,
   size: '27px',

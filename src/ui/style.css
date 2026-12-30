@@ -189,6 +189,10 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 
 #veil { position: fixed; inset: 0; pointer-events: none; background: #f4f9fb; opacity: 0; transition: opacity .35s; }
 #veil.shut { opacity: 1; }
+/* A place with an arrival of its own draws it here. Then what is behind it is the map, not white. */
+#veil canvas { display: none; width: 100%; height: 100%; }
+#veil.drawn { background: none; & canvas { display: block; } }
+#veil.lifting { transition: none; }
 
 /* The logbook is a real book: a cover like a trunk (trunk.ts), two pages, and leaves that turn (book.ts). Every place is on its own paper. */
 /* On a large screen everything in the book is larger too, not only the paper: logbook.ts says how much. */

@@ -22,6 +22,8 @@ export interface Land {
   wide: number
   inside(x: number, z: number, rim?: number): boolean
   isle?: { parent: T.Object3D; r: number; x: number; z: number; squeeze: number; turn: number; sea: boolean; top: unknown }
+  /** The first island itself, for what hangs on its sides. */
+  rock?: T.Mesh
 }
 
 /** Things that every kit shares and the stage keeps up to date. */
@@ -153,11 +155,11 @@ export function makeKit() {
     }
     if (squeeze !== 1 || x || z) { p = group(p, x, 0, z); p.scale.x = squeeze; p.rotation.y = turn }
     disk(p, top, r, 0.16, 0, -0.16, 0, r, 72)
-    const rings: [number, number, string][] = [[1, -0.16, soil], [0.985, -0.75, soil], [0.93, -0.8, rock], [0.8, -1.9, rock], [0.55, -3.1, rock], [0.27, -4.2, rock], [0.02, -4.9, rock]]
+    const rings: [number, number, string][] = [[1, -0.16, soil], [0.985, -0.75, soil], [0.93, -0.8, rock], [0.8, -1.9, rock], [0.55, -3.1, rock], [0.27, -4.2, rock], [0, -5, rock]]
     const pos: number[] = [], col: number[] = [], seg = 44, c = new T.Color(), deep = Math.max(1, r / 14)
     const at = (i: number, j: number) => {
       const [k, y] = rings[i], a = ((j % seg) / seg) * TAU, wild = i > 1 && i < 6 ? 1 + 0.16 * (dice(i, j % seg) - 0.5) : 1
-      return [Math.cos(a) * r * k * wild, y * (i > 1 ? deep : 1) * (i > 2 ? 0.86 + 0.3 * dice(j % seg, i) : 1), Math.sin(a) * r * k * wild]
+      return [Math.cos(a) * r * k * wild, y * (i > 1 ? deep : 1) * (i > 2 && i < 6 ? 0.86 + 0.3 * dice(j % seg, i) : 1), Math.sin(a) * r * k * wild]
     }
     for (let i = 0; i < rings.length - 1; i++)
       for (let j = 0; j < seg; j++) {
@@ -167,7 +169,9 @@ export function makeKit() {
           for (const k of tri) { pos.push(...q[k]); col.push(c.r, c.g, c.b) }
         }
       }
-    return mesh(p, colored(pos, col), '#ffffff')
+    const body = mesh(p, colored(pos, col), '#ffffff')
+    land.rock ??= body
+    return body
   }
   function colored(pos: number[], col: number[]) {
     const g = new T.BufferGeometry()

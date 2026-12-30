@@ -17,6 +17,10 @@ const NIGHT = { sky: ['#0b1030', '#34406f'], sun: '#a9c0ff', sunPower: 1.25, sky
 const CLOSEST = 3, TOUCH = 1.5, FAR = 260
 /** A second tap within this many milliseconds and pixels makes it a double tap. A finger wobbles more than a mouse before it means to drag. */
 const AGAIN = 300, NEARBY = 40, WOBBLE = { mouse: 7, touch: 12 }
+/** How far the map tilts where there is something in the rock under it. Elsewhere it stops while the ground can still be seen. */
+const BELOW = -14
+/** After so many seconds without a touch something small happens, if the place has something for that. Then not again for a good while. */
+const PATIENCE = 60, AFTER = 240
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 export interface StageEvents {
@@ -52,6 +56,9 @@ export class Stage {
   private back: T.ShaderMaterial
   private stars: T.Points<T.BufferGeometry, T.PointsMaterial>
   private clouds = new T.Group()
+  private puff = new T.MeshStandardMaterial({ roughness: 1 })
+  private still = 0 // seconds since the last touch
+  private next = PATIENCE
   private sky = { day: DAY.sky, night: NIGHT.sky }
   private last = 0
   /** Pixels on the left behind a panel. `margin` is where it is heading, `shift` is where it is. */
@@ -119,7 +126,7 @@ export class Stage {
     for (let i = 0; i < 900; i++) { const y = dice(i, 1) * 2 - 1, a = dice(i, 2) * TAU, r = Math.sqrt(1 - y * y); dots.push(Math.cos(a) * r * 120, y * 120, Math.sin(a) * r * 120) }
     this.stars = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(dots, 3)), new T.PointsMaterial({ color: '#fff3d4', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false }))
     this.scene.add(this.stars, this.clouds)
-    const puff = new T.IcosahedronGeometry(1, 2), white = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1 })
+    const puff = new T.IcosahedronGeometry(1, 2), white = this.puff
     for (let i = 0; i < 11; i++) {
       const g = new T.Group(), a = (i / 11) * TAU, r = 19 + 9 * dice(i, 5)
       g.position.set(Math.cos(a) * r, -7 - 7 * dice(i, 6), Math.sin(a) * r)
@@ -129,6 +136,7 @@ export class Stage {
     }
 
     this.controls()
+    for (const type of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(type, () => this.stir(), { capture: true, passive: true })
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement!)
     this.resize()
     this.renderer.setAnimationLoop((now) => this.frame(now))
@@ -137,7 +145,9 @@ export class Stage {
   show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0 }: Omit<SceneDef, 'build'> = {}) {
     this.globe = globe
     this.unwait()
-    this.clouds.visible = !globe // they float below an island. Here there is no below.
+    this.clouds.visible = !globe && world.touches.clouds !== false // they float below an island. Here there is no below.
+    this.puff.color.set(world.touches.clouds || '#ffffff')
+    this.stir()
     this.north = north
     this.endParty()
     if (this.world) { this.scene.remove(this.world.root); this.world.dispose() }
@@ -487,7 +497,7 @@ export class Stage {
   }
   private spin(yaw: number, pitch: number) {
     this.goal.yaw += yaw
-    this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + pitch, this.globe ? -82 : 8, 82)
+    this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + pitch, this.globe ? -82 : this.world?.touches.under ? BELOW : 8, 82)
     this.turned()
     this.rise()
   }
@@ -551,7 +561,7 @@ export class Stage {
   /** From close by: go over what stands in the way, not into it. */
   private rise() {
     const g = this.goal
-    if (!this.world || this.globe || this.visit || g.dist > 10) return
+    if (!this.world || this.globe || this.visit || g.dist > 10 || g.pitch < 8) return
     const eye = eyeAt(g, new T.Vector3()), top = FAR - parts(this.world).scenery.reach(new T.Ray(new T.Vector3(eye.x, FAR, eye.z), new T.Vector3(0, -1, 0)), 0, 2 * FAR)
     g.target.y += Math.max(0, top + 0.6 - eye.y)
   }
@@ -629,16 +639,26 @@ export class Stage {
     this.last = now
     clock.time.value += dt
     const world = this.world
-    this.night = T.MathUtils.clamp(this.night + ((this.dark ? 1 : 0) - this.night > 0 ? dt : -dt) / 1.4, 0, 1)
+    this.night = T.MathUtils.clamp(this.night + ((this.dark ? 1 : 0) - this.night > 0 ? dt : -dt) / (world?.touches.dusk?.seconds ?? 1.4), 0, 1)
     // A show brings its own night, and hands over to the real time of day afterwards.
     const party = this.partyOver ? world!.party! : null
     if (party) this.night = lerp(this.eve, party.light.night ?? this.eve, ramp(party.t, 0, 1.2))
     const k = smooth(this.night)
     clock.night.value = k
     this.light(k, dt, party?.light)
-    if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt) }
+    if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.wait(dt); this.move(dt) }
     this.renderer.render(this.scene, this.camera)
     if (world) this.place()
+  }
+
+  private stir() { this.still = 0; this.next = PATIENCE }
+  /** Only for somebody who is really just looking: no card, no book, no show. */
+  private wait(dt: number) {
+    if (this.visit || this.dive || this.partyOver || this.on.covered() || document.querySelector('dialog[open]')) return this.stir()
+    this.still += dt
+    if (this.still < this.next || calm.matches) return
+    this.world!.linger()
+    this.next += AFTER
   }
 
   private light(k: number, dt: number, { sky, sun, much = 0, dim = 1 }: Light = {}) {
@@ -648,8 +668,13 @@ export class Stage {
     mix(DAY.sky2, NIGHT.sky2, this.fill.color)
     mix(DAY.ground, NIGHT.ground, this.fill.groundColor)
     this.fill.intensity = lerp(DAY.fill, NIGHT.fill, k)
+    // From below there would be nothing but shadow, so then the clouds send some light up.
+    const under = this.globe ? 0 : 1 - ramp(this.eye.pitch, -4, 8)
+    if (under) { this.fill.groundColor.lerp(tone.set('#f3ece2'), under * lerp(0.75, 0.3, k)); this.fill.intensity *= 1 + under * lerp(0.7, 0.4, k) }
     mix(this.sky.day[0], this.sky.night[0], this.back.uniforms.a.value)
     mix(this.sky.day[1], this.sky.night[1], this.back.uniforms.b.value)
+    const dusk = this.world?.touches.dusk, half = dusk ? smooth(1 - Math.abs(2 * k - 1)) : 0
+    if (half) { this.back.uniforms.a.value.lerp(tone.set(dusk!.sky[0]), half); this.back.uniforms.b.value.lerp(tone.set(dusk!.sky[1]), half) }
     if (much) {
       if (sun) this.sun.color.lerp(tone.set(sun), much)
       if (sky) { this.back.uniforms.a.value.lerp(tone.set(sky[0]), much); this.back.uniforms.b.value.lerp(tone.set(sky[1]), much) }

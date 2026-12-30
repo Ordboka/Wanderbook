@@ -10,6 +10,7 @@ import { Sparks } from './sparks'
 import { lerp, ramp } from './ease'
 import type { Sound } from './sound'
 import { surroundings } from './surroundings'
+import { corner, type Pause, type Touches } from './touches'
 
 export interface Show {
   /** How long the show lasts. */
@@ -119,18 +120,20 @@ export class World {
   party?: Party
   night = 0
   time = 0
+  /** What happens when nobody touches anything, and how far it is. */
+  private pause?: { show: Pause; t: number; cue: number }
   private frames: ((t: number, dt: number) => void)[] = []
   private find?: (lat: number, lon: number) => T.Vector3
   /** True while an encore runs: sixteen shows at once are a feast for the eyes only. */
   private hush = false
 
-  constructor(public info: LocationInfo, def: SceneDef, children: Child[], private loud: Sound, { around, lines }: NextDoor = { around: [], lines: [] }) {
+  constructor(public info: LocationInfo, def: SceneDef, children: Child[], private loud: Sound, { around, lines }: NextDoor = { around: [], lines: [] }, readonly touches: Touches = {}) {
     let ground: Ground | undefined
     const out = def.outside && { wide: 1.27, ...def.outside }
     if (out) this.kit.land.wide = out.wide
     const sound = new Proxy(loud, { get: (o, k: keyof Sound) => (this.hush && typeof o[k] === 'function' ? () => {} : o[k]) })
     const inOrder = (show: Show) => ({ ...show, cues: [...(show.cues ?? [])].sort((a, b) => a[0] - b[0]) })
-    def.build({
+    const tools: World3D = {
       kit: this.kit,
       root: this.root,
       sound,
@@ -163,7 +166,8 @@ export class World {
       label: (id, at) => this.labels.push({ id, at }),
       beyond: (g) => (ground = g),
       pages: new Map(children.map((c) => [c.path.slice(c.path.lastIndexOf('/') + 1), c.info.coords])),
-    })
+    }
+    def.build(tools)
     if (out) ground = surroundings(this.kit, this.root, out, def.north)
     for (const child of children) this.door(child, !!def.globe)
     for (const { show } of [...this.shows.values(), ...this.acts.values()]) show.play(0, 0)
@@ -180,6 +184,13 @@ export class World {
       draw(this.kit, this.root, lines)
       this.whose = whose
       this.neighbours.push(...neighbours.map(({ spots, ...n }) => ({ ...n, spots: spots.map(([x, z]) => new T.Vector3(x, height(x, z) + 0.3, z)) })))
+    }
+    if (touches.under || touches.build || touches.wait) {
+      const c = corner(tools, def.view, this.root), show = touches.wait?.(c)
+      touches.under?.(c)
+      touches.build?.(c)
+      show?.play(0)
+      if (show) this.pause = { show: { ...show, cues: [...(show.cues ?? [])].sort((a, b) => a[0] - b[0]) }, t: -1, cue: 0 }
     }
     bake(this.root)
     this.root.add(this.sparks.mesh)
@@ -221,6 +232,18 @@ export class World {
     this.running.push({ id, show, target, t: 0, cue: 0 })
     return null
   }
+
+  /** Nobody has touched anything for a while. Says whether there is something for that. */
+  linger() {
+    if (this.pause && this.pause.t < 0) Object.assign(this.pause, { t: 0, cue: 0 })
+    return !!this.pause
+  }
+
+  get waiting() { return !!this.pause && this.pause.t >= 0 }
+  /** How long that takes, and 0 where there is nothing. */
+  get lull() { return this.pause?.show.seconds ?? 0 }
+  /** Back to how it was before. */
+  leave() { if (this.pause) { this.pause.t = -1; this.pause.show.play(0) } }
 
   /** Poses a show for second `t` without anybody noticing: no sounds, no sparks. */
   rehearse(show: Show, t: number) {
@@ -270,6 +293,12 @@ export class World {
       if (over) this.running.splice(this.running.indexOf(r), 1)
     }
     this.hush = false
+    if (this.pause && this.pause.t >= 0) {
+      const { show, show: { cues = [] } } = this.pause, t = (this.pause.t += dt), over = t >= show.seconds
+      while (this.pause.cue < cues.length && t >= cues[this.pause.cue][0]) cues[this.pause.cue++][1]()
+      show.play(over ? 0 : t)
+      if (over) this.pause.t = -1
+    }
     this.sparks.update(dt)
   }
 

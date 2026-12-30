@@ -4,7 +4,7 @@
 //   npm run test:place norway/oslo/sagene     only that place, while you work on it
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import * as T from 'three'
-import { around, overview, places, type Place } from '@/core/registry'
+import { around, overview, places, touched, type Place } from '@/core/registry'
 import type { Finale } from '@/engine/party'
 import type { Sound } from '@/engine/sound'
 import { World } from '@/engine/world'
@@ -74,7 +74,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   let built: Promise<World> | undefined
   const build = async () => {
     const children = await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() })))
-    return new World(place.info, await place.scene(), children, sound, await around(place))
+    return new World(place.info, await place.scene(), children, sound, await around(place), await touched(place))
   }
   const tidy = async () => { const old = built; built = undefined; await old?.then((w) => w.dispose(), () => {}) }
   // What failed halfway leaves a mess: the next check gets a new one.
@@ -179,6 +179,14 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
       }
       world.rehearse(show, 0)
     }
+  }, 60_000)
+
+  it('has something for whoever waits, or nothing at all', async () => {
+    const world = await (built ??= build())
+    if (!world.linger()) return
+    const names = new Set(broken(world.root))
+    for (let t = 0; t < 40 && world.waiting; t += 0.1) { world.update(0.1); expect([...broken(world.root)].filter((n) => !names.has(n)), `at ${t.toFixed(1)}s`).toEqual([]) }
+    expect(world.waiting, 'longer than anybody waits').toBe(false)
   }, 60_000)
 
   const celebrate = async (finale?: Finale) => {

@@ -13,6 +13,7 @@ export default defineDesign(() => ({
   pen: '#231c18',
   accent: '#8c2f23',
   stamp: '#4d7a5a',
+  blank: `<path d="M8 16h32v18H8zM8 26h32M13 26v8M18 26v8M23 26v8M28 26v8M33 26v8M11 34v8M37 34v8"/>`,
   face: 'IM Fell English',
   weight: 400,
   size: '27px',

@@ -13,6 +13,7 @@ export default defineDesign(() => ({
   pen: '#6b3319',
   accent: '#a4461a',
   stamp: RAIN,
+  blank: `<path d="M10 8h13v16l14 8q5 3 4 8H10zM10 36h31M23 14h-6M23 19h-6M23 24h-6"/>`,
   north: '#e8433f',
   south: '#fff4d8',
   css: `
