@@ -24,8 +24,8 @@ export default defineFinale({
       float d=length(w.xz-vec2(lx,lz)),k=smoothstep(-.1,.7,walk-(${MID[0].toFixed(2)}-w.x)),by=exp(-d*d*1.1)*shine;
       if(kind<.5){vec2 q=floor(w.xz*12.);float r=hh(q),m=(1.-smoothstep(.052,.075,I.r+(n-.5)*.02))*k,edge=(1.-smoothstep(.05,.2,I.r))*k,v=1.-smoothstep(.0,.045,abs(nn(w.xz*2.6)*.6+nn(w.xz*7.)*.4-.5));
         c=mix(c,vec3(.12,.13,.2),max(edge*.55,by*.3));m=max(m,v*by*.8);c=mix(c,mix(vec3(.55,.62,.75),vec3(.95,.98,1.),r),m);glow+=m*(vec3(.2,.25,.36)+vec3(.5,.55,.62)*pow(max(0.,sin(clock*(2.+3.*r)+r*40.)),8.));}
-      glow+=c*vec3(1.25,.72,.3)*exp(-d*d*2.6)*shine;` }, (x, z) => {
-      const a = MID[0] - x, v = MID[1] - z, q = word.blocks(x, z, 0.3); if (q) return Math.max(0.3, passed(a) - 0.7)
+      glow+=c*vec3(1.25,.72,.3)*exp(-d*d*2.6)*shine;` }, (x, z, house) => {
+      const a = MID[0] - x, v = MID[1] - z, q = word.blocks(x, z, house ? 0.5 : 0.3); if (q) return Math.max(0.3, passed(a) - 0.7)
       return (a > -10 && a < 8 && v > lane(a) - 0.22 && v < lane(a) + 0.62) || (a > 5.9 && a < 9.4 && v > lane(a) - 0.3 && v < 3.1) || Math.hypot(a - LOO.x, v - LOO.z) < 0.7 || (Math.abs(a - DOOR.x) < 0.8 && v > 2.5 && v < 4.2) ? 0 : -1
     })
 

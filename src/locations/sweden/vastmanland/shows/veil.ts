@@ -2,7 +2,7 @@ import * as T from 'three'
 import { hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { arc, bends } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, band, beat, chord, crowd, mould } from '@/engine/stagecraft'
+import { V, band, beat, blanket, chord, crowd, mould } from '@/engine/stagecraft'
 import { nearest } from '../../land'
 import { ground } from '../ground'
 import { cruiser } from '../models'
@@ -14,7 +14,7 @@ const PAINT = ['#f07fa8', '#58b8b4', '#f2ead6', '#d8402f', '#7fb8e6', '#f2c230',
 const DRIVEN: Parameters<typeof nameOn>[1]['own'] = {
   V: [0.7, () => [bends(0.09, [0, 1], [0.35, -0.14], [0.7, 1])]],
   A: [0.7, (p) => [bends(0.09, [0, 0], [0.35, 1.14], [0.7, 0]), p([0.2, 0.33], [0.5, 0.33])]],
-  Ä: [0.7, (p) => [bends(0.09, [0, 0], [0.35, 1.14], [0.7, 0]), p([0.2, 0.33], [0.5, 0.33]), ...[0.13, 0.57].map((x) => p([x - 0.03, 1.2], [x + 0.03, 1.2]))]],
+  Ä: [0.7, (p) => [bends(0.09, [0, 0], [0.35, 1.14], [0.7, 0]), p([0.2, 0.33], [0.5, 0.33]), ...[0.07, 0.63].map((x) => p([x - 0.03, 1.13], [x + 0.03, 1.13]))]],
   T: [0.66, (p) => [p([0, 1], [0.66, 1]), p([0.33, 0], [0.33, 0.9])]],
   M: [0.84, () => [bends(0.075, [0, 0], [0.04, 1.2], [0.42, 0.12], [0.8, 1.2], [0.84, 0])]],
   N: [0.66, () => [bends(0.075, [0, 0], [0.02, 1.2], [0.64, -0.2], [0.66, 1])]],
@@ -31,8 +31,9 @@ export default defineFinale({
     const { kit, root, sound } = stage; hush(stage)
     const YES = 1.5, GO = 2.3, DONE = 9.7, SAT = 11.5, HOOT = 12.9, UPS = 13.5, END = 18.4, MID: [number, number] = [2.95, -6.8], LANE = 1.16, at = site(stage, MID, 90), { g } = at, word = nameOn(stage, { at: MID, wide: 11.3, deep: 1.2, yaw: 90, own: DRIVEN }), M = word.size, put = (x: number, y: number, z: number) => word.put(x, y, z)
     const way = ground().way('e18'), road = (d: number, out = V()) => { const p = way.at(d); return out.set(p.x - p.dz * -0.03, Math.max(p.y, floor(p.x, p.z)) + 0.045, p.z + p.dx * -0.03) }, FRONT = nearest(way, { x: 3.95, z: -0.72 }), GAP = 0.56
+    const cakes = word.strokes.filter((s) => s.long <= 0.2).map((s) => put(s.at(0.5).x, s.at(0.5).y, 0))
     const HERE = V(-5.42, 0, 1.75); at.on(HERE.x, HERE.z, 0, HERE)
-    const u = repaint(stage, 'veil', {}, {}, (x, z) => { const a = MID[1] - z, v = x - MID[0]; return word.blocks(x, z, 0.36) || (a > -6.1 && a < 6 && Math.abs(v - LANE) < 0.36) || (a > -6 && a < -4 && v > 0.4 && v < 3.6) || (x > 1.5 && x < 3 && z > -1.3 && z < -0.3) || (Math.abs(x - 1) < 6 && Math.abs(z - way.at(nearest(way, { x, z })).z) < 0.2) ? 0.1 : -1 })
+    const u = repaint(stage, 'veil', {}, {}, (x, z) => { const a = MID[1] - z, v = x - MID[0]; return word.blocks(x, z, 0.36) || cakes.some((c) => Math.hypot(c.x - x, c.z - z) < 0.85) || (a > -6.1 && a < 6 && Math.abs(v - LANE) < 0.36) || (a > -6 && a < -4 && v > 0.4 && v < 3.6) || (x > 1.5 && x < 3 && z > -1.3 && z < -0.3) || (Math.abs(x - 1) < 6 && Math.abs(z - way.at(nearest(way, { x, z })).z) < 0.2) ? 0.1 : -1 })
     const lines = word.strokes.filter((s) => s.long > 0.5), bars = word.strokes.filter((s) => s.long > 0.2 && s.long <= 0.5), dots = word.strokes.filter((s) => s.long <= 0.2)
 
     // ---------- twelve couples, the first one has the longest way ----------
@@ -50,6 +51,9 @@ export default defineFinale({
       return { s, i, o, groom, bride, w, lead, far: lead.getLength(), long: s.long * M * 1.1, go: GO + 0.2 * i, laid: band(root, [s], [0], lace, { half: 0.074, z: 0.03, put }), air: band(root, [s], [0], tulle, { half: 0.112, z: 0.025, put }) }
     }), tins = crowd(root, mould((o) => { const c = kit.disk(o, '#cfd6da', 0.02, 0.05, -0.025, 0, 0, 0.02, 9); c.rotation.z = -Math.PI / 2; const l = kit.disk(o, '#d8402f', 0.0208, 0.024, -0.012, 0, 0, 0.0208, 9); l.rotation.z = -Math.PI / 2 }), 12 * 4)
 
+    // From far away a cake is only a cake, so each one gets a round piece of the same veil under it.
+    const rounds = cakes.map((c) => blanket(root, lace, floor, { at: [c.x, c.z], wide: 0.46, deep: 0.5, over: 0.045 }))
+
     // ---------- the priest ----------
     kit.box(g, '#a67a4c', 0.34, 0.17, 0.26, HERE.x, HERE.y, HERE.z); kit.box(g, '#8a6a4c', 0.345, 0.02, 0.265, HERE.x, HERE.y + 0.07, HERE.z)
     const priest = folk(kit, g, '#26262e', { hair: '#a9a29a', trousers: '#26262e' }, 0.8); kit.box(priest.g, '#ffffff', 0.05, 0.03, 0.02, 0, 0.332, 0.062); kit.box(priest.g, '#ffffff', 0.022, 0.09, 0.012, -0.018, 0.25, 0.08); kit.box(priest.g, '#ffffff', 0.022, 0.09, 0.012, 0.018, 0.25, 0.08); const book = kit.live(priest.arms[0], 0, -0.2, 0.02); kit.box(book, '#a4523c', 0.09, 0.025, 0.12, 0, 0, 0); kit.box(book, '#fffbea', 0.082, 0.02, 0.112, 0.005, 0.006, 0); const cloth = kit.live(priest.arms[1], 0, -0.2, 0.02); kit.ball(cloth, '#ffffff', 0.035, 0, 0, 0.02, 0.045, 0.02)
@@ -57,7 +61,7 @@ export default defineFinale({
     // ---------- the tables ----------
     const COATS = ['#f4f1e6', '#7fb3a0', '#e8a0b0'], here = (x: number, y: number) => at.into(put(x, y, 0)), party = [
       ...bars.map((b, i) => { const o = kit.live(g), c = b.at(0.5), to = here(c.x, c.y); kit.box(o, '#ffffff', 0.4 * M, 0.17, 0.13, 0, 0, 0); kit.box(o, '#f6e6ea', 0.4 * M + 0.01, 0.03, 0.14, 0, 0.13, 0); for (let k = 0; k < 4; k++) { kit.ball(o, ['#f4a6bc', '#f2c230', '#d8402f', '#8fc05a'][k], 0.022, -0.15 + k * 0.1, 0.19, 0.02) } return { o, to, from: V(to.x, 0, 1.3), go: 7.3 + i * 0.35, who: [-1, 1].map((s) => ({ ...folk(kit, g, COATS[(i + (s > 0 ? 1 : 0)) % 3], { hair: ['#6d4630', '#e2c069', '#23232b'][i % 3], skirt: s > 0 ? '#5a6f9a' : undefined }, 0.6), s })) } }),
-      ...dots.map((b, i) => { const o = kit.live(g), c = b.at(0.5), to = here(c.x, c.y); kit.lathe(o, '#ffffff', [[0.115, 0], [0.095, 0.16], [0, 0.165]], 0, 0, 0, 14); for (const [k, r] of [0.075, 0.052, 0.03].entries()) { kit.disk(o, k % 2 ? '#ffffff' : '#f4a6bc', r, 0.055, 0, 0.165 + k * 0.055, 0) } kit.ball(o, '#d8402f', 0.018, 0, 0.345, 0); return { o, to, from: V(to.x + (i ? 0.5 : -0.5), 0, -1.7), go: 8.3 + i * 0.3, who: [{ ...folk(kit, g, '#f4f1e6', { hair: i ? '#6d4630' : '#23232b' }, 0.6), s: -1 }] } }),
+      ...dots.map((b, i) => { const o = kit.live(g), c = b.at(0.5), to = here(c.x, c.y); kit.lathe(o, '#ffffff', [[0.115, 0], [0.095, 0.16], [0, 0.165]], 0, 0, 0, 14); for (const [k, r] of [0.075, 0.052, 0.03].entries()) { kit.disk(o, '#ffffff', r, 0.055, 0, 0.165 + k * 0.055, 0); kit.disk(o, '#f4a6bc', r + 0.004, 0.012, 0, 0.165 + k * 0.055, 0) } kit.ball(o, '#d8402f', 0.018, 0, 0.345, 0); return { o, to, from: V(to.x + (i ? 0.5 : -0.5), 0, -1.7), go: 8.3 + i * 0.3, who: [{ ...folk(kit, g, '#f4f1e6', { hair: i ? '#6d4630' : '#23232b' }, 0.6), s: -1 }] } }),
     ]
 
     // ---------- and all the others who want to get married today ----------
@@ -77,7 +81,7 @@ export default defineFinale({
       ],
       shots: [
         { at: 0, turn: from(104), pitch: 24, near: 0.055, target: ROADSIDE }, { at: GO, turn: from(102), pitch: 26, near: 0.06, target: ROADSIDE }, { at: 4.2, turn: from(96), pitch: 38, near: 0.18, target: at.aim(-3.4, 0, 0.6) }, { at: 6.8, turn: from(90), pitch: 45, near: 0.32, target: at.aim(0.2, 0, 0.1) }, { at: DONE - 0.6, turn: from(90), pitch: 46, near: 0.36, target: WHOLE }, { at: DONE + 0.8, turn: from(90), pitch: 46, near: 0.36, target: WHOLE },
-        { at: SAT + 0.1, turn: from(106), pitch: 24, near: 0.055, target: at.aim(-5.55, 0.22, 1.5) }, { at: UPS + 0.4, turn: from(106), pitch: 24, near: 0.058, target: at.aim(-5.6, 0.22, 1.5) }, { at: UPS + 2.4, turn: from(80), pitch: 38, near: 0.42, target: [2, 0, -4.4] }, { at: END, turn: from(76), pitch: 36, near: 0.46, target: [1.4, 0, -3.8] },
+        { at: SAT + 0.1, turn: from(106), pitch: 24, near: 0.055, target: at.aim(-5.55, 0.22, 1.5) }, { at: UPS + 0.4, turn: from(106), pitch: 24, near: 0.058, target: at.aim(-5.6, 0.22, 1.5) }, { at: UPS + 2.4, turn: from(80), pitch: 38, near: 0.43, target: [2, 0, -5.2] }, { at: END, turn: from(76), pitch: 36, near: 0.47, target: [1.6, 0, -5] },
       ],
       light: (t) => ({ night: 0.05, sky: ['#7f8fd8', '#ffc58a'], sun: '#ffc48a', much: 0.85 * hold(t, 0, 0.8, END - 0.7, END) }),
       play(t) {
@@ -93,8 +97,8 @@ export default defineFinale({
         }); tins.send()
         // What makes an A an A is dinner.
         party.forEach(({ o, to, from, go, who }, i) => {
-          const k = part(t, go, go + 1.7), w = ramp(k, 0, 1), carry = 0.13 * hold(k, 0, 0.08, 0.9, 1), back = i < 3; o.visible = t > go - 0.4; at.on(back ? to.x : lerp(from.x, to.x, ramp(w, 0, 0.6)), lerp(from.z, to.z, w), 0.01 + carry, o.position); o.scale.setScalar(Math.max(0.01, pop(part(t, go - 0.4, go - 0.1))))
-          who.forEach(({ g: m, arms, s }) => { const out = s > 0 ? ramp(t, go + 1.8, go + 2.7) : 0, bob = 0.02 * Math.abs(Math.sin(t * 12 + s)) * (hold(k, 0, 0.05, 0.95, 1) + hold(out, 0, 0.05, 0.95, 1)); m.visible = o.visible; at.on(o.position.x, o.position.z + s * (back ? 0.15 : 0.17) + 0.75 * out, 0.01 + bob, m.position); m.rotation.y = s > 0 ? lerp(Math.PI, 0, ramp(out, 0, 0.2)) : 0; const cheer = hold(t, UPS + 2, UPS + 2.4, END, END + 1); arms.forEach((x, j) => (x.rotation.x = -1.1 * (1 - ramp(t, go + 1.7, go + 2)) - 2.5 * cheer * (0.7 + 0.3 * Math.sin(t * 9 + i + j)))); m.scale.setScalar(0.6 * Math.max(0.01, pop(part(t, go - 0.4, go - 0.1)))) })
+          const k = part(t, go, go + 1.7), w = ramp(k, 0, 1), carry = 0.13 * hold(k, 0, 0.08, 0.9, 1), back = i < 3; o.visible = t > go - 0.4; at.on(back ? to.x : lerp(from.x, to.x, ramp(w, 0, 0.6)), lerp(from.z, to.z, w), 0.01 + carry, o.position); o.scale.setScalar((back ? 1 : 1.2) * Math.max(0.01, pop(part(t, go - 0.4, go - 0.1)))); if (!back) rounds[i - 3].spread(ramp(t, go + 1.6, go + 2.1))
+          who.forEach(({ g: m, arms, s }) => { const out = s > 0 || !back ? ramp(t, go + 1.8, go + 2.7) : 0, bob = 0.02 * Math.abs(Math.sin(t * 12 + s)) * (hold(k, 0, 0.05, 0.95, 1) + hold(out, 0, 0.05, 0.95, 1)); m.visible = o.visible; at.on(o.position.x, o.position.z + s * (back ? 0.15 : 0.2) + (back ? 0.75 : -0.4) * out, 0.01 + bob, m.position); m.rotation.y = s > 0 ? lerp(Math.PI, 0, ramp(out, 0, 0.2)) : 0; const cheer = hold(t, UPS + 2, UPS + 2.4, END, END + 1); arms.forEach((x, j) => (x.rotation.x = -1.1 * (1 - ramp(t, go + 1.7, go + 2)) - 2.5 * cheer * (0.7 + 0.3 * Math.sin(t * 9 + i + j)))); m.scale.setScalar(0.6 * Math.max(0.01, pop(part(t, go - 0.4, go - 0.1)))) })
         })
         // Up on his box, and down again. His feet hurt.
         const sit = hold(t, SAT - 0.45, SAT, UPS - 0.12, UPS + 0.05), look = ramp(t, HOOT + 0.3, HOOT + 0.5), bless = hold(t, 0.7, 1, YES + 0.6, YES + 1), wave = hold(t, GO + 0.1, GO + 0.4, GO + 2.4, GO + 2.8), wipe = hold(t, SAT + 0.15, SAT + 0.45, HOOT, HOOT + 0.15), jump = hop(t, UPS - 0.1, UPS + 0.28), again = ramp(t, UPS + 0.2, UPS + 0.6)
