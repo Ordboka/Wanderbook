@@ -5,7 +5,7 @@ import { dots } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
 import { V, beat, chord, crowd, ground, mould } from '@/engine/stagecraft'
 import { doll, limb, many } from '../parts'
-import { ISLANDS, clear, isTall, seen, spelt } from '../stage'
+import { ISLANDS, clear, county, isTall, seen, spelt } from '../stage'
 
 export const title = 'Coffee at four thousand metres'
 const SUITS = ['#ffffff', '#ffd23c', '#ff5a45', '#ffffff', '#ffd23c', '#ff5a45', '#ffffff', '#ffd23c']
@@ -41,10 +41,10 @@ export default defineFinale({
     const blobs = [0, 1, 2].map((i) => { const b = kit.live(root); kit.ball(b, '#5b3a22', [0.034, 0.02, 0.015][i]); return b }), wing = (g: T.Object3D, colors: string[]) => { const n = 7; for (let i = 0; i < n; i++) { const a = ((i - 3) / 3) * 0.9, c = kit.box(g, colors[i % colors.length], 0.175, 0.045, 0.62, Math.sin(a) * 0.62, 0.9 + Math.cos(a) * 0.36 - 0.36, 0); c.rotation.z = -a * 0.68 } for (const s of [-1, 1]) for (const z of [-0.22, 0.22]) kit.rod(g, '#e8e4da', [s * 0.5, 0.78, z], [s * 0.07, 0.32, 0], 0.007) }
     const his = kit.live(root); wing(his, ['#2f6f5a', '#f4efe2'])
 
-    // ---------- a rock in the sea, laid for two ----------
-    const REST = V(tall ? 0 : 1.2, 0.16, tall ? 18.5 : 18.05), rock = kit.live(root, REST.x, 0, REST.z); kit.area(rock, '#8d9290', [[-1.15, 0.05], [-0.75, -0.62], [0.35, -0.72], [1.2, -0.3], [1.15, 0.4], [0.3, 0.68], [-0.7, 0.58]], { y: -0.2, h: 0.34, soft: false }); kit.area(rock, '#9da39f', [[-0.95, 0.05], [-0.6, -0.48], [0.3, -0.55], [1.0, -0.2], [0.95, 0.3], [0.25, 0.52], [-0.55, 0.44]], { y: 0.1, h: 0.06, soft: false })
+    // ---------- a table for two, on the outermost point of the land south of the Sognefjord ----------
+    const { ground: land } = county(stage), REST = V(-0.85, 0, 11.45); REST.y = Math.max(0.06, ...[-0.4, 0, 0.4].map((x) => land(REST.x + x, REST.z))); const rock = kit.live(root, REST.x, REST.y - 0.16, REST.z)
     kit.disk(rock, '#8a6a4c', 0.03, 0.27, 0, 0.16, 0); kit.disk(rock, '#ffffff', 0.27, 0.02, 0, 0.42, 0); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; if (i % 2) { const c = kit.box(rock, '#d8372f', 0.12, 0.05, 0.012, Math.sin(a) * 0.27, 0.375, Math.cos(a) * 0.27); c.rotation.y = a } } kit.disk(rock, '#ffffff', 0.09, 0.012, 0.09, 0.44, 0.12); for (let i = 0; i < 3; i++) kit.ball(rock, '#c98a4a', 0.036, 0.09 + 0.035 * Math.cos(i * 2.1), 0.465, 0.12 + 0.035 * Math.sin(i * 2.1), 0.024); kit.disk(rock, '#c8372d', 0.05, 0.13, -0.02, 0.44, -0.12, 0.035, 12)
-    for (const s of [-1, 1]) { const c = kit.live(rock, s * 0.5, 0.16, 0.02); c.rotation.y = -s * 1.2; kit.box(c, '#c98a4a', 0.24, 0.03, 0.22, 0, 0.13, 0); kit.box(c, '#c98a4a', 0.24, 0.24, 0.025, 0, 0.15, -0.11); for (const a of [-1, 1]) for (const b of [-1, 1]) kit.rod(c, '#9a6f45', [a * 0.1, 0, b * 0.09], [a * 0.1, 0.14, b * 0.09], 0.012) } kit.flag(rock, -0.85, 0.14, -0.2, { h: 0.8 })
+    for (const s of [-1, 1]) { const c = kit.live(rock, s * 0.5, 0.16, 0.02); c.rotation.y = -s * 1.2; kit.box(c, '#c98a4a', 0.24, 0.03, 0.22, 0, 0.13, 0); kit.box(c, '#c98a4a', 0.24, 0.24, 0.025, 0, 0.15, -0.11); for (const a of [-1, 1]) for (const b of [-1, 1]) kit.rod(c, '#9a6f45', [a * 0.1, 0, b * 0.09], [a * 0.1, 0.14, b * 0.09], 0.012) } kit.flag(rock, -0.8, 0.1, -0.2, { h: 0.8 })
     const wife = sitter(kit, rock, '#c8553c', '#6a3f5a'); wife.g.position.set(0.5, 0.16, 0.04); wife.g.rotation.y = -1.0; wife.legs.forEach((l) => (l.rotation.x = -1.5)); kit.ball(wife.g, '#d9d4c8', 0.098, 0, 0.46, -0.022, 0.085); kit.ball(wife.g, '#d9d4c8', 0.045, 0, 0.55, -0.03); const paper = kit.live(wife.g, 0, 0.34, 0.2); kit.box(paper, '#f4f1ea', 0.26, 0.2, 0.008, 0, -0.1, 0); for (let i = 0; i < 4; i++) kit.box(paper, '#8a8f98', 0.2, 0.012, 0.004, 0, 0.04 - i * 0.035, -0.005)
 
     // ---------- all the others ----------
@@ -55,7 +55,7 @@ export default defineFinale({
 
     // He leaves the plane, sits down on nothing in front of the name, and comes in to land.
     const SEAT = V(tall ? 1.3 : 3.2, 0, tall ? 19.2 : 19.3), chair = V(REST.x - 0.5, REST.y, REST.z + 0.04), drop = (t: number) => ramp(t, OPEN + 0.2, DOWN + 1.6), planeAt = (t: number, out = V()) => out.set(FLY.x + t * 0.55, FLY.y + 0.05 * Math.sin(t * 2), FLY.z)
-    const route = new T.CatmullRomCurve3([V(SEAT.x, 5.2, SEAT.z), V(SEAT.x + 0.9, 3.9, SEAT.z - 0.1), V(SEAT.x + 0.1, 2.5, SEAT.z - 0.3), V(REST.x + 1.0, 1.25, REST.z + 0.75), V(REST.x - 0.1, 0.62, REST.z + 0.55), chair]), a = V(), b = V(), hisAt = (t: number, out = V()) => {
+    const route = new T.CatmullRomCurve3([V(SEAT.x, 5.2, SEAT.z), V(SEAT.x + 0.6, 4.2, SEAT.z - 0.7), V(SEAT.x - 0.4, 3.1, SEAT.z - 3), V(REST.x + 1.5, 1.7, REST.z + 1.8), V(REST.x - 0.1, 0.62, REST.z + 0.55), chair]), a = V(), b = V(), hisAt = (t: number, out = V()) => {
       if (t < STEP) return planeAt(t, out).add(door)
       const k = part(t, STEP, SIP - 1.2); if (t < OPEN + 0.5) { planeAt(STEP, a).add(door); b.set(SEAT.x, 5.75, SEAT.z); const u = 1 - (1 - k) ** 2; out.lerpVectors(a, b, u); out.y -= 0.3 * hop(k, 0, 0.5) * 0 - 0.03 * Math.sin(t * 5) * ramp(k, 0.6, 1); return out.setY(out.y - 0.55 * ramp(t, OPEN - 0.3, OPEN + 0.5)) }
       return route.getPoint(ramp(t, OPEN + 0.5, DOWN) * 0.4 + part(t, OPEN + 0.5, DOWN) * 0.6, out)
