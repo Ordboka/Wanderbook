@@ -1,99 +1,80 @@
 import * as T from 'three'
-import { dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { dots } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, band, beat, chord, crowd, mould, onLand, pace, pen } from '@/engine/stagecraft'
+import { V, beat, chord, crowd, mould, onLand, pen } from '@/engine/stagecraft'
+import { doll } from '../../shared'
 import { ground } from '../ground'
-import { NAME, field, filled, folk, from, hush, plot } from '../stage'
+import { FARMED, NAME, PINE, UP, UV, around, chart, dry, folk, from, hush, inTheWay, lie, reachOf, repaint } from '../stage'
 
 export const title = 'Do not tell anybody about this place'
-const AT: [number, number] = [2.0, 11.6], LOOK = 3, WIDE = 12.2, HALF = 0.105
+const YAW = -10, WIDE = 12.4
 
 export default defineFinale({
   text: 'Around 1890 Kronoberg exported some 2,600 tonnes of lingonberries a year, enough to fill 438 railway wagons. In Germany they were used to give red wine a better colour. Where exactly they had been picked is another matter. Nobody ever tells you that.',
   source: 'https://www.visitsmaland.se/en/?p=77506',
 
-  // She has a secret place for lingonberries, and shows it to four people and to you. They comb it with their scoops, and when they look up, it says in very large letters where it is. The whole county is standing behind them, with buckets.
+  // September, and the forest floor in the south is red. Grandmother shows her best place to one friend, and nobody else must know. It is all over the parish in two seconds. The red leaves the forest in buckets, and she finds one berry.
   show(stage) {
-    const { kit, root, sound, sparks, perform } = stage; hush(stage, -7, 11, 8.5, 15)
-    const PEEP = 0.35, SHH = 1.15, CALL = 2.2, GO = 3.5, PICKED = 11.3, PROUD = 12.6, HUSH2 = 13.3, HEADS = 14.3, TURN = 15.3, ALL = 16.2, END = 19.2
-    const floor = filled(), sheet = onLand(stage, NAME, floor, { at: AT, wide: WIDE, yaw: LOOK }), { put } = sheet, ry = (LOOK * Math.PI) / 180, BOX: [number, number, number, number] = [-4.42, 4.42, -0.88, 0.86]
-
-    // ---------- moss, and more berries than anybody needs ----------
-    field(root, put, new T.MeshStandardMaterial({ color: '#2f5d3a', roughness: 1 }), BOX, 0.035)
-    const rows: { x: number; y: number; on: number }[] = [], STEP = 0.056, pairs = [[0, 1], [2, 3], [4, 5], [6, 8]] as const
-    const team = pairs.map(([a, b], i) => { const strokes = sheet.strokes.filter((s) => s.letter >= a && s.letter <= b), line = pen(strokes, 0), dots = strokes.flatMap((s, k) => Array.from({ length: 61 }, (_, j) => { const u = j / 60, v = s.at(u); return { x: v.x, y: v.y, d: line.starts[k] + u * s.long } })); return { strokes, line, dots, from: GO + 0.5 + i * 0.12, to: PICKED - 0.6 * dice(i, 5) } })
-    for (let y = BOX[2] + 0.06, j = 0; y < BOX[3] - 0.04; y += STEP * 0.87, j++) for (let x = BOX[0] + 0.05 + (j % 2) * STEP * 0.5; x < BOX[1] - 0.04; x += STEP) {
-      const u = x + (dice(x, y) - 0.5) * 0.026, v = y + (dice(y, x) - 0.5) * 0.026; let on = Infinity
-      // Nobody planted them, so the edge is not straight, and here and there one is missing.
-      const edge = Math.min(BOX[1] - Math.abs(u), 0.87 - Math.abs(v)), wild = 0.09 + 0.09 * Math.sin(u * 3.1 + v * 2) + 0.06 * Math.sin(u * 8.3 + 1) + 0.12 * Math.max(0, Math.abs(u) + Math.abs(v) - 4.7); if (edge < wild + 0.05 * dice(v, u) || dice(u, v) > 0.93) continue
-      // The scoop that comes by here, and when: seconds, since every one of them has a pace of their own.
-      for (const [i, t] of team.entries()) for (const d of t.dots) if ((d.x - u) ** 2 + (d.y - v) ** 2 < HALF ** 2) on = Math.min(on, i * 1000 + d.d)
-      rows.push({ x: u, y: v, on })
-    }
-    const berry = crowd(root, new T.IcosahedronGeometry(1, 1), rows.length, new T.MeshStandardMaterial({ roughness: 0.25 })), p = V(), w = V(), q = new T.Quaternion(), e = new T.Euler(), was = new Int8Array(rows.length).fill(-1)
-    const homes = rows.map(({ x, y }, i) => { const v = put(x, y); v.y += 0.05 + 0.02 * dice(i, 3); return v }); rows.forEach((_, i) => berry.tint(i, ['#d8202c', '#c4121f', '#e8343a', '#b50f1e'][i % 4])); const lost = rows.map((r) => (r.on === Infinity ? -1 : Math.floor(r.on / 1000)))
-    const mat = new T.MeshStandardMaterial({ color: '#d3ea7c', emissive: '#7fa53a', emissiveIntensity: 0.25, roughness: 1 }), trails = team.map((m) => band(root, m.strokes, m.line.starts, mat, { half: HALF * 0.94, step: 0.03, put: (x, y, z) => put(x, y, z + 0.062) }))
-    // A few little leaves between the berries.
-    const leaves = crowd(root, new T.SphereGeometry(1, 6, 4), 900, new T.MeshStandardMaterial({ roughness: 0.8 })), keep = rows.map((r, i) => ({ ...r, i })).filter((r) => r.on === Infinity); for (let i = 0; i < 900; i++) { const r = keep[Math.floor(dice(i, 7) * keep.length)]; p.copy(homes[r.i]); p.y += 0.022; leaves.put(i, p, q.setFromEuler(e.set(dice(i, 1), i, dice(i, 2) * 0.8)), V(0.05, 0.012, 0.026)); leaves.tint(i, ['#3f7d43', '#5a9a4c', '#2f6b3c'][i % 3]) } leaves.send()
-
-    // ---------- the spruce she looks out from ----------
-    const start = put(-3.95, -1.02), den = plot(stage, start.x, start.y, start.z, LOOK), tree = (g: T.Object3D, x: number, z: number, h: number, y = 0) => kit.spruce(g, x, z, h, y, { color: ['#2a6a4a', '#33764f', '#235c42'][Math.floor(dice(x, z) * 3)] })
-    field(root, put, new T.MeshStandardMaterial({ color: '#5f8a4c', roughness: 1 }), [-4.75, -3.6, -1.5, -0.62], 0.09, 0.08)
-    tree(den.g, -0.3, -0.02, 1.3); tree(den.g, -0.72, -0.35, 1.7)
-    const gran = folk(kit, root, '#4f6a8a', { skirt: '#3a3f55', scarf: '#f4efe3' }, 1.12), kids = ['#e07a3a', '#3f9a9a', '#8a5fa8'].map((c, i) => folk(kit, root, c, { hair: ['#d9b25a', '#6d4630', '#a8562e'][i], trousers: '#4a4f5f', ...(i === 1 ? { skirt: '#6a4a78' } : {}) }, 0.92)), pickers = [gran, ...kids]
-    const gear = pickers.map((f) => {
-      const scoop = kit.live(f.arms[1], 0.02, -0.2, 0); kit.box(scoop, '#c8402f', 0.17, 0.09, 0.12, 0, -0.06, 0.06); kit.box(scoop, '#7a1f1a', 0.14, 0.005, 0.1, 0, 0.03, 0.06); for (let i = 0; i < 7; i++) kit.rod(scoop, '#e6ebef', [-0.075 + i * 0.025, -0.055, 0.12], [-0.075 + i * 0.025, -0.07, 0.2], 0.005); kit.rod(scoop, '#5a4030', [-0.05, 0.05, 0.05], [0.05, 0.05, 0.05], 0.012)
-      const pack = kit.live(f.g, 0, 0.17, -0.15); kit.lathe(pack, '#c99a5c', [[0.075, 0], [0.12, 0.2], [0.125, 0.2]], 0, 0, 0, 14); for (const y of [0.05, 0.12, 0.19]) kit.ring(pack, '#a87a42', 0.088 + y * 0.18, 0.008, 0, y, 0).rotation.x = Math.PI / 2; const heap = kit.live(pack, 0, 0.17, 0); for (let i = 0; i < 40; i++) { const a = i * 2.4, r = 0.1 * Math.sqrt(i / 40); kit.ball(heap, ['#d8202c', '#c4121f', '#e8343a'][i % 3], 0.024, Math.cos(a) * r, 0.07 * (1 - (r / 0.11) ** 2) + 0.01, Math.sin(a) * r) } return { scoop, pack, heap }
+    const { kit, root, sound, sparks, perform } = stage; hush(stage)
+    const PSST = 0.8, OATH = 1.75, SPREAD = 2.4, SET = 4.3, THERE = 9.4, BACK = 12.1, SEE = 13.6, PICK = 14.5, TURN = 15.4, SHH = 16.2, END = 19.3
+    const land = ground(), floor = dry(), sheet = onLand(stage, NAME, floor, { at: [-0.4, 6.5], wide: WIDE, yaw: YAW }), { put } = sheet, { aim } = lie(sheet), ry = (YAW * Math.PI) / 180, line = pen(sheet.strokes, 0), reach = reachOf(sheet.strokes, line.starts, (x, y) => put(x, y)), spot = put(0.55, -0.98)
+    const wood = (x: number, z: number) => { const d = Math.max(0, Math.hypot((x + 0.4) * 0.72, z - 6)); return { d, much: land.own(x, z) && !land.near(x, z, 0.04) ? 1 - ramp(d, 5.5, 8) : 0 } }, u = { now: { value: 0 }, there: { value: 0 }, red: { value: chart((x, z) => { const { d, much } = wood(x, z), me = 1 - ramp(Math.hypot(x - spot.x, z - spot.z), 0.6, 0.95); return [Math.max(much, me), (SET + 0.6 + 4 * (1 - Math.min(1, d / 8)) - 0.6 * me) / 20, me, 0] }) } }
+    repaint(stage, 'lingon', u, (x, z, kind) => (inTheWay(reach, x, z, kind === PINE ? 0.3 : 0.36, 0.45) || Math.hypot(x - spot.x, (z - spot.z - 0.25) * 0.8) < 0.8 ? 0.1 : -1), {
+      head: `uniform sampler2D red;uniform float now,there;${UV}${FARMED}float berry(vec2 a){vec2 o=vec2(grain(a+3.),grain(a+17.)),f=fract(a)-.5-(o-.5)*.45;return 1.-smoothstep(.1,.16,dot(f,f)*(1.3-.6*o.x));}`,
+      color: `if(home.z==0.){vec4 r=texture2D(red,uvOf(w.xz));float on=there*r.r*max(1.-farmed(w.xz),r.b),left=1.-smoothstep(0.,.9,now-r.g*20.),n=grain(w.xz*21.),m=grain(w.xz*4.3+9.);vec2 a=mat2(.8,.6,-.6,.8)*w.xz;float ball=max(berry(a*19.),max(berry(a.yx*23.+7.),berry(w.xz*16.+3.)));c=mix(c,mix(vec3(.045,.13,.04),vec3(.09,.22,.05),n),on*.75);c=mix(c,mix(vec3(.72,.02,.03),vec3(.95,.07,.05),grain(a*19.)),on*left*ball*(.75+.25*m));}`,
     })
 
-    // ---------- everybody else ----------
-    const COATS = ['#c8402f', '#e0b84c', '#5f8a5a', '#3f78b5', '#d98a4a', '#b0506f', '#7a8a4a', '#f0ead8'], [people, hushed] = [0, 1].map((shh) => COATS.map((c, i) => crowd(root, mould((g) => { const d = folk(kit, g, c, { hair: ['#6d4630', '#e2c069', '#c9c5bd', '#23232b'][i % 4], ...(i % 2 ? { skirt: '#4a5a7a', scarf: ['#f4efe3', '#e06a5a', '#a8c8e0', '#f0c33a'][(i - 1) / 2] } : { hat: ['#4a4038', '#6f8a4a', '#2f3a5a', '#8a5a34'][i / 2] }) }, 1); d.arms[0].rotation.set(-0.3, 0, 0); if (shh) d.arms[1].rotation.set(-2.12, 0, -0.62); const b = kit.group(g, -0.2, 0.02, 0.06); kit.disk(b, ['#aab4bc', '#3f78b5', '#c8402f'][i % 3], 0.075, 0.13, 0, 0, 0, 0.095, 12); kit.ring(b, '#5a6068', 0.085, 0.006, 0, 0.13, 0) }), 5))), N = 40
-    // They come from behind their trees, all round the field.
-    const seats = Array.from({ length: N }, (_, i) => { const row = i % 2, x = lerp(-4.3, 4.45, i / (N - 1)) + 0.06 * (dice(i, 1) - 0.5), y = 1.04 + 0.2 * row + 0.05 * dice(i, 2), a = put(x, y), far = put(x + 0.2 * (dice(i, 3) - 0.5), y + 0.42); return { a, far, i } }), firs = seats.filter((s) => s.i % 3 === 0 && !ground().own(s.far.x, s.far.z)).map((s) => { const g = kit.live(root, s.far.x, s.far.y - 0.03, s.far.z); g.position.addScaledVector(V(Math.sin(ry), 0, Math.cos(ry)), 0.2); tree(g, 0, 0, 0.95 + 0.4 * dice(s.i, 8)); return g })
-    const mid: [number, number, number] = [AT[0], 0.7, AT[1] - 0.05], psst = (at: number, vol = 0.12): Cue => [at, () => sound.hiss({ from: 5200, to: 3600, dur: 0.55, vol })], TIP = '57:.5 60:.5 64:.5 60:.5 62:.5 65:.5 69:1 57:.5 60:.5 64:.5 60:.5 59:.5 62:.5 68:1 57:.5 60:.5 64:.5 69:.5 72:.5 69:.5 65:1 64:.5 62:.5 60:.5 59:.5 57:2'
-    const end0 = put(4.12, -1.0), stand = plot(stage, end0.x, end0.y, end0.z, LOOK)
-    const speed = (m: (typeof team)[number], t: number) => pace(t, m.from, m.to, 0.06) * m.line.long
+    // ---------- one bucket for each hand, and a house for everybody to come from ----------
+    const TILT = new T.Euler(-0.75, ry, 0, 'YXZ'), p = V(), a3 = V(), q = new T.Quaternion(), pails = dots(sheet.strokes, 0.135).map((d) => ({ d, p: put(d.x, d.y) })), homes = [...land.homes].filter((h) => reach(h.x, h.z).far > 0.4 && Math.hypot(h.x + 0.4, h.z - 6) < 11), n = Math.ceil(pails.length / 2)
+    const pickers = Array.from({ length: n }, (_, i) => {
+      const a = pails[i * 2], b = pails[Math.min(pails.length - 1, i * 2 + 1)], close = homes.map((h) => ({ h, d: Math.hypot(h.x - a.p.x, h.z - a.p.z) })).sort((s, t) => s.d - t.d), { h, d } = close[Math.min(close.length - 1, 4 + Math.floor(dice(i, 1) ** 1.6 * 34))], door = V(h.x + 0.24 * Math.sin(h.turn), 0, h.z + 0.24 * Math.cos(h.turn)), mid = a.p.clone().add(b.p).multiplyScalar(0.5), out = V(-Math.sin(a.d.turn), 0, -Math.cos(a.d.turn)).applyAxisAngle(UP, ry), side = dice(i, 2) > 0.5 ? 1 : -1
+      const wait = mid.clone().addScaledVector(out, side * 0.27), go = SET + 1.5 * dice(i, 3), to = Math.min(THERE, go + 1.3 + d * 0.42); return { a: a.p, b: b.p, door, mid, wait, go, to, kind: i % 5, big: 0.6 + 0.12 * dice(i, 4), via: around(door, mid, i) }
+    })
+    // Dressed so that nobody sees them in a forest.
+    const LOOKS: Parameters<typeof doll>[3][] = [{ hat: '#4a5a34', trousers: '#4a4438' }, { skirt: '#3f4f3a', scarf: '#c9b98a' }, { hair: '#c9c5bd', trousers: '#3b4438' }, { skirt: '#5a4a38', scarf: '#8fa06a' }, { hat: '#6a5a3a', trousers: '#3f4a40' }], CROWD = ['#5f7a45', '#7a6a42', '#4f6a4a', '#6f7a4a', '#556048'].map((c, k) => crowd(root, mould((g) => { doll(kit, g, c, LOOKS[k]); for (const s of [-1, 1]) kit.rod(g, c, [s * 0.085, 0.32, 0], [s * 0.13, 0.17, 0.01], 0.028) }), n))
+    const pail = mould((g) => { kit.lathe(g, '#f3efe4', [[0, 0], [0.075, 0], [0.105, 0.12], [0.11, 0.125], [0.098, 0.125], [0.09, 0.1]], 0, 0, 0, 14); kit.ball(g, '#c80f1c', 0.1, 0, 0.115, 0, 0.055, 0.1); for (let i = 0; i < 16; i++) { const a = i * 2.4, r = 0.085 * Math.sqrt(i / 16); kit.ball(g, i % 3 ? '#e8202c' : '#ff4a3c', 0.022, Math.cos(a) * r, 0.165 - r * r * 4, Math.sin(a) * r) } }), buckets = crowd(root, pail, pails.length); buckets.mesh.castShadow = true
+
+    // ---------- the secret, and how fast it gets about ----------
+    const gran = folk(kit, root, '#5a6f9a', { skirt: '#3a4260', scarf: '#f4efe3' }, 0.92), friend = folk(kit, root, '#c98a3f', { skirt: '#6a4a3a', scarf: '#e8b84a', hair: '#d9b25a' }, 0.9), basket = kit.live(root); kit.lathe(basket, '#b98a50', [[0, 0], [0.07, 0], [0.1, 0.09], [0.085, 0.09], [0.06, 0.02]], 0, 0, 0, 14); const handle = kit.ring(basket, '#9a6f3c', 0.09, 0.01, 0, 0.09, 0); void handle
+    const talk = crowd(root, mould((g) => { kit.ball(g, '#fffdf6', 0.2, 0, 0.3, 0, 0.15, 0.05); const c = kit.cone(g, '#fffdf6', 0.06, 0.16, -0.05, 0.1, 0, 8); c.rotation.x = Math.PI; c.position.y = 0.24; for (const [x, y] of [[-0.07, 0.29], [0.02, 0.33], [0.07, 0.27]]) kit.ball(g, '#d8142a', 0.042, x, y, 0.05) }), homes.length), told = homes.map((h, i) => ({ h, at: SPREAD + 0.1 + 0.2 * Math.hypot(h.x - spot.x, h.z - spot.z) + 0.25 * dice(i, 9) }))
+    const last = kit.live(root); kit.ball(last, '#ee1626', 0.05, 0, 0.05, 0); kit.ball(last, '#ffb0a8', 0.013, 0.015, 0.082, 0.035); const twig = kit.live(root); for (let i = 0; i < 5; i++) kit.ball(twig, ['#2f7a3a', '#4a9a48'][i % 2], 0.045, Math.cos(i * 1.3) * 0.07, 0.03, Math.sin(i * 1.3) * 0.07 - 0.03, 0.012, 0.028)
+    const G0 = V(spot.x - 0.1, 0, spot.z), F0 = V(spot.x + 0.26, 0, spot.z - 0.03), B0 = V(spot.x + 0.12, 0, spot.z + 0.2), HUT = V(spot.x + 1.5, 0, spot.z + 0.1), at = (v: T.Vector3) => v.setY(floor(v.x, v.z)); [G0, F0, B0, HUT].forEach(at); last.position.copy(B0); twig.position.copy(B0)
+    const mid = aim(0, 0.5), here: [number, number, number] = [spot.x + 0.06, spot.y + 0.24, spot.z], T0 = from(YAW)
     return {
       seconds: END,
       cues: [
-        [PEEP, () => sound.tune('57:.4 60:.4', { bpm: 170, voice: 'wood', vol: 0.12 })], psst(SHH + 0.15), [CALL, () => sound.tune('69:.3 72:.3 76:.4', { bpm: 230, voice: 'glass', vol: 0.07 })], ...[0, 1, 2].map((i): Cue => [CALL + 0.25 + i * 0.22, () => sound.hiss({ from: 900, to: 1700, dur: 0.14, vol: 0.09 })]),
-        [GO + 0.2, () => sound.tune(TIP, { bpm: 200, voice: 'wood', vol: 0.12 })], ...beat(GO + 0.5, 0.19, 38, (i) => sound.hiss({ from: 2300 + (i % 3) * 300, to: 3300, dur: 0.09, vol: 0.045 })), ...beat(GO + 0.6, 0.3, 24, (i) => sound.note([84, 88, 86, 91][i % 4], { voice: 'wood', dur: 0.04, vol: 0.045 })), ...beat(GO + 0.8, 0.4, 17, (i) => { const m = team[i % 4], t = GO + 0.8 + i * 0.4, v = m.line.at(speed(m, t)); if (t < m.to) sparks.burst(put(v.x, v.y, 0.12), { n: 7, colors: ['#d8202c', '#e8343a'], up: 1.4, speed: 0.6, size: 0.03 }) }),
-        [PROUD, () => sound.tune('69:.5 72:.5 76:1', { bpm: 190, voice: 'glass', vol: 0.09 })], psst(HUSH2 + 0.1), ...beat(HEADS, 0.07, 14, (i) => sound.note(60 + ((i * 5) % 17), { voice: 'wood', dur: 0.06, vol: 0.12 })), [TURN + 0.15, () => sound.tune('57:.4 56:.4 55:.9', { bpm: 190, voice: 'brass', vol: 0.06 })],
-        psst(ALL + 0.12, 0.2), [ALL + 0.2, () => sound.hiss({ from: 4200, to: 2600, dur: 0.8, vol: 0.16 })], [ALL + 1.35, () => { sound.tune('69:.5 72:.5 76:.5 81:2', { bpm: 230, voice: 'glass', vol: 0.09 }); perform('cake') }], chord(sound, ALL + 1.35, [45, 52, 57, 60, 64], { dur: 1.5 }),
+        [0.1, () => sound.hiss({ from: 900, to: 1300, dur: 1, vol: 0.04 })], ...[0, 0.24, 0.42].map((d): Cue => [PSST + d, () => sound.hiss({ from: 4200, to: 6200, dur: 0.14, vol: 0.09 })]), [OATH, () => sound.tune('64:.4 60:.7', { bpm: 190, voice: 'wood', vol: 0.13 })],
+        ...beat(SPREAD + 0.15, 0.085, 26, (i) => { sound.hiss({ from: 3600 + (i % 5) * 500, to: 6000, dur: 0.07, vol: 0.05 }); sound.note([76, 79, 74, 81, 83, 78][i % 6] + Math.floor(i / 9) * 2, { voice: 'wood', dur: 0.05, vol: 0.06 }) }),
+        // On tiptoe, all of them.
+        ...beat(SET + 0.1, 0.235, 22, (i) => { sound.note([45, 52, 48, 52, 44, 52, 47, 52][i % 8], { voice: 'wood', dur: 0.09, vol: 0.13 }); if (i % 4 === 0) sound.note([69, 72, 71, 76, 74, 77][(i / 4) % 6], { voice: 'glass', dur: 0.5, vol: 0.06 }) }), ...beat(6.2, 0.11, 30, (i) => sound.note(50 + ((i * 5) % 9), { voice: 'wood', dur: 0.05, vol: 0.07 })), [THERE + 0.2, () => sound.tune('69:.5 72:.5 76:.5 81:2', { bpm: 220, voice: 'glass', vol: 0.09 })],
+        ...beat(BACK, 0.24, 5, (i) => sound.note(i % 2 ? 55 : 57, { voice: 'wood', dur: 0.05, vol: 0.09 })), [SEE, () => sound.glide(520, 210, { dur: 0.6, type: 'triangle', vol: 0.08 })], [PICK + 0.2, () => { sound.note(88, { voice: 'glass', dur: 0.6, vol: 0.13 }); sparks.burst(B0.clone().setY(B0.y + 0.1), { n: 6, colors: ['#4a9a48', '#2f7a3a'], up: 0.7, speed: 0.5, size: 0.02 }) }],
+        [TURN + 0.25, () => sound.tune('60:.3 72:.5', { bpm: 200, voice: 'brass', vol: 0.05 })], [SHH, () => { sound.hiss({ from: 5200, to: 3600, dur: 0.9, vol: 0.16 }); perform('cake') }], [SHH + 1.1, () => sound.tune('69:.5 72:.5 76:.5 81:.5 84:2', { bpm: 240, voice: 'glass', vol: 0.08 })], chord(sound, SHH + 1.1, [45, 52, 57, 60, 64], { dur: 1.9 }),
       ],
       shots: [
-        { at: 0, turn: from(LOOK) + 6, pitch: 13, near: 0.055, target: den.aim(-0.05, 0.42, 0.1) }, { at: CALL, turn: from(LOOK) + 4, pitch: 14, near: 0.058, target: den.aim(0.05, 0.42, 0.1) }, { at: GO + 0.4, turn: from(LOOK), pitch: 28, near: 0.12, target: den.aim(1, 0.3, -0.6) }, { at: 6.4, turn: from(LOOK), pitch: 42, near: 0.22, target: put(-1.7, 0).toArray() as [number, number, number] }, { at: 9.2, turn: from(LOOK), pitch: 52, near: 0.35, target: mid }, { at: PICKED + 0.6, turn: from(LOOK), pitch: 52, near: 0.35, target: mid },
-        { at: PROUD + 0.5, turn: from(LOOK) - 6, pitch: 16, near: 0.075, target: stand.aim(-0.15, 0.5, -0.1) }, { at: HEADS + 0.2, turn: from(LOOK) - 6, pitch: 17, near: 0.085, target: stand.aim(-0.3, 0.5, -0.3) }, { at: ALL + 0.4, turn: from(LOOK) - 6, pitch: 13, near: 0.068, target: stand.aim(-0.9, 0.3, -2.3) }, { at: ALL + 1.7, turn: from(LOOK), pitch: 48, near: 0.35, target: mid }, { at: END, turn: from(LOOK), pitch: 47, near: 0.355, target: mid },
+        { at: 0, turn: T0 + 3, pitch: 27, near: 0.09, target: here }, { at: OATH + 0.5, turn: T0 + 1, pitch: 29, near: 0.1, target: here }, { at: 4.4, turn: T0, pitch: 45, near: 0.43, target: [-0.6, 0.5, 4.6] }, { at: 7, turn: T0, pitch: 49, near: 0.44, target: aim(0, 0.4) }, { at: 9.6, turn: T0, pitch: 51, near: 0.36, target: mid }, { at: 11.4, turn: T0, pitch: 51, near: 0.355, target: mid },
+        { at: SEE - 0.4, turn: T0 + 3, pitch: 29, near: 0.105, target: here }, { at: SHH + 0.7, turn: T0 + 3, pitch: 29, near: 0.1, target: here }, { at: SHH + 2, turn: T0, pitch: 51, near: 0.355, target: mid }, { at: END, turn: T0, pitch: 51, near: 0.35, target: mid },
       ],
-      light: (t) => ({ night: 0.2 * hold(t, 0, 0.8, 9, 13), sky: ['#8f9fc4', '#ffd3b8'], sun: '#ffd9b0', much: 0.9 * hold(t, 0, 0.8, END - 0.8, END) }),
+      light: (t) => ({ night: 0, sky: ['#7f9fc4', '#ffe0b0'], sun: '#ffd08a', much: 0.75 * hold(t, 0, 0.7, END - 0.7, END) }),
       play(t) {
-        // ---------- the berries ----------
-        const far = team.map((m) => (t < m.from ? -1 : t >= m.to ? 1e6 : speed(m, t)))
-        let any = false; rows.forEach((r, i) => { const on = lost[i] < 0 || far[lost[i]] < r.on - lost[i] * 1000 + 0.02 ? 1 : 0; if (on !== was[i]) { was[i] = on; any = true; berry.put(i, homes[i], q.identity(), on ? 0.046 : 1e-4) } }); if (any) berry.send()
-        trails.forEach((b, i) => b.shown(far[i] - 0.02))
+        const here = hold(t, 0, 0.4, END - 0.35, END); u.now.value = t; u.there.value = here
+        const count = [0, 0, 0, 0, 0]; for (const c of CROWD) for (let i = 0; i < n; i++) c.put(i, p.set(0, -5, 0), q, 0)
+        pickers.forEach(({ a, b, door, mid: m, wait, go, to, kind, big, via }, i) => {
+          const k = ramp(t, go, to), off = ramp(t, to + 0.1, to + 0.5), busy = k > 0 && k < 1, shh = hop(t, SHH + 0.05 * dice(i, 7), SHH + 0.4), v = CROWD[kind], j = count[kind]++
+          p.copy(door).multiplyScalar((1 - k) ** 2).addScaledVector(via, 2 * k * (1 - k)).addScaledVector(m, k * k).lerp(wait, off); p.y = floor(p.x, p.z) + (busy ? 0.05 * Math.abs(Math.sin(t * 13 + i)) : 0) + 0.12 * shh
+          a3.copy(m).sub(door); let turn = Math.atan2(a3.x, a3.z); if (off > 0.5) turn = t > BACK ? Math.atan2(spot.x - p.x, spot.z - p.z) : Math.atan2(m.x - p.x, m.z - p.z); q.setFromAxisAngle(UP, turn); const s = big * ramp(t, go - 0.15, go + 0.05) * here; v.put(j, p, q, s)
+          for (const [e, w] of [[0, a], [1, b]] as const) { const x = i * 2 + e; if (x >= pails.length) continue; const down = ramp(t, to - 0.25, to), c = Math.cos(turn), z = Math.sin(turn), o = e ? 0.13 : -0.13; a3.set(p.x + c * o, p.y + 0.06, p.z - z * o).lerp(w, off > 0 ? 1 : down); if (off > 0 || down >= 1) a3.copy(w); a3.y += 0.02 * hop(t, to, to + 0.2) + 0.05 * shh; buckets.put(x, a3, q, s ? lerp(0.7, 1.28, down) * here * (k > 0 ? 1 : 0) : 0) }
+        }); CROWD.forEach((c) => c.send()); buckets.send()
+        told.forEach(({ h, at: a }, i) => { p.set(h.x, h.y + 0.38 + 0.03 * Math.sin(t * 6 + i), h.z); talk.put(i, p, q.setFromEuler(TILT), 1.2 * pop(part(t, a, a + 0.25)) * (1 - ramp(t, a + 1.1, a + 1.4)) * (t > a ? 1 : 0)) }); talk.send()
 
-        // ---------- four pickers ----------
-        const peek = ramp(t, PEEP, PEEP + 0.35)
-        pickers.forEach((f, i) => {
-          const m = team[i], d = speed(m, t), { scoop, heap } = gear[i], me = i === 0; let y = 0, a = ry, lean = 0, busy = 0
-          const a0 = m.line.at(0), first = put(a0.x, a0.y), hide = den.out(me ? lerp(-0.34, 0.04, peek) : -0.7 + i * 0.16, 0, me ? lerp(-0.3, 0.12, peek) : -0.42), out = den.out([0.04, 0.42, 0.75, 1.08][i], 0, [0.12, 0.16, 0.05, 0.16][i])
-          const pop1 = me ? 1 : ramp(t, CALL + 0.2 + i * 0.12, CALL + 0.7 + i * 0.12), k = part(t, GO - 0.25, m.from)
-          if (t < m.from) { p.copy(hide); if (!me) p.lerp(out, pop1); y = 0.12 * hop(pop1, 0, 1) * (me ? 0 : 1); a = me ? ry + 0.5 * Math.sin((t - PEEP) * 7) * hold(t, PEEP + 0.2, PEEP + 0.4, SHH - 0.25, SHH) + 1.1 * hold(t, CALL - 0.15, CALL + 0.1, CALL + 0.6, CALL + 0.9) : ry - 0.3; if (k > 0) { const s = p.clone(), u = k; w.set(lerp(s.x, first.x, 0.5), 0, lerp(s.z, first.z, 0.5)).addScaledVector(V(Math.sin(ry), 0, Math.cos(ry)), 0.35); p.set((1 - u) ** 2 * s.x + 2 * u * (1 - u) * w.x + u * u * first.x, 0, (1 - u) ** 2 * s.z + 2 * u * (1 - u) * w.z + u * u * first.z); a = lerp(a, ry + 1.6, Math.min(1, k * 4)); y = 0.05 * Math.abs(Math.sin(t * 15 + i)) } }
-          else if (t < m.to) { const v = m.line.at(d); p.copy(put(v.x, v.y)); m.line.way(d, 0.1, w); const g = put(w.x, w.y).sub(put(0, 0)); a = Math.atan2(g.x, g.z); p.addScaledVector(g.setY(0).normalize(), -0.3); y = 0.03 * Math.abs(Math.sin(t * 15 + i)); lean = 0.55; busy = 1 }
-          else {
-            // Out of the field again, to stand in a row and be proud of it.
-            const v = m.line.at(m.line.long), s = put(v.x, v.y), row = stand.out([-0.45, -0.95, -0.02, 0.42][i], 0, [0.12, 0.05, 0.02, 0.14][i]), u = part(t, m.to, me ? PROUD + 0.1 : PROUD + 0.05 * i), out1 = s.clone(); { const l = stand.into(s); out1.copy(stand.out(l.x, 0, 0.08)) } if (u < 0.25) p.lerpVectors(s, out1, u * 4); else p.lerpVectors(out1, row, (u - 0.25) / 0.75); y = u < 1 ? 0.045 * Math.abs(Math.sin(t * 17 + i)) : 0; a = u < 1 ? ry + (u < 0.25 ? 0 : Math.sign(row.x - out1.x) * 1.5) : ry; const turn = ramp(t, TURN + i * 0.05, TURN + 0.25 + i * 0.05) * (1 - ramp(t, ALL + 0.75, ALL + 1.05)); a += (Math.PI - 0.5) * turn; y += 0.22 * hop(t, TURN + 0.25, TURN + 0.6)
-          }
-          f.g.position.copy(p); f.g.position.y = floor(p.x, p.z) + 0.03 + y; f.g.rotation.set(lean, a, 0, 'YXZ')
-          // One finger in front of the mouth.
-          const shh = me ? hold(t, SHH, SHH + 0.2, CALL - 0.3, CALL - 0.1) + hold(t, HUSH2, HUSH2 + 0.2, TURN, TURN + 0.2) + hold(t, ALL + 0.9, ALL + 1.1, END, END + 1) : hold(t, ALL + 0.9 + i * 0.05, ALL + 1.1 + i * 0.05, END, END + 1), wave = me ? hold(t, CALL - 0.1, CALL + 0.1, CALL + 0.7, CALL + 0.9) : 0, jump = hold(t, TURN + 0.25, TURN + 0.4, TURN + 0.6, TURN + 0.8)
-          f.arms[0].rotation.set(-2.12 * shh - 2.6 * jump - 2.7 * wave - 1.0 * busy, 0, 0.62 * shh - (0.5 + 0.35 * Math.sin(t * 16)) * wave); f.arms[1].rotation.set(busy ? -0.85 + 0.45 * Math.sin(t * 16.5 + i) : -0.35, 0, 0); scoop.rotation.x = busy ? 0.6 : 0.3; heap.scale.set(1, Math.max(0.05, 1.6 * part(d, 0, m.line.long)), 1); heap.visible = d > 0.1
-        })
-
-        // ---------- it was not that secret ----------
-        const heads = seats.map((s) => ramp(t, HEADS + 0.03 * ((s.i * 7) % 19), HEADS + 0.45 + 0.03 * ((s.i * 7) % 19))), hush2 = hold(t, ALL, ALL + 0.2, END, END + 1)
-        seats.forEach((s, i) => { const k = heads[i], lookAt = Math.atan2(-s.a.x + stand.g.position.x, -s.a.z + stand.g.position.z), nod = 0.09 * hush2 * Math.abs(Math.sin((t - ALL) * 5)) * (t < ALL + 1.25 ? 1 : 0); p.lerpVectors(s.far, s.a, k); p.y = floor(p.x, p.z) + 0.02 + 0.14 * hop(k, 0, 1) + nod + 0.07 * Math.abs(Math.sin(t * 8 + i)) * hold(t, ALL + 1.4, ALL + 1.7, END - 0.3, END); q.setFromEuler(e.set(0, lookAt, 0)); const tall = k < 0.02 ? 1e-4 : 1.02 * pop(Math.min(1, k * 2)), finger = t > ALL + 0.1 + 0.05 * dice(i, 6); people[i % 8].put(Math.floor(i / 8), p, q, finger ? 1e-4 : tall); hushed[i % 8].put(Math.floor(i / 8), p, q, finger ? tall : 1e-4) }); for (const c of [...people, ...hushed]) c.send()
-        firs.forEach((g, i) => { g.scale.setScalar(1); g.rotation.z = 0.1 * Math.sin(t * 24) * hold(t, HEADS - 0.35 + i * 0.03, HEADS - 0.25 + i * 0.03, HEADS + 0.1, HEADS + 0.3) })
+        // ---------- the only two who know ----------
+        const lean = hold(t, PSST - 0.35, PSST - 0.05, OATH - 0.25, OATH), nod = 0.3 * Math.abs(Math.sin((t - OATH) * 9)) * hold(t, OATH, OATH + 0.1, OATH + 0.5, OATH + 0.6), away = ramp(t, SPREAD, SPREAD + 1.6), back = ramp(t, BACK - 0.2, SEE - 0.2), stoop = hold(t, PICK - 0.35, PICK, PICK + 0.25, PICK + 0.6), round = ramp(t, TURN, TURN + 0.35) * (1 - ramp(t, SHH - 0.35, SHH - 0.1)), shh = hold(t, SHH - 0.15, SHH + 0.05, SHH + 1.6, SHH + 1.9)
+        p.copy(G0).lerp(HUT, t < 8 ? away : 1 - back); p.y = floor(p.x, p.z) + 0.035 * Math.abs(Math.sin(t * 12)) * (away > 0 && away < 1 || back > 0 && back < 1 ? 1 : 0) + 0.12 * hop(t, TURN + 0.3, TURN + 0.6); gran.g.position.copy(p)
+        const rest = ry + 0.35, look = lerp(rest, ry + 0.9, stoop) + 0.5 * Math.sin((t - SEE) * 7) * hold(t, SEE, SEE + 0.1, SEE + 0.55, SEE + 0.7); gran.g.rotation.set(0.75 * stoop, t < SPREAD ? ry + lerp(0.5, 1.45, lean) : t < 8 ? 1.6 : back < 1 ? -1.6 : look + Math.PI * 0.85 * round, -0.12 * lean, 'YXZ')
+        gran.arms[0].rotation.set(0, 0, 0); gran.arms[1].rotation.set(lerp(-0.2, -2.5, Math.max(lean, shh)) - 0.7 * stoop - 1.2 * hold(t, PICK + 0.6, PICK + 0.8, TURN, TURN + 0.2), 0, -0.75 * Math.max(lean, shh)); gran.g.scale.setScalar(0.92 * here); gran.g.visible = here > 0.02 && !(t > SPREAD + 1.6 && t < BACK - 0.2)
+        gran.g.updateMatrix(); basket.position.set(-0.17, 0.1, 0.02).applyMatrix4(gran.g.matrix); basket.rotation.y = gran.g.rotation.y; basket.visible = gran.g.visible; basket.scale.setScalar(Math.max(0.01, here))
+        p.copy(F0); p.x += 1.1 * away; p.z -= 0.9 * away; p.y = floor(p.x, p.z) + 0.05 * Math.abs(Math.sin(t * 15)) * (away > 0 && away < 1 ? 1 : 0); friend.g.position.copy(p); friend.g.rotation.set(nod, lerp(ry - 1.4, ry + 2.4, ramp(t, SPREAD, SPREAD + 0.3)), 0.08 * lean, 'YXZ'); friend.arms[1].rotation.x = -2.3 * hold(t, OATH - 0.1, OATH + 0.1, OATH + 0.5, OATH + 0.6); friend.arms[0].rotation.x = -0.3; friend.g.visible = here > 0.02 && t < SPREAD + 1.6; friend.g.scale.setScalar(0.9 * here)
+        const got = ramp(t, PICK, PICK + 0.6); p.set(0.15, 0.42, 0.24).applyMatrix4(gran.g.matrix); last.position.copy(B0).lerp(p, got); last.visible = twig.visible = t > 8; last.scale.setScalar(Math.max(0.01, here * (1 + 0.25 * Math.abs(Math.sin(t * 5)) * (t < PICK && t > SEE - 0.8 ? 1 : 0)))); twig.rotation.y = TAU * 0.1; twig.scale.setScalar(Math.max(0.01, here))
       },
     }
   },
