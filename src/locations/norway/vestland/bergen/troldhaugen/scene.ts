@@ -22,6 +22,7 @@ export default defineScene(place, {
   view: { yaw: -42, pitch: 34, distance: 39, target: [0, 0.2, -0.2], portrait: { yaw: -42, pitch: 50, distance: 41, target: [0.9, 0.4, 0.7] } },
   outside: {},
   sky: { day: ['#7fa3bd', '#f6dfc2'], night: ['#0d1730', '#3a3a5e'] },
+  air: ['lapping', 'birds', 'tram', 'leaves'],
   build({ kit, root, sound, sparks, secret, act, every }) {
     const R = 17, G = 0.15, lake = kit.water('#2f6b7c', '#8dc3c4')
     kit.island(root, { r: R, top: lake })

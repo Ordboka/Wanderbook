@@ -29,6 +29,7 @@ const written = (x: number, z: number, room: number) => names.find(([, text, nx,
 
 export default defineScene(place, {
   view: { yaw: 0, pitch: 50, distance: 68, target: [0, 0, 1.4], portrait: { yaw: 0, pitch: 52, distance: 58, target: [0, 0, -1] } },
+  air: ['waves', 'wind'],
   build({ kit, root, every, locate, country, beyond }) {
     kit.island(root, { r: R, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
     const km = azimuthal(data.lat, data.lon), at = (lat: number, lon: number): P2 => { const [x, z] = km(lat, lon); return [x * UNIT, z * UNIT] }

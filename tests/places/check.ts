@@ -7,6 +7,7 @@ import * as T from 'three'
 import { around, overview, places, type Place } from '@/core/registry'
 import type { Finale } from '@/engine/party'
 import type { Sound } from '@/engine/sound'
+import { airs } from '@/engine/air'
 import { World } from '@/engine/world'
 import { TERM, topic } from '@/ui/story'
 
@@ -111,6 +112,15 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
       expect(plain(text), `${id} has a broken link`).not.toMatch(/\]\(|\[\w/)
     }
   })
+
+  // The globe hangs in space, where nobody hears anything.
+  it('has something to hear', async () => {
+    const { air = [], globe } = await place.scene()
+    for (const name of air) expect(airs).toContain(name)
+    expect(new Set(air).size, 'no sound twice').toBe(air.length)
+    if (!globe) expect(air.length, 'air in scene.ts').toBeGreaterThan(0)
+    expect(air.length, 'more than four is a noise').toBeLessThanOrEqual(4)
+  }, 60_000)
 
   it('knows whose land it is', async () => {
     const world = await (built ??= build()), found = world.neighbours.map((n) => n.path), country = path.split('/')[0], name = path.slice(country.length + 1), up = place.parent?.path, next = NEXT[country]?.[name]

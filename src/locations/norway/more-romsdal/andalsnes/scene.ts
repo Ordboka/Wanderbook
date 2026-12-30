@@ -17,6 +17,7 @@ export default defineScene(place, {
   outside: {},
   north: -AWAY,
   sky: { day: ['#5fa9d6', '#e3f0f2'] },
+  air: ['river', 'waterfall', 'birds'],
   build(world) {
     const { kit, root, sound, sparks, secret, act, every } = world
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)

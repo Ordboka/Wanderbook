@@ -40,6 +40,7 @@ const beside = (lines: P2[][]) => {
 
 export default defineScene(place, {
   view: { yaw: 27, pitch: 46, distance: 75, target: [-0.8, 0, -2.6], portrait: { yaw: 27, pitch: 52, distance: 70, target: [-4.3, 0, -9] } },
+  air: ['town', 'tram', 'birds', 'gulls'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     // The city reaches to R. The land around it, up to the rim, is pale: that is Akershus, and a bit of Buskerud.
     const R = 25, G = 0.3 // street level

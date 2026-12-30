@@ -18,6 +18,7 @@ export default defineScene(place, {
   outside: {},
   north: -AWAY,
   sky: { day: ['#4fa9e2', '#dff3fb'] },
+  air: ['lapping', 'gulls', 'masts', 'snekke'],
   build(world) {
     const { kit, root, sound, sparks, secret, act, every } = world, splash = splasher(world)
     kit.island(root, { r: R, ...RIM, top: kit.water('#1f86c2', '#8fdcec'), soil: '#2c6d92', rock: '#69707c' })

@@ -15,6 +15,7 @@ export default defineScene(place, {
   view: { yaw: 6, pitch: 46, distance: 42, target: [-0.6, 0, 1.2], portrait: { yaw: 0, pitch: 52, distance: 53, target: [0.2, 0, -0.4] } },
   // A morning in the first week of October. The mist has not left the lakes yet, and the geese are leaving.
   sky: { day: ['#93b4c9', '#ffd9a6'] },
+  air: ['leaves', 'diver', 'river', 'owl'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, squeeze: 0.76, top: '#aeb5a2', soil: '#8a5a42', rock: '#77706c' })

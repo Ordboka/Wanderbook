@@ -39,6 +39,7 @@ export default defineScene(place, {
   outside: {},
   north: 360 - AWAY,
   sky: { day: ['#5e9fca', '#dcebf0'], night: ['#081029', '#2b4468'] },
+  air: ['river', 'wind', 'warbler', 'gulls'],
   build(world) {
     const { kit, root, every, night } = world
     kit.island(root, { r: R, top: kit.water('#1e6787', '#5fb3c4'), soil: '#6f5a48', rock: '#5f656e' })

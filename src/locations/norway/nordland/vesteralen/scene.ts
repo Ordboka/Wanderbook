@@ -29,6 +29,7 @@ export default defineScene(place, {
   outside: {},
   north: 360 - AWAY,
   sky: { day: ['#79bcd6', '#fdf0df'] },
+  air: ['waves', 'gulls', 'wind'],
   build({ kit, root, sound, sparks, secret, act, every, locate }) {
     kit.island(root, { r: R, top: kit.water('#1f6a92', '#86d0d8'), soil: '#2a6b8c', rock: '#646d7a' })
     const land = ground(SITES, ROAD, BRIDGES), { at, height } = land, andoya = (x: number, z: number) => x < -4.5 && z < 2.5

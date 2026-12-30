@@ -14,6 +14,7 @@ export default defineScene(place, {
   view: { yaw: -6, pitch: 47, distance: 56, target: [0.4, 0, 3.4], portrait: { yaw: -18, pitch: 55, distance: 62, target: [-0.3, 0, -2.6] } },
   // The light that painters come here for.
   sky: { day: ['#6db9dd', '#fdf3dc'] },
+  air: ['waves', 'gulls', 'lark', 'crickets'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), { at, floor } = land
     kit.island(root, { r: land.rim, ...OVAL, top: kit.water('#1a7596', '#5cbcc6'), soil: '#d8cdb2', rock: '#b3a98f' })

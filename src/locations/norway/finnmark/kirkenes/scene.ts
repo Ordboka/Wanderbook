@@ -10,6 +10,7 @@ export default defineScene(place, {
   view: { yaw: 14, pitch: 40, distance: 62, target: [3, 0, -1.6], portrait: { yaw: 12, pitch: 49, distance: 68, target: [3, 0, -4] } },
   outside: { snow: true, sea: [[15, 65]] },
   sky: { day: ['#86b3d3', '#f8e1cd'], night: ['#070d28', '#27476b'] },
+  air: ['gale', 'lapping', 'gulls'],
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     const R = 25, CX = 3, CZ = -2.7, G = 0.3
     const snow = '#eaf0f3', heath = '#cdbb94', moss = '#b9bd9b', rust = '#c39a7a', rock = '#7b828c'

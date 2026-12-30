@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { countryName, ownName } from '@/core/language'
 import type { SceneDef } from '@/core/types'
+import { Air, type Sounds } from './air'
 import { arrange, offset, type Box } from './labels'
 import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
@@ -17,6 +18,8 @@ const NIGHT = { sky: ['#0b1030', '#34406f'], sun: '#a9c0ff', sunPower: 1.25, sky
 const CLOSEST = 3, TOUCH = 1.5, FAR = 260
 /** A second tap within this many milliseconds and pixels makes it a double tap. A finger wobbles more than a mouse before it means to drag. */
 const AGAIN = 300, NEARBY = 40, WOBBLE = { mouse: 7, touch: 12 }
+/** Zoomed in this many times, the background is as loud as it gets. */
+const CLOSE = 5
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 export interface StageEvents {
@@ -53,6 +56,9 @@ export class Stage {
   private stars: T.Points<T.BufferGeometry, T.PointsMaterial>
   private clouds = new T.Group()
   private sky = { day: DAY.sky, night: NIGHT.sky }
+  /** What is heard in the background, and what of it is playing. */
+  private sounds: Sounds[] = []
+  private air: Air | null = null
   private last = 0
   /** Pixels on the left behind a panel. `margin` is where it is heading, `shift` is where it is. */
   private margin = 0
@@ -134,7 +140,7 @@ export class Stage {
     this.renderer.setAnimationLoop((now) => this.frame(now))
   }
 
-  show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0 }: Omit<SceneDef, 'build'> = {}) {
+  show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0, air = [] }: Omit<SceneDef, 'build'> = {}) {
     this.globe = globe
     this.unwait()
     this.clouds.visible = !globe // they float below an island. Here there is no below.
@@ -150,6 +156,9 @@ export class Stage {
     this.sun.position.set(-14, 26, 12).multiplyScalar(reach / 20)
     this.clouds.scale.setScalar(Math.max(1, reach / 20))
     this.sky = { day: sky.day ?? DAY.sky, night: sky.night ?? NIGHT.sky }
+    this.air?.leave()
+    this.air = null
+    this.sounds = air
     this.scene.add(world.root)
     world.root.updateMatrixWorld(true)
     parts(world)
@@ -635,6 +644,7 @@ export class Stage {
     if (party) this.night = lerp(this.eve, party.light.night ?? this.eve, ramp(party.t, 0, 1.2))
     const k = smooth(this.night)
     clock.night.value = k
+    this.listen(k)
     this.light(k, dt, party?.light)
     if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt) }
     this.renderer.render(this.scene, this.camera)
@@ -659,6 +669,15 @@ export class Stage {
     this.stars.material.opacity = ramp(k, 0.4, 1) * 0.85
     this.stars.visible = k > 0.4
     this.clouds.rotation.y += dt * 0.006
+  }
+
+  /** The background: louder from nearby, and out of the way of a show. */
+  private listen(night: number) {
+    const { ears } = sound
+    if (!ears && this.air) { this.air.leave(); this.air = null }
+    if (!ears || !this.sounds.length) return
+    this.air ??= new Air(ears, this.sounds)
+    this.air.hear(Math.log(this.home.dist / this.eye.dist) / Math.log(CLOSE), night, this.partyOver ? 'party' : this.world?.running.length ? 'show' : 'nothing')
   }
 
   /** Where to look and from how far for a close-up of `spot`, from the angle of `g`. */

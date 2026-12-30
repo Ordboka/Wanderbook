@@ -12,6 +12,7 @@ type Cue = [at: number, run: () => void]
 export default defineScene(place, {
   // Seen from the outer fjord in the south-south-west, so that the city stands behind the islands. North is -z.
   view: { yaw: -8, pitch: 43, distance: 60, target: [-0.8, 0, -1.8], portrait: { yaw: -22, pitch: 52, distance: 68, target: [0, 0, -3] } },
+  air: ['lapping', 'gulls', 'birds', 'masts'],
   build({ kit, root, sound, sparks, secret, act, every, beyond }) {
     const R = 22, G = 0.3, OUT: P2 = [1.5, -2.7], WIDE = R + Math.hypot(...OUT)
     kit.island(root, { r: WIDE, x: OUT[0], z: OUT[1], top: kit.water('#2c7ba4', '#86cfdb'), soil: '#8a6248' })

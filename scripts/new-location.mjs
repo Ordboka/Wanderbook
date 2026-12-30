@@ -42,6 +42,7 @@ import place from './location'
 
 export default defineScene(place, {
   view: { yaw: 20, pitch: 34, distance: 29, target: [0, 0.8, 0] },
+  air: ['leaves', 'birds'], // what there is to hear in the background: see engine/air.ts
   build({ kit, root, sound, sparks, secret, act }) {
     const R = 9.5
     kit.island(root, { r: R, top: '#93c06c' })

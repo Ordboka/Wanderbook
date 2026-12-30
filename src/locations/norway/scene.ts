@@ -13,6 +13,7 @@ const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, 
 
 export default defineScene(place, {
   view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
+  air: ['waves', 'gulls', 'wind'],
   build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night }) {
     const land = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE })
     locate(land.locate)

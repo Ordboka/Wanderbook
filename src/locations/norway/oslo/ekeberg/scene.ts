@@ -17,6 +17,7 @@ export default defineScene(place, {
   north: -90,
   view: { yaw: -6, pitch: 36, distance: 56, target: [-0.9, 1.2, 1.6], portrait: { yaw: -12, pitch: 44, distance: 60, target: [-1, 2.6, -0.6] } },
   sky: { day: ['#6fb0dc', '#f6e6cf'], night: ['#0b1030', '#4a3560'] },
+  air: ['leaves', 'birds', 'tram', 'owl'],
   build({ kit, root, sound, sparks, secret, sight, act, every, beyond }) {
     const R = 17.5, WIDE = 22.5, H = 2.4 // H is where the ground lies inside a `site`
     const v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)

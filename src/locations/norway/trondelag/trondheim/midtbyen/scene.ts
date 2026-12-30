@@ -25,6 +25,7 @@ const WEST = -Math.PI / 2, GRID = WEST + 0.23
 export default defineScene(place, {
   view: { yaw: -92, pitch: 39, distance: 45.5, target: [-0.9, 0, 0.2], portrait: { yaw: -92, pitch: 50, distance: 42, target: [0, 0.6, 0.4] } },
   outside: { next: { bakklandet: [20, 125], gloshaugen: [125, 200] } },
+  air: ['town', 'river', 'church', 'tram'],
   build({ kit, root, sound, sparks, secret, act, every }) {
     const R = 16.5, G = 0.3
     kit.island(root, { r: R, top: kit.water('#2f7597', '#86c4cf') })

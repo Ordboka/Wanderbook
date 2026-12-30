@@ -10,6 +10,7 @@ export default defineScene(place, {
   view: { yaw: -42, pitch: 34, distance: 58, target: [1.2, 0.4, 0.8], portrait: { yaw: -42, pitch: 42, distance: 53, target: [1.5, 0, 1] } },
   outside: {},
   sky: { day: ['#6c9cbd', '#dde9ec'] },
+  air: ['rain', 'gulls', 'horn', 'town'],
   build({ kit, root, sound, sparks, secret, act, every, locate }) {
     // ---------- the map ----------
     // The harbour and the town to scale, 14 units to the kilometre. The outskirts are squeezed twice, directions stay true.

@@ -11,6 +11,7 @@ import { streets } from './street'
 export default defineScene(place, {
   view: { yaw: 14, pitch: 37, distance: 53, target: [-0.5, 0, 1], portrait: { yaw: 14, pitch: 47, distance: 55, target: [0, 0, -1] } },
   sky: { day: ['#5aa9d6', '#e6f4e4'] },
+  air: ['birds', 'leaves', 'town'],
   build({ kit, root, sound, sparks, secret, act, every, beyond }) {
     const R = 16.8, white = '#fbf8ee', stone = '#cfc6b3', gravel = '#ead9b8', tiny = 0.001
     const show = (o: T.Object3D, k: number) => { o.visible = k > 0.01; o.scale.setScalar(Math.max(tiny, k)) }

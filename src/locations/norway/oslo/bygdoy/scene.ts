@@ -11,6 +11,7 @@ import { hull, vikingShip } from './ship'
 export default defineScene(place, {
   // Seen from the fjord in the south-east, where the museum fronts and the ferries are. North is -z.
   view: { yaw: 62, pitch: 40, distance: 50, target: [3.8, 0, 0.8], portrait: { yaw: 62, pitch: 52, distance: 56, target: [0.4, 0, -0.8] } },
+  air: ['lapping', 'birds', 'gulls', 'bells'],
   build({ kit, root, sound, sparks, secret, act, every, beyond }) {
     const R = 17, G = 0.25, OUT: P2 = [2.7, -0.3], WIDE = R + Math.hypot(...OUT)
     kit.island(root, { r: WIDE, x: OUT[0], z: OUT[1], top: kit.water('#2f80a8', '#86cfdb'), soil: '#8a6248' })

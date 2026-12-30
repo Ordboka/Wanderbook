@@ -20,6 +20,7 @@ export default defineScene(place, {
   view: { yaw: 6, pitch: 40, distance: 40, target: [-1.3, 0.4, -0.7], portrait: { yaw: 6, pitch: 46, distance: 43, target: [0, 0.4, 0] } },
   outside: {},
   sky: { day: ['#7db6dc', '#eef3e4'], night: ['#0a1230', '#2f4a72'] },
+  air: ['river', 'birds', 'town'],
   build(world) {
     const { kit, root, every } = world, sea = kit.water('#3a87a8', '#93cfdb'), bank = '#d9cf9f'
     kit.island(root, { r: R, top: '#9bc672' })

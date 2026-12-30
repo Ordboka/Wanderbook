@@ -22,6 +22,7 @@ const SITES = { dagenh: [60.33, 14.55, 1.05], number: [61.55, 13.75, 0.75], luci
 
 export default defineScene(place, {
   view: { yaw: 2, pitch: 50, distance: 52, target: [-1.4, 0, 2.7], portrait: { yaw: -8, pitch: 46, distance: 46, target: [-1, 0, -0.6] } },
+  air: ['leaves', 'birds', 'diver', 'lapping'],
   build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, pages }) {
     const flatMap = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE }), at = (lat: number, lon: number): P2 => { const v = flatMap.locate(lat, lon); return [v.x, v.z] }
     const shires = counties(flatMap.locate, pages), lakes = water.lakes.map(({ ring }) => { const p = Array.from({ length: ring.length / 2 }, (_, i): P2 => at(ring[i * 2], ring[i * 2 + 1])), xs = p.map((v) => v[0]), zs = p.map((v) => v[1]); return { ring: p, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], mid: [xs.reduce((a, b) => a + b, 0) / p.length, zs.reduce((a, b) => a + b, 0) / p.length] as P2, y: LAKE } })

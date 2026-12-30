@@ -15,6 +15,7 @@ export default defineScene(place, {
   view: { yaw: YAW, pitch: 37, distance: 48, target: [0.2, 0.6, 1.2], portrait: { yaw: YAW, pitch: 47, distance: 49, target: [-0.6, 1.2, 1] } },
   outside: {},
   sky: { day: ['#5b9fd6', '#eef1e6'], night: ['#0b1640', '#2f5596'] },
+  air: ['gale', 'plover', 'river'],
   build({ kit, root, sound, sparks, secret, act, every }) {
     kit.island(root, { r: R, top: '#98994f', soil: '#7d6650', rock: '#6f7178' })
     mountains(kit, root)

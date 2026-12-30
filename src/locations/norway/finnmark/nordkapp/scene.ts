@@ -15,6 +15,7 @@ export default defineScene(place, {
   view: { yaw: -8, pitch: 38, distance: 35, target: [0, 0, 0.4], portrait: { yaw: -8, pitch: 50, distance: 41, target: [0, 1.4, 0] } },
   outside: {},
   sky: { day: ['#5e9fca', '#dcebf0'], night: ['#081029', '#2b4468'] },
+  air: ['gale', 'waves', 'gulls'],
   build({ kit, root: world, sound, sparks: spray, secret: hide, act: stage, every, night }) {
     // The coast has its own measures: its middle lies at (CX, CZ), out in the sea between the towns.
     const root = kit.group(world, -CX, 0, -CZ), sparks = { burst: ([x, y, z]: V3, look?: Parameters<typeof spray.burst>[1]) => spray.burst([x - CX, y, z - CZ], look) }

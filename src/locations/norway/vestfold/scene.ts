@@ -17,6 +17,7 @@ const at = map({ center: [59.22, 10.28], perKm: 0.65, near: 20, far: 0.6, shift:
 
 export default defineScene(place, {
   view: { yaw: 36, pitch: 42, distance: 58, target: [1.6, 0, 1.6], portrait: { yaw: 36, pitch: 50, distance: 64, target: [0.2, 0, -0.5] } },
+  air: ['waves', 'gulls', 'birds', 'masts'],
   build({ kit, root, sound, sparks, secret, act, every, night, locate, beyond }) {
     const R = 22, SQ = 0.88, G = 0.28
     locate(at.spot(G))

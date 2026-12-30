@@ -27,6 +27,7 @@ export default defineScene(place, {
   // Straight west to east at Lillehammer. Further south the lake bends towards the east, and here it is drawn straight.
   north: -80,
   sky: { day: ['#6fb0dc', '#fbe9dc'], night: ['#080f2c', '#2b3f6d'] },
+  air: ['wind', 'lapping', 'church'],
   build(world) {
     const { kit, root: base, sound, sparks, secret, act, every, night } = world
     const white = '#eef4f9', wood = '#7a4a2e', dark = '#4c2f22'

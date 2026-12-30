@@ -18,6 +18,7 @@ export default defineScene(place, {
   view: { yaw: -9, pitch: 35, distance: 40, target: [0.1, 0, 0], portrait: { yaw: -9, pitch: 47, distance: 37, target: [0.6, 3, 1.5] } },
   outside: { next: { midtbyen: [200, 345], gloshaugen: [150, 200] } },
   sky: { day: ['#6fb4dc', '#f6e6cd'] },
+  air: ['river', 'birds', 'gulls', 'church'],
   build({ kit, root, sound, sparks, secret, act, every }) {
     const R = 16.2, G = 0.5, v3 = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
     const cue = (at: number, run: () => void): [number, () => void] => [at, run]

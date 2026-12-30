@@ -25,6 +25,7 @@ export default defineScene(place, {
   view: { yaw: -40, pitch: 38, distance: 52, target: [0.2, 0, 0.6], portrait: { yaw: -40, pitch: 47, distance: 60, target: [0, 3, 1] } },
   outside: {},
   sky: { day: ['#4fa9e2', '#dff3fb'] },
+  air: ['lapping', 'gulls', 'masts', 'town'],
   build(world) {
     const { kit, root: stage, sound, sparks, secret, act, every } = world, root = kit.group(stage, -MID[0], 0, -MID[1])
     const G = 0.3, F = 32 / 52

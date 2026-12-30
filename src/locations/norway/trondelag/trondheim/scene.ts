@@ -33,6 +33,7 @@ const inside = (land: [number, number][], x: number, z: number) => land.reduce((
 export default defineScene(place, {
   view: { yaw: -28, pitch: 41, distance: 53, target: [0.6, 0, -1.2], portrait: { distance: 44, target: [0.2, 0, 3.4] } },
   outside: { water: [{ line: [[-1.9, 15.5], [-2.5, 17.6], [-2.8, 19.2], [-2.8, 20.4]], width: 1.1 }] },
+  air: ['town', 'river', 'birds', 'tram'],
   build({ kit, root, sound, sparks, secret, act, sight, every, night, locate }) {
     const R = 20.5, G = 0.3, sea = kit.water('#2f7597', '#86c4cf')
     /** A piece of the scene with its own drawing: `from` on the drawing lands on `to` on the map, turned and scaled about the ground. */

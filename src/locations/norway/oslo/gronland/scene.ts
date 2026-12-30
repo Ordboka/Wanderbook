@@ -10,6 +10,7 @@ import place from './location'
 
 export default defineScene(place, {
   view: { yaw: -48, pitch: 36, distance: 47, target: [0, 0.3, 0], portrait: { yaw: -48, pitch: 44, distance: 53, target: [0, 0, 0.6] } },
+  air: ['town', 'birds', 'church'],
   build({ kit, root, sound, sparks, secret, act, every, beyond }) {
     // Positions from OpenStreetMap. The Akerselva runs between the Plaza and Grønland, and goes underground at Vaterland.
     const R = 15.5, at = chart({ center: [59.9115, 10.7637], perKm: 26, near: 0.35, far: 0.65 }), SLANT = -0.3, water = kit.water('#3d8aa6', '#a8dbe2')

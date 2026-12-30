@@ -36,6 +36,7 @@ const metres = (x: number, z: number) => {
 export default defineScene(place, {
   view: { yaw: -16, pitch: 26, distance: 63, target: [-2.8, 4.8, 0], portrait: { yaw: -16, pitch: 37, distance: 55, target: [-0.6, 7.6, 0] } },
   sky: { day: ['#4b8fcb', '#c3dcec'] },
+  air: ['wind'],
   build({ kit, root, sound, sparks, secret, act, every, beyond }) {
     const R = 18.5, WIDE = 23.5, SNOW = '#f4f8fb', BLUE = '#d3e3ee', TRACK = '#b9d2e2', WOOD = '#6e3d28', DARK = '#43251b', GOLD = '#dfa84c'
     kit.island(root, { r: WIDE, top: '#edf4f8', soil: '#8a6a55' })

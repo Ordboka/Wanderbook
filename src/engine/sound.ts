@@ -1,9 +1,16 @@
 // Every sound is synthesised, so a location never ships audio files.
+import type { Ears } from './air'
+
 let ac: AudioContext | null = null
 let bus: GainNode, noise: AudioBuffer
 let on = true
 
 let squash: DynamicsCompressorNode, echo: ConvolverNode
+/** The background of a place has a way out of its own: `stop()` leaves it alone, the sound button does not. */
+let ears: Ears & { near: GainNode; far: GainNode }
+/** Whoever turned the sound off does not want it back tomorrow. */
+const QUIET = 'wanderbook-quiet'
+try { on = !localStorage.getItem(QUIET) } catch { /* then it starts with sound */ }
 /** Everything goes through here. A new one cuts off whatever the old one had planned. */
 function open(a: AudioContext) {
   bus = a.createGain()
@@ -27,6 +34,11 @@ function boot() {
   wet.gain.value = 0.18
   echo.connect(wet).connect(squash)
   open(ac)
+  ears = { a: ac, near: ac.createGain(), far: ac.createGain() }
+  ears.near.connect(squash)
+  ears.far.connect(echo)
+  // The shows stand still while nobody sees the page, so the sound does too.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) void ac!.suspend(); else sound.wake() })
   noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate)
   const d = noise.getChannelData(0)
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
@@ -39,7 +51,13 @@ export type Voice = 'bell' | 'wood' | 'glass' | 'brass' | 'organ'
 
 export const sound = {
   get on() { return on },
-  set on(v: boolean) { on = v },
+  set on(v: boolean) {
+    on = v
+    if (ears) for (const g of [ears.near, ears.far]) g.gain.setTargetAtTime(v ? 1 : 0, ears.a.currentTime, 0.1)
+    try { if (v) localStorage.removeItem(QUIET); else localStorage.setItem(QUIET, '1') } catch { /* it still counts for today */ }
+  },
+  /** For the background of a place. Nothing before the first tap, or while the sound is off. */
+  get ears(): Ears | null { return ready() && ears },
   /** Browsers stay silent until the first tap. */
   wake() { if (on) void boot()?.resume() },
   /** One note. `n` is a MIDI number: 60 is middle C. */

@@ -17,6 +17,7 @@ export default defineScene(place, {
   view: { yaw: -70, pitch: 38, distance: 28.5, target: [0.7, 1.3, -2], portrait: { yaw: -48, pitch: 46, distance: 40, target: [0.2, 4, -1.2] } },
   outside: {},
   sky: { day: ['#66add6', '#edf3ee'] },
+  air: ['lapping', 'gulls', 'masts', 'wind'],
   build(world) {
     const { kit, root, every } = world
     kit.island(root, { r: R, squeeze: SQUEEZE, top: kit.water('#27708f', '#7ccad4'), soil: '#2c6d92', rock: '#75706f' })

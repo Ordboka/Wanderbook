@@ -26,6 +26,7 @@ const close = (focus: number) => (focus * 29) / WIDE
 export default defineScene(place, {
   north: NORTH,
   view: { yaw: 14, pitch: 34, distance: WIDE, target: [4.4, 0, 3.4], portrait: { yaw: 14, pitch: 42, distance: 75, target: [4.4, 1.6, 3] } },
+  air: ['town', 'tram', 'birds'],
   build(world) {
     const { kit, root, sound, sparks, secret, act, every } = world
     const R = 16, granite = '#d9d3c7', pale = '#e9e4d9', bronze = '#6b7f6a', gravel = '#e8dcc0', street = '#c4c0ba'

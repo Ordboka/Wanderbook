@@ -17,6 +17,7 @@ export default defineScene(place, {
   north: NORTH,
   view: { yaw: 12, pitch: 37, distance: 48, target: [0, 0.6, 0.6], portrait: { yaw: 14, pitch: 52, distance: 44, target: [0, 0.6, -3] } },
   outside: { next: { midtbyen: [290, 5], bakklandet: [5, 60] } },
+  air: ['birds', 'town', 'leaves'],
   build({ kit, root, sound, sparks, secret, act, every }) {
     const R = 17, HALF = Math.PI / 2
     const wall = '#c3beb3', dark = '#a59f94', slate = '#4c5a66', copper = '#7db39c', red = '#b8382f'

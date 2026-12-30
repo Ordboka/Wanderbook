@@ -23,6 +23,7 @@ export default defineScene(place, {
   view: { yaw: 14, pitch: 46, distance: 37, target: [0.8, 0, 1.2], portrait: { yaw: 8, pitch: 52, distance: 53, target: [0.4, 0, -0.4] } },
   // An afternoon in the last week of August.
   sky: { day: ['#78b2de', '#ffe3bd'] },
+  air: ['lapping', 'gulls', 'birds', 'masts'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), sea = (x: number, z: number) => land.height(x, z) < -0.02 && land.inside(x, z)
     kit.island(root, { r: land.rim, top: kit.water('#2a7aa6', '#8ccfdd'), soil: '#2c6d92', rock: '#69707c' })

@@ -14,6 +14,7 @@ export default defineScene(place, {
   // From the south-west: rock and sea on the left, the lake at the back, and the plain in the middle.
   view: { yaw: 9, pitch: 49, distance: 46, target: [-3.8, 0, -1.3], portrait: { yaw: 0, pitch: 52, distance: 55, target: [-0.6, 0, 0] } },
   sky: { day: ['#62b1e2', '#ffeedd'] },
+  air: ['waves', 'gulls', 'cranes', 'lark'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), { spot, floor } = land
     kit.island(root, { r: land.rim, top: kit.water('#2f86b0', '#7fccd8'), soil: '#2c6d92', rock: '#8a7470' })

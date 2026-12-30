@@ -21,6 +21,7 @@ export default defineScene(place, {
   view: { yaw: 8, pitch: 47, distance: 38, target: [0.9, 0, -0.9], portrait: { yaw: 0, pitch: 52, distance: 49, target: [1, 0, -1.4] } },
   // Nine in the evening in the last week of May, when the lilac comes out. It will not get properly dark.
   sky: { day: ['#a9b2e2', '#fff0d8'] },
+  air: ['leaves', 'birds', 'cuckoo', 'owl'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), sea = (x: number, z: number) => land.height(x, z) < -0.02 && land.inside(x, z)
     kit.island(root, { r: land.rim, top: kit.water('#3a86ae', '#a5d6de'), soil: '#8a6a50', rock: '#77706c' })

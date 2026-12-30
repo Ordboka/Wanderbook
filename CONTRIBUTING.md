@@ -80,6 +80,10 @@ locate(at.spot(0.3))                                                      // are
 
 If something is crowded, make the island bigger (`r` up to about 26) before you move things to the wrong place.
 
+### What you hear
+
+`air: ['lapping', 'gulls', 'masts']` next to `view` is the quiet background of the place: two to four of the sounds in `engine/air.ts`, which similar places share. It gets louder as people zoom in, steps back for a show and follows the sound button. Pick what somebody standing there would hear in the season of your scene: no birdsong in the snow, and a tram only where one runs. Birds that sing by day are silent at night, and `owl` and `crickets` only start after dark. If nothing fits, add a sound there; it can be used everywhere.
+
 ### Secrets
 
 ```ts

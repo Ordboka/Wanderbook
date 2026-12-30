@@ -15,6 +15,7 @@ export default defineScene(place, {
   view: { yaw: 8, pitch: 47, distance: 41, target: [0.4, 0, 0.4], portrait: { yaw: 0, pitch: 52, distance: 52, target: [0.4, 0, -0.6] } },
   // Half past eight in the evening, in the last week of July. The wheat is ripe and nobody wants to go in.
   sky: { day: ['#8fa6e0', '#ffcf9c'] },
+  air: ['leaves', 'birds', 'lark', 'lapping'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: '#b3b89f', soil: '#8a5a42', rock: '#77706c' })

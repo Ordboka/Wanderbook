@@ -13,6 +13,7 @@ export default defineScene(place, {
   // From the south-south-west, over the fjord: that is where the opera, The Mother and the bathers all look.
   view: { yaw: -27, pitch: 34, distance: 57, target: [-1.2, 0, -2.4], portrait: { yaw: -27, pitch: 45, distance: 61, target: [0.6, 1.2, -0.8] } },
   sky: { day: ['#8cc8ec', '#f1f6f5'] },
+  air: ['lapping', 'gulls', 'tram', 'town'],
   build({ kit, root, sound, sparks, secret, act, every, beyond }) {
     const R = 18, G = 0.3, OFF = 2.5, WIDE = R + Math.hypot(OFF, OFF), sea = kit.water('#2f86ab', '#97d6e0')
     const rim = (from: number, to: number, r = R, n = 24): P2[] => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(from, to, i / n) * Math.PI / 180; return [Math.cos(a) * r, Math.sin(a) * r] })

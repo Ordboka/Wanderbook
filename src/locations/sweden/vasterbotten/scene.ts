@@ -17,6 +17,7 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 47, distance: 45, target: [0.6, 0, 1.4], portrait: { yaw: 0, pitch: 53, distance: 58, target: [0.2, 0, 0.4] } },
   // Noon in midwinter: the sun only just looks over the edge, so half the sky is pink and the other half has already gone to bed.
   sky: { day: ['#4a5fc0', '#ffb4bd'], night: ['#060a26', '#23306a'] },
+  air: ['gale'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), { spot, floor } = land
     kit.island(root, { r: land.rim, top: kit.water('#2c4f96', '#7f9fe0'), soil: '#54629a', rock: '#6b6488' })

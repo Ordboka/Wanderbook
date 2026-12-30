@@ -27,6 +27,7 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 43, distance: 50, target: [0.5, 0, 0.6], portrait: { yaw: 68, pitch: 54, distance: 66, target: [-4, 0, -1.6] } },
   north: -AWAY,
   sky: { day: ['#6fa9d2', '#f3e3c2'] },
+  air: ['lark', 'birds', 'gulls', 'lapping'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
     kit.island(root, { ...RIM, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })

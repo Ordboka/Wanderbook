@@ -26,6 +26,7 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 43, distance: 59, target: [-3, 0, -1.2], portrait: { yaw: 0, pitch: 54, distance: 74, target: [-1.5, 0, 0] } },
   north: 360 - AWAY,
   sky: { day: ['#6fa8d8', '#ffe9cf'] },
+  air: ['waves', 'gulls', 'wind'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     kit.island(root, { ...RIM, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     const SITES = [TOWER, HEAD, FELL, FARM], land = ground(SITES, VILLAGES, DOORS), { at, height, rail, homes, taken, free } = land, { own: mine } = readBorder(border, land, 0.42), { lines } = readBorder(border, land)

@@ -13,6 +13,7 @@ export default defineScene(place, {
   view: { yaw: 8, pitch: 47, distance: 40, target: [1.3, 0, 1.6], portrait: { yaw: 0, pitch: 52, distance: 55, target: [0.6, 0, -0.4] } },
   // It is Midsummer, and the sun has no plans to go down.
   sky: { day: ['#7fb2dc', '#fbe9c4'] },
+  air: ['leaves', 'birds', 'cuckoo', 'diver'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: '#aeb5a2', soil: '#8a5a42', rock: '#77706c' })

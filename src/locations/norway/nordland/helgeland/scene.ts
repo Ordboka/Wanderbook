@@ -20,6 +20,7 @@ export default defineScene(place, {
   outside: {},
   north: 360 - AWAY,
   sky: { day: ['#4f9fd4', '#f6ecd6'], night: ['#0b1233', '#4a4c80'] },
+  air: ['waves', 'gulls', 'warbler'],
   build(world) {
     const { kit, root, sound, sparks, every, night } = world
     const sea = kit.water('#1c6a96', '#62bccd')

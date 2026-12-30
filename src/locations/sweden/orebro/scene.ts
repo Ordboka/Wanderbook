@@ -16,6 +16,7 @@ export default defineScene(place, {
   view: { yaw: -6, pitch: 46, distance: 46, target: [-0.6, 0, 2.2], portrait: { yaw: 0, pitch: 52, distance: 52, target: [0, 0, 0] } },
   // The last week of April. Swedes have a word for this weather, and it is “April weather”.
   sky: { day: ['#6f93bd', '#f3efd6'] },
+  air: ['birds', 'rain', 'leaves', 'lark'],
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { ...ISLE, top: '#aeb5a2', soil: '#8a6248', rock: '#77706c' })

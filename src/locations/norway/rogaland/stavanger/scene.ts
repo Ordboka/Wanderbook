@@ -27,6 +27,7 @@ export default defineScene(place, {
   view: { yaw: -20, pitch: 37, distance: DIST, target: [-3.4, 0.2, -0.4], portrait: { yaw: -20, pitch: 46, distance: 56, target: [-4, 0.4, 0.4] } },
   outside: {},
   sky: { day: ['#6fa8cf', '#f4e9d2'], night: ['#0a1030', '#2b3f66'] },
+  air: ['lapping', 'gulls', 'horn', 'town'],
   build(world) {
     const { kit, root, sound, sparks, secret, act, every } = world, G = 0.3, F = 38 / DIST
     const at = (o: T.Object3D, x: number, y: number, z: number) => { o.updateWorldMatrix(true, false); return o.localToWorld(new T.Vector3(x, y, z)) }

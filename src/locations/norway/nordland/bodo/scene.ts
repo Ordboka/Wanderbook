@@ -19,6 +19,7 @@ export default defineScene(place, {
   view: { yaw: YAW, pitch: 38, distance: 52, target: [-1.1, 0, -0.4], portrait: { yaw: YAW, pitch: 50, distance: 55, target: [0.6, 0, 5] } },
   outside: {},
   sky: { day: ['#4b9dd3', '#f3f0e2'], night: ['#0a1130', '#3a4c7c'] },
+  air: ['waves', 'gulls', 'town', 'wind'],
   build({ kit, root: stage, sound, sparks, secret, act, every, night }) {
     const G = 0.5, root = kit.group(stage, DX, 0, DZ)
     const grass = '#93b562', rock = '#8a8c90', foam = ['#ffffff', '#d4f5f2', '#8fdbe0']

@@ -13,6 +13,7 @@ type P2 = [x: number, z: number]
 
 export default defineScene(place, {
   view: { yaw: 10, pitch: 37, distance: 57, target: [-0.6, 1, -0.6], portrait: { yaw: 10, pitch: 44, distance: 54, target: [-0.6, 2.2, -0.8] } },
+  air: ['birds', 'town', 'church', 'tram'],
   build({ kit, root, sound, sparks, secret, act, every, night, beyond }) {
     const R = 17.6
     // Streets and places from the real map. The hill, the church and the pond are bigger than life, so the streets step aside for them.

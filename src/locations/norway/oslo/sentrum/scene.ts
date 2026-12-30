@@ -23,6 +23,7 @@ export default defineScene(place, {
   view: { yaw: -26, pitch: 38, distance: D, target: [-0.4, 0, 1.6], portrait: { yaw: -62, pitch: 46, distance: 57, target: [-0.6, 5.6, 1.4] } },
   north: TILT,
   sky: { day: ['#8fb4d6', '#f3e6dc'] },
+  air: ['town', 'tram', 'church'],
   build({ kit, root, sound, sparks, secret, act, every, beyond }) {
     const snow = '#f1f5f8', slate = '#59646e', brick = '#e0b260', stone = '#f0dfba', road = '#c3bcb4'
     kit.island(root, { r: 20, top: snow, squeeze: 1.19, z: 2 }); kit.land.reach = 23.8

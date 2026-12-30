@@ -9,6 +9,7 @@ import place from './location'
 
 export default defineScene(place, {
   view: { yaw: -3, pitch: 36, distance: 56, target: [-0.4, 0.4, 0.5], portrait: { yaw: -6, pitch: 44, distance: 54, target: [-0.6, 1.6, -2] } },
+  air: ['waterfall', 'birds', 'town', 'tram'],
   build({ kit, root, sound, sparks, secret, act, every, night, beyond }) {
     // The real river: over the Bjølsen falls in the north-east, a bend around Lilleborg, west along Myraløkka, then
     // south past Hjula, under Beierbrua and over the last big fall. Around that bridge everything is drawn larger.
