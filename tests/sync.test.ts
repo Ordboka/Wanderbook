@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { joined, KEEP, today } from '@/core/progress'
 import { blank, merge, read, Sync, type Doc, type Remote } from '@/core/sync'
 
 const doc = (part: Partial<Doc> = {}): Doc => ({ ...blank(), ...part })
@@ -21,13 +22,14 @@ function device() {
     has: doc() as Omit<Doc, 'round'>,
     sync: null as unknown as Sync,
     find: (key: string, day = 1) => void (d.has.found[key] = day),
-    again: () => { d.sync.again(); d.has = doc() },
+    again: () => { d.sync.again(); d.has = { ...doc(), before: joined(d.has.before, { found: d.has.found, parties: d.has.parties, stickers: d.has.stickers, day: today() }) } },
     reload: () => { d.sync = start() },
     save: (remote: Remote, user = 'me') => { vi.stubGlobal('localStorage', storage); return d.sync.run(user, remote) },
   }
   d.reload()
   return d
 }
+const old = (d: { before?: { found: Record<string, number> } }) => Object.keys(d.before?.found ?? {}).sort()
 const names = (d: { found: Record<string, number> }) => Object.keys(d.found).sort()
 
 describe('two devices and one account', () => {
@@ -121,6 +123,75 @@ describe('two devices and one account', () => {
     await phone.save(home.remote)
     expect(names(home.data)).toEqual(['norway#troll'])
     expect(home.data.bookmarks).toEqual(['norway'])
+  })
+})
+
+describe('an emptied book', () => {
+  it('can be brought back on the other device, with what only the account knew', async () => {
+    const phone = device(), computer = device(), home = account()
+    phone.find('norway#troll', 3); phone.has.stickers = ['norway/oslo']
+    await phone.save(home.remote); await computer.save(home.remote)
+    computer.find('norway#fish', 4)
+    await computer.save(home.remote)
+    phone.again()
+    await phone.save(home.remote); await computer.save(home.remote)
+    for (const d of [phone.has, computer.has, home.data]) { expect(names(d)).toEqual([]); expect(old(d)).toEqual(['norway#fish', 'norway#troll']); expect(d.before!.stickers).toEqual(['norway/oslo']) }
+    computer.has.found = { ...computer.has.before!.found }
+    computer.has.before = undefined
+    await computer.save(home.remote); await phone.save(home.remote)
+    for (const d of [phone.has, computer.has, home.data]) { expect(d.found).toEqual({ 'norway#troll': 3, 'norway#fish': 4 }); expect(d.before).toBeUndefined() }
+  })
+  it('is still there after starting again twice', async () => {
+    const phone = device(), home = account()
+    phone.find('norway#troll'); await phone.save(home.remote)
+    phone.again(); await phone.save(home.remote)
+    phone.find('norway#fish'); phone.again(); await phone.save(home.remote)
+    expect(old(home.data)).toEqual(['norway#fish', 'norway#troll'])
+  })
+  it('is forgotten in the end', () => {
+    const kept = (day: number) => read({ before: { found: { 'norway#a': 1 }, parties: [], stickers: [], day } }).before
+    expect(kept(today())).toBeDefined()
+    expect(kept(today() - KEEP)).toBeUndefined()
+    for (const x of [7, [], { day: 'x' }, { day: today() }]) expect(read({ before: x })).toEqual(blank())
+  })
+  it('never costs a find, whatever two devices do', () => {
+    let seed = 7
+    const chance = (n: number) => (seed = (seed * 48271) % 2147483647) % n
+    const some = () => Object.fromEntries(Array.from({ length: chance(7) }, () => [`norway#${'abcdefghij'[chance(10)]}`, chance(50)]))
+    const any = (): Doc => doc({ found: some(), round: chance(3), ...(chance(2) ? { before: { found: some(), parties: [], stickers: [], day: today() - chance(9) } } : {}) })
+    for (let i = 0; i < 3000; i++) {
+      const base = chance(3) ? any() : null, a = any(), b = any(), all = merge(base, a, b)
+      expect([...new Set([...names(all), ...old(all)])].sort()).toEqual([...new Set([a, b].flatMap((d) => [...names(d), ...old(d)]))].sort())
+      expect(old(all).filter((key) => key in all.found)).toEqual([])
+      expect(merge(all, all, all)).toEqual(all)
+    }
+  })
+})
+
+describe('somebody else at the same computer', () => {
+  it('does not get the finds of the last one, who gets them back', async () => {
+    const pc = device(), hers = account(), his = account()
+    pc.find('norway#troll'); await pc.save(hers.remote, 'her')
+    pc.find('norway#fish') // never reached her account
+    expect(pc.sync.setAside()).toBe(true)
+    pc.has = doc(); pc.sync.forget()
+    pc.sync.takeUp('him'); await pc.save(his.remote, 'him'); pc.sync.safe('him')
+    expect(names(his.data)).toEqual([])
+    pc.has = doc(); pc.sync.forget(); pc.reload() // he logs out
+    pc.sync.takeUp('her')
+    pc.reload(); pc.sync.takeUp('her') // also when the page was closed before it was saved
+    await pc.save(hers.remote, 'her'); pc.sync.safe('her')
+    expect(names(hers.data)).toEqual(['norway#fish', 'norway#troll'])
+    pc.has = doc(); pc.sync.takeUp('her')
+    expect(names(pc.has)).toEqual([])
+  })
+  it('only leaves an empty browser when the account has everything', async () => {
+    const pc = device(), home = account()
+    expect(await pc.sync.holds(home.remote)).toBe(false)
+    pc.find('norway#troll'); await pc.save(home.remote)
+    expect(await pc.sync.holds(home.remote)).toBe(true)
+    pc.find('norway#fish')
+    expect(await pc.sync.holds(home.remote)).toBe(false)
   })
 })
 

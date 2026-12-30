@@ -1,5 +1,6 @@
 import type { Account } from '@/core/account'
 import { h } from './dom'
+import { sure } from './sure'
 
 const states = { saved: 'Saved', saving: 'Saving…', waiting: 'Not saved yet: no connection' }
 
@@ -15,8 +16,8 @@ export function accountBox(account: Account, again: () => HTMLElement | false, f
     el.replaceChildren(
       h('div.who', {}, h('p', {}, user ? h('b', {}, user.email ?? 'Logged in') : 'Take this book along to your other devices.'), line),
       h('p.ways', {}, ...(user ? [
-        ask('Log out', () => { if (confirm('Log out? Your finds are kept in your account. This browser goes back to an empty Wanderbook.')) void account.logout() }),
-        ask('Delete account', () => { if (confirm('Delete your account and everything saved in it? This cannot be undone. The finds in this browser stay.')) void account.remove() }),
+        ask('Log out', async () => { if (await sure({ title: 'Log out?', text: 'Your finds stay in your account. This browser goes back to an empty Wanderbook until you log in again.', go: 'Log out', stay: 'Stay logged in' })) void account.logout() }),
+        ask('Delete account', async () => { if (await sure({ title: 'Delete your account?', text: 'Everything saved in it is gone for good, and your other devices are no longer kept up to date. The finds in this browser stay.', go: 'Delete my account', stay: 'Keep it', word: 'delete' })) void account.remove() }),
       ] : [ask('Log in with Google', () => void account.login())]), again(), privacy()))
     return el
   }
