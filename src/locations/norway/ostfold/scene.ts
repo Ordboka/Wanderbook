@@ -8,6 +8,7 @@ import place from './location'
 import { fade } from '@/engine/border'
 import * as vehicles from '@/locations/norway/vehicles'
 import { stories, type Shared } from './stories'
+import { draw as pave, mouth, plan, surface } from './ways'
 
 // True to the map: north is -z, about 1.1 units per kilometre, with the outskirts pulled in. The Glomma comes down from the
 // north, over the falls at Sarpsborg, and bends south-west to the sea at Fredrikstad. The Old Town lies on its east bank,
@@ -84,7 +85,8 @@ export default defineScene(place, {
     // ---------- the land ----------
     for (const o of LANDS) { kit.area(root, pink2, wider(o, 0.26), { h: 0.13, rim: R - 0.01 }); kit.area(root, o === SWEDEN ? '#b7c0a2' : turf, o, { h: G, rim: R }) } // Sweden is paler: the neighbours are, on every county map
     kit.area(root, pale, [...NORTH, ...EAST_LINE.slice(1), [17.8, 21], ...arc(145, -27), [-13.4, -23.4]], { y: G, h: 0.012, rim: R - 0.02 })
-    const slopes = root.children.length, green = ['#86b364', '#6f9f58', '#7ca45f'], hills = [
+    const slopes = root.children.length, green = ['#86b364', '#6f9f58', '#7ca45f']
+    void [
       kit.hill(root, -16.6, -17.1, 1.25, 0.45, { rim: R - 0.05, colors: green, seed: 2 }), // Jeløya
       kit.hill(root, -10.6, -7.2, 2.6, 0.7, { rim: R - 0.05, colors: green, seed: 3 }),
       kit.hill(root, -1.8, -14.8, 3.4, 0.9, { rim: R - 0.05, colors: green, seed: 4 }),
@@ -102,10 +104,8 @@ export default defineScene(place, {
       kit.hill(root, 9, 20.4, 3, 0.8, { rim: R - 0.05, colors: ['#b0ba9b', '#a5b08f', '#abb596'], seed: 8 }),
       kit.hill(root, 0.3, 14.6, 1.4, 0.4, { rim: R - 0.05, colors: ['#86b364', '#b9a48f'], seed: 8 }),
       kit.hill(root, -8.6, 12, 1.1, 0.35, { rim: R - 0.05, colors: ['#86b364', '#b9a48f'], seed: 4 }),
-    ], up = (x: number, z: number) => G + Math.max(shelf(x, z), Math.max(...hills.map((h) => h(x, z))) - 0.02)
+    ].length
     for (const hill of root.children.slice(slopes)) if (hill instanceof T.Mesh) fade(hill, own, pale)
-    locate((lat, lon) => { const [x, z] = find(lat, lon); return new T.Vector3(x, up(x, z), z) })
-    beyond({ own, height: (x, z) => (LANDS.some((o) => inside(o, x, z)) || (x > 17.5 && z > 17.5) ? up(x, z) : -1) })
     { // the shelf: one skin over the flat land, with a wall where the island ends
       const pos: number[] = [], col: number[] = [], c = new T.Color(), n = 0.42
       const tri = (q: number[][], tone: string, k: number) => { c.set(tone).multiplyScalar(k); for (const v of q) { pos.push(...v); col.push(c.r, c.g, c.b) } }
@@ -120,66 +120,49 @@ export default defineScene(place, {
       for (let i = 0; i < 90; i++) { const [a, b] = [i, i + 1].map((k) => { const w = (k / 90) * (Math.PI / 2), x = Math.sin(w) * R, z = -Math.cos(w) * R; return [x, z, G - 0.03 + shelf(x, z) * 1.02] }); tri([[a[0], 0, a[1]], [b[0], 0, b[1]], [a[0], a[2], a[1]]], '#8a6248', 1); tri([[b[0], 0, b[1]], [b[0], b[2], b[1]], [a[0], a[2], a[1]]], '#8a6248', 1) }
       const m = kit.mesh(root, kit.colored(pos, col), '#ffffff'); m.name = 'shelf'
     }
-    /** A ribbon that follows the ground, or `lift`. Returns the line, for whoever drives on it. */
-    const drape = (c: Paint, pts: P2[], width: number, over = 0.05, lift: (x: number, z: number) => number = up) => {
-      const flat = new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.ceil(flat.getLength() / 0.22), pos: number[] = [], nor: number[] = [], ix: number[] = [], line: T.Vector3[] = []
-      for (let i = 0; i <= n; i++) {
-        const v = flat.getPointAt(i / n), d = flat.getTangentAt(i / n), l: P2 = [v.x + (d.z * width) / 2, v.z - (d.x * width) / 2], r: P2 = [v.x - (d.z * width) / 2, v.z + (d.x * width) / 2]
-        const y = Math.max(lift(...l), lift(...r), lift(v.x, v.z)) + over
-        pos.push(l[0], y, l[1], r[0], y, r[1]); nor.push(0, 1, 0, 0, 1, 0); line.push(new T.Vector3(v.x, y, v.z))
-        if (i < n) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2) }
-      }
-      const g = new T.BufferGeometry()
-      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(ix)
-      kit.mesh(root, g, c)
-      return new T.CatmullRomCurve3(line)
-    }
-
+    /** The ground as people see it, 0 at sea. */
+    const crust = surface(root.children.slice(1).filter((o): o is T.Mesh => o instanceof T.Mesh)), up = (x: number, z: number) => Math.max(G, crust(x, z))
+    locate((lat, lon) => { const [x, z] = find(lat, lon); return new T.Vector3(x, up(x, z), z) })
+    beyond({ own, height: (x, z) => (LANDS.some((o) => inside(o, x, z)) || (x > 17.5 && z > 17.5) ? up(x, z) : -1) })
     // ---------- water on land ----------
     const river = kit.water('#2a7fa8', '#86cfdf'), calm = kit.water('#2f86ad', '#9bdcea')
-    const upper: P2[] = [[5.75, -8.72], [5.6, -10.6], [6.4, -13.5], [6.6, -17], [7.8, -21], [8.5, -24.5], [9.3, -27.8]]
-    drape('#b7a88c', upper, 1.75, 0.03, (x, z) => Math.max(up(x, z), G + SHELF)); drape(river, upper, 1.4, 0.05, (x, z) => Math.max(up(x, z), G + SHELF))
     kit.area(root, calm, [[-10.2, -16.6], [-8.4, -17.6], [-6.8, -16.6], [-7.2, -15.2], [-8.6, -13.8], [-10.2, -14.2], [-9.4, -15.4]], { y: G - 0.02, h: 0.05 }) // Vansjø
-    kit.path(root, calm, [[-10, -16.2], [-11.4, -16.9], [-13.6, -17.2]], 0.42, { y: G + 0.035 }) // Mosseelva
-    const tista: P2[] = [[24.2, 7.4], [22.4, 7.2], [20.2, 7.2], [18.2, 7.7], [16.6, 8.2], [15.6, 8.5], [15.25, 8.85], [15.22, 9.2]]
-    kit.path(root, river, tista, 0.72, { y: G + 0.035 })
-
     // The Halden Canal: a string of long lakes in the forest along the border, and the stream that brings their water down to Halden.
     const lakeLow: P2[] = [[16.5, -10.7], [17.3, -10.7], [18, -9.7], [18.5, -8.6], [18.2, -7.6], [18.7, -6.9], [18.1, -6.5], [17.2, -7], [16.8, -8], [16.1, -8.8], [16.1, -9.8]], lakeHigh: P2[] = [[16.5, -13.4], [17.3, -13.4], [17.9, -14.5], [17.5, -15.6], [17.8, -16.6], [17.1, -18], [16.3, -17.8], [16.4, -16.4], [15.8, -15.4], [16.1, -14.2]]
     kit.area(root, '#b7a88c', wider(lakeLow, 0.13), { y: G + SHELF - 0.1, h: 0.105 }); kit.area(root, calm, lakeLow, { y: G + SHELF - 0.1, h: 0.13 })
     kit.area(root, '#b7a88c', wider(lakeHigh, 0.13), { y: G + SHELF + LOCK.up - 0.1, h: 0.105 }); kit.area(root, calm, lakeHigh, { y: G + SHELF + LOCK.up - 0.1, h: 0.13 })
-    const outlet: P2[] = [[18.72, -6.8], [20.2, -6.2], [22.4, -4.6], [23.9, -2.4], [24.2, -0.6]]; drape(river, outlet, 0.3, 0.045)
-    kit.area(root, calm, [[23.7, -0.9], [24.7, -0.9], [25, 0.4], [24.6, 1.5], [23.9, 1.2], [23.6, 0.2]], { y: G - 0.02, h: 0.05 }); drape(river, [[24.6, 1.2], [25.1, 3], [25, 5], [24.6, 6.6], [24, 7.4]], 0.34, 0.045)
-    for (const line of BORDER) { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.round(c.getLength() / 0.6), v = (k: number): P3 => { const p = c.getPointAt(k), dry = LANDS.some((o) => inside(o, p.x, p.z)); return [p.x, (dry ? up(p.x, p.z) : 0) + 0.06, p.z] }; for (let i = 0; i < n; i++) if (Math.hypot(v(i / n)[0], v(i / n)[2]) < R - 0.6) kit.rod(root, '#fff3d6', v(i / n), v((i + 0.55) / n), 0.035) }
+    kit.area(root, calm, [[23.7, -0.9], [24.7, -0.9], [25, 0.4], [24.6, 1.5], [23.9, 1.2], [23.6, 0.2]], { y: G - 0.02, h: 0.07 })
 
     // ---------- roads ----------
-    const asphalt = '#6d6a70', bridges: [x: number, from: number, to: number][] = [[10.6, 9.5, 14.9], [13.2, 9.6, 14.8]], DECK = 1.5
-    const roadY = (x: number, z: number) => { const b = bridges.find(([a, f, t]) => Math.abs(a - x) < 0.6 && z > f && z < t); return b ? DECK : up(x, z) }
-    const MOTORWAY: P2[] = [[-10.9, -27.2], [-10.9, -23.2], [-10.8, -19], [-10.75, -16], [-10.65, -14.4], [-9.4, -12.2], [-5.6, -11], [-1.8, -10.2], [-0.2, -8.6], [0.9, -6.4], [2.4, -3.4], [5.2, -1], [8.6, 0.7], [10.4, 3], [10.8, 6], [10.6, 9], [10.6, 12], [10.6, 15], [10.9, 18.5], [11.6, 23.2], [12.4, 26.5]] // between the Convention House in Moss and the lake
-    const E6 = drape(asphalt, MOTORWAY, 0.52, 0.06, roadY)
-    drape('#f3ead2', MOTORWAY, 0.03, 0.075, roadY)
-    kit.box(root, '#b9b2a6', 0.62, 0.12, 2.9, 0.75, G - 0.09, -6.7).rotation.y = 0.45; for (const z of [-7.1, -6.3]) kit.box(root, '#a39d95', 0.3, 0.32, 0.2, 0.75 - (z + 6.7) * -0.45, -0.05, z)
-    const OLDROAD = drape(asphalt, [[10.9, 5.4], [12.2, 7.9], [13.2, 9.6], [13.2, 12.2], [13.2, 14.8], [12.8, 17], [11.2, 18.6]], 0.36, 0.055, roadY)
-    drape(asphalt, [[10.6, 3.9], [12, 4], [13.8, 4.15], [15.4, 4.75], [16.4, 5.6], [16.9, 6.6]], 0.32) // to Halden
-    const R110 = drape(asphalt, [[-3.2, -1.95], [-1.4, -0.7], [-0.6, 0.5], [2.4, 1.4], [4.4, -0.4], [5.4, -0.85]], 0.34) // Fredrikstad to the E6
-    drape(asphalt, [[-10, -13], [-11.2, -9.8], [-9, -6.2], [-8.2, -4.4], [-6.75, -4.25]], 0.34) // and from the city to Moss
-    drape(asphalt, [[-8.6, -3.2], [-9.3, -0.6], [-9.2, 0.8]], 0.3)
-    drape(asphalt, [[-1.6, -10.3], [0.8, -11.3], [2.8, -11.2], [4.9, -9.5], [5.75, -9.25], [6.8, -9.4], [8.6, -7.2], [9.4, -3], [9, 0.5]], 0.32, 0.075) // through Sarpsborg and over the falls
-    const HVALER: P2[] = [[-9.1, 2.6], [-8.4, 4], [-8, 6.2], [-7.7, 8.2], [-8.2, 10.4], [-7.7, 11.8], [-6.2, 12], [-5.7, 12.6], [-5, 14.6], [-4.6, 15.4]]
-    drape(asphalt, HVALER, 0.24, 0.055, (x, z) => LANDS.some((o) => inside(o, x, z)) ? up(x, z) : G)
-    for (const [x, z, w, turn] of [[-9.2, 1.5, 1.7, 1.45], [-7.95, 9.3, 1.9, -1.79], [-6.75, 11.95, 0.9, 0], [-5.19, 13.95, 1.1, -1.25]]) kit.box(root, '#d8d2c6', w, 0.08, 0.34, x, G - 0.05, z).rotation.y = turn
+    const DECK = 1.5, BRIDGE = -0.72, canalBridge = G + SHELF + LOCK.up + 0.44
+    const roads = plan({
+      glomma: { half: 0.7, river: true, least: G + SHELF + 0.05, line: [[9.3, -27.8], [8.5, -24.5], [7.8, -21], [6.6, -17], [6.4, -13.5], [5.6, -10.6], [5.75, -8.72]] },
+      mosse: { half: 0.21, river: true, line: [[-10, -16.2], [-11.4, -16.9], [-13.26, -17.15]] },
+      outlet: { half: 0.15, river: true, line: [[18.6, -6.9], [18.95, -6.73], [20.2, -6.2], [22.4, -4.6], [23.9, -2.4], [24.2, -0.6]] },
+      tista: { half: [0.17, 0.36], river: true, line: [[24.5, 1.1], [25, 3], [24.95, 5], [24.4, 6.5], [23.3, 7.2], [22, 7.2], [20.2, 7.2], [18.2, 7.7], [16.6, 8.2], [15.8, 8.5], [15.35, 8.95]] },
+      e6: { half: 0.26, marked: true, bare: true, deck: (x, z) => (Math.abs(x - 10.6) < 0.6 && z > 9.5 && z < 14.9 ? DECK + 0.055 : undefined), line: [[-10.9, -27.2], [-10.9, -23.2], [-10.8, -19], [-10.75, -16], [-10.65, -14.4], [-9.4, -12.2], [-5.6, -11], [-1.8, -10.2], [-0.5, -8.6], [0.7, -6.5], [2.4, -3.4], [5.2, -1], [8.6, 0.7], [10.4, 3], [10.8, 6], [10.6, 9], [10.6, 12], [10.6, 15], [10.9, 18.5], [11.6, 23.2], [12.4, 26.5]] }, // between the Convention House in Moss and the lake
+      // From Moss to Fredrikstad, over the high bridge, and back to the E6.
+      r110: { half: 0.17, bare: true, deck: (x, z) => (Math.abs((x + 5) * Math.cos(BRIDGE) - (z + 3.1) * Math.sin(BRIDGE)) < 1.3 && Math.abs(z + 3.1) < 1.2 ? 1.145 : undefined), line: [[-10, -13], [-11.1, -9.9], [-10.3, -7.9], [-9, -6.3], [-8.1, -5.55], [-7, -4.75], [-6, -3.98], [-5, -3.1], [-4, -2.22], [-3.1, -1.45], [-2.05, -1.0], [-1.0, -0.38], [-0.4, 0.6], [0.9, 1.25], [2.4, 1.3], [3.6, 0.5], [4.4, -0.4], [5.4, -0.85]] },
+      // The main street of Fredrikstad, and from island to island out to Hvaler, where it dives under the sea.
+      coast: { half: 0.13, line: [[-8.1, -5.55], [-7.45, -4.6], [-6.85, -3.7], [-6.88, -2.95], [-8.26, -1.66], [-9.68, -0.26], [-9.85, 0.5], [-9.5, 1.2], [-9.15, 2.1], [-8.85, 3], [-8.4, 4], [-8, 6.2], [-7.7, 8.2], [-8.1, 10.2], [-7.7, 11.6], [-6.3, 12], [-5.7, 12.6], [-5, 14.6], [-4.55, 15.5]] },
+      kirk: { half: 0.12, line: [[-1.2, 15.85], [-0.4, 16.7], [0.9, 16.5], [1.75, 15.9]] },
+      jeloy: { half: 0.11, line: [[-15.7, -16.8], [-14.6, -16.5], [-13.6, -16.45], [-12.4, -16.42], [-11.4, -16.1], [-10.75, -15.5]] },
+      sarp: { half: 0.16, line: [[-1.6, -10.3], [0.6, -11.3], [2.6, -11.35], [4.4, -11.3], [6.1, -11.35], [7.5, -11.1], [8.6, -9.9], [9.2, -8.2], [9.4, -6], [9.4, -3], [9, 0.5]] }, // through Sarpsborg, and over the river above the falls
+      halden: { half: 0.15, line: [[10.7, 3.9], [12, 4], [13.8, 4.15], [15.2, 4.6], [16.3, 5.3], [17, 6.3], [17.35, 7.3], [17.55, 8.1], [18.1, 8.42], [19.4, 8.2], [21, 8.5], [22.6, 9.1], [24.6, 9.6], [27.5, 9.9]] },
+      old: { half: 0.17, bare: true, deck: (x, z) => (Math.abs(x - 13.2) < 0.4 && z > 9.7 && z < 14.8 ? DECK + 0.055 : undefined), gap: (x, z) => Math.abs(x - 13.2) < 0.5 && z > 11.02 && z < 14.83, line: [[14.3, 4.25], [14.65, 5.2], [14.65, 6.6], [14.2, 8], [13.45, 9], [13.2, 10], [13.2, 12.2], [13.2, 14.8], [12.8, 17], [11.1, 18.8]] },
+      // The road through the farming country in the north, from the bridge at Askim to Mysen, Ørje and Sweden. Canoes go under it.
+      e18: { half: 0.17, deck: (x, z) => (x > 16.2 && x < 17.6 && z < -13 && z > -14.5 ? canalBridge : undefined), line: [[3.6, -29], [5.2, -26.4], [7.3, -23.6], [9.6, -20.6], [12, -17.6], [13.7, -15.4], [15.1, -14.2], [16.4, -13.75], [17.5, -13.75], [18.7, -13.5], [20.6, -12.7], [22.6, -12.4], [25.9, -13.4]] },
+    }, crust)
+    pave(kit, root, roads, crust, river, (x, z) => !own(x, z)); for (const w of ['mosse', 'tista']) mouth(kit, root, roads.way(w), river)
+    for (const line of BORDER) { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.round(c.getLength() / 0.6), v = (k: number): P3 => { const p = c.getPointAt(k), dry = LANDS.some((o) => inside(o, p.x, p.z)); return [p.x, (dry ? up(p.x, p.z) : 0) + 0.06, p.z] }; for (let i = 0; i < n; i++) if (Math.hypot(v(i / n)[0], v(i / n)[2]) < R - 0.6 && [0, 0.25, 0.55].every((k) => { const [x, , z] = v((i + k) / n); return roads.free(x, z) > 0.08 })) kit.rod(root, '#fff3d6', v(i / n), v((i + 0.55) / n), 0.035) }
     // The road dives under the sea to the last island. A tunnel mouth on each side.
-    for (const [x, z, turn] of [[-4.45, 15.75, 3.4], [-1.35, 15.6, 0.75]]) { const g = kit.group(root, x, G, z); g.rotation.y = turn; kit.ball(g, '#a89a86', 0.42, 0, 0, -0.12, 0.4, 0.36); kit.cut(g, '#d8d2c6', [[-0.26, 0], [-0.26, 0.16], [-0.15, 0.3], [0.15, 0.3], [0.26, 0.16], [0.26, 0]], 0.12, 0, 0, 0.2); kit.cut(g, '#26222c', [[-0.19, 0], [-0.19, 0.14], [-0.1, 0.23], [0.1, 0.23], [0.19, 0.14], [0.19, 0]], 0.12, 0, 0, 0.21) }
-    drape(asphalt, [[-1.2, 15.9], [-0.4, 16.7], [0.9, 16.4], [1.7, 15.8]], 0.24)
-
-    // The road through the farming country in the north, from the bridge at Askim to Mysen, Ørje and Sweden.
-    const E18 = drape(asphalt, [[3.6, -29], [5.2, -26.4], [7.3, -23.6], [9.6, -20.6], [12, -17.6], [14, -14.6], [15.2, -12.2], [16.9, -10.95], [18.6, -11.6], [20.6, -12.3], [22.6, -12.4], [25.9, -13.4]], 0.34, 0.075); kit.box(root, '#b9b2a6', 0.5, 0.1, 1.3, 16.95, G + SHELF - 0.02, -10.95).rotation.y = Math.PI / 2
+    for (const [x, z, turn] of [[-4.45, 15.75, 3.4], [-1.35, 15.6, 0.75]]) { const g = kit.group(root, x, G, z); g.rotation.y = turn; kit.ball(g, '#a89a86', 0.42, 0, 0, -0.12, 0.4, 0.36); kit.cut(g, '#d8d2c6', [[-0.26, 0], [-0.26, 0.16], [-0.15, 0.3], [0.15, 0.3], [0.26, 0.16], [0.26, 0]], 0.12, 0, 0, 0.2); kit.cut(g, '#26222c', [[-0.19, 0], [-0.19, 0.14], [-0.1, 0.23], [0.1, 0.23], [0.19, 0.14], [0.19, 0]], 0.12, 0, 0, 0.215) }
 
     // ---------- fields and farms ----------
     const wheat = '#e3c667', rape = '#eedb52', plough = '#b08b66', hay = '#b6cf74'
     const field = (c: string, x: number, z: number, w: number, d: number, turn = 0) => { const s = Math.sin(turn), k = Math.cos(turn); kit.area(root, c, ([[-w, -d], [w, -d], [w, d], [-w, d]] as P2[]).map(([a, b]) => [x + a * k + b * s, z - a * s + b * k]), { y: G - 0.02, h: 0.045, soft: false }) }
     for (const [c, x, z, w, d, t] of [[wheat, -9.6, -10, 1, 0.7, 0.5], [hay, -7.6, -9.4, 0.9, 0.7, 0.3], [wheat, -5.8, -9.4, 0.8, 0.6, 0.2], [plough, -5.2, -7.6, 1, 0.6, 0.6], [rape, -7.4, -7.5, 0.9, 0.6, 0.5], [wheat, -3.4, -8.6, 0.9, 0.7, 0.4],
-      [wheat, 0.4, -2.4, 1, 0.8, 0.5], [hay, 2.3, -0.8, 0.9, 0.7, 0.6], [plough, 4.6, -3.6, 0.9, 0.7, 0.4], [wheat, 6.6, -3.9, 0.9, 0.8, 0.4], [rape, 7.6, -1.9, 0.8, 0.6, 0.5], [hay, -1.6, 2.2, 0.8, 0.8, 0.1], [wheat, 3.6, 2.6, 0.5, 0.9, 0], [wheat, 11, 0.9, 0.7, 0.5, 0.7], [hay, 14.8, 3.4, 0.9, 0.6, 0.2], [plough, 17, 4.4, 0.8, 0.5, 0.1]] as [string, number, number, number, number, number][]) field(c, x, z, w, d, t)
+      [wheat, 0.4, -2.4, 1, 0.8, 0.5], [hay, 2.3, -0.8, 0.9, 0.7, 0.6], [plough, 4.6, -3.6, 0.9, 0.7, 0.4], [wheat, 6.6, -3.9, 0.9, 0.8, 0.4], [rape, 7.6, -1.9, 0.8, 0.6, 0.5], [hay, -1.6, 2.2, 0.8, 0.8, 0.1], [wheat, 3.6, 2.6, 0.5, 0.9, 0], [wheat, 11, 0.9, 0.7, 0.5, 0.7], [hay, 14.8, 3.4, 0.9, 0.6, 0.2]] as [string, number, number, number, number, number][]) field(c, x, z, w, d, t)
     // Mysen, Askim and Trøgstad: some of the best soil in the country.
     const acre = (c: string, x: number, z: number, w: number, d: number, turn: number) => { const g = kit.group(root, x, G + SHELF - 0.02, z); g.rotation.y = turn; kit.box(g, c, w, 0.05, d); for (let i = 0; i < Math.floor(w / 0.3); i++) kit.box(g, c === wheat ? '#cfb055' : c === plough ? '#9d794e' : '#9fc060', 0.07, 0.065, d * 0.95, -w / 2 + 0.2 + i * 0.3, 0, 0) }
     const acres = [[wheat, 10.2, -17.7, 1.6, 1.2, 0.8], [hay, 11.6, -20.2, 1.5, 1.1, 0.8], [plough, 9.2, -15.6, 1.5, 1.1, 0.5], [wheat, 11, -14.6, 1.6, 1.2, 0.7], [hay, 12.6, -13, 1.2, 1.1, 0.9], [wheat, 13.9, -17.9, 1.3, 1, 0.8]] as [string, number, number, number, number, number][]; for (const a of acres) acre(...a)
@@ -188,43 +171,53 @@ export default defineScene(place, {
     farms.forEach(([x, z], i) => farm(x, z, dice(i, 3) * 3))
 
     // ---------- homes and forest ----------
-    const busy: [number, number, number][] = [[-3.9, 1.8, 2.9], [-0.3, -3, 2], [6, 1.5, 1.8], [12.8, 6.5, 1.6], [18.9, 11.4, 2.7], [21.9, 5.2, 2.3], [2.6, -8.7, 1.9], [-12.4, -18.4, 1.4], [-12.7, -15.6, 1.4], [18.6, 15.6, 1.7], [-9, -2.2, 2.6], [3, -12.4, 2.4], [16.8, 7.4, 2.4], [13.2, 9, 1.3], [10.6, 9, 1.3], [13.2, 15, 1.3], [10.6, 15, 1.3], [7.6, -7.4, 1], [-8.6, -15.6, 2.2], [1.6, 16, 1], [-1.1, 3.6, 0.9], [7.7, 1.3, 0.6], [16.9, -12.1, 1.1], [16.8, -13.2, 1], [16.9, -9.6, 1.5], [17.9, -7.5, 1.3], [16.9, -14.6, 1.3], [17, -16.8, 1.3], [24.3, 0.2, 1.1], [21, -5.6, 0.5], [22.4, -4.6, 0.5], [23.6, -3, 0.5], ...acres.map(([, x, z]): [number, number, number] => [x, z, 1.05]), ...farms.map(([x, z]): [number, number, number] => [x, z, 1.2])]
-    const lines = [E6, OLDROAD, R110, E18].map((c) => c.getSpacedPoints(90)).flat(), wet = [...upper, [6.1, -12], [6.5, -15.4], [7.2, -19.2], [8.2, -23], ...tista, [23.3, 7.3], [21.3, 7.2], [19.2, 7.4], [17.4, 8], [15.8, 8.4]] as P2[]
+    const busy: [number, number, number][] = [[-3.9, 1.8, 2.9], [-0.3, -3, 2], [6, 1.5, 1.8], [12.8, 6.5, 1.6], [18.9, 11.4, 2.7], [21.9, 5.2, 2.3], [2.6, -8.7, 1.9], [-12.4, -18.4, 1.4], [-12.7, -15.6, 1.4], [18.6, 15.6, 1.7], [-9, -2.2, 2.6], [3, -12.4, 2.4], [16.8, 7.4, 2.4], [13.2, 9, 1.3], [10.6, 9, 1.3], [13.2, 15, 1.3], [10.6, 15, 1.3], [7.6, -7.4, 1], [-8.6, -15.6, 2.2], [1.6, 16, 1], [-1.1, 3.6, 0.9], [7.55, -0.45, 0.5], [16.9, -12.1, 1.1], [16.8, -13.2, 1], [16.9, -9.6, 1.5], [17.9, -7.5, 1.3], [16.9, -14.6, 1.3], [17, -16.8, 1.3], [24.3, 0.2, 1.1], [21, -5.6, 0.5], [22.4, -4.6, 0.5], [23.6, -3, 0.5], ...acres.map(([, x, z]): [number, number, number] => [x, z, 1.05]), ...farms.map(([x, z]): [number, number, number] => [x, z, 1.2])]
     const land = (x: number, z: number, d = 0.4) => Math.hypot(x, z) < 25.6 && (own(x, z) || (z > 11 && x < 20)) && LANDS.some((o) => [[-d, 0], [d, 0], [0, -d], [0, d]].every(([a, b]) => inside(o, x + a, z + b)))
-    const free = (x: number, z: number, d = 0) => !busy.some(([a, b, c]) => Math.hypot(a - x, b - z) < c + d) && !lines.some((p) => Math.hypot(p.x - x, p.z - z) < 0.45 + d) && !wet.some(([a, b]) => Math.hypot(a - x, b - z) < 1.35 + d)
-    const homes: P2[] = [], home = (x: number, z: number, i: number, y = up(x, z) - 0.03, s = 1) => { homes.push([x, z]); kit.house(root, [white, '#f0d9a0', barn, '#fdf6e6', '#dfe6df', '#d98e62'][Math.floor(dice(i, 91) * 6)], x, z, { w: 0.52 * s, d: 0.62 * s, h: 0.4 * s, y, turn: dice(i, 17) * 3, pitch: 0.58, roof: dice(i, 5) > 0.45 ? tile : slate }) }
+    const free = (x: number, z: number, d = 0) => !busy.some(([a, b, c]) => Math.hypot(a - x, b - z) < c + d) && roads.free(x, z) > 0.32 + d
+    // Everything with walls, with its eaves, so that no two run into each other.
+    interface Lot { x: number; z: number; w: number; d: number; turn: number }
+    const homes: P2[] = [], claimed: Lot[] = [], corners = ({ x, z, w, d, turn }: Lot) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]): P2 => { const u = (a * w) / 2, v = (b * d) / 2; return [x + u * Math.cos(turn) + v * Math.sin(turn), z - u * Math.sin(turn) + v * Math.cos(turn)] })
+    const apart = (a: Lot, b: Lot) => [a.turn, a.turn + Math.PI / 2, b.turn, b.turn + Math.PI / 2].some((q) => { const on = (l: Lot) => corners(l).map(([x, z]) => x * Math.cos(q) - z * Math.sin(q)), p = on(a), r = on(b); return Math.max(...p) < Math.min(...r) || Math.max(...r) < Math.min(...p) })
+    const claim = (x: number, z: number, w: number, d: number, turn = 0) => { const l = { x, z, w: w + 0.16, d: d + 0.16, turn }; claimed.push(l); homes.push([x, z]); return l }
+    /** The ground under a house: level enough, and nothing else there. */
+    const fits = (l: Lot) => { const c = corners(l), all = [...c, ...c.map(([x, z], i): P2 => [(x + c[(i + 1) % 4][0]) / 2, (z + c[(i + 1) % 4][1]) / 2]), [l.x, l.z] as P2], hs = all.map(([x, z]) => crust(x, z)); return Math.max(...hs) - Math.min(...hs) < 0.07 && Math.min(...hs) > 0.25 && all.every(([x, z]) => roads.free(x, z) > 0.05) && claimed.every((o) => Math.hypot(o.x - l.x, o.z - l.z) > 2 || apart(o, l)) }
+    const home = (x: number, z: number, i: number, y = up(x, z) - 0.015, s = 1, turn = dice(i, 17) * 3) => { claim(x, z, 0.52 * s, 0.62 * s, turn); kit.house(root, [white, '#f0d9a0', barn, '#fdf6e6', '#dfe6df', '#d98e62'][Math.floor(dice(i, 91) * 6)], x, z, { w: 0.52 * s, d: 0.62 * s, h: 0.4 * s, y, turn, pitch: 0.58, roof: dice(i, 5) > 0.45 ? tile : slate }) }
+    const block = (c: string, w: number, h: number, d: number, x: number, z: number, turn = 0) => { claim(x, z, w, d, turn); kit.block(root, c, w, h, d, x, z, { y: up(x, z) - 0.02, turn }) }
     /** Scatters houses over a neighbourhood, on dry land and off the roads. */
-    const village = (x: number, z: number, r: number, n: number, seed: number, gap = 0.72) => { for (let i = 0, made = 0; i < n * 9 && made < n; i++) { const a = dice(i, seed) * TAU, d = Math.sqrt(dice(i, seed + 4)) * r, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d; if (land(u, v, 0.4) && !homes.some(([p, q]) => Math.hypot(p - u, q - v) < gap) && !lines.some((p) => Math.hypot(p.x - u, p.z - v) < 0.6) && !wet.some(([p, q]) => Math.hypot(p - u, q - v) < 1.1) && free2(u, v)) { home(u, v, i + seed * 40); made++ } } }
+    const village = (x: number, z: number, r: number, n: number, seed: number, s = 0.92) => { for (let i = 0, made = 0; i < n * 40 && made < n; i++) { const a = dice(i, seed) * TAU, d = Math.sqrt(dice(i, seed + 4)) * r, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d, k = i + seed * 40, turn = dice(k, 17) * 3; if (land(u, v, 0.4) && free2(u, v) && fits({ x: u, z: v, w: 0.52 * s + 0.2, d: 0.62 * s + 0.2, turn })) { home(u, v, k, undefined, s, turn); made++ } } }
     const free2 = (x: number, z: number) => !keep.some(([a, b, c]) => Math.hypot(a - x, b - z) < c)
     const keep: [number, number, number][] = [[-3.9, 1.8, 3], [-0.3, -3, 1.95], [6, 1.5, 2], [12.8, 6.5, 1.8], [18.9, 11.4, 2.6], [21.9, 5.2, 2.2], [2.6, -8.7, 2], [-12.4, -18.4, 1.5], [-12.7, -15.4, 1.3], [18.6, 15.6, 1.8], [-8.6, -15.6, 2.4], [-7.6, -2.2, 1.6], [-4.6, -2.8, 2.5], [2.9, -12.3, 1.9], [-12.1, -13.2, 1.6], [-14, -14, 0.6], [1.7, 16.2, 0.4], [-8.4, 1, 0.7], [-0.95, 18, 0.5], [16.4, 8.4, 0.5], [16.9, -12.1, 1.2], [11.4, -16.1, 0.85], ...acres.map(([, x, z]): [number, number, number] => [x, z, 1.1]), ...farms.map(([x, z]): [number, number, number] => [x, z, 0.9])]
 
+    farms.forEach(([x, z], i) => { const t = dice(i, 3) * 3; claim(x + 0.3 * Math.cos(t) + 0.05 * Math.sin(t), z - 0.3 * Math.sin(t) + 0.05 * Math.cos(t), 1.6, 1.1, t) })
     // Fredrikstad west of the river: the newer, bigger half.
-    ;[[-9.2, -2.2, 0.9, 0.9, 0.8, '#d8937a'], [-8.2, -2.3, 0.8, 1.15, 0.8, '#efe6d2'], [-7.75, -1.2, 0.9, 0.8, 0.7, '#e8c79a'], [-8.75, -1.15, 0.7, 0.7, 0.8, '#c9d1c8'], [-7.3, -3.2, 0.8, 1.6, 0.7, '#e9eef0'], [-8.2, -0.25, 0.7, 0.55, 0.6, '#f0d9a0'], [-7.6, -2.3, 0.35, 0.7, 0.6, '#b9533b']].forEach(([x, z, w, h, d, c]) => kit.block(root, c as string, w as number, h as number, d as number, x as number, z as number, { y: G - 0.02, turn: 0.78 }))
-    { const g = kit.group(root, -9.9, G - 0.02, -1.6); g.rotation.y = 0.3; kit.house(g, '#a9583f', 0, -0.35, { w: 0.55, d: 1, h: 0.6, roof: '#5f7d74', pitch: 0.9, chimney: false, door: false }); kit.box(g, '#a9583f', 0.36, 1.2, 0.36, 0, 0, 0.3); kit.cone(g, '#5f9a86', 0.27, 0.8, 0, 1.2, 0.3, 4).rotation.y = Math.PI / 4 } // the cathedral
-    village(-10.6, -1.6, 2.6, 26, 11); village(-9.4, -4.6, 1.6, 9, 12); village(-8.1, 3.6, 1.7, 9, 13); village(-2, -1.6, 1.7, 6, 14); village(-11.6, 2.6, 1.6, 6, 15)
+    { const town = (u: number, v: number): P2 => [-8.4 + 0.711 * u + 0.703 * v, -1.8 - 0.703 * u + 0.711 * v] // along the river, and towards it
+      ;[[-1.3, 0.7, 0.72, 0.65, 0.5, '#f0d9a0'], [-0.4, 0.7, 0.74, 0.8, 0.5, '#e8c79a'], [0.5, 0.7, 0.7, 0.7, 0.5, '#b9533b'], [1.4, 0.8, 0.72, 0.95, 0.5, '#efe6d2'], [-0.3, -0.36, 0.76, 0.9, 0.62, '#d8937a'], [0.62, -0.36, 0.74, 1.15, 0.62, '#c9d1c8'], [1.54, -0.36, 0.74, 1.5, 0.62, '#e9eef0']].forEach(([u, v, w, h, d, c]) => block(c as string, w as number, h as number, d as number, ...town(u as number, v as number), 0.78)) }
+    claim(-10.15, -1.2, 0.62, 1.4, 0.3)
+    { const g = kit.group(root, -10.15, G - 0.02, -1.25); g.rotation.y = 0.3; kit.house(g, '#a9583f', 0, -0.35, { w: 0.55, d: 1, h: 0.6, roof: '#5f7d74', pitch: 0.9, chimney: false, door: false }); kit.box(g, '#a9583f', 0.36, 1.2, 0.36, 0, 0, 0.3); kit.cone(g, '#5f9a86', 0.27, 0.8, 0, 1.2, 0.3, 4).rotation.y = Math.PI / 4 } // the cathedral
+    village(-10.9, -1.6, 2.6, 26, 11, 0.8); village(-9.4, -4.6, 1.6, 9, 12, 0.85); village(-8.1, 3.6, 1.7, 9, 13); village(-2, -1.6, 1.7, 6, 14); village(-11.6, 2.6, 1.6, 6, 15)
     // Sarpsborg, above the falls.
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== 1 || j !== 1) kit.block(root, ['#efe6d2', '#d8937a', '#e8c79a', '#c9d1c8', '#f0d9a0'][(i * 2 + j) % 5], 0.72, 0.6 + 0.5 * dice(i + 3, j + 8), 0.66, 2.1 + i * 0.95, -13.5 + j * 0.92, { y: up(2.1 + i * 0.95, -13.5 + j * 0.92) - 0.03 })
-    { const g = kit.group(root, 3.05, G + SHELF - 0.02, -12.6); kit.house(g, '#b9b2a6', 0, -0.1, { w: 0.42, d: 0.6, h: 0.4, roof: slate, pitch: 0.9, chimney: false }); kit.box(g, '#b9b2a6', 0.26, 0.85, 0.26, 0, 0, 0.25); kit.cone(g, '#5f9a86', 0.2, 0.6, 0, 0.85, 0.25, 4).rotation.y = Math.PI / 4 }
-    village(2.4, -14.6, 2.6, 18, 21); village(8.6, -9, 1.7, 9, 22); village(9.6, -5.4, 1.3, 5, 24)
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== 1 || j !== 1) block(['#efe6d2', '#d8937a', '#e8c79a', '#c9d1c8', '#f0d9a0'][(i * 2 + j) % 5], 0.68, 0.6 + 0.5 * dice(i + 3, j + 8), 0.62, 2.65 + i * 0.88, -13.95 + j * 0.9)
+    claim(3.53, -13.05, 0.45, 0.8)
+    { const g = kit.group(root, 3.53, G + SHELF - 0.02, -13.05); kit.house(g, '#b9b2a6', 0, -0.1, { w: 0.42, d: 0.6, h: 0.4, roof: slate, pitch: 0.9, chimney: false }); kit.box(g, '#b9b2a6', 0.26, 0.85, 0.26, 0, 0, 0.25); kit.cone(g, '#5f9a86', 0.2, 0.6, 0, 0.85, 0.25, 4).rotation.y = Math.PI / 4 }
+    claim(7.75, -7.2, 1.2, 0.6, -0.7); village(2.9, -15.6, 2.2, 18, 21, 0.85); village(8.4, -9.6, 2.2, 9, 22, 0.85); village(9.8, -5.4, 1.4, 5, 24)
     { const g = kit.group(root, 7.75, up(7.75, -7.35), -7.2); g.rotation.y = -0.7; kit.house(g, white, 0, 0, { w: 0.5, d: 1.15, h: 0.45, roof: tile, pitch: 0.7, turn: Math.PI / 2, floors: 2 }); kit.box(g, white, 0.3, 0.62, 0.55, 0, 0, 0.1) } // Hafslund manor
     // Mysen, with its church, and the village by the locks at Ørje.
-    village(12.6, -15.7, 1.2, 8, 51, 0.66); village(15.1, -10.6, 1, 4, 52, 0.66); village(18.7, -12.6, 0.8, 2, 53, 0.66)
-    { homes.push([11.5, -16.2]); const g = kit.group(root, 11.4, up(11.4, -16.1) - 0.02, -16.1); g.rotation.y = 0.6; kit.house(g, white, 0, -0.3, { w: 0.42, d: 0.7, h: 0.4, roof: slate, pitch: 0.8, chimney: false, door: false }); kit.box(g, white, 0.26, 0.8, 0.26, 0, 0, 0.15); kit.cone(g, '#5f9a86', 0.2, 0.55, 0, 0.8, 0.15, 4).rotation.y = Math.PI / 4 }
+    claim(11.4, -16.1, 0.6, 1, 0.6); village(12.2, -15.4, 1.5, 8, 51, 0.8); village(14.7, -12.4, 1, 4, 52, 0.8); village(18.9, -12.1, 0.7, 2, 53, 0.8)
+    { const g = kit.group(root, 11.4, up(11.4, -16.1) - 0.02, -16.1); g.rotation.y = 0.6; kit.house(g, white, 0, -0.3, { w: 0.42, d: 0.7, h: 0.4, roof: slate, pitch: 0.8, chimney: false, door: false }); kit.box(g, white, 0.26, 0.8, 0.26, 0, 0, 0.15); kit.cone(g, '#5f9a86', 0.2, 0.55, 0, 0.8, 0.15, 4).rotation.y = Math.PI / 4 }
     // Moss and the island Jeløya, with the canal between them. The quay stays open to the south, so that you can see the raincoats.
-    ;[[-11.95, -12.6, 0.6, 0.85, 0.7, '#d8937a'], [-11.3, -13.8, 0.6, 0.6, 0.7, '#e8c79a'], [-12.95, -12.5, 0.7, 0.6, 0.6, '#efe6d2'], [-11, -12.7, 0.6, 0.6, 0.7, '#c9d1c8']].forEach(([x, z, w, h, d, c]) => kit.block(root, c as string, w as number, h as number, d as number, x as number, z as number, { y: G - 0.02 }))
+    ;[[-11.95, -12.6, 0.6, 0.85, 0.7, '#d8937a'], [-11.3, -13.8, 0.6, 0.6, 0.7, '#e8c79a'], [-12.95, -12.5, 0.7, 0.6, 0.6, '#efe6d2'], [-11, -12.7, 0.6, 0.6, 0.7, '#c9d1c8']].forEach(([x, z, w, h, d, c]) => block(c as string, w as number, h as number, d as number, x as number, z as number))
     village(-13, -11.2, 1.9, 9, 31); village(-12.5, -20.6, 1.3, 6, 32); village(-15.8, -17.6, 1.9, 13, 33)
-    kit.box(root, '#d8d2c6', 1.5, 0.08, 0.3, -13.8, G - 0.03, -16.45)
     // Halden, on both sides of the little river Tista. The bigger half is on the north bank.
-    ;[[15.6, 6.6, 0.7, 0.7, 0.6, '#efe6d2'], [16.7, 7.25, 0.8, 0.8, 0.6, '#d8937a'], [17.8, 6.75, 0.7, 0.7, 0.6, '#e8c79a'], [16.6, 6.3, 0.5, 0.5, 0.5, '#f0d9a0']].forEach(([x, z, w, h, d, c]) => kit.block(root, c as string, w as number, h as number, d as number, x as number, z as number, { y: G - 0.02, turn: 0.35 }))
-    village(16.6, 5.8, 2.2, 13, 41); village(18.4, 5.6, 1.6, 8, 42); village(17.8, 13.6, 1, 2, 43)
-    for (const [x, z] of [[17.35, 8.2], [18.9, 7.7]]) { const t = kit.box(root, '#d8d2c6', 0.3, 0.07, 1.1, x, G + 0.04, z - 0.2); t.rotation.y = 0.35 }
+    ;[[15.75, 6.05, 0.7, 0.7, 0.6, '#efe6d2'], [16.45, 7.1, 0.74, 0.8, 0.6, '#d8937a'], [18.05, 6.7, 0.7, 0.7, 0.6, '#e8c79a'], [15.55, 6.95, 0.5, 0.5, 0.5, '#f0d9a0']].forEach(([x, z, w, h, d, c]) => block(c as string, w as number, h as number, d as number, x as number, z as number, 0.35))
+    village(16.8, 5.4, 2.4, 13, 41, 0.85); village(18.6, 5.4, 1.6, 8, 42, 0.85); village(17.8, 13.6, 1, 2, 43)
     // Skjærhalden, the harbour at the end of the road, and cabins on the islands.
-    ;[[1.75, 15.3], [1.15, 15.75], [0.7, 15.9], [1.9, 14.7], [-0.7, 14], [-8.3, 11.2], [-7.7, 12.9], [-9.2, 12.3], [-5.9, 11.7], [-4.3, 16.4], [3.55, 16.7], [3, 19.3], [5.5, 11.4], [-0.4, 17.3]].forEach(([x, z], i) => home(x, z, [2, 0, 1, 3, 8, 2, 14, 5, 11, 2, 2, 7, 1, 2][i] + 300, up(x, z) - 0.03, 0.85))
-    { homes.push([0.35, 13.7]); const g = kit.group(root, 0.35, up(0.35, 13.7) - 0.03, 13.7); kit.house(g, '#d8d2c6', 0, 0, { w: 0.42, d: 0.8, h: 0.34, roof: slate, pitch: 0.9, chimney: false }); kit.box(g, '#6b4a3a', 0.16, 0.3, 0.16, 0, 0.6, 0.2); kit.cone(g, '#6b4a3a', 0.13, 0.35, 0, 0.88, 0.2, 4) } // the stone church from the Middle Ages
+    ;[[1.95, 15.35], [1.1, 15.7], [0.3, 15.95], [1.9, 14.5], [-0.7, 14], [-8.85, 11.1], [-7.7, 12.9], [-9.2, 12.3], [-5.6, 11.75], [-4.3, 16.4], [3.55, 16.7], [3, 19.3], [5.5, 11.4], [-0.4, 17.3]].forEach(([x, z], i) => home(x, z, [2, 0, 1, 3, 8, 2, 14, 5, 11, 2, 2, 7, 1, 2][i] + 300, up(x, z) - 0.03, 0.85))
+    claim(0.35, 13.7, 0.42, 0.8)
+    { const g = kit.group(root, 0.35, up(0.35, 13.7) - 0.03, 13.7); kit.house(g, '#d8d2c6', 0, 0, { w: 0.42, d: 0.8, h: 0.34, roof: slate, pitch: 0.9, chimney: false }); kit.box(g, '#6b4a3a', 0.16, 0.3, 0.16, 0, 0.6, 0.2); kit.cone(g, '#6b4a3a', 0.13, 0.35, 0, 0.88, 0.2, 4) } // the stone church from the Middle Ages
     kit.box(root, wood, 1, 0.07, 0.2, 2.65, 0.14, 15.55); kit.boat(root, 2.9, 15.2, { len: 0.7, color: '#fffdf6', turn: 1.2, y: 0.03 }).userData.live = false; kit.boat(root, 2.75, 15.95, { len: 0.8, color: '#3b7ea1', turn: 1.8, y: 0.03 }).userData.live = false
 
     const clear = (x: number, z: number) => !land(x, z, 0.35) || !free(x, z) || homes.some(([a, b]) => Math.hypot(a - x, b - z) < 0.7) || (Math.abs(shelf(x, z) - SHELF / 2) < SHELF * 0.42 && x < 9)
-    const fields = (x: number, z: number) => [[-9.6, -10, 1.3], [-7.6, -9.4, 1.2], [-5.8, -9.4, 1.1], [-5.2, -7.6, 1.2], [-7.4, -7.5, 1.2], [-3.4, -8.6, 1.2], [0.4, -2.4, 1.3], [2.3, -0.8, 1.2], [4.6, -3.6, 1.2], [6.6, -3.9, 1.2], [7.6, -1.9, 1.1], [-1.6, 2.2, 1.2], [3.6, 2.6, 1.1], [11, 0.9, 1], [14.8, 3.4, 1.2], [17, 4.4, 1.1], [9.2, -3, 0.7], [-10.5, -9, 0.7], [13.4, 4.8, 0.6], [-9, -5.6, 0.7], [7.2, -9, 0.6], [1.6, -11.4, 0.6]].some(([a, b, r]) => Math.hypot(a - x, b - z) < r)
+    const fields = (x: number, z: number) => [[-9.6, -10, 1.3], [-7.6, -9.4, 1.2], [-5.8, -9.4, 1.1], [-5.2, -7.6, 1.2], [-7.4, -7.5, 1.2], [-3.4, -8.6, 1.2], [0.4, -2.4, 1.3], [2.3, -0.8, 1.2], [4.6, -3.6, 1.2], [6.6, -3.9, 1.2], [7.6, -1.9, 1.1], [-1.6, 2.2, 1.2], [3.6, 2.6, 1.1], [11, 0.9, 1], [14.8, 3.4, 1.2], [9.2, -3, 0.7], [-10.5, -9, 0.7], [13.4, 4.8, 0.6], [-9, -5.6, 0.7], [7.2, -9, 0.6], [1.6, -11.4, 0.6]].some(([a, b, r]) => Math.hypot(a - x, b - z) < r)
     // Orienteering in the forest north of Halden: a tall girl with a map and a compass runs from flag to flag. Nobody counts her. The trees leave her room.
     const RUN: P2[] = [[16.6, -0.75], [17.9, -0.8], [18.8, -1.5], [18.9, -2.7], [18, -3.6], [16.6, -3.9], [15.4, -3.3], [15, -2.1], [15.5, -1.1]], jog = new T.CatmullRomCurve3(RUN.map(([x, z]) => new T.Vector3(x, up(x, z), z)), true), steps = jog.getSpacedPoints(70)
     { const girl = kit.person(root, 0, 0, 0, { coat: '#ff6fa0', trousers: '#2b2f3f', hair: '#c98a3f' }), tail = kit.live(girl.head, 0, 0.11, -0.085); girl.g.scale.set(0.72, 0.98, 0.72); girl.head.scale.set(1, 0.8, 1)
@@ -232,13 +225,13 @@ export default defineScene(place, {
       // The map: white forest, yellow fields, a blue lake, and the course in purple. The compass sits on the other thumb.
       const chart = kit.live(girl.armR, 0, -0.15, 0.03); kit.box(chart, '#ffffff', 0.17, 0.006, 0.2, -0.03, 0, 0.06); kit.box(chart, '#f5c04a', 0.07, 0.008, 0.08, -0.07, 0, 0.11); kit.box(chart, '#8fcf7a', 0.06, 0.008, 0.1, 0.01, 0, 0.02); kit.box(chart, '#4fa3d8', 0.05, 0.008, 0.04, 0, 0, 0.12); kit.rod(chart, '#b0308f', [-0.08, 0.01, 0], [0.02, 0.01, 0.07], 0.004); kit.rod(chart, '#b0308f', [0.02, 0.01, 0.07], [-0.05, 0.01, 0.13], 0.004)
       const compass = kit.live(girl.armL, 0, -0.155, 0.04), needle = kit.live(compass, 0, 0.016, 0); kit.disk(compass, '#dff1f7', 0.036, 0.014, 0, 0, 0, 0.036, 14); kit.box(needle, '#e2352b', 0.009, 0.005, 0.03, 0, 0, 0.015); kit.box(needle, '#24304a', 0.009, 0.005, 0.03, 0, 0, -0.015)
-      const LEGS = 4, RUNS = 6.2, STOPS = 3, flag = (k: number) => { const v = jog.getPointAt(k), d = jog.getTangentAt(k), x = v.x + d.z * 0.2 + d.x * 0.1, z = v.z - d.x * 0.2 + d.z * 0.1, g = kit.group(root, x, up(x, z), z); kit.rod(g, '#8b939d', [0, 0, 0], [0, 0.3, 0], 0.008); for (const a of [0, 1, 2]) { const s = kit.group(g, 0, 0.15, 0); s.rotation.y = (a * TAU) / 3; kit.box(s, '#ffffff', 0.13, 0.13, 0.008, 0, 0, 0.037); kit.cut(s, '#ff7a1a', [[-0.065, 0], [0.065, 0], [0.065, 0.13]], 0.012, 0, 0, 0.037) } }
+      const LEGS = 4, RUNS = 6.2, STOPS = 3, flag = (k: number) => { const v = jog.getPointAt(k), d = jog.getTangentAt(k), x = v.x + d.z * 0.29 + d.x * 0.08, z = v.z - d.x * 0.29 + d.z * 0.08, g = kit.group(root, x, up(x, z), z); kit.rod(g, '#8b939d', [0, 0, 0], [0, 0.3, 0], 0.008); for (const a of [0, 1, 2]) { const s = kit.group(g, 0, 0.15, 0); s.rotation.y = (a * TAU) / 3; kit.box(s, '#ffffff', 0.13, 0.13, 0.008, 0, 0, 0.037); kit.cut(s, '#ff7a1a', [[-0.065, 0], [0.065, 0], [0.065, 0.13]], 0.012, 0, 0, 0.037) } }
       for (let i = 0; i < LEGS; i++) flag((i + 1) / LEGS - 0.0001)
       every((t) => { const w = t / (RUNS + STOPS), n = Math.floor(w), u = (w - n) * (RUNS + STOPS), k = (((n % LEGS) + part(u, 0, RUNS)) / LEGS) % 1, v = jog.getPointAt(k), d = jog.getTangentAt(k), go = 1 - hold(u, RUNS - 0.15, RUNS + 0.1, RUNS + STOPS - 0.2, RUNS + STOPS), punch = hold(u, RUNS + 0.2, RUNS + 0.45, RUNS + 0.7, RUNS + 0.95), read = hold(u, RUNS + 0.9, RUNS + 1.2, RUNS + 2.3, RUNS + 2.7)
         girl.g.position.set(v.x, up(v.x, v.z) + 0.04 * Math.abs(Math.sin(t * 8)) * go, v.z); girl.g.rotation.set(0.12 * go, Math.atan2(d.x, d.z) + 0.5 * read * Math.sin((u - RUNS) * 3), 0, 'YXZ')
         girl.walk(t * 8, 0.95 * go); girl.armR.rotation.set(-1.25 - 0.15 * read + 0.15 * Math.sin(t * 8) * go, 0, -0.35 * read); girl.armL.rotation.set(girl.armL.rotation.x * go - 0.5 * go - 1.4 * read - 1.1 * punch, 0, 0.35 * read - 0.5 * punch); chart.rotation.x = 1.25; compass.rotation.x = 1.25 * (1 - go) + 0.5 * go
         girl.head.rotation.x = 0.5 * read; needle.rotation.y = -girl.g.rotation.y + 0.3 * Math.sin(t * 7) * (go + 0.2); tail.rotation.set(-0.35 + 0.35 * Math.sin(t * 16) * go, 0, 0.5 * Math.sin(t * 8) * go) }) }
-    const woods = (x: number, z: number, r: number, n: number, seed: number, s = 0.8, kind: (p: T.Object3D, x: number, z: number, h: number, y: number) => unknown = kit.spruce) => kit.forest(root, x, z, r, n, { height: up, size: s, seed, kind, skip: (a, b) => clear(a, b) || fields(a, b) || steps.some((v) => Math.hypot(v.x - a, v.z - b) < 0.3) })
+    const woods = (x: number, z: number, r: number, n: number, seed: number, s = 0.8, kind: (p: T.Object3D, x: number, z: number, h: number, y: number) => unknown = kit.spruce) => kit.forest(root, x, z, r, n, { height: up, size: s, seed, kind, skip: (a, b) => clear(a, b) || fields(a, b) || steps.some((v) => Math.hypot(v.x - a, v.z - b) < 0.38) })
     woods(-3, -17.5, 6.5, 150, 1, 0.85); woods(-10.6, -7, 2.7, 34, 2); woods(18.5, -1, 6.5, 150, 3, 0.85); woods(15, -11, 8, 190, 4, 0.85); woods(-8.5, -20.5, 3.5, 40, 5); woods(1.2, 4.4, 3, 40, 6); woods(9.6, 20, 5.5, 90, 7); woods(14, 18, 3.5, 34, 8); woods(22, 9.5, 3.4, 34, 9); woods(21, 13, 4, 26, 10); woods(11.8, -2, 3, 34, 11); woods(-16, -17.5, 2.4, 18, 12); woods(-7.9, 6.4, 1.9, 24, 13); woods(-12.4, -3.8, 2.6, 24, 14); woods(0.3, 14.8, 1.8, 26, 15, 0.65); woods(-8.7, 12, 1.6, 16, 16, 0.65); woods(-4.4, 15.9, 1, 5, 17, 0.6); woods(8.6, -19, 3, 24, 18); woods(3, 6.4, 1.5, 12, 19, 0.7); woods(9, 7.4, 1.2, 8, 20)
     woods(-16.1, -2.1, 2, 16, 21, 0.7); woods(-1, 0, 3.5, 12, 31, 0.75, kit.tree); woods(4, -1, 3.5, 14, 32, 0.75, kit.tree); woods(-6, -8, 4.5, 18, 33, 0.75, kit.tree); woods(-10, -2, 3, 12, 34, 0.75, kit.tree); woods(16.5, 6, 2.6, 10, 35, 0.7, kit.tree); woods(2.5, -13, 3, 9, 36, 0.7, kit.tree)
     // Bare rock and open sea outside the islands.
@@ -256,13 +249,13 @@ export default defineScene(place, {
     }
     kit.area(fort, '#cfc4b0', wider(STAR, -0.28), { soft: false, h: 0.06 })
     const cottages = ['#f0c763', '#fffdf6', '#c8604a', '#e9b98a', '#8fb0a8', '#f7f1df', '#d98e62', '#e3d28a']
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (!(i === 1 && j === 1)) kit.house(fort, cottages[(i * 3 + j * 5) % 8], -1.12 + i * 0.5, -0.86 + j * 0.56, { w: 0.34, d: 0.42, h: 0.26, y: 0.06, turn: (i + j) % 2 ? Math.PI / 2 : 0, roof: (i + j) % 3 ? tile : slate, pitch: 0.6 })
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if (!(i === 1 && j === 1)) kit.house(fort, cottages[(i * 3 + j * 5) % 8], -1.12 + i * 0.5, -0.86 + j * 0.56, { w: 0.29, d: 0.33, h: 0.25, y: 0.055, turn: (i + j) % 2 ? Math.PI / 2 : 0, roof: (i + j) % 3 ? tile : slate, pitch: 0.6 })
     kit.house(fort, '#e9d9a8', -0.62, -1.42, { w: 0.4, d: 0.62, h: 0.34, y: 0.06, turn: Math.PI / 2, roof: '#8c9a94', pitch: 0.8, chimney: false }); kit.box(fort, '#e9d9a8', 0.2, 0.62, 0.2, -1, 0.06, -1.42); kit.cone(fort, '#5f9a86', 0.17, 0.45, -1, 0.68, -1.42, 4) // the church
     kit.disk(fort, '#a39d95', 0.09, 0.12, -0.62, 0.06, -0.3); kit.lathe(fort, '#5d7a70', [[0, 0], [0.05, 0], [0.045, 0.13], [0.02, 0.17], [0.03, 0.22], [0, 0.25]], -0.62, 0.18, -0.3, 8) // King Frederik II on the square
-    for (const [x, z] of [[0.85, -0.6], [0.95, 0.35], [-1.35, 1.35], [0.5, 0.85]]) kit.tree(fort, x, z, 0.4, 0.05)
+    for (const [x, z] of [[0.85, -0.6], [-1.35, 1.35], [0.72, 0.42]]) kit.tree(fort, x, z, 0.4, 0.05)
     // The gate on the land side, with a drawbridge that still can.
     kit.box(fort, '#9b958c', 0.42, 0.42, 0.34, 1.12, 0, 0); kit.box(fort, '#3a2f35', 0.44, 0.24, 0.17, 1.12, 0.02, 0); kit.box(fort, tile, 0.46, 0.06, 0.38, 1.12, 0.42, 0)
-    kit.path(fort, '#cfc4b0', [[1.72, 0], [2.4, -0.1], [2.9, -0.75]], 0.2, { y: 0.045 })
+    kit.path(fort, '#cfc4b0', [[1.72, 0], [2.4, -0.1], [2.9, -0.75], [3.32, -1.12]], 0.2, { y: 0.045 })
     const draw = kit.live(town, 1.32, 0.09, 0); kit.box(draw, wood, 0.46, 0.035, 0.22, 0.23, -0.02, 0); for (const s of [-1, 1]) kit.rod(draw, '#33394a', [0.02, 0.02, s * 0.1], [0.44, 0.02, s * 0.1], 0.012)
     const guns = ([[1.45, -1.2, 0.55, 0.62], [1.45, 1.15, 0.55, -0.62], [-0.75, -1.8, 0, 0], [-0.75, 1.75, 0, 0]] as number[][]).map(([x, z]) => { const g = kit.live(town, x, 0.36, z); g.rotation.y = z < 0 ? -Math.PI / 2 + 0.05 : Math.PI / 2 - 0.05; const m = kit.live(g); kit.disk(m, '#2b2d36', 0.05, 0.3, 0, 0, 0, 0.035, 10).rotation.z = -Math.PI / 2; kit.box(m, wood, 0.16, 0.05, 0.12, 0.02, -0.06, 0); return { g, m } })
     guns[0].g.rotation.y = -1.05; guns[1].g.rotation.y = 1.05; guns[2].g.rotation.y = 1.9; guns[3].g.rotation.y = -1.9 // the two in the east look along the wall between them
@@ -288,15 +281,15 @@ export default defineScene(place, {
         sights.forEach((g) => { const k = ramp(t, 3.2, 3.9) * (1 - ramp(t, 5.8, 6.2)); g.visible = k > 0.01; g.scale.set(k || 0.01, 1, k || 0.01) })
         guns.forEach(({ m }, i) => (m.position.x = -0.1 * [4.4, 4.9, 5.4].reduce((v, s, j) => v + (j % 2 === i ? hop(t, s, s + 0.3) : 0), 0)))
       },
-      focus: 0.16, look: [0.9, 0.3, 0.1], photo: 4.95,
+      focus: 0.12, look: [0.9, 0.3, 0.1], photo: 4.95,
     })
     // Isegran, the islet in the river, and Kongsten, a small fort on a rock outside the walls.
     kit.area(root, pink2, [[-7.3, 2.6], [-6.7, 2.4], [-6.55, 3.3], [-6.8, 4], [-7.05, 3.4]], { h: 0.18 }); kit.area(root, turf, [[-7.15, 2.7], [-6.8, 2.6], [-6.65, 3.3], [-6.8, 3.8], [-7, 3.3]], { h: 0.24 }); kit.house(root, '#b8402f', -6.85, 3.05, { w: 0.24, d: 0.42, h: 0.22, y: 0.23, roof: slate, chimney: false })
     { const g = kit.group(root, -1.1, G, 3.6); kit.lathe(g, '#a39d95', [[0.55, 0], [0.42, 0.3], [0, 0.3]], 0, 0, 0, 9); kit.disk(g, '#c9c2b6', 0.34, 0.2, 0, 0.3, 0, 0.32, 8); kit.disk(g, '#7fb05c', 0.29, 0.03, 0, 0.5, 0, 0.29, 8); kit.house(g, white, 0, 0, { w: 0.2, d: 0.3, h: 0.16, y: 0.5, roof: tile, chimney: false }) }
     // The high steel bridge from 1957.
-    { const g = kit.group(root, -5, 0, -3.1), y = 1.05, steel = '#8fa7a0'; g.rotation.y = -0.72
+    { const g = kit.group(root, -5, 0, -3.1), y = 1.05, steel = '#8fa7a0'; g.rotation.y = BRIDGE
       kit.box(g, '#b9b2a6', 2.6, 0.08, 0.44, 0, y, 0)
-      for (const s of [-1, 1]) { const m = kit.box(g, '#b9b2a6', 1.75, 0.08, 0.44, s * 2.08, y / 2 + 0.17, 0); m.rotation.z = -s * 0.45; for (const x of [1.25, 1.9]) kit.box(g, '#c9c2b6', 0.12, x < 1.5 ? y : 0.68, 0.36, s * x, 0, 0) }
+      for (const s of [-1, 1]) kit.box(g, '#c9c2b6', 0.12, y, 0.36, s * 1.25, 0, 0)
       for (const s of [-1, 1]) { const hoop = Array.from({ length: 9 }, (_, i): P3 => [(-1 + i / 4) * 1.3, y - 0.35 + 1.15 * Math.sin((i / 8) * Math.PI), s * 0.2]); kit.tube(g, steel, hoop, 0.045); for (let i = 1; i < 8; i++) if (hoop[i][1] > y) kit.rod(g, steel, [hoop[i][0], y, s * 0.2], hoop[i], 0.016) }
       for (let i = 2; i < 7; i++) { const x = (-1 + i / 4) * 1.3, h = y - 0.35 + 1.15 * Math.sin((i / 8) * Math.PI); kit.rod(g, steel, [x, h, -0.2], [x, h, 0.2], 0.022) } }
 
@@ -312,10 +305,11 @@ export default defineScene(place, {
       kit.lathe(root, stone, [[0.42, 0], [0.38, 0.34], [0.3, 0.34], [0.3, 0.26], [0, 0.26]], 21.4, up(21.4, 12.9) - 0.1, 12.9, 10); kit.lathe(root, stone, [[0.36, 0], [0.33, 0.3], [0.26, 0.3], [0.26, 0.22], [0, 0.22]], 21.5, up(21.5, 10.5) - 0.1, 10.5, 10) // forts further out
     }
     // The quarter between the river and the hill, where the show takes place.
-    const lots: P2[] = [[-2.95, -2.15], [-2.15, -2.6], [-2.5, -1.4], [-2.7, -0.5], [-1.3, -2.75], [-2.2, 0.35]]
+    const lots: P2[] = [[-2.95, -2.15], [-2.15, -2.6], [-2.5, -1.4], [-2.7, -0.5], [-1.3, -2.58], [-2.2, 0.35]]
     const quarter = kit.live(root, 19.3, 0, 11.7), still = kit.live(quarter)
-    const lotY = (x: number, z: number) => up(19.3 + x, 11.7 + z) - 0.04
+    const lotY = (x: number, z: number) => Math.max(...[[0, 0], [0.2, 0.2], [-0.2, 0.2], [0.2, -0.2], [-0.2, -0.2]].map(([a, b]) => up(19.3 + x + a, 11.7 + z + b))) - 0.03
     const cottage = (p: T.Object3D, i: number, x = 0, y = 0, z = 0, dark = false) => kit.house(p, dark ? '#2d2628' : [white, '#f0c763', '#d98e62', barn, '#dfe6df', '#e9b98a'][i], x, z, { w: 0.46, d: 0.54, h: 0.36, y, turn: 0.5 + i * 0.4, roof: dark ? '#1f1b1f' : i % 2 ? tile : slate })
+    lots.forEach(([x, z], i) => { if (i === 5) kit.box(quarter, stone2, 0.48, 0.4, 0.56, x, lotY(x, z) - 0.37, z).rotation.y = 0.5 + i * 0.4 }) // on the slope, so it has a wall below
     lots.forEach(([x, z], i) => cottage(still, i, x, lotY(x, z), z))
     const plots = lots.map(([x, z], i) => {
       const g = kit.live(quarter, x, lotY(x, z), z), fresh = kit.live(g), ruin = kit.live(g), fire = kit.live(g, 0, 0.12, 0)
@@ -325,7 +319,7 @@ export default defineScene(place, {
     })
     const citizens = ['#a8433a', '#3b7ea1', '#c9a14f', '#6b7a55'].map((c, i) => { const g = doll(quarter, c, i % 2 ? { skirt: '#5b4a6b', hair: '#e0b04a' } : { hat: '#3a2f35' }); const f = kit.live(g, 0.13, 0.3, 0.05); kit.rod(f, wood, [0, -0.12, 0], [0, 0.16, 0], 0.016); kit.cone(f, kit.lit('#ff9a3a'), 0.05, 0.16, 0, 0.14, 0, 6); return { g, f } })
     const raiders = [0, 1, 2, 3].map(() => { const g = doll(quarter, '#2f5fa0', { trousers: '#e9d58a', hat: '#23283a' }); kit.rod(g, '#6d4630', [0.13, 0.1, 0.04], [0.13, 0.55, 0.04], 0.012); return g })
-    const ways = citizens.map((_, i) => curve([[lots[i][0] - 0.1, 0, lots[i][1] + 0.55], [-1.8 + i * 0.12, 0, -1.5], [-1.6, 0, -0.5 + i * 0.1], [-1.25, 0, 0.4]]))
+    const ways = citizens.map((_, i) => curve([[[-2.45, 0, -2.0], [-1.6, 0, -2.25], [-1.93, 0, -1.3], [-2.15, 0, -0.32]][i] as P3, ...((i ? [] : [[-1.85, 0, -1.95]]) as P3[]), ...((i < 3 ? [[-1.6, 0, -1.1]] : []) as P3[]), [-1.6, 0, -0.4 + i * 0.1], [-1.25, 0, 0.4]]))
     const foot = (g: T.Object3D) => (g.position.y = up(19.3 + g.position.x, 11.7 + g.position.z) + 0.02)
     act('fortress', quarter, {
       seconds: 12, solo: true, // the town burns for most of it
@@ -355,7 +349,7 @@ export default defineScene(place, {
           g.rotation.y = lerp(1.4, 0.5, ramp(t, 3, 3.4)) - 2 * ramp(t, 5, 5.4)
         })
       },
-      focus: 0.17, look: [-2, 0.9, -1.3], photo: 4.2,
+      focus: 0.13, look: [-2, 0.8, -1.1], photo: 4.2,
     })
 
     // ---------- Sarpsfossen ----------
@@ -368,7 +362,7 @@ export default defineScene(place, {
     const foam = Array.from({ length: 7 }, (_, i) => { const g = kit.live(falls, -0.75 + i * 0.25, 0.04, 0.45 + 0.2 * dice(i, 4)); kit.ball(g, '#ffffff', 0.15 + 0.07 * dice(i, 6), 0, 0, 0, 0.08); return g })
     every((t) => { const wild = flood.visible ? 1.9 : 1; drops.forEach((g, i) => { const k = (t * 0.8 * wild + dice(i, 1)) % 1; g.position.set(-0.6 + 1.2 * dice(i, 7), lip - 1.3 * k * k - 0.05, lerp(-0.3, 0.35, k) + 0.06); g.scale.setScalar(wild * (0.6 + 0.6 * k)) }); foam.forEach((g, i) => g.scale.setScalar(wild * (0.8 + 0.3 * Math.sin(t * 5 + i * 2)))) })
     // The pool that the falls fill in the time it takes to say so.
-    const pool = kit.live(falls, 0.55, 0.45, 2.1)
+    const pool = kit.live(falls, 0.55, 0.31, 2.1)
     kit.box(pool, '#e9eef0', 2.3, 0.1, 1.2); for (const [w, d, x, z] of [[2.3, 0.1, 0, 0.55], [2.3, 0.1, 0, -0.55], [0.1, 1.2, 1.1, 0], [0.1, 1.2, -1.1, 0]]) kit.box(pool, '#ffffff', w, 0.52, d, x, 0, z)
     const fill = kit.live(pool, 0, 0.1, 0); kit.box(fill, '#3fb4dc', 2.1, 0.36, 1)
     const swimmers = kit.live(pool); for (let i = 0; i < 3; i++) kit.tube(swimmers, i % 2 ? '#ffd23f' : '#e8402f', [[-1.05, 0, -0.3 + i * 0.3], [0, 0, -0.3 + i * 0.3], [1.05, 0, -0.3 + i * 0.3]], 0.018)
@@ -391,7 +385,7 @@ export default defineScene(place, {
         const level = ramp(t, 2.3, 6.6) * (1 - ramp(t, 9.4, 9.9)); fill.visible = level > 0.01; fill.scale.y = Math.max(0.01, level); swimmers.position.y = 0.12 + 0.36 * level; swimmers.visible = level > 0.3
         divers.forEach((g, i) => { const s = i ? -1 : 1, k = part(t, 7.1 + i * 0.5, 7.7 + i * 0.5), go = part(t, 7.7 + i * 0.5, 9.5); g.visible = k > 0 && t < 9.6; g.position.set(s * (lerp(-1.3, -0.4, k) + 1.1 * go), 0.5 + 0.7 * hop(k, 0, 1) + 0.02 * Math.sin(t * 14), i ? -0.15 : 0.15); g.rotation.set(0, i ? Math.PI : 0, k < 1 ? 0.8 - 1.6 * k : 0) })
       },
-      focus: 0.15, look: [0.2, 0.9, 0.9], photo: 6.2,
+      focus: 0.15, look: [0.2, 0.9, 0.9], walk: [[0, 12, 38]], photo: 6.2,
     })
 
     // ---------- Borregaard ----------
@@ -402,7 +396,7 @@ export default defineScene(place, {
     kit.disk(works, '#a9583f', 0.12, 2.3, 0.62, 0, -0.35, 0.08, 14); kit.disk(works, '#fffdf6', 0.085, 0.12, 0.62, 2.12, -0.35, 0.082, 14)
     for (let i = 0; i < 9; i++) { const m = kit.disk(works, i % 2 ? '#9b6b45' : '#b58358', 0.055, 0.6, -1.55 + (i % 4) * 0.115 + (i > 3 ? 0.06 : 0) + (i > 6 ? 0.06 : 0), 0.06 + (i > 3 ? 0.1 : 0) + (i > 6 ? 0.1 : 0), 0.3, 0.055, 8); m.rotation.x = Math.PI / 2 }
     const fir = kit.live(mill, -1.75, 0, 0.75); kit.spruce(fir, 0, 0, 1.1)
-    const lorry = kit.live(mill, 0.4, 0, 0.75), bun = kit.live(lorry, 0, 0.24, 0)
+    const lorry = kit.live(mill, 0.4, 0, 0.92), bun = kit.live(lorry, 0, 0.24, 0)
     kit.disk(lorry, '#ffffff', 0.62, 0.05, 0, 0.12, 0); kit.disk(lorry, '#d8d2c6', 0.4, 0.13, 0, 0, 0, 0.46)
     kit.ball(bun, '#d99a52', 0.48, 0, 0.08, 0, 0.26, 0.48); kit.ball(bun, '#fff8ea', 0.4, 0, 0.17, 0, 0.21, 0.4); kit.ball(bun, '#ffd23f', 0.22, 0, 0.27, 0, 0.16, 0.22); for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 0.24 + 0.12 * dice(i, 3); kit.box(bun, '#ffffff', 0.05, 0.02, 0.02, Math.cos(a) * r, 0.31 - r * 0.16, Math.sin(a) * r).rotation.y = a }
     const eaters = [doll(mill, '#e9b23b', { skirt: '#3b7ea1', hair: '#e0b04a' }), doll(mill, '#3f9a94', { hair: '#2b2024' })]
@@ -421,8 +415,8 @@ export default defineScene(place, {
         fir.position.set(lerp(-1.75, 0.62, t > 9 ? 0 : fly), t > 9 ? 0 : 1.7 * fly + 1.9 * hop(fly, 0, 1), lerp(0.75, -0.42, t > 9 ? 0 : fly)); fir.rotation.z = t > 9 ? 0 : -0.35 * cut - (Math.PI - 0.35) * fly
         fir.scale.setScalar(t > 9 ? 0.01 + pop(part(t, 9.3, 9.9)) * 0.99 : 1 - 0.55 * fly)
         works.scale.set(1 + 0.03 * Math.sin(t * 22) * hold(t, 2.4, 2.6, 4.8, 5), 1 + 0.05 * Math.sin(t * 22) * hold(t, 2.4, 2.6, 4.8, 5), 1)
-        size(lorry, t > 5 ? 1.1 * pop(part(t, 5.1, 5.6)) * (1 - ramp(t, 9, 9.5)) : 0); bun.rotation.y = t * 0.8; bun.scale.setScalar(1 - 0.5 * ramp(t, 7.2, 8.8))
-        eaters.forEach((g, i) => { size(g, t > 0 ? 1.15 * part(t, 5.9, 6.2) * (1 - ramp(t, 9.2, 9.6)) : 0); g.position.set(0.4 + (i ? 0.95 : -0.95), 0.06 * Math.abs(Math.sin(t * 9 + i)) * hold(t, 7, 7.2, 8.8, 9), 0.95); g.rotation.y = i ? -1.1 : 1.1; g.rotation.x = 0.22 * Math.max(0, Math.sin(t * 8 + i * 2)) * hold(t, 7, 7.2, 8.8, 9) })
+        size(lorry, t > 5 ? 0.76 * pop(part(t, 5.1, 5.6)) * (1 - ramp(t, 9, 9.5)) : 0); bun.rotation.y = t * 0.8; bun.scale.setScalar(1 - 0.5 * ramp(t, 7.2, 8.8))
+        eaters.forEach((g, i) => { size(g, t > 0 ? 1.15 * part(t, 5.9, 6.2) * (1 - ramp(t, 9.2, 9.6)) : 0); g.position.set(0.4 + (i ? 0.7 : -0.7), 0.06 * Math.abs(Math.sin(t * 9 + i)) * hold(t, 7, 7.2, 8.8, 9), 0.95); g.rotation.y = i ? -1.1 : 1.1; g.rotation.x = 0.22 * Math.max(0, Math.sin(t * 8 + i * 2)) * hold(t, 7, 7.2, 8.8, 9) })
       },
       idle(_, dt) { if ((smoke += dt) > 1.7) { smoke = 0; puff(0.6) } },
       focus: 0.14, look: [0, 1.1, 0.2], photo: 6.6,
@@ -469,7 +463,7 @@ export default defineScene(place, {
       focus: 0.13, look: [0, 0.95, 0.2], photo: 5.2,
     })
     { // Solbergtårnet, the lookout by the motorway
-      const g = kit.group(root, 7.75, G, 1.35); kit.lathe(g, '#8a8f94', [[0.2, 0], [0.17, 1.5], [0.24, 1.6], [0.24, 1.75], [0, 1.75]], 0, 0, 0, 10); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; kit.rod(g, '#b9c0c4', [Math.cos(a) * 0.23, 0, Math.sin(a) * 0.23], [Math.cos(a + 0.6) * 0.21, 1.6, Math.sin(a + 0.6) * 0.21], 0.014) }
+      const g = kit.group(root, 7.5, G, -0.62); kit.lathe(g, '#8a8f94', [[0.2, 0], [0.17, 1.5], [0.24, 1.6], [0.24, 1.75], [0, 1.75]], 0, 0, 0, 10); for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; kit.rod(g, '#b9c0c4', [Math.cos(a) * 0.23, 0, Math.sin(a) * 0.23], [Math.cos(a + 0.6) * 0.21, 1.6, Math.sin(a + 0.6) * 0.21], 0.014) }
     }
 
     // ---------- Hvaler ----------
@@ -498,11 +492,11 @@ export default defineScene(place, {
         const k = hold(t, 0.2, 2, 9.4, 11.2)
         deep.visible = k > 0.005; deep.position.y = lerp(-2.15, 0.12, k); deep.position.z = 0.55
         buoy.position.set(-0.35, lerp(0, 2, k) + 0.02 * Math.sin(t * 3) * (t > 0 ? 1 : 0), lerp(0.4, 0.2, k))
-        redfish.forEach((g, i) => { const a = t * (0.7 + i * 0.1) + i * 2.1; g.position.set(Math.cos(a) * 1.1, 1.1 + i * 0.18 + 0.08 * Math.sin(t * 2 + i), Math.sin(a) * 0.5); g.rotation.y = -a - Math.PI / 2; g.rotation.z = 0.1 * Math.sin(t * 9) })
+        redfish.forEach((g, i) => { const a = t * (0.7 + i * 0.1) + i * 2.1; g.position.set(Math.cos(a) * 1.1, 1.1 + i * 0.18 + 0.08 * Math.sin(t * 2 + i), -0.32 + Math.sin(a) * 0.32); g.rotation.y = -a - Math.PI / 2; g.rotation.z = 0.1 * Math.sin(t * 9) })
         crab.position.set(-0.2 + 0.7 * Math.sin(t * 0.9), 0.3, 0.68); crab.rotation.z = 0.1 * Math.sin(t * 16)
         const s = ramp(t, 2, 9); diver.position.set(lerp(-1.2, 1.1, s), 1.45 - 0.35 * hop(t, 2.5, 8.5), 0.35); diver.rotation.z = -0.35 * Math.cos(Math.PI * s); diver.rotation.x = 0.1 * Math.sin(t * 6)
       },
-      focus: 0.14, look: [0, 1.15, 0.4], photo: 5.4,
+      focus: 0.15, look: [0, 1.35, 0.4], photo: 5.4,
     })
     // Summer at the smooth rocks: towels, a dip, and a boat with too many people in it.
     const bathers = [[-0.35, 18.1, '#e8402f'], [0.05, 18, '#ffd23f'], [-6.3, 17.3, '#3f9a94']] as [number, number, string][]
@@ -514,7 +508,7 @@ export default defineScene(place, {
     const whale = kit.live(root, -9.2, 0, 18), body = kit.live(whale), hump = kit.live(body)
     kit.ball(hump, '#a48b7e', 1.15, 0, -0.1, 0, 0.44, 0.62); kit.ball(hump, '#a48b7e', 0.7, 0.85, -0.16, 0, 0.34, 0.5); kit.ball(hump, '#8fae66', 0.62, -0.1, 0.13, 0, 0.24, 0.36)
     kit.ball(hump, '#dccfc2', 0.95, 0.4, -0.3, 0, 0.35, 0.56); for (const s of [-1, 1]) { kit.ball(hump, '#fffdf6', 0.075, 1.2, -0.02, s * 0.36); kit.ball(hump, '#1c1b26', 0.045, 1.24, -0.01, s * 0.41) }
-    kit.house(hump, barn, -0.3, 0, { w: 0.32, d: 0.4, h: 0.24, y: 0.33, roof: slate }); kit.spruce(hump, -0.62, 0.1, 0.45, 0.25); kit.spruce(hump, 0.1, -0.2, 0.38, 0.3); kit.flag(hump, 0.12, 0.33, 0.12, { h: 0.6 })
+    kit.house(hump, barn, -0.3, 0, { w: 0.32, d: 0.4, h: 0.24, y: 0.33, roof: slate }); kit.spruce(hump, -0.62, 0.1, 0.45, 0.25); kit.spruce(hump, 0.1, -0.2, 0.38, 0.3); kit.flag(hump, 0.12, 0.3, 0.12, { h: 1.1 })
     const fluke = kit.live(body, -1.05, -0.2, 0); kit.ball(fluke, '#a48b7e', 0.4, -0.25, 0, 0, 0.16, 0.2); for (const s of [-1, 1]) kit.ball(fluke, '#8d766b', 0.18, -0.66, 0.08, s * 0.24, 0.05, 0.28).rotation.y = s * 0.5
     const camper = doll(hump, '#ffd23f', { trousers: '#3b7ea1', hair: '#e0b04a' }, 0.32, 0.2, 0.4); camper.position.y = 0.3; camper.scale.setScalar(0.8)
     secret('whale', whale, {
@@ -545,6 +539,7 @@ export default defineScene(place, {
     kit.box(oldBridge, concrete, 0.44, 0.09, 1.6, 0, DECK - 0.065, -1.95)
     const swede = kit.live(oldBridge), middle = kit.live(oldBridge); kit.box(swede, concrete, 0.44, 0.09, 1.5, 0, DECK - 0.065, 1.9); kit.box(middle, concrete, 0.44, 0.09, 2.36, 0, DECK - 0.065, 0)
     const ribs = (p: T.Object3D, from: number, to: number) => { for (const s of [-1, 1]) kit.tube(p, concrete, Array.from({ length: 7 }, (_, i): P3 => { const z = lerp(from, to, i / 6); return [s * 0.14, 0.12 + 1.24 * (1 - (z / span) ** 2), z] }), 0.06); for (const z of [-0.8, -0.5, 0.5, 0.8]) if (z >= from && z <= to) for (const s of [-1, 1]) kit.rod(p, concrete, [s * 0.14, 1.36 - 1.24 * (z / span) ** 2, z], [s * 0.14, DECK - 0.05, z], 0.025) }
+    for (const [p, long, z] of [[middle, 2.36, 0], [swede, 1.47, 1.905]] as [T.Object3D, number, number][]) kit.box(p, '#6d6a70', 0.34, 0.03, long, 0, DECK + 0.024, z)
     ribs(oldBridge, -span, -0.38); ribs(swede, 0.38, span); ribs(middle, -0.38, 0.38)
     const vault = (p: T.Object3D, z: number, h: number) => kit.box(p, granite, 0.38, h, 0.13, 0, DECK - 0.1 - h, z)
     for (const z of [-1.2, -1.6]) vault(oldBridge, z, DECK - 0.1); const pillars = [1.2, 1.65].map((z) => { const g = kit.live(swede); vault(g, z, DECK - 0.1); return g })
@@ -571,13 +566,13 @@ export default defineScene(place, {
         size(storm, t > 0 ? ramp(t, 1.4, 2.4) * (1 - ramp(t, 4.6, 5.8)) : 0); storm.position.z = 0.9 + 0.1 * Math.sin(t * 2); bolt.visible = (t > 3.3 && t < 3.42) || (t > 3.48 && t < 3.62)
         boss.forEach((g, i) => { const s = i ? 1 : -1, k = ramp(t, 7.9, 9.1); size(g, t > 0 ? 1.05 * part(t, 7.6, 7.9) * (1 - ramp(t, 11.3, 11.8)) : 0); g.position.set(0, DECK + 0.02 + 0.03 * Math.abs(Math.sin(t * 10)) * (k < 1 ? 1 : 0), s * lerp(1.9, 0.17, k)); g.rotation.y = i ? Math.PI : 0; g.rotation.x = 0.16 * hop(t, 9.2, 9.7) + 0.16 * hop(t, 9.8, 10.3) })
       },
-      focus: 0.16, look: [0, 1.7, 0.1], photo: 3.6,
+      focus: 0.13, look: [0, 1.75, 0.3], walk: [[0, 58, 24]], photo: 3.6,
     })
 
     // ---------- "Hello, beautiful" ----------
-    const crossing = curve([[-7.95, 0.02, 0.75], [-7.3, 0.02, 1.25], [-6.4, 0.02, 1.45]])
-    for (const [x, z, t] of [[-8.25, 0.6, -0.5], [-6.1, 1.5, -0.15]]) { const m = kit.box(root, wood, 0.5, 0.06, 0.24, x, 0.22, z); m.rotation.y = t; kit.lamp(root, x - 0.05, z - 0.15, 0.25, 0.42) }
-    const ferry = kit.live(root), hullF = kit.live(ferry); hullF.scale.setScalar(0.8)
+    const crossing = curve([[-7.64, 0.02, 0.87], [-7.25, 0.02, 1.16], [-6.84, 0.02, 1.4]])
+    for (const [x, z, t] of [[-8.2, 0.56, -0.5], [-6.2, 1.5, -0.15]]) { const m = kit.box(root, wood, 0.36, 0.06, 0.24, x, 0.22, z); m.rotation.y = t; kit.lamp(root, x + 0.02, z - 0.07, 0.27, 0.42) }
+    const ferry = kit.live(root), hullF = kit.live(ferry); hullF.scale.setScalar(0.64)
     kit.area(hullF, '#fffdf6', [[-0.55, -0.24], [0.4, -0.24], [0.62, 0], [0.4, 0.24], [-0.55, 0.24]], { soft: false, y: -0.03, h: 0.17 }); kit.area(hullF, '#c8372d', [[-0.57, -0.25], [0.41, -0.25], [0.64, 0], [0.41, 0.25], [-0.57, 0.25]], { soft: false, y: -0.01, h: 0.05 })
     kit.box(hullF, kit.window, 0.62, 0.17, 0.38, -0.08, 0.14, 0); kit.box(hullF, '#fffdf6', 0.72, 0.04, 0.44, -0.08, 0.31, 0); kit.box(hullF, '#fffdf6', 0.2, 0.13, 0.24, 0.12, 0.34, 0); kit.box(hullF, kit.window, 0.21, 0.06, 0.22, 0.12, 0.38, 0)
     const skipper = doll(hullF, '#23283a', { hair: '#e0b04a', hat: '#ffffff' }, 0.44, 0, Math.PI / 2); skipper.position.y = 0.13; skipper.scale.setScalar(0.75)
@@ -585,7 +580,7 @@ export default defineScene(place, {
     { const b = kit.group(hullF, -0.36, 0.14, 0.13); for (const x of [-0.1, 0.1]) kit.ring(b, '#33394a', 0.06, 0.01, x, 0.07, 0); kit.rod(b, '#e8402f', [-0.1, 0.07, 0], [0.06, 0.13, 0], 0.012); kit.rod(b, '#e8402f', [0.1, 0.07, 0], [0.06, 0.17, 0], 0.012) }
     const speech = kit.live(ferry, 0, 1.2, 0), words = ['Go’vakker!', 'Hello, beautiful!'].map((w) => { const g = kit.live(speech); g.rotation.y = -0.28; kit.sign(g, w, 0.36, 0, 0, 0, { bg: '#ffffff', ink: '#a8433a', font: '700 104px Georgia, serif' }); return g })
     kit.cone(speech, '#ffffff', 0.09, 0.24, 0, -0.4, -0.02, 4).rotation.x = Math.PI; speech.children[2].position.y = -0.18
-    const queue = [doll(root, '#e9b23b', { skirt: '#a8433a' }, -8.2, 0.42, 0.9), doll(root, '#6b7a55', {}, -6.02, 1.32, -1.2)]; queue.forEach((g) => { g.position.y = 0.28; g.scale.setScalar(0.62) })
+    const queue = [doll(root, '#e9b23b', { skirt: '#a8433a' }, -8.2, 0.42, 0.9), doll(root, '#6b7a55', {}, -6.05, 1.68, -1.2)]; queue.forEach((g) => { g.position.y = 0.28; g.scale.setScalar(0.62) })
     const route = (k: number) => { const u = 0.5 - 0.5 * Math.cos(k), v = Math.min(1, Math.max(0, u * 1.24 - 0.12)); ferry.position.copy(crossing.getPointAt(v)); const d = crossing.getTangentAt(v); ferry.rotation.y = Math.atan2(-d.z, d.x) }
     let phase = 0
     secret('ferry', ferry, {
@@ -610,23 +605,24 @@ export default defineScene(place, {
     canal(shared, SHELF, LOCK)
 
     // ---------- every day ----------
-    // The E6: Oslo one way, Gothenburg the other.
-    const cars = ['#e8402f', '#3f78b5', '#f4f1e8', '#e9b23b', '#3f9a94', '#8a8f94', '#c8573c'].map((c, i) => ({ g: kit.car(root, c), line: i < 5 ? E6 : i < 6 ? OLDROAD : R110, v: (i % 2 ? -1 : 1) * (i < 5 ? 0.012 : 0.028), off: i * 0.21, lane: i < 5 ? 0.13 : 0.09 }))
+    // The E6: Oslo one way, Gothenburg the other. Two take the old bridge or the way through Fredrikstad.
+    const straight = roads.trip(['e6', [-10.9, -27.2], [12.4, 26.5]]), over = roads.trip(['e6', [-10.9, -27.2], [10.7, 3.9]], ['halden', [10.7, 3.9], [14.3, 4.25]], ['old', [14.3, 4.25], [11.1, 18.8]], ['e6', [11.1, 18.8], [12.4, 26.5]]), viaTown = roads.trip(['e6', [-10.9, -27.2], [-10, -13]], ['r110', [-10, -13], [5.4, -0.85]], ['e6', [5.4, -0.85], [12.4, 26.5]])
+    const cars = ['#e8402f', '#3f78b5', '#f4f1e8', '#e9b23b', '#3f9a94', '#8a8f94', '#c8573c'].map((c, i) => ({ g: kit.car(root, c), line: i < 5 ? straight : i < 6 ? over : viaTown, v: (i % 2 ? -1 : 1) * 0.85, off: i * 0.21 + (i > 4 ? 0.06 : 0) }))
     cars.forEach(({ g }) => g.scale.setScalar(0.62))
-    const eye = new T.Vector3(), way = new T.Vector3()
-    every((t) => cars.forEach(({ g, line, v, off, lane }) => {
-      const k = (((t * v + off) % 1) + 1) % 1, s = v > 0 ? 1 : -1; line.getPointAt(k, eye); line.getTangentAt(k, way)
-      g.position.set(eye.x - way.z * lane * s, eye.y + 0.01, eye.z + way.x * lane * s); g.rotation.set(0, Math.atan2(-way.z * s, way.x * s), Math.asin(Math.max(-1, Math.min(1, way.y))) * s); g.visible = k > 0.012 && k < 0.988 && !(line === OLDROAD && !middle.visible)
+    const eye = new T.Vector3(), way = new T.Vector3(), LANE = 0.095
+    every((t) => cars.forEach(({ g, line, v, off }) => {
+      const s = Math.sign(v), d = (((t * v + off * line.long) % line.long) + line.long) % line.long; line.at(d, eye); line.at(d + 0.12, way); way.sub(line.at(d - 0.12, new T.Vector3())).normalize()
+      g.position.set(eye.x - way.z * LANE * s, eye.y + 0.01, eye.z + way.x * LANE * s); g.rotation.set(0, Math.atan2(-way.z * s, way.x * s), Math.asin(way.y * s)); g.visible = !(line === over && !middle.visible)
     }))
     // The ferry between Moss and Horten, the busiest in the country, and the traffic in the skerries.
     const basto = vehicles.carFerry(kit, kit.live(root), 'basto', 2)
-    const fjord = curve([[-14.75, 0, -13.7], [-16.6, 0, -12.9], [-22.6, 0, -12.2]]); kit.box(root, '#8a8f94', 0.7, 0.1, 0.36, -14, 0.25, -13.95).rotation.y = -0.25
+    const fjord = curve([[-15.55, 0, -13.42], [-16.6, 0, -12.9], [-22.6, 0, -12.2]]); kit.box(root, '#8a8f94', 0.7, 0.1, 0.36, -14.12, 0.25, -13.95).rotation.y = -0.25
     every((t) => { const k = 0.5 - 0.5 * Math.cos(t * 0.13), v = Math.min(1, Math.max(0, k * 1.16 - 0.08)); sail(basto, fjord, v) })
     const trawler = kit.boat(root, 0, 0, { len: 1, color: '#c8372d' }); kit.rod(trawler, '#33394a', [-0.32, 0.1, 0], [-0.32, 0.62, 0], 0.016); for (const s of [-1, 1]) kit.rod(trawler, '#33394a', [-0.32, 0.5, 0], [-0.45, 0.3, s * 0.3], 0.012)
     const gulls = [0, 1, 2].map((i) => kit.gull(trawler, 0, 0.7, 0, 0.6 + i * 0.08))
     const sailboats = ['#fffdf6', '#f4c72f'].map((c) => { const g = kit.boat(root, 0, 0, { len: 0.8, color: '#fffdf6', cabin: '' }); kit.rod(g, '#8a5a3a', [0.05, 0.05, 0], [0.05, 1, 0], 0.014); kit.cut(g, c, [[0.02, 0.16], [0.02, 0.95], [-0.36, 0.18]], 0.012); kit.cut(g, '#ffffff', [[0.08, 0.16], [0.08, 0.8], [0.36, 0.14]], 0.012); return g })
     const ringOf = (pts: P2[]) => new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0.02, z)), true)
-    const seas = [ringOf([[-14, 7], [-13.7, 12], [-15.2, 15.6], [-17.6, 11], [-16.8, 6]]), ringOf([[-1.8, 10.3], [0.6, 11], [3.2, 11], [3.7, 11.8], [1, 12], [-1.5, 11.2]]), ringOf([[5.4, 14.6], [6.3, 14.1], [5, 16.2], [4.8, 18], [4.5, 19.5], [4.75, 17]])]
+    const seas = [ringOf([[-14, 7], [-13.7, 12], [-15.2, 15.6], [-17.6, 11], [-16.8, 6]]), ringOf([[-1.8, 10.3], [0.6, 11], [3.2, 11], [3.7, 11.8], [1, 12], [-1.5, 11.2]]), ringOf([[5.3, 14.9], [6.1, 14.7], [5.2, 16.2], [4.8, 18], [4.5, 19.5], [4.75, 17]])]
     const loop = (g: T.Object3D, c: T.CatmullRomCurve3, k: number) => { const u = ((k % 1) + 1) % 1; c.getPointAt(u, eye); c.getTangentAt(u, way); g.position.copy(eye); g.rotation.y = Math.atan2(-way.z, way.x) }
     every((t) => {
       loop(trawler, seas[0], t * 0.012); trawler.rotation.z = 0.04 * Math.sin(t * 1.6)
@@ -641,7 +637,7 @@ export default defineScene(place, {
     const furrow = ringOf([[4, -3.7], [4.5, -4], [5, -3.85], [5.15, -3.45], [4.6, -3.2], [4.1, -3.35]])
     every((t) => { loop(tractor, furrow, t * 0.02); tractor.position.y = G + 0.03 })
     // Street lamps where the nights are long.
-    for (const [x, z] of [[-9.3, -3.1], [-7.2, -1.9], [-9.4, 0.2], [-2.6, -1.35], [1.4, -11.55], [4.2, -10.6], [-11.7, -14.7], [-11.4, -16.3], [15.9, 6.05], [17.1, 8.1], [18.2, 8.9], [2.05, 15.35], [-1, -1]] as P2[]) if (!homes.some(([a, b]) => Math.hypot(a - x, b - z) < 0.5)) kit.lamp(root, x, z, up(x, z) - 0.02, 0.6)
+    for (const [x, z] of [[-9.3, -3.1], [-7.2, -1.9], [-9.4, 0.2], [-2.7, -0.75], [1.4, -11.8], [4.2, -10.6], [-11.7, -14.7], [-11.4, -16.3], [15.9, 6.05], [17.0, 7.5], [18.75, 8.75], [2.05, 15.35], [-1, -1]] as P2[]) if (!homes.some(([a, b]) => Math.hypot(a - x, b - z) < 0.5)) kit.lamp(root, x, z, up(x, z) - 0.02, 0.6)
     // The lighthouse turns its beam when it is dark.
     const beam = kit.live(root, -1.35, 0.85, 18.35), ray = new T.MeshBasicMaterial({ color: '#ffe9a8', transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }); { const m = kit.cone(beam, ray, 0.42, 3.4, 0, 0, 0, 12); m.rotation.z = Math.PI / 2; m.position.x = 3.4 }
     every((t) => { beam.visible = night() > 0.05; ray.opacity = 0.3 * night(); beam.rotation.y = t * 0.8 })
