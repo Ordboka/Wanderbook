@@ -7,7 +7,7 @@ import water from './water.json'
 const plan = {
   relief, border, water, perKm: 0.132, rise: 1.9, rim: 19, squeeze: 0.82, center: [61.27, 16.2],
   spots: {
-    goat: [60.69, 17.13, 1.3], snow: [61.09, 17.09, 1.15], cars: [60.46, 16.86, 1.25], sandviken: [60.63, 16.62, 0.7],
+    gavle: [60.675, 17.142, 1.3], snow: [61.09, 17.09, 1.15], cars: [60.46, 16.86, 1.25], sandviken: [60.63, 16.62, 0.7],
     farm: [61.49, 16.13, 1.3], bandy: [61.86, 15.94, 1.25], staffan: [61.42, 16.95, 1.05],
   },
   routes: [

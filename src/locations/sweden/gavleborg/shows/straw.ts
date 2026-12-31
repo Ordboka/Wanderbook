@@ -3,7 +3,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import { SUNRISE, defineFinale, type Cue } from '@/engine/party'
 import { V, away, beat, chord, crowd, mould, onLand } from '@/engine/stagecraft'
 import { dots } from '@/engine/letters'
-import { ground } from '../ground'
+import { DRIFT, ground } from '../ground'
 import { NAME, TREE, county, draped, hand, hush, over, reachOf, repaint, step } from '../stage'
 import { RED, STRAW, goat } from '../models'
 
@@ -18,8 +18,11 @@ export default defineFinale({
   show(stage) {
     const { kit, root, sound, sparks, perform } = stage, land = ground(), foot = over(), top = draped(foot); hush(stage)
     const LAID = 4.6, SNIFF = 4.9, OFF = 5.7, EAT = 8.5, FULL = 10.7, BACK = 12.7, PUSH = 13.2, OUT = 14.3, DONE = 15.25, END = 19, AT: [number, number] = [2.55, 4.75], WIDE = 6.4, LONG = 0.74
-    const sheet = onLand(stage, NAME, top, { at: AT, wide: WIDE }), S = sheet.size, last = NAME.length - 1, SQUARE = land.spot('goat')
-    const own = stage.target('goat').children.find((o) => Math.abs(o.position.x + 0.04) < 1e-3 && o.userData.live)!, HOME = V(SQUARE.x - 0.04, SQUARE.y + 0.02, SQUARE.z), FACE = -0.42; away(root, own)
+    const sheet = onLand(stage, NAME, top, { at: AT, wide: WIDE }), S = sheet.size, last = NAME.length - 1, SQUARE = land.spot('gavle')
+    // Its square: two fences, because one was not enough, and the camera. Tonight this stands where the town has its sign.
+    const HOME = V(SQUARE.x - 0.04, SQUARE.y + 0.02, SQUARE.z), FACE = -0.42, yard = kit.live(root, SQUARE.x, SQUARE.y, SQUARE.z); for (const d of stage.doors) if (d.path.endsWith('/gavle')) away(root, d.group)
+    kit.disk(yard, DRIFT, 1.24, 0.03, 0, -0.01, 0, 1.2, 40); for (const r of [0.6, 0.72]) { const n = Math.round(r * 40); for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU; kit.rod(yard, '#e9e4da', [Math.cos(a) * r, 0.02, Math.sin(a) * r], [Math.cos(a) * r, 0.12, Math.sin(a) * r], 0.009); kit.rod(yard, '#e9e4da', [Math.cos(a) * r, 0.1, Math.sin(a) * r], [Math.cos(b) * r, 0.1, Math.sin(b) * r], 0.007) } }
+    const camera = kit.group(yard, 0.86, 0, 0.36); kit.rod(camera, '#3d4454', [0, 0, 0], [0, 0.62, 0], 0.014); kit.box(camera, '#e6e9ee', 0.14, 0.06, 0.06, -0.03, 0.6, 0).rotation.y = -0.5; kit.ball(camera, kit.lit('#ff4a3c'), 0.013, -0.03, 0.67, 0.02)
 
     // ---------- sheaves, laid down one by one ----------
     const sheaf = mould((g) => { kit.rod(g, STRAW, [-0.15, 0, 0], [0.15, 0, 0], 0.045); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU, r = 0.047, e = 0.02 * dice(i, 2); kit.rod(g, TONES[i % 4], [-0.18 - e, Math.cos(a) * r * 1.35, Math.sin(a) * r * 1.35], [0, Math.cos(a) * r, Math.sin(a) * r], 0.014); kit.rod(g, TONES[(i + 1) % 4], [0, Math.cos(a) * r, Math.sin(a) * r], [0.18 + e, Math.cos(a) * r * 1.35, Math.sin(a) * r * 1.35], 0.014) } kit.rod(g, RED, [-0.02, 0, 0], [0.02, 0, 0], 0.064) })
