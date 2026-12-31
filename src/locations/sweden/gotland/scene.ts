@@ -35,10 +35,10 @@ export default defineScene(place, {
 
     // ---------- houses of plastered limestone, and small things that belong to them ----------
     for (const h of land.homes) home(kit, root, h.i % 7 === 5 ? 'falu' : 'gotland', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i, wall: h.i % 5 === 2 ? '#f0d9a8' : h.i % 7 === 5 ? undefined : ['#f4eee0', '#ece3cf'][h.i % 2] })
-    const put = (lat: number, lon: number, r = 0.25) => { const [x, z] = land.clearing(lat, lon, r); return { x, z, g: kit.group(root, x, floor(x, z) - 0.02, z) } }
+    const put = (lat: number, lon: number, r = 0.25) => { const [x, z] = land.clearing(lat, lon, r, Math.min(r, 0.28)); return { x, z, g: kit.group(root, x, floor(x, z) - 0.02, z) } }
     const sails = [[57.29, 18.7], [57.4, 18.82], [57.05, 18.34], [57.94, 19.3], [57.18, 18.29], [57.83, 18.72], [57.12, 18.4]].map(([a, b], i) => { const { g } = put(a, b); g.rotation.y = -0.5 + 0.25 * i; return mill(kit, g, 0.58) })
     for (const [a, b] of [[57.91, 19.12], [57.85, 18.68], [57.3, 18.55]]) { const { g } = put(a, b, 0.24); g.rotation.y = b * 9; lambgift(kit, g) }
-    const flock = [[57.95, 19.3], [57.93, 19.15], [57.36, 18.42], [57.2, 18.3], [57.0, 18.26], [57.78, 18.6], [57.47, 18.75], [57.3, 18.28], [57.87, 18.8]].flatMap(([a, b], k) => { const { x, z } = put(a, b, 0.34); return [0, 1, 2].map((i) => { const o = sheep(kit, root, 0.72, i + k), u = x + 0.2 * Math.cos(i * 2.1 + k), v = z + 0.17 * Math.sin(i * 2.1 + k); o.position.set(u, floor(u, v) - 0.01, v); o.rotation.y = i * 2.2 + k; return o }) })
+    const flock = [[57.95, 19.3], [57.93, 19.15], [57.36, 18.42], [57.2, 18.3], [57.03, 18.24], [57.78, 18.6], [57.47, 18.75], [57.3, 18.28], [57.87, 18.8]].flatMap(([a, b], k) => { const { x, z } = put(a, b, 0.34); return [0, 1, 2].map((i) => { const o = sheep(kit, root, 0.72, i + k), u = x + 0.2 * Math.cos(i * 2.1 + k), v = z + 0.17 * Math.sin(i * 2.1 + k); o.position.set(u, floor(u, v) - 0.01, v); o.rotation.y = i * 2.2 + k; return o }) })
     // Lighthouses: Hoburgen in the south, Fårö in the east, and Gotska Sandön all alone in the north, on its sand.
     for (const [a, b, h, band] of [[56.93, 18.155, 0.6, ''], [57.958, 19.345, 0.6, '#c8402f'], [58.39, 19.2, 0.55, '']] as const) { const { g } = put(a, b, 0.2); light(kit, g, h, band) }
     // The Old Man of Hoburgen, who has been looking out to sea with that nose since the ice left.
