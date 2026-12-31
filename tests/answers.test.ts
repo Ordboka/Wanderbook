@@ -26,3 +26,9 @@ test('other questions, more of them or fewer: then it is all worked out again', 
   }
   expect(hill(1, 1)).toBe(Math.sin(0.3) * Math.cos(0.2)) // and afterwards it is just the question again
 })
+test('a place that changes gets its answers once', () => {
+  let asked = 0; const deep = known((x: number, _z: number) => { asked++; return x / 3 }), all = () => walk(100, deep)
+  const tape = unpack(pack({ ...record(all), once: true })); asked = 0
+  quickly(tape, all); expect(asked).toBe(0)
+  quickly(tape, all); expect(asked).toBe(100)
+})

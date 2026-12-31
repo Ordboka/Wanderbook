@@ -4,8 +4,8 @@
 
 type Ask = (...a: any[]) => number | boolean
 
-/** What was asked while a place was built: the answers in order, and where every `CHECK`th question was about. `exact` are the ones that were not rounded. */
-export interface Tape { values: ArrayLike<number>; spots: ArrayLike<number>; exact: ReadonlySet<number> }
+/** What was asked while a place was built: the answers in order, and where every `CHECK`th question was about. `exact` are the ones that were not rounded. `once`: only for the first visit, because the place is another one after that. */
+export interface Tape { values: ArrayLike<number>; spots: ArrayLike<number>; exact: ReadonlySet<number>; once?: boolean }
 const CHECK = 32, NEAR = 1e-3
 /** Answers are rounded to this, so that they pack well. Those that come back again and again (the rim, the sea) are kept as they are. */
 const FINE = 8192, OFTEN = 8, MOST = 255
@@ -53,10 +53,10 @@ export function replay({ values, spots }: Tape, build: () => void) {
 }
 
 /** Differences from one answer to the next, a layer for each byte: most of it zeros, which zips well. */
-export function pack({ values, spots, exact }: Tape): Uint8Array {
-  const list = [...exact], place = new Map(list.map((v, i) => [v, i + 1])), n = values.length, out = new Uint8Array(12 + list.length * 8 + spots.length * 4 + n * 4), head = new DataView(out.buffer)
-  head.setUint32(0, n, true); head.setUint32(4, list.length, true); head.setUint32(8, spots.length, true)
-  let at = 12
+export function pack({ values, spots, exact, once }: Tape): Uint8Array {
+  const list = [...exact], place = new Map(list.map((v, i) => [v, i + 1])), n = values.length, out = new Uint8Array(16 + list.length * 8 + spots.length * 4 + n * 4), head = new DataView(out.buffer)
+  head.setUint32(0, n, true); head.setUint32(4, list.length, true); head.setUint32(8, spots.length, true); head.setUint32(12, once ? 1 : 0, true)
+  let at = 16
   for (const v of list) { head.setFloat64(at, v, true); at += 8 }
   for (let i = 0; i < spots.length; i++) { head.setFloat32(at, spots[i], true); at += 4 }
   for (let i = 0, last = 0; i < n; i++) {
@@ -69,7 +69,7 @@ export function pack({ values, spots, exact }: Tape): Uint8Array {
 }
 export function unpack(bytes: Uint8Array): Tape {
   const head = new DataView(bytes.buffer, bytes.byteOffset), n = head.getUint32(0, true), many = head.getUint32(4, true), seen = head.getUint32(8, true), values = new Float64Array(n), spots = new Float32Array(seen), exact: number[] = []
-  let at = 12
+  let at = 16
   for (let i = 0; i < many; i++, at += 8) exact.push(head.getFloat64(at, true))
   for (let i = 0; i < seen; i++, at += 4) spots[i] = head.getFloat32(at, true)
   for (let i = 0, last = 0; i < n; i++) {
@@ -77,11 +77,13 @@ export function unpack(bytes: Uint8Array): Tape {
     const z = bytes[at + n + i] | (bytes[at + 2 * n + i] << 8) | (bytes[at + 3 * n + i] << 16)
     last += z & 1 ? -(z + 1) / 2 : z / 2; values[i] = last / FINE
   }
-  return { values, spots, exact: new Set(exact) }
+  return { values, spots, exact: new Set(exact), once: head.getUint32(12, true) === 1 }
 }
 
 /** Fetches the answers for a place. No answers is fine too. The name of this build is in the address: those of another one are of no use. */
-export async function answers(path: string): Promise<Tape | undefined> {
+const got = new Map<string, Promise<Tape | undefined>>()
+export const answers = (path: string) => { if (!got.has(path)) got.set(path, fetched(path).then((tape) => { if (!tape) got.delete(path); return tape })); return got.get(path)! }
+async function fetched(path: string): Promise<Tape | undefined> {
   if (!import.meta.env.PROD || typeof DecompressionStream === 'undefined') return
   try {
     const build = document.querySelector<HTMLScriptElement>('script[type=module][src]')!.src.match(/([^/]+)\.js/)![1], got = await fetch(`/answers/${build}/${path}.bin`)
@@ -89,8 +91,9 @@ export async function answers(path: string): Promise<Tape | undefined> {
     return unpack(new Uint8Array(await new Response(got.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()))
   } catch { return }
 }
+const been = new Set<Tape>()
 /** Makes something with the answers, or without them if they do not fit: another browser may round a sum the other way. */
 export function quickly<X>(tape: Tape | undefined, make: () => X): X {
-  if (tape) try { let made!: X; replay(tape, () => { made = make() }); return made } catch (error) { if (!(error instanceof Astray)) console.warn(error) }
+  if (tape && !(tape.once && been.has(tape))) try { been.add(tape); let made!: X; replay(tape, () => { made = make() }); return made } catch (error) { if (!(error instanceof Astray)) console.warn(error) }
   return make()
 }
