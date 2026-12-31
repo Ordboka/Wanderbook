@@ -25,7 +25,7 @@ function hat(kit: Kit, p: T.Object3D, [kind, color]: (typeof HATS)[number]) {
 }
 
 export default defineFinale({
-  text: 'In Umeå you can say yes just by breathing in. When a news site came to film it, there was no trace of the word “jo” left, only air. Linguists cannot agree how to spell it: some write “.jo”, others “schvuu” or “schwup”. It counts as a weak yes. That depends on who says it.',
+  text: 'In Umeå you can say yes just by breathing in. When a news site came to film it, there was no trace of a “jo” left, only air. Linguists cannot agree how to spell it: some write “.jo”, others “schvuu” or “schwup”. It counts as a weak yes. That depends on who says it.',
   source: 'https://www.thelocal.se/20191207/the-story-behind-the-strange-northern-swedish-way-to-say-yes/',
 
   // A visitor on the white meadow outside town asks if this is Umeå. One breathes in a yes, and a letter of dandelion down goes with it. One more. Then all the others at once, and there is the name, green on white. The visitor tries it too, and is much too good at it: all the down in town, the new leaves of the birches, and every hat. One small yes more, and it all comes out again. The down knows where it is, and lands as the name.
