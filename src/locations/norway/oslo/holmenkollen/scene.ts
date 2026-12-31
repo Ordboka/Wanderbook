@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { known } from '@/engine/answers'
 import { TAU, boing, dice, hold, hop, inReach, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import { PALE_SNOW, outskirts } from '@/engine/outskirts'
@@ -72,11 +73,11 @@ export default defineScene(place, {
       return line.map((p, k): P3 => { const near = high.slice(Math.max(0, k - (i < 2 ? 1 : 4)), k + (i < 2 ? 2 : 5)); return [p.x, near.reduce((a, b) => a + b) / near.length, p.z] })
     })
     const ditch = Float64Array.from(dug.flat())
-    const up = (x: number, z: number) => {
+    const up = known((x: number, z: number) => {
       let best = 1.2, second = 1.2, y = 0, y2 = 0; for (let i = 0; i < ditch.length; i += 3) { const a = ditch[i], h = ditch[i + 1], b = ditch[i + 2]; if (!inReach(x - a, z - b, second)) continue; const d = Math.hypot(x - a, z - b); if (d < best) { second = best; y2 = y; best = d; y = h } else if (d < second) { second = d; y2 = h } }
       if (best > 0.95) return raw(x, z)
       return lerp(second < 1.2 ? lerp(y, y2, best / (best + second + 1e-6)) : y, raw(x, z), ramp(best, 0.42, 0.95))
-    }
+    })
     {
       const rings = 46, seg = 150, pos: number[] = [], col: number[] = [], c = new T.Color(), rim = R - 0.02
       const grid = Array.from({ length: rings + 1 }, (_, i) => Array.from({ length: seg }, (_, j): P3 => { const r = (i / rings) * rim, a = (j / seg) * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r; return [x, up(x, z), z] }))
@@ -943,7 +944,7 @@ export default defineScene(place, {
       for (let i = 0; i < 3; i++) { kit.mesh(g, layer[i], c, 0, 0.36 + i * 0.24, 0); if (snowy) kit.mesh(g, powder[i], '#f3f8fb', 0, 0.435 + i * 0.24, 0) }
     }
     // Thick in the north, where the forest goes on for thirty kilometres, and thin among the gardens in the south.
-    kit.forest(root, 0, 0, R, 1500, { height: up, skip: (x, z) => dice(x, z * 3) < 0.12 + 0.75 * ramp(z, 1, 12) || (x > 8 && z > -9 && z < 7 && dice(z, x) < 0.72) || (x < -5 && x > -13 && z > -8 && z < 1 && dice(z, x) < 0.45) || busy(x, z), kind: spruce, size: 1.1, seed: 3 })
+    kit.forest(root, 0, 0, R, 1500, { height: up, skip: known((x: number, z: number) => dice(x, z * 3) < 0.12 + 0.75 * ramp(z, 1, 12) || (x > 8 && z > -9 && z < 7 && dice(z, x) < 0.72) || (x < -5 && x > -13 && z > -8 && z < 1 && dice(z, x) < 0.45) || busy(x, z)), kind: spruce, size: 1.1, seed: 3 })
     // Somebody has to look at it all from above.
     const clouds = [kit.cloud(root, -12, 13.5, -9, 1.6), kit.cloud(root, 13, 12, -9, 1.3)]
     every((t) => clouds.forEach((c, i) => { c.position.x = (i ? 13 : -12) + 0.7 * Math.sin(t * 0.09 + i * 2) }))

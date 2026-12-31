@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { known } from '@/engine/answers'
 import { dashes, readBorder } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
@@ -30,8 +31,8 @@ export default defineScene(place, {
     kit.island(root, { ...RIM, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     const SITES = [TOWER, HEAD, FELL, FARM], land = ground(SITES, VILLAGES, DOORS), { at, height, rail, homes, taken, free } = land, { own: mine } = readBorder(border, land, 0.42), { lines } = readBorder(border, land)
     // The coast is too ragged for the border to follow every fjord. A spot that is surrounded by the county belongs to it.
-    const known = new Map<string, boolean>(), quick = (x: number, z: number) => { const a = Math.round(x * 4), b = Math.round(z * 4), k = `${a},${b}`; let v = known.get(k); if (v === undefined) known.set(k, (v = mine(a / 4, b / 4))); return v }
-    const own = (x: number, z: number) => { if (mine(x, z)) return true; let yes = 0, all = 0; for (const r of [0.5, 0.9, 1.4]) for (let i = 0; i < 8; i++) { const u = x + r * Math.cos(i * 0.785 + r), v = z + r * Math.sin(i * 0.785 + r); if (height(u, v) > 0) { all++; if (quick(u, v)) yes++ } } return yes > all * 0.55 }
+    const asked = new Map<string, boolean>(), quick = (x: number, z: number) => { const a = Math.round(x * 4), b = Math.round(z * 4), k = `${a},${b}`; let v = asked.get(k); if (v === undefined) asked.set(k, (v = mine(a / 4, b / 4))); return v }
+    const own = known((x: number, z: number) => { if (mine(x, z)) return true; let yes = 0, all = 0; for (const r of [0.5, 0.9, 1.4]) for (let i = 0; i < 8; i++) { const u = x + r * Math.cos(i * 0.785 + r), v = z + r * Math.sin(i * 0.785 + r); if (height(u, v) > 0) { all++; if (quick(u, v)) yes++ } } return yes > all * 0.55 })
     // Svartisen, in two halves, and Okstindan.
     const ICE = [[66.72, 13.95, 0.95], [66.6, 14.22, 0.85], [66.02, 14.3, 0.42]].map(([a, b, r]) => { const [x, z] = at(a, b); return { x, z, r } })
     const [fx, fz] = at(FELL[0], FELL[1]) // level ground there, without stray specks of snow

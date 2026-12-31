@@ -23,8 +23,8 @@ function sorted(m: T.Mesh) {
   known.set(m, { geometry, version: p.version, side: material.side, scenery })
   return scenery
 }
-/** Call it while a place loads, and the first move of the mouse does not have to wait. */
-export function sortBig(root: T.Object3D) { root.traverse((o) => { if (o instanceof T.Mesh) sorted(o) }) }
+/** The work that the first move of the mouse would have to wait for, in small pieces. */
+export function sortBig(root: T.Object3D) { const jobs: (() => void)[] = []; root.traverse((o) => { if (o instanceof T.Mesh && (o.geometry.index?.count ?? o.geometry.attributes.position?.count ?? 0) >= BIG * 3) jobs.push(() => void sorted(o)) }); return jobs }
 
 /** The first thing along the ray that can be seen, and where it is hit. Sprites, ghosts and `skip` do not count. */
 export function first(root: T.Object3D, caster: T.Raycaster, skip?: T.Object3D): { object: T.Object3D; point: T.Vector3 } | undefined {

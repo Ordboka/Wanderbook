@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { known } from '@/engine/answers'
 import type { P2, P3, Paint } from '@/engine/kit'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { canal } from './canal'
@@ -180,7 +181,7 @@ export default defineScene(place, {
     const apart = (a: Lot, b: Lot) => [a.turn, a.turn + Math.PI / 2, b.turn, b.turn + Math.PI / 2].some((q) => { const on = (l: Lot) => corners(l).map(([x, z]) => x * Math.cos(q) - z * Math.sin(q)), p = on(a), r = on(b); return Math.max(...p) < Math.min(...r) || Math.max(...r) < Math.min(...p) })
     const claim = (x: number, z: number, w: number, d: number, turn = 0) => { const l = { x, z, w: w + 0.16, d: d + 0.16, turn }; claimed.push(l); homes.push([x, z]); return l }
     /** The ground under a house: level enough, and nothing else there. */
-    const fits = (l: Lot) => { const c = corners(l), all = [...c, ...c.map(([x, z], i): P2 => [(x + c[(i + 1) % 4][0]) / 2, (z + c[(i + 1) % 4][1]) / 2]), [l.x, l.z] as P2], hs = all.map(([x, z]) => crust(x, z)); return Math.max(...hs) - Math.min(...hs) < 0.07 && Math.min(...hs) > 0.25 && all.every(([x, z]) => roads.free(x, z) > 0.05) && claimed.every((o) => Math.hypot(o.x - l.x, o.z - l.z) > 2 || apart(o, l)) }
+    const fits = known((l: Lot) => { const c = corners(l), all = [...c, ...c.map(([x, z], i): P2 => [(x + c[(i + 1) % 4][0]) / 2, (z + c[(i + 1) % 4][1]) / 2]), [l.x, l.z] as P2], hs = all.map(([x, z]) => crust(x, z)); return Math.max(...hs) - Math.min(...hs) < 0.07 && Math.min(...hs) > 0.25 && all.every(([x, z]) => roads.free(x, z) > 0.05) && claimed.every((o) => Math.hypot(o.x - l.x, o.z - l.z) > 2 || apart(o, l)) })
     const home = (x: number, z: number, i: number, y = up(x, z) - 0.015, s = 1, turn = dice(i, 17) * 3) => { claim(x, z, 0.52 * s, 0.62 * s, turn); kit.house(root, [white, '#f0d9a0', barn, '#fdf6e6', '#dfe6df', '#d98e62'][Math.floor(dice(i, 91) * 6)], x, z, { w: 0.52 * s, d: 0.62 * s, h: 0.4 * s, y, turn, pitch: 0.58, roof: dice(i, 5) > 0.45 ? tile : slate }) }
     const block = (c: string, w: number, h: number, d: number, x: number, z: number, turn = 0) => { claim(x, z, w, d, turn); kit.block(root, c, w, h, d, x, z, { y: up(x, z) - 0.02, turn }) }
     /** Scatters houses over a neighbourhood, on dry land and off the roads. */
