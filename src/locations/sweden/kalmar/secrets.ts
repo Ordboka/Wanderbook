@@ -66,7 +66,7 @@ export function secrets(stage: Stage) {
   {
     const { g, out } = plot(stage, 'thermo'), H = 1.16, LO = 0.2, at = (c: number) => LO + 0.06 + ((c + 40) / 84) * (H - 0.3)
     lawn(kit, g, '#8aa552', 1.12, 5); kit.disk(g, '#66656a', 0.66, 0.014, 0, 0.012, 0, 0.66, 40); kit.disk(g, '#a7b45e', 0.4, 0.03, 0, 0.012, 0, 0.38, 32); for (const a of [0.9, 2.5, 4.0, 5.6]) { const r = kit.box(g, '#66656a', 0.17, 0.014, 0.5, Math.sin(a) * 0.86, 0.011, Math.cos(a) * 0.86); r.rotation.y = a } for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; const b = kit.box(g, '#f2efe6', 0.05, 0.004, 0.012, Math.sin(a) * 0.53, 0.026, Math.cos(a) * 0.53); b.rotation.y = a }
-    home(kit, g, 'falu', -0.74, -0.52, { w: 0.3, d: 0.4, h: 0.22, y: 0.01, turn: 0.7, i: 1 }); home(kit, g, 'ochre', 0.72, -0.55, { w: 0.3, d: 0.42, h: 0.24, y: 0.01, turn: -0.6, i: 0 }); for (const [x, z, i] of [[-0.98, -0.2, 0], [1.0, -0.22, 4], [0.1, -0.98, 1]]) pine(kit, g, x, z, 0, 0.34, i)
+    home(kit, g, 'falu', -0.68, -0.46, { w: 0.3, d: 0.4, h: 0.22, y: 0.01, turn: 0.7, i: 1 }); home(kit, g, 'ochre', 0.66, -0.48, { w: 0.3, d: 0.42, h: 0.24, y: 0.01, turn: -0.6, i: 0 }); for (const [x, z, i] of [[-0.98, -0.2, 0], [1.0, -0.22, 4], [0.1, -0.98, 1]]) pine(kit, g, x, z, 0, 0.34, i)
     // White board, blue frame, one red line.
     kit.box(g, '#d8d4c8', 0.42, 0.06, 0.2, 0, 0.035, 0); kit.box(g, '#2f6fae', 0.36, H, 0.05, 0, 0.06, -0.02); kit.box(g, kit.lit('#f7f5ee'), 0.31, H - 0.06, 0.056, 0, 0.09, -0.018); kit.box(g, '#d5dde2', 0.052, H - 0.24, 0.02, 0, 0.26, 0.016)
     for (let c = -40; c <= 40; c += 5) for (const s of [-1, 1]) kit.box(g, '#2b2f3a', c % 10 ? 0.022 : 0.04, 0.006, 0.006, s * 0.056, at(c), 0.012)

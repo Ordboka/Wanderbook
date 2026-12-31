@@ -6,6 +6,8 @@ import { dice, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
 import { groundName } from '@/engine/names'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import { busStops } from './busstops'
+import { traffic, type Traffic } from './traffic'
 
 /** The output of scripts/bake-water.mjs. */
 export interface Water { lakes: { name: string; km2: number; ring: number[] }[]; rivers: { name: string; at: number[] }[] }
@@ -152,7 +154,7 @@ export function survey<S extends string>(plan: Plan<S>) {
     // And where two roads cross there is a crossroads, not a bridge.
     if (kind === 'road') for (const w of ways) if (w.kind === 'road') { let last = -99; line.forEach(([x, z], i) => { if (i - last < 2 / STEP || joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)) return; const q = w.pts.find((p) => Math.hypot(p.x - x, p.z - z) < STEP * 0.75); if (q) { joins.push({ e: i, w, y: q.y }); last = i } }) }
     const joined = (w: Way, i: number) => joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)
-    if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < 0.8) { const up = q.y + (w.kind === 'river' ? 0.1 : 0.2); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + 0.1) air[i] = true } }
+    if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < 0.8) { const up = q.y + (w.kind === 'river' ? 0.1 : w.kind === 'rail' ? 0.3 : 0.2); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + 0.1) air[i] = true } }
     if (!river) hs = soft(hs).map((h, i) => Math.max(h, hs[i] - 0.03))
     for (const { e, y } of joins) hs = hs.map((h, i) => lerp(y, h, ramp(Math.abs(i - e) * STEP, 0.3, 1.6)))
     const pts = line.map(([x, z], i) => { const l = river ? near(x, z, 0.08) : undefined; return { x, z, y: l ? l.l.y - 0.05 : river && wet[i] === 0 ? -0.04 : Math.max(river ? 0.03 : 0.1, hs[i]), dx: dirs[i][0], dz: dirs[i][1], bridge: air[i] } }), long = n * STEP
@@ -173,7 +175,7 @@ export function survey<S extends string>(plan: Plan<S>) {
   const round = (x: number, z: number, r: number) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => height(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)))
   for (const [lat, lon, n] of villages) { const [vx, vz] = land.at(lat, lon); for (let i = 0, built = 0; i < 40 + n * 14 && built < n; i++) {
     const a = i * 2.4 + lat, d = 0.27 * Math.sqrt(i * 1.3), x = vx + Math.cos(a) * d, z = vz + Math.sin(a) * d
-    if (reserved(x, z, 0.24) || !own(x, z) || clear(x, z) < 0.27 || !dry(x, z, 0.28) || !inside(x, z) || homes.some((h) => Math.hypot(h.x - x, h.z - z) < 0.62)) continue
+    if (reserved(x, z, 0.24) || !own(x, z) || clear(x, z) < 0.33 || !dry(x, z, 0.28) || !inside(x, z) || homes.some((h) => Math.hypot(h.x - x, h.z - z) < 0.62)) continue
     const hs = round(x, z, 0.24); if (Math.max(...hs) - Math.min(...hs) > 0.3) continue
     homes.push({ x, z, y: hs.reduce((s, v) => s + v, 0) / 8, turn: dice(i, lat) * 3, i: i + built }); built++
   } }
@@ -195,15 +197,15 @@ export function survey<S extends string>(plan: Plan<S>) {
     spot(k: S) { const f = flats[Object.keys(spots).indexOf(k)]; return { x: f.x, y: height(f.x, f.z), z: f.z, r: f.r } },
     /** Keeps a spot free that is not in the plan. Call it before the forest. */
     keep(x: number, z: number, r: number) { extra.push([x, z, r]) },
-    /** The nearest free and level spot of this size, which is then taken. */
-    clearing(lat: number, lon: number, r: number): P2 { const [x, z] = land.at(lat, lon); for (let i = 0; i < 1500; i++) { const d = 0.07 * Math.sqrt(i), u = x + d * Math.cos(i * 2.4), v = z + d * Math.sin(i * 2.4); if (open(u, v, r) && own(u, v) && land.level(u, v, r, 0.14)) { taken.push([u, v]); extra.push([u, v, r]); return [u, v] } } return [x, z] },
+    /** The nearest free and level spot of this size, which is then taken. If there is none it may be smaller, down to `least`. */
+    clearing(lat: number, lon: number, r: number, least = r): P2 { const [x, z] = land.at(lat, lon); for (let i = 0; i < 1500; i++) { const d = 0.07 * Math.sqrt(i), u = x + d * Math.cos(i * 2.4), v = z + d * Math.sin(i * 2.4); if (open(u, v, r) && own(u, v) && land.level(u, v, r, 0.14)) { taken.push([u, v]); extra.push([u, v, r]); return [u, v] } } return r > least ? this.clearing(lat, lon, Math.max(least, r - 0.08), least) : [x, z] },
     draw: (kit: Kit, root: T.Object3D) => border(kit, root, { color: '#fff3d6', inside: (x, z) => inside(x, z) && !(plan.ashore && near(x, z, 0.4)) }),
     /** Trees where they belong. `kind` says what grows at a spot, or nothing; it is asked at every candidate, `most` trees at most. */
     plant(most: number, kind: (x: number, z: number, metres: number, i: number) => ((x: number, z: number, y: number) => unknown) | undefined | false, { room = 0.27, seed = 3, tries = most * 14 } = {}) {
       let n = 0
       for (let i = 0; i < tries && n < most; i++) {
         const x = (dice(i, seed) - 0.5) * 2 * rim, z = (dice(i, seed + 5) - 0.5) * 2 * rim; if (!inside(x, z) || !own(x, z)) continue
-        const make = kind(x, z, land.metres(x, z), i); if (!make || !wood(x, z).every(([a, b]) => Math.hypot(x - a, z - b) > room) || !land.level(x, z, 0.12, 0.3) || !free(x, z, 0.16)) continue
+        const make = kind(x, z, land.metres(x, z), i); if (!make || !wood(x, z).every(([a, b]) => Math.hypot(x - a, z - b) > room) || !land.level(x, z, 0.12, 0.3) || !free(x, z, 0.16) || clear(x, z) < 0.28) continue
         make(x, z, drawn(x, z) - 0.02); n++; const k = `${Math.floor(x * 2)},${Math.floor(z * 2)}`; grown.set(k, [...(grown.get(k) ?? []), [x, z]])
       }
       return n
@@ -236,7 +238,7 @@ export interface Dress {
   /** Countries next door, written on their ground: text, where, height of a line and turn in degrees. */
   abroad?: [text: string, lat: number, lon: number, h: number, turn?: number][]
 }
-export interface Line { way: Way; /** The top of the rails or the road. */ y(d: number): number }
+export interface Line { way: Way; /** The top of the rails or the road. */ y(d: number): number; /** Who else drives here. */ traffic?: Traffic }
 
 /** Lays the land on the island: ground, border, lakes, rivers, roads and rails. Returns the lines that things can drive on, by name. */
 export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2d7ea8', '#79c7d6'], lake = ['#23699a', '#7fc4d8'], river = ['#2f7fae', '#8fd0de'], road = '#6f6e72', soil = '#8a6b4c', rock = '#77706c', step = 0.2, abroad = [], ice, pale = PALE }: Dress) {
@@ -248,7 +250,7 @@ export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2
     const s = area2(ring) > 0 ? 1 : -1, wide = rimmed(ring.map(([x, z], i): P2 => { const [a, b] = [ring.at(i - 1)!, ring[(i + 1) % ring.length]], dx = b[0] - a[0], dz = b[1] - a[1], d = Math.hypot(dx, dz) || 1; return [x + (s * dz * 0.09) / d, z - (s * dx * 0.09) / d] }))
     if (wide.length > 2) kit.area(root, blue, wide, { y: y - 0.02, h: 0.02, soft: false })
   }
-  const lines: Record<string, Line> = {}, piers: [Way, number[]][] = []
+  const lines: Record<string, Line> = {}, everybody = traffic(), piers: [Way, number[]][] = []
   for (const way of land.ways) {
     const n = way.pts.length - 1
     if (way.kind === 'river') { ribbon(kit, root, land, [flow, '#93abb4'], way); continue }
@@ -260,27 +262,23 @@ export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2
       if (!pos.length) continue
       const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.mesh(root, g, color)
     } }
-    strips(way.kind === 'rail' ? [['#5a4a40', -0.055, 0.055, 0.3, 0.7, 0.006, 1], ['#4c4650', -0.039, -0.025, 0, 1, 0.013, 1], ['#4c4650', 0.025, 0.039, 0, 1, 0.013, 1]] : [['#f2efe6', -0.006, 0.006, 0, 1, 0.006, 2]])
-    lines[way.name] = { way, y(d) { const k = Math.min(n - 0.001, Math.max(0, (d / way.long) * n)), i = Math.floor(k); return lerp(ys[i], ys[i + 1], k - i) + (way.kind === 'rail' ? 0.014 : 0.004) } }
+    strips(way.kind === 'rail' ? [['#5a4a40', -0.055, 0.055, 0.3, 0.7, 0.009, 1], ['#4c4650', -0.039, -0.025, 0, 1, 0.013, 1], ['#4c4650', 0.025, 0.039, 0, 1, 0.013, 1]] : [['#f2efe6', -0.006, 0.006, 0, 1, 0.006, 2]])
+    lines[way.name] = { way, traffic: everybody, y(d) { const k = Math.min(n - 0.001, Math.max(0, (d / way.long) * n)), i = Math.floor(k); return lerp(ys[i], ys[i + 1], k - i) + (way.kind === 'rail' ? 0.014 : 0.004) } }
   }
-  // What is in the air stands on piers and has an edge.
+  // What is in the air stands on piers and has an edge. No pier stands on what goes under the bridge.
+  const under = (way: Way, x: number, z: number, y: number) => land.ways.some((w) => w !== way && w.kind !== 'river' && w.pts.some((p) => Math.hypot(p.x - x, p.z - z) < w.wide / 2 + 0.07 && p.y < y - 0.1))
   for (const [way, ys] of piers) way.pts.forEach((p, i) => {
     if (!p.bridge || i === way.pts.length - 1) return
     const mine = own(p.x, p.z) || land.height(p.x, p.z) <= 0, c = mine ? '#b9b4aa' : '#b3b6ab', q = way.pts[i + 1]
     kit.rod(root, c, [p.x, ys[i] - 0.03, p.z], [q.x, ys[i + 1] - 0.03, q.z], 0.028)
-    if (i % 5 === 2 && ys[i] - Math.max(0, land.height(p.x, p.z)) > 0.06) kit.rod(root, c, [p.x, -0.02, p.z], [p.x, ys[i] - 0.03, p.z], 0.025)
+    if (i % 5 === 2 && ys[i] - Math.max(0, land.height(p.x, p.z)) > 0.06 && !under(way, p.x, p.z, ys[i])) kit.rod(root, c, [p.x, -0.02, p.z], [p.x, ys[i] - 0.03, p.z], 0.025)
   })
   for (const [text, lat, lon, h, turn = 0] of abroad) { const v = land.locate(lat, lon), r = h * 0.5; let y = 0; for (const a of [-3, -2, -1, 0, 1, 2, 3]) for (const b of [-1, 0, 1]) y = Math.max(y, land.floor(v.x + a * r * Math.cos((turn * Math.PI) / 180) + b * r * 0.5, v.z - a * r * Math.sin((turn * Math.PI) / 180) + b * r)); if (inside(v.x, v.z)) groundName(kit, root, text, h, [v.x, y + 0.03, v.z], turn) }
+  busStops(kit, root, land)
   return lines
 }
 
-/** Puts cars, carriages or anything else that points along +x on a line, the first at `d` units from its start. */
-export const run = (cars: T.Object3D[], { way: w, y }: Line, d: number, back = false, gap = 0.48, side = 0) => cars.forEach((c, i) => {
-  const s = Math.min(w.long - 0.2, Math.max(0.2, d + (back ? 1 : -1) * i * gap)), a = w.at(s + 0.15), b = w.at(s - 0.15), ya = y(s + 0.15), yb = y(s - 0.15), q = back ? -1 : 1, m = w.at(s)
-  c.position.set((a.x + b.x) / 2 - m.dz * side * q, (ya + yb) / 2, (a.z + b.z) / 2 + m.dx * side * q); c.rotation.set(0, Math.atan2(-(a.z - b.z) * q, (a.x - b.x) * q), Math.atan2((ya - yb) * q, 0.3), 'YXZ')
-})
-/** From one end to the other, a wait, and back. `side` keeps to the right on a road. Let the ends be past the border or at a station. */
-export const shuttle = (cars: T.Object3D[], line: Line, t: number, speed: number, [from, to]: [number, number] = [0.4, line.way.long - 0.4], gap = 0.48, side = 0) => { const long = to - from, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(cars, line, back ? to - Math.min(long, k - long - 2) : from + Math.min(long, k), back, gap, side) }
+export { run, shuttle } from './traffic'
 /** The place on a line that is closest to a spot, in units from its start. */
 export const nearest = ({ pts, long }: Way, { x, z }: { x: number; z: number }) => { let best = 0, d = 1e9; pts.forEach((p, i) => { const e = Math.hypot(p.x - x, p.z - z); if (e < d) { d = e; best = i } }); return (best / (pts.length - 1)) * long }
 

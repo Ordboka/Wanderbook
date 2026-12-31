@@ -26,7 +26,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     const summer = kit.live(g); kit.disk(summer, '#7fae55', 1.0, 0.016, 0, 0, -0.25, 0.97, 30).scale.z = 0.72; for (let i = 0; i < 34; i++) { const a = i * 2.4, r = 0.93 * Math.sqrt(i / 34); kit.ball(summer, ['#f2c230', '#ffffff', '#c98fd0'][i % 3], 0.02, Math.cos(a) * r, 0.026, -0.25 + Math.sin(a) * r * 0.7) }
     const halls = [[-0.58, -0.38, 0.27, 0.34, 0.62], [0.58, -0.38, 0.27, 0.34, 0.62], [0, -0.3, 0.36, 0.52, 0.74]].map(([x, z, w, h, d]) => {
       const o = kit.live(g, x, 0, z); kit.cut(o, SNOW, arch(w, h), d); kit.cut(o, '#cfe2ee', arch(w * 1.05, h * 1.05), 0.05, 0, 0, d / 2)
-      const n = Math.round(h * 22); for (let i = 0; i <= n; i++) { const a = Math.PI - (i / n) * Math.PI, b = kit.box(o, i % 2 ? ICE : DEEP, 0.075, (Math.PI * h) / n * 0.92, 0.06, Math.cos(a) * w * 0.86, Math.sin(a) * h * 0.86 - 0.02, d / 2 + 0.03); b.rotation.z = a }
+      const n = Math.round(h * 22); for (let i = 0; i <= n; i++) { const a = Math.PI - (i / n) * Math.PI, b = kit.box(o, i % 2 ? ICE : DEEP, 0.075, (Math.PI * h) / n * 0.92, 0.06 + 0.008 * (i % 2), Math.cos(a) * w * 0.86, Math.sin(a) * h * 0.86 - 0.02, d / 2 + 0.03); b.rotation.z = a }
       kit.cut(o, '#b9e2f2', arch(w * 0.6, h * 0.66), 0.02, 0, 0, d / 2 + 0.02); kit.cut(o, kit.glow('#bfeaff', '#4f93b6'), arch(w * 0.32, h * 0.46), 0.03, 0, 0, d / 2 + 0.025)
       return o
     })
@@ -99,7 +99,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
   {
     const s = spot('market'), g = kit.live(root, s.x, s.y, s.z), R = 1.12
     kit.disk(g, '#f6fafc', R, 0.012, 0, 0, 0, R * 0.98, 38); const ice = kit.disk(g, '#cfe3ee', 0.5, 0.008, 0, 0.008, 0.46, 0.5, 34); ice.scale.x = 1.8
-    for (const [x, z, h] of [[-0.96, -0.3, 0.42], [-0.72, -0.78, 0.5], [0.76, -0.76, 0.46], [0.98, -0.32, 0.4]] as const) { const t = kit.spruce(g, x, z, h, 0.01, { snow: true, color: '#31564b' }); t.scale.x = t.scale.z = t.scale.y * 0.72 }
+    for (const [x, z, h] of [[-0.9, -0.36, 0.38], [-0.62, -0.7, 0.5], [0.76, -0.76, 0.46], [0.9, -0.38, 0.38]] as const) { const t = kit.spruce(g, x, z, h, 0.01, { snow: true, color: '#31564b' }); t.scale.x = t.scale.z = t.scale.y * 0.72 }
     // Six stalls in a half circle behind the ice. In the story there was nothing here, so each can fold up and go.
     const CLOTH = ['#d8402f', '#2f6fae', '#e8b63e', '#3f7a5c', '#c96a3c', '#7a4a94'], stalls = CLOTH.map((c, i) => {
       const a = lerp(-2.62, -0.52, i / 5), q = kit.live(g, 0.84 * Math.cos(a), 0.012, 0.14 + 0.72 * Math.sin(a)), b = kit.group(q); b.rotation.y = Math.atan2(-q.position.x, 0.9 - q.position.z)

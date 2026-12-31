@@ -6,7 +6,7 @@ import { home } from '../shared'
 import { bus, train } from '../vehicles'
 import { ground, may, wooded } from './ground'
 import place from './location'
-import { beech, castle, church, farm, karnan, mill, torso, willow } from './models'
+import { beech, castle, church, farm, karnan, mill, willow } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
 
@@ -30,10 +30,11 @@ export default defineScene(place, {
     const sails = [[55.44, 13.1], [55.5, 14.1], [56.1, 12.95], [55.93, 13.3], [55.4, 13.7], [55.45, 12.95]].map(([lat, lon]) => { const [x, z] = land.clearing(lat, lon, 0.3); return mill(kit, root, x, z, land.floor(x, z) - 0.01, 0.62) })
 
     // ---------- the towns: a tower or two that everybody knows, and houses in town colours ----------
-    const m = land.spot('malmo'), hbg = land.spot('helsingborg'), towns = [[55.6, 13.03, 1.9], [56.05, 12.75, 1.5], [55.71, 13.22, 1.6], [56.03, 14.15, 1.0], [55.43, 13.82, 0.8]].map(([a, b, r]) => [...land.at(a, b), r])
-    torso(kit, root, m.x - 0.3, m.z - 0.3, m.y); for (const [x, z, w, h, d, c] of [[0.12, -0.42, 0.34, 0.4, 0.22, '#d9a066'], [0.42, -0.1, 0.24, 0.5, 0.3, '#c9705a'], [-0.42, 0.22, 0.3, 0.34, 0.24, '#ead9b0'], [0.04, 0.02, 0.26, 0.36, 0.26, '#a9543f'], [0.02, 0.44, 0.4, 0.3, 0.22, '#e3bd84'], [0.42, 0.36, 0.22, 0.42, 0.22, '#d8d3c6']] as const) kit.block(root, c, w, h, d, m.x + x, m.z + z, { y: m.y - 0.02, roof: ['#8f4f3c', '#5b5f66'][Math.round(h * 50) % 2] })
+    const hbg = land.spot('helsingborg'), towns = [[55.6, 13.03, 1.9], [56.05, 12.75, 1.5], [55.71, 13.22, 1.6], [56.03, 14.15, 1.0], [55.43, 13.82, 0.8]].map(([a, b, r]) => [...land.at(a, b), r])
     karnan(kit, root, hbg.x, hbg.z, hbg.y)
+    const malmo = land.spot('malmo')
     for (const h of land.homes) {
+      if (Math.hypot(h.x - malmo.x, h.z - malmo.z) < 0.8) continue
       const town = towns.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r), y = h.y - 0.02
       if (town) home(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, w: 0.27, d: land.clear(h.x, h.z) < 0.4 ? 0.2 : 0.34, h: 0.26, floors: 2, wall: ['#e3bd84', '#d08a5c', '#f0e4c8', '#b5614a', '#dcc79a', '#c98b7a'][h.i % 6] })
       else if (h.i % 5 < 3 && land.clear(h.x, h.z) > 0.4 && land.level(h.x, h.z, 0.3, 0.12) && land.homes.every((o) => o === h || Math.hypot(o.x - h.x, o.z - h.z) > 0.68)) farm(kit, root, h.x, h.z, { r: 0.22, y, turn: h.turn, i: h.i })
