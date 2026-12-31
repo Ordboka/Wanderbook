@@ -2,6 +2,7 @@ import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
+import { sketch } from '@/engine/lane'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import { home } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
@@ -11,7 +12,7 @@ export default defineScene(place, {
   view: { yaw: -42, pitch: 34, distance: 58, target: [1.2, 0.4, 0.8], portrait: { yaw: -42, pitch: 42, distance: 53, target: [1.5, 0, 1] } },
   outside: {},
   sky: { day: ['#6c9cbd', '#dde9ec'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, waters }) {
     // ---------- the map ----------
     // The harbour and the town to scale, 14 units to the kilometre. The outskirts are squeezed twice, directions stay true.
     const R = 22, G = 0.3, town = map({ center: [60.396, 5.32], perKm: 14, near: 0.9, far: 0.16 })
@@ -206,6 +207,8 @@ export default defineScene(place, {
       return g
     }
     carries(liner(-9.75, 7.1, -1.15, 2.5, '#26262b', '#c8372d', '#c8372d', 2), 'coast')
+    // The way out: past Nordnes and north through Byfjorden.
+    waters('coast', { lane: sketch([[-9.75, 7.1, 'Bergen'], [-11.4, 3.2], [-13.6, -1.6], [-16, -6.5], [-15, -12], [-11, -17], [-8.5, -24]]), size: 4.6, far: 3.4 })
     // Skoltegrunnskaien, where the cruise ships tie up next to the fortress.
     kit.box(root, '#b5b0a5', 3.2, G + 0.02, 0.5, -5.7, 0, -8.6); liner(-6.2, -9.5, 0, 3.7, '#fbf9f2', '#2f5f9c', '#2f5f9c', 4)
 

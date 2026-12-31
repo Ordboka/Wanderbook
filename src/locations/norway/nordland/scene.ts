@@ -4,6 +4,7 @@ import { defineScene } from '@/core/types'
 import { dashes, readBorder } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import { fairway, round } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { reindeer } from '../shared'
 import { doll, limb, show } from '../more-romsdal/parts'
@@ -11,6 +12,7 @@ import border from './border.json'
 import { AWAY, RIM, ground, surface, tint, type Site, type Village } from './ground'
 import place from './location'
 import { cod, cormorant, critter, hamsunTower, hull, oars, squareSail, twoWayHead } from './models'
+import seaways from './seaways.json'
 
 type Cue = [number, () => void]
 const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
@@ -27,7 +29,7 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 43, distance: 59, target: [-3, 0, -1.2], portrait: { yaw: 0, pitch: 54, distance: 74, target: [-1.5, 0, 0] } },
   north: 360 - AWAY,
   sky: { day: ['#6fa8d8', '#ffe9cf'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     kit.island(root, { ...RIM, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     const SITES = [TOWER, HEAD, FELL, FARM], land = ground(SITES, VILLAGES, DOORS), { at, height, rail, homes, taken, free } = land, { own: mine } = readBorder(border, land, 0.42), { lines } = readBorder(border, land)
     // The coast is too ragged for the border to follow every fjord. A spot that is surrounded by the county belongs to it.
@@ -294,16 +296,18 @@ export default defineScene(place, {
     const train = [0, 1, 2, 3].map((i) => { const g = kit.live(root), size = { len: 0.39, h: 0.13, w: 0.13, y: 0.03 }; return i % 3 ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) }), GAP = 0.41, FIRST = rail.mouth.d - 0.5, LAST = rail.long - 0.27, SPEED = 0.42, TRIP = (LAST - FIRST) / SPEED + 2.5
     vehicles.station(kit, root, 'nordland', 'MO I RANA', [6.37, 0.31, -4.11], 2.55, 0.85)
     const ride = (t: number) => { const u = t % (2 * TRIP + 14), left = Math.max(0, u < TRIP + 7 ? TRIP - u : u - TRIP - 7), s = LAST - (left < 5 ? (SPEED * left * left) / 10 : SPEED * (left - 2.5)); train.forEach((g, i) => rail.ride(g, s - i * GAP)) }
-    // The coastal express keeps to open water, outside the ferry and the islands, and calls at Svolvær. There it turns round on the spot, as it does.
-    const route = new T.CatmullRomCurve3(([[23.3, 5.4], [19, 4.2], [14.5, 3.8], [10.5, 3.5], [6.5, 3.35], [3, 3.24], [0.6, 2.9], [-1.6, 1.8], [-3.4, 0.75], [-5.2, 0.15], [-7.6, 0.05], [-10.2, 0], [-12.2, -0.2], [-13.5, -0.4]] as P2[]).map(([x, z]) => V(x, 0, z)), false, 'centripetal'), SAIL = 100, TURN = 9
+    // The coastal express calls all along the coast, and in Lofoten and Vesterålen.
+    const seaway = fairway(seaways.coast)
+    waters('coast', { lane: seaway, size: 2, far: 1.4 })
     const express = carries(kit.live(root), 'coast'); kit.area(express, '#22242e', [[-0.55, -0.13], [0.34, -0.13], [0.62, 0], [0.34, 0.13], [-0.55, 0.13]], { h: 0.13, soft: false, y: -0.02 }); kit.box(express, '#c8372d', 0.92, 0.03, 0.25, -0.08, 0.1, 0); kit.box(express, '#ffffff', 0.78, 0.13, 0.22, -0.1, 0.13, 0); kit.box(express, kit.window, 0.7, 0.04, 0.23, -0.1, 0.18, 0); kit.box(express, '#ffffff', 0.48, 0.09, 0.19, -0.02, 0.26, 0); kit.disk(express, '#c8372d', 0.055, 0.15, -0.16, 0.35, 0)
+    const sails = round(express, seaway, { size: 0.85 })
     const smacks = [[-10.6, 2.1, 0.6], [-9.8, 4.4, 0.6], [-19.5, 6.5, 0.7], [18.2, 5.9, 0.6], [11, 5.2, 0.6]].map(([x, z, r], i) => ({ g: kit.boat(root, 0, 0, { len: 0.5, color: ['#c8553d', '#2f6f9e', '#f4efe2'][i % 3] }), v: V(x, 0, z), r })), eagles = [[67.45, 14.5], [68.6, 13.9], [66.4, 13.1]].map(([a, b]) => { const g = kit.gull(root, 0, 3, 0, 1.6, '#6b4f3a'); kit.ball(g, '#ffffff', 0.06, -0.14, 0, 0, 0.02, 0.05); return { g, v: sea(a, b) } })
     const herd = Array.from({ length: 7 }, (_, i) => { const [x, z] = at(66.4 + 0.08 * dice(i, 1), 15.05 + 0.25 * dice(i, 2)); return { g: reindeer(kit, root, x, skin(x, z), z, { size: 0.6, coat: i % 3 ? '#8a6549' : '#cbbba4' }), i } })
     const spray = [0, 1].map((i) => { const v = sea(69.33, 15.35 + i * 0.35), g = kit.live(root, v.x, 0, v.z + 0.2), jet = kit.live(g, 0.2, 0.05, 0); kit.ball(g, '#3f4a57', 0.42, 0, -0.06, 0, 0.13, 0.13); kit.cone(jet, '#eef8fb', 0.08, 0.36, 0, 0.36, 0, 8).rotation.x = Math.PI; return { g, jet, i } })
     const clouds = [[66.1, 14.6, 1.1], [67.7, 16.1, 1.2], [65.4, 13.2, 0.9]].map(([a, b, s]) => { const v = sea(a, b); return { g: kit.cloud(root, v.x, 3.9 + s, v.z - 1.5, s, '#fff4e6'), x: v.x } })
     every((t) => {
       ride(t + 20)
-      const u = (t + 40) % (2 * (SAIL + TURN)), j = ramp(u, 0, SAIL) - ramp(u, SAIL + TURN, 2 * SAIL + TURN), d = route.getTangentAt(j); route.getPointAt(j, express.position); express.position.y = 0.01 * Math.sin(t * 1.4); express.rotation.y = Math.atan2(-d.z, d.x) + Math.PI * (ramp(u, SAIL, SAIL + TURN) + ramp(u, 2 * SAIL + TURN, 2 * (SAIL + TURN)))
+      sails(t)
       smacks.forEach(({ g, v, r }, i) => { const a = t * 0.13 + i * 2; g.position.set(v.x + Math.cos(a) * r * 1.4, 0.012 * Math.sin(t * 2 + i), v.z + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2 })
       eagles.forEach(({ g, v }, i) => { const a = t * 0.22 + i * 2, r = 1.6; g.position.set(v.x + Math.cos(a) * r, 2.7 + 0.15 * Math.sin(t * 0.5 + i), v.z + Math.sin(a) * r * 0.7); g.rotation.set(0.15, -a - Math.PI / 2, 0, 'YXZ'); g.flap(0.35 * Math.sin(t * 1.4 + i)) })
       herd.forEach(({ g, i }) => (g.head.rotation.z = -0.8 * Math.max(0, Math.sin(t * 0.7 + i * 1.7))))

@@ -196,7 +196,10 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.96); } }
 
 #veil { position: fixed; inset: 0; pointer-events: none; background: #f4f9fb; opacity: 0; transition: opacity .35s; }
+/* From map to map the ticket stays in the hand. */
+body.aboard #hud { z-index: 1; }
 #veil.shut { opacity: 1; }
+#veil.late { background: #16204a; }
 
 /* The logbook is a real book: a cover like a trunk (trunk.ts), two pages, and leaves that turn (book.ts). Every place is on its own paper. */
 /* On a large screen everything in the book is larger too, not only the paper: logbook.ts says how much. */

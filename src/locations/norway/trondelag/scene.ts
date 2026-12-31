@@ -4,16 +4,17 @@ import { defineScene } from '@/core/types'
 import { dashes } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
+import { fairway, round } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { rowboat, show } from '../more-romsdal/parts'
 import { AWAY, LAKE, RIM, WATER, ground, surface } from './ground'
 import place from './location'
 import { barley, barn, cheeseWheel, eagle, farm, lighthouse, local, mitten, monastery, motorbike, pen, reindeer, spectator, star, station, wagons } from './parts'
+import seaways from './seaways.json'
 import { draw, drive, ribbon } from './ways'
 
 type Cue = [number, () => void]
 /** The round of the coastal liner: open sea all the way. */
-const LANE: P2[] = [[-3, -13.6], [0, -12.6], [3, -12.4], [6, -14.6], [3, -15.8], [0, -15.6], [-3, -14.9]]
 // Level ground where something stands: x, z, how far, and how high if it matters.
 const YARDS = [[-5.65, 5.6, 1.35], [-15.6, 5.6, 0.95], [0.75, 3.35, 1.2], [-3.7, 2.95, 1.5, 0.14], [3.9, 2.75, 1.85], [7.9, 1.1, 0.85], [1.95, -0.3, 0.45], [1.1, 9.35, 1.15], [-3.3, -5.7, 1.5], [-10.1, -0.35, 0.8], [-2.55, 0.3, 0.5, 0.16], [-13.75, 0.55, 0.5]] as const
 /** Under the models of the pages in here. */
@@ -28,7 +29,7 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 43, distance: 50, target: [0.5, 0, 0.6], portrait: { yaw: 68, pitch: 54, distance: 66, target: [-4, 0, -1.6] } },
   north: -AWAY,
   sky: { day: ['#6fa9d2', '#f3e3c2'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
     kit.island(root, { ...RIM, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     const land = ground(YARDS, PADS, FARMS, VILLAGES, KEEP), { height, yards, ways, edges, own, coast, free, homes, locate: spot } = land
@@ -401,8 +402,11 @@ export default defineScene(place, {
     // ---------- everyday life ----------
     const nordland = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.45, h: 0.16, w: 0.17 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) }), rail = ways.nord
     vehicles.station(kit, root, 'nordland', 'STEINKJER', [6.07, 0.28, 0.31], -2.25)
-    const lane = new T.CatmullRomCurve3(LANE.map(([x, z]) => V(x, 0, z)), true)
+    // The coastal ship calls at Trondheim, a long way in, and at Rørvik.
+    const seaway = fairway(seaways.coast)
+    waters('coast', { lane: seaway, size: 2, far: 1.4 })
     const liner = carries(kit.live(root), 'coast'); kit.area(liner, '#22242e', [[-0.6, -0.14], [0.36, -0.14], [0.68, 0], [0.36, 0.14], [-0.6, 0.14]], { h: 0.14, soft: false, y: -0.02 }); kit.box(liner, '#c8372d', 1, 0.035, 0.27, -0.08, 0.11, 0); kit.box(liner, '#ffffff', 0.84, 0.14, 0.24, -0.1, 0.14, 0); kit.box(liner, kit.window, 0.74, 0.04, 0.25, -0.1, 0.19, 0); kit.box(liner, '#ffffff', 0.52, 0.1, 0.2, -0.02, 0.28, 0); kit.disk(liner, '#c8372d', 0.06, 0.16, -0.16, 0.38, 0)
+    const sails = round(liner, seaway, { size: 0.85 })
     // The widest open water in the inner fjord, for a rowing boat to go round in.
     let bay: [number, number, number] = [0, 0, 0]; for (let x = -4; x < 3; x += 0.2) for (let z = -2.4; z < 1; z += 0.2) { let r = 0; while (r < 1 && Array.from({ length: 12 }, (_, i) => height(x + (r + 0.1) * Math.cos(i * 0.524), z + (r + 0.1) * Math.sin(i * 0.524))).every((y) => y <= 0)) r += 0.1; if (r > bay[2]) bay = [x, z, r] }
     const smacks = ([[-3.2, -11, 0.6], [8, -12.7, 0.7], [bay[0], bay[1], Math.max(0, bay[2] - 0.22) / 1.5], [-14.6, -13, 0.4]] as [number, number, number][]).map(([x, z, r], i) => ({ g: i % 2 ? kit.boat(root, 0, 0, { len: 0.5, color: ['#2f6f9e', '#c8553d', '#2f8f6b', '#e6c36a'][i] }) : rowboat(kit, root, ['#fbf7ec', '#c8553d'][i / 2], 0.4), x, z, r }))
@@ -437,7 +441,7 @@ export default defineScene(place, {
       const lead = at + dir * 0.7, shut = busy && lead > NEAR[0] && lead < NEAR[1]; there = Math.min(1, Math.max(0, there + (shut ? -dt : dt) * 3))
       if (wait > 0) wait -= dt; else if (!busy || (dir > 0 ? at > NEAR[1] || at < NEAR[0] - 1 : at < NEAR[0] || at > NEAR[1] + 1)) { const stop = HALT + dir * 0.45, next = at + dir * 0.55 * dt; if (!called && (stop - at) * (stop - next) <= 0) { called = true; wait = 4 } at = next; if (dir > 0 ? at > END : at < -1) { dir = -dir; called = false; wait = 3; at = dir > 0 ? 0 : END } }
       nordland.forEach((g, i) => { const d = at - dir * i * CAR; drive(g, rail, d, 0.005, dir < 0); show(g, (g.visible ? 1 : 0) * part(d, 0.05, 0.4) * there) })
-      const k = (t * 0.006) % 1, d = lane.getTangentAt(k); lane.getPointAt(k, liner.position); liner.position.y = 0.01 * Math.sin(t * 1.4); liner.rotation.y = Math.atan2(-d.z, d.x)
+      sails(t)
       smacks.forEach(({ g, x, z, r }, i) => { const a = t * 0.13 + i * 2; g.position.set(x + Math.cos(a) * r * 1.5, 0.012 * Math.sin(t * 2 + i), z + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2 })
       gulls.forEach((g, i) => { const n = nests[i % 3], a = t * 0.4 + i * 1.9, r = 1.1 + i * 0.2; g.position.set(n.x + Math.cos(a) * r, 2 + 0.2 * i + 0.1 * Math.sin(t + i), n.z + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })
       const b = (t * 0.075) % 1, q = row.getTangentAt(b); row.getPointAt(b, combine.position).add(crop); combine.position.y += 0.02; combine.rotation.y = Math.atan2(-q.z, q.x)

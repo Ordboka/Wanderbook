@@ -20,6 +20,8 @@ export interface Stop extends Times {
   back: Times
   /** The way there from the stop before. */
   via?: [lat: number, lon: number][]
+  /** The maps it crosses on the way there, by path, and which part of the time has gone by at the end of each. The last one is where it lies when it has come. Without this it stays on the map of the country. */
+  over?: [map: string, until: number][]
 }
 export interface Voyage {
   /** Everything in a scene that `carries` this id can be boarded there. */
@@ -45,10 +47,15 @@ export const defineVoyage = (v: Voyage) => v
 /** The same journey the other way, by the timetable for that. */
 export const homeward = (v: Voyage): Voyage => ({
   ...v, from: v.to, to: v.from, homeward: !v.homeward,
-  stops: v.stops.map(({ arrive, leave, back, ...s }, i) => ({ ...s, ...back, back: { arrive, leave }, via: v.stops[i + 1]?.via?.toReversed() })).reverse(),
+  stops: v.stops.map(({ arrive, leave, back, ...s }, i) => { const over = v.stops[i + 1]?.over; return { ...s, ...back, back: { arrive, leave }, via: v.stops[i + 1]?.via?.toReversed(), over: over?.map(([map], k): [string, number] => [map, k ? Math.round((1 - over[k - 1][1]) * 1e4) / 1e4 : 1]).reverse() } }).reverse(),
 })
 /** Something in a scene that can be boarded, for one journey or for several. It has to stay an object of its own for that. */
 export const carries = <O extends T.Object3D>(o: O, ...ids: string[]): O => { o.userData.voyage = ids.join(' '); o.userData.live = true; return o }
+
+/** The maps on the way from stop `i` to the next one. `home` is the map of the country. */
+export const over = ({ stops }: Voyage, i: number, home: string) => stops[i + 1]?.over ?? [[home, 1] as [string, number]]
+/** The map it lies on at stop `i`. */
+export const berth = (v: Voyage, i: number, home: string) => (v.stops[i + 1]?.over?.[0] ?? v.stops[i].over?.at(-1) ?? [home])[0]
 
 /** Hours since midnight before the first day. */
 export const hours = ([day, hour]: Moment) => (day - 1) * 24 + hour
