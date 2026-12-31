@@ -165,6 +165,15 @@
     "urnes": {"look": true},
     "fridtjof": {"look": true}
   },
+  "sweden/norrbotten/abisko": {
+    "lapporten": {"auto": false, "at": 7.4, "zoom": 1.45, "crop": [0.5, 0.5, 1]},
+    "nuolja": {"look": true, "at": 9.6, "yaw": 12, "pitch": 16},
+    "treeline": {"look": true, "at": 10.9},
+    "kungsleden": {"at": 8.3}
+  },
+  "sweden/norrbotten/lulea": {
+    "tower": {"pitch": 50}
+  },
   "sweden/uppsala": {
     "linnaeus": {"zoom": 1.05, "dx": 0.08, "dy": -0.02},
     "mounds": {"zoom": 1.1, "dx": 0.04, "dy": -0.04},
@@ -172,5 +181,12 @@
   },
   "lithuania": {
     "balticway": {"auto": false, "at": 10.5, "zoom": 1.2, "dx": 0.17}
+  },
+  "sweden/vasterbotten/skelleftea": {
+    "bonnstan": {"zoom": 1.05, "dx": -0.12, "dy": 0.02},
+    "church": {"zoom": 0.5, "dy": -0.03},
+    "lejon": {"zoom": 1.1, "dx": 0.08},
+    "pulse": {"zoom": 1.15, "dx": 0.05},
+    "sara": {"zoom": 1.5}
   }
 }

@@ -110,8 +110,8 @@ describe.each(journeys)('$name', ({ place, voyage }) => {
           const { x, z } = journey.ship.position, a = journey.ship.rotation.y
           for (const [p, q] of [[0, 0], [0.24, 0], [-0.22, 0.05], [-0.22, -0.05], [0.12, 0.05], [0.12, -0.05]]) {
             const u = p * size, v = q * size, px = x + Math.cos(a) * u + Math.sin(a) * v, pz = z - Math.sin(a) * u + Math.cos(a) * v
-            // Her bow swings over the quay when she turns. She comes and goes over the rim of a county, but not on the map of the whole country.
-            if (off(px, pz) ? grand : (grand && world.ground(px, pz) > 0.02) || top(px, pz) > (journey.berthing ? 0.32 : 0.09 * Math.min(2, Math.max(1, size)))) aground.push(`${where} ${px.toFixed(2)}, ${pz.toFixed(2)}: ${top(px, pz).toFixed(2)}`)
+            // Her bow swings over the quay when she turns, but she herself stays afloat. She comes and goes over the rim of a county, but not on the map of the whole country.
+            if (off(px, pz) ? grand : (grand && world.ground(px, pz) > 0.02) || top(px, pz) > (journey.berthing && p ? 0.32 : 0.09 * Math.min(2, Math.max(1, size)))) aground.push(`${where} ${px.toFixed(2)}, ${pz.toFixed(2)}: ${top(px, pz).toFixed(2)}`)
             if (grand) for (const s of journey.signs) if (Math.hypot(s.at.x - px, s.at.z - pz) < 0.24) aground.push(`${s.port} is in the way near ${stops[i].port}`)
           }
         }

@@ -9,8 +9,10 @@ const flow = (ids: number[], ...mouth: Coord[]): Coord[] => [...ids.flatMap((i) 
 const plan = {
   relief, border, water, perKm: 0.086, rise: 2.6, rim: 19, center: [64.76, 17.7],
   spots: {
-    ropeway: [64.95, 19.6, 1.55], birches: [63.86, 20.25, 1.25], tarnaby: [65.7, 15.32, 1.4, 0.95],
-    icehole: [64.6, 21.55, 1.1, 0.05], cheese: [64.47, 20.55, 0.9], yes: [64.36, 17.25, 0.85], town: [64.79, 20.88, 0.62],
+    ropeway: [64.95, 19.6, 1.55], vindel: [64.53, 19.35, 0.95, 0.5], tarnaby: [65.7, 15.32, 1.4, 0.95],
+    cheese: [64.47, 20.55, 0.9], yes: [64.36, 17.25, 0.85], 
+    // Where the pages inside have their landmarks.
+    umea: [63.8255, 20.263, 1.2], skelleftea: [64.7503, 20.952, 0.95],
   },
   routes: [
     { name: 'ume', kind: 'river', via: flow([49, 48, 31, 51, 30, 50, 29, 42, 28, 52, 27]), wide: 0.17 },

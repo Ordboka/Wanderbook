@@ -24,11 +24,13 @@ export default defineScene(place, {
     locate(land.locate); beyond(land)
 
     // ---------- few houses, thin forest, a lot of marsh ----------
-    const roads = [lines.e4, lines.e10, lines.e45, lines.r95], ch = land.spot('church')
-    // None with a corner in the road, and none in front of a church that is about to come past.
-    for (const h of land.homes) if (!roads.some((l) => l.way.pts.some((p) => Math.hypot(p.x - h.x, p.z - h.z) < 0.34)) && Math.hypot(h.x - ch.x - 1.25, h.z - ch.z - 0.5) > 0.6) home(kit, root, h.i % 7 === 4 ? 'ochre' : h.i % 6 === 3 ? 'shed' : 'falu', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i })
+    const roads = [lines.e4, lines.e10, lines.e45, lines.r95], mk = land.spot('market')
+    // None with a corner in the road.
+    for (const h of land.homes) if (!roads.some((l) => l.way.pts.some((p) => Math.hypot(p.x - h.x, p.z - h.z) < 0.34)) && Math.hypot(h.x - mk.x, h.z - mk.z - 1.4) > 0.75) home(kit, root, h.i % 7 === 4 ? 'ochre' : h.i % 6 === 3 ? 'shed' : 'falu', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i })
+    // Kiruna and its landmark stand by the mine, and these are the first who moved.
+    const kiruna = land.spot('kiruna'); for (const [x, z, t, i] of [[-0.86, 0.34, 0.5, 0], [-0.88, -0.14, 0.2, 1], [-1.36, 0.2, 0.3, 2], [-0.6, -0.6, 0.1, 3]] as const) home(kit, root, i === 1 ? 'ochre' : 'falu', kiruna.x + x, kiruna.z + z, { y: kiruna.y - 0.01, turn: t, i })
     // Nothing tall between a show and those who watch it from the south.
-    for (const k of ['church', 'icehotel', 'cars', 'gammelstad', 'mirror', 'golf', 'palt'] as const) { const s = land.spot(k); land.keep(s.x, s.z + s.r + 0.3, 0.6) }
+    for (const k of ['market', 'icehotel', 'cars', 'mirror', 'golf', 'palt'] as const) { const s = land.spot(k); land.keep(s.x, s.z + s.r + 0.3, 0.6) }
     land.plant(1350, (x, z, m, i) => {
       const bog = wet(x, z) > 0.76
       if (m > 720 || (bog && dice(i, 5) > 0.16) || dice(i, 1) > 0.86) return

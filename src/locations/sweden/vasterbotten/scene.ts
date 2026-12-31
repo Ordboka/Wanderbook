@@ -8,7 +8,7 @@ import { dress, journey, run, shuttle, type Line } from '../land'
 import { train } from '../vehicles'
 import { GREY, ground, midwinter, mire } from './ground'
 import place from './location'
-import { birch, brickChurch, cottage, pillar, sara, spruce, warm } from './models'
+import { birch, brickChurch, cottage, pillar, spruce, warm } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
 
@@ -37,10 +37,11 @@ export default defineScene(place, {
     const from = land.at(65.06, 18.5), to = land.at(64.84, 20.62), way = Math.atan2(to[1] - from[1], to[0] - from[0]), rs = spot('ropeway')
     for (let i = 0; i < 19; i++) { const k = i / 18, x = lerp(from[0], to[0], k), z = lerp(from[1], to[1], k); land.keep(x, z, 0.24); if (Math.hypot(x - rs.x, z - rs.z) > rs.r + 0.05 && land.clear(x, z) > 0.12) pillar(kit, root, x, floor(x, z), z, 0.78, Math.PI / 2 - way) }
 
-    // ---------- Skellefteå, houses with somebody at home, and a forest that is up to its neck in snow ----------
-    const town = spot('town'), hall = kit.group(root, town.x + 0.02, town.y - 0.01, town.z - 0.12); sara(kit, hall, 0.92)
-    for (const [x, z, t, w, i] of [[-0.52, 0.3, 0.1, '#e3bd84', 0], [-0.16, 0.38, 0, '#d98a6a', 1], [0.2, 0.36, -0.05, '#f0d9b0', 0], [0.5, 0.2, -0.3, '#9fc0c8', 1], [-0.55, -0.02, 0.5, '#c98a6c', 1]] as const) cottage(kit, root, 'town', town.x + x, town.z + z, { w: 0.18, d: 0.18, h: 0.2, y: town.y - 0.01, turn: t, wall: w, floors: 2, i })
-    const roads = [lines.e4, lines.e12, lines.e45, lines.r95, lines.r92], shows = (['ropeway', 'birches', 'tarnaby', 'icehole', 'cheese', 'yes'] as const).map((k) => spot(k)), south = shows.map((s, i) => [s.x, s.z + s.r + 0.35, i === 2 ? 1.25 : 0.62] as const)
+    // ---------- houses with somebody at home, and a forest that is up to its neck in snow ----------
+    // The two towns have a page each. Their landmarks stand in the middle, and some of the streets around them.
+    const umea = spot('umea'), skelleftea = spot('skelleftea')
+    for (const [o, x, z, t, w, i] of [[umea, -0.95, -0.42, 0, '#f0cf86', 0], [umea, -0.98, 0.02, 0, '#d98a7a', 1], [umea, 0.97, -0.42, 0, '#a9c4a0', 2], [umea, 1, 0.02, 0, '#f7efdf', 3], [umea, -0.42, -0.82, 0.2, '#e8b06a', 4], [umea, 0.42, -0.84, -0.2, '#c9d8e6', 5], [skelleftea, -0.6, 0.42, 0.3, '#e3bd84', 0], [skelleftea, -0.22, 0.72, 0, '#d98a6a', 1], [skelleftea, 0.22, 0.74, -0.1, '#f0d9b0', 2], [skelleftea, 0.6, 0.56, -0.3, '#9fc0c8', 1], [skelleftea, -0.72, -0.14, 0.5, '#c98a6c', 1]] as const) cottage(kit, root, 'town', o.x + x, o.z + z, { w: 0.24, d: 0.26, h: 0.24, y: o.y - 0.01, turn: t, wall: w, floors: 2, i })
+    const roads = [lines.e4, lines.e12, lines.e45, lines.r95, lines.r92], shows = (['ropeway', 'vindel', 'tarnaby', 'cheese', 'yes'] as const).map((k) => spot(k)), south = shows.map((s, i) => [s.x, s.z + s.r + 0.35, i === 2 ? 1.25 : 0.62] as const)
     const level = (x: number, z: number) => [-0.21, 0.21].every((a) => [-0.21, 0.21].every((b) => { const y = land.height(x + a, z + b); return y > 0 && Math.abs(y - land.height(x, z)) < 0.12 }))
     for (const h of land.homes) if (level(h.x, h.z) && !roads.some((l) => l.way.pts.some((p) => Math.hypot(p.x - h.x, p.z - h.z) < 0.34)) && south.every(([x, z, r]) => Math.hypot(h.x - x, h.z - z) > r)) cottage(kit, root, h.i % 7 === 4 ? 'ochre' : h.i % 6 === 3 ? 'shed' : 'falu', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i, wall: h.i % 7 === 5 ? '#f3e2c0' : undefined })
     for (const [x, z, r] of south) land.keep(x, z, r)
