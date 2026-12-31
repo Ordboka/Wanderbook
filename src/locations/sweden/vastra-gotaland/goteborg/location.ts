@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Göteborg',
   kind: 'city',
   tagline: 'Trams, rain and terrible puns. The city was drawn by Dutchmen, pointed at by a king and finished by people who like a laugh.',
-  coords: [57.705, 11.965],
+  coords: [57.645, 12.04],
   sights: {
     gotheborg: {
       name: 'The ship that nearly came home',
