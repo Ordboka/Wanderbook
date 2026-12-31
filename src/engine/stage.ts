@@ -5,6 +5,7 @@ import type { SceneDef } from '@/core/types'
 import { arrange, offset, type Box } from './labels'
 import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
+import { paint } from './bake'
 import { clock } from './kit'
 import type { Finale, Light } from './party'
 import { DETAIL, Pace } from './pace'
@@ -106,6 +107,7 @@ export class Stage {
 
   constructor(private canvas: HTMLCanvasElement, private labels: HTMLElement, private on: StageEvents) {
     this.renderer = new T.WebGLRenderer({ canvas, antialias: true })
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV // asking makes the page wait for the graphics card
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, DETAIL[0].sharp))
     this.renderer.toneMapping = T.NeutralToneMapping
     this.renderer.shadowMap.enabled = true
@@ -145,6 +147,12 @@ export class Stage {
       this.clouds.add(g)
     }
 
+    // The graphics card can get the paint ready while the first place is still on its way.
+    const pots = [paint, new T.MeshStandardMaterial(), new T.MeshBasicMaterial()].map((m) => new T.Mesh(puff, m))
+    this.scene.add(...pots)
+    this.renderer.compile(this.scene, this.camera)
+    this.scene.remove(...pots)
+
     this.controls()
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement!)
     this.resize()
@@ -171,6 +179,7 @@ export class Stage {
     this.sky = { day: sky.day ?? DAY.sky, night: sky.night ?? NIGHT.sky }
     this.scene.add(world.root)
     world.root.updateMatrixWorld(true)
+    this.renderer.compile(this.scene, this.camera) // all at once, and not each when its turn comes
     parts(world)
     sortBig(world.root)
     if (this.camera.aspect < 0.8) view = { ...view, ...view.portrait }
@@ -670,6 +679,7 @@ export class Stage {
 
   /** Every frame of the screen. The tools for taking pictures call `frame` themselves, and so always get all the detail. */
   private tick(now: number) {
+    if (!this.world) return // the curtain is still shut
     // Nobody looks at the map behind the open book. Whatever has begun is finished first, or it would lose its sound.
     if (this.on.behind() && this.still()) return this.pace.again()
     const { shadowMap } = this.renderer

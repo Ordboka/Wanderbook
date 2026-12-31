@@ -1,7 +1,7 @@
 // The real ground from the Stad headland to the Jostedalsbreen glacier, 110 kilometres of it, on a long, slanted island.
 // Helped a little: the fjord is wide enough for boats, and the lakes, which the height data knows nothing about, are dug out here.
 import { readRelief, type ReliefData } from '@/engine/relief'
-import { lerp, ramp } from '@/engine/ease'
+import { inReach, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import data from './relief.json'
 
@@ -23,7 +23,7 @@ const olden = line([61.8, 6.824], [61.77, 6.828], [61.745, 6.803], [61.71, 6.805
 /** How far a spot is from a line. */
 export function off(pts: P2[], x: number, z: number) {
   let best = Infinity
-  for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], s = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); best = Math.min(best, Math.hypot(x - lerp(a, c, s), z - lerp(b, d, s))) }
+  for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, d] = pts[i], s = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); const ex = x - lerp(a, c, s), ez = z - lerp(b, d, s); if (inReach(ex, ez, best)) best = Math.min(best, Math.hypot(ex, ez)) }
   return best
 }
 const ulvesund = line([62.0, 5.165], [61.965, 5.155], [61.93, 5.122], [61.9, 5.1])

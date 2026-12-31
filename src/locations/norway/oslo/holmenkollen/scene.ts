@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
-import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { TAU, boing, dice, hold, hop, inReach, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import { PALE_SNOW, outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
@@ -71,8 +71,9 @@ export default defineScene(place, {
       const line = new T.CatmullRomCurve3(points.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(points.length * 6), high = line.map((p) => raw(p.x, p.z))
       return line.map((p, k): P3 => { const near = high.slice(Math.max(0, k - (i < 2 ? 1 : 4)), k + (i < 2 ? 2 : 5)); return [p.x, near.reduce((a, b) => a + b) / near.length, p.z] })
     })
+    const ditch = Float64Array.from(dug.flat())
     const up = (x: number, z: number) => {
-      let best = 1.2, second = 1.2, y = 0, y2 = 0; for (const [a, h, b] of dug) { const d = Math.hypot(x - a, z - b); if (d < best) { second = best; y2 = y; best = d; y = h } else if (d < second) { second = d; y2 = h } }
+      let best = 1.2, second = 1.2, y = 0, y2 = 0; for (let i = 0; i < ditch.length; i += 3) { const a = ditch[i], h = ditch[i + 1], b = ditch[i + 2]; if (!inReach(x - a, z - b, second)) continue; const d = Math.hypot(x - a, z - b); if (d < best) { second = best; y2 = y; best = d; y = h } else if (d < second) { second = d; y2 = h } }
       if (best > 0.95) return raw(x, z)
       return lerp(second < 1.2 ? lerp(y, y2, best / (best + second + 1e-6)) : y, raw(x, z), ramp(best, 0.42, 0.95))
     }
