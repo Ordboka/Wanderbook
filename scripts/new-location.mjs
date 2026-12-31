@@ -82,4 +82,4 @@ const landmark: Landmark = (kit, g) => {
 }
 export default landmark
 `)
-console.log(`Created ${dir}\nOpen it at  http://localhost:5173/#/${path}  while "npm run dev" is running.`)
+console.log(`Created ${dir}\nOpen it at  http://localhost:5173/${path}/  while "npm run dev" is running.`)

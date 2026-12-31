@@ -2,9 +2,9 @@
 // less than one), so each place is built once and all the checks share it. The places are dealt out over the files next
 // to this one, which run side by side. A new place is covered the moment its folder exists.
 //   npm run test:place norway/oslo/sagene     only that place, while you work on it
-import { afterAll, afterEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import * as T from 'three'
-import { around, overview, places, type Place } from '@/core/registry'
+import { around, overview, places, read, type Place } from '@/core/registry'
 import type { Finale } from '@/engine/party'
 import type { Sound } from '@/engine/sound'
 import { airs } from '@/engine/air'
@@ -81,6 +81,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   // What failed halfway leaves a mess: the next check gets a new one.
   afterEach(async ({ task }) => { if (task.result?.state === 'fail') await tidy() })
   afterAll(tidy)
+  beforeAll(() => read(place))
 
   const secrets = Object.entries(place.info.secrets)
 

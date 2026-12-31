@@ -9,6 +9,7 @@ import { touch, type BorderData, type LineData } from '@/engine/border'
 export interface Place {
   /** 'norway/oslo/sagene': folder, URL and logbook key in one. */
   path: string
+  /** Its texts (`clue`, `fact`, `more`, `source` and `topics`) are only there after `read()`. */
   info: LocationInfo
   parent?: Place
   children: Place[]
@@ -27,6 +28,8 @@ export interface Place {
 }
 
 const infos = import.meta.glob<LocationInfo>('/src/locations/**/location.ts', { eager: true, import: 'default' })
+type Texts = Pick<LocationInfo, 'secrets' | 'sights' | 'topics'>
+const texts = import.meta.glob<Texts>('/src/locations/**/location.ts', { query: '?texts', import: 'default' })
 const scenes = import.meta.glob<SceneDef>('/src/locations/**/scene.ts', { import: 'default' })
 const landmarks = import.meta.glob<Landmark>('/src/locations/**/landmark.ts', { import: 'default' })
 const arms = import.meta.glob<string>('/src/locations/**/arms.webp', { eager: true, query: '?url', import: 'default' })
@@ -83,6 +86,11 @@ export function lookup(path: string): Place | undefined {
 
 /** The top of the map, where everybody starts. */
 export const world = places.get('world')!
+/** The address of a place. Every place has a page of its own there (scripts/pages.mjs), so that a link can show what it leads to. */
+export const link = (path: string) => (path === world.path ? '/' : `/${path}/`)
+const meant = (text: string) => { try { return lookup(decodeURIComponent(text).replace(/^#?\/*|\/+$/g, '')) } catch { return undefined } }
+/** The place an address is about. All places used to share one page, and had their path behind a #: those links go on working. */
+export const asked = ({ pathname, hash }: { pathname: string; hash: string }) => meant(hash) ?? meant(pathname) ?? world
 /** A map that only shows the way to other maps: the world, or a continent. */
 export const overview = ({ info: { kind } }: Place) => kind === 'world' || kind === 'continent'
 export const countries = [...places.values()].filter((p) => p.info.kind === 'country')
@@ -105,6 +113,23 @@ export async function around({ path, parent }: Place): Promise<NextDoor> {
 /** Root first, the place itself last. */
 export function trail(place: Place): Place[] {
   return place.parent ? [...trail(place.parent), place] : [place]
+}
+const reading = new Map<Place, Promise<unknown>>(), had = new Set<Place>()
+const fetchTexts = async (place: Place) => {
+  const { info } = place, { secrets, sights, topics } = await texts[`${ROOT}${place.path}/location.ts`]()
+  for (const [id, s] of Object.entries(secrets)) Object.assign(info.secrets[id], s)
+  for (const [id, s] of Object.entries(sights ?? {})) Object.assign(info.sights![id], s)
+  info.topics = topics
+  had.add(place)
+}
+/** Are its texts there, and those of the places around it, whose topics it may use? */
+export const legible = (place: Place) => trail(place).every((p) => had.has(p))
+/** Fetches them, once. What fails is tried again the next time. Call this before showing any text of a place. */
+export async function read(place: Place) {
+  await Promise.all(trail(place).map((p) => {
+    if (!reading.has(p)) reading.set(p, fetchTexts(p).catch((error) => { reading.delete(p); throw error }))
+    return reading.get(p)
+  }))
 }
 /** The same, from the country down: for stamps and addresses, where the rest goes without saying. */
 export const address = (place: Place) => trail(place).filter((p) => !overview(p))

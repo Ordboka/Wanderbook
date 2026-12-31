@@ -9,7 +9,7 @@ const states = { saved: 'Saved', saving: 'Saving…', waiting: 'Not saved yet: n
 export function accountBox(account: Account, again: () => HTMLElement | false, fit: () => void) {
   const el = h('div.account')
   const ask = (text: string, onclick: () => void) => h('button.ask', { onclick, disabled: account.busy }, text)
-  const privacy = () => h('a', { href: 'privacy.html', target: '_blank', rel: 'noopener' }, 'Privacy')
+  const privacy = () => h('a', { href: '/privacy.html', target: '_blank', rel: 'noopener' }, 'Privacy')
   const fill = () => {
     const { user, state, note } = account
     const line = note ? h('p.state', { role: 'alert' }, note) : user && h('p.state', { role: 'status', 'data-state': state }, states[state])
