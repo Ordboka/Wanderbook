@@ -5,7 +5,6 @@ import { address, family, lookup, moved, overview, trail, world, type Place } fr
 import type { SecretInfo, SightInfo } from '@/core/types'
 import { ownName } from '@/core/language'
 import { accountBox } from './account'
-import { atlas } from './atlas'
 import { Book, narrow, type Shut } from './book'
 import { calledBoth } from './called'
 import { Ceremony, SKIPPED } from './ceremony'
@@ -461,7 +460,7 @@ export class Logbook {
   }
   /** A first look at a place: where it is, how far along it is, and its stamps. */
   private look(place: Place, choose: (place: Place) => void) {
-    const { sights, secrets } = score(this.progress, place, true), wide = overview(place), many = place.children.length > 0
+    const { sights, secrets } = score(this.progress, place, true), many = place.children.length > 0
     const stamps = (kind: 'sight' | 'secret') => spreads.flatMap((s, at) => {
       if (s.place !== place || s.kind !== kind) return []
       const el = this.small(s, at), button = el.firstElementChild!
@@ -474,7 +473,7 @@ export class Logbook {
       h('header', {}, this.picture(place), h('div', {}, h('h3', {}, calledBoth(place)), h('p', {}, place.info.tagline))),
       h('div.ways', {}, h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go there'), h('button.ask', { onclick: () => this.show(chapter(place)) }, `Turn to page ${number(chapter(place), 0)}`),
         h('p.tally', { title: many ? 'With everything inside' : undefined }, h('span.key.sights', {}, `${sights.found} of ${sights.total} sights`), h('span.key.secrets', {}, `${secrets.found} of ${secrets.total} secrets`))),
-      h('div.scene', {}, wide ? this.map(place) : chart(place, this.progress, choose), wide ? h('div.parts', {}, ...this.inside(place, choose)) : own.length > 0 && sheet),
+      h('div.scene', {}, chart(place, this.progress, choose), own.length > 0 && sheet),
     ]
   }
   private picture(place: Place) {
@@ -493,7 +492,7 @@ export class Logbook {
           h('div', {}, above, h('h3', { tabindex: '-1' }, calledBoth(place)), h('p', {}, place.info.tagline),
             !overview(place) && complete(this.progress, place) ? h('button.more', { onclick: () => this.close(() => this.party(place)) }, 'Watch the celebration') : h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go there')),
           !overview(place) && complete(this.progress, place) && stuck(place)),
-        ...(sights.total ? [this.heading('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`), things('sight')] : []), overview(place) && this.map(place)),
+        ...(sights.total ? [this.heading('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`), things('sight')] : []), overview(place) && chart(place, this.progress, (p) => this.show(chapter(p)))),
       this.page(1, place, 'opening', false,
         ...(overview(place) ? this.inside(place) : [
           this.heading('secrets', 'Secrets', `${secrets.found} of ${secrets.total} found. Small things, with no marker.`), things('secret'),
@@ -501,17 +500,12 @@ export class Logbook {
         ])),
     ]
   }
-  private map(place: Place) {
-    const el = h('div.atlas')
-    void atlas(place.path).then((draw) => { el.innerHTML = draw })
-    return el
-  }
   /** The world and the continents have nothing to find of their own. Their page shows where to look further. */
-  private inside({ info, children }: Place, open = (p: Place) => this.show(chapter(p))) {
+  private inside({ info, children }: Place) {
     const ready = children.filter((p) => complete(this.progress, p)).length
     return [
       h('h4', {}, info.kind === 'world' ? 'Continents' : 'Countries', h('small', {}, `${ready} of ${children.length} complete. More to come.`)),
-      h('ol.maps', {}, ...children.map((p) => h('li', {}, h('button', { 'data-path': p.path, onclick: () => open(p) }, this.picture(p), h('b', {}, calledBoth(p)), h('small', {}, ...standing(this.progress, p)))))),
+      h('ol.maps', {}, ...children.map((p) => h('li', {}, h('button', { onclick: () => this.show(chapter(p)) }, this.picture(p), h('b', {}, calledBoth(p)), h('small', {}, ...standing(this.progress, p)))))),
     ]
   }
   private heading(kind: Kind, name: string, text: string) {

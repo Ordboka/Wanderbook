@@ -1,8 +1,9 @@
-// The map next to the contents: a country with its counties, or a county with its towns. Only outlines on paper, from the borders of the country. As everywhere, white is not found yet and blue is found.
+// The maps in the Wanderbook: the world with its continents, a continent with its countries, a country with its counties, or a county with its towns. As everywhere, white is not found yet and blue is found.
+import { countryName, ownName, type Country } from '@/core/language'
+import own from '@/core/countries.json'
 import type { Progress } from '@/core/progress'
 import { address, type Place } from '@/core/registry'
 import type { BorderData } from '@/engine/border'
-import { flat } from './atlas'
 import { called } from './called'
 import { h } from './dom'
 import { ring, share } from './hud'
@@ -13,6 +14,16 @@ type Box = [left: number, top: number, right: number, bottom: number]
 const EARTH = 6371 * Math.SQRT2
 /** Never closer than this many kilometres from side to side. */
 const CLOSEST = 14
+const rad = Math.PI / 180
+/** Every place on half a globe, spread out so that all areas are right. What is behind the edge is pushed out to it. */
+function flat(lon: number, lat: number, lon0: number, lat0: number): P {
+  const l = (lon - lon0) * rad, p = lat * rad, c = lat0 * rad
+  const x = Math.cos(p) * Math.sin(l), y = Math.cos(c) * Math.sin(p) - Math.sin(c) * Math.cos(p) * Math.cos(l), z = Math.sin(c) * Math.sin(p) + Math.cos(c) * Math.cos(p) * Math.cos(l)
+  const k = z > 0 ? 1 / Math.sqrt(1 + z) : 1 / (Math.hypot(x, y) || 1)
+  return [x * k, -y * k]
+}
+/** The map everybody knows from school. The poles are infinitely far away on it. */
+const mercator = (lon: number, lat: number): P => [lon * rad, -Math.log(Math.tan(Math.PI / 4 + (Math.max(-88, Math.min(88, lat)) * rad) / 2))]
 const folder = (place: Place) => place.path.slice(place.path.lastIndexOf('/') + 1)
 const around = (points: P[]): Box => points.reduce<Box>(([l, t, r, b], [x, y]) => [Math.min(l, x), Math.min(t, y), Math.max(r, x), Math.max(b, y)], [Infinity, Infinity, -Infinity, -Infinity])
 /** Twice the area, and the middle. */
@@ -39,11 +50,97 @@ function spread(dots: P[], w: number, height: number, least = 21) {
   }
 }
 
+/** A continent or a country. Without a `place` there is nothing to open yet. */
+interface Part { key: string; name: () => HTMLElement; title: string; rings: P[][]; place?: Place; /** Where its name goes, if not in the middle of its largest piece. */ at?: P }
+interface View { load(place: Place): Promise<{ parts: Part[]; rest: P[][] }>; box: Box; /** Shows more than the box if there is room, up to here. */ most: Box }
+const project = (rings: number[][], scale: number, at: (lon: number, lat: number) => P) => rings.map((r) => Array.from({ length: r.length / 2 }, (_, i) => at(r[i * 2] / scale, r[i * 2 + 1] / scale)))
+const europe = (lon: number, lat: number) => flat(lon, lat, 15, 54)
+/** The names of the continents, by hand: on this map Greenland is as large as Africa. */
+const NAMES: Record<string, P> = { europe: [27, 52], africa: [19, 8], asia: [92, 48], 'north-america': [-100, 45], 'south-america': [-59, -10], oceania: [134, -25], antarctica: [75, -75] }
+const VIEWS: Record<string, View> = {
+  world: {
+    box: [-169 * rad, mercator(0, 80)[1], 191 * rad, mercator(0, -70)[1]], most: [-169 * rad, mercator(0, 84)[1], 191 * rad, mercator(0, -80)[1]],
+    load: async ({ children }) => ({ rest: [], parts: Object.entries((await import('./continents.json')).default).map(([key, rings]) => {
+      const place = children.find((p) => p.path === key), title = place?.info.name ?? key.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')
+      return { key, title, place, name: () => h('span', {}, title), rings: project(rings, 10, mercator), at: mercator(...NAMES[key]) }
+    }) }),
+  },
+  europe: {
+    box: [europe(-24, 65)[0] - 0.01, europe(25, 71.5)[1], europe(42, 52)[0], europe(25, 34.5)[1]], most: [europe(-24, 65)[0] - 0.06, europe(25, 71.5)[1] - 0.06, europe(50, 52)[0], europe(25, 34.5)[1] + 0.05],
+    load: async ({ children }) => {
+      const { countries, rest } = (await import('./europe.json')).default
+      return { rest: project(rest, 100, europe), parts: Object.entries(countries).map(([code, rings]) => {
+        const place = children.find((p) => p.info.code === code), title = countryName(code), { text, lang } = ownName({ name: title, code: code in own ? (code as Country) : undefined })
+        return { key: place?.path ?? code, title, place, name: () => h('span', { lang }, text), rings: project(rings, 100, europe) }
+      }) }
+    },
+  },
+}
+const make = (d: string, name = '', key?: string) => { const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', d); path.setAttribute('class', name); if (key) path.dataset.path = key; return path }
+const within = (ring: P[], [x, y]: P) => ring.reduce((odd, b, i) => { const a = ring.at(i - 1)!; return a[1] > y !== b[1] > y && x < a[0] + ((y - a[1]) / (b[1] - a[1])) * (b[0] - a[0]) ? !odd : odd }, false)
+/** Where a name lies on its own land, as close to the middle as can be. */
+function lying(ring: P[], long: number, w: number, height: number): P | undefined {
+  const [l, t, r, b] = around(ring), [mx, my] = weigh(ring).at, x0 = Math.max(l, 0), y0 = Math.max(t, 0), wide = Math.min(r, w) - x0, high = Math.min(b, height) - y0
+  if (wide < long * 2 || high < 12) return
+  const all = Array.from({ length: 400 }, (_, i): P => [x0 + (wide * ((i % 20) + 0.5)) / 20, y0 + (high * (Math.floor(i / 20) + 0.5)) / 20]).filter(([x, y]) => x > long && x < w - long && y > 8 && y < height - 8)
+  return all.sort((p, q) => Math.hypot(p[0] - mx, p[1] - my) - Math.hypot(q[0] - mx, q[1] - my)).find(([x, y]) => [-0.85, -0.4, 0, 0.4, 0.85].every((k) => [-4, 4].every((d) => within(ring, [x + k * long, y + d]))))
+}
+
+/** The world or a continent. What has no page yet is pale, and says so when it is tapped. */
+function overlook(el: HTMLElement, place: Place, { load, box, most }: View, progress: Progress, choose: (place: Place) => void) {
+  el.classList.add('wide')
+  const light = (key?: string) => el.querySelectorAll<HTMLElement>('[data-path]').forEach((e) => e.classList.toggle('lit', e.dataset.path === key))
+  el.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') light((e.target as Element).closest<HTMLElement>('[data-path]')?.dataset.path) })
+  el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') light() })
+  void load(place).then(({ parts, rest }) => {
+    parts.sort((a, b) => +!!a.place - +!!b.place)
+    function lay() {
+      const W = el.clientWidth, H = el.clientHeight, k = Math.min(W / (box[2] - box[0]), H / (box[3] - box[1]))
+      if (W < 40 || H < 40) return
+      const w = Math.min(W, (most[2] - most[0]) * k), height = Math.min(H, (most[3] - most[1]) * k)
+      // The middle of the box, but never past the end of the map.
+      const from = [0, 1].map((i) => Math.min(most[i + 2] - [w, height][i] / k, Math.max(most[i], (box[i] + box[i + 2] - [w, height][i] / k) / 2)))
+      const put = ([x, y]: P): P => [(x - from[0]) * k, (y - from[1]) * k], trace = (rings: P[][]) => rings.map((r) => `M${r.map((q) => q.map((n) => n.toFixed(1)).join(' ')).join('L')}z`).join('')
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), frame = h('div.frame'), taken: Box[] = []
+      svg.setAttribute('viewBox', `0 0 ${w} ${height}`)
+      svg.setAttribute('aria-hidden', 'true')
+      frame.style.width = `${w}px`
+      frame.style.height = `${height}px`
+      svg.append(make(trace(rest.map((r) => r.map(put))), 'rest'))
+      const drawn = parts.map((part) => ({ ...part, rings: part.rings.map((r) => r.map(put)) }))
+      for (const { key, rings, place, title } of drawn) {
+        // The line around it is a wider one underneath, so that the borders inside a continent do not show.
+        const d = trace(rings), land = make(d, place ? 'open' : 'land', key)
+        if (place) land.style.setProperty('--part', `${Math.round(share(progress, place) * 100)}%`)
+        land.append(Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'title'), { textContent: title }))
+        land.addEventListener('click', () => (place ? choose(place) : light(key)))
+        svg.append(make(d, 'coast'), land)
+      }
+      const names = drawn.map(({ key, name, place, rings, at }) => ({ key, place, set: at && put(at), text: name(), ...rings.map((r) => ({ r, ...weigh(r) })).reduce((a, b) => (b.size > a.size ? b : a)) })).sort((a, b) => +!!b.place - +!!a.place || b.size - a.size).map(({ key, place: open, text, set, r, at }) => {
+        const long = half(text.textContent!), on = set ?? lying(r, long, w, height), [mx, my] = on ?? at
+        const x = Math.min(w - long - 2, Math.max(long + 2, mx)), y = Math.min(height - 16, Math.max(12, my))
+        const free = (on || open) && !taken.some(([l, t, r, b]) => x + long > l && x - long < r && y + 8 > t && y - 8 < b)
+        if (free) taken.push([x - long, y - 8, x + long, y + 8])
+        const el = h('span.name', { 'data-path': key }, text, !open && h('small', {}, 'No page yet'))
+        el.classList.toggle('off', !free)
+        el.classList.toggle('open', !!open)
+        el.style.left = `${x.toFixed(1)}px`
+        el.style.top = `${y.toFixed(1)}px`
+        return el
+      })
+      frame.append(svg, ...names)
+      el.replaceChildren(frame)
+    }
+    new ResizeObserver(lay).observe(el)
+  }).catch(console.error)
+  return el
+}
+
 /** The map for a place, or nothing if its country has no borders on file. `choose` is for a tap on another place. */
 export function chart(place: Place, progress: Progress, choose: (place: Place) => void) {
-  const [land, county] = address(place)
+  const [land, county] = address(place), el = h('div.chart')
+  if (VIEWS[place.path]) return overlook(el, place, VIEWS[place.path], progress, choose)
   if (!land?.borders) return
-  const el = h('div.chart')
   void land.borders().then((data) => draw(el, place, land, county && data[folder(county)] ? county : undefined, data, progress, choose)).catch(console.error)
   return el
 }
