@@ -40,7 +40,7 @@ export default defineScene(place, {
       return (a, b, y) => { const t = kit.spruce(root, a, b, (bog ? 0.26 : 0.4) + 0.2 * dice(i, 2), y, { snow: z < 3 && dice(i, 8) > 0.45, color: ['#3a6152', '#31564b', '#44695a'][i % 3] }); t.scale.x = t.scale.z = t.scale.y * 0.72 }
     }, { room: 0.25 })
     // Ice that has broken off and drifts about in the bay.
-    const bay = Array.from({ length: 900 }, (_, i): [number, number, number] => [19 * dice(i, 41), 6 + 13 * dice(i, 42), i]).filter(([x, z]) => Math.hypot(x, z) < 18.4 && land.height(x, z) < -0.1).slice(0, 34); for (const [x, z, i] of bay) { const r = 0.12 + 0.24 * dice(i, 43); kit.disk(root, ['#eef6fa', '#dfeef5', '#f8fcfd'][i % 3], r, 0.035, x, 0, z, r * 0.94, 5 + (i % 3)).rotation.y = i }
+    const bay = Array.from({ length: 900 }, (_, i): [number, number, number] => [19 * dice(i, 41), 6 + 13 * dice(i, 42), i]).filter(([x, z]) => Math.hypot(x, z) < 18.4 && land.height(x, z) < -0.1).slice(0, 34); for (const [x, z, i] of bay) { const r = 0.12 + 0.24 * dice(i, 43); kit.disk(root, ['#eef6fa', '#dfeef5', '#f8fcfd'][i % 3], r, 0.035, x, 0.002 * (i % 3), z, r * 0.94, 5 + (i % 3)).rotation.y = i }
 
     // ---------- ore trains, the night train, and those who own the road ----------
     const norr = train(kit, root, 'norr', 3).map((g) => carries(g, 'night')), old = train(kit, root, 'inland', 1), coast = train(kit, root, 'norr', 2), ore = Array.from({ length: 11 }, (_, i) => {

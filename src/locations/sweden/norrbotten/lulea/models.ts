@@ -48,7 +48,7 @@ export function icebreaker(kit: Kit, p: T.Object3D, small = false) {
   const g = kit.live(p), b = kit.live(g), L = small ? 0.74 : 1; b.name = 'ship'
   hull(kit, b, NAVY, [[-1.02, 0.17, 0.1, 0.13], [-0.9, 0.235, 0.17, 0.13], [-0.5, 0.25, 0.22, 0.12], [0.2, 0.25, 0.225, 0.13], [0.55, 0.23, 0.19, 0.17], [0.82, 0.16, 0.09, 0.21], [0.98, 0.07, 0.015, 0.24], [1.06, 0.012, 0.0, 0.25]].map(([x, a, c, y]) => [x * L, a * L, c * L, y]))
   for (const s of [-1, 1]) { kit.tube(b, NAVY, [[0.5 * L, 0.18, s * 0.235 * L], [0.8 * L, 0.235, s * 0.165 * L], [1.04 * L, 0.275, s * 0.015]], 0.016); kit.box(b, '#e9e4d6', 0.26 * L, 0.03, 0.006, -0.42 * L, 0.06, s * 0.244 * L) }
-  kit.box(b, '#8c5a45', 1.3 * L, 0.012, 0.4 * L, -0.32 * L, 0.128, 0)
+  kit.box(b, '#8c5a45', 1.3 * L, 0.012, 0.412 * L, -0.32 * L, 0.128, 0)
   // The block of flats: all the cabins are above the deck, away from the noise of the ice.
   const F = kit.group(b, 0.2 * L, 0.13, 0); F.scale.setScalar(L); kit.box(F, BUFF, 0.62, 0.13, 0.4); kit.box(F, BUFF, 0.44, 0.2, 0.36, 0.03, 0.12, 0); kit.box(F, BUFF, 0.34, 0.1, 0.32, 0.04, 0.31, 0); kit.box(F, BUFF, 0.3, 0.13, 0.36, -0.42, 0, 0)
   for (const s of [-1, 1]) for (let f = 0; f < 4; f++) for (let i = 0; i < 6 - (f > 2 ? 2 : 0); i++) kit.box(F, kit.windowOff, 0.022, 0.026, 0.01, -0.13 + (f > 2 ? 0.05 : 0) + i * 0.062, 0.05 + f * 0.088, s * (f === 0 ? 0.2 : f > 2 ? 0.16 : 0.18)); for (let f = 1; f < 4; f++) for (let i = 0; i < 5; i++) kit.box(F, kit.windowOff, 0.01, 0.026, 0.024, f > 2 ? 0.21 : 0.25, 0.05 + f * 0.088, -0.12 + i * 0.06)

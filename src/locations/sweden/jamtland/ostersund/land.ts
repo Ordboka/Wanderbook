@@ -43,9 +43,9 @@ export const ways = chart({
   e14: { half: HIGHWAY, line: [[-6.3, -17.6], [-5, -16.7], [-1, -15], [3, -13.6], [6.5, -12.3], [10.2, -10.7], [12.8, -7.9], [14.7, -4.6], [15.25, -0.9], [15.6, 1.6], [16.4, 4], [17.6, 5]] },
   radhus: { half: STREET, line: [[8.35, -11.5], [8.7, -9.9], [9.15, -7.5], [9.5, -5.2], [9.05, -3.2], [9.1, 0], [9.3, 2.6], [9.6, 5.1], [9.95, 7], [11, 8.05], [12, 8.7], [13.5, 9.6], [15.2, 10.2], [17.4, 11]] },
   // Out of the town on the bridge, along the south side of Frösön, and past the church.
-  bron: { half: STREET, line: [[9.1, 0.2], [8.2, 0.15], [7.1, -0.05], [5.75, -0.6], [4.4, -1.1], [3.6, -0.6], [2.2, 1], [1.65, 2.2], [1.05, 3.5], [0.2, 4.85], [-1.4, 5.9], [-4.4, 6.2], [-7.1, 4.8], [-9.3, 3.55], [-10.6, 2.85], [-10.75, 1.7], [-10.55, 0], [-10.7, -1.9], [-11.6, -4], [-14.1, -5.9], [-15.8, -6.6], [-17.6, -7.2]], lifts: [{ at: [5.9, -0.55], up: 0.42, open: 0.75, slope: 1.15, over: true }] },
+  bron: { half: STREET, line: [[9.1, 0.2], [8.2, 0.15], [7.1, -0.05], [5.75, -0.6], [4.4, -1.1], [3.6, -0.6], [2.2, 1], [1.65, 2.2], [1.05, 3.5], [0.2, 4.85], [-1.4, 5.9], [-4.4, 6.2], [-7.1, 4.8], [-9.3, 3.55], [-10.6, 2.85], [-10.75, 1.7], [-10.55, 0], [-10.7, -1.9], [-11.6, -4], [-14.1, -5.9], [-15.8, -6.6], [-17.6, -7.2]], lifts: [{ at: [6.45, -0.3], up: 0.66, open: 0.6, slope: 1.35, over: true }] },
   strand: { half: LANE, line: [[7.1, -0.05], [6.98, 1.7], [7.05, 3.9], [7.7, 5.5], [8.6, 5.65], [9.6, 5.4]] },
-  valla: { half: STREET, line: [[0.2, 4.85], [0.32, 6], [0.25, 7.6], [0.1, 9.2], [-0.95, 10.5], [-2.2, 12]], lifts: [{ at: [-0.75, 10.25], up: 0.5, open: 1.45, slope: 1.3 }] },
+  valla: { half: STREET, line: [[0.2, 4.85], [0.32, 6], [0.25, 7.6], [0.1, 9.2], [-0.95, 10.5], [-2.2, 12]], lifts: [{ at: [-0.75, 10.25], up: 0.64, open: 1.45, slope: 1.4 }] },
   south: { half: STREET, line: [[-15, 9.6], [-13.4, 8.45], [-9.3, 10.25], [-5, 11.1], [-2.2, 12], [2, 13.95], [5, 15.45], [8.6, 16.15]] },
   kyrk: { half: LANE, line: [[-10.6, 2.85], [-11.7, 2.5], [-13, 2.2], [-14.3, 1.1], [-14.75, -0.9], [-15.5, -3], [-16.1, -4.7], [-15.8, -6.6]] },
   berger: { half: LANE, line: [[-12.6, 2.35], [-12.95, 3.4], [-12.6, 4.7], [-11.5, 5.75], [-9.8, 5.85], [-8, 5.35], [-7.1, 4.8]] },
@@ -101,7 +101,7 @@ export function ice(kit: Kit, root: T.Object3D) {
   const swept = medvind.getSpacedPoints(140)
   for (let i = 0; i < 420; i++) {
     const x = (dice(i, 61) * 2 - 1) * R, z = (dice(i, 62) * 2 - 1) * R, l = 0.45 + dice(i, 63), w = 0.12 + 0.22 * dice(i, 64); if (Math.hypot(x, z) > R - l || inland(x, z) > -0.12 || swept.some((q) => Math.hypot(q.x - x, q.z - z) < l * 0.55 + 0.25)) continue
-    const m = kit.disk(root, i % 3 ? '#eef5f9' : '#dcebf4', 1, 0.008 + 0.004 * dice(i, 65), x, ICE, z, 1, 12); m.scale.set(l, 1, w); m.rotation.y = -0.5 + 0.35 * dice(i, 66)
+    const m = kit.disk(root, i % 3 ? '#eef5f9' : '#dcebf4', 1, i % 3 ? 0.012 : 0.009, x, ICE, z, 1, 12); m.scale.set(l, 1, w); m.rotation.y = -0.5 + 0.35 * dice(i, 66)
   }
   const lay = (c: string, wide: number, y: number) => { const pos: number[] = [], n = 300; let old: number[][] | undefined; for (let i = 0; i <= n; i++) { const p = medvind.getPointAt(i / n), d = medvind.getTangentAt(i / n), k = Math.hypot(d.x, d.z), now = [-1, 1].map((s) => [p.x - (d.z / k) * wide * s, y, p.z + (d.x / k) * wide * s]); if (old) for (const v of [old[1], now[1], old[0], old[0], now[1], now[0]]) pos.push(...v); old = now } const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return kit.mesh(lane, g, c) }
   lay('#fbfdfe', 0.42, ICE + 0.018); lay('#6ea6c8', 0.26, ICE + 0.026); lay('#7fb4d2', 0.1, ICE + 0.029)

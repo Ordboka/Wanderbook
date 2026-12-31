@@ -23,6 +23,7 @@ it(path, async () => {
     return best
   }
   const isLive = (o: T.Object3D | null): boolean => !!o && (!!o.userData.live || isLive(o.parent))
+  const pieces: { m: any; on: T.Object3D; at: T.Matrix4; g: T.BufferGeometry; up: T.Object3D }[] = []
   let solids: Rec[] = [], movers: Rec[] = [], statics: T.Mesh[] = []
   const inside = (r: Rec, p: T.Vector3, pad = 0) => { const q = p.clone().applyMatrix4(r.inv!); return q.x > r.box!.min.x - pad && q.x < r.box!.max.x + pad && q.z > r.box!.min.z - pad && q.z < r.box!.max.z + pad && q.y > r.box!.min.y - 0.05 && q.y < r.box!.max.y - 0.02 }
   const build = (w: any) => {
@@ -39,7 +40,13 @@ it(path, async () => {
         return r
       }
     }
-    def.build(w); w.root.updateMatrixWorld(true)
+    // Where in the code each piece comes from: the line itself, and who called it.
+    const { add } = T.Object3D.prototype
+    T.Object3D.prototype.add = function (...a: T.Object3D[]) { const at = (new Error().stack ?? '').split('\n').map((s) => /locations\/.*?([\w-]+\/[\w-]+\.ts:\d+)/.exec(s)?.[1]).filter(Boolean).slice(0, 3).join(' < '); for (const o of a) if (at) o.userData.from ??= at; return add.apply(this, a) }
+    try { def.build(w) } finally { T.Object3D.prototype.add = add }
+    w.root.updateMatrixWorld(true)
+    // The engine melts the pieces together afterwards, so remember each with its own colour and the moving thing it hangs on.
+    if (still) w.root.traverse((m: any) => { if (!m.isMesh || m.isInstancedMesh || !m.geometry.attributes.position?.count) return; const at = m.matrix.clone(); let on = m.parent; for (; on !== w.root && !on.userData.live; on = on.parent) at.premultiply(on.matrix); pieces.push({ m, on, at, g: m.geometry, up: m.parent }) })
     for (const r of recs) if (GROUND.has(r.kind)) { const m = r.o as T.Mesh; if (!isLive(m)) { let vis: any = m; while (vis && vis.visible) vis = vis.parent; if (vis) continue; const box = new T.Box3().setFromObject(m), s = box.getSize(new T.Vector3()); if (r.kind === 'mesh' && Math.max(s.x, s.z) < 3) continue; const c = m.clone(false) as T.Mesh; c.matrixWorld.copy(m.matrixWorld); c.matrixAutoUpdate = c.matrixWorldAutoUpdate = false; c.material = new T.MeshBasicMaterial({ side: T.DoubleSide }); grounds.push({ m: c, water: (m.material as any).onBeforeCompile?.toString().includes('vSea'), kind: r.kind, line: r.line, box }) } }
     for (const r of recs) if (THING.has(r.kind)) {
       r.live = isLive(r.o); r.base = new T.Vector3().setFromMatrixPosition(r.o.matrixWorld); r.inv = r.o.matrixWorld.clone().invert()
@@ -67,15 +74,6 @@ it(path, async () => {
     }
     // The cloth of a flag is wider than it looks from its pole, and ends up in a wall or a tree.
     const all: { m: any; box: T.Box3 }[] = []; w.root.traverse((m: any) => { if (m.isMesh && m.geometry.attributes.position?.count) all.push({ m, box: new T.Box3().setFromObject(m) }) })
-    // Two colours in exactly the same plane flicker when the map turns. Only things that stand still, and only from above or the side.
-    { const seen2 = new Map<string, { c: string; m: any; p: T.Vector3[] }[]>(), nn = new T.Vector3(), done = new Set<string>(), mid = new T.Vector3(), bary = new T.Vector3()
-      for (const { m } of all) { if (m.isInstancedMesh || !m.material?.color || m.material.transparent) continue; let sh: any = m; while (sh && sh.visible) sh = sh.parent; if (sh) continue
-        const pos = m.geometry.attributes.position, col = m.geometry.attributes.color, idx = m.geometry.index, n = idx ? idx.count : pos.count; if (n > 6000) continue
-        for (let k = 0; k < n; k += 3) { const q = [k, k + 1, k + 2].map((i) => (idx ? idx.getX(i) : i)), P = q.map((i) => new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld)), t = new T.Triangle(P[0], P[1], P[2]); if (t.getArea() < 0.0012) continue; t.getNormal(nn); if (nn.y < -0.2) continue
-          const c = m.material.color.getHexString() + (col ? [0, 1, 2].map((i) => col.getComponent(q[0], i).toFixed(2)).join() : ''), d = nn.dot(P[0]), key = (e: number) => `${nn.x.toFixed(2)},${nn.y.toFixed(2)},${nn.z.toFixed(2)},${Math.round(d / 0.004) + e}`.replace(/-0\.00/g, '0.00'); t.getMidpoint(mid); if (Math.hypot(mid.x, mid.z) < 0.6 && isLive(m)) continue
-          for (const e of [-1, 0, 1]) for (const o of seen2.get(key(e)) ?? []) { if (o.c === c || o.m === m || Math.abs(nn.dot(o.p[0]) - d) > 0.0015) continue; const T2 = new T.Triangle(o.p[0], o.p[1], o.p[2]), om = T2.getMidpoint(new T.Vector3()); const inside2 = (tt: T.Triangle, v: T.Vector3) => { if (!tt.getBarycoord(v, bary)) return false; return Math.min(bary.x, bary.y, bary.z) > 0.04 }; if (!inside2(T2, mid) && !inside2(t, om)) continue
-            const who = (x: any) => recs.find((r) => within(x, r.o))?.line ?? x.name ?? '', id = [who(m), who(o.m)].sort().join() + c + o.c; if (done.has(id)) continue; done.add(id); out.push(`FLICKERS  ${c} on ${o.c} at (${f2(mid.x)}, ${f2(mid.y)}, ${f2(mid.z)}) ${who(m)} ${who(o.m)}`) }
-          const kk = key(0); (seen2.get(kk) ?? seen2.set(kk, []).get(kk)!).push({ c, m, p: P }) } } }
     const tri = new T.Triangle(), at0 = new T.Matrix4(), one = new T.Matrix4()
     for (const r of recs) if (r.kind === 'flag' && !r.live) {
       const world = new T.Box3().setFromObject(r.o).expandByScalar(0.02), top = r.box!.max.y - 0.035, cloth = new T.Box3(new T.Vector3(0.03, top - 0.36, -0.04), new T.Vector3(0.49, top, 0.04)), pole = new T.Box3(new T.Vector3(-0.014, 0.1, -0.014), new T.Vector3(0.014, top, 0.014)), hit = new Map<string, string>(); let shown: any = r.o; while (shown && shown.visible) shown = shown.parent; if (shown) continue
@@ -92,6 +90,38 @@ it(path, async () => {
       if (low.length > 1) say('PATH<LAND', r, `goes under higher ground at ${low.length} of ${n + 1} points, e.g. ${low[0]}, ${low.at(-1)}`)
       for (const h of hit.values()) say('PATH>HOUSE', r, `runs through ${h}`)
     }
+  }
+  /** Two colours in exactly the same plane flicker when the map turns. At the usual distance the depth buffer can tell about 0.0005 apart. Only what somebody can see from above or the side counts, not what lies inside or under something else. */
+  const flickers = () => {
+    type Tri = { c: string; k: number; n: T.Vector3; d: number; t: T.Triangle; size: number }
+    const planes = new Map<string, Tri[]>(), pairs = new Map<string, { sum: number; at: T.Vector3; text: string }>(), solid: T.Mesh[] = [], bary = new T.Vector3(), eyes = new T.Raycaster()
+    const views = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [0.35, 1].map((y) => new T.Vector3(Math.sin(i * 0.785 + 0.13), y, Math.cos(i * 0.785 + 0.13)).normalize()))
+    const holds = (t: T.Triangle, v: T.Vector3) => !!t.getBarycoord(v, bary) && Math.min(bary.x, bary.y, bary.z) > 0.03
+    world.root.updateMatrixWorld(true)
+    const looks = pieces.map(({ m, on, at, g, up }, k) => {
+      let o: T.Object3D | null = up; while (o?.visible) o = o.parent
+      const w = new T.Matrix4().multiplyMatrices(on.matrixWorld, at), look = m.material
+      if (o || !m.visible || !look.color || look.transparent || Math.abs(w.determinant()) < 1e-9) return
+      const c = new T.Mesh(g, new T.MeshBasicMaterial({ side: T.DoubleSide })); c.matrixWorld.copy(w); solid.push(c); return { w, look, g, k }
+    })
+    for (const one of looks) {
+      if (!one) continue; const { w, look, g, k } = one
+      const pos = g.attributes.position, col = g.attributes.color, ix = g.index, count = ix ? ix.count : pos.count; if (count > 60000) continue
+      for (let i = 0; i < count; i += 3) {
+        const q = [i, i + 1, i + 2].map((j) => (ix ? ix.getX(j) : j)), t = new T.Triangle(...(q.map((j) => new T.Vector3().fromBufferAttribute(pos, j).applyMatrix4(w)) as [T.Vector3, T.Vector3, T.Vector3])), size = t.getArea(); if (size < 0.0012) continue
+        const n = t.getNormal(new T.Vector3()); if (w.determinant() < 0) n.negate(); if (n.y < -0.2) continue
+        const d = n.dot(t.a), me: Tri = { c: '#' + (col ? new T.Color().fromBufferAttribute(col as T.BufferAttribute, q[0]) : look.color).getHexString(), k, n, d, t, size }, key = (e: number) => [n.x, n.y, n.z].map((v) => Math.round(v * 50) + 0).join() + ',' + (Math.round(d / 0.004) + e), spots = (s: T.Triangle) => [[1, 1, 1], [4, 1, 1], [1, 4, 1], [1, 1, 4]].map(([a, b, e]) => new T.Vector3().addScaledVector(s.a, a).addScaledVector(s.b, b).addScaledVector(s.c, e).divideScalar(a + b + e))
+        for (const e of [-1, 0, 1]) for (const u of planes.get(key(e)) ?? []) {
+          if (u.c === me.c || u.k === k || u.n.dot(n) < 0.99998) continue
+          const both = [...spots(t).filter((v) => holds(u.t, v)), ...spots(u.t).filter((v) => holds(t, v))].filter((v) => Math.abs(n.dot(v) - d) + Math.abs(u.n.dot(v) - u.d) < 0.0007); if (!both.length) continue
+          const [a, b] = [k, u.k].map((x) => pieces[x].m.userData.from ?? '?').sort(), id = a + b, had = pairs.get(id); if (had && had.sum > 0.2) continue
+          const seen = both.find((v) => views.some((dir) => { eyes.set(v.clone().addScaledVector(n, 0.003), dir); return dir.dot(n) > 0.1 && !eyes.intersectObjects(solid, false).length })); if (!seen) continue
+          const sum = Math.min(size, u.size) + (had?.sum ?? 0); pairs.set(id, { sum, at: had?.at ?? seen, text: had?.text ?? `${n.y > 0.9 ? 'top' : n.y > 0.2 ? 'slope' : 'side'} ${me.c} on ${u.c}: ${a}  |  ${b}` })
+        }
+        const kk = key(0); planes.get(kk)?.push(me) ?? planes.set(kk, [me])
+      }
+    }
+    for (const { sum, at, text } of pairs.values()) if (sum > 0.006) out.push(`FLICKERS  about ${sum.toFixed(3)} at (${f2(at.x)}, ${f2(at.y)}, ${f2(at.z)}) ${text}`)
   }
   const children = await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() })))
   const world = new World(place.info, { ...def, build } as any, children, silence)
@@ -110,6 +140,7 @@ it(path, async () => {
     if ((r.kind === 'car' || r.kind === 'person') && g.g.water && Math.abs(v.y - g.y) < 0.08) say('ON WATER', r, at)
   } }
   if (still) for (let t = 0; t < 40; t += 0.25) { world.update(0.05); for (let i = 0; i < 4; i++) world.update(0.05); check('everyday') }
+  if (still) flickers()
   for (const [id, { show }] of [...world.shows, ...world.acts].filter((_, i) => MODE === `shows${i % 3}`)) { before.clear(); world.night = show.when === 'night' ? 1 : 0; world.acts.has(id) ? world.perform(id) : world.start(id); for (let t = 0; t < show.seconds; t += 0.2) { world.update(0.2); check(`${id}@${t.toFixed(1)}s`) } world.update(1) }
   out.sort(); writeFileSync(`${process.env.OUT}/audit-${MODE}.txt`, out.join('\n'))
 }, 580_000)

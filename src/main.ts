@@ -3,7 +3,7 @@ import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, onKept, parties } from '@/core/progress'
-import { around, asked, link, lookup, moved, overview, passages, places, platform, quay, read, touched, town, trail, type Passage, type Place } from '@/core/registry'
+import { address, around, asked, link, lookup, moved, overview, passages, places, platform, quay, read, touched, town, trail, type Passage, type Place } from '@/core/registry'
 import type { Object3D } from 'three'
 import { sound } from '@/engine/sound'
 import { Journey, type Onward } from '@/engine/journey'
@@ -65,6 +65,10 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
   },
   arms: (path) => places.get(path)?.arms,
   flag: (path) => places.get(path.split('/')[0])?.arms,
+  abroad(path) {
+    const [land, home] = [places.get(path)!, here!].map((p) => address(p)[0])
+    return land && home && land !== home ? { name: land.info.name, flag: land.arms } : undefined
+  },
   sign: (id) => continents[id],
   refused: (message) => hud!.say(message),
   ride: (what) => hud!.offer(from(what)),
