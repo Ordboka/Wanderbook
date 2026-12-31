@@ -180,8 +180,10 @@
     "rafts": {"yaw": 14, "pitch": 40, "zoom": 0.95, "dy": -0.05}
   },
   "sweden/vasterbotten/skelleftea": {
-    "bonnstan": {"zoom": 0.7, "dx": 0.08, "dy": 0.18},
+    "bonnstan": {"zoom": 1.05, "dx": -0.12, "dy": 0.02},
     "church": {"zoom": 0.5, "dy": -0.03},
-    "lejon": {"zoom": 0.85}
+    "lejon": {"zoom": 1.1, "dx": 0.08},
+    "pulse": {"zoom": 1.15, "dx": 0.05},
+    "sara": {"zoom": 1.5}
   }
 }
