@@ -136,7 +136,7 @@ The carvings were found on a Sunday in September 1915 by Paul Johannessen, who w
 
 They were not the last to like the place. Farmers of the [Iron Age](ironage) left some 60 burial mounds on the ridge, among them the low, round humps between the trees.`,
       source: 'https://lokalhistoriewiki.no/wiki/Helleristningene_i_Familiedalen',
-      at: [-1.33, 7.91, 2.4],
+      at: [0.07, 8.16, 2.4],
       size: [2.8, 1.8],
     },
     restaurant: {
