@@ -16,7 +16,7 @@ export default defineFinale({
   text: 'In 1856 a man who knew his plants found red water lilies in Fagertärn, a small lake in the forest of Tiveden. Word got round, and people came and helped themselves without mercy. In 1905 the governor in Örebro put a stop to it. Nobody may pick a single one.',
   source: 'https://www.lansstyrelsen.se/orebro/besoksmal/naturreservat/fagertarn.html',
 
-  // Night in Tiveden. Somebody empties Fagertärn into a sack, and a constable comes with a lantern. They run to Svartån and row the whole river down, past the castle and out on Hjälmaren, and the sack has a hole. When the sun comes up everything in it is in flower on the lake. The constable counts. There is one too many.
+  // Night in Tiveden. Somebody empties Fagertärn into a sack, and a constable comes with a lantern. They run to Svartån and row the whole river down, past Örebro and out on Hjälmaren, and the sack has a hole. When the sun comes up everything in it is in flower on the lake. The constable counts. There is one too many.
   show(stage) {
     const { kit, root, sound, sparks } = stage, land = ground()
     const WHISTLE = 1.7, RUN = 2.0, ROW = 3.3, OUT = 7.0, DIVE = 8.7, DAWN = 7.5, OPEN = 8.6, FULL = 11.6, ODD = 12.3, LOOK = 13.5, TAP = 14.4, RISE = 15.1, END = 19.3

@@ -57,7 +57,7 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
   {
     const s = spot('herring'), g = kit.live(root, s.x, s.y, s.z)
     // A fishing village: boathouses side by side, with white corners, and a flag because it is August.
-    for (let i = 0; i < 5; i++) home(kit, g, i % 2 ? 'shed' : 'falu', -0.62 + i * 0.3, -0.57 + 0.03 * (i % 2), { w: 0.23, d: 0.3, h: 0.19, i }); flag(kit, g, 0.72, 0, -0.18, 0.72)
+    for (let i = 0; i < 4; i++) home(kit, g, i % 2 ? 'shed' : 'falu', -0.62 + i * 0.42, -0.57 + 0.03 * (i % 2), { w: 0.23, d: 0.3, h: 0.19, i }); flag(kit, g, 0.72, 0, -0.18, 0.72)
     for (const [x, z, h] of [[-0.78, 0.0, 0.34], [0.78, 0.36, 0.3]]) birch(kit, g, x, 0, z, h, 1)
     const Y = 0.17; kit.box(g, '#fbf7ea', 0.78, 0.02, 0.3, 0, Y - 0.02, 0.1); kit.box(g, '#5b8fc0', 0.79, 0.012, 0.05, 0, Y - 0.008, 0.1); for (const x of [-0.32, 0.32]) kit.box(g, '#8a6a4c', 0.03, Y - 0.02, 0.24, x, 0, 0.1); for (const z of [-0.14, 0.34]) { kit.box(g, '#a9835a', 0.76, 0.018, 0.07, 0, 0.085, z); for (const x of [-0.3, 0.3]) kit.box(g, '#8a6a4c', 0.025, 0.085, 0.06, x, 0, z) }
     // Potatoes, onion, and a pile of thin bread.

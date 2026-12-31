@@ -2,7 +2,6 @@
 import * as T from 'three'
 import { TAU, dice, lerp } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
-import { railcar } from '@/locations/norway/vehicles'
 import { FALU, WHITE, home } from '../shared'
 
 export const GRANITE = ['#d9a592', '#e3b5a2', '#cf9a8a', '#e8c2b0']
@@ -106,30 +105,6 @@ export function paternoster(kit: Kit, p: T.Object3D, x: number, z: number) {
   kit.disk(g, red, 0.03, 0.56, 0, 0.06, 0); kit.disk(g, red, 0.085, 0.02, 0, 0.6, 0); kit.disk(g, kit.glow('#fff0b8', '#dff0f4'), 0.045, 0.08, 0, 0.62, 0); kit.cone(g, red, 0.065, 0.06, 0, 0.7, 0); kit.halo(g, '#ffe9a0', 1.1, 0, 0.66, 0); home(kit, g, 'bohus', 0.2, -0.05, { w: 0.13, d: 0.17, h: 0.09, y: 0.05, turn: 0.4 }); return g
 }
 
-// ---------- Göteborg ----------
-/** A landshövdingehus: the law allowed two floors of wood, so they put a floor of stone underneath. */
-export function governor(kit: Kit, p: T.Object3D, x: number, z: number, i: number, { w = 0.44, d = 0.2, y = 0, turn = 0 } = {}) {
-  const g = kit.group(p, x, y, z), wood = ['#e3c27a', '#c8d0b0', '#b5714f', '#e8dcc0', '#8fa98c', '#d6a06a', '#a9b9bd'][i % 7], roof = ['#a8553c', '#5b5f66', '#94503f'][i % 3], n = Math.round(w / 0.09); g.rotation.y = turn
-  kit.box(g, ['#b9a893', '#a99a8a', '#c4b49c'][i % 3], w, 0.1, d); kit.box(g, wood, w * 1.02, 0.17, d * 1.04, 0, 0.1, 0); kit.box(g, WHITE, w * 1.03, 0.012, d * 1.06, 0, 0.096, 0); kit.box(g, WHITE, w * 1.05, 0.012, d * 1.08, 0, 0.268, 0)
-  const r = kit.cut(g, roof, [[-d * 0.56, 0], [d * 0.56, 0], [d * 0.22, 0.09], [-d * 0.22, 0.09]], w * 1.05, 0, 0.28, 0); r.rotation.y = Math.PI / 2
-  for (const s of [-1, 1]) for (let k = 0; k < n; k++) { const u = ((k + 0.5) / n - 0.5) * w; for (const [v, h] of [[0.03, 0.045], [0.12, 0.05], [0.2, 0.05]]) { kit.box(g, WHITE, 0.046, h + 0.012, 0.01, u, v - 0.006, (s * d) / 2 + s * 0.006); kit.box(g, dice(k + i, v * 99 + s) > 0.45 ? kit.window : kit.windowOff, 0.034, h, 0.014, u, v, (s * d) / 2 + s * 0.006) } }
-  for (const u of [-0.3, 0.25]) kit.box(g, '#9c5a48', 0.03, 0.06, 0.03, u * w, 0.36, 0); return g
-}
-/** Lilla Bommen, which everybody calls the Lipstick. */
-export function lipstick(kit: Kit, p: T.Object3D, x: number, z: number, y = 0) {
-  const g = kit.group(p, x, y, z), red = '#d63a2e'; for (let i = 0; i < 11; i++) kit.box(g, i % 2 ? WHITE : red, 0.24, 0.055, 0.2, 0, i * 0.055, 0); for (let i = 0; i < 3; i++) kit.box(g, i % 2 ? WHITE : red, 0.17, 0.045, 0.2, -0.035, 0.605 + i * 0.045, 0)
-  for (let i = 0; i < 11; i++) { kit.box(g, kit.windowOff, 0.2, 0.02, 0.206, 0, i * 0.055 + 0.02, 0); kit.box(g, kit.windowOff, 0.246, 0.02, 0.16, 0, i * 0.055 + 0.02, 0) } kit.box(g, red, 0.1, 0.05, 0.206, -0.07, 0.74, 0); return g
-}
-/** The big orange crane that built ships at Eriksberg until 1979. Along x. */
-export function gantry(kit: Kit, p: T.Object3D, x: number, y: number, z: number, turn = 0, size = 1) {
-  const g = kit.group(p, x, y, z), c = '#e2742c'; g.rotation.y = turn; g.scale.setScalar(size); for (const s of [-1, 1]) kit.box(g, c, 0.86, 0.075, 0.055, 0, 0.66, s * 0.075)
-  for (const s of [-1, 1]) { kit.rod(g, c, [-0.34, 0, s * 0.17], [-0.34, 0.68, s * 0.075], 0.024); kit.rod(g, c, [0.34, 0, s * 0.17], [0.34, 0.68, s * 0.075], 0.016) } for (const u of [-0.34, 0.34]) { kit.box(g, c, 0.05, 0.035, 0.42, u, 0.01, 0); kit.box(g, c, 0.035, 0.03, 0.26, u, 0.34, 0) }
-  kit.box(g, '#f4efe3', 0.12, 0.06, 0.19, 0.12, 0.735, 0); kit.box(g, kit.window, 0.05, 0.05, 0.05, -0.2, 0.6, 0); for (const u of [0.09, 0.15]) kit.rod(g, '#3e4350', [u, 0.66, 0], [u, 0.42, 0], 0.005); kit.box(g, '#3e4350', 0.1, 0.03, 0.05, 0.12, 0.395, 0); return g
-}
-/** A tram in cream and light blue, one car of it. Along +x. */
-export function tram(kit: Kit, p: T.Object3D, nose: -1 | 0 | 1) {
-  const g = kit.live(p), len = 0.25, h = 0.11, w = 0.085; railcar(kit, g, { body: '#f3efe2', roof: '#dcd8cb', rake: 0.3 }, { len, h, w, y: 0.025, nose }); kit.box(g, '#4aaee0', len * (nose ? 0.92 : 1.01), h * 0.4, w * 1.05, nose * -0.008, 0.025, 0); if (!nose) kit.rod(g, '#33394a', [0, 0.14, 0], [0.04, 0.19, 0], 0.005); return g
-}
 /** The ferry to Denmark or Germany: white from the waterline up, with a red funnel. Along +x. */
 export function ferry(kit: Kit, p: T.Object3D, len: number) {
   const g = kit.live(p), o = kit.group(g); o.scale.setScalar(len / 2); const hull = (k: number): P2[] => [[-1 * k, -0.17], [0.6 * k, -0.17], [1 * k, 0], [0.6 * k, 0.17], [-1 * k, 0.17]]
