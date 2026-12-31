@@ -165,6 +165,9 @@
     "urnes": {"look": true},
     "fridtjof": {"look": true}
   },
+  "sweden/jamtland/are": {
+    "skutan": {"dy": 0.12}
+  },
   "sweden/norrbotten/abisko": {
     "lapporten": {"auto": false, "at": 7.4, "zoom": 1.45, "crop": [0.5, 0.5, 1]},
     "nuolja": {"look": true, "at": 9.6, "yaw": 12, "pitch": 16},

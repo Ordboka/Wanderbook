@@ -45,7 +45,7 @@ function railway({ kit, root, ground, sound, sparks, act }: Stage) {
       const go = t > 0, k = ramp(t, 1, 8.6), join = dt ? 1 - ramp(t, 0, 0.9) : 0, a = lerp(lerp(START, END, k), last, join * (t ? 1 : 0)); seat(a, 0); seat(START + END - a, 1); party.visible = other.visible = go
       const hi = hold(t, 4.3, 4.7, 5.3, 5.8); for (const [i, { a: arm, d }] of [...up, ...down].entries()) { arm.rotation.x = -0.2 - 2.4 * hi * (i === 2 ? 0.4 : 1); d.rotation.y = (i < 3 ? 1 : -1) * lerp(1.2, 0.3 * (i % 2), hi) + (i > 2 ? 3 : 0) } // hats off, twice a trip
       // Somebody put the stone down for a moment, on a hill.
-      show(stone, go ? hold(t, 8.6, 8.9, 14.2, 14.8) : 0); const f = part(t, 9.3, 12.2), s = lerp(way.long - 0.2, 0.2, f * f * 0.6 + f * 0.4); slide(s, -0.46 + 0.03 * Math.sin(f * 14) * f); stone.rotation.y = f * 13; aim.position.set(lerp(ax + dx * len * 0.5, stone.position.x, ramp(t, 8.6, 9.6)), lerp(dots[30].y + 0.2, stone.position.y + 0.1, ramp(t, 8.6, 9.6)), lerp(az + dz * len * 0.5, stone.position.z, ramp(t, 8.6, 9.6))); if (!go) aim.position.set(ax + dx * len * 0.5, dots[30].y + 0.2, az + dz * len * 0.5)
+      show(stone, go ? hold(t, 8.6, 8.9, 14.2, 14.8) : 0, 1.4); const f = part(t, 9.3, 12.2), s = lerp(way.long - 0.2, 0.2, f * f * 0.6 + f * 0.4); slide(s, -0.46 + 0.03 * Math.sin(f * 14) * f); stone.rotation.y = f * 13; aim.position.set(lerp(ax + dx * len * 0.5, stone.position.x, ramp(t, 8.6, 9.6)), lerp(dots[30].y + 0.2, stone.position.y + 0.1, ramp(t, 8.6, 9.6)), lerp(az + dz * len * 0.5, stone.position.z, ramp(t, 8.6, 9.6))); if (!go) aim.position.set(ax + dx * len * 0.5, dots[30].y + 0.2, az + dz * len * 0.5)
       // The station master has seen this before.
       show(chief, go ? hold(t, 8.4, 9, 14.3, 14.9) : 0, 0.46); const lift = hold(t, 11.75, 12.05, 12.5, 12.9); chief.position.set(cx + 0.12 * dx, cy + 0.1 * lift, cz + 0.12 * dz); face(chief, t < 12.6 ? dx : 0.3, t < 12.6 ? dz : 1); wave.rotation.x = -0.2 - 2.5 * hold(t, 13.1, 13.4, 14, 14.4) + 0.3 * Math.sin(t * 9) * hold(t, 13.2, 13.4, 14, 14.3)
     },
@@ -113,7 +113,7 @@ function race({ kit, root, ground, sound, sparks, act }: Stage) {
         const cheer = i ? hold(t, 9.7, 10, 10.6, 10.9) : hold(t, 13, 13.4, 14.5, 14.8), hand = i ? hold(t, 12.4, 12.8, 14.4, 14.8) : 0; arms.forEach((m, j) => m.rotation.set(-0.7 * (1 - stop) - 2.6 * cheer - 1.4 * hand * ((i === 1) === (j === 1) ? 1 : 0), 0, (j ? 1 : -1) * (0.5 * cheer)))
       })
       const joy = Math.max(hold(t, 6.5, 6.8, 7.4, 7.8), hold(t, 7.9, 8.1, 8.6, 9), hold(t, 9.3, 9.6, 11, 11.5) * 1.6, hold(t, 12.9, 13.2, 14.6, 15)); fans.forEach(({ d, a, y }, i) => { d.position.y = y + 0.035 * joy * Math.abs(Math.sin(t * 9 + i)); a.rotation.x = -0.4 - 1.9 * Math.min(1, joy) + 0.6 * Math.sin(t * 22 + i) * Math.min(1, joy) })
-      const [fx, fz] = spotAt(lerp(0.2, 1, part(t, 3, 6.6)), 0); focus.position.set(lerp(fx, gx + 0.1, ramp(t, 6, 7)), ground(fx, fz) + 0.2, lerp(fz, gz + 0.2, ramp(t, 6, 7)))
+      const [fx, fz] = spotAt(lerp(0.12, 1, part(t, 3, 6.6)), 0); focus.position.set(lerp(fx, gx + 0.1, ramp(t, 6, 7)), ground(fx, fz) + 0.2, lerp(fz, gz + 0.2, ramp(t, 6, 7)))
     },
     idle(t) { fans.forEach(({ d, y }, i) => (d.position.y = y + 0.012 * Math.max(0, Math.sin(t * 2.5 + i * 1.3)))) },
     focus: 0.12, look: focus, walk: [[0, -4, 26, 1.05], [3.2, -4, 26, 1.05], [7, 6, 24, 0.95], [15.5, 10, 22, 0.8]], photo: 12.6,
@@ -141,7 +141,7 @@ function tannforsen(world: Stage): Falls {
       // One note too many.
       const drop = part(t, 9.2, 9.6); show(spike, t > 0 && t < 14.9 ? (t < 9.2 ? 1 : 1 - ramp(t, 14.3, 14.8)) : 0); spike.position.set(S.x, lerp(H * 0.52, -0.1, drop * drop), S.z); spike.rotation.z = 0.12 * drop + 0.1 * boing(t, 9.6, 30, 6); show(beard, t > 9.8 ? 1 : 0); f.ice.position.x = 0.006 * Math.sin(t * 70) * hold(t, 8.6, 8.7, 9, 9.3)
     },
-    focus: 0.108, look: [0.0, 0.05, 0.2], walk: [[0, 2, 12], [15, 9, 14]], photo: 7.6,
+    focus: 0.102, look: [0.0, 0.46, 0.2], walk: [[0, 2, 12], [15, 9, 14]], photo: 7.6,
   })
   every(() => { f.inner.emissiveIntensity = Math.max(0.1 + 0.4 * night(), glow) })
   return f

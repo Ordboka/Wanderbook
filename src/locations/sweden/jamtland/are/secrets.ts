@@ -87,7 +87,7 @@ function bike({ kit, root, sound, sparks, secret }: Stage, f: Falls) {
       show(pair.hang, rides && t > 1.7 ? ramp(t, 1.8, 2.3) * (1 - ramp(t, 14, 14.4)) : 0); pair.hang.rotation.x = -0.25 * Math.sin(t * 3.1 - 0.6) * Math.max(0, on); pair.arms.forEach((a, i) => (a.rotation.set(Math.PI + (i ? 0.7 * Math.sin(t * 24) * hold(t, 12.4, 12.6, 13.6, 13.9) : 0), 0, 0))); pair.man.rotation.x = 0; pair.man.rotation.z = -0.28 + 0.3 * hold(t, 12.3, 12.7, 13.5, 13.9)
       const hub = V(pair.g.position.x, pair.g.position.y, A.z), line = (r: T.Object3D, a: T.Vector3, b: T.Vector3) => { const d = b.clone().sub(a); r.position.copy(a); r.scale.set(1, Math.max(0.01, d.length()), 1); r.quaternion.setFromUnitVectors(UP, d.normalize()) }; if (rides && on > 0) { line(ropes[0], A, hub); line(ropes[1], hub, B) } else { const mid = V(0, A.y - 0.06, A.z); line(ropes[0], A, mid); line(ropes[1], mid, B) }
       drops.forEach((d, i) => { const q = (t * 1.4 + i / 8) % 1; d.visible = t > 7.5 && t < 12.6; d.position.set(hub.x + 0.12 * (dice(i, 1) - 0.5), hub.y - 0.62 - 0.6 * q, A.z + 0.08 * (dice(i, 2) - 0.5)) })
-      aim.position.set(go ? 0.5 * hub.x : 0, H * 0.62 + (go ? 1.15 * hold(t, 1, 2.2, 14.6, 15.8) - 1.35 * hold(t, 5.9, 6.8, 7.3, 8.4) : 0), 0.3)
+      aim.position.set(go ? 0.5 * hub.x : 0, H * 0.62 + (go ? 1.15 * hold(t, 0.1, 1.3, 14.6, 15.8) - 0.9 * hold(t, 5.9, 6.8, 7.3, 8.4) : 0), 0.3)
     },
     focus: 0.112, look: aim, walk: [[0, 0, 11], [16, 1, 12]], photo: 5.4,
   })
@@ -121,6 +121,6 @@ function wheel({ kit, root, sound, sparks, secret }: Stage) {
       carts.forEach(({ c, m }, i) => { const k = part(t, 5 + i * 1.35, 9.4 + i * 1.0); show(c, go ? hold(t, 5 + i * 1.35, 5.3 + i * 1.35, 9.2 + i, 9.5 + i) : 0); c.position.set(lerp(1.5, -0.02, k), 0.012, 0.35); c.rotation.y = Math.PI; m.position.y = 0.012 * Math.abs(Math.sin(t * 9 + i)) })
     },
 
-    focus: 0.098, look: [0.1, 0.9, 0.2], walk: [[0, 5, 17], [15, -3, 18]], photo: 7.8,
+    focus: 0.103, look: [0.1, 0.98, 0.2], walk: [[0, 5, 17], [15, -3, 18]], photo: 7.8,
   })
 }

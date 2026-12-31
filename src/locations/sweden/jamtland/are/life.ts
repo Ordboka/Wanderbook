@@ -27,7 +27,7 @@ const oval = ([x, z]: P2, a: number, b: number, turn = 0) => journey(Array.from(
 
 export function life({ kit, root, every, ground }: Stage) {
   // ---------- lifts ----------
-  const big = rope(kit, root, ground, CABLE, CREST, { n: 4, h: 0.8, ends: [level(CABLE) + 0.5, level(CREST) + 0.45], wide: 0.13, hang: 0.62 }), cabins = [cabin(kit, root), cabin(kit, root)]
+  const big = rope(kit, root, ground, CABLE, CREST, { n: 4, h: 0.8, ends: [level(CABLE) + 0.5, level(CREST) + 0.45], wide: 0.2, hang: 0.62 }), cabins = [cabin(kit, root), cabin(kit, root)]
   const lifts = Object.values(LIFTS).map(({ from, to, kind }, q) => { const l = rope(kit, root, ground, from, to, { n: kind === 'tow' ? 4 : Math.round(Math.hypot(to[0] - from[0], to[1] - from[1]) / 1.6), h: kind === 'tow' ? 0.5 : 0.62, hang: kind === 'tow' ? 0.4 : 0.5 }), n = Math.round(l.long * (kind === 'gondola' ? 1.5 : 1.9)); return { l, kind, on: Array.from({ length: n }, (_, i) => { if (kind === 'gondola') return gondola(kit, root, ['#d8402f', '#f4f1ea', '#23304a'][i % 3]); if (kind === 'chair') return chair(kit, root, i < n / 2 ? i + q * 13 : 1000 + i * 0.001); const g = kit.live(root); kit.rod(g, '#33384a', [0, 0, 0], [0, -0.3, 0.05], 0.006); kit.box(g, '#d8402f', 0.12, 0.018, 0.02, 0, -0.32, 0.05); return g }) } })
   // Whoever goes up on the tow stands on the snow, not on the rope.
   const tow = lifts.find((l) => l.kind === 'tow')!, towed = tow.on.map((_, i) => (i % 2 ? rider(kit, root, i + 3) : undefined))
