@@ -71,7 +71,9 @@ describe('progress cookies', () => {
   })
   it('knows where everything that moved is now', () => { for (const [key, path] of moved) {
     const id = key.slice(key.indexOf('#') + 1), { secrets, sights } = places.get(path)!.info
-    expect(places.has(key.slice(0, key.indexOf('#'))), 'the old place is still there').toBe(false)
+    // The old place may still be there, when only some of its finds have moved to a town of their own. The find itself may not.
+    const old = places.get(key.slice(0, key.indexOf('#')))?.info
+    expect(id in (old?.secrets ?? {}) || id in (old?.sights ?? {}), `${key} is still in the old place`).toBe(false)
     expect(id in secrets || id in (sights ?? {}), `${key} in ${path}`).toBe(true)
   } })
   it('takes a whole folder along, with the places in it', () => {
