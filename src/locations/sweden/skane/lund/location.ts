@@ -15,7 +15,7 @@ export default defineLocation({
 
 By 1837 it was in such a bad state that it was taken down and put away. An architect and a clockmaker spent some 15 years finding the pieces and making the missing ones, and in 1923 it started again. The calendar runs until 2123. After that somebody will have to paint a new one.
 
-The church is even older: the main altar was consecrated in 1145. And below it lives [somebody else](finn).`,
+The church is even older: the main altar was consecrated in 1145. And below it lives somebody else.`,
       source: 'https://en.wikipedia.org/wiki/Horologium_mirabile_Lundense',
     },
     carnival: {

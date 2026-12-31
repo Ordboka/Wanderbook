@@ -1,6 +1,6 @@
 // What moves in Lund while nobody is looking for anything: bicycles, green trams, trains to everywhere, students, and jackdaws.
 import * as T from 'three'
-import { dice, hold, part, ramp } from '@/engine/ease'
+import { dice, hold, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
@@ -31,9 +31,11 @@ const TRIPS: [way: string, what: string, from: number][] = [
 ]
 function traffic({ kit, root, every }: Env) {
   const STREET = TRIPS.map(([names, what, from], i): Mover => {
-    const j = journey(route(...names.split(' '))), bike = what === 'bike' || what === 'cargo', big = what === 'green' || what === 'yellow', g = bike ? cyclist(kit, root, i, { cargo: what === 'cargo' }) : kit.live(root), lane = bike ? 0.142 : 0.07, axle = bike ? 0.04 : big ? 0.12 : 0.05, size = bike || big ? 1 : 0.3, speed = Math.max(bike ? 0.34 : names.includes('e22') ? 1 : 0.6, (j.long + 1) / (ROUND - 2))
-    if (big) bus(kit, g, what === 'green' ? 'skaneCity' : 'skane', { len: 0.42, h: 0.14, w: 0.11, y: 0.03 }); else if (!bike) kit.car(g, what)
-    return { on: g, size: big ? [0.23, 0.07] : bike ? [0.09, 0.035] : [0.11, 0.05], place: (t) => { const s = ((((t - from) % ROUND) + ROUND) % ROUND) * speed; g.visible = s < j.long; if (!g.visible) return; j.put(g, s, lane, 0.004, axle); if (busy.road > 0.5 && g.position.z < -11.6 && g.position.x < 0.4) g.visible = false; g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, j.long - s), 0.03, 0.3))) } }
+    const line = route(...names.split(' ')), j = journey(line), bike = what === 'bike' || what === 'cargo', big = what === 'green' || what === 'yellow', g = bike ? cyclist(kit, root, i, { cargo: what === 'cargo' }) : kit.live(root), lane = bike ? 0.15 : big ? 0.082 : 0.07, axle = bike ? 0.04 : big ? 0.12 : 0.05, size = bike || big ? 1 : 0.3, speed = Math.max(bike ? 0.34 : names.includes('e22') ? 1 : 0.6, (j.long + 1) / (ROUND - 2))
+    if (big) bus(kit, g, what === 'green' ? 'skaneCity' : 'skane', { len: 0.42, h: 0.14, w: 0.1, y: 0.03 }); else if (!bike) kit.car(g, what)
+    // A journey is smoother than the road, which would put everybody's wheels through the top of a bridge.
+    const v = new T.Vector3(), top = Array.from({ length: Math.ceil(j.long / 0.1) + 1 }, (_, k) => { j.at(k * 0.1, v); let y = 0, d = 9; for (const q of line) { const e = Math.hypot(q.x - v.x, q.z - v.z); if (e < d) { d = e; y = q.y } } return Math.max(0, y - v.y) + 0.004 }), rise = (s: number) => { const k = Math.floor(s / 0.1); return lerp(top[k] ?? 0, top[k + 1] ?? 0, s / 0.1 - k) }
+    return { on: g, size: big ? [0.23, 0.07] : bike ? [0.09, 0.035] : [0.11, 0.05], place: (t) => { const s = ((((t - from) % ROUND) + ROUND) % ROUND) * speed; g.visible = s < j.long; if (!g.visible) return; j.put(g, s, lane, 0.004 + rise(s), axle); if (busy.road > 0.5 && g.position.z < -11.6 && g.position.x < 0.4) g.visible = false; g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, j.long - s), 0.03, 0.3))) } }
   })
   every(manners([...trams({ kit, root }), ...trains({ kit, root }), ...STREET]))
 }
@@ -67,10 +69,10 @@ function trains({ kit, root }: Pick<Env, 'kit' | 'root'>): Mover[] {
 
 /** Walks round and round. */
 export const WALKS: [P2[], keyof typeof busy | '', number, number][] = [
-  [[[-0.7, 1.75], [-1.0, 1.62], [-1.75, 0.98], [-1.95, 0.72], [-0.5, 0.72], [0.1, 0.42], [1.3, 0.1], [1.42, 0.22], [0.2, 0.55], [-0.4, 0.9]], 'uni', 0.016, 9],
+  [[[-1.02, 1.62], [-1.68, 1.2], [-1.66, 1.02], [-0.95, 1.0], [-0.42, 1.0], [-0.46, 1.2], [-0.8, 1.52]], 'uni', 0.028, 5],
   [[[0.4, 3.0], [0.55, 3.18], [1.6, 3.2], [2.55, 2.95], [2.65, 2.82], [1.6, 3.05]], 'square', 0.02, 6], [[[2.85, 1.95], [3.15, 2.55], [3.9, 2.4], [4.15, 1.95], [3.85, 1.5], [3.3, 1.45]], '', 0.02, 7],
   [[[-1.5, 6.3], [-0.6, 6.6], [0.3, 6.68], [1.3, 6.8], [1.55, 7.2], [0.9, 7.68], [0, 7.85], [-1.2, 7.65], [-1.6, 7.0]], '', 0.013, 9], [[[3.1, -3.3], [3.7, -3.4], [4.5, -3.45], [5.2, -3.0], [5.95, -2.4], [5.85, -1.75], [5.2, -1.75], [4.6, -2.3], [3.9, -2.95]], '', 0.014, 8],
-  [[[-2.45, -4.2], [-1.7, -4.0], [-0.95, -3.85], [-0.85, -4.0], [-1.6, -4.14], [-2.35, -4.33]], '', 0.022, 5], [[[1.6, -10.45], [2.6, -9.95], [3.5, -9.8], [3.4, -9.95], [2.55, -10.1], [1.7, -10.55]], '', 0.02, 0],
+  [[[-2.4, -4.0], [-1.7, -3.92], [-0.95, -3.78], [-0.9, -3.93], [-1.6, -4.09], [-2.35, -4.17]], '', 0.022, 5], [[[1.6, -10.45], [2.6, -9.95], [3.5, -9.8], [3.4, -9.95], [2.55, -10.1], [1.7, -10.55]], '', 0.02, 0],
 ]
 function people({ kit, root, every }: Env) {
   const v = new T.Vector3(), w = new T.Vector3(), out = WALKS.flatMap(([pts, whose, speed, n], j) => { const c = new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal'); return Array.from({ length: n }, (_, i) => ({ ...local({ kit }, root, i + j * 5, 0.32), c, whose, speed, from: i / n + 0.03 * dice(i, j + 3), i })) })
