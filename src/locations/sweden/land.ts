@@ -154,7 +154,7 @@ export function survey<S extends string>(plan: Plan<S>) {
     // And where two roads cross there is a crossroads, not a bridge.
     if (kind === 'road') for (const w of ways) if (w.kind === 'road') { let last = -99; line.forEach(([x, z], i) => { if (i - last < 2 / STEP || joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)) return; const q = w.pts.find((p) => Math.hypot(p.x - x, p.z - z) < STEP * 0.75); if (q) { joins.push({ e: i, w, y: q.y }); last = i } }) }
     const joined = (w: Way, i: number) => joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)
-    if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < 0.8) { const up = q.y + (w.kind === 'river' ? 0.1 : w.kind === 'rail' ? 0.3 : 0.2); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + 0.1) air[i] = true } }
+    if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < 0.8) { const up = q.y + (w.kind === 'river' ? 0.1 : w.kind === 'rail' ? 0.4 : 0.2); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + 0.1) air[i] = true } }
     if (!river) hs = soft(hs).map((h, i) => Math.max(h, hs[i] - 0.03))
     for (const { e, y } of joins) hs = hs.map((h, i) => lerp(y, h, ramp(Math.abs(i - e) * STEP, 0.3, 1.6)))
     // Too low for a train to pass under, because of a junction next to it: then it is a level crossing, and the cars wait.
