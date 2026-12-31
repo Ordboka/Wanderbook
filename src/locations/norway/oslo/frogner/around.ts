@@ -4,7 +4,7 @@ import { ramp } from '@/engine/ease'
 import { PALE, outskirts } from '@/engine/outskirts'
 import type { World3D } from '@/engine/world'
 import type place from './location'
-import { OVAL, out, rim } from './oval'
+import { OVAL, edge, out, rim } from './oval'
 
 type P2 = [number, number]
 const WIDER = 1.24
@@ -34,20 +34,28 @@ export function hill(x: number, z: number) {
   return h * (1 - k) + y * k
 }
 
-export function around({ kit, root, beyond }: World3D<keyof typeof place.secrets>, streets: P2[][], brooks: P2[][]) {
+/** Down the middle of Frognerkilen, and half its width. */
+const BAY: [x: number, z: number, w: number][] = [[-18.25, -2.6, 0.4], [-18, -1.4, 0.65], [-17.6, 1, 0.75], [-17.2, 3.5, 0.8], [-16.6, 6.4, 0.95], [-15.5, 9.6, 1.25], [-14, 12.6, 1.8], [-12.6, 15.4, 2.6], [-11.9, 17, 3], [-11.2, 19.5, 3.6]]
+
+export function around({ kit, root, beyond }: World3D<keyof typeof place.secrets>, streets: P2[][], kyrre: P2, brooks: P2[][]) {
+  const wet = kit.water('#3d8aa6', '#a8dbe2')
   const on = (l: P2[]): P2[] => { const o = out(l), [a, b] = o[o.length - 2], [c, d] = o[o.length - 1], n = Math.hypot(c - a, d - b), u = (c - a) / n, v = (d - b) / n, r = Math.hypot(c - OVAL.x, d - OVAL.z); return [0, 2, 4, 7].map((k): P2 => { const m = k / 9; return [c + (u * (1 - m) + ((c - OVAL.x) / r) * m) * k, d + (v * (1 - m) + ((d - OVAL.z) / r) * m) * k] }) }
   const tram = on([[13.2, 19.25], [12.6, 21.2]]), beside = (s: number): P2[] => tram.map(([x, z]) => [x + s * 0.12, z])
   beyond(outskirts(kit, root, {
     from: OVAL.long, to: RIM, oval: { x: OVAL.x, z: OVAL.z, squeeze: OVAL.wide / OVAL.long, turn: OVAL.turn }, height: hill, turn: 0.45,
-    own: '#93c06c',
+    own: (x, z) => { const a = Math.atan2(x - OVAL.x, OVAL.z - z) * 180 / Math.PI; return a > 99 || a < -134 ? '#d9d3c6' : '#93c06c' },
     // North points up and to the right here, so the centre of the city is in front, and the fjord to the left.
-    next: { holmenkollen: [350, 82], 'st-hanshaugen': [100, 150], sentrum: [150, 222], bygdoy: [236, 290] },
-    roads: [...streets.map((l) => ({ line: on(l), width: 0.55 })), { line: tram, width: 0.76 }, ...[-1, 1].map((s) => ({ line: beside(s), width: 0.035, color: '#7f837c' })), { line: on([[19.5, 7.1], [22.75, 6.1]]), width: 0.8 }],
-    // Frognerkilen, the narrow bay between here and Bygdøy.
-    water: [...brooks.map((l) => ({ line: on(l), width: 0.4, paint: kit.water('#3d8aa6', '#a8dbe2') })), { line: [[-16.6, 3.6], [-16, 6.4], [-14.9, 9.6], [-13.6, 13], [-13.2, 17]], width: 1.7, paint: kit.water('#3d8aa6', '#a8dbe2') }],
-    green: [[19.6, -11, 4.6], [23.5, -5, 3], [11, -14.5, 2.6], [-18, 8, 2.6], [26.2, 13.6, 2.2]],
-    keep: [...bed.filter((_, i) => i % 4 === 0).map((p): [number, number, number] => [p.x, p.z, 0.75]), [CREST[0], CREST[1], 0.9], [17.2, -11, 1], [-18.9, 5.6, 1.2], [26.2, 13.6, 1.3], [3.4, 23.6, 1.6]],
+    next: { holmenkollen: [350, 82], 'st-hanshaugen': [100, 150], sentrum: [150, 221], bygdoy: [221, 296] },
+    roads: [{ line: [kyrre, [-16.6, -3.4], [-17.2, -5.6], [-17.8, -7.8], [-19, -10.6]], width: 0.6 }, ...streets.map((l) => ({ line: on(l), width: 0.55 })), { line: tram, width: 0.76 }, ...[-1, 1].map((s) => ({ line: beside(s), width: 0.035, color: '#7f837c' })), { line: on([[19.5, 7.1], [22.75, 6.1]]), width: 0.8 }],
+    water: [{ line: [brooks[0][brooks[0].length - 1], [-17, -4.2], [-18, -3.9], [BAY[0][0], BAY[0][1]]], width: 0.4, paint: wet }, { line: [brooks[1][brooks[1].length - 1], [15.5, -11.5], [15.9, -13], [16.5, -15]], width: 0.4, paint: wet }, { line: BAY.slice(2).map(([x, z]): P2 => [x, z]), width: 1.4, paint: wet }],
+    green: [[19.6, -11, 4.6], [23.5, -5, 3], [11, -14.5, 2.6], [26.2, 13.6, 2.2]],
+    keep: [...bed.filter((_, i) => i % 4 === 0).map((p): [number, number, number] => [p.x, p.z, 0.75]), [CREST[0], CREST[1], 0.9], [17.2, -11, 1], [-19.2, 3.4, 1.2], ...BAY.map(([x, z, w]): [number, number, number] => [x, z, w + 0.5]), [26.2, 13.6, 1.9], [3.4, 23.6, 1.6]],
   }))
+
+  // Frognerkilen: the brook runs out at its head, and it widens towards the fjord, with Bygdøy on the other side.
+  const bank = (s: number) => BAY.map(([x, z, w], i): P2 => { const [a, b] = BAY[Math.max(0, i - 1)], [c, d] = BAY[Math.min(BAY.length - 1, i + 1)], n = Math.hypot(c - a, d - b), p: P2 = [x - (s * w * (d - b)) / n, z + (s * w * (c - a)) / n]; return rim(...p) > WIDER * 0.997 ? edge(...p, WIDER * 0.997) : p })
+  kit.area(root, wet, [...bank(1), ...bank(-1).reverse()], { y: 0.03, h: 0.056 })
+  { const g = kit.group(root, -16.83, 0, -4.17); g.rotation.y = 0.3; kit.box(g, PALE.road, 0.62, 0.11, 0.66); for (const s of [-1, 1]) kit.box(g, PALE.wall, 0.07, 0.2, 0.7, s * 0.33) } // the street over the brook
 
   // The line itself: gravel, sleepers and rails.
   const n = Math.round(CLIMB / 0.2)
@@ -62,5 +70,5 @@ export function around({ kit, root, beyond }: World3D<keyof typeof place.secrets
   // The palace, the tower on St. Hanshaugen, and the pointed house of the ship Fram.
   { const g = kit.group(root, 3.4, 0.02, 23.7); g.rotation.y = 0.05; kit.box(g, PALE.wall, 2.6, 0.75, 0.7); kit.box(g, PALE.roof, 2.7, 0.1, 0.8, 0, 0.75, 0); for (let i = 0; i < 6; i++) kit.disk(g, PALE.wall2, 0.05, 0.6, -0.5 + i * 0.2, 0, 0.5, 0.05, 8); kit.cut(g, PALE.wall2, [[-0.65, 0], [0.65, 0], [0, 0.28]], 0.35, 0, 0.62, 0.42) }
   kit.hill(root, 26.2, 13.6, 1.8, 0.9, { colors: [PALE.green, PALE.ground], seed: 3 }); kit.disk(root, PALE.wall, 0.3, 1, 26.2, 0.8, 13.6, 0.26, 10); kit.cone(root, PALE.dark, 0.36, 0.4, 26.2, 1.8, 13.6, 10)
-  { const g = kit.group(root, -18.9, 0.02, 5.6); g.rotation.y = 0.5; kit.cut(g, PALE.wall2, [[-0.7, 0], [0.7, 0], [0, 1.6]], 1.6, 0, 0, 0) }
+  { const g = kit.group(root, -19.2, 0.02, 3.4); g.rotation.y = 0.5; kit.cut(g, PALE.wall2, [[-0.7, 0], [0.7, 0], [0, 1.6]], 1.6, 0, 0, 0) }
 }

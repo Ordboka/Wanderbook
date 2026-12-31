@@ -116,7 +116,7 @@ export default defineScene(place, {
       const c = paint[(i * 3 + 1) % 7], turn = 0.16 * (dice(i, 1) - 0.5); if (!tied) { hut(kit, isle, c, x, z, 0.01, turn); continue }
       const h = kit.live(isle, x, 0, z), home = hut(kit, h, c, 0, 0, 0.01, turn); home.remove(home.children.at(-1)!); pegs.push({ h, x, z, i, w: [-1, 1].map((s) => { const w = kit.live(isle, x + s * 0.2, 0.01, z + 0.22); kit.rod(w, '#3f444c', [0, 0, 0], [0, 1, 0], 0.009); return w }) })
     }
-    kit.box(isle, '#eef0ee', 0.56, 0.24, 0.34, 0.86, 0, 0.5); kit.box(isle, '#3f7fa8', 0.57, 0.05, 0.35, 0.86, 0.19, 0.5); kit.box(isle, '#8a7a68', 0.7, 0.3, 0.2, 1.0, -0.26, 0.78)
+    kit.box(isle, '#eef0ee', 0.56, 0.21, 0.34, 0.86, 0, 0.5); kit.box(isle, '#3f7fa8', 0.57, 0.05, 0.35, 0.86, 0.19, 0.5); kit.box(isle, '#8a7a68', 0.7, 0.3, 0.2, 1.0, -0.26, 0.78)
     // The chapel, with its tower at the front.
     const chapel = kit.house(isle, '#ffffff', -0.72, 0.66, { w: 0.62, d: 1.0, h: 0.7, y: 0.01, roof: '#4f5966', chimney: false, door: false }); chapel.scale.setScalar(0.36); kit.box(chapel, '#ffffff', 0.3, 1.25, 0.3, 0, 0, 0.62); kit.cone(chapel, '#4f5966', 0.24, 0.7, 0, 1.25, 0.62, 4).rotation.y = Math.PI / 4; kit.box(chapel, '#7a3f35', 0.16, 0.36, 0.02, 0, 0, 0.775)
     for (let i = 0; i < 12; i++) kit.ball(isle, i % 2 ? '#7d8288' : '#8f949a', 0.1, 1.52 + 0.12 * Math.sin(i * 0.4), -0.06, 0.35 + i * 0.12, 0.09)
