@@ -371,12 +371,12 @@ export default defineScene(place, {
     const drive = new T.CatmullRomCurve3(lanes); drive.arcLengthDivisions = 1500
     const cars = ['#e2b04a', '#4f8fc0', '#d8573c', '#f4f1ea'].map((c) => kit.car(root, c))
     // Boats that are simply on their way: round the bay behind the town, and past the drying rocks in front of it.
-    const boats = [['#c8372d', 3.4, -0.7, 2.7, 0.9], ['#2f6f9e', 1.3, 14.25, 2.3, 0.45]].map(([c, x, z, a, b]) => ({ g: kit.boat(root, 0, 0, { len: 0.95, color: c as string }), x: x as number, z: z as number, a: a as number, b: b as number }))
-    const sails = [[4, 11, 0.5, '#f7f5ee'], [-4.1, 10.5, -0.4, '#ffd9a0'], [6.4, 0.9, 0.9, '#f7f5ee']].map(([x, z, turn, c]) => { const g = kit.boat(root, x as number, z as number, { len: 0.7, color: '#f4f1ea', cabin: '', turn: turn as number }); kit.rod(g, '#8a6a4c', [0.05, 0.1, 0], [0.05, 1, 0], 0.014); kit.cut(g, c as string, [[0.02, 0.2], [0.02, 0.96], [-0.32, 0.22]], 0.012); kit.cut(g, '#c8372d', [[0.08, 0.22], [0.08, 0.8], [0.32, 0.22]], 0.012); return g })
+    const boats = [['#c8372d', 3.4, -0.7, 2.7, 0.9], ['#2f6f9e', 1.3, 16.4, 2.3, 0.45]].map(([c, x, z, a, b]) => ({ g: kit.boat(root, 0, 0, { len: 0.95, color: c as string }), x: x as number, z: z as number, a: a as number, b: b as number }))
+    const sails = [[4.55, 10.9, 0.5, '#f7f5ee'], [-4.1, 10.5, -0.4, '#ffd9a0'], [6.4, 0.9, 0.9, '#f7f5ee']].map(([x, z, turn, c]) => { const g = kit.boat(root, x as number, z as number, { len: 0.7, color: '#f4f1ea', cabin: '', turn: turn as number }); kit.rod(g, '#8a6a4c', [0.05, 0.1, 0], [0.05, 1, 0], 0.014); kit.cut(g, c as string, [[0.02, 0.2], [0.02, 0.96], [-0.32, 0.22]], 0.012); kit.cut(g, '#c8372d', [[0.08, 0.22], [0.08, 0.8], [0.32, 0.22]], 0.012); return g })
     every((t) => {
       cars.forEach((c, i) => { const w = (t * 0.011 + i * 0.25) % 1, v = drive.getPointAt(w), d = drive.getTangentAt(w); c.position.copy(v); c.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(d.y), 'YXZ'); c.scale.setScalar(0.52); c.visible = !bygone && !(under.visible && Math.hypot(v.x - mouthR.x, v.z - mouthR.z) < 1.5) })
       boats.forEach(({ g, x, z, a, b }, i) => { const k = t * 0.09 + i * 2; g.position.set(x + a * Math.cos(k), 0.015 * Math.sin(t * 2 + i), z + b * Math.sin(k)); g.rotation.y = Math.atan2(-b * Math.cos(k), -a * Math.sin(k)) })
-      sails.forEach((g, i) => { g.rotation.z = 0.06 * Math.sin(t * 1.1 + i * 2); const [x, z] = [[4, 11], [-4.1, 10.5], [6.4, 0.9]][i], k = t * 0.1 + i * 2; g.position.set(x + 0.55 * Math.cos(k), 0, z + 0.3 * Math.sin(k)); g.rotation.y = Math.atan2(-0.3 * Math.cos(k), -0.55 * Math.sin(k)) })
+      sails.forEach((g, i) => { g.rotation.z = 0.06 * Math.sin(t * 1.1 + i * 2); const [x, z] = [[4.55, 10.9], [-4.1, 10.5], [6.4, 0.9]][i], k = t * 0.1 + i * 2; g.position.set(x + 0.55 * Math.cos(k), 0, z + 0.3 * Math.sin(k)); g.rotation.y = Math.atan2(-0.3 * Math.cos(k), -0.55 * Math.sin(k)) })
     })
 
     // ---------- room 47 ----------

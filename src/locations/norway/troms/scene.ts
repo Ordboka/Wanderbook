@@ -193,9 +193,9 @@ export default defineScene(place, {
     })
 
     // ---------- the schooner off Harstad ----------
-    const water = V(...((): [number, number, number] => { const [x, z] = at(69.12, 16.35); return [x, 0, z] })()), anna = schooner(kit, root), toy = kit.live(root), skipper = doll(kit, toy, '#f4f1ea', { hat: '#ffffff', trousers: '#33638c' }), smoke = kit.live(toy), tow = kit.live(root)
+    const water = V(...((): [number, number, number] => { const [x, z] = at(69.12, 16.35); return [x + 1, 0, z - 0.15] })()), anna = schooner(kit, root), toy = kit.live(root), skipper = doll(kit, toy, '#f4f1ea', { hat: '#ffffff', trousers: '#33638c' }), smoke = kit.live(toy), tow = kit.live(root)
     const yacht = kit.boat(toy, 0, 0, { len: 0.7, color: '#ffffff', cabin: '#2b3a55' }); kit.box(yacht, '#e2453a', 0.6, 0.02, 0.2, -0.05, 0.03, 0); skipper.position.set(-0.22, 0.1, 0); skipper.scale.setScalar(0.45); for (let i = 0; i < 4; i++) kit.ball(smoke, '#4a4d57', 0.07 + 0.03 * i, -0.3 - i * 0.07, 0.2 + i * 0.12, 0); kit.rod(tow, '#e9dcc0', [0, 0, 0], [0, 0, 1], 0.012); let here = 0, late = 0, gone = 0, busy = false
-    const sail = (o: T.Object3D, a: number, r = 1) => { o.position.set(water.x + Math.cos(a) * 1.5 * r, 0.02, water.z + Math.sin(a) * 0.8 * r); o.rotation.y = Math.atan2(-Math.cos(a) * 0.8, -Math.sin(a) * 1.5) }
+    const sail = (o: T.Object3D, a: number, r = 1) => { o.position.set(water.x + Math.cos(a) * 1.1 * r, 0.02, water.z + Math.sin(a) * 0.75 * r); o.rotation.y = Math.atan2(-Math.cos(a) * 0.75, -Math.sin(a) * 1.1) }
     secret('schooner', anna, {
       seconds: 9.5,
       idle(t) { if (busy) { busy = false; late = here - t * 0.12 } here = t * 0.12 + late; sail(anna, here); anna.rotation.x = 0.06 * Math.sin(t); toy.visible = tow.visible = false; anna.set(1) },
