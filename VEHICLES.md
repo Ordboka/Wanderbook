@@ -76,6 +76,8 @@ The other ferries of the journeys have the colours of the companies that sail th
 
 The first two trains are those of the Bergen Line and the Nordland Line above, with the times of one day train each way on a weekday in winter: [Vy, train 63 and 62](https://www.vy.no/files/eyx1eny7/vyno-production/09e6e6a3d4d1e1c74e58bc087d1f98387dbcb1a3.pdf) and [SJ Nord, train 471 and 472](https://www.sj.no/wp-content/uploads/2026/10/nordland-line.pdf). Both timetables began on 13 December 2026. In Bergen, Voss and Oslo it is the Bergen train that runs through the town, and in Trondheim every other train is the one to Bodø. In Drammen the train to the west is the one to Bergen. Grong is not on the map of Namdalen, so its station stands in a corner there.
 
+The trams run in their own towns: line 12 in Oslo, line 1 of Bybanen in Bergen and the Gråkallen line in Trondheim. Their times are those of a weekday in January 2027, from the open data of [Entur](https://developer.entur.org/). Their tickets are drawn after the apps of [Ruter](https://apps.apple.com/no/app/ruter/id993620197), [Skyss](https://apps.apple.com/no/app/skyss-billett/id589500678) and [AtB](https://apps.apple.com/no/app/atb/id1502395251). Skibladner sails between Hamar and Lillehammer by [her own timetable](https://www.skibladner.no/travel-with-us/departure-times-and-prices-2027), in the snow, although the real one only sails in the summer.
+
 ## Not confirmed
 No good source was found for these, so they keep their old look: the Trondheim tram's current colours, the boats on Gjende, the city ferry in Fredrikstad, and the small ferries at Drøbak, Haugesund, Kirkenes and outside Stavanger.
 Less certain than the rest:

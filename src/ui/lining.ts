@@ -4,6 +4,7 @@ import { bound, type Passage, type Place } from '@/core/registry'
 import { arrives, clock, leaves, type Voyage } from '@/core/voyage'
 import { narrow } from './book'
 import { h } from './dom'
+import { local } from './fares-local'
 import { knit, noise, rose, small, svg, times } from './patterns'
 import { CREAM, GREEN, INK, RED, c, e, fir, l, move, p, peak, r, word } from './stickers/kit'
 
@@ -116,6 +117,8 @@ export function edmondson(f: Fare) {
 }
 /** For a ship: a sheet, and a stub to tear off. */
 export function boarding(f: Fare) {
+  const own = local[f.voyage.id]
+  if (own) return button('own', f, ...own(f))
   const { voyage: v, when, legs } = f, t = PRINT[f.land.path] ?? ABROAD, [out, there] = hoursOf(v)
   const field = (name: string, value: string) => h('span', {}, h('small', {}, name), h('b', {}, value)), stub = h('span.stub', {})
   if (when) stub.innerHTML = `<svg viewBox="0 0 32 74" preserveAspectRatio="none" aria-hidden="true"><path transform="matrix(0 1 1 0 0 0)" d="${bars}"/></svg>`

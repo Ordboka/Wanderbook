@@ -26,7 +26,8 @@ export interface Stop extends Times {
 export interface Voyage {
   /** Everything in a scene that `carries` this id can be boarded there. */
   id: string
-  kind: 'ship' | 'train'
+  /** A tram stays on the map of its town, and `voyages.ts` lies there too. Each of its stops is a part of the town. */
+  kind: 'ship' | 'train' | 'tram'
   name: string
   /** What the line is called there. It is printed on the ticket. */
   own?: string

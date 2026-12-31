@@ -50,7 +50,7 @@ const RAIL = {
 } satisfies Record<string, RailLivery>
 export type Rail = keyof typeof RAIL
 /** The journeys in voyages.ts that you can go on with these trains, wherever they call. */
-const SERVICE: Partial<Record<Rail, string[]>> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros', 'jamtland'], rauma: ['rauma'], sorlandet: ['sorland'], vy: ['gothenburg', 'stockholm'] }
+const SERVICE: Partial<Record<Rail, string[]>> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros', 'jamtland'], rauma: ['rauma'], sorlandet: ['sorland'], vy: ['gothenburg', 'stockholm'], oslotram: ['tram-oslo'], bybanen: ['tram-bergen'] }
 
 /** What runs on rails of its own, and stays when a train that somebody is on needs the line. */
 const CITY: unknown[] = ['metro', 'oslotram', 'bybanen']
@@ -241,6 +241,10 @@ const small = (name: 'bergen' | 'nordland') => (kit: Kit, g: P, i: number) => { 
 export const bergenTrain = small('bergen'), nordlandTrain = small('nordland')
 /** The same for a train without an engine, `n` carriages long, with a cab at both ends. */
 export const multiple = (name: Rail | RailLivery, n: number) => (kit: Kit, g: P, i: number) => void railcar(kit, g, name, { len: 0.28, h: 0.13, w: 0.12, y: 0.03, nose: i ? (i === n - 1 ? -1 : 0) : 1 })
+/** A tram on the map of its own town, as large as the ones that go there every day. */
+export const tram = (name: Rail | RailLivery, n: number, size: Size) => (kit: Kit, g: P, i: number) => void railcar(kit, g, name, { ...size, nose: i ? (i === n - 1 ? -1 : 0) : n > 1 ? 1 : 2 })
+export const osloTram = tram('oslotram', 2, { len: 0.62, h: 0.24, w: 0.19, y: 0.03 })
+export const bybanen = tram('bybanen', 3, { len: 0.48, h: 0.21, w: 0.19, y: 0.04 })
 export const dovreTrain = multiple('dovre', 4), rorosTrain = multiple('roros', 3), raumaTrain = multiple('rauma', 2), sorlandTrain = multiple('sorlandet', 4)
 
 /** A big ferry for a night at sea, about half a unit long: `hull` below, white above, and a funnel. The bow points along +x. */

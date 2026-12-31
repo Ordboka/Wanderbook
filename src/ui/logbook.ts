@@ -36,7 +36,7 @@ const fares = (() => {
   for (const land of lands) {
     const own = all.filter((j) => j.land === land), of = (kind: string) => own.filter(({ voyage }) => voyage.kind === kind), trains = of('train')
     let room = 0
-    for (const row of [...Array.from({ length: Math.ceil(trains.length / 3) }, (_, i) => trains.slice(i * 3, i * 3 + 3)), ...of('ship').map((j) => [j])]) {
+    for (const row of [...Array.from({ length: Math.ceil(trains.length / 3) }, (_, i) => trains.slice(i * 3, i * 3 + 3)), ...[...of('tram'), ...of('ship')].map((j) => [j])]) {
       const tall = row[0].voyage.kind === 'train' ? 2 : 1, first = pages.at(-1)?.land !== land
       if (first || room < tall) { room = pages.length ? 5 : 4; pages.push({ land, own, some: [], first }) }
       room -= tall; pages.at(-1)!.some.push(...row)
@@ -392,7 +392,7 @@ export class Logbook {
       const page = fares[first + side], start = !(first + side)
       if (!page) return this.page(side, undefined, 'contents', false)
       const list = (kind: 'train' | 'ship') => {
-        const own = page.some.filter(({ voyage }) => voyage.kind === kind)
+        const own = page.some.filter(({ voyage }) => (voyage.kind === 'train') === (kind === 'train'))
         return own.length > 0 && h(`ol.fares.by-${kind}`, {}, ...own.map(({ at, voyage, land }) => {
           const legs = travelled(this.progress, voyage), done = legs.filter(Boolean).length, when = earned(this.progress, voyage), stop = Math.max(0, legs.indexOf(false)), { port } = voyage.stops[stop]
           const says = `${voyage.name}, ${voyage.from} to ${voyage.to}. ${when ? 'All of it travelled. Go again' : `${done} of ${legs.length} legs travelled. ${done ? 'Go on' : 'Start'}`} from ${port}`

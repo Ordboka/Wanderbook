@@ -340,9 +340,9 @@ export class Stage {
   }
   /** Where the camera of the ship is heading. It looks a little ahead of her, and lower down so that the ticket does not cover her. */
   private moor() {
-    const { ship, yaw, train, grand } = this.world!.journey!, { yaw: turn, pitch, near } = this.aboard!, g = this.goal, to = yaw + turn
+    const { ship, yaw, train, grand, voyage } = this.world!.journey!, { yaw: turn, pitch, near } = this.aboard!, g = this.goal, to = yaw + turn
     g.yaw = to + Math.round((this.eye.yaw - to) / 360) * 360
-    g.pitch = RAIL.pitch + (train ? 9 : grand ? 0 : 8) + pitch // mountains are higher than islands
+    g.pitch = RAIL.pitch + (voyage.kind === 'tram' ? 21 : train ? 9 : grand ? 0 : 8) + pitch // mountains are higher than islands, and a tram runs between houses
     g.dist = RAIL.dist * this.world!.journey!.off * near * this.fit(0) ** 0.7
     const hidden = Math.min(0.5, this.on.covered() / this.canvas.clientHeight), down = (hidden / 2) * 2 * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD) * g.dist, a = g.yaw * T.MathUtils.DEG2RAD, b = g.pitch * T.MathUtils.DEG2RAD
     g.target.copy(ship.position)

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { describe, expect, test } from 'vitest'
-import { journeys as all, passages, places, platform, town, type Place } from '@/core/registry'
+import { grand as whole, journeys as all, passages, places, platform, region, town, type Place } from '@/core/registry'
 import { arrives, clock, day, homeward, hours, leaves, over } from '@/core/voyage'
 import { Journey, type Onward } from '@/engine/journey'
 import type { Sound } from '@/engine/sound'
@@ -28,9 +28,16 @@ test('starts where we are', () => {
   expect(from('norway/nordland/bodo', 'nordland')).toEqual(['Bodø to Trondheim'])
   expect(from('norway/oslo/bjorvika', 'bergen')).toEqual(['Oslo to Bergen'])
   expect(from('sweden', 'coast')).toEqual([])
+  expect(from('norway/oslo/sagene', 'tram-oslo')).toEqual(['Torshov to Majorstuen'])
+  expect(from('norway/oslo/sentrum', 'tram-oslo')).toEqual(['Kontraskjæret to Sagene', 'Kontraskjæret to Majorstuen'])
   expect(from('norway/oslo', 'stockholm')).toEqual(['Oslo to Stockholm'])
   expect(from('sweden/skane', 'gothenburg')).toEqual(['Malmö to Oslo'])
   expect(from('sweden/norrbotten/abisko', 'night')).toEqual(['Abisko to Narvik', 'Abisko to Stockholm'])
+})
+test('a tram belongs to its country and never leaves the map of its town', () => {
+  const trams = all().filter(({ voyage }) => voyage.kind === 'tram')
+  expect(trams.length).toBeGreaterThan(2)
+  for (const { at, voyage } of trams) { expect(region({ at, voyage }).info.kind, voyage.id).toBe('country'); voyage.stops.slice(1).forEach((_, i) => expect(over(voyage, i, at.path)).toEqual([[at.path, 1]])) }
 })
 test('a station offers everything that leaves from there', () => {
   const from = (path: string, id: string) => platform(passages(places.get(path)!, id)).map(({ voyage }) => voyage.to)
@@ -72,7 +79,7 @@ test('people come to meet whoever sailed all the way from Bergen, and nobody els
 })
 
 describe.each(journeys)('$name', ({ place, voyage }) => {
-  const { stops } = voyage, train = voyage.kind === 'train'
+  const { stops } = voyage, train = voyage.kind !== 'ship'
   test('calls at places that exist, in the order of the clock', () => {
     for (const s of stops) expect(s.mark ?? town(place, s)?.landmark, s.port).toBeTruthy()
     const times = stops.flatMap((s) => [arrives(s), leaves(s)])
@@ -89,7 +96,7 @@ describe.each(journeys)('$name', ({ place, voyage }) => {
   })
   const maps = [...new Set(stops.slice(1).flatMap((_, i) => over(voyage, i, place.path).map(([map]) => map)))]
   test.each(maps)('stays on the water or the rails, on the map, and clear of the towns: %s', async (path) => {
-    const grand = path === place.path, world = await raise(places.get(path)!)
+    const grand = whole(places.get(path)!, place), world = await raise(places.get(path)!)
     const journey = new Journey(world, voyage, await voyage.vessel(), grand ? await Promise.all(stops.map((s) => (s.mark ?? town(place, s)!.landmark!)())) : [], grand ? '' : path)
     world.embark(journey)
     // Everything else that stands in the sea: headlands, rigs, islands. Not her own dots, and not the ship she stands in for. The Arctic Circle is painted on the water, and she may cross that.

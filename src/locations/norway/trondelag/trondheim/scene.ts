@@ -6,6 +6,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/en
 import { map } from '@/engine/geo'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
+import { graakallen } from './tram'
 
 // True to the map: north is -z. Seen from the south-west, across the bend of the river, with the fjord behind.
 type Spot = [lat: number, lon: number]
@@ -182,6 +183,7 @@ export default defineScene(place, {
     // The coastal ship is in, at the pier behind the station.
     const coaster = carries(kit.group(root, -0.17, 0.02, -12.69), 'coast'); coaster.rotation.y = 0.33; vehicles.quay(kit, root, 0, -12.2, 0.33 + Math.PI, 2.5, 0.42, G)
     // In from the west and out past Munkholmen.
+    waters('tram-trondheim', { lane: onRails([[curved(tramway)]], [[-4.7, -2.83, 'St. Olavs gate'], [-13.9, -0.9, 'Ila'], [-8.3, 14.2, 'Munkvoll'], [-14.5, 11.5, 'Lian']]), far: 1.5, hills: up })
     waters('coast', { lane: sketch([[-20, -21], [-11, -15.2], [-5.6, -13], [-3, -12.15], [-1.4, -12.32], [-0.19, -12.73, 'Trondheim', [-0.32, -0.95]], [0.75, -13.1], [1.2, -14.2], [0.8, -15.4], [-0.4, -18.6], [-3.5, -22], [-8, -27]]), size: 4.4, far: 2.8 })
     kit.area(coaster, '#22262f', [[-1.5, -0.27], [0.9, -0.27], [1.6, 0], [0.9, 0.27], [-1.5, 0.27]], { y: -0.05, h: 0.3, soft: false }); kit.area(coaster, '#c8372d', [[-1.48, -0.28], [0.92, -0.28], [1.62, 0], [0.92, 0.28], [-1.48, 0.28]], { y: 0.2, h: 0.04, soft: false }); kit.box(coaster, '#fbf8f0', 2.1, 0.34, 0.44, -0.3, 0.25, 0); kit.box(coaster, '#fbf8f0', 1.3, 0.2, 0.4, 0, 0.59, 0); for (const [w, y, d] of [[1.95, 0.36, 0.46], [1.95, 0.49, 0.46], [1.2, 0.66, 0.42]]) kit.box(coaster, kit.window, w, 0.05, d, y > 0.6 ? 0 : -0.3, y, 0); kit.box(coaster, '#c8372d', 0.26, 0.3, 0.2, -0.45, 0.79, 0); kit.box(coaster, '#22262f', 0.27, 0.07, 0.21, -0.45, 1.05, 0)
     // Solsiden: glass and brick on the old shipyard, tables in the sun, and the crane they kept. A bridge full of flowers leads there.
@@ -229,8 +231,7 @@ export default defineScene(place, {
     })
 
     // ---------- the tram that came back ----------
-    const depot = kit.live(root), shine = kit.glow('#ffd58a', '#7d99a8'), cars = [0, 1].map(() => { const g = kit.live(depot); kit.box(g, '#f7f5ee', 0.5, 0.22, 0.2, 0, 0.06, 0); kit.box(g, '#2f7a5f', 0.505, 0.05, 0.205, 0, 0.06, 0); kit.box(g, shine, 0.46, 0.085, 0.207, 0, 0.15, 0); kit.box(g, shine, 0.51, 0.085, 0.16, 0, 0.15, 0); kit.box(g, '#c9ccd2', 0.46, 0.03, 0.17, 0, 0.28, 0); kit.box(g, '#2b2a33', 0.4, 0.05, 0.13); return g })
-    const bow = kit.group(cars[0]); kit.rod(bow, '#33394a', [0, 0.3, 0], [0.12, 0.4, 0], 0.01); kit.rod(bow, '#33394a', [0.12, 0.4, 0], [0, 0.5, 0], 0.01)
+    const depot = carries(kit.live(root), 'tram-trondheim'), cars = [0, 1].map((i) => { const g = kit.live(depot); graakallen(kit, g, i); return g })
     const stopAt = Array.from({ length: 201 }, (_, i) => i / 500).reduce((a, b) => (Math.abs(tramway.getPoint(a).x + 9.35) < Math.abs(tramway.getPoint(b).x + 9.35) ? a : b)), stopped = tramway.getPoint(stopAt), way = tramway.getTangent(stopAt), TL = tramway.getLength()
     const halt = kit.live(root, stopped.x, stopped.y - 0.05, stopped.z); halt.rotation.y = Math.atan2(-way.z, way.x) + Math.PI // its +x runs back to town, its +z is towards the river
     halt.rotation.y += Math.cos(halt.rotation.y) < 0 ? Math.PI : 0

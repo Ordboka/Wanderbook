@@ -2,7 +2,7 @@ import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
-import { onRails, sketch } from '@/engine/lane'
+import { curved, onRails, sketch } from '@/engine/lane'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import { home } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
@@ -267,6 +267,7 @@ export default defineScene(place, {
     for (let i = 0; i < 420; i++) { const x = -18 + 36 * dice(i, 21), z = -18 + 39 * dice(i, 22); if (ground(x, z) < G + 0.8 && claim(x, z, 0.17)) bush(x, z, 0.5 + 0.25 * dice(i, 23)) }
 
     const bybane = ([-1, 0, 1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'bybanen', { len: 0.48, h: 0.21, w: 0.19, y: 0.04, nose })), rides = tracks.getLength()
+    waters('tram-bergen', { lane: onRails([[curved(tracks, G + 0.1)]], [[5.3, 6.5, 'Byparken'], [6.3, 13.1, 'Danmarks plass'], [6.4, 17.3, 'Brann stadion'], [5, 20.2, 'Hop']]), far: 1.5, hills: ground })
     every((t) => {
       // Out and back, with a rest at each end.
       const k = lerp(0.8, rides - 0.8, smooth(Math.min(1, Math.max(0, 1.15 * Math.abs(((t / 44) % 1) * 2 - 1) - 0.075))))

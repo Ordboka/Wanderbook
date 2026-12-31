@@ -3,7 +3,7 @@ import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, onKept, parties } from '@/core/progress'
-import { around, asked, link, lookup, moved, overview, passages, places, platform, quay, read, touched, town, trail, type Passage, type Place } from '@/core/registry'
+import { around, asked, grand, link, lookup, moved, overview, passages, places, platform, quay, read, touched, town, trail, type Passage, type Place } from '@/core/registry'
 import type { Object3D } from 'three'
 import { sound } from '@/engine/sound'
 import { Journey, type Onward } from '@/engine/journey'
@@ -177,14 +177,14 @@ let boarding: Passage | null = null, riding: Place | null = null
 /** Where we went ashore last, and since which stop we had sailed on without a gap. */
 let sailed: { id: string; home: boolean; stop: number; from: number } | null = null
 async function board(p: Passage) {
-  const { at, voyage, stop } = p, map = quay(p)
+  const { at, voyage, stop } = p, map = quay(p), whole = grand(map, at)
   if (map !== here) { boarding = p; return go(map.path) }
   boarding = null
   const world = stage.world!
-  const load = await Promise.all([voyage.vessel(), Promise.all(map === at ? voyage.stops.map((s) => (s.mark ?? town(at, s)?.landmark)?.()) : [])]).catch((error) => { console.error(error); hud!.say(`The ${voyage.kind} could not come in. Try reloading the page.`) })
+  const load = await Promise.all([voyage.vessel(), Promise.all(whole ? voyage.stops.map((s) => (s.mark ?? town(at, s)?.landmark)?.()) : [])]).catch((error) => { console.error(error); hud!.say(`The ${voyage.kind} could not come in. Try reloading the page.`) })
   if (!load || stage.world !== world) return
   world.embark() // off the one we came with, if we change here
-  const journey = new Journey(world, voyage, ...load, map === at ? '' : map.path)
+  const journey = new Journey(world, voyage, ...load, whole ? '' : map.path)
   journey.onLeave = (to) => void cross(stage.world!.journey!, to)
   journey.from = sailed && sailed.id === voyage.id && sailed.home === !!voyage.homeward && sailed.stop === stop ? sailed.from : stop
   journey.lie(stop)
