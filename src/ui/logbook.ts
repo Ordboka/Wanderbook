@@ -20,7 +20,7 @@ import { globe } from './globe'
 import { complete, ring, score, share, standing, words, type Kind } from './hud'
 import { country, postmark } from './postmark'
 import type { Spread } from './register'
-import { departures, fare, journey, lid, packed, platform, ticket } from './lining'
+import { boarding, departures, edmondson, journey, lid, packed, platform, ticket } from './lining'
 import { draw, stuck } from './stickers'
 import { story } from './story'
 import { sure } from './sure'
@@ -29,10 +29,20 @@ import { pack, trunk } from './trunk'
 const order = { easy: 0, medium: 1, hidden: 2 }
 
 const FRONT = 0, TITLE = 1, CONTENTS = 2
-/** The pages with tickets, five on each at most: country by country, and last those that cross a border. */
+/** The pages with tickets: country by country, and last those that cross a border. Three trains lie side by side and are as tall as two ships. Five such heights fill a page, and four the one with the heading. */
 const fares = (() => {
   const all = journeys().map((j) => ({ ...j, land: region(j) })), lands = [...new Set(all.map(({ land }) => land))].sort((a, b) => +(a.info.kind !== 'country') - +(b.info.kind !== 'country'))
-  return lands.flatMap((land) => { const own = all.filter((j) => j.land === land), pages = Math.ceil(own.length / 5), each = Math.ceil(own.length / pages); return Array.from({ length: pages }, (_, i) => ({ land, own, some: own.slice(i * each, (i + 1) * each), first: !i })) })
+  const pages: { land: Place; own: typeof all; some: typeof all; first: boolean }[] = []
+  for (const land of lands) {
+    const own = all.filter((j) => j.land === land), of = (kind: string) => own.filter(({ voyage }) => voyage.kind === kind), trains = of('train')
+    let room = 0
+    for (const row of [...Array.from({ length: Math.ceil(trains.length / 3) }, (_, i) => trains.slice(i * 3, i * 3 + 3)), ...of('ship').map((j) => [j])]) {
+      const tall = row[0].voyage.kind === 'train' ? 2 : 1, first = pages.at(-1)?.land !== land
+      if (first || room < tall) { room = pages.length ? 5 : 4; pages.push({ land, own, some: [], first }) }
+      room -= tall; pages.at(-1)!.some.push(...row)
+    }
+  }
+  return pages
 })()
 /** The whole book, in order, covers and all. Those without a place are the special ones; the index is one of them, however many leaves it has. What is not found yet has its page too, so the numbers never change. */
 const spreads: Spread[] = [{}, {}, {}, ...family(world).flatMap((place) => [
@@ -376,15 +386,21 @@ export class Logbook {
   /** The tickets: those that are earned, and what is missing for the others. A tap goes on with the journey. */
   private fares() {
     const got = (all: { voyage: Voyage }[]) => all.filter(({ voyage }) => earned(this.progress, voyage)).length, first = (this.at - TICKETS) * 2
+    // Numbered in the order they were earned, which is known by the day.
+    const order = journeys().map(({ voyage }) => ({ id: voyage.id, day: earned(this.progress, voyage)?.getTime() ?? Infinity })).sort((a, b) => a.day - b.day || 0).map(({ id }) => id)
     return ([0, 1] as const).map((side) => {
       const page = fares[first + side], start = !(first + side)
       if (!page) return this.page(side, undefined, 'contents', false)
+      const list = (kind: 'train' | 'ship') => {
+        const own = page.some.filter(({ voyage }) => voyage.kind === kind)
+        return own.length > 0 && h(`ol.fares.by-${kind}`, {}, ...own.map(({ at, voyage, land }) => {
+          const legs = travelled(this.progress, voyage), done = legs.filter(Boolean).length, when = earned(this.progress, voyage), stop = Math.max(0, legs.indexOf(false)), { port } = voyage.stops[stop]
+          const says = `${voyage.name}, ${voyage.from} to ${voyage.to}. ${when ? 'All of it travelled. Go again' : `${done} of ${legs.length} legs travelled. ${done ? 'Go on' : 'Start'}`} from ${port}`
+          return h('li', {}, (kind === 'train' ? edmondson : boarding)({ voyage, land, legs, when, n: order.indexOf(voyage.id) + 1, says, go: () => this.close(() => this.board({ at, voyage, stop })) }))
+        }))
+      }
       return this.page(side, undefined, 'contents', false, start && h('h2', { tabindex: '-1' }, 'Tickets'), start && h('p.fares-how', {}, 'Travel every leg of a journey, in any order and either way, and the ticket is yours. Tap one to get on.'),
-        page.first && h('h4', {}, page.land.info.name, h('small', {}, `${got(page.own)} of ${page.own.length}`)),
-        h('ol.fares', {}, ...page.some.map(({ at, voyage, land }) => {
-          const legs = travelled(this.progress, voyage), n = legs.filter(Boolean).length, when = earned(this.progress, voyage), stop = Math.max(0, legs.indexOf(false)), { port } = voyage.stops[stop]
-          return h('li', {}, fare({ voyage }, land, legs, when, `${voyage.name}, ${voyage.from} to ${voyage.to}. ${when ? 'All of it travelled. Go again' : `${n} of ${legs.length} legs travelled. ${n ? 'Go on' : 'Start'}`} from ${port}`, () => this.close(() => this.board({ at, voyage, stop }))))
-        })))
+        page.first && h('h4', {}, page.land.info.name, h('small', {}, `${got(page.own)} of ${page.own.length}`)), list('train'), list('ship'))
     })
   }
   /** The small print, after all the places. More of it can go on either page. */

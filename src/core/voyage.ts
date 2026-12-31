@@ -28,6 +28,8 @@ export interface Voyage {
   id: string
   kind: 'ship' | 'train'
   name: string
+  /** What the line is called there. It is printed on the ticket. */
+  own?: string
   from: string
   to: string
   /** The port that tells it from another journey between the same two ends. */

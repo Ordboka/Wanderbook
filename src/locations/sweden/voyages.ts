@@ -36,7 +36,7 @@ const stockholm = defineVoyage({
 })
 const malmo = defineVoyage({
   id: 'malmo', kind: 'train',
-  name: 'The Southern Main Line',
+  name: 'The Southern Main Line', own: 'Södra stambanan',
   from: 'Stockholm', to: 'Malmö',
   source: 'https://boka.snalltaget.se/en/day-train-hamburg-copenhagen-stockholm',
   vessel: () => import('./vehicles').then((m) => m.snallTrain), cars: 4, gap: 0.3,
@@ -65,7 +65,7 @@ const night = defineVoyage({
 })
 const jamtland = defineVoyage({
   id: 'jamtland', kind: 'train',
-  name: 'The Meråker Line',
+  name: 'The Meråker Line', own: 'Meråkerbanen',
   from: 'Trondheim', to: 'Östersund',
   source: 'https://www.sj.no/wp-content/uploads/2026/10/meraker-line.pdf',
   vessel: () => import('./vehicles').then((m) => m.merakerTrain), cars: 2, gap: 0.3,
