@@ -24,12 +24,14 @@ const splat = (f: Float32Array, x: number, z: number, less = 0) => { const n = M
 const read = (f: Float32Array, x: number, z: number) => { const u = Math.min(SIDE - 2, Math.max(0, x / FINE + HALF)), v = Math.min(SIDE - 2, Math.max(0, z / FINE + HALF)), i = Math.floor(u), j = Math.floor(v), k = j * SIDE + i; return lerp(lerp(f[k], f[k + 1], u - i), lerp(f[k + SIDE], f[k + SIDE + 1], u - i), v - j) }
 const shores = new Float32Array(SIDE * SIDE).fill(FAR)
 for (const p of LAND.flat()) p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if (Math.hypot(a, b) > R - 0.1 && Math.hypot(c, d) > R - 0.1) return; const n = Math.ceil(Math.hypot(c - a, d - b) / 0.06); for (let k = 0; k < n; k++) splat(shores, lerp(a, c, k / n), lerp(b, d, k / n)) })
-for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) if (!dry((i - HALF) * FINE, (j - HALF) * FINE)) shores[j * SIDE + i] *= -1
+// Row by row: every shore that is crossed turns land into water, and back again. Asking `dry` for each spot takes seconds.
+{ const turns = new Uint8Array(SIDE * (SIDE + 1)); for (const p of LAND.flat()) p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length], from = Math.max(0, Math.ceil(Math.min(b, d) / FINE) + HALF), to = Math.min(SIDE - 1, Math.floor(Math.max(b, d) / FINE) + HALF); for (let j = from; j <= to; j++) { const z = (j - HALF) * FINE; if (b > z === d > z) continue; turns[j * (SIDE + 1) + Math.min(SIDE, Math.max(0, Math.ceil((((c - a) * (z - b)) / (d - b) + a) / FINE) + HALF))] ^= 1 } })
+  for (let j = 0; j < SIDE; j++) { let on = 0; for (let i = SIDE - 1; i >= 0; i--) { on ^= turns[j * (SIDE + 1) + i + 1]; if (!on) shores[j * SIDE + i] *= -1 } } }
 /** How far it is to the water: above zero on land, below zero in the wet. */
 export const wet = (x: number, z: number) => read(shores, x, z)
 
 /** Where the finds are. */
-export const PALACE: P2 = [-2.15, -1.3], HALL: P2 = [-11.35, -2.25], PLATTAN: P2 = [-6.75, -7.85], TOWER: P2 = [-4.15, -6.4], SKANSEN: P2 = [14.3, -0.4], BALL: P2 = [2.6, 19.3], LIFT: P2 = [-0.6, 7.45], BOY: P2 = [-0.95, 0.08], ANGLER: P2 = [0.25, -4.45], VASA: P2 = [9.35, -2.55]
+export const PALACE: P2 = [-2.15, -1.3], HALL: P2 = [-11.35, -2.25], PLATTAN: P2 = [-7.1, -7.78], TOWER: P2 = [-4.15, -6.4], SKANSEN: P2 = [14.3, -0.4], BALL: P2 = [2.6, 19.3], LIFT: P2 = [-0.6, 7.85], BOY: P2 = [-0.95, 0.08], ANGLER: P2 = [0.25, -4.45], VASA: P2 = [9.35, -2.55]
 /** The water where a great ship went out one Sunday, and did not get far. */
 export const DEEP: P2 = [6.1, 5.9]
 
@@ -49,24 +51,24 @@ export const height = (x: number, z: number) => (wet(x, z) < 0.02 ? -0.2 : Math.
 const over = (lat: number, lon: number, up: number, open: number, slope: number) => ({ at: at(lat, lon), up, open, slope })
 /** Streets and rails, after the map. A street that begins on another one meets it at its height. */
 export const ways = chart({
-  vasag: { half: 0.13, line: line([59.3284, 18.0605], [59.3302, 18.0592], [59.3328, 18.0571], [59.3365, 18.0530], [59.341, 18.0445], [59.3475, 18.034], [59.356, 18.018]) },
+  vasag: { half: 0.14, line: line([59.3284, 18.0605], [59.3302, 18.0592], [59.3328, 18.0571], [59.3365, 18.0530], [59.341, 18.0445], [59.3475, 18.034], [59.356, 18.018]) },
   centralbron: { half: 0.14, line: line([59.3284, 18.0605], [59.3262, 18.0637], [59.3238, 18.0667], [59.3212, 18.0697], [59.3199, 18.0712], [59.3165, 18.0722], [59.3130, 18.0738], [59.3085, 18.0757], [59.3043, 18.0766]).concat([[-0.55, 18.4], [-1.2, 20.4], [-0.9, 22.95]]) },
-  skepps: { half: 0.13, line: line([59.3199, 18.0712], [59.3203, 18.0733], [59.3222, 18.0757], [59.3245, 18.0765], [59.3265, 18.0757], [59.3281, 18.0746], [59.3296, 18.0736], [59.3318, 18.0726], [59.3331, 18.0718]) },
+  skepps: { half: 0.14, line: line([59.3199, 18.0712], [59.3203, 18.0733], [59.3222, 18.0757], [59.3245, 18.0765], [59.3265, 18.0757], [59.3281, 18.0746], [59.3296, 18.0736], [59.3318, 18.0726], [59.3331, 18.0718]) },
   hamng: { half: 0.14, line: line([59.3328, 18.0571], [59.3322, 18.0612], [59.3327, 18.0670], [59.3331, 18.0718], [59.3331, 18.0768], [59.3321, 18.0820], [59.3318, 18.0880], [59.3319, 18.0945], [59.3327, 18.102], [59.3343, 18.112], [59.3338, 18.124], [59.3355, 18.133], [59.3375, 18.147]) },
   svea: { half: 0.14, line: line([59.3326, 18.0650], [59.3352, 18.0626], [59.3385, 18.0592], [59.3433, 18.0552], [59.3490, 18.0480], [59.3550, 18.0420], [59.3655, 18.036]) },
-  kungsg: { half: 0.12, line: line([59.3328, 18.0571], [59.3345, 18.0600], [59.3362, 18.0660], [59.3363, 18.0735], [59.3347, 18.0755], [59.3331, 18.0768]) },
-  birger: { half: 0.12, line: line([59.3363, 18.0735], [59.3395, 18.0705], [59.3440, 18.0640], [59.3490, 18.0600], [59.3560, 18.0590], [59.3655, 18.056]) },
-  valha: { half: 0.13, line: line([59.3433, 18.0552], [59.3452, 18.0640], [59.3425, 18.0800], [59.3390, 18.0920], [59.3356, 18.1010], [59.3335, 18.1060]) },
-  djurg: { half: 0.12, line: line([59.3319, 18.0945], [59.3298, 18.0948], [59.3280, 18.0957], [59.3258, 18.0975], [59.3243, 18.0998], [59.3238, 18.1050], [59.3241, 18.1120], [59.3246, 18.1180]) },
-  hant: { half: 0.13, line: line([59.3284, 18.0605], [59.3287, 18.0560], [59.3296, 18.0500], [59.3315, 18.0390], [59.3325, 18.0280], [59.3330, 18.0120], [59.334, 17.994]) },
-  mal: { half: 0.12, line: line([59.3296, 18.0500], [59.3283, 18.0452], [59.3277, 18.0400], [59.3282, 18.0320], [59.3278, 18.0272]) },
-  vaster: { half: 0.13, line: line([59.3315, 18.0390], [59.3300, 18.0290], [59.3278, 18.0272], [59.3252, 18.0280], [59.3222, 18.0296], [59.3190, 18.0320], [59.3160, 18.0340], [59.3125, 18.0290], [59.3085, 18.022], [59.303, 18.012]), lifts: [over(59.3252, 18.0280, 0.3, 0.5, 0.9), over(59.3200, 18.0312, 0.3, 0.5, 0.9)] },
-  hornsg: { half: 0.12, line: line([59.3160, 18.0340], [59.3172, 18.0440], [59.3187, 18.0560], [59.3196, 18.0650], [59.3199, 18.0712]) },
-  ring: { half: 0.12, line: line([59.3160, 18.0340], [59.3125, 18.0470], [59.3095, 18.0600], [59.3085, 18.0757], [59.3110, 18.0850], [59.3143, 18.0880]) },
-  folk: { half: 0.12, line: line([59.3148, 18.0730], [59.3143, 18.0790], [59.3143, 18.0880], [59.3152, 18.0970], [59.3140, 18.1035], [59.3120, 18.1130], [59.3110, 18.1250], [59.3095, 18.146]) },
-  stads: { half: 0.12, line: line([59.3199, 18.0712], [59.3196, 18.0765], [59.3183, 18.0850], [59.3174, 18.0960], [59.3155, 18.1020], [59.3140, 18.1035]) },
-  nynas: { half: 0.13, line: [[0.45, 16.75], [3.2, 16.0], [5.6, 16.5], [7.3, 18.3], [8.6, 21.3]] },
-  arsta: { half: 0.12, line: [[-0.55, 18.4], [-4, 18.7], [-7, 19.6], [-9.6, 20.9]] },
+  kungsg: { half: 0.14, line: line([59.3328, 18.0571], [59.3345, 18.0600], [59.3362, 18.0660], [59.3363, 18.0735], [59.3347, 18.0755], [59.3331, 18.0768]) },
+  birger: { half: 0.14, line: line([59.3363, 18.0735], [59.3395, 18.0705], [59.3440, 18.0640], [59.3490, 18.0600], [59.3560, 18.0590], [59.3655, 18.056]) },
+  valha: { half: 0.14, line: line([59.3433, 18.0552], [59.3452, 18.0640], [59.3425, 18.0800], [59.3390, 18.0920], [59.3356, 18.1010], [59.3335, 18.1060]) },
+  djurg: { half: 0.14, line: line([59.3319, 18.0945], [59.3298, 18.0948], [59.3280, 18.0957], [59.3258, 18.0975], [59.3243, 18.0998], [59.3238, 18.1050], [59.3241, 18.1120], [59.3246, 18.1180]) },
+  hant: { half: 0.14, line: line([59.3284, 18.0605], [59.3287, 18.0560], [59.3296, 18.0500], [59.3315, 18.0390], [59.3325, 18.0280], [59.3330, 18.0120], [59.334, 17.994]) },
+  mal: { half: 0.14, line: line([59.3296, 18.0500], [59.3283, 18.0452], [59.3277, 18.0400], [59.3282, 18.0320], [59.3278, 18.0272]) },
+  vaster: { half: 0.14, line: line([59.3315, 18.0390], [59.3300, 18.0290], [59.3278, 18.0272], [59.3252, 18.0280], [59.3222, 18.0296], [59.3190, 18.0320], [59.3160, 18.0340], [59.3125, 18.0290], [59.3085, 18.022], [59.303, 18.012]), lifts: [over(59.3252, 18.0280, 0.3, 0.5, 0.9), over(59.3200, 18.0312, 0.3, 0.5, 0.9)] },
+  hornsg: { half: 0.14, line: line([59.3160, 18.0340], [59.3172, 18.0440], [59.3187, 18.0560], [59.3196, 18.0650], [59.3199, 18.0712]) },
+  ring: { half: 0.14, line: line([59.3160, 18.0340], [59.3125, 18.0470], [59.3095, 18.0600], [59.3085, 18.0757], [59.3110, 18.0850], [59.3143, 18.0880]) },
+  folk: { half: 0.14, line: line([59.3148, 18.0730], [59.3143, 18.0790], [59.3143, 18.0880], [59.3152, 18.0970], [59.3140, 18.1035], [59.3120, 18.1130], [59.3110, 18.1250], [59.3095, 18.146]) },
+  stads: { half: 0.14, line: line([59.3199, 18.0712], [59.3196, 18.0765], [59.3183, 18.0850], [59.3174, 18.0960], [59.3155, 18.1020], [59.3140, 18.1035]) },
+  nynas: { half: 0.14, line: [[0.45, 16.75], [3.2, 16.0], [5.6, 16.5], [7.3, 18.3], [8.6, 21.3]] },
+  arsta: { half: 0.14, line: [[-0.55, 18.4], [-4, 18.7], [-7, 19.6], [-9.6, 20.9]] },
   // The railway comes in from the north, goes between the islands on a bridge, and disappears into the cliff of Söder.
   north: { rail: true, line: [[-16.6, -15.9], [-17.6, -13], [-17.3, -10.7], [-15.6, -9.35], [-13.2, -8.95], [-11.45, -8.2], [-10.45, -6.6], [-9.75, -4.6], [-8.9, -2.9], [-7.85, -0.6], [-7.35, 1.3], [-6.4, 3.6], [-5.5, 5.4], [-4.75, 6.5]] },
   south: { rail: true, line: [[-11.7, 11.9], [-12.6, 13.3], [-13.6, 15.4], [-15.1, 17.2]] },
@@ -79,21 +81,27 @@ export const track = (x: number, z: number) => read(rails, x, z)
 
 /** Where nobody may build or plant: [x, z, half the width, half the depth]. */
 export const KEEP: [number, number, number, number][] = [
-  [PALACE[0], PALACE[1], 1.05, 0.95], [-3.9, -0.4, 0.5, 0.3], [PALACE[0] - 1.65, PALACE[1] + 0.12, 0.8, 0.62], [-3.05, 0.0, 0.6, 0.36], [-1.95, 1.75, 0.55, 0.38], [BOY[0] + 0.75, BOY[1], 1.15, 0.52], [-5.3, -0.1, 0.62, 0.4], [-6.9, 1.35, 0.55, 0.5], [-7.45, 0.55, 0.35, 0.35], [HALL[0], HALL[1], 1.3, 0.95], [HALL[0] + 0.1, HALL[1] + 0.95, 1.3, 0.42],
-  [PLATTAN[0], PLATTAN[1], 1.15, 0.8], [-6.6, -6.42, 1.08, 0.2], [-3.35, -8.35, 0.48, 0.3], [0.85, -5.15, 0.76, 0.25], [-6.75, -5.75, 0.5, 0.36], ...[0, 1, 2, 3, 4].map((i): [number, number, number, number] => [-7.35 - i * 0.13, -9.0 - i * 0.62, 0.26, 0.3]), [-5.35, -7.55, 0.35, 0.35], [TOWER[0], TOWER[1], 0.62, 0.5], [TOWER[0], TOWER[1] + 0.85, 0.85, 0.52], [-9.3, -5.1, 0.45, 1.1], [-2.0, -6.6, 0.5, 1.15], [-3.0, -5.15, 0.6, 0.35], [-2.9, -4.5, 0.4, 0.3], [0.2, -5.2, 0.85, 0.3],
-  [2.35, -4.0, 0.62, 0.42], [ANGLER[0] + 0.45, ANGLER[1] - 0.05, 0.95, 0.5], [1.6, -8.85, 0.5, 0.42], [VASA[0], VASA[1], 0.95, 0.62], [10.5, -3.55, 0.8, 0.45], [SKANSEN[0], SKANSEN[1] - 0.1, 2.0, 1.65], [11.6, 2.3, 1.2, 0.95], [LIFT[0], LIFT[1] - 0.25, 0.75, 0.6], [LIFT[0], LIFT[1] + 0.85, 0.85, 0.6], [BALL[0], BALL[1], 2.8, 2.8],
-  [1.65, 9.35, 0.65, 0.55], [6.05, 12.3, 0.55, 0.5], [-15.2, 6.6, 0.5, 0.45], [18.65, -6.2, 0.5, 0.5], [-7.15, -13.1, 0.6, 0.6], [2.9, -15.35, 1.15, 0.8], [-10.8, -12.95, 0.45, 0.4], [2.95, -9.8, 0.4, 0.4], [5.0, 0.3, 0.5, 0.5], [8.1, 3.55, 0.35, 0.35], [-4.55, -3.05, 0.62, 0.4], [3.6, 8.08, 0.75, 0.28], [6.1, -1.3, 0.8, 0.5],
+  [PALACE[0], PALACE[1], 1.05, 0.95], [-3.9, -0.4, 0.5, 0.3], [PALACE[0] - 1.65, PALACE[1] + 0.12, 0.8, 0.62], [-3.05, 0.0, 0.6, 0.36], [-1.95, 1.75, 0.55, 0.38], [BOY[0] + 0.75, BOY[1], 1.15, 0.52], [-5.3, -0.1, 0.62, 0.4], [-6.8, 1.2, 0.36, 0.55], [-7.45, 0.55, 0.35, 0.35], [HALL[0], HALL[1], 1.3, 0.95], [HALL[0] + 0.1, HALL[1] + 0.95, 1.3, 0.42],
+  [PLATTAN[0], PLATTAN[1], 0.98, 0.78], [-6.6, -6.42, 1.08, 0.2], [-3.35, -8.5, 0.48, 0.3], [0.85, -5.15, 0.76, 0.25], [-6.75, -5.75, 0.5, 0.36], ...[0, 1, 2, 3, 4].map((i): [number, number, number, number] => [-8.55, -8.95 - i * 0.6, 0.24, 0.32]), [-5.35, -7.55, 0.35, 0.35], [TOWER[0], TOWER[1], 0.62, 0.5], [TOWER[0], TOWER[1] + 0.85, 0.85, 0.52], [-9.25, -5.05, 0.4, 0.85], [-2.0, -6.6, 0.5, 1.15], [-3.0, -5.15, 0.6, 0.35], [-2.9, -4.5, 0.4, 0.3], [0.2, -5.2, 0.85, 0.3],
+  [2.35, -4.0, 0.62, 0.42], [ANGLER[0] + 0.45, ANGLER[1] - 0.05, 0.95, 0.5], [1.6, -8.85, 0.5, 0.42], [VASA[0], VASA[1], 0.95, 0.62], [9.35, -3.7, 0.78, 0.3], [SKANSEN[0], SKANSEN[1], 2.0, 1.85], [11.35, 2.5, 1.15, 0.95], [12.67, 2.95, 0.36, 0.36], [LIFT[0], LIFT[1] - 0.25, 0.75, 0.6], [LIFT[0], LIFT[1] + 0.85, 0.85, 0.6], [BALL[0], BALL[1], 2.8, 2.8],
+  [1.65, 9.35, 0.65, 0.55], [6.3, 12.5, 0.55, 0.5], [-15.2, 6.6, 0.5, 0.45], [18.65, -6.2, 0.5, 0.5], [-7.15, -13.1, 0.6, 0.6], [2.9, -15.35, 1.15, 0.8], [-10.8, -12.95, 0.45, 0.4], [2.95, -9.8, 0.4, 0.4], [5.0, 0.3, 0.5, 0.5], [8.1, 3.55, 0.35, 0.35], [-4.55, -3.05, 0.62, 0.4], [3.65, 8.4, 0.75, 0.26], [6.1, -1.3, 0.8, 0.5],
 ]
 export const kept = (x: number, z: number, r: number) => KEEP.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r)
 
 const GRID = 0.2, N = Math.ceil(R / GRID)
+const known = new Map<number, number>(), high = (i: number, j: number) => { const k = (i + 500) * 1000 + j + 500; let y = known.get(k); if (y === undefined) { let x = i * GRID, z = j * GRID; const d = Math.hypot(x, z); if (d > R - 0.02) { x *= (R - 0.02) / d; z *= (R - 0.02) / d } known.set(k, (y = wet(x, z) < 0.1 ? G - 0.04 : Math.max(G - 0.04, ways.bed(x, z, hills(x, z))))) } return y }
+/** The height of the ground as it is drawn. */
+const ground = (x: number, z: number) => { const i = Math.floor(x / GRID), j = Math.floor(z / GRID), u = x / GRID - i, v = z / GRID - j, a = high(i, j), b = high(i + 1, j), d = high(i, j + 1), e = high(i + 1, j + 1); return wet(x, z) < 0 ? 0 : Math.max(G, (i + j) % 2 ? (u + v < 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v)) : u > v ? a + (b - a) * u + (e - b) * v : a + (e - d) * u + (d - a) * v) }
+// The streets lie on that ground from the start, so that whoever drives, and the ride, knows the right height.
+for (let i = -N - 1; i <= N + 1; i++) for (let j = -N - 1; j <= N + 1; j++) high(i, j)
+for (const w of ways.all) for (const p of w.dots) if (!p.open) p.y = Math.max(p.y, ...[-1, -0.5, 0, 0.5, 1].map((s) => ground(p.x - p.dz * w.half * s, p.z + p.dx * w.half * s) + 0.012))
+ways.all.forEach((w, nr) => { if (!w.rail) for (const p of w.dots) for (const o of ways.all.slice(0, nr)) if (!o.rail) { let d = 0.3, y = 9; for (const q of o.dots) { const e = Math.hypot(q.x - p.x, q.z - p.z); if (e < d) { d = e; y = q.y - 0.006 } } p.y = Math.min(p.y, y) } })
 /** The islands with their straight quays, and on top of them the hills in flat facets. Gives back the height of the ground as it is drawn. */
 export function terrain(kit: Kit, p: T.Object3D, color: (y: number, steep: number, wobble: number, x: number, z: number) => string, town: (x: number, z: number) => Paint) {
   for (const [shore, ...lakes] of LAND) {
     const s = new T.Shape(shore.map(([x, z]) => new T.Vector2(x, -z))); s.holes.push(...lakes.map((l) => new T.Path(l.map(([x, z]) => new T.Vector2(x, -z)))))
     const mid = shore.reduce(([a, b], [x, z]): P2 => [a + x / shore.length, b + z / shore.length], [0, 0] as P2); kit.mesh(p, new T.ExtrudeGeometry(s, { depth: G + 0.12, bevelEnabled: false }).rotateX(-Math.PI / 2), town(...mid), 0, -0.12, 0)
   }
-  const known = new Map<number, number>(), high = (i: number, j: number) => { const k = (i + 500) * 1000 + j + 500; let y = known.get(k); if (y === undefined) { let x = i * GRID, z = j * GRID; const d = Math.hypot(x, z); if (d > R - 0.02) { x *= (R - 0.02) / d; z *= (R - 0.02) / d } known.set(k, (y = wet(x, z) < 0.1 ? G - 0.04 : Math.max(G - 0.04, ways.bed(x, z, hills(x, z))))) } return y }
   const pos: number[] = [], col: number[] = [], c = new T.Color(), spot = (i: number, j: number) => { const x = i * GRID, z = j * GRID, d = Math.max(1, Math.hypot(x, z) / (R - 0.02)); return [x / d, high(i, j), z / d] }
   for (let i = -N; i < N; i++) for (let j = -N; j < N; j++) {
     if (Math.hypot((i + 0.5) * GRID, (j + 0.5) * GRID) > R + GRID) continue
@@ -104,9 +112,9 @@ export function terrain(kit: Kit, p: T.Object3D, color: (y: number, steep: numbe
     }
   }
   kit.mesh(p, kit.colored(pos, col), '#ffffff')
-  return (x: number, z: number) => { const i = Math.floor(x / GRID), j = Math.floor(z / GRID), u = x / GRID - i, v = z / GRID - j, a = high(i, j), b = high(i + 1, j), d = high(i, j + 1), e = high(i + 1, j + 1); return wet(x, z) < 0 ? 0 : Math.max(G, (i + j) % 2 ? (u + v < 1 ? a + (b - a) * u + (d - a) * v : e + (d - e) * (1 - u) + (b - e) * (1 - v)) : u > v ? a + (b - a) * u + (e - b) * v : a + (e - d) * u + (d - a) * v) }
+  return ground
 }
-export type Ground = ReturnType<typeof terrain>
+export type Ground = typeof ground
 
 /** From one street to the next, the short way to where they meet. A name with a minus goes the other way. */
 export function route(...names: string[]) {
@@ -115,7 +123,7 @@ export function route(...names: string[]) {
   return out
 }
 /** Half the distance between the two tracks of the tram. */
-export const TRAM_SIDE = 0.065
+export const TRAM_SIDE = 0.075
 /** The tram to Djurgården, from the stop by Sergels torg to the one at Waldemarsudde: the middle of the track that goes out, on the right of the street. The way back lies `2 * TRAM_SIDE` to the left of it. */
 export const TRAMLINE = (() => {
   const all = route('hamng', 'djurg'); let first = 0; all.forEach((p, i) => { if (p.x < -4.6) first = i })
