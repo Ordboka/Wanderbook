@@ -94,19 +94,26 @@ export default defineFinale({
       })), 3)
       m.rotation.y = l.yaw; return { m, head }
     })
-    const mouth = { value: 0 }, look = { value: 0 }, power = { value: 0 }, sun = show(root, new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { face: mouth, open: look, power },
+    // The sun out of a picture book: a round face, red cheeks and a ring of rays that turns slowly. `lids` is how open each eye is, `joy` goes from asleep to laughing, `rays` is how far they stick out.
+    const lids = { value: new T.Vector2(1, 1) }, joy = { value: 1 }, gaze = { value: new T.Vector2() }, rays = { value: 1 }, power = { value: 0 }, sun = show(root, new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({
+      transparent: true, depthWrite: false, uniforms: { lids, joy, gaze, rays, power, time },
       vertexShader: 'varying vec2 v;void main(){v=position.xy*3.6;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `varying vec2 v;uniform float face,open,power;
-      float line(float d){return smoothstep(.065,.035,abs(d));}
-      void main(){float r=length(v),disc=1.-smoothstep(.96,1.02,r),halo=pow(max(0.,1.-r/3.6),2.6);
-        vec3 c=mix(vec3(1.,.97,.8),vec3(1.,.72,.22),smoothstep(.2,1.05,r));c=mix(c,mix(vec3(1.,.86,.36),vec3(1.,.62,.16),smoothstep(-.7,1.,r-v.y*.5)),face);
-        vec2 l=v-vec2(-.36,.16),e=v-vec2(.36,.2);
-        float ink=line(length(l)-.17)*step(l.y,.0)+mix(line(length(e)-.17)*step(e.y,.0),line(length(e)-.2)*step(e.y,.1)+line(e.y-.1)*step(abs(e.x),.19)+1.-smoothstep(.075,.1,length(e-vec2(-.02,-.02))),step(.5,open));
-        ink+=line(length(v-vec2(0.,mix(-.18,-.52,step(.5,open))))-.19)*(open>.5?step(-.42,v.y):step(v.y,-.24));
-        vec3 eye=vec3(1.)*step(.5,open)*(1.-smoothstep(.17,.2,length(e)))*step(e.y,.1);c=mix(c,vec3(1.),eye*face);
-        c=mix(c,vec3(.36,.09,.03),clamp(ink,0.,1.)*face);c+=vec3(.25,-.06,-.06)*face*(exp(-dot(v-vec2(-.62,-.14),v-vec2(-.62,-.14))*24.)+exp(-dot(v-vec2(.62,-.14),v-vec2(.62,-.14))*24.));
-        gl_FragColor=vec4(mix(vec3(1.,.55,.18),c,disc),power*max(disc,halo*.6));
+      fragmentShader: `varying vec2 v;uniform vec2 lids,gaze;uniform float joy,rays,power,time;
+      float line(float d){return smoothstep(.07,.035,abs(d));}
+      float eye(vec2 e,float o){float shut=line(length(e-vec2(0.,.06))-.15)*step(e.y,.06),dot_=1.-smoothstep(.85,1.1,length(e/vec2(.115,max(.02,.175*o))));return mix(shut,dot_,step(.22,o));}
+      void main(){float r=length(v),px=fwidth(r)*1.2,disc=1.-smoothstep(1.-px,1.+px,r),halo=pow(max(0.,1.-r/3.6),2.6);
+        // Long and short in turn, a little bent, and not quite touching the face.
+        float a=(atan(v.y,v.x)+.22*(r-1.)+time*.35)/6.28318*14.,n=mod(floor(a),2.),tip=1.14+mix(.3,.56,n)*rays,k=(r-1.1)/max(.02,tip-1.1),f=abs(fract(a)-.5)*2.,w=.8*(1.-k)*(1.+.5*k),ray=smoothstep(w+px*4.,w-px*4.,f)*smoothstep(1.1-px,1.1+px,r)*step(k,1.)*step(.05,rays);
+        vec3 c=mix(vec3(1.,.9,.42),vec3(1.,.66,.14),smoothstep(-.6,1.15,r-v.y*.5));c=mix(c,vec3(.93,.42,.1),smoothstep(.9,1.,r)*.55);
+        vec2 q=(v-gaze*.17)/(1.-.12*length(gaze)*vec2(abs(gaze.x),abs(gaze.y))),l=q-vec2(-.35,.2),e=q-vec2(.35,.2);
+        for(int i=0;i<2;i++){vec2 h=q-vec2(i==0?-.63:.63,-.12);c=mix(c,vec3(1.,.36,.22),.75*exp(-dot(h,h)*26.));}
+        float ink=max(eye(l,lids.x),eye(e,lids.y));
+        // The mouth: a small line when it sleeps, a big laugh when it does not.
+        float wide=mix(.17,.44,joy),deep=mix(.1,.46,joy),y=q.y+.2,in_=length(vec2(q.x/wide,y/deep)),laugh=(1.-smoothstep(.96,1.06,in_))*smoothstep(.03,-.01,y)*step(.4,joy),smile=line((in_-1.)*min(wide,deep))*smoothstep(.04,0.,y)*step(joy,.4);
+        c=mix(c,vec3(.3,.09,.05),clamp(ink+smile,0.,1.));c=mix(c,mix(vec3(.55,.08,.06),vec3(1.,.45,.4),smoothstep(.02,-.04,length(vec2(q.x*.8,q.y+.62))-.2)),laugh);
+        c=mix(c,vec3(1.),(1.-smoothstep(.028,.045,length(l-vec2(.035,.06))))*step(.6,lids.x)+(1.-smoothstep(.028,.045,length(e-vec2(.035,.06))))*step(.6,lids.y));
+        vec3 beam=mix(vec3(1.,.62,.12),vec3(1.,.86,.36),n);
+        gl_FragColor=vec4(mix(mix(vec3(1.,.55,.18),beam,ray),c,disc),power*max(max(disc,ray),halo*.6));
         #include <colorspace_fragment>
       }`,
     })), 4)
@@ -178,7 +185,7 @@ export default defineFinale({
 
     /** 0 midnight sun, 1 the pink after it, 2 summer night, 3 morning. */
     const hour = (t: number) => ramp(t, T_(4.4), T_(7)) + ramp(t, T_(6.4), T_(9.5)) + ramp(t, T_(WAKE - 0.3), T_(WAKE + 1))
-    const p = V(), q = new T.Quaternion(), dir = V(), size = V(), last = V(), soot = V(), FLAME: Tint = [1, 0.62, 0.25], ASH: Tint = [0.5, 0.42, 0.5]
+    const p = V(), q = new T.Quaternion(), dir = V(), look = new T.Vector2(), size = V(), last = V(), soot = V(), FLAME: Tint = [1, 0.62, 0.25], ASH: Tint = [0.5, 0.42, 0.5]
     const cues: Cue[] = [
       ...music(sound, ONE, B, (k) => (pen(T_(k), c).y - STAND) / H),
       [T_(WAKE), () => perform('coastroad')],
@@ -195,8 +202,11 @@ export default defineFinale({
 
         // ---------- the sun ----------
         if (bed && t > T_(GONE + 0.6)) spot(7, BED[0], BED[1], base(7, t), p, 0.14); else pen(t, p)
-        disc.value.copy(p); aura.value.subVectors(p, EYE); aura.value.multiplyScalar((FAR * 0.99) / Math.hypot(aura.value.x, aura.value.z)).add(EYE); const r = bed ? lerp(0.5, 1.05, ramp(t, T_(GONE + 1), T_(GONE + 2))) : 0.86; sun.position.copy(p); sun.rotation.set(0, letters[7].yaw, 0); sun.quaternion.setFromRotationMatrix(facing.lookAt(EYE, p, UPDIR)); sun.scale.setScalar(r * 3.6); power.value = ramp(t, 0.2, 1.2)
-        mouth.value = t > T_(GONE + 1) ? 1 : 0; look.value = t > T_(WAKE) && !(t > T_(WAKE + 1.5) && t < T_(WAKE + 1.7)) ? 1 : 0; flare.glow.value = ramp(t, 0.4, 1.4) * (t < T_(GONE + 3) ? smooth(part(p.y, STAND - 4, STAND + 0.5)) : ramp(t, T_(LAST + 1.5), T_(UP)) * 0.3 + 0.1 * awake)
+        disc.value.copy(p); aura.value.subVectors(p, EYE); aura.value.multiplyScalar((FAR * 0.99) / Math.hypot(aura.value.x, aura.value.z)).add(EYE); const r = lerp(lerp(1.9, 1.4, ramp(t, ONE - 0.5, ONE + 0.3)), 1.05, ramp(t, T_(GONE - 0.5), T_(GONE + 0.6))); sun.position.copy(p); sun.rotation.set(0, letters[7].yaw, 0); sun.quaternion.setFromRotationMatrix(facing.lookAt(EYE, p, UPDIR)); sun.scale.setScalar(r * 3.6); power.value = ramp(t, 0.2, 1.2)
+// It looks where it is going, and gets sleepy on the way south. In the end it opens one eye, winks, and is up.
+        const tired = ramp(t, T_(5), T_(GONE)) * (1 - awake), wink = hold(t, T_(WAKE + 1.4), T_(WAKE + 1.55), T_(WAKE + 1.9), T_(WAKE + 2.05)); pen(t + 0.12, c); pen(t - 0.05, b); c.sub(b); gaze.value.lerp(look.set(bed ? 0 : c.dot(letters[7].right), bed ? 0 : c.y).clampLength(0, 1), 0.2)
+        lids.value.set((1 - tired) * (t > T_(GONE) ? ramp(t, T_(WAKE + 0.5), T_(WAKE + 0.8)) : 1), (1 - tired) * (1 - wink)); joy.value = 1 - tired; rays.value = lerp(1, 0.35, tired) + 0.12 * Math.sin(t * 5) + 0.35 * boing(t, T_(WAKE), 14, 3)
+        flare.glow.value = ramp(t, 0.4, 1.4) * (t < T_(GONE + 3) ? smooth(part(p.y, STAND - 4, STAND + 0.5)) : ramp(t, T_(LAST + 1.5), T_(UP)) * 0.3 + 0.1 * awake)
         cap.visible = t > T_(GONE + 2); cap.position.copy(p).add(tmp.set(0, r * 0.62, 0)).addScaledVector(letters[7].right, -r * 0.14); cap.scale.setScalar(r * 0.72); cap.rotation.set(0, letters[7].yaw, 0.2 + 0.05 * Math.sin(t * 2) + 0.25 * boing(t, T_(UP), 12, 3), 'YXZ')
 
         // ---------- the line on the map ----------
