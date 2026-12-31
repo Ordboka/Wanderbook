@@ -322,13 +322,13 @@ export default defineScene(place, {
     const ways = citizens.map((_, i) => curve([[[-2.45, 0, -2.0], [-1.6, 0, -2.25], [-1.93, 0, -1.3], [-2.15, 0, -0.32]][i] as P3, ...((i ? [] : [[-1.85, 0, -1.95]]) as P3[]), ...((i < 3 ? [[-1.6, 0, -1.1]] : []) as P3[]), [-1.6, 0, -0.4 + i * 0.1], [-1.25, 0, 0.4]]))
     const foot = (g: T.Object3D) => (g.position.y = up(19.3 + g.position.x, 11.7 + g.position.z) + 0.02)
     act('fortress', quarter, {
-      seconds: 12, solo: true, // the town burns for most of it
+      seconds: 15.6, solo: true, // the town burns for most of it
       cues: [
         [0.2, () => sound.tune('48:.5 48:.5 48:.5 48:.5 48:.5 48:.5', { voice: 'wood', bpm: 200, vol: 0.18 })],
         ...plots.map((p): [number, () => void] => [p.at, () => { sound.hiss({ from: 700, to: 1700, dur: 0.9, vol: 0.14 }) }]),
         [4.6, () => sound.hiss({ from: 900, to: 500, dur: 3, vol: 0.13 })], [5.6, () => sound.tune('60:.5 58:.5 55:.5 51', { voice: 'brass', bpm: 150 })],
         ...plots.map((_, i): [number, () => void] => [8.6 + i * 0.25, () => sound.note(60 + i * 2, { voice: 'wood', dur: 0.2 })]),
-        [10.4, () => sound.tune('67:1 67:.5 65:.5 64:.5 65:.5 67:2', { voice: 'brass', bpm: 170, vol: 0.09 })], // how the anthem begins
+        [10.2, () => sound.tune('67:1.5 65:.5 64:1 62:1 60:1 62:1 64:1 65:1 67:1.5 69:.5 67:1 65:1 64:2', { voice: 'brass', bpm: 160, vol: 0.09 })], // the first four bars of the anthem, as Nordraak wrote them: https://commons.wikimedia.org/wiki/File:Ja,_vi_elsker.svg
       ],
       play(t) {
         still.visible = t <= 0
