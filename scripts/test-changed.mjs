@@ -33,7 +33,7 @@ const own = (p, ...names) => names.map((n) => `${AT}${p}/${n}`).filter((f) => ex
 const lost = changed.filter((f) => f.startsWith(AT) && !existsSync(f)).map((f) => places.filter((p) => within(AT + p)(f)).sort((a, b) => b.length - a.length)[0])
 // The world and the continents lie next to the countries: `within` says what is on them.
 const inside = (p) => places.filter((c) => up(c) === p || readFileSync(`${AT}${c}/location.ts`, 'utf8').includes(`within: '${p}'`))
-const affected = places.filter((p) => lost.includes(p) || hits(...own(p, 'location.ts', 'scene.ts', 'finale.ts'), ...own(up(p), 'counties.json', 'lines.json'), ...inside(p).flatMap((c) => own(c, 'location.ts', 'landmark.ts'))))
+const affected = places.filter((p) => lost.includes(p) || hits(...own(p, 'location.ts', 'scene.ts', 'finale.ts'), ...files.filter((f) => within(`${AT}${p}/shows`)(f)), ...own(up(p), 'counties.json', 'lines.json'), ...inside(p).flatMap((c) => own(c, 'location.ts', 'landmark.ts'))))
 
 const all = changed.some((f) => /^(package(-lock)?\.json|tsconfig\.json|vite\.config\.ts|tests\/queue\.ts)$/.test(f)) || hits('tests/places/check.ts') || (affected.length && affected.length === places.length)
 // The registry reads these from every place.

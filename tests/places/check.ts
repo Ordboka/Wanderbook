@@ -5,9 +5,13 @@
 import { afterAll, afterEach, describe, expect, it } from 'vitest'
 import * as T from 'three'
 import { around, overview, places, type Place } from '@/core/registry'
+import type { Finale } from '@/engine/party'
 import type { Sound } from '@/engine/sound'
 import { World } from '@/engine/world'
 import { TERM, topic } from '@/ui/story'
+
+/** Shows that a place can still choose between. Nobody sees them yet, but they have to work. */
+const options = import.meta.glob<{ default: Finale; title: string }>('/src/locations/**/shows/*.ts')
 
 /** How many files there are: 1.test.ts, 2.test.ts and so on. */
 const FILES = 8
@@ -175,8 +179,10 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     }
   }, 60_000)
 
-  it('has a show for when it is complete, which plays, tidies up, and can be played again', async () => {
-    const world = await (built ??= build()), finale = await place.finale?.(), party = world.celebrate(finale), before = heights(world)
+  const celebrate = async (finale?: Finale) => {
+    const world = await (built ??= build())
+    world.recast()
+    const party = world.celebrate(finale), before = heights(world)
     for (const round of [1, 2]) {
       party.start()
       expect(party.over).toBe(false)
@@ -202,5 +208,15 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     for (const m of (finale?.text ?? '').matchAll(TERM)) expect(topic(place, m[2]), m[2]).toBeDefined()
     if (finale?.text) expect(finale.text.replace(TERM, '$1').length).toBeLessThanOrEqual(270)
     expect(new T.Box3().setFromObject(world.root).isEmpty()).toBe(false)
+  }
+  it('has a show for when it is complete, which plays, tidies up, and can be played again', async () => celebrate(await place.finale?.()), 60_000)
+
+  const waiting = Object.keys(options).filter((f) => f.startsWith(`/src/locations/${path}/shows/`))
+  if (waiting.length) it.each(waiting)('has another one to choose: %s', async (file) => {
+    const { default: finale, title } = await options[file]()
+    expect(title.trim()).not.toBe('')
+    expect(finale.text, 'the card afterwards').toBeTruthy()
+    expect(finale.source, 'where that is from').toMatch(/^https:\/\//)
+    await celebrate(finale)
   }, 60_000)
 })

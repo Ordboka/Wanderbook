@@ -90,9 +90,11 @@ function welcome(place: Place) {
   if (place === invited || due) void party(place)
 }
 
-/** Only with `npm run dev`: buttons for the shows a place can choose between. */
+/** Only with `npm run dev` and ?shows in the address: buttons for the shows a place can choose between. */
 async function rehearse(place: Place) {
-  const { picker } = await import('./dev/shows'), now = await place.finale?.()
+  const { open, picker } = await import('./dev/shows')
+  if (!open()) return
+  const now = await place.finale?.()
   if (here === place) await picker(place.path, now, (finale) => { stage.world!.recast(); void party(place, finale) })
 }
 
@@ -137,4 +139,4 @@ addEventListener('pointerdown', () => sound.wake(), { capture: true })
 void account.start()
 await travel()
 
-if (import.meta.env.DEV) Object.assign(window, { wanderbook: { stage, progress, go, places, party: (path = here!.path) => party(places.get(path)!) } })
+if (import.meta.env.DEV) Object.assign(window, { wanderbook: { stage, progress, go, places, async party(path = here!.path, show?: string) { const other = show ? await (await import('./dev/shows')).named(path, show) : undefined; stage.world!.recast(); return party(places.get(path)!, other) } } })
