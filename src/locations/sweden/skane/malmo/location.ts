@@ -77,7 +77,7 @@ The square, which people call Möllan, has a market with fruit and vegetables, a
 
 Orders stopped coming. The last ships were built in the 1980s, and the last thing the crane did here, in 1997, was to lift parts of the bridge to Denmark. A yard in Copenhagen had bought it, but went bankrupt before it could be fetched. In 2002 it was taken apart and shipped to Ulsan.
 
-It still works there, painted red. One dollar was a price for show, of course. Taking it down and sailing it round the world cost a good deal more.`,
+There it was painted red and went to work again. One dollar was a price for show, of course. Taking it down and sailing it round the world cost a good deal more.`,
       source: 'https://sv.wikipedia.org/wiki/Kockumskranen',
     },
     mice: {
