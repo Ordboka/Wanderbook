@@ -61,7 +61,7 @@ export default defineScene(place, {
     // The sights and the secrets.
     for (const [lat, lon, r] of [[60.12, 7.6, 0.95], [61.6365, 8.3125, 1], [62.5, 8.9, 0.7], [63.1, 11.4, 0.35], [68.05, 16.35, 0.6], [69.02, 23.9, 1.35], [67.52, 12.1, 1.1], [59.13, 11.3, 0.35]]) { const v = spot(lat, lon); taken.push([v.x, v.z, r]) }
     taken.push([7.75, -20.05, 0.95], [-13, -3.7, 0.6], [-5.4, -0.8, 0.75], [-9.75, 16.3, 0.3], [POLE.x, POLE.z, 0.6], [POLE.x + 0.8, POLE.z, 0.55]) // the flag blows to the east
-    const lamps = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [...Object.values(ways), course.legs].map(distance), stops: voyages.flatMap((v) => v.stops.map((s) => spot(...s.at))), taken, lake: inland.far, farmed: earth.farmed })
+    const lamps = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [...Object.values(ways), course.legs].map(distance), sea: distance(course.legs), stops: voyages.flatMap((v) => v.stops.map((s) => spot(...s.at))), taken, lake: inland.far, farmed: earth.farmed })
     every(() => { lamps.value = 0.7 * night() })
     const ship = carries(kit.live(root), 'coast'), hull = kit.live(ship)
     kit.area(hull, '#22242e', [[-0.5, -0.12], [0.3, -0.12], [0.56, 0], [0.3, 0.12], [-0.5, 0.12]], { h: 0.12, soft: false, y: -0.02 })
@@ -76,7 +76,7 @@ export default defineScene(place, {
     every((t) => {
       sails(t)
       ship.visible &&= busy.every((v) => v.distanceTo(ship.position) > 2.8)
-      gulls.forEach((g, i) => { const a = t * 0.9 + i * 2.1; g.position.set(Math.cos(a) * 0.6, 0.62 + 0.1 * Math.sin(t + i), Math.sin(a) * 0.4); g.rotation.y = -a - Math.PI / 2; g.flap(t * 9 + i) })
+      gulls.forEach((g, i) => { const a = t * 0.9 + i * 2.1; g.position.set(Math.cos(a) * 0.6, 0.85 + 0.1 * Math.sin(t + i), Math.sin(a) * 0.4); g.rotation.y = -a - Math.PI / 2; g.flap(t * 9 + i) })
     })
     const funnel = new T.Vector3()
     const puff = () => { sparks.burst(hull.localToWorld(funnel.set(-0.14, 0.52, 0)), { n: 14, colors: ['#ffffff', '#dfe5ea'], speed: 0.25, up: 1, gravity: -0.4, life: 1.3, size: 0.08 }) }
@@ -139,7 +139,7 @@ export default defineScene(place, {
 
     // ---------- the railways ----------
     // Each train keeps to its own part of the rails that several lines share. The one to Røros starts in Hamar here, as it really does.
-    const lay = layer(kit, root, land.height), railways = Object.fromEntries(voyages.filter((v) => v.kind === 'train').map((v) => [v.id, lay(ways[v.id])]))
+    const wake = distance(course.legs), lay = layer(kit, root, land.height, (x, z) => wake(x, z) > 0.5), railways = Object.fromEntries(voyages.filter((v) => v.kind === 'train').map((v) => [v.id, lay(ways[v.id])]))
     const train = kit.live(root), wagons = (p: T.Object3D, n: number, draw: typeof bergenTrain) => Array.from({ length: n }, (_, i) => { const g = kit.live(p); draw(kit, g, i); return g }), cars = wagons(train, 4, bergenTrain)
     const others = ([['nordland', wagons(root, 4, nordlandTrain), 0.05, 0.95, 0.0154, 0.32], ['dovre', wagons(root, 4, dovreTrain), 0.2, 0.84, 0.017, 0.1], ['roros', wagons(root, 2, multiple('roros', 2)), 0.24, 0.8, 0.0165, 0.6], ['rauma', wagons(root, 2, raumaTrain), 0.24, 0.82, 0.05, 0.3], ['sorland', wagons(root, 4, sorlandTrain), 0.22, 0.95, 0.016, 0.75]] as const)
     const ferry = kit.live(root), [strait] = ways.fjord; fjordLine(kit, ferry)

@@ -161,6 +161,8 @@ interface World {
   county(x: number, z: number): string | undefined
   /** How far it is to every railway and every ship route, up to about 0.3. */
   ways: ((x: number, z: number) => number)[]
+  /** How far it is to the middle of the coastal ship's course. She swings out in the bends. */
+  sea: (x: number, z: number) => number
   /** Where a journey stops: a landmark is put up there while we travel, and needs the room. */
   stops: T.Vector3[]
   /** Landmarks and sights: where, and how much room they need. */
@@ -174,7 +176,7 @@ const WOODS: Record<string, [thick: number, dark: number]> = {
   trondelag: [0.75, 0.92], nordland: [0.5, 0.6], troms: [0.4, 0.08], finnmark: [0.2, 0.05],
 }
 
-export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, stops, taken, lake, farmed }: World) {
+export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, sea, stops, taken, lake, farmed }: World) {
   // All of it stands apart from the ground, so that a celebration that paints or covers the map can put it away.
   const root = kit.live(map); root.name = 'countryside'
   // What stands where a journey puts up its landmarks goes away for as long as we are on board.
@@ -210,7 +212,7 @@ export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, s
     for (let i = 0; i < 260 && found.length < n; i++) {
       const a = i * 2.4 + lat * 9, r = 0.055 * Math.sqrt(i), x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r, hs = [0, 1, 2, 3].map((k) => height(x + Math.cos((k * TAU) / 4) * wide, z + Math.sin((k * TAU) / 4) * wide)), low = Math.min(...hs), high = Math.max(...hs)
       if (wet ? height(x, z) < -0.02 || height(x, z) > 0.09 || low > 0.03 : low < 0.012 || high - low > 0.13) continue
-      if (rail(x, z) < 0.14 + wide || lake(x, z) < 0.14 || !room(x, z, 0.12) || !apart(x, z, gap) || !inland(x, z)) continue
+      if (rail(x, z) < 0.17 + wide || sea(x, z) < 0.24 + wide || lake(x, z) < 0.14 || !room(x, z, 0.12) || !apart(x, z, gap) || !inland(x, z)) continue
       found.push([x, z]); built.push([x, z])
     }
     return found
@@ -256,7 +258,7 @@ export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, s
     const x = -21 + 36 * dice(i, 1), z = -23 + 42 * dice(i, 2), h = height(x, z); if (h < 0.05) continue
     const line = lerp(0.72, 0.3, ramp(-z, -4, 18)), who = county(x, z), [thick, dark] = WOODS[who ?? ''] ?? [0, 0]
     if (h > line || dice(i, 3) > thick * (0.85 + 0.5 * Math.sin(x * 2.3) * Math.sin(z * 1.9)) * (h > line * 0.75 ? 0.5 : 1) || (farmed(x, z, 100) && dice(i, 4) > 0.12)) continue
-    if (rail(x, z) < 0.19 || lake(x, z) < 0.09 || !room(x, z, 0.08) || !apart(x, z, 0.17) || !inland(x, z)) continue
+    if (rail(x, z) < 0.23 || lake(x, z) < 0.09 || !room(x, z, 0.08) || !apart(x, z, 0.17) || !inland(x, z)) continue
     n++
     const size = (0.21 + 0.13 * dice(i, 5)) * (who === 'finnmark' ? 0.75 : 1), p = home(x, z), spruce = dice(i, 6) < dark * (h > line * 0.8 ? 0.6 : 1)
     if (spruce) for (const [r, high, y] of [[0.33, 0.62, 0.02], [0.23, 0.56, 0.44]]) kit.mesh(p, cone, DARK[i % 4], x, h - 0.02 + y * size, z).scale.set(r * size, high * size, r * size)
