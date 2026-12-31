@@ -3,7 +3,7 @@
 import { it, vi } from 'vitest'
 import * as T from 'three'
 import { writeFileSync } from 'node:fs'
-vi.mock('@/engine/bake', () => ({ bake: () => {} }))
+vi.mock('@/engine/bake', async (whole) => ({ ...(await whole<object>()), bake: () => {} }))
 const MODE = process.env.PART ?? 'rest', CELL = 0.05, GROUND = ['area', 'path', 'island', 'hill', 'forest', 'water', 'halo', 'cloud']
 it('hits', async () => {
   const { places } = await import('@/core/registry'), { World } = await import('@/engine/world')
