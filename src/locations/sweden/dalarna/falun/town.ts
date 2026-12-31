@@ -61,7 +61,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
     return { lip, gate, run, z, half }
   })
   // The grandstand by the ski stadium, with its lights and flags.
-  { const [x, z] = ARENA, y = level(ARENA), g = kit.group(root, x - 0.6, y, z - 0.62); g.rotation.y = Math.PI; for (let i = 0; i < 4; i++) kit.box(g, i % 2 ? '#a3adb9' : '#8b95a3', 1.5, 0.075 * (i + 1), 0.1, 0, 0, i * 0.1); for (const [u, v] of [[-0.9, 0.1], [0.87, 0.1]]) { kit.rod(g, '#59626f', [u, 0, v], [u, 1.05, v], 0.015); kit.box(g, '#59626f', 0.22, 0.08, 0.03, u, 1.04, v); for (const k of [-0.07, 0, 0.07]) kit.ball(g, kit.glow('#fff6d8', '#f4f6f8', 2), 0.024, u + k, 1.08, v - 0.02); kit.halo(g, '#fff2cc', 1.3, u, 1.06, v - 0.03, { strength: 0.3 }) } }
+  { const [x, z] = ARENA, y = level(ARENA), g = kit.group(root, x - 0.5, y, z - 0.62); g.rotation.y = Math.PI; for (let i = 0; i < 4; i++) kit.box(g, i % 2 ? '#a3adb9' : '#8b95a3', 1.5, 0.075 * (i + 1), 0.1, 0, 0, i * 0.1); for (const [u, v] of [[-0.9, 0.1], [0.79, 0.1]]) { kit.rod(g, '#59626f', [u, 0, v], [u, 1.05, v], 0.015); kit.box(g, '#59626f', 0.22, 0.08, 0.03, u, 1.04, v); for (const k of [-0.07, 0, 0.07]) kit.ball(g, kit.glow('#fff6d8', '#f4f6f8', 2), 0.024, u + k, 1.08, v - 0.02); kit.halo(g, '#fff2cc', 1.3, u, 1.06, v - 0.03, { strength: 0.3 }) } }
 
   // ---------- rows of houses ----------
   const homes: [number, number, number][] = [], free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && homes.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && inland(x, z) > r + 0.1 && Math.hypot(x, z) < R - 0.7
@@ -71,14 +71,14 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
   const row = (name: string, thick: number, from: number, to: number, kind: Sort = 'villa', sides = [-1, 1], gap = 0) => {
     const w = ways.way(name); for (const k of sides) for (let i = Math.round(from / 0.1); i < Math.min(w.dots.length, to / 0.1); i++) {
       const p = w.dots[i], q = n + 1, W = { red: 0.29, villa: 0.36, town: 0.5, flat: 0.74, work: 0.9 }[kind], D = { red: 0.36, villa: 0.42, town: 0.36, flat: 0.34, work: 0.55 }[kind], o = w.half + D / 2 + ({ town: 0.16, red: name === 'trotz' ? 0.14 : 0.07, villa: 0.2, flat: 0.2, work: 0.2 }[kind]) + gap, x = p.x - p.dz * k * o, z = p.z + p.dx * k * o, r = kind === 'red' ? 0.215 : kind === 'villa' ? 0.31 : W / 2 + 0.04
-      if (p.open || dice(i, k + 5) > thick || !free(x, z, r) || ways.near(x, z).d < D / 2 + 0.05 || ways.near(x, z, (v) => v.rail).d < 0.36) continue
-      const face = Math.atan2(p.x - x, p.z - z), t = stand(x, z, face, W, D); if (t.y - t.lo > 0.26) continue
+      if (p.open || dice(i, k + 5) > thick || !free(x, z, r) || ways.near(x, z).d < D / 2 + 0.05 || ways.near(x, z, (v) => v !== w && v.half > 0.08).d < { red: 0.3, villa: 0.34, town: 0.32, flat: 0.42, work: 0.5 }[kind] || (kind === 'town' && ways.near(x, z).d < 0.32) || ways.near(x, z, (v) => v.rail).d < 0.36) continue
+      const face = Math.atan2(p.x - x, p.z - z), slim = kind === 'red' ? 0.86 : 1, t = stand(x, z, face, W * slim, D * slim); if (t.y - t.lo > 0.26) continue
       homes.push([x, z, r]); n++
       // Three gaps, where people and cars came round the corner through the wall.
       if (GAPS.some(([a, b]) => Math.hypot(x - a, z - b) < 0.16)) continue
       t.base()
       // In the miners' quarters it is one colour, and not by accident.
-      if (kind === 'red') home(kit, root, dice(q, 9) > 0.93 ? 'ochre' : 'falu', x, z, { w: W, d: D, h: 0.16 + 0.05 * (q % 3 === 0 ? 1 : 0), y: t.y, turn: face + (q % 4 === 0 ? Math.PI / 2 : 0), i: q % 2 ? 1 : 3, chimney: true })
+      if (kind === 'red') home(kit, root, dice(q, 9) > 0.93 ? 'ochre' : 'falu', x, z, { w: W * slim, d: D * slim, h: 0.16 + 0.05 * (q % 3 === 0 ? 1 : 0), y: t.y, turn: face + (q % 4 === 0 ? Math.PI / 2 : 0), i: q % 2 ? 1 : 3, chimney: true })
       else if (kind === 'villa') { const c = VILLA[Math.floor(dice(q, 15) * 8)]; if (c === FALU) home(kit, root, 'falu', x, z, { w: W, d: D, h: 0.22 + 0.07 * (q % 2), y: t.y, turn: face, i: q, chimney: q % 2 > 0 }); else kit.house(root, c, x, z, { w: W, d: D, h: 0.22 + 0.09 * (q % 2), y: t.y, turn: face, roof: ROOF[q % 4], chimney: q % 2 > 0, trim: WHITE }) }
       else { const h = kind === 'town' ? 0.38 + 0.24 * dice(q, 14) : kind === 'flat' ? 0.46 + 0.2 * dice(q, 14) : 0.3, c = kind === 'work' ? ['#c3cad8', '#b9604a', '#d6d9e2'][q % 3] : PLASTER[Math.floor(dice(q, 17) * 8)]; kit.block(root, c, W, h, D, x, z, { y: t.y, turn: face, roof: TOPS[q % 4], trim: '#f6ecd6', lit: 0.6 }) }
     }
@@ -92,7 +92,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
   const trees: P2[] = []
   for (let i = 0; i < 6600; i++) {
     const x = (dice(i, 1) * 2 - 1) * R, z = (dice(i, 2) * 2 - 1) * R
-    if (Math.hypot(x, z) > R - 0.35 || inland(x, z) < 0.2 || pitted(x, z) < 1.4 || taken.some(([a, b, c]) => Math.hypot(x - a, z - b) < c + 0.1) || homes.some(([a, b, c]) => Math.hypot(x - a, z - b) < c + 0.12) || ways.near(x, z).d < 0.2 || trees.some(([a, b]) => Math.hypot(x - a, z - b) < 0.29)) continue
+    if (Math.hypot(x, z) > R - 0.35 || inland(x, z) < 0.2 || pitted(x, z) < 1.4 || taken.some(([a, b, c]) => Math.hypot(x - a, z - b) < c + 0.1) || homes.some(([a, b, c]) => Math.hypot(x - a, z - b) < c + 0.12) || ways.near(x, z).d < 0.24 || Math.hypot(x + 6, z - 1.95) < 0.3 || trees.some(([a, b]) => Math.hypot(x - a, z - b) < 0.29)) continue
     const y = ground(x, z), inTown = homes.some(([a, b]) => Math.hypot(x - a, z - b) < 0.9), wood = Math.hypot(x - 9.5, z + 7.6) < 4 || z < -10.5 || x < -11.2, field = Math.sin(x * 1.3 + 1.3 * Math.sin(z * 0.9)) * Math.cos(z * 1.1)
     if (dice(i, 3) > (inTown ? 0.3 : wood ? 0.8 : field > 0.1 ? 0.55 : 0.12)) continue
     trees.push([x, z]); const k = dice(i, 5), h = 0.42 + 0.22 * dice(i, 6)
