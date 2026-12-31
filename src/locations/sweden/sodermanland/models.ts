@@ -131,7 +131,7 @@ export function townHall(kit: Kit, p: T.Object3D) {
 /** The little steam train of Mariefred: a tank engine and three wooden carriages, .34 apart. */
 export function steamTrain(kit: Kit, root: T.Object3D) {
   const engine = kit.live(root); engine.name = 'vehicle steam'; const green = '#2f6a48'
-  kit.box(engine, '#23242a', 0.27, 0.035, 0.11, 0, 0.025, 0); const boiler = kit.disk(engine, green, 0.043, 0.16, 0.13, 0.105, 0, 0.043, 12); boiler.rotation.z = Math.PI / 2; kit.box(engine, green, 0.1, 0.12, 0.11, -0.075, 0.05, 0); kit.box(engine, kit.window, 0.05, 0.04, 0.114, -0.075, 0.115, 0); kit.box(engine, '#23242a', 0.13, 0.014, 0.125, -0.075, 0.17, 0); kit.disk(engine, '#23242a', 0.016, 0.075, 0.1, 0.14, 0, 0.024, 10); kit.ball(engine, '#e0ad3f', 0.024, 0.035, 0.15, 0); kit.box(engine, '#b8322c', 0.014, 0.03, 0.12, 0.14, 0.03, 0)
+  kit.box(engine, '#23242a', 0.27, 0.035, 0.11, 0, 0.025, 0); const boiler = kit.disk(engine, green, 0.043, 0.16, 0.13, 0.105, 0, 0.043, 12); boiler.rotation.z = Math.PI / 2; kit.box(engine, green, 0.1, 0.12, 0.114, -0.075, 0.05, 0); kit.box(engine, kit.window, 0.05, 0.04, 0.12, -0.075, 0.115, 0); kit.box(engine, '#23242a', 0.13, 0.014, 0.125, -0.075, 0.17, 0); kit.disk(engine, '#23242a', 0.016, 0.075, 0.1, 0.14, 0, 0.024, 10); kit.ball(engine, '#e0ad3f', 0.024, 0.035, 0.15, 0); kit.box(engine, '#b8322c', 0.014, 0.03, 0.12, 0.14, 0.03, 0)
   const coaches = ['#8a3a2c', '#7a5230', '#8a3a2c'].map((c) => { const o = kit.live(root); o.name = 'vehicle coach'; kit.box(o, '#23242a', 0.29, 0.025, 0.1, 0, 0.03, 0); kit.box(o, c, 0.28, 0.095, 0.11, 0, 0.05, 0); kit.box(o, '#f1dfae', 0.24, 0.04, 0.114, 0, 0.088, 0); kit.box(o, '#d8d2c4', 0.3, 0.014, 0.125, 0, 0.145, 0); return o })
   return [engine, ...coaches]
 }
