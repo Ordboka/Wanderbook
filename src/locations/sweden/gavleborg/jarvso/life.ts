@@ -23,7 +23,7 @@ function rope(kit: Kit, root: T.Object3D, ground: (x: number, z: number) => numb
 
 export function life({ kit, root, every, ground }: Stage) {
   // ---------- up by chair ----------
-  const lifts = LIFTS.map(({ from, to, on }, q) => { const l = rope(kit, root, ground, from, to, q === 1 ? 0.95 : 0.8, 0.68, q ? 1 : -1); return { l, on, chairs: on ? Array.from({ length: Math.round(l.long * 1.5) }, (_, i) => chair(kit, root, i + q * 13, i < l.long * 0.75 && dice(i, q) > 0.25)) : [] } })
+  const lifts = LIFTS.map(({ from, to, on }, q) => { const l = rope(kit, root, ground, from, to, q === 1 ? 0.95 : 0.8, 0.68, q ? 1 : -1); return { l, on, chairs: on ? Array.from({ length: Math.round(l.long * 1.5) }, (_, i) => chair(kit, root, i + q * 13, dice(i, q) > 0.25)) : [] } })
   // ---------- and down again ----------
   const smooth = (l: P2[], n: number) => journey(new T.CatmullRomCurve3(l.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal').getSpacedPoints(n).map(({ x, z }) => ({ x, y: ground(x, z) + 0.024, z })))
   const runs = [smooth(TRAIL.slice(0, 10), 90), smooth([[-10.9, -4.5], [-10.2, -4.3], [-9.8, -3.8], [-10.1, -3.1], [-9.5, -2.7], [-8.9, -2.35], [-8.3, -2.0], [-7.7, -1.6], [-6.9, -1.4], [-6.0, -1.3]], 90)], riders = [0, 1, 2, 3, 4, 5, 6].map((i) => { const b = biker(kit, root, i + 5); b.scale.setScalar(0.95); return { b, j: runs[i % 2], at: dice(i, 4), v: 0.5 + 0.12 * dice(i, 5) } })
@@ -50,7 +50,7 @@ export function life({ kit, root, every, ground }: Stage) {
   const clouds = [[-10, 8.2, -11, 1.2], [9, 9.2, -13, 1.4], [15, 7.8, -4, 0.9], [-14, 7.4, 6, 0.8]].map(([x, y, z, s]) => ({ g: kit.cloud(root, x, y, z, s, '#ffffff'), x }))
 
   every((t) => {
-    lifts.forEach(({ l, chairs }) => chairs.forEach((g, i) => { const s = (i / chairs.length + (t * 0.26) / (l.long * 2)) % 1, up = s < 0.5; l.put(g, up ? s * 2 : 2 - s * 2, up ? 1 : -1) }))
+    lifts.forEach(({ l, chairs }) => chairs.forEach((g, i) => { const s = (i / chairs.length + (t * 0.26) / (l.long * 2)) % 1, up = s < 0.5; l.put(g, up ? s * 2 : 2 - s * 2, up ? 1 : -1); if (g.userData.riders) g.userData.riders.visible = up }))
     riders.forEach(({ b, j, at, v: sp }, i) => { const L = j.long, s = (at * (L + 3) + t * sp) % (L + 3); b.visible = s > 0.05 && s < L - 0.1; if (b.visible) { j.put(b, s, 0, 0, 0.17); b.rotateX(0.16 * Math.sin(t * 3 + i)) } })
     // The X-tåg stops at the platform. The barriers go down in good time.
     const L = rail.long, P = 46, k = (t + 9) % P, s0 = stop, d = k < 13 ? s0 * ramp(k, 0, 13) ** 0.85 : k < 21 ? s0 : s0 + (L + 2 - s0) * ramp(k, 21, 40) ** 1.1, down = k < 18.5 ? 0 : k < 21 ? ramp(k, 18.5, 20) : 1 - part(d, hits + 1.4, hits + 2.4)
