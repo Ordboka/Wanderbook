@@ -2,7 +2,7 @@ import type * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
-import { dress, journey, run, shuttle, type Line } from '../land'
+import { dress, journey, shuttle } from '../land'
 import { home } from '../shared'
 import { train } from '../vehicles'
 import { bog, farmed, field, frost, ground, isle, vattern } from './ground'
@@ -33,7 +33,7 @@ export default defineScene(place, {
 
     // ---------- the towns, and villages with a stone wall around everything ----------
     const c = land.spot('city'), [jx, jz] = land.at(57.782, 14.15), towns = [[57.655, 14.66, 0.9], [57.2, 14.0, 0.8], [57.68, 15.0, 0.9]].map(([a, b, r]) => [...land.at(a, b), r])
-    for (const [x, z, w, h, d, col] of [[-0.26, -0.02, 0.24, 0.36, 0.2, '#d9a066'], [0.04, 0.0, 0.2, 0.44, 0.2, '#c9705a'], [0.3, 0.12, 0.2, 0.32, 0.26, '#ead9b0'], [-0.1, 0.28, 0.3, 0.28, 0.2, '#e3bd84']] as const) kit.block(root, col, w, h, d, c.x + x, c.z + z, { y: c.y - 0.02, roof: ['#8f4f3c', '#5b5f66'][Math.round(h * 50) % 2] })
+    for (const [x, z, w, h, d, col] of [[-0.26, -0.02, 0.24, 0.36, 0.2, '#d9a066'], [0.04, 0.0, 0.2, 0.44, 0.2, '#c9705a'], [0.3, 0.12, 0.2, 0.32, 0.26, '#ead9b0'], [-0.06, 0.2, 0.3, 0.28, 0.16, '#e3bd84']] as const) kit.block(root, col, w, h, d, c.x + x, c.z + z, { y: c.y - 0.02, roof: ['#8f4f3c', '#5b5f66'][Math.round(h * 50) % 2] })
     const homes = land.homes.filter((h) => !['polkagris', 'chaparral', 'mower', 'match', 'lan'].some((k) => { const s = land.spot(k as 'match'); return Math.hypot(h.x - s.x, h.z - s.z) < s.r + 0.22 || Math.abs(h.x - s.x) < 1.1 && h.z > s.z && h.z < s.z + s.r + 0.9 }))
     /** Rime on the side of the roof that the sun has not found yet. */
     const rime = (g: T.Object3D, w: number, d: number, h: number, pitch: number) => { if (dice(g.position.x, g.position.z) > 0.5) return; const a = w / 2, up = w * pitch, r = kit.box(g, '#ccd5da', Math.hypot(up, a) + 0.08, 0.05, d + 0.12, -a / 2 - 0.03, h + up / 2 - 0.002, 0); r.rotation.z = Math.atan2(up, a) }
@@ -66,10 +66,8 @@ export default defineScene(place, {
     // ---------- trains and cars, and the ferry to the island ----------
     const express = train(kit, root, 'sj', 4), krosa = [0, 1, 2].map(() => train(kit, root, 'krosa', 2)), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#b9bec4'].map((q) => { const g = kit.car(root, q); g.scale.setScalar(0.42); return g }), boat = ferry(kit, root), clouds = [[-11, 6.6, -9, 1.2], [9, 6.8, -13, 1.1], [15, 6.2, 4, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff2ee'))
     faint(boat); const [ax, az] = land.at(58.022, 14.45), [bx, bz] = land.at(58.03, 14.375), sea = vattern()
-    /** Every carriage keeps its place in the train, also at the end of the line. */
-    const ride = (o: T.Object3D[], line: Line, t: number, speed: number, [a, b]: [number, number] = [0, line.way.long]) => { const long = 0.48 * (o.length - 1), from = a + long + 0.3, to = b - 0.3, d = to - from, k = (t * speed) % (2 * d + 4), back = k > d + 2; run(o, line, back ? to - long - Math.min(d, k - d - 2) : from + Math.min(d, k), back) }
     every((t) => {
-      ride(express, lines.stambanan, t + 6, 0.8); ride(krosa[0], lines.jonkopingsbanan, t + 4, 0.55, [0, lines.jonkopingsbanan.way.long - 0.5]); ride(krosa[1], lines.hnj, t + 12, 0.5, [0.7, lines.hnj.way.long]); ride(krosa[2], lines.eksjobanan, t + 2, 0.5, [0.6, lines.eksjobanan.way.long])
+      shuttle(express, lines.stambanan, t + 6, 0.8); shuttle(krosa[0], lines.jonkopingsbanan, t + 4, 0.55, [0.3, lines.jonkopingsbanan.way.long - 0.5]); shuttle(krosa[1], lines.hnj, t + 12, 0.5, [0.7, lines.hnj.way.long - 0.3]); shuttle(krosa[2], lines.eksjobanan, t + 2, 0.5, [0.6, lines.eksjobanan.way.long - 0.3])
       ;[lines.e4, lines.r40, lines.r40east, lines.r27, lines.r31].forEach((l, i) => { shuttle([cars[i]], l, t + i * 9, 0.55, undefined, 0.48, 0.03) }); shuttle([cars[5]], lines.e4, t + lines.e4.way.long, 0.5, undefined, 0.48, 0.03); shuttle([cars[6]], lines.e4, t + 40, 0.52, undefined, 0.48, 0.03)
       { const k = (t * 0.05) % 2.4, q = k < 1 ? k : k < 1.2 ? 1 : k < 2.2 ? 2.2 - k : 0; boat.position.set(lerp(ax, bx, q), sea - 0.03, lerp(az, bz, q)); boat.rotation.y = Math.atan2(-(bz - az), bx - ax) }
       fog.forEach(({ q, x, i }) => { q.position.x = x + 0.14 * Math.sin(t * 0.11 + i * 1.7); q.scale.y = 1 + 0.25 * Math.sin(t * 0.17 + i) }); stoves.forEach((f) => f(t)); clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })

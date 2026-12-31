@@ -5,7 +5,7 @@ import { TAU, dice, lerp } from '@/engine/ease'
 import { clock } from '@/engine/kit'
 import { aurora } from '@/locations/norway/finnmark/shared'
 import { dog } from '@/locations/norway/troms/tromso/polar-harbour/parts'
-import { dress, journey, run, shuttle, type Line } from '../land'
+import { dress, journey, shuttle } from '../land'
 import { train } from '../vehicles'
 import { GREY, ground, midwinter, mire } from './ground'
 import place from './location'
@@ -63,16 +63,14 @@ export default defineScene(place, {
       for (const x of [-0.14, 0.14]) kit.box(g, '#23222a', 0.1, 0.045, 0.12, x, 0.008, 0); return g
     })
     const cars = ['#e0483c', '#ffd23f', '#3f8fe0', '#f6f2ec', '#38b28a', '#ff8a3c', '#a95fd0', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
-    /** There and back, with the whole train on the line. */
-    const ply = (cars: Parameters<typeof run>[0], line: Line, t: number, speed: number, a: number, b: number, gap = 0.48) => { const tail = (cars.length - 1) * gap, long = b - a - tail, k = (t * speed) % (2 * long + 6), back = k > long + 3; run(cars, line, back ? b - tail - Math.min(long, k - long - 3) : a + tail + Math.min(long, k), back, gap, 0) }
     const main = lines.stambanan
     const team = Array.from({ length: 6 }, (_, i) => { const d = dog(kit, root, ['#6d6a72', '#9a7a5c', '#4a4654'][i % 3]); d.g.scale.setScalar(0.42); return d }), sled = kit.live(root), musher = warm(kit, sled, '#e8402f', '#ffd23f', '#2f3f8f'); musher.scale.setScalar(0.45); musher.position.set(-0.12, 0.04, 0); musher.rotation.y = Math.PI / 2; kit.box(sled, '#b9743f', 0.3, 0.02, 0.1, 0.02, 0.03, 0); kit.box(sled, '#3f7fd0', 0.16, 0.05, 0.09, 0.06, 0.05, 0); kit.rod(sled, '#7a4a2f', [-0.1, 0.04, 0], [-0.1, 0.17, 0], 0.01)
     const onTrail = (o: { position: { set(x: number, y: number, z: number): unknown }; rotation: { y: number } }, a: number, off = 0, up = 0) => { const x = trail[0] + Math.cos(a) * (R * 1.3 + off), z = trail[1] + Math.sin(a) * (R * 0.8 + off); o.position.set(x, floor(x, z) + up, z); o.rotation.y = Math.atan2(-Math.cos(a) * 0.8, -Math.sin(a) * 1.3) }
     const clouds = [[-9, 7.4, -12, 1.2], [9, 6.8, -14, 1.1], [15, 6.4, 3, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#ffd0d2'))
     every((t) => {
-      ply(timber, main, t, 0.45, 0.4, main.way.long - 0.4, 0.46); ply(coast, lines.botnia, t + 8, 0.6, 0.4, lines.botnia.way.long - 0.3); ply(inland, lines.lyckselebanan, t + 4, 0.5, 0.4, lines.lyckselebanan.way.long - 0.3)
+      shuttle(timber, main, t, 0.45, undefined, 0.46); shuttle(coast, lines.botnia, t + 8, 0.6); shuttle(inland, lines.lyckselebanan, t + 4, 0.5)
       roads.slice(0, 4).forEach((l, i) => { shuttle([cars[i * 2]], l, t + i * 9, 0.55, undefined, 0.48, 0.03); shuttle([cars[i * 2 + 1]], l, t + i * 9 + l.way.long, 0.5, undefined, 0.48, 0.03) })
-      const a = t * 0.33; onTrail(sled, a); team.forEach((d, i) => { onTrail(d.g, a + 0.27 + Math.floor(i / 2) * 0.16, i % 2 ? 0.05 : -0.05); d.run(t * 13 + i) })
+      const a = t * 0.33; onTrail(sled, a); team.forEach((d, i) => { onTrail(d.g, a + 0.32 + Math.floor(i / 2) * 0.2, i % 2 ? 0.08 : -0.08); d.run(t * 13 + i) })
       clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
     })
     aurora(kit, root, every, () => clock.night.value, [-3, 6.2, -6, 27, 4.8, 0], [4, 8.2, -12, 28, 5.6, 2])
