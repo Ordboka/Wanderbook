@@ -1,9 +1,8 @@
 // What the big things on the map do when somebody reads about them.
 import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
-import type { Paint } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
-import { FALU, WHITE, doll, face, home, limb, show } from '../shared'
+import { FALU, WHITE, doll, face, limb, show } from '../shared'
 import { COURSE, ground } from './ground'
 import { dalaHorse, parish } from './models'
 
@@ -13,44 +12,6 @@ export const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
 
 export function sights({ kit, root, sound, sparks, act }: Stage) {
   const land = ground(), { spot, floor } = land
-  /** A mesh that both sides of a wall need. */
-  const bowl = (g: T.Object3D, outline: [number, number][], paint: Paint) => { const m = kit.lathe(g, paint, outline, 0, 0, 0, 30); return m }
-
-  // ---------- the Great Pit ----------
-  {
-    const s = spot('mine'), g = kit.live(root, s.x, s.y, s.z), H = 0.5
-    // Outside a green slope, inside terraces in all the colours of the ore.
-    bowl(g, [[1.28, -0.05], [1.12, 0.2], [0.98, 0.42], [0.9, H]], '#8f9a5c'); bowl(g, [[0.9, H], [0.8, H - 0.02]], '#a9806a')
-    for (const [r0, y0, r1, y1, c] of [[0.8, 0.48, 0.74, 0.38, '#b5674a'], [0.74, 0.38, 0.66, 0.37, '#c98a5e'], [0.66, 0.37, 0.58, 0.25, '#9c4f3c'], [0.58, 0.25, 0.5, 0.24, '#c29a68'], [0.5, 0.24, 0.4, 0.1, '#7e4238'], [0.4, 0.1, 0.02, 0.06, '#5b4a44']] as const) { const m = kit.lathe(g, c, [[r1, y1], [r0, y0]], 0, 0, 0, 26); m.name = 'terrace' }
-    kit.disk(g, '#5b4a44', 0.42, 0.03, 0, 0.05, 0)
-    // The hoist over the shaft and the wheelhouse, red of course.
-    const house = (x: number, z: number, w: number, d: number, h: number, turn = 0) => { const y = H - 0.03; kit.box(g, '#8d857a', w * 1.05, 0.5, d * 1.05, x, y - 0.49, z).rotation.y = turn; return home(kit, g, 'falu', x, z, { w, d, h, y, turn }) }
-    house(-0.72, -0.62, 0.3, 0.42, 0.24, 0.8); house(0.86, -0.3, 0.24, 0.34, 0.2, -1.2)
-    const tower = kit.group(g, 0.45, H - 0.02, -0.84); kit.box(tower, '#8d857a', 0.32, 0.12, 0.32, 0, -0.1, 0); kit.cut(tower, FALU, [[-0.15, 0], [0.15, 0], [0.09, 0.62], [-0.09, 0.62]], 0.24); kit.box(tower, WHITE, 0.03, 0.6, 0.25, 0, 0, 0); const cap = kit.cone(tower, '#4d4a50', 0.18, 0.16, 0, 0.6, 0, 4); cap.rotation.y = Math.PI / 4
-    const wheel = kit.live(tower, 0, 0.46, 0.15); kit.ring(wheel, '#3e4350', 0.11, 0.014); for (const a of [0, 1.05, 2.1]) kit.rod(wheel, '#3e4350', [Math.cos(a) * -0.11, Math.sin(a) * -0.11, 0], [Math.cos(a) * 0.11, Math.sin(a) * 0.11, 0], 0.008)
-    const cast = kit.live(g), plug = kit.live(cast), rubble = Array.from({ length: 16 }, (_, i) => { const q = kit.live(cast); kit.ball(q, ['#8d6a58', '#a5725a', '#7a5b4e'][i % 3], 0.1 + 0.07 * dice(i, 3), 0, 0, 0, 0.09 + 0.05 * dice(i, 4)); return { q, a: dice(i, 1) * TAU, r: 0.12 + 0.5 * dice(i, 2), late: 0.5 * dice(i, 5) } })
-    // How it looked before: a hill full of holes, with ladders and windlasses on it.
-    kit.lathe(plug, '#93856a', [[0.86, 0], [0.82, 0.04], [0.55, 0.12], [0.2, 0.15], [0, 0.15]], 0, 0, 0, 22); kit.disk(plug, '#7d6b58', 0.82, 0.3, 0, -0.29, 0, 0.85, 22)
-    for (const [x, z] of [[-0.4, 0.18], [0.12, 0.38], [0.36, -0.08], [-0.1, -0.3]]) { kit.disk(plug, '#2a2124', 0.085, 0.012, x, 0.135 - 0.05 * Math.hypot(x, z), z, 0.085, 12); for (const k of [-0.09, 0.09]) kit.rod(plug, '#6b4a35', [x + k, 0.08, z], [x + k, 0.27, z], 0.012); kit.rod(plug, '#6b4a35', [x - 0.11, 0.25, z], [x + 0.11, 0.25, z], 0.02) }
-    const men = [0, 1, 2, 3].map((i) => { const d = doll(kit, cast, ['#5b4a3c', '#6f5a45', '#4a4650', '#73523c'][i], { hat: '#3a3230', trousers: '#3f3a38', hair: ['#6d4630', '#c9a25a', '#8a5a34', '#4a3526'][i] }); return { d, arm: limb(kit, d, '#5b4a3c', 1) } }), home4 = [[-0.55, 1.0], [-0.2, 1.12], [0.18, 1.12], [0.52, 1.02]], from = [[-0.4, 0.18], [0.12, 0.38], [0.12, 0.38], [0.36, -0.08]]
-    const slope = (x: number, z: number, k: number) => { const r = Math.hypot(x, z); return r < 0.86 ? H + 0.02 + 0.12 * (1 - r) * k : lerp(H, 0.05, part(r, 0.92, 1.2)) }
-    act('mine', g, {
-      seconds: 13,
-      cues: [[0.3, () => sound.hiss({ from: 200, to: 500, dur: 0.8, vol: 0.12 })], [1.6, () => sound.tune('62:.5 66:.5 69:.5 74 r:.5 73:.5 69:.5 66:1', { bpm: 200, voice: 'wood', vol: 0.12 })], ...[5.2, 5.9, 6.4].map((q): Cue => [q, () => { sound.note(26, { voice: 'organ', dur: 0.7, vol: 0.2 }); sparks.burst(V(s.x, s.y + 0.65, s.z), { n: 10, colors: ['#a5907c', '#8d7a6a'], up: 0.7, speed: 0.8 }) }]), [6.9, () => { sound.hiss({ from: 700, to: 60, dur: 2.2, vol: 0.4 }); sound.note(21, { voice: 'organ', dur: 1.8, vol: 0.28 }); sparks.burst(V(s.x, s.y + 0.5, s.z), { n: 90, colors: ['#c0ab96', '#a5907c', '#d8c8b4', '#8d7a6a'], up: 2, speed: 1.6 }) }], [7.5, () => sparks.burst(V(s.x, s.y + 0.4, s.z), { n: 60, colors: ['#c0ab96', '#d8c8b4'], up: 1.4, speed: 1.4 })], [10, () => sound.tune('62 66 69 74:2', { bpm: 260, voice: 'wood', vol: 0.14 })]],
-      play(t) {
-        // Back to 1687: the hill is whole, the men climb out because it is Midsummer, and then the hill goes without them.
-        cast.visible = t > 0; const whole = ramp(t, 0.2, 1.1), fall = part(t, 6.8, 7.5) ** 2, shake = hold(t, 5.1, 5.3, 6.7, 6.9)
-        plug.visible = t < 7.5; plug.position.set(0.012 * Math.sin(t * 61) * shake, lerp(H - 0.42, H - 0.02, whole) - 0.5 * fall, 0.012 * Math.sin(t * 53) * shake); plug.rotation.z = 0.12 * fall; plug.scale.setScalar(1 - 0.25 * fall)
-        rubble.forEach(({ q, a, r, late }) => { const k = part(t, 6.8 + late * 0.6, 7.5 + late); show(q, hold(t, 6.8, 6.85, 11.8, 12.6)); q.position.set(Math.cos(a) * r, Math.max(0.1 + 0.25 * r * r, H + 0.12 + 0.25 * k - 0.95 * k * k), Math.sin(a) * r); q.rotation.set(t * 3 * (1 - k), a, k * 4) })
-        men.forEach(({ d, arm }, i) => {
-          const k = ramp(t, 1.5 + i * 0.45, 3.6 + i * 0.4), x = lerp(from[i][0], home4[i][0], k), z = lerp(from[i][1], home4[i][1], k), jump = 0.07 * hop(t, 6.95, 7.25) + 0.07 * Math.abs(Math.sin((t - 10) * 7 + i)) * hold(t, 9.9, 10.1, 11.6, 11.8)
-          show(d, hold(t, 1.2 + i * 0.45, 1.6 + i * 0.45, 12, 12.6), 0.62); d.position.set(x, slope(x, z, whole) - 0.12 * (1 - ramp(t, 1.2 + i * 0.45, 1.8 + i * 0.45)) + jump + 0.02 * Math.abs(Math.sin(t * 9 + i)) * (k > 0 && k < 1 ? 1 : 0), z)
-          face(d, 0.3 - i * 0.2, t > 6.9 && t < 9.9 ? -1 : 1); arm.rotation.x = -2.9 * hold(t, 9.9, 10.2, 11.6, 12) - 1.2 * hold(t, 7, 7.2, 9.4, 9.8)
-        })
-      },
-      idle(t) { wheel.rotation.z = t * 0.6 }, focus: 0.16, look: [0, 0.4, 0.15], walk: [[0, 0, 44]], photo: 7.15,
-    })
-  }
 
   // ---------- the biggest Dala horse ----------
   {

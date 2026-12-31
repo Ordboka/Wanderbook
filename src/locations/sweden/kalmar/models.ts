@@ -47,7 +47,7 @@ export function pumpkin(kit: Kit, p: T.Object3D, x: number, y: number, z: number
 }
 /** A dry stone wall through [x, z] points, one stone after the other. */
 export function wall(kit: Kit, p: T.Object3D, pts: [number, number][], y: (x: number, z: number) => number, h = 0.045) {
-  for (let n = 1; n < pts.length; n++) { const [ax, az] = pts[n - 1], [bx, bz] = pts[n], long = Math.hypot(bx - ax, bz - az), k = Math.max(1, Math.round(long / 0.085)); for (let i = 0; i < k; i++) { const f = (i + 0.5) / k, x = ax + (bx - ax) * f, z = az + (bz - az) * f, b = kit.box(p, LIMESTONE[Math.floor(dice(i, n) * 4)], 0.095, h * (0.85 + 0.4 * dice(i, n + 3)), 0.05, x, y(x, z) - 0.01, z); b.rotation.y = Math.atan2(-(bz - az), bx - ax) + 0.2 * (dice(i, n + 7) - 0.5) } }
+  for (let n = 1; n < pts.length; n++) { const [ax, az] = pts[n - 1], [bx, bz] = pts[n], long = Math.hypot(bx - ax, bz - az), k = Math.max(1, Math.round(long / 0.085)); for (let i = 0; i < k; i++) { const f = (i + 0.5) / k, x = ax + (bx - ax) * f, z = az + (bz - az) * f, b = kit.box(p, LIMESTONE[Math.floor(dice(i, n) * 4)], 0.095, h * (0.85 + 0.4 * dice(i, n + 3)), 0.05, x, y(x, z) - 0.01 + 0.004 * (i % 2), z); b.rotation.y = Math.atan2(-(bz - az), bx - ax) + 0.2 * (dice(i, n + 7) - 0.5) } }
 }
 /** A white church with a tower and a little lantern on top, looking along +x. */
 export function church(kit: Kit, p: T.Object3D, x: number, z: number, y: number, size = 1) {
