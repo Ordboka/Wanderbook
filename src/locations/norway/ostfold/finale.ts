@@ -24,7 +24,7 @@ export default defineFinale({
   text: 'In 1860 anyone was at last allowed to run a sawmill, and steam saws sprang up all along the end of the Glomma. Fredrikstad is still called Plankebyen, “the plank town”. The leftovers, we like to think, became cabins.',
   source: 'https://no.wikipedia.org/wiki/Fredrikstad',
 
-  // A log jam comes loose, the saw at Sarpsfossen sings, and seven carpenters on flying planks nail a name together, to a reel. One stroke is missing: the log driver brings it himself. Afterwards every letter becomes a cabin by the sea.
+  // A log jam comes loose, the saw at Sarpsfossen sings, and seven carpenters on flying planks nail a name together, a letter each and all at the same time, to a reel. One stroke is missing: the log driver brings it himself. Afterwards every letter becomes a cabin by the sea.
   show({ kit, root, sound, sparks, sky, facing, reach, perform }) {
     const FREE = 1.95, CUT = 2.9, FLY = 1, FIRST = CUT + FLY, V = (x: number, y: number, z: number) => new T.Vector3(x, y, z), name = spell('ØSTFOLD', { sky, facing, reach }, TIMBER), sheet = kit.live(root), SAW = V(3.5, 0.32, -6.62)
 
@@ -57,15 +57,15 @@ export default defineFinale({
       }
       return Array.from({ length: n }, (_, i) => plank(at[i], at[i + 1], cut(i), cut(i + 1), m * 7.3 + i * 1.7, s.letter))
     })
-    const N = planks.length, BUILT = FIRST + N * STEP, SLIP = BUILT + 1.2, DOWN = SLIP + 0.62, HIT = DOWN + 1.05, FALL = HIT + 2.45, HOME = FALL + 1.75, END = HOME + 3.65
-    const land = (i: number) => FIRST + i * STEP, turnOf = Array.from({ length: 7 }, (_, l) => { const mine = planks.flatMap((q, i) => (q.letter === l ? [i] : [])); return { from: mine[0], to: mine[mine.length - 1] } }), left = [0, 1, 2, 3, 4, 5, 6].map((l) => Math.min(...planks.filter((q) => q.letter === l).map((q) => q.home.x)))
+    const TAPS = 24, BUILD = TAPS * STEP, BUILT = FIRST + BUILD + STEP, SLIP = BUILT + 1.2, DOWN = SLIP + 0.62, HIT = DOWN + 1.05, FALL = HIT + 2.45, HOME = FALL + 1.75, END = HOME + 3.65
+    const turnOf = Array.from({ length: 7 }, (_, l) => { const mine = planks.flatMap((q, i) => (q.letter === l ? [i] : [])); return { from: mine[0], to: mine[mine.length - 1] } }), land = (i: number) => { const { from, to } = turnOf[planks[i].letter]; return FIRST + STEP * Math.round((TAPS * (i - from + 0.5)) / (to - from + 1)) }, left = [0, 1, 2, 3, 4, 5, 6].map((l) => Math.min(...planks.filter((q) => q.letter === l).map((q) => q.home.x)))
     /** Where there is room to stand on top of each letter. */
     const TOP = [0, 0.31, 0.34, 0.3, 0.41, 0.0, 0.24].map((x, l) => ([0, 1, 4].includes(l) ? planks.filter((q) => q.letter === l).reduce((v, q, _, all) => v + q.home.x / all.length, 0) : left[l] + (l === 2 ? 0 : x)))
 
     // ---------- logs, a saw and a log driver ----------
     const RIVER = new T.CatmullRomCurve3([V(8.6, 1.56, -24.6), V(7.8, 1.56, -21), V(6.6, 1.56, -17), V(6.4, 1.56, -13.5), V(5.65, 1.56, -10.6), V(5.75, 1.54, -8.6)]), UP = RIVER.getLength()
     const trunk = (p: T.Object3D, long: number, r = 0.085) => { const g = kit.live(p); kit.rod(g, '#8d5f3b', [-long / 2, 0, 0], [long / 2, 0, 0], r); for (const s of [-1, 1]) { kit.rod(g, '#ecca92', [s * (long / 2 - 0.01), 0, 0], [s * (long / 2 + 0.012), 0, 0], r * 0.88); kit.rod(g, '#c08d55', [s * (long / 2), 0, 0], [s * (long / 2 + 0.016), 0, 0], r * 0.4) } for (let i = 0; i < 7; i++) { const a = i * 2.4; kit.rod(g, i % 2 ? '#74492c' : '#a37248', [-long * 0.42 + i * long * 0.11, Math.sin(a) * r * 0.93, Math.cos(a) * r * 0.93], [-long * 0.42 + i * long * 0.11 + long * 0.16, Math.sin(a) * r * 0.93, Math.cos(a) * r * 0.93], r * 0.14) } return g }
-    const LOGS = Math.ceil((N * STEP) / 0.6), logs = Array.from({ length: LOGS }, (_, i) => trunk(root, 1.35 + 0.2 * dice(i, 2), 0.1))
+    const LOGS = Math.ceil((BUILD + FLY) / 0.6), logs = Array.from({ length: LOGS }, (_, i) => trunk(root, 1.35 + 0.2 * dice(i, 2), 0.1))
     const saw = kit.live(root, SAW.x, 0, SAW.z), blade = kit.live(saw, 0, 1.12, 0)
     saw.rotation.y = 0.18
     { const teeth = 26, s = new T.Shape(); for (let i = 0; i < teeth; i++) { const a = (i / teeth) * Math.PI * 2, b = ((i + 0.72) / teeth) * Math.PI * 2; i ? s.lineTo(Math.cos(a) * 0.98, Math.sin(a) * 0.98) : s.moveTo(0.98, 0); s.lineTo(Math.cos(b) * 1.12, Math.sin(b) * 1.12) } s.closePath(); kit.mesh(blade, new T.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: false }).translate(0, 0, -0.02), '#e4ebee'); kit.ring(blade, '#b3bec4', 0.72, 0.03); for (let i = 0; i < 5; i++) { const a = i * 1.257; kit.box(blade, '#93a0a8', 0.09, 0.26, 0.07, Math.cos(a) * 0.45, Math.sin(a) * 0.45 - 0.13, 0) } const hub = kit.disk(blade, '#c8372d', 0.2, 0.12, 0, 0, -0.06); hub.rotation.x = Math.PI / 2; hub.position.z = -0.06 }
@@ -96,7 +96,7 @@ export default defineFinale({
     // The rod is stuck in the log he sits on, and leans out over the water.
     const BITE = HOME + 1.75, rod = kit.live(last, -0.1, 0.05, 0.06), line = kit.live(rod, -0.5, 0.42, 0.4), caught = kit.live(line, 0, -0.5, 0); kit.rod(rod, '#b98352', [0, 0, 0], [-0.5, 0.42, 0.4], 0.012); kit.rod(line, '#fffdf6', [0, 0, 0], [0, -0.5, 0], 0.005); kit.box(caught, '#f0c98c', 0.24, 0.035, 0.08, 0, -0.03, 0); for (const x of [-0.09, 0.09]) kit.ball(caught, '#4a4446', 0.01, x, 0.006, 0)
 
-    const m4 = new T.Matrix4(), out = V(0, 0, 0), q0 = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), flat = new T.Quaternion(), Z = V(0, 0, 1), a = V(0, 0, 0), b = V(0, 0, 0), tilt = V(0, 0, 0), work: [number, number, number] = [0, 0, 0], rider: [number, number, number] = [0, 0, 0], spot = V(0, 0, 0)
+    const m4 = new T.Matrix4(), out = V(0, 0, 0), q0 = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), flat = new T.Quaternion(), Z = V(0, 0, 1), a = V(0, 0, 0), b = V(0, 0, 0), tilt = V(0, 0, 0), rider: [number, number, number] = [0, 0, 0], spot = V(0, 0, 0)
     /** Something that points along +x, turned to where it is going. */
     const aim = (q: T.Quaternion, way: T.Vector3) => { const x = way.clone().normalize(), z = x.clone().cross(tilt.set(0, 1, 0)).normalize(); return q.setFromRotationMatrix(m4.makeBasis(x, z.clone().cross(x), z)) }
     /** A log on its way: `s` is seconds until it meets the saw, below zero. */
@@ -119,8 +119,8 @@ export default defineFinale({
         [FREE, () => { sound.glide(90, 40, { dur: 0.7, type: 'sawtooth', vol: 0.07 }); sound.hiss({ from: 300, to: 1500, dur: 1.6, vol: 0.2 }) }],
         [FREE + 0.3, () => sound.glide(140, 620, { dur: 0.8, type: 'triangle', vol: 0.09 })], ...jam.map(({ go }, i): Cue => [go + 0.55, () => { sound.note(33 + (i % 4) * 3, { voice: 'wood', dur: 0.25, vol: 0.17 }); spray([5.2 + 0.7 * dice(i, 7), 0.25, -7], 9, 1.3) }]),
         ...logs.flatMap((_, i): Cue[] => [[CUT + i * 0.6 - 0.46, () => { sound.note(38 + (i % 3) * 2, { voice: 'wood', dur: 0.2, vol: 0.12 }); spray([5.4, 0.25, -7.2], 14) }], [CUT + i * 0.6, () => { sound.glide(620 + (i % 4) * 80, 930 + (i % 4) * 120, { dur: 0.42, vol: 0.035, type: 'triangle' }); sound.hiss({ from: 3800, to: 5200, dur: 0.3, vol: 0.035 }); dust(SAW.clone().setY(0.5), 20) }]]),
-        ...planks.map((_, i): Cue => [FIRST + i * STEP, () => { sound.note(i === N - 1 ? 79 : REEL[i % REEL.length], { voice: 'wood', dur: 0.16, vol: 0.19 }); sound.hiss({ from: 3000, to: 1200, dur: 0.03, vol: 0.05 }); if (i % 2 === 0) dust(home(i), 4, 1.7) }]),
-        ...Array.from({ length: Math.ceil(N / 4) }, (_, i): Cue => [FIRST + i * 4 * STEP, () => { const k = [43, 50, 43, 50, 43, 50, 50, 43, 48, 55, 43, 50, 43, 50, 43, 50][i % 16]; sound.note(k, { voice: 'wood', dur: 0.3, vol: 0.2 }); if (i % 2) chord([k + 12, k + 16, k + 19], 'brass', 0.09, 0.022) }]),
+        ...Array.from({ length: TAPS + 1 }, (_, i): Cue => [FIRST + i * STEP, () => { sound.note(i === TAPS ? 79 : REEL[i], { voice: 'wood', dur: 0.16, vol: 0.19 }); sound.hiss({ from: 3000, to: 1200, dur: 0.03, vol: 0.05 }) }]), ...planks.map((_, i): Cue => [land(i), () => dust(home(i), 3, 1.7)]),
+        ...Array.from({ length: TAPS / 4 }, (_, i): Cue => [FIRST + i * 4 * STEP, () => { const k = [43, 50, 43, 50, 43, 50, 50, 43, 48, 55, 43, 50, 43, 50, 43, 50][i % 16]; sound.note(k, { voice: 'wood', dur: 0.3, vol: 0.2 }); if (i % 2) chord([k + 12, k + 16, k + 19], 'brass', 0.09, 0.022) }]),
         // Something is missing. Somebody is slipping.
         [BUILT + 0.12, () => sound.tune('74:.5 73:1.3 r:.3 67:.5 66:1', { voice: 'wood', bpm: 230, vol: 0.12 })], [SLIP, () => sound.glide(420, 1250, { dur: 0.6, vol: 0.07, type: 'triangle' })], [DOWN, () => { sound.hiss({ from: 1500, to: 300, dur: 0.5, vol: 0.2 }); spray([5.4, 0.25, -7.2], 46, 1.4); sound.glide(260, 1500, { dur: 0.9, vol: 0.07, type: 'triangle' }) }],
         [HIT, () => { for (const k of [31, 43, 38]) sound.note(k, { voice: 'wood', dur: 0.6, vol: 0.32 }); sound.hiss({ from: 900, to: 120, dur: 0.5, vol: 0.25 }); dust(sheet.localToWorld(V(-name.wide / 2 + SLASH.x, 0, 0.1)), 70, 5); perform('steamer', 'ferry', 'vanilla', 'radar', 'raincoat', 'treaty', 'traveller', 'reactor', 'block', 'canal', 'oldtown', 'falls', 'carvings') }], // not the whale, the corals or the thunder: the cabins want peace,
@@ -137,7 +137,7 @@ export default defineFinale({
       ],
       shots: [
         { at: 0, turn: 20, pitch: 17, near: 0.062, target: [5.85, 1.6, -9.1] }, { at: FREE - 0.1, turn: 12, pitch: 17, near: 0.07, target: [5.8, 1.45, -8.9] }, { at: FREE + 0.55, turn: 4, pitch: 14, near: 0.105, target: [5, 1, -7.9] }, { at: CUT + 0.35, turn: -6, pitch: 9, near: 0.09, target: [3.9, 1.15, -6.7] },
-        { at: FIRST + 0.5, turn: 0, pitch: 5, near: 0.42, target: work }, { at: BUILT - 0.5, turn: 0, pitch: 5, near: 0.42, target: work }, { at: BUILT + 0.2, turn: 0, pitch: 8, near: 0.95 }, { at: BUILT + 0.45, turn: 1, pitch: 8, near: 0.95 },
+        { at: FIRST - 0.1, turn: 0, pitch: 7, near: 0.92 }, { at: BUILT + 0.2, turn: 0, pitch: 8, near: 0.95 }, { at: BUILT + 0.45, turn: 1, pitch: 8, near: 0.95 },
         { at: SLIP - 0.15, turn: 8, pitch: 15, near: 0.085, target: rider }, { at: SLIP + 0.45, turn: 8, pitch: 14, near: 0.1, target: rider }, { at: DOWN + 0.3, turn: 4, pitch: 9, near: 0.3, target: rider }, { at: HIT - 0.05, turn: 0, pitch: 7, near: 0.55, target: rider }, { at: HIT + 0.65, turn: 0, pitch: 8, near: 1 }, { at: FALL + 0.1, turn: 3, pitch: 8, near: 1 },
         { at: FALL + 1.2, turn: 0, pitch: 17, near: 0.29, target: [-3.4, 1.7, 24.6] }, { at: HOME + 0.5, turn: 4, pitch: 14, near: 0.23, target: [-2.5, 1.25, 24.7] }, { at: BITE - 0.1, turn: 7, pitch: 12, near: 0.085, target: [SEAT.x - 0.1, 0.65, SEAT.z - 0.5] }, { at: END, turn: 10, pitch: 11, near: 0.075, target: [SEAT.x - 0.1, 0.6, SEAT.z - 0.4] },
       ],
@@ -187,10 +187,10 @@ export default defineFinale({
         })
 
         // Whoever has the hammer has the best view.
-        const busy = T.MathUtils.clamp((t - FIRST) / STEP, 0, N - 1), now = planks[Math.floor(busy)], next = planks[Math.min(N - 1, Math.floor(busy) + 1)], front = V(0, 0, 0)
+        const front = V(0, 0, 0)
         crew.forEach(({ g, who, deck }, l) => {
-          const { from: i0, to: i1 } = turnOf[l], start = land(i0), done = land(i1) + 0.12, come = part(t, start - FLY - 0.05, start - 0.02), climb = part(t, done, done + 0.38), fall = part(t, plots[l].down, up7(l)), e = 1 - (1 - come) ** 1.6
-          g.visible = come > 0 && t < END; const j = T.MathUtils.clamp((t - FIRST) / STEP, i0, i1), p = planks[Math.floor(j)].home, q = planks[Math.min(i1, Math.floor(j) + 1)].home, f = smooth(j % 1)
+          const { from: i0, to: i1 } = turnOf[l], start = FIRST + 0.05 * l, done = land(i1) + 0.12 + 0.05 * l, come = part(t, start - 0.6, start - 0.02), climb = part(t, done, done + 0.38), fall = part(t, plots[l].down, up7(l)), e = 1 - (1 - come) ** 1.6
+          g.visible = come > 0 && t < END; const j = lerp(i0, i1, part(t, land(i0), land(i1))), p = planks[Math.floor(j)].home, q = planks[Math.min(i1, Math.floor(j) + 1)].home, f = smooth(j % 1)
           // On their own plank, just below the one that lands. Then one step up, onto the letter.
           front.set(lerp(p.x, q.x, f) - 0.05, lerp(p.y, q.y, f) - 0.3, 0.2); if (climb) { front.lerp(b.set(TOP[l], 0.505, 0), smooth(climb)); front.y += 0.2 * hop(climb, 0, 1) + dance(l) + 0.05 * Math.abs(Math.sin((t - HIT) * 11 + l)) * hold(t, HIT + 0.3, HIT + 0.5, FALL - 0.2, FALL) }
           sheet.localToWorld(spot.lerpVectors(from, front, e)); let k = lerp(1.1, size, e)
@@ -200,7 +200,6 @@ export default defineFinale({
           const hit = hold(t, start - 0.1, start, done - 0.05, done), swing = Math.sin((t - FIRST) * (Math.PI / STEP)), free = climb * (1 - ramp(t, plots[l].down, plots[l].down + 0.2)), glad = hold(t, HIT + 0.1, HIT + 0.3, FALL - 0.1, FALL), look = hold(t, BUILT + 0.15, BUILT + 0.4, HIT - 0.1, HIT + 0.1), hi = hold(t, up7(l) + 0.25, up7(l) + 0.5, END - 0.3, END)
           deck.visible = climb < 0.5; who.g.rotation.y = -0.45 * hit - (l ? 0.9 : 0) * look; who.armR.rotation.set(-1.9 * hit - 0.75 * hit * swing, 0, 0.35 * free + 2.1 * glad); who.armL.rotation.set(0, 0, -0.35 * free - 1.3 * (1 - come) - 2.1 * glad - (2.3 + 0.4 * Math.sin(t * 9 + l)) * hi * (l % 2 ? 1 : 0.9) - 0.2 * look); who.head.rotation.set(0.25 * hit, 0.35 * Math.sin(t * 5 + l) * free * (1 - look) * (1 - glad), 0); who.walk(0, 0); who.armR.rotation.x = -1.9 * hit - 0.75 * hit * swing; who.armL.rotation.x = 0
         })
-        front.set(lerp(now.home.x, next.home.x, busy % 1), 0, 0); const slow = lerp(-name.wide / 2 + 0.55, name.wide / 2 - 0.45, busy / (N - 1)); front.set(lerp(slow, front.x, 0.35), 0.0, 0); sheet.localToWorld(front); [work[0], work[1], work[2]] = [front.x, front.y, front.z]
 
         // What is left becomes cabins. It always does.
         plots.forEach(({ rock, cabin, pole }, l) => {

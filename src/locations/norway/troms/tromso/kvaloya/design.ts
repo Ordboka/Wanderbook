@@ -10,6 +10,7 @@ export default defineDesign(() => ({
   pen: '#17626a',
   accent: '#a8441a',
   stamp: '#1f7f88',
+  blank: `<circle cx="24" cy="24" r="17"/><path d="M24 7v3M24 38v3M7 24h3M38 24h3"/>`,
   north: '#c4361e',
   south: '#22303a',
   css: `

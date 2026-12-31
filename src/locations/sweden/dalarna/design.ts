@@ -15,6 +15,7 @@ export default defineDesign(() => ({
   pen: INK,
   accent: '#a5330f',
   stamp: BLUE,
+  blank: `<path d="M10 42V28Q6 22 10 16q7-3 14 0 4-1 5-6 2-6 7-8l1-1 2 3q2 2 4 7-1 4-4 2l-4-1q1 5-1 9v19h-7V29q-6 2-10 0v13z"/>`,
   face: 'Alegreya',
   north: YELLOW,
   south: WHITE,

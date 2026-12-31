@@ -4,6 +4,7 @@ import type { Design, LocationInfo, SceneDef } from './types'
 import type { Finale } from '@/engine/party'
 import { berth, homeward, type Stop, type Voyage } from './voyage'
 import type { NextDoor } from '@/engine/beyond'
+import type { Touches } from '@/engine/touches'
 import type { Landmark } from '@/engine/world'
 import { touch, type BorderData, type LineData } from '@/engine/border'
 
@@ -24,6 +25,10 @@ export interface Place {
   finale?(): Promise<Finale>
   /** Its great journeys: ships and trains that call at the places inside. */
   voyages: Voyage[]
+  /** How you arrive, what a find sounds like, what is below and how night falls. */
+  touches?(): Promise<Touches>
+  /** A sight can have a whole show of its own, on the entire map: songs/<id of the sight>.ts. It plays when somebody taps the sight, before the card opens. */
+  songs: Record<string, () => Promise<Finale>>
   /** Where the places inside are, by folder. */
   borders?(): Promise<Record<string, BorderData>>
   /** Its own border, much finer than the one its parent has. */
@@ -33,7 +38,7 @@ export interface Place {
 }
 
 const infos = import.meta.glob<LocationInfo>('/src/locations/**/location.ts', { eager: true, import: 'default' })
-type Texts = Pick<LocationInfo, 'secrets' | 'sights' | 'topics'>
+type Texts = Pick<LocationInfo, 'secrets' | 'sights' | 'rewards' | 'topics'>
 const texts = import.meta.glob<Texts>('/src/locations/**/location.ts', { query: '?texts', import: 'default' })
 const scenes = import.meta.glob<SceneDef>('/src/locations/**/scene.ts', { import: 'default' })
 const landmarks = import.meta.glob<Landmark>('/src/locations/**/landmark.ts', { import: 'default' })
@@ -42,6 +47,8 @@ const flags = import.meta.glob<string>('/src/locations/**/flag.svg', { eager: tr
 const designs = import.meta.glob<() => Design>('/src/locations/**/design.ts', { eager: true, import: 'default' })
 const finales = import.meta.glob<Finale>('/src/locations/**/finale.ts', { import: 'default' })
 const voyages = import.meta.glob<Voyage[]>('/src/locations/**/voyages.ts', { eager: true, import: 'default' })
+const touches = import.meta.glob<Touches>('/src/locations/**/touches.ts', { import: 'default' })
+const songs = import.meta.glob<Finale>('/src/locations/**/songs/*.ts', { import: 'default' })
 const borders = import.meta.glob<Record<string, BorderData>>('/src/locations/**/counties.json', { import: 'default' })
 const fine = import.meta.glob<BorderData>('/src/locations/**/border.json', { import: 'default' })
 const lines = import.meta.glob<LineData>('/src/locations/**/lines.json', { import: 'default' })
@@ -64,6 +71,8 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
     landmark: landmarks[`${ROOT}${path}/landmark.ts`],
     finale: finales[`${ROOT}${path}/finale.ts`],
     voyages: voyages[`${ROOT}${path}/voyages.ts`] ?? [],
+    touches: touches[`${ROOT}${path}/touches.ts`],
+    songs: Object.fromEntries(Object.entries(songs).filter(([f]) => f.startsWith(`${ROOT}${path}/songs/`)).map(([f, load]) => [f.slice(f.lastIndexOf('/') + 1, -3), load])),
     borders: borders[`${ROOT}${path}/counties.json`],
     border: fine[`${ROOT}${path}/border.json`],
     lines: lines[`${ROOT}${path}/lines.json`],
@@ -125,9 +134,10 @@ export function trail(place: Place): Place[] {
 }
 const reading = new Map<Place, Promise<unknown>>(), had = new Set<Place>()
 const fetchTexts = async (place: Place) => {
-  const { info } = place, { secrets, sights, topics } = await texts[`${ROOT}${place.path}/location.ts`]()
+  const { info } = place, { secrets, sights, rewards, topics } = await texts[`${ROOT}${place.path}/location.ts`]()
   for (const [id, s] of Object.entries(secrets)) Object.assign(info.secrets[id], s)
   for (const [id, s] of Object.entries(sights ?? {})) Object.assign(info.sights![id], s)
+  for (const [id, s] of Object.entries(rewards ?? {})) Object.assign(info.rewards![id], s)
   info.topics = topics
   had.add(place)
 }
@@ -182,3 +192,9 @@ export function platform([first, ...more]: Passage[]): Passage[] {
 export const quay = ({ at, voyage, stop }: Passage) => places.get(berth(voyage, stop, at.path))!
 /** Where a passage leads. Two ways to the same city are told apart by what they pass. */
 export const bound = ({ voyage: { to, through, stops }, stop }: Passage) => (stops.slice(stop + 1).some((s) => s.port === through) ? `${to} via ${through}` : to)
+/** The small things of a place. How you arrive and the sound of a find come from the place around it if it has none of its own, but not from a whole country. */
+export async function touched(place: Place): Promise<Touches> {
+  const above = place.parent && !overview(place.parent) && place.parent.info.kind !== 'country' ? touched(place.parent) : undefined
+  const [own, around] = await Promise.all([place.touches?.(), above])
+  return { arrival: around?.arrival, found: around?.found, ...own }
+}

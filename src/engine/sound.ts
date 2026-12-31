@@ -1,7 +1,13 @@
 // Every sound is synthesised, so a location never ships audio files.
+import { Foley } from './foley'
+import { instruments, type Instrument } from './instruments'
+
 let ac: AudioContext | null = null
 let bus: GainNode, noise: AudioBuffer
 let on = true
+/** Whoever turned the sound off does not want it back tomorrow. */
+const QUIET = 'wanderbook-quiet'
+try { on = !localStorage.getItem(QUIET) } catch { /* then it starts with sound */ }
 
 let squash: DynamicsCompressorNode, echo: ConvolverNode
 /** Everything goes through here. A new one cuts off whatever the old one had planned. */
@@ -27,6 +33,8 @@ function boot() {
   wet.gain.value = 0.18
   echo.connect(wet).connect(squash)
   open(ac)
+  // The page stands still while nobody sees it, so the sound does too.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) void ac!.suspend(); else sound.wake() })
   noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate)
   const d = noise.getChannelData(0)
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
@@ -36,10 +44,44 @@ const ready = () => (on && ac && ac.state === 'running' ? ac : null)
 const midi = (n: number) => 440 * 2 ** ((n - 69) / 12)
 
 export type Voice = 'bell' | 'wood' | 'glass' | 'brass' | 'organ'
+/** An instrument, described. Every wave is [shape, how many times the pitch, loudness, seconds until it has died away]; one without an end lasts as long as the note. */
+export interface Tone {
+  waves: [type: OscillatorType, ratio: number, share: number, ring?: number][]
+  /** Seconds until a bow or a breath is at full strength. */
+  bow?: number
+  /** Seconds that a note without an end takes to go away. */
+  tail?: number
+  /** Vibrato: times a second, and how many cents. */
+  shake?: [hz: number, cents: number]
+  /** A filter over it all. At 0 hertz it follows the melody. */
+  tone?: [BiquadFilterType, hz: number, q: number]
+  /** The tap at the start: hertz, loudness, seconds. */
+  knock?: [hz: number, vol: number, dur: number]
+  breath?: number
+  /** It slides up from this part of the pitch, in so many seconds. */
+  bend?: [from: number, dur: number]
+  /** Struck twice, so many seconds apart. */
+  again?: number
+  /** All waves stay at this MIDI number, and only the filter plays the melody. */
+  drone?: number
+  vol: number
+}
 
 export const sound = {
   get on() { return on },
-  set on(v: boolean) { on = v },
+  set on(v: boolean) {
+    on = v
+    if (!v) sound.stop()
+    try { if (v) localStorage.removeItem(QUIET); else localStorage.setItem(QUIET, '1') } catch { /* it still counts for today */ }
+  },
+  /** For noises rather than notes. Nothing before the first tap, or while the sound is off. */
+  foley(loud = 1) {
+    const a = ready(); if (!a) return null
+    const out = a.createGain()
+    out.gain.value = loud
+    out.connect(bus)
+    return new Foley(a, out, noise)
+  },
   /** Browsers stay silent until the first tap. */
   wake() { if (on) void boot()?.resume() },
   /** One note. `n` is a MIDI number: 60 is middle C. */
@@ -118,7 +160,51 @@ export const sound = {
     setTimeout(() => old.disconnect(), 900)
     open(ac)
   },
-  found() { this.tune('72:.5 76:.5 79:.5 84:1.5', { bpm: 260, voice: 'glass', vol: 0.09 }) },
+  /** One note on an instrument from engine/instruments.ts. */
+  pluck(n: number, tone: Tone, { delay = 0, dur = 0.3, vol = 0.09 } = {}) {
+    const a = ready(); if (!a) return
+    const f = midi(n), base = midi(tone.drone ?? n)
+    for (const t of [a.currentTime + delay, ...(tone.again ? [a.currentTime + delay + tone.again] : [])]) {
+      let into: AudioNode = bus
+      if (tone.tone) { const [type, hz, q] = tone.tone, filter = a.createBiquadFilter(); Object.assign(filter, { type }); filter.frequency.value = hz || f; filter.Q.value = q; filter.connect(bus); into = filter }
+      let wobble: GainNode | undefined
+      const longest = Math.max(dur + (tone.tail ?? 0.1), ...tone.waves.map((w) => w[3] ?? 0)) + 0.05
+      if (tone.shake) {
+        const lfo = a.createOscillator()
+        wobble = a.createGain()
+        lfo.frequency.value = tone.shake[0]
+        wobble.gain.setValueAtTime(0, t)
+        wobble.gain.linearRampToValueAtTime(tone.shake[1], t + Math.max(0.2, dur * 0.6))
+        lfo.connect(wobble)
+        lfo.start(t)
+        lfo.stop(t + longest)
+      }
+      for (const [type, ratio, share, ring] of tone.waves) {
+        const o = a.createOscillator(), g = a.createGain(), up = tone.bow ?? 0.004, loud = vol * tone.vol * share
+        o.type = type
+        o.frequency.setValueAtTime(base * ratio * (tone.bend?.[0] ?? 1), t)
+        if (tone.bend) o.frequency.exponentialRampToValueAtTime(base * ratio, t + tone.bend[1])
+        wobble?.connect(o.detune)
+        g.gain.setValueAtTime(0, t)
+        g.gain.linearRampToValueAtTime(loud, t + up)
+        if (!ring) g.gain.setValueAtTime(loud, t + Math.max(up, dur))
+        const end = ring ? t + up + ring : t + Math.max(up, dur) + (tone.tail ?? 0.1)
+        g.gain.exponentialRampToValueAtTime(0.0001, end)
+        o.connect(g).connect(into)
+        o.start(t)
+        o.stop(end + 0.02)
+      }
+      const wait = t - a.currentTime
+      if (tone.knock) { const [hz, loud, long] = tone.knock; this.hiss({ from: hz, to: hz * 0.7, dur: long, vol: vol * loud * 4, delay: wait }) }
+      if (tone.breath) this.hiss({ from: f * 2, to: f * 2.2, dur: dur + 0.08, vol: vol * tone.breath, delay: wait })
+    }
+  },
+  /** The tune of a find, on the instrument of the place. */
+  found(on?: Instrument) {
+    if (!on) return this.tune('72:.5 76:.5 79:.5 84:1.5', { bpm: 260, voice: 'glass', vol: 0.09 })
+    const { pace = 1, down = 0, ...tone } = instruments[on], step = 0.115 * pace
+    ;[72, 76, 79, 84].forEach((n, i) => this.pluck(n - 12 * down, tone, { delay: i * step, dur: i === 3 ? step * 3 : step * 0.95 }))
+  },
   complete() { this.tune('67:.5 72:.5 76:.5 79:1 76:.5 79:2', { bpm: 210, voice: 'brass', vol: 0.09 }) },
 }
 export type Sound = typeof sound

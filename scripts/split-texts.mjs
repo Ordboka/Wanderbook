@@ -13,7 +13,7 @@ export function split(code, file = 'location.ts') {
   const place = program.body.find((n) => n.type === 'ExportDefaultDeclaration')?.declaration.arguments?.[0], cuts = [], texts = []
   if (place?.type !== 'ObjectExpression') throw new Error(`${file} has to be one export default defineLocation({ … })`)
   const cut = (p) => { const comma = /^\s*,/.exec(code.slice(p.end)); cuts.push([p.start, p.end + (comma?.[0].length ?? 0)]); return code.slice(p.start, p.end) }
-  for (const kind of ['secrets', 'sights']) {
+  for (const kind of ['secrets', 'sights', 'rewards']) {
     const all = field(place, kind)?.value.properties ?? []
     texts.push(`${kind}: { ${all.map((p) => `${code.slice(p.key.start, p.key.end)}: { ${p.value.properties.filter((q) => LONG.has(key(q))).map(cut).join(', ')} }`).join(', ')} }`)
   }

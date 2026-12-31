@@ -9,6 +9,7 @@ export default defineDesign(() => ({
   pen: '#1d2530',
   accent: '#0b4ea2',
   stamp: '#0b7fc4',
+  blank: `<rect x="9" y="6" width="30" height="34" rx="4"/><path d="M24 6v34M13 13h7v11h-7zM28 13h7v11h-7zM21.500 28v4M26.500 28v4M6 43h36"/>`,
   face: 'Barlow',
   north: '#ffd02e',
   south: '#fff',

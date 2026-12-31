@@ -17,6 +17,7 @@ export default defineDesign(() => ({
   pen: OCHRE,
   accent: '#93351f',
   stamp: SEA,
+  blank: `<path d="M7 40V22h4v-4h5v4h4v-4h8v4h4v-4h5v4h4v18zM19 40V31q5-6 10 0v9M4 40h40"/>`,
   face: 'Almendra',
   north: OCHRE,
   south: INK,

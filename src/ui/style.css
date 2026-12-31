@@ -188,7 +188,9 @@ body.watching :is(.pin, .tag, .way) { opacity: 0; pointer-events: none; }
 .replay:hover { background: #1a62d6; }
 body.watching .replay { pointer-events: none !important; }
 body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility: hidden; }
+#labels.under { opacity: 0; visibility: hidden; }
 #labels, .tools > * { transition: opacity .5s; }
+#labels { transition: opacity .3s, visibility .3s; }
 .notes .skip { padding: 9px 24px; border-radius: 99px; background: #fffaf0e0; font-weight: 700; box-shadow: 0 4px 14px #0004; animation: rise .4s 1s both; }
 .notes .skip:hover { background: #ffe9a8; }
 body:has(.award) .notes .skip { display: none; } /* the show is over, its sticker is being put on */
@@ -200,6 +202,10 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 body.aboard #hud { z-index: 1; }
 #veil.shut { opacity: 1; }
 #veil.late { background: #16204a; }
+/* A place with an arrival of its own draws it here. Then what is behind it is the map, not white. */
+#veil canvas { display: none; width: 100%; height: 100%; }
+#veil.drawn { background: none; & canvas { display: block; } }
+#veil.lifting { transition: none; }
 
 /* The logbook is a real book: a cover like a trunk (trunk.ts), two pages, and leaves that turn (book.ts). Every place is on its own paper. */
 /* On a large screen everything in the book is larger too, not only the paper: logbook.ts says how much. */

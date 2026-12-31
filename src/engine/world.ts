@@ -1,7 +1,8 @@
 // Builds one place: the diorama, its secrets and its doors to the places inside it.
 // Knows nothing about the screen, so the tests can build every place without a browser.
 import * as T from 'three'
-import type { LocationInfo, SceneDef, SightInfo } from '@/core/types'
+import type { LocationInfo, Reward, SceneDef, SightInfo } from '@/core/types'
+import { Awake } from './awake'
 import { bake } from './bake'
 import { readBeyond, type Ground, type NextDoor } from './beyond'
 import { makeKit, type Kit } from './kit'
@@ -12,6 +13,7 @@ import { Sparks } from './sparks'
 import { lerp, ramp } from './ease'
 import type { Sound } from './sound'
 import { surroundings } from './surroundings'
+import { corner, type Touches } from './touches'
 
 export interface Show {
   /** How long the show lasts. */
@@ -49,9 +51,9 @@ export function walkAt(walk: NonNullable<Show['walk']>, t: number, cut = false):
 /** Whole turns to forget when the camera goes home from `turn` degrees away. Up to three quarters round it goes back the way it came, because that way is known to be clear. After that, home is just ahead. */
 export const wholeTurns = (turn: number) => Math.trunc((turn + Math.sign(turn) * 90) / 360) * 360
 export interface Running { id: string; show: Show; target: T.Object3D; t: number; cue: number; quiet?: boolean }
-export interface Door { path: string; info: LocationInfo; group: T.Group; top: number }
+export interface Door { path: string; info: LocationInfo; group: T.Group; top: number; /** Of a place with a model here, not of a country or a continent. */ awake?: Awake }
 
-export interface Sight { id: string; info: SightInfo; at: T.Vector3; size: [w: number, d: number]; on?: T.Object3D }
+export interface Sight { id: string; info: SightInfo | Reward; at: T.Vector3; size: [w: number, d: number]; on?: T.Object3D }
 
 /** Builds the model of a place that stands on its parent's map. Keep it within about 1 unit. */
 export type Landmark = (kit: Kit, group: T.Group) => void
@@ -67,6 +69,8 @@ export interface World3D<K extends string = string> {
   sparks: Sparks
   /** 0 by day, 1 by night. */
   night(): number
+  /** Has the visitor had the show for finding everything here? */
+  won(): boolean
   /** Hide a secret. Tapping `target` (or anything inside it) starts the show. */
   secret(id: K, target: T.Object3D, show: Show): void
   /** Pin a sight from location.ts to an object, for sights that move. Its marker floats `top` above it. */
@@ -130,25 +134,29 @@ export class World {
   journey?: Journey
   /** How high the ground is, as far as the scene has told (see `beyond`). */
   ground: (x: number, z: number) => number = () => 0
+  private playing?: Finale
   night = 0
+  won = false
   time = 0
   private frames: ((t: number, dt: number) => void)[] = []
   private find?: (lat: number, lon: number) => T.Vector3
   /** True while an encore runs: sixteen shows at once are a feast for the eyes only. */
   private hush = false
 
-  constructor(public info: LocationInfo, def: SceneDef, children: Child[], private loud: Sound, { around, lines }: NextDoor = { around: [], lines: [] }) {
+  constructor(public info: LocationInfo, def: SceneDef, children: Child[], private loud: Sound, { around, lines }: NextDoor = { around: [], lines: [] }, readonly touches: Touches = {}) {
+    const sights: Record<string, SightInfo | Reward> = { ...info.sights, ...info.rewards }
     let ground: Ground | undefined
     const out = def.outside && { wide: 1.27, ...def.outside }
     if (out) this.kit.land.wide = out.wide
     const sound = new Proxy(loud, { get: (o, k: keyof Sound) => (this.hush && typeof o[k] === 'function' ? () => {} : o[k]) })
     const inOrder = (show: Show) => ({ ...show, cues: [...(show.cues ?? [])].sort((a, b) => a[0] - b[0]) })
-    def.build({
+    const tools: World3D = {
       kit: this.kit,
       root: this.root,
       sound,
       sparks: this.sparks,
       night: () => this.night,
+      won: () => this.won,
       secret: (id, target, show) => {
         if (!(id in info.secrets)) throw new Error(`"${id}" is not in this place's location.ts`)
         if (this.shows.has(id)) throw new Error(`"${id}" is hidden twice`)
@@ -157,14 +165,14 @@ export class World {
         this.shows.set(id, { show: inOrder(show), target })
       },
       act: (id, target, show) => {
-        if (!info.sights?.[id]) throw new Error(`"${id}" is not among the sights in this place's location.ts`)
+        if (!sights[id]) throw new Error(`"${id}" is not among the sights in this place's location.ts`)
         if (this.acts.has(id)) throw new Error(`"${id}" has two acts`)
         target.userData.live = true
         target.userData.sight = id
         this.acts.set(id, { show: inOrder(show), target })
       },
       sight: (id, on, top = 1) => {
-        const sight = info.sights?.[id]
+        const sight = sights[id]
         if (!sight) throw new Error(`"${id}" is not among the sights in this place's location.ts`)
         on.userData.live = true
         on.userData.sight = id
@@ -178,12 +186,13 @@ export class World {
       waters: (id, chart) => void this.charts.set(id, chart),
       routes: (all) => { for (const [id, route] of Object.entries(all)) this.routes.set(id, route) },
       pages: new Map(children.map((c) => [c.path.slice(c.path.lastIndexOf('/') + 1), c.info.coords])),
-    })
+    }
+    def.build(tools)
     if (out) ground = surroundings(this.kit, this.root, out, def.north)
     if (ground) this.ground = ground.height
-    for (const child of children) this.door(child, !!def.globe)
+    for (const child of children) this.door(child, !!def.globe, def.view?.yaw)
     for (const { show } of [...this.shows.values(), ...this.acts.values()]) show.play(0, 0)
-    for (const [id, sight] of Object.entries(info.sights ?? {})) {
+    for (const [id, sight] of Object.entries(sights)) {
       if (this.sights.some((s) => s.id === id)) continue
       const act = this.acts.get(id), own = !sight.at && !sight.coords && act ? outline(act.target) : null
       const at = sight.at ? new T.Vector3(sight.at[0], sight.at[2], sight.at[1]) : sight.coords && this.find ? this.find(...sight.coords) : own?.top
@@ -197,12 +206,17 @@ export class World {
       this.whose = whose
       this.neighbours.push(...neighbours.map(({ spots, ...n }) => ({ ...n, spots: spots.map(([x, z]) => new T.Vector3(x, height(x, z) + 0.3, z)) })))
     }
+    if (touches.under || touches.build) {
+      const c = corner(tools, def.view, this.root)
+      touches.under?.(c)
+      touches.build?.(c)
+    }
     bake(this.root)
     this.root.add(this.sparks.mesh)
     this.kit.setNight(0)
   }
 
-  private door({ path, info, landmark }: Child, round: boolean) {
+  private door({ path, info, landmark }: Child, round: boolean, yaw?: number) {
     const at = info.coords && this.find ? this.find(...info.coords) : info.pin ? new T.Vector3(info.pin[0], info.pin[2] ?? 0, info.pin[1]) : null
     if (!at) throw new Error(`${path} needs a pin (or coords, if its parent map has a locate function)`)
     const group = new T.Group()
@@ -215,7 +229,7 @@ export class World {
     if (landmark) landmark(this.kit, group)
     else if (info.kind !== 'country') { this.kit.rod(group, '#fff6e0', [0, 0, 0], [0, 0.7, 0], 0.04); this.kit.ball(group, '#e4553d', 0.2, 0, 0.8, 0) }
     const top = group.children.length ? new T.Box3().setFromObject(group).max.y - at.y : 0
-    this.doors.push({ path, info, group, top })
+    this.doors.push({ path, info, group, top, awake: info.kind === 'city' || info.kind === 'area' ? new Awake(this.kit, group, yaw) : undefined })
   }
 
   /** Starts a sight's act. Returns nothing if it has none, or is already at it. */
@@ -269,9 +283,12 @@ export class World {
     if (found && !this.running.some((r) => r.id === id)) this.running.push({ id, ...found, t: 0, cue: 0, quiet: true })
   }
   /** Forget the show, to try another one. */
-  recast() { this.party?.stop(); this.party?.root.removeFromParent(); this.party?.works.dispose(); this.party = undefined }
+  recast() { this.party?.stop(); this.party?.root.removeFromParent(); this.party?.root.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose() }); this.party?.works.dispose(); this.party = undefined }
   /** Gets the show for a complete place going. `finale` is what its finale.ts says, if it has one. */
   celebrate(finale?: Finale) {
+    // Only one at a time: each of them takes things off the map its own way.
+    if (this.party && this.playing !== finale) this.recast()
+    this.playing = finale
     this.party ??= new Party(this, finale, this.loud)
     if (!this.party.root.parent) this.root.add(this.party.root)
     return this.party
@@ -294,6 +311,7 @@ export class World {
     this.time += dt
     this.party?.update(real)
     this.kit.setNight(this.night)
+    for (const { awake } of this.doors) awake?.update(this.night, this.time, dt)
     for (const f of this.frames) f(this.time, dt)
     for (const [id, { show }] of [...this.shows, ...this.acts]) if (show.idle && !this.running.some((r) => r.id === id)) show.idle(this.time, dt)
     for (const r of [...this.running]) {

@@ -199,6 +199,22 @@ Further north Norway also has a border with Finland, and a short one with Russia
       size: [1.2, 1.4],
     },
   },
+  rewards: {
+    anthem: {
+      name: 'Ja, vi elsker',
+      wait: 'A very tall flagpole, and no flag. It comes when everything in Norway is found.',
+      icon: '🎵',
+      fact: 'The national song was sung in public for the first time in the Eidsvoll building, on 17 May 1864. The Storting made it official only in 2019. Until then everybody had just agreed.',
+      more: `[Bjørnstjerne Bjørnson](bjornson) wrote the words, and his cousin Rikard Nordraak the tune. It has eight verses, but people usually sing the first and the last two. The first one is not about kings or battles. It is about a land that rises out of the sea, furrowed and weathered, with its thousand homes.
+
+Eidsvoll was chosen because the constitution was fifty years old that day. It was written and signed in the same house, in the spring of 1814.
+
+Nordraak gave no speed. The choir leader made it a march. Bjørnson himself called it a hymn, and is said to have protested more than once when people sang it too fast.`,
+      source: 'https://snl.no/Ja,_vi_elsker_dette_landet',
+      at: [-8.52, 12.85, 3.6],
+      size: [0.8, 0.8],
+    },
+  },
   topics: {
     nansen: {
       name: 'Fridtjof Nansen',

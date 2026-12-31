@@ -51,7 +51,7 @@ export function standing(progress: Progress, place: Place) {
 /** "3/6" with the colour of its kind: blue for sights, gold for secrets. */
 export const badge = (kind: Kind, t: Tally) => h(`span.badge.${kind}`, { title: `${t.found} of ${t.total} ${kind}`, 'aria-label': `${t.found} of ${t.total} ${kind}` }, String(t.found), h('i', {}, `/${t.total}`))
 
-interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; skip(): void; aside(pixels: number): void; board(p: Passage): void; ashore(): void; cruise(): void; berthed(): void; near(id: string): 'day' | 'night' | undefined }
+interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; sing(place: Place, id: string): void; skip(): void; aside(pixels: number): void; board(p: Passage): void; ashore(): void; cruise(): void; berthed(): void; near(id: string): 'day' | 'night' | undefined }
 
 export class Hud {
   private place?: Place
@@ -80,7 +80,7 @@ export class Hud {
       document.body.classList.toggle('dark', dark)
       sound.note(dark ? 62 : 74, { voice: 'glass', vol: 0.07 })
     } }, sky)
-    const speaker = h('span.icon.sound'), mute = h('button.round.mute', { 'aria-label': 'Sound', 'aria-pressed': 'true', onclick: () => {
+    const speaker = h(sound.on ? 'span.icon.sound' : 'span.icon.silent'), mute = h('button.round.mute', { 'aria-label': 'Sound', 'aria-pressed': String(sound.on), onclick: () => {
       sound.on = !sound.on
       sound.wake()
       speaker.className = sound.on ? 'icon sound' : 'icon silent'
@@ -199,8 +199,9 @@ export class Hud {
     this.open(place, 'secret', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s, this.ways), this.platform(ways))
   }
   sight(place: Place, id: string, ways: Passage[] = []) {
-    const s = place.info.sights![id]
-    this.open(place, 'sight', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s, this.ways), this.platform(ways))
+    const s = place.info.sights?.[id] ?? place.info.rewards![id]
+    this.open(place, 'sight', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s, this.ways),
+      !!place.songs[id] && h('div.choices', {}, h('button.more', { onclick: () => { this.close(); this.act.sing(place, id) } }, 'Play the song')), this.platform(ways))
   }
   /** For whoever is stuck: what the Wanderbook says about a secret that is still to be found, without leaving the map. */
   clue(place: Place, id: string) {
@@ -297,10 +298,13 @@ export class Hud {
     this.whispers.replaceChildren(h('button.skip', { onclick: () => this.act.skip() }, 'Skip'))
     document.body.classList.add('partying')
   }
-  /** The show is over. What was it about, and is there another one waiting further up? */
-  partied(place: Place, about?: { text?: string; source?: string }) {
+  back() {
     document.body.classList.remove('partying')
     this.whispers.replaceChildren()
+  }
+  /** The show is over. What was it about, and is there another one waiting further up? */
+  partied(place: Place, about?: { text?: string; source?: string }) {
+    this.back()
     const next = address(place).slice(0, -1).reverse().find((p) => complete(this.progress, p) && !parties.had(p.path))
     this.open(place, 'all', '★', new Date(),
       h('b', {}, `${place.info.name} is complete`),

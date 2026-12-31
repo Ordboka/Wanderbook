@@ -2,8 +2,8 @@ import './ui/fonts.css'
 import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
-import { Progress, cookieStore, parties } from '@/core/progress'
-import { around, asked, link, lookup, moved, overview, passages, places, platform, quay, read, town, trail, type Passage, type Place } from '@/core/registry'
+import { Progress, cookieStore, onKept, parties } from '@/core/progress'
+import { around, asked, link, lookup, moved, overview, passages, places, platform, quay, read, touched, town, trail, type Passage, type Place } from '@/core/registry'
 import type { Object3D } from 'three'
 import { sound } from '@/engine/sound'
 import { Journey, type Onward } from '@/engine/journey'
@@ -11,6 +11,7 @@ import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
 import { World } from '@/engine/world'
 import { continents } from '@/ui/continents'
+import { Curtain } from '@/ui/curtain'
 import { Hud, complete, share, score } from '@/ui/hud'
 import { Logbook } from '@/ui/logbook'
 import { sure } from '@/ui/sure'
@@ -31,7 +32,7 @@ const go = (path: string) => {
   history.pushState(null, '', link(path) + location.search)
   void travel()
 }
-const veil = document.querySelector<HTMLElement>('#veil')!
+const curtain = new Curtain(document.querySelector('#veil')!)
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** The journeys with this ship or train, from where it is on the map we are looking at. */
@@ -61,6 +62,7 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
     return { part: share(progress, places.get(path)!), long: `${sights.found} of ${sights.total} sights, ${secrets.found} of ${secrets.total} secrets` }
   },
   arms: (path) => places.get(path)?.arms,
+  flag: (path) => places.get(path.split('/')[0])?.arms,
   sign: (id) => continents[id],
   refused: (message) => hud!.say(message),
   ride: (what) => hud!.offer(from(what)),
@@ -69,16 +71,20 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
     const place = here!, news = progress.add(place.path, id)
     hud!.secret(place, id, ride && from(ride))
     if (!news) return
-    sound.found()
+    sound.found(stage.world!.touches.found)
     hud!.progressed(place, 'secrets')
   },
-  sight(id, ride) {
-    const place = here!, news = progress.add(place.path, id)
-    sound.note(76, { voice: 'glass', vol: 0.06 })
-    hud!.sight(place, id, ride && from(ride))
-    if (news) hud!.progressed(place, 'sights')
+  sight: seen,
+  sing(id) {
+    const place = here!
+    // Nobody who asked for less movement gets it unasked. It is on the card.
+    if (!place.songs[id] || matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+    void sing(place, id)
+    return true
   },
-  read: (id) => progress.has(here!.path, id),
+  // Whoever asked for less movement never gets the show unasked, so there it is enough to be complete.
+  won: () => parties.had(here!.path) || (complete(progress, here!) && matchMedia('(prefers-reduced-motion: reduce)').matches),
+  read: (id) => !!here!.info.rewards?.[id] || progress.has(here!.path, id),
 })
 logbook = new Logbook(progress, go, (place) => party(place), account, (p) => void board(p))
 hud = new Hud(document.querySelector('#hud')!, progress, {
@@ -89,6 +95,7 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   north: () => stage.faceNorth(),
   closed: () => stage.leave(),
   party: (place) => party(place),
+  sing: (place, id) => void sing(place, id),
   skip: () => stage.endParty(),
   aside: (pixels) => stage.aside(pixels),
   board: (p) => void board(p),
@@ -102,6 +109,7 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   near: (id) => stage.near(id),
 })
 progress.onChange(() => { hud!.refresh(); stage.scores() })
+onKept(() => stage.scores())
 
 /** The show for a complete place. It is played on its own map, so go there first if need be. */
 let invited: Place | null = null
@@ -118,9 +126,9 @@ async function party(place: Place, other?: Finale) {
   stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook!.award(place, after); else after() })
 }
 /** Everything a map needs before it can be built. */
-const fetched = (place: Place) => Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), read(place)])
+const fetched = (place: Place) => Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), touched(place), read(place)])
 type Fetched = Awaited<ReturnType<typeof fetched>>
-const raise = (place: Place, [def, children, nextDoor]: Fetched) => ({ def, world: new World(place.info, def, children, sound, nextDoor) })
+const raise = (place: Place, [def, children, nextDoor, touches]: Fetched) => ({ def, world: new World(place.info, def, children, sound, nextDoor, touches) })
 
 /** The maps on the way to the next port. They are built while she lies in this one, one at a time, so that nothing has to wait while she sails. */
 const ready = new Map<string, ReturnType<typeof raise>>()
@@ -139,11 +147,10 @@ async function scout() {
 /** From one map to the next, under way or straight to the next port. */
 async function cross(journey: Journey, to: Onward) {
   const mine = ++trip, place = places.get(to.map)!, still = () => mine === trip && stage.world!.journey === journey
-  veil.classList.toggle('late', journey.light.night! > 0.5) // no white flash in the middle of the night
-  veil.classList.add('shut')
+  curtain.shut(Promise.resolve(undefined), journey.light.night! > 0.5) // no white flash in the middle of the night
   try {
     const [next] = await Promise.all([ready.get(to.map) ?? fetched(place), wait(380)])
-    if (!still()) { if (mine === trip) veil.classList.remove('shut'); return }
+    if (!still()) { if (mine === trip) curtain.open(); return }
     const { def, world } = ready.get(to.map) ?? raise(place, next as Fetched), on = new Journey(world, journey.voyage, journey.vessel, [], place.path)
     ready.delete(to.map)
     on.take(to, journey)
@@ -158,7 +165,7 @@ async function cross(journey: Journey, to: Onward) {
     if (still()) { hud!.say(`${place.info.name} could not be loaded. Try reloading the page.`); cruise() }
   }
   await wait(60)
-  if (mine === trip) veil.classList.remove('shut')
+  if (mine === trip) curtain.open()
 }
 
 /** On board, on the map where the journey begins. `riding` is the country that it belongs to. */
@@ -177,6 +184,21 @@ async function board(p: Passage) {
   riding = at
   stage.board(journey)
   hud!.aboard(at, journey, () => stage.world!.journey!)
+}
+
+function seen(id: string, ride?: Object3D) {
+  const place = here!, news = !place.info.rewards?.[id] && progress.add(place.path, id)
+  sound.note(76, { voice: 'glass', vol: 0.06 })
+  hud!.sight(place, id, ride && from(ride))
+  if (news) hud!.progressed(place, 'sights')
+}
+/** The song of a sight, and then its card. */
+async function sing(place: Place, id: string) {
+  const song = await place.songs[id]().catch((error) => void console.error(error))
+  if (place !== here || document.body.classList.contains('partying')) return
+  if (!song) return seen(id)
+  hud!.partying()
+  stage.celebrate(song, () => { hud!.back(); if (here === place) seen(id) })
 }
 /** After arriving: is there a show to see? Nobody who asked for less movement gets one unasked. */
 function welcome(place: Place) {
@@ -203,14 +225,13 @@ async function travel() {
   const mine = ++trip
   if (place !== invited) invited = null
   if (boarding && place !== quay(boarding)) boarding = null
-  if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
-  const load = fetched(place)
+  if (place === here) { stage.recentre(); curtain.open(); return } // back again before the next place had loaded
+  const load = fetched(place), small = touched(place)
   if (here) await stage.enter(place.path)
   if (mine !== trip) return
-  veil.classList.remove('late')
-  veil.classList.add('shut')
+  curtain.shut(small.then((t) => t.arrival))
   try {
-    const [got] = await Promise.all([load, wait(here ? 380 : 0)])
+    const [got] = await Promise.all([load, small.then(() => wait(here ? 380 : 0))])
     if (mine !== trip) return
     stage.endParty() // still under way in the place we are leaving
     here = place
@@ -226,7 +247,7 @@ async function travel() {
   }
   await wait(60)
   if (mine !== trip) return
-  veil.classList.remove('shut')
+  curtain.open()
   if (here !== place) return
   if (import.meta.env.DEV) void rehearse(place)
   await wait(900)
@@ -235,7 +256,7 @@ async function travel() {
   welcome(place)
 }
 addEventListener('popstate', travel) // back and forward, and a # typed behind the address
-addEventListener('pointerdown', () => sound.wake(), { capture: true })
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => sound.wake(), { capture: true })
 void account.start()
 await travel()
 

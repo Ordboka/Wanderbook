@@ -9,5 +9,6 @@ export default defineDesign(() => ({
   pen: '#22386b',
   accent: '#b3262f',
   stamp: '#b3262f',
+  blank: `<path d="M12 44V6M12 8h26v18H12M12 17h26M20 8v18"/>`,
   css: woolly({ ground: '#22386b', deep: '#14234a', wool: '#f7f0df', north: '#ff5148', plain: '#c2303a', plainDeep: '#7d1820' }),
 }))

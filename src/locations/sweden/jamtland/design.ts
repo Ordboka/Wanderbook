@@ -10,7 +10,7 @@ const waves = (y: number, colour: string, w: number, at = 0) => `<path d="M${-20
 export default defineDesign(() => ({
   about: 'Something long is said to live in Lake Storsjön, and here it is among the yellow birches. Look at the four buttons together: they are its head, two humps and its tail.',
   band: svg(160, 72, `<rect width="160" height="72" fill="#f6e2a8"/>${times(8, (i) => `<path d="M${10 + i * 20} 34V22" stroke="#fffdf4" stroke-width="2.500"/><ellipse cx="${10 + i * 20}" cy="${15 + (i % 3) * 2}" rx="8" ry="${11 - (i % 2) * 2}" fill="${['#e9a92c', '#f0c443', '#d9862b', '#e8b638'][i % 4]}"/>`)}<path d="M0 32h160v40H0z" fill="${LAKE}"/>${hump(40, 22, 15)}${hump(120, 22, 15)}<path d="M0 60h160v12H0z" fill="${LAKE}"/>${waves(60, FOAM, 2)}${waves(67, '#5fa3c4', 1.6, 6)}`),
-  paper: PAPER, pen: INK, accent: '#a4512a', stamp: LAKE, face: 'Alegreya', north: GOLD, south: '#ffffff',
+  paper: PAPER, blank: `<path d="M4 34q5-4 10 0t10 0 10 0 10 0M4 40q5-4 10 0t10 0 10 0 10 0M14 28q10-8 20 0"/>`, pen: INK, accent: '#a4512a', stamp: LAKE, face: 'Alegreya', north: GOLD, south: '#ffffff',
   css: `
   ${buttons(46, 54, 8, (i) => {
     const water = `<path d="M1 45q5.500-5 11 0t11 0 11 0 11 0v4q0 4-4 4H5q-4 0-4-4z" fill="${LAKE}"/><path d="M2 46q5.500-5 10.500 0t10.500 0 10.500 0 10.500 0" fill="none" stroke="${FOAM}" stroke-width="1.800"/>`, spikes = (list: [number, number, number][]) => list.map(([x, y, a]) => `<path d="M-4.500 2L0-6.500L4.500 2z" transform="translate(${x} ${y}) rotate(${a})" fill="${DARK}"/>`).join('')

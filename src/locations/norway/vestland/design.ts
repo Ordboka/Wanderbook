@@ -9,6 +9,7 @@ export default defineDesign(() => ({
   pen: '#8e1a26',
   accent: '#a3202c',
   stamp: '#2f7d4c',
+  blank: `<path d="M10 42V22L24 8l14 14v20zM10 27h28M10 34h28M24 8v34M7 42h34"/>`,
   css: `
   & .round, & .book { color: #a3202c; border-radius: 5px; border: 3px solid #fff; outline: 2px dotted #a3202c; outline-offset: -5px; background: linear-gradient(90deg, #d8cdb9 1px, #0000 1px) 0 0 / 4px 4px, linear-gradient(#d8cdb9 1px, #0000 1px) 0 0 / 4px 4px, #f7f2e8; }
   & .round:has(.needle) { border-radius: 50%; } & .book { padding: 0 15px 0 13px; } --south: #6d6455;`,

@@ -190,6 +190,8 @@ Whoever sends somebody a link to a place sends a picture along: `public/previews
 
 One mini model, about 1 unit wide, that people tap on the parent's map to enter. Countries have none: on the map of the continent you tap the country itself.
 
+When everything in a place is found, its model wakes up (`engine/awake.ts`): a flag goes up beside it by day, and at night its windows and a few lanterns are lit. Until then `kit.window`, `kit.glow()` and `kit.halo` in a landmark stay dark. You do not have to do anything for it, but do not put the country's own flag on a model: on the map that means finished. `npm run look -- norway .cache/norway.png home,found home,night,found` shows it.
+
 ## design.ts
 
 What the place writes on: the pattern along the top of its cards and its pages in the Wanderbook (and on the bookmarks in them), the colours, the font of the titles, and what the buttons are made of. It counts for the places inside it too, so a place only needs one when it has an idea of its own. For the same reason a county's design is about the whole county: what one town is known for goes in the folder of that town. A country without any has that of its continent (marble and coins for Europe), and a continent without any that of the globe. The stamp and the postmark are the same everywhere.
@@ -212,9 +214,42 @@ export default defineDesign(() => ({
 
 Titles can use the fonts in `ui/fonts.css`. Look at it on a phone too, where the buttons have to fit in one row.
 
+## touches.ts
+
+The small things that make a place unlike every other, besides its scene. All of it is optional: leave out what you have no good idea for, and the place is as it is everywhere. Best is something the place already tells about, so that nobody needs an explanation. Do not bring in new facts here, because there is no card to explain them.
+
+```ts
+import { defineTouches, gallery } from '@/engine/touches'
+import { cart, shuttle } from '@/engine/things'
+import { frost } from '@/ui/arrivals'
+
+export default defineTouches({
+  arrival: frost(),            // how the map comes into view, see src/ui/arrivals.ts
+  found: 'anvil',              // what the tune of a find is played on, see src/engine/instruments.ts
+  dusk: { sky: ['#12399a', '#5b9be8'], seconds: 6 },
+  under(c) { shuttle(c, gallery(c, { from: -50, to: 40 }), [cart(c, '#c98a4a')]) },
+  build(c) {},                 // the lights of the evening (lamplighter). Nothing floats around the island
+})
+```
+
+- Every arrival has a sound, in `src/ui/noises.ts`: a list of moments at the same `k` as in the drawing, so that sound and picture stay together. `hear('metro', doors(…))` gives an arrival another one, for a door that is made of something else. It has to be the sound of what you see. If it is only noise that swells and fades, it needs another idea.
+- The arrival and the sound also count for the places inside, unless they have their own. They do not come from a whole country.
+- `under` is what is in the rock. Where there is something, the map can be tilted until you see it from below. Angles are degrees from the front of the opening view, and `deep` goes from 0 at the rim to 1 at the tip.
+- In `design.ts`, `blank` is what is in the frame of a secret that is not found yet: something of the place that is still empty, shut or unpainted, as lines in an SVG of 48 by 48.
+
+Look at them with `pitch=-8` (from below), `dusk=0.5` and `night`.
+
 ## The sticker
 
 Whoever finds everything in a place gets a sticker, on the Wanderbook and on the page of the place. Draw one for every new place, 120 by 120, in `src/ui/stickers/` (`east.ts`, `south.ts`, `north.ts`, `sweden.ts` or `lithuania.ts`). Pick the one thing the place is known for, and keep it so simple that it can be recognised at the size of a thumbnail. `kit.ts` has the shapes and the paint, and makes the name fit. A test fails when one is missing.
+
+### A reward for finding everything
+
+`rewards` in `location.ts` are sights that only come with the show for a complete place. They do not count as something to find, and have a `wait`: what a tap says before that. They get an `act()` like any sight, and the scene asks `won()` whether it is time. In Norway the giant flag from Morning Mood lands on a pole that was bare until then. `npm run look -- norway out.png home,won` shows it afterwards.
+
+### A sight with a song
+
+A sight can have a show of its own on the entire map: `songs/<id of the sight>.ts`, written like a finale. A tap plays it first and opens the card afterwards, and the card has a button to hear it again. `norway/songs/anthem.ts` is the national song, on the giant flag at Eidsvoll. `lyrics()` in `engine/lyrics.ts` puts the words in the landscape one line at a time. Give every line a `means: meaning('no', { en: '…' })`: whoever reads another language than the song gets the translation below it, in parentheses. Use words that are free to use, and write the translation yourself.
 
 ## finale.ts
 

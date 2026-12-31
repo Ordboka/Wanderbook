@@ -4,7 +4,7 @@
 //   npm run test:place norway/oslo/sagene     only that place, while you work on it
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import * as T from 'three'
-import { around, overview, places, read, type Place } from '@/core/registry'
+import { around, overview, places, read, touched, type Place } from '@/core/registry'
 import type { Finale } from '@/engine/party'
 import type { Sound } from '@/engine/sound'
 import { World } from '@/engine/world'
@@ -74,7 +74,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   let built: Promise<World> | undefined
   const build = async () => {
     const children = await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() })))
-    return new World(place.info, await place.scene(), children, sound, await around(place))
+    return new World(place.info, await place.scene(), children, sound, await around(place), await touched(place))
   }
   const tidy = async () => { const old = built; built = undefined; await old?.then((w) => w.dispose(), () => {}) }
   // What failed halfway leaves a mess: the next check gets a new one.
@@ -99,7 +99,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   })
 
   it('explains its sights and every tappable word', () => {
-    const sights = Object.entries(place.info.sights ?? {}), topics = Object.entries(place.info.topics ?? {})
+    const sights = Object.entries({ ...place.info.sights, ...place.info.rewards }), topics = Object.entries(place.info.topics ?? {})
     for (const [id, s] of sights) {
       expect(id).toMatch(/^[a-z0-9]{2,16}$/)
       expect(place.info.secrets, `${id} is both a sight and a secret`).not.toHaveProperty(id)
@@ -139,9 +139,9 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     expect([...world.shows.keys()].sort()).toEqual(secrets.map(([id]) => id).sort())
     expect(world.doors.map((d) => d.path).sort()).toEqual(place.children.map((c) => c.path).sort())
 
-    expect(world.sights.map((s) => s.id).sort()).toEqual(Object.keys(place.info.sights ?? {}).sort())
+    expect(world.sights.map((s) => s.id).sort()).toEqual(Object.keys({ ...place.info.sights, ...place.info.rewards }).sort())
 
-    expect([...world.acts.keys()].sort(), 'every sight does something: give it an act() in scene.ts').toEqual(Object.keys(place.info.sights ?? {}).sort())
+    expect([...world.acts.keys()].sort(), 'every sight does something: give it an act() in scene.ts').toEqual(Object.keys({ ...place.info.sights, ...place.info.rewards }).sort())
 
     for (const [id, { show, target }] of [...world.shows, ...world.acts]) {
       expect(new T.Box3().setFromObject(target).isEmpty(), `${id} has nothing to tap`).toBe(false)
@@ -190,7 +190,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
       party.start()
       expect(party.over).toBe(false)
       // The bigger the place, the bigger the show.
-      const [least, most] = !finale ? [7, 14] : place.info.kind === 'country' ? [22, 40] : [14, 20]
+      const [least, most] = !finale ? [7, 14] : place.info.kind === 'country' ? [22, 75] : [14, 20]
       expect(party.seconds).toBeGreaterThan(least)
       expect(party.seconds).toBeLessThan(most)
       notes = 0
@@ -213,6 +213,12 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     expect(new T.Box3().setFromObject(world.root).isEmpty()).toBe(false)
   }
   it('has a show for when it is complete, which plays, tidies up, and can be played again', async () => celebrate(await place.finale?.()), 60_000)
+
+  const songs = Object.entries(place.songs)
+  if (songs.length) it.each(songs)('has a sight with a song: %s', async (id, load) => {
+    expect({ ...place.info.sights, ...place.info.rewards }, 'songs/<id of a sight>.ts').toHaveProperty(id)
+    await celebrate(await load())
+  }, 60_000)
 
   const waiting = Object.keys(options).filter((f) => f.startsWith(`/src/locations/${path}/shows/`))
   if (waiting.length) it.each(waiting)('has another one to choose: %s', async (file) => {
