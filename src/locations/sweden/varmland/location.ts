@@ -6,27 +6,18 @@ export default defineLocation({
   tagline: 'Long lakes, long forests, and people who would rather tell you a story than give you a short answer.',
   coords: [59.95, 13.35],
   secrets: {
-    sola: {
-      name: 'The sun in Karlstad',
-      icon: '🌞',
+    ironclad: {
+      name: 'The island that thinks it is a ship',
+      icon: '🚢',
       difficulty: 'easy',
-      clue: 'In the town where the river meets the great lake, somebody is carrying a tray, and it is getting brighter.',
-      fact: 'Karlstad calls itself the city of the sun. It has nothing to do with the weather. The Sun was Eva Lisa Holtz, who served at an inn here in the 1700s and was so cheerful that people named her after it. Later she had an inn of her own.',
-      more: `She was born in Karlstad on New Year’s Day 1739, the daughter of a tailor, and lived to be 79. In the dialect of the town she is “Sola i Kallsta”. The inn became known as the Sun’s Inn, and the nickname outlived the building. In 2004 archaeologists found what was left of it, under what was about to become a shopping centre.
+      clue: 'By Filipstad in the east there is an island with a bench, two birches and a very pointed front.',
+      fact: 'John Ericsson, born near Filipstad, designed the Monitor: an American warship of iron that lay almost under water, with a gun turret that turned. In 1873 the town took three islets in its river and made them into one, in the shape of the ship.',
+      more: `He started early. At nine he built a small sawmill that ran on water. The blade had been the spring of a clock, and the shaft was cast from a broken pewter spoon. Later he was one of those who gave ships a propeller.
 
-She stands in bronze outside the Stadshotellet. She also has a bus and a sports hall named after her, which is more than most innkeepers get.`,
-      source: 'https://sv.wikipedia.org/wiki/Sola_i_Karlstad',
-    },
-    seal: {
-      name: 'The seal that stayed at home',
-      icon: '🕯️',
-      difficulty: 'medium',
-      clue: 'Outside Karlstad, eight men in black sit at a long table. One of them keeps patting his pockets.',
-      fact: 'In 1905 Sweden and Norway met in Karlstad to end their union, with soldiers ready on both sides. They agreed. But Norway’s prime minister, Christian Michelsen, had left his seal at home. So he used that of a mayor of Karlstad who had just died: Carl Moberg. C.M.',
-      more: `They had shared a king since 1814. In June 1905 the Norwegian parliament declared the union over, and Sweden wanted it done properly. Four men from each side met in the lodge of the Freemasons from the end of August. The hardest question was the Norwegian forts along the border, and at one point they went home for a week.
+In the American Civil War the North needed an answer to an iron ship of the South, which had been built on the hull of the Merrimack. On 9 March 1862 the two met at Hampton Roads. Each carried so much iron that the cannonballs did little harm. After three hours both turned back, and people have argued ever since about who won. Navies all over the world stopped building warships of wood.
 
-On 23 September they had a deal. Most of the forts had to go, the Sami kept their right to take reindeer across the border, and future quarrels would go to the court in The Hague. Sweden recognised Norway as a country of its own, and nobody had fired a shot.`,
-      source: 'https://sv.wikipedia.org/wiki/Karlstadskonventionen',
+Ericsson died in New York in 1889. He had asked to be buried at home, and the American navy brought him across the ocean. He lies in Filipstad, and when the town celebrates John Ericsson Day, the battle is fought once more in its bay, with the sale of coffee.`,
+      source: 'https://visitvarmland.com/filipstad/en/theme/i-john-ericssons-fotsteg',
     },
     elk: {
       name: 'Three years for one elk',

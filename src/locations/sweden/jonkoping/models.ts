@@ -57,7 +57,7 @@ export function church(kit: Kit, p: T.Object3D, x: number, z: number, y: number,
 }
 /** A house of the wild west: a shed behind a front that pretends to be more. Faces +z. */
 export function front(kit: Kit, p: T.Object3D, w: number, h: number, color: string, text: string, { porch = false, ink = '#3a2a20', board = '#f3e3bd', low = 0.55 } = {}) {
-  const g = kit.live(p); home(kit, g, 'shed', 0, -0.2, { w: w * 0.86, d: 0.22, h: h * low, wall: '#9a7450' })
+  const g = kit.live(p); home(kit, g, 'shed', 0, -0.2, { w: w - 0.18, d: 0.22, h: h * low, wall: '#9a7450' })
   kit.box(g, color, w, h, 0.05); kit.box(g, WHITE, w + 0.05, 0.035, 0.08, 0, h - 0.01, 0); for (let i = 1; i < Math.round(w / 0.07); i++) kit.box(g, '#5d4433', 0.006, h * 0.98, 0.054, -w / 2 + i * 0.07, 0, 0)
   kit.sign(g, text, 0.13, 0, h - 0.11, 0.032, { bg: board, ink, font: '700 86px "Rockwell", Georgia, serif' })
   kit.box(g, '#4a3326', 0.11, 0.21, 0.02, 0, 0, 0.028); for (const s of [-1, 1]) { kit.box(g, WHITE, 0.12, 0.14, 0.012, s * w * 0.31, 0.09, 0.026); kit.box(g, kit.window, 0.09, 0.11, 0.018, s * w * 0.31, 0.105, 0.026) }

@@ -8,7 +8,7 @@ import { NAME, county, floor, fog, phone, quiet, reach, repaint, spread, worker 
 export const title = 'The iron and the pancakes'
 const AT: [number, number] = [7.1, 0.5], WIDE = 4.8, SMALL = 0.7
 /** The four ironworks of the map, and how high the top of the chimney is above each. */
-const WORKS = [[5.28, 2.08], [6.52, 2.54], [5.69, -0.69], [6.55, 4.21]] as const, CHIMNEY = V(-0.26, 0.79, -0.1)
+const WORKS = [[4.9, 2.48], [6.23, 2.1], [5.69, -0.69], [6.17, 3.19]] as const, CHIMNEY = V(-0.26, 0.79, -0.1)
 
 export default defineFinale({
   text: 'The men who burned charcoal for the ironworks lived in huts in the forest, where milk and eggs did not keep. So they made a pancake without either: flour, water, salt and plenty of pork. It is called kolbulle, a charcoal bun, and people still fry it over open fires.',

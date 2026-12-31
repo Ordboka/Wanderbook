@@ -1,6 +1,7 @@
 import type * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, lerp } from '@/engine/ease'
+import { eaves } from '../eaves'
 import { dress, shuttle } from '../land'
 import { train } from '../vehicles'
 import { DRIFT, GREY, SNOW, dusk, field, ground } from './ground'
@@ -26,8 +27,10 @@ export default defineScene(place, {
     // ---------- churches, towns and villages, all with the lights on ----------
     for (const [lat, lon] of [[61.35, 16.45], [61.73, 17.0], [61.83, 16.16], [61.38, 15.88], [60.9, 16.75], [60.56, 16.35], [61.27, 16.97], [61.99, 16.65], [61.98, 17.35], [61.8, 15.75]]) { const [x, z] = land.clearing(lat, lon, 0.33), [u, v] = land.at(lat, lon); if (x !== u || z !== v || land.free(x, z, 0.2)) church(kit, root, x, z, land.floor(x, z) - 0.01, 0.95) }
     const towns = [[60.66, 17.2, 2.1], [61.73, 17.1, 1.2], [61.3, 17.06, 1.1], [60.61, 16.78, 0.9]].map(([a, b, r]) => [...land.at(a, b), r])
+    const roofs = eaves(0.24)
     for (const h of land.homes) {
       const town = towns.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r), y = h.y - 0.02, tight = land.clear(h.x, h.z) < 0.42
+      if (!(town ? roofs(h.x, h.z, 0.27, tight ? 0.2 : 0.34, h.turn) : roofs(h.x, h.z, 0.24, tight ? 0.24 : 0.36, h.turn))) continue
       if (town) cottage(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, w: 0.27, d: tight ? 0.2 : 0.34, h: 0.27, floors: 2, wall: ['#d9a05f', '#c97a55', '#d9cdb4', '#a85445', '#cbb078', '#8f9db3'][h.i % 6] })
       else cottage(kit, root, h.i % 9 === 4 ? 'ochre' : h.i % 7 === 3 ? 'shed' : 'falu', h.x, h.z, { y, turn: h.turn, i: h.i, d: tight ? 0.24 : 0.36, h: h.i % 5 === 1 && !tight ? 0.3 : 0.19, floors: h.i % 5 === 1 && !tight ? 2 : 1 })
       if (h.i % 4 === 0) { const g = kit.group(root, h.x, y, h.z); g.rotation.y = h.turn; star(kit, g, 0.05, 0, (town || h.i % 5 === 1 ? 0.24 : 0.16), (tight ? 0.13 : 0.19)) }

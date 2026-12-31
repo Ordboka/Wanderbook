@@ -20,7 +20,7 @@ export function sights({ kit, root, sound, sparks, act }: World3D, land: Land) {
   // ---------- Gammelstad: a song at the right window ----------
   {
     const church = oldChurch(kit, root), [cx, cz] = spots.church; church.position.set(cx + 0.12, height(cx, cz), cz); church.rotation.y = -0.12; kit.path(root, '#cdbf96', [[cx - 0.1, cz + 0.45], [cx + 0.1, cz + 0.75], [spots.stage[0] + 0.03, spots.stage[1] - 0.36]], 0.12, { y: height(cx, cz) + 0.012 })
-    const [x0, z0] = spots.stage, g = kit.live(root, x0, height(x0, z0), z0), N = 5, X = (i: number) => (i - 2) * 0.5, FRONT = 0.2, LANE = 0.5
+    const [x0, z0] = spots.stage, g = kit.live(root, x0, height(x0, z0), z0), N = 5, X = (i: number) => (i - 2) * 0.53, FRONT = 0.2, LANE = 0.5
     kit.path(g, '#cdbf96', [[-1.35, LANE], [-0.5, LANE + 0.02], [0.5, LANE - 0.02], [1.35, LANE]], 0.34, { y: 0.012 })
     const rooms = Array.from({ length: N }, (_, i) => { const c = [kit.live(g), kit.live(g), kit.live(g)] as const; sleeper(kit, g, c[0], c[1], X(i), 0, 0, i + 2, 1.42); return c })
     const cast = kit.live(g), COATS = ['#7a2f38', '#2f4a6b', '#5a4a40', '#3f5a4c', '#8a6a3c'], folk = COATS.map((c, i) => doll(kit, cast, c, i % 2 ? { hat: '#2b2430', trousers: '#3a3230' } : { skirt: ['#5a2430', '#2f4a6b', '#4a3a30'][i / 2], scarf: ['#f4efe3', '#e8b63e', '#c9d6dd'][i / 2] }))

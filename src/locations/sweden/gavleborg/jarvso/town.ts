@@ -3,6 +3,7 @@ import * as T from 'three'
 import { dice } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { pave } from '@/locations/norway/buskerud/kongsberg/ways'
+import { eaves } from '../../eaves'
 import { flag, home, rowboat } from '../../shared'
 import { BASE, BROOK, CHURCH, CROSS, FLAX, HARGA, HOLE, HOTEL, ISLE, LIFTS, MILL, PEAK, R, RIVER, STAGE, STATION, SECOND, TRAIL, WATER, WHEEL, YARD, ZOO, brook, dry, flax, lay, level, off, open, piste, track, ways } from './land'
 import { TILE, barn, birch, farm, gatehouse, hayrack, pavilion, pharmacy, pine } from './models'
@@ -35,24 +36,25 @@ export function town({ kit, root, ground }: Stage) {
   // Nothing tall between the camera and a show.
   const VIEWS: [P2, number, number, number?][] = [[MILL, 1.5, 4, 0.36], [HARGA, 1.3, 4.6], [ZOO, 1.5, 4.8], [YARD, 1.5, 3.4], [STAGE, 1.15, 4.4], [HOLE, 1.05, 3.6, -0.24], [CHURCH, 1.35, 1.8], [[-6.0, -2.1], 1.2, 4.4], [[-7.6, -3.1], 0.9, 2.6], [[7.7, 9.3], 1.3, 5, -0.3]]; const view = (x: number, z: number, r = 0) => VIEWS.some(([[a, b], w, l, q = 1.01]) => { const vx = Math.sin(q), vz = Math.cos(q), u = (x - a) * vx + (z - b) * vz, v = (x - a) * vz - (z - b) * vx; return u > -0.3 - r && u < l + r && Math.abs(v) < w + r * 0.8 })
   // ---------- houses along the roads ----------
-  const homes: [number, number, number][] = [], free = (x: number, z: number, r: number) => !view(x, z, r) && Math.hypot(x, z) < R - 0.7 && dry(x, z) > r + 0.05 && flax(x, z) > r && off(BROOK, x, z) > r + 0.12 && piste(x, z) > r + 0.3 && track(x, z) > r + 0.2 && LIFTS.every((l) => off([l.from, l.to], x, z) > r + (l.on ? 0.42 : 0.1)) && [...taken, ...homes].every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r)
+  const roofs = eaves(), homes: [number, number, number][] = [], free = (x: number, z: number, r: number) => !view(x, z, r) && Math.hypot(x, z) < R - 0.7 && dry(x, z) > r + 0.05 && flax(x, z) > r && off(BROOK, x, z) > r + 0.12 && piste(x, z) > r + 0.3 && track(x, z) > r + 0.2 && LIFTS.every((l) => off([l.from, l.to], x, z) > r + (l.on ? 0.42 : 0.1)) && [...taken, ...homes].every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r)
   const flat = (x: number, z: number, w: number, d: number, turn: number) => { const c = Math.cos(turn), s = Math.sin(turn), ys = [-0.5, 0, 0.5].flatMap((a) => [-0.5, 0, 0.5].map((b) => ground(x + a * w * c + b * d * s, z - a * w * s + b * d * c))); return { lo: Math.min(...ys), y: Math.max(...ys) + 0.01 } }
   const foot = (g: T.Object3D, w: number, d: number, h: number) => { if (h > 0.02) kit.box(g, '#a9a49a', w + 0.02, h + 0.05, d + 0.02, 0, -h - 0.05, 0) }
   let n = 0
+  roofs(3.4, -3.6, 0.1, 0.1, 0); roofs(0.2, 5.7, 0.1, 0.1, 0); roofs(3.3, -5.4, 0.1, 0.1, 0) // people walk here
   const row = (name: string, thick: number, from: number, to: number, big = 0, sides = [-1, 1]) => {
     const w = ways.way(name); for (const k of sides) for (let i = Math.round(from / 0.1); i < Math.min(w.dots.length, to / 0.1); i++) {
       const p = w.dots[i], q = n + 1, large = dice(q, 21) < big, W = large ? 0.9 : 0.27, D = large ? 0.4 : 0.36, o = w.half + D / 2 + (large ? 0.24 : 0.14), x = p.x - p.dz * k * o, z = p.z + p.dx * k * o, r = large ? 0.5 : 0.24
       if (p.open || dice(i, k + 5) > thick || !free(x, z, r) || ways.near(x, z).d < (large ? 0.42 : 0.3)) continue
-      const turn = Math.atan2(p.x - x, p.z - z), t = flat(x, z, W, D, turn); if (t.y - t.lo > 0.24) continue
+      const turn = Math.atan2(p.x - x, p.z - z), t = flat(x, z, W, D, turn); if (t.y - t.lo > 0.24 || !roofs(x, z, W, D, turn)) continue
       homes.push([x, z, r]); n++; const g = put(x, z, t.y, turn); foot(g, W, D - 0.04, t.y - t.lo)
       if (large) farm(kit, g, q); else home(kit, g, q % 6 === 3 ? 'ochre' : 'falu', 0, 0, { w: W, d: D, h: q % 4 === 1 ? 0.3 : 0.21, floors: q % 4 === 1 ? 2 : 1, i: q, wall: q % 7 === 5 ? '#f4efe0' : q % 9 === 7 ? '#8fb0b8' : undefined, chimney: q % 2 > 0 })
     }
   }
   row('r83', 0.9, 8.5, 17.5); row('ojev', 1, 0.3, 99); row('vallmo', 0.9, 0.3, 5.6); row('kyrkby', 0.8, 0.4, 9, 0.12); row('x700', 0.9, 0.5, 4.2); row('strand', 0.8, 1.2, 13, 0.18); row('r83', 0.5, 17.5, 26, 0.3); row('r83', 0.35, 2, 8.5, 0.2); row('x704', 0.5, 1.6, 13, 0.75); row('x700', 0.7, 13.6, 24, 0.7); row('x660', 0.14, 4.2, 14, 0.8, [-1, 1]); row('kalv', 0.6, 3, 9, 0.9); row('x696', 0.5, 1.5, 14)
   // The village behind the station and up the hill.
-  for (let i = 0; i < 500 && n < 175; i++) { const x = -5.6 + 8.6 * dice(i, 31), z = -8.6 + 11.5 * dice(i, 32), turn = Math.PI / 2 + 0.3 * (dice(i, 3) - 0.5), t = flat(x, z, 0.27, 0.34, turn); if (!free(x, z, 0.27) || ways.near(x, z).d < 0.3 || t.y - t.lo > 0.2) continue; homes.push([x, z, 0.27]); n++; const g = put(x, z, t.y, turn); foot(g, 0.27, 0.32, t.y - t.lo); home(kit, g, i % 5 === 2 ? 'ochre' : 'falu', 0, 0, { w: 0.26, d: 0.34, h: 0.2, i, wall: i % 6 === 4 ? '#f4efe0' : undefined, chimney: i % 2 > 0 }) }
+  for (let i = 0; i < 500 && n < 175; i++) { const x = -5.6 + 8.6 * dice(i, 31), z = -8.6 + 11.5 * dice(i, 32), turn = Math.PI / 2 + 0.3 * (dice(i, 3) - 0.5), t = flat(x, z, 0.27, 0.34, turn); if (!free(x, z, 0.27) || ways.near(x, z).d < 0.3 || t.y - t.lo > 0.2 || !roofs(x, z, 0.26, 0.34, turn)) continue; homes.push([x, z, 0.27]); n++; const g = put(x, z, t.y, turn); foot(g, 0.27, 0.32, t.y - t.lo); home(kit, g, i % 5 === 2 ? 'ochre' : 'falu', 0, 0, { w: 0.26, d: 0.34, h: 0.2, i, wall: i % 6 === 4 ? '#f4efe0' : undefined, chimney: i % 2 > 0 }) }
   // Holiday cottages below the lifts.
-  for (let i = 0; i < 90; i++) { const x = -6.6 + 2.0 * dice(i, 41), z = -5.6 + 3.2 * dice(i, 42), t = flat(x, z, 0.3, 0.3, 1.2); if (!free(x, z, 0.25) || t.y - t.lo > 0.26) continue; homes.push([x, z, 0.25]); const g = put(x, z, t.y, 1.2); foot(g, 0.26, 0.28, t.y - t.lo); home(kit, g, 'shed', 0, 0, { w: 0.26, d: 0.3, h: 0.17, i, wall: '#6b4a38' }) }
+  for (let i = 0; i < 90; i++) { const x = -6.6 + 2.0 * dice(i, 41), z = -5.6 + 3.2 * dice(i, 42), t = flat(x, z, 0.3, 0.3, 1.2); if (!free(x, z, 0.25) || t.y - t.lo > 0.26 || !roofs(x, z, 0.26, 0.3, 1.2)) continue; homes.push([x, z, 0.25]); const g = put(x, z, t.y, 1.2); foot(g, 0.26, 0.28, t.y - t.lo); home(kit, g, 'shed', 0, 0, { w: 0.26, d: 0.3, h: 0.17, i, wall: '#6b4a38' }) }
 
   // ---------- flax in flower ----------
   const pos: number[] = [], col: number[] = [], c = new T.Color(), tri = (q: number[][], s: string, k: number) => { c.set(s).multiplyScalar(k); for (const v of q) { pos.push(...v); col.push(c.r, c.g, c.b) } }
