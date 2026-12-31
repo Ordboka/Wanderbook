@@ -29,7 +29,7 @@ export default defineScene(place, {
     // ---------- what stands alone ----------
     /** A free spot nearby, or nothing: Öland is narrow. */
     const room = (lat: number, lon: number, r: number) => { const p = land.clearing(lat, lon, r); return land.reserved(...p, 0) ? p : undefined }
-    { const s = land.spot('borgholm'); const g = kit.group(root, s.x, land.floor(s.x, s.z) - 0.01, s.z); g.rotation.y = 0.3; ruin(kit, g, 0.27) }
+    { const s = land.spot('borgholm'); const g = kit.group(root, s.x - 0.12, land.floor(s.x - 0.12, s.z - 0.08) - 0.01, s.z - 0.08); g.rotation.y = 0.3; ruin(kit, g, 0.27) }
     { // Eketorp: a round wall with houses along the inside, sharp ends to the middle.
       const s = land.spot('eketorp'), g = kit.group(root, s.x, land.floor(s.x, s.z), s.z); for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (i % 13 !== 6) kit.box(g, ['#c9c3b2', '#b7b1a1', '#d5cfbd'][i % 3], 0.1, 0.1 + 0.02 * dice(i, 1), 0.07, Math.sin(a) * 0.36, -0.01, Math.cos(a) * 0.36).rotation.y = a } for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + 0.2; if (i % 5 === 3) continue; const h = kit.group(g, Math.sin(a) * 0.25, 0, Math.cos(a) * 0.25); h.rotation.y = a; kit.cut(h, '#a8925f', [[-0.055, 0.015], [0.055, 0.015], [0, 0.1]], 0.15, 0, 0, 0) } kit.cut(g, '#a8925f', [[-0.06, 0.015], [0.06, 0.015], [0, 0.11]], 0.15)
     }
@@ -63,7 +63,7 @@ export default defineScene(place, {
     const isle = land.spot('stone'), quay = land.locate(57.262, 16.53), path = new T.CatmullRomCurve3([new T.Vector3(quay.x, 0, quay.z), new T.Vector3(lerp(quay.x, isle.x, 0.4), 0, quay.z - 0.75), new T.Vector3(isle.x - 0.4, 0, isle.z - 1.35)]), lane = path.getPoints(24)
 
     // ---------- the coast of a thousand rocks ----------
-    for (let i = 0; i < 230; i++) { const lat = 57.0 + 0.98 * dice(i, 1), lon = 16.48 + (lat > 57.5 ? 0.38 : 0.12) * dice(i, 2) + (lat - 57) * 0.12, [x, z] = land.at(lat, lon); if (land.height(x, z) > 0 || !land.inside(x, z) || Math.hypot(x - land.spot('stone').x, z - land.spot('stone').z) < 1.7 || oland(x, z) || lane.some((p) => Math.hypot(p.x - x, p.z - z) < 0.36)) continue; const r = 0.05 + 0.11 * dice(i, 3) ** 2; kit.ball(root, ['#a9958a', '#9c8f86', '#b8a294'][i % 3], r, x, -0.005, z, 0.035 + r * 0.2, r * (0.6 + 0.4 * dice(i, 4))); if (r > 0.11) (i % 2 ? pine : oak)(kit, root, x, z, 0.03, 0.17, i) }
+    for (let i = 0; i < 230; i++) { const lat = 57.0 + 0.98 * dice(i, 1), lon = 16.48 + (lat > 57.5 ? 0.38 : 0.12) * dice(i, 2) + (lat - 57) * 0.12, [x, z] = land.at(lat, lon); if (land.height(x, z) > 0 || !land.inside(x, z) || Math.hypot(x - land.spot('stone').x, z - land.spot('stone').z) < 1.7 || oland(x, z) || lane.some((p) => Math.hypot(p.x - x, p.z - z) < 0.36) || Math.abs(Math.hypot(x - 3.38, z - 1.35) - 0.4) < 0.28 /* a yacht goes round here */) continue; const r = 0.05 + 0.11 * dice(i, 3) ** 2; kit.ball(root, ['#a9958a', '#9c8f86', '#b8a294'][i % 3], r, x, -0.005, z, 0.035 + r * 0.2, r * (0.6 + 0.4 * dice(i, 4))); if (r > 0.11) (i % 2 ? pine : oak)(kit, root, x, z, 0.03, 0.17, i) }
 
     // ---------- pine and spruce, copper oaks where people live, juniper on the plain ----------
     land.plant(1150, (x, z, metres, i) => {

@@ -14,7 +14,7 @@ const ponds = [
 const plan = {
   relief, border, water: { ...water, lakes: [...water.lakes, ...ponds] }, perKm: 0.225, rise: 2.8, rim: 19.6, squeeze: 0.74, turn: Math.PI / 2, center: [56.79, 14.6], soft: 2,
   spots: {
-    vaxjo: [56.866, 14.822, 1.05], thor: [57.055, 14.775, 1.35], glass: [56.86, 15.41, 1.3], flatpack: [56.578, 14.04, 1.05], singer: [56.845, 13.98, 1.05], cake: [56.555, 15.09, 1.0],
+    vaxjo: [56.866, 14.822, 1.05], thor: [57.055, 14.775, 1.35], glass: [56.86, 15.41, 1.3], flatpack: [56.578, 14.04, 1.05], singer: [56.845, 13.98, 1.25], cake: [56.555, 15.09, 1.0],
     ruin: [56.941, 14.777, 0.2, 0.62],
   },
   routes: [

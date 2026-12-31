@@ -3,7 +3,7 @@ import { defineScene } from '@/core/types'
 import { dice } from '@/engine/ease'
 import { bus } from '@/locations/norway/vehicles'
 import { reindeer } from '@/locations/norway/trondelag/parts'
-import { dress, journey, nearest, run, shuttle } from '../land'
+import { dress, journey, nearest, shuttle } from '../land'
 import { home } from '../shared'
 import { train } from '../vehicles'
 import { april, ground, wet } from './ground'
@@ -32,6 +32,8 @@ export default defineScene(place, {
     const kiruna = land.spot('kiruna'); for (const [x, z, t, i] of [[-0.86, 0.34, 0.5, 0], [-0.88, -0.14, 0.2, 1], [-1.36, 0.2, 0.3, 2], [-0.6, -0.6, 0.1, 3]] as const) home(kit, root, i === 1 ? 'ochre' : 'falu', kiruna.x + x, kiruna.z + z, { y: kiruna.y - 0.01, turn: t, i })
     // Nothing tall between a show and those who watch it from the south.
     for (const k of ['market', 'icehotel', 'cars', 'mirror', 'golf', 'palt'] as const) { const s = land.spot(k); land.keep(s.x, s.z + s.r + 0.3, 0.6) }
+    // The herd has a marsh to itself.
+    const walk: [number, number][] = [[-1.35, 0.1], [-0.2, -1.1], [1.3, -0.2], [0.3, 0.95]].map(([a, b]) => [4 + a, b - 1.2]); for (let k = 0; k < 40; k++) { const [x, z] = around(k / 40); land.keep(x, z, 0.34) }
     land.plant(1350, (x, z, m, i) => {
       const bog = wet(x, z) > 0.76
       if (m > 720 || (bog && dice(i, 5) > 0.16) || dice(i, 1) > 0.86) return
@@ -51,16 +53,14 @@ export default defineScene(place, {
     })
     const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#2f3440', '#e2a93a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), coach = kit.live(root); bus(kit, coach, { body: '#d8402f', front: '#e9ecee', roof: '#e9ecee' }, { len: 0.42, h: 0.15, w: 0.13, y: 0.03 })
     const iron = lines.malmbanan, mine = nearest(iron.way, land.locate(67.95, 20.3))
-    const herd = Array.from({ length: 13 }, (_, i) => reindeer(kit, root, 0.42 + 0.08 * dice(i, 2), ['#a3917c', '#8f7a66', '#d9d0c2', '#7d6b5a'][i % 4])), walk: [number, number][] = [[-1.35, 0.1], [-0.2, -1.1], [1.3, -0.2], [0.3, 0.95]].map(([a, b]) => [4 + a, b - 1.2]); for (let k = 0; k < 24; k++) { const [x, z] = around(k / 24); land.keep(x, z, 0.3) }
+    const herd = Array.from({ length: 13 }, (_, i) => reindeer(kit, root, 0.42 + 0.08 * dice(i, 2), ['#a3917c', '#8f7a66', '#d9d0c2', '#7d6b5a'][i % 4]))
     /** A slow round over one marsh, 0 to 1. */
     function around(k: number): [number, number] { const q = (((k % 1) + 1) % 1) * 4, i = Math.floor(q), f = q - i, p = [-1, 0, 1, 2].map((d) => walk[(i + d + 4) % 4]), mix = (n: 0 | 1) => 0.5 * (2 * p[1][n] + (p[2][n] - p[0][n]) * f + (2 * p[0][n] - 5 * p[1][n] + 4 * p[2][n] - p[3][n]) * f * f + (3 * p[1][n] - p[0][n] - 3 * p[2][n] + p[3][n]) * f ** 3); return [mix(0), mix(1)] }
     const clouds = [[-11, 7, -9, 1.2], [8, 6.6, -14, 1.1], [15, 6, 4, 1]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s))
-    /** There and back between two places, the whole train on the line. At the end the engine goes to the other end of it, as engines do. */
-    const ply = (cars: Parameters<typeof run>[0], line: typeof iron, t: number, speed: number, from: number, to: number, gap = 0.48) => { const tail = (cars.length - 1) * gap, long = to - from - tail, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(cars, line, back ? to - tail - Math.min(long, k - long - 2) : from + tail + Math.min(long, k), back, gap, 0) }
     every((t) => {
-      ply(ore, iron, t, 0.5, 0.4, mine - 0.3, 0.44); ply(norr, iron, t + 9, 0.65, mine + 1, iron.way.long - 0.4); shuttle(old, lines.inlandsbanan, t, 0.4); ply(coast, lines.haparandabanan, t + 5, 0.5, 0.4, lines.haparandabanan.way.long - 0.4)
+      shuttle(ore, iron, t, 0.5, [0.4, mine - 0.3], 0.44); shuttle(norr, iron, t + 9, 0.65, [mine + 1, iron.way.long - 0.4]); shuttle(old, lines.inlandsbanan, t, 0.4); shuttle(coast, lines.haparandabanan, t + 5, 0.5)
       ;[lines.e4, lines.e10, lines.e45].forEach((l, i) => { shuttle([cars[i * 2]], l, t + i * 9, 0.55, undefined, 0.48, 0.03); shuttle([cars[i * 2 + 1]], l, t + i * 7 + l.way.long, 0.5, undefined, 0.48, 0.03) }); shuttle([coach], lines.r95, t + 3, 0.42, undefined, 0.48, 0.03)
-      herd.forEach((d, i) => { const k = t * 0.006 - i * 0.011, [x, z] = around(k), [u, v] = around(k + 0.004), side = 0.13 * Math.sin(i * 2.6), l = Math.hypot(u - x, v - z) || 1, px = x - ((v - z) / l) * side, pz = z + ((u - x) / l) * side; d.position.set(px, land.floor(px, pz) + 0.012 * Math.abs(Math.sin(t * 5 + i)), pz); d.rotation.y = Math.atan2(-(v - z), u - x) })
+      herd.forEach((d, i) => { const k = t * 0.006 - i * 0.045, [x, z] = around(k), [u, v] = around(k + 0.004), side = 0.13 * Math.sin(i * 2.6), l = Math.hypot(u - x, v - z) || 1, px = x - ((v - z) / l) * side, pz = z + ((u - x) / l) * side; d.position.set(px, land.floor(px, pz) + 0.012 * Math.abs(Math.sin(t * 5 + i)), pz); d.rotation.y = Math.atan2(-(v - z), u - x) })
       clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
     })
 
