@@ -3,6 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Mjøsa',
   kind: 'area',
+  also: ['Lillehammer', 'Hamar', 'Gjøvik'],
   tagline: 'Norway’s largest lake, and the three towns that share it: Lillehammer, Hamar and Gjøvik. In 1994 they invited the whole world to come and play in the snow.',
   coords: [61.12, 10.47],
   was: ['norway/lillehammer', 'norway/innlandet/lillehammer'],

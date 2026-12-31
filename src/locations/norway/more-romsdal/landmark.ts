@@ -5,7 +5,8 @@ import { dice } from '@/engine/ease'
 // A steep peak with snow on it, and the Atlantic Road jumping over the sea in front.
 const landmark: Landmark = (kit, g) => {
   g.rotation.y = 0.15; g.scale.setScalar(1.2)
-  kit.disk(g, '#3f9fc4', 0.62, 0.05, 0, 0, 0.05, 0.6, 24)
+  kit.disk(g, '#8fc068', 0.64, 0.12, 0, -0.05, 0, 0.6, 11)
+  kit.area(g, '#3f9fc4', [[-0.6, 0.16], [-0.3, 0.12], [0.1, 0.1], [0.6, 0.14], [0.52, 0.34], [0.3, 0.52], [0, 0.58], [-0.3, 0.52], [-0.52, 0.34]], { h: 0.02, y: 0.065 })
   const peak = (x: number, z: number, r: number, h: number, seed: number) => {
     const n = 7, at = [[r, 0], [r * 0.62, h * 0.4], [r * 0.24, h * 0.76], [0, h]], pos: number[] = [], col: number[] = [], c = new T.Color()
     const p = (i: number, j: number) => { const a = ((j % n) / n) * Math.PI * 2 + seed, k = i && i < 3 ? 0.78 + 0.44 * dice(i + seed, j % n) : 1; return [x + Math.cos(a) * at[i][0] * k, at[i][1], z + Math.sin(a) * at[i][0] * k] }

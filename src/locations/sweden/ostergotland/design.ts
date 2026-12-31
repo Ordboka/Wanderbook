@@ -9,8 +9,9 @@ const bale = (i: number) => `<g transform="rotate(${i * 80} 23 27)"><circle cx="
 
 // The staircase at Berg in a field of wheat. The buttons are bales of straw.
 export default defineDesign(() => ({
+  about: 'The locks at Berg, where the Göta Canal climbs a hill like a staircase and the boats go up one step at a time. The buttons are round bales of straw from the fields beside it.',
   band: svg(240, 72, `<rect width="240" height="72" fill="#a9d3ec"/><path d="M0 34h240v38H0z" fill="${WHEAT}"/>${times(48, (i) => `<path d="M${i * 5 + 2} ${46 + (i % 3) * 2}v-13m-2 2l2 3 2-3m-4-3l2 3 2-3" stroke="${i % 2 ? '#c9952c' : STRAW}" stroke-width="1.300" fill="none"/>`)}${lock(24, 52, 38)}${lock(62, 44, 38)}${lock(100, 36, 38)}<path d="M138 41h38v31h-38z" fill="${STONE}"/><path d="M138 41h38v9h-38z" fill="${WATER}"/><path d="M72 48h16l5-1-4 7H75z" fill="#fff"/><path d="M78 48v-5h7l3 5z" fill="#fff"/><path d="M74 51h16" stroke="#1f5f9a" stroke-width="1.500"/><circle cx="75" cy="42" r="2.200" fill="#6d4630"/><path d="M73 45h4v4h-4z" fill="#e2503c"/>`),
-  paper: '#fffaea', pen: INK, accent: '#1f6a96', stamp: '#c08a1e', north: '#c8402f', south: '#fffaea',
+  paper: '#fffaea', pen: INK, accent: '#1f6a96', stamp: '#c08a1e', blank: `<path d="M6 10v32M42 10v32M8 12l16 6 16-6M8 38l16-6 16 6M24 18v14M8 25l16 0 16 0M4 42h40"/>`, north: '#c8402f', south: '#fffaea',
   css: `
   ${buttons(46, 54, 4, bale)}
   & .round { color: ${INK}; } & .round .icon { width: 19px; height: 19px; }

@@ -5,6 +5,7 @@ const BLUE = '#1f3f77', GOLD = '#d3a13a', star = (x: number, y: number, r: numbe
 
 // Marble, a Greek key and coins of two metals. Countries without a design of their own have this one too.
 export default defineDesign(() => ({
+  about: 'The band is a Greek key, a line that turns in on itself and goes on without a break. It has run around temples and vases since ancient Greece. The buttons are coins made of two metals, like the euro.',
   band: svg(60, 72, `<rect width="60" height="72" fill="${BLUE}"/><path d="M0 0h60v6H0zM0 66h60v6H0z" fill="${GOLD}"/><path d="M0 57H60M5 57V16H50V46H20V31H36" fill="none" stroke="#f6e7bd" stroke-width="6"/>`),
   tall: 0.42,
   paper: '#fbfaf5',

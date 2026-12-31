@@ -12,11 +12,13 @@ const cap = () => `<path d="M4 34Q-1 21 3 13 8 3 23 3t20 10q4 8-1 21z" fill="#ff
 
 // The last evening of April: fires on the plain, the cathedral against the sky, and a white cap for whoever wants one.
 export default defineDesign(() => ({
+  about: 'The last evening of April, when bonfires are lit on the plain and Uppsala says that it is spring. The buttons are the white caps that the students put on at three o’clock that day.',
   band: svg(240, 72, `<rect width="240" height="72" fill="${DUSK}"/><path d="M0 0h240v18H0z" fill="#b9b3d6"/><path d="M0 18h240v12H0z" fill="#dcbcb8"/><path d="M0 53q60-6 120-2t120 2v19H0z" fill="${WHEAT}"/><path d="M0 60q50-5 110 0t130-1v13H0z" fill="${HAY}"/><path d="M60 60l50-1 24 13H40z" fill="#9c7452"/>${dome(92, 53)}${castle(158, 53)}${fire(22, 58, 0.9)}${fire(58, 63, 0.7)}${fire(218, 62, 1)}`),
   paper: '#fffaf1',
   pen: INK,
   accent: '#a1452f',
   stamp: '#5a6aa8',
+  blank: `<path d="M10 26q0-13 14-13t14 13zM10 26v6h28v-6M10 32q-6 1-6 5 8 2 18-2"/><circle cx="24" cy="29" r="1.6"/>`,
   north: BRICK,
   south: '#e9e3d6',
   css: `

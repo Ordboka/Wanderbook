@@ -40,9 +40,9 @@ export default defineFinale({
   text: 'Few graves with a Viking ship in them have ever been found, and three lie in this one small county: Oseberg, Gokstad and Borre. The carvers could not leave a plank alone, so animals grip each other all the way up the stem. We let them out for a moment.',
   source: 'https://lbg.ac.at/news/new-viking-age-ship-burial-discovered-in-vestfold/',
 
-  // A farmer digs a little too deep, and the ship under his feet takes him along. Its horn wakes the two other hills. Three ships, three golden animals, one name: and when it is written, it turns out to be alive.
+  // A farmer digs a little too deep, and the ship under his feet takes him along. Its horn wakes the two other hills. Three ships, and the gold on each stem lets go and leaps. Where the three of them bite, the whole name is there at once, and it turns out to be alive.
   show({ kit, root, sound, sparks, sky, facing, reach, target, perform }) {
-    const OPEN = 2.35, SAIL = 6.5, DONE = 11.7, PULL = 14.8, HOME = 15.8, DIVE = 17, SHUT = 17.5, END = 19.9, V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
+    const OPEN = 2.35, SAIL = 6.5, BITE = 7.8, DONE = 9.1, PULL = 12.9, HOME = 13.9, DIVE = 15.1, SHUT = 15.6, END = 18, V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
     const name = spell('VESTFOLD', { sky, facing, reach }, CARVED), sheet = kit.live(root), M = V(8.35, 0.27, -6), gold = kit.lit('#ffc84a'), glint = kit.live(root); glint.scale.x = 0.88; const sea = mirror(glint)
 
     // ---------- the three hills ----------
@@ -74,25 +74,14 @@ export default defineFinale({
     kit.rod(spade, '#b98a52', [0, 0.18, 0], [0, -0.3, 0], 0.014); kit.box(spade, '#8d98a0', 0.12, 0.15, 0.015, 0, -0.44, 0)
 
     // ---------- the carving ----------
-    // Three tips of gold, one from each ship, start together and finish together. Between two strokes they fly in a curve.
-    interface Leg { i: number; from: number; long: number; at(k: number, out: T.Vector3): T.Vector3 }
-    const paper = (i: number, k: number, out: T.Vector3) => { const p = name.strokes[i].at(k); return out.set(p.x, p.y, 0.02) }
-    const pens = [[0, 1], [2, 3, 4], [5, 6, 7]].map((mine) => {
-      const legs: Leg[] = [], own = name.strokes.map((s, i) => ({ s, i })).filter(({ s }) => mine.includes(s.letter)); let sum = 0
-      own.forEach(({ s, i }, n) => {
-        if (n) {
-          const a = paper(i - 1, 1, V(0, 0, 0)), b = paper(i, 0, V(0, 0, 0)), u = name.strokes[i - 1].way(1), w = s.way(0), r = Math.min(0.55, 0.2 + a.distanceTo(b) * 0.4), c = new T.CubicBezierCurve3(a, V(a.x + u.x * r, a.y + u.y * r, 0.25), V(b.x - w.x * r, b.y - w.y * r, 0.25), b), long = c.getLength() * 0.6
-          legs.push({ i: -1, from: sum, long, at: (k, o) => c.getPointAt(k, o) }); sum += long
-        }
-        legs.push({ i, from: sum, long: s.long, at: (k, o) => paper(i, k, o) }); sum += s.long
-      })
-      const xs = own.flatMap(({ s }) => [0, 0.25, 0.5, 0.75, 1].map((k) => s.at(k).x))
-      return { legs, sum, a: Math.min(...xs), b: Math.max(...xs), at: (d: number, o: T.Vector3) => { const x = Math.min(sum, Math.max(0, d)), l = legs[Math.max(0, legs.findLastIndex((q) => q.from <= x))]; return l.at(Math.min(1, (x - l.from) / l.long), o) }, when: (d: number) => SAIL + (d / sum) * (DONE - SAIL) }
-    })
+    // One leap from every ship, and each bites where its letters are. From there the gold runs out to all sides at the same time.
+    const leaps = [[0, 1], [2, 3, 4], [5, 6, 7]].map((mine) => {
+      const dots = name.strokes.filter((s) => mine.includes(s.letter)).flatMap((s) => [0, 0.25, 0.5, 0.75, 1].map((k) => s.at(k))), xs = dots.map((p) => p.x), a = Math.min(...xs), b = Math.max(...xs)
+      return { mine, a, b, hit: V((a + b) / 2, dots.reduce((v, p) => v + p.y / dots.length, 0), 0.02) }
+    }), RUNS = 0.5, born = (letter: number, x: number, y: number) => { const { hit } = leaps.find((l) => l.mine.includes(letter))!; return BITE + RUNS * Math.min(1, Math.hypot(x - hit.x, y - hit.y) / 1.9) }
     const pos: number[] = [], us: number[] = [], ss: number[] = [], ls: number[] = [], births: number[] = [], turns: number[] = [], rates: number[] = [], under: number[] = [], above: number[] = []
     const lines = [...'VESTFOLD'].flatMap((c) => (RUNES[c].slice(1) as P[][]).map((line, n) => ({ line, top: !n })))
-    for (const { legs, when } of pens) legs.forEach(({ i, from, long }) => {
-      if (i < 0) return
+    name.strokes.forEach(({ long, letter }, i) => {
       const { line, top } = lines[i], start = name.strokes[i].at(0), v = line.map(([x, y]) => new T.Vector2(x - line[0][0] + start.x, y - line[0][1] + start.y)), last = v.length - 1, round = v[0].distanceTo(v[last]) < 0.01, cap = WIDE * SPREAD
       const ways = v.slice(1).map((q, j) => q.clone().sub(v[j]).normalize()), lean = (j: number) => { const a = ways[j ? j - 1 : last - 1], b = ways[j % last]; return Math.tan(Math.atan2(a.cross(b), a.dot(b)) / 2) } // half of the turn at a corner
       let d0 = 0
@@ -102,13 +91,13 @@ export default defineFinale({
         const w0 = open[0] ? 0 : Math.PI / 2, w1 = w0 + Math.max(1, Math.round((((d1 - d0) / (WIDE * 4.6)) * 2 * Math.PI - (open[0] === open[1] ? 0 : Math.PI / 2)) / Math.PI)) * Math.PI + (open[0] === open[1] ? 0 : Math.PI / 2), rate = (w1 - w0) / (d1 - d0)
         for (const end of [0, 1]) for (const side of [-1, 1]) {
           const d = end ? (open[1] ? d1 + cap : d1 - side * cap * lean(j + 1)) : open[0] ? d0 - cap : d0 + side * cap * lean(j)
-          pos.push(v[j].x + w.x * (d - d0) - w.y * cap * side, v[j].y + w.y * (d - d0) + w.x * cap * side, 0); us.push(SPREAD * side); ss.push(d); ls.push(round ? -long : long); births.push(when(from + d)); turns.push(w0 + (d - d0) * rate); rates.push(rate)
+          pos.push(v[j].x + w.x * (d - d0) - w.y * cap * side, v[j].y + w.y * (d - d0) + w.x * cap * side, 0); us.push(SPREAD * side); ss.push(d); ls.push(round ? -long : long); births.push(born(letter, pos[pos.length - 3], pos[pos.length - 2])); turns.push(w0 + (d - d0) * rate); rates.push(rate)
         }
         ;(top ? above : under).push(first, first + 1, first + 2, first + 1, first + 3, first + 2); d0 = d1
       })
     })
     const strip = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setIndex([...under, ...above]); for (const [k, v] of [['u', us], ['s', ss], ['len', ls], ['born', births], ['turn', turns], ['rate', rates]] as const) strip.setAttribute(k, new T.Float32BufferAttribute(v, 1))
-    const clock = { t: { value: 0 }, off: { value: 0 } }, W = WIDE.toFixed(3)
+    const clock = { t: { value: 0 }, off: { value: 99 } }, W = WIDE.toFixed(3)
     // Three layers: the glow, the dark wood, and the gold in it: a rail on each side and two bands that go over and under each other.
     const LAYERS = [
       `float on=exp(-d*d*.62)*.5;gl_FragColor=vec4(vec3(1.,.55,.12)*(1.+.9*hot),on*live);`,
@@ -124,7 +113,7 @@ export default defineFinale({
     ]
     LAYERS.forEach((body, i) => {
       const m = show(sheet, new T.Mesh(strip, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: i ? T.NormalBlending : T.AdditiveBlending, uniforms: clock, vertexShader: 'attribute float u,s,len,born,turn,rate;varying float a,b,e,l,x,w,r;void main(){a=u;b=s;e=born;l=len;w=turn;r=rate;x=position.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying float a,b,e,l,x,w,r;uniform float t,off;
-        void main(){float len=abs(l),past=l<0.?0.:max(max(-b,b-l),0.)/${W};float d=abs(a)+past*.9,soft=max(fwidth(a)*1.1,.001),age=t-e,live=smoothstep(0.,.02,age)*step(off,e),hot=exp(-max(age,0.)*2.4);if(live<.01)discard;
+        void main(){float len=abs(l),past=l<0.?0.:max(max(-b,b-l),0.)/${W};float d=abs(a)+past*.9,soft=max(fwidth(a)*1.1,.001),age=t-e,live=smoothstep(0.,.02,age)*step(e,off),hot=exp(-max(age,0.)*2.4);if(live<.01)discard;
           ${body}}` })), i + 1)
       m.position.z = -0.03 + i * 0.006
     })
@@ -141,9 +130,9 @@ export default defineFinale({
     const off = (n: number, t: number) => { const k = part(t, hills[n].open + 0.15, SAIL); return Math.min(1, k ** 1.15 * 0.93 + 0.07 * k) }
     let splash = OPEN + 1; for (let t = OPEN + 0.6; t < SAIL; t += 0.02) if (courses[0].getPointAt(off(0, t)).y < 0.22) { splash = t; break }
     /** Under the name, on a sea that is not there. */
-    const parade = (n: number, t: number, o: T.Vector3) => { const k = smooth(part(t, SAIL, DONE + 0.6)), { a, b } = pens[n]; return sheet.localToWorld(o.set(lerp(a + 0.35, b - 0.45, k), -1.28 + 0.045 * Math.sin(t * 2.2 + n * 1.7), 0.4)) }
+    const parade = (n: number, t: number, o: T.Vector3) => { const k = smooth(part(t, SAIL, PULL)), { a, b } = leaps[n]; return sheet.localToWorld(o.set(lerp(a + 0.35, b - 0.45, k), -1.28 + 0.045 * Math.sin(t * 2.2 + n * 1.7), 0.4)) }
     const earth = (n: number, up = 1, at: T.Vector3 = M) => sparks.burst([at.x, at.y + 0.4, at.z], { n, colors: ['#6a4a34', '#7fae55', '#8a6248'], up: 2.4 * up, speed: 1.5 * up, gravity: 5, size: 0.08, spread: 0.4 }), glitter = (at: T.Vector3, n: number, k = 1) => sparks.burst(at, { n, colors: ['#ffd76a', '#fff3c4', '#ff9f3a'], up: 1.2 * k, speed: 1.3 * k, gravity: 1.4 * k, size: 0.05 * k, life: 1 })
-    const digs = [0.5, 1.15, 1.8], B = (DONE - SAIL) / 16, song = '62:1 69:1 67:.5 65:.5 64:1 65:.5 67:.5 69:1 72:1 69:1 74:1 72:.5 69:.5 67:.5 65:.5 64:1 65:.5 64:.5 62:.5 64:.5 65:1 69:1', horn = (ks: number[], dur: number, vol: number) => ks.forEach((k) => sound.note(k, { voice: 'brass', dur, vol }))
+    const digs = [0.5, 1.15, 1.8], B = (DONE - SAIL) / 8, song = '62:1 69:1 67:.5 65:.5 64:1 65:.5 67:.5 69:1 72:1 69:1', horn = (ks: number[], dur: number, vol: number) => ks.forEach((k) => sound.note(k, { voice: 'brass', dur, vol }))
     const stamps = [SHUT + 0.5, SHUT + 0.95], PEEK = SHUT + 1.25, bites = [DONE + 1.15, DONE + 1.55, DONE + 1.95]
     return {
       seconds: END,
@@ -154,8 +143,9 @@ export default defineFinale({
         [OPEN + 0.5, () => horn([38, 50], 1.1, 0.07)], [splash, () => { sound.hiss({ from: 2600, to: 400, dur: 0.9, vol: 0.24 }); const p = courses[0].getPointAt(off(0, splash)); sparks.burst(p.setY(0.1), { n: 60, colors: ['#ffffff', '#a9ddec', '#d9f3fa'], up: 3, speed: 1.7, gravity: 5, size: 0.11, life: 1, spread: 0.5 }) }],
         ...[1, 2].map((n): Cue => [hills[n].open, () => { horn(n === 1 ? [45, 57] : [50, 57, 62], 1.2, 0.065); sound.glide(38, 75, { dur: 0.8, type: 'sawtooth', vol: 0.09 }); sound.hiss({ from: 130, to: 420, dur: 0.8, vol: 0.2 }); earth(34, 1.3, hills[n].at); glitter(hills[n].at.clone().setY(0.8), 26, 1.8) }]),
         [SAIL, () => sound.tune(song, { bpm: 60 / B, voice: 'bell', vol: 0.11 })], [SAIL, () => sound.tune(song.replace(/(\d+)(?=:)/g, (n) => `${+n - 12}`), { bpm: 60 / B, voice: 'wood', vol: 0.07 })],
-        ...Array.from({ length: 16 }, (_, i): Cue => [SAIL + i * B, () => { sound.note(i % 2 ? 45 : 38, { voice: 'wood', dur: 0.22, vol: 0.22 }); sound.hiss({ from: 500, to: 900, dur: B * 0.7, vol: 0.035 }); if (i % 4 === 0) for (const k of [[38, 50, 57], [41, 48, 57], [43, 50, 58], [45, 52, 57]][i / 4]) sound.note(k, { voice: 'organ', dur: B * 4, vol: 0.035 }) }]),
-        ...Array.from({ length: 24 }, (_, i): Cue => [SAIL + 0.2 + i * 0.21, () => glitter(tips[i % 3].tip.position.clone(), 5, 1.8)]),
+        ...Array.from({ length: 8 }, (_, i): Cue => [SAIL + i * B, () => { sound.note(i % 2 ? 45 : 38, { voice: 'wood', dur: 0.22, vol: 0.22 }); sound.hiss({ from: 500, to: 900, dur: B * 0.7, vol: 0.035 }); if (i % 4 === 0) for (const k of [[38, 50, 57], [41, 48, 57], [43, 50, 58], [45, 52, 57]][i / 4]) sound.note(k, { voice: 'organ', dur: B * 4, vol: 0.035 }) }]),
+        ...Array.from({ length: 12 }, (_, i): Cue => [SAIL + 0.1 + i * 0.1, () => glitter(tips[i % 3].tip.position.clone(), 5, 1.8)]), [BITE - 0.5, () => sound.glide(260, 1300, { dur: 0.5, vol: 0.06, type: 'triangle' })],
+        [BITE, () => { for (const { hit } of leaps) glitter(sheet.localToWorld(hit.clone()), 46, 4); horn([50, 57, 62], 1, 0.05); sound.note(38, { voice: 'wood', dur: 0.5, vol: 0.32 }); sound.hiss({ from: 900, to: 5200, dur: 0.5, vol: 0.08 }); [74, 81, 86].forEach((k) => sound.note(k, { voice: 'glass', dur: 1.2, vol: 0.06 })) }],
         [DONE, () => { [38, 50, 57, 62, 66, 69].forEach((k) => sound.note(k, { voice: 'organ', dur: 2.8, vol: 0.05 })); horn([62, 66, 69, 74], 1.2, 0.035) }], ...heads.map((h, i): Cue => [h.at, () => sound.note([74, 78, 81, 86, 81, 86, 90, 93][i], { voice: 'glass', dur: 0.5, vol: 0.08 })]),
         ...bites.map((s, i): Cue => [s, () => { sound.note(76 + i * 3, { voice: 'wood', dur: 0.06, vol: 0.24 }); sound.note(52, { voice: 'wood', dur: 0.08, vol: 0.2 }); if (i === 2) { perform(); horn([50, 57, 62, 66], 1.1, 0.045) } }]),
         [PULL, () => sound.glide(1100, 160, { dur: HOME - PULL + 0.1, vol: 0.06, type: 'triangle' })], [HOME, () => sound.hiss({ from: 1300, to: 300, dur: 1.3, vol: 0.12 })],
@@ -168,7 +158,7 @@ export default defineFinale({
       light: (t) => ({ night: 0.55 * hold(t, 1.6, SAIL - 0.8, PULL, DIVE + 0.2), sky: ['#232a5e', '#ee8a55'], sun: '#ff9d5c', much: 0.92 * hold(t, 0.6, SAIL - 1.4, PULL + 0.6, END - 0.6) }),
       play(t) {
         target('oseberg').userData.away = true; name.lay(0.5, 0.42); sheet.position.copy(name.middle); m4.makeBasis(name.right, name.rise, c.crossVectors(name.right, name.rise)); sheet.quaternion.setFromRotationMatrix(m4); sheet.scale.setScalar(name.size); sheet.updateWorldMatrix(true, false)
-        const pull = part(t, PULL, HOME) ** 1.4; clock.t.value = t; clock.off.value = pull ? pens[0].when(pull * pens[0].sum) + 0.001 : 0
+        const pull = part(t, PULL, HOME) ** 1.4; clock.t.value = t; clock.off.value = pull ? BITE - 0.01 + (RUNS + 0.02) * (1 - pull) : 99
         sea.time.value = t; sea.power.value = 0.7 * hold(t, SAIL, DONE, PULL, HOME); sea.color.value.setRGB(1, 0.62, 0.2); sea.front.value.set(Math.sin(facing()), Math.cos(facing()))
 
         let shake = 0
@@ -190,8 +180,8 @@ export default defineFinale({
           oars.forEach(({ g, s }) => { const row = t * 5.2; g.visible = (join > 0.02 || (!n && t > splash)) && !back; g.rotation.set(s * 0.16 * Math.cos(row), 0.5 * Math.sin(row) * s, 0) })
 
           // Each stem lets go of its curl, and in the end it goes back into it.
-          const { tip, curl } = tips[n], pen = pens[n], d = pull ? pull * pen.sum : (pen.sum * (t - SAIL)) / (DONE - SAIL), stem = ship.localToWorld(c.set(0.98, 0.78, 0)).clone(), leave = ramp(t, SAIL - 0.7, SAIL), rest = ramp(t, DONE, DONE + 0.5) * (1 - ramp(t, PULL - 0.5, PULL)), swallow = ramp(t, HOME - 0.05, HOME + 0.3)
-          tip.visible = t > SAIL - 0.7 && t < HOME + 0.3; sheet.localToWorld(pen.at(d, tip.position)); if (leave < 1) tip.position.lerp(stem, 1 - leave).addScaledVector(name.rise, 1.4 * hop(leave, 0, 1)); if (rest) tip.position.lerp(stem, rest); if (swallow) tip.position.lerp(stem, swallow)
+          const { tip, curl } = tips[n], stem = ship.localToWorld(c.set(0.98, 0.78, 0)).clone(), leap = part(t, SAIL - 0.3, BITE), e = leap * leap * (3 - 2 * leap), round = leap * 6.283 * (n % 2 ? -1 : 1), rest = ramp(t, BITE + 0.1, BITE + 0.5) * (1 - ramp(t, PULL - 0.5, PULL)), swallow = ramp(t, HOME - 0.05, HOME + 0.3)
+          tip.visible = t > SAIL - 0.3 && t < HOME + 0.3; sheet.localToWorld(tip.position.copy(leaps[n].hit)); if (leap < 1) tip.position.lerp(stem, 1 - e).addScaledVector(name.rise, name.size * (0.35 * hop(leap, 0, 1) + 0.3 * Math.sin(round) * hop(leap, 0, 1))).addScaledVector(name.right, name.size * 0.55 * (1 - Math.cos(round)) * hop(leap, 0, 1) * (n % 2 ? -1 : 1)); if (rest) tip.position.lerp(stem, rest); if (swallow) tip.position.lerp(stem, swallow)
           tip.quaternion.copy(sheet.quaternion); curl.rotation.z = -t * 9; tip.scale.setScalar(name.size * Math.max(0.01, 1 - 0.9 * rest - 0.9 * swallow))
         }
         // The animals: they open an eye, look around, snap three times, and look at him.

@@ -4,11 +4,13 @@ import { book, buttons, svg, times } from '@/ui/patterns'
 // The king crab, which walked in from Russia without a visa.
 const crab = (x: number, y: number, s: number) => `<g transform="translate(${x} ${y}) scale(${s})" stroke-linecap="round" stroke-linejoin="round"><path d="M-10 -3L-24 -12L-32 2M-11 1L-26 -2L-33 13M-10 5L-22 8L-27 18M10 -3L24 -12L32 2M11 1L26 -2L33 13M10 5L22 8L27 18" fill="none" stroke="#c23a26" stroke-width="3.6"/><path d="M-13 0L-12 -6L-8 -7L-7 -12L-2 -10L0 -14L2 -10L7 -12L8 -7L12 -6L13 0L9 9L0 11L-9 9z" fill="#e0523a" stroke="#8f1f14" stroke-width="1.2"/><circle cx="-3.5" cy="5" r="1.5" fill="#1b1010"/><circle cx="3.5" cy="5" r="1.5" fill="#1b1010"/></g>`
 export default defineDesign(() => ({
+  about: 'Red king crabs. Soviet scientists moved them from the Pacific to the sea near Murmansk in the 1960s, and they walked on to Norway by themselves. The buttons have claws, so mind your fingers.',
   band: svg(270, 72, `<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#2f7f95"/><stop offset="1" stop-color="#0c2f45"/></linearGradient></defs><rect width="270" height="72" fill="url(#s)"/><path d="M0 0H270V9L258 13L240 8L222 14L196 9L170 15L150 9L128 13L104 8L82 14L58 9L36 15L16 9L0 9z" fill="#eaf7fa"/><path d="M0 9L16 9L36 15L58 9L82 14L104 8L128 13L150 9L170 15L196 9L222 14L240 8L258 13L270 9" fill="none" stroke="#9fd6e2" stroke-width="2"/><path d="M0 72V64Q34 58 68 64T135 64T202 64T270 64V72z" fill="#3d5a5f"/>${crab(44, 44, 1)}${crab(134, 48, 0.78)}${crab(216, 42, 1.08)}${times(12, (i) => `<circle cx="${(i * 67 + 90) % 268}" cy="${24 + ((i * 11) % 34)}" r="1.5" fill="#d7f1f6" opacity=".7"/>`)}`),
   paper: 'linear-gradient(#fbfdfd, #eaf3f6)',
   pen: '#17506a',
   accent: '#b02a1a',
   stamp: '#2f7f95',
+  blank: `<path d="M12 14h24v26H12zM12 20h24M12 34h24M17 14v26M31 14v26M24 14V5M20 8l4-3 4 3"/>`,
   north: '#ffd97a',
   south: '#fff',
   css: `
