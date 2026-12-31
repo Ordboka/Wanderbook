@@ -99,7 +99,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
   {
     const s = spot('market'), g = kit.live(root, s.x, s.y, s.z), R = 1.12
     kit.disk(g, '#f6fafc', R, 0.012, 0, 0, 0, R * 0.98, 38); const ice = kit.disk(g, '#cfe3ee', 0.5, 0.008, 0, 0.008, 0.46, 0.5, 34); ice.scale.x = 1.8
-    for (const [x, z, h] of [[-0.96, -0.3, 0.42], [-0.72, -0.78, 0.5], [0.76, -0.76, 0.46], [0.98, -0.32, 0.4]] as const) { const t = kit.spruce(g, x, z, h, 0.01, { snow: true, color: '#31564b' }); t.scale.x = t.scale.z = t.scale.y * 0.72 }
+    for (const [x, z, h] of [[-0.9, -0.36, 0.38], [-0.62, -0.7, 0.5], [0.76, -0.76, 0.46], [0.9, -0.38, 0.38]] as const) { const t = kit.spruce(g, x, z, h, 0.01, { snow: true, color: '#31564b' }); t.scale.x = t.scale.z = t.scale.y * 0.72 }
     // Six stalls in a half circle behind the ice. In the story there was nothing here, so each can fold up and go.
     const CLOTH = ['#d8402f', '#2f6fae', '#e8b63e', '#3f7a5c', '#c96a3c', '#7a4a94'], stalls = CLOTH.map((c, i) => {
       const a = lerp(-2.62, -0.52, i / 5), q = kit.live(g, 0.84 * Math.cos(a), 0.012, 0.14 + 0.72 * Math.sin(a)), b = kit.group(q); b.rotation.y = Math.atan2(-q.position.x, 0.9 - q.position.z)
