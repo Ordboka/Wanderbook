@@ -26,10 +26,8 @@ const stamps = (): Plugin => {
 }
 
 export default defineConfig({
-  base: './',
-  plugins: [stamps()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  plugins: [splitTexts()],
+  plugins: [splitTexts(), stamps()],
   build: {
     chunkSizeWarningLimit: 900,
     // Every page needs all of these small ones, so they are one file instead of a hundred.

@@ -41,7 +41,7 @@ await withPlace(place, { width: 1200, height: 960 }, async (page) => {
   const all = await page.evaluate(async (small) => {
     window.SMALL = small
     window.studio = await import('/tools/photos/studio.js')
-    const { info } = wanderbook.places.get(location.hash.slice(2)), w = wanderbook.stage.world
+    const { info } = wanderbook.places.get(location.pathname.slice(1, -1)), w = wanderbook.stage.world
     return [...Object.keys(info.secrets ?? {}), ...Object.keys(info.sights ?? {})].filter((id) => w.shows.has(id) || w.sights.some((s) => s.id === id))
   }, !!SMALL)
   const todo = ids ? ids.split(',') : all.filter((id) => trial || !existsSync(file(place, id))), taken = []

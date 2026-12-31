@@ -63,7 +63,7 @@ export class Account {
     sessionStorage.removeItem(BACK)
     this.code = asked.get('code')
     this.failed = asked.has('error')
-    if (this.code || this.failed) history.replaceState(null, '', location.pathname + back)
+    if (this.code || this.failed) history.replaceState(null, '', back)
   }
   private client?: Promise<SupabaseClient>
   /** Only who logs in has to fetch all this. */
@@ -118,8 +118,8 @@ export class Account {
   async login() {
     this.note = ''
     try {
-      sessionStorage.setItem(BACK, location.hash)
-      const { error } = await (await this.connect()).auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } })
+      sessionStorage.setItem(BACK, location.pathname)
+      const { error } = await (await this.connect()).auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/`, queryParams: { prompt: 'select_account' } } })
       if (error) throw error
     } catch (error) {
       console.error(error)
