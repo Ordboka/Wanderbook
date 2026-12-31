@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { known } from '@/engine/answers'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { dashes } from '@/engine/border'
 import { map } from '@/engine/geo'
@@ -224,14 +225,14 @@ export default defineScene(place, {
     /** A rectangle as a row of circles, for keeping things apart. */
     const spots = (x: number, z: number, w: number, d: number, turn: number) => { const n = Math.ceil(w / d), r = d / 2; return Array.from({ length: n }, (_, i): [number, number, number] => { const a = n > 1 ? lerp(-w / 2 + r, w / 2 - r, i / (n - 1)) : 0; return [x + a * Math.cos(turn), z - a * Math.sin(turn), r] }) }
     /** Is there room for a rectangle here, clear of roads, water, sights and what is there already? */
-    const fits = (x: number, z: number, w: number, d: number, turn: number, zone: P2[]) => {
+    const fits = known((x: number, z: number, w: number, d: number, turn: number, zone: P2[]) => {
       const steps = (l: number) => { const n = Math.max(2, Math.ceil(l / 0.4)); return Array.from({ length: n + 1 }, (_, i) => i / n - 0.5) }
       for (const a of steps(w)) for (const b of steps(d)) {
         const px = x + a * w * Math.cos(turn) + b * d * Math.sin(turn), pz = z - a * w * Math.sin(turn) + b * d * Math.cos(turn)
         if (!inside(zone, px, pz) || !dry(px, pz, 0.22) || from0(px, pz) > R - 0.5 || keep.some(([u, v, r]) => Math.hypot(px - u, pz - v) < r - 0.42) || away(kj, px, pz) < 1 || bank(px, pz) < 0.36 || kerb(px, pz) < 0.1 || away(row, px, pz) < 0.6 || snowy(px, pz) < 0.2 || Math.hypot(px - lake[0], pz - lake[1]) < 2.4) return false
       }
       return spots(x, z, w, d, turn).every(([a, b, c]) => room(a, b, c))
-    }
+    })
     /** Fills a part of town with rows of something. `step` smaller than 1 tries harder to use every corner. */
     const fill = (zone: P2[], [w, d]: P2, gap: number, turn: number, put: (x: number, z: number, n: number) => void, step = 1) => {
       const xs = zone.map((v) => v[0]), zs = zone.map((v) => v[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2, a = (w + gap) * step, b = (d + gap) * step, reach = Math.ceil(Math.hypot(Math.max(...xs) - cx, Math.max(...zs) - cz) / Math.min(a, b)) + 1

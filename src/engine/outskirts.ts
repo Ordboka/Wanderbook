@@ -1,9 +1,10 @@
 // The city around a neighbourhood: a pale ring outside the scene, where its streets and its river run on into the places next door.
 import * as T from 'three'
+import { known } from './answers'
 import { dashes, within } from './border'
 import { PARENT, type Ground } from './beyond'
 import { TAU, dice, lerp } from './ease'
-import type { Kit, P2, Paint } from './kit'
+import { colour, type Kit, type P2, type Paint } from './kit'
 
 /** The pale tones of everything that belongs to somebody else. */
 export const PALE = { ground: '#b7bca7', green: '#a9b795', tree: '#9cab8a', road: '#a3a69a', wall: '#e3e2d6', wall2: '#d6d5c8', roof: '#bdb9ad', dark: '#aaa89d' }
@@ -58,7 +59,7 @@ export function outskirts(kit: Kit, root: T.Object3D, { from, to, oval = { x: 0,
   /** The same from the middle of the island: `to` at its rim. */
   const wide = (x: number, z: number) => far(x - sx, z - sz)
   /** The steps of the land inside turn into slopes out here, softer the further out. */
-  const height = (x: number, z: number) => { const soft = Math.min(1.1, (far(x, z) - from) * 0.9); if (soft < 0.05) return land(x, z); let sum = land(x, z); for (let i = 0; i < 12; i++) { const a = (i / 6) * TAU, r = i < 6 ? soft : soft / 2; sum += land(x + Math.cos(a) * r, z + Math.sin(a) * r) } return shores || deep ? Math.max(0, sum / 13) : sum / 13 }
+  const height = known((x: number, z: number) => { const soft = Math.min(1.1, (far(x, z) - from) * 0.9); if (soft < 0.05) return land(x, z); let sum = land(x, z); for (let i = 0; i < 12; i++) { const a = (i / 6) * TAU, r = i < 6 ? soft : soft / 2; sum += land(x + Math.cos(a) * r, z + Math.sin(a) * r) } return shores || deep ? Math.max(0, sum / 13) : sum / 13 })
   const degrees = (x: number, z: number) => ((Math.atan2(x - cx, cz - z) / TAU + 1) % 1) * 360, seed = from * 3.7
   /** Our own ground ends in a soft line, not in a perfect circle. */
   const edge = (a: number) => { const w = (a / 360) * TAU; return past(...spot(a, from)) + 0.32 * Math.sin(w * 3 + seed) + 0.2 * Math.sin(w * 7 + seed * 2) }
@@ -78,7 +79,7 @@ export function outskirts(kit: Kit, root: T.Object3D, { from, to, oval = { x: 0,
 
   // The ground, laid in small tiles over the shape of the land, with a wall down to the island at its outer rim.
   const pos: number[] = [], col: number[] = [], tone = new T.Color(), turns = 300, rows = Math.ceil((to + Math.hypot(sx, sz) - from) / 0.25)
-  const tri = (c: string, k: number, ...v: [number, number, number][]) => { tone.set(c).multiplyScalar(k); for (const p of v) { pos.push(...p); col.push(tone.r, tone.g, tone.b) } }
+  const tri = (c: string, k: number, ...v: [number, number, number][]) => { tone.copy(colour(c)).multiplyScalar(k); for (const p of v) { pos.push(...p); col.push(tone.r, tone.g, tone.b) } }
   const rims = Array.from({ length: turns + 1 }, (_, i) => Math.max(from, rim((i / turns) * 360) + (shores || deep ? 0.02 : -0.01))) // out over the corners of the island, or they shine through as dashes
   const at = (i: number, j: number): [number, number, number] => { const a = (i / turns) * 360, first = start(...spot(a, from)), [x, z] = spot(a, first + ((rims[i] - first) * j) / rows); return [x, height(x, z) + Math.min(0.03, 0.01 + j * 0.005), z] }
   type Spot = [x: number, y: number, z: number, inland: number]
@@ -106,7 +107,7 @@ export function outskirts(kit: Kit, root: T.Object3D, { from, to, oval = { x: 0,
 
   /** A ribbon over that ground, cut off at the rim of the island. */
   const ribbon = (paint: Paint, line: P2[], width: number, lift: number, abroad = false) => {
-    const curve = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.ceil(curve.getLength() / 0.2), p: number[] = [], nor: number[] = [], ix: number[] = []
+    const curve = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), n = Math.ceil(curve.getLength() / 0.2 - 1e-9), p: number[] = [], nor: number[] = [], ix: number[] = []
     for (let i = 0; i <= n; i++) {
       const v = curve.getPointAt(i / n), d = curve.getTangentAt(i / n), y = height(v.x, v.z) + lift
       for (const s of [-1, 1]) { let x = v.x - (s * d.z * width) / 2, z = v.z + (s * d.x * width) / 2; const k = (to - 0.03) / wide(x, z); if (k < 1) { x = cx + sx + (x - cx - sx) * k; z = cz + sz + (z - cz - sz) * k } p.push(x, y, z); nor.push(0, 1, 0) }

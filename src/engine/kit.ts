@@ -26,6 +26,10 @@ export interface Land {
   rock?: T.Mesh
 }
 
+const read = new Map<string, T.Color>()
+/** What a CSS colour is in numbers. A landscape asks it for every triangle, and has only a few. Do not change what you get. */
+export function colour(c: string) { let v = read.get(c); if (!v) { if (read.size > 5000) read.clear(); read.set(c, (v = new T.Color(c))) } return v }
+
 /** Lights a material from `kit.glow`: 0 is off, 1 is as bright as it gets. */
 export function shine(m: T.MeshStandardMaterial, k: number) {
   const { day, night, strength } = m.userData as { day: T.Color; night: T.Color; strength: number }

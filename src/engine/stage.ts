@@ -14,6 +14,8 @@ import { sound } from './sound'
 import { clearest, parts, type Angle, type Plan } from './view'
 import { walkAt, wholeTurns, type Running, type Show, type World } from './world'
 
+/** Milliseconds until a new place has come into view: longer than any arrival. */
+const SETTLED = 2600
 const DAY = { sky: ['#4f9fd8', '#dff1f2'], sun: '#fff0d2', sunPower: 3.1, sky2: '#d5ebff', ground: '#cdb795', fill: 1.9 }
 const NIGHT = { sky: ['#0b1030', '#34406f'], sun: '#a9c0ff', sunPower: 1.25, sky2: '#7f93dd', ground: '#4b4468', fill: 1.75 }
 /** How near the camera may come: to the middle of the picture, and to whatever is under the finger. `FAR` is further than anything. */
@@ -180,8 +182,6 @@ export class Stage {
     this.scene.add(world.root)
     world.root.updateMatrixWorld(true)
     this.renderer.compile(this.scene, this.camera) // all at once, and not each when its turn comes
-    parts(world)
-    sortBig(world.root)
     if (this.camera.aspect < 0.8) view = { ...view, ...view.portrait }
     // With grey land around it a place is seen from a little further off. Its close-ups are not.
     const back = outside ? 1 + ((outside.wide ?? 1.27) - 1) * 0.65 : 1
@@ -247,6 +247,9 @@ export class Stage {
     }
     this.ticks = 0
     this.scores()
+    // Clicks and close-ups need everything sorted. If nobody clicks, that can wait until the place has come into view, a bit at a time.
+    const later = [() => void parts(world), ...sortBig(world.root)], next = () => { if (this.world === world && later.length) { later.shift()!(); setTimeout(next, 30) } }
+    setTimeout(next, SETTLED)
   }
   scores() {
     if (this.world) this.world.won = this.on.won()

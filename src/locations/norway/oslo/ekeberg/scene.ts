@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { known } from '@/engine/answers'
 import { map } from '@/engine/geo'
 import { PALE, outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
@@ -64,7 +65,7 @@ export default defineScene(place, {
     const landward: P2[] = [...coast.map(([x, z]): P2 => [x, z]), [60, -10], [60, -60], [-60, -60], [-60, 0]]
     const dry = (x: number, z: number) => { let yes = false; for (let i = 0, j = landward.length - 1; i < landward.length; j = i++) { const [a, b] = landward[i], [c, d] = landward[j]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) yes = !yes } return yes }
     /** The height of the ground: a blend of every line and level spot around it. */
-    const g = (x: number, z: number) => {
+    const g = known((x: number, z: number) => {
       if (!dry(x, z)) return -Math.min(0.5, 0.08 + reach(marks[0], x, z)[0] * 0.5)
       let sum = 0, all = 0
       for (const m of marks) { const [d, y] = reach(m, x, z), w = 1 / (Math.max(0, d - m.slack) + 0.05) ** 3; sum += w * y; all += w }
@@ -72,7 +73,7 @@ export default defineScene(place, {
       let h = sum / all
       for (const [m, w] of [[kong, 0.36], [track, 0.88], [shoreRoad, 0.4], [shoreRail, 0.3]] as const) { const [d, y] = reach(m, x, z); h = lerp(h, y, 1 - ramp(d, w, w + 0.4)) }
       return h
-    }
+    })
     const on = ([a, b]: [number, number]): P3 => { const [x, z] = P(a, b); return [x, g(x, z), z] }
     /** A group in which old local coordinates around (x, H, z) end up at a real place. */
     const site = (x: number, z: number, where: [number, number], turn = 0) => { const o = kit.group(root, ...on(where)); o.rotation.y = turn; return kit.group(o, -x, -H, -z) }

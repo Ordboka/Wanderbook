@@ -1,4 +1,5 @@
 // The ground of Akershus: real heights, real lakes, and level sites for what stands on them.
+import { known } from '@/engine/answers'
 import type { Kit, P2 } from '@/engine/kit'
 import type * as T from 'three'
 import { readBorder, rings, within } from '@/engine/border'
@@ -55,7 +56,7 @@ export function ground(kit: Kit, root: T.Object3D, sites: Record<string, Site>, 
   /** The plain north-east of the city is the granary of the county: a patchwork. The rest is forest. */
   const acre = land.at(sites.acre[0], sites.acre[1]), woods = (metres: number, x: number, z: number) => Math.hypot(x - acre[0], z - acre[1]) > 1.25 && (metres > 235 + 40 * Math.sin(x * 1.3) || (Math.sin(x * 0.9 + 1.7) * Math.sin(z * 0.8 + x * 0.35) > 0.38 && metres > 90))
   const FIELDS = ['#a5cb68', '#8fbf5e', '#bcd36c', '#b3906a', '#97c463', '#8abb5c', '#86b659', '#a5cb68', '#9fc866', '#ddd066', '#92c161', '#a9cd6b']
-  const NEAR: P2[] = Array.from({ length: 8 }, (_, i) => [Math.cos(i * 0.785), Math.sin(i * 0.785)]), around = (x: number, z: number, r: number, is: (a: number, b: number) => boolean) => NEAR.some(([a, b]) => is(x + a * r, z + b * r)), inland = (x: number, z: number) => NEAR.filter(([a, b]) => own(x + a * 0.55, z + b * 0.55)).length > 5, sea = (x: number, z: number) => land.height(x, z) <= 0, [ox, oz] = land.at(59.92, 10.76)
+  const NEAR: P2[] = Array.from({ length: 8 }, (_, i) => [Math.cos(i * 0.785), Math.sin(i * 0.785)]), around = known((x: number, z: number, r: number, is: (a: number, b: number) => boolean) => NEAR.some(([a, b]) => is(x + a * r, z + b * r))), inland = (x: number, z: number) => NEAR.filter(([a, b]) => own(x + a * 0.55, z + b * 0.55)).length > 5, sea = (x: number, z: number) => land.height(x, z) <= 0, [ox, oz] = land.at(59.92, 10.76)
   /** The real shore is finer than this ground, so slivers of our own beaches fall outside the border. They are ours all the same. */
   const ours = (x: number, z: number) => own(x, z) || inland(x, z) || (Math.hypot(x - ox, z - oz) > 1.9 && (around(x, z, 0.2, sea) || around(x, z, 0.4, sea)) && around(x, z, 0.4, own))
   const wet = (x: number, z: number) => land.height(x, z) <= 0.02 || lakes.some((l) => within(l.ring, x, z)), dry = (x: number, z: number, r: number) => !wet(x, z) && NEAR.every(([a, b]) => [r / 2, r].every((q) => land.height(x + a * q, z + b * q) > 0.1 && !wet(x + a * q, z + b * q)))
