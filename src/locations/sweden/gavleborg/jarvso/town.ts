@@ -4,7 +4,7 @@ import { dice } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { flag, home, rowboat } from '../../shared'
-import { BASE, BROOK, CHURCH, CROSS, FLAX, HARGA, HOLE, HOTEL, ISLE, LIFTS, MILL, PEAK, R, RIVER, STAGE, STATION, TRAIL, WATER, WHEEL, YARD, ZOO, brook, dry, flax, lay, level, off, open, piste, track, ways } from './land'
+import { BASE, BROOK, CHURCH, CROSS, FLAX, HARGA, HOLE, HOTEL, ISLE, LIFTS, MILL, PEAK, R, RIVER, STAGE, STATION, SECOND, TRAIL, WATER, WHEEL, YARD, ZOO, brook, dry, flax, lay, level, off, open, piste, track, ways } from './land'
 import { TILE, barn, birch, farm, gatehouse, hayrack, pavilion, pharmacy, pine } from './models'
 import type { Stage } from './stage'
 
@@ -15,7 +15,7 @@ export function town({ kit, root, ground }: Stage) {
   pave(kit, root, ways, ground)
   // The new bridge over the river has piers, the old one to the island has not.
   for (const [x, z] of [[4.35, -0.83], [5.0, -0.45]]) kit.box(root, '#a9a49a', 0.1, 0.55, 0.26, x, 0.02, z).rotation.y = -0.53
-  const rails = (name: string, c: string) => { const w = ways.way(name); for (const s of [-1, 1]) for (let i = 1; i < w.dots.length; i++) { const a = w.dots[i - 1], b = w.dots[i]; if (!a.open || !b.open) continue; const o = (q: typeof a, u: number): [number, number, number] => [q.x - q.dz * w.half * s, q.y + u, q.z + q.dx * w.half * s]; kit.rod(root, c, o(a, 0.1), o(b, 0.1), 0.008); if (i % 2) kit.rod(root, c, o(a, 0), o(a, 0.1), 0.007) } }; rails('x700', '#e8ecee'); rails('isle', '#f4f1ea')
+  const rails = (name: string, c: string) => { const w = ways.way(name); for (const s of [-1, 1]) for (let i = 1; i < w.dots.length; i++) { const a = w.dots[i - 1], b = w.dots[i]; if (!a.open || !b.open) continue; const o = (q: typeof a, u: number): [number, number, number] => [q.x - q.dz * (w.half + 0.015) * s, q.y + u, q.z + q.dx * (w.half + 0.015) * s]; kit.rod(root, c, o(a, 0.1), o(b, 0.1), 0.008); if (i % 2) kit.rod(root, c, o(a, 0), o(a, 0.1), 0.007) } }; rails('x700', '#e8ecee'); rails('isle', '#f4f1ea')
 
   // ---------- Stenegård, east of the river ----------
   const taken: [number, number, number][] = [[...CHURCH, 1.05], [3.0, 2.2, 0.55], [...YARD, 1.7], [...STAGE, 1.0], [...MILL, 1.25], [...HARGA, 1.35], [7.7, 9.0, 1.0], [...ZOO, 1.45], [-11.3, -0.25, 0.62], [...BASE, 0.85], [...PEAK, 0.7], [...HOTEL, 0.6], [...STATION, 0.5], [...CROSS, 0.45]]
@@ -35,14 +35,14 @@ export function town({ kit, root, ground }: Stage) {
   // Nothing tall between the camera and a show.
   const VIEWS: [P2, number, number, number?][] = [[MILL, 1.5, 4, 0.36], [HARGA, 1.3, 4.6], [ZOO, 1.5, 4.8], [YARD, 1.5, 3.4], [STAGE, 1.15, 4.4], [HOLE, 1.05, 3.6, -0.24], [CHURCH, 1.35, 1.8], [[-6.0, -2.1], 1.2, 4.4], [[-7.6, -3.1], 0.9, 2.6], [[7.7, 9.3], 1.3, 5, -0.3]]; const view = (x: number, z: number, r = 0) => VIEWS.some(([[a, b], w, l, q = 1.01]) => { const vx = Math.sin(q), vz = Math.cos(q), u = (x - a) * vx + (z - b) * vz, v = (x - a) * vz - (z - b) * vx; return u > -0.3 - r && u < l + r && Math.abs(v) < w + r * 0.8 })
   // ---------- houses along the roads ----------
-  const homes: [number, number, number][] = [], free = (x: number, z: number, r: number) => !view(x, z, r) && Math.hypot(x, z) < R - 0.7 && dry(x, z) > r + 0.05 && flax(x, z) > r && off(BROOK, x, z) > r + 0.12 && piste(x, z) > r + 0.3 && track(x, z) > r + 0.15 && LIFTS.every((l) => off([l.from, l.to], x, z) > r + 0.1) && [...taken, ...homes].every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r)
+  const homes: [number, number, number][] = [], free = (x: number, z: number, r: number) => !view(x, z, r) && Math.hypot(x, z) < R - 0.7 && dry(x, z) > r + 0.05 && flax(x, z) > r && off(BROOK, x, z) > r + 0.12 && piste(x, z) > r + 0.3 && track(x, z) > r + 0.2 && LIFTS.every((l) => off([l.from, l.to], x, z) > r + (l.on ? 0.42 : 0.1)) && [...taken, ...homes].every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r)
   const flat = (x: number, z: number, w: number, d: number, turn: number) => { const c = Math.cos(turn), s = Math.sin(turn), ys = [-0.5, 0, 0.5].flatMap((a) => [-0.5, 0, 0.5].map((b) => ground(x + a * w * c + b * d * s, z - a * w * s + b * d * c))); return { lo: Math.min(...ys), y: Math.max(...ys) + 0.01 } }
   const foot = (g: T.Object3D, w: number, d: number, h: number) => { if (h > 0.02) kit.box(g, '#a9a49a', w + 0.02, h + 0.05, d + 0.02, 0, -h - 0.05, 0) }
   let n = 0
   const row = (name: string, thick: number, from: number, to: number, big = 0, sides = [-1, 1]) => {
     const w = ways.way(name); for (const k of sides) for (let i = Math.round(from / 0.1); i < Math.min(w.dots.length, to / 0.1); i++) {
       const p = w.dots[i], q = n + 1, large = dice(q, 21) < big, W = large ? 0.9 : 0.27, D = large ? 0.4 : 0.36, o = w.half + D / 2 + (large ? 0.24 : 0.14), x = p.x - p.dz * k * o, z = p.z + p.dx * k * o, r = large ? 0.5 : 0.24
-      if (p.open || dice(i, k + 5) > thick || !free(x, z, r) || ways.near(x, z).d < D / 2 + 0.07) continue
+      if (p.open || dice(i, k + 5) > thick || !free(x, z, r) || ways.near(x, z).d < (large ? 0.42 : 0.3)) continue
       const turn = Math.atan2(p.x - x, p.z - z), t = flat(x, z, W, D, turn); if (t.y - t.lo > 0.24) continue
       homes.push([x, z, r]); n++; const g = put(x, z, t.y, turn); foot(g, W, D - 0.04, t.y - t.lo)
       if (large) farm(kit, g, q); else home(kit, g, q % 6 === 3 ? 'ochre' : 'falu', 0, 0, { w: W, d: D, h: q % 4 === 1 ? 0.3 : 0.21, floors: q % 4 === 1 ? 2 : 1, i: q, wall: q % 7 === 5 ? '#f4efe0' : q % 9 === 7 ? '#8fb0b8' : undefined, chimney: q % 2 > 0 })
@@ -66,7 +66,7 @@ export function town({ kit, root, ground }: Stage) {
 
   // ---------- on the hill ----------
   { const y = level(PEAK), g = put(PEAK[0] + 0.05, PEAK[1], y, 0.6); kit.box(g, '#5d4334', 0.5, 0.2, 0.3); for (const s of [-1, 1]) kit.box(g, '#3f4a44', 0.56, 0.03, 0.2, 0, 0.23, s * 0.08).rotation.x = s * 0.45; for (let i = 0; i < 4; i++) kit.box(g, kit.window, 0.07, 0.08, 0.02, -0.17 + i * 0.115, 0.06, 0.15); kit.rod(root, '#c9ced4', [PEAK[0] - 0.4, y - 0.1, PEAK[1] + 0.05], [PEAK[0] - 0.4, y + 1.1, PEAK[1] + 0.05], 0.018); kit.ball(root, kit.glow('#ff5a4a', '#d8402f', 2), 0.028, PEAK[0] - 0.4, y + 1.12, PEAK[1] + 0.05) }
-  lay(kit, root, ground, '#d6b47c', TRAIL, 0.15, 0.022); lay(kit, root, ground, '#cfa970', [[-10.9, -4.5], [-10.2, -4.3], [-9.8, -3.8], [-10.1, -3.1], [-9.5, -2.7], [-8.9, -2.35], [-8.3, -2.0], [-7.7, -1.6], [-6.9, -1.4], [-6.0, -1.3]], 0.12, 0.02)
+  lay(kit, root, ground, '#d6b47c', TRAIL, 0.15, 0.022); lay(kit, root, ground, '#cfa970', SECOND, 0.12, 0.02)
 
   // Boats at the landing stages.
   for (const [x, z, r, col] of [[4.95, 3.15, 1.4, '#b8402f'], [1.5, 6.9, 1.9, '#3f78b5'], [6.9, -1.35, 2.2, '#f4f1ea']] as const) { const b = rowboat(kit, kit.group(root), col, 0.42); b.position.set(x, WATER + 0.01, z); b.rotation.y = r }
@@ -77,7 +77,7 @@ export function town({ kit, root, ground }: Stage) {
     const x = (dice(i, 1) * 2 - 1) * R, z = (dice(i, 2) * 2 - 1) * R; if (Math.hypot(x, z) > R - 0.3 || dry(x, z) < 0.1) continue
     const isle = island(x, z), field = open(x, z) && !isle, shore = dry(x, z) < 0.45, near = homes.some(([a, b, c]) => Math.hypot(x - a, z - b) < c + 0.18)
     if (dice(i, 3) > (isle ? 0.9 : shore ? 0.34 : field ? 0.05 : 0.86)) continue
-    if (near || flax(x, z) < 0.12 || view(x, z) || piste(x, z) < 0.36 || track(x, z) < 0.18 || off(BROOK, x, z) < 0.2 || ways.near(x, z).d < 0.16 || taken.some(([a, b, c]) => Math.hypot(x - a, z - b) < c) || LIFTS.some((l) => off([l.from, l.to], x, z) < 0.26) || close(x, z, 0.3)) continue
+    if (near || flax(x, z) < 0.12 || view(x, z) || piste(x, z) < 0.36 || track(x, z) < 0.18 || off(BROOK, x, z) < 0.2 || ways.near(x, z).d < 0.2 || taken.some(([a, b, c]) => Math.hypot(x - a, z - b) < c) || LIFTS.some((l) => off([l.from, l.to], x, z) < (l.on ? 0.54 : 0.26)) || close(x, z, 0.3)) continue
     const k = key(x, z), y = ground(x, z); cells.set(k, [...(cells.get(k) ?? []), [x, z]])
     if (field || (shore && !isle) || dice(i, 5) > 0.84) birch(kit, root, x, z, 0.42 + 0.2 * dice(i, 6), y - 0.02)
     else if (isle || dice(i, 7) > 0.7) pine(kit, root, x, z, (isle ? 0.55 : 0.46) + 0.16 * dice(i, 6), y - 0.03)

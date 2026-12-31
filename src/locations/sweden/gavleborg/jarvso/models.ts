@@ -119,7 +119,7 @@ export function elk(kit: Kit, p: T.Object3D, horns = true) {
 /** A chair for four, hanging from the origin, facing +z, with bicycles at the back in summer. */
 export function chair(kit: Kit, p: T.Object3D, i: number, full: boolean) {
   const g = kit.live(p), steel = '#59606b'; kit.rod(g, steel, [0, 0, 0], [0, -0.3, -0.02], 0.007); kit.box(g, steel, 0.34, 0.012, 0.08, 0, -0.33, 0); kit.box(g, '#2f3440', 0.34, 0.07, 0.012, 0, -0.32, -0.04)
-  if (full) { for (const s of [-1, 1]) { const d = doll(kit, g, COATS[(i * 2 + (s > 0 ? 1 : 0)) % 10], { hair: COATS[(i + 3) % 10], trousers: '#3a4356' }); d.scale.setScalar(0.32); d.position.set(s * 0.08, -0.4, 0.01) } const b = biker(kit, g, i); b.rider.visible = false; b.rider.removeFromParent(); b.rotation.set(0, 0, 1.45); b.position.set(-0.04, -0.52, -0.1); b.scale.setScalar(0.9) } return g
+  if (full) { const up = (g.userData.riders = kit.live(g)); for (const s of [-1, 1]) { const d = doll(kit, up, COATS[(i * 2 + (s > 0 ? 1 : 0)) % 10], { hair: COATS[(i + 3) % 10], trousers: '#3a4356' }); d.scale.setScalar(0.32); d.position.set(s * 0.08, -0.4, 0.01) } const b = biker(kit, up, i); b.rider.visible = false; b.rider.removeFromParent(); b.rotation.set(0, 0, 1.45); b.position.set(-0.04, -0.52, -0.1); b.scale.setScalar(0.9) } return g
 }
 export function birch(kit: Kit, p: T.Object3D, x: number, z: number, h: number, y: number) {
   const g = kit.group(p, x, y, z); g.scale.setScalar(h); g.rotation.y = dice(x, z) * TAU; kit.disk(g, '#f0ede4', 0.035, 0.6, 0, 0, 0, 0.022, 6); kit.box(g, '#3a3634', 0.062, 0.016, 0.05, 0, 0.2, 0); kit.box(g, '#3a3634', 0.054, 0.014, 0.045, 0, 0.34, 0)

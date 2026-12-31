@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { dress, nearest, run, shuttle, type Line } from '../land'
+import { dress, nearest, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { skerry, smoke, steamer, yacht } from '../stockholm/models'
 import { train } from '../vehicles'
@@ -32,9 +32,9 @@ export default defineScene(place, {
 
     // ---------- manors with an avenue, churches, and the towns ----------
     for (const [lat, lon, wall, size] of MANORS) {
-      const [x, z] = land.clearing(lat, lon, 0.52); if (!land.own(x, z) || !land.dry(x, z, 0.4)) continue
+      const [x, z] = land.clearing(lat, lon, 0.52, 0.4); if (!land.own(x, z) || !land.dry(x, z, 0.4)) continue
       manor(kit, root, x, z, land.floor(x, z) - 0.005, { wall, size, roof: size > 0.9 ? '#3d3f46' : '#8f4f3c', turn: 0.2 * Math.sin(lat * 90) })
-      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const u = x + s * 0.13, v = z + 0.62 + i * 0.2; if (land.free(u, v, 0.05) && !hides(u, v)) { oak(kit, root, u, v, land.floor(u, v) - 0.01, 0.2, i); land.keep(u, v, 0.09) } }
+      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const u = x + s * 0.13, v = z + 0.62 + i * 0.2; if (land.free(u, v, 0.13) && !hides(u, v)) { oak(kit, root, u, v, land.floor(u, v) - 0.01, 0.2, i); land.keep(u, v, 0.09) } }
       for (const s of [-1, 1]) lilac(kit, root, x + s * 0.3 * size, z - 0.12, land.floor(x, z), 0.11)
     }
     for (const [lat, lon] of [[59.2, 16.05], [58.98, 16.05], [58.79, 16.5], [58.9, 16.8], [58.83, 17.12], [58.95, 17.3], [59.1, 17.25], [59.12, 16.97], [59.24, 16.75], [59.4, 16.9], [59.36, 15.95], [58.7, 16.65], [59.05, 16.35], [59.33, 17.22]]) { const [x, z] = land.clearing(lat, lon, 0.33); if (land.own(x, z) && !hides(x, z)) church(kit, root, x, z, land.floor(x, z) - 0.01, 0.95) }
@@ -72,17 +72,15 @@ export default defineScene(place, {
     const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#dfe3e6', '#8f3b34', '#5f7f8f', '#d9d2c0'].map((c) => { const o = kit.car(root, c); o.scale.setScalar(0.42); return o })
     const maja = steamer(kit, root, 0.72), reek = smoke(kit, maja, maja.funnel, 3), mlane = new T.CatmullRomCurve3([[59.335, 17.42], [59.36, 17.55], [59.33, 17.68], [59.3, 17.55]].map(([a, b]) => land.locate(a, b).setY(0)), true), yachts = Array.from({ length: 6 }, (_, i) => yacht(kit, root, 0.42, ['#ffffff', '#24466e', '#f4efe2'][i % 3]))
     const sail = (o: T.Object3D, c: T.CatmullRomCurve3, k: number, lean = 0) => { const u = ((k % 1) + 1) % 1, p = c.getPointAt(u), d = c.getTangentAt(u); o.position.set(p.x, 0.02, p.z); o.rotation.set(lean, Math.atan2(-d.z, d.x), 0, 'YXZ') }
-    /** Up and down the line. The last carriage leads on the way back, so that the train never folds up at its end. */
-    const ride = (o: T.Object3D[], line: Line, t: number, speed: number, [a, b]: [number, number] = [0, line.way.long], gap = 0.48) => { const own = gap * (o.length - 1), from = a + own + 0.3, to = b - 0.3, long = to - from, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(o, line, back ? to - own - Math.min(long, k - long - 2) : from + Math.min(long, k), back, gap) }
     const gulls = Array.from({ length: 5 }, (_, i) => kit.gull(root, 0, 0, 0, 0.45, i ? '#ffffff' : '#eef0f0')), swallows = Array.from({ length: 6 }, (_, i) => kit.gull(root, 0, 0, 0, 0.26, i % 2 ? '#2f3a5a' : '#3a4568')), clouds = [[-12, 6.6, -9, 1.1], [6, 6.9, -14, 1.2], [15, 6, 1, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff6f0'))
-    const drive = (o: T.Object3D, l: Line, t: number, v: number) => shuttle([o], l, t, v, undefined, 0.48, 0.05), [gx, gz] = land.at(58.7, 17.25), h0 = land.spot('harpsund'); void nearest
+    const drive = (o: T.Object3D, l: Line, t: number, v: number) => shuttle([o], l, t, v, [l === lines.r55 ? 1.3 : 0.4, l.way.long - 0.4], 0.48, 0.05), [gx, gz] = land.at(58.7, 17.25), h0 = land.spot('harpsund'); void nearest
     every((t) => {
-      ride(express, lines.vastra, t + 9, 0.8); ride(lake, lines.svealand, t + 4, 0.65); ride(coast, lines.nykoping, t + 14, 0.65); ride(cross, lines.tgoj, t, 0.55); ride(steam, lines.steam, t + 2, 0.22, [0.2, lines.steam.way.long - 0.2], 0.33); puff(t, 0.5)
+      shuttle(express, lines.vastra, t + 9, 0.8); shuttle(lake, lines.svealand, t + 4, 0.65); shuttle(coast, lines.nykoping, t + 14, 0.65); shuttle(cross, lines.tgoj, t, 0.55); shuttle(steam, lines.steam, t + 2, 0.22, [0.2, lines.steam.way.long - 0.2], 0.33); puff(t, 0.5)
       ;[lines.e4, lines.e20, lines.r55, lines.r52, lines.r53].forEach((l, i) => { drive(cars[i * 2], l, t + i * 9, 0.55); drive(cars[i * 2 + 1], l, t + i * 9 + l.way.long * 1.8, 0.5) })
       sail(maja, mlane, 0.1 + t * 0.014); reek(t); yachts.forEach((o, i) => sail(o, lane, i / 6 + t * 0.006, 0.1 + 0.04 * Math.sin(t * 0.8 + i)))
       cows.forEach(({ g, y, i }) => { const j = i % 4 === 0 ? Math.max(0, Math.sin(t * 3.2 + i)) * (Math.sin(t * 0.35 + i) > 0.55 ? 1 : 0) : 0; g.position.y = y + 0.08 * j; g.rotation.z = 0.3 * j * Math.cos(t * 3.2 + i) })
       gulls.forEach((b, i) => { const a = t * 0.33 + i * 1.2; b.position.set(gx + Math.cos(a) * (0.9 + i * 0.1), 1.2 + 0.2 * Math.sin(t * 0.6 + i), gz + Math.sin(a) * 0.8); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) })
-      swallows.forEach((b, i) => { const a = t * 0.9 + i * 1.05; b.position.set(h0.x + 2.4 + Math.cos(a) * (0.8 + 0.12 * i), 0.8 + 0.3 * Math.sin(t * 1.3 + i * 2), h0.z + 1.6 + Math.sin(a) * 0.7); b.rotation.y = -a - Math.PI / 2; b.flap(t * 15 + i) }); clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
+      swallows.forEach((b, i) => { const a = t * 0.9 + i * 1.05; b.position.set(h0.x + 2.4 + Math.cos(a) * (0.8 + 0.12 * i), 1.0 + 0.25 * Math.sin(t * 1.3 + i * 2), h0.z + 1.6 + Math.sin(a) * 0.7); b.rotation.y = -a - Math.PI / 2; b.flap(t * 15 + i) }); clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
     })
 
     const world = { kit, root, sound, sparks, secret, act }

@@ -43,8 +43,8 @@ export default defineScene(place, {
     const clouds = [[-9, 7, -11, 1.3], [8, 6.6, -14, 1.1], [13, 6.2, 5, 1]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), cranes = Array.from({ length: 9 }, () => kit.gull(root, 0, 0, 0, 0.6, '#8f979d'))
     every((t) => {
       shuttle(north, lines.mittbanan, t + 6, 0.65, [0.5, lines.mittbanan.way.long - 0.4]); shuttle(express, lines.stambanan, t + 3, 0.8, [0.5, lines.stambanan.way.long - 0.4]); shuttle(berry, lines.north, t, 0.38, [0.6, lines.north.way.long - 0.4])
-      ;[lines.e14, lines.e45n, lines.r84, lines.r87].forEach((l, i) => { shuttle([cars[i * 2]], l, t + i * 9, 0.55, undefined, 0.48, 0.03); shuttle([cars[i * 2 + 1]], l, t + i * 9 + l.way.long, 0.5, undefined, 0.48, 0.03) })
-      const a = t * 0.11; steamer.position.set(px + 0.26 * Math.cos(a), sy + 0.01, pz + 0.15 * Math.sin(a)); steamer.rotation.y = Math.atan2(-Math.cos(a) * 0.15, -Math.sin(a) * 0.26)
+      ;[lines.e14, lines.e45n, lines.r84, lines.r87].forEach((l, i) => { const ends: [number, number] = [0.4, l.way.long - (l === lines.r87 ? 1.5 : 0.4)] /* it turns before the railway */; shuttle([cars[i * 2]], l, t + i * 9, 0.55, ends, 0.48, 0.03); shuttle([cars[i * 2 + 1]], l, t + i * 9 + l.way.long, 0.5, ends, 0.48, 0.03) })
+      const a = t * 0.11; steamer.position.set(px + 0.16 + 0.1 * Math.cos(a), sy + 0.01, pz + 0.15 * Math.sin(a)); steamer.rotation.y = Math.atan2(-Math.cos(a) * 0.15, -Math.sin(a) * 0.1)
       clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
       // The cranes have started to leave, in a wedge.
       const k = (t * 0.02) % 1, cx = lerp(7, -3, k), cz = lerp(-13, 14, k), dx = -10, dz = 27, l = Math.hypot(dx, dz); cranes.forEach((b, i) => { const row = Math.ceil(i / 2), s = i % 2 ? 1 : -1; b.position.set(cx - (dx / l) * row * 0.34 - (dz / l) * s * row * 0.24, 3.6 + 0.05 * Math.sin(t + i), cz - (dz / l) * row * 0.34 + (dx / l) * s * row * 0.24); b.rotation.y = Math.atan2(-dz, dx); b.scale.setScalar(0.6 * Math.min(1, k * 12, (1 - k) * 12) + 0.001); b.flap(t * 5 + i * 0.6) })
