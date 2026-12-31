@@ -5,6 +5,8 @@ import { defineFinale, type Cue } from '@/engine/party'
 import { beat, chord, crowd, mould } from '@/engine/stagecraft'
 import type { Kit } from '@/engine/kit'
 import { show } from '../../shared'
+import { ground } from '../ground'
+import { cactus } from '../norrkoping/models'
 import { V, etch, glsl, over, person, plain, quiet, reach, repaint, site, trace } from '../stage'
 
 export const title = 'The cacti leave the greenhouse'
@@ -22,8 +24,8 @@ export default defineFinale({
 
   // While the gardeners of Norrköping water the picture, those who were not chosen for it leave through the back door. They hop over the river, the railway and the motorway, and where the plain lies hot and yellow in August they think they are home.
   show(stage) {
-    const { kit, root, sound, sparks, target } = stage, C: [number, number] = [-2.45, 1.62]
-    const PEEK = 0.9, OUT = 2.4, NOTICE = 4.3, SET = 11.3, POP = 14.3, END = 18.4, at = site(stage, { at: C, wide: 8.3, yaw: 5, level: over(), word: 'ÖSTER\nGÖTLAND' }), park = target('cacti').position, door = V(park.x - 0.3, park.y + 0.02, park.z - 0.28), D = 12
+    const { kit, root, sound, sparks } = stage, C: [number, number] = [-2.45, 1.62]
+    const PEEK = 0.9, OUT = 2.4, NOTICE = 4.3, SET = 11.3, POP = 14.3, END = 18.4, at = site(stage, { at: C, wide: 8.3, yaw: 5, level: over(), word: 'ÖSTER\nGÖTLAND' }), park = ground().spot('norrkoping'), door = V(park.x - 0.3, park.y + 0.02, park.z + 0.62), D = 12
     const spots = dots(at.strokes, 0.158).map((d) => ({ ...d, p: at.put(d.x, d.y) })), last = spots.reduce((a, s) => (s.letter === D && s.x - s.y > a.x - a.y ? s : a), spots.find((s) => s.letter === D)!), rest = spots.filter((s) => s !== last), hu = last.x * at.size, hv = -last.y * at.size
     // The ripe fields are a desert to a cactus, dunes and all.
     const marks = trace(at.strokes, (x, y) => at.put(x, y), () => [0]), near = reach(marks), ink = etch('name', marks, 0.5, 40), clock = repaint(stage, 'cacti', {
@@ -41,6 +43,7 @@ export default defineFinale({
 
     // ---------- the gardeners, and somebody with a balloon ----------
     const crew = [['#3f7a4a', '#e2c069'], ['#3f7a4a', '#6d4630']].map(([c, hair]) => person(kit, root, c, { hair, trousers: '#3f5a7a', hat: '#d9c48a' }, 0.56)), can = kit.live(crew[0].arms[1], 0.02, -0.23, 0.02); kit.disk(can, '#d9742c', 0.05, 0.1, 0, -0.08, 0); kit.rod(can, '#d9742c', [0, -0.05, 0.03], [0, 0.03, 0.16], 0.012)
+    for (const [i, x] of [0.04, 0.11, 0.18].entries()) cactus(kit, root, 0.07 + 0.03 * (i % 2), i).position.set(park.x + x, park.y, park.z + 0.93)
     const drops = crowd(root, mould((g) => kit.ball(g, '#8fd0ea', 0.012, 0, 0, 0, 0.02)), 14), girl = person(kit, root, '#f0c83c', { skirt: '#e0563f', hair: '#8a5a34' }, 0.5), balloon = kit.live(root), string = kit.live(root); kit.ball(balloon, '#e8303c', 0.12, 0, 0.14, 0, 0.145); kit.cone(balloon, '#e8303c', 0.022, 0.03, 0, -0.022, 0); kit.ball(balloon, '#ff9a94', 0.03, -0.045, 0.2, 0.085, 0.04, 0.012); kit.rod(string, '#ffffff', [0, 0, 0], [0, 1, 0], 0.005)
     let calm = false; const p = V(), a = V(), b = V(), e = new T.Euler(), q = new T.Quaternion(), size = V(), out = V(door.x - 0.02, door.y, door.z + 0.12), home = last.p
     /** A long way over the woods in hops. Gives back how squashed it is. */
@@ -76,10 +79,10 @@ export default defineFinale({
         hero.rotation.set(0, 0.9 * Math.sin((t - PEEK - 0.3) * 5) * hold(t, PEEK + 0.3, PEEK + 0.4, OUT - 0.5, OUT - 0.4) + Math.PI * hold(k, 0.03, 0.08, 0.92, 0.98) + 0.5 * hold(t, SET + 0.6, SET + 1, POP - 0.4, POP - 0.1), 0.15 * Math.sin(t * 9) * hold(t, OUT - 0.4, OUT - 0.3, OUT + 0.2, OUT + 0.3)); arms.forEach((o, i) => (o.rotation.z = (i ? 1 : -1) * (0.7 * hold(t, OUT - 0.4, OUT - 0.2, OUT + 0.1, OUT + 0.3) * (0.5 + 0.5 * Math.sin(t * 22)) + 0.5 * hold(t, POP, POP + 0.1, POP + 1.2, POP + 1.6)))); show(hat, pop(part(t, POP + 1.1, POP + 1.5)))
         // They water. Then one of them turns round.
         crew.forEach(({ g, arms: [l, r] }, i) => {
-          const see = ramp(t, NOTICE - 0.3 + i * 0.4, NOTICE + i * 0.4), run = part(t, NOTICE + 0.5 + i * 0.4, SET - 0.4 + i * 0.3), going = run > 0 && run < 1 ? 1 : 0; a.set(park.x + (i ? 0.42 : -0.02), 0, park.z - 0.18 + i * 0.06).setY(park.y + 0.02); at.on(i ? 0.4 : 2.0, 2.05, 0, b); p.lerpVectors(a, b, run); p.y = run ? Math.max(at.floor(p.x, p.z), 0.1) + 0.05 * going * Math.abs(Math.sin(t * 14 + i)) : a.y; p.y += 0.16 * hop(t, NOTICE + i * 0.4, NOTICE + 0.35 + i * 0.4) + 0.12 * all; g.position.copy(p)
+          const see = ramp(t, NOTICE - 0.3 + i * 0.4, NOTICE + i * 0.4), run = part(t, NOTICE + 0.5 + i * 0.4, SET - 0.4 + i * 0.3), going = run > 0 && run < 1 ? 1 : 0; a.set(park.x + (i ? 0.42 : -0.02), 0, park.z + 0.7 + i * 0.05).setY(park.y + 0.02); at.on(i ? 0.4 : 2.0, 2.05, 0, b); p.lerpVectors(a, b, run); p.y = run ? Math.max(at.floor(p.x, p.z), 0.1) + 0.05 * going * Math.abs(Math.sin(t * 14 + i)) : a.y; p.y += 0.16 * hop(t, NOTICE + i * 0.4, NOTICE + 0.35 + i * 0.4) + 0.12 * all; g.position.copy(p)
           g.rotation.set(0.1 * going + 0.3 * hold(t, SET, SET + 0.3, SET + 1.6, SET + 2), lerp(lerp(0.2 - i * 0.4, Math.PI, see), Math.PI + (i ? -0.1 : 0.2), run), 0); l.rotation.x = -0.4 - 2.2 * going * (0.6 + 0.4 * Math.sin(t * 14)) - 2.4 * hold(t, POP + 0.05, POP + 0.2, END - 0.5, END - 0.1) * (0.8 + 0.2 * Math.sin(t * 12 + i)); r.rotation.x = i ? l.rotation.x : lerp(-1.1 + 0.08 * Math.sin(t * 5), -0.7 - 1.5 * going * (0.5 - 0.5 * Math.sin(t * 14)), see)
         })
-        for (let i = 0; i < 14; i++) { const u = (t * 1.6 + i / 14) % 1; p.set(park.x + 0.09 + 0.05 * (dice(i, 3) - 0.5), park.y + 0.17 - 0.15 * u * u, park.z - 0.02 + 0.12 * u); drops.put(i, p, q.identity(), t < NOTICE - 0.3 ? 1 : 0) } drops.send()
+        for (let i = 0; i < 14; i++) { const u = (t * 1.6 + i / 14) % 1; p.set(park.x + 0.09 + 0.05 * (dice(i, 3) - 0.5), park.y + 0.17 - 0.15 * u * u, park.z + 0.84 + 0.08 * u); drops.put(i, p, q.identity(), t < NOTICE - 0.3 ? 1 : 0) } drops.send()
         // She only wants to look.
         const come = ramp(t, SET - 1.6, SET + 1.9), nose = ramp(t, SET + 1.9, POP), ago = t > POP; at.on(hu + lerp(-0.6, 0.36, come), hv + lerp(1.5, 0.42, come), 0, p); p.y += 0.025 * Math.abs(Math.sin(t * 10)) * (come > 0 && come < 1 ? 1 : 0) + 0.2 * all; girl.g.position.copy(p); girl.g.visible = t > SET - 1.7; girl.g.scale.setScalar(0.5 * Math.max(0.02, ramp(t, SET - 1.7, SET - 1.4))); girl.g.rotation.y = lerp(Math.PI + 0.5, Math.PI + 0.75, come) + 1.4 * hold(t, POP + 0.9, POP + 1.3, END, END + 1); girl.arms[1].rotation.x = ago ? -0.4 : -1.5; girl.arms[0].rotation.x = -0.3 - 1.9 * hold(t, POP + 1.3, POP + 1.6, END, END + 1)
         a.copy(p).add(V(-0.02, 0.19, -0.09)); b.copy(p).add(V(lerp(0.05, home.x - p.x + 0.05, nose) + 0.03 * Math.sin(t * 2), lerp(0.62, 0.36, nose), lerp(-0.05, home.z - p.z + 0.02, nose))); balloon.position.copy(b); balloon.rotation.z = 0.12 * Math.sin(t * 2.3); balloon.visible = girl.g.visible && !ago; string.visible = balloon.visible; string.position.copy(a); size.subVectors(b, a); string.scale.set(1, size.length(), 1); string.quaternion.setFromUnitVectors(V(0, 1, 0), size.normalize())
