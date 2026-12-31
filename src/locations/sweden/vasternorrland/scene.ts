@@ -26,7 +26,7 @@ export default defineScene(place, {
     waters('night', journey(land, [[lines.ostkust]]))
     locate(land.locate); beyond(land)
     // The camera looks in from the south, so nothing tall grows there.
-    for (const [k, r] of [['uplift', 0.6], ['stamp', 0.7], ['elk', 0.8], ['stone', 0.6]] as const) { const s = land.spot(k); for (const x of [-0.7, 0, 0.7]) land.keep(s.x + x, s.z + s.r + r * 0.6, r) }
+    for (const [k, r] of [['uplift', 0.6], ['stamp', 0.7], ['elk', 0.8], ['sundsvall', 0.6]] as const) { const s = land.spot(k); for (const x of [-0.7, 0, 0.7]) land.keep(s.x + x, s.z + s.r + r * 0.6, r) }
 
     // ---------- more mountains with a cap, up and down the High Coast ----------
     for (const [lat, lon, k, turn] of [[62.93, 18.12, 0.42, 0.3], [62.84, 18.42, 0.34, -0.4], [63.16, 18.45, 0.4, 0.1], [63.0, 18.0, 0.38, 0.8], [63.08, 18.1, 0.42, -0.2], [63.2, 18.25, 0.36, 0.5], [62.73, 17.98, 0.3, 0.2], [63.22, 18.85, 0.3, 0]] as const) {
@@ -38,6 +38,7 @@ export default defineScene(place, {
     // ---------- Härnösand, the pulp mill, and a ski jump in the middle of a town ----------
     const h0 = land.spot('harnosand'), dom = kit.group(root, h0.x, h0.y - 0.01, h0.z); dom.rotation.y = 0.35; dom.scale.setScalar(0.95); cathedral(kit, dom); for (const [x, z, c, i] of [[0.32, 0.2, '#e3bd84', 0], [0.02, 0.32, '#eadcb8', 1], [0.3, -0.16, '#d9a77a', 0]] as const) home(kit, root, 'town', h0.x + x, h0.z + z, { w: 0.18, d: 0.2, h: 0.2, y: h0.y - 0.01, turn: 0.3, wall: c, floors: 2, i })
     const m0 = land.spot('mill'), mill = kit.group(root, m0.x, m0.y - 0.01, m0.z - 0.05), tops = pulpMill(kit, mill), steam = tops.flatMap(([x, y, z]) => [0, 1, 2, 3].map((i) => { const q = kit.live(root); kit.ball(q, '#ffffff', 0.075); return { q, x: m0.x + x, y: m0.y + y, z: m0.z - 0.05 + z, i } }))
+    const s0 = land.spot('sundsvall'), town = kit.live(root); /* live, so that the shows can clear it away for the whole Stone Town */ for (const [x, z, t, c, i] of [[-0.72, -0.5, 0.1, '#e3bd84', 0], [-0.95, 0.02, 0.2, '#c98a6c', 1], [-0.7, 0.62, -0.1, '#f0e4c8', 2], [-0.1, 0.86, 0, '#b8694f', 3]] as const) home(kit, town, 'town', s0.x + x, s0.z + z, { w: 0.26, d: 0.26, h: 0.26, y: s0.y - 0.01, turn: t, wall: c, floors: 2, i })
     const j0 = land.spot('jump'), jump = kit.group(root, j0.x, j0.y - 0.01, j0.z); jump.rotation.y = 0.5; skiJump(kit, jump)
 
     // ---------- villages, forest, and the ice that is still on the lakes up north ----------

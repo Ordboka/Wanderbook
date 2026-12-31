@@ -15,7 +15,7 @@ export const SOUTH: Coord = [BRIDGE[0] - 0.05, BRIDGE[1] - 0.127], NORTH: Coord 
 const plan = {
   relief, border, water, perKm: 0.132, rise: 2.2, rim: 18, center: MID,
   spots: {
-    uplift: [63.076, 18.33, 1.3, 0.2], bridge: [...BRIDGE, 0.8, -0.07], stone: [62.385, 17.235, 1.25, 0.18], elk: [...ELK, 1.15], herring: [63.0, 18.72, 0.85, 0.14], stamp: [63.3, 18.7, 1.1, 0.18],
+    uplift: [63.076, 18.33, 1.3, 0.2], bridge: [...BRIDGE, 0.8, -0.07], sundsvall: [62.385, 17.235, 1.25, 0.18], elk: [...ELK, 1.15], herring: [63.0, 18.72, 0.85, 0.14], stamp: [63.3, 18.7, 1.1, 0.18],
     harnosand: [62.63, 17.9, 0.42, 0.14], mill: [62.535, 17.33, 0.45, 0.16], jump: [63.245, 18.62, 0.45, 0.2],
   },
   routes: [

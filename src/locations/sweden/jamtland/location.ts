@@ -58,15 +58,6 @@ A wave 25 metres high went down the valley. As far as anybody knows, nobody was 
 Huss is known as Vildhussen, Wild Huss. The people who had lost their fishing went to court, and the last judgment came in 1975, after 179 years. You can walk on the smooth rocks of the waterfall today, in dry shoes.`,
       source: 'https://en.wikipedia.org/wiki/D%C3%B6da_fallet',
     },
-    are: {
-      name: 'Åre',
-      icon: '🚞',
-      fact: 'In 1910 the farming village of Åre got a railway up its mountain, to become Sweden’s Davos. Two carriages hang on one cable: when one goes up, the other comes down and helps to pull. They still do.',
-      more: `The people who came to Åre at first came for their health. The air was good, and there was a café on top of the mountain, 1,420 metres up, from 1892. Then the engineer Carl Olof Rahm wanted a proper winter resort, with grand hotels, curling and bobsleighs. Skiing was one of the things you could also do.
-
-The railway was meant to go much higher, but the money ran out at the first stop. The rest of the way had to wait until 1976, when the cable car was built. By then Åre had held its first world championships in skiing, in 1954, and forgotten about curling.`,
-      source: 'https://aresweden.com/en/are-bergbana/',
-    },
     pavilion: {
       name: 'The Thai pavilion',
       icon: '🛕',

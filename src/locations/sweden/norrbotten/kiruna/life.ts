@@ -1,4 +1,5 @@
 // An ordinary short day in Kiruna: the long trains, cars on snow, kick sledges, skiers, and somebody with a hole in the ice.
+import { curved, onRails } from '@/engine/lane'
 import * as T from 'three'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
@@ -9,13 +10,14 @@ import { snowmobile } from '../../gavleborg/models'
 import { doll, limb } from '../../shared'
 import { carries } from '@/core/voyage'
 import { train } from '../../vehicles'
-import { HALL, ICE, LUOSSA, SQUARE, leg, level, ways } from './land'
+import { HALL, ICE, LUOSSA, SQUARE, STATION, leg, level, ways } from './land'
 import { kicksled, ore, oval } from './models'
 import type { Stage } from './sights'
 
-export function life({ kit, root, every, ground }: Stage) {
+export function life({ kit, root, every, ground, waters }: Stage) {
   // ---------- rails ----------
-  const iron = journey(ways.way('iron').dots), GAP = 0.47, long = Array.from({ length: 15 }, (_, i) => ore(kit, root, i < 2, 0.92)), spur = journey(ways.way('spur').dots), day = train(kit, root, 'norrtag', 2, { len: 0.62, h: 0.2, w: 0.17 }).map((g) => carries(g, 'night'))
+  const iron = journey(ways.way('iron').dots), GAP = 0.47, long = Array.from({ length: 15 }, (_, i) => ore(kit, root, i < 2, 0.92)), spur = journey(ways.way('spur').dots), day = train(kit, root, 'norrtag', 2, { len: 0.62, h: 0.2, w: 0.17 }).map((g) => carries(g, 'night')), HALT = leg('spur', undefined, STATION).reduce((n, p, i, l) => (i ? n + Math.hypot(p.x - l[i - 1].x, p.z - l[i - 1].z) : 0), 0)
+  { const { dots } = ways.way('spur'), line = new T.CatmullRomCurve3(dots.map((p) => new T.Vector3(p.x, p.y, p.z)).reverse()); waters('night', { lane: onRails([[curved(line, 0.034)]], [[...STATION, 'Kiruna']]), size: 2, far: 2 }) }
   // The mouth of the tunnel for the ore.
   { const e = ways.way('iron').dots.at(-1)!, d = ways.way('iron').dots.at(-14)!, g = kit.group(root, d.x, d.y - 0.03, d.z); g.rotation.y = Math.atan2(-(e.z - d.z), e.x - d.x); for (const s of [-1, 1]) kit.box(g, '#8b8a9a', 1.5, 0.4, 0.1, 0.6, 0, s * 0.2); kit.box(g, '#8b8a9a', 1.5, 0.08, 0.5, 0.6, 0.4, 0); kit.box(g, '#e6ecfa', 1.52, 0.05, 0.54, 0.6, 0.48, 0); kit.box(g, '#23222a', 0.02, 0.4, 0.3, 0.5, 0, 0) }
   // ---------- roads ----------
@@ -38,7 +40,8 @@ export function life({ kit, root, every, ground }: Stage) {
   every((t) => {
     // Full down to the harbour, empty back again: out of the mountain, away over the rim, and a while later the other way.
     { const tail = GAP * 14, go = iron.long + tail + 5, k = (t * 0.55 + 9) % (go * 2), back = k > go, d = back ? k - go : k; long.forEach((c, i) => { const s = d - i * GAP, at = back ? s : iron.long - s; c.visible = at > 0.25 && at < iron.long - 0.9 && s > 0; iron.put(c, at, 0, 0.034, 0.16); if (!back) c.rotateY(Math.PI) }) }
-    { const stop = spur.long - 1.35, half = stop / 0.6 + 14, k = t % (half * 2), f = k < half ? k : half * 2 - k, d = stop * ramp(f, 1, half - 8); day.forEach((c, i) => { const s = d + (i ? -0.33 : 0.33); c.visible = s > 0.3; spur.put(c, s, 0, 0.034, 0.2) }) }
+    // The day train: in over the rim, a stop at the station, through the town and out on the other side, and back again.
+    { const half = 6 + HALT / 0.6 + (spur.long - HALT) / 0.75 + 8, k = (t + 7) % (half * 2), back = k > half, f = back ? half * 2 - k : k, near = HALT / 0.6 + 2, d = f < near ? HALT * ramp(f, 1, near) : f < near + 5 ? HALT : lerp(HALT, spur.long + 1, ramp(f, near + 5, half - 1)); day.forEach((c, i) => { const s = d + (i ? -0.33 : 0.33); c.visible = s > 0.3 && s < spur.long - 0.3; spur.put(c, s, 0, 0.034, 0.2) }) }
     cars.forEach((g, i) => { const lane = 0.085, sp = 0.5; if (i < 3) { const L = e10.long, back = i === 1, s = (t * sp + (i * L) / 2.2) % L; g.visible = s > 0.3 && s < L - 0.3; e10.put(g, back ? L - s : s, back ? -lane : lane, 0.004); if (back) g.rotateY(Math.PI) } else if (i < 5) round.put(g, t * 0.4 + ((i - 3) * round.long) / 2, 0.06, 0.004); else { const L = rim.long, back = i === 6, s = (t * sp + i * 5) % L; g.visible = s > 0.3 && s < L - 0.3; rim.put(g, back ? L - s : s, back ? -0.075 : 0.075, 0.004); if (back) g.rotateY(Math.PI) } })
     line.put(coach, t * 0.38, 0.06, 0.004, 0.14)
     // Round the town hall and back again: the side towards the square belongs to the clock and its crane.

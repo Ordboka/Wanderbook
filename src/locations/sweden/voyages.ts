@@ -57,8 +57,10 @@ const night = defineVoyage({
   stops: [
     { port: 'Stockholm', place: 'stockholm', at: [59.32, 18], leave: at(1, 18, 12), back: { arrive: at(2, 10, 13) } },
     { port: 'Umeå', place: 'vasterbotten/umea', at: [63.85, 20.2], arrive: at(2, 2, 8), leave: at(2, 2, 10), back: { arrive: at(2, 1, 41), leave: at(2, 1, 44) }, via: [[59.858, 17.6], [60.66, 17.1], [61.3, 17], [61.75, 17.05], [62.39, 17.2], [62.68, 17.75], [63.3, 18.65]], over: [['sweden/stockholm', 0.1], ['sweden/uppsala', 0.25], ['sweden/gavleborg', 0.5], ['sweden/vasternorrland', 0.92], ['sweden/vasterbotten', 1]] },
-    { port: 'Kiruna', place: 'norrbotten/kiruna', at: [67.868, 20.2], arrive: at(2, 9, 13), back: { arrive: at(1, 18, 32) }, via: [[63.95, 19.8], [64.79, 20.03], [65.05, 20.03], [65.67, 21], [65.85, 21.6], [66.47, 20.88], [67.133, 20.65]], over: [['sweden/vasterbotten', 0.5], ['sweden/norrbotten', 1]] },
-    { port: 'Narvik', place: '/norway/nordland/narvik', at: [68.43, 17.55], arrive: at(2, 12, 43), back: { leave: at(1, 14, 48) }, via: [[68.2, 19.75], [68.33, 18.83], [68.42, 18.13]], over: [['sweden/norrbotten', 0.85], ['norway/nordland/narvik', 1]] },
+    { port: 'Kiruna', place: 'norrbotten/kiruna', at: [67.868, 20.2], arrive: at(2, 9, 13), back: { arrive: at(1, 18, 32) }, via: [[63.95, 19.8], [64.79, 20.03], [65.05, 20.03], [65.67, 21], [65.85, 21.6], [66.47, 20.88], [67.133, 20.65]], over: [['sweden/vasterbotten', 0.5], ['sweden/norrbotten', 0.9], ['sweden/norrbotten/kiruna', 1]] },
+    // The time in Abisko: https://polarkreisportal.de/fahrplanwechsel-nachtzug-nach-narvik-faehrt-wieder-durch
+    { port: 'Abisko', place: 'norrbotten/abisko', at: [68.358, 18.783], arrive: at(2, 10, 43), back: { arrive: at(1, 16, 37) }, via: [[68.2, 19.75], [68.33, 18.95]], over: [['sweden/norrbotten/kiruna', 0.25], ['sweden/norrbotten', 0.65], ['sweden/norrbotten/abisko', 1]] },
+    { port: 'Narvik', place: '/norway/nordland/narvik', at: [68.43, 17.55], arrive: at(2, 12, 43), back: { leave: at(1, 14, 48) }, via: [[68.42, 18.13]], over: [['sweden/norrbotten/abisko', 0.25], ['norway/nordland/narvik', 1]] },
   ],
 })
 const jamtland = defineVoyage({
@@ -69,7 +71,8 @@ const jamtland = defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.merakerTrain), cars: 2, gap: 0.3,
   stops: [
     { port: 'Trondheim', place: '/norway/trondelag/trondheim', at: [63.42, 10.45], leave: at(1, 6, 49), note: 'You change trains on the border, in Storlien.', back: { arrive: at(1, 20, 33) } },
-    { port: 'Östersund', place: 'jamtland', at: [63.19, 14.6], arrive: at(1, 11, 25), note: 'On the way to Trondheim you change trains on the border, in Storlien.', back: { leave: at(1, 16, 31) }, via: [[63.445, 10.95], [63.42, 11.75], [63.316, 12.1], [63.42, 13.08], [63.345, 13.47], [63.33, 14.4]], over: [['norway/trondelag/trondheim', 0.04], ['norway/trondelag', 0.45], ['sweden/jamtland', 1]] },
+    { port: 'Åre', place: 'jamtland/are', at: [63.399, 13.08], arrive: at(1, 10, 11), back: { arrive: at(1, 17, 44) }, via: [[63.445, 10.95], [63.42, 11.75], [63.316, 12.1]], over: [['norway/trondelag/trondheim', 0.055], ['norway/trondelag', 0.61], ['sweden/jamtland', 1]] },
+    { port: 'Östersund', place: 'jamtland/ostersund', at: [63.19, 14.6], arrive: at(1, 11, 25), note: 'On the way to Trondheim you change trains on the border, in Storlien.', back: { leave: at(1, 16, 31) }, via: [[63.345, 13.47], [63.33, 14.4]], over: [['sweden/jamtland', 1]] },
   ],
 })
 // The times until the end of January 2027. After that some of them move by a quarter of an hour.

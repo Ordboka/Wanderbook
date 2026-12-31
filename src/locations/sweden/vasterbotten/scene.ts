@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
@@ -55,7 +56,7 @@ export default defineScene(place, {
     }, { room: 0.24, tries: 40000 })
 
     // ---------- the train up the coast, timber on the main line and on the roads ----------
-    const coast = train(kit, root, 'norrtag', 3), inland = train(kit, root, 'norrtag', 2), timber = Array.from({ length: 8 }, (_, i) => {
+    const coast = train(kit, root, 'norrtag', 3).map((g) => carries(g, 'night')), inland = train(kit, root, 'norrtag', 2), timber = Array.from({ length: 8 }, (_, i) => {
       const g = kit.live(root); g.name = 'vehicle timber'; g.userData.train = true
       if (!i) { kit.box(g, '#2f7f5a', 0.42, 0.15, 0.15, 0, 0.045, 0); kit.box(g, '#f0c92e', 0.425, 0.03, 0.155, 0, 0.06, 0); kit.box(g, '#cfe0ea', 0.02, 0.05, 0.12, 0.205, 0.125, 0) }
       else { kit.box(g, '#3a3744', 0.42, 0.03, 0.13, 0, 0.045, 0); for (const [y, z] of [[0.095, -0.04], [0.095, 0], [0.095, 0.04], [0.13, -0.02], [0.13, 0.02]]) kit.rod(g, z ? '#c98a55' : '#b5764a', [-0.19, y, z], [0.19, y, z], 0.021); for (const x of [-0.15, 0.15]) for (const z of [-0.066, 0.066]) kit.rod(g, '#3a3744', [x, 0.05, z], [x, 0.16, z], 0.006) }

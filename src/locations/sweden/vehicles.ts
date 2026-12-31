@@ -44,8 +44,8 @@ const RAIL = {
   arlanda: { body: '#f0ce22', roof: '#dcdde0', rake: 0.95 },
 } satisfies Record<string, RailLivery>
 export type Rail = keyof typeof RAIL
-/** The journeys in voyages.ts that you can go on with these trains, wherever they call. */
-const SERVICE: Partial<Record<Rail, string[]>> = { sj: ['stockholm', 'malmo', 'night', 'gothenburg'], snall: ['malmo'], norr: ['night', 'jamtland'], norrtag: ['night', 'jamtland'], oresund: ['gothenburg'] }
+/** The journeys in voyages.ts that you can go on with these trains, wherever they call. The trains in the north go to many other places too, so each of them says it for itself with `carries`. */
+const SERVICE: Partial<Record<Rail, string[]>> = { sj: ['stockholm', 'malmo', 'night', 'gothenburg'], snall: ['malmo'], oresund: ['gothenburg'] }
 type Look = Omit<Parameters<typeof anyRailcar>[3], 'nose'>
 /** One carriage. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. */
 export const railcar = (kit: Kit, g: T.Object3D, name: Rail, look: Look & { nose?: -1 | 0 | 1 | 2 }) => { g.name ||= `vehicle ${name}`; if (SERVICE[name]) carries(g, ...SERVICE[name]); return anyRailcar(kit, g, RAIL[name], look) }

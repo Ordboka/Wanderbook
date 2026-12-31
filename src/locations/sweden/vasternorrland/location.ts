@@ -59,15 +59,6 @@ It is not over. The High Coast still rises about eight millimetres a year. Islan
 The river Ångermanälven is about 90 metres deep here, so the two towers stand near the shores, 1,210 metres apart. They are 180 metres high and have pyramids of glass on top. The bridge opened in December 1997, on the short side of its year.`,
       source: 'https://hogakusten.com/hkbrontext',
     },
-    stone: {
-      name: 'The Stone Town of Sundsvall',
-      icon: '🏛️',
-      fact: 'On one dry and windy day in June 1888, wooden Sundsvall burnt down. For the new centre the town allowed only stone. The timber barons sent for the best architects in Sweden, and some 600 buildings were finished in as little as six years.',
-      more: `It probably began with a spark from a steamboat. Five people lost their lives, and 9,000 lost their homes. The king arrived at three o’clock the next morning, with bedding, wine and about 70 tents.
-
-Sundsvall was a sawmill town, so there was money, and it shows. The new houses look like palaces in Vienna or Berlin, with towers and balconies and a good deal of plaster, between two hills full of spruce. The town’s own animal is the dragon. Since 2003 friendly ones, each painted by somebody else, have been standing about in the streets.`,
-      source: 'https://visitsweden.com/where-to-go/northern-sweden/medelpad/magnificent-stone-city-sundsvall-architecture/',
-    },
   },
   topics: {
     slowtv: {

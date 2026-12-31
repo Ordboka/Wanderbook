@@ -30,6 +30,7 @@ test('starts where we are', () => {
   expect(from('sweden', 'coast')).toEqual([])
   expect(from('norway/oslo', 'stockholm')).toEqual(['Oslo to Stockholm'])
   expect(from('sweden/skane', 'gothenburg')).toEqual(['Malmö to Oslo'])
+  expect(from('sweden/norrbotten/abisko', 'night')).toEqual(['Abisko to Narvik', 'Abisko to Stockholm'])
 })
 test('a station offers everything that leaves from there', () => {
   const from = (path: string, id: string) => platform(passages(places.get(path)!, id)).map(({ voyage }) => voyage.to)
