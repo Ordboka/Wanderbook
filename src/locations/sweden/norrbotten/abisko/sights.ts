@@ -2,7 +2,7 @@
 import * as T from 'three'
 import { boing, dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import { chair, gate, hiker, hotel } from './models'
-import { SPOT, TRAIL, V, type Cue, type Stage } from './stage'
+import { LIFT, SPOT, TRAIL, V, type Cue, type Stage } from './stage'
 
 const seen = (o: T.Object3D, k: number, size = 1) => { o.visible = k > 0.01; o.scale.setScalar(Math.max(0.001, k * size)) }
 
@@ -44,9 +44,9 @@ export function sights({ kit, root, sound, sparks, act, every, land, past, rail 
 
   // ---------- the hole in the clouds, and the lift up Nuolja ----------
   {
-    const [X, Z] = SPOT.sky, low = V(4.98, 0, 9.2), top = V(X - 0.52, 0, Z - 0.13); low.y = height(low.x, low.z); top.y = height(top.x, top.z)
+    const [X, Z] = SPOT.sky, low = V(LIFT[0], 0, LIFT[1]), top = V(X - 0.52, 0, Z - 0.13); low.y = height(low.x, low.z); top.y = height(top.x, top.z)
     // The rope follows the slope from mast to mast. A house at each end hides the big wheel.
-    const dir = top.clone().sub(low).setY(0).normalize(), n = V(-dir.z, 0, dir.x), M = 5, mast = Array.from({ length: M + 2 }, (_, i) => { const k = i / (M + 1), x = lerp(low.x, top.x, k), z = lerp(low.z, top.z, k); return V(x, height(x, z) + (i && i <= M ? 0.36 : 0.27), z) })
+    const dir = top.clone().sub(low).setY(0).normalize(), n = V(-dir.z, 0, dir.x), M = 4, mast = Array.from({ length: M + 2 }, (_, i) => { const k = i / (M + 1), x = lerp(low.x, top.x, k), z = lerp(low.z, top.z, k); return V(x, height(x, z) + (i && i <= M ? 0.36 : 0.27), z) })
     const at = (k: number, s: number, out = V(0, 0, 0)) => { const f = Math.min(M + 0.999, k * (M + 1)), i = Math.floor(f), u = f - i; return out.lerpVectors(mast[i], mast[i + 1], u).addScaledVector(n, s * 0.13).setY(lerp(mast[i].y, mast[i + 1].y, u) - 0.12 * u * (1 - u)) }
     for (const s of [-1, 1]) for (let i = 0; i < 28; i++) kit.rod(root, '#4b5058', at(i / 28, s).toArray(), at((i + 1) / 28, s).toArray(), 0.006)
     for (let i = 1; i <= M; i++) { const m = mast[i]; kit.rod(root, '#8b9198', [m.x, m.y - 0.4, m.z], [m.x, m.y + 0.02, m.z], 0.016); const p = at(i / (M + 1), -1), q = at(i / (M + 1), 1); kit.rod(root, '#8b9198', [p.x, p.y + 0.012, p.z], [q.x, q.y + 0.012, q.z], 0.013) }

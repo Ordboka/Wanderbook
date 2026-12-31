@@ -58,21 +58,21 @@ export function railcar(kit: Kit, g: P, name: Rail | RailLivery, { len, h, w, y 
   const o = kit.group(g, x, y, 0), chin = Math.min(h * 0.12, back)
   const end = (s: number, on: boolean): [number, number][] => (on ? [[s * (a - chin), 0], [s * a, h * 0.2], [s * (a - back * 0.25), h * 0.45], [s * (a - back), h]] : [[s * a, 0], [s * a, h]])
   kit.cut(o, c.body, [...end(1, front), ...end(-1, rear).reverse()], w)
-  if (c.skirt) kit.box(o, c.skirt, len - (front ? chin : 0) - (rear ? chin : 0), h * 0.2, w * 1.012, ((rear ? chin : 0) - (front ? chin : 0)) / 2, 0, 0)
+  if (c.skirt) kit.box(o, c.skirt, len - h * 0.03 - (front ? chin : 0) - (rear ? chin : 0), h * 0.2, w * 1.02, ((rear ? chin : 0) - (front ? chin : 0)) / 2, 0, 0)
   const cab = (s: number) => {
     const deep = back + h * 0.35, n = (q: number, r: number): [number, number] => [s * (a - q), r]
-    if (c.nose) kit.cut(o, c.nose, [...end(s, true), n(deep, h), n(deep + h * 0.15 * c.rake, 0)], w * 1.016, s * h * 0.025, h * 0.008, 0)
+    if (c.nose) kit.cut(o, c.nose, [...end(s, true), n(deep, h), n(deep + h * 0.15 * c.rake, 0)], w * 1.04, s * h * 0.025, h * 0.008, 0)
     // The windscreen lies on the slope.
     const pane = kit.cut(o, '#1b2029', [n(back * 0.25 - h * 0.06, h * 0.44), n(back * 0.92 - h * 0.06, h * 0.92), n(back * 0.92 + h * 0.12, h * 0.92), n(back * 0.25 + h * 0.12, h * 0.44)], w * 0.84); pane.name = 'screen'
     for (const v of [-1, 1]) kit.box(o, kit.glow('#fff2b8', '#fff7dd'), h * 0.07, h * 0.1, w * 0.16, s * (a + h * 0.01), h * 0.2, v * w * 0.32)
   }
-  if (c.slash) for (const s of nose ? [front ? 1 : -1] : [-1, 1]) { const u = s * (a - (nose ? back + h * 0.55 : h * 0.4)); kit.cut(o, c.slash, [[u - h * 0.28, 0], [u - h * 0.06, 0], [u + h * 0.34, h], [u + h * 0.12, h]], w * 1.02) }
+  if (c.slash) for (const s of nose ? [front ? 1 : -1] : [-1, 1]) { const u = s * (a - (nose ? back + h * 0.55 : h * 0.4)); kit.cut(o, c.slash, [[u - h * 0.28, 0], [u - h * 0.06, 0], [u + h * 0.34, h], [u + h * 0.12, h]], w * 1.05) }
   if (front) cab(1)
   if (rear) cab(-1)
   // One dark strip of windows, as all of them have.
   const l = -a + (rear ? back + h * 0.12 : len * 0.035), r = a - (front ? back + h * 0.12 : len * 0.035)
-  kit.box(o, kit.window, r - l, h * 0.32, w * 1.028, (l + r) / 2, h * 0.48, 0)
-  if (c.doors) for (const u of [-0.24, 0.24]) kit.box(o, c.doors, Math.min(len * 0.09, h * 0.5), h * 0.78, w * 1.036, u * len, h * 0.06, 0)
+  kit.box(o, kit.window, r - l, h * 0.32, w * 1.065, (l + r) / 2, h * 0.48, 0)
+  if (c.doors) for (const u of [-0.24, 0.24]) kit.box(o, c.doors, Math.min(len * 0.09, h * 0.5), h * 0.78, w * 1.08, u * len, h * 0.06, 0)
   kit.box(o, c.roof, (r - l) * 0.98, h * 0.1, w * 0.8, (l + r) / 2, h, 0)
   if (y > 0.015) for (const u of [-0.3, 0.3]) kit.box(o, '#262a33', len * 0.24, y, w * 0.7, u * len, -y, 0)
   return g
