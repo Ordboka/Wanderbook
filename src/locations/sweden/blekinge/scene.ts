@@ -1,3 +1,4 @@
+import { sketch } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice } from '@/engine/ease'
@@ -15,7 +16,7 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 46, distance: 40, target: [0, 0, 1.6], portrait: { yaw: 0, pitch: 54, distance: 66, target: [0.3, 0, 0] } },
   // Early in May and early in the morning. The sky has just been washed.
   sky: { day: ['#74bdee', '#ffe6da'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground()
     kit.island(root, { ...ISLE, top: kit.water('#2f86a8', '#a5dfe0'), soil: '#8a6248', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: may, step: 0.15, sea: ['#2f86a8', '#a5dfe0'] })
@@ -75,6 +76,7 @@ export default defineScene(place, {
     const isles = ferry(kit, root, 0.5), big = liner(kit, root, 1.15), grey = corvette(kit, root, 0.62), tt = kit.live(root), yachts = SAIL.map((_, i) => yacht(kit, root, 0.27, ['#ffffff', '#ffffff', '#e8523a', '#fff4dc'][i % 4])), gulls = Array.from({ length: 7 }, () => kit.gull(root, 0, 0, 0, 0.48)), clouds = [[-10, 6.6, -12, 1.1], [7, 7, -16, 1.2], [16, 6.4, -4, 0.8]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff6f0'))
     const ply = (o: T.Object3D, l: { c: T.CatmullRomCurve3 }, t: number, speed: number, wait = 1.08) => { const k = (t * speed) % 2, back = k > 1, f = Math.min(1, (back ? 2 - k : k) * wait), p = l.c.getPointAt(f), d = l.c.getTangentAt(f), turn = Math.atan2(-d.z, d.x); o.position.set(p.x, 0.006 * Math.sin(t * 2), p.z); o.rotation.y = turn + (k > 1 - 0.06 && k < 1 ? Math.PI * ((k - 0.94) / 0.06) : back ? Math.PI : 0) * (k > 1.94 ? (2 - k) / 0.06 : 1) }
     ttLine(kit, tt); tt.scale.setScalar(2.6)
+    waters('klaipeda', { lane: sketch([[-6.33, 5.11, 'Karlshamn'], [-4.59, 6.93], [-3.85, 9], [-3.67, 12.04], [-3.2, 14], [-2.4, 17.5]]), size: 2.4, far: 1.4 })
     every((t) => {
       shuttle(coast, lines.kustbana, t + 5, 0.65, [0.8, lines.kustbana.way.long - 1.2]); shuttle(north, lines.emmaboda, t + 9, 0.6, [0.8, lines.emmaboda.way.long - 0.8])
       ;[lines.e22, lines.r27, lines.r29, lines.r28].forEach((l, i) => { drive(cars[i * 2], l, t + i * 9, 0.5); drive(cars[i * 2 + 1], l, t + i * 7 + l.way.long, 0.45) }); drive(buses[0], lines.e22, t + 40, 0.4); drive(buses[1], lines.r15, t + 6, 0.36)

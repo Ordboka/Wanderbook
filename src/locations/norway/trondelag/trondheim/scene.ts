@@ -1,4 +1,5 @@
 import { carries } from '@/core/voyage'
+import { sketch } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
@@ -34,7 +35,7 @@ const inside = (land: [number, number][], x: number, z: number) => land.reduce((
 export default defineScene(place, {
   view: { yaw: -28, pitch: 41, distance: 53, target: [0.6, 0, -1.2], portrait: { distance: 44, target: [0.2, 0, 3.4] } },
   outside: { water: [{ line: [[-1.9, 15.5], [-2.5, 17.6], [-2.8, 19.2], [-2.8, 20.4]], width: 1.1 }] },
-  build({ kit, root, sound, sparks, secret, act, sight, every, night, locate }) {
+  build({ kit, root, sound, sparks, secret, act, sight, every, night, locate, waters }) {
     const R = 20.5, G = 0.3, sea = kit.water('#2f7597', '#86c4cf')
     /** A piece of the scene with its own drawing: `from` on the drawing lands on `to` on the map, turned and scaled about the ground. */
     const frame = (from: [number, number], to: [number, number], turn: number, size = 1) => { const g = kit.group(root, to[0], G, to[1]); g.rotation.y = turn; g.scale.setScalar(size); return kit.group(g, -from[0], -G, -from[1]) }
@@ -179,6 +180,8 @@ export default defineScene(place, {
     kit.box(root, '#8b98a8', 2.6, 0.03, 0.3, 0.2, G + 0.42, -10.88); for (const x of [-0.9, 0.2, 1.3]) kit.rod(root, '#5d626b', [x, G, -10.88], [x, G + 0.42, -10.88], 0.02)
     // The coastal ship is in, at the pier behind the station.
     const coaster = carries(kit.group(root, -1.6, 0.02, -13.1), 'coast'); coaster.rotation.y = 0.36
+    // In from the west and out past Munkholmen.
+    waters('coast', { lane: sketch([[-20, -21], [-11, -15.2], [-5.4, -13.4], [-1.6, -13.4, 'Trondheim'], [0.6, -15.6], [-0.4, -18.6], [-3.5, -22], [-8, -27]]), size: 4.4, far: 2.8 })
     kit.area(coaster, '#22262f', [[-1.5, -0.27], [0.9, -0.27], [1.6, 0], [0.9, 0.27], [-1.5, 0.27]], { y: -0.05, h: 0.3, soft: false }); kit.area(coaster, '#c8372d', [[-1.48, -0.28], [0.92, -0.28], [1.62, 0], [0.92, 0.28], [-1.48, 0.28]], { y: 0.2, h: 0.04, soft: false }); kit.box(coaster, '#fbf8f0', 2.1, 0.34, 0.44, -0.3, 0.25, 0); kit.box(coaster, '#fbf8f0', 1.3, 0.2, 0.4, 0, 0.59, 0); for (const [w, y, d] of [[1.95, 0.36, 0.46], [1.95, 0.49, 0.46], [1.2, 0.66, 0.42]]) kit.box(coaster, kit.window, w, 0.05, d, y > 0.6 ? 0 : -0.3, y, 0); kit.box(coaster, '#c8372d', 0.26, 0.3, 0.2, -0.45, 0.79, 0); kit.box(coaster, '#22262f', 0.27, 0.07, 0.21, -0.45, 1.05, 0)
     // Solsiden: glass and brick on the old shipyard, tables in the sun, and the crane they kept. A bridge full of flowers leads there.
     for (const [x, z, c, h] of [[6.62, -6.98, '#a8553f', 0.62], [6.72, -7.75, '#d8c7a8', 0.85]] as [number, number, string, number][]) { kit.block(root, c, 0.62, h, 0.6, x, z, { y: G, turn: 0.1, lit: 0.9 }); for (const k of [-0.18, 0.18]) { kit.rod(root, '#fff6e4', [x - 0.48, G, z + k], [x - 0.48, G + 0.3, z + k], 0.012); kit.cone(root, k > 0 ? '#e8b84c' : '#d8573c', 0.15, 0.09, x - 0.48, G + 0.27, z + k, 8) } }

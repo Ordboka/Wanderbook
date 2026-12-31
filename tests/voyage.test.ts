@@ -80,7 +80,7 @@ describe.each(journeys)('$name', ({ place, voyage }) => {
     journey.root.visible = false
     journey.hide(true)
     world.root.updateMatrixWorld(true)
-    const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), top = (x: number, z: number) => 20 - scenery.reach(new T.Ray(new T.Vector3(x, 20, z), down), 0, 40), { size } = journey
+    const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), { size } = journey, sky = !train && size > 3 ? 0.3 * size : 20, top = (x: number, z: number) => sky - scenery.reach(new T.Ray(new T.Vector3(x, sky, z), down), 0, 40) // in a town she goes under the bridges
     const aground: string[] = []
     let calls = 0, gone: Onward | undefined
     journey.onArrive = () => calls++
@@ -107,7 +107,7 @@ describe.each(journeys)('$name', ({ place, voyage }) => {
           for (const [p, q] of [[0, 0], [0.24, 0], [-0.22, 0.05], [-0.22, -0.05], [0.12, 0.05], [0.12, -0.05]]) {
             const u = p * size, v = q * size, px = x + Math.cos(a) * u + Math.sin(a) * v, pz = z - Math.sin(a) * u + Math.cos(a) * v
             // Her bow swings over the quay when she turns. She comes and goes over the rim of a county, but not on the map of the whole country.
-            if (off(px, pz) ? grand : (grand && world.ground(px, pz) > 0.02) || top(px, pz) > (journey.berthing ? 0.32 : 0.09 * Math.max(1, size))) aground.push(`${where} ${px.toFixed(2)}, ${pz.toFixed(2)}: ${top(px, pz).toFixed(2)}`)
+            if (off(px, pz) ? grand : (grand && world.ground(px, pz) > 0.02) || top(px, pz) > (journey.berthing ? 0.32 : 0.09 * Math.min(2, Math.max(1, size)))) aground.push(`${where} ${px.toFixed(2)}, ${pz.toFixed(2)}: ${top(px, pz).toFixed(2)}`)
             if (grand) for (const s of journey.signs) if (Math.hypot(s.at.x - px, s.at.z - pz) < 0.24) aground.push(`${s.port} is in the way near ${stops[i].port}`)
           }
         }

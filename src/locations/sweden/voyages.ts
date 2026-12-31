@@ -85,7 +85,7 @@ const gotland = defineVoyage({
   ],
 })
 // TT-Line on a Monday from Karlshamn and on a Tuesday from Klaipėda. Lithuania is an hour ahead.
-// Klaipėda is a little too far east for the map of Sweden, so she stops where the sea does.
+// Klaipėda is a little too far east for the map of Sweden, so on board she crosses the map of Europe.
 const klaipeda = defineVoyage({
   id: 'klaipeda', kind: 'ship',
   name: 'The ferry to Lithuania',
@@ -94,7 +94,7 @@ const klaipeda = defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.ttLine),
   stops: [
     { port: 'Karlshamn', place: 'blekinge', at: [56.06, 14.95], leave: at(1, 18), back: { arrive: at(2, 8) } },
-    { port: 'Klaipėda', place: '/lithuania', mark: () => import('../lithuania/models').then((m) => (kit, g) => void m.kurenas(kit, g)), note: 'Over the edge of this map, in Lithuania.', at: [56, 18.5], arrive: at(2, 9, 15), back: { leave: at(1, 19) }, via: [[55.95, 15.3], [55.9, 16.4], [55.95, 17.6]] },
+    { port: 'Klaipėda', place: '/lithuania', mark: () => import('../lithuania/models').then((m) => (kit, g) => void m.kurenas(kit, g)), at: [56, 18.5], arrive: at(2, 9, 15), back: { leave: at(1, 19) }, via: [[55.95, 15.3], [55.9, 16.4], [55.95, 17.6]], over: [['sweden/blekinge', 0.08], ['europe', 0.92], ['lithuania', 1]] },
   ],
 })
 

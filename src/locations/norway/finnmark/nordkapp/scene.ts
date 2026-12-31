@@ -18,7 +18,7 @@ export default defineScene(place, {
   view: { yaw: -8, pitch: 38, distance: 35, target: [0, 0, 0.4], portrait: { yaw: -8, pitch: 50, distance: 41, target: [0, 1.4, 0] } },
   outside: {},
   sky: { day: ['#5e9fca', '#dcebf0'], night: ['#081029', '#2b4468'] },
-  build({ kit, root: world, sound, sparks: spray, secret: hide, act: stage, every, night }) {
+  build({ kit, root: world, sound, sparks: spray, secret: hide, act: stage, every, night, waters }) {
     // The coast has its own measures: its middle lies at (CX, CZ), out in the sea between the towns.
     const root = kit.group(world, -CX, 0, -CZ), sparks = { burst: ([x, y, z]: V3, look?: Parameters<typeof spray.burst>[1]) => spray.burst([x - CX, y, z - CZ], look) }
     // While a show waits, its parts stand still as one piece. `nap` names them, and the few that move all the same.
@@ -81,7 +81,8 @@ export default defineScene(place, {
       return g
     }
     const express = carries(liner(world, 0.62, '#1d2430', 2, '#c8372d'), 'coast')
-    const sails = round(express, fairway(seaways.coast), { size: 0.62 })
+    const seaway = fairway(seaways.coast), sails = round(express, seaway, { size: 0.62 })
+    waters('coast', { lane: seaway, size: 2.4, far: 1.7 })
     every((t) => { sails(t) })
     const boats: [number, number, number, string, number][] = [[-4.85, -4.75, 0.3, '#2f6fa8', 0.5], [-4.95, -5.15, 0.1, '#c8372d', 0.45], [8.55, -7.3, 1.4, '#c8372d', 0.5], [7.95, -7.02, 1.2, '#2f6fa8', 0.45], [0.2, 5.4, 2.4, '#2f6fa8', 0.55], [9.4, -1.6, 1.7, '#d9e6ea', 0.55], [3.2, -8.8, 2, '#c8372d', 0.45], [-7.6, -2.6, 0.6, '#6f9a6b', 0.45], [0.8, -13.4, 0.5, '#2f6fa8', 0.6]]
     boats.forEach(([x, z, turn, color, len], i) => { const b = kit.boat(root, x, z, { color, len, turn, y: 0.02 }); every((t) => { b.rotation.x = 0.05 * Math.sin(t * 1.5 + i); b.position.y = 0.02 + 0.012 * Math.sin(t * 1.2 + i * 2) }) })

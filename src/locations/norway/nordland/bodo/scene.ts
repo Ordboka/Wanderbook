@@ -1,4 +1,5 @@
 import { carries } from '@/core/voyage'
+import { sketch } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -20,7 +21,7 @@ export default defineScene(place, {
   view: { yaw: YAW, pitch: 38, distance: 52, target: [-1.1, 0, -0.4], portrait: { yaw: YAW, pitch: 50, distance: 55, target: [0.6, 0, 5] } },
   outside: {},
   sky: { day: ['#4b9dd3', '#f3f0e2'], night: ['#0a1130', '#3a4c7c'] },
-  build({ kit, root: stage, sound, sparks, secret, act, every, night }) {
+  build({ kit, root: stage, sound, sparks, secret, act, every, night, waters }) {
     const G = 0.5, root = kit.group(stage, DX, 0, DZ)
     const grass = '#93b562', rock = '#8a8c90', foam = ['#ffffff', '#d4f5f2', '#8fdbe0']
     const seaPaint = kit.water('#1a6f99', '#58b5c8')
@@ -394,6 +395,7 @@ export default defineScene(place, {
 
     // ---------- the coastal express, which calls twice a day ----------
     const ship = carries(kit.live(root, -8.1, 0.05, -17.6), 'coast'); ship.rotation.y = 1.25; { const hull: [number, number][] = [[-1.15, 0.42], [-1.08, 0], [1, 0], [1.45, 0.5], [1.05, 0.46]]; kit.cut(ship, '#22262f', hull, 0.66); kit.box(ship, '#c8372d', 2.1, 0.07, 0.68, -0.05, 0, 0); kit.box(ship, '#ffffff', 2.15, 0.06, 0.7, -0.05, 0.4, 0); kit.box(ship, '#ffffff', 1.15, 0.26, 0.56, -0.5, 0.46, 0); kit.box(ship, kit.window, 1.05, 0.08, 0.57, -0.5, 0.56, 0); kit.box(ship, '#ffffff', 0.85, 0.22, 0.46, -0.5, 0.72, 0); kit.box(ship, kit.window, 0.86, 0.08, 0.4, -0.48, 0.8, 0); kit.disk(ship, '#c8372d', 0.15, 0.34, -0.68, 0.94, 0, 0.13); kit.disk(ship, '#22262f', 0.14, 0.07, -0.68, 1.26, 0, 0.13); kit.box(ship, '#c9a878', 1.15, 0.03, 0.62, 0.62, 0.45, 0) }
+    waters('coast', { lane: sketch([[-27, -13], [-19, -12.6], [-14, -13.4], [-10.6, -10.8, 'Bodø'], [-11.6, -14.6], [-16, -18], [-24, -22]]), size: 5, far: 3 })
 
     // ---------- the Bodø affair, on Nyholmen across the harbour ----------
     const NY = at(67.29, 14.381), H0 = 0.3

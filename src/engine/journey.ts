@@ -131,10 +131,14 @@ export class Journey {
     this.nodes = voyage.homeward ? lane.nodes.toReversed() : lane.nodes
     this.long = this.legs.map((l) => l.getLength())
     this.starts = this.long.reduce((all, l) => [...all, all.at(-1)! + l], [0])
+    // A lane may end far outside the map, but she comes in and goes out just inside the rim.
+    const wet = (at: number) => { const { x, z } = this.along(at); return kit.land.inside(x, z, 0.25 * size) }, end = this.starts.length - 1, all = this.starts[end]
+    if (!this.nodes[0]) while (this.starts[0] < all / 2 && !wet(this.starts[0])) this.starts[0] += 0.1
+    if (!this.nodes[end]) while (this.starts[end] > all / 2 && !wet(this.starts[end])) this.starts[end] -= 0.1
     this.root.userData.live = true
     world.root.traverse((o) => { if (o.userData.voyage?.split(' ').includes(voyage.id)) this.double.push(o) })
     // The chart: a line of dots, and in every port the thing it is known for. A train has its rails.
-    if (!this.train && far < 2) for (const [i, leg] of this.legs.entries()) for (let k = 0.5; k < this.long[i] / 0.2; k++) { const v = leg.getPointAt((k * 0.2) / this.long[i]); kit.disk(this.root, '#fff6dc', 0.02, 0.012, v.x, 0.004, v.z, 0.02, 8) }
+    if (!this.train && far < 2) for (const [i, leg] of this.legs.entries()) for (let k = 0.5; k < this.long[i] / 0.2; k++) { const v = leg.getPointAt((k * 0.2) / this.long[i]); if (!kit.land.inside(v.x, v.z, 0.1)) continue; kit.disk(this.root, '#fff6dc', 0.02, 0.012, v.x, 0.004, v.z, 0.02, 8) }
     const away = distance(this.legs)
     if (!this.grand) this.nodes.forEach((port, i) => { if (port) this.signs.push({ port, at: this.along(this.starts[i]).add(new T.Vector3(0, 0.3 + 0.35 * size, 0)) }) })
     else voyage.stops.forEach((s, i) => {
@@ -188,10 +192,10 @@ export class Journey {
   private get final() { return this.part === this.maps.length - 1 }
   /** From where to where she goes on this map, along the lane. A port that is not on it lies beyond the rim. */
   private get span(): [number, number] {
-    const at = (port: string | undefined, rim: number) => { const i = this.nodes.indexOf(port ?? null); return this.starts[port && i >= 0 ? i : rim] }, all = this.starts.at(-1)!, from = at(this.here.port, 0), to = at(this.next?.port ?? this.here.port, this.long.length)
+    const at = (port: string | undefined, rim: number) => { const i = this.nodes.indexOf(port ?? null); return this.starts[port && i >= 0 ? i : rim] }, from = at(this.here.port, 0), to = at(this.next?.port ?? this.here.port, this.long.length)
     // The whole train stays on the rails.
     const half = this.train ? (this.cars.length * this.gap) / 2 : 0
-    return [from, to].map((s) => Math.min(all - half, Math.max(half, s))) as [number, number]
+    return [from, to].map((s) => Math.min(this.starts.at(-1)! - half, Math.max(this.starts[0] + half, s))) as [number, number]
   }
   private get gap() { return (this.voyage.gap ?? 0.3) * this.size }
   private get rest() { return this.first ? CAST_OFF : 0 }
@@ -203,8 +207,8 @@ export class Journey {
     const x = part(this.t, this.rest, this.seconds), slow = (v: number) => v * v * (2 - v)
     return this.first ? (this.final ? smooth(x) : slow(x)) : this.final ? 1 - slow(1 - x) : x
   }
-  /** Is she leaving the quay, or coming alongside? */
-  get berthing() { return !this.grand && ((this.first && this.t < this.rest + 1) || (this.final && this.t > this.seconds - 1.5)) }
+  /** Is she at a quay, or almost? */
+  get berthing() { return !this.grand && this.nodes.some((port, i) => port && Math.abs(this.starts[i] - this.spot) < 0.5 * this.size) }
   /** From 0 to 1, how far she is on her way to the next port. */
   get way() { return this.sailing ? lerp(this.first ? 0 : this.maps[this.part - 1][1], this.maps[this.part][1], this.gone) : 0 }
   /** Where that is along the lane. */
