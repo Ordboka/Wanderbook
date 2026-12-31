@@ -29,6 +29,9 @@ Nearly every place had the same mistakes the first time. Look for exactly these.
 - What stands still is not `live`. Aim for fewer than about 600 draw calls. Split a scene of more than about 700 lines into files.
 - `location.ts` of every place is loaded by every page. A mistake in one breaks them all.
 - Ids of finds and the paths of places are what people's progress is saved under. Never rename them; use `was` when something moves.
+- The card of a find covers the lower half of the picture. Let `look` point lower and nearer than the middle of the show, and check it with the card open. `HUD=1` with `play=` takes the picture before the camera has made room for the card, so look at the real page for this.
+- Weather that drifts over a place can stop in front of a show.
+- `land.keep` keeps trees away from a show, but not houses.
 
 ## The tools
 
@@ -43,6 +46,7 @@ They start their own server and browser, so nothing has to be running. Once: `np
 | `npm run audit -- <place>` | What floats, is buried, stands in water or hangs over a slope |
 | `npm run clash -- <place>` | Which shows spoil each other in the curtain call |
 | `npm run photos -- <place>` | The pictures of the finds in the Wanderbook |
+| `npm run previews -- <place>` | The picture that is shown with a link to the place |
 | `npm run map -- where "Uppsala domkyrka"` | Coordinates and shapes from OpenStreetMap |
 
 Each explains itself at the top of its file in [`tools/`](../tools). The three checks give hints, not verdicts: somebody on a chair also "runs into" it. Your eyes decide.

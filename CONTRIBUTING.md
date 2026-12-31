@@ -5,7 +5,7 @@ npm run new norway/stavanger "Stavanger"
 npm run dev
 ```
 
-Open `#/norway/stavanger`. You now have a working island with three placeholder secrets. A pull request for a place should only touch its own folder.
+Open `/norway/stavanger/`. You now have a working island with three placeholder secrets. A pull request for a place should only touch its own folder.
 
 Two more things to read: [what we like](docs/taste.md), and [the usual mistakes, with the tools that find them](docs/polish.md).
 
@@ -20,7 +20,7 @@ Two more things to read: [what we like](docs/taste.md), and [the usual mistakes,
 
 ## location.ts
 
-Names, facts and clues. It is loaded for every place up front, so no 3D code here.
+Names, facts and clues. The names of every place are loaded up front, so no 3D code here. The long texts come when somebody goes there or opens the page in the Wanderbook: the build takes them out of the file, so write them as plain texts, not as variables or sums. Code that shows them calls `read(place)` first.
 
 Where the landmark stands on the parent's map: use `coords` (real latitude and longitude) if the parent scene calls `locate`, as Norway does. Otherwise use `pin: [x, z, height]`.
 
@@ -29,10 +29,11 @@ Where the landmark stands on the parent's map: use `coords` (real latitude and l
 Not every text has to look the same. Use what the story needs:
 
 - `more` is background behind a "Read more" button. Blank lines make paragraphs. Leave it out when the fact says it all.
-- `sights` are the big things: a building, a mountain, a bridge, a whole street. They are not hidden. A brown sign with a looped square (⌘, as on Norwegian roads) shows them, and tapping the building works too.
+- `sights` are the big things: a building, a mountain, a bridge, a whole street. They are not hidden. A square sign shows them, like the one for a sight on the roads of that country (in Norway a white ⌘ on brown), and tapping the building works too.
 
 **Sight or secret?** If it would be on a postcard, or if people would ask "what is that big thing?", it is a sight. A secret is small: a person, an animal, a statue, an object, a story in a window. A secret may well stand on or next to a sight. The two are counted separately in the Wanderbook, and a place is complete when both are, in it and in every place inside it.
 - `topics` explain people, foods and words. Write `[Edvard Munch](munch)` in any text, and the name can be tapped. A topic works in the place that defines it and everywhere inside it, so look at the country's list first.
+- Other places need no brackets. When a story in Ålesund mentions Bergen, the name can be tapped by itself, and leads there. If people know your place by another name, or your page is about a region with a town in it, add `also: ['Kirkenes']` below `name`. Something that only sounds like a place (Akershus fortress is in Oslo) goes in the list in `ui/mentions.ts`.
 
 ```ts
 sights: {
@@ -47,11 +48,15 @@ topics: {
 
 Every sight also does something when somebody reads about it. See `act` below.
 
+### The index
+
+The index at the back of the Wanderbook makes itself (`ui/register.ts`): places, sights, topics, secrets once they are found, and things that many stories are about, such as trolls and coffee (`subjects`). A topic is listed with every find that links to it. A person is listed under the last name if `when` ends with the years: “Painter, 1863–1944” or “Singer, born 1956”.
+
 ### Coat of arms
 
-A place that is exactly one county or municipality can have `arms.webp` in its folder: 160 pixels high, with a thin white edge so that a blue shield shows on the blue sign. It then appears on the map's sign and next to the title. The ones here come from Wikimedia Commons (public domain, Senja CC0). Regions, neighbourhoods and pages about two towns have none.
+A place that is exactly one county or municipality can have `arms.webp` in its folder: 160 pixels high, with a thin white edge so that a blue shield shows on the blue sign. It then appears on the map's sign and next to the title. The ones here come from Wikimedia Commons (Norway: public domain, Senja CC0). Regions, neighbourhoods and pages about two towns have none.
 
-Official arms are protected by law (straffeloven § 165 b). Anyone may use them for plain information, [says Store norske leksikon](https://snl.no/kommunev%C3%A5pen), as long as it is quite clear that the municipality is not behind it. So use them only to mark the place itself, never as the site's logo or on something for sale, and keep the note at the bottom of the Wanderbook.
+Official arms are protected by law (straffeloven § 165 b). Anyone may use them for plain information, [says Store norske leksikon](https://snl.no/kommunev%C3%A5pen), as long as it is quite clear that the municipality is not behind it. In Sweden [lag (1970:498)](https://lagen.nu/1970:498) forbids registered arms as a mark for goods and services in business. So use them only to mark the place itself, never as the site's logo or on something for sale, and keep the note at the bottom of the Wanderbook.
 
 ## scene.ts
 
@@ -124,7 +129,15 @@ For a region where the mountains and fjords are the point, bake them instead of 
 
 ### A country
 
-`npm run new sweden "Sweden"` makes one on the map of Europe: `within: 'europe'` puts it there, and `coords` says where its `landmark.ts` stands. In `europe/scene.ts` its pale ground then has to make way for real ground in full colour, as Norway's does (`npm run terrain` bakes it). The country also gets a `flag.svg` for its sign. Without anything else the sign is a plain label in the colours of the continent; give it the look of the country's own road signs in `ui/style.css` (`[data-country='norway']` shows how). The names on the ground come from `npm run world`, which finds the biggest size that fits.
+`npm run new sweden "Sweden"` makes one on the map of Europe: `within: 'europe'` puts it there, and `coords` says where its sign lies: in the middle of the country, or where it is widest. A country has no `landmark.ts`. In `europe/scene.ts` its pale ground then has to make way for real ground in full colour, as Norway's does (`npm run terrain` bakes it). The country also gets a `flag.svg` for its sign. Without anything else the sign is a plain label in the colours of the continent; give it the look of the country's own road signs in `ui/style.css` (`[data-country='norway']` shows how): the sign where a town begins for its places, the direction sign for the way next door, and the lettering of the real ones if there is a font for it that may be used (`ui/fonts.css`). The names on the ground come from `npm run world`, which finds the biggest size that fits.
+
+A country brings its own things, and does not borrow Norway's because they are there:
+- **The sign for a sight** in `ui/style.css` (`--sight` is its colour, `--seen` the paler one after a visit). If the real signs show a drawing of the sight, as in Lithuania, each sight has one as `sign` in `location.ts`.
+- **The sign at the border**, for the title of the country itself: `border` in `location.ts` is what the blue sign of a country in the European Union says among the stars.
+- **Its trains, buses, boats and houses**, with their own shape and not only their own colours where the real ones look different ([VEHICLES.md](VEHICLES.md)).
+- **Its animals.** A horse, a cow, a sheep or a dog is of a breed from there, or of the breed in the story. Wild animals that are the same on both sides of a border can be shared.
+
+`npm run cover` then colours the country on the globe on the cover of the Wanderbook.
 
 Countries are written as they write themselves, on the map, on stamps and in the Wanderbook: `src/core/countries.json` has the names by ISO code, one for each official language, and `code` in `location.ts` points to it. `name` is still the English one, for sentences and for whoever points at the sign. The Wanderbook has both: “Norge (Norway)”. The hover names of countries without a page come from the browser, in the language that `src/core/language.ts` says. After a change in the list, run `npm run world`.
 
@@ -148,11 +161,17 @@ Finds are saved by place and id. If you split a place or move a secret, list the
 
 ### Pictures for the Wanderbook
 
-Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `npm run photos -- <place path>` takes the ones that are missing, and `npm run photos` lists what is missing everywhere. Until there is one, the page shows the icon.
+Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `npm run photos -- <place path>` takes the ones that are missing, and `npm run photos` lists what is missing everywhere. Until there is one, the page shows the icon. The small ones for the stamps are made from these when the site is built.
+
+### The picture with a link
+
+Whoever sends somebody a link to a place sends a picture along: `public/previews/<place path>.jpg`. `npm run previews` takes the ones that are missing, from the opening view, and `npm run previews -- <place path>` takes one again. Until there is one, the link shows the place around it. The name and the `tagline` stand below it.
 
 ## landmark.ts
 
-One mini model, about 1 unit wide, that people tap on the parent's map to enter.
+One mini model, about 1 unit wide, that people tap on the parent's map to enter. Countries have none: on the map of the continent you tap the country itself.
+
+When everything in a place is found, its model wakes up (`engine/awake.ts`): a flag goes up beside it by day, and at night its windows and a few lanterns are lit. Until then `kit.window`, `kit.glow()` and `kit.halo` in a landmark stay dark. You do not have to do anything for it, but do not put the country's own flag on a model: on the map that means finished. `npm run look -- norway .cache/norway.png home,found home,night,found` shows it.
 
 ## design.ts
 
@@ -162,6 +181,7 @@ Pick what people know the place for, and look at how the real thing is made. `ui
 
 ```ts
 export default defineDesign(() => ({
+  about: 'The … . The buttons are …',  // what they are and why, for whoever has found everything
   band: svg(120, 72, `…`),            // 72 high, repeats sideways, still clear at 46
   paper: '#fffaf0', pen: '#7a3717',   // light paper, dark titles
   accent: '#a14a20', stamp: '#3f8f7f',
@@ -171,11 +191,46 @@ export default defineDesign(() => ({
 }))
 ```
 
+`about` is shown at the bottom of the page of a finished place, and of the places inside that share its design. Say first what the pattern is, then the buttons, in at most 250 characters. It has to be true like any other fact, so compare the drawing with the real thing. If you made something up, say so.
+
 Titles can use the fonts in `ui/fonts.css`. Look at it on a phone too, where the buttons have to fit in one row.
+
+## touches.ts
+
+The small things that make a place unlike every other, besides its scene. All of it is optional: leave out what you have no good idea for, and the place is as it is everywhere. Best is something the place already tells about, so that nobody needs an explanation. Do not bring in new facts here, because there is no card to explain them.
+
+```ts
+import { defineTouches, gallery } from '@/engine/touches'
+import { cart, shuttle } from '@/engine/things'
+import { frost } from '@/ui/arrivals'
+
+export default defineTouches({
+  arrival: frost(),            // how the map comes into view, see src/ui/arrivals.ts
+  found: 'anvil',              // what the tune of a find is played on, see src/engine/instruments.ts
+  dusk: { sky: ['#12399a', '#5b9be8'], seconds: 6 },
+  under(c) { shuttle(c, gallery(c, { from: -50, to: 40 }), [cart(c, '#c98a4a')]) },
+  build(c) {},                 // the lights of the evening (lamplighter). Nothing floats around the island
+})
+```
+
+- Every arrival has a sound, in `src/ui/noises.ts`: a list of moments at the same `k` as in the drawing, so that sound and picture stay together. `hear('metro', doors(…))` gives an arrival another one, for a door that is made of something else. It has to be the sound of what you see. If it is only noise that swells and fades, it needs another idea.
+- The arrival and the sound also count for the places inside, unless they have their own. They do not come from a whole country.
+- `under` is what is in the rock. Where there is something, the map can be tilted until you see it from below. Angles are degrees from the front of the opening view, and `deep` goes from 0 at the rim to 1 at the tip.
+- In `design.ts`, `blank` is what is in the frame of a secret that is not found yet: something of the place that is still empty, shut or unpainted, as lines in an SVG of 48 by 48.
+
+Look at them with `pitch=-8` (from below), `dusk=0.5` and `night`.
 
 ## The sticker
 
 Whoever finds everything in a place gets a sticker, on the Wanderbook and on the page of the place. Draw one for every new place, 120 by 120, in `src/ui/stickers/` (`east.ts`, `south.ts` or `north.ts`). Pick the one thing the place is known for, and keep it so simple that it can be recognised at the size of a thumbnail. `kit.ts` has the shapes and the paint, and makes the name fit. A test fails when one is missing.
+
+### A reward for finding everything
+
+`rewards` in `location.ts` are sights that only come with the show for a complete place. They do not count as something to find, and have a `wait`: what a tap says before that. They get an `act()` like any sight, and the scene asks `won()` whether it is time. In Norway the giant flag from Morning Mood lands on a pole that was bare until then. `npm run look -- norway out.png home,won` shows it afterwards.
+
+### A sight with a song
+
+A sight can have a show of its own on the entire map: `songs/<id of the sight>.ts`, written like a finale. A tap plays it first and opens the card afterwards, and the card has a button to hear it again. `norway/songs/anthem.ts` is the national song, on the giant flag at Eidsvoll. `lyrics()` in `engine/lyrics.ts` puts the words in the landscape one line at a time. Give every line a `means: meaning('no', { en: '…' })`: whoever reads another language than the song gets the translation below it, in parentheses. Use words that are free to use, and write the translation yourself.
 
 ## finale.ts
 

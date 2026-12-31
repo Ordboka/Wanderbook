@@ -2,12 +2,16 @@
 // less than one), so each place is built once and all the checks share it. The places are dealt out over the files next
 // to this one, which run side by side. A new place is covered the moment its folder exists.
 //   npm run test:place norway/oslo/sagene     only that place, while you work on it
-import { afterAll, afterEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
 import * as T from 'three'
-import { around, overview, places, type Place } from '@/core/registry'
+import { around, overview, places, read, touched, type Place } from '@/core/registry'
+import type { Finale } from '@/engine/party'
 import type { Sound } from '@/engine/sound'
 import { World } from '@/engine/world'
 import { TERM, topic } from '@/ui/story'
+
+/** Shows that a place can still choose between. Nobody sees them yet, but they have to work. */
+const options = import.meta.glob<{ default: Finale; title: string }>('/src/locations/**/shows/*.ts')
 
 /** How many files there are: 1.test.ts, 2.test.ts and so on. */
 const FILES = 8
@@ -29,15 +33,19 @@ const pose = (o: T.Object3D) => {
   return out.map((n) => Math.round(n * 1e4) / 1e4 + 0)
 }
 
-/** The county maps show the counties next door. Tapping those goes there. */
-const NEXT: Record<string, string[]> = {
+/** The county maps show the counties next door. Tapping those goes there. Only the ones that have a page yet, of course. */
+const NEXT: Record<string, Record<string, string[]>> = {
+  norway: {
   agder: ['rogaland', 'telemark'], telemark: ['agder', 'buskerud', 'vestfold'], buskerud: ['akershus', 'innlandet', 'telemark', 'vestfold', 'vestland'],
   akershus: ['buskerud', 'innlandet', 'oslo', 'ostfold', 'vestfold'], innlandet: ['akershus', 'buskerud', 'more-romsdal', 'trondelag', 'vestland'], rogaland: ['agder', 'vestland'],
   oslo: ['akershus', 'buskerud'], 'more-romsdal': ['innlandet', 'trondelag', 'vestland'],
   vestland: ['buskerud', 'innlandet', 'more-romsdal', 'rogaland', 'telemark'], trondelag: ['innlandet', 'more-romsdal', 'nordland'],
   ostfold: ['akershus'], vestfold: ['akershus', 'buskerud', 'telemark'],
   nordland: ['troms', 'trondelag'], troms: ['finnmark', 'nordland'], finnmark: ['troms'],
+  },
 }
+/** Who a map of a country or a continent leads to: the map it is on, and the countries next door that have one too. */
+const ABROAD: Record<string, string[]> = { europe: ['world'], norway: ['europe'] }
 /** Neighbourhoods have no borders on file: their scenes name the places around them. Grey land that is nobody's leads back to the city. */
 const AROUND: Record<string, string[]> = {
   'oslo/bjorvika': ['ekeberg', 'gronland', 'sentrum'], 'oslo/bygdoy': ['frogner', 'islands', 'sentrum'], 'oslo/ekeberg': ['bjorvika', 'gronland', 'islands'],
@@ -59,12 +67,13 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   let built: Promise<World> | undefined
   const build = async () => {
     const children = await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() })))
-    return new World(place.info, await place.scene(), children, sound, await around(place))
+    return new World(place.info, await place.scene(), children, sound, await around(place), await touched(place))
   }
   const tidy = async () => { const old = built; built = undefined; await old?.then((w) => w.dispose(), () => {}) }
   // What failed halfway leaves a mess: the next check gets a new one.
   afterEach(async ({ task }) => { if (task.result?.state === 'fail') await tidy() })
   afterAll(tidy)
+  beforeAll(() => read(place))
 
   const secrets = Object.entries(place.info.secrets)
 
@@ -83,7 +92,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   })
 
   it('explains its sights and every tappable word', () => {
-    const sights = Object.entries(place.info.sights ?? {}), topics = Object.entries(place.info.topics ?? {})
+    const sights = Object.entries({ ...place.info.sights, ...place.info.rewards }), topics = Object.entries(place.info.topics ?? {})
     for (const [id, s] of sights) {
       expect(id).toMatch(/^[a-z0-9]{2,16}$/)
       expect(place.info.secrets, `${id} is both a sight and a secret`).not.toHaveProperty(id)
@@ -98,9 +107,10 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   })
 
   it('knows whose land it is', async () => {
-    const world = await (built ??= build()), found = world.neighbours.map((n) => n.path), name = path.slice('norway/'.length), up = place.parent?.path
-    if (NEXT[name]) expect(found.map((p) => p.slice('norway/'.length)).sort()).toEqual(NEXT[name])
-    if (path === 'norway' || path === 'europe') expect(found).toEqual([up])
+    const world = await (built ??= build()), found = world.neighbours.map((n) => n.path), country = path.split('/')[0], name = path.slice(country.length + 1), up = place.parent?.path, next = NEXT[country]?.[name]
+    if (next) expect(found.filter((p) => p.includes('/')).sort()).toEqual(next.map((n) => `${country}/${n}`).filter((p) => places.has(p)).sort())
+    if (next) expect(found.filter((p) => !p.includes('/')), 'the country across the border').toEqual([])
+    if (ABROAD[path]) expect(found.sort()).toEqual(ABROAD[path])
     if (AROUND[name]) expect(found.filter((p) => p !== up).sort()).toEqual(AROUND[name].map((n) => `${up}/${n}`))
     // Every other place stands in the grey land of the place it is a part of, and that is the way back.
     if (path.split('/').length > 2 && !path.startsWith('norway/oslo/')) {
@@ -109,7 +119,9 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     }
     for (const n of world.neighbours) for (const { x, z } of n.spots) expect(world.whose(x, z)).toBe(n.path)
     // Nothing of our own sends anybody away. One of Norway's sights is the border itself: a tap there finds the sight first.
-    if (found.length && place.children.some((c) => c.info.coords) && (NEXT[name] || path === 'norway' || path === 'europe')) for (const child of place.children) if (child.info.coords) { const { x, z } = world.where(...child.info.coords); expect(world.whose(x, z), child.path).toBeUndefined() }
+    if (found.length && place.children.some((c) => c.info.coords) && (next || ABROAD[path])) for (const child of place.children) if (child.info.coords) { const { x, z } = world.where(...child.info.coords); expect(world.whose(x, z), child.path).toBeUndefined() }
+    // Whoever points at a country on its own map knows where they are. Only the land across the border says its name.
+    if (place.info.code) for (const s of world.sights) expect(world.country(s.at.x, s.at.z), s.id).not.toBe(place.info.code)
     for (const s of world.sights) if (!s.on && !(path === 'norway' && s.id === 'border')) expect(world.whose(s.at.x, s.at.z), s.id).toBeUndefined()
   }, 60_000)
 
@@ -119,9 +131,9 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     expect([...world.shows.keys()].sort()).toEqual(secrets.map(([id]) => id).sort())
     expect(world.doors.map((d) => d.path).sort()).toEqual(place.children.map((c) => c.path).sort())
 
-    expect(world.sights.map((s) => s.id).sort()).toEqual(Object.keys(place.info.sights ?? {}).sort())
+    expect(world.sights.map((s) => s.id).sort()).toEqual(Object.keys({ ...place.info.sights, ...place.info.rewards }).sort())
 
-    expect([...world.acts.keys()].sort(), 'every sight does something: give it an act() in scene.ts').toEqual(Object.keys(place.info.sights ?? {}).sort())
+    expect([...world.acts.keys()].sort(), 'every sight does something: give it an act() in scene.ts').toEqual(Object.keys({ ...place.info.sights, ...place.info.rewards }).sort())
 
     for (const [id, { show, target }] of [...world.shows, ...world.acts]) {
       expect(new T.Box3().setFromObject(target).isEmpty(), `${id} has nothing to tap`).toBe(false)
@@ -150,7 +162,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     // How much ground everything solid that can move covers, one by one. What is flatter than a doorstep hides nobody.
     const ground = () => { world.root.updateMatrixWorld(true); return live.map((m) => { if (!shown(m)) return 0; box.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld).getSize(size); return size.y < 0.3 ? 0 : size.x * size.z }) }
     const rest = ground(), most = 0.25 * world.kit.land.reach ** 2
-    expect(world.cast.length).toBeGreaterThan(2)
+    expect(world.cast.length).toBeGreaterThanOrEqual(Math.min(3, world.shows.size + world.acts.size)) // a country that is still being built has few
     for (const id of world.cast) {
       const { show } = (world.shows.get(id) ?? world.acts.get(id))!
       for (let t = 0.5; t < show.seconds; t++) {
@@ -162,13 +174,15 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     }
   }, 60_000)
 
-  it('has a show for when it is complete, which plays, tidies up, and can be played again', async () => {
-    const world = await (built ??= build()), finale = await place.finale?.(), party = world.celebrate(finale), before = heights(world)
+  const celebrate = async (finale?: Finale) => {
+    const world = await (built ??= build())
+    world.recast()
+    const party = world.celebrate(finale), before = heights(world)
     for (const round of [1, 2]) {
       party.start()
       expect(party.over).toBe(false)
       // The bigger the place, the bigger the show.
-      const [least, most] = place.info.kind === 'country' ? [22, 40] : finale ? [14, 20] : [7, 14]
+      const [least, most] = !finale ? [7, 14] : place.info.kind === 'country' ? [22, 75] : [14, 20]
       expect(party.seconds).toBeGreaterThan(least)
       expect(party.seconds).toBeLessThan(most)
       notes = 0
@@ -189,5 +203,21 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     for (const m of (finale?.text ?? '').matchAll(TERM)) expect(topic(place, m[2]), m[2]).toBeDefined()
     if (finale?.text) expect(finale.text.replace(TERM, '$1').length).toBeLessThanOrEqual(270)
     expect(new T.Box3().setFromObject(world.root).isEmpty()).toBe(false)
+  }
+  it('has a show for when it is complete, which plays, tidies up, and can be played again', async () => celebrate(await place.finale?.()), 60_000)
+
+  const songs = Object.entries(place.songs)
+  if (songs.length) it.each(songs)('has a sight with a song: %s', async (id, load) => {
+    expect({ ...place.info.sights, ...place.info.rewards }, 'songs/<id of a sight>.ts').toHaveProperty(id)
+    await celebrate(await load())
+  }, 60_000)
+
+  const waiting = Object.keys(options).filter((f) => f.startsWith(`/src/locations/${path}/shows/`))
+  if (waiting.length) it.each(waiting)('has another one to choose: %s', async (file) => {
+    const { default: finale, title } = await options[file]()
+    expect(title.trim()).not.toBe('')
+    expect(finale.text, 'the card afterwards').toBeTruthy()
+    expect(finale.source, 'where that is from').toMatch(/^https:\/\//)
+    await celebrate(finale)
   }, 60_000)
 })

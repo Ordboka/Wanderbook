@@ -15,3 +15,5 @@ export function ownName({ name, code }: { name: string; code?: Country }): { tex
   const all = Object.entries(own[code])
   return { text: all.map(([, text]) => text).join(' · '), lang: all.length === 1 ? all[0][0] : undefined }
 }
+/** What some words in another language mean, in the language the visitor reads. Nothing if that is the language they are in. English helps those out who have no translation yet. */
+export const meaning = (spoken: string, says: Record<string, string>): string | undefined => says[language] ?? (spoken === language ? undefined : says.en)
