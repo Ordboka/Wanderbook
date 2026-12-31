@@ -2,6 +2,7 @@
 import * as T from 'three'
 import type { Kit, P2 } from '@/engine/kit'
 import { TAU, dice } from '@/engine/ease'
+import { eaves } from '../../eaves'
 import { home, type Style } from '../../shared'
 import { WARM, brickChurch } from '../models'
 import { BONN, CHURCH, NORDANA, OLOV, PARK, PATH, POOL, R, SARA, SPAN, STORE, WALK, dry, floor, ground, isles, net, ways } from './land'
@@ -35,7 +36,7 @@ export function lantern(kit: Kit, p: P, x: number, z: number, y = ground(x, z), 
 const TAKEN: [number, number, number][] = [[SARA[0] + 1, SARA[1] + 1.75, 0.85], [WALK[0][0] - 0.85, WALK[0][1] - 0.1, 0.95], [WALK[0][0] - 2, WALK[0][1] + 0.4, 0.9], [WALK[0][0] - 1.4, WALK[0][1] + 1.2, 0.8], [isles[1].x, isles[1].z, 0.65], [WALK[0][0] - 2.9, WALK[0][1] + 0.4, 0.9], [SPAN[1][0] + 0.5, SPAN[1][1] + 0.75, 0.9], [CHURCH[0], CHURCH[1], 1.75], [BONN[0], BONN[1], 2.25], [BONN[0], BONN[1] + 1.2, 1.7], [SARA[0], SARA[1], 1.35], [SARA[0], SARA[1] + 0.55, 1.25], [OLOV[0], OLOV[1], 0.62], [PARK[0], PARK[1], 0.62], [STORE[0], STORE[1], 0.65], [SPAN[0][0], SPAN[0][1], 0.75], [SPAN[1][0], SPAN[1][1], 0.8], [NORDANA[0], NORDANA[1], 1.05], [WALK[0][0], WALK[0][1], 0.75], [WALK[1][0], WALK[1][1] + 0.2, 1.05], [POOL[0], POOL[1], 1.5]]
 TAKEN.push(...PATH.flatMap(([x, z], i) => { const [a, b] = PATH[i + 1] ?? [x, z]; return [0, 0.2, 0.4, 0.6, 0.8].map((k): [number, number, number] => [x + (a - x) * k, z + (b - z) * k, 0.12]) }))
 export function town(kit: Kit, root: P) {
-  const homes: [number, number, number][] = [], near = (l: [number, number, number][], x: number, z: number, r: number) => l.some(([a, b, c]) => Math.hypot(x - a, z - b) < c + r)
+  const roofs = eaves(0.24), homes: [number, number, number][] = [], near = (l: [number, number, number][], x: number, z: number, r: number) => l.some(([a, b, c]) => Math.hypot(x - a, z - b) < c + r)
   let n = 0
   const stand = (x: number, z: number, w: number, d: number, turn: number) => { const c = Math.cos(turn), s = Math.sin(turn), ys = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => ground(x + (a * w * c + b * d * s) / 2, z + (b * d * c - a * w * s) / 2))); return [Math.min(...ys), Math.max(...ys)] }
   /** Houses on both sides of a street, with their doors to it. */
@@ -44,7 +45,7 @@ export function town(kit: Kit, root: P) {
       const p = w.pts[i]; if (Math.hypot(p.x, p.z) > R - 0.8) continue
       const big = kind !== 'wood' && dice(i, k + 31) > (kind === 'town' ? 0.4 : 0.1), W = kind === 'work' && big ? 0.85 : big ? 0.62 : 0.3, D = big ? 0.42 : 0.36, o = w.half + D / 2 + 0.14, x = p.x - p.dz * k * o, z = p.z + p.dx * k * o, r = W / 2 + 0.07
       if (p.open || dice(i, k + 5) > thick || near(TAKEN, x, z, r) || near(homes, x, z, r) || dry(x, z) < r + 0.12 || net.free(x, z) < D / 2 + 0.05) continue
-      const c = Math.atan2(p.x - x, p.z - z), [lo, hi] = stand(x, z, W, D, c); if (hi - lo > 0.14 || Math.abs(ways.rail.pts.reduce((m, q) => Math.min(m, Math.hypot(q.x - x, q.z - z)), 9)) < Math.hypot(W, D) / 2 + 0.12) continue
+      const c = Math.atan2(p.x - x, p.z - z), [lo, hi] = stand(x, z, W, D, c); if (hi - lo > 0.14 || Math.abs(ways.rail.pts.reduce((m, q) => Math.min(m, Math.hypot(q.x - x, q.z - z)), 9)) < Math.hypot(W, D) / 2 + 0.12 || !roofs(x, z, W, D, c, big)) continue
       homes.push([x, z, r]); n++; kit.box(root, '#7c88b4', W + 0.02, hi - lo + 0.06, D + 0.02, x, lo - 0.05, z).rotation.y = c
       if (big) { const h = kind === 'work' ? 0.36 : [0.44, 0.58, 0.5, 0.72][n % 4], g = kit.block(root, kind === 'work' ? ['#9aa5c4', '#b4bcd4', '#a4705f'][n % 3] : ['#e2c8a4', '#c98a6a', '#d9d3cf', '#b7695a', '#dcb671'][n % 5], W, h, D, x, z, { y: hi, turn: c, roof: SNOW, floors: Math.round(h / 0.15), trim: '#efe6da', bays: Math.round(W / 0.12) }); let q = 0; g.traverse((o) => { if (o instanceof T.Mesh && (o.material === kit.window || o.material === kit.windowOff)) o.material = dice(n, q++) > 0.4 ? kit.lit(q % 4 ? WARM : '#ffe6b4') : kit.paint('#445080') }) }
       else cottage(kit, root, (['falu', 'ochre', 'town', 'falu', 'bohus'] as const)[Math.floor(dice(n, 15) * 5)], x, z, { w: W, d: D, h: 0.22, y: hi, turn: c, i: n, chimney: n % 2 > 0 })
@@ -58,14 +59,14 @@ export function town(kit: Kit, root: P) {
   for (let i = 0, k = 0; i < 2600 && k < 120; i++) {
     const x = (dice(i, 71) * 2 - 1) * (R - 0.7), z = -7.5 + 18 * dice(i, 72); if (Math.hypot(x, z) > R - 0.7 || dry(x, z) < 0.55 || ground(x, z) > 0.62 || net.free(x, z) < 0.3 || near(TAKEN, x, z, 0.22) || near(homes, x, z, 0.3)) continue
     let q = all[0], d = 99; for (const p of all) { const e = Math.hypot(p.x - x, p.z - z); if (e < d) { d = e; q = p } } if (d > 2.6 || ways.rail.pts.some((p) => Math.hypot(p.x - x, p.z - z) < 0.45)) continue
-    const c = Math.atan2(-q.dz, q.dx) + (dice(i, 73) > 0.5 ? 0 : Math.PI / 2), [lo, hi] = stand(x, z, 0.3, 0.36, c); if (hi - lo > 0.1) continue
+    const c = Math.atan2(-q.dz, q.dx) + (dice(i, 73) > 0.5 ? 0 : Math.PI / 2), [lo, hi] = stand(x, z, 0.3, 0.36, c); if (hi - lo > 0.1 || !roofs(x, z, 0.3, 0.36, c)) continue
     homes.push([x, z, 0.2]); k++; n++; kit.box(root, '#7c88b4', 0.32, hi - lo + 0.06, 0.38, x, lo - 0.05, z).rotation.y = c; cottage(kit, root, (['falu', 'ochre', 'falu', 'bohus', 'town'] as const)[Math.floor(dice(n, 16) * 5)], x, z, { w: 0.3, d: 0.36, h: 0.2, y: hi, turn: c, i: n, chimney: n % 3 === 0 })
   }
 
   // The brick church of the town itself.
   { const g = brickChurch(kit, root, 1.25); g.position.set(OLOV[0], ground(...OLOV) - 0.01, OLOV[1]); g.rotation.y = -1.4; kit.halo(g, '#ffb45c', 1.2, 0, 0.2, 0.35, { always: true, strength: 0.25 }) }
   // Nordanå: old houses that were moved to the park by the river, around a green.
-  for (const [i, [x, z, a, w]] of ([[0, -0.55, 0, 0.3], [-0.5, -0.35, 0.7, 0.26], [0.55, -0.4, -0.6, 0.26], [-0.72, 0.18, 1.5, 0.22], [0.75, 0.12, -1.5, 0.24], [0.4, 0.55, 2.6, 0.2]] as const).entries()) cottage(kit, root, i === 0 ? 'ochre' : i % 3 === 2 ? 'shed' : 'falu', NORDANA[0] + x, NORDANA[1] + z, { w, d: w * 1.35, h: w * 0.75, y: ground(NORDANA[0] + x, NORDANA[1] + z), turn: a, i })
+  for (const [i, [x, z, a, w]] of ([[0, -0.55, 0, 0.3], [-0.61, -0.4, 0.7, 0.26], [0.61, -0.42, -0.6, 0.26], [-0.8, 0.22, 1.5, 0.22], [0.82, 0.2, -1.5, 0.24], [0.4, 0.55, 2.6, 0.2]] as const).entries()) cottage(kit, root, i === 0 ? 'ochre' : i % 3 === 2 ? 'shed' : 'falu', NORDANA[0] + x, NORDANA[1] + z, { w, d: w * 1.35, h: w * 0.75, y: ground(NORDANA[0] + x, NORDANA[1] + z), turn: a, i })
   { const x = NORDANA[0] - 0.1, z = NORDANA[1] + 0.15, g = kit.group(root, x, ground(x, z), z); spruce(kit, g, 0, 0, 0.85, 0, 1); for (let i = 0; i < 22; i++) { const v = i / 22, a = i * 2.2, r = 0.25 * (1 - v) + 0.02; kit.ball(g, kit.lit(i % 3 ? '#ffe9a8' : '#ffc861'), 0.014, Math.cos(a) * r, 0.14 + v * 0.66, Math.sin(a) * r) } kit.halo(g, '#ffce7a', 1.3, 0, 0.45, 0, { always: true, strength: 0.3 }) }
   // The town park, with its bandstand.
   { const [x, z] = PARK, y = ground(x, z); kit.disk(root, '#8a93b8', 0.2, 0.06, x, y, z, 0.2, 8); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; kit.rod(root, '#f2ecdc', [x + Math.cos(a) * 0.16, y, z + Math.sin(a) * 0.16], [x + Math.cos(a) * 0.16, y + 0.3, z + Math.sin(a) * 0.16], 0.011) } kit.cone(root, SNOW, 0.25, 0.14, x, y + 0.29, z, 8); kit.halo(root, '#ffb45c', 0.8, x, y + 0.25, z, { always: true, strength: 0.35 }) }
