@@ -77,7 +77,7 @@ The king, [Gustav Vasa](vasa), had begun the castle in 1545 as a fortress agains
 
 In Swedish a small reservation tucked away behind a big yes is still a “brasklapp”, a Brask slip. Most people have used one.
 
-He had better ideas than that. As far as anybody knows, he was the first to suggest a canal between the great lakes. It took three hundred years before somebody dug it, and [the boats at Berg](berg) are still using it. In the end he fell out with King Gustav Vasa, and left the country for good in 1527.`,
+He had better ideas than that. As far as anybody knows, he was the first to suggest a canal between the great lakes. It took three hundred years before somebody dug it, and the boats at Berg are still using it. In the end he fell out with King Gustav Vasa, and left the country for good in 1527.`,
       source: 'https://en.wikipedia.org/wiki/Hans_Brask',
     },
   },
