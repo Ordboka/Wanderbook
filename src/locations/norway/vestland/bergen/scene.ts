@@ -114,9 +114,9 @@ export default defineScene(place, {
       // There on one side of the road, back on the other.
       const w = ((t * 0.85) / lane.getLength() / 2 + off) % 1, there = w < 0.5, k = there ? w * 2 : 2 - w * 2
       lane.getPointAt(k, spotAt); lane.getTangentAt(k, way); if (!there) way.negate()
-      const y = over(spotAt.x, spotAt.z), ahead = over(spotAt.x + way.x * 0.1, spotAt.z + way.z * 0.1)
-      g.position.set(spotAt.x - way.z * 0.11, G + 0.045 + y, spotAt.z + way.x * 0.11)
-      g.rotation.set(0, -Math.atan2(way.z, way.x), y && ahead ? Math.atan2(ahead - y, 0.1) : 0, 'YXZ')
+      const [front, back] = [0.2, -0.2].map((u) => over(spotAt.x + way.x * u, spotAt.z + way.z * u)) // on both axles, or a long bus digs into the ramp
+      g.position.set(spotAt.x - way.z * 0.12, G + 0.045 + (front + back) / 2, spotAt.z + way.x * 0.12)
+      g.rotation.set(0, -Math.atan2(way.z, way.x), Math.atan2(front - back, 0.4), 'YXZ')
       g.scale.setScalar(0.74 * Math.max(0.01, Math.min(1, k * 14, (1 - k) * 14)))
     }))
 
@@ -172,7 +172,7 @@ export default defineScene(place, {
       for (const [x, z] of [[0, 0.25], [0, -0.25], [0.25, 0], [-0.25, 0], [0.24, 0.24], [-0.24, 0.24]]) kit.lathe(g, '#4f7a6c', [[0, 0], [0.045, 0], [0.035, 0.16], [0.02, 0.18], [0.03, 0.22], [0, 0.25]], x, 0.05, z, 7)
     }
     // People in the park and on the squares, and cars parked where one should not.
-    const folk = [[2.2, 4.9], [3.1, 5.2], [3.6, 6.1], [1.5, 7.3], [4.4, 7.9], [4.6, 8.9], [4.9, 9.4], [6.1, 7.05], [7.7, 9.7], [8.6, 7.2], [7, 5.4], [7.95, 6.3], [5.7, 5.1], [2.6, 7.5], [6.6, 10.3], [9, 6.9], [-1.3, 9.2], [0.2, 9.3]]
+    const folk = [[2.2, 4.9], [3.1, 5.2], [3.6, 6.1], [1.5, 7.3], [4.4, 7.9], [4.6, 8.9], [4.9, 9.4], [6.1, 7.05], [7.7, 9.7], [8.6, 7.2], [7, 5.4], [7.95, 6.3], [6.3, 5.6], [2.6, 7.5], [6.6, 10.3], [9, 6.9], [-1.3, 9.2], [0.2, 9.3]]
     folk.forEach(([x, z], i) => kit.person(root, x, G + 0.04, z, { coat: ['#ffc928', '#2f8fd0', '#e0442f', '#5b9a63', '#8a5a9e', '#f3ead6'][i % 6], size: 0.8, turn: dice(i, 41) * TAU }).g.traverse((o) => { o.userData.live = false }))
     for (const [x, z, t, c] of [[7.05, 5, 0.7, '#4f8a6a'], [7.35, 5.3, 0.7, '#f3f0e6'], [7.65, 5.6, 0.7, '#2f6fb0'], [8.75, 6.35, 1.2, '#d8402f'], [8.35, 5.45, 1.2, '#e9b23b']] as const) { const g = kit.car(root, c, x, G + 0.03, z); g.userData.live = false; g.rotation.y = t; g.scale.setScalar(0.74) }
     { // The railway station, and the line to Oslo, which goes straight into Ulriken

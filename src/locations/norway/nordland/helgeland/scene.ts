@@ -68,14 +68,6 @@ export default defineScene(place, {
       for (const { line, y, wide: half } of LAKES) { const w = half + 0.18; line.slice(1).forEach((b, i) => kit.path(root, sea, [line[i], b], w * 2, { y })); for (const [x, z] of line) kit.disk(root, sea, w, 0.01, x, y - 0.01, z) }
     }
 
-    // ---------- a line that only exists on maps ----------
-    for (let i = 0; i <= 96; i++) {
-      const on = (k: number) => at(66.56, lerp(10.9, 15.7, k / 96)), [x, z] = on(i), c = i % 2 ? '#e0442f' : '#ffffff', far = Math.hypot(x - SPOT.circle[0], z - SPOT.circle[1])
-      if (land.out(x, z) > R - 0.5 || far < 2.75 || Math.hypot(x - SPOT.traena[0], z - SPOT.traena[1]) < 2.6) continue
-      const dash = Array.from({ length: 5 }, (_, k): P3 => { const [u, v] = on(i + (k - 2) * 0.11); return [u, Math.max(0, drawn(u, v)) + 0.03, v] })
-      if (dash.every(([, y]) => y <= 0.05)) kit.ball(root, c, 0.075, x, 0.03, z); else kit.tube(root, c, dash, 0.045)
-    }
-
     // ---------- the railway ----------
     const track = way(RAIL, 0.13)
     // At both ends of the map it goes into the mountain.
@@ -126,6 +118,15 @@ export default defineScene(place, {
     const lead = new T.CatmullRomCurve3(([edge(33, 11), [25, 10.4], [19, 11.6], [13, 11.3], [8.5, 12.1], [3.6, 11.5], [0.4, 10.75], [-2.4, 10.2], [-5.6, 11.1], [-9.2, 12], [-12.5, 13], [-17, 14], edge(-28, 17)] as P2[]).map(([x, z]) => new T.Vector3(x, 0, z)))
     const grounds = ([[5.5, 15.6, 1.3, 1], [1.5, 20.6, 1.5, 0.8], [14.4, 14.4, 1.1, 1.3], [-6.5, 14.4, 1, 0.8], [20.6, 14.4, 1, 0.8]] as const).map(([x, z, p, q]) => ({ c: [x, z], p, q })), farms: P2[] = [[1.3, 12.5], [-9.6, 16.4], [23, 7.7]]
     const lanes: [x: number, z: number, wide: number][] = [/* where the ducklings swim */ [20.2, 9.3, 0.8], ...lead.getSpacedPoints(160).map((v): [number, number, number] => [v.x, v.z, 0.55]), ...grounds.flatMap(({ c, p, q }) => Array.from({ length: 24 }, (_, i): [number, number, number] => [c[0] + Math.cos((i / 24) * TAU) * p, c[1] + Math.sin((i / 24) * TAU) * q, 0.4])), ...farms.flatMap(([x, z]) => [-0.6, 0, 0.6, 1.2].map((d): [number, number, number] => [x + d, z + 0.3, 0.75]))]
+
+    // ---------- a line that only exists on maps ----------
+    for (let i = 0; i <= 96; i++) {
+      const on = (k: number) => at(66.56, lerp(10.9, 15.7, k / 96)), [x, z] = on(i), c = i % 2 ? '#e0442f' : '#ffffff', far = Math.hypot(x - SPOT.circle[0], z - SPOT.circle[1])
+      if (land.out(x, z) > R - 0.5 || far < 2.75 || Math.hypot(x - SPOT.traena[0], z - SPOT.traena[1]) < 2.6 || lanes.some(([u, v, w]) => Math.hypot(u - x, v - z) < w)) continue
+      const dash = Array.from({ length: 5 }, (_, k): P3 => { const [u, v] = on(i + (k - 2) * 0.11); return [u, Math.max(0, drawn(u, v)) + 0.03, v] })
+      if (dash.every(([, y]) => y <= 0.05)) kit.ball(root, c, 0.075, x, 0.03, z); else kit.tube(root, c, dash, 0.045)
+    }
+
     // Most of Helgeland's islands are knee-high. Each swarm belongs to a real one: Vega, Træna, Lovund, Herøy, Rødøy, Torget.
     let rocks = 0
     for (const [a, b, r, n] of [[65.72, 11.75, 3.6, 26], [66.45, 12.0, 4.2, 24], [66.32, 12.2, 3.2, 16], [65.96, 12.05, 3, 22], [66.62, 12.7, 3, 14], [65.5, 11.9, 3.2, 18], [66.12, 11.9, 3, 12], [65.86, 11.95, 2, 10]] as const) {

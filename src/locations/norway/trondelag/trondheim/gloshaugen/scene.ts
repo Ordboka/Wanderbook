@@ -58,6 +58,8 @@ export default defineScene(place, {
     const GATE: [number, number][] = [[8.7, 10.9], [9, 7], [9.3, 1], [9.2, -6], [8.3, -13.8]]
     kit.path(root, '#8d8a88', GATE, 0.62, { y: 0.024 }); kit.path(root, '#f1eee4', GATE, 0.04, { y: 0.03 })
     const span = kit.group(root, 8.25, 0, 11.95); span.rotation.y = -0.4; kit.box(span, '#cfcabd', 0.75, 0.12, 2.75, 0, 0.12, 0); kit.box(span, '#8d8a88', 0.6, 0.02, 2.75, 0, 0.24, 0); for (const z of [-0.7, 0, 0.7]) kit.box(span, '#b5b0a4', 0.6, 0.12, 0.14, 0, 0.03, z); for (const x of [-0.35, 0.35]) kit.box(span, '#e9e4da', 0.04, 0.12, 2.75, x, 0.24, 0)
+    // The road climbs to it at both ends.
+    for (const [x0, z0, x1, z1] of [[8.8, 10.72, 8.84, 9.7], [7.72, 13.18, 7.33, 14.15]]) { const m = kit.box(root, '#8d8a88', 0.6, 0.2, Math.hypot(x1 - x0, z1 - z0) + 0.05, (x0 + x1) / 2, 0, (z0 + z1) / 2); m.position.y = 0.045; m.lookAt(x1, 0.045 - 0.11, z1) }
     kit.path(root, '#8d8a88', [[7.8, 13], [7.15, 14.6], [6.75, 15.55]], 0.6, { y: 0.024 })
     // The forecourt of the round house, Høgskoleveien up through the park, and the steps to the castle.
     kit.disk(root, '#d8cdb8', 2.75, 0.04, SX, 0, SZ)
@@ -403,7 +405,7 @@ export default defineScene(place, {
     kit.box(chassis, '#26222c', 0.95, 0.06, 0.24, 0, 0.09, 0); kit.cut(chassis, '#e2572f', [[-0.3, 0], [0.55, 0], [0.55, 0.05], [0.1, 0.17], [-0.3, 0.2]], 0.2, 0, 0.12, 0); kit.box(chassis, '#f7f3e8', 0.4, 0.13, 0.42, -0.16, 0.1, 0); kit.box(chassis, '#26222c', 0.14, 0.03, 0.6, 0.6, 0.08, 0); kit.box(chassis, '#26222c', 0.2, 0.03, 0.52, -0.52, 0.42, 0); for (const z of [-0.24, 0.24]) kit.box(chassis, '#e2572f', 0.24, 0.2, 0.02, -0.52, 0.27, z); kit.rod(chassis, '#26222c', [-0.45, 0.15, 0], [-0.52, 0.42, 0], 0.03)
     kit.ball(chassis, '#ffe14d', 0.1, -0.02, 0.36, 0); kit.box(chassis, '#26222c', 0.04, 0.05, 0.14, 0.075, 0.345, 0)
     for (const x of [-0.42, 0.38]) for (const z of [-0.27, 0.27]) { const w = kit.live(racer, x, 0.13, z); kit.disk(w, '#1f1d26', 0.13, 0.11, 0, -0.055, 0, 0.13, 14); kit.disk(w, '#c9ccd2', 0.06, 0.12, 0, -0.06, 0, 0.06, 6); w.rotation.x = HALF; wheels.push(w) }
-    const START = Array.from({ length: 400 }, (_, i) => i / 400).reduce((a, b) => { const off = (u: number) => { const p = lap.getPointAt(u); return Math.hypot(p.x + 1.2, p.z - 5) }; return off(b) < off(a) ? b : a }), seat = (u: number) => { const q = ((u % 1) + 1) % 1, p = lap.getPointAt(q), d = lap.getTangentAt(q); racer.position.set(p.x, 0.045, p.z); racer.rotation.y = Math.atan2(d.z, -d.x) } // it laps against the curve: left to right in front
+    const START = Array.from({ length: 400 }, (_, i) => i / 400).reduce((a, b) => { const off = (u: number) => { const p = lap.getPointAt(u); return Math.hypot(p.x + 2.1, p.z - 5) }; return off(b) < off(a) ? b : a }), seat = (u: number) => { const q = ((u % 1) + 1) % 1, p = lap.getPointAt(q), d = lap.getTangentAt(q); racer.position.set(p.x, 0.045, p.z); racer.rotation.y = Math.atan2(d.z, -d.x) } // it laps against the curve: left to right in front
     racer.scale.setScalar(1.35)
     const flagger = kit.person(root, -2.9, 0.03, 5.75, { coat: '#3f8f5a', trousers: '#3f8f5a', hair: '#e0b04a', size: 1.4, turn: 0.3 }), rag = kit.live(flagger.armR, 0.03, -0.14, 0); kit.rod(rag, '#f3efe4', [0, 0, 0], [0, -0.4, 0], 0.014); for (let i = 0; i < 12; i++) kit.box(rag, (i + Math.floor(i / 4)) % 2 ? '#26222c' : '#ffffff', 0.07, 0.07, 0.012, 0.045 + (i % 4) * 0.07, -0.4 + Math.floor(i / 4) * 0.07, 0)
     const time = kit.live(root, 0.45, 0.03, 5.75); kit.rod(time, '#33394a', [0, 0, 0], [0, 0.75, 0], 0.03); const clocks = ['0 km/h', '2.2 s'].map((s, i) => { const g = kit.live(time, 0, 0.95, 0.03); kit.sign(g, s, 0.4, 0, 0, 0, { bg: '#1f1d26', ink: i ? '#7fe08a' : '#ffb347' }); return g })
@@ -602,13 +604,13 @@ export default defineScene(place, {
     // Elgeseter gate is the main road into town: buses all day long, big apartment blocks on both sides.
     for (const [x, z, w, d, c] of [[10.7, -1.2, 1.5, 0.9, '#d8c3a0'], [10.7, -3.2, 1.4, 1, '#c98f72'], [10.8, -5.3, 1.6, 0.9, '#cdbf9e'], [13.1, -4.4, 1.3, 1, '#c7b08d'], [13.2, -1.9, 1.2, 1, '#d4a27f']] as const) kit.block(root, c, w, 1.15, d, x, z)
     {
-      const line = new T.CatmullRomCurve3([[9.05, -16], [8.3, -13.8], [9.2, -6], [9.3, 1], [9, 7], [8.75, 10.4], [8.25, 11.95], [7.7, 13.3], [7.15, 14.6], [6.85, 15.7]].map(([x, z]) => new T.Vector3(x, 0, z))), len = line.getLength(), p = new T.Vector3(), d = new T.Vector3()
+      const line = new T.CatmullRomCurve3([[8.38, -14.3], [8.42, -13.2], [9.2, -6], [9.3, 1], [9, 7], [8.75, 10.4], [8.25, 11.95], [7.7, 13.3], [7.15, 14.6], [6.85, 15.7]].map(([x, z]) => new T.Vector3(x, 0, z))), len = line.getLength(), p = new T.Vector3(), d = new T.Vector3()
       // A long bus is two short ones with a joint, so that it can bend.
       const half = (front: boolean) => { const g = vehicles.bus(kit, kit.live(root), 'atb', { len: 0.8, h: 0.31, w: 0.25, joint: front ? -1 : 1 }); if (front) kit.box(g, '#33394a', 0.12, 0.26, 0.2, -0.43, 0.08, 0); return g }
       const behind = 0.85 / len, traffic = [[half(true), 0.05, 1], [half(false), 0.05 - behind, 1], [half(true), 0.55, -1], [half(false), 0.55 - behind, -1], [kit.car(root, '#e4553d'), 0.22, 1], [kit.car(root, '#f3efe4'), 0.42, 1], [kit.car(root, '#3b78b8'), 0.15, -1], [kit.car(root, '#f2b632'), 0.8, -1]] as [T.Object3D, number, number][]
       every((t) => { for (const [g, from, way] of traffic) {
-        const k = (from + (t * 1.15) / len) % 1, u = way > 0 ? k : 1 - k; line.getPointAt(u, p); line.getTangentAt(u, d).multiplyScalar(way); const deck = 0.235 * hold(p.z, 10.3, 10.75, 13.1, 13.55)
-        g.position.set(p.x - d.z * 0.16, 0.03 + deck, p.z + d.x * 0.16); g.rotation.y = Math.atan2(-d.z, d.x); g.scale.setScalar(Math.max(0.01, Math.min(1, k * 25, (1 - k) * 25)))
+        const k = (from + (t * 1.15) / len) % 1, u = way > 0 ? k : 1 - k; line.getPointAt(u, p); line.getTangentAt(u, d).multiplyScalar(way); const climb = (z: number) => 0.235 * hold(z, 9.7, 10.6, 13.3, 14.2), tilt = Math.atan2(climb(p.z + d.z * 0.2) - climb(p.z - d.z * 0.2), 0.4)
+        g.position.set(p.x - d.z * 0.16, 0.03 + climb(p.z), p.z + d.x * 0.16); g.rotation.set(0, Math.atan2(-d.z, d.x), tilt, 'YXZ'); g.scale.setScalar(Math.max(0.01, Math.min(1, k * 25, (1 - k) * 25)))
       } })
     }
     // An early crew on the river, up to the bridge and back again.
@@ -627,7 +629,7 @@ export default defineScene(place, {
     }
     // Between two lectures: always somebody on the steps, and somebody with a bicycle who would rather have been on the bus.
     {
-      const up = [0, 1, 2, 3].map((i) => kit.person(root, 0, 0, 0, { coat: suits[(i * 3 + 1) % 8], hair: ['#2b2024', '#e0b04a', '#a8562e', '#6d4630'][i], size: 1.05 })), way = [[0.75, 9.3], [0.3, 7.9], [CX + 0.1, 6.6], [CX, 5.6], [CX, 4.6], [CX, 3.4], [CX, 1.2], [CX, 0.4]], line = new T.CatmullRomCurve3(way.map(([x, z]) => new T.Vector3(x, 0, z))), len = line.getLength(), p = new T.Vector3(), d = new T.Vector3()
+      const up = [0, 1, 2, 3].map((i) => kit.person(root, 0, 0, 0, { coat: suits[(i * 3 + 1) % 8], hair: ['#2b2024', '#e0b04a', '#a8562e', '#6d4630'][i], size: 1.05 })), way = [[0, 9.3], [CX - 0.15, 7.9], [CX - 0.1, 6.6], [CX, 5.6], [CX, 4.6], [CX, 3.4], [CX, 1.2], [CX, 0.4]], line = new T.CatmullRomCurve3(way.map(([x, z]) => new T.Vector3(x, 0, z))), len = line.getLength(), p = new T.Vector3(), d = new T.Vector3()
       up.forEach((q) => kit.box(q.g, '#33405a', 0.13, 0.17, 0.08, 0, 0.18, -0.12))
       every((t) => up.forEach((q, i) => { const k = (t * 0.42 / len + i * 0.27) % 1, back = i % 2 === 1, u = back ? 1 - k : k; line.getPointAt(u, p); line.getTangentAt(u, d); q.g.visible = !crowd.visible; q.g.position.set(p.x + (back ? -0.24 : 0.24), 0.05 + (H - 0.01) * part(p.z, 4.55, 3.4), p.z); q.g.rotation.y = Math.atan2(d.x, d.z) + (back ? Math.PI : 0); q.g.scale.setScalar(1.05 * Math.max(0.01, Math.min(1, k * 14, (1 - k) * 14))); q.walk(t * 5 + i, 0.5) }))
     }

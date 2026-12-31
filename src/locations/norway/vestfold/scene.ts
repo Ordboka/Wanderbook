@@ -660,7 +660,7 @@ export default defineScene(place, {
     const place3 = (g: T.Object3D, curve: T.Curve<T.Vector3>, k: number, side: number, y: number, back = false) => { const v = curve.getPointAt(k), d = curve.getTangentAt(k); g.position.set(v.x - d.z * side, y, v.z + d.x * side); g.rotation.y = Math.atan2(-d.z, d.x) + (back ? Math.PI : 0) }
     const ferry = kit.live(root, 9.4, 0, -12.6); vehicles.carFerry(kit, ferry, 'basto', 1.35)
     kit.box(root, '#8f959b', 0.5, 0.08, 0.34, 8.85, 0.18, -12.6)
-    const yachts = ([[10.8, 4.6, '#2f7fc1', 1.1], [3.2, 14.4, '#e0402f', 0.8], [12.4, -2.6, '#f0b429', 1.3], [-0.4, 12.9 + 0.2, '#3f9d6a', 0.6]] as const).map(([x, z, c, r], i) => ({ g: sailboat(root, c, i % 2 === 0), x, z, r, s: 0.1 + 0.03 * i }))
+    const yachts = ([[10.8, 4.6, '#2f7fc1', 1.1], [3.2, 14.4, '#e0402f', 0.8], [11.5, -2.6, '#f0b429', 0.9], [-0.4, 12.9 + 0.2, '#3f9d6a', 0.6]] as const).map(([x, z, c, r], i) => ({ g: sailboat(root, c, i % 2 === 0), x, z, r, s: 0.1 + 0.03 * i }))
     // A freighter on its way in to Oslo, and three porpoises that keep it company.
     const cargo = kit.live(root); hull(kit, cargo, ['#a53a2e', '#2c4a6b'], { len: 2.3, beam: 0.46, side: 0.2, rise: 0.05, sharp: 6 }); kit.box(cargo, '#fbf7ee', 0.28, 0.46, 0.34, -0.8, 0.12, 0); kit.box(cargo, kit.window, 0.29, 0.07, 0.35, -0.8, 0.46, 0)
     for (let i = 0; i < 12; i++) kit.box(cargo, ['#d8573c', '#3f8f7a', '#e2b04a', '#4f7fae', '#e9e4d6'][Math.floor(dice(i, 3) * 5)], 0.34, 0.14, 0.17, -0.42 + (i % 4) * 0.37 - (i % 4 === 3 ? 0.04 : 0), 0.12 + 0.14 * Math.floor(i / 8), (i % 8 < 4 ? -1 : 1) * 0.09)

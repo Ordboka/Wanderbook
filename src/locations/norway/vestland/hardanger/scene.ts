@@ -330,7 +330,7 @@ export default defineScene(place, {
     })
 
     // ---------- the power station ----------
-    const works = kit.live(root, 1.35, G, 6.8)
+    const works = kit.live(root, 1.47, G, 6.84)
     works.rotation.y = -1.15 // Tyssedal: the fjord in front, the pipes behind
     const pane = kit.glow('#ffd98a', '#7f98a6', 1.4)
     kit.box(works, '#f3efe4', 1.75, 0.62, 0.62); kit.box(works, '#cfc8b8', 1.82, 0.06, 0.68, 0, 0, 0); kit.box(works, '#fffaf0', 1.84, 0.06, 0.7, 0, 0.6, 0)

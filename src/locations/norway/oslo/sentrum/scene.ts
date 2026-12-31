@@ -518,7 +518,7 @@ export default defineScene(place, {
     for (const [x, z, r] of [[-1.2, 0.1, 0.55], [0.6, -0.2, 0.7], [1.5, 0.3, 0.4]]) { const c = kit.ring(root, '#e9f7fc', r, 0.012, IX + x, 0.1, IZ + z); c.rotation.x = Math.PI / 2 }
     const skaters = ['#c8372d', '#ffd24a', '#2f6fae', '#d9708a', '#3f8f5b'].map((c, i) => { const g = doll(root, c, { hat: ['#ffffff', '#c8372d', '#ffd24a', '#7a4d8c', '#e2a63c'][i], scarf: ['#ffd24a', '#2f6fae', '#ffffff', '#ffd24a', '#c8202f'][i] }); for (const s of [-1, 1]) kit.box(g, '#dfe6ea', 0.02, 0.03, 0.17, s * 0.045, -0.02, 0.01); return g })
     every((t) => skaters.forEach((g, i) => {
-      const a = t * (0.42 + 0.05 * i) + i * 1.3, rx = 2 - (i % 3) * 0.45, rz = 0.95 - (i % 3) * 0.27
+      const a = t * (0.42 + 0.05 * (i % 3)) + i * 1.3, rx = 2 - (i % 3) * 0.45, rz = 0.95 - (i % 3) * 0.27
       g.position.set(IX + Math.cos(a) * rx, 0.13, IZ + Math.sin(a) * rz); g.rotation.set(0.12, Math.atan2(-Math.sin(a) * rx, Math.cos(a) * rz) + 0.25 * Math.sin(t * 3 + i), 0.12 * Math.sin(t * 3 + i), 'YXZ'); g.scale.setScalar(i === 1 ? 0.95 : 1.25)
     }))
 

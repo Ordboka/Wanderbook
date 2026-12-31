@@ -25,7 +25,7 @@ const ROADS: [number, number][][] = [
   [[-5.98, -2.52], [-5.55, -0.5], [-5.8, 1.5], [-5.5, 3.4], [-4.5, 4.7], [-3.15, 5.7], [-2.85, 8.3], [-3, 10], [-2.3, 11.5], [-0.8, 13.4], [0, 15.2], [-0.5, 17.5], [-0.6, 20.1]], // Prinsens gate, Elgeseter bridge, and south past the stadium
   [[3.5, -7], [6.2, -6.2], [7.4, -6.25], [8.6, -6.75], [10.2, -6.9], [12.2, -6.8], [14.9, -6.6], [17.4, -5.6], [19.4, -4.9]], // Innherredsveien, from Bakke bridge
   [[11, -6.9], [11.2, -8.6], [11.4, -10.2], [12.5, -11.3], [14, -11.6], [15.9, -11]], // out to Lade
-  [[0, 14.2], [3.6, 12.9], [6.3, 12.1], [8.6, 11.3], [11.3, 9.7], [13.6, 8], [15.6, 5.2], [16.6, 2], [17.4, -1.4], [17.4, -5.6]], // round the back of Tyholt
+  [[-0.85, 13.3], [1.2, 13.05], [2.8, 12.9], [4.6, 12.45], [6.3, 12.1], [8.6, 11.3], [11.3, 9.7], [13.6, 8], [15.6, 5.2], [16.6, 2], [17.4, -1.4], [17.4, -5.6]], // round the back of Tyholt
   [[-12.8, -2.2], [-14.4, -2.4], [-16.2, -3.4], [-16.9, -6.5], [-17.1, -9.5], [-17.3, -10.9]], // along the fjord towards Byneset
 ]
 const inside = (land: [number, number][], x: number, z: number) => land.reduce((yes, [a, b], i) => { const [c, d] = land[(i || land.length) - 1]; return b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a ? !yes : yes }, false)
@@ -115,7 +115,7 @@ export default defineScene(place, {
     street2(0, -6.2, 3.6, 0.5); street2(-2.38, -4.6, 6.7, 0.3)
     for (let i = -7; i < 7; i++) for (let j = -5; j < 5; j++) {
       const u = (i + 0.5) * 1.24, v = (j + 0.5) * 1.12 + (j < 0 ? -0.14 : 0.14), x = TORG[0] + u * 0.97 + v * 0.24, z = TORG[1] - u * 0.24 + v * 0.97
-      if (x < -8.6 || (z > -0.4 && x > -7) || Math.hypot(x - TORG[0], z - TORG[1]) < 1.55 || beside(x, z, STREET) < 0.75 || Math.hypot(x + 5.2, z + 0.8) < 1 || beside(x, z, ROADS[0]) < 0.6 || kaia.some(([a, b]) => Math.hypot(a - 0.6 - x, b - 0.2 - z) < 1.1)) continue
+      if (x < -8.6 || (z > -0.4 && x > -7) || Math.hypot(x - TORG[0], z - TORG[1]) < 1.55 || beside(x, z, STREET) < 0.75 || Math.hypot(x + 5.2, z + 0.8) < 1 || beside(x, z, ROADS[0]) < 0.75 || kaia.some(([a, b]) => Math.hypot(a - 0.6 - x, b - 0.2 - z) < 1.1)) continue
       if ([[-0.6, -0.5], [0.6, -0.5], [-0.6, 0.5], [0.6, 0.5]].some(([a, b]) => !inside(WEST, x + a, z + b))) continue
       kit.block(root, tint[(i * 5 + j * 2 + 60) % 6], 0.92, z > -2.6 && x < -2.4 ? 0.5 : 0.6 + 0.5 * dice(i + 9, j + 5), 0.8, x, z, { y: G, turn: 0.24 })
     }
@@ -784,7 +784,7 @@ export default defineScene(place, {
     })
 
     // ---------- Rosenborg in Milan ----------
-    const ground = kit.live(root, 2.3, G, 14.9); ground.rotation.y = -1.1
+    const ground = kit.live(root, 2.3, G, 15.2); ground.rotation.y = -1.1
     kit.box(ground, '#c9ccd2', 2.9, 0.06, 2.1); kit.box(ground, '#5fa84e', 2.4, 0.03, 1.4, 0, 0.06, 0.2); for (const x of [-0.8, 0, 0.8]) kit.box(ground, '#6fb85c', 0.4, 0.034, 1.4, x, 0.06, 0.2)
     for (const z of [-0.47, 0.87]) kit.box(ground, '#ffffff', 2.3, 0.038, 0.025, 0, 0.06, z); for (const x of [-1.14, 0, 1.14]) kit.box(ground, '#ffffff', 0.025, 0.038, 1.34, x, 0.06, 0.2)
     for (let i = 0; i < 3; i++) kit.box(ground, '#aeb4be', 2.9, 0.22 * (i + 1), 0.2, 0, 0.06, -0.62 - i * 0.2)

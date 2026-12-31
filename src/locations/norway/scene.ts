@@ -18,7 +18,7 @@ export default defineScene(place, {
   build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, pages, won, awake }) {
     const look = { rise: 0.74, size: SIZE }, raw = readTerrain(data as TerrainData, look), course = (at: [lat: number, lon: number][]) => new T.CatmullRomCurve3(at.map(([a, b]) => raw.locate(a, b).setY(0)))
     // The Bergen Line, and the way of the coastal ship.
-    const track = course([[59.95, 10.4], [60.4, 9.9], [60.65, 8.9], [60.6, 7.9], [60.65, 7], [60.55, 6.2], [60.42, 5.65]]), route = course([[60.3, 4], [62.3, 2.9], [64, 6.4], [65.6, 10.4], [67, 11.4], [67.6, 10.6], [68.9, 12.7], [69.9, 16.4], [70.9, 21], [71.6, 25.6], [70.8, 31.2]])
+    const track = course([[59.95, 10.4], [60.5, 10.2], [60.85, 8.9], [60.7, 7.9], [60.65, 7], [60.55, 6.2], [60.42, 5.65]]), route = course([[60.3, 4.6], [61.1, 4.2], [62.3, 2.9], [64, 6.4], [65.6, 10.4], [67, 11.4], [67.6, 10.6], [68.9, 12.7], [69.9, 16.4], [70.9, 21], [71.6, 25.6], [70.8, 31.2]])
     // Where the landmarks of the counties stand. Six of them are among mountains or on a shore, and get level ground.
     const doors = [...pages].flatMap(([name, at]) => { if (!at) return []; const v = raw.locate(...at); return [{ name, x: v.x, z: v.z }] }), xz = ({ x, z }: { x: number; z: number }): [number, number] => [x, z], flat = plots(raw.height, doors.filter(({ name }) => ['rogaland', 'vestland', 'more-romsdal', 'nordland', 'troms', 'vestfold'].includes(name)).map(xz))
     const inland = waters(raw.locate, readTerrain(data as TerrainData, { ...look, shape: flat }).height, distance(track), [...doors, POLE].map(xz)), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => inland.shape(flat(y, x, z), x, z) })
