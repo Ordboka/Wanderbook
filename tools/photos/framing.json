@@ -214,5 +214,12 @@
   },
   "sweden/kalmar/kalmar": {
     "copy": {"auto": false, "at": 11, "zoom": 1.25, "dx": 0.05}
+  },
+  "sweden/blekinge/karlskrona": {
+    "rosenbom": {"zoom": 1.1, "dx": -0.03},
+    "tunnel": {"zoom": 1.5, "dx": -0.12, "dy": 0.2},
+    "harbour": {"zoom": 1.25, "dx": -0.2, "dy": 0.14},
+    "farmer": {"zoom": 0.8, "dy": 0.04},
+    "giants": {"zoom": 1.35, "at": 9.4, "dx": 0.1, "dy": 0.3}
   }
 }

@@ -15,7 +15,7 @@ const gothenburg = defineVoyage({
     { port: 'Oslo', place: '/norway/oslo', at: [59.911, 10.753], leave: at(1, 10, 14), back: { arrive: at(1, 17, 44) } },
     { port: 'Halden', place: '/norway/ostfold', at: [59.12, 11.384], arrive: at(1, 11, 45), leave: at(1, 11, 47), back: { arrive: at(1, 16, 9), leave: at(1, 16, 11) }, via: [[59.72, 10.84], [59.43, 10.7], [59.24, 10.97], [59.285, 11.115]], over: [['norway/oslo', 0.06], ['norway/akershus', 0.5], ['sweden/vastra-gotaland', 1]] },
     { port: 'Gothenburg', place: 'vastra-gotaland/goteborg', at: [57.72, 12.02], arrive: at(1, 13, 46), leave: at(1, 14), back: { arrive: at(1, 13, 50), leave: at(1, 14, 15) }, via: [[58.91, 11.93], [58.6, 12.2], [58.29, 12.3], [58, 12.13]], over: [['sweden/vastra-gotaland', 1]] },
-    { port: 'Varberg', place: 'halland', at: [57.12, 12.3], arrive: at(1, 14, 40), back: { arrive: at(1, 13, 18) }, via: [[57.49, 12.12]], over: [['sweden/vastra-gotaland', 0.45], ['sweden/halland', 1]] },
+    { port: 'Varberg', place: 'halland/varberg', at: [57.12, 12.3], arrive: at(1, 14, 40), back: { arrive: at(1, 13, 18) }, via: [[57.49, 12.12]], over: [['sweden/vastra-gotaland', 0.45], ['sweden/halland', 1]] },
     { port: 'Malmö', place: 'skane/malmo', at: [55.62, 13.06], arrive: at(1, 16, 25), back: { leave: at(1, 11, 36) }, via: [[56.67, 12.9], [56.25, 12.9], [56.045, 12.75], [55.82, 13.02]], over: [['sweden/halland', 0.45], ['sweden/skane', 1]] },
   ],
 })

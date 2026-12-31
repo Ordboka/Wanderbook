@@ -2,7 +2,7 @@
 // A county says what is where (see dalarna/ground.ts), `survey` makes the land of it, and `dress` puts it on the island.
 import * as T from 'three'
 import { readBorder, rings, within, type BorderData } from '@/engine/border'
-import { dice, lerp, part, ramp } from '@/engine/ease'
+import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { Chart } from '@/engine/journey'
 import type { Kit, P2, Paint } from '@/engine/kit'
 import { onRails } from '@/engine/lane'
@@ -258,8 +258,8 @@ export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2
   land.draw(kit, root)
   const blue = ice ?? kit.water(...lake), flow = ice ?? kit.water(...river), rimmed = clipRim(land)
   for (const { ring, y } of land.lakes) {
-    const s = area2(ring) > 0 ? 1 : -1, wide = rimmed(ring.map(([x, z], i): P2 => { const [a, b] = [ring.at(i - 1)!, ring[(i + 1) % ring.length]], dx = b[0] - a[0], dz = b[1] - a[1], d = Math.hypot(dx, dz) || 1; return [x + (s * dz * 0.09) / d, z - (s * dx * 0.09) / d] }))
-    if (wide.length > 2) kit.area(root, blue, wide, { y: y - 0.02, h: 0.02, soft: false })
+    const s = area2(ring) > 0 ? 1 : -1, wide = rimmed(ring.map(([x, z], i): P2 => { const [a, b] = [ring.at(i - 1)!, ring[(i + 1) % ring.length]], dx = b[0] - a[0], dz = b[1] - a[1], d = Math.hypot(dx, dz) || 1; return [x + (s * dz * 0.09) / d, z - (s * dx * 0.09) / d] }), y)
+    for (const piece of wide) if (piece.length > 2 && Math.abs(area2(piece)) > 0.01) kit.area(root, blue, piece, { y: y - 0.02, h: 0.02, soft: false })
   }
   const lines: Record<string, Line> = {}, everybody = traffic(), piers: [Way, number[]][] = []
   for (const way of land.ways) {
@@ -321,6 +321,26 @@ function ribbon(kit: Kit, p: T.Object3D, { floor, own, near, height }: Land, col
   return { ys }
 }
 /** Pulls what is past the rim of the island back to it. */
-const clipRim = ({ out, rim }: Land) => (ring: P2[]) => (ring.some(([x, z]) => out(x, z) < rim) ? ring.map(([x, z]): P2 => { const d = out(x, z), k = d > rim - 0.02 ? (rim - 0.02) / d : 1; return [x * k, z * k] }) : [])
+/** The pieces of a ring that lie on the island. A lake that leaves and comes back becomes several, each closed along the edge, with nothing hanging in the air between them. */
+const clipRim = ({ out, rim }: Land) => (ring: P2[], y = 0): P2[][] => {
+  // Near the edge the land slopes down to the sea (`slope` in relief.ts). A mountain lake ends where that begins, or it would stick out in the air.
+  let R = rim - 0.02; while (R > rim - 1.4 && (y - 0.1) * (1 - ramp(rim - R, 0, 1.4)) > 0.05) R -= 0.05
+  const on = ([x, z]: P2) => out(x, z) < R, start = ring.findIndex((p, i) => !on(p) && on(ring[(i + 1) % ring.length]))
+  if (start < 0) return on(ring[0]) ? [ring] : []
+  const s = area2(ring) > 0 ? 1 : -1, cut = (a: P2, b: P2): P2 => { let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (on([lerp(a[0], b[0], m), lerp(a[1], b[1], m)]) === on(a)) lo = m; else hi = m } return [lerp(a[0], b[0], hi), lerp(a[1], b[1], hi)] }
+  const runs: P2[][] = []; ring.forEach((_, k) => { const a = ring[(start + k) % ring.length], b = ring[(start + k + 1) % ring.length]; if (on(a) !== on(b)) { if (on(b)) runs.push([]); runs.at(-1)!.push(cut(a, b)) } if (on(b)) runs.at(-1)!.push(b) })
+  // From where one piece leaves the island, along the edge, to the first place where one comes in.
+  const at = ([x, z]: P2) => Math.atan2(z, x), way = (from: P2, to: P2) => (((at(to) - at(from)) * s) % TAU + TAU) % TAU, left = new Set(runs), rings: P2[][] = []
+  while (left.size) {
+    const first = [...left][0], piece: P2[] = []
+    for (let r: P2[] | undefined = first; r; ) {
+      piece.push(...r); left.delete(r); const end: P2 = r.at(-1)!, next: P2[] = [first, ...left].reduce((m, q) => (way(end, q[0]) < way(end, m[0]) ? q : m)), arc = way(end, next[0])
+      for (let a = 0.05; a < arc; a += 0.05) { const x = Math.cos(at(end) + a * s), z = Math.sin(at(end) + a * s), k = R / out(x, z); piece.push([x * k, z * k]) }
+      r = next === first ? undefined : next
+    }
+    rings.push(piece)
+  }
+  return rings
+}
 /** Twice the signed area of a ring: tells which way round it goes. */
 function area2(r: P2[]) { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return a }

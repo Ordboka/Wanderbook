@@ -56,16 +56,16 @@ The inventor was a Swede who had moved to America, Ernst Alexanderson. Many such
 Enthusiasts all over Europe tune in at Christmas and on Alexanderson Day around the beginning of July, and write to say that they heard it. In 2013 there were nearly 300 of them. Three were in the United States.`,
       source: 'https://en.wikipedia.org/wiki/Grimeton_Radio_Station',
     },
-    bathhouse: {
-      name: 'The cold bath house in Varberg',
-      icon: '🧖',
-      fact: 'It looks like a Moorish palace, and it stands on poles in the sea. It is the third one here: storms took the first in 1884 and the second at Christmas 1902. Men swim on one side and women on the other, all year round. Nobody brings a swimsuit.',
-      more: `Inside there are two of everything: two saunas with big windows to the sea, and two decks behind wooden walls, each with a staircase that leads straight down into the Kattegat. In between is a café, where both sides meet again, dressed, over waffles.
+    kings: {
+      name: 'Two kings and thirty-five toasts',
+      icon: '👑',
+      fact: 'Halmstad Castle belonged to Denmark, and it was brand new. In 1619 the kings of Denmark and Sweden met here and celebrated for a week. Not long before, they had been at war. A royal dinner could have thirty-five toasts, and each glass was to be emptied.',
+      more: `There was something to drink to. After the war Sweden had to buy back a fortress for a mountain of silver, and the last of it had been handed over here in the castle just a month before. So one of the kings was relieved, and the other one was rich.
 
-You sit in the sauna until you cannot stand it, then in the sea until you cannot stand that, and then you start again. Regulars will tell you that January is the best month.
+They got on well, against all advice. Gustav II Adolf of Sweden is supposed to have said that there was only one thing wrong with Christian IV: he was his neighbour.
 
-People came to Varberg for the bathing long before that. In the 1820s there was already a floating pool in the harbour.`,
-      source: 'https://www.guidebook-sweden.com/en/guidebook/destination/varbergs-kallbadhus-bathhouse-varberg',
+It did not last. There was war again later, and in 1645 all of Halland went to Sweden, castle and all. Now it is the governor of the county who lives here. On the main square the two kings still stand face to face, in stone, without glasses.`,
+      source: 'https://www.destinationhalmstad.se/en/experience/culture-and-history/halmstad-castle',
     },
     ullared: {
       name: 'The shop in Ullared',
