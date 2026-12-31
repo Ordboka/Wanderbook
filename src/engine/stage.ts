@@ -349,6 +349,15 @@ export class Stage {
     g.target.x += Math.sin(a) * Math.sin(b) * down
     g.target.y += 0.3 - Math.cos(b) * down
     g.target.z += Math.cos(a) * Math.sin(b) * down
+    // A mountain between us and her: look over it. A place in a hill, where nobody sees her, does not count.
+    if (!grand) for (const own = g.pitch; g.pitch < Math.max(own, 84) && this.behind(ship.position); g.pitch += 4);
+  }
+  /** Is there land between the camera and her? */
+  private behind(ship: T.Vector3) {
+    const { hills } = this.world!.journey!
+    eyeAt(this.goal, spotV)
+    for (let k = 0.05; k < 0.97; k += 0.04) { const x = lerp(ship.x, spotV.x, k), z = lerp(ship.z, spotV.z, k); if (hills(x, z) > lerp(ship.y + 0.02, spotV.y, k)) return true }
+    return false
   }
   recentre() {
     if (this.aboard) { Object.assign(this.aboard, { yaw: 0, pitch: 0, near: 1 }); return }

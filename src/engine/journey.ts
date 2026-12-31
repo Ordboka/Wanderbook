@@ -71,7 +71,7 @@ export function cutting(route: Route): Shape {
 }
 
 /** How a journey goes on one map: its way, how big she is there, how far off she is seen from, and whether from the other side, when something tall would hide her. She sails faster where everything is bigger. */
-export interface Chart { lane: Lane; size?: number; far?: number; across?: boolean }
+export interface Chart { lane: Lane; size?: number; far?: number; across?: boolean; /** How high the mountains are that may hide her, if the scene has its own. */ hills?: (x: number, z: number) => number }
 /** Where she goes on: on her way from stop `stop`, on map number `part` of that leg, or at rest there. */
 export interface Onward { map: string; stop: number; part: number; sailing: boolean }
 
@@ -105,6 +105,7 @@ export class Journey {
   /** How big she is here, next to the map of the country. */
   readonly size: number
   private across: boolean
+  readonly hills: (x: number, z: number) => number
   private far: number
   readonly train: boolean
   private legs: Route
@@ -127,11 +128,12 @@ export class Journey {
     const { kit } = world, where: Locate = (a, b) => world.where(a, b)
     const route = world.routes.get(voyage.id), chart = world.charts.get(voyage.id) ?? (route && { lane: { legs: route, nodes: (voyage.homeward ? voyage.stops.toReversed() : voyage.stops).map((s) => s.port) } })
     if (!chart) throw new Error(`The scene does not say which way "${voyage.id}" goes: call routes() or waters()`)
-    const { lane, size = 1, far = 1, across = false }: Chart = chart, { legs } = lane
+    const { lane, size = 1, far = 1, across = false, hills = world.ground }: Chart = chart, { legs } = lane
     this.grand = !map
     this.size = size
     this.far = far
     this.across = across
+    this.hills = hills
     this.train = voyage.kind === 'train'
     this.dark = lane.dark ?? []
     this.legs = voyage.homeward ? legs.map((l) => new T.CatmullRomCurve3(l.points.toReversed(), false, l.curveType)).reverse() : legs
