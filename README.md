@@ -1,0 +1,70 @@
+# Wanderbook
+
+Small 3D dioramas of real places, each hiding a few secrets about what makes it special. Round markers show the big sights, the small secrets you have to find yourself, and the Wanderbook counts both. Underlined names explain themselves.
+
+```
+npm install
+npm run dev        # http://localhost:5173
+npm run check      # types + tests
+npm run test:place norway/oslo   # only the tests of one place
+npm run test:changed             # only what your changes can have broken
+npm run build      # static site in dist/
+```
+
+## How it fits together
+
+The folder tree is the map. There is no list of places to edit anywhere. It starts with a globe (`world`), then a continent (`europe`), then the countries. Those three levels lie side by side as folders, and `within: 'europe'` in a country's `location.ts` says which map it is on. That way links and saved finds start at the country.
+
+```
+src/locations/world/               #/world, the globe, where everybody starts
+src/locations/europe/              #/europe
+src/locations/norway/              #/norway
+  location.ts    facts, secrets, clues
+  scene.ts       the 3D diorama, loaded when somebody visits
+  oslo/                            #/norway/oslo
+    location.ts  scene.ts
+    landmark.ts  the little model that stands on Norway's map
+    finale.ts    the show when everything in it is found (optional)
+    design.ts    its own buttons and paper (optional)
+    sagene/                        #/norway/oslo/sagene
+  vestland/                        #/norway/vestland, a county with real ground and its real border
+    bergen/bryggen/                #/norway/vestland/bergen/bryggen
+```
+
+| Folder | What it does |
+| --- | --- |
+| `src/locations` | One folder per place. Contributors work here. |
+| `src/core` | Types, the place tree, saved progress. No 3D. |
+| `src/engine` | Building kit, camera, taps, sound, sparks. |
+| `tools` | Takes pictures and finds collisions. See [docs/polish.md](docs/polish.md). |
+| `public` | The logo: `favicon.svg`, and PNGs of it for older browsers and phones. |
+| `src/ui` | Header, cards, the Wanderbook (`logbook.ts`), and tools for drawing patterns. |
+
+Want to add a place? See [CONTRIBUTING.md](CONTRIBUTING.md), [what we like](docs/taste.md) and [the usual mistakes](docs/polish.md).
+
+## Saved progress
+
+Finds are kept in cookies per country (`wb_norway`, then `wb_norway.2` and so on when one is full), renewed on every visit. Safari deletes cookies set by scripts after 7 days without a visit. Which places have had their show is kept in `localStorage` (`wb_parties`), and so are the bookmarks in the Wanderbook (`wb_bookmarks`) and what was in it before the visitor started again (`wb_before`, for 90 days). A find's picture comes from `public/photos/<place path>/<id>.webp`; without one the Wanderbook shows the icon instead.
+
+Visitors can log in with Google to have the same finds on several devices. The browser still keeps its own copy, and `src/core/sync.ts` keeps the two the same. How that works and how to set it up is in [docs/accounts.md](docs/accounts.md).
+
+Place paths and secret ids are the saved keys. Renaming one makes people lose that find.
+
+## Publishing
+
+Every push to `main` is tested, built and published at [kart.sandraogbenjamin.no](https://kart.sandraogbenjamin.no/) by `.github/workflows/deploy.yml`.
+
+## Terrain
+
+Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-terrain.mjs`). The counties get their own real ground with `npm run relief` (see `scripts/bake-relief.mjs`), and their borders with `npm run borders`. Sweden is made the same way, with its lakes and rivers from `npm run water` (see `scripts/bake-water.mjs`).
+
+The outlines on the globe and on the map of Europe come from `npm run world` (see `scripts/bake-world.mjs`).
+
+- Coastlines and countries: [Natural Earth](https://www.naturalearthdata.com/), public domain
+- Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), by Mapzen/Tilezen. [Data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+- County borders: [Kartverket](https://www.kartverket.no/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), through [fylker-og-kommuner](https://github.com/robhop/fylker-og-kommuner). Simplified.
+- Swedish county borders: [Statistics Sweden (SCB)](https://www.scb.se/vara-tjanster/oppna-data/oppna-geodata/), CC0. Put together from its RegSO areas, and simplified.
+- Swedish lakes and rivers: [Natural Earth](https://www.naturalearthdata.com/), public domain
+- Coats of arms of the Swedish counties: Wikimedia Commons. By [Lokal_Profil](https://commons.wikimedia.org/wiki/User:Lokal_Profil), [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), except [Gotland](https://commons.wikimedia.org/wiki/File:Gotland_vapen.svg) by Marmelad and Lokal_Profil, [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), [Skåne](https://commons.wikimedia.org/wiki/File:Sk%C3%A5ne_l%C3%A4nsvapen_–_Riksarkivet_Sverige.svg) by Vladimir A. Sagerlund, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and [Stockholm](https://commons.wikimedia.org/wiki/File:Stockholm_l%C3%A4n_vapen_b_ram.svg) by Kildor, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Made smaller and given a white edge. The files `arms.webp` in `src/locations/sweden` keep the same licences.
+
+Many coastlines, rivers, streets and building positions in the places were traced from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL. They are simplified and squeezed: fun to explore, not for navigation.

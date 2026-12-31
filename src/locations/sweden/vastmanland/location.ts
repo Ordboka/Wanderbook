@@ -1,0 +1,77 @@
+import { defineLocation } from '@/core/types'
+
+export default defineLocation({
+  name: 'Västmanland',
+  kind: 'area',
+  tagline: 'Old silver, old oil, old cars, and a robot that never asked for a day off.',
+  coords: [59.74, 16.4],
+  secrets: {
+    otter: {
+      name: 'A room with fish',
+      icon: '🐟',
+      difficulty: 'easy',
+      clue: 'A very small red cottage is out on the lake south of Västerås, and it is not a boat. Ask what it has in the cellar.',
+      fact: 'Upstairs is a red cottage with a toilet and a hotplate. Then you climb down through a hatch, and the bedroom is three metres under the surface of Lake Mälaren, with a window in each wall. The fish come and look at you.',
+      more: `It is called Utter Inn, the Otter Inn, and an artist from Västerås thought of it. Guests were taken out in a rubber boat, and then the boat went home. They could sit on the deck and watch the sun go down, or read a book at the bottom of the lake.
+
+These are not the bright fish of a coral reef. It is mostly pike and perch, going about their business. For once it is the people who sit in the glass box, and the fish who go past and wonder what they eat.`,
+      source: 'https://www.atlasobscura.com/places/the-utter-inn-vasteras-sweden',
+    },
+    wedding: {
+      name: 'Do you take this car?',
+      icon: '💒',
+      difficulty: 'medium',
+      clue: 'West of Västerås a pink car with fins is waiting for a priest. The motor may be left running.',
+      fact: 'Each July old American cars fill Västerås. In 2008 a couple asked a local priest to marry them there. Then a stranger asked if he had time for one more. The year after, he offered drive-in weddings: 60 couples came, and he had to call nine other priests.',
+      more: `He told the stranger no at first. You have to be prepared for a wedding, he said. Afterwards it struck him that it was the church that had not been prepared. Not everybody in the church liked the idea, to begin with. Babies can be christened from the back seat too.
+
+Young Swedes fell for big American cars in the 1950s, along with the music and the hair. They are called “raggare”, and some of them are grandparents now. By some accounts there are more restored American cars from the 1950s in Sweden than in the United States. On warm evenings they drive them through town, very slowly, so that everybody has time to look.`,
+      source: 'https://csmonitor.com/World/Europe/2016/0619/In-a-rush-and-need-a-wedding-Visit-the-Church-of-Sweden',
+    },
+    robot: {
+      name: 'Employee of the century',
+      icon: '🦾',
+      difficulty: 'hidden',
+      clue: 'In a workshop north-east of Västerås somebody orange is polishing pipes. He started in 1974.',
+      fact: 'The first electric robot with a computer chip for a brain was built in Västerås. A small workshop in the south ordered one on New Year’s Eve 1973, and soon four more, to polish steel pipes. Over 40 years later four of them were still at it.',
+      more: `It was called IRB 6, because it could carry six kilos. Its engineers had read about something new from a small American company called Intel. The manual had been photocopied so often that they could hardly read it, and there were no chips to be had. So one of them flew to California and came home with two.
+
+The arm bends at the shoulder, the elbow and the wrist, like yours. That was not obvious then, and today nearly all factory robots look like this one. The very first is in retirement: the company bought it back for its museum.`,
+      source: 'https://library.e.abb.com/public/d4dd49c5d5034cd68869d6bc5c9b1480/41-44%203m6049_EN_72dpi.pdf',
+    },
+  },
+  sights: {
+    silver: {
+      name: 'Sala silver mine',
+      icon: '🐎',
+      fact: 'For centuries this was the biggest silver mine in Sweden. Small horses from the islands of Gotland and Öland worked in the mine. They were lowered down in a harness, lived in a stable under the ground, and came up at least twice a year.',
+      more: `Up here the women and children of the miners looked after the horses that turned the big winches. The silver was under them: 20 kilometres of tunnels and some 200 halls, down to 318 metres. In the late 1600s the shaft named after Queen Christina was the deepest in the world. King Charles XI came to look in 1687. He went down in a blue barrel with a bench in it, and had dinner more than 200 metres below the ground.
+
+The mine closed in 1908. A lift takes visitors down to 155 metres, where it is two degrees all year, summer and Christmas. Somebody once furnished a bedroom there, with a double bed and silver furnishings, where it is 18. Phones do not work that far down, so there is an intercom on the wall.`,
+      source: 'https://www.salasilvergruva.se/historia-och-fakta/',
+    },
+    oil: {
+      name: 'Oljeön, the Oil Island',
+      icon: '🛢️',
+      fact: 'The oldest oil refinery in the world that is still standing is on this small island. August Ålund’s first one was hit by lightning, and he had to jump into the lake with his clothes on fire. So he built the next one, in 1875, with water all around.',
+      more: `Sweden had no oil. It came from America, by ship and then by barge up a canal, and left the island as lamp oil. Before that an evening in the country was as long as your candle. The factory also made oil for shoes and guns, and varnish for hats.
+
+In the 1890s eight families and a few bachelors lived out here, next to the thing nobody wanted to live next to. The refining stopped in 1902, the selling some 25 years later. Then everybody left, and the buildings stayed. In summer a boat goes over from the station at Ängelsberg. She is called Petrolia.`,
+      source: 'https://ekomuseum.se/en/besoksmalen/oljeon/',
+    },
+    stream: {
+      name: 'The Asea Stream',
+      icon: '🚲',
+      fact: 'When the shift ended at Asea, the big electrical works, so many workers came cycling through Västerås that people called it a stream. Eight of them are still on the main square, in bronze. People like to give them scarves.',
+      more: `That was from the 1930s to the 1950s, and if you look at their clothes, the riders get more modern along the wall. Most towns put a king on the square. Västerås put people on their way home from work, and they have been the darlings of the town since 1989.
+
+It is a pun as well. “Ström” means a stream, and it also means electric current, which is what Asea lived on. At the end of the wall sits a small bird, watching. In Swedish it is a “strömstare”, a stream starling. In English it is only a dipper, and the joke is gone.
+
+The rest of Sweden has another name for the place: Gurkstaden, [Cucumber City](cucumber).`,
+      source: 'https://sv.wikipedia.org/wiki/Aseastr%C3%B6mmen',
+    },
+  },
+  topics: {
+    cucumber: { name: 'Cucumber City', when: 'Since the 1700s', text: 'Long before it was known for electricity, Västerås was known for its cucumbers. People grew so many of them in the 1700s and 1800s that the town was nicknamed after them. It makes robots and power lines now, and the name has not gone away.', source: 'https://en.wikipedia.org/wiki/V%C3%A4ster%C3%A5s' },
+  },
+})

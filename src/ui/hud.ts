@@ -1,0 +1,232 @@
+import { parties, type Progress } from '@/core/progress'
+import { address, family, overview, trail, type Place } from '@/core/registry'
+import { sound } from '@/engine/sound'
+import { called } from './called'
+import { dress } from './designs'
+import { h } from './dom'
+import { country, postmark } from './postmark'
+import { stuck } from './stickers'
+import { story } from './story'
+
+export type Kind = 'sights' | 'secrets'
+export interface Tally { found: number; total: number }
+
+/** How many sights are seen and secrets found here, or here and everywhere inside. */
+export function score(progress: Progress, places: Place | Place[], deep = false): Record<Kind, Tally> {
+  const all = [places].flat().flatMap((p) => (deep ? family(p) : [p]))
+  const count = (kind: Kind) => {
+    const ids = all.flatMap((p) => Object.keys(p.info[kind] ?? {}).map((id) => progress.has(p.path, id)))
+    return { found: ids.filter(Boolean).length, total: ids.length }
+  }
+  return { sights: count('sights'), secrets: count('secrets') }
+}
+export const done = (t: Tally) => t.found === t.total
+/** A place is complete when everything in it is found, and everything in every place inside it. */
+export function complete(progress: Progress, place: Place) {
+  const { sights, secrets } = score(progress, place, true)
+  return done(sights) && done(secrets)
+}
+/** How much is found in a place and everything inside it, from 0 to 1. Exactly 1 means complete. */
+export function share(progress: Progress, place: Place) {
+  const { sights, secrets } = score(progress, place, true), total = sights.total + secrets.total
+  return total ? (sights.found + secrets.found) / total : 1
+}
+/** The ring that also marks the place on the map. */
+export function ring(part: number) {
+  const el = h(part === 1 ? 'i.ring.complete' : 'i.ring', { 'aria-hidden': 'true' })
+  el.style.setProperty('--part', String(part))
+  return el
+}
+/** A star when the place is complete, otherwise how far along it is, with everything inside counted. */
+export function standing(progress: Progress, place: Place) {
+  const { sights, secrets } = score(progress, place, true)
+  return complete(progress, place) ? [h('span.star', { title: 'Complete', role: 'img', 'aria-label': 'Complete' }, '★')] : [badge('sights', sights), badge('secrets', secrets)]
+}
+/** "3/6" with the colour of its kind: blue for sights, gold for secrets. */
+export const badge = (kind: Kind, t: Tally) => h(`span.badge.${kind}`, { title: `${t.found} of ${t.total} ${kind}`, 'aria-label': `${t.found} of ${t.total} ${kind}` }, String(t.found), h('i', {}, `/${t.total}`))
+
+interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; skip(): void; aside(pixels: number): void }
+
+export class Hud {
+  private place?: Place
+  private card = h('header.card')
+  private cards = h('div.cards', { 'aria-live': 'polite' })
+  private whispers = h('div', { role: 'status' })
+  private waiting: (() => void) | null = null
+  private count = h('span')
+  private book = h('button.book', { title: 'Wanderbook', onclick: () => this.act.logbook() }, h('span.icon.book-open'), this.count)
+  private tools = h('nav.tools')
+  private moves = h('dl.moves', { 'aria-label': 'How to get around' })
+  private needle = h('span.needle', { 'aria-hidden': 'true' })
+  private heading = NaN
+  /** How many pixels at the bottom of the screen are behind a card. */
+  covered = 0
+
+  constructor(private root: HTMLElement, private progress: Progress, private act: Actions) {
+    const sky = h('span.icon.sun'), night = h('button.round', { 'aria-label': 'Switch between day and night', 'aria-pressed': 'false', onclick: () => {
+      const dark = act.night()
+      sky.className = dark ? 'icon moon' : 'icon sun'
+      night.setAttribute('aria-pressed', String(dark))
+      document.body.classList.toggle('dark', dark)
+      sound.note(dark ? 62 : 74, { voice: 'glass', vol: 0.07 })
+    } }, sky)
+    const speaker = h('span.icon.sound'), mute = h('button.round.mute', { 'aria-label': 'Sound', 'aria-pressed': 'true', onclick: () => {
+      sound.on = !sound.on
+      sound.wake()
+      speaker.className = sound.on ? 'icon sound' : 'icon silent'
+      mute.setAttribute('aria-pressed', String(sound.on))
+    } }, speaker)
+    this.tools.append(night, mute, h('button.round', { 'aria-label': 'Compass: turn north up', onclick: () => act.north() }, this.needle), h('button.round', { 'aria-label': 'Back to the starting view', title: 'Back to the starting view', onclick: () => act.recentre() }, h('span.icon.frame')), this.book)
+    root.append(
+      this.card,
+      this.tools,
+      h('div.notes', {}, this.whispers, this.cards),
+      this.moves,
+    )
+    new ResizeObserver(() => {
+      const { height, bottom } = this.cards.getBoundingClientRect()
+      this.covered = height && height + Math.max(0, innerHeight - bottom)
+    }).observe(this.cards)
+    addEventListener('resize', () => this.makeRoom())
+    addEventListener('keydown', (e) => { if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return; document.body.classList.contains('partying') ? act.skip() : this.close() })
+  }
+
+  show(place: Place, globe = false) {
+    this.place = place
+    const moves = globe ? [['Drag', 'turn'], ['Scroll', 'zoom']] : [['Drag', 'move'], ['Ctrl + drag', 'turn and tilt'], ['Scroll', 'zoom']]
+    this.moves.replaceChildren(...moves.flatMap(([how, what]) => [h('dt', {}, how), h('dd', {}, what)]))
+    dress(this.root, place)
+    // A country has the signs of its own roads (style.css). Everywhere else they go with the continent, or with the world.
+    const land = address(place)[0]?.path
+    document.body.dataset.signs = land ? 'road' : trail(place).findLast(overview)!.path
+    document.body.dataset.land = land ?? ''
+    const path = trail(place)
+    this.card.replaceChildren(...[
+      h('div.plate', {}, path.length > 1 && h('nav.trail', { 'aria-label': 'Where you are' }, ...path.slice(0, -1).flatMap((p) => [h('button', { onclick: () => this.act.go(p.path) }, called(p)), h('span', { 'aria-hidden': 'true' }, '›')])),
+        h(place.info.name.length > 12 ? 'h1.long' : 'h1', {}, place.arms && h('img.arms', { src: place.arms, alt: '' }), called(place)),
+        h('p', {}, place.info.tagline)),
+      !overview(place) && h('div.plate.score'),
+      // Folded on small screens, where the list would cover the map.
+      place.children.length > 0 && h('details.plate.inside', { open: !matchMedia('(max-width: 900px)').matches, ontoggle: () => this.makeRoom() }, h('summary'), h('ul')),
+    ].filter((x) => !!x))
+    this.waiting = null
+    this.cards.replaceChildren()
+    this.whispers.replaceChildren()
+    this.refresh()
+    this.makeRoom()
+  }
+  /** The map moves out from behind the open list, if the screen is wide enough for both. */
+  private makeRoom() {
+    const list = this.card.querySelector('details')
+    this.act.aside(list?.open && innerWidth > 900 ? Math.round(list.getBoundingClientRect().right) : 0)
+  }
+  /** What covers the map right now, as [left, top, right, bottom]. */
+  panels() {
+    return [...this.card.children, this.tools, this.moves, this.whispers.querySelector('.whisper:not(.gone)'), this.cards.firstElementChild].filter((el) => !!el)
+      .map((el) => el.getBoundingClientRect()).filter((r) => r.width).map((r): [number, number, number, number] => [r.left, r.top, r.right, r.bottom])
+  }
+  refresh() {
+    if (!this.place) return
+    const place = this.place, here = score(this.progress, place)
+    const row = (kind: Kind, word: string) => here[kind].total > 0 && h(`div.dots.${kind}`, { role: 'img', 'aria-label': `${here[kind].found} of ${here[kind].total} ${kind} found here` },
+      h('span', {}, word), ...Object.keys(place.info[kind]!).map((id) => h(this.progress.has(place.path, id) ? 'i.on' : 'i')), h('span', {}, `${here[kind].found}/${here[kind].total}`))
+    const again = !overview(place) && complete(this.progress, place) && h('button.replay', { onclick: () => this.act.party(place) }, h('span.icon.star-full', { 'aria-hidden': 'true' }), 'Complete. Watch the celebration')
+    this.card.querySelector('.score')?.replaceChildren(...[row('sights', 'Sights'), row('secrets', 'Secrets'), again].filter((x) => !!x))
+    const inside = place.children, finished = inside.filter((c) => complete(this.progress, c)).length
+    this.card.querySelector('.inside summary')?.replaceChildren(`Places: ${finished} of ${inside.length} complete`)
+    this.card.querySelector('.inside ul')?.replaceChildren(...inside.map((c) => h('li', {},
+      this.row(c))))
+    const all = score(this.progress, trail(place)[0], true)
+    this.count.replaceChildren(badge('sights', all.sights), badge('secrets', all.secrets))
+    this.book.setAttribute('aria-label', `Wanderbook: ${all.sights.found} of ${all.sights.total} sights, ${all.secrets.found} of ${all.secrets.total} secrets`)
+  }
+
+  /** A place in the list: the same ring as on the map, and how much is found. The logbook has the details. */
+  private row(place: Place) {
+    const { sights, secrets } = score(this.progress, place, true), found = sights.found + secrets.found, total = sights.total + secrets.total
+    const words = `${sights.found} of ${sights.total} sights, ${secrets.found} of ${secrets.total} secrets`
+    return h('button', { title: words, onclick: () => this.act.go(place.path) }, ring(share(this.progress, place)), called(place), h('small', {}, `${found}/${total}`))
+  }
+
+  /** Called every frame, so it only touches the page when the needle has moved. */
+  point(degrees: number) {
+    const d = Math.round(degrees)
+    if (d === this.heading) return
+    this.heading = d
+    this.needle.style.transform = `rotate(${d}deg)`
+  }
+
+  /** A passing remark. Never covers or replaces a card. */
+  say(text: string, seconds = 4) {
+    const el = h('p.whisper', {}, text)
+    this.whispers.replaceChildren(el)
+    setTimeout(() => el.classList.add('gone'), seconds * 1000)
+    setTimeout(() => el.remove(), seconds * 1000 + 400)
+  }
+
+  /** Cards stay until the visitor closes them, or opens another. */
+  private open(place: Place, kind: 'secret' | 'sight' | 'all', icon: string, when: Date, ...text: (Node | false | undefined)[]) {
+    const corner = h(`div.corner.${kind}`, {}, kind === 'all' ? stuck(place) : h('span.stamp', { 'data-country': country(place) }, icon, postmark(place, when)), h('div.address', { 'aria-hidden': 'true' }, ...address(place).reverse().map(called)))
+    const letter = h('article.find', {}, h('div', {}, ...text))
+    // The stamp is stuck to the letter, so it goes along when somebody scrolls.
+    letter.addEventListener('scroll', () => { corner.style.transform = `translateY(${-letter.scrollTop}px)`; corner.style.opacity = String(Math.max(0, 1 - letter.scrollTop / 70)) }, { passive: true })
+    this.cards.replaceChildren(h('div.letter', {}, letter, corner, h('button.dismiss', { 'aria-label': 'Close', onclick: () => this.close() }, '×')))
+  }
+  close() {
+    if (!this.cards.firstChild) return
+    this.cards.replaceChildren()
+    this.act.closed()
+    const next = this.waiting
+    this.waiting = null
+    next?.()
+  }
+  secret(place: Place, id: string) {
+    const s = place.info.secrets[id]
+    this.open(place, 'secret', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s))
+  }
+  sight(place: Place, id: string) {
+    const s = place.info.sights![id]
+    this.open(place, 'sight', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s))
+  }
+  /** After something new: is that the last sight, the last secret, or the last of everything? */
+  progressed(place: Place, kind: Kind) {
+    const s = score(this.progress, place), other = kind === 'sights' ? 'secrets' : 'sights', left = s[other].total - s[other].found
+    if (!done(s[kind])) return
+    if (!left) {
+      const open = place.children.filter((c) => !complete(this.progress, c)).length
+      if (!open) return this.celebrate(place)
+      return this.say(`Everything out here is found! ${place.info.name} is complete when the places inside are too: ${open} to go.`, 6)
+    }
+    this.say(kind === 'sights' ? `That was the last sight here. Now for the secrets: ${left} to find.` : `Every secret found! ${left} ${left === 1 ? 'sight' : 'sights'} left to see.`, 6)
+  }
+  /** Waits until whatever is being read has been closed. */
+  private celebrate(place: Place) {
+    // The last find in Sagene can be the last one in Oslo too, and even in Norway. Each gets its own show, on its own map.
+    for (const p of address(place)) if (complete(this.progress, p)) parties.mark(p.path, false)
+    // Whoever asked for less movement decides for themselves.
+    const show = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? this.partied(place) : this.act.party(place))
+    if (this.cards.firstChild) this.waiting = show
+    else show()
+  }
+  /** Clears the screen for the show. */
+  partying() {
+    this.waiting = null
+    this.cards.replaceChildren()
+    this.whispers.replaceChildren(h('button.skip', { onclick: () => this.act.skip() }, 'Skip'))
+    document.body.classList.add('partying')
+  }
+  /** The show is over. What was it about, and is there another one waiting further up? */
+  partied(place: Place, about?: { text?: string; source?: string }) {
+    document.body.classList.remove('partying')
+    this.whispers.replaceChildren()
+    const next = address(place).slice(0, -1).reverse().find((p) => complete(this.progress, p) && !parties.had(p.path))
+    this.open(place, 'all', '★', new Date(),
+      h('b', {}, `${place.info.name} is complete`),
+      h('p', {}, 'Every sight seen and every secret found. There is a new sticker on your Wanderbook.'),
+      !!about?.text && story(place, { fact: about.text, source: about.source }),
+      next && h('p', {}, `That was the last one, so ${next.info.name} is complete too!`),
+      h('div.choices', {},
+        next && h('button.go', { onclick: () => { this.close(); this.act.party(next) } }, `Celebrate ${next.info.name}`),
+        h('button.more', { onclick: () => { this.close(); this.act.party(place) } }, 'Watch it again')))
+  }
+}

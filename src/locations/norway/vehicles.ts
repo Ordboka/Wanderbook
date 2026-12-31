@@ -1,0 +1,181 @@
+// The real colours and rough shapes of what runs and sails in Norway today, one place for the whole country.
+// Every function draws into a group you already have and points along +x, so the scene keeps its own size, track and motion.
+// Old vehicles in the stories (steam trains, trams of 1894, wartime ferries) do not belong here: they are drawn where they are told.
+import * as T from 'three'
+import type { Kit } from '@/engine/kit'
+
+type P = T.Object3D
+/** So that a vehicle can be found again in a finished scene, to look at it or to test it. */
+const tag = (g: P, name: string) => { g.name ||= `vehicle ${name}` }
+
+export type RailLivery = {
+  body: string
+  roof: string
+  /** The front of the first and last carriage, if it is not like the rest. */
+  nose?: string
+  /** A band along the bottom of the side. */
+  skirt?: string
+  doors?: string
+  /** A slanting stripe up the side. */
+  slash?: string
+  /** How far the front leans back: 0 is flat, 1 is an express. */
+  rake: number
+}
+const RAIL = {
+  /** Vy's Flirt trains: Oslo and all around it, Vestfold, Østfold, Gjøvik, Mjøsa, and Bergen–Voss. */
+  vy: { body: '#0f6b5f', roof: '#a9b2b4', skirt: '#0b4d46', doors: '#17877a', rake: 0.6 },
+  /** Class 72: silver with a green band. The Jæren line, and some local trains around Oslo. */
+  silver: { body: '#dde2e3', roof: '#9aa3a7', skirt: '#1f8a7d', doors: '#e8833a', rake: 0.45 },
+  /** The carriages over the mountain to Bergen, behind a silver engine. */
+  bergen: { body: '#1d5a49', roof: '#8d979a', skirt: '#17463a', rake: 0 },
+  /** SJ on the Dovre line: pale, with a blue front and a red slash. */
+  dovre: { body: '#e6e9ec', roof: '#9aa3ad', nose: '#2458b8', slash: '#e0486a', rake: 0.85 },
+  /** SJ's local trains around Trondheim. */
+  trondelag: { body: '#262e42', roof: '#8d95a0', nose: '#2f7fd8', doors: '#e0507a', rake: 0.6 },
+  /** SJ's diesel trains to Røros and on the Meråker line. */
+  roros: { body: '#22366e', roof: '#6d7684', slash: '#e0486a', rake: 0.5 },
+  rauma: { body: '#e3e7ea', roof: '#8f979f', nose: '#1f3468', rake: 0.5 },
+  /** The carriages behind the red engine on the Nordland line. */
+  nordland: { body: '#d9dee2', roof: '#6d7684', skirt: '#22366e', slash: '#e0486a', rake: 0 },
+  /** Go-Ahead, Oslo–Kristiansand–Stavanger. */
+  sorlandet: { body: '#1f3f9c', roof: '#8d97a5', skirt: '#18307a', rake: 0.85 },
+  flytoget: { body: '#c3cacd', roof: '#98a2a6', doors: '#a9b3b7', rake: 0.95 },
+  /** The Oslo metro. */
+  metro: { body: '#eef1f2', roof: '#c3cacd', nose: '#262a33', rake: 0.12 },
+  /** The Oslo tram, SL18. */
+  oslotram: { body: '#1f86c8', roof: '#dfe6ea', nose: '#22262f', doors: '#f2c62e', rake: 0.3 },
+  /** Bybanen in Bergen. */
+  bybanen: { body: '#e4e7e7', roof: '#e4552b', nose: '#e4552b', rake: 0.5 },
+} satisfies Record<string, RailLivery>
+export type Rail = keyof typeof RAIL
+
+type Size = { len: number; h: number; w: number; y?: number; x?: number }
+
+/** One carriage, in one of the colours above or in those of another country. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. `y` is the bottom of the body. */
+export function railcar(kit: Kit, g: P, name: Rail | RailLivery, { len, h, w, y = 0.05, x = 0, nose = 0 }: Size & { nose?: -1 | 0 | 1 | 2 }) {
+  tag(g, typeof name === 'string' ? name : 'train')
+  const c: RailLivery = typeof name === 'string' ? RAIL[name] : name, a = len / 2, back = h * 0.9 * c.rake, front = nose === 1 || nose === 2, rear = nose === -1 || nose === 2
+  const o = kit.group(g, x, y, 0), chin = Math.min(h * 0.12, back)
+  const end = (s: number, on: boolean): [number, number][] => (on ? [[s * (a - chin), 0], [s * a, h * 0.2], [s * (a - back * 0.25), h * 0.45], [s * (a - back), h]] : [[s * a, 0], [s * a, h]])
+  kit.cut(o, c.body, [...end(1, front), ...end(-1, rear).reverse()], w)
+  if (c.skirt) kit.box(o, c.skirt, len - (front ? chin : 0) - (rear ? chin : 0), h * 0.2, w * 1.012, ((rear ? chin : 0) - (front ? chin : 0)) / 2, 0, 0)
+  const cab = (s: number) => {
+    const deep = back + h * 0.35, n = (q: number, r: number): [number, number] => [s * (a - q), r]
+    if (c.nose) kit.cut(o, c.nose, [...end(s, true), n(deep, h), n(deep + h * 0.15 * c.rake, 0)], w * 1.016, s * h * 0.025, h * 0.008, 0)
+    // The windscreen lies on the slope.
+    const pane = kit.cut(o, '#1b2029', [n(back * 0.25 - h * 0.06, h * 0.44), n(back * 0.92 - h * 0.06, h * 0.92), n(back * 0.92 + h * 0.12, h * 0.92), n(back * 0.25 + h * 0.12, h * 0.44)], w * 0.84); pane.name = 'screen'
+    for (const v of [-1, 1]) kit.box(o, kit.glow('#fff2b8', '#fff7dd'), h * 0.07, h * 0.1, w * 0.16, s * (a + h * 0.01), h * 0.2, v * w * 0.32)
+  }
+  if (c.slash) for (const s of nose ? [front ? 1 : -1] : [-1, 1]) { const u = s * (a - (nose ? back + h * 0.55 : h * 0.4)); kit.cut(o, c.slash, [[u - h * 0.28, 0], [u - h * 0.06, 0], [u + h * 0.34, h], [u + h * 0.12, h]], w * 1.02) }
+  if (front) cab(1)
+  if (rear) cab(-1)
+  // One dark strip of windows, as all of them have.
+  const l = -a + (rear ? back + h * 0.12 : len * 0.035), r = a - (front ? back + h * 0.12 : len * 0.035)
+  kit.box(o, kit.window, r - l, h * 0.32, w * 1.028, (l + r) / 2, h * 0.48, 0)
+  if (c.doors) for (const u of [-0.24, 0.24]) kit.box(o, c.doors, Math.min(len * 0.09, h * 0.5), h * 0.78, w * 1.036, u * len, h * 0.06, 0)
+  kit.box(o, c.roof, (r - l) * 0.98, h * 0.1, w * 0.8, (l + r) / 2, h, 0)
+  if (y > 0.015) for (const u of [-0.3, 0.3]) kit.box(o, '#262a33', len * 0.24, y, w * 0.7, u * len, -y, 0)
+  return g
+}
+
+const ENGINES = {
+  /** The Di 4 on the Nordland line, the one red engine left. */
+  nordland: { body: '#c8322c', line: '#eceae4', roof: '#4a4f58' },
+  /** The El 18 in front of the Bergen train. */
+  bergen: { body: '#b9c0c4', line: '#5d666d', roof: '#7d868b' },
+}
+/** An engine with a cab at both ends. */
+export function engine(kit: Kit, g: P, name: keyof typeof ENGINES, { len, h, w, y = 0.05, x = 0 }: Size) {
+  tag(g, name)
+  const c = ENGINES[name], a = len / 2, o = kit.group(g, x, y, 0), k = h * 0.22
+  kit.cut(o, c.body, [[-a, 0], [a, 0], [a, h * 0.45], [a - k, h], [-a + k, h], [-a, h * 0.45]], w)
+  for (const q of [0.16, 0.36]) kit.box(o, c.line, len * 1.004, h * 0.07, w * 1.02, 0, h * q, 0)
+  for (const s of [-1, 1]) {
+    kit.cut(o, '#1b2029', [[s * (a + 0.004), h * 0.48], [s * (a - k + 0.004), h * 0.95], [s * (a - k - 0.02), h * 0.95], [s * (a - 0.02), h * 0.48]], w * 0.82)
+    kit.box(o, kit.window, h * 0.32, h * 0.26, w * 1.028, s * (a - h * 0.5), h * 0.55, 0)
+    for (const v of [-1, 1]) kit.box(o, kit.glow('#fff2b8', '#fff7dd'), h * 0.06, h * 0.1, w * 0.16, s * a, h * 0.2, v * w * 0.3)
+  }
+  kit.box(o, '#39404a', len * 0.34, h * 0.24, w * 1.024, 0, h * 0.58, 0); kit.box(o, c.roof, len * 0.72, h * 0.1, w * 0.72, 0, h, 0)
+  if (y > 0.015) for (const u of [-0.29, 0.29]) kit.box(o, '#262a33', len * 0.28, y, w * 0.72, u * len, -y, 0)
+  return g
+}
+
+export type BusLivery = { body: string; front?: string; rear?: string; roof?: string; skirt?: string; slash?: string; mark?: string }
+const BUS = {
+  /** Ruter in the city of Oslo, and Ruter in Akershus around it. */
+  oslo: { body: '#d8232f' },
+  akershus: { body: '#8cc63e' },
+  brakar: { body: '#f2b61f', skirt: '#2a2d33' },
+  innlandet: { body: '#f3f5f3', slash: '#4fa04a' },
+  agder: { body: '#f3f5f3', slash: '#3f9a4a', skirt: '#3f9a4a' },
+  kolumbus: { body: '#e3e7e8', front: '#35c977', roof: '#35c977' },
+  skyss: { body: '#e8eaea', front: '#e8622c', roof: '#e8622c' },
+  fram: { body: '#f3f5f6', rear: '#2468ae' },
+  atb: { body: '#b4cc33', rear: '#36424f', roof: '#36424f' },
+  nordland: { body: '#a9bb2f', roof: '#2a2d33' },
+  svipper: { body: '#f4f5f4', mark: '#ee5a34' },
+  snelandia: { body: '#f6c718', mark: '#22252b' },
+} satisfies Record<string, BusLivery>
+export type Bus = keyof typeof BUS
+
+/** A bus in the colours of the county. `y` is the bottom of the body; the wheels stand on 0. A long bus is two halves: `joint` -1 is the front one, 1 the one behind. */
+export function bus(kit: Kit, g: P, name: Bus | BusLivery, { len, h, w, y = 0.05, x = 0, joint = 0 }: Size & { joint?: -1 | 0 | 1 }) {
+  tag(g, typeof name === 'string' ? name : 'bus')
+  const c: BusLivery = typeof name === 'string' ? BUS[name] : name, a = len / 2, o = kit.group(g, x, y, 0), r = Math.min(h * 0.24, y + h * 0.16)
+  kit.box(o, c.body, len, h, w)
+  if (c.skirt) kit.box(o, c.skirt, len * 1.004, h * 0.14, w * 1.012, 0, 0, 0)
+  if (c.slash) for (const u of [-0.32, -0.22]) kit.cut(o, c.slash, [[u * len, 0], [u * len + len * 0.05, 0], [u * len + len * 0.05 + h * 0.6, h], [u * len + h * 0.6, h]], w * 1.014)
+  if (c.rear && joint !== -1) kit.cut(o, c.rear, [[-a * 1.005, 0], [-a * 0.3, 0], [-a * 0.55, h], [-a * 1.005, h]], w * 1.014)
+  if (c.front && joint !== 1) kit.cut(o, c.front, [[a * 1.005, 0], [a * 0.62, 0], [a * 0.42, h], [a * 1.005, h]], w * 1.014)
+  kit.box(o, kit.window, len * 0.93, h * 0.36, w * 1.03, len * 0.02, h * 0.48, 0)
+  if (c.mark) kit.box(o, c.mark, len * 0.24, h * 0.16, w * 1.034, -len * 0.12, h * 0.22, 0)
+  if (joint !== 1) kit.box(o, '#1b2029', len * 0.02, h * 0.5, w * 0.88, a, h * 0.36, 0)
+  if (joint !== 1) for (const v of [-1, 1]) kit.box(o, kit.glow('#fff2b8', '#fff7dd'), len * 0.015, h * 0.12, w * 0.18, a * 1.003, h * 0.14, v * w * 0.34)
+  kit.box(o, c.roof ?? c.body, len * 0.96, h * 0.07, w * 0.9, 0, h, 0)
+  for (const u of [-0.29, 0.31]) for (const s of [-1, 1]) kit.disk(o, '#22202b', r, w * 0.1, u * len, r - y, s * w * 0.48 - w * 0.05, r, 12).rotation.x = Math.PI / 2
+  return g
+}
+
+const FERRIES = {
+  /** Moss–Horten: nearly black below, white above. */
+  basto: { hull: '#1c2c48', trim: '#1c2c48' },
+  fjord1: { hull: '#26333f', trim: '#2f7fb8' },
+  norled: { hull: '#23272e', trim: '#d5dade' },
+  torghatten: { hull: '#1f3358', trim: '#1f3358' },
+}
+/** A car ferry: the same at both ends, so it never has to turn. The bridge sits in the middle, over the cars. */
+export function carFerry(kit: Kit, g: P, name: keyof typeof FERRIES, len: number, y = 0) {
+  tag(g, name)
+  const c = FERRIES[name], o = kit.group(g, 0, y, 0), white = '#f7f8f7'; o.scale.setScalar(len / 2)
+  const hull = (k: number): [number, number][] => [[-1 * k, 0], [-0.8 * k, -0.27 * k], [0.8 * k, -0.27 * k], [1 * k, 0], [0.8 * k, 0.27 * k], [-0.8 * k, 0.27 * k]]
+  kit.area(o, c.hull, hull(1), { y: -0.08, h: 0.17, soft: false }); kit.area(o, '#6d747b', hull(0.97), { y: 0.085, h: 0.015, soft: false })
+  for (const s of [-1, 1]) { kit.box(o, white, 1.36, 0.19, 0.045, 0, 0.09, s * 0.235); kit.box(o, '#39424c', 1.0, 0.06, 0.05, 0, 0.16, s * 0.236) }
+  for (const s of [-1, 1]) kit.cut(o, white, [[s * 0.8, 0.1], [s * 0.96, 0.1], [s * 0.9, 0.26], [s * 0.86, 0.26]], 0.2)
+  kit.box(o, white, 1.22, 0.13, 0.51, 0, 0.28, 0); kit.box(o, kit.window, 1.12, 0.06, 0.52, 0, 0.32, 0); kit.box(o, c.trim, 1.24, 0.022, 0.525, 0, 0.28, 0)
+  kit.box(o, white, 0.34, 0.13, 0.4, 0, 0.41, 0); kit.box(o, kit.window, 0.35, 0.06, 0.41, 0, 0.455, 0); kit.box(o, c.trim, 0.36, 0.02, 0.42, 0, 0.54, 0)
+  for (const s of [-1, 1]) kit.box(o, c.trim, 0.09, 0.14, 0.09, s * 0.36, 0.41, s * 0.14)
+  kit.rod(o, '#dfe6ea', [0, 0.55, 0], [0, 0.78, 0], 0.012)
+  return g
+}
+
+/** A white passenger boat with one dark band of windows, as in the Oslofjord. The bow points along +x. */
+export function fjordBoat(kit: Kit, g: P, len: number, { trim = '#dfe5e8', y = 0 } = {}) {
+  tag(g, 'fjordboat')
+  const o = kit.group(g, 0, y, 0), hull: [number, number][] = [[-1, -0.3], [0.45, -0.3], [1, 0], [0.45, 0.3], [-1, 0.3]]; o.scale.setScalar(len / 2)
+  kit.area(o, '#f5f7f6', hull, { y: -0.08, h: 0.28, soft: false }); kit.area(o, trim, hull.map(([a, b]) => [a * 1.012, b * 1.02]), { y: 0.03, h: 0.05, soft: false })
+  kit.box(o, '#f5f7f6', 1.36, 0.25, 0.5, -0.2, 0.2, 0); kit.box(o, '#1f252e', 1.3, 0.13, 0.515, -0.18, 0.27, 0); kit.box(o, kit.window, 1.2, 0.07, 0.525, -0.18, 0.3, 0)
+  kit.box(o, '#f5f7f6', 0.4, 0.16, 0.36, 0.16, 0.45, 0); kit.box(o, '#1f252e', 0.41, 0.08, 0.37, 0.17, 0.5, 0); kit.rod(o, '#dfe6ea', [0, 0.6, 0], [0, 0.82, 0], 0.012)
+  return g
+}
+
+/** Color Line: a navy hull under a white ship. To Kiel from Oslo, and to Denmark from Kristiansand and Larvik. */
+export function colorLine(kit: Kit, g: P, len: number, { decks = 4, y = 0 } = {}) {
+  tag(g, 'colorline')
+  const o = kit.group(g, 0, y, 0), navy = '#17294f', hull = (k: number): [number, number][] => [[-1 * k, -0.18], [0.6 * k, -0.18], [1 * k, 0], [0.6 * k, 0.18], [-1 * k, 0.18]]; o.scale.setScalar(len / 2)
+  kit.area(o, navy, hull(1), { y: -0.04, h: 0.22, soft: false }); kit.area(o, '#ffffff', hull(0.985), { y: 0.18, h: 0.03, soft: false })
+  for (const s of [-1, 1]) kit.box(o, '#ffffff', 0.62, 0.05, 0.01, -0.1, 0.08, s * 0.181)
+  for (let i = 0; i < decks; i++) { const w = 1.5 - i * 0.11; kit.box(o, '#ffffff', w, 0.1, 0.35 - i * 0.02, -0.2 - i * 0.03, 0.21 + i * 0.1, 0); kit.box(o, kit.window, w * 0.95, 0.04, 0.36 - i * 0.02, -0.2 - i * 0.03, 0.24 + i * 0.1, 0) }
+  const top = 0.21 + decks * 0.1; kit.box(o, navy, 0.2, 0.15, 0.17, -0.55, top, 0); kit.box(o, '#d2322c', 0.205, 0.03, 0.175, -0.55, top + 0.08, 0); kit.rod(o, '#dfe6ea', [0.25, top, 0], [0.25, top + 0.14, 0], 0.01)
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(o, '#ff8a2f', 0.11, 0.04, 0.03, -0.55 + i * 0.2, 0.225, s * 0.185)
+  return g
+}

@@ -1,0 +1,198 @@
+// Finds a camera angle from which a show can be seen, when a house or a hill is in the way.
+import * as T from 'three'
+import type { Running, World } from './world'
+
+/** A show, and the second it is at. */
+export type Plan = Pick<Running, 'show' | 'target' | 't'>
+export interface Angle { yaw: number; pitch: number }
+/** A close-up of the scene as it is posed now: the point it is about, how far around that point the picture reaches, and where the camera is from a given angle. */
+export interface Shot { about: T.Vector3; reach: number; eye(angle: Angle): T.Vector3 }
+
+/** Lower than this, the picture is mostly the edge of the island. */
+const LOW = 15
+/** The camera starts to draw this far in front of itself, and things may stick into the ground a little. */
+const NEAR = 0.5, SKIN = 0.04
+/** Moving the camera has to show at least this much more. */
+const ENOUGH = 0.1
+const CELL = 0.5, MOMENTS = 7, MANY = 14
+
+/** Everything solid in a scene as it stands now, sorted into squares of ground, so that a line of sight only meets what is under it. */
+class Scenery {
+  readonly owner: Uint32Array
+  private x0 = 0
+  private z0 = 0
+  private nx = 0
+  private nz = 0
+  private tri: Float32Array
+  private both: Uint8Array
+  private start: Uint32Array
+  private list: Uint32Array
+  private top: Float32Array
+
+  constructor(meshes: T.Mesh[]) {
+    const size = (m: T.Mesh) => Math.floor((m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3), count = meshes.reduce((n, m) => n + size(m), 0)
+    const tri = (this.tri = new Float32Array(count * 9)), both = (this.both = new Uint8Array(count)), v = new T.Vector3()
+    this.owner = new Uint32Array(count)
+    let k = 0
+    meshes.forEach((m, who) => {
+      const p = m.geometry.attributes.position, { index } = m.geometry, n = size(m), two = +((m.material as T.Material).side === T.DoubleSide)
+      for (let i = 0; i < n * 3; i++) v.fromBufferAttribute(p, index ? index.getX(i) : i).applyMatrix4(m.matrixWorld).toArray(tri, k * 9 + i * 3)
+      both.fill(two, k, k + n)
+      this.owner.fill(who, k, k + n)
+      k += n
+    })
+    let x1 = -Infinity, z1 = -Infinity
+    this.x0 = this.z0 = Infinity
+    for (let i = 0; i < tri.length; i += 3) { this.x0 = Math.min(this.x0, tri[i]); x1 = Math.max(x1, tri[i]); this.z0 = Math.min(this.z0, tri[i + 2]); z1 = Math.max(z1, tri[i + 2]) }
+    if (tri.length) { this.nx = Math.floor((x1 - this.x0) / CELL) + 1; this.nz = Math.floor((z1 - this.z0) / CELL) + 1 }
+    this.start = new Uint32Array(this.nx * this.nz + 1)
+    this.top = new Float32Array(this.nx * this.nz).fill(-Infinity)
+    const each = (f: (cell: number, k: number) => void) => {
+      const t = this.tri
+      for (let k = 0; k < both.length; k++) {
+        const o = k * 9, col = (x: number) => Math.floor((x - this.x0) / CELL), row = (z: number) => Math.floor((z - this.z0) / CELL)
+        const a = col(Math.min(t[o], t[o + 3], t[o + 6])), b = col(Math.max(t[o], t[o + 3], t[o + 6])), c = row(Math.min(t[o + 2], t[o + 5], t[o + 8])), d = row(Math.max(t[o + 2], t[o + 5], t[o + 8]))
+        for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) f(j * this.nx + i, k)
+      }
+    }
+    each((cell, k) => { this.start[cell + 1]++; this.top[cell] = Math.max(this.top[cell], this.tri[k * 9 + 1], this.tri[k * 9 + 4], this.tri[k * 9 + 7]) })
+    for (let i = 0; i < this.nx * this.nz; i++) this.start[i + 1] += this.start[i]
+    const next = this.start.slice()
+    this.list = new Uint32Array(this.start[this.nx * this.nz])
+    each((cell, k) => { this.list[next[cell]++] = k })
+  }
+
+  /** Is anything between `from` and `far` along this ray? Meshes that `skip` marks do not count. */
+  blocks(ray: T.Ray, from: number, far: number, skip?: Uint8Array) { return this.reach(ray, from, far, skip, true) < far }
+  /** How far it is along this ray to the first thing, or `far` if there is nothing. With `any` it does not have to be the first. */
+  reach({ origin: o, direction: d }: T.Ray, from: number, far: number, skip?: Uint8Array, any = false) {
+    // Walk from square to square, as seen from above.
+    let i = Math.floor((o.x + d.x * from - this.x0) / CELL), j = Math.floor((o.z + d.z * from - this.z0) / CELL), t = from
+    const si = d.x > 0 ? 1 : -1, sj = d.z > 0 ? 1 : -1, di = Math.abs(CELL / d.x), dj = Math.abs(CELL / d.z)
+    let ti = d.x ? (this.x0 + (i + +(si > 0)) * CELL - o.x) / d.x : Infinity, tj = d.z ? (this.z0 + (j + +(sj > 0)) * CELL - o.z) / d.z : Infinity
+    let first = far
+    while (t < first) {
+      const end = Math.min(ti, tj, far)
+      if (i >= 0 && j >= 0 && i < this.nx && j < this.nz) {
+        const cell = j * this.nx + i
+        if (Math.min(o.y + d.y * t, o.y + d.y * end) <= this.top[cell]) for (let n = this.start[cell]; n < this.start[cell + 1]; n++) if (!skip?.[this.owner[this.list[n]]]) { first = this.meets(this.list[n], o, d, from, first); if (any && first < far) return first }
+      }
+      t = end
+      if (ti < tj) { i += si; ti += di } else { j += sj; tj += dj }
+    }
+    return first
+  }
+  /** How far it is to triangle `k`, or `far` if the ray misses it. */
+  private meets(k: number, o: T.Vector3, d: T.Vector3, from: number, far: number) {
+    const q = this.tri, i = k * 9, ax = q[i], ay = q[i + 1], az = q[i + 2]
+    const ux = q[i + 3] - ax, uy = q[i + 4] - ay, uz = q[i + 5] - az, vx = q[i + 6] - ax, vy = q[i + 7] - ay, vz = q[i + 8] - az
+    const px = d.y * vz - d.z * vy, py = d.z * vx - d.x * vz, pz = d.x * vy - d.y * vx, det = ux * px + uy * py + uz * pz
+    if (this.both[k] ? Math.abs(det) < 1e-9 : det < 1e-9) return far // the back of a wall is not drawn
+    const sx = o.x - ax, sy = o.y - ay, sz = o.z - az, a = (sx * px + sy * py + sz * pz) / det
+    if (a < 0 || a > 1) return far
+    const rx = sy * uz - sz * uy, ry = sz * ux - sx * uz, rz = sx * uy - sy * ux, b = (d.x * rx + d.y * ry + d.z * rz) / det
+    if (b < 0 || a + b > 1) return far
+    const t = (vx * rx + vy * ry + vz * rz) / det
+    return t > from && t < far ? t : far
+  }
+}
+
+interface Parts { scenery: Scenery; solids: T.Mesh[]; live: T.Mesh[] }
+const known = new WeakMap<World, Parts>()
+/** All that stands in a scene when nothing is going on, and which of it can move. Sorted once: call it while a place loads, and the first show starts without a hitch. */
+export function parts(world: World): Parts {
+  let found = known.get(world)
+  if (!found) {
+    const solids: T.Mesh[] = [], live: T.Mesh[] = []
+    const visit = (o: T.Object3D, moves: boolean, there: boolean) => {
+      if (o === world.sparks.mesh || o === world.party?.root || o.userData.ghost) return
+      moves ||= !!o.userData.live
+      there &&= o.visible
+      if (o instanceof T.Mesh && o.geometry.attributes.position?.count) {
+        if (moves || !there) live.push(o)
+        if (there && solid(o)) solids.push(o)
+      }
+      for (const c of o.children) visit(c, moves, there)
+    }
+    visit(world.root, false, true)
+    known.set(world, (found = { scenery: new Scenery(solids), solids, live }))
+  }
+  return found
+}
+const solid = (m: T.Mesh) => !(m.material as T.Material).transparent && !(m instanceof T.InstancedMesh)
+const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))
+const within = (o: T.Object3D | null, group: T.Object3D): boolean => !!o && (o === group || within(o.parent, group))
+function ball(m: T.Mesh, into = new T.Sphere()) {
+  if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere()
+  return into.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld)
+}
+
+interface Thing { at: T.Vector3; weight: number; actor: boolean; mesh: T.Mesh }
+interface Moment { cast: Thing[]; walls: T.Mesh[]; big: Scenery; shot: Shot }
+
+/**
+ * The angle nearest to `now` that shows most of what happens. Rehearses the show to find out who takes part:
+ * everything that moves, appears or disappears. `seen` is the part of it that is in sight from there, `before` from `now`. `shot` is asked while the show is posed, so it may follow somebody.
+ */
+export function clearest(world: World, { show, target, t }: Plan, now: Angle, shot: () => Shot): Angle & { seen: number; before: number } {
+  world.rehearse(show, 0)
+  world.root.updateMatrixWorld(true)
+  const { scenery, solids, live } = parts(world), pose = (at: number) => { world.rehearse(show, at); world.root.updateMatrixWorld(true) }
+  const times = Array.from({ length: MOMENTS }, (_, i) => ((i + 0.7) / (MOMENTS + 0.4)) * show.seconds)
+
+  const rest = live.map((m) => (shown(m) ? m.matrixWorld.clone() : null)), actors = new Set<T.Mesh>()
+  for (const at of times) { pose(at); live.forEach((m, i) => { const was = rest[i]; if (shown(m) ? !was || !same(was, m.matrixWorld) : was) actors.add(m) }) }
+
+  // The angles to choose from. First the one we have. If that will not do, rather look down over the rooftops than walk around.
+  const angles = [{ yaw: now.yaw, pitch: Math.max(LOW, now.pitch), cost: -1 }]
+  for (const pitch of [25, 35, 45, 55, 65]) for (let turn = -150; turn <= 180; turn += 30) angles.push({ yaw: now.yaw + turn, pitch, cost: 0.4 * (Math.abs(turn) / 180) + 0.6 * (Math.abs(pitch - 42) / 90) })
+
+  angles.sort((a, b) => a.cost - b.cost)
+
+  // Pose the show once more, now that we know who to watch.
+  const moments = times.map((at): Moment => {
+    pose(at)
+    const cast: Thing[] = [], walls: T.Mesh[] = []
+    for (const mesh of live) {
+      const actor = actors.has(mesh)
+      if (!(actor || within(mesh, target)) || !shown(mesh)) continue
+      const { center, radius } = ball(mesh)
+      if (radius < 0.02) continue // waiting for its cue
+      cast.push({ at: center, weight: Math.min(0.2, radius) * (actor ? 1 : 0.4), actor, mesh })
+      if (actor && radius > 0.6 && solid(mesh)) walls.push(mesh)
+    }
+    // From big to small, and then every so many: a painter counts, not only the houses.
+    const view = shot(), near = cast.filter((c) => c.at.distanceTo(view.about) < view.reach).sort((a, b) => b.weight - a.weight), step = Math.max(1, near.length / MANY)
+    return { cast: near.filter((_, i) => Math.floor(i / step) !== Math.floor((i - 1) / step)), walls, big: new Scenery(walls), shot: view }
+  })
+  pose(t)
+
+  const ray = new T.Ray(), to = new T.Vector3(), others = Uint8Array.from(solids, (m) => +actors.has(m)), all = Uint8Array.from(solids, (m) => +(actors.has(m) || within(m, target)))
+  /** The part of the show that is in sight, or 0 as soon as it cannot be more than `atLeast` any more. */
+  const visible = (n: number, atLeast = 0) => {
+    let sum = 0, count = 0, missed = 0
+    for (const { cast, walls, big, shot } of moments) {
+      const eye = shot.eye(angles[n])
+      let clear = 0, total = 0
+      for (const c of cast) {
+        total += c.weight
+        const far = to.subVectors(c.at, eye).length() - SKIN
+        ray.set(eye, to.normalize())
+        if (!scenery.blocks(ray, NEAR, far, c.actor ? others : all) && !(walls.length && big.blocks(ray, NEAR, far, Uint8Array.from(walls, (m) => +(m === c.mesh))))) clear += c.weight
+      }
+      if (total) { sum += clear / total; missed += 1 - clear / total; count++ }
+      if (missed / MOMENTS > 1 - atLeast) return 0
+    }
+    return count ? sum / count : 1
+  }
+  const before = visible(0)
+  let best = 0, seen = before, most = -Infinity
+  // They get dearer and dearer, so stop when even a perfect view would not be worth it.
+  if (before <= 1 - ENOUGH) for (let n = 1; n < angles.length && 1 - angles[n].cost > most; n++) {
+    const part = visible(n, Math.max(most + angles[n].cost, before + ENOUGH))
+    if (part - angles[n].cost > most && part >= before + ENOUGH) { most = part - angles[n].cost; best = n; seen = part }
+  }
+  const { yaw, pitch } = angles[best]
+  return { yaw, pitch, seen, before }
+}
+const same = (a: T.Matrix4, b: T.Matrix4) => a.elements.every((n, i) => Math.abs(n - b.elements[i]) < 1e-3)
