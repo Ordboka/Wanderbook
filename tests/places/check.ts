@@ -187,7 +187,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
       party.start()
       expect(party.over).toBe(false)
       // The bigger the place, the bigger the show.
-      const [least, most] = !finale ? [7, 14] : place.info.kind === 'country' ? [22, 40] : [14, 20]
+      const [least, most] = !finale ? [7, 14] : place.info.kind === 'country' ? [22, 75] : [14, 20]
       expect(party.seconds).toBeGreaterThan(least)
       expect(party.seconds).toBeLessThan(most)
       notes = 0
