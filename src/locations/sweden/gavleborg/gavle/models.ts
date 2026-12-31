@@ -128,7 +128,7 @@ export const bank = (kit: Kit, p: P, x: number, y: number, z: number, r = 0.12) 
 export { DRIFT, SNOW }
 /** A house of stone in the straight half of the town: `n` windows wide, with snow on top. Its front looks along +z. */
 export function stone(kit: Kit, p: P, wall: string, w: number, h: number, d: number, i: number) {
-  const g = kit.group(p), f = h > 0.5 ? 4 : h > 0.34 ? 3 : 2; kit.box(g, '#a9a49a', w + 0.012, 0.045, d + 0.012); kit.box(g, wall, w, h, d); kit.box(g, WHITE, w + 0.03, 0.02, d + 0.03, 0, h - 0.015, 0); kit.box(g, WHITE, w + 0.01, 0.01, d + 0.01, 0, h / f + 0.01, 0)
+  const g = kit.group(p), f = h > 0.5 ? 4 : h > 0.34 ? 3 : 2; kit.box(g, '#a9a49a', w + 0.009, 0.045, d + 0.009); kit.box(g, wall, w, h, d); kit.box(g, WHITE, w + 0.03, 0.02, d + 0.03, 0, h - 0.015, 0); kit.box(g, WHITE, w + 0.01, 0.01, d + 0.01, 0, h / f + 0.01, 0)
   around(kit, g, w, d, Array.from({ length: f }, (_, k) => (h / f) * k + h / f * 0.28 + (k ? 0 : 0.012)), Math.max(3, Math.round(w / 0.105)), Math.max(2, Math.round(d / 0.115)), [0.04, (h / f) * 0.52], i % 3 ? WHITE : '#e6dccb')
   if (i % 4 === 1) { hip(kit, g, SNOW, w + 0.03, d + 0.03, 0.14, h, 0.6); kit.cut(g, wall, [[-0.09, 0], [0.09, 0], [0.09, 0.05], [0, 0.14], [-0.09, 0.05]], 0.04, 0, h - 0.01, d / 2 - 0.02) } else { hip(kit, g, ['#6b5a58', '#4f5662', '#7a4a40'][i % 3], w + 0.035, d + 0.035, 0.05, h, 0.95); hip(kit, g, SNOW, w - 0.005, d - 0.005, 0.12, h + 0.045, 0.55) }
   for (const s of i % 2 ? [-1, 1] : [1]) { kit.box(g, '#a4594a', 0.05, 0.16, 0.05, s * w * 0.24, h + 0.05, -0.03); kit.box(g, SNOW, 0.056, 0.016, 0.056, s * w * 0.24, h + 0.21, -0.03) }

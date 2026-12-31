@@ -27,7 +27,7 @@ export const LAKE: P2[] = ([[-13.6, 7.32], [-12.89, 6.15], [-11.7, 5.75], [-10.2
 export const offIce = (x: number, z: number) => { let d = 1e9, inside = false; for (let i = 0, j = LAKE.length - 1; i < LAKE.length; j = i++) { const [a, b] = LAKE[i], [c, e] = LAKE[j], k = part((x - a) * (c - a) + (z - b) * (e - b), 0, (c - a) ** 2 + (e - b) ** 2); d = Math.min(d, Math.hypot(x - lerp(a, c, k), z - lerp(b, e, k))); if (b > z !== e > z && x < ((c - a) * (z - b)) / (e - b) + a) inside = !inside } return inside ? -d : d }
 
 // ---------- where things are ----------
-export const SQUARE = at([-1.95, 7.12]), UPPER = at([1.35, 4.35]), CHURCH = at([-0.74, 8.42]), CABLE = at([-2.75, 5.3]), PEAK: P2 = [2.05, -11.95], CREST: P2 = [-1.52, -9.3], GOAL = at([-5.6, 3.75]), AIR = at([3.35, 9.05]), MINE: P2 = [13.1, 4.6], STATION = at([-2.5, 7.95])
+export const SQUARE = at([-1.95, 7.12]), UPPER = at([1.35, 4.35]), CHURCH = at([-0.74, 8.42]), CABLE = at([-2.75, 5.3]), PEAK: P2 = [2.05, -11.95], CREST: P2 = [-1.52, -9.3], GOAL = at([-5.6, 3.75]), AIR = at([3.35, 9.05]), MINE: P2 = [13.1, 4.6], STATION: P2 = [-3.0, 7.88]
 /** The waterfall lies closer than it does in life, but in the right direction: here is its lip, and which way it looks. */
 export const FALL = { x: -14.1, z: 1.5, turn: 0.32, top: 2.35, foot: 0.72 }
 export const own = (x: number, z: number): P2 => { const a = x - FALL.x, b = z - FALL.z, c = Math.cos(FALL.turn), s = Math.sin(FALL.turn); return [a * c - b * s, a * s + b * c] }

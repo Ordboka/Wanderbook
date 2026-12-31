@@ -22,7 +22,7 @@ const LOOK = { perKm: 1, rise: 11, rim: R - 0.05, center: [0, 0] as [number, num
 
 export interface Site { x: number; z: number; r: number; y?: number; soft?: number; /** Also where there is water: a quay. */ fill?: boolean }
 export const spots = {
-  church: [-7.95, -8.7], stage: [-7.75, -7.35], harbour: [-5.35, -9.5], pole: [-5.9, -11.95], cathedral: [0.3, 2.93], shopping: [1.86, 1.72], hall: [-2.15, -6.0], ice: [-1.75, -0.35], ships: [4.1, 6.75], works: [8.6, 7.75], crane: [1.05, 4.12], arena: [1.2, -3.35], hill: [5.9, -3.2],
+  church: [-7.95, -8.7], stage: [-7.75, -7.35], harbour: [-5.35, -9.5], pole: [-5.9, -11.95], cathedral: [0.3, 2.93], shopping: [1.86, 1.72], hall: [-2.15, -6.0], ice: [-1.75, -0.35], ships: [4.1, 6.75], works: [8.6, 7.75], crane: [1.05, 4.12], arena: [1.44, -3.72], hill: [5.9, -3.2],
 } satisfies Record<string, V2>
 const S = (k: keyof typeof spots, r: number, more: Partial<Site> = {}): Site => ({ x: spots[k][0], z: spots[k][1], r, ...more })
 const sites: Site[] = [

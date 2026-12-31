@@ -52,6 +52,13 @@ it('hits', async () => {
     const list = [...world.shows, ...world.acts].filter((_: any, i: number) => i % 3 === +(MODE[5] ?? 0))
     for (const [id, { show, target }] of list) { rest(); world.root.updateMatrixWorld(true); const mine = all.filter((u) => kin(u, target)), f = index(all.filter((u) => !kin(u, target) && !['gull', 'car'].includes(u.userData.kind))); for (let t = 0.2; t < show.seconds; t += 0.3) { world.rehearse(show, t); target.updateMatrixWorld(true); compare(mine, f, +t.toFixed(1), id) } world.rehearse(show, 0) }
   }
+  if (MODE === 'houses') {
+    // Houses that stand in each other, seen from above: the eaves count too.
+    const boxes = all.filter((u) => ['house', 'block'].includes(u.userData.kind) && seen(u)).map((u) => { const back = u.matrixWorld.clone().invert(), b = new T.Box3(), W = new T.Vector3(); let low = 1e9, high = -1e9; for (const { m, pts } of units.get(u)!) for (let i = 0; i < pts.length; i += 3) { W.set(pts[i], pts[i + 1], pts[i + 2]).applyMatrix4(m.matrixWorld); low = Math.min(low, W.y); high = Math.max(high, W.y); b.expandByPoint(W.applyMatrix4(back)) } const c = b.getCenter(new T.Vector3()).applyMatrix4(u.matrixWorld), e = u.matrixWorld.elements, sx = Math.hypot(e[0], e[2]) || 1, sz = Math.hypot(e[8], e[10]) || 1; return { u, x: c.x, z: c.z, low, high, ax: [e[0] / sx, e[2] / sx], az: [e[8] / sz, e[10] / sz], w: ((b.max.x - b.min.x) / 2) * sx, d: ((b.max.z - b.min.z) / 2) * sz } })
+    const list: string[] = [], reach = (a: any, n: number[]) => Math.abs(a.ax[0] * n[0] + a.ax[1] * n[1]) * a.w + Math.abs(a.az[0] * n[0] + a.az[1] * n[1]) * a.d
+    boxes.forEach((a, i) => { for (const b of boxes.slice(i + 1)) { if (a.low > b.high - 0.05 || b.low > a.high - 0.05 || Math.hypot(a.x - b.x, a.z - b.z) > 3) continue; const deep = Math.min(...[a.ax, a.az, b.ax, b.az].map((n) => reach(a, n) + reach(b, n) - Math.abs((a.x - b.x) * n[0] + (a.z - b.z) * n[1]))); if (deep > 0.03) list.push(`${deep.toFixed(2)}\tat (${((a.x + b.x) / 2).toFixed(1)}, ${((a.z + b.z) / 2).toFixed(1)})\t${a.u.userData.tag} × ${b.u.userData.tag}`) } })
+    writeFileSync(`${process.env.OUT ?? '.cache'}/hits-houses.txt`, list.sort((a, b) => parseFloat(b) - parseFloat(a)).join('\n')); return
+  }
   if (MODE === 'life') {
     // Four minutes, because a train can take that long to come round. Whatever has been somewhere else in that time moves. Wheels on rails and tyres on roads are not hits, so only what overlaps over some height counts, and each pair of lines in the code is told once.
     const STEP = 0.25, LONG = 240, before = new Map(all.map((u) => [u, u.matrixWorld.clone()])), roams = new Set<T.Object3D>(), top = (u: any) => { while (u.parent && u.parent !== world.root) u = u.parent; return u }
