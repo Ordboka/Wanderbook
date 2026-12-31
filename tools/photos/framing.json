@@ -204,5 +204,10 @@
     "lejon": {"zoom": 1.1, "dx": 0.08},
     "pulse": {"zoom": 1.15, "dx": 0.05},
     "sara": {"zoom": 1.5}
+  },
+  "sweden/gotland/visby": {
+    "bathers": {"zoom": 1.12, "dy": 0.12},
+    "visby": {"at": 7.9},
+    "karin": {"zoom": 0.75, "dy": 0.08}
   }
 }

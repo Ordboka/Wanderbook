@@ -23,7 +23,7 @@ export function churches({ root, kit }: Pick<Stagehand, 'root' | 'kit'>) {
 /** Whatever moves or can move and stands where `at` says so is not there during the show. The finds are named by themselves, and cars go on wherever they are not in the way. */
 export function yieldTo(stage: Stagehand, at: (x: number, z: number) => boolean, ...ids: string[]) {
   const { root } = stage; for (const id of ids) away(root, stage.target(id)); for (const o of churches(stage).lamps) away(root, o)
-  const finds = new Set(['raukar', 'visby', 'karlso', 'churches', 'hoard', 'truffle', 'stanga'].map((id) => stage.target(id)))
+  const finds = new Set(['raukar', 'russ', 'karlso', 'churches', 'hoard', 'truffle', 'stanga', 'cave'].map((id) => stage.target(id)))
   for (const o of [...(root.parent?.children ?? [])]) if (o !== root && o.userData.live && !finds.has(o) && o.position.lengthSq() > 0) { const { x, z } = o.position; if (o.scale.x === 0.35) away(root, o, () => at(o.position.x, o.position.z)); else if (at(x, z)) away(root, o) }
 }
 
