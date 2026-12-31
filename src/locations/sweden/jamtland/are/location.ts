@@ -5,7 +5,6 @@ export default defineLocation({
   kind: 'area',
   tagline: 'A village, a frozen lake and one very large mountain. People have been going up it for no good reason since 1892.',
   coords: [63.399, 13.08],
-  was: ['sweden/jamtland#are'],
   sights: {
     railway: {
       name: 'Bergbanan, the mountain railway',
