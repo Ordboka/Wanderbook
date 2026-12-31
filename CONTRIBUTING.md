@@ -33,6 +33,7 @@ Not every text has to look the same. Use what the story needs:
 
 **Sight or secret?** If it would be on a postcard, or if people would ask "what is that big thing?", it is a sight. A secret is small: a person, an animal, a statue, an object, a story in a window. A secret may well stand on or next to a sight. The two are counted separately in the Wanderbook, and a place is complete when both are, in it and in every place inside it.
 - `topics` explain people, foods and words. Write `[Edvard Munch](munch)` in any text, and the name can be tapped. A topic works in the place that defines it and everywhere inside it, so look at the country's list first.
+- Other places need no brackets. When a story in Ålesund mentions Bergen, the name can be tapped by itself, and leads there. If people know your place by another name, or your page is about a region with a town in it, add `also: ['Kirkenes']` below `name`. Something that only sounds like a place (Akershus fortress is in Oslo) goes in the list in `ui/mentions.ts`.
 
 ```ts
 sights: {
@@ -46,6 +47,10 @@ topics: {
 `at` is [x, z, height of the top] and `size` the width and depth that answer to a tap. Use `coords` instead of `at` on a country map. Leave them out and the marker stands on top of the object you give to `act`. For something that moves, call `sight('tram', tram)` in the scene.
 
 Every sight also does something when somebody reads about it. See `act` below.
+
+### The index
+
+The index at the back of the Wanderbook makes itself (`ui/register.ts`): places, sights, topics, secrets once they are found, and things that many stories are about, such as trolls and coffee (`subjects`). A topic is listed with every find that links to it. A person is listed under the last name if `when` ends with the years: “Painter, 1863–1944” or “Singer, born 1956”.
 
 ### Coat of arms
 

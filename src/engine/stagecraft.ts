@@ -73,9 +73,11 @@ export function band(parent: T.Object3D, strokes: Stroke[], starts: number[], ma
     m.userData.keep = m.userData.ghost = true; m.frustumCulled = false; parent.add(m)
     // Round ends, or a letter looks sawn off.
     const caps = [0, 1].map((k) => { const p = s.at(k), c = new T.Mesh(round ? new T.SphereGeometry(half, 10, 8) : new T.CircleGeometry(half, 14), material); if (put) { c.position.copy(put(p.x, p.y, z)); const u = put(p.x + 1, p.y, z).setY(c.position.y); c.scale.setScalar(u.distanceTo(c.position)); c.rotation.x = -Math.PI / 2 } else c.position.set(p.x, p.y, z); c.userData.keep = c.userData.ghost = true; parent.add(c); return c })
-    return { m, caps, n, per: sides * 6, from: starts[i], long: s.long }
+    // And round corners, or a sharp one has a hole in it.
+    const bends = Array.from({ length: n - 1 }, (_, k) => k + 1).filter((k) => s.way((k - 0.5) / n).dot(s.way((k + 0.5) / n)) < 0.9).map((k) => { const p = s.at(k / n), c = caps[0].clone(); if (put) c.position.copy(put(p.x, p.y, z)); else c.position.set(p.x, p.y, z); c.userData = { keep: true, ghost: true }; parent.add(c); return { c, at: k / n } })
+    return { m, caps, bends, n, per: sides * 6, from: starts[i], long: s.long }
   })
-  return { shown(d: number) { for (const { m, caps, n, per, from, long } of meshes) { const k = part(d, from, from + long); m.visible = k > 0; m.geometry.setDrawRange(0, Math.round(k * n) * per); caps[0].visible = k > 0; caps[1].visible = k >= 1 } } }
+  return { shown(d: number) { for (const { m, caps, bends, n, per, from, long } of meshes) { const k = part(d, from, from + long); m.visible = k > 0; m.geometry.setDrawRange(0, Math.round(k * n) * per); caps[0].visible = k > 0; caps[1].visible = k >= 1; for (const b of bends) b.c.visible = k > b.at } } }
 }
 
 /** Something built with the kit, as one shape with its own colours, for a crowd of them. */
