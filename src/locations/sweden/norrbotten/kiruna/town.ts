@@ -18,7 +18,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
 
   // ---------- what everybody knows ----------
   { const g = kit.group(root, HALL[0], level(SQUARE) + 0.02, HALL[1]); crystal(kit, g) }
-  const sq = level(SQUARE); kit.box(root, '#aeb7d2', 1.0, 0.03, 1.55, 9.45, sq - 0.012, 2.05); for (const [x, z] of [[9.05, 1.35], [9.05, 2.75], [10.0, 1.32]]) kit.lamp(root, x, z, sq, 0.55)
+  const sq = level(SQUARE); kit.box(root, '#aeb7d2', 1.0, 0.03, 1.55, 9.45, sq - 0.012, 2.05); for (const [x, z] of [[9.06, 1.48], [9.06, 2.4]]) kit.lamp(root, x, z, sq, 0.55)
   { const g = kit.group(root, 9.75, ground(9.75, 0.42), 0.42); hotel(kit, g) }
   // The station: a small new one, by a track that ends.
   { const g = kit.group(root, STATION[0] - 0.02, 0, STATION[1]), t = 1.5; taken.push([STATION[0], STATION[1], 0.6]); const q = ways.way('spur').dots.find((d) => d.z > STATION[1])!; g.position.set(q.x - 0.29, 0, STATION[1]); g.rotation.y = t; kit.box(g, '#b9bccb', 1.7, 0.09, 0.2, 0, q.y - 0.05, 0); kit.box(g, '#e6ecfa', 1.7, 0.01, 0.06, 0, q.y + 0.04, -0.08); kit.box(g, '#3c4358', 0.02, 0.25, 0.02, -0.3, q.y, -0.06); kit.box(g, '#3c4358', 0.02, 0.25, 0.02, 0.3, q.y, -0.06); kit.box(g, '#e6ecfa', 0.8, 0.03, 0.17, 0, q.y + 0.25, -0.02); const s = kit.sign(g, 'KIRUNA', 0.085, 0, q.y + 0.19, 0.03, { bg: '#1d4f8f', ink: '#ffffff' }); s.rotation.y = 0; const b = kit.sign(g, 'KIRUNA', 0.085, 0, q.y + 0.19, 0.025, { bg: '#1d4f8f', ink: '#ffffff' }); b.rotation.y = Math.PI }

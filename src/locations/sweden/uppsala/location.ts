@@ -3,6 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Uppsala län',
   kind: 'area',
+  also: ['Uppsala'],
   tagline: 'A flat plain, a very old university, and one evening a year when everything is on fire and nobody minds.',
   coords: [60.02, 17.6],
   secrets: {

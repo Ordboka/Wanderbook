@@ -15,7 +15,7 @@ writeFileSync(`${dir}/location.ts`, `import { defineLocation } from '@/core/type
 
 export default defineLocation({
   name: ${JSON.stringify(name)},
-  kind: '${kind}',${depth === 1 ? "\n  code: 'XX', // TODO its ISO code: src/core/countries.json has what it calls itself\n  within: 'europe', // which map it is on\n  coords: [60, 15], // TODO where its landmark stands there" : ''}
+  kind: '${kind}',${depth === 1 ? "\n  code: 'XX', // TODO its ISO code: src/core/countries.json has what it calls itself\n  within: 'europe', // which map it is on\n  coords: [60, 15], // TODO where its sign lies there, in the middle of the country" : ''}
   tagline: 'One line that makes people want to look around.',
   ${depth === 2 ? '// TODO the real position: the country map puts the landmark there.\n  coords: [60, 10],' : depth > 2 ? "// TODO where the landmark stands on the parent's diorama: [x, z, ground height].\n  pin: [0, 0, 0.3]," : ''}
   secrets: {
@@ -72,7 +72,8 @@ export default defineScene(place, {
   },
 })
 `)
-writeFileSync(`${dir}/landmark.ts`, `import type { Landmark } from '@/engine/world'
+// The sign of a country lies right on it.
+if (depth > 1) writeFileSync(`${dir}/landmark.ts`, `import type { Landmark } from '@/engine/world'
 
 // Stands on the parent's map and is the way in. Keep it within about 1 unit.
 const landmark: Landmark = (kit, g) => {
@@ -80,4 +81,4 @@ const landmark: Landmark = (kit, g) => {
 }
 export default landmark
 `)
-console.log(`Created ${dir}\nOpen it at  http://localhost:5173/#/${path}  while "npm run dev" is running.`)
+console.log(`Created ${dir}\nOpen it at  http://localhost:5173/${path}/  while "npm run dev" is running.`)

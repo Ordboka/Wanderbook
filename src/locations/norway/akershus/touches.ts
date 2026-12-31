@@ -1,0 +1,13 @@
+import { defineTouches } from '@/engine/touches'
+import { scroll } from '@/ui/arrivals'
+import { dice } from '@/engine/ease'
+
+export default defineTouches({
+  arrival: scroll('#f3ead2', '#c9ab78', (c, w, h) => {
+    c.textAlign = 'center'; c.fillStyle = '#3a2c22'; const u = Math.min(w, h) / 14
+    c.font = `italic 700 ${u * 1.5}px Georgia, serif`; c.fillText('Eidsvoll, 1814', w / 2, u * 3.2)
+    for (let i = 0; i < 14; i++) { c.fillStyle = '#3a2c2266'; let x = w / 2 - u * 6; while (x < w / 2 + u * 5.6) { const d = u * (0.4 + dice(x, i)); c.fillRect(x, u * (4.4 + i * 0.52), d, u * 0.13); x += d + u * 0.22 } }
+    for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const x = w / 2 + s * u * (6.8 + (i % 2) * 1.2), y = u * (2.4 + i * 1.15); c.fillStyle = '#a8231f'; c.beginPath(); c.arc(x, y, u * 0.42, 0, 7); c.fill(); c.fillStyle = '#7f1512'; c.beginPath(); c.arc(x, y, u * 0.24, 0, 7); c.fill() }
+  }),
+  found: 'wood',
+})

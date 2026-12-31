@@ -3,6 +3,7 @@
 //
 //   npm run borders              all countries
 //   npm run borders -- sweden    only this one. Run it again when a county gets a folder.
+//   npm run borders -- lithuania a country without counties: its own border, from Natural Earth
 //
 // Norway: Kartverket (CC BY 4.0), through github.com/robhop/fylker-og-kommuner. Sweden: Statistics Sweden (SCB), RegSO 2025 (CC0).
 // See the attribution note in README.md.
@@ -77,6 +78,14 @@ const bake = (polygons, most, least, digits) => polygons.map((p) => p[0]).filter
 
 const world = JSON.parse(await readFile(new URL('../node_modules/world-atlas/countries-10m.json', import.meta.url), 'utf8'))
 const wanted = process.argv.slice(2)
+/** Countries with one page and no counties yet get a border.json of their own, from Natural Earth. */
+const WHOLE = { lithuania: 'Lithuania' }
+for (const [country, name] of Object.entries(WHOLE)) {
+  if (wanted.length && !wanted.includes(country)) continue
+  const text = JSON.stringify(bake(rings(feature(world, world.objects.countries).features.find((c) => c.properties.name === name).geometry), 0.25, 2, 4))
+  await writeFile(new URL(`../src/locations/${country}/border.json`, import.meta.url), text)
+  console.log(`${country}: ${(text.length / 1024).toFixed(0)} KB`)
+}
 for (const [country, { abroad: next, south, counties: load }] of Object.entries(COUNTRIES)) {
   if (wanted.length && !wanted.includes(country)) continue
   const HOME = new URL(`../src/locations/${country}/`, import.meta.url), counties = await load()

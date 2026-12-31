@@ -21,7 +21,7 @@ export async function withPlace(place, { width, height }, use) {
     page.on('console', (m) => m.type() === 'error' && errors.add(m.text().slice(0, 300)))
     // The page must not draw by itself while we pose things.
     await page.addInitScript(() => { window.requestAnimationFrame = () => 0 })
-    await page.goto(`${base}/#/${place}`, { waitUntil: 'load' })
+    await page.goto(`${base}/${place}/`, { waitUntil: 'load' })
     await page.waitForFunction(() => window.wanderbook?.stage.world && document.title.includes('·'), null, { timeout: 90_000, polling: 100 }).catch(() => { throw new Error(['The page did not load.', ...errors].join('\n')) })
     if (!(await page.evaluate((p) => wanderbook.places.has(p), place))) throw new Error(`No place called ${place}`)
     await page.evaluate(() => {

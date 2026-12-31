@@ -9,11 +9,13 @@ const pumpkin = (i: number) => `<path d="M22 13q-1-7 4-10l3 2q-3 3-2 9z" fill="#
 
 // Early October on Öland: a low sky, mills in a row behind a stone wall, and pumpkins along the road for buttons.
 export default defineDesign(() => ({
+  about: 'The windmills of Öland, which stand in rows behind stone walls. The buttons are pumpkins, because in the autumn the farms along the road put theirs out for sale and for show.',
   band: svg(240, 72, `<rect width="240" height="72" fill="#ffdcae"/><path d="M0 0h240v18H0z" fill="#f8cf9f"/><path d="M0 50h240v22H0z" fill="#c79a4e"/>${[24, 72, 120, 168, 216].map((x, i) => mill(x, 54, [20, 48, 70, 8, 35][i], ['#8d8578', '#a03c2c', '#7f776b', '#9a9184', '#a03c2c'][i])).join('')}${times(22, (i) => `<rect x="${i * 10.910 - 0.5}" y="${54 + (i % 3)}" width="11" height="9" rx="2.500" fill="${STONE[(i * 3) % 4]}"/>`)}${times(20, (i) => `<rect x="${i * 12}" y="62" width="11.400" height="10" rx="2.500" fill="${STONE[(i * 5 + 1) % 4]}"/>`)}`),
   paper: '#fff8ea',
   pen: INK,
   accent: RUST,
   stamp: '#2f6d93',
+  blank: `<path d="M24 14q-6-4-11 0-6 4-6 12t6 11q5 3 11 0 6 3 11 0 6-3 6-11t-6-12q-5-4-11 0zM24 14q-7 11 0 23 7-12 0-23M24 14q-1-6 4-8"/>`,
   north: '#b5382c',
   south: PALE,
   css: `

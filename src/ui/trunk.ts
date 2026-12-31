@@ -101,9 +101,9 @@ const css = `
   & .over { bottom: 12px; padding: 4px 14px; color: ${INK}; background: ${CREAM}; font-weight: 700; text-decoration: none; box-shadow: 0 1px 4px #0008; } & .over:hover { background: #fff; }
   & .blurb { position: relative; background: ${CREAM}; color: ${INK}; padding: 40px 28px 20px; border-radius: 26px 26px 8px 8px; box-shadow: 0 0 0 6px #5b3218, 0 0 0 7.5px #c99a62, 0 5px 14px 6px #0007; & h3 { color: #7a2a1c; margin-bottom: 8px; } & p { font-size: 15.5px; line-height: 1.38; margin-top: 7px; } & .small { font-size: 13px; margin-top: 10px; } }
   & .blurb::before { content: ''; position: absolute; left: 50%; top: 11px; width: 20px; height: 20px; translate: -50%; border-radius: 50%; background: #4a2915; box-shadow: 0 0 0 4px #d3a549, 0 0 0 5px #7c5518; }
-  & .page.contents, & .page.front { background: ${svg(200, 200, noise(200, 200, '#f8edd3', '#d8bf8c', '.03 .05', 6, 0.7, -0.28))}; }
-  & .contents h2, & .front h2 { font-family: 'Stardos Stencil'; color: #7a2a1c; font-weight: 700; }
-  & .contents h2 { display: table; padding: 5px 18px 4px; margin-left: -6px; border: 2.5px solid #7a2a1c; border-radius: 4px; rotate: -1.5deg; font-size: 27px; }
+  & .page:is(.contents, .front, .index) { background: ${svg(200, 200, noise(200, 200, '#f8edd3', '#d8bf8c', '.03 .05', 6, 0.7, -0.28))}; }
+  & :is(.contents, .front) h2, & .index .body > h2 { font-family: 'Stardos Stencil'; color: #7a2a1c; font-weight: 700; }
+  & .contents h2, & .index .body > h2 { display: table; padding: 5px 18px 4px; margin-left: -6px; border: 2.5px solid #7a2a1c; border-radius: 4px; rotate: -1.5deg; font-size: 27px; }
   & .award-table { position: fixed; inset: 0; pointer-events: none; display: grid; place-items: center; overflow: hidden;
     & .sheet { width: min(46vw, 40vh, 300px); aspect-ratio: 1; filter: drop-shadow(0 26px 18px #0007); }
     & p { position: absolute; top: calc(50% + min(26vw, 22vh, 170px)); display: grid; justify-items: center; padding: 8px 26px 10px; background: ${CREAM}; color: ${INK}; border-radius: 6px; box-shadow: 0 8px 26px #0008; & b { font: 700 28px/1.1 'Stardos Stencil', var(--title); color: #7a2a1c; } & span { font: 600 14px var(--text); order: -1; } }

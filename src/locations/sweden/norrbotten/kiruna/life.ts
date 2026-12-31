@@ -1,6 +1,6 @@
 // An ordinary short day in Kiruna: the long trains, cars on snow, kick sledges, skiers, and somebody with a hole in the ice.
 import * as T from 'three'
-import { dice, lerp, part, ramp } from '@/engine/ease'
+import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
 import { skier } from '@/locations/norway/telemark/cast'
 import { reindeer } from '@/locations/norway/trondelag/parts'
@@ -21,7 +21,7 @@ export function life({ kit, root, every, ground }: Stage) {
   const e10 = journey(ways.way('e10').dots), rim = journey([...leg('soder').reverse(), ...leg('e10', [12.65, 2.96])]), round = journey([...leg('kurra', [5.57, -3.39], [5.05, 0.95]), ...leg('rak'), ...leg('e10', [12.1, 0.95], [5.57, -3.39])], true), line = journey([...leg('brom'), ...leg('hl', [-7.38, -3.56], [-10.4, -6.1]), ...leg('malm', [-10.4, -6.1], [-11.7, -11.2]), ...leg('e10', [-11.7, -11.2], [-7.16, -8.98])], true)
   const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.37); return g }), coach = kit.live(root); bus(kit, coach, { body: '#d8402f', front: '#e9ecee', roof: '#e9eefa' }, { len: 0.5, h: 0.16, w: 0.14, y: 0.03 })
   // ---------- people ----------
-  const COATS = ['#d8402f', '#2f6fae', '#e8b63e', '#3f7a5c', '#7a4a94', '#e0679a'], hall = level(SQUARE) + 0.02, around = journey(oval(HALL, 0.68, 0.66, hall), true), walkers = COATS.slice(0, 5).map((c, i) => { const d = doll(kit, root, c, { hat: ['#f4f1ea', '#d8402f', '#2f5a86'][i % 3], trousers: '#333a52' }); d.scale.setScalar(0.46); return d })
+  const COATS = ['#d8402f', '#2f6fae', '#e8b63e', '#3f7a5c', '#7a4a94', '#e0679a'], hall = level(SQUARE) + 0.02, walkers = COATS.slice(0, 3).map((c, i) => { const d = doll(kit, root, c, { hat: ['#f4f1ea', '#d8402f', '#2f5a86'][i % 3], trousers: '#333a52' }); d.scale.setScalar(0.46); return d })
   const sleds = [['jag', 0], ['berg', 3], ['lomb', 9]].map(([n, s], i) => { const g = kicksled(kit, root, COATS[(i * 2 + 1) % 6], { hat: ['#f4f1ea', '#e8b63e', '#d8402f'][i], trousers: '#333a52' }); g.scale.setScalar(0.5); const w = ways.way(n as string), d = n === 'lomb' ? w.dots.slice(20, 68) : w.dots.slice(5, -5); return { g, j: journey(d), s: s as number } })
   // Down Luossavaara, where the mine used to be. The lift goes up beside them.
   const run = (k: number): [number, number] => [LUOSSA[0] - 0.15 + 0.45 * Math.sin(k * 17) * (0.4 + 0.6 * k), LUOSSA[1] + 0.35 + 3.1 * k], skiers = ['#e8b63e', '#d8402f', '#5fb0d8', '#e0679a'].map((c) => { const s = skier(kit, root, c, { size: 0.5 }); s.g.scale.setScalar(0.5); return s }), LX = LUOSSA[0] - 0.95, za = LUOSSA[1] + 0.2, zb = LUOSSA[1] + 3.45
@@ -40,7 +40,8 @@ export function life({ kit, root, every, ground }: Stage) {
     { const stop = spur.long - 1.35, half = stop / 0.6 + 14, k = t % (half * 2), f = k < half ? k : half * 2 - k, d = stop * ramp(f, 1, half - 8); day.forEach((c, i) => { const s = d + (i ? -0.33 : 0.33); c.visible = s > 0.3; spur.put(c, s, 0, 0.034, 0.2) }) }
     cars.forEach((g, i) => { const lane = 0.085, sp = 0.5; if (i < 3) { const L = e10.long, back = i === 1, s = (t * sp + (i * L) / 2.2) % L; g.visible = s > 0.3 && s < L - 0.3; e10.put(g, back ? L - s : s, back ? -lane : lane, 0.004); if (back) g.rotateY(Math.PI) } else if (i < 5) round.put(g, t * 0.4 + ((i - 3) * round.long) / 2, 0.06, 0.004); else { const L = rim.long, back = i === 6, s = (t * sp + i * 5) % L; g.visible = s > 0.3 && s < L - 0.3; rim.put(g, back ? L - s : s, back ? -0.075 : 0.075, 0.004); if (back) g.rotateY(Math.PI) } })
     line.put(coach, t * 0.38, 0.06, 0.004, 0.14)
-    walkers.forEach((d, i) => { const s = (i / 5) * around.long + t * 0.11; around.at(s, v); around.at(s + 0.05, w); d.position.set(v.x, v.y + 0.012 * Math.abs(Math.sin(t * 6 + i)), v.z); d.rotation.y = Math.atan2(w.x - v.x, w.z - v.z) })
+    // Round the town hall and back again: the side towards the square belongs to the clock and its crane.
+    walkers.forEach((d, i) => { const k = (i / 3 + t * 0.036) % 1, back = k > 0.5, a = 5.2 + 1.95 * (back ? 2 - 2 * k : 2 * k), r = 0.685 - 0.065 * Math.max(-1, Math.min(1, 5 * Math.sin(k * TAU))); d.position.set(HALL[0] + r * Math.cos(a), hall + 0.012 * Math.abs(Math.sin(t * 6 + i)), HALL[1] + r * Math.sin(a)); d.rotation.y = -a + (back ? Math.PI : 0) })
     sleds.forEach(({ g, j, s }) => { const k = (t * 0.2 + s) % (j.long * 2), back = k > j.long, d = back ? j.long * 2 - k : k, side = back ? 0.06 : -0.06; j.at(d, v); j.at(d + 0.06, w); const dx = w.x - v.x || 1e-4, dz = w.z - v.z, l = Math.hypot(dx, dz) || 1; g.position.set(v.x + (dz / l) * side * -1, v.y + 0.006, v.z + (dx / l) * side); g.rotation.y = Math.atan2(dx, dz) + (back ? Math.PI : 0); g.children[0].rotation.x = 0.08 * Math.sin(t * 5 + s) })
     skiers.forEach((s, i) => { const k = (t * 0.085 + i / 4) % 1, [x, z] = run(k), [u, q] = run(k + 0.02); s.g.position.set(x, ground(x, z) + 0.015, z); s.g.rotation.y = Math.atan2(u - x, q - z); s.g.visible = k > 0.01 && k < 0.985; s.body.rotation.x = 0.25 })
     tows.forEach((g, i) => { const k = (t * 0.045 + i / 8) % 1, [y, z] = wire(k); g.position.set(LX + 0.12, y, z) })
