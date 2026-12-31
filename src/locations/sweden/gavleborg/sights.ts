@@ -54,7 +54,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
   {
     const s = spot('snow'), g = kit.live(root, s.x, s.y, s.z)
     kit.disk(g, SNOW, 1.1, 0.03, 0, -0.012, 0, 1.05, 36)
-    const homes = [[-0.62, -0.36, 'falu'], [0.02, -0.44, 'ochre'], [0.62, -0.34, 'falu']] as const
+    const homes = [[-0.68, -0.34, 'falu'], [0.02, -0.46, 'ochre'], [0.7, -0.32, 'falu']] as const
     homes.forEach(([x, z, c], i) => { cottage(kit, g, c, x, z, { w: 0.4, d: 0.4, h: 0.36, i, floors: 2, chimney: true, turn: [0.12, 0, -0.12][i] }); star(kit, g, 0.05, x, 0.44, z + 0.22) })
     const parked = kit.car(g, '#3f78b5', 0.36, 0.01, 0.34); parked.scale.setScalar(0.62); parked.rotation.y = 0.15
     // A cloud with a barrel. It waits out at sea.
