@@ -10,15 +10,17 @@ const PER_KM = 0.33
 const pool = (lat: number, lon: number, r: number, wide = 1): Coord[] => Array.from({ length: 18 }, (_, i) => [lat + (r * Math.sin(i * 0.349)) / PER_KM / 110.57, lon + (r * wide * Math.cos(i * 0.349)) / PER_KM / 61.8])
 /** Where the submarine sits: on open water, so it is not one of the spots. */
 export const ROCK: Coord = [56.062, 15.74]
+/** The bridge of Sölvesborg goes over water as well. */
+export const BRIDGE: Coord = [56.0253, 14.563]
 const plan = {
   relief, border, water, perKm: PER_KM, rise: 3.6, rim: 21, squeeze: 0.62, turn: Math.PI / 2, center: [56.25, 15.21], bank: 0.09,
   spots: {
-    // The city is bigger than it should be, or nobody would see what it is made of. The ropewalk is on its south side, the church in the east.
-    ropewalk: [56.15, 15.56, 1.15, 0.1], rosenbom: [56.17, 15.665, 0.85, 0.14],
+    // Karlskrona has a page of its own. Here it is a landmark, on a piece of ground that is large enough for the ropewalk of the celebration.
+    karlskrona: [56.15, 15.56, 1.15, 0.1], emigrants: [56.147, 14.882, 0.78, 0.12],
     brunn: [56.196, 15.275, 1.1, 0.2], runestone: [56.217, 15.415, 0.8, 0.3], rock: [56.115, 14.685, 1.3, 0.16],
     utklippan: [55.955, 15.7, 0.16, 0.08], kristianopel: [56.256, 16.04, 0.34, 0.1],
   },
-  dig: [pool(...ROCK, 1.3, 1.1), pool(56.117, 15.575, 1.15, 1.25), pool(55.955, 15.7, 0.5)],
+  dig: [pool(...ROCK, 1.3, 1.1), pool(56.117, 15.575, 1.15, 1.25), pool(55.955, 15.7, 0.5), pool(...BRIDGE, 0.95, 1.35), pool(56.119, 14.882, 0.72, 1.7)],
   routes: [
     { name: 'morrum', kind: 'river', via: [[56.6, 14.71], [56.5, 14.72], [56.42, 14.7], [56.34, 14.7], [56.27, 14.76], [56.22, 14.72], [56.185, 14.745], [56.15, 14.745], [56.12, 14.76]], wide: 0.17 },
     { name: 'ronneby', kind: 'river', via: [[56.6, 15.2], [56.46, 15.168], [56.407, 15.219], [56.33, 15.23], [56.267, 15.29], [56.22, 15.32], [56.19, 15.335], [56.175, 15.318], [56.163, 15.3]], wide: 0.14 },
