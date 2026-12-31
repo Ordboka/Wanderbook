@@ -8,7 +8,7 @@ import water from './water.json'
 const plan = {
   relief, border, water, perKm: 0.215, rise: 2.6, rim: 18.5, center: [58.36, 15.75],
   spots: {
-    berg: [58.482, 15.437, 1.35, 0.2], top: [58.482, 15.282, 0.35, 0.61], vadstena: [58.445, 14.93, 1.2], cacti: [58.612, 16.15, 1.28],
+    berg: [58.482, 15.437, 1.35, 0.2], top: [58.482, 15.282, 0.35, 0.61], vadstena: [58.445, 14.93, 1.2], norrkoping: [58.612, 16.15, 1.28],
     medevi: [58.668, 15.03, 1.28], rok: [58.285, 14.86, 0.95], football: [58.19, 16.02, 1.15], linkoping: [58.4, 15.63, 0.8],
   },
   routes: [
