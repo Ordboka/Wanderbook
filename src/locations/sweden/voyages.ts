@@ -42,7 +42,7 @@ const malmo = defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.snallTrain), cars: 4, gap: 0.3,
   stops: [
     { port: 'Stockholm', place: 'stockholm/stockholm', at: [59.32, 18], leave: at(1, 10, 45), back: { arrive: at(1, 21, 17) } },
-    { port: 'Norrköping', place: 'ostergotland', at: [58.596, 16.14], arrive: at(1, 12, 10), back: { arrive: at(1, 19, 46) }, via: [[59.18, 17.6], [59.13, 17.2], [59.06, 16.59], [58.996, 16.208]], over: [['sweden/stockholm', 0.3], ['sweden/sodermanland', 0.75], ['sweden/ostergotland', 1]] },
+    { port: 'Norrköping', place: 'ostergotland/norrkoping', at: [58.596, 16.14], arrive: at(1, 12, 10), back: { arrive: at(1, 19, 46) }, via: [[59.18, 17.6], [59.13, 17.2], [59.06, 16.59], [58.996, 16.208]], over: [['sweden/stockholm', 0.3], ['sweden/sodermanland', 0.75], ['sweden/ostergotland', 1]] },
     { port: 'Nässjö', place: 'jonkoping', at: [57.652, 14.694], arrive: at(1, 13, 32), back: { arrive: at(1, 18, 25) }, via: [[58.416, 15.625], [58.325, 15.13], [58.035, 14.975]], over: [['sweden/ostergotland', 0.85], ['sweden/jonkoping', 1]] },
     { port: 'Alvesta', place: 'kronoberg', at: [56.899, 14.556], arrive: at(1, 14, 10), back: { arrive: at(1, 17, 45) }, over: [['sweden/jonkoping', 0.6], ['sweden/kronoberg', 1]] },
     { port: 'Malmö', place: 'skane/malmo', at: [55.62, 13.06], arrive: at(1, 15, 41), back: { leave: at(1, 16, 18) }, via: [[56.55, 14.14], [56.158, 13.763], [55.83, 13.32]], over: [['sweden/kronoberg', 0.35], ['sweden/skane', 1]] },

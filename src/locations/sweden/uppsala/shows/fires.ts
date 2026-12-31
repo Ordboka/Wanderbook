@@ -2,7 +2,7 @@ import * as T from 'three'
 import { dice, hold, hop, part, pop, ramp } from '@/engine/ease'
 import { ink } from '@/engine/landscape'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, beat, chord, crowd, mould, onLand, pen } from '@/engine/stagecraft'
+import { V, away as hide, beat, chord, crowd, mould, onLand, pen } from '@/engine/stagecraft'
 import { doll, limb } from '../../shared'
 import { ground } from '../ground'
 import { figure } from '../models'
@@ -23,6 +23,7 @@ export default defineFinale({
     // They all run equally fast, so a short letter is done first. The bar of the last A is one heap, and it is taken.
     const bar = parts[6].strokes[1], HOME = sheet.put(bar.at(0.5).x, bar.at(0.5).y), far = (l: number) => (l === 6 ? parts[6].line.starts[1] : parts[l].line.long), LONG = Math.max(...parts.map((_, l) => far(l))), SPEED = LONG / (STOP - LIGHT), late = (l: number) => (l === 6 ? LONG - far(6) : 0.08 * l * (LONG - far(l))), run = (l: number, t: number) => Math.min(far(l), Math.max(0, (t - LIGHT) * SPEED - late(l))), when = (l: number, d: number) => LIGHT + (d + late(l)) / SPEED + 0.12
     quiet(stage, (x, z) => near(x, z) < 0.45)
+    hide(root, stage.target('spanner')) // the workshop in Enköping stands where the name burns
     const SEA = land.spot('oregrund'), burn: number[] = [], now = { value: 0 }, fires = bonfires(stage, (i) => clock > burn[i]); let clock = 0
     const start = fires.reduce((a, b) => (Math.hypot(b.x - SEA.x, b.z - SEA.z) < Math.hypot(a.x - SEA.x, a.z - SEA.z) ? b : a)), away = fires.map((f) => Math.hypot(f.x - start.x, f.z - start.z)), most = Math.max(...away); away.forEach((d, i) => burn.push(FIRST + (d ? 0.9 + 3.3 * (d / most) : 0)))
 

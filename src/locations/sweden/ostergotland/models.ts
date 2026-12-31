@@ -70,14 +70,6 @@ export function tram(kit: Kit, p: T.Object3D) {
   kit.box(g, '#4a4f57', 0.03, 0.12, 0.1, 0, 0.04, 0); kit.rod(g, '#4a4f57', [0.1, 0.195, 0], [0.16, 0.25, 0], 0.006); kit.rod(g, '#4a4f57', [0.16, 0.25, 0], [0.12, 0.3, 0], 0.006); kit.rod(g, '#4a4f57', [0.12, 0.3, -0.04], [0.12, 0.3, 0.04], 0.006)
   return g
 }
-/** Old mills around the falls, in brick and plaster. */
-export function mills(kit: Kit, p: T.Object3D, x: number, y: number, z: number) {
-  const g = kit.group(p, x, y, z)
-  for (const [u, v, w, h, d, c, t] of [[-0.62, 0, 0.42, 0.42, 0.24, '#e8bd55', 0], [-0.2, -0.06, 0.3, 0.52, 0.24, '#b5614a', 0], [0.18, 0, 0.36, 0.38, 0.26, '#eacb7a', 0], [0.6, -0.04, 0.34, 0.46, 0.22, '#e8bd55', 0.12]] as const) kit.block(g, c, w, h, d, u, v, { roof: ['#8f4f3c', '#5b5f66'][Math.round(h * 50) % 2], turn: t })
-  kit.disk(g, '#b5614a', 0.05, 0.95, -0.02, 0, -0.26, 0.035, 10)
-  // Arbetets museum: seven narrow sides, straight up out of the water.
-  kit.disk(g, '#f2dc9e', 0.17, 0.56, 1.0, -0.06, 0.02, 0.17, 7); kit.disk(g, '#8f4f3c', 0.18, 0.05, 1.0, 0.5, 0.02, 0.12, 7); for (let f = 0; f < 4; f++) for (let i = 0; i < 7; i++) { const a = (i + 0.5) * TAU / 7; const q = kit.box(g, kit.window, 0.05, 0.05, 0.012, 1.0 + Math.sin(a) * 0.153, 0.06 + f * 0.115, 0.02 + Math.cos(a) * 0.153); q.rotation.y = a }
-}
 /** Bare rock with a few pines, low in the water. */
 export function skerry(kit: Kit, p: T.Object3D, x: number, z: number, r: number, i: number) {
   const m = kit.ball(p, ['#a9a096', '#b7aca0', '#9a948c'][i % 3], r, x, -0.01, z, r * 0.34, r * (0.6 + 0.3 * dice(i, 4))); m.rotation.y = dice(i, 5) * 3

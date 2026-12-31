@@ -2,10 +2,10 @@ import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import { dots, spell } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, away, beat, chord, crowd, follow, mould } from '@/engine/stagecraft'
+import { V, beat, chord, crowd, follow, mould } from '@/engine/stagecraft'
 import { ground } from '../ground'
 import { cap, castle, cathedral, figure, raft } from '../models'
-import { NAME, people, quiet, stray } from '../stage'
+import { NAME, fyris, people, quiet, stray } from '../stage'
 
 export const title = 'The raft that did not break'
 const COLORS = [['#ffc62e', '#ffd968'], ['#ff8d4f', '#ffb27e'], ['#ffffff', '#eceff2'], ['#ecc48c', '#f7dcae'], ['#ee5f49', '#f58a72'], ['#a6e069', '#c8f095'], ['#ffa9bb', '#ffc7d2']]
@@ -20,10 +20,10 @@ export default defineFinale({
 
   // One home-made raft after the other goes over the weir in the middle of town and falls to pieces, and the pieces float down the Fyris and out into Mälaren, where they are letters. The last crew has built a castle, and it holds. They sail past the real castle at Skokloster, very proud. Then a duck sits down on it.
   show(stage) {
-    const { kit, root, sound, sparks } = stage, land = ground(), town = land.spot('rafts')
+    const { kit, root, sound, sparks } = stage, land = ground(), town = land.spot('uppsala')
     const DROPS = [1.5, 2.4, 3.2, 4, 4.7, 5.4, 9.4], TRIP = 4.4, HOME = 14.1, DUCK = 14.7, CRASH = 15.5, DONE = 16.5, END = 19.3
     quiet(stage, (x, z) => z > 12.4 || Math.hypot(x + 1, z - 7) < 2.2)
-    for (const o of stage.target('rafts').children) if (o.userData.live) away(root, o)
+    const rise = fyris(stage)
 
     // ---------- the real river through town, and on from there ----------
     const bed = new T.CatmullRomCurve3([V(0.19, 0, -1.36), V(0.12, 0, -0.85), V(0.1, 0, -0.3), V(0.26, 0, 0.2), V(0.44, 0, 0.7), V(0.56, 0, 1.26)]), WEIR = 0.47, high = (u: number) => 0.035 + 0.15 * (1 - ramp(u, WEIR - 0.035, WEIR + 0.035)) * ramp(u, 0, 0.12)
@@ -79,6 +79,7 @@ export default defineFinale({
       ],
       light: (t) => ({ night: 0, sky: ['#7fb2ea', '#e4f0f4'], sun: '#fff3d6', much: 0.85 * hold(t, 0, 0.8, END - 0.8, END) }),
       play(t) {
+        rise(t)
         fleet.forEach((r, l) => {
           const k = raftAt(l, t), end = broken(l), sea = l === 6 ? ramp(k, 0.9, 1) : 0; r.visible = k > 0.005 && t < end; r.scale.setScalar(lerp(0.95, 1.25, l === 6 ? ramp(k, 0.4, 0.6) : 0)); if (l === 6) p.copy(float(t)); else on(k, p)
           const a = on(k - 0.008, v), b = on(k + 0.008, w).sub(a), turn = Math.atan2(-b.z, b.x), creak = l === 6 ? boing(t, CRASH - 0.45, 38, 1) * 0.09 + 0.1 * ramp(t, DUCK, DUCK + 0.2) : 0
