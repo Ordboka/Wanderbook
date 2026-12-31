@@ -1,7 +1,6 @@
-import { defineTouches, orbit } from '@/engine/touches'
+import { defineTouches } from '@/engine/touches'
 import { scroll } from '@/ui/arrivals'
 import { TAU, dice } from '@/engine/ease'
-import { steamer } from '@/locations/sweden/stockholm/models'
 
 export default defineTouches({
   arrival: scroll('#eef3ea', '#c9ab78', (c, w, h) => {
@@ -11,5 +10,4 @@ export default defineTouches({
     c.translate(w * 0.82, h * 0.78); const u = Math.min(w, h) * 0.11; c.strokeStyle = '#8a3a5a'; c.beginPath(); c.arc(0, 0, u, 0, 7); c.stroke(); c.fillStyle = '#8a3a5a'; for (let i = 0; i < 8; i++) { c.rotate(Math.PI / 4); c.beginPath(); c.moveTo(0, -u * (i % 2 ? 1.25 : 0.7)); c.lineTo(u * 0.12, 0); c.lineTo(-u * 0.12, 0); c.fill() }
   }),
   found: 'steam',
-  build: (c) => { orbit(c, (g) => { steamer(c.kit, g, 3) }, { seconds: 110, y: -3.4, bob: 0.25, far: 1.16 }) },
 })

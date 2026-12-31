@@ -204,10 +204,9 @@ import { frost } from '@/ui/arrivals'
 export default defineTouches({
   arrival: frost(),            // how the map comes into view, see src/ui/arrivals.ts
   found: 'anvil',              // what the tune of a find is played on, see src/engine/instruments.ts
-  clouds: '#c2ccd3',           // the clouds below, or false for none
   dusk: { sky: ['#12399a', '#5b9be8'], seconds: 6 },
   under(c) { shuttle(c, gallery(c, { from: -50, to: 40 }), [cart(c, '#c98a4a')]) },
-  build(c) {},                 // what floats around the island (orbit, flock, sink, mist) and the lights of the evening (lamplighter)
+  build(c) {},                 // the lights of the evening (lamplighter). Nothing floats around the island
 })
 ```
 
@@ -216,7 +215,7 @@ export default defineTouches({
 - `under` is what is in the rock. Where there is something, the map can be tilted until you see it from below. Angles are degrees from the front of the opening view, and `deep` goes from 0 at the rim to 1 at the tip.
 - In `design.ts`, `blank` is what is in the frame of a secret that is not found yet: something of the place that is still empty, shut or unpainted, as lines in an SVG of 48 by 48.
 
-Look at them with `pitch=-8` (from below), `t=20` (what floats by), `dusk=0.5` and `night`.
+Look at them with `pitch=-8` (from below), `dusk=0.5` and `night`.
 
 ## The sticker
 

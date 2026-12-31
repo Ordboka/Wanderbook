@@ -1,7 +1,6 @@
-import { defineTouches, gallery, orbit } from '@/engine/touches'
+import { defineTouches, gallery } from '@/engine/touches'
 import { lights } from '@/engine/things'
 import { snowy } from '@/ui/arrivals'
-import { monster } from '@/locations/sweden/jamtland/models'
 
 export default defineTouches({
   arrival: snowy('#f4f8fb', '#bfd3e6'), found: 'steam',
@@ -14,5 +13,4 @@ export default defineTouches({
       c.every((t) => { const u = (t / (19 + 3 * i) + i * 0.27) % 1, back = u > 0.5; way.put(s, 0.05 + 0.9 * (back ? 2 - 2 * u : 2 * u), { out: 0.12 * Math.sin(t + i * 2) }); if (back) s.rotation.y += Math.PI; who.walk(t * 2.6 + i, 0.5); who.g.rotation.x = 0.22 })
     }
   },
-  build: (c) => { orbit(c, (g) => { const m = monster(c.kit, g); m.scale.setScalar(1.7); return (t) => { m.humps.forEach((h, i) => (h.position.y = 0.09 * Math.sin(t * 2 - i))); m.head.rotation.z = 0.15 * Math.sin(t) } }, { seconds: 95, y: -4.6, bob: 0.4 }) },
 })

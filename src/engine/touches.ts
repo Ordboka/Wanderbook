@@ -3,7 +3,7 @@
 // leaves out what it has no good idea for. Then it is as it is everywhere.
 import * as T from 'three'
 import type { Arrival } from '@/ui/arrivals'
-import { TAU, dice } from './ease'
+import { dice } from './ease'
 import type { Instrument } from './instruments'
 import type { Kit, P3, Paint } from './kit'
 import type { SceneDef } from '@/core/types'
@@ -31,13 +31,11 @@ export interface Touches {
   arrival?: Arrival
   /** What the tune of a find is played on. Counts for the places inside too, unless this is a country. */
   found?: Instrument
-  /** The colour of the clouds below, or false for none. */
-  clouds?: string | false
   /** Another sky between day and night, zenith and horizon, and how long it takes. */
   dusk?: { sky: [string, string]; seconds?: number }
   /** What is in the rock under the island. Where there is something, the map can be tilted until you see it from below. */
   under?(corner: Corner): void
-  /** Around the island and below it, and the lights of the evening. Built after the scene, so everything stands. */
+  /** The lights of the evening. Built after the scene, so everything stands. */
   build?(corner: Corner): void
 }
 export const defineTouches = (touches: Touches) => touches
@@ -156,50 +154,6 @@ export function strewn(c: Corner, n: number, make: (g: T.Group, i: number) => vo
 export function lantern(c: Corner, p: T.Object3D, x = 0, y = 0, z = 0, { color = '#ffb85c', size = 0.9, strength = 0.7 } = {}) {
   c.kit.ball(p, c.kit.lit('#fff1cf'), 0.035, x, y, z)
   return c.kit.halo(p, color, size, x, y, z, { strength, always: true })
-}
-
-// ---------- in the air
-
-/** Goes around the island, far out and below, forever. `make` builds it facing +x. A round takes `seconds`; `at` is where on the round it starts. */
-export function orbit(c: Corner, make: (g: T.Group) => void | ((t: number) => void), { seconds = 90, far = 1.12, y = -3, at = -0.12, bob = 0.25, back = false } = {}) {
-  const g = c.kit.live(c.root), move = make(g), r = c.reach * far, way = back ? -1 : 1
-  g.scale.multiplyScalar(Math.max(1, c.big * 0.6))
-  c.every((t) => {
-    const a = (c.front * Math.PI) / 180 + (at + way * (t / seconds)) * TAU
-    g.position.set(Math.sin(a) * r, y + bob * Math.sin(t * 0.7 + at * 9), Math.cos(a) * r)
-    g.rotation.y = a + (back ? Math.PI : 0) // the front of the island goes by from left to right
-    move?.(t)
-  })
-  return g
-}
-/** Sinks from the clouds past the rim, and begins again. `sway` is how far it swings. */
-export function sink(c: Corner, n: number, make: (g: T.Group, i: number) => void | ((t: number) => void), { seconds = 40, far = 1.12, from = 5, to = -11, sway = 0.4, spin = 0.2, seed = 1, wide = 150 } = {}) {
-  for (let i = 0; i < n; i++) {
-    const g = c.kit.live(c.root), move = make(g, i), a = ((c.front + (((i + 0.5) / n) * 2 - 1) * wide) * Math.PI) / 180, r = c.reach * (far + 0.16 * dice(i, seed))
-    const size = Math.max(1, c.big * 0.6)
-    c.every((t) => {
-      const k = (t / seconds + dice(i, seed + 2)) % 1
-      g.visible = k < 0.99
-      g.position.set(Math.sin(a) * r + Math.sin(t * 0.9 + i) * sway, from + (to - from) * k, Math.cos(a) * r + Math.cos(t * 0.7 + i * 2) * sway)
-      g.scale.setScalar(size * Math.max(0.001, Math.min(1, k * 12, (0.99 - k) * 12)))
-      g.rotation.y = t * spin * 5 + i
-      move?.(t)
-    })
-  }
-}
-/** Petals or leaves, that turn over as they fall. */
-export function flutter(c: Corner, n: number, colours: string[], { r = 0.2, long = 0.7, ...way }: Parameters<typeof sink>[3] & { r?: number; long?: number } = {}) {
-  sink(c, n, (g, i) => { const o = c.kit.live(g); c.kit.ball(o, colours[i % colours.length], r, 0, 0, 0, r * 0.14, r * long); return (t) => o.rotation.set(1.1 * Math.sin(t * 1.3 + i), 0, 0.9 * Math.cos(t * 1.1 + i * 2)) }, { seconds: 36, sway: 0.8, spin: 0.08, ...way })
-}
-/** Mist that lies around the rim and hardly moves. */
-export function mist(c: Corner, { n = 22, color = '#f4f8fa', night = '#5a6a94', y = -0.5, size = 12, strength = 0.6, far = 1.02 } = {}) {
-  const day = new T.Color(color), dark = new T.Color(night)
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU, s = c.kit.live(c.root), m = c.kit.halo(s, color, size * (0.8 + 0.5 * dice(i, 3)), 0, 0, 0, { strength, always: true })
-    m.material.blending = T.NormalBlending
-    m.scale.y *= 0.24
-    c.every((t) => { const b = a + t * 0.01; s.position.set(Math.cos(b) * c.reach * far, y - 0.5 * dice(i, 5) + 0.2 * Math.sin(t * 0.3 + i), Math.sin(b) * c.reach * far); m.material.color.lerpColors(day, dark, c.night()); m.material.opacity = strength * (1 - 0.45 * c.night()) })
-  }
 }
 
 // ---------- in the evening

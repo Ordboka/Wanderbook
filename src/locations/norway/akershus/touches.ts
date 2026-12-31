@@ -1,7 +1,6 @@
-import { defineTouches, orbit } from '@/engine/touches'
+import { defineTouches } from '@/engine/touches'
 import { scroll } from '@/ui/arrivals'
 import { dice } from '@/engine/ease'
-import { plane } from '@/locations/norway/akershus/models'
 
 export default defineTouches({
   arrival: scroll('#f3ead2', '#c9ab78', (c, w, h) => {
@@ -11,5 +10,4 @@ export default defineTouches({
     for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const x = w / 2 + s * u * (6.8 + (i % 2) * 1.2), y = u * (2.4 + i * 1.15); c.fillStyle = '#a8231f'; c.beginPath(); c.arc(x, y, u * 0.42, 0, 7); c.fill(); c.fillStyle = '#7f1512'; c.beginPath(); c.arc(x, y, u * 0.24, 0, 7); c.fill() }
   }),
   found: 'wood',
-  build: (c) => { orbit(c, (g) => { const p = plane(c.kit, g); p.scale.setScalar(2.4) }, { seconds: 44, y: -2.6, bob: 0.4, far: 1.18 }) },
 })

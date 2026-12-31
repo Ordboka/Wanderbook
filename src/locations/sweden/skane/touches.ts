@@ -1,7 +1,5 @@
 import { defineTouches } from '@/engine/touches'
-import { flock } from '@/engine/things'
 import { field } from '@/ui/arrivals'
-import { stork } from '@/locations/sweden/skane/models'
 
 export default defineTouches({
   arrival: field('#d9b02c', '#f7dc4a', '#fbe667'), found: 'church',
@@ -13,5 +11,4 @@ export default defineTouches({
     kit.rod(m, '#7d6a52', [-0.28, 0, 0.24], [0.05, -0.16, 0.34], 0.07); kit.ball(m, skin, 0.075, 0.08, -0.17, 0.35)
     c.every((t) => { m.scale.y = 1 + 0.035 * Math.sin(t * 0.9) })
   },
-  build: (c) => flock(c, 5, (g) => { const s = stork(c.kit, g, 1.5); return (t) => s.spread(1, t * 4) }, { seconds: 66, y: -2.6, wide: 1.2, bob: 0.7 }),
 })

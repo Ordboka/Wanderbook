@@ -1,8 +1,7 @@
 import type { P3 } from '@/engine/kit'
-import { defineTouches, lantern, orbit } from '@/engine/touches'
+import { defineTouches, lantern } from '@/engine/touches'
 import { tide } from '@/ui/arrivals'
 import { dice } from '@/engine/ease'
-import { whale } from '@/locations/norway/vestfold/parts'
 
 export default defineTouches({
   arrival: tide('#3f87a6', '#ffffff', '#c9a08a'), found: 'horn',
@@ -14,5 +13,4 @@ export default defineTouches({
     kit.cut(g, '#8a6038', [[-0.24, -0.02], [0.24, -0.02], [0, 0.4]], 0.1, 0, 0, 0.17); for (let i = 0; i < 9; i++) kit.ball(g, ['#d9b23a', '#5fae93', '#c9553f'][i % 3], 0.045, -0.75 + i * 0.19, 0.06 + 0.06 * dice(i), 0.2)
     lantern(c, g, 0, 0.5, 0.22, { size: 2, strength: 0.4 })
   },
-  build: (c) => { orbit(c, (g) => { const w = whale(c.kit, g, '#3a5266', 2.8); return (t) => { w.tail.rotation.z = 0.4 * Math.sin(t) } }, { seconds: 95, y: -4.2, bob: 0.6, far: 1.16 }) },
 })

@@ -57,7 +57,6 @@ export class Stage {
   private back: T.ShaderMaterial
   private stars: T.Points<T.BufferGeometry, T.PointsMaterial>
   private clouds = new T.Group()
-  private puff = new T.MeshStandardMaterial({ roughness: 1 })
   private sky = { day: DAY.sky, night: NIGHT.sky }
   private last = 0
   /** Pixels on the left behind a panel. `margin` is where it is heading, `shift` is where it is. */
@@ -128,7 +127,7 @@ export class Stage {
     for (let i = 0; i < 900; i++) { const y = dice(i, 1) * 2 - 1, a = dice(i, 2) * TAU, r = Math.sqrt(1 - y * y); dots.push(Math.cos(a) * r * 120, y * 120, Math.sin(a) * r * 120) }
     this.stars = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(dots, 3)), new T.PointsMaterial({ color: '#fff3d4', size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false }))
     this.scene.add(this.stars, this.clouds)
-    const puff = new T.IcosahedronGeometry(1, 2), white = this.puff
+    const puff = new T.IcosahedronGeometry(1, 2), white = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1 })
     for (let i = 0; i < 11; i++) {
       const g = new T.Group(), a = (i / 11) * TAU, r = 19 + 9 * dice(i, 5)
       g.position.set(Math.cos(a) * r, -7 - 7 * dice(i, 6), Math.sin(a) * r)
@@ -148,8 +147,7 @@ export class Stage {
     this.unwait()
     this.pace.again(true)
     this.stale = true
-    this.clouds.visible = !globe && world.touches.clouds !== false // they float below an island. Here there is no below.
-    this.puff.color.set(world.touches.clouds || '#ffffff')
+    this.clouds.visible = !globe // they float below an island. Here there is no below.
     this.north = north
     this.endParty()
     if (this.world) { this.scene.remove(this.world.root); this.world.dispose() }
