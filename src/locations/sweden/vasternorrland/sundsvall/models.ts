@@ -39,7 +39,7 @@ export function rival(kit: Kit, p: P, wall: string, side: -1 | 1, dome: boolean)
 export function knaust(kit: Kit, p: P) {
   const g = kit.group(p), W = 1.3, D = 0.52, H = 0.92, wall = '#dcd8cd', marble = '#f2ede2', red = '#a8283a', FLOOR = 0.03, UP = 0.42
   // The street side, towards the north, is what guests see first: its name in gold over the door.
-  kit.box(g, wall, W, H, 0.04, 0, 0, -D / 2 + 0.02); kit.box(g, '#8d857a', W + 0.02, 0.12, 0.045, 0, 0, -D / 2 + 0.018); for (const s of [-1, 1]) kit.box(g, wall, 0.04, H, D, s * (W / 2 - 0.02), 0, 0)
+  kit.box(g, wall, W, H, 0.04, 0, 0, -D / 2 + 0.02); kit.box(g, '#8d857a', W + 0.02, 0.12, 0.043, 0, 0, -D / 2 + 0.018); for (const s of [-1, 1]) kit.box(g, wall, 0.04, H, D, s * (W / 2 - 0.02), 0, 0)
   { const q = kit.group(g); q.rotation.y = Math.PI; rows(kit, q, W * 0.95, D / 2, [0.15, 0.36, 0.56, 0.76], 9, [0.055, 0.11], TRIM); kit.box(q, '#5b3a2c', 0.14, 0.2, 0.02, 0, 0, D / 2 + 0.005); kit.box(q, '#8d857a', 0.4, 0.02, 0.09, 0, 0.27, D / 2 + 0.04); kit.sign(q, 'KNAUST', 0.07, 0, 0.32, D / 2 + 0.022, { bg: '#dcd8cd', ink: '#a87a1e' }) }
   for (const s of [-1, 1]) { const q = kit.group(g); q.rotation.y = (s * Math.PI) / 2; rows(kit, q, D * 0.85, W / 2, [0.15, 0.36, 0.56, 0.76], 3, [0.055, 0.11], TRIM) }
   const top = kit.group(g, 0, H, 0); kit.box(top, TRIM, W + 0.05, 0.025, D + 0.05); roof(kit, top, SLATE, W + 0.03, D + 0.03, 0.17, 0.025, 0.8); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const x = -0.44 + i * 0.22; kit.box(top, TRIM, 0.075, 0.09, 0.06, x, 0.04, s * (D / 2 - 0.05)); kit.box(top, kit.window, 0.04, 0.055, 0.066, x, 0.055, s * (D / 2 - 0.05)) } for (const s of [-1, 1]) { kit.disk(top, wall, 0.085, 0.12, s * (W / 2 - 0.05), 0, -D / 2 + 0.05, 0.085, 10); kit.lathe(top, COPPER, [[0.095, 0], [0.1, 0.04], [0.06, 0.1], [0.02, 0.13], [0, 0.2]], s * (W / 2 - 0.05), 0.12, -D / 2 + 0.05, 10) }
@@ -95,7 +95,7 @@ export function grouse(kit: Kit, p: P) {
 export function cabin(kit: Kit, p: P, x: number, z: number, y: number, turn = 0, w = 0.42, d = 0.3, h = 0.16, wall = LOG) {
   const g = kit.group(p, x, y, z); g.rotation.y = turn; const n = kit.group(g); n.rotation.y = Math.PI / 2; const a = d / 2, up = d * 0.36; kit.box(g, '#8d857a', w + 0.02, 0.02, d + 0.02); kit.cut(n, wall, [[-a, 0.01], [a, 0.01], [a, h], [0, h + up], [-a, h]], w)
   for (let i = 1; i < 5; i++) for (const s of [-1, 1]) { kit.box(g, '#5d3d28', w + 0.05, 0.006, 0.01, 0, (i * h) / 5, s * (a + 0.001)); kit.box(g, '#5d3d28', 0.01, 0.006, d + 0.05, (s * w) / 2, (i * h) / 5, 0) } const slope = Math.atan2(up, a), len = Math.hypot(up, a) + 0.05; for (const s of [-1, 1]) { const r = kit.box(g, '#7f9a4c', w + 0.08, 0.026, len, 0, h + up / 2 - 0.008, (s * a) / 2 + s * 0.012); r.rotation.x = s * slope }
-  kit.box(g, '#8a857c', 0.055, 0.12, 0.055, w * 0.2, h + up * 0.6, 0); kit.box(g, '#4a3324', 0.07, 0.11, 0.012, -w * 0.18, 0.01, a + 0.002); kit.box(g, '#f4eee0', 0.075, 0.06, 0.008, w * 0.16, 0.06, a + 0.002); kit.box(g, kit.window, 0.055, 0.042, 0.014, w * 0.16, 0.069, a + 0.002); return g
+  kit.box(g, '#8a857c', 0.055, 0.12, 0.055, w * 0.2, h + up * 0.6, 0); kit.box(g, '#4a3324', 0.07, 0.11, 0.012, -w * 0.18, 0.01, a + 0.002); kit.box(g, '#f4eee0', 0.075, 0.06, 0.011, w * 0.16, 0.06, a + 0.002); kit.box(g, kit.window, 0.055, 0.042, 0.014, w * 0.16, 0.069, a + 0.002); return g
 }
 /** The view tower on Norra berget: a white shaft with a room at the top. */
 export function lookout(kit: Kit, p: P) {

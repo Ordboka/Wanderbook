@@ -28,7 +28,7 @@ export default defineScene(place, {
       const x = 19 * dice(i, 41), z = lerp(-9, 19, dice(i, 42)), r = 0.2 + 0.24 * dice(i, 43); if (!land.inside(x, z) || land.height(x, z) > -0.02) continue
       const close = [0.5, 1.0, 1.6].findIndex((q) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => land.height(x + q * Math.cos(k * 0.785), z + q * Math.sin(k * 0.785)) > 0)); if (close < 0 ? dice(i, 44) > 0.12 : close === 2 && dice(i, 44) > 0.6) continue
       n++; if (close === 0) { const m = kit.mesh(root, new T.CircleGeometry(r * 1.35, 7).rotateX(-Math.PI / 2), '#e8f0fd'); m.position.set(x, 0.022, z); m.rotation.y = i } // flat, as edges would draw lines in whole ice
-      else kit.disk(root, ['#f6f0fb', '#dfeafb', '#fbeef2'][i % 3], r, 0.03, x, 0.0005 * (i % 9), z, r * 0.95, 6 + (i % 3)).rotation.y = i
+      else kit.disk(root, ['#f6f0fb', '#dfeafb', '#fbeef2'][i % 3], r, 0.03, x, 0.0015 * (i % 3), z, r * 0.95, 6 + (i % 3)).rotation.y = i
     }
     for (const [lat, lon, r] of [[63.5, 20.46, 0.42], [63.52, 20.42, 0.3], [63.622, 20.315, 0.32]]) { const [x, z] = land.at(lat, lon); kit.disk(root, '#f6f0fb', r, 0.05, x, 0.01, z, r * 0.95, 7).rotation.y = lat * 90 } // the river goes in under the ice
 

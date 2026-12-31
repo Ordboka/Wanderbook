@@ -51,7 +51,7 @@ function mural(kit: Kit, p: P, w: number, h: number, seed: number) {
 export function chapel(kit: Kit, p: P) {
   const W = 0.5, D = 0.74, H = 0.23, wood = '#7f3227', dark = '#5f261f', g = kit.group(p)
   kit.box(g, GREY, W + 0.02, 0.05, D + 0.02, 0, -0.045, 0); kit.box(g, '#a88460', W - 0.02, 0.012, D - 0.02)
-  for (const s of [-1, 1]) { kit.box(g, wood, 0.024, H, D, (s * W) / 2, 0, 0); for (let i = 0; i < 9; i++) kit.box(g, dark, 0.027, H, 0.008, (s * W) / 2, 0, (i / 8 - 0.5) * (D - 0.04)); const m = kit.group(g, s * (W / 2 - 0.017), 0.012, 0); m.rotation.y = -s * Math.PI / 2; mural(kit, m, D - 0.05, H - 0.02, s > 0 ? 0 : 2); for (const z of [-0.17, 0.12]) { kit.box(g, WHITE, 0.034, 0.085, 0.085, (s * W) / 2, 0.09, z); kit.box(g, kit.window, 0.04, 0.066, 0.066, (s * W) / 2, 0.1, z) } }
+  for (const s of [-1, 1]) { kit.box(g, wood, 0.024, H, D, (s * W) / 2, 0, 0); for (let i = 0; i < 9; i++) kit.box(g, dark, 0.027, H, 0.008, (s * W) / 2, 0, (i / 8 - 0.5) * (D - 0.04)); const m = kit.group(g, s * (W / 2 - 0.017), 0.012, 0); m.rotation.y = -s * Math.PI / 2; mural(kit, m, D - 0.05, H - 0.02, s > 0 ? 0 : 2); for (const z of [-0.17, 0.12]) { kit.box(g, WHITE, 0.034, 0.085, 0.085, (s * W) / 2, 0.09, z); kit.box(g, kit.window, 0.043, 0.066, 0.066, (s * W) / 2, 0.1, z) } }
   const gable: [number, number][] = [[-W / 2, 0], [W / 2, 0], [W / 2, H], [0, H + 0.2], [-W / 2, H]]
   for (const s of [-1, 1]) { kit.cut(g, wood, gable, 0.024, 0, 0, (s * D) / 2); const m = kit.group(g, 0, 0.012, s * (D / 2 - 0.017)); m.rotation.y = s > 0 ? Math.PI : 0; mural(kit, m, W - 0.05, H - 0.02, s > 0 ? 1 : 3) }
   // Benches, the pulpit, and the ship that hangs in every church where people live off the sea.
