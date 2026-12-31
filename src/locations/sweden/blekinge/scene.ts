@@ -2,7 +2,6 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice } from '@/engine/ease'
 import { dress, shuttle, type Coord, type Line } from '../land'
-import { manners } from '../manners'
 import { home } from '../shared'
 import { bus, train } from '../vehicles'
 import { BRIDGE, ISLE, ROCK, anemones, farmed, ground, leafy, may } from './ground'
@@ -80,14 +79,11 @@ export default defineScene(place, {
     const buses = [0, 1].map(() => { const g = kit.live(root); bus(kit, g, 'blekinge', { len: 0.4, h: 0.13, w: 0.12 }); return g }), coast = train(kit, root, 'oresund', 3), north = train(kit, root, 'krosa', 2)
     const isles = ferry(kit, root, 0.5), big = liner(kit, root, 1.15), grey = corvette(kit, root, 0.62), yachts = SAIL.map((_, i) => yacht(kit, root, 0.27, ['#ffffff', '#ffffff', '#e8523a', '#fff4dc'][i % 4])), gulls = Array.from({ length: 7 }, () => kit.gull(root, 0, 0, 0, 0.48)), clouds = [[-10, 6.6, -12, 1.1], [7, 7, -16, 1.2], [16, 6.4, -4, 0.8]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff6f0'))
     const ply = (o: T.Object3D, l: { c: T.CatmullRomCurve3 }, t: number, speed: number, wait = 1.08) => { const k = (t * speed) % 2, back = k > 1, f = Math.min(1, (back ? 2 - k : k) * wait), p = l.c.getPointAt(f), d = l.c.getTangentAt(f), turn = Math.atan2(-d.z, d.x); o.position.set(p.x, 0.006 * Math.sin(t * 2), p.z); o.rotation.y = turn + (k > 1 - 0.06 && k < 1 ? Math.PI * ((k - 0.94) / 0.06) : back ? Math.PI : 0) * (k > 1.94 ? (2 - k) / 0.06 : 1) }
-    // The two lines meet in Karlskrona, and roads cross the rails here and there. Whoever comes second waits.
-    const rail = (on: T.Object3D[], place: (t: number) => void, first: boolean) => ({ on, place, size: [0.26, 0.07] as [number, number], first })
-    every(manners([
-      rail(coast, (t) => shuttle(coast, lines.kustbana, t + 5, 0.65, [0.8, lines.kustbana.way.long - 1.2]), true), rail(north, (t) => shuttle(north, lines.emmaboda, t + 9, 0.6, [1.2, lines.emmaboda.way.long - 0.8]), false),
-      ...[lines.e22, lines.r15].map((l, i) => ({ on: buses[i], size: [0.22, 0.064] as [number, number], place: (t: number) => drive(buses[i], l, t + [40, 6][i], [0.4, 0.36][i], 1.6, 0.6) })),
-      ...[lines.e22, lines.r27, lines.r29, lines.r28].flatMap((l, i) => [0, 1].map((k) => ({ on: cars[i * 2 + k], size: [0.12, 0.036] as [number, number], place: (t: number) => drive(cars[i * 2 + k], l, t + (k ? i * 7 + l.way.long : i * 9), k ? 0.45 : 0.5, 1 + 0.4 * k, 0.5 + 0.4 * k) }))),
-    ]))
+    // The two lines meet in Karlskrona, so the one from the north stops a little before the other.
     every((t) => {
+      shuttle(coast, lines.kustbana, t + 5, 0.65, [0.8, lines.kustbana.way.long - 1.2]); shuttle(north, lines.emmaboda, t + 9, 0.6, [1.2, lines.emmaboda.way.long - 0.8])
+      ;[lines.e22, lines.r15].forEach((l, i) => drive(buses[i], l, t + [40, 6][i], [0.4, 0.36][i], 1.6, 0.6))
+      ;[lines.e22, lines.r27, lines.r29, lines.r28].forEach((l, i) => [0, 1].forEach((k) => drive(cars[i * 2 + k], l, t + (k ? i * 7 + l.way.long : i * 9), k ? 0.45 : 0.5, 1 + 0.4 * k, 0.5 + 0.4 * k)))
       ply(isles, skerries, t + 8, 0.05); ply(big, poland, t + 14, 0.03); ply(grey, patrol, t, 0.045)
       yachts.forEach((b, i) => { const [lat, lon, r] = SAIL[i], c = land.locate(lat, lon), a = t * 0.08 + i * 2; b.position.set(c.x + Math.cos(a) * r, 0.005 * Math.sin(t * 2 + i), c.z + Math.sin(a) * r * 0.8); b.rotation.set(0.1, -a - Math.PI / 2, 0, 'YXZ') })
       gulls.forEach((b, i) => { const c = land.locate([56.01, 56.06, 56.24][i % 3], [14.95, 15.2, 15.95][i % 3]), a = t * 0.33 + i * 1.3; b.position.set(c.x + Math.cos(a) * 0.9, 1.1 + 0.2 * Math.sin(t * 0.6 + i), c.z + Math.sin(a) * 0.8); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) })
