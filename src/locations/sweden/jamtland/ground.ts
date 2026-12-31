@@ -12,7 +12,7 @@ const ARE: Coord = [63.45, 13.1], [EW, NS] = [5.24, 11.61], lakes = water.lakes.
 const plan = {
   relief, border, water: { ...water, lakes }, perKm: 0.105, rise: 1.85, rim: 21.5, squeeze: 0.76, center: [63.37, 14.4],
   spots: {
-    are: [63.412, 13.08, 1.05], deadfall: [...FALL, 1.3], pavilion: [62.965, 16.55, 0.85], runner: [62.83, 15.95, 1.15], berries: [62.33, 14.62, 0.95], town: [63.219, 14.715, 0.62], sveg: [62.06, 14.42, 0.42],
+    are: [63.412, 13.08, 1.05], deadfall: [...FALL, 1.3], pavilion: [62.965, 16.55, 0.85], runner: [62.83, 15.95, 1.15], berries: [62.33, 14.62, 0.95], ostersund: [63.19, 14.68, 0.8], sveg: [62.06, 14.42, 0.42],
   },
   routes: [
     { name: 'upper', kind: 'river', via: [12, 10, 9], wide: 0.15 },

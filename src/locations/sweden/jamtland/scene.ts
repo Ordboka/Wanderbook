@@ -5,7 +5,7 @@ import { flag, home } from '../shared'
 import { train } from '../vehicles'
 import { ISLE, autumn, ground } from './ground'
 import place from './location'
-import { birch, moose, runeStone, townHall, woodenBear } from './models'
+import { birch, moose, woodenBear } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
 
@@ -20,10 +20,7 @@ export default defineScene(place, {
     const lines = dress(kit, root, land, { tint: autumn, lake: ['#1f5f8f', '#8fc4d6'], abroad: [['NORGE', 63.95, 12.35, 0.95, 62]] })
     locate(land.locate); beyond(land)
 
-    // ---------- Östersund, the only town, and the big bear of Sveg ----------
-    const town = land.spot('town'), hall = kit.group(root, town.x, town.y - 0.01, town.z - 0.08); hall.scale.setScalar(0.95); townHall(kit, hall)
-    for (const [x, z, t, w, i] of [[0.03, 0.33, 0.05, '#e3bd84', 0], [0.34, 0.35, 0, '#d9a77a', 1], [0.6, 0.12, -0.2, '#eadcb8', 0], [0.6, -0.2, -0.1, '#c98a6c', 1]] as const) home(kit, root, 'town', town.x + x, town.z + z, { w: 0.24, d: 0.24, h: 0.24, y: town.y - 0.01, turn: t, wall: w, floors: 2, i })
-    runeStone(kit, root, town.x - 0.34, town.y - 0.01, town.z + 0.1, 0.3)
+    // ---------- the big bear of Sveg ----------
     const sveg = land.spot('sveg'), big = kit.group(root, sveg.x, sveg.y - 0.01, sveg.z); big.rotation.y = -0.75; big.scale.setScalar(1.05); woodenBear(kit, big)
 
     // ---------- villages, forest and fields ----------

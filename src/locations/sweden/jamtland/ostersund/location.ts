@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Östersund',
   kind: 'area',
   tagline: 'A town and an island with a frozen lake between them. In March that makes it one big playground.',
-  coords: [63.178, 14.636],
+  coords: [63.18, 14.7],
   sights: {
     church: {
       name: 'Frösö church',
