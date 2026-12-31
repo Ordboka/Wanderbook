@@ -2,7 +2,7 @@ import './ui/fonts.css'
 import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
-import { Progress, cookieStore, parties } from '@/core/progress'
+import { Progress, cookieStore, onKept, parties } from '@/core/progress'
 import { around, lookup, moved, overview, places, world as top, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
 import { Stage } from '@/engine/stage'
@@ -56,7 +56,9 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
     void sing(place, id)
     return true
   },
-  read: (id) => progress.has(here!.path, id),
+  // Whoever asked for less movement never gets the show unasked, so there it is enough to be complete.
+  won: () => parties.had(here!.path) || (complete(progress, here!) && matchMedia('(prefers-reduced-motion: reduce)').matches),
+  read: (id) => !!here!.info.rewards?.[id] || progress.has(here!.path, id),
 })
 const logbook = new Logbook(progress, go, (place) => party(place), account)
 hud = new Hud(document.querySelector('#hud')!, progress, {
@@ -72,6 +74,7 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   aside: (pixels) => stage.aside(pixels),
 })
 progress.onChange(() => { hud!.refresh(); stage.scores() })
+onKept(() => stage.scores())
 
 /** The show for a complete place. It is played on its own map, so go there first if need be. */
 let invited: Place | null = null
@@ -88,7 +91,7 @@ async function party(place: Place, other?: Finale) {
   stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook.award(place, after); else after() })
 }
 function seen(id: string) {
-  const place = here!, news = progress.add(place.path, id)
+  const place = here!, news = !place.info.rewards?.[id] && progress.add(place.path, id)
   sound.note(76, { voice: 'glass', vol: 0.06 })
   hud!.sight(place, id)
   if (news) hud!.progressed(place, 'sights')

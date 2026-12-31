@@ -4,7 +4,7 @@ import { dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import { lyrics } from '@/engine/lyrics'
 import { SUNRISE, defineFinale, type Cue } from '@/engine/party'
 import { V, beat, crowd, mould } from '@/engine/stagecraft'
-import { COAST, TAU, isTall, land, sea, views } from '../stage'
+import { COAST, TAU, isTall, land, score, sea, views } from '../stage'
 import { anthem, aurora, bars, empty, homes, many, poles, seasons, somebody, village } from '../story'
 
 export default defineFinale({
@@ -39,7 +39,8 @@ export default defineFinale({
       cues: [
         ...beat(0, 1.15, 5, (i) => sound.hiss({ from: 260 + 60 * (i % 2), to: 700, dur: 1.1, vol: 0.06 })), ...anthem(stage, GO, BPM, [1, 20], (b) => (b < 3 ? 0.5 : b < 5 ? 0.72 : b < 9 ? 0.9 : b < 11 ? 0.75 : b < 13 ? 0.45 : b < 15 ? 0.6 : b < 17 ? 0.72 : 1)),
         [RISE, () => { sound.hiss({ from: 160, to: 420, dur: 4, vol: 0.15 }); sound.glide(38, 62, { dur: 4.5, vol: 0.1 }) }], ...beat(STORM, 0.7, 7, (i) => { sound.hiss({ from: 500 + 200 * (i % 3), to: 1500, dur: 0.8, vol: 0.07 }) }), ...beat(HOMES, 0.17, 22, (i) => sound.note(76 + [0, 4, 7, 12][i % 4], { voice: 'glass', dur: 0.25, vol: 0.022 })),
-        ...beat(DREAM, 0.23, 24, (i) => sound.note([92, 88, 95, 100, 97][i % 5], { voice: 'glass', dur: 0.6, vol: 0.02 })), [FLAGS, () => { sound.hiss({ from: 700, to: 2600, dur: 0.7, vol: 0.12 }); for (let i = 0; i < 5; i++) sparks.burst(V(spots[i * 150].p.x, 0.6, spots[i * 150].p.z), { n: 14, colors: ['#ba0c2f', '#ffffff', '#00205b'], up: 1.6, speed: 0.8, size: 0.05 }) }],
+        // The stars fall almost without a sound: a few notes of the tune itself, far up. More than that drowned the song.
+        ...score(stage, DREAM, BPM, 4, [{ voice: 'glass', vol: 0.011, up: 12, bars: ['76:2 75 76', '78:2 r:2'] }]), [FLAGS, () => { sound.hiss({ from: 700, to: 2600, dur: 0.7, vol: 0.12 }); for (let i = 0; i < 5; i++) sparks.burst(V(spots[i * 150].p.x, 0.6, spots[i * 150].p.z), { n: 14, colors: ['#ba0c2f', '#ffffff', '#00205b'], up: 1.6, speed: 0.8, size: 0.05 }) }],
       ] as Cue[],
       shots: views(tall, [
         { at: 0, yaw: YAW + 12, pitch: 9, near: 0.4, high: 0.46, target: sea(-9, 2.4, 1.4) }, { at: at(1), ...look.rise }, { at: at(3) - 0.6, ...look.rise, yaw: YAW }, { at: at(3) + 0.7, ...look.frem }, { at: at(5) - 0.7, ...look.frem, yaw: YAW - 8 }, { at: at(5) + 0.7, ...look.storm }, { at: at(7) - 0.8, ...look.storm, yaw: YAW + 1 }, { at: at(7) + 0.5, ...look.homes }, { at: at(9) - 0.9, ...look.homes, yaw: YAW - 8 }, { at: at(9) + 0.8, ...look.love }, { at: at(11) - 1, ...look.love, yaw: YAW + 7 },

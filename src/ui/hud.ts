@@ -185,7 +185,7 @@ export class Hud {
     this.open(place, 'secret', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s))
   }
   sight(place: Place, id: string) {
-    const s = place.info.sights![id]
+    const s = place.info.sights?.[id] ?? place.info.rewards![id]
     this.open(place, 'sight', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s),
       !!place.songs[id] && h('div.choices', {}, h('button.more', { onclick: () => { this.close(); this.act.sing(place, id) } }, 'Play the song')))
   }

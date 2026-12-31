@@ -15,6 +15,11 @@ test('labels go around panels', () => {
   expect(arrange([door(340, 400)], [list], 1000)).toEqual([1])
   expect(arrange([door(150, 400)], [list], 1000)).toEqual([DOT])
 })
+test('no name goes in front of what has to stay in sight', () => {
+  const side = arrange([{ ...door(300, 200), side: 1 }], [], 1000, [[315, 120, 420, 240]])[0]
+  expect([0, 2, 3, DOT]).toContain(side)
+  expect(side).not.toBe(DOT)
+})
 test('crowds settle: nothing jumps about while the map stands still', () => {
   for (let seed = 1; seed <= 200; seed++) {
     let n = seed * 7919

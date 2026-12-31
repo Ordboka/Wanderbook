@@ -1,7 +1,7 @@
 // Builds one place: the diorama, its secrets and its doors to the places inside it.
 // Knows nothing about the screen, so the tests can build every place without a browser.
 import * as T from 'three'
-import type { LocationInfo, SceneDef, SightInfo } from '@/core/types'
+import type { LocationInfo, Reward, SceneDef, SightInfo } from '@/core/types'
 import { bake } from './bake'
 import { readBeyond, type Ground, type NextDoor } from './beyond'
 import { makeKit, type Kit } from './kit'
@@ -49,7 +49,7 @@ export const wholeTurns = (turn: number) => Math.trunc((turn + Math.sign(turn) *
 export interface Running { id: string; show: Show; target: T.Object3D; t: number; cue: number; quiet?: boolean }
 export interface Door { path: string; info: LocationInfo; group: T.Group; top: number }
 
-export interface Sight { id: string; info: SightInfo; at: T.Vector3; size: [w: number, d: number]; on?: T.Object3D }
+export interface Sight { id: string; info: SightInfo | Reward; at: T.Vector3; size: [w: number, d: number]; on?: T.Object3D }
 
 /** Builds the model of a place that stands on its parent's map. Keep it within about 1 unit. */
 export type Landmark = (kit: Kit, group: T.Group) => void
@@ -65,6 +65,8 @@ export interface World3D<K extends string = string> {
   sparks: Sparks
   /** 0 by day, 1 by night. */
   night(): number
+  /** Has the visitor had the show for finding everything here? */
+  won(): boolean
   /** Hide a secret. Tapping `target` (or anything inside it) starts the show. */
   secret(id: K, target: T.Object3D, show: Show): void
   /** Pin a sight from location.ts to an object, for sights that move. Its marker floats `top` above it. */
@@ -119,6 +121,7 @@ export class World {
   party?: Party
   private playing?: Finale
   night = 0
+  won = false
   time = 0
   private frames: ((t: number, dt: number) => void)[] = []
   private find?: (lat: number, lon: number) => T.Vector3
@@ -126,6 +129,7 @@ export class World {
   private hush = false
 
   constructor(public info: LocationInfo, def: SceneDef, children: Child[], private loud: Sound, { around, lines }: NextDoor = { around: [], lines: [] }) {
+    const sights: Record<string, SightInfo | Reward> = { ...info.sights, ...info.rewards }
     let ground: Ground | undefined
     const out = def.outside && { wide: 1.27, ...def.outside }
     if (out) this.kit.land.wide = out.wide
@@ -137,6 +141,7 @@ export class World {
       sound,
       sparks: this.sparks,
       night: () => this.night,
+      won: () => this.won,
       secret: (id, target, show) => {
         if (!(id in info.secrets)) throw new Error(`"${id}" is not in this place's location.ts`)
         if (this.shows.has(id)) throw new Error(`"${id}" is hidden twice`)
@@ -145,14 +150,14 @@ export class World {
         this.shows.set(id, { show: inOrder(show), target })
       },
       act: (id, target, show) => {
-        if (!info.sights?.[id]) throw new Error(`"${id}" is not among the sights in this place's location.ts`)
+        if (!sights[id]) throw new Error(`"${id}" is not among the sights in this place's location.ts`)
         if (this.acts.has(id)) throw new Error(`"${id}" has two acts`)
         target.userData.live = true
         target.userData.sight = id
         this.acts.set(id, { show: inOrder(show), target })
       },
       sight: (id, on, top = 1) => {
-        const sight = info.sights?.[id]
+        const sight = sights[id]
         if (!sight) throw new Error(`"${id}" is not among the sights in this place's location.ts`)
         on.userData.live = true
         on.userData.sight = id
@@ -168,7 +173,7 @@ export class World {
     if (out) ground = surroundings(this.kit, this.root, out, def.north)
     for (const child of children) this.door(child, !!def.globe)
     for (const { show } of [...this.shows.values(), ...this.acts.values()]) show.play(0, 0)
-    for (const [id, sight] of Object.entries(info.sights ?? {})) {
+    for (const [id, sight] of Object.entries(sights)) {
       if (this.sights.some((s) => s.id === id)) continue
       const act = this.acts.get(id), own = !sight.at && !sight.coords && act ? outline(act.target) : null
       const at = sight.at ? new T.Vector3(sight.at[0], sight.at[2], sight.at[1]) : sight.coords && this.find ? this.find(...sight.coords) : own?.top

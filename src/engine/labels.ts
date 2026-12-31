@@ -44,8 +44,8 @@ function marker(spot: Spot, panels: Box[]): Box | null {
   return at && around(spot.x + at[0], spot.y + at[1] - r, r)
 }
 
-/** The best side for every name: 0 to 3, or DOT. */
-export function arrange(spots: Spot[], panels: Box[], width: number): number[] {
+/** The best side for every name: 0 to 3, or DOT. No name goes in front of what is in `keep`. */
+export function arrange(spots: Spot[], panels: Box[], width: number, keep: Box[] = []): number[] {
   const marks = spots.map((s) => (s.spots ? null : marker(s, panels)))
   /** The room a name takes on that side, or null if its ring is hidden or the edge of the screen would cut it: half a name helps nobody. */
   const place = (i: number, side: number, room: number): Box | null => {
@@ -61,7 +61,7 @@ export function arrange(spots: Spot[], panels: Box[], width: number): number[] {
     return x > 0 && x < width && (box[0] < 0 || box[2] > width) ? null : box
   }
   const names: (Box | null)[] = spots.map((s, i) => (s.sight ? null : place(i, s.side, 0)))
-  const clear = (i: number, box: Box) => panels.every((p) => apart(p, box)) && [marks, names].every((all) => all.every((b, j) => j === i || !b || apart(b, box)))
+  const clear = (i: number, box: Box) => panels.every((p) => apart(p, box)) && keep.every((p) => apart(p, box)) && [marks, names].every((all) => all.every((b, j) => j === i || !b || apart(b, box)))
 
   // Stay put if at all possible: names that jump about are worse than names that touch.
   // So if nothing is in the way of anything, the only change is a ring that has room for its name again.

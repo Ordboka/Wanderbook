@@ -4,7 +4,7 @@ import { PARENT } from '@/engine/beyond'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
 import { counties } from './counties'
-import { flagpole } from './flagpole'
+import { POLE, flagpole } from './flagpole'
 import place from './location'
 import { PLAIN, nextDoor } from './nextdoor'
 import { reindeer } from './shared'
@@ -14,7 +14,7 @@ const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, 
 
 export default defineScene(place, {
   view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, won }) {
     const land = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE })
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
@@ -466,9 +466,8 @@ export default defineScene(place, {
       focus: 0.25, look: [0.1, 0.7, 0],
     })
 
-    // ---------- the national song ----------
-    // Next to the Eidsvoll building, where it was sung in public for the first time.
-    const pole = flagpole(kit, root, sound, -8.52, land.height(-8.52, 12.85), 12.85)
+    // ---------- the giant flag, when everything is found ----------
+    const pole = flagpole(kit, root, sound, land.height(POLE.x, POLE.z), won)
     act('anthem', pole.target, pole.act)
 
     // ---------- the border ----------

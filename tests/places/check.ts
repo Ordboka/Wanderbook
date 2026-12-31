@@ -98,7 +98,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   })
 
   it('explains its sights and every tappable word', () => {
-    const sights = Object.entries(place.info.sights ?? {}), topics = Object.entries(place.info.topics ?? {})
+    const sights = Object.entries({ ...place.info.sights, ...place.info.rewards }), topics = Object.entries(place.info.topics ?? {})
     for (const [id, s] of sights) {
       expect(id).toMatch(/^[a-z0-9]{2,16}$/)
       expect(place.info.secrets, `${id} is both a sight and a secret`).not.toHaveProperty(id)
@@ -136,9 +136,9 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     expect([...world.shows.keys()].sort()).toEqual(secrets.map(([id]) => id).sort())
     expect(world.doors.map((d) => d.path).sort()).toEqual(place.children.map((c) => c.path).sort())
 
-    expect(world.sights.map((s) => s.id).sort()).toEqual(Object.keys(place.info.sights ?? {}).sort())
+    expect(world.sights.map((s) => s.id).sort()).toEqual(Object.keys({ ...place.info.sights, ...place.info.rewards }).sort())
 
-    expect([...world.acts.keys()].sort(), 'every sight does something: give it an act() in scene.ts').toEqual(Object.keys(place.info.sights ?? {}).sort())
+    expect([...world.acts.keys()].sort(), 'every sight does something: give it an act() in scene.ts').toEqual(Object.keys({ ...place.info.sights, ...place.info.rewards }).sort())
 
     for (const [id, { show, target }] of [...world.shows, ...world.acts]) {
       expect(new T.Box3().setFromObject(target).isEmpty(), `${id} has nothing to tap`).toBe(false)
@@ -213,7 +213,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
 
   const songs = Object.entries(place.songs)
   if (songs.length) it.each(songs)('has a sight with a song: %s', async (id, load) => {
-    expect(place.info.sights, 'songs/<id of a sight>.ts').toHaveProperty(id)
+    expect({ ...place.info.sights, ...place.info.rewards }, 'songs/<id of a sight>.ts').toHaveProperty(id)
     await celebrate(await load())
   }, 60_000)
 

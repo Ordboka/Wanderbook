@@ -17,6 +17,7 @@
 //   film=saw/0.5              a whole show, a picture every half second (every second without /0.5). film=finale too, and film=finale:geese is the one in shows/geese.ts or songs/geese.ts
 //   all=35+70                 every show of the place at 35 % and at 70 %
 //
+// `won` in a view shows the place as it is after its show: home,won
 // W= and H= set the size of a picture, COLS= how many stand beside each other. HUD=1 is the whole page with cards and signs, for one view:
 //   HUD=1 W=390 H=800 npm run look -- norway/oslo/sagene .cache/phone.png home
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -53,6 +54,7 @@ await withPlace(place, { width: W, height: H }, async (page) => {
     const wrong = await page.evaluate(({ v, id, at, big }) => {
       const s = wanderbook.stage, w = s.world, h = s.home
       // Some shows only play after dark.
+      w.won = !!v.won
       if (!big) film.rest(!!v.night || (w.shows.get(id) ?? w.acts.get(id))?.show.when === 'night')
       const cam = { yaw: h.yaw, pitch: h.pitch, dist: h.dist, target: h.target.clone() }
       if (v.top) { Object.assign(cam, { yaw: -s.north, pitch: 89.9, dist: w.kit.land.reach * 3.65 * Math.max(1, 1 / s.camera.aspect) }); cam.target.set(0, 0, 0) }

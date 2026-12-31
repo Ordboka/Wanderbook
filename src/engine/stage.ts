@@ -26,6 +26,8 @@ export interface StageEvents {
   sight(id: string): void
   /** A sight with a song of its own plays that first. Says whether it has one. */
   sing(id: string): boolean
+  /** Has the visitor had the show of this place? */
+  won(): boolean
   /** Has the visitor read about this sight? */
   read(id: string): boolean
   /** How many pixels at the bottom of the screen are behind a card. */
@@ -197,7 +199,7 @@ export class Stage {
       el.dataset.name = s.info.name
       el.onclick = () => this.study(s.id)
       this.labels.append(el)
-      this.tags.push({ el, at: s.at.clone().add(new T.Vector3(0, 0.2, 0)), on: s.on, sight: s.id, w: 28, side: 0 })
+      this.tags.push({ el, at: s.at.clone().add(new T.Vector3(0, 0.2, 0)), on: s.on, sight: s.id, reward: 'wait' in s.info, w: 28, side: 0 })
     }
     this.stills = world.labels.map(({ id, at }) => {
       const el = document.createElement('div')
@@ -219,6 +221,7 @@ export class Stage {
     this.scores()
   }
   scores() {
+    if (this.world) this.world.won = this.on.won()
     this.world?.doors.forEach((d, i) => {
       const { part, long } = this.on.score(d.path), el = this.tags[i].el, ring = el.querySelector('i')!
       ring.style.setProperty('--part', String(part))
@@ -226,7 +229,7 @@ export class Stage {
       el.title = long
     })
     for (const { el, next } of this.tags) if (next) el.title = this.on.score(next).long
-    for (const { el, sight } of this.tags) if (sight) el.classList.toggle('read', this.on.read(sight))
+    for (const { el, sight, reward } of this.tags) if (sight) { el.classList.toggle('read', this.on.read(sight)); if (reward) el.style.display = this.world!.won ? '' : 'none' }
   }
   /** Everything here is found: the big show. `done` is called when it has ended, also when it is skipped. */
   celebrate(finale: Finale | undefined, done: () => void) {
@@ -605,7 +608,9 @@ export class Stage {
   /** Read about a sight. The camera stays with it until leave(). */
   study(id: string) {
     const s = this.world?.sights.find((s) => s.id === id)
-    if (!s || this.dive || this.on.sing(id)) return
+    if (!s || this.dive) return
+    if ('wait' in s.info && !this.world!.won) return this.on.refused(s.info.wait)
+    if (this.on.sing(id)) return
     this.reading = id
     const run = this.world!.perform(id), act = this.world!.acts.get(id), on = () => this.reading === id || (!!run && this.world!.running.includes(run))
     const still = (v: T.Vector3) => { v.copy(s.at); if (s.on) s.on.localToWorld(v); v.y *= 0.6 }
@@ -730,7 +735,12 @@ export class Stage {
     if (this.ticks++ % 8 === 0) {
       this.panels = this.on.panels()
       for (const tag of this.tags) if (!tag.w) { tag.el.dataset.side = '0'; tag.w = (tag.el.querySelector('b') ?? tag.el).offsetWidth } // the whole sign, not only its shield
-      arrange(this.tags.map(spot), this.panels, w).forEach((side, i) => {
+      // What came as a reward is there to be tapped, so no name may hang in front of it.
+      const keep = this.tags.filter((tag) => tag.reward && this.world!.won).map(({ sight }): Box => {
+        const { min, max } = bounds.setFromObject(this.world!.acts.get(sight!)!.target), at = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => onScreen(cornerV.set(x, y, z)))))
+        return [Math.min(...at.map((p) => p.x)), Math.min(...at.map((p) => p.y)), Math.max(...at.map((p) => p.x)), Math.max(...at.map((p) => p.y))]
+      })
+      arrange(this.tags.map(spot), this.panels, w, keep).forEach((side, i) => {
         const tag = this.tags[i]
         if (tag.sight) return
         tag.side = side
@@ -753,7 +763,7 @@ export class Stage {
   }
 }
 interface View extends Angle { dist: number; target: T.Vector3 }
-interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; /** A place next door, and where its sign can hang. */ next?: string; spots?: T.Vector3[]; w: number; side: number }
+interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; reward?: boolean; /** A place next door, and where its sign can hang. */ next?: string; spots?: T.Vector3[]; w: number; side: number }
 /** Close-ups stand at least this much further back than `focus` says, so that you see where you are. */
 const ROOMY = 1.1
 function aim(v: T.Vector3, { look }: Show, target: T.Object3D) {
@@ -768,6 +778,6 @@ function eyeAt({ yaw, pitch, dist, target }: View, into: T.Vector3) {
 const wobble = (e: PointerEvent) => (e.pointerType === 'mouse' ? WOBBLE.mouse : WOBBLE.touch)
 /** To the nearest pixel of the screen. In between two, signs get blurry and their symbols slide off centre. */
 const whole = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio
-const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()
+const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), cornerV = new T.Vector3(), bounds = new T.Box3()
 const centre = (o: T.Object3D) => { bounds.setFromObject(o); return bounds.isEmpty() ? new T.Vector3().setFromMatrixPosition(o.matrixWorld) : bounds.getCenter(new T.Vector3()) }
 const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))

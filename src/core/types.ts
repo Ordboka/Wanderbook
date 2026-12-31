@@ -35,6 +35,12 @@ export interface SightInfo {
   size?: [w: number, d: number]
 }
 
+/** Something that only comes when everything is found, such as a flag on a pole that was bare until then. It is no part of what there is to find, so it does not count. */
+export interface Reward extends SightInfo {
+  /** What a tap says before that. */
+  wait: string
+}
+
 /** A person, a food, a word: something a text mentions and a visitor may not know.
  *  Write `[Edvard Munch](munch)` in any text here or further down the tree, and it can be tapped. */
 export interface Topic {
@@ -60,6 +66,8 @@ export interface LocationInfo<K extends string = string> {
   pin?: [x: number, z: number, y?: number]
   secrets: Record<K, SecretInfo>
   sights?: Record<string, SightInfo>
+  /** They need an `act()`, as sights do. The scene asks `won()` whether it is time. */
+  rewards?: Record<string, Reward>
   topics?: Record<string, Topic>
   /** Where this used to be, so that people keep what they found and old links go on working. 'norway/bergen' is the whole folder, with everything in it. 'norway/oslo#tiger' is one find that came from another place. */
   was?: string[]
