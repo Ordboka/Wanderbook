@@ -31,7 +31,7 @@ export function town(env: Env) {
 
   // ---------- the castle’s island ----------
   { const [x, z] = CASTLE; for (const u of [-1, 1]) for (const v of [-1.15, 1.45]) { kit.disk(root, '#8a9c62', 0.5, 0.2, x + u * 1.3, G - 0.05, z + v, 0.4, 18); kit.disk(root, '#94c063', 0.4, 0.012, x + u * 1.3, G + 0.146, z + v, 0.395, 18) } for (const [w, d, u, v] of [[2.1, 0.3, 0, -1.02], [0.3, 2.1, -1.17, 0.15], [0.3, 2.1, 1.17, 0.15]]) kit.box(root, '#8a9c62', w, 0.12, d, x + u, G - 0.02, z + v)
-    put(castle(kit, root, 1.86, '#f0e2bd'), x, z - 0.12, 0, 1, G + 0.02); kit.box(root, '#d9c9a2', 1.98, 0.035, 1.5, x, G - 0.01, z - 0.12); kit.box(root, SAND, 2.1, 0.02, 0.86, x, G - 0.008, z + 1.05); flag(kit, root, x - 0.84, G + 0.02, z + 0.68, 0.7)
+    put(castle(kit, root, 1.86, '#f0e2bd'), x, z - 0.12, 0, 1, G + 0.02); kit.box(root, '#d9c9a2', 1.98, 0.035, 1.5, x, G - 0.01, z - 0.12); kit.box(root, SAND, 2.1, 0.02, 0.86, x, G - 0.008, z + 1.05); flag(kit, root, x - 0.7, G + 0.02, z + 0.8, 0.7)
     // The way in, over the moat from the old town.
     kit.box(root, '#a98560', 0.2, 0.03, 0.72, x, G + 0.05, z - 1.62); for (const s of [-1, 1]) { kit.rod(root, WHITE, [x + s * 0.1, G + 0.17, z - 1.98], [x + s * 0.1, G + 0.17, z - 1.26], 0.01); for (let i = 0; i < 4; i++) kit.rod(root, WHITE, [x + s * 0.1, G - 0.35, z - 1.9 + i * 0.2], [x + s * 0.1, G + 0.17, z - 1.9 + i * 0.2], 0.012) } }
 
