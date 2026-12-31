@@ -6,11 +6,12 @@ import { carries } from '@/core/voyage'
 import { channel, cutting, distance, legs, rails } from '@/engine/journey'
 import { drive, layer, shuttle } from '@/engine/railway'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
-import { pilot, round, type Mark } from '@/engine/wayfinder'
+import { fairway, round } from '@/engine/lane'
 import { counties } from './counties'
 import place from './location'
-import { dress, ground as soil, waters } from './nature'
+import { dress, ground as soil, plots, waters } from './nature'
 import { PLAIN, nextDoor } from './nextdoor'
+import seaways from './seaways.json'
 import { reindeer } from './shared'
 import data from './terrain.json'
 import { bergenTrain, dovreTrain, fjordLine, multiple, nordlandTrain, raumaTrain, sorlandTrain } from './vehicles'
@@ -26,7 +27,7 @@ export default defineScene(place, {
   build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, pages, routes }) {
     // The coastal ship sails inside the islands, through sounds that are too narrow for this map. They are opened for her, and the railways get a level bed.
     const look = { rise: 0.74, size: SIZE }, raw = readTerrain(data as TerrainData, look), ways = Object.fromEntries(voyages.map((v) => [v.id, v.kind === 'ship' ? legs(v, raw.locate) : rails(v, raw.locate, raw.height)]))
-    const sounds = [ways.coast, ways.fjord].map(channel), open: typeof sounds[number] = (y, x, z) => sounds.reduce((h, f) => f(h, x, z), y), tracks = voyages.filter((v) => v.kind === 'train').map((v) => ways[v.id]), beds = tracks.map(cutting), offRail = tracks.map(distance), level = (y: number, x: number, z: number) => beds.reduce((h, bed) => bed(h, x, z), y), inland = waters(raw.locate, readTerrain(data as TerrainData, { ...look, shape: level }).height, (x, z) => Math.min(...offRail.map((far) => far(x, z))), [...pages.values()].flatMap((c): [number, number][] => { if (!c) return []; const v = raw.locate(...c); return [[v.x, v.z]] }).concat([POLE])), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => open(inland.shape(level(y, x, z), x, z), x, z) })
+    const sounds = [ways.coast, ways.fjord].map(channel), open: typeof sounds[number] = (y, x, z) => sounds.reduce((h, f) => f(h, x, z), y), tracks = voyages.filter((v) => v.kind === 'train').map((v) => ways[v.id]), beds = tracks.map(cutting), offRail = tracks.map(distance), flat = plots(raw.height, ['rogaland', 'vestland', 'more-romsdal', 'nordland', 'troms', 'vestfold'].flatMap((n): [number, number][] => { const c = pages.get(n); if (!c) return []; const v = raw.locate(...c); return [[v.x, v.z]] })), level = (y: number, x: number, z: number) => beds.reduce((h, bed) => bed(h, x, z), flat(y, x, z)), inland = waters(raw.locate, readTerrain(data as TerrainData, { ...look, shape: level }).height, (x, z) => Math.min(...offRail.map((far) => far(x, z))), [...pages.values()].flatMap((c): [number, number][] => { if (!c) return []; const v = raw.locate(...c); return [[v.x, v.z]] }).concat([POLE])), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => open(inland.shape(level(y, x, z), x, z), x, z) })
     routes(ways)
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
@@ -54,16 +55,14 @@ export default defineScene(place, {
 
     // ---------- the coastal express ----------
     // From Bergen to Kirkenes and back, by the ports of the real one, but outside the landmarks and stories that stand in the sea. Honningsvåg lies behind the North Cape here, where there is no room for her.
-    const coast = voyages.find((v) => v.id === 'coast')!, waypoint = (a: number, b: number, name?: string): Mark => { const { x, z } = spot(a, b); return [x, z, name] }, port = (s: { at: [number, number]; port: string }) => waypoint(...s.at, s.port)
-    const offshore = [...pages.values()].filter(Boolean).map((c): [number, number, number] => { const { x, z } = spot(...c!); return [x, z, 1] })
-    const lane = pilot(land.height, { reach: 29, step: 0.14, room: 0.2, inside: (x, z) => kit.land.inside(x, z, 0.5), keep: [...offshore, ...([[67.52, 12.1, 1.15], [60.6457, 3.7264, 0.6], [71.1, 25.6, 1.5]] as const).map(([a, b, r]): [number, number, number] => { const { x, z } = spot(a, b); return [x, z, r] })] })(...coast.stops.flatMap((s) => (s.port === 'Honningsvåg' ? [] : s.port === 'Bodø' ? [waypoint(66.75, 13.0), waypoint(67.0, 13.6), port(s)] : [port(s)])))
+    const course = fairway(seaways.coast)
     // How much room the landmark of each county needs. Where it stands, its own page says.
     const ROOM: Record<string, number> = { agder: 0.6, akershus: 0.8, buskerud: 0.8, innlandet: 0.65, trondelag: 0.72, finnmark: 0.65, ostfold: 0.65, vestland: 0.6 }
     const taken: [x: number, z: number, r: number][] = [...pages].flatMap(([name, at]) => { if (!at) return []; const v = spot(...at); return [[v.x, v.z, ROOM[name] ?? 0.75]] })
     // The sights and the secrets.
     for (const [lat, lon, r] of [[60.12, 7.6, 0.95], [61.6365, 8.3125, 1], [62.5, 8.9, 0.7], [63.1, 11.4, 0.35], [68.05, 16.35, 0.6], [69.02, 23.9, 1.35], [67.52, 12.1, 1.1], [59.13, 11.3, 0.35]]) { const v = spot(lat, lon); taken.push([v.x, v.z, r]) }
     taken.push([7.75, -20.05, 0.95], [-13, -3.7, 0.6], [-5.4, -0.8, 0.75], [-9.75, 16.3, 0.3], [...POLE, 0.55], [POLE[0] + 0.6, POLE[1], 0.55]) // the flag blows to the east
-    const lamps = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [...Object.values(ways), lane.legs].map(distance), stops: voyages.flatMap((v) => v.stops.map((s) => spot(...s.at))), taken, lake: inland.far, farmed: earth.farmed })
+    const lamps = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [...Object.values(ways), course.legs].map(distance), stops: voyages.flatMap((v) => v.stops.map((s) => spot(...s.at))), taken, lake: inland.far, farmed: earth.farmed })
     every(() => { lamps.value = 0.7 * night() })
     const ship = carries(kit.live(root), 'coast'), hull = kit.live(ship)
     kit.area(hull, '#22242e', [[-0.5, -0.12], [0.3, -0.12], [0.56, 0], [0.3, 0.12], [-0.5, 0.12]], { h: 0.12, soft: false, y: -0.02 })
@@ -73,7 +72,7 @@ export default defineScene(place, {
     kit.box(hull, '#ffffff', 0.44, 0.09, 0.17, -0.02, 0.24, 0)
     kit.disk(hull, '#c8372d', 0.05, 0.14, -0.14, 0.33, 0)
     const busy: T.Vector3[] = [] // where a sight needs the water for itself
-    const sails = round(ship, lane, { speed: 0.5, wait: 4, size: 0.85, late: 40 })
+    const sails = round(ship, course, { speed: 0.5, wait: 4, size: 0.85, late: 40 })
     const gulls = [0, 1, 2].map((i) => kit.gull(ship, 0, 0.7, 0, 0.62 + i * 0.08))
     every((t) => {
       sails(t)

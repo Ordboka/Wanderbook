@@ -1,8 +1,8 @@
 import * as T from 'three'
 import { describe, expect, test } from 'vitest'
 import { journeys as all, passages, places, platform, town, type Place } from '@/core/registry'
-import { arrives, clock, day, homeward, hours, leaves } from '@/core/voyage'
-import { Journey } from '@/engine/journey'
+import { arrives, clock, day, homeward, hours, leaves, over } from '@/core/voyage'
+import { Journey, type Onward } from '@/engine/journey'
 import type { Sound } from '@/engine/sound'
 import { parts } from '@/engine/view'
 import { World } from '@/engine/world'
@@ -18,7 +18,7 @@ test('the way home is the way out, turned round', () => {
   const [coast] = places.get('norway')!.voyages, home = homeward(coast)
   expect([home.from, home.to, home.stops[0].port, home.stops.at(-1)!.port]).toEqual(['Kirkenes', 'Bergen', 'Kirkenes', 'Bergen'])
   expect(home.stops[1].via).toEqual(coast.stops.at(-1)!.via!.toReversed())
-  expect(homeward(home)).toEqual({ ...coast, homeward: false, stops: coast.stops.map((s) => ({ ...s, arrive: s.arrive, leave: s.leave, via: s.via, back: { arrive: s.back.arrive, leave: s.back.leave } })) })
+  expect(homeward(home)).toEqual({ ...coast, homeward: false, stops: coast.stops.map((s) => ({ ...s, arrive: s.arrive, leave: s.leave, via: s.via, over: s.over, back: { arrive: s.back.arrive, leave: s.back.leave } })) })
 })
 test('starts where we are', () => {
   const from = (path: string, id: string) => passages(places.get(path)!, id).map(({ voyage, stop }) => `${voyage.stops[stop].port} to ${voyage.to}`)
@@ -50,6 +50,10 @@ test.each(calls)('can be boarded again: $name', async ({ place, ids }) => {
   expect(found.filter((id) => ids.includes(id)).length).toBeGreaterThan(0)
 }, 60_000)
 
+const built = new Map<string, Promise<World>>()
+/** Every map is built once, because many journeys cross the same ones. */
+const raise = (place: Place) => { if (!built.has(place.path)) built.set(place.path, (async () => new World(place.info, await place.scene(), await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), sound))()); return built.get(place.path)! }
+
 const journeys = [...places.values()].flatMap((place) => place.voyages.flatMap((v) => [v, homeward(v)]).map((voyage) => ({ place, voyage, name: `${voyage.name} to ${voyage.to}` })))
 describe.each(journeys)('$name', ({ place, voyage }) => {
   const { stops } = voyage, train = voyage.kind === 'train'
@@ -58,42 +62,61 @@ describe.each(journeys)('$name', ({ place, voyage }) => {
     const times = stops.flatMap((s) => [arrives(s), leaves(s)])
     expect(times).toEqual([...times].sort((a, b) => a - b))
   })
-  test('stays on the water or the rails, on the map, and clear of the towns', async () => {
-    const world = new World(place.info, await place.scene(), await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), sound)
-    const journey = new Journey(world, voyage, await voyage.vessel(), await Promise.all(stops.map((s) => (s.mark ?? town(place, s)!.landmark!)())))
+  test('goes on from the map where it came in', () => {
+    stops.slice(1).forEach((s, i) => {
+      const way = over(voyage, i, place.path), next = i + 2 < stops.length && over(voyage, i + 1, place.path)
+      for (const [map] of way) expect(places.has(map), map).toBe(true)
+      expect(way.map(([, until]) => until), s.port).toEqual([...new Set(way.map(([, until]) => until))].sort((a, b) => a - b))
+      expect(way.at(-1)![1]).toBe(1)
+      if (next) expect(next[0][0], s.port).toBe(way.at(-1)![0])
+    })
+  })
+  const maps = [...new Set(stops.slice(1).flatMap((_, i) => over(voyage, i, place.path).map(([map]) => map)))]
+  test.each(maps)('stays on the water or the rails, on the map, and clear of the towns: %s', async (path) => {
+    const grand = path === place.path, world = await raise(places.get(path)!)
+    const journey = new Journey(world, voyage, await voyage.vessel(), grand ? await Promise.all(stops.map((s) => (s.mark ?? town(place, s)!.landmark!)())) : [], grand ? '' : path)
     world.embark(journey)
     // Everything else that stands in the sea: headlands, rigs, islands. Not her own dots, and not the ship she stands in for. The Arctic Circle is painted on the water, and she may cross that.
     journey.root.visible = false
     journey.hide(true)
     world.root.updateMatrixWorld(true)
-    const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), top = (x: number, z: number) => 20 - scenery.reach(new T.Ray(new T.Vector3(x, 20, z), down), 0, 40)
-    const aground: string[] = [], calls: string[] = []
-    journey.onArrive = () => calls.push(journey.here.port)
-    let before = journey.time
-    for (let i = 1; i < stops.length; i++) {
-      journey.sail()
-      for (let k = 0; journey.sailing && k < 2000; k++) {
+    const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), top = (x: number, z: number) => 20 - scenery.reach(new T.Ray(new T.Vector3(x, 20, z), down), 0, 40), { size } = journey
+    const aground: string[] = []
+    let calls = 0, gone: Onward | undefined
+    journey.onArrive = () => calls++
+    journey.onLeave = (to) => (gone = to)
+    let before = 0
+    for (let i = 0; i < stops.length - 1; i++) over(voyage, i, place.path).forEach(([map], part, way) => {
+      if (map !== path) return
+      gone = undefined
+      const was = calls
+      journey.take({ map, stop: i, part, sailing: true }, journey)
+      expect(journey.time).toBeGreaterThanOrEqual(before)
+      for (let k = 0; journey.sailing && !gone && k < 2000; k++) {
         world.update(0.05)
+        const where = `${stops[i].port} ${(journey.way * 100).toFixed(0)}% at`, off = (x: number, z: number) => !world.kit.land.inside(x, z, 0.2)
         if (train) {
           // The land is cut for the rails, so nothing may reach above the floor of a carriage: neither ground nor scenery.
           for (const car of journey.cars) {
             const { x, y, z } = car.position
-            if (world.ground(x, z) > y + 0.02 || top(x, z) > y + 0.06 || !world.kit.land.inside(x, z, 0.2)) aground.push(`${stops[i].port} ${(journey.way * 100).toFixed(0)}% at ${x.toFixed(2)}, ${z.toFixed(2)}: ground ${world.ground(x, z).toFixed(2)}, top ${top(x, z).toFixed(2)}, rail ${y.toFixed(2)}`)
-            for (const s of journey.signs) if (Math.hypot(s.at.x - x, s.at.z - z) < 0.24) aground.push(`${s.port} is in the way near ${stops[i].port}`)
+            if (off(x, z) ? grand : world.ground(x, z) > y + 0.02 || top(x, z) > y + 0.06) aground.push(`${where} ${x.toFixed(2)}, ${z.toFixed(2)}: ground ${world.ground(x, z).toFixed(2)}, top ${top(x, z).toFixed(2)}, rail ${y.toFixed(2)}`)
+            if (grand) for (const s of journey.signs) if (Math.hypot(s.at.x - x, s.at.z - z) < 0.24) aground.push(`${s.port} is in the way near ${stops[i].port}`)
           }
         } else {
           const { x, z } = journey.ship.position, a = journey.ship.rotation.y
-        for (const [u, v] of [[0, 0], [0.24, 0], [-0.22, 0.05], [-0.22, -0.05], [0.12, 0.05], [0.12, -0.05]]) {
-          const px = x + Math.cos(a) * u + Math.sin(a) * v, pz = z - Math.sin(a) * u + Math.cos(a) * v
-          if (world.ground(px, pz) > 0.02 || top(px, pz) > 0.09 || !world.kit.land.inside(px, pz, 0.2)) aground.push(`${stops[i].port} ${(journey.way * 100).toFixed(0)}% at ${px.toFixed(2)}, ${pz.toFixed(2)}`)
-          for (const s of journey.signs) if (Math.hypot(s.at.x - px, s.at.z - pz) < 0.24) aground.push(`${s.port} is in the way near ${stops[i].port}`)
-        }
+          for (const [p, q] of [[0, 0], [0.24, 0], [-0.22, 0.05], [-0.22, -0.05], [0.12, 0.05], [0.12, -0.05]]) {
+            const u = p * size, v = q * size, px = x + Math.cos(a) * u + Math.sin(a) * v, pz = z - Math.sin(a) * u + Math.cos(a) * v
+            // Her bow swings over the quay when she turns. She comes and goes over the rim of a county, but not on the map of the whole country.
+            if (off(px, pz) ? grand : (grand && world.ground(px, pz) > 0.02) || top(px, pz) > (journey.berthing ? 0.32 : 0.09 * Math.max(1, size))) aground.push(`${where} ${px.toFixed(2)}, ${pz.toFixed(2)}: ${top(px, pz).toFixed(2)}`)
+            if (grand) for (const s of journey.signs) if (Math.hypot(s.at.x - px, s.at.z - pz) < 0.24) aground.push(`${s.port} is in the way near ${stops[i].port}`)
+          }
         }
         expect(journey.time).toBeGreaterThanOrEqual(before)
         before = journey.time
       }
-    }
-    expect(calls).toEqual(stops.slice(1).map((s) => s.port))
+      if (part === way.length - 1) expect(calls).toBe(was + 1)
+      else expect(gone).toEqual({ map: way[part + 1][0], stop: i, part: part + 1, sailing: true })
+    })
     expect([...new Set(aground)]).toEqual([])
     world.embark()
     expect(world.root.children).not.toContain(journey.root)

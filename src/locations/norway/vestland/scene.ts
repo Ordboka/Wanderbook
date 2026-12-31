@@ -6,13 +6,15 @@ import { readBorder } from '@/engine/border'
 import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
-import { pilot, round, wayfinder } from '@/engine/wayfinder'
+import { fairway, round } from '@/engine/lane'
+import { wayfinder } from '@/engine/wayfinder'
 import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
 import place from './location'
 import { ship } from './models'
 import { falls, many, surface, trail, type Country } from './parts'
 import data from './relief.json'
+import seaways from './seaways.json'
 import { sights } from './sights'
 import { tales } from './tales'
 
@@ -117,7 +119,8 @@ export default defineScene(place, {
     const afloat = (lat: number, lon: number): P2 => { const [x, z] = at(lat, lon); for (let i = 0; i < 900; i++) { const a = i * 2.4, r = 0.05 * Math.sqrt(i), u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; if (wet(u, v) && wet(u + 0.16, v) && wet(u - 0.16, v)) return [u, v] } return [x, z] }
     const sail = (...stops: [number, number][]) => { const p = stops.map(([a, b]) => afloat(a, b)); return lane(p.slice(1).flatMap((b, i) => steer(p[i], b).slice(i ? 1 : 0))) }
     // The coastal ship begins in Bergen, calls at Florø and Måløy on the way north, and sails out of the map round Stad.
-    const seaway = pilot(height, { reach: 20, inside: (x, z) => land.out(x, z) < RIM.r - 0.1, keep: [[...at(61.48, 4.69), 1.62], [-3.2, 16, 1.4], [...at(61.037, 4.51), 1.25], [...at(60.26, 4.96), 1.25]] })([...at(60.4, 5.22), 'Bergen'], [3.2, 11.7], [-10.5, 11.5, 'Florø'], [...at(61.9, 5.05), 'Måløy'], [-19.6, 12.9])
+    const seaway = fairway(seaways.coast)
+    world.waters('coast', { lane: seaway, size: 1.3, far: 1.4 })
     const express = carries((root.userData.country as Country).express, 'coast'), sails = round(express, seaway, { size: 0.62 })
     const boats = [
       { g: ship(kit, root, 'cat'), s: 0.75, w: 0.045, c: sail([61.12, 6.0], [61.13, 6.4]) },

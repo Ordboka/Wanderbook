@@ -6,7 +6,7 @@ import { bake } from './bake'
 import { readBeyond, type Ground, type NextDoor } from './beyond'
 import { makeKit, type Kit } from './kit'
 import type { Stop } from '@/core/voyage'
-import type { Journey, Route } from './journey'
+import type { Chart, Journey, Route } from './journey'
 import { Party, type Finale } from './party'
 import { Sparks } from './sparks'
 import { lerp, ramp } from './ease'
@@ -85,6 +85,8 @@ export interface World3D<K extends string = string> {
   beyond(ground: Ground): void
   /** Which way every ship and train in voyages.ts goes on this map, by its id. */
   routes(all: Record<string, Route>): void
+  /** The same on a map that a journey only crosses, or where it calls at a few of the ports (see `over` in core/voyage.ts). */
+  waters(id: string, chart: Chart): void
   /** The places inside this one that have a page, by folder, and where they are. A map can colour in what is ready. */
   pages: Pages
 }
@@ -121,8 +123,9 @@ export class World {
   readonly running: Running[] = []
   /** The show for when everything here is found. */
   party?: Party
-  /** The ways of the journeys that begin on this map. */
+  /** The ways of the journeys on this map. */
   readonly routes = new Map<string, Route>()
+  readonly charts = new Map<string, Chart>()
   /** While the visitor is on board a ship. */
   journey?: Journey
   /** How high the ground is, as far as the scene has told (see `beyond`). */
@@ -172,6 +175,7 @@ export class World {
       country: (f) => (this.country = f),
       label: (id, at) => this.labels.push({ id, at }),
       beyond: (g) => (ground = g),
+      waters: (id, chart) => void this.charts.set(id, chart),
       routes: (all) => { for (const [id, route] of Object.entries(all)) this.routes.set(id, route) },
       pages: new Map(children.map((c) => [c.path.slice(c.path.lastIndexOf('/') + 1), c.info.coords])),
     })
@@ -278,7 +282,7 @@ export class World {
     this.journey?.hide(false)
     this.journey = journey
     if (journey) this.root.add(journey.root)
-    for (const o of [...this.doors.map((d) => d.group), ...this.root.children.filter((o) => o.userData.ashore)]) o.visible = !journey
+    for (const o of [...this.doors.map((d) => d.group), ...this.root.children.filter((o) => o.userData.ashore)]) o.visible = !journey?.grand
   }
   /** Sends everybody from the encore back to their places. */
   rest() {

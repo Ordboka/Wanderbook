@@ -2,7 +2,7 @@
 // norway/stavanger/location.ts is enough for Stavanger to exist inside Norway.
 import type { Design, LocationInfo, SceneDef } from './types'
 import type { Finale } from '@/engine/party'
-import { homeward, type Stop, type Voyage } from './voyage'
+import { berth, homeward, type Stop, type Voyage } from './voyage'
 import type { NextDoor } from '@/engine/beyond'
 import type { Landmark } from '@/engine/world'
 import { touch, type BorderData, type LineData } from '@/engine/border'
@@ -174,5 +174,7 @@ export function platform([first, ...more]: Passage[]): Passage[] {
   // Two trains to the same city by the same way are one choice.
   return all.filter((p, i) => all.findIndex((q) => bound(q) === bound(p)) === i)
 }
+/** The map on which it lies there. */
+export const quay = ({ at, voyage, stop }: Passage) => places.get(berth(voyage, stop, at.path))!
 /** Where a passage leads. Two ways to the same city are told apart by what they pass. */
 export const bound = ({ voyage: { to, through, stops }, stop }: Passage) => (stops.slice(stop + 1).some((s) => s.port === through) ? `${to} via ${through}` : to)

@@ -5,12 +5,14 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import { readBorder } from '@/engine/border'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import { fairway, strait as narrows, round } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { atlanticRoad, crutchChurch, eagle, eiffel, kettle, ona, pave, recliner, skier, speech, swell, troll, trollChurch, turbine } from './models'
 import { doll, face, ground, limb, rowboat, show, trail } from './parts'
 import border from './border.json'
 import data from './relief.json'
+import seaways from './seaways.json'
 
 type Cue = [number, () => void]
 const smoothTurn = (k: number) => k * k * (3 - 2 * k)
@@ -22,7 +24,7 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 42, distance: 57, target: [0, 0.4, -3], portrait: { yaw: 0, pitch: 52, distance: 66, target: [0, 0, -7.5] } },
   north: 360 - AWAY,
   sky: { day: ['#5fa9d6', '#e3f0f2'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
     kit.island(root, { r: R, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     // The islands of the Atlantic Road are smaller than one square of the height map, so their strait is cut by hand, at (-7.6, 4.9).
@@ -45,7 +47,9 @@ export default defineScene(place, {
       const bay = Math.hypot((k - 1.27) * LONG / 0.95, v / 1.15), side = slide(k) - 1.9 * Math.max(0, out) - 1.9 * Math.max(0, -k * LONG)
       return bay < 1.25 ? lerp(-0.35, Math.min(y, 0.1), ramp(bay, 0.8, 1.25)) : k > 1 ? y : lerp(Math.max(y, side), side, k < 0 ? 0 : 1 - ramp(out, 0, 0.5))
     }
-    const land = readRelief(data as ReliefData, { ...look, shape: (y, x, z) => level(sea([...lawns.map((l) => ({ ...l, edge: 0.5 })), ...plots].reduce((v, l) => lerp(v, l.y, 1 - ramp(Math.hypot(x - l.x, z - l.z), l.r, l.r + l.edge)), slogen(cut(y, x, z), x, z)), x, z), x, z) })
+    // The coastal ship comes and goes between the skerries at the rim.
+    const SOUNDS = [narrows([[23.4, 2.1], [22.95, 1.13], [22.07, 0.67], [21.2, 0.75]], 0.26), narrows([[-21.8, 4], [-22.54, 3.33], [-23.05, 2.58], [-23.5, 1.5]], 0.26)]
+    const land = readRelief(data as ReliefData, { ...look, shape: (y, x, z) => SOUNDS.reduce((v, open) => open(v, x, z), level(sea([...lawns.map((l) => ({ ...l, edge: 0.5 })), ...plots].reduce((v, l) => lerp(v, l.y, 1 - ramp(Math.hypot(x - l.x, z - l.z), l.r, l.r + l.edge)), slogen(cut(y, x, z), x, z)), x, z), x, z)) })
     // The border is finer than the ground, so what lies within a kilometre and a half of our own shore is ours too, and so is the ground made for the stories.
     const { own: inside, draw, lines } = readBorder(border, land, 0.42), { at, height, locate: spot } = land
     // Where a story filled in a bit of fjord, the shore looks like a border. A real one has a neighbour on the other side, and there is none out on the coast or on Smøla.
@@ -407,15 +411,17 @@ export default defineScene(place, {
     })
 
     // ---------- on the water ----------
-    // The coastal express passes outside the islands, and small ferries tie the roads together.
-    const lane = new T.CatmullRomCurve3(([[20, 9.2], [15, 9.4], [9.5, 10.8], [4, 11.6], [-3, 9.9], [-9, 9], [-13.5, 10.6], [-17, 14]] as P2[]).map(([x, z]) => V(x, 0, z)))
+    // The coastal express calls at Ålesund, Molde and Kristiansund, and small ferries tie the roads together.
+    const seaway = fairway(seaways.coast)
+    waters('coast', { lane: seaway, size: 2, far: 1.4 })
     const express = carries(kit.live(root), 'coast'); kit.area(express, '#22242e', [[-0.6, -0.14], [0.36, -0.14], [0.68, 0], [0.36, 0.14], [-0.6, 0.14]], { h: 0.14, soft: false, y: -0.02 }); kit.box(express, '#c8372d', 1, 0.035, 0.27, -0.08, 0.11, 0); kit.box(express, '#ffffff', 0.84, 0.14, 0.24, -0.1, 0.14, 0); kit.box(express, kit.window, 0.74, 0.04, 0.25, -0.1, 0.19, 0); kit.box(express, '#ffffff', 0.52, 0.1, 0.2, -0.02, 0.28, 0); kit.disk(express, '#c8372d', 0.06, 0.16, -0.16, 0.38, 0)
+    const sails = round(express, seaway, { size: 0.85 })
     const ferries = [[0.05, -0.95, 1.4, -2.1], [13.4, -2.7, 15.3, -2.05], [16.3, -1.5, 16.95, 0], [7.9, -10.15, 8.4, -9.4], [-14.05, -1.5, -13.3, -0.65]].map(([a, b, c, d], i) => { const p = V(a, 0, b), q = V(c, 0, d), g = vehicles.carFerry(kit, kit.live(root), 'fjord1', 0.66, 0.02); g.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); return { g, p, q, i } })
     const smacks = [[62.77, 6.33, 0.5], [62.6, 5.75, 0.5], [63.2, 7.15, 0.7], [63.3, 7.0, 0.6]].map(([a, b, r], i) => ({ g: i % 2 ? kit.boat(root, 0, 0, { len: 0.5, color: '#2f6f9e' }) : rowboat(kit, root, '#c8553d', 0.42), v: spot(a, b).setY(0), r }))
     const gulls = [0, 1, 2, 3, 4].map((i) => kit.gull(root, 0, 3, 0, 0.8 + i * 0.05)), nests = [onaAt, rundeAt, V(STRAIT[0], 0, STRAIT[1])]
     const clouds = [[62.0, 8.0, 1.3], [62.35, 8.45, 1.1], [62.05, 6.3, 1.2]].map(([a, b, s]) => { const v = spot(a, b); return { g: kit.cloud(root, v.x, 4.6 + s, v.z, s), x: v.x } })
     every((t) => {
-      const k = 0.5 - 0.5 * Math.cos(t * 0.022 + 0.7), back = ramp(-Math.sin(t * 0.022 + 0.7), -0.14, 0.14), d = lane.getTangentAt(k); lane.getPointAt(k, express.position); express.position.y = 0.01 * Math.sin(t * 1.4); express.rotation.y = Math.atan2(-d.z, d.x) + Math.PI * back // it turns round at either end
+      sails(t)
       ferries.forEach(({ g, p, q, i }) => g.position.lerpVectors(p, q, 0.5 - 0.5 * Math.cos(Math.min(Math.PI, Math.max(0, ((t * 0.16 + i * 0.7) % 2.6) / 1.1 * Math.PI)) + (((t * 0.16 + i * 0.7) % 2.6) > 1.3 ? Math.min(Math.PI, ((((t * 0.16 + i * 0.7) % 2.6) - 1.3) / 1.1) * Math.PI) : 0))))
       smacks.forEach(({ g, v, r }, i) => { const a = t * 0.13 + i * 2; g.position.set(v.x + Math.cos(a) * r * 1.6, 0.012 * Math.sin(t * 2 + i), v.z + Math.sin(a) * r); g.rotation.y = -a - Math.PI / 2 })
       gulls.forEach((g, i) => { const n = nests[i % 3], a = t * 0.4 + i * 1.9, r = 1 + i * 0.22; g.position.set(n.x + Math.cos(a) * r, 1.9 + 0.2 * i + 0.1 * Math.sin(t + i), n.z + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })

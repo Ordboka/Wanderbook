@@ -2,12 +2,14 @@ import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { fairway, round } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { reindeer } from '../../shared'
 import { aurora, birch, camper, lavvu, plane, smallCar, smoke, traffic, type Trip } from '../shared'
 import { CX, CZ, G, R, makeLand, roads, type V2 } from './land'
 import place from './location'
 import { resting, stiff, type Rest } from './rest'
+import seaways from './seaways.json'
 
 type V3 = [number, number, number]
 const TINY = 0.001
@@ -26,12 +28,6 @@ export default defineScene(place, {
     kit.island(world, { r: R, top: kit.water('#1e6787', '#5fb3c4'), soil: '#2b5f78', rock: '#5f656e' })
     const { height, deck, road } = makeLand(kit, root)
     const along = (pts: V2[], closed = false) => new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z)), closed)
-    /** Puts something on a curve, nose first. `boat` for things that face +x. Give `y` for its height. */
-    const ride = (g: T.Object3D, c: T.CatmullRomCurve3, k: number, y: number | ((x: number, z: number) => number), boat = false, back = false) => {
-      const v = c.getPointAt(k), d = c.getTangentAt(k), s = back ? -1 : 1
-      g.position.set(v.x, typeof y === 'number' ? y : y(v.x, v.z), v.z)
-      g.rotation.y = boat ? -Math.atan2(s * d.z, s * d.x) : Math.atan2(s * d.x, s * d.z)
-    }
     const splash = (x: number, z: number, n = 14, y = 0.05) => sparks.burst([x, y, z], { n, colors: ['#ffffff', '#c9eef2', '#7fd0dc'], up: 1.3, speed: 0.7, size: 0.04 })
     const show = (o: T.Object3D, k: number) => { o.visible = k > 0.01; o.scale.setScalar(Math.max(TINY, k)) }
 
@@ -84,8 +80,9 @@ export default defineScene(place, {
       kit.box(g, funnel, 0.17, 0.16, 0.14, -0.45, 0.23 + decks * 0.1, 0)
       return g
     }
-    const express = carries(liner(root, 0.62, '#1d2430', 2, '#c8372d'), 'coast'), tour = along([[-8, -0.8], [-7, -3], [-6.5, -4.8], [-6.25, -6.6], [-5.6, -7.7], [-3.4, -7.8], [-1, -7], [0.8, -5.9], [2.2, -5.6], [2.2, -7], [0.2, -8.3], [-3.6, -9.6], [-7.4, -8.9], [-8.9, -7.3], [-9, -5], [-9.2, -2.4], [-9, -0.6]], true)
-    every((t) => { ride(express, tour, (t / 150 + 0.02) % 1, 0.01 + 0.01 * Math.sin(t * 1.4), true) })
+    const express = carries(liner(world, 0.62, '#1d2430', 2, '#c8372d'), 'coast')
+    const sails = round(express, fairway(seaways.coast), { size: 0.62 })
+    every((t) => { sails(t) })
     const boats: [number, number, number, string, number][] = [[-4.85, -4.75, 0.3, '#2f6fa8', 0.5], [-4.95, -5.15, 0.1, '#c8372d', 0.45], [8.55, -7.3, 1.4, '#c8372d', 0.5], [7.95, -7.02, 1.2, '#2f6fa8', 0.45], [0.2, 5.4, 2.4, '#2f6fa8', 0.55], [9.4, -1.6, 1.7, '#d9e6ea', 0.55], [3.2, -8.8, 2, '#c8372d', 0.45], [-7.6, -2.6, 0.6, '#6f9a6b', 0.45], [0.8, -13.4, 0.5, '#2f6fa8', 0.6]]
     boats.forEach(([x, z, turn, color, len], i) => { const b = kit.boat(root, x, z, { color, len, turn, y: 0.02 }); every((t) => { b.rotation.x = 0.05 * Math.sin(t * 1.5 + i); b.position.y = 0.02 + 0.012 * Math.sin(t * 1.2 + i * 2) }) })
     // The quays, and a fish farm in the fjord.
