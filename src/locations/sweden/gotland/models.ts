@@ -52,14 +52,6 @@ export function giantChoir(kit: Kit, p: P) {
   const lid = kit.live(g, 0.13, 0.6, 0); roof(kit, lid, TAR, 0.77, 0.7, 0.5, 0, 0); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) kit.rod(lid, '#4d4744', [-0.37 + i * 0.185, 0.005, s * 0.353], [-0.37 + i * 0.185, 0.5, 0.003 * s], 0.008)
   return Object.assign(g, { courses: layers, door, panes, lid })
 }
-/** The cathedral of Visby: white walls, red roof, three black tops. East is +x. */
-export function cathedral(kit: Kit, p: P) {
-  const g = kit.group(p), top = (x: number, z: number, y: number, w: number, k: number) => { kit.disk(g, TAR, w * 0.62, w * 0.5, x, y, z, w * 0.5, 8); kit.disk(g, TAR, w * 0.36, w * 0.75 * k, x, y + w * 0.5, z, w * 0.33, 8); kit.ball(g, TAR, w * 0.5, x, y + w * (0.55 + 0.75 * k), z, w * 0.32); kit.disk(g, TAR, w * 0.26, w * 0.45 * k, x, y + w * (0.75 + 0.75 * k), z, w * 0.22, 8); kit.cone(g, TAR, w * 0.36, w * 1.3, x, y + w * (0.75 + 1.2 * k), z, 8); kit.ball(g, '#e2b04a', 0.013, x, y + w * (2.05 + 1.2 * k), z) }
-  kit.box(g, LIME, 0.52, 0.3, 0.2); roof(kit, g, TILE[0], 0.54, 0.24, 0.14, 0, 0.3); for (const s of [-1, 1]) { kit.box(g, LIME, 0.46, 0.17, 0.09, 0, 0, s * 0.14); const r = kit.box(g, TILE[1], 0.48, 0.015, 0.12, 0, 0.19, s * 0.145); r.rotation.x = s * 0.45; for (let i = 0; i < 4; i++) kit.box(g, kit.window, 0.03, 0.08, 0.005, -0.17 + i * 0.115, 0.05, s * 0.187) }
-  kit.box(g, LIME, 0.17, 0.46, 0.17, -0.33, 0, 0); for (const s of [-1, 1]) arch(kit, g, '#4b4a52', 0.05, 0.09, -0.33, 0.33, s * 0.087, 0.006); top(-0.33, 0, 0.46, 0.17, 1)
-  for (const s of [-1, 1]) { kit.box(g, LIME, 0.095, 0.46, 0.095, 0.26, 0, s * 0.105); top(0.26, s * 0.105, 0.46, 0.11, 1.2) }
-  return g
-}
 /** A merchant's house with a stepped gable to the street (+z). */
 export function stepped(kit: Kit, p: P, x: number, z: number, w: number, d: number, h: number, turn: number, i: number) {
   const g = kit.group(p, x, 0, z), wall = ['#f1e6cd', '#efe9da', '#e6c890', '#e9d3c0', '#dfe0d2'][i % 5], a = w / 2, n = 4, up = w * 0.75; g.rotation.y = turn
@@ -67,12 +59,6 @@ export function stepped(kit: Kit, p: P, x: number, z: number, w: number, d: numb
   const o: [number, number][] = [[-a, 0], [a, 0]]; for (let k = 0; k < n; k++) { const u = a * (1 - k / n), y = (up * 1.12 * (k + 1)) / n; o.push([u, y], [u - a / n, y]) } for (let k = n - 1; k >= 0; k--) { const u = a * (1 - k / n), y = (up * 1.12 * (k + 1)) / n; if (k < n - 1) o.push([-(u - a / n), y]); o.push([-u, y]) }
   for (const s of [-1, 1]) kit.cut(g, wall, o, 0.025, 0, h, s * (d / 2 - 0.012))
   for (const s of [-1, 1]) for (const [u, v] of [[-0.24, 0.55], [0.24, 0.55], [0, 1.15]]) kit.box(g, v > 1 ? '#5d5148' : kit.window, w * 0.17, h * 0.26, 0.012, u * w, h * v, (s * d) / 2); kit.box(g, '#5d4a3c', w * 0.2, h * 0.36, 0.014, 0, 0, d / 2)
-  return g
-}
-/** What is left of Sankta Karin: arches, and no roof. */
-export function ruin(kit: Kit, p: P) {
-  const g = kit.group(p), bay = (x: number, z: number, turn: number, h: number) => { const o = kit.group(g, x, 0, z); o.rotation.y = turn; const s = new T.Shape([[-0.1, 0], [-0.075, 0], [-0.075, h * 0.5], [-0.04, h * 0.7], [0, h * 0.78], [0.04, h * 0.7], [0.075, h * 0.5], [0.075, 0], [0.1, 0], [0.1, h * (0.86 + 0.14 * dice(x, z))], [0.03, h], [-0.1, h * (0.9 + 0.1 * dice(z, x))]].map(([a, b]) => new T.Vector2(a, b))); kit.mesh(o, new T.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: false }).translate(0, 0, -0.017), STONE[Math.floor(dice(x, z) * 3)]) }
-  for (let i = 0; i < 3; i++) { bay(-0.2 + i * 0.2, -0.13, 0, 0.3); bay(-0.2 + i * 0.2, 0.13, 0, i === 1 ? 0.2 : 0.27) } bay(0.3, 0, Math.PI / 2, 0.36); bay(-0.3, 0, Math.PI / 2, 0.24); kit.box(g, '#8fae5c', 0.6, 0.012, 0.26)
   return g
 }
 
@@ -83,6 +69,23 @@ export function sheep(kit: Kit, p: P, size = 1, i = 0) {
   for (const x of [-0.07, 0.07]) for (const z of [-0.045, 0.045]) kit.box(g, '#26242a', 0.028, 0.11, 0.028, x, 0, z)
   const head = kit.live(g, 0.13, 0.22, 0); kit.ball(head, '#26242a', 0.05, 0.035, 0, 0, 0.042, 0.036); kit.ball(head, wool, 0.04, 0, 0.03, 0); for (const s of [-1, 1]) { kit.ball(head, '#26242a', 0.025, 0.0, 0.015, s * 0.055, 0.011, 0.014); kit.ball(head, '#ffffff', 0.009, 0.062, 0.018, s * 0.022) }
   return Object.assign(g, { head })
+}
+/** A Gotland pony, .42 tall at size 1, that looks along +x. */
+export function russ(kit: Kit, p: P, coat: string, mane: string, size = 1) {
+  const g = kit.live(p), tilt = kit.live(g, -0.11, 0.17, 0), all = kit.live(tilt, 0.11, -0.17, 0), body = kit.live(all, 0, 0.21, 0); g.scale.setScalar(size); kit.ball(body, coat, 0.14, 0, 0, 0, 0.08, 0.075); kit.ball(body, coat, 0.082, -0.085, 0.012, 0, 0.08, 0.072); kit.ball(body, coat, 0.07, 0.08, 0.005, 0, 0.075, 0.066)
+  const tail = kit.live(body, -0.155, 0.045, 0); kit.tube(tail, mane, [[0, 0, 0], [-0.045, -0.02, 0], [-0.055, -0.1, 0], [-0.045, -0.17, 0]], 0.024)
+  const neck = kit.live(body, 0.1, 0.03, 0); kit.rod(neck, coat, [-0.02, -0.02, 0], [0.085, 0.125, 0], 0.047); kit.ball(neck, coat, 0.074, 0.125, 0.125, 0, 0.04, 0.038).rotation.z = -0.55; kit.ball(neck, mane, 0.028, 0.175, 0.088, 0, 0.025, 0.029)
+  for (const s of [-1, 1]) { kit.cone(neck, coat, 0.015, 0.045, 0.085, 0.155, s * 0.024, 5); kit.ball(neck, '#141014', 0.01, 0.132, 0.14, s * 0.034); kit.ball(neck, mane, 0.03, 0.0, 0.085, s * 0.035, 0.05, 0.014).rotation.z = -0.6; kit.ball(neck, mane, 0.028, 0.045, 0.125, s * 0.032, 0.045, 0.014).rotation.z = -0.6 }
+  kit.tube(neck, mane, [[-0.045, 0.045, 0], [0.015, 0.125, 0], [0.075, 0.182, 0], [0.12, 0.165, 0]], 0.026)
+  const legs = [[0.09, 0.042], [0.09, -0.042], [-0.11, 0.042], [-0.11, -0.042]].map(([x, z]) => { const l = kit.live(all, x, 0.17, z); kit.rod(l, coat, [0, 0, 0], [0, -0.13, 0], 0.022); kit.box(l, mane, 0.046, 0.04, 0.043, 0.004, -0.17, 0); return l })
+  return Object.assign(g, {
+    /** `k` 0 stands, .4 walks, 1 gallops; `t` keeps the time. */
+    step(k: number, t: number) { const s = 6 + 8 * k; legs.forEach((l, i) => { l.rotation.z = Math.sin(t * s + (k > 0.8 ? (i < 2 ? 0 : 2.4) + (i % 2) * 0.5 : i % 3 ? Math.PI : 0)) * 0.75 * Math.min(1, k * 1.6) }); body.position.y = 0.21 + 0.025 * k * Math.abs(Math.sin(t * s)); tail.rotation.z = -0.8 * k },
+    /** Up on the hind legs. After `step`, because the front legs beat the air. */
+    rear(k: number, t = 0) { tilt.rotation.z = 0.95 * k; if (k > 0) legs.forEach((l, i) => { l.rotation.z = i > 1 ? -0.95 * k : k * (0.5 + 0.5 * Math.sin(t * 13 + i * 2)) }) },
+    /** 0 looks ahead, -1 grazes, 1 looks up. */
+    nod(k: number) { neck.rotation.z = k < 0 ? k * 1.95 : k * 0.35 },
+  })
 }
 /** A shelter for lambs on Fårö: low walls of stone, and a roof of sedge that nearly touches the ground. */
 export function lambgift(kit: Kit, p: P) {

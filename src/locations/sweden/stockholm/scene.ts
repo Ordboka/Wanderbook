@@ -4,7 +4,8 @@ import { TAU, dice, lerp } from '@/engine/ease'
 import { dress, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { bus, train, waxholmBoat } from '../vehicles'
-import { COURSE, august, ground, outer } from './ground'
+import { finds } from './finds'
+import { CITY, COURSE, august, ground, outer } from './ground'
 import place from './location'
 import { city, skerry, smoke, steamer, summerhouse, yacht } from './models'
 import { secrets } from './secrets'
@@ -28,14 +29,16 @@ export default defineScene(place, {
     kit.island(root, { r: land.rim, top: kit.water('#2a7aa6', '#8ccfdd'), soil: '#2c6d92', rock: '#69707c' })
     const lines = dress(kit, root, land, { tint: august, step: 0.15, sea: ['#2a7aa6', '#8ccfdd'] })
     locate(land.locate); beyond(land)
-    city(kit, root, { norr: land.spot('norrmalm'), gamla: land.spot('gamla'), soder: land.spot('soder') })
+    city(kit, root, { norr: land.spot('norrmalm'), soder: land.spot('soder') })
 
     // ---------- houses, and a cottage with a jetty on every island that has room for one ----------
-    for (const h of land.homes) if (h.y > 0.04) kit.box(home(kit, root, h.i % 7 === 3 ? 'ochre' : h.i % 7 === 5 ? 'town' : h.i % 9 === 4 ? 'shed' : 'falu', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i }), '#a59a90', 0.23, 0.14, 0.32, 0, -0.14, 0)
+    const hall = land.spot('sigtuna'), mine = land.spot('ytterby') // nobody builds in front of these two
+    for (const h of land.homes) if (h.y > 0.04 && land.clear(h.x, h.z) > 0.38 && Math.hypot(h.x - hall.x, h.z - hall.z - 0.85) > 0.7 && Math.hypot(h.x - mine.x + 0.6, h.z - mine.z - 0.65) > 0.65) kit.box(home(kit, root, h.i % 7 === 3 ? 'ochre' : h.i % 7 === 5 ? 'town' : h.i % 9 === 4 ? 'shed' : 'falu', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i }), '#a59a90', 0.23, 0.14, 0.32, 0, -0.14, 0)
     const course = new T.CatmullRomCurve3(COURSE.map(([a, b]) => land.locate(a, b).setY(0))).getSpacedPoints(60); course.forEach((v) => land.keep(v.x, v.z, 0.16))
+    const quay = land.locate(...CITY); land.keep(quay.x + 1.1, quay.z + 0.85, 0.6) // where the boats lie in the evening, and are to be seen
     const busy = [land.spot('birka'), land.spot('boats')], cottages: [number, number][] = [], clear = (x: number, z: number) => land.lakes.every((l) => !(x > l.x0 && x < l.x1 && z > l.z0 && z < l.z1))
     for (let i = 0; i < 9000 && cottages.length < 62; i++) {
-      const x = (dice(i, 41) - 0.5) * 34, z = (dice(i, 42) - 0.5) * 34; if (!land.own(x, z) || !clear(x, z) || !land.inside(x, z) || land.height(x, z) < 0.06 || !land.free(x, z, 0.19) || !land.level(x, z, 0.14, 0.1) || busy.some((s) => Math.hypot(x - s.x, z - s.z) < 2) || cottages.some(([a, b]) => Math.hypot(a - x, b - z) < 0.9)) continue
+      const x = (dice(i, 41) - 0.5) * 34, z = (dice(i, 42) - 0.5) * 34; if (!land.own(x, z) || !clear(x, z) || !land.inside(x, z) || land.height(x, z) < 0.06 || !land.free(x, z, 0.19) || land.clear(x, z) < 0.42 || land.homes.some((h) => Math.hypot(h.x - x, h.z - z) < 0.6) || !land.level(x, z, 0.14, 0.1) || busy.some((s) => Math.hypot(x - s.x, z - s.z) < 2) || cottages.some(([a, b]) => Math.hypot(a - x, b - z) < 0.9)) continue
       // Which way the water is.
       const way = Array.from({ length: 12 }, (_, k) => (k / 12) * TAU).map((a) => { const s = [0.1, 0.2, 0.3, 0.4, 0.5].find((d) => sea(x + Math.sin(a) * d, z + Math.cos(a) * d)); return { a, s: s ?? 9, open: [0.45, 0.6, 0.75].every((d) => sea(x + Math.sin(a) * d, z + Math.cos(a) * d)) } }).filter((w) => w.open && w.s < 0.45).sort((p, q) => p.s - q.s)[0]
       if (!way) continue
@@ -84,6 +87,6 @@ export default defineScene(place, {
     })
 
     const world = { kit, root, sound, sparks, secret, act }
-    sights(world); secrets(world)
+    sights(world); secrets(world); finds(world)
   },
 })

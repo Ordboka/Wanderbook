@@ -1,11 +1,10 @@
 // What the big things on the map do when somebody reads about them.
 import * as T from 'three'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
-import type { P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { doll, face, limb, show } from '../shared'
 import { CHURCHES, ground } from './ground'
-import { GRASS, LIME, STONE, around, cathedral, church, dogRock, giantChoir, guillemot, light, rauk, rock, ruin, sheep, stepped } from './models'
+import { GRASS, LIME, STONE, church, dogRock, giantChoir, guillemot, light, pine, rauk, rock, russ, sheep } from './models'
 
 export type Cue = [number, () => void]
 export type Stage = Pick<World3D, 'kit' | 'root' | 'sound' | 'sparks' | 'act' | 'secret'>
@@ -51,44 +50,36 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     })
   }
 
-  // ---------- Visby and its wall ----------
+  // ---------- the ponies on Lojsta hed ----------
   {
-    const s = spot('visby'), g = kit.live(root, s.x, s.y, s.z), RING: P2[] = [[0.1, 1.06], [-0.62, 1.0], [-0.92, 0.3], [-0.86, -0.5], [-0.62, -1.1], [0.0, -1.16], [0.62, -0.85], [0.95, -0.15], [0.78, 0.6]], GX = -0.2, GZ = 1.035
-    const town = kit.group(g); kit.area(town, '#d6ccb0', RING, { y: -0.02, h: 0.03, soft: false }); kit.path(town, '#ece4d0', [[GX, 1.06], [-0.16, 0.7], [-0.25, 0.3], [-0.3, -0.2], [-0.2, -0.75]], 0.1, { y: 0.018 }); kit.path(town, '#ece4d0', [[-0.25, 0.3], [0.2, 0.22], [0.6, 0.15]], 0.08, { y: 0.018 })
-    const dome = cathedral(kit, town); dome.position.set(0.3, 0.01, -0.3); dome.scale.setScalar(1.25); const kat = ruin(kit, town); kat.position.set(0.18, 0.01, 0.42); kat.rotation.y = 0.1
-    // Stepped gables down by the harbour, small houses up the hill.
-    const plots: [number, number, number, number, number, number][] = [[-0.52, 0.72, 0.17, 0.22, 0.25, 0.1], [-0.62, 0.44, 0.18, 0.24, 0.3, 0.05], [-0.68, 0.12, 0.17, 0.22, 0.26, 0], [-0.68, -0.18, 0.19, 0.24, 0.32, 0], [-0.62, -0.48, 0.17, 0.22, 0.26, -0.1], [-0.5, -0.78, 0.18, 0.22, 0.28, -0.2], [-0.42, 0.22, 0.15, 0.2, 0.2, 0.1], [-0.46, -0.03, 0.15, 0.19, 0.18, 0], [-0.44, -0.3, 0.15, 0.2, 0.2, 0], [-0.02, 0.8, 0.16, 0.2, 0.2, -0.2], [0.24, 0.8, 0.15, 0.2, 0.18, 0.1], [0.52, 0.62, 0.15, 0.2, 0.17, 0.3], [0.66, 0.36, 0.15, 0.2, 0.18, 0.6], [0.7, -0.02, 0.15, 0.2, 0.17, 1.2], [0.05, -0.84, 0.16, 0.2, 0.2, 0.2], [0.32, -0.76, 0.15, 0.2, 0.18, -0.3], [-0.22, -0.95, 0.15, 0.18, 0.2, 0.1], [-0.02, 0.06, 0.15, 0.18, 0.17, 0.3]]
-    plots.forEach(([x, z, w, d, h, turn], i) => stepped(kit, town, x, z, w, d, h, turn, i))
-    for (const [x, z] of [[0.5, 0.02], [0.44, 0.24], [-0.08, 0.5], [0.0, -0.5], [0.62, -0.5], [-0.1, -0.6], [0.36, 0.62], [0.76, 0.2]]) { kit.ball(town, '#6f9a52', 0.075, x, 0.09, z, 0.085); kit.ball(town, '#7dab5c', 0.05, x + 0.05, 0.12, z + 0.02) }
-    const steps = around(RING, 34), wall = steps.flatMap(({ x, z, dx, dz }, i) => {
-      if (Math.abs(x - GX) < 0.2 && z > 0.9) return []
-      const o = kit.live(g, x, 0, z); o.rotation.y = Math.atan2(-dz, dx); const long = 0.215, c = STONE[i % 3]; kit.box(o, c, long, 0.2, 0.055, long / 2, -0.03, 0); for (const u of [0.03, 0.1, 0.17]) kit.box(o, c, 0.04, 0.045, 0.055, u + 0.02, 0.17, 0)
-      if (i % 3 === 1) { kit.box(o, STONE[(i + 1) % 3], 0.13, 0.36 + 0.06 * dice(i, 2), 0.13, 0.1, -0.03, 0); for (const u of [-0.045, 0.045]) for (const v of [-0.045, 0.045]) kit.box(o, STONE[i % 3], 0.04, 0.05, 0.04, 0.1 + u, 0.33 + 0.06 * dice(i, 2), v); for (const v of [-1, 1]) kit.box(o, '#4b443c', 0.02, 0.07, 0.004, 0.1, 0.19, v * 0.066) }
-      return [{ o, i }]
-    })
-    const gate = kit.live(g, GX, 0, GZ); for (const x of [-0.13, 0.13]) kit.box(gate, STONE[1], 0.13, 0.46, 0.15, x, -0.03, 0); kit.box(gate, STONE[1], 0.14, 0.2, 0.15, 0, 0.23, 0); for (const x of [-0.16, -0.055, 0.055, 0.16]) for (const z of [-0.055, 0.055]) kit.box(gate, STONE[0], 0.06, 0.06, 0.04, x, 0.43, z); for (const x of [-0.27, 0.27]) kit.box(gate, STONE[0], 0.17, 0.2, 0.055, x, -0.03, 0)
-    const grid = kit.live(gate, 0, 0.23, 0.0); for (let i = 0; i < 5; i++) kit.box(grid, '#4a3b30', 0.014, 0.23, 0.014, -0.052 + i * 0.026, 0, 0); for (const y of [0.05, 0.13, 0.2]) kit.box(grid, '#4a3b30', 0.13, 0.014, 0.014, 0, y, 0); grid.scale.y = 0.1
-    const roses = kit.live(g), bushes = Array.from({ length: 15 }, (_, i) => { const { x, z } = steps[(i * 2 + 1) % 34], q = kit.live(roses, x, 0, z), out = Math.hypot(x, z) || 1; q.position.set(x + (x / out) * 0.09, 0.0, z + (z / out) * 0.09); q.visible = !(Math.abs(x - GX) < 0.3 && z > 0.9); kit.ball(q, '#5f8f48', 0.07, 0, 0.04, 0, 0.08); for (let k = 0; k < 6; k++) kit.ball(q, ['#e0486a', '#f7a8bb', '#d8303f'][(i + k) % 3], 0.024, Math.cos(k * 1.05) * 0.05, 0.05 + 0.05 * dice(k, i), Math.sin(k * 1.05) * 0.055); return q })
-    const cast = kit.live(g), cart = kit.live(cast); kit.box(cart, '#8a5f3c', 0.24, 0.05, 0.15, 0, 0.08, 0); for (const z of [-0.08, 0.08]) { kit.box(cart, '#74502f', 0.24, 0.05, 0.012, 0, 0.12, z); const w = kit.ring(cart, '#5b3f28', 0.065, 0.012, 0, 0.065, z * 1.15); w.name = 'wheel' } for (let i = 0; i < 7; i++) kit.ball(cart, ['#e8ddb8', '#c9b06a', '#7a9a4a'][i % 3], 0.045, -0.08 + (i % 4) * 0.055, 0.16, i > 3 ? 0.03 : -0.03); for (const z of [-0.05, 0.05]) kit.rod(cart, '#74502f', [0.12, 0.1, z], [0.3, 0.12, z], 0.009)
-    const farmers = [0, 1, 2].map((i) => { const c = ['#8a6a3c', '#5e7a4a', '#7a4a3a'][i], d = doll(kit, cast, c, { trousers: '#5b4a3c', hair: ['#c9a25a', '#6d4630', '#a9a196'][i], ...(i === 1 ? { skirt: '#4a5f7a', scarf: '#efe6d2' } : { hat: '#a08a5c' }) }); return { d, arms: [limb(kit, d, c, -1), limb(kit, d, c, 1)] } }), flock = [0, 1].map((i) => sheep(kit, cast, 0.6, i)), guard = doll(kit, cast, '#a5303a', { hat: '#9aa3ab', trousers: '#3a3f4c' }), stop = limb(kit, guard, '#a5303a', 1), y = (x: number, z: number) => Math.max(0, floor(s.x + x, s.z + z) - s.y)
-    act('visby', g, {
-      seconds: 14.5,
-      cues: [[0.4, () => sound.hiss({ from: 400, to: 150, dur: 0.8, vol: 0.12 })], ...Array.from({ length: 11 }, (_, i): Cue => [1.6 + i * 0.36, () => sound.note(38 + (i % 4) * 2 + i, { voice: 'wood', dur: 0.12, vol: 0.2 })]), [6.3, () => { sound.note(30, { voice: 'wood', dur: 0.4, vol: 0.3 }); sound.hiss({ from: 900, to: 200, dur: 0.3, vol: 0.16 }) }], [7, () => sound.tune('55:.5 54:.5 53:.5 52:1', { bpm: 170, voice: 'brass', vol: 0.09 })], [9.3, () => sound.tune('60:.5 64:.5 67:.5 72:1', { bpm: 190, voice: 'brass', vol: 0.12 })], [10, () => sound.tune('76:.5 79:.5 84:.5 83:.5 79:.5 84:1.5', { bpm: 180, voice: 'glass', vol: 0.11 })]],
+    const s = spot('russ'), g = kit.live(root, s.x, s.y, s.z); kit.disk(g, '#8fb45c', 0.98, 0.03, 0, -0.015, 0, 0.95, 30); for (const [x, z, r] of [[-0.3, -0.35, 0.3], [0.4, 0.05, 0.34], [-0.1, 0.42, 0.26]]) kit.disk(g, '#a5c56c', r, 0.004, x, 0.014, z)
+    for (let i = 0; i < 9; i++) { const a = Math.PI * (1.04 + (0.92 * i) / 8), x = Math.cos(a) * 0.86, z = Math.sin(a) * 0.8; if (i !== 1) pine(kit, g, x, 0.01, z, 0.52 + 0.24 * dice(i, 2), i) } for (let i = 0; i < 26; i++) { const a = dice(i, 1) * TAU, r = 0.86 * Math.sqrt(dice(i, 2)); kit.ball(g, ['#ffffff', '#f2c230', '#c65fa0'][i % 3], 0.013, Math.cos(a) * r, 0.03, Math.sin(a) * r) }
+    // The box he comes in.
+    const box = kit.live(g, -0.6, 0.012, -0.36); box.rotation.y = -0.45; kit.box(box, '#f4f1e8', 0.46, 0.035, 0.27, 0, 0.07, 0); for (const z of [-0.125, 0.125]) { kit.box(box, '#3f6f58', 0.46, 0.2, 0.02, 0, 0.1, z); kit.box(box, '#f4f1e8', 0.46, 0.04, 0.022, 0, 0.18, z); for (const x of [-0.07, 0.07]) kit.disk(box, '#2b2a2e', 0.05, 0.03, x, 0.05, z * 1.12, 0.05, 14).rotation.x = Math.PI / 2 } kit.box(box, '#3f6f58', 0.02, 0.3, 0.27, -0.23, 0.1, 0); kit.box(box, '#f4f1e8', 0.48, 0.02, 0.29, 0, 0.41, 0); for (const z of [-0.125, 0.125]) for (const x of [-0.22, 0.22]) kit.box(box, '#d9d5c8', 0.018, 0.13, 0.018, x, 0.29, z); kit.rod(box, '#4a4c52', [-0.23, 0.08, 0], [-0.4, 0.06, 0], 0.014)
+    const ramp1 = kit.live(box, 0.235, 0.08, 0); kit.box(ramp1, '#3f6f58', 0.018, 0.24, 0.25); for (const y of [0.05, 0.11, 0.17]) kit.box(ramp1, '#f4f1e8', 0.024, 0.012, 0.23, 0, y, 0)
+    const COAT = [['#6d4630', '#2b201d'], ['#b98a52', '#3a2a22'], ['#4a3830', '#1f1a1a'], ['#8f5a34', '#2b201d'], ['#c9a26a', '#4a3526'], ['#5b3d2c', '#231b1a']], STAND = [[0.12, -0.44, 0.4], [0.6, -0.36, 2.9], [0.8, 0.06, 3.5], [0.6, 0.5, 2.5], [0.02, 0.76, 0.2], [-0.68, 0.3, 0.3]] as const
+    const mares = STAND.map(([x, z, turn], i) => { const o = russ(kit, g, COAT[i][0], COAT[i][1], 0.72); o.position.set(x, 0.012, z); o.rotation.y = turn; return o }), foals = [[0.4, 0.27, 0.2], [0.74, -0.16, 2.2]].map(([x, z, turn], i) => { const o = russ(kit, g, ['#a5744a', '#7a5236'][i], '#4a3526', 0.44); o.position.set(x, 0.012, z); o.rotation.y = turn; return o })
+    const he = russ(kit, g, '#2f2624', '#16110f', 0.86), old = mares[5], V1 = 2.7, V2 = 8.5, V3 = 10.4, NUDGE = 12.7, neigh = (q: number, top: number): Cue => [q, () => { sound.glide(top, top * 0.45, { dur: 0.7, type: 'sawtooth', vol: 0.035 }); sound.glide(top * 1.02, top * 0.5, { dur: 0.75, vol: 0.09 }) }]
+    // Once round all of them, so that nobody can say they did not see him.
+    const lap = (k: number) => { const a = 2.5 - k * TAU; return { x: 0.05 + 0.27 * Math.cos(a), z: 0.13 + 0.26 * Math.sin(a) } }
+    act('russ', g, {
+      seconds: 17,
+      cues: [[0.5, () => sound.note(41, { voice: 'wood', dur: 0.2, vol: 0.24 })], ...[1.2, 1.38, 1.56, 1.74, 1.92, 2.1].map((q): Cue => [q, () => sound.note(48, { voice: 'wood', dur: 0.05, vol: 0.14 })]), neigh(V1, 1250), [V1 + 0.2, () => sound.tune('67:.5 72:.5 76:1', { bpm: 190, voice: 'brass', vol: 0.09 })], ...Array.from({ length: 16 }, (_, i): Cue => [5.1 + i * 0.19, () => sound.note(i % 3 ? 50 : 45, { voice: 'wood', dur: 0.05, vol: 0.13 })]), neigh(V2, 1350), [V2 + 0.2, () => sound.tune('69:.5 74:.5 78:1', { bpm: 190, voice: 'brass', vol: 0.1 })], neigh(V3, 2300), [V3 + 0.15, () => sound.tune('91:.5 96:.5', { bpm: 190, voice: 'glass', vol: 0.09 })], [11.4, () => sound.tune('60:.5 59:.5 57:1', { bpm: 150, voice: 'brass', vol: 0.06 })], [NUDGE, () => { sound.note(43, { voice: 'wood', dur: 0.12, vol: 0.22 }) }], [14, () => sound.tune('67:.5 71:.5 74:1', { bpm: 150, voice: 'glass', vol: 0.08 })], neigh(15, 2500)],
       play(t) {
-        // The town had no wall towards the land. Up it goes, all the way round, and down comes the gate in front of the farmers. That was then: now it is open.
-        cast.visible = t > 0
-        wall.forEach(({ o, i }) => { const at = 1.5 + i * 0.12, k = t < 1.2 ? 1 - ramp(t, 0.2, 0.9) : pop(part(t, at, at + 0.45)); o.visible = k > 0.01; o.scale.y = Math.max(0.01, k) })
-        gate.visible = t < 0.9 || t > 5.3; gate.scale.y = Math.max(0.01, t < 1.2 ? 1 - ramp(t, 0.2, 0.9) : pop(part(t, 5.3, 5.8)))
-        const shut = part(t, 6.05, 6.3) ** 2 * (1 - ramp(t, 9.2, 9.9)); grid.position.y = lerp(0.23, 0.0, shut); grid.scale.y = lerp(0.1, 1, shut)
-        bushes.forEach((q, i) => { const k = t < 1 ? 1 - ramp(t, 0.1, 0.5) : pop(part(t, 9.9 + i * 0.1, 10.5 + i * 0.1)); q.scale.setScalar(Math.max(0.01, k)) })
-        // One after the other up to the gate, and through it when it opens.
-        const path = (late: number) => { const a = ramp(t, 2.2 + late * 0.7, 5.6 + late * 0.35), b = part(t, 9.9 + late * 0.45, 12.4 + late * 0.45); return b > 0 ? { x: GX + 0.02, z: lerp(1.24 + late * 0.12, 0.45, b), go: b < 1, in: b } : { x: lerp(0.75 + late * 0.27, GX + 0.02 + late * 0.16, a), z: lerp(1.5, 1.24 + 0.05 * late, a), go: a > 0 && a < 1, in: 0 } }
-        const place = (o: T.Object3D, late: number, size: number, dx = 0) => { const p = path(late); show(o, hold(t, 1.6 + late * 0.3, 2 + late * 0.3, 12.3 + late * 0.45, 12.7 + late * 0.45) * (p.in >= 1 ? 0 : 1), size); const x = p.x + dx * (1 - p.in); o.position.set(x, y(x, p.z) + 0.015 + (p.go ? 0.02 * Math.abs(Math.sin(t * 10 + late * 3)) : 0), p.z); return p }
-        farmers.forEach(({ d, arms }, i) => { const p = place(d, [0, 1.1, 2.0][i], 0.5), cross = hold(t, 6.5, 6.8, 9, 9.4); d.rotation.y = p.go && !p.in ? -Math.PI / 2 - 0.3 : Math.PI; arms.forEach((a, k) => { a.rotation.x = -cross * (2.3 + 0.5 * Math.sin(t * 13 + i + k * 2)) - 2.6 * hold(t, 9.3, 9.6, 10.2, 10.6) }) })
-        const c = place(cart, 0.55, 0.9, 0.06); cart.rotation.y = c.in ? Math.PI / 2 : lerp(Math.PI, Math.PI * 0.62, ramp(t, 4.4, 5.6)); if (!c.in) cart.position.z += 0.1; flock.forEach((o, i) => { const p = place(o, 1.5 + i * 0.35, 0.6, 0.1); o.rotation.y = p.in ? Math.PI / 2 : Math.PI - 0.3 })
-        show(guard, hold(t, 5.7, 6, 13, 13.4), 0.42); guard.position.set(GX, 0.44, GZ + 0.03); stop.rotation.x = -1.6 * hold(t, 6.2, 6.5, 8.9, 9.2) - 2.6 * hold(t, 9.4, 9.7, 12.6, 13); guard.rotation.y = 0.35 * Math.sin(t * 3) * hold(t, 6.6, 6.9, 8.8, 9.1)
+        // One stallion, all summer, for fifty mares. He has prepared an entrance. They are having lunch.
+        const down = ramp(t, 0.3, 0.6) * (1 - ramp(t, 16.2, 16.7)); ramp1.rotation.z = -down * 1.85
+        const see = hold(t, V1 - 0.1, V1 + 0.25, 4.1, 4.4); mares.forEach((o, i) => { o.nod(lerp(-1, 0.7, hold(t, V1 - 0.1 + i * 0.05, V1 + 0.2 + i * 0.05, 4 + i * 0.09, 4.3 + i * 0.09)) + 0.06 * Math.sin(t * 5 + i * 2) * (1 - see)); o.step(0, t); o.rear(0) })
+        // The old one comes over and shows him where the grass is.
+        { const k = ramp(t, 11.5, 12.6), back = ramp(t, 15.4, 16.6), m = k * (1 - back), [x, z, turn] = STAND[5]; old.position.set(lerp(x, -0.36, m), 0.012, lerp(z, 0.24, m)); old.rotation.y = turn + 0.1 * m; if (t > 11.3) { old.nod(lerp(-1, 0.1, hold(t, 11.3, 11.6, 13.2, 13.7)) + 0.6 * hop(t, NUDGE - 0.15, NUDGE + 0.2)); old.step((k > 0 && k < 1) || (back > 0 && back < 1) ? 0.4 : 0, t) } }
+        const go = part(t, 1.0, 2.5), run = part(t, 5.0, 8.1), r = lap(ramp(run, 0, 1)), n = lap(Math.min(1, ramp(run, 0, 1) + 0.02)), p0 = lap(0), out = ramp(go, 0, 1); show(he, t > 0.6 ? 1 - ramp(t, 16.1, 16.6) : 0, 0.86)
+        he.position.set(lerp(-0.62, p0.x, out), 0.012 + 0.1 * (1 - ramp(go, 0.15, 0.5)), lerp(-0.37, p0.z, out)); he.rotation.y = lerp(-0.45, -0.75, ramp(go, 0.2, 0.6)); if (run > 0) { he.position.set(r.x, 0.012, r.z); if (run < 0.985) he.rotation.y = Math.atan2(-(n.z - r.z), n.x - r.x) } if (run >= 0.985 || (t > V1 - 0.3 && run <= 0)) he.rotation.y = -0.35
+        he.step(run > 0 && run < 1 ? 1 : go > 0 && go < 1 ? 0.6 : 0, t); he.rear(hold(t, V1, V1 + 0.35, V1 + 0.9, V1 + 1.25) + hold(t, V2, V2 + 0.35, V2 + 0.9, V2 + 1.25), t); const sad = ramp(t, 11.2, 11.7), eat = ramp(t, 13.5, 14); he.nod(0.6 * (1 - sad) - 0.45 * sad - 0.55 * eat + 0.05 * Math.sin(t * 5) * eat)
+        if (t > NUDGE) { he.position.x += 0.05 * ramp(t, NUDGE, NUDGE + 0.2) + 0.03 * hop(t, NUDGE, NUDGE + 0.3) } he.rotation.y += -0.25 * hold(t, V3 + 0.2, V3 + 0.5, 11.2, 11.6)
+        // Somebody has been watching after all.
+        foals.forEach((o, i) => { const up = i ? 0 : hold(t, V3, V3 + 0.25, V3 + 0.6, V3 + 0.85) + hold(t, 15, 15.25, 15.8, 16.05); o.rear(up, t); o.step(0, t); o.nod(i ? 0.2 * Math.sin(t * 0.9) : lerp(-0.2, 0.8, hold(t, V1, V1 + 0.2, 15.9, 16.3))); if (!i) o.rotation.y = lerp(0.2, 2.6, hold(t, 9, 9.5, 16.1, 16.5)) })
       },
-      focus: 0.1, look: [0, 0.62, 0.2], walk: [[0, 0, 44], [4.8, 0, 44], [6.2, 0, 36, 0.7], [9.4, 0, 36, 0.7], [11.5, 0, 44]], photo: 7.4,
+      idle(t) { mares.forEach((o, i) => o.nod(-1 + 0.9 * ramp(Math.sin(t * 0.35 + i * 1.7), 0.75, 0.95) + 0.05 * Math.sin(t * 4 + i * 2))) },
+      focus: 0.058, look: [0, 0.35, 0.1], walk: [[0, 0, 30], [4.4, 0, 30], [6, 0, 34], [9.8, 0, 28, 0.85], [15.5, 0, 28, 0.85]], photo: 3.3,
     })
   }
 
@@ -137,8 +128,9 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     const s = spot('churches'), g = kit.live(root, s.x, s.y, s.z), big = giantChoir(kit, g); big.scale.setScalar(0.98); big.position.set(0.12, 0, -0.1)
     for (let i = 0; i < 9; i++) { const x = -0.75 + i * 0.19, z = 0.52 + 0.12 * (i % 2); kit.box(g, i % 2 ? '#8b8a86' : '#a9a59a', 0.05, 0.1, 0.02, x, 0, z) } for (const [x, z] of [[-0.85, -0.45], [0.88, -0.35], [0.9, 0.15]]) { kit.rod(g, '#8a6a4c', [x, 0, z], [x, 0.25, z], 0.025); kit.ball(g, '#7fa552', 0.17, x, 0.38, z, 0.19) }
     // Nothing tall may stand in front of a show.
-    for (const k of ['raukar', 'visby', 'churches', 'hoard', 'truffle', 'stanga'] as const) { const q = spot(k); land.keep(q.x, q.z + q.r + 0.3, 0.55) } { const q = spot('visby'); land.keep(q.x + 0.75, q.z + 1.5, 0.6) }
-    const all = CHURCHES.map(([a, b], i) => { const [x, z] = land.clearing(a, b, 0.29), o = church(kit, root, i); o.position.set(x, floor(x, z) - 0.015, z); o.rotation.y = 0.1; o.scale.setScalar(1.3); return { o, late: dice(i, 11) } })
+    for (const k of ['raukar', 'visby', 'churches', 'hoard', 'truffle', 'stanga', 'russ', 'cave'] as const) { const q = spot(k); land.keep(q.x, q.z + q.r + 0.3, 0.55) } { const q = spot('cave'); land.keep(q.x, q.z + 1.9, 0.75) }
+    // Väskinde moves a little east: nobody finds room for it where it is, and then it stands in front of the cave.
+    const all = CHURCHES.map(([a, b], i) => { const [x, z] = land.clearing(a, b + (i === 84 ? 0.06 : 0), 0.39, 0.28), o = church(kit, root, i); o.position.set(x, floor(x, z) - 0.015, z); o.rotation.y = 0.1; o.scale.setScalar(1.3); return { o, late: dice(i, 11) } })
     // A light in every tower: one mesh for each strip of the island, which is why they leave while the churches are being built.
     const lights = Array.from({ length: 10 }, () => kit.live(root)); for (const [i, { o }] of [...all].sort((a, b) => a.o.position.z - b.o.position.z).entries()) for (const k of [-1, 1]) { const w = kit.box(lights[(i / 10) | 0], kit.window, 0.045, 0.055, 0.012, o.position.x - 0.065, o.position.y + 0.075, o.position.z + k * 0.1 + 0.005); w.rotation.y = 0.1 }
     const cast = kit.live(g), masons = [0, 1, 2, 3].map((i) => { const c = ['#b0653c', '#5f7a94', '#c9b27a', '#7d8a55'][i], d = doll(kit, cast, c, { trousers: '#5b4a3c', hat: i % 2 ? '#e9dcc0' : undefined, hair: ['#6d4630', '#c9a25a', '#8a5a34', '#4a3526'][i] }), arm = limb(kit, d, c, 1), hammer = kit.live(arm, 0.02, -0.18, 0); kit.rod(hammer, '#8a6a4c', [0, 0, -0.02], [0, 0, 0.13], 0.01); kit.box(hammer, '#6d737b', 0.07, 0.045, 0.045, 0, -0.022, 0.13); return { d, arm, hammer } })
