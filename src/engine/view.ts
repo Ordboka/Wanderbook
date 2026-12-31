@@ -17,7 +17,7 @@ const ENOUGH = 0.1
 const CELL = 0.5, MOMENTS = 7, MANY = 14
 
 /** Everything solid in a scene as it stands now, sorted into squares of ground, so that a line of sight only meets what is under it. */
-class Scenery {
+export class Scenery {
   readonly owner: Uint32Array
   private x0 = 0
   private z0 = 0
@@ -29,14 +29,21 @@ class Scenery {
   private list: Uint32Array
   private top: Float32Array
 
-  constructor(meshes: T.Mesh[]) {
+  /** `cell` is how wide the squares are. */
+  constructor(meshes: T.Mesh[], private cell = CELL) {
     const size = (m: T.Mesh) => Math.floor((m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3), count = meshes.reduce((n, m) => n + size(m), 0)
-    const tri = (this.tri = new Float32Array(count * 9)), both = (this.both = new Uint8Array(count)), v = new T.Vector3()
+    const tri = (this.tri = new Float32Array(count * 9)), both = (this.both = new Uint8Array(count))
     this.owner = new Uint32Array(count)
     let k = 0
     meshes.forEach((m, who) => {
-      const p = m.geometry.attributes.position, { index } = m.geometry, n = size(m), two = +((m.material as T.Material).side === T.DoubleSide)
-      for (let i = 0; i < n * 3; i++) v.fromBufferAttribute(p, index ? index.getX(i) : i).applyMatrix4(m.matrixWorld).toArray(tri, k * 9 + i * 3)
+      const p = m.geometry.attributes.position, { index } = m.geometry, n = size(m), two = +((m.material as T.Material).side === T.DoubleSide), e = m.matrixWorld.elements
+      // Written out, because a show can have a crowd of a hundred thousand triangles, and this is done for every moment of it.
+      for (let i = 0, o = k * 9; i < n * 3; i++, o += 3) {
+        const v = index ? index.getX(i) : i, x = p.getX(v), y = p.getY(v), z = p.getZ(v)
+        tri[o] = e[0] * x + e[4] * y + e[8] * z + e[12]
+        tri[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]
+        tri[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]
+      }
       both.fill(two, k, k + n)
       this.owner.fill(who, k, k + n)
       k += n
@@ -44,13 +51,13 @@ class Scenery {
     let x1 = -Infinity, z1 = -Infinity
     this.x0 = this.z0 = Infinity
     for (let i = 0; i < tri.length; i += 3) { this.x0 = Math.min(this.x0, tri[i]); x1 = Math.max(x1, tri[i]); this.z0 = Math.min(this.z0, tri[i + 2]); z1 = Math.max(z1, tri[i + 2]) }
-    if (tri.length) { this.nx = Math.floor((x1 - this.x0) / CELL) + 1; this.nz = Math.floor((z1 - this.z0) / CELL) + 1 }
+    if (tri.length) { this.nx = Math.floor((x1 - this.x0) / cell) + 1; this.nz = Math.floor((z1 - this.z0) / cell) + 1 }
     this.start = new Uint32Array(this.nx * this.nz + 1)
     this.top = new Float32Array(this.nx * this.nz).fill(-Infinity)
     const each = (f: (cell: number, k: number) => void) => {
       const t = this.tri
       for (let k = 0; k < both.length; k++) {
-        const o = k * 9, col = (x: number) => Math.floor((x - this.x0) / CELL), row = (z: number) => Math.floor((z - this.z0) / CELL)
+        const o = k * 9, col = (x: number) => Math.floor((x - this.x0) / this.cell), row = (z: number) => Math.floor((z - this.z0) / this.cell)
         const a = col(Math.min(t[o], t[o + 3], t[o + 6])), b = col(Math.max(t[o], t[o + 3], t[o + 6])), c = row(Math.min(t[o + 2], t[o + 5], t[o + 8])), d = row(Math.max(t[o + 2], t[o + 5], t[o + 8]))
         for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) f(j * this.nx + i, k)
       }
@@ -67,9 +74,10 @@ class Scenery {
   /** How far it is along this ray to the first thing, or `far` if there is nothing. With `any` it does not have to be the first. */
   reach({ origin: o, direction: d }: T.Ray, from: number, far: number, skip?: Uint8Array, any = false) {
     // Walk from square to square, as seen from above.
-    let i = Math.floor((o.x + d.x * from - this.x0) / CELL), j = Math.floor((o.z + d.z * from - this.z0) / CELL), t = from
-    const si = d.x > 0 ? 1 : -1, sj = d.z > 0 ? 1 : -1, di = Math.abs(CELL / d.x), dj = Math.abs(CELL / d.z)
-    let ti = d.x ? (this.x0 + (i + +(si > 0)) * CELL - o.x) / d.x : Infinity, tj = d.z ? (this.z0 + (j + +(sj > 0)) * CELL - o.z) / d.z : Infinity
+    const { cell: wide } = this
+    let i = Math.floor((o.x + d.x * from - this.x0) / wide), j = Math.floor((o.z + d.z * from - this.z0) / wide), t = from
+    const si = d.x > 0 ? 1 : -1, sj = d.z > 0 ? 1 : -1, di = Math.abs(wide / d.x), dj = Math.abs(wide / d.z)
+    let ti = d.x ? (this.x0 + (i + +(si > 0)) * wide - o.x) / d.x : Infinity, tj = d.z ? (this.z0 + (j + +(sj > 0)) * wide - o.z) / d.z : Infinity
     let first = far
     while (t < first) {
       const end = Math.min(ti, tj, far)

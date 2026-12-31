@@ -8,6 +8,7 @@ import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
 import type { Finale, Light } from './party'
 import { DETAIL, Pace } from './pace'
+import { first, sortBig } from './pick'
 import { sound } from './sound'
 import { clearest, parts, type Angle, type Plan } from './view'
 import { walkAt, wholeTurns, type Running, type Show, type World } from './world'
@@ -171,6 +172,7 @@ export class Stage {
     this.scene.add(world.root)
     world.root.updateMatrixWorld(true)
     parts(world)
+    sortBig(world.root)
     if (this.camera.aspect < 0.8) view = { ...view, ...view.portrait }
     // With grey land around it a place is seen from a little further off. Its close-ups are not.
     const back = outside ? 1 + ((outside.wide ?? 1.27) - 1) * 0.65 : 1
@@ -596,15 +598,15 @@ export class Stage {
     let sight: string | undefined, next: string | undefined, country: string | undefined
     for (const [u, v] of points) {
       this.point(x + u, y + v)
-      const first = this.ray.intersectObject(this.world.root, true).find((h) => shown(h.object) && !(h.object instanceof T.Sprite) && h.object !== this.world!.sparks.mesh && !h.object.userData.ghost)
-      for (let o = first?.object ?? null; o; o = o.parent) {
+      const found = first(this.world.root, this.ray, this.world.sparks.mesh)
+      for (let o = found?.object ?? null; o; o = o.parent) {
         if (o.userData.secret || o.userData.door) return o.userData
         if (u === 0 && v === 0) sight ??= o.userData.sight
       }
       // Scenery is baked together, so a sight is an area: did the finger land inside it?
-      if (first && u === 0 && v === 0 && !this.beneath) sight ??= this.world.sights.find((s) => !s.on && Math.abs(first.point.x - s.at.x) < s.size[0] / 2 && Math.abs(first.point.z - s.at.z) < s.size[1] / 2)?.id
+      if (found && u === 0 && v === 0 && !this.beneath) sight ??= this.world.sights.find((s) => !s.on && Math.abs(found.point.x - s.at.x) < s.size[0] / 2 && Math.abs(found.point.z - s.at.z) < s.size[1] / 2)?.id
       // During a show a tap on the land next door is more likely a miss.
-      if (first && u === 0 && v === 0 && !this.visit && !this.beneath) { next = this.world.whose(first.point.x, first.point.z); country = this.world.country(first.point.x, first.point.z) }
+      if (found && u === 0 && v === 0 && !this.visit && !this.beneath) { next = this.world.whose(found.point.x, found.point.z); country = this.world.country(found.point.x, found.point.z) }
     }
     return sight ? { sight } : next || country ? { next, country } : null
   }
@@ -858,4 +860,3 @@ function standing(o: T.Object3D) {
   o.traverseVisible((m) => { if (m instanceof T.Mesh && m.geometry.attributes.position?.count) bounds.union(piece.setFromObject(m)) })
   return bounds.isEmpty() ? centre(o) : bounds.getCenter(new T.Vector3())
 }
-const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))
