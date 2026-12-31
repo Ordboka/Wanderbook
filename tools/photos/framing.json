@@ -165,6 +165,9 @@
     "urnes": {"look": true},
     "fridtjof": {"look": true}
   },
+  "sweden/norrbotten/lulea": {
+    "tower": {"pitch": 50}
+  },
   "sweden/uppsala": {
     "linnaeus": {"zoom": 1.05, "dx": 0.08, "dy": -0.02},
     "mounds": {"zoom": 1.1, "dx": 0.04, "dy": -0.04},
