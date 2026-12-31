@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Malmö',
   kind: 'city',
   tagline: 'Sweden’s third city, flat, windy and full of bicycles. From the beach you can see Denmark.',
-  coords: [55.605, 13.0],
+  coords: [55.6, 13.03],
   sights: {
     torso: {
       name: 'Turning Torso',

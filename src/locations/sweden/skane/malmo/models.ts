@@ -24,7 +24,7 @@ export function house(kit: Kit, p: P, x: number, z: number, y: number, w: number
   if (shop) for (const s of [-1, 1]) { kit.box(g, kit.window, w * 0.86, each * 0.6, 0.014, 0, each * 0.12, (s * d) / 2); kit.box(g, shop, w * 0.92, 0.014, 0.05, 0, each * 0.8, s * (d / 2 + 0.022)) }
   if (balcony) for (const s of [-1, 1]) for (let f = 1; f < floors; f++) kit.box(g, WHITE, w * 0.34, 0.03, 0.05, s * w * 0.22, f * each, d / 2 + 0.02)
   if (kind === 'flat') { kit.box(g, roof, w + 0.02, 0.025, d + 0.02, 0, h, 0); kit.box(g, WHITE, w * 0.2, 0.05, d * 0.4, w * 0.2, h + 0.02, 0) }
-  else { ridge(kit, g, roof, w + (kind === 'step' ? -0.064 : 0.02), d + 0.05, up, h); if (kind === 'step') for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(g, wall, 0.03, up * (0.36 + i * 0.25), d * (1 - i * 0.27), s * (w / 2 - 0.015), h, 0); else for (const s of [-1, 1]) { const e = kit.cut(g, wall, [[-d / 2, 0], [d / 2, 0], [0, d * 0.4]], 0.012, s * (w / 2 + 0.004), h - 0.003, 0); e.rotation.y = Math.PI / 2 } kit.box(g, '#8f4a38', 0.045, up * 0.75, 0.045, w * 0.22, h + up * 0.45, 0.02) }
+  else { ridge(kit, g, roof, w + (kind === 'step' ? -0.064 : 0.002), d + 0.05, up, h); if (kind === 'step') for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(g, wall, 0.03, up * (0.36 + i * 0.25), d * (1 - i * 0.27), s * (w / 2 - 0.015), h, 0); else for (const s of [-1, 1]) { const e = kit.cut(g, wall, [[-d / 2, 0], [d / 2, 0], [0, d * 0.4]], 0.012, s * (w / 2 + 0.004), h - 0.003, 0); e.rotation.y = Math.PI / 2 } kit.box(g, '#8f4a38', 0.045, up * 0.75, 0.045, w * 0.22, h + up * 0.45, 0.02) }
   return g
 }
 /** Half-timbered, as round Lilla torg: brick between black beams, and nothing at right angles any more. */
@@ -38,7 +38,7 @@ export function timbered(kit: Kit, p: P, x: number, z: number, w: number, d: num
 /** One block of the tower: five storeys, five sides, and one of the corners is the spine. `k` is its size. */
 export function cube(kit: Kit, p: P, k = 1, lit = true) {
   const g = kit.live(p), w = 0.22 * k, d = 0.2 * k, h = 0.36 * k, shape = (s: number, y: number, t: number, c: Paint) => kit.area(g, c, [[-w * s, -d * s], [w * s, -d * s], [w * s, d * 0.72 * s], [0, d * 1.32 * s], [-w * s, d * 0.72 * s]], { y, h: t, soft: false })
-  shape(0.93, 0, h, '#cfd8dd'); const each = h / 5; for (let i = 0; i < 5; i++) { shape(1, i * each + each * 0.55, each * 0.45, i % 2 ? '#f4f6f5' : '#fbfcfa'); if (lit) for (const [z, n] of [[-d * 0.94, 5]] as const) for (let q = 0; q < n; q++) kit.box(g, dice(q + i * 7, k + g.id % 5) > 0.45 ? kit.window : kit.windowOff, w * 0.26, each * 0.42, 0.006 * k, ((q + 0.5) / n - 0.5) * w * 1.85, i * each + each * 0.08, z) }
+  shape(0.93, 0, h * 0.985, '#cfd8dd'); const each = h / 5; for (let i = 0; i < 5; i++) { shape(1, i * each + each * 0.55, each * 0.45, i % 2 ? '#f4f6f5' : '#fbfcfa'); if (lit) for (const [z, n] of [[-d * 0.94, 5]] as const) for (let q = 0; q < n; q++) kit.box(g, dice(q + i * 7, k + g.id % 5) > 0.45 ? kit.window : kit.windowOff, w * 0.26, each * 0.42, 0.006 * k, ((q + 0.5) / n - 0.5) * w * 1.85, i * each + each * 0.08, z) }
   if (lit) for (const s of [-1, 1]) for (let i = 0; i < 5; i++) for (let q = 0; q < 4; q++) kit.box(g, dice(q + i * 5, s) > 0.45 ? kit.window : kit.windowOff, 0.006 * k, each * 0.42, d * 0.3, s * w * 0.94, i * each + each * 0.08, ((q + 0.5) / 4 - 0.56) * d * 1.6)
   // The white steel outside, which holds it all together.
   if (lit) for (const s of [-1, 1]) kit.rod(g, WHITE, [0, h * 0.02, d * 1.62], [s * w, h * 0.98, d * 0.74], 0.008 * k)
