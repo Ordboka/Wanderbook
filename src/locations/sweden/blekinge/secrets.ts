@@ -1,51 +1,14 @@
 import * as T from 'three'
 import { TAU, boing, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { home, show } from '../shared'
-import { ROCK, ground } from './ground'
-import { admiralty, beech, cherry, corvette, islet, oak, pennant, submarine } from './models'
+import { cyclist } from '../vastmanland/models'
+import { heart } from '../vasterbotten/models'
+import { BRIDGE, ROCK, ground } from './ground'
+import { beech, corvette, islet, oak, pennant, submarine } from './models'
 import { lawn, man, plot, stroll, type Cue, type Stage } from './sights'
 
 export function secrets(stage: Stage) {
   const { kit, root, sound, sparks, secret } = stage
-
-  // ---------- the best hiding place in Karlskrona ----------
-  {
-    const { g, out } = plot(stage, 'rosenbom')
-    lawn(kit, g, '#9fce5e', 0.84, 4); const church = admiralty(kit, g, 0.86); church.position.set(0.05, 0.01, -0.3); kit.area(g, '#dfd2b8', [[-0.8, 0.2], [-0.2, 0.3], [0.5, 0.3], [0.8, 0.36], [0.78, 0.52], [0.3, 0.64], [-0.3, 0.68], [-0.74, 0.5]], { y: 0, h: 0.018 })
-    for (const [x, z, i] of [[-0.66, -0.22, 0], [0.7, -0.12, 1]] as const) cherry(kit, g, x, z, 0, 0.36, i)
-    // Rosenbom himself, a good deal larger than life. The hat is a lid, and his right arm does all the work.
-    const RX = 0.12, RZ = 0.42, S = 1.22, PED = 0.07, post = kit.live(g, RX, 0.012, RZ); kit.box(post, '#b5b1a8', 0.24, PED, 0.19); const him = kit.live(post, 0, PED, 0); him.scale.setScalar(S); const COAT = '#7a4634', SKIN = '#e0a57c'
-    for (const s of [-1, 1]) { kit.box(him, '#f2ead6', 0.055, 0.13, 0.06, s * 0.048, 0, 0); kit.box(him, '#1c1a1c', 0.062, 0.03, 0.1, s * 0.048, 0, 0.014); kit.box(him, '#e2b04a', 0.026, 0.014, 0.012, s * 0.048, 0.024, 0.06); kit.box(him, '#d88a3c', 0.07, 0.03, 0.075, s * 0.048, 0.11, 0) }
-    kit.lathe(him, COAT, [[0, 0], [0.12, 0], [0.105, 0.1], [0.1, 0.16], [0.085, 0.24], [0, 0.265]], 0, 0.13, 0, 14); kit.disk(him, '#1c1a1c', 0.107, 0.026, 0, 0.225, 0, 0.105, 14); kit.box(him, '#e2b04a', 0.034, 0.03, 0.01, 0, 0.224, 0.104); for (const y of [0.29, 0.33]) kit.ball(him, '#e2b04a', 0.009, 0, y, 0.09)
-    kit.ball(him, SKIN, 0.078, 0, 0.45, 0, 0.085); kit.ball(him, '#5b4a3e', 0.07, 0, 0.398, 0.035, 0.06, 0.05); for (const s of [-1, 1]) { kit.ball(him, '#5b4a3e', 0.032, s * 0.075, 0.42, -0.005, 0.07); kit.ball(him, '#1d1a1c', 0.01, s * 0.028, 0.465, 0.073) } kit.ball(him, SKIN, 0.016, 0, 0.447, 0.083); kit.box(him, '#3a2a22', 0.024, 0.006, 0.006, 0, 0.413, 0.086)
-    const board = kit.group(him, 0.118, 0.27, 0.115); board.rotation.y = 0.15; kit.box(board, '#fbf8ee', 0.13, 0.17, 0.012, 0, -0.085, 0); for (let i = 0; i < 6; i++) kit.box(board, '#3a2f2a', [0.09, 0.1, 0.085, 0.095, 0.05, 0.09][i], 0.007, 0.004, 0, 0.055 - i * 0.022, 0.008); kit.rod(him, COAT, [0.09, 0.36, 0], [0.135, 0.22, 0.06], 0.03); kit.ball(him, SKIN, 0.03, 0.13, 0.195, 0.12)
-    const arm = kit.live(him, -0.09, 0.365, 0), fore = kit.live(arm, -0.02, -0.12, 0); kit.rod(arm, COAT, [0, 0, 0], [-0.02, -0.12, 0], 0.031); kit.rod(fore, COAT, [0, 0, 0], [0, -0.1, 0], 0.028); kit.ball(fore, SKIN, 0.031, 0, -0.12, 0)
-    const hat = kit.live(him, 0, 0.515, 0); kit.disk(hat, '#1c1a1f', 0.128, 0.014, 0, 0, 0, 0.128, 20); kit.disk(hat, '#1c1a1f', 0.08, 0.085, 0, 0.01, 0, 0.07, 16); kit.disk(hat, '#6b6358', 0.0815, 0.016, 0, 0.015, 0, 0.08, 16); kit.box(him, '#3a2a22', 0.05, 0.003, 0.01, 0, 0.533, 0)
-    // The king of bronze: everything about him is the same colour, also his temper.
-    const B = '#7f7a4c', king = kit.live(g), kd = kit.group(king); kd.scale.setScalar(1.55); const kleg = [-1, 1].map((s) => { const l = kit.live(king, s * 0.08, 0.27, 0); kit.box(l, B, 0.085, 0.27, 0.1, 0, -0.27, 0); kit.box(l, '#6b6740', 0.1, 0.05, 0.17, 0, -0.27, 0.025); return l }); kit.lathe(kd, B, [[0, 0], [0.14, 0], [0.115, 0.1], [0.1, 0.17], [0.085, 0.24], [0, 0.26]], 0, 0.12, 0, 12); kit.ball(kd, '#8d875a', 0.082, 0, 0.45, 0, 0.09); for (const s of [-1, 1]) { kit.ball(kd, '#6b6740', 0.05, s * 0.07, 0.42, -0.03, 0.08); kit.ball(kd, '#2b2a1c', 0.011, s * 0.03, 0.463, 0.077); const brow = kit.box(kd, '#5c5836', 0.045, 0.011, 0.012, s * 0.031, 0.482, 0.078); brow.rotation.z = s * 0.35 } kit.cone(kd, '#8d875a', 0.02, 0.05, 0, 0.43, 0.085, 6).rotation.x = Math.PI / 2 + 0.5; const tri = kit.disk(kd, '#6b6740', 0.15, 0.035, 0, 0.515, 0, 0.16, 3); tri.rotation.y = Math.PI; kit.disk(kd, '#6b6740', 0.075, 0.06, 0, 0.53, 0, 0.06, 12)
-    const karm = [-1, 1].map((s) => { const a = kit.live(king, s * 0.15, 0.56, 0); kit.rod(a, B, [0, 0, 0], [s * 0.03, -0.24, 0], 0.045); kit.ball(a, '#8d875a', 0.045, s * 0.03, -0.27, 0); return a }), stick = kit.live(karm[1], 0.03, -0.27, 0); kit.rod(stick, '#5c5836', [0, -0.33, 0], [0, 0.18, 0], 0.017); kit.ball(stick, '#8d875a', 0.028, 0, 0.19, 0)
-    const boy = man(kit, g, '#3f78b5', { trousers: '#d9a93a', hair: '#e2c069' }, 0.34); kit.cone(boy.d, '#fbf8ee', 0.09, 0.2, 0, 0.48, -0.01, 10); const coin = kit.live(g), face = kit.disk(coin, '#ffd34d', 0.045, 0.014, 0, -0.007, 0, 0.045, 18); face.rotation.x = Math.PI / 2; face.position.set(0, 0, -0.007); const rim = kit.ring(coin, '#d99c1f', 0.037, 0.006, 0, 0, 0.007); rim.scale.z = 0.6
-    const HEAD = 0.012 + PED + 0.525 * S, IN: [number, number] = [-1.15, 0.16], BY: [number, number] = [RX - 0.12, 0.62], KING: [number, number] = [-0.32, 0.5], AWAY: [number, number] = [-1.1, 0.2], step = 0.44, stomps = Array.from({ length: 17 }, (_, i) => 1.5 + i * step).filter((q) => q < 4.6 || (q > 8.2 && q < 10.9))
-    secret('rosenbom', g, {
-      seconds: 16,
-      cues: [[1, () => sound.tune('79:.25 81:.25 79:.25 81:.25 83:.25 81:.25', { bpm: 170, voice: 'wood', vol: 0.12 })], ...stomps.map((q): Cue => [q, () => { sound.note(31, { voice: 'wood', dur: 0.25, vol: 0.3 }); sound.note(66, { voice: 'bell', dur: 0.3, vol: 0.05 }) }]), [2.6, () => sound.glide(190, 330, { dur: 0.3, vol: 0.09 })], [3.05, () => sound.glide(400, 900, { dur: 0.3, vol: 0.07 })], [3.75, () => sound.note(52, { voice: 'wood', dur: 0.1, vol: 0.26 })], ...[4.95, 5.25].map((q): Cue => [q, () => { sound.note(40, { voice: 'wood', dur: 0.15, vol: 0.3 }); sound.note(74, { voice: 'bell', dur: 0.5, vol: 0.08 }) }]), [5.6, () => sound.tune('43:.5 45:.5 48:1', { bpm: 150, voice: 'brass', vol: 0.12 })], [6.6, () => sound.glide(190, 260, { dur: 0.25, vol: 0.08 })], [7.15, () => sound.note(52, { voice: 'wood', dur: 0.1, vol: 0.26 })], [7.4, () => sound.tune('55:.5 52:.5 48:1', { bpm: 150, voice: 'wood', vol: 0.15 })], [11.1, () => sound.glide(190, 330, { dur: 0.3, vol: 0.09 })], [13.25, () => { sound.tune('91:.25 96:1', { bpm: 170, voice: 'glass', vol: 0.18 }); sparks.burst(out(RX, HEAD + 0.05, RZ), { n: 22, colors: ['#ffd34d', '#fff2b8'], up: 1, speed: 0.6 }) }], [13.6, () => sound.note(52, { voice: 'wood', dur: 0.1, vol: 0.26 })], [13.9, () => sound.tune('72:.25 76:.25 79:.5', { bpm: 170, voice: 'wood', vol: 0.14 })]],
-      play(t) {
-        const quake = Math.max(0, ...stomps.map((q) => (t >= q ? Math.exp((q - t) * 9) : 0))) + 1.3 * (Math.exp(-Math.abs(t - 4.95) * 14) + Math.exp(-Math.abs(t - 5.25) * 14)), near = hold(t, 2.5, 4, 9, 10.8)
-        him.position.y = PED + 0.014 * quake * near; him.rotation.set(0.04 * Math.sin(t * 40) * quake * near, 0.35 * hold(t, 2.2, 2.6, 4.2, 4.6) * -1, 0.05 * boing(t, 13.6, 14, 4))
-        // Up, a little greeting that nearly goes wrong, and up again.
-        const lift = 0.17 * hold(t, 2.6, 2.95, 3.5, 3.78) + 0.07 * hold(t, 6.5, 6.75, 6.95, 7.15) + 0.2 * hold(t, 11.0, 11.4, 13.35, 13.62), touch = Math.max(hold(t, 2.4, 2.65, 3.75, 4), hold(t, 6.2, 6.5, 7.15, 7.3), hold(t, 10.8, 11.05, 13.6, 13.9)), aim = hold(t, 7.35, 7.7, 8.6, 9.2)
-        hat.position.set(0, 0.515 + lift, 0); hat.rotation.z = -0.8 * lift; arm.rotation.set(0.25 * aim, 0, -2.15 * touch - 1.5 * aim - 0.7 * lift * touch); fore.rotation.set(-0.9 * (1 - touch) * (1 - aim), 0, -1.45 * touch + 1.2 * lift * touch)
-        boy.d.visible = (t > 0.6 && t < 3.7) || (t > 6.55 && t < 7.1) || (t > 11.05 && t < 15.6); const top: [number, number] = [RX, RZ]; let sz = 0.34; boy.d.rotation.set(0, 0, 0)
-        if (t < 2.3) { stroll(boy.d, t, IN, BY, 0.6, 2.3, 0.02); boy.d.position.z += 0.1 * Math.sin(part(t, 0.6, 2.3) * Math.PI) } else if (t < 3.0) { boy.d.position.set(BY[0], 0.02 + 0.05 * Math.abs(Math.sin(t * 11)), BY[1]); boy.d.rotation.y = t < 2.6 ? -1.6 : 2.6 } else if (t < 3.4) { const k = part(t, 3, 3.38); boy.d.position.set(lerp(BY[0], top[0], k), lerp(0.02, HEAD, k) + 0.12 * Math.sin(k * Math.PI), lerp(BY[1], top[1], k)); boy.d.rotation.y = 2.6 } else if (t < 11.95) { boy.d.position.set(RX, HEAD - 0.01, RZ); sz = 0.34 * (t < 6 ? 1 - 0.45 * ramp(t, 3.4, 3.6) : t < 8 ? 0.55 : 0.55 + 0.45 * ramp(t, 11.1, 11.4)); boy.d.rotation.y = t < 6 ? 2.6 : -1.2 + 2.4 * ramp(t, 11.4, 11.8) } else if (t < 12.4) { const k = part(t, 11.95, 12.3); boy.d.position.set(lerp(RX, BY[0], k), lerp(HEAD, 0.02, k) + 0.1 * Math.sin(k * Math.PI), lerp(RZ, BY[1] + 0.05, k)); boy.d.rotation.y = 0 } else if (t < 14.1) { boy.d.position.set(BY[0], 0.02 + 0.04 * hop(t, 13.4, 13.7), BY[1] + 0.05); boy.d.rotation.y = 2.4 - 1.8 * ramp(t, 13.4, 13.6) } else stroll(boy.d, t, [BY[0], BY[1] + 0.05], [1.15, 0.5], 14.1, 15.5, 0.02)
-        boy.d.scale.setScalar(sz * (1 - ramp(t, 15.3, 15.6) * 0.95)); const wave = hold(t, 13.45, 13.6, 14, 14.2), up = hold(t, 2.3, 2.5, 3.3, 3.5) + hold(t, 12.35, 12.55, 12.85, 13); boy.arms.forEach((a, s) => a.rotation.set(-2.7 * Math.min(1, up + (s ? wave : 0)), 0, s ? 0.4 * wave * Math.sin(t * 14) : 0))
-        { const k = part(t, 12.75, 13.25), x0 = BY[0], y0 = 0.25, z0 = BY[1] + 0.09; coin.visible = t > 12.3 && t < 13.3; coin.position.set(lerp(x0, RX, k), lerp(y0, HEAD + 0.02, k) + 0.24 * Math.sin(k * Math.PI), lerp(z0, RZ, k)); coin.rotation.set(0, 0.3 * Math.sin(t * 5), k * 9); coin.scale.setScalar(Math.max(0.01, pop(part(t, 12.3, 12.55)) * (1 - 0.4 * k))) }
-        king.visible = t > 1.35 && t < 11.2; const walking = (t > 1.5 && t < 4.6) || (t > 8.2 && t < 11.2), ph = ((t - 1.5) / step) * Math.PI, sw = walking ? Math.cos(ph) : 0; if (t < 4.6) stroll(king, t, IN, KING, 1.5, 4.6, 0.02); else if (t < 8.2) { king.position.set(...([KING[0], 0.02, KING[1]] as const)); king.rotation.y = 1.1 - 1.7 * ramp(t, 7.6, 8.1) } else stroll(king, t, KING, AWAY, 8.2, 11.1, 0.02)
-        king.position.y = 0.02 + (walking ? 0.03 * Math.abs(Math.sin(ph)) : 0); king.rotation.x = 0.24 * hold(t, 5.6, 5.9, 7.1, 7.4); king.scale.setScalar(0.8 * Math.max(0.05, Math.min(1, part(t, 1.35, 1.7), 1 - part(t, 10.9, 11.2)))); kleg.forEach((l, s) => (l.rotation.x = (s ? -1 : 1) * 0.55 * sw)); karm[0].rotation.x = -0.5 * sw; const bang = hop(t, 4.75, 4.95) + hop(t, 5.05, 5.25); karm[1].rotation.x = -0.55 - 0.5 * bang; stick.rotation.x = 0.55 + 0.5 * bang
-      },
-      idle(t) { boy.d.visible = king.visible = coin.visible = false; hat.position.y = 0.515 + 0.03 * Math.max(0, Math.sin(t * 0.9)) ** 6 },
-      focus: 0.066, look: [-0.06, 0.56, 0.3], walk: [[0, 0, 24]], photo: 6.85,
-    })
-  }
 
   // ---------- not Poland ----------
   {
@@ -118,4 +81,42 @@ export function secrets(stage: Stage) {
       focus: 0.088, look: [0.1, 0.78, 0.15], walk: [[0, 0, 24]], photo: 9.1,
     })
   }
+
+  // ---------- not a stop for the bus ----------
+  {
+    const p = ground().locate(...BRIDGE), g = kit.live(root, p.x, 0, p.z), out = (x: number, y: number, z: number) => new T.Vector3(p.x + x, y, p.z + z), DECK = 0.2, STEEL = '#e9edf0', L = -1.3, R = 1.2, STOP = 0.0, ARCH = [-0.35, 0.15, 0.65]
+    for (const [x, r, i] of [[L - 0.06, 0.3, 2], [R + 0.08, 0.3, 4], [-0.52, 0.24, 7]] as const) islet(kit, g, x, -0.02, r, i); kit.box(g, '#cfc7b6', 0.3, 0.12, 0.24, L - 0.02, 0.02, 0); kit.box(g, '#cfc7b6', 0.3, 0.12, 0.24, R + 0.02, 0.02, 0)
+    kit.box(g, '#b8a184', R - L, 0.03, 0.27, (L + R) / 2, DECK - 0.03, 0); for (const z of [-0.14, 0.14]) { kit.box(g, STEEL, R - L, 0.035, 0.014, (L + R) / 2, DECK - 0.03, z); kit.rod(g, STEEL, [L, DECK + 0.1, z], [R, DECK + 0.1, z], 0.005); for (let x = L; x < R + 0.01; x += 0.125) kit.rod(g, STEEL, [x, DECK, z], [x, DECK + 0.1, z], 0.0045) }
+    for (const x of [-1.05, -0.78, -0.35, 0.15, 0.65, 1.1]) for (const z of [-0.08, 0.08]) kit.rod(g, '#a9b3ba', [x, -0.1, z], [x, DECK - 0.03, z], 0.018)
+    for (const x0 of ARCH) for (const z of [-0.155, 0.155]) { const at = (k: number): [number, number, number] => [x0 + 0.5 * k, DECK - 0.02 + 2.3 * k * (1 - k), z]; for (let i = 0; i < 12; i++) kit.rod(g, '#ffffff', at(i / 12), at((i + 1) / 12), 0.013); for (let i = 2; i < 11; i += 2) { const [x, y] = at(i / 12); kit.rod(g, STEEL, [x, DECK, z], [x, y, z], 0.0032) } }
+    // The sign: blue, as they are for the bus, but it is not a bus that is on it.
+    kit.rod(g, '#8a939a', [STOP + 0.1, DECK, -0.11], [STOP + 0.1, DECK + 0.52, -0.11], 0.008); const plate = kit.group(g, STOP + 0.1, DECK + 0.55, -0.1); kit.box(plate, '#1267a8', 0.17, 0.17, 0.014, 0, -0.085, 0); kit.box(plate, '#ffffff', 0.145, 0.145, 0.004, 0, -0.0725, 0.007); heart(kit, plate, 0.052, '#e23a55').position.set(0, -0.004, 0.011)
+    // Whoever waits, and whoever comes.
+    const SIZE = 0.62, SPOT = [STOP, STOP - 0.145, STOP - 0.29], LINE = -0.05, queue = [man(kit, g, '#3f7f6a', { trousers: '#3a4660', hair: '#6d4630' }, SIZE), man(kit, g, '#c9563c', { skirt: '#c9563c', hair: '#e2c069' }, SIZE), man(kit, g, '#6d7480', { trousers: '#3b3f4a', hair: '#8a8078', hat: '#4a4038' }, SIZE)], bikes = [cyclist(kit, g, '#e2a93a', { cap: '#5a3a2a', skirt: '#e2a93a' }), cyclist(kit, g, '#2f6f9f', { cap: '#d9443a' })], hearts = [0, 1, 2].map(() => heart(kit, g, 0.055)), bird = kit.gull(g, 0, 0, 0, 0.6), RIDE = 0.075, hum = wondering(kit, g)
+    const COME = [0.8, 5.4], KISS = [2.95, 7.55], GO = [4.35, 8.95], PECK = 13.0
+    secret('kiss', g, {
+      seconds: 17,
+      cues: [...COME.flatMap((q, i): Cue[] => [[q + 0.9, () => { sound.note(88, { voice: 'bell', dur: 0.2, vol: 0.09 }); sound.note(88, { voice: 'bell', dur: 0.3, vol: 0.09, delay: 0.16 }) }], [KISS[i] + 0.2, () => { sound.glide(500, 1300, { dur: 0.12, vol: 0.12 }); sound.tune('72:.5 76:.5 79:1', { bpm: 170, voice: 'glass', vol: 0.12, delay: 0.12 }) }], [GO[i] - 0.2, () => sound.glide(200, 340, { dur: 0.2, vol: 0.07 })]]), [10.2, () => sound.tune('60:1 r:1 59:1 r:1 57:2', { bpm: 150, voice: 'wood', vol: 0.12 })], [12.1, () => sound.glide(900, 700, { dur: 0.3, vol: 0.05, type: 'triangle' })], [PECK, () => { sound.note(64, { voice: 'wood', dur: 0.08, vol: 0.26 }); sound.tune('72:.5 76:.5 79:.5 84:1.5', { bpm: 170, voice: 'glass', vol: 0.15, delay: 0.15 }); sparks.burst(out(STOP, DECK + 0.45, 0), { n: 7, colors: ['#ff8aa8', '#ffffff'], up: 0.9, speed: 0.5, size: 0.02 }) }]],
+      play(t) {
+        bikes.forEach((b, i) => { const x = t < KISS[i] + 0.8 ? lerp(L, STOP + 0.02, ramp(t, COME[i], COME[i] + 1.75)) : lerp(STOP + 0.02, R, ramp(t, GO[i], GO[i] + 1.7)); show(b, hold(t, COME[i], COME[i] + 0.25, GO[i] + 1.45, GO[i] + 1.7), 0.9); b.position.set(x, DECK, RIDE); b.rotation.set(-0.2 * hold(t, KISS[i] - 0.15, KISS[i] + 0.1, KISS[i] + 0.45, KISS[i] + 0.7), 0, 0); b.pedal(x * 24) })
+        queue.forEach(({ d, arms }, i) => {
+          const back = pop(part(t, 15.9 + i * 0.12, 16.3 + i * 0.12)), first = (k: number) => k === i, up1 = ramp(t, GO[0] + 0.1, GO[0] + 0.6), up2 = ramp(t, GO[1] + 0.1, GO[1] + 0.6), x = lerp(lerp(SPOT[i], SPOT[Math.max(0, i - 1)], up1), i === 2 ? SPOT[0] : SPOT[Math.max(0, i - 1)], up2), moving = (t > GO[0] + 0.1 && t < GO[0] + 0.6 && i > 0) || (t > GO[1] + 0.1 && t < GO[1] + 0.6 && i > 1)
+          d.visible = true; d.scale.setScalar(SIZE); d.rotation.set(0, first(0) || moving ? Math.PI / 2 - 0.9 : -0.5 + 0.2 * Math.sin(t * 0.8 + i), 0); d.position.set(x, DECK + (moving ? 0.016 * Math.abs(Math.sin(t * 13)) : 0), LINE)
+          if (i < 2 && t > KISS[i] - 0.4) { // A kiss on the cheek, and then on to the carrier.
+            const b = bikes[i], k = part(t, GO[i] - 0.3, GO[i]), lean = hold(t, KISS[i] - 0.1, KISS[i] + 0.12, KISS[i] + 0.45, KISS[i] + 0.7); d.rotation.set(0.16 * lean, lerp(0.15, Math.PI / 2, k), 0); d.position.set(lerp(x, b.position.x - 0.125, k), DECK + lerp(0, 0.075, k) + 0.09 * Math.sin(k * Math.PI) + 0.03 * hop(t, KISS[i] + 0.6, KISS[i] + 0.85), lerp(LINE, RIDE, k)); d.scale.setScalar(SIZE * Math.max(0.01, t < 15.85 ? hold(t, 0, 0.01, GO[i] + 1.45, GO[i] + 1.7) : 1)); d.visible = t < GO[i] + 1.7 }
+          if (i === 2 && t > GO[1] + 0.6) { d.rotation.y = lerp(0.2, -1.15, hold(t, 10.1, 10.3, 11.5, 11.8)) + 0.25 * hold(t, 12.2, 12.5, 13, 13.2); d.rotation.x = 0.22 * hold(t, 11.2, 11.6, 12.2, 12.4); d.position.y += 0.06 * Math.abs(Math.sin(t * 8)) * hold(t, 13.4, 13.6, 14.8, 15) - 0.0 }
+          if (t > 15.6) { d.visible = i < 2 ? t > 15.9 : true; if (i < 2) d.scale.setScalar(SIZE * Math.max(0.01, back)); d.position.set(i < 2 ? SPOT[i] : lerp(SPOT[0], SPOT[2], ramp(t, 15.1, 15.8)), DECK, LINE); d.rotation.set(0, -0.5 + 0.2 * Math.sin(t * 0.8 + i), 0) }
+          const glad = i < 2 ? hold(t, KISS[i] + 0.5, KISS[i] + 0.7, KISS[i] + 0.95, KISS[i] + 1.1) : hold(t, 13.3, 13.5, 14.8, 15.0), hug = i < 2 ? hold(t, GO[i] - 0.1, GO[i], GO[i] + 1.7, GO[i] + 1.8) : 0, watch = i === 2 ? hold(t, 5.0, 5.2, 6.4, 6.6) + hold(t, 9.7, 9.9, 10.0, 10.1) : 0; arms.forEach((a, s) => a.rotation.set(-2.8 * glad - 1.2 * hug - (s ? 0 : 1.7 * watch), 0, (s ? 1 : -1) * 0.25 * glad))
+        })
+        // The last bus does come after all. It has feathers.
+        { const come = ramp(t, 11.5, 12.6), away = ramp(t, 14.4, 15.8), PX = STOP + 0.17, PY = DECK + 0.29; bird.visible = t > 11.5 && t < 15.8; bird.position.set(lerp(lerp(1.3, PX, come), 1.0, away), lerp(lerp(1.1, PY, come), 1.2, away), lerp(lerp(-0.6, -0.02, come), -0.9, away)); bird.rotation.set(0, Math.PI, 0.3 * hop(t, PECK - 0.15, PECK + 0.1)); bird.position.x -= 0.035 * hop(t, PECK - 0.15, PECK + 0.1); bird.flap(t * (come > 0.98 && away < 0.02 ? 5 : 11)); bird.scale.setScalar(0.6 * Math.max(0.01, Math.min(1, part(t, 11.5, 11.8), 1 - part(t, 15.5, 15.8)))) }
+        hearts.forEach((h, i) => { const q = [KISS[0] + 0.2, KISS[1] + 0.2, PECK][i], k = part(t, q, q + 1.5); show(h, pop(Math.min(1, k * 4)) * (1 - ramp(k, 0.75, 1))); h.position.set(STOP + 0.02 + 0.03 * Math.sin(k * 9), DECK + 0.42 + 0.24 * k, 0.05) })
+        show(hum, pop(part(t, 10.5, 10.75)) * (1 - ramp(t, 11.5, 11.7)), 1.7); hum.position.set(STOP, DECK + 0.42, 0)
+      },
+      idle(t) { for (const o of [...bikes, ...hearts, bird, hum]) o.visible = false; queue.forEach(({ d }, i) => (d.rotation.y = -0.5 + 0.2 * Math.sin(t * 0.8 + i))) },
+      focus: 0.046, look: [0.02, 0.62, 0], walk: [[0, 0, 20]], photo: 3.5,
+    })
+  }
 }
+/** Three dots, as when somebody has begun to wonder. */
+const wondering = (kit: Stage['kit'], p: T.Object3D) => { const b = kit.live(p); kit.ball(b, '#ffffff', 0.1, 0, 0.05, 0, 0.055, 0.015); kit.ball(b, '#ffffff', 0.016, -0.02, -0.02, 0, 0.013, 0.01); for (let i = 0; i < 3; i++) kit.ball(b, '#4a5058', 0.012, (i - 1) * 0.045, 0.05, 0.016, 0.012, 0.005); return b }
