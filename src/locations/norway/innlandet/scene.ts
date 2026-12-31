@@ -41,6 +41,7 @@ export default defineScene(place, {
 
     // ---------- forest, farms and villages ----------
     const barns = ['#a8402f', '#f2ead8', '#a8402f', '#e6c36a', '#f2ead8', '#b34a35', '#9fb3a6'], firm = land.homes.filter((h) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => floor(h.x + 0.22 * Math.cos(k * 0.785), h.z + 0.22 * Math.sin(k * 0.785)) > h.y - 0.14)), taken: P2[] = firm.map(({ x, z }) => [x, z])
+    for (const h of firm) { const low = Math.min(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => floor(h.x + 0.12 * a * Math.cos(h.turn) + 0.16 * b * Math.sin(h.turn), h.z - 0.12 * a * Math.sin(h.turn) + 0.16 * b * Math.cos(h.turn)))); if (low < h.y - 0.03) kit.box(root, '#8d8678', 0.25, h.y - low + 0.02, 0.33, h.x, low - 0.03, h.z).rotation.y = h.turn }
     for (const h of firm) kit.house(root, barns[h.i % 7], h.x, h.z, { w: 0.24, d: 0.32, h: 0.2, y: h.y - 0.02, turn: h.turn, chimney: false, roof: ['#4d4a50', '#7a4438', '#5b5f66'][h.i % 3] })
     const free = (x: number, z: number, r: number) => taken.every(([a, b]) => (x - a) ** 2 + (z - b) ** 2 > (0.27 + r) ** 2) && !land.reserved(x, z, r) && land.clear(x, z) > r + 0.03 && land.dry(x, z, r) && land.inside(x, z)
     // Her house at Gran, below the Sister Churches. The gable with the attic looks north, away from Oslo.
@@ -55,7 +56,7 @@ export default defineScene(place, {
     for (let i = 0; i < 16000 && trees < 1350; i++) {
       const x = (dice(i, 3) - 0.5) * 2 * RIM, z = (dice(i, 8) - 0.5) * 2 * RIM; if (!land.inside(x, z)) continue
       const m = land.metres(x, z), wild = 0.34 + 0.6 * ramp(x, -4, 5) + 0.15 * Math.sin(x * 1.3) * Math.sin(z * 1.1)
-      if (m < 150 && dice(i, 5) > 0.35 || m > 880 || dice(i, 1) > wild || !own(x, z) || !land.level(x, z, 0.12, 0.3) || !wood(x, z).every(([a, b]) => Math.hypot(x - a, z - b) > 0.27) || !free(x, z, 0.16)) continue
+      if (m < 150 && dice(i, 5) > 0.35 || m > 880 || dice(i, 1) > wild || !own(x, z) || !land.level(x, z, 0.12, 0.3) || !wood(x, z).every(([a, b]) => Math.hypot(x - a, z - b) > 0.27) || !free(x, z, 0.21)) continue
       const h = 0.38 + 0.22 * dice(i, 2)
       if (m > 720 || dice(i, 6) > 0.86) kit.tree(root, x, z, h * 0.85, floor(x, z) - 0.02, ['#e0b03c', '#d99a34', '#e8c04a'][i % 3]); else kit.spruce(root, x, z, h, floor(x, z) - 0.02, { color: ['#2f6148', '#2a5641', '#38694c'][i % 3] })
       trees++; const k = `${Math.floor(x * 2)},${Math.floor(z * 2)}`; grown.set(k, [...(grown.get(k) ?? []), [x, z]])
@@ -74,18 +75,19 @@ export default defineScene(place, {
       c.position.set((a.x + b.x) / 2, (ya + yb) / 2, (a.z + b.z) / 2); c.rotation.set(0, Math.atan2(-(a.z - b.z) * q, (a.x - b.x) * q), Math.atan2((ya - yb) * q, 0.3), 'YXZ')
     })
     const south = train('roros', 3), north = train('dovre', 4)
-    /** From one end of the county to the other, a wait at the end, and back. They turn where nobody sees it: beyond the border. */
-    const shuttle = (cars: T.Object3D[], line: Line, t: number, speed: number, [from, to]: [number, number]) => { const long = to - from, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(cars, line, back ? to - Math.min(long, k - long - 2) : from + Math.min(long, k), back) }
+    /** From one end of the county to the other, a wait at the end, and back. The train stays where it is when it turns: the last car becomes the first. */
+    const shuttle = (cars: T.Object3D[], line: Line, t: number, speed: number, [from, to]: [number, number]) => { const long = to - from, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(cars, line, back ? to - (cars.length - 1) * 0.48 - Math.min(long, k - long - 2) : from + Math.min(long, k), back) }
 
     // ---------- life ----------
-    const steamer = kit.live(root), [mx, mz] = at(60.72, 10.95), clouds = [[-14, 7.5, -13, 1.5], [9, 7, -17, 1.2], [18, 6.5, 6, 1.1]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), smokes = [[60.93, 12.25], [61.45, 11.9]].map(([a, b]) => { const p = land.locate(a, b); return [0, 1, 2].map((i) => { const s = kit.live(root); kit.ball(s, '#eef0f0', 0.1); return { s, p, i } }) }).flat()
-    kit.box(steamer, '#f6f2e8', 0.62, 0.09, 0.16, 0, 0, 0); kit.box(steamer, '#ffffff', 0.34, 0.08, 0.13, -0.02, 0.09, 0); kit.disk(steamer, '#efe3c2', 0.03, 0.17, 0.04, 0.17, 0); kit.disk(steamer, '#22242e', 0.032, 0.05, 0.04, 0.33, 0); for (const s of [-1, 1]) kit.disk(steamer, '#f2c94c', 0.085, 0.03, 0, 0.07, s * 0.09 - 0.015, 0.085, 12).rotation.x = Math.PI / 2
+    // The paddle steamer goes round where the lake is widest, off Hamar. Everywhere else it is narrower than she needs to turn.
+    const steamer = kit.live(root), round = new T.CatmullRomCurve3([[4.25, 7.62], [4.6, 7.45], [4.95, 7.42], [5.08, 7.75], [5.1, 8.2], [5.2, 8.6], [5.1, 8.82], [4.9, 8.6], [4.75, 8.25], [4.5, 7.95], [4.25, 7.82]].map(([x, z]) => new T.Vector3(x, land.lakes[0].y + 0.02, z)), true), clouds = [[-14, 7.5, -13, 1.5], [9, 7, -17, 1.2], [18, 6.5, 6, 1.1]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), smokes = [[60.93, 12.25], [61.45, 11.9]].map(([a, b]) => { const p = land.locate(a, b); return [0, 1, 2].map((i) => { const s = kit.live(root); kit.ball(s, '#eef0f0', 0.1); return { s, p, i } }) }).flat()
+    steamer.scale.setScalar(0.8); kit.box(steamer, '#f6f2e8', 0.62, 0.09, 0.16, 0, 0, 0); kit.box(steamer, '#ffffff', 0.34, 0.08, 0.13, -0.02, 0.09, 0); kit.disk(steamer, '#efe3c2', 0.03, 0.17, 0.04, 0.17, 0); kit.disk(steamer, '#22242e', 0.032, 0.05, 0.04, 0.33, 0); for (const s of [-1, 1]) kit.disk(steamer, '#f2c94c', 0.085, 0.03, 0, 0.07, s * 0.09 - 0.015, 0.085, 12).rotation.x = Math.PI / 2
     // Elk in the forest and on the edge of the fields. They have all day.
     const herd = [[61.02, 11.65, 0.5], [60.98, 11.67, 0.38], [61.6, 11.75, 0.52], [60.52, 11.75, 0.48], [61.85, 11.5, 0.45], [61.18, 10.95, 0.45]].map(([a, b, size], i) => { const [x, z] = clearing(...at(a, b), 0.3), e = elk(kit, root, { size, bull: i % 2 === 0 }); e.g.position.set(x, floor(x, z), z); e.g.rotation.y = i * 1.9; return e })
     const cranes = kit.live(root), wings = Array.from({ length: 9 }, (_, i) => { const r = Math.ceil(i / 2), b = kit.gull(cranes, -r * 0.42, 0, (i % 2 ? 1 : -1) * r * 0.32, 0.8, '#8d949c'); return b })
     every((t) => {
-      shuttle(south, roros, t + 20, 0.5, [1.4, roros.w.long - 0.4]); shuttle(north, dovre, t + 14, 0.75, [2, dovre.w.long - 0.4])
-      const k = Math.sin(t * 0.08), c = Math.cos(t * 0.08); steamer.visible = !land.winter(); steamer.position.set(mx + 0.35 * k, land.lakes[0].y + 0.02, mz + 1.9 * k); steamer.rotation.y = c > 0 ? -1.39 : 1.75
+      shuttle(south, roros, t + 20, 0.5, [2.1, roros.w.long - 0.4]); shuttle(north, dovre, t + 14, 0.75, [2, dovre.w.long - 0.4])
+      const k = (t * 0.035) % 1, d = round.getTangentAt(k); steamer.visible = !land.winter(); round.getPointAt(k, steamer.position); steamer.rotation.y = Math.atan2(-d.z, d.x)
       herd.forEach((e, i) => { const eat = Math.sin(t * 0.35 + i * 2); e.head.rotation.z = eat > 0 ? -1.05 * ramp(eat, 0, 0.35) + 0.05 * Math.sin(t * 5) * ramp(eat, 0.3, 0.5) : 0.1 * Math.sin(t * 0.7 + i) })
       clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
       smokes.forEach(({ s, p, i }) => { const m = (t * 0.22 + i / 3) % 1; s.position.set(p.x + m * 0.3, p.y + 0.2 + m * 1.1, p.z); s.scale.setScalar(0.5 + m * 1.2 * (1 - 0.6 * m)) })

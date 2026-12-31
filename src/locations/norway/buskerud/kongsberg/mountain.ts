@@ -3,7 +3,7 @@ import * as T from 'three'
 import type { Kit } from '@/engine/kit'
 
 /** Where the cut stands, and which way it looks. */
-export const WALL = { x: -6.5, z: 3.1, turn: 0.86 }
+export const WALL = { x: -8.5, z: 3.9, turn: 0.86 }
 /** The skyline, from left to right. */
 export const PROFILE: [x: number, y: number][] = [[-4.6, 1.5], [-3.9, 2.5], [-3, 3.1], [-2, 3.5], [-1.2, 4.05], [-0.3, 4.2], [0.6, 4.15], [1.6, 4.25], [2.6, 4.1], [3.5, 3.95], [4.1, 3.2], [4.5, 1.7]]
 
