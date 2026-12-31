@@ -1,0 +1,107 @@
+import * as T from 'three'
+import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import type { Kit, P2 } from '@/engine/kit'
+import { defineFinale } from '@/engine/party'
+import { V, beat, chord, crowd, onLand, pace, pen } from '@/engine/stagecraft'
+import { HOUSE, NAME, TREE, bedding, clear, county, grip, isTall, repaint, route, seen, trace } from '../stage'
+
+export const title = 'Next, please'
+
+const SILVER = new T.MeshStandardMaterial({ color: '#e9eef5', metalness: 0.35, roughness: 0.28, emissive: '#9fb4d6', emissiveIntensity: 0.62, side: T.DoubleSide })
+
+/** An old man out of the mountain, 0.75 tall: stone all over, crystals on his head, and a beard that has never been cut. Faces +z. */
+function mountainMan(kit: Kit, p: T.Object3D, stone: string, gem: string) {
+  const g = kit.live(p), skin = '#a89a92'; kit.lathe(g, stone, [[0, 0], [0.2, 0], [0.21, 0.12], [0.15, 0.32], [0.06, 0.4], [0, 0.41]], 0, 0, 0, 7)
+  const head = kit.live(g, 0, 0.42, 0.02); kit.ball(head, skin, 0.135, 0, 0.06, 0, 0.12, 0.12); kit.ball(head, skin, 0.055, 0, 0.045, 0.14, 0.05, 0.075); for (const s of [-1, 1]) { kit.ball(head, skin, 0.05, s * 0.145, 0.06, 0, 0.055, 0.02); kit.ball(head, '#ffffff', 0.026, s * 0.052, 0.1, 0.104); kit.ball(head, '#17131a', 0.014, s * 0.05, 0.1, 0.127) }
+  const lids = [-1, 1].map((s) => { const l = kit.live(head, s * 0.052, 0.128, 0.115); kit.rod(l, SILVER, [-s * 0.035, -0.008, 0], [s * 0.04, 0.006, 0], 0.014); return l })
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU, c = kit.cone(head, i % 2 ? gem : '#f1ecf6', 0.034, 0.12 + 0.05 * (i % 2), Math.cos(a) * 0.075, 0.13, Math.sin(a) * 0.07 - 0.015, 5); c.rotation.set(Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3) }
+  const cheeks = kit.live(head); for (const s of [-1, 1]) kit.ball(cheeks, '#e98f86', 0.027, s * 0.09, 0.045, 0.092, 0.02, 0.012)
+  const long = kit.live(head, 0, 0.0, 0.1), short = kit.live(head, 0, 0.0, 0.1), smile = kit.live(head, 0, -0.012, 0.125); kit.tube(smile, '#4a2420', [[-0.04, 0.012, 0], [0, -0.008, 0.008], [0.04, 0.012, 0]], 0.008)
+  for (let i = 0; i < 7; i++) { const x = (i - 3) * 0.031; kit.tube(long, SILVER, [[x, 0.01, 0.01 - Math.abs(x) * 0.5], [x * 1.25, -0.12, 0.07], [x * 0.8 + 0.012 * Math.sin(i * 3), -0.26, 0.09], [x * 0.25, -0.38, 0.12]], 0.016) } for (const s of [-1, 1]) kit.tube(long, SILVER, [[s * 0.01, 0.012, 0.04], [s * 0.08, 0.015, 0.03], [s * 0.125, -0.03, 0.02]], 0.014)
+  for (let i = 0; i < 9; i++) { const a = -1.15 + (i / 8) * 2.3; kit.ball(short, SILVER, 0.018, Math.sin(a) * 0.1, -0.012 - 0.03 * Math.cos(a), Math.cos(a) * 0.03 - 0.02, 0.022, 0.015) }
+  const arms = [-1, 1].map((s) => { const a = kit.live(g, s * 0.14, 0.33, 0.02); kit.rod(a, stone, [0, 0, 0], [s * 0.02, -0.17, 0.02], 0.038); kit.ball(a, skin, 0.042, s * 0.022, -0.19, 0.022); return a })
+  return { g, head, lids, cheeks, long, short, smile, arms }
+}
+
+export default defineFinale({
+  text: 'In most of the world silver is a grey streak in a stone. At Kongsberg it often grew as threads, curled like hair and almost entirely pure. The museum there keeps lumps of silver of up to nearly 50 kilos. Whether anybody ever missed them is not known.',
+  source: 'https://no.wikipedia.org/wiki/Kongsberg_Sølvverk',
+
+  // Evening in the hills south of Kongsberg. A miner finds the end of a silver thread and pulls, and it never ends. When he has come all the way round it is stuck, so three of them heave, and out comes the owner by his beard. He has it cut off, and likes it. So do the others.
+  show(stage) {
+    const { kit, root, sound, sparks, perform } = stage, tall = isTall(), GO = 1.7, NEAR = 2.5, DONE = 9.9, BACK = 11.1, HEAVE = [11.75, 12.25, 12.75], POP = 12.95, SNIP = 14.75, YOUNG = 15.3, QUEUE = 16.25, WIDE = 17.7, END = 19.5
+    clear(stage, [11.5, 8.6, 21.5, 12.5]); const land = county(stage), p = V(), a = V(), b = V(), q = new T.Quaternion(), UP = V(0, 1, 0)
+
+    // ---------- the thread: out of a crack, through all the letters, under them and home again ----------
+    const name = onLand(stage, NAME, land.ground, { at: [17.0, 10.25], wide: 6.1, yaw: -4 }), W = name.wide / 2, xz = (x: number, y: number): P2 => { const v = name.put(x, y); return [v.x, v.z] }, hole = name.put(-W - 1.32, 0.42), dx = W - 0.68, last = xz(-W - 0.62, -0.2)
+    const way = route([[hole.x, hole.z], xz(-W - 0.95, 0.12), xz(-W - 0.5, -0.3), xz(-W - 0.05, -0.51)], name, pen(name.strokes, 0.25), { post: [xz(dx + 0.16, -0.62), xz(dx + 0.55, -0.68), xz(dx + 0.62, -0.8), xz(dx + 0.3, -0.84), xz(dx - 0.6, -0.79), xz(0, -0.76), xz(-W + 0.8, -0.79), xz(-W + 0.1, -0.76), xz(-W - 0.4, -0.55), last] })
+    const ink = trace(way.way.filter((s) => s.on).map((s) => [s.x, s.z, s.d]), 0.75), { bed, floor } = bedding(land, (x, z) => Math.min(ink.near(x, z), Math.max(0, Math.hypot(x - hole.x, z - hole.z) - 0.55)), 0.93, 0.28, 0.72); hole.y = floor(hole.x, hole.z)
+    land.aside((x, z, kind) => (kind === TREE || kind === HOUSE) && (ink.near(x, z) < (kind === TREE ? 0.28 : 0.46) || Math.hypot(x - hole.x, z - hole.z) < (kind === TREE ? 1.25 : 1.05) || (kind === TREE && Math.hypot(x - hole.x - 0.4, z - hole.z - 1.4) < 1.1)) ? 0 : -1)
+    const there = { value: 0 }; repaint(stage, land, 'buskerud silver', { bed, there }, { head: 'uniform sampler2D bed;uniform float there;', shape: 'vec2 at=home.z==1.||home.z==3.?home.xy:w.xz;w.y+=(texture2D(bed,uvOf(at)).r-.5)*2.*there;if(home.w>=0.)w.y-=1.4*there;' })
+    const over = (d: number, out = V()) => { const s = way.at(d); return out.set(s.x, floor(s.x, s.z) + s.up, s.z) }
+    // Three wires that twist round each other.
+    const pos: number[] = [], nor: number[] = [], ix: number[] = [], count: number[] = [], SIDES = 5, R = 0.021, TURN = 0.034
+    { let open = false; for (let i = 0; i < way.way.length; i += 2) { const s = way.way[i], n = way.way[Math.min(way.way.length - 1, i + 2)], m = way.way[Math.max(0, i - 2)]; if (!s.on) { open = false; count.push(ix.length); continue } const l = Math.hypot(n.x - m.x, n.z - m.z) || 1, tx = (n.x - m.x) / l, tz = (n.z - m.z) / l, y = floor(s.x, s.z) + s.up + 0.055, base = pos.length / 3
+      for (let k = 0; k < 3; k++) { const w = s.d * 13 + (k / 3) * TAU, off = TURN * (1 + 0.35 * Math.sin(s.d * 5 + k)), ox = Math.cos(w) * off, oy = Math.sin(w) * off; for (let e = 0; e < SIDES; e++) { const c = (e / SIDES) * TAU, u = Math.cos(c), h = Math.sin(c); pos.push(s.x - tz * (ox + u * R), y + oy + h * R, s.z + tx * (ox + u * R)); nor.push(-tz * u, h, tx * u) } if (open) for (let e = 0; e < SIDES; e++) { const g0 = base - 3 * SIDES + k * SIDES, g1 = base + k * SIDES, f = (e + 1) % SIDES; ix.push(g0 + e, g1 + e, g0 + f, g0 + f, g1 + e, g1 + f) } } open = true; count.push(ix.length) } }
+    const wire = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('normal', new T.Float32BufferAttribute(nor, 3)).setIndex(ix), SILVER); wire.userData.keep = wire.userData.ghost = true; wire.castShadow = true; wire.frustumCulled = false; root.add(wire)
+    const stars = crowd(root, new T.OctahedronGeometry(0.05).scale(0.35, 1, 0.35), 46, new T.MeshBasicMaterial({ color: '#ffffff' })), SEG = 12, link = crowd(root, new T.CylinderGeometry(0.03, 0.03, 1, 6), SEG, SILVER), loose = crowd(root, new T.CylinderGeometry(0.03, 0.03, 1, 6), 8, SILVER)
+
+    // ---------- the crack in the rock ----------
+    const spots = [[0, 0], [-0.62, -0.4], [0.02, -0.72], [0.62, -0.5]].map(([x, z]) => { const v = V(hole.x + x, 0, hole.z + z); v.y = Math.max(...[[0, 0], [0.14, 0], [-0.14, 0], [0, 0.14], [0, -0.14]].map(([i, k]) => floor(v.x + i, v.z + k))); return v }), pits = spots.map((v, i) => { const g = i ? kit.live(root) : kit.group(root); g.position.copy(v); kit.disk(g, '#15131a', 0.17, 0.02, 0, 0, 0, 0.19, 12); for (let k = 0; k < 9; k++) { const w = (k / 9) * TAU, r = 0.21 + 0.03 * dice(k, i); kit.ball(g, k % 2 ? '#6d7076' : '#83868b', 0.06 + 0.025 * dice(k, i + 5), Math.cos(w) * r, 0, Math.sin(w) * r, 0.05 + 0.035 * dice(k, i + 9)) } return g })
+    const men = ['#c8553d', '#4d6b8a', '#6b7a45'].map((coat, i) => { const m = kit.person(root, 0, 0, 0, { coat, trousers: '#3a3f4c', hair: ['#5a4030', '#d9b05a', '#8a8a88'][i], size: 0.98 }); kit.disk(m.head, '#2b2430', 0.1, 0.06, 0, 0.11, 0, 0.085, 12); kit.disk(m.head, '#2b2430', 0.125, 0.012, 0, 0.105, 0); kit.ball(m.head, kit.lit('#ffd98a'), 0.022, 0, 0.135, 0.092); kit.box(m.g, '#4a3a30', 0.13, 0.12, 0.015, 0, 0.15, -0.095); return m }), him = men[0]
+    const lamp = kit.live(root); kit.box(lamp, '#3a3530', 0.09, 0.02, 0.09); kit.box(lamp, kit.lit('#ffd98a'), 0.06, 0.09, 0.06, 0, 0.02, 0); kit.cone(lamp, '#3a3530', 0.06, 0.05, 0, 0.11, 0, 4); kit.halo(lamp, '#ffb85c', 1.7, 0, 0.1, 0, { strength: 0.55, always: true }); lamp.position.set(hole.x - 0.42, 0, hole.z + 0.42); lamp.position.y = floor(lamp.position.x, lamp.position.z)
+    const old = [['#5b6470', '#a47fd0'], ['#6b5f58', '#7fc6d8'], ['#54605a', '#e0b45c'], ['#5a5768', '#e08fae']].map(([c, gem]) => mountainMan(kit, root, c, gem)), boss = old[0]
+    const shears = kit.live(root), blades = [-1, 1].map((s) => { const k = kit.live(shears); kit.box(k, '#dfe5ec', 0.022, 0.26, 0.012, 0, 0.0, 0); kit.cone(k, '#dfe5ec', 0.013, 0.06, 0, 0.255, 0, 5); kit.ring(k, '#c8372d', 0.045, 0.012, s * 0.03, -0.05, 0); return k })
+
+    const far = (t: number) => (t < NEAR ? way.T0 * pace(t, GO, NEAR, 0.15) : t < DONE ? way.T0 + (way.T1 - way.T0) * pace(t, NEAR, DONE, 0.03) : way.T1 + (way.LONG - way.T1) * (1 - (1 - part(t, DONE, BACK)) ** 1.4))
+    const stands = [V(hole.x + 0.52, 0, hole.z + 0.28), V(hole.x + 0.8, 0, hole.z + 0.38), V(hole.x + 1.08, 0, hole.z + 0.48)]; for (const s of stands) s.y = floor(s.x, s.z) + 0.01; const find = V(hole.x + 0.4, 0, hole.z + 0.14); find.y = floor(find.x, find.z) + 0.01; const pair = [V(hole.x - 0.85, 0, hole.z + 0.35), V(hole.x - 0.9, 0, hole.z - 0.12)]; for (const s of pair) s.y = floor(s.x, s.z) + 0.01
+    const wide: [number, number, number] = [16.2, 0.4, 9.9], start: [number, number, number] = [hole.x + 0.15, hole.y + 0.3, hole.z - 0.1], close: [number, number, number] = [hole.x + 0.35, hole.y + 0.38, hole.z - 0.05]
+    const line = (c: ReturnType<typeof crowd>, from: T.Vector3, to: T.Vector3, sag: number, on: boolean) => { const f = (k: number, out: T.Vector3) => { out.lerpVectors(from, to, k); out.y -= sag * 4 * k * (1 - k); return out }, u = V(), v = V(); for (let i = 0; i < c.n; i++) { f(i / c.n, u); f((i + 1) / c.n, v); p.addVectors(u, v).multiplyScalar(0.5); v.sub(u); const l = v.length(); if (l > 1e-5) q.setFromUnitVectors(UP, v.divideScalar(l)); c.put(i, p, q, on ? V(1, l * 1.08, 1) : 0) } c.send() }
+    const BASS = [38, 45, 41, 48, 43, 50, 45, 45]
+    return {
+      seconds: END,
+      cues: [
+        [0.1, () => sound.note(50, { voice: 'organ', dur: 2.4, vol: 0.05 })], ...[0.55, 0.95].map((s, i): [number, () => void] => [s, () => { sound.note(88 + i * 3, { voice: 'glass', dur: 0.7, vol: 0.09 }); sound.glide(700, 1200, { dur: 0.1, vol: 0.05 }) }]), [GO - 0.1, () => sound.tune('86:.25 90:.25 93:.5', { bpm: 200, voice: 'glass', vol: 0.09 })],
+        ...beat(GO + 0.3, 0.16, 58, (i) => sound.note([74, 77, 81, 86, 84, 81, 77, 81][i % 8] + [0, 0, -2, -2, 3, 3, 0, 0][(i >> 3) % 8], { voice: 'glass', dur: 0.5, vol: 0.065 })), ...beat(GO + 0.3, 0.64, 14, (i) => sound.note(BASS[i % 8], { voice: 'wood', dur: 0.6, vol: 0.12 })), [BACK, () => { sound.glide(500, 260, { dur: 0.25, type: 'triangle', vol: 0.09 }); sound.note(93, { voice: 'glass', dur: 1, vol: 0.09 }) }],
+        ...HEAVE.map((h, i): [number, () => void] => [h, () => { sound.glide(110 + 25 * i, 190 + 45 * i, { dur: 0.36, type: 'sawtooth', vol: 0.06 }); sound.note(74 + 5 * i, { voice: 'glass', dur: 0.5, vol: 0.09 }) }]), [POP, () => { sound.glide(180, 1100, { dur: 0.16, vol: 0.16 }); sound.note(36, { voice: 'wood', dur: 0.5, vol: 0.35 }); sparks.burst(V(hole.x, hole.y + 0.2, hole.z), { n: 26, colors: ['#83868b', '#6d7076', '#e9eef5'], up: 1.5, speed: 0.9, size: 0.04 }) }], [POP + 0.65, () => sound.tune('43:.5 41:.5 40:1.5', { bpm: 170, voice: 'brass', vol: 0.12 })],
+        [SNIP - 0.35, () => sound.hiss({ from: 3200, to: 4200, dur: 0.09, vol: 0.14 })], [SNIP, () => { sound.hiss({ from: 4200, to: 2600, dur: 0.12, vol: 0.24 }); sound.note(96, { voice: 'glass', dur: 0.4, vol: 0.1 }) }], [YOUNG, () => sound.tune('69:.5 74:.5 78:.5 81:1', { bpm: 230, voice: 'brass', vol: 0.08 })], ...[0, 1, 2].map((i): [number, () => void] => [QUEUE + i * 0.3, () => { sound.glide(200 + 40 * i, 900 + 100 * i, { dur: 0.13, vol: 0.13 }); sound.note(38 + 3 * i, { voice: 'wood', dur: 0.3, vol: 0.25 }); const v = spots[i + 1]; sparks.burst(V(v.x, v.y + 0.15, v.z), { n: 14, colors: ['#83868b', '#6d7076'], up: 1.2, speed: 0.7, size: 0.035 }) }]),
+        ...[0, 0.22, 0.44].map((s): [number, () => void] => [QUEUE + 1.15 + s, () => sound.hiss({ from: 3400, to: 4400, dur: 0.08, vol: 0.15 })]), [WIDE + 0.1, () => { perform('train'); sound.tune('74:.5 78:.5 81:.5 86:1.5', { bpm: 210, voice: 'glass', vol: 0.09 }) }], chord(sound, WIDE + 0.5, [50, 57, 62, 66, 69], { dur: 1.3 }),
+      ],
+      shots: seen(tall, [
+        { at: 0, turn: -10, pitch: 20, near: 0.055, high: 0.06, target: start }, { at: GO, turn: -12, pitch: 22, near: 0.055, high: 0.06, target: start }, { at: NEAR + 0.9, turn: -16, pitch: 40, near: 0.15, high: 0.2, target: [hole.x + 1.8, 0.4, hole.z - 0.1] }, { at: NEAR + 3.2, turn: -17, pitch: 46, near: 0.165, high: 0.21, target: wide }, { at: BACK - 0.5, turn: -15, pitch: 46, near: 0.165, high: 0.21, target: wide },
+        { at: BACK + 0.6, turn: -12, pitch: 21, near: 0.063, high: 0.075, target: close }, { at: POP, turn: -12, pitch: 21, near: 0.06, high: 0.072, target: close }, { at: SNIP - 0.4, turn: -10, pitch: 18, near: 0.052, high: 0.064, target: [close[0] - 0.08, close[1] + 0.02, close[2]] }, { at: QUEUE - 0.1, turn: -10, pitch: 18, near: 0.053, high: 0.064, target: [close[0] - 0.08, close[1] + 0.02, close[2]] }, { at: QUEUE + 0.6, turn: -9, pitch: 23, near: 0.062, high: 0.078, target: [close[0] - 0.15, close[1], close[2] - 0.15] }, { at: WIDE, turn: -9, pitch: 23, near: 0.062, high: 0.078, target: [close[0] - 0.15, close[1], close[2] - 0.15] }, { at: WIDE + 1.1, turn: -15, pitch: 45, near: 0.165, high: 0.21, target: wide }, { at: END, turn: -15, pitch: 45, near: 0.165, high: 0.21, target: wide },
+      ]),
+      light: (t) => ({ night: 0.62 * hold(t, -0.6, 0.9, END - 0.4, END), sky: ['#26346b', '#e79a72'], sun: '#ffb98a', much: 0.8 * hold(t, -0.6, 0.9, END - 0.4, END) }),
+      play(t) {
+        there.value = hold(t, 0, 0.35, END - 0.35, END); const d = far(t); { let i = 0, j = way.way.length - 1; while (j - i > 1) { const m = (i + j) >> 1; if (way.way[m].d <= d) i = m; else j = m } wire.geometry.setDrawRange(0, d > 0.03 ? count[Math.min(count.length - 1, i >> 1)] : 0) }
+        const pull = Math.max(...HEAVE.map((h) => hold(t, h, h + 0.18, h + 0.26, h + 0.45))), taut = Math.max(pull, 0); wire.position.y = 0.012 * taut * Math.sin(t * 70)
+
+        // ---------- he pulls, and it comes ----------
+        const run = hold(t, GO, GO + 0.15, BACK - 0.15, BACK), s = way.at(Math.max(0, d - 0.1)), n = way.at(Math.min(way.LONG, d + 0.1)), hx = n.x - s.x, hz = n.z - s.z, tug = hold(t, 0.5, 0.6, 0.65, 0.8) + hold(t, 0.9, 1.0, 1.05, 1.25), home = ramp(t, BACK - 0.1, BACK + 0.3), fell = hold(t, POP + 0.02, POP + 0.15, POP + 0.75, POP + 1.1)
+        const walk = (m: (typeof men)[0], k: number, much: number) => { m.legL.rotation.x = Math.sin(k) * much; m.legR.rotation.x = -m.legL.rotation.x }
+        if (t < GO + 0.05) { him.g.position.copy(find); him.g.rotation.set(0, -Math.PI / 2 - 0.15, 0); him.g.rotateX(0.55 - 0.65 * tug - 0.25 * ramp(t, GO - 0.3, GO)); him.g.position.x += 0.05 * tug } else { over(d, p); him.g.position.copy(p).lerp(find, 1 - ramp(t, GO, GO + 0.25)).lerp(stands[0], home); him.g.rotation.set(0, 0, 0); q.setFromAxisAngle(UP, Math.atan2(hx, hz)); him.g.quaternion.copy(q); q.setFromAxisAngle(UP, -Math.PI / 2 - 0.4); him.g.quaternion.slerp(q, home); him.g.rotateX(0.3 * run) } him.g.position.y += 0.03 * Math.abs(Math.sin(t * 17)) * run; walk(him, t * 17, run)
+        const reach = V(0, 0.27, 0.2 - 0.06 * taut), free = hold(t, SNIP - 0.95, SNIP - 0.7, END, END + 1); him.armL.scale.setScalar(1); him.armR.scale.setScalar(1)
+        // Three to pull.
+        men.forEach((m, i) => { if (i) { const come = ramp(t, BACK - 0.5, BACK + 0.35), at = stands[i]; m.g.position.lerpVectors(pair[i - 1], at, come); m.g.position.z += 0.95 * hop(come, 0, 1); m.g.position.y = floor(m.g.position.x, m.g.position.z) + 0.01 + 0.03 * Math.abs(Math.sin(t * 15 + i)) * (come > 0 && come < 1 ? 1 : 0); m.g.rotation.set(0, come <= 0 ? 1.45 + 0.1 * i : lerp(Math.PI / 2 - 0.3, -Math.PI / 2 - 0.4, ramp(come, 0.75, 1)), 0); walk(m, t * 15, come > 0 && come < 1 ? 0.7 : 0); m.head.rotation.y = come > 0 ? 0 : 0.7 * Math.sin(t * 0.7) * ramp(t, 2.5, 4) }
+          if (t > BACK) { m.g.rotateX(-0.42 * pull - 1.15 * fell * (i ? 1 : 0.55)); m.g.position.y += 0.02 * fell; m.g.position.x += 0.06 * pull + 0.05 * fell; if (fell > 0) { m.legL.rotation.x = m.legR.rotation.x = -1.1 * fell } }
+          const joy = hold(t, QUEUE + 0.35, QUEUE + 0.6, END, END + 1) * (i ? 1 : 0); if (i) { const hold2 = hold(t, BACK + 0.2, BACK + 0.35, POP, POP + 0.1); if (hold2 > 0.5) { grip(m.armL, V(-0.03, 0.26, 0.2)); grip(m.armR, V(0.03, 0.27, 0.16)) } else { m.armL.scale.setScalar(1); m.armR.scale.setScalar(1); m.armL.rotation.set(-0.15 - 1.9 * joy, 0, -0.25 - 0.4 * joy); m.armR.rotation.set(-0.15 - 1.9 * joy, 0, 0.25 + 0.4 * joy) } m.g.position.y += 0.07 * hop(t, QUEUE + 0.32 + i * 0.05, QUEUE + 0.6 + i * 0.05) } })
+        him.g.updateMatrix(); const hand = V().copy(reach).applyMatrix4(him.g.matrix), inv = him.g.matrix.clone().invert(); if (free < 0.5) { grip(him.armL, V(-0.03, 0.26, 0.21)); grip(him.armR, reach) } him.head.rotation.set(t < GO ? 0.25 * (1 - tug) : -0.1, 0, 0)
+
+        // ---------- somebody was asleep in there ----------
+        const out = pop(part(t, POP, POP + 0.35)), cross = hold(t, POP + 0.5, POP + 0.7, SNIP - 0.9, SNIP - 0.6), cut = t >= SNIP, happy = ramp(t, YOUNG, YOUNG + 0.25), feel = hold(t, SNIP + 0.12, SNIP + 0.3, YOUNG - 0.05, YOUNG + 0.12)
+        old.forEach((o, i) => {
+          const from = i ? QUEUE + (i - 1) * 0.3 : POP, k = i ? pop(part(t, from, from + 0.35)) : out, v = spots[i]; o.g.visible = t > from; if (i) pits[i].visible = t > from - 0.02; o.g.position.set(v.x, v.y - 0.72 * (1 - k) - 0.06 + (i ? 0 : 0.09 * Math.abs(Math.sin(t * 9)) * happy * (1 - ramp(t, QUEUE, QUEUE + 0.4))), v.z); o.g.scale.setScalar(i ? 0.94 : 1.05); o.g.rotation.y = i ? [0, 0.35, 0.1, -0.1][i] : 0.75 * hold(t, POP + 0.4, POP + 0.6, YOUNG, YOUNG + 0.2) + 0.0
+          const young = !i && cut; o.long.visible = !young; o.short.visible = young; o.smile.visible = i ? true : happy > 0.3; o.cheeks.visible = !i && happy > 0.3; o.long.scale.y = i ? 1.05 : 0.95; o.head.rotation.set(i ? 0.05 * Math.sin(t * 3 + i) : 0.12 * cross - 0.1 * happy, i ? 0.35 * Math.sin(t * 1.7 + i * 2) : 0.18 * Math.sin(t * 5) * happy, 0.09 * boing(t, SNIP, 16, 3) * (i ? 0 : 1)); o.lids.forEach((l, s) => { l.rotation.z = (s ? 1 : -1) * (i ? -0.15 : 0.55 * cross - 0.2 * happy); l.position.y = 0.128 + (i ? 0.008 : 0.016 * happy - 0.012 * cross) })
+          o.arms.forEach((m, s) => { const e = s ? 1 : -1; m.rotation.set(i ? -0.3 - 1.7 * hold(t, from + 0.3 + s * 0.1, from + 0.5 + s * 0.1, WIDE + 1, WIDE + 1.4) * (s === i % 2 ? 1 : 0) : -2.15 * feel - 2.5 * happy * (0.75 + 0.25 * Math.sin(t * 9 + s)) - 0.4 * cross, 0, e * (i ? 0.25 : 0.2 - 0.62 * feel + 0.3 * happy + 0.45 * cross)) })
+        })
+        // The thread from the crack, or from his chin, to where it lies on the ground, and from the ground to the hand.
+        boss.g.updateMatrixWorld(true); boss.head.localToWorld(a.set(0, -0.36, 0.22)); const chin = t > POP && !cut; over(0.02, b); b.y += 0.05; if (t < GO + 0.35) line(link, V(hole.x, hole.y - 0.04, hole.z), hand, lerp(0.05, 0, tug), true); else line(link, chin ? a : V(hole.x, hole.y - 0.02, hole.z), b, -0.05, chin)
+        over(d, b); b.y += 0.055; line(loose, b, hand, 0.02, t > GO + 0.3 && t < POP + 0.05)
+        // Scissors.
+        const show = hold(t, SNIP - 0.95, SNIP - 0.7, END, END + 1); shears.visible = show > 0.02; if (show > 0.02) { const at = V(0.05, 0.4, 0.2).applyMatrix4(him.g.matrix), to = boss.head.localToWorld(V(0.05, -0.13, 0.24)), near = hold(t, SNIP - 0.55, SNIP - 0.2, SNIP + 0.1, SNIP + 0.35); shears.position.copy(at).lerp(to.add(V(0.2, -0.02, 0.07)), near * 0.8); shears.rotation.set(0, 0, lerp(0.15, 1.35, near)); shears.scale.setScalar(1.05); const snap = t < SNIP + 0.4 ? 1 - hold(t, SNIP - 0.42, SNIP - 0.33, SNIP - 0.3, SNIP - 0.2) - hold(t, SNIP - 0.05, SNIP, SNIP + 0.1, SNIP + 0.25) : 1 - Math.max(...[0, 0.22, 0.44].map((o) => hop(t, QUEUE + 1.05 + o, QUEUE + 1.23 + o))); blades.forEach((k, s) => (k.rotation.z = (s ? -1 : 1) * 0.32 * Math.max(0, snap))); grip(him.armR, V().copy(shears.position).add(V(0, -0.02, 0)).applyMatrix4(inv)); him.armL.rotation.set(-0.3, 0, -0.35) }
+        // It shines here and there.
+        for (let i = 0; i < stars.n; i++) { const o = way.LONG * ((i + 0.5) / stars.n), k = Math.max(0, Math.sin(t * 2.1 + i * 2.4)) ** 6; over(o, p); p.y += 0.12; stars.put(i, p, q.identity(), way.at(o).on && d > o ? 1.7 * k : 0) } stars.send()
+      },
+    }
+  },
+})
