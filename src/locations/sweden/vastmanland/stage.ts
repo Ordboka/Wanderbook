@@ -13,9 +13,9 @@ export const NAME = 'VÄSTMANLAND', UP = V(0, 1, 0)
 /** The map opens at yaw 8. This is what to turn the camera by to look from `yaw`. */
 export const from = (yaw: number) => yaw - 8
 type Own = NonNullable<Parameters<typeof spell>[2]>
-const FINDS = ['silver', 'oil', 'stream', 'otter', 'wedding', 'robot']
-/** Trains, cars, sails, clouds and balloons are out of the way while a show is on. Sights and finds stay, except `also`. */
-export function hush(stage: Stagehand, ...also: string[]) { const stay = new Set<T.Object3D>([stage.root, ...FINDS.filter((k) => !also.includes(k)).map((k) => stage.target(k))]); for (const o of stage.root.parent?.children ?? []) if (o.userData.live && !stay.has(o)) away(stage.root, o) }
+const FINDS = ['oil', 'ships', 'otter', 'wedding', 'preface']
+/** Trains, cars, sails, clouds and balloons are out of the way while a show is on. Sights, finds and the towns with a page stay, except `also`. */
+export function hush(stage: Stagehand, ...also: string[]) { const stay = new Set<T.Object3D>([stage.root, ...FINDS.filter((k) => !also.includes(k)).map((k) => stage.target(k))]); for (const o of stage.root.parent?.children ?? []) if (o.userData.live && !o.userData.door && !stay.has(o)) away(stage.root, o) }
 /** What to stand on: the ground as it is drawn, or the water of a lake. */
 export const floor = (x: number, z: number) => { const l = ground().near(x, z, 0.1), y = ground().floor(x, z); return l && l.d < 0.03 ? Math.max(y, l.l.y) : Math.max(0.05, y) }
 /** A piece of the map as the audience sees it from `yaw`: in `g` x goes to the right and z towards them, and `y` is the real ground there. */
@@ -51,7 +51,7 @@ function county({ root, kit }: Stagehand) {
   if (map.geometry.attributes.home) return { map, panes, lakes }
   // A new thing begins where the index never looks back again.
   const parts = (g: T.BufferGeometry) => { const ix = g.index!.array, n = ix.length, least = new Uint32Array(n + 1); least[n] = 4e9; for (let i = n - 1; i >= 0; i--) least[i] = Math.min(least[i + 1], ix[i]); const out: P2[] = []; let from = 0, top = 0; for (let i = 0; i < n; i += 3) { if (i && least[i] > top) { out.push([from, top]); from = least[i] } top = Math.max(top, ix[i], ix[i + 1], ix[i + 2]) } out.push([from, top]); return out }
-  let tree = { x: 99, z: 99, y: 0 }; const trees: (typeof tree)[] = [], loose: { home: Float32Array; a: number; b: number; x: number; z: number }[] = [], big = (['castle', 'works', 'mound', 'koping', 'arboga', 'dom', 'hall', 'tower', 'power'] as const).map((k) => land.spot(k))
+  let tree = { x: 99, z: 99, y: 0 }; const trees: (typeof tree)[] = [], loose: { home: Float32Array; a: number; b: number; x: number; z: number }[] = [], big = (['castle', 'works', 'koping', 'arboga'] as const).map((k) => land.spot(k))
   for (const m of [map, ...panes]) {
     const p = m.geometry.attributes.position, home = new Float32Array(p.count * 4)
     for (const [a, b] of parts(m.geometry)) {

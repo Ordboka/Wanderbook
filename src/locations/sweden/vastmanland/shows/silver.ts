@@ -2,6 +2,7 @@ import * as T from 'three'
 import { hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { defineFinale, type Cue } from '@/engine/party'
 import { V, beat, chord } from '@/engine/stagecraft'
+import { ground } from '../ground'
 import { horse } from '../models'
 import { NAME, folk, from, hush, nameOn, repaint, site } from '../stage'
 
@@ -15,7 +16,7 @@ export default defineFinale({
   show(stage) {
     const { kit, root, sound } = stage; hush(stage)
     const OUT = 0.7, WALK = 1.7, THERE = 9.9, OPEN = 10.6, AWAKE = 11.6, SHUT = 12.25, LOCK = 12.65, TURN = 14.1, END = 19.2, MID: [number, number] = [-2.7, -5.9], at = site(stage, MID, 180), { g, on } = at, word = nameOn(stage, { at: MID, wide: 15.6, deep: 1.28, yaw: 180 })
-    const DOOR = V(-9.4, 0, 2.6), STAND = 7.86, LOO = V(8.45, 0, 1.12), lane = (u: number) => lerp(2.78, 1.24, ramp(u, -9.2, -7.8)) - 0.24 * hold(u, -1.7, -1, 2, 2.9)
+    const PIT = ground().spot('sala'), DOOR = V(MID[0] - PIT.x + 0.08, 0, MID[1] - PIT.z + 0.35), STAND = 7.86, LOO = V(8.45, 0, 1.12), lane = (u: number) => lerp(2.78, 1.24, ramp(u, -9.2, -7.8)) - 0.24 * hold(u, -1.7, -1, 2, 2.9)
     const walkTo = (t: number) => { const k = part(t, WALK, THERE), a = 0.1; return lerp(DOOR.x, STAND, k < a ? (k * k) / (2 * a) / (1 - a) : k > 1 - a ? 1 - (1 - k) ** 2 / (2 * a) / (1 - a) : (k - a / 2) / (1 - a)) }, passed = (u: number) => { let t = WALK; while (walkTo(t) < u && t < THERE) t += 0.03; return t }
     const lit = [...NAME].map((_, l) => { const xs = word.strokes.filter((s) => s.letter === l).flatMap((s) => [0, 0.25, 0.5, 0.75, 1].map((k) => s.at(k).x)); return passed(((Math.min(...xs) + Math.max(...xs)) / 2) * word.size) })
 
@@ -26,10 +27,10 @@ export default defineFinale({
         c=mix(c,vec3(.12,.13,.2),max(edge*.55,by*.3));m=max(m,v*by*.8);c=mix(c,mix(vec3(.55,.62,.75),vec3(.95,.98,1.),r),m);glow+=m*(vec3(.2,.25,.36)+vec3(.5,.55,.62)*pow(max(0.,sin(clock*(2.+3.*r)+r*40.)),8.));}
       glow+=c*vec3(1.25,.72,.3)*exp(-d*d*2.6)*shine;` }, (x, z, house) => {
       const a = MID[0] - x, v = MID[1] - z, q = word.blocks(x, z, house ? 0.5 : 0.3); if (q) return Math.max(0.3, passed(a) - 0.7)
-      return (a > -10 && a < 8 && v > lane(a) - 0.22 && v < lane(a) + 0.62) || (a > 5.9 && a < 9.4 && v > lane(a) - 0.3 && v < 3.1) || Math.hypot(a - LOO.x, v - LOO.z) < 0.7 || (Math.abs(a - DOOR.x) < 0.8 && v > 2.5 && v < 4.2) ? 0 : -1
+      return (a > -10 && a < 8 && v > lane(a) - 0.22 && v < lane(a) + 0.62) || (a > 5.9 && a < 9.4 && v > lane(a) - 0.3 && v < 3.1) || Math.hypot(a - LOO.x, v - LOO.z) < 0.7 || (Math.abs(a - DOOR.x) < 0.8 && v > 2.1 && v < 4) ? 0 : -1
     })
 
-    // ---------- the door of the shaft house, and the smallest room of the county ----------
+    // ---------- the door under the tower of the shaft, and the smallest room of the county ----------
     on(DOOR.x, DOOR.z, 0, DOOR); const gate = kit.live(g, DOOR.x, DOOR.y, DOOR.z - 0.035); kit.box(gate, kit.lit('#ffca7a'), 0.17, 0.3, 0.012, 0, 0.02, 0); for (const s of [-1, 1]) kit.box(gate, '#f8f4ea', 0.025, 0.33, 0.02, s * 0.095, 0.01, 0); kit.box(gate, '#f8f4ea', 0.215, 0.025, 0.02, 0, 0.32, 0); const glow = kit.halo(gate, '#ffb867', 1.1, 0, 0.2, 0.1, { always: true, strength: 0.6 })
     const loo = kit.live(g); on(LOO.x, LOO.z, -0.02, loo.position); loo.scale.setScalar(0.78)
     const hut = kit.group(loo), WALL = '#9b3a2c'; kit.box(hut, '#77706c', 0.64, 0.14, 0.58, 0, -0.12, 0); for (const s of [-1, 1]) kit.box(hut, WALL, 0.03, 0.86, 0.52, s * 0.29, 0, 0); kit.box(hut, '#241d26', 0.58, 0.86, 0.03, 0, 0, -0.25); kit.box(hut, '#5b3a30', 0.58, 0.03, 0.5, 0, 0, 0); kit.box(hut, '#5b3a30', 0.56, 0.24, 0.24, 0, 0, -0.12); kit.box(hut, WALL, 0.6, 0.07, 0.03, 0, 0.8, 0.25); const lid = kit.box(hut, '#3b3a42', 0.74, 0.04, 0.68, 0, 0.88, 0.02); lid.rotation.x = 0.1; kit.rod(hut, '#8a6a4c', [-0.27, 0.77, 0.06], [0.27, 0.77, 0.06], 0.012)
@@ -58,7 +59,7 @@ export default defineFinale({
         ...beat(LOCK + 0.5, 0.24, 5, (i) => sound.note(i % 2 ? 57 : 60, { voice: 'wood', dur: 0.06, vol: 0.1 })), [TURN + 0.3, () => sound.tune('64:.6 60:.6 57:1', { bpm: 190, voice: 'brass', vol: 0.045 })], [TURN + 1.3, () => { sound.tune(JIG, { bpm: 250, voice: 'glass', vol: 0.09 }) }], ...beat(TURN + 1.3, 0.24, 12, (i) => sound.note([45, 52, 45, 52, 45, 52, 43, 50, 43, 50, 43, 50][i], { voice: 'wood', dur: 0.1, vol: 0.16 })), chord(sound, END - 1.2, [45, 57, 64, 69, 72, 76], { dur: 1.2 }),
       ],
       shots: [
-        { at: 0, turn: from(188), pitch: 30, near: 0.085, target: at.aim(-9.1, 0.25, 2.6) }, { at: WALK, turn: from(186), pitch: 32, near: 0.1, target: at.aim(-8.9, 0.2, 2.2) }, { at: 3.6, turn: from(183), pitch: 38, near: 0.24, target: at.aim(-4.9, 0, 0.6) }, { at: 7.6, turn: from(178), pitch: 40, near: 0.3, target: at.aim(3.6, 0, 0.3) }, { at: THERE - 0.1, turn: from(172), pitch: 26, near: 0.1, target: at.aim(8.0, 0.2, 1) },
+        { at: 0, turn: from(188), pitch: 30, near: 0.085, target: at.aim(DOOR.x + 0.2, 0.25, 2.5) }, { at: WALK, turn: from(186), pitch: 32, near: 0.1, target: at.aim(DOOR.x + 0.4, 0.2, 2.3) }, { at: 3.6, turn: from(183), pitch: 38, near: 0.24, target: at.aim(-4.9, 0, 0.6) }, { at: 7.6, turn: from(178), pitch: 40, near: 0.3, target: at.aim(3.6, 0, 0.3) }, { at: THERE - 0.1, turn: from(172), pitch: 26, near: 0.1, target: at.aim(8.0, 0.2, 1) },
         { at: OPEN + 0.3, turn: from(168), pitch: 17, near: 0.06, target: at.aim(8.22, 0.3, 1.1) }, { at: TURN - 0.4, turn: from(170), pitch: 17, near: 0.06, target: at.aim(8.18, 0.3, 1.1) }, { at: TURN + 0.7, turn: from(176), pitch: 22, near: 0.085, target: at.aim(7.4, 0.25, 1.1) }, { at: TURN + 1.6, turn: from(176), pitch: 22, near: 0.09, target: at.aim(7.35, 0.25, 1.1) }, { at: TURN + 2.9, turn: from(180), pitch: 42, near: 0.43, target: at.aim(0.1, 0, -0.7) }, { at: END, turn: from(180), pitch: 40, near: 0.47, target: at.aim(0.1, 0, -1.2) },
       ],
       light: (t) => ({ night: 0.82 * hold(t, 0, 0.5, END - 0.8, END), sky: ['#141a3a', '#4a4f86'], sun: '#a9b8ff', much: 0.92 * hold(t, 0, 0.5, END - 0.8, END) }),
