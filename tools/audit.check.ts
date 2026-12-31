@@ -65,6 +65,17 @@ it(path, async () => {
         else if (recs.indexOf(s) < recs.indexOf(r)) { let n = 0; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) if (inside(s, new T.Vector3(r.box!.min.x + (r.box!.max.x - r.box!.min.x) * (0.08 + 0.84 * i / 4), 0.05, r.box!.min.z + (r.box!.max.z - r.box!.min.z) * (0.08 + 0.84 * j / 4)).applyMatrix4(r.o.matrixWorld), -0.04)) n++; if (n) say('OVERLAP', r, `${at} with ${s.kind} ${s.line} (${n * 4}% of its floor)`) }
       }
     }
+    // The cloth of a flag is wider than it looks from its pole, and ends up in a wall or a tree.
+    const all: { m: any; box: T.Box3 }[] = []; w.root.traverse((m: any) => { if (m.isMesh && m.geometry.attributes.position?.count) all.push({ m, box: new T.Box3().setFromObject(m) }) })
+    const tri = new T.Triangle(), at0 = new T.Matrix4(), one = new T.Matrix4()
+    for (const r of recs) if (r.kind === 'flag' && !r.live) {
+      const world = new T.Box3().setFromObject(r.o).expandByScalar(0.02), top = r.box!.max.y - 0.035, cloth = new T.Box3(new T.Vector3(0.03, top - 0.36, -0.04), new T.Vector3(0.49, top, 0.04)), pole = new T.Box3(new T.Vector3(-0.014, 0.1, -0.014), new T.Vector3(0.014, top, 0.014)), hit = new Map<string, string>(); let shown: any = r.o; while (shown && shown.visible) shown = shown.parent; if (shown) continue
+      for (const { m, box } of all) { let seen: any = m; while (seen && seen.visible) seen = seen.parent; if (seen || within(m, r.o) || (!m.isInstancedMesh && !world.intersectsBox(box))) continue
+        const pos = m.geometry.attributes.position, idx = m.geometry.index, n = idx ? idx.count : pos.count
+        for (let i = 0; i < (m.isInstancedMesh ? m.count : 1); i++) { at0.multiplyMatrices(r.inv!, m.matrixWorld); if (m.isInstancedMesh) { m.getMatrixAt(i, one); if (new T.Vector3().setFromMatrixPosition(one).applyMatrix4(m.matrixWorld).distanceTo(r.base!) > 2) continue; at0.multiply(one) }
+          for (let k = 0; k < n; k += 3) { const [a, b, d] = [k, k + 1, k + 2].map((q) => (idx ? idx.getX(q) : q)); tri.setFromAttributeAndIndices(pos, a, b, d); for (const v of [tri.a, tri.b, tri.c]) v.applyMatrix4(at0); const what = cloth.intersectsTriangle(tri) ? 'cloth' : pole.intersectsTriangle(tri) ? 'pole' : ''; if (what) hit.set(what, recs.find((o) => o !== r && within(m, o.o))?.line ?? m.name ?? '') } } }
+      for (const [what, whose] of hit) say('FLAG HITS', r, `at (${f2(r.base!.x)}, ${f2(r.base!.y)}, ${f2(r.base!.z)}): its ${what} is inside something${whose ? ` (${whose})` : ''}`)
+    }
     for (const r of recs) if (r.kind === 'path' && !isLive(r.o)) {
       const { curve } = r.o as any; if (!curve) continue; const self = grounds.find((g) => g.line === r.line && g.kind === 'path'), n = Math.max(8, Math.round(curve.getLength() / 0.3)), v = new T.Vector3(); let low: string[] = [], hit = new Map<string, string>()
       const wy = r.o.localToWorld(new T.Vector3(0, (r.o as T.Mesh).geometry.attributes.position.getY(0), 0)).y
