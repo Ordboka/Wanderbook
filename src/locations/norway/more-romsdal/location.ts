@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Møre & Romsdal',
   kind: 'area',
   tagline: 'Three towns that never quite agree, more mountains than anybody has counted, and a road that hops across the ocean.',
-  coords: [63.06, 6.1],
+  coords: [62.24, 6.72],
   was: ['norway/alesund#puffin', 'norway/alesund#xbow', 'norway/alesund#atlantic'],
   secrets: {
     puffin: {

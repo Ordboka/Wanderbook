@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Vestland',
   kind: 'area',
   tagline: 'Ice dug it, rain keeps it green, and people live on the edges.',
-  coords: [61.35, 4.3],
+  coords: [61.42, 6.1],
   secrets: {
     heath: {
       name: 'No indoor voice, no indoors',

@@ -38,6 +38,12 @@ const wider = (ring: P2[], by: number) => {
 interface River { pts: T.Vector3[]; wide: number }
 const WIDE: Record<string, number> = { glomma: 0.085, glommaSouth: 0.1, tana: 0.08 }
 
+/** Level ground for the landmarks that stand among the mountains, a little lower than what was there, so that no slope hides them. */
+export function plots(raw: Height, sites: P2[]) {
+  const flat = sites.map(([x, z]) => { const hs = Array.from({ length: 24 }, (_, i) => raw(x + (0.3 + 0.3 * (i % 2)) * Math.cos(i * 0.26), z + (0.3 + 0.3 * (i % 2)) * Math.sin(i * 0.26))).sort((a, b) => a - b); return { x, z, y: Math.max(0.07, hs[8]) } })
+  return (y: number, x: number, z: number) => flat.reduce((h, f) => { const d = Math.hypot(x - f.x, z - f.z); return d < 1.05 ? lerp(f.y, h, ramp(d, 0.68, 1.05)) : h }, y)
+}
+
 /** Digs the lakes and the rivers of Norway into the land. `raw` is the ground before that, with the beds of the railways in it, and `rail` how far it is to the nearest one. `taken` is where the landmarks and the flagpole stand: the rivers go around them. */
 export function waters(spot: Spot, raw: Height, rail: Height, taken: P2[]) {
   const free = (x: number, z: number) => Math.min(rail(x, z), ...taken.map(([a, b]) => Math.hypot(a - x, b - z) - 0.62))
