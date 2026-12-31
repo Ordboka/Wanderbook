@@ -48,10 +48,10 @@ const NEXT: Record<string, Record<string, string[]>> = {
 }
 /** Who a map of a country or a continent leads to: the map it is on, and the countries next door that have one too. */
 const ABROAD: Record<string, string[]> = { europe: ['world'], norway: ['europe', 'sweden'], sweden: ['europe', 'norway'] }
-/** The counties along the border between Norway and Sweden, where a sign leads across. */
+/** The counties across the border between Norway and Sweden, where a sign leads straight to them. Trøndelag and Västerbotten only meet in a corner, but there is plenty of it on the map. */
 const OVER: Record<string, string[]> = {
-  norway: ['akershus', 'innlandet', 'nordland', 'ostfold', 'troms', 'trondelag'],
-  sweden: ['dalarna', 'jamtland', 'norrbotten', 'varmland', 'vasterbotten', 'vastra-gotaland'],
+  'norway/akershus': ['varmland'], 'norway/innlandet': ['dalarna', 'jamtland', 'varmland'], 'norway/nordland': ['norrbotten', 'vasterbotten'], 'norway/ostfold': ['varmland', 'vastra-gotaland'], 'norway/troms': ['norrbotten'], 'norway/trondelag': ['jamtland'],
+  'sweden/dalarna': ['innlandet'], 'sweden/jamtland': ['trondelag'], 'sweden/norrbotten': ['nordland', 'troms'], 'sweden/varmland': ['akershus', 'innlandet', 'ostfold'], 'sweden/vasterbotten': ['nordland', 'trondelag'], 'sweden/vastra-gotaland': ['ostfold'],
 }
 /** Neighbourhoods have no borders on file: their scenes name the places around them. Grey land that is nobody's leads back to the city. */
 const AROUND: Record<string, string[]> = {
@@ -115,9 +115,9 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
 
   it('knows whose land it is', async () => {
     const world = await (built ??= build()), found = world.neighbours.map((n) => n.path), country = path.split('/')[0], name = path.slice(country.length + 1), up = place.parent?.path, next = NEXT[country]?.[name]
-    if (next) expect(found.filter((p) => p.includes('/')).sort()).toEqual(next.map((n) => `${country}/${n}`).filter((p) => places.has(p)).sort())
+    if (next) expect(found.filter((p) => p.startsWith(`${country}/`)).sort()).toEqual(next.map((n) => `${country}/${n}`).filter((p) => places.has(p)).sort())
     if (country === 'sweden' && name && !name.includes('/')) expect(next, 'a county of Sweden').toBeDefined()
-    if (next) expect(found.filter((p) => !p.includes('/')), 'the country across the border').toEqual(OVER[country].includes(name) ? [country === 'norway' ? 'sweden' : 'norway'] : [])
+    if (next) expect(found.filter((p) => !p.startsWith(`${country}/`)).sort(), 'across the border').toEqual((OVER[path] ?? []).map((n) => `${country === 'norway' ? 'sweden' : 'norway'}/${n}`))
     if (ABROAD[path]) expect(found.sort()).toEqual(ABROAD[path])
     if (AROUND[name]) expect(found.filter((p) => p !== up).sort()).toEqual(AROUND[name].map((n) => `${up}/${n}`))
     // Every other place stands in the grey land of the place it is a part of, and that is the way back.
