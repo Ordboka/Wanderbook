@@ -101,8 +101,8 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
 
   // ---------- the silent man ----------
   {
-    const s = spot('tarnaby'), g = kit.live(root, s.x, s.y + 0.09, s.z), TOP: P2 = [0, -0.66], h = kit.hill(g, ...TOP, 1.12, 1.12, { colors: ['#e6dcf5', '#fbe6ec', '#ffeef0', '#fff6f4'], rough: 0.05, seed: 4, rim: 1.4 })
-    kit.disk(g, SNOW, 1.3, 0.134, 0, -0.12, 0, 1.17, 36)
+    const s = spot('tarnaby'), g = kit.live(root, s.x, s.y + 0.17, s.z), TOP: P2 = [0, -0.66], h = kit.hill(g, ...TOP, 1.12, 1.12, { colors: ['#e6dcf5', '#fbe6ec', '#ffeef0', '#fff6f4'], rough: 0.05, seed: 4, rim: 1.4 })
+    kit.disk(g, SNOW, 1.34, 0.214, 0, -0.2, 0, 1.17, 36)
     // The piste, brushed and lit, laid over the hill.
     const strip = (x0: number, x1: number, z0: number, z1: number, up: number, color: string) => { const p: number[] = [], n = 26, y = (x: number, z: number) => Math.max(0.014, h(x, z)) + up; for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const [a, b] = [i, i + 1].map((q) => lerp(z0, z1, q / n)), [u, v] = [k, k + 1].map((q) => lerp(x0, x1, q / 4)); p.push(u, y(u, a), a, u, y(u, b), b, v, y(v, a), a, v, y(v, a), a, u, y(u, b), b, v, y(v, b), b) } const q = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.computeVertexNormals(); kit.mesh(g, q, color) }
     strip(-0.28, 0.28, -0.64, 0.74, 0.018, '#c9e2fb'); for (let i = 0; i < 6; i++) strip(-0.255 + i * 0.094, -0.215 + i * 0.094, -0.62, 0.72, 0.024, '#dcecfd')
