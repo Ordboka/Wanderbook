@@ -23,7 +23,7 @@ export default defineScene(place, {
     terrain(kit, root); locate(at.spot(ground))
 
     // ---------- the ice: snow blown over it, cracks, and a ring swept clean for skaters ----------
-    for (let i = 0, n = 0; i < 900 && n < 150; i++) { const x = (dice(i, 61) * 2 - 1) * R, z = -5 + 13 * dice(i, 62), d = dry(x, z), r = 0.25 + 0.5 * dice(i, 63); if (d > -r * 0.3 || Math.hypot(x, z) > R - r - 0.1 || Math.hypot(x - POOL[0], z - POOL[1]) < 1.3 + r) continue; n++; const q = kit.disk(root, ['#86b2da', '#93bce2', '#7cabd4'][i % 3], r, 0.006, x, 0.0004 * (i % 11), z, r * 0.96, 9); q.scale.z = 0.35 + 0.2 * dice(i, 64); q.rotation.y = 0.35 * (dice(i, 65) - 0.5) }
+    for (let i = 0, n = 0; i < 900 && n < 150; i++) { const x = (dice(i, 61) * 2 - 1) * R, z = -5 + 13 * dice(i, 62), d = dry(x, z), r = 0.25 + 0.5 * dice(i, 63); if (d > -r * 0.3 || Math.hypot(x, z) > R - r - 0.1 || Math.hypot(x - POOL[0], z - POOL[1]) < 1.3 + r) continue; n++; const q = kit.disk(root, ['#86b2da', '#93bce2', '#7cabd4'][i % 3], r, 0.006, x, 0.0012 * (i % 3), z, r * 0.96, 9); q.scale.z = 0.35 + 0.2 * dice(i, 64); q.rotation.y = 0.35 * (dice(i, 65) - 0.5) }
     // Under the old bridge the current is too strong to freeze.
     const open = kit.water('#1d3f86', '#5f8fdc'); for (const [k, r] of [[0.28, 0.34], [0.5, 0.42], [0.72, 0.3]]) { const x = lerp(SPAN[0][0], SPAN[1][0], k) + 0.1, z = lerp(SPAN[0][1], SPAN[1][1], k) - 0.05, q = kit.disk(root, open, r, 0.004, x, 0.006, z, r, 16); q.scale.x = 1.7; q.rotation.y = -0.35 }
 

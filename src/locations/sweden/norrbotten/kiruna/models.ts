@@ -49,7 +49,7 @@ export function inkwell(kit: Kit, p: T.Object3D, wall: string, x: number, y: num
 /** The bells of the church hang in a tower of their own, on crooked legs. */
 export function bellTower(kit: Kit, p: T.Object3D) {
   const g = kit.group(p), red = '#94392c'; for (const u of [-1, 1]) for (const v of [-1, 1]) { kit.rod(g, red, [u * 0.17, 0, v * 0.17], [u * 0.07, 0.42, v * 0.07], 0.02); kit.rod(g, red, [u * 0.17, 0, v * 0.17], [-u * 0.09, 0.26, v * 0.11], 0.012) }
-  kit.box(g, red, 0.2, 0.03, 0.2, 0, 0.4, 0); for (const u of [-1, 1]) for (const v of [-1, 1]) kit.box(g, red, 0.025, 0.16, 0.025, u * 0.085, 0.42, v * 0.085); kit.disk(g, '#7c3428', 0.19, 0.16, 0, 0.58, 0, 0.03, 4).rotation.y = Math.PI / 4; kit.disk(g, '#eef2fc', 0.15, 0.1, 0, 0.62, 0, 0.05, 4).rotation.y = Math.PI / 4; kit.ball(g, GOLD, 0.018, 0, 0.76, 0)
+  kit.box(g, red, 0.2, 0.03, 0.2, 0, 0.4, 0); for (const u of [-1, 1]) for (const v of [-1, 1]) kit.box(g, red, 0.025, 0.16, 0.025, u * 0.085, 0.42, v * 0.085); kit.disk(g, '#7c3428', 0.19, 0.16, 0, 0.58, 0, 0.03, 4).rotation.y = Math.PI / 4; kit.disk(g, '#eef2fc', 0.172, 0.15, 0, 0.61, 0, 0.034, 4).rotation.y = Math.PI / 4; kit.ball(g, GOLD, 0.02, 0, 0.77, 0)
   const bell = kit.live(g, 0, 0.57, 0); kit.cone(bell, GOLD, 0.055, 0.1, 0, -0.11, 0, 10); return Object.assign(g, { bell })
 }
 /** A loader without anybody in it, .62 long, along +x. `lift` tips the bucket. */

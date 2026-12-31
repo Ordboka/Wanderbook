@@ -18,7 +18,7 @@ export function face(kit: Kit, g: T.Object3D) {
   hole([-3.72, -3.28, 0.86, 2.95]); hole([-0.4, -0.12, 0.84, 1.14])
   for (const [x, y, w, h] of [[-0.26, 0.74, 0.26, 0.5], [-3.5, 0.7, 0.4, 0.2]]) kit.box(g, '#3a3848', w, h, 0.02, x, y, 0)
   kit.mesh(g, new T.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 5 }).translate(0, 0, -1), '#8d8fa4')
-  kit.cut(g, '#3a3848', [[-4.6, -0.15], [4.4, -0.15], [4.3, 1], [3.7, 1.8], [3.1, 2.7], [1, 3.4], [0.2, 3.4], [-0.2, 2.8], [-0.9, 2.9], [-1.3, 3.5], [-3.4, 2.9], [-4.4, 1.2]], 0.12, 0, 0, -0.94)
+  kit.cut(g, '#3a3848', [[-4.6, -0.15], [4.4, -0.15], [4.3, 1], [3.7, 1.8], [3.1, 2.7], [1, 3.4], [0.2, 3.4], [-0.2, 2.8], [-0.9, 2.9], [-1.3, 3.5], [-3.4, 2.9], [-4.4, 1.2]], 0.12, 0, 0, -0.93)
   // The ore itself, dark and heavy, in every wall it goes through.
   { const o = new T.Shape(ORE.map(([x, y]) => new T.Vector2(x, y))), at = (y: number, e: number) => { const k = (3.0 - y) / 3.15; return e ? -0.15 + 3.45 * k : -0.95 + 3.2 * k }
     for (const [a, b, lo, hi] of [DRIFT, TUNNEL]) { const h = new T.Path(); h.moveTo(Math.max(a, at(lo, 0)) + 0.02, lo); h.lineTo(Math.max(a, at(hi, 0)) + 0.02, hi); h.lineTo(Math.min(b, at(hi, 1)) - 0.02, hi); h.lineTo(Math.min(b, at(lo, 1)) - 0.02, lo); h.closePath(); o.holes.push(h) }

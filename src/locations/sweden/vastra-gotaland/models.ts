@@ -128,13 +128,13 @@ export function gantry(kit: Kit, p: T.Object3D, x: number, y: number, z: number,
 }
 /** A tram in cream and light blue, one car of it. Along +x. */
 export function tram(kit: Kit, p: T.Object3D, nose: -1 | 0 | 1) {
-  const g = kit.live(p), len = 0.25, h = 0.11, w = 0.085; railcar(kit, g, { body: '#f3efe2', roof: '#dcd8cb', rake: 0.3 }, { len, h, w, y: 0.025, nose }); kit.box(g, '#4aaee0', len * (nose ? 0.92 : 1), h * 0.4, w * 1.03, nose * -0.008, 0.025, 0); if (!nose) kit.rod(g, '#33394a', [0, 0.14, 0], [0.04, 0.19, 0], 0.005); return g
+  const g = kit.live(p), len = 0.25, h = 0.11, w = 0.085; railcar(kit, g, { body: '#f3efe2', roof: '#dcd8cb', rake: 0.3 }, { len, h, w, y: 0.025, nose }); kit.box(g, '#4aaee0', len * (nose ? 0.92 : 1.01), h * 0.4, w * 1.05, nose * -0.008, 0.025, 0); if (!nose) kit.rod(g, '#33394a', [0, 0.14, 0], [0.04, 0.19, 0], 0.005); return g
 }
 /** The ferry to Denmark or Germany: white from the waterline up, with a red funnel. Along +x. */
 export function ferry(kit: Kit, p: T.Object3D, len: number) {
   const g = kit.live(p), o = kit.group(g); o.scale.setScalar(len / 2); const hull = (k: number): P2[] => [[-1 * k, -0.17], [0.6 * k, -0.17], [1 * k, 0], [0.6 * k, 0.17], [-1 * k, 0.17]]
   kit.area(o, '#1f3f73', hull(1.002), { y: -0.05, h: 0.09, soft: false }); kit.area(o, '#fbfbf8', hull(1), { y: 0.04, h: 0.18, soft: false }); for (let i = 0; i < 4; i++) { const w = 1.52 - i * 0.12; kit.box(o, '#fbfbf8', w, 0.095, 0.33 - i * 0.02, -0.16 - i * 0.02, 0.22 + i * 0.095, 0); kit.box(o, kit.window, w * 0.94, 0.035, 0.342 - i * 0.02, -0.16 - i * 0.02, 0.255 + i * 0.095, 0) }
-  kit.box(o, '#d2322c', 0.24, 0.19, 0.17, -0.5, 0.6, 0); kit.box(o, '#1f3f73', 0.245, 0.04, 0.175, -0.5, 0.75, 0); kit.rod(o, '#dfe6ea', [0.35, 0.6, 0], [0.35, 0.78, 0], 0.01); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) kit.box(o, '#ff8a2f', 0.1, 0.035, 0.03, -0.55 + i * 0.2, 0.235, s * 0.178); return g
+  kit.box(o, '#d2322c', 0.24, 0.19, 0.17, -0.5, 0.6, 0); kit.box(o, '#1f3f73', 0.245, 0.044, 0.175, -0.5, 0.75, 0); kit.rod(o, '#dfe6ea', [0.35, 0.6, 0], [0.35, 0.78, 0], 0.01); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) kit.box(o, '#ff8a2f', 0.1, 0.035, 0.03, -0.55 + i * 0.2, 0.235, s * 0.178); return g
 }
 /** A sailing boat with a mainsail and a jib. Along +x. */
 export function sailboat(kit: Kit, p: T.Object3D, color = '#ffffff') {
