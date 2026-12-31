@@ -18,7 +18,7 @@ export default defineTouches({
   arrival: sunrise, found: 'guitar', dusk: { sky: ['#4a5fb8', '#ffb06a'], seconds: 7 },
   // Under the edge, round to the left: what is left of the Sun's Inn, as the archaeologists found it. Somebody has forgotten to put the light out.
   under(c) {
-    const { kit } = c, g = c.flank(-42, 0.3, 0.36), low = kit.live(g); g.scale.setScalar(2); kit.ball(g, '#2f2925', 0.95, 0, 0.1, -0.42, 0.5, 0.5); kit.box(g, '#8a7a68', 1.3, 0.06, 0.62, 0, -0.27, -0.12)
+    const { kit } = c, g = c.flank(-42, 0.3, 1.2), low = kit.live(g); g.scale.setScalar(2); kit.ball(g, '#2f2925', 0.95, 0, 0.1, -0.78, 0.5, 0.5); kit.box(g, '#8a7a68', 1.3, 0.06, 0.62, 0, -0.27, -0.12)
     for (let row = 0; row < 3; row++) for (let i = 0; i < 6 - row; i++) kit.box(g, ['#a59a8c', '#8f8578', '#b3a798'][(i + row) % 3], 0.13, 0.075, 0.12, -0.56 + i * 0.14 + (row % 2) * 0.07, -0.21 + row * 0.08, -0.16)
     kit.box(g, '#8a5a34', 0.42, 0.025, 0.2, 0.3, -0.04, 0.02); for (const x of [0.13, 0.47]) kit.box(g, '#6f4628', 0.03, 0.17, 0.16, x, -0.21, 0.02); for (const [x, s] of [[0.2, 1], [0.31, 0.9]] as const) { kit.disk(g, '#c9a06a', 0.035 * s, 0.075 * s, x, -0.015, 0.03, 0.03 * s, 12); kit.ring(g, '#c9a06a', 0.022, 0.007, x + 0.038 * s, 0.02, 0.03) }
     // A sign with a sun on it, a little the worse for wear.

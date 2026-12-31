@@ -40,7 +40,7 @@ The town was laid out again with wide, straight streets and a square so large th
 
 You get off the train, breathe in, and are suddenly quite sure that you were about to sit down somewhere. It is hard to think of a cheaper way to welcome people. Other towns have put up signs.
 
-After dark the tower is lit in lilac, the colour of the coffee packets. That helps those who have a cold.`,
+The packets are lilac and yellow. For many years the ice hockey team of the town played in the same colours, which helped those who had a cold.`,
       source: 'https://efn.se/striden-om-kaffemiljarderna-sa-blev-lofbergs-storst',
     },
     sandgrund: {

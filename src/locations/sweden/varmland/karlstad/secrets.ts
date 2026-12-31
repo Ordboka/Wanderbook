@@ -46,7 +46,7 @@ function cityOfTheSun(stage: Stage) {
 
 // ---------- C. M. ----------
 function talks(stage: Stage) {
-  const { kit, root, sound, sparks, secret } = stage, o0 = kit.live(root, LODGE[0], G + 0.012, LODGE[1]), house = lodge(kit, o0), room = kit.live(o0, 0, 0.012, 0.0), black = '#2b2a31', TOP = 0.235, K = 0.8; room.scale.setScalar(K); o0.scale.setScalar(0.84)
+  const { kit, root, sound, sparks, secret } = stage, o0 = kit.live(root, LODGE[0], G + 0.012, LODGE[1]), house = lodge(kit, o0), room = kit.live(o0, 0, 0.012, 0.0), black = '#2b2a31', TOP = 0.235, K = 0.8; room.scale.setScalar(K); o0.scale.setScalar(0.72)
   // Everything inside the drawing room, which only opens when somebody wants to see it.
   const g = room; kit.box(g, '#7d2f35', 1.3, 0.004, 0.62, 0, 0.052, -0.02); flag(kit, g, 0.82, 0.05, -0.36, 0.62); kit.flag(g, -0.82, 0.05, -0.36, { h: 0.62 }); kit.rod(g, '#c9a24a', [-0.1, 0.62, -0.42], [0.1, 0.62, -0.42], 0.01); for (const x of [-0.1, 0, 0.1]) kit.ball(g, kit.lit('#ffe2a0'), 0.026, x, 0.65, -0.42)
   kit.box(g, '#2f5b45', 0.92, 0.03, 0.34, 0, TOP - 0.03, -0.04); kit.box(g, '#264b39', 0.94, 0.07, 0.36, 0, TOP - 0.085, -0.04); for (const x of [-0.4, 0.4]) for (const z of [-0.16, 0.08]) kit.box(g, '#5a3b26', 0.04, 0.16, 0.04, x, 0.045, z)
@@ -82,7 +82,7 @@ function talks(stage: Stage) {
   secret('seal', o0, {
     seconds: 16.6, solo: false,
     cues: [[0.15, () => sound.glide(140, 330, { dur: 0.7, vol: 0.07 })], [0.8, () => sound.tune('48:.5 48:.25 48:.25 48:.5', { bpm: 150, voice: 'wood', vol: 0.2 })], ...TALK.map((q, i): Cue => [q, () => sound.glide(i % 2 ? 260 : 190, i % 2 ? 200 : 260, { dur: 0.3, type: 'sawtooth', vol: 0.06 })]), ...FALL.map((q, i): Cue => [q, () => { sound.note(45 - i * 4, { voice: 'wood', dur: 0.25, vol: 0.28 }); sparks.burst(room.localToWorld(V(0, TOP + 0.2 - i * 0.07, 0)), { n: 9, colors: ['#a5a8af', '#8f929a'], up: 0.5, speed: 0.5 }) }]), [5, () => sound.tune('60:.5 64:.5 67:1', { bpm: 170, voice: 'brass', vol: 0.13 })], ...STAMP.map((q): Cue => [q, () => { sound.note(40, { voice: 'wood', dur: 0.2, vol: 0.32 }); sound.note(76, { voice: 'glass', dur: 0.7, vol: 0.14 }) }]), ...[8.05, 8.32, 8.59, 8.86, 9.13].map((q, i): Cue => [q, () => sound.note(57 + (i % 2) * 5, { voice: i ? 'wood' : 'glass', dur: 0.08, vol: 0.16 })]), [8.55, () => sound.glide(520, 300, { dur: 0.5, vol: 0.07 })], ...Array.from({ length: 7 }, (_, i): Cue => [9.45 + i * 0.15, () => sound.note(64 + i, { voice: 'wood', dur: 0.05, vol: 0.12 })]), [10.6, () => sound.tune('72:.25 76:.25 79:.75', { bpm: 170, voice: 'glass', vol: 0.18 })], [12, () => { sound.tune('60:.5 64:.5 67:.5 72:1 67:.5 72:2', { bpm: 170, voice: 'brass', vol: 0.14 }); for (const q of [-1, 1]) sparks.burst(o0.localToWorld(V(q * 0.45, 0.5, 0.5)), { n: 18, colors: ['#ba1f33', '#ffffff', '#1d3a72', '#fbcb16', '#1267a8'], up: 1.1, speed: 0.6 }) }]],
-    play: pose, focus: 0.1, look: [0, 0.28, 0.1], walk: [[0, 14, 25, 0.96]], photo: 11.15,
+    play: pose, focus: 0.1, look: [0, 0.36, 0.1], walk: [[0, 14, 25, 0.86]], photo: 11.15,
   })
   pose(0)
 }
