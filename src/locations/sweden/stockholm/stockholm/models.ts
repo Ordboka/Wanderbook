@@ -127,3 +127,5 @@ export function lilac(kit: Kit, p: P, x: number, z: number, h: number, y: number
 
 /** One car of the tram to Djurgården, number `i` of `n`. Along +x. */
 export const tramcar = (kit: Kit, g: T.Object3D, i: number, n = 3, body = '#1f6fb8') => void railcar(kit, g, { body, roof: '#dfe6ea', nose: n > 1 ? '#22262f' : body, doors: '#f1ede2', rake: n > 1 ? 0.3 : 0.05 }, { len: 0.36, h: 0.15, w: 0.105, nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 })
+/** One car of the metro, number `i` of three: grey steel with a blue front. Along +x. */
+export const metrocar = (kit: Kit, g: T.Object3D, i: number) => void railcar(kit, g, { body: '#dfe5ea', roof: '#b9c2c9', nose: '#1f5fb0', skirt: '#1f5fb0', doors: '#c3ccd3', rake: 0.15 }, { len: 0.485, h: 0.18, w: 0.17, nose: i ? (i === 2 ? -1 : 0) : 1 })

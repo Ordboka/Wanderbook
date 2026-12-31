@@ -71,7 +71,7 @@ export function cutting(route: Route): Shape {
 }
 
 /** How a journey goes on one map: its way, how big she is there, how far off she is seen from, and whether from the other side, when something tall would hide her. She sails faster where everything is bigger. */
-export interface Chart { lane: Lane; size?: number; far?: number; across?: boolean; /** How high the mountains are that may hide her, if the scene has its own. */ hills?: (x: number, z: number) => number; /** For the last port, when someone has come the whole way from the first: called when she comes into sight, and once more when she has `come`. The camera turns `yaw` degrees to see it. */ welcome?: { greet(come: boolean): void; yaw: number }; /** Is told where she is, and nothing when she is gone: for what has to make way. */ watch?(at?: T.Vector3): void }
+export interface Chart { lane: Lane; size?: number; far?: number; across?: boolean; /** How high the mountains are that may hide her, if the scene has its own. */ hills?: (x: number, z: number) => number; /** For the last port, when someone has come the whole way from the first: called when she comes into sight, and once more when she has `come`. The camera turns `yaw` degrees to see it. */ welcome?: { greet(come: boolean): void; yaw: number }; /** Is told where she is, and nothing when she is gone: for what has to make way. */ watch?(at?: T.Vector3): void; /** How high the names of the stops hang, where something tall stands behind them. */ names?: number }
 /** Where she goes on: on her way from stop `stop`, on map number `part` of that leg, or at rest there. */
 export interface Onward { map: string; stop: number; part: number; sailing: boolean }
 
@@ -135,7 +135,7 @@ export class Journey {
     const { kit } = world, where: Locate = (a, b) => world.where(a, b)
     const route = world.routes.get(voyage.id), chart = world.charts.get(voyage.id) ?? (route && { lane: { legs: route, nodes: (voyage.homeward ? voyage.stops.toReversed() : voyage.stops).map((s) => s.port) } })
     if (!chart) throw new Error(`The scene does not say which way "${voyage.id}" goes: call routes() or waters()`)
-    const { lane, size = 1, far = 1, across = false, hills = world.ground, welcome, watch }: Chart = chart, { legs } = lane
+    const { lane, size = 1, far = 1, across = false, hills = world.ground, welcome, watch, names = 0.3 + 0.35 * size }: Chart = chart, { legs } = lane
     this.grand = !map
     this.size = size
     this.far = far
@@ -159,7 +159,7 @@ export class Journey {
     // The chart: a line of dots, and in every port the thing it is known for. A train has its rails.
     if (!this.train && far < 2) for (const [i, leg] of this.legs.entries()) for (let k = 0.5; k < this.long[i] / 0.2; k++) { const v = leg.getPointAt((k * 0.2) / this.long[i]); if (!kit.land.inside(v.x, v.z, 0.1)) continue; kit.disk(this.root, '#fff6dc', 0.02, 0.012, v.x, 0.004, v.z, 0.02, 8) }
     const away = distance(this.legs)
-    if (!this.grand) this.nodes.forEach((port, i) => { if (port) this.signs.push({ port, at: this.along(this.starts[i]).add(new T.Vector3(0, 0.3 + 0.35 * size, 0)) }) })
+    if (!this.grand) this.nodes.forEach((port, i) => { if (port) this.signs.push({ port, at: this.along(this.starts[i]).add(new T.Vector3(0, names, 0)) }) })
     else voyage.stops.forEach((s, i) => {
       const quay = where(...s.at), at = this.town(quay, this.seaward(this.starts[i]), away, this.signs.map((o) => o.at)), base = kit.group(this.root, at.x, at.y, at.z)
       kit.disk(base, '#a39c8c', 0.4, 0.3, 0, -0.29, 0, 0.29, 9)

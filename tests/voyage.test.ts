@@ -39,6 +39,11 @@ test('a tram belongs to its country and never leaves the map of its town', () =>
   expect(trams.length).toBeGreaterThan(2)
   for (const { at, voyage } of trams) { expect(region({ at, voyage }).info.kind, voyage.id).toBe('country'); voyage.stops.slice(1).forEach((_, i) => expect(over(voyage, i, at.path)).toEqual([[at.path, 1]])) }
 })
+test('a metro is of one town as well, but may go on from one map of it to the next', () => {
+  const metros = all().filter(({ voyage }) => voyage.kind === 'metro')
+  expect(metros.length).toBeGreaterThan(1)
+  for (const { at, voyage } of metros) { expect(region({ at, voyage }).info.kind, voyage.id).toBe('country'); voyage.stops.slice(1).forEach((_, i) => { for (const [map] of over(voyage, i, at.path)) expect(map.startsWith(at.path), map).toBe(true) }) }
+})
 test('a station offers everything that leaves from there', () => {
   const from = (path: string, id: string) => platform(passages(places.get(path)!, id)).map(({ voyage }) => voyage.to)
   expect(from('norway/oslo', 'dovre')).toEqual(['Trondheim', 'Bergen', 'Trondheim', 'Stavanger', 'Malmö', 'Stockholm'])

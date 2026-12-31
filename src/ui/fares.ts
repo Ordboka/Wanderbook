@@ -6,7 +6,7 @@ import { h } from './dom'
 import { times } from './patterns'
 import { c, fir, l, p, peak, r } from './stickers/kit'
 import './fares.css'
-import { atb, ruter, skibladner, skyss, sl, vasttrafik } from './fares-local'
+import { atb, caves, hill, ruter, skibladner, skyss, sl, vasttrafik } from './fares-local'
 
 export interface Fare { voyage: Voyage; land: Place; legs: boolean[]; when?: Date; says: string; go(): void }
 /** What a design gets: the two ends, the hours, the day it was earned ("31. des. 2026"), and one mark for each leg. */
@@ -44,7 +44,7 @@ const views = {
 
 /** By the id of the voyage. */
 export const designs: Record<string, (t: Print) => string> = {
-  'tram-oslo': ruter, 'tram-bergen': skyss, 'tram-trondheim': atb, 'tram-goteborg': vasttrafik, 'tram-stockholm': sl, skibladner,
+  'tram-oslo': ruter, 'tram-bergen': skyss, 'tram-trondheim': atb, 'tram-goteborg': vasttrafik, 'tram-stockholm': sl, skibladner, 'metro-oslo': hill, 'metro-stockholm': caves,
   // Vy: the ticket as it lies in the app, on their green with the long curves.
   bergen: ({ v, from, to, out, there, date, marks }) => `${sweep(['#ffffff14', '#ffffff1c', '#ffffff12'])}<div class="paper-white"><header><b>Vy tog</b><span>${v.own}</span></header><strong>${from} → ${to}</strong><p>${clockIcon}${date ? `${date} ` : ''}kl. ${out}–${there}</p><p>${personIcon}1 voksen</p></div><div class="scan">${code(v.id)}<span class="legs">${marks}</span></div>`,
   // The same company once more, as a message on a phone that is asleep.
