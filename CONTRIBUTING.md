@@ -5,7 +5,7 @@ npm run new norway/stavanger "Stavanger"
 npm run dev
 ```
 
-Open `#/norway/stavanger`. You now have a working island with three placeholder secrets. A pull request for a place should only touch its own folder.
+Open `/norway/stavanger/`. You now have a working island with three placeholder secrets. A pull request for a place should only touch its own folder.
 
 Two more things to read: [what we like](docs/taste.md), and [the usual mistakes, with the tools that find them](docs/polish.md).
 
@@ -20,7 +20,7 @@ Two more things to read: [what we like](docs/taste.md), and [the usual mistakes,
 
 ## location.ts
 
-Names, facts and clues. It is loaded for every place up front, so no 3D code here.
+Names, facts and clues. The names of every place are loaded up front, so no 3D code here. The long texts come when somebody goes there or opens the page in the Wanderbook: the build takes them out of the file, so write them as plain texts, not as variables or sums. Code that shows them calls `read(place)` first.
 
 Where the landmark stands on the parent's map: use `coords` (real latitude and longitude) if the parent scene calls `locate`, as Norway does. Otherwise use `pin: [x, z, height]`.
 
@@ -160,7 +160,11 @@ Finds are saved by place and id. If you split a place or move a secret, list the
 
 ### Pictures for the Wanderbook
 
-Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `npm run photos -- <place path>` takes the ones that are missing, and `npm run photos` lists what is missing everywhere. Until there is one, the page shows the icon.
+Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `npm run photos -- <place path>` takes the ones that are missing, and `npm run photos` lists what is missing everywhere. Until there is one, the page shows the icon. The small ones for the stamps are made from these when the site is built.
+
+### The picture with a link
+
+Whoever sends somebody a link to a place sends a picture along: `public/previews/<place path>.jpg`. `npm run previews` takes the ones that are missing, from the opening view, and `npm run previews -- <place path>` takes one again. Until there is one, the link shows the place around it. The name and the `tagline` stand below it.
 
 ## landmark.ts
 

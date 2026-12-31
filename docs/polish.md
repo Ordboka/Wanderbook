@@ -46,6 +46,7 @@ They start their own server and browser, so nothing has to be running. Once: `np
 | `npm run audit -- <place>` | What floats, is buried, stands in water or hangs over a slope |
 | `npm run clash -- <place>` | Which shows spoil each other in the curtain call |
 | `npm run photos -- <place>` | The pictures of the finds in the Wanderbook |
+| `npm run previews -- <place>` | The picture that is shown with a link to the place |
 | `npm run map -- where "Uppsala domkyrka"` | Coordinates and shapes from OpenStreetMap |
 
 Each explains itself at the top of its file in [`tools/`](../tools). The three checks give hints, not verdicts: somebody on a chair also "runs into" it. Your eyes decide.
