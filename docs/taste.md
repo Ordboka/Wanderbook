@@ -36,7 +36,7 @@ This is what people remember, so it matters most.
 - Sent back: niche facts, chaos, fireworks because it is a party, anything that would do for another city as well.
 - An improved version of a show that is already liked usually beats a new one. When a show falls flat, first try a closer camera, people who do the work, and a better ending.
 
-**How to choose one:** pitch a few ideas in a line or two each and let the owner react before anything is built. Then build two to five that really differ, in `shows/` in the place's folder (each exports a `title`): with `npm run dev` and `?shows` in the address (`http://localhost:5173/?shows#/norway/troms`) the page has a button for each. Visitors never see them. Until somebody has chosen, a place does fine with the free curtain call. Do not decide this one alone.
+**How to choose one:** pitch a few ideas in a line or two each and let the owner react before anything is built. Then build two to five that really differ, in `shows/` in the place's folder (each exports a `title`): with `npm run dev` and `?shows` in the address (`http://localhost:5173/norway/troms/?shows`) the page has a button for each. Visitors never see them. Until somebody has chosen, a place does fine with the free curtain call. Do not decide this one alone.
 
 Craft shows are a favourite (knitting, weaving, carving). Suggest one where it truly belongs.
 

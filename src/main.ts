@@ -3,7 +3,7 @@ import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, parties } from '@/core/progress'
-import { around, lookup, moved, overview, places, world as top, type Place } from '@/core/registry'
+import { around, asked, link, lookup, moved, overview, places, read, type Place } from '@/core/registry'
 import { ticket } from '@/core/voyage'
 import { sound } from '@/engine/sound'
 import { Journey } from '@/engine/journey'
@@ -26,15 +26,20 @@ const account = new Account(progress, (key) => {
 }, (text) => hud!.say(text, 7), sure)
 
 let here: Place | undefined
-const go = (path: string) => { location.hash = `/${path}` }
+const go = (path: string) => {
+  if (link(path) === location.pathname) return
+  history.pushState(null, '', link(path) + location.search)
+  void travel()
+}
 const veil = document.querySelector<HTMLElement>('#veil')!
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-let hud: Hud | undefined
+let hud: Hud | undefined, logbook: Logbook | undefined
 const stage = new Stage(document.querySelector('canvas')!, document.querySelector('#labels')!, {
   door: go,
   covered: () => hud?.covered ?? 0,
   panels: () => hud?.panels() ?? [],
+  behind: () => logbook?.isOpen ?? false,
   compass: (degrees) => hud?.point(degrees),
   score(path) {
     const { sights, secrets } = score(progress, places.get(path)!, true)
@@ -58,10 +63,10 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
   },
   read: (id) => progress.has(here!.path, id),
 })
-const logbook = new Logbook(progress, go, (place) => party(place), account, (place) => void board(place))
+logbook = new Logbook(progress, go, (place) => party(place), account, (place) => void board(place))
 hud = new Hud(document.querySelector('#hud')!, progress, {
   go,
-  logbook: () => logbook.open(here!),
+  logbook: () => logbook!.open(here!),
   night: () => (stage.dark = !stage.dark),
   recentre: () => stage.recentre(),
   north: () => stage.faceNorth(),
@@ -92,7 +97,7 @@ async function party(place: Place, other?: Finale) {
   parties.mark(place.path, true)
   const after = () => { if (here === place) hud!.partied(place, finale ?? undefined) }
   // The first time, its sticker goes on the Wanderbook before there is anything to read.
-  stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook.award(place, after); else after() })
+  stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook!.award(place, after); else after() })
 }
 /** On board the ship of a country, where the ticket says she is waiting, or else in her first port. */
 let boarding: Place | null = null
@@ -127,14 +132,16 @@ async function rehearse(place: Place) {
 let greeted = false
 let trip = 0
 async function travel() {
-  const place = lookup(decodeURIComponent(location.hash.replace(/^#\/?/, ''))) ?? top
+  const place = asked(location)
+  // Whoever copies the address gets the one with the picture, also after coming in by an old link.
+  if (location.hash || location.pathname !== link(place.path)) history.replaceState(null, '', link(place.path) + location.search)
   const mine = ++trip
   if (place !== invited) invited = null
   if (place !== boarding) boarding = null
   // Whoever goes ashore, or anywhere else, finds the ship where they left her.
   if (place !== here && stage.world?.journey) ticket.keep(here!.path, stage.world.journey.stop)
   if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
-  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place)])
+  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), read(place)])
   if (here) await stage.enter(place.path)
   if (mine !== trip) return
   veil.classList.add('shut')
@@ -162,7 +169,7 @@ async function travel() {
   if (progress.empty && !greeted && !overview(place)) { greeted = true; hud!.say('Tap anything that looks interesting. The square signs show the big sights. The small secrets you have to find yourself.', 9) }
   welcome(place)
 }
-addEventListener('hashchange', travel)
+addEventListener('popstate', travel) // back and forward, and a # typed behind the address
 addEventListener('pointerdown', () => sound.wake(), { capture: true })
 void account.start()
 await travel()

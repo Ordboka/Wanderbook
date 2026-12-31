@@ -8,6 +8,7 @@ import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
 import type { Journey } from './journey'
 import type { Finale, Light } from './party'
+import { DETAIL, Pace } from './pace'
 import { sound } from './sound'
 import { clearest, parts, type Angle, type Plan } from './view'
 import { walkAt, wholeTurns, type Running, type Show, type World } from './world'
@@ -33,6 +34,8 @@ export interface StageEvents {
   panels(): Box[]
   /** Where the compass needle points: degrees clockwise from straight up. */
   compass(degrees: number): void
+  /** Is the Wanderbook open on top of the map? */
+  behind(): boolean
   /** How far along the place behind a door is: from 0 to 1 for its ring, and in words when hovered. */
   score(path: string): { part: number; long: string }
   /** The coat of arms or the flag on a door's sign, if the place has one. */
@@ -89,10 +92,13 @@ export class Stage {
   /** On board: how the visitor has turned and zoomed, compared with where the ship's camera would be. */
   private aboard: { yaw: number; pitch: number; near: number; eve: number; since: number } | null = null
   private dive: { at: T.Vector3; done: () => void; since: number } | null = null
+  private pace = new Pace()
+  /** What is on the canvas is out of date, even if nothing moves. */
+  private stale = true
 
   constructor(private canvas: HTMLCanvasElement, private labels: HTMLElement, private on: StageEvents) {
     this.renderer = new T.WebGLRenderer({ canvas, antialias: true })
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, DETAIL[0].sharp))
     this.renderer.toneMapping = T.NeutralToneMapping
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = T.PCFShadowMap
@@ -101,7 +107,7 @@ export class Stage {
     // Names were measured in a stand-in font if theirs was still on its way.
     document.fonts.addEventListener('loadingdone', () => { for (const tag of this.tags) if (!tag.sight) tag.w = 0 })
     this.sun.position.set(-14, 26, 12)
-    this.sun.shadow.mapSize.set(2048, 2048)
+    this.sun.shadow.mapSize.setScalar(DETAIL[0].shadow)
     Object.assign(this.sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 })
     this.sun.shadow.bias = -0.0006
     this.sun.shadow.normalBias = 0.03
@@ -134,12 +140,14 @@ export class Stage {
     this.controls()
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement!)
     this.resize()
-    this.renderer.setAnimationLoop((now) => this.frame(now))
+    this.renderer.setAnimationLoop((now) => this.tick(now))
   }
 
   show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0 }: Omit<SceneDef, 'build'> = {}) {
     this.globe = globe
     this.unwait()
+    this.pace.again(true)
+    this.stale = true
     this.clouds.visible = !globe // they float below an island. Here there is no below.
     this.north = north
     this.endParty()
@@ -361,6 +369,7 @@ export class Stage {
     if (!w || !h) return
     this.refit(() => {
       this.renderer.setSize(w, h, false)
+      this.stale = true
       this.camera.aspect = w / h
       this.slide()
     })
@@ -673,6 +682,30 @@ export class Stage {
     this.on.secret(run)
   }
 
+  /** Every frame of the screen. The tools for taking pictures call `frame` themselves, and so always get all the detail. */
+  private tick(now: number) {
+    // Nobody looks at the map behind the open book. Whatever has begun is finished first, or it would lose its sound.
+    if (this.on.behind() && this.still()) return this.pace.again()
+    const { shadowMap } = this.renderer
+    if (this.pace.frame(now - this.last)) this.detail()
+    if (!shadowMap.autoUpdate) shadowMap.needsUpdate = this.stale || this.ticks % DETAIL[this.pace.level].every === 0
+    this.stale = false
+    this.frame(now)
+  }
+  /** Is everything on the map where it should be, but for the everyday traffic? */
+  private still() {
+    const { eye: e, goal: g } = this
+    return !this.stale && !this.dive && !this.partyOver && !this.world?.running.length && this.night === (this.dark ? 1 : 0) && this.shift === this.margin
+      && Math.abs(g.yaw - e.yaw) + Math.abs(g.pitch - e.pitch) < 0.1 && Math.abs(g.dist - e.dist) + g.target.distanceTo(e.target) < 0.05
+  }
+  /** Draws with as much detail as this device can take. */
+  private detail() {
+    const { sharp, shadow: size, every } = DETAIL[this.pace.level], { shadow } = this.sun
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, sharp))
+    this.renderer.shadowMap.autoUpdate = every === 1
+    if (shadow.mapSize.x !== size) { shadow.mapSize.setScalar(size); shadow.map?.dispose(); shadow.map = null }
+    this.stale = true
+  }
   private frame(now: number) {
     const real = Math.min(0.25, (now - this.last) / 1000 || 0.016), dt = Math.min(0.05, real)
     this.last = now

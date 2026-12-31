@@ -1,5 +1,5 @@
 // A place can have several shows to choose between, in its folder `shows`. Visitors never see them: none of this is in the published site.
-// With `npm run dev` they are hidden too, until the address says ?shows (http://localhost:5173/?shows#/norway/troms). Then there is a button for each.
+// With `npm run dev` they are hidden too, until the address says ?shows (http://localhost:5173/norway/troms/?shows). Then there is a button for each.
 import type { Finale } from '@/engine/party'
 
 const files = import.meta.glob<{ default: Finale; title: string }>('/src/locations/**/shows/*.ts')
