@@ -127,7 +127,7 @@ export function sights(stage: Stage) {
     const { g, out } = plot(stage, 'birds'), H = 1.2
     lawn(kit, g, '#9db05e', 0.96, 4); const tower = kit.group(g, -0.42, 0.01, -0.34); lighthouse(kit, tower, H, '#26262c')
     wall(kit, g, [[-0.86, 0.12], [-0.5, 0.42], [0.1, 0.62]], () => 0.01, 0.05)
-    for (const [x, z, a] of [[0.12, -0.62, 0], [0.56, -0.42, -0.5]]) kit.house(g, '#f4efe2', x, z, { w: 0.24, d: 0.36, h: 0.17, y: 0.01, turn: a + Math.PI / 2, roof: '#a8553c', pitch: 0.42 })
+    for (const [x, z, a] of [[0.05, -0.66, 0], [0.63, -0.38, -0.5]]) kit.house(g, '#f4efe2', x, z, { w: 0.24, d: 0.36, h: 0.17, y: 0.01, turn: a + Math.PI / 2, roof: '#a8553c', pitch: 0.42 })
     // The net between two poles in the garden.
     const NX = 0.5, NZ = -0.02; for (const s of [-1, 1]) kit.rod(g, '#5a5048', [NX + s * 0.3, 0, NZ], [NX + s * 0.3, 0.6, NZ], 0.012); const net = kit.live(g, NX, 0.33, NZ), mesh = kit.live(net); for (let i = 0; i <= 12; i++) kit.box(mesh, '#6d7a6a', 0.004, 0.46, 0.004, -0.3 + i * 0.05, -0.23, 0); for (let i = 0; i <= 9; i++) kit.box(mesh, '#6d7a6a', 0.6, 0.004, 0.004, 0, -0.23 + i * 0.051, 0)
     const TX = 0.1, TZ = 0.3; kit.box(g, '#b08a5c', 0.36, 0.02, 0.18, TX, 0.15, TZ); for (const x of [-0.15, 0.15]) for (const z of [-0.06, 0.06]) kit.box(g, '#8a6a4c', 0.018, 0.15, 0.018, TX + x, 0, TZ + z); kit.box(g, '#f7f4ec', 0.09, 0.008, 0.11, TX - 0.11, 0.17, TZ); kit.disk(g, '#c9503f', 0.02, 0.045, TX + 0.13, 0.17, TZ - 0.04, 0.022, 10)

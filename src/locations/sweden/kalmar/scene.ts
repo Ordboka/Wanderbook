@@ -34,7 +34,8 @@ export default defineScene(place, {
       const s = land.spot('eketorp'), g = kit.group(root, s.x, land.floor(s.x, s.z), s.z); for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (i % 13 !== 6) kit.box(g, ['#c9c3b2', '#b7b1a1', '#d5cfbd'][i % 3], 0.1, 0.1 + 0.02 * dice(i, 1), 0.07, Math.sin(a) * 0.36, -0.01, Math.cos(a) * 0.36).rotation.y = a } for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + 0.2; if (i % 5 === 3) continue; const h = kit.group(g, Math.sin(a) * 0.25, 0, Math.cos(a) * 0.25); h.rotation.y = a; kit.cut(h, '#a8925f', [[-0.055, 0.015], [0.055, 0.015], [0, 0.1]], 0.15, 0, 0, 0) } kit.cut(g, '#a8925f', [[-0.06, 0.015], [0.06, 0.015], [0, 0.11]], 0.15)
     }
     { const s = land.spot('erik'), g = kit.group(root, s.x, land.floor(s.x, s.z), s.z); g.rotation.y = FACE; lighthouse(kit, g, 0.72) }
-    for (const [lat, lon] of [[56.55, 16.41], [56.99, 16.82], [57.27, 17.02], [56.83, 16.62], [56.45, 16.05], [56.9, 16.25], [57.05, 16.3], [57.67, 15.92], [57.45, 15.75], [57.86, 16.42], [57.63, 16.35], [56.75, 15.98], [57.3, 15.68]]) { const p = room(lat, lon, 0.32); if (p) church(kit, root, ...p, land.floor(...p) - 0.01, 0.9) }
+    const churches: [number, number][] = []
+    for (const [lat, lon] of [[56.55, 16.41], [56.99, 16.82], [57.27, 17.02], [56.83, 16.62], [56.45, 16.05], [56.9, 16.25], [57.05, 16.3], [57.67, 15.92], [57.45, 15.75], [57.86, 16.42], [57.63, 16.35], [56.75, 15.98], [57.3, 15.68]]) { const p = room(lat, lon, 0.32); if (p) { church(kit, root, ...p, land.floor(...p) - 0.01, 0.9); churches.push(p) } }
     // The mills of the museums stand still. Turning them all would take two thousand farmers.
     let m = 0; for (const [lat, lon, n] of [[56.93, 16.78, 3], [56.58, 16.44, 3], [56.68, 16.66, 1], [56.47, 16.53, 2], [57.1, 16.93, 3], [57.22, 17.0, 2], [56.4, 16.48, 1]] as const) for (let i = 0; i < n; i++) { const p = room(lat + i * 0.022, lon + i * 0.009, 0.2); if (!p) continue; const [x, z] = p, o = mill(kit, root, { size: 0.5, i: m++, live: false }).g; o.position.set(x, land.floor(x, z) - 0.01, z); o.rotation.y = FACE - 0.5 + 0.25 * (n % 3) }
 
@@ -43,7 +44,7 @@ export default defineScene(place, {
     const turning = lines.r136.way.pts.at(-1)!
     for (const h of land.homes) {
       if (h.i % 5 === 4 && land.metres(h.x, h.z) > 60) continue // it is forest, after all
-      if (land.clear(h.x, h.z) < 0.3 || Math.hypot(h.x - turning.x, h.z - turning.z) < 0.75) continue
+      if (land.clear(h.x, h.z) < 0.3 || Math.hypot(h.x - turning.x, h.z - turning.z) < 0.75 || churches.some(([x, z]) => Math.hypot(h.x - x, h.z - z) < 0.5)) continue
       const y = h.y - 0.02, d = land.clear(h.x, h.z) < 0.36 ? 0.2 : 0.32, town = towns.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r)
       if (town) home(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, w: 0.26, d, h: 0.26, floors: 2, wall: ['#ecd9a8', '#d89b6a', '#f3ead6', '#b8c0a4', '#e3bd84', '#c77f62'][h.i % 6] })
       else if (oland(h.x, h.z)) home(kit, root, h.i % 3 ? 'gotland' : 'falu', h.x, h.z, { y, turn: h.turn, i: h.i, w: 0.2, d: d * 0.85, h: 0.16, ...(h.i % 3 === 1 ? { wall: '#d8cfb8' } : {}) })
@@ -53,7 +54,7 @@ export default defineScene(place, {
     }
 
     // The station: the first level spot beside the track that no road wants.
-    for (let k = 0; k < 40; k++) { const q = lines.stanga.way.at(0.3 + (k >> 1) * 0.1), side = k % 2 ? 0.27 : -0.27, x = q.x - q.dz * side, z = q.z + q.dx * side; if (land.clear(x, z) > 0.17 && land.level(x, z, 0.2, 0.08) && land.homes.every((h) => Math.hypot(h.x - x, h.z - z) > 0.45)) { home(kit, root, 'ochre', x, z, { y: land.floor(x, z) - 0.01, turn: Math.atan2(-q.dz, q.dx) + Math.PI / 2, w: 0.18, d: 0.32, h: 0.2, i: 1 }); land.keep(x, z, 0.2); break } }
+    for (let k = 0; k < 40; k++) { const q = lines.stanga.way.at(0.3 + (k >> 1) * 0.1), side = k % 2 ? 0.27 : -0.27, x = q.x - q.dz * side, z = q.z + q.dx * side; if (land.clear(x, z) > 0.17 && land.level(x, z, 0.2, 0.08) && land.homes.every((h) => Math.hypot(h.x - x, h.z - z) > 0.56)) { home(kit, root, 'ochre', x, z, { y: land.floor(x, z) - 0.01, turn: Math.atan2(-q.dz, q.dx) + Math.PI / 2, w: 0.18, d: 0.32, h: 0.2, i: 1 }); land.keep(x, z, 0.2); break } }
 
     // ---------- stone walls: straight across the island, and the long one that Charles X Gustav built to keep his deer in ----------
     const dry = (x: number, z: number, r = 0.05) => land.inside(x, z) && land.own(x, z) && land.dry(x, z, 0.08) && land.clear(x, z) > r && !land.reserved(x, z, 0.03) && land.homes.every((h) => Math.hypot(h.x - x, h.z - z) > 0.3)
