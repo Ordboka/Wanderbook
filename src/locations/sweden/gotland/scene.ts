@@ -2,7 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
 import { dress, shuttle } from '../land'
-import { flag, home } from '../shared'
+import { home } from '../shared'
 import { OVAL, ground, june } from './ground'
 import place from './location'
 import { juniper, lambgift, light, liner, mill, pine, rauk, rock, sheep, yellowFerry } from './models'
@@ -35,17 +35,16 @@ export default defineScene(place, {
 
     // ---------- houses of plastered limestone, and small things that belong to them ----------
     for (const h of land.homes) home(kit, root, h.i % 7 === 5 ? 'falu' : 'gotland', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i, wall: h.i % 5 === 2 ? '#f0d9a8' : h.i % 7 === 5 ? undefined : ['#f4eee0', '#ece3cf'][h.i % 2] })
-    const put = (lat: number, lon: number, r = 0.25) => { const [x, z] = land.clearing(lat, lon, r); return { x, z, g: kit.group(root, x, floor(x, z) - 0.02, z) } }
+    const put = (lat: number, lon: number, r = 0.25) => { const [x, z] = land.clearing(lat, lon, r, Math.min(r, 0.28)); return { x, z, g: kit.group(root, x, floor(x, z) - 0.02, z) } }
     const sails = [[57.29, 18.7], [57.4, 18.82], [57.05, 18.34], [57.94, 19.3], [57.18, 18.29], [57.83, 18.72], [57.12, 18.4]].map(([a, b], i) => { const { g } = put(a, b); g.rotation.y = -0.5 + 0.25 * i; return mill(kit, g, 0.58) })
     for (const [a, b] of [[57.91, 19.12], [57.85, 18.68], [57.3, 18.55]]) { const { g } = put(a, b, 0.24); g.rotation.y = b * 9; lambgift(kit, g) }
-    const flock = [[57.95, 19.3], [57.93, 19.15], [57.36, 18.42], [57.2, 18.3], [57.0, 18.26], [57.78, 18.6], [57.47, 18.75], [57.3, 18.28], [57.87, 18.8]].flatMap(([a, b], k) => { const { x, z } = put(a, b, 0.34); return [0, 1, 2].map((i) => { const o = sheep(kit, root, 0.72, i + k), u = x + 0.2 * Math.cos(i * 2.1 + k), v = z + 0.17 * Math.sin(i * 2.1 + k); o.position.set(u, floor(u, v) - 0.01, v); o.rotation.y = i * 2.2 + k; return o }) })
+    const flock = [[57.95, 19.3], [57.93, 19.15], [57.36, 18.42], [57.2, 18.3], [57.03, 18.24], [57.78, 18.6], [57.47, 18.75], [57.3, 18.28], [57.87, 18.8]].flatMap(([a, b], k) => { const { x, z } = put(a, b, 0.34); return [0, 1, 2].map((i) => { const o = sheep(kit, root, 0.72, i + k), u = x + 0.2 * Math.cos(i * 2.1 + k), v = z + 0.17 * Math.sin(i * 2.1 + k); o.position.set(u, floor(u, v) - 0.01, v); o.rotation.y = i * 2.2 + k; return o }) })
     // Lighthouses: Hoburgen in the south, Fårö in the east, and Gotska Sandön all alone in the north, on its sand.
     for (const [a, b, h, band] of [[56.93, 18.155, 0.6, ''], [57.958, 19.345, 0.6, '#c8402f'], [58.39, 19.2, 0.55, '']] as const) { const { g } = put(a, b, 0.2); light(kit, g, h, band) }
     // The Old Man of Hoburgen, who has been looking out to sea with that nose since the ice left.
     { const h = land.spot('hoburgen'), g = kit.group(root, h.x, h.y - 0.02, h.z); g.scale.setScalar(0.85); g.rotation.y = 0.6; rock(kit, g, [[0.34, -0.05], [0.3, 0.14], [0.2, 0.22], [0.16, 0.32]], 3); rock(kit, g, [[0.13, 0], [0.17, 0.1, -0.02], [0.18, 0.24, -0.02], [0.12, 0.34, -0.05]], 7).position.y = 0.3; rock(kit, g, [[0.05, 0], [0.065, 0.05, 0.02], [0.03, 0.12]], 2).position.set(0.17, 0.42, 0); rock(kit, g, [[0.06, 0], [0.09, 0.05, 0.02], [0.05, 0.08]], 5).position.set(0.13, 0.3, 0) }
     // More stacks along the shores where they really stand: Folhammar, Lergrav, Holmhällar.
     ;[[57.363, 18.735], [57.782, 18.955], [56.93, 18.235], [57.9, 19.31]].forEach(([a, b], k) => { const [x, z] = at(a, b); for (let i = 0; i < 4; i++) { const u = x + 0.22 * i - 0.3, v = z + 0.16 * (i % 2), y = Math.max(-0.03, floor(u, v)); if (y > 0.05 && !land.free(u, v, 0.14)) continue; const g = kit.group(root, 0, y, 0); rauk(kit, g, u, v, 0.26 + 0.14 * dice(i, k), i + k * 5) } })
-    { const p = land.spot('visby'); flag(kit, root, p.x - 1.12, p.y, p.z - 0.55, 0.45) }
 
     // ---------- pines that lean away from the wind, junipers on the bare rock, and leafy meadows in the middle ----------
     land.plant(900, (x, z, m, i) => {
@@ -58,7 +57,7 @@ export default defineScene(place, {
 
     // ---------- traffic: no railway here, only roads and boats ----------
     const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.35); return g }), ship = liner(kit, root, 1.7), sound2 = yellowFerry(kit, root, 0.5), yacht = [0, 1, 2, 3].map((i) => { const b = kit.live(root); kit.boat(b, 0, 0, { len: 0.42, color: '#fbfaf5', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0.05, 0], [0.02, 0.55, 0], 0.01); kit.cut(b, i === 2 ? '#c8402f' : '#ffffff', [[0.03, 0.1], [0.03, 0.54], [0.2, 0.1]], 0.008); kit.cut(b, '#f7f2e4', [[0.01, 0.12], [0.01, 0.5], [-0.17, 0.12]], 0.008); return b })
-    const p = (a: number, b: number) => { const [x, z] = at(a, b); return new T.Vector3(x, 0, z) }, visby = land.spot('visby'), course = new T.CatmullRomCurve3([new T.Vector3(visby.x - 2.15, 0, visby.z + 0.35), new T.Vector3(visby.x - 2.6, 0, visby.z - 0.6), p(57.85, 18.0), p(58.02, 18.12)]), F = [[57.8685, 19.066], [57.882, 19.088]].map(([a, b]) => p(a, b)), way = new T.Vector3()
+    const p = (a: number, b: number) => { const [x, z] = at(a, b); return new T.Vector3(x, 0, z) }, visby = land.spot('visby'), course = new T.CatmullRomCurve3([new T.Vector3(visby.x - 1.95, 0, visby.z + 0.75), new T.Vector3(visby.x - 2.3, 0, visby.z - 0.6), p(57.85, 18.0), p(58.02, 18.12)]), F = [[57.8715, 19.071], [57.882, 19.088]].map(([a, b]) => p(a, b)), way = new T.Vector3()
     const gulls = Array.from({ length: 6 }, (_, i) => kit.gull(root, 0, 0, 0, 0.55, i % 2 ? '#ffffff' : '#e8ecec')), clouds = [[-8, 6.6, -10, 1.2], [10, 6.2, -4, 1], [-7, 6, 12, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), roads = [lines.r140, lines.r142, lines.r148]
     every((t) => {
       roads.forEach((l, i) => { shuttle([cars[i * 2]], l, t + i * 9, 0.5, undefined, 0.48, 0.055); shuttle([cars[i * 2 + 1]], l, t + i * 9 + l.way.long, 0.45, undefined, 0.48, 0.055) })
