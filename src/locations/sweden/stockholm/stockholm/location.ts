@@ -10,7 +10,7 @@ export default defineLocation({
       name: 'The ship that came back',
       at: [9.35, -2.55, 1.75],
       icon: '⛵',
-      fact: 'The Vasa was a warship, built to be the finest in the Baltic. On her first day out, 10 August 1628, a breath of wind tipped her over. She had sailed 1,300 metres. She stood on the bottom for 333 years, and now fills a museum, nearly all of her the real one.',
+      fact: 'The Vasa was a warship, built to be the finest in the Baltic. On her first day out, 10 August 1628, a breath of wind tipped her over. She had sailed 1,300 metres. She stood on the bottom for 333 years, and now has a museum. Some 98 per cent of her is the real thing.',
       more: `She was 69 metres long, with 64 guns and hundreds of painted figures, and far too heavy at the top. This was known. While she lay by the palace, thirty sailors were told to run from one side of the deck to the other, all together. After three times the ship swung so badly that the admiral stopped them. The king was away at war, and wanted her at sea. Nobody cared to write and tell him.
 
 She let the first gust go by, and leaned over at the second. Water came in through the gun ports, which were open for a salute, and she went down close to the shore with the whole town watching. About thirty people died. An inquiry was held, and found that it was nobody’s fault.
@@ -59,14 +59,14 @@ The ticket to the gallery is a metro ticket. It is over a hundred kilometres lon
 
 Mercury is by the City Museum, 25 centimetres across. Mars is in a shopping centre. Jupiter, more than seven metres of it, belongs to a hotel at Arlanda airport. Neptune shines blue by a river in Söderhamn. Then comes a long stretch of nothing much, as there should be, and in Delsbo, 300 kilometres from here, stands Pluto. It is twelve centimetres wide. Whether it is a planet is somebody else’s problem.
 
-The edge of it all, where the wind from the Sun gives up, is in Kiruna, north of the Arctic Circle. It takes most of a day by train. Light does it in rather less.`,
+The edge of it all, where the wind from the Sun slows down, is in Kiruna, north of the Arctic Circle and 950 kilometres from here. Bring a sandwich.`,
       source: 'https://en.wikipedia.org/wiki/Sweden_Solar_System',
     },
     skansen: {
       name: 'A country in 150 pieces',
       icon: '🐻',
       fact: 'Skansen is Sweden on one hill: about 150 old houses, taken apart in every corner of the country and put up again here. Artur Hazelius opened it in 1891, as one of the first open-air museums in the world. Then he added bears.',
-      more: `Hazelius was a teacher who loved to walk in the country. In the 1870s he saw it change from one summer to the next: factories came, the old clothes and tools went. He began to collect what was left, and did not stop until he had whole farms. The wooden church from Seglora came later.
+      more: `Hazelius was a teacher who loved to walk in the country. In the summer of 1872, on a journey through Dalarna, he saw that it was changing: factories came, the old clothes and tools went. He began to collect what was left, and did not stop until he had whole farms. The wooden church from Seglora came in 1918.
 
 He had no money, but he was very good at asking for it. The houses were bought all over the country and shipped here piece by piece, and one came from Norway. Many open-air museums since then are called a “skansen”, also in countries where nobody knows what the word means. It is a small fort, and there was one on this hill.
 
@@ -81,7 +81,7 @@ The bears, wolves and elk are Nordic too. They did not have to be put together.`
 
 The one you see is from 1936, when the whole square was built again to make room for cars. The black tower is new, and the idea is the same: up, and over a footbridge to the top of the cliff. The view has always been the real reason to pay.
 
-Slussen means “the lock”. This is where the lake becomes the sea. The lake is usually a little higher, by so little that nobody has suggested a lift.`,
+Slussen means “the lock”. This is where the lake becomes the sea. The lake is usually the higher one, by less than a metre, so nobody has suggested a lift.`,
       source: 'https://en.wikipedia.org/wiki/Katarina_Elevator',
     },
   },

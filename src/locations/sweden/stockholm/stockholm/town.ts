@@ -21,7 +21,7 @@ export const green = (x: number, z: number) => (x > 7.4 && z > -5.4 && z < 5.6) 
 function bridges(kit: Kit, root: T.Object3D) {
   for (const w of ways.all) { let since = 0; w.dots.forEach((p, i) => { const n = w.dots[i + 1]; if (!p.open || !n) return
     // The new bridge over the lock came from China in one piece, and it is gold.
-    const gold = w.name === 'skepps' && p.z > 5, turn = Math.atan2(-p.dz, p.dx); for (const s of [-1, 1]) { if (ways.near((p.x + n.x) / 2 - p.dz * s * (w.half + 0.04), (p.z + n.z) / 2 + p.dx * s * (w.half + 0.04), (o) => o !== w).d < 0.17) continue; const g = kit.group(root, (p.x + n.x) / 2 - p.dz * s * (w.half + 0.04), (p.y + n.y) / 2, (p.z + n.z) / 2 + p.dx * s * (w.half + 0.04)); g.rotation.set(0, turn, Math.atan2(n.y - p.y, 0.1), 'YXZ'); kit.box(g, gold ? '#e2b13c' : '#bdb3a2', 0.106, 0.1, 0.03, 0, -0.085, 0); kit.box(g, gold ? '#e2b13c' : '#4a5a66', 0.106, 0.01, 0.01, 0, 0.07, 0); if (i % 3 === 0) kit.box(g, gold ? '#e2b13c' : '#4a5a66', 0.009, 0.07, 0.009) }
+    const gold = w.name === 'skepps' && p.z > 5, turn = Math.atan2(-p.dz, p.dx); for (const s of [-1, 1]) { if (ways.near((p.x + n.x) / 2 - p.dz * s * (w.half + 0.065), (p.z + n.z) / 2 + p.dx * s * (w.half + 0.065), (o) => o !== w).d < 0.17) continue; const g = kit.group(root, (p.x + n.x) / 2 - p.dz * s * (w.half + 0.065), (p.y + n.y) / 2, (p.z + n.z) / 2 + p.dx * s * (w.half + 0.065)); g.rotation.set(0, turn, Math.atan2(n.y - p.y, 0.1), 'YXZ'); kit.box(g, gold ? '#e2b13c' : '#bdb3a2', 0.106, 0.1, 0.08, 0, -0.085, -s * 0.025); kit.box(g, gold ? '#e2b13c' : '#4a5a66', 0.106, 0.01, 0.01, 0, 0.07, 0); if (i % 3 === 0) kit.box(g, gold ? '#e2b13c' : '#4a5a66', 0.009, 0.07, 0.009) }
     since += 0.1; if (since > 0.6 && p.y > 0.2 && ways.near(p.x, p.z, (o) => o !== w).d > 0.16) { since = 0; const g = kit.group(root, p.x, -0.1, p.z); g.rotation.y = turn; kit.box(g, '#b9ad9b', 0.09, p.y + 0.02, w.half * 1.6) } }) }
 }
 
@@ -82,7 +82,7 @@ export function town(env: Env, ground: Ground) {
   fill([-17, 12.5, 6.9, 17], -0.05, [[0.8, 0.6], [0.52, 0.46], [0.36, 0.34]], row(WARM, TILES, 0.42, 4, false), { gap: 0.05, step: 0.08 })
   // Further out: flats among the trees.
   fill([-22, 22, -22, 22], 0.35, [[0.8, 0.3]], (x, z, w, d, y, i, turn) => put(stone(kit, root, FLATS[i % 6], TILES[i % 6], w, 0.3 + 0.2 * dice(i, 4), d, 3, false), [x, z], turn, 1, y), { gap: 0.3, share: 0.45, step: 0.3 })
-  for (let i = 0, k = 0; i < 700 && k < 70; i++) { const a = dice(i, 21) * TAU, d = 17 + 5.4 * dice(i, 22), x = Math.cos(a) * d, z = Math.sin(a) * d; if (x > 8 && z < 3 && z > -17 && dice(i, 23) > 0.2) continue; const y = claim(x, z, 0.3, 0.36, 0, 0.12); if (y === undefined) continue; k++; home(kit, root, i % 3 === 1 ? 'ochre' : i % 3 ? 'town' : 'falu', x, z, { w: 0.26, d: 0.34, h: 0.19, y: y - 0.02, turn: dice(i, 24) * 3, i }) }
+  for (let i = 0, k = 0; i < 700 && k < 70; i++) { const a = dice(i, 21) * TAU, d = 17 + 5.4 * dice(i, 22), x = Math.cos(a) * d, z = Math.sin(a) * d; if (x > 8 && z < 3 && z > -17 && dice(i, 23) > 0.2) continue; const y = claim(x, z, 0.3, 0.36, 0, 0.12); if (y === undefined || ground(x, z) - y > 0.06) continue; k++; home(kit, root, i % 3 === 1 ? 'ochre' : i % 3 ? 'town' : 'falu', x, z, { w: 0.26, d: 0.34, h: 0.19, y: y - 0.02, turn: dice(i, 24) * 3, i }) }
 
   skansen(env, ground)
   // ---------- green ----------
