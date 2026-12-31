@@ -1,11 +1,11 @@
 import { defineTouches, gallery, strewn } from '@/engine/touches'
 import { walker } from '@/engine/things'
-import { brush } from '@/ui/arrivals'
+import { brush, hear } from '@/ui/arrivals'
 import { TAU, dice } from '@/engine/ease'
 import * as T from 'three'
 
 export default defineTouches({
-  arrival: brush('#f4f2ec', ['#4d5058', '#3b3d45', '#5d6069', '#474a52'], { rows: 9 }), found: 'stone',
+  arrival: hear('pencil', brush('#f4f2ec', ['#4d5058', '#3b3d45', '#5d6069', '#474a52'], { rows: 9 })), found: 'stone',
   // There is so much graphite in the mountain that the pencils are half finished.
   under(c) {
     const way = gallery(c, { from: -48, to: 34, deep: 0.17, fall: 0.1 })

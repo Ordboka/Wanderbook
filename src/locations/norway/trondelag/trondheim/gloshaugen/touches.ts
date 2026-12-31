@@ -1,7 +1,5 @@
 import { defineTouches } from '@/engine/touches'
-import { perch } from '@/engine/things'
 import { scroll } from '@/ui/arrivals'
-import * as T from 'three'
 
 export default defineTouches({
   arrival: scroll('#1f4f8f', '#e9eef5', (c, w, h) => {
@@ -13,10 +11,4 @@ export default defineTouches({
     c.stroke(); c.lineWidth = 1.3; c.beginPath(); c.moveTo(-4.5 * u, 0.8 * u); c.lineTo(4.5 * u, 0.8 * u); for (const x of [-4.5, 4.5]) { c.moveTo(x * u, 0.5 * u); c.lineTo(x * u, 1.1 * u) } c.stroke()
   }),
   found: 'radio',
-  // Somebody has finished their homework.
-  wait(c) {
-    const g = c.kit.live(c.root), w = c.kit.mesh(g, new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute([0.4, 0, 0, -0.3, 0.03, 0.22, -0.3, 0.03, 0.02, 0.4, 0, 0, -0.3, 0.03, -0.02, -0.3, 0.03, -0.22, 0.4, 0, 0, -0.3, 0.03, 0.02, -0.3, -0.13, 0, 0.4, 0, 0, -0.3, -0.13, 0, -0.3, 0.03, -0.02], 3)), new T.MeshStandardMaterial({ color: '#ffffff', side: T.DoubleSide, roughness: 1 }))
-    w.geometry.computeVertexNormals(); g.scale.setScalar(1.6 * c.big)
-    return perch(c, g, (t, still) => { g.rotation.z = (1 - still) * (-0.12 + 0.16 * Math.sin(t * 1.7)); g.rotation.x = (1 - still) * 0.35 * Math.sin(t * 1.2) }, { up: 0.12 * c.big, high: 4 })
-  },
 })

@@ -13,7 +13,6 @@
 //   t=20                      after 20 seconds of everyday life (traffic!)
 //   pitch=-8                  from below, for what is in the rock (see touches.ts)
 //   dusk=0.5                  that far between day and night
-//   wait=6                    what happens when nobody touches anything, after 6 seconds. film=wait is all of it
 //   play=saw@2.5              a show at 2.5 seconds, with its own camera. @40% works too, and play=finale@8 is the celebration
 //   play=saw@2.5,free,dist=6  the same, with your own camera
 // And these become many views:
@@ -41,7 +40,6 @@ await withPlace(place, { width: W, height: H }, async (page) => {
     if (kind === 'all') return shows.flatMap(([id]) => String(what ?? 50).split('+').map((p) => `play=${id}@${p}%${more}`))
     if (kind !== 'film') return [view]
     const [id, step = 1] = what.split('/')
-    if (id === 'wait') return Array.from({ length: Math.ceil((await page.evaluate(() => wanderbook.stage.world.lull)) / step) }, (_, i) => `wait=${Math.max(0.1, i * step)}${more}`)
     const seconds = party(id) ? await page.evaluate(async (show) => { film.rest(false); await wanderbook.party(undefined, show); return wanderbook.stage.world.party.seconds }, id.split(':')[1]) : shows.find((s) => s[0] === id)?.[1]
     if (!seconds) throw new Error(`No show called ${id}. There are: ${shows.map((s) => s[0]).join(' ')}`)
     return Array.from({ length: Math.ceil(seconds / step) }, (_, i) => `play=${id}@${+Math.max(0.1, i * step).toFixed(2)}${more}`)
@@ -66,8 +64,6 @@ await withPlace(place, { width: W, height: H }, async (page) => {
       const put = () => { s.goal = { ...cam, target: cam.target.clone() }; s.eye = { ...cam, target: cam.target.clone() } }
       if (!big) { put(); film.pass(v.t || 0.1) }
       if ('dusk' in v) { s.night = v.dusk; s.dark = v.dusk > 0.5; film.pass(0.001) }
-      w.leave()
-      if ('wait' in v) { w.linger(); film.pass(v.wait || 0.1) }
       if (id && !big) {
         const it = w.shows.get(id) ?? w.acts.get(id)
         if (!it) return `No show called ${id}`

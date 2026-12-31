@@ -2,7 +2,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Design } from '@/core/types'
 import { places, touched } from '@/core/registry'
+import type { Foley } from '@/engine/foley'
 import { instruments } from '@/engine/instruments'
+import { loud, noises, type Noise } from '@/ui/noises'
 
 const designs = import.meta.glob<() => Design>('/src/locations/**/design.ts', { eager: true, import: 'default' })
 
@@ -15,6 +17,16 @@ describe('touches', () => {
     expect(kristiansand.arrival).toBe(agder.arrival)
     expect(bryggen.arrival).not.toBe(bergen.arrival)
     expect((await touched(places.get('norway')!)).arrival).toBeDefined()
+  })
+  it('has a sound for every arrival that stays inside the picture, and gives the browser little to do', () => {
+    for (const [name, moments] of Object.entries(noises)) {
+      let calls = 0
+      const ears = new Proxy({}, { get: () => (...what: unknown[]) => { calls++; expect(JSON.stringify(what), name).not.toMatch(/null/) } }) as Foley // NaN and undefined become null
+      for (const [k, play] of moments) { expect(k, name).toBeGreaterThanOrEqual(0); expect(k, name).toBeLessThan(1); play(ears, 2) }
+      expect(calls, name).toBeGreaterThan(0)
+      expect(calls, name).toBeLessThan(120)
+      expect(loud[name as Noise] ?? 1, name).toBeLessThanOrEqual(3)
+    }
   })
   it('draws the empty frames with lines only, inside the frame', () => {
     for (const [file, make] of Object.entries(designs)) {

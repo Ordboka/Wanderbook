@@ -1,9 +1,13 @@
 // Every sound is synthesised, so a location never ships audio files.
+import { Foley } from './foley'
 import { instruments, type Instrument } from './instruments'
 
 let ac: AudioContext | null = null
 let bus: GainNode, noise: AudioBuffer
 let on = true
+/** Whoever turned the sound off does not want it back tomorrow. */
+const QUIET = 'wanderbook-quiet'
+try { on = !localStorage.getItem(QUIET) } catch { /* then it starts with sound */ }
 
 let squash: DynamicsCompressorNode, echo: ConvolverNode
 /** Everything goes through here. A new one cuts off whatever the old one had planned. */
@@ -29,6 +33,8 @@ function boot() {
   wet.gain.value = 0.18
   echo.connect(wet).connect(squash)
   open(ac)
+  // The page stands still while nobody sees it, so the sound does too.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) void ac!.suspend(); else sound.wake() })
   noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate)
   const d = noise.getChannelData(0)
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
@@ -63,7 +69,19 @@ export interface Tone {
 
 export const sound = {
   get on() { return on },
-  set on(v: boolean) { on = v },
+  set on(v: boolean) {
+    on = v
+    if (!v) sound.stop()
+    try { if (v) localStorage.removeItem(QUIET); else localStorage.setItem(QUIET, '1') } catch { /* it still counts for today */ }
+  },
+  /** For noises rather than notes. Nothing before the first tap, or while the sound is off. */
+  foley(loud = 1) {
+    const a = ready(); if (!a) return null
+    const out = a.createGain()
+    out.gain.value = loud
+    out.connect(bus)
+    return new Foley(a, out, noise)
+  },
   /** Browsers stay silent until the first tap. */
   wake() { if (on) void boot()?.resume() },
   /** One note. `n` is a MIDI number: 60 is middle C. */

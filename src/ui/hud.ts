@@ -71,7 +71,7 @@ export class Hud {
       document.body.classList.toggle('dark', dark)
       sound.note(dark ? 62 : 74, { voice: 'glass', vol: 0.07 })
     } }, sky)
-    const speaker = h('span.icon.sound'), mute = h('button.round.mute', { 'aria-label': 'Sound', 'aria-pressed': 'true', onclick: () => {
+    const speaker = h(sound.on ? 'span.icon.sound' : 'span.icon.silent'), mute = h('button.round.mute', { 'aria-label': 'Sound', 'aria-pressed': String(sound.on), onclick: () => {
       sound.on = !sound.on
       sound.wake()
       speaker.className = sound.on ? 'icon sound' : 'icon silent'

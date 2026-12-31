@@ -20,8 +20,6 @@ const CLOSEST = 3, TOUCH = 1.5, FAR = 260
 const AGAIN = 300, NEARBY = 40, WOBBLE = { mouse: 7, touch: 12 }
 /** How far the map tilts where there is something in the rock under it. Elsewhere it stops while the ground can still be seen. */
 const BELOW = -14
-/** After so many seconds without a touch something small happens, if the place has something for that. Then not again for a good while. */
-const PATIENCE = 60, AFTER = 240
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 export interface StageEvents {
@@ -60,8 +58,6 @@ export class Stage {
   private stars: T.Points<T.BufferGeometry, T.PointsMaterial>
   private clouds = new T.Group()
   private puff = new T.MeshStandardMaterial({ roughness: 1 })
-  private idle = 0 // seconds since the last touch
-  private next = PATIENCE
   private sky = { day: DAY.sky, night: NIGHT.sky }
   private last = 0
   /** Pixels on the left behind a panel. `margin` is where it is heading, `shift` is where it is. */
@@ -142,7 +138,6 @@ export class Stage {
     }
 
     this.controls()
-    for (const type of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(type, () => this.stir(), { capture: true, passive: true })
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement!)
     this.resize()
     this.renderer.setAnimationLoop((now) => this.tick(now))
@@ -155,7 +150,6 @@ export class Stage {
     this.stale = true
     this.clouds.visible = !globe && world.touches.clouds !== false // they float below an island. Here there is no below.
     this.puff.color.set(world.touches.clouds || '#ffffff')
-    this.stir()
     this.north = north
     this.endParty()
     if (this.world) { this.scene.remove(this.world.root); this.world.dispose() }
@@ -679,19 +673,9 @@ export class Stage {
     const k = smooth(this.night)
     clock.night.value = k
     this.light(k, dt, party?.light)
-    if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.wait(dt); this.move(dt) }
+    if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt) }
     this.renderer.render(this.scene, this.camera)
     if (world) this.place()
-  }
-
-  private stir() { this.idle = 0; this.next = PATIENCE }
-  /** Only for somebody who is really just looking: no card, no book, no show. */
-  private wait(dt: number) {
-    if (this.visit || this.dive || this.partyOver || this.on.covered() || document.querySelector('dialog[open]')) return this.stir()
-    this.idle += dt
-    if (this.idle < this.next || calm.matches) return
-    this.world!.linger()
-    this.next += AFTER
   }
 
   private light(k: number, dt: number, { sky, sun, much = 0, dim = 1 }: Light = {}) {

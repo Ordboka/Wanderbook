@@ -1,5 +1,5 @@
 import { defineTouches } from '@/engine/touches'
-import { flock, perch } from '@/engine/things'
+import { flock } from '@/engine/things'
 import { field } from '@/ui/arrivals'
 import { stork } from '@/locations/sweden/skane/models'
 
@@ -14,5 +14,4 @@ export default defineTouches({
     c.every((t) => { m.scale.y = 1 + 0.035 * Math.sin(t * 0.9) })
   },
   build: (c) => flock(c, 5, (g) => { const s = stork(c.kit, g, 1.5); return (t) => s.spread(1, t * 4) }, { seconds: 66, y: -2.6, wide: 1.2, bob: 0.7 }),
-  wait: (c) => { const s = stork(c.kit, c.root, 0.95 * c.big); return perch(c, s, (t, still) => s.spread(1 - still, t * 5)) },
 })

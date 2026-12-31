@@ -198,8 +198,7 @@ The small things that make a place unlike every other, besides its scene. All of
 
 ```ts
 import { defineTouches, gallery } from '@/engine/touches'
-import { cart, shuttle, stopBy } from '@/engine/things'
-import { prowler } from '@/engine/critters'
+import { cart, shuttle } from '@/engine/things'
 import { frost } from '@/ui/arrivals'
 
 export default defineTouches({
@@ -209,16 +208,15 @@ export default defineTouches({
   dusk: { sky: ['#12399a', '#5b9be8'], seconds: 6 },
   under(c) { shuttle(c, gallery(c, { from: -50, to: 40 }), [cart(c, '#c98a4a')]) },
   build(c) {},                 // what floats around the island (orbit, flock, sink, mist) and the lights of the evening (lamplighter)
-  wait: (c) => stopBy(c, prowler(c, { coat: '#4b4a52' })),
 })
 ```
 
+- Every arrival has a sound, in `src/ui/noises.ts`: a list of moments at the same `k` as in the drawing, so that sound and picture stay together. `hear('metro', doors(…))` gives an arrival another one, for a door that is made of something else. It has to be the sound of what you see. If it is only noise that swells and fades, it needs another idea.
 - The arrival and the sound also count for the places inside, unless they have their own. They do not come from a whole country.
 - `under` is what is in the rock. Where there is something, the map can be tilted until you see it from below. Angles are degrees from the front of the opening view, and `deep` goes from 0 at the rim to 1 at the tip.
-- `wait` happens when nobody has touched anything for a minute. It is not a find, and nobody is told about it. It is a `play(t)` like the one of a secret, so `play(0)` has to be the resting pose. `stopBy` finds its own way between the houses; say `swims` if the visitor can cross water.
 - In `design.ts`, `blank` is what is in the frame of a secret that is not found yet: something of the place that is still empty, shut or unpainted, as lines in an SVG of 48 by 48.
 
-Look at them with `pitch=-8` (from below), `t=20` (what floats by), `dusk=0.5` and `night`, and `film=wait`.
+Look at them with `pitch=-8` (from below), `t=20` (what floats by), `dusk=0.5` and `night`.
 
 ## The sticker
 

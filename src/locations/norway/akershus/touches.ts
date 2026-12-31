@@ -1,6 +1,4 @@
 import { defineTouches, orbit } from '@/engine/touches'
-import { stopBy } from '@/engine/things'
-import { prowler } from '@/engine/critters'
 import { scroll } from '@/ui/arrivals'
 import { dice } from '@/engine/ease'
 import { plane } from '@/locations/norway/akershus/models'
@@ -14,6 +12,4 @@ export default defineTouches({
   }),
   found: 'wood',
   build: (c) => { orbit(c, (g) => { const p = plane(c.kit, g); p.scale.setScalar(2.4) }, { seconds: 44, y: -2.6, bob: 0.4, far: 1.18 }) },
-  // The new neighbours.
-  wait: (c) => stopBy(c, prowler(c, { coat: '#8b8a86', belly: '#dedad2', size: 1.8, muzzle: 0.055, up: false }), { pace: 8 }),
 })

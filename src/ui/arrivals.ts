@@ -1,12 +1,16 @@
 // How a place comes into view. Each of these covers the whole screen at 0 and is gone at 1. What it is made of belongs
 // to the place: rain on the glass, a curtain, a train that has to pass first. All of it is drawn, nothing is a picture.
 import { TAU, dice, hop, lerp, part, ramp, smooth } from '@/engine/ease'
+import type { Noise } from './noises'
 
 type C = CanvasRenderingContext2D
 /** Draws moment `k`, from 0 (nothing to see but this) to 1 (gone), on an empty canvas. */
-export interface Opening { seconds: number; draw(c: C, k: number): void }
+export interface Opening { seconds: number; /** What it sounds like, in time with the drawing. */ noise: Noise; draw(c: C, k: number): void }
 /** Made for a screen of this size, just before it is needed. */
 export type Arrival = (w: number, h: number) => Opening
+
+/** The same arrival with another sound, for a door that is made of something else. */
+export const hear = (noise: Noise, arrival: Arrival): Arrival => (w, h) => ({ ...arrival(w, h), noise })
 
 /** Something that is drawn once and then used in every frame. */
 function sheet(w: number, h: number, paint: (c: C) => void) {
@@ -30,7 +34,7 @@ function grain(c: C, w: number, h: number, colour: string, n = 900, size = 2) { 
 /** Rain on a window. The drops run down, and each wipes a clean track. */
 export const rain = (top = '#8fa1ab', low = '#b9c6cb'): Arrival => (w, h) => {
   const n = Math.round(w / 17), glass = sheet(w, h, (c) => { fill(c, w, h, top, low); for (let i = 0; i < w / 2.2; i++) { const x = dice(i, 5) * w, y = dice(i, 6) * h, r = 1 + 3.4 * dice(i, 7) ** 2; c.fillStyle = '#5d707c55'; disc(c, x, y + 0.8, r); c.fillStyle = '#ffffff8c'; disc(c, x - r * 0.25, y - r * 0.3, r * 0.55) } })
-  return { seconds: 1.9, draw(c, k) {
+  return { seconds: 1.9, noise: 'rain', draw(c, k) {
     c.globalAlpha = 1 - ramp(k, 0.62, 1)
     c.drawImage(glass, 0, 0)
     c.globalAlpha = 1
@@ -58,7 +62,7 @@ export const frost = ({ tint = '#dcebf4', x = 0.5, y = 0.5 } = {}): Arrival => (
     for (let i = 0; i < 26; i++) { const e = i % 4, u = dice(i, 2), [px, py, a] = [[u * w, h, -Math.PI / 2], [0, u * h, 0], [w, u * h, Math.PI], [u * w, 0, Math.PI / 2]][e]; fern(px, py, a + (dice(i, 3) - 0.5) * 1.1, Math.min(w, h) * (0.3 + 0.3 * dice(i, 4)), 2) }
   })
   const holes = Array.from({ length: 44 }, (_, i) => { const a = dice(i, 1) * TAU, d = dice(i, 5) ** 0.7; return { x: x * w + Math.cos(a) * d * far, y: y * h + Math.sin(a) * d * far, d, r: far * (0.24 + 0.2 * dice(i, 6)) } })
-  return { seconds: 1.7, draw(c, k) {
+  return { seconds: 1.7, noise: 'frost', draw(c, k) {
     c.drawImage(ice, 0, 0)
     rub(c)
     for (const o of holes) glowing(c, o.x, o.y, o.r * smooth(part(k, 0.06 + o.d * 0.5, 0.56 + o.d * 0.44)) * 1.3, '#000000ff', 0.35)
@@ -69,7 +73,7 @@ export const frost = ({ tint = '#dcebf4', x = 0.5, y = 0.5 } = {}): Arrival => (
 export const steamed = (colour = '#cfc3b4', drawing: [number, number][] = heart): Arrival => (w, h) => {
   const s = Math.min(w, h) * 0.3, pen = drawing.map(([x, y]) => [w / 2 + x * s, h * 0.46 + y * s])
   const glass = sheet(w, h, (c) => { fill(c, w, h, colour, '#e9e2d6'); grain(c, w, h, '#ffffff55', w, 3) })
-  return { seconds: 2, draw(c, k) {
+  return { seconds: 2, noise: 'finger', draw(c, k) {
     c.drawImage(glass, 0, 0)
     rub(c)
     c.lineCap = c.lineJoin = 'round'
@@ -85,7 +89,7 @@ const heart = Array.from({ length: 41 }, (_, i): [number, number] => { const a =
 /** Wet snow on a pane: it loses its grip and slides off in pieces. */
 export const snowy = (colour = '#f4f8fb', shade = '#c9d9e6'): Arrival => (w, h) => {
   const n = Math.max(4, Math.round(w / 230)), snow = sheet(w, h * 1.3, (c) => { fill(c, w, h * 1.3, colour, colour, shade); grain(c, w, h * 1.3, '#b9cddc66', 1400, 2.4); grain(c, w, h * 1.3, '#ffffff', 1400, 3) })
-  return { seconds: 1.7, draw(c, k) {
+  return { seconds: 1.7, noise: 'snow', draw(c, k) {
     for (let i = 0; i < n; i++) {
       const x0 = (i / n) * w, x1 = ((i + 1) / n) * w + 1, u = part(k, dice(i, 2) * 0.42, dice(i, 2) * 0.42 + 0.56), y = u ** 2.4 * h * 1.25
       if (u >= 1) continue
@@ -107,7 +111,7 @@ export const snowy = (colour = '#f4f8fb', shade = '#c9d9e6'): Arrival => (w, h) 
 export const misty = (colour = '#e6edf0', below = '#cdd9df'): Arrival => (w, h) => {
   const d = Math.max(w, h), puff = sheet(256, 256, (c) => glowing(c, 128, 128, 128, `${colour}ff`, 0.15))
   const banks = Array.from({ length: 34 }, (_, i) => ({ x: dice(i, 1) * w, y: ((i % 7) / 6) * h, r: d * (0.2 + 0.14 * dice(i, 3)), way: dice(i, 1) < 0.5 ? -1 : 1, slow: dice(i, 4) }))
-  return { seconds: 2.1, draw(c, k) {
+  return { seconds: 2.1, noise: 'mist', draw(c, k) {
     c.globalAlpha = 1 - ramp(k, 0, 0.55)
     fill(c, w, h, colour, below)
     for (const b of banks) { const u = part(k, 0.12 * b.slow, 0.78 + 0.22 * b.slow); c.globalAlpha = 1 - smooth(part(u, 0.25, 1)); const r = b.r * (1.2 + 0.5 * u); c.drawImage(puff, b.x + b.way * u * u * d * 0.75 - r, b.y - r * 0.55, r * 2, r * 1.1) }
@@ -117,7 +121,7 @@ export const misty = (colour = '#e6edf0', below = '#cdd9df'): Arrival => (w, h) 
 /** Dark, until mirrors on the mountain find the town. */
 export const mirrors = (dark = '#26384f', sun = '#ffe7a3'): Arrival => (w, h) => {
   const from = [0.62, 0.74, 0.86].map((x) => [x * w, -h * 0.04]), sky = sheet(w, h, (c) => fill(c, w, h, '#4b6583', dark, '#1c2a3e')), d = Math.hypot(w, h)
-  return { seconds: 2.3, draw(c, k) {
+  return { seconds: 2.3, noise: 'mirrors', draw(c, k) {
     c.globalAlpha = 1 - ramp(k, 0.72, 1)
     c.drawImage(sky, 0, 0)
     c.globalAlpha = 1
@@ -137,7 +141,7 @@ export const mirrors = (dark = '#26384f', sun = '#ffe7a3'): Arrival => (w, h) =>
 export const aurora = (low = '#38e39b', high = '#7a5cf0'): Arrival => (w, h) => {
   const night = sheet(w, h, (c) => { fill(c, w, h, '#0a1230', '#16264f', '#22406a'); for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(255,255,255,${0.3 + 0.6 * dice(i, 3)})`; disc(c, dice(i, 1) * w, dice(i, 2) * h, 0.5 + dice(i, 4)) } })
   const ray = sheet(1, 256, (c) => { const g = c.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, `${high}00`); g.addColorStop(0.5, `${high}80`); g.addColorStop(0.9, `${low}ff`); g.addColorStop(1, `${low}00`); c.fillStyle = g; c.fillRect(0, 0, 1, 256) })
-  return { seconds: 2.3, draw(c, k) {
+  return { seconds: 2.3, noise: 'aurora', draw(c, k) {
     c.globalAlpha = 1 - ramp(k, 0.45, 1)
     c.drawImage(night, 0, 0)
     c.globalCompositeOperation = 'lighter'
@@ -154,7 +158,7 @@ export const aurora = (low = '#38e39b', high = '#7a5cf0'): Arrival => (w, h) => 
 /** A sheet of falling water that thins out into single falls, and those run dry from the top. */
 export const falls = (n = 7, colour = '#eaf6fb', deep = '#a9d3e4'): Arrival => (w, h) => {
   const water = sheet(w, h, (c) => { fill(c, w, h, deep, colour, deep, colour, deep); c.strokeStyle = '#ffffffb0'; for (let i = 0; i < w / 3; i++) { c.lineWidth = 1 + 2 * dice(i, 2); const x = dice(i, 1) * w, y = dice(i, 3) * h; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + h * 0.25 * dice(i, 4)); c.stroke() } })
-  return { seconds: 1.9, draw(c, k) {
+  return { seconds: 1.9, noise: 'falls', draw(c, k) {
     const thin = 1 - 0.86 * ramp(k, 0, 0.5)
     for (let i = 0; i < n; i++) {
       const mid = ((i + 0.5) / n) * w, half = (w / n / 2) * thin + 1, dry = ramp(k, 0.42 + 0.3 * dice(i, 1), 0.72 + 0.28 * dice(i, 1)) * h * 1.1, slide = (k * h * 3) % h
@@ -169,7 +173,7 @@ export const falls = (n = 7, colour = '#eaf6fb', deep = '#a9d3e4'): Arrival => (
 /** Under water, until you come up. */
 export const surface = (top = '#7cc4cf', deep = '#0d4a68'): Arrival => (w, h) => {
   const sea = sheet(w, h * 1.4, (c) => { fill(c, w, h * 1.4, top, '#2b86a3', deep); for (let i = 0; i < 9; i++) { const x = dice(i, 1) * w; c.fillStyle = '#ffffff16'; shape(c, [[x, 0], [x + w * 0.05, 0], [x + w * 0.16, h], [x + w * 0.02, h]]); c.fill() } })
-  return { seconds: 1.8, draw(c, k) {
+  return { seconds: 1.8, noise: 'bubbles', draw(c, k) {
     const y = smooth(k) * h * 1.12 - h * 0.06, wave = (x: number, off = 0) => y + (Math.sin(x * 0.011 + k * 9 + off) * 11 + Math.sin(x * 0.024 - k * 13 + off) * 5) * Math.min(1, k * 8)
     c.save(); c.beginPath(); c.moveTo(0, h + 2); for (let x = 0; x <= w + 12; x += 12) c.lineTo(x, k ? wave(x) : -5); c.lineTo(w + 12, h + 2); c.closePath(); c.clip()
     c.drawImage(sea, 0, Math.min(0, y))
@@ -181,7 +185,7 @@ export const surface = (top = '#7cc4cf', deep = '#0d4a68'): Arrival => (w, h) =>
 /** A wave that has come far up the sand, and draws back. */
 export const tide = (sea = '#4aa7c4', foam = '#ffffff', sand = '#e9d3a4'): Arrival => (w, h) => {
   const water = sheet(w, h, (c) => { fill(c, w, h, '#a5dce3', sea); c.strokeStyle = '#ffffff50'; c.lineWidth = 3; for (let i = 0; i < 26; i++) { const x = dice(i, 1) * w, y = dice(i, 2) * h; c.beginPath(); c.arc(x, y, 14 + 50 * dice(i, 3), 0.3 + i, 1.9 + i); c.stroke() } })
-  return { seconds: 1.9, draw(c, k) {
+  return { seconds: 1.9, noise: 'wave', draw(c, k) {
     const edge = (x: number, late: number) => -60 + ramp(k, late, 0.86 + late) * (h + 130) + Math.sin(x * 0.008 + 1) * 34 + Math.sin(x * 0.021 + 2) * 13, line = (late: number, up = 0) => { c.beginPath(); c.moveTo(0, h + 90); for (let x = 0; x <= w + 16; x += 16) c.lineTo(x, k ? edge(x, late) - up : -9); c.lineTo(w + 16, h + 90); c.closePath() }
     c.globalAlpha = 0.8 * ramp(k, 0, 0.1) * (1 - ramp(k, 0.5, 1)); c.fillStyle = sand; line(0, h); c.fill(); c.globalAlpha = 1 // wet sand is all that stays, for a moment
     c.save(); line(0.12); c.clip(); c.drawImage(water, 0, 0); c.restore()
@@ -194,7 +198,7 @@ export const tide = (sea = '#4aa7c4', foam = '#ffffff', sand = '#e9d3a4'): Arriv
 export const whirl = (light = '#8fd5dc', deep = '#15607a'): Arrival => (w, h) => {
   const d = Math.hypot(w, h) * 0.55, x = w / 2, y = h * 0.52
   const sea = sheet(d * 2, d * 2, (c) => { c.fillStyle = deep; c.fillRect(0, 0, d * 2, d * 2); c.lineCap = 'round'; for (let a = 0; a < 7; a++) { c.strokeStyle = a % 2 ? light : '#ffffff'; for (let i = 0; i < 70; i++) { const u = i / 70, b = a * (TAU / 7) + u * 5.2; c.globalAlpha = 0.18 + 0.5 * u * dice(i, a); c.lineWidth = 2 + 20 * u; c.beginPath(); c.arc(d, d, d * u * 1.05, b, b + 0.17); c.stroke() } } })
-  return { seconds: 1.9, draw(c, k) {
+  return { seconds: 1.9, noise: 'whirl', draw(c, k) {
     c.save(); c.translate(x, y); c.rotate(-k * k * 7); c.scale(1 + 0.25 * k, 1 + 0.25 * k); c.fillStyle = deep; if (!k) c.fillRect(-d * 2, -d * 2, d * 4, d * 4); c.drawImage(sea, -d, -d); c.restore()
     rub(c)
     const r = d * 1.15 * smooth(part(k, 0.06, 1))
@@ -207,7 +211,7 @@ export const whirl = (light = '#8fd5dc', deep = '#15607a'): Arrival => (w, h) =>
 /** Two halves that slide or swing to the sides. `paint` draws one leaf, `side` -1 left and 1 right, as wide as half the screen. */
 export const doors = (paint: (c: C, w: number, h: number, side: -1 | 1) => void, { seconds = 1.5, swing = false, wait = 0.12 } = {}): Arrival => (w, h) => {
   const half = w / 2, leaves = ([-1, 1] as const).map((s) => sheet(half + 1, h, (c) => paint(c, half + 1, h, s)))
-  return { seconds, draw(c, k) {
+  return { seconds, noise: 'wood', draw(c, k) {
     const u = ramp(k, wait, 1)
     leaves.forEach((leaf, i) => {
       if (swing) { const wide = (half + 1) * Math.cos((u * Math.PI) / 2); c.drawImage(leaf, i ? w - wide : 0, 0, wide, h); c.fillStyle = `rgba(20,12,8,${0.5 * u})`; c.fillRect(i ? w - wide : 0, 0, wide, h) }
@@ -228,7 +232,7 @@ export const curtain = (colour = '#a3202c', deep = '#5e0f1a', hem = '#d9a441'): 
     for (let i = 0; i < folds; i++) { const g = c.createLinearGradient((i / folds) * half, 0, ((i + 1) / folds) * half, 0); g.addColorStop(0, deep); g.addColorStop(0.45, colour); g.addColorStop(0.62, '#d0505a'); g.addColorStop(1, deep); c.fillStyle = g; c.fillRect((i / folds) * half, 0, half / folds + 1, h) }
     c.fillStyle = hem; c.fillRect(0, h - 34, half, 12); for (let x = 4; x < half; x += 11) c.fillRect(x, h - 22, 5, 20)
   })
-  return { seconds: 1.9, draw(c, k) {
+  return { seconds: 1.9, noise: 'velvet', draw(c, k) {
     const u = ramp(k, 0.08, 1), wide = half * (1 - u) + 1
     for (const s of [0, 1]) {
       c.save(); if (s) { c.translate(w, 0); c.scale(-1, 1) }
@@ -240,7 +244,7 @@ export const curtain = (colour = '#a3202c', deep = '#5e0f1a', hem = '#d9a441'): 
 /** The lid of a tin, rolled up from the bottom to the top with a key. */
 export const tin = (metal = '#d7b04c', { inside = '#f0e2b0', label = '' } = {}): Arrival => (w, h) => {
   const lid = sheet(w, h, (c) => { fill(c, w, h, inside, metal, inside, metal); c.strokeStyle = '#7a5a1a66'; c.lineWidth = 5; for (let i = 0; i < 3; i++) { c.beginPath(); c.roundRect(w * 0.04 + i * 16, h * 0.05 + i * 16, w * 0.92 - i * 32, h * 0.9 - i * 32, 60 - i * 12); c.stroke() } grain(c, w, h, '#ffffff40', 500, 3); if (label) { c.fillStyle = '#7a5a1a99'; c.font = `700 ${Math.min(w * 0.1, h * 0.12)}px Georgia, serif`; c.textAlign = 'center'; c.fillText(label, w / 2, h * 0.52) } })
-  return { seconds: 1.8, draw(c, k) {
+  return { seconds: 1.8, noise: 'tin', draw(c, k) {
     const u = ramp(k, 0.04, 1), y = h - u * (h * 1.25), r = 16 + 38 * u
     if (y > 0) { c.save(); c.beginPath(); c.rect(0, 0, w, y); c.clip(); c.drawImage(lid, 0, 0); c.restore() }
     if (!u) { c.drawImage(lid, 0, 0); return }
@@ -251,7 +255,7 @@ export const tin = (metal = '#d7b04c', { inside = '#f0e2b0', label = '' } = {}):
 /** Paper that rolls up from the bottom: a chart, a plan, a law. `paint` draws what is on it. */
 export const scroll = (paper: string, back: string, paint: (c: C, w: number, h: number) => void, seconds = 1.8): Arrival => (w, h) => {
   const page = sheet(w, h, (c) => { c.fillStyle = paper; c.fillRect(0, 0, w, h); paint(c, w, h) })
-  return { seconds, draw(c, k) {
+  return { seconds, noise: 'paper', draw(c, k) {
     const u = ramp(k, 0.14, 1), y = h - u * h * 1.2, r = 14 + 26 * u
     c.save(); c.beginPath(); c.rect(0, 0, w, Math.max(0, u ? y : h)); c.clip(); c.drawImage(page, 0, 0); c.restore()
     if (!u) return
@@ -262,7 +266,7 @@ export const scroll = (paper: string, back: string, paint: (c: C, w: number, h: 
 /** The view through a round window that comes closer. `rim` is its ring, `wall` what is around it. `at` is where it opens. */
 export const porthole = (wall: string | ((c: C, w: number, h: number) => void), rim = '#c79a3e', { bolts = 10, at = [0.5, 0.48] as [number, number], seconds = 1.8 } = {}): Arrival => (w, h) => {
   const x = w * at[0], y = h * at[1], full = Math.hypot(w, h) * 0.75, small = Math.min(w, h) * 0.13, side = sheet(w, h, (c) => { if (typeof wall === 'string') { fill(c, w, h, wall); grain(c, w, h, '#ffffff18', 600, 3) } else wall(c, w, h) })
-  return { seconds, draw(c, k) {
+  return { seconds, noise: 'porthole', draw(c, k) {
     const r = lerp(small, full, smooth(part(k, 0.22, 1)) ** 1.7), open = ramp(k, 0, 0.2), z = r / small
     c.save(); c.translate(x, y); c.scale(1 + (z - 1) * 0.25, 1 + (z - 1) * 0.25); c.translate(-x, -y); c.drawImage(side, 0, 0); c.restore()
     if (rim) {
@@ -277,7 +281,7 @@ export const tiles = (size: number, paint: (c: C, s: number, x: number, y: numbe
   const s = size * Math.max(0.75, Math.min(1.35, w / 1200)), nx = Math.ceil(w / s) + 1, ny = Math.ceil(h / s) + 1, far = Math.hypot(Math.max(from[0], 1 - from[0]), Math.max(from[1], 1 - from[1]))
   const all = Array.from({ length: nx * ny }, (_, i) => { const u = i % nx, v = Math.floor(i / nx), x = (u - (brick && v % 2 ? 0.5 : 0)) * s, y = v * s; return { x, y, u, v, late: (Math.hypot((x + s / 2) / w - from[0], (y + s / 2) / h - from[1]) / far) * 0.55 + 0.1 * dice(u, v) } })
   const kinds = 6, drawn = Array.from({ length: kinds * 2 }, (_, i) => sheet(s + 1, s + 1, (c) => paint(c, s + 1, i % kinds, Math.floor(i / kinds))))
-  return { seconds, draw(c, k) {
+  return { seconds, noise: 'tiles', draw(c, k) {
     for (const { x, y, u, v, late } of all) {
       const q = part(k, late, late + 0.35); if (q >= 1) continue
       const pic = drawn[(u % kinds) + (v % 2) * kinds]
@@ -301,7 +305,7 @@ export const petals = (colours: string[], { size = 1, ground = colours[0], kind 
     c.fill(); c.strokeStyle = '#0000002a'; c.lineWidth = 1.3; c.stroke(); c.beginPath(); c.moveTo(0, d * 0.5); c.lineTo(0, -d * 0.36); if (kind !== 'petal') for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { c.moveTo(0, d * (0.34 - i * 0.18)); c.lineTo(s * d * 0.17, d * (0.2 - i * 0.18)) } c.strokeStyle = '#00000024'; c.stroke()
   })))
   const lie = Array.from({ length: n }, (_, i) => ({ x: dice(i, 1) * w * 1.06 - w * 0.03, y: dice(i, 2) * h * 1.06 - h * 0.03, a: dice(i, 3) * TAU, late: 0.42 * dice(i, 1) + 0.16 * dice(i, 4), up: dice(i, 5) - 0.75, pic: one[i % one.length] }))
-  return { seconds: 1.9, draw(c, k) {
+  return { seconds: 1.9, noise: kind === 'petal' ? 'petals' : 'leaves', draw(c, k) {
     c.globalAlpha = 1 - ramp(k, 0, 0.3); c.fillStyle = ground; c.fillRect(0, 0, w, h); c.globalAlpha = 1
     for (const p of lie) { const u = part(k, p.late, p.late + 0.46); if (u >= 1) continue; const g = u * u; c.save(); c.translate(p.x - g * w * 1.15, p.y + g * p.up * h * 0.9 + Math.sin(u * 9 + p.a) * 26 * u); c.rotate(p.a + u * 7); if (u) c.scale(1, Math.cos(u * 12) * 0.35 + 0.65); c.drawImage(p.pic, -d * 0.7, -d * 0.7); c.restore() }
   } }
@@ -319,7 +323,7 @@ export const branches = (dark = '#173a2c', light = '#2f6b4a', { broad = false, t
     if (tip) { c.fillStyle = tip; for (let i = 0; i < 9; i++) c.fillRect(0, 0, 0, 0), disc(c, long * (0.15 + 0.08 * i), m * (0.75 + 0.5 * dice(i, seed)), 8 + 8 * dice(i, 2)) }
   })
   const kinds = [1, 2, 3].map(twig)
-  return { seconds: 1.8, draw(c, k) {
+  return { seconds: 1.8, noise: broad ? 'jungle' : 'branches', draw(c, k) {
     c.globalAlpha = 1 - ramp(k, 0, 0.35); c.fillStyle = dark; c.fillRect(0, 0, w, h); c.globalAlpha = 1
     for (let i = 0; i < n * 2 + 2; i++) { const s = i % 2 ? 1 : -1, row = Math.floor(i / 2), u = ramp(k, 0.06 + 0.2 * dice(i, 1), 0.72 + 0.28 * dice(i, 1)); c.save(); c.translate(s < 0 ? -10 : w + 10, ((row + 0.3 * dice(i, 4)) / n) * h); if (s > 0) c.scale(-1, 1); c.rotate(-u * 1.25 + 0.08 * Math.sin(k * 22 + i) * (1 - u)); c.translate(-u * long * 1.15, 0); c.drawImage(kinds[i % 3], 0, -thick / 2); c.restore() }
   } }
@@ -327,7 +331,7 @@ export const branches = (dark = '#173a2c', light = '#2f6b4a', { broad = false, t
 /** Stalks as high as you are, that bend to the sides. */
 export const field = (low = '#c89a34', high = '#f1d56b', head = '#e2b84c'): Arrival => (w, h) => {
   const n = Math.round(w / 7), one = sheet(40, 256, (c) => { const g = c.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, high); g.addColorStop(1, low); c.strokeStyle = g; c.lineWidth = 8; c.beginPath(); c.moveTo(20, 256); c.lineTo(20, 30); c.stroke(); c.fillStyle = head; for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { c.beginPath(); c.ellipse(20 + s * 7, 16 + i * 11, 5.5, 10, s * 0.5, 0, TAU); c.fill() } })
-  return { seconds: 1.8, draw(c, k) {
+  return { seconds: 1.8, noise: 'straw', draw(c, k) {
     c.globalAlpha = 1 - ramp(k, 0, 0.4); fill(c, w, h, high, low); c.globalAlpha = 1
     for (let i = 0; i < n; i++) {
       const x = dice(i, 1) * w, s = x < w / 2 ? -1 : 1, near = 1 - Math.abs(x / w - 0.5) * 2, late = 0.36 * (1 - near) + 0.1 * dice(i, 2), u = ramp(k, late, late + 0.52), tall = h * (0.75 + 0.45 * dice(i, 3))
@@ -339,7 +343,7 @@ export const field = (low = '#c89a34', high = '#f1d56b', head = '#e2b84c'): Arri
 /** A train that has to pass first. `car` draws one, from (0, 0) to (w, h), and its windows may be holes. */
 export const passing = (car: (c: C, w: number, h: number, i: number) => void, { cars = 4, seconds = 2.2 } = {}): Arrival => (w, h) => {
   const wide = Math.max(w * 0.62, h * 0.95), gap = wide * 0.035, all = Array.from({ length: cars }, (_, i) => sheet(wide, h, (c) => car(c, wide, h, i)))
-  return { seconds, draw(c, k) {
+  return { seconds, noise: 'train', draw(c, k) {
     // Standing still at first, so it fills the screen: then it picks up speed.
     const go = part(k, 0, 1) ** 1.7 * (cars * (wide + gap) + 10)
     all.forEach((pic, i) => { const x = i * (wide + gap) - go; if (x > w || x < -wide - gap) return; c.drawImage(pic, x, 0); if (i < cars - 1) { c.fillStyle = '#23242b'; c.fillRect(x + wide - 1, 0, gap + 2, h) } })
@@ -353,7 +357,7 @@ export const brush = (paper: string | ((c: C, w: number, h: number) => void), co
   const page = sheet(w, h, (c) => { if (typeof paper === 'string') { c.fillStyle = paper; c.fillRect(0, 0, w, h); grain(c, w, h, '#7a5a2a14', 1200, 3) } else paper(c, w, h) }), high = h / rows
   const row = (r: number, off: number, u: number) => { const flip = r % 2, from = flip ? w + high : -high, to = flip ? -high : w + high; c0.beginPath(); for (let i = 0; i <= 24 * u; i++) { const v = i / 24; c0.lineTo(lerp(from, to, v), (r + 0.5) * high + off + Math.sin(v * 5 + r * 2) * high * 0.16) } c0.stroke() }
   let c0: C
-  return { seconds, draw(c, k) {
+  return { seconds, noise: rows === 7 ? 'brush7' : rows === 9 ? 'brush9' : 'brush', draw(c, k) {
     c0 = c; c.drawImage(page, 0, 0); c.lineCap = c.lineJoin = 'round'
     const at = (r: number) => part(k, (r / rows) * 0.72, (r / rows) * 0.72 + 0.28)
     if (colours.length) for (let r = 0; r < rows; r++) if (at(r) > 0) { c.globalAlpha = 1 - ramp(k, 0.75, 1); c.strokeStyle = colours[r % colours.length]; c.lineWidth = high * 1.75; row(r, 0, at(r)) }
@@ -365,7 +369,7 @@ export const brush = (paper: string | ((c: C, w: number, h: number) => void), co
 export const unravel = (rows: string[], colours: Record<string, string>, ground = '#20242f'): Arrival => (w, h) => {
   const s = Math.max(13, w / 88), high = s * 0.86, nx = Math.ceil(w / s) + 1, ny = Math.ceil(h / high) + 1
   const cloth = sheet(w, h + high, (c) => { c.fillStyle = ground; c.fillRect(0, 0, w, h + high); c.lineCap = 'round'; c.lineWidth = s * 0.4; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const line = rows[y % rows.length]; c.strokeStyle = colours[line[x % line.length]] ?? '#fff'; const u = x * s, v = y * high; c.beginPath(); c.moveTo(u + s * 0.22, v); c.lineTo(u + s * 0.5, v + high * 0.8); c.moveTo(u + s * 0.78, v); c.lineTo(u + s * 0.5, v + high * 0.8); c.stroke() } })
-  return { seconds: 2, draw(c, k) {
+  return { seconds: 2, noise: 'wool', draw(c, k) {
     const done = smooth(k) * ny, row = Math.floor(done), x = (done - row) * w, way = row % 2, y = row * high
     c.drawImage(cloth, 0, (row + 1) * high, w, h, 0, (row + 1) * high, w, h)
     if (way) c.drawImage(cloth, 0, y, w - x + 1, high, 0, y, w - x + 1, high); else c.drawImage(cloth, x, y, w - x + 1, high, x, y, w - x + 1, high)
@@ -375,7 +379,7 @@ export const unravel = (rows: string[], colours: Record<string, string>, ground 
 /** Dark, and then somebody strikes a match. */
 export const match = (dark = '#17110f'): Arrival => (w, h) => {
   const x = w * 0.5, y = h * 0.6, full = Math.hypot(w, h) * 0.8
-  return { seconds: 2.3, draw(c, k) {
+  return { seconds: 2.3, noise: 'match', draw(c, k) {
     c.fillStyle = dark; c.fillRect(0, 0, w, h)
     const strike = part(k, 0.06, 0.24), lit = ramp(k, 0.24, 0.32), px = lerp(x - w * 0.16, x, smooth(strike)), py = lerp(y + h * 0.05, y, strike), r = h * 0.17 * lit * (1 + 0.05 * Math.sin(k * 90)) + full * ramp(k, 0.5, 1) ** 1.8
     if (r > 0) { rub(c); glowing(c, px, py - h * 0.05, r * 1.35, '#000000ff', 0.45); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 - ramp(k, 0.55, 0.95); glowing(c, px, py - h * 0.05, r * 1.5, '#ff9d3b66', 0.2) }
@@ -391,7 +395,7 @@ export const match = (dark = '#17110f'): Arrival => (w, h) => {
 export const lamp = (rock = '#2a2523', vein = '#c9d3da', beam = '#ffe2a0'): Arrival => (w, h) => {
   const wall = sheet(w, h, (c) => { c.fillStyle = rock; c.fillRect(0, 0, w, h); for (let i = 0; i < 170; i++) { const x = dice(i, 1) * w, y = dice(i, 2) * h, r = 30 + 90 * dice(i, 3); c.fillStyle = dice(i, 4) > 0.5 ? '#ffffff0c' : '#0000002e'; shape(c, Array.from({ length: 6 }, (_, j) => [x + Math.cos((j / 6) * TAU) * r * (0.6 + 0.5 * dice(i, j)), y + Math.sin((j / 6) * TAU) * r * (0.6 + 0.5 * dice(j, i))])); c.fill() } c.strokeStyle = vein; c.lineWidth = 3; for (let i = 0; i < 6; i++) { c.beginPath(); let x = dice(i, 5) * w, y = dice(i, 6) * h; c.moveTo(x, y); for (let j = 0; j < 9; j++) c.lineTo((x += 26 + 30 * dice(i, j + 20)), (y += (dice(j, i + 30) - 0.5) * 70)); c.stroke() } })
   const full = Math.hypot(w, h) * 0.85
-  return { seconds: 2.3, draw(c, k) {
+  return { seconds: 2.3, noise: 'mine', draw(c, k) {
     const look = ramp(k, 0, 0.55), x = w * (0.24 + 0.52 * look - 0.26 * ramp(k, 0.5, 0.75)), y = h * (0.62 - 0.3 * Math.sin(look * Math.PI)), r = h * 0.24 + full * ramp(k, 0.55, 1) ** 1.7
     c.drawImage(wall, 0, 0)
     c.globalCompositeOperation = 'source-atop'; const g = c.createRadialGradient(x, y, r * 0.2, x, y, r * 1.5); g.addColorStop(0, '#00000000'); g.addColorStop(1, '#0a0808f2'); c.fillStyle = g; c.fillRect(0, 0, w, h)
@@ -403,7 +407,7 @@ export const lamp = (rock = '#2a2523', vein = '#c9d3da', beam = '#ffe2a0'): Arri
 export const bars = (colours: string[], { n = 34, ground = '#ffffff', seconds = 1.6, down = false } = {}): Arrival => (w, h) => {
   const cuts = Array.from({ length: n }, (_, i) => 0.35 + dice(i, 1)), sum = cuts.reduce((a, b) => a + b, 0); let x = 0
   const all = cuts.map((v, i) => { const wide = (v / sum) * w, o = { x, wide, colour: colours[i % colours.length], late: 0.5 * dice(i, 2) }; x += wide; return o })
-  return { seconds, draw(c, k) {
+  return { seconds, noise: 'scanner', draw(c, k) {
     c.globalAlpha = 1 - ramp(k, 0, 0.12); c.fillStyle = ground; c.fillRect(0, 0, w, h); c.globalAlpha = 1
     for (const b of all) { const u = ramp(k, b.late, b.late + 0.5); c.fillStyle = b.colour; if (down) c.fillRect(b.x, u * h, b.wide + 0.6, h); else c.fillRect(b.x + (b.wide / 2) * u, 0, (b.wide + 0.6) * (1 - u), h) }
   } }
@@ -411,7 +415,7 @@ export const bars = (colours: string[], { n = 34, ground = '#ffffff', seconds = 
 /** The keys of a piano, played from left to right. Each one that is played gives way. */
 export const keys = (): Arrival => (w, h) => {
   const n = Math.max(10, Math.round(w / 78)), wide = w / n
-  return { seconds: 2, draw(c, k) {
+  return { seconds: 2, noise: 'piano', draw(c, k) {
     const at = (i: number) => part(k, (i / n) * 0.66, (i / n) * 0.66 + 0.34)
     for (let i = 0; i < n; i++) { const u = at(i); if (u >= 1) continue; const y = (u < 0.3 ? Math.sin((u / 0.3) * Math.PI) * 14 : ((u - 0.3) / 0.7) ** 2 * h * 1.05); const g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#fffdf5'); g.addColorStop(0.93, '#efe8d8'); g.addColorStop(1, '#b9ae98'); c.fillStyle = g; c.fillRect(i * wide, y - 1, wide + 0.6, h + 2); c.fillStyle = '#0000002e'; c.fillRect(i * wide, y, 2, h) }
     for (let i = 1; i < n; i++) { if ([0, 3].includes(i % 7)) continue; const u = at(i - 0.5); if (u >= 1) continue; const y = u ** 2 * h * 1.1; c.fillStyle = '#17151a'; c.beginPath(); c.roundRect(i * wide - wide * 0.3, y - 12, wide * 0.6, h * 0.62, 7); c.fill(); c.fillStyle = '#ffffff24'; c.fillRect(i * wide - wide * 0.2, y, wide * 0.1, h * 0.55) }
@@ -421,7 +425,7 @@ export const keys = (): Arrival => (w, h) => {
 export const clockwise = (face = '#f6f1e4', ink = '#22405a', back = false): Arrival => (w, h) => {
   const x = w / 2, y = h / 2, d = Math.hypot(w, h), r = Math.min(w, h) * 0.4
   const dial = sheet(w, h, (c) => { c.fillStyle = face; c.fillRect(0, 0, w, h); c.strokeStyle = ink; c.lineWidth = 6; c.beginPath(); c.arc(x, y, r * 1.08, 0, TAU); c.stroke(); for (let i = 0; i < 60; i++) { const a = (i / 60) * TAU, big = i % 5 === 0; c.lineWidth = big ? 9 : 3; c.beginPath(); c.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); c.lineTo(x + Math.cos(a) * r * (big ? 0.86 : 0.94), y + Math.sin(a) * r * (big ? 0.86 : 0.94)); c.stroke() } })
-  return { seconds: 1.8, draw(c, k) {
+  return { seconds: 1.8, noise: 'clock', draw(c, k) {
     const a = smooth(k) * TAU, s = back ? -1 : 1, top = -Math.PI / 2
     if (k < 1) { c.save(); c.beginPath(); c.moveTo(x, y); c.arc(x, y, d, top + s * a, top + s * TAU, back); c.closePath(); if (k) c.clip(); c.drawImage(dial, 0, 0); c.restore() }
     c.globalAlpha = 1 - ramp(k, 0.9, 1); c.strokeStyle = ink; c.lineCap = 'round'; for (const [len, thick, q] of [[1.02, 9, a], [0.62, 14, a / 12]]) { c.lineWidth = thick; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(top + s * q) * r * len, y + Math.sin(top + s * q) * r * len); c.stroke() } c.fillStyle = ink; disc(c, x, y, 14); c.globalAlpha = 1
@@ -430,7 +434,7 @@ export const clockwise = (face = '#f6f1e4', ink = '#22405a', back = false): Arri
 /** A wrapped present: the bow comes undone, and the paper folds away to all four sides. */
 export const parcel = (paper = '#b3202c', ribbon = '#f0d58a', dots = '#ffffff'): Arrival => (w, h) => {
   const wrap = sheet(w, h, (c) => { c.fillStyle = paper; c.fillRect(0, 0, w, h); c.fillStyle = dots; for (let y = 0; y * 64 < h + 64; y++) for (let x = 0; x * 74 < w + 74; x++) { const u = x * 74 + (y % 2) * 37, v = y * 64; for (let i = 0; i < 6; i++) { c.save(); c.translate(u, v); c.rotate((i / 6) * TAU); c.fillRect(-1.2, 0, 2.4, 12); c.restore() } } })
-  return { seconds: 2, draw(c, k) {
+  return { seconds: 2, noise: 'present', draw(c, k) {
     const u = ramp(k, 0.36, 1), x = w / 2, y = h / 2
     for (const [pts, dx, dy] of [[[[0, 0], [w, 0], [x, y]], 0, -1], [[[0, h], [w, h], [x, y]], 0, 1], [[[0, 0], [0, h], [x, y]], -1, 0], [[[w, 0], [w, h], [x, y]], 1, 0]] as [number[][], number, number][]) { if (u >= 1) break; c.save(); c.translate(dx * u * x * 1.05, dy * u * y * 1.05); shape(c, pts); c.lineWidth = 2; c.strokeStyle = paper; c.stroke(); c.clip(); c.drawImage(wrap, 0, 0); c.restore() }
     const off = ramp(k, 0.1, 0.4), t = Math.max(18, h * 0.05); c.fillStyle = ribbon; c.save(); c.globalAlpha = 1 - ramp(k, 0.34, 0.46)
@@ -442,7 +446,7 @@ export const parcel = (paper = '#b3202c', ribbon = '#f0d58a', dots = '#ffffff'):
 /** A crack in the rock that opens. */
 export const cleft = (light = '#a9a39b', dark = '#6d6862'): Arrival => (w, h) => {
   const n = 9, line = Array.from({ length: n + 1 }, (_, i) => [w / 2 + (dice(i, 3) - 0.5) * w * 0.16, (i / n) * h]), wall = sheet(w, h, (c) => { fill(c, w, h, light, dark); for (let i = 0; i < 120; i++) { const x = dice(i, 1) * w, y = dice(i, 2) * h; c.fillStyle = dice(i, 4) > 0.5 ? '#ffffff16' : '#00000014'; shape(c, [[x, y], [x + 60 * dice(i, 5) + 14, y + 20], [x + 40 * dice(i, 6), y + 130 * dice(i, 7) + 30], [x - 16, y + 70]]); c.fill() } })
-  return { seconds: 1.8, draw(c, k) {
+  return { seconds: 1.8, noise: 'rock', draw(c, k) {
     const u = ramp(k, 0.1, 1) ** 1.3
     if (k < 0.1) c.drawImage(wall, 0, 0)
     for (const s of [-1, 1]) { c.save(); c.translate(s * u * w * 0.66 + (k < 0.15 ? Math.sin(k * 400) * 2 : 0), 0); shape(c, [...line, [s < 0 ? -9 : w + 9, h], [s < 0 ? -9 : w + 9, 0]]); c.clip(); c.drawImage(wall, 0, 0); shape(c, line, false); c.strokeStyle = s < 0 ? '#0007' : '#fff5'; c.lineWidth = 7; c.stroke(); c.restore() }
@@ -450,7 +454,7 @@ export const cleft = (light = '#a9a39b', dark = '#6d6862'): Arrival => (w, h) =>
   } }
 }
 /** A canopy above you, that fills with air and lifts away. */
-export const canopy = (colours: string[]): Arrival => (w, h) => ({ seconds: 1.9, draw(c, k) {
+export const canopy = (colours: string[]): Arrival => (w, h) => ({ seconds: 1.9, noise: 'chute', draw(c, k) {
   const u = smooth(k), x = w / 2, r = Math.hypot(w, h) * lerp(1.12, 0.16, u), y = lerp(h * 0.45, -r * 1.4, u ** 1.4), n = 12
   c.fillStyle = colours[0]; disc(c, x, y, r - 1)
   for (let i = 0; i < n; i++) { const a = (i / n) * TAU + 0.12, b = ((i + 1) / n) * TAU + 0.12; c.fillStyle = colours[i % colours.length]; c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, a, b); c.closePath(); c.fill(); c.fillStyle = '#0000001c'; c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, a, a + 0.09); c.closePath(); c.fill() }
@@ -460,7 +464,7 @@ export const canopy = (colours: string[]): Arrival => (w, h) => ({ seconds: 1.9,
 /** Laces, pulled out of their holes one by one, and then the shoe opens. */
 export const laces = (leather = '#7a4524', lace = '#f3ead6', eyes = '#d8b25a'): Arrival => (w, h) => {
   const n = 6, hide = sheet(w, h, (c) => { fill(c, w, h, leather, '#5a3018'); grain(c, w, h, '#0000001c', 1500, 3); grain(c, w, h, '#ffffff12', 900, 3) }), step = h / n, gap = Math.min(w * 0.11, 120)
-  return { seconds: 2.1, draw(c, k) {
+  return { seconds: 2.1, noise: 'laces', draw(c, k) {
     const u = ramp(k, 0.42, 1)
     for (const s of [-1, 1]) { c.save(); c.translate(s * u * w * 0.54, 0); c.beginPath(); c.rect(s < 0 ? -2 : w / 2, 0, w / 2 + 2, h); c.clip(); c.drawImage(hide, 0, 0); c.strokeStyle = '#e9d8b466'; c.lineWidth = 2.5; c.setLineDash([10, 8]); c.beginPath(); c.moveTo(w / 2 + s * 22, 0); c.lineTo(w / 2 + s * 22, h); c.moveTo(w / 2 + s * gap * 1.7, 0); c.lineTo(w / 2 + s * gap * 1.7, h); c.stroke(); c.setLineDash([]); for (let i = 0; i < n; i++) { c.fillStyle = eyes; disc(c, w / 2 + s * gap, (i + 0.5) * step, 17); c.fillStyle = '#2a1a10'; disc(c, w / 2 + s * gap, (i + 0.5) * step, 9) } c.restore() }
     c.strokeStyle = lace; c.lineWidth = 15; c.lineCap = 'round'

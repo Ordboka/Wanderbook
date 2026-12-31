@@ -1,5 +1,8 @@
 // What hangs in front of the map while a place is on its way. Plain, unless the place has an arrival of its own.
+import type { Foley } from '@/engine/foley'
+import { sound } from '@/engine/sound'
 import type { Arrival, Opening } from './arrivals'
+import { loud, noises } from './noises'
 
 /** Sharp enough for something that is gone in two seconds. */
 const FINE = 1.5
@@ -38,13 +41,15 @@ export class Curtain {
     const mine = ++this.turn, { opening } = this
     if (!opening) { this.el.classList.remove('shut'); return }
     const px = this.canvas.width / innerWidth
-    let t = 0, last = 0
+    const moments = noises[opening.noise]
+    let t = 0, last = 0, next = 0, foley: Foley | null = null
     // The first pictures of a new place take a while. Counting from what was really shown keeps the show whole.
     const frame = (now: number) => {
       if (mine !== this.turn) return
       if (last) t += Math.min(0.05, (now - last) / 1000)
       last = now
       const k = t / opening.seconds
+      for (; next < moments.length && (moments[next][0] <= k || k >= 1); next++) { foley ??= sound.foley(loud[opening.noise]); if (foley) moments[next][1](foley, opening.seconds) }
       if (k < 1) { this.draw(k, px); requestAnimationFrame(frame); return }
       this.opening = undefined
       this.el.classList.add('lifting') // it is empty already, so there is nothing left to fade

@@ -3,7 +3,7 @@
 // leaves out what it has no good idea for. Then it is as it is everywhere.
 import * as T from 'three'
 import type { Arrival } from '@/ui/arrivals'
-import { TAU, dice, hold } from './ease'
+import { TAU, dice } from './ease'
 import type { Instrument } from './instruments'
 import type { Kit, P3, Paint } from './kit'
 import type { SceneDef } from '@/core/types'
@@ -26,13 +26,6 @@ export interface Corner extends World3D {
   /** Where the audience is: degrees, as `yaw` in the view of the scene. */
   front: number
 }
-/** One small thing that happens when nobody has touched anything for a while. Not a find, and never counted. */
-export interface Pause {
-  seconds: number
-  /** Like the play of a secret: depends on `t` alone, and 0 is before and after. Hide what comes from elsewhere. */
-  play(t: number): void
-  cues?: [at: number, run: () => void][]
-}
 export interface Touches {
   /** How the map comes into view. Counts for the places inside too, unless this is a country. */
   arrival?: Arrival
@@ -46,7 +39,6 @@ export interface Touches {
   under?(corner: Corner): void
   /** Around the island and below it, and the lights of the evening. Built after the scene, so everything stands. */
   build?(corner: Corner): void
-  wait?(corner: Corner): Pause
 }
 export const defineTouches = (touches: Touches) => touches
 
@@ -221,25 +213,4 @@ export function lamplighter(c: Corner, spots: P3[], { color = '#ffb85c', size = 
   })
 }
 
-// ---------- when nobody touches anything
-
-/** Somebody comes flying from the left (as the audience sees it), lands on `spot`, stays a while and flies on. Gives a position and a heading for second `t`; `k` is 1 while it stands. */
-export function visitor(c: Corner, g: T.Object3D, spot: P3, { arrive = 5, leave = 13, away = 18, high = 5, side = -1, seconds = 18 } = {}) {
-  const a = (c.front * Math.PI) / 180, right = new T.Vector3(Math.cos(a), 0, -Math.sin(a)), to = new T.Vector3(...spot), from = to.clone().addScaledVector(right, side * away).setY(spot[1] + high), off = to.clone().addScaledVector(right, -side * away).setY(spot[1] + high)
-  const heading = Math.atan2(-right.z * -side, right.x * -side), v = new T.Vector3()
-  return (t: number) => {
-    g.visible = t > 0 && t < seconds
-    const inward = Math.min(1, t / arrive), outward = Math.min(1, Math.max(0, (t - leave) / (seconds - leave)))
-    if (outward > 0) v.lerpVectors(to, off, outward ** 1.6).setY(spot[1] + high * outward)
-    else { const k = 1 - (1 - inward) ** 1.8; v.lerpVectors(from, to, k).setY(spot[1] + high * (1 - k) ** 1.5) }
-    g.position.copy(v)
-    g.rotation.y = heading
-    return hold(t, arrive - 0.3, arrive, leave, leave + 0.3)
-  }
-}
-/** A walk along points, at an even pace, facing ahead (+z, as people do). `k` from 0 to 1. */
-export function stroll(points: P3[]) {
-  const way = new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p)), false, 'centripetal'), v = new T.Vector3(), t = new T.Vector3()
-  return { long: way.getLength(), put(o: T.Object3D, k: number, turn = 0) { const u = Math.min(1, Math.max(0, k)); way.getPointAt(u, v); way.getTangentAt(u, t); o.position.copy(v); o.rotation.y = Math.atan2(t.x, t.z) + turn } }
-}
 export type { Kit }

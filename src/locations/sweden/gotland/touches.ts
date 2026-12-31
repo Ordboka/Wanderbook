@@ -1,9 +1,7 @@
 import type { P3 } from '@/engine/kit'
 import { defineTouches, strewn } from '@/engine/touches'
-import { stopBy } from '@/engine/things'
 import { surface } from '@/ui/arrivals'
 import { TAU, dice } from '@/engine/ease'
-import { sheep } from '@/locations/sweden/gotland/models'
 
 export default defineTouches({
   arrival: surface('#8fd6cf', '#1b6f7f'), found: 'horn',
@@ -14,5 +12,4 @@ export default defineTouches({
     else if (i % 3 === 1) { for (let k = 0; k < 9; k++) kit.box(o, pale, 0.3 * Math.sin(0.5 + k * 0.28), 0.032, 0.06, 0, -0.18 + k * 0.042, 0); kit.ball(o, '#c9b590', 0.13, 0, -0.2, 0, 0.08, 0.05) }
     else for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU; kit.ball(o, pale, 0.075, Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0, 0.075, 0.05); if (!k) kit.ball(o, '#c9b590', 0.09, 0, 0, 0.02, 0.09, 0.05) }
   }, { top: 0.08, low: 0.62 }),
-  wait(c) { const g = c.kit.live(c.root), all = [1.7, 1, 1.05].map((size, i) => { const s = sheep(c.kit, g, size, i); s.position.x = -i * 0.42; s.position.z = (i % 2) * 0.2; return s }); return stopBy(c, { g, walk: (k) => all.forEach((s, i) => { s.position.y = (i ? 0.09 : 0.02) * Math.abs(Math.sin(k + i)) }) }, { pace: 9, turn: 0.4 }) },
 })

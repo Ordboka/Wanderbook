@@ -1,8 +1,6 @@
 import { defineTouches, lamplighter, orbit } from '@/engine/touches'
-import { stopBy, windows } from '@/engine/things'
-import { passer } from '@/engine/critters'
+import { windows } from '@/engine/things'
 import { parcel } from '@/ui/arrivals'
-import { hold } from '@/engine/ease'
 import { reindeer } from '@/locations/norway/shared'
 
 export default defineTouches({
@@ -19,5 +17,4 @@ export default defineTouches({
     const lit = windows(c, 45), colours = ['#ff5a4a', '#ffd25a', '#5ad07a', '#5aa9ff']
     colours.forEach((color, i) => lamplighter(c, lit.filter((_, k) => k % 4 === i), { color, size: 0.75, from: 0.1 + i * 0.05 }))
   },
-  wait(c) { return stopBy(c, passer(c, { coat: '#8d9098', trousers: '#5a5f6a', hat: '#c2202c', size: 1.1 }, (who, t, k) => { who.armR.rotation.x = -2.6 * hold(k, 0.15, 0.3, 0.7, 0.85); who.armR.rotation.z = 0.4 * Math.sin(t * 9) }), { pace: 9, turn: 1 }) },
 })

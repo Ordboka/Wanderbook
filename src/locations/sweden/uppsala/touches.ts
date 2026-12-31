@@ -1,6 +1,5 @@
 import { defineTouches } from '@/engine/touches'
-import { ashore, stopBy } from '@/engine/things'
-import { roller } from '@/engine/critters'
+import { ashore } from '@/engine/things'
 import { part } from '@/engine/ease'
 
 export default defineTouches({
@@ -14,6 +13,4 @@ export default defineTouches({
       c.every((t) => { const k = part(c.night(), on, on + 0.12); f.visible = k > 0; f.scale.set(k, k * (1 + 0.16 * Math.sin(t * 9 + i * 2)), k); h.material.opacity = k * (0.7 + 0.1 * Math.sin(t * 11 + i)) })
     }
   },
-  // Somebody has lost a white cap.
-  wait: (c) => stopBy(c, roller(c, 0.18, (p) => { c.kit.disk(p, '#ffffff', 0.2, 0.09, 0, 0, 0, 0.25, 20); c.kit.disk(p, '#1d1d26', 0.19, 0.07, 0, -0.06, 0, 0.19, 20); c.kit.ball(p, '#1d1d26', 0.15, 0.13, -0.05, 0, 0.014, 0.12) }, 0.7), { swims: true, pace: 0.8, stay: 0, come: 5 }),
 })

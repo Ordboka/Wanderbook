@@ -1,9 +1,8 @@
 import { defineTouches, gallery, lantern, orbit } from '@/engine/touches'
-import { cart, shuttle, stopBy, walker } from '@/engine/things'
+import { cart, shuttle, walker } from '@/engine/things'
 import { frost } from '@/ui/arrivals'
 import { dice } from '@/engine/ease'
 import * as T from 'three'
-import { polarBear } from '@/locations/norway/svalbard/animals'
 
 export default defineTouches({
   arrival: frost({ tint: '#e4f1fa', x: 0.5, y: 0.55 }), found: 'icicle', clouds: '#eaf3fa',
@@ -19,5 +18,4 @@ export default defineTouches({
     shuttle(c, b, [cart(c, '#2a292e'), cart(c, '#2a292e'), cart(c, '#2a292e')], { seconds: 24, rest: 5 })
   },
   build: (c) => { for (let i = 0; i < 6; i++) orbit(c, (g) => { const f = c.kit.mesh(g, new T.CylinderGeometry(0.7 + 0.5 * dice(i, 1), 0.55, 0.22, 7), '#f4fafc'); f.rotation.y = i; c.kit.mesh(g, new T.CylinderGeometry(0.55, 0.3, 0.4, 7), '#9fd3e4', 0, -0.28, 0) }, { seconds: 240, y: -2.2 - dice(i, 4), at: i / 6 + 0.05, far: 1.14, bob: 0.12 }) },
-  wait: (c) => stopBy(c, polarBear(c.kit, c.root, 0, 0, 0, { size: 1.05 }), { pace: 5, stay: 6 }),
 })

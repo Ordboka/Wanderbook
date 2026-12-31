@@ -182,14 +182,6 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
     }
   }, 60_000)
 
-  it('has something for whoever waits, or nothing at all', async () => {
-    const world = await (built ??= build())
-    if (!world.linger()) return
-    const names = new Set(broken(world.root))
-    for (let t = 0; t < 40 && world.waiting; t += 0.1) { world.update(0.1); expect([...broken(world.root)].filter((n) => !names.has(n)), `at ${t.toFixed(1)}s`).toEqual([]) }
-    expect(world.waiting, 'longer than anybody waits').toBe(false)
-  }, 60_000)
-
   const celebrate = async (finale?: Finale) => {
     const world = await (built ??= build())
     world.recast()

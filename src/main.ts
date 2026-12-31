@@ -144,7 +144,7 @@ async function travel() {
   welcome(place)
 }
 addEventListener('popstate', travel) // back and forward, and a # typed behind the address
-addEventListener('pointerdown', () => sound.wake(), { capture: true })
+for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => sound.wake(), { capture: true })
 void account.start()
 await travel()
 
