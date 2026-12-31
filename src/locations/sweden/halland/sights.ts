@@ -105,7 +105,7 @@ export function sights(stage: Stage) {
     }
     const TOY = ['#e0503f', '#3f9fd0', '#f7f4ec', '#4fae7a', '#ef8a3a', '#8a5fa8'], piles = [0, 1, 2, 3, 4, 5, 6].map(pile), BAY: P[] = [[-0.04, 0.34], [0.9, 0.16], [0.2, 0.62], [0.72, 0.64], [0.3, 0.24], [1.0, 0.62], [0.5, 0.45]]
     // A caravan or two, for those who need another day.
-    for (const [x, z, a, c] of [[-0.66, 1.36, 0.12, '#3f9fd0'], [0.0, 1.38, -0.08, '#e0503f'], [0.64, 1.36, 0.1, '#4fae7a']] as const) { const o = caravan(kit, g, c); o.position.set(x, 0.01, z); o.rotation.y = a }
+    for (const [x, z, a, c] of [[-0.66, 1.17, 0.12, '#3f9fd0'], [0.0, 1.19, -0.08, '#e0503f'], [0.64, 1.17, 0.1, '#4fae7a']] as const) { const o = caravan(kit, g, c); o.position.set(x, 0.01, z); o.rotation.y = a }
     const walk = (i: number, k: number, back = false) => { const { d, cart } = folk[i], p = line.getPointAt(k), v = line.getTangentAt(Math.min(0.999, k)); d.position.set(p.x, 0.02, p.z); d.rotation.y = Math.atan2(v.x, v.z); cart.position.set(p.x + v.x * 0.14, 0.02, p.z + v.z * 0.14); cart.rotation.y = d.rotation.y; void back }
     const S0 = 5.0, EACH = 0.62
     const pose = (t: number, w: number) => folk.forEach(({ d, cart }, i) => {

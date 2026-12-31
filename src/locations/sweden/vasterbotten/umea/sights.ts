@@ -29,7 +29,7 @@ function avenue({ kit, root, sound, sparks, act }: Stage) {
   const g = kit.live(root, -0.75, G, -1.05), XS = [-0.62, -0.4, 0.4, 0.62], ZS = Array.from({ length: 7 }, (_, i) => -1.26 + i * 0.4), HOT = ['#ff7a2a', '#ffb03a', '#ff5a24']
   // Four rows of birches, in groups from the station end to the square.
   const trees = ZS.map((z, r) => { const q = kit.live(g, 0, 0, z); XS.forEach((x, i) => birch(kit, q, x, (i % 3 ? 0 : 0.2) - 0.02, 0.6 + 0.1 * dice(i, r), 0, i + r)); return q })
-  for (const z of [-0.9, 0.1, 0.9]) for (const s of [-1, 1]) { kit.box(g, '#7a5a42', 0.05, 0.012, 0.17, s * 0.29, 0.07, z); kit.box(g, '#7a5a42', 0.012, 0.07, 0.17, s * 0.315, 0.08, z); for (const k of [-0.06, 0.06]) kit.box(g, '#33394a', 0.045, 0.07, 0.012, s * 0.293, 0, z + k) }
+  for (const z of [-0.9, 0.1, 0.9]) for (const s of [-1, 1]) { kit.box(g, '#7a5a42', 0.05, 0.012, 0.17, s * 0.32, 0.07, z); kit.box(g, '#7a5a42', 0.012, 0.07, 0.17, s * 0.345, 0.08, z); for (const k of [-0.06, 0.06]) kit.box(g, '#33394a', 0.045, 0.07, 0.012, s * 0.323, 0, z + k) }
   // The old town: wood upon wood, and hardly room for a cat between the walls.
   const old = kit.live(g), SPOTS: P2[] = [[-0.6, -1.12], [0, -1.14], [0.56, -1.1], [-0.3, -0.66], [0.3, -0.65], [-0.62, -0.25], [0.02, -0.18], [0.62, -0.22], [-0.32, 0.2], [0.32, 0.22], [-0.6, 0.64], [0, 0.68], [0.6, 0.66]]
   const houses = SPOTS.map(([x, z], i) => { const q = kit.live(old, x, 0.012, z), black = kit.live(old, x, 0.012, z), fire = kit.live(old, x, 0.2, z); home(kit, q, i % 4 === 1 ? 'ochre' : 'falu', 0, 0, { w: 0.28, d: 0.33, h: 0.2, turn: (dice(i, 2) - 0.5) * 0.4, i, wall: i % 5 === 2 ? '#cbb08a' : undefined, chimney: true })

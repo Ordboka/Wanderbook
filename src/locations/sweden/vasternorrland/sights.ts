@@ -64,7 +64,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
 
   // ---------- the High Coast Bridge: winter, summer and an accordion ----------
   {
-    const s = spot('bridge'), d = deck(), mid = V((d.ax + d.bx) / 2, 0, (d.az + d.bz) / 2), turn = Math.atan2(-(d.bz - d.az), d.bx - d.ax), g = kit.live(root, mid.x, 0, mid.z), W = 0.2, H = 1.12, half = d.long / 2, L = half * 0.93, TOWER = half * 0.63, y = (x: number) => d.y((x / half + 1) / 2); g.rotation.y = turn
+    const s = spot('bridge'), d = deck(), mid = V((d.ax + d.bx) / 2, 0, (d.az + d.bz) / 2), turn = Math.atan2(-(d.bz - d.az), d.bx - d.ax), g = kit.live(root, mid.x, 0, mid.z), W = 0.28, H = 1.12, half = d.long / 2, L = half * 0.93, TOWER = half * 0.63, y = (x: number) => d.y((x / half + 1) / 2); g.rotation.y = turn
     for (const e of [-1, 1]) {
       const t = kit.group(g, e * TOWER, 0, 0); pylon(kit, t, H, W, y(e * TOWER)); kit.box(g, '#b9b5ac', 0.12, y(e * half) - 0.015, W * 1.15, e * (half + 0.0), 0, 0).position.y = 0
       // The cables: down to the ground at the ends, and nearly down to the road in the middle.

@@ -4,6 +4,7 @@ import { TAU, dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { drive } from '@/locations/norway/finnmark/alta/ways'
 import { bus as anyBus } from '@/locations/norway/vehicles'
+import { apart, manners } from '../../manners'
 import { doll, limb } from '../../shared'
 import { PATH, POOL, R, SPAN, at, dry, floor, ground, net, pave, terrain, ways } from './land'
 import place from './location'
@@ -39,7 +40,7 @@ export default defineScene(place, {
       if (kind === 'bus') anyBus(kit, g, { body: '#eef2f8', roof: '#d3dcee' }, { len: 0.48, h: 0.17, w: 0.115 })
       else if (kind === 'truck') { kit.box(g, '#4f6fb0', 0.13, 0.17, 0.115, 0.27, 0.03, 0); kit.box(g, '#e9edf7', 0.42, 0.18, 0.115, -0.03, 0.05, 0); for (const x of [0.26, -0.14]) for (const z of [-0.06, 0.06]) kit.disk(g, '#1d1f2a', 0.035, 0.03, x, 0.035, z - 0.015, 0.035, 10).rotation.x = Math.PI / 2 }
       else { const c = kit.car(g, kind as string); c.scale.set(0.46, 0.46, 0.38); kit.box(g, SNOW, 0.09, 0.012, 0.07, -0.01, 0.117, 0) }
-      kit.halo(g, '#ffe6a8', 0.42, 0.36, 0.07, 0, { always: true, strength: 0.4 }); return { g, l: lanes[lane as number], at: at as number, v: 0.56 }
+      kit.halo(g, '#ffe6a8', 0.42, 0.36, 0.07, 0, { always: true, strength: 0.4 }); return { g, l: lanes[lane as number], at: at as number, v: 0.56, half: kind === 'bus' ? 0.26 : kind === 'truck' ? 0.33 : 0.13 }
     })
     const rails = ways.rail.pts.map((p) => ({ x: p.x, y: p.y + 0.012, z: p.z })).filter((p) => Math.hypot(p.x, p.z) < R - 0.05), run = rails.map((p, i) => ({ ...p, s: 0 })); for (let i = 1; i < run.length; i++) run[i].s = run[i - 1].s + Math.hypot(run[i].x - run[i - 1].x, run[i].z - run[i - 1].z)
     const train = freight(kit, root), long = run.at(-1)!.s
@@ -58,13 +59,18 @@ export default defineScene(place, {
     const smoke = Array.from({ length: 9 }, (_, i) => { const g = kit.live(root); for (let k = 0; k < 4; k++) kit.ball(g, ['#dbe4fb', '#c8d5f6'][k % 2], 0.05 + 0.025 * k, 0.03 * Math.sin(k * 2 + i), k * 0.13, 0); return g })
     sights(world); secrets(world);
     const v = new T.Vector3(), w = new T.Vector3()
+    // Everybody waits for the train, and for whoever is in front.
+    every(manners([
+      { on: train, size: [0.24, 0.1], first: true, place: (t) => { const q = (t * 0.55 + 14) % (long + 14); train.forEach((g, i) => { const s = q - i * 0.5 - (i ? 0.05 : 0); g.visible = s > 0.3 && s < long - 0.3; if (g.visible) drive(g, run, s) }) } },
+      ...fleet.map(({ g, l, at, v: speed, half }) => ({ on: g, size: [half, 0.06] as [number, number], place: (t: number) => { const d = l.at(-1)!.s, s = (at * d + t * speed) % d; drive(g, l, s); g.translateZ(0.018); g.scale.setScalar(Math.max(0.01, Math.min(1, s / 0.5, (d - s) / 0.5))) } })),
+    ]))
     every((t) => {
-      fleet.forEach(({ g, l, at, v: speed }) => { const d = l.at(-1)!.s, s = (at * d + t * speed) % d; drive(g, l, s); g.translateZ(0.018); const k = Math.min(1, s / 0.5, (d - s) / 0.5); g.scale.setScalar(Math.max(0.01, k)) })
-      const q = (t * 0.55 + 14) % (long + 14); train.forEach((g, i) => { const s = q - i * 0.5 - (i ? 0.05 : 0); g.visible = s > 0.3 && s < long - 0.3; if (g.visible) drive(g, run, s) })
-      skaters.forEach((g, i) => { const a = t * (0.42 + 0.05 * (i % 3)) + (i * TAU) / 6 + 0.1 * Math.sin(t * 0.5 + i), r = 0.52 + 0.06 * (i % 3); g.position.set(RING[0] + Math.cos(a) * r * 1.5, 0.01, RING[1] - Math.sin(a) * r); g.rotation.set(0.12, Math.atan2(-Math.sin(a) * 1.5, -Math.cos(a)), 0.13 * Math.sin(t * 3 + i), 'YXZ') })
+      skaters.forEach((g, i) => { const a = t * 0.45 + (i * TAU) / 6 + 0.1 * Math.sin(t * 0.5 + i), r = 0.52 + 0.06 * (i % 3); g.position.set(RING[0] + Math.cos(a) * r * 1.5, 0.01, RING[1] - Math.sin(a) * r); g.rotation.set(0.12, Math.atan2(-Math.sin(a) * 1.5, -Math.cos(a)), 0.13 * Math.sin(t * 3 + i), 'YXZ') })
       const px = RINK[0] + 0.55 * Math.sin(t * 0.9), pz = RINK[1] + 0.2 * Math.sin(t * 1.7 + 1); puck.position.set(px, 0.012, pz)
-      teams.forEach((g, i) => { const x = px + (i < 2 ? (i ? 0.16 : -0.16) : (i % 2 ? 0.34 : -0.34) + 0.08 * Math.sin(t + i)), z = pz + (i < 2 ? 0.03 : (i % 2 ? 1 : -1) * 0.14); g.position.set(Math.min(RINK[0] + 0.72, Math.max(RINK[0] - 0.72, x)), 0.012, Math.min(RINK[1] + 0.33, Math.max(RINK[1] - 0.33, z))); g.rotation.set(0.15, Math.atan2(px - g.position.x, pz - g.position.z), 0.06 * Math.sin(t * 5 + i), 'YXZ') })
-      const u = t * 0.035, k = 0.5 - 0.5 * Math.cos(u * TAU), back = Math.sin(u * TAU) < 0; path.getPointAt(0.02 + 0.96 * k, v); path.getTangentAt(0.02 + 0.96 * k, w); if (back) w.negate(); const go = Math.abs(Math.sin(u * TAU)); stroller.position.set(v.x, floor(v.x, v.z) + 0.02 + 0.012 * Math.abs(Math.sin(t * 7)) * go, v.z); stroller.rotation.y = Math.atan2(w.x, w.z); const ahead = 0.2 * (back ? -1 : 1) / path.getLength(), n = Math.min(1, Math.max(0, 0.02 + 0.96 * k + ahead)); path.getPointAt(n, v); dog.position.set(v.x, floor(v.x, v.z) + 0.02 + 0.01 * Math.abs(Math.sin(t * 10)) * go, v.z); dog.rotation.y = Math.atan2(-w.z, w.x)
+      // Nobody skates through anybody, or into the net.
+      const at = apart(teams.map((_, i): P2 => [px + (i < 2 ? (i ? 0.16 : -0.16) : (i % 2 ? 0.34 : -0.34) + 0.08 * Math.sin(t + i)), pz + (i < 2 ? 0.03 : (i % 2 ? 1 : -1) * 0.14)]), 0.17, RINK, [0.6, 0.31])
+      teams.forEach((g, i) => { g.position.set(at[i][0], 0.012, at[i][1]); g.rotation.set(0.15, Math.atan2(px - g.position.x, pz - g.position.z), 0.06 * Math.sin(t * 5 + i), 'YXZ') })
+      const u = t * 0.035, k = 0.5 - 0.5 * Math.cos(u * TAU), back = Math.sin(u * TAU) < 0; path.getPointAt(0.02 + 0.96 * k, v); path.getTangentAt(0.02 + 0.96 * k, w); if (back) w.negate(); const go = Math.abs(Math.sin(u * TAU)); stroller.position.set(v.x, floor(v.x, v.z) + 0.02 + 0.012 * Math.abs(Math.sin(t * 7)) * go, v.z); stroller.rotation.y = Math.atan2(w.x, w.z); const ahead = 0.2 * Math.max(-1, Math.min(1, 5 * Math.sin(u * TAU))) / path.getLength(), n = Math.min(1, Math.max(0, 0.02 + 0.96 * k + ahead)); path.getPointAt(n, v); const beside = back ? -0.1 : 0.1; v.x += w.z * beside; v.z -= w.x * beside; dog.position.set(v.x, floor(v.x, v.z) + 0.02 + 0.01 * Math.abs(Math.sin(t * 10)) * go, v.z); dog.rotation.y = Math.atan2(-w.z, w.x)
       smoke.forEach((g, i) => { g.position.copy(pipes[Math.floor(((i + 0.5) / smoke.length) * pipes.length)]).y += 0.05; g.scale.set(1, 1 + 0.08 * Math.sin(t * 0.7 + i), 1); g.rotation.y = t * 0.1 })
     })
   },
