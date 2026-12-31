@@ -206,6 +206,14 @@ export function coastalShip(kit: Kit, g: P) {
   kit.halo(o, '#ffcf80', 1.9, -0.1, 0.4, 0, { strength: 0.5 })
   return g
 }
+/** A small station beside the rails, for whoever wants to go on with journey `id` while the train is somewhere else. The platform is at +z, a third of a unit from the middle of the track, and `turn` takes it there. The name always faces south. */
+export function station(kit: Kit, root: P, id: string, name: string, [x, y, z]: [number, number, number], turn: number, size = 1) {
+  const g = carries(kit.group(root, x, y, z), id); g.rotation.y = turn; g.scale.setScalar(size)
+  kit.box(g, '#a39d90', 0.62, 0.22, 0.34, 0, -0.2, 0.01); kit.box(g, '#c9c2b6', 0.8, 0.05, 0.13, 0, 0, 0.14)
+  kit.house(g, '#e6c36a', 0, -0.04, { w: 0.22, d: 0.5, h: 0.24, y: 0.02, turn: Math.PI / 2, roof: '#6a5550', door: false, chimney: false })
+  const board = kit.group(g, 0, 0.5, 0); board.rotation.y = -turn; kit.rod(board, '#5d626b', [0, -0.16, 0], [0, 0.1, 0], 0.014); kit.sign(board, name, 0.13, 0, 0.1, 0.02, { bg: '#1f3c66', ink: '#ffffff', font: '700 84px Helvetica, Arial, sans-serif' })
+  return g
+}
 /** A carriage of the trains that can be boarded, small enough for the map of the country: a silver or red engine, and what it pulls. */
 const small = (name: 'bergen' | 'nordland') => (kit: Kit, g: P, i: number) => { const size = { len: 0.28, h: 0.13, w: 0.12, y: 0.03 }; i ? railcar(kit, g, name, size) : engine(kit, g, name, size) }
 export const bergenTrain = small('bergen'), nordlandTrain = small('nordland')

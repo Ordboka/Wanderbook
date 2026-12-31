@@ -3,8 +3,7 @@ import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, parties } from '@/core/progress'
-import { around, asked, link, lookup, moved, overview, passage, passages, places, read, type Passage, type Place } from '@/core/registry'
-import { ticket } from '@/core/voyage'
+import { around, asked, link, lookup, moved, overview, passages, places, read, type Passage, type Place } from '@/core/registry'
 import type { Object3D } from 'three'
 import { sound } from '@/engine/sound'
 import { Journey } from '@/engine/journey'
@@ -36,7 +35,13 @@ const veil = document.querySelector<HTMLElement>('#veil')!
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /** The journeys with this ship or train, from where it is on the map we are looking at. */
-const from = (what: Object3D) => passages(here!, what.userData.voyage, (stops) => stage.world!.closest(stops, what))
+/** Where we last got off, and what. On the map of a county the train may be far from there by now, but that is still where we go on from, and in the same direction first. */
+let left: { path: string; id: string; port: string; home: boolean } | null = null
+const from = (what: Object3D) => {
+  const id: string = what.userData.voyage, mine = left?.path === here!.path && left.id === id ? left : null
+  const ways = passages(here!, id, (stops) => (mine ? stops.findIndex((s) => s.port === mine.port) : stage.world!.closest(stops, what)))
+  return mine?.home ? ways.reverse() : ways
+}
 
 let hud: Hud | undefined, logbook: Logbook | undefined
 const stage = new Stage(document.querySelector('canvas')!, document.querySelector('#labels')!, {
@@ -81,10 +86,8 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   skip: () => stage.endParty(),
   aside: (pixels) => stage.aside(pixels),
   board: (p) => void board(p),
-  ashore() { const { voyage, stop } = stage.world!.journey!; go(`${here!.path}/${voyage.stops[stop].place}`) },
-  cruise() { ticket.drop(); hud!.landed(); stage.disembark() },
-  waits() { const t = ticket.get(); return t && passage(t) },
-  tear: () => ticket.drop(),
+  ashore() { const { voyage, stop } = stage.world!.journey!, { place, port } = voyage.stops[stop], path = `${here!.path}/${place}`; left = { path, id: voyage.id, port, home: !!voyage.homeward }; go(path) },
+  cruise() { hud!.landed(); stage.disembark() },
   near: (id) => stage.near(id),
 })
 progress.onChange(() => { hud!.refresh(); stage.scores() })
@@ -143,9 +146,6 @@ async function travel() {
   const mine = ++trip
   if (place !== invited) invited = null
   if (place !== boarding?.at) boarding = null
-  // Whoever goes ashore, or anywhere else, finds the ship where they left her.
-  const on = stage.world?.journey
-  if (place !== here && on) ticket.keep({ path: here!.path, id: on.voyage.id, home: !!on.voyage.homeward, stop: on.stop })
   if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
   const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), read(place)])
   if (here) await stage.enter(place.path)

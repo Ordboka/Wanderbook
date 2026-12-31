@@ -90,6 +90,7 @@ export default defineScene(place, {
     })
     const ENTER = (mouths[0] - 4) * (track.len / (track.points.length - 1)), LEAVE = (mouths[1] + 4) * (track.len / (track.points.length - 1))
     const train = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.58, h: 0.24, w: 0.2, y: 0.05 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) })
+    vehicles.station(kit, root, 'nordland', 'MOSJØEN', [6.13, 0.16, -3.46], 0.04, 1.15)
 
     // ---------- villages, forest and several thousand islands ----------
     const taken: [x: number, z: number, r: number][] = [...Object.entries(SPOT).map(([id, [x, z]]): [number, number, number] => [x, z, { torghatten: 2.6, vega: 2.9, traena: 2.8, mosjoen: 2.75, mo: 3.3, circle: 2.7, bronnoysund: 2.1, sandnessjoen: 0, dass: 2.3 }[id] ?? 2]), ...ROW.map(([x, z]): [number, number, number] => [x, z, 1.15]), ...LAKES.flatMap(({ line, wide }) => line.map(([x, z]): [number, number, number] => [x, z, wide + 0.4])), [-11.1, -3.9, 1]]

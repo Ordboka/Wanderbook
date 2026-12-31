@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -108,7 +109,7 @@ export default defineScene(place, {
       return s < LONG ? ropeAt(s / LONG, 1, out) : s < LONG + HALF ? turn(TOP, (s - LONG) / WHEEL, 1) : s < 2 * LONG + HALF ? ropeAt(1 - (s - LONG - HALF) / LONG, -1, out) : turn(LOW, (s - 2 * LONG - HALF) / WHEEL, -1)
     }
     { // the station: the platform, a hall, and the gondola on its roof
-      const y = height(-1.15, 1.85), g = kit.group(base, -1.15, y, 1.9), glass = (p: T.Object3D, w: number, d: number, x: number, z: number) => { kit.box(p, kit.windowOff, w, 0.13, d, x, 0, z); kit.box(p, '#e8e2d2', w + 0.01, 0.02, d + 0.01, x, 0.13, z) }
+      const y = height(-1.15, 1.85), g = carries(kit.group(base, -1.15, y, 1.9), 'bergen'), glass = (p: T.Object3D, w: number, d: number, x: number, z: number) => { kit.box(p, kit.windowOff, w, 0.13, d, x, 0, z); kit.box(p, '#e8e2d2', w + 0.01, 0.02, d + 0.01, x, 0.13, z) }
       kit.box(g, '#d5d1c6', 1.7, 0.1, 0.17, 0.1, -0.01, -0.27); kit.box(g, '#e8e2d2', 0.9, 0.38, 0.28, 0, 0, 0); kit.box(g, '#3f5261', 0.92, 0.16, 0.3, 0, 0.12, 0); kit.box(g, '#8d6a48', 1.0, 0.05, 0.4, 0, 0.36, 0)
       for (let i = 0; i < 6; i++) kit.box(g, '#b5b1a6', 0.075, 0.068 * (i + 1), 0.15, 0.87 - i * 0.07, 0, -0.05)
       const hall = kit.group(base, LOW.x, y + 0.4, LOW.z); hall.rotation.y = TILT; kit.box(hall, '#8d6a48', 0.92, 0.04, 0.72, 0, 0, 0.06); const deck = kit.group(hall, 0, 0.04, 0); glass(deck, 0.02, 0.64, -0.44, 0.06); glass(deck, 0.86, 0.02, 0, 0.4)

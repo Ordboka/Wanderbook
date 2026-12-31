@@ -1,4 +1,6 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
+import * as vehicles from '@/locations/norway/vehicles'
 import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -74,8 +76,9 @@ export default defineScene(place, {
     const fast = express(kit, root, 3), ride = (g: T.Object3D, d: number, back = false) => drive(g, bergen, d, back)
 
     // ---------- the Bergen Line ----------
+    vehicles.station(kit, root, 'bergen', 'GEILO', [-13.37, 1.32, -3.22], 1.19)
     // Between Geilo and Haugastøl there is a drift on the rails.
-    const snowy = kit.live(root), drift = kit.live(root), cutter = plough(kit, snowy), late = express(kit, snowy, 3), mark = kit.live(root); ride(drift, snowAt); ride(mark, snowAt)
+    const snowy = kit.live(root), drift = carries(kit.live(root), 'bergen'), cutter = plough(kit, snowy), late = express(kit, snowy, 3), mark = kit.live(root); ride(drift, snowAt); ride(mark, snowAt)
     const heaps = Array.from({ length: 9 }, (_, i) => { const h = kit.live(drift, -0.72 + i * 0.18, 0, 0); kit.ball(h, '#f7fafc', 0.17, 0, 0.02, 0.03 * Math.sin(i * 3), 0.16 + 0.07 * dice(i, 3), 0.24); return h })
     for (let i = 0; i < 40; i++) { const v = drift.localToWorld(V((dice(i, 8) - 0.5) * 2.6, 0, (i % 2 ? 1 : -1) * (0.3 + 0.6 * dice(i, 9)))), r = 0.1 + 0.08 * dice(i, 4), hs = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].map(([a, b]) => height(v.x + a, v.z + b)), low = Math.min(...hs), high = Math.max(...hs); if (high - low < 0.09 && !land.wet(v.x, v.z, 0.15)) kit.ball(root, '#f7fafc', r, v.x, low, v.z, high - low + 0.035, r * 0.9) }
     act('train', drift, {

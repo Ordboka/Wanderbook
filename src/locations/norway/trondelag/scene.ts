@@ -400,6 +400,7 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     const nordland = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.45, h: 0.16, w: 0.17 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) }), rail = ways.nord
+    vehicles.station(kit, root, 'nordland', 'STEINKJER', [6.07, 0.28, 0.31], -2.25)
     const lane = new T.CatmullRomCurve3(LANE.map(([x, z]) => V(x, 0, z)), true)
     const liner = carries(kit.live(root), 'coast'); kit.area(liner, '#22242e', [[-0.6, -0.14], [0.36, -0.14], [0.68, 0], [0.36, 0.14], [-0.6, 0.14]], { h: 0.14, soft: false, y: -0.02 }); kit.box(liner, '#c8372d', 1, 0.035, 0.27, -0.08, 0.11, 0); kit.box(liner, '#ffffff', 0.84, 0.14, 0.24, -0.1, 0.14, 0); kit.box(liner, kit.window, 0.74, 0.04, 0.25, -0.1, 0.19, 0); kit.box(liner, '#ffffff', 0.52, 0.1, 0.2, -0.02, 0.28, 0); kit.disk(liner, '#c8372d', 0.06, 0.16, -0.16, 0.38, 0)
     // The widest open water in the inner fjord, for a rowing boat to go round in.

@@ -2,7 +2,7 @@
 // norway/stavanger/location.ts is enough for Stavanger to exist inside Norway.
 import type { Design, LocationInfo, SceneDef } from './types'
 import type { Finale } from '@/engine/party'
-import { homeward, type Ticket, type Voyage } from './voyage'
+import { homeward, type Voyage } from './voyage'
 import type { NextDoor } from '@/engine/beyond'
 import type { Landmark } from '@/engine/world'
 import { touch, type BorderData, type LineData } from '@/engine/border'
@@ -145,10 +145,6 @@ export function family(place: Place): Place[] {
 
 /** A journey from one of its stops. `voyage` is already the way we go, there or home. */
 export interface Passage { at: Place; voyage: Voyage; stop: number }
-export function passage({ path, id, home, stop }: Ticket): Passage | undefined {
-  const at = places.get(path), found = at?.voyages.find((v) => v.id === id)
-  return at && found?.stops[stop] ? { at, voyage: home ? homeward(found) : found, stop } : undefined
-}
 /** Everywhere we can go with journey `id` from the stop nearest to `here`: there, home, or both. `closest` is what the map itself says. */
 export function passages(here: Place, id: string, closest?: (stops: Voyage['stops']) => number | undefined): Passage[] {
   const at = trail(here).reverse().find((p) => p.voyages.some((v) => v.id === id)), out = at?.voyages.find((v) => v.id === id)

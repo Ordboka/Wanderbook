@@ -292,6 +292,7 @@ export default defineScene(place, {
     // The train runs from Trøndelag over Saltfjellet, and stops a few metres before the sea.
     // It has a red engine at both ends, so that it can go back without turning round.
     const train = [0, 1, 2, 3].map((i) => { const g = kit.live(root), size = { len: 0.39, h: 0.13, w: 0.13, y: 0.03 }; return i % 3 ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) }), GAP = 0.41, FIRST = rail.mouth.d - 0.5, LAST = rail.long - 0.27, SPEED = 0.42, TRIP = (LAST - FIRST) / SPEED + 2.5
+    vehicles.station(kit, root, 'nordland', 'MO I RANA', [6.37, 0.31, -4.11], 2.55, 0.85)
     const ride = (t: number) => { const u = t % (2 * TRIP + 14), left = Math.max(0, u < TRIP + 7 ? TRIP - u : u - TRIP - 7), s = LAST - (left < 5 ? (SPEED * left * left) / 10 : SPEED * (left - 2.5)); train.forEach((g, i) => rail.ride(g, s - i * GAP)) }
     // The coastal express keeps to open water, outside the ferry and the islands, and calls at Svolvær. There it turns round on the spot, as it does.
     const route = new T.CatmullRomCurve3(([[23.3, 5.4], [19, 4.2], [14.5, 3.8], [10.5, 3.5], [6.5, 3.35], [3, 3.24], [0.6, 2.9], [-1.6, 1.8], [-3.4, 0.75], [-5.2, 0.15], [-7.6, 0.05], [-10.2, 0], [-12.2, -0.2], [-13.5, -0.4]] as P2[]).map(([x, z]) => V(x, 0, z)), false, 'centripetal'), SAIL = 100, TURN = 9

@@ -51,7 +51,7 @@ export function standing(progress: Progress, place: Place) {
 /** "3/6" with the colour of its kind: blue for sights, gold for secrets. */
 export const badge = (kind: Kind, t: Tally) => h(`span.badge.${kind}`, { title: `${t.found} of ${t.total} ${kind}`, 'aria-label': `${t.found} of ${t.total} ${kind}` }, String(t.found), h('i', {}, `/${t.total}`))
 
-interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; skip(): void; aside(pixels: number): void; board(p: Passage): void; ashore(): void; cruise(): void; waits(): Passage | undefined; tear(): void; near(id: string): 'day' | 'night' | undefined }
+interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; skip(): void; aside(pixels: number): void; board(p: Passage): void; ashore(): void; cruise(): void; near(id: string): 'day' | 'night' | undefined }
 
 export class Hud {
   private place?: Place
@@ -119,7 +119,6 @@ export class Hud {
         place.info.border ? h('h1.border', { title: place.info.name, 'data-read': place.info.name, 'aria-label': ownName(place.info).text }, h('span', { lang: ownName(place.info).lang }, place.info.border)) : h(place.info.name.length > 12 ? 'h1.long' : 'h1', { style: `--letters: ${Math.max(...ownName(place.info).text.split(' ').map((w) => w.length))}` }, place.arms && h('img.arms', { src: place.arms, alt: '' }), called(place)),
         h('p', {}, place.info.tagline)),
       !overview(place) && h('div.plate.score'),
-      this.gangway(),
       // Folded on small screens, where the list would cover the map.
       place.children.length > 0 && h('details.plate.inside', { open: !matchMedia('(max-width: 900px)').matches, ontoggle: () => this.makeRoom() }, h('summary'), h('ul')),
     ].filter((x) => !!x))
@@ -247,20 +246,12 @@ export class Hud {
     this.close()
     this.cards.replaceChildren(h('section.boarding.offer', {}, h('header', {}, h('span', {}, voyage.name)), h('b', {}, `Start the journey from ${voyage.stops[stop].port}?`), this.gates(ways), h('button.dismiss', { 'aria-label': 'Close', onclick: () => this.close() }, '×')))
   }
-  /** Ashore somewhere, with a ticket in the pocket: the way back on board. */
-  private gangway() {
-    const p = this.act.waits()
-    if (!p) return
-    const el = h('div.plate.gangway', {}, h('button.go', { onclick: () => this.act.board(p) }, 'Back on board'), h('small', {}, `The ${p.voyage.kind} is waiting in ${p.voyage.stops[p.stop].port}`), h('button.tear', { 'aria-label': 'Throw the ticket away', title: 'Throw the ticket away', onclick: () => { this.act.tear(); el.remove() } }, '×'))
-    return el
-  }
   /** The ticket: where she is, what time it is there, and what to do in port. */
   aboard(place: Place, journey: Journey) {
     const { voyage, train } = journey, last = voyage.stops.length - 1, first = day(leaves(voyage.stops[0])) - 1, long = day(arrives(voyage.stops[last])) - 1 > first, time = h('time'), ship = h(`i.vessel.${voyage.kind}`), dots = voyage.stops.map((s) => h('i', { title: s.port }))
     const text = h('div.berth', { 'aria-live': 'polite' }), sail = (name: string) => h('button.go', { onclick: () => { journey.sail(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return journey.skip(); train ? sound.tune('45:.5 45:.8 45:.5 45:.8 45:.5 45:.8 45:.5 45', { bpm: 300, voice: 'wood', vol: 0.12 }) : [46, 53].forEach((n) => sound.note(n, { dur: 1.2, voice: 'brass', vol: 0.13 })); draw() } }, name)
     this.close()
     this.whispers.replaceChildren()
-    this.card.querySelector('.gangway')?.remove()
     const draw = () => {
       const { here, next, sailing } = journey
       if (sailing) return text.replaceChildren(h('b', {}, `Next stop: ${next.port}`), h('div.choices', {}, h('p', {}, `Arrives at ${clock(arrives(next))}`), h('button.more', { onclick: () => journey.skip() }, 'Skip ahead')))

@@ -174,7 +174,7 @@ export default defineScene(place, {
     kit.area(fort, '#a7a398', Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * TAU, r = i % 2 ? 0.82 : 1.25; return [Math.cos(a) * r, Math.sin(a) * r] as [number, number] }), { h: 0.3, soft: false }); kit.disk(fort, '#86b267', 0.75, 0.32)
     kit.box(fort, '#f4f0e6', 0.8, 0.85, 0.7, 0, 0.3, 0); for (const y of [0.55, 0.85]) for (const k of [-0.24, 0, 0.24]) { kit.box(fort, kit.window, 0.09, 0.12, 0.72, k, y, 0); kit.box(fort, kit.window, 0.82, 0.12, 0.09, 0, y, k) } const hat = kit.cone(fort, '#4d5560', 0.62, 0.34, 0, 1.15, 0, 4); hat.rotation.y = Math.PI / 4; kit.flag(fort, 0.75, 0.3, 0.45, { h: 1.1 })
     // Brattøra: the railway station, and Rockheim with its box of light on top.
-    for (const [x, w, h] of [[-1.05, 0.95, 0.5], [0, 0.75, 0.8], [1.05, 0.95, 0.5]]) kit.block(root, '#e2c79b', w, h, 0.5, 0.15 + x, -9.98 - 0.03 * x, { y: G, turn: 0.03, roof: '#8a5648' })
+    const central = carries(kit.group(root, 0.15, 0, -9.98), 'nordland'); for (const [x, w, h] of [[-1.05, 0.95, 0.5], [0, 0.75, 0.8], [1.05, 0.95, 0.5]]) kit.block(central, '#e2c79b', w, h, 0.5, x, -0.03 * x, { y: G, turn: 0.03, roof: '#8a5648' })
     kit.box(root, '#b9b2a6', 3.4, 0.06, 0.16, 0.2, G, -10.36); kit.box(root, '#b9b2a6', 3, 0.06, 0.16, 0.2, G, -10.85)
     kit.box(root, '#8b98a8', 2.6, 0.03, 0.3, 0.2, G + 0.42, -10.88); for (const x of [-0.9, 0.2, 1.3]) kit.rod(root, '#5d626b', [x, G, -10.88], [x, G + 0.42, -10.88], 0.02)
     // The coastal ship is in, at the pier behind the station.

@@ -268,7 +268,7 @@ export default defineScene(place, {
     const CAR = 0.7 / track.getLength() // from one carriage to the next
     const train = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.64, h: 0.26, w: 0.24 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) })
 
-    kit.house(root, '#e3b9a0', -2.72, -14.38, { w: 0.5, d: 1, h: 0.42, y: G, turn: 1.3, roof: '#565b63', chimney: false }) // the station, the end of the line
+    kit.house(carries(kit.group(root, -2.72, 0, -14.38), 'nordland'), '#e3b9a0', 0, 0, { w: 0.5, d: 1, h: 0.42, y: G, turn: 1.3, roof: '#565b63', chimney: false }) // the station, the end of the line
 
     // ---------- the football ground ----------
     const park = yard(-3.52, 0.14, ...at(67.2767, 14.3844), FACE, 1.15)

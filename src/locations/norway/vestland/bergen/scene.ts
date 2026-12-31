@@ -177,7 +177,7 @@ export default defineScene(place, {
     folk.forEach(([x, z], i) => kit.person(root, x, G + 0.04, z, { coat: ['#ffc928', '#2f8fd0', '#e0442f', '#5b9a63', '#8a5a9e', '#f3ead6'][i % 6], size: 0.8, turn: dice(i, 41) * TAU }).g.traverse((o) => { o.userData.live = false }))
     for (const [x, z, t, c] of [[7.05, 5, 0.7, '#4f8a6a'], [7.35, 5.3, 0.7, '#f3f0e6'], [7.65, 5.6, 0.7, '#2f6fb0'], [8.75, 6.35, 1.2, '#d8402f'], [8.35, 5.45, 1.2, '#e9b23b']] as const) { const g = kit.car(root, c, x, G + 0.03, z); g.userData.live = false; g.rotation.y = t; g.scale.setScalar(0.74) }
     { // The railway station, and the line to Oslo, which goes straight into Ulriken
-      const g = kit.group(root, rails[0], G, rails[1]), grey = '#a59f94', arch = (r: number, d: number, c: Parameters<typeof kit.box>[1], x: number) => (kit.cut(g, c, Array.from({ length: 13 }, (_, i): [number, number] => [Math.cos((i / 12) * Math.PI) * r, 0.42 + Math.sin((i / 12) * Math.PI) * r * 0.75]), d, x, 0, 0).rotation.y = Math.PI / 2)
+      const g = carries(kit.group(root, rails[0], G, rails[1]), 'bergen'), grey = '#a59f94', arch = (r: number, d: number, c: Parameters<typeof kit.box>[1], x: number) => (kit.cut(g, c, Array.from({ length: 13 }, (_, i): [number, number] => [Math.cos((i / 12) * Math.PI) * r, 0.42 + Math.sin((i / 12) * Math.PI) * r * 0.75]), d, x, 0, 0).rotation.y = Math.PI / 2)
       g.rotation.y = -Math.atan2(1.95, 2.1)
       for (const s of [-1, 1]) kit.box(g, grey, 1.3, 0.44, 0.1, 0, 0, s * 0.42)
       arch(0.46, 1.28, kit.window, 0); for (const x of [-0.3, 0.1, 0.5]) arch(0.475, 0.05, '#6f7a80', x)

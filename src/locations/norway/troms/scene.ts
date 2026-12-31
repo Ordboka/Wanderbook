@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
@@ -357,7 +358,7 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     // The ferry over the Lyngenfjord, the coastal steamer, boats that fish, an eagle, and the reindeer on their way to the winter pastures.
-    const [fx, fz, gx, gz] = FERRY, ferry = vehicles.carFerry(kit, kit.live(root), 'torghatten', 0.42), liner = kit.boat(root, 0, 0, { len: 1.25, color: '#22283a' })
+    const [fx, fz, gx, gz] = FERRY, ferry = vehicles.carFerry(kit, kit.live(root), 'torghatten', 0.42), liner = carries(kit.boat(root, 0, 0, { len: 1.25, color: '#22283a' }), 'coast')
     for (const s of [0, 1]) { const q = kit.live(root, s ? gx - 0.4 : fx + 0.4, 0, s ? gz + 0.275 : fz - 0.275); q.rotation.y = Math.atan2(-(gz - fz), gx - fx); kit.box(q, '#8f8a83', 0.36, 0.2, 0.2, 0, -0.14, 0) }
     kit.box(liner, '#c8372d', 0.95, 0.05, 0.36, -0.08, 0.14, 0); kit.box(liner, '#ffffff', 0.7, 0.18, 0.28, -0.12, 0.2, 0); kit.box(liner, kit.window, 0.71, 0.05, 0.285, -0.12, 0.28, 0); kit.disk(liner, '#c8372d', 0.07, 0.17, -0.18, 0.38, 0, 0.06, 10)
     const fairway = new T.CatmullRomCurve3([[17.6, 12.2], [14, 12.9], [9.5, 12.9], [4.5, 13.5], [0.5, 14.5], [-2.2, 15.6], [-2.9, 16.5], [-2, 17.2], [2.5, 17], [8, 16.4], [13, 14.9], [16.8, 13.6], [18.1, 12.9]].map(([x, z]) => V(x, 0, z)), true), smack = rowboat(kit, root, '#c8372d', 0.6), smack2 = kit.boat(root, 0, 0, { len: 0.6, color: '#e9b23b' })

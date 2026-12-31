@@ -686,5 +686,3 @@ body.watching .still, body.partying .still { visibility: hidden; }
 .platform { margin-top: 14px; padding-top: 11px; border-top: 1.5px dashed #0003; & .choices { margin-top: 7px; } }
 body.aboard :is(.card, .moves, .tag, .pin, .way, .tip, .tools > :first-child) { opacity: 0; visibility: hidden; pointer-events: none; }
 .port { padding: 4px 8px 5px; font: 600 14.5px/1 var(--sign); color: #fff; background: var(--road); border: 1.5px solid #fff; border-radius: 4px; box-shadow: 0 2px 7px #1b2a4460; white-space: nowrap; margin-top: -10px; }
-.gangway { display: grid; gap: 5px; justify-items: start; color: #3a2714; background: #f2c879; border-color: #f2c879; & .go { padding: 8px 16px; background: #8f2a1f; } & small { font-size: 14px; }
-  & .tear { position: absolute; right: 4px; top: 2px; width: 28px; height: 28px; padding: 0; font-size: 20px; line-height: 1; } }

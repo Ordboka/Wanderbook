@@ -54,15 +54,3 @@ export function clock(at: number) {
   return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 }
 export const day = (at: number) => Math.floor(Math.round(at * 60) / 1440) + 1
-
-/** Where the ship waits while the visitor is ashore. It lasts as long as the tab, like a ticket in a pocket. */
-const TICKET = 'wb_ticket'
-/** The country, the journey, whether it is on the way home, and the number of the stop. */
-export interface Ticket { path: string; id: string; home: boolean; stop: number }
-export const ticket = {
-  get(): Ticket | undefined {
-    try { const [path, id, way, stop] = (sessionStorage.getItem(TICKET) ?? '').split('#'); return path && id && +stop >= 0 ? { path, id, home: way === 'home', stop: +stop } : undefined } catch { return undefined }
-  },
-  keep({ path, id, home, stop }: Ticket) { try { sessionStorage.setItem(TICKET, [path, id, home ? 'home' : 'out', stop].join('#')) } catch { /* then the ship does not wait */ } },
-  drop() { try { sessionStorage.removeItem(TICKET) } catch { /* nothing to drop */ } },
-}

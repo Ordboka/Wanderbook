@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { rowboat, show } from '../../more-romsdal/parts'
 import { farm, local, spectator } from '../parts'
 import place from './location'
@@ -38,7 +39,7 @@ export default defineScene(place, {
     const church = kit.group(root, -2.95, G, -3.82); kit.box(church, '#cfc8ba', 0.62, 0.5, 0.95); for (const s of [-1, 1]) { kit.cut(church, '#cfc8ba', [[-0.31, 0], [0.31, 0], [0, 0.42]], 0.05, 0, 0.5, s * 0.45); const r = kit.box(church, '#5d6b68', 0.56, 0.05, 1.04, s * 0.165, 0.69, 0); r.rotation.z = -s * 0.935 } kit.box(church, kit.glow('#ffd98a'), 0.09, 0.5, 0.03, 0, 0.15, 0.48); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) kit.box(church, kit.glow('#ffd98a'), 0.02, 0.28, 0.06, s * 0.31, 0.12, -0.32 + i * 0.21)
     kit.box(church, '#d8d1c3', 0.2, 1.25, 0.2, 0.55, 0, 0.42); kit.box(church, '#3a3f46', 0.21, 0.16, 0.12, 0.55, 0.98, 0.42); kit.cone(church, '#5d6b68', 0.16, 0.3, 0.55, 1.25, 0.42, 4).rotation.y = Math.PI / 4; kit.rod(church, '#e2b04a', [0.55, 1.5, 0.42], [0.55, 1.68, 0.42], 0.01); kit.rod(church, '#e2b04a', [0.5, 1.62, 0.42], [0.6, 1.62, 0.42], 0.01)
     kit.flag(root, -3.42, G, -0.34, { h: 0.9 }); for (const [x, z] of [[-4.6, -0.33], [-2.4, -0.4], [0.4, -0.75]]) kit.lamp(root, x, z, G, 0.5)
-    for (const [x, z] of [[-3.75, -0.32], [-2.75, -0.35], [-6.9, -3.2], [-1.35, -3.3], [0.55, -1.7], [2.1, -1.2], [2.7, -1.5], [3.2, -2.4], [3.3, 2.3], [6.9, 0.7], [7.6, 0.2], [8.3, 0.1], [0.1, 2.75], [-0.6, 3.1], [-1.4, 6.6], [-1.1, 7.6], [-1.6, 8.2], [0.2, 6.6], [1.2, 4.3], [-7.2, -3.9], [-5.75, -4.95]]) kit.tree(root, x, z, 0.5, G)
+    for (const [x, z] of [[-3.75, -0.32], [-2.75, -0.35], [-6.9, -3.2], [-1.35, -3.3], [0.55, -1.7], [2.1, -1.2], [2.7, -1.5], [3.2, -2.4], [3.3, 2.3], [6.9, 0.7], [7.6, 0.2], [8.0, -0.25], [0.1, 2.75], [-0.6, 3.1], [-1.4, 6.6], [-1.1, 7.6], [-1.6, 8.2], [0.2, 6.6], [1.2, 4.3], [-7.2, -3.9], [-5.75, -4.95]]) kit.tree(root, x, z, 0.5, G)
     // The quay, and boats that are staying in today.
     kit.box(root, '#a58a68', 2.5, 0.08, 0.3, -4.3, 0.05, -0.05); for (let i = 0; i < 7; i++) kit.disk(root, '#6b4a35', 0.03, 0.22, -5.45 + i * 0.38, -0.05, 0.1); kit.boat(root, -4.9, 0.36, { color: '#ffffff', len: 0.75 }); kit.boat(root, -3.6, 0.38, { color: '#c8553d', len: 0.6, turn: Math.PI })
 
@@ -49,6 +50,10 @@ export default defineScene(place, {
     wood(-4.5, -6.5, 1.85, 34, (a, b) => Math.max(klomp(a, b), h3(a, b)), 3); kit.forest(root, 4.7, 6.5, 2.4, 64, { height: (a, b) => Math.max(G, h1(a, b)), size: 0.6, seed: 6, skip: (a, b) => Math.hypot(a, b) > RIM - 0.35 || b < 5.1 }); wood(7.6, 4, 1.35, 22, h2, 8); wood(-1.6, -7.3, 1.7, 26, (a, b) => Math.max(klomp(a, b), h3(a, b)), 11); wood(1.9, 7.8, 0.9, 8, () => G, 14)
     for (const [x, z, c, t] of [[3.75, 4.17, '#e3c264', 0.1], [6.2, 1.9, '#d8b354', -0.55], [5.0, 2.5, '#a9cf74', -0.4]] as const) { const f = kit.group(root, x, G, z); f.rotation.y = -t; kit.box(f, c, 0.95, 0.03, 0.55); for (let i = 0; i < 6; i++) kit.box(f, '#c9a548', 0.95, 0.04, 0.015, 0, 0, -0.22 + i * 0.09) }
     farm(kit, root, -0.9, 8.5, G, 0.3); farm(kit, root, 8.1, 0.95, G, -0.4, '#f0d489', false)
+    // Grong, where the Nordland Line stops, is further up the river. A corner of it has to do: the station, and the train that waits there.
+    { const X = 8.8; vehicles.station(kit, root, 'nordland', 'GRONG', [X + 0.32, G, 0.05], -Math.PI / 2); kit.box(root, '#8f8578', 0.22, 0.03, 3.05, X, G, 0.92); for (let i = 0; i < 22; i++) kit.box(root, '#5d4a3c', 0.19, 0.012, 0.045, X, G + 0.03, -0.54 + i * 0.139); for (const s of [-1, 1]) kit.box(root, '#c9ccd2', 0.014, 0.018, 3.05, X + s * 0.055, G + 0.04, 0.92)
+      for (const z of [-0.58, 2.42]) { kit.box(root, '#c8372d', 0.2, 0.05, 0.03, X, G + 0.09, z); for (const s of [-1, 1]) kit.rod(root, '#5d626b', [X + s * 0.06, G, z], [X + s * 0.06, G + 0.1, z], 0.01) }
+      for (const i of [0, 1]) { const g = kit.live(root, X, G + 0.02, -0.2 + i * 0.62); (i ? vehicles.railcar : vehicles.engine)(kit, g, 'nordland', { len: 0.58, h: 0.18, w: 0.15, y: 0.03 }); g.rotation.y = Math.PI / 2 } }
     // An elk, as everywhere.
     const elk = kit.live(root, 6.35, G, 1.15), fur = '#5b4334'; kit.ball(elk, fur, 0.2, 0, 0.36, 0, 0.12, 0.09); for (const [x, z] of [[-0.12, -0.05], [-0.12, 0.05], [0.12, -0.05], [0.12, 0.05]]) kit.rod(elk, '#a8998a', [x, 0, z], [x, 0.3, z], 0.018); const nod = kit.live(elk, 0.17, 0.42, 0); kit.rod(nod, fur, [0, 0, 0], [0.1, 0.07, 0], 0.05); kit.ball(nod, fur, 0.09, 0.17, 0.06, 0, 0.045, 0.045); for (const s of [-1, 1]) { kit.ball(nod, '#d9c39c', 0.05, 0.09, 0.15, s * 0.11, 0.02, 0.09); for (let i = 0; i < 3; i++) kit.cone(nod, '#d9c39c', 0.012, 0.07, 0.05 + i * 0.04, 0.15, s * (0.13 + i * 0.02), 5) }
 

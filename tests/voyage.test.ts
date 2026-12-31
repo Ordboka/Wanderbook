@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { describe, expect, test } from 'vitest'
-import { lookup, passage, passages, places } from '@/core/registry'
+import { lookup, passages, places } from '@/core/registry'
 import { arrives, clock, day, homeward, hours, leaves } from '@/core/voyage'
 import { Journey } from '@/engine/journey'
 import type { Sound } from '@/engine/sound'
@@ -19,8 +19,6 @@ test('the way home is the way out, turned round', () => {
   expect([home.from, home.to, home.stops[0].port, home.stops.at(-1)!.port]).toEqual(['Kirkenes', 'Bergen', 'Kirkenes', 'Bergen'])
   expect(home.stops[1].via).toEqual(coast.stops.at(-1)!.via!.toReversed())
   expect(homeward(home)).toEqual({ ...coast, homeward: false, stops: coast.stops.map((s) => ({ ...s, arrive: s.arrive, leave: s.leave, via: s.via, back: { arrive: s.back.arrive, leave: s.back.leave } })) })
-  expect(passage({ path: 'norway', id: 'coast', home: true, stop: 1 })?.voyage.stops[1].port).toBe('Honningsvåg')
-  expect(passage({ path: 'norway', id: 'nowhere', home: false, stop: 0 })).toBeUndefined()
 })
 test('starts where we are', () => {
   const from = (path: string, id: string) => passages(places.get(path)!, id).map(({ voyage, stop }) => `${voyage.stops[stop].port} to ${voyage.to}`)
@@ -31,6 +29,15 @@ test('starts where we are', () => {
   expect(from('norway/oslo/bjorvika', 'bergen')).toEqual(['Oslo to Bergen'])
   expect(from('sweden', 'coast')).toEqual([])
 })
+
+// Whoever gets off goes on by tapping the ship or train again, so every stop has it, or its station.
+const calls = [...new Set([...places.values()].flatMap((place) => place.voyages.flatMap((v) => v.stops.map((s) => `${place.path}/${s.place}#${v.id}`))))]
+test.each(calls)('can be boarded again: %s', async (call) => {
+  const [path, id] = call.split('#'), place = places.get(path)!, found: T.Object3D[] = []
+  const world = new World(place.info, await place.scene(), await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), sound)
+  world.root.traverse((o) => { if (o.userData.voyage === id) found.push(o) })
+  expect(found.length).toBeGreaterThan(0)
+}, 60_000)
 
 const journeys = [...places.values()].flatMap((place) => place.voyages.flatMap((v) => [v, homeward(v)]).map((voyage) => ({ place, voyage, name: `${voyage.name} to ${voyage.to}` })))
 describe.each(journeys)('$name', ({ place, voyage }) => {

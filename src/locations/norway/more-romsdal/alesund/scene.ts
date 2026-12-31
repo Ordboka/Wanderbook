@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
+import * as vehicles from '@/locations/norway/vehicles'
 import { map } from '@/engine/geo'
 import { R, VILLAGE, height, mountains } from './land'
 import * as mr from '../parts'
@@ -349,6 +350,9 @@ export default defineScene(place, {
       plane.position.set(x, y, 0.12 - 0.18 * gate); plane.rotation.set(0, Math.PI - (Math.PI / 2) * gate, k < 9 ? -0.13 * (1 - ramp(k, 7.4, 9)) + 0.09 * hold(k, 7, 8, 8.8, 9.6) : 0.3 * ramp(k, 34, 35.5))
       plane.scale.setScalar(Math.max(0.01, ramp(k, 0, 1.5) * (1 - ramp(k, 38, 39.5))))
     })
+
+    // The coastal ship is in, on the outside of the harbour.
+    { const g = kit.live(root, 4.75, 0.02, 9.3); vehicles.coastalShip(kit, g); g.rotation.y = 0.28; g.scale.setScalar(4) }
 
     // ---------- streets and everyday traffic ----------
     const tar = '#6b6d76', main: P2[] = [[-6.42, 5.55], [-5.95, 5.9], [-5.4, 6.44], [-4.4, 6.85], [-3.58, 6.58], [-3.1, 6.13], [-2.3, 5.85], [-1.65, 5.4], [-1.28, 4.65], [-0.62, 4.29], [0.02, 4.35]], west: P2[] = [[1.5, 4.88], [2.3, 5.06], [3.35, 5.05], [4.15, 5.24], [4.68, 5.76], [5, 6.33], [5.6, 6.58], [6.2, 6.95]], hessa: P2[] = [[7.75, 7.42], [7.85, 8.1], [7.95, 8.75], [8.12, 9.12]]

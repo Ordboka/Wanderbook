@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -531,7 +532,7 @@ export default defineScene(place, {
     })
 
     // ---------- everyday life: the coastal steamer, the plane from the south and the traffic on the bridge ----------
-    const steamer = kit.live(root); kit.cut(steamer, '#23262f', [[-1.05, 0.3], [-1, 0], [0.85, 0], [1.2, 0.34]], 0.5, 0, -0.06); kit.box(steamer, '#c8372d', 1.9, 0.04, 0.52, -0.08, 0.1); kit.box(steamer, '#ffffff', 1.75, 0.2, 0.46, -0.12, 0.26); kit.box(steamer, kit.window, 1.65, 0.05, 0.47, -0.12, 0.34); kit.box(steamer, '#ffffff', 1.35, 0.17, 0.42, -0.1, 0.46); kit.box(steamer, kit.window, 1.28, 0.05, 0.43, -0.1, 0.52); kit.box(steamer, '#ffffff', 0.4, 0.13, 0.4, 0.3, 0.63); kit.box(steamer, kit.window, 0.41, 0.05, 0.41, 0.3, 0.67); kit.box(steamer, '#c8372d', 0.2, 0.24, 0.2, -0.35, 0.63); kit.box(steamer, '#ffffff', 0.205, 0.06, 0.205, -0.35, 0.73); kit.rod(steamer, '#d5dbe0', [0.85, 0.3, 0], [0.85, 0.85, 0], 0.015)
+    const steamer = carries(kit.live(root), 'coast'); kit.cut(steamer, '#23262f', [[-1.05, 0.3], [-1, 0], [0.85, 0], [1.2, 0.34]], 0.5, 0, -0.06); kit.box(steamer, '#c8372d', 1.9, 0.04, 0.52, -0.08, 0.1); kit.box(steamer, '#ffffff', 1.75, 0.2, 0.46, -0.12, 0.26); kit.box(steamer, kit.window, 1.65, 0.05, 0.47, -0.12, 0.34); kit.box(steamer, '#ffffff', 1.35, 0.17, 0.42, -0.1, 0.46); kit.box(steamer, kit.window, 1.28, 0.05, 0.43, -0.1, 0.52); kit.box(steamer, '#ffffff', 0.4, 0.13, 0.4, 0.3, 0.63); kit.box(steamer, kit.window, 0.41, 0.05, 0.41, 0.3, 0.67); kit.box(steamer, '#c8372d', 0.2, 0.24, 0.2, -0.35, 0.63); kit.box(steamer, '#ffffff', 0.205, 0.06, 0.205, -0.35, 0.73); kit.rod(steamer, '#d5dbe0', [0.85, 0.3, 0], [0.85, 0.85, 0], 0.015)
     const lane2 = new T.CatmullRomCurve3([[-11, 17.3], [-6.2, 14.6], [-1.6, 12.6], [2.4, 8.7], [5, 4.6], [5.2, 0.6], [5.25, -2.6], [6.6, -6.4], [8.9, -11], [11, -14.6], [11.6, -17.6]].map(([x, z]) => new T.Vector3(x, 0, z)))
     const jet = (p: T.Object3D, tail: string) => { const g = kit.live(p); kit.ball(g, '#ffffff', 0.42, 0, 0.12, 0, 0.085, 0.085); kit.box(g, '#e3e8ec', 0.17, 0.02, 0.86, 0, 0.09, 0); kit.box(g, '#e3e8ec', 0.09, 0.016, 0.32, -0.34, 0.15, 0); kit.cut(g, tail, [[-0.42, 0.14], [-0.26, 0.14], [-0.38, 0.36], [-0.46, 0.36]], 0.025); for (const s of [-0.2, 0.2]) kit.ball(g, '#7d8791', 0.07, 0.05, 0.055, s, 0.035, 0.035); return g }
     const [r0x, r0z] = at(69.6765, 18.917), [r1x, r1z] = at(69.69, 18.919), way = Math.atan2(r0z - r1z, r1x - r0x), arrival = jet(root, '#1f3468'), parked = jet(root, '#2f8f5a'); parked.position.set(-5, G + 0.02, -14.7); parked.rotation.y = way + 1.5
