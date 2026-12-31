@@ -39,6 +39,19 @@ You cannot see a truffle, but you can smell it, if you are a pig or a dog. Dogs 
 The farmer, Björn Engström, had found coins there before. He had also ploughed up some twisted bits of metal, taken them for old steel wire, and thrown them away.`,
       source: 'https://en.wikipedia.org/wiki/Spillings_Hoard',
     },
+    cave: {
+      name: 'The hole in the hill',
+      icon: '🕯️',
+      difficulty: 'medium',
+      clue: 'North of Visby a stream comes out of the foot of a cliff. Three bicycles have been left there, and nobody is with them.',
+      fact: 'Everybody knew the opening of the cave at Lummelunda, but nobody got far. In 1948 three boys began to spend their Sundays in there, with candles. Two years later a block of stone fell, and behind it was a great hall.',
+      more: `They called it the Hall of the Mountain King. The one after that looked like a church, so it became the Chapel. There a lake stopped them. They came back in 1955 with a rubber boat, and got another 175 metres in.
+
+It was water from a bog, some kilometres inland, that made the cave. It sinks into the limestone and runs underground to the coast. More than four kilometres are known by now, which makes it one of the longest caves in Sweden.
+
+Since 1959 there has been a tunnel for visitors. The first gap the boys crawled through is still called the Boys’ Passage. It is 20 metres long, and you are glad of the tunnel.`,
+      source: 'https://en.wikipedia.org/wiki/Lummelunda_Cave',
+    },
   },
   sights: {
     raukar: {
@@ -50,14 +63,16 @@ The farmer, Björn Engström, had found coins there before. He had also ploughed
 Everybody sees something in them. One of the stones here at Langhammars looks, from the right side, like a giant terrier that is waiting for somebody to come back with a stick. Look closely at any wall on Gotland and you may find the corals too.`,
       source: 'https://www.earthmagazine.org/article/travels-geology-gotland-getaway-swedens-tropical-escape-baltic/',
     },
-    visby: {
-      name: 'The wall of Visby',
-      icon: '🏰',
-      fact: 'Visby has 3.4 kilometres of medieval wall, with 27 big towers. Most of it does not face the sea, but the island. The rich merchants in town had fallen out with the farmers so badly that in 1288 it came to a civil war.',
-      more: `The wall by the sea came first. The one towards the land was built in the 1270s and 1280s, five or six metres high, and later it was made higher still. Farmers who wanted to sell something had to come in through a gate.
+    russ: {
+      name: 'The ponies on Lojsta hed',
+      icon: '🐴',
+      fact: 'About fifty mares live in this forest all year round, on their own. At the beginning of summer one stallion is let in. He is usually on hire, and in the autumn he has to go home again.',
+      more: `The Gotland pony, or “russ”, is the oldest native breed of horse in Sweden. It is about 1.25 metres high at the shoulder, and nobody has told it that this is small. A law from the 1200s already mentions the wild horses of Gotland.
 
-Some towers have names: the Butter Box, the Silver Cap, Long Lisa, the Maiden’s Tower. After a Danish king took the town in 1361 Visby slowly became poor, which is sad, but poor towns do not pull things down. So the wall is still there, and so are the old stone houses, the cathedral, and the ruins of the other churches, with roses growing up them.`,
-      source: 'https://sv.wikipedia.org/wiki/Visby_ringmur',
+In the 1800s the forests were divided up and fenced, and the ponies had to go. By about 1900 hardly any were left, so farmers here put a fence around the last ones. All the mares of today come from six families. The foals are born in spring and summer, and some of the fillies stay in the forest for the rest of their lives. In winter somebody brings hay, every other day.
+
+The islanders have their own word for a russ: “bagge”. In Swedish that is a ram, so visitors are looking for the wrong animal.`,
+      source: 'https://lojstahedrussen.se/om-lojsta-hed/',
     },
     karlso: {
       name: 'The big jump at Stora Karlsö',
