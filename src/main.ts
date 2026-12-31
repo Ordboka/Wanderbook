@@ -3,7 +3,7 @@ import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, parties } from '@/core/progress'
-import { around, asked, link, lookup, moved, overview, places, type Place } from '@/core/registry'
+import { around, asked, link, lookup, moved, overview, places, read, type Place } from '@/core/registry'
 import { sound } from '@/engine/sound'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
@@ -32,11 +32,12 @@ const go = (path: string) => {
 const veil = document.querySelector<HTMLElement>('#veil')!
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-let hud: Hud | undefined
+let hud: Hud | undefined, logbook: Logbook | undefined
 const stage = new Stage(document.querySelector('canvas')!, document.querySelector('#labels')!, {
   door: go,
   covered: () => hud?.covered ?? 0,
   panels: () => hud?.panels() ?? [],
+  behind: () => logbook?.isOpen ?? false,
   compass: (degrees) => hud?.point(degrees),
   score(path) {
     const { sights, secrets } = score(progress, places.get(path)!, true)
@@ -60,10 +61,10 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
   },
   read: (id) => progress.has(here!.path, id),
 })
-const logbook = new Logbook(progress, go, (place) => party(place), account)
+logbook = new Logbook(progress, go, (place) => party(place), account)
 hud = new Hud(document.querySelector('#hud')!, progress, {
   go,
-  logbook: () => logbook.open(here!),
+  logbook: () => logbook!.open(here!),
   night: () => (stage.dark = !stage.dark),
   recentre: () => stage.recentre(),
   north: () => stage.faceNorth(),
@@ -86,7 +87,7 @@ async function party(place: Place, other?: Finale) {
   parties.mark(place.path, true)
   const after = () => { if (here === place) hud!.partied(place, finale ?? undefined) }
   // The first time, its sticker goes on the Wanderbook before there is anything to read.
-  stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook.award(place, after); else after() })
+  stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook!.award(place, after); else after() })
 }
 /** After arriving: is there a show to see? Nobody who asked for less movement gets one unasked. */
 function welcome(place: Place) {
@@ -112,7 +113,7 @@ async function travel() {
   const mine = ++trip
   if (place !== invited) invited = null
   if (place === here) { stage.recentre(); veil.classList.remove('shut'); return } // back again before the next place had loaded
-  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place)])
+  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), read(place)])
   if (here) await stage.enter(place.path)
   if (mine !== trip) return
   veil.classList.add('shut')

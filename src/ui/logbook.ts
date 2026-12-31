@@ -1,7 +1,7 @@
 import type { Account } from '@/core/account'
 import { picture } from '@/core/pictures'
 import { KEEP, MOST_BOOKMARKS, bookmarks, collected, parties, type Progress } from '@/core/progress'
-import { address, family, lookup, moved, overview, trail, world, type Place } from '@/core/registry'
+import { address, family, legible, lookup, moved, overview, read, trail, world, type Place } from '@/core/registry'
 import type { SecretInfo, SightInfo } from '@/core/types'
 import { ownName } from '@/core/language'
 import { accountBox } from './account'
@@ -122,7 +122,10 @@ export class Logbook {
     // The titles are in fonts that arrive a moment later, and may be wider.
     document.fonts.addEventListener('loadingdone', () => { if (this.box.open) this.book.fit() })
   }
+  /** From the moment it opens until it begins to close. */
+  get isOpen() { return this.box.open && !this.box.classList.contains('closing') }
   open(place: Place) {
+    this.wanted++
     this.chosen = place
     this.at = chapter(place)
     this.side = 0
@@ -148,6 +151,7 @@ export class Logbook {
     if (which < 0 || this.box.open) return done()
     pack()
     const side = trunk.side(which), at = side ? BACK : FRONT, page = chapter(place)
+    this.wanted++
     this.fresh = this.chosen = place
     this.at = at
     this.side = 0
@@ -193,7 +197,18 @@ export class Logbook {
   }
 
   // ---- Turning pages
+  /** The page somebody asked for last, while its texts are on their way. */
+  private wanted = 0
   private show(at: number, side = 0, still = false) {
+    if (still) return this.lay(at, side, still)
+    const mine = ++this.wanted, { place, id } = spreads[at], ready = !place || legible(place), texts = ready ? undefined : read(place).catch((error) => console.error(error))
+    // A chapter has only names on it, so its texts can come while somebody looks at it.
+    if (ready || !id) return this.lay(at, side, still)
+    void texts!.then(() => { if (mine === this.wanted && this.box.open) this.lay(at, side, still) })
+  }
+  private lay(at: number, side: number, still: boolean) {
+    // Going back leads to the last page of the one before, and only now is it known how many it has.
+    if (side && narrow() && !this.halves(spreads[at], at)) side = 0
     if (this.box.classList.contains('closing') || (!still && at === this.at && side === this.side)) return
     const old = this.at, way = still ? 0 : (Math.sign(at - old || side - this.side) as 1 | -1 | 0), from = spreads[old]
     this.at = at
@@ -208,11 +223,10 @@ export class Logbook {
     if (next) this.show(...next)
   }
   private next(way: 1 | -1): [number, number] | null {
-    const last = (at: number) => (narrow() && this.halves(spreads[at], at) ? 1 : 0)
-    if (narrow() && (way > 0 ? this.side < last(this.at) : this.side > 0)) return [this.at, this.side + way]
+    if (narrow() && (way > 0 ? !this.side && this.halves(spreads[this.at], this.at) : this.side > 0)) return [this.at, this.side + way]
     let at = this.at + way
     while (spreads[at]?.id && !this.found(spreads[at])) at += way
-    return spreads[at] ? [at, way > 0 ? 0 : last(at)] : null
+    return spreads[at] ? [at, way < 0 && narrow() ? 1 : 0] : null
   }
   private found = ({ place, id }: Spread) => this.progress.has(place!.path, id!)
   private info = ({ place, id, kind }: Spread): SecretInfo | SightInfo => (kind === 'sight' ? place!.info.sights![id!] : place!.info.secrets[id!])
@@ -345,7 +359,7 @@ export class Logbook {
   /** The latest finds, for the lid. Many more than fit there, because some may have no picture. */
   private snaps() {
     const all = spreads.flatMap((s, at) => (s.id && this.found(s) ? [{ s, at, day: +this.progress.when(s.place!.path, s.id)! }] : []))
-    return all.sort((a, b) => b.day - a.day).map(({ s, at }) => ({ name: this.info(s).name, picture: () => picture(s.place!.path, s.id!), open: () => this.show(at) }))
+    return all.sort((a, b) => b.day - a.day).map(({ s, at }) => ({ name: this.info(s).name, picture: () => picture(s.place!.path, s.id!, true), open: () => this.show(at) }))
   }
   /** Whether the account is there matters: then it is about every device. */
   private async empty() {
@@ -452,28 +466,30 @@ export class Logbook {
     return h('h4', {}, h(`span.key.${kind}`, {}, name), h('small', {}, text))
   }
   /** A stamp with its picture, or an empty frame. */
-  private stamp(s: Spread) {
+  private stamp(s: Spread, small = false) {
     const { icon } = this.info(s)
     if (!this.found(s)) return h(`div.photo.empty.${s.kind!}`, {}, h('span', {}, s.kind === 'sight' ? icon : '?'))
     const el = h(`div.photo.stamp.${s.kind!}`, { 'data-country': country(s.place!) }, h('span', {}, icon), postmark(s.place!, this.progress.when(s.place!.path, s.id!)!))
-    void picture(s.place!.path, s.id!).then((src) => { if (src) el.firstElementChild!.replaceWith(h('img', { src, alt: '' })) })
+    void picture(s.place!.path, s.id!, small).then((src) => { if (src) el.firstElementChild!.replaceWith(h('img', { src, alt: '' })) })
     return el
   }
   private small(s: Spread, at: number) {
     const found = this.found(s), secret = !found && s.kind === 'secret', name = secret ? words[(this.info(s) as SecretInfo).difficulty] : this.info(s).name
-    return h('li', {}, h('button', { 'data-id': s.id, 'aria-label': found ? name : secret ? `Not found yet: ${name}` : `Not seen yet: ${name}`, onclick: () => this.show(at) }, this.stamp(s), h(found ? 'b' : 'span.not', {}, name)))
+    return h('li', {}, h('button', { 'data-id': s.id, 'aria-label': found ? name : secret ? `Not found yet: ${name}` : `Not seen yet: ${name}`, onclick: () => this.show(at) }, this.stamp(s, true), h(found ? 'b' : 'span.not', {}, name)))
   }
 
+  /** The texts did not arrive: no connection, or a new version of the site since this page was opened. */
+  private lost() { return h('div.story', {}, h('p', {}, 'This text could not be loaded. Check your connection, or try reloading the page.'), h('button.ask', { onclick: () => { const { at, side } = this; void read(spreads[at].place!).then(() => { if (this.at === at) this.show(at, side, true) }, (error) => console.error(error)) } }, 'Try again')) }
   /** One sight or secret: the picture on the left, what there is to know on the right. */
   private thing(s: Spread) {
-    const place = s.place!, info = this.info(s), found = this.found(s), sight = s.kind === 'sight', one = narrow()
+    const place = s.place!, info = this.info(s), found = this.found(s), sight = s.kind === 'sight', one = narrow(), missing = !legible(place) && this.lost()
     const back = h('button', { onclick: () => this.show(chapter(place), one && !sight ? 1 : 0) }, '‹ ', calledBoth(place))
     const title = (name: string) => h('h3', { tabindex: '-1' }, name)
     const when = found && this.progress.when(place.path, s.id!)!.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
     const big = h('div.big', {}, this.stamp(s), h('p.when', {}, when ? `${sight ? 'Seen' : 'Found'} ${when}` : sight ? 'Not seen yet' : 'Not found yet'))
     if (!found) {
-      const hint = sight ? h('p', {}, 'Look for its square sign on the map.') : h('p.clue', { hidden: true }, (info as SecretInfo).clue)
-      const ask = !sight && h('button.ask', { onclick: () => { hint.hidden = false; (ask as HTMLElement).remove() } }, 'Give me a clue')
+      const hint = sight ? h('p', {}, 'Look for its square sign on the map.') : missing || h('p.clue', { hidden: true }, (info as SecretInfo).clue)
+      const ask = !sight && !missing && h('button.ask', { onclick: () => { hint.hidden = false; (ask as HTMLElement).remove() } }, 'Give me a clue')
       const text = [title(sight ? info.name : 'Still a secret'), !sight && h('p', {}, `${words[(info as SecretInfo).difficulty]}, somewhere in ${place.info.name}.`), hint, ask, h('div', {}, h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go and look'))]
       const left = this.page(0, place, 'plate-page', back, big, ...(one ? text : []))
       return one ? [left] : [left, this.page(1, place, 'text', sight ? 'Sight' : 'Secret', ...text)]
@@ -482,9 +498,9 @@ export class Logbook {
       // The picture and the short version, and the rest on the next page. Only the page that shows is made.
       const page = this.side
         ? this.page(1, place, 'text', back, title(info.name), story(place, { fact: info.more!, source: info.source }, true))
-        : this.page(0, place, 'plate-page', back, big, title(info.name), story(place, { fact: info.fact, source: info.more ? undefined : info.source }, true), info.more && h('button.more', { onclick: () => this.step(1) }, 'Read more ›'))
+        : this.page(0, place, 'plate-page', back, big, title(info.name), missing || story(place, { fact: info.fact, source: info.more ? undefined : info.source }, true), info.more && h('button.more', { onclick: () => this.step(1) }, 'Read more ›'))
       return [page, page]
     }
-    return [this.page(0, place, 'plate-page', back, big), this.page(1, place, 'text', sight ? 'Sight' : 'Secret', title(info.name), story(place, info, true))]
+    return [this.page(0, place, 'plate-page', back, big), this.page(1, place, 'text', sight ? 'Sight' : 'Secret', title(info.name), missing || story(place, info, true))]
   }
 }
