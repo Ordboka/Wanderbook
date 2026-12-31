@@ -6,7 +6,8 @@ import type { Kit } from '@/engine/kit'
 import type { Cue, Stagehand } from '@/engine/party'
 import type { Voice } from '@/engine/sound'
 import { V, away, crowd, mould } from '@/engine/stagecraft'
-import { BLUE, RED, TAU, WHITE, atlas, land, score, sea, seaward } from './stage'
+import { spell, type Pen } from '@/engine/letters'
+import { BLUE, RED, TAU, WHITE, atlas, land, score, sea, seaward, isTall } from './stage'
 
 /** "Ja, vi elsker dette landet", all twenty bars in Rikard Nordraak's own setting for four voices: https://commons.wikimedia.org/wiki/File:Ja,_vi_elsker.svg (public domain, he died in 1866). The Storting has asked for tune and words to be left as they are, so nobody varies a note here: play bars of it, but play them right, and never as a joke. */
 const VOICES = [
@@ -21,6 +22,11 @@ export const bars = (bpm: number, n: number) => (n * 240) / bpm
 export function anthem(stage: Stagehand, from: number, bpm: number, [first, last]: [number, number], loud: (bar: number) => number = () => 1): Cue[] {
   const one = (voice: Voice, line: number, vol: number, up = 0) => VOICES[line].slice(first - 1, last).flatMap((bar, i) => { const l = loud(first + i); return bar && l > 0 ? score(stage, from + bars(bpm, i), bpm, 4, [{ voice, vol: vol * l, up, bars: [bar] }]) : [] })
   return [...one('organ', 0, 0.07), ...one('organ', 1, 0.03), ...one('organ', 2, 0.036), ...one('organ', 3, 0.045), ...one('brass', 0, 0.05), ...one('brass', 2, 0.022), ...one('brass', 3, 0.036), ...VOICES[0].slice(first - 1, last).flatMap((bar, i) => (loud(first + i) > 0.85 ? score(stage, from + bars(bpm, i), bpm, 4, [{ voice: 'glass', vol: 0.028, up: 12, bars: [bar] }]) : []))]
+}
+
+/** Plays a part from grieg.ts. `when(beat)` is the time of a beat. */
+export function roll({ sound }: Pick<Stagehand, 'sound'>, when: (beat: number) => number, notes: string, parts: { voice: Voice; vol: number; up?: number }[]): Cue[] {
+  return notes.split(' ').map((s): Cue => { const [b, list] = s.split('='), at = when(+b); return [at, () => { for (const x of list.split(',')) { const [n, long] = x.split(':').map(Number); for (const { voice, vol, up = 0 } of parts) sound.note(n + up, { voice, vol, dur: Math.max(0.12, when(+b + long) - at) }) } }] })
 }
 
 /** Where people live, and how many of them. */
@@ -88,9 +94,30 @@ export function seasons(stage: Stagehand) {
 }
 /** The things that move about on the map today are gone while `when` says so. */
 export function empty({ root }: Pick<Stagehand, 'root'>, when = () => true) { for (const o of [...(root.parent?.children ?? [])]) if (o !== root && o.userData.live) away(root, o, when) }
+/** Flowers all over the country, and more of them wherever `extra` says. `grow(t, from, long)` lets them come up from the south to the north. */
+export function meadow(kit: Kit, root: T.Object3D, n = 1300, extra: T.Vector3[] = []) {
+  const { floor, of } = land(), all: { p: T.Vector3; s: number; g: number }[] = []; for (let i = 0; all.length < n && i < n * 8; i++) { const x = -21 + 38 * dice(i, 31), z = -21 + 38 * dice(i, 32), y = floor(x, z); if (y > 0.05 && y < 0.8 && of(x, z)) all.push({ p: V(x, y, z), s: 0.7 + 0.7 * dice(i, 33), g: 0.8 * along(x, z) + 0.2 * dice(i, 34) }) } extra.forEach((p, i) => all.push({ p, s: 0.8, g: 0.6 * dice(i, 43) }))
+  const c = crowd(root, mould((g) => { kit.rod(g, '#4f8a3a', [0, 0, 0], [0, 0.17, 0], 0.012); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; kit.ball(g, '#ffffff', 0.038, 0.042 * Math.cos(a), 0.18, 0.042 * Math.sin(a), 0.016) } kit.ball(g, '#ffe07a', 0.026, 0, 0.19, 0) }), all.length), q = new T.Quaternion(), e = new T.Euler(); all.forEach((_, i) => c.tint(i, ['#f28fb0', '#ffffff', '#b48af0', '#ffd24a', '#ff7a6a', '#7fb0f0'][i % 6]))
+  return { grow(t: number, from: number, long: number, on = true) { c.mesh.visible = on && t > from; if (!c.mesh.visible) return; all.forEach((b, i) => { const k = Math.min(1, Math.max(0, (t - from - long * b.g) / 0.4)); c.put(i, b.p, q.setFromEuler(e.set(0.1 * Math.sin(t * 2 + i), i, 0.1 * Math.cos(t * 1.7 + i))), 1.25 * b.s * k * (1 + 0.5 * Math.sin(k * Math.PI))) }); c.send() } }
+}
 /** Northern lights over the whole country: curtains that hang along the coast. */
 export function aurora(root: T.Object3D, colors: [string, string] = ['#38f0a0', '#b06cff']) {
   const u = { time: { value: 0 }, much: { value: 0 }, a: { value: new T.Color(colors[0]) }, b: { value: new T.Color(colors[1]) } }, mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: u, vertexShader: 'varying vec2 v;uniform float time;void main(){v=uv;vec3 w=position;float k=.9+.4*uv.y;w.x+=sin(uv.x*13.+time*.7)*k;w.z+=cos(uv.x*9.-time*.5)*k;gl_Position=projectionMatrix*modelViewMatrix*vec4(w,1.);}', fragmentShader: 'varying vec2 v;uniform float time,much;uniform vec3 a,b;float h(float x){return fract(sin(x*91.7)*4375.5);}float n(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}void main(){float r=n(v.x*60.+time)*.5+n(v.x*150.-time*1.7)*.25+n(v.x*9.+time*.4)*.5;float e=smoothstep(0.,.06,v.y)*pow(1.-v.y,1.6)*sin(v.x*3.1416);gl_FragColor=vec4(mix(a,b,v.y*1.3)*e*r*much,1.);}' })
   const all = [0, 1, 2].map((k) => { const N = 120, pos: number[] = [], us: number[] = [], ix: number[] = []; for (let i = 0; i <= N; i++) { const p = sea(-21 + (i / N) * 42, 2 - k * 2.6 + Math.sin(i * 0.09 + k * 2) * 1.1); pos.push(p.x, 3.4 + k * 0.7, p.z, p.x, 7.6 + k * 1.2, p.z); us.push(i / N, 0, i / N, 1); if (i < N) { const q = i * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2) } } const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('uv', new T.Float32BufferAttribute(us, 2)).setIndex(ix), m = new T.Mesh(g, mat); m.userData.keep = m.userData.ghost = true; m.frustumCulled = false; m.renderOrder = 4; root.add(m); return m })
   return { set(t: number, much: number) { u.time.value = t; u.much.value = much; all.forEach((m) => (m.visible = much > 0.01)) } }
+}
+
+const MORE: Record<string, [wide: number, draw: Pen]> = { Æ: [1, (p) => [p([0, 0], [0.45, 1], [1, 1]), p([0.5, 1], [0.5, 0], [1, 0]), p([0.18, 0.36], [0.5, 0.36]), p([0.5, 0.52], [0.9, 0.52])]], Y: [0.66, (p) => [p([0, 1], [0.33, 0.48], [0.66, 1]), p([0.33, 0.4], [0.33, 0])]], ',': [0.06, (p) => [p([0.05, 0.05], [0, -0.16])]] }
+export interface Line { words: string; from: number; to: number; /** The view it is read from: the same numbers as the shot. */ yaw: number; pitch: number; near: number; high?: number; target: T.Vector3 | [number, number, number]; /** How far below the middle of the picture, as an angle: 0.28 is the edge on a wide screen. */ down?: number; /** Dark letters, for on the snow. */ dark?: boolean }
+/** The words of a song, line by line, floating on the water at the lower edge of the picture. A line is there all at once, when it is sung, and drifts off when the next one comes. `|` is where a phone may break it. */
+export function lyrics(stage: Stagehand, lines: Line[]) {
+  const tall = isTall(), white = new T.MeshBasicMaterial({ color: '#ffffff', side: T.DoubleSide }), dark = new T.MeshBasicMaterial({ color: '#0d2c48', transparent: true, opacity: 0.55, side: T.DoubleSide, depthWrite: false }), ink = new T.MeshBasicMaterial({ color: '#14375c', side: T.DoubleSide }), pale = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.6, side: T.DoubleSide, depthWrite: false })
+  const all = lines.map((l) => {
+    const name = spell(l.words.toUpperCase().replace(/\s*\|\s*/g, tall ? '\n' : ' '), stage, MORE), far = tall ? 48 * (l.high ?? l.near * 0.95) : 48 * l.near, g = stage.kit.live(stage.root), a = (l.yaw * Math.PI) / 180, t = Array.isArray(l.target) ? l.target : l.target.toArray(), P = (l.pitch * Math.PI) / 180, A = P + (l.down ?? (tall ? 0.27 : 0.225)), high = t[1] + Math.sin(P) * far, back = Math.cos(P) * far - high / Math.tan(A), away1 = high / Math.sin(A)
+    const size = Math.min((away1 * (tall ? 0.74 : 0.7)) / name.wide, away1 * (tall ? 0.062 : 0.032)); g.position.set(t[0] + Math.sin(a) * back, 0.06, t[2] + Math.cos(a) * back); g.rotation.set(-(A + Math.PI / 2) / 2, a, 0, 'YXZ'); g.scale.setScalar(size)
+    const ribbon = (half: number, z: number, m: T.Material) => { const pos: number[] = [], ix: number[] = []; for (const s of name.strokes) { const n = Math.max(1, Math.ceil(s.long / 0.07)), first = pos.length / 3; for (let k = 0; k <= n; k++) { const p = s.at(k / n), w = s.way(k / n), e = k === 0 ? -half * 0.7 : k === n ? half * 0.7 : 0; for (const q of [-1, 1]) pos.push(p.x + w.x * e - w.y * half * q, p.y + w.y * e + w.x * half * q, z); if (k < n) { const i = first + k * 2; ix.push(i, i + 1, i + 2, i + 1, i + 3, i + 2) } } } const o = new T.Mesh(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setIndex(ix), m); o.userData.keep = o.userData.ghost = true; o.frustumCulled = false; g.add(o); return o }
+    ribbon(0.165, -0.02, l.dark ? pale : dark).renderOrder = 5; ribbon(0.088, 0.02, l.dark ? ink : white).renderOrder = 6
+    return { ...l, g, size, lift: 0.42 + 0.5 * (name.strokes.some((s) => s.at(0).y > 0.6) ? 1 : 0), y: g.position.y, tilt: g.rotation.x }
+  })
+  return { /** `level` is how high the water stands. */ at(t: number, level = 0) { for (const { g, size, y, tilt, from, to, lift } of all) { const k = Math.min(1, Math.max(0, (t - from) / 0.28)), gone = Math.min(1, Math.max(0, (t - to + 0.3) / 0.3)); g.visible = k > 0 && gone < 1; if (g.visible) { g.scale.setScalar(size * (0.7 + 0.3 * k * (2 - k)) * (1 - 0.25 * gone)); g.position.y = y + level + lift * size - 0.5 * size * gone + 0.05 * size * Math.sin(t * 1.9); g.rotation.x = tilt + 0.035 * Math.sin(t * 1.5) } } } }
 }
