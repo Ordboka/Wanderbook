@@ -41,7 +41,7 @@ export default defineScene(place, {
     const e = land.spot('eskilstuna'), n = land.spot('nykoping'), st = land.spot('strangnas'); cathedral(kit, root, st.x, st.z, st.y); keep(kit, root, n.x, n.z, n.y)
     // Eskilstuna: the red smithies from the 1650s, brick factories, and flats from when everybody had work there.
     for (const [x, z, w, h, d, c] of [[-0.42, -0.36, 0.36, 0.3, 0.2, '#b0573f'], [0.04, -0.48, 0.3, 0.24, 0.2, '#e3bd84'], [0.42, -0.3, 0.2, 0.4, 0.2, '#efe2c4'], [0.5, 0.08, 0.2, 0.34, 0.26, '#d08a5c'], [-0.5, 0.06, 0.2, 0.36, 0.24, '#e9d3a4'], [0.1, -0.1, 0.26, 0.28, 0.22, '#c9705a'], [-0.2, -0.05, 0.2, 0.32, 0.2, '#dfe0d8']] as const) kit.block(root, c, w, h, d, e.x + x, e.z + z, { y: e.y - 0.01, roof: ['#8f4f3c', '#5b5f66'][Math.round(h * 50) % 2] })
-    kit.disk(root, '#a9543f', 0.035, 0.62, e.x - 0.28, e.y, e.z - 0.52, 0.024, 10); for (let i = 0; i < 4; i++) home(kit, root, 'falu', e.x - 0.41 + i * 0.275, e.z + 0.42, { y: e.y, w: 0.16, d: 0.2, h: 0.12, i, chimney: true })
+    kit.disk(root, '#a9543f', 0.035, 0.62, e.x - 0.28, e.y, e.z - 0.52, 0.024, 10); { const g = kit.group(root, e.x - 0.42, e.y, e.z + 0.42); g.scale.setScalar(0.7); for (let i = 0; i < 4; i++) home(kit, g, 'falu', i * 0.41, 0, { w: 0.22, d: 0.28, h: 0.17, i, chimney: true }) }
     const towns = [[59.37, 16.5, 1.7], [58.76, 16.97, 1.3], [59.0, 16.21, 0.9], [59.37, 17.02, 0.8], [58.68, 17.07, 0.6]].map(([a, b, r]) => [...land.at(a, b), r])
     for (const h of land.homes) {
       if (hides(h.x, h.z) || h.i % 8 === 6 || [[4.9, -2.1], [6.9, -8.7]].some(([x, z]) => Math.hypot(h.x - x, h.z - z) < 0.15)) continue // one stood on the rails, one in the castle

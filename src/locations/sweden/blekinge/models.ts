@@ -82,7 +82,7 @@ export function fredrik(kit: Kit, p: P, s = 0.5) {
 }
 const PASTEL = ['#f2d79a', '#e9b98c', '#f6ead0', '#cfd8c4', '#e8c9b4', '#f0c25e', '#d9dfe2']
 /** A town house of two floors. Seven colours, and no two alike next to each other. */
-export const townhouse = (kit: Kit, p: P, x: number, z: number, i: number, y = 0, turn = 0, d = 0.3) => home(kit, p, 'town', x, z, { y, turn, i, w: 0.25, d, h: 0.25, floors: 2, wall: PASTEL[i % 7] })
+export const townhouse = (kit: Kit, p: P, x: number, z: number, i: number, y = 0, turn = 0, d = 0.3, w = 0.25, h = 0.25) => home(kit, p, 'town', x, z, { y, turn, i, w, d, h, floors: 2, wall: PASTEL[i % 7] })
 
 // ---------- ships, all of them along +x ----------
 export const hull = (kit: Kit, g: P, c: string, len: number, wide: number, h: number, y = -0.03, blunt = 0.45) => kit.area(g, c, [[-len / 2, -wide * 0.4], [-len * 0.3, -wide / 2], [len * blunt * 0.4, -wide / 2], [len / 2, 0], [len * blunt * 0.4, wide / 2], [-len * 0.3, wide / 2], [-len / 2, wide * 0.4]], { y, h, soft: false })
