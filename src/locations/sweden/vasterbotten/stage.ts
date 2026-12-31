@@ -24,7 +24,7 @@ export function local(kit: Kit, p: T.Object3D, coat: string, more: Parameters<ty
 }
 
 /** What a corner of the map belongs to. */
-export const GROUND = 0, TREE = 1, HOUSE = 2, ICE = 3, OTHER = 4, HALL = 5, PILLAR = 6, CROWN = 7
+export const GROUND = 0, TREE = 1, HOUSE = 2, ICE = 3, OTHER = 4, PILLAR = 6, CROWN = 7
 /** The map has been melted into one mesh. This finds its trees, houses and drifting ice again, and says for every corner what it belongs to. */
 export function county({ root, kit }: Stagehand) {
   const world = root.parent!, meshes = world.children.filter((o): o is T.Mesh => o instanceof T.Mesh && !(o instanceof T.InstancedMesh)), size = (m: T.Mesh) => m.geometry.attributes.position.count, land = ground()
@@ -32,7 +32,7 @@ export function county({ root, kit }: Stagehand) {
   // A new thing begins where the index never looks back again.
   const parts = (g: T.BufferGeometry) => { const ix = g.index!.array, n = ix.length, least = new Uint32Array(n + 1); least[n] = 4e9; for (let i = n - 1; i >= 0; i--) least[i] = Math.min(least[i + 1], ix[i]); const out: [number, number][] = []; let from = 0, top = 0; for (let i = 0; i < n; i += 3) { if (i && least[i] > top) { out.push([from, top]); from = least[i] } top = Math.max(top, ix[i], ix[i + 1], ix[i + 2]) } out.push([from, top]); return out }
   let tree = { x: 99, z: 99 }
-  const town = land.spot('town'), way = line(), rime = RIME.map((c) => new T.Color(c)), post = (x: number, z: number) => { const u = ((x - way.a.x) * Math.cos(way.turn) + (z - way.a.z) * Math.sin(way.turn)) / way.long, v = Math.abs((z - way.a.z) * Math.cos(way.turn) - (x - way.a.x) * Math.sin(way.turn)); return v < 0.26 && u > -0.01 && u < 1.01 && Math.abs(u * 18 - Math.round(u * 18)) * (way.long / 18) < 0.1 }
+  const way = line(), rime = RIME.map((c) => new T.Color(c)), post = (x: number, z: number) => { const u = ((x - way.a.x) * Math.cos(way.turn) + (z - way.a.z) * Math.sin(way.turn)) / way.long, v = Math.abs((z - way.a.z) * Math.cos(way.turn) - (x - way.a.x) * Math.sin(way.turn)); return v < 0.26 && u > -0.01 && u < 1.01 && Math.abs(u * 18 - Math.round(u * 18)) * (way.long / 18) < 0.1 }
   const near = (x: number, z: number) => land.homes.find((h) => Math.hypot(h.x - x, h.z - z) < 0.36), marks = (m: T.Mesh, glass: boolean) => {
     const p = m.geometry.attributes.position, col = m.geometry.attributes.color, home = new Float32Array(p.count * 4)
     for (const [a, b] of parts(m.geometry)) {
@@ -44,7 +44,6 @@ export function county({ root, kit }: Stagehand) {
       else if (h) of = [h.x, h.z, HOUSE]
       else if (b - a === 2) of = [x, z, OTHER] // sleepers and the white lines on a road
       else if (land.height(x, z) < 0 && wide < 1.3) of = [x, z, ICE]
-      else if (Math.abs(x - town.x - 0.02) < 0.44 && Math.abs(z - town.z + 0.12) < 0.27 && wide < 0.9) of = [town.x, town.z, HALL]
       else if (post(x, z)) of = [x, z, PILLAR]
       else if (glass || wide > 0.8) of = [x, z, OTHER]
       else { if (Math.hypot(tree.x - x, tree.z - z) > 0.13) tree = { x, z }; of = [tree.x, tree.z, TREE] }

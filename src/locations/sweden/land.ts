@@ -132,6 +132,12 @@ export function survey<S extends string>(plan: Plan<S>) {
     }
     return even(p, STEP).filter(([x, z]) => inside(x, z, 0.15))
   }
+  /** A road that is meant to end at another one does so, even if that one had to go round something. Railways too. */
+  const meet = (line: P2[], kind: Route['kind']): P2[] => (kind === 'river' ? line : line.map((p, i): P2 => {
+    if (i && i < line.length - 1) return p
+    let best = 1.3, to = p; for (const w of ways) if (w.kind === kind) for (const q of w.pts) { const d = Math.hypot(q.x - p[0], q.z - p[1]); if (d < best) { best = d; to = [q.x, q.z] } }
+    return to
+  }))
   const lay = (name: string, kind: Route['kind'], line: P2[], wide: number): Way => {
     const river = kind === 'river', n = line.length - 1, dirs = line.map((_, i): P2 => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d] })
     const wet = line.map(([x, z]) => { const l = near(x, z, 0.05); return l && l.d < 0.03 ? l.l.y : raw.height(x, z) <= 0.02 ? 0 : undefined })
@@ -142,7 +148,10 @@ export function survey<S extends string>(plan: Plan<S>) {
     hs = soft(river ? hs : soft(hs))
     const air = wet.map((w) => !river && w !== undefined)
     // Two roads that meet have one height there, and neither goes over the other.
-    const joins = kind === 'road' ? [0, n].flatMap((e) => ways.filter((w) => w.kind === 'road').flatMap((w) => { const q = w.pts.reduce((m, p) => (Math.hypot(p.x - line[e][0], p.z - line[e][1]) < Math.hypot(m.x - line[e][0], m.z - line[e][1]) ? p : m)); return Math.hypot(q.x - line[e][0], q.z - line[e][1]) < 0.25 ? [{ e, w, y: q.y }] : [] })) : [], joined = (w: Way, i: number) => joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)
+    const joins = kind === 'road' ? [0, n].flatMap((e) => ways.filter((w) => w.kind === 'road').flatMap((w) => { const q = w.pts.reduce((m, p) => (Math.hypot(p.x - line[e][0], p.z - line[e][1]) < Math.hypot(m.x - line[e][0], m.z - line[e][1]) ? p : m)); return Math.hypot(q.x - line[e][0], q.z - line[e][1]) < 0.25 ? [{ e, w, y: q.y }] : [] })) : []
+    // And where two roads cross there is a crossroads, not a bridge.
+    if (kind === 'road') for (const w of ways) if (w.kind === 'road') { let last = -99; line.forEach(([x, z], i) => { if (i - last < 2 / STEP || joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)) return; const q = w.pts.find((p) => Math.hypot(p.x - x, p.z - z) < STEP * 0.75); if (q) { joins.push({ e: i, w, y: q.y }); last = i } }) }
+    const joined = (w: Way, i: number) => joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)
     if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < 0.8) { const up = q.y + (w.kind === 'river' ? 0.1 : 0.2); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + 0.1) air[i] = true } }
     if (!river) hs = soft(hs).map((h, i) => Math.max(h, hs[i] - 0.03))
     for (const { e, y } of joins) hs = hs.map((h, i) => lerp(y, h, ramp(Math.abs(i - e) * STEP, 0.3, 1.6)))
@@ -150,7 +159,7 @@ export function survey<S extends string>(plan: Plan<S>) {
     return { name, wide, kind, pts, long, at(d) { const k = Math.min(n - 0.001, Math.max(0, (d / long) * n)), i = Math.floor(k), f = k - i, a = pts[i], b = pts[i + 1]; return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f), z: lerp(a.z, b.z, f), dx: lerp(a.dx, b.dx, f), dz: lerp(a.dz, b.dz, f) } } }
   }
   for (const r of routes) {
-    const wide = r.wide ?? (r.kind === 'river' ? 0.16 : r.kind === 'rail' ? 0.14 : 0.12), line = bend(course(r), r, wide); if (line.length < 5) continue
+    const wide = r.wide ?? (r.kind === 'river' ? 0.16 : r.kind === 'rail' ? 0.14 : 0.12), line = bend(meet(course(r), r.kind), r, wide); if (line.length < 5) continue
     const way = lay(r.name, r.kind, line, wide); ways.push(way)
     way.pts.forEach((p, i) => { if (!p.bridge) file(beds, p.x, p.z, half(way) + SOFT, [way, i]) })
   }

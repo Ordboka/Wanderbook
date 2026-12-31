@@ -7,15 +7,15 @@ import { doll, limb } from '../../shared'
 import { ICE, county, hush, lay, season, track } from '../stage'
 
 export const title = 'One spoonful'
-const AT: [number, number] = [7.95, 13.15], WIDE = 7.35, SEA = 0.05
+const AT: [number, number] = [8.25, 13.35], WIDE = 7.1, SEA = 0.05
 
 export default defineFinale({
   text: 'The small fish with the famous orange roe may be caught here for five weeks each autumn, by boats that trawl in pairs, from Sunday to Thursday and only between six and four. There are 35 licences. After that the sea has the rest of the year off.',
   source: 'https://www.msc.org/media-centre/news-opinion/news/2020/02/25/traditional-and-sustainable-sweden-s-caviar-of-kalix',
 
-  // Autumn off Kalix. A woman stands on the jetty with a slice of fried bread and waits. The fleet comes out between the islands and lays its nets, and the orange floats are the name. Out of the whole bay comes one spoonful. A gull takes it. And from above, the rest of the name looks exactly like more of the same.
+  // Autumn off Kalix. A woman stands on the jetty with a slice of fried bread and waits. The fleet comes out between the islands and lays its nets, and there is nothing to see. Then everybody pulls at once, up come the orange floats, and they are the name. Out of the whole bay comes one spoonful. A gull takes it. And from above, the rest of the name looks exactly like more of the same.
   show(stage) {
-    const { kit, root, sound, target } = stage, GO = 1.5, LAID = 9.2, CATCH = 9.6, LAND = 11.3, SPOON = 12.7, THIEF = 13.7, FLOCK = 14.7, END = 19
+    const { kit, root, sound, target } = stage, GO = 1.5, LAID = 6, CATCH = 6.5, LAND = 8.2, SPOON = 9.6, THIEF = 10.6, FLOCK = 11.6, END = 15.9
     hush(stage); away(root, target('icehotel')); const map = county(stage), clock = { value: 0 }, turn = { value: 0 }
     const leaves = season(stage, map, clock, turn, ['#a8862f', '#b5602c', '#d0a048', '#f0b020'], { gone: map.aside((x, z, kind) => (kind === ICE ? 0.05 * z - 0.4 : Math.hypot(x - 8.1, z - 10.5) < 0.75 ? 0 : -1)) })
     const name = onLand(stage, 'NORR\nBOTTEN', () => SEA, { at: AT, wide: WIDE }), S = name.size
@@ -41,7 +41,7 @@ export default defineFinale({
     const last = boats[1], e1 = last.way.at(last.way.long), home2 = track(lay([[e1.x, e1.z], [e1.x + 0.35, e1.z - 0.7], [9.6, 11.15], [8.85, 11.17], [8.35, 11.2]], () => SEA))
 
     // ---------- floats, as round and as orange as what everybody is after ----------
-    const floats = boats.flatMap(({ own, line, n, when, i }) => own.flatMap((s, k) => dots([s], 0.058).flatMap((d, j, all) => { const at = when(n + (line.starts[k] + ((j + 0.5) / all.length) * s.long) * S); return [-1, 0, 1].map((o) => ({ p: name.put(d.x - Math.sin(d.turn) * o * 0.05, d.y + Math.cos(d.turn) * o * 0.05).setY(SEA + (o ? 0 : 0.02)), at: at + 0.08 + 0.05 * Math.abs(o), i })) }))), beads = crowd(root, new T.IcosahedronGeometry(0.036 * S, 2), floats.length, roe); beads.mesh.castShadow = true
+    const floats = boats.flatMap(({ own, i }) => own.flatMap((s, k) => dots([s], 0.058).flatMap((d, j, all) => [-1, 0, 1].map((o) => ({ p: name.put(d.x - Math.sin(d.turn) * o * 0.05, d.y + Math.cos(d.turn) * o * 0.05).setY(SEA + (o ? 0 : 0.02)), at: CATCH + 0.02 * ((j * 7) % 12), i }))))), beads = crowd(root, new T.IcosahedronGeometry(0.036 * S, 2), floats.length, roe); beads.mesh.castShadow = true
     const fish = crowd(root, mould((g) => { kit.ball(g, '#dfe9ee', 0.12, 0, 0, 0, 0.036, 0.022); kit.ball(g, '#7f97a8', 0.1, 0, 0.014, 0, 0.026, 0.018); kit.cone(g, '#a9bac6', 0.035, 0.06, -0.15, 0, 0, 4).rotation.z = -Math.PI / 2 }), 150), shoal = Array.from({ length: 150 }, (_, i) => { const f = floats[Math.floor(dice(i, 1) * floats.length)]; return { p: f.p, i } })
     const wakes = crowd(root, mould((g) => { for (const s of [-1, 1]) { const b = kit.box(g, '#ffffff', 0.3, 0.004, 0.022, -0.38, 0, s * 0.09); b.rotation.y = s * 0.3 } }), 7, new T.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.75, depthWrite: false }))
 
@@ -53,12 +53,12 @@ export default defineFinale({
     return {
       seconds: END,
       cues: [
-        ...beat(0.1, 0.12, 12, () => sound.hiss({ from: 3000, to: 2200, dur: 0.08, vol: 0.03 })), [0.7, () => sound.tune('57:1 57:.5', { bpm: 170, voice: 'brass', vol: 0.05 })], ...beat(GO, 0.17, 46, (i) => sound.note(i % 2 ? 36 : 40, { voice: 'wood', dur: 0.07, vol: 0.1 })), ...beat(GO + 0.4, 0.95, 8, (i) => { sound.tune(RUN[i % 4], { bpm: 126, voice: 'glass', vol: 0.07 }); sound.tune(['48:1 55:1', '50:1 57:1', '48:1 55:1', '43:1 55:1'][i % 4], { bpm: 126, voice: 'wood', vol: 0.12 }) }),
+        ...beat(0.1, 0.12, 12, () => sound.hiss({ from: 3000, to: 2200, dur: 0.08, vol: 0.03 })), [0.7, () => sound.tune('57:1 57:.5', { bpm: 170, voice: 'brass', vol: 0.05 })], ...beat(GO, 0.17, 27, (i) => sound.note(i % 2 ? 36 : 40, { voice: 'wood', dur: 0.07, vol: 0.1 })), ...beat(GO + 0.4, 0.95, 5, (i) => { sound.tune(RUN[i % 4], { bpm: 126, voice: 'glass', vol: 0.07 }); sound.tune(['48:1 55:1', '50:1 57:1', '48:1 55:1', '43:1 55:1'][i % 4], { bpm: 126, voice: 'wood', vol: 0.12 }) }),
         [CATCH, () => { sound.hiss({ from: 900, to: 2600, dur: 0.7, vol: 0.17 }); sound.tune('79:.5 84:.5 88:1', { bpm: 280, voice: 'glass', vol: 0.09 }) }], ...beat(CATCH + 0.1, 0.07, 12, (i) => sound.note(76 + ((i * 7) % 12), { voice: 'glass', dur: 0.06, vol: 0.04 })), [CATCH + 1, () => sound.tune('57:1 57:.5', { bpm: 170, voice: 'brass', vol: 0.05 })], ...beat(LAND, 0.09, 9, (i) => sound.note(50 - i, { voice: 'wood', dur: 0.06, vol: 0.12 })),
         [SPOON, () => sound.note(95, { voice: 'bell', dur: 1.3, vol: 0.14 })], cry(THIEF - 0.75), [THIEF, () => { sound.hiss({ from: 1800, to: 700, dur: 0.25, vol: 0.18 }); sound.glide(700, 320, { dur: 0.35, type: 'triangle', vol: 0.1 }) }], cry(FLOCK, 1350), cry(FLOCK + 0.7, 1100), cry(FLOCK + 1.2, 1400), cry(FLOCK + 1.7, 1200), ...beat(FLOCK + 1.6, 0.11, 22, (i) => sound.note(60 + ((i * 5) % 9), { voice: 'wood', dur: 0.04, vol: 0.09 })), chord(sound, FLOCK + 1.5, [48, 60, 64, 67, 72], { dur: 2.8 }), [FLOCK + 1.5, () => sound.tune('72:.5 76:.5 79:.5 84:2', { bpm: 240, voice: 'brass', vol: 0.06 })],
       ],
       shots: [
-        { at: 0, pitch: 27, near: 0.095, target: quay }, { at: GO, pitch: 27, near: 0.1, target: quay }, ...follow((t) => boats[0].way.at(boats[0].far(t)), GO + 0.9, 4.6, (t) => ({ pitch: lerp(30, 40, part(t, GO, 4.6)), near: lerp(0.16, 0.24, part(t, GO, 4.6)), off: [lerp(0.6, 1.6, part(t, GO, 4.6)), 0, 0] })), { at: 6.6, pitch: 46, near: 0.35, target: ALL }, { at: CATCH + 0.7, pitch: 46, near: 0.35, target: ALL },
+        { at: 0, pitch: 27, near: 0.095, target: quay }, { at: GO, pitch: 27, near: 0.1, target: quay }, ...follow((t) => boats[0].way.at(boats[0].far(t)), GO + 0.9, 3.7, (t) => ({ pitch: lerp(30, 40, part(t, GO, 3.7)), near: lerp(0.16, 0.24, part(t, GO, 3.7)), off: [lerp(0.6, 1.6, part(t, GO, 3.7)), 0, 0] })), { at: 5.1, pitch: 46, near: 0.35, target: ALL }, { at: CATCH + 0.7, pitch: 46, near: 0.35, target: ALL },
         { at: LAND, pitch: 27, near: 0.095, target: quay }, { at: THIEF + 0.15, pitch: 26, near: 0.085, target: quay }, { at: FLOCK + 0.4, pitch: 38, near: 0.2, target: [perch.x + 0.5, 0.2, perch.z - 0.3] }, { at: FLOCK + 1.9, pitch: 46, near: 0.34, target: ALL }, { at: END, pitch: 45, near: 0.35, target: ALL },
       ],
       light: (t) => ({ night: 0, sky: ['#86aed0', '#ffd49a'], sun: '#ffd08c', much: 0.75 * hold(t, 0, 0.8, END - 0.8, END) }),

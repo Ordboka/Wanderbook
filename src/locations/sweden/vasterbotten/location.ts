@@ -6,23 +6,10 @@ export default defineLocation({
   tagline: 'Blue snow, pink sky, a ropeway across half the county, and people who read poems in a hole in the ice.',
   coords: [64.85, 18.3],
   secrets: {
-    icehole: {
-      name: 'Poems in a hole in the ice',
-      icon: '🥶',
-      difficulty: 'easy',
-      clue: 'Off Skellefteå the sea has frozen, but somebody has sawn a swimming pool out of it. Listen for a verse.',
-      fact: 'Every winter, swimmers from all over the world come to a pool sawn out of the frozen sea. Before the races there is a poetry contest, held in the water. You have thirty seconds. The first ten go on learning to breathe again.',
-      more: `The water is about zero degrees, the pool is 25 metres long, and most people keep a woolly hat on. One year the air was at minus twenty and the pool would not stay open, so they swam between lumps of ice.
-
-One winner of the poetry came from Liverpool. His poem was about good food, good friends and somebody to help you up when you slip. There is also a contest for music in the hole. One man brought a pipe, and kept it dry in his felt hat.
-
-All this is arranged by a club called Mörkrets och kylans glada vänner: the Happy Friends of Darkness and Cold.`,
-      source: 'https://outdoorswimmer.com/challenge/event-reviews/event-review-winter-swimming-world-cup-skelleftea-sweden/',
-    },
     cheese: {
       name: 'The cheese nobody can explain',
       icon: '🧀',
-      difficulty: 'medium',
+      difficulty: 'easy',
       clue: 'In Burträsk, south of Skellefteå, there is a pot over a fire, and nobody is looking after it.',
       fact: 'In 1872, they say, a dairymaid in Burträsk forgot her cheese because a man came courting. The fire went out, more than once. The cheese became one of the best loved in Sweden. It can only be made in this one dairy, and nobody knows why.',
       more: `It is called Västerbottensost: hard, grainy, and a little like Parmesan, only sweeter. It lies on shelves of local spruce for at least fourteen months.
@@ -58,16 +45,16 @@ In the end lorries were cheaper. But some people could not let it go, and kept o
 Then those who looked after it grew old, and in 2017 the cabins stopped. They were waiting for a new owner the last time we looked.`,
       source: 'https://en.wikipedia.org/wiki/Norsj%C3%B6_ropeway',
     },
-    birches: {
-      name: 'Umeå, the City of Birches',
-      icon: '🌳',
-      fact: 'One windy afternoon in June 1888 the wooden town of Umeå burnt down. Of its 3,000 people, 2,300 lost their homes. The new streets were made wide, and almost 3,000 birches were planted along them, to stand in the way of the next fire.',
-      more: `The wind did a lot of harm that day. Sundsvall, further down the coast, burnt on the same afternoon. Help came from far away: money from California, tents and blankets from New Zealand. The king travelled up to see for himself.
+    vindel: {
+      name: 'The river that was left alone',
+      icon: '🏞️',
+      fact: 'In the 1960s the state wanted to build ten power stations in the wild Vindel River. The drawings were ready, and even the big nature societies had given up. A few hundred people had not. In 1970 the government said no, and the river still runs free.',
+      more: `The plans would have put the village of Adolfström, up in the mountains, under 38 metres of water. People along the river began to protest in 1962, and the protest spread. Fishermen, Sámi reindeer herders and scientists joined in.
 
-Sundsvall was done with wood and built in stone. Umeå trusted its trees. A row of birches full of leaves catches sparks before they reach the next roof, and a wide street does the rest.
+So did Evert Taube, a singer whose songs Swedes know by heart. He sent an open telegram to the prime minister: if this was allowed to happen, “then the devil and not I will be Swedish”. The power company answered politely and invited him to come and look at a dam. He never came.
 
-The town still calls itself Björkarnas stad, the City of Birches. Its ice hockey team is called Björklöven: the Birch Leaves.`,
-      source: 'https://en.wikipedia.org/wiki/Ume%C3%A5_city_fire',
+In 1993 parliament named four rivers in the north that may never be built in. Vindelälven is one of them. Salmon still swim up it, though they have to climb a ladder past a power station in the river below.`,
+      source: 'https://history.vattenfall.com/stories/in-the-line-of-fire/raging-protests-against-river-exploitation/',
     },
     tarnaby: {
       name: 'The silent man from Tärnaby',

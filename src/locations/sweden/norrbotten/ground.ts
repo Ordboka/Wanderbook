@@ -9,7 +9,9 @@ const flow = (ids: number[], ...mouth: Coord[]): Coord[] => [...ids.flatMap((i) 
 const plan = {
   relief, border, water, perKm: 0.077, rise: 1.5, rim: 19, center: [66.95, 20.6],
   spots: {
-    church: [67.83, 19.9, 1.25], icehotel: [67.87, 21.05, 1.02], kebnekaise: [67.9, 18.55, 1.2], gammelstad: [65.86, 21.75, 1.2],
+    icehotel: [67.87, 21.05, 1.02], kebnekaise: [67.9, 18.55, 1.2], market: [66.6, 20.0, 1.15],
+    // Where the pages inside have their landmarks.
+    kiruna: [67.8535, 20.255, 1.05], abisko: [68.349, 18.83, 0.8, 0.85], lulea: [65.583, 22.155, 0.7],
     cars: [66.04, 17.85, 1.25], golf: [65.95, 23.7, 0.95], mirror: [66.2, 20.75, 0.85], palt: [65.4, 21.3, 0.85],
   },
   routes: [

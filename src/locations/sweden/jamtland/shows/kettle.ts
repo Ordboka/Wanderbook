@@ -39,7 +39,7 @@ export default defineFinale({
 
   // One pot goes bang beside the real Storsjön, the brew runs into the lake, and the thing in it swims round, up the Ljungan and out on the hills, where it lies down as the name. Then the other pot is ready too, with the dots.
   show(stage) {
-    const { kit, root, sound, sparks } = stage, tall = isTall(), field = ground(), BANG = 2.6, IN = 3.7, NAME = 6.5, DONE = 13, POT2 = 13.9, FLY = 1.25, END = 19
+    const { kit, root, sound, sparks } = stage, tall = isTall(), field = ground(), BANG = 2.6, IN = 3.7, NAME = 6.2, DONE = 10, POT2 = 10.9, FLY = 1.25, END = 16
     const steamer = root.parent!.children.find((o) => o !== root && o.userData.live && Math.hypot(o.position.x - 0.39, o.position.z - 1.83) < 0.45); if (steamer) away(root, steamer); clear(stage, undefined, 'monster'); const land = county(stage), lake = field.lakes[0], WET = lake.y + 0.01
     const page = onLand(stage, spelt(tall), land.ground, tall ? { at: [-5.2, 12.9], wide: 5.4, own: ROUND_D } : { at: [-5.25, 12.35], wide: 10.2, own: ROUND_D }), S = page.size, { lines, dots } = dotted(page.strokes), line = pen(lines, -0.55), HIGH = 1.12, spot = (x: number, y: number) => page.put(x, y * HIGH), j0 = spot(lines[0].at(0).x, lines[0].at(0).y)
     const swim = new T.CatmullRomCurve3([...SWIM, ...((tall ? [[-8, 7.8], [-8.2, 10]] : [[-8.4, 7.6], [-10.2, 9.2]]) as P2[]), [j0.x - 0.1, j0.z - 1] as P2, [j0.x, j0.z] as P2].map(([x, z]) => V(x, 0, z)), false, 'centripetal'), FAR = swim.getLength(), p = V(), w = V()
@@ -85,7 +85,7 @@ export default defineFinale({
         [BANG, () => { sound.note(28, { voice: 'wood', dur: 0.8, vol: 0.5 }); sound.hiss({ from: 2600, to: 90, dur: 0.9, vol: 0.32 }); sparks.burst(POT, { n: 50, colors: ['#8ff0c4', '#d6ffe9', '#ffffff'], up: 3, speed: 2.4, size: 0.07 }) }], meow(BANG + 0.35, 340), [BANG + 0.4, () => sound.hiss({ from: 300, to: 900, dur: 1.4, vol: 0.15 })],
         [IN, () => { sound.hiss({ from: 1400, to: 300, dur: 0.6, vol: 0.22 }); sparks.burst(first.clone().setY(WET + 0.1), { n: 34, colors: ['#8ff0c4', '#d6ffe9', '#ffffff'], up: 2, size: 0.06 }) }],
         // It sneaks: a low line that goes up a step with every letter.
-        ...beat(IN + 0.3, 0.48, 19, (i) => { sound.note(NOTES[i % 8], { voice: 'wood', dur: 0.3, vol: 0.2 }); if (i % 2) sound.note(NOTES[i % 8] + 24, { voice: 'glass', dur: 0.4, vol: 0.05 }) }),
+        ...beat(IN + 0.3, 0.48, 13, (i) => { sound.note(NOTES[i % 8], { voice: 'wood', dur: 0.3, vol: 0.2 }); if (i % 2) sound.note(NOTES[i % 8] + 24, { voice: 'glass', dur: 0.4, vol: 0.05 }) }),
         ...dives.map((t): Cue => [t, () => { sound.hiss({ from: 1300, to: 500, dur: 0.25, vol: 0.1 }); sparks.burst(at(t), { n: 12, colors: ['#8ff0c4', '#ffffff'], up: 1.2, speed: 0.8, size: 0.045 }) }]),
         [DONE, () => sound.tune('57:1 63:2', { bpm: 170, voice: 'brass', vol: 0.05 })], [POT2 - 0.7, () => sound.glide(120, 260, { dur: 0.6, vol: 0.08, type: 'sawtooth' })],
         ...small.flatMap(({ go, home }, i): Cue[] => [[go, () => { sound.note(50 + i * 5, { voice: 'wood', dur: 0.2, vol: 0.3 }); sparks.burst(camp[1].at, { n: 22, colors: ['#ffb45e', '#ffe0a8'], up: 2, size: 0.05 }) }], [go + FLY, () => { sound.hiss({ from: 1800, to: 700, dur: 0.25, vol: 0.14 }); sparks.burst(home, { n: 12, colors: ['#8ff0c4', '#ffffff'], up: 1.2, size: 0.045 }) }], meow(go + FLY + 0.2, 720 + i * 150)]),
@@ -93,8 +93,8 @@ export default defineFinale({
       ],
       shots: seen(tall, [
         { at: 0, turn: -4, pitch: 27, near: 0.12, target: [-1.0, 0.95, 2.5] }, { at: BANG - 0.2, turn: 0, pitch: 25, near: 0.11, target: [-1.1, 1, 2.5] }, { at: IN, turn: -4, pitch: 38, near: 0.2, target: [-0.5, 0.8, 2.6] },
-        ...follow((t) => at(t), IN + 0.5, 7.4, (t) => ({ turn: -6, pitch: lerp(38, 44, part(t, IN, 7.4)), near: lerp(0.2, 0.3, part(t, IN, 7.4)), off: [0.4, 0, -0.3] })),
-        { at: 9.4, turn: -6, pitch: 47, near: 0.36, high: 0.27, target: WIDE }, { at: DONE, turn: -6, pitch: 47, near: 0.36, high: 0.27, target: WIDE }, { at: POT2 - 0.1, turn: -2, pitch: 32, near: 0.16, target: [-1.2, 0.95, 2.9] }, { at: POT2 + 0.35, turn: -3, pitch: 35, near: 0.18, target: [-1.4, 1.1, 3.3] }, { at: POT2 + 2, turn: -6, pitch: 47, near: 0.36, high: 0.3, target: WIDE }, { at: END, turn: -6, pitch: 46, near: 0.37, high: 0.3, target: WIDE },
+        ...follow((t) => at(t), IN + 0.5, 6.8, (t) => ({ turn: -6, pitch: lerp(38, 44, part(t, IN, 6.8)), near: lerp(0.2, 0.3, part(t, IN, 6.8)), off: [0.4, 0, -0.3] })),
+        { at: 8.2, turn: -6, pitch: 47, near: 0.36, high: 0.27, target: WIDE }, { at: DONE, turn: -6, pitch: 47, near: 0.36, high: 0.27, target: WIDE }, { at: POT2 - 0.1, turn: -2, pitch: 32, near: 0.16, target: [-1.2, 0.95, 2.9] }, { at: POT2 + 0.35, turn: -3, pitch: 35, near: 0.18, target: [-1.4, 1.1, 3.3] }, { at: POT2 + 2, turn: -6, pitch: 47, near: 0.36, high: 0.3, target: WIDE }, { at: END, turn: -6, pitch: 46, near: 0.37, high: 0.3, target: WIDE },
       ]),
       light: (t) => ({ night: 0.42 * hold(t, 0, 0.8, END - 0.9, END), sky: ['#1d2a56', '#4f8f86'], sun: '#b7d8e8', much: 0.85 * hold(t, 0, 0.8, END - 0.9, END) }),
       play(t) {

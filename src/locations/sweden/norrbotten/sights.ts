@@ -1,11 +1,12 @@
 // What the big things of the county do when somebody reads about them.
 import * as T from 'three'
-import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
-import { WHITE, doll, face, flag, limb, show } from '../shared'
+import { reindeer } from '@/locations/norway/trondelag/parts'
+import { doll, flag, limb, show } from '../shared'
 import { ground } from './ground'
-import { birch, kirunaChurch, sleeper, sleigh, stoneChurch, trailers } from './models'
+import { GOLD } from './models'
 
 export type Cue = [number, () => void]
 export type Stage = Pick<World3D, 'kit' | 'root' | 'sound' | 'sparks' | 'act' | 'secret' | 'every'>
@@ -15,44 +16,6 @@ export const bob = (t: number, a: number, b: number, i = 0) => (t > a && t < b ?
 
 export function sights({ kit, root, sound, sparks, act }: Stage) {
   const land = ground(), { spot } = land
-
-  // ---------- the church that took the road ----------
-  {
-    const s = spot('church'), g = kit.live(root, s.x, s.y, s.z), OLD = -0.66, NEW = 0.6, SIZE = 0.9, UP = 0.13, REST = 0.035
-    kit.box(g, '#a9adb2', 2.2, 0.016, 0.62, 0, 0.004, -0.02); for (const z of [-0.36, 0.32]) kit.box(g, '#f4f8fa', 2.16, 0.045, 0.06, 0, 0, z)
-    kit.box(g, '#c9c4ba', 0.74, 0.02, 0.74, NEW, 0.014, -0.02)
-    const slab = kit.live(g, OLD, 0, -0.02); kit.box(slab, '#c9c4ba', 0.7, 0.024, 0.7, 0, 0.008, 0); kit.box(slab, '#a5a097', 0.56, 0.01, 0.56, 0, 0.026, 0)
-    // The mountain that is being emptied: terraces of waste rock, and the tower over the shaft.
-    for (const [r, y, h, c] of [[0.42, 0, 0.12, '#a3a7ae'], [0.32, 0.12, 0.11, '#dfe7ec'], [0.23, 0.23, 0.1, '#92979f'], [0.13, 0.33, 0.07, '#e6edf1']] as const) kit.disk(g, c, r, h, -0.72, y, -0.82, r * 0.9, 11)
-    const head = kit.group(g, -0.2, 0, -0.84); kit.box(head, '#6f8fa8', 0.2, 0.62, 0.2); kit.box(head, '#5c7a94', 0.3, 0.16, 0.24, 0, 0.62, 0); kit.box(head, kit.window, 0.26, 0.04, 0.245, 0, 0.68, 0); kit.box(head, '#dfe7ec', 0.31, 0.02, 0.25, 0, 0.78, 0); kit.rod(head, '#5c7a94', [0.1, 0.5, 0.05], [0.4, 0.02, 0.05], 0.022)
-    // The new centre, with its round town hall.
-    kit.disk(g, '#d9c69a', 0.2, 0.2, 0.62, 0, -0.84, 0.2, 26); kit.disk(g, kit.window, 0.203, 0.03, 0.62, 0.07, -0.84, 0.203, 26); kit.disk(g, kit.window, 0.203, 0.03, 0.62, 0.135, -0.84, 0.203, 26); kit.disk(g, '#f2f6f8', 0.2, 0.015, 0.62, 0.2, -0.84); for (const x of [-0.03, 0.03]) kit.rod(g, '#3e4350', [0.9 + x, 0, -0.8], [0.9 + x, 0.52, -0.8], 0.012); kit.box(g, '#3e4350', 0.1, 0.1, 0.05, 0.9, 0.42, -0.8); kit.disk(g, WHITE, 0.036, 0.056, 0.9, 0.47, -0.828).rotation.x = Math.PI / 2
-    const church = kit.live(g), body = kirunaChurch(kit, church, SIZE), cast = kit.live(g), rig = trailers(kit, cast), pilot = doll(kit, cast, '#f2d21f', { hat: '#ffffff', trousers: '#2b3a5a' }), hands = limb(kit, pilot, '#f2d21f', 1); kit.box(pilot, '#23222a', 0.13, 0.045, 0.06, 0, 0.22, 0.13); void body
-    const cracks = kit.live(cast, OLD, 0.03, -0.02); for (let i = 0; i < 9; i++) { let a = (i / 9) * TAU + 0.3, x = 0.2 * Math.cos(a), z = 0.2 * Math.sin(a); for (let k = 0; k < 4; k++) { const u = x + 0.1 * Math.cos(a), v = z + 0.1 * Math.sin(a); kit.rod(cracks, '#2c2730', [x, 0, z], [u, 0, v], 0.013 - k * 0.0025); x = u; z = v; a += (dice(i, k) - 0.5) * 1.7 } }
-    const hole = kit.live(cast, OLD, 0.024, -0.02); kit.disk(hole, '#7b6f6a', 0.44, 0.012, 0, 0, 0, 0.41, 17); kit.disk(hole, '#4c4247', 0.35, 0.015, 0, 0, 0, 0.34, 15); kit.disk(hole, '#1f1a22', 0.26, 0.018, 0.02, 0, -0.03, 0.25, 13); for (let i = 0; i < 12; i++) { const a = i * 2.4, r = 0.4 + 0.06 * dice(i, 1); kit.ball(hole, ['#8d8078', '#a59a90'][i % 2], 0.035 + 0.02 * dice(i, 2), Math.cos(a) * r, 0.01, Math.sin(a) * r, 0.025) }
-    const COATS = ['#2f6fae', '#d8402f', '#e8b63e', '#3f7a5c', '#7a4a94', '#c96a3c', '#22262f', '#e0679a', '#5a8fa8', '#b8322c'], crowd = COATS.map((c, i) => { const d = doll(kit, cast, c, { hat: i % 3 === 2 ? '#3a4660' : undefined, hair: ['#e2c069', '#6d4630', '#c9c5bd'][i % 3], skirt: i % 4 === 1 ? '#3a4660' : undefined }), arm = limb(kit, d, c, 1), cup = kit.live(arm, 0.02, -0.19, 0); kit.disk(cup, '#ffffff', 0.032, 0.06, 0, -0.01, 0.02, 0.038, 9); kit.disk(cup, '#5b3a26', 0.033, 0.005, 0, 0.05, 0.02, 0.033, 9); const back = i > 4; return { d, arm, cup, x: back ? -0.5 + (i - 5) * 0.27 : -0.95 + i * 0.45, z: back ? -0.58 : 0.98 + 0.08 * (i % 2), back } })
-    const camera = kit.live(cast, 0.18, 0, 0.86); for (const a of [0.4, 2.5, 4.6]) kit.rod(camera, '#3e4350', [0, 0.22, 0], [0.09 * Math.cos(a), 0, 0.09 * Math.sin(a)], 0.009); kit.box(camera, '#23222a', 0.08, 0.08, 0.15, 0, 0.2, 0); kit.box(camera, '#d8362e', 0.02, 0.02, 0.02, 0, 0.28, 0.05)
-    const at = (t: number) => (t < 3.4 ? lerp(NEW, OLD, ramp(t, 0.25, 1.3)) : lerp(OLD, NEW, part(t, 3.4, 9.6)))
-    act('church', g, {
-      seconds: 14.5,
-      cues: [[0.3, () => sound.glide(260, 900, { dur: 0.9, vol: 0.06 })], [1.6, () => { sound.note(28, { voice: 'organ', dur: 1, vol: 0.2 }); sound.hiss({ from: 300, to: 90, dur: 0.9, vol: 0.18 }) }], [2.3, () => sound.glide(130, 210, { dur: 0.6, vol: 0.07 })], ...[3.5, 4.5, 5.5, 6.5, 7.5, 8.5].map((q, i): Cue => [q, () => { sound.hiss({ from: 160, to: 130, dur: 0.95, vol: 0.12 }); sound.tune('43:.5 47:.5 50:.5 47:.5', { bpm: 150, voice: 'wood', vol: 0.09 + i * 0.006 }) }]), [6.3, () => { sound.hiss({ from: 500, to: 50, dur: 1.2, vol: 0.3 }); sound.note(24, { voice: 'organ', dur: 1, vol: 0.22 }); sparks.burst(V(s.x + OLD, s.y + 0.1, s.z), { n: 34, colors: ['#e9eff3', '#b9aca2', '#8d8078'], up: 1.1, speed: 0.9 }) }], ...[11, 11.8, 12.6].map((q): Cue => [q, () => { sound.note(67, { voice: 'bell', dur: 1.4, vol: 0.13 }); sound.note(60, { voice: 'bell', dur: 1.4, vol: 0.08, delay: 0.4 }) }])],
-      play(t) {
-        // Rewind to the old place, then: up on wheels, down the road, and the ground falls in where it stood.
-        cast.visible = t > 0; const x = at(t), lift = hold(t, 2.1, 2.7, 10.5, 11), shake = hold(t, 1.5, 1.6, 2, 2.2)
-        church.position.set(x + 0.008 * Math.sin(t * 57) * shake, REST + UP * lift + 0.06 * hop(t, 0.25, 1.3) + (t > 3.4 && t < 9.6 ? 0.003 * Math.sin(t * 17) : 0), -0.02); church.rotation.z = 0.02 * Math.sin(t * 41) * shake + 0.004 * Math.sin(t * 5) * hold(t, 3.4, 3.6, 9.4, 9.6)
-        const under = t < 3.4 ? lerp(-1.25, OLD, ramp(t, 2.6, 3.3)) : t < 11 ? x : lerp(NEW, 1.35, ramp(t, 11, 12)); show(rig, hold(t, 2.5, 2.8, 11.6, 12), 0.92); rig.position.set(under, 0.02, -0.02); rig.roll(under)
-        show(cracks, hold(t, 1.4, 2, 12.9, 13.7)); cracks.scale.y = 1; show(hole, hold(t, 6.2, 6.9, 13.2, 14)); hole.scale.y = 1; slab.visible = t < 6.5 || t > 13.6; slab.position.y = -0.05 * part(t, 6.2, 6.5) * (t < 13 ? 1 : 0); slab.rotation.z = -0.12 * part(t, 6.2, 6.5) * (t < 13 ? 1 : 0)
-        show(pilot, hold(t, 2.6, 3, 13.3, 13.9), 0.55); pilot.position.set(Math.min(1.0, x + 0.42), 0.02 + bob(t, 3.4, 9.6), 0.44); pilot.rotation.y = t > 3.4 && t < 9.6 ? -0.5 : t < 10 ? -2.4 : 0; hands.rotation.x = -1.2 + 0.12 * Math.sin(t * 6)
-        crowd.forEach(({ d, arm, cup, x: px, z, back }, i) => {
-          const coffee = hold(t, 11.2 + (i % 5) * 0.1, 11.6 + (i % 5) * 0.1, 13.3, 13.7), near = Math.exp(-(((px - x) / 0.35) ** 2)) * hold(t, 3.4, 3.6, 9.5, 10)
-          show(d, hold(t, 2.4 + i * 0.09, 2.8 + i * 0.09, 13.6, 14.2), 0.55); d.position.set(px, 0.01 + 0.05 * Math.abs(Math.sin(t * 8 + i)) * near, z)
-          face(d, lerp(x - px, 0.1, coffee), back ? 0.6 : lerp(-0.7, 0.8, coffee)); arm.rotation.set(lerp(-0.2, -2.7, near) - 1.5 * coffee - 0.5 * hold(t, 12.2 + (i % 4) * 0.12, 12.5 + (i % 4) * 0.12, 12.8, 13.1), 0, 0.5 * Math.sin(t * 9 + i) * near); show(cup, coffee)
-        })
-        show(camera, hold(t, 2.6, 3, 13.6, 14.2), 0.9); camera.rotation.y = Math.atan2(x - 0.18, -1)
-      },
-      focus: 0.104, look: [0, 0.32, 0.15], walk: [[0, 0, 33]], photo: 7,
-    })
-  }
 
   // ---------- the Icehotel ----------
   {
@@ -132,36 +95,57 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     cap.scale.y = LOW
   }
 
-  // ---------- Gammelstad ----------
+  // ---------- the market when it is coldest ----------
   {
-    const s = spot('gammelstad'), g = kit.live(root, s.x, s.y, s.z), nave = stoneChurch(kit, g); nave.position.set(-0.1, 0, -0.26); nave.scale.setScalar(1.15)
-    kit.disk(g, '#cdc49a', 1.12, 0.012, 0, 0, 0, 1.08, 34); kit.disk(g, '#e8eef0', 0.6, 0.016, 0, 0, -0.28, 0.58, 26).scale.x = 1.35
-    const HERO: P2 = [0.08, 0.5], SPOTS: [number, number, number][] = [[-0.62, -0.86, 0.3], [-0.24, -0.96, 0], [0.16, -0.96, 0], [0.56, -0.86, -0.2], [-0.94, -0.52, 0.8], [0.92, -0.5, -0.7], [-1.0, -0.12, 0.9], [1.0, -0.1, -0.9], [-0.92, 0.28, 0.55], [0.94, 0.3, -0.5], [-0.62, 0.42, 0.25], [0.72, 0.62, -0.3]]
-    const sets = [0, 1, 2, 3].map(() => [kit.live(g), kit.live(g)] as const); SPOTS.forEach(([x, z, turn], i) => sleeper(kit, g, sets[i % 3][0], sets[i % 3][1], x, z, turn, i)); sleeper(kit, g, sets[3][0], sets[3][1], ...HERO, 0, 3, 1.35)
-    birch(kit, g, -0.75, 0.05, 0.6, 0); birch(kit, g, 0.72, -0.05, 0.6, 0)
-    const cast = kit.live(g), sleds = [0, 1].map(() => sleigh(kit, cast)), WEAR = ['#7a2f38', '#3f5a4c', '#2f4a6b', '#5a4a40', '#8a6a3c', '#4a3a5a'], folk = WEAR.map((c, i) => doll(kit, cast, c, i % 2 ? { hat: '#2b2430', trousers: '#3a3230' } : { skirt: ['#5a2430', '#2f4a6b', '#4a3a30'][i / 2], scarf: ['#f4efe3', '#e8b63e', '#c9d6dd'][i / 2] }))
-    const boy = doll(kit, cast, '#2f5a86', { trousers: '#3a3230', hair: '#e2c069' }), arms = [-1, 1].map((k) => limb(kit, boy, '#2f5a86', k)), girl = doll(kit, cast, '#b8322c', { skirt: '#3a4660', hair: '#8a5a34' }), hand = limb(kit, girl, '#b8322c', -1), pot = kit.live(hand, -0.02, -0.19, 0.03); kit.disk(pot, '#c8773c', 0.05, 0.08, 0, 0, 0, 0.032, 10); kit.rod(pot, '#c8773c', [0.03, 0.03, 0], [0.09, 0.08, 0], 0.01); const cap = kit.live(boy); kit.disk(cap, '#2b2430', 0.08, 0.05, 0.13, 0.2, 0.08)
-    const notes = [0, 1, 2, 3, 4].map((i) => { const q = kit.live(cast); kit.ball(q, '#2f4a6b', 0.03, 0, 0, 0, 0.022, 0.014); kit.rod(q, '#2f4a6b', [0.025, 0, 0], [0.025, 0.12, 0], 0.007); kit.box(q, '#2f4a6b', 0.045, 0.02, 0.01, 0.045, 0.1, 0); void i; return q }), DOOR: P2 = [HERO[0] - 0.08, HERO[1] + 0.22], WINDOW: P2 = [HERO[0] + 0.12, HERO[1] + 0.32], PATH: [P2, P2, P2] = [[-0.45, 0.8], [-0.45, 0.2], [-0.22, 0.04]]
-    act('gammelstad', g, {
-      seconds: 15.5,
-      cues: [...[0.6, 0.9, 1.2, 1.5, 1.8, 2.1].map((q): Cue => [q, () => sound.note(88, { voice: 'glass', dur: 0.1, vol: 0.07 })]), ...[3, 3.3, 3.6, 3.9].map((q, i): Cue => [q, () => sound.note(46 + i * 2, { voice: 'wood', dur: 0.09, vol: 0.2 })]), ...[4.4, 5.2, 6].map((q): Cue => [q, () => sound.note(60, { voice: 'bell', dur: 1.3, vol: 0.14 })]), ...[7.9, 8.1, 8.3].map((q): Cue => [q, () => sound.note(62, { voice: 'wood', dur: 0.07, vol: 0.22 })]), [8.8, () => sound.tune('67:.5 69:.5 71 74 71:.5 69:.5 67 69:1.5', { bpm: 210, voice: 'brass', vol: 0.09 })], [11.1, () => sound.tune('79:.5 83:.5 86', { bpm: 210, voice: 'glass', vol: 0.12 })], ...[13.7, 13.95, 14.2, 14.45].map((q, i): Cue => [q, () => sound.note(52 - i * 2, { voice: 'wood', dur: 0.09, vol: 0.2 })])],
-      play(t) {
-        // They come, the shutters open, church, and then somebody sings at a window. On Monday it is as shut as before.
-        cast.visible = t > 0; const open = (i: number) => t > 3 + i * 0.3 && t < 13.7 + i * 0.25; sets.forEach(([a, b], i) => { a.visible = !open(i); b.visible = open(i) })
-        nave.bell.rotation.z = 0.7 * Math.sin((t - 4.3) * 7.5) * hold(t, 4.2, 4.4, 6.4, 6.9)
-        sleds.forEach((q, i) => { const m = i ? -1 : 1, x = m * lerp(-1.06, -0.74, ramp(t, 0.6, 2.3)) - m * 0.32 * ramp(t, 12.9, 14.3), away = t > 12.8; show(q, hold(t, 0.4, 0.8, 13.9, 14.4), 0.62); q.position.set(x, 0.012 + 0.012 * Math.abs(Math.sin(t * 9)) * (t < 2.3 || away ? 1 : 0), 0.93 - 0.12 * Math.abs(x) + (i ? 0.02 : 0)); q.rotation.y = (i ? Math.PI : 0) + (away ? Math.PI * ramp(t, 12.6, 13) : 0) })
-        folk.forEach((d, i) => {
-          const left = i < 3, go = 4 + (i % 3) * 0.35 + (left ? 0 : 0.2), k = part(t, go, go + 2.4), m = left ? 1 : -1, a: P2 = left ? [-0.62 + (i % 3) * 0.14, 0.8] : [0.62 - (i % 3) * 0.14, 0.86], [, b, c] = PATH, bend: P2 = left ? b : [0.27, 0.2]
-          const [p, q, f] = k < 0.5 ? [a, bend, k * 2] : [bend, c, k * 2 - 1]; show(d, hold(t, 2.3 + i * 0.1, 2.7 + i * 0.1, go + 2.2, go + 2.5), 0.5); d.position.set(lerp(p[0], q[0], f), 0.014 + bob(t, go, go + 2.4, i), lerp(p[1], q[1], f)); if (k > 0) face(d, q[0] - p[0], q[1] - p[1]); else d.rotation.y = 0.4 * m
-        })
-        const come = ramp(t, 7, 7.8), inside = ramp(t, 11.7, 12.5), bx = lerp(lerp(0.75, WINDOW[0], come), DOOR[0] + 0.02, inside), bz = lerp(lerp(1.0, WINDOW[1], come), DOOR[1], inside), knock = hold(t, 7.8, 7.9, 8.4, 8.5), sing = hold(t, 8.7, 9, 11, 11.2)
-        show(boy, hold(t, 6.8, 7.1, 12.3, 12.6), 0.62); boy.position.set(bx, 0.014 + bob(t, 7, 7.8) + bob(t, 11.7, 12.5), bz); boy.rotation.set(-0.12 * sing, t < 7.8 ? -1.9 : lerp(lerp(Math.PI, 2.0, sing), -2.4, ramp(t, 11.4, 11.8)), 0.08 * Math.sin(t * 5) * sing); arms.forEach((m, i) => m.rotation.set(-0.9 * sing - (i ? 1.7 + 0.3 * Math.sin(t * 31) : 0) * knock, 0, (i ? 1 : -1) * (0.15 + 0.9 * sing)))
-        notes.forEach((q, i) => { const k = part(t, 8.8 + i * 0.38, 10.4 + i * 0.38); show(q, k > 0 && k < 1 ? Math.min(1, 6 * k, 5 * (1 - k)) : 0, 1.15); q.position.set(bx + 0.05 + 0.12 * Math.sin(k * 5 + i) + 0.1 * (i % 3), 0.38 + 0.5 * k, bz + 0.02); q.rotation.z = 0.25 * Math.sin(k * 7) })
-        show(girl, hold(t, 11, 11.3, 12.5, 12.8), 0.6); girl.position.set(DOOR[0] - 0.12 * (1 - inside), 0.014 + 0.05 * hop(t, 11.3, 11.6), DOOR[1] + 0.03); girl.rotation.y = lerp(0.6, 2.6, inside); hand.rotation.x = -1.5 - 0.2 * Math.sin(t * 6)
-      },
-      focus: 0.107, look: [0, 0.28, 0.25], walk: [[0, 0, 34], [6.6, 0, 34], [8, 0, 28, 0.66], [12.4, 0, 28, 0.66], [13.6, 0, 34]], photo: 9.9,
+    const s = spot('market'), g = kit.live(root, s.x, s.y, s.z), R = 1.12
+    kit.disk(g, '#f6fafc', R, 0.012, 0, 0, 0, R * 0.98, 38); const ice = kit.disk(g, '#cfe3ee', 0.5, 0.008, 0, 0.008, 0.46, 0.5, 34); ice.scale.x = 1.8
+    for (const [x, z, h] of [[-0.96, -0.3, 0.42], [-0.72, -0.78, 0.5], [0.76, -0.76, 0.46], [0.98, -0.32, 0.4]] as const) { const t = kit.spruce(g, x, z, h, 0.01, { snow: true, color: '#31564b' }); t.scale.x = t.scale.z = t.scale.y * 0.72 }
+    // Six stalls in a half circle behind the ice. In the story there was nothing here, so each can fold up and go.
+    const CLOTH = ['#d8402f', '#2f6fae', '#e8b63e', '#3f7a5c', '#c96a3c', '#7a4a94'], stalls = CLOTH.map((c, i) => {
+      const a = lerp(-2.62, -0.52, i / 5), q = kit.live(g, 0.84 * Math.cos(a), 0.012, 0.14 + 0.72 * Math.sin(a)), b = kit.group(q); b.rotation.y = Math.atan2(-q.position.x, 0.9 - q.position.z)
+      kit.box(b, '#a9764a', 0.3, 0.1, 0.13); kit.box(b, '#f6fafc', 0.31, 0.012, 0.14, 0, 0.1, 0); for (const x of [-0.145, 0.145]) for (const z of [-0.1, 0.07]) kit.rod(b, '#6d4630', [x, 0, z], [x, z < 0 ? 0.34 : 0.29, z], 0.01)
+      for (let k = 0; k < 6; k++) { const w = kit.box(b, k % 2 ? '#fbf8ef' : c, 0.056, 0.014, 0.27, -0.14 + k * 0.056, 0.31, -0.01); w.rotation.x = 0.28; kit.box(b, k % 2 ? '#fbf8ef' : c, 0.056, 0.035, 0.01, -0.14 + k * 0.056, 0.237, 0.118) }
+      kit.box(b, kit.glow('#ffd98a', '#f3e2b0'), 0.03, 0.04, 0.03, 0, 0.23, 0.05); kit.halo(b, '#ffc86a', 0.42, 0, 0.24, 0.12)
+      // Skins, knives with handles of horn, cups of birch, mittens, cloudberry jam, and sweets.
+      if (i === 0) for (const x of [-0.09, 0, 0.09]) kit.ball(b, ['#a3917c', '#efe8da', '#8f7a66'][Math.round(x / 0.09) + 1], 0.045, x, 0.12, 0.01, 0.018, 0.055)
+      else if (i === 1) for (let k = 0; k < 5; k++) { kit.box(b, '#d9dee4', 0.05, 0.006, 0.01, -0.1 + k * 0.05, 0.115, 0.02).rotation.y = 0.9; kit.rod(b, '#e9dcc0', [-0.115 + k * 0.05, 0.118, 0.04], [-0.135 + k * 0.05, 0.118, 0.065], 0.008) }
+      else if (i === 2) for (let k = 0; k < 4; k++) kit.disk(b, '#c98f55', 0.02, 0.034, -0.1 + k * 0.066, 0.11, 0.01 + 0.03 * (k % 2), 0.026, 10)
+      else if (i === 3) for (let k = 0; k < 4; k++) { kit.ball(b, ['#d8402f', '#f4efe2', '#2f6fae', '#e8b63e'][k], 0.024, -0.1 + k * 0.066, 0.12, 0.02, 0.012, 0.036); kit.ball(b, ['#d8402f', '#f4efe2', '#2f6fae', '#e8b63e'][k], 0.012, -0.076 + k * 0.066, 0.12, 0.03, 0.01) }
+      else if (i === 4) for (let k = 0; k < 5; k++) { kit.disk(b, '#f0962e', 0.018, 0.034, -0.11 + k * 0.055, 0.11, 0.02, 0.018, 10); kit.disk(b, '#fbf8ef', 0.019, 0.01, -0.11 + k * 0.055, 0.144, 0.02, 0.019, 10) }
+      else for (let k = 0; k < 9; k++) kit.ball(b, ['#ff6a9a', '#ffd23f', '#6fd0c0'][k % 3], 0.016, -0.1 + (k % 5) * 0.05, 0.12, k > 4 ? 0.045 : 0.005)
+      return q
     })
-    sets.forEach(([, b]) => (b.visible = false))
+    const balloons = kit.live(g, 0.98, 0, 0.32), strings = [['#e8402f', 0, 0.62], ['#ffd23f', -0.09, 0.54], ['#3f9fe0', 0.09, 0.56], ['#ff7ab0', 0.02, 0.48]].map(([c, x, y], i) => { const q = kit.live(balloons); kit.ball(q, c as string, 0.056, x as number, y as number, 0.02 * i, 0.066); kit.rod(q, '#6b7686', [x as number, (y as number) - 0.06, 0.02 * i], [0, 0.22, 0], 0.003); return q })
+    const seller = doll(kit, balloons, '#3f7a5c', { hat: '#d8402f' }), hold1 = limb(kit, seller, '#3f7a5c', 1); seller.scale.setScalar(0.55); seller.position.set(0.02, 0.012, -0.03); seller.rotation.y = -0.7; hold1.rotation.x = -2.2
+    const COATS = ['#27508f', '#a83a2c', '#e8b63e', '#5a8fa8', '#7a4a94'], folk = COATS.map((c, i) => { const d = doll(kit, g, c, { hat: ['#a83a2c', '#f4efe2', '#2f4f9a', '#d8402f', '#ffd23f'][i], hair: ['#6d4630', '#c9c5bd', '#8a5a34', '#e2c069', '#3a2c28'][i] }), arm = limb(kit, d, c, 1); return { d, arm, x: [-0.5, -0.16, 0.2, 0.52, -0.72][i], z: [-0.06, -0.2, -0.22, -0.08, 0.3][i], turn: [-2.7, 3.0, 3.3, 2.6, 2.2][i] } })
+    // The king's man: a black hat, a white collar, a table and a very large book.
+    const cast = kit.live(g), man = doll(kit, cast, '#2c2f3a', { trousers: '#2c2f3a', hair: '#6d4630' }), pen = limb(kit, man, '#2c2f3a', 1), other = limb(kit, man, '#2c2f3a', -1), hat = kit.live(man, 0, 0.47, 0), wool = kit.live(man, 0, 0.475, -0.01); man.scale.setScalar(0.66)
+    kit.disk(man, '#fbf8ef', 0.1, 0.025, 0, 0.315, 0, 0.07, 14); kit.disk(hat, '#1d1f28', 0.15, 0.014, 0, 0, 0, 0.15, 16); kit.disk(hat, '#1d1f28', 0.075, 0.12, 0, 0.01, 0, 0.065, 12); kit.disk(hat, GOLD, 0.078, 0.02, 0, 0.018, 0, 0.077, 12); kit.ball(wool, '#d8402f', 0.1, 0, 0, 0, 0.08); kit.ring(wool, '#ffd23f', 0.084, 0.018, 0, -0.012, 0).rotation.x = Math.PI / 2; kit.ball(wool, '#ffd23f', 0.036, 0, 0.09, 0)
+    kit.rod(pen, '#f8f4ea', [0, -0.2, 0], [0.02, -0.08, 0.05], 0.008); const won = kit.live(other, 0, -0.19, 0.02); won.rotation.x = Math.PI; kit.rod(won, '#6b7686', [0, 0, 0], [0, 0.34, 0], 0.005); kit.ball(won, '#e8402f', 0.09, 0, 0.42, 0, 0.105)
+    const desk = kit.live(cast, 0, 0.018, 0.4); kit.box(desk, '#7a4a30', 0.34, 0.02, 0.2, 0, 0.14, 0); for (const x of [-0.14, 0.14]) for (const z of [-0.07, 0.07]) kit.box(desk, '#5f3825', 0.02, 0.14, 0.02, x, 0, z); const book = kit.live(desk, 0, 0.16, 0); for (const m of [-1, 1]) { kit.box(book, '#8a2f28', 0.1, 0.012, 0.13, m * 0.052, 0, 0); kit.box(book, '#fbf6e4', 0.092, 0.018, 0.12, m * 0.05, 0.008, 0); for (let k = 0; k < 4; k++) kit.box(book, '#7d7468', 0.065, 0.002, 0.006, m * 0.05, 0.026, -0.04 + k * 0.025) } const lid = kit.live(desk, 0, 0.16, 0); kit.box(lid, '#8a2f28', 0.12, 0.045, 0.14); kit.box(lid, GOLD, 0.03, 0.047, 0.03)
+    // Those he waited for come over the ice, one reindeer and one sledge each.
+    const team = CLOTH.map((c, i) => { const q = kit.live(cast), deer = reindeer(kit, q, 0.52, ['#a3917c', '#8f7a66', '#d9d0c2'][i % 3]); deer.position.x = 0.2; kit.cut(q, '#b9824f', [[-0.24, 0.012], [0.02, 0.012], [0.07, 0.07], [-0.24, 0.07]], 0.1); kit.ball(q, c, 0.075, -0.13, 0.08, 0, 0.05, 0.05); kit.ball(q, '#f4efe2', 0.04, -0.04, 0.085, 0, 0.032, 0.045); kit.rod(q, '#7a4a30', [0.05, 0.05, 0], [0.14, 0.1, 0], 0.006); const d = doll(kit, q, COATS[i % 5], { hat: ['#a83a2c', '#2f4f9a', '#d8402f'][i % 3] }); d.scale.setScalar(0.5); d.position.set(0.06, 0, 0.12); d.rotation.y = Math.PI / 2; return { q, deer, d } })
+    const puffs = Array.from({ length: 6 }, () => { const q = kit.live(g); kit.ball(q, '#ffffff', 0.03); return q })
+    // From behind the trees on the left, over the ice in front of the desk, and up to the place where the stall will stand.
+    const lane = stalls.map((q) => new T.CatmullRomCurve3([V(-1.06, 0, 0.42), V(-0.6, 0, 0.74), V(0.02, 0, 0.8), V(0.56, 0, 0.5), V(lerp(0.5, q.position.x, 0.5), 0, 0.06), V(q.position.x * 0.82, 0, q.position.z + 0.14)]))
+    const pose = (t: number, wall: number) => {
+      cast.visible = t > 0; const empty = hold(t, 0.2, 0.8, 99, 100)
+      stalls.forEach((q, i) => { const k = t < 1 ? 1 - empty : pop(part(t, 7.6 + (5 - i) * 0.1, 8.1 + (5 - i) * 0.1)); show(q, k) }); show(balloons, t < 1 ? 1 - empty : pop(part(t, 8.7, 9.2)))
+      strings.forEach((q, i) => (q.rotation.z = 0.06 * Math.sin(wall * 1.3 + i)))
+      folk.forEach(({ d, arm, x, z, turn }, i) => { const k = t < 1 ? 1 - empty : ramp(t, 8.4 + i * 0.12, 8.8 + i * 0.12), party = hold(t, 10.4, 10.7, 13.4, 13.9); show(d, k, 0.6); d.position.set(x, 0.016 + 0.045 * Math.abs(Math.sin(t * 7 + i)) * party, z); d.rotation.y = lerp(turn + 0.25 * Math.sin(wall * 0.7 + i * 2), -x * 0.6, party); arm.rotation.x = lerp(-0.9 - 0.35 * Math.max(0, Math.sin(wall * 1.1 + i)), -2.7, party) })
+      // He writes down the first, then the second, and soon he can only point.
+      const stand = hold(t, 0.7, 1.1, 14.3, 14.8); show(man, stand, 0.66); man.position.set(0, 0.018 + 0.04 * Math.abs(Math.sin(t * 7)) * hold(t, 11.8, 12.1, 13.8, 14.1) + 0.05 * hop(t, 8.2, 8.6), 0.2); man.rotation.y = t < 7.6 ? 0.9 * Math.sin((t - 3) * 1.2) * hold(t, 2.8, 3.2, 7, 7.5) : t < 11 ? 2.9 * hold(t, 7.9, 8.3, 9.6, 10.2) : 0; pen.rotation.x = -1.35 + 0.22 * Math.sin(t * (3 + 2.4 * part(t, 3, 7)) * 3) * hold(t, 3, 3.2, 7.4, 7.6) - 1.3 * hold(t, 11.8, 12.1, 13.8, 14.1); other.rotation.x = -0.5 - 2.1 * ramp(t, 11.2, 11.7)
+      show(hat, 1 - ramp(t, 10.5, 10.8)); show(wool, pop(part(t, 10.7, 11.1)) * (t > 10.7 ? 1 : 0)); show(won, pop(part(t, 11.3, 11.7)) * (t > 11.3 ? 1 : 0))
+      show(desk, stand); book.visible = t < 10.2; lid.visible = t >= 10.2; lid.position.y = 0.16 + 0.04 * hop(t, 10.2, 10.45)
+      team.forEach(({ q, deer, d }, i) => { const a = 1.5 + i * 0.62, k = part(t, a, a + 3.4), e = 1 - (1 - k) ** 1.25, c = lane[i], p = c.getPointAt(Math.min(0.999, e)), v = c.getTangentAt(Math.min(0.999, e)); show(q, t < a ? 0 : Math.min(1, 6 * k) * (1 - ramp(t, 7.5 + (5 - i) * 0.1, 7.9 + (5 - i) * 0.1))); q.position.set(p.x, 0.018, p.z); q.rotation.y = Math.atan2(-v.z, v.x); const go = k > 0 && k < 1 ? 1 : 0; deer.position.y = 0.014 * Math.abs(Math.sin(t * 11 + i)) * go; d.position.y = 0.012 * Math.abs(Math.sin(t * 10 + i)) * go })
+      // Thirty below. Everybody's breath stands in the air.
+      puffs.forEach((q, i) => { const k = ((wall * 0.4 + i / 6) % 1 + 1) % 1, f = folk[i % 5]; show(q, (i === 5 ? (t > 1.1 && t < 14 ? 1 : 0) : t < 0.2 || t > 9 ? 1 : 0) * Math.min(1, 6 * k) * (1 - k), 0.6 + 1.2 * k); if (i === 5) q.position.set(0.02, 0.27 + 0.12 * k, 0.32); else q.position.set(f.x + Math.sin(f.turn) * 0.08, 0.25 + 0.14 * k, f.z + Math.cos(f.turn) * 0.08) })
+    }
+    act('market', g, {
+      seconds: 15,
+      cues: [[0.2, () => sound.hiss({ from: 500, to: 160, dur: 0.9, vol: 0.12 })], [1, () => sound.tune('48:.5 55:1', { bpm: 130, voice: 'brass', vol: 0.09 })], ...[1.6, 2.3, 3, 3.7, 4.4, 5.1, 5.8, 6.5].map((q, i): Cue => [q, () => { sound.tune('79:.25 79:.25 84:.5', { bpm: 170, voice: 'bell', vol: 0.05 + i * 0.006 }); sound.note(43 + (i % 2) * 5, { voice: 'wood', dur: 0.08, vol: 0.1 }) }]), ...[0, 1, 2, 3, 4, 5].map((i): Cue => [7.7 + i * 0.1, () => sound.note([60, 64, 67, 72, 76, 79][i], { voice: 'wood', dur: 0.1, vol: 0.14 })]), [8.8, () => sound.tune('67:.5 71:.5 74:.5 79:1', { bpm: 210, voice: 'glass', vol: 0.1 })], [10.2, () => sound.note(36, { voice: 'wood', dur: 0.12, vol: 0.26 })], [10.7, () => sound.tune('67:.5 67:.5 71:.5 74:.5 72:.5 71:.5 69:1 66:.5 66:.5 69:.5 72:.5 71:.5 69:.5 67:1', { bpm: 215, voice: 'brass', vol: 0.09 })], [11.4, () => sound.glide(420, 900, { dur: 0.3, vol: 0.07 })], [12, () => sparks.burst(V(s.x, s.y + 0.6, s.z + 0.1), { n: 26, colors: CLOTH, up: 0.8, speed: 0.9 })]],
+      play: (t) => pose(t, t), idle: (t) => pose(0, t), focus: 0.082, look: [0, 0.08, 0.5], walk: [[0, 0, 36]], photo: 0,
+    })
+    pose(0, 0)
   }
-  void boing
 }

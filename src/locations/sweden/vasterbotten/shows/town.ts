@@ -3,9 +3,9 @@ import { boing, dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import { ink } from '@/engine/landscape'
 import { dots } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, beat, chord, crowd, mould, onLand } from '@/engine/stagecraft'
+import { V, away, beat, chord, crowd, mould, onLand } from '@/engine/stagecraft'
 import { ground } from '../ground'
-import { HALL, county, crossings, floor, hush, local, reach, repaint, spread } from '../stage'
+import { county, crossings, floor, hush, local, reach, repaint, spread } from '../stage'
 
 export const title = 'Please do not disturb'
 const AT: [number, number] = [5.2, 3.5], WIDE = 11.4, BIG = 1.25
@@ -14,19 +14,19 @@ export default defineFinale({
   text: 'The tall hotel in Skellefteå is made of wood, sixteen floors of it. The rooms came as finished wooden boxes and were stacked on top of each other between two lift shafts, which are also made of wood. For all the trees that went into it, new ones have been planted.',
   source: 'https://www.mynewsdesk.com/se/sarakulturhus/news/sara-kulturhus-wood-sustainability-and-spider-man-433142',
 
-  // The forest gives the wood: letter by letter it is cut out of the real forest, and each letter is one floor more of the tower in Skellefteå. In the last room somebody is fast asleep, through all the hammering, until it is set down. So everybody goes on tiptoe while they plant new trees where the letters are.
+  // The forest gives the wood: twelve people cut at the same time, the whole name falls out of the real forest, and it flies off and is a tower in Skellefteå, one floor for each letter. In the last room somebody is fast asleep, through all the hammering, until it is set down. So everybody goes on tiptoe while they plant new trees where the letters are.
   show(stage) {
-    const { kit, root, sound, sparks } = stage, land = ground(), town = land.spot('town')
-    const HAM = 1.9, BUILD = 2.5, BUILT = 9.6, HOOK = 10.5, SET = 12.5, WAKE = 12.8, SIGN = 13.9, TIP = 14.7, PLANT = 15.3, END = 19.2
-    hush(stage)
+    const { kit, root, sound, sparks } = stage, land = ground(), town = land.spot('skelleftea')
+    const HAM = 1.9, BUILD = 2.9, BUILT = 6.3, HOOK = 7.2, SET = 9.2, WAKE = 9.5, SIGN = 10.6, TIP = 11.4, PLANT = 12, END = 16
+    hush(stage); for (const d of stage.doors) if (d.path.endsWith('skelleftea')) away(root, d.group); away(root, stage.target('vindel'))
     const name = onLand(stage, 'VÄSTER\nBOTTEN', floor, { at: AT, wide: WIDE }), S = name.size, order = [...new Set(name.strokes.map((s) => s.letter))]
-    const jobs = order.map((letter, i) => { const own = name.strokes.filter((s) => s.letter === letter), starts: number[] = []; let long = 0; for (const s of own) { starts.push(long); long += s.long } const at = BUILD + 0.52 * i; return { own, starts, long, at, down: at + 1.25 } })
+    const jobs = order.map((letter, i) => { const own = name.strokes.filter((s) => s.letter === letter), starts: number[] = []; let long = 0; for (const s of own) { starts.push(long); long += s.long } const at = BUILD; return { own, starts, long, at, down: at + 1.2 + 0.16 * i } })
 
     // ---------- the real forest: a clearing for each letter, full of sawdust ----------
     const ROW = 9, page = ink(name.strokes, name.strokes.map((s) => { const i = order.indexOf(s.letter); return i * ROW + jobs[i].starts[jobs[i].own.indexOf(s)] }), name.wide, 2.4), far = { value: jobs.map(() => 0) }, clock = { value: 0 }, H = V(town.x + 0.02, town.y, town.z - 0.12), BENCH = V(town.x - 0.12, floor(town.x - 0.12, town.z + 0.42), town.z + 0.42)
     const map = county(stage), close = reach(spread(name.strokes, name.put, (i, k) => { const j = jobs[order.indexOf(name.strokes[i].letter)]; return j.at + (0.8 * (j.starts[j.own.indexOf(name.strokes[i])] + k * name.strokes[i].long)) / j.long }), 0.8)
     repaint(stage, map, clock, { page: { value: page.map }, far }, {
-      gone: map.aside((x, z, kind) => { if (kind === HALL || (Math.abs(x - town.x) < 0.8 && Math.abs(z - town.z - 0.34) < 0.55 && x < town.x + 0.42)) return 0; const { far: f, at } = close(x, z), low = close(x, z - 0.4); return f < 0.42 ? at : low.far < 0.24 ? low.at : -1 }), head: 'uniform sampler2D page;uniform float far[12];',
+      gone: map.aside((x, z) => { if (Math.hypot(x - town.x, z - town.z) < 0.95 || (Math.abs(x - town.x) < 0.8 && Math.abs(z - town.z - 0.34) < 0.55 && x < town.x + 0.42)) return 0; const { far: f, at } = close(x, z), low = close(x, z - 0.4); return f < 0.42 ? at : low.far < 0.24 ? low.at : -1 }), head: 'uniform sampler2D page;uniform float far[12];',
       color: `if(kind==0.){vec2 u=${page.uv(`(w.x-${AT[0].toFixed(2)})/${S.toFixed(4)}`, `(${AT[1].toFixed(2)}-w.z)/${S.toFixed(4)}`)};if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec2 k=texture2D(page,u).rg;int i=int(floor(k.g/${ROW.toFixed(1)}+.001));if(k.r<.2&&i>=0&&i<12){float s=k.g-float(i)*${ROW.toFixed(1)},on=step(s,far[i]),edge=.1+.025*nn(w.xz*8.);
         vec3 dust=mix(vec3(.72,.36,.10),vec3(.90,.58,.22),nn(w.xz*9.));c=mix(c,vec3(.38,.42,.64),on*(1.-smoothstep(edge+.01,edge+.035,k.r)));c=mix(c,dust,on*(1.-smoothstep(edge,edge+.012,k.r)));}}}`,
     })
@@ -64,13 +64,13 @@ export default defineFinale({
       cues: [
         ...knocks.map((at) => thud(at, 0.2)), ...[0.55, 1.6].map((at) => snore(at)),
         // The higher the floor, the higher the note.
-        ...jobs.flatMap((j, i): Cue[] => [...beat(j.at, 0.2, 4, () => sound.hiss({ from: 1900, to: 700, dur: 0.12, vol: 0.09 })), [j.at + 0.75, () => sound.glide(520, 240, { dur: 0.4, vol: 0.05, type: 'triangle' })], [j.down, () => { sound.note([48, 52, 55, 60, 62, 64, 67, 69, 72, 74, 76, 79][i], { voice: 'wood', dur: 0.3, vol: 0.26 }); sound.note([60, 64, 67, 72, 74, 76, 79, 81, 84, 86, 88, 91][i], { voice: 'glass', dur: 0.8, vol: 0.09 }); sparks.burst(V(TX, FOOT + i * FLOOR + 0.03, TZ + 0.2), { n: 8, colors: ['#f3cf94', '#ffffff'], up: 0.5, speed: 0.7, size: 0.025 }) }]]), ...beat(BUILD, 0.52, 13, (i) => sound.note([36, 43, 41, 48][Math.floor(i / 3) % 4], { voice: 'wood', dur: 0.2, vol: 0.14 })),
+        ...jobs.flatMap((j, i): Cue[] => [...beat(j.at, 0.2, 4, () => sound.hiss({ from: 1900, to: 700, dur: 0.12, vol: 0.09 })), [j.at + 0.75, () => sound.glide(520, 240, { dur: 0.4, vol: 0.05, type: 'triangle' })], [j.down, () => { sound.note([48, 52, 55, 60, 62, 64, 67, 69, 72, 74, 76, 79][i], { voice: 'wood', dur: 0.3, vol: 0.26 }); sound.note([60, 64, 67, 72, 74, 76, 79, 81, 84, 86, 88, 91][i], { voice: 'glass', dur: 0.8, vol: 0.09 }); sparks.burst(V(TX, FOOT + i * FLOOR + 0.03, TZ + 0.2), { n: 8, colors: ['#f3cf94', '#ffffff'], up: 0.5, speed: 0.7, size: 0.025 }) }]]), ...beat(BUILD, 0.52, 6, (i) => sound.note([36, 43, 41, 48][Math.floor(i / 3) % 4], { voice: 'wood', dur: 0.2, vol: 0.14 })),
         chord(sound, BUILT, [48, 55, 60, 64], { dur: 1 }), [HOOK - 0.1, () => sound.note(79, { voice: 'bell', dur: 0.15, vol: 0.06 })], [HOOK + 0.05, () => sound.glide(120, 210, { dur: 1.7, vol: 0.035, type: 'sawtooth' })], snore(HOOK + 0.7),
         [SET, () => { sound.note(38, { voice: 'wood', dur: 0.35, vol: 0.4 }); sparks.burst(ROOM.clone().add(V(0, 0.03, 0.25)), { n: 14, colors: ['#ffffff', '#f0c98e'], up: 0.5, speed: 0.8, size: 0.02 }) }], [WAKE + 0.05, () => sound.glide(420, 760, { dur: 0.16, vol: 0.07, type: 'triangle' })], [SIGN, () => { sound.note(88, { voice: 'wood', dur: 0.08, vol: 0.15 }); sound.note(83, { voice: 'wood', dur: 0.08, vol: 0.12, delay: 0.1 }) }], [SIGN + 0.45, () => sound.hiss({ from: 3600, to: 5200, dur: 0.5, vol: 0.09 })],
         ...beat(PLANT, 0.24, 12, (i) => { sound.note([60, 64, 67, 64, 65, 69, 67, 64, 72, 71, 74, 76][i], { voice: 'wood', dur: 0.06, vol: 0.06 }); sound.note([84, 88, 91, 88, 89, 93, 91, 88, 96, 95, 98, 100][i], { voice: 'glass', dur: 0.4, vol: 0.03 }) }), snore(TIP + 1.1, 0.045), snore(TIP + 2.7, 0.035), chord(sound, PLANT + 2.9, [60, 64, 67, 72], { dur: 1.2, voice: 'glass', vol: 0.035 }),
       ],
       shots: [
-        { at: 0, turn: 6, pitch: 33, near: 0.085, target: eye }, { at: HAM, turn: 2, pitch: 34, near: 0.09, target: eye }, { at: 4.6, turn: -4, pitch: 42, near: 0.4, target: [5.6, 0.6, 2.2] }, { at: 7.4, turn: -3, pitch: 47, near: 0.47, target: all }, { at: BUILT + 0.2, turn: -3, pitch: 47, near: 0.47, target: all },
+        { at: 0, turn: 6, pitch: 33, near: 0.085, target: eye }, { at: HAM, turn: 2, pitch: 34, near: 0.09, target: eye }, { at: 3.3, turn: -4, pitch: 45, near: 0.45, target: [6.2, 0.5, 2.2] }, { at: 4.4, turn: -3, pitch: 47, near: 0.47, target: all }, { at: BUILT + 0.2, turn: -3, pitch: 47, near: 0.47, target: all },
         { at: HOOK + 0.5, turn: 4, pitch: 26, near: 0.16, target: [TX, H.y + 0.85, TZ + 0.2] }, { at: SET - 0.4, turn: 2, pitch: 20, near: 0.095, target: door }, { at: SIGN + 0.3, turn: 0, pitch: 19, near: 0.066, target: door }, { at: TIP + 0.4, turn: 0, pitch: 24, near: 0.14, target: [TX, H.y + 0.75, TZ + 0.3] }, { at: PLANT + 1.3, turn: -3, pitch: 46, near: 0.45, target: all }, { at: END, turn: -3, pitch: 47, near: 0.46, target: all },
       ],
       play(t) {
