@@ -3,7 +3,7 @@ import { dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { ink } from '@/engine/landscape'
 import { dots } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, beat, chord, crowd, onLand } from '@/engine/stagecraft'
+import { V, away, beat, chord, crowd, onLand } from '@/engine/stagecraft'
 import { bubble, heart, mark } from '../models'
 import { HATS, county, crossings, floor, hush, local, reach, repaint, spread, woolly } from '../stage'
 
@@ -14,13 +14,13 @@ export default defineFinale({
   text: 'Saying yes on the way in is not only a northern habit. The oldest report we know of is in a book about Greenland from 1765: the women there said yes like that too. In the north of Sweden the breath alone will do. Please hold on to your hat.',
   source: 'https://en.wikipedia.org/wiki/Ingressive_sound',
 
-  // A visitor in the forest asks where this is. Twelve people breathe in a yes, one after the other, and the snow of the real forest goes with it, until there is a name in the moss. Then the visitor tries it too, and is much too good at it.
+  // A visitor in the forest asks where this is. One breathes in a yes, and a letter of snow goes with it. One more. The other ten say it all at once, and there is a name in the moss. Then the visitor tries it too, and is much too good at it.
   show(stage) {
     const { kit, root, sound, sparks } = stage, y = (x: number, z: number) => floor(x, z)
     const S = 0.92, name = onLand(stage, 'VÄSTERBOTTEN', y, { at: MID, wide: WIDE, yaw: YAW }), q = new T.Quaternion(), e = new T.Euler(), p = V(), a = V(), face = (YAW * Math.PI) / 180, back = 0.78
-    hush(stage)
+    hush(stage); away(root, stage.target('vindel'))
     const LETTERS = Array.from({ length: 12 }, (_, i) => { const own = name.strokes.filter((s) => s.letter === i), starts: number[] = []; let long = 0; for (const s of own) { starts.push(long); long += s.long } const xs = own.flatMap((s) => [0, 0.25, 0.5, 0.75, 1].map((k) => s.at(k).x)); return { own, long, starts, mid: (Math.min(...xs) + Math.max(...xs)) / 2, bits: own.flatMap((s, k) => dots([s], 0.075).map((d, n, all) => ({ ...d, at: (starts[k] + ((n + 0.5) / all.length) * s.long) / long }))) } })
-    const START = [1.7, 3.5, ...Array.from({ length: 10 }, (_, i) => 5.1 + i * 0.44)], LONG = 0.62, TRY = 12.2, PLOP = 13.9, LAST = 15.7, END = 18.4
+    const START = [1.7, 3.5, ...Array.from({ length: 10 }, () => 5.5)], LONG = 0.62, TRY = 9.1, PLOP = 10.8, LAST = 12.6, END = 15.4
 
     // ---------- the real snow: what was under it is moss and lingonberries ----------
     const ROW = 9, page = ink(name.strokes, name.strokes.map((s) => { const l = LETTERS[s.letter]; return s.letter * ROW + l.starts[l.own.indexOf(s)] }), name.wide, 1.4), clock = { value: 0 }, far = { value: LETTERS.map(() => 0) }, gust = { value: 0 }, here = name.put(-5.86, back + 0.06)
@@ -54,14 +54,14 @@ export default defineFinale({
       cues: [
         [0.5, () => sound.glide(300, 520, { dur: 0.28, vol: 0.07, type: 'triangle' })], [0.8, () => sound.glide(330, 640, { dur: 0.3, vol: 0.07, type: 'triangle' })], ...START.flatMap((at, i) => sayYes(at, i)),
         [START[0] + LONG, () => sound.note(84, { voice: 'glass', vol: 0.05 })], [2.9, () => sound.glide(420, 800, { dur: 0.32, vol: 0.08, type: 'triangle' })],
-        ...beat(5.1, 0.88, 6, (i) => { for (const n of [[45, 52], [41, 48], [48, 55], [43, 50], [45, 52], [43, 50]][i]) sound.note(n, { voice: 'organ', dur: 0.85, vol: 0.035 }) }), ...beat(5.1, 0.44, 11, (i) => sound.note([69, 72, 76, 72, 77, 76, 72, 71, 74, 76, 79][i], { voice: 'glass', dur: 0.5, vol: 0.06 })),
-        chord(sound, 10.2, [48, 55, 60, 64, 67], { dur: 1.5 }), [11.2, () => sound.glide(300, 560, { dur: 0.3, vol: 0.07, type: 'triangle' })],
+        ...beat(5.5, 0.88, 3, (i) => { for (const n of [[45, 52], [41, 48], [48, 55], [43, 50], [45, 52], [43, 50]][i]) sound.note(n, { voice: 'organ', dur: 0.85, vol: 0.035 }) }), ...beat(5.5, 0.22, 11, (i) => sound.note([69, 72, 76, 72, 77, 76, 72, 71, 74, 76, 79][i], { voice: 'glass', dur: 0.5, vol: 0.06 })),
+        chord(sound, 6.2, [48, 55, 60, 64, 67], { dur: 1.5 }), [8.2, () => sound.glide(300, 560, { dur: 0.3, vol: 0.07, type: 'triangle' })],
         [TRY, () => sound.hiss({ from: 260, to: 4200, dur: PLOP - TRY, vol: 0.34 })], [TRY, () => sound.glide(110, 700, { dur: PLOP - TRY, vol: 0.05 })],
         [PLOP, () => { sound.note(38, { voice: 'wood', dur: 0.4, vol: 0.4 }); sound.hiss({ from: 900, to: 200, dur: 0.4, vol: 0.2 }); sparks.burst(gulp, { n: 46, colors: ['#ffffff', '#eef2ff'], up: 1.5, speed: 1.6, size: 0.05 }) }], ...beat(PLOP + 0.5, 0.17, 4, (i) => sound.note(79 - i * 3, { voice: 'wood', dur: 0.1, vol: 0.07 })),
         ...sayYes(LAST, 2, 0.26), [LAST + 0.55, () => { sparks.burst(gulp, { n: 20, colors: ['#ffffff'], up: 0.7, speed: 1, size: 0.035 }); sound.tune('72:.5 76:.5 79:.5 84:2', { bpm: 230, voice: 'glass', vol: 0.1 }) }], chord(sound, LAST + 0.6, [48, 60, 64, 67, 72], { dur: 2 }),
       ],
       shots: [
-        { at: 0, turn: 8, pitch: 22, near: 0.095, target: near }, { at: 2.6, turn: 4, pitch: 27, near: 0.11, target: near }, { at: 4.4, turn: 2, pitch: 31, near: 0.14, target: [near[0] + 0.6, near[1], near[2] + 0.2] }, { at: 6.6, turn: -3, pitch: 41, near: 0.32, target: [MID[0] - 2.4, 0.8, MID[1]] }, { at: 9.6, turn: 0, pitch: 47, near: 0.43, target: all }, { at: 10.8, turn: 0, pitch: 47, near: 0.43, target: all },
+        { at: 0, turn: 8, pitch: 22, near: 0.095, target: near }, { at: 2.6, turn: 4, pitch: 27, near: 0.11, target: near }, { at: 4.4, turn: 2, pitch: 31, near: 0.14, target: [near[0] + 0.6, near[1], near[2] + 0.2] }, { at: 5.2, turn: -1, pitch: 43, near: 0.36, target: [MID[0] - 1.2, 0.8, MID[1]] }, { at: 6.1, turn: 0, pitch: 47, near: 0.43, target: all }, { at: 7.9, turn: 0, pitch: 47, near: 0.43, target: all },
         { at: TRY - 0.1, turn: 4, pitch: 28, near: 0.17, target: left }, { at: PLOP - 0.5, turn: 0, pitch: 30, near: 0.2, target: left }, { at: PLOP + 0.5, turn: 3, pitch: 22, near: 0.12, target: tower }, { at: LAST + 0.9, turn: 5, pitch: 21, near: 0.115, target: tower }, { at: END - 0.6, turn: 0, pitch: 47, near: 0.42, target: all }, { at: END, turn: 0, pitch: 47, near: 0.42, target: all },
       ],
       play(t) {
@@ -75,7 +75,7 @@ export default defineFinale({
         flakes.send()
         folk.forEach(({ g, arms, gape, at }, i) => {
           const b = hold(t, START[i], START[i] + 0.18, START[i] + LONG * 0.8, START[i] + LONG) + 0.85 * hold(t, LAST, LAST + 0.16, LAST + LONG * 0.8, LAST + LONG), late = t > PLOP, pull = hold(t, TRY + 0.2, TRY + 0.7, PLOP - 0.1, PLOP + 0.2), cheer = hold(t, LAST + 0.7, LAST + 0.9, END - 0.4, END)
-          g.rotation.set(-0.34 * b, face - (i < 2 || (t > 10.8 && t < LAST) ? 1 : 0) * lerp(0, i ? 0.75 : 1.05, i < 2 ? hold(t, 0, 0.2, START[i], START[i] + 0.25) + hold(t, 10.8, 11.2, LAST - 0.2, LAST) : hold(t, 10.8, 11.2, LAST - 0.2, LAST)), 0.22 * pull + 0.03 * Math.sin(t * 2 + i), 'YXZ'); g.position.copy(at); g.position.y += 0.05 * b + 0.1 * cheer * Math.abs(Math.sin(t * 8 + i)); g.scale.set(S * (1 + 0.1 * b), S, S * (1 + 0.22 * b))
+          g.rotation.set(-0.34 * b, face - (i < 2 || (t > 7.9 && t < LAST) ? 1 : 0) * lerp(0, i ? 0.75 : 1.05, i < 2 ? hold(t, 0, 0.2, START[i], START[i] + 0.25) + hold(t, 7.9, 8.3, LAST - 0.2, LAST) : hold(t, 7.9, 8.3, LAST - 0.2, LAST)), 0.22 * pull + 0.03 * Math.sin(t * 2 + i), 'YXZ'); g.position.copy(at); g.position.y += 0.05 * b + 0.1 * cheer * Math.abs(Math.sin(t * 8 + i)); g.scale.set(S * (1 + 0.1 * b), S, S * (1 + 0.22 * b))
           gape(b > 0.05 ? b : late && t < LAST ? 0.55 : 0.18); arms.forEach((m, s) => (m.rotation.x = late && t < LAST - 0.2 ? -2.7 : -0.5 * b - 2.4 * cheer * (s ? 1 : 0.4)))
           // The hat stays until somebody breathes in harder than its owner can hold it.
           const go = TRY + 0.35 + 0.075 * i, f = part(t, go, go + 0.65), h = hats[i]; a.set(0, 0.47, -0.01).multiplyScalar(S).applyEuler(g.rotation).add(g.position)
@@ -83,11 +83,11 @@ export default defineFinale({
           h.position.lerpVectors(a, p, f * f * (3 - 2 * f)); h.position.y += (0.4 + 0.1 * (i % 3)) * hop(f, 0, 1); h.rotation.set(f > 0 && f < 1 ? f * 12 : 0, face, f >= 1 ? 0.12 * Math.sin(i * 2) : f * 6 * (f < 1 ? 1 : 0)); h.scale.setScalar(S)
         })
         const big = ramp(t, TRY - 0.25, TRY + 0.3) * (1 - part(t, PLOP - 0.05, PLOP + 0.1)), startle = hop(t, START[0] + 0.5, START[0] + 0.85) + hop(t, START[1] + 0.5, START[1] + 0.85), snowed = part(t, PLOP - 0.12, PLOP + 0.15), free = ramp(t, LAST + 0.3, LAST + 0.55)
-        guest.g.rotation.set(-0.42 * big + 0.14 * hold(t, 0.2, 0.5, START[0], START[0] + 0.2), face + lerp(0.95, 0.15, ramp(t, 4.9, 5.6)) * (1 - ramp(t, TRY - 0.4, TRY)) + 0.5 * Math.sin((t - 5.6) * 1.2) * hold(t, 5.6, 6.2, 10, 11), 0, 'YXZ'); guest.g.position.copy(stand); guest.g.position.y += 0.16 * startle; guest.g.scale.set(S * (1 + 0.2 * big), S, S * (1 + 0.35 * big)); guest.gape(big > 0.05 ? 0.4 + big : startle > 0 ? 0.8 : t > PLOP ? 0.6 : 0.25)
+        guest.g.rotation.set(-0.42 * big + 0.14 * hold(t, 0.2, 0.5, START[0], START[0] + 0.2), face + lerp(0.95, 0.15, ramp(t, 4.9, 5.6)) * (1 - ramp(t, TRY - 0.4, TRY)) + 0.5 * Math.sin((t - 5.6) * 1.2) * hold(t, 5.6, 6.2, 7, 8), 0, 'YXZ'); guest.g.position.copy(stand); guest.g.position.y += 0.16 * startle; guest.g.scale.set(S * (1 + 0.2 * big), S, S * (1 + 0.35 * big)); guest.gape(big > 0.05 ? 0.4 + big : startle > 0 ? 0.8 : t > PLOP ? 0.6 : 0.25)
         guest.arms.forEach((m, s) => { m.rotation.x = -1.25 + 0.9 * big; if (t > LAST + 0.4 && s) m.rotation.x = -2.6; m.rotation.z = (s ? 1 : -1) * 0.8 * big }); map.visible = t < TRY - 0.1
         cap.position.set(0, 0.47, -0.01).multiplyScalar(S).applyEuler(guest.g.rotation).add(guest.g.position); cap.position.y += 0.12 * startle; cap.rotation.y = guest.g.rotation.y; cap.scale.setScalar(S)
         man.visible = snowed > 0; body.scale.setScalar(Math.max(0.01, pop(snowed))); mask.visible = free < 0.98; mask.scale.setScalar(Math.max(0.01, pop(snowed) * (1 - free))); mask.position.z = 0.3 * free
-        const asks = hold(t, 0.35, 0.55, START[0] - 0.05, START[0] + 0.1) + hold(t, 2.75, 2.95, START[1] - 0.05, START[1] + 0.1), back2 = hold(t, 11, 11.2, TRY - 0.2, TRY - 0.05); ask.position.copy(back2 > 0 ? folk[0].at : stand); ask.position.y += 0.78 * S; ask.visible = asks + back2 > 0.02; ask.scale.setScalar(Math.max(0.01, 1.5 * pop(asks + back2)))
+        const asks = hold(t, 0.35, 0.55, START[0] - 0.05, START[0] + 0.1) + hold(t, 2.75, 2.95, START[1] - 0.05, START[1] + 0.1), back2 = hold(t, 8, 8.2, TRY - 0.2, TRY - 0.05); ask.position.copy(back2 > 0 ? folk[0].at : stand); ask.position.y += 0.78 * S; ask.visible = asks + back2 > 0.02; ask.scale.setScalar(Math.max(0.01, 1.5 * pop(asks + back2)))
         const l = hold(t, LAST + 0.8, LAST + 1.1, END - 0.3, END); love.visible = l > 0.02; love.position.copy(folk[0].at); love.position.y += 0.72 * S; love.scale.setScalar(Math.max(0.01, 1.2 * l * (1 + 0.1 * Math.sin(t * 9))))
       },
     }

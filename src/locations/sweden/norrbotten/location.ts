@@ -52,16 +52,16 @@ In the village of Öjebyn, next door, is a diner that serves nothing else. It ha
     },
   },
   sights: {
-    church: {
-      name: 'The church that took the road',
-      icon: '⛪',
-      fact: 'Kiruna sits on top of an iron mine, and the ground is giving way. So the town is moving. In August 2025 its wooden church, all 672 tonnes of it, was rolled five kilometres down the road in one piece. It took two days.',
-      more: `The church is from 1912 and stands about as high as a twelve-storey house. It was lifted onto two rows of trailers with a great many wheels, and a man with a joystick walked it out of the old town at half a kilometre an hour. The road had been made wider for it, from nine metres to 24.
+    market: {
+      name: 'Jokkmokk Market',
+      icon: '🎪',
+      fact: 'In 1602 a Swedish king decided that there should be a market here, in the coldest week of the year. He wanted people in one place, so that he could tax them and preach to them. That part is over, but the market has been held every winter since 1605.',
+      more: `Why winter? Because then the lakes and rivers were frozen, and a frozen river is a good road. The Sámi were already here with their reindeer, in the forests where the animals find food in the snow. Traders came up from the coast, and with them the priest, the judge and the taxman.
 
-Large crowds stood along the way, and the whole trip was live on television. The king came. When it was nearly there, the mine invited everybody to church coffee, with cheese in it as people like it up here, and tried for the world record in that too.
+It was hardly meant kindly. The king wanted a firmer grip on the north, and on people who did not live where he could find them.
 
-Not everybody cheered. Much of the old town was simply torn down. A new centre opened in 2022, and the moving goes on.`,
-      source: 'https://www.rnz.co.nz/news/world/570468/historic-swedish-church-on-the-move-in-logistical-feat',
+Today it is one of the great meetings of Sámi culture, with artists and craftspeople from all over Sápmi, the Sámi homeland, which has four countries in it. There are beak shoes of soft leather and belts woven in every colour, and also balloons and far too many sweets. It is often thirty below. Dress for it.`,
+      source: 'https://jokkmokksmarknad.se/en/history/',
     },
     icehotel: {
       name: 'The Icehotel',
@@ -80,17 +80,6 @@ It started by accident. There was an exhibition of ice art in a big igloo here, 
 
 Below the tops lies Storglaciären, “the big glacier”. It has been weighed every year since 1946, as if it had a bank account: snow is paid in, melted water is taken out. No other glacier in the world has had its accounts kept in such detail for so long.`,
       source: 'https://www.su.se/nyheter/nyhetsartiklar/2026-09-16-kebnekaises-sydtopp-fortsatter-att-smalta',
-    },
-    gammelstad: {
-      name: 'Gammelstad, the town for Sundays',
-      icon: '🛖',
-      fact: 'Around this stone church stand 404 cottages where nobody lived. The farmers came from so far away that they could not get home the same day, so each family built a place to sleep. When the weekend was over, they locked the door.',
-      more: `The far north had 71 of these church towns once. Sixteen are left, and this one, outside Luleå, is the largest. The custom is some four hundred years old. A few times a year the owners still come, and the rest of the time the shutters are closed.
-
-It was not all sermons. On the great holidays people went round in the evening and knocked on each other’s windows. If somebody opened, you had to sing a song or say a poem. If it was good, you were let in for coffee and cakes. Cooking was not allowed on a Sunday, but coffee did not count. A good many marriages began like that.
-
-The name means “old town”. The land here is rising out of the sea, and in the 1600s ships could no longer reach the harbour. So Luleå moved to the coast, and the church stayed.`,
-      source: 'https://www.swedishlapland.com/stories/world-heritage-gammelstad/',
     },
   },
 })
