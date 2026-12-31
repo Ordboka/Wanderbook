@@ -2,7 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
 import { clock } from '@/engine/kit'
-import { dress, nearest, run, type Line } from '../land'
+import { dress, nearest, shuttle } from '../land'
 import { flag, home } from '../shared'
 import { train } from '../vehicles'
 import { ISLE, farmed, ground, may, orchard } from './ground'
@@ -61,12 +61,10 @@ export default defineScene(place, {
     const express = train(kit, root, 'sj', 4), oresund = train(kit, root, 'oresund', 3), krosa = train(kit, root, 'krosa', 2), local = train(kit, root, 'krosa', 2), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#d98a4a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
     const lorries = ['#2f6fae', '#d8402f', '#3f7a4c'].map((c) => { const g = kit.live(root); kit.box(g, c, 0.09, 0.11, 0.1, 0.17, 0.03, 0); kit.box(g, '#33405a', 0.02, 0.045, 0.085, 0.21, 0.085, 0); kit.box(g, '#4c5058', 0.34, 0.02, 0.09, -0.03, 0.035, 0); for (let i = 0; i < 6; i++) kit.rod(g, ['#c49a68', '#b98a58'][i % 2], [-0.2, 0.07 + Math.floor(i / 3) * 0.028, ((i % 3) - 1) * 0.03], [0.1, 0.07 + Math.floor(i / 3) * 0.028, ((i % 3) - 1) * 0.03], 0.014); for (const x of [-0.14, 0.15]) kit.box(g, '#23232b', 0.05, 0.04, 0.105, x, 0.0, 0); return g })
     const canoes = ([[56.86, 13.7, 0.5, '#d8402f'], [56.64, 14.7, 0.32, '#3f8a5a'], [56.66, 14.17, 0.22, '#e2a93a'], [57.0, 14.932, 0.2, '#d8402f'], [56.76, 15.33, 0.2, '#3f78b5']] as const).map(([lat, lon, r, c]) => { const [x, z] = land.at(lat, lon), y = (land.near(x, z, 1)?.l.y ?? 0.1) + 0.01, b = kit.boat(root, 0, 0, { len: 0.24, color: c, cabin: '' }); kit.ball(b, '#f0c09a', 0.022, -0.03, 0.09, 0); kit.box(b, '#f0b428', 0.035, 0.05, 0.04, -0.03, 0.025, 0); const o = kit.live(b, 0.01, 0.07, 0); kit.rod(o, '#a87a4c', [0, -0.05, 0.06], [0, 0.06, -0.03], 0.005); return { b, o, x, z, y, r } })
-    const ply = (o: T.Object3D[], line: Line, t: number, speed: number, from = 0.4, to = line.way.long - 0.4) => { const tail = (o.length - 1) * 0.48, long = to - from - tail, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(o, line, back ? to - tail - Math.min(long, k - long - 2) : from + tail + Math.min(long, k), back) }
-    const trip = (o: T.Object3D, l: Line, t: number, v: number) => { const long = l.way.long - 0.8, k = (t * v) % (2 * long + 2), back = k > long + 1; run([o], l, back ? 0.4 + long - Math.min(long, k - long - 1) : 0.4 + Math.min(long, k), back, 0.48, 0.03) }
     const main = lines.stambanan, cross = lines.kust, alvesta = nearest(main.way, land.locate(56.9, 14.53)), junction = nearest(cross.way, land.locate(56.915, 14.5))
     every((t) => {
-      ply(express, main, t + 14, 0.75, alvesta + 0.6); ply(local, main, t + 5, 0.5, 0.4, alvesta - 0.5); ply(krosa, cross, t + 11, 0.5, 0.4, junction - 0.6); ply(oresund, cross, t + 6, 0.65, junction + 0.6)
-      ;[lines.e4, lines.r25, lines.r23, lines.r27, lines.r37, lines.r28].forEach((l, i) => { trip(cars[i], l, t + i * 11 + 4, 0.5); if (i < 3) trip(lorries[i], l, t + i * 9 + l.way.long * 1.3, 0.38) })
+      shuttle(express, main, t + 14, 0.75, [alvesta + 0.6, main.way.long - 0.4]); shuttle(local, main, t + 5, 0.5, [0.4, alvesta - 0.5]); shuttle(krosa, cross, t + 11, 0.5, [0.4, junction - 0.6]); shuttle(oresund, cross, t + 6, 0.65, [junction + 0.6, cross.way.long - 0.4])
+      ;[lines.e4, lines.r25, lines.r23, lines.r27, lines.r37, lines.r28].forEach((l, i) => { shuttle([cars[i]], l, t + i * 11 + 4, 0.5, undefined, 0.48, 0.03); if (i < 3) shuttle([lorries[i]], l, t + i * 9 + l.way.long * 1.3, 0.38, undefined, 0.48, 0.03) })
       canoes.forEach(({ b, o, x, z, y, r }, i) => { const a = t * 0.12 * (0.4 / r) ** 0.5 + i * 2; b.position.set(x + Math.cos(a) * r * 0.7, y, z + Math.sin(a) * r); b.rotation.y = -a - Math.PI / 2 + 0.05 * Math.sin(t * 3); o.rotation.set(0.6 * Math.sin(t * 3 + i), 0, 0.5 * Math.cos(t * 3 + i)) })
       smoke.forEach((puffs, k) => puffs.forEach((q, i) => { const f = (t * 0.22 + i / 3 + k * 0.17) % 1; q.position.set(0.38 + 0.3 * f * f, 0.8 + 0.6 * f, -0.16); q.scale.setScalar(Math.max(0.01, Math.min(1, f * 5) * (0.5 + 1.1 * f) * Math.min(1, 4 * (1 - f)))) }))
       shower.position.set(12 + 0.5 * Math.sin(t * 0.05), 5.6, -9.4); rain.forEach((o, i) => { const f = (t * 0.9 + i / 2) % 1; o.position.y = -0.3 - 1.6 * f; (o.children[0] as T.LineSegments<T.BufferGeometry, T.LineBasicMaterial>).material.opacity = 0.6 * Math.sin(f * Math.PI) }); bow.m.opacity = lerp(0.42, 0.6, 0.5 + 0.5 * Math.sin(t * 0.25)) * ramp(t + 1, 0, 1) * (1 - 0.85 * clock.night.value)
