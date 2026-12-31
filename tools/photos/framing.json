@@ -204,14 +204,12 @@
     "pulse": {"zoom": 1.15, "dx": 0.05},
     "sara": {"zoom": 1.5}
   },
-<<<<<<< HEAD
   "sweden/gotland/visby": {
     "bathers": {"zoom": 1.12, "dy": 0.12},
     "visby": {"at": 7.9},
     "karin": {"zoom": 0.75, "dy": 0.08}
-=======
+  },
   "sweden/kalmar/kalmar": {
     "copy": {"auto": false, "at": 11, "zoom": 1.25, "dx": 0.05}
->>>>>>> local/kalmar
   }
 }
