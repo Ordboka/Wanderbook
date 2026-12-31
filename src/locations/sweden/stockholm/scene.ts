@@ -1,10 +1,9 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { fjordBoat } from '@/locations/norway/vehicles'
 import { dress, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
-import { bus, train } from '../vehicles'
+import { bus, train, waxholmBoat } from '../vehicles'
 import { COURSE, august, ground, outer } from './ground'
 import place from './location'
 import { city, skerry, smoke, steamer, summerhouse, yacht } from './models'
@@ -68,7 +67,7 @@ export default defineScene(place, {
 
     // ---------- and at sea ----------
     const yachts = [['north', 0], ['north', 0.52], ['south', 0.2], ['south', 0.65], ['far', 0.1], ['far', 0.35], ['far', 0.62], ['far', 0.86], ['strait', 0.3], ['strait', 0.8]].map(([k, off], i) => ({ g: yacht(kit, root, 0.5 + 0.12 * (i % 3), ['#ffffff', '#24466e', '#f4efe2', '#8a2f2a'][i % 4]), lane: lanes[k as string], off: off as number }))
-    const white = steamer(kit, root, 0.95), puff = smoke(kit, white, white.funnel), quick = kit.live(root); fjordBoat(kit, quick, 0.62)
+    const white = steamer(kit, root, 0.95), puff = smoke(kit, white, white.funnel), quick = kit.live(root); waxholmBoat(kit, quick, 0.62)
     const big = kit.live(root); finland(big)
     /** The red ship from Kapellskär to Finland, seven storeys high. */
     function finland(g: T.Object3D) { const hull = (k: number): [number, number][] => [[-1 * k, -0.17], [0.55 * k, -0.17], [1 * k, 0], [0.55 * k, 0.17], [-1 * k, 0.17]], o = kit.group(g, 0, 0, 0); g.name = 'vehicle finland'; o.scale.setScalar(0.85); kit.area(o, '#c8202c', hull(1), { y: -0.04, h: 0.24, soft: false }); for (let i = 0; i < 3; i++) { const w = 1.45 - i * 0.14; kit.box(o, '#ffffff', w, 0.09, 0.32 - i * 0.02, -0.2, 0.2 + i * 0.09, 0); kit.box(o, kit.window, w * 0.95, 0.035, 0.33 - i * 0.02, -0.2, 0.23 + i * 0.09, 0) } kit.box(o, '#c8202c', 0.18, 0.17, 0.14, -0.55, 0.47, 0) }

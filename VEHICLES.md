@@ -77,7 +77,7 @@ Less certain than the rest:
 - Narvik's bus uses the colours seen on the buses in Bodø, in the same county.
 
 ## Sweden
-The colours are in [src/locations/sweden/vehicles.ts](src/locations/sweden/vehicles.ts), with the same shapes. The trains were checked against photographs at [nic.funet.fi](https://www.nic.funet.fi/pub/pics/railways/Sweden/). A bus or a boat is added with the county where it runs, and its comment says where it was seen.
+The colours are in [src/locations/sweden/vehicles.ts](src/locations/sweden/vehicles.ts), with the same shapes. The trains were checked against photographs at [nic.funet.fi](https://www.nic.funet.fi/pub/pics/railways/Sweden/). A bus or a boat is added with the county where it runs, and its comment says where it was seen. The fast boat in Stockholm has a shape of its own, after Waxholmsbolaget's [Värmdö](https://skargardsguiden.se/bat/B17) and [Vånö](https://skargardsguiden.se/bat/B15).
 
 ## Sources
 Mostly photographs on these pages:

@@ -11,11 +11,13 @@ const slab = 'M6 53L8.500 24Q3 21 4 13 6 1 23 1t19 12q1 8-4.500 11L40 53z'
 
 // The picture stones that stand along the old roads, with their carvings filled in with red again.
 export default defineDesign(() => ({
+  about: 'The picture stones, put up from about the year 400. There are more of them on Gotland than anywhere else. The oldest have whirling wheels, and many later ones have a ship with a chequered sail. The buttons have the shape of the stones.',
   band: svg(220, 72, `${noise(220, 72, STONE, DARK, '.05 .09', 4)}<path d="M0 5h220M0 67h220" stroke="${OCHRE}" stroke-width="2.200"/><path d="M0 61.500${times(20, () => 'l5.500-3 5.500 3')}" fill="none" stroke="${OCHRE}" stroke-width="1.300"/>${whirl(48, 33, 21)}${ship(142, 43)}${whirl(204, 24, 8)}${whirl(83, 24, 8)}`),
   paper: '#fbf7ec',
   pen: OCHRE,
   accent: '#93351f',
   stamp: SEA,
+  blank: `<path d="M7 40V22h4v-4h5v4h4v-4h8v4h4v-4h5v4h4v18zM19 40V31q5-6 10 0v9M4 40h40"/>`,
   face: 'Almendra',
   north: OCHRE,
   south: INK,

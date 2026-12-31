@@ -11,11 +11,13 @@ const cake = () => { const n = 7; return `<path d="M2 51h42l-1 3H3z" fill="#fff"
 
 // Early May from the road: rape to the horizon, a white farm, and willows in a row. The buttons are cakes.
 export default defineDesign(() => ({
+  about: 'Early May from the road: yellow rape to the horizon, a white farm with a thatched roof, and willows with their branches cut off. The buttons are “spettekaka”, a tall cake that is baked on a spit.',
   band: svg(240, 72, `<rect width="240" height="72" fill="${SKY}"/><path d="M0 44h240v28H0z" fill="${RAPE}"/><path d="M0 44h240v3H0z" fill="${GREEN}"/>${farm(82, 46, 66)}${[18, 46, 176, 204, 230].map((x) => willow(x, 48)).join('')}<path d="M0 61q60-7 120 0t120 0v11H0z" fill="#e9bd12"/>${times(40, (i) => `<circle cx="${(i * 37) % 240}" cy="${52 + ((i * 11) % 18)}" r="1.500" fill="${i % 3 ? '#fff07a' : '#d6a90c'}"/>`)}`),
   paper: '#fffbea',
   pen: INK,
   accent: '#9a5a12',
   stamp: '#b5442f',
+  blank: `<path d="M10 26h28l-3 6H13zM7 23l6 3M41 23l-6 3M12 22l4 4M36 22l-4 4M20 21l2 5M28 21l-2 5M24 32v12"/>`,
   north: '#b5442f',
   south: LIME,
   css: `

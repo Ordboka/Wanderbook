@@ -17,7 +17,7 @@ Large crowds stood along the way, and the whole trip was live on television. The
 
 It used to stand with its altar in the east, as churches do. Now it stands the other way round, so that it goes on facing the town. The bells have a tower of their own, and followed a week later.`,
       source: 'https://www.rnz.co.nz/news/world/570468/historic-swedish-church-on-the-move-in-logistical-feat',
-      at: [7.5, 2.02, 1.5], size: [0.8, 0.8],
+      at: [6.95, 2, 1.5], size: [1.7, 0.9],
     },
     mine: {
       name: 'The bang at a quarter past one',
@@ -41,7 +41,7 @@ The round white house beside it is called Kristallen, “the crystal”. There i
 
 The old town hall was known as “the town’s living room”, and had once been voted the best new building in Sweden. It was torn down. Its grand piano moved too.`,
       source: 'https://kiruna.se/download/18.380e5adc1759771dcdf1642/1604944297429/kristallen-broschyr-20190128.pdf',
-      at: [9.62, 2.12, 2.2], size: [0.6, 0.6],
+      at: [10.2, 2.05, 2.8], size: [1.7, 0.9],
     },
     streets: {
       name: 'Streets that trip up the wind',

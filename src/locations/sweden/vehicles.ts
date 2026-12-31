@@ -60,3 +60,18 @@ const BUS = {
 } satisfies Record<string, BusLivery>
 export type Bus = keyof typeof BUS
 export const bus = (kit: Kit, g: T.Object3D, name: Bus, look: Parameters<typeof anyBus>[3]) => { g.name ||= `vehicle ${name}`; return anyBus(kit, g, BUS[name], look) }
+
+/** Waxholmsbolaget's fast boats, such as Värmdö and Vånö: white, with a yellow and a blue line under the bridge and the same colours on the funnel. The bow points along +x.
+ *  Photos at https://skargardsguiden.se/bat/B17 and https://skargardsguiden.se/bat/B15 */
+export function waxholmBoat(kit: Kit, g: T.Object3D, len: number) {
+  g.name ||= 'vehicle waxholm'
+  const o = kit.group(g), white = '#f7f8f7', glass = '#2a323c', yellow = '#f0b52c', blue = '#1f78b8', hull = (k: number, tip = 1): [number, number][] => [[-1, -0.25 * k], [0.5, -0.25 * k], [0.84, -0.13 * k], [tip, 0], [0.84, 0.13 * k], [0.5, 0.25 * k], [-1, 0.25 * k]]; o.scale.setScalar(len / 2)
+  kit.area(o, '#d9dee1', hull(0.92, 0.9), { y: -0.08, h: 0.14, soft: false }); kit.area(o, white, hull(1), { y: 0.05, h: 0.14, soft: false })
+  // Two decks, both sloping back from the bow.
+  kit.cut(o, white, [[-0.9, 0], [0.56, 0], [0.42, 0.17], [-0.84, 0.17]], 0.44, 0, 0.19, 0); for (let i = 0; i < 9; i++) kit.box(o, glass, 0.1, 0.075, 0.45, -0.76 + i * 0.125, 0.235, 0)
+  kit.cut(o, white, [[-0.46, 0], [0.4, 0], [0.44, 0.09], [0.34, 0.2], [-0.4, 0.2]], 0.4, 0, 0.36, 0); kit.cut(o, glass, [[0.0, 0.1], [0.452, 0.1], [0.38, 0.175], [0.0, 0.175]], 0.41, 0, 0.36, 0); for (let i = 0; i < 3; i++) kit.box(o, glass, 0.07, 0.065, 0.41, -0.32 + i * 0.12, 0.46, 0)
+  kit.box(o, yellow, 0.86, 0.018, 0.412, -0.01, 0.418, 0); kit.box(o, blue, 0.86, 0.018, 0.412, -0.01, 0.392, 0); kit.box(o, white, 0.8, 0.02, 0.42, -0.03, 0.56, 0)
+  for (const s of [-1, 1]) { kit.box(o, white, 0.13, 0.14, 0.08, -0.62, 0.36, s * 0.13); kit.box(o, blue, 0.132, 0.05, 0.082, -0.62, 0.44, s * 0.13); kit.box(o, yellow, 0.132, 0.03, 0.082, -0.62, 0.41, s * 0.13); kit.box(o, '#25272c', 0.12, 0.05, 0.075, -0.62, 0.49, s * 0.13) }
+  kit.rod(o, white, [0.02, 0.57, 0], [-0.04, 0.86, 0], 0.022); kit.rod(o, blue, [-0.02, 0.74, -0.09], [-0.02, 0.74, 0.09], 0.012)
+  return g
+}

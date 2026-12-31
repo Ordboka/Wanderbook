@@ -17,7 +17,7 @@ export default defineFinale({
 
   // Seen from the east. Wild Huss digs a small ditch at the real Dead Fall. The river likes it, leaves its bed, and chases him over the road and northwards through the whole name. The audience turn with him, and the river leaves him one dry spot to bow on.
   show(stage) {
-    const { kit, root, sound, sparks } = stage, tall = isTall(), field = ground(), CUT = 2.7, GO = 3.6, DONE = 13, LEAP = 13.6, BOW = 15, END = 18.8
+    const { kit, root, sound, sparks } = stage, tall = isTall(), field = ground(), CUT = 2.7, GO = 3.6, DONE = 8.8, LEAP = 9.4, BOW = 10.8, END = 14.6
     clear(stage, [9.2, -9.5, 15.5, 2.5]); const land = county(stage)
     const page = onLand(stage, spelt(tall), land.ground, tall ? { at: [13, -2.6], wide: 4.7, yaw: 90, own: ROUND_D } : { at: [12.95, -3.6], wide: 10.2, yaw: 90, own: ROUND_D }), /** Taller than wide, because it is seen from low down. */ flat = { ...page, put: (x: number, y: number, z = 0, out = V()) => page.put(x, y * 1.28, z, out) }, S = flat.size, line = pen(flat.strokes, 0.4)
     // From the river in the Dead Fall to where the first letter begins.
@@ -53,17 +53,17 @@ export default defineFinale({
       cues: [
         ...DIG.flatMap((t, i): Cue[] => [[t + 0.12, () => { sound.hiss({ from: 900, to: 300, dur: 0.16, vol: 0.16 }); sound.note(43 + i * 2, { voice: 'wood', dur: 0.12, vol: 0.12 }) }], [t + 0.35, () => sparks.burst(START.clone().add(V(-0.2, 0.2, 0.1)), { n: 9, colors: ['#e6cb8f', '#c9a663'], up: 1.5, speed: 0.8, size: 0.04 })]]),
         [CUT, () => { sound.glide(500, 900, { dur: 0.2, vol: 0.06 }); sound.hiss({ from: 1800, to: 900, dur: 0.9, vol: 0.07 }) }], [CUT + 0.55, () => sound.note(76, { voice: 'wood', dur: 0.1, vol: 0.12 })],
-        [GO, () => { sound.hiss({ from: 200, to: 1300, dur: 2.2, vol: 0.3 }); sound.note(33, { voice: 'wood', dur: 0.6, vol: 0.4 }) }], ...beat(GO + 1.8, 1.3, 6, () => sound.hiss({ from: 500, to: 1100, dur: 1.5, vol: 0.16 })),
+        [GO, () => { sound.hiss({ from: 200, to: 1300, dur: 2.2, vol: 0.3 }); sound.note(33, { voice: 'wood', dur: 0.6, vol: 0.4 }) }], ...beat(GO + 1.8, 1.3, 3, () => sound.hiss({ from: 500, to: 1100, dur: 1.5, vol: 0.16 })),
         // A chase, in quick feet.
-        ...beat(GO + 0.1, 0.145, 62, (i) => sound.note([57, 60, 64, 60, 58, 61, 64, 61][i % 8] + (Math.floor(i / 16) % 2) * 2, { voice: 'wood', dur: 0.07, vol: i % 4 ? 0.08 : 0.15 })), ...hops.map((t): Cue => [t, () => sound.glide(320, 620, { dur: 0.16, vol: 0.05 })]),
-        ...beat(GO + 0.8, 1.6, 6, () => sound.glide(82, 74, { dur: 0.9, vol: 0.05, type: 'sawtooth' })),
+        ...beat(GO + 0.1, 0.13, 39, (i) => sound.note([57, 60, 64, 60, 58, 61, 64, 61][i % 8] + (Math.floor(i / 16) % 2) * 2, { voice: 'wood', dur: 0.07, vol: i % 4 ? 0.08 : 0.15 })), ...hops.map((t): Cue => [t, () => sound.glide(320, 620, { dur: 0.16, vol: 0.05 })]),
+        ...beat(GO + 0.8, 1.6, 3, () => sound.glide(82, 74, { dur: 0.9, vol: 0.05, type: 'sawtooth' })),
         [LEAP, () => sound.glide(300, 700, { dur: 0.4, vol: 0.08 })], [LEAP + 0.55, () => { sound.note(48, { voice: 'wood', dur: 0.2, vol: 0.25 }); sparks.burst(ISLE, { n: 12, colors: ['#e6cb8f'], up: 0.9, size: 0.04 }) }], [BOW - 0.4, () => sound.glide(82, 60, { dur: 0.8, vol: 0.06, type: 'sawtooth' })],
         ...clap(BOW + 0.2, 34), [BOW + 0.2, () => sound.tune('67:.5 72:.5 76:.5 79:1 77:.5 76:.5 74:.5 72:2', { bpm: 200, voice: 'brass', vol: 0.08 })], chord(sound, BOW + 2.2, [48, 55, 60, 64, 67], { dur: 1.6 }), [BOW + 1.35, () => sound.glide(700, 300, { dur: 0.3, vol: 0.07 })], [BOW + 1.75, () => { sound.note(55, { voice: 'wood', dur: 0.12, vol: 0.3 }); sound.hiss({ from: 1500, to: 700, dur: 0.15, vol: 0.12 }) }],
       ],
       shots: seen(tall, [
         { at: 0, turn: 66, pitch: 27, near: 0.12, target: [START.x + 0.3, START.y + 0.25, START.z] }, { at: CUT + 0.6, turn: 74, pitch: 27, near: 0.11, target: [START.x + 0.3, START.y + 0.2, START.z] },
-        ...follow((t) => man3(t), GO + 0.4, 6.6, (t) => ({ turn: 84, pitch: lerp(29, 40, part(t, GO, 6.6)), near: lerp(0.12, 0.24, part(t, GO, 6.6)), off: [-0.1, 0.1, -0.2] })),
-        { at: 8.6, turn: 84, pitch: 42, near: 0.305, high: 0.2, target: WIDE }, { at: DONE - 0.4, turn: 84, pitch: 42, near: 0.305, high: 0.2, target: WIDE }, { at: LEAP + 0.3, turn: 80, pitch: 30, near: 0.13, target: [ISLE.x, ISLE.y + 0.3, ISLE.z + 0.35] }, { at: BOW + 2, turn: 78, pitch: 29, near: 0.12, target: [ISLE.x, ISLE.y + 0.3, ISLE.z + 0.35] }, { at: BOW + 3, turn: 84, pitch: 42, near: 0.305, high: 0.2, target: WIDE }, { at: END, turn: 84, pitch: 41, near: 0.31, high: 0.2, target: WIDE },
+        ...follow((t) => man3(t), GO + 0.4, 5.6, (t) => ({ turn: 84, pitch: lerp(29, 40, part(t, GO, 5.6)), near: lerp(0.12, 0.24, part(t, GO, 5.6)), off: [-0.1, 0.1, -0.2] })),
+        { at: 6.9, turn: 84, pitch: 42, near: 0.305, high: 0.2, target: WIDE }, { at: DONE - 0.4, turn: 84, pitch: 42, near: 0.305, high: 0.2, target: WIDE }, { at: LEAP + 0.3, turn: 80, pitch: 30, near: 0.13, target: [ISLE.x, ISLE.y + 0.3, ISLE.z + 0.35] }, { at: BOW + 2, turn: 78, pitch: 29, near: 0.12, target: [ISLE.x, ISLE.y + 0.3, ISLE.z + 0.35] }, { at: BOW + 3, turn: 84, pitch: 42, near: 0.305, high: 0.2, target: WIDE }, { at: END, turn: 84, pitch: 41, near: 0.31, high: 0.2, target: WIDE },
       ]),
       light: (t) => ({ night: 0.12 * hold(t, 0, 1, END - 1, END), sky: ['#7a9fd0', '#ffd9a0'], sun: '#ffd8a0', much: 0.7 * hold(t, 0, 1, END - 1, END) }),
       play(t) {

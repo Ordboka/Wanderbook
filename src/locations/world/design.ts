@@ -7,6 +7,7 @@ const points = (x: number, y: number, r: number, n: number, light: string, dark:
 
 // An old sea chart, and the brass instruments that lie on it.
 export default defineDesign(() => ({
+  about: 'The band is the edge of an old sea chart, where every other degree is dark. The buttons are brass instruments, the kind that lay on top of the chart to keep it from rolling up.',
   // The frame of the chart: every other degree is dark.
   band: svg(96, 72, `<rect width="96" height="72" fill="#f3e6c4"/><path d="M0 0h96v7H0zM0 65h96v7H0z" fill="${BRASS}"/><path d="M0 14h48v22H0zM48 36h48v22H48z" fill="${SEPIA}"/><path d="M0 13h96M0 36h96M0 59h96" stroke="${SEPIA}" stroke-width="2.5"/>`),
   tall: 0.36,

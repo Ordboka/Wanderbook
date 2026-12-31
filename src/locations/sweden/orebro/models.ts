@@ -77,7 +77,18 @@ export function rainbow(kit: Kit, p: T.Object3D, r = 7, wide = 1.1) {
 export function birch(kit: Kit, p: T.Object3D, x: number, z: number, h: number, y: number, i: number) { const g = kit.group(p, x, y, z), c = ['#b7d65c', '#a5cc52', '#c6dd72', '#b4a86a'][i % 4]; g.scale.setScalar(h); g.rotation.y = i; kit.disk(g, '#f2efe6', 0.045, 0.55, 0, 0, 0, 0.03, 6); kit.ball(g, c, 0.115, 0, 0.7, 0, 0.13).scale.multiplyScalar(1.9); kit.ball(g, c, 0.12, 0.13, 0.55, 0.05, 0.13) }
 /** The church of a parish: white, with a tall spire, or red with a shingled roof. */
 export { church } from '../varmland/models'
-export { horse } from '@/locations/norway/innlandet/elverum/models'
+/** One of Nobel's Russian Orlov horses: tall and light, with a long neck that is carried high. Faces +x, .8 tall.
+ *  Orlovs: https://nobelkarlskoga.se/?p=672. The shape: https://en.wikipedia.org/wiki/Orlov_Trotter */
+export function orlov(kit: Kit, p: T.Object3D, coat = '#9aa0a8', mane = '#e4e4e2') {
+  const g = kit.live(p), body = kit.live(g)
+  kit.ball(body, coat, 0.24, 0, 0.47, 0, 0.125, 0.11); kit.ball(body, coat, 0.13, -0.15, 0.5, 0, 0.125, 0.11); kit.ball(body, coat, 0.12, 0.14, 0.48, 0, 0.13, 0.1)
+  kit.tube(body, coat, [[0.17, 0.5, 0], [0.27, 0.62, 0], [0.31, 0.76, 0]], 0.06); kit.tube(body, mane, [[0.13, 0.61, 0], [0.21, 0.71, 0], [0.27, 0.83, 0]], 0.024)
+  kit.tube(body, mane, [[-0.26, 0.55, 0], [-0.35, 0.52, 0], [-0.38, 0.22, 0]], 0.03)
+  const head = kit.live(body, 0.32, 0.79, 0); kit.ball(head, coat, 0.115, 0.07, -0.02, 0, 0.052, 0.046).rotation.z = -0.45; kit.ball(head, '#3a363c', 0.028, 0.155, -0.065, 0, 0.026, 0.03)
+  for (const s of [-1, 1]) { kit.cone(head, coat, 0.018, 0.07, -0.015, 0.03, s * 0.028, 6); kit.ball(head, '#241d2b', 0.013, 0.05, 0.015, s * 0.042) }
+  const legs = [[0.16, 0.05], [0.16, -0.05], [-0.19, 0.05], [-0.19, -0.05]].map(([x, z]) => { const l = kit.live(g, x, 0.42, z); kit.rod(l, coat, [0, 0.02, 0], [0, -0.2, 0], 0.033); kit.rod(l, coat, [0, -0.18, 0], [0, -0.39, 0], 0.021); kit.box(l, '#2c262a', 0.06, 0.03, 0.05, 0.008, -0.42, 0); return l })
+  return { g, body, head, walk(k: number, amount = 0.5) { legs.forEach((l, i) => (l.rotation.z = Math.sin(k + (i === 0 || i === 3 ? 0 : Math.PI)) * amount)) } }
+}
 export { steamTrain } from '@/locations/norway/buskerud/models'
 /** Björkborn: a white manor under a dark hipped roof, two floors and a door in the middle. Looks along +z. */
 export function manor(kit: Kit, p: T.Object3D) {

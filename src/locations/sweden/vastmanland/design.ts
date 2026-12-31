@@ -9,11 +9,13 @@ const rider = (x: number, coat: string, cap: string) => `<g transform="translate
 
 // The Asea Stream rides home through the wheat on a summer evening. The buttons are slices of cucumber.
 export default defineDesign(() => ({
+  about: 'The workers from Asea in Västerås on their way home. There is a sculpture of them in the town, and people call it the Asea Stream. The buttons are slices of cucumber, because the town is nicknamed after them.',
   band: svg(240, 72, `<rect width="240" height="72" fill="#ffd9b0"/><path d="M0 0h240v20H0z" fill="#f9c9b8"/><path d="M0 44q60-6 120 0t120 0v28H0z" fill="${WHEAT}"/>${times(40, (i) => `<path d="M${i * 6 + 2} 72l${(i % 3) - 1}-9" stroke="#d29a2e" stroke-width="1.600"/>`)}<path d="M0 58h240" stroke="#8a7f78" stroke-width="4"/>${[['#4f6a8a', '#5b5148'], ['#a34f3c', '#3b4a5c'], ['#6b7a52', '#6d4630'], ['#8a6a48', '#2f3a4a'], ['#3f7a78', '#5b5148']].map(([a, b], i) => rider(24 + i * 48, a, b)).join('')}`),
   paper: '#fffaec',
   pen: INK,
   accent: BRICK,
   stamp: '#3f7a4a',
+  blank: `<path d="M24 6v12M14 18h20v14H14zM18 32v4h12v-4M24 36v6M18 42h12M20 23v3M28 23v3M14 24h-4v6M34 24h4v6"/>`,
   north: '#b5442f',
   south: CREAM,
   css: `

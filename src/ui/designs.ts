@@ -4,6 +4,7 @@ import type { Place } from '@/core/registry'
 import { svg } from './patterns'
 
 export const mail = defineDesign(() => ({
+  about: 'The edge of an airmail envelope. The buttons are stamps, and the Wanderbook is the letter.',
   band: svg(52, 72, '<rect width="52" height="72" fill="#fffdf6"/><path d="M0 72L36 0H52L16 72zM-52 72L-16 0H0L-36 72z" fill="#c8202f"/><path d="M26 72L62 0H78L42 72zM-26 72L10 0H26L-10 72z" fill="#27408b"/>'),
   tall: 0.2,
   paper: '#fffdf5',
@@ -22,8 +23,10 @@ export const dressedBy = (place: Place | undefined): Place | undefined => (!plac
 
 const rule = (key: string, d: Design) => {
   const vars: Record<string, string | number | undefined> = { band: d.band, tall: d.tall ?? 1, paper: d.paper, pen: d.pen, accent: d.accent, stamp: d.stamp, face: d.face && `'${d.face}'`, weight: d.weight, size: d.size, north: d.north, south: d.south }
-  return `[data-design='${key}'] { ${Object.entries(vars).filter(([, v]) => v !== undefined).map(([k, v]) => `--${k}: ${v};`).join(' ')} ${d.css ?? ''} }`
+  return `[data-design='${key}'] { ${Object.entries(vars).filter(([, v]) => v !== undefined).map(([k, v]) => `--${k}: ${v};`).join(' ')} ${d.css ?? ''} ${d.blank ? blank(d.blank, d.pen) : ''} }`
 }
+/** A pencil drawing in place of the question mark. It stays pale: white is not found yet. */
+const blank = (shapes: string, pen: string) => `& .photo.empty.secret > span { font-size: 0; color: #0000; width: 74%; height: 80%; opacity: .5; background: ${svg(48, 48, `<g fill="none" stroke="${pen}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${shapes}</g>`).replace("preserveAspectRatio%3D%22none%22", '')} center / contain no-repeat; }`
 const made = new Set<string>()
 /** Gives an element, and everything in it, the design of a place. */
 export function dress(el: HTMLElement, place: Place) {

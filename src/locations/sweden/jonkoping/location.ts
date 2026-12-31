@@ -3,6 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Jönköpings län',
   kind: 'area',
+  also: ['Jönköping'],
   tagline: 'Stony fields, dark woods, and somebody in every shed who is busy making something.',
   coords: [57.62, 14.45],
   secrets: {
