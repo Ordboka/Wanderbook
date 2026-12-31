@@ -3,6 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Stockholms län',
   kind: 'area',
+  also: ['Stockholm'],
   tagline: 'The county around the capital: a lake full of castles on one side, a sea full of islands on the other. The city itself will get a page of its own.',
   coords: [59.62, 18.28],
   secrets: {

@@ -60,6 +60,7 @@ export class Hud {
   private moves = h('dl.moves', { 'aria-label': 'How to get around' })
   private needle = h('span.needle', { 'aria-hidden': 'true' })
   private heading = NaN
+  private ways = { go: (place: Place) => this.act.go(place.path) }
   /** How many pixels at the bottom of the screen are behind a card. */
   covered = 0
 
@@ -183,11 +184,11 @@ export class Hud {
   }
   secret(place: Place, id: string) {
     const s = place.info.secrets[id]
-    this.open(place, 'secret', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s))
+    this.open(place, 'secret', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s, this.ways))
   }
   sight(place: Place, id: string) {
     const s = place.info.sights![id]
-    this.open(place, 'sight', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s))
+    this.open(place, 'sight', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s, this.ways))
   }
   /** After something new: is that the last sight, the last secret, or the last of everything? */
   progressed(place: Place, kind: Kind) {
@@ -224,7 +225,7 @@ export class Hud {
     this.open(place, 'all', '★', new Date(),
       h('b', {}, `${place.info.name} is complete`),
       h('p', {}, 'Every sight seen and every secret found. There is a new sticker on your Wanderbook.'),
-      !!about?.text && story(place, { fact: about.text, source: about.source }),
+      !!about?.text && story(place, { fact: about.text, source: about.source }, this.ways),
       next && h('p', {}, `That was the last one, so ${next.info.name} is complete too!`),
       h('div.choices', {},
         next && h('button.go', { onclick: () => { this.close(); this.act.party(next) } }, `Celebrate ${next.info.name}`),

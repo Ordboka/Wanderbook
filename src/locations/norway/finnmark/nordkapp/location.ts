@@ -3,6 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Nordkapp & Hammerfest',
   kind: 'city',
+  also: ['North Cape'],
   tagline: 'A famous cliff, two small towns that both claim to be the furthest north, and reindeer with plans of their own.',
   coords: [71.08, 25.75],
   was: ['norway/nordkapp'],

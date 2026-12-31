@@ -228,6 +228,7 @@ export class Logbook {
     while (spreads[at]?.id && !this.found(spreads[at])) at += way
     return spreads[at] ? [at, way < 0 && narrow() ? 1 : 0] : null
   }
+  private ways = { go: (place: Place) => this.close(() => this.go(place.path)), page: (place: Place) => this.show(chapter(place)) }
   private found = ({ place, id }: Spread) => this.progress.has(place!.path, id!)
   private info = ({ place, id, kind }: Spread): SecretInfo | SightInfo => (kind === 'sight' ? place!.info.sights![id!] : place!.info.secrets[id!])
   /** Is there something on the second page, when the two do not lie side by side? */
@@ -497,10 +498,10 @@ export class Logbook {
     if (one) {
       // The picture and the short version, and the rest on the next page. Only the page that shows is made.
       const page = this.side
-        ? this.page(1, place, 'text', back, title(info.name), story(place, { fact: info.more!, source: info.source }, true))
-        : this.page(0, place, 'plate-page', back, big, title(info.name), missing || story(place, { fact: info.fact, source: info.more ? undefined : info.source }, true), info.more && h('button.more', { onclick: () => this.step(1) }, 'Read more ›'))
+        ? this.page(1, place, 'text', back, title(info.name), story(place, { fact: info.more!, source: info.source }, this.ways))
+        : this.page(0, place, 'plate-page', back, big, title(info.name), missing || story(place, { fact: info.fact, source: info.more ? undefined : info.source }, this.ways), info.more && h('button.more', { onclick: () => this.step(1) }, 'Read more ›'))
       return [page, page]
     }
-    return [this.page(0, place, 'plate-page', back, big), this.page(1, place, 'text', sight ? 'Sight' : 'Secret', title(info.name), missing || story(place, info, true))]
+    return [this.page(0, place, 'plate-page', back, big), this.page(1, place, 'text', sight ? 'Sight' : 'Secret', title(info.name), missing || story(place, info, this.ways))]
   }
 }
