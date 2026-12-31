@@ -28,14 +28,14 @@ export function county({ kit, root }: Pick<Stagehand, 'kit' | 'root'>) {
   list.forEach(([a, b], i) => { if (b - a !== 2) return; const r = runs[runs.length - 1]; if (r && r[1] === i - 1) r[1] = i; else runs.push([i, i]) })
   const land = runs.reduce((a, b) => (b[1] - b[0] > a[1] - a[0] ? b : a)), tri: number[] = [], near = (x: number, z: number) => homes.find((h) => Math.hypot(h.x - x, h.z - z) < 0.24)
   const mark = (g: T.BufferGeometry, some: [number, number][], ground = false) => {
-    const p = g.attributes.position, home = new Float32Array(p.count * 4).fill(-1)
+    const p = g.attributes.position, at = p.array, home = new Float32Array(p.count * 4).fill(-1)
     some.forEach(([a, b], i) => {
-      const box = new T.Box3(), v = V(); for (let k = a; k <= b; k++) box.expandByPoint(v.fromBufferAttribute(p, k))
-      let x = (box.min.x + box.max.x) / 2, z = (box.min.z + box.max.z) / 2, kind = OTHER; const h = near(x, z)
-      if (ground && i >= land[0] && i <= land[1]) { kind = GROUND; if (box.min.y > -0.9) for (let k = a; k <= b; k++) tri.push(p.getX(k), p.getY(k), p.getZ(k)) }
-      else if (box.max.x - box.min.x > 0.8 || box.max.z - box.min.z > 0.8) kind = OTHER
-      else if (h) { kind = HOUSE; x = h.x; z = h.z } else kind = TREE
-      for (let k = a; k <= b; k++) home.set([x, z, kind, -1], k * 4)
+      let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let k = a * 3; k <= b * 3; k += 3) { const u = at[k], v = at[k + 1], w = at[k + 2]; if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (w < z0) z0 = w; if (w > z1) z1 = w }
+      let x = (x0 + x1) / 2, z = (z0 + z1) / 2, kind = OTHER, h: (typeof homes)[number] | undefined
+      if (ground && i >= land[0] && i <= land[1]) { kind = GROUND; if (y0 > -0.9) for (let k = a * 3; k < b * 3 + 3; k++) tri.push(at[k]) }
+      else if (x1 - x0 > 0.8 || z1 - z0 > 0.8) kind = OTHER
+      else if ((h = near(x, z))) { kind = HOUSE; x = h.x; z = h.z } else kind = TREE
+      for (let k = a * 4; k <= b * 4; k += 4) { home[k] = x; home[k + 1] = z; home[k + 2] = kind }
     })
     g.setAttribute('home', new T.BufferAttribute(home, 4))
   }
@@ -48,13 +48,13 @@ export function county({ kit, root }: Pick<Stagehand, 'kit' | 'root'>) {
 type County = ReturnType<typeof county>
 
 /** While the show is on, everything painted on the map also goes through this: `w` is where it is, `up` how flat it lies, and `home` what it belongs to (x, z, kind, and 1 if it steps aside). `shape` may move `w`; `color` may change `c` and add `glow`. The `bed` and `apart` of `bedding` are done here. */
-export function repaint({ root }: Stagehand, { map, all, panes, own }: County, key: string, given: Record<string, T.IUniform>, { head = '', color = '' }: { head?: string; color?: string } = {}) {
+export function repaint({ root }: Stagehand, { map, all, panes, own }: County, key: string, given: Record<string, T.IUniform>, { head = '', shape = '', color = '' }: { head?: string; shape?: string; color?: string } = {}) {
   const uniforms = { there: { value: 0 }, apart: { value: 0 }, bed: { value: chart(() => 0.5, 4, 4) as T.Texture }, ...given }, HEAD = `uniform sampler2D bed;uniform float there,apart;vec2 uvOf(vec2 a){return a*vec2(1./56.,1./40.)+.5;}\n${head}`
   const hook = (m: T.Material, body: string, has: boolean, id: string) => {
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, uniforms)
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${has ? 'attribute vec4 home;' : 'const vec4 home=vec4(0.,0.,4.,-1.);'}varying vec3 vW;varying vec4 vHome;\n${HEAD}`)
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 w=(modelMatrix*vec4(position,1.)).xyz,w0=w;vHome=home;{vec2 at=home.z==0.||home.z==4.?w.xz:home.xy;w.y+=(texture2D(bed,uvOf(at)).r-.5)*2.*there;if(home.w>.5)w.y-=1.2*apart;}vW=w;transformed+=(inverse(modelMatrix)*vec4(w-w0,0.)).xyz;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\nvec3 w=(modelMatrix*vec4(position,1.)).xyz,w0=w;vHome=home;{vec2 at=home.z==0.||home.z==4.?w.xz:home.xy;w.y+=(texture2D(bed,uvOf(at)).r-.5)*2.*there;if(home.w>.5)w.y-=1.2*apart;}${shape}vW=w;transformed+=(inverse(modelMatrix)*vec4(w-w0,0.)).xyz;`)
       if (body) s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW;varying vec4 vHome;\n${HEAD}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\nvec3 w=vW,c=diffuseColor.rgb,glow=vec3(0.);float up=abs(normalize(cross(dFdx(w),dFdy(w))).y);vec4 home=vec4(vHome.xy,floor(vHome.z+.5),vHome.w);{${body}}diffuseColor.rgb=c;`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=glow;')
     }
@@ -84,7 +84,7 @@ export function reachOf(dots: [number, number][]) {
 /** Lays a softer bed under something on the hills: `bed` is for `repaint`, `floor` what to stand on afterwards. `lawns` are laid flat at a height. */
 export function bedding(ground: (x: number, z: number) => number, reach: (x: number, z: number) => number, much = 0.85, inner = 0.3, outer = 0.72, lawns: [x: number, z: number, r: number, y: number][] = []) {
   const calm = (x: number, z: number) => { let sum = 0; for (let i = 0; i < 14; i++) sum += Math.max(0, ground(x + Math.cos(i * 2.4) * 0.32 * Math.sqrt(i), z + Math.sin(i * 2.4) * 0.32 * Math.sqrt(i))); return sum / 14 }
-  const lift = (x: number, z: number) => { const y = ground(x, z); if (y < 0.03) return 0; for (const [a, b, r, to] of lawns) { const d = Math.hypot(x - a, z - b); if (d < r + 0.5) { const k = Math.min(1, (r + 0.5 - d) / 0.5); return k * k * (3 - 2 * k) * (to - y) } } const far = reach(x, z); if (far >= outer) return 0; const k = Math.min(1, (outer - far) / (outer - inner)); return much * k * k * (3 - 2 * k) * (calm(x, z) - y) }
+  const lift = (x: number, z: number) => { const far = reach(x, z); if (far >= outer && !lawns.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.5)) return 0; const y = ground(x, z); if (y < 0.03) return 0; for (const [a, b, r, to] of lawns) { const d = Math.hypot(x - a, z - b); if (d < r + 0.5) { const k = Math.min(1, (r + 0.5 - d) / 0.5); return k * k * (3 - 2 * k) * (to - y) } } if (far >= outer) return 0; const k = Math.min(1, (outer - far) / (outer - inner)); return much * k * k * (3 - 2 * k) * (calm(x, z) - y) }
   return { bed: { value: chart((x, z) => 0.5 + lift(x, z) / 2) as T.Texture }, floor: (x: number, z: number) => Math.max(0, ground(x, z)) + lift(x, z) }
 }
 
