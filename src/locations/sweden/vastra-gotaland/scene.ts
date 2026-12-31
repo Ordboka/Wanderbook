@@ -43,7 +43,7 @@ export default defineScene(place, {
     for (let i = 0, n = 0; i < 1600 && n < 74; i++) { const x = lerp(-17, -6.5, dice(i, 31)), z = lerp(-12, 8, dice(i, 32)), r = 0.07 + 0.13 * dice(i, 33); if (!land.inside(x, z) || !wet(x, z, r + 0.05) || wet(x, z, 1.1) || Math.hypot(x - harbour.x, z - harbour.z) < 1.75 || Math.hypot(x + 8.3, z - 8.3) < 1.7 || (z > 6.2 && z < 8.2)) continue; n++; skerry(kit, root, x, z, r, i) }
     { const [x, z] = land.at(57.9, 11.33); paternoster(kit, root, x, z) }
     const { ferry, stroll } = goteborg(kit, root), sails = [0, 1, 2, 3, 4].map((i) => sailboat(kit, root, ['#ffffff', '#2f5a8a', '#ffffff', '#b8322c', '#f4efe3'][i])), gulls = Array.from({ length: 7 }, (_, i) => kit.gull(root, 0, 0, 0, 0.55, i % 3 ? '#ffffff' : '#e3e7e8')), clouds = [[-12, 6.6, -9, 1.2], [8, 6.6, -14, 1.2], [14, 6.2, 4, 1]].map(([x, y, z, q]) => kit.cloud(root, x, y, z, q))
-    flag(kit, root, harbour.x + 0.78, 0.1, harbour.z + 0.05, 0.5)
+    flag(kit, root, harbour.x - 0.95, 0.06, harbour.z + 0.55, 0.62)
 
     // ---------- trains on their real lines, and cars ----------
     const express = train(kit, root, 'sj', 4), locals = [train(kit, root, 'vast', 3), train(kit, root, 'vast', 2), train(kit, root, 'vast', 1)], coast = train(kit, root, 'oresund', 3), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#dfe3e4', '#7a4a94'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
@@ -52,7 +52,7 @@ export default defineScene(place, {
       if (!spared) { spare(root); spared = true }
       shuttle(express, lines.stambanan, t + 6, 0.75, [0.5, lines.stambanan.way.long - 0.5]); shuttle(locals[0], lines.norge, t + 20, 0.6, [0.5, lines.norge.way.long - 0.5]); shuttle(locals[1], lines.bohus, t + 3, 0.5, [0.4, lines.bohus.way.long - 0.4]); shuttle(locals[2], lines.kinne, t + 9, 0.45, [0.5, lines.kinne.way.long - 0.4]); shuttle(coast, lines.vastkust, t + 2, 0.6, [0.5, lines.vastkust.way.long - 0.5])
       ;[lines.e6, lines.e20, lines.r40, lines.r26].forEach((l, i) => { shuttle([cars[i * 2]], l, t + i * 9, 0.55, undefined, 0.48, 0.03); shuttle([cars[i * 2 + 1]], l, t + i * 9 + l.way.long, 0.5, undefined, 0.48, 0.03) })
-      sails.forEach((b, i) => { const [x, z, r] = [[-15.4, -5.4, 0.9], [-14.6, 0.6, 1.0], [-12.4, 4.2, 1.1], [-10.2, 10.2, 0.9], [-15, -8.8, 0.8]][i], a = t * 0.09 * (i % 2 ? 1 : -1) + i * 1.7, d = i % 2 ? 1 : -1; b.position.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r * 1.3); b.rotation.set(0.1 * Math.sin(t * 0.7 + i), Math.atan2(-Math.cos(a) * 1.3 * d, -Math.sin(a) * d), 0, 'YXZ') })
+      sails.forEach((b, i) => { const [x, z, r] = [[-15.4, -5.4, 0.9], [-14.6, 0.6, 1.0], [-13.2, 4.0, 1.0], [-10.2, 10.2, 0.9], [-15, -8.8, 0.8]][i], a = t * 0.09 * (i % 2 ? 1 : -1) + i * 1.7, d = i % 2 ? 1 : -1; b.position.set(x + Math.cos(a) * r, 0, z + Math.sin(a) * r * 1.3); b.rotation.set(0.1 * Math.sin(t * 0.7 + i), Math.atan2(-Math.cos(a) * 1.3 * d, -Math.sin(a) * d), 0, 'YXZ') })
       gulls.forEach((b, i) => { const a = t * 0.4 + i * (TAU / 7), far = i < 4; b.position.set((far ? harbour.x : -8.6) + Math.cos(a) * (1.0 + 0.12 * i), 1.25 + 0.2 * Math.sin(t * 0.6 + i), (far ? harbour.z : 7.2) + Math.sin(a) * 0.9); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) }); clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
       ferry(t); stroll(t)
     })

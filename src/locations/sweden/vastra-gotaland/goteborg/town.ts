@@ -87,10 +87,10 @@ export function town(world: Env, ground: Ground) {
     else if (k === 'wood') put(governor(kit, root, i, l.w - 0.03, l.d - 0.06), a, l.turn, 1, y - 0.01)
     else if (k === 'flats') put(flats(kit, root, ['#dcc79c', '#c99478', '#e2ddd0', '#b9694f', '#cdd5d6'][i % 5], l.w - 0.03, (l.w > 0.5 ? 0.3 : 0.42) + 0.26 * dice(i, 3), l.d - 0.02), a, l.turn, 1, y - 0.01)
     else if (k === 'works') put(works(kit, root, ['#a8644c', '#c3cad0', '#8fa3b0', '#b5563f', '#d8c9a8'][i % 5], l.w - 0.03, 0.18 + 0.1 * dice(i, 3), l.d - 0.02), a, l.turn, 1, y - 0.01)
-    else home(kit, root, i % 5 === 2 ? 'ochre' : i % 7 === 3 ? 'falu' : 'town', l.x, l.z, { w: l.w - 0.14, d: l.d - 0.14, h: 0.17 + 0.06 * dice(i, 4), y: y - 0.01, turn: l.turn, i, chimney: i % 2 === 0, wall: i % 3 ? ['#ead9ae', '#d8b482', '#f1ead9', '#c7d0c6', '#d99f7c'][i % 5] : undefined })
+    else home(kit, root, i % 5 === 2 ? 'ochre' : i % 7 === 3 ? 'falu' : 'town', l.x, l.z, { w: l.w - 0.21, d: l.d - 0.21, h: 0.17 + 0.06 * dice(i, 4), y: y - 0.01, turn: l.turn, i, chimney: i % 2 === 0, wall: i % 3 ? ['#ead9ae', '#d8b482', '#f1ead9', '#c7d0c6', '#d99f7c'][i % 5] : undefined })
     return true
   }
-  const SIZE: Record<Kind, [number, number, number]> = { stone: [0.4, 0.22, 0.36], wood: [0.62, 0.24, 0.32], flats: [0.5, 0.4, 0.3], works: [0.62, 0.3, 0.42], villa: [0.36, 0.04, 0.44] }
+  const SIZE: Record<Kind, [number, number, number]> = { stone: [0.4, 0.22, 0.36], wood: [0.62, 0.24, 0.32], flats: [0.5, 0.4, 0.3], works: [0.62, 0.3, 0.42], villa: [0.43, 0.04, 0.51] }
   for (const w of ways.all) for (const s of [-1, 1]) for (let i = 1; i < w.dots.length - 2; ) {
     const p = w.dots[i], k = kind(p.x - p.dz * s * 0.4, p.z + p.dx * s * 0.4), [a, more, d] = SIZE[k], wide = a + more * dice(i, s + nr), m = w.dots[Math.min(w.dots.length - 1, i + Math.round(wide / 0.2))]; if (p.open || w.rail || (w.name === 'e6' && k !== 'works')) { i += 2; continue }
     const off = w.half + 0.1 + d / 2 + (k === 'villa' ? 0.06 : 0), l = { x: m.x - m.dz * s * off, z: m.z + m.dx * s * off, w: wide, d, turn: Math.atan2(-m.dz, m.dx) + (s > 0 ? 0 : Math.PI) }; i += fits(l) && build(l, k) ? Math.ceil(wide / 0.1) : 1
