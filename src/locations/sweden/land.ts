@@ -260,7 +260,7 @@ export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2
       if (!pos.length) continue
       const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.mesh(root, g, color)
     } }
-    strips(way.kind === 'rail' ? [['#5a4a40', -0.055, 0.055, 0.3, 0.7, 0.006, 1], ['#4c4650', -0.039, -0.025, 0, 1, 0.013, 1], ['#4c4650', 0.025, 0.039, 0, 1, 0.013, 1]] : [['#f2efe6', -0.006, 0.006, 0, 1, 0.006, 2]])
+    strips(way.kind === 'rail' ? [['#5a4a40', -0.055, 0.055, 0.3, 0.7, 0.009, 1], ['#4c4650', -0.039, -0.025, 0, 1, 0.013, 1], ['#4c4650', 0.025, 0.039, 0, 1, 0.013, 1]] : [['#f2efe6', -0.006, 0.006, 0, 1, 0.006, 2]])
     lines[way.name] = { way, y(d) { const k = Math.min(n - 0.001, Math.max(0, (d / way.long) * n)), i = Math.floor(k); return lerp(ys[i], ys[i + 1], k - i) + (way.kind === 'rail' ? 0.014 : 0.004) } }
   }
   // What is in the air stands on piers and has an edge.
