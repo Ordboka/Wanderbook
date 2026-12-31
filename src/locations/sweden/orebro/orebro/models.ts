@@ -37,7 +37,7 @@ export function castle(kit: Kit, p: P) {
   kit.box(east, PALE, 0.2, 0.27, 0.04, 0, 0, D / 2 + 0.01); kit.box(east, '#3f2f28', 0.1, 0.18, 0.05, 0, 0, D / 2 + 0.012); kit.cut(east, PALE, [[-0.12, 0], [0.12, 0], [0, 0.07]], 0.05, 0, 0.27, D / 2 + 0.01)
   kit.cut(east, STONE, [[-0.22, 0], [0.22, 0], [0.2, 0.1], [0.12, 0.13], [0.12, 0.22], [0.06, 0.26], [0, 0.33], [-0.06, 0.26], [-0.12, 0.22], [-0.12, 0.13], [-0.2, 0.1]], 0.06, 0, H - 0.01, D / 2 - 0.02)
   // The stepped gable, on the corner where the old keep was.
-  { const o = kit.group(g, -X + 0.42, 0, Z + D / 2 - 0.09); kit.box(o, STONE, 0.3, H + 0.06, 0.08); for (let i = 0; i < 4; i++) kit.box(o, i % 2 ? PALE : STONE, 0.3 - i * 0.075, 0.075, 0.08, 0, H + 0.05 + i * 0.072, 0); rows(kit, o, 0.1, 0.04, [0.3, 0.46, 0.62, 0.79], 1, [0.045, 0.075], PALE) }
+  { const o = kit.group(g, -X + 0.42, 0, Z + D / 2 - 0.076); kit.box(o, STONE, 0.3, H + 0.06, 0.08); for (let i = 0; i < 4; i++) kit.box(o, i % 2 ? PALE : STONE, 0.3 - i * 0.075, 0.075, 0.08, 0, H + 0.05 + i * 0.072, 0); rows(kit, o, 0.1, 0.04, [0.3, 0.46, 0.62, 0.79], 1, [0.045, 0.075], PALE) }
   const tower = (x: number, z: number, r: number, h: number, dome: boolean) => {
     const o = kit.group(g, x, 0, z); kit.disk(o, '#8f8675', r * 1.1, 0.34, 0, -0.32, 0, r * 1.07, 24); kit.disk(o, DEEP, r * 1.05, 0.1, 0, 0, 0, r * 1.02, 24); kit.disk(o, tone[dome ? 0 : 2], r * 1.01, h, 0, 0, 0, r * 0.98, 24)
     for (let i = 0; i < 40; i++) { const a = dice(i, x) * TAU, y = 0.05 + dice(i, z) * (h - 0.1), b = kit.box(o, ['#a4957c', '#d3c7ae', '#b29f86', '#94897a'][i % 4], 0.05, 0.022, 0.012, Math.sin(a) * r * 0.985, y, Math.cos(a) * r * 0.985); b.rotation.y = a }
@@ -98,7 +98,7 @@ export function brothers(kit: Kit, p: P) { const g = kit.group(p), b = '#5f6b5a'
 /** The station from the 1860s: yellow, along z, with the platform on its west side. */
 export function station(kit: Kit, p: P) {
   const g = kit.group(p), wall = '#e3b765'; for (const [z, w, h, l] of [[0, 0.32, 0.4, 0.36], [-0.44, 0.24, 0.26, 0.54], [0.44, 0.24, 0.26, 0.54]]) { const q = kit.group(g, 0, 0, z); kit.box(q, wall, w, h, l); kit.box(q, WHITE, w + 0.025, 0.018, l + 0.02, 0, h - 0.015, 0); around(kit, q, w, l, z ? [0.08] : [0.07, 0.24], 2, z ? 5 : 3, [0.045, 0.09]); hip(kit, q, SLATE, w + 0.05, l + 0.05, z ? 0.1 : 0.15, h, 0.4) }
-  for (const s of [-1, 1]) kit.disk(g, '#fffdf4', 0.032, 0.012, s * 0.162, 0.36, 0, 0.032, 14).rotation.z = (-s * Math.PI) / 2; kit.box(g, '#b9b5ac', 0.18, 0.05, 1.5, -0.27, 0, 0); return g
+  for (const s of [-1, 1]) kit.disk(g, '#fffdf4', 0.032, 0.012, s * 0.162, 0.36, 0, 0.032, 14).rotation.z = (-s * Math.PI) / 2; kit.box(g, '#b9b5ac', 0.18, 0.05, 1.5, 0.27, 0, 0); return g
 }
 /** Krämaren, 1963: a department store with two blocks of flats on its head. For a while people came from far away to look. */
 export function kramaren(kit: Kit, p: P) {
@@ -106,10 +106,10 @@ export function kramaren(kit: Kit, p: P) {
   for (const s of [-1, 1]) { const q = kit.group(g, s * 0.26, 0.22, 0); kit.box(q, '#efece3', 0.26, 0.92, 0.36); for (let f = 0; f < 8; f++) { kit.box(q, ['#b5774c', '#c98f5c'][f % 2], 0.265, 0.03, 0.365, 0, 0.03 + f * 0.112, 0); for (const v of [-1, 1]) for (let i = 0; i < 3; i++) kit.box(q, dice(f * 3 + i, s) > 0.45 ? kit.window : kit.windowOff, 0.045, 0.05, 0.37, -0.08 + i * 0.08, 0.07 + f * 0.112, v * 0.001) } kit.box(q, '#5a6470', 0.14, 0.06, 0.2, 0, 0.92, 0) } return g
 }
 /** Conventum: glass and copper, where the town goes for concerts, conferences and coffee. */
-export function conventum(kit: Kit, p: P) { const g = kit.group(p); kit.box(g, '#c98a5c', 0.94, 0.38, 0.5); kit.box(g, kit.glow('#ffe0a0', '#9fc3d0'), 0.96, 0.24, 0.2, 0, 0.03, 0.2); for (let i = 0; i < 12; i++) kit.box(g, '#e9ecee', 0.01, 0.25, 0.012, -0.44 + i * 0.08, 0.03, 0.302); kit.box(g, '#e9ecee', 1.02, 0.025, 0.62, 0, 0.29, 0.06); kit.box(g, '#b87a50', 0.42, 0.24, 0.36, -0.18, 0.36, -0.04); return g }
+export function conventum(kit: Kit, p: P) { const g = kit.group(p); kit.box(g, '#c98a5c', 0.94, 0.38, 0.5); kit.box(g, kit.glow('#ffe0a0', '#9fc3d0'), 0.96, 0.24, 0.2, 0, 0.03, 0.2); for (let i = 0; i < 12; i++) kit.box(g, '#e9ecee', 0.01, 0.25, 0.012, -0.44 + i * 0.08, 0.03, 0.302); kit.box(g, '#e9ecee', 1.02, 0.025, 0.66, 0, 0.29, 0.06); kit.box(g, '#b87a50', 0.42, 0.24, 0.36, -0.18, 0.36, -0.04); return g }
 /** The football ground. Green, with somebody on it. */
 export function arena(kit: Kit, p: P) {
-  const g = kit.group(p); kit.box(g, '#b9b5ac', 1.62, 0.02, 1.02); kit.box(g, '#5cae4a', 1.16, 0.026, 0.72); for (let i = 0; i < 5; i++) kit.box(g, '#6bbd57', 0.116, 0.028, 0.72, -0.464 + i * 0.232, 0, 0); const w = '#f7fbf2'; for (const s of [-1, 1]) { kit.box(g, w, 1.1, 0.03, 0.008, 0, 0, s * 0.33); kit.box(g, w, 0.008, 0.03, 0.66, s * 0.55, 0, 0); kit.box(g, w, 0.008, 0.07, 0.012, s * 0.55, 0.02, -0.06); kit.box(g, w, 0.008, 0.07, 0.012, s * 0.55, 0.02, 0.06); kit.box(g, w, 0.008, 0.008, 0.13, s * 0.55, 0.085, 0) } kit.box(g, w, 0.008, 0.03, 0.66)
+  const g = kit.group(p); kit.box(g, '#b9b5ac', 1.62, 0.02, 1.02); kit.box(g, '#5cae4a', 1.16, 0.026, 0.72); for (let i = 0; i < 5; i++) kit.box(g, '#6bbd57', 0.116, 0.028, 0.708, -0.464 + i * 0.232, 0, 0); const w = '#f7fbf2'; for (const s of [-1, 1]) { kit.box(g, w, 1.1, 0.03, 0.008, 0, 0, s * 0.33); kit.box(g, w, 0.008, 0.03, 0.66, s * 0.55, 0, 0); kit.box(g, w, 0.008, 0.07, 0.012, s * 0.55, 0.02, -0.06); kit.box(g, w, 0.008, 0.07, 0.012, s * 0.55, 0.02, 0.06); kit.box(g, w, 0.008, 0.008, 0.13, s * 0.55, 0.085, 0) } kit.box(g, w, 0.008, 0.03, 0.66)
   for (const s of [-1, 1]) { const q = kit.group(g, 0, 0, s * 0.45); q.rotation.y = s > 0 ? Math.PI : 0; for (let i = 0; i < 3; i++) kit.box(q, ['#c9ccd0', '#2f3440', '#dfe2e4'][i], 1.2, 0.05 + i * 0.045, 0.055, 0, 0, -i * 0.055 + 0.02); kit.box(q, '#e8ecee', 1.24, 0.014, 0.24, 0, 0.27, -0.05).rotation.x = 0.12; for (const x of [-0.55, 0, 0.55]) kit.rod(q, '#8f969e', [x, 0, -0.12], [x, 0.27, -0.12], 0.011) }
   for (const x of [-0.72, 0.72]) for (const z of [-0.45, 0.45]) { kit.rod(g, '#aab0b6', [x, 0, z], [x, 0.62, z], 0.013); kit.box(g, kit.glow('#fff6da', '#dfe6ea'), 0.1, 0.06, 0.03, x, 0.6, z).rotation.y = Math.atan2(-x, -z) } return g
 }
@@ -163,7 +163,7 @@ export function townhouse(kit: Kit, p: P, wall: string, w: number, h: number, d:
   if (i % 4 === 1) kit.cut(g, wall, [[-0.09, 0], [0.09, 0], [0.09, 0.05], [0, 0.13], [-0.09, 0.05]], 0.05, 0, h - 0.01, d / 2 - 0.02); for (const s of i % 2 ? [-1, 1] : [1]) kit.box(g, '#a4594a', 0.045, 0.15, 0.045, s * w * 0.24, h + 0.05, -0.03); return g
 }
 /** The town's buses: white and blue, https://www.svt.se/nyheter/lokalt/orebro/lanstrafiken-svarar-darfor-blir-de-nya-bussarna-vita-och-bla */
-export const townBus = (kit: Kit, p: P, len = 0.5) => { const g = kit.live(p); g.name = 'vehicle orebro'; anyBus(kit, g, { body: '#f3f5f5', skirt: '#2a7fc0' }, { len, h: 0.15, w: 0.12, y: 0.03 }); return g }
+export const townBus = (kit: Kit, p: P, len = 0.5) => { const g = kit.live(p); g.name = 'vehicle orebro'; anyBus(kit, g, { body: '#f3f5f5' }, { len, h: 0.15, w: 0.11, y: 0.03 }); kit.box(g, '#2a7fc0', len + 0.008, 0.026, 0.118, 0, 0.028, 0); return g }
 /** A lapwing or something like it, .16 tall, along +x. `wing` lets it fly. */
 export function wader(kit: Kit, p: P, coat = '#8a7a66', legs = '#d8482f', crest = false) {
   const g = kit.live(p), leg = kit.live(g), body = kit.live(g, 0, 0.09, 0); for (const s of [-1, 1]) kit.rod(leg, legs, [0, 0, s * 0.012], [0, 0.075, s * 0.012], 0.004); kit.ball(body, coat, 0.048, 0, 0, 0, 0.027, 0.026).rotation.z = 0.2; kit.ball(body, '#fbf8ef', 0.038, 0.004, -0.009, 0, 0.022, 0.024)

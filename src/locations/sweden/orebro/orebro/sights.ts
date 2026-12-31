@@ -16,7 +16,7 @@ const step = (t: number, on: number, i = 0) => 0.028 * Math.abs(Math.sin(t * 9 +
 function throne({ kit, root, sound, sparks, act }: Stage) {
   const g = kit.live(root, CASTLE[0], G, CASTLE[1]), Y = 0.012; castle(kit, g)
   // The terrace: gravel, two beds of roses, and hedges that somebody cuts with a ruler.
-  kit.disk(g, '#d8c9a4', 0.5, 0.014, 0, -0.004, 1.17, 0.5, 30).scale.z = 0.62; kit.box(g, '#d8c9a4', 0.75, 0.014, 0.14, 0.55, -0.003, 0.86); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const a = s * (0.75 + i * 0.27); kit.box(g, i % 2 ? '#5f9a46' : '#568d40', 0.17, 0.07, 0.06, Math.sin(a) * 0.74, 0, 1.13 + Math.cos(a) * 0.5).rotation.y = a }
+  kit.disk(g, '#d8c9a4', 0.5, 0.014, 0, -0.004, 1.17, 0.5, 30).scale.z = 0.62; kit.box(g, '#d8c9a4', 0.75, 0.014, 0.14, 0.55, -0.003, 0.86); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const a = s * (0.75 + i * 0.27); kit.box(g, i % 2 ? '#5f9a46' : '#568d40', 0.17, i % 2 ? 0.07 : 0.077, i % 2 ? 0.06 : 0.066, Math.sin(a) * 0.74, 0, 1.13 + Math.cos(a) * 0.5).rotation.y = a }
   const cast = kit.live(g, 0, 0, 0.5), old = doll(kit, cast, '#7a2f4a', { trousers: '#f0ead8', hair: '#efece4' }); for (const y of [0.3]) kit.box(old, '#f0ead8', 0.05, 0.2, 0.02, 0, y - 0.14, 0.09)
   const crownOn = (d: T.Object3D, y = 0.5) => { const c = kit.live(d, 0, y, -0.01); kit.disk(c, '#f2c230', 0.075, 0.045, 0, 0, 0, 0.085, 12); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; kit.cone(c, '#f2c230', 0.025, 0.075, Math.cos(a) * 0.072, 0.04, Math.sin(a) * 0.072, 4) } kit.ball(c, '#c8372d', 0.02, 0, 0.02, 0.083); return c }
   crownOn(old)
