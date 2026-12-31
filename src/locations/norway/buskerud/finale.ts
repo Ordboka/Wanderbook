@@ -4,7 +4,8 @@ import type { P2 } from '@/engine/kit'
 import { eyeOf, seen } from '@/engine/landscape'
 import { arc, bends, spell, type Pen } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, away, chord, crowd, mould } from '@/engine/stagecraft'
+import { V, away, crowd, mould } from '@/engine/stagecraft'
+import { B, music } from './fele'
 import { CHEER, GAZE, IDLE, KAST, PAIR, TWO, SQUAT, STEP, county, glaze, page, troupe, type Paint, type Plan, type Pull } from './halling'
 import { dancer, hat, hatGirl } from './models'
 
@@ -34,7 +35,7 @@ export default defineFinale({
   // Three kicks above Gol, each higher than the last, while farm after farm down the valley starts to dance. The third one takes the hats off the whole county, and they paint its name on the real hills.
   // Then everybody gets their own hat back, and his is on the stick again.
   show({ kit, root, sound, sparks, sky, facing, reach, perform, target }) {
-    const B = 60 / 138, beat = (n: number) => 0.4 + n * B, K1 = beat(6), K2 = beat(12), K3 = beat(18), WRITE = K3 + 1.5, WRITTEN = beat(29.5), HOME = beat(30.5), FALL = beat(36), SIT = beat(38), GIVE = beat(39.5), DONE = beat(41.5), END = 19.4
+    const beat = (n: number) => 0.4 + n * B, K1 = beat(4), K2 = beat(8), K3 = beat(12), WRITE = K3 + 1.5, WRITTEN = beat(21), HOME = beat(22), FALL = beat(26), SIT = beat(27.5), GIVE = beat(28.5), DONE = beat(30), END = 19.4, step = (n: number) => beat(Math.round(n * 1.4) / 2)
     const tall = typeof innerWidth !== 'undefined' && innerWidth / innerHeight < 0.8, turn = (yaw: number) => yaw - (tall ? -58 : 13), clock = { value: 0 }, land = county({ root }), { floor } = land
 
     // ---------- what makes room ----------
@@ -94,7 +95,7 @@ export default defineFinale({
     const close = { he: [] as Folk[], she: [] as Folk[] }, far = { he: [] as Folk[], she: [] as Folk[] }, bows: Folk[] = [], taken: [number, number, number][] = [[C.x, C.z, 0.72], ...[[1.02, -0.98, 0.46], [0.5, -0.2, 0.2], [0.2, 1.3, 0.62], [0.5, 2.3, 0.75], [1.3, 1.7, 0.75], [-0.55, 1.05, 0.42], [-0.35, 1.9, 0.5], [-0.3, -1.2, 0.35]].map(([x, z, r]): [number, number, number] => { const v = near(x, z); return [v.x, v.z, r] }), [-14.6, -10, 1.7], [-11.3, -1.7, 1.25], [-2.2, -10, 0.85], [5.1, -10, 0.9], [7.7, -3.5, 1.2], [12.5, 1.2, 1.5], [16.7, -1.2, 1.7], [7.2, 1.2, 0.9], [14.5, 7.8, 0.9], [19.6, 2.5, 0.8]]; let count = 0
     const coat = (she: boolean) => { const l = she ? BODICES : COATS; return l[Math.floor(dice(++count, 7) * l.length)] }
     /** After the third kick: a long look up, then a jump for joy, and on they go, bare-headed. When the last hat comes down they all stand still to see what he does. */
-    const later = (p: T.Vector3, then: number, x = dice(p.x, p.z)): Plan => { const two = then === PAIR ? TWO : 0, off = K3 + 0.1 + p.distanceTo(C) * 0.04; return [[off, GAZE + two], [beat(22 + Math.floor(x * 5)), then], [beat(32) + x * 0.4, CHEER + two], [beat(33.5) + x * 0.5, then], [FALL + 0.1 + x * 0.25, IDLE + two], [DONE, CHEER + two]] }
+    const later = (p: T.Vector3, then: number, x = dice(p.x, p.z)): Plan => { const two = then === PAIR ? TWO : 0, off = K3 + 0.1 + p.distanceTo(C) * 0.04; return [[off, GAZE + two], [beat(14 + Math.floor(x * 4)), then], [beat(22.5) + x * 0.4, CHEER + two], [beat(23.5) + x * 0.5, then], [FALL + 0.1 + x * 0.25, IDLE + two], [DONE, CHEER + two]] }
     const add = (to: typeof close, p: T.Vector3, what: number, from: number, yaw: number, size: number, shift = 0) => {
       const plan = (d: number): Plan => [[-9, d === PAIR ? TWO : IDLE], [from, d], ...later(p, d)]
       if (what === PAIR) { to.he.push({ p, yaw, size, shift, coat: coat(false), plan: plan(PAIR) }); to.she.push({ p, yaw, size: size * 0.95, shift, coat: coat(true), plan: plan(PAIR) }) }
@@ -104,10 +105,10 @@ export default defineFinale({
     // Round the letters: near enough to follow every stroke, and never on the wet paint.
     const ink = name.strokes.flatMap((s) => { const N = Math.ceil(s.long / 0.06); return Array.from({ length: N + 1 }, (_, i): P2 => { const p = s.at(i / N); return [p.x * SIZE, p.y * HIGH] }) }), away2 = (x: number, z: number) => { const [u, v] = back(x, z); let d = 9; for (const [a, b] of ink) d = Math.min(d, Math.hypot(a - u, b - v)); return d }
     const spot = (x: number, z: number, r: number, far2 = 1.9): P2 | null => { for (let i = 0; i < 260; i++) { const d = 0.17 * Math.sqrt(i); if (d > far2) break; const u = x + d * Math.cos(i * 2.4), v = z + d * Math.sin(i * 2.4); if (taken.some(([a, b, c]) => Math.hypot(a - u, b - v) < c + r) || !land.room(u, v, r) || away2(u, v) < 0.75) continue; taken.push([u, v, r]); return [u, v] } return null }
-    LAWN.forEach(([x, z, what], i) => { const v = near(x, z), at = spot(v.x, v.z, what === PAIR ? 0.29 : 0.2, 2.4), l = at && yard.worldToLocal(V(at[0], C.y, at[1])); if (at && l && (l.z < 0.75 || l.x < -1.25)) add(close, V(at[0], floor(...at), at[1]), what, i < 6 ? -5 : beat(Math.min(12, i - 4)), Math.atan2(C.x - at[0], C.z - at[1]) + 0.5 * (dice(i, 4) - 0.5), P, (i * 3) % 8) })
+    LAWN.forEach(([x, z, what], i) => { const v = near(x, z), at = spot(v.x, v.z, what === PAIR ? 0.29 : 0.2, 2.4), l = at && yard.worldToLocal(V(at[0], C.y, at[1])); if (at && l && (l.z < 0.75 || l.x < -1.25)) add(close, V(at[0], floor(...at), at[1]), what, i < 6 ? -5 : step(Math.min(12, i - 4)), Math.atan2(C.x - at[0], C.z - at[1]) + 0.5 * (dice(i, 4) - 0.5), P, (i * 3) % 8) })
     const kinds = [PAIR, SQUAT, PAIR, 11, KAST, PAIR, STEP, 13, PAIR, 12, SQUAT]
-    FARMS.forEach(([x, z, n, b], f) => { for (let i = 0; i < n; i++) { const what = kinds[(i + f * 3) % kinds.length], at = spot(x, z, what === PAIR ? 0.29 : 0.19); if (!at) continue; const p = V(at[0], floor(...at), at[1]); if (!i) bows.push({ p, yaw: 0.4, size: P, shift: f % 2, coat: coat(false), plan: [[-9, IDLE]] }); else add(far, p, what, beat(b + (i % 3)), p.distanceTo(C) < 4 ? Math.atan2(C.x - p.x, C.z - p.z) : 0.8 * (dice(i, f) - 0.5), P, (i * 2) % 8) } })
-    for (let i = 0, n = 0; i < 900 && n < 74; i++) { const x = -19 + 38 * dice(i, 21), z = -9.4 + 9.8 * dice(i, 22), d = away2(x, z), what = kinds[i % kinds.length], r = what === PAIR ? 0.29 : 0.19; if (d < 0.85 || d > 1.5 || taken.some(([a, b, c]) => Math.hypot(a - x, b - z) < c + r) || !land.room(x, z, r)) continue; taken.push([x, z, r]); n++; add(far, V(x, floor(x, z), z), what, beat(9 + Math.floor(8 * dice(i, 23))), 0.9 * (dice(i, 24) - 0.5), P, (i * 2) % 8) }
+    FARMS.forEach(([x, z, n, b], f) => { for (let i = 0; i < n; i++) { const what = kinds[(i + f * 3) % kinds.length], at = spot(x, z, what === PAIR ? 0.29 : 0.19); if (!at) continue; const p = V(at[0], floor(...at), at[1]); if (!i) bows.push({ p, yaw: 0.4, size: P, shift: f % 2, coat: coat(false), plan: [[-9, IDLE]] }); else add(far, p, what, step(b + (i % 3)), p.distanceTo(C) < 4 ? Math.atan2(C.x - p.x, C.z - p.z) : 0.8 * (dice(i, f) - 0.5), P, (i * 2) % 8) } })
+    for (let i = 0, n = 0; i < 900 && n < 74; i++) { const x = -19 + 38 * dice(i, 21), z = -9.4 + 9.8 * dice(i, 22), d = away2(x, z), what = kinds[i % kinds.length], r = what === PAIR ? 0.29 : 0.19; if (d < 0.85 || d > 1.5 || taken.some(([a, b, c]) => Math.hypot(a - x, b - z) < c + r) || !land.room(x, z, r)) continue; taken.push([x, z, r]); n++; add(far, V(x, floor(x, z), z), what, step(9 + Math.floor(8 * dice(i, 23))), 0.9 * (dice(i, 24) - 0.5), P, (i * 2) % 8) }
     const groups = [troupe(root, 'he', true, close.he, clock), troupe(root, 'he', false, far.he, clock), troupe(root, 'she', true, close.she, clock), troupe(root, 'she', false, far.she, clock), troupe(root, 'fiddler', true, bows, clock)]
 
     // ---------- the hats ----------
@@ -119,33 +120,28 @@ export default defineFinale({
     const fly = (n: number, rank: number, late: number, t: number, out: T.Vector3) => { brush(n, t - late, out); if (rank) { out.x += 0.45 * Math.sin(t * 5 + rank * 2.1); out.z += 0.45 * Math.cos(t * 4.3 + rank * 1.7); out.y += 0.5 + 0.25 * Math.sin(t * 6 + rank) } return out }
 
     // ---------- the tune ----------
-    // Our own halling: two steps and a hop, over the low strings that never stop. Every time round there are more who play it.
-    const PARTS = ['74:.5 78:.25 81:.25 79:.5 78:.5 76:.5 78:.25 76:.25 74:1', '69:.5 74:.25 76:.25 78:.5 81:.5 79:.25 78:.25 76:.5 74:1', '81:.5 83:.25 81:.25 79:.5 78:.5 79:.5 76:.25 78:.25 79:1', '81:.5 78:.25 74:.25 76:.5 73:.5 74:1.5 r:.5']
-    const fiddle = (n: number, i: number, more = 0): Cue => [beat(n), () => { const s = PARTS[i], up = (k: number) => s.replace(/(\d+)(?=:)/g, (x) => `${+x + k}`); sound.tune(s, { bpm: 138, voice: 'brass', vol: 0.055 + 0.008 * more }); sound.tune(up(-12), { bpm: 138, voice: 'wood', vol: 0.06 + 0.012 * more }); if (more > 1) sound.tune(up(-5), { bpm: 138, voice: 'brass', vol: 0.022 }); if (more > 2) sound.tune(up(12), { bpm: 138, voice: 'glass', vol: 0.035 }) }]
-    const drone = (n: number, beats: number, feet = 0): Cue[] => Array.from({ length: beats }, (_, i): Cue => [beat(n + i), () => { sound.note(50, { voice: 'organ', dur: B * 0.9, vol: 0.045 }); sound.note(57, { voice: 'organ', dur: B * 0.9, vol: 0.036 }); sound.note(i % 2 ? 43 : 38, { voice: 'wood', dur: 0.16, vol: 0.2 + 0.05 * feet }); if (feet) sound.hiss({ from: 500, to: 180, dur: 0.09, vol: 0.05 * feet }) }])
-    const kick = (K: number, n: number): Cue[] => [[K - 0.4, () => sound.note(38, { voice: 'wood', dur: 0.2, vol: 0.34 })], [K, () => { sound.note(64, { voice: 'wood', dur: 0.1, vol: 0.36 }); sound.note(45, { voice: 'brass', dur: 0.2, vol: 0.1 }); sound.glide(420, 1500 + n * 300, { dur: 0.5 + n * 0.15, vol: 0.06 }) }]]
-    const hei = (t: number, k = 0): Cue => [t, () => { for (const n of [62, 66, 69, 74]) sound.note(n + k, { voice: 'brass', dur: 0.22, vol: 0.06 }); sound.hiss({ from: 1500, to: 900, dur: 0.16, vol: 0.1 }) }]
+    // It is in fele.ts. Here is only what the hats and the feet of the one man add to it.
+    const kick = (K: number, n: number): Cue[] => [[K - 0.4, () => sound.note(38, { voice: 'wood', dur: 0.2, vol: 0.34 })], [K, () => { sound.note(64, { voice: 'wood', dur: 0.1, vol: 0.36 }); sound.glide(420, 1500 + n * 300, { dur: 0.5 + n * 0.15, vol: 0.06 }) }]]
     const LONG = [0.62, 1.12, 2.7], KX = 0.17, long = (t: number) => { const l = lerp(LONG[0], LONG[1], ramp(t, K1 + 1, K1 + 1.5)); return lerp(lerp(l, LONG[2], ramp(t, K2 + 1, K3 - 0.95)), LONG[0], ramp(t, K3 + 1.2, K3 + 2.2)) }
     const him: [number, number, number] = [C.x, C.y + 0.62, C.z], upper: [number, number, number] = [C.x, C.y + 1.55, C.z], last: [number, number, number] = [C.x, C.y + 0.5, C.z], z = tall ? 0.52 : 1
 
     return {
       seconds: END,
       cues: [
-        fiddle(0, 0), ...drone(0, 6), ...kick(K1, 0), hei(K1 + B), fiddle(7, 1, 1), ...drone(6, 6, 1), ...kick(K2, 1), hei(K2 + B, 2), fiddle(12, 2, 2), ...drone(12, 5, 2),
+        ...music(sound, beat(0)), ...kick(K1, 0), ...kick(K2, 1),
         [K2 + 1, () => sound.glide(260, 1250, { dur: K3 - 1.9 - K2, vol: 0.05, type: 'triangle' })], [K3 - 0.72, () => { sound.glide(140, 1700, { dur: 0.72, vol: 0.1 }); sound.hiss({ from: 300, to: 3000, dur: 0.72, vol: 0.18 }) }],
-        [K3, () => { sound.note(33, { voice: 'wood', dur: 0.5, vol: 0.45 }); sound.note(57, { voice: 'brass', dur: 0.6, vol: 0.12 }); sound.hiss({ from: 3200, to: 400, dur: 0.7, vol: 0.28 }); sparks.burst(tip.toArray(), { n: 50, colors: [SUN, FLAME, '#fff3d8', SKY], up: 1.4, speed: 2.2, gravity: 2.4, life: 1.2, size: 0.06 }) }],
+        [K3, () => { sound.note(33, { voice: 'wood', dur: 0.5, vol: 0.45 }); sound.hiss({ from: 3200, to: 400, dur: 0.7, vol: 0.28 }); sparks.burst(tip.toArray(), { n: 50, colors: [SUN, FLAME, '#fff3d8', SKY], up: 1.4, speed: 2.2, gravity: 2.4, life: 1.2, size: 0.06 }) }],
         ...Array.from({ length: 12 }, (_, i): Cue => [first + i * 0.085, () => sound.note(62 + [0, 4, 7, 12, 16, 19][i % 6] + (i > 5 ? 12 : 0), { voice: 'wood', dur: 0.08, vol: 0.16 })]), // pop, pop, pop, all down the valley
-        ...[21, 25].map((n, i) => fiddle(n, i ? 3 : 2, 3)), fiddle(29.5, 0, 3), ...drone(21, 15, 2), ...Array.from({ length: 17 }, (_, i): Cue => [beat(21 + i / 2), () => sound.note([86, 90, 93, 98, 91, 88, 93, 95, 90, 86, 93, 98, 91, 97, 93, 98, 102][i], { voice: 'glass', dur: 0.5, vol: 0.04 })]), chord(sound, WRITTEN, [50, 57, 62, 66, 69], { dur: 1.6, vol: 0.04 }),
         ...Array.from({ length: 16 }, (_, i): Cue => [HOME + 1.25 + i * 0.09, () => sound.note(62 + [0, 4, 7, 9, 12, 16, 19, 21][i % 8], { voice: 'wood', dur: 0.08, vol: 0.15 })]),
         // The last one takes its time. The music stops, and everybody looks at him.
         [FALL - 0.8, () => sound.glide(1500, 380, { dur: 0.8, vol: 0.06 })], [FALL, () => sound.note(50, { voice: 'wood', dur: 0.12, vol: 0.4 })], [FALL + 0.45, () => sound.note(38, { voice: 'wood', dur: 0.1, vol: 0.12 })],
         [SIT, () => { sound.note(33, { voice: 'wood', dur: 0.4, vol: 0.4 }); sound.hiss({ from: 600, to: 160, dur: 0.3, vol: 0.16 }); sparks.burst(near(-0.1, 0.2).toArray(), { n: 16, colors: ['#c9b27a', '#93a55a'], up: 0.5, speed: 0.6, gravity: 2, life: 0.6, size: 0.04 }) }],
         [GIVE, () => sound.glide(700, 420, { dur: DONE - GIVE - 0.2, vol: 0.04, type: 'triangle' })], [DONE - 0.12, () => sound.note(62, { voice: 'wood', dur: 0.1, vol: 0.3 })],
-        [DONE, () => { perform('heat', 'bear'); for (const n of [38, 50, 57, 62, 66, 69, 74]) sound.note(n, { voice: 'organ', dur: 1.2, vol: 0.05 }); sound.tune('74:.5 78:.5 81:.5 86:2', { bpm: 330, voice: 'brass', vol: 0.09 }); sound.note(38, { voice: 'wood', dur: 0.4, vol: 0.4 }) }], hei(DONE + 1.5 * B, 12),
+        [DONE, () => { perform('heat', 'bear'); }],
       ],
       shots: [
         { at: 0, turn: turn(94), pitch: 10, near: 0.1 * z, target: him }, { at: K1, turn: turn(90), pitch: 8, near: 0.078 * z, target: him }, { at: K2, turn: turn(80), pitch: 8, near: 0.09 * z, target: him }, { at: K3 - 0.9, turn: turn(70), pitch: 9, near: 0.145 * z, target: upper }, { at: K3 + 0.05, turn: turn(64), pitch: 13, near: 0.17 * z, target: upper },
-        { at: WRITE + 0.7, turn: turn(YAW), pitch: PITCH, near: NEAR, target: LOOK }, { at: beat(33.5), turn: turn(YAW), pitch: PITCH, near: NEAR, target: LOOK },
+        { at: WRITE + 0.7, turn: turn(YAW), pitch: PITCH, near: NEAR, target: LOOK }, { at: beat(24), turn: turn(YAW), pitch: PITCH, near: NEAR, target: LOOK },
         { at: FALL - 0.1, turn: turn(62), pitch: 16, near: 0.08 * z, target: last }, { at: DONE, turn: turn(66), pitch: 17, near: 0.07 * z, target: last }, { at: END, turn: turn(56), pitch: 24, near: 0.15 * z, target: last },
       ],
       light: (t) => ({ night: 0.06, sky: ['#4b7db4', '#ffd9a6'], sun: '#ffd3a0', much: 0.8 * hold(t, 0, 1.4, END - 1, END) }),
@@ -154,7 +150,7 @@ export default defineFinale({
         const grow = hold(t, 0, 0.3, END - 0.3, END); yard.scale.setScalar(S * Math.max(0.01, grow)); loft.scale.setScalar(Math.max(0.01, grow)); for (const g of groups) g.pose(t, () => grow)
 
         // The man. He dances, kicks, kicks higher, and then goes up like a rocket.
-        const lap = t < K1 ? ramp(t, 0.3, K1 - 0.9) : t < K2 ? ramp(t, K1 + 0.7, K2 - 0.9) : ramp(t, K2 + 0.6, K3 - 1.2), dance = hold(t, 0.1, 0.4, K3 - 1.3, K3 - 1.1), L = long(t), K = t < K1 + 1 ? K1 : K2, high = K === K1 ? 0.43 : 0.95, UPPER = LONG[2] + 0.02, land2 = K3 + 1.5
+        const lap = t < K1 ? ramp(t, 0.3, K1 - 0.9) : t < K2 ? ramp(t, K1 + 0.6, K2 - 0.8) : ramp(t, K2 + 0.5, K3 - 1.05), dance = hold(t, 0.1, 0.4, K3 - 1.3, K3 - 1.1), L = long(t), K = t < K1 + 1 ? K1 : K2, high = K === K1 ? 0.43 : 0.95, UPPER = LONG[2] + 0.02, land2 = K3 + 1.5
         if (t < K2 + 0.95) man.trick(t, K, high)
         else if (t < K3 + 0.02) { const crouch = ramp(t, K3 - 1.2, K3 - 0.82) * (1 - ramp(t, K3 - 0.76, K3 - 0.66)), k = part(t, K3 - 0.73, K3), lean = ramp(t, K3 - 0.3, K3 - 0.04); man.pose({ low: crouch, lean, kick: ramp(t, K3 - 0.17, K3), up: UPPER * (1 - (1 - k) ** 2), step: (t * Math.PI) / B, amount: 0.5 * dance, arms: 0.35 + 0.8 * lean }) }
         else {
