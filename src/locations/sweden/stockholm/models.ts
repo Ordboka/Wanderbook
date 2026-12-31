@@ -86,7 +86,7 @@ export function city(kit: Kit, root: T.Object3D, { norr, gamla, soder }: Record<
 /** A red cottage right at the water with its own jetty along +z, and a boat. For the shores of every island. */
 export function summerhouse(kit: Kit, p: T.Object3D, x: number, y: number, z: number, turn: number, i: number, reach: number) {
   const g = kit.group(p, x, y, z); g.rotation.y = turn; home(kit, g, i % 4 === 2 ? 'ochre' : 'falu', 0, 0, { w: 0.2, d: 0.26, h: 0.15, i }); kit.box(g, '#a59a90', 0.19, 0.16, 0.25, 0, -0.16, 0) // on stone, for the slope
-  const j = jetty(kit, g, reach, 0.075); j.position.set(0.03, -y - 0.01, 0.16)
+  const j = jetty(kit, g, reach, 0.075); j.position.set(0.03, -y + 0.003, 0.16)
   if (i % 3 !== 1) { const b = kit.group(g, 0.13, -y, 0.1 + reach); b.rotation.y = Math.PI / 2; b.scale.setScalar(0.26); kit.area(b, ['#ffffff', '#2f5f8f', '#c9975c'][i % 3], [[-0.5, -0.17], [0.2, -0.17], [0.5, 0], [0.2, 0.17], [-0.5, 0.17]], { y: -0.06, h: 0.2, soft: false }); kit.box(b, '#8a6a4c', 0.1, 0.03, 0.3, -0.1, 0.14, 0) }
   if (i % 4 === 0) flag(kit, g, -0.21, -0.06, 0.2, 1.2).scale.setScalar(0.42)
 }
