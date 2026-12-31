@@ -1,7 +1,7 @@
 // The insides of the trunk: the lid with pictures behind ribbons, the title page, the last page, and the bottom with everything packed.
 import { ownName } from '@/core/language'
 import { bound, type Passage, type Place } from '@/core/registry'
-import { clock, leaves } from '@/core/voyage'
+import { arrives, clock, leaves, type Voyage } from '@/core/voyage'
 import { narrow } from './book'
 import { h } from './dom'
 import { knit, noise, rose, small, svg, times } from './patterns'
@@ -90,6 +90,29 @@ export const ticket = (share: number) => put('ticket', `<svg viewBox="0 0 420 19
   <path d="M52 101h220" stroke="#5b3a1a" stroke-width="2"/>${times(11, (i) => `<circle cx="${52 + i * 22}" cy="101" r="8" fill="${i <= Math.floor(share * 10) ? '#fffaee' : '#f2c879'}" stroke="#5b3a1a" stroke-width="1.800"/>${i <= Math.floor(share * 10) ? `<path d="M${46 + i * 22} 97a8 8 0 0 1 12 0" fill="none" stroke="#0003" stroke-width="2.500"/>` : ''}`)}
   ${word('START', 54, 129, 12.5, '#5b3a1a')}${word('ALL OF IT', 260, 129, 12.5, '#5b3a1a')}${word('Punched as you go', 162, 157, 14.5, '#5b3a1a')}
   ${word(`${Math.floor(share * 100)}%`, 352, 88, share === 1 ? 31 : 38, '#7a2a1c')}${word('SEEN', 352, 109, 15, '#5b3a1a', 'letter-spacing="3"')}<path transform="translate(320 126)" d="${bars}" fill="#3a2714"/></svg>`)
+
+// ---- The tickets
+/** What is printed on them, in the language of the country. Those that cross a border have it in English. */
+const PRINT: Record<string, { train: string; ship: string; from: string; to: string; leaves: string; arrives: string; date: string }> = {
+  norway: { train: 'Togbillett', ship: 'Boardingkort', from: 'Fra', to: 'Til', leaves: 'Avgang', arrives: 'Ankomst', date: 'Dato' },
+  sweden: { train: 'Tågbiljett', ship: 'Boardingkort', from: 'Från', to: 'Till', leaves: 'Avgång', arrives: 'Ankomst', date: 'Datum' },
+}
+const ABROAD = { train: 'Rail ticket', ship: 'Boarding card', from: 'From', to: 'To', leaves: 'Departure', arrives: 'Arrival', date: 'Date' }
+/** The ticket for one journey: a sheet with a hole for every leg, and a stub to tear off. Until all of them are done it is only the outline, and says how to get on. */
+export function fare({ voyage: v }: { voyage: Voyage }, land: Place, legs: boolean[], when: Date | undefined, says: string, go: () => void) {
+  const t = PRINT[land.path] ?? ABROAD, n = legs.filter(Boolean).length, out = leaves(v.stops[0]), there = arrives(v.stops.at(-1)!), nights = Math.floor(there / 24) - Math.floor(out / 24)
+  const field = (name: string, value: string, kind = '') => h('span', { class: kind }, h('small', {}, name), h('b', {}, value))
+  const stub = h('span.stub', {})
+  if (when) stub.innerHTML = `<svg viewBox="0 0 32 74" preserveAspectRatio="none" aria-hidden="true"><path transform="matrix(0 1 1 0 0 0)" d="${bars}"/></svg>`
+  else stub.append(h('b', {}, `${n}/${legs.length}`), h('small', {}, n ? 'Go on' : 'Start'))
+  return h('button.fare', { 'data-kind': v.kind, 'data-land': land.path, 'data-earned': !!when, 'aria-label': says, title: says, onclick: go },
+    h('span.sheet', {},
+      h('span.top', {}, h('i.vessel'), h('b', {}, t[v.kind]), h('small', {}, v.name)),
+      h('span.route', {}, field(t.from, v.from), h('i', {}, '→'), field(t.to, v.to), v.through ? field('Via', v.through, 'via') : null),
+      h('span.when', {}, field(t.leaves, clock(out)), field(t.arrives, clock(there) + (nights ? ` +${nights}` : '')), when ? field(t.date, when.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' }).replaceAll('/', '.')) : null,
+        h('span.holes', {}, ...legs.map((on) => h('i', { 'data-on': on }))))),
+    stub)
+}
 
 // ---- The last page
 const LONG = 13, SAYS = 8, ROWS = 6

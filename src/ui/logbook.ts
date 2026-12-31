@@ -1,8 +1,9 @@
 import type { Account } from '@/core/account'
 import { picture } from '@/core/pictures'
 import { KEEP, MOST_BOOKMARKS, bookmarks, collected, parties, type Progress } from '@/core/progress'
-import { address, family, journeys, legible, lookup, moved, overview, read, trail, world, type Passage, type Place } from '@/core/registry'
-import { homeward } from '@/core/voyage'
+import { address, family, journeys, legible, lookup, moved, overview, read, region, trail, world, type Passage, type Place } from '@/core/registry'
+import { JOURNEYS, earned, travelled } from '@/core/tickets'
+import { homeward, type Voyage } from '@/core/voyage'
 import type { SecretInfo, SightInfo } from '@/core/types'
 import { ownName } from '@/core/language'
 import { accountBox } from './account'
@@ -19,7 +20,7 @@ import { globe } from './globe'
 import { complete, ring, score, share, standing, words, type Kind } from './hud'
 import { country, postmark } from './postmark'
 import type { Spread } from './register'
-import { departures, journey, lid, packed, platform, ticket } from './lining'
+import { departures, fare, journey, lid, packed, platform, ticket } from './lining'
 import { draw, stuck } from './stickers'
 import { story } from './story'
 import { sure } from './sure'
@@ -28,14 +29,19 @@ import { pack, trunk } from './trunk'
 const order = { easy: 0, medium: 1, hidden: 2 }
 
 const FRONT = 0, TITLE = 1, CONTENTS = 2
+/** The pages with tickets, five on each at most: country by country, and last those that cross a border. */
+const fares = (() => {
+  const all = journeys().map((j) => ({ ...j, land: region(j) })), lands = [...new Set(all.map(({ land }) => land))].sort((a, b) => +(a.info.kind !== 'country') - +(b.info.kind !== 'country'))
+  return lands.flatMap((land) => { const own = all.filter((j) => j.land === land), pages = Math.ceil(own.length / 5), each = Math.ceil(own.length / pages); return Array.from({ length: pages }, (_, i) => ({ land, own, some: own.slice(i * each, (i + 1) * each), first: !i })) })
+})()
 /** The whole book, in order, covers and all. Those without a place are the special ones; the index is one of them, however many leaves it has. What is not found yet has its page too, so the numbers never change. */
 const spreads: Spread[] = [{}, {}, {}, ...family(world).flatMap((place) => [
   { place },
   ...Object.keys(place.info.sights ?? {}).map((id) => ({ place, id, kind: 'sight' as const })),
   ...Object.entries(place.info.secrets).sort(([, a], [, b]) => order[a.difficulty] - order[b.difficulty]).map(([id]) => ({ place, id, kind: 'secret' as const })),
-]), {}, {}, {}, {}]
+]), ...Array.from({ length: Math.ceil(fares.length / 2) }, () => ({})), {}, {}, {}, {}]
 // The index comes after everything with a page number, because nobody knows how many pages it takes.
-const BACK = spreads.length - 1, END = BACK - 1, INDEX = END - 1, ABOUT = INDEX - 1
+const BACK = spreads.length - 1, END = BACK - 1, INDEX = END - 1, ABOUT = INDEX - 1, TICKETS = ABOUT - Math.ceil(fares.length / 2)
 /** More pages than the index will ever have. */
 const LAST = 1e6
 const shut = (at: number): Shut => (at === FRONT ? 'front' : at === BACK ? 'back' : '')
@@ -140,11 +146,16 @@ export class Logbook {
   }
   /** From the moment it opens until it begins to close. */
   get isOpen() { return this.box.open && !this.box.classList.contains('closing') }
-  open(place: Place) {
+  /** At the ticket for journey `id`. */
+  tickets(place: Place, id: string) {
+    const n = Math.max(0, fares.findIndex(({ some }) => some.some(({ voyage }) => voyage.id === id)))
+    this.open(place, TICKETS + Math.floor(n / 2), narrow() ? n % 2 : 0)
+  }
+  open(place: Place, at = chapter(place), side = 0) {
     this.wanted++
     this.chosen = place
-    this.at = chapter(place)
-    this.side = 0
+    this.at = at
+    this.side = side
     this.last = undefined
     pack()
     this.box.showModal()
@@ -260,7 +271,7 @@ export class Logbook {
   private info = ({ place, id, kind }: Spread): SecretInfo | SightInfo => (kind === 'sight' ? place!.info.sights![id!] : place!.info.secrets[id!])
   /** Is there something on the second page, when the two do not lie side by side? */
   private halves(s: Spread, at: number) {
-    return s.id ? this.found(s) && !!this.info(s).more : !!s.place || [TITLE, CONTENTS, ABOUT, END].includes(at)
+    return s.id ? this.found(s) && !!this.info(s).more : !!s.place || [TITLE, CONTENTS, ABOUT, END].includes(at) || (at >= TICKETS && at < ABOUT && !!fares[(at - TICKETS) * 2 + 1])
   }
   /** The bookmarks and the piles of paper go along. What is further back sticks out on the left, what is still to come on the right. */
   private settled() {
@@ -320,7 +331,7 @@ export class Logbook {
     const s = spreads[this.at]
     if (this.at === FRONT) return [this.front()]
     if (this.at === BACK) return [this.back()]
-    const both = s.id ? this.thing(s) : s.place ? this.place(s.place) : this.at === TITLE ? this.title() : this.at === ABOUT ? this.about() : this.at === END ? this.end() : this.at === INDEX ? this.leaves() : this.contents()
+    const both = s.id ? this.thing(s) : s.place ? this.place(s.place) : this.at === TITLE ? this.title() : this.at === ABOUT ? this.about() : this.at >= TICKETS && this.at < ABOUT ? this.fares() : this.at === END ? this.end() : this.at === INDEX ? this.leaves() : this.contents()
     if (!narrow()) return both
     return [both[this.at === INDEX ? 0 : this.side]]
   }
@@ -361,6 +372,20 @@ export class Logbook {
       h('p', {}, 'A place where everything is found puts on a show of its own.'),
       h('p.small', {}, 'A private hobby project, with no ties to any county or municipality.')),
       h('button.opener', { 'aria-label': 'Open the book at the last page', onclick: () => this.show(END, narrow() ? 1 : 0) }), h('button.over', { onclick: () => this.show(FRONT) }, 'Turn it over')))
+  }
+  /** The tickets: those that are earned, and what is missing for the others. A tap goes on with the journey. */
+  private fares() {
+    const got = (all: { voyage: Voyage }[]) => all.filter(({ voyage }) => earned(this.progress, voyage)).length, first = (this.at - TICKETS) * 2
+    return ([0, 1] as const).map((side) => {
+      const page = fares[first + side], start = !(first + side)
+      if (!page) return this.page(side, undefined, 'contents', false)
+      return this.page(side, undefined, 'contents', false, start && h('h2', { tabindex: '-1' }, 'Tickets'), start && h('p.fares-how', {}, 'Travel every leg of a journey, in any order and either way, and the ticket is yours. Tap one to get on.'),
+        page.first && h('h4', {}, page.land.info.name, h('small', {}, `${got(page.own)} of ${page.own.length}`)),
+        h('ol.fares', {}, ...page.some.map(({ at, voyage, land }) => {
+          const legs = travelled(this.progress, voyage), n = legs.filter(Boolean).length, when = earned(this.progress, voyage), stop = Math.max(0, legs.indexOf(false)), { port } = voyage.stops[stop]
+          return h('li', {}, fare({ voyage }, land, legs, when, `${voyage.name}, ${voyage.from} to ${voyage.to}. ${when ? 'All of it travelled. Go again' : `${n} of ${legs.length} legs travelled. ${n ? 'Go on' : 'Start'}`} from ${port}`, () => this.close(() => this.board({ at, voyage, stop }))))
+        })))
+    })
   }
   /** The small print, after all the places. More of it can go on either page. */
   private about() {
@@ -416,8 +441,8 @@ export class Logbook {
   }
   /** Whether the account is there matters: then it is about every device. */
   private async empty() {
-    const n = this.progress.all().size
-    if (!await sure({ title: 'Start again?', text: `This empties your Wanderbook${this.shared() ? ' here, in your account and on your other devices' : ''}: ${n} ${n === 1 ? 'find' : 'finds'}. You can bring ${n === 1 ? 'it' : 'them'} back from this page for ${KEEP} days.`, go: 'Empty my book', stay: 'Keep my finds', word: 'empty' })) return
+    const all = [...this.progress.all().keys()], n = all.filter((key) => !key.startsWith(JOURNEYS)).length, trips = n < all.length ? ' and your journeys' : ''
+    if (!await sure({ title: 'Start again?', text: `This empties your Wanderbook${this.shared() ? ' here, in your account and on your other devices' : ''}: ${n} ${n === 1 ? 'find' : 'finds'}${trips}. You can bring ${n === 1 && !trips ? 'it' : 'them'} back from this page for ${KEEP} days.`, go: 'Empty my book', stay: 'Keep my finds', word: 'empty' })) return
     if (!this.progress.clear() && !(await sure({ title: 'This cannot be undone', text: 'Your browser does not let us keep a copy, so your finds would be gone for good.', go: 'Empty it for good', stay: 'Keep my finds', word: 'for good' }) && this.progress.clear(true))) return
     parties.clear()
     this.show(this.at, this.side, true)
@@ -499,7 +524,7 @@ export class Logbook {
     }
     return [
       this.page(0, undefined, 'contents', false, h('h2', { tabindex: '-1' }, 'Contents'), tree),
-      this.page(1, undefined, 'contents', false, right, h('p.covers', {}, h('button.ask', { onclick: () => this.show(INDEX) }, 'Index'), h('button.ask', { onclick: () => this.show(FRONT) }, 'Front cover'), h('button.ask', { onclick: () => this.show(BACK) }, 'Back cover'), h('button.ask', { onclick: () => this.show(ABOUT) }, 'About this book'))),
+      this.page(1, undefined, 'contents', false, right, h('p.covers', {}, h('button.ask', { onclick: () => this.show(TICKETS) }, 'Tickets'), h('button.ask', { onclick: () => this.show(INDEX) }, 'Index'), h('button.ask', { onclick: () => this.show(FRONT) }, 'Front cover'), h('button.ask', { onclick: () => this.show(BACK) }, 'Back cover'), h('button.ask', { onclick: () => this.show(ABOUT) }, 'About this book'))),
     ]
   }
   /** A first look at a place: where it is, how far along it is, and its stamps. */

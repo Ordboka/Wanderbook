@@ -159,6 +159,11 @@ export function family(place: Place): Place[] {
 
 /** Every journey, and the map it is on. It may call at places in other countries too. */
 export const journeys = () => [...places.values()].flatMap((at) => at.voyages.map((voyage) => ({ at, voyage })))
+/** Where a journey belongs: in its country, or in the part of the world around them all when it crosses a border. */
+export const region = ({ at, voyage }: { at: Place; voyage: Voyage }): Place => {
+  const lands = new Set(voyage.stops.map((s) => trail(town(at, s)!).find(({ info }) => info.kind === 'country') ?? at))
+  return lands.size > 1 ? at.parent ?? at : at
+}
 /** The place to get off at. */
 export const town = (at: Place, { place }: Stop) => places.get(place.startsWith('/') ? place.slice(1) : `${at.path}/${place}`)
 

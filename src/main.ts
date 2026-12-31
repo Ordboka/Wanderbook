@@ -109,6 +109,7 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   },
   cruise,
   berthed: () => void scout(),
+  tickets: (id) => logbook!.tickets(here!, id),
   near: (id) => stage.near(id),
 })
 progress.onChange(() => { hud!.refresh(); stage.scores() })

@@ -1,3 +1,4 @@
+import { punch } from '@/core/tickets'
 import { ownName } from '@/core/language'
 import { parties, type Progress } from '@/core/progress'
 import { address, bound, family, journeys, overview, town, trail, ways, type Passage, type Place } from '@/core/registry'
@@ -51,7 +52,7 @@ export function standing(progress: Progress, place: Place) {
 /** "3/6" with the colour of its kind: blue for sights, gold for secrets. */
 export const badge = (kind: Kind, t: Tally) => h(`span.badge.${kind}`, { title: `${t.found} of ${t.total} ${kind}`, 'aria-label': `${t.found} of ${t.total} ${kind}` }, String(t.found), h('i', {}, `/${t.total}`))
 
-interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; sing(place: Place, id: string): void; skip(): void; aside(pixels: number): void; board(p: Passage): void; ashore(): void; cruise(): void; berthed(): void; near(id: string): 'day' | 'night' | undefined }
+interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; sing(place: Place, id: string): void; skip(): void; aside(pixels: number): void; board(p: Passage): void; ashore(): void; cruise(): void; berthed(): void; tickets(id: string): void; near(id: string): 'day' | 'night' | undefined }
 
 export class Hud {
   private place?: Place
@@ -261,6 +262,8 @@ export class Hud {
     const text = h('div.berth', { 'aria-live': 'polite' }), sail = (name: string) => h('button.go', { onclick: () => { now().sail(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return now().skip(); train ? sound.tune('45:.5 45:.8 45:.5 45:.8 45:.5 45:.8 45:.5 45', { bpm: 300, voice: 'wood', vol: 0.12 }) : [46, 53].forEach((n) => sound.note(n, { dur: 1.2, voice: 'brass', vol: 0.13 })); draw() } }, name)
     this.close()
     this.whispers.replaceChildren()
+    /** This was the last leg that was missing. */
+    let won = false
     const draw = () => {
       const { here, next, sailing } = now()
       if (sailing) return text.replaceChildren(h('b', {}, `Next stop: ${next.port}`), h('div.choices', {}, h('p', {}, `Arrives at ${clock(arrives(next))}`), h('button.more', { onclick: () => now().skip() }, 'Skip ahead')))
@@ -271,7 +274,7 @@ export class Hud {
       const change = journeys().filter(({ voyage: v }) => v.id !== voyage.id).flatMap(({ at, voyage: v }) => { const i = v.stops.findIndex((s) => s.port === here.port); return i < 0 ? [] : ways(at, v, i) })
       text.replaceChildren(h('b', {}, here.port), h('span.stand', {}, ...standing(this.progress, quay)), h('p', {}, stay, ' ', here.note ?? quay.info.tagline),
         h('div.choices', {}, next ? sail(`${train ? 'On' : 'Sail'} to ${next.port}`) : h('button.go', { onclick: () => this.act.board({ at: place, voyage: homeward(voyage), stop: 0 }) }, `Back to ${voyage.from}`), h('button.quay', { onclick: () => this.act.ashore() }, quay.info.name === here.port ? (train ? 'Get off here' : 'Go ashore') : `${train ? 'Get off' : 'Go ashore'}: ${quay.info.name}`)),
-        this.others(change, 'Change here') || '')
+        won ? h('p.won', {}, `You have travelled all of ${voyage.name.replace(/^The /, 'the ')}. `, h('button.more', { onclick: () => this.act.tickets(voyage.id) }, 'See your ticket')) : '', this.others(change, 'Change here') || '')
     }
     const tick = () => {
       const journey = now(), at = journey.stop + journey.way
@@ -279,7 +282,7 @@ export class Hud {
       ship.style.left = `${(at / last) * 100}%`
       dots.forEach((d, i) => d.classList.toggle('on', i <= at))
     }
-    now().onArrive = () => { sound.tune('67:.5 72:.5 76', { bpm: 200, voice: 'bell', vol: 0.08 }); draw() }
+    now().onArrive = () => { won = punch(this.progress, voyage, now().stop); sound.tune(won ? '67:.5 72:.5 76:.5 79:.5 84:1.5' : '67:.5 72:.5 76', { bpm: 200, voice: 'bell', vol: 0.08 }); draw() }
     this.landed()
     this.passage.replaceChildren(h('section.boarding', { 'aria-label': `On board, from ${voyage.from} to ${voyage.to}` },
       h('header', {}, h('span', {}, `${voyage.from} – ${voyage.to}`), time),
