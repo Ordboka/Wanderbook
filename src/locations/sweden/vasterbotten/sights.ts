@@ -62,7 +62,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     const at = (k: number, side = 0) => { const p = bed.getPointAt(k), t = bed.getTangentAt(k); return V(p.x - t.z * side, 0, p.z + t.x * side) }
     for (let i = 0; i < 17; i++) { const p = at(0.2 + 0.62 * dice(i, 1), (dice(i, 2) - 0.5) * 0.24); if (Math.hypot(p.x, p.z) < R - 0.08) { const r = 0.028 + 0.026 * dice(i, 3); kit.ball(g, ['#7a7594', '#938eaa'][i % 2], r, p.x, 0.022, p.z, r * 0.8); kit.ball(g, SNOW, r * 0.8, p.x, 0.022 + r * 0.42, p.z, r * 0.46) } }
     const foam = Array.from({ length: 26 }, () => { const q = kit.live(g); kit.ball(q, '#ffffff', 0.026, 0, 0, 0, 0.012); return q })
-    const hut = kit.live(g, -0.42, 0.014, 0.1); cottage(kit, hut, 'falu', 0, 0, { w: 0.2, d: 0.26, h: 0.17, turn: 1.2, i: 2 }); for (const [x, z, h, i] of [[-0.78, 0.2, 0.5, 1], [0.12, -0.72, 0.56, 2], [0.42, -0.6, 0.48, 4], [0.72, -0.3, 0.52, 5], [-0.12, -0.8, 0.42, 7]] as const) spruce(kit, g, x, z, h, 0.01, i)
+    const hut = kit.live(g, -0.42, 0.014, 0.1); cottage(kit, hut, 'falu', 0, 0, { w: 0.2, d: 0.26, h: 0.17, turn: 1.2, i: 2 }); for (const [x, z, h, i] of [[0.28, -0.84, 0.5, 1], [0.12, -0.72, 0.56, 2], [0.42, -0.6, 0.48, 4], [0.72, -0.3, 0.52, 5], [-0.12, -0.8, 0.42, 7]] as const) spruce(kit, g, x, z, h, 0.01, i)
     const cast = kit.live(g), dam = at(DAM), dir = bed.getTangentAt(DAM), wall = kit.live(cast, dam.x, 0.01, dam.z); wall.rotation.y = Math.atan2(dir.x, dir.z)
     const flood = kit.live(cast, dam.x - dir.x * 0.42, 0.02, dam.z - dir.z * 0.42); kit.disk(flood, kit.water('#4fa9d6', '#b5e6f5'), 0.42, 0.014, 0, 0, 0, 0.42, 26)
     const blocks = Array.from({ length: 11 }, (_, i) => { const row = i < 6 ? 0 : 1, q = kit.live(wall), x = row ? (i - 8) * 0.105 : (i - 2.5) * 0.105; kit.box(q, ['#b9b6c6', '#a9a6b8', '#c6c3d0'][i % 3], 0.1, 0.1, 0.09); return { q, x, y: row * 0.102, drop: 1.7 + i * 0.17 } })
@@ -101,7 +101,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
 
   // ---------- the silent man ----------
   {
-    const s = spot('tarnaby'), g = kit.live(root, s.x, s.y + 0.09, s.z), TOP: P2 = [0, -0.66], h = kit.hill(g, ...TOP, 1.12, 1.12, { colors: ['#e6dcf5', '#fbe6ec', '#ffeef0', '#fff6f4'], rough: 0.05, seed: 4 })
+    const s = spot('tarnaby'), g = kit.live(root, s.x, s.y + 0.09, s.z), TOP: P2 = [0, -0.66], h = kit.hill(g, ...TOP, 1.12, 1.12, { colors: ['#e6dcf5', '#fbe6ec', '#ffeef0', '#fff6f4'], rough: 0.05, seed: 4, rim: 1.4 })
     kit.disk(g, SNOW, 1.3, 0.134, 0, -0.12, 0, 1.17, 36)
     // The piste, brushed and lit, laid over the hill.
     const strip = (x0: number, x1: number, z0: number, z1: number, up: number, color: string) => { const p: number[] = [], n = 26, y = (x: number, z: number) => Math.max(0.014, h(x, z)) + up; for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const [a, b] = [i, i + 1].map((q) => lerp(z0, z1, q / n)), [u, v] = [k, k + 1].map((q) => lerp(x0, x1, q / 4)); p.push(u, y(u, a), a, u, y(u, b), b, v, y(v, a), a, v, y(v, a), a, u, y(u, b), b, v, y(v, b), b) } const q = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.computeVertexNormals(); kit.mesh(g, q, color) }
