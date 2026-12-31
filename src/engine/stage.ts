@@ -6,6 +6,7 @@ import { arrange, offset, type Box } from './labels'
 import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
+import { local } from '@/core/voyage'
 import type { Journey } from './journey'
 import type { Finale, Light } from './party'
 import { DETAIL, Pace } from './pace'
@@ -346,7 +347,7 @@ export class Stage {
   private moor() {
     const { ship, yaw, train, grand, voyage } = this.world!.journey!, { yaw: turn, pitch, near } = this.aboard!, g = this.goal, to = yaw + turn
     g.yaw = to + Math.round((this.eye.yaw - to) / 360) * 360
-    g.pitch = RAIL.pitch + (voyage.kind === 'tram' ? 21 : train ? 9 : grand ? 0 : 8) + pitch // mountains are higher than islands, and a tram runs between houses
+    g.pitch = RAIL.pitch + (local(voyage) ? 21 : train ? 9 : grand ? 0 : 8) + pitch // mountains are higher than islands, and a tram runs between houses, a metro between rocks
     g.dist = RAIL.dist * this.world!.journey!.off * near * this.fit(0) ** 0.7
     const hidden = Math.min(0.5, this.on.covered() / this.canvas.clientHeight), down = (hidden / 2) * 2 * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD) * g.dist, a = g.yaw * T.MathUtils.DEG2RAD, b = g.pitch * T.MathUtils.DEG2RAD
     g.target.copy(ship.position)

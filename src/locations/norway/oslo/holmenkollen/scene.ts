@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import { onRails } from '@/engine/lane'
 import { PALE_SNOW, outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
 import * as vehicles from '@/locations/norway/vehicles'
@@ -36,7 +38,7 @@ const metres = (x: number, z: number) => {
 export default defineScene(place, {
   view: { yaw: -16, pitch: 26, distance: 63, target: [-2.8, 4.8, 0], portrait: { yaw: -16, pitch: 37, distance: 55, target: [-0.6, 7.6, 0] } },
   sky: { day: ['#4b8fcb', '#c3dcec'] },
-  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, beyond, waters }) {
     const R = 18.5, WIDE = 23.5, SNOW = '#f4f8fb', BLUE = '#d3e3ee', TRACK = '#b9d2e2', WOOD = '#6e3d28', DARK = '#43251b', GOLD = '#dfa84c'
     kit.island(root, { r: WIDE, top: '#edf4f8', soil: '#8a6a55' })
 
@@ -431,7 +433,8 @@ export default defineScene(place, {
       kit.box(stop, '#b8c4cc', 1.3, 0.92, 0.6, 0, -0.8, 0); kit.box(stop, WOOD, 1, 0.5, 0.1, 0, 0.12, -0.2); kit.box(stop, '#d8343c', 0.7, 0.05, 0.16, 0, 0.26, -0.06); kit.box(stop, SNOW, 1.2, 0.08, 0.6, 0, 0.62, 0.08); kit.rod(stop, '#6d7780', [0.75, 0, 0.1], [0.75, 0.9, 0.1], 0.025)
       const t = kit.group(stop, 0.75, 0.95, 0.1); t.rotation.y = -stop.rotation.y - 0.28; kit.disk(t, '#ffffff', 0.2, 0.03).rotation.x = Math.PI / 2; kit.sign(t, 'T', 0.23, 0, 0, 0.04, { ink: '#1d5fb0', font: '700 110px Arial, sans-serif' })
     }
-    const metro = kit.live(root), eye = kit.live(root), MID = stopAt(1), TOP = 0.985, CAR = 1.02 / rail.len, cars = [0, 1].map((i) => { const g = kit.live(metro), along = kit.group(g); along.rotation.y = -Math.PI / 2; vehicles.railcar(kit, along, 'metro', { len: 0.98, h: 0.4, w: 0.42, y: 0.1, nose: i ? -1 : 1 }); kit.box(g, SNOW, 0.36, 0.04, 0.86, 0, 0.52, 0); return g })
+    { const spot = (i: number): P2 => { const p = rail.at(stopAt(i)); return [p.x, p.z] }; waters('metro-oslo', { lane: onRails([[{ long: rail.len, at: (d) => { const { x, y, z } = rail.at(d / rail.len); return { x, y: y + 0.1, z } } }]], [[...spot(1), 'Midtstuen'], [...spot(5), 'Holmenkollen'], [...spot(LAST), 'Frognerseteren']]), size: 2, far: 2, hills: up }) }
+    const metro = carries(kit.live(root), 'metro-oslo'), eye = kit.live(root), MID = stopAt(1), TOP = 0.985, CAR = 1.02 / rail.len, cars = [0, 1].map((i) => { const g = kit.live(metro), along = kit.group(g); along.rotation.y = -Math.PI / 2; vehicles.railcar(kit, along, 'metro', { len: 0.98, h: 0.4, w: 0.42, y: 0.1, nose: i ? -1 : 1 }); kit.box(g, SNOW, 0.36, 0.04, 0.86, 0, 0.52, 0); return g })
     const sledger = (c: string, hat: string) => { const g = kit.live(metro), d = doll(g, c, { hat, size: 1.35 }, true); d.position.set(0, 0.02, -0.05); for (const s of [-1, 1]) { kit.box(d, '#33405a', 0.07, 0.07, 0.24, s * 0.055, 0.08, 0.13); kit.box(g, '#a9794f', 0.03, 0.05, 0.75, s * 0.15, 0, 0.06) } kit.box(g, '#c8303f', 0.36, 0.035, 0.62, 0, 0.07, 0.02); const arms = [-1, 1].map((s) => limb(g, c, s)); arms.forEach((a) => { a.position.set(a.position.x * 1.35, 0.46, -0.05); a.scale.setScalar(1.35) }); return { g, arms } }
     const team = [sledger('#2f78b7', '#ffd24a'), sledger('#ff8fb4', '#ffffff'), sledger('#3f8f6c', '#e8402f')]
     let where = MID // the train goes up and down all day, and waits at the bottom when somebody is on their way

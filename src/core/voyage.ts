@@ -26,8 +26,8 @@ export interface Stop extends Times {
 export interface Voyage {
   /** Everything in a scene that `carries` this id can be boarded there. */
   id: string
-  /** A tram stays on the map of its town, and `voyages.ts` lies there too. Each of its stops is a part of the town. */
-  kind: 'ship' | 'train' | 'tram'
+  /** A tram or a metro belongs to its town, and `voyages.ts` lies there too. Each of its stops is a part of the town. */
+  kind: 'ship' | 'train' | 'tram' | 'metro'
   name: string
   /** What the line is called there. It is printed on the ticket. */
   own?: string
@@ -47,6 +47,8 @@ export interface Voyage {
   homeward?: boolean
 }
 export const defineVoyage = (v: Voyage) => v
+/** Does it run between houses, from stop to stop, and not from town to town? */
+export const local = ({ kind }: Voyage) => kind === 'tram' || kind === 'metro'
 /** The same journey the other way, by the timetable for that. */
 export const homeward = (v: Voyage): Voyage => ({
   ...v, from: v.to, to: v.from, homeward: !v.homeward,
