@@ -188,6 +188,7 @@ export class World {
       pages: new Map(children.map((c) => [c.path.slice(c.path.lastIndexOf('/') + 1), c.info.coords])),
     }
     def.build(tools)
+    const sheet = this.root.children.find((o) => o.userData.folded === false), built = new Set(this.root.children)
     if (out) ground = surroundings(this.kit, this.root, out, def.north)
     if (ground) this.ground = ground.height
     for (const child of children) this.door(child, !!def.globe, def.view?.yaw)
@@ -206,6 +207,8 @@ export class World {
       this.whose = whose
       this.neighbours.push(...neighbours.map(({ spots, ...n }) => ({ ...n, spots: spots.map(([x, z]) => new T.Vector3(x, height(x, z) + 0.3, z)) })))
     }
+    // The land around goes away together with the map it belongs to.
+    if (sheet) sheet.add(...this.root.children.filter((o) => !built.has(o)))
     if (touches.under || touches.build) {
       const c = corner(tools, def.view, this.root)
       touches.under?.(c)

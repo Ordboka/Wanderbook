@@ -75,8 +75,8 @@ export function under({ kit, root, every, waters }: Pick<World3D, 'kit' | 'root'
   // The way down, for whoever has a ticket.
   for (const [x, z, turn] of DOWN) { const g = carries(kit.group(city, x, high(x, z), z), 'metro-stockholm'); g.rotation.y = turn; kit.box(g, '#6a6f78', 0.34, 0.02, 0.24); kit.box(g, '#1d1a20', 0.26, 0.024, 0.15); for (let i = 0; i < 4; i++) kit.box(g, '#8d929b', 0.05, 0.028 - i * 0.001, 0.15, 0.1 - i * 0.055, 0, 0); for (const s of [-1, 1]) kit.box(g, kit.glass(), 0.3, 0.1, 0.012, 0, 0.02, s * 0.1); kit.box(g, '#2a4f8a', 0.36, 0.016, 0.26, 0, 0.2, 0); for (const a of [-0.15, 0.15]) for (const s of [-0.1, 0.1]) kit.rod(g, '#3a4450', [a, 0, s], [a, 0.2, s], 0.007); kit.rod(g, '#3a4450', [0.22, 0, 0.1], [0.22, 0.46, 0.1], 0.009); kit.disk(g, '#ffffff', 0.075, 0.02, 0.22, 0.5, 0.09, 0.075, 20).rotation.x = Math.PI / 2; kit.sign(g, 'T', 0.12, 0.22, 0.44, 0.114, { ink: '#1f5fb0', font: '900 100px Arial, sans-serif' }) }
 
-  let open = 0, goal = 0; deep.visible = false
-  waters('metro-stockholm', { lane: onRails([[{ long: LONG, at: (d) => { const p = line.getPointAt(Math.min(1, Math.max(0, d / LONG))); return { x: p.x, y: LOW + 0.03, z: p.z } } }]], STOPS), size: 1.55, far: 1.45, hills: () => 0, names: 1.5, watch: (at) => void (goal = at ? 1 : 0) })
+  let open = 0, goal = 0; deep.visible = false; city.userData.folded = false; deep.userData.folded = true
+  waters('metro-stockholm', { lane: onRails([[{ long: LONG, at: (d) => { const p = line.getPointAt(Math.min(1, Math.max(0, d / LONG))); return { x: p.x, y: LOW + 0.03, z: p.z } } }]], STOPS), size: 1.55, far: 1.45, hills: () => 0, names: 1.5, watch: (at) => { goal = at ? 1 : 0; city.userData.folded = !!at; deep.userData.folded = !at } })
   // The city goes flat, and then the caves come up. On the way out it is the other way round.
   every((_, dt) => { if (open === goal) return; open = goal > open ? Math.min(1, open + dt / 1.7) : Math.max(0, open - dt / 1.2); const up = 1 - ramp(open, 0, 0.5), down = ramp(open, 0.42, 1); city.visible = up > 0.001; city.scale.y = Math.max(0.001, up); deep.visible = down > 0.001; deep.scale.y = Math.max(0.001, down) })
 }
