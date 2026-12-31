@@ -76,6 +76,7 @@ Oden does not always get a summer holiday. She often takes researchers to the Ar
       source: 'https://www.whoi.edu/ocean-learning-hub/multimedia/rocking-the-boat/',
     },
     shopping: {
+      at: [3.0, 1.0, 1.1],
       name: 'Shopping, the street with a roof',
       icon: '🛍️',
       fact: 'When it opened in October 1955, this was the first indoor shopping centre built in the world. Its architect [Ralph Erskine](erskine) wanted to move the life of the town indoors for the winter: shops, cafés, a cinema, and somewhere to meet.',
@@ -87,6 +88,7 @@ It has been rebuilt many times, and people still buy socks there.`,
       source: 'https://ultraswank.net/stores/a-mid-century-shopping-centre-in-northern-sweden',
     },
     cathedral: {
+      at: [-0.7, 3.2, 1.3],
       name: 'The chandelier that came back',
       icon: '⛪',
       fact: 'Churches follow fashion too. In the 1930s the dark carved wood in Luleå’s cathedral was torn out, everything was painted white, and the great chandelier was taken down. In the 1980s it was allowed back, in a corner. Since 2004 it hangs in the middle.',
