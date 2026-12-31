@@ -1,6 +1,6 @@
 // Draws the globe on the front of the logbook (src/ui/cover.svg), from real borders, and writes the same countries down for the one that spins
 // (src/ui/cover.json, see globe.ts). Only needed again to change the picture. What the globe looks like is in both files: change them together.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { feature } from 'topojson-client'
 
 const world = JSON.parse(readFileSync('node_modules/world-atlas/countries-110m.json', 'utf8'))
@@ -25,7 +25,9 @@ all.set('Russia', all.get('Russia').filter((p) => !crimea(p)))
 all.get('Ukraine').push(...moved)
 const PART = { 'N. Cyprus': 'Cyprus', Somaliland: 'Somalia' }, names = [...all.keys()]
 const colours = ['#9cba6b', '#c9b665', '#7fa869', '#dcae62', '#b7c37a', '#cf9a5c']
-const tint = (name) => { const i = names.indexOf(PART[name] ?? name); return name === 'Norway' ? '#d4472f' : name === 'Greenland' || name === 'Antarctica' ? '#f2efe4' : colours[(i * 5 + (i >> 2)) % 6] }
+/** The countries with a page of their own stand out. */
+const open = readdirSync('src/locations').map((d) => `src/locations/${d}/location.ts`).filter((f) => existsSync(f)).map((f) => readFileSync(f, 'utf8')).filter((t) => /kind: 'country'/.test(t)).map((t) => t.match(/name: '([^']+)'/)[1])
+const tint = (name) => { const i = names.indexOf(PART[name] ?? name); return open.includes(name) ? '#d4472f' : name === 'Greenland' || name === 'Antarctica' ? '#f2efe4' : colours[(i * 5 + (i >> 2)) % 6] }
 const lands = [...names.filter((n) => !PART[n]), ...Object.keys(PART)].map((name) => {
   const d = all.get(name).flat().map((r) => draw(bend(r))).filter(Boolean).map((v) => v + 'z').join(''), fill = tint(name)
   return d && `<path fill="${fill}"${PART[name] ? ` stroke="${fill}"` : ''} d="${d}"/>`

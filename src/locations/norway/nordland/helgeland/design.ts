@@ -3,11 +3,13 @@ import { book, buttons, svg, times } from '@/ui/patterns'
 
 // Torghatten, the hat with a hole through it, and the Seven Sisters.
 export default defineDesign(() => ({
+  about: 'Torghatten, the mountain with a hole right through it, and the Seven Sisters beside it. The buttons are Torghatten too, with the sky showing through the hole.',
   band: svg(290, 72, `<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#6a5a9a"/><stop offset=".6" stop-color="#f08f6a"/><stop offset="1" stop-color="#ffe0a0"/></linearGradient></defs><rect width="290" height="72" fill="url(#s)"/><path d="M0 56L10 26L20 38L34 16L46 34L58 20L70 36L84 14L98 34L110 22L122 36L136 18L148 36L158 28L172 56z" fill="#4a3f6b"/><path d="M34 16l5 8l-7 5l-3 -4zM84 14l5 8l-7 4l-4 -3zM136 18l5 8l-7 3l-3 -3zM58 20l4 6l-7 2zM110 22l4 6l-7 1zM10 26l3 5l-5 1z" fill="#ffd9c4"/><path d="M182 57Q196 50 206 50Q210 24 230 18Q252 22 258 50Q268 50 284 57z" fill="#3a3157"/><path d="M226 36q6 -6 11 0q2 7 -3 10h-7q-4 -4 -1 -10z" fill="#ffe9b0"/><path d="M226 46L190 60H214z" fill="#ffe9b0" opacity=".35"/><rect y="56" width="290" height="16" fill="#3d5f8f"/><path d="M12 62h30M70 66h40M130 61h24M188 64h40M244 67h30" stroke="#ffcf9a" stroke-width="1.9"/>${times(5, (i) => `<path d="M${20 + i * 60} 71q8 -7 18 0z" fill="#2a2645"/>`)}`),
   paper: 'linear-gradient(#fffbf5, #fbeeea)',
   pen: '#4a3f6b',
   accent: '#a83f22',
   stamp: '#4a3f6b',
+  blank: `<path d="M5 40Q8 14 24 12t19 28z"/><path d="M20 30q-1-9 4-9t5 9z"/>`,
   north: '#c4361e',
   south: '#3a3157',
   css: `

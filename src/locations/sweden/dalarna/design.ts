@@ -9,11 +9,13 @@ const horse = `M9 52V34Q5 26 9 19q8-4 17 0 4-1 6-7 3-8 9-10l1-2 2 3q3 3 6 9-1 5-
 
 // Painted as the horses and the cupboards are: petals with a white edge, on red.
 export default defineDesign(() => ({
+  about: '“Kurbits”, the big flowers that people in Dalarna painted on walls, cupboards and horses. Two colours on one brush give the petals their pale edge. The buttons are Dala horses.',
   band: svg(200, 72, `<rect width="200" height="72" fill="${RED}"/><path d="M0 4h200M0 68h200" stroke="${YELLOW}" stroke-width="3"/><path d="M0 40q25-30 50-4t50 4q25-30 50-4t50 4" fill="none" stroke="${GREEN}" stroke-width="3.500"/>${flower(50, 36, 22, BLUE, YELLOW)}${flower(150, 36, 22, WHITE, BLUE)}${[0, 100, 200].map((x) => petal(x, 38, -60, 24, YELLOW) + petal(x, 38, -120, 24, GREEN) + petal(x, 38, 60, 22, GREEN) + petal(x, 38, 120, 22, YELLOW) + petal(x, 38, 90, 24, WHITE) + petal(x, 38, -90, 26, WHITE)).join('')}`),
   paper: '#fffaf0',
   pen: INK,
   accent: '#a5330f',
   stamp: BLUE,
+  blank: `<path d="M10 42V28Q6 22 10 16q7-3 14 0 4-1 5-6 2-6 7-8l1-1 2 3q2 2 4 7-1 4-4 2l-4-1q1 5-1 9v19h-7V29q-6 2-10 0v13z"/>`,
   face: 'Alegreya',
   north: YELLOW,
   south: WHITE,

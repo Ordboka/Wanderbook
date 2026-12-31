@@ -1,0 +1,18 @@
+import { defineTouches, gallery, lantern } from '@/engine/touches'
+import { cart, shuttle, walker } from '@/engine/things'
+import { frost } from '@/ui/arrivals'
+
+export default defineTouches({
+  arrival: frost({ tint: '#e4f1fa', x: 0.5, y: 0.55 }), found: 'icicle',
+  // Above: the seeds, behind a door with a light. Below: the coal, which is why anybody came at all.
+  under(c) {
+    const a = gallery(c, { from: -44, to: 30, deep: 0.13, props: null, back: '#dfe9ee', floor: '#b9c6cc', high: 0.8 }), b = gallery(c, { from: 40, to: -30, deep: 0.42, fall: 0.06 })
+    for (let i = 0; i < 9; i++) {
+      const g = c.kit.group(c.root); a.put(g, 0.06 + i * 0.11, { out: -0.08, ahead: false })
+      for (const y of [0.05, 0.27, 0.49]) { c.kit.box(g, '#8b98a0', 0.66, 0.02, 0.16, 0, y, 0); for (let k = 0; k < 4; k++) c.kit.box(g, ['#2f7fc4', '#3f9a5a', '#e2b23b', '#c9553f', '#e9e4d6'][(i + k + Math.round(y * 9)) % 5], 0.13, 0.15, 0.13, -0.24 + k * 0.16, y + 0.02, 0) }
+    }
+    const door = c.kit.group(c.root); a.put(door, 0.985, { up: 0.4, ahead: false, out: 0.12 }); lantern(c, door, 0, 0, 0, { color: '#7fe3ff', size: 2.4, strength: 0.9 })
+    walker(c, a, { coat: '#d8402f', hat: '#2f5f8a' }, { light: '' })
+    shuttle(c, b, [cart(c, '#2a292e'), cart(c, '#2a292e'), cart(c, '#2a292e')], { seconds: 24, rest: 5 })
+  },
+})

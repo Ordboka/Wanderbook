@@ -7,6 +7,7 @@ import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
 import type { Finale, Light } from './party'
+import { DETAIL, Pace } from './pace'
 import { sound } from './sound'
 import { clearest, parts, type Angle, type Plan } from './view'
 import { walkAt, wholeTurns, type Running, type Show, type World } from './world'
@@ -17,6 +18,10 @@ const NIGHT = { sky: ['#0b1030', '#34406f'], sun: '#a9c0ff', sunPower: 1.25, sky
 const CLOSEST = 3, TOUCH = 1.5, FAR = 260
 /** A second tap within this many milliseconds and pixels makes it a double tap. A finger wobbles more than a mouse before it means to drag. */
 const AGAIN = 300, NEARBY = 40, WOBBLE = { mouse: 7, touch: 12 }
+/** How far the map tilts where there is something in the rock under it. Elsewhere it stops while the ground can still be seen. */
+const BELOW = -14
+/** Tilted lower than this you are looking at the rock, and the names of what stands on top are in the way. */
+const LEVEL = 3
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 export interface StageEvents {
@@ -24,6 +29,10 @@ export interface StageEvents {
   refused(message: string): void
   door(path: string): void
   sight(id: string): void
+  /** A sight with a song of its own plays that first. Says whether it has one. */
+  sing(id: string): boolean
+  /** Has the visitor had the show of this place? */
+  won(): boolean
   /** Has the visitor read about this sight? */
   read(id: string): boolean
   /** How many pixels at the bottom of the screen are behind a card. */
@@ -32,10 +41,14 @@ export interface StageEvents {
   panels(): Box[]
   /** Where the compass needle points: degrees clockwise from straight up. */
   compass(degrees: number): void
+  /** Is the Wanderbook open on top of the map? */
+  behind(): boolean
   /** How far along the place behind a door is: from 0 to 1 for its ring, and in words when hovered. */
   score(path: string): { part: number; long: string }
   /** The coat of arms or the flag on a door's sign, if the place has one. */
   arms(path: string): string | undefined
+  /** The flag of the country a place is in. */
+  flag(path: string): string | undefined
   /** A sign with a shape of its own, as SVG. The continents have one. */
   sign(id: string): string | undefined
 }
@@ -86,10 +99,13 @@ export class Stage {
   private partyOver: (() => void) | null = null
   private eve = 0 // how dark it was when the show began
   private dive: { at: T.Vector3; done: () => void; since: number } | null = null
+  private pace = new Pace()
+  /** What is on the canvas is out of date, even if nothing moves. */
+  private stale = true
 
   constructor(private canvas: HTMLCanvasElement, private labels: HTMLElement, private on: StageEvents) {
     this.renderer = new T.WebGLRenderer({ canvas, antialias: true })
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, DETAIL[0].sharp))
     this.renderer.toneMapping = T.NeutralToneMapping
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = T.PCFShadowMap
@@ -98,7 +114,7 @@ export class Stage {
     // Names were measured in a stand-in font if theirs was still on its way.
     document.fonts.addEventListener('loadingdone', () => { for (const tag of this.tags) if (!tag.sight) tag.w = 0 })
     this.sun.position.set(-14, 26, 12)
-    this.sun.shadow.mapSize.set(2048, 2048)
+    this.sun.shadow.mapSize.setScalar(DETAIL[0].shadow)
     Object.assign(this.sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 })
     this.sun.shadow.bias = -0.0006
     this.sun.shadow.normalBias = 0.03
@@ -131,12 +147,14 @@ export class Stage {
     this.controls()
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement!)
     this.resize()
-    this.renderer.setAnimationLoop((now) => this.frame(now))
+    this.renderer.setAnimationLoop((now) => this.tick(now))
   }
 
   show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0 }: Omit<SceneDef, 'build'> = {}) {
     this.globe = globe
     this.unwait()
+    this.pace.again(true)
+    this.stale = true
     this.clouds.visible = !globe // they float below an island. Here there is no below.
     this.north = north
     this.endParty()
@@ -186,16 +204,19 @@ export class Stage {
       }
       el.onclick = () => this.on.door(d.path)
       this.labels.append(el)
-      return { el, at: d.group.position.clone().add(new T.Vector3(0, d.top + 0.25, 0)), w: 0, side: 0 }
+      const flat = d.info.kind === 'country'
+      el.classList.toggle('flat', flat)
+      return { el, at: d.group.position.clone().add(new T.Vector3(0, flat ? 0 : d.top + 0.25, 0)), w: 0, side: 0, flat }
     })
     for (const s of world.sights) {
       const el = document.createElement('button')
       el.className = 'pin'
       el.setAttribute('aria-label', `About ${s.info.name}`)
       el.dataset.name = s.info.name
+      if (s.info.sign) el.style.setProperty('--picture', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${s.info.sign}'/></svg>`)}")`)
       el.onclick = () => this.study(s.id)
       this.labels.append(el)
-      this.tags.push({ el, at: s.at.clone().add(new T.Vector3(0, 0.2, 0)), on: s.on, sight: s.id, w: 28, side: 0 })
+      this.tags.push({ el, at: s.at.clone().add(new T.Vector3(0, 0.2, 0)), on: s.on, sight: s.id, reward: 'wait' in s.info, w: 28, side: 0 })
     }
     this.stills = world.labels.map(({ id, at }) => {
       const el = document.createElement('div')
@@ -217,14 +238,16 @@ export class Stage {
     this.scores()
   }
   scores() {
+    if (this.world) this.world.won = this.on.won()
     this.world?.doors.forEach((d, i) => {
       const { part, long } = this.on.score(d.path), el = this.tags[i].el, ring = el.querySelector('i')!
       ring.style.setProperty('--part', String(part))
       ring.classList.toggle('complete', part === 1)
       el.title = long
+      d.awake?.set(part === 1, this.on.flag(d.path))
     })
     for (const { el, next } of this.tags) if (next) el.title = this.on.score(next).long
-    for (const { el, sight } of this.tags) if (sight) el.classList.toggle('read', this.on.read(sight))
+    for (const { el, sight, reward } of this.tags) if (sight) { el.classList.toggle('read', this.on.read(sight)); if (reward) el.style.display = this.world!.won ? '' : 'none' }
   }
   /** Everything here is found: the big show. `done` is called when it has ended, also when it is skipped. */
   celebrate(finale: Finale | undefined, done: () => void) {
@@ -311,6 +334,7 @@ export class Stage {
     if (!w || !h) return
     this.refit(() => {
       this.renderer.setSize(w, h, false)
+      this.stale = true
       this.camera.aspect = w / h
       this.slide()
     })
@@ -484,7 +508,7 @@ export class Stage {
   }
   private spin(yaw: number, pitch: number) {
     this.goal.yaw += yaw
-    this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + pitch, this.globe ? -82 : 8, 82)
+    this.goal.pitch = T.MathUtils.clamp(this.goal.pitch + pitch, this.globe ? -82 : this.world?.touches.under ? BELOW : 8, 82)
     this.turned()
     this.rise()
   }
@@ -548,7 +572,7 @@ export class Stage {
   /** From close by: go over what stands in the way, not into it. */
   private rise() {
     const g = this.goal
-    if (!this.world || this.globe || this.visit || g.dist > 10) return
+    if (!this.world || this.globe || this.visit || g.dist > 10 || g.pitch < 8) return
     const eye = eyeAt(g, new T.Vector3()), top = FAR - parts(this.world).scenery.reach(new T.Ray(new T.Vector3(eye.x, FAR, eye.z), new T.Vector3(0, -1, 0)), 0, 2 * FAR)
     g.target.y += Math.max(0, top + 0.6 - eye.y)
   }
@@ -578,9 +602,9 @@ export class Stage {
         if (u === 0 && v === 0) sight ??= o.userData.sight
       }
       // Scenery is baked together, so a sight is an area: did the finger land inside it?
-      if (first && u === 0 && v === 0) sight ??= this.world.sights.find((s) => !s.on && Math.abs(first.point.x - s.at.x) < s.size[0] / 2 && Math.abs(first.point.z - s.at.z) < s.size[1] / 2)?.id
+      if (first && u === 0 && v === 0 && !this.beneath) sight ??= this.world.sights.find((s) => !s.on && Math.abs(first.point.x - s.at.x) < s.size[0] / 2 && Math.abs(first.point.z - s.at.z) < s.size[1] / 2)?.id
       // During a show a tap on the land next door is more likely a miss.
-      if (first && u === 0 && v === 0 && !this.visit) { next = this.world.whose(first.point.x, first.point.z); country = this.world.country(first.point.x, first.point.z) }
+      if (first && u === 0 && v === 0 && !this.visit && !this.beneath) { next = this.world.whose(first.point.x, first.point.z); country = this.world.country(first.point.x, first.point.z) }
     }
     return sight ? { sight } : next || country ? { next, country } : null
   }
@@ -604,6 +628,8 @@ export class Stage {
   study(id: string) {
     const s = this.world?.sights.find((s) => s.id === id)
     if (!s || this.dive) return
+    if ('wait' in s.info && !this.world!.won) return this.on.refused(s.info.wait)
+    if (this.on.sing(id)) return
     this.reading = id
     const run = this.world!.perform(id), act = this.world!.acts.get(id), on = () => this.reading === id || (!!run && this.world!.running.includes(run))
     const still = (v: T.Vector3) => { v.copy(s.at); if (s.on) s.on.localToWorld(v); v.y *= 0.6 }
@@ -611,6 +637,25 @@ export class Stage {
     this.on.sight(id)
   }
   leave() { this.reading = null }
+  /** For whoever looks for a secret: the part of the map it is in, from where it can be seen, but not in the middle of the picture. The camera stays there.
+   *  Says when it can be found, if that is not now. */
+  near(id: string) {
+    const found = this.world?.shows.get(id)
+    if (!found || this.dive || this.partyOver) return
+    // The map card stays, and on a phone it covers the top: the middle is what is left between the two.
+    const { clientWidth: w, clientHeight: h } = this.canvas, top = Math.max(0, ...this.on.panels().filter(([left, , right, bottom]) => right - left > w * 0.45 && bottom < h * 0.6).map(([, , , bottom]) => bottom)) / h
+    const { show, target } = found, closer = VAGUE * this.nearer, room = this.frameUp(closer), free = Math.max(0, 1 - top - this.on.covered() / h)
+    room.up -= top / 2
+    const way = dice(id.length, id.charCodeAt(0)) * TAU, off = this.home.dist * closer * 0.1 * free
+    const at = standing(target).add(new T.Vector3(Math.cos(way) * off, 0, Math.sin(way) * off)), spot = (v: T.Vector3) => void v.copy(at)
+    this.leave()
+    this.visit = null
+    // Clues say things like "south of the lake", so the map only turns if it has to.
+    const { yaw, pitch, before } = this.clear({ show, target, t: 0 }, spot, closer, room)
+    if (before < 0.4) Object.assign(this.goal, { yaw, pitch })
+    this.closeUp(this.goal, at, closer, room)
+    return show.when && (show.when === 'night') !== this.dark ? show.when : undefined
+  }
   play(id: string) {
     const world = this.world!, busy = world.running.length, no = world.start(id)
     if (no) return this.on.refused(no)
@@ -621,12 +666,38 @@ export class Stage {
     this.on.secret(run)
   }
 
+  /** Every frame of the screen. The tools for taking pictures call `frame` themselves, and so always get all the detail. */
+  private tick(now: number) {
+    // Nobody looks at the map behind the open book. Whatever has begun is finished first, or it would lose its sound.
+    if (this.on.behind() && this.still()) return this.pace.again()
+    const { shadowMap } = this.renderer
+    if (this.pace.frame(now - this.last)) this.detail()
+    if (!shadowMap.autoUpdate) shadowMap.needsUpdate = this.stale || this.ticks % DETAIL[this.pace.level].every === 0
+    this.stale = false
+    this.frame(now)
+  }
+  /** Is everything on the map where it should be, but for the everyday traffic? */
+  private still() {
+    const { eye: e, goal: g } = this
+    return !this.stale && !this.dive && !this.partyOver && !this.world?.running.length && this.night === (this.dark ? 1 : 0) && this.shift === this.margin
+      && Math.abs(g.yaw - e.yaw) + Math.abs(g.pitch - e.pitch) < 0.1 && Math.abs(g.dist - e.dist) + g.target.distanceTo(e.target) < 0.05
+  }
+  /** Draws with as much detail as this device can take. */
+  private detail() {
+    const { sharp, shadow: size, every } = DETAIL[this.pace.level], { shadow } = this.sun
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, sharp))
+    this.renderer.shadowMap.autoUpdate = every === 1
+    if (shadow.mapSize.x !== size) { shadow.mapSize.setScalar(size); shadow.map?.dispose(); shadow.map = null }
+    this.stale = true
+  }
+  /** Is the map seen from below? */
+  private get beneath() { return !this.globe && this.eye.pitch < LEVEL }
   private frame(now: number) {
     const real = Math.min(0.25, (now - this.last) / 1000 || 0.016), dt = Math.min(0.05, real)
     this.last = now
     clock.time.value += dt
     const world = this.world
-    this.night = T.MathUtils.clamp(this.night + ((this.dark ? 1 : 0) - this.night > 0 ? dt : -dt) / 1.4, 0, 1)
+    this.night = T.MathUtils.clamp(this.night + ((this.dark ? 1 : 0) - this.night > 0 ? dt : -dt) / (world?.touches.dusk?.seconds ?? 1.4), 0, 1)
     // A show brings its own night, and hands over to the real time of day afterwards.
     const party = this.partyOver ? world!.party! : null
     if (party) this.night = lerp(this.eve, party.light.night ?? this.eve, ramp(party.t, 0, 1.2))
@@ -645,8 +716,13 @@ export class Stage {
     mix(DAY.sky2, NIGHT.sky2, this.fill.color)
     mix(DAY.ground, NIGHT.ground, this.fill.groundColor)
     this.fill.intensity = lerp(DAY.fill, NIGHT.fill, k)
+    // From below there would be nothing but shadow, so then the clouds send some light up.
+    const under = this.globe ? 0 : 1 - ramp(this.eye.pitch, -4, 8)
+    if (under) { this.fill.groundColor.lerp(tone.set('#f3ece2'), under * lerp(0.75, 0.3, k)); this.fill.intensity *= 1 + under * lerp(0.7, 0.4, k) }
     mix(this.sky.day[0], this.sky.night[0], this.back.uniforms.a.value)
     mix(this.sky.day[1], this.sky.night[1], this.back.uniforms.b.value)
+    const dusk = this.world?.touches.dusk, half = dusk ? smooth(1 - Math.abs(2 * k - 1)) : 0
+    if (half) { this.back.uniforms.a.value.lerp(tone.set(dusk!.sky[0]), half); this.back.uniforms.b.value.lerp(tone.set(dusk!.sky[1]), half) }
     if (much) {
       if (sun) this.sun.color.lerp(tone.set(sun), much)
       if (sky) { this.back.uniforms.a.value.lerp(tone.set(sky[0]), much); this.back.uniforms.b.value.lerp(tone.set(sky[1]), much) }
@@ -670,9 +746,9 @@ export class Stage {
     g.target.z += Math.cos(a) * Math.sin(b) * down
     return g
   }
-  /** The nearest angle from which nothing is in the way of the current visit. */
-  private clear(plan: Plan) {
-    const { spot, closer } = this.visit!, room = this.frameUp(closer), reach = this.home.dist * closer * room.back * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD)
+  /** The nearest angle from which nothing is in the way of a close-up. */
+  private clear(plan: Plan, spot: (v: T.Vector3) => void, closer: number, room = this.frameUp(closer)) {
+    const reach = this.home.dist * closer * room.back * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD)
     return clearest(this.world!, plan, this.goal, () => {
       const about = new T.Vector3()
       spot(about)
@@ -684,7 +760,7 @@ export class Stage {
       const { on, from } = this.visit
       if (on()) {
         // Not in the first frame: only after that it is known how much room the card leaves.
-        if (this.visit.plan && this.visit.seated) { const { plan } = this.visit; this.visit.plan = undefined; const { yaw, pitch } = this.clear(plan); Object.assign(this.goal, { yaw, pitch }) }
+        if (this.visit.plan && this.visit.seated) { const { plan, spot, closer } = this.visit; this.visit.plan = undefined; const { yaw, pitch } = this.clear(plan, spot, closer); Object.assign(this.goal, { yaw, pitch }) }
         this.visit.seated = true
         if (this.visit.walk) { const { run, yaw, closer } = this.visit.walk, { turn, pitch, near } = walkAt(run.show.walk!, run.t, calm.matches); Object.assign(this.goal, { yaw: yaw + turn, pitch }); this.visit.closer = closer * near }
         this.visit.spot(spotV)
@@ -715,6 +791,7 @@ export class Stage {
 
   /** Keep the labels by their doors, and out of each other's way. A name that fits nowhere is left out until you zoom in; its ring stays. */
   private place() {
+    this.labels.classList.toggle('under', this.beneath)
     if (this.tipUntil && performance.now() > this.tipUntil) this.tell()
     const { clientWidth: w, clientHeight: h } = this.canvas, onScreen = (at: T.Vector3, on?: T.Object3D) => {
       spotV.copy(at)
@@ -724,11 +801,16 @@ export class Stage {
       return { x: ((spotV.x + 1) / 2) * w, y: ((1 - spotV.y) / 2) * h, z: spotV.z }
     }
     const spots = this.tags.map(({ at, on, spots, side }) => onScreen(spots?.[side] ?? at, on))
-    const spot = (tag: Tag, i: number) => ({ x: spots[i].x, y: spots[i].y, w: tag.w, side: tag.side, sight: !!tag.sight, spots: tag.spots?.map((at): [number, number] | null => { const { x, y, z } = onScreen(at); return z < 1 && y > 16 && y < h - 16 ? [x, y] : null }) })
+    const spot = (tag: Tag, i: number) => ({ x: spots[i].x, y: spots[i].y, w: tag.w, h: tag.h, side: tag.side, sight: !!tag.sight, flat: tag.flat, spots: tag.spots?.map((at): [number, number] | null => { const { x, y, z } = onScreen(at); return z < 1 && y > 16 && y < h - 16 ? [x, y] : null }) })
     if (this.ticks++ % 8 === 0) {
       this.panels = this.on.panels()
-      for (const tag of this.tags) if (!tag.w) { tag.el.dataset.side = '0'; tag.w = (tag.el.querySelector('b') ?? tag.el).offsetWidth } // the whole sign, not only its shield
-      arrange(this.tags.map(spot), this.panels, w).forEach((side, i) => {
+      for (const tag of this.tags) if (!tag.w) { const sign = tag.el.querySelector('b'); tag.el.dataset.side = '0'; tag.w = (sign ?? tag.el).offsetWidth; if (sign && !tag.el.classList.contains('own')) tag.h = sign.offsetHeight } // the whole sign, not only its shield
+      // What came as a reward is there to be tapped, so no name may hang in front of it.
+      const keep = this.tags.filter((tag) => tag.reward && this.world!.won).map(({ sight }): Box => {
+        const { min, max } = bounds.setFromObject(this.world!.acts.get(sight!)!.target), at = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => onScreen(cornerV.set(x, y, z)))))
+        return [Math.min(...at.map((p) => p.x)), Math.min(...at.map((p) => p.y)), Math.max(...at.map((p) => p.x)), Math.max(...at.map((p) => p.y))]
+      })
+      arrange(this.tags.map(spot), this.panels, w, keep).forEach((side, i) => {
         const tag = this.tags[i]
         if (tag.sight) return
         tag.side = side
@@ -751,9 +833,11 @@ export class Stage {
   }
 }
 interface View extends Angle { dist: number; target: T.Vector3 }
-interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; /** A place next door, and where its sign can hang. */ next?: string; spots?: T.Vector3[]; w: number; side: number }
+interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; reward?: boolean; /** A place next door, and where its sign can hang. */ next?: string; spots?: T.Vector3[]; w: number; /** Only of the names on a map: a continent has a drawing instead. */ h?: number; side: number; /** The sign lies right on its place. */ flat?: boolean }
 /** Close-ups stand at least this much further back than `focus` says, so that you see where you are. */
 const ROOMY = 1.1
+/** How near the camera goes to help somebody find a secret: enough to know where to look, and still something to look for. */
+const VAGUE = 0.45
 function aim(v: T.Vector3, { look }: Show, target: T.Object3D) {
   v.setFromMatrixPosition((look instanceof T.Object3D ? look : target).matrixWorld)
   if (Array.isArray(look)) target.localToWorld(v.set(...look))
@@ -766,6 +850,12 @@ function eyeAt({ yaw, pitch, dist, target }: View, into: T.Vector3) {
 const wobble = (e: PointerEvent) => (e.pointerType === 'mouse' ? WOBBLE.mouse : WOBBLE.touch)
 /** To the nearest pixel of the screen. In between two, signs get blurry and their symbols slide off centre. */
 const whole = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio
-const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()
+const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), cornerV = new T.Vector3(), bounds = new T.Box3(), piece = new T.Box3()
 const centre = (o: T.Object3D) => { bounds.setFromObject(o); return bounds.isEmpty() ? new T.Vector3().setFromMatrixPosition(o.matrixWorld) : bounds.getCenter(new T.Vector3()) }
+/** The middle of what can be seen of something right now. What waits for the show may be anywhere. */
+function standing(o: T.Object3D) {
+  bounds.makeEmpty()
+  o.traverseVisible((m) => { if (m instanceof T.Mesh && m.geometry.attributes.position?.count) bounds.union(piece.setFromObject(m)) })
+  return bounds.isEmpty() ? centre(o) : bounds.getCenter(new T.Vector3())
+}
 const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))

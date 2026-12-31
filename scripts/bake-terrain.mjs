@@ -1,6 +1,6 @@
 // Turns a country into a small terrain.json: real coastline, real mountains.
 //
-//   npm run terrain -- <location path> <country name> [--south --north --west --east] [--neighbours A,B] [--margin 150]
+//   npm run terrain -- <location path> <country name> [--south --north --west --east] [--neighbours A,B] [--margin 150] [--cells 400]
 //   npm run terrain -- norway Norway --south 57 --north 72 --west 4 --east 32 --neighbours Sweden,Finland,Russia
 //
 // Coastline: Natural Earth 1:10m (public domain), via the world-atlas package.
@@ -18,8 +18,8 @@ const [place, name] = words
 if (!place || !name) throw new Error('Usage: npm run terrain -- <location path> <country name> [--south --north --west --east] [--neighbours A,B]')
 
 const SIZE = 28 // longest side, in scene units
-const CELLS = 400 // grid cells along the longest side
 const ZOOM = flags.zoom ?? 6
+const CELLS = flags.cells ?? 400 // grid cells along the longest side. A small country needs fewer.
 const box = { south: -85, north: 85, west: -180, east: 180, ...flags }
 
 const atlas = JSON.parse(await readFile(new URL('../node_modules/world-atlas/countries-10m.json', import.meta.url)))

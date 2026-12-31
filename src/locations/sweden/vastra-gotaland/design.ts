@@ -7,11 +7,13 @@ const hut = (x: number, w: number, top: number, wall: string, seam: string, door
 
 // Smögen, more or less: red boathouses in a row, bare pink rock behind them, and the water right under the floor.
 export default defineDesign(() => ({
+  about: 'Red boathouses in a row on the pier in Smögen, with bare pink rock behind them and the water right under the floor. The buttons are boathouses too.',
   band: svg(240, 72, `<rect width="240" height="72" fill="#bfe0ea"/><path d="M0 34q22-20 48-14t44-8q30-10 52 8t42-4q28-14 54 18v34H0z" fill="${ROCK}"/><path d="M48 20l-9 22M92 12l7 24M144 20l-6 20M186 16l10 24" stroke="${SHADE}" stroke-width="2" stroke-linecap="round"/><path d="M14 27q14-8 28-6M102 12q18-3 30 6M192 15q16-4 28 6" fill="none" stroke="${PALE}" stroke-width="3" stroke-linecap="round"/><path d="M0 58h240v14H0z" fill="${SEA}"/>${hut(8, 38, 9, RED, DARK, '#2f6b52')}${hut(48, 32, 14, '#e7b84a', '#cc9a30', '#2c5f8a')}${hut(82, 40, 7, RED, DARK, '#2c5f8a')}${hut(126, 34, 13, WHITE, '#e0d8c6', RED)}${hut(162, 38, 9, RED, DARK, '#e7b84a')}${hut(202, 32, 14, RED, DARK, '#2f6b52')}<path d="M0 50h240v4H0z" fill="#b08a62"/><path d="M0 63q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#8fd0de" stroke-width="1.800"/>`),
   paper: '#fdf7f0',
   pen: '#1f5474',
   accent: '#a33a2a',
   stamp: '#b4532f',
+  blank: `<path d="M8 34q8-22 16-22t16 22zM24 12v22M16 18l2 16M32 18l-2 16M12 34v6h24v-6"/>`,
   north: '#e7b84a',
   south: WHITE,
   css: `

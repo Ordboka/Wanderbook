@@ -1,7 +1,7 @@
 // The small things: a car park for sweets, a match that should be over by now, and a horse with a reason.
 import * as T from 'three'
 import { TAU, dice, hold, lerp, part, pop, ramp } from '@/engine/ease'
-import { horse } from '@/locations/norway/trondelag/roros/parts'
+import { northSwedish } from '../animals'
 import { face, limb, show } from '../shared'
 import { DRIFT, SNOW, ground } from './ground'
 import { WARM, folk, spruce, star, sweetCar } from './models'
@@ -88,7 +88,7 @@ export function secrets({ kit, root, sound, sparks, secret, every }: Stage) {
     // The spring keeps itself open in the coldest week of the year.
     kit.disk(g, '#a8d0ea', 0.36, 0.02, WX, 0.005, WZ, 0.36, 26); kit.disk(g, '#1b3355', 0.27, 0.012, WX, 0.018, WZ, 0.27, 26); for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; kit.ball(g, i % 3 ? '#8b94a8' : SNOW, 0.055 + 0.02 * dice(i, 4), WX + Math.cos(a) * 0.35, 0.03, WZ + Math.sin(a) * 0.35, 0.045) }
     const coats = [['#8f4a2c', '#5a2c1c'], ['#e9e4d8', '#c9c0b0'], ['#8f4a2c', '#3f241b'], ['#e9e4d8', '#d9d1c2'], ['#9aa0ac', '#eceff3']], stand: [number, number, number][] = [[-0.86, 0.32, 0.1], [-0.68, -0.14, -0.5], [-0.12, -0.42, -1.45], [0.52, -0.22, -2.45], [0.84, 0.28, Math.PI]]
-    const herd = coats.map(([coat, mane], i) => { const h = horse(kit, g, stand[i][0], 0.01, stand[i][1], { coat, mane, size: 0.6, spots: i === 4 ? '#dfe4ea' : '' }); h.rotation.y = stand[i][2]; return h })
+    const herd = coats.map(([coat, mane], i) => { const h = northSwedish(kit, g, stand[i][0], 0.01, stand[i][1], { coat, mane, size: 0.6, dapple: i === 4 ? '#dfe4ea' : '' }); h.rotation.y = stand[i][2]; return h })
     const boy = folk(kit, g, 1, '#6b513e'), arm = limb(kit, boy, '#6b513e', 1), lamp = kit.live(arm, 0.02, -0.2, 0); kit.box(lamp, '#3a3034', 0.06, 0.015, 0.06, 0, -0.01, 0); kit.box(lamp, kit.lit('#ffcf6a'), 0.045, 0.06, 0.045, 0, -0.07, 0); kit.box(lamp, '#3a3034', 0.06, 0.012, 0.06, 0, -0.082, 0); boy.scale.setScalar(0.7); boy.position.set(0.52, 0.01, 0.62)
     const cast = kit.live(g), sky = star(kit, kit.live(cast), 0.17, 0, 0, 0, '#fff2b8').parent!, mirror = kit.live(cast, WX + 0.02, 0.033, WZ + 0.02), m = star(kit, mirror, 0.11, 0, 0, 0, '#fff2b8'); kit.halo(sky, '#ffe9a0', 1.1, 0, 0, 0, { strength: 0.7, always: true }); m.rotation.x = -Math.PI / 2
     const rings = [0, 1].map(() => { const r = kit.live(cast, WX, 0.034, WZ); kit.ring(r, '#7fb0d8', 0.12, 0.005).rotation.x = Math.PI / 2; return r })

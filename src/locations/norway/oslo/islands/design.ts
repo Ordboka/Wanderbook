@@ -4,11 +4,13 @@ import { book, buttons, svg } from '@/ui/patterns'
 // Small cabins, a lighthouse, and far too many rabbits.
 const bunny = (x: number, y: number, c: string, s = 1) => `<g transform="translate(${x} ${y}) scale(${s} ${Math.abs(s)})" fill="${c}"><ellipse cx="0" cy="-6" rx="8" ry="6"/><circle cx="7" cy="-11" r="4.5"/><ellipse cx="5" cy="-19" rx="1.9" ry="5.5" transform="rotate(-12 5 -19)"/><ellipse cx="9" cy="-19" rx="1.9" ry="5.5" transform="rotate(8 9 -19)"/><circle cx="-8" cy="-6" r="2.8" fill="#fff"/><circle cx="8.5" cy="-12" r=".9" fill="#222"/></g>`
 export default defineDesign(() => ({
+  about: 'The islands in the Oslofjord, with small cabins, a lighthouse, a seaplane and rabbits. The buttons are the rabbits. There were two of them once, and then there were far too many.',
   band: svg(290, 72, `<rect width="290" height="72" fill="#bfe2ee"/><path d="M0 40Q60 28 130 36T290 40V50H0z" fill="#8fb7a6"/><rect y="46" width="290" height="26" fill="#2f86a8"/><path d="M8 62Q30 44 90 45T168 62z" fill="#79a852"/><path d="M8 62H168L160 67H16z" fill="#a8a294"/><path d="M196 62Q216 48 244 48T286 62z" fill="#79a852"/><path d="M196 62H286L280 67H202z" fill="#a8a294"/>${([[26, '#d0402e', 53], [50, '#f0c24a', 48], [100, '#3f7fb0', 47], [126, '#f7f3e6', 51]] as [number, string, number][]).map(([x, c, y]) => `<path d="M${x} ${y + 5}V${y - 8}H${x + 17}V${y + 5}z" fill="${c}"/><path d="M${x - 2} ${y - 7}L${x + 8.5} ${y - 16}L${x + 19} ${y - 7}z" fill="#4a3a34"/><path d="M${x + 2.5} ${y - 4}h4v4h-4zM${x + 10} ${y - 5}h4.5v10h-4.5z" fill="#fff"/>`).join('')}${bunny(82, 55, '#8f7356')}${bunny(150, 60, '#5f6066', -0.8)}${bunny(218, 60, '#fff')}<path d="M252 50V24H262V50z" fill="#fff"/><path d="M252 30h10v6h-10zM252 42h10v6h-10z" fill="#d0402e"/><path d="M250 24h14v-2h-14zM253 22v-6h8v6z" fill="#33475a"/><path d="M254 17h6v4h-6z" fill="#ffe27a"/><path d="M251 16l6 -5l6 5z" fill="#d0402e"/><path d="M174 14H208Q212 17 208 19H182zM184 9H204V12H184z" fill="#f0b52e"/><path d="M180 25H204M188 19V25M198 19V25M174 14l-4 -6h6z" stroke="#33475a" stroke-width="1.6" fill="#33475a"/><path d="M4 70h16M176 68h14M100 70h22" stroke="#c5e8f2" stroke-width="1.8"/>`),
   paper: '#fcfcf4',
   pen: '#1d5a78',
   accent: '#a8391f',
   stamp: '#4f7f38',
+  blank: `<path d="M10 40V22l14-11 14 11v18zM19 40V28h10v12M8 40h32M14 40v-6M34 40v-6"/>`,
   north: '#ffd97a',
   south: '#fff',
   css: `

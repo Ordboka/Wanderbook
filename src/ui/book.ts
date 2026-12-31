@@ -37,6 +37,7 @@ export class Book {
   fit() {
     for (const page of this.el.querySelectorAll<HTMLElement>('.page:not(.blank)')) {
       const body = page.querySelector<HTMLElement>('.body')!
+      body.classList.remove('over') // or it seems to fit however full it is
       for (let n = 0; n < 5; n++) { page.dataset.tight = String(n); if (body.scrollHeight <= body.clientHeight + 1) break }
       body.classList.toggle('over', body.scrollHeight > body.clientHeight + 1) // only on the smallest screens
     }
