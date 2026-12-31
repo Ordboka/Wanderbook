@@ -1,11 +1,11 @@
 // The big things of Kiruna, and what they do when somebody reads about them.
 import * as T from 'three'
-import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
+import { boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { doll, face, limb, show } from '../../shared'
 import { kirunaChurch, trailers } from '../models'
-import { BEDROOM, NEW, SQUARE, TOWER, leg, level, route } from './land'
+import { BEDROOM, NEW, SQUARE, TOWER, level, route } from './land'
 import { bellTower, clockTower, loader, lumps } from './models'
 import { DESK, DRIFT, TUNNEL, WALL } from './mountain'
 import place from './location'
@@ -141,35 +141,50 @@ function clock(world: Stage) {
 
 // ---------- streets that trip up the wind ----------
 function streets(world: Stage) {
-  const { kit, root, sound, sparks, act, ground } = world, g = kit.live(root), W = kit.lit('#eef5ff'), PALE = '#b4ccf5'
-  const gust = () => { const w = kit.live(g), head = kit.live(w), tail = Array.from({ length: 9 }, (_, i) => { const p = kit.live(w); kit.ball(p, i % 2 ? W : PALE, 0.2 - i * 0.013, 0, 0, 0, 0.13 - i * 0.008); return p }); for (const [x, y, z, r] of [[0, 0, 0, 0.27], [-0.2, 0.1, 0.12, 0.2], [-0.2, 0.08, -0.13, 0.2], [-0.16, -0.08, 0, 0.2]]) kit.ball(head, W, r, x, y, z); const cheeks = [-1, 1].map((s) => { const c = kit.live(head, 0.2, -0.05, s * 0.13); kit.ball(c, '#f7c3cf', 0.09); return c }); for (const s of [-1, 1]) { kit.ball(head, '#26304a', 0.03, 0.235, 0.09, s * 0.1); kit.rod(head, '#26304a', [0.22, 0.17, s * 0.16], [0.24, 0.14, s * 0.06], 0.014) } const mouth = kit.live(head, 0.28, -0.055, 0); kit.ball(mouth, '#3a4668', 0.045, 0, 0, 0, 0.045, 0.045); return { w, head, tail, cheeks, mouth } }
-  const old = gust(), fresh = gust(), curve = (l: { x: number; z: number }[]) => new T.CatmullRomCurve3(l.map(({ x, z }) => V(x, 0, z)), false, 'centripetal')
-  // Down the hill by the real streets: every corner costs it something.
-  const bends = curve([{ x: -6.4, z: -6.6 }, { x: -5.3, z: -5.3 }, { x: -3.9, z: -4.4 }, { x: -3.1, z: -2.7 }, { x: -4.3, z: -0.98 }, { x: -3.33, z: 0.23 }, { x: -2.2, z: -0.45 }, { x: -1.19, z: -1.02 }]), straight = curve(leg('rak').filter((_, i) => i % 8 === 0)), a = V(0, 0, 0), b = V(0, 0, 0)
-  const fly = (q: ReturnType<typeof gust>, c: T.CatmullRomCurve3, k: number, size: number, up: number, t: number) => { const pose = (o: T.Object3D, s: number, r: number) => { const u = Math.min(0.995, Math.max(0.002, s)); c.getPointAt(u, a); c.getTangentAt(u, b); o.position.set(a.x, ground(a.x, a.z) + up * Math.max(0.35, size) + 0.03 * Math.sin(t * 9 + s * 40), a.z); o.rotation.y = Math.atan2(-b.z, b.x); o.scale.setScalar(Math.max(0.01, r)) }, long = c.getLength(); pose(q.head, k, size); q.tail.forEach((p, i) => { pose(p, k - ((i + 1.2) * 0.17 * size) / long, size * (1 + 0.12 * Math.sin(t * 14 + i * 1.7))); p.visible = k * long > (i + 1.2) * 0.17 * size }); q.w.visible = size > 0.02; const blow = 0.5 + 0.5 * Math.sin(t * 11); q.cheeks.forEach((h) => h.scale.setScalar(0.9 + 0.35 * blow)); q.mouth.scale.setScalar(0.8 + 0.5 * blow) }
-  // A man at the end of the last corner with his paper, whose hat stays on. And people on the square, whose hats do not.
-  const calm = local(world, g, 1), paper = kit.live(calm, 0, 0.27, 0.17), sheet = kit.live(paper), px = -1.02, pz = -0.68; calm.position.set(px, ground(px, pz) + 0.01, pz); calm.rotation.y = -0.3; for (const s of [-1, 1]) { kit.box(sheet, '#fbf7ec', 0.12, 0.17, 0.006, s * 0.06, -0.08, 0).rotation.y = s * 0.25; for (let i = 0; i < 4; i++) kit.box(sheet, '#8b8f9f', 0.09, 0.008, 0.008, s * 0.06, 0.055 - i * 0.03, 0).rotation.y = s * 0.25; limb(kit, calm, COATS[1], s).rotation.x = -1.2 }
-  const y0 = level(SQUARE) + 0.02, Z = 1.32, people = [[7.4, Z - 0.05], [8.45, Z + 0.02], [9.3, Z + 0.02], [10.5, Z - 0.12]].map(([x, z], i) => { const d = doll(kit, g, COATS[(i * 3 + 2) % 10], { hair: ['#e2c069', '#6d4630', '#c9c5bd', '#8a4a2a'][i], trousers: '#333a52' }), hat = kit.live(g), arms = [-1, 1].map((s) => limb(kit, d, COATS[(i * 3 + 2) % 10], s)); d.scale.setScalar(0.52); kit.disk(hat, HATS[i], 0.1, 0.09, 0, 0, 0, 0.085); kit.disk(hat, HATS[i], 0.15, 0.018); hat.scale.setScalar(0.52); return { d, hat, arms, x, z, y: Math.max(y0, ground(x, z) + 0.01) } })
-  const post = kit.live(g, 9.52, y0, 1.3); kit.rod(post, '#33394a', [0, 0, 0], [0, 0.62, 0], 0.016); kit.ball(post, kit.lit('#ffd58a'), 0.05, 0, 0.65, 0)
-  const eye = kit.live(g), TOP = V(TOWER[0], y0 + 1.94, TOWER[1]), cloud = (t: number) => part(t, 0.3, 5.3) ** 0.85, east = (t: number) => part(t, 7.3, 9.9), hit = (i: number) => 7.3 + 2.6 * ((people[i].x - 5.1) / 6.9) - 0.05
+  const { kit, root, sound, sparks, act, ground } = world, g = kit.live(root), BLUE = '#5aa7ee', DEEP = '#2f7fd0', PALE = '#d9efff'
+  /** The wind: a big blue head full of air, and a tail that goes where the head has been. */
+  const gust = () => {
+    const w = kit.live(g), head = kit.live(w), puff = kit.live(head), tail = Array.from({ length: 15 }, (_, i) => { const p = kit.live(w); kit.ball(p, i % 3 === 2 ? PALE : i % 3 ? BLUE : DEEP, 0.21 - i * 0.012); return p })
+    kit.ball(puff, BLUE, 0.3); for (const [x, y, z, r] of [[-0.2, 0.17, 0, 0.17], [-0.25, 0.02, 0.14, 0.16], [-0.25, 0.02, -0.14, 0.16], [-0.05, 0.27, 0, 0.13]]) kit.ball(puff, PALE, r, x, y, z)
+    const cheeks = [-1, 1].map((s) => { const c = kit.live(head, 0.2, -0.07, s * 0.16); kit.ball(c, '#ff9fb0', 0.1); return c })
+    for (const s of [-1, 1]) { kit.ball(head, '#ffffff', 0.075, 0.235, 0.1, s * 0.105); kit.ball(head, '#1d2740', 0.04, 0.3, 0.1, s * 0.1); kit.rod(head, '#1d2740', [0.25, 0.22, s * 0.19], [0.31, 0.185, s * 0.06], 0.02) }
+    const mouth = kit.live(head, 0.29, -0.09, 0); kit.ball(mouth, '#1d2740', 0.06); return { w, head, puff, cheeks, mouth, tail }
+  }
+  const old = gust(), fresh = gust()
+  // Down the hill in the old town. Every corner is a wall, and every wall costs it something.
+  const hits: [t: number, x: number, z: number, size: number][] = [[0.3, -6.7, -3.1, 1.45], [1.3, -5.6, -2.4, 1.45], [2.2, -4.35, -0.95, 1.2], [3, -3.3, 0.2, 0.98], [3.7, -2.3, -0.5, 0.78], [4.3, -1.75, -0.6, 0.58], [4.8, -1.38, -0.62, 0.4]], LAST = hits.length - 1
+  const leap = (t: number) => { const i = Math.min(LAST - 1, Math.max(0, hits.findIndex((_, n) => n === LAST || t < hits[n + 1][0]))), [ta, xa, za, sa] = hits[i], [tb, xb, zb, sb] = hits[i + 1], k = part(t, ta, tb), size = lerp(sa, sb, ramp(k, 0, 0.35)), x = lerp(xa, xb, k), z = lerp(za, zb, k); return { x, z, size, y: ground(x, z) + 0.14 + 0.36 * size + 0.42 * size * hop(k, 0, 1), way: Math.atan2(-(zb - za), xb - xa) } }
+  // Along the ruler in the new one: a deep breath, and then nothing in the way.
+  const START = 8.1, dash = (t: number) => { const k = part(t, START, START + 1.5) ** 1.5; return { x: 6.6 - 0.25 * ramp(t, 7.1, START) * (1 - k) + 5.1 * k, y: level(SQUARE) + 0.62 + 0.03 * Math.sin(t * 8) + 0.5 * k, z: 1.05 } }
+  const pose = (q: ReturnType<typeof gust>, x: number, y: number, z: number, way: number, size: number, blow: number, flat = 0) => { q.w.visible = size > 0.02; q.head.position.set(x, y, z); q.head.rotation.y = way; q.head.scale.set(size * (1 + 0.25 * flat), Math.max(0.01, size * (1 - 0.45 * flat)), size * (1 + 0.25 * flat)); q.cheeks.forEach((c) => c.scale.setScalar(0.8 + 0.75 * blow)); q.puff.scale.setScalar(0.95 + 0.12 * blow); q.mouth.scale.setScalar(0.65 + 0.7 * (1 - blow)) }
+  // A man with his paper, at the corner where it runs out of breath.
+  const calm = local(world, g, 1), px = -0.98, pz = -0.5, paper = kit.live(calm, 0, 0.27, 0.17), sheet = kit.live(paper); calm.position.set(px, ground(px, pz) + 0.01, pz); calm.rotation.y = -0.5; for (const s of [-1, 1]) { kit.box(sheet, '#fbf7ec', 0.12, 0.17, 0.006, s * 0.06, -0.08, 0).rotation.y = s * 0.25; for (let i = 0; i < 4; i++) kit.box(sheet, '#8b8f9f', 0.09, 0.008, 0.008, s * 0.06, 0.055 - i * 0.03, 0).rotation.y = s * 0.25; limb(kit, calm, COATS[1], s).rotation.x = -1.2 }
+  // Five with a hat, and one, further down the street, who came without.
+  const y0 = level(SQUARE) + 0.02, SIZE = 0.62, HAT = ['#d8402f', '#f0b428', '#3f9a6a', '#e0679a', '#7a4a94'], stood = (x: number, z: number, i: number) => { const c = COATS[(i * 3 + 2) % 10], d = doll(kit, g, c, { hair: i < 5 ? ['#e2c069', '#6d4630', '#c9c5bd', '#8a4a2a', '#3a3038'][i] : '#f0c8a4', trousers: '#333a52' }), arms = [-1, 1].map((s) => limb(kit, d, c, s)); return { d, arms, x, z, y: Math.max(y0, ground(x, z) + 0.01) } }
+  const people = [7.05, 7.45, 7.85, 8.25, 8.62].map((x, i) => stood(x, i % 2 ? 0.75 : 1.2, i)), bare = stood(9.4, 1.2, 5), hats = HAT.map((c) => { const h = kit.live(g); kit.disk(h, c, 0.1, 0.1, 0, 0, 0, 0.085); kit.disk(h, c, 0.165, 0.02); kit.disk(h, '#fff4dc', 0.102, 0.022, 0, 0.02, 0, 0.1); return h })
+  const eye = kit.live(g), OFF = (i: number) => START + 0.3 + i * 0.07, DOWN = (i: number) => 10.1 + i * 0.42
   act('streets', g, {
-    seconds: 14.5,
-    cues: [[0.4, () => sound.hiss({ from: 300, to: 900, dur: 1.4, vol: 0.18 })], ...[1.15, 1.95, 2.75, 3.6, 4.3].map((q, i): Cue => [q, () => { sound.note(52 - i, { voice: 'wood', dur: 0.12, vol: 0.2 - i * 0.02 }); sound.hiss({ from: 900 - i * 120, to: 400, dur: 0.6, vol: 0.13 - i * 0.022 }); sparks.burst(V(old.head.position.x, old.head.position.y, old.head.position.z), { n: 12 - i * 2, colors: ['#ffffff', '#dbe6fb'], up: 0.5, speed: 0.9, size: 0.05 }) }]), [5.3, () => sound.glide(700, 420, { dur: 0.7, vol: 0.05 })], [7.2, () => { sound.hiss({ from: 260, to: 1500, dur: 2.8, vol: 0.34 }); sound.glide(240, 620, { dur: 2.4, vol: 0.05 }) }], ...[0, 1, 2, 3].map((i): Cue => [hit(i), () => sound.glide(500 + i * 80, 1100 + i * 80, { dur: 0.25, vol: 0.07 })]), [11.4, () => sound.note(79, { dur: 1.8, vol: 0.18 })], [11.9, () => sound.note(43, { voice: 'wood', dur: 0.2, vol: 0.25 })]],
+    seconds: 15.5,
+    cues: [[0.3, () => sound.hiss({ from: 300, to: 1000, dur: 1.2, vol: 0.2 })], ...hits.slice(1, LAST).map(([q, x, z, s], i): Cue => [q, () => { sound.note(50 + i * 4, { voice: 'wood', dur: 0.14, vol: 0.12 + 0.1 * s }); sound.glide(180 + i * 90, 420 + i * 120, { dur: 0.22, vol: 0.06 }); sparks.burst(V(x, ground(x, z) + 0.2, z), { n: Math.round(18 * s), colors: ['#ffffff', '#dbe6fb'], up: 0.7, speed: 0.9, size: 0.05 }) }]), [5.1, () => sound.glide(640, 160, { dur: 0.9, vol: 0.06 })], [7.1, () => sound.hiss({ from: 1200, to: 300, dur: 0.9, vol: 0.12 })], [START, () => { sound.hiss({ from: 260, to: 1700, dur: 1.8, vol: 0.36 }); sound.glide(240, 700, { dur: 1.4, vol: 0.05 }) }], [START + 0.35, () => sound.glide(420, 1200, { dur: 0.5, vol: 0.08 })], ...HAT.map((_, i): Cue => [DOWN(i), () => sound.note([60, 64, 67, 72, 76][i], { voice: 'wood', dur: 0.16, vol: 0.22 })]), [12.7, () => sound.tune('48:.5 r:.5 43:1', { bpm: 180, voice: 'brass', vol: 0.09 })]],
     play(t) {
       g.visible = t > 0
-      const k = cloud(t), size = 1.6 * (1 - 0.82 * k) * ramp(t, 0.2, 0.7) * (1 - ramp(t, 5.4, 6)); fly(old, bends, k * 0.985, size, 0.5, t); sheet.rotation.x = 0.35 * hop(t, 5.1, 5.7) + 0.2 * hop(t, 5.7, 6.1)
-      show(calm, hold(t, 0.2, 0.5, 13.9, 14.3), 0.55); fly(fresh, straight, east(t), 1.05 * hold(t, 6.8, 7.3, 9.9, 10.3), 0.36, t)
-      people.forEach(({ d, hat, arms, x, z, y }, i) => {
-        const h = hit(i), gone = t > h, blown = hold(t, h - 0.1, h + 0.15, h + 0.9, h + 1.5), f = part(t, h, i === 2 ? 11.4 : h + 2.6), pole = i === 2 ? hold(t, h - 0.05, h + 0.2, 11.6, 11.9) : 0; show(d, hold(t, 5.8 + i * 0.1, 6.2 + i * 0.1, 13.8, 14.3), 0.52)
-        // Three lean into it. The fourth has got hold of the lamp post, and that is as well.
-        d.position.set(x + 0.05 * blown + 0.17 * pole, y + 0.36 * pole + 0.02 * Math.sin(t * 24) * pole, i === 2 ? lerp(z, 1.33, pole) : z); d.rotation.set(0, i === 2 ? lerp(-1.2, -Math.PI / 2, pole) : -0.9 - 0.4 * blown, 0); if (pole) d.rotation.set(0, -Math.PI / 2, -0.0); d.rotation.x = i === 2 ? 1.45 * pole + 0.08 * Math.sin(t * 19) * pole : 0.4 * blown; d.rotation.order = 'YXZ'
-        arms.forEach((m, s) => m.rotation.set(i === 2 ? -3.0 * pole - 0.4 * (1 - pole) : -0.3 - 2.3 * hold(t, h + 0.1, h + 0.4, h + 1.4, h + 2), 0, (s ? 1 : -1) * 0.12))
-        const sit = V(x, y + 0.255, z); if (!gone) { hat.position.copy(sit); hat.rotation.set(0, 0, 0) } else if (i === 2) { const u = smooth(f); hat.position.set(lerp(x, TOP.x, u) + 0.6 * Math.sin(u * TAU) * (1 - u), lerp(sit.y, TOP.y, u) + 0.35 * hop(u, 0, 1), lerp(z, TOP.z, u) + 0.4 * Math.sin(u * 5) * (1 - u)); hat.rotation.set(9 * (1 - u), 0, 0.22 * u + 7 * (1 - u)) } else { hat.position.set(x + 3.6 * f, sit.y + 0.9 * hop(f, 0, 1) + 0.6 * f, z - 0.5 * f); hat.rotation.set(f * 12, f * 5, f * 9) }
-        show(hat, hold(t, 5.8 + i * 0.1, 6.2 + i * 0.1, i === 2 ? 13.8 : h + 2, i === 2 ? 14.3 : h + 2.6), 0.52)
+      { const a = leap(t), i = hits.reduce((n, [q], m) => (t >= q ? m : n), 0), hit = i && i < LAST ? hop(t, hits[i][0] - 0.02, hits[i][0] + 0.2) : 0, tired = ramp(t, 4.9, 5.7), size = a.size * ramp(t, 0.1, 0.45) * (1 - 0.6 * tired) * (1 - ramp(t, 6, 6.3)); pose(old, a.x, a.y - 0.13 * tired, a.z, lerp(a.way * 0.5 - 0.6, -0.95, tired), size, 0.5 + 0.5 * Math.sin(t * 7), Math.max(hit, 0.9 * tired))
+        old.tail.forEach((p, n) => { const b = leap(Math.max(0.3, t - (n + 1.5) * 0.045)); p.position.set(b.x, b.y - 0.13 * tired, b.z); p.scale.setScalar(Math.max(0.01, size * (1 + 0.12 * Math.sin(t * 13 + n)))) }) }
+      sheet.rotation.x = 0.35 * hop(t, 4.7, 5.2) + 0.15 * hop(t, 5.2, 5.6); show(calm, hold(t, 0.2, 0.5, 14.9, 15.3), 0.6)
+      { const a = dash(t), breath = ramp(t, 7.1, START), size = hold(t, 6.7, 7.1, START + 1.1, START + 1.5) * (1 + 0.14 * breath); pose(fresh, a.x, a.y, a.z, -0.12, size, t < START ? breath : 0.25)
+        fresh.tail.forEach((p, n) => { const b = dash(t - (n + 1) * 0.025); p.position.set(b.x - (n + 1.6) * 0.1 * size, b.y - 0.02 * n + 0.05 * Math.sin(t * 9 - n * 0.8), b.z + 0.03 * Math.sin(t * 6 - n * 0.7)); p.scale.setScalar(Math.max(0.01, size)) }) }
+      const pop1 = (i: number) => hold(t, 5.9 + i * 0.08, 6.3 + i * 0.08, 14.7, 15.2), stack = (i: number) => y0 + 0.47 * SIZE + i * 0.075, sway = 0.06 * Math.sin(t * 3.2) * ramp(t, 11.9, 12.4) * (1 - ramp(t, 14.4, 14.8))
+      people.forEach(({ d, arms, x, z, y }, i) => {
+        const h = OFF(i), lean = hold(t, h - 0.25, h, h + 0.6, h + 1.1), miss = hold(t, h + 0.25, h + 0.5, 11.6, 12.2), after = ramp(t, 9.4, 10); show(d, pop1(i), SIZE); d.position.set(x + 0.05 * lean, y + 0.05 * hop(t, h, h + 0.35), z); d.rotation.set(0, lerp(1.25, 1.5, after), 0); d.rotation.order = 'YXZ'; d.rotation.x = -0.1 * (1 - after) + 0.4 * lean
+        arms.forEach((m, s) => m.rotation.set(-0.2 - 2.75 * miss - 1.2 * hold(t, 12.4 + i * 0.1, 12.7 + i * 0.1, 14.2, 14.6), 0, (s ? 1 : -1) * (0.12 - 0.35 * miss)))
+        // All five go at once, have a look around, and come down in the same place.
+        const hat = hats[i], up = part(t, h, 9.6), fall = part(t, 9.6 + i * 0.3, DOWN(i)), on = ramp(fall, 0, 1), cx = 9.15 + 0.42 * Math.cos(t * 3 + i * 1.257), cz = 1.1 + 0.3 * Math.sin(t * 3 + i * 1.257), cy = y0 + 1.02 + 0.06 * Math.sin(t * 5 + i), sit = y + 0.44 * SIZE, u = smooth(up)
+        if (t < h) hat.position.set(x, sit, z); else if (t < 9.6 + i * 0.3) hat.position.set(lerp(x, cx, u), lerp(sit, cy, Math.sin((up * Math.PI) / 2)), lerp(z, cz, u)); else hat.position.set(lerp(cx, bare.x + sway * i * 0.5, on), lerp(cy, stack(i), fall * fall), lerp(cz, bare.z, on))
+        const spin = t < h ? 0 : 1 - on; hat.rotation.set(Math.sin(t * 6 + i) * 0.7 * spin, t * 7 * spin, Math.cos(t * 5 + i) * 0.7 * spin - (1 - spin) * sway * i * 0.6); show(hat, pop1(i), SIZE * 1.12)
       })
-      show(post, hold(t, 5.9, 6.3, 13.8, 14.2))
-      const go = ramp(t, 5.7, 7.2); { const h = old.head.position; eye.position.set(lerp(h.x, 9.2, go), lerp(h.y + 0.3, 1.45, go), lerp(h.z, 1.4, go)) }
+      const load = HAT.reduce((n, _, i) => n + hop(t, DOWN(i), DOWN(i) + 0.25), 0), had = ramp(t, DOWN(0), DOWN(0) + 0.3); show(bare.d, pop1(5), SIZE); bare.d.scale.y *= 1 - 0.1 * load; bare.d.position.set(bare.x, bare.y, bare.z); bare.d.rotation.set(0, lerp(1.2, 1.75, had), 0.5 * sway); bare.arms.forEach((m, s) => m.rotation.set(-0.2 - 0.3 * had, 0, (s ? 1 : -1) * (0.12 + 1.15 * had + 0.12 * Math.sin(t * 9 + s) * had)))
+      const go = ramp(t, 5.9, 7), h = old.head.position, far = ramp(t, 8.3, 9.8); eye.position.set(lerp(h.x + 0.2, lerp(7.7, 8.9, far), go), lerp(h.y + 0.15, y0 + lerp(0.9, 0.62, ramp(t, 10.9, 12)), go), lerp(h.z, 1.05, go))
     },
-    focus: 0.15, look: eye, walk: [[0, 0, 54], [5.4, 0, 50, 0.75], [7.2, 0, 24, 0.95], [14.5, 4, 22, 0.9]], photo: 9.0,
+    focus: 0.1, look: eye, walk: [[0, 0, 50, 1], [4.4, 4, 44, 0.75], [5.9, 6, 38, 0.6], [7, 79, 20, 0.72], [9.6, 79, 18, 0.72], [11.6, 82, 14, 0.5], [15.5, 82, 14, 0.5]], photo: 8.7,
   })
 }
