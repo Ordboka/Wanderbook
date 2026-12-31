@@ -1,4 +1,4 @@
-// What the celebration needs: people who really dance, by the hundred, the ground of the map as it is drawn, and a painter of roses who paints on it.
+// What the celebration needs: people who really dance, by the hundred, and the ground of the map as it is drawn.
 import * as T from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { TAU, hold, hop, lerp, part, ramp } from '@/engine/ease'
@@ -133,48 +133,6 @@ export function county({ root }: Pick<Stagehand, 'root'>) {
   const water = skin(wet), c = new T.Color(), pale = ['#b9bba8', '#b4b6a3', '#e4e8e6'].map((h) => c.set(h).toArray())
   const { floor } = land, clear = (x: number, z: number, r: number) => { for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const l = things.get(key(x + i * 0.5, z + j * 0.5)); if (l) for (let k = 0; k < l.length; k += 2) if ((l[k] - x) ** 2 + (l[k + 1] - z) ** 2 < r * r) return false } return true }
   /** Ground of the county itself: the neighbours are pale. */
-  const grey = (v: number) => { for (const p of pale) if (Math.abs(p[0] - col[v * 3]) + Math.abs(p[1] - col[v * 3 + 1]) + Math.abs(p[2] - col[v * 3 + 2]) < 0.006) return true; return false }, own = (x: number, z: number) => { floor(x, z); return land.hit >= 0 && !grey(first + land.hit / 3) }, known = new Map<number, boolean>()
-  /** The same for a corner of one of the meshes, and quick enough to ask about every one. */
-  const ours = (m: T.Mesh, v: number, x: number, z: number) => { if (m === map && v >= first && v < last) return !grey(v); const k = Math.floor(x / 0.15) * 4096 + Math.floor(z / 0.15); let o = known.get(k); if (o === undefined) known.set(k, (o = own(x, z))); return o }
-  return { still, floor, own, ours, /** Room for somebody who dances: dry, fairly level, and nothing in the way. */ room(x: number, z: number, r: number) { const y = floor(x, z); return clear(x, z, r) && own(x, z) && [0, 1, 2, 3, 4, 5].every((k) => { const a = x + r * Math.cos(k * 1.05), b = z + r * Math.sin(k * 1.05), h = floor(a, b); return Math.abs(h - y) < 0.35 * r + 0.02 && water.floor(a, b) < h - 0.01 }) } }
-}
-
-// ---------- the painting ----------
-/** One pull of the brush, from spot to spot on the page: how wide it is there, and when the brush comes by. */
-export type Pull = { u: number; v: number; w: number; t: number }[]
-export interface Paint { pull: Pull; color: string; light: string; edge?: number }
-/** Everything that is painted, on one page that lies over the map: a picture, and beside it a picture of when each spot is painted. */
-export function page(paints: Paint[], [u0, v0, u1, v1]: [number, number, number, number], from: number, to: number) {
-  if (typeof document === 'undefined') { const map = new T.DataTexture(new Uint8Array(4), 1, 1); map.needsUpdate = true; return { art: map, when: map } }
-  const W = 2048, k = W / (u1 - u0), H = Math.round(k * (v1 - v0)), sheet = (s: number) => { const a = document.createElement('canvas'); a.width = W * s; a.height = H * s; const c = a.getContext('2d')!; c.setTransform(k * s, 0, 0, -k * s, -u0 * k * s, v1 * k * s); c.lineJoin = c.lineCap = 'round'; return [a, c] as const }, [a, c] = sheet(1), [b, d] = sheet(0.5)
-  const side = (p: Pull, i: number, off: number): P2 => { const q = p[Math.min(p.length - 1, i + 1)], o = p[Math.max(0, i - 1)], x = q.u - o.u, y = q.v - o.v, l = Math.hypot(x, y) || 1; return [p[i].u - (y / l) * off, p[i].v + (x / l) * off] }
-  const shape = (p: Pull, more: number, a = -1, b = 1) => { c.beginPath(); p.forEach((s, i) => c.lineTo(...side(p, i, a * (s.w + more)))); for (let i = p.length - 1; i >= 0; i--) c.lineTo(...side(p, i, b * (p[i].w + more))); c.closePath() }
-  // All shadows first, then all edges, or a letter would fall apart where two pulls meet.
-  c.strokeStyle = c.fillStyle = 'rgba(34,26,30,.42)'; for (const { pull, edge = 0.09 } of paints) { shape(pull, 0); c.lineWidth = edge * 5; c.stroke() }
-  c.fillStyle = c.strokeStyle = '#fff3d8'; for (const { pull, edge = 0.09 } of paints) { shape(pull, 0); c.lineWidth = edge * 2; c.fill(); c.stroke() }
-  for (const { pull, color } of paints) { shape(pull, 0); c.fillStyle = color; c.fill() }
-  for (const { pull, light } of paints) { shape(pull, 0, 0.12, 0.92); c.fillStyle = light; c.fill(); c.strokeStyle = 'rgba(255,248,226,.95)'; c.lineWidth = Math.max(0.045, Math.max(...pull.map((s) => s.w)) * 0.11); c.beginPath(); pull.forEach((_, i) => { if (i > pull.length * 0.08 && i < pull.length * 0.9) c.lineTo(...side(pull, i, pull[i].w * 0.52)) }); c.stroke() }
-  d.fillStyle = '#fff'; d.fillRect(u0, v0, u1 - u0, v1 - v0); d.globalCompositeOperation = 'darken' // where two pulls meet, the first one counts
-  for (const { pull, edge = 0.09 } of paints) for (let i = pull.length - 1; i > 0; i--) { const g = Math.round(part(pull[i].t, from, to) * 254); d.strokeStyle = `rgb(${g},${g},${g})`; d.lineWidth = 2 * (pull[i].w + edge * 3.2); d.beginPath(); d.moveTo(pull[i - 1].u, pull[i - 1].v); d.lineTo(pull[i].u, pull[i].v); d.stroke() }
-  const art = new T.CanvasTexture(a), when = new T.CanvasTexture(b); art.colorSpace = T.SRGBColorSpace; art.anisotropy = 8; when.generateMipmaps = false; when.minFilter = when.magFilter = T.NearestFilter; return { art, when }
-}
-/** Lays the page over everything that is there, hills, trees, roofs and lakes alike, so that it is straight and whole for whoever stands in `eye`. */
-export function glaze({ root }: Pick<Stagehand, 'root'>, still: T.Mesh<T.BufferGeometry, T.Material>[], { art, when }: ReturnType<typeof page>, eye: T.Vector3, onPage: string, [u0, v0, u1, v1]: [number, number, number, number], from: number, to: number, where: (m: T.Mesh, v: number, x: number, z: number) => boolean) {
-  const g = new T.Group(), clock = { value: 0 }, fade = { value: 1 }, f = (n: number) => n.toFixed(4); root.add(g)
-  const m = new T.MeshStandardMaterial({ roughness: 0.8, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { art: { value: art }, when: { value: when }, clock, fade })
-    s.vertexShader = `varying vec3 at;\n${s.vertexShader}`.replace('#include <begin_vertex>', '#include <begin_vertex>\nat=position;')
-    s.fragmentShader = `varying vec3 at;uniform sampler2D art,when;uniform float clock,fade;\n${s.fragmentShader}`.replace('#include <color_fragment>', `#include <color_fragment>
-      vec2 flat_=mix(at.xz,vec2(${f(eye.x)},${f(eye.z)}),-at.y/(${f(eye.y)}-at.y)),l=${onPage},p=(l-vec2(${f(u0)},${f(v0)}))/vec2(${f(u1 - u0)},${f(v1 - v0)});if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)discard;
-      vec4 c=texture2D(art,p);float age=clock-mix(${f(from)},${f(to)},texture2D(when,p).r*255./254.);if(c.a<.02||age<0.)discard;
-      diffuseColor=vec4(c.rgb,c.a*smoothstep(0.,.05,age)*fade);float wet=exp(-age*3.5);`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*(.3+.5*wet);')
-  }
-  for (const o of still) {
-    const { position: p, normal } = o.geometry.attributes, ix = o.geometry.index!, some: number[] = []; if (!normal) continue
-    for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); if (p.getY(a) > 0.02 && where(o, a, p.getX(a), p.getZ(a))) some.push(a, ix.getX(i + 1), ix.getX(i + 2)) }
-    if (!some.length) continue
-    const mesh = new T.Mesh(new T.BufferGeometry().setAttribute('position', p).setAttribute('normal', normal).setIndex(some), m); mesh.userData.keep = mesh.userData.ghost = true; mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 1; g.add(mesh)
-  }
-  return { g, clock, fade }
+  const grey = (v: number) => { for (const p of pale) if (Math.abs(p[0] - col[v * 3]) + Math.abs(p[1] - col[v * 3 + 1]) + Math.abs(p[2] - col[v * 3 + 2]) < 0.006) return true; return false }, own = (x: number, z: number) => { floor(x, z); return land.hit >= 0 && !grey(first + land.hit / 3) }
+  return { floor, /** Room for somebody who dances: dry, fairly level, and nothing in the way. */ room(x: number, z: number, r: number) { const y = floor(x, z); return clear(x, z, r) && own(x, z) && [0, 1, 2, 3, 4, 5].every((k) => { const a = x + r * Math.cos(k * 1.05), b = z + r * Math.sin(k * 1.05), h = floor(a, b); return Math.abs(h - y) < 0.35 * r + 0.02 && water.floor(a, b) < h - 0.01 }) } }
 }
