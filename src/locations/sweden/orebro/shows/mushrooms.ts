@@ -14,13 +14,13 @@ export default defineFinale({
 
   // An empty basket, and a mushroom full of water. He opens the tap, she aims the hose from the roof, and where it lands, over in the woods of Kilsbergen, they come up. Then he goes home past the biggest one of all, and takes out his knife.
   show(stage) {
-    const { kit, root, sound, sparks, target } = stage, land = ground(), s = land.spot('svampen')
+    const { kit, root, sound, sparks } = stage, land = ground(), s = land.spot('orebro')
     const TURN = 0.9, ON = 2.1, LAND = 3.5, DONE = 9.6, OFF = 9.9, PICK = 10.1, WALK = 12.1, KNIFE = 13.7, SINK = 14.5, CUP = 16.2, UP = 17.5, END = 19.4
-    quiet(stage, -5.2, 1.6, -1.5, 2.4); away(root, target('svampen'))
+    quiet(stage, -5.2, 3.5, -1.5, 3); for (const d of stage.doors) if (d.path.endsWith('/orebro')) away(root, d.group)
 
     // ---------- the tower, which can go down as well as up ----------
     const lawn = kit.live(root, s.x, s.y, s.z); kit.disk(lawn, '#79bd4c', 0.98, 0.02, 0, -0.01, 0, 0.97, 32); kit.disk(lawn, '#c9bfae', 0.4, 0.02, 0, 0, 0, 0.39, 24)
-    const tower = mushroom(kit, root, 2), YAW = 0.6, at = (r: number, a = 0) => [s.x + Math.sin(YAW + a) * r, s.z + Math.cos(YAW + a) * r] as const; tower.position.set(s.x, s.y, s.z); tower.rotation.y = YAW // from the south-east: the castle is in the way in the south
+    const tower = mushroom(kit, root, 2), YAW = 0.6, at = (r: number, a = 0) => [s.x + Math.sin(YAW + a) * r, s.z + Math.cos(YAW + a) * r] as const; tower.position.set(s.x, s.y, s.z); tower.rotation.y = YAW
     const valve = kit.live(root, at(0.29, 0.35)[0], s.y + 0.3, at(0.29, 0.35)[1]), hand = kit.live(valve, 0, 0, 0.05); kit.rod(valve, '#6f747c', [0, 0, -0.1], [0, 0, 0.05], 0.02); kit.ring(hand, '#d0302a', 0.1, 0.018, 0, 0, 0); for (let i = 0; i < 3; i++) { const a = (i / 3) * TAU; kit.rod(hand, '#d0302a', [0, 0, 0], [Math.sin(a) * 0.1, Math.cos(a) * 0.1, 0], 0.012) }
     const cook = folk(kit, tower, '#f4f1e8', { hair: '#c98a3c', skirt: '#3f6fa8' }, 0.62); cook.position.set(0.16, 1.725, 0.6)
     const nozzle = kit.live(cook, 0, 0.27, 0.12); kit.rod(nozzle, '#c8372d', [0, 0, -0.12], [0, 0.02, 0.1], 0.026); kit.disk(nozzle, '#e2b04a', 0.036, 0.08, 0, 0.012, 0.1, 0.022, 10).rotation.x = Math.PI / 2; kit.tube(tower, '#c8372d', [[0.16, 1.88, 0.57], [0.22, 1.8, 0.45], [0.36, 1.75, 0.36], [0.2, 1.8, 0.3], [0.06, 1.86, 0.3]], 0.02)
@@ -43,7 +43,7 @@ export default defineFinale({
     const mouth = V(at(0.76, 0.2)[0], s.y + 1.725 + 0.24, at(0.76, 0.2)[1]), far = (t: number) => pace(t, LAND, DONE, 0.05) * line.long, p = V(), a = V(), b = V(), q = new T.Quaternion(), e = new T.Euler()
     const aim = (t: number, out: T.Vector3) => { line.at(far(t), a); return name.put(a.x, a.y, 0.05, out) }
     const bow = rainbow(kit, root, 3.4, 0.55); bow.position.set(-1.7, 0.2, -2.2)
-    const FROM = all[PICKED[2]].p.x - 0.05, path = trail([FROM, FEET], [-2.2, FEET + 0.12], [-0.4, FEET + 0.1], [1.3, 1.5], [at(0.98, -0.55)[0], at(0.98, -0.55)[1]])
+    const FROM = all[PICKED[2]].p.x - 0.05, path = trail([FROM, FEET], [-2.2, FEET + 0.12], [-0.4, FEET + 0.1], [0.9, 2.55], [at(0.98, -0.55)[0], at(0.98, -0.55)[1]])
     // The trees make room for what grows faster.
     const steps = reach([...path.points, ...Array.from({ length: 16 }, (_, i): [number, number] => [FROM - i * 0.12, FEET])]), room = makeRoom(stage, 'mushrooms', { bed: bedOf(name.near, 0.12, 0.32), gone: (x, z) => (steps(x, z) < 0.2 || (Math.abs(x - FROM + 0.3) < 0.8 && z > FEET && z < FEET + 0.9) ? LAND : blocks(name.near, x, z, 0.24) ? LAND - 0.5 + 0.9 * (x + 5) : -1) })
     const WALTZ = [[53, 65, 69], [48, 64, 70], [53, 65, 72], [46, 65, 74]]

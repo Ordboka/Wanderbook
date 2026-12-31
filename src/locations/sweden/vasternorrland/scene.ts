@@ -4,6 +4,7 @@ import { dice, lerp, part } from '@/engine/ease'
 import { elk } from '../../norway/innlandet/models'
 import { patch } from '../jamtland/models'
 import { dress, journey, shuttle, type Line } from '../land'
+import { eaves } from '../eaves'
 import { home } from '../shared'
 import { train } from '../vehicles'
 import { ground, may, snowy } from './ground'
@@ -36,7 +37,7 @@ export default defineScene(place, {
     }
 
     // ---------- Härnösand, the pulp mill, and a ski jump in the middle of a town ----------
-    const h0 = land.spot('harnosand'), dom = kit.group(root, h0.x, h0.y - 0.01, h0.z); dom.rotation.y = 0.35; dom.scale.setScalar(0.95); cathedral(kit, dom); for (const [x, z, c, i] of [[0.32, 0.2, '#e3bd84', 0], [0.02, 0.32, '#eadcb8', 1], [0.3, -0.16, '#d9a77a', 0]] as const) home(kit, root, 'town', h0.x + x, h0.z + z, { w: 0.18, d: 0.2, h: 0.2, y: h0.y - 0.01, turn: 0.3, wall: c, floors: 2, i })
+    const h0 = land.spot('harnosand'), dom = kit.group(root, h0.x, h0.y - 0.01, h0.z); dom.rotation.y = 0.35; dom.scale.setScalar(0.95); cathedral(kit, dom); const roofs = eaves(); for (const [x, z, c, i] of [[0.35, 0.2, '#e3bd84', 0], [-0.01, 0.36, '#eadcb8', 1], [0.34, -0.2, '#d9a77a', 0]] as const) if (roofs(h0.x + x, h0.z + z, 0.18, 0.2, 0.3)) home(kit, root, 'town', h0.x + x, h0.z + z, { w: 0.18, d: 0.2, h: 0.2, y: h0.y - 0.01, turn: 0.3, wall: c, floors: 2, i })
     const m0 = land.spot('mill'), mill = kit.group(root, m0.x, m0.y - 0.01, m0.z - 0.05), tops = pulpMill(kit, mill), steam = tops.flatMap(([x, y, z]) => [0, 1, 2, 3].map((i) => { const q = kit.live(root); kit.ball(q, '#ffffff', 0.075); return { q, x: m0.x + x, y: m0.y + y, z: m0.z - 0.05 + z, i } }))
     const s0 = land.spot('sundsvall'), town = kit.live(root); /* live, so that the shows can clear it away for the whole Stone Town */ for (const [x, z, t, c, i] of [[-0.72, -0.5, 0.1, '#e3bd84', 0], [-0.95, 0.02, 0.2, '#c98a6c', 1], [-0.7, 0.62, -0.1, '#f0e4c8', 2], [-0.1, 0.86, 0, '#b8694f', 3]] as const) home(kit, town, 'town', s0.x + x, s0.z + z, { w: 0.26, d: 0.26, h: 0.26, y: s0.y - 0.01, turn: t, wall: c, floors: 2, i })
     const j0 = land.spot('jump'), jump = kit.group(root, j0.x, j0.y - 0.01, j0.z); jump.rotation.y = 0.5; skiJump(kit, jump)
@@ -45,6 +46,7 @@ export default defineScene(place, {
     const [sx, sz] = land.at(62.4, 17.24)
     for (const h of land.homes) {
       const y = h.y - 0.02, d = land.clear(h.x, h.z) < 0.4 ? 0.24 : 0.34
+      if (!roofs(h.x, h.z, 0.24, d, h.turn)) continue
       if (Math.hypot(h.x - sx, h.z - sz) < 2.1) home(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, d, h: 0.24, floors: 2, wall: ['#e3bd84', '#c98a6c', '#f0e4c8', '#d9a77a', '#b8694f'][h.i % 5] })
       else home(kit, root, h.i % 7 === 4 ? 'ochre' : h.i % 5 === 3 ? 'shed' : 'falu', h.x, h.z, { y, turn: h.turn, i: h.i, d, ...(h.i % 11 === 6 ? { wall: '#f1ede0' } : {}) })
     }

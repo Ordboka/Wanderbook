@@ -3,8 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Stockholms län',
   kind: 'area',
-  also: ['Stockholm'],
-  tagline: 'The county around the capital: a lake full of castles on one side, a sea full of islands on the other. The city itself will get a page of its own.',
+  tagline: 'The county around the capital: a lake full of castles on one side, a sea full of islands on the other.',
   coords: [59.62, 18.28],
   secrets: {
     crayfish: {
@@ -51,8 +50,32 @@ Two of the stones still stand at the northern end. The other two were carried of
 The race began in 1974. The rules run to many pages. Four in each boat, no plastic oars, no motor. Men must wear a hat. A wristwatch should be hidden under the sleeve, and nobody should look too smart, because this was hard work. Each boat gets a sack of letters with a special postmark, and there is an empty plastic bottle in it, so that it floats. The last boat to arrive wins a prize too: a plank.`,
       source: 'https://sjofartsmuseet.se/Postrodden/Postroddens-historia.html',
     },
+    ytterby: {
+      name: 'One village, four elements',
+      icon: '⚗️',
+      difficulty: 'medium',
+      clue: 'North of the fortress there is a hole in the rock. The black stone in front of it is heavier than it looks.',
+      fact: 'In 1787 a lieutenant found a black stone in this quarry, and it was strangely heavy. Chemists took it apart for almost a century, and new elements kept coming out. Four are named after the village of Ytterby: yttrium, ytterbium, terbium and erbium.',
+      more: `The lieutenant was called Carl Axel Arrhenius, and chemistry was his hobby. The quarry was for quartz and feldspar, which go into iron and china. In 1794 Johan Gadolin in Finland found that more than a third of the stone was something nobody had ever seen.
+
+Every time somebody believed that the new thing was pure, somebody else found two more in it. They ran short of names. In 1843 there were three from one village already, and two of those looked so much alike that a later chemist mixed them up. They have kept each other’s names since.
+
+Holmium, thulium, scandium and gadolinium came from the same kind of stone. Holmium is named after Stockholm. No other place that we know of has given its name to so many. The mine closed in 1933, and the streets nearby are called things like Terbium Road.`,
+      source: 'https://en.wikipedia.org/wiki/Ytterby',
+    },
   },
   sights: {
+    sigtuna: {
+      name: 'The smallest town hall',
+      icon: '🔔',
+      fact: 'Sigtuna is an old town with a very small town hall, said to be the smallest in Sweden. Mayor Erik Kihlman drew it himself, had it built, and even found the furniture. It opened at Whitsun in 1744. The next day a great fire went through the town. It missed the town hall.',
+      more: `There are two rooms. One is for the council and the court, with kings on the walls. The other was for the guard, with two cells: one for men and one for women. The court met here for the last time in 1947. Now it is a museum, and people get married in it, if they have not invited too many.
+
+The mayor had a point. The hall before this one was in such a state that nobody could use it. It did have a nice tower, so that was lifted over to the new one.
+
+Sigtuna is more than a thousand years old, and was once important enough to make the king’s coins. In the late 1800s only about 600 people were left, and it was the smallest town in the country. The hall was the right size all along.`,
+      source: 'https://www.destinationsigtuna.se/sv/verksamheter/hal-8-radhuset/',
+    },
     theatre: {
       name: 'The theatre that was forgotten',
       icon: '🎭',

@@ -8,6 +8,7 @@ import { aurora, camper, smallCar } from '@/locations/norway/finnmark/shared'
 import { type Lane, type Road, drive, type network, onLane } from '@/locations/norway/finnmark/alta/ways'
 import { engine, wagon } from '@/locations/norway/nordland/narvik/parts'
 import { reindeer } from '@/locations/norway/trondelag/parts'
+import { eaves } from '../../eaves'
 import { flag, home } from '../../shared'
 import { train } from '../../vehicles'
 import { AWAY, INFLOW, R, birch, makeLand, type Site } from './land'
@@ -70,7 +71,7 @@ export default defineScene(place, {
     const lift = (x: number, z: number) => { const [ax, az] = LIFT, ux = SPOT.sky[0] - 0.42 - ax, uz = SPOT.sky[1] - 0.13 - az, k = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz))); return Math.hypot(x - ax - ux * k, z - az - uz * k) }
     const clear = (x: number, z: number, r: number) => Math.hypot(x, z) < R - 0.35 && height(x, z) > 0.1 && wet(x, z) > 0.16 + r && free(x, z) > r + 0.03 && trailFree(x, z) > r + 0.1 && lift(x, z) > r + 0.2 && taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r)
     { const [x, z] = SPOT.lab, g = kit.group(root, x, height(x, z), z); g.rotation.y = -0.3; lab(kit, g); kit.rod(g, '#d8dde0', [0.46, 0, 0.05], [0.46, 0.62, 0.05], 0.008); kit.rod(g, '#d8dde0', [0.4, 0.58, 0.05], [0.52, 0.58, 0.05], 0.006); const cups = kit.live(g, 0.46, 0.64, 0.05); for (let i = 0; i < 3; i++) { const a = i * 2.1; kit.rod(cups, '#d8dde0', [0, 0, 0], [Math.cos(a) * 0.06, 0, Math.sin(a) * 0.06], 0.004); kit.ball(cups, '#e0452f', 0.016, Math.cos(a) * 0.06, 0, Math.sin(a) * 0.06) } every((t) => (cups.rotation.y = t * 4)) }
-    const house = (x: number, z: number, turn: number, i: number, style: 'falu' | 'ochre' | 'shed' = i % 5 === 3 ? 'ochre' : i % 6 === 5 ? 'shed' : 'falu') => { const [y, low] = under(x, z, 0.32, 0.44, turn); if (y - low > 0.12) return false; kit.box(root, '#8f8b83', 0.25, y - low + 0.05, 0.35, x, low - 0.045, z).rotation.y = turn; home(kit, root, style, x, z, { y: y + 0.005, turn, i, chimney: i % 3 === 0 }); taken.push([x, z, 0.24]); return true }
+    const roofs = eaves(), house = (x: number, z: number, turn: number, i: number, style: 'falu' | 'ochre' | 'shed' = i % 5 === 3 ? 'ochre' : i % 6 === 5 ? 'shed' : 'falu') => { const [y, low] = under(x, z, 0.32, 0.44, turn); if (y - low > 0.12 || !roofs(x, z, 0.24, 0.34, turn)) return false; kit.box(root, '#8f8b83', 0.25, y - low + 0.05, 0.35, x, low - 0.045, z).rotation.y = turn; home(kit, root, style, x, z, { y: y + 0.005, turn, i, chimney: i % 3 === 0 }); taken.push([x, z, 0.24]); return true }
     // Between the road and the railway, and a few streets on the other side of the track: that is all of Abisko.
     let built = 0; for (let i = 0; i < 240 && built < 21; i++) { const a = i * 2.4, d = 1.75 * Math.sqrt(i / 240), x = 0.85 + Math.cos(a) * d * 1.15, z = 5.35 + Math.sin(a) * d * 0.85; if (clear(x, z, 0.27) && house(x, z, -0.55 + (dice(i, 2) > 0.7 ? Math.PI / 2 : 0), i)) built++ }
     for (const [x, z, t] of [[-9.4, 4.4, 0.2], [-8.9, 4.7, 0.3], [-10.1, 4.6, 0], [-12.4, 4.3, 0.4], [-4.7, 5.0, 0.2], [-2.75, 6.1, 0.1], [2.15, 8.05, -0.5], [2.5, 6.0, 0.4]]) if (clear(x, z, 0.22)) house(x, z, t, Math.round(x * 7) & 7)

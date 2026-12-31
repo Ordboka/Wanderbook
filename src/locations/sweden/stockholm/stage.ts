@@ -4,7 +4,7 @@ import type { Stagehand } from '@/engine/party'
 import { coat } from '@/engine/landscape'
 import { V, away, band, onLand } from '@/engine/stagecraft'
 import { dots, type Stroke } from '@/engine/letters'
-import { ground } from './ground'
+import { CITY, ground } from './ground'
 
 export const NAME = 'STOCKHOLMS\nLÄN'
 const ROOM = 0.3
@@ -30,10 +30,10 @@ export function ink(parent: T.Object3D, strokes: Stroke[], starts: number[], mat
 const S = 0.2, N = 190, HALF = (S * N) / 2, cell = (v: number) => Math.min(N - 1, Math.max(0, Math.floor((v + HALF) / S)))
 /** The real water between the real islands, with every rock, jetty and pier in it. `way` is a line from one spot to others that keeps clear of all that. */
 export function waters({ root }: Stagehand) {
-  const { height, out } = ground(), high = new Float32Array(N * N).fill(-1), room = new Float32Array(N * N).fill(9), at = (i: number) => (i + 0.5) * S - HALF, dry = new Uint8Array(N * N)
+  const { height, out, locate } = ground(), city = locate(...CITY), high = new Float32Array(N * N).fill(-1), room = new Float32Array(N * N).fill(9), at = (i: number) => (i + 0.5) * S - HALF, dry = new Uint8Array(N * N)
   for (const o of root.parent?.children ?? []) if (o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && o.geometry.attributes.color) { const p = o.geometry.attributes.position; for (let v = 0; v < p.count; v++) { const k = cell(p.getZ(v)) * N + cell(p.getX(v)); high[k] = Math.max(high[k], p.getY(v)) } }
   let edge: number[] = []
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i, x = at(i), z = at(j); dry[k] = out(x, z) > 18.5 || height(x, z) > -0.03 ? 2 : high[k] > 0.03 ? 1 : 0; if (dry[k]) { room[k] = 0; edge.push(k) } }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i, x = at(i), z = at(j); dry[k] = out(x, z) > 18.5 || height(x, z) > -0.03 || (Math.abs(x - city.x) < 0.88 && Math.abs(z - city.z) < 0.47) ? 2 : high[k] > 0.03 ? 1 : 0; if (dry[k]) { room[k] = 0; edge.push(k) } }
   for (let d = 1; edge.length; d++) { const next: number[] = []; for (const k of edge) for (const q of [k - 1, k + 1, k - N, k + N]) if (q >= 0 && q < N * N && room[q] === 9) { room[q] = Math.min(8, d); next.push(q) } edge = d < 8 ? next : [] }
   const spot = (x: number, z: number) => room[cell(z) * N + cell(x)]
   /** Everything within reach of `to`, and from everywhere which square is next on the way there. */
@@ -66,7 +66,7 @@ export function winter(stage: Stagehand, sea: ReturnType<typeof waters>) {
       float a=ns(at.xz*.55)*.6+ns(at.xz*2.1)*.4,e=abs(ns(at.xz*.7+3.*ns(at.xz*.3))-.5),b=abs(ns(at.xz*.5+17.)-.5);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.75,.86),.75*smoothstep(.4,.8,a));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.97,1.),max(max(.75*(1.-smoothstep(.0,.007,e)),.6*(1.-smoothstep(.0,.006,b))),1.-smoothstep(.0,.1,f)));`) }
   const ice = new T.Mesh(new T.CircleGeometry(18.93, 96).rotateX(-Math.PI / 2).translate(0, 0.03, 0), m); ice.userData.keep = ice.userData.ghost = true; ice.receiveShadow = true; stage.root.add(ice)
   // The lawns of the sights are not part of the ground, so they get their own.
-  const lawns = (['birka', 'boats', 'crayfish', 'swimrun', 'sandhamn', 'jarlabanke', 'theatre'] as const).map((id) => { const l = ground().spot(id), d = new T.Mesh(new T.CylinderGeometry(l.r + 0.04, l.r + 0.05, 0.03, 40), new T.MeshStandardMaterial({ color: '#f2f7fd', roughness: 0.9 })); d.position.set(l.x, l.y + 0.012, l.z); d.userData.keep = d.userData.ghost = true; d.receiveShadow = true; stage.root.add(d); return d })
+  const lawns = (['birka', 'boats', 'crayfish', 'swimrun', 'sandhamn', 'jarlabanke', 'theatre', 'sigtuna', 'ytterby'] as const).map((id) => { const l = ground().spot(id), d = new T.Mesh(new T.CylinderGeometry(l.r + 0.04, l.r + 0.05, 0.03, 40), new T.MeshStandardMaterial({ color: '#f2f7fd', roughness: 0.9 })); d.position.set(l.x, l.y + 0.012, l.z); d.userData.keep = d.userData.ghost = true; d.receiveShadow = true; stage.root.add(d); return d })
   for (const o of [white, ice, ...lawns]) o.name = 'the land itself'
   return (a: number, b: number) => { lawns.forEach((l) => (l.visible = b > 0.7)); k.value = a; snow.value = b * 1.05; ice.visible = a > 0 }
 }

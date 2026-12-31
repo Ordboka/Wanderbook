@@ -3,6 +3,7 @@ import * as T from 'three'
 import type { Kit, P2 } from '@/engine/kit'
 import { carries } from '@/core/voyage'
 import { dice, lerp } from '@/engine/ease'
+import { eaves } from '../../eaves'
 import { birch } from '../models'
 import { BEDROOM, BIRDS, HALL, ICE, LAKE, LUOSSA, MANOR, NEW, OLD, POND, R, ROCKET, SQUARE, STATION, TARN, TOWER, level, offIce, own, route, ways } from './land'
 import { crystal, hotel, inkwell } from './models'
@@ -31,13 +32,13 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
   for (const [i, [x, z, c]] of ([[-8.2, -7.75, '#5f8f7a'], [-7.55, -7.35, '#e0a94a'], [-7.75, -6.6, '#b5483a']] as const).entries()) { inkwell(kit, root, c, x, stand(x, z, 0.5, 0.4, 0.4).y, z, 0.5 + i * 0.1); taken.push([x, z, 0.36]) }
 
   // ---------- rows of houses ----------
-  const homes: [number, number, number][] = [], free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && homes.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && offIce(x, z) > 0.35 + r && Math.hypot(x, z) < R - 0.9 && !(own(x, z)[1] < 3.4 && Math.abs(own(x, z)[0]) < 5.2) && Math.hypot(x - LUOSSA[0], z - LUOSSA[1]) > 3.7
+  const roofs = eaves(), homes: [number, number, number][] = [], free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && homes.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && offIce(x, z) > 0.35 + r && Math.hypot(x, z) < R - 0.9 && !(own(x, z)[1] < 3.4 && Math.abs(own(x, z)[0]) < 5.2) && Math.hypot(x - LUOSSA[0], z - LUOSSA[1]) > 3.7
   let n = 0
   const row = (name: string, thick: number, from: number, to: number, kind: 'wood' | 'flat' | 'new' | 'work' = 'wood', sides = [-1, 1]) => {
     const w = ways.way(name); for (const k of sides) for (let i = Math.round(from / 0.1); i < Math.min(w.dots.length, to / 0.1); i++) {
       const p = w.dots[i], q = n + 1, W = kind === 'wood' ? 0.4 : kind === 'work' ? 0.95 : kind === 'new' ? 0.62 : 0.78, D = kind === 'wood' ? 0.48 : kind === 'work' ? 0.6 : 0.4, o = w.half + D / 2 + (w.half > 0.2 ? 0.26 : 0.17), x = p.x - p.dz * k * o, z = p.z + p.dx * k * o, r = kind === 'wood' ? 0.35 : W / 2 + 0.06
       if (dice(i, k + 5) > thick || !free(x, z, r) || ways.near(x, z).d < D / 2 + 0.13 || ways.near(x, z, (v) => v.rail).d < 0.5) continue
-      const face = Math.atan2(p.x - x, p.z - z), t = stand(x, z, face, W, D); if (t.y - t.lo > 0.24) continue
+      const face = Math.atan2(p.x - x, p.z - z), t = stand(x, z, face, W, D); if (t.y - t.lo > 0.24 || !roofs(x, z, W, D, face, kind !== 'wood')) continue
       t.base(); homes.push([x, z, r]); n++
       if (kind === 'wood') { kit.house(root, PAINT[Math.floor(dice(q, 15) * 8)], x, z, { w: W, d: D, h: 0.27 + 0.09 * (q % 2), y: t.y, turn: face, roof: ROOF[q % 3], chimney: q % 2 > 0, trim: '#f8f4ea' }) }
       else { const h = kind === 'new' ? 0.72 + 0.4 * dice(q, 14) : kind === 'flat' ? 0.5 + 0.2 * dice(q, 14) : 0.42, c = kind === 'new' ? ['#c98a52', '#e3e5ec', '#5a5f70', '#b9694a', '#d9c6a0'][q % 5] : kind === 'flat' ? ['#e0b96a', '#c97a58', '#d8d3c8', '#a9c0b0', '#d99a72'][q % 5] : ['#c3cad8', '#8fa4bd', '#d6d9e2'][q % 3]; kit.block(root, c, W, h, D, x, z, { y: t.y, turn: face, roof: ROOF[q % 3], trim: '#eef2fb', lit: 0.7 }) }

@@ -19,7 +19,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     const s = spot('polkagris'), g = kit.live(root, s.x, s.y, s.z), C = 0.62
     kit.disk(g, '#c9c2b8', 1.12, 0.03, 0, -0.015, 0, 1.1, 34); kit.box(g, '#dcd6cc', 2.0, 0.02, 0.1, 0, 0.005, -0.33)
     // The main street, low and wooden, with the shop in the middle.
-    for (const [x, w, c, i] of [[-0.9, 0.3, '#e9c877', 0], [-0.55, 0.3, '#f6f1e4', 1], [0.55, 0.3, '#b9cdb8', 2], [0.9, 0.3, '#a8473a', 3]] as const) home(kit, g, 'bohus', x, -0.58 + 0.012 * (i % 2), { w: 0.25, d: w, h: 0.26, wall: c, i, chimney: i % 2 === 0 })
+    for (const [x, w, c, i] of [[-0.96, 0.3, '#e9c877', 0], [-0.565, 0.3, '#f6f1e4', 1], [0.565, 0.3, '#b9cdb8', 2], [0.96, 0.3, '#a8473a', 3]] as const) home(kit, g, 'bohus', x, -0.58 + 0.012 * (i % 2), { w: 0.21, d: w, h: 0.26, wall: c, i, chimney: i % 2 === 0 })
     const shop = home(kit, g, 'bohus', 0, -0.62, { w: 0.54, d: 0.4, h: 0.34, wall: '#f7e6c8' }); kit.sign(g, 'POLKAGRISAR', 0.1, 0, 0.35, -0.37, { bg: RED, ink: '#ffffff', font: '700 84px Georgia, serif' }); void shop
     for (let i = 0; i < 8; i++) kit.box(g, i % 2 ? RED : '#ffffff', 0.07, 0.015, 0.17, (i - 3.5) * 0.07, 0.25, -0.34).rotation.x = 0.45
     for (const x of [-0.39, 0.39]) { const q = kit.group(g, x, 0, -0.3); kit.disk(q, '#8d857a', 0.07, 0.04); q.rotation.y = x; polkagris(kit, q, 0.042, 0.6, 2.4) }
