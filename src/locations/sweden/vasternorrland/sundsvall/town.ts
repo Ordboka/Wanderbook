@@ -68,7 +68,7 @@ export function town({ kit, root, every }: Env, ground: Ground) {
   // A sawmill that is still there: Tunadal.
   { const g = put(kit.group(root), [7.4, -9.2], -0.5, 1, ground(7.4, -9.2) - 0.02); kit.box(g, '#c4a878', 1.25, 0.03, 0.9, 0, -0.01, 0); kit.box(g, '#4f7f9a', 0.6, 0.2, 0.26, -0.25, 0, -0.25); kit.box(g, '#d9dfe0', 0.63, 0.025, 0.29, -0.25, 0.2, -0.25); for (let i = 0; i < 6; i++) boards(kit, g, -0.42 + (i % 3) * 0.38, 0.018, 0.06 + Math.floor(i / 3) * 0.23, 4 + (i % 3)); logs(kit, g, 0.36, 0.018, -0.25, 5, 0.26) }
   // The quay: a crane, containers, and flags that show where the wind comes from.
-  for (let i = 0; i < 6; i++) kit.box(root, ['#d8573c', '#3f7fc0', '#e9b63e', '#5a9a6c'][i % 4], 0.24, 0.09, 0.1, 2.75 + (i % 3) * 0.28, G + 0.09 * Math.floor(i / 3), -3.35); for (const [x, z] of [[3.35, -0.1], [3.35, 0.5], [3.35, 1.1]]) flag(kit, root, x, G - 0.02, z, 0.62)
+  for (let i = 0; i < 6; i++) kit.box(root, ['#d8573c', '#3f7fc0', '#e9b63e', '#5a9a6c'][i % 4], 0.24, 0.09, 0.1, 2.75 + (i % 3) * 0.28, G + 0.09 * Math.floor(i / 3), -3.35); for (const [x, z] of [[3.35, -0.1], [3.35, 0.32], [3.35, 1.1]]) flag(kit, root, x, G - 0.02, z, 0.62)
 
   // ---------- trees: birches in the streets, spruce on the hills ----------
   const planted: P2[] = [], room = (x: number, z: number, r: number) => planted.every(([a, b]) => Math.hypot(a - x, b - z) > r)

@@ -20,14 +20,14 @@ It used to stand with its altar in the east, as churches do. Now it stands the o
       at: [6.95, 2, 1.5], size: [1.7, 0.9],
     },
     mine: {
-      name: 'The bang at a quarter past one',
+      name: 'The mine that goes bang at night',
       icon: '💥',
-      fact: 'Every night, between a quarter past one and a quarter to two, the mine blows loose the next piece of the mountain. By then everybody is out of the way. Up in the town, people can sometimes feel it in their beds.',
-      more: `The iron ore of Kiirunavaara is one enormous slab, and it does not stand up straight. It leans in under the town. At first it was dug from the top, in the open. Since the 1950s the miners have followed it down underground. The road to the bottom is so long that it takes about an hour to drive.
+      fact: 'This is the biggest underground iron mine in the world. The ore is one enormous slab, four kilometres long and at least two deep, and it is the reason there is a town here at all. Every night, after one o’clock, the next piece of it is blown loose.',
+      more: `The mountain is called Kiirunavaara, and the ore in it is magnetite, a black stone so full of iron that a magnet sticks to it. The slab is [80 metres thick or more](https://www.showcaves.com/english/se/mines/Kiruna.html), and it does not stand up straight. It leans in under the town. From the 1890s it was dug from the top, in the open. For more than half a century the miners have followed it down underground. The road to the bottom is so long that it takes about an hour to drive.
 
 When ore is taken out, the rock above it cracks and sinks, and the cracks come closer to the houses with every level. That is why the town is moving.
 
-After the bang the air is full of gas, and fans have to blow for hours before anybody may go back. That is another good reason to do it at night. Trains without drivers fetch the ore, and lifts bring it up. About 170 kilometres to the west, in Narvik, ships are waiting for it.`,
+The bang comes between a quarter past one and a quarter to two, when everybody is out of the way. In town, people can sometimes feel it in their beds. Afterwards the air is full of gas, and fans have to blow for hours before anybody may go back. Trains without drivers fetch the ore, and lifts bring it up. In the works beside the mountain it is cleaned and [rolled into small hard balls](https://www.mining-technology.com/projects/kiruna/) for making steel. Then it goes by train to the ships in Narvik, about 170 kilometres to the west, or in Luleå.`,
       source: 'https://lkab.com/en/what-we-do/our-environmental-efforts/blasting/',
       at: [-9.9, 8.2, 4.4], size: [8.4, 4],
     },
