@@ -19,10 +19,9 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
 
   // ---------- the houses people know ----------
   grand(kit, place([0.75, 7.45], -0.25, 1.24, 0.5)); lodge(kit, place([-1.2, 7.8], 0.75, 0.62, 0.36), 0.62, 0.46, 0.36, '#e2b45a', 3); lodge(kit, place([0.75, 5.75], 0.1, 0.8, 0.36), 0.8, 0.34, 0.36, BROWN, 2)
-  lodge(kit, place([-2.95, 8.3], 1.02, 0.95, 0.34), 0.95, 0.42, 0.34, '#a8674a', 3)
   { const g = kit.group(root, UPPER[0] + 0.62, 0, UPPER[1] - 0.3), s = stand(g.position.x, g.position.z, 0.15, 1.35, 0.42); s.base(); g.position.y = s.y; g.rotation.y = 0.15; lodge(kit, g, 1.3, 0.42, 0.42, BROWN, 3) }
   // The railway station of 1882, yellow, with its platform.
-  { const g = kit.group(root, STATION[0], level(STATION), STATION[1]); g.rotation.y = -1.0; kit.box(g, '#b9bccb', 1.5, 0.05, 0.16, 0, -0.02, 0.2); kit.house(g, '#d9b25c', 0, 0, { w: 0.24, d: 0.62, h: 0.24, turn: Math.PI / 2, roof: SNOW, trim: '#f8f4ea', chimney: false }); kit.sign(g, 'ÅRE', 0.08, 0, 0.25, 0.14, { bg: '#1d4f8f', ink: '#ffffff' }) }
+  { const g = kit.group(root, STATION[0], level(STATION), STATION[1]); g.rotation.y = -1.142; kit.box(g, '#b9bccb', 1.5, 0.05, 0.16, 0, -0.02, 0.2); kit.house(g, '#d9b25c', 0, 0, { w: 0.24, d: 0.62, h: 0.24, turn: Math.PI / 2, roof: SNOW, trim: '#f8f4ea', chimney: false }); kit.sign(g, 'ÅRE', 0.08, 0, 0.25, 0.14, { bg: '#1d4f8f', ink: '#ffffff' }) }
   { const g = kit.group(root, CABLE[0], level(CABLE), CABLE[1]); base(kit, g) } { const g = kit.group(root, CREST[0], level(CREST), CREST[1]); crest(kit, g) }
   { const [x, z] = at([-1.72, 7.52]); flag(kit, root, x, ground(x, z), z, 0.8) }
 
@@ -33,7 +32,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
   let n = 0
   const row = (name: string, thick: number, from: number, to: number, big = 0, sides = [-1, 1]) => {
     const w = ways.way(name); for (const k of sides) for (let i = Math.round(from / 0.1); i < Math.min(w.dots.length, to / 0.1); i++) {
-      const p = w.dots[i], q = n + 1, large = dice(q, 21) < big, W = large ? 0.66 : 0.34, D = large ? 0.32 : 0.42, o = w.half + D / 2 + 0.16, x = p.x - p.dz * k * o, z = p.z + p.dx * k * o, r = large ? 0.36 : 0.29
+      const p = w.dots[i], q = n + 1, large = dice(q, 21) < big, W = large ? 0.66 : 0.34, D = large ? 0.32 : 0.42, o = w.half + D / 2 + 0.16, x = p.x - p.dz * k * o, z = p.z + p.dx * k * o, r = large ? 0.44 : 0.29
       if (dice(i, k + 5) > thick || !free(x, z, r) || ways.near(x, z).d < D / 2 + 0.1) continue
       const turn = Math.atan2(p.x - x, p.z - z), t = stand(x, z, turn, W, D); if (t.y - t.lo > 0.34) continue
       t.base(); homes.push([x, z, r]); n++
