@@ -115,7 +115,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   it('knows whose land it is', async () => {
     const world = await (built ??= build()), found = world.neighbours.map((n) => n.path), country = path.split('/')[0], name = path.slice(country.length + 1), up = place.parent?.path, next = NEXT[country]?.[name]
     if (next) expect(found.filter((p) => p.includes('/')).sort()).toEqual(next.map((n) => `${country}/${n}`).filter((p) => places.has(p)).sort())
-    if (country === 'sweden' && name) expect(next, 'a county of Sweden').toBeDefined()
+    if (country === 'sweden' && name && !name.includes('/')) expect(next, 'a county of Sweden').toBeDefined()
     if (next) expect(found.filter((p) => !p.includes('/')), 'the country across the border').toEqual(OVER[country].includes(name) ? [country === 'norway' ? 'sweden' : 'norway'] : [])
     if (ABROAD[path]) expect(found.sort()).toEqual(ABROAD[path])
     if (AROUND[name]) expect(found.filter((p) => p !== up).sort()).toEqual(AROUND[name].map((n) => `${up}/${n}`))
