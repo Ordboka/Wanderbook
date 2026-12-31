@@ -11,11 +11,11 @@ const water: Water = { ...baked, lakes: baked.lakes.map((l, i) => (i === 8 ? { .
 const plan = {
   relief, border, water, perKm: 0.3, rise: 3.6, rim: 19, center: [59.68, 16.17],
   spots: {
-    silver: [59.905, 16.57, 1.35], oil: [59.945, 15.97, 1.0], ships: [59.67, 16.74, 1.2],
+    oil: [59.945, 15.97, 1.0], ships: [59.67, 16.74, 1.2],
     otter: [59.53, 16.62, 0.9], wedding: [59.615, 16.2, 1.3], chemist: [59.545, 15.9, 1.1],
     koping: [59.514, 15.99, 0.5], arboga: [59.394, 15.84, 0.5], castle: [59.525, 16.13, 0.45], works: [59.985, 16.1, 0.5],
-    // Where the page of Västerås stands.
-    vasteras: [59.63, 16.54, 0.75],
+    // Where the pages inside stand.
+    vasteras: [59.63, 16.54, 0.75], sala: [59.914, 16.59, 0.75],
   },
   routes: [
     { name: 'kolbacksan', kind: 'river', via: [6], wide: 0.17 },

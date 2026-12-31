@@ -13,9 +13,9 @@ export const NAME = 'VÄSTMANLAND', UP = V(0, 1, 0)
 /** The map opens at yaw 8. This is what to turn the camera by to look from `yaw`. */
 export const from = (yaw: number) => yaw - 8
 type Own = NonNullable<Parameters<typeof spell>[2]>
-const FINDS = ['silver', 'oil', 'ships', 'otter', 'wedding', 'preface']
-/** Trains, cars, sails, clouds and balloons are out of the way while a show is on. Sights and finds stay, except `also`. */
-export function hush(stage: Stagehand, ...also: string[]) { const stay = new Set<T.Object3D>([stage.root, ...FINDS.filter((k) => !also.includes(k)).map((k) => stage.target(k))]); for (const o of stage.root.parent?.children ?? []) if (o.userData.live && !stay.has(o)) away(stage.root, o) }
+const FINDS = ['oil', 'ships', 'otter', 'wedding', 'preface']
+/** Trains, cars, sails, clouds and balloons are out of the way while a show is on. Sights, finds and the towns with a page stay, except `also`. */
+export function hush(stage: Stagehand, ...also: string[]) { const stay = new Set<T.Object3D>([stage.root, ...FINDS.filter((k) => !also.includes(k)).map((k) => stage.target(k))]); for (const o of stage.root.parent?.children ?? []) if (o.userData.live && !o.userData.door && !stay.has(o)) away(stage.root, o) }
 /** What to stand on: the ground as it is drawn, or the water of a lake. */
 export const floor = (x: number, z: number) => { const l = ground().near(x, z, 0.1), y = ground().floor(x, z); return l && l.d < 0.03 ? Math.max(y, l.l.y) : Math.max(0.05, y) }
 /** A piece of the map as the audience sees it from `yaw`: in `g` x goes to the right and z towards them, and `y` is the real ground there. */

@@ -10,8 +10,8 @@ import { bale, balloon, birch, church, combine, ironworks, oak, palace } from '.
 import { secrets } from './secrets'
 import { sights } from './sights'
 
-/** What is seen from the south, with nothing tall in front of it. Sala's page takes over the place of `silver`. */
-const FRONT = ['silver', 'ships', 'wedding', 'chemist', 'vasteras'] as const
+/** What is seen from the south, with nothing tall in front of it. */
+const FRONT = ['ships', 'wedding', 'chemist', 'vasteras', 'sala'] as const
 
 export default defineScene(place, {
   // From the south, over the lake and the plain, up to the forest where the iron was.

@@ -3,7 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Västmanland',
   kind: 'area',
-  tagline: 'Old silver, old oil, old cars, and two very old ships that will not give way.',
+  tagline: 'Old oil, old cars, and two very old ships that will not give way.',
   coords: [59.74, 16.4],
   secrets: {
     otter: {
@@ -43,15 +43,6 @@ In 1774 he had also explained in a letter to Lavoisier, the Frenchman, how to ma
     },
   },
   sights: {
-    silver: {
-      name: 'Sala silver mine',
-      icon: '🐎',
-      fact: 'For centuries this was the biggest silver mine in Sweden. Small horses from the islands of Gotland and Öland worked in the mine. They were lowered down in a harness, lived in a stable under the ground, and came up at least twice a year.',
-      more: `Up here the women and children of the miners looked after the horses that turned the big winches. The silver was under them: 20 kilometres of tunnels and some 200 halls, down to 318 metres. In the late 1600s the shaft named after Queen Christina was the deepest in the world. King Charles XI came to look in 1687. He went down in a blue barrel with a bench in it, and had dinner more than 200 metres below the ground.
-
-The mine closed in 1908. A lift takes visitors down to 155 metres, where it is two degrees all year, summer and Christmas. Somebody once furnished a bedroom there, with a double bed and silver furnishings, where it is 18. Phones do not work that far down, so there is an intercom on the wall.`,
-      source: 'https://www.salasilvergruva.se/historia-och-fakta/',
-    },
     oil: {
       name: 'Oljeön, the Oil Island',
       icon: '🛢️',

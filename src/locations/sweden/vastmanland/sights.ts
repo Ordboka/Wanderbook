@@ -5,7 +5,7 @@ import type { World3D } from '@/engine/world'
 import { sheep } from '@/locations/norway/rogaland/parts'
 import { doll, face, limb, show } from '../shared'
 import { ground } from './ground'
-import { birch, horse } from './models'
+import { birch } from './models'
 
 export type Cue = [number, () => void]
 export type Stage = Pick<World3D, 'kit' | 'root' | 'sound' | 'sparks' | 'act' | 'secret'>
@@ -17,50 +17,6 @@ export const afloat = (k: 'oil' | 'otter') => { const s = ground().spot(k), l = 
 
 export function sights({ kit, root, sound, sparks, act }: Stage) {
   const { spot } = ground()
-
-  // ---------- Sala: the ground comes up with a mine in it, and out of the mine comes a horse ----------
-  {
-    const s = spot('silver'), g = kit.live(root, s.x, s.y, s.z), UP = 1.3, SX = 0.5, SZ = 0.34, red = '#9b3a2c', dark = '#3b3a42'
-    kit.disk(g, '#8dbb55', 1.3, 0.04, 0, -0.02, 0, 1.27, 36)
-    // The shaft house over Queen Christina's shaft, the engine house, and four hundred years of waste rock.
-    const mine = kit.group(g, 0.1, 0.02, -0.82); kit.box(mine, '#b9b2a4', 0.86, 0.1, 0.36); kit.box(mine, red, 0.82, 0.24, 0.32, 0, 0.1, 0); const r1 = kit.cut(mine, dark, [[-0.2, 0], [0.2, 0], [0, 0.15]], 0.9, 0, 0.34, 0); r1.rotation.y = Math.PI / 2; kit.box(mine, red, 0.26, 0.66, 0.26, 0.2, 0.1, 0); const r2 = kit.cut(mine, dark, [[-0.17, 0], [0.17, 0], [0, 0.16]], 0.3, 0.2, 0.76, 0); r2.rotation.y = 0
-    for (const x of [-0.3, -0.16, -0.02]) { kit.box(mine, '#f8f4ea', 0.075, 0.11, 0.01, x, 0.17, 0.161); kit.box(mine, kit.window, 0.055, 0.09, 0.012, x, 0.18, 0.165) } for (const y of [0.3, 0.52]) { kit.box(mine, '#f8f4ea', 0.09, 0.11, 0.01, 0.2, y, 0.131); kit.box(mine, kit.window, 0.07, 0.09, 0.012, 0.2, y + 0.01, 0.135) } for (const x of [-0.41, 0.41]) kit.box(mine, '#f8f4ea', 0.025, 0.24, 0.33, x, 0.1, 0); for (const x of [0.07, 0.33]) kit.box(mine, '#f8f4ea', 0.022, 0.56, 0.265, x, 0.2, 0)
-    for (let i = 0; i < 26; i++) { const a = i * 2.4, d = 0.05 * Math.sqrt(i); kit.ball(g, ['#c9c5bc', '#a8a49e', '#dedad0'][i % 3], 0.05 + 0.03 * dice(i, 2), -0.82 + Math.cos(a) * d, 0.1 - d * 0.32, -0.62 + Math.sin(a) * d, 0.045) }
-    for (const [x, z] of [[1.05, -0.45], [-1.1, -0.2], [0.95, -0.8]]) birch(kit, g, x, z, 0.36, 0.01)
-    // The block of ground: grass on top, and below it what nobody up here can see.
-    const block = kit.live(g, 0, 0, SZ), rock = ['#9a958e', '#aaa59c', '#8a8681', '#b5b0a6'], D = 0.46, slab = (x0: number, x1: number, y0: number, y1: number, i: number) => { const w = x1 - x0, h = y1 - y0, n = Math.max(1, Math.round(w / 0.2)), m = Math.max(1, Math.round(h / 0.16)); for (let a = 0; a < n; a++) for (let b = 0; b < m; b++) kit.box(block, rock[Math.floor(dice(a + i * 7, b + i) * 4)], w / n + 0.002, h / m + 0.002, D - 0.03 * dice(a, b + i), x0 + ((a + 0.5) * w) / n, y0 + (b * h) / m, 0) }
-    kit.box(block, '#8dbb55', 1.74, 0.03, D + 0.02, 0, -0.006, 0); kit.box(block, '#7a5a42', 1.7, 0.05, D, 0, -0.056, 0); kit.box(block, '#5b535c', 1.68, 1.25, 0.05, 0, -1.3, -D / 2 + 0.02)
-    slab(-0.85, 0.34, -0.32, -0.05, 1); slab(-0.85, -0.7, -1.22, -0.32, 2); slab(-0.7, 0.34, -0.78, -0.68, 3); slab(0.2, 0.34, -0.68, -0.32, 4); slab(0.68, 0.85, -1.22, -0.05, 5); slab(-0.85, 0.85, -1.32, -1.22, 6)
-    for (let i = 0; i < 26; i++) { const x = -0.8 + 1.1 * dice(i, 4), low = i % 2; kit.box(block, kit.lit(i % 3 ? '#e9f1f6' : '#c3d3de'), 0.02 + 0.03 * dice(i, 5), 0.01, 0.01, x, low ? -0.735 : -0.28 + 0.18 * dice(i, 6), D / 2 - 0.004).rotation.z = 0.6 * (dice(i, 7) - 0.5) }
-    for (const [x, y] of [[-0.5, -0.38], [0.05, -0.38], [-0.62, -0.86], [0.1, -0.86], [0.64, -0.42], [0.64, -0.95]]) { kit.ball(block, kit.lit('#ffcf70'), 0.022, x, y, 0.05); kit.halo(block, '#ffb04a', 0.55, x, y, 0.1, { strength: 0.5, always: true }) }
-    kit.box(block, '#e2c25a', 0.34, 0.05, 0.2, -0.5, -1.22, -0.05); kit.box(block, '#7a5236', 0.22, 0.09, 0.09, -0.12, -1.22, -0.13); kit.box(block, '#e2c25a', 0.2, 0.03, 0.07, -0.12, -1.14, -0.13); for (const y of [-1.12, -1.02]) kit.rod(block, '#7a5236', [-0.7, y, 0.18], [-0.38, y, 0.18], 0.011); for (const x of [-0.69, -0.38]) kit.rod(block, '#7a5236', [x, -1.22, 0.18], [x, -0.99, 0.18], 0.013)
-    // A frame and a wheel over the shaft, which is what you see of it on other days.
-    kit.box(block, '#1c1a20', 0.3, 0.012, 0.3, SX + 0.01, 0.022, 0); for (const x of [-0.19, 0.21]) { for (const z of [-0.15, 0.15]) kit.rod(block, '#8a6a4c', [SX + x, 0.02, z], [SX + x * 0.9, 0.64, 0], 0.016) } kit.rod(block, '#8a6a4c', [SX - 0.22, 0.64, 0], [SX + 0.24, 0.64, 0], 0.02)
-    const wheel = kit.live(block, SX, 0.56, 0); kit.ring(wheel, '#5a4a40', 0.07, 0.012).rotation.y = 0; for (let i = 0; i < 3; i++) kit.box(wheel, '#5a4a40', 0.13, 0.012, 0.012, 0, -0.006, 0).rotation.z = (i * Math.PI) / 3
-    const rope = kit.live(g), harness = kit.live(g); kit.rod(rope, '#d8c79c', [0, 0, 0], [0, -1, 0], 0.008); for (const x of [-0.07, 0.07]) { kit.rod(harness, '#6b4a30', [x, 0.12, 0.074], [0, 0.42, 0], 0.007); kit.rod(harness, '#6b4a30', [x, 0.12, -0.074], [0, 0.42, 0], 0.007); const b = kit.ring(harness, '#6b4a30', 0.082, 0.011, x, 0.2, 0); b.rotation.y = Math.PI / 2 }
-    const A = horse(kit, g, '#b5763f', '#ead9ac'), B = horse(kit, g, '#d3cbbd', '#5a5250'), lad = doll(kit, g, '#6d5a48', { hat: '#4a4038', trousers: '#4a4650' }), lass = doll(kit, g, '#c9503f', { skirt: '#4a6a9a', scarf: '#f4ecd9' }), pull = [-1, 1].map((k) => limb(kit, lass, '#c9503f', k)), lead = limb(kit, lad, '#6d5a48', 1); for (const d of [lad, lass]) d.scale.setScalar(0.6)
-    const miner = doll(kit, block, '#54606e', { hat: '#3f3a40' }), pick = limb(kit, miner, '#54606e', 1); miner.scale.setScalar(0.55); miner.position.set(-0.36, -0.68, 0.02); miner.rotation.y = -Math.PI / 2; kit.rod(pick, '#8a6a4c', [0.02, -0.18, -0.08], [0.02, -0.18, 0.2], 0.012); kit.rod(pick, '#c9d0d6', [0.02, -0.27, 0.19], [0.02, -0.09, 0.19], 0.014)
-    const goA = way([[-0.5, 0.36], [0, 0.66], [0.75, 0.6], [1.0, 0.15], [0.4, -0.14], [-0.5, -0.12], [-1.0, 0.15], [-0.8, 0.6], [0, 0.78], [0.85, 0.6], [0.95, 0.1], [0.2, -0.1], [-0.6, 0.0], [-0.85, 0.25], [-0.5, 0.36]]), goB = way([[0.12, 0.36], [-0.2, 0.52], [-0.9, 0.4], [-0.85, -0.05], [0.1, -0.2], [0.98, -0.02], [0.9, 0.6], [0.1, 0.8], [-0.85, 0.62], [-1.0, 0.1], [-0.4, -0.2], [0.5, -0.2], [1.0, -0.35], [0.98, -0.85], [0.5, -1.18], [0.1, -1.2]])
-    act('silver', g, {
-      seconds: 14,
-      cues: [[0.9, () => { sound.note(29, { voice: 'organ', dur: 1.6, vol: 0.16 }); sound.hiss({ from: 180, to: 420, dur: 1.5, vol: 0.13 }) }], ...[2.7, 3.2, 3.7].map((q): Cue => [q, () => sound.note(88, { voice: 'glass', dur: 0.3, vol: 0.05 })]), ...Array.from({ length: 9 }, (_, i): Cue => [4.4 + i * 0.3, () => sound.note(43 + i, { voice: 'wood', dur: 0.06, vol: 0.1 })]), [7.4, () => sound.glide(700, 1100, { dur: 0.35, vol: 0.05, type: 'triangle' })], [7.8, () => sound.hiss({ from: 420, to: 160, dur: 1, vol: 0.1 })], ...Array.from({ length: 26 }, (_, i): Cue => [8.7 + i * 0.16 + (i % 3 ? 0.02 : 0), () => sound.note(i % 3 ? 45 : 50, { voice: 'wood', dur: 0.04, vol: 0.09 })]), [9, () => sound.tune('67:.5 71:.5 74:.5 79:1 74:.5 79:1.5', { bpm: 210, voice: 'wood', vol: 0.09 })]],
-      play(t) {
-        // The block comes up. Down in the stable somebody is fetched, strapped in, and pulled up into the summer.
-        const y = UP * hold(t, 0.9, 2.3, 7.7, 8.7), floor = y + 0.022, wind = ramp(t, 4.3, 7)
-        block.position.y = y; const deep = floor - 1.24
-        if (t < 8.5) { A.position.set(-0.5, floor, 0.36); A.rotation.y = lerp(2.5, 0, hold(t, 5.6, 6.2, 13.6, 14)); A.trot(0, 0); A.nod(lerp(-1, 0.5, hold(t, 5.4, 6, 20, 21))) } else { const k = part(t, 8.6, 13.4), e = k * (1.25 - 0.25 * k); goA(A, e, 0.022); A.trot(hold(t, 8.6, 8.9, 12.8, 13.4), t); A.nod(lerp(-1, 0.3, 1 - ramp(t, 13.3, 13.9))); if (t > 13.2) A.rotation.y = lerp(A.rotation.y, 2.5, ramp(t, 13.2, 13.9)) }
-        B.visible = t > 0.8 && t < 13.3
-        if (t < 4.2) { const k = ramp(t, 2.8, 4); B.position.set(lerp(-0.42, SX, k), deep, 0.38); B.rotation.y = 0; B.trot(0.4 * hold(t, 2.8, 3, 3.8, 4), t); B.hang(0, 0); B.nod(lerp(-0.6, 0.2, ramp(t, 2.2, 2.7))); if (t < 2.8) B.trot(0, 0) }
-        else if (t < 8.5) { const o = ramp(t, 7.0, 7.35); B.position.set(lerp(SX, 0.12, o), lerp(deep, floor + 0.12, wind) - 0.12 * ramp(t, 7.05, 7.4), lerp(0.38, 0.36, o)); B.rotation.set(0, lerp(0, Math.PI, ramp(t, 6.6, 7.2)) + 0.12 * Math.sin(t * 2.4) * hold(t, 4.4, 4.8, 6.4, 6.8), 0.06 * Math.sin(t * 3) * hold(t, 4.4, 4.8, 6.6, 7)); B.trot(0, 0); B.hang(hold(t, 4.3, 4.6, 7, 7.3), t); B.nod(0.9 * ramp(t, 5.6, 6.8) + 0.5 * Math.sin(t * 16) * hold(t, 7.4, 7.6, 8, 8.2)) }
-        else { const k = part(t, 8.5, 13.3); goB(B, k * (0.85 + 0.15 * k), 0.022); B.rotation.z = 0; B.trot(ramp(t, 8.5, 8.8), t + 0.1); B.nod(0.3) }
-        rope.visible = harness.visible = t > 4.15 && t < 7.3; harness.position.copy(B.position); harness.rotation.copy(B.rotation); const top = y + 0.56; rope.position.set(SX + 0.0, top, SZ); { const hx = B.position.x, hy = B.position.y + 0.42; rope.scale.y = Math.max(0.01, Math.hypot(top - hy, hx - SX)); rope.rotation.z = Math.atan2(hx - SX, top - hy) } wheel.rotation.z = -wind * 16
-        lad.visible = t > 0.8 && t < 8.6; lad.position.set(lerp(-0.02, 0.18, ramp(t, 2.9, 3.9)), deep, 0.47); face(lad, lerp(-1, 1, ramp(t, 2.6, 2.9)), 0.35); lead.rotation.x = -1.3 * hold(t, 2.6, 2.9, 4.1, 4.4) - 2.6 * hold(t, 5, 5.3, 6.6, 7)
-        lass.position.set(0.79, floor, 0.4); lass.rotation.y = lerp(0, -1.4, hold(t, 3.8, 4.2, 12.8, 13.4)); pull.forEach((a, i) => { a.rotation.x = (-1.4 + 0.6 * Math.sin(t * 9 + i * Math.PI)) * hold(t, 4.2, 4.4, 6.9, 7.1) - 2.7 * hold(t, 9 + i * 0.1, 9.3, 11.8, 12.2) })
-        pick.rotation.x = -1.6 + (t < 8.6 ? 0.9 * Math.sin(t * 7) : 0)
-      },
-      focus: 0.11, look: [0, 1.12, 0.1], walk: [[0, 0, 31]], photo: 6.3,
-    })
-  }
 
   // ---------- the Oil Island: a man on fire has an idea ----------
   {
