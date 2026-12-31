@@ -187,8 +187,7 @@
   },
   "sweden/uppsala": {
     "linnaeus": {"zoom": 1.05, "dx": 0.08, "dy": -0.02},
-    "mounds": {"zoom": 1.1, "dx": 0.04, "dy": -0.04},
-    "rafts": {"yaw": 14, "pitch": 40, "zoom": 0.95, "dy": -0.05}
+    "mounds": {"zoom": 1.1, "dx": 0.04, "dy": -0.04}
   },
   "lithuania": {
     "balticway": {"auto": false, "at": 10.5, "zoom": 1.2, "dx": 0.17}
@@ -212,5 +211,8 @@
     "bathers": {"zoom": 1.12, "dy": 0.12},
     "visby": {"at": 7.9},
     "karin": {"zoom": 0.75, "dy": 0.08}
+  },
+  "sweden/kalmar/kalmar": {
+    "copy": {"auto": false, "at": 11, "zoom": 1.25, "dx": 0.05}
   }
 }

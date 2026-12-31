@@ -95,9 +95,9 @@ export function repaint({ kit, root }: Stagehand, { map, panes }: ReturnType<typ
   swap(map, skin(true)); for (const m of panes) swap(m, pane[m.material === kit.window ? 0 : 1])
   return u
 }
-/** Trains, cars, buses and boats are out of sight while they are where `where` says so. The mills go on. Their places are only known once the map runs, so this asks every time. */
+/** Trains, cars, buses and boats, and the harbour of Ystad, where the last letter has to be, are out of sight while they are where `where` says so. The mills go on. Their places are only known once the map runs, so this asks every time. */
 export function quiet({ root }: Pick<Stagehand, 'root'>, where: (x: number, z: number) => boolean) {
-  const land = ground(), spots = (['ales', 'ven', 'nimis', 'lund', 'quarter', 'finn', 'stork', 'spettekaka', 'apples', 'malmo'] as const).map((k) => land.spot(k)), at = V(), found: T.Object3D[] = [], look = (o: T.Object3D) => { if (o === root) return; if (o.userData.live) found.push(o); else o.children.forEach(look) }
+  const land = ground(), spots = (['ales', 'ven', 'nimis', 'lund', 'stork', 'spettekaka', 'apples', 'malmo'] as const).map((k) => land.spot(k)), at = V(), found: T.Object3D[] = [], look = (o: T.Object3D) => { if (o === root) return; if (o.userData.live) found.push(o); else o.children.forEach(look) }
   look(root.parent!); const all = found.filter((o) => o.position.y !== 0.74 && !spots.some((s) => Math.hypot(o.position.x - s.x, o.position.z - s.z) < 0.02))
   for (const o of all) away(root, o, () => { at.setFromMatrixPosition(o.matrixWorld); return where(at.x, at.z) })
 }

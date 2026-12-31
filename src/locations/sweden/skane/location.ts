@@ -17,29 +17,31 @@ export default defineLocation({
 Those that make it stay away for about three years. Then many find the way back to Skåne to build a nest of their own. A platform on a pole, or on a roof, helps them decide. All the storks that breed in Sweden breed in this county.`,
       source: 'https://en.nordensark.se/conservation/white-stork/',
     },
-    quarter: {
-      name: 'The academic quarter',
-      icon: '⏰',
-      difficulty: 'hidden',
-      clue: 'Beside the cathedral in Lund there is a white university. The bell has rung, and nobody is in a hurry.',
-      fact: 'At Lund University, ten o’clock means a quarter past ten. Students once had no watches. When the cathedral struck the hour, they knew they had fifteen minutes to pack their things and get to class. Everybody has a watch now, and it still works like that.',
-      more: `There is some logic to it. Classes end on the hour, so there is time to walk to the next one. For exams you have to be on time. For parties after six in the evening there is a double quarter, half an hour, which not everybody respects, so there is more time to talk before anything starts.
-
-By the fountain in front of the university lies a small plaque. It marks “the meridian of the academic quarter”, the line on the map where it really is a quarter of an hour later. A society of student actors put it there in 1996. It is about 500 kilometres off.`,
-      source: 'https://www.lusem.lu.se/article/academic-quarter-yes-no-sometimes',
-    },
-    finn: {
-      name: 'The giant under the cathedral',
-      icon: '🧌',
+    ystad: {
+      name: 'Somebody is awake in Ystad',
+      icon: '📯',
       difficulty: 'medium',
-      clue: 'South of Lund you can look in under a church. Somebody very large is holding on to a pillar down there.',
-      fact: 'In the crypt of Lund Cathedral a man of stone has his arms around a pillar. He is Finn, they say, the giant who built the church. When the monk Lars found out his name, he lost his pay, tried to shake the whole cathedral down, and turned to stone.',
-      more: `The price was high: Lars had to get him the sun and the moon to play with for his children, or else give him his own eyes. The only way out was to guess the giant’s name. Lars tried Gunnar, Philip and Magnus. Then he heard a mother singing to her child on a hill, and she sang that father Finn would soon be home.
+      clue: 'In a harbour town on the south coast everybody is asleep, except for one man up in the church tower.',
+      fact: 'Since 1748 a watchman has looked out over Ystad from the tower of St Mary’s church. He was there to spot fires and smugglers. All night long, four times an hour, he blew a horn in all four directions, so the town could hear that somebody was awake. He still does it.',
+      more: `The signals tell the time. One blast in each direction is a quarter past, two is half past, and four is the full hour. If something was wrong, he hung out a red lamp in the direction of the trouble. By day he used a flag.
 
-At another pillar in the crypt is his wife with the child. The story was first written down in 1654. Scholars think that the man may really be Samson from the Bible, who also had a bad day with some pillars.
+He was well advised to stay awake. In the Middle Ages, they say, a watchman who fell asleep up there lost his head.
 
-You may have met him before. The stave church at Heddal in Norway was built by a Finn as well, and Trondheim tells nearly the same story about its cathedral. He seems to have been busy, and never once got paid.`,
-      source: 'https://kulturportallund.se/en/the-legend-of-finn-the-giant/',
+These days the town employs him mostly because everybody likes it. He starts at a quarter past nine in the evening, or an hour earlier in summer, and stops at midnight. Other towns gave up their watchmen long ago.`,
+      source: 'https://www.svenskakyrkan.se/ystad/tornvaktaren-i-sta-maria-kyrka',
+    },
+    tura: {
+      name: 'A trip to nowhere',
+      icon: '🦐',
+      difficulty: 'easy',
+      clue: 'Off Helsingborg a ferry goes to Denmark, and back, and to Denmark. Some of the passengers never seem to get off.',
+      fact: 'The ferry from Helsingborg to Helsingør in Denmark takes 20 minutes. Many people go all the way there and do not get off. They have a meal while the boat goes back and forth. In Helsingborg there is a word for this, “tura”, and it has been used since the 1950s.',
+      more: `You can stay on board for as many crossings as you like. One round is a tura. Most people find that they need two, or three.
+
+People have crossed here for as long as anybody has written about it. Around 1070 a German churchman, Adam of Bremen, noted that the shortest way from Zealand to Skåne was the one to Helsingborg. A letter from 1414 says that the town must keep ferries going. In those days it was all Denmark, on both sides, so nobody went abroad for lunch.
+
+The Danes are only about five kilometres away. On a clear day you can see them waiting.`,
+      source: 'https://ch.lu.se/en/student-life/discover-helsingborg',
     },
     spettekaka: {
       name: 'A cake that needs a saw',
@@ -99,17 +101,6 @@ Nimis is Latin for “too much”. It is a maze of planks with towers up to 15 m
 
 There are no signs. You follow yellow Ns painted on the trees, and climb down.`,
       source: 'https://en.wikipedia.org/wiki/Ladonia_(micronation)',
-    },
-    lund: {
-      name: 'The clock in Lund Cathedral',
-      icon: '🕛',
-      fact: 'Inside the cathedral stands a clock from about 1425. Twice a day two heralds lift their trumpets, a door opens, and three kings walk past Mary and bow. On top, two knights hit each other with swords, once for every hour. At noon they are busy.',
-      more: `The clock shows the sun, the moon and the signs of the zodiac, as people understood them when the earth was still in the middle of everything. It is more than seven metres tall. The tune is an old one, “In dulci jubilo”, played by a small organ of its own.
-
-By 1837 it was in such a bad state that it was taken down and put away. An architect and a clockmaker spent some 15 years finding the pieces and making the missing ones, and in 1923 it started again. The calendar runs until 2123. After that somebody will have to paint a new one.
-
-The church is even older: the main altar was consecrated in 1145.`,
-      source: 'https://en.wikipedia.org/wiki/Horologium_mirabile_Lundense',
     },
   },
 })

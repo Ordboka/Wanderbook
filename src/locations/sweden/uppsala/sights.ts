@@ -4,7 +4,7 @@ import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
 import { doll, home, limb, show } from '../shared'
 import { ground } from './ground'
-import { cap, castle, cathedral, church, figure, gustavianum, hoopL, lime, manor, raft } from './models'
+import { church, hoopL, lime, manor } from './models'
 
 export type Cue = [number, () => void]
 export type Stage = Pick<World3D, 'kit' | 'root' | 'sound' | 'sparks' | 'act' | 'secret'>
@@ -12,53 +12,6 @@ export const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
 
 export function sights({ kit, root, sound, sparks, act }: Stage) {
   const { spot } = ground()
-
-  // ---------- The last of April: rafts on the Fyris, from the first dinghy to the sauna ----------
-  {
-    const s = spot('rafts'), g = kit.live(root, s.x, s.y, s.z), HALF = 0.27
-    kit.disk(g, '#8fae5a', 1.38, 0.04, 0, -0.02, 0, 1.36, 40); kit.disk(g, '#cdbfa6', 0.62, 0.012, -0.66, 0.018, -0.36, 0.62, 28)
-    // The river comes in from the real one in the north and leaves in the south. Halfway it drops over the mill weir.
-    const curve = new T.CatmullRomCurve3([V(0.19, 0, -1.36), V(0.12, 0, -0.85), V(0.1, 0, -0.3), V(0.26, 0, 0.2), V(0.44, 0, 0.7), V(0.56, 0, 1.26)]), long = curve.getLength(), DROP = 0.47, high = (u: number) => 0.035 + 0.15 * (1 - ramp(u, DROP - 0.035, DROP + 0.035)) * ramp(u, 0, 0.12)
-    const at = (u: number, off = 0) => { const p = curve.getPointAt(Math.min(1, Math.max(0, u))), d = curve.getTangentAt(Math.min(1, Math.max(0, u))); return { x: p.x - d.z * off, z: p.z + d.x * off, h: high(u), dx: d.x, dz: d.z } }
-    { // Banks and water, as one strip each.
-      const N = 90, strip = (o0: number, y0: number, o1: number, y1: number, paint: string | T.Material) => { const pos: number[] = []; for (let i = 0; i < N; i++) { const q = (u: number, o: number, y: number) => { const p = at(u, o); return [p.x, y < -1 ? 0.015 : p.h + y, p.z] }, a = q(i / N, o0, y0), b = q(i / N, o1, y1), c = q((i + 1) / N, o0, y0), d = q((i + 1) / N, o1, y1); pos.push(...a, ...c, ...b, ...b, ...c, ...d) } const m = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); m.computeVertexNormals(); return kit.mesh(g, m, paint) }
-      strip(HALF, 0, -HALF, 0, kit.water('#2f7598', '#9fd2dc')); for (const o of [-1, 1]) { const e = (a: number, y: number, b: number, z: number, c: string) => (o < 0 ? strip(b * o, z, a * o, y, c) : strip(a * o, y, b * o, z, c)); e(HALF + 0.13, 0.035, HALF, 0.035, '#b9ab92'); e(HALF + 0.3, -9, HALF + 0.13, 0.035, '#86a953'); e(HALF, 0.035, HALF, -0.02, '#93877a') }
-      for (let i = 0; i < 40; i++) { const p = at(DROP + 0.075 * (dice(i, 1) - 0.32), (dice(i, 2) - 0.5) * 0.5); kit.ball(g, '#ffffff', 0.022 + 0.018 * dice(i, 3), p.x, p.h + 0.004, p.z, 0.016) }
-    }
-    const bridge = (u: number, wide: number) => { const p = at(u), b = kit.group(g, p.x, p.h + 0.36, p.z); b.rotation.y = Math.atan2(-p.dz, p.dx); kit.box(b, '#a9a297', wide, 0.05, 0.98, 0, 0, 0); for (const x of [-1, 1]) { kit.box(b, '#5b5f66', 0.015, 0.05, 0.94, (x * wide) / 2, 0.05, 0); for (const z of [-1, 1]) kit.box(b, '#a9a297', wide, 0.42, 0.1, 0, -0.38, z * 0.4) } return b }
-    bridge(0.05, 0.36); bridge(0.945, 0.38)
-    // The town on its own sides of the river: church, university and castle in the west, where the ground rises.
-    const dome = kit.group(g, -0.72, 0.03, -0.5); dome.scale.setScalar(1.05); cathedral(kit, dome)
-    const old = kit.group(g, -1.12, 0.02, 0.06); old.rotation.y = Math.PI / 2; old.scale.setScalar(0.8); gustavianum(kit, old)
-    const hill = kit.group(g, -0.66, 0.0, 0.66); kit.disk(hill, '#7fa24c', 0.56, 0.16, 0, 0, 0, 0.45, 26); hill.scale.z = 0.8; const pink = kit.group(g, -0.66, 0.155, 0.66); pink.rotation.y = 0.12; pink.scale.setScalar(0.82); castle(kit, pink)
-    for (const [x, z, w, c, t] of [[0.74, -0.98, 0.3, '#e3bd84', 0], [1.08, -0.62, 0.28, '#d99a7a', 0.2], [-0.3, -1.14, 0.26, '#e0b07c', 0]] as const) home(kit, g, 'town', x, z, { w: 0.22, d: w, h: 0.24, y: 0.02, turn: t, wall: c, floors: 2, i: Math.round(w * 100) })
-    for (const [x, z] of [[-0.22, 1.04], [1.12, -0.1], [1.02, 0.2], [0.94, -0.36]]) lime(kit, g, x, z, 0.01, 0.34)
-    // Everybody is there. The caps are loose, because they are going up in the air.
-    const crowd = [[0.2, 1], [0.3, 1], [0.4, -1], [0.53, 1], [0.62, -1], [0.66, 1], [0.76, -1], [0.36, 1]].map(([u, side], k) => { const o = kit.live(g), hats = kit.live(g); for (let i = 0; i < 5; i++) { const p = at(u + (i - 2) * 0.026, side * (HALF + 0.055 + 0.075 * ((i + k) % 2))), turn = Math.atan2(p.dz * side, -p.dx * side) + (dice(i, k) - 0.5) * 0.5; figure(kit, o, p.x, p.h + 0.035, p.z, i * 3 + k, { size: 0.36, turn, arms: (i + k) % 3 === 0 }); const h = cap(kit, hats, 0.036, 0); h.position.set(p.x, p.h + 0.035 + 0.175, p.z); h.rotation.y = turn } return { o, hats, u } })
-    const fleet = (['dinghy', 'volcano', 'car', 'sauna'] as const).map((kind, i) => { const r = raft(kit, g, kind); r.scale.setScalar(i ? 1.05 : 1); return { r, kind, from: [0.9, 3.5, 5.6, 7.7][i], takes: [6.2, 6, 5.8, 5.8][i] } })
-    // The jetty where the prize is waiting.
-    const J = 0.8, q = at(J, -(HALF + 0.02)), jetty = kit.group(g, q.x, q.h, q.z); jetty.rotation.y = Math.atan2(-q.dz, q.dx); kit.box(jetty, '#b98f5c', 0.34, 0.03, 0.14, 0, 0, 0)
-    const host = kit.live(g), cook = doll(kit, host, '#d98aa0', { hair: '#6d4630', skirt: '#38424f' }), hands = [-1, 1].map((k) => limb(kit, cook, '#d98aa0', k)); cook.scale.setScalar(0.5); hands.forEach((h) => { h.rotation.x = -1.9 }); { const p = at(J, -(HALF + 0.13)); host.position.set(p.x, p.h + 0.035, p.z); host.rotation.y = Math.atan2(at(J).x - p.x, at(J).z - p.z) }
-    const prize = kit.live(g); for (const [y, c, w] of [[0, '#d9a35c', 0.2], [0.028, '#7fb648', 0.21], [0.04, '#f2c230', 0.19], [0.052, '#e58a8a', 0.2], [0.066, '#d9a35c', 0.2]] as const) kit.box(prize, c, w, y === 0 || y > 0.06 ? 0.028 : 0.014, 0.13, -0.09, y, 0); kit.disk(prize, '#f8f4ea', 0.042, 0.09, 0.09, 0, 0, 0.05, 14); kit.disk(prize, '#5b3a26', 0.043, 0.008, 0.09, 0.085, 0, 0.043, 12); kit.ring(prize, '#f8f4ea', 0.026, 0.008, 0.145, 0.045, 0)
-    const steam = kit.live(prize, 0.09, 0.12, 0); for (const [x, y, r] of [[0, 0, 0.016], [0.012, 0.035, 0.02], [-0.008, 0.07, 0.024]]) kit.ball(steam, '#ffffff', r, x, y, 0)
-    const MOOR = 0.79, ride = (i: number, t: number) => { const { from, takes } = fleet[i]; if (i) return part(t, from, from + takes); return t < 11 ? lerp(0, MOOR, 1 - (1 - part(t, from, from + 5.2)) ** 1.5) : lerp(MOOR, 1, ramp(t, 12.6, 14.4)) }
-    const falls = fleet.map((_, i) => { for (let t = 0; t < 15; t += 0.02) if (ride(i, t) >= DROP) return t; return 0 }), w = at(DROP + 0.05)
-    act('rafts', g, {
-      seconds: 15,
-      cues: [[0.8, () => { sound.note(40, { voice: 'wood', dur: 0.25, vol: 0.3 }); sound.hiss({ from: 2400, to: 300, dur: 0.25, vol: 0.2 }) }], ...falls.map((t, i): Cue => [t, () => { sound.hiss({ from: 1800, to: 260, dur: 0.8, vol: 0.2 }); sound.tune(['72:.5 76:1', '43:.5 41:1', '65:.25 65:.25 65:1', '79:.5 77:.5 74:1'][i], { bpm: 220, voice: i === 2 ? 'brass' : 'wood', vol: 0.12 }); sparks.burst(V(s.x + w.x, s.y + 0.12, s.z + w.z), { n: 30, colors: i === 1 ? ['#ffffff', '#ff8a2a', '#ffd65a', '#ffffff'] : ['#ffffff', '#bfe4f2', '#8fc9dc'], up: i === 1 ? 2 : 1.1, speed: 0.9 }) }]), [6.9, () => sound.tune('67:.5 72:.5 76:1', { bpm: 230, voice: 'glass', vol: 0.12 })], [11.9, () => { sound.tune('67:.5 67:.5 72:1 71:.5 72:.5 74:1 76:2', { bpm: 210, voice: 'brass', vol: 0.12 }); sound.hiss({ from: 1500, to: 1200, dur: 1.5, vol: 0.09 }) }]],
-      play(t) {
-        // One small dinghy and a bet. Then a volcano, a car and a sauna, and every cap in town goes up.
-        fleet.forEach(({ r, kind }, i) => {
-          const u = ride(i, t), moor = i ? 0 : ramp(u, 0.6, MOOR) * (1 - ramp(u, MOOR, 0.9)), p = at(u, i ? 0.03 * Math.sin(u * 14 + i) + (i > 0 ? 0.06 : 0) * ramp(u, 0.62, 0.72) : -0.135 * moor), a = at(Math.min(1, u + 0.035)).h - at(Math.max(0, u - 0.035)).h, wet = part(t, falls[i], falls[i] + 0.9), dive = (kind === 'car' ? hold(t, falls[i] + 0.1, falls[i] + 0.5, falls[i] + 2.6, falls[i] + 3.2) : 0)
-          r.visible = u > 0.02 && u < 0.965; r.position.set(p.x, p.h + 0.006 + 0.008 * Math.sin(t * 5 + i) - 0.03 * Math.sin(wet * Math.PI) - 0.02 * dive, p.z); r.rotation.set(0.1 * Math.sin(t * 4 + i * 2) + 0.16 * Math.sin(wet * 9) * (1 - wet), Math.atan2(-p.dz, p.dx) + (i ? 0.14 * Math.sin(t * 1.7 + i) : 0), Math.atan2(a, 0.07 * long) * 0.9 - 0.3 * dive + 0.05 * Math.sin(t * 6), 'YXZ')
-          r.crew.forEach((c, k) => { c.rotation.set(0, 0, 0.16 * Math.sin(t * 7 + k * 1.4)); c.rotation.z -= dive * 0.4 }); if (r.puff) { const k = (t * 0.9 + i) % 1; r.puff.scale.setScalar(0.7 + 0.5 * k + (kind === 'volcano' ? 0.9 * hop(t, falls[i] - 0.2, falls[i] + 1.4) : 0)) }
-        })
-        crowd.forEach(({ o, hats, u }, k) => { let near = 0; fleet.forEach((_, i) => { near = Math.max(near, 1 - Math.min(1, Math.abs(ride(i, t) - u) / 0.16)) }); const up = hold(t, 11.8, 12, 13.2, 13.6), y = (t > 0.8 ? 0.035 * near + 0.03 * up : 0) * Math.abs(Math.sin(t * 8 + k * 1.1)), toss = t > 11.7 ? hop(t, 11.9 + 0.05 * k, 13.1 + 0.05 * k) : 0; o.position.y = y; hats.position.y = y + 0.34 * toss })
-        const got = hold(t, 6.7, 7.1, 11.2, 12.4), m = at(MOOR, -0.135), h = V(host.position.x, host.position.y + 0.17, host.position.z); prize.position.set(lerp(h.x, m.x, got), h.y + 0.24 * got + 0.012 * Math.sin(t * 4) * got, lerp(h.z, m.z, got)); prize.rotation.y = host.rotation.y; prize.scale.setScalar(0.55 + 0.75 * got - 0.45 * hold(t, 8, 8.6, 12.4, 12.8)); steam.scale.setScalar(0.8 + 0.25 * Math.sin(t * 5)); host.position.y = at(J).h + 0.035 + 0.03 * Math.abs(Math.sin(t * 9)) * hold(t, 5.6, 5.9, 7.4, 7.7)
-      },
-      focus: 0.084, look: [0.15, 0.32, 0], walk: [[0, 26, 41], [6, 26, 41], [8.5, 34, 37], [15, 34, 37]], photo: 7.6,
-    })
-  }
 
   // ---------- The royal mounds, and the four books that made them the capital of Atlantis ----------
   {
@@ -106,7 +59,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     kit.disk(g, '#93b559', 1.28, 0.04, 0, -0.02, 0, 1.26, 40); const house = kit.group(g, -0.28, 0.02, -0.82); house.scale.setScalar(1.05); manor(kit, house)
     kit.area(g, kit.water('#2f6f8c', '#9ccbd6'), [[-0.85, -0.3], [-0.3, -0.42], [0.35, -0.32], [0.42, -0.05], [0, 0.08], [-0.6, 0.04]], { y: 0.012, h: 0.014 }); kit.path(g, '#d8c8a2', [[-0.28, -0.62], [0.1, -0.5], [0.6, -0.42]], 0.06, { y: 0.026 })
     // One long straight street with the workers' houses on the far side, all alike and all yellow.
-    kit.box(g, '#d8c8a2', 0.13, 0.012, 2.1, 0.68, 0.018, -0.02); for (let i = 0; i < 5; i++) home(kit, g, 'town', 0.93, -0.74 + i * 0.36, { w: 0.2, d: 0.24, h: 0.15, y: 0.02, turn: -Math.PI / 2, wall: '#eccd84', i: i % 2 ? 1 : 0, chimney: true }); for (let i = 0; i < 9; i++) if (i !== 4) lime(kit, g, 0.57, -0.92 + i * 0.22, 0.02, 0.27)
+    kit.box(g, '#d8c8a2', 0.13, 0.012, 2.1, 0.68, 0.018, -0.02); for (let i = 0; i < 5; i++) home(kit, g, 'town', 0.91, -0.64 + i * 0.36, { w: 0.2, d: 0.24, h: 0.15, y: 0.02, turn: -Math.PI / 2, wall: '#eccd84', i: i % 2 ? 1 : 0, chimney: true }); for (let i = 0; i < 9; i++) if (i !== 4) lime(kit, g, 0.57, -0.92 + i * 0.22, 0.02, 0.27)
     { const b = kit.group(g, -0.85, 0.02, -0.62); kit.box(b, '#eccd84', 0.17, 0.3, 0.17); kit.box(b, '#4d5257', 0.2, 0.02, 0.2, 0, 0.3, 0); kit.box(b, '#eccd84', 0.1, 0.1, 0.1, 0, 0.32, 0); kit.cone(b, '#4d5257', 0.09, 0.14, 0, 0.42, 0, 4).rotation.y = Math.PI / 4; const c = kit.disk(b, '#ffffff', 0.05, 0.012, 0, 0.22, 0.082, 0.05, 16); c.rotation.x = Math.PI / 2; for (const a of [0.4, 2.4]) kit.rod(b, '#22242c', [0, 0.22, 0.1], [Math.sin(a) * 0.035, 0.22 + Math.cos(a) * 0.035, 0.1], 0.004) }
     // The forge. Its roof comes off like the lid of a box.
     const f = kit.group(g, FX, 0.02, FZ), iron = '#3f434c', wood = '#7a5638', W = 1.0, D = 0.6; kit.box(f, '#6b5d50', W, 0.02, D); kit.box(f, '#c9bda6', W, 0.26, 0.04, 0, 0, -D / 2); kit.box(f, '#c9bda6', 0.04, 0.26, D, W / 2, 0, 0); for (const x of [-0.48, 0.48]) kit.box(f, wood, 0.03, 0.26, 0.03, x, 0, D / 2 - 0.02)

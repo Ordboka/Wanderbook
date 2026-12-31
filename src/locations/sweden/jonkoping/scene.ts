@@ -38,6 +38,7 @@ export default defineScene(place, {
     /** Rime on the side of the roof that the sun has not found yet. */
     const rime = (g: T.Object3D, w: number, d: number, h: number, pitch: number) => { if (dice(g.position.x, g.position.z) > 0.5) return; const a = w / 2, up = w * pitch, r = kit.box(g, '#ccd5da', Math.hypot(up, a) + 0.08, 0.05, d + 0.12, -a / 2 - 0.03, h + up / 2 - 0.002, 0); r.rotation.z = Math.atan2(up, a) }
     for (const h of homes) {
+      if (Math.hypot(h.x - 7.9, h.z + 3.4) < 0.3) continue // its corner stood in the way of the train
       const y = h.y - 0.02, city = Math.hypot(h.x - jx, h.z - jz) < 1.5, tight = land.clear(h.x, h.z) < 0.4
       if (city || (towns.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r) && h.i % 3)) rime(home(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, w: 0.26, d: tight ? 0.22 : 0.34, h: 0.25, floors: 2, wall: ['#e3bd84', '#c9705a', '#f0e4c8', '#b5614a', '#dcc79a', '#8fa59a'][h.i % 6] }), 0.26, tight ? 0.22 : 0.34, 0.25, 0.35)
       else rime(home(kit, root, h.i % 9 === 4 ? 'ochre' : h.i % 5 === 3 ? 'shed' : 'falu', h.x, h.z, { y, turn: h.turn, i: h.i, chimney: h.i % 3 === 0, d: tight ? 0.24 : 0.34 }), 0.24, tight ? 0.24 : 0.34, 0.19, 0.42)
