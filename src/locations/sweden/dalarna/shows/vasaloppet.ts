@@ -3,7 +3,7 @@ import { dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { ink } from '@/engine/landscape'
 import { spell, type Stroke } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, beat, chord, crowd, follow, mould, pace, pen } from '@/engine/stagecraft'
+import { V, away, beat, chord, crowd, follow, mould, pace, pen } from '@/engine/stagecraft'
 import { doll, limb } from '../../shared'
 import { ground } from '../ground'
 import { ROUND_D, hush, reach, winter } from '../stage'
@@ -21,12 +21,12 @@ export default defineFinale({
 
     // ---------- from the real Sälen to the real gate in Mora ----------
     const gate = stage.target('vasaloppet'), sal = land.spot('salen'), START = V(sal.x + 0.05, 0, sal.z + 0.3), DIR = V(Math.cos(gate.rotation.y), 0, -Math.sin(gate.rotation.y)), SIDE = V(-DIR.z, 0, DIR.x), by = (along: number, side: number, out = V()) => { out.copy(gate.position).addScaledVector(DIR, along).addScaledVector(SIDE, side); return out.setY(floor(out.x, out.z)) }
-    const name = spell('DALARNA', stage, ROUND_D), X0 = -7.35, X1 = -0.5, S = (X1 - X0) / name.wide, DEEP = S * 1.38, MX = (X0 + X1) / 2, MZ = 0.42, put = (x: number, y: number, out = V()) => { out.set(MX + x * S, 0, MZ - y * DEEP); return out.setY(floor(out.x, out.z)) }
+    const name = spell('DALARNA', stage, ROUND_D), X0 = -8.05, X1 = -1.4, S = (X1 - X0) / name.wide, DEEP = S * 1.38, MX = (X0 + X1) / 2, MZ = 0.42, put = (x: number, y: number, out = V()) => { out.set(MX + x * S, 0, MZ - y * DEEP); return out.setY(floor(out.x, out.z)) }
     // The last A gets its bar first, so that its foot can run on to the gate.
     const all = name.strokes, [legs, bar] = all.splice(-2, 2), foot = legs.at(1), fin = by(-0.1, 0), end = new T.Vector2((fin.x - MX) / S, (MZ - fin.z) / DEEP), run = new T.CubicBezierCurve(foot, new T.Vector2(foot.x + 0.12, foot.y - 0.12), new T.Vector2(end.x - 0.45, end.y - 0.02), end)
     all.push(bar, legs, { letter: 7, long: run.getLength(), at: (k) => run.getPointAt(k), way: (k) => run.getTangentAt(k) } satisfies Stroke)
     const line = pen(all, 0.02), page = ink(all, line.starts, 2 * end.x + 0.4, 1.3), LONG = line.long, WIN = LONG + 0.42, N = 24
-    hush(stage)
+    hush(stage); for (const d of stage.doors) if (d.path.endsWith('/mora')) away(root, d.group)
 
     // ---------- winter, and what skis do to it ----------
     const near = reach(all.flatMap((s) => Array.from({ length: 60 }, (_, k) => { const p = put(s.at(k / 59).x, s.at(k / 59).y); return [p.x, p.z] as [number, number] }))), down = V(put(all[0].at(0).x, all[0].at(0).y).x, 0, put(all[0].at(0).x, all[0].at(0).y).z)
@@ -67,7 +67,7 @@ export default defineFinale({
     const lead = (t: number) => -LEAD + pace(t, GO, WON, 0.06) * (WIN + LEAD) + 1.6 * Math.max(0, t - WON), slow = (t: number) => lerp(LONG - 3.1, WIN - 0.2, pace(t, DARK - 0.4, IN, 0.08))
     const neck = (at: T.Vector3, turn: number, out: T.Vector3) => out.copy(at).add(V(Math.sin(turn) * 0.03, 0.34 * K, Math.cos(turn) * 0.03)), ready = (out: T.Vector3) => out.copy(GIRL).add(V(SIDE.x * 0.12, 0.44, SIDE.z * 0.12))
     const cheer = (t: number) => Math.min(1, hold(t, WON - 0.9, WON - 0.3, WON + 0.8, WON + 1.2) + hold(t, IN - 0.8, IN - 0.1, END - 0.2, END)), cow = (at: number, k: number): Cue[] => beat(at, 0.17, k, (i) => sound.note(i % 2 ? 80 : 77, { voice: 'bell', dur: 0.14, vol: 0.05 }))
-    const mid: [number, number, number] = [-3.3, 0.6, 0.5], mora = by(0.05, 0), MORA: [number, number, number] = [mora.x - 0.25, mora.y + 0.3, mora.z]
+    const mid: [number, number, number] = [-3.9, 0.6, 0.5], mora = by(0.05, 0), MORA: [number, number, number] = [mora.x - 0.25, mora.y + 0.3, mora.z]
     return {
       seconds: END,
       cues: [

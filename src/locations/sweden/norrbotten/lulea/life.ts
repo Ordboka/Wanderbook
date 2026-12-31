@@ -6,6 +6,7 @@ import { bus } from '@/locations/norway/vehicles'
 import { plane, smoke } from '@/locations/norway/finnmark/shared'
 import { drive, type Lane, type Road } from '@/locations/norway/finnmark/alta/ways'
 import { doll, flag, limb, maypole } from '../../shared'
+import { manners } from '../../manners'
 import { train } from '../../vehicles'
 import { G, TURNS, spots, type Land } from './land'
 
@@ -24,9 +25,8 @@ export function life({ kit, root, every, night }: World3D, land: Land, roads: Ro
   const put = (g: T.Object3D, l: number, v: number, k: number) => riders.push({ g, l: lanes[l], v, s: k * lanes[l].at(-1)!.s })
   ;[[0, 0.1], [0, 0.62], [1, 0.3], [1, 0.82], [2, 0.15], [2, 0.5], [2, 0.85], [3, 0.05], [3, 0.4], [3, 0.72], [4, 0.2], [4, 0.7], [5, 0.35], [5, 0.85]].forEach(([l, k], i) => { const c = kit.car(root, paints[i % 7]); c.name = 'vehicle car'; c.scale.setScalar(0.42); put(c, l, 0.62, k) })
   // Luleå's own buses are red.
-  for (const [l, k] of [[6, 0.03], [6, 0.36], [6, 0.7]]) { const b = kit.live(root); bus(kit, b, { body: '#c8302a', roof: '#d8dadb', skirt: '#8f2420' }, { len: 0.42, h: 0.15, w: 0.115, y: 0.03 }); b.name = 'vehicle bus'; put(b, l, 0.62, k) }
+  for (const [l, k] of [[6, 0.03], [6, 0.36], [6, 0.7]]) { const b = kit.live(root); bus(kit, b, { body: '#c8302a', roof: '#d8dadb', skirt: '#8f2420' }, { len: 0.42, h: 0.15, w: 0.105, y: 0.03 }); b.name = 'vehicle bus'; put(b, l, 0.62, k) }
   const ends = (s: number, long: number) => ramp(Math.min(s, long - s), 0, 0.35)
-  every((t) => riders.forEach(({ g, l, v, s }) => { const long = l.at(-1)!.s, q = (s + t * v) % long; drive(g, l, q); g.scale.setScalar(Math.max(0.001, (g.name.endsWith('car') ? 0.42 : 1) * ends(q, long))) }))
 
   // ---------- the railway: to the station from the north, and ore to the ships ----------
   const rail = roads.rail, line: Lane = []; { let s = 0; rail.pts.forEach((p, i) => { const q = rail.pts[i - 1]; if (q) s += Math.hypot(p.x - q.x, p.z - q.z); line.push({ x: p.x, y: p.y + 0.012, z: p.z, s }) }) }
@@ -35,10 +35,15 @@ export function life({ kit, root, every, night }: World3D, land: Land, roads: Ro
   const blue = train(kit, root, 'norrtag', 3), ore = Array.from({ length: 9 }, (_, i) => { const g = kit.live(root); g.name = 'vehicle ore'; if (!i) { kit.box(g, '#3c4350', 0.44, 0.15, 0.13, 0, 0.045, 0); kit.box(g, '#f0c92e', 0.445, 0.03, 0.135, 0, 0.06, 0); for (const s of [-1, 1]) kit.box(g, '#cfe0ea', 0.02, 0.05, 0.1, s * 0.215, 0.125, 0) } else { kit.box(g, '#2f3138', 0.36, 0.09, 0.12, 0, 0.05, 0); kit.box(g, '#5d4a48', 0.32, 0.025, 0.09, 0, 0.13, 0) } return g })
   const roll = (cars: T.Object3D[], head: number, gap: number, flip = false) => cars.forEach((g, i) => { const s = head - i * gap; g.visible = s > 0.12 && s < long - 0.02; if (g.visible) { drive(g, line, s); g.scale.setScalar(Math.max(0.001, ramp(s, 0.1, 0.4))); if (flip) g.rotateY(Math.PI) } })
   // One line for both, so they take turns: 60 seconds each, in and out again.
-  every((t) => {
+  const trains = (t: number) => {
     const k = t % 120, go = (a: number, b: number, c: number, d: number, to: number) => { const q = k < c ? smooth(part(k, a, b)) : 1 - smooth(part(k, c, d)); return lerp(-0.2, to, q) }
     roll(blue, go(0, 24, 32, 56, station + 0.9), 0.46); roll(ore, go(58, 88, 92, 119, long - 0.35), 0.42)
-  })
+  }
+  // Who comes to a level crossing waits for them, and in a queue everybody keeps their distance.
+  every(manners([
+    { on: [...blue, ...ore], size: [0.23, 0.09], first: true, place: trains },
+    ...riders.map(({ g, l, v, s }) => { const car = g.name.endsWith('car'); return { on: g, size: (car ? [0.12, 0.055] : [0.23, 0.066]) as [number, number], place: (t: number) => { const long = l.at(-1)!.s, q = (s + t * v) % long; drive(g, l, q); g.scale.setScalar(Math.max(0.001, (car ? 0.42 : 1) * ends(q, long))); if (car) g.scale.z *= 0.84 } } }),
+  ]))
   // The station.
   { const x = 3.95, z = 1.05, [y, low] = under(x, z, 0.3, 0.62, -0.28); kit.box(root, '#a59f92', 0.3, y - low + 0.05, 0.64, x, low - 0.04, z).rotation.y = -0.28; kit.house(root, '#e3b46a', x, z, { w: 0.3, d: 0.66, h: 0.26, y, turn: -0.28, roof: '#6a4a42', trim: '#fff8ec', pitch: 0.45, floors: 1 }) }
 
@@ -69,7 +74,7 @@ export function life({ kit, root, every, night }: World3D, land: Land, roads: Ro
   }
 
   // ---------- boats ----------
-  const tour = new T.CatmullRomCurve3(([[1.4, 4.95], [0.85, 5.7], [0.95, 6.7], [1.9, 7.5], [2.9, 8.45], [4.0, 9.15], [5.0, 9.8], [5.65, 10.1], [6.0, 9.85], [5.6, 9.55], [4.8, 9.1], [3.8, 8.6], [2.6, 7.7], [2.6, 6.8], [2.6, 6.0], [2.1, 5.25]] as [number, number][]).map(([x, z]) => new T.Vector3(x, 0, z)), true), white = kit.live(root)
+  const tour = new T.CatmullRomCurve3(([[1.5, 5.15], [0.9, 5.75], [0.95, 6.7], [1.9, 7.5], [2.9, 8.45], [4.0, 9.15], [5.0, 9.8], [5.65, 10.1], [6.0, 9.85], [5.6, 9.55], [4.8, 9.1], [3.8, 8.6], [2.6, 7.7], [2.6, 6.8], [2.6, 6.0], [2.15, 5.35]] as [number, number][]).map(([x, z]) => new T.Vector3(x, 0, z)), true), white = kit.live(root)
   kit.boat(white, 0, 0, { color: '#f8f6ef', len: 0.95, cabin: '' }); kit.box(white, '#f8f6ef', 0.56, 0.09, 0.2, -0.1, 0.09, 0); kit.box(white, kit.window, 0.57, 0.045, 0.205, -0.1, 0.115, 0); kit.box(white, '#c8372d', 0.9, 0.014, 0.3, -0.03, 0.055, 0).scale.x = 0.7; kit.box(white, '#f8f6ef', 0.13, 0.08, 0.16, 0.1, 0.18, 0); kit.box(white, '#f4e9d2', 0.42, 0.012, 0.2, -0.17, 0.24, 0); for (const x of [-0.35, 0.0]) for (const s of [-1, 1]) kit.rod(white, '#d8d4c9', [x, 0.17, s * 0.09], [x, 0.245, s * 0.09], 0.006)
   const sails = ([[-0.6, 7.2, 0.8, 0.9, '#e8432e'], [-4.3, -0.9, 0.7, 0.8, '#2f6fb0'], [14.6, -8.75, 0.5, 0.5, '#e9b23b'], [-11.4, -6.6, 0.4, 0.4, '#fffaf0']] as [number, number, number, number, string][]).map(([x, z, a, b, c], i) => { const g = kit.live(root); kit.boat(g, 0, 0, { color: '#f6f3ea', len: 0.46, cabin: '' }); kit.rod(g, '#d8d4c9', [0.03, 0.03, 0], [0.03, 0.62, 0], 0.007); kit.cut(g, '#fffaf0', [[0.015, 0.1], [0.015, 0.6], [-0.2, 0.12]], 0.008); kit.cut(g, c, [[0.045, 0.08], [0.045, 0.52], [0.2, 0.08]], 0.008); return { g, x, z, a, b, i } })
   every((t) => {

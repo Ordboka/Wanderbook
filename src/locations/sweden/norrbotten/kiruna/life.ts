@@ -9,6 +9,7 @@ import { bus } from '@/locations/norway/vehicles'
 import { snowmobile } from '../../gavleborg/models'
 import { doll, limb } from '../../shared'
 import { carries } from '@/core/voyage'
+import { manners } from '../../manners'
 import { train } from '../../vehicles'
 import { HALL, ICE, LUOSSA, SQUARE, STATION, leg, level, ways } from './land'
 import { kicksled, ore, oval } from './models'
@@ -37,13 +38,17 @@ export function life({ kit, root, every, ground, waters }: Stage) {
   const herd = [[5.35, -8.4, 0.4], [5.75, -8.9, 1.4], [5.2, -9.3, -0.5], [6.55, -8.1, 2.6], [5.0, -7.7, 0.9]].map(([x, z, r], i) => { const d = reindeer(kit, root, 0.5 + 0.06 * dice(i, 1), ['#a3917c', '#8f7a66', '#d9d0c2', '#7d6b5a'][i % 4]); d.position.set(x, ground(x, z), z); d.rotation.y = r; return d })
   const clouds = [[-9, 7.4, -12, 0.9], [10, 7, -11, 1]].map(([x, y, z, s]) => ({ g: kit.cloud(root, x, y, z, s, '#f3c9c4'), x })), v = new T.Vector3(), w = new T.Vector3()
 
+  // The day train: in over the rim, a stop at the station, through the town and out on the other side, and back again. Everybody else waits for it, and for each other.
+  const traffic = manners([
+    { on: day, size: [0.33, 0.1], first: true, place: (t) => { const half = 6 + HALT / 0.6 + (spur.long - HALT) / 0.75 + 8, k = (t + 7) % (half * 2), back = k > half, f = back ? half * 2 - k : k, near = HALT / 0.6 + 2, d = f < near ? HALT * ramp(f, 1, near) : f < near + 5 ? HALT : lerp(HALT, spur.long + 1, ramp(f, near + 5, half - 1)); day.forEach((c, i) => { const s = d + (i ? -0.33 : 0.33); c.visible = s > 0.3 && s < spur.long - 0.3; spur.put(c, s, 0, 0.034, 0.2) }) } },
+    { on: coach, size: [0.27, 0.08], place: (t) => line.put(coach, t * 0.38, 0.06, 0.004, 0.14) },
+    ...cars.map((g, i) => ({ on: g, size: [0.11, 0.05] as [number, number], place: (t: number) => { const sp = 0.5, far = i < 3; if (i === 3 || i === 4) return round.put(g, t * 0.4 + ((i - 3) * round.long) / 2, 0.06, 0.004); const j = far ? e10 : rim, L = j.long, back = i === 1 || i === 6, s = (t * sp + (far ? (i * L) / 2.2 : i * 5)) % L; g.visible = s > 0.3 && s < L - 0.3; j.put(g, back ? L - s : s, back ? -0.08 : 0.08, 0.004); if (back) g.rotateY(Math.PI) } })),
+  ])
+
   every((t) => {
     // Full down to the harbour, empty back again: out of the mountain, away over the rim, and a while later the other way.
     { const tail = GAP * 14, go = iron.long + tail + 5, k = (t * 0.55 + 9) % (go * 2), back = k > go, d = back ? k - go : k; long.forEach((c, i) => { const s = d - i * GAP, at = back ? s : iron.long - s; c.visible = at > 0.25 && at < iron.long - 0.9 && s > 0; iron.put(c, at, 0, 0.034, 0.16); if (!back) c.rotateY(Math.PI) }) }
-    // The day train: in over the rim, a stop at the station, through the town and out on the other side, and back again.
-    { const half = 6 + HALT / 0.6 + (spur.long - HALT) / 0.75 + 8, k = (t + 7) % (half * 2), back = k > half, f = back ? half * 2 - k : k, near = HALT / 0.6 + 2, d = f < near ? HALT * ramp(f, 1, near) : f < near + 5 ? HALT : lerp(HALT, spur.long + 1, ramp(f, near + 5, half - 1)); day.forEach((c, i) => { const s = d + (i ? -0.33 : 0.33); c.visible = s > 0.3 && s < spur.long - 0.3; spur.put(c, s, 0, 0.034, 0.2) }) }
-    cars.forEach((g, i) => { const lane = 0.085, sp = 0.5; if (i < 3) { const L = e10.long, back = i === 1, s = (t * sp + (i * L) / 2.2) % L; g.visible = s > 0.3 && s < L - 0.3; e10.put(g, back ? L - s : s, back ? -lane : lane, 0.004); if (back) g.rotateY(Math.PI) } else if (i < 5) round.put(g, t * 0.4 + ((i - 3) * round.long) / 2, 0.06, 0.004); else { const L = rim.long, back = i === 6, s = (t * sp + i * 5) % L; g.visible = s > 0.3 && s < L - 0.3; rim.put(g, back ? L - s : s, back ? -0.075 : 0.075, 0.004); if (back) g.rotateY(Math.PI) } })
-    line.put(coach, t * 0.38, 0.06, 0.004, 0.14)
+    traffic(t)
     // Round the town hall and back again: the side towards the square belongs to the clock and its crane.
     walkers.forEach((d, i) => { const k = (i / 3 + t * 0.036) % 1, back = k > 0.5, a = 5.2 + 1.95 * (back ? 2 - 2 * k : 2 * k), r = 0.685 - 0.065 * Math.max(-1, Math.min(1, 5 * Math.sin(k * TAU))); d.position.set(HALL[0] + r * Math.cos(a), hall + 0.012 * Math.abs(Math.sin(t * 6 + i)), HALL[1] + r * Math.sin(a)); d.rotation.y = -a + (back ? Math.PI : 0) })
     sleds.forEach(({ g, j, s }) => { const k = (t * 0.2 + s) % (j.long * 2), back = k > j.long, d = back ? j.long * 2 - k : k, side = back ? 0.06 : -0.06; j.at(d, v); j.at(d + 0.06, w); const dx = w.x - v.x || 1e-4, dz = w.z - v.z, l = Math.hypot(dx, dz) || 1; g.position.set(v.x + (dz / l) * side * -1, v.y + 0.006, v.z + (dx / l) * side); g.rotation.y = Math.atan2(dx, dz) + (back ? Math.PI : 0); g.children[0].rotation.x = 0.08 * Math.sin(t * 5 + s) })

@@ -103,7 +103,7 @@ export function saraBase(kit: Kit, g: P) {
   const wood = '#c98c48', H = FLOOR.h * FLOOR.n
   kit.box(g, '#8f98b8', 2.1, 0.04, 1.2, 0, -0.03, 0)
   for (const [x, z, w, h, d] of [[-0.05, -0.05, 1.8, 0.34, 0.96], [-0.52, -0.1, 0.74, 0.62, 0.72], [0.02, 0.12, 0.42, 0.48, 0.5], [0.7, 0.26, 0.42, 0.42, 0.36]] as const) {
-    kit.box(g, wood, w, h, d, x, 0, z); kit.box(g, SNOW, w + 0.02, 0.025, d + 0.02, x, h, z); const n = Math.round(w / 0.07); for (let i = 0; i <= n; i++) kit.box(g, '#a86f34', 0.014, h - 0.03, d + 0.016, x - w / 2 + (i / n) * w, 0.02, z)
+    kit.box(g, wood, w, h, d, x, 0, z); kit.box(g, SNOW, w + 0.02, 0.025, d + 0.014, x, h, z); const n = Math.round(w / 0.07); for (let i = 0; i <= n; i++) kit.box(g, '#a86f34', 0.014, h - 0.03, d + 0.016, x - w / 2 + (i / n) * w, 0.02, z)
   }
   // Glass all along the street, and light behind it.
   for (let i = 0; i < 12; i++) kit.box(g, kit.lit(i % 4 === 1 ? '#ffe6ae' : '#ffd07a'), 0.115, 0.17, 0.02, -0.86 + i * 0.137, 0.03, 0.437)

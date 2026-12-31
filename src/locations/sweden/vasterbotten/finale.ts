@@ -3,11 +3,10 @@ import { boing, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import { dots, spell } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
 import { V, away, band, beat, chord, crowd, pace } from '@/engine/stagecraft'
-import { SNOW } from '../ground'
-import { cabin, hook, pillar } from '../models'
-import { PILLAR, county, floor, hush, line, local, repaint, woolly } from '../stage'
+import { SNOW } from './ground'
+import { cabin, hook, pillar } from './models'
+import { PILLAR, county, floor, hush, line, local, repaint, woolly } from './stage'
 
-export const title = 'The ropeway wakes up'
 /** The station is drawn 1.6 times as big and then made smaller: `UP` is how high the rope is over its deck, and `BACK` where the other rope is. */
 const F = 0.62, UP = 1.13, BACK = -0.52, TALL = 2.62, HX = -0.35
 

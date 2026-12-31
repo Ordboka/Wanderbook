@@ -1,10 +1,10 @@
-// The big things: the goat, the house that is only for parties, and the weather.
+// The big things: the house that is only for parties, and the weather.
 import * as T from 'three'
-import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { TAU, dice, hold, lerp, part, pop, ramp } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
 import { face, limb, show } from '../shared'
 import { DRIFT, SNOW, ground } from './ground'
-import { RED, STRAW, block, cottage, folk, goat, manor, snowmobile, spruce, star } from './models'
+import { RED, cottage, folk, manor, snowmobile, star } from './models'
 
 export type Cue = [number, () => void]
 export type Stage = Pick<World3D, 'kit' | 'root' | 'sound' | 'sparks' | 'act' | 'secret' | 'every'>
@@ -14,50 +14,6 @@ export const bob = (t: number, i = 0) => 0.025 * Math.abs(Math.sin(t * 9 + i))
 
 export function sights({ kit, root, sound, sparks, act }: Stage) {
   const land = ground(), { spot } = land
-
-  // ---------- the goat ----------
-  {
-    const s = spot('goat'), g = kit.live(root, s.x, s.y, s.z)
-    kit.disk(g, DRIFT, 1.24, 0.03, 0, -0.01, 0, 1.2, 40)
-    block(kit, g, '#d9a55c', 0.62, 0.52, 0.3, -0.5, -0.98); block(kit, g, '#c98062', 0.5, 0.62, 0.3, 0.12, -1.02); block(kit, g, '#dccfae', 0.44, 0.48, 0.28, 0.67, -0.9, 0, -0.35); block(kit, g, '#a9584a', 0.3, 0.44, 0.44, -1.06, -0.42, 0, 0.2)
-    const tree = kit.group(g, -0.95, 0, 0.12); spruce(kit, tree, 0, 0, 0.8, 0, 1, true); star(kit, tree, 0.07, 0, 0.8, 0, '#ffe08a')
-    // Two fences, because one was not enough.
-    for (const r of [0.6, 0.72]) { const n = Math.round(r * 40); for (let i = 0; i < n; i++) { const a = (i / n) * TAU, b = ((i + 1) / n) * TAU; kit.rod(g, '#e9e4da', [Math.cos(a) * r, 0.02, Math.sin(a) * r], [Math.cos(a) * r, 0.12, Math.sin(a) * r], 0.009); kit.rod(g, '#e9e4da', [Math.cos(a) * r, 0.1, Math.sin(a) * r], [Math.cos(b) * r, 0.1, Math.sin(b) * r], 0.007) } }
-    const camera = kit.group(g, 0.86, 0, 0.36); kit.rod(camera, '#3d4454', [0, 0, 0], [0, 0.62, 0], 0.014); kit.box(camera, '#e6e9ee', 0.14, 0.06, 0.06, -0.03, 0.6, 0).rotation.y = -0.5; kit.ball(camera, kit.lit('#ff4a3c'), 0.013, -0.03, 0.67, 0.02)
-    const hero = kit.live(g, -0.04, 0.02, 0), big = goat(kit, hero); big.scale.setScalar(0.84); hero.rotation.y = -0.42
-    const cast = kit.live(g), guard = folk(kit, cast, 6, '#2e3d63'), torch = limb(kit, guard, '#2e3d63', 1), sneak = folk(kit, cast, 3, '#4b4452'), hand = limb(kit, sneak, '#4b4452', -1), broom = kit.live(guard, 0.12, 0.2, 0.1)
-    kit.box(guard, '#ffe14a', 0.17, 0.035, 0.17, 0, 0.21, 0); const beam = kit.cone(torch, new T.MeshBasicMaterial({ color: '#fff0b0', transparent: true, opacity: 0.35, depthWrite: false }), 0.16, 0.5, 0.02, -0.2, 0, 14); beam.rotation.x = Math.PI; beam.position.y = -0.2 - 0.5 + 0.5; beam.scale.set(1, 1, 1)
-    const match = kit.live(hand, -0.02, -0.21, 0); kit.rod(match, '#8a6a4c', [0, 0.03, 0], [0, -0.07, 0], 0.009); kit.ball(match, kit.lit('#ffb03a'), 0.03, 0, -0.095, 0, 0.042)
-    kit.rod(broom, '#8a6a4c', [0, -0.1, 0], [0, 0.35, 0], 0.012); kit.cone(broom, STRAW, 0.06, 0.13, 0, 0.33, 0, 8)
-    const flames = Array.from({ length: 15 }, (_, i) => { const f = kit.live(cast); kit.cone(f, kit.lit(['#ff8a26', '#ffb43c', '#ff6a1f'][i % 3]), 0.12, 0.42, 0, 0, 0, 7); kit.cone(f, kit.lit('#ffe07a'), 0.07, 0.26, 0, 0.01, 0.045, 7); const u = (i / 14 - 0.5) * 0.95; f.position.set(u * 0.91 + 0.0, 0.1 + (i % 3) * 0.32, u * 0.41 + ((i % 2) - 0.5) * 0.16 + 0.05); return f })
-    const engine = kit.live(cast); kit.box(engine, '#cf2d2a', 0.5, 0.17, 0.19, -0.05, 0.05, 0); kit.box(engine, '#cf2d2a', 0.15, 0.2, 0.19, 0.25, 0.05, 0); kit.box(engine, '#2f3b52', 0.1, 0.08, 0.195, 0.27, 0.15, 0); kit.box(engine, '#f0e23c', 0.51, 0.03, 0.195, -0.05, 0.1, 0); for (const u of [-0.2, 0.2]) for (const v of [-0.09, 0.09]) { const q = kit.disk(engine, '#22202b', 0.055, 0.03, u, 0.055, v - 0.015, 0.055, 12); q.rotation.x = Math.PI / 2 }
-    for (const v of [-0.04, 0.0]) kit.rod(engine, '#d8dbe0', [-0.28, 0.25, v], [0.18, 0.25, v], 0.008); const blue = kit.live(engine, 0.25, 0.27, 0); for (const v of [-0.05, 0.05]) kit.ball(blue, kit.lit('#4fa3ff'), 0.03, 0, 0, v)
-    const crew = [0, 1, 2, 3].map((i) => { const d = folk(kit, cast, i), a = limb(kit, d, ['#b8433a', '#3f6fa3', '#d99a35', '#4c7d62'][i], 1), hay = kit.live(d, 0, 0.6, 0); kit.rod(hay, STRAW, [-0.16, 0, 0], [0.16, 0, 0], 0.07); for (const u of [-0.09, 0.09]) kit.rod(hay, RED, [u, 0, 0], [u + 0.02, 0, 0], 0.075); return { d, a, hay } })
-    const birds = Array.from({ length: 7 }, (_, i) => { const b = kit.gull(cast, 0, 0, 0, 0.62, '#2e323f'); return { b, u: (i / 6 - 0.5) * 0.7, late: dice(i, 1) * 0.6 } })
-    const spots = [[-0.62, 0.98], [-0.2, 1.08], [0.24, 1.08], [0.66, 0.95]]
-    act('goat', g, {
-      seconds: 16.5,
-      cues: [[0.6, () => sound.tune('67:.5 r:.5 67:.5 r:.5 66:.5 r:.5 66:.5', { bpm: 170, voice: 'wood', vol: 0.1 })], [3.3, () => sound.hiss({ from: 3000, to: 1800, dur: 0.2, vol: 0.16 })], [3.9, () => sound.hiss({ from: 300, to: 1500, dur: 2.6, vol: 0.32 })], [4.6, () => sparks.burst(V(s.x, s.y + 1.1, s.z), { n: 40, colors: ['#ffb43c', '#ff7a26', '#ffe07a'], up: 2.2, speed: 0.8 })], [5.4, () => sparks.burst(V(s.x, s.y + 1.1, s.z), { n: 40, colors: ['#ffb43c', '#ff7a26'], up: 2.2, speed: 0.8 })], [5.0, () => { for (const k of [0, 0.7]) { sound.glide(660, 660, { dur: 0.32, delay: k, vol: 0.05, type: 'square' }); sound.glide(520, 520, { dur: 0.32, delay: k + 0.35, vol: 0.05, type: 'square' }) } }], [6.7, () => { sound.hiss({ from: 2400, to: 500, dur: 0.9, vol: 0.25 }); sparks.burst(V(s.x, s.y + 0.8, s.z), { n: 40, colors: ['#aab4c6', '#8c97ab'], up: 1.2, speed: 0.6 }) }], [7.5, () => sound.tune('60:1 56:2', { bpm: 150, voice: 'brass', vol: 0.08 })], [9.2, () => sound.tune('60:.5 64:.5 67:.5 72:1 67:.5 72:1.5', { bpm: 210, voice: 'wood', vol: 0.14 })], ...[11.6, 12.1, 12.5, 13].map((q, i): Cue => [q, () => sound.glide(1100 - i * 60, 700, { dur: 0.12, vol: 0.05, type: 'square' })]), [13.6, () => sound.hiss({ from: 900, to: 2500, dur: 0.5, vol: 0.14 })], [14.6, () => sound.tune('72:.5 76:.5 79:.5 84:1.5', { bpm: 230, voice: 'glass', vol: 0.12 })]],
-      play(t) {
-        // A guard who looks the wrong way, a match, a frame. Then more straw, because it is still December. Then the birds.
-        cast.visible = t > 0
-        const burn = part(t, 3.7, 6.3), back = ramp(t, 9.2, 10.8), gone = t > 0 && burn >= 1 && back <= 0
-        big.frame.visible = t > 5 && t < 10.8; big.straw.visible = !gone; big.straw.scale.set(1, t > 9 ? Math.max(0.01, back) : Math.max(0.01, 1 - 0.99 * ramp(t, 5, 6.2)), 1)
-        const beat = 0.03 * Math.sin((t - 14.5) * 16) * hold(t, 14.5, 14.7, 15.8, 16.1); hero.position.y = 0.02 + 0.06 * hop(t, 14.5, 14.9); hero.rotation.z = beat
-        flames.forEach((f, i) => { const k = hold(t, 3.7 + i * 0.07, 4.3 + i * 0.09, 6.2, 6.8); show(f, k * (0.95 + 0.35 * Math.sin(t * 17 + i * 2)), 1.25); f.rotation.y = t * 3 + i })
-        // The guard walks off to the left, and comes back with a broom.
-        const away = ramp(t, 0.9, 2.7), home = ramp(t, 4.3, 5.4), busy = t > 11
-        show(guard, hold(t, 0.1, 0.4, 15.6, 16.2), 0.66); const gx = busy ? lerp(-0.72, 0.02, ramp(t, 12.9, 13.6)) : lerp(lerp(0.15, -1.0, away), -0.72, home), gz = busy ? 0.86 : lerp(0.86, 0.7, away); guard.position.set(gx, bob(t) * hold(t, 0.9, 1, 5.3, 5.4) + 0.05 * Math.abs(Math.sin(t * 11)) * hold(t, 13.2, 13.4, 14.2, 14.4), gz)
-        if (t > 4.3) face(guard, 0.4, busy ? -1 : t > 7.4 ? 1 : -1); else face(guard, -1, 0.25); torch.rotation.x = t < 4.3 ? -1.35 : -2.6 * hold(t, 4.6, 4.9, 6.9, 7.3); beam.visible = t < 4.2; broom.visible = t > 11.4; broom.rotation.x = 0.7 * Math.sin(t * 12) * hold(t, 12.9, 13.1, 14.2, 14.4)
-        const tip = ramp(t, 1.3, 3.1), flee = ramp(t, 3.7, 5.0); show(sneak, hold(t, 0.9, 1.2, 4.7, 5.1), 0.62); sneak.position.set(lerp(lerp(1.12, 0.5, tip), 1.35, flee), 0.05 * Math.abs(Math.sin(t * 6)) * (t < 3.1 ? 1 : 1.4), lerp(0.75, 0.66, tip)); face(sneak, t < 3.6 ? -1 : 1, t < 3.6 ? -0.5 : 0.3); hand.rotation.x = -1.5 * hold(t, 2.4, 2.8, 3.6, 3.9); show(match, hold(t, 1.2, 1.4, 3.6, 3.8))
-        // Lights, sirens, and nothing left to do.
-        const come = ramp(t, 4.9, 6.4), leave = ramp(t, 8.6, 9.8); show(engine, hold(t, 4.8, 5.1, 9.5, 9.9), 0.95); engine.position.set(lerp(lerp(1.3, 0.8, come), 1.3, leave), 0, 0.86); engine.rotation.y = Math.PI; blue.visible = Math.sin(t * 16) > -0.2
-        crew.forEach(({ d, a, hay }, i) => { const k = ramp(t, 8.6 + i * 0.15, 9.4 + i * 0.15), [x, z] = spots[i]; show(d, hold(t, 5.6 + i * 0.2, 6 + i * 0.2, 15.7, 16.3), 0.64); d.position.set(x, bob(t, i) * (k > 0 && k < 1 ? 1 : 0) + 0.06 * Math.abs(Math.sin(t * 8 + i)) * hold(t, 14.6, 14.8, 15.6, 15.8), lerp(z, 0.86, hold(t, 8.8 + i * 0.15, 9.4 + i * 0.15, 10.4, 10.9))); face(d, -x * 0.5, t > 7.5 && t < 8.3 ? 1 : -1); show(hay, hold(t, 8.2 + i * 0.1, 8.6 + i * 0.1, 9.5 + i * 0.3, 9.8 + i * 0.3)); a.rotation.x = -2.8 * Math.max(hold(t, 8.2, 8.5, 9.9, 10.4), hold(t, 14.5, 14.8, 15.6, 16)) })
-        birds.forEach(({ b, u, late }, i) => { const on = ramp(t, 11 + late, 11.9 + late), off = ramp(t, 13.3 + late * 0.4, 14.5 + late * 0.4), y = 0.79; show(b, hold(t, 11 + late, 11.2 + late, 14.3, 14.6), 0.62); b.position.set(u * 0.91 + (1 - on) * 1.1 - off * 1.4, y + (1 - on) * 0.8 + off * 0.9, u * 0.41 + 0.02 - (1 - on) * 0.6 - off * 0.3); b.rotation.set(0, off > 0 ? Math.PI : -0.42 + (i % 2) * 2.6, on >= 1 && off <= 0 ? -0.5 * Math.abs(Math.sin(t * 10 + i)) : 0); b.flap(on < 1 || off > 0 ? t * 22 + i : 0) })
-      },
-      focus: 0.118, look: [0, 0.76, 0.15], walk: [[0, -4, 31]], photo: 14.75,
-    })
-  }
 
   // ---------- the house that is only for parties ----------
   {

@@ -401,7 +401,7 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     const nordland = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.45, h: 0.16, w: 0.17 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) }), rail = ways.nord
-    vehicles.station(kit, root, 'nordland', 'STEINKJER', [6.07, 0.28, 0.31], -2.25)
+    vehicles.station(kit, root, 'nordland', 'STEINKJER', [6.11, 0.28, 0.34], -2.25)
     // The coastal ship calls at Trondheim, a long way in, and at Rørvik.
     const seaway = fairway(seaways.coast, { height, size: 2 })
     waters('coast', { lane: seaway, size: 2, far: 1.4 })

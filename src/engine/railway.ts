@@ -9,7 +9,7 @@ const SHARED = 0.07
 export interface Track { line: T.Curve<T.Vector3>; long: number }
 
 /** Lays track, on posts where the ground is far below. Where several lines share the rails, they are laid once. */
-export function layer(kit: Kit, root: T.Object3D, height: (x: number, z: number) => number) {
+export function layer(kit: Kit, root: T.Object3D, height: (x: number, z: number) => number, clear = (_x: number, _z: number) => true) {
   const laid = new Map<string, T.Vector3[]>(), cell = (v: number) => Math.floor(v / SHARED)
   const there = ({ x, z }: T.Vector3) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => laid.get(`${cell(x) + i},${cell(z) + j}`)?.some((v) => Math.hypot(v.x - x, v.z - z) < SHARED)))
   return (legs: Route): Track => {
@@ -20,7 +20,7 @@ export function layer(kit: Kit, root: T.Object3D, height: (x: number, z: number)
     for (const run of runs) {
       for (const { v, d } of run) { const tie = kit.box(root, '#6a5248', 0.032, 0.016, 0.12, v.x, v.y - 0.012, v.z); tie.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(d.y), 'YXZ') }
       if (run.length > 1) for (const s of [-0.036, 0.036]) kit.mesh(root, new T.TubeGeometry(new T.CatmullRomCurve3(run.map(({ v, d }) => { const k = s / Math.hypot(d.x, d.z); return new T.Vector3(v.x - d.z * k, v.y + 0.012, v.z + d.x * k) })), run.length * 2, 0.009, 4), '#c3c7c9')
-      run.forEach(({ v }, i) => { if (i % 4 === 2 && height(v.x, v.z) < v.y - 0.09) kit.rod(root, '#8c7a70', [v.x, v.y - 0.5, v.z], [v.x, v.y, v.z], 0.026) })
+      run.forEach(({ v }, i) => { if (i % 4 === 2 && height(v.x, v.z) < v.y - 0.09 && clear(v.x, v.z)) kit.rod(root, '#8c7a70', [v.x, v.y - 0.5, v.z], [v.x, v.y, v.z], 0.026) })
     }
     for (const { v } of spots) { const key = `${cell(v.x)},${cell(v.z)}`; if (!laid.has(key)) laid.set(key, []); laid.get(key)!.push(v) }
     return { line, long }

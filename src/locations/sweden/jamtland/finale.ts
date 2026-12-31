@@ -3,10 +3,9 @@ import { dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { defineFinale } from '@/engine/party'
 import { V, beat, chord, crowd, follow, mould, onLand, pace, pen, steer } from '@/engine/stagecraft'
-import { doll, limb } from '../../shared'
-import { HOUSE, TREE, bedding, clear, county, dotted, isTall, repaint, seen, spelt, trace } from '../stage'
+import { doll, limb } from '../shared'
+import { HOUSE, TREE, bedding, clear, county, dotted, isTall, repaint, seen, spelt, trace } from './stage'
 
-export const title = 'The night shift in Åre'
 /** South of the valley of Åre, on the real mountains. */
 const MID: P2 = [-6.35, 4.85]
 

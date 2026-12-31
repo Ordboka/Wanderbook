@@ -108,7 +108,7 @@ export function secrets({ kit, root, sound, sparks, secret }: World3D<Id>, land:
 
   // ---------- the cloud ----------
   {
-    const [x0, z0] = spots.hall, y0 = height(x0, z0); for (const [dx, dz] of [[-0.02, -0.92]]) { const h = serverHall(kit, root); h.g.position.set(x0 + dx, height(x0 + dx, z0 + dz) + 0.005, z0 + dz); h.g.rotation.y = 0.12 }
+    const [x0, z0] = spots.hall, y0 = height(x0, z0); for (const [dx, dz] of [[-0.3, -0.92]]) { const h = serverHall(kit, root); h.g.position.set(x0 + dx, height(x0 + dx, z0 + dz) + 0.005, z0 + dz); h.g.rotation.y = 0.12 }
     const g = kit.live(root, x0, y0 + 0.01, z0), h = serverHall(kit, g, true), cast = kit.live(g); g.rotation.y = 0.12; kit.box(g, '#8b8f94', 2.05, 0.014, 0.3, 0, -0.004, 0.52)
     // Two rows of computers, with lights that never agree.
     const racks = kit.live(g), lights: T.Object3D[] = [0, 1, 2].map(() => kit.live(racks)); for (let i = 0; i < 15; i++) for (const s of [0, 1]) { const x = -0.82 + i * 0.117, z = s ? 0.12 : -0.16; kit.box(racks, '#23262f', 0.085, 0.19, 0.1, x, 0.03, z); for (let j = 0; j < 4; j++) kit.box(lights[Math.floor(dice(i, j + s * 5) * 3)], kit.lit(['#5fd0ff', '#7dffb0', '#5fd0ff'][j % 3]), 0.05, 0.012, 0.012, x, 0.06 + j * 0.04, z + 0.053) } racks.visible = false

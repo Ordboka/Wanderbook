@@ -43,15 +43,6 @@ The song belongs to 26 December, the day of Saint Stephen. Young men used to rid
     },
   },
   sights: {
-    goat: {
-      name: 'The Gävle Goat',
-      icon: '🐐',
-      fact: 'Every Advent since 1966 Gävle puts up a straw goat, some ten metres tall. Burning it is a crime, and it has guards and a camera. All the same, about every second goat has gone up in flames. Each year the town builds a new one.',
-      more: `Small goats of straw are an old Christmas decoration in Sweden. This one weighs three tonnes. The first of them burnt on New Year’s Eve 1966, and by now people all over the world watch the goat on a webcam to see how long it lasts.
-
-Fire is not its only worry. A student once drove a Volvo into its back legs. A guard was offered 50,000 kronor to look away while it was flown to Stockholm by helicopter. In 2001 a visitor from the United States set fire to it, sure that this was a perfectly legal tradition. The court kept his lighter, because he was clearly not able to handle it. One year the straw had too much grain in it, and jackdaws ate the goat down to its frame.`,
-      source: 'https://en.wikipedia.org/wiki/G%C3%A4vle_goat',
-    },
     farm: {
       name: 'A house for parties only',
       icon: '🎻',

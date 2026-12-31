@@ -89,6 +89,8 @@ Less certain than the rest:
 ## Sweden
 The colours are in [src/locations/sweden/vehicles.ts](src/locations/sweden/vehicles.ts), with the same shapes. The trains were checked against photographs at [nic.funet.fi](https://www.nic.funet.fi/pub/pics/railways/Sweden/). A bus or a boat is added with the county where it runs, and its comment says where it was seen. The fast boat in Stockholm has a shape of its own, after Waxholmsbolaget's [Värmdö](https://skargardsguiden.se/bat/B17) and [Vånö](https://skargardsguiden.se/bat/B15).
 
+Every county has its own bus stop signs, and they stand by the roads on its map: [src/locations/sweden/busstops.ts](src/locations/sweden/busstops.ts), after the photographs at [GeoHints](https://geohints.com/meta/signs/busStop). `dress()` puts them up by itself.
+
 ## Lithuania
 The train is LTG Link's electric one: red, with a pale nose and a dark band of windows. The colours come from [Railway Gazette](https://www.railwaygazette.com/business/2024/11/05/ltg-link-unveils-appearance-of-flirt-multiple-units/), and the model is in [src/locations/lithuania/models.ts](src/locations/lithuania/models.ts). The cars and the buses of the Baltic Way have no particular owner.
 
