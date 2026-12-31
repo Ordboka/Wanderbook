@@ -3,6 +3,7 @@ import * as T from 'three'
 import { carries } from '@/core/voyage'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2, P3 } from '@/engine/kit'
+import { onRails, type Rail } from '@/engine/lane'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { bus } from '@/locations/norway/vehicles'
@@ -12,7 +13,7 @@ import { shower } from '../../orebro/models'
 import { CASTLE, FORT, G, KEEP, MOUTHS, PONDS, QUAYS, R, RIVER, TRAMS, canal, kept, moat, shore, ways, wet, type Ground } from './land'
 import { BRICK, GRANITE, PLANK, TRAM, artMuseum, autumn, cathedral, cityHall, cityTheatre, concertHall, crane, ferry, flats, fortress, gantry, gothia, governor, karla, kronhuset, liftBridge, lipstick, mall, mastChurch, opera, palmHouse, seamen, shuttleBoat, skansen, spire, station, stone, suspension, tram, ullevi, umbrella, viking, works } from './models'
 
-type Env = Pick<World3D, 'kit' | 'root' | 'every'>
+type Env = Pick<World3D, 'kit' | 'root' | 'every' | 'waters'>
 /** Who strolls through a show makes room for it: 0 is here, 1 is gone. The rain knows it too. */
 export const busy = { square: 0, gota: 0, haga: 0, quay: 0, fish: 0, park: 0, factory: 0, canal: 0, avenue: 0 }
 /** What the streets are made of elsewhere, and after a shower. */
@@ -175,10 +176,13 @@ export const plan = ({ dots, loop = false, what, from, long = 1 }: Line) => {
   const way = journey(dots, loop), rail = what === 'tram' || what === 'old', n = what === 'tram' ? 3 : rail ? 2 : 1, gap = what === 'old' ? 0.45 : 0.41, lane = rail ? 0.069 : long === 1 ? 0.088 : 0.072, axle = rail || what === 'bus' ? 0.12 : 0.055, size = rail ? 0.95 : what === 'bus' ? 1 : 0.36, period = ROUND * long, speed = (way.long + (loop ? 0 : gap * n + 1)) / period
   return { way, what, loop, n, size, period, put(o: T.Object3D, t: number, i: number) { const d = ((t + from) % period) * speed - i * gap; o.visible = loop || (d > 0.05 && d < way.long - 0.05); if (!o.visible) return; way.put(o, d, lane, 0.004, axle); o.scale.setScalar(loop ? size : Math.max(0.001, size * ramp(Math.min(d, way.long - d), 0.05, 0.4))) } }
 }
-function traffic({ kit, root, every }: Env, _: Ground) {
+/** Line 10 as it runs on this map: over the river, up Avenyn, round by Vasagatan and up the hill. */
+const ten = (): Rail => { const way = journey(route('-this', '-tave', 'tvasa', 'twharf')), o = new T.Object3D(); return { long: way.long, at: (d) => { way.put(o, d, 0.069, 0.004, 0.12); return o.position } } }
+function traffic({ kit, root, every, waters }: Env, ground: Ground) {
+  waters('tram-goteborg', { lane: onRails([[ten(), [8.61, 7.32], [1.4, -11.25]]], [[8.61, 7.32, 'Lindholmen'], [-4.05, 5.47, 'Lilla Bommen'], [-4.26, 2.55, 'Brunnsparken'], [-3.62, -6.67, 'Valand'], [-0.71, -7.59, 'Vasaplatsen'], [1.4, -11.25, 'Chalmers']]), size: 0.95, far: 1.5, hills: ground })
   { const { x, y, z } = bend()[0]; const m = kit.ring(root, WET['#a9a59d'], Math.hypot(x - TURN[0], z - TURN[1]), 0.15, TURN[0], y - 0.005, TURN[1]); m.rotation.x = Math.PI / 2; m.scale.z = 0.08; for (const o of [-0.035, 0.035]) { const q = kit.ring(root, '#d3d9dd', Math.hypot(x - TURN[0], z - TURN[1]) - 0.069 + o, 0.006, TURN[0], y + 0.003, TURN[1]); q.rotation.x = Math.PI / 2 } }
-  const fleet = lines().map((l) => { const p = plan(l), { what, n } = p, set: T.Object3D[] = []
-    if (what === 'tram' || what === 'old') for (let i = 0; i < n; i++) set.push(tram(kit, root, i === 0 ? 1 : i === n - 1 ? -1 : 0, what === 'old'))
+  const yard = carries(kit.live(root), 'tram-goteborg'), fleet = lines().map((l) => { const p = plan(l), { what, n } = p, set: T.Object3D[] = []
+    if (what === 'tram' || what === 'old') for (let i = 0; i < n; i++) set.push(tram(kit, yard, i === 0 ? 1 : i === n - 1 ? -1 : 0, what === 'old'))
     // White with blue: the city buses have the colours of the trams.
     else if (what === 'bus') { const g = kit.live(root); bus(kit, g, { body: '#f3f6f7', front: TRAM, rear: TRAM, roof: '#dfe5e8' }, { len: 0.44, h: 0.15, w: 0.11, y: 0.03 }); set.push(g) } else set.push(kit.car(root, what))
     return { p, set } })

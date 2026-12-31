@@ -3,18 +3,19 @@ import * as T from 'three'
 import { carries } from '@/core/voyage'
 import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
+import { onRails } from '@/engine/lane'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus as anyBus, railcar as anyRailcar } from '@/locations/norway/vehicles'
+import { bus as anyBus } from '@/locations/norway/vehicles'
 import { doll, flag, home } from '../../shared'
 import { bus, train } from '../../vehicles'
 import { steamer, yacht } from '../models'
 import { DEEP, G, PALACE, R, SKANSEN, TRAMLINE, TRAM_SIDE, kept, street, track, ways, wet, type Ground } from './land'
 import { LANE, ROUND, SPEED, STOP, WALKS, cars, driven } from './lanes'
-import { COPPER, WHITE, balloon, belfry, central, chapman, domed, dramaten, farm, ferry, german, grand, hogalid, kaknas, kastell, klara, library, lilac, liner, museum, nobles, nordic, old, opera, parliament, riddarholm, seglora, sofia, stadium, stone, storkyrkan, trumpet, windmill } from './models'
+import { COPPER, WHITE, balloon, belfry, central, chapman, domed, dramaten, farm, ferry, german, grand, hogalid, kaknas, kastell, klara, library, lilac, liner, museum, nobles, nordic, old, opera, parliament, riddarholm, seglora, sofia, stadium, stone, storkyrkan, tramcar, trumpet, windmill } from './models'
 import { busy } from './stage'
 
-type Env = Pick<World3D, 'kit' | 'root' | 'every'>
+type Env = Pick<World3D, 'kit' | 'root' | 'every' | 'waters'>
 /** Parks and woods: [x, z, half the width, half the depth]. The rest of the inner city is paved. */
 const PARKS: [number, number, number, number][] = [[-2.0, -6.6, 0.42, 1.1], [-0.6, -12.6, 0.75, 0.8], [-9.6, -12.9, 0.5, 0.6], [-14.3, -4.9, 0.9, 0.8], [-13.3, -11.8, 0.9, 0.55], [-18.6, -0.4, 1.3, 1.1], [-12.6, 10.6, 1.5, 0.8], [6.3, 11.9, 1.7, 1.45], [5.6, 0.3, 2.6, 2.8], [8.1, 3.6, 0.8, 1], [-18, 3.3, 2.7, 1.6], [2.2, 9.6, 0.9, 0.7], [3.2, -11.6, 0.5, 0.5], [-7.2, 6.3, 6.5, 0.75], [-12.6, 5.2, 3.2, 1.0]]
 export const green = (x: number, z: number) => (x > 7.4 && z > -5.4 && z < 5.6) || (x > 8.6 && z < -7.2 && z > -17) || Math.hypot(x, z) > 17.6 + 1.3 * Math.sin(Math.atan2(z, x) * 7) || PARKS.some(([a, b, w, d]) => ((x - a) / w) ** 2 + ((z - b) / d) ** 2 < 1.1)
@@ -131,7 +132,7 @@ function party(kit: Kit, g: T.Object3D, every: World3D['every']) {
   for (const x of [0.16, -0.15]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.036, 0.024, x, 0.036, s * 0.06, 0.036, 10).rotation.x = Math.PI / 2
   const kids = Array.from({ length: 6 }, (_, i) => { const q = kit.live(g, -0.17 + (i % 3) * 0.085, 0.09, i < 3 ? -0.035 : 0.035); kit.disk(q, i % 2 ? '#24305a' : '#ffffff', 0.02, 0.075, 0, 0, 0, 0.016, 8); kit.ball(q, '#f0c09a', 0.021, 0, 0.09, 0); kit.disk(q, '#ffffff', 0.026, 0.012, 0, 0.102, 0, 0.028, 10); return q }); every((t) => kids.forEach((q, i) => (q.position.y = 0.09 + 0.045 * Math.abs(Math.sin(t * 5.5 + i * 1.7)))))
 }
-function traffic({ kit, root, every }: Env, ground: Ground) {
+function traffic({ kit, root, every, waters }: Env, ground: Ground) {
   const fleet = cars.map(({ way, what, from }) => { const g = what[0] === '#' ? kit.car(root, what) : kit.live(root); let size = 0.36, axle = 0.055
     if (what === 'red') { bus(kit, g, 'sl', { len: 0.46, h: 0.15, w: 0.11, y: 0.03 }); size = 1; axle = 0.12 } else if (what === 'blue') { g.name = 'vehicle sl blue'; anyBus(kit, g, { body: '#1f5fae' }, { len: 0.56, h: 0.15, w: 0.11, y: 0.03 }); size = 1; axle = 0.13 } else if (what === 'party') { g.name = 'vehicle lorry'; party(kit, g, every); axle = 0.12; size = 0.86 }
     return { way, g, from, size, axle } })
@@ -142,7 +143,8 @@ function traffic({ kit, root, every }: Env, ground: Ground) {
   const way = journey(TRAMLINE), last = way.long; { const g = kit.group(root), v = new T.Vector3(), w = new T.Vector3(); for (const lane of [0, -2 * TRAM_SIDE]) for (const s of [-0.028, 0.028]) { const n = Math.round(last / 0.1), pts = Array.from({ length: n + 1 }, (_, i) => { way.at((i / n) * last, v); way.at(Math.min(last, (i / n) * last + 0.05), w); if (i === n) { w.copy(v); way.at(last - 0.05, v); w.sub(v); way.at(last, v); w.add(v) } const l = Math.hypot(w.x - v.x, w.z - v.z) || 1, q = lane + s; return [v.x - ((w.z - v.z) / l) * q, v.y + 0.002, v.z + ((w.x - v.x) / l) * q] as const }); for (let i = 0; i < n; i++) { const [a, y, c] = pts[i], [b, z, d] = pts[i + 1], l = Math.hypot(b - a, d - c), m = kit.box(g, '#74777c', l + 0.01, 0.004, 0.008, (a + b) / 2, (y + z) / 2, (c + d) / 2); m.rotation.set(0, Math.atan2(c - d, b - a), Math.atan2(z - y, l), 'YXZ') } } }
   // A stop at either end: a raised platform, a shelter of glass, a sign with a T, and somebody who has just missed it.
   for (const d of [STOP, last - STOP]) { const g = kit.group(root); way.put(g, d, 0.16, 0, 0.3); g.name = 'tram stop'; kit.box(g, '#b9b2a6', 1.0, 0.03, 0.12, 0, -0.01, 0); kit.box(g, '#f4f1e6', 1.0, 0.004, 0.012, 0, 0.02, -0.05); const h = kit.group(g, -0.12, 0.02, 0.025); kit.box(h, kit.glass(), 0.34, 0.15, 0.008, 0, 0, 0.03); kit.box(h, '#2f5a8a', 0.4, 0.014, 0.1, 0, 0.17, 0); for (const x of [-0.17, 0.17]) kit.box(h, '#3a4450', 0.01, 0.17, 0.01, x, 0, 0.03); kit.box(h, '#8a6a4a', 0.2, 0.03, 0.03, 0, 0, 0.01); kit.rod(g, '#3a4450', [0.34, 0.02, 0.03], [0.34, 0.26, 0.03], 0.006); const t = kit.disk(g, '#1f6fb8', 0.038, 0.012, 0.34, 0.27, 0.024, 0.038, 16); t.rotation.x = Math.PI / 2; for (const [x, c] of [[0.1, '#e0503c'], [0.22, '#f2c23a']] as const) { const q = doll(kit, g, c, { hair: '#8a5a3a', skirt: x > 0.2 ? c : undefined }); q.position.set(x, 0.02, 0.01); q.rotation.y = Math.PI; q.scale.setScalar(0.34); q.userData.live = false } }
-  const tram = (body: string, n: number) => { const all = kit.live(root); all.name = 'vehicle tram'; return Array.from({ length: n }, (_, i) => { const g = kit.live(all); anyRailcar(kit, g, { body, roof: '#dfe6ea', nose: n > 1 ? '#22262f' : body, doors: '#f1ede2', rake: n > 1 ? 0.3 : 0.05 }, { len: 0.36, h: 0.15, w: 0.105, nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 }); return g }) }, trams = [{ s: tram('#1f6fb8', 3), off: 0 }, { s: tram('#2c5fa0', 1), off: 0.5 }]
+  const tram = (body: string, n: number) => { const all = carries(kit.live(root), 'tram-stockholm'); all.name = 'vehicle tram'; return Array.from({ length: n }, (_, i) => { const g = kit.live(all); tramcar(kit, g, i, n, body); return g }) }, trams = [{ s: tram('#1f6fb8', 3), off: 0 }, { s: tram('#2c5fa0', 1), off: 0.5 }]
+  { const o = new T.Object3D(); waters('tram-stockholm', { lane: onRails([[{ long: last - 2 * STOP, at: (d) => { way.put(o, d + STOP, 0, 0.004, 0.11); return o.position } }]], [[-4.6, -7.57, 'T-Centralen'], [-2.56, -8.06, 'Kungsträdgården'], [0.99, -8.18, 'Nybroplan'], [10.3, -3.5, 'Nordiska museet/Vasamuseet'], [11.56, 0.49, 'Liljevalchs/Gröna Lund'], [15.46, 1.58, 'Waldemarsudde']]), far: 1.5, hills: ground }) }
   every((t) => {
     for (const { way, g, from, size, axle } of fleet) { const s = ((t + from) % ROUND) * SPEED; g.visible = s < way.long; if (g.visible) { way.put(g, s, LANE, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } }
     for (const f of trains) f(t)

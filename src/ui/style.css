@@ -423,7 +423,7 @@ button.over:hover { background: #ffffff1f; }
 .chart .name.lit { z-index: 1; padding: 3px 6px; background: #fffdf6; border-radius: 4px; box-shadow: 0 1px 4px #0005; }
 /* The world and the continents: land in the sea. What has a page is white, like a county. */
 .chart.wide { display: grid; place-content: center; }
-.frame { position: relative; overflow: hidden; background: color-mix(in srgb, var(--pen) 16%, var(--paper)); border-radius: 4px; &::after { content: ''; position: absolute; inset: 0; border: 1.5px solid var(--pen); border-radius: inherit; pointer-events: none; } }
+div.frame { position: relative; overflow: hidden; background: color-mix(in srgb, var(--pen) 16%, var(--paper)); border-radius: 4px; &::after { content: ''; position: absolute; inset: 0; border: 1.5px solid var(--pen); border-radius: inherit; pointer-events: none; } }
 .wide path { stroke-width: .6; cursor: default; }
 .wide path:is(.land, .rest) { fill: color-mix(in srgb, var(--accent) 24%, var(--paper)); stroke: color-mix(in srgb, var(--accent) 24%, var(--paper)); }
 .wide .rest { opacity: .5; }

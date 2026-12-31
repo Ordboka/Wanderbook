@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { TAU } from '@/engine/ease'
 import type { Kit, Paint } from '@/engine/kit'
+import { railcar } from '@/locations/norway/vehicles'
 import { flag, home } from '../../shared'
 
 type P = T.Object3D
@@ -123,3 +124,6 @@ export function liner(kit: Kit, p: P, len: number, hull: string, funnel: string)
 export function balloon(kit: Kit, p: P, a: string, b: string) { const g = kit.live(p); for (let i = 0; i < 12; i++) { const m = new T.Mesh(new T.SphereGeometry(0.34, 3, 14, (i / 12) * TAU, TAU / 12), kit.paint(i % 2 ? a : b)); m.scale.y = 1.08; g.add(m) } kit.disk(g, a, 0.09, 0.2, 0, -0.46, 0, 0.2, 12); for (const s of [-1, 1]) for (const q of [-1, 1]) kit.rod(g, '#6b5a4c', [s * 0.045, -0.62, q * 0.045], [s * 0.08, -0.44, q * 0.08], 0.004); kit.box(g, '#9c6b3f', 0.1, 0.08, 0.1, 0, -0.7, 0); return g }
 /** The lilacs are out for ten days, and everybody pretends that this is how it always smells. */
 export function lilac(kit: Kit, p: P, x: number, z: number, h: number, y: number, i: number) { const g = kit.group(p, x, y, z), c = ['#b79ad6', '#cdb7e6', '#a583ca', '#f1ecf7'][i % 4]; g.scale.setScalar(h); g.rotation.y = i; kit.ball(g, '#6f9f52', 0.26, 0, 0.2, 0, 0.24); for (const [a, b, d, r] of [[0.1, 0.36, 0.1, 0.12], [-0.13, 0.32, 0.07, 0.13], [0.02, 0.42, -0.09, 0.12], [0.18, 0.22, -0.06, 0.1], [-0.08, 0.2, 0.2, 0.1]]) kit.ball(g, c, r, a, b, d) ; return g }
+
+/** One car of the tram to Djurgården, number `i` of `n`. Along +x. */
+export const tramcar = (kit: Kit, g: T.Object3D, i: number, n = 3, body = '#1f6fb8') => void railcar(kit, g, { body, roof: '#dfe6ea', nose: n > 1 ? '#22262f' : body, doors: '#f1ede2', rake: n > 1 ? 0.3 : 0.05 }, { len: 0.36, h: 0.15, w: 0.105, nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 })
