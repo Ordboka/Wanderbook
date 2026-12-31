@@ -137,7 +137,7 @@ A country brings its own things, and does not borrow Norway's because they are t
 - **Its trains, buses, boats and houses**, with their own shape and not only their own colours where the real ones look different ([VEHICLES.md](VEHICLES.md)).
 - **Its animals.** A horse, a cow, a sheep or a dog is of a breed from there, or of the breed in the story (`sweden/animals.ts`, and Nobel's Russian horses in `sweden/orebro/models.ts`). Wild animals that are the same on both sides of a border can be shared.
 
-`npm run cover` then colours the country on the maps in the Wanderbook.
+`npm run cover` then colours the country on the globe on the cover of the Wanderbook.
 
 Countries are written as they write themselves, on the map, on stamps and in the Wanderbook: `src/core/countries.json` has the names by ISO code, one for each official language, and `code` in `location.ts` points to it. `name` is still the English one, for sentences and for whoever points at the sign. The Wanderbook has both: “Norge (Norway)”. The hover names of countries without a page come from the browser, in the language that `src/core/language.ts` says. After a change in the list, run `npm run world`.
 
