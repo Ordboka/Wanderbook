@@ -36,30 +36,35 @@ export default defineScene(place, {
     // ---------- the ground ----------
     kit.island(root, { r: 21.8, top: '#a9c98a' })
     // The garden behind its fence, a wedge between Sars' gate and Jens Bjelkes' gate.
-    kit.area(root, '#93c56b', [[-5.4, -13.9], [3.9, -14], [4.2, -9.5], [3.9, -4], [1.6, 0], [0.9, 5.8], [-3, 7.3], [-8.4, 6.5], [-13.6, 1.6], [-13.8, -1.2], [-9.4, -8.2]], { h: 0.02, rim: R - 0.05 })
+    kit.area(root, '#93c56b', [[-6, -15.7], [-3.4, -16.9], [1, -17.2], [5.2, -16.2], [4.85, -9], [4.9, -4], [5.6, 1], [6.1, 5.1], [3.4, 5.6], [1.6, 6.3], [-2.4, 8.4], [-5.8, 9.2], [-9, 7.4], [-12.4, 4.6], [-15.7, 0.5], [-14.9, -1.4], [-10.2, -9]], { h: 0.02, rim: R - 0.05 })
     // Tøyen park, over on the other side of Finnmarkgata.
-    kit.area(root, '#86bd62', [[5.8, -15.5], [11.5, -14.5], [15.6, -8], [15.8, -1.5], [12.4, 5.6], [8.2, 6.8], [6.9, 5.2], [6.1, 0], [5.5, -6]], { h: 0.02, rim: R - 0.05 })
+    kit.area(root, '#86bd62', [[5.2, -16.2], [9.4, -14.8], [13.4, -11], [16.9, -6.5], [14, -5.6], [14.2, 0], [12.8, 4.2], [9.6, 6.4], [6.1, 7], [6.2, 5], [5.6, 1], [4.9, -4], [4.85, -9]], { h: 0.02, rim: R - 0.05 })
     const narr = kit.hill(root, 11.2, -12, 3.6, 1.35, { rim: R - 0.05, colors: ['#86bd62', '#7fb55e'], seed: 3, rough: 0.05 })
     const street = '#b9b3a8', pavement = '#d8cdb8', enerAt: P2 = [-6.9, 13]
     const st = streets(kit, root, { rim: R, keep: [[2.5, 9.2, 2], [3.4, 13.2, 1.3], [...enerAt, 2], [8.1, 10.7, 2.3], [10.4, 12.1, 1], [12.6, 7.4, 2.5], [...bathAt, 2.3], [...stageAt, 2], [stageAt[0] + 0.2, stageAt[1] + 2.2, 1.7], [...pitchAt, 1.8], [8.7, -5.6, 1], [...munchAt, 1.9]] })
     const [sars, jens, toyengata, hagegata, finnmark, okern, kampenRoad] = ([
-      [[[-6.1, -15.5], [-10.2, -9], [-14.9, -1.4]], 0.6], // Sars' gate
-      [[[-16.2, 0.4], [-12.4, 4.6], [-9, 7.4], [-6.3, 9.5], [-3.4, 12.6], [-1.6, 16.4]], 0.6], // Jens Bjelkes' gate
-      [[[1.6, 6.3], [-2.4, 8.4], [-6.3, 9.5], [-11.6, 12]], 0.6], // Tøyengata
-      [[[-2.4, 8.4], [0, 10.2], [1.4, 12.6], [3.8, 16.2]], 0.55], // Hagegata
-      [[[5.2, -15.8], [4.85, -9], [4.9, -4], [5.6, 1], [6.3, 5.5], [5.6, 9], [4.9, 12.5], [5, 16]], 0.7], // Finnmarkgata and Kjølberggata
-      [[[6.1, 7], [9.6, 6.4], [12.8, 4.2], [14.2, 0], [14, -5.6], [15.6, -6]], 0.5], // Økernveien
-      [[[5.2, 12.6], [6.9, 13.15], [8.4, 13.05], [9.6, 12.95]], 0.36], // Kampengata
+      [[[-5.6, -16.4], [-10.2, -9], [-14.9, -1.4], [-16.9, 2.4]], 0.6], // Sars' gate, and Herslebs gate from the corner
+      [[[-15.9, 0.5], [-12.4, 4.6], [-9, 7.4], [-6.3, 9.5], [-3.2, 12.2], [0.6, 14.4], [4.95, 15.2]], 0.6], // Jens Bjelkes' gate
+      [[[1.6, 6.3], [-2.4, 8.4], [-6.3, 9.5], [-12.1, 12.3]], 0.6], // Tøyengata
+      [[[-2.4, 8.4], [0, 10.2], [1.05, 12.2], [1.2, 14.55]], 0.55], // Hagegata: round the square and not across it, or there would be no square
+      [[[5.3, -16.6], [4.85, -9], [4.9, -4], [5.6, 1], [6.3, 5.5], [5.6, 9], [4.9, 12.5], [5.05, 16.6]], 0.7], // Finnmarkgata and Kjølberggata
+      [[[6.1, 7], [9.6, 6.4], [12.8, 4.2], [14.2, 0], [14, -5.6], [15.6, -6], [17.1, -6.5]], 0.5], // Økernveien
+      [[[5.2, 12.6], [6.9, 13.15], [8.4, 13.05], [9.8, 13.1], [11.2, 13.1]], 0.36], // Kampengata
     ] as [P2[], number][]).map(([pts, w], i) => { kit.path(root, pavement, pts, w + 0.5, { y: 0.024 + i * 0.0007 }); kit.path(root, street, pts, w, { y: 0.032 + i * 0.0007 }); return st.road(pts, w) })
+    // The closed end of Tøyengata, past the museum: on foot only.
+    kit.path(root, pavement, [[1.5, 6.35], [3.4, 5.55], [5.9, 5.2]], 0.5, { y: 0.023 })
     // ---------- the city around ----------
+    /** A street of ours runs on out there: from its very end, in the same direction. */
+    const on = ({ c }: { c: T.CatmullRomCurve3 }, end: 0 | 1, ...rest: P2[]): P2[] => { const p = c.getPointAt(end), d = c.getTangentAt(end), k = end ? 0.8 : -0.8; return [[p.x, p.z], [p.x + d.x * k, p.z + d.z * k], ...rest] }
     // Down Tøyengata is Grønland, and past Sars' gate is Grünerløkka. East of here is more of Oslo, but no page yet.
     beyond(outskirts(kit, root, {
       from: R, to: 21.8, turn: -0.5, height: narr,
-      own: (x, z) => (x > 5.3 && z < 6 ? '#86bd62' : '#a9c98a'),
+      own: (x, z) => (x > 5.2 && z < -6.4 ? '#86bd62' : x > -5.7 && z < -12 ? '#93c56b' : '#a9c98a'),
       next: { grunerlokka: [262, 12], gronland: [172, 262] },
       roads: [
-        { line: [[-6.1, -15.5], [-5, -17.4], [-4.6, -22.5]], width: 0.6 }, { line: [[-14.9, -1.4], [-16.6, 1.6], [-18.6, 4.4], [-21.4, 7.6]], width: 0.6 }, { line: [[-1.6, 16.4], [-1.2, 18.6], [-1.8, 22.5]], width: 0.6 },
-        { line: [[-11.6, 12], [-14, 13.4], [-18, 14.6]], width: 0.6 }, { line: [[3.8, 16.2], [4.2, 18.6], [3.6, 22.5]], width: 0.55 }, { line: [[5.2, -15.8], [5.4, -18.4], [4.6, -22.5]], width: 0.7 }, { line: [[15.6, -6], [18, -7], [22.5, -6.6]], width: 0.5 },
+        { line: on(sars, 0, [-2, -19], [4.6, -19.6]), width: 0.6 }, { line: on(sars, 1, [-19, 5.6], [-21.6, 8.2]), width: 0.6 }, // to Carl Berner, and down to Grønland
+        { line: on(toyengata, 1, [-15, 13.7], [-18, 14.6]), width: 0.6 }, { line: [[-14.2, 13.4], [-10.8, 15.7], [-5.6, 17.9], [0, 18.8], [4.9, 18.6]], width: 0.5 }, // Åkebergveien
+        { line: on(finnmark, 0, [5, -19], [3.8, -22.5]), width: 0.7 }, { line: on(finnmark, 1, [4.9, 18.6], [3.4, 22.5]), width: 0.7 }, { line: on(okern, 1, [19.4, -7.7], [22.2, -9.4]), width: 0.5 }, { line: on(kampenRoad, 1, [14.6, 13], [18.2, 11.4]), width: 0.36 },
       ],
       green: [[12.6, -14.2, 3], [18.4, -1, 1.8], [-14.6, -12.4, 2.2]],
       keep: [[-14.6, -12.4, 1.4], [-18.8, -3.4, 1.4], [-7.6, 18.2, 1.3], [-14.6, 10.4, 1], [18.4, 6.4, 1.5]],
@@ -67,16 +72,17 @@ export default defineScene(place, {
     { const { church, silo, plaza } = landmarks(kit, root); church(-14.6, -12.6, 0.7); silo(-19, -3.2, 1.4); plaza(-7.6, 18.6, 0.3); church(18.4, 6.2, -0.6) }
 
     // The city proper: Grønland and Sofienberg in the west, Tøyengata with its fruit shops, Kampen's brick edge in the east.
-    st.row(jens, 1, { from: 0.03, to: 0.98, shops: 0.35 }); st.row(jens, -1, { from: 0.66, shops: 0.5 }); st.row(toyengata, -1, { from: 0.32, shops: 0.95 }); st.row(toyengata, 1, { from: 0.55, shops: 0.95 })
-    st.row(sars, 1, { shops: 0.35 }); st.row(hagegata, 1, { from: 0.25 }); st.row(hagegata, -1, { from: 0.55 }); st.row(finnmark, 1, { from: 0.72 }); st.row(finnmark, -1, { from: 0.7, to: 0.86 })
+    const gap = 0.5 // room to walk between the kerb and the fruit
+    st.row(jens, 1, { from: 0.03, to: 0.98, shops: 0.35, gap }); st.row(jens, -1, { from: 0.55, shops: 0.5, gap }); st.row(toyengata, -1, { from: 0.32, shops: 0.95, gap }); st.row(toyengata, 1, { from: 0.62, shops: 0.95, gap })
+    st.row(sars, 1, { shops: 0.35, gap }); st.row(hagegata, 1, { from: 0.2, gap }); st.row(hagegata, -1, { from: 0.8, gap }); st.row(finnmark, 1, { from: 0.72, gap }); st.row(finnmark, -1, { from: 0.7, to: 0.86, gap })
     kit.area(root, '#d3c9b8', [[2.6, 8], [4.7, 7.4], [5, 9.4], [4.2, 11.9], [2.4, 11.8], [0.6, 10], [0.7, 8.6]], { h: 0.045 })
     for (const [pts, w] of [
-      [[[-9.6, 2], [-7, 2.9], [-4.2, 2.85], [-0.9, 2.4], [0.2, 2.2]], 0.5],
-      [[[1.1, 6.5], [0.15, 2.2], [-0.2, -0.6], [0.35, -3.4], [0.3, -6], [0.1, -7.2]], 0.6],
-      [[[-0.2, -0.9], [-3.6, -1.6], [-6, -2.2], [-8.8, -2.2], [-11, -1.2]], 0.45],
-      [[[-6, -2.2], [-6.5, -5.5], [-6.4, -8.4], [-4, -8.5]], 0.45],
+      [[[-12.75, 3.8], [-12.1, 3.4], [-10.6, 2.6], [-9.4, 2.35], [-7, 2.9], [-4.2, 2.85], [-0.9, 2.4], [0.2, 2.2]], 0.5],
+      [[[1, 6.15], [0.15, 2.2], [-0.2, -0.6], [0.35, -3.4], [0.3, -6], [0, -7.95]], 0.6],
+      [[[-0.2, -0.9], [-3.6, -1.6], [-6, -2.2], [-8.8, -2.2], [-11, -1.5], [-13, -1.7], [-14.25, -1.85]], 0.45],
+      [[[-6, -2.2], [-6.5, -5.5], [-6.4, -8.4], [-3.1, -8.5]], 0.45],
       [[[-7, 2.9], [-6.4, 5], [-3.6, 6], [0.4, 5.8]], 0.4],
-      [[[5.1, -4.9], [8, -3.4], [9.8, -0.6], [9, 2.4], [6.6, 4.6]], 0.45], [[[9.75, -0.8], [11.6, -1.7], [13.7, -1.3]], 0.4], [[[8.6, -2.9], [9.9, -4.2], [10.1, -6.4], [10, -8.2]], 0.36],
+      [[[5.4, -4.8], [8, -3.4], [9.8, -0.6], [9.5, 1.1], [8.6, 2.1], [7.25, 2.7], [6.8, 4], [6.55, 4.45]], 0.45], [[[9.75, -0.8], [11.6, -1.7], [13.75, -1.4]], 0.4], [[[8.6, -2.9], [9.9, -4.2], [10.1, -6.4], [10, -8], [9.3, -8.8]], 0.36],
     ] as [P2[], number][]) kit.path(root, gravel, pts, w, { y: 0.045 })
 
     // The systematic garden: long beds, every one another family of plants.
@@ -98,14 +104,14 @@ export default defineScene(place, {
       [-9.4, -6.2, 1.5], [-8, -5.2, 1.3], [-10.6, -4.2, 1.6], [-8.6, -4, 1.2], [-12, -2.6, 1.4], [-7.8, -8.6, 1.5], [-7.2, -10.4, 1.3], [-6.6, -12.6, 1.4], [-2.9, -13.2, 1.3], [1.2, -12.6, 1.4], [2.7, -11.4, 1.2],
       [-5.2, 6.4, 1.2], [-4.3, 5, 1.1], [-2.6, 6.8, 1.1], [-10.4, 4, 1.2], [2.6, -0.4, 1.1], [3.5, -2, 1.2],
       // the parks
-      [6.6, -2.4, 1.3], [7.2, 1, 1.2], [10.6, 1.4, 1.3], [12.2, 1.6, 1.2], [9.3, -12.4, 1.2], [10.2, -13.2, 1.4], [13.6, -9.8, 1.1], [14.4, -7.6, 1.2], [6.4, -13.4, 1.3], [7.6, -13.7, 1.2], [8.6, -13.5, 1.3], [12.9, -0.4, 1.2], [11.4, 3.6, 1.2], [12.4, 3.2, 1.1], [7.5, 6.1, 1.1], [6.7, -6.4, 1.2], [6.5, 2.6, 1.1], [8.8, 7.6, 1], [10.2, 7.7, 1],
+      [6.95, -2.3, 1.3], [7.2, 1, 1.2], [10.4, 0.7, 1.3], [12.6, 2.3, 1.2], [9.3, -12.4, 1.2], [10.2, -13.2, 1.4], [13.6, -9.8, 1.1], [14.4, -7.6, 1.2], [7, -12.6, 1.3], [7.6, -13.7, 1.2], [8.6, -13.5, 1.3], [12.9, -0.4, 1.2], [11.4, 3.6, 1.2], [12.4, 3.2, 1.1], [7.5, 6.1, 1.1], [6.7, -6.4, 1.2], [10.15, 2.55, 1.1], [8.8, 7.6, 1], [10.2, 7.7, 1],
       // street trees
       [15.2, 2.2, 1.1], [15, -3.2, 1.1], [15.3, -0.6, 1], [11.6, 5.7, 1], [13.2, 5.2, 1],
     ]) if (Math.hypot(x, z) < R - 0.3) wood(root, x, z, h, narr(x, z) - 0.02)
     // Lime trees along Finnmarkgata, on the side of the park.
-    for (let i = 0; i < 15; i++) { const k = 0.03 + i * 0.042, v = finnmark.c.getPointAt(k); tree(root, v.x + 0.78, v.z, 0.95, 0, greens[i % 3]) }
-    kit.forest(root, -8, 12, 8, 40, { kind: (p, x, z, h, y) => tree(p, x, z, h, y, greens[Math.floor(dice(z, x) * 4)]), size: 0.85, seed: 6, skip: (x, z) => z < 8 || st.taken(x, z) }); kit.forest(root, 4, 14, 6, 26, { kind: (p, x, z, h, y) => tree(p, x, z, h, y, greens[Math.floor(dice(z, x) * 4)]), size: 0.85, seed: 8, skip: (x, z) => z < 12 || st.taken(x, z) })
-    for (const [x, z] of [[-6.2, 3.5], [0.75, 0.9], [-0.55, -1.6], [-6.9, -4.2], [-5.4, 5.9], [2, 8.1], [4.5, 10.8], [8.6, -2.4]]) kit.lamp(root, x, z)
+    for (let i = 0; i < 13; i++) { const k = 0.055 + i * 0.042, v = finnmark.c.getPointAt(k); if (Math.abs(v.z + 4.7) > 0.55) tree(root, v.x + 0.78, v.z, 0.95, 0, greens[i % 3]) }
+    kit.forest(root, -8, 12, 8, 40, { kind: (p, x, z, h, y) => tree(p, x, z, h, y, greens[Math.floor(dice(z, x) * 4)]), size: 0.85, seed: 6, skip: (x, z) => z < 8 || st.taken(x, z, 0.6) }); kit.forest(root, 4, 14, 6, 26, { kind: (p, x, z, h, y) => tree(p, x, z, h, y, greens[Math.floor(dice(z, x) * 4)]), size: 0.85, seed: 8, skip: (x, z) => z < 12 || st.taken(x, z) })
+    for (const [x, z] of [[-6.2, 3.5], [0.75, 0.9], [-0.55, -1.6], [-6.9, -4.2], [-5.4, 5.9], [2, 8.1], [4.5, 10.8], [8.35, -2.1]]) kit.lamp(root, x, z)
 
     // Shrubs in flower, and wild flowers where nobody mows.
     for (const [x, z, c, d] of [[-6.3, 4.1, 3, 0], [-3.4, 4.9, 0, 2], [-9.6, -1, 7, 4], [-7.4, -3.4, 2, 1], [-10.6, -6, 1, 0], [-11.6, 2.5, 5, 7], [-3.4, -0.9, 7, 0]] as const) for (const [u, v, r] of [[0, 0, 0.32], [0.33, 0.12, 0.25], [-0.3, 0.14, 0.23]] as const) { soft(root, '#4a8a4e', r, x + u, r * 0.65, z + v, r * 0.85); for (let i = 0; i < 9; i++) { const a = i * 2.4, k = r * (0.35 + 0.07 * i); soft(root, petals[i % 4 ? c : d], 0.075, x + u + Math.cos(a) * k, r * 0.65 + r * 0.85 * Math.sqrt(Math.max(0, 1 - (k / r) ** 2)), z + v + Math.sin(a) * k, 0.06, 0.075, fewer) } }
@@ -226,7 +232,7 @@ export default defineScene(place, {
         zelda.g.position.y = 0.12 + 0.03 * awake * Math.abs(Math.sin(t * 6)); zelda.g.rotation.z = 0
         const up = hold(t, 8.6, 9, 9.8, 9.9) + hold(t, 12.6, 12.8, 13.3, 13.7); zara.g.rotation.z = 0.5 * up; zara.g.position.y = 0.12 + 0.22 * up + 0.16 * up * Math.abs(Math.sin(t * 9))
         show(expert.g, 1.3 * hold(t, 0.2, 0.5, 7.2, 7.6)); const oh = hold(t, 5, 5.2, 5.7, 6); expert.armR.rotation.set(-1.6 * hold(t, 1.5, 1.8, 4.6, 4.8) - 1.8 * hold(t, 5.7, 6, 6.5, 6.8), 0, 2.5 * oh); expert.armL.rotation.z = -2.5 * oh; expert.head.rotation.z = 0.35 * hold(t, 4.6, 4.9, 5.4, 5.7)
-        guard.g.visible = t > 9.7 && t < 12.6; const gx = 2.9 - 5.4 * part(t, 9.8, 12.5); guard.g.position.x = gx; guard.g.rotation.y = -Math.PI / 2 + 0.7 * hold(t, 10.8, 11, 11.5, 11.7); guard.walk(t * 9, 0.6); guard.armR.rotation.x = -1.4
+        guard.g.visible = t > 9.7 && t < 12.6; const gx = 2.2 - 3.1 * part(t, 9.8, 12.5); guard.g.position.x = gx; guard.g.rotation.y = -Math.PI / 2 + 0.7 * hold(t, 10.8, 11, 11.5, 11.7); guard.walk(t * 9, 0.6); guard.armR.rotation.x = -1.4
       },
       focus: 0.28, look: [0.1, 1, 0.2],
     })
@@ -299,7 +305,7 @@ export default defineScene(place, {
     // Low offices on the south side, so that the square stays open to the sun, and to you.
     const hub = kit.group(root, 3.3, 0, 13.6); hub.rotation.y = 0.12; kit.block(hub, '#b9785a', 1.7, 1.25, 0.9, 0, 0, { floors: 3, roof: '#6a5a58', bays: 5 }); kit.box(hub, '#ffc93c', 1.74, 0.26, 0.1, 0, 0.02, -0.46)
     // Market stalls and people with nowhere they need to be.
-    for (const [x, z, turn, c, i] of [[3.9, 10.55, -0.5, '#c8372d', 0], [2.9, 11.2, -0.25, '#2f6b5a', 1]] as const) { const g = kit.group(root, x, 0.05, z); g.rotation.y = turn; kit.box(g, '#a07c58', 0.7, 0.26, 0.34); for (let k = 0; k < 10; k++) kit.ball(g, petals[(k + i * 3) % 8], 0.055, -0.27 + 0.13 * (k % 5), 0.29, k > 4 ? 0.07 : -0.07); for (const s of [-1, 1]) kit.rod(g, '#f4efe2', [s * 0.33, 0, -0.14], [s * 0.33, 0.72, -0.14], 0.015); for (let k = 0; k < 6; k++) kit.box(g, k % 2 ? '#fff6e6' : c, 0.13, 0.03, 0.5, -0.325 + k * 0.13, 0.72, 0).rotation.x = 0.18; st.folk(g, 0, 0, -0.3, i + 2); st.folk(g, 0.15, 0, 0.42, i + 5, Math.PI) }
+    for (const [x, z, turn, c, i] of [[3.85, 10.35, -0.5, '#c8372d', 0], [2.9, 11.2, -0.25, '#2f6b5a', 1]] as const) { const g = kit.group(root, x, 0.05, z); g.rotation.y = turn; kit.box(g, '#a07c58', 0.7, 0.26, 0.34); for (let k = 0; k < 10; k++) kit.ball(g, petals[(k + i * 3) % 8], 0.055, -0.27 + 0.13 * (k % 5), 0.29, k > 4 ? 0.07 : -0.07); for (const s of [-1, 1]) kit.rod(g, '#f4efe2', [s * 0.33, 0, -0.14], [s * 0.33, 0.72, -0.14], 0.015); for (let k = 0; k < 6; k++) kit.box(g, k % 2 ? '#fff6e6' : c, 0.13, 0.03, 0.5, -0.325 + k * 0.13, 0.72, 0).rotation.x = 0.18; st.folk(g, 0, 0, -0.3, i + 2); st.folk(g, 0.15, 0, 0.42, i + 5, Math.PI) }
     for (const [x, z, i, turn] of [[1.5, 10.9, 1, 1], [1.8, 11, 4, -1.4], [4.2, 9.2, 3, 0.4]]) st.folk(root, x, 0.05, z, i, turn)
     // The metro, under a T.
     const subway = kit.group(root, metroAt[0], 0.04, metroAt[1]); kit.box(subway, '#6f6a72', 0.9, 0.06, 0.6); kit.box(subway, '#2b2a33', 0.7, 0.07, 0.42); for (const z of [-0.3, 0.3]) kit.box(subway, '#bfe4f2', 0.9, 0.34, 0.04, 0, 0, z)
@@ -479,8 +485,8 @@ export default defineScene(place, {
 
     // ---------- Kampen ----------
     const town = kit.live(root, kampenAt[0], 0, kampenAt[1]), rise = kit.hill(town, 0, 0, 2.7, 0.75, { colors: ['#94c56c', '#86ba62'], rough: 0.04, seed: 2 })
-    const homes = ([[-1.1, 0.75, '#e2a63c'], [0.05, 0.95, '#c8553d'], [1.2, 0.7, '#f4f1ea'], [-0.75, -0.45, '#5f8f9f'], [1.1, -0.5, '#8fb06a']] as const).map(([x, z, c], i) => { const y = Math.max(0, Math.min(rise(x, z + 0.4), rise(x, z - 0.4), rise(x, z))) - 0.03, g = kit.live(town, x, y, z); g.rotation.y = -0.1 + 0.12 * (i % 3); kit.box(g, '#a9a295', 0.86, 0.25, 0.86, 0, -0.2, 0); kit.house(g, c, 0, 0, { w: 0.8, d: 0.8, h: 0.62, y: 0.03 }); return g })
-    const brick = kit.live(town, 0.2, rise(0.2, -0.75) - 0.05, -0.85); kit.block(brick, '#b5563f', 1, 1.45, 0.8, 0, 0, { floors: 4, roof: '#5b5560' }); for (const x of [-0.3, 0.3]) kit.box(brick, '#8a4030', 0.14, 0.32, 0.14, x, 1.5, -0.15)
+    const homes = ([[-1.1, 0.75, '#e2a63c'], [0.05, 0.95, '#c8553d'], [1.2, 0.7, '#f4f1ea'], [-0.75, -0.45, '#5f8f9f'], [1.1, -0.5, '#8fb06a']] as const).map(([x, z, c], i) => { const y = Math.max(0, Math.min(rise(x, z + 0.4), rise(x, z - 0.4), rise(x, z))) - 0.03, g = kit.live(town, x, y, z); g.rotation.y = -0.1 + 0.12 * (i % 3); kit.box(g, '#a9a295', 0.86, 0.6, 0.86, 0, -0.55, 0); kit.house(g, c, 0, 0, { w: 0.8, d: 0.8, h: 0.62, y: 0.03 }); return g })
+    const brick = kit.live(town, 0.2, rise(0.2, -0.75) - 0.05, -0.85); kit.block(brick, '#b5563f', 1, 1.45, 0.8, 0, 0, { floors: 4, roof: '#5b5560' }); kit.box(brick, '#a9a295', 1.04, 0.6, 0.84, 0, -0.58, 0); for (const x of [-0.3, 0.3]) kit.box(brick, '#8a4030', 0.14, 0.32, 0.14, x, 1.5, -0.15)
     for (const [x, z] of [[-1.9, 0.2], [1.95, 0.3], [-2, -0.9], [2.2, 1.2]]) tree(town, x, z, 0.8, rise(x, z) - 0.03, greens[Math.floor(dice(x, z) * 4)])
     const clerk = kit.person(town, -2.4, 0, 1.7, { coat: '#26222f', trousers: '#26222f', hair: '#26222f', size: 1.45 }); kit.disk(clerk.head, '#26222f', 0.13, 0.02, 0, 0.12, 0); kit.disk(clerk.head, '#26222f', 0.09, 0.2, 0, 0.13, 0); kit.ball(clerk.head, '#8a8a90', 0.055, 0, 0.02, 0.06, 0.02, 0.03)
     const post = kit.live(town); kit.box(post, '#f4f1ea', 0.13, 0.8, 0.13); kit.box(post, '#24304a', 0.14, 0.16, 0.14, 0, 0.3, 0); kit.sign(post, '1878', 0.32, 0, 0.92, 0.08, { bg: '#24304a', ink: '#ffe9c8' })
@@ -567,7 +573,7 @@ export default defineScene(place, {
       for (let f = 0; f < floors; f++) { kit.box(g, ['#c9764f', '#5f8f9f', '#d9a53c', '#6b9a78'][n], 0.44, 0.13, 0.1, -0.16, 0.14 + f * each, 0.39); for (const [u, s] of [[-0.28, 1], [-0.05, 1], [0.28, 1], [-0.24, -1], [0.02, -1], [0.28, -1]]) kit.box(g, dice(f + n * 9, u * s) < 0.62 ? kit.window : kit.windowOff, 0.15, 0.16, 0.04, u, 0.24 + f * each, s * 0.35); for (const s of [-1, 1]) kit.box(g, dice(f + n, s) < 0.6 ? kit.window : kit.windowOff, 0.04, 0.16, 0.15, s * 0.42, 0.24 + f * each, 0) }
       return g
     })
-    for (const [x, z] of [[1.7, -0.1], [-1.75, 0.1], [0.1, -1.55]]) tree(root, enerAt[0] + x, enerAt[1] + z, 0.8, hillAt(x, z) - 0.03, greens[Math.floor(dice(x, z) * 4)])
+    for (const [x, z] of [[0.1, 1.8], [-1.75, 0.1], [0.1, -1.55]]) tree(root, enerAt[0] + x, enerAt[1] + z, 0.8, hillAt(x, z) - 0.03, greens[Math.floor(dice(x, z) * 4)])
     const village = ([[-1.35, -0.55, '#c8553d', 0.2], [-0.8, 0.95, '#e2a63c', -0.3], [0.1, 1.15, '#f4f1ea', 0.1], [0.95, 0.75, '#8fb06a', 0.4], [1.2, -0.35, '#b8803f', -0.2], [0.35, -1.05, '#9a8f80', 0.1], [-0.45, -1.15, '#a86a48', -0.15], [-1.5, 0.35, '#8a7a68', 0.3], [1.5, 0.35, '#7f8f86', -0.1]] as const).map(([x, z, c, turn]) => {
       const g = kit.live(ener, x, hillAt(x, z), z), legs = [-1, 1].map((s) => { const l = kit.live(g, s * 0.15, 0.02, 0); kit.rod(l, '#3a3036', [0, 0, 0], [0, -0.2, 0], 0.035); kit.box(l, '#3a3036', 0.09, 0.05, 0.16, 0, -0.24, 0.04); return l }); g.rotation.y = turn; kit.house(g, c, 0, 0, { w: 0.52, d: 0.6, h: 0.34, roof: '#7a4a3c', pitch: 0.5 }); return { g, legs, x, z, turn }
     })
@@ -584,7 +590,7 @@ export default defineScene(place, {
           // The first five leave for the museum, one behind the other. The rest were not so lucky.
           const saved = i < 5, up = pop(part(t, 1.1 + i * 0.12, 1.5 + i * 0.12)) * (t > 1.1 + i * 0.12 ? 1 : 0), s = 6 + i * 0.3, k = part(t, s, s + 2.7), away = saved ? 1 - part(k, 0.88, 1) : 1 - ramp(t, 7.2 + i * 0.1, 7.8 + i * 0.1), stand = saved ? hold(t, 5.6, 6, 9.6, 9.8) : 0
           show(g, up * away); legs.forEach((l, n) => { l.visible = stand > 0.01; l.scale.y = Math.max(tiny, stand); l.rotation.x = 0.7 * Math.sin(t * 13 + i + n * Math.PI) * (k > 0 && k < 1 ? 1 : 0) })
-          const to = ramp(k, 0, 0.45), px = lerp(lerp(x, -1.2, to), -2.7, ramp(k, 0.45, 1)), pz = lerp(lerp(z, -1.35, to), -0.7, ramp(k, 0.45, 1)); g.position.set(px, hillAt(px, pz) + 0.24 * stand + (k > 0 && k < 1 ? 0.07 * Math.abs(Math.sin(t * 13 + i)) : 0), pz); g.rotation.set(0, lerp(turn, -Math.PI / 2, ramp(k, 0, 0.12)), 0.08 * Math.sin(t * 13 + i) * (k > 0 && k < 1 ? 1 : 0))
+          const to = ramp(k, 0, 0.45), px = lerp(lerp(x, -1.2, to), -2.1, ramp(k, 0.45, 1)), pz = lerp(lerp(z, -1.35, to), -1.75, ramp(k, 0.45, 1)); g.position.set(px, hillAt(px, pz) + 0.24 * stand + (k > 0 && k < 1 ? 0.07 * Math.abs(Math.sin(t * 13 + i)) : 0), pz); g.rotation.set(0, lerp(turn, -Math.PI / 2, ramp(k, 0, 0.12)), 0.08 * Math.sin(t * 13 + i) * (k > 0 && k < 1 ? 1 : 0))
         })
         show(pump, 1.2 * pop(hold(t, 1.8, 2.1, 7, 7.4))); handle2.rotation.x = -0.6 * Math.abs(Math.sin((t - 2.6) * 5.2)) * hold(t, 2.6, 2.7, 5, 5.2)
         women.forEach((p, i) => { show(p.g, 1.2 * hold(t, 1.9 + i * 0.15, 2.2 + i * 0.15, 7.2, 7.7)); const x = [-0.02, -0.42, -0.72][i], z = [-0.28, 0.45, 0.62][i]; p.g.position.set(x, hillAt(x, z), z); p.g.rotation.y = i ? 1.2 : 0; if (i === 0) p.armR.rotation.x = p.armL.rotation.x = -1.2 - 0.5 * Math.abs(Math.sin((t - 2.6) * 5.2)) * hold(t, 2.6, 2.7, 5, 5.2); else p.head.rotation.y = 0.5 * Math.sin(t * 4 + i * 2); const bye = hold(t, 6, 6.3, 7.1, 7.4); p.armR.rotation.z = 2.5 * bye + 0.3 * bye * Math.sin(t * 14) })
@@ -616,8 +622,8 @@ export default defineScene(place, {
     // ---------- Tøyenparken on an ordinary evening ----------
     // Bellevue, an old farm that is now a kindergarten.
     kit.house(root, '#f0cf7a', 8.6, -5.75, { w: 0.85, d: 1.2, h: 0.62, turn: Math.PI / 2 - 0.15, roof: '#8d4b3a' }); for (const [x, z, i] of [[8.2, -4.85, 0], [8.6, -4.7, 3], [9, -4.9, 6]]) st.folk(root, x, 0.02, z, i, i).scale.setScalar(0.75)
-    for (const [x, z, c, i] of [[7.4, -1.4, '#c8553d', 1], [11.1, -0.1, '#3b7ea1', 4], [7.9, 1.6, '#e9b23b', 2], [12.2, 0.9, '#8f5fd0', 6], [6.6, -8, '#fff6e6', 3]] as const) { const g = kit.group(root, x, 0.03, z); g.rotation.y = i; kit.box(g, c, 0.62, 0.014, 0.46); kit.box(g, '#fff6e6', 0.62, 0.016, 0.07); st.folk(g, -0.2, 0.01, 0.02, i, 1, true); st.folk(g, 0.2, 0.01, 0, i + 3, -1.2, true); kit.box(g, i % 2 ? '#33394a' : '#a07c58', 0.14, 0.09, 0.1, 0, 0.01, -0.14) }
-    for (const [x, z] of [[7.6, -3.2], [9.2, 2.9], [10.7, -6.9]]) kit.lamp(root, x, z)
+    for (const [x, z, c, i] of [[7.4, -1.4, '#c8553d', 1], [11.1, -0.1, '#3b7ea1', 4], [8.35, 0.9, '#e9b23b', 2], [12.2, 0.9, '#8f5fd0', 6], [7.35, -7, '#fff6e6', 3]] as const) { const g = kit.group(root, x, 0.03, z); g.rotation.y = i; kit.box(g, c, 0.62, 0.014, 0.46); kit.box(g, '#fff6e6', 0.62, 0.016, 0.07); st.folk(g, -0.2, 0.01, 0.02, i, 1, true); st.folk(g, 0.2, 0.01, 0, i + 3, -1.2, true); kit.box(g, i % 2 ? '#33394a' : '#a07c58', 0.14, 0.09, 0.1, 0, 0.01, -0.14) }
+    for (const [x, z] of [[7.6, -3.2], [9.35, 2.5], [10.7, -6.9]]) kit.lamp(root, x, z)
     // The playground, all wood and rope.
     const play = kit.group(root, 11.2, 0.02, 1.9); kit.disk(play, '#e8d6a8', 0.75, 0.02, 0, 0, 0, 0.75, 18); for (const s of [-1, 1]) for (const z of [-0.12, 0.12]) kit.rod(play, '#c8553d', [s * 0.4, 0, z * 1.6], [s * 0.4, 0.62, 0], 0.02); kit.rod(play, '#c8553d', [-0.4, 0.62, 0], [0.4, 0.62, 0], 0.02)
     const swings = [-0.18, 0.18].map((x, i) => { const g = kit.live(play, x, 0.6, 0); for (const s of [-0.06, 0.06]) kit.rod(g, '#6b6a6a', [s, 0, 0], [s, -0.42, 0], 0.007); kit.box(g, '#33394a', 0.16, 0.02, 0.09, 0, -0.44, 0); st.folk(g, 0, -0.5, 0, i * 3 + 2, 0, true).scale.setScalar(0.7); return g })
@@ -625,29 +631,30 @@ export default defineScene(place, {
     const team = Array.from({ length: 8 }, (_, i) => { const p = kit.person(turf, 0, 0.03, 0, { coat: i % 2 ? '#e23b4e' : '#3b6ec8', trousers: '#ffffff', skin: skins[i % 5], hair: hairs[i % 4], size: 0.8 }); return p }), leather = kit.live(turf); kit.ball(leather, '#ffffff', 0.05)
     const passes: P2[] = [[-0.9, 0.3], [-0.2, -0.5], [0.4, 0.45], [1.25, 0], [0.7, -0.5], [0, 0.4], [-0.6, -0.35], [-1.25, 0.05]]
     // Two dogs that take their people for a walk, round the park and back.
-    const round = st.road([[5.6, -4.9], [8, -3.4], [9.8, -0.6], [9, 2.4], [6.8, 4.5]], 0.2), dogs = [0, 1].map((i) => { const p = kit.person(root, 0, 0, 0, { coat: ['#5b9a63', '#e9b23b'][i], skin: skins[i + 1], hair: hairs[i], size: 1.05 }), g = kit.live(root), c = ['#8a5230', '#3a3036'][i]; kit.ball(g, c, 0.13, 0, 0.14, 0, 0.06, 0.055); kit.ball(g, c, 0.06, 0.14, 0.22, 0); kit.ball(g, c, 0.035, 0.2, 0.2, 0); for (const s of [-1, 1]) { kit.ball(g, c, 0.022, 0.12, 0.25, s * 0.05, 0.04); for (const x of [-0.08, 0.08]) kit.rod(g, c, [x, 0, s * 0.035], [x, 0.12, s * 0.035], 0.015) } const tail = kit.live(g, -0.12, 0.17, 0); kit.rod(tail, c, [0, 0, 0], [-0.08, 0.09, 0], 0.013); return { p, g, tail } })
-    const buses = [st.bus(), st.bus()], cars = [['#e9b23b', finnmark, 0.6, 0.2], ['#3b7ea1', finnmark, 0.55, 0.7], ['#f4f1ea', jens, 0.5, 0.3], ['#5b9a63', sars, 0.45, 0.6], ['#c8553d', okern, 0.45, 0.4]].map(([c, r, v, from], i) => ({ g: kit.car(root, c as string), r: r as typeof jens, v: v as number, from: from as number, back: i % 2 === 1 })), bikes = [st.cyclist(1), st.cyclist(4)]
+    const round = st.road([[5.9, -4.6], [8, -3.4], [9.8, -0.6], [9.5, 1.1], [8.6, 2.1], [7.25, 2.7], [6.8, 4], [6.6, 4.3]], 0.2), dogs = [0, 1].map((i) => { const p = kit.person(root, 0, 0, 0, { coat: ['#5b9a63', '#e9b23b'][i], skin: skins[i + 1], hair: hairs[i], size: 1.05 }), g = kit.live(root), c = ['#8a5230', '#3a3036'][i]; kit.ball(g, c, 0.13, 0, 0.14, 0, 0.06, 0.055); kit.ball(g, c, 0.06, 0.14, 0.22, 0); kit.ball(g, c, 0.035, 0.2, 0.2, 0); for (const s of [-1, 1]) { kit.ball(g, c, 0.022, 0.12, 0.25, s * 0.05, 0.04); for (const x of [-0.08, 0.08]) kit.rod(g, c, [x, 0, s * 0.035], [x, 0.12, s * 0.035], 0.015) } const tail = kit.live(g, -0.12, 0.17, 0); kit.rod(tail, c, [0, 0, 0], [-0.08, 0.09, 0], 0.013); return { p, g, tail } })
+    const buses = [st.bus(), st.bus()], cars = [['#e9b23b', finnmark, 0.75, 0.6], ['#3b7ea1', finnmark, 0.5, 0.7], ['#f4f1ea', jens, 0.5, 0.3], ['#5b9a63', sars, 0.45, 0.6], ['#c8553d', okern, 0.45, 0.4]].map(([c, r, v, from], i) => ({ g: kit.car(root, c as string), r: r as typeof jens, v: v as number, from: from as number, back: i % 2 === 1 })), bikes = [st.cyclist(1), st.cyclist(4)]
     const shoppers = ([[toyengata, 0.5], [toyengata, 0.75], [jens, 0.5], [hagegata, 0.45], [finnmark, 0.55], [kampenRoad, 0.5]] as const).map(([r, k], i) => { const g = kit.live(root); st.folk(g, 0, 0, 0, i * 3 + 1, Math.PI / 2); return { g, r, from: Math.max(0.6, k * r.length - 1.6), i } })
+    // One speed and one lap for each lane, or the bus drives through the car in front.
     const traffic = (t: number) => {
       buses.forEach((g, i) => { const r = i ? toyengata : finnmark; st.ride(g, r, (t * 0.75 + i * 4 + 6) % (r.length + 5), 0.16, false) })
-      for (const { g, r, v, from, back } of cars) st.ride(g, r, (t * v + from * r.length) % (r.length + 2), 0.15, back, 0.85)
-      bikes.forEach((g, i) => { const r = i ? finnmark : toyengata; st.ride(g, r, (t * 0.5 + i * 7) % (r.length + 3), 0.27, true) })
-      for (const { g, r, from, i } of shoppers) { const span = Math.min(3.2, r.length - from - 0.6), u = (t * (0.2 + 0.04 * (i % 3)) + i * 1.7) % (span * 2), back = u > span; st.ride(g, r, back ? r.length - from - (span * 2 - u) : from + u, r.width / 2 + 0.13, back, 1, 0.03 + 0.025 * Math.abs(Math.sin(t * 6 + i))); g.rotation.z = 0 }
-      dogs.forEach(({ p, g, tail }, i) => { const u = (t * 0.028 + i * 0.9) % 2, back = u > 1, k = back ? 2 - u : u, put = (o: T.Object3D, ahead: number) => { const q = Math.min(1, Math.max(0, k + ahead * (back ? -1 : 1))), v = round.c.getPointAt(q), d = round.c.getTangentAt(q).multiplyScalar(back ? -1 : 1); o.position.set(v.x, 0.05, v.z); return d }; const d = put(p.g, 0), e = put(g, 0.05); p.g.rotation.y = face(d.x, d.z); p.walk(t * 6 + i, 0.5); p.armR.rotation.x = -0.9; g.rotation.y = Math.atan2(-e.z, e.x); g.position.y += 0.03 * Math.abs(Math.sin(t * 12)); tail.rotation.x = 0.7 * Math.sin(t * 13) })
+      for (const { g, r, v, from, back } of cars) st.ride(g, r, (t * v + from * r.length) % (r.length + 5), 0.15, back, 0.85)
+      bikes.forEach((g, i) => { const r = i ? finnmark : toyengata; st.ride(g, r, (t * 0.5 + i * 7) % (r.length + 5), 0.18, true) })
+      for (const { g, r, from, i } of shoppers) { const span = Math.min(3.2, r.length - from - 0.6), u = (t * (0.2 + 0.04 * (i % 3)) + i * 1.7) % (span * 2), back = u > span; st.ride(g, r, back ? r.length - from - (span * 2 - u) : from + u, r.width / 2 + 0.12, back, Math.min(1, 0.05 + 3 * Math.min(u % span, span - (u % span))), 0.03 + 0.025 * Math.abs(Math.sin(t * 6 + i))); g.rotation.z = 0 }
+      dogs.forEach(({ p, g, tail }, i) => { const u = (t * 0.028 + i * 0.9) % 2, back = u > 1, k = back ? 2 - u : u, put = (o: T.Object3D, ahead: number) => { const q = Math.min(1, Math.max(0, k + ahead * (back ? -1 : 1))), v = round.c.getPointAt(q), d = round.c.getTangentAt(q).multiplyScalar(back ? -1 : 1); const w = 0.14 * Math.min(1, 12 * Math.min(k, 1 - k)); o.position.set(v.x - d.z * w, 0.05, v.z + d.x * w); return d }; const d = put(p.g, 0), e = put(g, 0.05); p.g.rotation.y = face(d.x, d.z); p.walk(t * 6 + i, 0.5); p.armR.rotation.x = -0.9; g.rotation.y = Math.atan2(-e.z, e.x); g.position.y += 0.03 * Math.abs(Math.sin(t * 12)); tail.rotation.x = 0.7 * Math.sin(t * 13) })
       swings.forEach((g, i) => (g.rotation.x = 0.55 * Math.sin(t * 2.3 + i * 1.4)))
       const u = (t * 0.55) % passes.length, n = Math.floor(u), [a, b] = passes[n], [c, d] = passes[(n + 1) % passes.length], k = ramp(u - n, 0.25, 0.9), bx = lerp(a, c, k), bz = lerp(b, d, k); leather.position.set(bx, 0.08 + 0.18 * hop(k, 0, 1), bz)
       team.forEach((p, i) => { const keeper = i > 5, hx = keeper ? (i === 6 ? -1.22 : 1.22) : -0.9 + 0.36 * i, hz = keeper ? 0.25 * bz : i % 2 ? 0.42 : -0.42, pull = keeper ? 0 : 0.42, x = lerp(hx, bx, pull) + 0.05 * Math.sin(t * 2 + i), z = lerp(hz, bz * 0.8, pull) + (i % 2 ? 0.1 : -0.1); p.g.position.set(x, 0.03 + 0.03 * Math.abs(Math.sin(t * 9 + i)) * (keeper ? 0.3 : 1), z); p.g.rotation.y = face(bx - x, bz - z); p.walk(t * 9 + i, keeper ? 0.1 : 0.6) })
     }
 
     // ---------- more of Kampen: wooden houses along the street, and the brick church ----------
-    for (const [x, z, turn, c] of [[6.35, 13.95, 2.95, '#8fb06a'], [7.3, 13.98, 3.1, '#f4f1ea'], [8.2, 13.85, 3.2, '#c8553d'], [11.4, 9.9, -1.2, '#5f8f9f'], [11.5, 10.85, -1.2, '#e9b7a4']] as const) kit.house(root, c, x, z, { w: 0.76, d: 0.8, h: 0.6, turn, roof: ['#5a4a4a', '#8d4b3a'][Math.round(x) % 2] })
+    for (const [x, z, turn, c] of [[6.35, 14.05, 2.95, '#8fb06a'], [7.3, 14.08, 3.1, '#f4f1ea'], [8.2, 13.98, 3.2, '#c8553d'], [11.4, 9.9, -1.2, '#5f8f9f'], [11.5, 10.85, -1.2, '#e9b7a4']] as const) kit.house(root, c, x, z, { w: 0.76, d: 0.8, h: 0.6, turn, roof: ['#5a4a4a', '#8d4b3a'][Math.round(x) % 2] })
     const chapel = kit.group(root, 10.35, 0, 12.05), clay = '#b0583f', spire = '#5a626c'; chapel.rotation.y = -0.9
     kit.box(chapel, clay, 0.8, 0.85, 1.3, 0, 0, -0.1); kit.cut(chapel, spire, [[-0.48, 0], [0.48, 0], [0, 0.62]], 1.36, 0, 0.85, -0.1); kit.box(chapel, clay, 0.5, 1.7, 0.5, 0, 0, 0.65); kit.cone(chapel, spire, 0.4, 1.15, 0, 1.7, 0.65, 4).rotation.y = Math.PI / 4; kit.ball(chapel, '#e2b04a', 0.04, 0, 2.87, 0.65)
     kit.box(chapel, '#5a3f34', 0.2, 0.36, 0.04, 0, 0, 0.9); kit.box(chapel, kit.window, 0.14, 0.3, 0.04, 0, 1.15, 0.9); for (const s of [-1, 1]) for (const z of [-0.5, -0.1, 0.3]) kit.box(chapel, kit.window, 0.04, 0.4, 0.13, s * 0.4, 0.25, z)
 
     // A few people taking the long way round, and butterflies where the flowers are.
     const walkers = [['#d8573c', 1, 0], ['#3b7ea1', 2, 1], ['#8a5a9e', 0, 2]].map(([c, s, h]) => kit.person(root, 0, 0.05, 0, { coat: c as string, skin: skins[s as number], hair: hairs[h as number], size: 1.05 }))
-    const stroll = new T.CatmullRomCurve3([[-8.8, 2.3], [-7, 2.95], [-4.2, 2.8], [-0.9, 2.4], [0.1, 2.1], [-0.1, -0.5], [0.4, -3.4], [0.3, -6], [0.25, -3.4], [-0.3, -0.7], [0, 2], [-0.9, 2.5], [-4.2, 2.9], [-7, 3.05]].map(([x, z]) => new T.Vector3(x, 0.05, z)), true)
+    const stroll = new T.CatmullRomCurve3([[-8.8, 2.4], [-7, 3.05], [-4.2, 3], [-0.9, 2.55], [0.3, 2.2], [0.05, -0.5], [0.5, -3.4], [0.45, -5.7], [0.3, -6.2], [0.15, -5.7], [0.2, -3.4], [-0.3, -0.7], [-0.02, 1.9], [-0.9, 2.25], [-4.2, 2.7], [-7, 2.75]].map(([x, z]) => new T.Vector3(x, 0.05, z)), true)
     const moths = Array.from({ length: 5 }, (_, i) => { const g = kit.live(root), w = [-1, 1].map((s) => { const q = kit.live(g); kit.ball(q, petals[i], 0.07, 0, 0, s * 0.07, 0.01, 0.06); return q }); return { g, w } })
     every((t) => {
       traffic(t)
