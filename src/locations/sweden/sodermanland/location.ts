@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Södermanland',
   kind: 'area',
   tagline: 'Lakes, old oaks and a manor behind every second hill. In late May it all turns white, and people drive slowly.',
-  coords: [58.98, 16.95],
+  coords: [58.823, 16.953],
   secrets: {
     lion: {
       name: 'Leo, a lion of sorts',

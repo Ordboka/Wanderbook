@@ -6,6 +6,7 @@ import { carries } from '@/core/voyage'
 import { channel, cutting, distance, legs, rails } from '@/engine/journey'
 import { drive, layer, shuttle } from '@/engine/railway'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
+import { pilot, round, type Mark } from '@/engine/wayfinder'
 import { counties } from './counties'
 import place from './location'
 import { PLAIN, nextDoor } from './nextdoor'
@@ -18,7 +19,7 @@ const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, 
 
 export default defineScene(place, {
   view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, routes }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, pages, routes }) {
     // The coastal ship sails inside the islands, through sounds that are too narrow for this map. They are opened for her, and the railways get a level bed.
     const look = { rise: 0.74, size: SIZE }, raw = readTerrain(data as TerrainData, look), ways = Object.fromEntries(voyages.map((v) => [v.id, v.kind === 'ship' ? legs(v, raw.locate) : rails(v, raw.locate, raw.height)]))
     const sounds = [ways.coast, ways.fjord].map(channel), open: typeof sounds[number] = (y, x, z) => sounds.reduce((h, f) => f(h, x, z), y), tracks = voyages.filter((v) => v.kind === 'train').map((v) => ways[v.id]), beds = tracks.map(cutting), offRail = tracks.map(distance), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => open(beds.reduce((h, bed) => bed(h, x, z), y), x, z) })
@@ -50,7 +51,10 @@ export default defineScene(place, {
     }
 
     // ---------- the coastal express ----------
-    const route = new T.CatmullRomCurve3([[60.3, 4], [62.3, 2.9], [64, 6.4], [65.6, 10.4], [67, 11.4], [67.6, 10.6], [68.9, 12.7], [69.9, 16.4], [70.9, 21], [71.6, 25.6], [70.8, 31.2]].map(([a, b]) => spot(a, b).setY(0)))
+    // From Bergen to Kirkenes and back, by the ports of the real one, but outside the landmarks and stories that stand in the sea. Honningsvåg lies behind the North Cape here, where there is no room for her.
+    const coast = voyages.find((v) => v.id === 'coast')!, waypoint = (a: number, b: number, name?: string): Mark => { const { x, z } = spot(a, b); return [x, z, name] }, port = (s: { at: [number, number]; port: string }) => waypoint(...s.at, s.port)
+    const offshore = [...pages.values()].filter(Boolean).map((c): [number, number, number] => { const { x, z } = spot(...c!); return [x, z, 1] })
+    const lane = pilot(land.height, { reach: 29, step: 0.14, room: 0.2, inside: (x, z) => kit.land.inside(x, z, 0.5), keep: [...offshore, ...([[67.52, 12.1, 1.15], [60.6457, 3.7264, 0.6], [71.1, 25.6, 1.5]] as const).map(([a, b, r]): [number, number, number] => { const { x, z } = spot(a, b); return [x, z, r] })] })(...coast.stops.flatMap((s) => (s.port === 'Honningsvåg' ? [] : s.port === 'Bodø' ? [waypoint(66.75, 13.0), waypoint(67.0, 13.6), port(s)] : [port(s)])))
     const ship = carries(kit.live(root), 'coast'), hull = kit.live(ship)
     kit.area(hull, '#22242e', [[-0.5, -0.12], [0.3, -0.12], [0.56, 0], [0.3, 0.12], [-0.5, 0.12]], { h: 0.12, soft: false, y: -0.02 })
     kit.box(hull, '#c8372d', 0.86, 0.03, 0.23, -0.07, 0.09, 0)
@@ -59,13 +63,11 @@ export default defineScene(place, {
     kit.box(hull, '#ffffff', 0.44, 0.09, 0.17, -0.02, 0.24, 0)
     kit.disk(hull, '#c8372d', 0.05, 0.14, -0.14, 0.33, 0)
     const busy: T.Vector3[] = [] // where a sight needs the water for itself
+    const sails = round(ship, lane, { speed: 0.5, wait: 4, size: 0.85, late: 40 })
     const gulls = [0, 1, 2].map((i) => kit.gull(ship, 0, 0.7, 0, 0.62 + i * 0.08))
     every((t) => {
-      const k = 0.5 - 0.5 * Math.cos(t * 0.021 + 0.9), way = Math.sin(t * 0.021 + 0.9) >= 0 ? 1 : -1
-      route.getPointAt(k, ship.position)
-      ship.visible = busy.every((v) => v.distanceTo(ship.position) > 2.8)
-      const d = route.getTangentAt(k)
-      ship.rotation.y = Math.atan2(-d.z * way, d.x * way)
+      sails(t)
+      ship.visible &&= busy.every((v) => v.distanceTo(ship.position) > 2.8)
       gulls.forEach((g, i) => { const a = t * 0.9 + i * 2.1; g.position.set(Math.cos(a) * 0.6, 0.62 + 0.1 * Math.sin(t + i), Math.sin(a) * 0.4); g.rotation.y = -a - Math.PI / 2; g.flap(t * 9 + i) })
     })
     const funnel = new T.Vector3()
@@ -131,7 +133,7 @@ export default defineScene(place, {
     // Each train keeps to its own part of the rails that several lines share. The one to Røros starts in Hamar here, as it really does.
     const lay = layer(kit, root, land.height), railways = Object.fromEntries(voyages.filter((v) => v.kind === 'train').map((v) => [v.id, lay(ways[v.id])]))
     const train = kit.live(root), wagons = (p: T.Object3D, n: number, draw: typeof bergenTrain) => Array.from({ length: n }, (_, i) => { const g = kit.live(p); draw(kit, g, i); return g }), cars = wagons(train, 4, bergenTrain)
-    const others = ([['nordland', wagons(root, 4, nordlandTrain), 0.05, 0.95, 0.0154, 0.32], ['dovre', wagons(root, 4, dovreTrain), 0.2, 0.84, 0.017, 0.1], ['roros', wagons(root, 2, multiple('roros', 2)), 0.24, 0.8, 0.0165, 0.6], ['rauma', wagons(root, 2, raumaTrain), 0.24, 0.82, 0.05, 0.3], ['sorland', wagons(root, 4, sorlandTrain), 0.14, 0.95, 0.016, 0.75]] as const)
+    const others = ([['nordland', wagons(root, 4, nordlandTrain), 0.05, 0.95, 0.0154, 0.32], ['dovre', wagons(root, 4, dovreTrain), 0.2, 0.84, 0.017, 0.1], ['roros', wagons(root, 2, multiple('roros', 2)), 0.24, 0.8, 0.0165, 0.6], ['rauma', wagons(root, 2, raumaTrain), 0.24, 0.82, 0.05, 0.3], ['sorland', wagons(root, 4, sorlandTrain), 0.22, 0.95, 0.016, 0.75]] as const)
     const ferry = kit.live(root), [strait] = ways.fjord; fjordLine(kit, ferry)
     const set = kit.live(train)
     for (const [w, h, x, y] of [[1.3, 0.1, 0, -0.42], [1.3, 0.1, 0, 0.42], [0.1, 0.94, -0.6, -0.42], [0.1, 0.94, 0.6, -0.42]]) kit.box(set, '#7a4f35', w, h, 0.16, x, y, 0)

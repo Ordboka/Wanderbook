@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Skåne',
   kind: 'area',
   tagline: 'The far south, flat and yellow and full of good things to eat. It was Danish until 1658.',
-  coords: [55.93, 13.62],
+  coords: [55.867, 13.942],
   secrets: {
     stork: {
       name: 'The storks are back',

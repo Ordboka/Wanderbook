@@ -143,7 +143,7 @@ export default defineScene(place, {
     const gulls = [0, 1].map((i) => kit.gull(ferry, 0, 0.5, 0, 0.5 + i * 0.1)), clouds = [[-7.5, 5.6, -14, 1], [7.5, 5.4, 4, 0.9], [-13, 5.2, 6, 0.8]].map(([x, y, z, k]) => kit.cloud(root, x, y, z, k))
     every((t) => {
       for (const [id, cars, from, to, pace, start] of trains) drive(cars, railways[id], shuttle(from, to, t * pace + start))
-      for (const [g, [way], pace, start] of boats) { const w = t * pace + start, k = 0.5 - 0.5 * Math.cos(w), d = way.getTangentAt(k).multiplyScalar(Math.sin(w) < 0 ? -1 : 1); g.position.copy(way.getPointAt(k)); g.rotation.y = Math.atan2(-d.z, d.x) }
+      for (const [g, [way], pace, start] of boats) { const w = t * pace + start, k = 0.54 - 0.46 * Math.cos(w), d = way.getTangentAt(k).multiplyScalar(Math.sin(w) < 0 ? -1 : 1); g.position.copy(way.getPointAt(k)); g.rotation.y = Math.atan2(-d.z, d.x) }
       gulls.forEach((g, i) => { const a = t * 0.9 + i * 2.6; g.position.set(Math.cos(a) * 0.45, 0.5 + 0.08 * Math.sin(t + i), Math.sin(a) * 0.32); g.rotation.y = -a - Math.PI / 2; g.flap(t * 9 + i) })
       clouds.forEach((c, i) => { c.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
     })
