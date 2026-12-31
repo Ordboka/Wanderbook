@@ -24,6 +24,8 @@ export interface StageEvents {
   refused(message: string): void
   door(path: string): void
   sight(id: string): void
+  /** A sight with a song of its own plays that first. Says whether it has one. */
+  sing(id: string): boolean
   /** Has the visitor read about this sight? */
   read(id: string): boolean
   /** How many pixels at the bottom of the screen are behind a card. */
@@ -603,7 +605,7 @@ export class Stage {
   /** Read about a sight. The camera stays with it until leave(). */
   study(id: string) {
     const s = this.world?.sights.find((s) => s.id === id)
-    if (!s || this.dive) return
+    if (!s || this.dive || this.on.sing(id)) return
     this.reading = id
     const run = this.world!.perform(id), act = this.world!.acts.get(id), on = () => this.reading === id || (!!run && this.world!.running.includes(run))
     const still = (v: T.Vector3) => { v.copy(s.at); if (s.on) s.on.localToWorld(v); v.y *= 0.6 }

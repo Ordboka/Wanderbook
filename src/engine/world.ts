@@ -117,6 +117,7 @@ export class World {
   readonly running: Running[] = []
   /** The show for when everything here is found. */
   party?: Party
+  private playing?: Finale
   night = 0
   time = 0
   private frames: ((t: number, dt: number) => void)[] = []
@@ -240,9 +241,12 @@ export class World {
     if (found && !this.running.some((r) => r.id === id)) this.running.push({ id, ...found, t: 0, cue: 0, quiet: true })
   }
   /** Forget the show, to try another one. */
-  recast() { this.party?.stop(); this.party?.root.removeFromParent(); this.party?.works.dispose(); this.party = undefined }
+  recast() { this.party?.stop(); this.party?.root.removeFromParent(); this.party?.root.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose() }); this.party?.works.dispose(); this.party = undefined }
   /** Gets the show for a complete place going. `finale` is what its finale.ts says, if it has one. */
   celebrate(finale?: Finale) {
+    // Only one at a time: each of them takes things off the map its own way.
+    if (this.party && this.playing !== finale) this.recast()
+    this.playing = finale
     this.party ??= new Party(this, finale, this.loud)
     if (!this.party.root.parent) this.root.add(this.party.root)
     return this.party

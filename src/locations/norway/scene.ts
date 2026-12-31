@@ -4,6 +4,7 @@ import { PARENT } from '@/engine/beyond'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
 import { counties } from './counties'
+import { flagpole } from './flagpole'
 import place from './location'
 import { PLAIN, nextDoor } from './nextdoor'
 import { reindeer } from './shared'
@@ -464,6 +465,11 @@ export default defineScene(place, {
       },
       focus: 0.25, look: [0.1, 0.7, 0],
     })
+
+    // ---------- the national song ----------
+    // Next to the Eidsvoll building, where it was sung in public for the first time.
+    const pole = flagpole(kit, root, sound, -8.52, land.height(-8.52, 12.85), 12.85)
+    act('anthem', pole.target, pole.act)
 
     // ---------- the border ----------
     // East of Namsos, halfway up the country: a cleared strip with a row of cairns.

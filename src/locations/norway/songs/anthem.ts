@@ -1,16 +1,13 @@
 import * as T from 'three'
+import { meaning } from '@/core/language'
 import { dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
+import { lyrics } from '@/engine/lyrics'
 import { SUNRISE, defineFinale, type Cue } from '@/engine/party'
 import { V, beat, crowd, mould } from '@/engine/stagecraft'
 import { COAST, TAU, isTall, land, sea, views } from '../stage'
-import { anthem, aurora, bars, empty, homes, lyrics, many, poles, seasons, somebody, village } from '../story'
-
-export const title = 'Ja, vi elsker, line by line'
+import { anthem, aurora, bars, empty, homes, many, poles, seasons, somebody, village } from '../story'
 
 export default defineFinale({
-  text: 'The first verse of the national song: a land that rises, furrowed and weathered, out of the sea, with its thousand homes. It was sung in public for the first time on 17 May 1864. The Storting made it official only in 2019. Until then everybody had just agreed.',
-  source: 'https://snl.no/Ja,_vi_elsker_dette_landet',
-
   // The verse is the script. There is only sea, then the land rises, the weather goes at it, and a thousand homes light up. A mother and a father, and a night full of sagas that sinks down on the land as dreams. In the morning every home has its flag up.
   show(stage) {
     const { kit, root, sound, sparks } = stage, tall = isTall(), { floor } = land(), BPM = 88, GO = 2.4, at = (bar: number) => GO + bars(BPM, bar - 1), RISE = at(2) + 1.2, STORM = at(5), HOMES = at(7), LOVE = at(9), PARENTS = at(11), SAGA = at(13), DREAM = at(15), DAWN = at(17) - 0.8, FLAGS = at(19), END = at(21) + 2.2, YAW = COAST + 180, clock = { t: 0 }
@@ -35,8 +32,8 @@ export default defineFinale({
     const sun = kit.live(root); kit.ball(sun, kit.lit('#ffdf9a'), 1.7); kit.halo(sun, '#ffb45e', 17, 0, 0, 0, { always: true, strength: 0.7 })
     const p = V(), a = V(), q = new T.Quaternion(), e = new T.Euler(), over = sea(-2.5, 1.6, 0.4), whole = sea(-1.4, 1.6, 0), face = SEAT.clone().setY(0.85), HIGH = tall ? 1.36 : 1
     // Two bars of music are one line of the song, and every line has its own picture.
-    const look = { rise: { yaw: YAW + 4, pitch: 12, near: 0.42, high: 0.5, target: sea(-8, 2, 1.2) }, frem: { yaw: YAW - 4, pitch: 18, near: 0.44, high: 0.52, target: sea(-6.5, 1.8, 0.9) }, storm: { yaw: YAW + 6, pitch: 15, near: 0.24, high: 0.3, target: sea(-12.4, 3, 0.9) }, homes: { yaw: YAW - 4, pitch: 21, near: 0.33, high: 0.42, target: sea(-10.6, 2.2, 0.4) }, love: { yaw: YAW + 2, pitch: 32, near: 0.6, high: 0.6 * HIGH, target: over }, kin: { yaw: YAW + 10, pitch: 10, near: 0.105, high: 0.125, target: face }, saga: { yaw: YAW, pitch: 13, near: 0.62, high: 0.62 * HIGH, target: sea(-2, 1, 3.4) }, dream: { yaw: YAW - 4, pitch: 19, near: 0.5, high: 0.56, target: sea(-6, 2, 1.6) }, dawn: { yaw: YAW - 2, pitch: 20, near: 0.27, high: 0.33, target: sea(-13.8, 2.6, 0.6), down: tall ? 0.27 : 0.33 }, whole: { yaw: YAW + 2, pitch: 38, near: 0.68, high: 0.68 * HIGH, target: whole } }
-    const words = lyrics(stage, ([['Ja, vi elsker| dette landet', 1, look.rise], ['som det| stiger frem', 3, look.frem], ['furet, værbitt| over vannet', 5, look.storm], ['med de| tusen hjem', 7, look.homes], ['elsker, elsker det| og tenker', 9, look.love], ['på vår far| og mor', 11, look.kin], ['og den saganatt| som senker', 13, look.saga], ['drømmer| på vår jord', 15, look.dream], ['og den saganatt| som senker', 17, look.dawn], ['senker drømmer| på vår jord', 19, look.whole]] as const).map(([words, bar, view]) => ({ words, from: at(bar), to: bar === 19 ? END - 0.9 : at(bar + 2), ...view })))
+    const look = { rise: { yaw: YAW + 4, pitch: 12, near: 0.42, high: 0.5, target: sea(-8, 2, 1.2) }, frem: { yaw: YAW - 4, pitch: 18, near: 0.44, high: 0.52, target: sea(-6.5, 1.8, 0.9) }, storm: { yaw: YAW + 6, pitch: 15, near: 0.24, high: 0.3, target: sea(-12.4, 3, 0.9) }, homes: { yaw: YAW - 4, pitch: 21, near: 0.33, high: 0.42, target: sea(-10.6, 2.2, 0.4) }, love: { yaw: YAW + 2, pitch: 32, near: 0.6, high: 0.6 * HIGH, target: over, down: tall ? 0.235 : 0.225 }, kin: { yaw: YAW + 10, pitch: 10, near: 0.105, high: 0.125, target: face, down: tall ? 0.31 : 0.235 }, saga: { yaw: YAW, pitch: 13, near: 0.62, high: 0.62 * HIGH, target: sea(-2, 1, 3.4) }, dream: { yaw: YAW - 4, pitch: 19, near: 0.5, high: 0.56, target: sea(-6, 2, 1.6) }, dawn: { yaw: YAW - 2, pitch: 20, near: 0.27, high: 0.33, target: sea(-13.8, 2.6, 0.6), down: tall ? 0.29 : 0.35 }, whole: { yaw: YAW + 2, pitch: 38, near: 0.68, high: 0.68 * HIGH, target: whole, down: tall ? 0.215 : 0.225 } }
+    const words = lyrics(stage, ([['Ja, vi elsker| dette landet', 'Yes, we love| this country', 1, look.rise], ['som det| stiger frem', 'as it| rises forth', 3, look.frem], ['furet, værbitt| over vannet', 'furrowed, weathered,| above the water', 5, look.storm], ['med de| tusen hjem', 'with the| thousand homes', 7, look.homes], ['elsker, elsker det| og tenker', 'love, love it| and think', 9, look.love], ['på vår far| og mor', 'of our father| and mother', 11, look.kin], ['og den saganatt| som senker', 'and the saga night| that sends', 13, look.saga], ['drømmer| på vår jord', 'dreams| upon our earth', 15, look.dream], ['og den saganatt| som senker', 'and the saga night| that sends', 17, look.dawn], ['senker drømmer| på vår jord', 'sends dreams| upon our earth', 19, look.whole]] as const).map(([words, en, bar, view]) => ({ words, means: meaning('no', { en }), from: at(bar), to: bar === 19 ? END - 0.9 : at(bar + 2), ...view })))
     return {
       seconds: END,
       cues: [

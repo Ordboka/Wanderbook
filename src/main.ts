@@ -48,11 +48,13 @@ const stage = new Stage(document.querySelector('canvas')!, document.querySelecto
     sound.found()
     hud!.progressed(place, 'secrets')
   },
-  sight(id) {
-    const place = here!, news = progress.add(place.path, id)
-    sound.note(76, { voice: 'glass', vol: 0.06 })
-    hud!.sight(place, id)
-    if (news) hud!.progressed(place, 'sights')
+  sight: seen,
+  sing(id) {
+    const place = here!
+    // Nobody who asked for less movement gets it unasked. It is on the card.
+    if (!place.songs[id] || matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+    void sing(place, id)
+    return true
   },
   read: (id) => progress.has(here!.path, id),
 })
@@ -65,6 +67,7 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   north: () => stage.faceNorth(),
   closed: () => stage.leave(),
   party: (place) => party(place),
+  sing: (place, id) => void sing(place, id),
   skip: () => stage.endParty(),
   aside: (pixels) => stage.aside(pixels),
 })
@@ -83,6 +86,20 @@ async function party(place: Place, other?: Finale) {
   const after = () => { if (here === place) hud!.partied(place, finale ?? undefined) }
   // The first time, its sticker goes on the Wanderbook before there is anything to read.
   stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook.award(place, after); else after() })
+}
+function seen(id: string) {
+  const place = here!, news = progress.add(place.path, id)
+  sound.note(76, { voice: 'glass', vol: 0.06 })
+  hud!.sight(place, id)
+  if (news) hud!.progressed(place, 'sights')
+}
+/** The song of a sight, and then its card. */
+async function sing(place: Place, id: string) {
+  const song = await place.songs[id]().catch((error) => void console.error(error))
+  if (place !== here || document.body.classList.contains('partying')) return
+  if (!song) return seen(id)
+  hud!.partying()
+  stage.celebrate(song, () => { hud!.back(); if (here === place) seen(id) })
 }
 /** After arriving: is there a show to see? Nobody who asked for less movement gets one unasked. */
 function welcome(place: Place) {

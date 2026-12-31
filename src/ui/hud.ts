@@ -45,7 +45,7 @@ export function standing(progress: Progress, place: Place) {
 /** "3/6" with the colour of its kind: blue for sights, gold for secrets. */
 export const badge = (kind: Kind, t: Tally) => h(`span.badge.${kind}`, { title: `${t.found} of ${t.total} ${kind}`, 'aria-label': `${t.found} of ${t.total} ${kind}` }, String(t.found), h('i', {}, `/${t.total}`))
 
-interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; skip(): void; aside(pixels: number): void }
+interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; sing(place: Place, id: string): void; skip(): void; aside(pixels: number): void }
 
 export class Hud {
   private place?: Place
@@ -186,7 +186,8 @@ export class Hud {
   }
   sight(place: Place, id: string) {
     const s = place.info.sights![id]
-    this.open(place, 'sight', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s))
+    this.open(place, 'sight', s.icon, this.progress.when(place.path, id) ?? new Date(), h('b', {}, s.name), story(place, s),
+      !!place.songs[id] && h('div.choices', {}, h('button.more', { onclick: () => { this.close(); this.act.sing(place, id) } }, 'Play the song')))
   }
   /** After something new: is that the last sight, the last secret, or the last of everything? */
   progressed(place: Place, kind: Kind) {
@@ -215,10 +216,13 @@ export class Hud {
     this.whispers.replaceChildren(h('button.skip', { onclick: () => this.act.skip() }, 'Skip'))
     document.body.classList.add('partying')
   }
-  /** The show is over. What was it about, and is there another one waiting further up? */
-  partied(place: Place, about?: { text?: string; source?: string }) {
+  back() {
     document.body.classList.remove('partying')
     this.whispers.replaceChildren()
+  }
+  /** The show is over. What was it about, and is there another one waiting further up? */
+  partied(place: Place, about?: { text?: string; source?: string }) {
+    this.back()
     const next = address(place).slice(0, -1).reverse().find((p) => complete(this.progress, p) && !parties.had(p.path))
     this.open(place, 'all', '★', new Date(),
       h('b', {}, `${place.info.name} is complete`),

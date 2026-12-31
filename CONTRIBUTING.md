@@ -179,6 +179,10 @@ Titles can use the fonts in `ui/fonts.css`. Look at it on a phone too, where the
 
 Whoever finds everything in a place gets a sticker, on the Wanderbook and on the page of the place. Draw one for every new place, 120 by 120, in `src/ui/stickers/` (`east.ts`, `south.ts`, `north.ts` or `sweden.ts`). Pick the one thing the place is known for, and keep it so simple that it can be recognised at the size of a thumbnail. `kit.ts` has the shapes and the paint, and makes the name fit. A test fails when one is missing.
 
+### A sight with a song
+
+A sight can have a show of its own on the entire map: `songs/<id of the sight>.ts`, written like a finale. A tap plays it first and opens the card afterwards, and the card has a button to hear it again. `norway/songs/anthem.ts` is the national song, on the big flag at Eidsvoll. `lyrics()` in `engine/lyrics.ts` puts the words in the landscape one line at a time. Give every line a `means: meaning('no', { en: '…' })`: whoever reads another language than the song gets the translation below it, in parentheses. Use words that are free to use, and write the translation yourself.
+
 ## finale.ts
 
 When everything in a place is found, there is a show. You get one for free: a curtain call, where everything you found plays at once while the camera walks around the island.

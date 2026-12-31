@@ -2,12 +2,13 @@
 // With `npm run dev` they are hidden too, until the address says ?shows (http://localhost:5173/?shows#/norway/troms). Then there is a button for each.
 import type { Finale } from '@/engine/party'
 
+const songs = import.meta.glob<{ default: Finale }>('/src/locations/**/songs/*.ts')
 const files = import.meta.glob<{ default: Finale; title: string }>('/src/locations/**/shows/*.ts')
 
 export const open = () => new URLSearchParams(location.search).has('shows')
-/** The one in `shows/<name>.ts`, for the tools. */
+/** The one in `shows/<name>.ts` or `songs/<name>.ts`, for the tools. */
 export async function named(path: string, name: string) {
-  const load = files[`/src/locations/${path}/shows/${name}.ts`]
+  const load = files[`/src/locations/${path}/shows/${name}.ts`] ?? songs[`/src/locations/${path}/songs/${name}.ts`]
   if (!load) throw new Error(`${path} has no show called ${name}`)
   return (await load()).default
 }

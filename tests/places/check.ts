@@ -211,6 +211,12 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   }
   it('has a show for when it is complete, which plays, tidies up, and can be played again', async () => celebrate(await place.finale?.()), 60_000)
 
+  const songs = Object.entries(place.songs)
+  if (songs.length) it.each(songs)('has a sight with a song: %s', async (id, load) => {
+    expect(place.info.sights, 'songs/<id of a sight>.ts').toHaveProperty(id)
+    await celebrate(await load())
+  }, 60_000)
+
   const waiting = Object.keys(options).filter((f) => f.startsWith(`/src/locations/${path}/shows/`))
   if (waiting.length) it.each(waiting)('has another one to choose: %s', async (file) => {
     const { default: finale, title } = await options[file]()

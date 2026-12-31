@@ -14,7 +14,7 @@
 //   play=saw@2.5              a show at 2.5 seconds, with its own camera. @40% works too, and play=finale@8 is the celebration
 //   play=saw@2.5,free,dist=6  the same, with your own camera
 // And these become many views:
-//   film=saw/0.5              a whole show, a picture every half second (every second without /0.5). film=finale too, and film=finale:geese is the one in shows/geese.ts
+//   film=saw/0.5              a whole show, a picture every half second (every second without /0.5). film=finale too, and film=finale:geese is the one in shows/geese.ts or songs/geese.ts
 //   all=35+70                 every show of the place at 35 % and at 70 %
 //
 // W= and H= set the size of a picture, COLS= how many stand beside each other. HUD=1 is the whole page with cards and signs, for one view:
@@ -63,6 +63,7 @@ await withPlace(place, { width: W, height: H }, async (page) => {
       if (id && !big) {
         const it = w.shows.get(id) ?? w.acts.get(id)
         if (!it) return `No show called ${id}`
+        s.on.sing = () => false // the act itself. The song is film=finale:<id>
         w.shows.has(id) ? s.play(id) : s.study(id)
         film.pass(String(at).endsWith('%') ? (it.show.seconds * parseFloat(at)) / 100 : +at || 1)
       }

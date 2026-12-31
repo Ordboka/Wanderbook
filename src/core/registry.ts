@@ -20,6 +20,8 @@ export interface Place {
   landmark?(): Promise<Landmark>
   /** What makes the show for a complete place its own. */
   finale?(): Promise<Finale>
+  /** A sight can have a whole show of its own, on the entire map: songs/<id of the sight>.ts. It plays when somebody taps the sight, before the card opens. */
+  songs: Record<string, () => Promise<Finale>>
   /** Where the places inside are, by folder. */
   borders?(): Promise<Record<string, BorderData>>
   /** Its own border, much finer than the one its parent has. */
@@ -35,6 +37,7 @@ const arms = import.meta.glob<string>('/src/locations/**/arms.webp', { eager: tr
 const flags = import.meta.glob<string>('/src/locations/**/flag.svg', { eager: true, query: '?url', import: 'default' })
 const designs = import.meta.glob<() => Design>('/src/locations/**/design.ts', { eager: true, import: 'default' })
 const finales = import.meta.glob<Finale>('/src/locations/**/finale.ts', { import: 'default' })
+const songs = import.meta.glob<Finale>('/src/locations/**/songs/*.ts', { import: 'default' })
 const borders = import.meta.glob<Record<string, BorderData>>('/src/locations/**/counties.json', { import: 'default' })
 const fine = import.meta.glob<BorderData>('/src/locations/**/border.json', { import: 'default' })
 const lines = import.meta.glob<LineData>('/src/locations/**/lines.json', { import: 'default' })
@@ -56,6 +59,7 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
     scene: scenes[`${ROOT}${path}/scene.ts`],
     landmark: landmarks[`${ROOT}${path}/landmark.ts`],
     finale: finales[`${ROOT}${path}/finale.ts`],
+    songs: Object.fromEntries(Object.entries(songs).filter(([f]) => f.startsWith(`${ROOT}${path}/songs/`)).map(([f, load]) => [f.slice(f.lastIndexOf('/') + 1, -3), load])),
     borders: borders[`${ROOT}${path}/counties.json`],
     border: fine[`${ROOT}${path}/border.json`],
     lines: lines[`${ROOT}${path}/lines.json`],
