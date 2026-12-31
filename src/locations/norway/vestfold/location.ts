@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Vestfold',
   kind: 'city',
   tagline: 'Kings in the ground, whalers in bronze, and the end of the world with a view.',
-  coords: [59.13, 10.2],
+  coords: [59.28, 10.1],
   secrets: {
     girls: {
       name: 'Same bridge, new dresses',

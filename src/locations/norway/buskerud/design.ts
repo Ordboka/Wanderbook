@@ -10,6 +10,7 @@ export default defineDesign(() => ({
   pen: '#2b4b36',
   accent: '#8a4f0f',
   stamp: '#3f6b4f',
+  blank: `<path d="M8 40V20M40 40V20M6 24h36M6 33h36M12 40V16M36 40V16M18 38V14M24 38V13M30 38V14"/>`,
   face: 'IM Fell English',
   weight: 400,
   size: '25px',

@@ -9,6 +9,7 @@ export default defineDesign(() => ({
   pen: '#1d4a62',
   accent: '#8c4a10',
   stamp: '#26607c',
+  blank: `<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="11"/><path d="M24 7v6M24 35v6M7 24h6M35 24h6"/>`,
   face: 'Stardos Stencil',
   size: '22px',
   north: '#ffcf7a',

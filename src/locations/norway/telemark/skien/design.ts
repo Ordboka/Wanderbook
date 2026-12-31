@@ -9,6 +9,7 @@ export default defineDesign(() => ({
   pen: '#7d141f',
   accent: '#8c5a0c',
   stamp: '#7d141f',
+  blank: `<ellipse cx="24" cy="30" rx="18" ry="8"/><ellipse cx="24" cy="29" rx="11" ry="4.5"/>`,
   face: 'IM Fell English',
   weight: 400,
   size: '25px',

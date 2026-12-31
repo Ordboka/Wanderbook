@@ -9,6 +9,7 @@ export default defineDesign(() => ({
   pen: '#5a341c',
   accent: '#a33f2c',
   stamp: '#2f6b52',
+  blank: `<path d="M10 18h24v12q0 9-12 9T10 30zM34 21q7-1 7 5t-8 6M8 43h28"/>`,
   face: 'Oleo Script',
   weight: 400,
   north: '#ffcf7a',

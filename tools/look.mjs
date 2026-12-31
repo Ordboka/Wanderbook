@@ -10,13 +10,17 @@
 //   yaw=30,pitch=40,dist=12   your own camera, in degrees. x= y= z= is what it looks at
 //   night                     after dark
 //   names                     writes the ids of sights, secrets and [places] on the picture
+//   found                     every place on this map is finished: flags by day, light by night. found=oslo+troms for only those
 //   t=20                      after 20 seconds of everyday life (traffic!)
+//   pitch=-8                  from below, for what is in the rock (see touches.ts)
+//   dusk=0.5                  that far between day and night
 //   play=saw@2.5              a show at 2.5 seconds, with its own camera. @40% works too, and play=finale@8 is the celebration
 //   play=saw@2.5,free,dist=6  the same, with your own camera
 // And these become many views:
-//   film=saw/0.5              a whole show, a picture every half second (every second without /0.5). film=finale too, and film=finale:geese is the one in shows/geese.ts
+//   film=saw/0.5              a whole show, a picture every half second (every second without /0.5). film=finale too, and film=finale:geese is the one in shows/geese.ts or songs/geese.ts
 //   all=35+70                 every show of the place at 35 % and at 70 %
 //
+// `won` in a view shows the place as it is after its show: home,won
 // W= and H= set the size of a picture, COLS= how many stand beside each other. HUD=1 is the whole page with cards and signs, for one view:
 //   HUD=1 W=390 H=800 npm run look -- norway/oslo/sagene .cache/phone.png home
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -37,7 +41,8 @@ await withPlace(place, { width: W, height: H }, async (page) => {
     const [first, ...rest] = view.split(','), [kind, what] = first.split('='), more = rest.map((r) => `,${r}`).join('')
     if (kind === 'all') return shows.flatMap(([id]) => String(what ?? 50).split('+').map((p) => `play=${id}@${p}%${more}`))
     if (kind !== 'film') return [view]
-    const [id, step = 1] = what.split('/'), seconds = party(id) ? await page.evaluate(async (show) => { film.rest(false); await wanderbook.party(undefined, show); return wanderbook.stage.world.party.seconds }, id.split(':')[1]) : shows.find((s) => s[0] === id)?.[1]
+    const [id, step = 1] = what.split('/')
+    const seconds = party(id) ? await page.evaluate(async (show) => { film.rest(false); await wanderbook.party(undefined, show); return wanderbook.stage.world.party.seconds }, id.split(':')[1]) : shows.find((s) => s[0] === id)?.[1]
     if (!seconds) throw new Error(`No show called ${id}. There are: ${shows.map((s) => s[0]).join(' ')}`)
     return Array.from({ length: Math.ceil(seconds / step) }, (_, i) => `play=${id}@${+Math.max(0.1, i * step).toFixed(2)}${more}`)
   }))).flat()
@@ -53,16 +58,21 @@ await withPlace(place, { width: W, height: H }, async (page) => {
     const wrong = await page.evaluate(({ v, id, at, big }) => {
       const s = wanderbook.stage, w = s.world, h = s.home
       // Some shows only play after dark.
+      w.won = !!v.won
       if (!big) film.rest(!!v.night || (w.shows.get(id) ?? w.acts.get(id))?.show.when === 'night')
       const cam = { yaw: h.yaw, pitch: h.pitch, dist: h.dist, target: h.target.clone() }
       if (v.top) { Object.assign(cam, { yaw: -s.north, pitch: 89.9, dist: w.kit.land.reach * 3.65 * Math.max(1, 1 / s.camera.aspect) }); cam.target.set(0, 0, 0) }
       for (const k of ['yaw', 'pitch', 'dist']) if (k in v) cam[k] = v[k]
       if ('x' in v || 'z' in v) cam.target.set(v.x ?? 0, v.y ?? 0, v.z ?? 0)
       const put = () => { s.goal = { ...cam, target: cam.target.clone() }; s.eye = { ...cam, target: cam.target.clone() } }
-      if (!big) { put(); film.pass(v.t || 0.1) }
+      const done = v.found && (v.found === true || String(v.found).split('+'))
+      for (const d of w.doors) d.awake?.set(done === true || !!done && done.includes(d.path.split('/').pop()), s.on.flag(d.path))
+      if (!big) { put(); film.pass(v.t || (done ? 3 : 0.1)) }
+      if ('dusk' in v) { s.night = v.dusk; s.dark = v.dusk > 0.5; film.pass(0.001) }
       if (id && !big) {
         const it = w.shows.get(id) ?? w.acts.get(id)
         if (!it) return `No show called ${id}`
+        s.on.sing = () => false // the act itself. The song is film=finale:<id>
         w.shows.has(id) ? s.play(id) : s.study(id)
         film.pass(String(at).endsWith('%') ? (it.show.seconds * parseFloat(at)) / 100 : +at || 1)
       }

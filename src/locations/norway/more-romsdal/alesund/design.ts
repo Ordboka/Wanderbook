@@ -9,6 +9,7 @@ export default defineDesign(() => ({
   pen: '#1f5a5e',
   accent: '#b03a30',
   stamp: '#2c7d8c',
+  blank: `<path d="M12 42V20Q12 6 24 6t12 14v22zM24 6v36M12 24h24M16 24q0-10 8-10t8 10"/>`,
   face: 'Federo',
   weight: 400,
   size: '26px',
