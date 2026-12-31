@@ -9,8 +9,8 @@ export default defineTouches({
   found: 'anvil', dusk: { sky: ['#3f5aa8', '#ffb27c'], seconds: 6 },
   // Under the edge, round to the left: nobody has ever asked where it went when the summer was over.
   under(c) {
-    const { kit } = c, g = c.flank(-46, 0.32, 0.36), low = kit.live(g); g.scale.setScalar(2); kit.ball(g, '#33261f', 0.95, 0, 0.1, -0.42, 0.5, 0.5); kit.box(g, '#7a5f45', 1.2, 0.06, 0.6, 0, -0.27, -0.12); for (let i = 0; i < 26; i++) { const q = kit.box(g, i % 2 ? '#e2c25e' : '#cfa94a', 0.16, 0.014, 0.014, -0.34 + 0.68 * ((i * 0.37) % 1), -0.2 + 0.012 * (i % 3), 0.02 + 0.16 * ((i * 0.61) % 1)); q.rotation.y = i }
-    const r = rabbit(kit, g); r.scale.setScalar(0.5); r.position.set(-0.04, -0.2, -0.06); r.rotation.z = 0.12; r.head.rotation.set(0.25, 0, 0.3); r.arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 0.15))
-    lantern(c, low, 0.42, 0.18, 0.08, { color: '#ffb85c', size: 1.4, strength: 0.7 }); c.every((t) => { r.body.scale.y = 1 + 0.02 * Math.sin(t * 1.4); low.rotation.z = 0.05 * Math.sin(t * 1.3) })
+    const { kit } = c, g = c.flank(-46, 0.32, 0.36), low = kit.live(g); g.scale.setScalar(2); kit.ball(g, '#33261f', 0.95, 0, 0.1, -0.42, 0.5, 0.5); kit.box(g, '#7a5f45', 1.2, 0.06, 0.8, 0, -0.27, 0.06); for (let i = 0; i < 26; i++) { const q = kit.box(g, i % 2 ? '#e2c25e' : '#cfa94a', 0.16, 0.014, 0.014, -0.34 + 0.68 * ((i * 0.37) % 1), -0.2 + 0.012 * (i % 3), 0.12 + 0.3 * ((i * 0.61) % 1)); q.rotation.y = i }
+    const r = rabbit(kit, g); r.scale.setScalar(0.5); r.position.set(-0.27, -0.065, 0.25); r.rotation.set(0, 0.12, -1.42); r.head.rotation.set(0.1, 0, 0.22); r.ears.forEach((e, i) => (e.rotation.z = i ? -0.35 : 0.1)); r.arms.forEach((a, i) => (a.rotation.z = (i ? 1 : -1) * 0.15))
+    lantern(c, low, 0.52, 0.18, 0.3, { color: '#ffb85c', size: 1.4, strength: 0.7 }); c.every((t) => { r.body.scale.y = 1 + 0.02 * Math.sin(t * 1.4); low.rotation.z = 0.05 * Math.sin(t * 1.3) })
   },
 })

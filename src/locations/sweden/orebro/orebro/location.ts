@@ -33,9 +33,9 @@ The lift still goes up. From the top you see how flat this part of Sweden is, an
       name: 'Wadköping',
       icon: '🏘️',
       fact: 'A small quarter by the river, with wooden houses from the last centuries. They stood in the middle of Örebro until the 1960s, when it wanted a modern centre. So the best were moved here. The name comes from a town that exists only in novels.',
-      more: `Hjalmar Bergman, one of Sweden’s great novelists, grew up in Örebro and never quite got over it. In his books he turned it into Wadköping, a town where everybody knows everything about everybody. The best known is about Markurell, a large, loud innkeeper who loves his son and hardly anybody else. It came out in 1919. The town recognised itself, and was not altogether pleased.
+      more: `Hjalmar Bergman, one of Sweden’s great novelists, grew up in Örebro and never quite got over it. In his books he turned it into Wadköping, a town where everybody knows everything about everybody. The best known is about Markurell, a large, loud innkeeper who loves his son and hardly anybody else. It came out in 1919, and people loved it at once.
 
-When the old quarters had to go, in the 1960s, some of the houses were taken down, brought here and put up again around their yards. The new address opened in 1965. By then the town had forgiven him, and took the name from his books. There are shops, workshops and a café.
+When the old quarters had to go, in the 1960s, some of the houses were taken down, brought here and put up again around their yards. The new address opened in 1965. It got its name from his books. There are shops, workshops and a café.
 
 One of the houses is Kungsstugan, the King’s Cottage. Duke Karl, who later became king, stayed there while the castle was being done up. The paintings on its walls are from those years.`,
       source: 'https://sv.wikipedia.org/wiki/Wadk%C3%B6ping',
@@ -48,7 +48,7 @@ One of the houses is Kungsstugan, the King’s Cottage. Duke Karl, who later bec
 
 A frame of wood was covered in shingles, the same as on Swedish roofs, and more than 25 volunteers helped to put them on. A rabbit that size takes a lot of shingles, and behind the ears it is hard to reach.
 
-Engelbrekt had mines in the hills to the north, and a quarrel with the king’s bailiffs. One castle after another fell to him and his army of farmers and miners, and in the end he was given the one in Örebro to live in. He was used to being the biggest thing on the square. When the summer was over, he was again.`,
+Engelbrekt had mines in the hills to the north, and a quarrel with the king’s bailiffs. One castle after another fell to him and his army of farmers and miners, and in the end he held the one in Örebro himself. He was used to being the biggest thing on the square. When the summer was over, he was again.`,
       source: 'https://www.designboom.com/art/florentijn-hofman-big-yellow-rabbit/',
     },
   },
@@ -87,7 +87,7 @@ It is called Oset, the river mouth, and with Rynningeviken next door it is a nat
       fact: 'Two sons of a smith in Örebro gave Sweden its Bible. Olaus Petri helped to translate the New Testament in 1526. His brother Laurentius became archbishop, and had the whole book ready in 1541. The first of them also brought in a new letter: å.',
       more: `Swedish had a sound between a and o, and until then people had written it as they pleased. In the New Testament of 1526 it got a letter of its own, an a with a small ring on top. No other language had it. Later the Danes and the Norwegians took it over, but that was another four hundred years.
 
-The boys were born in the 1490s. Their father Peter had a smithy here and could pay for school, and both went on to study with Luther in Wittenberg. Their ideas were of use to King Gustav Vasa, who wanted to be master of the Church.
+The boys were born in the 1490s. Their father Peter had a smithy here and could pay for school, and Olaus went on to Wittenberg, where Luther was teaching. The brothers’ ideas were of use to King Gustav Vasa, who wanted to be master of the Church.
 
 Olaus also wrote history, and wrote it as he saw it. The king did not care for that. In January 1540 Olaus was sentenced to death, and here in Örebro of all places. The town of Stockholm helped him to pay his way out of it, and he went on writing. The brothers stand in bronze by the church that has his name.`,
       source: 'https://sv.wikipedia.org/wiki/Olaus_Petri',
