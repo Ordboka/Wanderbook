@@ -52,7 +52,7 @@ function gotheborg({ kit, root, sound, sparks, act }: Stage) {
       [HIT, () => { sound.note(28, { voice: 'wood', dur: 0.9, vol: 0.4 }); sound.hiss({ from: 700, to: 120, dur: 0.9, vol: 0.24 }); sparks.burst(g.localToWorld(V(X - 0.5, 0.05, ROCK[1])), { n: 26, colors: ['#ffffff', '#c98a3a', '#dfeef2'], up: 1.1, speed: 0.8 }) }], [5.7, () => sound.tune('60:.4 59:.4 58:.4 57:1.4', { bpm: 130, voice: 'brass', vol: 0.07 })], [7, () => sound.glide(260, 70, { dur: 2, vol: 0.05 })], ...steps(7.4, 9.8, 0.62, () => sound.hiss({ from: 600, to: 300, dur: 0.25, vol: 0.07 })), ...steps(9.8, 11, 0.22, () => sound.note(50, { voice: 'wood', dur: 0.06, vol: 0.14 })), [11.45, () => sound.hiss({ from: 2600, to: 900, dur: 0.25, vol: 0.14 })], ...steps(11.75, 13.5, 0.13, () => sound.note(91, { voice: 'glass', dur: 0.12, vol: 0.06 })),
       [14.9, () => sound.tune('60:1 62:1 64:1 65:1', { bpm: 170, voice: 'organ', vol: 0.05 })], [17.6, () => sound.note(55, { voice: 'wood', dur: 0.1, vol: 0.08 })], [18.7, () => { sound.tune('67:.5 72:.5 76:.5 79:1 76:.5 79:2', { bpm: 190, voice: 'brass', vol: 0.1 }); sparks.burst(g.localToWorld(V(0.1, 0.7, -0.1)), { n: 30, colors: ['#1267a8', '#fbcb16', '#ffffff'] }) }]],
     play: pose, idle: (t) => { ship.cloth.rotation.y = 0.3 * Math.sin(t * 4); ship.position.y = 0.02 + 0.006 * Math.sin(t * 1.5) },
-    focus: 0.135, look: [0.6, 0.08, 0.3], walk: [[0, 0, 24, 1.05], [8.6, 0, 24, 1.05], [9.8, 0, 25, 0.8], [14.2, 0, 25, 0.8], [15.4, 0, 24, 1.05]], photo: 18.2,
+    focus: 0.135, look: [0.6, 0.2, 0.24], walk: [[0, 0, 24, 1.05], [8.6, 0, 24, 1.05], [9.8, 0, 25, 0.8], [14.2, 0, 25, 0.8], [15.4, 0, 24, 1.05]], photo: 18.2,
   })
   pose(0)
 }
@@ -196,7 +196,7 @@ function poseidon({ kit, root, sound, sparks, act }: Stage) {
   act('poseidon', g, {
     seconds: 17.5,
     cues: [[0.3, () => { for (let i = 0; i < 9; i++) sound.hiss({ from: 700, to: 400, dur: 0.07, vol: 0.08 + 0.008 * i, delay: i * 0.13 }) }], [1.6, () => sound.glide(900, 250, { dur: 0.7, vol: 0.05 })], [2.4, () => sound.tune('67:.5 72:1.5', { bpm: 150, voice: 'brass', vol: 0.1 })], [3.0, () => sound.tune('60:.4 58:.9', { bpm: 130, voice: 'wood', vol: 0.12 })], ...[4.4, 4.9, 5.4, 7.4, 7.8].map((q): Cue => [q, () => sound.note(50, { voice: 'wood', dur: 0.1, vol: 0.12 })]), [7.45, () => sound.note(88, { voice: 'glass', dur: 0.4, vol: 0.12 })], ...[8.3, 8.8, 9.3, 9.8].map((q): Cue => [q, () => sound.hiss({ from: 1600, to: 700, dur: 0.6, vol: 0.13 })]), [8.95, () => sparks.burst(g.localToWorld(V(-0.1, 0.25, 0.88)), { n: 20, colors: ['#e3f2f6', '#ffffff'], up: 0.5, speed: 0.7 })], [9.6, () => sound.tune('76:.25 79:.25 76:.25 79:.25 84:.75', { bpm: 170, voice: 'glass', vol: 0.09 })], [14.3, () => { sound.tune('67:.5 67:.25 67:.25 72:.75 r:.25 67:.5 67:.25 67:.25 76:1.5', { bpm: 170, voice: 'brass', vol: 0.1 }); sparks.burst(g.localToWorld(V(0, 1.1, 0.1)), { n: 30, colors: ['#2f7fd0', '#ffffff'] }) }]],
-    play: pose, idle: (t) => p.fish.rotation.set(0, 0.1 * Math.sin(t * 2.2), 0), focus: 0.16, look: [0, 0.52, 0.3], walk: [[0, 0, 23, 0.9], [6, 0, 21, 0.82], [12.5, 0, 21, 0.82], [14.4, 0, 20, 0.86]], photo: 9.7,
+    play: pose, idle: (t) => p.fish.rotation.set(0, 0.1 * Math.sin(t * 2.2), 0), focus: 0.16, look: [0, 0.6, 0.3], walk: [[0, 0, 23, 0.9], [6, 0, 21, 0.82], [12.5, 0, 21, 0.82], [14.4, 0, 20, 0.86]], photo: 9.7,
   })
   pose(0)
 }

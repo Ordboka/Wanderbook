@@ -81,7 +81,7 @@ function finger({ kit, root, sound, sparks, secret }: Stage) {
   secret('finger', g, {
     seconds: 17.4,
     cues: [...[1.2, 1.8, 2.4, 3, 3.6].map((q, i): Cue => [q, () => sound.note(67 + i * 2, { voice: 'wood', dur: 0.12, vol: 0.14 })]), [3, () => sound.glide(900, 1300, { dur: 0.8, vol: 0.025 })], ...[4.45, 4.85].map((q): Cue => [q, () => sound.note(43, { voice: 'wood', dur: 0.12, vol: 0.32 })]), [5.4, () => sound.tune('60:.5 65:.5 69:.5 72:1', { bpm: 170, voice: 'brass', vol: 0.08 })], [6.3, () => sound.note(91, { voice: 'glass', dur: 0.8, vol: 0.16 })], [9.1, () => sound.tune('67:.5 67:.5 72:1', { bpm: 170, voice: 'brass', vol: 0.09 })], [10, () => sound.glide(520, 180, { dur: 2.4, vol: 0.04 })], [12.4, () => { sound.note(38, { voice: 'wood', dur: 0.4, vol: 0.3 }); sound.tune('72:.5 76:.5 79:.5 84:1.5', { bpm: 190, voice: 'brass', vol: 0.1 }); sparks.burst(g.localToWorld(V(0, 0.6, 0.1)), { n: 26, colors: ['#1267a8', '#fbcb16', '#ffffff'] }) }], [14.2, () => sound.tune('60:.3 60:.3', { bpm: 130, voice: 'wood', vol: 0.1 })], [15.4, () => sound.glide(380, 520, { dur: 0.2, vol: 0.06 })]],
-    play: pose, idle: (t) => { bird.rotation.y = 0.6 + 0.5 * Math.sin(t * 0.9); bird.position.y = 0.014 + 0.02 * Math.max(0, Math.sin(t * 2.3)) }, focus: 0.13, look: [-0.1, 0.1, 0.45], walk: [[0, 180, 27, 1]], photo: 9.35,
+    play: pose, idle: (t) => { bird.rotation.y = 0.6 + 0.5 * Math.sin(t * 0.9); bird.position.y = 0.014 + 0.02 * Math.max(0, Math.sin(t * 2.3)) }, focus: 0.13, look: [-0.1, 0.22, 0.4], walk: [[0, 180, 27, 1]], photo: 9.35,
   })
   pose(0)
 }
