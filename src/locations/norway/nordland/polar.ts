@@ -1,4 +1,4 @@
-// The music for the sun that sinks: a voice that goes up and down with it over a bass that only goes down, then cold and silence, and then drums and brass that pull it up again.
+// The music for a night in June: a waltz that is as light as the sky, a voice that goes up and down with the sun over it, a short and mild night, and then drums and brass that pull the sun out of bed.
 // It is a tune of our own. Every note of the voice is read off the letters, so the name is also what you hear.
 import { lerp, part, ramp } from '@/engine/ease'
 import type { Sound } from '@/engine/sound'
@@ -42,54 +42,56 @@ function build(a: BaseAudioContext, out: AudioNode, noise: AudioBuffer) {
 type Band = ReturnType<typeof build>
 type Bar = (g: Band, at: (beat: number) => number, B: number) => void
 
-/** One chord for every letter, over a bass that goes down like the sun: from D major to a bare fifth. */
-const CHORDS = [[50, 57, 62, 66, 69], [49, 57, 61, 64, 69], [47, 54, 62, 66, 71], [45, 57, 61, 64, 69], [43, 55, 59, 62, 67], [41, 53, 57, 62, 65], [40, 52, 58, 62, 67], [38, 50, 57, 62, 69]]
-const SCALE = [[2, 4, 6, 9, 11], [1, 4, 6, 9, 11], [2, 4, 6, 9, 11], [1, 4, 6, 9, 11], [2, 4, 7, 9, 11], [0, 2, 5, 7, 9], [2, 4, 7, 10], [2, 5, 9]]
+/** One chord for every letter. In the north they do not want to come down, and south of the circle the bass goes to bed. */
+const CHORDS = [[50, 57, 62, 66, 69], [54, 57, 62, 66, 69], [55, 59, 62, 67, 71], [57, 61, 64, 69, 73], [59, 62, 66, 69, 74], [52, 55, 59, 62, 67], [43, 55, 58, 62, 67], [38, 50, 57, 62, 66]]
+const SCALE = [[2, 4, 6, 9, 11], [2, 4, 6, 9, 11], [2, 4, 7, 9, 11], [1, 4, 6, 9, 11], [2, 4, 6, 9, 11], [2, 4, 7, 9, 11], [2, 5, 7, 9, 10], [2, 4, 6, 9]]
 /** The note of the chord's own scale that is nearest. */
 const nearest = (n: number, i: number) => { let best = n, far = 99; for (let m = Math.floor(n) - 7; m < n + 8; m++) if (SCALE[i].includes(((m % 12) + 12) % 12) && Math.abs(m - n) < far) { far = Math.abs(m - n); best = m } return best }
 
-/** What is played from which beat. `height` is where the sun is: 0 on the horizon and 1 at the top of a letter. */
+/** What is played from which beat. A beat has three steps. `height` is where the sun is: 0 on the horizon and 1 at the top of a letter. */
 const song = (height: (beat: number) => number): [from: number, bar: Bar][] => {
-  const pitch = (b: number) => nearest(lerp(62, 83, (height(b) + 0.15) / 1.15) - 3 * part(b, 6, 16), Math.min(7, Math.max(0, Math.floor(b / 2))))
+  const pitch = (b: number) => nearest(lerp(69, 86, height(b)) - 5 * part(b, 7.8, 8.6), Math.min(7, Math.max(0, Math.floor(b)))), step = 1 / 3, SUNG = 8.6
   return [
     // It comes in with the camera.
-    [-4.2, (g, at) => { g.strings(at(0), [50, 57, 62, 69], at(4) - at(0), 0.075); g.wash(at(0), 'bandpass', [300, 900], at(4.4) - at(0), 0.09, { rise: 1.2 }); [69, 74, 78, 81].forEach((n, i) => g.pluck(at(2.2 + i * 0.5), n, 0.07 + 0.015 * i, 0.5 - 0.3 * i)) }],
+    [-2.6, (g, at) => { g.strings(at(0), [50, 57, 62, 66], at(2.6) - at(0), 0.085, 1700); g.wash(at(0), 'bandpass', [400, 1200], at(2.7) - at(0), 0.08, { rise: 0.8 }); [62, 66, 69, 74, 78, 81].forEach((n, i) => g.pluck(at(0.6 + i * step), n, 0.09 + 0.01 * i, 0.5 - 0.2 * i)) }],
     [0, (g, at, B) => {
-      const N = 900, raw = Array.from({ length: N }, (_, i) => pitch((i / N) * 16.6)), r = Math.round((0.07 / (16.6 * B)) * N), way = raw.map((_, i) => { let s = 0; for (let k = -r; k <= r; k++) s += raw[Math.min(N - 1, Math.max(0, i + k))]; return s / (2 * r + 1) })
-      g.sing(at(0), way, 16.6 * B, (k) => 0.24 * ramp(k, 0, 0.02) * (1 - 0.35 * k) * (1 - ramp(k, 0.93, 1)))
+      const N = 700, raw = Array.from({ length: N }, (_, i) => pitch((i / N) * SUNG)), r = Math.round((0.045 / (SUNG * B)) * N), way = raw.map((_, i) => { let s = 0; for (let k = -r; k <= r; k++) s += raw[Math.min(N - 1, Math.max(0, i + k))]; return s / (2 * r + 1) })
+      g.sing(at(0), way, SUNG * B, (k) => 0.23 * ramp(k, 0, 0.03) * (1 - 0.3 * ramp(k, 0.6, 0.9)) * (1 - ramp(k, 0.9, 1)))
     }],
-    ...CHORDS.map((c, i): [number, Bar] => [i * 2, (g, at, B) => {
-      const fade = 1 - 0.05 * i; g.strings(at(0), c.slice(1), 2 * B, 0.085 * fade, 1500 - 110 * i); g.blow(at(0), c[0], 1.9 * B, 0.2 * fade, { open: 620, shut: 240, attack: 0.05, release: 0.3 }); g.tone(at(0), hz(c[0] - 12), hz(c[0] - 12), 0, 1.5 * B, 0.12)
-      for (const e of [0, 0.5, 1, 1.5]) g.pluck(at(e), pitch(i * 2 + e) + (i < 4 ? 0 : -12 * (e % 1 ? 1 : 0)), (e ? 0.075 : 0.11) * fade, e - 0.75)
-      if (i < 5) { g.drum(at(0), 0.34 - 0.04 * i); g.rim(at(1), 0.35 - 0.06 * i, 0.3) }
+    ...CHORDS.map((c, i): [number, Bar] => [i, (g, at, B) => {
+      const south = i > 4, fade = south ? 0.95 - 0.1 * (i - 5) : 1; g.strings(at(0), c.slice(1), B, 0.085 * fade, 1900 - 130 * i); g.blow(at(0), c[0], 0.8 * B, 0.2 * fade, { open: 700, shut: 240, attack: 0.03, release: 0.12 }); g.tone(at(0), hz(c[0] - 12), hz(c[0] - 12), 0, 0.9 * B, 0.12)
+      // One on the ground and two on the toes.
+      for (const k of [0, 1, 2]) { g.pluck(at(k * step), k ? c[k + 2] + (south ? 0 : 12) : c[0] + 12, (k ? 0.1 : 0.12) * fade, 0.5 * (k - 1)); if (!south && k) g.rim(at(k * step), 0.26, 0.4 * k - 0.6) } g.drum(at(0), 0.34 * fade)
       // The line on the map, one dash after the other.
-      if (i === 2) for (let k = 0; k < 8; k++) g.ice(at(1.05 + k * 0.11), 98 - k * 2 - (k > 3 ? 1 : 0), 0.026, 0.5 - k * 0.12)
+      if (i === 4) for (let k = 0; k < 6; k++) g.ice(at(0.45 + k * 0.1), 98 - k * 2, 0.028, 0.5 - k * 0.16)
     }]),
-    // Nothing. Wind, and ice.
-    [16.6, (g, at) => { g.wash(at(0), 'bandpass', [420, 260], at(5) - at(0), 0.2, { rise: 0.7, q: 1.6, side: -0.3 }); g.tone(at(0), hz(26), hz(26), 0, 2.2, 0.16); [[0.2, 86], [1.1, 93], [1.9, 89], [2.6, 81]].forEach(([b, n], i) => g.ice(at(b), n, 0.075, i % 2 ? 0.5 : -0.5)) }],
-    [20, (g, at, B) => {
-      g.tone(at(0), 190, 82, 0.05, 0.2, 0.42, 'triangle'); g.rim(at(0), 1.5); g.rim(at(0.12), 0.6)
-      ;[50, 53, 57, 62, 65].forEach((n, i) => { const b = 0.5 + i * 0.5, s = 0.8 - i * 0.36; g.wash(at(b), 'bandpass', [240, 1500], 1.5, 0.36, { side: s, rise: 0.16, q: 0.8 }); g.wash(at(b), 'lowpass', [500, 130], 0.6, 0.45, { side: s, rise: 0.02 }); g.drum(at(b), 0.55 + 0.07 * i, 44 + i * 3, s * 0.6); g.brass(at(b), [n], (3 - i * 0.4) * B, 0.15, 1300 + 100 * i) })
+    // A mild night. Somebody breathes, a bird has not gone to bed.
+    [8.5, (g, at) => { g.strings(at(0), [50, 57, 61, 66], at(2.4) - at(0), 0.085, 900); g.wash(at(0), 'bandpass', [500, 330], at(2.6) - at(0), 0.13, { rise: 0.5, q: 1.4, side: -0.3 }); g.tone(at(0), hz(38), hz(38), 0, 1.5, 0.14); for (const [b, n, v] of [[0.35, 86, 0.05], [0.52, 90, 0.05], [0.69, 86, 0.04], [1.5, 88, 0.045], [1.67, 93, 0.045], [1.84, 90, 0.035]]) g.tone(at(b), hz(n) * 0.97, hz(n), 0.05, 0.16, v); g.pluck(at(1), 69, 0.08, -0.4); g.pluck(at(2), 66, 0.07, 0.4) }],
+    [11, (g, at, B) => {
+      g.tone(at(0), 190, 82, 0.05, 0.2, 0.42, 'triangle'); g.rim(at(0), 1.5); g.rim(at(0.1), 0.6)
+      ;[50, 57, 62].forEach((n, i) => { const b = 0.34 + i * 0.67, s = 0.7 - i * 0.6; g.wash(at(b), 'bandpass', [240, 1500], 1.4, 0.38, { side: s, rise: 0.14, q: 0.8 }); g.wash(at(b), 'lowpass', [500, 130], 0.6, 0.42, { side: s, rise: 0.02 }); g.drum(at(b), 0.65 + 0.08 * i, 46 + i * 4, s * 0.6); g.brass(at(b), [n, n + 7], (2.3 - i * 0.6) * B, 0.14, 1500 + 150 * i) })
     }],
-    // On their way. Bows on low strings, and drums that are getting nearer.
-    [23, (g, at, B) => { for (let k = 0; k < 16; k++) { const b = k / 4, n = [38, 38, 50, 38, 34, 34, 46, 36][Math.floor(k / 2) % 8]; g.blow(at(b), n + 12, 0.17 * B, 0.13 + 0.006 * k, { open: 900 + 40 * k, shut: 300, attack: 0.012, release: 0.05 }); if (k % 2 === 0 || k > 9) g.drum(at(b), 0.2 + 0.03 * k, k % 4 ? 72 : 52, k % 2 ? 0.4 : -0.3) } g.strings(at(0), [62, 65, 69], 2 * B, 0.07); g.strings(at(2), [58, 65, 70], B, 0.08); g.strings(at(3), [60, 64, 67], B, 0.09)
-      for (let j = 0; j < 5; j++) { const b = 3 + j * 0.2, n = [50, 57, 62, 65, 69][j]; g.pluck(at(b), n, 0.24, 0.5 - j * 0.25); g.tone(at(b), hz(n) * 0.94, hz(n), 0.09, 0.3, 0.08, 'sawtooth') } }],
-    // Heave, heave, HEAVE, for every letter.
-    ...([[46, [58, 62, 65]], [48, [60, 64, 67]], [50, [62, 65, 69]], [53, [65, 69, 72]]] as [number, number[]][]).map(([low, c], i): [number, Bar] => [27 + i, (g, at, B) => {
-      for (const h of [0, 1, 2]) { g.drum(at(h / 3), [0.75, 0.6, 0.95][h], h === 2 ? 48 : 60, h - 1); g.blow(at(h / 3), low, 0.24 * B, 0.3, { open: 1100 + 250 * h, shut: 260, attack: 0.015, release: 0.05 }) } g.brass(at(0), c, 0.86 * B, 0.16 + 0.015 * i, 1700 + 200 * i); g.tone(at(0), hz(low - 12), hz(low - 12), 0, B, 0.13); g.wash(at(0.95), 'bandpass', [900, 420], 0.45, 0.2, { side: 0.3 - 0.2 * i })
+    // Along the whole coast. A gallop, because that is what three steps to a beat turn into when they are in a hurry.
+    [12.5, (g, at, B) => { for (let k = 0; k < 12; k++) { const b = k / 3, low = [38, 36, 43, 45][Math.floor(k / 3)]; g.blow(at(b), k % 3 === 1 ? low + 19 : low + 12, 0.24 * B, 0.15 + 0.006 * k, { open: 1000 + 50 * k, shut: 300, attack: 0.012, release: 0.05 }); if (k % 3 !== 1) g.drum(at(b), (k % 3 ? 0.26 : 0.42) + 0.02 * k, k % 3 ? 74 : 54, k % 3 ? 0.4 : -0.3) }
+      ;[[62, 66, 69], [60, 64, 67], [59, 62, 67], [61, 64, 69]].forEach((c, i) => { g.strings(at(i), c.map((n) => n + 12), B, 0.07, 1800); g.brass(at(i), c, 0.8 * B, 0.09 + 0.02 * i, 1500 + 150 * i) })
+      // Three ropes that go tight.
+      for (let j = 0; j < 3; j++) { const b = 2.9 + j * 0.34, n = [50, 57, 62][j]; g.pluck(at(b), n, 0.26, 0.5 - j * 0.5); g.tone(at(b), hz(n) * 0.94, hz(n), 0.09, 0.3, 0.08, 'sawtooth') } }],
+    // Heave, heave, HEAVE.
+    ...([[16.5, 43, [59, 62, 67, 71]], [18, 48, [60, 64, 67, 72]]] as [number, number, number[]][]).map(([from, low, c], i): [number, Bar] => [from, (g, at, B) => {
+      for (const h of [0, 1, 2]) { const b = h / 2; g.drum(at(b), [0.75, 0.7, 1][h], h === 2 ? 48 : 58, 0.3 * (h - 1)); g.drum(at(b + step), 0.34, 78, 0.5); g.blow(at(b), low, 0.4 * B, 0.32, { open: 1100 + 250 * h, shut: 260, attack: 0.015, release: 0.06 }); g.brass(at(b), c.map((n) => n + (h === 2 ? 0 : -[5, 3][h])), 0.42 * B, 0.13 + 0.015 * h + 0.015 * i, 1600 + 250 * h); g.tone(at(b), hz(low - 12), hz(low - 12), 0, 0.45 * B, 0.13) } g.wash(at(1.45), 'bandpass', [900, 420], 0.45, 0.2, { side: 0.3 - 0.4 * i })
     }]),
-    [31, (g, at, B) => {
+    [19.5, (g, at, B) => {
       for (const h of [0, 1, 2, 3]) { const b = h * 0.75; g.drum(at(b), 0.85 + 0.06 * h, 50); g.drum(at(b + 0.375), 0.4 + 0.1 * h, 74, h % 2 ? 0.5 : -0.5); g.blow(at(b), 45, 0.6 * B, 0.32, { open: 1000 + 250 * h, shut: 260, attack: 0.02, release: 0.06 }); g.tone(at(b), hz(33), hz(33), 0, 0.7 * B, 0.14); g.brass(at(b), [[57, 62, 64], [57, 62, 66], [57, 62, 67], [57, 61, 64, 69]][h], 0.66 * B, 0.18, 1900 + 200 * h) }
       for (let k = 0; k < 6; k++) g.drum(at(2.25 + k * 0.125), 0.25 + 0.1 * k, 66, 0.2)
     }],
     // There. And then you can hear who was in it.
-    [34, (g, at, B) => { g.drum(at(0), 1.35, 44); g.brass(at(0), [50, 57, 62, 66, 69], 0.7 * B, 0.19, 2500); g.tone(at(0), hz(38), hz(38), 0, 1, 0.22); g.wash(at(0.05), 'bandpass', [1100, 350], 0.8, 0.3)
-      g.blow(at(0.8), 36, 0.75 * B, 0.3, { open: 700, shut: 200, attack: 0.16, release: 0.1, spread: 40 }); g.tone(at(1.75), 620, 900, 0.3, 0.42, 0.045)
-      for (let j = 0; j < 5; j++) { const b = 0.5 + (0.24 + j * 0.09) / B; g.drum(at(b), 0.5, 88, 0.6 - j * 0.3); g.wash(at(b + 0.05), 'bandpass', [2300, 1300], 0.55, 0.13, { side: 0.6 - j * 0.3 }) } }],
-    // Morning.
-    [36.4, (g, at, B) => { g.wash(at(-0.5), 'bandpass', [500, 1700], 0.75 * B, 0.12, { rise: 0.2 }); g.brass(at(0), [50, 57, 62, 66], 1.9 * B, 0.19, 2000); g.brass(at(2), [55, 59, 62, 67], 0.9 * B, 0.18, 2000); g.strings(at(0), [62, 66, 69, 74, 78], 2 * B, 0.15, 2700); g.strings(at(2), [62, 67, 71, 74, 79], B, 0.15, 2700); g.strings(at(3), [50, 57, 62, 66, 69, 74, 81], 2.2 * B, 0.14, 2700); g.brass(at(3), [50, 57, 62, 66, 69], 1.9 * B, 0.18, 2100); [[0, 38], [2, 43], [3, 38]].forEach(([b, n]) => { g.drum(at(b), 0.6, 50); g.tone(at(b), hz(n), hz(n), 0, 1.6 * B, 0.2) })
+    [22.5, (g, at, B) => { g.drum(at(0), 1.35, 44); g.brass(at(0), [50, 57, 62, 66, 69], 0.5 * B, 0.19, 2500); g.tone(at(0), hz(38), hz(38), 0, 0.8, 0.22); g.wash(at(0.05), 'bandpass', [1100, 350], 0.7, 0.3)
+      g.blow(at(0.6), 36, 0.8 * B, 0.32, { open: 700, shut: 200, attack: 0.16, release: 0.1, spread: 40 }); g.tone(at(1.55), 620, 900, 0.3, 0.42, 0.045)
+      for (let j = 0; j < 3; j++) { const b = 0.4 + (0.24 + j * 0.14) / B; g.drum(at(b), 0.6, 88, 0.5 - j * 0.5); g.wash(at(b + 0.04), 'bandpass', [2300, 1300], 0.55, 0.14, { side: 0.5 - j * 0.5 }) } }],
+    // Morning, and the waltz again.
+    [24.7, (g, at, B) => { g.brass(at(0), [50, 57, 62, 66], 0.95 * B, 0.18, 2000); g.brass(at(1), [55, 59, 62, 67], 0.9 * B, 0.18, 2000); g.strings(at(0), [62, 66, 69, 74, 78], B, 0.15, 2700); g.strings(at(1), [62, 67, 71, 74, 79], B, 0.15, 2700); g.strings(at(2), [50, 57, 62, 66, 69, 74, 81], 1.6 * B, 0.14, 2700); g.brass(at(2), [50, 57, 62, 66, 69], 1.3 * B, 0.18, 2100); [[0, 38], [1, 43], [2, 38]].forEach(([b, n]) => { g.drum(at(b), 0.6, 50); g.tone(at(b), hz(n), hz(n), 0, 0.95 * B, 0.2) })
       // Eight notes, one for each letter.
-      ;[74, 78, 81, 86, 83, 86, 88, 90].forEach((n, i) => { g.pluck(at(0.25 + i * 0.375), n, 0.17, 0.6 - i * 0.16); if (i > 5) g.ice(at(0.25 + i * 0.375), n, 0.05) }); g.ice(at(3.4), 93, 0.06) }],
+      ;[74, 78, 81, 83, 86, 83, 86, 90].forEach((n, i) => { g.pluck(at(i * step), n, 0.17, 0.6 - i * 0.16); if (i > 5) g.ice(at(i * step), n, 0.05) }) }],
   ]
 }
 
