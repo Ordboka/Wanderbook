@@ -8,7 +8,7 @@ import { town } from './town'
 
 export default defineScene(place, {
   // From a boat, as the merchants saw it: the wall, the red roofs behind it, the white cathedral with its black hats, and the klint on top.
-  view: { yaw: 0, pitch: 37, distance: 21, target: [-0.3, 0.3, -0.7], portrait: { yaw: 0, pitch: 46, distance: 34, target: [-0.6, 0.3, -0.6] } },
+  view: { yaw: 0, pitch: 37, distance: 21, target: [-0.3, 0.3, -0.7], portrait: { yaw: 0, pitch: 46, distance: 28, target: [-0.5, 0.3, 0.3] } },
   outside: { houses: 0.05, woods: 0.7 },
   north: 360 - AWAY,
   // The last week of August: the guests have gone home, the grass is dry, the roses are not finished, and the sun stands low over the sea.
