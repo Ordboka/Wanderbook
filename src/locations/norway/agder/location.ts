@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Agder',
   kind: 'area',
   tagline: 'The south: white houses and warm rocks by the sea, deep forest behind, and somewhere in between a small wooden boat going tonk, tonk, tonk.',
-  coords: [58.35, 7.85],
+  coords: [58.505, 7.67],
   was: ['norway/kristiansand#lindesnes', 'norway/kristiansand#under', 'norway/kristiansand#lookout', 'norway/kristiansand#steam'],
   secrets: {
     sheep: {

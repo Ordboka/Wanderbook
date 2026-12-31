@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Västernorrland',
   kind: 'area',
   tagline: 'Land that is still climbing out of the sea, a bridge that grows in summer, and three weeks of television about elk.',
-  coords: [63.12, 17.75],
+  coords: [63.12, 17.635],
   secrets: {
     elk: {
       name: 'Waiting for the elk',
