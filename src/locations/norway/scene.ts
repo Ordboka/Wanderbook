@@ -4,7 +4,9 @@ import { PARENT } from '@/engine/beyond'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
 import { counties } from './counties'
+import { POLE, flagpole } from './flagpole'
 import place from './location'
+import { distance, dress, ground as soil, plots, waters } from './nature'
 import { PLAIN, nextDoor } from './nextdoor'
 import { reindeer } from './shared'
 import data from './terrain.json'
@@ -13,12 +15,19 @@ const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, 
 
 export default defineScene(place, {
   view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night }) {
-    const land = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE })
+  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, pages, won }) {
+    const look = { rise: 0.74, size: SIZE }, raw = readTerrain(data as TerrainData, look), course = (at: [lat: number, lon: number][]) => new T.CatmullRomCurve3(at.map(([a, b]) => raw.locate(a, b).setY(0)))
+    // The Bergen Line, and the way of the coastal ship.
+    const track = course([[59.95, 10.4], [60.4, 9.9], [60.65, 8.9], [60.6, 7.9], [60.65, 7], [60.55, 6.2], [60.42, 5.65]]), route = course([[60.3, 4], [62.3, 2.9], [64, 6.4], [65.6, 10.4], [67, 11.4], [67.6, 10.6], [68.9, 12.7], [69.9, 16.4], [70.9, 21], [71.6, 25.6], [70.8, 31.2]])
+    // Where the landmarks of the counties stand. Six of them are among mountains or on a shore, and get level ground.
+    const doors = [...pages].flatMap(([name, at]) => { if (!at) return []; const v = raw.locate(...at); return [{ name, x: v.x, z: v.z }] }), xz = ({ x, z }: { x: number; z: number }): [number, number] => [x, z], flat = plots(raw.height, doors.filter(({ name }) => ['rogaland', 'vestland', 'more-romsdal', 'nordland', 'troms', 'vestfold'].includes(name)).map(xz))
+    const inland = waters(raw.locate, readTerrain(data as TerrainData, { ...look, shape: flat }).height, distance(track), [...doors, POLE].map(xz)), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => inland.shape(flat(y, x, z), x, z) })
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
-    const shires = counties(land.locate, land.height)
+    const shires = counties(land.locate, land.height), earth = soil(land.locate)
     land.build(kit, root, (m, z, wobble, x) => {
+      const own = earth.paint(m, z, wobble, x)
+      if (own) return own
       const snow = 1180 + z * 24 + wobble * 260 // the snow line drops as you go north
       if (m > snow) return '#f4f8fa'
       if (m > snow - 380) return shires.tint(wobble > 0.5 ? '#a7a795' : '#98a08a', x, z, 0.22)
@@ -33,14 +42,17 @@ export default defineScene(place, {
     country((x, z) => (land.height(x, z) > 0 ? undefined : abroad(x, z)))
     // Sweden has a map of its own. Finland has no page yet, so it leads back to Europe.
     beyond({ height: ground, own: (x, z) => land.height(x, z) > 0 || !abroad(x, z), whose: (x, z) => (abroad(x, z) === 'SE' ? 'sweden' : PARENT) })
-    // Forest where Norway is forest: the south-east and Trøndelag.
-    for (const [lat, lon, r, n] of [[60.9, 11.7, 1.8, 60], [59.45, 9.4, 1.3, 34], [63.9, 12, 1.5, 38], [65.6, 13.6, 1.1, 20], [58.7, 8.3, 1.1, 22]]) {
-      const c = spot(lat, lon), mirrors = spot(59.45, 8.6) // Telemark's landmark needs a clearing
-      kit.forest(root, c.x, c.z, r, n, { size: 0.36, seed: lat, height: land.height, skip: (x, z) => { const h = land.height(x, z); return h < 0.06 || h > 0.75 || Math.hypot(x - mirrors.x, z - mirrors.z - 0.3) < 0.75 } })
-    }
+    inland.draw(kit, root)
+    // How much room the landmark of each county needs.
+    const ROOM: Record<string, number> = { agder: 0.6, akershus: 0.8, buskerud: 0.8, innlandet: 0.65, trondelag: 0.72, finnmark: 0.65, ostfold: 0.65, vestland: 0.6 }
+    const taken = doors.map(({ name, x, z }): [x: number, z: number, r: number] => [x, z, ROOM[name] ?? 0.75])
+    // The sights and the secrets.
+    for (const [lat, lon, r] of [[60.12, 7.6, 0.95], [61.6365, 8.3125, 1], [62.5, 8.9, 0.7], [63.1, 11.4, 0.35], [68.05, 16.35, 0.6], [69.02, 23.9, 1.35], [67.52, 12.1, 1.1], [59.13, 11.3, 0.35]]) { const v = spot(lat, lon); taken.push([v.x, v.z, r]) }
+    taken.push([7.75, -20.05, 0.95], [-13, -3.7, 0.6], [-5.4, -0.8, 0.75], [-9.75, 16.3, 0.3], [POLE.x, POLE.z, 0.6], [POLE.x + 0.8, POLE.z, 0.55]) // the flag blows to the east
+    const lamps = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [track, route].map(distance), taken, lake: inland.far, farmed: earth.farmed })
+    every(() => { lamps.value = 0.7 * night() })
 
     // ---------- the coastal express ----------
-    const route = new T.CatmullRomCurve3([[60.3, 4], [62.3, 2.9], [64, 6.4], [65.6, 10.4], [67, 11.4], [67.6, 10.6], [68.9, 12.7], [69.9, 16.4], [70.9, 21], [71.6, 25.6], [70.8, 31.2]].map(([a, b]) => spot(a, b).setY(0)))
     const ship = kit.live(root), hull = kit.live(ship)
     kit.area(hull, '#22242e', [[-0.5, -0.12], [0.3, -0.12], [0.56, 0], [0.3, 0.12], [-0.5, 0.12]], { h: 0.12, soft: false, y: -0.02 })
     kit.box(hull, '#c8372d', 0.86, 0.03, 0.23, -0.07, 0.09, 0)
@@ -118,7 +130,6 @@ export default defineScene(place, {
     })
 
     // ---------- the Bergen Line ----------
-    const track = new T.CatmullRomCurve3([[59.95, 10.4], [60.4, 9.9], [60.65, 8.9], [60.6, 7.9], [60.65, 7], [60.55, 6.2], [60.42, 5.65]].map(([a, b]) => spot(a, b).setY(0)))
     const hills = track.getSpacedPoints(60).map((v) => land.height(v.x, v.z)) // over the hills, but not through them
     const rail = new T.CatmullRomCurve3(track.getSpacedPoints(20).map((v, i) => v.setY(0.09 + Math.max(...hills.slice(Math.max(0, i * 3 - 2), i * 3 + 3)))))
     kit.mesh(root, new T.TubeGeometry(rail, 90, 0.035, 5), '#6a5248')
@@ -464,6 +475,10 @@ export default defineScene(place, {
       },
       focus: 0.25, look: [0.1, 0.7, 0],
     })
+
+    // ---------- the giant flag, when everything is found ----------
+    const pole = flagpole(kit, root, sound, land.height(POLE.x, POLE.z), won)
+    act('anthem', pole.target, pole.act)
 
     // ---------- the border ----------
     // East of Namsos, halfway up the country: a cleared strip with a row of cairns.

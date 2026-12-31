@@ -9,11 +9,13 @@ const parasol = (i: number) => { const c = PAINT[i % 4]; return `<ellipse cx="25
 
 // Seen from the water in July: huts in a row on the sand, a white-hot sky, and small waves. The buttons are parasols, from a gull's point of view.
 export default defineDesign(() => ({
+  about: 'July, seen from the water: striped bathing huts in a row on the sand. The buttons are parasols, as a gull sees them just before it takes your sandwich.',
   band: svg(240, 72, `<rect width="240" height="72" fill="#d9effa"/><path d="M0 40q30-9 60-3t60 0 60-2 60 5v14H0z" fill="#c9cf8e"/><path d="M0 47q40-6 80-1t80-1 80 2v25H0z" fill="${SAND}"/>${[12, 52, 92, 132, 172, 212].map((x, i) => hut(x, 53, 22, PAINT[[0, 1, 2, 3, 1, 0][i]])).join('')}<path d="M0 62q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0v10H0z" fill="${FOAM}"/><path d="M0 65q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0v7H0z" fill="#3fa3c9"/>`),
   paper: '#fffaec',
   pen: INK,
   accent: '#b5402f',
   stamp: '#2384ba',
+  blank: `<path d="M13 20h22l-3 20H16zM13 20q0-12 11-12t11 12M12 20h24M4 44q5-3 10 0t10 0 10 0 10 0"/>`,
   north: '#e0503f',
   south: '#fffdf6',
   css: `

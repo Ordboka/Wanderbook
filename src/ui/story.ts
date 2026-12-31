@@ -1,7 +1,9 @@
 // Turns the texts in a location.ts into something to read. Used by the cards and by the logbook.
 import type { Topic } from '@/core/types'
 import type { Place } from '@/core/registry'
+import { calledBoth } from './called'
 import { h } from './dom'
+import { mentions, named, within } from './mentions'
 
 /** A topic belongs to the place that defines it and to everything inside that place. */
 export function topic(place: Place | undefined, id: string): Topic | undefined {
@@ -10,34 +12,51 @@ export function topic(place: Place | undefined, id: string): Topic | undefined {
 /** `[Edvard Munch](munch)` in a text: the words, and the topic that explains them. */
 export const TERM = /\[([^\]]+)\]\(([a-z0-9]+)\)/g
 
-function paragraphs(place: Place, text: string, explain: (t: Topic, from: HTMLButtonElement) => void) {
+type Explain = (what: Topic | Place, from: HTMLButtonElement) => void
+/** `seen`: the places that have been mentioned so far. Without it their names are only words. */
+function paragraphs(place: Place, text: string, explain: Explain, seen?: Set<Place>) {
+  const term = (kind: 'button.term' | 'button.term.place', what: Topic | Place, name: string) => { const b: HTMLButtonElement = h(kind, { 'aria-expanded': 'false', onclick: () => explain(what, b) }, name); return b }
+  const words = (text: string) => {
+    let at = 0
+    const all = (seen ? mentions(place, text, seen) : []).flatMap((m) => { const before = text.slice(at, m.at); at = m.at + m.name.length; return [before, term('button.term.place', m.to, m.name)] })
+    return [...all, text.slice(at)]
+  }
   return text.trim().split(/\n\s*\n/).map((para) => {
     const p = h('p'), clean = para.replace(/\s+/g, ' ').trim()
     let at = 0
     for (const m of clean.matchAll(TERM)) {
       const t = topic(place, m[2])
-      p.append(clean.slice(at, m.index))
-      if (t) { const b: HTMLButtonElement = h('button.term', { 'aria-expanded': 'false', onclick: () => explain(t, b) }, m[1]); p.append(b) } else p.append(m[1])
+      p.append(...words(clean.slice(at, m.index)))
+      p.append(t ? term('button.term', t, m[1]) : m[1])
+      // What explains a place also leads there.
+      const same = t && named(place, t.name)
+      if (same) seen?.add(same)
       at = m.index + m[0].length
     }
-    p.append(clean.slice(at))
+    p.append(...words(clean.slice(at)))
     return p
   })
 }
 const link = (url: string) => h('a', { href: url, target: '_blank', rel: 'noreferrer' }, `Source: ${new URL(url).hostname.replace(/^(www|en|no)\./, '')}`)
 
-/** `book`: everything at once, and an explanation is a slip of paper laid on the page, so that the text stays where it is. */
-export function story(place: Place, { fact, more, source }: { fact: string; more?: string; source?: string }, book = false) {
-  const box = h('div.story')
+/** Where the name of another place can lead: to the place itself, and in the Wanderbook to its page. */
+export interface Ways { go(place: Place): void; page?(place: Place): void }
+
+/** In the Wanderbook everything is there at once, and an explanation is a slip of paper laid on the page, so that the text stays where it is. */
+export function story(place: Place, { fact, more, source }: { fact: string; more?: string; source?: string }, { go, page: turn }: Ways) {
+  const box = h('div.story'), book = !!turn, seen = new Set<Place>()
   let open: HTMLButtonElement | null = null, aside: HTMLElement | null = null
   const shut = () => { aside?.remove(); open?.setAttribute('aria-expanded', 'false'); open = aside = null }
-  const explain = (t: Topic, from: HTMLButtonElement) => {
+  const door = (to: Place) => h('div.choices', {}, h('button.go', { onclick: () => go(to) }, 'Go there'), turn && h('button.more', { onclick: () => turn(to) }, 'Turn to its page'))
+  const about = (t: Topic) => { const to = named(place, t.name); return [h('b', {}, t.name), t.when && h('small', {}, t.when), ...paragraphs(place, t.text, () => {}).map((p) => { p.querySelectorAll('button').forEach((b) => b.replaceWith(b.textContent!)); return p }), t.source && link(t.source), to && door(to)] }
+  const sketch = (to: Place) => [h('b', {}, calledBoth(to)), !!within(to) && h('small', {}, within(to)), h('p', {}, to.info.tagline), door(to)]
+  const explain: Explain = (what, from) => {
     const again = open === from
     shut()
     if (again) return
     open = from
     from.setAttribute('aria-expanded', 'true')
-    aside = h('aside.topic', {}, h('b', {}, t.name), t.when && h('small', {}, t.when), ...paragraphs(place, t.text, () => {}).map((p) => { p.querySelectorAll('button').forEach((b) => b.replaceWith(b.textContent!)); return p }), t.source && link(t.source))
+    aside = h('aside.topic', {}, ...('path' in what ? sketch(what) : about(what)))
     const page = book && from.closest<HTMLElement>('.page')
     if (page) {
       const { top, height } = page.getBoundingClientRect()
@@ -50,10 +69,10 @@ export function story(place: Place, { fact, more, source }: { fact: string; more
     from.closest('p')!.after(aside)
     aside.scrollIntoView({ block: 'nearest' })
   }
-  box.append(...paragraphs(place, fact, explain))
-  if (more && book) box.append(...paragraphs(place, more, explain), ...(source ? [link(source)] : []))
+  box.append(...paragraphs(place, fact, explain, seen))
+  if (more && book) box.append(...paragraphs(place, more, explain, seen), ...(source ? [link(source)] : []))
   else if (more) {
-    const rest = h('div.rest', { hidden: true }, ...paragraphs(place, more, explain), source && link(source))
+    const rest = h('div.rest', { hidden: true }, ...paragraphs(place, more, explain, seen), source && link(source))
     const ask: HTMLButtonElement = h('button.more', { onclick: () => { rest.hidden = false; ask.remove() } }, 'Read more')
     box.append(ask, rest)
   } else if (source) box.append(link(source))

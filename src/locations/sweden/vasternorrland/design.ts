@@ -9,8 +9,9 @@ const tin = (swell: number) => `<path d="M3 17Q23 ${17 - swell * 2} 43 17z" fill
 
 // The High Coast from the sea. The buttons are tins of fermented herring, and they are not to be left in the sun.
 export default defineDesign(() => ({
+  about: 'The High Coast, where the land is still rising from the sea. The pale lines are old beaches. The buttons are tins of “surströmming”, fermented herring, and they bulge because it is not finished yet.',
   band: svg(240, 72, `<rect width="240" height="72" fill="#f6dcd2"/><circle cx="121" cy="22" r="9" fill="#fff6e0"/>${cap(48, 88, 36)}${cap(178, 100, 30)}${cap(112, 46, 17)}<path d="M0 57h240v15H0z" fill="${SEA}"/><path d="M0 58q5-4 10 0${times(23, () => 't10 0')}" fill="none" stroke="${FOAM}" stroke-width="2"/><path d="M6 66q5-4 10 0t10 0M86 67q5-4 10 0t10 0M150 65q5-4 10 0t10 0M206 67q5-4 10 0t10 0" fill="none" stroke="#7fbccb" stroke-width="1.600"/>`),
-  paper: PAPER, pen: INK, accent: '#a5432f', stamp: SEA, north: RED, south: '#ffffff',
+  paper: PAPER, blank: `<ellipse cx="24" cy="17" rx="16" ry="6"/><path d="M8 17v14q0 6 16 6t16-6V17"/><ellipse cx="24" cy="17" rx="11" ry="3.6"/>`, pen: INK, accent: '#a5432f', stamp: SEA, north: RED, south: '#ffffff',
   css: `
   ${buttons(46, 56, 5, (i) => tin([5, 8, 6, 7][i % 4]))}
   & .round { color: #fff8e6; } & .round .icon { width: 19px; height: 19px; } & .needle { height: 21px; width: 8px; }

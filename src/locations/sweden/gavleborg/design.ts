@@ -7,11 +7,13 @@ const ribbon = (x: number) => `<path d="M${x - 26} 74L${x + 12} -2h17L${x - 9} 7
 
 // Straw, tied with red ribbon: what the goat is made of, and the stars on the tree at home. The buttons are such stars.
 export default defineDesign(() => ({
+  about: 'Straw with a red ribbon around it, which is what the giant Christmas goat in Gävle is made of. The buttons are straw stars, as people hang them on the tree. Please keep them away from fire.',
   band: svg(120, 72, `<rect width="120" height="72" fill="${STRAW}"/>${times(20, (i) => `<path d="M${i * 6 + 3} -2v76" stroke="${[PALE, '#d6aa4f', '#ecca7c', '#cf9f46'][i % 4]}" stroke-width="4.600"/><path d="M${i * 6} -2v76" stroke="${DEEP}" stroke-width="1"/>`)}${ribbon(28)}${ribbon(88)}<path d="M0 0h120v5H0zM0 67h120v5H0z" fill="${RED}"/>`),
   paper: '#fffaf0',
   pen: '#8a1f1d',
   accent: '#a02623',
   stamp: '#3f6ea0',
+  blank: `<path d="M24 6l4.500 12.500H41L31 26l4 13-11-8-11 8 4-13L7 18.500h12.500zM24 6V2"/>`,
   north: RED,
   south: '#fffaf0',
   css: `

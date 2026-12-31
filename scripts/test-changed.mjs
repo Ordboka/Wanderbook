@@ -35,7 +35,7 @@ const lost = changed.filter((f) => f.startsWith(AT) && !existsSync(f)).map((f) =
 const inside = (p) => places.filter((c) => up(c) === p || readFileSync(`${AT}${c}/location.ts`, 'utf8').includes(`within: '${p}'`))
 const affected = places.filter((p) => lost.includes(p) || hits(...own(p, 'location.ts', 'scene.ts', 'finale.ts'), ...files.filter((f) => within(`${AT}${p}/shows`)(f)), ...own(up(p), 'counties.json', 'lines.json'), ...inside(p).flatMap((c) => own(c, 'location.ts', 'landmark.ts'))))
 
-const all = changed.some((f) => /^(package(-lock)?\.json|tsconfig\.json|vite\.config\.ts|tests\/queue\.ts)$/.test(f)) || hits('tests/places/check.ts') || (affected.length && affected.length === places.length)
+const all = changed.some((f) => /^(package(-lock)?\.json|tsconfig\.json|vite\.config\.ts|scripts\/split-texts\.mjs|tests\/queue\.ts)$/.test(f)) || hits('tests/places/check.ts') || (affected.length && affected.length === places.length)
 // The registry reads these from every place.
 const eager = files.filter((f) => f.startsWith(AT) && /\/(location|design)\.ts$|\/arms\.webp$|\/flag\.svg$/.test(f))
 const small = readdirSync('tests').filter((f) => f.endsWith('.test.ts')).map((f) => `tests/${f}`).filter((f) => { const r = reach(f); return hits(...r, ...(r.has('src/core/registry.ts') ? eager : [])) })

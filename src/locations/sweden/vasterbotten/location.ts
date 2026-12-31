@@ -9,7 +9,7 @@ export default defineLocation({
     cheese: {
       name: 'The cheese nobody can explain',
       icon: '🧀',
-      difficulty: 'medium',
+      difficulty: 'easy',
       clue: 'In Burträsk, south of Skellefteå, there is a pot over a fire, and nobody is looking after it.',
       fact: 'In 1872, they say, a dairymaid in Burträsk forgot her cheese because a man came courting. The fire went out, more than once. The cheese became one of the best loved in Sweden. It can only be made in this one dairy, and nobody knows why.',
       more: `It is called Västerbottensost: hard, grainy, and a little like Parmesan, only sweeter. It lies on shelves of local spruce for at least fourteen months.

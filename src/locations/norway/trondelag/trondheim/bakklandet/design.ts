@@ -3,11 +3,13 @@ import { book, buttons, svg, times } from '@/ui/patterns'
 
 // The wharves on their legs in the river, and everybody on a bicycle.
 export default defineDesign(() => ({
+  about: 'The old wharves, which stand in the river on wooden legs so that boats could unload right underneath them. The buttons are bicycle wheels: the quarter has a lift for bicycles, up a very steep hill.',
   band: svg(280, 72, `<rect width="280" height="72" fill="#d3e3ea"/>${times(8, (i) => { const x = i * 35, c = ['#b3402c', '#d9a036', '#5f7f58', '#e9dcc0', '#8f2f2a', '#c9762f', '#4f7288', '#d9b44a'][i], y = [14, 9, 16, 11, 7, 15, 10, 13][i]; return `<path d="M${x + 1} 46V${y}L${x + 17.5} ${y - 9}L${x + 34} ${y}V46z" fill="${c}"/><path d="M${x} ${y + 1}L${x + 17.5} ${y - 9}L${x + 35} ${y + 1}" fill="none" stroke="#3a3430" stroke-width="2.6"/><path d="${times(6, (k) => `M${x + 5 + k * 5} ${y + 2}V46`)}" stroke="#0002"/><path d="M${x + 6} ${y + 6}h5v6h-5zM${x + 24} ${y + 6}h5v6h-5zM${x + 6} ${y + 19}h5v6h-5zM${x + 24} ${y + 19}h5v6h-5z" fill="#fff" stroke="#3a3430" stroke-width=".8"/><path d="M${x + 14} ${y + 4}h7V44h-7z" fill="#3a3430" opacity=".55"/><path d="M${x + 4} 46V62M${x + 13} 46V60M${x + 22} 46V60M${x + 31} 46V62" stroke="#4a3a2c" stroke-width="2.6"/><path d="M${x + 1} 62H${x + 34}V72H${x + 1}z" fill="${c}" opacity=".45"/>` })}<rect y="60" width="280" height="12" fill="#2f5f73" opacity=".72"/><path d="M8 65h20M60 68h26M120 64h18M176 68h24M236 65h26" stroke="#d3e9ef" stroke-width="1.8"/>`),
   paper: '#fdfaf2',
   pen: '#8f2f2a',
   accent: '#2c5f75',
   stamp: '#2f5f73',
+  blank: `<circle cx="12" cy="32" r="8"/><circle cx="36" cy="32" r="8"/><path d="M12 32l8-14h12l4 14M20 18l5 14h-13M17 15h6M32 18l-1-5h5"/>`,
   north: '#ffd97a',
   south: '#fff',
   css: `

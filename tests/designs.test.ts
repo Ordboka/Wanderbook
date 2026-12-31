@@ -17,6 +17,10 @@ describe.each([['airmail', mail] as const, ...[...places.values()].flatMap((p) =
     const css = d.css ?? ''
     expect(css.split('{').length).toBe(css.split('}').length)
   })
+  it('says what the pattern and the buttons are', () => {
+    expect(d.about).toMatch(/[Bb]utton/)
+    expect(d.about.length).toBeLessThanOrEqual(250)
+  })
   it('can be read', () => {
     expect(onWhite(d.pen)).toBeGreaterThan(4.5)
     expect(onWhite(d.accent)).toBeGreaterThan(4.5)

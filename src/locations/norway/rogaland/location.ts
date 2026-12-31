@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Rogaland',
   kind: 'area',
   tagline: 'Flat fields, deep fjords, grey hills that would look at home on the moon, and a great deal of money that came out of the sea.',
-  coords: [58.85, 5.15],
+  coords: [59.07, 6.42],
   was: ['norway/stavanger#jaeren', 'norway/stavanger#surf', 'norway/stavanger#eggs'],
   secrets: {
     lobster: {
