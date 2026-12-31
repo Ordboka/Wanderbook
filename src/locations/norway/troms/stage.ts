@@ -1,10 +1,9 @@
-// What the celebrations in shows/ share: the county itself as an actor (its ground, trees and houses can take another colour, sink a little or step aside), a clear sea and sky, people in winter clothes, and arms that reach.
+// What the celebration stands on: the county itself as an actor (its ground, trees and houses can take another colour, sink a little or step aside), a clear sea and sky, and people in winter clothes with arms that reach.
 import * as T from 'three'
 import { paint } from '@/engine/bake'
 import type { Kit } from '@/engine/kit'
 import type { Stagehand } from '@/engine/party'
-import type { Stroke } from '@/engine/letters'
-import { V, away, pace, pen } from '@/engine/stagecraft'
+import { V, away } from '@/engine/stagecraft'
 import { doll, limb, type Dress } from '../more-romsdal/parts'
 import { homes, surface } from './ground'
 
@@ -75,12 +74,6 @@ export function chart(value: (x: number, z: number) => number, wide = 560, deep 
   const data = new Uint8Array(wide * deep); for (let j = 0; j < deep; j++) for (let i = 0; i < wide; i++) data[j * wide + i] = Math.round(255 * Math.min(1, Math.max(0, value(((i + 0.5) / wide - 0.5) * 56, ((j + 0.5) / deep - 0.5) * 40))))
   const t = new T.DataTexture(data, wide, deep, T.RedFormat); t.magFilter = t.minFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t
 }
-/** How far a spot is from some dots [x, z]; 0.8 is as far as it looks. */
-export function reachOf(dots: [number, number][]) {
-  const cell = 0.8, grid = new Map<number, [number, number][]>(), key = (i: number, j: number) => i * 1000 + j
-  for (const d of dots) { const k = key(Math.floor(d[0] / cell), Math.floor(d[1] / cell)), l = grid.get(k); if (l) l.push(d); else grid.set(k, [d]) }
-  return (x: number, z: number) => { let far = cell; const i = Math.floor(x / cell), j = Math.floor(z / cell); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const d of grid.get(key(i + a, j + b)) ?? []) far = Math.min(far, Math.hypot(d[0] - x, d[1] - z)); return far }
-}
 /** Lays a softer bed under something on the hills: `bed` is for `repaint`, `floor` what to stand on afterwards. `lawns` are laid flat at a height. */
 export function bedding(ground: (x: number, z: number) => number, reach: (x: number, z: number) => number, much = 0.85, inner = 0.3, outer = 0.72, lawns: [x: number, z: number, r: number, y: number][] = []) {
   const calm = (x: number, z: number) => { let sum = 0; for (let i = 0; i < 14; i++) sum += Math.max(0, ground(x + Math.cos(i * 2.4) * 0.32 * Math.sqrt(i), z + Math.sin(i * 2.4) * 0.32 * Math.sqrt(i))); return sum / 14 }
@@ -93,13 +86,4 @@ export function hand(kit: Kit, p: T.Object3D, coat: string, dress: Dress = {}, s
 const DOWN = V(0, -1, 0)
 /** Stretches an arm so that the hand is at `to`, seen from the doll. */
 export function grip(arm: T.Object3D, to: T.Vector3) { const d = to.clone().sub(arm.position), n = d.length(); arm.quaternion.setFromUnitVectors(DOWN, d.normalize()); arm.scale.set(1, Math.min(2, Math.max(0.5, n / 0.185)), 1) }
-/** Turns something that faces +z towards a spot. */
-export const face = (o: T.Object3D, x: number, z: number) => { o.rotation.y = Math.atan2(x - o.position.x, z - o.position.z) }
-export const show = (o: T.Object3D, k: number, size = 1) => { o.visible = k > 0.01; o.scale.setScalar(Math.max(0.01, k * size)) }
-
-/** A pen over some strokes that starts at `from` and is done at `to`, and when it passes a spot. */
-export function writer(strokes: Stroke[], from: number, to: number, lift = 0.2) {
-  const p = pen(strokes, lift), far = (t: number) => pace(t, from, to, 0.06) * p.long
-  return { ...p, far, when(d: number) { let a = from, b = to; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (far(m) < d) a = m; else b = m } return (a + b) / 2 } }
-}
 export { V }
