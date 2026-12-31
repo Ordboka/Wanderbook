@@ -18,7 +18,7 @@ export default defineFinale({
   // Timber comes down the whole of Klarälven, from the forest in the north to the great lake. One man rides along on a log, and jumps over the bridges. Four others put the logs where they belong, and he brings the last one: into the A. Then he takes off his hat and bows. One should not bow on a log.
   show(stage) {
     const { kit, root, sound, sparks } = stage, OFF = 1.5, OUT = 8.3, LATE = 11.2, HOME = 12.6, BOW = 13.1, SLIP = 14.0, SPLASH = 14.75, UP = 16.0, END = 19.2
-    quiet(stage, 0, 7.6, 8.3, 17); const land = ground(), way = land.way('klaralven'), D0 = nearest(way, land.spot('raft')) + 0.1, LONG_WAY = way.long - 0.25, FAST = 3.5
+    quiet(stage, 0, 7.6, 8.3, 17); const land = ground(), way = land.way('klaralven'), D0 = nearest(way, land.spot('raft')) + 0.1, LONG_WAY = way.long - 0.75, FAST = 3.5
     const name = onLand(stage, NAME, () => LAKE, { at: AT, wide: 5.5, own: { L: [0.6, (p) => [p([0, 1], [0, 0]), p([0.08, 0.05], [0.64, 0.05])]] } }), S = name.size, mids = spans(name.strokes).map(([a, b]) => AT[0] + ((a + b) / 2) * S), ends = spans(name.strokes), MOUTH = V(way.at(LONG_WAY).x, LAKE, way.at(LONG_WAY).z), SECOND = 5
 
     // ---------- the timber, two abreast ----------

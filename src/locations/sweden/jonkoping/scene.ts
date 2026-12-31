@@ -28,13 +28,13 @@ export default defineScene(place, {
     // ---------- Visingsö: fields in the north, the oaks in the south ----------
     { const { ring, y } = visings, mid = ring.reduce((a, [u, v]) => [a[0] + u / ring.length, a[1] + v / ring.length], [0, 0]), grow = (k: number) => ring.map(([u, v]): P2 => [mid[0] + (u - mid[0]) * k, mid[1] + (v - mid[1]) * k]); kit.area(root, '#a99a80', grow(1.03), { y: y - 0.2, h: 0.14 }); kit.area(root, '#c5d0b2', ring, { y: y - 0.2, h: 0.2 })
       for (const [lat, lon, w, d, c] of [[58.092, 14.396, 0.3, 0.3, '#e2d5a9'], [58.075, 14.366, 0.34, 0.26, '#dfe5d8'], [58.062, 14.378, 0.3, 0.24, '#a98f7e']] as const) { const [x, z] = land.at(lat, lon); kit.box(root, c, w, 0.012, d, x, y - 0.004, z).rotation.y = -0.5 }
-      for (const [lat, lon, s] of [[58.083, 14.4, 'falu'], [58.066, 14.35, 'falu'], [58.05, 14.325, 'falu'], [58.098, 14.41, 'falu']] as const) { const [x, z] = land.at(lat, lon); home(kit, root, s, x, z, { y: y - 0.005, turn: lat * 90, i: Math.round(lon * 100), w: 0.2, d: 0.28 }) }
+      for (const [lat, lon, s] of [[58.079, 14.393, 'falu'], [58.071, 14.352, 'falu'], [58.038, 14.304, 'falu'], [58.099, 14.412, 'falu']] as const) { const [x, z] = land.at(lat, lon); home(kit, root, s, x, z, { y: y - 0.005, turn: -0.5, i: Math.round(lon * 100), w: 0.2, d: 0.28 }) }
       const [cx, cz] = land.at(58.049, 14.352); church(kit, root, cx, cz, y, 0.85) }
 
     // ---------- the towns, and villages with a stone wall around everything ----------
     const c = land.spot('city'), [jx, jz] = land.at(57.782, 14.15), towns = [[57.655, 14.66, 0.9], [57.2, 14.0, 0.8], [57.68, 15.0, 0.9]].map(([a, b, r]) => [...land.at(a, b), r])
-    for (const [x, z, w, h, d, col] of [[-0.26, -0.02, 0.24, 0.36, 0.2, '#d9a066'], [0.04, 0.0, 0.2, 0.44, 0.2, '#c9705a'], [0.3, 0.12, 0.2, 0.32, 0.26, '#ead9b0'], [-0.06, 0.2, 0.3, 0.28, 0.16, '#e3bd84']] as const) kit.block(root, col, w, h, d, c.x + x, c.z + z, { y: c.y - 0.02, roof: ['#8f4f3c', '#5b5f66'][Math.round(h * 50) % 2] })
-    const homes = land.homes.filter((h) => !['polkagris', 'chaparral', 'mower', 'match', 'lan'].some((k) => { const s = land.spot(k as 'match'); return Math.hypot(h.x - s.x, h.z - s.z) < s.r + 0.22 || Math.abs(h.x - s.x) < 1.1 && h.z > s.z && h.z < s.z + s.r + 0.9 }))
+    for (const [x, z, w, h, d, col] of [[-0.26, -0.02, 0.24, 0.36, 0.2, '#d9a066'], [0.04, 0.0, 0.2, 0.44, 0.2, '#c9705a'], [0.3, 0.12, 0.2, 0.32, 0.26, '#ead9b0'], [-0.06, 0.25, 0.3, 0.28, 0.16, '#e3bd84']] as const) kit.block(root, col, w, h, d, c.x + x, c.z + z, { y: c.y - 0.02, roof: ['#8f4f3c', '#5b5f66'][Math.round(h * 50) % 2] })
+    const homes = land.homes.filter((h) => !['polkagris', 'chaparral', 'mower', 'match', 'lan'].some((k) => { const s = land.spot(k as 'match'); return Math.hypot(h.x - s.x, h.z - s.z) < s.r + (k === 'polkagris' ? 0.42 : 0.22) || Math.abs(h.x - s.x) < 1.1 && h.z > s.z && h.z < s.z + s.r + 0.9 }))
     /** Rime on the side of the roof that the sun has not found yet. */
     const rime = (g: T.Object3D, w: number, d: number, h: number, pitch: number) => { if (dice(g.position.x, g.position.z) > 0.5) return; const a = w / 2, up = w * pitch, r = kit.box(g, '#ccd5da', Math.hypot(up, a) + 0.08, 0.05, d + 0.12, -a / 2 - 0.03, h + up / 2 - 0.002, 0); r.rotation.z = Math.atan2(up, a) }
     for (const h of homes) {

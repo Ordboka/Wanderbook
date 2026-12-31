@@ -29,7 +29,7 @@ export default defineScene(place, {
     // None with a corner in the road.
     for (const h of land.homes) if (!roads.some((l) => l.way.pts.some((p) => Math.hypot(p.x - h.x, p.z - h.z) < 0.34)) && Math.hypot(h.x - mk.x, h.z - mk.z - 1.4) > 0.75) home(kit, root, h.i % 7 === 4 ? 'ochre' : h.i % 6 === 3 ? 'shed' : 'falu', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i })
     // Kiruna and its landmark stand by the mine, and these are the first who moved.
-    const kiruna = land.spot('kiruna'); for (const [x, z, t, i] of [[-0.86, 0.34, 0.5, 0], [-0.88, -0.14, 0.2, 1], [-1.36, 0.2, 0.3, 2], [-0.6, -0.6, 0.1, 3]] as const) home(kit, root, i === 1 ? 'ochre' : 'falu', kiruna.x + x, kiruna.z + z, { y: kiruna.y - 0.01, turn: t, i })
+    const kiruna = land.spot('kiruna'); for (const [x, z, t, i] of [[-0.86, 0.42, 0.5, 0], [-0.92, -0.16, 0.2, 1], [-1.46, 0.16, 0.3, 2], [-0.56, -0.7, 0.1, 3]] as const) home(kit, root, i === 1 ? 'ochre' : 'falu', kiruna.x + x, kiruna.z + z, { y: kiruna.y - 0.01, turn: t, i })
     // Nothing tall between a show and those who watch it from the south.
     for (const k of ['market', 'icehotel', 'cars', 'mirror', 'golf', 'palt'] as const) { const s = land.spot(k); land.keep(s.x, s.z + s.r + 0.3, 0.6) }
     // The herd has a marsh to itself.

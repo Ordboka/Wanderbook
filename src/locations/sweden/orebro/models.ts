@@ -1,4 +1,4 @@
-// The things of Örebro county: the castle, the Mushroom, a wheel with its walking rods, and the weather of April.
+// The things of Örebro county: the castle and the Mushroom for its celebrations, a wheel with its walking rods, and the weather of April.
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
 import type { Kit, P3 } from '@/engine/kit'

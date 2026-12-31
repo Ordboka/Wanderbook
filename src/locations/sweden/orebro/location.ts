@@ -41,25 +41,27 @@ His son, Gustav III, came here too. He is said to have planned his takeover of t
     },
   },
   sights: {
-    castle: {
-      name: 'Örebro Castle',
-      icon: '🏰',
-      fact: 'In 1810 parliament met in this town to choose an heir to the throne. A man turned up to speak for a French marshal called Bernadotte. He had no papers, only a toothpick case with portraits of the marshal’s wife and son. It worked.',
-      more: `The old king had no children, and the first heir they found had just died. While everybody was talking about a Danish duke, a young Swedish lieutenant had asked Bernadotte in Paris if he would like to be king, without asking anybody at home first. For that he was arrested when he came back.
+    yard: {
+      name: 'The wagons of Hallsberg',
+      icon: '🚃',
+      fact: 'The biggest marshalling yard in the Nordic countries. Goods trains are pushed up a little hill, and at the top the wagons are let go. They roll down one by one, the points change in front of them, and each ends up in the train that goes its way.',
+      more: `Two main lines cross here: the one from Stockholm to Gothenburg, and the one for goods that comes down through the old iron country. When the first station house was built in 1862 it stood about a kilometre from the church and the village. The railway got a town of its own instead.
 
-No foreign envoys were allowed near the election, so the man with the toothpick case was clever: he had been a consul once, and now he was nobody. He let people believe that Napoleon wanted this too, and that there was money in it. The king lived in the castle meanwhile, and the voting went Bernadotte’s way in a few days. His family has been on the throne ever since 1818.
+There are more than thirty tracks at the bottom of the hill, one for every place to go. A wagon comes down at a good speed, so beams along the rails take hold of the wheels, and further on small pistons do the same. When it reaches the others it is doing about five kilometres an hour. Points and brakes are run by a computer, and there is room to sort half a million wagons a year.
 
-The castle on its island in the river is more than 600 years old, but it was made to look like a proper one in the 1890s.`,
-      source: 'https://trondni.blogspot.com/2011/03/new-books-election-of-crown-prince.html',
+Some come too early, and their train has not got a track yet. They wait on a siding with others like them. Then they are all pulled back, and have to go over the hill once more.`,
+      source: 'https://sv.wikipedia.org/wiki/Hallsbergs_station',
     },
-    svampen: {
-      name: 'Svampen, the Mushroom',
-      icon: '🍄',
-      fact: 'This water tower grew like a mushroom. The hat was cast on the ground, all 3,200 tonnes of it. Then 32 jacks pushed it up while the stalk was built underneath, 58 centimetres a day. It is 58 metres high, and it opened in 1958.',
-      more: `Water towers used to look like castles or like tins. This one was so new that others wanted one as well. Saudi Arabia got a copy in 1971, a third bigger, for its capital Riyadh, and the same architect later planted 31 of them in Kuwait.
+    angel: {
+      name: 'The angel with the clarinet',
+      icon: '👼',
+      fact: 'In 1995 a few ordinary blocks of flats in the small town of Hällefors were done up, and got a garden like the ones that kings used to have. Among the hedges are bronzes by Carl Milles, one of Sweden’s great sculptors. An angel plays the clarinet by the kitchen windows.',
+      more: `The flats were built in the 1970s, about 130 of them. Somebody thought that people who live there should have something beautiful to look at, on their way home with the shopping. So they got a baroque park, half French and half English, and art on every staircase. The quarter is called Millesparken now.
 
-The hat is 45 metres across and held nine million litres. These days the water of Örebro comes from somewhere else, but the lift still goes up. There is a café on top, and a view over the whole plain.`,
-      source: 'https://sv.wikipedia.org/wiki/Svampen,_%C3%96rebro',
+Carl Milles loved music, and Beethoven most of all. Angels that play are found all through his work. The one here is from about 1950, and Beethoven is only a few steps away. He was deaf when he wrote his greatest music, and would make an excellent neighbour.
+
+There is also a head of Europa, the princess who was carried off by a bull. The bull is in Halmstad.`,
+      source: 'https://sv.wikipedia.org/wiki/Millesparken',
     },
     rods: {
       name: 'The walking rods of Pershyttan',

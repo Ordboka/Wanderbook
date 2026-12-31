@@ -14,7 +14,7 @@ export const from = (yaw: number) => yaw + 6
 export const floor = (x: number, z: number) => Math.max(0.05, ground().floor(x, z))
 /** Clouds, showers, cranes and the scene's own rainbow stay away while the show is on, and trains and cars stay out of this rectangle. */
 export function quiet({ root, target }: Stagehand, x0: number, x1: number, z0: number, z1: number) {
-  const stay = ['castle', 'svampen', 'rods', 'hill', 'horses', 'loka'].map(target)
+  const stay = ['rods', 'hill', 'horses', 'loka'].map(target)
   for (const o of root.parent?.children ?? []) if (o !== root && o.userData.live && !stay.includes(o)) away(root, o, () => { const { x, y, z } = o.position; return y > 3 || 'flap' in o || 'set' in o || (x > x0 && x < x1 && z > z0 && z < z1) })
 }
 /** Points of the strokes in the order they are written, each with how far the pen is then. */

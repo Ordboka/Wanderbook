@@ -17,7 +17,7 @@ export default defineFinale({
 
   // Eleven robots come out of Västerås on the real railway, each on a wagon of its own, and stop between the fields and the lake. An engineer on the first wagon shows how to put down a block. In between he scratches his head and has some coffee, so they do that too. When the name lies along the line he thinks that nobody is looking, and dances.
   show(stage) {
-    const { kit, root, sound } = stage; hush(stage)
+    const { kit, root, sound } = stage; hush(stage, 'preface')
     const THERE = 2.5, GO = 4.5, ITCH = 7, SIP = 9.4, DANCE = 13.7, SEEN = 15.5, JOIN = 16.8, END = 19.5
     // ---------- letters that follow the track: every robot has the ground beside its wagon ----------
     const way = ground().way('malarbanan'), MID = (nearest(way, { x: -2.45, z: 4.6 }) + nearest(way, { x: 5.45, z: 3.45 })) / 2, name = spell(NAME, stage), put = (x: number, y: number, h = 0) => { const w = way.at(MID - x * WORD), o = 0.37 + (0.5 - y) * WORD * 1.02, a = w.x + w.dz * o, b = w.z - w.dx * o; return V(a, floor(a, b) + h, b) }

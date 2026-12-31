@@ -35,7 +35,8 @@ export function sights(stage: Stage) {
     const { g, out } = plot(stage, 'ropewalk'), BZ = 0.3, FL = 0.03
     lawn(kit, g, '#9ac65c', 1.12, 2); kit.box(g, '#b9b3a8', 1.86, 0.026, 0.16, 0, 0, 0.72); kit.box(g, '#cbbfa8', 1.5, 0.018, 0.13, 0.02, 0, -0.3)
     // The city: straight streets, two churches, and houses in the colours of a cake shop.
-    for (const [x, z, i] of [[-0.86, -0.27, 0], [-0.55, -0.55, 1], [-0.26, -0.55, 2], [0.36, -0.55, 3], [0.66, -0.52, 4], [0.92, -0.3, 5], [-0.46, -0.86, 6], [-0.17, -0.93, 3], [0.4, -0.88, 0]] as const) townhouse(kit, g, x, z, i, 0.008, i % 2 ? 0 : Math.PI / 2, 0.24)
+    const city = kit.group(g, 0, 0.008, 0); city.scale.setScalar(0.6) // made smaller as a whole, so that the eaves are not too wide
+    for (const [x, z, i] of [[-0.86, -0.27, 0], [-0.55, -0.55, 1], [-0.26, -0.55, 2], [0.36, -0.55, 3], [0.66, -0.52, 4], [0.95, -0.3, 5], [-0.46, -0.86, 6], [-0.17, -0.93, 3], [0.4, -0.88, 0]] as const) townhouse(kit, city, x / 0.6, z / 0.6, i, 0, i % 2 ? 0 : Math.PI / 2, 0.29, 0.29, 0.4)
     const f = fredrik(kit, g, 0.42); f.position.set(0.07, 0.01, -0.66); for (const [x, z, i] of [[-0.8, -0.56, 1], [0.86, -0.62, 2]] as const) cherry(kit, g, x, z, 0, 0.3, i)
     const { g: house, lid, floor, w } = ropewalk(kit, g, 2.02); house.position.z = BZ
     // The wheel, and a sledge at the other end that is dragged along as the rope gets shorter.
