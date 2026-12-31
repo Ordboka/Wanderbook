@@ -6,7 +6,7 @@ import { home } from '../shared'
 import { train } from '../vehicles'
 import { AHEAD, FACE, ISLE, RIGHT, YAW, ground, heath, july, wooded } from './ground'
 import place from './location'
-import { TOWELS, caravan, faint, fortress, leafy, lighthouse, parasol, pine, spare, turbine } from './models'
+import { TOWELS, bathhouse, caravan, faint, leafy, lighthouse, parasol, pine, plot, spare, turbine } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
 
@@ -22,15 +22,12 @@ export default defineScene(place, {
     locate(land.locate); beyond(land)
 
     // Nothing tall between a find and the camera, which is out at sea.
-    for (const [k, far] of [['grimeton', 1.2], ['ullared', 1.4], ['laholm', 1.2], ['onsala', 0.5], ['beach', 0.5]] as const) { const s = land.spot(k); for (let n = 0.4; n < far; n += 0.6) for (const w of [-0.8, 0, 0.8]) land.keep(s.x + AHEAD[0] * (s.r + n) + RIGHT[0] * w, s.z + AHEAD[1] * (s.r + n) + RIGHT[1] * w, 0.55) }
+    for (const [k, far] of [['grimeton', 1.2], ['ullared', 1.4], ['laholm', 1.2], ['onsala', 0.5], ['beach', 0.5], ['halmstad', 0.7], ['varberg', 0.7]] as const) { const s = land.spot(k); for (let n = 0.4; n < far; n += 0.6) for (const w of [-0.8, 0, 0.8]) land.keep(s.x + AHEAD[0] * (s.r + n) + RIGHT[0] * w, s.z + AHEAD[1] * (s.r + n) + RIGHT[1] * w, 0.55) }
 
     // ---------- what stands alone ----------
-    { const s = land.spot('fortress'), g = kit.group(root, s.x, s.y, s.z); g.rotation.y = FACE; fortress(kit, g) }
+    // The bath house of Varberg on its poles, and its footbridge. The people in it are on the page of the town.
+    { const { g } = plot({ kit, root }, 'bath', true), { deck } = bathhouse(kit, g); kit.box(g, '#c9ae86', 0.13, 0.025, 1.3, 0, deck - 0.03, -1.05); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { kit.rod(g, '#5c4a3c', [s * 0.05, -0.1, -0.52 - i * 0.22], [s * 0.05, deck, -0.52 - i * 0.22], 0.011); kit.rod(g, '#f7f4ec', [s * 0.062, deck, -0.52 - i * 0.22], [s * 0.062, deck + 0.075, -0.52 - i * 0.22], 0.006) } for (const s of [-1, 1]) kit.rod(g, '#f7f4ec', [s * 0.062, deck + 0.075, -0.45], [s * 0.062, deck + 0.075, -1.68], 0.007) }
     { const s = land.spot('tange'), g = kit.group(root, s.x, s.y, s.z); lighthouse(kit, g) }
-    { // Halmstad: the castle by the river, a gate, and what a harbour town has.
-      const s = land.spot('halmstad'), g = kit.group(root, s.x, s.y, s.z); g.rotation.y = FACE; for (const [x, z, w, d] of [[0, -0.14, 0.42, 0.12], [-0.16, 0.03, 0.12, 0.26], [0.16, 0.03, 0.12, 0.26]] as const) kit.house(g, '#e9b9a0', x, z, { w: Math.min(w, d), d: Math.max(w, d), h: 0.22, y: -0.01, turn: w > d ? Math.PI / 2 : 0, roof: '#6b5f62', chimney: false, door: false, floors: 2 }); kit.box(g, '#e9b9a0', 0.11, 0.36, 0.11, 0, 0, -0.14); kit.cone(g, '#4f7f74', 0.09, 0.2, 0, 0.36, -0.14, 8)
-      for (const [x, z, h, c] of [[-0.42, -0.1, 0.34, '#c9705a'], [0.42, -0.16, 0.44, '#ead9b0'], [0.4, 0.18, 0.28, '#b5614a'], [-0.4, 0.22, 0.26, '#f0e4c8']] as const) kit.block(g, c, 0.2, h, 0.2, x, z, { y: -0.01 })
-    }
     const spin: T.Object3D[] = []
     for (const [lat, lon] of [[56.86, 12.7], [56.875, 12.735], [56.89, 12.77], [57.0, 12.52], [57.015, 12.56], [56.61, 13.1], [56.6, 13.14], [56.59, 13.18], [57.3, 12.5], [57.29, 12.54], [56.78, 12.9], [56.79, 12.94], [56.43, 13.15], [56.42, 13.2]]) { const [x, z] = land.clearing(lat, lon, 0.14); if (land.reserved(x, z, 0)) spin.push(turbine(kit, root, x, land.floor(x, z) - 0.01, z, 0.9)) }
     for (const [lat, lon] of [[57.44, 12.0], [57.22, 12.42], [57.03, 12.42], [56.84, 12.82], [56.63, 12.93], [56.55, 13.2], [57.1, 13.1], [56.9, 13.17], [57.33, 12.4], [57.0, 12.9]]) { const [x, z] = land.clearing(lat, lon, 0.36, 0.3); if (!land.reserved(x, z, 0)) continue; const g = kit.group(root, x, land.floor(x, z) - 0.01, z); g.rotation.y = 0.2; const n = home(kit, g, 'skane', 0.1, 0, { w: 0.18, d: 0.24, h: 0.19, i: 1 }); n.rotation.y = Math.PI / 2; kit.box(g, '#f6f1e6', 0.16, 0.38, 0.16, -0.15, 0, 0); kit.cone(g, '#4b4a50', 0.125, 0.3, -0.15, 0.38, 0, 4).rotation.y = Math.PI / 4 }
