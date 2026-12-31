@@ -136,6 +136,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   // Before anything else that plays: a show has to come back to the pose it was built in.
   it('hides every secret, and every show plays through', async () => {
     const world = await (built ??= build())
+    if (/^sweden\/[^/]+$/.test(path)) { let stops = 0; world.root.traverse((o) => void (o.name === 'bus stop' && stops++)); expect(stops, 'bus stops with the sign of the county, from sweden/busstops.ts').toBeGreaterThan(2) }
     expect([...world.shows.keys()].sort()).toEqual(secrets.map(([id]) => id).sort())
     expect(world.doors.map((d) => d.path).sort()).toEqual(place.children.map((c) => c.path).sort())
 
