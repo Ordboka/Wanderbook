@@ -1,18 +1,15 @@
-// What the celebrations waiting in shows/ share: a clear view, the name on the real hills so that it can be read from one spot, the way down the big lake, and what stands on the ground.
+// What the celebration stands on: a clear view, the name on the real hills so that it can be read from one spot, and what stands on the ground.
 import * as T from 'three'
 import type { P2 } from '@/engine/kit'
 import { eyeOf as eye, ink, seen, type Floor } from '@/engine/landscape'
 import { spell } from '@/engine/letters'
 import type { Shot, Stagehand } from '@/engine/party'
-import { V, away, pace, pen } from '@/engine/stagecraft'
+import { V, away, pen } from '@/engine/stagecraft'
 import { ground } from './ground'
 
 export const NAME = 'INNLANDET'
 /** The clouds and the cranes go elsewhere: they would drift right through the show. */
 export function clear({ root }: Stagehand, /** Also the steamer that crosses the lake every day. */ steamer = false) { const y = ground().lakes[0].y + 0.02; for (const o of root.parent?.children ?? []) if (o !== root && o.userData.live) away(root, o, () => o.position.y > 5 || (steamer && Math.abs(o.position.y - y) < 1e-5)) }
-/** The point `k` of a throw from a to b, `high` over the straight line. */
-export const toss = (a: T.Vector3, b: T.Vector3, k: number, high: number, out = V()) => { out.lerpVectors(a, b, k); out.y += 4 * high * k * (1 - k); return out }
-
 type P3 = [number, number, number]
 /** A wide picture of the county: what it looks at, from which side (0 south, 90 east), how steep and how close. */
 export interface Look { target: P3; side: number; pitch: number; near: number }
@@ -28,9 +25,6 @@ export function written(stage: Stagehand, floor: Floor, from: Look, { at, wide, 
     glsl: `vec2 f=${look.glsl}-vec2(${f(at[0])},${f(at[1])}),l=vec2(f.x*${f(c)}-f.y*${f(n)},-(f.x*${f(n)}+f.y*${f(c)})/${f(tall)})/${f(size)},p=${page.uv('l.x', 'l.y')};vec4 k=p.x>0.&&p.x<1.&&p.y>0.&&p.y<1.?texture2D(page,p):vec4(9.,0.,0.,0.);`,
   }
 }
-/** When a pen that starts at `from` and is done at `to` comes to a spot. */
-export function timing(long: number, from: number, to: number) { const far = (t: number) => pace(t, from, to, 0.06) * long; return { far, when(d: number) { let a = from, b = to; for (let i = 0; i < 26; i++) { const m = (a + b) / 2; if (far(m) < d) a = m; else b = m } return (a + b) / 2 } } }
-
 /** How high whatever stands there reaches: the ground, or the trees and roofs on it. */
 export function tops({ root }: Stagehand, floor: Floor): Floor {
   const S = 0.14, high = new Map<number, number>(), key = (i: number, j: number) => i * 4096 + j

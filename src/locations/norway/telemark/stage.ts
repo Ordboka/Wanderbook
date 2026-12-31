@@ -1,4 +1,4 @@
-// What the celebrations of Telemark share: the county itself as an actor (its hills, trees, houses and lakes can take another colour, move or step aside), and the name on the real ground.
+// What the celebration of Telemark stands on: the county itself as an actor (its hills, trees, houses and lakes can take another colour, move or step aside), and the name on the real ground.
 import * as T from 'three'
 import { paint } from '@/engine/bake'
 import { eyeOf, ink, seen } from '@/engine/landscape'
@@ -24,13 +24,13 @@ export function sheet(stage: Stagehand, { ground }: County, { at: [cx, cz] = [0.
 // ---------- the county as an actor ----------
 /** What a corner of the map belongs to: the land, a tree, something small like a house, or what never moves (roads, rails). */
 export const LAND = 0, TREE = 1, HOUSE = 3, OTHER = 4
-export interface Home { x: number; z: number; kind: number }
 /** How high the uppermost of these triangles is. The land has a second, lower layer in some places. */
 function skin(a: number[]) {
   const C = 0.3, W = 200, bins: number[][] = [], at = (v: number) => Math.floor(v / C) + W / 2
   for (let i = 0; i < a.length; i += 9) for (let u = at(Math.min(a[i], a[i + 3], a[i + 6])); u <= at(Math.max(a[i], a[i + 3], a[i + 6])); u++) for (let v = at(Math.min(a[i + 2], a[i + 5], a[i + 8])); v <= at(Math.max(a[i + 2], a[i + 5], a[i + 8])); v++) (bins[u * W + v] ??= []).push(i)
   return (x: number, z: number) => { let y = 0; for (const i of bins[at(x) * W + at(z)] ?? []) { const ax = a[i], az = a[i + 2], bx = a[i + 3], bz = a[i + 5], cx = a[i + 6], cz = a[i + 8], d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz), u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d, v = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d; if (u > -1e-4 && v > -1e-4 && u + v < 1.0001) y = Math.max(y, u * a[i + 1] + v * a[i + 4] + (1 - u - v) * a[i + 7]) } return y }
 }
+export interface Home { x: number; z: number; kind: number }
 /** The map has been melted into one mesh. This finds the land, the trees and the houses in it again: `ground` is what you see and stand on, lakes and all, and `homes` is where every tree and farm stands. */
 export function county({ kit, root }: Pick<Stagehand, 'kit' | 'root'>) {
   const world = root.parent!, all: T.Mesh[] = [], panes: T.Mesh[] = [], waters: T.Mesh[] = []
@@ -84,8 +84,3 @@ export function repaint({ root }: Stagehand, { map, all, panes, own, waters }: C
   if (water) for (const m of waters) { const old = m.material as T.MeshStandardMaterial; swap(m, hook(new T.MeshStandardMaterial({ color: old.color, roughness: old.roughness }), water, false, `water ${old.color.getHexString()}`, old.onBeforeCompile), new T.MeshDepthMaterial()) }
 }
 const NOISE = 'float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}vec2 uvOf(vec2 a){return a*vec2(1./56.,1./44.)+.5;}\n'
-/** A picture of the whole map for a shader: read it at `uvOf(w.xz)`. */
-export function chart(value: (x: number, z: number) => number, wide = 560, deep = 440) {
-  const data = new Uint8Array(wide * deep); for (let j = 0; j < deep; j++) for (let i = 0; i < wide; i++) data[j * wide + i] = Math.round(255 * Math.min(1, Math.max(0, value(((i + 0.5) / wide - 0.5) * 56, ((j + 0.5) / deep - 0.5) * 44))))
-  const t = new T.DataTexture(data, wide, deep, T.RedFormat); t.magFilter = t.minFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t
-}
