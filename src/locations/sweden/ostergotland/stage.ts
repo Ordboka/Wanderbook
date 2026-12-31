@@ -10,7 +10,7 @@ import { ground, wooded } from './ground'
 
 export const NAME = 'ÖSTERGÖTLAND'
 /** The map opens at 5 degrees. */
-const OPEN = 5, FINDS = ['berg', 'vadstena', 'cacti', 'medevi', 'rok', 'football']
+const OPEN = 5, FINDS = ['berg', 'vadstena', 'brask', 'medevi', 'rok', 'football']
 /** The name on a piece of the map that is seen from `yaw`. `on` goes `u` to the right of its middle and `v` towards the audience, in units. */
 export function site(stage: Stagehand, { at, wide, yaw, level, own, word = NAME }: { at: [number, number]; wide: number; yaw: number; level?: number | ((x: number, z: number) => number); own?: Parameters<typeof spell>[2]; /** With a line break, if one line is too long for the place. */ word?: string }) {
   const land = ground(), rad = (yaw * Math.PI) / 180, c = Math.cos(rad), n = Math.sin(rad), floor = (x: number, z: number) => (typeof level === 'function' ? level(x, z) : (level ?? Math.max(land.floor(x, z), 0.05))), name = onLand(stage, word, floor, { at, wide, yaw, own })

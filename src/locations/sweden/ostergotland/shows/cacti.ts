@@ -5,6 +5,7 @@ import { defineFinale, type Cue } from '@/engine/party'
 import { beat, chord, crowd, mould } from '@/engine/stagecraft'
 import type { Kit } from '@/engine/kit'
 import { show } from '../../shared'
+import { ground } from '../ground'
 import { V, etch, glsl, over, person, plain, quiet, reach, repaint, site, trace } from '../stage'
 
 export const title = 'The cacti leave the greenhouse'
@@ -22,8 +23,8 @@ export default defineFinale({
 
   // While the gardeners of Norrköping water the picture, those who were not chosen for it leave through the back door. They hop over the river, the railway and the motorway, and where the plain lies hot and yellow in August they think they are home.
   show(stage) {
-    const { kit, root, sound, sparks, target } = stage, C: [number, number] = [-2.45, 1.62]
-    const PEEK = 0.9, OUT = 2.4, NOTICE = 4.3, SET = 11.3, POP = 14.3, END = 18.4, at = site(stage, { at: C, wide: 8.3, yaw: 5, level: over(), word: 'ÖSTER\nGÖTLAND' }), park = target('cacti').position, door = V(park.x - 0.3, park.y + 0.02, park.z - 0.28), D = 12
+    const { kit, root, sound, sparks } = stage, C: [number, number] = [-2.45, 1.62]
+    const PEEK = 0.9, OUT = 2.4, NOTICE = 4.3, SET = 11.3, POP = 14.3, END = 18.4, at = site(stage, { at: C, wide: 8.3, yaw: 5, level: over(), word: 'ÖSTER\nGÖTLAND' }), park = ground().spot('norrkoping'), door = V(park.x - 0.3, park.y + 0.02, park.z - 0.28), D = 12
     const spots = dots(at.strokes, 0.158).map((d) => ({ ...d, p: at.put(d.x, d.y) })), last = spots.reduce((a, s) => (s.letter === D && s.x - s.y > a.x - a.y ? s : a), spots.find((s) => s.letter === D)!), rest = spots.filter((s) => s !== last), hu = last.x * at.size, hv = -last.y * at.size
     // The ripe fields are a desert to a cactus, dunes and all.
     const marks = trace(at.strokes, (x, y) => at.put(x, y), () => [0]), near = reach(marks), ink = etch('name', marks, 0.5, 40), clock = repaint(stage, 'cacti', {

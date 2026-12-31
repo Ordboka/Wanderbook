@@ -6,7 +6,7 @@ import { home } from '../shared'
 import { bus, train } from '../vehicles'
 import { august, field, ground, wooded } from './ground'
 import place from './location'
-import { bale, barn, cathedral, church, combine, mills, oak, pine, skerry, sloop, tram } from './models'
+import { bale, barn, church, combine, oak, pine, skerry, sloop, tram } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
 
@@ -22,19 +22,18 @@ export default defineScene(place, {
     locate(land.locate); beyond(land)
 
     // Nothing tall in front of the shows. They are seen from the south.
-    for (const [k, r] of [['berg', 0.7], ['vadstena', 0.7], ['cacti', 0.6], ['medevi', 0.7], ['rok', 0.6], ['football', 0.8]] as const) { const q = spot(k); for (const x of [-0.7, 0, 0.7]) land.keep(q.x + x, q.z + q.r + r * 0.7, r) }
+    for (const [k, r] of [['berg', 0.7], ['vadstena', 0.7], ['norrkoping', 0.6], ['linkoping', 0.5], ['medevi', 0.7], ['rok', 0.6], ['football', 0.8]] as const) { const q = spot(k); for (const x of [-0.7, 0, 0.7]) land.keep(q.x + x, q.z + q.r + r * 0.7, r) }
 
     { const q = spot('rok'); for (const x of [-0.9, 0, 0.9]) land.keep(q.x + x, q.z + 2.6, 0.75) }
 
-    // ---------- Linköping, the mills of Norrköping, and the churches of the plain ----------
-    const lkp = spot('linkoping'), nkp = spot('cacti'); cathedral(kit, root, lkp.x + 0.05, lkp.y - 0.01, lkp.z - 0.05); for (const [x, z, w, h, c] of [[-0.5, 0.42, 0.3, 0.26, '#e3bd84'], [-0.12, 0.5, 0.34, 0.22, '#d9a78c'], [0.28, 0.46, 0.3, 0.28, '#eadfc4'], [-0.52, 0.1, 0.24, 0.34, '#c9705a']] as const) kit.block(root, c, w, h, 0.2, lkp.x + x, lkp.z + z, { y: lkp.y - 0.02, roof: ['#8f4f3c', '#5b5f66'][Math.round(w * 50) % 2] })
+    // ---------- Linköping, and the churches of the plain ----------
+    const lkp = spot('linkoping'), nkp = spot('norrkoping'); for (const [x, z, w, h, c] of [[-0.66, -0.62, 0.3, 0.26, '#e3bd84'], [-0.24, -0.82, 0.34, 0.22, '#d9a78c'], [0.2, -0.8, 0.3, 0.28, '#eadfc4'], [0.68, -0.58, 0.24, 0.34, '#c9705a']] as const) kit.block(root, c, w, h, 0.2, lkp.x + x, lkp.z + z, { y: lkp.y - 0.02, roof: ['#8f4f3c', '#5b5f66'][Math.round(w * 50) % 2] })
     for (const [i, [lat, lon]] of ([[58.345, 15.45], [58.5, 15.22], [58.31, 15.3], [58.29, 15.75], [58.42, 16.1], [58.47, 15.76], [58.4, 15.32], [58.3, 16.42], [58.18, 15.35], [58.74, 15.6], [58.02, 15.4], [58.52, 16.45], [58.35, 14.98], [58.62, 15.42], [57.9, 15.55], [58.17, 16.45]] as const).entries()) { const [x, z] = land.clearing(lat, lon, 0.3); church(kit, root, x, z, floor(x, z) - 0.015, 0.95, i) }
     const towns = ([[58.4, 15.63, 1.9], [58.6, 16.2, 1.9], [58.55, 15.02, 1.0], [58.475, 16.34, 0.6]] as const).map(([a, b, r]) => [...land.at(a, b), r])
-    { const [x, z] = land.clearing(58.57, 16.42, 0.62); mills(kit, root, x - 0.2, floor(x, z) - 0.02, z) }
     // Not in front of a show, and not where the harbour is.
-    const views = (['berg', 'vadstena', 'cacti', 'medevi', 'rok', 'football'] as const).map((k) => spot(k)), blocks = (x: number, z: number) => views.some((q) => Math.abs(x - q.x) < q.r + 0.15 && z > q.z - 0.1 && z < q.z + q.r + 0.75)
+    const views = (['berg', 'vadstena', 'norrkoping', 'linkoping', 'medevi', 'rok', 'football'] as const).map((k) => spot(k)), blocks = (x: number, z: number) => views.some((q) => Math.abs(x - q.x) < q.r + 0.15 && z > q.z - 0.1 && z < q.z + q.r + 0.75)
     for (const h of land.homes) {
-      if (blocks(h.x, h.z) || land.clear(h.x, h.z) < 0.3) continue
+      if (blocks(h.x, h.z) || Math.hypot(h.x - nkp.x, h.z - nkp.z) < 1.28 || land.clear(h.x, h.z) < 0.3) continue
       const town = towns.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r), y = h.y - 0.02, open = !wooded(h.x, h.z, land.metres(h.x, h.z)), tight = land.clear(h.x, h.z) < 0.4
       if (town) home(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, w: 0.27, d: tight ? 0.2 : 0.32, h: 0.25, floors: 2, wall: ['#e8bd55', '#d9a78c', '#f0e4c8', '#b5614a', '#eacb7a', '#e3bd84'][h.i % 6] })
       else if (open && !tight && h.i % 3 === 0) barn(kit, root, h.x, h.z, y, h.turn, 0.44, h.i % 2 === 0)
@@ -63,7 +62,7 @@ export default defineScene(place, {
     // ---------- what moves ----------
     const express = train(kit, root, 'sj', 4), locals = [train(kit, root, 'ostgota', 3), train(kit, root, 'ostgota', 2)], krosa = [train(kit, root, 'krosa', 2), train(kit, root, 'krosa', 1)], cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), buses = [0, 1, 2].map(() => { const g = kit.live(root); bus(kit, g, 'ostgota', { len: 0.4, h: 0.13, w: 0.12, y: 0.03 }); return g })
     const stam = lines.stam, station = nearest(stam.way, land.locate(58.43, 15.63)), south = nearest(stam.way, land.locate(58.03, 14.97)), sails = [0, 1, 2, 3, 4, 5, 6].map((i) => sloop(kit, root, i > 4 ? 0.34 : 0.27, i % 3 === 1 ? '#e0705a' : '#ffffff')), gulls = Array.from({ length: 6 }, (_, i) => kit.gull(root, 0, 0, 0, 0.5, i % 2 ? '#ffffff' : '#e6eaeb'))
-    // The yellow trams go round the park for ever.
+    // The yellow trams go round Norrköping for ever.
     const R = 1.09; { const pts = Array.from({ length: 48 }, (_, i): [number, number] => [nkp.x + Math.cos((i / 48) * TAU) * R, nkp.z + Math.sin((i / 48) * TAU) * R]); kit.path(root, '#a49a8c', pts, 0.13, { y: nkp.y + 0.012, closed: true }); for (const o of [-0.03, 0.03]) kit.path(root, '#4c4650', pts.map(([x, z]) => [nkp.x + ((x - nkp.x) * (R + o)) / R, nkp.z + ((z - nkp.z) * (R + o)) / R]), 0.012, { y: nkp.y + 0.018, closed: true }) }
     const trams = [0, 1].map(() => { const g = tram(kit, root); g.scale.setScalar(0.72); return g })
     // An airliner from Linköping, where they build aeroplanes.
