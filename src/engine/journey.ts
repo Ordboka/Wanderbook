@@ -26,7 +26,7 @@ export type Route = T.CatmullRomCurve3[]
 /** The way of a ship, over the water. */
 export const legs = ({ stops }: Voyage, locate: Locate): Route => stops.slice(1).map((s, i) => new T.CatmullRomCurve3([stops[i].at, ...(s.via ?? []), s.at].map(([lat, lon]) => locate(lat, lon).setY(0)), false, 'centripetal'))
 /** The way of a train: one long line without a bend at the stations, which climbs with the land but evens out its bumps. */
-export function rails({ stops }: Voyage, locate: Locate, height: (x: number, z: number) => number): Route {
+export function rails({ stops }: Voyage, locate: Locate, height: (x: number, z: number) => number, low = 0.05): Route {
   const all = stops.flatMap((s) => [...(s.via ?? []), s.at]), line = new T.CatmullRomCurve3(all.map(([lat, lon]) => locate(lat, lon).setY(0)), false, 'centripetal')
   const n = Math.ceil(line.getLength() / 0.05), last = all.length - 1, ends = [0]
   for (const s of stops.slice(1)) ends.push(ends.at(-1)! + (s.via?.length ?? 0) + 1)
@@ -34,7 +34,7 @@ export function rails({ stops }: Voyage, locate: Locate, height: (x: number, z: 
   const steps = Math.max(2, Math.ceil(n / last)), at = Array.from({ length: last * steps + 1 }, (_, i) => line.getPoint(i / (last * steps)))
   const far = [0]; for (let i = 1; i < at.length; i++) far.push(far[i - 1] + at[i].distanceTo(at[i - 1]))
   const even = (v: number[], r: number, how: (near: number[]) => number) => v.map((_, i) => { const near: number[] = []; for (let k = i; k >= 0 && far[i] - far[k] <= r; k--) near.push(v[k]); for (let k = i + 1; k < v.length && far[k] - far[i] <= r; k++) near.push(v[k]); return how(near) }), mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length
-  const y = even(even(at.map((v) => Math.max(0.05, height(v.x, v.z))), 0.35, mean), 0.35, mean)
+  const y = even(even(at.map((v) => Math.max(low, height(v.x, v.z))), 0.35, mean), 0.35, mean)
   at.forEach((v, i) => v.setY(y[i] + BED))
   return ends.slice(1).map((end, i) => new T.CatmullRomCurve3(at.slice(ends[i] * steps, end * steps + 1)))
 }
@@ -103,7 +103,7 @@ export class Journey {
     this.legs = voyage.homeward ? route.map((l) => new T.CatmullRomCurve3(l.points.toReversed(), false, l.curveType)).reverse() : route
     this.long = this.legs.map((l) => l.getLength())
     this.root.userData.live = true
-    world.root.traverse((o) => { if (o.userData.voyage === voyage.id) this.double.push(o) })
+    world.root.traverse((o) => { if (o.userData.voyage?.split(' ').includes(voyage.id)) this.double.push(o) })
     // The chart: a line of dots, and in every port the thing it is known for. A train has its rails.
     if (!this.train) for (const [i, leg] of this.legs.entries()) for (let k = 0.5; k < this.long[i] / 0.2; k++) { const v = leg.getPointAt((k * 0.2) / this.long[i]); kit.disk(this.root, '#fff6dc', 0.02, 0.012, v.x, 0.004, v.z, 0.02, 8) }
     const away = distance(this.legs)

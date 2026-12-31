@@ -1,7 +1,7 @@
 import { ownName } from '@/core/language'
 import { parties, type Progress } from '@/core/progress'
-import { address, family, overview, passages, trail, type Passage, type Place } from '@/core/registry'
-import { arrives, clock, day, leaves } from '@/core/voyage'
+import { address, bound, family, journeys, overview, town, trail, ways, type Passage, type Place } from '@/core/registry'
+import { arrives, clock, day, homeward, leaves } from '@/core/voyage'
 import type { Journey } from '@/engine/journey'
 import { sound } from '@/engine/sound'
 import type { Difficulty } from '@/core/types'
@@ -236,15 +236,22 @@ export class Hud {
   // ---- On board
   /** Under the story of a ship or a train: the ways to go with it from here. */
   private platform(ways: Passage[]) {
-    return ways.length > 0 && h('div.platform', {}, h('p', {}, `Start the journey from ${ways[0].voyage.stops[ways[0].stop].port}?`), this.gates(ways))
+    return ways.length > 0 && h('div.platform', {}, h('p', {}, `Start the journey from ${ways[0].voyage.stops[ways[0].stop].port}?`), ...this.gates(ways))
   }
-  private gates(ways: Passage[]) { return h('div.choices', {}, ...ways.map((p) => h('button.go', { onclick: () => { this.waiting = null; this.close(); this.act.board(p) } }, `${p.voyage.kind === 'ship' ? 'Sail' : 'Go'} to ${p.voyage.to}`))) }
+  /** What was tapped has the big buttons. Whatever else leaves from here comes below. */
+  private gates(ways: Passage[]) {
+    const { kind, id } = ways[0].voyage, own = ways.filter((p) => p.voyage.id === id)
+    return [h('div.choices', {}, ...own.map((p) => h('button.go', { onclick: () => { this.waiting = null; this.close(); this.act.board(p) } }, `${kind === 'ship' ? 'Sail' : 'Go'} to ${bound(p)}`))), this.others(ways.slice(own.length), 'Also from here')]
+  }
+  private others(ways: Passage[], says: string) {
+    return ways.length > 0 && h('p.change', {}, `${says}: `, ...ways.map((p) => h('button.more', { title: p.voyage.name, onclick: () => { this.waiting = null; this.close(); this.act.board(p) } }, bound(p))))
+  }
   /** Somebody tapped a ship or a train that has no story here. */
   offer(ways: Passage[]) {
     if (!ways.length) return
     const { voyage, stop } = ways[0]
     this.close()
-    this.cards.replaceChildren(h('section.boarding.offer', {}, h('header', {}, h('span', {}, voyage.name)), h('b', {}, `Start the journey from ${voyage.stops[stop].port}?`), this.gates(ways), h('button.dismiss', { 'aria-label': 'Close', onclick: () => this.close() }, '×')))
+    this.cards.replaceChildren(h('section.boarding.offer', {}, h('header', {}, h('span', {}, voyage.name)), h('b', {}, `Start the journey from ${voyage.stops[stop].port}?`), ...this.gates(ways), h('button.dismiss', { 'aria-label': 'Close', onclick: () => this.close() }, '×')))
   }
   /** The ticket: where she is, what time it is there, and what to do in port. */
   aboard(place: Place, journey: Journey) {
@@ -255,13 +262,13 @@ export class Hud {
     const draw = () => {
       const { here, next, sailing } = journey
       if (sailing) return text.replaceChildren(h('b', {}, `Next stop: ${next.port}`), h('div.choices', {}, h('p', {}, `Arrives at ${clock(arrives(next))}`), h('button.more', { onclick: () => journey.skip() }, 'Skip ahead')))
-      const town = place.children.flatMap(family).find((p) => p.path === `${place.path}/${here.place}`)!, port = clock(arrives(here)) === clock(leaves(here))
+      const quay = town(place, here)!, port = clock(arrives(here)) === clock(leaves(here))
       const stay = !next ? `The end of the line. Here ${train ? 'the train' : 'she'} turns round.` : !journey.stop ? `Leaves at ${clock(leaves(here))}.` : port ? `A short stop at ${clock(arrives(here))}.` : `${train ? 'Here' : 'In port'} from ${clock(arrives(here))} to ${clock(leaves(here))}.`
       // The way home from the last stop, and whatever else calls here.
-      const change = place.voyages.filter((v) => v.id !== voyage.id && v.stops.some((s) => s.port === here.port)).map((v) => passages(town, v.id)[0])
-      text.replaceChildren(h('b', {}, here.port), h('span.stand', {}, ...standing(this.progress, town)), h('p', {}, stay, ' ', town.info.tagline),
-        h('div.choices', {}, next ? sail(`${train ? 'On' : 'Sail'} to ${next.port}`) : h('button.go', { onclick: () => this.act.board(passages(town, voyage.id)[0]) }, `Back to ${voyage.from}`), h('button.quay', { onclick: () => this.act.ashore() }, town.info.name === here.port ? (train ? 'Get off here' : 'Go ashore') : `${train ? 'Get off' : 'Go ashore'}: ${town.info.name}`)),
-        ...change.map((p) => h('p.change', {}, 'Change here: ', h('button.more', { onclick: () => this.act.board(p) }, `${p.voyage.name} to ${p.voyage.to}`))))
+      const change = journeys().filter(({ voyage: v }) => v.id !== voyage.id).flatMap(({ at, voyage: v }) => { const i = v.stops.findIndex((s) => s.port === here.port); return i < 0 ? [] : ways(at, v, i) })
+      text.replaceChildren(h('b', {}, here.port), h('span.stand', {}, ...standing(this.progress, quay)), h('p', {}, stay, ' ', here.note ?? quay.info.tagline),
+        h('div.choices', {}, next ? sail(`${train ? 'On' : 'Sail'} to ${next.port}`) : h('button.go', { onclick: () => this.act.board({ at: place, voyage: homeward(voyage), stop: 0 }) }, `Back to ${voyage.from}`), h('button.quay', { onclick: () => this.act.ashore() }, quay.info.name === here.port ? (train ? 'Get off here' : 'Go ashore') : `${train ? 'Get off' : 'Go ashore'}: ${quay.info.name}`)),
+        this.others(change, 'Change here') || '')
     }
     const tick = () => {
       const at = journey.stop + journey.way

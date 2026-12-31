@@ -8,10 +8,14 @@ export interface Times { arrive?: Moment; leave?: Moment }
 export interface Stop extends Times {
   /** What it says on the quay or the platform. */
   port: string
-  /** The place to go ashore in: its folder, inside the country. */
+  /** The place to go ashore in: its folder inside the country, or `/norway/oslo` when it is in another one. */
   place: string
   /** Where the ship lies, which is not on land, or where the station is. */
   at: [lat: number, lon: number]
+  /** What is good to know here, such as a change of trains. */
+  note?: string
+  /** What stands beside this stop, if the place has no landmark of its own. */
+  mark?(): Promise<(kit: Kit, g: T.Group) => void>
   /** The same on the way home. */
   back: Times
   /** The way there from the stop before. */
@@ -24,6 +28,8 @@ export interface Voyage {
   name: string
   from: string
   to: string
+  /** The port that tells it from another journey between the same two ends. */
+  through?: string
   /** The timetable. */
   source: string
   /** Draws the ship, pointing along +x and about half a unit long, or carriage number `i` of the train. */
@@ -41,8 +47,8 @@ export const homeward = (v: Voyage): Voyage => ({
   ...v, from: v.to, to: v.from, homeward: !v.homeward,
   stops: v.stops.map(({ arrive, leave, back, ...s }, i) => ({ ...s, ...back, back: { arrive, leave }, via: v.stops[i + 1]?.via?.toReversed() })).reverse(),
 })
-/** Something in a scene that can be boarded. It has to stay an object of its own for that. */
-export const carries = <O extends T.Object3D>(o: O, id: string): O => { o.userData.voyage = id; o.userData.live = true; return o }
+/** Something in a scene that can be boarded, for one journey or for several. It has to stay an object of its own for that. */
+export const carries = <O extends T.Object3D>(o: O, ...ids: string[]): O => { o.userData.voyage = ids.join(' '); o.userData.live = true; return o }
 
 /** Hours since midnight before the first day. */
 export const hours = ([day, hour]: Moment) => (day - 1) * 24 + hour

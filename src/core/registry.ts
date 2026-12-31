@@ -2,7 +2,7 @@
 // norway/stavanger/location.ts is enough for Stavanger to exist inside Norway.
 import type { Design, LocationInfo, SceneDef } from './types'
 import type { Finale } from '@/engine/party'
-import { homeward, type Voyage } from './voyage'
+import { homeward, type Stop, type Voyage } from './voyage'
 import type { NextDoor } from '@/engine/beyond'
 import type { Landmark } from '@/engine/world'
 import { touch, type BorderData, type LineData } from '@/engine/border'
@@ -143,16 +143,36 @@ export function family(place: Place): Place[] {
   return [place, ...place.children.flatMap(family)]
 }
 
+/** Every journey, and the map it is on. It may call at places in other countries too. */
+export const journeys = () => [...places.values()].flatMap((at) => at.voyages.map((voyage) => ({ at, voyage })))
+/** The place to get off at. */
+export const town = (at: Place, { place }: Stop) => places.get(place.startsWith('/') ? place.slice(1) : `${at.path}/${place}`)
+
 /** A journey from one of its stops. `voyage` is already the way we go, there or home. */
 export interface Passage { at: Place; voyage: Voyage; stop: number }
-/** Everywhere we can go with journey `id` from the stop nearest to `here`: there, home, or both. `closest` is what the map itself says. */
+/** There, home, or both, from stop number `stop` on the way out. */
+export const ways = (at: Place, voyage: Voyage, stop: number): Passage[] => {
+  const last = voyage.stops.length - 1
+  return [...(stop < last ? [{ at, voyage, stop }] : []), ...(stop > 0 ? [{ at, voyage: homeward(voyage), stop: last - stop }] : [])]
+}
+/** Everywhere we can go with journey `id` from the stop nearest to `here`. `closest` is what the map itself says. */
 export function passages(here: Place, id: string, closest?: (stops: Voyage['stops']) => number | undefined): Passage[] {
-  const at = trail(here).reverse().find((p) => p.voyages.some((v) => v.id === id)), out = at?.voyages.find((v) => v.id === id)
+  const { at, voyage: out } = journeys().find(({ voyage }) => voyage.id === id) ?? {}
   if (!at || !out) return []
   // The town we are in is its own stop. A map knows what is near. Anywhere else it is the stop of the town or county we are a part of, or the nearest as the crow flies.
-  const { stops } = out, part = stops.map((s, i) => ({ i, path: `${at.path}/${s.place}` })).filter(({ path }) => here.path === path || here.path.startsWith(`${path}/`)).sort((a, b) => b.path.length - a.path.length)[0]
+  const { stops } = out, calls = stops.map((s, i) => ({ i, place: town(at, s)! })), near = trail(here), part = calls.filter(({ place }) => near.includes(place)).sort((a, b) => b.place.path.length - a.place.path.length)[0]
+  if (!near.includes(at) && !part && !calls.some(({ place }) => trail(place).includes(here))) return []
   const spot = here.info.coords, far = ([lat, lon]: [number, number]) => (spot ? Math.hypot(lat - spot[0], (lon - spot[1]) * Math.cos((lat * Math.PI) / 180)) : 0)
-  const own = part?.path === here.path && !here.children.length ? part.i : undefined, last = stops.length - 1
-  const stop = own ?? closest?.(stops) ?? part?.i ?? stops.reduce((best, s, i) => (far(s.at) < far(stops[best].at) ? i : best), 0)
-  return [...(stop < last ? [{ at, voyage: out, stop }] : []), ...(stop > 0 ? [{ at, voyage: homeward(out), stop: last - stop }] : [])]
+  const own = part?.place === here && !here.children.length ? part.i : undefined
+  return ways(at, out, own ?? closest?.(stops) ?? part?.i ?? stops.reduce((best, s, i) => (far(s.at) < far(stops[best].at) ? i : best), 0))
 }
+/** All that leaves from the same station or quay: what was tapped comes first, and then whatever else calls there. */
+export function platform([first, ...more]: Passage[]): Passage[] {
+  if (!first) return []
+  const { kind, stops } = first.voyage, { port } = stops[first.stop], own = new Set([first, ...more].map((p) => p.voyage.id))
+  const all = [first, ...more, ...journeys().filter(({ voyage: v }) => v.kind === kind && !own.has(v.id)).flatMap(({ at, voyage }) => { const i = voyage.stops.findIndex((s) => s.port === port); return i < 0 ? [] : ways(at, voyage, i) })]
+  // Two trains to the same city by the same way are one choice.
+  return all.filter((p, i) => all.findIndex((q) => bound(q) === bound(p)) === i)
+}
+/** Where a passage leads. Two ways to the same city are told apart by what they pass. */
+export const bound = ({ voyage: { to, through, stops }, stop }: Passage) => (stops.slice(stop + 1).some((s) => s.port === through) ? `${to} via ${through}` : to)

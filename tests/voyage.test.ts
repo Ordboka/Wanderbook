@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { describe, expect, test } from 'vitest'
-import { lookup, passages, places } from '@/core/registry'
+import { journeys as all, passages, places, platform, town, type Place } from '@/core/registry'
 import { arrives, clock, day, homeward, hours, leaves } from '@/core/voyage'
 import { Journey } from '@/engine/journey'
 import type { Sound } from '@/engine/sound'
@@ -28,28 +28,39 @@ test('starts where we are', () => {
   expect(from('norway/nordland/bodo', 'nordland')).toEqual(['Bodø to Trondheim'])
   expect(from('norway/oslo/bjorvika', 'bergen')).toEqual(['Oslo to Bergen'])
   expect(from('sweden', 'coast')).toEqual([])
+  expect(from('norway/oslo', 'stockholm')).toEqual(['Oslo to Stockholm'])
+  expect(from('sweden/skane', 'gothenburg')).toEqual(['Malmö to Oslo'])
+})
+test('a station offers everything that leaves from there', () => {
+  const from = (path: string, id: string) => platform(passages(places.get(path)!, id)).map(({ voyage }) => voyage.to)
+  expect(from('norway/oslo', 'dovre')).toEqual(['Trondheim', 'Bergen', 'Trondheim', 'Stavanger', 'Malmö', 'Stockholm'])
+  expect(from('norway/vestland/bergen', 'coast')).toEqual(['Kirkenes', 'Stavanger'])
 })
 
 // Whoever gets off goes on by tapping the ship or train again, so every stop has it, or its station.
-const calls = [...new Set([...places.values()].flatMap((place) => place.voyages.flatMap((v) => v.stops.map((s) => `${place.path}/${s.place}#${v.id}`))))]
-test.each(calls)('can be boarded again: %s', async (call) => {
-  const [path, id] = call.split('#'), place = places.get(path)!, found: T.Object3D[] = []
+// One that goes somewhere else from the same platform will do: it offers everything that leaves from there.
+const calls = [...new Map(all().flatMap(({ at, voyage }) => voyage.stops.map((s): [string, { place: Place; port: string; ids: string[] }] => {
+  const place = town(at, s)!, { port } = s, ids = all().filter(({ at, voyage: v }) => v.kind === voyage.kind && v.stops.some((q) => q.port === port && town(at, q) === place)).map(({ voyage: v }) => v.id)
+  return [`${place?.path}: ${port}, by ${voyage.kind}`, { place, port, ids }]
+})))].map(([name, call]) => ({ name, ...call }))
+test.each(calls)('can be boarded again: $name', async ({ place, ids }) => {
+  const found: string[] = []
   const world = new World(place.info, await place.scene(), await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), sound)
-  world.root.traverse((o) => { if (o.userData.voyage === id) found.push(o) })
-  expect(found.length).toBeGreaterThan(0)
+  world.root.traverse((o) => { if (o.userData.voyage) found.push(...o.userData.voyage.split(' ')) })
+  expect(found.filter((id) => ids.includes(id)).length).toBeGreaterThan(0)
 }, 60_000)
 
 const journeys = [...places.values()].flatMap((place) => place.voyages.flatMap((v) => [v, homeward(v)]).map((voyage) => ({ place, voyage, name: `${voyage.name} to ${voyage.to}` })))
 describe.each(journeys)('$name', ({ place, voyage }) => {
   const { stops } = voyage, train = voyage.kind === 'train'
   test('calls at places that exist, in the order of the clock', () => {
-    for (const s of stops) expect(lookup(`${place.path}/${s.place}`)?.landmark, s.port).toBeTruthy()
+    for (const s of stops) expect(s.mark ?? town(place, s)?.landmark, s.port).toBeTruthy()
     const times = stops.flatMap((s) => [arrives(s), leaves(s)])
     expect(times).toEqual([...times].sort((a, b) => a - b))
   })
   test('stays on the water or the rails, on the map, and clear of the towns', async () => {
     const world = new World(place.info, await place.scene(), await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), sound)
-    const journey = new Journey(world, voyage, await voyage.vessel(), await Promise.all(stops.map((s) => places.get(`${place.path}/${s.place}`)!.landmark!())))
+    const journey = new Journey(world, voyage, await voyage.vessel(), await Promise.all(stops.map((s) => (s.mark ?? town(place, s)!.landmark!)())))
     world.embark(journey)
     // Everything else that stands in the sea: headlands, rigs, islands. Not her own dots, and not the ship she stands in for. The Arctic Circle is painted on the water, and she may cross that.
     journey.root.visible = false

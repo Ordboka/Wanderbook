@@ -64,4 +64,76 @@ const nordland = defineVoyage({
   ],
 })
 
-export default [coast, bergen, nordland]
+// Two ways from Oslo to Trondheim. As far as Hamar, and from Støren on, they are the same rails.
+const dovre = defineVoyage({
+  id: 'dovre', kind: 'train',
+  name: 'The Dovre Line',
+  from: 'Oslo', to: 'Trondheim', through: 'Dombås',
+  source: 'https://www.sj.no/wp-content/uploads/2026/10/dovre-line-1.pdf',
+  vessel: () => import('./vehicles').then((m) => m.dovreTrain), cars: 4, gap: 0.3,
+  stops: [
+    { port: 'Oslo', place: 'oslo', at: [59.911, 10.753], leave: at(1, 8, 2), back: { arrive: at(1, 14, 48) } },
+    { port: 'Hamar', place: 'innlandet/mjosa', at: [60.792, 11.074], arrive: at(1, 9, 10), leave: at(1, 9, 12), back: { arrive: at(1, 13, 36), leave: at(1, 13, 44) }, via: [[59.953, 11.045], [60.193, 11.1], [60.33, 11.26], [60.58, 11.27]] },
+    { port: 'Lillehammer', place: 'innlandet', at: [61.115, 10.461], arrive: at(1, 9, 59), leave: at(1, 10, 1), back: { arrive: at(1, 12, 48), leave: at(1, 12, 50) }, via: [[60.93, 10.7]] },
+    { port: 'Dombås', place: 'innlandet/dovrefjell', at: [62.075, 9.125], arrive: at(1, 11, 58), leave: at(1, 12, 1), back: { arrive: at(1, 10, 51), leave: at(1, 10, 54) }, via: [[61.53, 10.14], [61.595, 9.75], [61.77, 9.54], [61.985, 9.24]] },
+    { port: 'Trondheim', place: 'trondelag/trondheim', at: [63.38, 10.52], arrive: at(1, 14, 40), back: { leave: at(1, 8, 17) }, via: [[62.22, 9.545], [62.3, 9.61], [62.595, 9.69], [62.83, 10.01], [63.04, 10.285], [63.285, 10.28]] },
+  ],
+})
+// Between Oslo and Hamar this is the Dovre train out, and Vy's RE10 home. The times of that are in Vy's timetable:
+// https://www.vy.no/files/eyx1eny7/vyno-production/673cc14e0eba6f0522555f8ba57f5170ae4eca11.pdf
+const roros = defineVoyage({
+  id: 'roros', kind: 'train',
+  name: 'The Røros Line',
+  from: 'Oslo', to: 'Trondheim', through: 'Røros',
+  source: 'https://www.sj.no/wp-content/uploads/2026/10/roros-line.pdf',
+  vessel: () => import('./vehicles').then((m) => m.rorosTrain), cars: 3, gap: 0.3,
+  stops: [
+    { port: 'Oslo', place: 'oslo', at: [59.911, 10.753], leave: at(1, 10, 2), back: { arrive: at(1, 17, 26) } },
+    { port: 'Hamar', place: 'innlandet/mjosa', at: [60.792, 11.074], arrive: at(1, 11, 8), leave: at(1, 12, 11), note: 'Everybody changes trains here, between the one to Oslo and the small one to Røros.', back: { arrive: at(1, 15, 53), leave: at(1, 16, 12) }, via: [[59.953, 11.045], [60.193, 11.1], [60.33, 11.26], [60.58, 11.27]] },
+    { port: 'Elverum', place: 'innlandet/elverum', at: [60.881, 11.562], arrive: at(1, 12, 37), back: { arrive: at(1, 15, 28) }, via: [[60.82, 11.34]] },
+    { port: 'Røros', place: 'trondelag/roros', at: [62.575, 11.385], arrive: at(1, 15, 38), leave: at(1, 15, 44), back: { arrive: at(1, 12, 8), leave: at(1, 12, 21) }, via: [[61.135, 11.37], [61.57, 11.05], [61.73, 10.83], [62.11, 10.63], [62.277, 10.777], [62.41, 11]] },
+    { port: 'Trondheim', place: 'trondelag/trondheim', at: [63.38, 10.52], arrive: at(1, 18, 29), back: { leave: at(1, 9, 34) }, via: [[62.93, 11.14], [62.96, 10.73], [63.04, 10.285], [63.285, 10.28]] },
+  ],
+})
+const rauma = defineVoyage({
+  id: 'rauma', kind: 'train',
+  name: 'The Rauma Line',
+  from: 'Dombås', to: 'Åndalsnes',
+  source: 'https://www.sj.no/wp-content/uploads/2026/10/rauma-line.pdf',
+  vessel: () => import('./vehicles').then((m) => m.raumaTrain), cars: 2, gap: 0.3,
+  stops: [
+    { port: 'Dombås', place: 'innlandet/dovrefjell', at: [62.075, 9.125], leave: at(1, 12, 5), back: { arrive: at(1, 10, 48) } },
+    { port: 'Åndalsnes', place: 'more-romsdal/andalsnes', at: [62.55, 7.72], arrive: at(1, 13, 27), back: { leave: at(1, 9, 24) }, via: [[62.12, 8.86], [62.26, 8.21], [62.34, 8.05]] },
+  ],
+})
+// Trains 709 and 710, as Entur has them for a Wednesday in January 2027.
+const sorland = defineVoyage({
+  id: 'sorland', kind: 'train',
+  name: 'The Sørlandet Line',
+  from: 'Oslo', to: 'Stavanger',
+  source: 'https://api.entur.io/journey-planner/v3/graphql',
+  vessel: () => import('./vehicles').then((m) => m.sorlandTrain), cars: 4, gap: 0.3,
+  stops: [
+    { port: 'Oslo', place: 'oslo', at: [59.911, 10.753], leave: at(1, 9, 23), back: { arrive: at(1, 18, 27) } },
+    { port: 'Drammen', place: 'buskerud/drammen', at: [59.741, 10.204], arrive: at(1, 9, 56), leave: at(1, 10), back: { arrive: at(1, 17, 51), leave: at(1, 17, 55) }, via: [[59.833, 10.435]] },
+    { port: 'Kongsberg', place: 'buskerud/kongsberg', at: [59.672, 9.65], arrive: at(1, 10, 34), leave: at(1, 10, 36), back: { arrive: at(1, 17, 16), leave: at(1, 17, 18) }, via: [[59.766, 9.93]] },
+    { port: 'Bø', place: 'telemark', at: [59.413, 9.066], arrive: at(1, 11, 23), leave: at(1, 11, 25), back: { arrive: at(1, 16, 26), leave: at(1, 16, 28) }, via: [[59.43, 9.34]] },
+    { port: 'Kristiansand', place: 'agder/kristiansand', at: [58.17, 7.98], arrive: at(1, 13, 58), leave: at(1, 14, 14), back: { arrive: at(1, 13, 31), leave: at(1, 13, 46) }, via: [[59.28, 9.12], [58.97, 9.13], [58.86, 8.98], [58.658, 8.63], [58.3, 8.02]] },
+    { port: 'Egersund', place: 'rogaland', at: [58.47, 6.02], arrive: at(1, 16, 29), leave: at(1, 16, 35), back: { arrive: at(1, 11, 17), leave: at(1, 11, 18) }, via: [[58.2, 7.8], [58.27, 7.55], [58.33, 7.21], [58.38, 6.9], [58.46, 6.55]] },
+    { port: 'Stavanger', place: 'rogaland/stavanger', at: [58.95, 5.74], arrive: at(1, 17, 49), back: { leave: at(1, 10, 16) }, via: [[58.735, 5.67]] },
+  ],
+})
+// The ferry to Denmark takes passengers between the two Norwegian ports as well.
+const fjord = defineVoyage({
+  id: 'fjord', kind: 'ship',
+  name: 'Fjord Line',
+  from: 'Stavanger', to: 'Bergen',
+  source: 'https://fjordline.com/en/timetable',
+  vessel: () => import('./vehicles').then((m) => m.fjordLine),
+  stops: [
+    { port: 'Stavanger', place: 'rogaland/stavanger', at: [59.0, 5.5], leave: at(1, 7, 30), back: { arrive: at(1, 19, 30) } },
+    { port: 'Bergen', place: 'vestland/bergen', at: [60.41, 5.28], arrive: at(1, 13), back: { leave: at(1, 14) }, via: [[59.15, 5.3], [59.3, 5.05], [59.6, 4.95], [59.9, 4.95], [60.15, 4.95], [60.3, 5.08]] },
+  ],
+})
+
+export default [coast, bergen, nordland, dovre, roros, rauma, sorland, fjord]

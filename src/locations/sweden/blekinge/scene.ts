@@ -3,7 +3,7 @@ import { defineScene } from '@/core/types'
 import { dice } from '@/engine/ease'
 import { dress, shuttle, type Coord, type Line } from '../land'
 import { home } from '../shared'
-import { bus, train } from '../vehicles'
+import { bus, train, ttLine } from '../vehicles'
 import { ISLE, ROCK, anemones, farmed, ground, leafy, may } from './ground'
 import place from './location'
 import { beech, cherry, church, corvette, ferry, fredrik, islet, lighthouse, liner, oak, pine, townhouse, villa, yacht } from './models'
@@ -46,14 +46,14 @@ export default defineScene(place, {
 
     // ---------- where the boats go ----------
     const lane = (...via: Coord[]) => { const c = new T.CatmullRomCurve3(via.map(([a, b]) => { const p = land.locate(a, b); return new T.Vector3(p.x, 0, p.z) }), false, 'centripetal'), pts = c.getSpacedPoints(60); return { c, pts, near: (x: number, z: number, r: number) => pts.some((p) => Math.hypot(p.x - x, p.z - z) < r) } }
-    const skerries = lane([56.1, 15.05], [56.085, 15.2], [56.08, 15.36], [56.06, 15.5]), poland = lane([56.09, 15.66], [56.05, 15.6], [55.98, 15.55], [55.93, 15.5]), patrol = lane([56.0, 15.05], [55.985, 15.3], [55.99, 15.45])
+    const skerries = lane([56.1, 15.05], [56.085, 15.2], [56.08, 15.36], [56.06, 15.5]), poland = lane([56.09, 15.66], [56.05, 15.6], [55.98, 15.55], [55.93, 15.5]), klaipeda = lane([56.11, 14.9], [56.06, 14.985], [56.02, 15.015], [55.97, 15.02], [55.92, 15.03]), patrol = lane([56.0, 15.05], [55.985, 15.3], [55.99, 15.45])
     const SAIL: [number, number, number][] = [[56.03, 14.95, 0.55], [56.03, 15.2, 0.4], [55.95, 15.1, 0.7], [56.09, 14.85, 0.3], [56.1, 15.98, 0.5], [55.93, 15.35, 0.5], [55.97, 14.95, 0.4]]
 
     // ---------- a thousand islands. These are the ones that fit ----------
     const rock = land.locate(...ROCK), yard = land.spot('ropewalk'), klip = land.spot('utklippan'), made: [number, number, number][] = []
     for (let i = 0; i < 1100 && made.length < 100; i++) {
       const lon = 14.62 + 1.4 * dice(i, 1), out = dice(i, 2) ** 1.5, [x, z] = land.at(56.16 - 0.14 * out, lon), r = 0.1 + 0.24 * dice(i, 3) ** 1.8, wet = [0, 1, 2, 3, 4, 5, 6, 7].every((k) => land.height(x + Math.cos(k * 0.785) * (r + 0.06), z + Math.sin(k * 0.785) * (r + 0.06)) < 0)
-      if (!wet || !land.inside(x, z) || Math.hypot(x - rock.x, z - rock.z) < 1.75 || Math.hypot(x - yard.x, z - yard.z - 0.6) < 1.9 || Math.hypot(x - klip.x, z - klip.z) < 0.8 || [skerries, poland, patrol].some((l) => l.near(x, z, r + 0.24)) || SAIL.some(([a, b, q]) => { const p = land.at(a, b); return Math.hypot(p[0] - x, p[1] - z) < q + r + 0.12 }) || made.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + r + 0.09)) continue
+      if (!wet || !land.inside(x, z) || Math.hypot(x - rock.x, z - rock.z) < 1.75 || Math.hypot(x - yard.x, z - yard.z - 0.6) < 1.9 || Math.hypot(x - klip.x, z - klip.z) < 0.8 || [skerries, poland, patrol, klaipeda].some((l) => l.near(x, z, r + 0.24)) || SAIL.some(([a, b, q]) => { const p = land.at(a, b); return Math.hypot(p[0] - x, p[1] - z) < q + r + 0.12 }) || made.some(([a, b, q]) => Math.hypot(a - x, b - z) < q + r + 0.09)) continue
       made.push([x, z, r]); const g = kit.group(root, x, -0.01, z); islet(kit, g, 0, 0, r, i)
     }
 
@@ -72,12 +72,13 @@ export default defineScene(place, {
     // ---------- traffic ----------
     const small = <O extends T.Object3D>(o: O, k: number) => { o.scale.setScalar(k); return o }, cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#d9dde0', '#b5462f'].map((c) => small(kit.car(root, c), 0.42)), drive = (o: T.Object3D, l: Line, t: number, v: number) => shuttle([o], l, t, v, undefined, 0.48, 0.03)
     const buses = [0, 1].map(() => { const g = kit.live(root); bus(kit, g, 'blekinge', { len: 0.4, h: 0.13, w: 0.12 }); return g }), coast = train(kit, root, 'oresund', 3), north = train(kit, root, 'krosa', 2)
-    const isles = ferry(kit, root, 0.5), big = liner(kit, root, 1.15), grey = corvette(kit, root, 0.62), yachts = SAIL.map((_, i) => yacht(kit, root, 0.27, ['#ffffff', '#ffffff', '#e8523a', '#fff4dc'][i % 4])), gulls = Array.from({ length: 7 }, () => kit.gull(root, 0, 0, 0, 0.48)), clouds = [[-10, 6.6, -12, 1.1], [7, 7, -16, 1.2], [16, 6.4, -4, 0.8]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff6f0'))
+    const isles = ferry(kit, root, 0.5), big = liner(kit, root, 1.15), grey = corvette(kit, root, 0.62), tt = kit.live(root), yachts = SAIL.map((_, i) => yacht(kit, root, 0.27, ['#ffffff', '#ffffff', '#e8523a', '#fff4dc'][i % 4])), gulls = Array.from({ length: 7 }, () => kit.gull(root, 0, 0, 0, 0.48)), clouds = [[-10, 6.6, -12, 1.1], [7, 7, -16, 1.2], [16, 6.4, -4, 0.8]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff6f0'))
     const ply = (o: T.Object3D, l: { c: T.CatmullRomCurve3 }, t: number, speed: number, wait = 1.08) => { const k = (t * speed) % 2, back = k > 1, f = Math.min(1, (back ? 2 - k : k) * wait), p = l.c.getPointAt(f), d = l.c.getTangentAt(f), turn = Math.atan2(-d.z, d.x); o.position.set(p.x, 0.006 * Math.sin(t * 2), p.z); o.rotation.y = turn + (k > 1 - 0.06 && k < 1 ? Math.PI * ((k - 0.94) / 0.06) : back ? Math.PI : 0) * (k > 1.94 ? (2 - k) / 0.06 : 1) }
+    ttLine(kit, tt); tt.scale.setScalar(2.6)
     every((t) => {
       shuttle(coast, lines.kustbana, t + 5, 0.65, [0.8, lines.kustbana.way.long - 1.2]); shuttle(north, lines.emmaboda, t + 9, 0.6, [0.8, lines.emmaboda.way.long - 0.8])
       ;[lines.e22, lines.r27, lines.r29, lines.r28].forEach((l, i) => { drive(cars[i * 2], l, t + i * 9, 0.5); drive(cars[i * 2 + 1], l, t + i * 7 + l.way.long, 0.45) }); drive(buses[0], lines.e22, t + 40, 0.4); drive(buses[1], lines.r15, t + 6, 0.36)
-      ply(isles, skerries, t + 8, 0.05); ply(big, poland, t + 14, 0.03); ply(grey, patrol, t, 0.045)
+      ply(isles, skerries, t + 8, 0.05); ply(big, poland, t + 14, 0.03); ply(grey, patrol, t, 0.045); ply(tt, klaipeda, t + 4, 0.03)
       yachts.forEach((b, i) => { const [lat, lon, r] = SAIL[i], c = land.locate(lat, lon), a = t * 0.08 + i * 2; b.position.set(c.x + Math.cos(a) * r, 0.005 * Math.sin(t * 2 + i), c.z + Math.sin(a) * r * 0.8); b.rotation.set(0.1, -a - Math.PI / 2, 0, 'YXZ') })
       gulls.forEach((b, i) => { const c = land.locate([56.05, 56.06, 56.24][i % 3], [14.9, 15.2, 15.95][i % 3]), a = t * 0.33 + i * 1.3; b.position.set(c.x + Math.cos(a) * 0.9, 1.1 + 0.2 * Math.sin(t * 0.6 + i), c.z + Math.sin(a) * 0.8); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) })
       clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })

@@ -1,7 +1,8 @@
 import type { Account } from '@/core/account'
 import { picture } from '@/core/pictures'
 import { KEEP, MOST_BOOKMARKS, bookmarks, collected, parties, type Progress } from '@/core/progress'
-import { address, family, legible, lookup, moved, overview, read, trail, world, type Passage, type Place } from '@/core/registry'
+import { address, family, journeys, legible, lookup, moved, overview, read, trail, world, type Passage, type Place } from '@/core/registry'
+import { homeward } from '@/core/voyage'
 import type { SecretInfo, SightInfo } from '@/core/types'
 import { ownName } from '@/core/language'
 import { accountBox } from './account'
@@ -355,7 +356,7 @@ export class Logbook {
   private end() {
     const near = family(world).filter((p) => !overview(p)).map((place) => { const { sights, secrets } = score(this.progress, place, true), found = sights.found + secrets.found; return { place, found, left: sights.total + secrets.total - found } })
       .filter(({ found, left }) => found && left).sort((a, b) => a.left - b.left).slice(0, 3)
-    const page = this.page(0, undefined, 'front', false, departures(near, (place) => this.show(chapter(place)), family(world).flatMap((at) => at.voyages.map((voyage) => ({ at, voyage, stop: 0 }))), (p) => this.close(() => this.board(p))), h('h2', { tabindex: '-1' }, 'The end, for now'), h('p', {}, 'More places are on their way.'), h('button.ask', { onclick: () => this.show(CONTENTS) }, 'Back to the contents'))
+    const page = this.page(0, undefined, 'front', false, departures(near, (place) => this.show(chapter(place)), journeys().flatMap(({ at, voyage }) => [voyage, homeward(voyage)].map((voyage) => ({ at, voyage, stop: 0 }))), (p) => this.close(() => this.board(p))), h('h2', { tabindex: '-1' }, 'The end, for now'), h('p', {}, 'More places are on their way.'), h('button.ask', { onclick: () => this.show(CONTENTS) }, 'Back to the contents'))
     page.classList.add('last-page')
     page.prepend(platform())
     return [page, this.lining(1)]

@@ -1,7 +1,10 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { PARENT } from '@/engine/beyond'
 import { within } from '@/engine/border'
+import { cutting, distance, legs, rails } from '@/engine/journey'
+import { drive, layer, shuttle } from '@/engine/railway'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
@@ -11,6 +14,9 @@ import { coffee, islands, lucia } from './finds'
 import { PLAIN as NEXT, nextDoor } from './nextdoor'
 import { BLUE, YELLOW, doll, limb, show } from './shared'
 import data from './terrain.json'
+import { liner } from './gotland/models'
+import { merakerTrain, sleeper, snallTrain, ttLine, vyTrain } from './vehicles'
+import voyages from './voyages'
 import water from './water.json'
 
 const SIZE = 1.4, RIM = { r: 23, squeeze: 0.54, turn: -0.27, x: -1, z: 0 }
@@ -22,21 +28,25 @@ const SITES = { dagenh: [60.33, 14.55, 1.05], number: [61.55, 13.75, 0.75], luci
 
 export default defineScene(place, {
   view: { yaw: 2, pitch: 50, distance: 52, target: [-1.4, 0, 2.7], portrait: { yaw: -8, pitch: 46, distance: 46, target: [-1, 0, -0.6] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, pages }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, pages, routes }) {
     const flatMap = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE }), at = (lat: number, lon: number): P2 => { const v = flatMap.locate(lat, lon); return [v.x, v.z] }
     const shires = counties(flatMap.locate, pages), lakes = water.lakes.map(({ ring }) => { const p = Array.from({ length: ring.length / 2 }, (_, i): P2 => at(ring[i * 2], ring[i * 2 + 1])), xs = p.map((v) => v[0]), zs = p.map((v) => v[1]); return { ring: p, box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], mid: [xs.reduce((a, b) => a + b, 0) / p.length, zs.reduce((a, b) => a + b, 0) / p.length] as P2, y: LAKE } })
     const lakeAt = (x: number, z: number) => lakes.find(({ ring, box: [l, r, t, b] }) => x > l && x < r && z > t && z < b && within(ring, x, z))
     // A lake in the hills lies as high as its lowest shores, once the county around it is in colour.
     for (const l of lakes) if (shires.open(...l.mid)) { const hs = l.ring.map(([x, z]) => flatMap.height(x, z)).sort((a, b) => a - b); l.y = Math.max(LAKE, hs[Math.floor(hs.length / 4)] - 0.03) }
     const sites = Object.entries(SITES).map(([id, [lat, lon, r]]) => { const v = flatMap.locate(lat, lon); return { id, x: v.x, z: v.z, r, y: v.y } })
-    const land = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE, shape(y, x, z) {
+    // The railways get a level bed, and run on over the flat land on the other side of the border.
+    const ways = Object.fromEntries(voyages.map((v) => [v.id, v.kind === 'ship' ? legs(v, flatMap.locate) : rails(v, flatMap.locate, flatMap.height)])), tracks = voyages.filter((v) => v.kind === 'train').map((v) => ways[v.id]), beds = tracks.map(cutting), offRail = tracks.map(distance)
+    routes(ways)
+    const land = readTerrain(data as TerrainData, { rise: 0.74, size: SIZE, shape: (y, x, z) => beds.reduce((h, bed) => bed(h, x, z), lie(y, x, z)) })
+    function lie(y: number, x: number, z: number) {
       const lake = lakeAt(x, z); if (lake) return lake.y - 0.05
       if (!shires.open(x, z)) return PLAIN
       for (const s of sites) y = lerp(s.y, y, ramp(Math.hypot(x - s.x, z - s.z), s.r, s.r + 0.6))
       // The hills come down to the pale county next door, or its border would hang on a cliff.
       let far = 0.6; for (const r of [0.45, 0.3, 0.15]) for (let k = 0; k < 8; k++) if (!shires.open(x + Math.cos(k * 0.785) * r, z + Math.sin(k * 0.785) * r)) { far = r; break }
       return Math.max(PLAIN, far < 0.6 ? lerp(PLAIN + 0.02, y, ramp(far, 0, 0.6)) : y)
-    } })
+    }
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
     land.build(kit, root, (m, z, wobble, x) => {
@@ -58,7 +68,7 @@ export default defineScene(place, {
     // Forest is what most of Sweden is, wherever it is in colour.
     const doors = [...pages.values()].flatMap((c) => (c ? [at(...c)] : [])), clear = (x: number, z: number) => sites.every((s) => Math.hypot(x - s.x, z - s.z) > s.r + 0.1) && doors.every(([a, b]) => Math.hypot(x - a, z - b) > 0.85)
     for (let i = 0, n = 0; i < 9000 && n < 700; i++) {
-      const x = -10 + 18 * dice(i, 1), z = -20 + 39.5 * dice(i, 2), h = land.height(x, z); if (h < PLAIN || h > 0.55 || !shires.open(x, z) || lakeAt(x, z) || !clear(x, z) || dice(i, 3) > 0.4 + 0.45 * Math.sin(x * 1.9) * Math.sin(z * 1.4) + (z < 9 ? 0.25 : -0.15)) continue
+      const x = -10 + 18 * dice(i, 1), z = -20 + 39.5 * dice(i, 2), h = land.height(x, z); if (h < PLAIN || h > 0.55 || !shires.open(x, z) || lakeAt(x, z) || offRail.some((far) => far(x, z) < 0.2) || !clear(x, z) || dice(i, 3) > 0.4 + 0.45 * Math.sin(x * 1.9) * Math.sin(z * 1.4) + (z < 9 ? 0.25 : -0.15)) continue
       n++; if (z > 12 || dice(i, 4) > 0.9) kit.tree(root, x, z, 0.3 + 0.1 * dice(i, 5), h - 0.02, '#7fae55'); else kit.spruce(root, x, z, 0.32 + 0.14 * dice(i, 5), h - 0.02, { color: ['#2f6148', '#2a5641', '#38694c'][i % 3] })
     }
 
@@ -125,12 +135,15 @@ export default defineScene(place, {
     stand('lucia', lucia); stand('coffee', coffee); stand('islands', islands)
 
     // ---------- life ----------
-    const ferry = kit.live(root), [p, q] = [at(58.75, 18.1), at(57.75, 18.15)]
-    kit.area(ferry, '#f7f8f7', [[-0.4, -0.085], [0.22, -0.085], [0.42, 0], [0.22, 0.085], [-0.4, 0.085]], { h: 0.11, soft: false, y: -0.02 }); kit.box(ferry, '#1f3f74', 0.62, 0.025, 0.176, -0.09, 0.03, 0); kit.box(ferry, '#f7f8f7', 0.5, 0.09, 0.14, -0.1, 0.09, 0); kit.box(ferry, kit.window, 0.44, 0.03, 0.146, -0.08, 0.12, 0); kit.box(ferry, '#1f3f74', 0.07, 0.08, 0.07, -0.22, 0.18, 0)
-    const gulls = [0, 1].map((i) => kit.gull(ferry, 0, 0.5, 0, 0.5 + i * 0.1)), clouds = [[-7.5, 5.6, -14, 1], [7.5, 5.4, 4, 0.9], [-9, 5.2, 8, 0.8]].map(([x, y, z, k]) => kit.cloud(root, x, y, z, k))
+    // Each train keeps to its own part of the rails that several lines share.
+    const lay = layer(kit, root, ground), railways = Object.fromEntries(voyages.filter((v) => v.kind === 'train').map((v) => [v.id, lay(ways[v.id])])), wagons = (n: number, draw: typeof vyTrain, id: string) => Array.from({ length: n }, (_, i) => { const g = kit.live(root); draw(kit, g, i); return carries(g, id) })
+    const trains = ([['gothenburg', wagons(4, vyTrain, 'gothenburg'), 0.05, 0.9, 0.02, 0.3], ['stockholm', wagons(4, vyTrain, 'stockholm'), 0.05, 0.68, 0.021, 0.55], ['malmo', wagons(4, snallTrain, 'malmo'), 0.3, 0.86, 0.022, 0.1], ['night', wagons(5, sleeper, 'night'), 0.05, 0.95, 0.011, 0.35], ['jamtland', wagons(2, merakerTrain, 'jamtland'), 0.08, 0.92, 0.04, 0.2]] as const)
+    const ferry = liner(kit, root, 0.62), tt = kit.live(root); carries(ferry, 'gotland'); ttLine(kit, tt)
+    const boats = ([[ferry, ways.gotland, 0.12, 0], [tt, ways.klaipeda, 0.05, 1]] as const)
+    const gulls = [0, 1].map((i) => kit.gull(ferry, 0, 0.5, 0, 0.5 + i * 0.1)), clouds = [[-7.5, 5.6, -14, 1], [7.5, 5.4, 4, 0.9], [-13, 5.2, 6, 0.8]].map(([x, y, z, k]) => kit.cloud(root, x, y, z, k))
     every((t) => {
-      const w = t * 0.12, k = 0.5 - 0.5 * Math.cos(w), back = Math.sin(w) < 0
-      ferry.position.set(lerp(p[0], q[0], k), 0, lerp(p[1], q[1], k)); ferry.rotation.y = Math.atan2(p[1] - q[1], q[0] - p[0]) + (back ? Math.PI : 0)
+      for (const [id, cars, from, to, pace, start] of trains) drive(cars, railways[id], shuttle(from, to, t * pace + start))
+      for (const [g, [way], pace, start] of boats) { const w = t * pace + start, k = 0.5 - 0.5 * Math.cos(w), d = way.getTangentAt(k).multiplyScalar(Math.sin(w) < 0 ? -1 : 1); g.position.copy(way.getPointAt(k)); g.rotation.y = Math.atan2(-d.z, d.x) }
       gulls.forEach((g, i) => { const a = t * 0.9 + i * 2.6; g.position.set(Math.cos(a) * 0.45, 0.5 + 0.08 * Math.sin(t + i), Math.sin(a) * 0.32); g.rotation.y = -a - Math.PI / 2; g.flap(t * 9 + i) })
       clouds.forEach((c, i) => { c.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
     })

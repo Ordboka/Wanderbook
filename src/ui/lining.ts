@@ -1,6 +1,7 @@
 // The insides of the trunk: the lid with pictures behind ribbons, the title page, the last page, and the bottom with everything packed.
 import { ownName } from '@/core/language'
-import type { Passage, Place } from '@/core/registry'
+import { bound, type Passage, type Place } from '@/core/registry'
+import { clock, leaves } from '@/core/voyage'
 import { narrow } from './book'
 import { h } from './dom'
 import { knit, noise, rose, small, svg, times } from './patterns'
@@ -91,7 +92,7 @@ export const ticket = (share: number) => put('ticket', `<svg viewBox="0 0 420 19
   ${word(`${Math.floor(share * 100)}%`, 352, 88, share === 1 ? 31 : 38, '#7a2a1c')}${word('SEEN', 352, 109, 15, '#5b3a1a', 'letter-spacing="3"')}<path transform="translate(320 126)" d="${bars}" fill="#3a2714"/></svg>`)
 
 // ---- The last page
-const LONG = 13, SAYS = 8
+const LONG = 13, SAYS = 8, ROWS = 6
 /** Letters on small plates that turn, as on an old railway station. */
 const flaps = (text: string, x: number, colour: string, from: number) => [...text].map((s, i) => `<g transform="translate(${x + i * 21} 0)"><rect width="19" height="28" rx="2.500" fill="#2c3136"/><rect width="19" height="14" rx="2.500" fill="#383e44"/><g class="flap" style="animation-delay:${from + i * 26}ms">${s === ' ' ? '' : word(s, 9.5, 21.5, 20, colour)}</g><path d="M0 14h19" stroke="#101316" stroke-width="1.300"/></g>`).join('')
 const line = (name: string, says: string, colour: string, n: number) => {
@@ -100,15 +101,27 @@ const line = (name: string, says: string, colour: string, n: number) => {
 }
 /** The places that are nearest to complete, as departures. The ships and trains are real ones: those can be boarded. */
 export function departures(near: { place: Place; left: number }[], go: (place: Place) => void, journeys: Passage[], board: (p: Passage) => void) {
+  // One board for every station where a journey begins, those with the most journeys first. It opens in Bergen, where it all began.
+  const from = (p: Passage) => p.voyage.stops[p.stop], boards = new Map<string, Passage[]>()
+  for (const p of journeys) boards.set(from(p).port, [...(boards.get(from(p).port) ?? []), p])
+  const stations = [...boards].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+  let at = Math.max(0, stations.findIndex(([port]) => port === 'Bergen'))
   const now = new Date(), hand = (part: number, long: number, w: number) => `<path d="M0 0V${-long}" transform="rotate(${part * 360})" stroke="#16191c" stroke-width="${w}" stroke-linecap="round"/>`
   const row = (html: string, name?: string, open?: () => void) => { const el = open ? h('button', { 'aria-label': name, title: name, onclick: open }) : h('div', { role: 'img', 'aria-label': name }); el.innerHTML = html; return h('li', {}, el) }
-  const head = h('header', {}, h('b', {}, 'Departures'), h('small', {}, near.length ? 'Nearly complete' : ''))
+  const where = h('span', { 'aria-live': 'polite' }), turn = (way: number, sign: string, name: string) => h('button', { 'aria-label': name, title: name, onclick: () => { at = (at + way + stations.length) % stations.length; draw() } }, sign)
+  const head = h('header', {}, h('b', {}, 'Departures'), stations.length > 1 && h('small', {}, turn(-1, '‹', 'The station before'), where, turn(1, '›', 'The next station')))
   head.insertAdjacentHTML('beforeend', `<svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="15" fill="#f6e9c6"/>${times(12, (i) => `<path d="M0-13v2.500" transform="rotate(${i * 30})" stroke="#16191c" stroke-width="1.200"/>`)}${hand((now.getHours() % 12) / 12 + now.getMinutes() / 720, 7, 2.6)}${hand(now.getMinutes() / 60, 11, 1.8)}</svg>`)
-  return h('div.departures', {}, head, h('ol', {},
-    ...journeys.map((p, i) => row(line(p.voyage.to, `BY ${p.voyage.kind.toUpperCase()}`, '#8fd0f0', i), `By ${p.voyage.kind} from ${p.voyage.from} to ${p.voyage.to}`, () => board(p))),
-    ...near.map(({ place, left }, i) => row(line(ownName(place.info).text, left === 1 ? 'LAST ONE' : `${left} LEFT`, left < 4 ? '#8fe0a0' : '#f6e9c6', i), `${place.info.name}, ${left} left to find`, () => go(place))),
-    !near.length && row(line('Anywhere', 'BOARDING', '#8fe0a0', 0), 'Anywhere, boarding'),
-    row(line('Elsewhere', 'SOON', '#f0b93c', near.length || 1), 'Elsewhere, soon')))
+  const list = h('ol'), draw = () => {
+    const [port, all] = stations[at] ?? ['', []], leaving = all.toSorted((a, b) => leaves(from(a)) % 24 - leaves(from(b)) % 24), room = Math.max(0, ROWS - leaving.length)
+    where.textContent = port && `From ${port}`
+    list.replaceChildren(
+    ...leaving.map((p, i) => row(line(p.voyage.to, clock(leaves(from(p))), p.voyage.kind === 'ship' ? '#8fd0f0' : '#f0b93c', i), `${clock(leaves(from(p)))}, by ${p.voyage.kind} from ${port} to ${bound(p)}`, () => board(p))),
+    ...near.slice(0, room).map(({ place, left }, i) => row(line(ownName(place.info).text, left === 1 ? 'LAST ONE' : `${left} LEFT`, left < 4 ? '#8fe0a0' : '#f6e9c6', i), `${place.info.name}, ${left} left to find`, () => go(place))),
+    ...(room && !near.length ? [row(line('Anywhere', 'BOARDING', '#8fe0a0', leaving.length), 'Anywhere, boarding')] : []),
+    ...(room ? [row(line('Elsewhere', 'SOON', '#f6e9c6', leaving.length + (Math.min(room, near.length) || 1)), 'Elsewhere, soon')] : []))
+  }
+  draw()
+  return h('div.departures', {}, head, list)
 }
 /** A platform at the foot of the last page. */
 export const platform = () => put('scenery', fill(550, 330, `
@@ -168,7 +181,7 @@ export const inside = `
   & .ticket { width: min(100%, 420px); rotate: -2deg; margin: 8px 0 6px; filter: drop-shadow(0 3px 5px #0005); & svg { display: block; width: 100%; max-height: calc(var(--high) * .27); font-family: var(--sign); font-weight: 600; } }
   & .sum { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; margin: 4px 0 0; padding: 6px 18px; }
   & .departures { width: min(100%, 470px); margin: 0 0 12px; padding: 10px 14px 12px; background: #16191c; border: 7px solid #4a4f55; border-radius: 10px; box-shadow: 0 5px 12px #0006; font-family: var(--sign); font-weight: 600;
-    & header { display: flex; align-items: center; gap: 12px; margin-bottom: 7px; color: #f0b93c; font-size: 20px; & small { flex: 1; text-align: left; font-size: 14px; color: #b9b6a8; } & svg { width: 30px; } }
+    & header { display: flex; align-items: center; gap: 12px; margin-bottom: 7px; color: #f0b93c; font-size: 20px; & small { flex: 1; text-align: left; display: flex; align-items: center; gap: 2px; font-size: 15px; color: #b9b6a8; & span { min-width: 0; } & button { width: 30px; height: 30px; font-size: 24px; line-height: 1; color: #f0b93c; } } & svg { width: 30px; } }
     & ol { list-style: none; padding: 0; display: grid; gap: 5px; } & li > * { display: block; width: 100%; padding: 0; } & svg { display: block; width: 100%; } & button:is(:hover, :focus-visible) { filter: brightness(1.35); } }
   & .departures::before { content: ''; position: absolute; left: 16%; right: 16%; bottom: calc(100% + 7px); height: 60px; border: solid #4a4f55; border-width: 0 6px; }
   & .last-page .body { padding-top: 34px; }

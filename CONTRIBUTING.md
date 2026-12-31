@@ -149,6 +149,13 @@ A country can have ships and trains that call at its places: `voyages.ts` next t
 
 Whoever taps that ship or train on any map in the country is asked to start the journey from there. For that it has to be marked: `carries(kit.live(root), 'coast')`, with the id of the voyage. The shared vehicles in `vehicles.ts` have it already. If it is a part of a secret or a sight, the question stands under the story. This is also how visitors go on after a stop, so every place on the way needs the ship or train, or its station or quay, in the first view. A train that is away for a while needs a station as well. The test says if a stop has nothing to tap.
 
+More about voyages:
+- **Across a border:** one voyage stays on one map, so put it in the country whose map has all of the way on it. A stop in another country has a `place` with a slash in front, such as `/norway/oslo`. Sweden's map has Oslo, Trondheim and Narvik on it.
+- **A stop without a landmark** gets a small one of its own with `mark`, and a line of its own on the ticket with `note`.
+- **Where several journeys meet**, one train or station is enough. It offers everything of its kind that leaves from the same port, so spell the port the same way in every voyage. If two of them end in the same city, `through` names the port that tells them apart.
+- **Track that lines share** is laid once, by `layer` in `src/engine/railway.ts`.
+- **A map without a railway** can have a `halt`: a station with a short track and a train that waits (`vehicles.ts` in Norway).
+
 ### A county
 
 Norway is divided into counties, and a town belongs inside its county: `norway/vestland/bergen`. The county's own page tells what belongs to the county and to none of the pages in it. It stands in full colour and the neighbours are pale: `readBorder` in `engine/border.ts` says which ground is its `own`, and can `draw` the border. Call `beyond({ own, height })` after `locate`, and the land next door can be tapped to go there and gets yellow signs, but only for counties that share a border with this one, and faint lines between them. So do this only where the neighbours are pale. Which county it is comes from `counties.json`; land without a page (Sweden, Finland) stays quiet. On the map of Norway itself it leads back to Europe. A long county can stand on an oval island: give the same `squeeze` and `turn` to `kit.island` and `readRelief`.

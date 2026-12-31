@@ -69,14 +69,17 @@ Shapes are approximate: right kind of front, window band, stripes, number of cab
 - **Already right:** the Flåm train (dark green), Hurtigruten (black, red and white), Sundbåten in Kristiansund, the two Krossobanen cabins (one red, one blue), the red Fløibanen car, Widerøe's green tails, the Telemark canal boats.
 - **Right for their story:** the red and grey tram at Ekeberg (the old Ekeberg colours, as its text says), the red train on the map of Norway (the slow TV ride of 2009), steam trains, wartime ferries, old trams.
 
-## The journeys: Bergen to Kirkenes, Oslo to Bergen, Trondheim to Bodø
+## The journeys
 The ship to go aboard is `coastalShip`: black, red and white, like the coastal ships elsewhere on the map. She is no ship in particular. Her times are those of [Havila Voyages](https://www.havilavoyages.com/en/itinerary), without the summer and autumn detours into the fjords.
 
-The trains are those of the Bergen Line and the Nordland Line above, with the times of one day train each way on a weekday in winter: [Vy, train 63 and 62](https://www.vy.no/files/eyx1eny7/vyno-production/09e6e6a3d4d1e1c74e58bc087d1f98387dbcb1a3.pdf) and [SJ Nord, train 471 and 472](https://www.sj.no/wp-content/uploads/2026/10/nordland-line.pdf). Both timetables began on 13 December 2026. In Bergen, Voss and Oslo it is the Bergen train that runs through the town, and in Trondheim every other train is the one to Bodø. In Drammen the train to the west is the one to Bergen. Grong is not on the map of Namdalen, so its station stands in a corner there.
+The other ferries of the journeys have the colours of the companies that sail there: Fjord Line between Stavanger and Bergen (red, with a white top), Destination Gotland, and TT-Line to Klaipėda. The trains have the colours of the company that runs the line. Where the times come from is the `source` of each journey in `voyages.ts`.
+
+The first two trains are those of the Bergen Line and the Nordland Line above, with the times of one day train each way on a weekday in winter: [Vy, train 63 and 62](https://www.vy.no/files/eyx1eny7/vyno-production/09e6e6a3d4d1e1c74e58bc087d1f98387dbcb1a3.pdf) and [SJ Nord, train 471 and 472](https://www.sj.no/wp-content/uploads/2026/10/nordland-line.pdf). Both timetables began on 13 December 2026. In Bergen, Voss and Oslo it is the Bergen train that runs through the town, and in Trondheim every other train is the one to Bodø. In Drammen the train to the west is the one to Bergen. Grong is not on the map of Namdalen, so its station stands in a corner there.
 
 ## Not confirmed
 No good source was found for these, so they keep their old look: the Trondheim tram's current colours, the boats on Gjende, the city ferry in Fredrikstad, and the small ferries at Drøbak, Haugesund, Kirkenes and outside Stavanger.
 Less certain than the rest:
+- The green on the TT-Line ferry and on the carriages of Snälltåget was not checked against a photo.
 - Which company sails a given ferry route changes with each contract. The ferries show the look of a company common in that region, not a checked operator for each route.
 - The plane colours come from general knowledge, not from a source looked up for this.
 - Narvik's bus uses the colours seen on the buses in Bodø, in the same county.

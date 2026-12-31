@@ -3,7 +3,7 @@ import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, parties } from '@/core/progress'
-import { around, asked, link, lookup, moved, overview, passages, places, read, type Passage, type Place } from '@/core/registry'
+import { around, asked, link, lookup, moved, overview, passages, places, platform, read, town, trail, type Passage, type Place } from '@/core/registry'
 import type { Object3D } from 'three'
 import { sound } from '@/engine/sound'
 import { Journey } from '@/engine/journey'
@@ -38,9 +38,13 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 /** Where we last got off, and what. On the map of a county the train may be far from there by now, but that is still where we go on from, and in the same direction first. */
 let left: { path: string; id: string; port: string; home: boolean } | null = null
 const from = (what: Object3D) => {
-  const id: string = what.userData.voyage, mine = left?.path === here!.path && left.id === id ? left : null
-  const ways = passages(here!, id, (stops) => (mine ? stops.findIndex((s) => s.port === mine.port) : stage.world!.closest(stops, what)))
-  return mine?.home ? ways.reverse() : ways
+  const ids = (what.userData.voyage as string).split(' '), near = (id: string) => passages(here!, id, (stops) => stage.world!.closest(stops, what)), port = (p?: Passage) => p?.voyage.stops[p.stop].port
+  const all = ids.map(near).filter((w) => w.length), calls = all.filter(([p]) => trail(town(p.at, p.voyage.stops[p.stop])!).includes(here!) || trail(here!).includes(town(p.at, p.voyage.stops[p.stop])!)), first = (calls.length ? calls : all)[0] ?? []
+  const mine = left?.path === here!.path && (ids.includes(left.id) || platform(first).some((p) => p.voyage.id === left!.id && port(p) === left!.port)) ? left : null
+  // A train that runs on many lines can only be boarded where one of them stops.
+  if (!mine) return calls.length || ids.length === 1 ? platform((calls.length ? calls.filter(([p]) => port(p) === port(first[0])) : [first]).flat()) : []
+  const back = passages(here!, mine.id, (stops) => stops.findIndex((s) => s.port === mine.port))
+  return platform(mine.home ? back.reverse() : back)
 }
 
 let hud: Hud | undefined, logbook: Logbook | undefined
@@ -86,7 +90,7 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   skip: () => stage.endParty(),
   aside: (pixels) => stage.aside(pixels),
   board: (p) => void board(p),
-  ashore() { const { voyage, stop } = stage.world!.journey!, { place, port } = voyage.stops[stop], path = `${here!.path}/${place}`; left = { path, id: voyage.id, port, home: !!voyage.homeward }; go(path) },
+  ashore() { const { voyage, stop } = stage.world!.journey!, { port } = voyage.stops[stop], { path } = town(here!, voyage.stops[stop])!; left = { path, id: voyage.id, port, home: !!voyage.homeward }; go(path) },
   cruise() { hud!.landed(); stage.disembark() },
   near: (id) => stage.near(id),
 })
@@ -113,7 +117,7 @@ async function board(p: Passage) {
   if (at !== here) { boarding = p; return go(at.path) }
   boarding = null
   const world = stage.world!
-  const load = await Promise.all([voyage.vessel(), Promise.all(voyage.stops.map((s) => places.get(`${at.path}/${s.place}`)?.landmark?.()))]).catch((error) => { console.error(error); hud!.say(`The ${voyage.kind} could not come in. Try reloading the page.`) })
+  const load = await Promise.all([voyage.vessel(), Promise.all(voyage.stops.map((s) => (s.mark ?? town(at, s)?.landmark)?.()))]).catch((error) => { console.error(error); hud!.say(`The ${voyage.kind} could not come in. Try reloading the page.`) })
   if (!load || stage.world !== world) return
   world.embark() // off the one we came with, if we change here
   const journey = new Journey(world, voyage, ...load)

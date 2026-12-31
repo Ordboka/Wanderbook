@@ -4,13 +4,14 @@ import { PARENT } from '@/engine/beyond'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { carries } from '@/core/voyage'
 import { channel, cutting, distance, legs, rails } from '@/engine/journey'
+import { drive, layer, shuttle } from '@/engine/railway'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
 import { counties } from './counties'
 import place from './location'
 import { PLAIN, nextDoor } from './nextdoor'
 import { reindeer } from './shared'
 import data from './terrain.json'
-import { bergenTrain, nordlandTrain } from './vehicles'
+import { bergenTrain, dovreTrain, fjordLine, multiple, nordlandTrain, raumaTrain, sorlandTrain } from './vehicles'
 import voyages from './voyages'
 
 const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, turn: -0.62, x: -3.75, z: -2.5 }
@@ -20,7 +21,7 @@ export default defineScene(place, {
   build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, routes }) {
     // The coastal ship sails inside the islands, through sounds that are too narrow for this map. They are opened for her, and the railways get a level bed.
     const look = { rise: 0.74, size: SIZE }, raw = readTerrain(data as TerrainData, look), ways = Object.fromEntries(voyages.map((v) => [v.id, v.kind === 'ship' ? legs(v, raw.locate) : rails(v, raw.locate, raw.height)]))
-    const open = channel(ways.coast), tracks = [ways.bergen, ways.nordland], beds = tracks.map(cutting), offRail = tracks.map(distance), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => open(beds.reduce((h, bed) => bed(h, x, z), y), x, z) })
+    const sounds = [ways.coast, ways.fjord].map(channel), open: typeof sounds[number] = (y, x, z) => sounds.reduce((h, f) => f(h, x, z), y), tracks = voyages.filter((v) => v.kind === 'train').map((v) => ways[v.id]), beds = tracks.map(cutting), offRail = tracks.map(distance), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => open(beds.reduce((h, bed) => bed(h, x, z), y), x, z) })
     routes(ways)
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
@@ -126,20 +127,12 @@ export default defineScene(place, {
       focus: 0.38, photo: 1.5,
     })
 
-    // ---------- the Bergen Line, and the Nordland Line to the north ----------
-    /** Rails along the whole of a route, on posts where it crosses the water, and the train going to and fro. */
-    const railway = (legs: T.CatmullRomCurve3[]) => {
-      const line = new T.CatmullRomCurve3(legs.flatMap((l, i) => l.points.slice(i ? 1 : 0))), long = line.getLength()
-      line.arcLengthDivisions = Math.ceil(long * 24); line.updateArcLengths()
-      const spots = Array.from({ length: Math.ceil(long / 0.075) + 1 }, (_, i, all = Math.ceil(long / 0.075)) => ({ v: line.getPointAt(i / all), d: line.getTangentAt(i / all) }))
-      for (const { v, d } of spots) { const tie = kit.box(root, '#6a5248', 0.032, 0.016, 0.12, v.x, v.y - 0.012, v.z); tie.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(d.y), 'YXZ') }
-      for (const s of [-0.036, 0.036]) kit.mesh(root, new T.TubeGeometry(new T.CatmullRomCurve3(spots.map(({ v, d }) => { const k = s / Math.hypot(d.x, d.z); return new T.Vector3(v.x - d.z * k, v.y + 0.012, v.z + d.x * k) })), spots.length * 2, 0.009, 4), '#c3c7c9')
-      for (let d = 0.2; d < long; d += 0.3) { const v = line.getPointAt(d / long); if (land.height(v.x, v.z) < v.y - 0.09) kit.rod(root, '#8c7a70', [v.x, v.y - 0.5, v.z], [v.x, v.y, v.z], 0.026) }
-      return { line, long }
-    }
-    const { line: rail, long } = railway(ways.bergen), north = railway(ways.nordland)
-    const drive = (cars: T.Object3D[], { line, long }: { line: T.Curve<T.Vector3>; long: number }, base: number) => cars.forEach((c, i) => { const k = base + ((1.5 - i) * 0.3) / long; line.getPointAt(k, c.position); const d = line.getTangentAt(k); c.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(d.y), 'YXZ') })
-    const train = kit.live(root), wagons = (p: T.Object3D, draw: typeof bergenTrain) => [0, 1, 2, 3].map((i) => { const g = kit.live(p); draw(kit, g, i); return g }), cars = wagons(train, bergenTrain), sleeper = wagons(root, nordlandTrain)
+    // ---------- the railways ----------
+    // Each train keeps to its own part of the rails that several lines share. The one to Røros starts in Hamar here, as it really does.
+    const lay = layer(kit, root, land.height), railways = Object.fromEntries(voyages.filter((v) => v.kind === 'train').map((v) => [v.id, lay(ways[v.id])]))
+    const train = kit.live(root), wagons = (p: T.Object3D, n: number, draw: typeof bergenTrain) => Array.from({ length: n }, (_, i) => { const g = kit.live(p); draw(kit, g, i); return g }), cars = wagons(train, 4, bergenTrain)
+    const others = ([['nordland', wagons(root, 4, nordlandTrain), 0.05, 0.95, 0.0154, 0.32], ['dovre', wagons(root, 4, dovreTrain), 0.2, 0.84, 0.017, 0.1], ['roros', wagons(root, 2, multiple('roros', 2)), 0.24, 0.8, 0.0165, 0.6], ['rauma', wagons(root, 2, raumaTrain), 0.24, 0.82, 0.05, 0.3], ['sorland', wagons(root, 4, sorlandTrain), 0.14, 0.95, 0.016, 0.75]] as const)
+    const ferry = kit.live(root), [strait] = ways.fjord; fjordLine(kit, ferry)
     const set = kit.live(train)
     for (const [w, h, x, y] of [[1.3, 0.1, 0, -0.42], [1.3, 0.1, 0, 0.42], [0.1, 0.94, -0.6, -0.42], [0.1, 0.94, 0.6, -0.42]]) kit.box(set, '#7a4f35', w, h, 0.16, x, y, 0)
     for (const s of [-1, 1]) kit.rod(set, '#2b2a33', [0, 0.5, 0], [s * 0.3, 0.95, 0], 0.014)
@@ -147,8 +140,9 @@ export default defineScene(place, {
     const ride = { k: 0 }
     every((t, dt) => {
       ride.k += dt * 0.022
-      drive(cars, { line: rail, long }, 0.07 + 0.86 * (0.5 - 0.5 * Math.cos(ride.k * TAU)))
-      drive(sleeper, north, 0.05 + 0.9 * (0.5 - 0.5 * Math.cos(ride.k * TAU * 0.7 + 2)))
+      drive(cars, railways.bergen, shuttle(0.12, 0.93, ride.k))
+      { const k = 0.5 - 0.5 * Math.cos(t * 0.05), p = strait.getPointAt(k), d = strait.getTangentAt(k).multiplyScalar(Math.sin(t * 0.05) < 0 ? -1 : 1); ferry.position.copy(p); ferry.rotation.y = Math.atan2(-d.z, d.x) }
+      for (const [id, cars, from, to, pace, start] of others) drive(cars, railways[id], shuttle(from, to, t * pace + start))
       set.position.copy(cars[1].position).lerp(cars[2].position, 0.5); set.position.y += 0.35
       set.rotation.y = 0.2 + 0.03 * Math.sin(t)
     })

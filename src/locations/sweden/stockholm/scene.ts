@@ -1,8 +1,10 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { TAU, dice, lerp } from '@/engine/ease'
 import { dress, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
+import { liner } from '../gotland/models'
 import { bus, train, waxholmBoat } from '../vehicles'
 import { COURSE, august, ground, outer } from './ground'
 import place from './location'
@@ -68,7 +70,7 @@ export default defineScene(place, {
     // ---------- and at sea ----------
     const yachts = [['north', 0], ['north', 0.52], ['south', 0.2], ['south', 0.65], ['far', 0.1], ['far', 0.35], ['far', 0.62], ['far', 0.86], ['strait', 0.3], ['strait', 0.8]].map(([k, off], i) => ({ g: yacht(kit, root, 0.5 + 0.12 * (i % 3), ['#ffffff', '#24466e', '#f4efe2', '#8a2f2a'][i % 4]), lane: lanes[k as string], off: off as number }))
     const white = steamer(kit, root, 0.95), puff = smoke(kit, white, white.funnel), quick = kit.live(root); waxholmBoat(kit, quick, 0.62)
-    const big = kit.live(root); finland(big)
+    const big = kit.live(root); finland(big); const visby = carries(liner(kit, root, 1.5), 'gotland')
     /** The red ship from Kapellskär to Finland, seven storeys high. */
     function finland(g: T.Object3D) { const hull = (k: number): [number, number][] => [[-1 * k, -0.17], [0.55 * k, -0.17], [1 * k, 0], [0.55 * k, 0.17], [-1 * k, 0.17]], o = kit.group(g, 0, 0, 0); g.name = 'vehicle finland'; o.scale.setScalar(0.85); kit.area(o, '#c8202c', hull(1), { y: -0.04, h: 0.24, soft: false }); for (let i = 0; i < 3; i++) { const w = 1.45 - i * 0.14; kit.box(o, '#ffffff', w, 0.09, 0.32 - i * 0.02, -0.2, 0.2 + i * 0.09, 0); kit.box(o, kit.window, w * 0.95, 0.035, 0.33 - i * 0.02, -0.2, 0.23 + i * 0.09, 0) } kit.box(o, '#c8202c', 0.18, 0.17, 0.14, -0.55, 0.47, 0) }
     const gulls = Array.from({ length: 9 }, (_, i) => ({ b: kit.gull(root, 0, 0, 0, 0.5), at: land.locate([59.47, 59.1, 60.05][i % 3], [19.0, 18.75, 18.95][i % 3]), i })), clouds = [[-9, 6.6, -12, 1.2], [10, 6.2, -11, 1], [16, 5.8, 2, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s))
@@ -79,7 +81,7 @@ export default defineScene(place, {
       ride(arlanda, lines.north, t + 6, 0.75, [0, lines.north.way.long * 0.45]); ride(north, lines.north, t + 9, 0.6, [lines.north.way.long * 0.47, lines.north.way.long]); ride(south, lines.south, t, 0.8); ride(nynas, lines.nynas, t + 3, 0.5); ride(roslag, lines.roslag, t + 9, 0.45)
       buses.forEach(({ g, k }, i) => shuttle([g], lines[k], t + i * 7, 0.42, undefined, 0.48, 0.03)); cars.forEach((g, i) => { const l = lines[['e4', 'e20', 'e18', 'e4', 'r76'][i]]; shuttle([g], l, t + i * 9 + 5, 0.55, undefined, 0.48, 0.03) })
       yachts.forEach(({ g, lane, off }, i) => sail(g, lane, off + t * 0.008, 0.1 + 0.05 * Math.sin(t * 0.8 + i)))
-      sail(white, lanes.south, 0.42 + t * 0.008); puff(t); sail(quick, lanes.north, 0.26 + t * 0.008); sail(big, lanes.finland, t * 0.018)
+      sail(white, lanes.south, 0.42 + t * 0.008); puff(t); sail(quick, lanes.north, 0.26 + t * 0.008); sail(big, lanes.finland, t * 0.018); sail(visby, lanes.south, 0.92 + t * 0.008)
       gulls.forEach(({ b, at, i }) => { const a = t * 0.4 + Math.floor(i / 3) * 2.1; b.position.set(at.x + Math.cos(a) * (0.8 + i * 0.07), 1.1 + 0.15 * Math.sin(t * 0.7 + i) + i * 0.05, at.z + Math.sin(a) * 0.7); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) }); clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
     })
 

@@ -76,6 +76,8 @@ export default defineScene(place, {
     span([[3.42, G + 0.02, 2.1], [3.47, G + 0.24, 2.7], [3.54, G + 0.24, 3.95], [3.6, G + 0.02, 4.55]], '#d9d2c4', '#b3aea4', 0.5)
     kit.boat(root, 0.5, 3.72, { len: 0.7, color: '#3b7ea1', turn: 0.1 }).userData.live = false; kit.boat(root, 1.9, 3.8, { len: 0.7, color: '#d8573c', turn: 3 }).userData.live = false
     { const l = kit.group(root, 6.2, G, 12); kit.lathe(l, white, [[0.2, 0], [0.13, 0.75], [0, 0.75]], 0, 0, 0, 16); kit.box(l, '#7a3f35', 0.1, 0.2, 0.05, 0, 0, 0.18); kit.disk(l, '#d2322c', 0.19, 0.035, 0, 0.75); kit.disk(l, kit.glow('#ffe39a', '#fff1c9', 2), 0.095, 0.15, 0, 0.785); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; kit.rod(l, '#d2322c', [Math.cos(a) * 0.1, 0.785, Math.sin(a) * 0.1], [Math.cos(a) * 0.1, 0.935, Math.sin(a) * 0.1], 0.01) } kit.cone(l, '#d2322c', 0.15, 0.14, 0, 0.93); kit.ball(l, '#d2322c', 0.022, 0, 1.08) }
+    // The station lies between the ferry quay and the town.
+    vehicles.halt(kit, stage, 'sorland', 'KRISTIANSAND', [-8.04, G, -2.7], -1.265, 'sorlandet', { long: 2.1 })
     // The ferry to Denmark at its quay in the western harbour.
     { const ferry = kit.group(root, -4.4, 0, -1.8); ferry.rotation.y = -1.31; kit.box(ferry, '#b9b3a8', 2.1, G + 0.03, 0.75, -0.1, 0, -0.62); for (const x of [-0.9, -0.1, 0.7]) kit.disk(ferry, '#3b414c', 0.035, 0.09, x, G + 0.03, -0.32); vehicles.colorLine(kit, ferry, 2.4, { decks: 4 }) }
 

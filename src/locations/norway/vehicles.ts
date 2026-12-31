@@ -49,13 +49,15 @@ const RAIL = {
   bybanen: { body: '#e4e7e7', roof: '#e4552b', nose: '#e4552b', rake: 0.5 },
 } satisfies Record<string, RailLivery>
 export type Rail = keyof typeof RAIL
+/** The journeys in voyages.ts that you can go on with these trains, wherever they call. */
+const SERVICE: Partial<Record<Rail, string[]>> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros', 'jamtland'], rauma: ['rauma'], sorlandet: ['sorland'], vy: ['gothenburg', 'stockholm'] }
 
 type Size = { len: number; h: number; w: number; y?: number; x?: number }
 
 /** One carriage, in one of the colours above or in those of another country. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. `y` is the bottom of the body. */
 export function railcar(kit: Kit, g: P, name: Rail | RailLivery, { len, h, w, y = 0.05, x = 0, nose = 0 }: Size & { nose?: -1 | 0 | 1 | 2 }) {
   tag(g, typeof name === 'string' ? name : 'train')
-  if (name === 'bergen' || name === 'nordland') carries(g, name)
+  if (typeof name === 'string' && name in SERVICE) carries(g, ...SERVICE[name]!)
   const c: RailLivery = typeof name === 'string' ? RAIL[name] : name, a = len / 2, back = h * 0.9 * c.rake, front = nose === 1 || nose === 2, rear = nose === -1 || nose === 2
   const o = kit.group(g, x, y, 0), chin = Math.min(h * 0.12, back)
   const end = (s: number, on: boolean): [number, number][] => (on ? [[s * (a - chin), 0], [s * a, h * 0.2], [s * (a - back * 0.25), h * 0.45], [s * (a - back), h]] : [[s * a, 0], [s * a, h]])
@@ -207,13 +209,38 @@ export function coastalShip(kit: Kit, g: P) {
   return g
 }
 /** A small station beside the rails, for whoever wants to go on with journey `id` while the train is somewhere else. The platform is at +z, a third of a unit from the middle of the track, and `turn` takes it there. The name always faces south. */
-export function station(kit: Kit, root: P, id: string, name: string, [x, y, z]: [number, number, number], turn: number, size = 1) {
-  const g = carries(kit.group(root, x, y, z), id); g.rotation.y = turn; g.scale.setScalar(size)
+export function station(kit: Kit, root: P, id: string | string[], name: string, [x, y, z]: [number, number, number], turn: number, size = 1) {
+  const g = carries(kit.group(root, x, y, z), ...[id].flat()); g.rotation.y = turn; g.scale.setScalar(size)
   kit.box(g, '#a39d90', 0.62, 0.22, 0.34, 0, -0.2, 0.01); kit.box(g, '#c9c2b6', 0.8, 0.05, 0.13, 0, 0, 0.14)
   kit.house(g, '#e6c36a', 0, -0.04, { w: 0.22, d: 0.5, h: 0.24, y: 0.02, turn: Math.PI / 2, roof: '#6a5550', door: false, chimney: false })
   const board = kit.group(g, 0, 0.5, 0); board.rotation.y = -turn; kit.rod(board, '#5d626b', [0, -0.16, 0], [0, 0.1, 0], 0.014); kit.sign(board, name, 0.13, 0, 0.1, 0.02, { bg: '#1f3c66', ink: '#ffffff', font: '700 84px Helvetica, Arial, sans-serif' })
   return g
 }
+/** The same with a bit of track and a train that waits there, for a map without a railway. The track is `long`, and the ground under it has to be level. */
+export function halt(kit: Kit, root: P, id: string | string[], name: string, at: [number, number, number], turn: number, livery: Rail, { size = 1, long = 2.2, cars = 2 } = {}) {
+  const g = station(kit, root, id, name, at, turn, size), z = 0.33, ties = Math.round(long / 0.14)
+  kit.box(g, '#8f8578', long, 0.03, 0.22, 0, 0, z); for (let i = 0; i < ties; i++) kit.box(g, '#5d4a3c', 0.045, 0.012, 0.19, (i + 0.5) * (long / ties) - long / 2, 0.03, z); for (const s of [-1, 1]) kit.box(g, '#c9ccd2', long, 0.018, 0.014, 0, 0.04, z + s * 0.055)
+  for (const e of [-1, 1]) { kit.box(g, '#c8372d', 0.03, 0.05, 0.2, e * (long / 2 - 0.03), 0.09, z); for (const s of [-1, 1]) kit.rod(g, '#5d626b', [e * (long / 2 - 0.03), 0, z + s * 0.06], [e * (long / 2 - 0.03), 0.1, z + s * 0.06], 0.01) }
+  for (let i = 0; i < cars; i++) railcar(kit, kit.live(g, (i - (cars - 1) / 2) * 0.6, 0.02, z), livery, { len: 0.58, h: 0.18, w: 0.15, y: 0.03, nose: i ? (i === cars - 1 ? 1 : 0) : -1 })
+  return g
+}
 /** A carriage of the trains that can be boarded, small enough for the map of the country: a silver or red engine, and what it pulls. */
 const small = (name: 'bergen' | 'nordland') => (kit: Kit, g: P, i: number) => { const size = { len: 0.28, h: 0.13, w: 0.12, y: 0.03 }; i ? railcar(kit, g, name, size) : engine(kit, g, name, size) }
 export const bergenTrain = small('bergen'), nordlandTrain = small('nordland')
+/** The same for a train without an engine, `n` carriages long, with a cab at both ends. */
+export const multiple = (name: Rail | RailLivery, n: number) => (kit: Kit, g: P, i: number) => void railcar(kit, g, name, { len: 0.28, h: 0.13, w: 0.12, y: 0.03, nose: i ? (i === n - 1 ? -1 : 0) : 1 })
+export const dovreTrain = multiple('dovre', 4), rorosTrain = multiple('roros', 3), raumaTrain = multiple('rauma', 2), sorlandTrain = multiple('sorlandet', 4)
+
+/** A big ferry for a night at sea, about half a unit long: `hull` below, white above, and a funnel. The bow points along +x. */
+export function seaFerry(kit: Kit, g: P, { hull, band = hull, funnel }: { hull: string; band?: string; funnel: string }) {
+  const o = kit.group(g), white = '#f8f8f6', shape = (k: number): [number, number][] => [[-1, -0.17 * k], [0.55, -0.17 * k], [k, 0], [0.55, 0.17 * k], [-1, 0.17 * k]]
+  o.scale.setScalar(0.28)
+  kit.area(o, '#2a2f38', shape(0.98), { y: -0.05, h: 0.09, soft: false }); kit.area(o, hull, shape(1), { y: 0.04, h: 0.16, soft: false }); kit.area(o, band, shape(1.006), { y: 0.17, h: 0.03, soft: false })
+  for (const [w, x, y] of [[1.5, -0.2, 0.2], [1.42, -0.2, 0.29], [1.2, -0.2, 0.38]]) { kit.box(o, white, w, 0.09, 0.31, x, y, 0); kit.box(o, kit.window, w * 0.95, 0.036, 0.316, x, y + 0.03, 0) }
+  kit.box(o, white, 0.26, 0.08, 0.36, 0.3, 0.38, 0); kit.box(o, '#2b3340', 0.02, 0.04, 0.35, 0.43, 0.405, 0)
+  kit.cut(o, funnel, [[-0.66, 0.47], [-0.4, 0.47], [-0.46, 0.66], [-0.64, 0.66]], 0.15); kit.rod(o, '#dfe6ea', [0.28, 0.46, 0], [0.26, 0.66, 0], 0.01)
+  kit.halo(o, '#ffcf80', 1.9, -0.1, 0.4, 0, { strength: 0.5 })
+  return g
+}
+/** Fjord Line, Stavanger to Bergen on the way from Denmark: a red ship with a white top (photo at https://fjordline.com/en/p/our-ferry-routes/bergen-stavanger-domestic). */
+export const fjordLine = (kit: Kit, g: P) => { tag(g, 'fjord line'); return void seaFerry(kit, carries(g, 'fjord'), { hull: '#a8163a', funnel: '#c22035' }) }

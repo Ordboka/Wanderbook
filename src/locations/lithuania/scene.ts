@@ -5,6 +5,7 @@ import { within } from '@/engine/border'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { dress, shuttle } from '../sweden/land'
+import { ttLine } from '../sweden/vehicles'
 import { friends } from './friends'
 import { ISLE, farmed, ground, may, sandy } from './ground'
 import place from './location'
@@ -57,10 +58,13 @@ export default defineScene(place, {
     // ---------- traffic ----------
     const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#9aa3ab', '#7a3f5a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.35); return g }), express = train(kit, root, 4), roads = [lines.a1, lines.a2, lines.a6, lines.a12]
     const p = (a: number, b: number) => { const [x, z] = at(a, b); return new T.Vector3(x, 0, z) }, boats = [0, 1, 2].map(() => kurenas(kit, root, 0.62)), gulls = Array.from({ length: 5 }, (_, i) => kit.gull(root, 0, 0, 0, 0.5, i % 2 ? '#ffffff' : '#e8ecec')), clouds = [[-13, 7.2, -11, 1.3], [16, 6.8, -9, 1.1], [-17, 6.4, 9, 1]].map(([x, y, z, s]) => ({ g: kit.cloud(root, x, y, z, s), x }))
-    const flown = [['#c1272d', '#fdb913'], ['#ffffff', '#3f78b5'], ['#006a44', '#fdb913', '#c1272d']].map((c) => balloon(kit, root, c, 0.95)), v = land.spot('vilnius'), bay = p(55.42, 21.21), coast = p(55.8, 20.72)
+    const flown = [['#c1272d', '#fdb913'], ['#ffffff', '#3f78b5'], ['#006a44', '#fdb913', '#c1272d']].map((c) => balloon(kit, root, c, 0.95)), v = land.spot('vilnius'), bay = p(55.42, 21.21), coast = p(55.8, 20.72), ferry = kit.live(root)
+    ttLine(kit, ferry); ferry.scale.setScalar(2.6)
     every((t) => {
       roads.forEach((l, i) => { shuttle([cars[i * 2]], l, t + i * 11, 0.55, undefined, 0.48, 0.055); shuttle([cars[i * 2 + 1]], l, t + i * 9 + l.way.long, 0.5, undefined, 0.48, 0.055) }); shuttle(express, lines.sea, t + 14, 0.9)
       boats.forEach((b, i) => { const a = t * (0.09 + 0.015 * i) + i * 2.1, r = 0.22 + 0.13 * i; b.position.set(bay.x + Math.cos(a) * r, 0.01, bay.z + Math.sin(a) * r * 1.9); b.rotation.set(0.05 * Math.sin(t + i), -Math.atan2(Math.cos(a) * 1.9, -Math.sin(a)), 0, 'YXZ'); b.vane.rotation.y = 0.3 * Math.sin(t * 0.8 + i) })
+      // The ferry from Karlshamn, waiting for room at the quay in Klaipėda.
+      { const a = t * 0.05; ferry.position.set(coast.x + 0.2 + Math.cos(a) * 0.5, 0.01, coast.z + 3.2 + Math.sin(a) * 1.4); ferry.rotation.y = -Math.atan2(Math.cos(a) * 1.4, -Math.sin(a) * 0.5) }
       // Vilnius is one of the few capitals where they may fly over the middle of town.
       flown.forEach((b, i) => { const a = t * 0.035 + i * 2.1; b.position.set(v.x + 1.4 + Math.cos(a) * (1.5 + 0.3 * i), 2.6 + 0.5 * i + 0.25 * Math.sin(t * 0.3 + i), v.z - 1.9 + Math.sin(a) * 1.0); b.fire.scale.setScalar(0.01 + ramp(Math.sin(t * 0.9 + i * 2), 0.4, 0.7)) })
       gulls.forEach((b, i) => { const a = t * 0.4 + (i * TAU) / 5; b.position.set(coast.x + Math.cos(a) * (1 + i * 0.1), 1.3 + 0.2 * Math.sin(t * 0.6 + i), coast.z + Math.sin(a)); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) }); clouds.forEach(({ g, x }, i) => (g.position.x = lerp(x - 0.7, x + 0.7, 0.5 + 0.5 * Math.sin(t * 0.05 + i))))
