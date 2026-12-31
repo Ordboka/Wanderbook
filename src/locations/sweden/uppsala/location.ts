@@ -3,20 +3,30 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Uppsala län',
   kind: 'area',
-  also: ['Uppsala'],
   tagline: 'A flat plain, a very old university, and one evening a year when everything is on fire and nobody minds.',
   coords: [60.02, 17.6],
   secrets: {
-    scream: {
-      name: 'Ten o’clock',
-      icon: '😱',
+    spanner: {
+      name: 'One for all sizes',
+      icon: '🔧',
       difficulty: 'easy',
-      clue: 'West of Uppsala stand the tall blocks where the students live. Wait until ten in the evening.',
-      fact: 'At ten every evening the students in Flogsta open their windows and scream. Nobody knows quite who began, or when. The university calls it “a much-needed safety valve”. Then they close the windows, and it is quiet again.',
-      more: `Some say that it started in the 1970s, others that it was during the exams some time in the 1980s. By now it is a sight of its own, although there is nothing to see.
+      clue: 'In the south-west, near Enköping, a man in a workshop has lent out all his tools.',
+      fact: 'J P Johansson in Enköping had one set of pipe tongs, with one for every size. When a workman took them along to a job, he was left with none. So in 1888 he made one that fits many sizes, and in 1892 the adjustable spanner. Over 100 million have been sold.',
+      more: `He had come to Enköping two years earlier to repair machines. Then he found that it paid better to sell a tool than to mend what others had broken.
 
-Other Swedish student towns have picked it up. The one who takes no notice is Ingefära, “Ginger”, a cat who lives among the blocks, sleeps on their radiators in winter and is known as the King of Flogsta.`,
-      source: 'https://www.uu.se/en/about-uu/academic-traditions/student-traditions.html',
+He took out more than a hundred patents, from pipe tongs to a lamp on a jointed arm. One is for the coffee table: his wife did not care for him picking up sugar with fingers that came straight from the workshop, so he invented sugar tongs. They did not conquer the world. The tongs and the spanner did, and in Enköping there is a museum with all of it.`,
+      source: 'https://issuu.com/provlas/docs/9789171265920/s/24065547',
+    },
+    shoes: {
+      name: 'It was not this one',
+      icon: '👟',
+      difficulty: 'medium',
+      clue: 'On the coast in the north-east stand three reactors. Somebody there has just brushed their teeth.',
+      fact: 'On 28 April 1986 the alarm went off at the nuclear plant in Forsmark. They looked for a leak and found none. What it had noticed was on people’s shoes, and had come with the wind. That is how the world outside the Soviet Union found out about Chernobyl.',
+      more: `It went off for somebody who had just had breakfast and brushed their teeth. The second time too. The third time it was quiet, so it probably needed adjusting. A little later there was a long queue, and nobody got through. One of them lent out a shoe, and it was taken to the laboratory. There were substances on it that did not belong in Forsmark at all.
+
+The staff were told to leave, while a few stayed to look for the fault. By lunchtime the weather service had followed the wind backwards, to the south-west of the Soviet Union. Swedish diplomats asked in Moscow, and were told that nothing had happened. In the evening Moscow said that it had. The accident had been two days before.`,
+      source: 'https://sverigesradio.se/artikel/25-years-after-chernobyl-how-sweden-found-out',
     },
     linnaeus: {
       name: 'The flower general',
@@ -42,15 +52,6 @@ The heir had other castles and did not need another ballroom. In 1701 it was dec
     },
   },
   sights: {
-    rafts: {
-      name: 'The last of April',
-      icon: '🛟',
-      fact: 'In 1975 two students bet that they could get down the river in Uppsala in a rubber dinghy. The prize was a sandwich and a hot chocolate. Now some 120 home-made rafts try it every 30 April, and tens of thousands come to watch.',
-      more: `They had no canoe, so they borrowed a very small dinghy from a girlfriend, and made wetsuits out of plastic bags and tape. Four or five people were watching. The next year ten pairs took part. They expected a hundred spectators, came round the bend, and there were over four thousand.
-
-The rafts are made of foam plastic and planks, and have been volcanoes, cars and saunas. The day has more to it. At exactly three o’clock the head of the university raises a white cap, and everybody puts on theirs: that is spring. In the evening the plain is full of bonfires. Two hundred years ago students already climbed the hill by the castle to look at them and sing.`,
-      source: 'https://www.forsranningen.utn.se/en/river-rafting/about-the-river-rafting',
-    },
     mounds: {
       name: 'The royal mounds, or Atlantis',
       icon: '🔱',
