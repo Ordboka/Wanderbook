@@ -2,7 +2,7 @@
 // norway/stavanger/location.ts is enough for Stavanger to exist inside Norway.
 import type { Design, LocationInfo, SceneDef } from './types'
 import type { Finale } from '@/engine/party'
-import type { Voyage } from './voyage'
+import { homeward, type Ticket, type Voyage } from './voyage'
 import type { NextDoor } from '@/engine/beyond'
 import type { Landmark } from '@/engine/world'
 import { touch, type BorderData, type LineData } from '@/engine/border'
@@ -22,8 +22,8 @@ export interface Place {
   landmark?(): Promise<Landmark>
   /** What makes the show for a complete place its own. */
   finale?(): Promise<Finale>
-  /** Its great journey, if there is one: a ship that calls at the places inside. */
-  voyage?: Voyage
+  /** Its great journeys: ships and trains that call at the places inside. */
+  voyages: Voyage[]
   /** Where the places inside are, by folder. */
   borders?(): Promise<Record<string, BorderData>>
   /** The borders between them. */
@@ -39,7 +39,7 @@ const arms = import.meta.glob<string>('/src/locations/**/arms.webp', { eager: tr
 const flags = import.meta.glob<string>('/src/locations/**/flag.svg', { eager: true, query: '?url', import: 'default' })
 const designs = import.meta.glob<() => Design>('/src/locations/**/design.ts', { eager: true, import: 'default' })
 const finales = import.meta.glob<Finale>('/src/locations/**/finale.ts', { import: 'default' })
-const voyages = import.meta.glob<Voyage>('/src/locations/**/voyage.ts', { eager: true, import: 'default' })
+const voyages = import.meta.glob<Voyage[]>('/src/locations/**/voyages.ts', { eager: true, import: 'default' })
 const borders = import.meta.glob<Record<string, BorderData>>('/src/locations/**/counties.json', { import: 'default' })
 const lines = import.meta.glob<LineData>('/src/locations/**/lines.json', { import: 'default' })
 
@@ -60,7 +60,7 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
     scene: scenes[`${ROOT}${path}/scene.ts`],
     landmark: landmarks[`${ROOT}${path}/landmark.ts`],
     finale: finales[`${ROOT}${path}/finale.ts`],
-    voyage: voyages[`${ROOT}${path}/voyage.ts`],
+    voyages: voyages[`${ROOT}${path}/voyages.ts`] ?? [],
     borders: borders[`${ROOT}${path}/counties.json`],
     lines: lines[`${ROOT}${path}/lines.json`],
   }
@@ -141,4 +141,22 @@ export const address = (place: Place) => trail(place).filter((p) => !overview(p)
 /** The place and everything inside it. */
 export function family(place: Place): Place[] {
   return [place, ...place.children.flatMap(family)]
+}
+
+/** A journey from one of its stops. `voyage` is already the way we go, there or home. */
+export interface Passage { at: Place; voyage: Voyage; stop: number }
+export function passage({ path, id, home, stop }: Ticket): Passage | undefined {
+  const at = places.get(path), found = at?.voyages.find((v) => v.id === id)
+  return at && found?.stops[stop] ? { at, voyage: home ? homeward(found) : found, stop } : undefined
+}
+/** Everywhere we can go with journey `id` from the stop nearest to `here`: there, home, or both. `closest` is what the map itself says. */
+export function passages(here: Place, id: string, closest?: (stops: Voyage['stops']) => number | undefined): Passage[] {
+  const at = trail(here).reverse().find((p) => p.voyages.some((v) => v.id === id)), out = at?.voyages.find((v) => v.id === id)
+  if (!at || !out) return []
+  // The town we are in is its own stop. A map knows what is near. Anywhere else it is the stop of the town or county we are a part of, or the nearest as the crow flies.
+  const { stops } = out, part = stops.map((s, i) => ({ i, path: `${at.path}/${s.place}` })).filter(({ path }) => here.path === path || here.path.startsWith(`${path}/`)).sort((a, b) => b.path.length - a.path.length)[0]
+  const spot = here.info.coords, far = ([lat, lon]: [number, number]) => (spot ? Math.hypot(lat - spot[0], (lon - spot[1]) * Math.cos((lat * Math.PI) / 180)) : 0)
+  const own = part?.path === here.path && !here.children.length ? part.i : undefined, last = stops.length - 1
+  const stop = own ?? closest?.(stops) ?? part?.i ?? stops.reduce((best, s, i) => (far(s.at) < far(stops[best].at) ? i : best), 0)
+  return [...(stop < last ? [{ at, voyage: out, stop }] : []), ...(stop > 0 ? [{ at, voyage: homeward(out), stop: last - stop }] : [])]
 }

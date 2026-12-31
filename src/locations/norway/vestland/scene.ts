@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
@@ -110,7 +111,7 @@ export default defineScene(place, {
     const afloat = (lat: number, lon: number): P2 => { const [x, z] = at(lat, lon); for (let i = 0; i < 900; i++) { const a = i * 2.4, r = 0.05 * Math.sqrt(i), u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; if (wet(u, v) && wet(u + 0.16, v) && wet(u - 0.16, v)) return [u, v] } return [x, z] }
     const sail = (...stops: [number, number][]) => { const p = stops.map(([a, b]) => afloat(a, b)); return lane(p.slice(1).flatMap((b, i) => steer(p[i], b).slice(i ? 1 : 0))) }
     const boats = [
-      { g: ship(kit, root, 'express'), s: 0.62, w: 0.02, c: lane([[20.9, 11.4], [17.2, 12.9], [12, 13.6], [6, 13.7], [0, 13.75], [-3, 13.4], [-6.5, 15.3], [-11, 16.2], [-15, 14.4], [-18.6, 12]]) },
+      { g: carries(ship(kit, root, 'express'), 'coast'), s: 0.62, w: 0.02, c: lane([[20.9, 11.4], [17.2, 12.9], [12, 13.6], [6, 13.7], [0, 13.75], [-3, 13.4], [-6.5, 15.3], [-11, 16.2], [-15, 14.4], [-18.6, 12]]) },
       { g: ship(kit, root, 'cat'), s: 0.75, w: 0.045, c: sail([61.12, 6.0], [61.13, 6.4]) },
       { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.1, c: sail([61.12, 6.55], [61.19, 6.55]) }, { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.085, c: sail([59.93, 5.55], [59.84, 5.85]) }, { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.09, c: lane([[6.95, -0.6], [7.3, 0], [7.6, 0.75]]) },
     ]

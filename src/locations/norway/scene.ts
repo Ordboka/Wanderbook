@@ -2,22 +2,26 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { PARENT } from '@/engine/beyond'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
-import { channel, legs } from '@/engine/journey'
+import { carries } from '@/core/voyage'
+import { channel, cutting, distance, legs, rails } from '@/engine/journey'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
 import { counties } from './counties'
 import place from './location'
 import { PLAIN, nextDoor } from './nextdoor'
 import { reindeer } from './shared'
 import data from './terrain.json'
-import voyage from './voyage'
+import { bergenTrain, nordlandTrain } from './vehicles'
+import voyages from './voyages'
 
 const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, turn: -0.62, x: -3.75, z: -2.5 }
 
 export default defineScene(place, {
   view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night }) {
-    // The coastal ship sails inside the islands, through sounds that are too narrow for this map. They are opened for her.
-    const look = { rise: 0.74, size: SIZE }, land = readTerrain(data as TerrainData, { ...look, shape: channel(legs(voyage, readTerrain(data as TerrainData, look).locate)) })
+  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, routes }) {
+    // The coastal ship sails inside the islands, through sounds that are too narrow for this map. They are opened for her, and the railways get a level bed.
+    const look = { rise: 0.74, size: SIZE }, raw = readTerrain(data as TerrainData, look), ways = Object.fromEntries(voyages.map((v) => [v.id, v.kind === 'ship' ? legs(v, raw.locate) : rails(v, raw.locate, raw.height)]))
+    const open = channel(ways.coast), tracks = [ways.bergen, ways.nordland], beds = tracks.map(cutting), offRail = tracks.map(distance), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => open(beds.reduce((h, bed) => bed(h, x, z), y), x, z) })
+    routes(ways)
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
     const shires = counties(land.locate, land.height)
@@ -41,12 +45,12 @@ export default defineScene(place, {
     // Forest where Norway is forest: the south-east and Trøndelag.
     for (const [lat, lon, r, n] of [[60.9, 11.7, 1.8, 60], [59.45, 9.4, 1.3, 34], [63.9, 12, 1.5, 38], [65.6, 13.6, 1.1, 20], [58.7, 8.3, 1.1, 22]]) {
       const c = spot(lat, lon), mirrors = spot(59.45, 8.6) // Telemark's landmark needs a clearing
-      kit.forest(root, c.x, c.z, r, n, { size: 0.36, seed: lat, height: land.height, skip: (x, z) => { const h = land.height(x, z); return h < 0.06 || h > 0.75 || Math.hypot(x - mirrors.x, z - mirrors.z - 0.3) < 0.75 } })
+      kit.forest(root, c.x, c.z, r, n, { size: 0.36, seed: lat, height: land.height, skip: (x, z) => { const h = land.height(x, z); return offRail.some((far) => far(x, z) < 0.2) || h < 0.06 || h > 0.75 || Math.hypot(x - mirrors.x, z - mirrors.z - 0.3) < 0.75 } })
     }
 
     // ---------- the coastal express ----------
     const route = new T.CatmullRomCurve3([[60.3, 4], [62.3, 2.9], [64, 6.4], [65.6, 10.4], [67, 11.4], [67.6, 10.6], [68.9, 12.7], [69.9, 16.4], [70.9, 21], [71.6, 25.6], [70.8, 31.2]].map(([a, b]) => spot(a, b).setY(0)))
-    const ship = kit.live(root), hull = kit.live(ship)
+    const ship = carries(kit.live(root), 'coast'), hull = kit.live(ship)
     kit.area(hull, '#22242e', [[-0.5, -0.12], [0.3, -0.12], [0.56, 0], [0.3, 0.12], [-0.5, 0.12]], { h: 0.12, soft: false, y: -0.02 })
     kit.box(hull, '#c8372d', 0.86, 0.03, 0.23, -0.07, 0.09, 0)
     kit.box(hull, '#ffffff', 0.7, 0.12, 0.2, -0.08, 0.12, 0)
@@ -122,13 +126,20 @@ export default defineScene(place, {
       focus: 0.38, photo: 1.5,
     })
 
-    // ---------- the Bergen Line ----------
-    const track = new T.CatmullRomCurve3([[59.95, 10.4], [60.4, 9.9], [60.65, 8.9], [60.6, 7.9], [60.65, 7], [60.55, 6.2], [60.42, 5.65]].map(([a, b]) => spot(a, b).setY(0)))
-    const hills = track.getSpacedPoints(60).map((v) => land.height(v.x, v.z)) // over the hills, but not through them
-    const rail = new T.CatmullRomCurve3(track.getSpacedPoints(20).map((v, i) => v.setY(0.09 + Math.max(...hills.slice(Math.max(0, i * 3 - 2), i * 3 + 3)))))
-    kit.mesh(root, new T.TubeGeometry(rail, 90, 0.035, 5), '#6a5248')
-    for (let i = 1; i < 14; i++) { const v = rail.getPointAt(i / 14); kit.rod(root, '#8c7a70', [v.x, v.y - 0.5, v.z], [v.x, v.y, v.z], 0.03) }
-    const train = kit.live(root), cars = ['#c8372d', '#c8372d', '#c8372d', '#8f2a24'].map((c) => { const g = kit.live(train); kit.box(g, c, 0.3, 0.15, 0.14, 0, 0.03, 0); kit.box(g, kit.window, 0.24, 0.05, 0.146, 0, 0.09, 0); kit.box(g, '#3e4350', 0.29, 0.02, 0.12, 0, 0.18, 0); return g })
+    // ---------- the Bergen Line, and the Nordland Line to the north ----------
+    /** Rails along the whole of a route, on posts where it crosses the water, and the train going to and fro. */
+    const railway = (legs: T.CatmullRomCurve3[]) => {
+      const line = new T.CatmullRomCurve3(legs.flatMap((l, i) => l.points.slice(i ? 1 : 0))), long = line.getLength()
+      line.arcLengthDivisions = Math.ceil(long * 24); line.updateArcLengths()
+      const spots = Array.from({ length: Math.ceil(long / 0.075) + 1 }, (_, i, all = Math.ceil(long / 0.075)) => ({ v: line.getPointAt(i / all), d: line.getTangentAt(i / all) }))
+      for (const { v, d } of spots) { const tie = kit.box(root, '#6a5248', 0.032, 0.016, 0.12, v.x, v.y - 0.012, v.z); tie.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(d.y), 'YXZ') }
+      for (const s of [-0.036, 0.036]) kit.mesh(root, new T.TubeGeometry(new T.CatmullRomCurve3(spots.map(({ v, d }) => { const k = s / Math.hypot(d.x, d.z); return new T.Vector3(v.x - d.z * k, v.y + 0.012, v.z + d.x * k) })), spots.length * 2, 0.009, 4), '#c3c7c9')
+      for (let d = 0.2; d < long; d += 0.3) { const v = line.getPointAt(d / long); if (land.height(v.x, v.z) < v.y - 0.09) kit.rod(root, '#8c7a70', [v.x, v.y - 0.5, v.z], [v.x, v.y, v.z], 0.026) }
+      return { line, long }
+    }
+    const { line: rail, long } = railway(ways.bergen), north = railway(ways.nordland)
+    const drive = (cars: T.Object3D[], { line, long }: { line: T.Curve<T.Vector3>; long: number }, base: number) => cars.forEach((c, i) => { const k = base + ((1.5 - i) * 0.3) / long; line.getPointAt(k, c.position); const d = line.getTangentAt(k); c.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(d.y), 'YXZ') })
+    const train = kit.live(root), wagons = (p: T.Object3D, draw: typeof bergenTrain) => [0, 1, 2, 3].map((i) => { const g = kit.live(p); draw(kit, g, i); return g }), cars = wagons(train, bergenTrain), sleeper = wagons(root, nordlandTrain)
     const set = kit.live(train)
     for (const [w, h, x, y] of [[1.3, 0.1, 0, -0.42], [1.3, 0.1, 0, 0.42], [0.1, 0.94, -0.6, -0.42], [0.1, 0.94, 0.6, -0.42]]) kit.box(set, '#7a4f35', w, h, 0.16, x, y, 0)
     for (const s of [-1, 1]) kit.rod(set, '#2b2a33', [0, 0.5, 0], [s * 0.3, 0.95, 0], 0.014)
@@ -136,8 +147,8 @@ export default defineScene(place, {
     const ride = { k: 0 }
     every((t, dt) => {
       ride.k += dt * 0.022
-      const swing = 0.5 - 0.5 * Math.cos(ride.k * TAU), base = 0.07 + 0.86 * swing
-      cars.forEach((c, i) => { const k = base + (i - 1.5) * 0.036; rail.getPointAt(Math.min(1, Math.max(0, k)), c.position); const d = rail.getTangentAt(Math.min(1, Math.max(0, k))); c.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(d.y)) })
+      drive(cars, { line: rail, long }, 0.07 + 0.86 * (0.5 - 0.5 * Math.cos(ride.k * TAU)))
+      drive(sleeper, north, 0.05 + 0.9 * (0.5 - 0.5 * Math.cos(ride.k * TAU * 0.7 + 2)))
       set.position.copy(cars[1].position).lerp(cars[2].position, 0.5); set.position.y += 0.35
       set.rotation.y = 0.2 + 0.03 * Math.sin(t)
     })
@@ -562,10 +573,11 @@ export default defineScene(place, {
     family.forEach((f) => kit.ball(f.armR, '#ff8a1f', 0.045, 0.035, -0.19, 0.03))
     const sol = kit.live(hytte); kit.ball(sol, kit.lit('#ffd447'), 0.2); kit.halo(sol, '#ffc63c', 1.1, 0, 0, 0, { always: true, strength: 0.6 })
     const chimney = () => cosy.localToWorld(new T.Vector3(W * 0.22, 0.95, -D * 0.2))
-    const smoke = (n: number) => sparks.burst(chimney(), { n, colors: ['#ffffff', '#dfe5ea'], up: 0.7, speed: 0.12, gravity: -0.25, size: 0.07, life: 1.7 })
+    const smoke = (n: number) => hytte.visible && sparks.burst(chimney(), { n, colors: ['#ffffff', '#dfe5ea'], up: 0.7, speed: 0.12, gravity: -0.25, size: 0.07, life: 1.7 })
     let puffs = 0
     /** Along the sunny walls: `s` runs down the east wall, round the corner and along the south wall. */
     const bench = (s: number) => { const e = D * 0.94, x0 = W / 2 + 0.07 - 0.08, z0 = D / 2 + 0.07 - 0.12, turn = ramp(s, e - 0.09, e + 0.09); return { x: s < e ? x0 : x0 - (s - e), z: s < e ? z0 - (e - s) : z0, turn: lerp(Math.PI / 2, 0, turn) } }
+    hytte.userData.ashore = true // it is half as big as the mountain, and right in front of the train
     secret('cabin', hytte, {
       seconds: 10,
       cues: [[0.2, () => sound.tune('60 64 67:2', { bpm: 200, voice: 'glass' })], ...[2.2, 3.4, 4.6, 5.8].map((s): [number, () => void] => [s, () => sound.tune('48:.4 50:.4 48:.4 50:.4', { bpm: 330, voice: 'wood', vol: 0.18 })]), [7.4, () => sound.glide(700, 160, { dur: 0.7, vol: 0.09, type: 'triangle' })], [8.6, () => { smoke(16); sound.note(40, { voice: 'wood', vol: 0.3 }) }]],

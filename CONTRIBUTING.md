@@ -140,7 +140,9 @@ For another continent, make a folder with `kind: 'continent'` and `within: 'worl
 
 ### A voyage
 
-A country can have a ship (or a train) that calls at its places: `voyage.ts` next to its `location.ts`, as in `norway`. It has the stops with their times from the real timetable, the way between them in latitude and longitude, and the secret on the map that is this ship. `channel(legs(voyage, locate))` in the scene opens the sounds that are too narrow for the map. The landmark of every place she calls at is borrowed for its harbour. What stands in the way of the view on board gets `userData.ashore = true` and is hidden there. `tests/voyage.test.ts` sails the whole route and says where she runs aground.
+A country can have ships and trains that call at its places: `voyages.ts` next to its `location.ts`, as in `norway`. Each has stops with their times from the real timetable, both ways (`back` is the way home), and the way between them in latitude and longitude. The scene says where they run, with `routes({ id: … })`: `legs` for a ship, `rails` for a train. The land makes room for them in the `shape` of the terrain, with `channel` for sounds that are too narrow for the map and `cutting` under the rails. The landmark of every place on the way is borrowed for its harbour or station. What stands in front of the view on board gets `userData.ashore = true` and is hidden there. `tests/voyage.test.ts` makes every journey there and back, and says where it runs aground or into something.
+
+Whoever taps that ship or train on any map in the country is asked to start the journey from there. For that it has to be marked: `carries(kit.live(root), 'coast')`, with the id of the voyage. The shared vehicles in `vehicles.ts` have it already. If it is a part of a secret or a sight, the question stands under the story.
 
 ### A county
 

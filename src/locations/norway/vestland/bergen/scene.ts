@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
@@ -183,7 +184,7 @@ export default defineScene(place, {
       kit.box(g, grey, 0.14, 0.62, 1.02, -0.66, 0, 0); arch(0.5, 0.14, grey, -0.66); for (const s of [-1, 1]) kit.box(g, '#8f897e', 0.2, 0.75, 0.2, -0.66, 0, s * 0.46); kit.box(g, '#3f3a36', 0.16, 0.3, 0.3, -0.67, 0, 0); kit.disk(g, '#fffaf0', 0.09, 0.17, -0.65, 0.62, 0, 0.09, 14).rotation.z = Math.PI / 2
       kit.box(g, '#7d776c', 2.6, 0.03, 0.3, 1.2, 0.01, 0); for (const s of [-0.06, 0.06]) kit.box(g, '#d5d9dc', 2.6, 0.02, 0.02, 1.2, 0.04, s)
       kit.box(g, '#6a9a55', 0.7, 0.5, 0.6, 2.3, 0, 0); kit.box(g, '#a39d90', 0.12, 0.56, 0.66, 1.92, 0, 0); kit.box(g, '#17151a', 0.05, 0.36, 0.3, 1.85, 0.04, 0)
-      const train = kit.live(g); for (const n of [-1, 0, 1] as const) vehicles.railcar(kit, train, 'vy', { len: 0.39, h: 0.2, w: 0.16, x: n * 0.4, nose: n })
+      const train = kit.live(g); for (const n of [-1, 0, 1]) (n > 0 ? vehicles.engine : vehicles.railcar)(kit, kit.live(train), 'bergen', { len: 0.39, h: 0.2, w: 0.16, x: n * 0.4 })
       every((t) => { const w = (t / 34) % 1; train.position.x = 3 * (ramp(w, 0.3, 0.42) - ramp(w, 0.8, 0.92)) })
     }
     { // Kjøttbasaren, the meat bazaar, between the wharf and the market
@@ -202,8 +203,9 @@ export default defineScene(place, {
       g.userData.live = false; kit.box(g, stripe, len * 0.66, len * 0.03, len * 0.343, -len * 0.165, top - len * 0.035, 0)
       for (let k = 0; k < decks; k++) { const w = len * (0.8 - k * 0.09), y = top + k * 0.17; kit.box(g, '#fbf9f2', w, 0.17, b - k * 0.03, -len * 0.06, y, 0); kit.box(g, kit.window, w + 0.02, 0.07, b - k * 0.03 + 0.02, -len * 0.06, y + 0.05, 0) }
       kit.box(g, funnel, len * 0.08, 0.32, b * 0.42, -len * 0.26, top + decks * 0.17, 0); kit.rod(g, '#e8e4da', [len * 0.12, top + decks * 0.17, 0], [len * 0.12, top + decks * 0.17 + 0.3, 0], 0.015)
+      return g
     }
-    liner(-9.75, 7.1, -1.15, 2.5, '#26262b', '#c8372d', '#c8372d', 2)
+    carries(liner(-9.75, 7.1, -1.15, 2.5, '#26262b', '#c8372d', '#c8372d', 2), 'coast')
     // Skoltegrunnskaien, where the cruise ships tie up next to the fortress.
     kit.box(root, '#b5b0a5', 3.2, G + 0.02, 0.5, -5.7, 0, -8.6); liner(-6.2, -9.5, 0, 3.7, '#fbf9f2', '#2f5f9c', '#2f5f9c', 4)
 

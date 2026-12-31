@@ -69,8 +69,10 @@ Shapes are approximate: right kind of front, window band, stripes, number of cab
 - **Already right:** the Flåm train (dark green), Hurtigruten (black, red and white), Sundbåten in Kristiansund, the two Krossobanen cabins (one red, one blue), the red Fløibanen car, Widerøe's green tails, the Telemark canal boats.
 - **Right for their story:** the red and grey tram at Ekeberg (the old Ekeberg colours, as its text says), the red train on the map of Norway (the slow TV ride of 2009), steam trains, wartime ferries, old trams.
 
-## The voyage from Bergen to Kirkenes
+## The journeys: Bergen to Kirkenes, Oslo to Bergen, Trondheim to Bodø
 The ship to go aboard is `coastalShip`: black, red and white, like the coastal ships elsewhere on the map. She is no ship in particular. Her times are those of [Havila Voyages](https://www.havilavoyages.com/en/itinerary), without the summer and autumn detours into the fjords.
+
+The trains are those of the Bergen Line and the Nordland Line above, with the times of one day train each way on a weekday in winter: [Vy, train 63 and 62](https://www.vy.no/files/eyx1eny7/vyno-production/09e6e6a3d4d1e1c74e58bc087d1f98387dbcb1a3.pdf) and [SJ Nord, train 471 and 472](https://www.sj.no/wp-content/uploads/2026/10/nordland-line.pdf). Both timetables began on 13 December 2026. In Bergen, Voss and Oslo it is the Bergen train that runs through the town, and in Trondheim every other train is the one to Bodø.
 
 ## Not confirmed
 No good source was found for these, so they keep their old look: the Trondheim tram's current colours, the boats on Gjende, the city ferry in Fredrikstad, and the small ferries at Drøbak, Haugesund, Kirkenes and outside Stavanger.

@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -83,7 +84,7 @@ export default defineScene(place, {
       kit.box(g, funnel, 0.17, 0.16, 0.14, -0.45, 0.23 + decks * 0.1, 0)
       return g
     }
-    const express = liner(root, 0.62, '#1d2430', 2, '#c8372d'), tour = along([[-8, -0.8], [-7, -3], [-6.5, -4.8], [-6.25, -6.6], [-5.6, -7.7], [-3.4, -7.8], [-1, -7], [0.8, -5.9], [2.2, -5.6], [2.2, -7], [0.2, -8.3], [-3.6, -9.6], [-7.4, -8.9], [-8.9, -7.3], [-9, -5], [-9.2, -2.4], [-9, -0.6]], true)
+    const express = carries(liner(root, 0.62, '#1d2430', 2, '#c8372d'), 'coast'), tour = along([[-8, -0.8], [-7, -3], [-6.5, -4.8], [-6.25, -6.6], [-5.6, -7.7], [-3.4, -7.8], [-1, -7], [0.8, -5.9], [2.2, -5.6], [2.2, -7], [0.2, -8.3], [-3.6, -9.6], [-7.4, -8.9], [-8.9, -7.3], [-9, -5], [-9.2, -2.4], [-9, -0.6]], true)
     every((t) => { ride(express, tour, (t / 150 + 0.02) % 1, 0.01 + 0.01 * Math.sin(t * 1.4), true) })
     const boats: [number, number, number, string, number][] = [[-4.85, -4.75, 0.3, '#2f6fa8', 0.5], [-4.95, -5.15, 0.1, '#c8372d', 0.45], [8.55, -7.3, 1.4, '#c8372d', 0.5], [7.95, -7.02, 1.2, '#2f6fa8', 0.45], [0.2, 5.4, 2.4, '#2f6fa8', 0.55], [9.4, -1.6, 1.7, '#d9e6ea', 0.55], [3.2, -8.8, 2, '#c8372d', 0.45], [-7.6, -2.6, 0.6, '#6f9a6b', 0.45], [0.8, -13.4, 0.5, '#2f6fa8', 0.6]]
     boats.forEach(([x, z, turn, color, len], i) => { const b = kit.boat(root, x, z, { color, len, turn, y: 0.02 }); every((t) => { b.rotation.x = 0.05 * Math.sin(t * 1.5 + i); b.position.y = 0.02 + 0.012 * Math.sin(t * 1.2 + i * 2) }) })

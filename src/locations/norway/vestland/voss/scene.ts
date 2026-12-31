@@ -153,7 +153,7 @@ export default defineScene(place, {
     })
 
     // ---------- the train ----------
-    const train = [0, 1, 2].map((i) => { return vehicles.railcar(kit, kit.live(root), 'vy', { len: 0.64, h: 0.2, w: 0.17, nose: ([1, 0, -1] as const)[i] }) })
+    const train = [0, 1, 2].map((i) => (i ? vehicles.railcar : vehicles.engine)(kit, kit.live(root), 'bergen', { len: 0.64, h: 0.2, w: 0.17 })) // the one between Oslo and Bergen
     const long = RAIL.long, onRail = (c: T.Object3D, s: number) => { const at = (o: number) => { const v = RAIL.curve.getPointAt(Math.min(1, Math.max(0, (s + o) / long))); return v.setY(RAIL.y(v.x, v.z)) }, a = at(0.21), b = at(-0.21); c.position.lerpVectors(a, b, 0.5); c.position.y += 0.073; c.rotation.set(0, Math.atan2(b.z - a.z, a.x - b.x), Math.atan2(a.y - b.y, Math.hypot(a.x - b.x, a.z - b.z)), 'YXZ'); c.visible = s > 0.35 && s < long - 0.35 }
     const where = (l: typeof RAIL, x: number, z: number) => { let best = 0, d = 9; for (let i = 0; i <= 400; i++) { const v = l.curve.getPointAt(i / 400), e = Math.hypot(v.x - x, v.z - z); if (e < d) { d = e; best = i / 400 } } return best }, STOP = where(RAIL, -1.1, 1.42) * long + 0.66, CROSSING = where(ROAD, 2.74, 1)
     const cars = ['#f4f1ea', '#3f7fb8', '#e9b23b', '#5a8a5c'].map((c) => { const m = kit.car(root, c); m.scale.setScalar(0.46); return m })

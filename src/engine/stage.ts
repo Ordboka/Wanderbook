@@ -22,10 +22,15 @@ const AGAIN = 300, NEARBY = 40, WOBBLE = { mouse: 7, touch: 12 }
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 export interface StageEvents {
-  secret(run: Running): void
+  /** `ride` is the ship or train in its story that can be boarded, if there is one. */
+  secret(run: Running, ride?: T.Object3D): void
+  /** Somebody tapped a ship or a train that can be boarded. */
+  ride(what: T.Object3D): void
+  /** What it is called, if it can be boarded from here. */
+  rides(what: T.Object3D): string | undefined
   refused(message: string): void
   door(path: string): void
-  sight(id: string): void
+  sight(id: string, ride?: T.Object3D): void
   /** Has the visitor read about this sight? */
   read(id: string): boolean
   /** How many pixels at the bottom of the screen are behind a card. */
@@ -286,6 +291,7 @@ export class Stage {
   /** Aboard a ship: the camera goes along, and dragging looks around. */
   board(journey: Journey) {
     const world = this.world!
+    for (const { el } of this.stills) el.remove() // from the ship we came with
     this.unwait()
     world.rest()
     this.visit = this.dive = null
@@ -313,9 +319,9 @@ export class Stage {
   }
   /** Where the camera of the ship is heading. It looks a little ahead of her, and lower down so that the ticket does not cover her. */
   private moor() {
-    const { ship, yaw } = this.world!.journey!, { yaw: turn, pitch, near } = this.aboard!, g = this.goal, to = yaw + turn
+    const { ship, yaw, train } = this.world!.journey!, { yaw: turn, pitch, near } = this.aboard!, g = this.goal, to = yaw + turn
     g.yaw = to + Math.round((this.eye.yaw - to) / 360) * 360
-    g.pitch = RAIL.pitch + pitch
+    g.pitch = RAIL.pitch + (train ? 9 : 0) + pitch // mountains are higher than islands
     g.dist = RAIL.dist * near * this.fit(0) ** 0.7
     const hidden = Math.min(0.5, this.on.covered() / this.canvas.clientHeight), down = (hidden / 2) * 2 * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD) * g.dist, a = g.yaw * T.MathUtils.DEG2RAD, b = g.pitch * T.MathUtils.DEG2RAD
     g.target.copy(ship.position)
@@ -479,10 +485,10 @@ export class Stage {
     c.addEventListener('pointermove', (e) => {
       if (held.has(e.pointerId)) return move(e)
       if (e.pointerType !== 'mouse') return
-      const { door, secret, sight, next, country } = (!this.partyOver && !this.aboard && this.hit(e.clientX, e.clientY, true)) || {}, home = door ? this.world!.doors.find((d) => d.path === door)?.info : undefined
-      c.toggleAttribute('data-over', !!(door || secret || sight || next))
+      const { door, secret, sight, next, country, ride } = (!this.partyOver && !this.aboard && this.hit(e.clientX, e.clientY, true)) || {}, home = door ? this.world!.doors.find((d) => d.path === door)?.info : undefined
+      c.toggleAttribute('data-over', !!(door || secret || sight || next || ride))
       this.pointOut(next)
-      this.tell(home?.code ? home.name : country && countryName(country), e.clientX, e.clientY)
+      this.tell(ride ? this.on.rides(ride) : home?.code ? home.name : country && countryName(country), e.clientX, e.clientY)
     })
     c.addEventListener('pointerup', (e) => up(e))
     c.addEventListener('pointercancel', (e) => up(e))
@@ -626,24 +632,27 @@ export class Stage {
   }
 
   /** What is under the finger? Fingers are fat, so look around it too, unless `exact`. */
-  hit(x: number, y: number, exact = false): { door?: string; secret?: string; sight?: string; next?: string; country?: string } | null {
+  hit(x: number, y: number, exact = false): { door?: string; secret?: string; sight?: string; next?: string; country?: string; ride?: T.Object3D } | null {
     if (!this.world) return null
     const points: [number, number][] = [[0, 0]]
     if (!exact) for (const r of [8, 16]) for (let i = 0; i < 8; i++) points.push([Math.cos((i * TAU) / 8) * r, Math.sin((i * TAU) / 8) * r])
-    let sight: string | undefined, next: string | undefined, country: string | undefined
+    let sight: string | undefined, next: string | undefined, country: string | undefined, ride: T.Object3D | undefined, direct = false
     for (const [u, v] of points) {
       this.point(x + u, y + v)
       const first = this.ray.intersectObject(this.world.root, true).find((h) => shown(h.object) && !(h.object instanceof T.Sprite) && h.object !== this.world!.sparks.mesh && !h.object.userData.ghost)
       for (let o = first?.object ?? null; o; o = o.parent) {
         if (o.userData.secret || o.userData.door) return o.userData
+        if (o.userData.voyage && !ride && this.on.rides(o)) { ride = o; direct = !u && !v }
         if (u === 0 && v === 0) sight ??= o.userData.sight
       }
+      // A ship under the finger itself comes before the harbour it lies in, but not before its own story.
+      if (direct && !sight) return { ride }
       // Scenery is baked together, so a sight is an area: did the finger land inside it?
       if (first && u === 0 && v === 0) sight ??= this.world.sights.find((s) => !s.on && Math.abs(first.point.x - s.at.x) < s.size[0] / 2 && Math.abs(first.point.z - s.at.z) < s.size[1] / 2)?.id
       // During a show a tap on the land next door is more likely a miss.
       if (first && u === 0 && v === 0 && !this.visit) { next = this.world.whose(first.point.x, first.point.z); country = this.world.country(first.point.x, first.point.z) }
     }
-    return sight ? { sight } : next || country ? { next, country } : null
+    return sight ? { sight } : ride ? { ride } : next || country ? { next, country } : null
   }
   private tap(x: number, y: number, finger = false) {
     if (this.partyOver || this.aboard) return
@@ -652,6 +661,7 @@ export class Stage {
     if (o.door ?? o.next) return this.on.door((o.door ?? o.next)!)
     if (o.secret) return this.play(o.secret)
     if (o.sight) return this.study(o.sight)
+    if (o.ride) return this.on.ride(o.ride)
     if (finger && o.country) this.tell(countryName(o.country), x, y, 2.5)
   }
   private look(spot: (v: T.Vector3) => void, closer: number, on: () => boolean, plan?: Plan) {
@@ -669,7 +679,7 @@ export class Stage {
     const run = this.world!.perform(id), act = this.world!.acts.get(id), on = () => this.reading === id || (!!run && this.world!.running.includes(run))
     const still = (v: T.Vector3) => { v.copy(s.at); if (s.on) s.on.localToWorld(v); v.y *= 0.6 }
     this.look(act?.show.look ? (v) => aim(v, act.show, act.target) : still, act?.show.focus ?? 0.62, on, this.world!.running.find((r) => r.id === id))
-    this.on.sight(id)
+    this.on.sight(id, this.world!.ride(id))
   }
   leave() { this.reading = null }
   play(id: string) {
@@ -679,7 +689,7 @@ export class Stage {
     const run = world.running.at(-1)!
     this.reading = null
     this.look((v) => aim(v, run.show, run.target), run.show.focus ?? 0.6, () => world.running.includes(run), run)
-    this.on.secret(run)
+    this.on.secret(run, world.ride(id))
   }
 
   /** Every frame of the screen. The tools for taking pictures call `frame` themselves, and so always get all the detail. */

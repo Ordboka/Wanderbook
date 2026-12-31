@@ -2,6 +2,7 @@
 // Every function draws into a group you already have and points along +x, so the scene keeps its own size, track and motion.
 // Old vehicles in the stories (steam trains, trams of 1894, wartime ferries) do not belong here: they are drawn where they are told.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import type { Kit } from '@/engine/kit'
 
 type P = T.Object3D
@@ -54,6 +55,7 @@ type Size = { len: number; h: number; w: number; y?: number; x?: number }
 /** One carriage, in one of the colours above or in those of another country. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. `y` is the bottom of the body. */
 export function railcar(kit: Kit, g: P, name: Rail | RailLivery, { len, h, w, y = 0.05, x = 0, nose = 0 }: Size & { nose?: -1 | 0 | 1 | 2 }) {
   tag(g, typeof name === 'string' ? name : 'train')
+  if (name === 'bergen' || name === 'nordland') carries(g, name)
   const c: RailLivery = typeof name === 'string' ? RAIL[name] : name, a = len / 2, back = h * 0.9 * c.rake, front = nose === 1 || nose === 2, rear = nose === -1 || nose === 2
   const o = kit.group(g, x, y, 0), chin = Math.min(h * 0.12, back)
   const end = (s: number, on: boolean): [number, number][] => (on ? [[s * (a - chin), 0], [s * a, h * 0.2], [s * (a - back * 0.25), h * 0.45], [s * (a - back), h]] : [[s * a, 0], [s * a, h]])
@@ -87,6 +89,7 @@ const ENGINES = {
 /** An engine with a cab at both ends. */
 export function engine(kit: Kit, g: P, name: keyof typeof ENGINES, { len, h, w, y = 0.05, x = 0 }: Size) {
   tag(g, name)
+  carries(g, name)
   const c = ENGINES[name], a = len / 2, o = kit.group(g, x, y, 0), k = h * 0.22
   kit.cut(o, c.body, [[-a, 0], [a, 0], [a, h * 0.45], [a - k, h], [-a + k, h], [-a, h * 0.45]], w)
   for (const q of [0.16, 0.36]) kit.box(o, c.line, len * 1.004, h * 0.07, w * 1.02, 0, h * q, 0)
@@ -182,6 +185,7 @@ export function colorLine(kit: Kit, g: P, len: number, { decks = 4, y = 0 } = {}
 /** A ship of the coastal route, half a unit long: black below, white above, with a red band between them. The bow is low and open, for the cargo. */
 export function coastalShip(kit: Kit, g: P) {
   tag(g, 'coastal ship')
+  carries(g, 'coast')
   const o = kit.group(g), white = '#fbf8f0', black = '#22242e', red = '#c8372d', hull = (k: number, w: number): [number, number][] => [[-k, -0.15 * w], [-0.86 * k, -0.19 * w], [0.5 * k, -0.19 * w], [0.8 * k, -0.11 * w], [k, 0], [0.8 * k, 0.11 * w], [0.5 * k, 0.19 * w], [-0.86 * k, 0.19 * w], [-k, 0.15 * w]]
   o.scale.setScalar(0.26)
   kit.area(o, black, hull(0.97, 0.94), { y: -0.05, h: 0.13, soft: false }); kit.area(o, black, hull(1, 1), { y: 0.08, h: 0.09, soft: false }); kit.area(o, red, hull(1.004, 1.01), { y: 0.165, h: 0.03, soft: false }); kit.area(o, '#8f4a3a', hull(0.97, 0.9), { y: 0.19, h: 0.015, soft: false })
@@ -202,3 +206,6 @@ export function coastalShip(kit: Kit, g: P) {
   kit.halo(o, '#ffcf80', 1.9, -0.1, 0.4, 0, { strength: 0.5 })
   return g
 }
+/** A carriage of the trains that can be boarded, small enough for the map of the country: a silver or red engine, and what it pulls. */
+const small = (name: 'bergen' | 'nordland') => (kit: Kit, g: P, i: number) => { const size = { len: 0.28, h: 0.13, w: 0.12, y: 0.03 }; i ? railcar(kit, g, name, size) : engine(kit, g, name, size) }
+export const bergenTrain = small('bergen'), nordlandTrain = small('nordland')

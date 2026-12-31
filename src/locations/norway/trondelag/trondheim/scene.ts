@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
@@ -177,7 +178,7 @@ export default defineScene(place, {
     kit.box(root, '#b9b2a6', 3.4, 0.06, 0.16, 0.2, G, -10.36); kit.box(root, '#b9b2a6', 3, 0.06, 0.16, 0.2, G, -10.85)
     kit.box(root, '#8b98a8', 2.6, 0.03, 0.3, 0.2, G + 0.42, -10.88); for (const x of [-0.9, 0.2, 1.3]) kit.rod(root, '#5d626b', [x, G, -10.88], [x, G + 0.42, -10.88], 0.02)
     // The coastal ship is in, at the pier behind the station.
-    const coaster = kit.group(root, -1.6, 0.02, -13.1); coaster.rotation.y = 0.36
+    const coaster = carries(kit.group(root, -1.6, 0.02, -13.1), 'coast'); coaster.rotation.y = 0.36
     kit.area(coaster, '#22262f', [[-1.5, -0.27], [0.9, -0.27], [1.6, 0], [0.9, 0.27], [-1.5, 0.27]], { y: -0.05, h: 0.3, soft: false }); kit.area(coaster, '#c8372d', [[-1.48, -0.28], [0.92, -0.28], [1.62, 0], [0.92, 0.28], [-1.48, 0.28]], { y: 0.2, h: 0.04, soft: false }); kit.box(coaster, '#fbf8f0', 2.1, 0.34, 0.44, -0.3, 0.25, 0); kit.box(coaster, '#fbf8f0', 1.3, 0.2, 0.4, 0, 0.59, 0); for (const [w, y, d] of [[1.95, 0.36, 0.46], [1.95, 0.49, 0.46], [1.2, 0.66, 0.42]]) kit.box(coaster, kit.window, w, 0.05, d, y > 0.6 ? 0 : -0.3, y, 0); kit.box(coaster, '#c8372d', 0.26, 0.3, 0.2, -0.45, 0.79, 0); kit.box(coaster, '#22262f', 0.27, 0.07, 0.21, -0.45, 1.05, 0)
     // Solsiden: glass and brick on the old shipyard, tables in the sun, and the crane they kept. A bridge full of flowers leads there.
     for (const [x, z, c, h] of [[6.62, -6.98, '#a8553f', 0.62], [6.72, -7.75, '#d8c7a8', 0.85]] as [number, number, string, number][]) { kit.block(root, c, 0.62, h, 0.6, x, z, { y: G, turn: 0.1, lit: 0.9 }); for (const k of [-0.18, 0.18]) { kit.rod(root, '#fff6e4', [x - 0.48, G, z + k], [x - 0.48, G + 0.3, z + k], 0.012); kit.cone(root, k > 0 ? '#e8b84c' : '#d8573c', 0.15, 0.09, x - 0.48, G + 0.27, z + k, 8) } }
@@ -213,12 +214,13 @@ export default defineScene(place, {
       o.position.set(p.x - d.z * lane, p.y, p.z + d.x * lane); o.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(Math.max(-1, Math.min(1, d.y)))); o.rotation.order = 'YXZ'
       o.scale.setScalar(Math.max(0.01, size * Math.min(1, k / fade, (1 - k) / fade))); o.visible = k > 0 && k < 1
     }
-    const train = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'trondelag', { len: 0.64, h: 0.18, w: 0.19, nose })), LENGTH = rail.getLength(), RUN_TIME = 26
+    const train = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'trondelag', { len: 0.64, h: 0.18, w: 0.19, nose })), north = [0, 1, 2].map((i) => (i % 2 ? vehicles.railcar : vehicles.engine)(kit, kit.live(root), 'nordland', { len: 0.64, h: 0.18, w: 0.19 })), LENGTH = rail.getLength(), RUN_TIME = 26
     const traffic = [[0, '#d8573c', 0.055, 0.1], [0, '#3b7ea1', 0.05, 0.6], [1, '#f4efe2', 0.06, 0.3], [1, '#6f9e5b', 0.05, 0.8], [3, '#e9b23b', 0.05, 0.2], [3, '#c9ccd2', 0.045, 0.7], [4, '#7a5aa8', 0.08, 0.5]].map(([road, c, speed, at], i) => ({ car: kit.car(root, c as string), curve: roads[road as number], speed: speed as number, at: at as number, back: i % 2 === 1 }))
     every((t) => {
-      // One train every 40 seconds, in turn from each side.
+      // One train every 40 seconds, in turn from each side: first the one to and from Bodø, then the local one.
       const lap = Math.floor(t / 40), k = (t % 40) / RUN_TIME
-      train.forEach((c, i) => drive(c, rail, k - (i * 0.66) / LENGTH, 0.95, 0, lap % 2 === 1, 0.025))
+      const far = Math.floor(lap / 2) % 2 === 0; for (const c of far ? train : north) c.visible = false
+      ;(far ? north : train).forEach((c, i) => drive(c, rail, k - (i * 0.66) / LENGTH, 0.95, 0, lap % 2 === 1, 0.025))
       for (const { car, curve, speed, at, back } of traffic) drive(car, curve, (t * speed * 0.5 + at) % 1, 0.52, 0.09, back)
     })
 

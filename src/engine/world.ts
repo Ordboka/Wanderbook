@@ -5,7 +5,8 @@ import type { LocationInfo, SceneDef, SightInfo } from '@/core/types'
 import { bake } from './bake'
 import { readBeyond, type Ground, type NextDoor } from './beyond'
 import { makeKit, type Kit } from './kit'
-import type { Journey } from './journey'
+import type { Stop } from '@/core/voyage'
+import type { Journey, Route } from './journey'
 import { Party, type Finale } from './party'
 import { Sparks } from './sparks'
 import { lerp, ramp } from './ease'
@@ -82,6 +83,8 @@ export interface World3D<K extends string = string> {
   label(id: string, at: T.Vector3): void
   /** This map also shows some of the places next door: ground that is not our `own`. Tapping it goes there. Needs `locate`, or `outskirts` for a neighbourhood. */
   beyond(ground: Ground): void
+  /** Which way every ship and train in voyages.ts goes on this map, by its id. */
+  routes(all: Record<string, Route>): void
   /** The places inside this one that have a page, by folder, and where they are. A map can colour in what is ready. */
   pages: Pages
 }
@@ -118,6 +121,8 @@ export class World {
   readonly running: Running[] = []
   /** The show for when everything here is found. */
   party?: Party
+  /** The ways of the journeys that begin on this map. */
+  readonly routes = new Map<string, Route>()
   /** While the visitor is on board a ship. */
   journey?: Journey
   /** How high the ground is, as far as the scene has told (see `beyond`). */
@@ -167,6 +172,7 @@ export class World {
       country: (f) => (this.country = f),
       label: (id, at) => this.labels.push({ id, at }),
       beyond: (g) => (ground = g),
+      routes: (all) => { for (const [id, route] of Object.entries(all)) this.routes.set(id, route) },
       pages: new Map(children.map((c) => [c.path.slice(c.path.lastIndexOf('/') + 1), c.info.coords])),
     })
     if (out) ground = surroundings(this.kit, this.root, out, def.north)
@@ -239,6 +245,18 @@ export class World {
     if (!this.find) throw new Error('This map does not know real coordinates: call locate() in its scene')
     return this.find(lat, lon)
   }
+  /** The ship or train in the story of a secret or a sight, if there is one that can be boarded. */
+  ride(id: string): T.Object3D | undefined {
+    let found: T.Object3D | undefined
+    ;(this.shows.get(id) ?? this.acts.get(id))?.target.traverse((o) => { if (o.userData.voyage) found ??= o })
+    return found
+  }
+  /** The stop that is nearest to something on this map. Nothing if the map does not know real coordinates. */
+  closest(stops: Stop[], to: T.Object3D): number | undefined {
+    if (!this.find) return
+    const { x, z } = to.getWorldPosition(new T.Vector3()), far = stops.map((s) => { const v = this.find!(...s.at); return Math.hypot(v.x - x, v.z - z) })
+    return far.indexOf(Math.min(...far))
+  }
   /** Who joins in when everything here plays at once. */
   get cast() { return [...this.shows, ...this.acts].filter(([, { show }]) => !show.solo).map(([id]) => id) }
   /** One more time, at any hour, without a sound. */
@@ -257,7 +275,7 @@ export class World {
   /** On board, or ashore again. The signs and models of the counties make room for the ports. */
   embark(journey?: Journey) {
     this.journey?.dispose()
-    if (this.journey) this.shows.get(this.journey.voyage.ship)!.target.visible = true
+    this.journey?.hide(false)
     this.journey = journey
     if (journey) this.root.add(journey.root)
     for (const o of [...this.doors.map((d) => d.group), ...this.root.children.filter((o) => o.userData.ashore)]) o.visible = !journey
@@ -285,7 +303,7 @@ export class World {
     }
     this.hush = false
     // Last, because the ship on the map that everybody else sees moves by itself.
-    if (this.journey) { this.journey.update(dt); this.shows.get(this.journey.voyage.ship)!.target.visible = false }
+    if (this.journey) { this.journey.update(dt); this.journey.hide(true) }
     this.sparks.update(dt)
   }
 

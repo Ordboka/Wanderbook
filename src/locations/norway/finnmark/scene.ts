@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, hold, ramp } from '@/engine/ease'
@@ -81,7 +82,7 @@ export default defineScene(place, {
 
     // ---------- the sea ----------
     // The coastal ship: out from Hammerfest, round every cape, to Kirkenes, and home again.
-    const ship = kit.live(root), hull = kit.group(ship); hull.scale.setScalar(0.72)
+    const ship = carries(kit.live(root), 'coast'), hull = kit.group(ship); hull.scale.setScalar(0.72)
     kit.area(hull, '#1d2430', [[-1, -0.2], [0.55, -0.2], [1.05, 0], [0.55, 0.2], [-1, 0.2]], { h: 0.2, y: -0.04, soft: false }); kit.area(hull, '#c8372d', [[-1.005, -0.205], [0.55, -0.205], [1.06, 0], [0.55, 0.205], [-1.005, 0.205]], { h: 0.03, y: 0.1, soft: false }); kit.area(hull, '#ffffff', [[-0.98, -0.19], [0.55, -0.19], [1, 0], [0.55, 0.19], [-0.98, 0.19]], { h: 0.07, y: 0.16, soft: false })
     for (let i = 0; i < 3; i++) { const w = 1.35 - i * 0.16; kit.box(hull, '#ffffff', w, 0.1, 0.34 - i * 0.02, -0.18 - i * 0.02, 0.23 + i * 0.1, 0); kit.box(hull, kit.window, w - 0.06, 0.04, 0.35 - i * 0.02, -0.18 - i * 0.02, 0.26 + i * 0.1, 0) } kit.box(hull, '#c8372d', 0.17, 0.18, 0.15, -0.45, 0.53, 0)
     const cruise = new T.CatmullRomCurve3(([[-11.45, -11.45], [-11, -11.9], [-10.95, -13], [-10.5, -14.6], [-8.6, -15.9], [-5, -16.4], [-1.9, -16.1], [2, -16], [6.1, -15.9], [9.4, -15.3], [13.2, -13.8], [16.5, -12], [19.3, -9.9], [21.3, -7.3], [22, -5], [21.5, -2.6], [20, -0.9], [18.5, -0.35], [17.95, 0.2], [18.35, 0.7], [19.2, 0.65], [20.7, -0.2], [22.1, -1.9], [22.75, -4.4], [22, -7.6], [20.2, -10.3], [17.2, -12.8], [13.8, -14.6], [9.8, -16.2], [6.2, -16.8], [2, -17], [-2, -17.1], [-5.2, -17.4], [-8.6, -16.7], [-10.9, -15.1], [-12.1, -13.8], [-12.5, -12.7], [-12.05, -11.75]] as P2[]).map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal')

@@ -1,6 +1,6 @@
 // The insides of the trunk: the lid with pictures behind ribbons, the title page, the last page, and the bottom with everything packed.
 import { ownName } from '@/core/language'
-import type { Place } from '@/core/registry'
+import type { Passage, Place } from '@/core/registry'
 import { narrow } from './book'
 import { h } from './dom'
 import { knit, noise, rose, small, svg, times } from './patterns'
@@ -98,14 +98,14 @@ const line = (name: string, says: string, colour: string, n: number) => {
   const short = name.replace(/^The /, '').toUpperCase()
   return `<svg viewBox="0 0 ${(LONG + SAYS) * 21 + 10} 28" aria-hidden="true">${flaps((short.length > LONG ? `${short.slice(0, LONG - 1).trimEnd()}.` : short).padEnd(LONG), 0, '#f6e9c6', 80 + n * 110)}${flaps(says.padStart(SAYS), LONG * 21 + 12, colour, 80 + n * 110 + LONG * 26)}</svg>`
 }
-/** The places that are nearest to complete, as departures. The ships are real ones: those can be boarded. */
-export function departures(near: { place: Place; left: number }[], go: (place: Place) => void, ships: Place[], board: (place: Place) => void) {
+/** The places that are nearest to complete, as departures. The ships and trains are real ones: those can be boarded. */
+export function departures(near: { place: Place; left: number }[], go: (place: Place) => void, journeys: Passage[], board: (p: Passage) => void) {
   const now = new Date(), hand = (part: number, long: number, w: number) => `<path d="M0 0V${-long}" transform="rotate(${part * 360})" stroke="#16191c" stroke-width="${w}" stroke-linecap="round"/>`
   const row = (html: string, name?: string, open?: () => void) => { const el = open ? h('button', { 'aria-label': name, title: name, onclick: open }) : h('div', { role: 'img', 'aria-label': name }); el.innerHTML = html; return h('li', {}, el) }
   const head = h('header', {}, h('b', {}, 'Departures'), h('small', {}, near.length ? 'Nearly complete' : ''))
   head.insertAdjacentHTML('beforeend', `<svg viewBox="-16 -16 32 32" aria-hidden="true"><circle r="15" fill="#f6e9c6"/>${times(12, (i) => `<path d="M0-13v2.500" transform="rotate(${i * 30})" stroke="#16191c" stroke-width="1.200"/>`)}${hand((now.getHours() % 12) / 12 + now.getMinutes() / 720, 7, 2.6)}${hand(now.getMinutes() / 60, 11, 1.8)}</svg>`)
   return h('div.departures', {}, head, h('ol', {},
-    ...ships.map((p) => row(line(p.voyage!.to, 'BY SHIP', '#8fd0f0', 0), `By ship from ${p.voyage!.from} to ${p.voyage!.to}`, () => board(p))),
+    ...journeys.map((p, i) => row(line(p.voyage.to, `BY ${p.voyage.kind.toUpperCase()}`, '#8fd0f0', i), `By ${p.voyage.kind} from ${p.voyage.from} to ${p.voyage.to}`, () => board(p))),
     ...near.map(({ place, left }, i) => row(line(ownName(place.info).text, left === 1 ? 'LAST ONE' : `${left} LEFT`, left < 4 ? '#8fe0a0' : '#f6e9c6', i), `${place.info.name}, ${left} left to find`, () => go(place))),
     !near.length && row(line('Anywhere', 'BOARDING', '#8fe0a0', 0), 'Anywhere, boarding'),
     row(line('Elsewhere', 'SOON', '#f0b93c', near.length || 1), 'Elsewhere, soon')))

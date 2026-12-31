@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { describe, expect, test } from 'vitest'
-import { lookup, places } from '@/core/registry'
-import { clock, day, hours } from '@/core/voyage'
+import { lookup, passage, passages, places } from '@/core/registry'
+import { arrives, clock, day, homeward, hours, leaves } from '@/core/voyage'
 import { Journey } from '@/engine/journey'
 import type { Sound } from '@/engine/sound'
 import { parts } from '@/engine/view'
@@ -14,20 +14,39 @@ test('a clock and a calendar for the timetable', () => {
   expect([hours([1, 20.5]), hours([4, 0]), hours([7, 9])].map(day)).toEqual([1, 4, 7])
 })
 
-describe.each([...places.values()].filter((p) => p.voyage))('the voyage in $path', (place) => {
-  const voyage = place.voyage!, { stops } = voyage
+test('the way home is the way out, turned round', () => {
+  const [coast] = places.get('norway')!.voyages, home = homeward(coast)
+  expect([home.from, home.to, home.stops[0].port, home.stops.at(-1)!.port]).toEqual(['Kirkenes', 'Bergen', 'Kirkenes', 'Bergen'])
+  expect(home.stops[1].via).toEqual(coast.stops.at(-1)!.via!.toReversed())
+  expect(homeward(home)).toEqual({ ...coast, homeward: false, stops: coast.stops.map((s) => ({ ...s, arrive: s.arrive, leave: s.leave, via: s.via, back: { arrive: s.back.arrive, leave: s.back.leave } })) })
+  expect(passage({ path: 'norway', id: 'coast', home: true, stop: 1 })?.voyage.stops[1].port).toBe('Honningsvåg')
+  expect(passage({ path: 'norway', id: 'nowhere', home: false, stop: 0 })).toBeUndefined()
+})
+test('starts where we are', () => {
+  const from = (path: string, id: string) => passages(places.get(path)!, id).map(({ voyage, stop }) => `${voyage.stops[stop].port} to ${voyage.to}`)
+  expect(from('norway/vestland/bergen', 'coast')).toEqual(['Bergen to Kirkenes'])
+  expect(from('norway/finnmark/kirkenes', 'coast')).toEqual(['Kirkenes to Bergen'])
+  expect(from('norway/vestland/voss', 'bergen')).toEqual(['Voss to Bergen', 'Voss to Oslo'])
+  expect(from('norway/nordland/bodo', 'nordland')).toEqual(['Bodø to Trondheim'])
+  expect(from('norway/oslo/bjorvika', 'bergen')).toEqual(['Oslo to Bergen'])
+  expect(from('sweden', 'coast')).toEqual([])
+})
+
+const journeys = [...places.values()].flatMap((place) => place.voyages.flatMap((v) => [v, homeward(v)]).map((voyage) => ({ place, voyage, name: `${voyage.name} to ${voyage.to}` })))
+describe.each(journeys)('$name', ({ place, voyage }) => {
+  const { stops } = voyage, train = voyage.kind === 'train'
   test('calls at places that exist, in the order of the clock', () => {
     for (const s of stops) expect(lookup(`${place.path}/${s.place}`)?.landmark, s.port).toBeTruthy()
-    const times = stops.flatMap((s) => [s.arrive, s.leave]).filter((t) => !!t).map(hours)
+    const times = stops.flatMap((s) => [arrives(s), leaves(s)])
     expect(times).toEqual([...times].sort((a, b) => a - b))
-    expect(Object.keys(place.info.secrets)).toContain(voyage.ship)
   })
-  test('stays on the water, on the map, and clear of the towns', async () => {
+  test('stays on the water or the rails, on the map, and clear of the towns', async () => {
     const world = new World(place.info, await place.scene(), await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), sound)
     const journey = new Journey(world, voyage, await voyage.vessel(), await Promise.all(stops.map((s) => places.get(`${place.path}/${s.place}`)!.landmark!())))
     world.embark(journey)
     // Everything else that stands in the sea: headlands, rigs, islands. Not her own dots, and not the ship she stands in for. The Arctic Circle is painted on the water, and she may cross that.
-    journey.root.visible = world.shows.get(voyage.ship)!.target.visible = false
+    journey.root.visible = false
+    journey.hide(true)
     world.root.updateMatrixWorld(true)
     const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), top = (x: number, z: number) => 20 - scenery.reach(new T.Ray(new T.Vector3(x, 20, z), down), 0, 40)
     const aground: string[] = [], calls: string[] = []
@@ -37,11 +56,20 @@ describe.each([...places.values()].filter((p) => p.voyage))('the voyage in $path
       journey.sail()
       for (let k = 0; journey.sailing && k < 2000; k++) {
         world.update(0.05)
-        const { x, z } = journey.ship.position, a = journey.ship.rotation.y
+        if (train) {
+          // The land is cut for the rails, so nothing may reach above the floor of a carriage: neither ground nor scenery.
+          for (const car of journey.cars) {
+            const { x, y, z } = car.position
+            if (world.ground(x, z) > y + 0.02 || top(x, z) > y + 0.06 || !world.kit.land.inside(x, z, 0.2)) aground.push(`${stops[i].port} ${(journey.way * 100).toFixed(0)}% at ${x.toFixed(2)}, ${z.toFixed(2)}: ground ${world.ground(x, z).toFixed(2)}, top ${top(x, z).toFixed(2)}, rail ${y.toFixed(2)}`)
+            for (const s of journey.signs) if (Math.hypot(s.at.x - x, s.at.z - z) < 0.24) aground.push(`${s.port} is in the way near ${stops[i].port}`)
+          }
+        } else {
+          const { x, z } = journey.ship.position, a = journey.ship.rotation.y
         for (const [u, v] of [[0, 0], [0.24, 0], [-0.22, 0.05], [-0.22, -0.05], [0.12, 0.05], [0.12, -0.05]]) {
           const px = x + Math.cos(a) * u + Math.sin(a) * v, pz = z - Math.sin(a) * u + Math.cos(a) * v
           if (world.ground(px, pz) > 0.02 || top(px, pz) > 0.09 || !world.kit.land.inside(px, pz, 0.2)) aground.push(`${stops[i].port} ${(journey.way * 100).toFixed(0)}% at ${px.toFixed(2)}, ${pz.toFixed(2)}`)
           for (const s of journey.signs) if (Math.hypot(s.at.x - px, s.at.z - pz) < 0.24) aground.push(`${s.port} is in the way near ${stops[i].port}`)
+        }
         }
         expect(journey.time).toBeGreaterThanOrEqual(before)
         before = journey.time

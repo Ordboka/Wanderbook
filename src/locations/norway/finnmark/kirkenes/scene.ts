@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -331,7 +332,7 @@ export default defineScene(place, {
     const quay = kit.live(root, 3.1, 0, 1.2); quay.rotation.y = -Math.PI / 2 // on the east side of town: the ship lies with its bow to the north
     kit.box(quay, '#a08a72', 3.9, 0.34, 0.5, 0.1, 0, 0.92); for (let i = 0; i < 6; i++) kit.disk(quay, '#6d5847', 0.05, 0.4, -1.7 + i * 0.72, -0.1, 0.68, 0.05, 6)
     kit.block(quay, '#b9583f', 1, 0.5, 0.5, -1.5, 1.6, { y: G, roof: '#e9eff2', floors: 1 })
-    const ship = kit.live(quay), hull = kit.live(ship)
+    const ship = carries(kit.live(quay), 'coast'), hull = kit.live(ship)
     kit.area(hull, '#22242e', [[-1.45, -0.34], [0.8, -0.34], [1.6, 0], [0.8, 0.34], [-1.45, 0.34]], { h: 0.34, soft: false, y: -0.04 }); kit.area(hull, '#c8372d', [[-1.47, -0.35], [0.8, -0.35], [1.63, 0], [0.8, 0.35], [-1.47, 0.35]], { h: 0.06, soft: false, y: 0.27 })
     kit.box(hull, '#ffffff', 2.05, 0.3, 0.58, -0.3, 0.32, 0); kit.box(hull, '#ffffff', 1.45, 0.24, 0.5, -0.22, 0.6, 0); kit.box(hull, '#ffffff', 0.4, 0.17, 0.52, 0.42, 0.82, 0)
     for (const [w, y, d, x] of [[1.95, 0.42, 0.6, -0.3], [1.35, 0.68, 0.52, -0.22], [0.42, 0.88, 0.54, 0.42]]) kit.box(hull, kit.window, w, 0.09, d, x, y, 0)

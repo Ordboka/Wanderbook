@@ -542,7 +542,7 @@ export default defineScene(place, {
       drive(curves[r], G + 0.06, [g], 0, 0.097, r === 1 ? patient(at * long, long, back) : (t) => { const k = (at + (t * 0.9) / long) % 1; return { k: back ? 1 - k : k, back } }, bridges[order[r]])
     })
     const wagon = (name: vehicles.Rail, nose: -1 | 0 | 1, len: number, w: number, h: number) => vehicles.railcar(kit, kit.live(root), name, { len, h, w, y: 0.03, nose })
-    drive(main, G + 0.075, ([1, 0, -1] as const).map((n) => wagon('vy', n, 0.8, 0.22, 0.24)), 0.88, 0.13, shuttle(70, 0.16, 0.9))
+    drive(main, G + 0.075, [0, 1, 2].map((i) => (i % 2 ? vehicles.railcar : vehicles.engine)(kit, kit.live(root), 'bergen', { len: 0.8, h: 0.24, w: 0.22, y: 0.03 })), 0.88, 0.13, shuttle(70, 0.16, 0.9))
     drive(tramline, G + 0.06, ([1, -1] as const).map((n) => wagon('oslotram', n, 0.62, 0.19, 0.24)), 0.66, 0, tramTrip)
     every((t) => moving.forEach((f) => f(t)))
     // Barcode: a row of slim towers that refuse to match.
