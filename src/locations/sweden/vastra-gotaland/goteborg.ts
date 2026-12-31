@@ -32,6 +32,7 @@ export function goteborg(kit: Kit, root: T.Object3D) {
   for (const [x, z] of [[0.62, 0.72], [0.0, 1.06], [0.5, 1.02]]) kit.tree(g, x, z, 0.3, 0)
 
   return {
+    cars,
     trams(t: number) { cars.forEach((set, k) => set.forEach((c, i) => { const d = (((t * 0.16 + k * L * 0.5 - i * GAP) % L) + L) % L, a = loop.getPointAt((d + 0.09) % L / L), b = loop.getPointAt(((d - 0.09 + L) % L) / L); c.position.set((a.x + b.x) / 2, 0.018, (a.z + b.z) / 2); c.rotation.y = Math.atan2(-(a.z - b.z), a.x - b.x) })) },
     /** Out past the skerries, and back stern first, as she really leaves her berth. */
     ferry(t: number) { const q = (t * 0.028) % 2.3, k = q < 0.15 ? 0 : q < 1.15 ? ramp(q, 0.15, 1.15) : q < 1.3 ? 1 : 1 - ramp(q, 1.3, 2.3), v = route.getPointAt(k), d = route.getTangentAt(k); boat.position.set(v.x, 0.01 * Math.sin(t), v.z); boat.rotation.y = Math.atan2(-d.z, d.x) },

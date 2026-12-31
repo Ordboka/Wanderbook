@@ -19,7 +19,8 @@ const at = map({ center: [60.3, 6.62], perKm: 0.5, near: 20, far: 0.5 })
 export default defineScene(place, {
   view: { yaw: -16, pitch: 41, distance: 48, target: [0.2, 0.6, 1.3], portrait: { yaw: -16, pitch: 46, distance: 49, target: [0, 1, -1.4] } },
   outside: { roads: [{ line: [[0.32, 14.6], [0.48, 15.2], [0.64, 15.86]], width: 0.29 }] }, // south from the bridge at Låtefoss
-  air: ['waterfall', 'birds', 'lapping', 'bells'],
+  air: ['lapping', 'birds', 'wind'],
+  nearby: { fiddle: 'fiddle', voringsfossen: 'waterfall', steinsdalsfossen: 'waterfall', latefoss: 'waterfall', orchards: 'bees', folgefonna: 'glacier', power: 'hum', bride: 'fiddle', trolltunga: 'troll', rosendal: 'horses' },
   build({ kit, root, sound, sparks, secret, act, every }) {
     const R = 16, G = 0.3, TOP = 3.2
     const sea = kit.water('#22708a', '#6fc4c9'), white = kit.water('#d3ecf4', '#ffffff'), falling = fallPaint(), river = kit.water('#4b9db0', '#d5f1f2')

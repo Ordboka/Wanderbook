@@ -82,7 +82,19 @@ If something is crowded, make the island bigger (`r` up to about 26) before you 
 
 ### What you hear
 
-`air: ['lapping', 'gulls', 'masts']` next to `view` is the quiet background of the place: two to four of the sounds in `engine/air.ts`, which similar places share. It gets louder as people zoom in, steps back for a show and follows the sound button. Pick what somebody standing there would hear in the season of your scene: no birdsong in the snow, and a tram only where one runs. Birds that sing by day are silent at night, and `owl` and `crickets` only start after dark. If nothing fits, add a sound there; it can be used everywhere.
+Two lines next to `view`, with names from `engine/air.ts`:
+
+```ts
+air: ['waves', 'gulls', 'wind'],                       // belongs to a kind of ground
+nearby: { pitch: 'football', maelstrom: 'maelstrom' }, // comes from one sight or secret, by its id
+```
+
+- `air` is two to four quiet sounds. Each knows its ground (`where`): waves are only heard where the camera looks at the sea, birds where there are trees, a town where there are houses. That is read off the finished scene, so you do not have to say where anything is.
+- `nearby` is what makes a place fun to zoom in on. Give one to every sight that would make a sound, and pick the one that people will recognise: a steam whistle, a football crowd, a fiddle. A `hidden` secret gets none, because it would give it away, and neither does anything about war or people who died.
+- `world.hear(tram, 'tram')` is for something else that makes a sound, also while it moves.
+- Pick what somebody standing there would hear in the season of your scene: no birdsong in the snow. Birds that sing by day are silent at night, and `owl` and `crickets` only start after dark.
+- It gets louder as people zoom in, steps back for a show and follows the sound button.
+- If nothing fits, add a sound; it can be used everywhere. Make it about as loud as the others with `loud`.
 
 ### Secrets
 

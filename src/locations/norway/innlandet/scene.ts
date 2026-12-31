@@ -16,6 +16,7 @@ export default defineScene(place, {
   view: { yaw: -8, pitch: 47, distance: 59, target: [0.8, 0, 1.5], portrait: { yaw: -8, pitch: 54, distance: 74, target: [0, 0, -1] } },
   sky: { day: ['#6fa9d2', '#f3e6cc'] },
   air: ['wind', 'leaves', 'river'],
+  nearby: { racer: 'car', bigelk: 'elk', rorosline: 'train', sisterchurch: 'bell', kongsvinger: 'cannon', trysil: 'skis', morokulien: 'accordion' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), { at, height, own, floor } = land
     kit.island(root, { r: RIM, top: '#aeb5a2', soil: '#8a6b4c', rock: '#77706c' }) // no sea anywhere: forest and earth right down to the rock

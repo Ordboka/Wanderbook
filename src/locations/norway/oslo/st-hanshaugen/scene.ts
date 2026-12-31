@@ -13,8 +13,9 @@ type P2 = [x: number, z: number]
 
 export default defineScene(place, {
   view: { yaw: 10, pitch: 37, distance: 57, target: [-0.6, 1, -0.6], portrait: { yaw: 10, pitch: 44, distance: 54, target: [-0.6, 2.2, -0.8] } },
-  air: ['birds', 'town', 'church', 'tram'],
-  build({ kit, root, sound, sparks, secret, act, every, night, beyond }) {
+  air: ['birds', 'town', 'church'],
+  nearby: { church: 'bell', haugen: 'fire', bislett: 'skates', pond: 'frogs', weather: 'satellite', norheim: 'fiddle', horse: 'horses', bear: 'bear', street: 'hens' },
+  build({ kit, root, sound, sparks, secret, act, hear, every, night, beyond }) {
     const R = 17.6
     // Streets and places from the real map. The hill, the church and the pond are bigger than life, so the streets step aside for them.
     const at = map({ center: [59.9242, 10.7443], perKm: 23 })
@@ -640,6 +641,7 @@ export default defineScene(place, {
     // ---------- traffic ----------
     const rails = pilestredet.c.getSpacedPoints(90); for (const s of [-0.1, 0.1]) kit.tube(root, '#6b6a6a', rails.filter((_, i) => i % 3 === 0).map((v, i, all): [number, number, number] => { const n = all[Math.min(all.length - 1, i + 1)], m = all[Math.max(0, i - 1)], l = Math.hypot(n.x - m.x, n.z - m.z); return [v.x - ((n.z - m.z) / l) * s, up(v.x, v.z) + 0.052, v.z + ((n.x - m.x) / l) * s] }), 0.012)
     const tram = [0, 1, 2].map((k) => { const g = vehicles.railcar(kit, kit.live(root), 'oslotram', { len: 0.64, h: 0.36, w: 0.28, nose: k === 0 ? 1 : k === 2 ? -1 : 0 }); if (k === 1) kit.rod(g, '#33394a', [0.15, 0.44, 0], [-0.05, 0.64, 0], 0.012); return g }), bus = st.bus()
+    hear(tram[1], 'tram')
     const motors = ([['#e9b23b', ullevaal, 0.55, 0.1], ['#3b7ea1', ullevaal, 0.5, 0.6], ['#f4f1ea', thranes, 0.45, 0.3], ['#c8553d', uelands, 0.55, 0.2], ['#5b9a63', uelands, 0.5, 0.7], ['#8a5a9e', sofies, 0.35, 0.4]] as const).map(([c, r, v, from], i) => ({ g: kit.car(root, c), r, v, from, back: i % 2 === 1 })), wheels = [st.cyclist(1), st.cyclist(4), st.cyclist(6)]
     const passers = ([[ullevaal, 0.36], [ullevaal, 0.56], [ullevaal, 0.72], [thranes, 0.45], [thranes, 0.7], [stensberg, 0.5], [pilestredet, 0.45], [pilestredet, 0.7], [uelands, 0.42], [dalsberg, 0.5], [markveien, 0.5]] as const).map(([r, k], i) => { const g = kit.live(root); st.folk(g, 0, 0, 0, i * 3 + 1, Math.PI / 2); return { g, r, from: Math.max(0.6, k * r.length - 1.6), i } })
     every((t) => {

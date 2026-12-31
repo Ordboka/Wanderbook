@@ -18,6 +18,7 @@ export default defineScene(place, {
   outside: {},
   sky: { day: ['#66add6', '#edf3ee'] },
   air: ['lapping', 'gulls', 'masts', 'wind'],
+  nearby: { jazz: 'trumpet', quay: 'gulls', avaldsnes: 'forge', skudeneshavn: 'masts', townhall: 'carillon', amanda: 'crowd' },
   build(world) {
     const { kit, root, every } = world
     kit.island(root, { r: R, squeeze: SQUEEZE, top: kit.water('#27708f', '#7ccad4'), soil: '#2c6d92', rock: '#75706f' })

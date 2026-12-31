@@ -14,8 +14,9 @@ export default defineScene(place, {
   // From the south-west: rock and sea on the left, the lake at the back, and the plain in the middle.
   view: { yaw: 9, pitch: 49, distance: 46, target: [-3.8, 0, -1.3], portrait: { yaw: 0, pitch: 52, distance: 55, target: [-0.6, 0, 0] } },
   sky: { day: ['#62b1e2', '#ffeedd'] },
-  air: ['waves', 'gulls', 'cranes', 'lark'],
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  air: ['waves', 'gulls', 'lark'],
+  nearby: { cranes: 'cranes', falls: 'waterfall', lobster: 'snekke', kinnekulle: 'cuckoo', belt: 'car', lacko: 'jackdaws' },
+  build({ kit, root, sound, sparks, secret, act, hear, every, locate, beyond }) {
     const land = ground(), { spot, floor } = land
     kit.island(root, { r: land.rim, top: kit.water('#2f86b0', '#7fccd8'), soil: '#2c6d92', rock: '#8a7470' })
     const lines = dress(kit, root, land, { tint: june, lake: ['#2a74a6', '#8acbdc'], abroad: [['NORGE', 59.2, 11.55, 0.7, 20]] })
@@ -44,7 +45,8 @@ export default defineScene(place, {
     const wet = (x: number, z: number, r: number) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => land.height(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)) <= 0), harbour = spot('lobster')
     for (let i = 0, n = 0; i < 1600 && n < 74; i++) { const x = lerp(-17, -6.5, dice(i, 31)), z = lerp(-12, 8, dice(i, 32)), r = 0.07 + 0.13 * dice(i, 33); if (!land.inside(x, z) || !wet(x, z, r + 0.05) || wet(x, z, 1.1) || Math.hypot(x - harbour.x, z - harbour.z) < 1.75 || Math.hypot(x + 8.3, z - 8.3) < 1.7 || (z > 6.2 && z < 8.2)) continue; n++; skerry(kit, root, x, z, r, i) }
     { const [x, z] = land.at(57.9, 11.33); paternoster(kit, root, x, z) }
-    const { ferry, trams, stroll } = goteborg(kit, root), sails = [0, 1, 2, 3, 4].map((i) => sailboat(kit, root, ['#ffffff', '#2f5a8a', '#ffffff', '#b8322c', '#f4efe3'][i])), gulls = Array.from({ length: 7 }, (_, i) => kit.gull(root, 0, 0, 0, 0.55, i % 3 ? '#ffffff' : '#e3e7e8')), clouds = [[-12, 6.6, -9, 1.2], [8, 6.6, -14, 1.2], [14, 6.2, 4, 1]].map(([x, y, z, q]) => kit.cloud(root, x, y, z, q))
+    const { cars: tramcars, ferry, trams, stroll } = goteborg(kit, root), sails = [0, 1, 2, 3, 4].map((i) => sailboat(kit, root, ['#ffffff', '#2f5a8a', '#ffffff', '#b8322c', '#f4efe3'][i])), gulls = Array.from({ length: 7 }, (_, i) => kit.gull(root, 0, 0, 0, 0.55, i % 3 ? '#ffffff' : '#e3e7e8')), clouds = [[-12, 6.6, -9, 1.2], [8, 6.6, -14, 1.2], [14, 6.2, 4, 1]].map(([x, y, z, q]) => kit.cloud(root, x, y, z, q))
+    for (const [first] of tramcars) hear(first, 'tram')
     flag(kit, root, harbour.x - 0.74, 0.12, harbour.z - 0.02, 0.5)
 
     // ---------- trains on their real lines, and cars ----------

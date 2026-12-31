@@ -21,6 +21,7 @@ export default defineScene(place, {
   outside: {},
   sky: { day: ['#5b9fd6', '#f7ecd6'] },
   air: ['wind', 'bells', 'river'],
+  nearby: { march: 'brass', stols: 'cows', bygdin: 'steamer', churches: 'bell', beitostolen: 'skis', knights: 'horses' },
   build(world) {
     const { kit, root, sound, sparks, secret, act, every } = world
     kit.island(root, { r: R, top: '#a3ab58', soil: '#7d6148', rock: '#6f6e74' })

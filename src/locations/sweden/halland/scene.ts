@@ -16,6 +16,7 @@ export default defineScene(place, {
   // The middle of July. No clouds to speak of, and a sky that is nearly white from the heat.
   sky: { day: ['#74bff0', '#f7fbfb'] },
   air: ['waves', 'gulls', 'wind', 'lark'],
+  nearby: { grimeton: 'morse', bathhouse: 'splash', ullared: 'crowd', lost: 'children', stockings: 'loom' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { ...ISLE, top: kit.water('#2384ba', '#93d8e2'), soil: '#b39066', rock: '#7d756f' })

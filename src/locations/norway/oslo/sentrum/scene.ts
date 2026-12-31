@@ -23,8 +23,9 @@ export default defineScene(place, {
   view: { yaw: -26, pitch: 38, distance: D, target: [-0.4, 0, 1.6], portrait: { yaw: -62, pitch: 46, distance: 57, target: [-0.6, 5.6, 1.4] } },
   north: TILT,
   sky: { day: ['#8fb4d6', '#f3e6dc'] },
-  air: ['town', 'tram', 'church'],
-  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
+  air: ['town', 'church'],
+  nearby: { market: 'sleighbells', cityhall: 'carillon', cathedral: 'organ', grand: 'piano', theatre: 'crowd', polse: 'crowd', storting: 'clock', lions: 'horses', russ: 'rock' },
+  build({ kit, root, sound, sparks, secret, act, hear, every, beyond }) {
     const snow = '#f1f5f8', slate = '#59646e', brick = '#e0b260', stone = '#f0dfba', road = '#c3bcb4'
     kit.island(root, { r: 20, top: snow, squeeze: 1.19, z: 2 }); kit.land.reach = 23.8
     // Karl Johans gate, Stortingsgata with the trams, and the park with the ice between them.
@@ -701,6 +702,7 @@ export default defineScene(place, {
     for (const [x, z, c, a, hat] of [[-3.2, 1.6, '#7a4d8c', 1.4, '#ffd24a'], [-7, 1.9, '#2f6fae', -1.2, ''], [1.7, 4.2, '#3f8f5b', 0.6, '#c8202f'], [0.5, 4.3, '#c8553d', 2.2, ''], [7, 1.6, '#e2a63c', -1.5, '#ffffff'], [-10.6, 3.4, '#8a5a9e', 2.4, '#3f8f5b'], [2.2, 8.7, '#4f8f8b', 1.2, '#e2a63c'], [11.4, 1.5, '#c8553d', -1.5, '#ffd24a'], [-14.2, 1.7, '#3f8f8b', 1.5, ''], [-8.4, -1, '#d9708a', 0.2, '#ffffff']] as [number, number, string, number, string][]) { const g = doll(root, c, { hat, scarf: '#ffffff' }); g.position.set(x, 0.05, z); g.rotation.y = a; g.scale.setScalar(1.15) }
     // The blue tram goes up and down Stortingsgata, and somebody has been busy with the snow.
     const tram = kit.live(root)
+    hear(tram, 'tram')
     for (const d of [-0.13, 0.13]) kit.path(root, '#7d7a7a', [[-16.7, TRAM + d], [-6, TRAM + d], [2, TRAM + d], [16.7, TRAM + d]], 0.035, { y: 0.04 })
     for (const n of [-1, 0, 1] as const) { vehicles.railcar(kit, tram, 'oslotram', { len: 1.18, h: 0.42, w: 0.44, y: 0.11, x: n * 1.2, nose: n }); kit.box(tram, snow, n ? 0.85 : 1.05, 0.04, 0.38, n * 1.12, 0.56, 0) }
     kit.rod(tram, '#33394a', [0.15, 0.6, 0], [-0.1, 0.9, 0], 0.014)

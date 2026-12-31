@@ -1,5 +1,5 @@
 import type { Country } from './language'
-import type { Sounds } from '@/engine/air'
+import type { Sounds, Voices } from '@/engine/air'
 import type { World3D } from '@/engine/world'
 import type { Outside } from '@/engine/surroundings'
 
@@ -87,8 +87,10 @@ export interface SceneDef<K extends string = string> {
   north?: number
   /** Sky colours, zenith then horizon. */
   sky?: { day?: [string, string]; night?: [string, string] }
-  /** What there is to hear in the background, two to four of the sounds in engine/air.ts. */
+  /** What there is to hear, two to four of the sounds in engine/air.ts. Each belongs to a kind of ground, and is heard where the map has that. */
   air?: Sounds[]
+  /** What comes from one sight or secret, by its id. It is heard when people zoom in on it. */
+  nearby?: Record<string, Voices>
   /** This is no island but a ball with this radius, around [0, 0, 0] (see engine/globe.ts). The camera can go all the way around. */
   globe?: number
   /** Grey land around the island, that goes on where the scene ends. The least it takes is `{}`; the rest is in engine/surroundings.ts. */

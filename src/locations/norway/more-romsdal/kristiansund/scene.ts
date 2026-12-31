@@ -16,6 +16,7 @@ export default defineScene(place, {
   outside: { sea: [[302, 328]] }, // Grip lies alone in the sea
   sky: { day: ['#5fa9d6', '#e3f0f2'] },
   air: ['lapping', 'gulls', 'masts', 'horn'],
+  nearby: { opera: 'choir', yard: 'carpenter', sund: 'snekke', church: 'organ', grip: 'kittiwakes', telegraph: 'morse', tahiti: 'accordion', milnbrygga: 'gulls' },
   build({ kit, root, sound, sparks, secret, act, sight, every }) {
     kit.island(root, { r: R, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)

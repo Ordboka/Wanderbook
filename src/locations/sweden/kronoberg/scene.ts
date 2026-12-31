@@ -16,6 +16,7 @@ export default defineScene(place, {
   // The last week of May. It has rained all morning, the sun has just come out under the cloud, and everything drips.
   sky: { day: ['#7c9fbf', '#fff0c4'] },
   air: ['leaves', 'birds', 'diver', 'lapping'],
+  nearby: { glass: 'glass', thor: 'steamtrain', vaxjo: 'organ', cake: 'coffee', flatpack: 'carpenter' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { ...ISLE, top: '#aeb5a2', soil: '#7d5a45', rock: '#77706c' })

@@ -25,6 +25,7 @@ export default defineScene(place, {
   outside: { gap: 4 },
   sky: { day: ['#7ba6c0', '#e6ebe4'] },
   air: ['lapping', 'gulls', 'rain', 'church'],
+  nearby: { smoke: 'fire', hakon: 'brass', mary: 'organ', openhouse: 'carpenter', schotstue: 'crowd', alley: 'hens' },
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     // Metres from the middle of the old row (60.3974, 5.3233), along the quay towards the Fish Market / out towards the water:
     //   Finnegården, the Hanseatic Museum 215 / 0      Meat Bazaar 300 / 15      Fish Market 290 / 125

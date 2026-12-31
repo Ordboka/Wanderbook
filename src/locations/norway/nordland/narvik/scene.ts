@@ -15,6 +15,7 @@ export default defineScene(place, {
   outside: {},
   sky: { day: ['#5b9fce', '#e6eef0'], night: ['#0a1230', '#33486e'] },
   air: ['wind', 'lapping', 'gulls', 'horn'],
+  nearby: { railway: 'train', harbour: 'factory', polarpark: 'wolves', mountain: 'gondola', blackbear: 'steamtrain', bridge: 'car' },
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     kit.island(root, { r: R, top: kit.water('#1f6488', '#74bfd0'), soil: '#54707f', rock: '#666c76' })
     kit.land.reach = 19.5 // lets the camera get to Polar Park and Hellmobotn, right out at the edge

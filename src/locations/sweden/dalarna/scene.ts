@@ -14,6 +14,7 @@ export default defineScene(place, {
   // It is Midsummer, and the sun has no plans to go down.
   sky: { day: ['#7fb2dc', '#fbe9c4'] },
   air: ['leaves', 'birds', 'cuckoo', 'diver'],
+  nearby: { midsummer: 'fiddle', mine: 'pickaxe', vasaloppet: 'skis', horse: 'carpenter', dalhalla: 'choir', toilet: 'hens', siljan: 'diver' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: '#aeb5a2', soil: '#8a5a42', rock: '#77706c' })

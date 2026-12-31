@@ -49,7 +49,8 @@ export default defineScene(place, {
   view: { yaw: -3, pitch: 31, distance: 45, target: [-0.8, 2.4, 1], portrait: { yaw: -6, pitch: 36, distance: 50, target: [0, 5.4, 0] } },
   outside: { snow: true },
   sky: { day: ['#6fa6d3', '#fbe6c6'], night: ['#080d28', '#28406b'] },
-  air: ['gale', 'waterfall'],
+  air: ['gale', 'river'],
+  nearby: { fossen: 'waterfall', banen: 'train', krossobanen: 'gondola', vemork: 'hum', sunfest: 'brass', ice: 'skates', cannon: 'cannon', bungee: 'parachute' },
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     const snow = '#e9f0f7', steel = '#4a5364'
     /** Moves the point the camera looks at from stop to stop. The last stop is the first one again: after a show the camera stays, and nothing may jump. */

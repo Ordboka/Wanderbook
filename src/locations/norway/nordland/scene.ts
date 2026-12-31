@@ -27,6 +27,7 @@ export default defineScene(place, {
   north: 360 - AWAY,
   sky: { day: ['#6fa8d8', '#ffe9cf'] },
   air: ['waves', 'gulls', 'wind'],
+  nearby: { boat: 'snekke', lundehund: 'dog', whisky: 'glass', coastroad: 'car', tower: 'piano', lefse: 'fire' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     kit.island(root, { ...RIM, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     const SITES = [TOWER, HEAD, FELL, FARM], land = ground(SITES, VILLAGES, DOORS), { at, height, rail, homes, taken, free } = land, { own: mine } = readBorder(border, land, 0.42), { lines } = readBorder(border, land)

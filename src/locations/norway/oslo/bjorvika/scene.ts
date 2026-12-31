@@ -13,8 +13,9 @@ export default defineScene(place, {
   // From the south-south-west, over the fjord: that is where the opera, The Mother and the bathers all look.
   view: { yaw: -27, pitch: 34, distance: 57, target: [-1.2, 0, -2.4], portrait: { yaw: -27, pitch: 45, distance: 61, target: [0.6, 1.2, -0.8] } },
   sky: { day: ['#8cc8ec', '#f1f6f5'] },
-  air: ['lapping', 'gulls', 'tram', 'town'],
-  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
+  air: ['lapping', 'gulls', 'town'],
+  nearby: { stage: 'choir', salt: 'fire', icebath: 'splash', deichman: 'clock', barcode: 'crowd', tunnel: 'car', kayak: 'splash' },
+  build({ kit, root, sound, sparks, secret, act, hear, every, beyond }) {
     const R = 18, G = 0.3, OFF = 2.5, WIDE = R + Math.hypot(OFF, OFF), sea = kit.water('#2f86ab', '#97d6e0')
     const rim = (from: number, to: number, r = R, n = 24): P2[] => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(from, to, i / n) * Math.PI / 180; return [Math.cos(a) * r, Math.sin(a) * r] })
     const at = (o: T.Object3D, x: number, y: number, z: number) => o.localToWorld(new T.Vector3(x, y, z))
@@ -175,6 +176,7 @@ export default defineScene(place, {
     // ---------- traffic ----------
     const wagon = (name: vehicles.Rail, len: number, nose: -1 | 0 | 1) => vehicles.railcar(kit, kit.live(root), name, { len, h: 0.31, w: 0.32, nose })
     const tram = [wagon('oslotram', 0.86, -1), wagon('oslotram', 0.86, 1)]
+    hear(tram[0], 'tram')
     const trains = ([['flytoget', -0.26], ['vy', 0.26]] as const).map(([name, off]) => ({ off, cars: ([-1, 0, 1] as const).map((n) => wagon(name, 1, n)) }))
     const cars = ([[street, '#e4553d', 0.1], [street, '#f7f6f2', 0.6], [south, '#f0b23c', 0], [south, '#36506e', 0.45], [south, '#4bb0a0', 0.75], [west, '#8a5a9e', 0.3]] as const).map(([c, paint, from], i) => { const g = kit.car(root, paint); g.scale.setScalar(0.8); return { g, c, from, back: i % 2 === 1, off: c === street ? 0.35 : 0.17 } })
     const OUT = ballast.getLength()

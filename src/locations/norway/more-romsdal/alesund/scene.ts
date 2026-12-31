@@ -20,6 +20,7 @@ export default defineScene(place, {
   north: 210,
   sky: { day: ['#5fa9d6', '#e3f0f2'] },
   air: ['lapping', 'gulls', 'masts', 'horn'],
+  nearby: { seapark: 'penguins', aksla: 'children', alnes: 'foghorn', giske: 'organ', rollo: 'sheep', devold: 'loom', tunnel: 'car', klippfisk: 'gulls' },
   build(world) {
     const { kit, root, sound, sparks, secret, act, every, night } = world
     kit.island(root, { r: R, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })

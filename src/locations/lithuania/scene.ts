@@ -19,6 +19,7 @@ export default defineScene(place, {
   view: { yaw: -4, pitch: 49, distance: 52, target: [0, 0, 1.6], portrait: { yaw: -4, pitch: 54, distance: 60, target: [0.4, 0, -0.5] } },
   sky: { day: ['#62a8dc', '#eaf3ea'] },
   air: ['birds', 'stork', 'leaves', 'cuckoo'],
+  nearby: { hoops: 'crowd', masks: 'drums', vilnius: 'wolves', oak: 'cuckoo' },
   build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond }) {
     const land = ground(), { at, floor } = land
     kit.island(root, { ...ISLE, top: kit.water('#2f7ba0', '#86c9d2'), soil: '#8a7358', rock: '#77706c' })

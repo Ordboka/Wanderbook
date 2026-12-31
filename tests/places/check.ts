@@ -7,7 +7,7 @@ import * as T from 'three'
 import { around, overview, places, read, type Place } from '@/core/registry'
 import type { Finale } from '@/engine/party'
 import type { Sound } from '@/engine/sound'
-import { airs } from '@/engine/air'
+import { airs, voices } from '@/engine/air'
 import { World } from '@/engine/world'
 import { TERM, topic } from '@/ui/story'
 
@@ -116,11 +116,15 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
 
   // The globe hangs in space, where nobody hears anything.
   it('has something to hear', async () => {
-    const { air = [], globe } = await place.scene()
+    const { air = [], nearby = {}, globe } = await place.scene()
     for (const name of air) expect(airs).toContain(name)
     expect(new Set(air).size, 'no sound twice').toBe(air.length)
     if (!globe) expect(air.length, 'air in scene.ts').toBeGreaterThan(0)
     expect(air.length, 'more than four is a noise').toBeLessThanOrEqual(4)
+    for (const [id, what] of Object.entries(nearby)) {
+      expect(voices, id).toContain(what)
+      expect(place.info.secrets[id]?.difficulty, `${id}: a sound would give a hidden secret away`).not.toBe('hidden')
+    }
   }, 60_000)
 
   it('knows whose land it is', async () => {

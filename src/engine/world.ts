@@ -2,6 +2,7 @@
 // Knows nothing about the screen, so the tests can build every place without a browser.
 import * as T from 'three'
 import type { LocationInfo, SceneDef, SightInfo } from '@/core/types'
+import type { Voices } from './air'
 import { bake } from './bake'
 import { readBeyond, type Ground, type NextDoor } from './beyond'
 import { makeKit, type Kit } from './kit'
@@ -71,6 +72,8 @@ export interface World3D<K extends string = string> {
   sight(id: string, on: T.Object3D, top?: number): void
   /** Bring a sight from location.ts to life: the show plays when somebody reads about it. Tapping `target` works too. */
   act(id: string, target: T.Object3D, show: Act): void
+  /** Something here makes a sound of its own, also while it moves: a tram. For a sight or a secret, `nearby` in the scene is enough. */
+  hear(on: T.Object3D, what: Voices): void
   /** Runs every frame. */
   every(f: (t: number, dt: number) => void): void
   /** Teach this map where real coordinates are, so places inside it only need `coords`. */
@@ -105,6 +108,8 @@ export class World {
   readonly sparks = new Sparks()
   readonly doors: Door[] = []
   readonly sights: Sight[] = []
+  /** What makes a sound of its own, and where it is now. */
+  readonly heard: { what: Voices; at(v: T.Vector3): T.Vector3 }[] = []
   readonly labels: { id: string; at: T.Vector3 }[] = []
   /** The places next door, as far as they can be seen from here. */
   readonly neighbours: (Child & { spots: T.Vector3[] })[] = []
@@ -157,6 +162,7 @@ export class World {
         on.userData.sight = id
         this.sights.push({ id, info: sight, at: new T.Vector3(0, top, 0), size: [0, 0], on })
       },
+      hear: (on, what) => this.heard.push({ what, at: (v) => on.getWorldPosition(v) }),
       every: (f) => this.frames.push(f),
       locate: (f) => (this.find = f),
       country: (f) => (this.country = f),
@@ -173,6 +179,13 @@ export class World {
       const at = sight.at ? new T.Vector3(sight.at[0], sight.at[2], sight.at[1]) : sight.coords && this.find ? this.find(...sight.coords) : own?.top
       if (!at) throw new Error(`The sight "${id}" needs a place: at, coords, an act(), or sight() in the scene`)
       this.sights.push({ id, info: sight, at, size: sight.size ?? own?.size ?? [1.5, 1.5] })
+    }
+    for (const [id, what] of Object.entries(def.nearby ?? {})) {
+      const sight = this.sights.find((s) => s.id === id), target = this.shows.get(id)?.target
+      if (!sight && !target) throw new Error(`nearby: there is no sight or secret "${id}" here`)
+      // The middle of what can be seen: a group often hangs in the middle of the map, far from its own parts.
+      const middle = sight ? sight.at : target!.worldToLocal(outline(target!)?.top ?? target!.getWorldPosition(new T.Vector3())), on = sight ? sight.on : target
+      this.heard.push({ what, at: (v) => { v.copy(middle); return on ? on.localToWorld(v) : v } })
     }
     if (ground && around.length) {
       if (!this.find && !ground.whose) throw new Error('beyond() needs locate(), to know where the neighbours are')

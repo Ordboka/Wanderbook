@@ -28,6 +28,7 @@ export default defineScene(place, {
   north: -80,
   sky: { day: ['#6fb0dc', '#fbe9dc'], night: ['#080f2c', '#2b3f6d'] },
   air: ['wind', 'lapping', 'church'],
+  nearby: { skibladner: 'steamer', flame: 'skijump', troll: 'troll', vikingship: 'skates', fjellhallen: 'skates', railmuseum: 'steamtrain', glassworks: 'glass', maihaugen: 'fiddle', bobtrack: 'skis', hamardom: 'organ', toytown: 'clock' },
   build(world) {
     const { kit, root: base, sound, sparks, secret, act, every, night } = world
     const white = '#eef4f9', wood = '#7a4a2e', dark = '#4c2f22'

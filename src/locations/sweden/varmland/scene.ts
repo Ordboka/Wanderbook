@@ -16,6 +16,7 @@ export default defineScene(place, {
   // A morning in the first week of October. The mist has not left the lakes yet, and the geese are leaving.
   sky: { day: ['#93b4c9', '#ffd9a6'] },
   air: ['leaves', 'diver', 'river', 'owl'],
+  nearby: { crest: 'car', marbacka: 'piano', raft: 'river', sola: 'accordion', cars: 'crows', seal: 'walrus' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, squeeze: 0.76, top: '#aeb5a2', soil: '#8a5a42', rock: '#77706c' })

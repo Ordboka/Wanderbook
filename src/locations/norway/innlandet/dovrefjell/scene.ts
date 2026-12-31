@@ -16,6 +16,7 @@ export default defineScene(place, {
   outside: {},
   sky: { day: ['#5b9fd6', '#eef1e6'], night: ['#0b1640', '#2f5596'] },
   air: ['gale', 'plover', 'river'],
+  nearby: { muskox: 'muskox', dovreline: 'train', ruff: 'plover', guri: 'foghorn', priests: 'crows' },
   build({ kit, root, sound, sparks, secret, act, every }) {
     kit.island(root, { r: R, top: '#98994f', soil: '#7d6650', rock: '#6f7178' })
     mountains(kit, root)

@@ -33,8 +33,9 @@ const inside = (land: [number, number][], x: number, z: number) => land.reduce((
 export default defineScene(place, {
   view: { yaw: -28, pitch: 41, distance: 53, target: [0.6, 0, -1.2], portrait: { distance: 44, target: [0.2, 0, 3.4] } },
   outside: { water: [{ line: [[-1.9, 15.5], [-2.5, 17.6], [-2.8, 19.2], [-2.8, 20.4]], width: 1.1 }] },
-  air: ['town', 'river', 'birds', 'tram'],
-  build({ kit, root, sound, sparks, secret, act, sight, every, night, locate }) {
+  air: ['town', 'river', 'birds'],
+  nearby: { rockheim: 'rock', ringve: 'piano', milan: 'football', nidaros: 'organ', tower: 'satellite', holm: 'cannon', wharves: 'gulls', angel: 'choir', lift: 'gondola' },
+  build({ kit, root, sound, sparks, secret, act, sight, hear, every, night, locate }) {
     const R = 20.5, G = 0.3, sea = kit.water('#2f7597', '#86c4cf')
     /** A piece of the scene with its own drawing: `from` on the drawing lands on `to` on the map, turned and scaled about the ground. */
     const frame = (from: [number, number], to: [number, number], turn: number, size = 1) => { const g = kit.group(root, to[0], G, to[1]); g.rotation.y = turn; g.scale.setScalar(size); return kit.group(g, -from[0], -G, -from[1]) }
@@ -225,6 +226,7 @@ export default defineScene(place, {
 
     // ---------- the tram that came back ----------
     const depot = kit.live(root), shine = kit.glow('#ffd58a', '#7d99a8'), cars = [0, 1].map(() => { const g = kit.live(depot); kit.box(g, '#f7f5ee', 0.5, 0.22, 0.2, 0, 0.06, 0); kit.box(g, '#2f7a5f', 0.505, 0.05, 0.205, 0, 0.06, 0); kit.box(g, shine, 0.46, 0.085, 0.207, 0, 0.15, 0); kit.box(g, shine, 0.51, 0.085, 0.16, 0, 0.15, 0); kit.box(g, '#c9ccd2', 0.46, 0.03, 0.17, 0, 0.28, 0); kit.box(g, '#2b2a33', 0.4, 0.05, 0.13); return g })
+    hear(cars[0], 'tram')
     const bow = kit.group(cars[0]); kit.rod(bow, '#33394a', [0, 0.3, 0], [0.12, 0.4, 0], 0.01); kit.rod(bow, '#33394a', [0.12, 0.4, 0], [0, 0.5, 0], 0.01)
     const stopAt = Array.from({ length: 201 }, (_, i) => i / 500).reduce((a, b) => (Math.abs(tramway.getPoint(a).x + 9.35) < Math.abs(tramway.getPoint(b).x + 9.35) ? a : b)), stopped = tramway.getPoint(stopAt), way = tramway.getTangent(stopAt), TL = tramway.getLength()
     const halt = kit.live(root, stopped.x, stopped.y - 0.05, stopped.z); halt.rotation.y = Math.atan2(-way.z, way.x) + Math.PI // its +x runs back to town, its +z is towards the river

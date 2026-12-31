@@ -21,6 +21,7 @@ export default defineScene(place, {
   outside: {},
   sky: { day: ['#7db6dc', '#eef3e4'], night: ['#0a1230', '#2f4a72'] },
   air: ['river', 'birds', 'town'],
+  nearby: { porcelain: 'glass', cloister: 'factory', venstop: 'hens', fire: 'fire', odd: 'football' },
   build(world) {
     const { kit, root, every } = world, sea = kit.water('#3a87a8', '#93cfdb'), bank = '#d9cf9f'
     kit.island(root, { r: R, top: '#9bc672' })

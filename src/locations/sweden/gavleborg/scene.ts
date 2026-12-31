@@ -15,6 +15,7 @@ export default defineScene(place, {
   // Three in the afternoon, the week before Christmas.
   sky: { day: ['#22386e', '#e9a68f'], night: ['#070c24', '#2c3c6c'] },
   air: ['wind', 'church'],
+  nearby: { snow: 'wind', goat: 'fire', bandy: 'skates', farm: 'fiddle', cars: 'car' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, squeeze: 0.82, top: kit.water('#1d4469', '#4d7ea6'), soil: '#6f5a58', rock: '#5f6170' })

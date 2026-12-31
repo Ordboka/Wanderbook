@@ -17,6 +17,7 @@ export default defineScene(place, {
   // The sun is low and stays long, and everything that is white turns a little pink.
   sky: { day: ['#8db9e2', '#ffe0c0'] },
   air: ['gale', 'bells', 'river'],
+  nearby: { icehotel: 'huskies', kebnekaise: 'gale', cars: 'car', church: 'bell', gammelstad: 'organ', palt: 'fire' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: kit.water('#8fc0d8', '#dcedf4'), soil: '#5f8ba3', rock: '#707886' })

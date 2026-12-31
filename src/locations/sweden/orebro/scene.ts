@@ -17,6 +17,7 @@ export default defineScene(place, {
   // The last week of April. Swedes have a word for this weather, and it is “April weather”.
   sky: { day: ['#6f93bd', '#f3efd6'] },
   air: ['birds', 'rain', 'leaves', 'lark'],
+  nearby: { rods: 'sawmill', svampen: 'crowd', castle: 'drums', horses: 'horses', hill: 'bees' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { ...ISLE, top: '#aeb5a2', soil: '#8a6248', rock: '#77706c' })

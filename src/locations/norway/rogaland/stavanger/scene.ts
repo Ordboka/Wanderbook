@@ -28,6 +28,7 @@ export default defineScene(place, {
   outside: {},
   sky: { day: ['#6fa8cf', '#f4e9d2'], night: ['#0a1030', '#2b3f66'] },
   air: ['lapping', 'gulls', 'horn', 'town'],
+  nearby: { cathedral: 'organ', vagen: 'horn', dye: 'coffee', iddis: 'factory', oil: 'factory', sloop: 'masts', oldtown: 'children' },
   build(world) {
     const { kit, root, sound, sparks, secret, act, every } = world, G = 0.3, F = 38 / DIST
     const at = (o: T.Object3D, x: number, y: number, z: number) => { o.updateWorldMatrix(true, false); return o.localToWorld(new T.Vector3(x, y, z)) }

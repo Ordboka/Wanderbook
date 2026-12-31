@@ -16,6 +16,7 @@ export default defineScene(place, {
   // A clear morning in early May, with sea on three sides.
   sky: { day: ['#86c1f0', '#fdf3cf'] },
   air: ['lark', 'stork', 'birds', 'wind'],
+  nearby: { stork: 'stork', lund: 'clock', ales: 'waves', nimis: 'carpenter', ven: 'satellite', apples: 'bees', finn: 'organ', spettekaka: 'coffee' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: kit.water('#2f86ac', '#86cfd8'), soil: '#8a5a42', rock: '#77706c' })

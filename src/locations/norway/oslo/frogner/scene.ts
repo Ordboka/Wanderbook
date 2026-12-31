@@ -26,7 +26,8 @@ const close = (focus: number) => (focus * 29) / WIDE
 export default defineScene(place, {
   north: NORTH,
   view: { yaw: 14, pitch: 34, distance: WIDE, target: [4.4, 0, 3.4], portrait: { yaw: 14, pitch: 42, distance: 75, target: [4.4, 1.6, 3] } },
-  air: ['town', 'tram', 'birds'],
+  air: ['town', 'birds'],
+  nearby: { sinnataggen: 'children', fountain: 'waterfall', manor: 'piano', colosseum: 'crowd', studio: 'silversmith', majorstuen: 'train', bogstadveien: 'crowd' },
   build(world) {
     const { kit, root, sound, sparks, secret, act, every } = world
     const R = 16, granite = '#d9d3c7', pale = '#e9e4d9', bronze = '#6b7f6a', gravel = '#e8dcc0', street = '#c4c0ba'
@@ -68,6 +69,7 @@ export default defineScene(place, {
     kit.path(root, street, [[-4.9, 14.6], [-1, 16.1], [4, 16.25], [7.6, 14.9], [10, 13.1], [10.9, 11.2], [11.2, 9.4]], 0.5, { y: 0.031 }) // the back streets of the apartment houses
     // The blue tram has a stop right outside the gate.
     const tram = kit.live(root), rail = new T.Vector3()
+    world.hear(tram, 'tram')
     for (const s of [-1, 1] as const) vehicles.railcar(kit, tram, 'oslotram', { len: 0.98, h: 0.32, w: 0.36, y: 0.07, x: s * 0.52, nose: s })
     kit.box(tram, '#2b2f3a', 0.1, 0.26, 0.3, 0, 0.1, 0)
     every((t) => {

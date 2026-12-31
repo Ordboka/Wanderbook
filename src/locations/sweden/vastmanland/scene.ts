@@ -16,6 +16,7 @@ export default defineScene(place, {
   // Half past eight in the evening, in the last week of July. The wheat is ripe and nobody wants to go in.
   sky: { day: ['#8fa6e0', '#ffcf9c'] },
   air: ['leaves', 'birds', 'lark', 'lapping'],
+  nearby: { silver: 'pickaxe', oil: 'fire', stream: 'hum', otter: 'splash', wedding: 'car' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: '#b3b89f', soil: '#8a5a42', rock: '#77706c' })

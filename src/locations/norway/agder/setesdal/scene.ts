@@ -13,6 +13,7 @@ export default defineScene(place, {
   north: -AWAY,
   sky: { day: ['#58a9e0', '#e6f4f8'] },
   air: ['river', 'birds', 'bells'],
+  nearby: { fiddle: 'fiddle', silver: 'silversmith', gems: 'troll', bjoren: 'steamer', hovden: 'skis', lice: 'loom' },
   build(world) {
     world.kit.island(world.root, { r: R, ...RIM, top: '#7fb35f', soil: '#7d5f47', rock: '#6f7378' })
     nature(world)

@@ -12,6 +12,7 @@ export default defineScene(place, {
   north: -35,
   sky: { day: ['#5fa6cf', '#e3f0ee'] },
   air: ['waves', 'gulls', 'masts', 'rain'],
+  nearby: { aquarium: 'penguins', seabath: 'splash', nykirken: 'organ', verftet: 'trumpet', nattjazz: 'trumpet', beffen: 'snekke', fort: 'cannon', lanes: 'children', america: 'horn' },
   build({ kit, root, sound, sparks, secret, act, every }) {
     const G = 0.3, FACE = 0.14 // FACE: turned towards the opening camera
     const A = 16.6, B = 11, LONG = A / B // half the length and half the width of the island

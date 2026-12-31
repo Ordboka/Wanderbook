@@ -18,6 +18,7 @@ export default defineScene(place, {
   north: 360 - AWAY,
   sky: { day: ['#6aa9d2', '#e9f0ee'], night: ['#0a1030', '#2b3f66'] },
   air: ['wind', 'lapping', 'bells'],
+  nearby: { cave: 'ghost', pulpit: 'eagle', road: 'car', landa: 'goats', cinema: 'crowd' },
   build(world) {
     const { kit, root, every, locate } = world
     kit.island(root, { r: R, squeeze: OVAL, top: kit.water('#1f6a8a', '#6fbdcb'), soil: '#7d6a5c', rock: '#77716f' })

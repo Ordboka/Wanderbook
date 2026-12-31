@@ -40,8 +40,9 @@ const beside = (lines: P2[][]) => {
 
 export default defineScene(place, {
   view: { yaw: 27, pitch: 46, distance: 75, target: [-0.8, 0, -2.6], portrait: { yaw: 27, pitch: 52, distance: 70, target: [-4.3, 0, -9] } },
-  air: ['town', 'tram', 'birds', 'gulls'],
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  air: ['town', 'birds', 'gulls'],
+  nearby: { bells: 'carillon', jumper: 'skijump', opera: 'choir', akershus: 'cannon', tiger: 'lion', islands: 'snekke', karljohan: 'crowd', palace: 'drums', grorud: 'train', sauna: 'splash', prawns: 'gulls' },
+  build({ kit, root, sound, sparks, secret, act, hear, every, locate, beyond }) {
     // The city reaches to R. The land around it, up to the rim, is pale: that is Akershus, and a bit of Buskerud.
     const R = 25, G = 0.3 // street level
     const real = readEdge(flat), edge = { own: (x: number, z: number) => real.own(x, shrink(z)), line: real.line.map(grow), find: (a: number, b: number) => grow(real.find(a, b)) }, PALE_LAND = '#b7bca7'
@@ -544,7 +545,9 @@ export default defineScene(place, {
     })
     const wagon = (name: vehicles.Rail, nose: -1 | 0 | 1, len: number, w: number, h: number) => vehicles.railcar(kit, kit.live(root), name, { len, h, w, y: 0.03, nose })
     drive(main, G + 0.075, ([1, 0, -1] as const).map((n) => wagon('vy', n, 0.8, 0.22, 0.24)), 0.88, 0.13, shuttle(70, 0.16, 0.9))
-    drive(tramline, G + 0.06, ([1, -1] as const).map((n) => wagon('oslotram', n, 0.62, 0.19, 0.24)), 0.66, 0, tramTrip)
+    const tramcars = ([1, -1] as const).map((n) => wagon('oslotram', n, 0.62, 0.19, 0.24))
+    drive(tramline, G + 0.06, tramcars, 0.66, 0, tramTrip)
+    hear(tramcars[0], 'tram')
     every((t) => moving.forEach((f) => f(t)))
     // Barcode: a row of slim towers that refuse to match.
     const [BX, BZ] = at(59.908, 10.7596), bars = kit.group(root, BX, G, BZ); bars.rotation.y = -0.27; bars.scale.setScalar(1.1)

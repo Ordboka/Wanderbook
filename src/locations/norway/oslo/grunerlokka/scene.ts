@@ -9,7 +9,8 @@ import place from './location'
 
 export default defineScene(place, {
   view: { yaw: 22, pitch: 36, distance: 50, target: [0.3, 0.4, 0.6], portrait: { yaw: 22, pitch: 44, distance: 56, target: [0, 0, 0] } },
-  air: ['river', 'tram', 'birds', 'town'],
+  air: ['river', 'birds', 'town'],
+  nearby: { tram: 'tram', coffee: 'coffee', market: 'crowd', bees: 'bees', mathallen: 'glass', barrels: 'factory', fiddle: 'fiddle', freia: 'factory', river: 'waterfall', ryes: 'children' },
   build({ kit, root, sound, sparks, secret, sight, act, every, beyond }) {
     // North is -z. Everything is placed by its coordinates; the parks and the brewery are bigger than life and
     // nudged off the streets they stand by.

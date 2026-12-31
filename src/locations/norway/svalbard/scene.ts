@@ -13,6 +13,7 @@ export default defineScene(place, {
   view: { yaw: 8, pitch: 38, distance: 50, target: [0, 0.4, 0.5], portrait: { yaw: 6, pitch: 47, distance: 52, target: [0, 0, -2.4] } },
   sky: { day: ['#6aaed8', '#f7e2d6'], night: ['#050a22', '#1d4560'] },
   air: ['gale', 'lapping'],
+  nearby: { bear: 'bear', walrus: 'walrus', reindeer: 'bells', glacier: 'glacier', cableway: 'gondola', svalsat: 'satellite', airship: 'plane', vault: 'hum', nyalesund: 'huskies' },
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     const R = 18.6, G = 0.3
     kit.island(root, { r: R, top: kit.water('#2b6f94', '#8fd3e0'), soil: '#2f6f8f', rock: '#6d7480' })

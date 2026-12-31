@@ -14,6 +14,7 @@ export default defineScene(place, {
   outside: { snow: true },
   sky: { day: ['#7fb4d6', '#f3e3d6'], night: ['#070c26', '#1f3a5c'] },
   air: ['wind', 'lapping', 'gulls', 'church'],
+  nearby: { cathedral: 'organ', cablecar: 'gondola', orca: 'whale', kittiwake: 'kittiwakes', bridge: 'car', prestvannet: 'diver', race: 'huskies', rocket: 'fire', blizzard: 'football', bathing: 'splash' },
   build({ kit, root, sound, sparks, secret, act, every, night, locate }) {
     const R = 22, G = 0.3, snow = '#f1f6fa', ice = '#dfe9f1', FACE = -1.309 // FACE: turned towards the opening camera
     const at = map({ center: [69.6485, 18.962], perKm: 7.5, near: 1.95, far: 0.15, shift: [1.5, 0] })

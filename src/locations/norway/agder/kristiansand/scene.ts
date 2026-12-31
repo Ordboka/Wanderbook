@@ -26,6 +26,7 @@ export default defineScene(place, {
   outside: {},
   sky: { day: ['#4fa9e2', '#dff3fb'] },
   air: ['lapping', 'gulls', 'masts', 'town'],
+  nearby: { julius: 'chimp', zoo: 'lion', kilden: 'trumpet', fort: 'cannon', fishquay: 'gulls', pirate: 'cannon' },
   build(world) {
     const { kit, root: stage, sound, sparks, secret, act, every } = world, root = kit.group(stage, -MID[0], 0, -MID[1])
     const G = 0.3, F = 32 / 52

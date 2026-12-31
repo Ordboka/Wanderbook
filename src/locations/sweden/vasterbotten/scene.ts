@@ -18,6 +18,7 @@ export default defineScene(place, {
   // Noon in midwinter: the sun only just looks over the edge, so half the sky is pink and the other half has already gone to bed.
   sky: { day: ['#4a5fc0', '#ffb4bd'], night: ['#060a26', '#23306a'] },
   air: ['gale'],
+  nearby: { ropeway: 'gondola', tarnaby: 'skis', birches: 'crowd', icehole: 'splash', cheese: 'cows' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), { spot, floor } = land
     kit.island(root, { r: land.rim, top: kit.water('#2c4f96', '#7f9fe0'), soil: '#54629a', rock: '#6b6488' })

@@ -17,6 +17,7 @@ export default defineScene(place, {
   // A clear, cold morning in late November. The lakes are steaming, and everybody has lit the stove.
   sky: { day: ['#8fa9dc', '#ffd2c4'] },
   air: ['leaves', 'wind', 'owl'],
+  nearby: { mower: 'robot', polkagris: 'children', chaparral: 'horses', oaks: 'owl', match: 'fire' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), visings = isle()
     kit.island(root, { r: land.rim, top: '#aeb5a2', soil: '#7d5a48', rock: '#77706c' })

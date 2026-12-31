@@ -36,6 +36,7 @@ export default defineScene(place, {
   outside: {},
   sky: { day: ['#6ab0dc', '#eaf3ee'] },
   air: ['river', 'birds', 'leaves', 'church'],
+  nearby: { mine: 'pickaxe', mint: 'coins', church: 'organ', ruud: 'skijump', fire: 'fire', ox: 'cows' },
   build({ kit, root, sound, sparks, secret, act, every, locate, night }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z), blue = kit.water('#3a7f9f', '#a5d8dd')
     kit.island(root, { r: R, top: '#7fae5e', soil: '#7a5a44', rock: '#6f7178' })

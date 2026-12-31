@@ -26,6 +26,7 @@ export default defineScene(place, {
   north: -AWAY,
   sky: { day: ['#6fb0da', '#fbeccb'] },
   air: ['wind', 'leaves', 'river'],
+  nearby: { notodden: 'blues', rose: 'cows', locks: 'waterfall', kragero: 'snekke', finn: 'bell', norheim: 'skis', dalen: 'ghost', treetops: 'birds', whetstone: 'silversmith' },
   build(world) {
     const { kit, root, every, locate } = world
     kit.island(root, { r: R, top: kit.water('#2a6f95', '#86cbd8'), soil: '#2c6d92', rock: '#6d6a6c' })

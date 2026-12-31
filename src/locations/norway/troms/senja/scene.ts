@@ -18,6 +18,7 @@ export default defineScene(place, {
   north: 360 - AWAY,
   sky: { day: ['#6fa6d6', '#ffdcb4'] },
   air: ['waves', 'gulls', 'wind'],
+  nearby: { troll: 'troll', crows: 'crows', bergsbotn: 'wind', husoy: 'waves', hamn: 'kittiwakes', pines: 'cuckoo', halibut: 'splash', graphite: 'pickaxe' },
   build({ kit, root, sound, sparks, secret, act, every, locate }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z), { height, at } = land
     kit.island(root, { r: R, top: kit.water('#1f7090', '#8fdcd8'), soil: '#25607f', rock: '#686c78' })

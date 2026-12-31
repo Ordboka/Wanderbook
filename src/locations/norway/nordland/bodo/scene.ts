@@ -20,6 +20,7 @@ export default defineScene(place, {
   outside: {},
   sky: { day: ['#4b9dd3', '#f3f0e2'], night: ['#0a1130', '#3a4c7c'] },
   air: ['waves', 'gulls', 'town', 'wind'],
+  nearby: { current: 'maelstrom', museum: 'jet', bigfish: 'splash', toothbrush: 'football', keiser: 'eagle', stormen: 'piano', kjerringoy: 'hens' },
   build({ kit, root: stage, sound, sparks, secret, act, every, night }) {
     const G = 0.5, root = kit.group(stage, DX, 0, DZ)
     const grass = '#93b562', rock = '#8a8c90', foam = ['#ffffff', '#d4f5f2', '#8fdbe0']

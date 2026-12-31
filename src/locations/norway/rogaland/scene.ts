@@ -20,6 +20,7 @@ export default defineScene(place, {
   north: 360 - AWAY,
   sky: { day: ['#6fb0d6', '#e8f1ee'] },
   air: ['waves', 'wind', 'gulls', 'bells'],
+  nearby: { rig: 'factory', utsira: 'foghorn', jaeren: 'cows', eggs: 'hens', surf: 'waves', blasjo: 'waterfall', tomato: 'bees' },
   build(world) {
     const { kit, root, every, locate } = world
     kit.island(root, { r: R, squeeze: OVAL, turn: Math.PI / 2, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })

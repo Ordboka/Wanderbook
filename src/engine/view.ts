@@ -14,6 +14,7 @@ const LOW = 15
 const NEAR = 0.5, SKIN = 0.04
 /** Moving the camera has to show at least this much more. */
 const ENOUGH = 0.1
+const DOWN = new T.Vector3(0, -1, 0), spot = new T.Vector3()
 const CELL = 0.5, MOMENTS = 7, MANY = 14
 
 /** Everything solid in a scene as it stands now, sorted into squares of ground, so that a line of sight only meets what is under it. */
@@ -81,6 +82,15 @@ class Scenery {
       if (ti < tj) { i += si; ti += di } else { j += sj; tj += dj }
     }
     return first
+  }
+  /** The first thing somebody meets who falls from the sky here: how high it is, and whose it is. */
+  under(x: number, z: number) {
+    const cell = Math.floor((z - this.z0) / CELL) * this.nx + Math.floor((x - this.x0) / CELL), sky = 1000
+    if (x < this.x0 || z < this.z0 || x >= this.x0 + this.nx * CELL || z >= this.z0 + this.nz * CELL) return
+    let far = Infinity, who = -1
+    spot.set(x, sky, z)
+    for (let n = this.start[cell]; n < this.start[cell + 1]; n++) { const t = this.meets(this.list[n], spot, DOWN, 0, far); if (t < far) { far = t; who = this.owner[this.list[n]] } }
+    return who < 0 ? undefined : { y: sky - far, who }
   }
   /** How far it is to triangle `k`, or `far` if the ray misses it. */
   private meets(k: number, o: T.Vector3, d: T.Vector3, from: number, far: number) {

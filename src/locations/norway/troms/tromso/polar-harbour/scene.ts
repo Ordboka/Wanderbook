@@ -14,6 +14,7 @@ export default defineScene(place, {
   outside: { snow: true },
   sky: { day: ['#5f83b8', '#f6cdb8'], night: ['#060a22', '#233f66'] },
   air: ['lapping', 'gulls', 'masts', 'wind'],
+  nearby: { latham: 'plane', cinema: 'piano', polaria: 'walrus', mack: 'glass', museum: 'huskies', taxi: 'plane', king: 'bear', polstjerna: 'masts' },
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     const R = 16, G = 0.3, snow = '#f1f5fa', YAW = (38 * Math.PI) / 180 // YAW: turned towards the opening camera
     // The Polar Museum is the middle of the map; the kilometre down to Polaria is squeezed.

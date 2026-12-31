@@ -15,6 +15,7 @@ export default defineScene(place, {
   // The light that painters come here for.
   sky: { day: ['#6db9dd', '#fdf3dc'] },
   air: ['waves', 'gulls', 'lark', 'crickets'],
+  nearby: { stanga: 'crowd', karlso: 'kittiwakes', churches: 'bell', visby: 'horses', raukar: 'waves', truffle: 'dog' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), { at, floor } = land
     kit.island(root, { r: land.rim, ...OVAL, top: kit.water('#1a7596', '#5cbcc6'), soil: '#d8cdb2', rock: '#b3a98f' })

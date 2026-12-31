@@ -17,6 +17,7 @@ export default defineScene(place, {
   // The first week of October, late in the afternoon: a low sun and a sky like the inside of a shell.
   sky: { day: ['#7c9fc9', '#ffd3a1'] },
   air: ['waves', 'wind', 'gulls', 'leaves'],
+  nearby: { mills: 'windmill', castle: 'brass', birds: 'gulls', carver: 'carpenter', thermo: 'bees' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), front: [number, number] = [Math.sin(FACE), Math.cos(FACE)]
     kit.island(root, { ...ISLE, top: kit.water('#2f6d93', '#94c6cc'), soil: '#8a6248', rock: '#77706c' })

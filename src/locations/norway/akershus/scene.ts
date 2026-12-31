@@ -25,6 +25,7 @@ const WHITE = '#fbf6ea', BARN = '#b5402f', ROOFS = ['#a8604a', '#7d828c', '#b870
 export default defineScene(place, {
   view: { yaw: -7, pitch: 49, distance: 57, target: [-0.6, 0, 1.2], portrait: { yaw: -4, pitch: 56, distance: 74, target: [-0.6, 0, 0] } },
   air: ['leaves', 'birds', 'lark'],
+  nearby: { gardermoen: 'jet', firsttrain: 'steamtrain', tusenfryd: 'coaster', delta: 'gulls', henie: 'skates', atom: 'hum' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     kit.island(root, { ...RIM, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     const land = ground(kit, root, SITES, KEEP), { height, ways } = land, V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)

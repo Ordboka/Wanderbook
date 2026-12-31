@@ -13,6 +13,7 @@ export default defineScene(place, {
   outside: { snow: true },
   sky: { day: ['#7f9fd6', '#f7dccf'], night: ['#060a24', '#1b3a63'] },
   air: ['wind', 'bells'],
+  nearby: { herd: 'bells', coffee: 'fire', church: 'organ', flag: 'wind', gold: 'river' },
   build({ kit, root, sound, sparks, secret, act, every, night }) {
     const R = 18, snow = '#dbe6f3', wool = ['#d8573c', '#2f7fb8', '#e9b23b', '#4f9a68', '#8a5a9e', '#e6e0d4']
     const at = (g: T.Object3D, x = 0, y = 0, z = 0) => g.localToWorld(new T.Vector3(x, y, z))

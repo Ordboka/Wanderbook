@@ -9,8 +9,9 @@ import place from './location'
 
 export default defineScene(place, {
   view: { yaw: -3, pitch: 36, distance: 56, target: [-0.4, 0.4, 0.5], portrait: { yaw: -6, pitch: 44, distance: 54, target: [-0.6, 1.6, -2] } },
-  air: ['waterfall', 'birds', 'town', 'tram'],
-  build({ kit, root, sound, sparks, secret, act, every, night, beyond }) {
+  air: ['river', 'birds', 'town'],
+  nearby: { saw: 'sawmill', hens: 'hens', falls: 'waterfall', flour: 'windmill', church: 'organ', mill: 'loom', syver: 'crowd', park: 'children', soap: 'factory' },
+  build({ kit, root, sound, sparks, secret, act, hear, every, night, beyond }) {
     // The real river: over the Bjølsen falls in the north-east, a bend around Lilleborg, west along Myraløkka, then
     // south past Hjula, under Beierbrua and over the last big fall. Around that bridge everything is drawn larger.
     const R = 17.5, H = 1.7, H2 = H + 1.1, water = kit.water('#3d8aa6', '#b7e4ea'), bridge: [number, number] = [59.93097, 10.75723]
@@ -346,6 +347,7 @@ export default defineScene(place, {
       const edge = Math.min(s, r.length - s); o.visible = edge > 0.05; o.scale.setScalar(size * Math.min(1, Math.max(0.01, edge * 1.6)))
     }
     const trams = [0, 1].map((i) => ({ i, cars: [0, 1, 2].map((k) => { const g = vehicles.railcar(kit, kit.live(root), 'oslotram', { len: 0.64, h: 0.36, w: 0.27, nose: k === 0 ? 1 : k === 2 ? -1 : 0 }); if (k === 1) kit.rod(g, '#33394a', [0.15, 0.44, 0], [-0.05, 0.64, 0], 0.012); return g }) }))
+    for (const { cars } of trams) hear(cars[1], 'tram')
     const bus = vehicles.bus(kit, kit.live(root), 'oslo', { len: 0.95, h: 0.36, w: 0.27 })
     const cars = ([['#e9b23b', maridalsveien, 0.55, 0], ['#3b7ea1', maridalsveien, 0.5, 0.5], ['#f4f1ea', uelands, 0.45, 0.3], ['#5b9a63', hegermanns, 0.4, 0.6]] as const).map(([c, r, v, start], i) => ({ g: kit.car(root, c), r, v, start, back: i % 2 === 1 }))
     const strollers = ([[vogts, 0.28], [vogts, 0.55], [vogts, 0.84], [arendalsgata, 0.4], [maridalsveien, 0.33], [maridalsveien, 0.5], [hegermanns, 0.85], [vogts, 0.4], [uelands, 0.5]] as const).map(([r, k], i) => { const g = kit.live(root); folk(g, 0, 0, 0, i * 3 + 1, Math.PI / 2); return { g, r, from: Math.max(0.6, k * r.length - 2), i } })

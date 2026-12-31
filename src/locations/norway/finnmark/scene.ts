@@ -25,6 +25,7 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 47, distance: 55, target: [0, 0, -0.6], portrait: { yaw: 0, pitch: 58, distance: 72, target: [0, 0, -1] } },
   sky: { day: ['#5b97c4', '#e9ece4'], night: ['#060d26', '#24405f'] },
   air: ['gale', 'waves', 'bells'],
+  nearby: { plane: 'plane', berlevag: 'choir', kinnarodden: 'kittiwakes', trolls: 'troll', tana: 'river', whales: 'whale' },
   build(world) {
     const { kit, root, every, night } = world
     kit.island(root, { ...OVAL, top: kit.water('#1f5f86', '#6fb4c6'), soil: '#7a5a48', rock: '#5f656e' })

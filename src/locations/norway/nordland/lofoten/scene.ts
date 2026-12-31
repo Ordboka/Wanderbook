@@ -13,6 +13,7 @@ export default defineScene(place, {
   outside: { gap: 0, coast: [[42, 82]] },
   sky: { day: ['#5f9fca', '#f6e2cc'], night: ['#0a1130', '#3b4a72'] },
   air: ['waves', 'gulls', 'masts', 'wind'],
+  nearby: { maelstrom: 'maelstrom', pitch: 'football', geita: 'eagle', fishery: 'snekke', vagan: 'organ', surf: 'waves', borg: 'fire', rorbu: 'fire' },
   build({ kit, root, sound, sparks, secret, act, every }) {
     // An oval, as long as the chain. Places stand in their real order and on their real side of the islands,
     // with the hundred and ten kilometres from Moskstraumen to Trollfjorden squeezed to about thirty units.

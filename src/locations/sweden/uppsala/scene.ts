@@ -15,6 +15,7 @@ export default defineScene(place, {
   // The last evening of April. The sun is low, and it is time to light the fires.
   sky: { day: ['#7f9bd8', '#ffc795'] },
   air: ['birds', 'lark', 'church', 'owl'],
+  nearby: { scream: 'crowd', rafts: 'brass', bruk: 'forge', linnaeus: 'bees', mounds: 'jackdaws' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: kit.water('#2f7899', '#9cc6d2'), soil: '#8a5a42', rock: '#77706c' })

@@ -2,11 +2,12 @@
 import * as T from 'three'
 import { countryName, ownName } from '@/core/language'
 import type { SceneDef } from '@/core/types'
-import { Air, type Sounds } from './air'
+import { Air, type Hearing, type Sounds } from './air'
 import { arrange, offset, type Box } from './labels'
 import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
+import { Ground, type Around } from './ground'
 import type { Finale, Light } from './party'
 import { DETAIL, Pace } from './pace'
 import { sound } from './sound'
@@ -62,6 +63,8 @@ export class Stage {
   /** What is heard in the background, and what of it is playing. */
   private sounds: Sounds[] = []
   private air: Air | null = null
+  private ground?: Ground
+  private near?: { around: Around; spots: Hearing['spots'] }
   private last = 0
   /** Pixels on the left behind a panel. `margin` is where it is heading, `shift` is where it is. */
   private margin = 0
@@ -167,6 +170,7 @@ export class Stage {
     this.air?.leave()
     this.air = null
     this.sounds = air
+    this.ground = this.near = undefined
     this.scene.add(world.root)
     world.root.updateMatrixWorld(true)
     parts(world)
@@ -704,13 +708,23 @@ export class Stage {
     this.clouds.rotation.y += dt * 0.006
   }
 
-  /** The background: louder from nearby, and out of the way of a show. */
+  /** The background: what is where the camera looks, louder from nearby, and out of the way of a show. */
   private listen(night: number) {
     const { ears } = sound
     if (!ears && this.air) { this.air.leave(); this.air = null }
     if (!ears || !this.sounds.length) return
-    this.air ??= new Air(ears, this.sounds)
-    this.air.hear(Math.log(this.home.dist / this.eye.dist) / Math.log(CLOSE), night, this.partyOver ? 'party' : this.world?.running.length ? 'show' : 'nothing')
+    const { world, eye, home, camera } = this, close = Math.log(home.dist / eye.dist) / Math.log(CLOSE)
+    this.air ??= new Air(ears, this.sounds, world!.heard.map((h) => h.what))
+    // Where somebody looks does not change that fast.
+    if (!this.near || this.ticks % 6 === 0) {
+      const { x, z } = eye.target, half = Math.tan((camera.fov / 2) * T.MathUtils.DEG2RAD) * eye.dist, reach = Math.max(1.5, half * 1.2)
+      this.near = {
+        around: (this.ground ??= new Ground(world!)).around(x, z, half * 0.8),
+        // From the starting view nothing is close by. Halfway there, it is.
+        spots: world!.heard.map(({ at }) => { at(spotV); const level = smooth(Math.max(0, 1 - Math.hypot(spotV.x - x, spotV.z - z) / reach)) * ramp(close, 0.12, 0.6); return { level, pan: T.MathUtils.clamp(spotV.project(camera).x, -1, 1) * 0.7 } }),
+      }
+    }
+    this.air.hear({ close, night, plays: this.partyOver ? 'party' : world!.running.length ? 'show' : 'nothing', ...this.near })
   }
 
   /** Where to look and from how far for a close-up of `spot`, from the angle of `g`. */

@@ -24,6 +24,7 @@ export default defineScene(place, {
   // An afternoon in the last week of August.
   sky: { day: ['#78b2de', '#ffe3bd'] },
   air: ['lapping', 'gulls', 'birds', 'masts'],
+  nearby: { boats: 'steamer', crayfish: 'accordion', theatre: 'piano', vaxholm: 'cannon', swimrun: 'splash', birka: 'forge', jarlabanke: 'crows' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground(), sea = (x: number, z: number) => land.height(x, z) < -0.02 && land.inside(x, z)
     kit.island(root, { r: land.rim, top: kit.water('#2a7aa6', '#8ccfdd'), soil: '#2c6d92', rock: '#69707c' })

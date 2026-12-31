@@ -25,8 +25,9 @@ const WEST = -Math.PI / 2, GRID = WEST + 0.23
 export default defineScene(place, {
   view: { yaw: -92, pitch: 39, distance: 45.5, target: [-0.9, 0, 0.2], portrait: { yaw: -92, pitch: 50, distance: 42, target: [0, 0.6, 0.4] } },
   outside: { next: { bakklandet: [20, 125], gloshaugen: [125, 200] } },
-  air: ['town', 'river', 'church', 'tram'],
-  build({ kit, root, sound, sparks, secret, act, every }) {
+  air: ['town', 'river', 'church'],
+  nearby: { westfront: 'organ', varfrue: 'coffee', ravnkloa: 'gulls', olavsfest: 'choir', stift: 'piano', crown: 'crowd', oars: 'splash', sundial: 'jackdaws' },
+  build({ kit, root, sound, sparks, secret, act, hear, every }) {
     const R = 16.5, G = 0.3
     kit.island(root, { r: R, top: kit.water('#2f7597', '#86c4cf') })
     for (const land of [TOWN, BANK, BRATTORA]) kit.area(root, land === BRATTORA ? '#cfc9ba' : '#9cc07a', land, { h: G, rim: R - 0.02 })
@@ -601,6 +602,7 @@ export default defineScene(place, {
     for (const s of [-0.09, 0.09]) kit.path(town, '#8f887e', Array.from({ length: 30 }, (_, i): P2 => { const p = rail.getPointAt((i / 29) * 0.93), d = rail.getTangentAt((i / 29) * 0.93); return [p.x - d.z * s, p.z + d.x * s] }), 0.035, { y: 0.052 })
     const bus = vehicles.bus(kit, kit.live(town), 'atb', { len: 0.98, h: 0.31, w: 0.3, y: 0.06 })
     const tram = kit.live(town); for (const x of [-0.42, 0.42]) { kit.box(tram, '#f7f5ee', 0.78, 0.3, 0.26, x, 0.08, 0); kit.box(tram, '#2f7a5f', 0.785, 0.07, 0.265, x, 0.08, 0); kit.box(tram, kit.window, 0.7, 0.12, 0.27, x, 0.21, 0) } kit.box(tram, '#2b2a33', 1.5, 0.08, 0.18); kit.rod(tram, '#33394a', [0.3, 0.38, 0], [0.5, 0.62, 0], 0.014)
+    hear(tram, 'tram')
     const cars = [['#d8573c', 0.1], ['#3b7ea1', 0.55], ['#f4efe2', 0.3], ['#e9b23b', 0.8]].map(([c, a], i) => ({ g: kit.car(town, c as string), a: a as number, on: i < 2 ? west : shops, back: i % 2 === 1 }))
     const strolls = [line([[0.5, 1.1], [0.95, 2.3], [1.45, 4.2]], 0.06), line([[-1.05, -5.2], [-1.6, -7.4], [-2.1, -9]], 0.06), line([[3.2, -3.7], [2.75, -5.4], [2.3, -8.2]], 0.06), line([[5, -3.8], [2.9, -3.1], [1.9, -0.4], [-0.4, 0.9]], 0.06)], walkers = ['#c8553d', '#2f9a86', '#e9b23b', '#7a5aa8'].map((coat, i) => kit.person(town, 0, 0.06, 0, { coat, hair: ['#33241d', '#d9a53c', '#6d4630', '#2b2024'][i], size: 1.15 }))
     const moored = [[10.5, -1.7, '#c8372d'], [11.7, -4.4, '#fbf8f0'], [8.15, 2.6, '#e2a63c']].map(([x, z, color]) => kit.boat(root, x as number, z as number, { len: 0.85, color: color as string, turn: 1.25 }))

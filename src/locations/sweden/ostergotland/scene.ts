@@ -16,7 +16,8 @@ export default defineScene(place, {
   // Hot and still, late in August.
   sky: { day: ['#76a9d6', '#ffdf9e'] },
   air: ['lark', 'birds', 'leaves', 'crickets'],
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  nearby: { berg: 'waterfall', medevi: 'brass', football: 'football', vadstena: 'jackdaws', cacti: 'bees' },
+  build({ kit, root, sound, sparks, secret, act, hear, every, locate, beyond }) {
     const land = ground(), { spot, floor } = land
     kit.island(root, { r: land.rim, top: kit.water('#2a7ba6', '#82cad6'), soil: '#8a6248', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: august, lake: ['#256f9f', '#83c6d8'] })
@@ -67,6 +68,7 @@ export default defineScene(place, {
     // The yellow trams go round the park for ever.
     const R = 1.09; { const pts = Array.from({ length: 48 }, (_, i): [number, number] => [nkp.x + Math.cos((i / 48) * TAU) * R, nkp.z + Math.sin((i / 48) * TAU) * R]); kit.path(root, '#a49a8c', pts, 0.13, { y: nkp.y + 0.012, closed: true }); for (const o of [-0.03, 0.03]) kit.path(root, '#4c4650', pts.map(([x, z]) => [nkp.x + ((x - nkp.x) * (R + o)) / R, nkp.z + ((z - nkp.z) * (R + o)) / R]), 0.012, { y: nkp.y + 0.018, closed: true }) }
     const trams = [0, 1].map(() => { const g = tram(kit, root); g.scale.setScalar(0.72); return g })
+    for (const g of trams) hear(g, 'tram')
     // An airliner from Linköping, where they build aeroplanes.
     const plane = kit.live(root); kit.ball(plane, '#f7f8f8', 0.3, 0, 0, 0, 0.055, 0.055); kit.box(plane, '#f7f8f8', 0.1, 0.014, 0.66, 0.02, -0.02, 0); kit.box(plane, '#f7f8f8', 0.06, 0.012, 0.24, -0.26, 0.03, 0); kit.cut(plane, '#1267a8', [[-0.29, 0.02], [-0.2, 0.02], [-0.25, 0.15], [-0.31, 0.15]], 0.014); const props = [-1, 1].map((v) => { kit.ball(plane, '#d5dadd', 0.08, 0.06, -0.02, v * 0.15, 0.028, 0.028); const p = kit.live(plane, 0.145, -0.02, v * 0.15); kit.box(p, '#4a4f57', 0.006, 0.15, 0.014, 0, -0.075, 0); kit.box(p, '#4a4f57', 0.006, 0.014, 0.15, 0, -0.007, 0); return p })
     const white = [[-11, 6.4, -10, 1.1], [13, 6.4, 7, 0.9]].map(([x, y, z, q]) => kit.cloud(root, x, y, z, q))

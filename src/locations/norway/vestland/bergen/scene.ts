@@ -11,6 +11,7 @@ export default defineScene(place, {
   outside: {},
   sky: { day: ['#6c9cbd', '#dde9ec'] },
   air: ['rain', 'gulls', 'horn', 'town'],
+  nearby: { buekorps: 'drums', grieghall: 'piano', brann: 'football', fishmarket: 'crowd', funicular: 'gondola', lehmkuhl: 'masts', goats: 'goats', rain: 'rain', olebull: 'fiddle', gingerbread: 'children' },
   build({ kit, root, sound, sparks, secret, act, every, locate }) {
     // ---------- the map ----------
     // The harbour and the town to scale, 14 units to the kilometre. The outskirts are squeezed twice, directions stay true.

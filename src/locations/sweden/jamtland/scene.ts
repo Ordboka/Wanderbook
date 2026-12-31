@@ -15,6 +15,7 @@ export default defineScene(place, {
   // A clear day in September: high blue sky and a low, warm sun.
   sky: { day: ['#5f9fd8', '#fbe3b8'] },
   air: ['wind', 'leaves', 'diver'],
+  nearby: { deadfall: 'waterfall', are: 'skis', monster: 'maelstrom', berries: 'bees', pavilion: 'carillon' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { ...ISLE, top: '#aeb5a2', soil: '#7d5540', rock: '#6f6d70' })

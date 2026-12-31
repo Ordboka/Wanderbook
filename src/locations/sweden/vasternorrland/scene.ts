@@ -18,6 +18,7 @@ export default defineScene(place, {
   // Early May: it is light before anybody is up, and the air is still cold.
   sky: { day: ['#a3cbd9', '#ffe6df'] },
   air: ['waves', 'gulls', 'leaves', 'diver'],
+  nearby: { elk: 'elk', bridge: 'car', uplift: 'river', stone: 'coins', herring: 'gulls' },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: kit.water('#2f7a96', '#9ad0d8'), soil: '#8a5a48', rock: '#7d6a66' })

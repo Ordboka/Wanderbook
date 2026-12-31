@@ -14,7 +14,8 @@ export default defineScene(place, {
   view: { yaw: 22, pitch: 42, distance: 34, target: [3.6, 0.3, -2.2], portrait: { yaw: 24, pitch: 52, distance: 50, target: [4, 0, -0.6] } },
   outside: {},
   sky: { day: ['#5fa9d6', '#e6f1f2'] },
-  air: ['waterfall', 'gulls', 'horn', 'bells'],
+  air: ['lapping', 'gulls', 'bells', 'wind'],
+  nearby: { sisters: 'waterfall', storseter: 'waterfall', hellesylt: 'waterfall', village: 'steamer', eagleroad: 'car', race: 'car', hay: 'goats' },
   build({ kit, root, sound, sparks, secret, act, every }) {
     kit.island(root, { r: R, top: kit.water('#1f6f8f', '#74c4cf'), soil: '#2c6d92', rock: '#69707c' })
     const floor = skin(land.build(kit, root, ground({ fields: 90, trees: 620, snow: 1330, cliff: 1.35 })))

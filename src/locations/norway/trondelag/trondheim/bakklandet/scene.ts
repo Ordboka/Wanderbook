@@ -19,6 +19,7 @@ export default defineScene(place, {
   outside: { next: { midtbyen: [200, 345], gloshaugen: [150, 200] } },
   sky: { day: ['#6fb4dc', '#f6e6cd'] },
   air: ['river', 'birds', 'gulls', 'church'],
+  nearby: { jack: 'crowd', skyds: 'coffee', bike: 'coins', alarm: 'bell', dock: 'glass', church: 'organ', fort: 'cannon', brygger: 'gulls', linie: 'coins' },
   build({ kit, root, sound, sparks, secret, act, every }) {
     const R = 16.2, G = 0.5, v3 = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
     const cue = (at: number, run: () => void): [number, () => void] => [at, run]

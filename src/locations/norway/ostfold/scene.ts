@@ -47,6 +47,7 @@ export default defineScene(place, {
   view: { yaw: -16, pitch: 41, distance: 70, target: [0.4, 0, 3.4], portrait: { yaw: -16, pitch: 50, distance: 81, target: [0.5, 3, 1] } },
   sky: { day: ['#4a9fdd', '#e2f3f6'] },
   air: ['waves', 'gulls', 'birds', 'masts'],
+  nearby: { falls: 'waterfall', canal: 'waterfall', fortress: 'cannon', hvaler: 'snekke', whale: 'whale', oldtown: 'drums', ferry: 'snekke' },
   build(world) {
     const { kit, root, sound, sparks, secret, act, every, night, locate, beyond } = world, pale = '#b7c0a2'
     const pink = '#d9b7a4', pink2 = '#c19c8b', turf = '#93c06e', white = '#fffdf6', tile = '#c4573d', slate = '#54525c', wood = '#8a5a3a', barn = '#a8392f', skin = '#f0c09a'

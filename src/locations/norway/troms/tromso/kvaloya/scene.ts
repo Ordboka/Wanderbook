@@ -13,6 +13,7 @@ export default defineScene(place, {
   outside: { sea: [[215, 300]] },
   sky: { day: ['#5fa9dc', '#e9f4ee'], night: ['#0a1233', '#34507a'] },
   air: ['waves', 'gulls', 'warbler'],
+  nearby: { turbines: 'windmill', whales: 'whale', eagle: 'eagle', beach: 'waves', hella: 'river', ersfjord: 'wind', swim: 'splash' },
   build({ kit, root, sound, sparks, secret, sight, act, every, night }) {
     const R = 19.5, G = 0.3, S = 0.2
     const sand = '#fbf0d8', grass = '#9dba6c', rock = '#8d9299', foam = ['#ffffff', '#c9f1f0', '#8fdbe0']
