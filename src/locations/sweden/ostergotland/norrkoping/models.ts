@@ -36,7 +36,7 @@ export function flatIron(kit: Kit, p: P) {
 /** The paper mill that became a concert hall: long, yellow, and with a glass front towards the fall (-z). */
 export function hall(kit: Kit, p: P) {
   const g = mill(kit, p, '#e9b553', flat(1.42, 0.62), 0.42, 2, { roof: '#7d8288', rise: 0.05, gap: 0.12, tall: 0.66 }); kit.box(g, '#7f3f33', 0.62, 0.42, 0.42, 0.28, 0.2, 0.04); kit.box(g, SLATE, 0.66, 0.03, 0.46, 0.28, 0.62, 0.04)
-  const glass = kit.lit('#ffe3a0'); for (let i = 0; i < 7; i++) kit.box(g, glass, 0.07, 0.3, 0.012, -0.56 + i * 0.1, 0.06, 0.313); for (let i = 0; i < 8; i++) kit.box(g, SLATE, 0.012, 0.33, 0.02, -0.61 + i * 0.1, 0.05, 0.312); kit.box(g, '#c9beab', 0.9, 0.03, 0.14, -0.25, 0, 0.38)
+  const glass = kit.lit('#ffe3a0'); for (let i = 0; i < 7; i++) kit.box(g, glass, 0.07, 0.3, 0.012, -0.56 + i * 0.1, 0.06, 0.32); for (let i = 0; i < 8; i++) kit.box(g, SLATE, 0.012, 0.33, 0.02, -0.61 + i * 0.1, 0.05, 0.322); kit.box(g, '#c9beab', 0.9, 0.03, 0.14, -0.25, 0, 0.38)
   // A bass clef would be cheeky. It is a treble clef.
   kit.tube(g, GOLD, [[0.28, 0.5, 0.262], [0.31, 0.53, 0.262], [0.28, 0.555, 0.262], [0.25, 0.52, 0.262], [0.285, 0.475, 0.262], [0.32, 0.51, 0.262], [0.29, 0.575, 0.262], [0.27, 0.6, 0.262], [0.295, 0.615, 0.262]], 0.008); return g
 }

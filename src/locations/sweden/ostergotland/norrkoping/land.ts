@@ -37,7 +37,7 @@ const raw = readRelief(data as ReliefData, { perKm: 1, rise: 1, rim: 99, center:
 const metres = (x: number, z: number) => { const r = Math.hypot(x, z) || 1e-6, km = NEAR * (Math.exp(r / WIDE) - 1), u = (x / r) * km, v = (z / r) * km, o = km * 0.07 + 0.03; let m = raw.metres(u, v) * 2; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) m += raw.metres(u + a * o, v + b * o); return m / 6 }
 
 /** Where the finds are. */
-export const IRON: P2 = [-3.7, -0.22], FALLS: P2 = [-2.8, FALL], CACTI: P2 = [3.55, -4.2], TRAM: P2 = [0.75, 7.25], PEKING: P2 = [-1.6, 5.25], CHIMNEY: P2 = [-4.55, -1.4], WEATHER: P2 = [-11.05, -3.75]
+export const IRON: P2 = [-3.7, -0.22], FALLS: P2 = [-2.8, FALL], CACTI: P2 = [3.55, -4.12], TRAM: P2 = [0.75, 7.25], PEKING: P2 = [-1.6, 5.25], CHIMNEY: P2 = [-4.55, -1.4], WEATHER: P2 = [-11.05, -3.75]
 export const HALL: P2 = [-2.35, 3.4], TOWNHALL: P2 = [4.05, 0.42], HEDVIG: P2 = [5.1, 0.05], OLAI: P2 = [2.95, 3.8], MATTEUS: P2 = [-2.95, -6.3], STATION: P2 = [4.62, -5.72]
 /** Level ground: [x, z, how far, how high, how long the slope]. */
 const SITES: [number, number, number, number, number][] = [[1.5, 2, 5.6, G, 1.8], [CACTI[0], CACTI[1], 1.2, G, 1], [TRAM[0], TRAM[1], 1.9, G + 0.06, 1], [WEATHER[0], WEATHER[1], 1.1, G + 0.22, 1]]
@@ -48,7 +48,7 @@ const bridge = (at: P2, up: number, open: number, slope: number, over = false) =
 /** Streets and rails, after the map. Two of the promenades have trams of their own beside the road, and Drottninggatan has nothing else. */
 export const ways = chart({
   /** Line 3, from Marielund to the weather people. */
-  tram: { half: 0.17, line: [[-1.62, -11.5], [-1.15, -10.6], [-1.45, -10], [-2.5, -9.05], [-3.15, -8.35], [-2.6, -7.95], [-1, -7.6], [0.8, -7.05], [2.9, -6.02], [4.25, -5.33], [4.9, -4.85], [5.0, -4.3], [4.85, -3.6], [4.55, -2.5], [4.2, -1.6], [3.8, -0.6], [3.2, 0.75], [2.5, 1.9], [1.8, 3], [0.6, 4.6], [-0.6, 5.98], [-1.3, 6.62], [-1.9, 6.72], [-2.7, 6.1], [-4, 4.7], [-5.6, 2.7], [-6.5, 1.1], [-7, 0], [-7.5, -1.5], [-7.95, -2.15], [-8.9, -2.75], [-9.8, -2.9], [-10.8, -2.5], [-11.7, -2.35], [-12.4, -2.35]] },
+  tram: { half: 0.19, line: [[-1.12, -10.62], [-1.45, -10], [-2.5, -9.05], [-3.15, -8.35], [-2.6, -7.95], [-1, -7.6], [0.8, -7.05], [2.9, -6.02], [4.25, -5.33], [4.9, -4.85], [5.0, -4.3], [4.85, -3.6], [4.55, -2.5], [4.2, -1.6], [3.8, -0.6], [3.2, 0.75], [2.5, 1.9], [1.8, 3], [0.6, 4.6], [-0.6, 5.98], [-1.3, 6.62], [-1.9, 6.72], [-2.7, 6.1], [-4, 4.7], [-5.6, 2.7], [-6.5, 1.1], [-7, 0], [-7.5, -1.5], [-7.95, -2.15], [-8.9, -2.75], [-9.8, -2.9], [-10.8, -2.5], [-11.7, -2.35], [-12.4, -2.35]] },
   kung: { half: 0.13, line: [[-7.55, 1.2], [-6.6, 0.35], [-5.8, -0.6], [-4.9, -1.65], [-4.05, -2.35], [-3.2, -2.95], [-2.4, -3.75], [-1.5, -4.8], [-0.6, -5.9], [0, -6.8], [-0.1, -7.6], [-0.35, -8.5], [-0.35, -9.6], [0, -10.8], [0.7, -12], [1.2, -13.2]] },
   sprom: { half: 0.13, line: [[-13.2, -0.2], [-10.8, -0.6], [-9.2, -0.9], [-8.4, -0.4], [-7.55, 1.2], [-6.6, 2.95], [-5, 5.05], [-3.5, 6.85], [-2, 7.9], [0.3, 8.75], [2.9, 9.25]] },
   eprom: { half: 0.13, line: [[2.9, 9.25], [4.2, 7.9], [5.6, 6.3], [6.8, 4.6], [7.3, 3.4], [7.5, 2.4], [7.75, 1.2], [8, -0.2], [8.2, -1.7], [8.3, -3.4], [8.35, -6], [8.5, -8.6], [8.7, -10.2]], lifts: [bridge([8.32, -4], 0.44, 0.45, 1.5, true)] },
@@ -71,12 +71,14 @@ export const ways = chart({
 }, (x, z) => hills(x, z), (x, z, h) => wet(x, z) < 0.08 + h * 0.4)
 /** The line that everybody takes: number 3, double track, stop to stop. A ride can follow its `dots`. */
 export const LINE = ways.way('tram')
+/** How far each of the two tracks is from the middle of it. Trams keep to the right. */
+export const LANE = 0.088
 /** Its stops, in order. The first and the last are where it turns. */
-export const STOPS: [name: string, at: P2][] = [['Marielund', [-1.3, -10.75]], ['Matteusskolan', [-2.0, -7.82]], ['Norrtull', [0.9, -7]], ['Resecentrum', [3.75, -5.6]], ['Rådhuset', [3.55, 0]], ['Hörsalsparken', [0.95, 4.15]], ['Söder tull', [-0.35, 5.7]], ['Väster tull', [-6.25, 1.6]], ['Strömbacken', [-8.5, -2.5]], ['SMHI', [-11.7, -2.35]]]
+export const STOPS: [name: string, at: P2][] = [['Marielund', [-1.42, -10.08]], ['Matteusskolan', [-2.0, -7.82]], ['Norrtull', [0.9, -7]], ['Resecentrum', [3.75, -5.6]], ['Rådhuset', [3.55, 0]], ['Hörsalsparken', [0.95, 4.15]], ['Söder tull', [-0.35, 5.7]], ['Väster tull', [-6.25, 1.6]], ['Strömbacken', [-8.5, -2.5]], ['SMHI', [-11.7, -2.35]]]
 
 /** Where nobody may build or plant: [x, z, half the width, half the depth]. */
 export const KEEP: [number, number, number, number][] = [
-  [IRON[0], IRON[1], 0.7, 1.1], [-2.55, -0.35, 0.36, 0.55], [-2.8, 1.5, 1, 0.5], [HALL[0], HALL[1], 0.78, 0.56], [-4.15, 1.75, 0.55, 0.45], [CACTI[0], CACTI[1], 0.85, 0.8], [TRAM[0], TRAM[1], 1.95, 0.62], [PEKING[0], PEKING[1], 0.85, 0.8], [WEATHER[0], WEATHER[1], 1.15, 0.85],
+  [IRON[0], IRON[1], 0.7, 1.1], [-2.55, -0.35, 0.36, 0.55], [-2.8, 1.5, 1, 0.5], [HALL[0], HALL[1], 0.78, 0.56], [-4.15, 1.75, 0.55, 0.45], [CACTI[0], CACTI[1], 0.85, 0.8], [TRAM[0], TRAM[1], 1.95, 0.62], [TRAM[0], TRAM[1] + 0.95, 1.95, 0.5], [PEKING[0], PEKING[1], 0.85, 0.8], [PEKING[0], PEKING[1] + 1.1, 1, 0.4], [WEATHER[0], WEATHER[1], 1.15, 0.85],
   [TOWNHALL[0], TOWNHALL[1], 0.42, 0.42], [HEDVIG[0], HEDVIG[1], 0.52, 0.32], [OLAI[0], OLAI[1], 0.62, 0.36], [MATTEUS[0], MATTEUS[1], 0.6, 0.4], [STATION[0], STATION[1], 0.75, 0.4], [-0.2, 2.35, 0.34, 0.3], [CHIMNEY[0], CHIMNEY[1], 0.6, 0.35],
 ]
 export const kept = (x: number, z: number, r: number) => KEEP.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r)

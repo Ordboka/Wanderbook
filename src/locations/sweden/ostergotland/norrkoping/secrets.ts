@@ -37,7 +37,7 @@ function peking({ kit, root, sound, sparks, secret, every }: Stage) {
   every((t) => { if (!busy.yard) pose(0, true, t) })
   secret('peking', g, {
     seconds: 15.2, cues: [...Array.from({ length: 8 }, (_, i): Cue => [1 + i * 0.2, () => sound.note(84 + (i % 3), { voice: 'wood', dur: 0.03, vol: 0.06 })]), [2.7, () => sound.tune('74:.5 76:.5 79:1', { bpm: 210, voice: 'glass', vol: 0.09 })], [3.5, () => sound.note(81, { voice: 'glass', dur: 0.3, vol: 0.09 })], [4.4, () => sound.tune('67:.3 69:.3 67:.3 69:.3', { bpm: 190, voice: 'wood', vol: 0.07 })], [5.5, () => sound.glide(300, 180, { dur: 0.35, vol: 0.1 })], [7.1, () => sound.hiss({ from: 700, to: 1900, dur: 0.4, vol: 0.1 })], [7.7, () => { sound.note(43, { voice: 'wood', dur: 0.4, vol: 0.2 }); sound.tune('72:.5 74:.5 76:.5 79:.5 81:1', { bpm: 230, voice: 'glass', vol: 0.09 }) }], [9.5, () => { sound.tune('67:.5 67:.5 72:1 67:.5 67:.5 74:1 76:.5 74:.5 72:1.5', { bpm: 210, voice: 'brass', vol: 0.1 }); sparks.burst(V(PEKING[0] + 0.56, G + 0.5, PEKING[1] + 0.2), { n: 28, colors: ['#2f6fc0', '#ffffff', '#ffe08a'], up: 1.1, speed: 0.9 }) }]],
-    play: (t) => pose(t), focus: 0.14, look: [0.05, 0.24, 0.1], walk: [[0, 4, 27, 1]], photo: 10.2,
+    play: (t) => pose(t), focus: 0.115, look: [0.02, 0.1, 0.2], walk: [[0, 4, 31, 1]], photo: 10.2,
   })
   pose(0, true)
 }
@@ -54,7 +54,7 @@ function chimney({ kit, root, sound, sparks, secret }: Stage) {
     const live = t > 0, all = live ? 1 - ramp(t, 13.4, 14.2) : 0
     sisters.forEach((q, i) => { const k = pop(part(t, 0.6 + i * 0.55, 1.1 + i * 0.55)) * (1 - part(t, 13.2 + i * 0.12, 13.9 + i * 0.12)); q.position.set(SPOT[i][0], -0.05, SPOT[i][1]); q.visible = live && k > 0.02; q.scale.set(1, Math.max(0.01, k), 1); q.rotation.z = 0.06 * boing(t, 1.05 + i * 0.55, 18, 5) })
     // He has come to inspect the factory. There must be a factory.
-    const x = lerp(lerp(0.95, 0.3, ramp(t, 3, 4.6)), 1.0, ramp(t, 12.6, 14)); boat.position.set(x, 0.015 + 0.006 * Math.sin(t * 2.2), 0.6 - 0.08 * ramp(t, 3, 4.6)); boat.rotation.y = t > 12.6 ? 0.1 : Math.PI + 0.35; show(boat, live ? hold(t, 2.8, 3.1, 13.7, 14.1) : 0); man.g.rotation.set(0.75 * hold(t, 5.1, 5.5, 6.7, 7), Math.PI + 0.7 - 1.2 * hold(t, 7.0, 7.3, 8, 8.3), 0); swing(man.arms, t, false); man.arms[1].rotation.x = -1.0 * hold(t, 4.8, 5.1, 7, 7.2) - 2.7 * hold(t, 7.2, 7.5, 9.3, 9.6) - 2.6 * hold(t, 12.2, 12.4, 12.9, 13.1); man.arms[0].rotation.x = -2.6 * hold(t, 11.4, 11.6, 12.1, 12.3); show(beam, live ? hold(t, 5, 5.2, 9.2, 9.4) : 0)
+    const near = ramp(t, 3, 4.6) * (1 - ramp(t, 12.9, 14.2)); boat.position.set(lerp(0.2, 0.3, near), 0.015 + 0.006 * Math.sin(t * 2.2), lerp(1.45, 0.52, near)); boat.rotation.y = lerp(Math.PI / 2, Math.PI + 0.35, ramp(t, 3.9, 4.8)) + 1.9 * ramp(t, 12.4, 13.1); show(boat, live ? hold(t, 2.8, 3.1, 13.7, 14.1) : 0); man.g.rotation.set(0.75 * hold(t, 5.1, 5.5, 6.7, 7), Math.PI + 0.7 - 1.2 * hold(t, 7.0, 7.3, 8, 8.3), 0); swing(man.arms, t, false); man.arms[1].rotation.x = -1.0 * hold(t, 4.8, 5.1, 7, 7.2) - 2.7 * hold(t, 7.2, 7.5, 9.3, 9.6) - 2.6 * hold(t, 12.2, 12.4, 12.9, 13.1); man.arms[0].rotation.x = -2.6 * hold(t, 11.4, 11.6, 12.1, 12.3); show(beam, live ? hold(t, 5, 5.2, 9.2, 9.4) : 0)
     bubbles.forEach((q, i) => { const k = (t * 1.3 + i / 8) % 1; show(q, live ? hold(t, 5.3, 5.5, 6.7, 6.9) * (1 - k) : 0); q.position.set(0.1 + 0.16 * dice(i, 1), 0.01 + 0.05 * k, 0.42 + 0.1 * dice(i, 2)) })
     // The artist has the answer ready: one more row.
     show(painter.g, all * ramp(t, 7.6, 7.9), 0.3); painter.g.position.set(0.0, 1.12, 0); const lift = ramp(t, 9.5, 10.2); painter.g.position.set(-0.015, 1.115 + 0.03 * lift + 0.1 * hop(t, 9.4, 9.9), 0); painter.g.rotation.y = 0.45; swing(painter.arms, t, false); painter.arms.forEach((m) => (m.rotation.x = -1.2 * hold(t, 7.8, 8, 9.3, 9.6) - 2.8 * hold(t, 10.2, 10.4, 11, 11.2))); if (t > 11) painter.g.visible = false
@@ -66,7 +66,7 @@ function chimney({ kit, root, sound, sparks, secret }: Stage) {
  
   secret('chimney', g, {
     seconds: 14.4, cues: [...[0, 1, 2, 3].map((i): Cue => [0.7 + i * 0.55, () => sound.note([60, 62, 64, 65][i], { voice: 'wood', dur: 0.2, vol: 0.14 })]), [2.95, () => sound.note(67, { voice: 'glass', dur: 0.4, vol: 0.12 })], [3.2, () => sound.hiss({ from: 500, to: 900, dur: 0.8, vol: 0.06 })], [5.3, () => sound.tune('55:.3 57:.3 55:.3 57:.3 59:.3', { bpm: 150, voice: 'glass', vol: 0.05 })], [7.2, () => sound.tune('60:.5 59:.5 57:1', { bpm: 170, voice: 'wood', vol: 0.1 })], [9.5, () => { sound.note(48, { voice: 'wood', dur: 0.2, vol: 0.2 }); sound.tune('72:.5 76:.5 79:1', { bpm: 230, voice: 'glass', vol: 0.09 }) }], [11.2, () => { sound.glide(300, 900, { dur: 0.25, vol: 0.1 }); sparks.burst(V(CHIMNEY[0], Y + 1.22, CHIMNEY[1]), { n: 18, up: 0.7, speed: 0.6 }) }], [11.7, () => sound.tune('62:.3 62:.5', { bpm: 170, voice: 'brass', vol: 0.09 })], [12.4, () => sound.tune('62:.3 62:.3 60:.5', { bpm: 170, voice: 'brass', vol: 0.07 })]],
-    play: pose, focus: 0.16, look: [0.24, 0.6, 0.15], walk: [[0, 12, 20, 1]], photo: 11.8,
+    play: pose, focus: 0.155, look: [0.24, 0.3, 0.25], walk: [[0, -14, 40, 1]], photo: 11.8,
   })
   pose(0)
 }
@@ -100,7 +100,7 @@ function weather({ kit, root, sound, sparks, secret }: Stage, ground: Ground) {
   }
   secret('weather', g, {
     seconds: 15.4, cues: [[0.6, () => sound.tune('81:.3 81:.3 81:.3 86:1', { bpm: 130, voice: 'glass', vol: 0.09 })], ...Array.from({ length: 9 }, (_, i): Cue => [1.4 + i * 0.3, () => sound.note([50, 52, 48, 53, 50, 47, 52, 50, 48][i], { voice: 'brass', dur: 0.13, vol: 0.05 })]), [2.6, () => sound.glide(80, 55, { dur: 1.6, vol: 0.08 })], ...[4.62, 6.9, 8.3].map((q): Cue => [q, () => { sound.hiss({ from: 1400, to: 90, dur: 1.1, vol: 0.2 }); sound.note(29, { voice: 'wood', dur: 0.8, vol: 0.25 }) }]), ...Array.from({ length: 20 }, (_, i): Cue => [5.3 + i * 0.27, () => sound.note(86 + ((i * 7) % 9), { voice: 'wood', dur: 0.03, vol: 0.06 })]), [10.45, () => sound.note(79, { voice: 'glass', dur: 0.4, vol: 0.13 })], [11, () => { sound.tune('67:.5 71:.5 74:.5 79:1.5', { bpm: 180, voice: 'brass', vol: 0.09 }); sparks.burst(V(WEATHER[0] + 0.75, y0 + 1.1, WEATHER[1] - 0.2), { n: 20, colors: ['#ffdf6a', '#fff3c0'], up: 0.5, speed: 0.7 }) }], [13.35, () => sound.note(94, { voice: 'wood', dur: 0.08, vol: 0.2 })], [13.9, () => sound.tune('76:.4 72:.8', { bpm: 200, voice: 'wood', vol: 0.09 })]],
-    play: pose, focus: 0.15, look: [0.1, 0.42, 0.15], walk: [[0, 4, 22, 1]], photo: 8.35,
+    play: pose, focus: 0.12, look: [0.05, 0.16, 0.3], walk: [[0, 4, 25, 1]], photo: 8.35,
   })
   pose(0)
 }
