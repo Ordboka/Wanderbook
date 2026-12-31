@@ -5,10 +5,10 @@ import { address, family, lookup, moved, overview, trail, world, type Place } fr
 import type { SecretInfo, SightInfo } from '@/core/types'
 import { ownName } from '@/core/language'
 import { accountBox } from './account'
-import { atlas } from './atlas'
 import { Book, narrow, type Shut } from './book'
 import { calledBoth } from './called'
 import { Ceremony, SKIPPED } from './ceremony'
+import { chart } from './chart'
 import { continents } from './continents'
 import cover from './cover.svg?url'
 import { dress } from './designs'
@@ -55,8 +55,16 @@ function twoLines(name: string) {
 }
 const chapter = (place: Place) => spreads.findIndex((s) => s.place === place && !s.id)
 const number = (at: number, side: number) => (at - TITLE) * 2 + side
-/** The chapter in the contents that a place is listed under: its county, or the country or the continent itself. */
-const part = (place: Place): Place => (overview(place) || overview(place.parent!) || overview(place.parent!.parent!) ? place : part(place.parent!))
+/** Which branches of the contents are open for a place: all the way down to it, and on from there while there is only one way to go. */
+function branches(place: Place) {
+  const open = trail(place)
+  while (open.at(-1)!.children.length === 1) open.push(open.at(-1)!.children[0])
+  return new Set(open)
+}
+/** The neighbourhoods of a big city stand in two columns, where there is room for that. */
+const double = ({ children }: Place) => children.length > 6 && children.every((p) => !p.children.length)
+/** The most lines the contents can have, with `columns` for a long list. They are always set for that many, so that they do not change size when a branch opens. */
+const most = (columns: number) => Math.max(...family(world).map((place) => 1 + [...branches(place)].reduce((n, p) => n + Math.ceil(p.children.length / (double(p) ? columns : 1)), 0)))
 
 export class Logbook {
   private box = h('dialog.logbook', { 'aria-label': 'Wanderbook' })
@@ -388,38 +396,85 @@ export class Logbook {
     return [this.lining(-1), page]
   }
 
-  /** On the left the parts of the book, on the right everything in the one that is chosen. */
+  /** On the left everything in the book, as a tree that opens where it is tapped. On the right a first look at what is chosen. */
   private contents() {
-    const mine = part(this.chosen), land = address(this.chosen)[0]
-    const all = family(world).filter((p) => overview(p) || overview(p.parent!)).flatMap((p) => (p === land || (!land && p.info.kind === 'country') ? [p, ...p.children] : [p]))
-    const right = h('div.part')
-    const choose = (place: Place) => {
-      const rows = (p: Place, deep: number): HTMLElement[] => [this.line(p, deep), ...(overview(p) || p.info.kind === 'country' ? [] : p.children.flatMap((c) => rows(c, deep + 1)))]
-      right.replaceChildren(h('header', {}, this.picture(place), h('div', {}, h('h3', {}, calledBoth(place)), h('p', {}, place.info.tagline))), h('ul.lines', {}, ...rows(place, 0)))
-      dress(right, place)
+    const right = h('div.part'), lines = new Map<Place, { button: HTMLElement; twigs?: HTMLElement }>()
+    const line = (place: Place): HTMLElement => {
+      const button = h('button', { 'data-path': place.path, onclick: () => {
+        // A second tap goes on: to the page itself, or on a small screen to the first look, which is on the next one.
+        const again = place === this.chosen
+        if (narrow() && (again || !place.children.length)) { this.chosen = place; return this.show(CONTENTS, 1) }
+        if (again) return this.show(chapter(place))
+        choose(place)
+      } }, ring(share(this.progress, place)), calledBoth(place), h('i.leader'), h('small', {}, String(number(chapter(place), 0))))
+      const twigs = place.children.length ? h('div.twigs', {}, h(double(place) ? 'ul.double' : 'ul', {}, ...place.children.map(line))) : undefined
+      twigs?.style.setProperty('--rows', String(Math.ceil(place.children.length / 2)))
+      lines.set(place, { button, twigs })
+      return h('li', {}, button, twigs)
     }
-    choose(mine)
-    const list = h('ul.lines', {}, ...all.map((p) => {
-      const button: HTMLElement = h('button', { 'aria-current': p === mine ? 'true' : undefined, onclick: () => {
-        list.querySelector('[aria-current]')?.removeAttribute('aria-current')
-        button.setAttribute('aria-current', 'true')
-        this.chosen = p
-        if (narrow()) return this.show(CONTENTS, 1)
-        choose(p)
-        this.book.fit()
-        right.classList.remove('fresh')
-        void right.offsetWidth // so that it starts again
-        right.classList.add('fresh')
-      } }, ring(share(this.progress, p)), calledBoth(p), h('i.leader'), h('small', {}, String(number(chapter(p), 0))))
-      return h('li', { 'data-deep': overview(p) || p.info.kind === 'country' ? '0' : '1' }, button)
-    }))
+    const tree = h('ul.tree', {}, line(world))
+    tree.style.setProperty('--two', String(most(2)))
+    tree.style.setProperty('--one', String(most(1)))
+    const mark = () => {
+      const open = branches(this.chosen)
+      for (const [place, { button, twigs }] of lines) {
+        if (place === this.chosen) button.setAttribute('aria-current', 'true')
+        else button.removeAttribute('aria-current')
+        if (!twigs) continue
+        button.setAttribute('aria-expanded', String(open.has(place)))
+        twigs.inert = !open.has(place)
+      }
+    }
+    const choose = (place: Place) => {
+      this.chosen = place
+      if (narrow() && this.side) return this.show(CONTENTS, 1, true)
+      mark()
+      right.replaceChildren(...this.look(place, choose))
+      dress(right, place)
+      if (!right.isConnected) return
+      this.book.fit()
+      right.classList.remove('fresh')
+      void right.offsetWidth // so that it starts again
+      right.classList.add('fresh')
+    }
+    // Only on the smallest screens is there anything to scroll: what is chosen and what is inside it should be in sight.
+    const reveal = () => {
+      const { top, bottom } = lines.get(this.chosen)!.button.parentElement!.getBoundingClientRect(), frame = tree.getBoundingClientRect()
+      tree.scrollTop += Math.min(top - frame.top, Math.max(0, bottom - frame.bottom))
+    }
+    tree.addEventListener('transitionend', (e) => { if (e.propertyName === 'grid-template-rows') reveal() })
+    new ResizeObserver(reveal).observe(tree)
+    mark()
+    right.replaceChildren(...this.look(this.chosen, choose))
+    dress(right, this.chosen)
+    // What is pointed at on one side lights up on the other.
+    for (const side of [tree, right] as HTMLElement[]) {
+      const light = (path?: string) => [tree, right].forEach((el) => el.querySelectorAll<HTMLElement>('[data-path]').forEach((e) => e.classList.toggle('lit', e.dataset.path === path)))
+      side.addEventListener('pointerover', (e: PointerEvent) => { if (e.pointerType === 'mouse') light((e.target as Element).closest<HTMLElement>('[data-path]')?.dataset.path) })
+      side.addEventListener('pointerleave', () => light())
+    }
     return [
-      this.page(0, undefined, 'contents', false, h('h2', { tabindex: '-1' }, 'Contents'), list),
+      this.page(0, undefined, 'contents', false, h('h2', { tabindex: '-1' }, 'Contents'), tree),
       this.page(1, undefined, 'contents', false, right, h('p.covers', {}, h('button.ask', { onclick: () => this.show(FRONT) }, 'Front cover'), h('button.ask', { onclick: () => this.show(BACK) }, 'Back cover'), h('button.ask', { onclick: () => this.show(ABOUT) }, 'About this book'))),
     ]
   }
-  private line(place: Place, deep: number) {
-    return h('li', { 'data-deep': String(deep) }, h('button', { onclick: () => this.show(chapter(place)) }, calledBoth(place), h('i.leader'), h('span.stand', {}, ...standing(this.progress, place)), h('small', {}, String(number(chapter(place), 0)))))
+  /** A first look at a place: where it is, how far along it is, and its stamps. */
+  private look(place: Place, choose: (place: Place) => void) {
+    const { sights, secrets } = score(this.progress, place, true), many = place.children.length > 0
+    const stamps = (kind: 'sight' | 'secret') => spreads.flatMap((s, at) => {
+      if (s.place !== place || s.kind !== kind) return []
+      const el = this.small(s, at), button = el.firstElementChild!
+      button.setAttribute('title', button.getAttribute('aria-label')!)
+      return [el]
+    })
+    const own = [...stamps('sight'), ...stamps('secret')], sheet = h('ol.stamps', {}, ...own)
+    sheet.style.setProperty('--n', String(own.length))
+    return [
+      h('header', {}, this.picture(place), h('div', {}, h('h3', {}, calledBoth(place)), h('p', {}, place.info.tagline))),
+      h('div.ways', {}, h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go there'), h('button.ask', { onclick: () => this.show(chapter(place)) }, `Turn to page ${number(chapter(place), 0)}`),
+        h('p.tally', { title: many ? 'With everything inside' : undefined }, h('span.key.sights', {}, `${sights.found} of ${sights.total} sights`), h('span.key.secrets', {}, `${secrets.found} of ${secrets.total} secrets`))),
+      h('div.scene', {}, chart(place, this.progress, choose), own.length > 0 && sheet),
+    ]
   }
   private picture(place: Place) {
     const el = h('div.shield', { 'aria-hidden': 'true' }, place.arms && h('img', { src: place.arms, alt: '' }))
@@ -437,18 +492,13 @@ export class Logbook {
           h('div', {}, above, h('h3', { tabindex: '-1' }, calledBoth(place)), h('p', {}, place.info.tagline),
             !overview(place) && complete(this.progress, place) ? h('button.more', { onclick: () => this.close(() => this.party(place)) }, 'Watch the celebration') : h('button.go', { onclick: () => this.close(() => this.go(place.path)) }, 'Go there')),
           !overview(place) && complete(this.progress, place) && stuck(place)),
-        ...(sights.total ? [this.heading('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`), things('sight')] : []), overview(place) && this.map(place)),
+        ...(sights.total ? [this.heading('sights', 'Sights', `${sights.found} of ${sights.total} seen. Look for the brown signs.`), things('sight')] : []), overview(place) && chart(place, this.progress, (p) => this.show(chapter(p)))),
       this.page(1, place, 'opening', false,
         ...(overview(place) ? this.inside(place) : [
           this.heading('secrets', 'Secrets', `${secrets.found} of ${secrets.total} found. Small things, with no marker.`), things('secret'),
           ...(place.children.length ? [h('h4', {}, 'Further in'), h('ul.lines.further', {}, ...place.children.map((c) => h('li', {}, h('button', { onclick: () => this.show(chapter(c)) }, ring(share(this.progress, c)), h('span', {}, c.info.name), h('i.leader'), h('small', {}, String(number(chapter(c), 0)))))))] : []),
         ])),
     ]
-  }
-  private map(place: Place) {
-    const el = h('div.atlas')
-    void atlas(place.path).then((draw) => { el.innerHTML = draw })
-    return el
   }
   /** The world and the continents have nothing to find of their own. Their page shows where to look further. */
   private inside({ info, children }: Place) {
