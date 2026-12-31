@@ -38,8 +38,9 @@ const wider = (ring: P2[], by: number) => {
 interface River { pts: T.Vector3[]; wide: number }
 const WIDE: Record<string, number> = { glomma: 0.085, glommaSouth: 0.1, tana: 0.08 }
 
-/** Digs the lakes and the rivers of Norway into the land. `raw` is the ground before that, with the beds of the railways in it, and `rail` how far it is to the nearest one. */
-export function waters(spot: Spot, raw: Height, rail: Height) {
+/** Digs the lakes and the rivers of Norway into the land. `raw` is the ground before that, with the beds of the railways in it, and `rail` how far it is to the nearest one. `doors` is where the landmarks stand: the rivers go around them. */
+export function waters(spot: Spot, raw: Height, rail: Height, doors: Coord[]) {
+  const stand = doors.map(([lat, lon]) => spot(lat, lon)), free = (x: number, z: number) => Math.min(rail(x, z), ...stand.map((v) => Math.hypot(v.x - x, v.z - z) - 0.62))
   const inland = lakes(spot, (ring) => {
     const hs = ring.map(([x, z]) => raw(x, z)).sort((a, b) => a - b)
     // A lake by the railway lies below the rails.
@@ -52,7 +53,7 @@ export function waters(spot: Spot, raw: Height, rail: Height) {
     // A river and a railway like the same valley. It keeps to one side of the rails, and crosses under them at once.
     const BANK = 0.2, E = 0.03
     for (let n = 0; n < 12; n++) {
-      for (const p of pts) { const d = rail(p.x, p.z); if (d >= BANK) continue; const gx = rail(p.x + E, p.z) - rail(p.x - E, p.z), gz = rail(p.x, p.z + E) - rail(p.x, p.z - E), g = Math.hypot(gx, gz) || 1; p.x += (gx / g) * (BANK - d) * 0.5; p.z += (gz / g) * (BANK - d) * 0.5 }
+      for (const p of pts) { const d = free(p.x, p.z); if (d >= BANK) continue; const gx = free(p.x + E, p.z) - free(p.x - E, p.z), gz = free(p.x, p.z + E) - free(p.x, p.z - E), g = Math.hypot(gx, gz) || 1; p.x += (gx / g) * (BANK - d) * 0.5; p.z += (gz / g) * (BANK - d) * 0.5 }
       pts.forEach((p, i) => { if (i && i < pts.length - 1) { p.x = lerp(p.x, (pts[i - 1].x + pts[i + 1].x) / 2, 0.5); p.z = lerp(p.z, (pts[i - 1].z + pts[i + 1].z) / 2, 0.5) } })
     }
     // It never runs uphill, and where the coarse map puts a ridge in its way it cuts through.
