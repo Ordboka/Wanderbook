@@ -85,6 +85,11 @@ body.watching .card { opacity: 0; }
 .dots i.on { background: var(--gold); border-color: var(--gold); }
 .dots.sights i { border-radius: 4px; }
 .dots.sights i.on { background: var(--sight); border-color: var(--sight); }
+/* An empty dot has a clue. It is small, so it answers a little around itself too. */
+.dots button { position: relative; flex: 0 1 12px; min-width: 0; padding: 0; }
+.dots button i { display: block; }
+.dots button::before { content: ''; position: absolute; inset: -7px -2px; }
+.dots button:is(:hover, :focus-visible) i { border-color: var(--gold); background: #e9a92f55; }
 .card .inside { flex: 0 1 auto; min-height: 38px; padding: 7px 14px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #24304a70 #0000; font-size: 15px; font-weight: 500; }
 .card .inside[open] { padding-bottom: 9px; }
 .inside summary { cursor: pointer; font-weight: 600; padding: 1px 0; }
@@ -133,6 +138,8 @@ body.partying .moves { opacity: 0; }
 .find b { font: var(--weight, 700) var(--size, 23px)/1.2 var(--face, Alegreya), var(--title); color: var(--pen); }
 .corner { position: absolute; right: 20px; top: 14px; width: 86px; pointer-events: none; --ground: var(--find); }
 .corner.sight { --ground: var(--stamp); }
+/* Nothing found yet, so an empty frame like in the logbook. */
+.corner .photo.empty { height: 86px; aspect-ratio: auto; font-size: 40px; background: var(--paper); transform: rotate(1.5deg); }
 .corner.all { --ground: var(--accent); color: #fff; }
 .corner .stuck { width: 112px; height: 112px; margin: -6px 0 0 -18px; }
 .corner .stamp { height: 102px; padding-bottom: 12px; font-size: 41px; transform: rotate(1.5deg); --hole: 3.5px; --rim: 18px; }
@@ -160,6 +167,7 @@ body.partying .moves { opacity: 0; }
 .story a { display: inline-block; font-size: 13.5px; color: var(--accent); margin-top: 8px; }
 .term { font-weight: 600; color: #1f6486; text-decoration: underline dotted; text-underline-offset: 3px; padding: 0; }
 .term:hover, .term[aria-expanded=true] { background: #d7ecf3; border-radius: 4px; }
+.term.place { text-decoration-style: solid; text-decoration-thickness: 1px; }
 .topic { background: color-mix(in srgb, var(--pen) 9%, #fff); border-left: 4px solid var(--pen); border-radius: 5px; padding: 11px 15px 13px; margin: 9px 0 11px; }
 .story .topic small { display: block; font-size: 13.5px; color: #47607a; margin: 0; }
 .find .topic b { font-size: 18px; }
@@ -322,6 +330,7 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .slip { font-size: 15px; }
 .slip small { display: block; color: #47607a; }
 .slip a { display: inline-block; margin-top: 6px; font-size: 13.5px; color: var(--accent); }
+.page .slip .go { margin-top: 0; }
 .slip b { font: 700 18px/1.2 var(--title); color: var(--pen); }
 .slip .dismiss { right: -11px; top: -13px; width: 32px; height: 32px; font-size: 20px; }
 .ask { font-size: 15px; font-weight: 600; color: var(--accent); padding: 5px 0; text-decoration: underline; text-underline-offset: 3px; }
@@ -382,6 +391,33 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .maps .shield :is(img, svg) { width: 100%; max-width: 100%; height: 100%; min-height: 0; }
 .maps b { font: var(--weight, 700) 19px/1.2 var(--face, Alegreya), var(--title); color: var(--pen); }
 .logbook .read { font-weight: 400; opacity: .75; } .logbook h3 .read { font-size: .7em; }
+
+/* The index: columns that run on from page to page (backmatter.ts), and the letters along the edge. */
+.page.index { padding-right: 46px; }
+.index .body { display: flex; flex-direction: column; padding-top: 8px; }
+.index :is(.running h2, .running span) { font: 600 15px/1.45 var(--title); color: var(--soft); }
+.index .body > h2 { align-self: flex-start; font: 600 32px/1 var(--title); }
+.index .body > p { margin: 5px 0 12px; color: #565e72; }
+.register { flex: 1; min-height: 0; list-style: none; padding: 0; columns: 2; column-gap: 24px; column-fill: auto; font-size: 14.5px; line-height: 1.3; }
+.register li { break-inside: avoid; padding: 1px 0; overflow-wrap: anywhere; }
+.register li:not(:has(> button:only-child)), .register button:only-child { padding-left: 14px; text-indent: -14px; }
+.register .initial { break-after: avoid; padding: 9px 0 1px; text-indent: 0; }
+.register .initial:first-child { padding-top: 0; }
+.register h3 { font: 600 23px/1 var(--title); color: var(--accent); }
+.register button { padding: 0; text-align: left; border-radius: 3px; }
+.register button:only-child { display: block; width: 100%; }
+.register button:hover { background: #24304a14; }
+.register i { font-style: normal; color: var(--soft); }
+.register small { font-size: .88em; color: var(--soft); }
+.register b { font: 500 1em var(--title); font-variant-numeric: oldstyle-nums; color: var(--accent); }
+.register [data-new], .register [data-new] b { color: var(--soft); }
+.register [data-place] { font-weight: 700; }
+.thumb { position: absolute; right: 0; top: 14px; bottom: 44px; width: 30px; display: flex; flex-direction: column; }
+.thumb button { flex: 1; min-height: 0; padding: 0; display: grid; place-items: center; font: 600 14px/1 var(--title); color: var(--accent); border-radius: 5px 0 0 5px; }
+.thumb button:enabled:hover { background: #24304a14; }
+.thumb [aria-current] { color: #fff; background: var(--accent); }
+.thumb button[aria-current]:hover { background: var(--accent); }
+.thumb :disabled { color: var(--soft); opacity: .45; cursor: default; }
 
 /* The drawings on the trunk (trunk.ts), which can measure the cover (cqw, cqh): behind everything on a cover or a page, or in the middle of it. */
 .cloth { container-type: size; }
@@ -486,13 +522,16 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
   .further .leader { min-width: 0; }
   .further small { min-width: 0; }
   .slip { left: 14px; right: 14px; }
+  .page.index { padding-right: 42px; }
+  .register { columns: 1; font-size: 16px; & li { padding-block: 3px; } }
+  .thumb { width: 34px; top: 8px; }
   .marks, .marks[data-shut] { left: 0; right: 0; bottom: calc(100% - 1px); grid-template-columns: auto auto; justify-content: space-between; padding-right: 36px; }
   .marks > div, .marks .after, .marks[data-shut='back'] .before { gap: 3px; padding: 0 2px; }
-  .ribbon { --wide: 31px; height: 84px; }
+  .ribbon { --wide: min(31px, (100vw - 74px) / var(--ribbons, 1) - 3px); height: 84px; }
   .ribbon:is(:hover, [data-here]) { height: 90px; }
   .ribbon.leaving { height: 0; }
   .ribbon .to { padding-top: 4px; }
-  .ribbon span { width: 25px; max-height: 72px; padding: 4px 0; font-size: 11.5px; line-height: 12px; }
+  .ribbon span { width: calc(var(--wide) - 6px); max-height: 72px; padding: 4px 0; font-size: 11.5px; line-height: 12px; }
   .close { right: -8px; }
 }
 
@@ -505,6 +544,9 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
   .card .inside { width: fit-content; }
   .score { grid-template-columns: 1fr 1fr; gap: 5px 26px; padding: 7px 12px; }
   .score .dots i { display: none; }
+  /* One empty dot is left, big enough for a finger. */
+  .score .dots button { display: none; }
+  .score .dots button:first-of-type { display: block; flex: none; width: 22px; margin: -2px 0 -2px 2px; &::before { inset: -11px; } & i { display: grid; place-items: center; font: 700 13px/1 var(--text); color: var(--soft); &::after { content: '?'; } } }
   .replay { grid-column: 1 / -1; }
   #hud { padding-left: 16px; padding-right: 16px; }
   .card .inside[open] { width: 100%; }

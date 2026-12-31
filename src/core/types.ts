@@ -57,6 +57,8 @@ export interface LocationInfo<K extends string = string> {
   within?: string
   /** Of a country: its ISO code. Signs, stamps and the logbook show what it calls itself (countries.json), and `name` when pointed at. */
   code?: Country
+  /** What else the texts call it, when that is not in its name: the town a page about a region is about, or an English name. All of them can be tapped in the stories of other places. */
+  also?: string[]
   tagline: string
   /** Real position. The parent map uses it when it knows how (see `locate` in a scene). */
   coords?: [lat: number, lon: number]

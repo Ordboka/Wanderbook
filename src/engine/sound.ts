@@ -150,6 +150,8 @@ export const sound = {
     s.start(t)
     s.stop(t + dur + 0.02)
   },
+  /** For a place with instruments of its own: the audio to build them from, where to plug them in, and two seconds of noise. */
+  patch(play: (a: BaseAudioContext, out: AudioNode, noise: AudioBuffer) => void) { const a = ready(); if (a) play(a, bus, noise) },
   /** Silence, also for the notes that are still to come. */
   stop() {
     if (!ac) return
