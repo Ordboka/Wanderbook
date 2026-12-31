@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { dice } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
+import { eaves } from '../../eaves'
 import { FALU, WHITE, flag, home } from '../../shared'
 import { BELFRY, CHURCH, CLOCKS, GARDEN, HORN, ISLAND, KNIFE, LAKE, NUSNAS, PORTAL, R, STATION, ZORN, farmed, inland, level, metres, ways } from './land'
 import { belfry, birch, church, hay, islandChurch, logHouse, museum, portal, rowan, workshop, zornHouse } from './models'
@@ -29,14 +30,14 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
 
   // ---------- rows of houses ----------
   taken.push([-11.9, -7.8, 0.15]) // the bus needs the whole corner here
-  const homes: [number, number, number][] = [], free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && homes.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && inland(x, z) > r + 0.14 && Math.hypot(x, z) < R - 0.8
+  const roofs = eaves(), homes: [number, number, number][] = [], free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && homes.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && inland(x, z) > r + 0.14 && Math.hypot(x, z) < R - 0.8
   let n = 0
   type Sort = 'wood' | 'town' | 'flat' | 'work'
   const build = (x: number, z: number, face: number, kind: Sort, i: number) => {
     const q = n + 1, W = { wood: 0.34, town: 0.5, flat: 0.72, work: 0.85 }[kind], D = { wood: 0.42, town: 0.36, flat: 0.34, work: 0.5 }[kind], r = kind === 'wood' ? 0.3 : W / 2 + 0.04
     if (!free(x, z, r) || ways.near(x, z).d < D / 2 + (kind === 'wood' ? 0.12 : 0.05) || ways.near(x, z, (v) => v.rail).d < 0.36) return
     const c = Math.cos(face), s = Math.sin(face); if ([[-1, -1], [1, -1], [-1, 1], [1, 1]].some(([a, b]) => { const u = (a * W) / 2, v = (b * D) / 2; return ways.near(x + u * c + v * s, z - u * s + v * c).d < 0.14 })) return
-    const t = stand(x, z, face, W, D); if (t.y - t.lo > 0.2) return
+    const t = stand(x, z, face, W, D); if (t.y - t.lo > 0.2 || !roofs(x, z, W, D, face, kind !== 'wood')) return
     t.base(); homes.push([x, z, r]); n++
     if (kind === 'wood') { const c = WOOD[Math.floor(dice(q, 15) * 8)]; home(kit, root, c === FALU ? 'falu' : 'ochre', x, z, { w: W, d: D, h: 0.21 + 0.07 * (q % 2), y: t.y, turn: face, i: q, wall: c, chimney: q % 2 > 0 }) }
     else { const h = kind === 'town' ? 0.38 + 0.2 * dice(q, 14) : kind === 'flat' ? 0.46 : 0.28, c = kind === 'work' ? ['#c3c8cc', '#a9b4b4', '#d6d2c6'][q % 3] : PLASTER[Math.floor(dice(q, 17) * 6)]; kit.block(root, c, W, h, D, x, z, { y: t.y, turn: face, roof: ROOF[(q + i) % 4], trim: '#f6ecd6', lit: 0.6 }) }
