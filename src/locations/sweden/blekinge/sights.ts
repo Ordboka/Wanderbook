@@ -5,7 +5,7 @@ import type { Kit } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { doll, home, limb, show } from '../shared'
 import { ground } from './ground'
-import { cherry, beech, fredrik, oak, ropewalk, springhouse, townhouse, villa, warship } from './models'
+import { cherry, beech, oak, springhouse, villa } from './models'
 
 export type Cue = [number, () => void]
 export type Stage = Pick<World3D, 'kit' | 'root' | 'sound' | 'sparks' | 'act' | 'secret'>
@@ -29,54 +29,6 @@ export const extra = (kit: Kit, p: T.Object3D, c: string, look: Parameters<typeo
 
 export function sights(stage: Stage) {
   const { kit, sound, sparks, act } = stage
-
-  // ---------- a rope as long as the house ----------
-  {
-    const { g, out } = plot(stage, 'ropewalk'), BZ = 0.3, FL = 0.03
-    lawn(kit, g, '#9ac65c', 1.12, 2); kit.box(g, '#b9b3a8', 1.86, 0.026, 0.16, 0, 0, 0.72); kit.box(g, '#cbbfa8', 1.5, 0.018, 0.13, 0.02, 0, -0.3)
-    // The city: straight streets, two churches, and houses in the colours of a cake shop.
-    for (const [x, z, i] of [[-0.86, -0.27, 0], [-0.55, -0.55, 1], [-0.26, -0.55, 2], [0.36, -0.55, 3], [0.66, -0.52, 4], [0.92, -0.3, 5], [-0.46, -0.86, 6], [-0.17, -0.93, 3], [0.4, -0.88, 0]] as const) townhouse(kit, g, x, z, i, 0.008, i % 2 ? 0 : Math.PI / 2, 0.24)
-    const f = fredrik(kit, g, 0.42); f.position.set(0.07, 0.01, -0.66); for (const [x, z, i] of [[-0.8, -0.56, 1], [0.86, -0.62, 2]] as const) cherry(kit, g, x, z, 0, 0.3, i)
-    const { g: house, lid, floor, w } = ropewalk(kit, g, 2.02); house.position.z = BZ
-    // The wheel, and a sledge at the other end that is dragged along as the rope gets shorter.
-    const WX = -w / 2 + 0.07, wheel = kit.live(g, WX, floor + 0.115, BZ), rim = kit.ring(wheel, '#5a3f2c', 0.088, 0.011); rim.rotation.y = Math.PI / 2; for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI; kit.rod(wheel, '#5a3f2c', [0, Math.sin(a) * 0.088, Math.cos(a) * 0.088], [0, -Math.sin(a) * 0.088, -Math.cos(a) * 0.088], 0.006) } kit.box(g, '#6f523a', 0.02, 0.1, 0.02, WX, floor, BZ - 0.09); kit.box(g, '#6f523a', 0.02, 0.1, 0.02, WX, floor, BZ + 0.09)
-    const sledge = kit.live(g, w / 2 - 0.1, floor, BZ); kit.box(sledge, '#6f523a', 0.09, 0.03, 0.2); kit.box(sledge, '#6f523a', 0.02, 0.12, 0.16, 0.02, 0.03, 0)
-    const A = -0.52, B = 0.56, SIZE = 0.36, YY = floor + 0.085, lanes = [-0.105, 0, 0.105], spinners = lanes.map((z, i) => { const m = man(kit, g, ['#e8e0cc', '#4f7a9c', '#c9a25a'][i], { trousers: ['#4a5560', '#5a4636', '#39424c'][i], hat: ['#3a4a5c', '#7a4a34', '#44403c'][i] }, SIZE); const hemp = kit.ball(m.d, '#ead9a0', 0.13, 0, 0.2, 0.02, 0.05, 0.13); return { ...m, hemp, z } }), turner = man(kit, g, '#a4503c', { trousers: '#3a4048', hair: '#d9c9a4' }, SIZE)
-    const yarns = lanes.map(() => { const y = kit.live(g); kit.box(y, '#f3e6b8', 1, 0.009, 0.009, 0.5, -0.0045, 0); return y })
-    // The finished rope: three strands round each other. It is made from the sledge towards the wheel.
-    const N = 34, LONG = 1.12, rope = kit.live(g), twist = kit.live(rope), beads = Array.from({ length: N }, (_, i) => { const b = kit.live(twist, -(i + 0.5) * (LONG / N), 0, 0); for (let k = 0; k < 3; k++) { const a = i * 0.7 + (k * TAU) / 3, m = kit.ball(b, ['#d8b878', '#c39c5c', '#e8cf95'][k], 0.027, 0, Math.sin(a) * 0.014, Math.cos(a) * 0.014, 0.0155, 0.0155); m.rotation.set(0, -Math.cos(a + 1.5) * 0.4, Math.sin(a + 1.5) * 0.4) } return b })
-    const SX = 1.42, SZ = 0.92, ship = kit.live(g, SX, -0.1, SZ), { sails, g: hullOf } = warship(kit, ship, 0.86, true, -0.75); hullOf.rotation.y = -0.35; const puff = kit.live(g); for (const [x, y, r] of [[0, 0, 0.07], [0.07, 0.03, 0.055], [-0.05, 0.04, 0.05]]) kit.ball(puff, '#ffffff', r, x, y, 0)
-    const OUTB = 10.2
-    act('ropewalk', g, {
-      seconds: 17,
-      cues: [[0.8, () => sound.glide(120, 210, { dur: 0.8, vol: 0.08 })], ...Array.from({ length: 9 }, (_, i): Cue => [2 + i * 0.4, () => sound.note([62, 66, 69][i % 3], { voice: 'wood', dur: 0.12, vol: 0.12 })]), [5.62, () => { sound.note(38, { voice: 'wood', dur: 0.2, vol: 0.26 }); sound.glide(700, 300, { dur: 0.3, vol: 0.08 }); sparks.burst(out(B + 0.12, 0.25, BZ), { n: 9, colors: ['#ffe25a', '#ffffff'], up: 0.7, speed: 0.4 }) }], ...Array.from({ length: 11 }, (_, i): Cue => [6.7 + i * 0.27, () => sound.note(50 + i, { voice: 'wood', dur: 0.09, vol: 0.12 })]), [9.7, () => sound.tune('62:.5 66:.5 69:.5 74:1', { bpm: 170, voice: 'wood', vol: 0.15 })], ...[12, 12.2, 12.4, 12.6, 12.8, 13].map((q): Cue => [q, () => sound.hiss({ from: 500, to: 1300, dur: 0.22, vol: 0.1 })]), [13.35, () => { sound.note(33, { voice: 'wood', dur: 0.6, vol: 0.3 }); sound.hiss({ from: 900, to: 90, dur: 0.6, vol: 0.18 }); sound.tune('62:.5 69:.5 74:.5 78:1.5', { bpm: 150, voice: 'brass', vol: 0.12 }) }], [16, () => sound.glide(210, 110, { dur: 0.7, vol: 0.08 })]],
-      play(t) {
-        lid.rotation.x = -1.75 * ramp(t, 0.8, 1.6) * (1 - ramp(t, 15.8, 16.6)) + 0.05 * boing(t, 1.6, 16, 5)
-        const inside = t > 1 && t < 16.3, front = ramp(t, 6.7, 9.6), slide = 0.14 * front; wheel.rotation.x = 7 * Math.max(0, Math.min(t, 5.6) - 1.9) + 14 * Math.max(0, Math.min(t, 9.6) - 6.7); sledge.position.x = w / 2 - 0.1 - slide * hold(t, 6.7, 9.6, 15.6, 16.2)
-        // Down the lane backwards, and one of them does not look behind him.
-        spinners.forEach(({ d, arms, hemp, z }, i) => {
-          d.visible = inside; const end = B - (i === 1 ? -0.1 : 0.03 * i), t1 = [5.3, 5.6, 5.0][i], x = lerp(A, end, part(t, 1.9, t1)), walk = t > 1.9 && t < t1; d.rotation.set(0, 0, 0)
-          const SPOT: [number, number] = [0.44 - i * 0.3, BZ + 0.1], QUAY: [number, number] = [0.72 - i * 0.36, 0.74]
-          if (t < 5.7) { d.position.set(x, floor + (walk ? 0.014 * Math.abs(Math.sin(t * 9 + i)) : 0), BZ + z); d.rotation.y = -Math.PI / 2; if (i === 1) d.rotation.x = -0.35 * hop(t, 5.55, 5.7) }
-          else if (t < 6.4) { if (!stroll(d, t, [end, BZ + z], SPOT, 5.8, 6.4, floor)) d.rotation.y = -Math.PI / 2; if (i === 1) d.rotation.z = 0.25 * Math.sin(t * 14) * hold(t, 5.7, 5.8, 6.1, 6.3) }
-          else if (t < OUTB) { d.position.set(SPOT[0], floor, SPOT[1]); d.rotation.y = t < 9.7 ? Math.PI : 0 }
-          else if (t < 15) { if (!stroll(d, t, SPOT, QUAY, OUTB, OUTB + 0.9, FL)) d.rotation.y = 0.9; d.position.y += 0.06 * Math.abs(Math.sin(t * 9 + i)) * hold(t, 13.3, 13.5, 14.7, 14.9) }
-          else stroll(d, t, QUAY, [A, BZ + z], 15, 15.8, floor)
-          show(hemp, 1 - 0.85 * ramp(t, 2, t1) * (1 - ramp(t, 15, 15.6))); hemp.scale.set(0.13 * hemp.scale.x, 0.05 * hemp.scale.y, 0.13 * hemp.scale.z); hemp.visible = t < 5.8 || t > 15.2
-          const pull = hold(t, 1.8, 2, 5.6, 5.8), carry = hold(t, 9.7, 9.9, 11.9, 12.1), glad = hold(t, 13.3, 13.5, 14.7, 14.9); arms.forEach((a, s) => a.rotation.set(-1.35 * pull + 0.25 * Math.sin(t * 9 + s * 3) * pull - 1.4 * carry - 2.8 * glad, 0, (s ? 1 : -1) * 0.3 * glad))
-        })
-        turner.d.visible = inside; turner.d.position.set(WX + 0.02, floor, BZ + 0.14); turner.d.rotation.y = Math.PI; { const on = t > 1.9 && t < 5.6 ? 1 : t > 6.7 && t < 9.6 ? 2 : 0; turner.arms.forEach((a, s) => a.rotation.set(on ? -1.2 + 0.5 * Math.sin(t * 7 * on + s) : -2.6 * hold(t, 13.3, 13.5, 14.7, 14.9), 0, 0)) }
-        const RX = w / 2 - 0.12 - slide, FX = RX - (LONG - 0.02) * front
-        yarns.forEach((y, i) => { const { d, z } = spinners[i], held = t < 5.75, x1 = held ? d.position.x - 0.05 : FX; y.visible = t > 1.9 && t < 9.6 && x1 > WX + 0.02; y.position.set(WX, YY, BZ + z * 0.7); const zz = held ? BZ + z : BZ, dx = x1 - WX, dz = zz - (BZ + z * 0.7); y.scale.x = Math.max(0.01, Math.hypot(dx, dz)); y.rotation.set(0, Math.atan2(-dz, dx), 0) })
-        // Out of the front, along the quay, and up into the ship.
-        const go = ramp(t, OUTB, OUTB + 0.9), aboard = ramp(t, 11.1, 12); rope.visible = t > 6.7 && t < 12; rope.position.set(lerp(lerp(RX, RX + 0.1, go), SX - 0.2, aboard), YY + 0.1 * ramp(t, 9.7, 10.1) + 0.03 * Math.sin(t * 13) * hold(t, OUTB, OUTB + 0.1, 11, 11.2) + 0.08 * aboard, lerp(BZ, 0.8, go)); rope.scale.x = Math.max(0.02, 1 - aboard); twist.rotation.x = 9 * Math.max(0, Math.min(t, 9.6) - 6.7); beads.forEach((b, i) => (b.visible = front * N > i))
-        sails.forEach((s, i) => (s.scale.y = 0.14 + 0.86 * pop(part(t, 12 + i * 0.2, 12.35 + i * 0.2)) * (1 - ramp(t, 15 + i * 0.1, 15.5 + i * 0.1)))); ship.rotation.z = 0.03 * Math.sin(t * 1.7) + 0.05 * boing(t, 13.35, 9, 2); ship.position.y = -0.1 + 0.008 * Math.sin(t * 2)
-        { const k = part(t, 13.35, 14.6); puff.visible = k > 0 && k < 1; puff.position.set(SX - 0.1 - 0.12 * k, 0.03 + 0.2 * k, SZ + 0.2 + 0.1 * k); puff.scale.setScalar(Math.max(0.01, pop(Math.min(1, k * 4)) * (1 - k * k))) }
-      },
-      idle(t) { ship.rotation.z = 0.02 * Math.sin(t * 1.3); spinners.forEach((s) => (s.d.visible = false)); turner.d.visible = rope.visible = puff.visible = false; yarns.forEach((y) => (y.visible = false)) },
-      focus: 0.08, look: [0.34, 0.26, 0.36], walk: [[0, 0, 36], [9.6, 0, 36], [11.4, 14, 30]], photo: 8.9,
-    })
-  }
 
   // ---------- six glasses before breakfast ----------
   {
@@ -155,6 +107,49 @@ export function sights(stage: Stage) {
       },
       idle(t) { cows.forEach(({ head }, i) => (head.rotation.z = -0.75 + 0.12 * Math.sin(t * 2 + i))) },
       focus: 0.088, look: [0, 0.5, -0.05], walk: [[0, 0, 32]], photo: 8.0,
+    })
+  }
+
+  // ---------- one looks out, one looks back ----------
+  {
+    const { g } = plot(stage, 'emigrants'), PX = 0, PZ = 0.02, TOP = 0.2, METAL = '#93a07a', DARK = '#6f7f5e'
+    lawn(kit, g, '#a5d064', 0.76, 6); kit.area(g, '#e2d6bb', Array.from({ length: 22 }, (_, i): [number, number] => [PX + Math.sin((i / 22) * TAU) * 0.36, PZ + Math.cos((i / 22) * TAU) * 0.29]), { y: 0, h: 0.018 }); kit.box(g, '#b9b3a8', 0.9, 0.026, 0.13, 0, 0, 0.58)
+    kit.box(g, '#a8a198', 0.46, 0.05, 0.26, PX, 0.012, PZ); kit.box(g, '#bdb6ac', 0.4, TOP - 0.05, 0.21, PX, 0.05, PZ); kit.box(g, '#8d867d', 0.26, 0.05, 0.008, PX, 0.1, PZ + 0.107)
+    for (const [x, z, i] of [[-0.55, -0.26, 1], [0.56, -0.28, 3]] as const) cherry(kit, g, x, z, 0, 0.36, i); for (const s of [-1, 1]) { kit.box(g, '#8a6845', 0.17, 0.014, 0.05, s * 0.47, 0.05, 0.2); kit.box(g, '#4a4a4e', 0.012, 0.04, 0.04, s * 0.47 - 0.06, 0.012, 0.2); kit.box(g, '#4a4a4e', 0.012, 0.04, 0.04, s * 0.47 + 0.06, 0.012, 0.2) }
+    // Bronze from top to toe, which does not mean that they feel nothing.
+    const bronze = (skirt: boolean) => { const d = doll(kit, g, METAL, { trousers: DARK, hair: DARK, skin: METAL, ...(skirt ? { skirt: DARK, scarf: DARK } : { hat: DARK }) }), arms = [-1, 1].map((s) => limb(kit, d, METAL, s, 0.17, METAL)); return { d, arms } }, he = bronze(false), she = bronze(true), S = 0.86
+    const trunk = kit.live(she.d, 0.17, 0.02, -0.03); kit.ball(trunk, DARK, 0.075, 0, 0.06, 0, 0.065); kit.ball(trunk, METAL, 0.025, 0, 0.13, 0)
+    // What each of them sees: a field without a single stone in it, and a small red house with somebody on the step.
+    const cloud = () => { const b = kit.live(g); kit.ball(b, '#ffffff', 0.21, 0, 0, 0, 0.145, 0.02); kit.ball(b, '#ffffff', 0.032, 0.02, -0.17, 0, 0.026, 0.015); kit.ball(b, '#ffffff', 0.02, 0.03, -0.215, 0, 0.016, 0.012); return b }
+    const west = cloud(); kit.box(west, '#8fd0f0', 0.26, 0.1, 0.004, 0, 0, 0.02); kit.box(west, '#f0c64a', 0.26, 0.075, 0.004, 0, -0.075, 0.021); kit.ball(west, '#ffdf6a', 0.028, 0.07, 0.06, 0.024, 0.028, 0.004); for (let i = 0; i < 9; i++) kit.box(west, '#d99f2e', 0.008, 0.045, 0.004, -0.11 + i * 0.0275, -0.06 + 0.012 * (i % 2), 0.025)
+    const east = cloud(); kit.box(east, '#a5cf66', 0.26, 0.045, 0.004, 0, -0.085, 0.02); kit.box(east, '#a8432f', 0.12, 0.075, 0.006, -0.02, -0.045, 0.022); kit.cut(east, '#3f3a3c', [[-0.075, 0], [0.075, 0], [0, 0.055]], 0.006).position.set(-0.02, 0.03, 0.022); kit.box(east, '#fbf8ee', 0.026, 0.045, 0.006, -0.03, -0.045, 0.026); kit.box(east, '#fff2b0', 0.022, 0.022, 0.006, 0.014, -0.012, 0.026); kit.box(east, '#a8432f', 0.02, 0.04, 0.005, 0.015, 0.05, 0.02); kit.ball(east, '#e39a3c', 0.014, 0.08, -0.034, 0.026, 0.02, 0.005); kit.ball(east, '#e39a3c', 0.01, 0.08, -0.008, 0.026, 0.01, 0.005)
+    // The ship that will not wait for ever.
+    const ship = kit.live(g), sea = -0.13, hullOf = kit.boat(ship, 0, 0, { color: '#4f3a2c', len: 0.74, cabin: '' }); hullOf.userData.live = false; kit.box(hullOf, '#b98f5c', 0.5, 0.02, 0.16, -0.02, 0.075, 0); kit.box(hullOf, '#f4efe0', 0.12, 0.06, 0.13, -0.22, 0.085, 0)
+    const sails = [-0.13, 0.13].map((x, i) => { kit.rod(ship, '#6b4a34', [x, 0.05, 0], [x, 0.62 - 0.05 * i, 0], 0.011); return [0.2, 0.38].map((y, k) => { const q = kit.live(ship, x + 0.018, y + 0.13, 0); kit.rod(q, '#6b4a34', [0, 0, -0.13 + 0.02 * k], [0, 0, 0.13 - 0.02 * k], 0.007); kit.box(q, '#f8f3e4', 0.012, 0.135, 0.23 - 0.04 * k, 0.008, -0.14, 0); return q }) }).flat(); kit.rod(ship, '#6b4a34', [0.3, 0.09, 0], [0.5, 0.19, 0], 0.009)
+    const waver = man(kit, ship, '#c9563c', { skirt: '#3f5f8a', hair: '#e2c069' }, 0.34); waver.d.position.set(0.03, 0.09, 0.04); waver.d.rotation.y = Math.PI; const cloth = kit.live(waver.arms[1], 0.02, -0.18, 0); kit.box(cloth, '#ffffff', 0.09, 0.07, 0.008, 0.045, -0.06, 0)
+    const TURN = 8.5, HUG = 11.9, BACK = 14.2, FAR = 1.9
+    act('emigrants', g, {
+      seconds: 17,
+      cues: [[0.8, () => sound.note(43, { voice: 'bell', dur: 0.5, vol: 0.1 })], [1.4, () => sound.tune('67:1 71:1 74:2', { bpm: 170, voice: 'wood', vol: 0.12 })], [2.9, () => sound.tune('69:1 65:1 62:2', { bpm: 150, voice: 'wood', vol: 0.12 })], [4.7, () => sound.glide(190, 320, { dur: 0.6, vol: 0.06 })], [5.5, () => { sound.note(38, { voice: 'bell', dur: 0.5, vol: 0.17 }); sound.note(50, { voice: 'wood', dur: 0.15, vol: 0.2 }) }], [6.2, () => sound.hiss({ from: 400, to: 1000, dur: 1.4, vol: 0.08 })], [7.6, () => { sound.note(74, { voice: 'bell', vol: 0.13, dur: 0.6 }); sound.note(74, { voice: 'bell', vol: 0.13, dur: 0.8, delay: 0.25 }) }], [TURN, () => sound.glide(160, 110, { dur: 0.8, vol: 0.06, type: 'sawtooth' })], [TURN + 1, () => sound.tune('62:1 65:1 69:1 r:.5 67:1 71:1 74:2', { bpm: 170, voice: 'wood', vol: 0.11 })], [HUG + 0.4, () => sound.tune('62:1 69:1 66:1 74:2', { bpm: 140, voice: 'glass', vol: 0.13 })], [13.3, () => sound.hiss({ from: 900, to: 350, dur: 1.5, vol: 0.07 })], [BACK + 1, () => sound.note(43, { voice: 'bell', dur: 0.6, vol: 0.1 })]],
+      play(t) {
+        const awake = hold(t, 0.7, 1.1, 15.2, 15.7), pull = hold(t, 4.6, 5.4, 5.5, 5.62), yank = boing(t, 5.55, 12, 5), swap = hold(t, TURN, TURN + 0.8, BACK, BACK + 0.8), near = hold(t, HUG, HUG + 0.5, 13.6, 14.1)
+        // He faces the sea and the visitor, she the land. When both have seen what the other sees, they do not look at either.
+        const face = [lerp(lerp(0, -Math.PI + 0.35, swap), 1.35, near), lerp(lerp(Math.PI - 0.35, 0.05, swap), -1.35, near)]
+        ;[he, she].forEach(({ d, arms }, i) => {
+          const s = i ? 1 : -1, bob = 0.012 * Math.abs(Math.sin(t * 6 + i)) * awake * (1 - near) + 0.03 * hop(t, 0.7, 1.05) + 0.05 * hop(t, 7.7, 8.0) * (i ? 0 : 1)
+          d.position.set(PX + s * (0.095 - 0.03 * near), TOP + bob, PZ + (i ? -1 : 1) * (0.05 * pull) + 0.012 * yank); d.rotation.set((i ? -0.1 : 0.1) * pull * 0 + 0.14 * pull + 0.1 * yank, face[i], (i ? 1 : -1) * 0.12 * near); d.scale.setScalar(S)
+          const point = i ? 0 : hold(t, 1.4, 1.7, 2.6, 2.8) + hold(t, 7.8, 8.0, 8.4, 8.6), wave = i ? hold(t, 2.9, 3.1, 4.1, 4.3) + hold(t, TURN + 1, TURN + 1.2, 11.2, 11.5) : hold(t, TURN + 1, TURN + 1.2, 11.2, 11.5)
+          arms.forEach((a, k) => { const out = k !== i; a.rotation.set(-1.45 * near - (out ? 1.6 * point + (2.5 + 0.35 * Math.sin(t * 9)) * wave : 0.35 * (1 - near) * (1 - pull) + 1.0 * pull * -1), 0, (k ? 1 : -1) * 0.25 * near) })
+        })
+        trunk.rotation.z = 0.2 * boing(t, 5.55, 9, 3)
+        const field = Math.max(hold(t, 1.4, 1.75, 4.4, 4.6), hold(t, TURN + 0.9, TURN + 1.2, 11.5, 11.7)), house = Math.max(hold(t, 2.9, 3.25, 4.4, 4.6), hold(t, TURN + 0.9, TURN + 1.2, 11.5, 11.7)), side = t > 7 ? 1 : -1
+        show(west, pop(field)); west.position.set(PX + side * 0.27, TOP + 0.76, PZ + 0.02 * Math.sin(t * 2)); show(east, pop(house)); east.position.set(PX - side * 0.27, TOP + 0.76, PZ + 0.02 * Math.sin(t * 2 + 1))
+        // From the west, past the quay, and on without them.
+        const x = t < 9 ? lerp(-FAR, 0.0, ramp(t, 5.8, 8.2)) : lerp(0.0, FAR, ramp(t, 13, 16.2)); ship.visible = t > 5.8 && t < 16.3; ship.position.set(x, sea + 0.008 * Math.sin(t * 2), 1.06); ship.rotation.set(0.03 * Math.sin(t * 1.6), 0, 0.02 * Math.sin(t * 1.9)); ship.scale.setScalar(Math.max(0.01, Math.min(1, part(t, 5.8, 6.4), 1 - part(t, 15.6, 16.3)))); const wind = 1 - hold(t, 7.7, 8.1, 12.8, 13.2) * 0.75; sails.forEach((q) => (q.scale.y = wind))
+        waver.arms.forEach((a, k) => a.rotation.set(k ? -2.7 - 0.45 * Math.sin(t * 9) : -0.2, 0, 0)); cloth.rotation.x = 0.5 * Math.sin(t * 9 + 1)
+      },
+      idle() { west.visible = east.visible = ship.visible = false },
+      focus: 0.066, look: [0, 0.86, 0.15], walk: [[0, 0, 22]], photo: 10.3,
     })
   }
 }

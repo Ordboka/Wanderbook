@@ -3,22 +3,9 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Blekinge',
   kind: 'area',
-  tagline: 'The garden of Sweden: oaks down to the water, a thousand small green islands and a city built for the navy. It is early in May, early in the morning, and the cherry trees are out.',
+  tagline: 'The garden of Sweden: oaks down to the water, a thousand small green islands and a town built for the navy. It is early in May, early in the morning, and the cherry trees are out.',
   coords: [56.27, 15.2],
   sights: {
-    ropewalk: {
-      name: 'Karlskrona, and the long way to a rope',
-      icon: '🪢',
-      fact: 'Karlskrona was built from 1680 as a whole city for the navy, on islands. Ships had sails, and sails need rope. So in came a ropewalk, a workshop 300 metres long. The ropemakers walked through it forwards and backwards. It is Sweden’s longest wooden building.',
-      more: `Until 1679 the main island belonged to a farmer called Vittus Andersson. Then the king wanted it for his fleet, and the farmer had to sell. Where he had his fields there are now wide streets, two big churches and a naval base. The navy never left, and the old city and its shipyard are on UNESCO’s list of world heritage.
-
-The ropewalk is from 1692. A rope cannot be longer than the place where it is twisted, which is why it had to be so long. It started as hemp, a plant. The hemp was spun to yarn, the yarn twisted to strands and the strands laid to a rope. In 1726 there were 75 people working here, and on some days 250 men from the navy came to help.
-
-A big sailing warship was a hungry customer. HMS Victory, the British one, needed 50 kilometres of rope.
-
-The last piece was made here on 30 December 1960. The building is still there, on the island of Lindholmen, and now and then somebody shows visitors how it was done.`,
-      source: 'https://en.wikipedia.org/wiki/Ropewalk_(Karlskrona)',
-    },
     brunn: {
       name: 'Ronneby Brunn: breakfast is at nine',
       icon: '⛲',
@@ -41,21 +28,21 @@ In spite of the leather and the spikes, people behave. “It is a very calm fest
 Norje sounds exactly like Norge, which is what Norwegians call their country. It has nothing to do with it. The name is thought to come from an old word for a narrow sound.`,
       source: 'https://swedenrock.com/en/about-sweden-rock-festival',
     },
+    emigrants: {
+      name: 'One looks out, one looks back',
+      icon: '🧳',
+      fact: 'In the 1800s thousands upon thousands of Swedes left for [America](america). The bronze couple by the harbour in Karlshamn is about to do the same. He looks out to sea, at the future. She looks back, at everybody who is staying. In a moment it will be too late to say no.',
+      more: `That moment is what the artist wanted: the very last one when you can still change your mind. His name was Axel Olsson, and he had the idea in 1956. The town collected most of the money, and on 20 June 1959 the couple was unveiled.
+
+One of the guests was Vilhelm Moberg, who had written a much loved series of novels about a farmer and his wife who leave for America. So everybody knew at once who these two must be: Karl Oskar and Kristina, from the books. No, said the artist, they are nobody in particular. They stand for all of those who left.
+
+It did not help. The author used their picture to advertise one of the books, and Karl Oskar and Kristina is what they are still often called.
+
+Since 1994 there has been a couple a lot like them on a square in Lindström, Minnesota. So somebody got there.`,
+      source: 'https://sv.wikipedia.org/wiki/Utvandrarmonumentet',
+    },
   },
   secrets: {
-    rosenbom: {
-      name: 'Lift my hat yourself',
-      icon: '🎩',
-      difficulty: 'easy',
-      clue: 'Outside a red church in Karlskrona stands somebody who never puts his hand out. He would like you to do it.',
-      fact: 'Rosenbom is a beggar made of wood. His board asks you to lift his hat and drop in a coin, and it goes to people who need it. In a famous old children’s book the bronze king of Karlskrona stamps through the night after [Nils](nils), a very small boy. Guess where he hides.',
-      more: `He has stood outside the Admiralty Church at least since the late 1700s. This one is a copy from 1956. The old one has moved into the church, where it is warmer. In 2010 he was making 50,000 to 60,000 kronor a year.
-
-The king is Charles XI, who founded the city. In [Selma Lagerlöf](selma)’s book the boy has been rude to his statue, which climbs down and comes after him with a stick. Rosenbom puts the boy under his hat, keeps a straight face and sends the king to look in the shipyard.
-
-The king is not a man to go alone. Rosenbom has to come along, with the boy on his head, and the two old gentlemen get so interested in ships that they forget what they came for. When the sun comes up, both of them are gone.`,
-      source: 'https://standardebooks.org/ebooks/selma-lagerlof/the-wonderful-adventures-of-nils/velma-swanston-howard/text/karlskrona',
-    },
     submarine: {
       name: 'Whiskey on the rocks',
       icon: '⚓',
@@ -82,18 +69,26 @@ It was more serious than it sounds. Soviet warships gathered outside, and the Sw
 The people nearby have more stories about it, and in most of them it ends worse than for the man with the hammer. After some 1,300 years there is still no piece missing.`,
       source: 'https://sagobygden.blog/tag/bjorketorpsstenen/',
     },
+    kiss: {
+      name: 'A stop for kisses',
+      icon: '💋',
+      difficulty: 'hidden',
+      clue: 'Three arches over a bay, far in the south-west. Somebody is standing in the middle of the bridge, waiting for something. It is not the bus.',
+      fact: 'In Sölvesborg there is a bridge just for feet and bicycles, 760 metres long. It soon became a place for people in love. The head of the council thought that was a good thing, and encouraged everybody to show it openly, for example at special kissing stops.',
+      more: `We have not found a timetable.
+
+The bridge opened in May 2013. Three arches carry it from the middle of the town to a small island called Kaninholmen, the rabbit island. From there a lower bridge goes on to another island and the far side of the bay. All of it together is 600 tonnes of steel.
+
+In 2016 the American news channel CNN put it on a list of the eleven most spectacular bridges in the world. As for the benches on it, they are said to be used for more than resting the legs.`,
+      source: 'https://sv.wikipedia.org/wiki/S%C3%B6lvesborgsbron',
+    },
   },
   topics: {
-    nils: {
-      name: 'Nils Holgersson',
-      text: 'A lazy farm boy who is rude to a gnome and is made as small as a thumb for it. He sees all of Sweden from the back of a goose, and learns some manners. The book is from 1906, and was written to teach children geography.',
-      source: 'https://en.wikipedia.org/wiki/The_Wonderful_Adventures_of_Nils',
-    },
-    selma: {
-      name: 'Selma Lagerlöf',
-      when: 'Writer, 1858–1940',
-      text: 'A teacher from Värmland who became one of Sweden’s best loved writers. In 1909 she was the first woman to win the Nobel Prize in Literature.',
-      source: 'https://en.wikipedia.org/wiki/Selma_Lagerl%C3%B6f',
+    america: {
+      name: 'The Swedes who left',
+      when: '1800s and early 1900s',
+      text: 'About 1.3 million Swedes moved to the United States. Many were poor farmers who had heard about large, flat and cheap fields in the Midwest. Others wanted to believe in God in their own way, which the Swedish church did not like.',
+      source: 'https://en.wikipedia.org/wiki/Swedish_emigration_to_the_United_States',
     },
     runes: {
       name: 'Runes',
