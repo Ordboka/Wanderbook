@@ -37,7 +37,7 @@ function church(world: Stage) {
       const up = hold(t, 0.4, 2.2, 14.4, 16.1), past = hold(t, 5.4, 6.6, 14.6, 15.4)
       g.position.y = y + HIGH * up + 0.015 * Math.sin(t * 2.4) * up; g.rotation.z = 0.012 * Math.sin(t * 1.7) * up
       show(meadow, past); show(dig, hold(t, 0.4, 0.6, 5.3, 5.8)); stump.visible = t < 16.2
-      diggers.forEach(({ d, arm, other }, i) => { const s = i ? 1 : -1; show(d, hold(t, 0.5, 1, 5.2, 5.7), 0.5); d.position.set(X + s * 0.32, 0.01, 0.13 - 0.2 * i); face(d, -s, i ? 0.25 : -0.3); d.rotation.order = 'YXZ'; d.rotation.x = 0.5 - 0.4 * (i ? ramp(t, 4, 4.4) : 0.4 * ramp(t, 4.2, 4.5)); arm.rotation.x = -1.1 + 0.22 * Math.sin(t * 13 + i) * (1 - ramp(t, 3.9, 4.1)); other.rotation.x = i ? -0.6 - 1.7 * ramp(t, 3.9, 4.4) : -0.5 }); jaw.visible = t > 3.9
+      diggers.forEach(({ d, arm, other }, i) => { const s = i ? 1 : -1; show(d, hold(t, 0.5, 1, 5.2, 5.7), 0.58); d.position.set(X + s * 0.32, 0.01, 0.13 - 0.2 * i); face(d, -s, i ? 0.25 : -0.3); d.rotation.order = 'YXZ'; d.rotation.x = 0.5 - 0.4 * (i ? ramp(t, 4, 4.4) : 0.4 * ramp(t, 4.2, 4.5)); arm.rotation.x = -1.1 + 0.22 * Math.sin(t * 13 + i) * (1 - ramp(t, 3.9, 4.1)); other.rotation.x = i ? -0.6 - 1.7 * ramp(t, 3.9, 4.4) : -0.5 }); jaw.visible = t > 3.9
       // Up it grows again, and they come and stand around it.
       const grown = pop(part(t, 6, 7.6)); show(birch, t < 6 ? 0 : grown * (1 - ramp(t, 14.2, 14.7))); crown.scale.setScalar(Math.max(0.01, ramp(t, 6.5, 8))); birch.rotation.set(0, 0, 1.5 * part(t, 12.8, 13.5) ** 2 + 0.05 * boing(t, 13.5, 22, 5) + hits.reduce((s, h) => s + 0.05 * boing(t, h, 26, 7), 0)); crown.rotation.z = 0.03 * Math.sin(t * 1.6)
       guests.forEach(({ o, a, r }, i) => {
@@ -45,13 +45,13 @@ function church(world: Stage) {
         show(o, ramp(t, 6.6 + i * 0.09, 7.1 + i * 0.09) * (1 - ramp(flee, 0.75, 1)), i === 7 || i === 8 ? 1 : i % 2 ? 0.5 : 0.62); o.position.set(x, 0.03 + (moving ? 0.02 * Math.abs(Math.sin(t * (flee ? 16 : 8) + i)) : 0) + (i > 6 ? 0.07 * hop(t, 9.8 + i * 0.1 - 0.7, 10.15 + i * 0.1 - 0.7) : 0), z)
         const inward = Math.atan2(z, -(x - X)), turn = ramp(t, 11.3 + (i % 4) * 0.12, 11.65 + (i % 4) * 0.12); o.rotation.y = inward + Math.PI * turn; o.head.rotation.z = 0.4 * hold(t, 9.2 + i * 0.05, 9.7, 11, 11.3)
       })
-      show(feller.d, hold(t, 9.4, 9.8, 15.2, 15.6), 0.54); stroll(feller.d, t, [[9.4, X + 0.55, 1.05], [10.8, X + 0.06, 0.24], [13.9, X + 0.06, 0.24], [15.5, X + 0.5, 1.1]], 0.025, [X, 0]); { let s = -0.5; for (const h of hits) s += -1.6 * hold(t, h - 0.45, h - 0.12, h - 0.1, h); feller.arm.rotation.x = s; feller.other.rotation.x = -0.4 }
+      show(feller.d, hold(t, 9.4, 9.8, 15.2, 15.6), 0.62); stroll(feller.d, t, [[9.4, X + 0.55, 1.05], [10.8, X + 0.06, 0.24], [13.9, X + 0.06, 0.24], [15.5, X + 0.5, 1.1]], 0.025, [X, 0]); { let s = -0.5; for (const h of hits) s += -1.6 * hold(t, h - 0.45, h - 0.12, h - 0.1, h); feller.arm.rotation.x = s; feller.other.rotation.x = -0.4 }
       // The last guest has not heard.
       const slow = [[16.2, -1.0, 1.0], [18, -0.5, 0.48], [19.7, -0.5, 0.48], [20.8, -1.05, 0.95]] as [number, number, number][]; show(late, stay(t, 16.2, 20.9), 0.62); stroll(late, t, slow, 0.02, [-0.5, 0], -Math.PI / 2); late.head.rotation.z = 0.35 * hold(t, 18.3, 18.6, 19.3, 19.6)
       g.door.rotation.y = -1.7 * hold(t, 18.1, 18.4, 19.25, 19.5); show(priest, hold(t, 18.1, 18.2, 19.35, 19.45), 0.36); priest.position.set(-0.5, 0.01, 0.1 + 0.07 * hold(t, 18.3, 18.6, 19, 19.3)); priest.rotation.y = 0
       const ring = hold(t, 16.4, 16.8, 19.2, 20.2); tower.bells.forEach((b, i) => { b.rotation.x = 0.7 * Math.sin((t - 16.5) * TAU * RING + i * 0.5) * ring })
     },
-    focus: 0.17, look: aim, photo: 9.7,
+    focus: 0.135, look: aim, photo: 9.7,
   })
 }
 
@@ -145,14 +145,14 @@ function stadium(world: Stage) {
       { const { d, arm } = sun[1], up = hold(t, 4.8, 5.2, 7, 7.4), go = hold(t, 5.2, 5.9, 6.5, 7); lie(d, 1 - up); if (up > 0) { d.position.set(-0.02 * go, 0.012 + 0.035 * (1 - up), 0.12 * (1 - up) - 0.3 * go); d.rotation.y = Math.PI * hold(t, 5, 5.3, 6.45, 6.7) } arm.rotation.x = -1.5 * hold(t, 5.8, 6.1, 6.3, 6.6) - 2.1 * hold(t, 7.3, 7.6, 8.1, 8.3); show(drink, ramp(t, 6.2, 6.3)) }
       racers.forEach(({ s, gun, aimed, poles }, i) => {
         const prone = hold(t, 12.6 + i * 0.08, 12.95 + i * 0.08, 14.45, 14.8), lane = V(TX + (i - 1) * 0.3, 0.035, 0.14), before = 0.62 * smooth(part(t, 11.5 + i * 0.12, 12.5 + i * 0.12)) - 0.13 * 0, after = 0.62 + 1.33 * part(t, 14.9 + i * 0.22, 17.5 + i * 0.22), k = (t < 13.5 ? before : after) + 0.02, into = hold(t, 12.2 + i * 0.08, 12.75 + i * 0.08, 14.6 + i * 0.12, 15.1 + i * 0.22)
-        way(k, a); way(k + 0.01, b); s.g.position.lerpVectors(a, lane, into); show(s.g, hold(t, 11.5 + i * 0.12, 11.8 + i * 0.12, 17.3 + i * 0.15, 17.6 + i * 0.15), 0.44)
+        way(k, a); way(k + 0.01, b); s.g.position.lerpVectors(a, lane, into); show(s.g, hold(t, 11.5 + i * 0.12, 11.8 + i * 0.12, 17.3 + i * 0.15, 17.6 + i * 0.15), 0.5)
         const head = Math.atan2(b.x - a.x, b.z - a.z), d = Math.atan2(Math.sin(Math.PI - head), Math.cos(Math.PI - head)); s.g.rotation.y = head + d * into; s.body.rotation.x = 0.35 * (1 - prone) + 1.35 * prone; s.body.position.y = -0.1 * prone; const go = (1 - into) * Math.sin(t * 11 + i); s.arms.forEach((m, j) => { m.rotation.x = lerp(-0.5 + 0.8 * go * (j ? 1 : 1), -2.5, prone) }); s.g.children.forEach((q, j) => { if (q !== s.body && j > 0 && j < 3) q.rotation.y = 0.22 * (j === 1 ? -1 : 1) * (1 - into) }); gun.visible = prone < 0.3; aimed.visible = !gun.visible; poles.forEach((p) => (p.visible = prone < 0.3))
       })
       dots.forEach((row, r) => row.forEach((w, i) => show(w, hold(t, SHOTS[i] + r * 0.05, SHOTS[i] + 0.08 + r * 0.05, 18, 18.4))))
       crowd.forEach((d, i) => { d.position.y = 0.07 * ((i % 4) + 1) + 0.03 * Math.abs(Math.sin(t * 7 + i)) * hold(t, 12.6, 13, 17, 17.5) })
     },
     idle(t) { crowd.forEach((d, i) => { d.rotation.y = 0.5 * Math.sin(t * 0.5 + i * 2) }) },
-    focus: 0.165, look: [0.1, 0.2, 0.2], walk: [[0, 0, 46]], photo: 6.35,
+    focus: 0.135, look: [0.1, 0.2, 0.2], walk: [[0, 0, 46]], photo: 6.35,
   })
 }
 
@@ -181,6 +181,6 @@ function lake(world: Stage) {
       wind.forEach((w, i) => { const k = (t * 0.62 + dice(i, 1)) % 1, near = t < 12.5 ? s : gran, d = near - 2.2 + 4.4 * k, on = hold(t, 0.6, 1.2, 12.2, 13); show(w, on * Math.sin(k * Math.PI)); w.rotation.y = put(w, Math.max(0.1, d), -0.55 + 1.1 * dice(i, 2), false); w.position.y = ICE + 0.12 + 0.45 * dice(i, 3) })
       const eye = t < 12.6 ? s : lerp(s, gran, ramp(t, 12.6, 13.4)); skate.at(eye, a); aim.position.set(a.x, ICE + 0.2, a.z)
     },
-    focus: 0.155, look: aim, photo: 3.6,
+    focus: 0.135, look: aim, photo: 3.6,
   })
 }

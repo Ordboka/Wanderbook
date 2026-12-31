@@ -17,7 +17,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
 
   // ---------- what everybody knows ----------
   { const h = kit.group(root, HALL[0], level(HALL) + 0.01, HALL[1]); h.rotation.y = -Math.PI / 2; h.scale.setScalar(1.2); townHall(kit, h); flag(kit, root, 9.62, level(HALL), 1.65, 0.75).scale.multiplyScalar(0.75) }
-  { const y = level(SQUARE); kit.box(root, '#cfc4b4', 0.98, 0.03, 0.9, SQUARE[0] - 0.12, y - 0.001, SQUARE[1] + 0.06); const g = kit.group(root, 7.82, y + 0.015, 0.42 + 0.07); theatre(kit, g); for (const [x, z] of [[7.4, 0.86], [8.19, 0.86]]) kit.lamp(root, x, z, y, 0.5) }
+  { const y = level(SQUARE); const g = kit.group(root, 7.82, y + 0.015, 0.42 + 0.07); theatre(kit, g); for (const [x, z] of [[7.4, 0.86], [8.19, 0.86]]) kit.lamp(root, x, z, y, 0.5) }
   { const g = kit.group(root, MUSEUM[0], level(MUSEUM) + 0.01, MUSEUM[1]); museum(kit, g); republic(kit, root, 8.42, level(YARD) - 0.02, -4.3, 0.8, 0.8) }
   // Old houses with grass on the roof, now with snow on the grass.
   for (const [i, [x, z, t]] of ([[7.35, -5.75, 0.3], [7.95, -5.85, -0.2], [8.55, -5.6, 1.2], [7.6, -6.45, 1.5], [8.3, -6.6, 0.2]] as const).entries()) { const s = stand(x, z, t, 0.32, 0.4); s.base(); taken.push([x, z, 0.35]); const g = kit.house(root, ['#6b4a36', '#7a5640', FALU][i % 3], x, z, { w: 0.32, d: 0.4, h: 0.17, y: s.y, turn: t, roof: '#f4f7f8', trim: i % 3 === 2 ? WHITE : '#5a3f30', pitch: 0.42, chimney: i % 2 === 0 }); kit.box(g, '#8f9a5a', 0.4, 0.014, 0.5, 0, 0.165, 0) }

@@ -60,12 +60,12 @@ function president(world: Stage) {
       set.visible = t > 0
       // Down on to the roof of the town hall, and off again while he is talking.
       const down = ramp(t, 0.2, 4.1), off = part(t, 8.6, 13.5), o2 = off * off; balloon.position.set(X - 2.4 * (1 - down) + 1.9 * o2, TOP + 1.7 * (1 - down) + 0.03 * Math.abs(boing(t, 4.1, 14, 4)) + 2.3 * o2, ROOF - 0.16 + 1.3 * (1 - down) - 1.7 * o2); balloon.rotation.z = -0.08 * Math.sin(part(t, 0.2, 4.1) * Math.PI) + 0.12 * boing(t, 4.1, 9, 2.4) + 0.05 * Math.sin(t * 1.3) * off; show(balloon, hold(t, 0.05, 0.6, 12.4, 13.4), 0.82); show(flame, hold(t, 0.4, 0.5, 1.2, 1.3) + hold(t, 2, 2.1, 2.6, 2.7))
-      const fear = hold(t, 11.6, 11.9, 12.7, 13), climb = part(t, 14, 16.1), out = ramp(t, 4.5, 5.1), d = pres.d; show(d, stay(t, 0.05, 17.8), 0.5)
+      const fear = hold(t, 11.6, 11.9, 12.7, 13), climb = part(t, 14, 16.1), out = ramp(t, 4.5, 5.1), d = pres.d; show(d, stay(t, 0.05, 17.8), 0.58)
       if (t < 5.1) d.position.set(lerp(balloon.position.x, X - 0.02, out), lerp(balloon.position.y + 0.035, TOP + 0.01, out) + 0.12 * hop(t, 4.5, 5.1), lerp(balloon.position.z, ROOF, out)); else if (t < 14) { const k = ramp(t, 13.5, 14); d.position.set(lerp(X - 0.02, X - 0.12, k), TOP + 0.01, lerp(ROOF, ROOF + 0.09, k)) } else d.position.set(X - 0.12, lerp(TOP, FOOT.y, climb) + 0.012 * Math.abs(Math.sin(climb * 26)), lerp(ROOF + 0.17, FOOT.z + 0.03, climb))
       d.rotation.y = Math.PI * (hold(t, 11.2, 11.6, 13.4, 13.9) * 0.9 + hold(t, 13.9, 14.1, 16.1, 16.5)); const talk = hold(t, 5.1, 5.4, 10.8, 11.1); show(horn, talk); pres.arm.rotation.x = -2.35 * talk - 2.6 * hold(t, 14.2, 14.5, 17, 17.4) - 2.4 * fear; pres.arm.rotation.z = -0.35 * talk + 0.35 * Math.sin(t * 8) * hold(t, 14.3, 14.6, 17, 17.3); pres.other.rotation.set(-(1.3 + 0.6 * Math.sin(t * 5)) * talk - 2.4 * fear - 1.5 * hold(t, 13.9, 14.1, 16.1, 16.3), 0, 0)
       // One half laughs, the other half means it. Then they change places.
       people.forEach(({ d: p, arm, other, x, z, half }, i) => {
-        const a = hold(t, 5.6, 5.9, 7.9, 8.2), b = hold(t, 8.1, 8.4, 10.8, 11.1), fun = half ? a : b, firm = half ? b : a, there = hold(t, 11.4 + i * 0.03, 11.7 + i * 0.03, 13, 13.4), glad = hold(t, 16.1, 16.4, 17.2, 17.5); show(p, stay(t, 0.05 + (i % 5) * 0.06, 17.8), 0.46)
+        const a = hold(t, 5.6, 5.9, 7.9, 8.2), b = hold(t, 8.1, 8.4, 10.8, 11.1), fun = half ? a : b, firm = half ? b : a, there = hold(t, 11.4 + i * 0.03, 11.7 + i * 0.03, 13, 13.4), glad = hold(t, 16.1, 16.4, 17.2, 17.5); show(p, stay(t, 0.05 + (i % 5) * 0.06, 17.8), 0.5)
         const gap = i % 7 === 2 || i % 7 === 3 ? 1 : 0, aside = gap * hold(t, 12.7, 13.2, 17.9, 18), sx = x + (i % 7 === 2 ? -0.09 : 0.08) * aside; p.position.set(sx, G(sx, z) + 0.05 * Math.abs(Math.sin(t * 9 + i)) * fun + 0.07 * Math.abs(Math.sin(t * 8 + i)) * glad, z); p.rotation.set(-0.22 * fun + 0.06 * Math.sin(t * 18 + i) * fun, Math.PI + (x - X) * 0.5, 0)
         arm.rotation.set(-1.25 * firm - 2.5 * there - 2.7 * glad, 0, -0.75 * firm); other.rotation.set(-0.7 * fun - 2.7 * glad, 0, 0.4 * fun)
       })
@@ -74,7 +74,7 @@ function president(world: Stage) {
       helpers.forEach(({ d: p, arm, other }, i) => { show(p, stay(t, 11.7, 17.8), 0.48); const x = FOOT.x + lerp(lerp(1.05, 0.3, carry) - i * 0.45, i ? -0.16 : 0.16, raise), z = FOOT.z + 0.07 + 0.02 * i; p.position.set(x, G(x, z) + 0.01 * Math.abs(Math.sin(t * 12)) * (1 - raise), z); p.rotation.y = lerp(-Math.PI / 2, Math.PI + (i ? 0.7 : -0.7), raise); arm.rotation.x = other.rotation.x = -1.3 })
     },
     idle(t) { pole.rotation.y = 0.18 * Math.sin(t * 0.9) },
-    focus: 0.13, look: [-0.02, TOP - PY - 0.22, 0.3], walk: [[0, -4, 33]], photo: 9.1,
+    focus: 0.135, look: [-0.02, TOP - PY + 0.18, 0], walk: [[0, -3, 31]], photo: 9.1,
   })
 }
 
@@ -104,20 +104,20 @@ function powder(world: Stage) {
       smoke.forEach((s, i) => { const early = i < 3, a = early ? 6.3 + i * 0.3 : BANG + (i - 3) * 0.05, k = part(t, a, a + (early ? 1.1 : 2.4)), size = (early ? 0.35 : 1.25) * Math.sin(Math.min(1, k * 1.05) * Math.PI) ** 0.7; show(s, k > 0 && k < 1 ? size : 0); s.position.set(SX + (early ? 0 : 0.32 * Math.cos(i * 2.1) * Math.sqrt(k)), (early ? 0.12 : 0.7) + k * (early ? 0.4 : 0.8), early ? 0.2 : 0.25 * Math.sin(i * 2.1) * Math.sqrt(k)) })
       // The bells come down on their own.
       loose.forEach((b, i) => { const f = part(t, BANG + 0.1 + i * 0.25, BANG + 0.95 + i * 0.25), x1 = -0.12 + i * 0.22, z1 = 0.46 + 0.05 * i, pull = smooth(part(t, 9.4, 11)), bounce = 0.09 * hop(t, BANG + 0.95 + i * 0.25, BANG + 1.25 + i * 0.25); show(b, hold(t, 1.6, 2, RISE[2], RISE[2] + 0.35)); b.position.set(lerp(lerp(SX + (i - 0.5) * 0.1, x1, f), NEW - 0.14 + i * 0.2, pull), t < BANG ? 0.86 : Math.max(0.135 - i * 0.03, lerp(0.86, 0.135 - i * 0.03, f * f) + 0.25 * Math.sin(f * Math.PI)) + bounce, lerp(lerp(0, z1, f), 0.36 + NZ, pull)); b.rotation.set(0, 0, f * TAU * (i ? -1 : 1) + (t < BANG ? 0.1 * Math.sin(t * 2) : 0) + 0.5 * boing(t, BANG + 0.95 + i * 0.25, 11, 2.5)) })
-      const pulls = hold(t, 9.2, 9.5, 11.2, 11.6), px = lerp(0.42, NEW + 0.3, smooth(part(t, 9.4, 11))); pair.forEach(({ d, arm, other }, i) => { show(d, hold(t, 8.9, 9.3, 12.3, 12.7), 0.5); d.position.set(px + i * 0.15, 0.01 + 0.01 * Math.abs(Math.sin(t * 12 + i)) * pulls, 0.5 + 0.03 * i); d.rotation.set(0, Math.PI / 2, 0); d.rotation.order = 'YXZ'; d.rotation.x = 0.35 * pulls; arm.rotation.x = other.rotation.x = 0.7 * pulls }); show(rope, pulls); rope.position.set(px + 0.12, 0.1, 0.51)
+      const pulls = hold(t, 9.2, 9.5, 11.2, 11.6), px = lerp(0.42, NEW + 0.3, smooth(part(t, 9.4, 11))); pair.forEach(({ d, arm, other }, i) => { show(d, hold(t, 8.9, 9.3, 12.3, 12.7), 0.58); d.position.set(px + i * 0.15, 0.01 + 0.01 * Math.abs(Math.sin(t * 12 + i)) * pulls, 0.5 + 0.03 * i); d.rotation.set(0, Math.PI / 2, 0); d.rotation.order = 'YXZ'; d.rotation.x = 0.35 * pulls; arm.rotation.x = other.rotation.x = 0.7 * pulls }); show(rope, pulls); rope.position.set(px + 0.12, 0.1, 0.51)
       // Two roll in the powder. The third has his pipe.
       troops.slice(0, 2).forEach(({ d, arm, other, keg }, i) => {
         const a = 2.3 + i * 0.75, run = t > 6.6, there: [number, number, number][] = run ? [[6.6 + i * 0.1, -0.78 - i * 0.24, 0.42 + i * 0.16], [7.25, -0.74 - i * 0.24, 0.86 - i * 0.1], [9.2, -0.74 - i * 0.24, 0.86 - i * 0.1]] : [[a, 0.75, 0.62], [a + 1.75, -0.42, 0.42], [a + 2.5, -0.78 - i * 0.24, 0.42 + i * 0.16]]
-        show(d, stay(t, 2 + i * 0.7, 9.6), 0.5); stroll(d, t, there, 0.01, run || t > a + 2.6 ? [SX, 0] : undefined); const roll = 1 - ramp(t, a + 1.7, a + 1.8); d.rotation.order = 'YXZ'; d.rotation.x = 0.55 * roll * ramp(t, a - 0.2, a); const ears = hold(t, 7, 7.2, 8.4, 8.8); arm.rotation.set(-1.0 * roll - 2.7 * ears, 0, 0.5 * ears); other.rotation.set(-1.0 * roll - 2.7 * ears, 0, -0.5 * ears)
+        show(d, stay(t, 2 + i * 0.7, 9.6), 0.58); stroll(d, t, there, 0.01, run || t > a + 2.6 ? [SX, 0] : undefined); const roll = 1 - ramp(t, a + 1.7, a + 1.8); d.rotation.order = 'YXZ'; d.rotation.x = 0.55 * roll * ramp(t, a - 0.2, a); const ears = hold(t, 7, 7.2, 8.4, 8.8); arm.rotation.set(-1.0 * roll - 2.7 * ears, 0, 0.5 * ears); other.rotation.set(-1.0 * roll - 2.7 * ears, 0, -0.5 * ears)
         const k = smooth(part(t, a, a + 1.75)), into = ramp(t, a + 1.75, a + 2.15); show(keg, hold(t, 2 + i * 0.7, 2.4 + i * 0.7, a + 2.1, a + 2.2)); keg.position.set(lerp(0.62, -0.5, k), 0.066, lerp(0.6, 0.4, k) - 0.32 * into); keg.rotation.set(0, 0.18 * (1 - into) + (Math.PI / 2) * into, 0); keg.children[0].rotation.y = -k * 18
       })
       { const { d, arm, other, keg } = troops[2], again = t > 14; show(pipe, again ? 0 : 1); puffs.forEach((q, i) => { const k = (t * 0.9 + i / 3) % 1; show(q, Math.sin(k * Math.PI)); q.position.set(0.02, 0.02 + 0.2 * k, 0.12 - 0.14 * k) })
-        if (!again) { show(d, hold(t, 4.6, 5, 9.2, 9.6), 0.5); stroll(d, t, t < 6.75 ? [[4.9, 0.7, 0.66], [6.2, SX + 0.02, 0.36], [6.5, SX + 0.02, 0.24]] : [[6.75, SX + 0.02, 0.24], [7.35, -0.02, 0.95], [9.6, -0.02, 0.95]], 0.01, t > 7.3 ? [SX, 0] : undefined); if (t > 6.45 && t < 6.75) d.rotation.y = Math.PI; const ears = hold(t, 7.2, 7.35, 8.4, 8.8); arm.rotation.set(-2.7 * ears, 0, 0.5 * ears); other.rotation.set(-2.7 * ears, 0, -0.5 * ears); keg.visible = false }
-        else { const w = [[14.5, 0.35, 0.72], [16, NEW - 0.35, 0.44 + NZ], [17.1, NEW - 0.35, 0.44 + NZ], [18.9, 0.25, 0.8]] as [number, number, number][]; show(d, stay(t, 14.4, 19.2), 0.5); stroll(d, t, w, 0.01, t < 17.1 ? [NEW, NZ + 0.2] : undefined); arm.rotation.set(-1.35, 0, 0); other.rotation.set(-1.35, 0, 0); show(keg, stay(t, 14.4, 19.2), 0.85); const q = d.rotation.y; keg.position.set(d.position.x + Math.sin(q) * 0.1, d.position.y + 0.16, d.position.z + Math.cos(q) * 0.1); keg.rotation.set(0, q + Math.PI / 2, 0) }
+        if (!again) { show(d, hold(t, 4.6, 5, 9.2, 9.6), 0.58); stroll(d, t, t < 6.75 ? [[4.9, 0.7, 0.66], [6.2, SX + 0.02, 0.36], [6.5, SX + 0.02, 0.24]] : [[6.75, SX + 0.02, 0.24], [7.35, -0.02, 0.95], [9.6, -0.02, 0.95]], 0.01, t > 7.3 ? [SX, 0] : undefined); if (t > 6.45 && t < 6.75) d.rotation.y = Math.PI; const ears = hold(t, 7.2, 7.35, 8.4, 8.8); arm.rotation.set(-2.7 * ears, 0, 0.5 * ears); other.rotation.set(-2.7 * ears, 0, -0.5 * ears); keg.visible = false }
+        else { const w = [[14.5, 0.35, 0.72], [16, NEW - 0.35, 0.44 + NZ], [17.1, NEW - 0.35, 0.44 + NZ], [18.9, 0.25, 0.8]] as [number, number, number][]; show(d, stay(t, 14.4, 19.2), 0.58); stroll(d, t, w, 0.01, t < 17.1 ? [NEW, NZ + 0.2] : undefined); arm.rotation.set(-1.35, 0, 0); other.rotation.set(-1.35, 0, 0); show(keg, stay(t, 14.4, 19.2), 0.85); const q = d.rotation.y; keg.position.set(d.position.x + Math.sin(q) * 0.115, d.position.y + 0.16, d.position.z + Math.cos(q) * 0.115); keg.rotation.set(0, q + Math.PI / 2, 0) }
       }
-      { const { d, arm, other } = pehr, no = hold(t, 16, 16.3, 17.2, 17.5); show(d, stay(t, 10.9, 19.2), 0.52); d.position.set(NEW + 0.02, 0.01, 0.36 + NZ); d.rotation.y = lerp(Math.PI, -1.35, ramp(t, 14.9, 15.4)) + 0.35 * Math.sin((t - 16) * 13) * no; arm.rotation.x = -0.5 - 1.2 * Math.abs(Math.sin(t * 8)) * hold(t, 11.1, 11.3, 14, 14.3); other.rotation.x = -1.6 * no }
+      { const { d, arm, other } = pehr, no = hold(t, 16, 16.3, 17.2, 17.5); show(d, stay(t, 10.9, 19.2), 0.58); d.position.set(NEW + 0.02, 0.01, 0.36 + NZ); d.rotation.y = lerp(Math.PI, -1.35, ramp(t, 14.9, 15.4)) + 0.35 * Math.sin((t - 16) * 13) * no; arm.rotation.x = -0.5 - 1.2 * Math.abs(Math.sin(t * 8)) * hold(t, 11.1, 11.3, 14, 14.3); other.rotation.x = -1.6 * no }
     },
-    focus: 0.155, look: [-0.8, 0.3, 0.3], photo: 7.75,
+    focus: 0.14, look: [-0.75, 0.6, 0.22], photo: 7.75,
   })
 }
 
@@ -151,6 +151,6 @@ function flowers(world: Stage) {
       patches.forEach((p, i) => { p.rotation.y = 0.012 * Math.sin(t * 2.2 + i) })
     },
     idle(t) { pb.arm.rotation.x = -0.95 - 0.08 * Math.abs(Math.sin(t * 2.1)); pb.other.rotation.x = -0.95 - 0.08 * Math.abs(Math.sin(t * 1.7 + 1)) },
-    focus: 0.12, look: [0.05, 0.12, 0.1], photo: 13.4,
+    focus: 0.1, look: [0.05, 0.12, 0.15], photo: 13.4,
   })
 }
