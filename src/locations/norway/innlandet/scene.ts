@@ -48,9 +48,18 @@ export default defineScene(place, {
     const { x: gx, z: gz } = land.spot('gran')
     const grown = new Map<string, P2[]>(), wood = (x: number, z: number) => [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => grown.get(`${Math.floor(x * 2) + a},${Math.floor(z * 2) + b}`) ?? []))
     const open = (x: number, z: number, r: number) => free(x, z, r) && wood(x, z).every(([a, b]) => Math.hypot(x - a, z - b) > r + 0.13)
-    const clearing = (x: number, z: number, r: number): P2 => { for (let i = 0; i < 1500; i++) { const d = 0.07 * Math.sqrt(i), u = x + d * Math.cos(i * 2.4), v = z + d * Math.sin(i * 2.4); if (open(u, v, r) && land.level(u, v, r, 0.14)) { taken.push([u, v]); return [u, v] } } return [x, z] }
+    const clearing = (x: number, z: number, r: number, slope = 0.14): P2 => { for (let i = 0; i < 1500; i++) { const d = 0.07 * Math.sqrt(i), u = x + d * Math.cos(i * 2.4), v = z + d * Math.sin(i * 2.4); if (open(u, v, r) && land.level(u, v, r, slope)) { taken.push([u, v]); return [u, v] } } return [x, z] }
     // Timber along the forest roads. The trees come afterwards, or there would be no room for it.
     for (const [a, b] of [[60.95, 11.75], [61.05, 11.9], [60.55, 12.25], [61.45, 11.6], [60.4, 12.3], [61.75, 11.3]] as const) { const [x, z] = clearing(...at(a, b), 0.36); const g = kit.group(root, x, Math.max(floor(x, z), floor(x - 0.15, z), floor(x + 0.15, z)) - 0.02, z); g.rotation.y = a * 9; for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) kit.rod(g, i % 2 ? '#a87848' : '#94683f', [-0.24, 0.05 + r * 0.075, (i - (3 - r) / 2) * 0.09], [0.24, 0.05 + r * 0.075, (i - (3 - r) / 2) * 0.09], 0.044) }
+    // Somebody is at home in the big forest: smoke from a cabin with grass on the roof, and from a fire in front of a lean-to.
+    const lodging = (a: number, b: number, turn: number) => { const [x, z] = clearing(...at(a, b), 0.3, 0.06), R = [-0.17, 0, 0.17], ys = R.flatMap((u) => R.map((v) => floor(x + u, z + v))), g = kit.group(root, x, Math.max(...ys) - 0.01, z); g.rotation.y = turn; kit.disk(g, '#8d8678', 0.23, Math.max(...ys) - Math.min(...ys) + 0.03, 0, -(Math.max(...ys) - Math.min(...ys)) - 0.03, 0, 0.23, 12); return g }
+    const cabin = lodging(60.93, 12.08, 0.35), camp = lodging(61.45, 11.9, 0.2), fire = kit.live(camp, 0, 0.02, 0.1)
+    { const g = kit.group(cabin); g.scale.setScalar(0.36); kit.house(g, '#7a5236', 0, 0, { w: 0.8, d: 0.9, h: 0.46, roof: '#7d9450', trim: '#e9d9b4' }) }
+    for (const q of [-1, 1]) { kit.rod(camp, '#6b4a35', [q * 0.15, 0, -0.04], [q * 0.15, 0.2, -0.04], 0.012); kit.rod(camp, '#6b4a35', [q * 0.15, 0.2, -0.04], [q * 0.15, 0, -0.2], 0.012) }
+    { const roof = kit.box(camp, '#8a6a45', 0.36, 0.02, 0.28, 0, 0.1, -0.12); roof.rotation.x = -0.9 }
+    for (let i = 0; i < 7; i++) kit.ball(camp, '#8c8983', 0.02, 0.065 * Math.cos(i * 0.9), 0.01, 0.1 + 0.065 * Math.sin(i * 0.9))
+    for (const q of [0, 1, 2]) kit.rod(camp, '#5a3f2c', [0.05 * Math.cos(q * 2.1), 0.01, 0.1 + 0.05 * Math.sin(q * 2.1)], [0, 0.06, 0.1], 0.01)
+    kit.cone(fire, kit.lit('#ff8a2a'), 0.04, 0.12, 0, 0, 0, 7); kit.cone(fire, kit.lit('#ffe07a'), 0.022, 0.07, 0, 0, 0.022, 7); kit.halo(fire, '#ffb04d', 0.7, 0, 0.06, 0)
     // The forest: more than half of the county, and thickest in the east.
     let trees = 0
     for (let i = 0; i < 16000 && trees < 1350; i++) {
@@ -80,7 +89,7 @@ export default defineScene(place, {
 
     // ---------- life ----------
     // The paddle steamer goes round where the lake is widest, off Hamar. Everywhere else it is narrower than she needs to turn.
-    const steamer = kit.live(root), round = new T.CatmullRomCurve3([[4.25, 7.62], [4.6, 7.45], [4.95, 7.42], [5.08, 7.75], [5.1, 8.2], [5.2, 8.6], [5.1, 8.82], [4.9, 8.6], [4.75, 8.25], [4.5, 7.95], [4.25, 7.82]].map(([x, z]) => new T.Vector3(x, land.lakes[0].y + 0.02, z)), true), clouds = [[-14, 7.5, -13, 1.5], [9, 7, -17, 1.2], [18, 6.5, 6, 1.1]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), smokes = [[60.93, 12.25], [61.45, 11.9]].map(([a, b]) => { const p = land.locate(a, b); return [0, 1, 2].map((i) => { const s = kit.live(root); kit.ball(s, '#eef0f0', 0.1); return { s, p, i } }) }).flat()
+    const steamer = kit.live(root), round = new T.CatmullRomCurve3([[4.25, 7.62], [4.6, 7.45], [4.95, 7.42], [5.08, 7.75], [5.1, 8.2], [5.2, 8.6], [5.1, 8.82], [4.9, 8.6], [4.75, 8.25], [4.5, 7.95], [4.25, 7.82]].map(([x, z]) => new T.Vector3(x, land.lakes[0].y + 0.02, z)), true), clouds = [[-14, 7.5, -13, 1.5], [9, 7, -17, 1.2], [18, 6.5, 6, 1.1]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), smokes = [cabin.localToWorld(new T.Vector3(0.065, 0.36, -0.065)), camp.localToWorld(new T.Vector3(0, 0.16, 0.1))].flatMap((p) => [0, 1, 2].map((i) => { const s = kit.live(root); kit.ball(s, '#eef0f0', 0.1); return { s, p, i } }))
     steamer.scale.setScalar(0.8); kit.box(steamer, '#f6f2e8', 0.62, 0.09, 0.16, 0, 0, 0); kit.box(steamer, '#ffffff', 0.34, 0.08, 0.13, -0.02, 0.09, 0); kit.disk(steamer, '#efe3c2', 0.03, 0.17, 0.04, 0.17, 0); kit.disk(steamer, '#22242e', 0.032, 0.05, 0.04, 0.33, 0); for (const s of [-1, 1]) kit.disk(steamer, '#f2c94c', 0.085, 0.03, 0, 0.07, s * 0.09 - 0.015, 0.085, 12).rotation.x = Math.PI / 2
     // Elk in the forest and on the edge of the fields. They have all day.
     const herd = [[61.02, 11.65, 0.5], [60.98, 11.67, 0.38], [61.6, 11.75, 0.52], [60.52, 11.75, 0.48], [61.85, 11.5, 0.45], [61.18, 10.95, 0.45]].map(([a, b, size], i) => { const [x, z] = clearing(...at(a, b), 0.3), e = elk(kit, root, { size, bull: i % 2 === 0 }); e.g.position.set(x, floor(x, z), z); e.g.rotation.y = i * 1.9; return e })
@@ -90,7 +99,7 @@ export default defineScene(place, {
       const k = (t * 0.035) % 1, d = round.getTangentAt(k); steamer.visible = !land.winter(); round.getPointAt(k, steamer.position); steamer.rotation.y = Math.atan2(-d.z, d.x)
       herd.forEach((e, i) => { const eat = Math.sin(t * 0.35 + i * 2); e.head.rotation.z = eat > 0 ? -1.05 * ramp(eat, 0, 0.35) + 0.05 * Math.sin(t * 5) * ramp(eat, 0.3, 0.5) : 0.1 * Math.sin(t * 0.7 + i) })
       clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
-      smokes.forEach(({ s, p, i }) => { const m = (t * 0.22 + i / 3) % 1; s.position.set(p.x + m * 0.3, p.y + 0.2 + m * 1.1, p.z); s.scale.setScalar(0.5 + m * 1.2 * (1 - 0.6 * m)) })
+      smokes.forEach(({ s, p, i }) => { const m = (t * 0.22 + i / 3) % 1; s.position.set(p.x + m * 0.3, p.y + m * 1.1, p.z); s.scale.setScalar(0.25 + m * 1.45 * (1 - 0.6 * m)) }); fire.scale.set(1, 1 + 0.18 * Math.sin(t * 9) + 0.1 * Math.sin(t * 14.3), 1)
       const f = ((t * 0.011) % 1) * 1.3 - 0.15; cranes.position.set(lerp(16, -10, f), 5.2, lerp(-24, 24, f)); cranes.rotation.y = -Math.atan2(48, -26); wings.forEach((w, i) => w.flap(t * 5 + i * 0.6)) // cranes on their way south
     })
 

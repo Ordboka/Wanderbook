@@ -18,10 +18,11 @@ export function majorstuen({ kit, root, sound, sparks, secret, act, every }: Wor
 
   // ---------- the streets ----------
   kit.path(root, asphalt, out([[13.2, 8.05], [14.6, 7.75], [16.8, 7.45], [19.5, 7.1], [22.75, 6.1]]), 0.8, { y: 0.036 })
-  const way = kit.path(root, asphalt, STREET, 0.76, { y: 0.038 }).curve
+  const way = kit.path(root, asphalt, STREET, 0.76, { y: 0.038 }).curve, end = STREET.slice(-2)
+  kit.path(root, asphalt, out(end), 0.76, { y: 0.037 })
   // The tram rails come up Bogstadveien, turn at the crossing, and stop outside the station.
   const rails = new T.CatmullRomCurve3(([[18.9, 7.18], [16.9, 7.46], [15.35, 8.05], [14.68, 9.4], [14.58, 11], [14.2, 13.5], [13.2, 19.25], [12.6, 21.2]] as const).map(([x, z]) => new T.Vector3(x, 0, z)))
-  for (const s of [-1, 1]) kit.path(root, steel, Array.from({ length: 25 }, (_, i): [number, number] => { const v = rails.getPointAt(i / 24), d = rails.getTangentAt(i / 24); return [v.x - s * 0.12 * d.z, v.z + s * 0.12 * d.x] }), 0.03, { y: 0.043 })
+  for (const s of [-1, 1]) { kit.path(root, steel, out(end.map(([x, z]) => [x + s * 0.12, z])), 0.03, { y: 0.043 }); kit.path(root, steel, Array.from({ length: 25 }, (_, i): [number, number] => { const v = rails.getPointAt(i / 24), d = rails.getTangentAt(i / 24); return [v.x - s * 0.12 * d.z, v.z + s * 0.12 * d.x] }), 0.03, { y: 0.043 }) }
   // A square in front of the station, and a zebra crossing over to the shops.
   kit.area(root, '#d9d3c6', [[15.75, 6.35], [18.75, 4.6], [19.4, 5.5], [19.4, 6.8], [17, 7.1], [15.7, 7.3]], { h: 0.027, soft: false })
   for (let i = 0; i < 6; i++) kit.box(root, '#f7f4ec', 0.4, 0.006, 0.075, 16.35, 0.037, 7.17 + i * 0.13)
@@ -111,8 +112,8 @@ export function majorstuen({ kit, root, sound, sparks, secret, act, every }: Wor
       coder.head.rotation.set(0.08 - 0.2 * yes, 0.22 * Math.sin(time * 0.6) - 0.25, 0); coder.g.position.y = 0.01 + 0.006 * yes * Math.abs(Math.sin(t * 9))
     })
   }
-  for (const [x, z, h] of [[17.6, 9.2, 1.1], [19.9, 12.8, 1.1], [17.9, 15.4, 1], [20.2, 9.4, 1.2], [20.6, 11.6, 1.05], [19.9, 14.4, 1.2], [19.2, 16.2, 1], [21, 8, 0.95], [11, 15.2, 1], [10.9, 13.6, 1.1], [10.6, 16.9, 0.95], [17, 17.3, 1], [16.9, 18.7, 0.9], [2.3, 19.4, 1], [-0.6, 17.9, 0.95], [4.7, 19.7, 1.05], [6.2, 16.6, 0.9], [9.3, 20.6, 1], [-1.6, 16.9, 0.9], [2.2, 16.95, 0.85], [9.6, 14.9, 0.95]] as const) if (rim(x, z) < 0.96) lime(root, x, z, h)
-  for (const [z, s, c, t] of [[10.4, -1, '#3b7ea1', 0.3], [12.1, -1, '#d977a0', 3], [13.9, 1, '#e9b23b', 0.2], [15.4, -1, '#5b9a63', 2.8], [17, 1, '#c8372d', 0.1]] as const) walker(root, at(z).x + s * 0.56, z, c, t)
+  for (const [x, z, h] of [[17.6, 9.2, 1.1], [19.45, 12.8, 1.1], [17.9, 15.4, 1], [19.7, 9.4, 1.2], [19.7, 11.2, 1.05], [19.2, 14.4, 1.2], [18.5, 16.2, 1], [22.5, 7.35, 0.95], [22.5, 14.9, 1.1], [11, 15.2, 1], [10.9, 13.6, 1.1], [10.6, 16.9, 0.95], [17, 17.3, 1], [16.9, 18.7, 0.9], [2.3, 19.4, 1], [-0.6, 17.9, 0.95], [4.7, 19.7, 1.05], [6.2, 16.6, 0.9], [9.3, 20.6, 1], [-1.6, 16.9, 0.9], [2.2, 16.95, 0.85], [9.6, 14.9, 0.95]] as const) if (rim(x, z) < 0.96) lime(root, x, z, h)
+  for (const [z, s, c, t] of [[10.85, -0.85, '#3b7ea1', 0.3], [12.1, -1, '#d977a0', 3], [13.6, 1, '#e9b23b', 0.2], [15.4, -1, '#5b9a63', 2.8], [17, 1, '#c8372d', 0.1]] as const) walker(root, at(z).x + s * 0.56, z, c, t)
   for (const [x, z, c, t] of [[12.9, 7.4, '#8a5a9e', 1.6], [16.2, 8.2, '#2f8fb0', -1.4], [17.2, 13.7, '#e4553d', 2.4]] as const) walker(root, x, z, c, t)
   for (const z of [10.35, 13.65, 16.95]) kit.lamp(root, at(z).x - 0.6, z)
 

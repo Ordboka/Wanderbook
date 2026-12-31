@@ -87,7 +87,7 @@ Some people count the turns on the way up. On the way down most just hold on.`,
     ypsilon: {
       name: 'Ypsilon',
       icon: '🌉',
-      fact: 'A footbridge with three ends. From above it is a Y, and in Norwegian that letter is called “ypsilon”. The two masts are 47 metres tall and lean outwards, and you walk on crushed white granite.',
+      fact: 'A footbridge with three ends. From above it is a Y, and that gave it its name: ypsilon is the Greek name for the letter. The two masts are 47 metres tall and lean outwards, and you walk on crushed white granite.',
       more: `It opened in 2008, and that year it won a European prize for steel bridges.
 
 The river used to be the back of the town: factories, sawdust and sewage, and no reason to go there. In the 1980s and 90s it was cleaned. Now there are parks and beaches along both sides, people swim in the middle of town, and it is one of the good salmon rivers in Norway.
