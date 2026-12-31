@@ -28,12 +28,12 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
   // ---------- cottages along the roads ----------
   const PAINT = ['#a5412f', '#8a3b2c', BROWN, '#e0b45a', '#6b4a38', '#efe7d6', '#5c6f62', BROWN, '#a5412f', '#c98a4a'], homes: [number, number, number][] = [], track = (x: number, z: number) => off(x, z, SQUARE, UPPER)
   const clear = (x: number, z: number, r: number) => Math.min(...Object.values(LIFTS).map((l) => off(x, z, l.from, l.to)), off(x, z, CABLE, CREST)) > r && track(x, z) > r + 0.42
-  const free = (x: number, z: number, r: number) => Math.hypot(x, z) < R - 0.8 && offIce(x, z) > r + 0.12 && slope(x, z) > r + 0.32 && clear(x, z, r + 0.2) && [...taken, ...homes].every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && Math.hypot(x - FALL.x, z - FALL.z) > 3.2 + r && BROOK.every(([a, b]) => Math.hypot(x - a, z - b) > 0.5 + r)
+  const free = (x: number, z: number, r: number) => Math.hypot(x, z) < R - 0.8 && offIce(x, z) > r + 0.12 && slope(x, z) > r + 0.32 && clear(x, z, r + 0.32) && [...taken, ...homes].every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && Math.hypot(x - FALL.x, z - FALL.z) > 3.2 + r && BROOK.every(([a, b]) => Math.hypot(x - a, z - b) > 0.5 + r)
   let n = 0
   const row = (name: string, thick: number, from: number, to: number, big = 0, sides = [-1, 1]) => {
     const w = ways.way(name); for (const k of sides) for (let i = Math.round(from / 0.1); i < Math.min(w.dots.length, to / 0.1); i++) {
       const p = w.dots[i], q = n + 1, large = dice(q, 21) < big, W = large ? 0.66 : 0.34, D = large ? 0.32 : 0.42, o = w.half + D / 2 + 0.16, x = p.x - p.dz * k * o, z = p.z + p.dx * k * o, r = large ? 0.44 : 0.29
-      if (dice(i, k + 5) > thick || !free(x, z, r) || ways.near(x, z).d < D / 2 + 0.1) continue
+      if (dice(i, k + 5) > thick || !free(x, z, r) || ways.near(x, z).d < (large ? 0.3 : D / 2 + 0.1)) continue
       const turn = Math.atan2(p.x - x, p.z - z), t = stand(x, z, turn, W, D); if (t.y - t.lo > 0.34) continue
       t.base(); homes.push([x, z, r]); n++
       if (large) { const g = kit.group(root, x, t.y, z); g.rotation.y = turn; lodge(kit, g, W, 0.36, D, PAINT[Math.floor(dice(q, 15) * 10)], 2) } else kit.house(root, PAINT[Math.floor(dice(q, 15) * 10)], x, z, { w: W, d: D, h: 0.24 + 0.07 * (q % 2), y: t.y, turn, roof: q % 3 ? SNOW : '#e9eef8', chimney: q % 2 > 0, trim: '#f8f4ea' })
@@ -49,7 +49,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
   for (const pts of [[BROOK[0], [-13.42, 3.94]], [[-13.2, 4.42], ...BROOK.slice(2)]] as P2[][]) { const m = kit.path(root, kit.water('#2d6f93', '#9fd0de'), pts, 0.3, { y: 0 }), p = m.geometry.attributes.position; for (let i = 0; i < p.count; i += 2) { const y = Math.max(ground(p.getX(i), p.getZ(i)), ground(p.getX(i + 1), p.getZ(i + 1)), ground((p.getX(i) + p.getX(i + 1)) / 2, (p.getZ(i) + p.getZ(i + 1)) / 2)) + 0.02; p.setY(i, y); p.setY(i + 1, y) } m.geometry.computeVertexNormals(); delete m.userData.way }
 
   // ---------- lamps along the slopes that are open in the evening, and in the village ----------
-  for (const [name, a, b] of [['stort', 38, 74], ['gast', 0, 99], ['slalom', 0, 99], ['world', 0, 99]] as const) { const l = PISTES[name]; for (let i = a + 3; i < Math.min(b, l.length - 2); i += 5) { const [x, z] = l[i], [u, w] = l[i + 1], d = Math.hypot(u - x, w - z), s = Math.floor(i / 5) % 2 ? 0.44 : -0.44, px = x - ((w - z) / d) * s, pz = z + ((u - x) / d) * s; if (slope(px, pz) < 0.3) continue; const y = ground(px, pz); kit.rod(root, '#4b525e', [px, y - 0.05, pz], [px, y + 0.62, pz], 0.014); kit.ball(root, kit.glow('#ffd58a', '#f4f1ea', 1.4), 0.045, px, y + 0.63, pz); kit.halo(root, '#ffb866', 1.6, px, y + 0.5, pz, { strength: 0.5 }) } }
+  for (const [name, a, b] of [['stort', 38, 74], ['gast', 0, 99], ['slalom', 0, 99], ['world', 0, 99]] as const) { const l = PISTES[name]; for (let i = a + 3; i < Math.min(b, l.length - 2); i += 5) { const [x, z] = l[i], [u, w] = l[i + 1], d = Math.hypot(u - x, w - z), s = Math.floor(i / 5) % 2 ? 0.44 : -0.44, px = x - ((w - z) / d) * s, pz = z + ((u - x) / d) * s; if (slope(px, pz) < 0.3 || !clear(px, pz, 0.32)) continue; const y = ground(px, pz); kit.rod(root, '#4b525e', [px, y - 0.05, pz], [px, y + 0.62, pz], 0.014); kit.ball(root, kit.glow('#ffd58a', '#f4f1ea', 1.4), 0.045, px, y + 0.63, pz); kit.halo(root, '#ffb866', 1.6, px, y + 0.5, pz, { strength: 0.5 }) } }
   for (const [name, step] of [['olav', 13], ['tott', 17], ['kurort', 14], ['e14', 0]] as const) if (step) { const w = ways.way(name); for (let i = 7; i < w.dots.length; i += step) { const p = w.dots[i], o = w.half + 0.1; if (Math.hypot(p.x - AIR[0], p.z - AIR[1]) < 1.9 || (Math.hypot(p.x - CHURCH[0], p.z - CHURCH[1]) < 1.9 && p.z > CHURCH[1])) continue; kit.lamp(root, p.x - p.dz * o, p.z + p.dx * o, p.y - 0.01, 0.5) } }
 
   // ---------- trees: spruce up to about 800 metres, then bare birches, and then nothing ----------
@@ -60,7 +60,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
     const y = ground(x, z); if (y > 4.7 || (y > 3.7 && dice(i, 3) > 0.42)) continue
     const thin = 0.5 + 0.5 * Math.sin(x * 0.9 + 1.3) * Math.sin(z * 0.8 + 0.4), near = Math.min(...homes.map(([a, b]) => Math.hypot(x - a, z - b))); if (dice(i, 3) > (near < 1.1 ? 0.3 : y < 0.75 ? 0.35 : 0.74 + 0.5 * thin)) continue
     const [u, v] = own(x, z); if ((Math.abs(u) < 1.75 && v > -4 && v < 3.3) || (Math.abs(u) < 2.35 && v > -1 && v < 1)) continue
-    if (view(x, z) || slope(x, z) < 0.46 || !clear(x, z, 0.32) || near < 0.42 || ways.near(x, z).d < 0.22 || taken.some(([a, b, c]) => Math.hypot(x - a, z - b) < c + 0.1) || BROOK.some(([a, b]) => Math.hypot(x - a, z - b) < 0.45) || close(x, z, 0.285)) continue
+    if (view(x, z) || slope(x, z) < 0.46 || !clear(x, z, 0.36) || near < 0.42 || ways.near(x, z).d < 0.22 || taken.some(([a, b, c]) => Math.hypot(x - a, z - b) < c + 0.1) || BROOK.some(([a, b]) => Math.hypot(x - a, z - b) < 0.45) || close(x, z, 0.285)) continue
     const k = key(x, z); cells.set(k, [...(cells.get(k) ?? []), [x, z]])
     if (y > 3.9 || dice(i, 5) > 0.86) birch(kit, root, x, z, 0.34 + 0.16 * dice(i, 6), y - 0.02)
     else { const t = kit.spruce(root, x, z, (y > 3 ? 0.34 : 0.44) + 0.26 * dice(i, 6), y - 0.03, { snow: dice(i, 8) > 0.45, color: ['#2a5148', '#25483f', '#315a4c'][i % 3] }); t.scale.x = t.scale.z = t.scale.y * 0.76 }
