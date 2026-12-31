@@ -26,6 +26,8 @@ export interface Place {
   touches?(): Promise<Touches>
   /** Where the places inside are, by folder. */
   borders?(): Promise<Record<string, BorderData>>
+  /** Its own border, much finer than the one its parent has. */
+  border?(): Promise<BorderData>
   /** The borders between them. */
   lines?(): Promise<LineData>
 }
@@ -41,6 +43,7 @@ const designs = import.meta.glob<() => Design>('/src/locations/**/design.ts', { 
 const finales = import.meta.glob<Finale>('/src/locations/**/finale.ts', { import: 'default' })
 const touches = import.meta.glob<Touches>('/src/locations/**/touches.ts', { import: 'default' })
 const borders = import.meta.glob<Record<string, BorderData>>('/src/locations/**/counties.json', { import: 'default' })
+const fine = import.meta.glob<BorderData>('/src/locations/**/border.json', { import: 'default' })
 const lines = import.meta.glob<LineData>('/src/locations/**/lines.json', { import: 'default' })
 
 const ROOT = '/src/locations/'
@@ -62,6 +65,7 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
     finale: finales[`${ROOT}${path}/finale.ts`],
     touches: touches[`${ROOT}${path}/touches.ts`],
     borders: borders[`${ROOT}${path}/counties.json`],
+    border: fine[`${ROOT}${path}/border.json`],
     lines: lines[`${ROOT}${path}/lines.json`],
   }
   places.set(path, place)

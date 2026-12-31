@@ -42,9 +42,11 @@ const plan = {
 let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
 export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
+/** The surface of Vättern. By name, because lakes that the island does not reach are not in the list. */
+export const vattern = () => ground().lakes.find((l) => l.name === 'Vättern')!.y
 /** Visingsö, 14 kilometres long and 3 wide. The map of lakes has no islands, so it is laid on top. A little wider than it is, or nobody could walk there. */
 const SHORE: Coord[] = [[58.1, 14.43], [58.11, 14.405], [58.085, 14.36], [58.045, 14.29], [58.0, 14.235], [57.978, 14.222], [57.976, 14.268], [58.0, 14.315], [58.035, 14.365], [58.07, 14.41]]
-export const isle = () => { const land = ground(), ring = SHORE.map(([a, b]): P2 => land.at(a, b)), [x, z] = land.at(58.022, 14.305); return { ring, x, z, y: land.lakes[1].y + 0.12 } }
+export const isle = () => { const land = ground(), ring = SHORE.map(([a, b]): P2 => land.at(a, b)), [x, z] = land.at(58.022, 14.305); return { ring, x, z, y: vattern() + 0.12 } }
 
 const STEP = 0.2, start = (v: number, row: number) => { let k = Math.floor(v / STEP); for (let i = 0; i < 4 && dice(k, row) >= 0.34; i++) k--; return k }
 /** Small fields, each with its own idea of a corner. */

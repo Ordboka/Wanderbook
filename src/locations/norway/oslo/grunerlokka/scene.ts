@@ -23,47 +23,56 @@ export default defineScene(place, {
     // The Botanical Garden to the south-east, and the green slope up from Vulkan to the west.
     kit.area(root, '#9cc777', [[9, 8.2], [10.6, 5], [12.4, 1.6], [15.6, -1.5], [18, 6], [12, 14], [7.6, 13.6]], { h: 0.03, rim: R - 0.03 })
     kit.area(root, '#9cc777', [[-12.9, -8], [-12.9, -3], [-13.1, 2], [-12.4, 6], [-11, 11], [-18, 8], [-20, 0], [-17, -9]], { h: 0.03, rim: R - 0.03 })
-    // The Akerselva comes from the north, bends west past Vulkan and leaves to the south-east.
+    // The Akerselva comes from the north, bends west past Vulkan and leaves to the south, under Nybrua.
     const flow = [...([[59.9308, 10.7543], [59.9285, 10.753], [59.9264, 10.7522], [59.9243, 10.7524], [59.9228, 10.7531], [59.9213, 10.7535], [59.9204, 10.7536]] as const).map(([a, b]) => at(a, b)), [-6.3, 7.1], [-5.4, 8.65], [-3.86, 10], [-1.6, 12.1]] as [number, number][]
-    flow.unshift([-3.3, -16.5]); flow.push([1.2, 16.6])
-    road( '#93c06c', flow, 2.7, { y: 0.045 })
-    const river = road( water, flow, 0.98, { y: 0.075 }).curve.getSpacedPoints(120)
+    flow.unshift([0.4, -21], [-1.3, -19.3], [-2.7, -17.6]); flow.push([-0.2, 13.8], [0.1, 15.4], [-0.4, 17.4], [-1.2, 19.2], [-1.9, 21])
+    const river = new T.CatmullRomCurve3(flow.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(170), ours = river.filter((v) => Math.hypot(v.x, v.z) < R + 1).map((v): [number, number] => [v.x, v.z])
+    road( '#93c06c', ours, 2.7, { y: 0.045 }); road( water, ours, 0.98, { y: 0.075 })
     const shore = (x: number, z: number) => Math.min(...river.map((v) => Math.hypot(v.x - x, v.z - z)))
+    /** A road that runs on into the pale ring, from where it passes the rim and in the same direction. `back` is for its first end. */
+    type P2 = [number, number]
+    const out = (c: T.Curve<T.Vector3>, back: boolean, ...rest: P2[]): P2[] => { const v = c.getSpacedPoints(200); if (!back) v.reverse(); const i = Math.max(1, v.findIndex((p) => Math.hypot(p.x, p.z) < R)), p = v[i], d = v[i - 1].clone().sub(p).setLength(0.8); return [[p.x, p.z], [p.x + d.x, p.z + d.z], ...rest] }
     // Thorvald Meyers gate with the tram line, over Nybrua towards the city.
-    const TMG = 0.85, meyer: [number, number][] = [[TMG, -16], [TMG, -9], [TMG, -2], [TMG, 5], [TMG, 8], [0.4, 10], [-1.2, 12.4], [-3.2, 16]]
-    road( '#a8a095', meyer, 0.85, { y: 0.02 })
+    const TMG = 0.85, meyer: [number, number][] = [[1.05, -16.4], [TMG, -13], [TMG, -9], [TMG, -2], [TMG, 5], [TMG, 8], [0.4, 10], [-1.2, 12.4], [-2.8, 15.25]]
+    const tmg = road( '#a8a095', meyer, 0.85, { y: 0.02 }).curve
     // Trondheimsveien runs off to the north-east; Markveien, Toftes gate and the cross streets make the grid.
-    road( '#a8a095', [[-0.9, 12], [2.6, 12], [5.8, 9.4], [7.9, 5.2], [11, -1.2], [14.6, -7]], 0.75, { y: 0.017 })
-    road( '#b3aa9d', [[-3.25, 8.4], [-3.25, 2], [-3.25, -4], [-2.7, -12]], 0.5, { y: 0.016 })
-    road( '#b3aa9d', [[5.4, -2.9], [5.4, -7], [5.4, -13.6]], 0.45, { y: 0.015 })
-    for (const [z, a, b] of [[8.4, -2.9, 1], [2, -5.6, 8.9], [-2.95, 0.8, 11.4], [-6.75, -4.1, 9.6]]) road( '#b3aa9d', [[a, z], [(a + b) / 2, z], [b, z]], 0.5, { y: 0.014 })
+    const sinsen = road( '#a8a095', [[-0.9, 12], [2.6, 12], [5.8, 9.4], [7.9, 5.2], [11, -1.2], [14.28, -6.4]], 0.75, { y: 0.017 }).curve
+    road( '#b3aa9d', [[-3.25, 8.4], [-3.25, 2], [-3.25, -4], [-2.95, -8.6], [-2.6, -9.9], [-1.6, -10.25], [0.8, -10.25]], 0.5, { y: 0.016 })
+    const toftes = road( '#b3aa9d', [[5.4, -2.9], [5.4, -7], [5.4, -13.6], [5.5, -15]], 0.45, { y: 0.015 }).curve
+    for (const [z, a, b] of [[8.4, -2.9, 1], [2, -3.4, 9.4], [-2.95, 0.8, 11.8], [-6.75, -3.2, 9.6]]) road( '#b3aa9d', [[a, z], [(a + b) / 2, z], [b, z]], 0.5, { y: 0.014 })
+    road( '#b3aa9d', [[9.5, -6.75], [11.4, -6.55], [12.9, -6.5], [14.2, -6.3]], 0.4, { y: 0.027 }) // through Rodeløkka
+    // Two streets over the hill to St. Hanshaugen: one to the footbridge at Vulkan, one to the alley at Blå.
+    const hill = road( '#b3aa9d', [[-16.2, -3.6], [-12.6, -3.5], [-9.8, -3.6]], 0.5, { y: 0.04 }).curve, hill2 = road( '#b3aa9d', [[-16, 4.6], [-12.4, 4.25], [-9.6, 4.2]], 0.5, { y: 0.04 }).curve
+    kit.path(root, '#a39b8e', [[-10.3, 4.2], [-9.6, 4.26], [-9, 4.75], [-8.75, 5.8], [-8.4, 6.75], [-7.4, 6.5]], 0.42, { y: 0.045 }); kit.path(root, '#cfc6b3', [[-5.05, 5.76], [-4.3, 5.62], [-3.4, 5.6]], 0.34, { y: 0.068 })
     const deck = kit.path(root, '#b9b2a6', [[-0.45, 11.35], [-1.2, 12.4], [-1.75, 13.35]], 1.05, { y: 0.1 }).curve // Nybrua
     for (const s of [-1, 1]) kit.tube(root, '#8f8a80', deck.getPoints(6).map((v) => [v.x + s * 0.45, 0.13, v.z + s * 0.27]), 0.06)
     for (const o of [-0.15, 0.15]) road('#71706f', meyer.map(([x, z]) => [x + o, z] as [number, number]), 0.04, { y: 0.03 })
+
+    const torggata = road( '#a8a095', [[-4.7, 10.9], [-5.8, 12], [-7.2, 13], [-9, 14.4]], 0.6, { y: 0.03 }).curve
 
     // ---------- the city around ----------
     // Up the river is Sagene, down the river is Grønland. St. Hanshaugen lies on the west bank, and Tøyen past the Botanical Garden.
     beyond(outskirts(kit, root, {
       from: R, to: 20.5, turn: 0.1,
-      own: (x, z) => ((x > 11 && z > -1.5 && z < 9) || (x < -12 && z > -9 && z < 8) ? '#9cc777' : '#cfc6b3'),
+      own: (x, z) => (shore(x, z) < 1.35 ? '#93c06c' : (x > 11 && z > -1.5 && z < 9) || (x < -12 && z > -9 && z < 8) ? '#9cc777' : '#cfc6b3'),
       next: { sagene: [322, 28], toyen: [82, 145], gronland: [145, 212], 'st-hanshaugen': [212, 322] },
-      water: [{ line: [[-3.25, -15.3], [-3.6, -17.4], [-4.9, -19.2], [-5.2, -21.5]], width: 0.98, paint: water }, { line: [[1, 15.4], [1.5, 17], [3, 18.7], [3.6, 21]], width: 0.98, paint: water }],
-      roads: [{ line: [[TMG, -15.3], [TMG, -18], [1.4, -21.5]], width: 0.85 }, { line: [[-2.8, 15.2], [-4.4, 17.6], [-7, 20.4]], width: 0.85 }, { line: [[13.4, -5.2], [15.4, -8.6], [17.6, -12.8]], width: 0.75 }, { line: [[-15, 5], [-17, 4.6], [-21, 5.4]], width: 0.5 }, { line: [[-14.9, -5.4], [-17.4, -6.4], [-21, -6.2]], width: 0.5 }],
+      water: [river, [...river].reverse()].map((v) => ({ line: v.slice(0, v.findIndex((p) => Math.hypot(p.x, p.z) < R) + 4).map((p): P2 => [p.x, p.z]), width: 0.98, paint: water })),
+      roads: [{ line: out(tmg, true, [2, -18.2], [3.4, -21]), width: 0.85 }, { line: out(tmg, false, [-5.4, 17.8], [-9.4, 19]), width: 0.85 }, { line: out(sinsen, false, [16, -9.6], [16.9, -13.4]), width: 0.75 }, { line: out(toftes, false, [6.2, -17.6], [7.8, -20.4]), width: 0.45 }, { line: out(hill, true, [-18, -3.9], [-21, -4.8]), width: 0.5 }, { line: out(hill2, true, [-18, 4.9], [-21, 5.7]), width: 0.5 }, { line: out(torggata, false, [-10.4, 15.2], [-14, 16.4]), width: 0.6 }],
       green: [[17.4, 3.2, 3.6], [-17.6, -1, 2.2]],
-      keep: [[18.2, 3.4, 1.7], [-0.9, 18.6, 1.1], [-17.8, -0.6, 1.4], [-2.2, -18.7, 1.2]],
+      keep: [[18.2, 3.4, 1.7], [-3.6, 18.6, 1.1], [-17.8, -0.6, 1.4], [-3.8, -18.9, 1.2]],
     }))
     // What you can just make out over there: the glass house, the tall hotel, the tower on the hill and the church with the thick tower.
     { const glass = kit.group(root, 18, 0, 3.4); glass.rotation.y = 0.2; for (const [z, w, h] of [[-0.95, 0.8, 0.45], [0, 1, 0.75], [0.95, 0.8, 0.45]]) { kit.box(glass, PALE.wall, w, h, 0.9, 0, 0, z); kit.ball(glass, PALE.wall2, 0.45, 0, h, z, 0.3) }
-      kit.box(root, PALE.wall2, 0.75, 3.1, 0.55, -0.9, 0, 18.6); kit.cone(root, PALE.roof, 0.42, 0.45, -0.9, 3.1, 18.6, 4)
+      kit.box(root, PALE.wall2, 0.75, 3.1, 0.55, -3.6, 0, 18.6); kit.cone(root, PALE.roof, 0.42, 0.45, -3.6, 3.1, 18.6, 4)
       kit.hill(root, -17.8, -0.6, 1.9, 0.9, { colors: [PALE.green, PALE.ground], seed: 3 }); kit.disk(root, PALE.wall, 0.3, 1, -17.8, 0.8, -0.6, 0.26, 10); kit.cone(root, PALE.dark, 0.36, 0.4, -17.8, 1.8, -0.6, 10)
-      const church = kit.group(root, -2, 0, -18.8); kit.box(church, PALE.wall2, 0.7, 0.8, 1.5); kit.box(church, PALE.wall2, 0.55, 1.6, 0.55); kit.cone(church, PALE.dark, 0.45, 1, 0, 1.6, 0, 4).rotation.y = Math.PI / 4 }
+      const church = kit.group(root, -3.8, 0, -18.9); kit.box(church, PALE.wall2, 0.7, 0.8, 1.5); kit.box(church, PALE.wall2, 0.55, 1.6, 0.55); kit.cone(church, PALE.dark, 0.45, 1, 0, 1.6, 0, 4).rotation.y = Math.PI / 4 }
 
     // ---------- the colourful blocks ----------
     const tone = ['#e2a63c', '#d98d6a', '#e9c2a8', '#8fb0a4', '#c8553d', '#f0d6a2', '#8aa6c0', '#d9a0a0']
     const homes: [number, number, number?][] = [
       [-0.5, 3.6, 1.1], [-2.1, 3.6, 1.2], [-0.5, 5.2], [-2.1, 5.2], [-0.5, 7, 1.2], [-2.1, 7, 1.2], [-4.15, 6.6, 1.05], // between the park and Søndre gate
       [2.7, -0.5, 1], [2.7, -2, 1.1], [5.5, 3.3, 1.3], [7, 3.2, 1.2], // towards Sofienberg
-      [-0.5, -4.8], [-2.05, -4.8, 1.2], [-4.4, -5.2, 1.1], [2.3, -4.1, 1.2], [2.3, -5.65, 1.1], [3.9, -4.1, 1.15], [3.9, -5.65, 1.2], [-0.4, -11.4], [-0.5, -13.3, 1.1], [-2.3, -13.7, 1], [7, -4.3, 1.3], [8.5, -4.6, 1.2], // up to Birkelunden
+      [-0.5, -4.8], [-2.05, -4.8, 1.2], [-4.4, -5.2, 1.1], [2.3, -4.1, 1.2], [2.3, -5.65, 1.1], [3.9, -4.1, 1.15], [3.9, -5.65, 1.2], [-0.58, -11.4], [-0.62, -13.3, 1.1], [-2.3, -13.7, 1], [7, -4.3, 1.3], [8.5, -4.6, 1.2], // up to Birkelunden
       [7.1, 10.4, 1.1], [8.7, 7.2, 1.2], [5.4, 13.2, 1.1], [7.3, 12, 1], [3.7, 13.6, 1.05], [-8.6, 11.3, 1.2], [-10.2, 8.6, 1.4], [-11.6, 6.4, 1.2], // over the road, and the west bank
     ]
     homes.forEach(([x, z, high], i) => { const h = high ?? 1.25 + 0.5 * dice(i, 7), g = kit.block(root, tone[(i * 5) % 8], 1.25, h, 1.1, x, z, { floors: h < 1.35 ? 3 : 4 }); kit.cut(g, tone[(i * 5) % 8], [[-0.25, 0], [0.25, 0], [0, 0.32]], 0.9, 0, h, 0.1); kit.box(g, ['#c8372d', '#2f6b5a', '#24304a'][i % 3], 1.1, 0.05, 0.16, 0, 0.36, 0.6); kit.box(g, kit.glow('#ffd58a', '#9fb0b4'), 0.95, 0.2, 0.05, 0, 0.08, 0.555) })
@@ -71,7 +80,7 @@ export default defineScene(place, {
     kit.block(root, '#d9a0a0', 1.25, 1.65, 1.1, -4.12, 0.55, { floors: 4 })
     // Rodeløkka, the small wooden houses beside the chocolate factory.
     kit.area(root, '#a5c97c', [[9.9, -4.7], [10.2, -9.7], [11.6, -9.8], [13.2, -7], [12.4, -4.6]], { h: 0.025 })
-    ;([[10.7, -5.7, '#e9d9a8', 0.2], [12.1, -5.8, '#c8553d', 1.5], [10.8, -7.4, '#8fb0a4', 0.1], [12.4, -7.3, '#e2a63c', 1.7], [11, -9.1, '#d98d6a', 1.4]] as const).forEach(([x, z, c, turn]) => { kit.house(root, c, x, z, { w: 0.8, d: 1, h: 0.55, turn }); kit.ball(root, '#6fa653', 0.16, x - 0.65, 0.12, z + 0.45, 0.14); kit.tree(root, x + 0.72, z + 0.7, 0.62, 0.02, x > 11 ? '#f3c6d0' : '#8fbf6a') })
+    ;([[10.7, -5.7, '#e9d9a8', 0.2], [12.1, -5.8, '#c8553d', 1.5], [10.8, -7.4, '#8fb0a4', 0.1], [12.4, -7.3, '#e2a63c', 1.7], [11, -9.1, '#d98d6a', 1.4]] as const).forEach(([x, z, c, turn]) => { kit.house(root, c, x, z, { w: 0.8, d: 1, h: 0.55, turn }); kit.ball(root, '#6fa653', 0.16, x - 0.65, 0.12, z + (z < -7 && z > -8 ? 0.2 : 0.45), 0.14); kit.tree(root, x + (x === 12.1 ? 0.5 : 0.72), z + (z < -7 && z > -8 ? -0.1 : 0.7), 0.62, 0.02, x > 11 ? '#f3c6d0' : '#8fbf6a') })
     // Telthusbakken, the lane of little wooden houses up the west bank.
     ;[['#e2c25a', -10.1, -9.7], ['#c8553d', -10.6, -8.4], ['#f1ece0', -10.8, -7.1], ['#8fb0a4', -10.95, -5.8], ['#d98d6a', -11, -4.5]].forEach(([c, x, z], i) => { kit.house(root, c as string, x as number, z as number, { w: 0.85, d: 0.8, h: 0.5, turn: 1.35 - i * 0.04 }); kit.ball(root, i % 2 ? '#e88fa8' : '#6fa653', 0.13, (x as number) + 0.62, 0.1, (z as number) + 0.6, 0.12) })
     // The sailcloth mill, now the art school, and the brick halls and new blocks of Vulkan across the river.
@@ -144,7 +153,7 @@ export default defineScene(place, {
     const church = (x: number, z: number, turn: number, wall: string) => { const g = kit.group(root, x, 0, z); g.rotation.y = turn; kit.cut(g, wall, [[-0.45, 0], [0.45, 0], [0.45, 0.8], [0, 1.35], [-0.45, 0.8]], 1.5, 0, 0, -0.45); kit.box(g, wall, 0.5, 1.6, 0.5, 0, 0, 0.5); kit.cone(g, '#5f7f76', 0.36, 1.1, 0, 1.6, 0.5, 4).rotation.y = Math.PI / 4; kit.box(g, '#5a3a30', 0.2, 0.36, 0.04, 0, 0, 0.76); kit.box(g, kit.window, 0.14, 0.3, 0.04, 0, 0.75, 0.76); for (const s of [-1, 1]) for (const v of [-0.9, -0.5, -0.1]) kit.box(g, kit.window, 0.04, 0.4, 0.13, s * 0.45, 0.25, v) }
     church(-1.2, -8.9, Math.PI / 2, '#a5523c')
     church(-7.2, 9.7, -0.7, '#b0664a') // Jakob, on the west bank by the fairy-tale bridge
-    { const g = kit.block(root, '#d9b06a', 3, 1.25, 1, 3, -12.35, { floors: 3, roof: '#6a5a58' }); kit.box(g, '#d9b06a', 0.9, 1.55, 1.1); kit.cut(g, '#6a5a58', [[-0.52, 0], [0.52, 0], [0, 0.3]], 1.15, 0, 1.55, 0); kit.disk(g, '#fff8e6', 0.14, 0.03, 0, 1.3, 0.55).rotation.x = Math.PI / 2; for (const x of [-0.25, 0, 0.25]) for (const y of [0.2, 0.6, 0.95]) kit.box(g, kit.window, 0.15, 0.22, 0.05, x, y, 0.55) } // Grünerløkka school
+    { const g = kit.block(root, '#d9b06a', 3, 1.25, 1, 3.2, -12.35, { floors: 3, roof: '#6a5a58' }); kit.box(g, '#d9b06a', 0.9, 1.55, 1.1); kit.cut(g, '#6a5a58', [[-0.52, 0], [0.52, 0], [0, 0.3]], 1.15, 0, 1.55, 0); kit.disk(g, '#fff8e6', 0.14, 0.03, 0, 1.3, 0.55).rotation.x = Math.PI / 2; for (const x of [-0.25, 0, 0.25]) for (const y of [0.2, 0.6, 0.95]) kit.box(g, kit.window, 0.15, 0.22, 0.05, x, y, 0.55) } // Grünerløkka school
     // The library on Schous plass, small and proud, with its columns towards the square.
     { const g = kit.group(root, 5.45, 0, 6.95); g.rotation.y = -Math.PI / 2; kit.box(g, '#e6d3a6', 1.35, 0.8, 0.9, 0, 0.08, 0); kit.box(g, '#b9b2a6', 1.5, 0.1, 1.1); kit.box(g, '#6a5a58', 1.45, 0.06, 1, 0, 0.88, 0); kit.cut(g, '#fff4e2', [[-0.42, 0], [0.42, 0], [0, 0.24]], 0.2, 0, 0.86, 0.48); for (const x of [-0.33, -0.12, 0.12, 0.33]) kit.disk(g, '#fff4e2', 0.04, 0.76, x, 0.1, 0.52, 0.035, 10); kit.box(g, '#7a3f35', 0.17, 0.4, 0.04, 0, 0.1, 0.45); for (const x of [-0.52, 0.52]) kit.box(g, kit.window, 0.18, 0.42, 0.04, x, 0.28, 0.45); kit.sign(g, 'BIBLIOTEK', 0.11, 0, 0.8, 0.59, { bg: '#fff4e2' }) }
     // Green places by the river: Nedre Foss north of the silo, Grünerhagen south of it.
@@ -157,11 +166,11 @@ export default defineScene(place, {
     church(7.5, -0.7, 0, '#c08a5a')
     for (const [x, z] of [[4.2, -0.2], [4.5, 1], [5.5, 0.6], [6.1, -1.9], [4.9, -1.6], [8.5, -1.9]]) kit.tree(root, x, z, 1.1)
     kit.area(root, '#93c06c', [[1.6, 6.3], [4.4, 6.3], [4.4, 7.6], [1.6, 7.6]], { h: 0.04, soft: false }); for (const [x, z] of [[1.9, 6.6], [1.9, 7.3], [4.1, 6.6]]) kit.tree(root, x, z, 0.95); kit.path(root, '#e4d6b6', [[1.7, 6.95], [3, 6.95], [4.6, 6.95]], 0.24, { y: 0.05 }) // Schous plass
-    for (const [x, z] of [[0.3, 4.4], [1.45, 5.6], [0.3, 1.7], [1.45, -1.3], [0.3, -4.6], [1.45, -7.2]]) kit.lamp(root, x, z)
+    for (const [x, z] of [[0.06, 4.4], [1.64, 5.6], [0.06, 1.62], [1.64, -1.3], [0.06, -3.7], [1.64, -7.4]]) kit.lamp(root, x, z)
     // Trees along the river, clear of the bridges, the alley and the silo, and a few at the edges.
-    const clear: [number, number, number][] = [[-3.9, 10, 3.1], [-8.8, 5.9, 2.1], [-6.2, 6.1, 1.2], [-5.5, -1.6, 2.1], [-9, 1.6, 2], [-1.2, 12.4, 1.6], [-5, -7.4, 1.6], [-5.15, -10.7, 1.7], [-3.2, 12.2, 1.2], [-7.6, -4.2, 0.9], [-4.9, -5.2, 0.9], [-7.2, 9.7, 1.2]]
+    const clear: [number, number, number][] = [[-3.9, 10, 3.1], [-8.8, 5.9, 2.1], [-6.2, 6.1, 1.2], [-5.5, -1.6, 2.1], [-9, 1.6, 2], [-1.2, 12.4, 1.6], [-5, -7.4, 1.6], [-5.15, -10.7, 1.7], [-3.2, 12.2, 1.2], [-7.6, -4.2, 0.9], [-4.9, -5.2, 0.9], [-7.2, 9.7, 1.2], [-7.3, 2.7, 0.8], [-8.4, 6.6, 0.8]]
     kit.forest(root, -5, 0, 14, 230, { kind: kit.tree, size: 0.95, seed: 2, skip: (x, z) => { const d = shore(x, z); return Math.hypot(x, z) > R - 0.6 || d < 0.75 || d > 1.35 || clear.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) } })
-    for (const [x, z] of [[-13.2, 1], [-12.6, -2.4], [-9.6, -6.4], [-12.2, 5], [-12.9, 3.6], [9.4, 9.8], [-9.8, -11], [-8.4, -7.4], [-8.5, -5.8], [-12.3, -5.5], [-12, -8.4], [11.6, 7.4], [10.8, 5.6], [12.6, 4.4], [13.6, 1.8], [10, 11.4], [11, -3.3], [-4.05, 2.7], [-4, 5.3], [4.2, -14.2], [1.7, -14.1], [6.3, -13.6], [7.8, -12.4], [7, -11.6], [9.1, -11.3], [-6.6, 12.4], [-5.6, 13.1]]) kit.tree(root, x, z, 1.05)
+    for (const [x, z] of [[-13.2, 1], [-12.6, -2.4], [-9.6, -6.4], [-12.2, 5], [-12.9, 3.6], [9.4, 9.8], [-9.8, -11], [-8.4, -7.4], [-8.5, -5.8], [-12.3, -5.5], [-12, -8.4], [11.6, 7.4], [10.8, 5.6], [12.6, 4.4], [13.6, 1.8], [10, 11.4], [10.7, -4], [-4.05, 2.7], [-4, 4.95], [4.2, -14.2], [1.7, -14.1], [6.3, -13.6], [7.8, -12.4], [7, -11.6], [9.1, -11.3], [-6.3, 13.8], [-5.1, 13.3]]) kit.tree(root, x, z, 1.05)
     // The tram has its own zero: the stop at Olaf Ryes plass.
     const rails = kit.group(root, TMG, 0, -1.2)
     const tram = kit.live(rails, 0, 0.03, 0); const along = kit.group(tram); along.rotation.y = -Math.PI / 2; for (const s of [-1, 1] as const) vehicles.railcar(kit, along, 'oslotram', { len: 0.98, h: 0.36, w: 0.36, y: 0.07, x: s * 0.52, nose: s })
@@ -172,7 +181,7 @@ export default defineScene(place, {
     const plass = kit.group(root, -1.15, 0, -1.2)
     kit.area(plass, '#93c06c', [[-1.8, -2], [1.5, -2], [1.5, 2.5], [-1.8, 2.5]], { h: 0.06, soft: false }); kit.path(plass, '#e4d6b6', [[-1.7, -1.9], [-0.15, 0.2], [1.4, 2.4]], 0.3, { y: 0.07 }); kit.path(plass, '#e4d6b6', [[1.4, -1.9], [-0.15, 0.2], [-1.7, 2.4]], 0.3, { y: 0.072 })
     kit.disk(plass, '#b9b2a6', 0.55, 0.15, -0.15, 0.04, 0.2); kit.disk(plass, water, 0.47, 0.17, -0.15, 0.04, 0.2); kit.disk(plass, '#b9b2a6', 0.07, 0.45, -0.15, 0.1, 0.2)
-    for (const [x, z] of [[-1.5, -0.9], [-1.55, 0.6], [1.2, -0.8], [1.25, 0.6], [-1, -1.7], [0.6, -1.7]]) kit.tree(plass, x, z, 1.05, 0.04)
+    for (const [x, z] of [[-1.5, -0.9], [-1.55, 0.6], [0.86, -0.8], [0.9, 0.75], [-1, -1.7], [0.5, -1.65]]) kit.tree(plass, x, z, 1.05, 0.04)
     const picnic = ['#d8573c', '#3b7ea1', '#e9b23b', '#8a5a9e', '#5b9a63', '#d98d6a'].map((c, i) => { const p = kit.person(plass, -1.1 + (i % 3) * 0.95, 0.06, -0.5 + Math.floor(i / 3) * 1.55, { coat: c, turn: i * 1.7, size: 0.9 }); if (i % 2) p.legL.rotation.x = p.legR.rotation.x = -1.4, p.g.position.y = -0.08; return p })
 
     // ---------- coffee ----------
@@ -302,7 +311,7 @@ export default defineScene(place, {
     kit.block(freia, '#b8604a', 2.5, 1.3, 1.2, 0, 0, { roof: '#5b5560', floors: 3 }); kit.sign(freia, 'FREIA', 0.3, -0.35, 1.13, 0.63, { bg: '#7a1f2b', ink: '#ffe2a0' })
     kit.disk(freia, '#9c4f3c', 0.2, 1.5, 0.92, 1.3, -0.2, 0.14); kit.disk(freia, '#f3e6cc', 0.165, 0.14, 0.92, 2.6, -0.2, 0.16)
     kit.area(yard, '#d9cfb8', [[4.9, -0.45], [8.6, -0.45], [8.6, 1], [4.9, 1]], { h: 0.02, soft: false })
-    for (const [x, z] of [[8.75, 0.3], [5.35, 2.1], [8.7, 2.2]]) kit.tree(yard, x, z, 0.95)
+    for (const [x, z] of [[8.75, 0.3], [5.35, 2.1], [9.05, 2.75]]) kit.tree(yard, x, z, 0.95)
     // A chocolate bar the size of a garage door, one live group per bite.
     const slab = kit.live(freia, -0.35, 1.38, -0.25), squares = Array.from({ length: 12 }, (_, i) => { const q = kit.live(slab, -0.6 + (i % 4) * 0.4, 0.2 + Math.floor(i / 4) * 0.36, 0); kit.box(q, '#5a2f1c', 0.39, 0.35, 0.14, 0, -0.175, 0); kit.box(q, '#7a4526', 0.28, 0.24, 0.17, 0, -0.12, 0); return q })
     const smell = Array.from({ length: 16 }, (_, i) => { const g = kit.live(freia); kit.ball(g, i % 2 ? '#a5683f' : '#8a5230', 0.13, 0, 0, 0, 0.085, 0.1); return g })
@@ -340,7 +349,7 @@ export default defineScene(place, {
     // It crosses at a right angle to the river, Søndre gate to the north-east and Torggata to the south-west.
     const over = 0.81, bridge = kit.live(root, -3.86, 0, 10), bronze = '#8f6a3a'
     bridge.rotation.y = over
-    kit.path(root, '#a8a095', [[-3, 9.1], [-2.4, 8.6], [-1.6, 8.4]], 0.6, { y: 0.06 }); kit.path(root, '#a8a095', [[-4.7, 10.9], [-5.8, 12], [-7.4, 13.2]], 0.6, { y: 0.06 })
+    kit.path(root, '#a8a095', [[-3, 9.1], [-2.4, 8.6], [-1.6, 8.4]], 0.6, { y: 0.06 })
     kit.box(bridge, '#b9b2a6', 2, 0.1, 1.15, 0, 0.17, 0); for (const s of [-1, 1]) { const slope = kit.box(bridge, '#b9b2a6', 0.5, 0.06, 1.15, s * 1.2, 0.12, 0); slope.rotation.z = -s * 0.42; kit.box(bridge, '#8f8a80', 2, 0.14, 0.07, 0, 0.27, s * 0.56) }
     const plinths: [number, number][] = [[0.95, 0.62], [-0.95, 0.62], [-0.95, -0.62], [0.95, -0.62]]
     for (const [x, z] of plinths) { kit.box(bridge, '#a39b8e', 0.42, 0.5, 0.36, x, 0, z); kit.box(bridge, '#c9c1b3', 0.5, 0.06, 0.44, x, 0.5, z) }
@@ -421,7 +430,7 @@ export default defineScene(place, {
     })
 
     // ---------- the tram, and the one who was nearly late ----------
-    kit.rod(rails, '#33394a', [-0.55, 0, 0.1], [-0.55, 0.75, 0.1], 0.02); kit.sign(rails, 'TRIKK', 0.2, -0.55, 0.72, 0.13, { bg: '#24507a', ink: '#ffffff' })
+    kit.rod(rails, '#33394a', [-0.76, 0, 0.1], [-0.76, 0.75, 0.1], 0.02); kit.sign(rails, 'TRIKK', 0.2, -0.76, 0.72, 0.13, { bg: '#24507a', ink: '#ffffff' })
     const doorway = kit.live(tram, -0.185, 0.1, 0.52); kit.box(doorway, '#1f2433', 0.02, 0.32, 0.3); kit.box(doorway, '#ffe9a8', 0.025, 0.03, 0.3, 0, 0.32, 0)
     const riders = [['#d8573c', '#2b2024'], ['#5b9a63', '#e0b04a'], ['#8a5a9e', '#6d4630']].map(([coat, hair]) => kit.person(tram, 0, 0, 0, { coat, hair, size: 1.25 }))
     const late = kit.person(tram, 0, 0, 0, { coat: '#ffc928', trousers: '#7a2f4a', hair: '#a8562e', size: 1.3 }), latte = kit.live(late.armR, 0.03, -0.16, 0.05)
@@ -601,7 +610,7 @@ export default defineScene(place, {
         hot.visible = glow > 0.02; hot.scale.set(Math.max(0.02, t < 3 ? ramp(t, 1.5, 2.9) : 1), 1, 1); cold.visible = t > 3.9 && bye > 0.02; cold.scale.set(0.995, Math.max(0.01, 0.99 * bye), 0.98)
         smith.g.visible = t > 0.1 && old > 0.02; smith.g.scale.setScalar(1.25 * Math.max(0.01, Math.min(pop(here), old))); smith.armR.rotation.x = -1.6 * tip - 1.5 * (hop(t, 4.55, 4.85) + hop(t, 4.95, 5.25)); smith.armL.rotation.x = -1.6 * tip
         const laid = pop(part(t, 5.8, 6.3)) * bye; spread.visible = t > 5.8 && laid > 0.02; spread.scale.setScalar(Math.max(0.01, laid)); spread.position.y = 0.47 + 0.6 * (1 - ramp(t, 5.8, 6.3))
-        eaters.forEach(({ p, x }, i) => { const k = part(t, 6.2 + i * 0.25, 7.2 + i * 0.25), chew = hold(t, 7.8, 8, 9.8, 10.1); p.g.visible = t > 6.2 + i * 0.25 && bye > 0.02; p.g.scale.setScalar(1.2 * Math.max(0.01, bye)); p.g.position.set(lerp(x + 1.2, x, k), 0.03 * Math.abs(Math.sin(t * 7 + i)) * chew, -0.4); p.g.rotation.y = k < 1 ? -Math.PI / 2 : 0.15; p.walk(t * 11, k < 1 ? 0.6 : 0); if (k >= 1) { p.armR.rotation.x = -(1.6 + 0.8 * Math.sin(t * 7 + i * 2)) * chew; p.armL.rotation.x = -1.1 * chew } })
+        eaters.forEach(({ p, x }, i) => { const k = part(t, 6.2 + i * 0.25, 7.2 + i * 0.25), chew = hold(t, 7.8, 8, 9.8, 10.1); p.g.visible = t > 6.2 + i * 0.25 && bye > 0.02; p.g.scale.setScalar(1.2 * Math.max(0.01, bye)); p.g.position.set(lerp(x + 1.2, x, k), 0.03 * Math.abs(Math.sin(t * 7 + i)) * chew, -0.29); p.g.rotation.y = k < 1 ? -Math.PI / 2 : 0.15; p.walk(t * 11, k < 1 ? 0.6 : 0); if (k >= 1) { p.armR.rotation.x = -(1.6 + 0.8 * Math.sin(t * 7 + i * 2)) * chew; p.armL.rotation.x = -1.1 * chew } })
         era.visible = t > 0.1 && bye > 0.02; era.scale.setScalar(Math.max(0.01, pop(here) * bye)); first.visible = t < 5.6; later.visible = !first.visible
       },
       focus: 0.27, look: [0, 0.75, 0.2],
@@ -624,7 +633,7 @@ export default defineScene(place, {
     })
 
     // ---------- the bridge that asks you not to march ----------
-    kit.path(root, '#d8cbb0', [[-3.8, -10], [-3.3, -9.8], [-2.9, -9.8]], 0.3, { y: 0.05 }); kit.path(root, '#d8cbb0', [[-6.5, -11.4], [-7.6, -11.3], [-8.6, -10.4], [-9.4, -8.6], [-9.9, -5], [-9.9, -2.9]], 0.28, { y: 0.05 })
+    kit.path(root, '#d8cbb0', [[-3.8, -10], [-3.3, -9.8], [-2.9, -9.8]], 0.3, { y: 0.05 }); kit.path(root, '#d8cbb0', [[-6.5, -11.4], [-7.6, -11.3], [-8.6, -10.4], [-9.4, -8.6], [-9.85, -5], [-9.85, -3.6]], 0.28, { y: 0.05 }); kit.path(root, '#d8cbb0', [[-9.9, -3.7], [-9.2, -4.1], [-8.4, -4.5]], 0.28, { y: 0.052 })
     const chainway = kit.live(root, -5.15, 0, -10.7), sway = kit.live(chainway, 0, 0.24, 0), iron = '#3f4a52'
     chainway.rotation.y = -0.48
     kit.box(sway, '#a8835a', 2, 0.05, 0.5); for (let i = 0; i < 10; i++) kit.box(sway, '#8f6c48', 0.03, 0.055, 0.5, -0.9 + i * 0.2, 0, 0)
@@ -659,20 +668,20 @@ export default defineScene(place, {
       kit.lathe(g, coats[i % 8], [[0, 0], [0.105, 0], [0.1, 0.09], [0.075, 0.19], [0, 0.22]], 0, 0.14, 0, 10); kit.ball(g, ['#f0c09a', '#e8b48c', '#8a5a3c'][i % 3], 0.085, 0, 0.43, 0); kit.ball(g, locks[i % 4], 0.09, 0, 0.455, -0.02, 0.075)
     }
     for (const [i, [x, z, a]] of ([[-5.15, 3, 0.6], [-4.75, 3.2, -0.9], [-4.6, 4.2, 1.5], [-5.2, 4.7, -0.6], [-4.35, 4.7, 2.6], [-5.6, -4.6, 0.4], [-5.2, -4.45, -1.2]] as const).entries()) { folk(i, x, z, a, true); if (i % 2) kit.box(root, ['#e8402f', '#ffd447', '#5fa8c9'][i % 3], 0.5, 0.012, 0.4, x, 0.06, z).rotation.y = a }
-    for (const [i, [x, z, a]] of ([[-3.3, -11.2, 1.2], [1.75, 1.2, -1.3], [1.7, -3, 0.3], [-9.6, 2, 0.2], [-8, 3, -1], [-3.55, 7.9, 2], [3.3, 7.2, 0.6], [2.8, 6.65, 1.8], [6.2, 4.4, -0.4], [6.7, 4.5, -1.2], [-6.9, 6.35, -1.6], [4.6, -8.2, -1.4], [4.75, -10, -2.2], [2.1, -10.1, 0.8], [9.4, -6.2, 1.4], [-3.65, -1.35, -0.4]] as const).entries()) folk(i, x, z, a)
+    for (const [i, [x, z, a]] of ([[-3.3, -11.2, 1.2], [1.75, 1.2, -1.3], [1.7, -3, 0.3], [-10.6, 2.6, 0.2], [-8, 3, -1], [-3.55, 7.9, 2], [3.3, 7.2, 0.6], [2.8, 6.65, 1.8], [6.2, 4.4, -0.4], [6.7, 4.5, -1.2], [-6.9, 6.35, -1.6], [4.6, -8.2, -1.4], [4.75, -10, -2.2], [2.1, -10.1, 0.8], [9.4, -6.2, 1.4], [-3.65, -1.35, -0.4]] as const).entries()) folk(i, x, z, a)
     // Tables on the pavements of Thorvald Meyers gate and the square.
     for (const [x, z, c] of [[1.75, 3.1, '#c8372d'], [2.75, 1.05, '#2f6b5a'], [-1.7, 2.45, '#e2a63c'], [-0.5, 2.5, '#c8372d'], [-7.35, 2.7, '#2f6b5a'], [-2.75, 4.3, '#5fa8c9'], [6.3, -3.3, '#e2a63c']] as const) { kit.disk(root, '#e9dcc0', 0.15, 0.025, x, 0.28, z); kit.rod(root, '#4a3a34', [x, 0, z], [x, 0.85, z], 0.014); kit.cone(root, c, 0.36, 0.16, x, 0.78, z, 8); for (const s of [-1, 1]) kit.box(root, '#8a5a3a', 0.12, 0.16, 0.12, x + s * 0.25, 0, z + 0.04) }
-    for (const [x, z, a, c] of [[-3.05, 5.6, Math.PI / 2, '#3b7ea1'], [5.6, -5.2, Math.PI / 2, '#a85a44'], [5.55, -9.2, Math.PI / 2, '#d9d5cb'], [5.6, 1.85, 0, '#4a5262']] as const) { const g = kit.car(root, c, x, 0.03, z); g.rotation.y = a; g.userData.live = false }
+    for (const [x, z, a, c] of [[-3.68, 4.9, Math.PI / 2, '#3b7ea1'], [5.6, -5.2, Math.PI / 2, '#a85a44'], [5.55, -9.2, Math.PI / 2, '#d9d5cb'], [5.6, 1.85, 0, '#4a5262']] as const) { const g = kit.car(root, c, x, 0.03, z); g.rotation.y = a; g.userData.live = false }
     // Trondheimsveien, Markveien and the pavements never stop.
-    const trond = kit.path(root, '#a8a095', [[2.6, 12], [5.8, 9.4], [7.9, 5.2], [11, -1.2], [13.6, -5.4]], 0.2, { y: 0.018 }).curve, mark = kit.path(root, '#b3aa9d', [[-3.25, 7.9], [-3.25, 2], [-3.25, -4], [-2.75, -11.5]], 0.2, { y: 0.017 }).curve
+    const trond = kit.path(root, '#a8a095', [[2.6, 12], [5.8, 9.4], [7.9, 5.2], [11, -1.2], [14.3, -6.5]], 0.2, { y: 0.018 }).curve, mark = kit.path(root, '#b3aa9d', [[-3.25, 7.9], [-3.25, 2], [-3.25, -4], [-2.95, -8.6], [-2.6, -9.9]], 0.2, { y: 0.017 }).curve
     const cars = ['#e8402f', '#f4f1ea', '#3b7ea1'].map((c) => kit.car(root, c)), bus = kit.live(root); vehicles.bus(kit, bus, 'oslo', { len: 0.8, h: 0.38, w: 0.28, x: 0.42, joint: -1 }); vehicles.bus(kit, bus, 'oslo', { len: 0.8, h: 0.38, w: 0.28, x: -0.42, joint: 1 }); kit.box(bus, '#4a4450', 0.08, 0.32, 0.25, 0, 0.09, 0)
     const riders2 = ['#ffc12e', '#d9608a'].map((coat, i) => { const g = kit.live(root); for (const u of [-0.15, 0.15]) { kit.ring(g, '#2b2430', 0.1, 0.013, u, 0.1, 0) } for (const [a, b] of [[[-0.15, 0.1], [-0.05, 0.26]], [[-0.05, 0.26], [0.12, 0.28]], [[0.15, 0.1], [0.12, 0.34]]] as const) kit.rod(g, i ? '#5fc0b4' : '#c8372d', [a[0], a[1], 0], [b[0], b[1], 0], 0.014); const p = kit.person(g, -0.06, 0.13, 0, { coat, hair: locks[i], turn: Math.PI / 2, size: 0.95 }); p.armL.rotation.x = p.armR.rotation.x = -1.1; kit.ball(p.head, i ? '#ffffff' : '#3b7ea1', 0.097, 0, 0.1, -0.01, 0.07); return { g, p } })
     const strollers = Array.from({ length: 8 }, (_, i) => kit.person(root, 0, 0.03, 0, { coat: coats[(i * 3) % 8], hair: locks[i % 4], skin: ['#f0c09a', '#8a5a3c', '#e8b48c'][i % 3], size: 0.95 }))
     const fade = (g: T.Object3D, k: number, size = 1) => g.scale.setScalar(size * Math.max(0.01, Math.min(1, k * 25, (1 - k) * 25)))
     every((t) => {
       ;[...cars, bus].forEach((g, i) => { const back = i % 2, k = (t * 0.035 + i * 0.27) % 1, u = back ? 1 - k : k, p = trond.getPointAt(u), d = trond.getTangentAt(u), o = back ? -0.18 : 0.18; g.position.set(p.x - d.z * o, 0.03, p.z + d.x * o); g.rotation.y = -Math.atan2(d.z, d.x) + (back ? Math.PI : 0); fade(g, k) })
-      riders2.forEach(({ g, p }, i) => { const k = (t * 0.05 + i * 0.5) % 1, u = i ? 1 - k : k, q = mark.getPointAt(u), d = mark.getTangentAt(u), o = i ? -0.12 : 0.12; g.position.set(q.x - d.z * o, 0.03, q.z + d.x * o); g.rotation.y = -Math.atan2(d.z, d.x) + (i ? Math.PI : 0); p.legL.rotation.x = -0.7 + 0.5 * Math.sin(t * 9); p.legR.rotation.x = -0.7 - 0.5 * Math.sin(t * 9); fade(g, k) })
-      strollers.forEach((p, i) => { const back = i % 2, k = (t * (0.013 + 0.004 * dice(i)) + i * 0.29) % 1, z = 7.8 - 21 * (back ? 1 - k : k); p.g.position.set(TMG + (i % 4 < 2 ? -0.56 : 0.56), 0.03, z); p.g.rotation.y = back ? 0 : Math.PI; p.walk(t * 6 + i, 0.6); fade(p.g, k, 0.95) })
+      riders2.forEach(({ g, p }, i) => { const k = (t * 0.05 + i * 0.5) % 1, u = i ? 1 - k : k, q = mark.getPointAt(u), d = mark.getTangentAt(u), o = i ? -0.09 : 0.15; g.position.set(q.x - d.z * o, 0.03, q.z + d.x * o); g.rotation.y = -Math.atan2(d.z, d.x) + (i ? Math.PI : 0); p.legL.rotation.x = -0.7 + 0.5 * Math.sin(t * 9); p.legR.rotation.x = -0.7 - 0.5 * Math.sin(t * 9); fade(g, k) })
+      strollers.forEach((p, i) => { const back = i % 4 < 2, k = (t * 0.015 + i * 0.29) % 1, z = 7.8 - 21 * (back ? 1 - k : k); p.g.position.set(TMG + (back ? -0.52 : 0.52), 0.03, z); p.g.rotation.y = back ? 0 : Math.PI; p.walk(t * 6 + i, 0.6); fade(p.g, k, 0.95) })
     })
   },
 })

@@ -246,8 +246,8 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .world { position: relative; width: 100%; min-height: 0; flex: 0 1 auto; aspect-ratio: 1; }
 .world > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; cursor: inherit; }
 .opener { position: absolute; inset: 0; border-radius: inherit; }
-.over { position: absolute; bottom: 38px; padding: 5px 12px; border-radius: 4px; font-size: 14.5px; color: #e6c477; text-decoration: underline; text-underline-offset: 3px; }
-.over:hover { background: #ffffff1f; }
+button.over { position: absolute; bottom: 38px; padding: 5px 12px; border-radius: 4px; font-size: 14.5px; color: #e6c477; text-decoration: underline; text-underline-offset: 3px; }
+button.over:hover { background: #ffffff1f; }
 .blurb { max-width: 390px; & h3 { font: 600 30px/1.1 var(--title); color: #e6c477; margin-bottom: 16px; } & p { font-size: 17.5px; line-height: 1.5; margin-top: 12px; text-wrap: pretty; } & .small { font-size: 14px; opacity: .85; margin-top: 22px; } }
 .cover.last .face:not(.back)::before { content: ''; position: absolute; inset: -11px -21px -11px 0; border-radius: 3px 9px 9px 3px; background: var(--cloth); }
 .cover:not(.last) .back::before { content: ''; position: absolute; inset: -11px 0 -11px -21px; border-radius: 9px 3px 3px 9px; background: var(--cloth); }
@@ -369,21 +369,71 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .lines .ring { width: 14px; height: 14px; align-self: center; margin-right: 3px; }
 .lines .ring.complete::after { width: 10px; height: 10px; mask-size: 10px; }
 .lines button:hover { background: #24304a12; }
-.lines [aria-current] { background: #24304a1c; font-weight: 700; }
-.lines li[data-deep='1'] { padding-left: 16px; }
-.lines li[data-deep='2'] { padding-left: 32px; }
-.lines li[data-deep='3'] { padding-left: 48px; }
-.lines small { flex: none; min-width: 34px; text-align: right; font: 500 15px var(--title); }
+:is(.lines, .tree) small { flex: none; min-width: 34px; text-align: right; font: 500 15px var(--title); }
 .leader { flex: 1; min-width: 14px; border-bottom: 2px dotted #24304a55; translate: 0 -3px; }
-.stand { flex: none; font-size: 13.5px; }
-.contents .part { padding-bottom: 12px; }
-.part .shield { min-width: 60px; }
+/* Everything in the book. The lines are as high as they can be with the longest branch open. */
+.contents.verso .body { display: flex; flex-direction: column; }
+.contents.verso h2 { flex: none; align-self: flex-start; }
+.tree { --lines: var(--two); flex: 1; min-height: 0; container-type: size; margin: 0 -8px; padding: 0; list-style: none; overflow: hidden auto; scrollbar-width: thin; }
+.tree li { font-size: clamp(13px, var(--line) * .75, 17px); }
+.tree > li { --line: clamp(14.5px, 100cqh / var(--lines), 27px); }
+.tree ul { list-style: none; padding: 0 0 0 15px; min-height: 0; overflow: hidden; }
+.tree .double { display: grid; grid: repeat(var(--rows), var(--line)) / auto-flow minmax(0, 1fr); column-gap: 14px; }
+.tree button { width: 100%; height: var(--line); padding: 0 8px; display: flex; align-items: center; gap: 7px; text-align: left; line-height: 1; white-space: nowrap; border-radius: 4px; }
+.tree .ring { width: 13px; height: 13px; margin-right: 2px; }
+.tree .ring.complete::after { width: 9px; height: 9px; mask-size: 9px; }
+.tree small { font-size: .92em; }
+.tree .leader { translate: 0 4px; }
+.tree button:is(:hover, .lit) { background: #24304a12; }
+.tree [aria-expanded='true'] { font-weight: 600; }
+.tree [aria-current] { background: #24304a1c !important; font-weight: 700; }
+.twigs { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .28s cubic-bezier(.4, 0, .2, 1), visibility .28s; }
+.twigs[inert] { grid-template-rows: 0fr; visibility: hidden; }
+.contents .part { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 8px; }
 .part h3 { font-size: 30px; }
-.part .lines { margin-top: 14px; }
+.part header p { margin-bottom: 0; }
+.ways { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 12px 0; }
+.tally { margin-left: auto; display: flex; gap: 14px; font-size: 14.5px; }
+/* The map gets what the stamps leave. A tall one has them beside it. */
+.scene { container-type: size; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; }
+.scene.tall { flex-direction: row; }
+/* Two rows of them, or columns of six. */
+.scene .stamps { --cols: max(8, round(up, var(--n) / 2)) !important; flex: none; gap: 8px; }
+.scene.tall .stamps { grid: auto-flow / repeat(round(up, var(--n) / 6), min(64px, (100cqh - 42px) / 6 * 1.25)); align-content: center; }
+.part .stamps :is(b, .not, .mark) { display: none; }
+.part .stamps .photo { font-size: 22px; }
+.part .stamps .photo.stamp { padding: 4px; --hole: 1.6px; --rim: 8px; }
+/* The map of a country or a county (chart.ts). */
+.chart { position: relative; flex: 1; min-width: 0; min-height: 90px; overflow: hidden; & svg { position: absolute; inset: 0; width: 100%; height: 100%; } }
+.chart.near svg { mask: linear-gradient(90deg, #0000, #000 7% 93%, #0000), linear-gradient(#0000, #000 7% 93%, #0000); mask-composite: intersect; }
+.chart path { fill: color-mix(in srgb, var(--road) var(--part, 0%), #fffdf6); stroke: color-mix(in srgb, var(--pen) 65%, #fff); stroke-width: .9; stroke-linejoin: round; cursor: pointer; transition: fill .15s; }
+.chart.near path:not(.mine) { fill: #24304a0d; stroke: #24304a40; }
+.chart path.lit { fill: color-mix(in srgb, var(--accent) 38%, #fffdf6) !important; }
+.spot { position: absolute; padding: 4px; translate: -50% -50%; border-radius: 50%; }
+.spot .ring { width: 14px; height: 14px; transition: scale .15s; }
+.spot .ring.complete::after { width: 10px; height: 10px; mask-size: 10px; }
+.spot:is(.lit, [data-here]) .ring { scale: 1.3; box-shadow: 0 0 0 2.5px var(--accent); }
+.chart .name { position: absolute; translate: -50% -50%; pointer-events: none; white-space: nowrap; font: 600 13px/1 var(--text); color: var(--ink); text-shadow: 0 0 2px #fffdf6, 0 0 2px #fffdf6, 0 0 3px #fffdf6, 0 0 4px #fffdf6; }
+.chart .name.off:not(.lit) { visibility: hidden; }
+.chart .name.lit { z-index: 1; padding: 3px 6px; background: #fffdf6; border-radius: 4px; box-shadow: 0 1px 4px #0005; }
+/* The world and the continents: land in the sea. What has a page is white, like a county. */
+.chart.wide { display: grid; place-content: center; }
+.frame { position: relative; overflow: hidden; background: color-mix(in srgb, var(--pen) 16%, var(--paper)); border-radius: 4px; &::after { content: ''; position: absolute; inset: 0; border: 1.5px solid var(--pen); border-radius: inherit; pointer-events: none; } }
+.wide path { stroke-width: .6; cursor: default; }
+.wide path:is(.land, .rest) { fill: color-mix(in srgb, var(--accent) 24%, var(--paper)); stroke: color-mix(in srgb, var(--accent) 24%, var(--paper)); }
+.wide .rest { opacity: .5; }
+.wide .open { stroke: #fffdf6; cursor: pointer; }
+.wide .open.lit { fill: color-mix(in srgb, var(--accent) 70%, #fffdf6) !important; }
+.wide .name { text-align: center; }
+.wide .coast { fill: none; stroke: color-mix(in srgb, var(--pen) 70%, var(--paper)); stroke-width: 2; pointer-events: none; }
+.wide .name:not(.open, .lit) { font-weight: 500; opacity: .75; text-shadow: none; }
+.wide .name small { display: none; margin-top: 3px; font: 500 12px/1 var(--text); }
+.wide .name.lit small { display: block; }
 .part.fresh { animation: fresh .35s; }
 @keyframes fresh { from { opacity: 0; transform: translateX(18px); } }
-.unofficial { margin-top: auto; padding-top: 10px; font-size: 13px; line-height: 1.35; color: #565e72; }
-.unofficial a { color: inherit; }
+.page.about .body { display: block; padding-top: 26px; }
+.about p { margin-top: 14px; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.about a { color: var(--accent); }
 .further { columns: 2; column-gap: 30px; font-size: 15.5px; }
 .further li { break-inside: avoid; }
 .maps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
@@ -425,17 +475,11 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .cloth { container-type: size; }
 .art.outside { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
 /* What the pattern and the buttons are: a cutting of the pattern, and a few words. */
-.about { display: flex; gap: 14px; align-items: center; margin: 18px 0 4px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--pen) 25%, #0000); font-size: 15px; line-height: 1.35; color: #565e72; & p { margin: 0; text-wrap: pretty; } & b { display: block; color: var(--pen); } & i { flex: none; width: 74px; height: 52px; background: var(--band) 0 0 / auto 100%; border-radius: 2px; box-shadow: 0 1px 3px #0005; transform: rotate(-2deg); } }
-.page:not([data-tight='0'], [data-tight='1']) .about { font-size: 13px; line-height: 1.25; margin-top: 9px; padding-top: 7px; & i { width: 54px; height: 38px; } }
-@media (max-width: 700px) and (max-height: 700px) { .page:not([data-tight='0']) .about { font-size: 12.5px; & i { display: none; } } }
-/* The map (atlas.ts) on the page of the world or a continent. */
-.opening .body:has(> .atlas) { display: flex; flex-direction: column; }
-.atlas { flex: 1; min-height: 0; margin: 14px 0 8px; display: grid; }
-.atlas svg { width: 100%; height: 100%; min-height: 0; }
-.atlas .sea { fill: color-mix(in srgb, var(--pen) 16%, var(--paper)); }
-.atlas .net { fill: none; stroke: var(--pen); stroke-opacity: .22; }
-.atlas .land { fill: color-mix(in srgb, var(--accent) 24%, var(--paper)); stroke: color-mix(in srgb, var(--pen) 70%, #0000); stroke-width: .7; stroke-linejoin: round; & .open { fill: #d4472f; } }
-.atlas .rim { fill: none; stroke: var(--pen); stroke-width: 1.8; }
+.pattern { display: flex; gap: 14px; align-items: center; margin: 18px 0 4px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--pen) 25%, #0000); font-size: 15px; line-height: 1.35; color: #565e72; & p { margin: 0; text-wrap: pretty; } & b { display: block; color: var(--pen); } & i { flex: none; width: 74px; height: 52px; background: var(--band) 0 0 / auto 100%; border-radius: 2px; box-shadow: 0 1px 3px #0005; transform: rotate(-2deg); } }
+.page:not([data-tight='0'], [data-tight='1']) .pattern { font-size: 13px; line-height: 1.25; margin-top: 9px; padding-top: 7px; & i { width: 54px; height: 38px; } }
+@media (max-width: 700px) and (max-height: 700px) { .page:not([data-tight='0']) .pattern { font-size: 12.5px; & i { display: none; } } }
+/* The map (chart.ts) on the page of the world or a continent. */
+.opening .body:has(> .chart) { display: flex; flex-direction: column; & > .chart { margin: 14px 0 8px; } }
 
 /* A full page is set tighter, step by step. */
 .page[data-tight='1'] { & .stamps { --cols: 5; gap: 9px 10px; } & .lines { font-size: 15.5px; } & .lines button { padding-block: 1px; } & .story p { font-size: 16.5px; } & .big { width: min(100%, 330px); } }
@@ -479,8 +523,7 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .mark-it:enabled:hover { background: #0000000f; }
 .mark-it i { width: 11px; height: 17px; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%, 0 0, 18% 12%, 18% 76%, 50% 56%, 82% 76%, 82% 12%, 18% 12%); }
 .mark-it[aria-pressed='true'] i { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
-.covers { margin-top: auto; display: flex; gap: 18px; }
-.covers + .unofficial { margin-top: 0; padding-top: 2px; }
+.covers { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0 18px; }
 
 /* One page at a time. */
 @media (max-width: 759.9px) {
@@ -509,6 +552,11 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
   .page footer [data-way='1'] { grid-column: 3; justify-self: end; }
   .corner-turn { width: 52px; height: 40px; }
   .page h3 { font-size: 27px; }
+  .tally { margin-left: 0; }
+  .scene, .scene.tall { flex-direction: column; }
+  .tree { --lines: var(--one); & .double { display: block; } }
+  .scene .stamps, .scene.tall .stamps { --cols: max(7, round(up, var(--n) / 3)) !important; grid: auto-flow / repeat(var(--cols), minmax(0, 1fr)); gap: 5px; }
+  .part .stamps .photo { font-size: 17px !important; }
   .stamps { gap: 10px 9px; }
   .stamps :is(b, .not) { font-size: 12.5px; }
   .photo { font-size: 27px; }
