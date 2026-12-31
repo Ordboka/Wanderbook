@@ -3,6 +3,7 @@ import type * as T from 'three'
 import { readBorder } from '@/engine/border'
 import { dice, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
+import { strait } from '@/engine/lane'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import border from './border.json'
 import data from './relief.json'
@@ -17,6 +18,8 @@ export const at = raw.at
 const LAKES: number[][] = [[69.18, 24.35, 0.34, 0.16], [69.3, 24.1, 0.2, 0.12], [68.95, 24.2, 0.25, 0.2], [69.15, 22.5, 0.3, 0.16], [69.4, 22.7, 0.2, 0.2], [69.72, 24.75, 0.18, 0.1], [69.75, 25.85, 0.18, 0.12], [70.1, 26.6, 0.26, 0.13], [70.305, 28.74, 0.2, 0.12], [70.3, 29.4, 0.24, 0.12], [69.05, 23.7, 0.16, 0.12], [70.1, 27.0, 0.16, 0.1], [68.83, 24.75, 0.22, 0.12]]
 /** The fjord Porsanger where it is narrow. */
 const SOUND: P2[] = [[-4.2, -5], [-3.85, -4.3], [-3.7, -3.7], [-3.85, -3.0], [-4.3, -2.6]]
+/** Magerøysundet, which makes an island of the North Cape. The coastal ship goes through (https://thehiddennorth.com/?p=24552), and the road goes under it. */
+const STRAIT = strait([[-4.6, -12.2], [-4.1, -11.75], [-3.4, -11.55], [-2.6, -11.5], [-1.9, -11.65], [-1.3, -11.75]], 0.25, 0.25)
 export interface Site { x: number; z: number; r: number; y: number; soft?: number }
 
 /** [latitude, longitude, how many houses] */
@@ -31,7 +34,7 @@ export function makeGround(kit: Kit, root: T.Object3D, places: Site[], villages:
   // The long fjord stays open past the trolls, who never got over it.
   const sound = (y: number, x: number, z: number) => { let d = 9; for (let i = 1; i < SOUND.length; i++) { const [a, b] = SOUND[i - 1], [c, e] = SOUND[i], k = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2))); d = Math.min(d, Math.hypot(x - a - k * (c - a), z - b - k * (e - b))) } return d < 0.6 ? Math.min(y, lerp(-0.25, Math.max(y, 0.1), ramp(d, 0.17, 0.42))) : y }
   const flats = level(sites), flat = (y: number, x: number, z: number) => sound(flats(y, x, z), x, z), read = (shape: (y: number, x: number, z: number) => number) => readRelief(data as ReliefData, { ...LOOK, shape })
-  const ways = plan(read(flat).height), first = read((y, x, z) => ways.bed(flat(y, x, z), x, z)), { draw, own } = readBorder(border, first)
+  const ways = plan(read(flat).height), first = read((y, x, z) => STRAIT(ways.bed(flat(y, x, z), x, z), x, z)), { draw, own } = readBorder(border, first)
   const full: Spot[] = [...keep, ...pools.map(({ x, z, w, d }): Spot => [x, z, Math.max(w, d) * 1.3])]
   const clear = (x: number, z: number, r: number) => first.out(x, z) < OVAL.r - 0.7 && full.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && ways.free(x, z) > r
   const homes: Home[] = []
@@ -43,7 +46,7 @@ export function makeGround(kit: Kit, root: T.Object3D, places: Site[], villages:
       homes.push({ x: u, z: v, y: Math.max(0.12, first.height(u, v)), turn: 0.6 * (dice(i, seed) - 0.5) + (dice(i, seed + 3) > 0.6 ? Math.PI / 2 : 0), i, seed }); full.push([u, v, 0.36]); built++
     }
   })
-  const plots = level(homes.map((h) => ({ x: h.x, z: h.z, y: h.y, r: 0.25, soft: 0.28 }))), land = read((y, x, z) => ways.bed(plots(flat(y, x, z), x, z), x, z))
+  const plots = level(homes.map((h) => ({ x: h.x, z: h.z, y: h.y, r: 0.25, soft: 0.28 }))), land = read((y, x, z) => STRAIT(ways.bed(plots(flat(y, x, z), x, z), x, z), x, z))
   // Patches of colour that are larger than a triangle: a bog here, a slope of dwarf birch there.
   const drift = (x: number, z: number) => Math.sin(x * 0.9 + Math.sin(z * 0.7) * 1.7) * Math.sin(z * 1.1 - Math.sin(x * 0.6) * 1.3) + 0.45 * Math.sin(x * 2.7 + z * 1.9) * Math.sin(z * 3.1 - x)
   const mesh = land.build(kit, root, (m, steep, wobble, x, z) => {

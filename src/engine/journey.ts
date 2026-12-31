@@ -4,7 +4,7 @@ import * as T from 'three'
 import { arrives, leaves, over, type Voyage } from '@/core/voyage'
 import { bake } from './bake'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
-import type { Lane } from './lane'
+import { clearing, type Lane } from './lane'
 import { SUNRISE, type Light } from './party'
 import type { Landmark, World } from './world'
 
@@ -71,7 +71,7 @@ export function cutting(route: Route): Shape {
 }
 
 /** How a journey goes on one map: its way, how big she is there, how far off she is seen from, and whether from the other side, when something tall would hide her. She sails faster where everything is bigger. */
-export interface Chart { lane: Lane; size?: number; far?: number; across?: boolean; /** How high the mountains are that may hide her, if the scene has its own. */ hills?: (x: number, z: number) => number }
+export interface Chart { lane: Lane; size?: number; far?: number; across?: boolean; /** How high the mountains are that may hide her, if the scene has its own. */ hills?: (x: number, z: number) => number; /** For the last port, when someone has come the whole way from the first: called when she comes into sight, and once more when she has `come`. The camera turns `yaw` degrees to see it. */ welcome?: { greet(come: boolean): void; yaw: number } }
 /** Where she goes on: on her way from stop `stop`, on map number `part` of that leg, or at rest there. */
 export interface Onward { map: string; stop: number; part: number; sailing: boolean }
 
@@ -85,23 +85,29 @@ export class Journey {
   time = 0
   light: Light = {}
   /** How far off the camera is, next to the map of the country. */
-  get off() { return this.far }
+  get off() { return this.far * (this.greeted ? 0.72 : 1) }
   /** What the camera follows: the ship, or the middle of the train. */
   readonly ship: T.Group
   /** The way the camera looks, in degrees. */
   yaw = 0
   /** Where the names of the ports hang. */
   readonly signs: { port: string; at: T.Vector3 }[] = []
+  /** The stop this visitor has travelled from without missing a leg. Going ashore on the way is fine. */
+  from = 0
   /** She has come alongside. */
   onArrive?: () => void
   /** She is about to leave this map. */
   onLeave?: (to: Onward) => void
   /** Is this the map of the country, with every stop on it? */
   readonly grand: boolean
+  private welcome: Chart['welcome']
+  private greeted?: boolean
   private part = 0
   private called = false
   private nodes: (string | null)[]
   private starts: number[]
+  /** From every quay to open water. */
+  private outward: (T.Vector3 | null)[]
   /** How big she is here, next to the map of the country. */
   readonly size: number
   private across: boolean
@@ -128,16 +134,18 @@ export class Journey {
     const { kit } = world, where: Locate = (a, b) => world.where(a, b)
     const route = world.routes.get(voyage.id), chart = world.charts.get(voyage.id) ?? (route && { lane: { legs: route, nodes: (voyage.homeward ? voyage.stops.toReversed() : voyage.stops).map((s) => s.port) } })
     if (!chart) throw new Error(`The scene does not say which way "${voyage.id}" goes: call routes() or waters()`)
-    const { lane, size = 1, far = 1, across = false, hills = world.ground }: Chart = chart, { legs } = lane
+    const { lane, size = 1, far = 1, across = false, hills = world.ground, welcome }: Chart = chart, { legs } = lane
     this.grand = !map
     this.size = size
     this.far = far
     this.across = across
     this.hills = hills
+    this.welcome = welcome
     this.train = voyage.kind === 'train'
     this.dark = lane.dark ?? []
     this.legs = voyage.homeward ? legs.map((l) => new T.CatmullRomCurve3(l.points.toReversed(), false, l.curveType)).reverse() : legs
     this.nodes = voyage.homeward ? lane.nodes.toReversed() : lane.nodes
+    this.outward = voyage.homeward ? (lane.off ?? []).toReversed() : (lane.off ?? [])
     this.long = this.legs.map((l) => l.getLength())
     this.starts = this.long.reduce((all, l) => [...all, all.at(-1)! + l], [0])
     // A lane may end far outside the map, but she comes in and goes out just inside the rim.
@@ -229,7 +237,13 @@ export class Journey {
     this.sailing = this.called = false
     this.t = this.part = 0
     this.settle(i ? -0.02 : 0.02)
+    if (this.whole) this.greet(true)
   }
+  /** Is this the last stop, for someone who began at the first one? */
+  get whole() { return !this.from && !this.voyage.homeward && !this.next }
+  /** Did people come to meet us? */
+  get met() { return this.whole && !!this.greeted }
+  private greet(come: boolean) { if (this.welcome && this.greeted !== come) { this.greeted = come; this.welcome.greet(come); this.signs.length = 0 /* they have a banner */ } }
   sail() {
     if (this.sailing || !this.next) return
     this.sailing = true
@@ -240,9 +254,11 @@ export class Journey {
   take({ stop, part, sailing }: Onward, before: Journey) {
     this.onArrive = before.onArrive
     this.onLeave = before.onLeave
+    this.from = before.from
     if (!sailing) return this.lie(stop)
     Object.assign(this, { stop, part, sailing, called: false, t: 0 })
     this.settle(0.02)
+    if (!this.from && !this.voyage.homeward && stop + 2 === this.voyage.stops.length && this.final) this.greet(false)
   }
   private settle(ahead: number) {
     this.turned = this.heading = turn(this.course(this.spot + ahead))
@@ -290,6 +306,8 @@ export class Journey {
     if (this.train) return this.roll()
     ship.position.copy(this.along(spot))
     if (this.sailing) this.heading = this.turned + wrapped(turn(this.course(spot)) - this.turned) * (this.first ? ramp(this.t, 0.2, CAST_OFF + 0.4) : 1)
+    // She turns a little way off the quay.
+    if (this.sailing && this.first) { const [from] = this.span; ship.position.add(clearing(this.outward[this.starts.indexOf(from)], this.heading - this.turned, size).multiplyScalar(1 - ramp(spot - from, 0, size))) }
     ship.rotation.y = this.heading
     hull.position.y = 0.006 * size * Math.sin(this.world.time * 1.7)
     hull.rotation.x = 0.02 * Math.sin(this.world.time * 1.1)
@@ -327,7 +345,7 @@ export class Journey {
     p.needsUpdate = true
   }
   /** Stands on the side of the open sea and a little behind, so that the coast is the backdrop. She goes north with the land on her right, and home with it on her left. A train is seen from the same side both ways. */
-  private coast() { const { x, z } = this.seaward(this.spot); return Math.atan2(x, z) * T.MathUtils.RAD2DEG }
+  private coast() { const { x, z } = this.seaward(this.spot); return Math.atan2(x, z) * T.MathUtils.RAD2DEG + (this.greeted ? this.welcome!.yaw : 0) }
   private seaward(at: number) {
     const look = COAST * this.far, a = this.along(at - look), d = this.along(at + look).sub(a).normalize()
     const side = !!this.voyage.homeward !== this.across ? -0.86 : 0.86

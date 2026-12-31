@@ -353,9 +353,9 @@ export default defineScene(place, {
     })
 
     // The coastal ship is in, on the outside of the harbour.
-    { const g = kit.live(root, 4.75, 0.02, 9.3); vehicles.coastalShip(kit, g); g.rotation.y = 0.28; g.scale.setScalar(4) }
+    { const g = kit.live(root, 4.99, 0.02, 9.11); vehicles.coastalShip(kit, g); g.rotation.y = 0.22; vehicles.quay(kit, root, 4.9, 8.71, 0.22, 2.3, 0.36, G); g.scale.setScalar(4) }
     // In from the west and round the islets, and out again to the east.
-    world.waters('coast', { lane: sketch([[-22, 9.5], [-12, 13], [-4, 14.6], [2, 14.4], [3.4, 12.6], [3.2, 10.5], [4.75, 9.3, 'Ålesund'], [3.2, 10.7], [3.6, 12.7], [7, 14], [12, 13.4], [21, 9]]), size: 4, far: 2.6 })
+    world.waters('coast', { lane: sketch([[-22, 9.5], [-12, 13], [-4, 14.6], [2, 14.4], [3.4, 12.6], [3.3, 10.6], [3.65, 9.75], [4.25, 9.275], [4.99, 9.11, 'Ålesund', [0.22, 0.98]], [4.25, 9.275], [3.65, 9.8], [3.3, 10.8], [3.6, 12.7], [7, 14], [12, 13.4], [21, 9]]), size: 4, far: 2.6 })
 
     // ---------- streets and everyday traffic ----------
     const tar = '#6b6d76', main: P2[] = [[-6.42, 5.55], [-5.95, 5.9], [-5.4, 6.44], [-4.4, 6.85], [-3.58, 6.58], [-3.1, 6.13], [-2.3, 5.85], [-1.65, 5.4], [-1.28, 4.65], [-0.62, 4.29], [0.02, 4.35]], west: P2[] = [[1.5, 4.88], [2.3, 5.06], [3.35, 5.05], [4.15, 5.24], [4.68, 5.76], [5, 6.33], [5.6, 6.58], [6.2, 6.95]], hessa: P2[] = [[7.75, 7.42], [7.85, 8.1], [7.95, 8.75], [8.12, 9.12]]

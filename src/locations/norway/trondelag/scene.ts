@@ -403,7 +403,7 @@ export default defineScene(place, {
     const nordland = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.45, h: 0.16, w: 0.17 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) }), rail = ways.nord
     vehicles.station(kit, root, 'nordland', 'STEINKJER', [6.07, 0.28, 0.31], -2.25)
     // The coastal ship calls at Trondheim, a long way in, and at Rørvik.
-    const seaway = fairway(seaways.coast)
+    const seaway = fairway(seaways.coast, { height, size: 2 })
     waters('coast', { lane: seaway, size: 2, far: 1.4 })
     waters('nordland', { lane: onRails([[ways.nord]], [[5.9, 0.1, 'Steinkjer'], [13.6, -1.2, 'Grong']]), size: 1.6, far: 1.4 }); waters('dovre', { lane: onRails([[ways.dovre, [-21.7, 8.7], [-6.9, 1.32]]]), size: 1.6, far: 1.4 }); waters('roros', { lane: onRails([[ways.roros, [-10.5, 15.7], [-9.6, 2.82]], [ways.dovre, [-9.3, 2.5], [-6.9, 1.32]]], [[-10.82, 13.98, 'Røros']]), size: 1.6, far: 1.4 }); waters('jamtland', { lane: onRails([[ways.nord, undefined, [-3.3, 3.65]], [ways.meraker]]), size: 1.6, far: 1.4 })
     const liner = carries(kit.live(root), 'coast'); kit.area(liner, '#22242e', [[-0.6, -0.14], [0.36, -0.14], [0.68, 0], [0.36, 0.14], [-0.6, 0.14]], { h: 0.14, soft: false, y: -0.02 }); kit.box(liner, '#c8372d', 1, 0.035, 0.27, -0.08, 0.11, 0); kit.box(liner, '#ffffff', 0.84, 0.14, 0.24, -0.1, 0.14, 0); kit.box(liner, kit.window, 0.74, 0.04, 0.25, -0.1, 0.19, 0); kit.box(liner, '#ffffff', 0.52, 0.1, 0.2, -0.02, 0.28, 0); kit.disk(liner, '#c8372d', 0.06, 0.16, -0.16, 0.38, 0)

@@ -180,9 +180,9 @@ export default defineScene(place, {
     kit.box(root, '#b9b2a6', 3.4, 0.06, 0.16, 0.2, G, -10.36); kit.box(root, '#b9b2a6', 3, 0.06, 0.16, 0.2, G, -10.85)
     kit.box(root, '#8b98a8', 2.6, 0.03, 0.3, 0.2, G + 0.42, -10.88); for (const x of [-0.9, 0.2, 1.3]) kit.rod(root, '#5d626b', [x, G, -10.88], [x, G + 0.42, -10.88], 0.02)
     // The coastal ship is in, at the pier behind the station.
-    const coaster = carries(kit.group(root, -1.6, 0.02, -13.1), 'coast'); coaster.rotation.y = 0.36
+    const coaster = carries(kit.group(root, -0.17, 0.02, -12.69), 'coast'); coaster.rotation.y = 0.33; vehicles.quay(kit, root, 0, -12.2, 0.33 + Math.PI, 2.5, 0.42, G)
     // In from the west and out past Munkholmen.
-    waters('coast', { lane: sketch([[-20, -21], [-11, -15.2], [-5.4, -13.4], [-1.6, -13.4, 'Trondheim'], [0.6, -15.6], [-0.4, -18.6], [-3.5, -22], [-8, -27]]), size: 4.4, far: 2.8 })
+    waters('coast', { lane: sketch([[-20, -21], [-11, -15.2], [-5.6, -13], [-3, -12.15], [-1.4, -12.32], [-0.19, -12.73, 'Trondheim', [-0.32, -0.95]], [0.75, -13.1], [1.2, -14.2], [0.8, -15.4], [-0.4, -18.6], [-3.5, -22], [-8, -27]]), size: 4.4, far: 2.8 })
     kit.area(coaster, '#22262f', [[-1.5, -0.27], [0.9, -0.27], [1.6, 0], [0.9, 0.27], [-1.5, 0.27]], { y: -0.05, h: 0.3, soft: false }); kit.area(coaster, '#c8372d', [[-1.48, -0.28], [0.92, -0.28], [1.62, 0], [0.92, 0.28], [-1.48, 0.28]], { y: 0.2, h: 0.04, soft: false }); kit.box(coaster, '#fbf8f0', 2.1, 0.34, 0.44, -0.3, 0.25, 0); kit.box(coaster, '#fbf8f0', 1.3, 0.2, 0.4, 0, 0.59, 0); for (const [w, y, d] of [[1.95, 0.36, 0.46], [1.95, 0.49, 0.46], [1.2, 0.66, 0.42]]) kit.box(coaster, kit.window, w, 0.05, d, y > 0.6 ? 0 : -0.3, y, 0); kit.box(coaster, '#c8372d', 0.26, 0.3, 0.2, -0.45, 0.79, 0); kit.box(coaster, '#22262f', 0.27, 0.07, 0.21, -0.45, 1.05, 0)
     // Solsiden: glass and brick on the old shipyard, tables in the sun, and the crane they kept. A bridge full of flowers leads there.
     for (const [x, z, c, h] of [[6.62, -6.98, '#a8553f', 0.62], [6.72, -7.75, '#d8c7a8', 0.85]] as [number, number, string, number][]) { kit.block(root, c, 0.62, h, 0.6, x, z, { y: G, turn: 0.1, lit: 0.9 }); for (const k of [-0.18, 0.18]) { kit.rod(root, '#fff6e4', [x - 0.48, G, z + k], [x - 0.48, G + 0.3, z + k], 0.012); kit.cone(root, k > 0 ? '#e8b84c' : '#d8573c', 0.15, 0.09, x - 0.48, G + 0.27, z + k, 8) } }

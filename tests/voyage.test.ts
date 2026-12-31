@@ -55,6 +55,21 @@ const built = new Map<string, Promise<World>>()
 const raise = (place: Place) => { if (!built.has(place.path)) built.set(place.path, (async () => new World(place.info, await place.scene(), await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), sound))()); return built.get(place.path)! }
 
 const journeys = [...places.values()].flatMap((place) => place.voyages.flatMap((v) => [v, homeward(v)]).map((voyage) => ({ place, voyage, name: `${voyage.name} to ${voyage.to}` })))
+test('people come to meet whoever sailed all the way from Bergen, and nobody else', async () => {
+  const { voyage } = journeys.find((j) => j.voyage.id === 'coast' && !j.voyage.homeward)!, vessel = await voyage.vessel(), last = voyage.stops.length - 1, path = 'norway/finnmark/kirkenes'
+  const world = await raise(places.get(path)!), crowd = () => world.root.getObjectsByProperty('type', 'Mesh').length, before = crowd()
+  const ride = (from: number, sailing: boolean) => { const j = new Journey(world, voyage, vessel, [], path); j.from = from; j.take({ map: path, stop: sailing ? last - 1 : last, part: sailing ? over(voyage, last - 1, 'norway').length - 1 : 0, sailing }, j); world.embark(j); return j }
+  expect(ride(3, false).met).toBe(false)
+  world.embark()
+  expect(crowd()).toBe(before)
+  const ship = ride(0, true)
+  for (let i = 0; i < 900 && ship.sailing; i++) world.update(0.05)
+  expect(ship.stop).toBe(last)
+  expect(ship.met).toBe(true)
+  world.embark()
+  expect(crowd()).toBeGreaterThan(before)
+})
+
 describe.each(journeys)('$name', ({ place, voyage }) => {
   const { stops } = voyage, train = voyage.kind === 'train'
   test('calls at places that exist, in the order of the clock', () => {

@@ -412,7 +412,7 @@ export default defineScene(place, {
 
     // ---------- on the water ----------
     // The coastal express calls at Ålesund, Molde and Kristiansund, and small ferries tie the roads together.
-    const seaway = fairway(seaways.coast)
+    const seaway = fairway(seaways.coast, { height: (x, z) => (Math.hypot(x + 12.95, z - 4.1) < 0.8 ? 1 : height(x, z)), size: 2 }) // and clear of the fish on Kristiansund's quay
     waters('coast', { lane: seaway, size: 2, far: 1.4 })
     const express = carries(kit.live(root), 'coast'); kit.area(express, '#22242e', [[-0.6, -0.14], [0.36, -0.14], [0.68, 0], [0.36, 0.14], [-0.6, 0.14]], { h: 0.14, soft: false, y: -0.02 }); kit.box(express, '#c8372d', 1, 0.035, 0.27, -0.08, 0.11, 0); kit.box(express, '#ffffff', 0.84, 0.14, 0.24, -0.1, 0.14, 0); kit.box(express, kit.window, 0.74, 0.04, 0.25, -0.1, 0.19, 0); kit.box(express, '#ffffff', 0.52, 0.1, 0.2, -0.02, 0.28, 0); kit.disk(express, '#c8372d', 0.06, 0.16, -0.16, 0.38, 0)
     const sails = round(express, seaway, { size: 0.85 })

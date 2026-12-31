@@ -213,6 +213,13 @@ export function coastalShip(kit: Kit, g: P) {
   kit.halo(o, '#ffcf80', 1.9, -0.1, 0.4, 0, { strength: 0.5 })
   return g
 }
+/** A quay for a big ship, `long` along x and `wide` deep: stone or timber, with bollards along the side of the ship, which is +z. Its top is at `top`. */
+export function quay(kit: Kit, root: P, x: number, z: number, turn: number, long: number, wide: number, top: number, color = '#b3ada1') {
+  const g = kit.group(root, x, 0, z), side = wide / 2, n = Math.max(2, Math.round(long / 0.7)); g.rotation.y = turn
+  kit.box(g, color, long, top + 0.15, wide, 0, -0.15, 0); kit.box(g, '#6d675e', long + 0.02, 0.05, 0.03, 0, top - 0.09, side)
+  for (let i = 0; i < n; i++) kit.disk(g, '#3a3b42', 0.045, 0.09, ((i + 0.5) / n - 0.5) * long, top, side - 0.09, 0.035, 8)
+  return g
+}
 /** A small station beside the rails, for whoever wants to go on with journey `id` while the train is somewhere else. The platform is at +z, a third of a unit from the middle of the track, and `turn` takes it there. The name always faces south. */
 export function station(kit: Kit, root: P, id: string | string[], name: string, [x, y, z]: [number, number, number], turn: number, size = 1) {
   const g = carries(kit.group(root, x, y, z), ...[id].flat()); g.rotation.y = turn; g.scale.setScalar(size)

@@ -266,7 +266,7 @@ export class Hud {
       if (sailing) return text.replaceChildren(h('b', {}, `Next stop: ${next.port}`), h('div.choices', {}, h('p', {}, `Arrives at ${clock(arrives(next))}`), h('button.more', { onclick: () => now().skip() }, 'Skip ahead')))
       this.act.berthed()
       const quay = town(place, here)!, port = clock(arrives(here)) === clock(leaves(here))
-      const stay = !next ? `The end of the line. Here ${train ? 'the train' : 'she'} turns round.` : !now().stop ? `Leaves at ${clock(leaves(here))}.` : port ? `A short stop at ${clock(arrives(here))}.` : `${train ? 'Here' : 'In port'} from ${clock(arrives(here))} to ${clock(leaves(here))}.`
+      const stay = now().met ? `All the way from ${voyage.from}, and half the town has come to wave.` : !next ? `The end of the line. Here ${train ? 'the train' : 'she'} turns round.` : !now().stop ? `Leaves at ${clock(leaves(here))}.` : port ? `A short stop at ${clock(arrives(here))}.` : `${train ? 'Here' : 'In port'} from ${clock(arrives(here))} to ${clock(leaves(here))}.`
       // The way home from the last stop, and whatever else calls here.
       const change = journeys().filter(({ voyage: v }) => v.id !== voyage.id).flatMap(({ at, voyage: v }) => { const i = v.stops.findIndex((s) => s.port === here.port); return i < 0 ? [] : ways(at, v, i) })
       text.replaceChildren(h('b', {}, here.port), h('span.stand', {}, ...standing(this.progress, quay)), h('p', {}, stay, ' ', here.note ?? quay.info.tagline),

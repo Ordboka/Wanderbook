@@ -120,8 +120,8 @@ export default defineScene(place, {
     const afloat = (lat: number, lon: number): P2 => { const [x, z] = at(lat, lon); for (let i = 0; i < 900; i++) { const a = i * 2.4, r = 0.05 * Math.sqrt(i), u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; if (wet(u, v) && wet(u + 0.16, v) && wet(u - 0.16, v)) return [u, v] } return [x, z] }
     const sail = (...stops: [number, number][]) => { const p = stops.map(([a, b]) => afloat(a, b)); return lane(p.slice(1).flatMap((b, i) => steer(p[i], b).slice(i ? 1 : 0))) }
     // The coastal ship begins in Bergen, calls at Florø and Måløy on the way north, and sails out of the map round Stad.
-    const seaway = fairway(seaways.coast)
-    world.waters('coast', { lane: seaway, size: 1.3, far: 1.4 }); world.waters('fjord', { lane: fairway(seaways.fjord), size: 1.3, far: 1.4 })
+    const seaway = fairway(seaways.coast, { height, size: 1.3 })
+    world.waters('coast', { lane: seaway, size: 1.3, far: 1.4 }); world.waters('fjord', { lane: fairway(seaways.fjord, { height, size: 1.3 }), size: 1.3, far: 1.4 })
     const express = carries((root.userData.country as Country).express, 'coast', 'fjord'), sails = round(express, seaway, { size: 0.62 })
     const boats = [
       { g: ship(kit, root, 'cat'), s: 0.75, w: 0.045, c: sail([61.12, 6.0], [61.13, 6.4]) },

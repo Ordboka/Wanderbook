@@ -81,7 +81,7 @@ export default defineScene(place, {
       return g
     }
     const express = carries(liner(world, 0.62, '#1d2430', 2, '#c8372d'), 'coast')
-    const seaway = fairway(seaways.coast), sails = round(express, seaway, { size: 0.62 })
+    const seaway = fairway(seaways.coast, { height: (x, z) => (x > 7.5 && x < 10.1 && z > -1.35 && z < -0.4 ? 1 : height(x + CX, z + CZ)) /* and clear of the cruise ship */, size: 2.4 }), sails = round(express, seaway, { size: 0.62 })
     waters('coast', { lane: seaway, size: 2.4, far: 1.7 })
     every((t) => { sails(t) })
     const boats: [number, number, number, string, number][] = [[-4.85, -4.75, 0.3, '#2f6fa8', 0.5], [-4.95, -5.15, 0.1, '#c8372d', 0.45], [8.55, -7.3, 1.4, '#c8372d', 0.5], [7.95, -7.02, 1.2, '#2f6fa8', 0.45], [0.2, 5.4, 2.4, '#2f6fa8', 0.55], [9.4, -1.6, 1.7, '#d9e6ea', 0.55], [3.2, -8.8, 2, '#c8372d', 0.45], [-7.6, -2.6, 0.6, '#6f9a6b', 0.45], [0.8, -13.4, 0.5, '#2f6fa8', 0.6]]

@@ -48,7 +48,9 @@ const from = (what: Object3D) => {
   return platform(mine.home ? back.reverse() : back)
 }
 
-const cruise = () => { hud!.landed(); stage.disembark(); clear() }
+/** Off the ship, but she remembers us (see `sailed`). */
+const note = () => { const j = stage.world?.journey; if (j) sailed = { id: j.voyage.id, home: !!j.voyage.homeward, stop: j.stop, from: j.from } }
+const cruise = () => { note(); hud!.landed(); stage.disembark(); clear() }
 
 let hud: Hud | undefined, logbook: Logbook | undefined
 const stage = new Stage(document.querySelector('canvas')!, document.querySelector('#labels')!, {
@@ -101,6 +103,7 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   board: (p) => void board(p),
   ashore() {
     const { voyage, stop } = stage.world!.journey!, { port } = voyage.stops[stop], { path } = town(riding!, voyage.stops[stop])!
+    note()
     left = { path, id: voyage.id, port, home: !!voyage.homeward }
     if (path === here!.path) cruise(); else go(path)
   },
@@ -170,6 +173,8 @@ async function cross(journey: Journey, to: Onward) {
 
 /** On board, on the map where the journey begins. `riding` is the country that it belongs to. */
 let boarding: Passage | null = null, riding: Place | null = null
+/** Where we went ashore last, and since which stop we had sailed on without a gap. */
+let sailed: { id: string; home: boolean; stop: number; from: number } | null = null
 async function board(p: Passage) {
   const { at, voyage, stop } = p, map = quay(p)
   if (map !== here) { boarding = p; return go(map.path) }
@@ -180,6 +185,7 @@ async function board(p: Passage) {
   world.embark() // off the one we came with, if we change here
   const journey = new Journey(world, voyage, ...load, map === at ? '' : map.path)
   journey.onLeave = (to) => void cross(stage.world!.journey!, to)
+  journey.from = sailed && sailed.id === voyage.id && sailed.home === !!voyage.homeward && sailed.stop === stop ? sailed.from : stop
   journey.lie(stop)
   riding = at
   stage.board(journey)

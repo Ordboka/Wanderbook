@@ -297,7 +297,7 @@ export default defineScene(place, {
     vehicles.station(kit, root, 'nordland', 'MO I RANA', [6.37, 0.31, -4.11], 2.55, 0.85)
     const ride = (t: number) => { const u = t % (2 * TRIP + 14), left = Math.max(0, u < TRIP + 7 ? TRIP - u : u - TRIP - 7), s = LAST - (left < 5 ? (SPEED * left * left) / 10 : SPEED * (left - 2.5)); train.forEach((g, i) => rail.ride(g, s - i * GAP)) }
     // The coastal express calls all along the coast, and in Lofoten and Vesterålen.
-    const seaway = fairway(seaways.coast)
+    const seaway = fairway(seaways.coast, { height, size: 2 })
     waters('coast', { lane: seaway, size: 2, far: 1.4 })
     waters('nordland', { lane: onRails([[rail]], [[12.73, -2.74, 'Mosjøen'], [6.3, -4.5, 'Mo i Rana']]), size: 1.6, far: 1.4 })
     const express = carries(kit.live(root), 'coast'); kit.area(express, '#22242e', [[-0.55, -0.13], [0.34, -0.13], [0.62, 0], [0.34, 0.13], [-0.55, 0.13]], { h: 0.13, soft: false, y: -0.02 }); kit.box(express, '#c8372d', 0.92, 0.03, 0.25, -0.08, 0.1, 0); kit.box(express, '#ffffff', 0.78, 0.13, 0.22, -0.1, 0.13, 0); kit.box(express, kit.window, 0.7, 0.04, 0.23, -0.1, 0.18, 0); kit.box(express, '#ffffff', 0.48, 0.09, 0.19, -0.02, 0.26, 0); kit.disk(express, '#c8372d', 0.055, 0.15, -0.16, 0.35, 0)

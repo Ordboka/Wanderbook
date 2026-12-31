@@ -48,9 +48,10 @@ const beds = flows.flat()
 export const bank = (x: number, z: number) => { let d = 9; for (const f of beds) if (Math.abs(f.x - x) < d + 1 && Math.abs(f.z - z) < d + 1) d = Math.min(d, Math.hypot(f.x - x, f.z - z) - f.w / 2); return d }
 const [tx, tz] = spot('settlers'), track = new T.CatmullRomCurve3(TREK.map(([x, z]) => new T.Vector3(tx + x, 0, tz + z))).getSpacedPoints(40)
 
-/** Too narrow for this map, but this is the way of the coastal ship: inside Senja, inside Andøya, and past Tromsø. */
+/** Too narrow for this map, but this is the way of the coastal ship: inside Senja, inside Andøya, and round both sides of the island of Tromsø, and through Kågsundet (https://no.wikipedia.org/wiki/K%C3%A5gsundet). */
 const SOUNDS = [strait([[8.3, 4.1], [7, 4], [5.7, 4.25], [4.7, 5.1], [3.6, 6], [3, 6.7], [2.6, 7.6]]), strait([[18.3, 7.4], [19.1, 7.6], [20.2, 7.45], [21.2, 7.3], [22.2, 7.5]]),
-  strait([[1.2, 6.9], [1.09, 6.14], [0.87, 5.33], [0.24, 4.88], [-0.6, 4.79], [-1.45, 4.82], [-2.04, 5.29], [-2.36, 6.1], [-2.65, 6.9], [-2.72, 7.6], [-3.15, 8.25], [-3.95, 8.6], [-5.4, 8.65], [-6.6, 8.5]], 0.26), strait([[-20.5, 9.35], [-21.4, 9.47], [-22.19, 8.89], [-22.7, 8.5]], 0.26)]
+  strait([[1.2, 6.9], [1.09, 6.14], [0.87, 5.33], [0.24, 4.88], [-0.6, 4.79], [-1.45, 4.82], [-2.04, 5.29], [-2.36, 6.1], [-2.65, 6.9], [-2.72, 7.6], [-3.15, 8.25], [-3.95, 8.6], [-5.4, 8.65], [-6.6, 8.5]], 0.26),
+  strait([[-2.5, 6.1], [-3.4, 6.22], [-4.5, 6.4], [-5.3, 6.95], [-5.75, 7.75], [-6.5, 8.45], [-7.6, 8.5], [-8.5, 8.15], [-9.1, 7.6]], 0.28), strait([[-14.7, 7.7], [-15.6, 7.75], [-16.5, 7.6], [-17.3, 7.45], [-18.1, 7.4]], 0.26), strait([[-20.5, 9.35], [-21.4, 9.47], [-22.19, 8.89], [-22.7, 8.5]], 0.26)]
 const shape = (y: number, x: number, z: number) => {
   if (y > 0 && SPECKS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r)) return -0.2
   for (const l of LAWNS) { const d = Math.hypot(x - l.x, z - l.z); if (d < l.r + l.soft) y = lerp(y, l.y, 1 - ramp(d, l.r, l.r + l.soft)) }

@@ -21,7 +21,7 @@ export default defineScene(place, {
     const land = ground(), { at, floor } = land
     kit.island(root, { r: land.rim, ...OVAL, top: kit.water('#1a7596', '#5cbcc6'), soil: '#d8cdb2', rock: '#b3a98f' })
     const lines = dress(kit, root, land, { tint: june, lake: ['#3a9aa8', '#a5e0d8'], road: '#8a867e' })
-    waters('gotland', { lane: fairway(seaways.gotland), size: 2.6, far: 1.4 })
+    waters('gotland', { lane: fairway(seaways.gotland, { height: land.height, size: 2.6 }), size: 2.6, far: 1.4 })
     locate(land.locate); beyond(land)
 
     // ---------- the shallows: white limestone under clear water ----------
