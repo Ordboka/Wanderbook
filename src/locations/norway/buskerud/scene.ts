@@ -8,15 +8,16 @@ import border from './border.json'
 import place from './location'
 import { bear, berryPicker, dogWalker, cup, dancer, express, flyingHill, fridheim, goat, hat, hatGirl, jumper, mossTroll, plough, referee, steamTrain, uvdal, warm, waterwheel } from './models'
 import { AWAY, RIM, autumn, doll, limb, readLand, show, trail } from './parts'
-import { RIVERS } from './water'
+import { drive } from './ways'
 
 // Where things stand, and how much level ground they need.
 const SITES = {
-  kast: [60.79, 9.0, 1.15], hemsedal: [60.9, 8.44, 0.6], ice: [60.475, 8.3, 0.9], heat: [60.575, 9.22, 0.6], bear: [60.445, 9.76, 0.7], steam: [60.125, 9.79, 0.4], model: [60.08, 9.42, 0.8],
-  blue: [59.895, 9.76, 1.35], vikersund: [59.965, 10.12, 0.9], view: [60.055, 10.36, 0.5], logs: [60.15, 10.37, 0.3], uvdal: [60.3, 8.79, 0.95], coins: [60.21, 8.98, 0.6], kongsberg: [59.66, 9.65, 0.8], drammen: [59.74, 10.2, 0.6],
-  linneslia: [59.8386, 10.2616, 0.38], fyrisjoen: [60.3444, 9.4634, 0.6], hogevarde: [60.2972, 9.4666, 0.12],
+  kast: [60.79, 9.0, 1.15], hemsedal: [60.815, 8.4, 1.6], ice: [60.475, 8.3, 1.15], heat: [60.575, 9.22, 0.75], bear: [60.435, 9.711, 0.95], steam: [60.1226, 9.8488, 0.5], model: [60.020, 9.418, 1.05],
+  blue: [59.9204, 9.77, 1.4], vikersund: [59.918, 10.145, 1.4], view: [60.05, 10.335, 0.9], logs: [60.15, 10.37, 0.3], uvdal: [60.285, 8.8, 1.12], coins: [60.25, 8.91, 0.85], kongsberg: [59.66, 9.65, 0.85], drammen: [59.74, 10.2, 0.65],
+  linneslia: [59.8386, 10.2616, 0.45], fyrisjoen: [60.3444, 9.4634, 0.6], hogevarde: [60.2972, 9.4666, 0.12],
 } satisfies Record<string, [number, number, number]>
-const line = (way: number[], at: (a: number, b: number) => P2) => Array.from({ length: way.length / 2 }, (_, i) => at(way[i * 2], way[i * 2 + 1]))
+/** The villa in the lake Krøderen, and how much water it needs around it to be on an island. */
+const ISLE: [number, number, number] = [60.1672, 9.6316, 1.55]
 
 export default defineScene(place, {
   // Seen from Telemark in the south-west: the roof of southern Norway on the left, the fjord on the right, and everything that runs from one to the other.
@@ -26,76 +27,72 @@ export default defineScene(place, {
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond, night }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z), blue = kit.water('#2f6f95', '#86c4d4')
     kit.island(root, { ...RIM, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
-    const land = readLand(Object.values(SITES) as [number, number, number][]), { at, height } = land, { own, draw } = readBorder(border, land)
-    land.build(kit, root, (m, steep, wobble, x, z) => (own(x, z) ? autumn(m, steep, wobble, x, z) : m > 1420 ? '#e4e8e6' : wobble > 0.5 ? '#b9bba8' : '#b4b6a3'), 0.21)
-    draw(kit, root, { inside: (x, z) => land.out(x, z) < RIM.r - 0.2 })
-    locate(land.locate); beyond({ own, height }); land.fill(kit, root, blue)
-    for (const [wide, way] of RIVERS) trail(kit, root, blue, line(way, at), wide, height, 0.03)
+    const land = readLand(Object.values(SITES) as [number, number, number][], [ISLE]), { at, ways } = land, { own, draw } = readBorder(border, land)
+    locate(land.locate); beyond({ own, height: land.height })
+
+    // ---------- who lives where ----------
+    // The footpath from the cabins by Fyrisjøen, in Flå, to the top of Høgevarde. The trees keep off it.
+    const [topX, topZ] = at(60.2972, 9.4666), HIKE: P2[] = ([[-0.65, -1.19], [-0.3, -1.12], [-0.17, -0.84], [-0.3, -0.54], [-0.15, -0.29], [-0.05, -0.12]] as P2[]).map(([x, z]) => [topX + x, topZ + z]), hike = new T.CatmullRomCurve3(HIKE.map(([x, z]) => V(x, 0, z))), steps = hike.getSpacedPoints(30)
+    const [fx, fz] = at(ISLE[0], ISLE[1]), LIER = land.locate(59.8386, 10.2616), LOOK = 1, bergen = ways.main, snowAt = bergen.near(-15.45, -0.5), taken: [x: number, z: number, r: number][] = Object.values(SITES).map(([a, b, r]) => [...at(a, b), r + 0.2] as [number, number, number])
+    taken.push([LIER.x + Math.sin(LOOK) * 0.75, LIER.z + Math.cos(LOOK) * 0.75, 0.2], [fx, fz, ISLE[2] + 0.35]) // nothing in front of the bedroom window
+    taken.push([8.7, -1.6, 0.3], [17.3, -7, 0.3]) // nor in front of the troll's bridge and the Kjerraten
+    for (let i = -2; i < 3; i++) { const p = bergen.at(snowAt + i * 0.55); taken.push([p.x, p.z, 0.75]) } // the snow drift
+    const KJERRAT = [at(60.122, 10.345), at(60.165, 10.5)]; for (let i = 0; i < 9; i++) taken.push([lerp(KJERRAT[0][0], KJERRAT[1][0], i / 8), lerp(KJERRAT[0][1], KJERRAT[1][1], i / 8), 0.5])
+    const free = (x: number, z: number, r: number) => ways.free(x, z) > r + 0.04 && taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && steps.every((v) => Math.hypot(v.x - x, v.z - z) > r + 0.06) && land.out(x, z) < RIM.r - 0.7
+    const homes: { x: number; z: number; turn: number; i: number; n: number; k: number }[] = []
+    for (const [k, [lat, lon, n]] of ([[60.533, 8.23, 9], [60.69, 8.97, 8], [60.63, 8.58, 6], [60.565, 9.08, 6], [60.43, 9.5, 5], [60.17, 10.29, 13], [59.95, 9.96, 6], [59.88, 9.93, 5], [59.77, 9.93, 8], [59.745, 10.08, 9], [59.755, 10.25, 8], [59.71, 10.15, 7], [60.86, 8.56, 7], [60.27, 8.95, 4], [59.86, 9.49, 4], [59.49, 10.0, 4], [59.68, 9.7, 8], [59.65, 9.58, 5], [60.06, 9.56, 4], [60.24, 9.95, 3], [60.03, 10.28, 5], [60.02, 9.3, 3], [60.52, 8.02, 4], [59.61, 10.4, 5], [59.8, 10.25, 5], [59.8386, 10.2616, 5]] as const).entries()) {
+      const [x, z] = at(lat, lon)
+      for (let i = 0, built = 0; i < 200 && built < n; i++) {
+        const a = i * 2.4, d = 0.24 * Math.sqrt(i), u = x + Math.cos(a) * d, v = z + Math.sin(a) * d
+        if (!own(u, v) || !land.level(u, v, 0.24, 0.2) || !land.level(u, v, 0.42, 0.4) || land.height(u, v) < 0.1 || land.wet(u, v, 0.34) || !free(u, v, 0.29)) continue
+        homes.push({ x: u, z: v, turn: dice(k, 5) * 1.2 - 0.6 + (dice(i, lat) > 0.6 ? Math.PI / 2 : 0), i, n: built, k }); taken.push([u, v, 0.29]); land.plot(u, v, 0.27); built++
+      }
+    }
+    const height = land.dress(kit, root, land.build(kit, root, (m, steep, wobble, x, z) => (own(x, z) ? autumn(m, steep, wobble, x, z) : m > 1420 ? '#e4e8e6' : wobble > 0.5 ? '#b9bba8' : '#b4b6a3'), 0.21), blue)
+    draw(kit, root, { inside: (x, z) => land.out(x, z) < RIM.r - 0.2 && !land.wet(x, z) && ways.free(x, z) > 0.12 && taken.every(([a, b, c]) => Math.hypot(a - x, b - z) > c) })
+    const paint = ['#f4efe2', '#b5452f', '#e6c36a', '#f4efe2', '#a33c2a', '#d9b05a', '#8a4a2c']
+    for (const { x, z, turn, i, n, k } of homes) {
+      const cos = Math.cos(turn), sin = Math.sin(turn), hs = [-1, 0, 1].flatMap((a) => [-1, 0, 1].map((b) => height(x + 0.15 * a * cos + 0.18 * b * sin, z - 0.15 * a * sin + 0.18 * b * cos))), y = Math.max(...hs), low = Math.min(...hs); if (y - low > 0.015) kit.box(root, '#8d8678', 0.29, y - low + 0.03, 0.35, x, low - 0.03, z).rotation.y = turn
+      kit.house(root, paint[(i + n) % 7], x, z, { w: 0.27, d: 0.33, h: 0.23, y, turn, chimney: false, roof: ['#4f4a4c', '#6a5550', '#8a4c3a', '#5f6b78'][Math.floor(dice(i, k + 40) * 4)] })
+    }
+    // Spruce wherever there is no reason for something else, and yellow birches up to where the trees give up. Room for each.
+    const woods = new Map<string, P2[]>(), packed = (x: number, z: number) => { const a = Math.floor(x), b = Math.floor(z); for (let i = a - 1; i < a + 2; i++) for (let j = b - 1; j < b + 2; j++) if (woods.get(`${i} ${j}`)?.some(([u, v]) => Math.hypot(u - x, v - z) < 0.29)) return true; return false }
+    for (let i = 0; i < 6400; i++) {
+      const x = (dice(i, 1) * 2 - 1) * RIM.r, z = (dice(i, 2) * 2 - 1) * RIM.r; if (land.out(x, z) > RIM.r - 0.6) continue
+      const m = land.metres(x, z), spruce = m > 120 && m < 760 && dice(i, 3) < 0.62, birch = !spruce && m > 60 && m < 960 && dice(i, 4) < 0.3
+      if ((!spruce && !birch) || !own(x, z) || land.wet(x, z, 0.2) || !free(x, z, 0.16) || packed(x, z) || !land.level(x, z, 0.12, 0.3)) continue
+      const s = 0.3 + 0.2 * dice(i, 5), key = `${Math.floor(x)} ${Math.floor(z)}`, foot = Math.min(...[[0, 0], [0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03]].map(([a, b]) => height(x + a, z + b))); woods.set(key, [...(woods.get(key) ?? []), [x, z]])
+      if (spruce) kit.spruce(root, x, z, s, foot, { color: dice(i, 6) > 0.5 ? '#2f6048' : '#3a6b46' }); else kit.tree(root, x, z, s * 0.9, foot, dice(i, 6) > 0.3 ? '#e0b03c' : '#cf7f35')
+    }
+
     const spot = (id: keyof typeof SITES) => { const [a, b] = SITES[id], [x, z] = at(a, b); return V(x, height(x, z), z) }
     /** A live group on its own site. */
     const stand = (id: keyof typeof SITES, turn = 0, size = 1) => { const g = kit.live(root); g.position.copy(spot(id)); g.rotation.y = turn; g.scale.setScalar(size); return g }
     const puff = (v: T.Vector3, colors: string[], n = 10, up = 0.9, size = 0.07) => sparks.burst(v, { n, colors, up, speed: 0.35, gravity: -0.3, life: 1.6, size, spread: 0.06 })
 
-    // ---------- railways ----------
-    const BERGEN = [59.741, 10.17, 59.758, 10.05, 59.766, 9.93, 59.8, 9.87, 59.86, 9.875, 59.905, 9.9, 59.955, 9.965, 60.03, 9.985, 60.095, 10.06, 60.16, 10.22, 60.2, 10.12, 60.237, 9.92, 60.31, 9.75, 60.385, 9.61, 60.435, 9.47, 60.49, 9.24, 60.565, 9.12, 60.66, 9.02, 60.7, 8.93, 60.672, 8.72, 60.635, 8.55, 60.56, 8.36, 60.538, 8.21, 60.5, 8.06, 60.52, 7.87, 60.575, 7.66]
-    const KRODER = [60.125, 9.755, 60.09, 9.81, 60.04, 9.875, 60.0, 9.915, 59.965, 9.965], KONGSBERG = [59.766, 9.93, 59.725, 9.86, 59.69, 9.76, 59.672, 9.67]
-    const rail = (way: number[]) => {
-      const pts = line(way, at), m = trail(kit, root, '#5d5148', pts, 0.13, height, 0.055), r = m.curve, n = 400, ys = Array.from({ length: n + 1 }, (_, i) => { const v = r.getPointAt(i / n); return Math.max(height(v.x, v.z), height(v.x + 0.07, v.z), height(v.x - 0.07, v.z), height(v.x, v.z + 0.07), height(v.x, v.z - 0.07)) + 0.07 })
-      for (let k = 0; k < 3; k++) for (let i = 1; i < n; i++) ys[i] = Math.max(ys[i], (ys[i - 1] + ys[i + 1]) / 2)
-      const long = r.getLength(), y = (k: number) => { const q = Math.min(n - 0.001, Math.max(0, k * n)), i = Math.floor(q); return lerp(ys[i], ys[i + 1], q - i) }
-      return { long, /** Puts a carriage at `d` units along the line, looking towards the end, or the other way with `back`. */ ride(g: T.Object3D, d: number, back = false) { const k = Math.min(0.999, Math.max(0.001, d / long)), v = r.getPointAt(k), w = r.getTangentAt(k), rise = (y(k + 0.004) - y(k - 0.004)) / (0.008 * long), f = back ? -1 : 1; g.position.set(v.x, y(k), v.z); g.rotation.set(0, Math.atan2(-w.z * f, w.x * f), Math.atan(rise) * f, 'YXZ') } }
-    }
-    const bergen = rail(BERGEN), kroder = rail(KRODER); rail(KONGSBERG)
-    const [px, pz] = at(60.575, 7.66), portal = kit.group(root, px, height(px, pz) - 0.05, pz); portal.rotation.y = 0.35; kit.box(portal, '#8d8f8c', 0.4, 0.42, 0.5, -0.1, 0, 0); kit.box(portal, '#22242c', 0.42, 0.28, 0.24, -0.09, 0, 0) // the way to Finse and the west
     let busy = false
-    const fast = express(kit, root, 3)
-
-    // The footpath from the cabins by Fyrisjøen, in Flå, to the top of Høgevarde. The trees keep off it.
-    const [topX, topZ] = at(60.2972, 9.4666), HIKE: P2[] = ([[-0.65, -1.19], [-0.3, -1.12], [-0.17, -0.84], [-0.3, -0.54], [-0.15, -0.29], [-0.05, -0.12]] as P2[]).map(([x, z]) => [topX + x, topZ + z]), hike = new T.CatmullRomCurve3(HIKE.map(([x, z]) => V(x, 0, z)))
-
-    // ---------- villages and forest ----------
-    const taken: [x: number, z: number, r: number][] = Object.values(SITES).map(([a, b, r]) => [...at(a, b), r + 0.25] as [number, number, number])
-    const ways = [...RIVERS.map(([, w]) => w), BERGEN, KRODER, KONGSBERG].map((w) => new T.CatmullRomCurve3(line(w, at).map(([x, z]) => V(x, 0, z))).getSpacedPoints(160)).concat([hike.getSpacedPoints(30)]).flat(), clear = (x: number, z: number, r: number) => ways.every((v) => Math.abs(v.x - x) > r || Math.abs(v.z - z) > r || Math.hypot(v.x - x, v.z - z) > r)
-    const free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && land.out(x, z) < RIM.r - 0.7
-    const LIER = spot('linneslia'), LOOK = 1; taken.push([LIER.x + Math.sin(LOOK) * 0.75, LIER.z + Math.cos(LOOK) * 0.75, 0.15]) // nothing in front of the bedroom window
-    const [fx, fz] = at(60.1672, 9.6316); taken.push([fx, fz, 1.5])
-    const paint = ['#f4efe2', '#b5452f', '#e6c36a', '#f4efe2', '#a33c2a', '#d9b05a', '#8a4a2c']
-    for (const [lat, lon, n] of [[60.533, 8.23, 9], [60.69, 8.97, 8], [60.63, 8.58, 6], [60.565, 9.08, 6], [60.43, 9.5, 5], [60.17, 10.29, 13], [59.95, 9.96, 6], [59.88, 9.93, 5], [59.77, 9.93, 8], [59.745, 10.08, 9], [59.755, 10.25, 8], [59.71, 10.15, 7], [60.86, 8.56, 7], [60.27, 8.95, 4], [59.86, 9.49, 4], [59.49, 10.0, 4], [59.68, 9.7, 8], [59.65, 9.58, 5], [60.06, 9.56, 4], [60.24, 9.95, 3], [60.03, 10.28, 5], [60.02, 9.3, 3], [60.52, 8.02, 4], [59.61, 10.4, 5], [59.8, 10.25, 5], [59.8386, 10.2616, 5]] as const) {
-      const [x, z] = at(lat, lon)
-      for (let i = 0, built = 0; i < 130 && built < n; i++) {
-        const a = i * 2.4, d = 0.2 * Math.sqrt(i * 1.5), u = x + Math.cos(a) * d, v = z + Math.sin(a) * d
-        if (!own(u, v) || !land.level(u, v, 0.2, 0.16) || land.wet(u, v, 0.25) || !clear(u, v, 0.24) || !free(u, v, 0.2)) continue
-        kit.house(root, paint[(i + built) % 7], u, v, { w: 0.27, d: 0.33, h: 0.23, y: height(u, v) - 0.06, turn: dice(i, lat) > 0.6 ? Math.PI / 2 : 0.4 * (dice(i, n) - 0.5), chimney: false, roof: ['#4f4a4c', '#6a5550', '#8a4c3a', '#5f6b78'][Math.floor(dice(i, lon) * 4)] }); taken.push([u, v, 0.22]); built++
-      }
-    }
-    // Spruce wherever there is no reason for something else, and yellow birches up to where the trees give up.
-    for (let i = 0; i < 5200; i++) {
-      const x = (dice(i, 1) * 2 - 1) * RIM.r, z = (dice(i, 2) * 2 - 1) * RIM.r; if (land.out(x, z) > RIM.r - 0.6) continue
-      const m = land.metres(x, z), spruce = m > 120 && m < 760 && dice(i, 3) < 0.62, birch = !spruce && m > 60 && m < 960 && dice(i, 4) < 0.3
-      if ((!spruce && !birch) || !own(x, z) || land.wet(x, z, 0.2) || !clear(x, z, 0.2) || !free(x, z, 0.08) || !land.level(x, z, 0.12, 0.3)) continue
-      const s = 0.3 + 0.2 * dice(i, 5); if (spruce) kit.spruce(root, x, z, s, height(x, z) - 0.03, { color: dice(i, 6) > 0.5 ? '#2f6048' : '#3a6b46' }); else kit.tree(root, x, z, s * 0.9, height(x, z) - 0.03, dice(i, 6) > 0.3 ? '#e0b03c' : '#cf7f35')
-    }
+    const fast = express(kit, root, 3), ride = (g: T.Object3D, d: number, back = false) => drive(g, bergen, d, back)
 
     // ---------- the Bergen Line ----------
-    // Somewhere above Geilo there is a drift on the rails.
-    const snowAt = bergen.long * 0.9, snowy = kit.live(root), drift = kit.live(root), cutter = plough(kit, snowy), late = express(kit, snowy, 3), mark = kit.live(root); bergen.ride(drift, snowAt); bergen.ride(mark, snowAt)
+    // Between Geilo and Haugastøl there is a drift on the rails.
+    const snowy = kit.live(root), drift = kit.live(root), cutter = plough(kit, snowy), late = express(kit, snowy, 3), mark = kit.live(root); ride(drift, snowAt); ride(mark, snowAt)
     const heaps = Array.from({ length: 9 }, (_, i) => { const h = kit.live(drift, -0.72 + i * 0.18, 0, 0); kit.ball(h, '#f7fafc', 0.17, 0, 0.02, 0.03 * Math.sin(i * 3), 0.16 + 0.07 * dice(i, 3), 0.24); return h })
-    for (let i = 0; i < 26; i++) { const x = (dice(i, 8) - 0.5) * 2.6, s = i % 2 ? 1 : -1, v = drift.localToWorld(V(x, 0, s * (0.35 + 0.6 * dice(i, 9)))), h = height(v.x, v.z); kit.ball(root, '#f7fafc', 0.2 + 0.18 * dice(i, 4), v.x, h, v.z, 0.05, 0.2 + 0.1 * dice(i, 5)) }
+    for (let i = 0; i < 40; i++) { const v = drift.localToWorld(V((dice(i, 8) - 0.5) * 2.6, 0, (i % 2 ? 1 : -1) * (0.3 + 0.6 * dice(i, 9)))), r = 0.1 + 0.08 * dice(i, 4), hs = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].map(([a, b]) => height(v.x + a, v.z + b)), low = Math.min(...hs), high = Math.max(...hs); if (high - low < 0.09 && !land.wet(v.x, v.z, 0.15)) kit.ball(root, '#f7fafc', r, v.x, low, v.z, high - low + 0.035, r * 0.9) }
     act('train', drift, {
       seconds: 10,
       cues: [[0.2, () => sound.glide(90, 170, { dur: 2, type: 'sawtooth', vol: 0.05 })], ...[1.6, 2.4, 3.2, 4].map((s): [number, () => void] => [s, () => { sound.hiss({ from: 900, to: 2400, dur: 0.9, vol: 0.15 }) }]), ...Array.from({ length: 14 }, (_, i): [number, () => void] => [1.5 + i * 0.2, () => sparks.burst(cutter.g.localToWorld(V(0.3, 0.3, 0.1)), { n: 9, colors: ['#ffffff', '#e6f1f7'], up: 2.2, speed: 0.9, gravity: 3.6, life: 1, size: 0.05, spread: 0.08 })]), [5.6, () => sound.tune('64:.5 60:1', { bpm: 150, voice: 'brass', vol: 0.09 })], [6, () => sound.glide(120, 200, { dur: 2.6, type: 'triangle', vol: 0.06 })]],
       play(t) {
         busy = t > 0; snowy.visible = t > 0
-        const k = lerp(-2.4, 2.6, part(t, 0.1, 5.4)), ride = (g: T.Object3D, d: number) => { bergen.ride(g, snowAt + d); const s = hold(d, -2.7, -2.1, 2.1, 2.7); g.visible = s > 0.01; g.scale.setScalar(Math.max(0.01, s)) }
-        ride(cutter.g, k); cutter.wheel.rotation.x = -t * 16
+        const k = lerp(-2.4, 4.4, part(t, 0.1, 7.3)), go = (g: T.Object3D, d: number) => { ride(g, snowAt + d); const s = ramp(d, -2.7, -2.1); g.visible &&= s > 0.01; g.scale.setScalar(Math.max(0.01, s)) }
+        go(cutter.g, k); cutter.wheel.rotation.x = -t * 16
         heaps.forEach((h, i) => { const gone = ramp(k, -0.98 + i * 0.18, -0.8 + i * 0.18) * (1 - ramp(t, 9, 9.9)); h.scale.set(1, Math.max(0.02, 1 - gone), 1); h.position.y = -0.1 * gone })
-        late.forEach((c, i) => ride(c, lerp(-2.9, 4.6, part(t, 4.8, 9.2)) - i * 0.56))
+        late.forEach((c, i) => go(c, lerp(-2.9, 4.8, part(t, 4.8, 9.2)) - i * 0.56))
       },
       focus: 0.13, look: [0, 0.35, 0], photo: 3,
     })
 
     // ---------- Hemsedal ----------
-    const slope = stand('hemsedal'), peakAt = kit.group(slope), top = kit.hill(peakAt, 0, 0, 1.75, 2.05, { colors: ['#7f8a48', '#b98a45', '#a8784c', '#a39a83', '#f3f7fa', '#f7fafc'], peak: 1.35, rough: 0.2, seed: 4 })
+    const slope = stand('hemsedal'), peakAt = kit.group(slope), top = kit.hill(peakAt, 0, 0, 1.75, 2.05, { colors: ['#a98250', '#b98a45', '#a8784c', '#a39a83', '#f3f7fa', '#f7fafc'], peak: 1.35, rough: 0.2, seed: 4 })
     const run = (a: number, wave: number, wide: number, from: number) => { const pts = Array.from({ length: 12 }, (_, i): P2 => { const r = lerp(from, 1.5, i / 11), b = a + (wave * Math.sin(i * 0.9)) / (0.6 + r); return [Math.cos(b) * r, Math.sin(b) * r] }); return { m: trail(kit, slope, '#f8fbfd', pts, wide, top, 0.03), pts } }
     const pistes = [run(1.75, 0.13, 0.24, 0.22), run(1.1, -0.12, 0.2, 0.25), run(2.45, 0.1, 0.18, 0.3)], lift: P2[] = [[0.3, 1.42], [0.09, 0.42]], pole = (k: number) => { const x = lerp(lift[0][0], lift[1][0], k), z = lerp(lift[0][1], lift[1][1], k); return V(x, top(x, z) + 0.34, z) }
     for (const k of [0, 0.33, 0.66, 1]) { const v = pole(k); kit.rod(slope, '#5d6470', [v.x, v.y - 0.4, v.z], [v.x, v.y, v.z], 0.018); kit.box(slope, '#5d6470', 0.16, 0.02, 0.02, v.x, v.y, v.z) }
@@ -124,7 +121,7 @@ export default defineScene(place, {
     kit.tube(harp, ICE, [[-0.14, 0, 0], [-0.17, 0.3, 0], [-0.1, 0.56, 0], [0.03, 0.52, 0], [0.16, 0.6, 0]], 0.035); kit.rod(harp, ICE, [-0.14, 0.02, 0], [0.17, 0.6, 0], 0.03); for (let i = 0; i < 6; i++) kit.rod(harp, '#f4f8fb', [-0.13 + i * 0.045, 0.06 + i * 0.075, 0], [-0.13 + i * 0.045, 0.45 + 0.02 * Math.sin(i), 0], 0.005)
     for (let i = 0; i < 5; i++) kit.box(drums, ICE, 0.09, 0.025, 0.3 - i * 0.03, -0.2 + i * 0.1, 0.17, 0); for (const x of [-0.18, 0.18]) kit.box(drums, '#eef6fa', 0.05, 0.17, 0.2, x, 0, 0)
     kit.lathe(horn, ICE, [[0.02, 0], [0.028, 0.2], [0.05, 0.36], [0.11, 0.46], [0.13, 0.48]], 0, 0.3, 0.06, 16).rotation.x = 1.35
-    band[0].position.set(-0.56, 0.07, 0.02); band[0].rotation.y = 1.3; band[1].position.set(0.38, 0.07, -0.18); band[2].position.set(0.02, 0.07, 0.26)
+    band[0].position.set(-0.68, 0.07, 0.02); band[0].rotation.y = 1.3; band[1].position.set(0.38, 0.07, -0.18); band[2].position.set(0.02, 0.07, 0.26)
     const sticks = [-1, 1].map((s) => { const a = limb(kit, band[1], '#2f6fb0', s); kit.rod(a, '#9a6a3e', [s * 0.02, -0.17, 0], [s * 0.01, -0.2, 0.16], 0.01); return a }), plink = [76, 79, 83, 86, 91, 88], notes = Array.from({ length: 6 }, (_, i) => { const n = kit.live(rink); kit.ball(n, ICE, 0.045, 0, 0, 0, 0.036); kit.rod(n, '#8fcbe0', [0.04, 0, 0], [0.04, 0.17, 0], 0.01); kit.box(n, '#8fcbe0', 0.07, 0.025, 0.012, 0.07, 0.15, 0); return n })
     kit.halo(rink, '#8fd8ff', 2.6, 0, 0.5, 0, { strength: 0.6 })
     secret('ice', rink, {
@@ -190,9 +187,9 @@ export default defineScene(place, {
     })
 
     // ---------- Vassfaret ----------
-    const den = stand('bear', -0.15), itchy = kit.live(den, 0.12, 0, -0.16), trunk = kit.live(itchy); kit.disk(trunk, '#7a573f', 0.07, 1.7, 0, 0, 0, 0.03, 8); for (let i = 0; i < 6; i++) kit.cone(trunk, i % 2 ? '#2f6048' : '#38694a', 0.48 - i * 0.065, 0.5, 0, 0.86 + i * 0.22, 0, 9)
+    const den = stand('bear', -0.15), itchy = kit.live(den, 0.12, 0, -0.16), trunk = kit.live(itchy); kit.disk(trunk, '#7a573f', 0.09, 2.2, 0, 0, 0, 0.03, 8); for (let i = 0; i < 6; i++) kit.cone(trunk, i % 2 ? '#2f6048' : '#38694a', 0.48 - i * 0.065, 0.5, 0, 1.34 + i * 0.22, 0, 9) // no branches where a bear has to stand
     for (const [x, z, s] of [[-0.62, -0.32, 0.9], [0.72, -0.4, 1], [-0.36, -0.66, 1.1], [0.5, 0.25, 0.5]]) kit.spruce(den, x, z, s, -0.03); for (const [x, z] of [[-0.45, 0.35], [0.55, 0.5], [-0.65, 0.1]]) { kit.ball(den, '#c8372d', 0.05, x, 0.09, z, 0.025); kit.rod(den, '#f4efe2', [x, 0, z], [x, 0.08, z], 0.014) }
-    const bruin = bear(kit, den); bruin.g.position.set(0.12, 0, 0.1); const hiker = doll(kit, den, '#e9b23b', { hat: '#c8372d' }); hiker.rotation.y = 0.7
+    const bruin = bear(kit, den); bruin.g.position.set(0.12, 0, 0.13); const hiker = doll(kit, den, '#e9b23b', { hat: '#c8372d' }); hiker.rotation.y = 0.7
     secret('bear', den, {
       seconds: 9.5,
       cues: [...Array.from({ length: 7 }, (_, i): [number, () => void] => [0.6 + i * 0.5, () => { sound.hiss({ from: 700, to: 320, dur: 0.3, vol: 0.13 }); if (i % 2) sparks.burst(den.localToWorld(V(0.12, 1.5, -0.1)), { n: 8, colors: ['#6b4a35', '#2f6048'], up: 0.2, speed: 0.5, gravity: 3.5, life: 1.2, size: 0.035, spread: 0.3 }) }]), [4.4, () => sound.note(43, { voice: 'brass', dur: 1.1, vol: 0.08 })], [6, () => sound.tune('67:.3 r:.3 67:.3', { bpm: 200, voice: 'wood', vol: 0.14 })], [7.2, () => sound.tune('48:1 52:1 55:2', { bpm: 190, voice: 'organ', vol: 0.06 })]],
@@ -209,7 +206,7 @@ export default defineScene(place, {
     // ---------- Høgevarde ----------
     // Somebody walks up from her cabin and picks cloudberries on the way. Nobody counts her.
     const bog = hike.getPointAt(0.46), trip = kit.live(root, bog.x, height(bog.x, bog.z), bog.z), lady = berryPicker(kit, trip), SIZE = 0.5, low = (x: number, z: number) => height(x + bog.x, z + bog.z) - trip.position.y
-    trail(kit, root, '#8f7558', HIKE, 0.06, height, 0.04)
+    trail(kit, root, '#8f7558', HIKE, 0.06, (x, z) => Math.max(...[[0, 0], [0.06, 0], [-0.06, 0], [0, 0.06], [0, -0.06]].map(([a, b]) => height(x + a, z + b))), 0.02)
     // Fyrisjøen, a small lake with a field of cabins around it. Hers is the one the path starts from.
     const tarn = [topX - 0.63, topZ - 0.89], shore = spot('fyrisjoen').y, summit = spot('hogevarde'), inTarn = (x: number, z: number, near = 0) => Math.hypot((x - tarn[0]) / (0.27 + near), (z - tarn[1]) / (0.17 + near)) < 1
     kit.area(root, blue, Array.from({ length: 14 }, (_, i): P2 => { const a = (i / 14) * TAU, q = 0.86 + 0.14 * Math.sin(a * 3 + 1); return [tarn[0] + Math.cos(a) * 0.27 * q, tarn[1] + Math.sin(a) * 0.17 * q] }), { y: shore - 0.01, h: 0.025, soft: true })
@@ -237,7 +234,7 @@ export default defineScene(place, {
     // ---------- Linneslia in Lier ----------
     // Two referees from American football are asleep, and somebody takes the dog out. Nobody counts them. The bedroom window faces away, towards the county line.
     {
-      const SIZE = 0.66, w = 0.72, d = 0.62, h = 0.36, plot = kit.group(root, LIER.x, LIER.y, LIER.z); plot.rotation.y = LOOK; plot.scale.setScalar(SIZE)
+      const SIZE = 0.66, w = 0.72, d = 0.62, h = 0.36, floor0 = height(LIER.x, LIER.z), plot = kit.group(root, LIER.x, floor0, LIER.z); plot.rotation.y = LOOK; plot.scale.setScalar(SIZE)
       const { g, room } = home(kit, plot, '#a33c2a', 0, 0, { w, h, d, floors: 1, bays: 2, y: 0.01, floor: 0, view: 0.6, roof: '#5a4a4a', gable: 0.3, paper: kit.glow('#8f9fd0', '#cfd9e6') }); kit.box(g, '#9c5a48', 0.08, 0.2, 0.08, 0.17, 0.5, -0.12)
       const beds = [-0.146, 0.146].map((x, i) => {
         const bed = kit.group(room, x, 0, -0.115), wood = '#a5774a', quilt = ['#3f6fa8', '#b5483c'][i]; bed.rotation.y = i ? -Math.PI / 2 : Math.PI / 2 // foot to foot, along the window
@@ -252,7 +249,7 @@ export default defineScene(place, {
       // The front door is on the other side. It opens outwards.
       kit.box(plot, '#2a2430', 0.09, 0.225, 0.052, 0, 0.01, -d / 2); const leaf = kit.live(plot, 0.047, 0.01, -d / 2 - 0.03); kit.box(leaf, '#7a3f35', 0.092, 0.225, 0.01, -0.046, 0, 0); kit.ball(leaf, '#e2b04a', 0.006, -0.08, 0.11, -0.008); kit.box(plot, '#b9b2a6', 0.17, 0.02, 0.1, 0, -0.01, -d / 2 - 0.05)
       const { all, move } = dogWalker(kit, plot), WAY = new T.CatmullRomCurve3(([[0, -0.1], [0, -0.3], [0.01, -0.46], [0.2, -0.62], [0.5, -0.5], [0.62, -0.08], [0.56, 0.38], [0.28, 0.64], [-0.12, 0.7], [-0.5, 0.48], [-0.62, 0.05], [-0.5, -0.45], [-0.2, -0.62], [-0.01, -0.46], [0, -0.3], [0, -0.1]] as P2[]).map(([x, z]) => V(x, 0, z))), long = WAY.getLength()
-      const cos = Math.cos(LOOK), sin = Math.sin(LOOK), ground = (x: number, z: number) => Math.max(0, height(LIER.x + SIZE * (x * cos + z * sin), LIER.z + SIZE * (z * cos - x * sin)) - LIER.y) / SIZE, OUT = 4, SNIFF = 19, BACK = 31, PULL = 1.5
+      const cos = Math.cos(LOOK), sin = Math.sin(LOOK), ground = (x: number, z: number) => Math.max(0, height(LIER.x + SIZE * (x * cos + z * sin), LIER.z + SIZE * (z * cos - x * sin)) - floor0) / SIZE, OUT = 4, SNIFF = 19, BACK = 31, PULL = 1.5
       every((now) => {
         // Four seconds indoors, and then the dog has to be dragged along, one pull at a time. Halfway something smells interesting, and from there it leads the way home.
         const t = (now + 6) % 34, pulls = part(t, OUT, SNIFF) * (SNIFF - OUT) / PULL, tug = pulls % 1, step = ramp(tug, 0.4, 1), far = 0.42 * (Math.floor(pulls) + step) * PULL / (SNIFF - OUT) + 0.58 * part(t, SNIFF + 3.5, BACK), out = t > OUT && t < BACK, drag = 1 - ramp(t, SNIFF + 0.4, SNIFF + 1.4), sniff = hold(t, SNIFF + 1.3, SNIFF + 1.7, SNIFF + 3.1, SNIFF + 3.5), v = WAY.getPointAt(far), q = WAY.getTangentAt(far)
@@ -263,24 +260,25 @@ export default defineScene(place, {
     }
 
     // ---------- Krøderen: villa, goats, and the railway that was left over ----------
-    const lake = land.lakes[1].y, isle = kit.live(root, fx, lake, fz), villa = kit.group(isle, 0.1, 0.13, -0.12); isle.rotation.y = 0.15; fridheim(kit, villa)
-    kit.disk(isle, '#8d8f8c', 0.86, 0.1, 0, -0.06, 0, 0.8, 18); kit.disk(isle, '#93b05a', 0.8, 0.1, 0, 0.035, 0, 0.74, 18); for (const [x, z, c] of [[-0.5, -0.42, '#e0b03c'], [0.62, -0.3, '#cf7f35'], [0.56, 0.3, '#e0b03c']] as const) kit.tree(isle, x, z, 0.6, 0.12, c)
-    const span = Array.from({ length: 9 }, (_, i) => { const k = i / 8; return V(lerp(0.36, 1.5, k), 0.13 + 0.17 * Math.sin(k * Math.PI), lerp(0.55, 0.92, k)) }); for (let i = 0; i < 8; i++) { const a = span[i], b = span[i + 1], g = kit.group(isle, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); g.rotation.set(0, -Math.atan2(b.z - a.z, b.x - a.x), Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)), 'YXZ'); kit.box(g, '#a5774a', 0.16, 0.03, 0.26); for (const s of [-1, 1]) { kit.box(g, '#8a5f3a', 0.16, 0.02, 0.02, 0, 0.13, s * 0.13); kit.box(g, '#8a5f3a', 0.02, 0.13, 0.02, 0, 0.02, s * 0.13) } }
-    const deck = new T.CatmullRomCurve3(span), under = mossTroll(kit, isle, '#74805c'), goats = [0.62, 0.8, 1.15].map((s, i) => goat(kit, isle, s, ['#f3efe6', '#cdb48e', '#8a7458'][i])); under.g.scale.setScalar(0.72); under.g.rotation.y = 0.1
+    const lake = height(fx, fz) + 0.16, isle = kit.live(root, fx, lake, fz), villa = kit.group(isle, 0.1, 0.13, -0.12); isle.rotation.y = 0.15; fridheim(kit, villa)
+    kit.disk(isle, '#8d8f8c', 1.06, 0.26, 0, -0.22, 0, 1.0, 18); kit.disk(isle, '#93b05a', 1.0, 0.1, 0, 0.035, 0, 0.94, 18); for (const [x, z, c] of [[-0.66, -0.36, '#e0b03c'], [0.8, -0.24, '#cf7f35'], [-0.1, -0.72, '#e0b03c'], [-0.62, 0.52, '#cf7f35']] as const) kit.tree(isle, x, z, 0.5, 0.12, c)
+    const span = Array.from({ length: 9 }, (_, i) => { const k = i / 8; return V(lerp(0.6, 1.5, k), 0.12 + 0.17 * Math.sin(k * Math.PI), lerp(0.66, 1.06, k)) }); for (let i = 0; i < 8; i++) { const a = span[i], b = span[i + 1], g = kit.group(isle, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); g.rotation.set(0, -Math.atan2(b.z - a.z, b.x - a.x), Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)), 'YXZ'); kit.box(g, '#a5774a', 0.16, 0.03, 0.26); for (const s of [-1, 1]) { kit.box(g, '#8a5f3a', 0.16, 0.02, 0.02, 0, 0.13, s * 0.13); kit.box(g, '#8a5f3a', 0.02, 0.13, 0.02, 0, 0.02, s * 0.13) } }
+    const deck = new T.CatmullRomCurve3([V(0.2, 0.135, 0.52), ...span, V(1.85, 0.1, 1.2)]), under = mossTroll(kit, isle, '#74805c'), goats = [0.62, 0.8, 1.15].map((s, i) => goat(kit, isle, s, ['#f3efe6', '#cdb48e', '#8a7458'][i])); under.g.scale.setScalar(0.72); under.g.rotation.y = 0.1
     act('fridheim', isle, {
       seconds: 11,
-      cues: [...Array.from({ length: 6 }, (_, i): [number, () => void] => [0.5 + i * 0.22, () => sound.note(80, { voice: 'wood', dur: 0.06, vol: 0.12 })]), ...Array.from({ length: 6 }, (_, i): [number, () => void] => [3 + i * 0.25, () => sound.note(68, { voice: 'wood', dur: 0.08, vol: 0.16 })]), ...Array.from({ length: 5 }, (_, i): [number, () => void] => [5.8 + i * 0.3, () => sound.note(44, { voice: 'wood', dur: 0.12, vol: 0.3 })]), [1.4, () => sound.glide(130, 80, { dur: 0.7, type: 'sawtooth', vol: 0.07 })], [3.9, () => sound.glide(130, 80, { dur: 0.7, type: 'sawtooth', vol: 0.07 })], [7.35, () => { sound.note(36, { voice: 'wood', dur: 0.4, vol: 0.4 }); sound.glide(300, 1100, { dur: 0.8, vol: 0.09 }) }], [8.6, () => { sound.hiss({ from: 1600, to: 300, dur: 0.6, vol: 0.2 }); sparks.burst(isle.localToWorld(V(1.7, 0.1, 1.9)), { n: 34, colors: ['#ffffff', '#a9ddec'], up: 2 }) }], [9, () => sound.tune('67:.5 72:.5 76:1', { bpm: 220, voice: 'bell' })]],
+      cues: [...Array.from({ length: 6 }, (_, i): [number, () => void] => [0.5 + i * 0.22, () => sound.note(80, { voice: 'wood', dur: 0.06, vol: 0.12 })]), ...Array.from({ length: 6 }, (_, i): [number, () => void] => [3 + i * 0.25, () => sound.note(68, { voice: 'wood', dur: 0.08, vol: 0.16 })]), ...Array.from({ length: 5 }, (_, i): [number, () => void] => [5.8 + i * 0.3, () => sound.note(44, { voice: 'wood', dur: 0.12, vol: 0.3 })]), [1.4, () => sound.glide(130, 80, { dur: 0.7, type: 'sawtooth', vol: 0.07 })], [3.9, () => sound.glide(130, 80, { dur: 0.7, type: 'sawtooth', vol: 0.07 })], [7.35, () => { sound.note(36, { voice: 'wood', dur: 0.4, vol: 0.4 }); sound.glide(300, 1100, { dur: 0.8, vol: 0.09 }) }], [8.6, () => { sound.hiss({ from: 1600, to: 300, dur: 0.6, vol: 0.2 }); sparks.burst(isle.localToWorld(V(0.1, 0.1, 1.32)), { n: 34, colors: ['#ffffff', '#a9ddec'], up: 2 }) }], [9, () => sound.tune('67:.5 72:.5 76:1', { bpm: 220, voice: 'bell' })]],
       play(t) {
         const pass = [part(t, 0.4, 2.7), part(t, 2.8, 5.2), t < 7.3 ? 0.55 * part(t, 5.6, 7.3) : lerp(0.55, 1, part(t, 8, 9.8))]
         goats.forEach(({ g, trot }, i) => { const k = pass[i], v = deck.getPointAt(1 - Math.min(1, k)), w = deck.getTangentAt(1 - Math.min(1, k)); const s = hold(k, 0, 0.06, 0.93, 1); show(g, s, [0.62, 0.8, 1.15][i]); g.position.copy(v); g.position.y += 0.03; g.rotation.y = Math.atan2(w.z, -w.x); trot(k > 0 && k < 1 && !(i === 2 && t > 7.3 && t < 8) ? t * 14 : 0); g.position.x -= i === 2 ? 0.12 * hop(t, 7.2, 7.5) : 0 })
         // The troll comes up twice and lets himself be talked out of it. The third time it is too late.
-        const up = Math.max(hold(t, 1.1, 1.5, 2.2, 2.6), hold(t, 3.6, 4, 4.8, 5.2), ramp(t, 6.2, 6.8)), fly = part(t, 7.35, 8.6); show(under.g, t > 0.8 && fly < 1 ? 1 : 0, 0.72); under.wake(up); under.g.position.set(lerp(0.98, 1.7, fly), lerp(-0.75, -0.02, up) + 1.5 * hop(fly, 0, 1), lerp(1.12, 1.9, fly)); under.g.rotation.set(fly * 7, 0.1, fly * 2); under.mouth.scale.setScalar(1 + 0.5 * Math.sin(t * 16) * up)
+        const up = Math.max(hold(t, 1.1, 1.5, 2.2, 2.6), hold(t, 3.6, 4, 4.8, 5.2), ramp(t, 6.2, 6.8)), fly = part(t, 7.35, 8.6); show(under.g, t > 0.8 && fly < 1 ? 1 : 0, 0.72); under.wake(up); under.g.position.set(lerp(0.98, 0.1, fly), lerp(-0.75, -0.02, up) + 1.5 * hop(fly, 0, 1), lerp(1.2, 1.32, fly)); under.g.rotation.set(fly * 7, 0.1, fly * 2); under.mouth.scale.setScalar(1 + 0.5 * Math.sin(t * 16) * up)
       },
       focus: 0.14, look: [0.6, 0.5, 0.45], photo: 7.8,
     })
-    const old = steamTrain(kit, root), station = stand('steam'); kit.house(station, '#d9b05a', 0, 0.12, { w: 0.5, d: 0.34, h: 0.34, roof: '#5f6b78', turn: Math.PI / 2, trim: '#7a3b2c' }); kit.box(station, '#c9bda6', 0.9, 0.05, 0.22, 0, 0, 0.42)
-    const guard = doll(kit, station, '#1f2b4a', { hat: '#1f2b4a' }); guard.position.set(0.3, 0.05, 0.42)
-    const rideOld = (d: number) => old.forEach((g, i) => kroder.ride(g, Math.max(0.35, d) + (2 - i) * 0.5 - (i ? 0 : 0.02))), smoke = () => puff(old[0].localToWorld(V(0.14, 0.4, 0)), ['#ffffff', '#e8ecef'], 7, 0.8, 0.075)
+    const old = steamTrain(kit, root), stop = ways.kroder.at(0.86), station = kit.live(root, stop.x, stop.y - 0.02, stop.z); station.rotation.y = Math.atan2(-stop.dz, stop.dx) // in the middle of the track, which runs along x
+    kit.house(station, '#d9b05a', 0, -0.68, { w: 0.5, d: 0.34, h: 0.34, roof: '#5f6b78', turn: Math.PI / 2, trim: '#7a3b2c' }); kit.box(station, '#c9bda6', 1.2, 0.1, 0.24, 0, -0.05, -0.27); kit.box(station, '#8d8678', 0.5, 0.2, 0.62, 0, -0.2, -0.68)
+    const guard = doll(kit, station, '#1f2b4a', { hat: '#1f2b4a' }); guard.position.set(0.12, 0.05, -0.27)
+    const rideOld = (d: number) => old.forEach((g, i) => drive(g, ways.kroder, Math.max(0.35, d) + (2 - i) * 0.5 - (i ? 0 : 0.02))), smoke = () => puff(old[0].localToWorld(V(0.14, 0.4, 0)), ['#ffffff', '#e8ecef'], 7, 0.8, 0.075)
     secret('steam', old[0], {
       seconds: 9.6,
       cues: [[0.2, () => { sound.glide(900, 880, { dur: 0.7, vol: 0.09, type: 'triangle' }); sound.glide(1130, 1100, { dur: 0.7, vol: 0.07, type: 'triangle' }); smoke() }], ...Array.from({ length: 22 }, (_, i): [number, () => void] => { const s = 1 + 8 * (i / 22) ** 0.86; return [s, () => { sound.hiss({ from: 900, to: 420, dur: 0.16, vol: 0.12 }); smoke() }] }), [8.7, () => sound.tune('76:.4 76:.8', { bpm: 240, voice: 'glass', vol: 0.09 })]],
@@ -291,7 +289,7 @@ export default defineScene(place, {
 
     // ---------- Lauvlia ----------
     const glade = stand('model', 0.1), easel = kit.live(glade, 0.3, 0, 0.28), painter = doll(kit, glade, '#5b4a3a', { hair: '#5a3f2a', hat: '#d9c08a' }), hand = limb(kit, painter, '#5b4a3a', 1), stump = mossTroll(kit, glade), bird = kit.live(glade)
-    kit.box(glade, '#8d8678', 0.44, 0.5, 0.58, 0.72, -0.49, -0.55).rotation.y = -0.5; kit.house(glade, '#8a4a2c', 0.72, -0.55, { w: 0.46, d: 0.6, h: 0.34, turn: -0.5, roof: '#4f5a4a' }); for (const [x, z, s, c] of [[-0.75, -0.5, 0.8, 0], [-0.98, -0.1, 0.7, 1], [-0.45, -0.85, 0.95, 0], [0.2, -0.9, 0.85, 1]] as const) (c ? kit.tree(glade, x, z, s, -0.03, '#e0b03c') : kit.spruce(glade, x, z, s, -0.03))
+    kit.house(glade, '#8a4a2c', 0.72, -0.55, { w: 0.46, d: 0.6, h: 0.34, turn: -0.5, roof: '#4f5a4a' }); for (const [x, z, s, c] of [[-0.75, -0.5, 0.8, 0], [-0.98, -0.1, 0.7, 1], [-0.45, -0.85, 0.95, 0], [0.08, -0.95, 0.75, 1]] as const) (c ? kit.tree(glade, x, z, s, -0.03, '#e0b03c') : kit.spruce(glade, x, z, s, -0.03))
     stump.g.position.set(-0.42, 0, -0.05); stump.g.rotation.y = 0.75; painter.position.set(0.52, 0, 0.5); painter.rotation.y = -2.05; painter.scale.setScalar(1.05); hand.rotation.x = -1.45; kit.rod(hand, '#d9a765', [0.02, -0.17, 0], [0.02, -0.29, 0.02], 0.009)
     for (const s of [-1, 1]) kit.rod(easel, '#9a6a3e', [s * 0.14, 0, 0.02], [s * 0.05, 0.62, 0], 0.014); easel.rotation.y = 0.95; kit.box(easel, '#fbf6e8', 0.36, 0.3, 0.02, 0, 0.27, 0.03); const pic = kit.live(easel, 0, 0.3, 0.045); kit.ball(pic, '#64793f', 0.1, 0, 0.13, 0, 0.09, 0.006); kit.ball(pic, '#7d6a4e', 0.085, 0, 0.09, 0.003, 0.075, 0.006); kit.ball(pic, '#95805e', 0.03, 0, 0.07, 0.009, 0.028, 0.006); for (const s of [-1, 1]) kit.ball(pic, '#fff3c4', 0.017, s * 0.034, 0.11, 0.009, 0.017, 0.006)
     kit.ball(bird, '#d8572f', 0.045, 0, 0.05, 0, 0.045, 0.06); kit.ball(bird, '#7a5a42', 0.045, 0, 0.065, -0.02, 0.04, 0.055); kit.ball(bird, '#7a5a42', 0.03, 0, 0.1, 0.03); kit.cone(bird, '#33302c', 0.01, 0.03, 0, 0.095, 0.055, 5).rotation.x = Math.PI / 2
@@ -310,9 +308,9 @@ export default defineScene(place, {
 
     // ---------- the blue works ----------
     const works = stand('blue', 0.05), smelt = kit.live(works), tea = cup(kit, works), ore = kit.live(works), brush = kit.live(works), smith = doll(kit, works, '#6a5a48', { hat: '#3a3530', trousers: '#3b4660' })
-    kit.house(works, '#e8d9b0', -0.62, -0.42, { w: 0.62, d: 1, h: 0.5, roof: '#8a4c3a', turn: Math.PI / 2, floors: 1, chimney: false }); kit.house(works, '#b5452f', -1.02, 0.28, { w: 0.42, d: 0.5, h: 0.36, roof: '#5a4a4a', turn: 0.3 }); for (const x of [-0.85, -0.4]) { kit.box(works, '#a3553c', 0.17, 1.3, 0.17, x, 0, -0.62); kit.box(works, '#7f3f2c', 0.21, 0.06, 0.21, x, 1.28, -0.62) }
+    kit.house(works, '#e8d9b0', -0.62, -0.42, { w: 0.62, d: 1, h: 0.5, roof: '#8a4c3a', turn: Math.PI / 2, floors: 1, chimney: false }); kit.house(works, '#b5452f', -0.66, -1.16, { w: 0.42, d: 0.5, h: 0.36, roof: '#5a4a4a', turn: Math.PI / 2 }); for (const x of [-0.85, -0.4]) { kit.box(works, '#a3553c', 0.17, 1.3, 0.17, x, 0, -0.62); kit.box(works, '#7f3f2c', 0.21, 0.06, 0.21, x, 1.28, -0.62) }
     // The waterfall beside it, and the pot where the blue is boiled.
-    kit.ball(works, '#83878a', 0.42, 0.52, 0.1, -0.85, 0.72, 0.34); kit.ball(works, '#777b7e', 0.36, 1.0, 0.1, -0.75, 0.62, 0.32); const fall = kit.box(works, kit.lit('#d3edf5'), 0.2, 0.7, 0.04, 0.77, 0.03, -0.5); fall.rotation.x = -0.12; kit.disk(works, blue, 0.34, 0.04, 0.8, 0.02, -0.3, 0.34, 18)
+    kit.ball(works, '#83878a', 0.42, 0.52, 0.1, -1.17, 0.72, 0.34); kit.ball(works, '#777b7e', 0.36, 1.0, 0.1, -1.07, 0.62, 0.32); const fall = kit.box(works, kit.lit('#d3edf5'), 0.2, 0.7, 0.04, 0.77, 0.03, -0.82); fall.rotation.x = -0.12; kit.disk(works, blue, 0.3, 0.04, 0.8, 0.02, -0.64, 0.3, 18)
     const pot = kit.live(works, -0.62, 0, 0.42); kit.disk(pot, '#3f434c', 0.16, 0.2, 0, 0.03, 0, 0.2, 14); const brew = kit.live(pot, 0, 0.2, 0); kit.disk(brew, kit.lit('#2748d0'), 0.18, 0.02, 0, 0, 0, 0.18, 14)
     tea.g.position.set(0.42, 0, 0.35); tea.g.scale.setScalar(1.55); tea.g.rotation.y = -0.1; kit.box(ore, '#7a573f', 0.26, 0.12, 0.18, 0, 0.06, 0); for (let i = 0; i < 5; i++) kit.ball(ore, i % 2 ? '#8b8f98' : '#a39aa8', 0.06, -0.08 + i * 0.04, 0.2 + 0.02 * (i % 2), i % 2 ? 0.04 : -0.03); for (const x of [-0.08, 0.08]) kit.ball(ore, '#22262e', 0.04, x, 0.04, 0.1, 0.04, 0.015); for (const z of [0.36, 0.5]) kit.box(works, '#6b6a72', 1, 0.02, 0.02, -1.0, 0.005, z)
     kit.rod(brush, '#d9a765', [0, 0, 0], [0.16, 0.62, 0.26], 0.022); kit.cone(brush, '#1c3fae', 0.04, 0.12, 0, -0.03, 0, 8).rotation.x = Math.PI; smith.position.set(-0.36, 0, 0.62); smith.rotation.y = -0.8
@@ -330,10 +328,11 @@ export default defineScene(place, {
     })
 
     // ---------- Vikersund ----------
-    const hillG = stand('vikersund', 0.12, 0.95), fly = flyingHill(kit, hillG), flier = jumper(kit, hillG), crowd = kit.live(hillG), chute = new T.CatmullRomCurve3(fly.up.map(([x, y]) => V(x, y, 0))), run2 = new T.CatmullRomCurve3(fly.down.slice(4).map(([x, y]) => V(x, y, 0)))
+    // The jumpers come down towards the river in the west, so the board with the length is turned round to us.
+    const hillG = stand('vikersund', Math.PI + 0.05, 0.95), fly = flyingHill(kit, hillG), flier = jumper(kit, hillG), crowd = kit.live(hillG), chute = new T.CatmullRomCurve3(fly.up.map(([x, y]) => V(x, y, 0))), run2 = new T.CatmullRomCurve3(fly.down.slice(4).map(([x, y]) => V(x, y, 0)))
     for (let i = 0; i < 26; i++) { const x = 0.7 + 1.25 * dice(i, 1), s = i % 2 ? 1 : -1, b = kit.group(crowd, x, 0.06 + 0.24 * Math.max(0, 0.95 - x), s * (0.42 + 0.26 * dice(i, 2))); kit.ball(b, ['#c8372d', '#1d3a72', '#e9b23b', '#f4f1ea', '#2f8fd0'][i % 5], 0.05, 0, 0.07, 0, 0.08); kit.ball(b, '#f0c09a', 0.034, 0, 0.17, 0) }
-    for (const [x, z] of [[0.75, 0.66], [1.6, -0.62], [1.95, 0.5]]) kit.flag(hillG, x, 0.02, z, { h: 0.55 })
-    const sign = kit.live(hillG, 1.55, 0.95, -0.55); kit.box(sign, '#1b2230', 1.02, 0.34, 0.04, 0, 0, -0.01); kit.sign(sign, '253.5 m', 0.28, 0, 0.17, 0.02, { bg: '#1b2230', ink: '#ffd24a' }); for (const x of [-0.4, 0.4]) kit.rod(sign, '#8d9097', [x, 0, -0.02], [x, -0.95, -0.02], 0.02)
+    for (const [x, z] of [[0.75, -0.72], [1.6, -0.72], [2.0, 0.42]]) kit.flag(hillG, x, 0.02, z, { h: 0.55 })
+    const sign = kit.live(hillG, 1.55, 0.95, 0.72); sign.rotation.y = Math.PI; kit.box(sign, '#1b2230', 1.02, 0.34, 0.04, 0, 0, -0.01); kit.sign(sign, '253.5 m', 0.28, 0, 0.17, 0.02, { bg: '#1b2230', ink: '#ffd24a' }); for (const x of [-0.4, 0.4]) kit.rod(sign, '#8d9097', [x, 0, -0.02], [x, -0.95, -0.02], 0.02)
     act('vikersund', hillG, {
       seconds: 9.5,
       cues: [[0.3, () => sound.tune('60:.5 60:.5 60:.5 72:1', { bpm: 110, voice: 'wood', vol: 0.12 })], [2.2, () => sound.hiss({ from: 300, to: 1600, dur: 1.2, vol: 0.18 })], [3.3, () => { sound.note(50, { voice: 'wood', dur: 0.1, vol: 0.25 }); sound.hiss({ from: 1700, to: 700, dur: 3, vol: 0.09 }) }], [3.5, () => sound.glide(320, 520, { dur: 2.6, vol: 0.05 })], [6.3, () => { sound.hiss({ from: 2400, to: 500, dur: 0.8, vol: 0.22 }); sparks.burst(hillG.localToWorld(V(1.0, 0.25, 0)), { n: 30, colors: ['#ffffff', '#dcebf3'], up: 1, speed: 1 }) }], [7.2, () => { sound.tune('67:.5 72:.5 76:.5 79:1.5', { bpm: 230, voice: 'brass', vol: 0.09 }); sparks.burst(hillG.localToWorld(V(1.5, 1.2, -0.4)), { n: 36, colors: ['#ffd24a', '#c8372d', '#ffffff'] }) }]],
@@ -351,7 +350,7 @@ export default defineScene(place, {
     kit.disk(cliff, '#8d8f8c', 0.5, 0.42, 0, -0.06, 0, 0.42, 9); kit.disk(cliff, '#93a05a', 0.42, 0.03, 0, 0.35, 0, 0.42, 16); for (let i = 0; i < 9; i++) { const a = (i / 8) * Math.PI + Math.PI * 0.62; kit.rod(cliff, '#e9e4da', [Math.cos(a) * 0.4, 0.36, Math.sin(a) * 0.4], [Math.cos(a) * 0.4, 0.52, Math.sin(a) * 0.4], 0.014) }
     kit.flag(cliff, 0.3, 0.36, -0.2, { h: 0.9 }); kit.lathe(king, '#c8372d', [[0.12, 0], [0.13, 0.1], [0.09, 0.3]], 0, 0.06, -0.04, 10).scale.z = 0.7; const crown = kit.live(king, 0, 0.5, 0); kit.disk(crown, kit.lit('#f2c14a'), 0.07, 0.05, 0, 0, 0, 0.085, 8); for (let i = 0; i < 6; i++) kit.cone(crown, kit.lit('#f2c14a'), 0.02, 0.05, Math.cos(i * 1.047) * 0.072, 0.045, Math.sin(i * 1.047) * 0.072, 5)
     // The view: the lake is to the west and south-west. The fog lies on it until the king is up.
-    const ropeA = V(-0.2, 0.86, 0.3), [bx, bz] = at(60.055, 10.29), foot = cliff.worldToLocal(V(bx, height(bx, bz) + 0.5, bz)); for (const v of [ropeA, foot]) kit.rod(cliff, '#6b6a72', [v.x, v.y - (v === foot ? 0.5 : 0.5), v.z], [v.x, v.y, v.z], 0.022); kit.rod(cliff, '#33394a', [ropeA.x, ropeA.y, ropeA.z], [foot.x, foot.y, foot.z], 0.008)
+    const ropeA = V(-0.2, 0.86, 0.3), around = Array.from({ length: 24 }, (_, i): [number, number, number] => { const a = (i / 24) * TAU, x = cliff.position.x + Math.cos(a) * 0.95, z = cliff.position.z + Math.sin(a) * 0.95; return [x, z, land.wet(x, z, 0.08) ? 9 : height(x, z)] }), [bx, bz] = around.reduce((a, b) => (b[2] < a[2] ? b : a)), foot = cliff.worldToLocal(V(bx, height(bx, bz) + 0.5, bz)); for (const v of [ropeA, foot]) kit.rod(cliff, '#6b6a72', [v.x, v.y - (v === foot ? 0.5 : 0.5), v.z], [v.x, v.y, v.z], 0.022); kit.rod(cliff, '#33394a', [ropeA.x, ropeA.y, ropeA.z], [foot.x, foot.y, foot.z], 0.008)
     const mist = Array.from({ length: 9 }, (_, i) => { const [x, z] = at(60.07 - 0.028 * (i % 5) - 0.02 * (i > 4 ? 1 : 0), 10.17 + 0.03 * (i % 3) + (i > 4 ? 0.04 : 0)), c = kit.cloud(root, x, 0.5, z, 0.62 + 0.2 * dice(i, 3), '#f4f6f5'); return { c, x, z, s: 0.7 + 0.25 * dice(i, 3), a: i * 2.4 } })
     kit.rod(king, '#1f3a78', [0.1, 0.32, 0], [0.12, 0.16, 0.05], 0.03); const arm = limb(kit, king, '#1f3a78', -1); king.scale.setScalar(1.15)
     act('view', cliff, {
@@ -370,7 +369,7 @@ export default defineScene(place, {
     const chain = kit.live(root), [ax, az] = at(60.122, 10.345), [bx2, bz2] = at(60.165, 10.5), climb = Array.from({ length: 21 }, (_, i) => { const k = i / 20, x = lerp(ax, bx2, k), z = lerp(az, bz2, k); return V(x, Math.max(height(x, z), land.lakes[0].y) + 0.14, z) }); for (let n = 0; n < 3; n++) for (let i = 1; i < 20; i++) climb[i].y = Math.max(climb[i].y, (climb[i - 1].y + climb[i + 1].y) / 2)
     const base = climb[7].clone(); chain.position.copy(base); const track = new T.CatmullRomCurve3(climb.map((v) => v.clone().sub(base))), dirA = Math.atan2(-(bz2 - az), bx2 - ax)
     for (let i = 0; i < 20; i++) { const a = climb[i].clone().sub(base), b = climb[i + 1].clone().sub(base), g = kit.group(chain, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), l = a.distanceTo(b); g.rotation.set(0, dirA, Math.asin((b.y - a.y) / l), 'YXZ'); for (const s of [-1, 1]) kit.box(g, '#a5774a', l + 0.02, 0.05, 0.025, 0, -0.03, s * 0.08); kit.box(g, '#5d5148', l + 0.02, 0.02, 0.1, 0, -0.04, 0); if (i % 2) kit.box(g, '#8a5f3a', 0.03, 0.4, 0.2, 0, -0.42, 0) }
-    const wheels = [0.22, 0.52, 0.82].map((k) => { const v = track.getPoint(k), w = waterwheel(kit, chain, 0.34); w.position.set(v.x + Math.sin(dirA) * 0.3, v.y + 0.12, v.z + Math.cos(dirA) * 0.3); w.rotation.y = dirA; kit.box(chain, '#8a4a2c', 0.24, 0.34, 0.24, v.x - Math.sin(dirA) * 0.28, v.y - 0.16, v.z - Math.cos(dirA) * 0.28); kit.cone(chain, '#5a4a4a', 0.22, 0.16, v.x - Math.sin(dirA) * 0.28, v.y + 0.18, v.z - Math.cos(dirA) * 0.28, 4).rotation.y = Math.PI / 4 + dirA; return w })
+    const wheels = [0.22, 0.52, 0.82].map((k) => { const v = track.getPoint(k), w = waterwheel(kit, chain, 0.34); w.position.set(v.x + Math.sin(dirA) * 0.3, v.y + 0.24, v.z + Math.cos(dirA) * 0.3); w.rotation.y = dirA; const hx = v.x - Math.sin(dirA) * 0.28, hz = v.z - Math.cos(dirA) * 0.28, foot = Math.min(v.y - 0.16, height(base.x + hx, base.z + hz) - base.y - 0.06); kit.box(chain, '#8a4a2c', 0.24, v.y + 0.18 - foot, 0.24, hx, foot, hz); kit.cone(chain, '#5a4a4a', 0.22, 0.16, v.x - Math.sin(dirA) * 0.28, v.y + 0.18, v.z - Math.cos(dirA) * 0.28, 4).rotation.y = Math.PI / 4 + dirA; return w })
     const logs = Array.from({ length: 6 }, () => { const g = kit.live(chain), l = kit.disk(g, '#b98a5a', 0.05, 0.42, -0.21, 0.02, 0, 0.044, 9); l.rotation.z = -Math.PI / 2; for (const x of [-0.212, 0.205]) kit.disk(g, '#f0d9a8', 0.044, 0.008, x, 0.02, 0, 0.044, 9).rotation.z = -Math.PI / 2; return g }), rider = doll(kit, chain, '#b5452f', { hat: '#3a3530' })
     const ship = (s: number, all: number) => logs.forEach((g, i) => { const k = (s + i / 6) % 1, v = track.getPoint(k), w = track.getTangent(k); g.position.copy(v); g.rotation.set(0, dirA, Math.asin(w.y), 'YXZ'); show(g, all * hold(k, 0, 0.05, 0.94, 1)) })
     secret('logs', chain, {
@@ -410,18 +409,18 @@ export default defineScene(place, {
     })
 
     // ---------- every day ----------
-    const steamer = kit.boat(root, 0, 0, { len: 0.5, color: '#f4efe2', y: 0 }), [jx, jz] = at(59.965, 10.12), /** The roomiest round (an oval, `flat` times as deep as it is wide) of open water near a spot. */ round = (cx: number, cz: number, flat: number, open: (x: number, z: number) => boolean) => { let best = [cx, cz, 0.15]; for (let r = 1; r > 0.15; r -= 0.1) for (let i = -30; i <= 30; i++) for (let k = -30; k <= 30; k++) { const x = cx + i * 0.15, z = cz + k * 0.15; if (best[2] < r && Array.from({ length: 20 }, (_, n) => [x + Math.cos(n * 0.314) * r, z + Math.sin(n * 0.314) * r * flat]).every(([a, b]) => open(a, b))) best = [x, z, r] } return best }, [tx, tz, tr] = round(jx, jz - 1.8, 0.7, (x, z) => land.wet(x, z) && height(x, z) < land.lakes[0].y - 0.05 && Math.hypot(x - jx, z - jz) > 1.7), smacks = [0, 1].map((i) => kit.boat(root, 0, 0, { len: 0.42, color: i ? '#c8372d' : '#f4efe2' })), [sx, sz] = at(59.66, 10.4), [hx, hz, hr] = round(sx, sz, 1.5, (x, z) => height(x, z) < -0.06 && !land.wet(x, z) && land.out(x, z) < RIM.r - 0.6), geese = Array.from({ length: 7 }, () => kit.gull(root, 0, 0, 0, 0.8, '#b8ab98')), clouds = [[-13, -11, 1], [4, -14, 0.8], [16, -3, 0.7]].map(([x, z, s]) => ({ g: kit.cloud(root, x, 6.2, z, s), x }))
+    const steamer = kit.boat(root, 0, 0, { len: 0.5, color: '#f4efe2', y: 0 }), [jx, jz] = at(60.02, 10.2), /** The roomiest round (an oval, `flat` times as deep as it is wide) of open water near a spot. */ round = (cx: number, cz: number, flat: number, open: (x: number, z: number) => boolean) => { let best = [cx, cz, 0.15]; for (let r = 1; r > 0.15; r -= 0.1) for (let i = -30; i <= 30; i++) for (let k = -30; k <= 30; k++) { const x = cx + i * 0.15, z = cz + k * 0.15; if (best[2] < r && Array.from({ length: 20 }, (_, n) => [x + Math.cos(n * 0.314) * r, z + Math.sin(n * 0.314) * r * flat]).every(([a, b]) => open(a, b))) best = [x, z, r] } return best }, [tx, tz, tr] = round(jx, jz, 0.7, (x, z) => land.wet(x, z)), smacks = [0, 1].map((i) => kit.boat(root, 0, 0, { len: 0.42, color: i ? '#c8372d' : '#f4efe2' })), [sx, sz] = at(59.66, 10.4), [hx, hz, hr] = round(sx, sz, 1.5, (x, z) => land.height(x, z) < -0.06 && !land.wet(x, z) && land.out(x, z) < RIM.r - 0.6), geese = Array.from({ length: 7 }, () => kit.gull(root, 0, 0, 0, 0.8, '#b8ab98')), clouds = [[-13, -11, 1], [4, -14, 0.8], [16, -3, 0.7]].map(([x, z, s]) => ({ g: kit.cloud(root, x, 6.2, z, s), x }))
     const reindeer = Array.from({ length: 9 }, (_, i) => { const g = kit.live(root); kit.ball(g, i % 3 ? '#8f7a62' : '#b8a892', 0.1, 0, 0.17, 0, 0.065, 0.06); kit.ball(g, '#d8ccb8', 0.045, 0.11, 0.24, 0, 0.055, 0.04); for (const x of [-0.06, 0.06]) kit.box(g, '#5f4f3f', 0.025, 0.13, 0.06, x, 0, 0); kit.tube(g, '#7a6248', [[0.11, 0.28, 0], [0.07, 0.38, 0.04], [0.12, 0.44, 0.06]], 0.01); return g })
     // At night the villages glow and a light burns in the tower of the villa.
     kit.halo(isle, '#ffc873', 1.8, -0.36, 1.1, 0.3, { strength: 0.5 })
     every((t) => {
       chairs.forEach((c, i) => { const q = (t * 0.05 + i / 3) % 1, down = i > 2, v = pole(down ? 1 - q : q); c.position.set(v.x + (down ? 0.07 : -0.07), v.y, v.z) })
       barrels.forEach((b, i) => { const q = (t * 0.045 + i / 4) % 1; b.position.set(lerp(ropeA.x, foot.x, q), lerp(ropeA.y, foot.y, q), lerp(ropeA.z, foot.z, q)); b.rotation.z = 0.08 * Math.sin(t * 2 + i); show(b, hold(q, 0.02, 0.08, 0.92, 0.98), 0.8) })
-      const lap = 78, k = (t % (lap * 2)) / lap, back = k > 1, d = bergen.long * (back ? 2 - k : k); fast.forEach((c, i) => { const q = d + (back ? 1 : -1) * i * 0.56; bergen.ride(c, q, back); const s = busy ? 0 : hold(q, 0.3, 0.9, bergen.long - 0.9, bergen.long - 0.3); c.visible = s > 0.01; c.scale.setScalar(Math.max(0.01, s)) })
-      const a = t * 0.05; steamer.position.set(tx + Math.cos(a) * (tr - 0.12), land.lakes[0].y - 0.02, tz + Math.sin(a) * (tr - 0.12) * 0.7); steamer.rotation.y = -a - Math.PI / 2
+      const lap = 78, k = (t % (lap * 2)) / lap, back = k > 1, d = lerp(-1.4, bergen.long + 1.4, back ? 2 - k : k); fast.forEach((c, i) => { ride(c, d + (back ? 1 : -1) * i * 0.56, back); c.visible &&= !busy })
+      const a = t * 0.05; steamer.position.set(tx + Math.cos(a) * (tr - 0.12), land.lakes[0].y + 0.01, tz + Math.sin(a) * (tr - 0.12) * 0.7); steamer.rotation.y = -a - Math.PI / 2
       smacks.forEach((b, i) => { const q = t * 0.07 + i * Math.PI; b.position.set(hx + Math.cos(q) * (hr - 0.12), 0.01 * Math.sin(t * 2 + i), hz + Math.sin(q) * (hr - 0.12) * 1.5); b.rotation.y = Math.atan2(-Math.cos(q) * 1.5, -Math.sin(q)) })
       // Geese on their way south, as they are in October.
-      const gx = ((t * 0.5) % 46) - 23; geese.forEach((g, i) => { const w = Math.ceil(i / 2), s = i % 2 ? 1 : -1; g.position.set(gx * 0.55 - w * 0.4 + s * w * 0.12, 4.6 + 0.08 * Math.sin(t * 2 + i), gx * 0.75 + s * w * 0.34 - w * 0.2); g.rotation.y = -0.94; g.flap(t * 7 + i * 0.7); g.visible = Math.abs(gx) < 22 && night() < 0.7 })
+      const gx = ((t * 0.5) % 46) - 23; geese.forEach((g, i) => { const w = Math.ceil(i / 2), s = i % 2 ? 1 : -1; g.position.set(gx * 0.55 - w * 0.5 + s * w * 0.16, 4.6 + 0.08 * Math.sin(t * 2 + i), gx * 0.75 + s * w * 0.44 - w * 0.25); g.rotation.y = -0.94; g.flap(t * 7 + i * 0.7); g.visible = Math.abs(gx) < 22 && night() < 0.7 })
       clouds.forEach(({ g, x }, i) => (g.position.x = x + 0.8 * Math.sin(t * 0.06 + i * 2)))
       const roam = t * 0.02; reindeer.forEach((g, i) => { const [rx, rz] = at(60.2 + 0.05 * Math.sin(roam) + 0.022 * (i % 3), 7.85 + 0.1 * Math.cos(roam * 0.8) + 0.05 * Math.floor(i / 3) + 0.01 * (i % 2)); g.position.set(rx, height(rx, rz), rz); g.rotation.y = 2.4 + Math.sin(i * 7) * 0.5 + 0.3 * Math.sin(t * 0.3 + i) })
     })

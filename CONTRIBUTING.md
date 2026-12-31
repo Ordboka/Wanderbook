@@ -5,7 +5,7 @@ npm run new norway/stavanger "Stavanger"
 npm run dev
 ```
 
-Open `#/norway/stavanger`. You now have a working island with three placeholder secrets. A pull request for a place should only touch its own folder.
+Open `/norway/stavanger/`. You now have a working island with three placeholder secrets. A pull request for a place should only touch its own folder.
 
 Two more things to read: [what we like](docs/taste.md), and [the usual mistakes, with the tools that find them](docs/polish.md).
 
@@ -20,7 +20,7 @@ Two more things to read: [what we like](docs/taste.md), and [the usual mistakes,
 
 ## location.ts
 
-Names, facts and clues. It is loaded for every place up front, so no 3D code here.
+Names, facts and clues. The names of every place are loaded up front, so no 3D code here. The long texts come when somebody goes there or opens the page in the Wanderbook: the build takes them out of the file, so write them as plain texts, not as variables or sums. Code that shows them calls `read(place)` first.
 
 Where the landmark stands on the parent's map: use `coords` (real latitude and longitude) if the parent scene calls `locate`, as Norway does. Otherwise use `pin: [x, z, height]`.
 
@@ -33,6 +33,7 @@ Not every text has to look the same. Use what the story needs:
 
 **Sight or secret?** If it would be on a postcard, or if people would ask "what is that big thing?", it is a sight. A secret is small: a person, an animal, a statue, an object, a story in a window. A secret may well stand on or next to a sight. The two are counted separately in the Wanderbook, and a place is complete when both are, in it and in every place inside it.
 - `topics` explain people, foods and words. Write `[Edvard Munch](munch)` in any text, and the name can be tapped. A topic works in the place that defines it and everywhere inside it, so look at the country's list first.
+- Other places need no brackets. When a story in Ålesund mentions Bergen, the name can be tapped by itself, and leads there. If people know your place by another name, or your page is about a region with a town in it, add `also: ['Kirkenes']` below `name`. Something that only sounds like a place (Akershus fortress is in Oslo) goes in the list in `ui/mentions.ts`.
 
 ```ts
 sights: {
@@ -46,6 +47,10 @@ topics: {
 `at` is [x, z, height of the top] and `size` the width and depth that answer to a tap. Use `coords` instead of `at` on a country map. Leave them out and the marker stands on top of the object you give to `act`. For something that moves, call `sight('tram', tram)` in the scene.
 
 Every sight also does something when somebody reads about it. See `act` below.
+
+### The index
+
+The index at the back of the Wanderbook makes itself (`ui/register.ts`): places, sights, topics, secrets once they are found, and things that many stories are about, such as trolls and coffee (`subjects`). A topic is listed with every find that links to it. A person is listed under the last name if `when` ends with the years: “Painter, 1863–1944” or “Singer, born 1956”.
 
 ### Coat of arms
 
@@ -132,7 +137,7 @@ A country brings its own things, and does not borrow Norway's because they are t
 - **Its trains, buses, boats and houses**, with their own shape and not only their own colours where the real ones look different ([VEHICLES.md](VEHICLES.md)).
 - **Its animals.** A horse, a cow, a sheep or a dog is of a breed from there, or of the breed in the story (`sweden/animals.ts`, and Nobel's Russian horses in `sweden/orebro/models.ts`). Wild animals that are the same on both sides of a border can be shared.
 
-`npm run cover` then colours the country on the maps in the Wanderbook.
+`npm run cover` then colours the country on the globe on the cover of the Wanderbook.
 
 Countries are written as they write themselves, on the map, on stamps and in the Wanderbook: `src/core/countries.json` has the names by ISO code, one for each official language, and `code` in `location.ts` points to it. `name` is still the English one, for sentences and for whoever points at the sign. The Wanderbook has both: “Norge (Norway)”. The hover names of countries without a page come from the browser, in the language that `src/core/language.ts` says. After a change in the list, run `npm run world`.
 
@@ -160,7 +165,11 @@ Finds are saved by place and id. If you split a place or move a secret, list the
 
 ### Pictures for the Wanderbook
 
-Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `npm run photos -- <place path>` takes the ones that are missing, and `npm run photos` lists what is missing everywhere. Until there is one, the page shows the icon.
+Every find has a picture on its page: `public/photos/<place path>/<id>.webp`. `npm run photos -- <place path>` takes the ones that are missing, and `npm run photos` lists what is missing everywhere. Until there is one, the page shows the icon. The small ones for the stamps are made from these when the site is built.
+
+### The picture with a link
+
+Whoever sends somebody a link to a place sends a picture along: `public/previews/<place path>.jpg`. `npm run previews` takes the ones that are missing, from the opening view, and `npm run previews -- <place path>` takes one again. Until there is one, the link shows the place around it. The name and the `tagline` stand below it.
 
 ## landmark.ts
 

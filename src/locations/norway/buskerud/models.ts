@@ -163,10 +163,11 @@ export function cup(kit: Kit, p: T.Object3D) {
 export function flyingHill(kit: Kit, p: T.Object3D) {
   const up: [number, number][] = [[-1.9, 2.35], [-1.6, 1.95], [-1.25, 1.52], [-0.95, 1.26], [-0.72, 1.17]], down: [number, number][] = [[-0.7, 1.05], [-0.45, 0.98], [-0.05, 0.76], [0.45, 0.44], [0.95, 0.18], [1.35, 0.07], [2, 0.04]]
   const mound = (o: [number, number][], w: number, c: string, low: number) => kit.cut(p, c, [...o, [o[o.length - 1][0], low], [o[0][0], low]], w)
-  mound(down.map(([x, y]) => [x, y - 0.04]), 0.95, '#5d8049', -0.4); mound(down, 0.52, '#f6fafc', -0.4)
+  // The snow ends a little inside the hill, and the track a little outside its girder: two ends in the same plane flicker.
+  mound(down.map(([x, y], i) => [x + (i ? (i === down.length - 1 ? 0.015 : 0) : -0.015), y - 0.04]), 0.95, '#5d8049', -0.4); mound(down, 0.52, '#f6fafc', -0.35)
   for (const [x, y] of up.slice(0, -1)) for (const s of [-1, 1]) kit.rod(p, '#8d9097', [x, -0.2, s * 0.13], [x, y - 0.05, s * 0.1], 0.02)
-  kit.cut(p, '#c9ccd2', [...up.map(([x, y]): [number, number] => [x, y - 0.03]), ...up.map(([x, y]): [number, number] => [x, y - 0.14]).reverse()], 0.3); kit.cut(p, '#f6fafc', [...up, ...up.map(([x, y]): [number, number] => [x, y - 0.05]).reverse()], 0.2)
-  kit.box(p, '#e9e4da', 0.26, 0.3, 0.34, -1.98, 2.18, 0); kit.box(p, '#c8372d', 0.3, 0.04, 0.38, -1.98, 2.48, 0); kit.block(p, '#e9e4da', 0.2, 1.15, 0.24, -0.35, -0.72, { floors: 5, y: -0.05 }); kit.box(p, '#8d9097', 0.12, 0.7, 0.12, -0.35, -0.3, -0.72)
+  kit.cut(p, '#c9ccd2', [...up.map(([x, y]): [number, number] => [x, y - 0.03]), ...up.map(([x, y]): [number, number] => [x, y - 0.14]).reverse()], 0.3); const snow = up.map(([x, y], i): [number, number] => [i === up.length - 1 ? x + 0.01 : x, y]); kit.cut(p, '#f6fafc', [...snow, ...snow.map(([x, y]): [number, number] => [x, y - 0.05]).reverse()], 0.2)
+  kit.box(p, '#e9e4da', 0.26, 0.3, 0.34, -1.98, 2.18, 0); kit.box(p, '#c8372d', 0.3, 0.04, 0.38, -1.98, 2.48, 0); kit.block(p, '#e9e4da', 0.2, 1.15, 0.24, -0.35, 0.72, { floors: 5, y: -0.05 }); kit.box(p, '#8d9097', 0.12, 0.7, 0.12, -0.35, -0.3, 0.72)
   for (const [x, c] of [[0.35, '#c8372d'], [0.8, '#2f6fb0']] as const) { const [y] = [down.reduce((a, q, i) => (i && q[0] >= x && down[i - 1][0] < x ? lerp(down[i - 1][1], q[1], part(x, down[i - 1][0], q[0])) : a), 0)]; kit.box(p, c, 0.025, 0.012, 0.5, x, y, 0).rotation.z = -0.55 }
   return { up, down }
 }

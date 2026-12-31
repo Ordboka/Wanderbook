@@ -139,7 +139,7 @@ function make() {
   }
   const STEP = 0.1, even = (line: P2[], step: number): P2[] => { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'); c.arcLengthDivisions = 800; return c.getSpacedPoints(Math.round(c.getLength() / step)).map((p): P2 => [p.x, p.z]) }
   /** What a line has to go around. The gorge is dry, so it is not one of them. */
-  const around = [...Object.entries(SPOT).filter(([k]) => k !== 'gran' && k !== 'mac').map(([k, s]) => ({ ...spotOf(s), r: s[2] + (k === 'trysil' ? 0.2 : k === 'stop' ? -0.1 : 0.12) })), ...DOORS.map(([a, b, r]) => { const [x, z] = land.at(a, b); return { x, z, r: r + 0.12 } })]
+  const around = [...Object.entries(SPOT).filter(([k]) => k !== 'gran' && k !== 'mac').map(([k, s]) => ({ ...spotOf(s), r: s[2] + (k === 'trysil' ? 0.2 : k === 'stop' ? -0.1 : 0.12) })), ...DOORS.map(([a, b, r], i) => { const [x, z] = land.at(a, b); return { x, z, r: r + (i ? 0.12 : 0.36) } })] // the ski jump at Lillehammer leans out over its plot
   /** Bends a line out of the way of sights, lakes, and the river next to it, which stays on one side. */
   const bend = (line: P2[], wide: number, rail: boolean, beside?: { way: Way; side: 1 | -1 }) => {
     let p = even(line, 0.25)
@@ -188,7 +188,7 @@ function make() {
   const round = (x: number, z: number, r: number) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => height(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)))
   for (const [lat, lon, n] of VILLAGES) { const [vx, vz] = land.at(lat, lon); for (let i = 0, built = 0; i < 150 && built < n; i++) {
     const a = i * 2.4 + lat, d = 0.27 * Math.sqrt(i * 1.3), x = vx + Math.cos(a) * d, z = vz + Math.sin(a) * d
-    if (reserved(x, z, 0.24) || !own(x, z) || clear(x, z) < 0.27 || !dry(x, z, 0.28) || !inside(x, z) || homes.some((h) => Math.hypot(h.x - x, h.z - z) < 0.68)) continue
+    if (reserved(x, z, 0.24) || !own(x, z) || clear(x, z) < 0.34 || !dry(x, z, 0.28) || !inside(x, z) || homes.some((h) => Math.hypot(h.x - x, h.z - z) < 0.68)) continue
     const hs = round(x, z, 0.24); if (Math.max(...hs) - Math.min(...hs) > 0.3) continue
     homes.push({ x, z, y: hs.reduce((s, v) => s + v, 0) / 8, turn: dice(i, lat) * 3, i: i + built }); built++
   } }

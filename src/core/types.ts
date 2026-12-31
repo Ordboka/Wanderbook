@@ -57,6 +57,8 @@ export interface LocationInfo<K extends string = string> {
   within?: string
   /** Of a country: its ISO code. Signs, stamps and the logbook show what it calls itself (countries.json), and `name` when pointed at. */
   code?: Country
+  /** What else the texts call it, when that is not in its name: the town a page about a region is about, or an English name. All of them can be tapped in the stories of other places. */
+  also?: string[]
   tagline: string
   /** Real position. The parent map uses it when it knows how (see `locate` in a scene). */
   coords?: [lat: number, lon: number]
@@ -93,7 +95,7 @@ export interface SceneDef<K extends string = string> {
   build(world: World3D<K>): void
 }
 
-/** A location's facts and secrets. Loaded for every place up front, so keep it free of 3D code. */
+/** A location's facts and secrets. Loaded for every place up front, except the long texts (see scripts/split-texts.mjs), so keep it plain data. */
 export const defineLocation = <const K extends string>(info: LocationInfo<K>) => info
 
 /** A location's diorama. Loaded only when somebody visits. The first argument types the secret ids. */

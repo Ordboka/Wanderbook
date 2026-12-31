@@ -1,7 +1,7 @@
 // The things that are only found around here. y is the bottom, trains and cars point along +x, people face +z.
 import type * as T from 'three'
 import type { Kit } from '@/engine/kit'
-import { TAU, dice } from '@/engine/ease'
+import { TAU } from '@/engine/ease'
 import * as vehicles from '@/locations/norway/vehicles'
 
 /** One carriage of the train on the Rauma Line. `nose` 1 or -1 makes it a front or a rear. */
@@ -27,14 +27,6 @@ export function cabin(kit: Kit, p: T.Object3D) {
   kit.box(g, '#23272e', 0.46, 0.04, 0.32, 0, -0.62, 0); kit.box(g, kit.glow('#ffd58a', '#a8d3e6', 0.8), 0.43, 0.27, 0.29, 0, -0.58, 0); kit.box(g, '#23272e', 0.47, 0.06, 0.33, 0, -0.31, 0)
   for (const x of [-0.215, 0.215]) for (const z of [-0.145, 0.145]) kit.box(g, '#23272e', 0.025, 0.3, 0.025, x, -0.6, z)
   return g
-}
-/** Norsk Tindesenter: a folded, pointed tower with a climbing wall on it. */
-export function tindesenter(kit: Kit, p: T.Object3D) {
-  kit.box(p, '#33373d', 0.95, 0.3, 0.6, 0.02, 0, 0); kit.box(p, kit.window, 0.8, 0.16, 0.61, 0, 0.06, 0)
-  kit.cut(p, '#454b53', [[-0.36, 0], [0.2, 0], [0.24, 1.0], [0.02, 1.5], [-0.3, 0.86]], 0.44, -0.08, 0, -0.04)
-  kit.cut(p, '#6a717b', [[-0.2, 0.1], [0.16, 0.1], [0.19, 0.94], [0.02, 1.3], [-0.2, 0.82]], 0.02, -0.08, 0, 0.19)
-  for (let i = 0; i < 12; i++) kit.ball(p, ['#e2453a', '#ffd24a', '#4fb0c6', '#7fc45a'][i % 4], 0.022, -0.22 + 0.28 * dice(i, 4), 0.22 + i * 0.07, 0.205)
-  kit.cut(p, '#2b2f35', [[0.12, 0], [0.5, 0], [0.5, 0.3], [0.3, 0.72], [0.12, 0.6]], 0.5, 0, 0, -0.02); kit.box(p, kit.window, 0.09, 0.3, 0.52, 0.27, 0.22, -0.02)
 }
 /** Grytten church: red, with eight sides. */
 export function church(kit: Kit, p: T.Object3D) {

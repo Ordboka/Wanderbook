@@ -7,6 +7,7 @@ import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
 import { clock } from './kit'
 import type { Finale, Light } from './party'
+import { DETAIL, Pace } from './pace'
 import { sound } from './sound'
 import { clearest, parts, type Angle, type Plan } from './view'
 import { walkAt, wholeTurns, type Running, type Show, type World } from './world'
@@ -32,6 +33,8 @@ export interface StageEvents {
   panels(): Box[]
   /** Where the compass needle points: degrees clockwise from straight up. */
   compass(degrees: number): void
+  /** Is the Wanderbook open on top of the map? */
+  behind(): boolean
   /** How far along the place behind a door is: from 0 to 1 for its ring, and in words when hovered. */
   score(path: string): { part: number; long: string }
   /** The coat of arms or the flag on a door's sign, if the place has one. */
@@ -88,10 +91,13 @@ export class Stage {
   private partyOver: (() => void) | null = null
   private eve = 0 // how dark it was when the show began
   private dive: { at: T.Vector3; done: () => void; since: number } | null = null
+  private pace = new Pace()
+  /** What is on the canvas is out of date, even if nothing moves. */
+  private stale = true
 
   constructor(private canvas: HTMLCanvasElement, private labels: HTMLElement, private on: StageEvents) {
     this.renderer = new T.WebGLRenderer({ canvas, antialias: true })
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, DETAIL[0].sharp))
     this.renderer.toneMapping = T.NeutralToneMapping
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = T.PCFShadowMap
@@ -100,7 +106,7 @@ export class Stage {
     // Names were measured in a stand-in font if theirs was still on its way.
     document.fonts.addEventListener('loadingdone', () => { for (const tag of this.tags) if (!tag.sight) tag.w = 0 })
     this.sun.position.set(-14, 26, 12)
-    this.sun.shadow.mapSize.set(2048, 2048)
+    this.sun.shadow.mapSize.setScalar(DETAIL[0].shadow)
     Object.assign(this.sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 })
     this.sun.shadow.bias = -0.0006
     this.sun.shadow.normalBias = 0.03
@@ -133,12 +139,14 @@ export class Stage {
     this.controls()
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement!)
     this.resize()
-    this.renderer.setAnimationLoop((now) => this.frame(now))
+    this.renderer.setAnimationLoop((now) => this.tick(now))
   }
 
   show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0 }: Omit<SceneDef, 'build'> = {}) {
     this.globe = globe
     this.unwait()
+    this.pace.again(true)
+    this.stale = true
     this.clouds.visible = !globe // they float below an island. Here there is no below.
     this.north = north
     this.endParty()
@@ -317,6 +325,7 @@ export class Stage {
     if (!w || !h) return
     this.refit(() => {
       this.renderer.setSize(w, h, false)
+      this.stale = true
       this.camera.aspect = w / h
       this.slide()
     })
@@ -617,6 +626,25 @@ export class Stage {
     this.on.sight(id)
   }
   leave() { this.reading = null }
+  /** For whoever looks for a secret: the part of the map it is in, from where it can be seen, but not in the middle of the picture. The camera stays there.
+   *  Says when it can be found, if that is not now. */
+  near(id: string) {
+    const found = this.world?.shows.get(id)
+    if (!found || this.dive || this.partyOver) return
+    // The map card stays, and on a phone it covers the top: the middle is what is left between the two.
+    const { clientWidth: w, clientHeight: h } = this.canvas, top = Math.max(0, ...this.on.panels().filter(([left, , right, bottom]) => right - left > w * 0.45 && bottom < h * 0.6).map(([, , , bottom]) => bottom)) / h
+    const { show, target } = found, closer = VAGUE * this.nearer, room = this.frameUp(closer), free = Math.max(0, 1 - top - this.on.covered() / h)
+    room.up -= top / 2
+    const way = dice(id.length, id.charCodeAt(0)) * TAU, off = this.home.dist * closer * 0.1 * free
+    const at = standing(target).add(new T.Vector3(Math.cos(way) * off, 0, Math.sin(way) * off)), spot = (v: T.Vector3) => void v.copy(at)
+    this.leave()
+    this.visit = null
+    // Clues say things like "south of the lake", so the map only turns if it has to.
+    const { yaw, pitch, before } = this.clear({ show, target, t: 0 }, spot, closer, room)
+    if (before < 0.4) Object.assign(this.goal, { yaw, pitch })
+    this.closeUp(this.goal, at, closer, room)
+    return show.when && (show.when === 'night') !== this.dark ? show.when : undefined
+  }
   play(id: string) {
     const world = this.world!, busy = world.running.length, no = world.start(id)
     if (no) return this.on.refused(no)
@@ -627,6 +655,30 @@ export class Stage {
     this.on.secret(run)
   }
 
+  /** Every frame of the screen. The tools for taking pictures call `frame` themselves, and so always get all the detail. */
+  private tick(now: number) {
+    // Nobody looks at the map behind the open book. Whatever has begun is finished first, or it would lose its sound.
+    if (this.on.behind() && this.still()) return this.pace.again()
+    const { shadowMap } = this.renderer
+    if (this.pace.frame(now - this.last)) this.detail()
+    if (!shadowMap.autoUpdate) shadowMap.needsUpdate = this.stale || this.ticks % DETAIL[this.pace.level].every === 0
+    this.stale = false
+    this.frame(now)
+  }
+  /** Is everything on the map where it should be, but for the everyday traffic? */
+  private still() {
+    const { eye: e, goal: g } = this
+    return !this.stale && !this.dive && !this.partyOver && !this.world?.running.length && this.night === (this.dark ? 1 : 0) && this.shift === this.margin
+      && Math.abs(g.yaw - e.yaw) + Math.abs(g.pitch - e.pitch) < 0.1 && Math.abs(g.dist - e.dist) + g.target.distanceTo(e.target) < 0.05
+  }
+  /** Draws with as much detail as this device can take. */
+  private detail() {
+    const { sharp, shadow: size, every } = DETAIL[this.pace.level], { shadow } = this.sun
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, sharp))
+    this.renderer.shadowMap.autoUpdate = every === 1
+    if (shadow.mapSize.x !== size) { shadow.mapSize.setScalar(size); shadow.map?.dispose(); shadow.map = null }
+    this.stale = true
+  }
   private frame(now: number) {
     const real = Math.min(0.25, (now - this.last) / 1000 || 0.016), dt = Math.min(0.05, real)
     this.last = now
@@ -676,9 +728,9 @@ export class Stage {
     g.target.z += Math.cos(a) * Math.sin(b) * down
     return g
   }
-  /** The nearest angle from which nothing is in the way of the current visit. */
-  private clear(plan: Plan) {
-    const { spot, closer } = this.visit!, room = this.frameUp(closer), reach = this.home.dist * closer * room.back * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD)
+  /** The nearest angle from which nothing is in the way of a close-up. */
+  private clear(plan: Plan, spot: (v: T.Vector3) => void, closer: number, room = this.frameUp(closer)) {
+    const reach = this.home.dist * closer * room.back * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD)
     return clearest(this.world!, plan, this.goal, () => {
       const about = new T.Vector3()
       spot(about)
@@ -690,7 +742,7 @@ export class Stage {
       const { on, from } = this.visit
       if (on()) {
         // Not in the first frame: only after that it is known how much room the card leaves.
-        if (this.visit.plan && this.visit.seated) { const { plan } = this.visit; this.visit.plan = undefined; const { yaw, pitch } = this.clear(plan); Object.assign(this.goal, { yaw, pitch }) }
+        if (this.visit.plan && this.visit.seated) { const { plan, spot, closer } = this.visit; this.visit.plan = undefined; const { yaw, pitch } = this.clear(plan, spot, closer); Object.assign(this.goal, { yaw, pitch }) }
         this.visit.seated = true
         if (this.visit.walk) { const { run, yaw, closer } = this.visit.walk, { turn, pitch, near } = walkAt(run.show.walk!, run.t, calm.matches); Object.assign(this.goal, { yaw: yaw + turn, pitch }); this.visit.closer = closer * near }
         this.visit.spot(spotV)
@@ -760,6 +812,8 @@ interface View extends Angle { dist: number; target: T.Vector3 }
 interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; /** A place next door, and where its sign can hang. */ next?: string; spots?: T.Vector3[]; w: number; /** Only of the names on a map: a continent has a drawing instead. */ h?: number; side: number; /** The sign lies right on its place. */ flat?: boolean }
 /** Close-ups stand at least this much further back than `focus` says, so that you see where you are. */
 const ROOMY = 1.1
+/** How near the camera goes to help somebody find a secret: enough to know where to look, and still something to look for. */
+const VAGUE = 0.45
 function aim(v: T.Vector3, { look }: Show, target: T.Object3D) {
   v.setFromMatrixPosition((look instanceof T.Object3D ? look : target).matrixWorld)
   if (Array.isArray(look)) target.localToWorld(v.set(...look))
@@ -772,6 +826,12 @@ function eyeAt({ yaw, pitch, dist, target }: View, into: T.Vector3) {
 const wobble = (e: PointerEvent) => (e.pointerType === 'mouse' ? WOBBLE.mouse : WOBBLE.touch)
 /** To the nearest pixel of the screen. In between two, signs get blurry and their symbols slide off centre. */
 const whole = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio
-const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()
+const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3(), piece = new T.Box3()
 const centre = (o: T.Object3D) => { bounds.setFromObject(o); return bounds.isEmpty() ? new T.Vector3().setFromMatrixPosition(o.matrixWorld) : bounds.getCenter(new T.Vector3()) }
+/** The middle of what can be seen of something right now. What waits for the show may be anywhere. */
+function standing(o: T.Object3D) {
+  bounds.makeEmpty()
+  o.traverseVisible((m) => { if (m instanceof T.Mesh && m.geometry.attributes.position?.count) bounds.union(piece.setFromObject(m)) })
+  return bounds.isEmpty() ? centre(o) : bounds.getCenter(new T.Vector3())
+}
 const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))
