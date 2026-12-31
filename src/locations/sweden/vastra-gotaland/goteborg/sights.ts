@@ -196,7 +196,7 @@ function poseidon({ kit, root, sound, sparks, act }: Stage) {
   act('poseidon', g, {
     seconds: 17.5,
     cues: [[0.3, () => { for (let i = 0; i < 9; i++) sound.hiss({ from: 700, to: 400, dur: 0.07, vol: 0.08 + 0.008 * i, delay: i * 0.13 }) }], [1.6, () => sound.glide(900, 250, { dur: 0.7, vol: 0.05 })], [2.4, () => sound.tune('67:.5 72:1.5', { bpm: 150, voice: 'brass', vol: 0.1 })], [3.0, () => sound.tune('60:.4 58:.9', { bpm: 130, voice: 'wood', vol: 0.12 })], ...[4.4, 4.9, 5.4, 7.4, 7.8].map((q): Cue => [q, () => sound.note(50, { voice: 'wood', dur: 0.1, vol: 0.12 })]), [7.45, () => sound.note(88, { voice: 'glass', dur: 0.4, vol: 0.12 })], ...[8.3, 8.8, 9.3, 9.8].map((q): Cue => [q, () => sound.hiss({ from: 1600, to: 700, dur: 0.6, vol: 0.13 })]), [8.95, () => sparks.burst(g.localToWorld(V(-0.1, 0.25, 0.88)), { n: 20, colors: ['#e3f2f6', '#ffffff'], up: 0.5, speed: 0.7 })], [9.6, () => sound.tune('76:.25 79:.25 76:.25 79:.25 84:.75', { bpm: 170, voice: 'glass', vol: 0.09 })], [14.3, () => { sound.tune('67:.5 67:.25 67:.25 72:.75 r:.25 67:.5 67:.25 67:.25 76:1.5', { bpm: 170, voice: 'brass', vol: 0.1 }); sparks.burst(g.localToWorld(V(0, 1.1, 0.1)), { n: 30, colors: ['#2f7fd0', '#ffffff'] }) }]],
-    play: pose, idle: (t) => p.fish.rotation.set(0, 0.1 * Math.sin(t * 2.2), 0), focus: 0.16, look: [0, 0.42, 0.3], walk: [[0, 0, 19, 1.02], [6, 0, 17, 0.95], [12.5, 0, 17, 0.95], [14.4, 0, 16, 0.98]], photo: 9.7,
+    play: pose, idle: (t) => p.fish.rotation.set(0, 0.1 * Math.sin(t * 2.2), 0), focus: 0.16, look: [0, 0.52, 0.3], walk: [[0, 0, 23, 0.9], [6, 0, 21, 0.82], [12.5, 0, 21, 0.82], [14.4, 0, 20, 0.86]], photo: 9.7,
   })
   pose(0)
 }
