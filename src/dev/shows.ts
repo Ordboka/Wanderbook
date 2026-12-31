@@ -16,9 +16,9 @@ export async function named(path: string, name: string) {
 export async function picker(path: string, current: Finale | undefined, play: (finale?: Finale) => void) {
   document.querySelector('#shows')?.remove()
   const found = Object.keys(files).filter((f) => f.startsWith(`/src/locations/${path}/shows/`)).sort()
-  if (!found.length) return
+  if (!found.length && !current) return
   const all = await Promise.all(found.map(async (f) => { const m = await files[f](); return { title: m.title, finale: m.default } }))
-  const choices: { title: string; finale?: Finale }[] = [...all, { title: current ? 'The one there is now' : 'The curtain call there is now', finale: current }]
+  const choices: { title: string; finale?: Finale }[] = [...all, { title: current ? (found.length ? 'The one there is now' : 'Watch the celebration') : 'The curtain call there is now', finale: current }]
   const bar = document.createElement('div'), style = document.createElement('style')
   bar.id = 'shows'
   bar.style.cssText = 'position:fixed;z-index:50;top:50%;right:10px;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:46vw;font:600 12px system-ui'
