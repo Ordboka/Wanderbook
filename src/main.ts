@@ -72,6 +72,7 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   party: (place) => party(place),
   skip: () => stage.endParty(),
   aside: (pixels) => stage.aside(pixels),
+  near: (id) => stage.near(id),
 })
 progress.onChange(() => { hud!.refresh(); stage.scores() })
 
@@ -138,7 +139,7 @@ async function travel() {
   if (import.meta.env.DEV) void rehearse(place)
   await wait(900)
   if (mine !== trip) return
-  if (progress.empty && !greeted && !overview(place)) { greeted = true; hud!.say('Tap anything that looks interesting. The square signs show the big sights. The small secrets you have to find yourself.', 9) }
+  if (progress.empty && !greeted && !overview(place)) { greeted = true; hud!.say('Tap anything that looks interesting. The square signs show the big sights. The small secrets you have to find yourself, but an empty dot has a clue.', 9) }
   welcome(place)
 }
 addEventListener('popstate', travel) // back and forward, and a # typed behind the address

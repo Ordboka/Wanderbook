@@ -623,6 +623,25 @@ export class Stage {
     this.on.sight(id)
   }
   leave() { this.reading = null }
+  /** For whoever looks for a secret: the part of the map it is in, from where it can be seen, but not in the middle of the picture. The camera stays there.
+   *  Says when it can be found, if that is not now. */
+  near(id: string) {
+    const found = this.world?.shows.get(id)
+    if (!found || this.dive || this.partyOver) return
+    // The map card stays, and on a phone it covers the top: the middle is what is left between the two.
+    const { clientWidth: w, clientHeight: h } = this.canvas, top = Math.max(0, ...this.on.panels().filter(([left, , right, bottom]) => right - left > w * 0.45 && bottom < h * 0.6).map(([, , , bottom]) => bottom)) / h
+    const { show, target } = found, closer = VAGUE * this.nearer, room = this.frameUp(closer), free = Math.max(0, 1 - top - this.on.covered() / h)
+    room.up -= top / 2
+    const way = dice(id.length, id.charCodeAt(0)) * TAU, off = this.home.dist * closer * 0.1 * free
+    const at = standing(target).add(new T.Vector3(Math.cos(way) * off, 0, Math.sin(way) * off)), spot = (v: T.Vector3) => void v.copy(at)
+    this.leave()
+    this.visit = null
+    // Clues say things like "south of the lake", so the map only turns if it has to.
+    const { yaw, pitch, before } = this.clear({ show, target, t: 0 }, spot, closer, room)
+    if (before < 0.4) Object.assign(this.goal, { yaw, pitch })
+    this.closeUp(this.goal, at, closer, room)
+    return show.when && (show.when === 'night') !== this.dark ? show.when : undefined
+  }
   play(id: string) {
     const world = this.world!, busy = world.running.length, no = world.start(id)
     if (no) return this.on.refused(no)
@@ -706,9 +725,9 @@ export class Stage {
     g.target.z += Math.cos(a) * Math.sin(b) * down
     return g
   }
-  /** The nearest angle from which nothing is in the way of the current visit. */
-  private clear(plan: Plan) {
-    const { spot, closer } = this.visit!, room = this.frameUp(closer), reach = this.home.dist * closer * room.back * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD)
+  /** The nearest angle from which nothing is in the way of a close-up. */
+  private clear(plan: Plan, spot: (v: T.Vector3) => void, closer: number, room = this.frameUp(closer)) {
+    const reach = this.home.dist * closer * room.back * Math.tan((this.camera.fov / 2) * T.MathUtils.DEG2RAD)
     return clearest(this.world!, plan, this.goal, () => {
       const about = new T.Vector3()
       spot(about)
@@ -720,7 +739,7 @@ export class Stage {
       const { on, from } = this.visit
       if (on()) {
         // Not in the first frame: only after that it is known how much room the card leaves.
-        if (this.visit.plan && this.visit.seated) { const { plan } = this.visit; this.visit.plan = undefined; const { yaw, pitch } = this.clear(plan); Object.assign(this.goal, { yaw, pitch }) }
+        if (this.visit.plan && this.visit.seated) { const { plan, spot, closer } = this.visit; this.visit.plan = undefined; const { yaw, pitch } = this.clear(plan, spot, closer); Object.assign(this.goal, { yaw, pitch }) }
         this.visit.seated = true
         if (this.visit.walk) { const { run, yaw, closer } = this.visit.walk, { turn, pitch, near } = walkAt(run.show.walk!, run.t, calm.matches); Object.assign(this.goal, { yaw: yaw + turn, pitch }); this.visit.closer = closer * near }
         this.visit.spot(spotV)
@@ -790,6 +809,8 @@ interface View extends Angle { dist: number; target: T.Vector3 }
 interface Tag { el: HTMLButtonElement; at: T.Vector3; on?: T.Object3D; sight?: string; /** A place next door, and where its sign can hang. */ next?: string; spots?: T.Vector3[]; w: number; /** Only of the names on a map: a continent has a drawing instead. */ h?: number; side: number; /** The sign lies right on its place. */ flat?: boolean }
 /** Close-ups stand at least this much further back than `focus` says, so that you see where you are. */
 const ROOMY = 1.1
+/** How near the camera goes to help somebody find a secret: enough to know where to look, and still something to look for. */
+const VAGUE = 0.45
 function aim(v: T.Vector3, { look }: Show, target: T.Object3D) {
   v.setFromMatrixPosition((look instanceof T.Object3D ? look : target).matrixWorld)
   if (Array.isArray(look)) target.localToWorld(v.set(...look))
@@ -802,6 +823,12 @@ function eyeAt({ yaw, pitch, dist, target }: View, into: T.Vector3) {
 const wobble = (e: PointerEvent) => (e.pointerType === 'mouse' ? WOBBLE.mouse : WOBBLE.touch)
 /** To the nearest pixel of the screen. In between two, signs get blurry and their symbols slide off centre. */
 const whole = (v: number) => Math.round(v * devicePixelRatio) / devicePixelRatio
-const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3()
+const UP = new T.Vector3(0, 1, 0), EAST = new T.Vector3(1, 0, 0), tone = new T.Color(), spotV = new T.Vector3(), bounds = new T.Box3(), piece = new T.Box3()
 const centre = (o: T.Object3D) => { bounds.setFromObject(o); return bounds.isEmpty() ? new T.Vector3().setFromMatrixPosition(o.matrixWorld) : bounds.getCenter(new T.Vector3()) }
+/** The middle of what can be seen of something right now. What waits for the show may be anywhere. */
+function standing(o: T.Object3D) {
+  bounds.makeEmpty()
+  o.traverseVisible((m) => { if (m instanceof T.Mesh && m.geometry.attributes.position?.count) bounds.union(piece.setFromObject(m)) })
+  return bounds.isEmpty() ? centre(o) : bounds.getCenter(new T.Vector3())
+}
 const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))
