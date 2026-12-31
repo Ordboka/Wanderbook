@@ -2,9 +2,10 @@
 import * as T from 'three'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
+import { sheep } from '@/locations/norway/rogaland/parts'
 import { doll, face, limb, show } from '../shared'
 import { ground } from './ground'
-import { birch, cyclist, horse, office } from './models'
+import { birch, horse } from './models'
 
 export type Cue = [number, () => void]
 export type Stage = Pick<World3D, 'kit' | 'root' | 'sound' | 'sparks' | 'act' | 'secret'>
@@ -23,12 +24,12 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     kit.disk(g, '#8dbb55', 1.3, 0.04, 0, -0.02, 0, 1.27, 36)
     // The shaft house over Queen Christina's shaft, the engine house, and four hundred years of waste rock.
     const mine = kit.group(g, 0.1, 0.02, -0.82); kit.box(mine, '#b9b2a4', 0.86, 0.1, 0.36); kit.box(mine, red, 0.82, 0.24, 0.32, 0, 0.1, 0); const r1 = kit.cut(mine, dark, [[-0.2, 0], [0.2, 0], [0, 0.15]], 0.9, 0, 0.34, 0); r1.rotation.y = Math.PI / 2; kit.box(mine, red, 0.26, 0.66, 0.26, 0.2, 0.1, 0); const r2 = kit.cut(mine, dark, [[-0.17, 0], [0.17, 0], [0, 0.16]], 0.3, 0.2, 0.76, 0); r2.rotation.y = 0
-    for (const x of [-0.3, -0.16, -0.02]) { kit.box(mine, '#f8f4ea', 0.075, 0.11, 0.01, x, 0.17, 0.161); kit.box(mine, kit.window, 0.055, 0.09, 0.012, x, 0.18, 0.162) } for (const y of [0.3, 0.52]) { kit.box(mine, '#f8f4ea', 0.09, 0.11, 0.01, 0.2, y, 0.131); kit.box(mine, kit.window, 0.07, 0.09, 0.012, 0.2, y + 0.01, 0.132) } for (const x of [-0.41, 0.41]) kit.box(mine, '#f8f4ea', 0.025, 0.24, 0.33, x, 0.1, 0); for (const x of [0.07, 0.33]) kit.box(mine, '#f8f4ea', 0.022, 0.56, 0.265, x, 0.2, 0)
+    for (const x of [-0.3, -0.16, -0.02]) { kit.box(mine, '#f8f4ea', 0.075, 0.11, 0.01, x, 0.17, 0.161); kit.box(mine, kit.window, 0.055, 0.09, 0.012, x, 0.18, 0.165) } for (const y of [0.3, 0.52]) { kit.box(mine, '#f8f4ea', 0.09, 0.11, 0.01, 0.2, y, 0.131); kit.box(mine, kit.window, 0.07, 0.09, 0.012, 0.2, y + 0.01, 0.135) } for (const x of [-0.41, 0.41]) kit.box(mine, '#f8f4ea', 0.025, 0.24, 0.33, x, 0.1, 0); for (const x of [0.07, 0.33]) kit.box(mine, '#f8f4ea', 0.022, 0.56, 0.265, x, 0.2, 0)
     for (let i = 0; i < 26; i++) { const a = i * 2.4, d = 0.05 * Math.sqrt(i); kit.ball(g, ['#c9c5bc', '#a8a49e', '#dedad0'][i % 3], 0.05 + 0.03 * dice(i, 2), -0.82 + Math.cos(a) * d, 0.1 - d * 0.32, -0.62 + Math.sin(a) * d, 0.045) }
     for (const [x, z] of [[1.05, -0.45], [-1.1, -0.2], [0.95, -0.8]]) birch(kit, g, x, z, 0.36, 0.01)
     // The block of ground: grass on top, and below it what nobody up here can see.
     const block = kit.live(g, 0, 0, SZ), rock = ['#9a958e', '#aaa59c', '#8a8681', '#b5b0a6'], D = 0.46, slab = (x0: number, x1: number, y0: number, y1: number, i: number) => { const w = x1 - x0, h = y1 - y0, n = Math.max(1, Math.round(w / 0.2)), m = Math.max(1, Math.round(h / 0.16)); for (let a = 0; a < n; a++) for (let b = 0; b < m; b++) kit.box(block, rock[Math.floor(dice(a + i * 7, b + i) * 4)], w / n + 0.002, h / m + 0.002, D - 0.03 * dice(a, b + i), x0 + ((a + 0.5) * w) / n, y0 + (b * h) / m, 0) }
-    kit.box(block, '#8dbb55', 1.74, 0.03, D + 0.02, 0, -0.006, 0); kit.box(block, '#7a5a42', 1.7, 0.05, D, 0, -0.056, 0); kit.box(block, '#5b535c', 1.7, 1.25, 0.05, 0, -1.3, -D / 2 + 0.02)
+    kit.box(block, '#8dbb55', 1.74, 0.03, D + 0.02, 0, -0.006, 0); kit.box(block, '#7a5a42', 1.7, 0.05, D, 0, -0.056, 0); kit.box(block, '#5b535c', 1.68, 1.25, 0.05, 0, -1.3, -D / 2 + 0.02)
     slab(-0.85, 0.34, -0.32, -0.05, 1); slab(-0.85, -0.7, -1.22, -0.32, 2); slab(-0.7, 0.34, -0.78, -0.68, 3); slab(0.2, 0.34, -0.68, -0.32, 4); slab(0.68, 0.85, -1.22, -0.05, 5); slab(-0.85, 0.85, -1.32, -1.22, 6)
     for (let i = 0; i < 26; i++) { const x = -0.8 + 1.1 * dice(i, 4), low = i % 2; kit.box(block, kit.lit(i % 3 ? '#e9f1f6' : '#c3d3de'), 0.02 + 0.03 * dice(i, 5), 0.01, 0.01, x, low ? -0.735 : -0.28 + 0.18 * dice(i, 6), D / 2 - 0.004).rotation.z = 0.6 * (dice(i, 7) - 0.5) }
     for (const [x, y] of [[-0.5, -0.38], [0.05, -0.38], [-0.62, -0.86], [0.1, -0.86], [0.64, -0.42], [0.64, -0.95]]) { kit.ball(block, kit.lit('#ffcf70'), 0.022, x, y, 0.05); kit.halo(block, '#ffb04a', 0.55, x, y, 0.1, { strength: 0.5, always: true }) }
@@ -103,32 +104,52 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     })
   }
 
-  // ---------- the Asea Stream: the shift is over ----------
+  // ---------- Anundshög: two ships of stone, nose to nose ----------
   {
-    const s = spot('stream'), g = kit.live(root, s.x, s.y, s.z), LONG = 0.74, H = 0.14, WZ = -0.06, bronze = '#7c7042'
-    kit.disk(g, '#d3c8b6', 1.36, 0.04, 0, -0.02, 0, 1.34, 40); for (let i = 0; i < 7; i++) kit.box(g, '#c2b5a1', 0.012, 0.004, 1.5, -0.9 + i * 0.3, 0.02, 0.2); for (let i = 0; i < 4; i++) kit.box(g, '#c2b5a1', 2.1, 0.004, 0.012, 0, 0.0204, -0.3 + i * 0.32)
-    const works = kit.group(g, -0.45, 0.02, -0.88); office(kit, works, 1.0); kit.box(works, '#1f1b20', 0.17, 0.19, 0.012, 0.1, 0, 0.132); kit.box(works, '#f4ecd9', 0.34, 0.05, 0.02, 0.1, 0.2, 0.135)
-    const flats = kit.group(g, 0.72, 0.02, -0.9); kit.block(flats, '#e6b873', 0.62, 0.46, 0.28, 0, 0, { roof: '#8f4f3c', floors: 3 }); kit.box(flats, '#1f1b20', 0.15, 0.18, 0.012, 0.06, 0, 0.142)
-    for (const [x, z] of [[-1.16, 0.62], [1.14, 0.68]]) { birch(kit, g, x, z, 0.3, 0.02) } for (const x of [-0.55, 0.55]) kit.lamp(g, x, 0.98, 0.02, 0.42)
-    kit.box(g, '#8f6f68', LONG * 2, H, 0.085, 0, 0.02, WZ); kit.box(g, '#a5847b', LONG * 2 + 0.02, 0.014, 0.1, 0, H + 0.008, WZ)
-    const LOOK = ['#4f6a8a', '#8a6a48', '#6b7a52', '#a34f3c', '#5a5664', '#3f7a78', '#b08a3c', '#7a4f6a'], SKIRT = [2, 5], TOP = H + 0.022, SIZE = 0.6, at = (i: number) => (-0.86 + i * 0.235) * LONG
-    const still = LOOK.map((_, i) => { const c = cyclist(kit, g, bronze, { bronze, skirt: SKIRT.includes(i) ? bronze : '', moving: false }); c.scale.setScalar(SIZE); c.position.set(at(i), TOP, WZ); if (i === 3) { const r = kit.ring(c, '#d8352c', 0.03, 0.012, 0.0, 0.318, 0); r.rotation.x = Math.PI / 2; kit.box(c, '#d8352c', 0.07, 0.022, 0.012, -0.055, 0.305, 0.02).rotation.z = 0.3 } return c })
-    const riders = LOOK.map((c, i) => { const o = cyclist(kit, g, c, { cap: ['#5b5148', '#3b4a5c', '#6d4630', '#c9a24a'][i % 4], skirt: SKIRT.includes(i) ? '#c9503f' : '' }); o.scale.setScalar(SIZE); if (i === 3) { const r = kit.ring(o, '#d8352c', 0.03, 0.012, 0.0, 0.318, 0); r.rotation.x = Math.PI / 2 } return o })
-    // Along the wall, off its end, and home again the long way round.
-    const R = 0.17, legs = [LONG * 2, Math.PI * R, LONG * 2, Math.PI * R], all = legs.reduce((a, b) => a + b, 0)
-    const place = (o: T.Object3D, d: number) => { d = ((d % all) + all) % all; let x: number, z = WZ, y = TOP, a = 0; if (d < legs[0]) x = d - LONG; else if ((d -= legs[0]) < legs[1]) { const q = d / R; x = LONG + R * Math.sin(q); z = WZ + R * (1 - Math.cos(q)); a = -q; y = lerp(TOP, 0.022, ramp(d, 0, 0.2)) + 0.03 * hop(d, 0, 0.2) } else if ((d -= legs[1]) < legs[2]) { x = LONG - d; z = WZ + 2 * R; a = -Math.PI; y = 0.022 } else { d -= legs[2]; const q = d / R; x = -LONG - R * Math.sin(q); z = WZ + R * (1 + Math.cos(q)); a = -Math.PI - q; y = lerp(0.022, TOP, ramp(d, legs[3] - 0.24, legs[3] - 0.02)) } o.position.set(x, y, z); o.rotation.y = a }
-    const N = 30, coats = ['#5b6b7a', '#7a6a54', '#4a5a4a', '#8a5a48', '#3f4f6a', '#9a8a5c', '#6a4f5a', '#54707a'], crowd = Array.from({ length: N }, (_, i) => { const c = cyclist(kit, g, coats[(i * 5) % 8], { cap: ['#4a4650', '#6b5a48', '#2f3a4a'][i % 3], skirt: i % 6 === 4 ? '#7a8aa0' : '', moving: false }); c.scale.setScalar(SIZE); return c }), lanes = [0, 0.09, 0.18].map((k) => way([[-0.35, -0.82], [-0.35, -0.55], [-0.72 - k * 0.6, -0.4 - k * 0.3], [-1.06 - k, -0.05], [-0.98 - k, 0.42 + k * 0.5], [-0.55, 0.56 + k], [0.2, 0.6 + k], [0.82, 0.5 + k], [1.06 + k, 0.1], [0.98 + k * 0.6, -0.35], [0.78, -0.6], [0.78, -0.84]]))
-    const bird = kit.live(g, LONG * 0.93, TOP, WZ); kit.ball(bird, '#3f332e', 0.036, 0, 0.036, 0, 0.03, 0.028); kit.ball(bird, '#ffffff', 0.022, -0.018, 0.038, 0, 0.021, 0.021); kit.ball(bird, '#3f332e', 0.021, -0.026, 0.066, 0); kit.cone(bird, '#26242c', 0.007, 0.03, -0.044, 0.064, 0, 5).rotation.z = Math.PI / 2; const flap = [-1, 1].map((k) => { const w = kit.live(bird, 0, 0.045, k * 0.022); kit.ball(w, '#54443c', 0.026, 0.004, 0, k * 0.022, 0.006, 0.03); return w })
-    act('stream', g, {
-      seconds: 14,
-      cues: [[1, () => { sound.glide(620, 760, { dur: 0.9, vol: 0.06, type: 'sawtooth' }); sound.hiss({ from: 1800, to: 2400, dur: 0.9, vol: 0.06 }) }], ...Array.from({ length: 15 }, (_, i): Cue => [2 + i * 0.6, () => { sound.note(93 + (i % 3) * 2, { voice: 'glass', dur: 0.22, vol: 0.07 }); sound.note(93 + (i % 3) * 2, { voice: 'glass', dur: 0.22, vol: 0.06, delay: 0.11 }) }]), [3.2, () => sound.tune('55:.5 62:.5 67:.5 71:.5 74:1 71:.5 74:.5 79:1.5', { bpm: 190, voice: 'brass', vol: 0.07 })], [11.4, () => sound.note(50, { voice: 'bell', dur: 1.6, vol: 0.14 })]],
-      play(t) {
-        // The whistle goes, the gate opens, and there they come. The eight on the wall have waited since 1989 to join in.
-        crowd.forEach((c, i) => { const k = part(t, 1.5 + i * 0.19, 7.3 + i * 0.19); c.visible = k > 0.02 && k < 0.985; lanes[i % 3](c, k, 0.022); c.rotation.x = 0.05 * Math.sin(t * 7 + i) })
-        const alive = t > 3.1 && t < 11.5, d = all * ramp(t, 3.3, 11.2); still.forEach((o) => { o.visible = !alive }); riders.forEach((o, i) => { o.visible = alive; place(o, at(i) + LONG + d); o.pedal(d * 22 + i); o.rotation.x = 0.04 * Math.sin(t * 6 + i) * hold(t, 3.4, 3.8, 10.6, 11.1) })
-        const away = hold(t, 3.1, 3.6, 11.1, 11.9); bird.position.set(LONG * 0.93 + 0.1 * away * Math.sin(t * 1.6), TOP + 0.33 * away, WZ + 0.05 * away * Math.cos(t * 2)); flap.forEach((w, i) => { w.rotation.x = (i ? -1 : 1) * 0.8 * Math.sin(t * 30) * away }); if (t > 12) bird.position.y += 0.02 * Math.abs(Math.sin((t - 12) * 6)) * (1 - ramp(t, 13.4, 13.9))
-      },
-      idle(t) { bird.position.y = TOP + 0.012 * Math.max(0, Math.sin(t * 5)) * (Math.sin(t * 0.8) > 0.3 ? 1 : 0) }, focus: 0.088, look: [0, 0.5, 0.12], walk: [[0, 0, 35]], photo: 6.6,
+    const s = spot('ships'), g = kit.live(root, s.x, s.y, s.z), GREY = ['#a3a09a', '#8f8d8a', '#b3afa6', '#99948c'], Z = 0.44; kit.disk(g, '#93bf58', 1.27, 0.04, 0, -0.02, 0, 1.24, 36)
+    // The mound with its steps, the rune stone in front, and the row of stones that Folkvid put along his road.
+    const hill = kit.group(g, -0.28, 0.01, -0.6); kit.lathe(hill, '#86b04c', [[0.55, 0], [0.47, 0.12], [0.33, 0.25], [0.18, 0.31], [0, 0.315]], 0, 0, 0, 26); for (let i = 0; i < 11; i++) { const k = i / 10; kit.box(hill, '#a98458', 0.11, 0.022, 0.045, 0.1 + 0.02 * k, 0.012 + 0.27 * Math.sin(k * 1.45), 0.54 - 0.36 * k) }
+    const rune = kit.group(g, 0.44, 0.0, -0.16); rune.rotation.y = -0.12; kit.cut(rune, '#a8a49c', [[-0.085, 0], [0.085, 0], [0.095, 0.2], [0.05, 0.36], [-0.03, 0.38], [-0.09, 0.27]], 0.055); kit.tube(rune, '#a8382a', [[-0.05, 0.05, 0.03], [-0.055, 0.22, 0.03], [-0.01, 0.31, 0.03], [0.045, 0.27, 0.03], [0.055, 0.05, 0.03]], 0.008); for (let i = 0; i < 9; i++) kit.box(rune, '#a8382a', 0.005, 0.03, 0.006, -0.026 + (i % 3) * 0.026, 0.07 + Math.floor(i / 3) * 0.06, 0.029).rotation.z = 0.5 * (dice(i, 3) - 0.5)
+    for (let i = 0; i < 5; i++) kit.box(g, GREY[i % 4], 0.045, 0.13 + 0.05 * dice(i, 4), 0.03, 0.62 + i * 0.105, -0.01, -0.2 - i * 0.1).rotation.y = i
+    for (const [x, z] of [[-1.0, -0.42], [0.36, -1.0]]) birch(kit, g, x, z, 0.36, 0.01)
+    /** A hull from bow to stern along x, `long` and `beam` half as wide, higher at both ends. */
+    const RAIL = (u: number) => 0.105 + 0.15 * Math.abs(u) ** 3.2, girth = (u: number) => (1 - u * u) ** 0.8, loft = (long: number, beam: number) => {
+      const pos: number[] = [], quad = (...p: [number, number, number][]) => { for (const i of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) pos.push(...p[i]) }, N = 12
+      for (let i = 0; i < N; i++) { const a = -1 + (2 * i) / N, b = -1 + (2 * (i + 1)) / N, x = (u: number) => (u * long) / 2; for (const k of [-1, 1]) quad([x(a), RAIL(a), k * beam * girth(a)], [x(b), RAIL(b), k * beam * girth(b)], [x(b) * 0.94, 0, k * beam * 0.45 * girth(b)], [x(a) * 0.94, 0, k * beam * 0.45 * girth(a)]); quad([x(a), RAIL(a) - 0.045, beam * 0.9 * girth(a)], [x(b), RAIL(b) - 0.045, beam * 0.9 * girth(b)], [x(b), RAIL(b) - 0.045, -beam * 0.9 * girth(b)], [x(a), RAIL(a) - 0.045, -beam * 0.9 * girth(a)]) }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals(); return geo
+    }
+    /** `side` -1 lies to the west and points east. The stones stay; the rest comes up out of the grass between them. */
+    const ship = (side: number, long: number, beam: number, wood: string, sail: [string, string], captain: string, look: Parameters<typeof doll>[3], crew: string[]) => {
+      const o = kit.live(g), home = side * (long / 2 + 0.075), n = 9; o.rotation.y = side < 0 ? 0 : Math.PI
+      for (const k of [-1, 1]) for (let i = 1; i < n; i++) { const u = -1 + (2 * i) / n, h = 0.095 + 0.07 * u * u + 0.02 * dice(i, k + 5), q = kit.box(o, GREY[(i + (k > 0 ? 1 : 0)) % 4], 0.042, h, 0.03, (u * long) / 2, -0.01, k * (beam * girth(u) + 0.026)); q.rotation.set(0, i * 0.7, 0.12 * (dice(i, k + 9) - 0.5)) } for (const u of [-1, 1]) kit.box(o, GREY[1], 0.05, 0.25, 0.04, (u * long) / 2, -0.01, 0).rotation.y = 0.4
+      const up = kit.live(o); kit.mesh(up, loft(long * 0.94, beam), wood); kit.rod(up, '#8a6a4c', [-0.03, 0.05, 0], [-0.03, 0.62, 0], 0.011); const cloth = kit.live(up, -0.03, 0.6, 0); cloth.rotation.y = side < 0 ? -0.75 : 0.75; kit.rod(cloth, '#8a6a4c', [0, 0, -0.17], [0, 0, 0.17], 0.008); const sheet = kit.live(cloth); for (let i = 0; i < 6; i++) kit.box(sheet, sail[i % 2], 0.012, 0.3, 0.054, 0.012 + 0.012 * Math.sin(((i + 0.5) / 6) * Math.PI), -0.3, -0.135 + i * 0.054)
+      const oars = [-0.24, -0.1, 0.05].flatMap((x) => [-1, 1].map((k) => { const r = kit.live(up, x * long * 1.05, RAIL(0) + 0.01, k * beam * 0.95); kit.rod(r, '#c79a62', [0, 0.03, -k * 0.05], [0, -0.075, k * 0.17], 0.007); kit.box(r, '#c79a62', 0.03, 0.045, 0.01, 0, -0.105, k * 0.18); return r })), rowers = crew.map((c, i) => { const d = doll(kit, up, c, { hair: ['#c98a4a', '#6d4630', '#e2c069'][i % 3], trousers: '#5a4a3e' }); d.scale.setScalar(0.36); d.position.set([-0.25, -0.115, 0.07][i] * long, 0.06, 0.0); d.rotation.y = -Math.PI / 2; return d })
+      const who = doll(kit, up, captain, look), arms = [-1, 1].map((k) => limb(kit, who, captain, k)); who.scale.setScalar(0.5); who.position.set(long * 0.3, 0.075, 0); kit.ball(who, '#9aa1a8', 0.104, 0, 0.475, -0.008, 0.085); kit.disk(who, '#6f767e', 0.108, 0.022, 0, 0.462, -0.004, 0.106, 14); kit.box(who, '#6f767e', 0.018, 0.075, 0.014, 0, 0.405, 0.1); if (side < 0) { kit.ball(who, '#c9722e', 0.075, 0, 0.36, 0.07, 0.085, 0.05); kit.box(who, '#8f2f2a', 0.2, 0.26, 0.02, 0, 0.1, -0.1) } else for (const k of [-1, 1]) kit.tube(who, '#e2c069', [[k * 0.08, 0.4, 0.02], [k * 0.105, 0.3, 0.05], [k * 0.095, 0.19, 0.07]], 0.02)
+      return { o, home, side, up, sheet, oars, rowers, who, arms }
+    }
+    const fleet = [ship(-1, 0.98, 0.115, '#8a5a38', ['#c8402f', '#f4ecd9'], '#5f6f86', {}, ['#7a8a5c', '#a8744a', '#6a5a78']), ship(1, 0.94, 0.165, '#6d4a34', ['#e2a93a', '#3f6f9a'], '#3f7a6a', { skirt: '#7a3f4a' }, ['#8a4f42', '#4f6a86', '#b08a4c'])]
+    const ewe = sheep(kit, g), GRASS: [number, number, number][] = [[9.0, 1.0, -0.12], [12.4, 1.0, -0.12], [13.3, 0.86, 0.78], [14.3, 0, 0.86], [14.7, 0, 0.62], [15.6, 0, 0.44], [16.7, 0, 0.44], [17.3, 0, 0.16], [18.2, 0.55, 0.06], [19, 1.0, -0.12]]; ewe.scale.setScalar(0.42); for (const k of [-1, 1]) kit.ball(ewe, '#f6f3ea', 0.07, -0.05, 0.22, k * 0.07, 0.08)
+    const buds = Array.from({ length: 16 }, (_, i) => { const o = kit.live(g, -1.0 + (i / 15) * 2, 0.02, 0.76 + 0.22 * dice(i, 2) - 0.18 * ((i / 7.5 - 1) ** 2)); kit.rod(o, '#5f8f3e', [0, 0, 0], [0, 0.05, 0], 0.005); kit.ball(o, ['#ffffff', '#f2c230', '#8a6fc0'][i % 3], 0.018, 0, 0.055, 0); return o }), clods = Array.from({ length: 12 }, () => { const o = kit.live(g); kit.box(o, '#6f9a42', 0.03, 0.022, 0.026); return o })
+    const pose = (t: number) => {
+      // They come out of the grass, take a run, and stop. Then both of them give way, to the same side.
+      const up = hold(t, 0.5, 1.9, 11.4, 12.9), run = 0.17 * ramp(t, 1.9, 2.7) * (1 - part(t, 2.9, 4.05) ** 2), over = 0.19 * (hold(t, 6.7, 7.3, 8.2, 8.75) - hold(t, 8.2, 8.75, 9.7, 10.3)), row = hold(t, 1.9, 2.1, 3.9, 4.05), jolt = t > 4.05 ? Math.exp((4.05 - t) * 4) * Math.sin((t - 4.05) * 16) : 0
+      fleet.forEach(({ o, home, side, up: wood, sheet, oars, rowers, who, arms }, i) => {
+        o.position.set(home + side * run, 0.018, Z + over); o.rotation.z = -0.09 * jolt; wood.visible = up > 0.01; wood.position.y = -0.85 * (1 - up); const wind = t < 12.9 ? ramp(t, 1.7, 2.3) * (1 - ramp(t, 10.8, 11.4)) : 0; sheet.scale.y = Math.max(0.06, wind)
+        const side_ = hold(t, 6.7, 6.8, 7.2, 7.3) + hold(t, 8.2, 8.3, 8.7, 8.8) + hold(t, 9.7, 9.8, 10.2, 10.3), work = Math.max(row, side_); oars.forEach((r, k) => { r.rotation.y = 0.55 * Math.sin(t * 10.5) * work * (k % 2 ? 1 : -1); r.rotation.x = (k % 2 ? -1 : 1) * 0.22 * (0.5 + 0.5 * Math.cos(t * 10.5)) * work }); rowers.forEach((d, k) => { d.rotation.x = 0.28 * Math.sin(t * 10.5) * work - 0.5 * jolt + 0.2 * hold(t, 10.8 + k * 0.1, 11.2, 12.8, 13) })
+        // The one shouts, then the other. After the second try neither has anything to say.
+        const mine = i ? hold(t, 5.6, 5.8, 6.5, 6.7) : hold(t, 4.7, 4.9, 5.5, 5.7), shrug = hold(t, 7.35, 7.5, 7.95, 8.15) + hold(t, 8.85, 9, 9.45, 9.65), sulk = ramp(t, 10.5, 10.9), turn = Math.PI / 2 + (i ? -1 : 1) * 0.15; who.rotation.set(0.25 * jolt, turn - (i ? -1 : 1) * 1.5 * sulk, 0); who.position.y = 0.075 + 0.02 * Math.abs(Math.sin(t * 13)) * mine
+        arms[0].rotation.x = -1.5 * mine * (1 + 0.25 * Math.sin(t * 13)) - 0.7 * shrug - 1.25 * sulk; arms[1].rotation.x = -2.4 * mine - 0.7 * shrug - 1.25 * sulk - 2.6 * hold(t, 2.5, 2.8, 3.6, 3.9); arms[0].rotation.z = -0.9 * shrug + 0.75 * sulk; arms[1].rotation.z = 0.9 * shrug - 0.75 * sulk + 0.5 * mine * Math.sin(t * 13)
+      })
+      clods.forEach((o, i) => { const k = (t * 2.2 + i / 12) % 1, side = i % 2 ? 1 : -1; o.visible = t > 2.9 && t < 4.05; o.position.set(side * (0.09 + run + 0.03 * dice(i, 1)) , 0.02 + 0.3 * k * (1 - k), Z + (dice(i, 2) - 0.5) * (0.1 + 0.4 * k)); o.rotation.set(k * 5, i, 0) })
+      // A thousand summers later somebody small has no trouble at all.
+      buds.forEach((o, i) => show(o, t < 0.5 ? 1 : 1 - ramp(t, 0.5, 1) + pop(part(t, 12.6 + i * 0.05, 13.1 + i * 0.05)) * +(t > 12.6)))
+      let i = 0; while (i < GRASS.length - 2 && t >= GRASS[i + 1][0]) i++; const [a, x0, z0] = GRASS[i], [b, x1, z1] = GRASS[i + 1], k = t < a ? 0 : part(t, a, b), go = k > 0 && k < 1 && x0 !== x1 || k > 0 && k < 1 && z0 !== z1, stop = hold(t, 15.7, 15.9, 16.4, 16.6); ewe.position.set(lerp(x0, x1, k), 0.015 + (go ? 0.02 * Math.abs(Math.sin(t * 13)) : 0), lerp(z0, z1, k)); ewe.rotation.y = go ? Math.atan2(z0 - z1, x1 - x0) : stop > 0 ? Math.PI / 2 + 0.9 * Math.sin((t - 15.7) * 6) * stop : t > 14.7 && t < 17 ? Math.PI / 2 : 2.6
+    }
+    act('ships', g, {
+      seconds: 19.5, solo: true,
+      cues: [[0.5, () => { sound.hiss({ from: 140, to: 320, dur: 1.3, vol: 0.12 }); sound.note(38, { voice: 'brass', dur: 1.2, vol: 0.12 }) }], [1.7, () => sound.note(45, { voice: 'brass', dur: 0.9, vol: 0.1 })], ...Array.from({ length: 5 }, (_, i): Cue => [2.7 + i * 0.3, () => sound.note(33, { voice: 'wood', dur: 0.12, vol: 0.22 })]), [4.1, () => { sound.glide(500, 150, { dur: 0.45, vol: 0.07, type: 'sawtooth' }); sound.note(28, { voice: 'wood', dur: 0.4, vol: 0.25 }) }], [4.8, () => sound.tune('48:.5 48:.5 51:1', { bpm: 190, voice: 'brass', vol: 0.1 })], [5.7, () => sound.tune('60:.5 60:.5 63:1', { bpm: 190, voice: 'brass', vol: 0.08 })], ...[6.7, 8.2, 9.7].map((q): Cue => [q, () => sound.hiss({ from: 260, to: 480, dur: 0.6, vol: 0.09 })]), [7.4, () => sound.note(55, { voice: 'wood', dur: 0.12, vol: 0.18 })], [8.9, () => sound.note(55, { voice: 'wood', dur: 0.12, vol: 0.18 })], [10.6, () => sound.glide(330, 180, { dur: 0.7, vol: 0.05 })], [11.6, () => sound.tune('67:1 64:1 62:1 60:2', { bpm: 130, voice: 'glass', vol: 0.09 })], [16, () => { for (const d of [0, 0.32]) sound.glide(430, 390, { dur: 0.24, vol: 0.06, type: 'sawtooth', delay: d }) }]],
+      play: pose,
+      focus: 0.066, look: [0, 0.42, 0.16], walk: [[0, 0, 27], [4.1, 0, 27], [5, 0, 24, 0.76], [10.9, 0, 24, 0.76], [12.6, 0, 27, 0.95], [14.4, 0, 30, 0.85], [17.3, 0, 30, 0.85], [19, 0, 27]], photo: 5.0,
     })
   }
 }

@@ -3,7 +3,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Västmanland',
   kind: 'area',
-  tagline: 'Old silver, old oil, old cars, and a robot that never asked for a day off.',
+  tagline: 'Old silver, old oil, old cars, and two very old ships that will not give way.',
   coords: [59.74, 16.4],
   secrets: {
     otter: {
@@ -28,16 +28,18 @@ These are not the bright fish of a coral reef. It is mostly pike and perch, goin
 Young Swedes fell for big American cars in the 1950s, along with the music and the hair. They are called “raggare”, and some of them are grandparents now. By some accounts there are more restored American cars from the 1950s in Sweden than in the United States. On warm evenings they drive them through town, very slowly, so that everybody has time to look.`,
       source: 'https://csmonitor.com/World/Europe/2016/0619/In-a-rush-and-need-a-wedding-Visit-the-Church-of-Sweden',
     },
-    robot: {
-      name: 'Employee of the century',
-      icon: '🦾',
+    preface: {
+      name: 'Fire air',
+      icon: '🕯️',
       difficulty: 'hidden',
-      clue: 'In a workshop north-east of Västerås somebody orange is polishing pipes. He started in 1974.',
-      fact: 'The first electric robot with a computer chip for a brain was built in Västerås. A small workshop in the south ordered one on New Year’s Eve 1973, and soon four more, to polish steel pipes. Over 40 years later four of them were still at it.',
-      more: `It was called IRB 6, because it could carry six kilos. Its engineers had read about something new from a small American company called Intel. The manual had been photocopied so often that they could hardly read it, and there were no chips to be had. So one of them flew to California and came home with two.
+      clue: 'In Köping, in the west, a pharmacist is blowing up an ox bladder. He has big news for the world, and he is waiting for a page.',
+      fact: 'Carl Wilhelm Scheele, a pharmacist in Köping, had discovered oxygen. In 1775 he sent off his book about it. A professor had promised a preface, and that took two years. By then an Englishman and a Frenchman had told the world.',
+      more: `He called it fire air, because a candle in it burned so brightly. He had found it a few years before he came to Köping, and he worked with what he had: bottles, goose quills, and ox bladders to keep the gases in.
 
-The arm bends at the shoulder, the elbow and the wrist, like yours. That was not obvious then, and today nearly all factory robots look like this one. The very first is in retirement: the company bought it back for its museum.`,
-      source: 'https://library.e.abb.com/public/d4dd49c5d5034cd68869d6bc5c9b1480/41-44%203m6049_EN_72dpi.pdf',
+Berlin offered him a post, and England offered him £300 a year. He stayed. “I cannot do more than eat my fill,” he wrote to a friend, “and if I can do that in Köping, I need not look for it anywhere else.” He went to one single meeting of the Academy of Sciences in Stockholm, and then home again.
+
+In 1774 he had also explained in a letter to Lavoisier, the Frenchman, how to make the new air. The letter was found among Lavoisier’s papers and printed in 1890. Chlorine was Scheele’s discovery too, and nobody was faster with that one.`,
+      source: 'https://www.encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/scheele-carl-wilhelm',
     },
   },
   sights: {
@@ -59,16 +61,16 @@ The mine closed in 1908. A lift takes visitors down to 155 metres, where it is t
 In the 1890s eight families and a few bachelors lived out here, next to the thing nobody wanted to live next to. The refining stopped in 1902, the selling some 25 years later. Then everybody left, and the buildings stayed. In summer a boat goes over from the station at Ängelsberg. She is called Petrolia.`,
       source: 'https://ekomuseum.se/en/besoksmalen/oljeon/',
     },
-    stream: {
-      name: 'The Asea Stream',
-      icon: '🚲',
-      fact: 'When the shift ended at Asea, the big electrical works, so many workers came cycling through Västerås that people called it a stream. Eight of them are still on the main square, in bronze. People like to give them scarves.',
-      more: `That was from the 1930s to the 1950s, and if you look at their clothes, the riders get more modern along the wall. Most towns put a king on the square. Västerås put people on their way home from work, and they have been the darlings of the town since 1989.
+    ships: {
+      name: 'Two ships of stone',
+      icon: '🗿',
+      fact: 'At Anundshög, by one of the biggest burial mounds in Sweden, two ships lie in the grass. They are made of standing stones, and each is more than 50 metres long. They have been nose to nose since the Viking Age. Neither has given way.',
+      more: `Nobody knows for certain what they were for. They may have been a rich family’s way of showing off. Or they stood for Skidbladner, the ship of the god Frey, which always had the wind behind it and sailed just as well on land as at sea.
 
-It is a pun as well. “Ström” means a stream, and it also means electric current, which is what Asea lived on. At the end of the wall sits a small bird, watching. In Swedish it is a “strömstare”, a stream starling. In English it is only a dipper, and the joke is gone.
+The rune stone in front of the mound says: “Folkvid raised all these stones after his son Heden, Anund’s brother. Vred carved the runes.” That is how the mound got its name, but whoever lies in it was there some 500 years before. We do not know who.
 
-The rest of Sweden has another name for the place: Gurkstaden, [Cucumber City](cucumber).`,
-      source: 'https://sv.wikipedia.org/wiki/Aseastr%C3%B6mmen',
+In 1788 some farmhands from a distillery in Västerås dug for treasure at the top. They seem to have worked at night, and they hid the earth among the trees. The two big ships were restored in 1932, and stand just as close as before.`,
+      source: 'https://anundshog.se/91/anundshog/om-anundshog',
     },
   },
   topics: {

@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Västerås',
   kind: 'city',
   tagline: 'A town of electricity, bicycles and cucumbers, where a king once resigned and a power station went swimming.',
-  coords: [59.611, 16.545],
+  coords: [59.63, 16.54],
   was: ['sweden/vastmanland#stream', 'sweden/vastmanland#robot'],
   sights: {
     cathedral: {
