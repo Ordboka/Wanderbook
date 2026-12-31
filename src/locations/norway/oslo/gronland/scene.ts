@@ -16,49 +16,58 @@ export default defineScene(place, {
     kit.island(root, { r: 20.5, top: '#cdc4b2' })
     const grass = '#8fbd6a', asphalt = '#a8a095', rim = R - 0.05
     kit.area(root, grass, [[-7.2, -9.6], [-6.6, -6.2], [-7.4, -3.6], [-8.4, -2.9], [-9, -4], [-10.4, -5.2], [-9.6, -7.4], [-8.2, -9.8]], { h: 0.02 }) // Vaterlandsparken
-    kit.path(root, water, [[-3.4, -15], [-4.2, -12.4], [-6.4, -9], [-7.5, -6.6], [-7.9, -5], [-8.3, -3.2]], 1.15, { y: 0.03 })
-    kit.path(root, water, [[-9.5, 6.7], [-9.8, 8.6], [-10.4, 11.4]], 1.15, { y: 0.03 })
+    // It comes from the west, round the bend at Nybrua. One line each way, cut at the rim, so that the pale ring carries on exactly where we stop.
+    type P2 = [number, number]
+    const flow = (line: P2[]) => new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(30).map((p): P2 => [p.x, p.z]), inside = ([x, z]: P2) => Math.hypot(x, z) < R
+    const up = flow([[-8.3, -3.2], [-7.9, -5], [-7.5, -6.6], [-6.4, -9], [-4.4, -11.4], [-3.5, -12.8], [-4.1, -13.9], [-6, -14.7], [-7.8, -15.5], [-8.8, -17], [-10.6, -18.2], [-12.4, -18.4]]), down = flow([[-9.5, 6.7], [-9.8, 8.6], [-10.4, 11.4], [-11.4, 13.6], [-13, 15.8], [-14, 18]])
+    for (const line of [up, down]) kit.path(root, water, line.filter(inside), 1.15, { y: 0.03 })
+    /** A street that runs on into the ring, from one of its ends and in the same direction. */
+    const on = (c: T.Curve<T.Vector3>, end: 0 | 1, ...rest: P2[]): P2[] => { const p = c.getPointAt(end), d = c.getTangentAt(end), k = end ? 0.8 : -0.8; return [[p.x, p.z], [p.x + d.x * k, p.z + d.z * k], ...rest] }
     // Down the hole at Vaterland, and out again on the far side of the railway.
     for (const [x, z, way] of [[-8.35, -3.05, Math.PI - 0.3], [-9.5, 6.75, -0.2]]) { const g = kit.group(root, x, 0, z); g.rotation.y = way; kit.box(g, '#b9b2a6', 1.7, 0.42, 0.4, 0, 0, -0.2); kit.box(g, '#26323c', 1, 0.26, 0.04, 0, 0.03, 0.01) }
     // Brugata, over Vaterlands bru, Grønland and Grønlandsleiret: one long street with a bend at the church.
     const street = kit.path(root, asphalt, [[-14.1, -6.2], [-11, -6.7], [-7.9, -5.3], at(59.9133, 10.7591), at(59.91289, 10.76158), at(59.91252, 10.76372), at(59.9122, 10.76525), at(59.9117, 10.7667), [5.4, 1.2], [5.95, 3.3], [6.1, 5.6], [6.1, 7.6]], 0.95, { y: 0.05 }).curve
     const side = (u: number, off: number) => { const p = street.getPointAt(u), d = street.getTangentAt(u); return { x: p.x - d.z * off, z: p.z + d.x * off, way: Math.atan2(d.x, d.z) } }
-    { const g = kit.group(root, -7.85, 0, -5.28); g.rotation.y = -0.45; for (const z of [-0.55, 0.55]) kit.box(g, '#8f897f', 1.8, 0.28, 0.12, 0, 0.03, z) }
-    kit.path(root, asphalt, [[-15.6, 0.2], [-11.9, 0.4], [-8.7, 0.1], [-5.2, 1.3], at(59.9105, 10.7624), at(59.9095, 10.7656), [6.1, 7.8], [9.6, 9.4], [12.1, 9.6]], 0.8, { y: 0.045 }) // Schweigaards gate
-    kit.path(root, asphalt, [[0.2, -2.9], [2.5, -4.9], [4.5, -6.4], [8.1, -9.4], [9.8, -11.9]], 0.65, { y: 0.04 }) // Tøyengata
-    kit.path(root, asphalt, [[4.6, -0.5], [6.4, -1], [8.8, -0.3], [11, 1], [12.1, 2.9], [13.3, 4.3], [14.5, 5.4]], 0.6, { y: 0.04 }) // Åkebergveien
-    kit.path(root, '#e3d8c2', [[-7, -2.45], [-5.3, -2.1], [-3.2, -1.9], [-2.2, -3.5]], 0.8, { y: 0.03 }) // Smalgangen
-    kit.path(root, asphalt, [[2.95, -5.25], [1.75, -6.9], [1.4, -9], [1.2, -12], [1, -15.3]], 0.5, { y: 0.036 }) // Urtegata
+    for (const off of [-0.58, 0.58]) for (let i = 0; i < 9; i++) { const p = side(0.196 + i * 0.0075, off), g = kit.group(root, p.x, 0, p.z); g.rotation.y = p.way; kit.box(g, '#8f897f', 0.12, 0.28, 0.24, 0, 0.03, 0) } // Vaterlands bru
+    const schweigaards = kit.path(root, asphalt, [[-15.4, 0.2], [-11.9, 0.4], [-8.7, 0.1], [-5.2, 1.55], at(59.9105, 10.7624), at(59.9095, 10.7656), [6.1, 7.8], [9.6, 9.4], [12.1, 9.6]], 0.8, { y: 0.045 }).curve // Schweigaards gate
+    const toyengata = kit.path(root, asphalt, [[0.2, -2.9], [2.5, -4.9], [4.5, -6.4], [8.1, -9.4], [9.8, -11.9]], 0.65, { y: 0.04 }).curve // Tøyengata
+    const akeberg = kit.path(root, asphalt, [[4.6, -0.5], [6.4, -1], [8.8, -0.3], [11, 1], [12.1, 2.9], [13.3, 4.3], [14.5, 5.4]], 0.6, { y: 0.04 }).curve // Åkebergveien
+    kit.path(root, '#e3d8c2', [[-7.75, -1.45], [-7, -2.2], [-5.3, -2.1], [-3.2, -1.9], [-2.2, -3.5]], 0.8, { y: 0.03 }) // Smalgangen
+    const urtegata = kit.path(root, asphalt, [[2.95, -5.25], [1.75, -6.9], [1.4, -9], [1.2, -12], [1, -15.3]], 0.5, { y: 0.036 }).curve // Urtegata, and Herslebs gate beyond it
     kit.area(root, '#d9cbae', [[-2.5, -0.2], [-0.4, 0], [0.4, 1.6], [-1.4, 2.6]], { h: 0.02 }) // Teaterplassen
     kit.area(root, grass, [[2, -11.2], [5.8, -11.4], [6.4, -13.2], [4, -14.6], [1.7, -14.8]], { h: 0.02, rim }) // Rudolf Nilsens plass
     // The railway out of Oslo S.
-    kit.area(root, '#9b958c', [[-13.4, 3], [-8, 4.2], [0, 7.4], [6, 10.2], [9.4, 12.3], [6.6, 14], [2, 11.2], [-4, 8], [-9, 5.9], [-13.6, 5.2]], { h: 0.025, rim })
-    const rails = [0, 0.62, 1.24].map((o) => { const line: [number, number][] = [[-12.6, 3.7 + o * 0.7], [-8, 4.8 + o], [-1, 7.9 + o], [5, 10.7 + o], [7.8 - o * 0.4, 12.3 + o * 0.5]]; kit.path(root, '#6d6a68', line, 0.3, { y: 0.035 }); return kit.path(root, '#c9ced2', line, 0.05, { y: 0.05 }).curve })
+    const track = (o: number): P2[] => [[-15 - o * 0.15, 3.3 + o * 0.7], [-12.6, 3.7 + o * 0.7], [-8, 4.8 + o], [-1, 7.9 + o], [4.5, 9.75 + o], [8.4, 10.4 + o], [10.57 - o * 0.2, 10.8 + o * 0.98]], bed = kit.path(root, '#9b958c', track(0.62), 2.1, { y: 0.028 }).curve
+    const rails = [0, 0.62, 1.24].map((o) => { const line = track(o); kit.path(root, '#6d6a68', line, 0.3, { y: 0.035 }); return kit.path(root, '#c9ced2', line, 0.05, { y: 0.05 }).curve })
     const train = [0, 1].map((i) => ({ g: vehicles.railcar(kit, kit.live(root), 'vy', { len: 1.18, h: 0.34, w: 0.32, y: 0.08, nose: i ? -1 : 1 }), i }))
     { const g = kit.group(root, -12.9, 0, 1.9); g.rotation.y = -0.35; kit.box(g, '#d8dfe2', 1.7, 0.55, 1.5); kit.box(g, kit.window, 1.5, 0.3, 1.54, 0, 0.12, 0); kit.box(g, '#8fb3c4', 1.8, 0.09, 1.6, 0, 0.55, 0) }
     // The long bus terminal, Galleri Oslo.
     { const g = kit.group(root, -7, 0, -0.75); g.rotation.y = SLANT; kit.box(g, '#d9d2c6', 3.7, 0.5, 0.72); kit.box(g, kit.window, 3.5, 0.16, 0.75, 0, 0.2, 0); kit.box(g, '#8fb3c4', 3.5, 0.13, 0.3, 0, 0.5, 0); for (const x of [-1.5, -0.5, 0.5, 1.5]) kit.box(g, '#c8372d', 0.06, 0.5, 0.78, x, 0, 0) }
+
+    const eufemia = kit.path(root, asphalt, [[-12.3, 9.3], [-10.3, 10.3], [-7.4, 11.7], [-4, 13.1], [-1, 14.35], [0.8, 14.9]], 0.6, { y: 0.035 }).curve // Dronning Eufemias gate
+    { const g = kit.group(root, -10.2, 0, 10.35); g.rotation.y = -0.45; for (const z of [-0.36, 0.36]) kit.box(g, '#8f897f', 1.7, 0.2, 0.09, 0, 0.03, z) }
 
     // ---------- the city around ----------
     // Up the river is Grünerløkka, over the tracks is Bjørvika. Brugata leads to the centre, and Tøyengata to Tøyen.
     beyond(outskirts(kit, root, {
       from: R, to: 20.5, turn: SLANT, own: (x, z) => (x > 1 && x < 6.4 && z < -13 ? grass : '#cdc4b2'),
       next: { grunerlokka: [312, 28], toyen: [28, 112], bjorvika: [140, 236], sentrum: [236, 312] },
-      water: [{ line: [[-3.4, -15], [-3, -17], [-1.6, -19], [-1.4, -21.5]], width: 1.15, paint: water }, { line: [[-10.4, 11.4], [-11.2, 13.6], [-13, 15.4], [-14, 18]], width: 1.15, paint: water }],
+      water: [up, down].map((line) => ({ line: line.slice(line.findIndex((p) => !inside(p)) - 2), width: 1.15, paint: water })),
       roads: [
-        { line: [[-14.1, -6.2], [-17, -6], [-21.5, -7.6]], width: 0.95 }, { line: [[-15.5, 0.2], [-18, -0.2], [-21.5, -0.8]], width: 0.8 }, { line: [[12.1, 9.6], [15, 10.6], [18.6, 13]], width: 0.8 },
-        { line: [[9.8, -11.9], [11.6, -14.2], [14.4, -16.4]], width: 0.65 }, { line: [[14.5, 5.4], [17, 6.4], [21, 6]], width: 0.6 }, { line: [[1, -15.3], [1.6, -17.6], [1.4, -21.5]], width: 0.5 },
-        { line: [[-12.6, 4.4], [-16, 3.3], [-21.5, 2]], width: 2.1, color: '#b0aca0' }, { line: [[7.2, 12.8], [10, 14.8], [14.4, 19]], width: 2.1, color: '#b0aca0' },
-        ...[-0.75, -0.1, 0.55].flatMap((o) => [{ line: [[-12.6, 4.35 + o], [-16, 3.3 + o], [-21.5, 2 + o]], width: 0.06, color: '#8d9088' }, { line: [[7.2 - o * 0.6, 12.8 + o * 0.8], [10 - o * 0.6, 14.8 + o * 0.8], [14.4 - o * 0.6, 19 + o * 0.8]], width: 0.06, color: '#8d9088' }] as { line: [number, number][]; width: number; color: string }[]),
+        { line: on(street, 0, [-17, -6.1], [-21.5, -7.6]), width: 0.95 }, { line: on(schweigaards, 0, [-18, -0.2], [-21.5, -0.8]), width: 0.8 }, { line: on(schweigaards, 1, [15, 9.9], [21, 10.7]), width: 0.8 },
+        { line: on(toyengata, 1, [11.6, -14.6], [12.4, -17.6]), width: 0.65 }, { line: on(akeberg, 1, [17.2, 7.4], [18.2, 10.2]), width: 0.6 }, { line: on(urtegata, 1, [0.2, -17.2], [-2.9, -21]), width: 0.5 },
+        { line: on(eufemia, 0, [-14.8, 8.1], [-20, 5.6]), width: 0.6 }, { line: on(eufemia, 1, [3.6, 16], [9, 18.6]), width: 0.6 },
+        { line: on(bed, 0, [-18, 2.9], [-21.5, 2]), width: 2.1, color: '#b0aca0' }, { line: on(bed, 1, [14.5, 12.15], [21, 13.1]), width: 2.1, color: '#b0aca0' },
       ],
       green: [[-2.6, -18.2, 1.8], [17.6, -2.6, 2.6]],
       keep: [[17.8, -2.4, 1.6], [4.6, -18.4, 1.2], [-8.4, 17, 1.8], [-18, -3.2, 1.5]],
     }))
+    rails.forEach((c, i) => { const o = (i - 1) * 0.62; for (const line of [on(c, 0, [-18, 2.9 + o * 0.8], [-20.2, 2.4 + o * 0.8]), on(c, 1, [14.5, 12.15 + o], [15.9 - o * 0.7, 12.35 + o])]) kit.path(root, '#8d9088', line, 0.06, { y: 0.075 }) }) // on top of their bed
     { const { glass, silo, opera, cityHall } = landmarks(kit, root); glass(17.8, -2.4, 0.2); silo(4.6, -18.4, 0.1); opera(-8.4, 17, -0.4); cityHall(-18.2, -3.2, 1.3) }
 
     const tone = ['#d98d6a', '#e9c2a8', '#e2a63c', '#8fb0a4', '#c98a7a', '#f0d6a2', '#a9b8c4'], awning = ['#c8372d', '#2f6b5a', '#e2a63c', '#2f7fa6', '#7a4fa0']
     // Houses in the side streets: [x, z, height, turn].
-    ;([[-3.2, -7.6, 1.3], [-4.7, -7.8, 1.15], [-3.1, -10.4, 1.05], [-1.5, -11.1, 0.95], [-1.5, -7.3, 1.2], [0.1, -6.75, 1.1], [3.1, -7.4, 1.3, -0.75], [4.5, -8.7, 1.2, -0.75], [2.6, -9.5, 1], [5.9, -10.1, 1.05, -0.75], [4.2, -4.3, 1.1, -0.75], [5.7, -5.7, 1.1, -0.75], [1.2, 1.35, 0.9], [4.2, 4.2, 0.9], , [-0.1, 2.75, 0.8], [-5, 4.1, 0.85], [-7.5, 2.3, 0.8], [0.3, 6.1, 0.8], [3.1, 7.5, 0.75]] as [number, number, number, number?][]).forEach(([x, z, h, turn], i) => { const g = kit.block(root, tone[(i * 3) % 7], 1.3, h, 1.1, x, z, { floors: 3, bays: 3, turn: turn ?? SLANT - (x > 2 && z > -1 ? 0.25 : 0) }); kit.box(g, awning[i % 5], 1.15, 0.06, 0.2, 0, 0.34, 0.6); if (i % 2) { kit.rod(g, '#8d8f96', [0.35, h, 0.2], [0.35, h + 0.28, 0.2], 0.014); const dish = kit.ball(g, '#e9e9e4', 0.11, 0.35, h + 0.3, 0.24, 0.11, 0.03); dish.rotation.x = -0.5 } else kit.box(g, '#9c5a48', 0.12, 0.28, 0.12, -0.35, h, -0.2) })
+    ;([[-3.2, -7.6, 1.3], [-4.7, -7.8, 1.15], [-3.1, -10.4, 1.05], [-1.5, -11.1, 0.95], [-1.5, -7.3, 1.2], [0.1, -6.75, 1.1], [3.1, -7.4, 1.3, -0.75], [4.5, -8.7, 1.2, -0.75], [2.6, -9.5, 1], [5.9, -10.1, 1.05, -0.75], [4.2, -4.3, 1.1, -0.75], [5.7, -5.7, 1.1, -0.75], [1.2, 1.35, 0.9], [4.2, 4.2, 0.9], , [0, 2.42, 0.8], [-5, 4.1, 0.85], [-7.5, 2.3, 0.8], [0.3, 6.1, 0.8], [3.1, 7.5, 0.75]] as [number, number, number, number?][]).forEach(([x, z, h, turn], i) => { const g = kit.block(root, tone[(i * 3) % 7], 1.3, h, 1.1, x, z, { floors: 3, bays: 3, turn: turn ?? SLANT - (x > 2 && z > -1 ? 0.25 : 0) }); kit.box(g, awning[i % 5], 1.15, 0.06, 0.2, 0, 0.34, 0.6); if (i % 2) { kit.rod(g, '#8d8f96', [0.35, h, 0.2], [0.35, h + 0.28, 0.2], 0.014); const dish = kit.ball(g, '#e9e9e4', 0.11, 0.35, h + 0.3, 0.24, 0.11, 0.03); dish.rotation.x = -0.5 } else kit.box(g, '#9c5a48', 0.12, 0.28, 0.12, -0.35, h, -0.2) })
     // One more house, with the curtains open: somebody on the second floor is only going to finish this level. Nobody counts it, and the window is at the back.
     { const { g, room } = home(kit, root, '#d98d6a', 1.6, 3.4, { w: 1.3, h: 1.05, d: 1.1, floors: 3, bays: 3, turn: SLANT + Math.PI, floor: 2, view: 0.72, paper: kit.glow('#7f86d8', '#b9c2dc') }); kit.box(g, awning[4], 1.15, 0.06, 0.2, 0, 0.3, -0.6); kit.box(g, '#9c5a48', 0.12, 0.28, 0.12, 0.35, 1.05, 0.2)
       kit.box(room, '#3f6f78', 0.17, 0.06, 0.18, -0.1, 0, -0.1); kit.box(room, '#3f6f78', 0.05, 0.14, 0.18, -0.19, 0, -0.1) // the sofa
@@ -106,8 +115,8 @@ export default defineScene(place, {
     for (const [x, z] of [[-10.2, 0.75], [-3.4, 3], [2, 6.2], [2.7, -5.8], [6, -7], [-6.2, -1.6]]) kit.lamp(root, x, z)
     // Coloured lights from roof to roof.
     for (const u of [0.28, 0.45, 0.62]) { const a = side(u, -0.8), b = side(u, 0.8), line = Array.from({ length: 7 }, (_, i): [number, number, number] => [lerp(a.x, b.x, i / 6), 1.25 - 0.22 * Math.sin((i / 6) * Math.PI), lerp(a.z, b.z, i / 6)]); for (const p of [a, b]) kit.rod(root, '#4a4a55', [p.x, 0, p.z], [p.x, 1.27, p.z], 0.018); kit.tube(root, '#4a3a34', line, 0.009); line.slice(1, 6).forEach(([x, y, z], i) => kit.ball(root, kit.glow(['#ff6a4a', '#ffd24a', '#5fe0c0', '#ff8fc0', '#8fd05a'][i], ['#e8402f', '#ffc12e', '#3fae9a', '#d9608a', '#6fae4a'][i], 1.6), 0.05, x, y - 0.05, z)) }
-    kit.path(root, asphalt, [[-9, 10.9], [-7.4, 11.7], [-4, 13.1], [-1, 14.35], [0.8, 14.9]], 0.6, { y: 0.035 }) // Dronning Eufemias gate
-    kit.area(root, grass, [[-2.9, -12.2], [-0.2, -12.1], [0.3, -14.4], [-2.6, -14.6]], { h: 0.02, rim })
+    kit.area(root, grass, [[-2.1, -12.2], [-0.2, -12.1], [0.3, -14.4], [-2.2, -14.7]], { h: 0.02, rim })
+    kit.area(root, grass, [[2.7, 12.9], [5.4, 12.4], [8, 12.7], [6.4, 13.7], [3.2, 14.3]], { h: 0.02, rim })
     /** Somebody who stands still, as one piece. Faces +z. */
     const skins = ['#f0c09a', '#8a5a3c', '#c98d62', '#5e3b28', '#e8b48c'], coats = ['#d8573c', '#3b7ea1', '#e9b23b', '#8a5a9e', '#5b9a63', '#d9608a', '#f1ece0', '#2f8f8a'], locks = ['#2b2024', '#6d4630', '#e0b04a', '#1f1a1c', '#8d8f96']
     const folk = (p: T.Object3D, i: number, x: number, z: number, turn: number, size = 1.1) => {
@@ -121,27 +130,27 @@ export default defineScene(place, {
     }
     // Market tables: umbrellas, crates and people who are only looking.
     const trestle = (x: number, z: number, turn: number, c: string, wares: string[]) => { const g = kit.group(root, x, 0.02, z); g.rotation.y = turn; kit.box(g, '#b98a5a', 0.82, 0.26, 0.42); wares.forEach((w, i) => { const u = -0.27 + i * 0.27; kit.box(g, '#8a5a3a', 0.24, 0.07, 0.36, u, 0.26, 0); for (let k = 0; k < 6; k++) kit.ball(g, w, 0.055, u - 0.06 + (k % 2) * 0.12, 0.35, -0.11 + Math.floor(k / 2) * 0.11) }); kit.rod(g, '#6b4a3a', [0, 0.2, -0.22], [0, 0.98, -0.22], 0.018); kit.cone(g, c, 0.62, 0.24, 0, 0.88, -0.1, 8); kit.cone(g, '#fff6df', 0.32, 0.13, 0, 1.0, -0.1, 8) }
-    ;([[-8.7, -7.5, 1.2, '#e2a63c', ['#ff9a2e', '#e8402f', '#6fae4a']], [-1.55, 0.55, SLANT, '#c8372d', ['#7a3f8f', '#ffd447', '#e8402f']], [-0.55, 0.95, SLANT, '#2f8f8a', ['#6fae4a', '#ff9a2e', '#b7e07a']], [1.75, -5.05, 0.8, '#3f8f5a', ['#ffd447', '#6fae4a', '#a8562e']], [-3.3, -1.15, SLANT + Math.PI, '#7a4fa0', ['#e8402f', '#ffc12e', '#6fae4a']]] as [number, number, number, string, string[]][]).forEach((v) => trestle(...v))
-    ;([[-2.6, -2.05, -2.9], [-3.35, -2.05, 2.6], [-1.35, 1.1, 2.9], [-1.85, 1.15, 2.5], [-0.4, 1.5, -2.9], [2.05, -4.7, -2.3], [-4.55, -2.45, 1.2], [-4.2, -2.35, -1.7], [-6, -2.6, 0.9], [-5.65, -2.35, -2.2], [-7.6, -8.2, 1.8], [-9.2, -5.7, 2.2], [6.55, 0.05, -2], [7, 3.4, -1.2], [-9, 0.75, 0.4], [-8.5, 0.72, -0.3], [-7.4, 0.35, 0.2], [-6.6, 0.15, -0.5], [2.3, -6.4, 0.5], [12, 2.6, -2.6], [12.35, 2.85, -2.9], [-8.95, -6.95, -2.6], [-7.4, 11.6, 1], [-7.1, 11.8, -2], [-3.3, 13.6, 1.9], [-0.6, 14.6, -1.2], [0.6, 14.7, 2]] as const).forEach(([x, z, a], i) => folk(root, i, x, z, a))
+    ;([[-8.7, -7.5, 1.2, '#e2a63c', ['#ff9a2e', '#e8402f', '#6fae4a']], [-1.55, 0.55, SLANT, '#c8372d', ['#7a3f8f', '#ffd447', '#e8402f']], [-0.55, 0.95, SLANT, '#2f8f8a', ['#6fae4a', '#ff9a2e', '#b7e07a']], [1.9, -5.2, 0.8, '#3f8f5a', ['#ffd447', '#6fae4a', '#a8562e']], [-2.6, -2.05, SLANT, '#7a4fa0', ['#e8402f', '#ffc12e', '#6fae4a']]] as [number, number, number, string, string[]][]).forEach((v) => trestle(...v))
+    ;([[-2.75, -1.55, 3], [-2.25, -1.45, -2.8], [-1.35, 1.1, 2.9], [-1.85, 1.15, 2.5], [-0.4, 1.5, -2.9], [2.05, -4.7, -2.3], [-4.55, -2.45, 1.2], [-4.2, -2.35, -1.7], [-6, -2.6, 0.9], [-5.65, -2.35, -2.2], [-7.6, -8.2, 1.8], [-10.3, -5.4, 2.2], [6.3, -0.3, -2], [7.05, 3.8, -1.2], [-9, 0.75, 0.4], [-8.5, 0.72, -0.3], [-7.4, -0.2, 0.2], [-6.6, 0.02, -0.5], [2.3, -6.4, 0.5], [12, 2.6, -2.6], [12.35, 2.85, -2.9], [-8.95, -6.95, -2.6], [-7.4, 11.6, 1], [-7.1, 11.8, -2], [-3.3, 13.6, 1.9], [-0.6, 14.6, -1.2], [0.6, 14.7, 2]] as const).forEach(([x, z, a], i) => folk(root, i, x, z, a))
     // Parked cars, locked bicycles.
-    ;([[3.55, -6.05, 2.44, '#3b7ea1'], [6.9, -8.9, 2.44, '#d9d5cb'], [5.05, -7.35, 2.44, '#4a5262'], [1.0, 5.15, -0.55, '#8fb0a4'], [-6.8, 0.98, -0.25, '#e9b23b'], [8.3, 8.35, -0.45, '#a85a44']] as const).forEach(([x, z, a, c]) => { const g = kit.car(root, c, x, 0.05, z); g.rotation.y = a; g.userData.live = false })
-    for (const [x, z] of [[-4.6, -1.6], [-4.35, -1.55], [-4.1, -1.5], [6.7, 2.5], [6.75, 2.75]]) { const g = kit.group(root, x, 0.03, z); g.rotation.y = 1.2; for (const u of [-0.12, 0.12]) kit.ring(g, '#2b2430', 0.085, 0.012, u, 0.085, 0); kit.rod(g, '#c8372d', [-0.12, 0.09, 0], [-0.03, 0.22, 0], 0.012); kit.rod(g, '#c8372d', [-0.03, 0.22, 0], [0.1, 0.22, 0], 0.012); kit.rod(g, '#c8372d', [0.12, 0.09, 0], [0.09, 0.28, 0], 0.012) }
+    ;([[3.55, -6.05, 2.44, '#3b7ea1'], [6.9, -8.9, 2.44, '#d9d5cb'], [5.05, -7.35, 2.44, '#4a5262'], [1.0, 5.15, -0.55, '#8fb0a4'], [-6.1, 1.74, -0.42, '#e9b23b'], [8.3, 8.35, -0.45, '#a85a44']] as const).forEach(([x, z, a, c]) => { const g = kit.car(root, c, x, 0.05, z); g.rotation.y = a; g.userData.live = false })
+    for (const [x, z] of [[-4.6, -1], [-4.35, -0.95], [-4.1, -0.9], [6.7, 2.5], [6.75, 2.75]]) { const g = kit.group(root, x, 0.03, z); g.rotation.y = 1.2; for (const u of [-0.12, 0.12]) kit.ring(g, '#2b2430', 0.085, 0.012, u, 0.085, 0); kit.rod(g, '#c8372d', [-0.12, 0.09, 0], [-0.03, 0.22, 0], 0.012); kit.rod(g, '#c8372d', [-0.03, 0.22, 0], [0.1, 0.22, 0], 0.012); kit.rod(g, '#c8372d', [0.12, 0.09, 0], [0.09, 0.28, 0], 0.012) }
     const crowd = Array.from({ length: 14 }, (_, i) => ({ p: kit.person(root, 0, 0.05, 0, { coat: coats[i % 8], skin: skins[(i * 2) % 5], hair: locks[i % 5], hat: i === 5 ? '#d9608a' : undefined, size: 0.95 + 0.12 * dice(i, 3) }), i }))
     const tuk = kit.car(root, '#e8402f'), van = kit.car(root, '#f4f1ea'), taxi = kit.car(root, '#2b2f3a'), small = kit.car(root, '#ffc12e'); kit.box(taxi, kit.glow('#ffd58a', '#fff3c4'), 0.06, 0.05, 0.12, -0.02, 0.26, 0)
     // The red city buses go round by Schweigaards gate, down to the terminal.
-    const low = kit.path(root, '#a8a095', [[-11.9, 0.4], [-8.7, 0.1], [-5.2, 1.3], at(59.9105, 10.7624), at(59.9095, 10.7656), [6.1, 7.8], [9.6, 9.4]], 0.3, { y: 0.046 }).curve
+    const low = kit.path(root, '#a8a095', [[-11.9, 0.4], [-8.7, 0.1], [-5.2, 1.55], at(59.9105, 10.7624), at(59.9095, 10.7656), [6.1, 7.8], [9.6, 9.4]], 0.3, { y: 0.046 }).curve
     const buses = [0, 1].map(() => { const g = kit.live(root); for (const x of [-0.42, 0.42]) { kit.box(g, '#c8372d', 0.8, 0.36, 0.27, x, 0.07, 0); kit.box(g, kit.window, 0.74, 0.14, 0.28, x, 0.22, 0) } kit.box(g, '#4a4450', 0.08, 0.3, 0.24, 0, 0.09, 0); for (const x of [-0.6, 0.6]) kit.box(g, '#22202b', 0.14, 0.09, 0.29, x, 0, 0); return g })
     // Football on Rudolf Nilsens plass.
     kit.area(root, '#7fb05a', [[2.6, -12], [5, -12.1], [5.1, -13.5], [2.6, -13.5]], { h: 0.03, soft: false }); for (const x of [2.65, 5]) for (const a of [[[x, 0.03, -13], [x, 0.4, -13]], [[x, 0.4, -13], [x, 0.4, -12.5]], [[x, 0.4, -12.5], [x, 0.03, -12.5]]] as [number, number, number][][]) kit.rod(root, '#ffffff', a[0] as [number, number, number], a[1] as [number, number, number], 0.018)
     const team = [0, 1, 2, 3].map((i) => kit.person(root, 0, 0.03, 0, { coat: i % 2 ? '#e8402f' : '#3b7ea1', skin: skins[i], hair: locks[i], size: 0.85 })), football = kit.live(root); kit.ball(football, '#ffffff', 0.06)
     const goalie = (i: number, t: number): [number, number] => [3.8 + [-0.85, 0.75, -0.2, 0.3][i] + 0.18 * Math.sin(t * 1.3 + i * 2), -12.75 + [0.3, -0.3, -0.42, 0.45][i] + 0.15 * Math.cos(t * 1.7 + i)]
     every((t) => {
-      crowd.forEach(({ p, i }) => { const way = i % 2 ? 1 : -1, k = (((t * (0.011 + 0.004 * dice(i)) * way + i * 0.17) % 1) + 1) % 1, q = side(0.27 + 0.6 * k, way * 0.57); p.g.position.set(q.x, 0.05, q.z); p.g.rotation.y = q.way + (way > 0 ? 0 : Math.PI); p.g.scale.setScalar((0.95 + 0.12 * dice(i, 3)) * Math.max(0.01, Math.min(1, k * 25, (1 - k) * 25))); p.walk(t * 6 + i, 0.6) })
+      crowd.forEach(({ p, i }) => { const way = i % 2 ? 1 : -1, k = (((t * 0.013 * way + (i >> 1) / 7 + 0.06 * dice(i)) % 1) + 1) % 1, q = side(0.27 + 0.6 * k, way * 0.52); p.g.position.set(q.x, 0.05, q.z); p.g.rotation.y = q.way + (way > 0 ? 0 : Math.PI); p.g.scale.setScalar((0.95 + 0.12 * dice(i, 3)) * Math.max(0.01, Math.min(1, k * 25, (1 - k) * 25))); p.walk(t * 6 + i, 0.6) })
       ;[tuk, van, taxi, small].forEach((c, i) => { const back = i % 2, k = (t * 0.036 + [0, 0.45, 0.52, 0.93][i]) % 1, q = side(0.04 + 0.92 * (back ? 1 - k : k), back ? -0.2 : 0.2); c.position.set(q.x, 0.05, q.z); c.rotation.y = q.way - Math.PI / 2 + (back ? Math.PI : 0); c.scale.setScalar(Math.max(0.01, Math.min(1, k * 30, (1 - k) * 30))) })
       buses.forEach((g, i) => { const k = (t * 0.028 + i * 0.5) % 1, u = 0.03 + 0.94 * (i ? 1 - k : k), p = low.getPointAt(u), d = low.getTangentAt(u), o = i ? -0.2 : 0.2; g.position.set(p.x - d.z * o, 0.05, p.z + d.x * o); g.rotation.y = -Math.atan2(d.z, d.x) + (i ? Math.PI : 0); g.scale.setScalar(Math.max(0.01, Math.min(1, k * 25, (1 - k) * 25))) })
       team.forEach((p, i) => { const [x, z] = goalie(i, t), [bx, bz] = [football.position.x, football.position.z]; p.g.position.set(x, 0.04, z); p.g.rotation.y = Math.atan2(bx - x, bz - z); p.walk(t * 9 + i, 0.5) })
       const pass = t * 0.8, n = Math.floor(pass), k = pass - n, [ax, az] = goalie(n % 4, t), [bx, bz] = goalie((n + 1) % 4, t); football.position.set(lerp(ax, bx, k), 0.1 + 0.22 * hop(k, 0, 1), lerp(az, bz, k))
-      train.forEach(({ g, i }) => { const k = (t * 0.05 + 0.4) % 1.5, u = 0.03 + 0.94 * k - 0.065 * i, on = u > 0.02 && u < 0.97; g.visible = on; if (on) { const p = rails[1].getPointAt(u), d = rails[1].getTangentAt(u); g.position.set(p.x, 0.05, p.z); g.rotation.y = -Math.atan2(d.z, d.x) } })
+      train.forEach(({ g, i }) => { const k = (t * 0.05 + 0.4) % 1.5, u = 0.03 + 0.94 * k - 0.065 * i, on = u > 0.02 && u < 0.97; g.visible = on; if (on) { g.scale.setScalar(Math.max(0.01, Math.min(1, (u - 0.02) * 30, (0.97 - u) * 30))); const p = rails[1].getPointAt(u), d = rails[1].getTangentAt(u); g.position.set(p.x, 0.05, p.z); g.rotation.y = -Math.atan2(d.z, d.x) } })
     })
     const free = (x: number, z: number) => Math.hypot(x, z) > R - 0.5
 
@@ -153,13 +162,13 @@ export default defineScene(place, {
     const crates = [['#ff9a2e', -0.8], ['#6fae4a', -0.4], ['#e8402f', 0], ['#ffd447', 0.4], ['#7a3f8f', 0.8]] as const
     crates.forEach(([c, x]) => { kit.box(stand, '#b98a5a', 0.36, 0.26, 0.3, x, 0.04, -0.28); for (let i = 0; i < 6; i++) kit.ball(stand, c, 0.06, x - 0.1 + (i % 3) * 0.1, 0.33, -0.35 + Math.floor(i / 3) * 0.12) })
     const pile = [[0, 0, 0], [0.24, 0, 0], [0.48, 0, 0], [0.12, 0.2, 0], [0.36, 0.2, 0], [0.24, 0.4, 0]].map(([x, y, z]) => { const m = kit.live(shop, 1.2 + x, 0.13 + y, -0.45 + z); kit.ball(m, '#3f8a45', 0.125); for (let k = 0; k < 4; k++) { const r = kit.ring(m, '#1f5a32', 0.122, 0.009); r.rotation.y = (k * Math.PI) / 4 } return { m, x: 1.2 + x, y: 0.13 + y, z: -0.45 + z } })
-    const keeper = kit.person(shop, 0.95, 0, -0.75, { coat: '#3f8f5a', skin: '#c98d62', hair: '#2b2024', turn: Math.PI, size: 1.1 })
+    const keeper = kit.person(shop, 0.95, 0, -0.64, { coat: '#3f8f5a', skin: '#c98d62', hair: '#2b2024', turn: Math.PI, size: 1.1 })
     secret('fruit', shop, {
       seconds: 6.5,
-      cues: [[0.2, () => sound.glide(300, 620, { dur: 0.35, type: 'triangle' })], ...[0.9, 1.05, 1.2, 1.4, 1.6, 1.8].map((s, i): [number, () => void] => [s, () => sound.note(43 + i * 2, { voice: 'wood', dur: 0.15, vol: 0.22 })]), [2.6, () => { sound.hiss({ from: 700, to: 250, dur: 0.4, vol: 0.2 }); sparks.burst(shop.localToWorld(new T.Vector3(0.2, 0.15, -2.1)), { n: 44, colors: ['#ff5a5f', '#ff8080', '#2b2024', '#8fce7a'], up: 2 }) }], [4.8, () => sound.tune('60 64 67 72', { bpm: 400, voice: 'wood' })]],
+      cues: [[0.2, () => sound.glide(300, 620, { dur: 0.35, type: 'triangle' })], ...[0.9, 1.05, 1.2, 1.4, 1.6, 1.8].map((s, i): [number, () => void] => [s, () => sound.note(43 + i * 2, { voice: 'wood', dur: 0.15, vol: 0.22 })]), [2.6, () => { sound.hiss({ from: 700, to: 250, dur: 0.4, vol: 0.2 }); sparks.burst(shop.localToWorld(new T.Vector3(0.35, 0.15, -1.6)), { n: 44, colors: ['#ff5a5f', '#ff8080', '#2b2024', '#8fce7a'], up: 2 }) }], [4.8, () => sound.tune('60 64 67 72', { bpm: 400, voice: 'wood' })]],
       play(t) {
         pile.forEach(({ m, x, y, z }, i) => {
-          const s = 0.7 + (5 - i) * 0.13, k = part(t, s, s + 1.7), home = ramp(t, 4.5 + i * 0.08, 5.3 + i * 0.08), far = 0.95 + 0.28 * i, dx = -1.5 + i * 0.42
+          const s = 0.7 + (5 - i) * 0.13, k = part(t, s, s + 1.7), home = ramp(t, 4.5 + i * 0.08, 5.3 + i * 0.08), far = 0.9 + 0.17 * i, dx = -1.5 + i * 0.42
           m.position.set(lerp(x + dx * k, x, home), lerp(lerp(y, 0.13, Math.min(1, k * 2.6)) + 0.18 * hop(k, 0.35, 0.65), y, home) + 0.7 * hop(home, 0, 1), lerp(z - far * k, z, home))
           m.rotation.x = -far * 8 * k * (1 - home); m.rotation.z = 0.12 * boing(t, 0.2, 14, 3)
           m.visible = !(i === 1 && t > 2.6 && t < 4.6)
@@ -223,7 +232,7 @@ export default defineScene(place, {
     })
 
     // ---------- Lompa ----------
-    const pub = kit.live(root, 0.75, 0, -1.3), TO_STREET = Math.PI - 0.42
+    const pub = kit.live(root, 0.68, 0, -1.2), TO_STREET = Math.PI - 0.42
     pub.rotation.y = TO_STREET // the door is on Grønlandsleiret, to the north-east
     for (const s of [0, Math.PI]) { const g = kit.group(pub, 0, 1.62, 0); g.rotation.y = s; kit.sign(g, 'OLYMPEN', 0.27, 0, 0.12, 0.6, { bg: '#5a2f24', ink: '#ffd98a' }) }
     kit.block(pub, '#d9b98a', 1.7, 1.5, 1.2, 0, 0, { floors: 3, roof: '#5f4a48' }); kit.cut(pub, '#d9b98a', [[-0.45, 0], [0.45, 0], [0.25, 0.35], [-0.25, 0.35]], 1, 0, 1.5, 0.08); kit.box(pub, '#5a2f24', 1.72, 0.42, 0.06, 0, 0, 0.62); for (const x of [-0.55, 0.55]) kit.box(pub, kit.window, 0.42, 0.28, 0.08, x, 0.07, 0.63); kit.box(pub, '#8a5a3a', 0.24, 0.4, 0.08, 0, 0, 0.63); kit.sign(pub, 'OLYMPEN', 0.18, 0, 0.52, 0.65, { bg: '#5a2f24', ink: '#ffd98a' })
@@ -377,7 +386,7 @@ export default defineScene(place, {
           const b = pop(part(t, open, open + 0.45)) * end; booths[i].visible = t > open && b > 0.02; booths[i].scale.setScalar(Math.max(0.01, b)); booths[i].position.z = lerp(0.36, -0.12, ramp(t, open, open + 0.45))
         })
         guests.forEach((p, i) => { const k = part(t, 4.5 + i * 0.4, 6 + i * 0.4), x = lerp(3.1, i ? 1.15 : -1.75, k); p.g.visible = t > 4.5 + i * 0.4 && end > 0.02; p.g.scale.setScalar(1.15 * Math.max(0.01, end)); p.g.position.set(x, 0, 0.5); p.g.rotation.y = k < 1 ? -Math.PI / 2 : lerp(Math.PI, 0.9, welcome); p.walk(t * 10, k < 1 ? 0.6 : 0); if (k >= 1) p.armR.rotation.x = -1.2 * (1 - welcome); p.armL.rotation.z = -2.3 * welcome })
-        const k = part(t, 6.2, 7.6), x = lerp(3.6, 2.6, k); next.g.visible = nextBag.g.visible = t > 6.2 && end > 0.02; next.g.scale.setScalar(1.25 * Math.max(0.01, end * part(t, 6.2, 6.4))); next.g.position.set(x, 0.1 * hold(t, 8.6, 8.8, 10.3, 10.7) * Math.abs(Math.sin(t * 8)), 0.42); next.g.rotation.y = -Math.PI / 2 + 0.8 * ramp(t, 7.4, 7.8); next.walk(t * 9, k < 1 ? 0.6 : 0); next.armL.rotation.z = -2.4 * hold(t, 8.6, 8.8, 10.3, 10.7); if (k >= 1) next.armL.rotation.x = 0
+        const k = part(t, 6.2, 7.6), x = lerp(3.05, 2.6, k); next.g.visible = nextBag.g.visible = t > 6.2 && end > 0.02; next.g.scale.setScalar(1.25 * Math.max(0.01, end * part(t, 6.2, 6.4))); next.g.position.set(x, 0.1 * hold(t, 8.6, 8.8, 10.3, 10.7) * Math.abs(Math.sin(t * 8)), 0.42); next.g.rotation.y = -Math.PI / 2 + 0.8 * ramp(t, 7.4, 7.8); next.walk(t * 9, k < 1 ? 0.6 : 0); next.armL.rotation.z = -2.4 * hold(t, 8.6, 8.8, 10.3, 10.7); if (k >= 1) next.armL.rotation.x = 0
         nextBag.g.position.set(x + 0.3, k < 1 ? 0.06 : 0, 0.42); nextBag.g.scale.setScalar(Math.max(0.01, end))
         puffs.forEach((g, i) => { const v = (t * 0.6 + i / 3) % 1; g.position.set(-0.2 + 0.05 * Math.sin(t * 2 + i), 0.62 + 0.4 * v, 0.05); g.scale.setScalar(0.3 + 2.4 * v * (1 - v)) })
       },
@@ -507,7 +516,7 @@ export default defineScene(place, {
         const old = t > 0 && t < 6.6
         when.visible = t > 0.1 && t < 10.7; when.scale.setScalar(Math.max(0.01, pop(part(t, 0.1, 0.5)) * (1 - ramp(t, 10.2, 10.7)))); then.visible = old; today.visible = !old; when.scale.x *= Math.max(0.05, Math.abs(1 - 2 * part(t, 6.35, 6.85)))
         // Mothers hand over the little ones at the door, and hurry off to work.
-        mothers.forEach((p, i) => { const s = i ? 1 : -1, come = part(t, 0.2 + i * 0.4, 1.3 + i * 0.4), off = part(t, 2 + i * 0.3, 3.3 + i * 0.3); p.g.visible = t > 0.2 && off < 1; p.g.scale.setScalar(1.2 * Math.max(0.01, Math.min(1, come * 6, (1 - off) * 6))); p.g.position.set(s * lerp(lerp(0.68, 0.24, come), 0.68, off), 0.03, 0.72); p.g.rotation.y = off > 0 ? s * Math.PI / 2 : come < 1 ? -s * Math.PI / 2 : 0.3; p.walk(t * 12, (come > 0 && come < 1) || off > 0 ? 0.6 : 0); p.armL.rotation.z = -2.3 * hold(t, 1.6, 1.8, 2.1, 2.3) })
+        mothers.forEach((p, i) => { const s = i ? 1 : -1, come = part(t, 0.2 + i * 0.4, 1.3 + i * 0.4), off = part(t, 2 + i * 0.3, 3.3 + i * 0.3); p.g.visible = t > 0.2 && off < 1; p.g.scale.setScalar(1.2 * Math.max(0.01, Math.min(1, come * 6, (1 - off) * 6))); p.g.position.set(s * lerp(lerp(0.58, 0.24, come), 0.58, off), 0.03, 0.72); p.g.rotation.y = off > 0 ? s * Math.PI / 2 : come < 1 ? -s * Math.PI / 2 : 0.3; p.walk(t * 12, (come > 0 && come < 1) || off > 0 ? 0.6 : 0); p.armL.rotation.z = -2.3 * hold(t, 1.6, 1.8, 2.1, 2.3) })
         // A ring of children, singing.
         tots.forEach((p, i) => { const k = pop(part(t, 1.3 + i * 0.12, 1.7 + i * 0.12)) * (1 - ramp(t, 5.9 + i * 0.05, 6.3 + i * 0.05)), a = (i / 8) * TAU + (t - 2) * 1.1; p.g.visible = t > 1.3 && k > 0.02; p.g.scale.setScalar(0.72 * Math.max(0.01, k)); p.g.position.set(Math.cos(a) * 0.46 - 0.12, 0.03 + 0.05 * Math.abs(Math.sin(t * 8 + i)), 0.76 + Math.sin(a) * 0.24); p.g.rotation.y = Math.atan2(-Math.cos(a) * 0.52, -Math.sin(a) * 0.24); p.walk(t * 9 + i, 0.4); p.armL.rotation.z = -1.3; p.armR.rotation.z = 1.3 })
         const open = pop(part(t, 6.7, 7.2)) * (1 - ramp(t, 10, 10.6)); pubs.visible = t > 6.7 && open > 0.02; pubs.scale.setScalar(Math.max(0.01, open))
@@ -547,8 +556,8 @@ export default defineScene(place, {
     })
 
     kit.forest(root, 9.6, -4.9, 3.6, 10, { kind: kit.tree, size: 0.9, height: rise, skip: (x, z) => free(x, z) || [[7.9, -4], [9.3, -5.6], [10.4, -3.5], [11.6, -5]].some(([a, b]) => Math.abs(x - a) < 0.95 && Math.abs(z - b) < 0.75), seed: 6 })
-    for (const [x, z] of [[-5.3, -9.6], [-7.9, -9.9], [-9.2, -7.4], [-9.35, -4.05], [-6.2, -11.6], [-1.9, 1.9], [-2.6, 1.4], [0.1, 1.3], [6.2, -12.4], [2.1, -14], [3.6, -14.4], [-2.2, -13.3], [-7.5, -12.4], [9.6, -9.9], [11.5, -9.2], [-1.2, 6.4], [-3.4, 5.9], [5.2, 8.7], [-13.5, 7], [-12.2, 9], [-8.9, 12.4], [-6.6, 13.5], [-4.6, 14.4], [-2.4, 14.9], [8.1, 7], [9.4, 7.8], [12.9, 7.9], [13.4, 6.6], [13.6, -2.4], [-1.4, -12.7], [-14.3, -1.2], [-13.6, 0.1], [-14.7, 0.9]]) kit.tree(root, x, z, 1, 0.01)
-    kit.area(root, grass, [[-12.6, 7], [-10.7, 7.4], [-11.2, 10], [-13.4, 8.6]], { h: 0.02, rim })
+    for (const [x, z] of [[-4.9, -9.3], [-7.9, -9.9], [-8.3, -8.8], [-10.1, -3.65], [-6.2, -11.6], [-1.9, 1.9], [7.9, -11.2], [0.1, 1.3], [6.2, -12.4], [2.1, -14], [3.6, -14.4], [-1.6, -13.9], [-7.5, -12.4], [9.6, -9.9], [11.5, -9.2], [-1.2, 6.4], [-3.4, 5.9], [5.2, 8.7], [-13.5, 7], [-12.1, 8.1], [-8.9, 12.4], [-6.6, 13.5], [-4.6, 14.4], [-2.4, 14.9], [8.6, 7.95], [9.2, 8.3], [12.9, 7.9], [13.4, 6.6], [13.6, -2.4], [-0.8, -12.8], [3.7, 13.3], [5.6, 13.1], [7.4, 12.9], [-14.3, -1.2], [-13.6, 0.1], [-14.7, 0.9]]) kit.tree(root, x, z, 1, 0.01)
+    kit.area(root, grass, [[-12.7, 6.4], [-10.8, 6.9], [-10.9, 8.9], [-12.6, 8.4], [-13.3, 7.6]], { h: 0.02, rim })
     // The first houses of Barcode, the thin row on the other side of the tracks. Kept low, they stand nearest to the camera.
     ;([[-7.5, '#f4f1ea', 0.9], [-5.9, '#4a5262', 1.2], [-4.3, '#c9ced2', 0.8], [-2.7, '#33405a', 1.1], [-1.1, '#e6ddcc', 0.95], [0.5, '#8d8f96', 1.25]] as const).forEach(([x, c, h]) => kit.block(root, c, 0.75, h, 1.9, x, 13.3 + 0.44 * (x + 0.8) - 0.6, { floors: 3, bays: 3, turn: -0.42, roof: '#75808a', trim: c }))
   },

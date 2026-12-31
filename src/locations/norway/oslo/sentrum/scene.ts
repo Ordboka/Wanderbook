@@ -31,7 +31,7 @@ export default defineScene(place, {
     const UG = real(59.9145653, 10.7362326)[0] // Universitetsgata crosses here, and is Roald Amundsens gate south of it
     kit.path(root, road, [[UG, -11.6], [UG, -4], [UG, 4], [UG, 9.4]], 0.6, { y: 0.02 })
     kit.path(root, road, [[-0.95, -12.9], [-0.95, -6], [-0.95, KJ]], 0.5, { y: 0.02 }); kit.path(root, road, [[9.25, -11], [9.25, -3], [9.25, 5], [9.25, 15]], 0.55, { y: 0.02 })
-    kit.path(root, road, [[-8.2, -8.95], [2, -8.95], [12.6, -8.95]], 0.42, { y: 0.017 }); kit.path(root, road, [[-6.3, 12.7], [2, 12.7], [13.2, 12.7]], 0.55, { y: 0.017 }) // the streets behind
+    kit.path(root, road, [[-12.4, -9.55], [-11, -9.55], [-9.5, -9.52], [-8.4, -9.2], [-7.2, -8.95], [-4, -8.95], [2, -8.95], [12.6, -8.95]], 0.42, { y: 0.017 }); kit.path(root, road, [[-6.3, 12.7], [2, 12.7], [13.2, 12.7]], 0.55, { y: 0.017 }) // the streets behind; the first one passes north of the National Gallery
     kit.path(root, road, [[UG, -5], [-4, -5], [4, -5], [16, -5]], 0.45, { y: 0.018 })
     kit.path(root, '#cdbfae', [[-18.15, KJ], [-10, KJ], [0, KJ], [6, KJ], [9.5, KJ - 0.02], [13.7, KJ - 0.27], [18.2, KJ - 0.6]], 1.2, { y: 0.03 })
     kit.path(root, '#b9b4b0', [[-16.7, TRAM], [-6, TRAM], [2, TRAM], [16.7, TRAM]], 0.8, { y: 0.028 })
@@ -59,16 +59,17 @@ export default defineScene(place, {
     // The whole picture is turned: the palace and Frogner are to the left, the station and Grønland to the right, and the fjord is in front.
     beyond(outskirts(kit, root, {
       from: 15.5, to: 20, oval: { x: 0, z: 2, squeeze: 1.19, turn: 0 }, own: snow, tones: PALE_SNOW,
-      next: { frogner: [222, 288], 'st-hanshaugen': [288, 20], gronland: [20, 88], bjorvika: [88, 172] },
-      shores: [[[-60, -60], [60, -60], [60, 60], [6, 60], [3.4, 22], [1.4, 17.6], [1.4, 14.1], [-10.9, 14.1], [-12.8, 18], [-14.4, 21], [-16, 60], [-60, 60]]],
+      next: { frogner: [216, 288], 'st-hanshaugen': [288, 20], gronland: [20, 88], bjorvika: [88, 176] },
+      shores: [[[-60, -60], [60, -60], [60, 60], [6, 60], [3.4, 22], [1.4, 17.6], [1.4, 14.1], [-10.9, 14.1], [-14.5, 17.8], [-16.5, 20], [-20, 60], [-60, 60]]],
       roads: [
         { line: [[UG, -11.6], [UG, -14], [UG, -19]], width: 0.6 }, { line: [[-0.95, -12.9], [-0.95, -15], [-0.95, -19]], width: 0.5 }, { line: [[9.25, -11], [9.25, -14], [9.25, -18]], width: 0.55 }, { line: [[9.25, 14.9], [9.25, 17], [9.25, 21.5]], width: 0.55 },
-        { line: [[12.6, -8.95], [15, -8.95], [22, -8.95]], width: 0.42 }, { line: [[-8.2, -8.95], [-14, -8.95], [-22, -8.95]], width: 0.42 }, { line: [[13.2, 12.7], [16, 12.7], [22, 12.7]], width: 0.55 }, { line: [[16, -5], [19, -5], [24, -5]], width: 0.45 },
+        { line: [[12.6, -8.95], [15, -8.95], [22, -8.95]], width: 0.42 }, { line: [[-12.2, -9.55], [-16, -9.6], [-22, -9.6]], width: 0.42 }, { line: [[13.2, 12.7], [16, 12.7], [22, 12.7]], width: 0.55 }, { line: [[16, -5], [19, -5], [24, -5]], width: 0.45 },
         { line: [[-18.15, KJ], [-20, KJ], [-21.2, KJ]], width: 1.2 }, { line: [[18.2, KJ - 0.6], [20, KJ - 0.75], [24, KJ - 1]], width: 1.2 }, { line: [[-16.7, TRAM], [-20, TRAM], [-24, TRAM]], width: 0.8 }, { line: [[16.7, TRAM], [20, TRAM], [24, TRAM]], width: 0.8 },
       ],
       green: [[-19.6, 3.8, 2.2], [4.6, -15.8, 1.6]],
-      keep: [[-21.6, KJ, 1.8], [4.6, -15.8, 1.2], [20.9, -1.6, 1.4], [16, 15, 1.9], [5.4, 19.4, 2]],
+      keep: [[-21.6, KJ, 1.8], [4.6, -15.8, 1.75], [17.6, -2.4, 1.2], [20.9, -1.6, 1.4], [16, 15, 1.9], [5.4, 19.4, 2]],
     }))
+    for (const s of [-1, 1]) for (const d of [-0.13, 0.13]) kit.path(root, PALE_SNOW.dark, [[s * 16.7, TRAM + d], [s * 19, TRAM + d], [s * 21, TRAM + d], [s * 22.4, TRAM + d]], 0.035, { y: 0.105 }) // the tram goes on out there
     { const { palace, tower, plaza, opera, fortress } = landmarks(kit, root, PALE_SNOW); palace(-21.7, KJ, Math.PI / 2); tower(4.6, -15.8); plaza(20.9, -2.2); opera(16, 15.2, 0.3); fortress(5.4, 19.4, 0.2) }
 
     // ---------- the parliament ----------
@@ -312,7 +313,7 @@ export default defineScene(place, {
     const rad = kit.live(root, -8.3, 0, 12.1), tegl = '#a5563f', tegl2 = '#8f4836'
     // The square in front is to the north; to the south it looks at the harbour.
     kit.disk(root, '#d6cdbf', 1.7, 0.03, -8.4, 0, 10.6, 1.7, 32); kit.box(root, '#cfc6b8', 6.6, 0.05, 1.5, -7.4, 0, 13.3)
-    kit.area(root, kit.water('#4f86a3', '#bfe0ea'), [[-10.9, 14.15], [1.4, 14.15], ...Array.from({ length: 14 }, (_, i): [number, number] => { const x = 3.4 - (17.9 * i) / 13; return [x, 2 + Math.sqrt(19.95 ** 2 - (x / 1.19) ** 2)] })], { h: 0.035, soft: false }); kit.box(root, '#b9b2a6', 12.4, 0.12, 0.14, -4.75, 0, 14.1); kit.box(root, '#b9b2a6', 0.14, 0.12, 3.3, 1.38, 0, 15.75)
+    kit.area(root, kit.water('#4f86a3', '#bfe0ea'), [[-10.9, 14.15], [1.4, 14.15], [1.4, 17.6], ...Array.from({ length: 14 }, (_, i): [number, number] => { const x = 3.4 - (17.9 * i) / 13; return [x, 2 + Math.sqrt(19.95 ** 2 - (x / 1.19) ** 2)] })], { h: 0.035, soft: false }); kit.box(root, '#b9b2a6', 12.4, 0.12, 0.14, -4.75, 0, 14.1); kit.box(root, '#b9b2a6', 0.14, 0.12, 3.3, 1.38, 0, 15.75)
     kit.box(rad, '#b8b0a4', 3.5, 0.1, 2.9, 0, 0, -0.1); kit.box(rad, tegl, 2.1, 1.25, 1.1, 0, 0.1, 0.6); kit.box(rad, tegl, 1.5, 1.5, 0.7, 0, 0.1, -0.2); kit.box(rad, snow, 2.04, 0.06, 1.04, 0, 1.35, 0.6); kit.box(rad, '#e9dcc6', 2.16, 0.05, 1.16, 0, 1.28, 0.6)
     for (let i = 0; i < 6; i++) { kit.box(rad, '#e9dcc6', 0.2, 0.74, 0.03, -0.8 + i * 0.32, 0.34, 1.15); kit.box(rad, kit.window, 0.15, 0.68, 0.05, -0.8 + i * 0.32, 0.37, 1.15) }
     for (const s of [-1, 1]) { kit.box(rad, tegl2, 0.55, 0.9, 1.1, s * 1.3, 0.1, -1); kit.box(rad, snow, 0.5, 0.06, 1.05, s * 1.3, 1, -1); for (let i = 0; i < 3; i++) for (const y of [0.25, 0.62]) for (const w of [-1, 1]) kit.box(rad, (i + (y > 0.5 ? 1 : 0)) % 3 ? kit.window : kit.windowOff, 0.04, 0.22, 0.16, s * 1.3 + w * 0.27, y, -1.35 + i * 0.35) }
@@ -681,8 +682,8 @@ export default defineScene(place, {
       for (let i = 0; i < 7; i++) { const a = i * 2.4, y = 0.75 + 0.06 * i, r = 0.31 - 0.02 * i; kit.ball(g, kit.glow('#ffd98a', '#f7ecd2', 1.7), 0.026, Math.cos(a) * r, y, Math.sin(a) * r) }
     }
     // Avenues on both sides of the ice, the edge of the palace park in the west, and a few by the southern street.
-    for (const [x, z, h] of [[-7.6, 2.85, 1.05], [-6.1, 2.8, 1.15], [-4.5, 2.85, 1.05], [-2.9, 2.8, 1.1], [-7.5, 7.1, 1], [-4.6, 7.1, 1], [-16.3, 3.3, 1.2], [-16.2, 5.9, 1.15], [-15.9, 7.4, 1.05], [-17.2, -0.4, 1.1], [-1.6, 9.6, 1.05], [0.6, 9.3, 1], [6.1, 9.5, 1.05], [6.4, 11.4, 1.1]]) frosted(x, z, h)
-    for (const [x, z, h] of [[-13.4, -6.4, 1.5], [-14.8, -5.7, 1.3], [-12.3, -7.9, 1.3], [17.2, 3.7, 1.1], [15.3, 5.7, 1.1], [16.2, 6.4, 1.3], [-4.6, -7.1, 1.2], [3.2, -7.3, 1.2], [-2.6, -12, 1.4], [3.6, -12.1, 1.3], [9.9, -9.7, 1.1], [-7.4, -11, 1.2], [13.6, -6.1, 1.2], [14.7, -6.4, 1], [15.2, 10.2, 1.2], [14.6, 11.2, 1.1], [-14.9, 10.3, 1.2], [-12, 12.4, 1.3]]) kit.spruce(root, x, z, h, 0, { snow: true })
+    for (const [x, z, h] of [[-7.6, 2.85, 1.05], [-6.1, 2.8, 1.15], [-4.5, 2.85, 1.05], [-2.9, 2.8, 1.1], [-7.5, 7.1, 1], [-4.6, 7.1, 1], [-16.3, 3.3, 1.2], [-16.2, 5.9, 1.15], [-15.9, 7.4, 1.05], [-17.4, 0.3, 1.1], [-1.6, 9.6, 1.05], [0.6, 9.3, 1], [6.1, 9.5, 1.05], [6.4, 11.4, 1.1]]) frosted(x, z, h)
+    for (const [x, z, h] of [[-13.4, -6.4, 1.5], [-14.8, -5.7, 1.3], [-12.3, -7.9, 1.3], [17.2, 3.7, 1.1], [15.3, 5.7, 1.1], [16.2, 6.4, 1.3], [-4.6, -7.1, 1.2], [3.2, -7.3, 1.2], [-2.6, -12, 1.4], [3.6, -12.1, 1.3], [9.9, -9.7, 1.1], [-7.4, -11, 1.2], [13.6, -6.1, 1.2], [14.7, -6.4, 1], [15.7, 10, 1.2], [14.6, 11.4, 1.1], [-15.2, 9.9, 1.2], [-12, 12.4, 1.3]]) kit.spruce(root, x, z, h, 0, { snow: true })
     // The rest of the town: plain houses, low enough to look over.
     for (const [x, z, w, d, h, c] of [
       [-7, -0.35, 1.9, 1.7, 1.5, '#d9c3a5'], [-4.75, -0.35, 2.1, 1.7, 1.75, '#c9b8b0'], [-2.45, -0.35, 1.9, 1.7, 1.6, '#e3d3b4'], [5.1, -0.5, 2, 1.7, 2, '#d6b79a'], [7.3, -0.5, 1.9, 1.7, 1.8, '#dcd3c4'], [10.8, -0.6, 1.9, 1.7, 1.75, '#cdbfae'],
@@ -697,7 +698,7 @@ export default defineScene(place, {
     // Garlands over the street.
     for (const x of [-9.4, -1, 9.2]) { for (const z of [KJ - 0.78, KJ + 0.78]) kit.rod(root, '#33394a', [x, 0, z], [x, 1.75, z], 0.025); kit.tube(root, '#3f7f55', [[x, 1.72, KJ - 0.78], [x, 1.45, KJ - 0.38], [x, 1.38, KJ], [x, 1.45, KJ + 0.38], [x, 1.72, KJ + 0.78]], 0.045); for (let i = 0; i < 7; i++) { const k = i / 6; kit.ball(root, kit.glow('#ffd76a', '#f6e2a8', 1.8), 0.05, x, 1.72 - 0.34 * Math.sin(k * Math.PI) - 0.06, lerp(KJ - 0.78, KJ + 0.78, k)) } const s = kit.cone(root, kit.glow('#ffb347', '#e2b04a', 1.6), 0.13, 0.17, x, 1.12, KJ, 5); s.name = 'star' }
     for (const [x, z] of [[-15.6, 2.7], [-12.4, 2.7], [-5.3, 2.75], [-1.9, 2.7], [4.2, 2.65], [-9, 7.3], [-5.3, 7.2], [2.3, 7.35], [-6.4, 8.7], [-2.6, 8.7], [1.4, 8.7], [5.6, 8.7], [15.6, 2]]) kit.lamp(root, x, z, 0, 0.95)
-    for (const [x, z, c, a, hat] of [[-3.2, 1.6, '#7a4d8c', 1.4, '#ffd24a'], [-7, 1.9, '#2f6fae', -1.2, ''], [1.7, 4.2, '#3f8f5b', 0.6, '#c8202f'], [0.5, 4.3, '#c8553d', 2.2, ''], [7, 1.6, '#e2a63c', -1.5, '#ffffff'], [-10.6, 3.4, '#8a5a9e', 2.4, '#3f8f5b'], [2.2, 8.7, '#4f8f8b', 1.2, '#e2a63c'], [11.4, 1.5, '#c8553d', -1.5, '#ffd24a'], [-14.2, 1.7, '#3f8f8b', 1.5, ''], [-8.4, -1, '#d9708a', 0.2, '#ffffff']] as [number, number, string, number, string][]) { const g = doll(root, c, { hat, scarf: '#ffffff' }); g.position.set(x, 0.05, z); g.rotation.y = a; g.scale.setScalar(1.15) }
+    for (const [x, z, c, a, hat] of [[-3.2, 1.78, '#7a4d8c', 1.4, '#ffd24a'], [-7, 1.78, '#2f6fae', -1.2, ''], [1.7, 4.2, '#3f8f5b', 0.6, '#c8202f'], [0.5, 4.3, '#c8553d', 2.2, ''], [7, 1.78, '#e2a63c', -1.5, '#ffffff'], [-10.6, 3.4, '#8a5a9e', 2.4, '#3f8f5b'], [2.2, 8.7, '#4f8f8b', 1.2, '#e2a63c'], [11.4, 1.7, '#c8553d', -1.5, '#ffd24a'], [-14.2, 1.78, '#3f8f8b', 1.5, ''], [-8.4, -1, '#d9708a', 0.2, '#ffffff']] as [number, number, string, number, string][]) { const g = doll(root, c, { hat, scarf: '#ffffff' }); g.position.set(x, 0.05, z); g.rotation.y = a; g.scale.setScalar(1.15) }
     // The blue tram goes up and down Stortingsgata, and somebody has been busy with the snow.
     const tram = kit.live(root)
     for (const d of [-0.13, 0.13]) kit.path(root, '#7d7a7a', [[-16.7, TRAM + d], [-6, TRAM + d], [2, TRAM + d], [16.7, TRAM + d]], 0.035, { y: 0.04 })
@@ -707,16 +708,17 @@ export default defineScene(place, {
     for (const [x, z, h] of [[-0.75, 10.9, 0.62], [-0.2, 10.75, 0.78], [0.4, 10.85, 0.66], [0.95, 10.75, 0.72], [-0.45, 11.45, 0.55], [0.75, 11.4, 0.58]]) kit.spruce(root, x, z, h, 0, { snow: true })
     for (const x of [-1.1, 1.3]) kit.rod(root, '#6b5548', [x, 0, 11.1], [x, 1.05, 11.1], 0.025); for (let i = 0; i < 9; i++) kit.ball(root, kit.glow(['#ffd76a', '#ff8a6a', '#8fe0b0'][i % 3], '#f6e2a8', 1.7), 0.045, -1.1 + i * 0.3, 1.03 - 0.24 * Math.sin((i / 8) * Math.PI), 11.1); kit.sign(root, 'JULETRÆR', 0.22, 0.1, 0.28, 11.75, { bg: '#2f6b4a', ink: '#ffffff' })
     // Everybody who is just passing: trams, cars, people with parcels.
-    for (const [x, z, a, c] of [[9.25, 3.4, Math.PI / 2, '#3b7ea1'], [9.25, -7, Math.PI / 2, '#c8553d'], [-0.95, -2.6, Math.PI / 2, '#e9e6df'], [-8.5, -10, Math.PI / 2, '#4f8f8b'], [9.25, 10.8, -Math.PI / 2, '#e2a63c'], [3.4, -8.95, 0, '#7a4d8c']] as const) { const g = kit.car(root, c, x, 0.03, z); g.rotation.y = a; g.userData.live = false }
-    for (const [x, z, c, a] of [[-7.6, 10.2, '#c8372d', 2.6], [-9.2, 10.4, '#3b7ea1', -2.4], [-9, 9.8, '#e2a63c', 0.8], [-5.6, 13.6, '#3f8f5b', 0.3], [-10.6, 13.3, '#d9708a', 0.2], [-1.3, 11.8, '#4a6a3a', 0.8], [1.5, 11.6, '#c8553d', -1.2], [14.6, 2.3, '#2f6fae', 2.6], [6.2, 12.2, '#8a5a9e', 0.5], [-3.6, -8.6, '#4f8f8b', 1.2], [2.6, -4.6, '#c8372d', -1.3], [12.9, 1.9, '#24406e', 0.4]] as const) { const g = doll(root, c, { hat: ['#ffffff', '#c8202f', '#ffd24a'][Math.floor(dice(x, z) * 3)], scarf: '#ffffff' }); g.position.set(x, 0.04, z); g.rotation.y = a; g.scale.setScalar(1.15); g.userData.live = false }
-    for (const [x, z] of [[-9.9, 11], [-6.7, 10.6], [-5.4, 13.8], [-1.6, 13.9], [5, 12.2], [11.4, 12.2], [15.3, -1.35], [12.4, -9.3], [-1.7, -9.3]]) kit.lamp(root, x, z, 0, 0.95)
+    for (const [x, z, a, c] of [[9.25, 3.4, Math.PI / 2, '#3b7ea1'], [9.25, -7, Math.PI / 2, '#c8553d'], [-0.95, -2.6, Math.PI / 2, '#e9e6df'], [-8.5, -10.7, Math.PI / 2, '#4f8f8b'], [9.25, 10.8, -Math.PI / 2, '#e2a63c'], [3.4, -8.95, 0, '#7a4d8c']] as const) { const g = kit.car(root, c, x, 0.03, z); g.rotation.y = a; g.userData.live = false }
+    for (const [x, z, c, a] of [[-7.6, 10.2, '#c8372d', 2.6], [-9.2, 10.4, '#3b7ea1', -2.4], [-9, 9.8, '#e2a63c', 0.8], [-5.6, 13.6, '#3f8f5b', 0.3], [-10.6, 13.3, '#d9708a', 0.2], [-1.3, 11.8, '#4a6a3a', 0.8], [1.5, 11.6, '#c8553d', -1.2], [14.6, 2.55, '#2f6fae', 2.6], [6.2, 12.2, '#8a5a9e', 0.5], [-3.6, -8.6, '#4f8f8b', 1.2], [2.6, -4.6, '#c8372d', -1.3], [12.9, 1.66, '#24406e', 0.4]] as const) { const g = doll(root, c, { hat: ['#ffffff', '#c8202f', '#ffd24a'][Math.floor(dice(x, z) * 3)], scarf: '#ffffff' }); g.position.set(x, 0.04, z); g.rotation.y = a; g.scale.setScalar(1.15); g.userData.live = false }
+    for (const [x, z] of [[-10.4, 10.7], [-6.2, 10.4], [-5.4, 13.8], [-1.6, 13.9], [5, 12.2], [11.4, 12.2], [15.3, -1.35], [12.4, -9.3], [-1.7, -9.3]]) kit.lamp(root, x, z, 0, 0.95)
     const ferry = vehicles.fjordBoat(kit, kit.live(root, 0, 0, 15.5), 1.9), cars = ['#c8372d', '#f4f1ea', '#2f6fae', '#3a3f4a'].map((c) => kit.car(root, c))
     const busy = Array.from({ length: 9 }, (_, i) => { const p = kit.person(root, 0, 0.05, 0, { coat: ['#c8553d', '#2f6fae', '#3f8f5b', '#e2a63c', '#7a4d8c'][i % 5], hat: ['#ffffff', '#c8202f', '#ffd24a', '#24406e'][i % 4], size: 1.1 }); if (i % 3 === 0) { kit.box(p.armR, '#c8202f', 0.1, 0.13, 0.13, 0.04, -0.3, 0); kit.box(p.armR, '#ffd76a', 0.105, 0.13, 0.025, 0.04, -0.3, 0) } return p })
     const ends = (g: T.Object3D, k: number, sc = 1) => g.scale.setScalar(sc * Math.max(0.01, Math.min(1, k * 14, (1 - k) * 14)))
     every((t) => {
       const w = (t * 0.028 + 0.35) % 2, k = w % 1; tram.position.set(lerp(-14.8, 14.8, w < 1 ? k : 1 - k), 0, TRAM); ends(tram, k)
-      cars.forEach((g, i) => { const far = i > 1, u = (t * 0.045 + i * 0.37) % 1, back = i % 2; g.position.set(lerp(far ? -7.8 : -5.8, far ? 15 : 12.6, back ? 1 - u : u), 0.03, (far ? -5 : 12.7) + (back ? -0.13 : 0.13)); g.rotation.y = back ? Math.PI : 0; ends(g, u) })
-      busy.forEach((p, i) => { const u = (t * (0.011 + 0.003 * dice(i)) + i * 0.31) % 1, back = i % 2; p.g.position.set(lerp(-16.8, 16.4, back ? 1 - u : u), 0.05, (i % 3 ? KJ + 0.32 : KJ - 0.36) - 0.1 * ramp(back ? 1 - u : u, 0.8, 1)); p.g.rotation.y = back ? -Math.PI / 2 : Math.PI / 2; p.walk(t * 6 + i * 2, 0.6); ends(p.g, u, 1.1) })
+      cars.forEach((g, i) => { const far = i > 1, u = (t * 0.045 + i * 0.37) % 1, back = i % 2; g.position.set(lerp(far ? -7.8 : -5.8, far ? 15 : 12.6, back ? 1 - u : u), 0.03, (far ? -5 : 12.7) + (back ? -0.16 : 0.16)); g.rotation.y = back ? Math.PI : 0; ends(g, u) })
+      // One stream each way, at one pace: the street is too narrow to overtake.
+      busy.forEach((p, i) => { const back = i % 2, u = (t * (back ? 0.0115 : 0.013) + ((i >> 1) + 0.25 * dice(i)) / (back ? 4 : 5)) % 1; p.g.position.set(lerp(-16.8, 16.4, back ? 1 - u : u), 0.05, (back ? KJ - 0.36 : KJ + 0.42) - 0.1 * ramp(back ? 1 - u : u, 0.8, 1)); p.g.rotation.y = back ? -Math.PI / 2 : Math.PI / 2; p.walk(t * 6 + i * 2, 0.6); ends(p.g, u, 1.1) })
       const f = (t * 0.02) % 1; ferry.position.set(lerp(-7.6, 0, 0.5 - 0.5 * Math.cos(f * TAU)), 0.06 + 0.015 * Math.sin(t * 1.6), 15.2 + 0.25 * Math.sin(f * TAU)); ferry.rotation.y = f < 0.5 ? 0 : Math.PI
     })
     const man = kit.group(root, -2.5, 0, 11.2); man.rotation.y = -0.42; man.scale.setScalar(1.25); kit.ball(man, '#ffffff', 0.32, 0, 0.26, 0); kit.ball(man, '#ffffff', 0.23, 0, 0.68, 0); kit.ball(man, '#ffffff', 0.16, 0, 1, 0); kit.cone(man, '#f0802c', 0.035, 0.18, 0, 1, 0.14, 8).rotation.x = Math.PI / 2; for (const d of [-1, 1]) { kit.ball(man, '#241d2b', 0.02, d * 0.055, 1.05, 0.14); kit.rod(man, '#6b5548', [d * 0.18, 0.72, 0], [d * 0.48, 0.92, 0.05], 0.018) } kit.disk(man, '#26222e', 0.17, 0.02, 0, 1.11, 0); kit.disk(man, '#26222e', 0.11, 0.17, 0, 1.12, 0); kit.ring(man, '#c8202f', 0.15, 0.035, 0, 0.87, 0).rotation.x = Math.PI / 2
