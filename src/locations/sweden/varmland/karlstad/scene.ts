@@ -8,7 +8,7 @@ import { town } from './town'
 
 export default defineScene(place, {
   // From the south-west, over the harbour and the coffee: the square and the cathedral in the middle, and behind them the point where the river makes up its mind.
-  view: { yaw: -30, pitch: 40, distance: 23.5, target: [0.5, 0.2, 0.7], portrait: { yaw: -26, pitch: 47, distance: 35, target: [0, 0.2, 0.2] } },
+  view: { yaw: -30, pitch: 40, distance: 23.5, target: [0.5, 0.2, 0.7], portrait: { yaw: -26, pitch: 47, distance: 29, target: [0.2, 0.2, 0] } },
   outside: { houses: 0.05, woods: 0.7 },
   // July, late in the morning, and not a cloud that means it.
   sky: { day: ['#2f8fe0', '#fff0b8'], night: ['#1a2a63', '#c98f9a'] },

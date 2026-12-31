@@ -34,7 +34,7 @@ export function cathedral(kit: Kit, p: P) {
 
 /** A house in the straight streets from after the fire. Its front looks along +z. */
 export function stone(kit: Kit, p: P, wall: string, w: number, h: number, d: number, i: number) {
-  const g = kit.group(p), f = h > 0.5 ? 4 : h > 0.34 ? 3 : 2; kit.box(g, '#a49c90', w + 0.012, 0.045, d + 0.012); kit.box(g, wall, w, h, d); kit.box(g, WHITE, w + 0.03, 0.02, d + 0.03, 0, h - 0.015, 0); kit.box(g, WHITE, w + 0.01, 0.01, d + 0.01, 0, h / f + 0.01, 0)
+  const g = kit.group(p), f = h > 0.5 ? 4 : h > 0.34 ? 3 : 2; kit.box(g, '#a49c90', w + 0.022, 0.045, d + 0.022); kit.box(g, wall, w, h, d); kit.box(g, WHITE, w + 0.03, 0.02, d + 0.03, 0, h - 0.015, 0); kit.box(g, WHITE, w + 0.01, 0.01, d + 0.01, 0, h / f + 0.01, 0)
   around(kit, g, w, d, Array.from({ length: f }, (_, k) => (h / f) * k + (h / f) * 0.28 + (k ? 0 : 0.012)), Math.max(3, Math.round(w / 0.105)), Math.max(2, Math.round(d / 0.115)), [0.04, (h / f) * 0.52], i % 3 ? WHITE : '#e6dccb')
   const roof = ['#565b63', '#8f4f3c', '#4d4a50', '#a35c44', '#6f9484'][i % 5]; hip(kit, g, roof, w + 0.04, d + 0.04, 0.12, h, i % 3 ? 0.62 : 0.8); if (i % 4 === 1) kit.cut(g, wall, [[-0.09, 0], [0.09, 0], [0.09, 0.05], [0, 0.13], [-0.09, 0.05]], 0.04, 0, h - 0.01, d / 2 - 0.02)
   for (const s of i % 2 ? [-1, 1] : [1]) kit.box(g, '#a4594a', 0.045, 0.13, 0.045, s * w * 0.24, h + 0.04, -0.03); return g

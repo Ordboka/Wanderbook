@@ -20,6 +20,7 @@ The river had an opinion as well. Twelve arches have a lot of legs, and the wate
     },
     fire: {
       name: 'The bishop who swore',
+      at: [-3.0, -1.75, 0.55],
       icon: '🪣',
       fact: 'On 2 July 1865 nearly all of Karlstad burnt down. The bishop’s house still stands. People said afterwards: “The governor wept and prayed, but the bishop swore and put out the fire.” Nobody died, but some five thousand lost their homes.',
       more: `It began at a baker’s in the middle of the day and went on for sixteen hours. Of more than two hundred properties, only a handful were left.
@@ -44,6 +45,7 @@ After dark the tower is lit in lilac, the colour of the coffee packets. That hel
     },
     sandgrund: {
       name: 'Paint on the dance floor',
+      at: [-1.0, -5.0, 0.95],
       icon: '🎨',
       fact: 'Sandgrund was where Karlstad went dancing. Now the old restaurant by the river is an art gallery, full of watercolours by Lars Lerin, who comes from Värmland. He is one of the leading watercolour painters in the Nordic countries.',
       more: `Watercolour is paint, water and nerves. The water goes where it likes, and what is dry cannot be taken back. Most people use it for small pictures of flowers. Lerin’s can be as large as a wall: old houses, birds, piles of books, snow at dusk and lamps in windows.
