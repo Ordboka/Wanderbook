@@ -169,5 +169,10 @@
     "linnaeus": {"zoom": 1.05, "dx": 0.08, "dy": -0.02},
     "mounds": {"zoom": 1.1, "dx": 0.04, "dy": -0.04},
     "rafts": {"yaw": 14, "pitch": 40, "zoom": 0.95, "dy": -0.05}
+  },
+  "sweden/vasterbotten/skelleftea": {
+    "bonnstan": {"zoom": 0.7, "dx": 0.08, "dy": 0.18},
+    "church": {"zoom": 0.5, "dy": -0.03},
+    "lejon": {"zoom": 0.85}
   }
 }
