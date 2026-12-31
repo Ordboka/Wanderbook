@@ -22,7 +22,7 @@ Those that make it stay away for about three years. Then many find the way back 
       icon: '📯',
       difficulty: 'medium',
       clue: 'In a harbour town on the south coast everybody is asleep, except for one man up in the church tower.',
-      fact: 'Since 1748 a watchman has looked out over Ystad from the tower of St Mary’s church. He was there to spot fires and smugglers. All night long, four times an hour, he blew a horn in all four directions, so the whole town could hear that somebody was awake. He still does it.',
+      fact: 'Since 1748 a watchman has looked out over Ystad from the tower of St Mary’s church. He was there to spot fires and smugglers. All night long, four times an hour, he blew a horn in all four directions, so the town could hear that somebody was awake. He still does it.',
       more: `The signals tell the time. One blast in each direction is a quarter past, two is half past, and four is the full hour. If something was wrong, he hung out a red lamp in the direction of the trouble. By day he used a flag.
 
 He was well advised to stay awake. In the Middle Ages, they say, a watchman who fell asleep up there lost his head.

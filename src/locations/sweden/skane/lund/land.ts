@@ -43,7 +43,7 @@ export const STOPS = ([['Lund C', -3.95, 0.0], ['Sjukhuset', -3.9, -5.75], ['LTH
 
 /** Where nobody may build or plant: [x, z, half the width, half the depth]. */
 export const KEEP: [number, number, number, number][] = [
-  [CHURCH[0], CHURCH[1], 0.95, 0.85], [CLOCK[0], CLOCK[1], 0.72, 0.6], [CRYPT[0], CRYPT[1] - 0.15, 1.05, 0.95], [CRYPT[0] - 0.2, 3.0, 0.75, 0.5], [CARNIVAL[0], CARNIVAL[1], 1.35, 0.75], [UNI[0], UNI[1], 0.85, 0.6], [QUARTER[0], QUARTER[1], 0.95, 0.75], [KULTUREN[0], KULTUREN[1], 1.35, 1.15], [RING[0], RING[1], 1.55, 1.7], [MILK[0], MILK[1], 1.15, 0.9], [HEART[0], HEART[1], 1.0, 0.75], [HEART[0], HEART[1] - 0.95, 0.9, 0.4], [TOOTH[0], TOOTH[1], 1.0, 0.8],
+  [CHURCH[0], CHURCH[1], 0.95, 0.85], [CLOCK[0], CLOCK[1], 0.72, 0.6], [CRYPT[0], CRYPT[1] - 0.15, 1.05, 0.95], [CRYPT[0] - 0.2, 3.0, 0.75, 0.5], [CARNIVAL[0], CARNIVAL[1], 1.35, 0.75], [UNI[0], UNI[1], 0.85, 0.6], [QUARTER[0], QUARTER[1], 0.95, 0.75], [KULTUREN[0], KULTUREN[1], 1.35, 1.15], [RING[0], RING[1], 1.55, 1.7], [MILK[0], MILK[1], 1.15, 0.9], [HEART[0], HEART[1], 1.0, 0.75], [HEART[0], HEART[1] - 0.95, 0.9, 0.4], [HEART[0] + 1.25, HEART[1] + 0.12, 0.4, 0.4], [TOOTH[0], TOOTH[1], 1.0, 0.8],
   [KULTUREN[0], KULTUREN[1] + 1.4, 1.0, 0.3], [-0.05, -0.35, 0.3, 0.3], [0.25, -1.45, 0.72, 0.5], [-1.0, -1.95, 0.35, 0.3], [-0.78, -4.7, 0.85, 0.65], [-2.0, -4.75, 0.5, 0.6], [-3.1, -4.2, 0.45, 0.4], [4.35, -3.9, 0.35, 0.35], [-5.4, 0.4, 0.4, 0.6], [-0.4, -9.85, 0.4, 0.4], [4.6, -15.0, 1.1, 0.8], [0.3, 7.1, 1.6, 0.9], [-3.9, 4.5, 0.4, 0.4], [3.55, 2.0, 0.6, 0.5],
 ]
 export const kept = (x: number, z: number, r: number) => KEEP.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r)

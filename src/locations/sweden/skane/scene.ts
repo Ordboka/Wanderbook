@@ -36,10 +36,10 @@ export default defineScene(place, {
     for (const h of land.homes) {
       if (free.some((s) => Math.hypot(h.x - s.x, h.z - s.z) < 0.8)) continue
       const town = towns.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r), y = h.y - 0.02
-      if (town) home(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, w: 0.27, d: land.clear(h.x, h.z) < 0.4 ? 0.2 : 0.34, h: 0.26, floors: 2, wall: ['#e3bd84', '#d08a5c', '#f0e4c8', '#b5614a', '#dcc79a', '#c98b7a'][h.i % 6] })
+      if (town) home(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, w: land.clear(h.x, h.z) < 0.4 ? 0.2 : 0.27, d: land.clear(h.x, h.z) < 0.4 ? 0.18 : 0.34, h: 0.26, floors: 2, wall: ['#e3bd84', '#d08a5c', '#f0e4c8', '#b5614a', '#dcc79a', '#c98b7a'][h.i % 6] })
       else if (h.i % 5 < 3 && land.clear(h.x, h.z) > 0.4 && land.level(h.x, h.z, 0.3, 0.12) && land.homes.every((o) => o === h || Math.hypot(o.x - h.x, o.z - h.z) > 0.68)) farm(kit, root, h.x, h.z, { r: 0.22, y, turn: h.turn, i: h.i })
       else if (h.z < -8.4 && h.i % 2) home(kit, root, 'falu', h.x, h.z, { y, turn: h.turn, i: h.i })
-      else home(kit, root, 'skane', h.x, h.z, { y, turn: h.turn, w: 0.2, d: land.clear(h.x, h.z) < 0.36 || land.homes.some((o) => o !== h && Math.hypot(o.x - h.x, o.z - h.z) < 0.5) ? 0.19 : 0.3, i: h.i % 2 ? 1 : h.i, ...(h.i % 5 === 2 ? { wall: '#b0573f' } : {}) })
+      else home(kit, root, 'skane', h.x, h.z, { y, turn: h.turn, w: land.clear(h.x, h.z) < 0.36 ? 0.17 : 0.2, d: land.clear(h.x, h.z) < 0.36 || land.homes.some((o) => o !== h && Math.hypot(o.x - h.x, o.z - h.z) < 0.5) ? 0.19 : 0.3, i: h.i % 2 ? 1 : h.i, ...(h.i % 5 === 2 ? { wall: '#b0573f' } : {}) })
     }
     // Bathing huts on the sand at Falsterbo and in the south-east, each in the colour its owner liked.
     for (const [lat, lon, a, n] of [[55.4, 12.87, 0.2, 7], [55.415, 13.95, 0.1, 6]]) { const [x0, z0] = land.at(lat, lon); for (let i = 0; i < n; i++) { const x = x0 + (i - n / 2) * 0.19, z = z0 + a * (i - n / 2) * 0.19; if (land.free(x, z, 0.06)) { kit.house(root, ['#f0c93a', '#4f9fc9', '#e0705a', '#f7f4ec', '#6fb98a'][i % 5], x, z, { w: 0.1, d: 0.12, h: 0.1, y: land.floor(x, z), roof: '#5b5560', chimney: false }); land.keep(x, z, 0.1) } } }
