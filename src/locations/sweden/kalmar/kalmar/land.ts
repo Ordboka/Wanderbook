@@ -12,7 +12,7 @@ const MID = [56.6636, 16.366], SCALE = 14.2, EAST = 111.32 * Math.cos((MID[0] * 
 export const at = (lat: number, lon: number): P2 => { const e = (lon - MID[1]) * EAST, n = (lat - MID[0]) * 111.2; return [(e * CO - n * SI) * SCALE + 1, -(e * SI + n * CO) * SCALE - 0.9] }
 
 /** Where things are. */
-export const CASTLE: P2 = [-11.4, 2.5], DOM: P2 = [1.2, -2.3], QUAY: P2 = [-0.3, 2.3], WASH: P2 = [7.05, -4.75], JAR: P2 = [4.55, 1.05], SEA: P2 = [11.6, 3.6], SMALL: P2 = [10.5, -9.35], HUMP: P2 = [14.1, -7.2], TOWER: P2 = [-3.62, -3.5], GATE: P2 = [-3.95, -2.55], THEATRE: P2 = [-3.5, -0.3], STATION: P2 = [-4.75, -0.72], HALL: P2 = [1.2, -0.42]
+export const CASTLE: P2 = [-11.4, 2.5], DOM: P2 = [1.2, -2.3], QUAY: P2 = [-0.3, 2.3], WASH: P2 = [7.05, -4.75], JAR: P2 = [4.55, 1.05], SEA: P2 = [11.6, 3.6], SMALL: P2 = [10.5, -9.35], HUMP: P2 = [14.1, -7.2], TOWER: P2 = [-3.62, -3.5], GATE: P2 = [-3.95, -2.55], THEATRE: P2 = [-3.6, -0.3], STATION: P2 = [-4.75, -0.72], HALL: P2 = [1.2, -0.42]
 
 const rings = LAND.flat()
 /** How far it is to the shore: above zero on land, below zero in the water. The rim of the island is no shore. */
@@ -55,7 +55,7 @@ export const near = (x: number, z: number) => ways.near(x, z).d
 
 /** Where nobody may build or plant: [x, z, half the width, half the depth]. */
 export const KEEP: [number, number, number, number][] = [
-  [CASTLE[0], CASTLE[1], 1.9, 2], [1.2, -1.3, 0.62, 1.6], [QUAY[0], QUAY[1], 2.7, 0.5], [JAR[0], JAR[1], 1.1, 0.45], [4.75, -0.2, 0.62, 0.5], [TOWER[0], TOWER[1], 0.4, 0.4], [GATE[0], GATE[1], 0.35, 0.45], [-3.6, -1.75, 0.5, 0.6], [THEATRE[0], THEATRE[1], 0.42, 0.4], [STATION[0], STATION[1], 0.3, 0.3], [-5.2, 0.35, 0.5, 0.5], [6.4, -4.0, 0.9, 0.5], [-6.35, 2.9, 0.7, 0.9], [9.75, -9.3, 0.5, 0.35], [11.6, -9.3, 0.4, 0.35],
+  [CASTLE[0], CASTLE[1], 1.9, 2], [-14.0, 2.4, 0.42, 1.5], [1.2, -1.3, 0.62, 1.6], [QUAY[0], QUAY[1], 2.7, 0.5], [JAR[0], JAR[1], 1.1, 0.45], [4.75, -0.2, 0.62, 0.5], [TOWER[0], TOWER[1], 0.4, 0.4], [GATE[0], GATE[1], 0.35, 0.45], [-3.6, -1.75, 0.5, 0.6], [THEATRE[0], THEATRE[1], 0.42, 0.4], [STATION[0], STATION[1], 0.3, 0.3], [-5.2, 0.35, 0.5, 0.5], [6.4, -4.0, 0.9, 0.5], [7.2, -2.7, 0.7, 0.7], [11.0, -11.4, 1.7, 1.2], [-6.1, 1.6, 0.9, 1.5], [9.75, -9.3, 0.5, 0.35], [11.6, -9.3, 0.4, 0.35],
 ]
 export const kept = (x: number, z: number, r: number) => KEEP.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r)
 

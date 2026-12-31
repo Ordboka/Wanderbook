@@ -93,9 +93,9 @@ function moving({ kit, root, sound, sparks, act }: Stage) {
       bucket.visible = tk > 0.5; { const up = hold(t, T1 + 1.9, T1 + 2.3, spill, spill + 0.2); bucket.position.set(lerp(WELL, taster.g.position.x + 0.05, up), lerp(0.14, 0.17 + 0.05 * drink, up), lerp(0.03, taster.g.position.z + 0.1, up)); bucket.rotation.x = -0.9 * drink }
       jet.forEach((q, i) => { const k = (t - spill - i * 0.03) / 0.5; q.visible = on && k > 0 && k < 1; q.position.set(lerp(1.96, 1.76, k), 0.2 + 0.24 * k * (1.1 - k) + 0.02 * Math.sin(i * 5), lerp(0.32, 0.47, k) + 0.012 * Math.cos(i * 7)) })
       const sk = on ? hold(t, T1 + 5, T1 + 5.2, END - 0.6, END - 0.2) : 0, sx = lerp(3.3, 2.72, ramp(t, T1 + 5, T1 + 6.6)), roll = t > T1 + 5 && t < T1 + 6.6; show(cart, sk); cart.position.set(sx + 0.1, 0.014, 0.26); wheels.forEach((w) => (w.rotation.z = sx * -11)); show(seller.g, sk, 0.42); seller.g.position.set(sx - 0.33, 0.016 + (roll ? 0.012 * Math.abs(Math.sin(t * 12)) : 0), 0.26); seller.g.rotation.y = lerp(-Math.PI / 2, -0.3, ramp(t, T1 + 6.7, T1 + 7)); swing(seller.arms, t, roll); if (!roll) seller.arms[1].rotation.x = -2.4 - 0.3 * Math.sin(t * 7)
-      eye.position.set(lerp(lerp(0.1, -5.4, hold(t, 2.9, 3.8, 6.4, 8.4)), 1.55, hold(t, LAST - 0.3, T1 + 0.9, END - 0.8, END)), 0.26, lerp(0.1, 0.5, hold(t, 3, 3.8, LAST - 1.2, LAST)))
+      eye.position.set(lerp(lerp(0.1, -5.75, hold(t, 2.9, 3.8, 7.6, 11)), 1.85, hold(t, LAST - 0.3, T1 + 0.9, END - 0.8, END)), lerp(0.42, 0.34, hold(t, LAST - 0.3, T1 + 0.9, END - 0.8, END)), lerp(0.1, 0.6, hold(t, 3, 3.8, LAST - 1.2, LAST)) + 0.75 * hold(t, 8, 10, LAST - 1.5, LAST))
     },
-    focus: 0.1, look: eye, walk: [[0, 0, 24, 1], [2.8, 0, 24, 1], [3.8, 0, 26, 0.95], [6.6, 0, 26, 0.95], [8.6, 0, 25, 1.45], [LAST - 0.4, 0, 25, 1.3], [T1 + 1, 0, 22, 0.62], [END - 0.8, 0, 22, 0.66], [END, 0, 24, 1]], photo: LAST - 2.2,
+    focus: 0.1, look: eye, walk: [[0, 0, 30, 1], [2.8, 0, 30, 1], [3.8, 0, 32, 0.95], [6.6, 0, 32, 0.95], [9, 0, 40, 1.3], [LAST - 0.4, 0, 38, 1.3], [T1 + 1, 0, 24, 0.7], [END - 0.8, 0, 24, 0.72], [END, 0, 30, 1]], photo: LAST - 2.2,
   })
 }
 
@@ -131,8 +131,8 @@ function america({ kit, root, sound, sparks, act }: Stage) {
       marks.forEach((m, i) => show(m, on ? pop(ramp(t, passes[i], passes[i] + 0.2)) : 0)); show(far, on ? pop(ramp(t, 8.3, 9.3)) * (1 - ramp(t, HOME + 1.0, HOME + 1.7)) : 0)
       settlers.forEach(({ g: p, arms }, i) => { const t0 = 11.7 + i * 0.4; const go = stroll(p, t, [[t0, LAND - 0.12, 0.12], [t0 + 0.9, LAND + 0.3 + i * 0.13, 0.16 - i * 0.13], [t0 + 1.0, LAND + 0.31 + i * 0.13, 0.16 - i * 0.13], [HOME, LAND + 0.31 + i * 0.13, 0.16 - i * 0.13]], -0.9); p.position.y += 0.11; show(p, on ? hold(t, t0, t0 + 0.15, HOME + 0.8, HOME + 1.2) : 0, i === 2 ? 0.24 : 0.34); swing(arms, t, go); if (!go) arms[1].rotation.x = -2.5 + 0.4 * Math.sin(t * 9 + i) })
       wake.forEach((q, i) => { const k = (t * 1.3 + i / 10) % 1, on2 = on && v !== 0; q.visible = on2; q.position.set(ship.position.x - (back ? -1 : 1) * (0.45 + 0.5 * k), 0.008, (i % 2 ? 1 : -1) * (0.08 + 0.16 * k)); q.scale.setScalar((1 - k) * (fast ? 1.2 : 0.8)) })
-      eye.position.x = lerp(0, 0.45, hold(t, 5.5, 8.5, HOME, HOME + 1)); eye.position.y = 0.72
+      eye.position.x = lerp(0, 0.45, hold(t, 5.5, 8.5, HOME, HOME + 1)); eye.position.y = 0.72 + 0.06 * hold(t, 1, 2.4, HOME + 1, HOME + 2.4)
     },
-    idle: bob, focus: 0.13, look: eye, walk: [[0, 0, 15, 1], [5.6, 0, 15, 1], [6.6, -6, 14, 0.82], [8.2, -6, 14, 0.82], [9.6, -14, 24, 1.05], [HOME, -14, 24, 1.05], [HOME + 1.4, 0, 15, 0.95]], photo: 10.35,
+    idle: bob, focus: 0.13, look: eye, walk: [[0, 0, 15, 1], [2.4, 0, 15, 1.25], [5.6, 0, 15, 1.25], [6.6, -6, 14, 1.16], [8.2, -6, 14, 1.16], [9.6, -14, 24, 1.3], [HOME, -14, 24, 1.3], [HOME + 1.4, 0, 15, 1.05]], photo: 10.35,
   })
 }

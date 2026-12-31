@@ -1,4 +1,4 @@
-// The things of Kalmar: a cathedral with four small towers and no big one, a water tower that people live in, a gate, a ship with a key on it, and two bridges with the same back.
+// The things of Kalmar: a cathedral with four small towers and no big one, a water tower, a gate, a ship with a key on it, and two bridges with the same back.
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
@@ -23,7 +23,7 @@ export function cathedral(kit: Kit, p: P) {
   for (const x of [-1, 1]) for (const z of [-1, 1]) { const t = kit.group(g, x * 0.29, 0.04, z * 0.21); kit.box(t, OCHRE, 0.13, H + 0.22, 0.13); for (const y of [H - 0.02, H + 0.2]) kit.box(t, WHITE, 0.155, 0.02, 0.155, 0, y, 0); for (const s of [-1, 1]) { arch(kit, t, kit.windowOff, 0.05, 0.11, 0, H + 0.05, s * 0.066); arch(kit, t, kit.windowOff, 0.05, 0.11, s * 0.066, H + 0.05, 0).rotation.y = Math.PI / 2 } kit.lathe(t, COPPER, [[0.088, 0], [0.082, 0.035], [0.05, 0.075], [0.036, 0.08], [0.036, 0.13], [0.05, 0.135], [0.026, 0.175], [0.006, 0.24], [0, 0.24]], 0, H + 0.22, 0, 12); kit.ball(t, GOLD, 0.013, 0, H + 0.465, 0) }
   return g
 }
-/** The old water tower: brick, sixty-five metres up, and somebody has geraniums in the windows. */
+/** The old water tower: brick, and its top is sixty-five metres above the sea. */
 export function waterTower(kit: Kit, p: P) {
   const g = kit.group(p); kit.disk(g, LIME, 0.31, 0.08, 0, 0, 0, 0.29, 16); kit.disk(g, BRICK, 0.27, 1.16, 0, 0.06, 0, 0.215, 16)
   for (let f = 0; f < 6; f++) for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.39, r = 0.262 - (0.05 * (f * 0.17 + 0.2)) / 1.16, q = kit.group(g, Math.sin(a) * r, 0.18 + f * 0.17, Math.cos(a) * r); q.rotation.y = a; arch(kit, q, '#e8d3ae', 0.062, 0.115, 0, -0.01, 0, 0.012); arch(kit, q, dice(i, f) > 0.35 ? kit.window : kit.windowOff, 0.042, 0.095, 0, 0, 0.003, 0.016) }

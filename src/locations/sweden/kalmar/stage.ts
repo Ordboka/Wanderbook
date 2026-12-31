@@ -90,7 +90,7 @@ export function reachOf(strokes: Stroke[], starts: number[], put: (x: number, y:
   return (x: number, z: number) => { let far = cell, at = 0; const i = Math.floor(x / cell), j = Math.floor(z / cell); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const d of grid.get(key(i + a, j + b)) ?? []) { const e = Math.hypot(d[0] - x, d[1] - z); if (e < far) { far = e; at = d[2] } } return { far, at } }
 }
 
-const SIGHTS = ['castle', 'mills', 'birds', 'stone', 'thermo', 'carver']
+const SIGHTS = ['mills', 'fort', 'birds', 'stone', 'thermo', 'carver', 'wels']
 /** The parts of the map that move by themselves: sails, trains, cars. Their places are only known once the map has run for a moment, so ask in play(). */
 function movers(stage: Stagehand) {
   const stay = new Set(SIGHTS.map((id) => stage.target(id))), found: T.Object3D[] = [], look = (o: T.Object3D) => { if (o === stage.root || stay.has(o)) return; if (o.userData.live) found.push(o); else o.children.forEach(look) }; look(stage.root.parent!); return found
