@@ -3,7 +3,7 @@
 import * as T from 'three'
 import { within } from '@/engine/border'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
-import type { Kit, P2 } from '@/engine/kit'
+import { shine, type Kit, type P2 } from '@/engine/kit'
 import { GOLD, dust } from '@/engine/lights'
 // Natural Earth, like the ones of the other places, but thinned out by hand: `npm run water` leaves out the rivers of a country and takes many more lakes.
 import water from './water.json'
@@ -185,21 +185,24 @@ export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, t
   const rail = (x: number, z: number) => Math.min(...ways.map((f) => f(x, z))), room = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r)
   /** The border between two counties is a line on the ground, and nothing stands on it. */
   const inland = (x: number, z: number, r = 0.12) => { const c = county(x, z); return [[r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => county(x + a, z + b) === c) }
-  const built: P2[] = [], homes: T.Vector3[] = [], apart = (x: number, z: number, d: number) => built.every(([a, b]) => Math.hypot(x - a, z - b) > d)
+  const built: P2[] = [], homes: { at: T.Vector3; who: string }[] = [], panes = new Map<string, T.MeshStandardMaterial>(), apart = (x: number, z: number, d: number) => built.every(([a, b]) => Math.hypot(x - a, z - b) > d)
+
+  /** The windows of a county are its own: they stay dark until everything in it is found. */
+  const window = (who: string) => { let m = panes.get(who); if (!m) { m = kit.window.clone(); m.userData = kit.window.userData; panes.set(who, m) } return m }
 
   /** A house as small as a town is here: 0.2 long, with lights in the windows. */
   const house = (x: number, z: number, turn: number, wall: string, roof: string, { w = 0.13, d = 0.17, h = 0.09, up = 0.07, y = height(x, z) } = {}) => {
-    const c = Math.cos(turn), s = Math.sin(turn), low = Math.min(...[-1, 1].flatMap((i) => [-1, 1].map((j) => height(x + (c * i * w + s * j * d) / 2, z + (c * j * d - s * i * w) / 2)))), g = kit.group(root, x, y, z)
+    const c = Math.cos(turn), s = Math.sin(turn), low = Math.min(...[-1, 1].flatMap((i) => [-1, 1].map((j) => height(x + (c * i * w + s * j * d) / 2, z + (c * j * d - s * i * w) / 2)))), g = kit.group(root, x, y, z), who = county(x, z) ?? '', lit = window(who)
     g.rotation.y = turn
     if (y - low > 0.005) kit.box(g, '#8d8a82', w * 0.96, y - Math.max(-0.05, low) + 0.02, d * 0.96, 0, Math.max(-0.05, low) - y - 0.02, 0)
     kit.cut(g, wall, [[-w / 2, 0], [w / 2, 0], [w / 2, h], [0, h + up], [-w / 2, h]], d)
     const slope = Math.atan2(up, w / 2), long = Math.hypot(up, w / 2) + 0.02
     for (const k of [-1, 1]) {
       kit.box(g, roof, long, 0.016, d + 0.03, (k * w) / 4 + k * 0.005, h + up / 2 - 0.004, 0).rotation.z = -k * slope
-      for (const u of [-0.25, 0.25]) kit.box(g, dice(x + u, z + k) > 0.3 ? kit.window : kit.windowOff, 0.006, 0.032, 0.034, (k * w) / 2, h * 0.42, u * d)
-      kit.box(g, dice(x, z + k) > 0.3 ? kit.window : kit.windowOff, 0.034, 0.034, 0.006, 0, h * 0.62, (k * d) / 2)
+      for (const u of [-0.25, 0.25]) kit.box(g, dice(x + u, z + k) > 0.3 ? lit : kit.windowOff, 0.006, 0.032, 0.034, (k * w) / 2, h * 0.42, u * d)
+      kit.box(g, dice(x, z + k) > 0.3 ? lit : kit.windowOff, 0.034, 0.034, 0.006, 0, h * 0.62, (k * d) / 2)
     }
-    built.push([x, z]); homes.push(new T.Vector3(x, y + 0.2, z))
+    built.push([x, z]); homes.push({ at: new T.Vector3(x, y + 0.2, z), who })
     return g
   }
   const church = (x: number, z: number, turn: number, wall: string) => {
@@ -265,10 +268,15 @@ export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, t
     else { kit.box(root, '#ece7dc', 0.05 * size, 0.5 * size, 0.05 * size, x, h - 0.02, z); const c = kit.mesh(root, crown, PALE[i % 3], x, h - 0.02 + 0.66 * size, z); c.scale.set(0.27 * size, 0.36 * size, 0.27 * size); c.rotation.y = i }
   }
   // The warm glow over every house after dark. It is one cloud of points, so a whole country of lights costs as much as one lamp.
-  const lamps = dust(root, homes.length)
-  homes.forEach((v, i) => lamps.put(i, v, 0.6, GOLD))
-  lamps.send()
-  return lamps.power
+  const lamps = dust(root, homes.length), last = new Map<string, number>()
+  return (night: number, awake: (county: string) => number) => {
+    lamps.power.value = 0.7 * night
+    let news = false
+    for (const [who, m] of panes) { const k = awake(who); shine(m, night * k); if (last.get(who) !== k) { last.set(who, k); news = true } }
+    if (!news) return
+    homes.forEach(({ at, who }, i) => lamps.put(i, at, 0.6, GOLD, last.get(who)))
+    lamps.send()
+  }
 }
 
 /** Small things that belong to one corner of the country. None of them counts as a find: they are there for whoever comes close. */

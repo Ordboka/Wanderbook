@@ -15,7 +15,7 @@ const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, 
 
 export default defineScene(place, {
   view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, pages, won }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, pages, won, awake }) {
     const look = { rise: 0.74, size: SIZE }, raw = readTerrain(data as TerrainData, look), course = (at: [lat: number, lon: number][]) => new T.CatmullRomCurve3(at.map(([a, b]) => raw.locate(a, b).setY(0)))
     // The Bergen Line, and the way of the coastal ship.
     const track = course([[59.95, 10.4], [60.4, 9.9], [60.65, 8.9], [60.6, 7.9], [60.65, 7], [60.55, 6.2], [60.42, 5.65]]), route = course([[60.3, 4], [62.3, 2.9], [64, 6.4], [65.6, 10.4], [67, 11.4], [67.6, 10.6], [68.9, 12.7], [69.9, 16.4], [70.9, 21], [71.6, 25.6], [70.8, 31.2]])
@@ -49,8 +49,8 @@ export default defineScene(place, {
     // The sights and the secrets.
     for (const [lat, lon, r] of [[60.12, 7.6, 0.95], [61.6365, 8.3125, 1], [62.5, 8.9, 0.7], [63.1, 11.4, 0.35], [68.05, 16.35, 0.6], [69.02, 23.9, 1.35], [67.52, 12.1, 1.1], [59.13, 11.3, 0.35]]) { const v = spot(lat, lon); taken.push([v.x, v.z, r]) }
     taken.push([7.75, -20.05, 0.95], [-13, -3.7, 0.6], [-5.4, -0.8, 0.75], [-9.75, 16.3, 0.3], [POLE.x, POLE.z, 0.6], [POLE.x + 0.8, POLE.z, 0.55]) // the flag blows to the east
-    const lamps = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [track, route].map(distance), taken, lake: inland.far, farmed: earth.farmed })
-    every(() => { lamps.value = 0.7 * night() })
+    const villages = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [track, route].map(distance), taken, lake: inland.far, farmed: earth.farmed })
+    every(() => villages(night(), awake))
 
     // ---------- the coastal express ----------
     const ship = kit.live(root), hull = kit.live(ship)

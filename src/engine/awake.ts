@@ -27,9 +27,11 @@ export class Awake {
     this.done = done
     if (done) { this.k = -WAIT / HOIST; if (!this.camp) this.build(flag) }
   }
+  /** How far it has woken up: 0 is not finished. */
+  get on() { return this.done ? ramp(this.k, 0, 1) : 0 }
   update(night: number, t: number, dt: number) {
     if (this.done) this.k = Math.min(1, this.k + dt / HOIST)
-    const on = this.done ? ramp(this.k, 0, 1) : 0
+    const { on } = this
     for (const m of this.lights) shine(m, night * on)
     for (const h of this.halos) h.visible = on > 0.5
     if (!this.camp || !this.cloth) return
