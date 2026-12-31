@@ -1,4 +1,4 @@
-// The outlines for the globe and for the map of Europe: src/locations/world/land.json and src/locations/europe/countries.json.
+// The outlines for the globe and for the map of Europe, src/locations/world/land.json and src/locations/europe/countries.json, and for the maps in the Wanderbook, src/ui/continents.json and src/ui/europe.json.
 //
 //   npm run world
 //
@@ -167,3 +167,40 @@ const seams = OPEN.flatMap((a, i) => OPEN.slice(i + 1).flatMap((b) => {
 }))
 const open = OPEN.map((name) => CODES[name])
 await save('europe/countries.json', { lat: LAT, lon: LON, names: names.filter(([code]) => !open.includes(code)), dots, seams, countries: list.filter(({ name }) => !OPEN.includes(name)).map(({ name, rings, shade }) => ({ name, code: CODES[name], shade, ours: [...EUROPE, ...BETWEEN].includes(name), rings })) })
+
+// ---------- the maps in the Wanderbook (chart.ts): the continents, and the countries of Europe. [lon, lat, lon, lat, …] in tenths and in hundredths of a degree ----------
+const split = (names) => names.split(',')
+const CONTINENTS = {
+  africa: split("Zimbabwe,Zambia,Uganda,Tunisia,Togo,Tanzania,eSwatini,S. Sudan,Sudan,South Africa,Somalia,Somaliland,Sierra Leone,Seychelles,Senegal,São Tomé and Principe,Saint Helena,Rwanda,Nigeria,Niger,Namibia,Mozambique,Morocco,W. Sahara,Mauritius,Mauritania,Mali,Malawi,Madagascar,Libya,Liberia,Lesotho,Kenya,Guinea-Bissau,Guinea,Ghana,Gambia,Gabon,Ethiopia,Eritrea,Eq. Guinea,Egypt,Djibouti,Côte d'Ivoire,Dem. Rep. Congo,Congo,Comoros,Chad,Central African Rep.,Cabo Verde,Cameroon,Burundi,Burkina Faso,Botswana,Benin,Angola,Algeria"),
+  asia: split('Yemen,Vietnam,Uzbekistan,United Arab Emirates,Turkmenistan,Turkey,Timor-Leste,Thailand,Tajikistan,Taiwan,Syria,Sri Lanka,South Korea,Singapore,Saudi Arabia,Qatar,Philippines,Pakistan,Oman,North Korea,Nepal,Mongolia,Maldives,Malaysia,Lebanon,Laos,Kyrgyzstan,Kuwait,Kazakhstan,Jordan,Japan,Israel,Palestine,Iraq,Iran,Indonesia,India,Georgia,China,Macao,Hong Kong,Cambodia,Myanmar,Brunei,Br. Indian Ocean Ter.,Bhutan,Bangladesh,Bahrain,Azerbaijan,Armenia,Afghanistan,Siachen Glacier'),
+  'north-america': split('U.S. Virgin Is.,Puerto Rico,United States of America,Anguilla,Cayman Is.,Bermuda,British Virgin Is.,Turks and Caicos Is.,Montserrat,Trinidad and Tobago,St. Vin. and Gren.,Saint Lucia,St. Kitts and Nevis,Panama,Nicaragua,Mexico,Jamaica,Honduras,Haiti,Guatemala,Grenada,St. Pierre and Miquelon,St-Martin,St-Barthélemy,Sint Maarten,El Salvador,Dominican Rep.,Dominica,Greenland,Cuba,Costa Rica,Canada,Belize,Barbados,Bahamas,Antigua and Barb.,Aruba,Curaçao'),
+  'south-america': split('Venezuela,Uruguay,Suriname,Peru,Paraguay,Guyana,Falkland Is.,Ecuador,Colombia,Chile,Brazil,Bolivia,Argentina'),
+  oceania: split('Vanuatu,Micronesia,Marshall Is.,N. Mariana Is.,Guam,American Samoa,Pitcairn Is.,Tonga,Solomon Is.,Samoa,Papua New Guinea,Palau,New Zealand,Niue,Cook Is.,Nauru,Kiribati,Wallis and Futuna Is.,Fr. Polynesia,New Caledonia,Fiji,Australia,Indian Ocean Ter.,Norfolk Island,Ashmore and Cartier Is.'),
+  antarctica: split('Antarctica,S. Geo. and the Is.,Fr. S. Antarctic Lands,Heard I. and McDonald Is.'),
+}
+/** What a country has far from home is a part of the continent where it is. */
+function continent(name, [lon, lat]) {
+  if (!EUROPE.includes(name)) return name === 'United States of America' && lat < 25 && lon < -150 ? 'oceania' : Object.keys(CONTINENTS).find((c) => CONTINENTS[c].includes(name))
+  return lon > -32 && lat > 30 ? 'europe' : lon < -30 ? (lat < 8 ? 'south-america' : 'north-america') : lon < 60 ? 'africa' : 'asia'
+}
+const whole = (ring, k) => ring.flat().map((v) => Math.round(v * k)), big = (ring, least) => ring.length > 2 && Math.abs(area(ring)) * Math.cos((mid(ring, 1) * Math.PI) / 180) >= least
+const mid = (ring, k) => ring.reduce((s, p) => s + p[k], 0) / ring.length
+const seven = Object.fromEntries(['europe', ...Object.keys(CONTINENTS)].map((c) => [c, []]))
+for (const [name, rings] of countries(straighten(atlas, 0.12))) for (const ring of rings) for (const [part, where] of name === 'Russia' ? [[side(ring, URALS, true), 'europe'], [side(ring, URALS, false), 'asia']] : [[ring, continent(name, [mid(ring, 0), mid(ring, 1)])]]) {
+  if (!seven[where]) throw new Error(`Where is ${name}?`)
+  if (!big(part, 0.25)) continue
+  // The map is cut in the Bering Strait, not through Siberia. What goes all the way around is there twice.
+  const lons = part.map((p) => p[0]), all = Math.max(...lons) - Math.min(...lons) > 350, turn = !all && mid(part, 0) < -169 ? 360 : 0
+  for (const by of all ? [0, 360] : [turn]) seven[where].push(whole(part.map(([x, y]) => [x + by, y]), 10))
+}
+await save('../ui/continents.json', seven)
+
+const ours = {}, rest = []
+for (const [name, rings] of near) for (const ring of rings) {
+  const part = side(ring, 75, true)
+  if (!part.some(([lon, lat]) => lon > -45 && lat > 24) || !big(part, 0.02) && !['Liechtenstein', 'Andorra', 'Malta'].includes(name)) continue
+  if (!EUROPE.includes(name)) rest.push(whole(part, 100))
+  else if (!CODES[name] && name !== 'Norway') throw new Error(`No code for ${name}`)
+  else (ours[CODES[name] ?? 'NO'] ??= []).push(whole(part, 100))
+}
+await save('../ui/europe.json', { countries: ours, rest })
