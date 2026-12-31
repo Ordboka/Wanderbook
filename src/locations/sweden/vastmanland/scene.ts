@@ -1,7 +1,7 @@
 import type * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { dress, run, shuttle, type Line } from '../land'
+import { dress, shuttle } from '../land'
 import { home } from '../shared'
 import { train } from '../vehicles'
 import { ground, july, wooded } from './ground'
@@ -56,13 +56,11 @@ export default defineScene(place, {
 
     // ---------- trains on their real lines, one harvester, two balloons ----------
     const express = train(kit, root, 'sj', 4), lake = train(kit, root, 'malar', 3), dala = train(kit, root, 'sj', 3), forest = train(kit, root, 'bergslagen', 2), sala = train(kit, root, 'malar', 2), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#8f9296', '#7a2f3a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.4); return g })
-    /** Up and down the line. The last carriage leads on the way back, so that the train never jumps or folds up at its end. */
-    const ride = (c: T.Object3D[], line: Line, t: number, speed: number, [a, b]: [number, number] = [0, line.way.long]) => { const own = 0.48 * (c.length - 1), from = a + own + 0.3, to = b - 0.3, long = to - from, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(c, line, back ? to - own - Math.min(long, k - long - 2) : from + Math.min(long, k), back) }
     const field = land.at(59.565, 16.36), reaper = combine(kit, root), air = [balloon(kit, root, '#e2503a', '#fbe7b8'), balloon(kit, root, '#3f7fb8', '#f6c23e')], gulls = Array.from({ length: 6 }, () => kit.gull(root, 0, 0, 0, 0.42)), clouds = [[-11, 6.6, -10, 1.2], [9, 6.8, -13, 1.1], [15, 6, 3, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff1e6'))
     const yachts = [[59.5, 16.75], [59.53, 16.95], [59.47, 17.02], [59.27, 15.75]].map(([a, b], i) => { const o = kit.boat(root, 0, 0, { len: 0.26, color: '#f7f5ee', cabin: '' }), p = land.at(a, b); kit.rod(o, '#8a6a4c', [0.02, 0, 0], [0.02, 0.38, 0], 0.007); kit.cut(o, i % 2 ? '#ffffff' : '#e0705a', [[0, 0.06], [-0.12, 0.06], [0, 0.36]], 0.008); kit.cut(o, '#ffffff', [[0.03, 0.06], [0.12, 0.05], [0.03, 0.32]], 0.008); return { o, p, y: land.near(p[0], p[1], 3)?.l.y ?? 0.1 } })
     every((t) => {
       const half = lines.malarbanan.way.long / 2
-      ride(express, lines.malarbanan, t + 5, 0.7, [0, half]); ride(lake, lines.malarbanan, t + 2, 0.55, [half, half * 2]); ride(dala, lines.dalabanan, t + 9, 0.7); ride(forest, lines.bergslag, t, 0.5); ride(sala, lines.salabanan, t + 4, 0.45)
+      shuttle(express, lines.malarbanan, t + 5, 0.7, [0, half]); shuttle(lake, lines.malarbanan, t + 2, 0.55, [half, half * 2]); shuttle(dala, lines.dalabanan, t + 9, 0.7); shuttle(forest, lines.bergslag, t, 0.5); shuttle(sala, lines.salabanan, t + 4, 0.45)
       cars.forEach((g, i) => { const l = lines[['e18', 'r56', 'r66', 'r233'][i % 4]]; shuttle([g], l, t + i * 7 + (i > 3 ? l.way.long : 0), 0.5, undefined, 0.48, 0.03) })
       { const k = (t * 0.12) % 2, f = k < 1 ? k : 2 - k, x = field[0] - 0.55 + 1.1 * f, z = field[1] + 0.02; reaper.position.set(x, land.floor(x, z), z); reaper.rotation.y = k < 1 ? 0 : Math.PI; reaper.reel.rotation.z = -t * 4 }
       air.forEach((o, i) => { o.position.set([-0.6, 9.2][i] + 1.6 * Math.sin(t * 0.03 + i * 2), [3.1, 3.7][i] + 0.25 * Math.sin(t * 0.2 + i), [8.2, -2.6][i] + 0.8 * Math.cos(t * 0.025 + i)); o.rotation.y = t * 0.06 })
