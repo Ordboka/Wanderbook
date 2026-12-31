@@ -52,8 +52,15 @@ it('hits', async () => {
     const list = [...world.shows, ...world.acts].filter((_: any, i: number) => i % 3 === +(MODE[5] ?? 0))
     for (const [id, { show, target }] of list) { rest(); world.root.updateMatrixWorld(true); const mine = all.filter((u) => kin(u, target)), f = index(all.filter((u) => !kin(u, target) && !['gull', 'car'].includes(u.userData.kind))); for (let t = 0.2; t < show.seconds; t += 0.3) { world.rehearse(show, t); target.updateMatrixWorld(true); compare(mine, f, +t.toFixed(1), id) } world.rehearse(show, 0) }
   }
+  if (MODE === 'houses') {
+    // Houses that stand in each other, seen from above: the eaves count too.
+    const boxes = all.filter((u) => ['house', 'block'].includes(u.userData.kind) && seen(u)).map((u) => { const back = u.matrixWorld.clone().invert(), b = new T.Box3(), W = new T.Vector3(); let low = 1e9, high = -1e9; for (const { m, pts } of units.get(u)!) for (let i = 0; i < pts.length; i += 3) { W.set(pts[i], pts[i + 1], pts[i + 2]).applyMatrix4(m.matrixWorld); low = Math.min(low, W.y); high = Math.max(high, W.y); b.expandByPoint(W.applyMatrix4(back)) } const c = b.getCenter(new T.Vector3()).applyMatrix4(u.matrixWorld), e = u.matrixWorld.elements, sx = Math.hypot(e[0], e[2]) || 1, sz = Math.hypot(e[8], e[10]) || 1; return { u, x: c.x, z: c.z, low, high, ax: [e[0] / sx, e[2] / sx], az: [e[8] / sz, e[10] / sz], w: ((b.max.x - b.min.x) / 2) * sx, d: ((b.max.z - b.min.z) / 2) * sz } })
+    const list: string[] = [], reach = (a: any, n: number[]) => Math.abs(a.ax[0] * n[0] + a.ax[1] * n[1]) * a.w + Math.abs(a.az[0] * n[0] + a.az[1] * n[1]) * a.d
+    boxes.forEach((a, i) => { for (const b of boxes.slice(i + 1)) { if (a.low > b.high - 0.05 || b.low > a.high - 0.05 || Math.hypot(a.x - b.x, a.z - b.z) > 3) continue; const deep = Math.min(...[a.ax, a.az, b.ax, b.az].map((n) => reach(a, n) + reach(b, n) - Math.abs((a.x - b.x) * n[0] + (a.z - b.z) * n[1]))); if (deep > 0.03) list.push(`${deep.toFixed(2)}\tat (${((a.x + b.x) / 2).toFixed(1)}, ${((a.z + b.z) / 2).toFixed(1)})\t${a.u.userData.tag} × ${b.u.userData.tag}`) } })
+    writeFileSync(`${process.env.OUT ?? '.cache'}/hits-houses.txt`, list.sort((a, b) => parseFloat(b) - parseFloat(a)).join('\n')); return
+  }
   if (MODE === 'life') {
-    // Four minutes, because a train can take that long to come round. Whatever has been somewhere else in that time moves. Wheels on rails and tyres on roads are not hits, so only what overlaps over some height counts, and each pair of lines in the code is told once.
+    // Four minutes, because a train can take that long to come round. Whatever has been somewhere else in that time moves. Wheels on rails and tyres on roads are not hits, so only what overlaps over some height counts, and each pair of lines in the code is told once per place.
     const STEP = 0.25, LONG = 240, before = new Map(all.map((u) => [u, u.matrixWorld.clone()])), roams = new Set<T.Object3D>(), top = (u: any) => { while (u.parent && u.parent !== world.root) u = u.parent; return u }
     const start = world.time; for (let t = 0; t < LONG; t += 2.5) { world.update(2.5, 0.4); world.root.updateMatrixWorld(true); for (const u of all) if (!roams.has(u) && u.matrixWorld.elements.some((e, i) => i > 11 && Math.abs(e - before.get(u)!.elements[i]) > 0.3)) roams.add(top(u)) }
     const sub = all.filter((u) => roams.has(top(u))), f = index(all.filter((u) => !roams.has(top(u)))), told = new Map<string, { n: number; w: string }>(), line = (u: T.Object3D) => `${u.userData.tag}`
@@ -61,8 +68,8 @@ it('hits', async () => {
     for (let t = 0; t < LONG; t += STEP) {
       world.update(STEP, 0.4); world.root.updateMatrixWorld(true); const now = new Map<number, T.Object3D[]>()
       for (const u of sub) {
-        const hit = new Map<T.Object3D, number[]>(); for (const c of cells(u)) { for (const o of [...(f.get(c) ?? []), ...(now.get(c) ?? [])]) if (top(o) !== top(u)) (hit.get(o) ?? hit.set(o, []).get(o)!).push((c % 2000) - 200); (now.get(c) ?? now.set(c, []).get(c)!).push(u) }
-        for (const [o, ys] of hit) { const low = Math.min(...ys) * CELL, high = Math.max(...ys) * CELL; if (ys.length < 5 || high - low < 0.09) continue; const k = `${line(u)} × ${line(o)}`, at = u.getWorldPosition(new T.Vector3()); if (ys.length > (told.get(k)?.n ?? 0)) told.set(k, { n: ys.length, w: `${ys.length}\ty ${low.toFixed(2)}..${high.toFixed(2)}\tt=${world.time.toFixed(0)}\tat (${at.x.toFixed(1)}, ${at.z.toFixed(1)})  ${k}` }) }
+        const hit = new Map<T.Object3D, number[]>(); for (const c of cells(u)) { for (const o of [...(f.get(c) ?? []), ...(now.get(c) ?? [])]) if (top(o) !== top(u)) (hit.get(o) ?? hit.set(o, []).get(o)!).push(c); (now.get(c) ?? now.set(c, []).get(c)!).push(u) }
+        for (const [o, cs] of hit) { const ys = cs.map((c) => (c % 2000) - 200), low = Math.min(...ys) * CELL, high = Math.max(...ys) * CELL, mid = (f: (c: number) => number) => ((cs.reduce((a, c) => a + f(c), 0) / cs.length - 600) * CELL).toFixed(1), at = `(${mid((c) => Math.floor(c / 4e6))}, ${mid((c) => Math.floor(c / 2000) % 2000)})`; if (ys.length < 5 || high - low < 0.09) continue; const k = `${at.replace(/\.\d/g, '')} ${line(u)} × ${line(o)}`; if (ys.length > (told.get(k)?.n ?? 0)) told.set(k, { n: ys.length, w: `${ys.length}\ty ${low.toFixed(2)}..${high.toFixed(2)}\tt=${world.time.toFixed(0)}\tat ${at}  ${line(u)} × ${line(o)}` }) }
       }
     }
     writeFileSync(`${process.env.OUT}/hits-life.txt`, [...told.values()].sort((a, b) => b.n - a.n).map((r) => r.w).join('\n')); return

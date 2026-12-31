@@ -70,11 +70,6 @@ export function cathedral(kit: Kit, p: T.Object3D) {
   kit.box(g, '#4a332a', 0.012, 0.17, 0.1, -0.605, 0, 0)
   return g
 }
-/** Turning Torso: nine white blocks, and the top one looks the other way. */
-export function torso(kit: Kit, p: T.Object3D, x: number, z: number, y: number) {
-  const g = kit.group(p, x, y, z); kit.disk(g, '#c4c8ca', 0.2, 0.03)
-  for (let i = 0; i < 9; i++) for (let k = 0; k < 2; k++) { const o = kit.group(g, 0, 0.03 + i * 0.155 + k * 0.07, 0); o.rotation.y = 0.4 - ((i + k * 0.45) / 9) * 1.57; kit.disk(o, k ? '#eef1f2' : '#f8fafa', 0.125, k ? 0.066 : 0.07, 0, 0, 0, 0.125, 5); for (const s of [-1, 1]) kit.box(o, '#8fa3b4', 0.015, 0.05, 0.05, s * 0.11, 0.01, 0) }
-}
 /** Kärnan, the brick keep above Helsingborg. */
 export function karnan(kit: Kit, p: T.Object3D, x: number, z: number, y: number) {
   const g = kit.group(p, x, y, z), b = '#a4553f'; kit.disk(g, '#86b551', 0.34, 0.12, 0, -0.04, 0, 0.26, 16); kit.box(g, b, 0.24, 0.62, 0.24, 0, 0.08, 0); kit.box(g, b, 0.1, 0.78, 0.1, 0.12, 0.08, -0.1)

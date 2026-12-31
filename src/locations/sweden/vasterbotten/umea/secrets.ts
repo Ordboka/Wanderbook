@@ -13,7 +13,7 @@ type Key = [number, number, number, number]
 
 // ---------- very loud vegetables ----------
 function hardcore({ kit, root, sound, sparks, secret }: Stage) {
-  const s = kit.group(root, -5.9, G, 2.36), g = kit.live(s), black = '#26242b', FLOOR = 0.1
+  const s = kit.group(root, -5.9, G, 2.54), g = kit.live(s), black = '#26242b', FLOOR = 0.1
   kit.box(s, '#bfb5a6', 2.1, 0.618, 0.95, 0, -0.6, 0.03); kit.box(s, '#5a4636', 1.15, FLOOR, 0.42, 0, 0, -0.27); kit.box(s, '#7a5f48', 1.17, 0.012, 0.44, 0, FLOOR, -0.27)
   for (const x of [-0.53, 0.53]) { kit.rod(s, '#6b7078', [x, 0, -0.46], [x, 0.72, -0.46], 0.012); for (const y of [0, 0.15]) { kit.box(s, black, 0.17, 0.14, 0.13, x * 1.28, y, -0.3); kit.disk(s, '#55525c', 0.05, 0.012, x * 1.28, y + 0.07, -0.232, 0.05, 14).rotation.x = Math.PI / 2 } } kit.box(s, black, 1.1, 0.02, 0.02, 0, 0.71, -0.46); kit.box(s, '#2f5f45', 1.04, 0.34, 0.012, 0, 0.36, -0.46)
   // The banner needs no words: a carrot with a fist's worth of leaves.
