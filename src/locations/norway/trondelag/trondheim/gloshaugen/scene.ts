@@ -609,7 +609,7 @@ export default defineScene(place, {
       const half = (front: boolean) => { const g = vehicles.bus(kit, kit.live(root), 'atb', { len: 0.8, h: 0.31, w: 0.25, joint: front ? -1 : 1 }); if (front) kit.box(g, '#33394a', 0.12, 0.26, 0.2, -0.43, 0.08, 0); return g }
       const behind = 0.85 / len, traffic = [[half(true), 0.05, 1], [half(false), 0.05 - behind, 1], [half(true), 0.55, -1], [half(false), 0.55 - behind, -1], [kit.car(root, '#e4553d'), 0.22, 1], [kit.car(root, '#f3efe4'), 0.42, 1], [kit.car(root, '#3b78b8'), 0.15, -1], [kit.car(root, '#f2b632'), 0.8, -1]] as [T.Object3D, number, number][]
       every((t) => { for (const [g, from, way] of traffic) {
-        const k = (from + (t * 1.15) / len) % 1, u = way > 0 ? k : 1 - k; line.getPointAt(u, p); line.getTangentAt(u, d).multiplyScalar(way); const climb = (z: number) => 0.235 * hold(z, 9.7, 10.6, 13.3, 14.2), tilt = Math.atan2(climb(p.z + d.z * 0.2) - climb(p.z - d.z * 0.2), 0.4)
+        const k = (from + (t * 1.15) / len) % 1, u = way > 0 ? k : 1 - k; line.getPointAt(u, p); line.getTangentAt(u, d).multiplyScalar(way); const climb = (z: number) => 0.25 * part(z, 9.6, 10.72) * (1 - part(z, 13.18, 14.25)), tilt = Math.atan2(climb(p.z + d.z * 0.2) - climb(p.z - d.z * 0.2), 0.4)
         g.position.set(p.x - d.z * 0.16, 0.03 + climb(p.z), p.z + d.x * 0.16); g.rotation.set(0, Math.atan2(-d.z, d.x), tilt, 'YXZ'); g.scale.setScalar(Math.max(0.01, Math.min(1, k * 25, (1 - k) * 25)))
       } })
     }
