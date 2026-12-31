@@ -1,7 +1,7 @@
-// Lakes and big rivers for a place in Sweden, as water.json. Heights are not in it: the scene reads those from its own relief.json.
+// Lakes and big rivers for a place, as water.json. Heights are not in it: the scene reads those from its own relief.json.
 //
 //   npm run water -- sweden/dalarna [--least 6]     within the border of the county and a little around it; `least` is the smallest lake, in square km
-//   npm run water -- sweden --least 150             the big lakes only, for the map of the country
+//   npm run water -- sweden --least 150             the big lakes only, for the map of a country with counties
 //
 // Shores and rivers: Natural Earth 1:10m, public domain. See README.md.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs'
 
 const [place, ...rest] = process.argv.slice(2), least = +(rest[rest.indexOf('--least') + 1] || 6)
 if (!place) throw new Error('Usage: npm run water -- <location path> [--least 6]')
-const here = new URL(`../src/locations/${place}/`, import.meta.url), json = async (url) => JSON.parse(await readFile(url, 'utf8')), country = !place.includes('/')
+const here = new URL(`../src/locations/${place}/`, import.meta.url), json = async (url) => JSON.parse(await readFile(url, 'utf8')), country = existsSync(new URL('counties.json', here))
 const border = country ? Object.values(await json(new URL('counties.json', here))).flat() : await json(new URL('border.json', here))
 const lats = border.flatMap((r) => r.filter((_, i) => i % 2 === 0)), lons = border.flatMap((r) => r.filter((_, i) => i % 2)), low = (a) => a.reduce((x, y) => Math.min(x, y)), high = (a) => a.reduce((x, y) => Math.max(x, y))
 const [s, n, w, e] = [low(lats) - 0.25, high(lats) + 0.25, low(lons) - 0.5, high(lons) + 0.5], inside = ([lon, lat]) => lat > s && lat < n && lon > w && lon < e

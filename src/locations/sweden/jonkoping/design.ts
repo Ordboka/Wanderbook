@@ -8,11 +8,13 @@ const fir = (x: number, y: number, k: number) => `<path transform="translate(${x
 
 // A box of matches from the inside: a row of them, side by side, and one that has been lit.
 export default defineDesign(() => ({
+  about: 'Matches in a box, and two that have been lit. The safety match became famous from Jönköping, which sold it to the whole world. The buttons are matchboxes.',
   band: svg(160, 72, `<rect width="160" height="72" fill="#4f7fa8"/><path d="M0 0h160v6H0z" fill="#3b6489"/>${times(13, (i) => (i === 6 ? '' : match(8 + i * 12, 26 + ((i * 5) % 3) * 2, 60)))}${match(80, 34, 60)}${flame(80, 33, 1.05)}<path d="M0 58h160v14H0z" fill="${YELLOW}"/><path d="M0 58h160v2.500H0z" fill="${INK}" opacity=".25"/><path d="M0 63h160M0 68h160" stroke="${RED}" stroke-width="2"/>`),
   paper: '#fffaf0',
   pen: '#7a2620',
   accent: '#9a2c22',
   stamp: FOREST,
+  blank: `<path d="M6 14h26v20H6zM32 18h10v12H32M11 19h16v10H11z"/>`,
   face: 'Alegreya',
   north: RED,
   south: '#8a7a5c',

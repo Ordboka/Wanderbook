@@ -130,7 +130,7 @@ function listen({ kit, root, sound, secret }: Stage) {
   secret('listen', g, {
     seconds: 15.4,
     cues: [...women.map((_, i): Cue => [0.45 + i * 0.75, () => sound.note([67, 69, 64, 71][i], { voice: 'glass', dur: 0.3, vol: 0.05 })]), [ROAR, () => { sound.glide(190, 70, { dur: 2.2, vol: 0.16 }); sound.hiss({ from: 900, to: 160, dur: 2.2, vol: 0.28 }) }], [ROAR + 0.2, () => sound.glide(130, 60, { dur: 2, vol: 0.12 })], ...[8.9, 9.8, 10.7, 11.6].map((q, i): Cue => [q, () => sound.note([64, 67, 71, 72][i], { voice: 'glass', dur: 0.9, vol: 0.13 })]), [12.8, () => sound.tune('60:2 64:2 67:3', { bpm: 150, voice: 'organ', vol: 0.05 })]],
-    play: pose, solo: true, focus: 0.09, look: [0.2, 0.2, 0.05], walk: [[0, 10, 57], [7.8, 10, 57], [9.2, 16, 56, 0.85]], photo: 6.3,
+    play: pose, solo: true, focus: 0.09, look: [0.2, 0.2, 0.05], walk: [[0, 170, 50], [7.8, 170, 50], [9.2, 164, 50, 0.85]], photo: 6.3,
   })
   pose(0)
 }

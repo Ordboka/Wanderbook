@@ -171,9 +171,19 @@
     "treeline": {"look": true, "at": 10.9},
     "kungsleden": {"at": 8.3}
   },
+  "sweden/norrbotten/lulea": {
+    "tower": {"pitch": 50}
+  },
   "sweden/uppsala": {
     "linnaeus": {"zoom": 1.05, "dx": 0.08, "dy": -0.02},
     "mounds": {"zoom": 1.1, "dx": 0.04, "dy": -0.04},
     "rafts": {"yaw": 14, "pitch": 40, "zoom": 0.95, "dy": -0.05}
+  },
+  "sweden/vasterbotten/skelleftea": {
+    "bonnstan": {"zoom": 1.05, "dx": -0.12, "dy": 0.02},
+    "church": {"zoom": 0.5, "dy": -0.03},
+    "lejon": {"zoom": 1.1, "dx": 0.08},
+    "pulse": {"zoom": 1.15, "dx": 0.05},
+    "sara": {"zoom": 1.5}
   }
 }

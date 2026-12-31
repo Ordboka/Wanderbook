@@ -8,12 +8,14 @@ const pane = (x: number, y: number, w: number, h: number, pot = false) => `<path
 
 // A red cottage: boards, white corners, and somebody's geraniums in the window.
 export default defineDesign(() => ({
+  about: 'A red wooden cottage with white corners, and somebody’s geraniums in the window. The red paint began as a by-product of the copper mine in Falun. The buttons are the windows.',
   band: svg(120, 72, `${boards(120, 72)}<path d="M0 0h120v7H0zM0 66h120v6H0z" fill="${WHITE}"/><path d="M0 7h8v59H0z" fill="${WHITE}"/>${pane(26, 16, 28, 38, true)}${pane(76, 16, 28, 38, true)}`),
   tall: 0.8,
   paper: '#fbf8ef',
   pen: '#1b4f86',
   accent: '#8e3224',
   stamp: '#2d6ba3',
+  blank: `<path d="M8 42V22L24 9l16 13v20zM8 42h32M20 42V29h8v13M13 27h4v5h-4zM31 27h4v5h-4z"/>`,
   north: YELLOW,
   south: WHITE,
   css: `

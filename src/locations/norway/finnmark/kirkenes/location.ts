@@ -4,6 +4,7 @@ import { defineLocation } from '@/core/types'
 export default defineLocation({
   name: 'Varanger',
   kind: 'area',
+  also: ['Kirkenes', 'Vadsø', 'Vardø'],
   tagline: 'The far corner of Norway, around Kirkenes, Vadsø and Vardø: giant crabs, a very strict river, and neighbours who live two hours in the future.',
   coords: [69.7, 30.0],
   was: ['norway/kirkenes'],

@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Nordland',
   kind: 'area',
   tagline: 'Hundreds of kilometres of coast with a county attached. In summer nobody can say when it is bedtime.',
-  coords: [66.95, 13.2],
+  coords: [67.45, 15.75],
   was: ['norway/bodo#coastroad'],
   secrets: {
     lundehund: {

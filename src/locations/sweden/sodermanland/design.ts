@@ -10,11 +10,13 @@ const leo = () => `${times(12, (i) => `<circle cx="${(23 + 15.5 * Math.cos(i * 0
 
 // A lilac evening at Gripsholm. The buttons are the lion, who has seen people but was not seen by the man who stuffed him.
 export default defineDesign(() => ({
+  about: 'Gripsholm Castle on an evening when the lilacs are out. The buttons are its stuffed lion. People say that whoever stuffed him had never seen one, and once you have met him it is easy to believe.',
   band: svg(240, 72, `<rect width="240" height="72" fill="#cfc6f0"/><path d="M0 34h240v38H0z" fill="#f7e3d0"/><path d="M0 50h240v22H0z" fill="#6fa9c4"/><path d="M76 58V30h88v28z" fill="#c26a48" stroke="${INK}" stroke-width="1"/>${times(9, (i) => `<path d="M${84 + i * 9} 36v5M${84 + i * 9} 46v5" stroke="#fff3d8" stroke-width="2.400"/>`)}${tower(70, 13, 30)}${tower(170, 13, 30)}${tower(104, 10, 38)}<path d="M0 56q60-6 120 0t120 0v16H0z" fill="#8cc05a"/>${[14, 40, 206, 230].map((x, i) => bush(x, 57, i % 2 ? 0.9 : 1.1)).join('')}${times(34, (i) => `<circle cx="${(i * 43) % 240}" cy="${61 + ((i * 7) % 10)}" r="1.400" fill="#fff"/>`)}`),
   paper: '#fdf8f2',
   pen: INK,
   accent: '#7a4fae',
   stamp: '#a5432c',
+  blank: `<path d="M8 40V14q0-6 4-6t4 6v26M32 40V14q0-6 4-6t4 6v26M16 18h16M16 40h16V24a8 8 0 0 0-16 0M24 16v24M18 30h12"/>`,
   north: '#a5432c',
   south: CREAM,
   css: `
