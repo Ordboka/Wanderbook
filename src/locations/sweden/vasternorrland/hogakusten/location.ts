@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Höga kusten',
   kind: 'area',
   tagline: 'Red hills straight out of the sea, islands with one harbour each, and a mountain with a crack right through it.',
-  coords: [63.1, 18.5],
+  coords: [63.13, 18.7],
   secrets: {
     deep: {
       name: 'The mountain that fits in the sea',
@@ -37,7 +37,7 @@ King Charles XI had also been here, so it is called the King’s Cave. It is cal
       icon: '🛢️',
       difficulty: 'medium',
       clue: 'In the bay at the north end of Ulvön a boat has come in, with the whole family and a cow. A man with a fine hat is there already. He is counting.',
-      fact: 'Every spring families from Gävle, 250 kilometres further south, sailed up here with children, cows and all, and fished until autumn. From 1557 only they were allowed to. For that the king wanted every tenth barrel of salted herring.',
+      fact: 'Every spring families from Gävle, more than 250 kilometres south, sailed up here with children, cows and all, and fished until autumn. From 1557 only they were allowed to. For that the king wanted every tenth barrel of salted herring.',
       more: `They did it for more than four hundred years. The houses here in Sandviken were summer houses for work: the fish on the ground floor, the maids and farmhands in the loft above it.
 
 Nobody else was allowed to fish along the coast, but the farmers around here had a use for the visitors all the same. They bought salt from them, secretly, because the towns nearby had seen to it that this was forbidden too.

@@ -23,7 +23,7 @@ export function sights({ kit, root, sound, sparks, act, land }: Stage) {
     const splash = (at: number): Cue => [at, () => { sound.hiss({ from: 900, to: 260, dur: 0.7, vol: 0.16 }); sound.note(38, { voice: 'wood', vol: 0.16 }) }]
     const eye = kit.live(g, 0, 0.52, 0.2)
     act('crack', g, {
-      seconds: 14.5,
+      solo: true, seconds: 14.5,
       cues: [[0.5, () => sound.note(31, { voice: 'organ', dur: 2.2, vol: 0.12 })], ...[1, 1.5, 2, 2.4].map((s, i): Cue => [s, () => { sound.glide(120 + 30 * i, 70, { dur: 0.3, vol: 0.12, type: 'triangle' }); sparks.burst(V(X, height(X, Z) + 0.3 + 0.2 * i, Z + 0.5), { n: 12, colors: ['#ffb04a', '#ff6a1c', '#ffe08a'], speed: 0.7, up: 1.4, size: 0.035 }) }]), [3, () => sound.hiss({ from: 4000, to: 900, dur: 1.2, vol: 0.1 })], [4.3, () => sound.glide(70, 45, { dur: 2, vol: 0.15, type: 'sawtooth' })], splash(6.9), splash(7.7), splash(8.5), splash(9.2), [9.8, () => sound.hiss({ from: 500, to: 200, dur: 1, vol: 0.07 })], [12.2, () => sound.note(60, { voice: 'wood', vol: 0.12 })], [12.55, () => sound.note(64, { voice: 'wood', vol: 0.12 })], [13, () => sound.tune('67:.5 72:1.5', { bpm: 200, voice: 'glass', vol: 0.1 })]],
       play(t) {
         eye.position.set(0.03, 0.42 - 0.3 * hold(t, 10.2, 11.6, 14.3, 14.5), 0.2 + 0.4 * hold(t, 10.2, 11.6, 14.3, 14.5))
@@ -36,8 +36,8 @@ export function sights({ kit, root, sound, sparks, act, land }: Stage) {
         foam.forEach(({ f, i }) => { const k = ((t - 6.9) * 1.25 + i * 0.07) % 1, on = t > 6.9 && t < 9.7; f.visible = on && k > 0; const a = (i / 13 - 0.5) * 1.6; f.position.set(a * 0.45 + 0.25 * a * k, 0.38 + 0.75 * k * (1 - k) * (1.2 + 0.6 * dice(i, 2)), 0.78 - 0.2 * k); f.scale.setScalar(Math.max(0.001, 1.2 * Math.sin(Math.PI * Math.max(0, k)))) })
         // Three people, and it takes all six arms.
         crew.forEach((c, i) => {
-          const k = part(t, 10.5 + i * 0.25, 12 + i * 0.3), z = lerp(1.25, 0.62, k), slot = [-0.112, 0, 0.112][i], arms = ramp(t, 12.1 + i * 0.35, 12.4 + i * 0.35), hopUp = 0.02 * Math.abs(Math.sin(t * 9)) * hold(t, 13.1, 13.3, 14, 14.2)
-          seen(c.g, hold(t, 10.5 + i * 0.25, 10.8 + i * 0.25, 14.1, 14.5), 0.36); const x = bend(z) + slot; c.g.position.set(x, Math.max(0.035, gorgeHeight(bend(z), z)) + hopUp, z); c.g.rotation.y = k < 1 ? Math.PI : 0; c.walk(t * 10 + i, k > 0 && k < 1 ? 0.6 : 0); if (k >= 1) { c.g.rotation.y = Math.PI * (1 - ramp(t, 12 + i * 0.3, 12.3 + i * 0.3)); c.armL.rotation.set(0, 0, -1.5 * arms); c.armR.rotation.set(0, 0, 1.5 * arms) }
+          const k = part(t, 10.5 + i * 0.25, 12 + i * 0.3), z = lerp(1.25, 0.62, k), slot = [-0.112, -0.012, 0.088][i], arms = ramp(t, 12.1 + i * 0.35, 12.4 + i * 0.35), hopUp = 0.02 * Math.abs(Math.sin(t * 9)) * hold(t, 13.1, 13.3, 14, 14.2)
+          seen(c.g, hold(t, 10.5 + i * 0.25, 10.8 + i * 0.25, 14.1, 14.5), 0.36); const x = bend(z) + slot; c.g.position.set(x, Math.max(0.035, gorgeHeight(bend(z), z)) + hopUp, z); c.g.rotation.y = k < 1 ? Math.PI : 0; c.armL.rotation.set(0, 0, 0); c.armR.rotation.set(0, 0, 0); c.walk(t * 10 + i, k > 0 && k < 1 ? 0.6 : 0); if (k >= 1) { c.g.rotation.y = Math.PI * (1 - ramp(t, 12 + i * 0.3, 12.3 + i * 0.3)); c.armL.rotation.set(0, 0, -1.5 * arms); c.armR.rotation.set(0, 0, 1.5 * arms) }
         })
       },
       focus: 0.14, look: eye, walk: [[0, 4, 24], [10.2, 4, 24], [11.6, -5, 20, 0.5]], photo: 13.6,
@@ -47,7 +47,7 @@ export function sights({ kit, root, sound, sparks, act, land }: Stage) {
   // ---------- the chapel, which is four years younger than its door ----------
   {
     const [X, Z] = SPOT.chapel, Y = height(X, Z), g = kit.live(root, X, Y, Z), house = kit.live(g); house.rotation.y = 0.42
-    const c = chapel(kit, house), tower = kit.group(house, 0.52, 0, 0.12), bell = belfry(kit, tower); fence(kit, house, [[-0.5, -0.56], [-0.5, 0.78], [-0.12, 0.78]], () => 0); fence(kit, house, [[0.12, 0.78], [0.82, 0.78], [0.82, -0.56], [-0.5, -0.56]], () => 0); for (const s of [-1, 1]) kit.box(house, '#4f3b34', 0.03, 0.2, 0.03, s * 0.12, -0.02, 0.78)
+    const c = chapel(kit, house), tower = kit.group(house, 0.52, 0, 0.12), bell = belfry(kit, tower); fence(kit, house, [[-0.74, -0.56], [-0.74, 0.78], [-0.12, 0.78]], () => 0); fence(kit, house, [[0.12, 0.78], [0.82, 0.78], [0.82, -0.56], [-0.74, -0.56]], () => 0); for (const s of [-1, 1]) kit.box(house, '#4f3b34', 0.03, 0.2, 0.03, s * 0.12, -0.02, 0.78)
     // The number has its last figure on a board of its own.
     const board = kit.group(house, 0, 0.27, c.D / 2 + 0.185); kit.box(board, '#f3ead4', 0.25, 0.1, 0.012, 0, 0, 0); for (const s of [-1, 1]) kit.rod(board, '#4f3b34', [s * 0.1, -0.27, -0.004], [s * 0.1, 0.02, -0.004], 0.008); const ink = { bg: '#f3ead4', ink: '#5f261f', font: '800 96px Georgia, serif' }; [...'1622'].forEach((d, i) => { const m = kit.sign(board, d, 0.09, -0.084 + i * 0.056, 0.05, 0.0085, ink); m.scale.x = 0.62 })
     const fish = kit.live(house); kit.ball(fish, '#b9cbd6', 0.018, 0, -0.05, 0, 0.05, 0.012); kit.ball(fish, '#5f7f95', 0.012, 0.007, -0.05, -0.002, 0.045, 0.011); kit.cone(fish, '#8fa9b8', 0.02, 0.03, 0, -0.115, 0, 5); kit.ball(fish, '#1c1618', 0.003, 0.006, -0.018, 0.011); kit.rod(fish, '#8a6a4c', [0, 0, 0], [0, 0.02, 0], 0.003)
@@ -64,12 +64,12 @@ export function sights({ kit, root, sound, sparks, act, land }: Stage) {
       play(t) {
         const off = hold(t, 0.4, 1.7, 9, 10.2); c.roof.position.set(0.0, c.H + 0.42 * off, -0.42 * off); c.roof.rotation.x = -0.5 * off
         // One drills, on the long side.
-        const push = part(t, 1.9, 3.6), pull = ramp(t, 3.8, 4.3), D = driller; seen(D.g, hold(t, 0.8, 1.1, 13.9, 14.4), 0.46); D.g.position.set(SIDE - 0.05 - 0.09 * pull, 0, -0.08); D.g.rotation.y = Math.PI / 2 * (1 - 1.0 * ramp(t, 4.4, 4.8)); D.armL.rotation.set(-1.45 * hold(t, 1.4, 1.8, 4.2, 4.6), 0, 0); D.armR.rotation.set(-1.45 * hold(t, 1.4, 1.8, 4.2, 4.6) - 0.0, 0, 0); D.g.position.y = 0.012 * Math.abs(Math.sin(t * 9)) * hold(push, 0, 0.1, 0.9, 1)
+        const push = part(t, 1.9, 3.6), pull = ramp(t, 3.8, 4.3), D = driller; seen(D.g, hold(t, 0.8, 1.1, 13.9, 14.4), 0.46); D.g.position.set(SIDE - 0.05 - 0.09 * pull - 0.13 * ramp(t, 7.6, 8.2), 0, -0.08); D.g.rotation.y = Math.PI / 2 * (1 - 1.0 * ramp(t, 4.4, 4.8)); D.armL.rotation.set(-1.45 * hold(t, 1.4, 1.8, 4.2, 4.6), 0, 0); D.armR.rotation.set(-1.45 * hold(t, 1.4, 1.8, 4.2, 4.6) - 0.0, 0, 0); D.g.position.y = 0.012 * Math.abs(Math.sin(t * 9)) * hold(push, 0, 0.1, 0.9, 1)
         drill.visible = t > 1.2 && t < 4.6; drill.position.set(SIDE + 0.12 + 0.07 * push - 0.15 * pull, 0.145, -0.08); drill.rotation.set(t * 14 * (push > 0 && push < 1 ? 1 : 0), Math.PI, 0); drill.scale.setScalar(Math.max(0.001, hold(t, 1.2, 1.5, 4.3, 4.6)))
         chips.forEach((q, i) => { const k = ((t - 2) * 1.4 + i / 8) % 1; q.visible = push > 0 && push < 1 && k > 0; q.position.set(-0.27 - 0.1 * k, 0.145 - 0.16 * k * k + 0.05 * k, -0.08 + 0.1 * (dice(i, 1) - 0.5)) })
         // What comes out is longer than the wall is thick. It is a long story.
         const long = ramp(t, 3.8, 4.9); core.visible = t > 3.8 && t < 14.4; core.position.set(SIDE - 0.02, 0.13, 0.62); core.rotation.set(-Math.PI / 2, 0, 0); core.scale.set(1, Math.max(0.001, long * (1 - ramp(t, 13.9, 14.4))), 1)
-        const R = reader, walk = part(t, 5, 7.8), zz = lerp(0.6, -0.16, walk); seen(R.g, hold(t, 3.4, 3.8, 13.9, 14.4), 0.46); R.g.position.set(SIDE - 0.15, 0, zz); R.g.rotation.y = lerp(1.35, 0.6, ramp(t, 7.9, 8.3)); R.walk(t * 8, walk > 0 && walk < 1 ? 0.35 : 0); R.armR.rotation.x = -1.15 * hold(t, 4.8, 5, 7.8, 8.1) - 2.6 * ramp(t, 8, 8.3); R.armL.rotation.x = -2.6 * ramp(t, 8, 8.3); R.head.rotation.x = 0.45 * hold(t, 4.8, 5, 7.8, 8.1); glass.visible = t < 8.05
+        const R = reader, walk = part(t, 5, 7.8), zz = lerp(0.6, 0.12, walk); seen(R.g, hold(t, 3.4, 3.8, 13.9, 14.4), 0.46); R.g.position.set(SIDE - 0.15, 0, zz); R.g.rotation.y = lerp(1.35, 0.6, ramp(t, 7.9, 8.3)); R.walk(t * 8, walk > 0 && walk < 1 ? 0.35 : 0); R.armR.rotation.x = -1.15 * hold(t, 4.8, 5, 7.8, 8.1) - 2.6 * ramp(t, 8, 8.3); R.armL.rotation.x = -2.6 * ramp(t, 8, 8.3); R.head.rotation.x = 0.45 * hold(t, 4.8, 5, 7.8, 8.1); glass.visible = t < 8.05
         const joy = hold(t, 8, 8.35, 13.7, 14.2); found.visible = joy > 0.01; found.scale.setScalar(Math.max(0.001, pop(joy))); found.position.set(SIDE - 0.13, 0.285, zz + 0.04); found.rotation.y = 0.6
         // The sexton comes round the corner, looks at one number, and then at the other.
         const k1 = part(t, 8.4, 9.5), k2 = part(t, 10.1, 11), S = [0.2, 0.62] as P2, B = [0.095, 0.665] as P2, gone = part(t, 11.6, 12.2), sx = lerp(lerp(0.36, S[0], k1), B[0], k2), sz = lerp(lerp(-0.1, S[1], k1), B[1], k2); seen(sexton, hold(t, 8.4, 8.7, 14, 14.4), 0.46); sexton.position.set(sx + 0.16 * gone, 0.01 * Math.abs(Math.sin(t * 10)) * ((k1 > 0 && k1 < 1) || (k2 > 0 && k2 < 1) || (gone > 0 && gone < 1) ? 1 : 0), sz + 0.03 * gone)
@@ -90,7 +90,7 @@ export function sights({ kit, root, sound, sparks, act, land }: Stage) {
     })
     const boss = doll(kit, base, '#23314a', { trousers: '#23314a', hat: '#23314a', hair: '#e8e4dc' }), wave = limb(kit, boss, '#23314a', 1); const photo = kit.person(base, 0, 0, 0, { coat: '#6d5a48', trousers: '#3a3036', size: 0.42, hair: '#6d4630' })
     const cam = kit.live(base); for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.5; kit.rod(cam, '#8a6a4c', [0, 0.13, 0], [Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05], 0.005) } kit.box(cam, '#5a3a2a', 0.06, 0.055, 0.05, 0, 0.13, 0); kit.disk(cam, '#c9922f', 0.014, 0.02, 0, 0.158, -0.03, 0.014, 8).rotation.x = -Math.PI / 2; const cloth = kit.live(cam, 0, 0.19, 0.03); kit.box(cloth, '#23212a', 0.075, 0.012, 0.09, 0, 0, 0.03); kit.box(cloth, '#23212a', 0.075, 0.06, 0.012, 0, -0.055, 0.075)
-    const beam = kit.live(base, s.lamp[0], s.lamp[1], s.lamp[2]), ray = kit.mesh(beam, new T.ConeGeometry(0.34, 1.5, 20, 1, true).translate(0, -0.75, 0), new T.MeshBasicMaterial({ color: '#fff3b0', transparent: true, opacity: 0.4, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending })); ray.rotation.x = -Math.PI / 2 + 0.48; const flash = kit.halo(base, '#fff6c8', 1.6, s.lamp[0], s.lamp[1], 0.05, { always: true, strength: 1 }), schoolbell = kit.live(folk[4].o, 0.1, 0.24, 0.1); kit.cone(schoolbell, '#d9a53a', 0.035, 0.05, 0, -0.04, 0, 8)
+    const beam = kit.live(base, s.lamp[0], s.lamp[1], s.lamp[2]), ray = kit.mesh(beam, new T.ConeGeometry(0.3, 1.2, 20, 1, true).translate(0, -0.6, 0), new T.MeshBasicMaterial({ color: '#fff3b0', transparent: true, opacity: 0.4, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending })); ray.rotation.x = -Math.PI / 2 + 0.48; const flash = kit.halo(base, '#fff6c8', 1.6, s.lamp[0], s.lamp[1], 0.05, { always: true, strength: 1 }), schoolbell = kit.live(folk[4].o, 0.1, 0.24, 0.1); kit.cone(schoolbell, '#d9a53a', 0.035, 0.05, 0, -0.04, 0, 8)
     const PH: P2 = [-0.3, 0.6], scale = [48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81]
     act('light', g, {
       seconds: 14.5,
@@ -108,7 +108,7 @@ export function sights({ kit, root, sound, sparks, act, land }: Stage) {
         const b = hold(t, 8.3, 8.8, 13.2, 13.8); seen(boss, b, 0.3); boss.position.set(s.lamp[0], s.H + 0.015, 0.082); boss.rotation.y = 0; wave.rotation.set(0, 0, (2.3 + 0.35 * Math.sin(t * 12)) * hold(t, 8.8, 9, 10, 10.2) + 0.2)
         const lit = hold(t, 10.2, 10.45, 11.5, 12); beam.visible = lit > 0.01; (ray.material as T.MeshBasicMaterial).opacity = 0.3 * lit; beam.rotation.y = -0.87; flash.material.opacity = 0.7 * lit
       },
-      focus: 0.1, look: [0.02, 0.05, 0.2], walk: [[0, 14, 22]], photo: 10.9,
+      focus: 0.095, look: [0.02, 0.11, 0.2], walk: [[0, 14, 22]], photo: 10.9,
     })
   }
 
