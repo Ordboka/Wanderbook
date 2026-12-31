@@ -122,6 +122,8 @@ export class Logbook {
     // The titles are in fonts that arrive a moment later, and may be wider.
     document.fonts.addEventListener('loadingdone', () => { if (this.box.open) this.book.fit() })
   }
+  /** From the moment it opens until it begins to close. */
+  get isOpen() { return this.box.open && !this.box.classList.contains('closing') }
   open(place: Place) {
     this.wanted++
     this.chosen = place
@@ -357,7 +359,7 @@ export class Logbook {
   /** The latest finds, for the lid. Many more than fit there, because some may have no picture. */
   private snaps() {
     const all = spreads.flatMap((s, at) => (s.id && this.found(s) ? [{ s, at, day: +this.progress.when(s.place!.path, s.id)! }] : []))
-    return all.sort((a, b) => b.day - a.day).map(({ s, at }) => ({ name: this.info(s).name, picture: () => picture(s.place!.path, s.id!), open: () => this.show(at) }))
+    return all.sort((a, b) => b.day - a.day).map(({ s, at }) => ({ name: this.info(s).name, picture: () => picture(s.place!.path, s.id!, true), open: () => this.show(at) }))
   }
   /** Whether the account is there matters: then it is about every device. */
   private async empty() {
@@ -464,16 +466,16 @@ export class Logbook {
     return h('h4', {}, h(`span.key.${kind}`, {}, name), h('small', {}, text))
   }
   /** A stamp with its picture, or an empty frame. */
-  private stamp(s: Spread) {
+  private stamp(s: Spread, small = false) {
     const { icon } = this.info(s)
     if (!this.found(s)) return h(`div.photo.empty.${s.kind!}`, {}, h('span', {}, s.kind === 'sight' ? icon : '?'))
     const el = h(`div.photo.stamp.${s.kind!}`, { 'data-country': country(s.place!) }, h('span', {}, icon), postmark(s.place!, this.progress.when(s.place!.path, s.id!)!))
-    void picture(s.place!.path, s.id!).then((src) => { if (src) el.firstElementChild!.replaceWith(h('img', { src, alt: '' })) })
+    void picture(s.place!.path, s.id!, small).then((src) => { if (src) el.firstElementChild!.replaceWith(h('img', { src, alt: '' })) })
     return el
   }
   private small(s: Spread, at: number) {
     const found = this.found(s), secret = !found && s.kind === 'secret', name = secret ? words[(this.info(s) as SecretInfo).difficulty] : this.info(s).name
-    return h('li', {}, h('button', { 'data-id': s.id, 'aria-label': found ? name : secret ? `Not found yet: ${name}` : `Not seen yet: ${name}`, onclick: () => this.show(at) }, this.stamp(s), h(found ? 'b' : 'span.not', {}, name)))
+    return h('li', {}, h('button', { 'data-id': s.id, 'aria-label': found ? name : secret ? `Not found yet: ${name}` : `Not seen yet: ${name}`, onclick: () => this.show(at) }, this.stamp(s, true), h(found ? 'b' : 'span.not', {}, name)))
   }
 
   /** The texts did not arrive: no connection, or a new version of the site since this page was opened. */
