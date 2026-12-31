@@ -1,171 +1,97 @@
 import * as T from 'three'
-import { bake, paint } from '@/engine/bake'
-import { TAU, dice, hold, lerp, part, pop, ramp } from '@/engine/ease'
-import { defineFinale, SUNRISE, type Cue } from '@/engine/party'
-import { fire } from './shared'
+import { dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
+import { coat } from '@/engine/landscape'
+import { SUNRISE, defineFinale, type Cue } from '@/engine/party'
+import { V, away } from '@/engine/stagecraft'
+import { cast, type Who } from './cast'
+import { homes, many, poles, seasons, somebody, village } from './story'
+import { COAST, COUNTIES, atlas, clear, isTall, land, score, sea, views, type County } from './stage'
 
-// From the southern tip to the North Cape: high places by the sea, each within sight of the next.
-const CHAIN: [lat: number, lon: number][] = [[58.05, 7.15], [58.45, 6.2], [59.05, 6.1], [59.75, 5.9], [60.4, 5.7], [61.1, 5.5], [61.85, 5.6], [62.45, 6.6], [63.05, 8.3], [63.75, 9.9], [64.6, 11.4], [65.5, 12.6], [66.4, 13.4], [67.3, 14.8], [68.2, 16.2], [69.05, 18], [69.7, 20], [70.2, 22.4], [70.75, 25.4]]
-const shift = (tune: string, by: number) => tune.replace(/(\d+):/g, (_, n) => `${+n + by}:`)
-// In the Hall of the Mountain King, by Grieg: on tiptoe first, then faster and faster.
-const KING = ['47:.5 49:.5 50:.5 52:.5 54:.5 50:.5 54:1 53:.5 49:.5 53:1 52:.5 48:.5 52:1', '47:.5 49:.5 50:.5 52:.5 54:.5 50:.5 54:.5 59:.5 57:.5 54:.5 50:.5 54:.5 57:2']
-const BPM = [134, 176, 226, 284, 340]
-
-// The flag: 22 by 16, and what each colour is made of.
-const WIDE = 22, HIGH = 16, flag = (x: number, y: number) => { const a = x >= 6 && x < 10, b = y >= 6 && y < 10; return (x >= 7 && x < 9) || (y >= 7 && y < 9) ? 2 : a || b ? 1 : 0 }
-
-// Where the trolls come up: east of the country, some out of the Baltic Sea and some out of the ground next door. Big enough to be mountains later.
-const SPRAY = ['#ffffff', '#a9ddec'], SOIL = ['#8a7560', '#a9b68f', '#6b5a48']
-const TROLLS = [{ x: 6.5, z: -3.5, size: 9.5, dust: SPRAY }, { x: 0.8, z: 5.5, size: 6, dust: SPRAY }, { x: 11.6, z: -10.5, size: 6.6, dust: SOIL }, { x: -2.2, z: 11.6, size: 4, dust: SOIL }, { x: 16.4, z: -15.5, size: 4.4, dust: SOIL }, { x: 5.4, z: 4.6, size: 2.6, dust: SOIL }]
+/** From the south to the north, and where each of them stands. */
+const SEATS: [County, number, number][] = [['agder', -16.4, 16.9], ['rogaland', -18.2, 14.6], ['telemark', -14.3, 14.7], ['vestfold', -11.95, 15.5], ['ostfold', -9.7, 15.4], ['oslo', -10.9, 13.1], ['akershus', -9.1, 13], ['buskerud', -12.9, 12], ['vestland', -17, 9.7], ['innlandet', -10.4, 8.6], ['more-romsdal', -14.4, 4.9], ['trondelag', -8.9, 1.9], ['nordland', -3.6, -6.6], ['troms', 1.9, -14], ['finnmark', 8, -16.6]]
+const HUES = ['#ff4a5e', '#ffffff', '#5b8dff']
+const WAVE = 'vec3 w=position;w.z+=.35*sin(w.x*.55+time*1.1)+.18*sin(w.x*1.3-time*1.7);w.y+=.12*sin(w.x*.8+time*.9);'
 
 export default defineFinale({
-  text: 'For more than 800 years, fires on mountain tops warned Norway of enemy ships: one guard lit his beacon, the next one saw it and lit his. Tonight they woke somebody else. Trolls are bad at watching the clock. The flag is 216 red cabins, 64 white sheep and 72 blue fish.',
-  source: 'https://www.uis.no/en/museum-of-archaeology/archaeology/viking-beacons-militarism-in-northern-europe',
+  text: 'All over the world people hear morning in a Norwegian fjord when they hear Morning Mood. Edvard Grieg wrote it for Peer Gynt, for a sunrise in the desert of Morocco, where Peer is stranded, very far from home. He got the fjord in anyway.',
+  source: 'https://en.wikipedia.org/wiki/Morning_Mood',
 
-  show({ kit, root, sound, sparks, works, locate, facing, sky, reach, perform }) {
-    const spots = CHAIN.map(([a, b]) => locate(a, b)), fires = spots.map((v) => {
-      for (const a of [0, 1.05, 2.1]) kit.rod(root, '#6b4a35', [v.x - 0.22 * Math.cos(a), v.y - 0.03, v.z - 0.22 * Math.sin(a)], [v.x + 0.12 * Math.cos(a), v.y + 0.34, v.z + 0.12 * Math.sin(a)], 0.035)
-      return fire(kit, root, v.x, v.y + 0.12, v.z, 1.5)
-    })
-    const bars: number[] = []
-    let DAWN = 0.3
-    for (const b of BPM) { bars.push(DAWN); DAWN += 480 / b }
-    const STONE = DAWN + 1.5, WAKE = bars[2] - 1.2, FLAG = STONE + 2.6, UP = FLAG + 5.2, END = UP + 5.6, when = (i: number) => 0.5 + (WAKE + 0.6) * (i / (spots.length - 1)) ** 0.72
+  // It is still night. Edvard Grieg taps on his stand. Every note belongs to somebody in another county, and each one sends a ribbon of light into the sky. When all of them play, the ribbons are woven into a flag of northern lights. The polar bear has one single note, and has been counting since the beginning. It is what the sun was waiting for: the light comes over the hills, the flag comes down out of the sky, the mountains turn to gold one by one, and somebody comes out on the step in pyjamas, with a cup of coffee, and looks at it all. Then doors open, every house puts up its own flag, and everybody comes out into the morning.
+  show(stage) {
+    const { kit, root, sound, sparks } = stage, tall = isTall(), { floor } = land(), GO = 1.9, STEP = 0.43, TUNE = [79, 76, 74, 72, 74, 76, 79, 76, 74, 72, 74, 76, 79, 76, 79, 81, 76, 81, 79, 76, 74, 72], ALL = GO + TUNE.length * STEP + 0.35, BEAR = ALL + 3.4, TING = BEAR + 2.3, DAWN = TING + 1.1, STEP2 = 0.42, NOON = DAWN + 24 * STEP2, LAST = NOON + 22 * STEP2, END = LAST + 3.2, clock = { t: 0 }
+    const YAW = COAST + 180; let v0 = 9; const probe = V(); while (v0 > 2 && floor(sea(-6.6, v0, 0, probe).x, probe.z) < 0.04) v0 -= 0.1; const STEP0 = sea(-6.6, v0 + 0.9); clear(stage, (x, z) => Math.hypot(x - STEP0.x, z - STEP0.z) < 3.4 || SEATS.some(([, a, b]) => Math.hypot(x - a, z - b) < 1.15) || Math.hypot(x + 5.6, z - 9.6) < 1.6); away(root, stage.target('slowtv'))
 
-    // ---------- trolls: 1 tall, and then as big as they are ----------
-    const trolls = TROLLS.map(({ x, z, size, dust }, i) => {
-      const g = kit.live(root, x, 0, z), skins = ['#7d8a5c', '#8a7a5a', '#6f8468'], alive = kit.live(g), stone = kit.live(g)
-      const build = (p: T.Object3D, rock: boolean) => {
-        const skin = rock ? '#8d9095' : skins[i % 3], dark = rock ? '#74777d' : '#5b4a38', hair = rock ? '#9da0a4' : ['#3b2f26', '#a35a2a', '#d8cdb8'][i % 3], cloth = rock ? '#7f8288' : ['#8a3f2f', '#3f5f7a', '#6a4a7a'][i % 3]
-        kit.lathe(p, skin, [[0, 0], [0.2, 0.02], [0.25, 0.18], [0.21, 0.38], [0.12, 0.5], [0, 0.52]], 0, 0.06, 0, 14)
-        kit.lathe(p, cloth, [[0.235, 0], [0.262, 0.1], [0.255, 0.2], [0.2, 0.21]], 0, 0.1, 0, 14)
-        const head = kit.live(p, 0, 0.56, 0.03)
-        kit.ball(head, skin, 0.19, 0, 0.1, 0, 0.17, 0.17); kit.ball(head, skin, 0.055, 0, 0.07, 0.22, 0.05, 0.11)
-        for (const s of [-1, 1]) {
-          const ear = kit.cone(head, skin, 0.05, 0.2, s * 0.16, 0.12, 0, 6); ear.rotation.z = -s * 1.2
-          kit.ball(head, rock ? '#a5a8ac' : kit.lit('#ffe27a'), 0.032, s * 0.075, 0.15, 0.145); if (!rock) kit.ball(head, '#1f1a14', 0.014, s * 0.075, 0.15, 0.174)
-          kit.box(head, hair, 0.09, 0.022, 0.04, s * 0.075, 0.185, 0.145).rotation.z = -s * 0.25
-        }
-        kit.box(head, dark, 0.17, 0.02, 0.03, 0, -0.01, 0.15); kit.box(head, '#f3ecd6', 0.028, 0.05, 0.025, 0.05, -0.005, 0.165)
-        for (let k = 0; k < 9; k++) { const a = (k / 9) * TAU, c = kit.cone(head, hair, 0.05, 0.17, 0.1 * Math.cos(a), 0.2, 0.09 * Math.sin(a) - 0.03, 5); c.rotation.set(0.7 * Math.sin(a), 0, -0.7 * Math.cos(a)) }
-        const limb = (s: number, y: number, long: number, r: number, at: number) => { const l = kit.live(p, s * at, y, 0); kit.rod(l, skin, [0, 0, 0], [0, -long, 0], r); kit.ball(l, skin, r * 1.5, 0, -long, 0.02, r * 1.2, r * 1.7); return l }
-        return { head, arms: [-1, 1].map((s) => limb(s, 0.45, 0.3, 0.05, 0.2)), legs: [-1, 1].map((s) => limb(s, 0.12, 0.16, 0.065, 0.11)) }
-      }
-      const parts = [build(alive, false), build(stone, true)]
-      // What grows on a troll that stands still for long enough.
-      const woods = kit.live(g); kit.ball(woods, '#f4f8fa', 0.17, 0, 0.8, -0.01, 0.07, 0.15)
-      for (let k = 0; k < 9; k++) { const a = k * 2.4, y = 0.32 + 0.022 * k; kit.spruce(woods, 0.2 * Math.cos(a), 0.17 * Math.sin(a), 0.16, y, { snow: k > 5 }) }
-      return { g, alive, stone, woods, parts, x, z, size, dust, up: WAKE + i * 0.4, away: END - 1.6 + i * 0.12 }
-    })
-    // ---------- what the flag is made of: one of each, about 1 big, facing us ----------
-    const shape = (draw: (g: T.Group) => void) => { const g = new T.Group(); draw(g); bake(g); return (g.children[0] as T.Mesh).geometry }
-    const cabin = shape((g) => {
-      kit.cut(g, '#c8102e', [[-0.43, -0.48], [0.43, -0.48], [0.43, 0.1], [0, 0.44], [-0.43, 0.1]], 0.6)
-      for (const s of [-1, 1]) { const roof = kit.box(g, '#a50d26', 0.6, 0.07, 0.7, s * 0.24, 0.26, 0); roof.rotation.z = -s * 0.67; kit.box(g, '#f4e9d8', 0.13, 0.15, 0.03, s * 0.2, -0.16, 0.3) }
-    })
-    const sheep = shape((g) => {
-      kit.ball(g, '#ffffff', 0.4, 0, 0.02, 0, 0.35, 0.32)
-      for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU; kit.ball(g, '#f6f4ee', 0.17, 0.32 * Math.cos(a), 0.02 + 0.26 * Math.sin(a), 0.08) }
-      kit.ball(g, '#4a403c', 0.1, 0, 0.06, 0.36, 0.13, 0.1); for (const s of [-1, 1]) { kit.ball(g, '#4a403c', 0.07, s * 0.13, 0.13, 0.32, 0.03, 0.03); kit.box(g, '#4a403c', 0.07, 0.16, 0.07, s * 0.16, -0.48, 0.05) }
-    })
-    const fish = shape((g) => {
-      kit.ball(g, '#17409c', 0.42, 0.06, 0, 0, 0.36, 0.2)
-      kit.cut(g, '#0f2f7d', [[-0.2, 0], [-0.5, 0.36], [-0.42, 0], [-0.5, -0.36]], 0.1)
-      kit.ball(g, '#ffffff', 0.065, 0.27, 0.08, 0.16); kit.ball(g, '#101828', 0.032, 0.285, 0.08, 0.215)
-    })
-    const pieces = [cabin, sheep, fish].map((geometry, kind) => {
-      const spots: { x: number; y: number; from: T.Vector3; go: number; seed: number }[] = []
-      for (let x = 0; x < WIDE; x++) for (let y = 0; y < HIGH; y++) if (flag(x, y) === kind) {
-        const seed = x * HIGH + y, [a, b] = CHAIN[Math.floor(dice(seed, 1) * CHAIN.length)], from = locate(a, b)
-        // Cabins from the coast, sheep from the hills behind it, and fish from the sea outside.
-        from.x += (kind === 0 ? 0.3 : kind === 1 ? 1.4 : -1.8) + 1.2 * (dice(seed, 2) - 0.5); from.z += 1.4 * (dice(seed, 3) - 0.5)
-        spots.push({ x: x + 0.5 - WIDE / 2, y: y + 0.5 - HIGH / 2, from, seed, go: FLAG + 0.12 * x + 0.9 * dice(seed, 4) })
-      }
-      const mesh = new T.InstancedMesh(geometry, paint, spots.length)
-      mesh.frustumCulled = false
-      mesh.userData.ghost = true
-      root.add(mesh)
-      return { mesh, spots, kind }
-    })
-    const spot = new T.Object3D(), goal = new T.Vector3()
-    const sun = kit.live(root)
-    kit.ball(sun, kit.lit('#ffd98a'), reach * 0.1); kit.halo(sun, '#ffb45e', reach * 0.95, 0, 0, 0, { always: true, strength: 0.7 })
+    // ---------- the players ----------
+    const spots = SEATS.map(([, x, z]) => V(x, floor(x, z), z)), band = cast(kit, root, ...SEATS.map(([w]) => w as Who)), bear = cast(kit, root, 'svalbard')[0], ICE = V(1.2, 0, -21.2), floe = kit.live(root, ICE.x, 0, ICE.z); kit.disk(floe, '#f4fafd', 1.15, 0.16, 0, -0.04, 0, 1.0, 11)
+    const beam = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, vertexShader: 'varying float h;varying vec3 c;attribute vec3 position2;void main(){h=uv.y;c=instanceColor;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'varying float h;varying vec3 c;void main(){gl_FragColor=vec4(c*pow(1.-h,1.7)*.42,1.);}' }); beam.vertexShader = beam.vertexShader.replace('attribute vec3 position2;', '')
+    const beams = new T.InstancedMesh(new T.CylinderGeometry(0.42, 0.62, 1, 18, 1, true).translate(0, 0.5, 0), beam, 16); beams.userData.keep = beams.userData.live = beams.userData.ghost = true; beams.frustumCulled = false; root.add(beams); for (let i = 0; i < 16; i++) beams.setColorAt(i, new T.Color(i === 15 ? '#7f9fd0' : HUES[i % 3]))
+    const triangle = kit.live(root); { const v: [number, number, number][] = [[-0.2, 0, 0], [0.2, 0, 0], [0, 0.34, 0]]; for (let i = 0; i < 3; i++) kit.rod(triangle, '#e6ebf0', v[i], v[(i + 1) % 3], 0.02); kit.rod(triangle, '#c23a2c', [0, 0.34, 0], [0, 0.55, 0], 0.008) } const stick = kit.live(root); kit.rod(stick, '#e6ebf0', [0, 0, 0], [0.26, 0.05, 0], 0.014)
 
-    const stomp = (at: number, i: number, loud = 1): Cue => [at, () => {
-      const { x, z, size, dust } = trolls[i % trolls.length]
-      sound.hiss({ from: 130, to: 45, dur: 0.22, vol: 0.2 * loud })
-      sparks.burst([x, 0.2, z], { n: 16, colors: dust, up: 0.45 * size, speed: 0.35 * size, size: 0.02 * size, gravity: 7 })
-    }]
-    const steps: Cue[] = bars.slice(2).flatMap((from, k) => [0, 2, 4, 6].map((b, j) => stomp(from + (b * 60) / BPM[k + 2], j + k)))
-    const chord = (...notes: number[]) => notes.forEach((n) => sound.note(n, { voice: 'organ', dur: 2.6, vol: 0.06 }))
-    const mood: Cue[] = ['79 76 74 72 74 76', '79 76 74 72 74:.5 76:.5 74:.5 76:.5', '79 76 79 81 83 86', '84:3 79:1 76:1 79:1', '84:5'].map((tune, i) => [STONE + 1.4 + i * 2.1, () => { sound.tune(tune, { bpm: 172, voice: 'bell', vol: 0.13 }); if (i > 2) sound.tune(['84:3 88:3', '91:5'][i - 3], { bpm: 172, voice: 'brass', vol: 0.06 }); chord(...[[48, 55, 64], [48, 57, 64], [43, 55, 62], [48, 55, 60, 64], [36, 48, 55, 60, 64]][i]) }])
-    const [south, west, north] = [spots[1], spots[7], spots[16]]
+    // ---------- Edvard Grieg, 1.52 m and today a bit more ----------
+    const PLACE = V(-5.6, 0, 9.6), master = kit.live(root, PLACE.x, 0.0, PLACE.z), big = 3.1; kit.box(master, '#6b4128', 1.5, 0.35, 1.3, 0, 0, 0); kit.box(master, '#8a5636', 1.6, 0.06, 1.4, 0, 0.35, 0)
+    const him = kit.person(master, 0, 0.41, 0, { coat: '#2a2a33', trousers: '#2a2a33', hair: '#e9e6de', size: big }); for (let i = 0; i < 9; i++) { const a = -0.2 + (i / 8) * (Math.PI + 0.4); kit.ball(him.head, '#e9e6de', 0.045, Math.cos(a) * 0.075, 0.03 + 0.045 * Math.sin(i * 2), -Math.sin(a) * 0.07, 0.055, 0.045) } for (const s of [-1, 1]) kit.ball(him.head, '#e9e6de', 0.04, s * 0.032, -0.022, 0.083, 0.017, 0.016); for (const s of [-1, 1]) kit.cut(him.g, '#2a2a33', [[-0.05, 0], [0.05, 0], [0.02, -0.2]], 0.012, s * 0.045, 0.2, -0.085)
+    const baton = kit.live(him.armR, 0.0, -0.2, 0.02); kit.rod(baton, '#fbf8f0', [0, 0, 0], [0, -0.05, 0.24], 0.008); const desk = kit.live(master, 0, 0.41, -0.95); kit.rod(desk, '#6b4128', [0, 0, 0], [0, 0.75, 0], 0.035); const sheet = kit.box(desk, '#fbf6e6', 0.62, 0.02, 0.4, 0, 0.75, 0); sheet.rotation.x = 0.5
+
+    // ---------- the land glows where it plays ----------
+    const { map, uv } = atlas(), level = new T.DataTexture(new Uint8Array(16 * 4), 16, 1), glow = { map: { value: map }, level: { value: level }, much: { value: 1 } }
+    const lit = coat(stage, glow, `vec4 m=texture2D(map,${uv});if(m.a>.5){vec4 l=texture2D(level,vec2((floor(m.r*255.+.5)+.5)/16.,.5));float a=l.a*much;c=vec4(mix(c.rgb,l.rgb,.75),a*.85);glow=.8*a;}`, (x, z) => Math.hypot(x, z) < 27 && floor(x, z) > 0)
+
+    // ---------- somebody who has just got up ----------
+    const gold = seasons(stage), yard = kit.live(root, STEP0.x, 0, STEP0.z), FACE = ((YAW + 8) * Math.PI) / 180; yard.rotation.y = FACE; kit.ball(yard, '#8b9096', 2.2, 0, -0.14, 0, 0.5, 1.4); kit.ball(yard, '#7fae4a', 2, 0, 0.02, 0, 0.47, 1.22); const hut = kit.live(yard, -0.55, 0.42, -0.2); kit.house(hut, '#b5342c', 0, 0, { w: 1.15, d: 0.8, h: 0.72, roof: '#4a4e58', turn: Math.PI / 2 }); kit.box(yard, '#a8743c', 0.75, 0.07, 0.4, 0.35, 0.42, 0.38); const riser = somebody(kit, yard, { coat: '#9fc4e8', trousers: '#9fc4e8', hair: '#c98a4a', size: 1.7 }); kit.ball(riser.head, '#c98a4a', 0.04, 0.05, 0.19, 0, 0.05); kit.ball(riser.head, '#c98a4a', 0.035, -0.06, 0.18, -0.02, 0.05); const cup = kit.live(riser.armR, 0.03, -0.17, 0.05); kit.disk(cup, '#ffffff', 0.036, 0.07, 0, -0.02, 0, 0.04, 12); kit.disk(cup, '#4a2c1c', 0.032, 0.004, 0, 0.047, 0, 0.032, 12); const steam = [0, 1, 2].map(() => { const o = kit.live(root), m = kit.ball(o, '#ffffff', 0.05); m.material = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.45 }); return o }), own = poles(kit, root, 1), cat = kit.live(yard, 0.95, 0.42, 0.5); kit.ball(cat, '#e09a4a', 0.09, 0, 0.09, 0, 0.1, 0.13); kit.ball(cat, '#e09a4a', 0.065, 0, 0.2, 0.09); for (const s of [-1, 1]) kit.cone(cat, '#e09a4a', 0.025, 0.05, s * 0.035, 0.25, 0.09, 4); const tail = kit.live(cat, 0, 0.06, -0.1); kit.tube(tail, '#e09a4a', [[0, 0, 0], [0, 0.03, -0.14], [0, 0.17, -0.18]], 0.02)
+    // ---------- the ribbons and what they become ----------
+    const W = tall ? 12.5 : 17, H = (W * 16) / 22, SKY = V(tall ? -8.6 : -7.2, tall ? 10.4 : 9.6, -3), aim = new T.Group(); aim.position.copy(SKY); aim.rotation.y = 0.1; root.add(aim); aim.updateMatrixWorld()
+    const time = { value: 0 }, shown = { value: 0 }, dim = { value: 1 }, pale = { value: 0 }, curtain = new T.Mesh(new T.PlaneGeometry(W, H, 90, 16), new T.ShaderMaterial({
+      transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { time, shown, dim, pale }, vertexShader: `varying vec2 v;uniform float time;void main(){v=uv;${WAVE}gl_Position=projectionMatrix*modelViewMatrix*vec4(w,1.);}`,
+      fragmentShader: `varying vec2 v;uniform float time,shown,dim,pale;float h(float x){return fract(sin(x*91.7)*4375.5);}float n(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
+        void main(){vec2 p=vec2(v.x*22.,v.y*16.+.5*n(v.x*9.+time*.7)-.25);if(v.x>shown)discard;float a=n(v.x*46.+time*1.6)*.55+n(v.x*120.-time*2.3)*.3+n(v.x*13.+time*.5)*.35;
+        float q=.12,bx=smoothstep(7.-q,7.+q,p.x)*smoothstep(9.+q,9.-q,p.x),by=smoothstep(7.-q,7.+q,p.y)*smoothstep(9.+q,9.-q,p.y),wx=smoothstep(6.-q,6.+q,p.x)*smoothstep(10.+q,10.-q,p.x),wy=smoothstep(6.-q,6.+q,p.y)*smoothstep(10.+q,10.-q,p.y);vec3 c=mix(vec3(.93,.07,.2),vec3(.95,1.,.98),max(wx,wy));c=mix(c,vec3(.1,.27,.95),max(bx,by));
+        float edge=smoothstep(0.,.03+.12*n(v.x*34.+time),v.y)*smoothstep(1.,.9-.1*n(v.x*27.-time),v.y)*smoothstep(0.,.012,v.x)*smoothstep(1.,.985,v.x);float front=exp(-(shown-v.x)*16.)*step(shown,.999);gl_FragColor=vec4(c*(.72+.55*a)+front,edge*dim*(mix(.72,.88,pale)+.28*a));}`,
+    })); curtain.userData.keep = curtain.userData.ghost = true; curtain.frustumCulled = false; curtain.renderOrder = 4; aim.add(curtain)
+    const ribbon = spots.map((s, i) => {
+      const row = i / 14, end = V(-W / 2, (row - 0.5) * H * 0.94, 0).applyMatrix4(aim.matrixWorld), left = V(end.x - 3.5 - 2 * dice(i), end.y - 0.6, end.z), c = new T.CubicBezierCurve3(s.clone().setY(s.y + 0.5), s.clone().setY(s.y + 5 + 2 * dice(i, 2)), left, end), n = 60, pos: number[] = [], us: number[] = [], ix: number[] = []
+      for (let k = 0; k <= n; k++) { const p = c.getPoint(k / n), wide = lerp(0.16, (H / 15) * 0.5, k / n); pos.push(p.x, p.y - wide, p.z, p.x, p.y + wide, p.z); us.push(k / n, 0, k / n, 1); if (k < n) { const q = k * 2; ix.push(q, q + 2, q + 1, q + 2, q + 3, q + 1) } }
+      const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)).setAttribute('uv', new T.Float32BufferAttribute(us, 2)).setIndex(ix), u = { head: { value: 0 }, tail: { value: 0 }, much: { value: 1 }, time, hue: { value: new T.Color(HUES[i % 3]) } }
+      const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: u, vertexShader: 'varying vec2 v;uniform float time;void main(){v=uv;vec3 w=position;w.y+=.22*sin(uv.x*11.-time*2.)*uv.x*(1.-uv.x)*4.;w.x+=.2*sin(uv.x*8.+time*1.4)*uv.x*(1.-uv.x)*4.;gl_Position=projectionMatrix*modelViewMatrix*vec4(w,1.);}', fragmentShader: 'varying vec2 v;uniform float head,tail,much,time;uniform vec3 hue;void main(){if(v.x>head||v.x<tail)discard;float e=pow(sin(v.y*3.1416),1.4),f=exp(-(head-v.x)*14.);gl_FragColor=vec4(mix(hue,vec3(1.),f*.8)*e*much*(.6+.25*sin(v.x*30.-time*6.)+f),1.);}' }))
+      m.userData.keep = m.userData.ghost = true; m.frustumCulled = false; m.renderOrder = 3; root.add(m); return { m, u }
+    })
+    // ---------- and in the morning they come out ----------
+    const spots2 = homes(420, 0.32).filter((h) => spots.every((s) => Math.hypot(s.x - h.p.x, s.z - h.p.z) > 0.55) && Math.hypot(h.p.x - STEP0.x, h.p.z - STEP0.z) > 1.9), town = village(kit, root, spots2, 1.05), folk = many(kit, root, spots2.length), flags = poles(kit, root, Math.ceil(spots2.length / 3)), gulls = Array.from({ length: 6 }, () => kit.gull(root, 0, 0, 0, 0.8)); spots2.forEach((_, i) => folk.tint(i, ['#c23a2c', '#23365c', '#f2c531', '#f4ecd8', '#3f8f6b'][i % 5]))
+    // Everybody has a note, and later ones come in twice.
+    const note = SEATS.map((_, i) => GO + i * STEP), again = TUNE.map((_, i) => ({ at: GO + i * STEP, who: i % 15 })), p = V(), q = new T.Quaternion(), m4 = new T.Matrix4(), size = V(), sun = kit.live(root); kit.ball(sun, kit.lit('#ffdf9a'), 1.7); kit.halo(sun, '#ffb45e', 16, 0, 0, 0, { always: true, strength: 0.7 })
+    const wide: [number, number, number] = tall ? [-7.6, 4.2, 2] : [-7.2, 4.6, 0]
     return {
       seconds: END,
       cues: [
-        ...spots.map((v, i): Cue => [when(i), () => {
-          sound.hiss({ from: 500, to: 1500, dur: 0.5, vol: 0.09 })
-          works.burst(v.clone().setY(v.y + 0.5), { n: 40, r: 1.1, colors: ['#ffb43a', '#ff7a2a'], size: 0.13, life: 1.1 })
-          if (i) works.rocket(spots[i - 1].clone().setY(spots[i - 1].y + 0.6), v.clone().setY(v.y + 0.6), { rise: 0.25, size: 0.13, color: '#ffb43a' })
-        }]),
-        ...bars.map((at, i): Cue => [at, () => { sound.tune(shift(KING[i % 2], i > 2 ? 12 : 0), { bpm: BPM[i], voice: i > 1 ? 'brass' : 'wood', vol: i > 1 ? 0.07 : 0.2 }); if (i > 2) sound.tune(shift(KING[i % 2], -12), { bpm: BPM[i], voice: 'wood', vol: 0.12 }) }]),
-        ...trolls.map((r, i): Cue => stomp(r.up + 0.3, i, 0.7)), ...steps,
-        // Oh no.
-        [DAWN, () => { sound.tune('59:.5 r:.5 47:3', { bpm: 200, voice: 'brass', vol: 0.12 }); sound.glide(900, 260, { dur: 1.2, vol: 0.05 }) }],
-        ...trolls.map(({ x, z, size }, i): Cue => [STONE + i * 0.16, () => { sound.hiss({ from: 900, to: 90, dur: 0.35, vol: 0.2 }); sound.note(38 + i * 2, { voice: 'wood', dur: 0.3, vol: 0.2 }); sparks.burst([x, size * 0.5, z], { n: 34, colors: ['#b9bcc0', '#8d9095', '#dcdcd8'], up: size * 0.3, speed: size * 0.4, size: 0.025 * size, spread: size * 0.2 }) }]),
-        ...mood, [UP, () => { perform(); sound.hiss({ from: 300, to: 900, dur: 0.6, vol: 0.12 }) }],
-        ...Array.from({ length: 22 }, (_, x): Cue => [FLAG + 1.6 + x * 0.14, () => { sound.note([48, 50, 52, 55, 57, 60][x % 6] + 12, { voice: 'wood', dur: 0.12, vol: 0.08 }) }]),
-        ...trolls.map((r, i): Cue => [r.away, () => { sound.hiss({ from: 300, to: 90, dur: 0.8, vol: 0.09 }); sparks.burst([TROLLS[i].x, 0.2, TROLLS[i].z], { n: 20, colors: r.dust, up: 2, speed: 1.6, size: 0.1 }) }]),
-      ],
-      shots: [
-        { at: 0, pitch: 34, near: 0.32, target: [south.x, 0.5, south.z] }, { at: 1.5, pitch: 34, near: 0.32, target: [south.x, 0.5, south.z] },
-        { at: WAKE * 0.62, turn: -10, pitch: 32, near: 0.38, target: [west.x, 0.5, west.z] }, { at: WAKE - 0.2, turn: -6, pitch: 28, near: 0.46, target: [north.x - 2, 1, north.z + 3] },
-        { at: WAKE + 1.8, turn: 8, pitch: 15, near: 0.62, target: [6, 4, -3] }, { at: DAWN - 0.4, turn: -14, pitch: 13, near: 0.56, target: [6, 4.5, -3] },
-        { at: STONE + 1.5, turn: -4, pitch: 11, near: 0.64, target: [5, 5.5, -3] },        { at: FLAG + 0.6, turn: 0, pitch: 20, near: 0.9 }, { at: UP - 0.5, turn: 0, pitch: 13, near: 0.96 }, { at: END, turn: 0, pitch: 15, near: 1 },
-      ],
-      light: (t) => { const day = 0.6 * ramp(t, DAWN - 0.2, STONE + 0.6) + 0.4 * ramp(t, FLAG, FLAG + 3.5); return { night: 1 - day, ...SUNRISE, much: Math.sin(Math.PI * Math.min(1, day * 0.85)) * (1 - ramp(t, FLAG + 1.5, UP)) } },
+        ...[0.7, 0.9, 1.1].map((s): Cue => [s, () => sound.note(86, { voice: 'wood', dur: 0.06, vol: 0.16 })]),
+        ...TUNE.map((n, i): Cue => [GO + i * STEP, () => { sound.note(n, { voice: i % 12 < 6 ? 'glass' : 'organ', dur: 0.62, vol: i % 12 < 6 ? 0.12 : 0.085 }); if (i > 11) sound.note(n - 12, { voice: 'brass', dur: 0.4, vol: 0.035 }); if (i % 6 === 0) [48, 55, 60, 64].forEach((k) => sound.note(k + (i === 12 ? 5 : 0), { voice: 'organ', dur: 2, vol: 0.03 + i * 0.0012 })) }]),
+        [ALL - 0.5, () => sound.glide(300, 1200, { dur: 0.5, vol: 0.05 })], [ALL, () => { sound.hiss({ from: 500, to: 3200, dur: 0.6, vol: 0.2 }); [36, 43, 48, 55, 60, 64, 67, 72, 76, 79].forEach((n) => sound.note(n, { voice: 'brass', dur: 2, vol: 0.055 })); sound.note(24, { voice: 'wood', dur: 1, vol: 0.4 }) }], ...score(stage, ALL, 166, 3, [{ voice: 'organ', vol: 0.09, bars: ['79 76 74', '72 74 76', '79:2 r:1'] }, { voice: 'organ', vol: 0.05, up: 12, bars: ['79 76 74', '72 74 76', '79:2 r:1'] }]),
+        ...[0.5, 0.95, 1.4].map((d): Cue => [BEAR + d, () => sound.hiss({ from: 900, to: 700, dur: 0.05, vol: 0.05 })]), [TING, () => { [96, 103, 108].forEach((n, i) => sound.note(n, { voice: 'glass', dur: 1.8, vol: 0.14 - i * 0.04 })); sparks.burst(V(ICE.x + 0.9, 1.4, ICE.z), { n: 40, colors: ['#ffffff', '#fff0b8'], speed: 1.6, up: 0.8, gravity: 0.6, size: 0.05 }) }],
+        ...score(stage, DAWN, 60 / STEP2, 6, [{ voice: 'glass', vol: 0.085, bars: ['79 76 74 72 74 76', '79 76 74 72 74 76', '79 76 79 81 76 81', '79 76 74 72:2'] }, { voice: 'organ', vol: 0.035, bars: ['79 76 74 72 74 76', '79 76 74 72 74 76', '79 76 79 81 76 81', '79 76 74 72:2'] }, { voice: 'organ', vol: 0.026, bars: ['48:6|55:6|64:6', '45:6|52:6|60:6', '48:3|55:3|64:3 45:3|53:3|60:3', '43:3|55:3|59:3 48:3|55:3|64:3'] }]), ...score(stage, NOON, 60 / STEP2, 6, [{ voice: 'organ', vol: 0.085, bars: ['79 76 74 72 74 76', '79 76 74 72 74 76', '79 76 79 81 76 81', '79 76 74 72:2'] }, { voice: 'glass', vol: 0.04, up: 12, bars: ['79 76 74 72 74 76', '79 76 74 72 74 76', '79 76 79 81 76 81', '79 76 74 72:2'] }, { voice: 'brass', vol: 0.05, bars: ['60:3|64:3|67:3 60:3|64:3|67:3', '57:3|60:3|64:3 57:3|60:3|64:3', '60:3|64:3|67:3 57:3|60:3|65:3', '60:3|64:3|67:3 60:3|64:3|72:3'] }, { voice: 'wood', vol: 0.18, bars: ['36 43 48 36 43 48', '33 40 45 33 40 45', '36 43 48 41 48 53', '43 50 55 36 43 48'] }]), ...Array.from({ length: 14 }, (_, i): Cue => [DAWN + 1.4 + i * 1.15, () => sound.tune(['96:.25 98:.25 96:.25', '100:.25 97:.5', '103:.2 103:.2 101:.3'][i % 3], { bpm: 200, voice: 'glass', vol: 0.028 })]), [LAST + 0.1, () => { [36, 48, 60, 64, 67, 72, 76].forEach((n) => sound.note(n, { voice: 'organ', dur: 2.4, vol: 0.045 })); sound.note(84, { voice: 'glass', dur: 2.2, vol: 0.09 }) }],
+      ] as Cue[],
+      shots: views(tall, [
+        { at: 0, yaw: 150, pitch: 10, near: 0.1, high: 0.112, target: [PLACE.x, 1.25, PLACE.z] }, { at: 1.3, yaw: 140, pitch: 10, near: 0.095, high: 0.104, target: [PLACE.x, 1.3, PLACE.z] }, { at: GO + 0.9, yaw: 30, pitch: 22, near: 0.32, high: 0.368, target: [-11, 1.5, 12] }, { at: GO + 7 * STEP, yaw: 18, pitch: 24, near: 0.44, high: 0.464, target: [-11, 1.5, 9] }, { at: GO + 13 * STEP, yaw: 10, pitch: 22, near: 0.62, high: 0.576, target: [-6.5, 2, 1] },
+        { at: ALL - 0.2, yaw: 6, pitch: 15, near: 0.74, high: 0.688, target: wide }, { at: BEAR, yaw: 8, pitch: 14, near: 0.7, high: 0.656, target: wide }, { at: BEAR + 0.9, yaw: 24, pitch: 12, near: 0.1, high: 0.112, target: [ICE.x + 0.35, 0.72, ICE.z] }, { at: TING + 0.45, yaw: 22, pitch: 12, near: 0.092, high: 0.104, target: [ICE.x + 0.35, 0.72, ICE.z] }, { at: TING + 2, yaw: 4, pitch: 16, near: 0.7, high: 0.66, target: wide }, { at: DAWN + 2.6, yaw: YAW + 14, pitch: 12, near: 0.13, high: 0.165, target: [STEP0.x, 0.9, STEP0.z] }, { at: DAWN + 7.6, yaw: YAW + 4, pitch: 13, near: 0.15, high: 0.19, target: [STEP0.x, 0.95, STEP0.z] }, { at: NOON + 0.6, yaw: YAW - 4, pitch: 17, near: 0.26, high: 0.33, target: [STEP0.x + 1, 0.6, STEP0.z + 0.6] }, { at: NOON + 3.4, yaw: YAW - 90, pitch: 22, near: 0.24, high: 0.3, target: [-14, 0.5, 14.2] }, { at: NOON + 5, yaw: 6, pitch: 21, near: 0.17, high: 0.21, target: [-11, 0.5, 13.4] }, { at: NOON + 7, yaw: 14, pitch: 23, near: 0.2, high: 0.24, target: [-12.6, 0.5, 12] }, { at: LAST, yaw: 6, pitch: 24, near: 0.66, high: 0.86, target: [-6.4, 0.6, 2.2] }, { at: END, yaw: 3, pitch: 25, near: 0.7, high: 0.88, target: [-6.4, 0.6, 2.2] },
+      ]),
+      light: (t) => ({ night: lerp(1, 0, ramp(t, TING + 0.3, TING + 4)), sky: [SUNRISE.sky[0], SUNRISE.sky[1]], sun: SUNRISE.sun, much: ramp(t, TING, TING + 1.5) * (1 - 0.45 * ramp(t, LAST - 4, LAST)) }),
       play(t) {
-        fires.forEach((f, i) => f.grow(pop(part(t, when(i), when(i) + 0.4)) * (1 - ramp(t, FLAG, FLAG + 2)), t))
-        // Beats since the music began, so that the feet keep time.
-        const bar = Math.max(0, bars.findLastIndex((b) => b <= t)), beat = t < DAWN ? bar * 8 + ((t - bars[bar]) * BPM[bar]) / 60 : bars.length * 8, front = facing()
-        trolls.forEach(({ g, alive, stone, woods, parts, x, z, size, up, away }, i) => {
-          const rise = pop(part(t, up, up + 0.9)), rock = t >= STONE + i * 0.16, fear = ramp(t, DAWN + 0.1, DAWN + 0.5), wild = ramp(t, bars[2], bars[4]), dance = part(t, up + 0.6, up + 1.2) * (1 - fear), b = beat * Math.PI + (i % 2) * Math.PI
-          g.visible = t > up && t < away + 0.9
-          g.scale.setScalar(size * Math.max(0.01, 1 - ramp(t, away, away + 0.9)))
-          const step = Math.sin(b / 2), jump = Math.abs(Math.cos(b / 2)) * lerp(0.03, 0.12, wild) * dance
-          g.position.set(x + 0.12 * size * Math.sin(b / 4) * dance, (rise - 1) * size * 0.95 + jump * size, z)
-          g.rotation.set(0, front + 0.5 * Math.sin(b / 4) * dance + (i === 0 ? 0 : 0.3 * dice(i) - 0.15) + (rock ? 0 : fear * 0.9), 0.13 * step * dance)
-          alive.visible = !rock; stone.visible = rock
-          const grow = pop(part(t, STONE + 2.2 + i * 0.2, STONE + 3 + i * 0.2)); woods.visible = grow > 0.02; woods.scale.setScalar(Math.max(0.01, grow))
-          // They turn to stone just as they were: hands up against the light.
-          for (const { head, arms, legs } of parts) {
-            head.rotation.set(-0.12 * fear, 0.35 * step * dance, 0.2 * Math.cos(b / 2) * dance)
-            arms.forEach((a, k) => { const s = k ? 1 : -1; a.rotation.set(-1.9 * fear * (k === i % 2 ? 1 : 0.5), 0, s * (0.35 + (1.7 + 0.8 * Math.sin(b / 2 + k * Math.PI)) * dance * lerp(0.6, 1, wild) + 0.5 * fear)) })
-            legs.forEach((l, k) => l.rotation.set(-0.9 * Math.max(0, k ? step : -step) * dance, 0, 0))
-          }
-        })
-        const low = sky(-1, 0.4), size = Math.min(reach * 0.52, low.distanceTo(sky(1, 0.4)) * 0.62) / HIGH, mid = low.lerp(sky(1, 0.4), 0.5), side = sky(1, 0).sub(sky(-1, 0)).normalize(), near = new T.Vector3().crossVectors(side, new T.Vector3(0, 1, 0))
-        for (const { mesh, spots, kind } of pieces) {
-          mesh.visible = t > FLAG
-          if (!mesh.visible) continue
-          spots.forEach(({ x, y, from, go, seed }, i) => {
-            const k = part(t, go, go + 1.7), e = ramp(k, 0, 1), air = Math.sin(Math.PI * k), out = (x + WIDE / 2) / WIDE, wave = 0.6 * x - t * 3.6 + y * 0.12, wind = (0.25 + 0.75 * out) * ramp(t, UP - 0.8, UP + 0.6)
-            // It flies like cloth: hardly at the pole, and more the further out you get.
-            goal.copy(mid).addScaledVector(side, x * size).addScaledVector(near, Math.sin(wave) * size * 1.5 * wind)
-            goal.y += (y + 0.45 * Math.sin(wave + 0.8) * wind) * size
-            spot.position.lerpVectors(from, goal, e).addScaledVector(near, air * reach * 0.25)
-            spot.position.y += air * reach * 0.12 * (0.5 + dice(seed, 5))
-            spot.rotation.set(air * 5 * (dice(seed, 6) - 0.5), front - 0.5 * Math.cos(wave) * wind + air * 6 * (dice(seed, 7) - 0.5), kind === 2 ? 0.15 * Math.sin(t * 6 + seed) : air * 2 * (dice(seed, 8) - 0.5))
-            spot.scale.setScalar(Math.max(0.001, pop(part(k, 0, 0.2)) * size * 1.04 * (1 - ramp(t, END - 0.8 + 0.4 * out, END - 0.4 + 0.4 * out))))
-            spot.updateMatrix()
-            mesh.setMatrixAt(i, spot.matrix)
-          })
-          mesh.instanceMatrix.needsUpdate = true
-        }
-        const high = ramp(t, DAWN - 0.3, STONE + 7), right = sky(1, 0).sub(sky(-1, 0)).normalize()
-        sun.position.copy(sky(0.42, lerp(-0.75, 0.12, high))).addScaledVector(new T.Vector3(0, 1, 0).cross(right), reach * 1.3)
-        sun.visible = t > DAWN - 0.3
-        sun.scale.setScalar(1 - 0.98 * hold(t, FLAG, FLAG + 2, END, END + 1))
+        clock.t = t; const off = t > END - 0.05, dawn = ramp(t, TING + 0.1, TING + 4.4), full = ramp(t, ALL - 0.05, ALL + 0.1); time.value = t; dim.value = off ? 0 : 1 - ramp(t, DAWN + 0.6, DAWN + 2.8); pale.value = dawn
+        const data = level.image.data as Uint8Array, hue = new T.Color()
+        SEATS.forEach(([who], i) => {
+          const at = note[i], on = ramp(t, at - 0.03, at + 0.12), puls = Math.max(...again.map((a) => (a.who === i ? hold(t, a.at - 0.02, a.at + 0.05, a.at + 0.15, a.at + 0.7) : 0)), hold(t, ALL, ALL + 0.1, ALL + 0.5, ALL + 2)), c = band[i], s = spots[i]
+          c.g.visible = !off; c.g.position.copy(s); c.g.position.y += 0.35 * hop(t, at, at + 0.32) + 0.25 * hop(t, ALL + dice(i) * 0.1, ALL + 0.45) + 0.05 * Math.abs(Math.sin(t * 8.7)) * on; c.g.rotation.y = -Math.PI / 2 + 0.5 + 0.25 * Math.sin(t * 2 + i) * on; c.g.scale.setScalar(1.65 * (0.9 + 0.1 * on)); c.go(t * 8.7 + i, 0.08 + 0.5 * Math.max(puls, full * 0.7) * (1 - hold(t, BEAR - 0.6, BEAR - 0.3, TING, TING + 0.3)))
+          const h = 5 * on * (1 - 0.45 * hold(t, ALL, ALL + 0.3, END, END + 1)) * (1 - dawn); beams.setMatrixAt(i, m4.compose(p.copy(s).setY(s.y - 0.05), q.identity(), size.set(1.15, Math.max(0.001, h), 1.15)))
+          hue.set(HUES[i % 3]); data.set([hue.r * 255, hue.g * 255, hue.b * 255, 255 * Math.min(1, on * (0.42 + 0.58 * puls))], COUNTIES.indexOf(who) * 4)
+          const r = ribbon[i]; r.u.head.value = off ? 0 : 1.02 * smooth(part(t, at, at + 1.6)); r.u.head.value = Math.max(r.u.head.value, off ? 0 : 1.02 * part(t, ALL - 0.4, ALL)); r.u.tail.value = ramp(t, ALL + 0.6, ALL + 2.2); r.u.much.value = (0.75 + 0.5 * puls) * (1 - dawn); r.m.visible = r.u.head.value > 0 && r.u.tail.value < 1
+        }); level.needsUpdate = true; glow.much.value = 1 - dawn; lit.visible = !off && dawn < 1; shown.value = part(t, ALL, ALL + 0.3); curtain.visible = shown.value > 0 && dim.value > 0; curtain.position.y = -5 * ramp(t, DAWN + 0.4, DAWN + 2.8)
+        // ---------- one note ----------
+        const bow = hold(t, TING + 0.05, TING + 0.3, 999, 1000), hit = ramp(t, TING - 0.16, TING), proud = Math.abs(Math.sin((t - TING) * 7)) * bow * (1 - ramp(t, TING + 1, TING + 1.4)); floe.visible = bear.g.visible = triangle.visible = stick.visible = !off; bear.g.position.set(ICE.x - 0.15, 0.12 + 0.1 * proud, ICE.z); bear.g.scale.setScalar(2); bear.g.rotation.y = -0.45; bear.go(t * 3, 0.04); bear.head!.rotation.set(0, 0.5 * hold(t, BEAR + 0.4, BEAR + 0.5, BEAR + 0.85, BEAR + 0.95) - 0.5 * hold(t, BEAR + 0.9, BEAR + 1, BEAR + 1.3, BEAR + 1.4), 0.12 * Math.sin(t * 2.5) + 0.25 * bow); triangle.position.set(ICE.x + 0.95, 0.95 + 0.1 * proud, ICE.z + 0.45); triangle.rotation.z = 0.2 * Math.sin((t - TING) * 26) * Math.exp(-(t - TING) * 3) * (t > TING ? 1 : 0); triangle.scale.setScalar(1.5); stick.position.set(ICE.x + 0.62 + 0.2 * hit * (1 - bow), 1.0 + 0.1 * proud, ICE.z + 0.5); stick.scale.setScalar(1.4); beams.setMatrixAt(15, m4.compose(p.set(ICE.x + 0.1, 0.1, ICE.z), q.identity(), size.set(2, 7 * ramp(t, BEAR, BEAR + 0.4) * (1 - dawn) + 0.001, 2))); beams.instanceMatrix.needsUpdate = true; beams.visible = !off && dawn < 1
+        // ---------- the conductor ----------
+        const beat = ((t - GO) / STEP) * Math.PI, busy = hold(t, GO - 0.3, GO, BEAR - 0.7, BEAR - 0.4) + hold(t, TING + 0.8, TING + 1.1, LAST + 0.4, LAST + 1), tap = t < 1.25 ? Math.max(hop(t, 0.6, 0.8), hop(t, 0.8, 1), hop(t, 1, 1.2)) : 0; master.visible = !off; him.g.rotation.y = Math.PI + 0.5 * Math.sin(t * 0.9) * busy; him.armR.rotation.x = -1.3 - 0.75 * busy - 0.7 * Math.sin(beat) * busy + 0.35 * tap; him.armR.rotation.z = 0.3 * Math.cos(beat) * busy; him.armL.rotation.x = -1.0 - 0.6 * busy + 0.5 * Math.sin(beat * 0.5) * busy - 0.8 * full * busy; him.armL.rotation.z = -0.3 * busy; him.head.rotation.x = 0.15 * Math.sin(beat) * busy; him.g.position.y = 0.41 + 0.25 * hop(t, ALL - 0.1, ALL + 0.3)
+        const sweep = (x: number) => NOON - 1.6 + ((8 - x) / 28) * 4.6; town.show(t > TING - 0.2 && !off); folk.show(t > TING && !off); flags.show(t > TING && !off); if (t > TING - 0.2) { spots2.forEach((h, i) => { const s = sweep(h.p.x), up = pop(part(t, TING + 0.6 * h.seed, TING + 0.4 + 0.6 * h.seed)); town.put(i, up, 1 - ramp(t, s, s + 0.8), (1 - ramp(t, s, s + 0.8)) * 0.8); const o = pop(part(t, s + 0.4 + 0.6 * h.seed, s + 0.8 + 0.6 * h.seed)); folk.put(i, p.copy(h.p).add(size.set(0.2 * Math.sin(i), 0.05 * Math.abs(Math.sin(t * 5 + i)), 0.17)), 0.6, 0.66 * Math.max(0, o), 0.12 * Math.sin(t * 5 + i)); if (i % 3 === 0) flags.put(i / 3, p.copy(h.p).add(size.set(-0.2, 0, 0.14)), 1.2 * up * (1 + 0.5 * ramp(t, LAST - 3, LAST)), t < s + 0.9 ? 0 : 0.02 + 0.98 * smooth(part(t, s + 0.9, s + 2.6)), t) }); town.send(); folk.send(); flags.send() }
+        const wake = ramp(t, DAWN - 0.4, DAWN + 0.2); gold.m.visible = t > TING && !off; gold.u.much.value = dawn; gold.u.year.value = 1; gold.u.dir.value = -1; gold.u.edge.value = lerp(1.05, -0.1, part(t, DAWN, NOON - 1.5)); gold.u.gold.value = 0.95 * wake * (1 - ramp(t, NOON - 0.5, NOON + 4))
+        { const out = ramp(t, DAWN + 1.9, DAWN + 3), yawn = hold(t, DAWN + 3.2, DAWN + 3.7, DAWN + 4.9, DAWN + 5.4), sip = hold(t, DAWN + 6.2, DAWN + 6.7, DAWN + 7.6, DAWN + 8), flag1 = part(t, NOON - 1.4, NOON + 1.4), haul = hold(t, NOON - 1.6, NOON - 1.3, NOON + 1.2, NOON + 1.6); yard.visible = !off; riser.g.visible = out > 0; riser.g.position.set(lerp(-0.1, 0.36, out), 0.47, lerp(0.15, 0.42, out)); riser.g.rotation.y = lerp(1.2, 0.1, out) + 0.9 * haul; riser.walk(t * 8, 0.5 * hold(t, DAWN + 1.9, DAWN + 2, DAWN + 2.9, DAWN + 3)); riser.armL.rotation.set(-2.9 * yawn - (2 + 0.6 * Math.sin(t * 8)) * haul, 0, -0.5 * yawn); riser.armR.rotation.set(-1.2 - 0.95 * sip - 0.1 * yawn, 0, -0.35 * sip); cup.rotation.x = 1.2 + 0.5 * sip; riser.head.rotation.set(-0.4 * yawn - 0.18 * sip, 0, 0); riser.g.scale.set(1.7, 1.7 * (1 + 0.07 * yawn), 1.7); tail.rotation.z = 0.4 * Math.sin(t * 2.2); yard.updateMatrixWorld(true); steam.forEach((s, i) => { const k = (t * 0.5 + i / 3) % 1; s.visible = out >= 1 && !off; cup.getWorldPosition(s.position); s.position.y += 0.08 + 0.4 * k; s.position.x += 0.05 * Math.sin(t * 3 + i * 2); s.scale.setScalar(Math.sin(k * Math.PI) + 0.01) }); own.show(t > TING && !off); own.put(0, yard.localToWorld(p.set(1.35, 0.3, 0.1)), 3.3, flag1 > 0 ? 0.02 + 0.98 * smooth(flag1) : 0, t, FACE - 0.1); own.send() }
+        gulls.forEach((g, i) => { const a = t * 0.5 + i * 0.9; g.visible = t > DAWN + 1 && !off; g.position.set(-12 + 5.5 * Math.cos(a) + i * 0.4, 2.3 + 0.5 * Math.sin(t + i), 11 + 4 * Math.sin(a)); g.rotation.y = -a - Math.PI / 2; g.flap(t * 8 + i) })
+        sun.visible = t > TING && !off; sun.position.set(13, lerp(-8, 5, dawn), -36)
       },
     }
   },

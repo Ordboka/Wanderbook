@@ -1,4 +1,4 @@
-// What the longer celebrations of the country share: the national song as Nordraak wrote it, a thousand homes, people from close by and from far away, and the seasons.
+// What Norway's celebration and the national song are made of: the national song as Nordraak wrote it, a thousand homes, people from close by and from far away, and the seasons.
 import * as T from 'three'
 import { dice } from '@/engine/ease'
 import { coat } from '@/engine/landscape'
@@ -24,10 +24,6 @@ export function anthem(stage: Stagehand, from: number, bpm: number, [first, last
   return [...one('organ', 0, 0.07), ...one('organ', 1, 0.03), ...one('organ', 2, 0.036), ...one('organ', 3, 0.045), ...one('brass', 0, 0.05), ...one('brass', 2, 0.022), ...one('brass', 3, 0.036), ...VOICES[0].slice(first - 1, last).flatMap((bar, i) => (loud(first + i) > 0.85 ? score(stage, from + bars(bpm, i), bpm, 4, [{ voice: 'glass', vol: 0.028, up: 12, bars: [bar] }]) : []))]
 }
 
-/** Plays a part from grieg.ts. `when(beat)` is the time of a beat. */
-export function roll({ sound }: Pick<Stagehand, 'sound'>, when: (beat: number) => number, notes: string, parts: { voice: Voice; vol: number; up?: number }[]): Cue[] {
-  return notes.split(' ').map((s): Cue => { const [b, list] = s.split('='), at = when(+b); return [at, () => { for (const x of list.split(',')) { const [n, long] = x.split(':').map(Number); for (const { voice, vol, up = 0 } of parts) sound.note(n + up, { voice, vol, dur: Math.max(0.12, when(+b + long) - at) }) } }] })
-}
 
 /** Where people live, and how many of them. */
 export const TOWNS: [lat: number, lon: number, big: number][] = [[70.66, 23.68, 1], [69.97, 23.27, 2], [69.73, 30.05, 1], [70.37, 31.1, 1], [69.47, 25.51, 1], [69.65, 18.96, 4], [68.8, 16.54, 2], [68.44, 17.43, 2], [68.23, 14.57, 1], [67.28, 14.4, 4], [66.31, 14.14, 2], [65.84, 13.19, 1], [65.47, 12.21, 1], [64.47, 11.5, 1], [64.01, 11.5, 2], [63.43, 10.4, 8], [63.11, 7.73, 2], [62.74, 7.16, 2], [62.47, 6.15, 3], [61.6, 5.03, 1], [61.45, 5.85, 1], [61.12, 10.47, 3], [60.79, 11.07, 4], [60.39, 5.32, 9], [60.63, 6.42, 1], [59.91, 10.75, 14], [59.74, 10.2, 5], [59.41, 5.27, 3], [59.21, 9.61, 4], [59.27, 10.41, 4], [59.22, 10.93, 5], [58.97, 5.73, 8], [58.46, 8.77, 3], [58.15, 8.0, 5], [62.57, 11.38, 1], [61.88, 9.1, 1], [60.7, 8.95, 1], [59.88, 8.59, 1], [60.19, 12.0, 1], [59.57, 9.26, 1]]
@@ -80,7 +76,6 @@ export function somebody(kit: Kit, p: T.Object3D, { coat, trousers = '#3a4660', 
   if (pack) { kit.box(who.g, pack, 0.13, 0.17, 0.08, 0, 0.17, -0.12); kit.box(who.g, '#e8d9b0', 0.14, 0.035, 0.06, 0, 0.345, -0.12); for (const s of [-1, 1]) kit.rod(who.g, '#5a3a2a', [s * 0.05, 0.33, -0.07], [s * 0.055, 0.2, 0.085], 0.009) }
   return who
 }
-export type Somebody = ReturnType<typeof somebody>
 
 /** The year on the real ground. `year` 0 is spring, 1 summer, 2 autumn, 3 winter and 4 spring again. `gold` lets the high places shine, from the south (`edge` 0) to the north (1), or the other way round with `dir` -1, and `wash` darkens fresh wet rock. */
 export function seasons(stage: Stagehand) {
@@ -94,12 +89,6 @@ export function seasons(stage: Stagehand) {
 }
 /** The things that move about on the map today are gone while `when` says so. */
 export function empty({ root }: Pick<Stagehand, 'root'>, when = () => true) { for (const o of [...(root.parent?.children ?? [])]) if (o !== root && o.userData.live) away(root, o, when) }
-/** Flowers all over the country, and more of them wherever `extra` says. `grow(t, from, long)` lets them come up from the south to the north. */
-export function meadow(kit: Kit, root: T.Object3D, n = 1300, extra: T.Vector3[] = []) {
-  const { floor, of } = land(), all: { p: T.Vector3; s: number; g: number }[] = []; for (let i = 0; all.length < n && i < n * 8; i++) { const x = -21 + 38 * dice(i, 31), z = -21 + 38 * dice(i, 32), y = floor(x, z); if (y > 0.05 && y < 0.8 && of(x, z)) all.push({ p: V(x, y, z), s: 0.7 + 0.7 * dice(i, 33), g: 0.8 * along(x, z) + 0.2 * dice(i, 34) }) } extra.forEach((p, i) => all.push({ p, s: 0.8, g: 0.6 * dice(i, 43) }))
-  const c = crowd(root, mould((g) => { kit.rod(g, '#4f8a3a', [0, 0, 0], [0, 0.17, 0], 0.012); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; kit.mesh(g, new T.IcosahedronGeometry(0.042, 0), '#ffffff', 0.042 * Math.cos(a), 0.18, 0.042 * Math.sin(a)).scale.y = 0.42 } kit.mesh(g, new T.IcosahedronGeometry(0.03, 0), '#ffe07a', 0, 0.19, 0) }), all.length), q = new T.Quaternion(), e = new T.Euler(); all.forEach((_, i) => c.tint(i, ['#f28fb0', '#ffffff', '#b48af0', '#ffd24a', '#ff7a6a', '#7fb0f0'][i % 6]))
-  return { grow(t: number, from: number, long: number, on = true) { c.mesh.visible = on && t > from; if (!c.mesh.visible) return; all.forEach((b, i) => { const k = Math.min(1, Math.max(0, (t - from - long * b.g) / 0.4)); c.put(i, b.p, q.setFromEuler(e.set(0.1 * Math.sin(t * 2 + i), i, 0.1 * Math.cos(t * 1.7 + i))), 1.25 * b.s * k * (1 + 0.5 * Math.sin(k * Math.PI))) }); c.send() } }
-}
 /** Northern lights over the whole country: curtains that hang along the coast. */
 export function aurora(root: T.Object3D, colors: [string, string] = ['#38f0a0', '#b06cff']) {
   const u = { time: { value: 0 }, much: { value: 0 }, a: { value: new T.Color(colors[0]) }, b: { value: new T.Color(colors[1]) } }, mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: u, vertexShader: 'varying vec2 v;uniform float time;void main(){v=uv;vec3 w=position;float k=.9+.4*uv.y;w.x+=sin(uv.x*13.+time*.7)*k;w.z+=cos(uv.x*9.-time*.5)*k;gl_Position=projectionMatrix*modelViewMatrix*vec4(w,1.);}', fragmentShader: 'varying vec2 v;uniform float time,much;uniform vec3 a,b;float h(float x){return fract(sin(x*91.7)*4375.5);}float n(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}void main(){float r=n(v.x*60.+time)*.5+n(v.x*150.-time*1.7)*.25+n(v.x*9.+time*.4)*.5;float e=smoothstep(0.,.06,v.y)*pow(1.-v.y,1.6)*sin(v.x*3.1416);gl_FragColor=vec4(mix(a,b,v.y*1.3)*e*r*much,1.);}' })
