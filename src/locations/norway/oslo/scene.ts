@@ -5,6 +5,7 @@ import { dashes } from '@/engine/border'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
 import { fade } from '@/engine/border'
+import { curved, onRails, type Rail } from '@/engine/lane'
 import { home as seeThrough } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import { RIM, readEdge } from './edge'
@@ -40,7 +41,7 @@ const beside = (lines: P2[][]) => {
 
 export default defineScene(place, {
   view: { yaw: 27, pitch: 46, distance: 75, target: [-0.8, 0, -2.6], portrait: { yaw: 27, pitch: 52, distance: 70, target: [-4.3, 0, -9] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     // The city reaches to R. The land around it, up to the rim, is pale: that is Akershus, and a bit of Buskerud.
     const R = 25, G = 0.3 // street level
     const real = readEdge(flat), edge = { own: (x: number, z: number) => real.own(x, shrink(z)), line: real.line.map(grow), find: (a: number, b: number) => grow(real.find(a, b)) }, PALE_LAND = '#b7bca7'
@@ -424,6 +425,8 @@ export default defineScene(place, {
     const depot = kit.group(root, 8.75, G, 2.75); depot.rotation.y = -0.3
     kit.block(depot, '#d8d2c6', 1.5, 0.55, 0.95, 0, 0, { roof: '#707a86' }); kit.box(depot, '#8fa3ad', 1.2, 0.1, 0.7, 0, 0.64, 0); kit.box(depot, kit.window, 0.03, 0.3, 0.6, -0.76, 0.08, 0)
     const main = kit.path(root, '#8f887e', tracks, 0.55, { y: G + 0.066 }).curve
+    // Those to the west dive under the town at once, those to the east leave past the depot.
+    { const long = main.getLength(), { at } = curved(main, G + 0.08), away: Rail = { long, at: (d) => ({ ...at(d), deep: 1.8 - d }) }, stop: [number, number, string][] = [[11.2, 3.6, 'Oslo']]; for (const id of ['bergen', 'sorland']) waters(id, { lane: onRails([[away, [12.6, 4], tracks[0]]], stop), size: 1.9, far: 2, across: true }); for (const id of ['dovre', 'roros', 'gothenburg', 'stockholm']) waters(id, { lane: onRails([[away, [10, 3.3]]], stop), size: 1.9, far: 2 }) }
     for (const s of [-0.18, -0.08, 0.08, 0.18]) kit.path(root, '#4f4c4a', tracks.map(([a, b], i): P2 => { const [c, d] = tracks[Math.min(i + 1, tracks.length - 1)], [e, f] = tracks[Math.max(i - 1, 0)], n = Math.hypot(c - e, d - f); return [a - ((d - f) / n) * s, b + ((c - e) / n) * s] }), 0.025, { y: G + 0.072 })
     // The Plaza, a slice of blue glass that you see from everywhere.
     const plaza = kit.group(root, 9.08, G, 1.12); plaza.rotation.y = 0.2

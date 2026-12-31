@@ -758,7 +758,7 @@ export class Stage {
     const k = smooth(this.night)
     clock.night.value = k
     this.light(k, dt, party?.light ?? trip?.light)
-    if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt) }
+    if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt); if (this.aboard) trip?.clear(this.camera.position, dt) }
     this.renderer.render(this.scene, this.camera)
     if (world) this.place()
   }

@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { dress, nearest, run, shuttle, type Line } from '../land'
+import { dress, journey, nearest, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { bus, train } from '../vehicles'
 import { ground, may, wooded } from './ground'
@@ -15,10 +15,11 @@ export default defineScene(place, {
   view: { yaw: 9, pitch: 47, distance: 41.5, target: [-2.2, 0, 0.6], portrait: { yaw: 0, pitch: 52, distance: 53, target: [0.2, 0, 0] } },
   // A clear morning in early May, with sea on three sides.
   sky: { day: ['#86c1f0', '#fdf3cf'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: kit.water('#2f86ac', '#86cfd8'), soil: '#8a5a42', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: may, step: 0.2, abroad: [['DANMARK', 55.84, 12.33, 0.75, 72]] })
+    waters('malmo', journey(land, [[lines.stam, [56.72, 14.25], [55.59, 12.99]]], [[55.59, 12.99, 'Malmö']])); waters('gothenburg', journey(land, [[lines.vastkust, [56.66, 12.86], [55.73, 13.14]], [lines.stam, [55.71, 13.13], [55.59, 12.99]]], [[55.59, 12.99, 'Malmö']]))
     locate(land.locate); beyond(land)
 
     // The camera looks in from the south, so nothing tall grows there.

@@ -2,7 +2,7 @@ import { defineScene } from '@/core/types'
 import { dice } from '@/engine/ease'
 import { bus } from '@/locations/norway/vehicles'
 import { reindeer } from '@/locations/norway/trondelag/parts'
-import { dress, nearest, run, shuttle } from '../land'
+import { dress, journey, nearest, run, shuttle } from '../land'
 import { home } from '../shared'
 import { train } from '../vehicles'
 import { april, ground, wet } from './ground'
@@ -16,10 +16,11 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 49, distance: 44, target: [0.3, 0, 2], portrait: { yaw: 0, pitch: 54, distance: 60, target: [0, 0, 0.4] } },
   // The sun is low and stays long, and everything that is white turns a little pink.
   sky: { day: ['#8db9e2', '#ffe0c0'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: kit.water('#8fc0d8', '#dcedf4'), soil: '#5f8ba3', rock: '#707886' })
     const lines = dress(kit, root, land, { tint: april, lake: ['#bcd9e6', '#f1f8fb'], river: ['#2b7598', '#8cc7d8'], abroad: [['NORGE', 67.6, 15.6, 0.9, 62], ['SUOMI', 67.3, 25.2, 0.9, -78]] })
+    waters('night', journey(land, [[lines.malmbanan, [65.9, 22.36], [68.6, 17.3]]], [[67.868, 20.2, 'Kiruna']]))
     locate(land.locate); beyond(land)
 
     // ---------- few houses, thin forest, a lot of marsh ----------
@@ -40,7 +41,7 @@ export default defineScene(place, {
 
     // ---------- ore trains, the night train, and those who own the road ----------
     const norr = train(kit, root, 'norr', 3), old = train(kit, root, 'inland', 1), coast = train(kit, root, 'norr', 2), ore = Array.from({ length: 11 }, (_, i) => {
-      const g = kit.live(root); g.name = 'vehicle ore'
+      const g = kit.live(root); g.name = 'vehicle ore'; g.userData.train = true
       if (!i) { kit.box(g, '#3c4350', 0.44, 0.15, 0.15, 0, 0.045, 0); kit.box(g, '#f0c92e', 0.445, 0.03, 0.155, 0, 0.06, 0); kit.box(g, '#cfe0ea', 0.02, 0.05, 0.12, 0.215, 0.125, 0); kit.box(g, '#59616d', 0.3, 0.02, 0.1, 0, 0.195, 0) }
       else { kit.box(g, '#2f3138', 0.4, 0.09, 0.14, 0, 0.05, 0); kit.box(g, '#5d4a48', 0.36, 0.025, 0.11, 0, 0.13, 0) }
       for (const x of [-0.14, 0.14]) kit.box(g, '#23222a', 0.1, 0.045, 0.12, x, 0.008, 0); return g

@@ -52,12 +52,16 @@ export type Rail = keyof typeof RAIL
 /** The journeys in voyages.ts that you can go on with these trains, wherever they call. */
 const SERVICE: Partial<Record<Rail, string[]>> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros', 'jamtland'], rauma: ['rauma'], sorlandet: ['sorland'], vy: ['gothenburg', 'stockholm'] }
 
+/** What runs on rails of its own, and stays when a train that somebody is on needs the line. */
+const CITY: unknown[] = ['metro', 'oslotram', 'bybanen']
+
 type Size = { len: number; h: number; w: number; y?: number; x?: number }
 
 /** One carriage, in one of the colours above or in those of another country. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. `y` is the bottom of the body. */
 export function railcar(kit: Kit, g: P, name: Rail | RailLivery, { len, h, w, y = 0.05, x = 0, nose = 0 }: Size & { nose?: -1 | 0 | 1 | 2 }) {
   tag(g, typeof name === 'string' ? name : 'train')
   if (typeof name === 'string' && name in SERVICE) carries(g, ...SERVICE[name]!)
+  if (!CITY.includes(name)) g.userData.train = true
   const c: RailLivery = typeof name === 'string' ? RAIL[name] : name, a = len / 2, back = h * 0.9 * c.rake, front = nose === 1 || nose === 2, rear = nose === -1 || nose === 2
   const o = kit.group(g, x, y, 0), chin = Math.min(h * 0.12, back)
   const end = (s: number, on: boolean): [number, number][] => (on ? [[s * (a - chin), 0], [s * a, h * 0.2], [s * (a - back * 0.25), h * 0.45], [s * (a - back), h]] : [[s * a, 0], [s * a, h]])
@@ -92,6 +96,7 @@ const ENGINES = {
 export function engine(kit: Kit, g: P, name: keyof typeof ENGINES, { len, h, w, y = 0.05, x = 0 }: Size) {
   tag(g, name)
   carries(g, name)
+  g.userData.train = true
   const c = ENGINES[name], a = len / 2, o = kit.group(g, x, y, 0), k = h * 0.22
   kit.cut(o, c.body, [[-a, 0], [a, 0], [a, h * 0.45], [a - k, h], [-a + k, h], [-a, h * 0.45]], w)
   for (const q of [0.16, 0.36]) kit.box(o, c.line, len * 1.004, h * 0.07, w * 1.02, 0, h * q, 0)

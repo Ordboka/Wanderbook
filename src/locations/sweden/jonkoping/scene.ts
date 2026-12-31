@@ -2,7 +2,7 @@ import type * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
-import { dress, run, shuttle, type Line } from '../land'
+import { dress, journey, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { train } from '../vehicles'
 import { bog, farmed, field, frost, ground, isle, vattern } from './ground'
@@ -16,10 +16,11 @@ export default defineScene(place, {
   view: { yaw: 6, pitch: 47, distance: 42, target: [-1.4, 0, 0.4], portrait: { yaw: 0, pitch: 52, distance: 54, target: [0.2, 0, -0.4] } },
   // A clear, cold morning in late November. The lakes are steaming, and everybody has lit the stove.
   sky: { day: ['#8fa9dc', '#ffd2c4'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground(), visings = isle()
     kit.island(root, { r: land.rim, top: '#aeb5a2', soil: '#7d5a48', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: frost, lake: ['#2c5f8f', '#8fbcd0'], river: ['#3a78a4', '#a5cfdc'], road: '#75757c' })
+    waters('malmo', journey(land, [[lines.stambanan]], [[57.652, 14.7, 'Nässjö']]))
     locate(land.locate); beyond(land)
     // The camera looks in from the south, so nothing tall grows there.
     for (const k of ['polkagris', 'chaparral', 'mower', 'match', 'lan'] as const) { const s = land.spot(k); for (const x of [-0.6, 0, 0.6]) land.keep(s.x + x, s.z + s.r + 0.45, 0.6) }

@@ -6,7 +6,7 @@ import { readBorder } from '@/engine/border'
 import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
-import { fairway, round } from '@/engine/lane'
+import { fairway, onRails, round } from '@/engine/lane'
 import { wayfinder } from '@/engine/wayfinder'
 import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
@@ -80,6 +80,7 @@ export default defineScene(place, {
     // An engine at both ends, as the line ends at both: the train goes back without turning.
     const cars = [0, 1, 2, 3].map((i) => { const g = kit.live(root), size = { len: 0.28, h: 0.13, w: 0.11, y: 0.02 }; return i % 3 ? vehicles.railcar(kit, g, 'bergen', size) : vehicles.engine(kit, g, 'bergen', size) }), long = rail.curve.getLength()
     const bed = rail.geometry.attributes.position, over = (k: number) => { const f = Math.min(0.9999, Math.max(0, k)) * (bed.count / 2 - 1), i = Math.floor(f); return lerp(bed.getY(i * 2), bed.getY(i * 2 + 2), f - i) + 0.015 }
+    world.waters('bergen', { lane: onRails([[{ long, at: (d) => ({ ...rail.curve.getPointAt(Math.min(1, d / long)), y: over(d / long) }) }, [2.8, -19.05], [7.3, 7.55]]], [[6.2, -7.6, 'Finse'], [4.66, 0.4, 'Voss']]), size: 1.1, far: 1.3 })
 
     // ---------- villages, forest and falling water ----------
     const [qx, qz] = at(61.6, 5.03), ROADS: P2[][] = [[[bx - 1.29, bz + 0.03], [bx - 1.62, bz - 0.2], [bx - 1.92, bz - 0.6], [bx - 2.02, bz - 1.2]], [[bx + 1.29, bz + 0.03], [bx + 1.56, bz + 0.12], [bx + 1.85, bz + 0.35], [bx + 2.3, bz + 0.5]]]
@@ -120,8 +121,8 @@ export default defineScene(place, {
     const sail = (...stops: [number, number][]) => { const p = stops.map(([a, b]) => afloat(a, b)); return lane(p.slice(1).flatMap((b, i) => steer(p[i], b).slice(i ? 1 : 0))) }
     // The coastal ship begins in Bergen, calls at Florø and Måløy on the way north, and sails out of the map round Stad.
     const seaway = fairway(seaways.coast)
-    world.waters('coast', { lane: seaway, size: 1.3, far: 1.4 })
-    const express = carries((root.userData.country as Country).express, 'coast'), sails = round(express, seaway, { size: 0.62 })
+    world.waters('coast', { lane: seaway, size: 1.3, far: 1.4 }); world.waters('fjord', { lane: fairway(seaways.fjord), size: 1.3, far: 1.4 })
+    const express = carries((root.userData.country as Country).express, 'coast', 'fjord'), sails = round(express, seaway, { size: 0.62 })
     const boats = [
       { g: ship(kit, root, 'cat'), s: 0.75, w: 0.045, c: sail([61.12, 6.0], [61.13, 6.4]) },
       { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.1, c: sail([61.12, 6.55], [61.19, 6.55]) }, { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.085, c: sail([59.93, 5.55], [59.84, 5.85]) }, { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.09, c: lane([[6.95, -0.6], [7.3, 0], [7.6, 0.75]]) },

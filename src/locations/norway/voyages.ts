@@ -41,11 +41,11 @@ const bergen = defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.bergenTrain), cars: 4, gap: 0.3,
   stops: [
     { port: 'Oslo', place: 'oslo', at: [59.911, 10.753], leave: at(1, 8, 25), back: { arrive: at(1, 15, 4) } },
-    { port: 'Drammen', place: 'buskerud/drammen', at: [59.741, 10.204], leave: at(1, 9), back: { arrive: at(1, 14, 27) }, via: [[59.833, 10.435]] },
-    { port: 'Geilo', place: 'buskerud', at: [60.535, 8.206], arrive: at(1, 11, 58), back: { arrive: at(1, 11, 9) }, via: [[59.766, 9.93], [59.955, 9.965], [60.16, 10.22], [60.31, 9.75], [60.435, 9.47], [60.565, 9.12], [60.7, 8.93], [60.635, 8.55]] },
-    { port: 'Finse', place: 'vestland', at: [60.602, 7.504], arrive: at(1, 12, 37), back: { arrive: at(1, 10, 31) }, via: [[60.515, 7.87]] },
-    { port: 'Voss', place: 'vestland/voss', at: [60.629, 6.411], arrive: at(1, 13, 48), leave: at(1, 13, 52), back: { arrive: at(1, 9, 17), leave: at(1, 9, 19) }, via: [[60.735, 7.123], [60.67, 6.75]] },
-    { port: 'Bergen', place: 'vestland/bergen', at: [60.38, 5.47], arrive: at(1, 15), back: { leave: at(1, 8, 8) }, via: [[60.59, 5.82], [60.42, 5.6]] },
+    { port: 'Drammen', place: 'buskerud/drammen', at: [59.741, 10.204], leave: at(1, 9), back: { arrive: at(1, 14, 27) }, via: [[59.833, 10.435]], over: [['norway/oslo', 0.06], ['norway/akershus', 0.72], ['norway/buskerud', 1]] },
+    { port: 'Geilo', place: 'buskerud', at: [60.535, 8.206], arrive: at(1, 11, 58), back: { arrive: at(1, 11, 9) }, via: [[59.766, 9.93], [59.955, 9.965], [60.16, 10.22], [60.31, 9.75], [60.435, 9.47], [60.565, 9.12], [60.7, 8.93], [60.635, 8.55]], over: [['norway/buskerud', 1]] },
+    { port: 'Finse', place: 'vestland', at: [60.602, 7.504], arrive: at(1, 12, 37), back: { arrive: at(1, 10, 31) }, via: [[60.515, 7.87]], over: [['norway/buskerud', 0.35], ['norway/vestland', 1]] },
+    { port: 'Voss', place: 'vestland/voss', at: [60.629, 6.411], arrive: at(1, 13, 48), leave: at(1, 13, 52), back: { arrive: at(1, 9, 17), leave: at(1, 9, 19) }, via: [[60.735, 7.123], [60.67, 6.75]], over: [['norway/vestland', 1]] },
+    { port: 'Bergen', place: 'vestland/bergen', at: [60.38, 5.47], arrive: at(1, 15), back: { leave: at(1, 8, 8) }, via: [[60.59, 5.82], [60.42, 5.6]], over: [['norway/vestland', 0.95], ['norway/vestland/bergen', 1]] },
   ],
 })
 const nordland = defineVoyage({
@@ -56,11 +56,11 @@ const nordland = defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.nordlandTrain), cars: 4, gap: 0.3,
   stops: [
     { port: 'Trondheim', place: 'trondelag/trondheim', at: [63.38, 10.52], leave: at(1, 7, 49), back: { arrive: at(1, 22, 13) } },
-    { port: 'Steinkjer', place: 'trondelag', at: [64.013, 11.495], arrive: at(1, 9, 49), leave: at(1, 9, 51), back: { arrive: at(1, 20, 21), leave: at(1, 20, 24) }, via: [[63.42, 10.8], [63.6, 11.05], [63.746, 11.3], [63.8, 11.5]] },
-    { port: 'Grong', place: 'trondelag/namdalen', at: [64.465, 12.31], arrive: at(1, 11), back: { arrive: at(1, 19, 14) }, via: [[64.1, 11.8], [64.21, 12.2]] },
-    { port: 'Mosjøen', place: 'nordland/helgeland', at: [65.838, 13.192], arrive: at(1, 13, 16), leave: at(1, 13, 19), back: { arrive: at(1, 16, 52), leave: at(1, 16, 57) }, via: [[64.74, 12.78], [64.92, 13.15], [65.17, 13.37], [65.53, 13.4]] },
-    { port: 'Mo i Rana', place: 'nordland', at: [66.312, 14.14], arrive: at(1, 14, 27), leave: at(1, 14, 30), back: { arrive: at(1, 15, 43), leave: at(1, 15, 46) }, via: [[66.03, 13.5], [66.2, 13.85]] },
-    { port: 'Bodø', place: 'nordland/bodo', at: [67.26, 14.62], arrive: at(1, 17, 42), back: { leave: at(1, 12, 34) }, via: [[66.49, 14.78], [66.55, 15.3], [66.75, 15.45], [67.07, 15.38], [67.24, 15.3]] },
+    { port: 'Steinkjer', place: 'trondelag', at: [64.013, 11.495], arrive: at(1, 9, 49), leave: at(1, 9, 51), back: { arrive: at(1, 20, 21), leave: at(1, 20, 24) }, via: [[63.42, 10.8], [63.6, 11.05], [63.746, 11.3], [63.8, 11.5]], over: [['norway/trondelag/trondheim', 0.05], ['norway/trondelag', 1]] },
+    { port: 'Grong', place: 'trondelag/namdalen', at: [64.465, 12.31], arrive: at(1, 11), back: { arrive: at(1, 19, 14) }, via: [[64.1, 11.8], [64.21, 12.2]], over: [['norway/trondelag', 1]] },
+    { port: 'Mosjøen', place: 'nordland/helgeland', at: [65.838, 13.192], arrive: at(1, 13, 16), leave: at(1, 13, 19), back: { arrive: at(1, 16, 52), leave: at(1, 16, 57) }, via: [[64.74, 12.78], [64.92, 13.15], [65.17, 13.37], [65.53, 13.4]], over: [['norway/trondelag', 0.35], ['norway/nordland', 1]] },
+    { port: 'Mo i Rana', place: 'nordland', at: [66.312, 14.14], arrive: at(1, 14, 27), leave: at(1, 14, 30), back: { arrive: at(1, 15, 43), leave: at(1, 15, 46) }, via: [[66.03, 13.5], [66.2, 13.85]], over: [['norway/nordland', 1]] },
+    { port: 'Bodø', place: 'nordland/bodo', at: [67.26, 14.62], arrive: at(1, 17, 42), back: { leave: at(1, 12, 34) }, via: [[66.49, 14.78], [66.55, 15.3], [66.75, 15.45], [67.07, 15.38], [67.24, 15.3]], over: [['norway/nordland', 0.95], ['norway/nordland/bodo', 1]] },
   ],
 })
 
@@ -73,10 +73,10 @@ const dovre = defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.dovreTrain), cars: 4, gap: 0.3,
   stops: [
     { port: 'Oslo', place: 'oslo', at: [59.911, 10.753], leave: at(1, 8, 2), back: { arrive: at(1, 14, 48) } },
-    { port: 'Hamar', place: 'innlandet/mjosa', at: [60.792, 11.074], arrive: at(1, 9, 10), leave: at(1, 9, 12), back: { arrive: at(1, 13, 36), leave: at(1, 13, 44) }, via: [[59.953, 11.045], [60.193, 11.1], [60.33, 11.26], [60.58, 11.27]] },
-    { port: 'Lillehammer', place: 'innlandet', at: [61.115, 10.461], arrive: at(1, 9, 59), leave: at(1, 10, 1), back: { arrive: at(1, 12, 48), leave: at(1, 12, 50) }, via: [[60.93, 10.7]] },
-    { port: 'Dombås', place: 'innlandet/dovrefjell', at: [62.075, 9.125], arrive: at(1, 11, 58), leave: at(1, 12, 1), back: { arrive: at(1, 10, 51), leave: at(1, 10, 54) }, via: [[61.53, 10.14], [61.595, 9.75], [61.77, 9.54], [61.985, 9.24]] },
-    { port: 'Trondheim', place: 'trondelag/trondheim', at: [63.38, 10.52], arrive: at(1, 14, 40), back: { leave: at(1, 8, 17) }, via: [[62.22, 9.545], [62.3, 9.61], [62.595, 9.69], [62.83, 10.01], [63.04, 10.285], [63.285, 10.28]] },
+    { port: 'Hamar', place: 'innlandet/mjosa', at: [60.792, 11.074], arrive: at(1, 9, 10), leave: at(1, 9, 12), back: { arrive: at(1, 13, 36), leave: at(1, 13, 44) }, via: [[59.953, 11.045], [60.193, 11.1], [60.33, 11.26], [60.58, 11.27]], over: [['norway/oslo', 0.06], ['norway/akershus', 0.65], ['norway/innlandet', 1]] },
+    { port: 'Lillehammer', place: 'innlandet', at: [61.115, 10.461], arrive: at(1, 9, 59), leave: at(1, 10, 1), back: { arrive: at(1, 12, 48), leave: at(1, 12, 50) }, via: [[60.93, 10.7]], over: [['norway/innlandet', 1]] },
+    { port: 'Dombås', place: 'innlandet/dovrefjell', at: [62.075, 9.125], arrive: at(1, 11, 58), leave: at(1, 12, 1), back: { arrive: at(1, 10, 51), leave: at(1, 10, 54) }, via: [[61.53, 10.14], [61.595, 9.75], [61.77, 9.54], [61.985, 9.24]], over: [['norway/innlandet', 1]] },
+    { port: 'Trondheim', place: 'trondelag/trondheim', at: [63.38, 10.52], arrive: at(1, 14, 40), back: { leave: at(1, 8, 17) }, via: [[62.22, 9.545], [62.3, 9.61], [62.595, 9.69], [62.83, 10.01], [63.04, 10.285], [63.285, 10.28]], over: [['norway/innlandet', 0.2], ['norway/trondelag', 0.95], ['norway/trondelag/trondheim', 1]] },
   ],
 })
 // Between Oslo and Hamar this is the Dovre train out, and Vy's RE10 home. The times of that are in Vy's timetable:
@@ -89,10 +89,10 @@ const roros = defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.rorosTrain), cars: 3, gap: 0.3,
   stops: [
     { port: 'Oslo', place: 'oslo', at: [59.911, 10.753], leave: at(1, 10, 2), back: { arrive: at(1, 17, 26) } },
-    { port: 'Hamar', place: 'innlandet/mjosa', at: [60.792, 11.074], arrive: at(1, 11, 8), leave: at(1, 12, 11), note: 'Everybody changes trains here, between the one to Oslo and the small one to Røros.', back: { arrive: at(1, 15, 53), leave: at(1, 16, 12) }, via: [[59.953, 11.045], [60.193, 11.1], [60.33, 11.26], [60.58, 11.27]] },
-    { port: 'Elverum', place: 'innlandet/elverum', at: [60.881, 11.562], arrive: at(1, 12, 37), back: { arrive: at(1, 15, 28) }, via: [[60.82, 11.34]] },
-    { port: 'Røros', place: 'trondelag/roros', at: [62.575, 11.385], arrive: at(1, 15, 38), leave: at(1, 15, 44), back: { arrive: at(1, 12, 8), leave: at(1, 12, 21) }, via: [[61.135, 11.37], [61.57, 11.05], [61.73, 10.83], [62.11, 10.63], [62.277, 10.777], [62.41, 11]] },
-    { port: 'Trondheim', place: 'trondelag/trondheim', at: [63.38, 10.52], arrive: at(1, 18, 29), back: { leave: at(1, 9, 34) }, via: [[62.93, 11.14], [62.96, 10.73], [63.04, 10.285], [63.285, 10.28]] },
+    { port: 'Hamar', place: 'innlandet/mjosa', at: [60.792, 11.074], arrive: at(1, 11, 8), leave: at(1, 12, 11), note: 'Everybody changes trains here, between the one to Oslo and the small one to Røros.', back: { arrive: at(1, 15, 53), leave: at(1, 16, 12) }, via: [[59.953, 11.045], [60.193, 11.1], [60.33, 11.26], [60.58, 11.27]], over: [['norway/oslo', 0.06], ['norway/akershus', 0.65], ['norway/innlandet', 1]] },
+    { port: 'Elverum', place: 'innlandet/elverum', at: [60.881, 11.562], arrive: at(1, 12, 37), back: { arrive: at(1, 15, 28) }, via: [[60.82, 11.34]], over: [['norway/innlandet', 1]] },
+    { port: 'Røros', place: 'trondelag/roros', at: [62.575, 11.385], arrive: at(1, 15, 38), leave: at(1, 15, 44), back: { arrive: at(1, 12, 8), leave: at(1, 12, 21) }, via: [[61.135, 11.37], [61.57, 11.05], [61.73, 10.83], [62.11, 10.63], [62.277, 10.777], [62.41, 11]], over: [['norway/innlandet', 0.85], ['norway/trondelag', 1]] },
+    { port: 'Trondheim', place: 'trondelag/trondheim', at: [63.38, 10.52], arrive: at(1, 18, 29), back: { leave: at(1, 9, 34) }, via: [[62.93, 11.14], [62.96, 10.73], [63.04, 10.285], [63.285, 10.28]], over: [['norway/trondelag', 0.95], ['norway/trondelag/trondheim', 1]] },
   ],
 })
 const rauma = defineVoyage({
@@ -103,7 +103,7 @@ const rauma = defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.raumaTrain), cars: 2, gap: 0.3,
   stops: [
     { port: 'Dombås', place: 'innlandet/dovrefjell', at: [62.075, 9.125], leave: at(1, 12, 5), back: { arrive: at(1, 10, 48) } },
-    { port: 'Åndalsnes', place: 'more-romsdal/andalsnes', at: [62.55, 7.72], arrive: at(1, 13, 27), back: { leave: at(1, 9, 24) }, via: [[62.12, 8.86], [62.26, 8.21], [62.34, 8.05]] },
+    { port: 'Åndalsnes', place: 'more-romsdal/andalsnes', at: [62.55, 7.72], arrive: at(1, 13, 27), back: { leave: at(1, 9, 24) }, via: [[62.12, 8.86], [62.26, 8.21], [62.34, 8.05]], over: [['norway/innlandet', 0.2], ['norway/more-romsdal/andalsnes', 1]] },
   ],
 })
 // Trains 709 and 710, as Entur has them for a Wednesday in January 2027.
@@ -115,12 +115,12 @@ const sorland = defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.sorlandTrain), cars: 4, gap: 0.3,
   stops: [
     { port: 'Oslo', place: 'oslo', at: [59.911, 10.753], leave: at(1, 9, 23), back: { arrive: at(1, 18, 27) } },
-    { port: 'Drammen', place: 'buskerud/drammen', at: [59.741, 10.204], arrive: at(1, 9, 56), leave: at(1, 10), back: { arrive: at(1, 17, 51), leave: at(1, 17, 55) }, via: [[59.833, 10.435]] },
-    { port: 'Kongsberg', place: 'buskerud/kongsberg', at: [59.672, 9.65], arrive: at(1, 10, 34), leave: at(1, 10, 36), back: { arrive: at(1, 17, 16), leave: at(1, 17, 18) }, via: [[59.766, 9.93]] },
-    { port: 'Bø', place: 'telemark', at: [59.413, 9.066], arrive: at(1, 11, 23), leave: at(1, 11, 25), back: { arrive: at(1, 16, 26), leave: at(1, 16, 28) }, via: [[59.43, 9.34]] },
-    { port: 'Kristiansand', place: 'agder/kristiansand', at: [58.17, 7.98], arrive: at(1, 13, 58), leave: at(1, 14, 14), back: { arrive: at(1, 13, 31), leave: at(1, 13, 46) }, via: [[59.28, 9.12], [58.97, 9.13], [58.86, 8.98], [58.658, 8.63], [58.3, 8.02]] },
-    { port: 'Egersund', place: 'rogaland', at: [58.47, 6.02], arrive: at(1, 16, 29), leave: at(1, 16, 35), back: { arrive: at(1, 11, 17), leave: at(1, 11, 18) }, via: [[58.2, 7.8], [58.27, 7.55], [58.33, 7.21], [58.38, 6.9], [58.46, 6.55]] },
-    { port: 'Stavanger', place: 'rogaland/stavanger', at: [58.95, 5.74], arrive: at(1, 17, 49), back: { leave: at(1, 10, 16) }, via: [[58.735, 5.67]] },
+    { port: 'Drammen', place: 'buskerud/drammen', at: [59.741, 10.204], arrive: at(1, 9, 56), leave: at(1, 10), back: { arrive: at(1, 17, 51), leave: at(1, 17, 55) }, via: [[59.833, 10.435]], over: [['norway/oslo', 0.06], ['norway/akershus', 0.72], ['norway/buskerud', 1]] },
+    { port: 'Kongsberg', place: 'buskerud/kongsberg', at: [59.672, 9.65], arrive: at(1, 10, 34), leave: at(1, 10, 36), back: { arrive: at(1, 17, 16), leave: at(1, 17, 18) }, via: [[59.766, 9.93]], over: [['norway/buskerud', 1]] },
+    { port: 'Bø', place: 'telemark', at: [59.413, 9.066], arrive: at(1, 11, 23), leave: at(1, 11, 25), back: { arrive: at(1, 16, 26), leave: at(1, 16, 28) }, via: [[59.43, 9.34]], over: [['norway/buskerud', 0.1], ['norway/telemark', 1]] },
+    { port: 'Kristiansand', place: 'agder/kristiansand', at: [58.17, 7.98], arrive: at(1, 13, 58), leave: at(1, 14, 14), back: { arrive: at(1, 13, 31), leave: at(1, 13, 46) }, via: [[59.28, 9.12], [58.97, 9.13], [58.86, 8.98], [58.658, 8.63], [58.3, 8.02]], over: [['norway/telemark', 0.45], ['norway/agder', 1]] },
+    { port: 'Egersund', place: 'rogaland', at: [58.47, 6.02], arrive: at(1, 16, 29), leave: at(1, 16, 35), back: { arrive: at(1, 11, 17), leave: at(1, 11, 18) }, via: [[58.2, 7.8], [58.27, 7.55], [58.33, 7.21], [58.38, 6.9], [58.46, 6.55]], over: [['norway/agder', 0.75], ['norway/rogaland', 1]] },
+    { port: 'Stavanger', place: 'rogaland/stavanger', at: [58.95, 5.74], arrive: at(1, 17, 49), back: { leave: at(1, 10, 16) }, via: [[58.735, 5.67]], over: [['norway/rogaland', 0.95], ['norway/rogaland/stavanger', 1]] },
   ],
 })
 // The ferry to Denmark takes passengers between the two Norwegian ports as well.
@@ -132,7 +132,7 @@ const fjord = defineVoyage({
   vessel: () => import('./vehicles').then((m) => m.fjordLine),
   stops: [
     { port: 'Stavanger', place: 'rogaland/stavanger', at: [59.0, 5.5], leave: at(1, 7, 30), back: { arrive: at(1, 19, 30) } },
-    { port: 'Bergen', place: 'vestland/bergen', at: [60.41, 5.28], arrive: at(1, 13), back: { leave: at(1, 14) }, via: [[59.15, 5.3], [59.3, 5.05], [59.6, 4.95], [59.9, 4.95], [60.15, 4.95], [60.3, 5.08]] },
+    { port: 'Bergen', place: 'vestland/bergen', at: [60.41, 5.28], arrive: at(1, 13), back: { leave: at(1, 14) }, via: [[59.15, 5.3], [59.3, 5.05], [59.6, 4.95], [59.9, 4.95], [60.15, 4.95], [60.3, 5.08]], over: [['norway/rogaland/stavanger', 0.08], ['norway/rogaland', 0.4], ['norway/vestland', 0.95], ['norway/vestland/bergen', 1]] },
   ],
 })
 

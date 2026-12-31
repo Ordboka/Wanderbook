@@ -2,7 +2,8 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { carries } from '@/core/voyage'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { dress, run, shuttle, type Line } from '../land'
+import { fairway } from '@/engine/lane'
+import { dress, journey, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { liner } from '../gotland/models'
 import { bus, train, waxholmBoat } from '../vehicles'
@@ -11,6 +12,7 @@ import place from './location'
 import { city, skerry, smoke, steamer, summerhouse, yacht } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
+import seaways from './seaways.json'
 
 /** Where boats go round, by real places. Every one of these keeps clear of the land. */
 const LANES: Record<string, [lat: number, lon: number][]> = {
@@ -25,10 +27,11 @@ export default defineScene(place, {
   view: { yaw: 14, pitch: 46, distance: 37, target: [0.8, 0, 1.2], portrait: { yaw: 8, pitch: 52, distance: 53, target: [0.4, 0, -0.4] } },
   // An afternoon in the last week of August.
   sky: { day: ['#78b2de', '#ffe3bd'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground(), sea = (x: number, z: number) => land.height(x, z) < -0.02 && land.inside(x, z)
     kit.island(root, { r: land.rim, top: kit.water('#2a7aa6', '#8ccfdd'), soil: '#2c6d92', rock: '#69707c' })
     const lines = dress(kit, root, land, { tint: august, step: 0.15, sea: ['#2a7aa6', '#8ccfdd'] })
+    waters('stockholm', journey(land, [[lines.south, [58.98, 16.7], [59.265, 18]]], [[59.265, 18, 'Stockholm']])); waters('malmo', journey(land, [[lines.south]], [[59.265, 18, 'Stockholm']])); waters('gotland', { lane: fairway(seaways.gotland), size: 2.4, far: 1.4 }); waters('night', journey(land, [[lines.north]], [[59.385, 17.985, 'Stockholm']]))
     locate(land.locate); beyond(land)
     city(kit, root, { norr: land.spot('norrmalm'), gamla: land.spot('gamla'), soder: land.spot('soder') })
 

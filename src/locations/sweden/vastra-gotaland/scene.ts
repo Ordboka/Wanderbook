@@ -1,6 +1,6 @@
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { dress, shuttle } from '../land'
+import { dress, journey, shuttle } from '../land'
 import { flag, home } from '../shared'
 import { train } from '../vehicles'
 import { goteborg } from './goteborg'
@@ -14,10 +14,11 @@ export default defineScene(place, {
   // From the south-west: rock and sea on the left, the lake at the back, and the plain in the middle.
   view: { yaw: 9, pitch: 49, distance: 46, target: [-3.8, 0, -1.3], portrait: { yaw: 0, pitch: 52, distance: 55, target: [-0.6, 0, 0] } },
   sky: { day: ['#62b1e2', '#ffeedd'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground(), { spot, floor } = land
     kit.island(root, { r: land.rim, top: kit.water('#2f86b0', '#7fccd8'), soil: '#2c6d92', rock: '#8a7470' })
     const lines = dress(kit, root, land, { tint: june, lake: ['#2a74a6', '#8acbdc'], abroad: [['NORGE', 59.2, 11.55, 0.7, 20]] })
+    waters('gothenburg', journey(land, [[lines.ed], [lines.norge, [58.7, 12.45], [57.74, 12.03]], [lines.vastkust]], [[59.09, 11.5, 'Halden'], [57.72, 12.06, 'Gothenburg']]))
     locate(land.locate); beyond(land)
 
     // ---------- houses, forest, fields and the churches between them ----------

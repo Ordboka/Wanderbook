@@ -10,8 +10,8 @@ import type { Landmark, World } from './world'
 
 /** Seconds it takes to turn round and cast off, how fast she sails, and the shortest and longest leg. */
 const CAST_OFF = 1.6, KNOTS = 0.62, SHORT = 5, LONG = 14
-/** The longest she takes over one map when she crosses more of them, and how long before its end the next one has to be called. */
-const PART = 11, EARLY = 0.45
+/** The longest she takes over one map when she crosses more of them and over all of them together, and how long before its end the next one has to be called. */
+const PART = 11, ALL = 34, EARLY = 0.45
 /** How far ahead and behind the camera looks to know which way the coast runs. */
 const COAST = 2.4
 /** Half as wide as the water she needs, and where the shore is back at its own height. */
@@ -70,8 +70,8 @@ export function cutting(route: Route): Shape {
   return (y, x, z) => { const { d, y: rail } = near(x, z); return d >= SLOPE ? y : lerp(rail - BED, y, ramp(d, CUTTING, SLOPE)) }
 }
 
-/** How a journey goes on one map: its way, how big she is there, and how far off she is seen from. She sails faster where everything is bigger. */
-export interface Chart { lane: Lane; size?: number; far?: number }
+/** How a journey goes on one map: its way, how big she is there, how far off she is seen from, and whether from the other side, when something tall would hide her. She sails faster where everything is bigger. */
+export interface Chart { lane: Lane; size?: number; far?: number; across?: boolean }
 /** Where she goes on: on her way from stop `stop`, on map number `part` of that leg, or at rest there. */
 export interface Onward { map: string; stop: number; part: number; sailing: boolean }
 
@@ -104,6 +104,7 @@ export class Journey {
   private starts: number[]
   /** How big she is here, next to the map of the country. */
   readonly size: number
+  private across: boolean
   private far: number
   readonly train: boolean
   private legs: Route
@@ -114,19 +115,25 @@ export class Journey {
   private wake: T.Mesh<T.BufferGeometry, T.MeshBasicMaterial>
   private hull: T.Group
   readonly cars: T.Group[] = []
-  /** Everything on the map that is this very ship or train. It makes room while we travel. */
+  /** Inside a hill, where nobody sees the train. */
+  private dark: T.Vector3[]
+  /** Everything on the map that is this very ship, or for a train all others that may be on its rails. It makes room while we travel. */
   private double: T.Object3D[] = []
+  /** The clouds make way for whoever looks at her from above. */
+  private clouds: { g: T.Object3D; size: number; much: number }[] = []
 
   /** `map` is the path of the map this is, unless it is the map of the country. */
   constructor(private world: World, readonly voyage: Voyage, readonly vessel: Awaited<ReturnType<Voyage['vessel']>>, landmarks: (Landmark | undefined)[], readonly map = '') {
     const { kit } = world, where: Locate = (a, b) => world.where(a, b)
     const route = world.routes.get(voyage.id), chart = world.charts.get(voyage.id) ?? (route && { lane: { legs: route, nodes: (voyage.homeward ? voyage.stops.toReversed() : voyage.stops).map((s) => s.port) } })
     if (!chart) throw new Error(`The scene does not say which way "${voyage.id}" goes: call routes() or waters()`)
-    const { lane, size = 1, far = 1 }: Chart = chart, { legs } = lane
+    const { lane, size = 1, far = 1, across = false }: Chart = chart, { legs } = lane
     this.grand = !map
     this.size = size
     this.far = far
+    this.across = across
     this.train = voyage.kind === 'train'
+    this.dark = lane.dark ?? []
     this.legs = voyage.homeward ? legs.map((l) => new T.CatmullRomCurve3(l.points.toReversed(), false, l.curveType)).reverse() : legs
     this.nodes = voyage.homeward ? lane.nodes.toReversed() : lane.nodes
     this.long = this.legs.map((l) => l.getLength())
@@ -136,7 +143,7 @@ export class Journey {
     if (!this.nodes[0]) while (this.starts[0] < all / 2 && !wet(this.starts[0])) this.starts[0] += 0.1
     if (!this.nodes[end]) while (this.starts[end] > all / 2 && !wet(this.starts[end])) this.starts[end] -= 0.1
     this.root.userData.live = true
-    world.root.traverse((o) => { if (o.userData.voyage?.split(' ').includes(voyage.id)) this.double.push(o) })
+    world.root.traverse((o) => { if (o.userData.cloud) this.clouds.push({ g: o, size: o.userData.cloud, much: 1 }); if (this.train ? o.userData.train : o.userData.voyage?.split(' ').includes(voyage.id)) this.double.push(o) })
     // The chart: a line of dots, and in every port the thing it is known for. A train has its rails.
     if (!this.train && far < 2) for (const [i, leg] of this.legs.entries()) for (let k = 0.5; k < this.long[i] / 0.2; k++) { const v = leg.getPointAt((k * 0.2) / this.long[i]); if (!kit.land.inside(v.x, v.z, 0.1)) continue; kit.disk(this.root, '#fff6dc', 0.02, 0.012, v.x, 0.004, v.z, 0.02, 8) }
     const away = distance(this.legs)
@@ -200,7 +207,7 @@ export class Journey {
   private get gap() { return (this.voyage.gap ?? 0.3) * this.size }
   private get rest() { return this.first ? CAST_OFF : 0 }
   /** Seconds over this map. */
-  private get seconds() { const [a, b] = this.span; return this.rest + Math.min(this.maps.length > 1 ? PART : LONG, Math.max(SHORT, (b - a) / (KNOTS * this.far))) }
+  private get seconds() { const [a, b] = this.span; return this.rest + Math.min(this.maps.length > 1 ? Math.min(PART, ALL / this.maps.length) : LONG, Math.max(SHORT, (b - a) / (KNOTS * this.far))) }
   /** From 0 to 1, how far she is over this map. She only starts slowly from a port, and only slows down for one. */
   private get gone() {
     if (!this.sailing) return 0
@@ -251,7 +258,18 @@ export class Journey {
   get ahead() { return this.next ? this.maps.map(([map]) => map) : [] }
 
   /** The one on the map is hidden while we have it, or back in its place. */
-  hide(away: boolean) { for (const o of this.double) o.visible = !away }
+  hide(away: boolean) {
+    for (const o of this.double) o.visible = !away
+    if (!away) for (const c of this.clouds) c.g.scale.setScalar(c.size)
+  }
+  /** Shrinks the clouds between the camera and her. */
+  clear(eye: T.Vector3, dt: number) {
+    const to = this.ship.position.clone().sub(eye), long = to.length(); to.normalize()
+    for (const c of this.clouds) {
+      const v = c.g.position.clone().sub(eye), d = v.dot(to), near = d > -c.size && d < long && v.addScaledVector(to, -d).length() < 1.6 * c.size + 0.22 * long
+      c.much = Math.min(1, Math.max(0, c.much + (near ? -dt : dt) * 2.5)); c.g.scale.setScalar(Math.max(0.001, c.size * smooth(c.much)))
+    }
+  }
   update(dt: number) {
     if (this.sailing) {
       this.t += dt
@@ -285,6 +303,7 @@ export class Journey {
       g.position.lerpVectors(a, b, 0.5)
       g.rotation.set(0, turn(d), Math.atan2(d.y, Math.hypot(d.x, d.z)), 'YXZ')
       if (!i) this.ship.rotation.y = turn(d)
+      if (this.dark.length) g.visible = ![a, b].every((v) => this.dark.some((o) => Math.abs(o.x - v.x) < 0.1 && Math.abs(o.z - v.z) < 0.1))
     })
     this.wake.visible = false
   }
@@ -309,7 +328,7 @@ export class Journey {
   private coast() { const { x, z } = this.seaward(this.spot); return Math.atan2(x, z) * T.MathUtils.RAD2DEG }
   private seaward(at: number) {
     const look = COAST * this.far, a = this.along(at - look), d = this.along(at + look).sub(a).normalize()
-    const side = this.voyage.homeward ? -0.86 : 0.86
+    const side = !!this.voyage.homeward !== this.across ? -0.86 : 0.86
     return new T.Vector3(-0.5 * d.x + side * d.z, 0, -0.5 * d.z - side * d.x)
   }
   /** The way she points there. */

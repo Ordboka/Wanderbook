@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { dress, nearest, shuttle, type Line } from '../land'
+import { dress, journey, nearest, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { bus, train } from '../vehicles'
 import { august, field, ground, wooded } from './ground'
@@ -15,10 +15,11 @@ export default defineScene(place, {
   view: { yaw: 5, pitch: 47, distance: 41, target: [-2.4, 0, -0.6], portrait: { yaw: 0, pitch: 52, distance: 52, target: [-0.6, 0, 0] } },
   // Hot and still, late in August.
   sky: { day: ['#76a9d6', '#ffdf9e'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground(), { spot, floor } = land
     kit.island(root, { r: land.rim, top: kit.water('#2a7ba6', '#82cad6'), soil: '#8a6248', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: august, lake: ['#256f9f', '#83c6d8'] })
+    waters('malmo', journey(land, [[lines.stam]], [[58.596, 16.24, 'Norrköping']]))
     locate(land.locate); beyond(land)
 
     // Nothing tall in front of the shows. They are seen from the south.
@@ -70,7 +71,7 @@ export default defineScene(place, {
     const plane = kit.live(root); kit.ball(plane, '#f7f8f8', 0.3, 0, 0, 0, 0.055, 0.055); kit.box(plane, '#f7f8f8', 0.1, 0.014, 0.66, 0.02, -0.02, 0); kit.box(plane, '#f7f8f8', 0.06, 0.012, 0.24, -0.26, 0.03, 0); kit.cut(plane, '#1267a8', [[-0.29, 0.02], [-0.2, 0.02], [-0.25, 0.15], [-0.31, 0.15]], 0.014); const props = [-1, 1].map((v) => { kit.ball(plane, '#d5dadd', 0.08, 0.06, -0.02, v * 0.15, 0.028, 0.028); const p = kit.live(plane, 0.145, -0.02, v * 0.15); kit.box(p, '#4a4f57', 0.006, 0.15, 0.014, 0, -0.075, 0); kit.box(p, '#4a4f57', 0.006, 0.014, 0.15, 0, -0.007, 0); return p })
     const white = [[-11, 6.4, -10, 1.1], [13, 6.4, 7, 0.9]].map(([x, y, z, q]) => kit.cloud(root, x, y, z, q))
     // Thunder over Sörmland, as every afternoon. It never gets here.
-    const storm = kit.live(root, 9.6, 4.1, -13); for (const [x, y, r] of [[0, 0, 1.0], [1.1, -0.1, 0.8], [-1.1, -0.05, 0.85], [0.3, 0.75, 0.85], [-0.55, 0.65, 0.7], [0.1, 1.5, 0.6], [2, -0.2, 0.5], [-1.9, -0.2, 0.55]]) kit.ball(storm, y > 0.5 ? '#c9cbd8' : '#7d8299', r, x, y, 0, r * 0.75, r * 0.8); const shower = new T.MeshBasicMaterial({ color: '#8d9ab8', transparent: true, opacity: 0.26, depthWrite: false, side: T.DoubleSide }), veil = kit.mesh(storm, new T.CylinderGeometry(1.35, 1.6, 3.7, 14, 1, true), shower, 0.1, -2.2, 0); veil.castShadow = false; veil.scale.z = 0.6
+    const storm = kit.live(root, 9.6, 4.1, -13); storm.userData.cloud = 1; for (const [x, y, r] of [[0, 0, 1.0], [1.1, -0.1, 0.8], [-1.1, -0.05, 0.85], [0.3, 0.75, 0.85], [-0.55, 0.65, 0.7], [0.1, 1.5, 0.6], [2, -0.2, 0.5], [-1.9, -0.2, 0.55]]) kit.ball(storm, y > 0.5 ? '#c9cbd8' : '#7d8299', r, x, y, 0, r * 0.75, r * 0.8); const shower = new T.MeshBasicMaterial({ color: '#8d9ab8', transparent: true, opacity: 0.26, depthWrite: false, side: T.DoubleSide }), veil = kit.mesh(storm, new T.CylinderGeometry(1.35, 1.6, 3.7, 14, 1, true), shower, 0.1, -2.2, 0); veil.castShadow = false; veil.scale.z = 0.6
     const flash = kit.live(root, 9.6, 0, -12.2); kit.cut(flash, kit.lit('#fff3a8'), [[0.3, 3.8], [-0.3, 2.7], [-0.02, 2.75], [-0.5, 1.5], [-0.12, 1.65], [-0.45, 0.2], [0.18, 2.0], [-0.12, 1.92], [0.36, 3.0], [0.06, 2.95], [0.6, 3.8]], 0.03)
     const drive = (o: T.Object3D[], l: Line, t: number, v: number) => shuttle(o, l, t, v, undefined, 0.48, 0.03)
     every((t) => {

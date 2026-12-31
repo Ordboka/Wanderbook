@@ -80,7 +80,7 @@ describe.each(journeys)('$name', ({ place, voyage }) => {
     journey.root.visible = false
     journey.hide(true)
     world.root.updateMatrixWorld(true)
-    const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), { size } = journey, sky = !train && size > 3 ? 0.3 * size : 20, top = (x: number, z: number) => sky - scenery.reach(new T.Ray(new T.Vector3(x, sky, z), down), 0, 40) // in a town she goes under the bridges
+    const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), { size } = journey, mouths = world.charts.get(voyage.id)?.lane.dark ?? [], sky = !train && size > 3 ? 0.3 * size : 20, top = (x: number, z: number) => sky - scenery.reach(new T.Ray(new T.Vector3(x, sky, z), down), 0, 40) // in a town she goes under the bridges
     const aground: string[] = []
     let calls = 0, gone: Onward | undefined
     journey.onArrive = () => calls++
@@ -88,6 +88,9 @@ describe.each(journeys)('$name', ({ place, voyage }) => {
     let before = 0
     for (let i = 0; i < stops.length - 1; i++) over(voyage, i, place.path).forEach(([map], part, way) => {
       if (map !== path) return
+      const calling = world.charts.get(voyage.id)?.lane.nodes
+      if (calling && !part) expect(calling).toContain(stops[i].port)
+      if (calling && part === way.length - 1) expect(calling).toContain(stops[i + 1].port)
       gone = undefined
       const was = calls
       journey.take({ map, stop: i, part, sailing: true }, journey)
@@ -97,9 +100,10 @@ describe.each(journeys)('$name', ({ place, voyage }) => {
         const where = `${stops[i].port} ${(journey.way * 100).toFixed(0)}% at`, off = (x: number, z: number) => !world.kit.land.inside(x, z, 0.2)
         if (train) {
           // The land is cut for the rails, so nothing may reach above the floor of a carriage: neither ground nor scenery.
+          // On the map of a county it runs on the rails that were there, over crossings, under bridges and into tunnels.
           for (const car of journey.cars) {
-            const { x, y, z } = car.position
-            if (off(x, z) ? grand : world.ground(x, z) > y + 0.02 || top(x, z) > y + 0.06) aground.push(`${where} ${x.toFixed(2)}, ${z.toFixed(2)}: ground ${world.ground(x, z).toFixed(2)}, top ${top(x, z).toFixed(2)}, rail ${y.toFixed(2)}`)
+            const { x, y, z } = car.position, over = grand ? top(x, z) : y + 0.18 * size - scenery.reach(new T.Ray(new T.Vector3(x, y + 0.18 * size, z), down), 0, 40)
+            if (off(x, z) ? grand : grand ? world.ground(x, z) > y + 0.02 || over > y + 0.06 : car.visible && !mouths.some((m) => Math.hypot(m.x - x, m.z - z) < 0.5 * size) && over > y + 0.06 * size + 0.05) aground.push(`${where} ${x.toFixed(2)}, ${z.toFixed(2)}: ground ${world.ground(x, z).toFixed(2)}, top ${over.toFixed(2)}, rail ${y.toFixed(2)}`)
             if (grand) for (const s of journey.signs) if (Math.hypot(s.at.x - x, s.at.z - z) < 0.24) aground.push(`${s.port} is in the way near ${stops[i].port}`)
           }
         } else {

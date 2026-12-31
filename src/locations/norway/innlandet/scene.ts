@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import { onRails, type Rail } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { RIM, autumn, ground, ribbon, type Way } from './ground'
 import place from './location'
@@ -15,7 +16,7 @@ export default defineScene(place, {
   // From the south, as you come from Oslo: the lakes first, then forest, then the mountains at the back.
   view: { yaw: -8, pitch: 47, distance: 59, target: [0.8, 0, 1.5], portrait: { yaw: -8, pitch: 54, distance: 74, target: [0, 0, -1] } },
   sky: { day: ['#6fa9d2', '#f3e6cc'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground(), { at, height, own, floor } = land
     kit.island(root, { r: RIM, top: '#aeb5a2', soil: '#8a6b4c', rock: '#77706c' }) // no sea anywhere: forest and earth right down to the rock
     land.cover(land.build(kit, root, (m, steep, wobble, x, z) => land.rock(x, z) ? (wobble > 0.6 ? '#7a7874' : wobble > 0.25 ? '#8c8983' : '#6b6966') : autumn(m, steep, wobble, own(x, z), x, z), 0.2).geometry)
@@ -37,7 +38,9 @@ export default defineScene(place, {
       for (const [pos, c] of [[tie, ink], [rail, '#4c4650']] as const) { const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.mesh(root, g, c) }
       return { w, y: (d: number) => { const k = Math.min(n - 0.001, Math.max(0, (d / w.long) * n)), i = Math.floor(k); return lerp(ys[i], ys[i + 1], k - i) + 0.014 } }
     }
-    const roros = track(land.ways.roros), dovre = track(land.ways.dovre)
+    const roros = track(land.ways.roros), dovre = track(land.ways.dovre), rauma = track(land.ways.rauma)
+    { // The rails are only there in the county, so the trains come and go at its border.
+      const on = ({ w, y }: Line): Rail => { const mine = w.pts.flatMap((p, i) => (own(p.x, p.z) ? [(i / (w.pts.length - 1)) * w.long] : [])), from = mine[0]; return { long: mine.at(-1)! - from, at: (d) => { const { x, z } = w.at(from + d); return { x, y: y(from + d), z } } } }, hamar: [number, number, string] = [5.23, 6.84, 'Hamar']; waters('dovre', { lane: onRails([[on(dovre)]], [hamar, [0.8, 2.02, 'Lillehammer'], [-8.6, -12.1, 'Dombås']]), size: 1.6, far: 1.4 }); waters('roros', { lane: onRails([[on(dovre), undefined, [5.23, 6.84]], [on(roros)]], [hamar, [8.76, 5.51, 'Elverum']]), size: 1.6, far: 1.4 }); waters('rauma', { lane: onRails([[on(rauma)]], [[-8.5, -12, 'Dombås']]), size: 1.6, far: 1.4 }) }
 
     // ---------- forest, farms and villages ----------
     const barns = ['#a8402f', '#f2ead8', '#a8402f', '#e6c36a', '#f2ead8', '#b34a35', '#9fb3a6'], firm = land.homes.filter((h) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => floor(h.x + 0.22 * Math.cos(k * 0.785), h.z + 0.22 * Math.sin(k * 0.785)) > h.y - 0.14)), taken: P2[] = firm.map(({ x, z }) => [x, z])

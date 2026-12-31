@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
-import { dress, nearest, run, shuttle, type Line } from '../land'
+import { dress, journey, nearest, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { skerry, smoke, steamer, yacht } from '../stockholm/models'
 import { train } from '../vehicles'
@@ -21,10 +21,11 @@ export default defineScene(place, {
   view: { yaw: 8, pitch: 47, distance: 38, target: [0.9, 0, -0.9], portrait: { yaw: 0, pitch: 52, distance: 49, target: [1, 0, -1.4] } },
   // Nine in the evening in the last week of May, when the lilac comes out. It will not get properly dark.
   sky: { day: ['#a9b2e2', '#fff0d8'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground(), sea = (x: number, z: number) => land.height(x, z) < -0.02 && land.inside(x, z)
     kit.island(root, { r: land.rim, top: kit.water('#3a86ae', '#a5d6de'), soil: '#8a6a50', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: may, step: 0.2, sea: ['#3a86ae', '#a5d6de'], lake: ['#3a86ae', '#a5d6de'], river: ['#4591b8', '#b0dce2'] })
+    waters('stockholm', journey(land, [[lines.vastra, [59.07, 15.5], [59.24, 17.72]]], [[58.995, 16.2, 'Katrineholm']])); waters('malmo', journey(land, [[lines.vastra, [59.24, 17.72], [58.995, 16.2]]]))
     locate(land.locate); beyond(land)
     // The camera looks in from the south, so nothing tall grows there.
     for (const [k, r] of [['harpsund', 1], ['sundby', 1], ['sigurd', 0.8], ['gripsholm', 1]] as const) { const s = land.spot(k); for (const x of [-0.8, 0, 0.8]) land.keep(s.x + x, s.z + s.r + r * 0.6, r * 0.8) }

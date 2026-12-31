@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
 import type { Cue } from '@/engine/party'
+import { onRails, type Rail } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { home as flats } from '../home'
 import { BOOM_TURN, ground, RIM, type Site } from './land'
@@ -24,9 +25,11 @@ const WHITE = '#fbf6ea', BARN = '#b5402f', ROOFS = ['#a8604a', '#7d828c', '#b870
 
 export default defineScene(place, {
   view: { yaw: -7, pitch: 49, distance: 57, target: [-0.6, 0, 1.2], portrait: { yaw: -4, pitch: 56, distance: 74, target: [-0.6, 0, 0] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     kit.island(root, { ...RIM, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     const land = ground(kit, root, SITES, KEEP), { height, ways } = land, V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
+    // The trains come out of the tunnel under Oslo, on the side of the capital where they are going.
+    { const north: [Rail, P2?, P2?] = [ways.main, [-2.35, 2.72], [4.75, -19.6]], west: [Rail, P2?, P2?] = [ways.main, [-7.2, 3.1], [-14, 8.4]]; for (const id of ['bergen', 'sorland']) waters(id, { lane: onRails([west]), size: 1.8, far: 1.5 }); for (const id of ['dovre', 'roros']) waters(id, { lane: onRails([north]), size: 1.8, far: 1.5 }); waters('stockholm', { lane: onRails([[ways.main, [-2.35, 2.72], [-0.95, 2.15]], [ways.east]]), size: 1.8, far: 1.5 }); waters('gothenburg', { lane: onRails([[ways.ski]]), size: 1.8, far: 1.5 }) }
     locate(land.locate); beyond({ own: land.ours, height: land.height })
     const spot = (lat: number, lon: number) => land.locate(lat, lon), at = (id: keyof typeof SITES) => spot(SITES[id][0], SITES[id][1])
     const stand = (id: keyof typeof SITES) => { const p = at(id); return kit.live(root, p.x, p.y, p.z) }

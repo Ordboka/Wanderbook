@@ -1,6 +1,6 @@
 import { defineScene } from '@/core/types'
 import { dice, lerp } from '@/engine/ease'
-import { dress, shuttle } from '../land'
+import { dress, journey, shuttle } from '../land'
 import { flag, home } from '../shared'
 import { train } from '../vehicles'
 import { ISLE, autumn, ground } from './ground'
@@ -14,15 +14,16 @@ export default defineScene(place, {
   view: { yaw: 6, pitch: 47, distance: 45, target: [0.4, 0, 2], portrait: { yaw: 2, pitch: 52, distance: 56, target: [0.2, 0, 0.8] } },
   // A clear day in September: high blue sky and a low, warm sun.
   sky: { day: ['#5f9fd8', '#fbe3b8'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground()
     kit.island(root, { ...ISLE, top: '#aeb5a2', soil: '#7d5540', rock: '#6f6d70' })
     const lines = dress(kit, root, land, { tint: autumn, lake: ['#1f5f8f', '#8fc4d6'], abroad: [['NORGE', 63.95, 12.35, 0.95, 62]] })
+    waters('jamtland', journey(land, [[lines.mittbanan, undefined, [63.18, 14.77]]], [[63.18, 14.77, 'Östersund']]))
     locate(land.locate); beyond(land)
 
     // ---------- Östersund, the only town, and the big bear of Sveg ----------
     const town = land.spot('town'), hall = kit.group(root, town.x, town.y - 0.01, town.z - 0.08); hall.scale.setScalar(0.95); townHall(kit, hall)
-    for (const [x, z, t, w, i] of [[0.03, 0.33, 0.05, '#e3bd84', 0], [0.34, 0.35, 0, '#d9a77a', 1], [0.6, 0.12, -0.2, '#eadcb8', 0], [0.6, -0.2, -0.1, '#c98a6c', 1]] as const) home(kit, root, 'town', town.x + x, town.z + z, { w: 0.24, d: 0.24, h: 0.24, y: town.y - 0.01, turn: t, wall: w, floors: 2, i })
+    for (const [x, z, t, w, i] of [[0.03, 0.33, 0.05, '#e3bd84', 0], [0.34, 0.35, 0, '#d9a77a', 1], [0.01, 0.62, -0.1, '#eadcb8', 0], [0.31, 0.63, 0.1, '#c98a6c', 1]] as const) home(kit, root, 'town', town.x + x, town.z + z, { w: 0.24, d: 0.24, h: 0.24, y: town.y - 0.01, turn: t, wall: w, floors: 2, i })
     runeStone(kit, root, town.x - 0.34, town.y - 0.01, town.z + 0.1, 0.3)
     const sveg = land.spot('sveg'), big = kit.group(root, sveg.x, sveg.y - 0.01, sveg.z); big.rotation.y = -0.75; big.scale.setScalar(1.05); woodenBear(kit, big)
 

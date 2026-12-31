@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { carries } from '@/core/voyage'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
+import { fairway } from '@/engine/lane'
 import { dress, shuttle } from '../land'
 import { flag, home } from '../shared'
 import { OVAL, ground, june } from './ground'
@@ -9,16 +10,18 @@ import place from './location'
 import { juniper, lambgift, light, liner, mill, pine, rauk, rock, sheep, yellowFerry } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
+import seaways from './seaways.json'
 
 export default defineScene(place, {
   // From the south, with the whole island lying there like a ship that is heading for Finland.
   view: { yaw: -6, pitch: 47, distance: 56, target: [0.4, 0, 3.4], portrait: { yaw: -18, pitch: 55, distance: 62, target: [-0.3, 0, -2.6] } },
   // The light that painters come here for.
   sky: { day: ['#6db9dd', '#fdf3dc'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground(), { at, floor } = land
     kit.island(root, { r: land.rim, ...OVAL, top: kit.water('#1a7596', '#5cbcc6'), soil: '#d8cdb2', rock: '#b3a98f' })
     const lines = dress(kit, root, land, { tint: june, lake: ['#3a9aa8', '#a5e0d8'], road: '#8a867e' })
+    waters('gotland', { lane: fairway(seaways.gotland), size: 2.6, far: 1.4 })
     locate(land.locate); beyond(land)
 
     // ---------- the shallows: white limestone under clear water ----------

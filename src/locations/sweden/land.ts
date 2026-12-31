@@ -3,7 +3,9 @@
 import * as T from 'three'
 import { readBorder, rings, within, type BorderData } from '@/engine/border'
 import { dice, lerp, part, ramp } from '@/engine/ease'
+import type { Chart } from '@/engine/journey'
 import type { Kit, P2, Paint } from '@/engine/kit'
+import { onRails } from '@/engine/lane'
 import { groundName } from '@/engine/names'
 import { readRelief, type ReliefData } from '@/engine/relief'
 
@@ -48,6 +50,8 @@ export interface Plan<S extends string = string> {
 export interface Way { name: string; wide: number; kind: Route['kind']; pts: { x: number; z: number; y: number; dx: number; dz: number; /** Over water or air: no ground under it. */ bridge: boolean }[]; long: number; at(d: number): { x: number; y: number; z: number; dx: number; dz: number } }
 export interface Home { x: number; z: number; y: number; turn: number; i: number }
 
+/** How much room a train needs under a bridge. */
+const TRAIN = 0.45
 const STEP = 0.1, CELL = 0.5, SOFT = 0.42
 const pairs = (a: number[]): Coord[] => Array.from({ length: a.length / 2 }, (_, i) => [a[i * 2], a[i * 2 + 1]])
 
@@ -143,9 +147,14 @@ export function survey<S extends string>(plan: Plan<S>) {
     const air = wet.map((w) => !river && w !== undefined)
     // Two roads that meet have one height there, and neither goes over the other.
     const joins = kind === 'road' ? [0, n].flatMap((e) => ways.filter((w) => w.kind === 'road').flatMap((w) => { const q = w.pts.reduce((m, p) => (Math.hypot(p.x - line[e][0], p.z - line[e][1]) < Math.hypot(m.x - line[e][0], m.z - line[e][1]) ? p : m)); return Math.hypot(q.x - line[e][0], q.z - line[e][1]) < 0.25 ? [{ e, w, y: q.y }] : [] })) : [], joined = (w: Way, i: number) => joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)
-    if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < 0.8) { const up = q.y + (w.kind === 'river' ? 0.1 : 0.2); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + 0.1) air[i] = true } }
+    // Rails that meet near the end of a line are a junction, and lie at one height too.
+    const ends = (w: Way) => [line[0], line[n], ...[w.pts[0], w.pts.at(-1)!].map((p): P2 => [p.x, p.z])], switched = (w: Way, x: number, z: number) => kind === 'rail' && w.kind === 'rail' && ends(w).some(([a, b]) => Math.hypot(a - x, b - z) < 1.6)
+    if (kind === 'rail') for (const [i, [x, z]] of line.entries()) for (const w of ways) if (switched(w, x, z)) { const q = w.pts.reduce((m, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(m.x - x, m.z - z) ? p : m)); hs[i] = lerp(q.y, hs[i], ramp(Math.hypot(q.x - x, q.z - z), 0.25, 1)) }
+    const under: [i: number, y: number][] = []
+    if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i) && !switched(w, x, z)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < (w.kind === 'rail' ? 0.93 : 0.8)) { const up = q.y + (w.kind === 'river' ? 0.1 : w.kind === 'rail' ? TRAIN : 0.2); if (w.kind === 'rail' && d < 0.2) under.push([i, up]); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + (w.kind === 'rail' ? 0.38 : 0.1)) air[i] = true } }
     if (!river) hs = soft(hs).map((h, i) => Math.max(h, hs[i] - 0.03))
     for (const { e, y } of joins) hs = hs.map((h, i) => lerp(y, h, ramp(Math.abs(i - e) * STEP, 0.3, 1.6)))
+    for (const [k, y] of under) hs = hs.map((h, i) => Math.max(h, y - Math.max(0, Math.abs(i - k) * STEP - 0.15) * 0.45)) // whatever else it has to meet, a train fits under it
     const pts = line.map(([x, z], i) => { const l = river ? near(x, z, 0.08) : undefined; return { x, z, y: l ? l.l.y - 0.05 : river && wet[i] === 0 ? -0.04 : Math.max(river ? 0.03 : 0.1, hs[i]), dx: dirs[i][0], dz: dirs[i][1], bridge: air[i] } }), long = n * STEP
     return { name, wide, kind, pts, long, at(d) { const k = Math.min(n - 0.001, Math.max(0, (d / long) * n)), i = Math.floor(k), f = k - i, a = pts[i], b = pts[i + 1]; return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f), z: lerp(a.z, b.z, f), dx: lerp(a.dx, b.dx, f), dz: lerp(a.dz, b.dz, f) } } }
   }
@@ -259,7 +268,7 @@ export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2
     if (!p.bridge || i === way.pts.length - 1) return
     const mine = own(p.x, p.z) || land.height(p.x, p.z) <= 0, c = mine ? '#b9b4aa' : '#b3b6ab', q = way.pts[i + 1]
     kit.rod(root, c, [p.x, ys[i] - 0.03, p.z], [q.x, ys[i + 1] - 0.03, q.z], 0.028)
-    if (i % 5 === 2 && ys[i] - Math.max(0, land.height(p.x, p.z)) > 0.06) kit.rod(root, c, [p.x, -0.02, p.z], [p.x, ys[i] - 0.03, p.z], 0.025)
+    if (i % 5 === 2 && ys[i] - Math.max(0, land.height(p.x, p.z)) > 0.06 && !piers.some(([o]) => o !== way && o.pts.some((q) => q.y < p.y && Math.hypot(q.x - p.x, q.z - p.z) < o.wide / 2 + 0.09))) kit.rod(root, c, [p.x, -0.02, p.z], [p.x, ys[i] - 0.03, p.z], 0.025)
   })
   for (const [text, lat, lon, h, turn = 0] of abroad) { const v = land.locate(lat, lon), r = h * 0.5; let y = 0; for (const a of [-3, -2, -1, 0, 1, 2, 3]) for (const b of [-1, 0, 1]) y = Math.max(y, land.floor(v.x + a * r * Math.cos((turn * Math.PI) / 180) + b * r * 0.5, v.z - a * r * Math.sin((turn * Math.PI) / 180) + b * r)); if (inside(v.x, v.z)) groundName(kit, root, text, h, [v.x, y + 0.03, v.z], turn) }
   return lines
@@ -272,6 +281,8 @@ export const run = (cars: T.Object3D[], { way: w, y }: Line, d: number, back = f
 })
 /** From one end to the other, a wait, and back. `side` keeps to the right on a road. Let the ends be past the border or at a station. */
 export const shuttle = (cars: T.Object3D[], line: Line, t: number, speed: number, [from, to]: [number, number] = [0.4, line.way.long - 0.4], gap = 0.48, side = 0) => { const long = to - from, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(cars, line, back ? to - Math.min(long, k - long - 2) : from + Math.min(long, k), back, gap, side) }
+/** The way of a journey over the lines of a county, piece after piece: a line, and from where to where on it. A stop is `[lat, lon, name]`, as it is called in voyages.ts. */
+export const journey = (land: { at(lat: number, lon: number): P2 }, pieces: [Line, from?: Coord, to?: Coord][], stops: [...Coord, string][] = []): Chart => ({ lane: onRails(pieces.map(([{ way, y }, a, b]) => [{ long: way.long, at: (d) => ({ ...way.at(d), y: y(d) }) }, a && land.at(...a), b && land.at(...b)]), stops.map(([a, b, name]) => [...land.at(a, b), name])), size: 1.6, far: 1.4 })
 /** The place on a line that is closest to a spot, in units from its start. */
 export const nearest = ({ pts, long }: Way, { x, z }: { x: number; z: number }) => { let best = 0, d = 1e9; pts.forEach((p, i) => { const e = Math.hypot(p.x - x, p.z - z); if (e < d) { d = e; best = i } }); return (best / (pts.length - 1)) * long }
 

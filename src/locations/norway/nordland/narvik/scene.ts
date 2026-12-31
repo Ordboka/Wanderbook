@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { carries } from '@/core/voyage'
 import type { P2, P3 } from '@/engine/kit'
+import { curved, onRails } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { G, R, height, inland, lake, mountains, north, oldRoad, piste, rail, shoreRoad, south, street, traffic } from './land'
 import place from './location'
@@ -15,7 +16,7 @@ export default defineScene(place, {
   view: { yaw: -113, pitch: 36, distance: 40, target: [-0.4, 0, 0.6], portrait: { yaw: -113, pitch: 46, distance: 56, target: [0.4, 0, 0.6] } },
   outside: {},
   sky: { day: ['#5b9fce', '#e6eef0'], night: ['#0a1230', '#33486e'] },
-  build({ kit, root, sound, sparks, secret, act, every, night }) {
+  build({ kit, root, sound, sparks, secret, act, every, night, waters }) {
     kit.island(root, { r: R, top: kit.water('#1f6488', '#74bfd0'), soil: '#54707f', rock: '#666c76' })
     kit.land.reach = 19.5 // lets the camera get to Polar Park and Hellmobotn, right out at the edge
     mountains(kit, root)
@@ -40,6 +41,7 @@ export default defineScene(place, {
     ribbon(kit, root, '#666b74', west, 0.19)
     ribbon(kit, root, '#666b74', way([[-2.35, 0.24, -0.7], [-1.6, 0.24, -0.55], [-0.35, 0.24, -0.75], [0.15, 0.25, -0.75]]), 0.16)
     ribbon(kit, root, '#8a8078', rail, 0.24, 0.012)
+    waters('night', { lane: onRails([[curved(rail, 0.03), [14.4, -0.3], [-2.15, 1.2]]], [[-0.1, 0.35, 'Narvik']]), size: 1.4, far: 1.4, across: true })
     for (const s of [-0.055, 0.055]) ribbon(kit, root, '#4a4448', rail, 0.022, 0.03, s)
     const loop = way(rail.getSpacedPoints(60).slice(16, 31).map((p, i, all) => { const n = all[Math.min(i + 1, all.length - 1)].clone().sub(all[Math.max(0, i - 1)]).setY(0).normalize(), k = 0.2 * Math.min(1, i / 2, (all.length - 1 - i) / 2); return [p.x - n.z * k, p.y, p.z + n.x * k] as P3 }))
     ribbon(kit, root, '#8a8078', loop, 0.2, 0.008); for (const s of [-0.05, 0.05]) ribbon(kit, root, '#4a4448', loop, 0.02, 0.027, s)

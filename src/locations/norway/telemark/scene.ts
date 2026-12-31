@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
 import { dice, lerp, ramp } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
+import { onRails } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
 import { canalStairs, heddalChurch, rosePainter } from './classics'
@@ -88,6 +89,7 @@ export default defineScene(place, {
     /** On a road or a track: `d` units from its start, on the right-hand side by `side`, and tilted as the road is. */
     const ride = (o: T.Object3D, w: Way, d: number, back: boolean, over: number, side = 0) => { const p = w.at(d), a = w.at(d - 0.12), b = w.at(d + 0.12), s = back ? -1 : 1; o.position.set(p.x - p.dz * side * s, p.y + over, p.z + p.dx * side * s); o.rotation.set(0, Math.atan2(-p.dz * s, p.dx * s), s * Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z) || 1), 'YXZ') }
     const trains = [{ c: ways.main, name: 'sorlandet', speed: 0.012, n: 4 }, { c: ways.branch, name: 'vy', speed: 0.02, n: 2 }].map(({ c, name, speed, n }) => ({ c, speed, long: c.long, cars: Array.from({ length: n }, (_, i) => { return vehicles.railcar(kit, kit.live(root), name as vehicles.Rail, { len: 0.31, h: 0.11, w: 0.12, y: 0.02, nose: i ? (i === n - 1 ? -1 : 0) : 1 }) }) }))
+    world.waters('sorland', { lane: onRails([[ways.main]], [[5, 3.95, 'Bø']]), size: 1.05, far: 1.2 })
     const cars = ['#e2453a', '#f2efe8', '#3f7fc0', '#e9b23b'].map((c, i) => { const g = kit.car(root, c); g.scale.setScalar(0.34); return { g, i } }), highway = ways.e134
     const henrik = kit.live(root); { const b = kit.boat(henrik, 0, 0, { color: '#fbf8f0', len: 0.62, cabin: '#fbf8f0' }); kit.disk(b, '#e2b04a', 0.035, 0.15, -0.07, 0.15, 0) }
     const course = curve([[6.6, 11.3], [6.42, 10.7], [6.32, 10.2], [6.45, 9.6], [6.52, 9.05]])

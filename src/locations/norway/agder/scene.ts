@@ -4,6 +4,7 @@ import { readBorder } from '@/engine/border'
 import { dice, hold, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import { onRails } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
 import { outerCoast } from './coast'
@@ -75,6 +76,7 @@ export default defineScene(place, {
     for (const [k, from, to, w] of [[0, -3.8, 0.1, 0.32], [1, -7.7, -5.2, 0.26]]) lay(beads[k].filter((p, i) => i % 6 === 0 && p.z > from && p.z < to).map((p): P2 => [p.x, p.z]), height, 0.05, 4).ribbon(kit, root, river, w, 0, 0.35)
     const main = lay([...line([[58.43, 6.62], [58.39, 6.85], [58.35, 7.0], [58.34, 7.22], [58.31, 7.42], [58.2, 7.6]]), [-8.4, 10], [-6.7, 10.75], [-4.7, 10.05], ...line([[58.4, 8.16], [58.52, 8.36], [58.62, 8.6], [58.74, 8.8], [58.87, 9.03]])], over, 0.05, 5)
     main.ribbon(kit, root, '#a39a90', 0.17); main.ribbon(kit, root, '#5d6068', 0.06, 0.012)
+    world.waters('sorland', { lane: onRails([[{ long: main.long, at: (d) => main.at(d / main.long) }, [16, -9], [-17, -4]]], [[-6.7, 10.75, 'Kristiansand']]), size: 1.3, far: 1.4 })
     for (const row of beads) { // the bridges
       let near = 0.12, k = -1; for (let u = 0; u <= 1; u += 0.0015) { const p = main.at(u); for (const q of row) { const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < near) { near = d; k = u } } }
       if (k < 0) continue

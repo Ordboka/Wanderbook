@@ -34,6 +34,7 @@ const ROUTES = {
   begna: '61.13,8.7 61.07,8.95 60.985,9.24 60.82,9.56 60.6,9.75 60.45,9.95 60.3,10.18 60.17,10.25 60.09,10.22',
   roros: '60.795,11.09 60.82,11.34 60.88,11.54 61.135,11.36 61.35,11.21 61.57,11.03 61.73,10.81 61.9,10.66 62.107,10.62 62.275,10.77 62.41,10.98 62.57,11.34 62.64,11.5',
   dovre: '59.95,10.95 60.15,11.17 60.33,11.27 60.5,11.31 60.62,11.33 60.72,11.24 60.795,11.09 60.83,11.0 60.9,10.85 61.0,10.66',
+  rauma: '62.07,9.18 62.1,9.05 62.13,8.9 62.17,8.75',
   dovre2: '61.26,10.47 61.53,10.15 61.595,9.8 61.77,9.57 61.985,9.29 62.07,9.18 62.2,9.45 62.32,9.62 62.42,9.68 62.53,9.65',
 } as const
 /** The last stretch of some of them is squeezed in between the sights, so it is drawn by hand. */
@@ -166,6 +167,7 @@ function make() {
     const reach = rail ? 9 : 6, soft = (a: number[]) => a.map((_, i) => { let s = 0, w = 0; for (let k = -reach; k <= reach; k++) { const g = reach + 1 - Math.abs(k); s += a[Math.min(n, Math.max(0, i + k))] * g; w += g } return s / w })
     hs = soft(rail ? soft(hs) : hs)
     if (rail) hs = soft(hs.map((h, i) => { let y = h; for (const w of ways) for (const q of w.pts) { const d = Math.hypot(q.x - line[i][0], q.z - line[i][1]); if (d < 0.7) y = w.rail ? (d < 0.3 ? q.y : y) : Math.max(q.y + 0.03, Math.min(y, q.y + 0.12)) } return y }))
+    if (name === 'rauma') { const [x, z] = line[0], from = ways.find((w) => w.name === 'dovre')!.pts.reduce((m, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(m.x - x, m.z - z) ? p : m)); hs = hs.map((h, i) => lerp(from.y, h, Math.min(1, Math.max(0, i - 3) / 12))) }
     const pts = line.map(([x, z], i) => { const l = rail ? undefined : near(x, z, 0.08); return { x, z, y: l ? l.l.y - 0.05 : Math.max(0.1, hs[i]), dx: dirs[i][0], dz: dirs[i][1] } }), long = n * STEP
     const way: Way = { name, wide, rail, pts, long, at(d) { const k = Math.min(n - 0.001, Math.max(0, (d / long) * n)), i = Math.floor(k), f = k - i, a = pts[i], b = pts[i + 1]; return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f), z: lerp(a.z, b.z, f), dx: lerp(a.dx, b.dx, f), dz: lerp(a.dz, b.dz, f) } } }
     return way
@@ -174,8 +176,9 @@ function make() {
   for (const s of Object.values(SPOT)) flats.push({ x: s[0], z: s[1], r: s[2], y: (s as number[])[3] ?? height(s[0], s[1]) })
   for (const [a, b, r, y] of DOORS) { const [x, z] = land.at(a, b); flats.push({ x, z, r, y: y ?? height(x, z) }) }
   for (const [k, line] of lines) {
-    const rail = k === 'roros' || k === 'dovre', wide = rail ? 0.14 : k === 'glomma' ? 0.2 : 0.14, by = (n: string) => ways.find((w) => w.name === n)!
-    ways.push(lay(k, bend(line, wide, rail, k === 'roros' ? { way: by('glomma'), side: 1 } : k === 'dovre' ? { way: by('lagen'), side: -1 } : undefined), wide, rail))
+    const rail = k === 'roros' || k === 'dovre' || k === 'rauma', wide = rail ? 0.14 : k === 'glomma' ? 0.2 : 0.14, by = (n: string) => ways.find((w) => w.name === n)!
+    if (k === 'rauma') { const [x, z] = line[0], { pts } = by('dovre'), q = pts.reduce((m, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(m.x - x, m.z - z) ? p : m)); line[0] = [q.x, q.z] } // it leaves from the Dovre Line
+    ways.push(lay(k, bend(line, wide, rail, k === 'roros' ? { way: by('glomma'), side: 1 } : k === 'dovre' || k === 'rauma' ? { way: by('lagen'), side: -1 } : undefined), wide, rail))
   }
   for (const w of ways) w.pts.forEach((p, i) => file(beds, p.x, p.z, half(w) + SOFT, [w, i]))
   /** How far to the nearest track or river. */

@@ -417,7 +417,7 @@ export function makeKit() {
   }
   function cloud(p: Parent, x: number, y: number, z: number, size = 1, color = '#ffffff') {
     const g = live(p, x, y, z)
-    g.scale.setScalar(size)
+    g.scale.setScalar(size); g.userData.cloud = size
     for (const [u, v, r] of [[0, 0, 0.5], [0.5, -0.08, 0.36], [-0.52, -0.06, 0.38], [0.2, 0.22, 0.36], [-0.24, 0.2, 0.33]]) ball(g, color, r, u, v, 0, r * 0.72, r * 0.8)
     return g
   }

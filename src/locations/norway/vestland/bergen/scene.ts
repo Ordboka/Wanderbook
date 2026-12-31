@@ -2,7 +2,7 @@ import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
-import { sketch } from '@/engine/lane'
+import { onRails, sketch } from '@/engine/lane'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import { home } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
@@ -206,9 +206,10 @@ export default defineScene(place, {
       kit.box(g, funnel, len * 0.08, 0.32, b * 0.42, -len * 0.26, top + decks * 0.17, 0); kit.rod(g, '#e8e4da', [len * 0.12, top + decks * 0.17, 0], [len * 0.12, top + decks * 0.17 + 0.3, 0], 0.015)
       return g
     }
-    carries(liner(-9.75, 7.1, -1.15, 2.5, '#26262b', '#c8372d', '#c8372d', 2), 'coast')
+    carries(liner(-9.75, 7.1, -1.15, 2.5, '#26262b', '#c8372d', '#c8372d', 2), 'coast', 'fjord')
     // The way out: past Nordnes and north through Byfjorden.
-    waters('coast', { lane: sketch([[-9.75, 7.1, 'Bergen'], [-11.4, 3.2], [-13.6, -1.6], [-16, -6.5], [-15, -12], [-11, -17], [-8.5, -24]]), size: 4.6, far: 3.4 })
+    waters('coast', { lane: sketch([[-9.75, 7.1, 'Bergen'], [-11.4, 3.2], [-13.6, -1.6], [-16, -6.5], [-15, -12], [-11, -17], [-8.5, -24]]), size: 4.6, far: 3.4 }); waters('fjord', { lane: sketch([[-8.5, -24], [-11, -17], [-15, -12], [-16, -6.5], [-13.6, -1.6], [-11.4, 3.2], [-9.75, 7.1, 'Bergen']]), size: 4.6, far: 3.4 })
+    { const [a, b] = [rails[0], rails[1]], turn = Math.atan2(1.95, 2.1), on = (d: number): [number, number] => [a + Math.cos(turn) * d, b + Math.sin(turn) * d]; waters('bergen', { lane: onRails([[{ long: 4, at: (d) => ({ x: on(4 - d)[0], y: G + 0.03, z: on(4 - d)[1], deep: Math.max(2.1 - d, d - 3.35) }) }]], [[...on(0.5), 'Bergen']]), size: 1.35, far: 1.6 }) }
     // Skoltegrunnskaien, where the cruise ships tie up next to the fortress.
     kit.box(root, '#b5b0a5', 3.2, G + 0.02, 0.5, -5.7, 0, -8.6); liner(-6.2, -9.5, 0, 3.7, '#fbf9f2', '#2f5f9c', '#2f5f9c', 4)
 

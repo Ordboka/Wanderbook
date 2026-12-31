@@ -5,6 +5,7 @@ import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import { onRails } from '@/engine/lane'
 import { home } from '@/locations/norway/home'
 import border from './border.json'
 import place from './location'
@@ -26,7 +27,7 @@ export default defineScene(place, {
   view: { yaw: 13, pitch: 51, distance: 53, target: [0.4, 0, 0.2], portrait: { yaw: -58, pitch: 52, distance: 70, target: [5.6, 0, -6.6] } },
   north: 360 - AWAY,
   sky: { day: ['#6aa7cf', '#f3e6cf'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, night }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, night, waters }) {
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z), blue = kit.water('#2f6f95', '#86c4d4')
     kit.island(root, { ...RIM, top: kit.water('#256f97', '#7cc6d6'), soil: '#2c6d92', rock: '#69707c' })
     const land = readLand(Object.values(SITES) as [number, number, number][], [ISLE]), { at, ways } = land, { own, draw } = readBorder(border, land)
@@ -36,6 +37,7 @@ export default defineScene(place, {
     // The footpath from the cabins by Fyrisjøen, in Flå, to the top of Høgevarde. The trees keep off it.
     const [topX, topZ] = at(60.2972, 9.4666), HIKE: P2[] = ([[-0.65, -1.19], [-0.3, -1.12], [-0.17, -0.84], [-0.3, -0.54], [-0.15, -0.29], [-0.05, -0.12]] as P2[]).map(([x, z]) => [topX + x, topZ + z]), hike = new T.CatmullRomCurve3(HIKE.map(([x, z]) => V(x, 0, z))), steps = hike.getSpacedPoints(30)
     const [fx, fz] = at(ISLE[0], ISLE[1]), LIER = land.locate(59.8386, 10.2616), LOOK = 1, bergen = ways.main, snowAt = bergen.near(-15.45, -0.5), taken: [x: number, z: number, r: number][] = Object.values(SITES).map(([a, b, r]) => [...at(a, b), r + 0.2] as [number, number, number])
+    waters('bergen', { lane: onRails([[ways.main]], [[19.8, 3.2, 'Drammen'], [-13.47, -2.4, 'Geilo']]), size: 1.4, far: 1.4 }); waters('sorland', { lane: onRails([[ways.main, undefined, [15.96, 3.9]], [ways.kongsberg]], [[19.8, 3.2, 'Drammen'], [14.76, 8.79, 'Kongsberg']]), size: 1.4, far: 1.4 })
     taken.push([LIER.x + Math.sin(LOOK) * 0.75, LIER.z + Math.cos(LOOK) * 0.75, 0.2], [fx, fz, ISLE[2] + 0.35]) // nothing in front of the bedroom window
     taken.push([8.7, -1.6, 0.3], [17.3, -7, 0.3]) // nor in front of the troll's bridge and the Kjerraten
     for (let i = -2; i < 3; i++) { const p = bergen.at(snowAt + i * 0.55); taken.push([p.x, p.z, 0.75]) } // the snow drift
@@ -78,7 +80,7 @@ export default defineScene(place, {
     // ---------- the Bergen Line ----------
     vehicles.station(kit, root, 'bergen', 'GEILO', [-13.37, 1.32, -3.22], 1.19)
     // Between Geilo and Haugastøl there is a drift on the rails.
-    const snowy = kit.live(root), drift = carries(kit.live(root), 'bergen'), cutter = plough(kit, snowy), late = express(kit, snowy, 3), mark = kit.live(root); ride(drift, snowAt); ride(mark, snowAt)
+    const snowy = kit.live(root), drift = carries(kit.live(root), 'bergen'), cutter = plough(kit, snowy), late = express(kit, snowy, 3), mark = kit.live(root); drift.userData.train = snowy.userData.train = true; ride(drift, snowAt); ride(mark, snowAt)
     const heaps = Array.from({ length: 9 }, (_, i) => { const h = kit.live(drift, -0.72 + i * 0.18, 0, 0); kit.ball(h, '#f7fafc', 0.17, 0, 0.02, 0.03 * Math.sin(i * 3), 0.16 + 0.07 * dice(i, 3), 0.24); return h })
     for (let i = 0; i < 40; i++) { const v = drift.localToWorld(V((dice(i, 8) - 0.5) * 2.6, 0, (i % 2 ? 1 : -1) * (0.3 + 0.6 * dice(i, 9)))), r = 0.1 + 0.08 * dice(i, 4), hs = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].map(([a, b]) => height(v.x + a, v.z + b)), low = Math.min(...hs), high = Math.max(...hs); if (high - low < 0.09 && !land.wet(v.x, v.z, 0.15)) kit.ball(root, '#f7fafc', r, v.x, low, v.z, high - low + 0.035, r * 0.9) }
     act('train', drift, {

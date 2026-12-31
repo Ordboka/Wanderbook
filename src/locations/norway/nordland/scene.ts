@@ -4,7 +4,7 @@ import { defineScene } from '@/core/types'
 import { dashes, readBorder } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
-import { fairway, round } from '@/engine/lane'
+import { fairway, onRails, round } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { reindeer } from '../shared'
 import { doll, limb, show } from '../more-romsdal/parts'
@@ -299,6 +299,7 @@ export default defineScene(place, {
     // The coastal express calls all along the coast, and in Lofoten and Vesterålen.
     const seaway = fairway(seaways.coast)
     waters('coast', { lane: seaway, size: 2, far: 1.4 })
+    waters('nordland', { lane: onRails([[rail]], [[12.73, -2.74, 'Mosjøen'], [6.3, -4.5, 'Mo i Rana']]), size: 1.6, far: 1.4 })
     const express = carries(kit.live(root), 'coast'); kit.area(express, '#22242e', [[-0.55, -0.13], [0.34, -0.13], [0.62, 0], [0.34, 0.13], [-0.55, 0.13]], { h: 0.13, soft: false, y: -0.02 }); kit.box(express, '#c8372d', 0.92, 0.03, 0.25, -0.08, 0.1, 0); kit.box(express, '#ffffff', 0.78, 0.13, 0.22, -0.1, 0.13, 0); kit.box(express, kit.window, 0.7, 0.04, 0.23, -0.1, 0.18, 0); kit.box(express, '#ffffff', 0.48, 0.09, 0.19, -0.02, 0.26, 0); kit.disk(express, '#c8372d', 0.055, 0.15, -0.16, 0.35, 0)
     const sails = round(express, seaway, { size: 0.85 })
     const smacks = [[-10.6, 2.1, 0.6], [-9.8, 4.4, 0.6], [-19.5, 6.5, 0.7], [18.2, 5.9, 0.6], [11, 5.2, 0.6]].map(([x, z, r], i) => ({ g: kit.boat(root, 0, 0, { len: 0.5, color: ['#c8553d', '#2f6f9e', '#f4efe2'][i % 3] }), v: V(x, 0, z), r })), eagles = [[67.45, 14.5], [68.6, 13.9], [66.4, 13.1]].map(([a, b]) => { const g = kit.gull(root, 0, 3, 0, 1.6, '#6b4f3a'); kit.ball(g, '#ffffff', 0.06, -0.14, 0, 0, 0.02, 0.05); return { g, v: sea(a, b) } })
