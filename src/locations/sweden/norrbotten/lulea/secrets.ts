@@ -19,7 +19,7 @@ export function secrets({ kit, root, sound, sparks, secret }: World3D<Id>, land:
   // ---------- 2,493 people on the ice ----------
   {
     const [x0, z0] = spots.ice, g = kit.live(root, x0, 0, z0), jetty = kit.group(root); { for (let i = 0; i < 5; i++) kit.box(jetty, '#b59a78', 0.23, 0.03, 0.22, x0 + 0.62 - i * 0.2 + 0.55, 0.11, z0 + 1.42 + 0.02 * i) } for (const i of [0, 2, 4]) kit.box(jetty, '#7a6a55', 0.03, 0.4, 0.03, x0 + 1.17 - i * 0.2, -0.28, z0 + 1.42)
-    const judge = doll(kit, g, '#2f3a4a', { trousers: '#2f3a4a', hair: '#8a8f98', hat: '#2f3a4a' }), arm = limb(kit, judge, '#2f3a4a', -1), thumb = limb(kit, judge, '#2f3a4a', 1); judge.scale.setScalar(0.74); judge.position.set(0.5, 0.14, 1.42); kit.box(arm, '#b98a55', 0.13, 0.17, 0.014, 0.05, -0.29, 0.05); kit.box(arm, '#ffffff', 0.11, 0.13, 0.018, 0.05, -0.28, 0.052); arm.rotation.x = -1.2; kit.rod(thumb, '#f0c09a', [0.02, -0.185, 0], [0.02, -0.185, 0.07], 0.018)
+    const judge = doll(kit, g, '#2f3a4a', { trousers: '#2f3a4a', hair: '#8a8f98', hat: '#2f3a4a' }), arm = limb(kit, judge, '#2f3a4a', -1), thumb = limb(kit, judge, '#2f3a4a', 1); judge.scale.setScalar(0.95); judge.position.set(0.5, 0.14, 1.42); kit.box(arm, '#b98a55', 0.13, 0.17, 0.014, 0.05, -0.29, 0.05); kit.box(arm, '#ffffff', 0.11, 0.13, 0.018, 0.05, -0.28, 0.052); arm.rotation.x = -1.2; kit.rod(thumb, '#f0c09a', [0.02, -0.185, 0], [0.02, -0.185, 0.07], 0.018)
     const sea = kit.live(g), sheet = kit.disk(sea, '#e9f3f8', 1.24, 0.03, 0, 0, 0, 1.24, 9); sheet.rotation.y = 0.3; for (let i = 0; i < 9; i++) kit.disk(sea, ['#f7fbfd', '#dbeaf2'][i % 2], 0.16 + 0.2 * dice(i, 1), 0.006, (dice(i, 2) - 0.5) * 1.6, 0.03, (dice(i, 3) - 0.5) * 1.6, 0.15, 7)
     // A fist with its thumb up, as seen from the clipboard.
     const FIST: P2[] = [[-0.5, 0.62], [-0.56, -0.02], [-0.3, -0.1], [-0.08, -0.45], [-0.04, -0.84], [0.1, -0.92], [0.25, -0.8], [0.26, -0.45], [0.2, -0.16], [0.66, -0.16], [0.74, -0.05], [0.7, 0.55], [0.6, 0.66]], spotsIn: P2[] = []; for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) { const x = i * 0.1 + (j % 2) * 0.05, z = j * 0.095; if (within(FIST, x, z)) spotsIn.push([x, z]) }
@@ -37,7 +37,7 @@ export function secrets({ kit, root, sound, sparks, secret }: World3D<Id>, land:
         judge.rotation.y = lerp(0.2, Math.PI - 0.25, hold(t, 0.4, 0.9, 11.6, 12.2)) + 0.45 * Math.sin(t * 9) * hold(t, 6.5, 6.7, 7.5, 7.7); arm.rotation.x = -1.2 - 0.25 * Math.sin(t * 7) * hold(t, 5.3, 5.5, 6.2, 6.4); thumb.rotation.set(-1.2 * hold(t, 5.2, 5.5, 6.3, 6.5) - 2.6 * hold(t, 9.7, 10.1, 11.2, 11.6), 0, 0.12 * Math.sin(t * 24) * hold(t, 5.4, 5.6, 6.1, 6.3))
       },
       idle(t) { judge.rotation.y = 0.2 + 0.5 * Math.sin(t * 0.5); arm.rotation.x = -1.2 + 0.1 * Math.sin(t * 1.3) },
-      focus: 0.21, look: [0.1, 0, 1.5], walk: [[0, 0, 44], [1.5, 0, 52], [11, 0, 52], [12.5, 0, 44]], photo: 5.1,
+      focus: 0.14, look: [0.05, 0, 0.62], walk: [[0, 0, 50], [1.5, 0, 56], [11, 0, 56], [12.5, 0, 50]], photo: 5.1,
     })
     sea.visible = false; people.visible = false
   }
@@ -65,14 +65,14 @@ export function secrets({ kit, root, sound, sparks, secret }: World3D<Id>, land:
         cast.visible = t > 0; const flood = hold(t, 0.1, 0.9, 3.3, 4.9); water.visible = flood > 0.01; water.position.y = lerp(-0.05, Y, flood); water.scale.setScalar(Math.max(0.01, 0.55 + 0.45 * flood))
         // In she comes. Then the sea goes down, and there she lies.
         const sail = smooth(part(t, 0.7, 2.9)), sink = ramp(t, 3.4, 4.9), gone = ramp(t, 8.9, 9.6), push = [5.3, 5.8, 6.3].reduce((s, q) => s + hop(t, q, q + 0.35), 0); show(ship, t > 0 ? ramp(t, 0.5, 0.9) * (1 - gone) : 0); ship.position.set(lerp(0.95, 0.18, sail), lerp(Y + 0.075, 0.095, sink) + 0.01 * Math.sin(t * 3) * flood, lerp(-0.3, 0.1, sail)); ship.rotation.y = lerp(3.4, 2.45, sail); hullG.rotation.set(0.62 * pop(part(t, 4.2, 5)) * (t > 4.2 ? 1 : 0) - 0.12 * push, 0, 0.02 * Math.sin(t * 2.4) * flood); sails.scale.set(1, lerp(1, 0.16, ramp(t, 2.7, 3.2)), 1); sails.position.y = 0.36 * ramp(t, 2.7, 3.2)
-        crew.forEach(({ d, a }, i) => { const x = 0.05 + i * 0.26; show(d, hold(t, 4.8 + i * 0.1, 5.1 + i * 0.1, 7.2, 7.5), 0.44); d.position.set(x, 0.01, 0.36 - 0.03 * push); d.rotation.set(0.35 * push, Math.PI + 0.9 * (i ? 1 : -1) * ramp(t, 6.7, 7), 0); a.forEach((m) => (m.rotation.x = -1.5 - 0.9 * ramp(t, 6.7, 7))) })
+        crew.forEach(({ d, a }, i) => { const x = 0.05 + i * 0.26; show(d, hold(t, 4.8 + i * 0.1, 5.1 + i * 0.1, 7.2, 7.5), 0.5); d.position.set(x, 0.01, 0.36 - 0.03 * push); d.rotation.set(0.35 * push, Math.PI + 0.9 * (i ? 1 : -1) * ramp(t, 6.7, 7), 0); a.forEach((m) => (m.rotation.x = -1.5 - 0.9 * ramp(t, 6.7, 7))) })
         const come = smooth(part(t, 6.4, 7.2)); cow.position.set(lerp(0.75, 0.5, come), 0.0, lerp(0.42, 0.34, come) - 0.42 * ramp(t, 9.5, 10.3)); cow.rotation.y = lerp(3.5, 2.7, come); cow.position.y = Math.max(0, water.visible ? Math.max(0, (Y - 0.1) * flood) : 0); head.rotation.z = lerp(-0.7, 0.1, hold(t, 0.1, 0.5, 6.6, 7)); tail.rotation.x = 0.6 * Math.sin(t * 4)
         // Moving day.
         const there = ramp(t, 7.2, 7.6), march = smooth(part(t, 9.5, 13.0)), up = ramp(t, 9.0, 9.4); show(move, t > 0 ? there * (1 - ramp(t, 13.0, 13.4)) : 0); move.position.set(lerp(-0.42, 0.72, march), lerp(0.02, 0.17, up) + 0.012 * Math.abs(Math.sin(t * 8.7)) * (march > 0 && march < 1 ? 1 : 0), 0.42 + 0.1 * march); move.rotation.y = -0.12 * march; bearers.forEach((d, i) => { d.visible = t > 8.6; d.scale.setScalar(0.42 * Math.max(0.01, ramp(t, 8.6, 8.9))); d.position.y = lerp(-0.02, -0.165, up) + 0.012 * Math.abs(Math.sin(t * 8.7 + i)) * (march > 0 ? 1 : 0) })
-        stay.position.set(0.05, -0.05, 0.25); stay.rotation.set(0, 0.25 * Math.sin(t * 2) * hold(t, 7.7, 8, 9, 9.3), 0); show(herald, hold(t, 7.5, 7.8, 9.6, 9.9), 0.46); herald.position.set(0.12, 0.01, 0.66); herald.rotation.y = -2.0; letter.rotation.x = -1.5
+        stay.position.set(0.05, -0.05, 0.25); stay.rotation.set(0, 0.25 * Math.sin(t * 2) * hold(t, 7.7, 8, 9, 9.3), 0); show(herald, hold(t, 7.5, 7.8, 9.6, 9.9), 0.52); herald.position.set(0.12, 0.01, 0.66); herald.rotation.y = -2.0; letter.rotation.x = -1.5
       },
       idle(t) { head.rotation.z = -0.7 + 0.12 * Math.sin(t * 2.6) + 0.7 * ramp(Math.sin(t * 0.4), 0.5, 0.8); tail.rotation.x = 0.4 * Math.sin(t * 1.7) },
-      focus: 0.155, look: [0, 0.05, 0.85], walk: [[0, 0, 34], [14, 6, 32]], photo: 5.9,
+      focus: 0.086, look: [0.1, 0.15, 0.75], walk: [[0, 0, 34], [14, 6, 32]], photo: 5.9,
     })
     cast.visible = false
   }
@@ -93,15 +93,15 @@ export function secrets({ kit, root, sound, sparks, secret }: World3D<Id>, land:
       play(t) {
         cast.visible = t > 0; const down = ramp(t, 0.15, 0.7), done = ramp(t, 8.7, 9.3), high = 1 - down + done; m.top.visible = high > 0.02; m.top.position.y = HALFWAY + 0.9 * hop(high, 0, 1) * 0.5 + 0.02 * boingish(t); m.top.scale.setScalar(Math.max(0.01, high)); show(poles, hold(t, 0.3, 0.7, 9.0, 9.4))
         blocks.forEach((b, i) => { const at = i ? 6.95 + i * 0.5 : 0.9; b.visible = t > at && t < 9.2; b.position.y = HALFWAY + i * 0.075 + 0.25 * (1 - ramp(t, at, at + 0.25)) })
-        masons.forEach(({ d, a }, i) => { const work = hold(t, 0.9, 1, 1.9, 2.1) + hold(t, 6.9, 7, 8.8, 9); show(d, hold(t, 0.4, 0.7, 9.0, 9.3), 0.4); d.position.set(i ? 0.14 : -0.14, i ? 0.555 : 0.315, 0.265); d.rotation.y = lerp(Math.PI, i ? 0.3 : 0.5, hold(t, 2.1, 2.5, 6.6, 6.9)); a.rotation.x = -1.3 - 0.7 * Math.abs(Math.sin(t * 14 + i)) * work })
+        masons.forEach(({ d, a }, i) => { const work = hold(t, 0.9, 1, 1.9, 2.1) + hold(t, 6.9, 7, 8.8, 9); show(d, hold(t, 0.4, 0.7, 9.0, 9.3), 0.46); d.position.set(i ? 0.14 : -0.14, i ? 0.555 : 0.315, 0.265); d.rotation.y = lerp(Math.PI, i ? 0.3 : 0.5, hold(t, 2.1, 2.5, 6.6, 6.9)); a.rotation.x = -1.3 - 0.7 * Math.abs(Math.sin(t * 14 + i)) * work })
         // The letter arrives, everybody has a look, and it is filed.
-        const ride = smooth(part(t, 1.6, 2.8)), leave = smooth(part(t, 4.3, 5.4)); show(rider, hold(t, 1.4, 1.7, 5.2, 5.5), 0.45); rider.position.set(lerp(lerp(-0.4, -0.12, ride), -0.4, leave), 0.01 + 0.014 * Math.abs(Math.sin(t * 11)) * ((ride > 0 && ride < 1) || (leave > 0 && leave < 1) ? 1 : 0), 0.66); rider.rotation.y = leave > 0 ? -1.5 : 1.5; riderArm.rotation.x = -1.4 * (1 - ramp(t, 3, 3.3))
-        const cross = smooth(part(t, 5.0, 5.9)), bx = lerp(B[0], CUP[0] - 0.13, cross), bz = lerp(B[1], CUP[1] + 0.22, cross); show(boss, hold(t, 0.5, 0.8, 13, 13.3), 0.46); boss.position.set(bx, 0.01 + 0.012 * Math.abs(Math.sin(t * 11)) * (cross > 0 && cross < 1 ? 1 : 0), bz); boss.rotation.y = t < 3 ? -1.4 : lerp(lerp(-1.4, 0, ramp(t, 3, 3.3)), 2.5, ramp(t, 5, 5.3)) + (0.25 - 2.5) * ramp(t, 6.7, 7.1); bossArm.rotation.x = -1.5 * hold(t, 3, 3.3, 6.2, 6.6) - 2.6 * hold(t, 9.4, 9.8, 12.4, 12.8); boss.rotation.z = 0.12 * Math.sin(t * 9) * hold(t, 3.8, 4, 4.7, 4.9)
+        const ride = smooth(part(t, 1.6, 2.8)), leave = smooth(part(t, 4.3, 5.4)); show(rider, hold(t, 1.4, 1.7, 5.2, 5.5), 0.58); rider.position.set(lerp(lerp(-0.4, -0.12, ride), -0.4, leave), 0.01 + 0.014 * Math.abs(Math.sin(t * 11)) * ((ride > 0 && ride < 1) || (leave > 0 && leave < 1) ? 1 : 0), 0.66); rider.rotation.y = leave > 0 ? -1.5 : 1.5; riderArm.rotation.x = -1.4 * (1 - ramp(t, 3, 3.3))
+        const cross = smooth(part(t, 5.0, 5.9)), bx = lerp(B[0], CUP[0] - 0.13, cross), bz = lerp(B[1], CUP[1] + 0.22, cross); show(boss, hold(t, 0.5, 0.8, 13, 13.3), 0.58); boss.position.set(bx, 0.01 + 0.012 * Math.abs(Math.sin(t * 11)) * (cross > 0 && cross < 1 ? 1 : 0), bz); boss.rotation.y = t < 3 ? -1.4 : lerp(lerp(-1.4, 0, ramp(t, 3, 3.3)), 2.5, ramp(t, 5, 5.3)) + (0.25 - 2.5) * ramp(t, 6.7, 7.1); bossArm.rotation.x = -1.5 * hold(t, 3, 3.3, 6.2, 6.6) - 2.6 * hold(t, 9.4, 9.8, 12.4, 12.8); boss.rotation.z = 0.12 * Math.sin(t * 9) * hold(t, 3.8, 4, 4.7, 4.9)
         const held: [number, number, number] = [B[0], 0.3, B[1] + 0.13], given = ramp(t, 2.8, 3.2), into = ramp(t, 5.8, 6.3), k = Math.max(0.01, hold(t, 1.7, 1.9, 6.2, 6.35)); plan.visible = t > 1.6 && t < 6.35; const wide = ramp(t, 3.1, 3.5) * (1 - ramp(t, 4.9, 5.2)); plan.scale.set(k, k * lerp(0.12, 1, wide), k); const cx = lerp(rider.position.x + 0.1, held[0], given), cz = lerp(0.72, held[2], given); plan.position.set(lerp(lerp(cx, bx + 0.05, cross), CUP[0], into), lerp(lerp(0.17, 0.27, wide), 0.24, into), lerp(lerp(cz, bz + 0.09 * (1 - cross), cross), CUP[1] + 0.02, into)); plan.rotation.y = 0
         show(cupboard, hold(t, 4.6, 5, 13, 13.4)); cupboard.position.set(CUP[0], 0.01, CUP[1]); const swing = hold(t, 5.1, 5.5, 6.35, 6.5) + 0.75 * pop(part(t, 11.2, 11.5)) * (t > 11.2 ? 1 : 0); leaf.forEach((l, i) => (l.rotation.y = (i ? 1 : -1) * 1.9 * swing)); cupboard.rotation.z = 0.03 * Math.sin(t * 50) * hold(t, 9.9, 10, 11.4, 11.6)
         m.bell.rotation.z = 0.75 * Math.sin((t - 9.6) * 4.83) * hold(t, 9.5, 9.8, 12.3, 12.9)
       },
-      focus: 0.145, look: [0.15, 0.3, 1.2], walk: [[0, 0, 42], [13.5, 6, 40]], photo: 4.1,
+      focus: 0.1, look: [0.25, 0.36, 0.72], walk: [[0, 0, 42], [13.5, 6, 40]], photo: 4.1,
     })
     cast.visible = false
   }
@@ -125,13 +125,13 @@ export function secrets({ kit, root, sound, sparks, secret }: World3D<Id>, land:
         // In through the wall it goes, eyes last.
         const come = smooth(part(t, 0.1, 1.7)), suck = part(t, 1.9, 2.95) ** 2; cloud.visible = t > 0 && t < 2.98; cloud.position.set(lerp(-1.2, -0.05, come), lerp(0.85, 0.34, come) - 0.1 * suck, lerp(1.05, 0.72, come) - 0.42 * suck); cloud.scale.set(1.25 * lerp(1, 0.75, suck) * ramp(t, 0, 0.5) + 0.01, 1.25 * lerp(1, 0.25, suck), 1.25 * lerp(1, 0.5, suck)); puffs.forEach((p, i) => p.position.setZ(-0.3 * suck * (i % 3)))
         // Out by the roof again, and by now it has seen a great many pictures.
-        const up = smooth(part(t, 9.9, 12.4)), tom = t > 9.9; ears.visible = tom; if (tom) { cloud.visible = t < 13; cloud.position.set(-0.5 - 0.35 * up, 0.3 + 0.62 * up, 0.1 + 0.25 * up); cloud.scale.setScalar(Math.max(0.01, ramp(t, 9.9, 10.9) * (1 - ramp(t, 12.6, 13)))); puffs.forEach((p) => p.position.setZ(0)) }
+        const up = smooth(part(t, 9.9, 12.4)), tom = t > 9.9; ears.visible = tom; if (tom) { cloud.visible = t < 13; cloud.position.set(-0.5 - 0.35 * up, 0.3 + 0.42 * up, 0.1 + 0.25 * up); cloud.scale.setScalar(Math.max(0.01, ramp(t, 9.9, 10.9) * (1 - ramp(t, 12.6, 13)))); puffs.forEach((p) => p.position.setZ(0)) }
         wind.forEach((w, i) => { const k = (t * 1.1 + i / 10) % 1, on = hold(t, 1.6, 2, 10.6, 11.2) * (t < 3 ? 1 : 0.9); show(w, on * Math.min(1, 5 * k, 4 * (1 - k))); w.position.set(-0.85 + 1.7 * dice(i, 3), 0.17 + 0.02 * Math.sin(i), lerp(0.75, t > 3.6 ? 0.2 : 0.34, k)); w.rotation.y = Math.PI / 2 })
         photos.forEach((p, i) => { const at = 4.4 + i * 0.6, k = ramp(t, at, at + 0.7), last = i === photos.length - 1, big = last ? ramp(t, 8.3, 8.9) : 0, bye = ramp(t, 10.9, 11.5), x = -0.78 + i * 0.26; show(p, t > at ? k * (1 - bye) : 0, 1 + 0.75 * big); p.position.set(lerp(lerp(-0.7 + i * 0.22, x, k), 0.1, big), lerp(0.16, 0.42 + 0.03 * Math.sin(t * 2.4 + i), k) - 0.3 * bye + 0.16 * big, lerp(-0.02, 0.16, k) + 0.24 * big); p.rotation.set(0, 0, 0.1 * Math.sin(t * 2 + i * 1.7)) })
         const go = smooth(part(t, 4.6, 8.0)), stop = ramp(t, 8.1, 8.5), x = lerp(-1.1, 0.42, go); show(tech, hold(t, 4.2, 4.6, 11.4, 11.8), 0.46); tech.position.set(x, 0.045 * (1 - stop) + 0.01, 0.52 + 0.05 * stop); tech.rotation.y = lerp(Math.PI / 2, -2.2, stop); hands.forEach((a, i) => (a.rotation.x = lerp(-1.2, i ? -0.3 : -2.3 + 0.2 * Math.sin(t * 8), stop))); show(kick, hold(t, 4.2, 4.6, 11.4, 11.8)); kick.position.set(x + 0.04, 0.01, 0.52)
       },
       idle(t) { h.slats.forEach((s, i) => (s.rotation.x = -0.3 - 0.3 * Math.sin(t * 1.4 + i * 0.35))) },
-      focus: 0.175, look: [0, 0.14, 0.95], walk: [[0, -6, 28], [3, -6, 32], [13, 4, 32]], photo: 9.2,
+      focus: 0.09, look: [0, 0.25, 0.62], walk: [[0, -6, 28], [3, -6, 32], [13, 4, 32]], photo: 9.2,
     })
     cast.visible = false
   }

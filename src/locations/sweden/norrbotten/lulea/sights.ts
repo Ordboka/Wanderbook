@@ -28,7 +28,7 @@ export function sights({ kit, root, sound, sparks, act }: World3D, land: Land) {
     const girl = doll(kit, cast, '#b8322c', { skirt: '#3a4660', hair: '#8a5a34' }), hand = limb(kit, girl, '#b8322c', -1), pot = kit.live(hand, -0.02, -0.19, 0.03); kit.disk(pot, '#c8773c', 0.055, 0.085, 0, 0, 0, 0.034, 10); kit.rod(pot, '#c8773c', [0.03, 0.03, 0], [0.1, 0.09, 0], 0.011); kit.rod(pot, '#4a3a30', [-0.02, 0.09, 0], [0.03, 0.11, 0], 0.008)
     const other = doll(kit, cast, '#e9b23b', { skirt: '#5b8a5a', hair: '#e2c069' }), knock2 = limb(kit, other, '#e9b23b', 1)
     const notes = Array.from({ length: 7 }, (_, i) => { const q = kit.live(cast), c = i < 2 ? '#7a2f38' : '#2f4a6b'; kit.ball(q, c, 0.03, 0, 0, 0, 0.022, 0.014); kit.rod(q, c, [0.025, 0, 0], [0.025, 0.12, 0], 0.007); kit.box(q, c, 0.045, 0.02, 0.01, 0.045, 0.1, 0); return q })
-    const A = 1, B = 3, win = (i: number): P2 => [X(i) + 0.25, FRONT + 0.15], door = (i: number): P2 => [X(i) - 0.085, FRONT + 0.03], SIZE = 0.5
+    const A = 1, B = 3, win = (i: number): P2 => [X(i) + 0.25, FRONT + 0.15], door = (i: number): P2 => [X(i) - 0.085, FRONT + 0.03], SIZE = 0.58
     // The windows that have somebody in them. Only for the good song they all open.
     const opens = (i: number, t: number) => (i === A ? (t > 3.9 && t < 5.75) || (t > 9.1 && t < 12) : i === B ? t > 8.6 && t < 12.4 : t > 7.6 + 0.24 * i && t < 12.1 + 0.15 * i)
     act('gammelstad', g, {
@@ -47,7 +47,7 @@ export function sights({ kit, root, sound, sparks, act }: World3D, land: Land) {
         // She who shut the window has changed her mind.
         const od = door(A), [ox, oz, ox2, oz2] = along([od, [od[0], LANE], [b[0], LANE], b], part(t, 9.9, 11.2)); show(other, hold(t, 9.7, 9.95, 12.7, 12.95), SIZE); other.position.set(ox, 0.014 + bob(t, 9.9, 11.2), oz); if (t < 11.2) face(other, ox2, oz2); else other.rotation.y = lerp(Math.PI, 0.2, ramp(t, 12.35, 12.6)); knock2.rotation.x = -(1.7 + 0.35 * Math.sin(t * 40)) * hold(t, 11.25, 11.35, 11.6, 11.7)
       },
-      focus: 0.13, look: [0, 0.18, 0.95], walk: [[0, 0, 32], [3, 0, 27, 0.9], [11, 0, 27, 0.9], [13, 0, 32]], photo: 8.7,
+      focus: 0.077, look: [0, 0.2, 0.75], walk: [[0, 0, 30], [13, 0, 26]], photo: 8.7,
     })
   }
 
@@ -59,7 +59,7 @@ export function sights({ kit, root, sound, sparks, act }: World3D, land: Land) {
     for (const [a, b] of [[[0.24, 0.3, -0.6], [0.02, 0.22, -0.7]], [[0.36, 0.3, 0.9], [0.05, 0.27, 0.75]]] as [P3, P3][]) kit.rod(g, '#e9e2d2', a, b, 0.006)
     // The one who has always walked like this.
     const quack = kit.live(g), duck = (size: number, small: boolean) => { const d = kit.live(quack), b = kit.live(d), c = small ? '#f0cf52' : '#9a7650'; d.scale.setScalar(size); kit.ball(b, c, 0.1, 0, 0.1, 0, 0.07, 0.07); if (!small) { kit.ball(b, '#7a5c3e', 0.075, -0.02, 0.12, 0, 0.055, 0.078); kit.cone(b, c, 0.035, 0.08, -0.09, 0.11, 0, 6).rotation.z = 1.1 } kit.ball(b, c, 0.05, 0.1, 0.19, 0); kit.cone(b, '#e58a2e', 0.022, 0.07, 0.14, 0.185, 0, 6).rotation.z = -1.571; for (const s of [-1, 1]) { kit.ball(b, '#241d2b', 0.009, 0.128, 0.205, s * 0.032); kit.box(d, '#e58a2e', 0.05, 0.014, 0.035, 0.01, 0, s * 0.035) } return { d, b } }
-    const ducks = [duck(1.25, false), ...Array.from({ length: 5 }, () => duck(0.72, true))], mate = doll(kit, g, '#2f4a6b', { hat: '#f4efe3' }), cup = limb(kit, mate, '#2f4a6b', 1); mate.scale.setScalar(0.5); kit.disk(cup, '#ffffff', 0.03, 0.05, 0.02, -0.22, 0.02, 0.034, 10); mate.position.set(0.58, 0.24, 0.35); mate.rotation.y = -0.9
+    const ducks = [duck(1.8, false), ...Array.from({ length: 5 }, () => duck(1.05, true))], mate = doll(kit, g, '#2f4a6b', { hat: '#f4efe3' }), cup = limb(kit, mate, '#2f4a6b', 1); mate.scale.setScalar(0.62); kit.disk(cup, '#ffffff', 0.03, 0.05, 0.02, -0.22, 0.02, 0.034, 10); mate.position.set(0.95, 0.24, 0.1); mate.rotation.y = -0.9
     const walk = (k: number): [number, number] => [lerp(0.29, 0.44, k), lerp(-1.3, 1.25, k)]
     act('icebreakers', g, {
       seconds: 11,
@@ -67,11 +67,11 @@ export function sights({ kit, root, sound, sparks, act }: World3D, land: Land) {
       play(t) {
         // Six ducks out for a walk. The ships have a look at how it is done.
         const beat = ((t - 2.6) / 0.9) * Math.PI; fleet.forEach(({ s, off }, i) => { const m = hold(t, 2 + i * 0.7, 3.2 + i * 0.7, 8.2, 9.3); s.ship.rotation.set(0.27 * m * Math.sin(beat), 0.06 * m * Math.cos(beat), 0.012 * Math.sin(t * 1.2 + off)); s.ship.position.y = 0.03 * m * Math.abs(Math.sin(beat)) + 0.008 * Math.sin(t * 1.1 + off) })
-        ducks.forEach(({ d, b }, i) => { const k = t > 0 ? lerp(0, 1, smooth(part(t - i * 0.12, 0.2, 9.6))) : 0, [x, z] = walk(Math.max(-0.1, k * 0.72 + 0.28 - i * 0.056 + (i ? -0.02 : 0))); d.position.set(x, 0.243, z); d.rotation.y = -1.5 + 0.5 * hold(t, 9.3, 9.6, 10.6, 10.9); b.rotation.x = 0.33 * Math.sin(beat + i * 0.5) * hold(t, 0.2, 0.5, 9.2, 9.6); b.position.y = 0.012 * Math.abs(Math.sin(beat + i * 0.5)) })
+        ducks.forEach(({ d, b }, i) => { const k = t > 0 ? lerp(0, 1, smooth(part(t - i * 0.12, 0.2, 9.6))) : 0, [x, z] = walk(Math.max(-0.1, k * 0.62 + 0.38 - i * 0.078 + (i ? -0.02 : 0))); d.position.set(x, 0.243, z); d.rotation.y = -1.5 + 0.5 * hold(t, 9.3, 9.6, 10.6, 10.9); b.rotation.x = 0.33 * Math.sin(beat + i * 0.5) * hold(t, 0.2, 0.5, 9.2, 9.6); b.position.y = 0.012 * Math.abs(Math.sin(beat + i * 0.5)) })
         mate.rotation.z = -0.24 * Math.sin(beat) * hold(t, 3.8, 4.8, 8.4, 9.2); cup.rotation.x = -1.3 - 0.5 * hold(t, 0.4, 0.8, 1.6, 2)
       },
       idle(t) { fleet.forEach(({ s, off }) => { s.ship.rotation.set(0.012 * Math.sin(t * 0.8 + off), 0, 0); s.ship.position.y = 0.008 * Math.sin(t * 1.1 + off) }); ducks.forEach(({ b }, i) => { b.rotation.x = 0.06 * Math.sin(t * 2 + i) }) },
-      focus: 0.18, look: [0, 0.25, 1.75], walk: [[0, -14, 26], [11, 4, 22]], photo: 5.3,
+      focus: 0.095, look: [0.2, 0.15, 0.75], walk: [[0, 42, 26], [11, 34, 24]], photo: 5.3,
     })
   }
 
@@ -95,7 +95,7 @@ export function sights({ kit, root, sound, sparks, act }: World3D, land: Land) {
         lost.forEach(({ d, hat }, i) => { const q = Math.max(0, k - i * 0.055), [p, dx, dz] = stroll(q); show(d, t > 0 ? hold(t, 0.6 + i * 0.1, 0.9 + i * 0.1, 11.2, 11.6) : 0, [0.35, 0.36, 0.25][i]); const [w, ex, ez] = found > 0 ? stroll(q - found * 0.38) : [p, dx, dz]; d.position.set(w[0], w[1] + (t < 7.4 || found > 0 ? 0.012 * Math.abs(Math.sin(t * 11 + i)) : 0), w[2]); if (t > 7.4 && t < 9) d.rotation.y = 0.2 + 1.1 * Math.sin(t * 5 + i * 2) * hold(t, 7.4, 7.6, 8.1, 8.4); else face(d, found > 0 ? -ex : dx, found > 0 ? -ez : dz); hat.scale.setScalar(Math.max(0.01, 1 - ramp(t, 3.0 + i * 0.15, 3.3 + i * 0.15))) })
         show(host, hold(t, 7.7, 8, 11.2, 11.6), 0.37); host.position.set(0.42, 0.44 + 0.03 * hop(t, 7.9, 8.2), -0.2); host.rotation.y = -1.1; point.rotation.set(-1.5 * hold(t, 8.4, 8.7, 10.6, 11), 0, 0.4 * Math.sin(t * 6) * hold(t, 8.7, 8.9, 10.4, 10.6)); folk.forEach((d, i) => { show(d, up, 0.3); d.rotation.z = 0.05 * Math.sin(t * 3 + i) })
       },
-      focus: 0.14, look: [0, 0.16, 0.95], walk: [[0, -15, 40], [2.6, -15, 45], [11.4, -9, 45], [13, -12, 40]], photo: 8.8, solo: true,
+      focus: 0.09, look: [0, 0.25, 0.4], walk: [[0, -15, 40], [2.6, -15, 45], [11.4, -9, 45], [13, -12, 40]], photo: 8.8, solo: true,
     })
     cast.visible = false; frost.visible = false
   }
@@ -119,13 +119,13 @@ export function sights({ kit, root, sound, sparks, act }: World3D, land: Land) {
         // Out it goes. White paint goes in. The men wait on the step until they are old, and carry it back.
         const out = smooth(part(t, 0.8, 2.9)), back = smooth(part(t, 8.5, 10.8)), k = out - back, lx = lerp(DOOR + 0.12, OUT, k), sway = Math.sin(t * 9) * (k > 0.02 && k < 0.98 ? 1 : 0), old = ramp(t, 4.9, 6.2), tired = hold(t, 3.4, 3.8, 7.2, 7.6)
         show(lamp, t > 0 ? 1 : 0, 1 - 0.25 * (1 - k)); lamp.position.set(lx, lerp(0.2, 0.065, hold(t, 3, 3.4, 7.7, 8.2)) + 0.01 * Math.abs(sway), 0.0); lamp.rotation.z = 0.12 * sway; lamp.visible = t > 0.75 && t < 10.75
-        men.forEach(({ d, beard, hands }, i) => { const s = i ? -1 : 1, side = s * lerp(0.09, 0.19, Math.min(1, k * 2.2)); show(d, t > 0 ? hold(t, 0.6, 0.8, 10.7, 10.9) : 0, 0.42); d.position.set(lx + (i ? 0.02 : -0.02) - 0.03 * tired, 0.012 + 0.012 * Math.abs(Math.sin(t * 10 + i)) * (k > 0.02 && k < 0.98 ? 1 : 0), side + s * 0.03 * tired); d.rotation.y = (i ? 0 : Math.PI) + (i ? -1 : 1) * 1.3 * tired; hands.forEach((h) => (h.rotation.x = -1.35 + 1.1 * tired)); d.rotation.x = 0.13 * old * (t < 8.5 ? 1 : 0.4); show(beard, old) })
+        men.forEach(({ d, beard, hands }, i) => { const s = i ? -1 : 1, side = s * lerp(0.09, 0.19, Math.min(1, k * 2.2)); show(d, t > 0 ? hold(t, 0.6, 0.8, 10.7, 10.9) : 0, 0.5); d.position.set(lx + (i ? 0.02 : -0.02) - 0.03 * tired, 0.012 + 0.012 * Math.abs(Math.sin(t * 10 + i)) * (k > 0.02 && k < 0.98 ? 1 : 0), side + s * 0.03 * tired); d.rotation.y = (i ? 0 : Math.PI) + (i ? -1 : 1) * 1.3 * tired; hands.forEach((h) => (h.rotation.x = -1.35 + 1.1 * tired)); d.rotation.x = 0.13 * old * (t < 8.5 ? 1 : 0.4); show(beard, old) })
         sheet.visible = t > 3 && t < 8.3; const lift = ramp(t, 7.6, 8.2); sheet.scale.setScalar(Math.max(0.01, ramp(t, 3.0, 3.4))); sheet.scale.y *= 1 - 0.75 * lift; sheet.position.set(OUT - 0.22 * lift, 0.065 + 0.3 * hop(lift, 0, 1), 0.1 * lift); sheet.rotation.z = 0.6 * hop(lift, 0, 1); if (lift > 0.98) sheet.visible = false
         pails.forEach((b, i) => { const q = part(t, 3.2 + i * 0.25, 4.3 + i * 0.1); b.visible = q > 0 && q < 1; b.position.set(lerp(-1.32, DOOR + 0.1, q), 0.012, (i ? -1 : 1) * lerp(0.2, 0.05, ramp(q, 0.3, 0.9))) })
         show(priest, hold(t, 6.8, 7.1, 11.0, 11.3) + hold(t, 11.3, 11.5, 13, 13.3), 0.44); const away = t < 11.2; priest.position.set(away ? DOOR - 0.03 - 0.12 * hold(t, 7.4, 7.9, 10.2, 10.6) : DOOR - 0.06, 0.02, away ? 0.17 * hold(t, 7.5, 8, 10.4, 10.9) : 0); priest.rotation.y = -Math.PI / 2; wave.rotation.set(-2.4 * hold(t, 7, 7.3, 8, 8.3), 0, 0.5 * Math.sin(t * 10) * hold(t, 7, 7.3, 8, 8.3))
         fires.visible = false; glow.visible = t > 11 && t < 13.2; glow.scale.setScalar(Math.max(0.01, hold(t, 11, 11.6, 12.7, 13.2)))
       },
-      focus: 0.14, look: [-1.75, 0.2, 0.75], walk: [[0, -52, 20], [13.5, -44, 20]], photo: 2.9,
+      focus: 0.075, look: [-1.4, 0.15, 0.4], walk: [[0, -56, 20], [13.5, -46, 20]], photo: 2.9,
     })
     const glow = kit.live(g, -0.6, 0.12, 0); kit.halo(glow, '#ffcf7a', 1.3, -0.12, 0.05, 0, { always: true, strength: 0.8 }); kit.ball(glow, kit.lit('#ffe2a0'), 0.03, 0.02, 0.05, 0); glow.visible = false; cast.visible = false
   }
