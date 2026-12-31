@@ -191,13 +191,13 @@ function cupboard({ kit, root, sound, sparks, act }: Stage, ground: Ground) {
       const busyNow = hold(t, 8.5, 8.6, 12.4, 12.6), wipe = i ? 0 : hold(t, 12.75, 12.9, 13.1, 13.2), clap = hold(t, LAST + 1.45, LAST + 1.6, 15.6, 15.8), hold2 = hold(t, LAST + 0.1, LAST + 0.4, LAST + 1.2, LAST + 1.4); m.rotation.x = 0.5 * hop(t, LAST, LAST + 0.8); m.position.y += 0.03 * Math.abs(Math.sin(t * 10)) * clap
       arms.forEach((a, k) => { a.rotation.x += -2.6 * shock - (1.5 + 0.8 * Math.sin(t * 13 + i * 2 + k)) * busyNow - (k ? 2.6 * wipe : 0) - 1.7 * hold2 - 1.5 * clap; a.rotation.z = (k ? -1 : 1) * (0.35 * clap * Math.abs(Math.sin(t * 16)) + 0.25 * shock) })
     })
-    eye.position.set(0.0, 0.62, 0.3)
+    eye.position.set(0.0, 0.26, 0.5)
   }
   act('cabinet', g, {
     seconds: 17.8,
     cues: [[0.45, () => sound.hiss({ from: 500, to: 900, dur: 0.4, vol: 0.1 })], [0.9, () => sound.glide(160, 240, { dur: 0.5, vol: 0.06, type: 'sawtooth' })], [2.1, () => sound.note(52, { voice: 'wood', dur: 0.15, vol: 0.25 })], ...items.map((_, i): Cue => [OUT(i), () => sound.note([72, 76, 79, 77, 60, 84, 81][i], { voice: i === 4 ? 'brass' : 'glass', dur: 0.2, vol: 0.12 })]), [5, () => sound.tune('72:.5 76:.5 79:.5 76:.5 77:.5 74:.5 71:.5 67:.5 72:.5 76:.5 79:.5 84:.5 83:.5 79:.5 77:.5 74:.5 72:1', { bpm: 235, voice: 'glass', vol: 0.1 })], [7.65, () => sound.glide(700, 420, { dur: 0.4, vol: 0.06, type: 'triangle' })],
       ...PACK.map((q): Cue => [q + 0.5, () => sound.note(55, { voice: 'wood', dur: 0.06, vol: 0.2 })]), ...Array.from({ length: 8 }, (_, i): Cue => [12 + i * 0.07, () => sound.note(62 + i, { voice: 'wood', dur: 0.05, vol: 0.14 })]), [12.98, () => sound.note(43, { voice: 'wood', dur: 0.3, vol: 0.3 })], [13.4, () => sound.note(64, { voice: 'brass', dur: 0.2, vol: 0.08 })], [LAST + 1.4, () => { sound.tune('67:.5 72:.5 76:.5 79:1.5', { bpm: 220, voice: 'brass', vol: 0.1 }); sound.hiss({ from: 2400, to: 2000, dur: 1.2, vol: 0.06 }); sparks.burst(g.localToWorld(V(0, TOP + 0.15, -0.08)), { n: 22, colors: [GOLD, '#ffffff', '#d8483a'], up: 0.8, speed: 0.6 }) }], [15.65, () => sound.glide(140, 210, { dur: 0.5, vol: 0.07, type: 'sawtooth' })], [16.4, () => sound.note(76, { voice: 'wood', dur: 0.05, vol: 0.2 })], [16.6, () => sound.note(76, { voice: 'wood', dur: 0.05, vol: 0.2 })]],
-    play: pose, focus: 0.15, look: eye, walk: [[0, -4, 28]], photo: 6.2,
+    play: pose, focus: 0.15, look: eye, walk: [[0, -4, 30, 1.18]], photo: 6.2,
   })
   pose(0)
 }
