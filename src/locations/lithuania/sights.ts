@@ -4,7 +4,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import type { P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { doll, limb, rowboat, show } from '../sweden/shared'
-import { ground } from './ground'
+import { ground, mound } from './ground'
 import { BRICK, DARK, SAND, TILE, V, baroque, bushes, cross, fisher, flag, lawn, pine, round, vane } from './models'
 
 export type Cue = [number, () => void]
@@ -98,7 +98,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
   // ---------- the Hill of Crosses ----------
   {
     const s = spot('crosses'), g = kit.live(root, s.x, s.y, s.z); lawn(kit, g, 1.2, '#93bd60')
-    const h = (x: number, z: number) => Math.max(0, 0.4 * Math.exp(-(((x + 0.36) / 0.36) ** 2) - (z / 0.36) ** 2) + 0.36 * Math.exp(-(((x - 0.38) / 0.4) ** 2) - (z / 0.38) ** 2) + 0.1 * Math.exp(-((x / 0.8) ** 2) - (z / 0.5) ** 2) - 0.015)
+    const h = mound
     { const pos: number[] = [], col: number[] = [], n = 26, S = 2 / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const q = [[i, j], [i, j + 1], [i + 1, j], [i + 1, j + 1]].map(([a, b]) => [-1 + a * S, -1 + b * S] as const); if (q.some(([a, b]) => Math.hypot(a, b) > 1.05)) continue; for (const k of [0, 1, 2, 2, 1, 3]) { const [a, b] = q[k], c = dice(i, j) > 0.5 ? [0.32, 0.52, 0.16] : [0.36, 0.56, 0.2]; pos.push(a, 0.012 + h(a, b), b); col.push(...c) } } kit.mesh(g, kit.colored(pos, col), '#ffffff').name = 'hill' }
     // A path between the two tops, and steps.
     for (let i = 0; i < 9; i++) kit.box(g, '#c9b48a', 0.15, 0.022, 0.09, 0.01, h(0.01, 0.98 - i * 0.12) + 0.004, 0.98 - i * 0.12)

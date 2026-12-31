@@ -81,3 +81,5 @@ export const may = (m: number, _steep: number, wobble: number, x: number, z: num
   if (farmed(x, z, m)) { const row = Math.floor(z / (STEP * 1.7)), k = Math.floor((x + dice(row, 1) * 2) / (STEP * (2 + 2 * dice(row, 4)))); return FIELDS[Math.floor(dice(k, row) * FIELDS.length)] }
   return pick(x, z, 0.5 + (wobble - 0.5) * 0.5, ['#6fa04a', '#7fae54', '#659746', '#8ab85c'])
 }
+/** How high the Hill of Crosses is, seen from its middle. */
+export const mound = (x: number, z: number) => Math.max(0, 0.4 * Math.exp(-(((x + 0.36) / 0.36) ** 2) - (z / 0.36) ** 2) + 0.36 * Math.exp(-(((x - 0.38) / 0.4) ** 2) - (z / 0.38) ** 2) + 0.1 * Math.exp(-((x / 0.8) ** 2) - (z / 0.5) ** 2) - 0.015)
