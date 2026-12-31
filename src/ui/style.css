@@ -365,7 +365,9 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .part .lines { margin-top: 14px; }
 .part.fresh { animation: fresh .35s; }
 @keyframes fresh { from { opacity: 0; transform: translateX(18px); } }
-.unofficial { margin-top: auto; padding-top: 10px; font-size: 13px; line-height: 1.35; color: #565e72; }
+.page.about .body { display: block; padding-top: 26px; }
+.about p { margin-top: 14px; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.about a { color: var(--accent); }
 .further { columns: 2; column-gap: 30px; font-size: 15.5px; }
 .further li { break-inside: avoid; }
 .maps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
@@ -430,8 +432,7 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .mark-it:enabled:hover { background: #0000000f; }
 .mark-it i { width: 11px; height: 17px; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%, 0 0, 18% 12%, 18% 76%, 50% 56%, 82% 76%, 82% 12%, 18% 12%); }
 .mark-it[aria-pressed='true'] i { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
-.covers { margin-top: auto; display: flex; gap: 18px; }
-.covers + .unofficial { margin-top: 0; padding-top: 2px; }
+.covers { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0 18px; }
 
 /* One page at a time. */
 @media (max-width: 759.9px) {
