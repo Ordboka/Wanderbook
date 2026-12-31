@@ -33,8 +33,8 @@ const spreads: Spread[] = [{}, {}, {}, ...family(world).flatMap((place) => [
   { place },
   ...Object.keys(place.info.sights ?? {}).map((id) => ({ place, id, kind: 'sight' as const })),
   ...Object.entries(place.info.secrets).sort(([, a], [, b]) => order[a.difficulty] - order[b.difficulty]).map(([id]) => ({ place, id, kind: 'secret' as const })),
-]), {}, {}]
-const BACK = spreads.length - 1, END = BACK - 1
+]), {}, {}, {}]
+const BACK = spreads.length - 1, END = BACK - 1, ABOUT = END - 1
 const shut = (at: number): Shut => (at === FRONT ? 'front' : at === BACK ? 'back' : '')
 const keyOf = ({ place, id }: Spread) => place!.path + (id ? `#${id}` : '')
 /** Where a bookmark is, also when its place has moved since. -1 if it is gone. */
@@ -216,7 +216,7 @@ export class Logbook {
   private info = ({ place, id, kind }: Spread): SecretInfo | SightInfo => (kind === 'sight' ? place!.info.sights![id!] : place!.info.secrets[id!])
   /** Is there something on the second page, when the two do not lie side by side? */
   private halves(s: Spread, at: number) {
-    return s.id ? this.found(s) && !!this.info(s).more : !!s.place || [TITLE, CONTENTS, END].includes(at)
+    return s.id ? this.found(s) && !!this.info(s).more : !!s.place || [TITLE, CONTENTS, ABOUT, END].includes(at)
   }
   /** The bookmarks and the piles of paper go along. What is further back sticks out on the left, what is still to come on the right. */
   private settled() {
@@ -275,7 +275,7 @@ export class Logbook {
     const s = spreads[this.at]
     if (this.at === FRONT) return [this.front()]
     if (this.at === BACK) return [this.back()]
-    const both = s.id ? this.thing(s) : s.place ? this.place(s.place) : this.at === TITLE ? this.title() : this.at === END ? this.end() : this.contents()
+    const both = s.id ? this.thing(s) : s.place ? this.place(s.place) : this.at === TITLE ? this.title() : this.at === ABOUT ? this.about() : this.at === END ? this.end() : this.contents()
     if (!narrow()) return both
     return [both[this.side]]
   }
@@ -316,6 +316,23 @@ export class Logbook {
       h('p', {}, 'A place where everything is found puts on a show of its own.'),
       h('p.small', {}, 'A private hobby project, with no ties to any county or municipality.')),
       h('button.opener', { 'aria-label': 'Open the book at the last page', onclick: () => this.show(END, narrow() ? 1 : 0) }), h('button.over', { onclick: () => this.show(FRONT) }, 'Turn it over')))
+  }
+  /** The small print, after all the places. More of it can go on either page. */
+  private about() {
+    const link = (href: string, text: string) => h('a', { href, target: '_blank', rel: 'noopener' }, text)
+    const pages = [
+      this.page(0, undefined, 'contents', false, h('h2', { tabindex: '-1' }, 'About this book'),
+        h('p', {}, 'Wanderbook is a private hobby project, with no ties to any county or municipality.'),
+        h('p', {}, 'Coats of arms only show which place is which.'),
+        h('p', {}, 'The maps are simplified and squeezed: fun to explore, not for navigation.')),
+      this.page(1, undefined, 'contents', false, h('h2', {}, 'Where the maps come from'),
+        h('p', {}, 'Many coastlines, rivers, streets and buildings: ', link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors'), ', ODbL.'),
+        h('p', {}, 'County borders: ', link('https://www.kartverket.no/', 'Kartverket'), ', ', link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), ', through ', link('https://github.com/robhop/fylker-og-kommuner', 'fylker-og-kommuner'), '. Simplified.'),
+        h('p', {}, 'Heights: ', link('https://registry.opendata.aws/terrain-tiles/', 'Terrain Tiles'), ' by Mapzen and Tilezen, from ', link('https://github.com/tilezen/joerd/blob/master/docs/attribution.md', 'many sources'), '.'),
+        h('p', {}, 'Countries and their coastlines: ', link('https://www.naturalearthdata.com/', 'Natural Earth'), ', public domain.')),
+    ]
+    pages.forEach((page) => page.classList.add('about'))
+    return pages
   }
   private end() {
     const near = family(world).filter((p) => !overview(p)).map((place) => { const { sights, secrets } = score(this.progress, place, true), found = sights.found + secrets.found; return { place, found, left: sights.total + secrets.total - found } })
@@ -398,7 +415,7 @@ export class Logbook {
     }))
     return [
       this.page(0, undefined, 'contents', false, h('h2', { tabindex: '-1' }, 'Contents'), list),
-      this.page(1, undefined, 'contents', false, right, h('p.covers', {}, h('button.ask', { onclick: () => this.show(FRONT) }, 'Front cover'), h('button.ask', { onclick: () => this.show(BACK) }, 'Back cover')), h('p.unofficial', {}, 'A private hobby project, with no ties to any county or municipality. Coats of arms only show which place is which.')),
+      this.page(1, undefined, 'contents', false, right, h('p.covers', {}, h('button.ask', { onclick: () => this.show(FRONT) }, 'Front cover'), h('button.ask', { onclick: () => this.show(BACK) }, 'Back cover'), h('button.ask', { onclick: () => this.show(ABOUT) }, 'About this book'))),
     ]
   }
   private line(place: Place, deep: number) {
