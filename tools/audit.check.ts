@@ -65,6 +65,26 @@ it(path, async () => {
         else if (recs.indexOf(s) < recs.indexOf(r)) { let n = 0; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) if (inside(s, new T.Vector3(r.box!.min.x + (r.box!.max.x - r.box!.min.x) * (0.08 + 0.84 * i / 4), 0.05, r.box!.min.z + (r.box!.max.z - r.box!.min.z) * (0.08 + 0.84 * j / 4)).applyMatrix4(r.o.matrixWorld), -0.04)) n++; if (n) say('OVERLAP', r, `${at} with ${s.kind} ${s.line} (${n * 4}% of its floor)`) }
       }
     }
+    // The cloth of a flag is wider than it looks from its pole, and ends up in a wall or a tree.
+    const all: { m: any; box: T.Box3 }[] = []; w.root.traverse((m: any) => { if (m.isMesh && m.geometry.attributes.position?.count) all.push({ m, box: new T.Box3().setFromObject(m) }) })
+    // Two colours in exactly the same plane flicker when the map turns. Only things that stand still, and only from above or the side.
+    { const seen2 = new Map<string, { c: string; m: any; p: T.Vector3[] }[]>(), nn = new T.Vector3(), done = new Set<string>(), mid = new T.Vector3(), bary = new T.Vector3()
+      for (const { m } of all) { if (m.isInstancedMesh || !m.material?.color || m.material.transparent) continue; let sh: any = m; while (sh && sh.visible) sh = sh.parent; if (sh) continue
+        const pos = m.geometry.attributes.position, col = m.geometry.attributes.color, idx = m.geometry.index, n = idx ? idx.count : pos.count; if (n > 6000) continue
+        for (let k = 0; k < n; k += 3) { const q = [k, k + 1, k + 2].map((i) => (idx ? idx.getX(i) : i)), P = q.map((i) => new T.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld)), t = new T.Triangle(P[0], P[1], P[2]); if (t.getArea() < 0.0012) continue; t.getNormal(nn); if (nn.y < -0.2) continue
+          const c = m.material.color.getHexString() + (col ? [0, 1, 2].map((i) => col.getComponent(q[0], i).toFixed(2)).join() : ''), d = nn.dot(P[0]), key = (e: number) => `${nn.x.toFixed(2)},${nn.y.toFixed(2)},${nn.z.toFixed(2)},${Math.round(d / 0.004) + e}`.replace(/-0\.00/g, '0.00'); t.getMidpoint(mid); if (Math.hypot(mid.x, mid.z) < 0.6 && isLive(m)) continue
+          for (const e of [-1, 0, 1]) for (const o of seen2.get(key(e)) ?? []) { if (o.c === c || o.m === m || Math.abs(nn.dot(o.p[0]) - d) > 0.0015) continue; const T2 = new T.Triangle(o.p[0], o.p[1], o.p[2]), om = T2.getMidpoint(new T.Vector3()); const inside2 = (tt: T.Triangle, v: T.Vector3) => { if (!tt.getBarycoord(v, bary)) return false; return Math.min(bary.x, bary.y, bary.z) > 0.04 }; if (!inside2(T2, mid) && !inside2(t, om)) continue
+            const who = (x: any) => recs.find((r) => within(x, r.o))?.line ?? x.name ?? '', id = [who(m), who(o.m)].sort().join() + c + o.c; if (done.has(id)) continue; done.add(id); out.push(`FLICKERS  ${c} on ${o.c} at (${f2(mid.x)}, ${f2(mid.y)}, ${f2(mid.z)}) ${who(m)} ${who(o.m)}`) }
+          const kk = key(0); (seen2.get(kk) ?? seen2.set(kk, []).get(kk)!).push({ c, m, p: P }) } } }
+    const tri = new T.Triangle(), at0 = new T.Matrix4(), one = new T.Matrix4()
+    for (const r of recs) if (r.kind === 'flag' && !r.live) {
+      const world = new T.Box3().setFromObject(r.o).expandByScalar(0.02), top = r.box!.max.y - 0.035, cloth = new T.Box3(new T.Vector3(0.03, top - 0.36, -0.04), new T.Vector3(0.49, top, 0.04)), pole = new T.Box3(new T.Vector3(-0.014, 0.1, -0.014), new T.Vector3(0.014, top, 0.014)), hit = new Map<string, string>(); let shown: any = r.o; while (shown && shown.visible) shown = shown.parent; if (shown) continue
+      for (const { m, box } of all) { let seen: any = m; while (seen && seen.visible) seen = seen.parent; if (seen || within(m, r.o) || (!m.isInstancedMesh && !world.intersectsBox(box))) continue
+        const pos = m.geometry.attributes.position, idx = m.geometry.index, n = idx ? idx.count : pos.count
+        for (let i = 0; i < (m.isInstancedMesh ? m.count : 1); i++) { at0.multiplyMatrices(r.inv!, m.matrixWorld); if (m.isInstancedMesh) { m.getMatrixAt(i, one); if (new T.Vector3().setFromMatrixPosition(one).applyMatrix4(m.matrixWorld).distanceTo(r.base!) > 2) continue; at0.multiply(one) }
+          for (let k = 0; k < n; k += 3) { const [a, b, d] = [k, k + 1, k + 2].map((q) => (idx ? idx.getX(q) : q)); tri.setFromAttributeAndIndices(pos, a, b, d); for (const v of [tri.a, tri.b, tri.c]) v.applyMatrix4(at0); const what = cloth.intersectsTriangle(tri) ? 'cloth' : pole.intersectsTriangle(tri) ? 'pole' : ''; if (what) hit.set(what, recs.find((o) => o !== r && within(m, o.o))?.line ?? m.name ?? '') } } }
+      for (const [what, whose] of hit) say('FLAG HITS', r, `at (${f2(r.base!.x)}, ${f2(r.base!.y)}, ${f2(r.base!.z)}): its ${what} is inside something${whose ? ` (${whose})` : ''}`)
+    }
     for (const r of recs) if (r.kind === 'path' && !isLive(r.o)) {
       const { curve } = r.o as any; if (!curve) continue; const self = grounds.find((g) => g.line === r.line && g.kind === 'path'), n = Math.max(8, Math.round(curve.getLength() / 0.3)), v = new T.Vector3(); let low: string[] = [], hit = new Map<string, string>()
       const wy = r.o.localToWorld(new T.Vector3(0, (r.o as T.Mesh).geometry.attributes.position.getY(0), 0)).y

@@ -3,13 +3,12 @@ import { dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import { dots } from '@/engine/letters'
 import { defineFinale, type Cue } from '@/engine/party'
 import { V, away, beat, chord, crowd, follow, mould, onLand } from '@/engine/stagecraft'
-import { doll, home, limb } from '../../shared'
-import { nearest } from '../../land'
-import { ground } from '../ground'
-import { kirunaChurch, trailers } from '../models'
-import { HOUSE, county, floor, hush, lay, reach, repaint, spread, track } from '../stage'
+import { doll, home, limb } from '../shared'
+import { nearest } from '../land'
+import { ground } from './ground'
+import { kirunaChurch, trailers } from './models'
+import { HOUSE, county, floor, hush, lay, reach, repaint, spread, track } from './stage'
 
-export const title = 'The church goes for a drive'
 const AT: [number, number] = [-0.2, 1.7], WIDE = 11.6
 
 export default defineFinale({

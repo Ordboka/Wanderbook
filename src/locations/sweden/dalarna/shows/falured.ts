@@ -16,8 +16,8 @@ export default defineFinale({
 
   // Every house in Dalarna is grey. Seven painters climb out of the mine in Falun with red in their buckets, and paint the nearest one. The others have seen it, and come hopping from their villages to stand in line. The line is the name. Last comes a barn, and in front of the barn stands a cow.
   show(stage) {
-    const { kit, root, sound, sparks, perform } = stage, land = ground(), floor = (x: number, z: number) => Math.max(0.06, land.floor(x, z)), mine = land.spot('mine')
-    const DAB = 1.0, SEEN = 2.1, PAINT = 6.1, DONE = 10.5, SMEAR = 11.3, SWEPT = 12.4, LEAVE = 13.1, GONE = 14.2, CHEER = 15.7, END = 18.4, HOUSE = 0.35
+    const { kit, root, sound, sparks, perform } = stage, land = ground(), floor = (x: number, z: number) => Math.max(0.06, land.floor(x, z)), mine = land.spot('mine'), PIT = V(mine.x - 0.2, mine.y, mine.z + 0.14), river = land.ways.find((w) => w.name === 'osterdal')!.pts
+    const DAB = 1.35, SEEN = 2.4, PAINT = 6.1, DONE = 10.5, SMEAR = 11.3, SWEPT = 12.4, LEAVE = 13.1, GONE = 14.2, CHEER = 15.7, END = 18.4, HOUSE = 0.35
     hush(stage)
     // Houses do not stand in bends, so here even a D has corners.
     const own: Parameters<typeof spell>[2] = { D: [0.68, (p) => [p([0, 0], [0, 1], [0.4, 1], [0.68, 0.7], [0.68, 0.3], [0.4, 0], [0, 0])]], R: [0.62, (p) => [p([0, 0], [0, 1], [0.42, 1], [0.6, 0.84], [0.6, 0.62], [0.42, 0.46], [0, 0.46]), p([0.3, 0.46], [0.62, 0])]], A: [0.74, (p) => [p([0, 0], [0.37, 1], [0.74, 0]), p([0.19, 0.36], [0.55, 0.36])]] }
@@ -47,9 +47,13 @@ export default defineFinale({
 
     // ---------- the painters ----------
     const men = [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = doll(kit, root, '#ece5d4', { trousers: '#ece5d4', hat: '#f8f4ea', hair: ['#8a5a34', '#d9b05a', '#5b4030'][i % 3] }), arms = [-1, 1].map((s) => limb(kit, d, '#ece5d4', s)), pail = kit.live(arms[0], -0.02, -0.21, 0); kit.disk(pail, '#8d969c', 0.06, 0.1, 0, -0.14, 0, 0.07, 12); kit.disk(pail, '#c23a22', 0.062, 0.01, 0, -0.045, 0); kit.rod(arms[1], '#c08a4e', [0.02, -0.16, 0], [0.02, -0.46, 0], 0.014); kit.box(arms[1], '#c23a22', 0.15, 0.08, 0.05, 0.02, -0.52, 0); for (let k = 0; k < 6; k++) kit.ball(d, FALU, 0.013 + 0.006 * (k % 3), Math.sin(k * 2.3 + i) * 0.07, 0.18 + 0.026 * k, 0.085, 0.012, 0.006); d.scale.setScalar(0.64); return { d, arms } })
-    // Over the rim of the pit, down its green side, past the first house and away.
-    const stand = (x: number, z: number) => { const r = Math.hypot(x - mine.x, z - mine.z); return Math.max(floor(x, z), r < 0.9 ? mine.y + 0.5 : r < 1.28 ? mine.y + lerp(0.5, 0, (r - 0.9) / 0.38) : 0) }
-    const rim = (i: number) => { const a = 1.45 - i * 0.17; return V(mine.x + Math.cos(a) * 0.92, 0, mine.z + Math.sin(a) * 0.92) }, wait = (i: number) => (i === 6 ? V(HERO.x - 0.02, 0, HERO.z + 0.33) : V(HERO.x + 0.42 + 0.22 * (i % 3) - (i % 2) * 0.05, 0, HERO.z - 0.42 + 0.26 * Math.floor(i / 3) + 0.12 * (i % 3))), front = (o: Plot) => V(o.p.x + 0.03, 0, o.p.z + 0.27)
+    // Up from the top ledge of the pit (its shape is in falun/landmark.ts), over the railing, down the green side, between two houses to the first grey one, and away.
+    const SIDE = [[0.387, 0.226], [0.44, 0.3], [0.493, 0.3], [0.638, 0.14], [0.792, -0.08]], hill = (r: number) => { const k = SIDE.findIndex(([q]) => r < q); return k < 0 ? -1 : k ? lerp(SIDE[k - 1][1], SIDE[k][1], (r - SIDE[k - 1][0]) / (SIDE[k][0] - SIDE[k - 1][0])) : SIDE[0][1] }
+    const stand = (x: number, z: number) => { const r = Math.hypot(x - PIT.x, z - PIT.z); return Math.max(floor(x, z), PIT.y + hill(r)) + 0.1 * Math.max(0, 1 - Math.abs(r - 0.466) / 0.08) }
+    /** Nobody gets wet feet: they jump over the river. */
+    const leap = (x: number, z: number) => { let d = 1; for (const q of river) d = Math.min(d, Math.hypot(q.x - x, q.z - z)); return 0.2 * Math.max(0, 1 - (d / 0.34) ** 2) }
+    const ledge = (i: number, r: number, wide = 0.17) => { const a = 0.13 + (6 - i) * wide; return V(PIT.x + Math.cos(a) * r, 0, PIT.z + Math.sin(a) * r) }, wait = (i: number) => (i === 6 ? V(HERO.x - 0.02, 0, HERO.z + 0.33) : V(HERO.x + 0.42 + 0.22 * (i % 3) - (i % 2) * 0.05, 0, HERO.z - 0.42 + 0.26 * Math.floor(i / 3) + 0.12 * (i % 3))), front = (o: Plot) => V(o.p.x + 0.03, 0, o.p.z + 0.27)
+    const outs = letters.map((_, i) => new T.CatmullRomCurve3([ledge(i, 0.36, 0.38), ledge(i, 0.72), V(HERO.x + 0.1 - 0.045 * i, 0, HERO.z - 0.78 + 0.03 * i), ...(i === 6 ? [V(HERO.x + 0.36, 0, HERO.z - 0.2), V(HERO.x + 0.34, 0, HERO.z + 0.3)] : []), wait(i)], false, 'centripetal'))
     const runs = letters.map((list, i) => new T.CatmullRomCurve3([wait(i), V(9.1 - 0.05 * i, 0, 7.6), V(Math.max(list[0].p.x, 7.6), 0, 8.5), ...(list[0].p.x < 6.6 ? [V(list[0].p.x + 0.6, 0, 8.75)] : []), front(list[0])], false, 'centripetal'))
 
     // ---------- the cow ----------
@@ -60,6 +64,8 @@ export default defineFinale({
     const tail = kit.live(cow, -0.35, 0.48, 0); kit.rod(tail, hide[3], [0, 0, 0], [-0.04, -0.26, 0], 0.016); kit.ball(tail, WHITE, 0.035, -0.045, -0.29, 0, 0.06)
     const SPOT = V(BARN.x + 0.02, 0, BARN.z + W / 2 + 0.17), come = new T.CatmullRomCurve3([V(4.6, 0, 11.75), V(5.2, 0, 12.2), V(SPOT.x - 0.45, 0, SPOT.z + 0.06), SPOT]), away = new T.CatmullRomCurve3([SPOT, V(SPOT.x + 0.5, 0, SPOT.z + 0.02), V(SPOT.x + 0.86, 0, SPOT.z + 0.22), V(SPOT.x + 0.72, 0, SPOT.z + 0.5)]), pale = new T.Color('#c9c5bb'), red = new T.Color('#b03a28')
 
+    /** Nobody hops through the mine, or through the house that is being painted. */
+    const round = (o: T.Vector3) => { for (const [c, r] of [[mine, 1.15], [HERO, 0.52]] as const) { const x = o.x - c.x, z = o.z - c.z, d = Math.hypot(x, z) || 1; if (d < r) { o.x = c.x + (x / d) * r; o.z = c.z + (z / d) * r } } }
     const p = V(), w = V(), q = new T.Quaternion(), UP = V(0, 1, 0), mid: [number, number, number] = [4.4, 0.4, 9.2], end: [number, number, number] = [BARN.x + 0.05, BARN.y + 0.42, BARN.z - 0.2], clop = (at: number, n: number, v: number): Cue[] => beat(at, 0.13, n, (i) => sound.note([43, 48, 45, 50, 41][(i * 3) % 5], { voice: 'wood', dur: 0.09, vol: v }))
     const swish = (t: number, i: number) => hold(t, DAB, DAB + 0.1, DAB + 0.85, DAB + 0.95) * (i === 6 ? 1 : 0)
     // A schottische for people with paint on their hands, made up for this.
@@ -67,7 +73,7 @@ export default defineFinale({
     return {
       seconds: END,
       cues: [
-        ...beat(0.1, 0.16, 5, (i) => sound.note(i % 2 ? 50 : 45, { voice: 'wood', dur: 0.06, vol: 0.1 })), ...beat(DAB, 0.22, 4, (i) => sound.hiss({ from: i % 2 ? 1500 : 800, to: i % 2 ? 700 : 1700, dur: 0.2, vol: 0.1 })), [DAB + 0.85, () => { sound.tune('74:.5 78:.5 81:1', { bpm: 280, voice: 'glass', vol: 0.09 }); sparks.burst([HERO.x, HERO.y + 0.3, HERO.z], { n: 14, colors: ['#c23a22', '#ffffff'], up: 0.8, size: 0.03 }) }],
+        ...beat(0.35, 0.16, 9, (i) => sound.note(i % 2 ? 50 : 45, { voice: 'wood', dur: 0.06, vol: 0.1 })), ...beat(DAB, 0.22, 4, (i) => sound.hiss({ from: i % 2 ? 1500 : 800, to: i % 2 ? 700 : 1700, dur: 0.2, vol: 0.1 })), [DAB + 0.85, () => { sound.tune('74:.5 78:.5 81:1', { bpm: 280, voice: 'glass', vol: 0.09 }); sparks.burst([HERO.x, HERO.y + 0.3, HERO.z], { n: 14, colors: ['#c23a22', '#ffffff'], up: 0.8, size: 0.03 }) }],
         [SEEN, () => sound.tune('57:.25 60:.25 63:.5', { bpm: 200, voice: 'wood', vol: 0.14 })], ...clop(SEEN + 0.3, 27, 0.1),
         [PAINT, () => sound.tune(TUNE, { bpm: 226, voice: 'brass', vol: 0.055 })], ...beat(PAINT, 0.53, 8, (i) => { sound.note([38, 43, 40, 38, 38, 45, 45, 38][i], { voice: 'organ', dur: 0.5, vol: 0.05 }); sound.note(57, { voice: 'wood', dur: 0.06, vol: 0.06, delay: 0.265 }) }), ...beat(PAINT, 0.3, 14, (i) => sound.hiss({ from: i % 2 ? 1500 : 800, to: i % 2 ? 700 : 1700, dur: 0.25, vol: 0.05 })),
         ...beat(8.65, 0.4, 4, () => sound.note(33, { voice: 'wood', dur: 0.25, vol: 0.12 })), ...beat(8.6, 0.4, 5, (i) => sound.note(i % 2 ? 81 : 78, { voice: 'bell', dur: 0.3, vol: 0.035 })),
@@ -75,7 +81,7 @@ export default defineFinale({
         [GONE + 0.15, () => { sound.glide(165, 120, { dur: 0.8, type: 'sawtooth', vol: 0.075 }); sound.glide(330, 235, { dur: 0.8, type: 'triangle', vol: 0.04 }) }], [CHEER, () => { perform('paint', 'midsummer'); sound.tune('69:.5 74:.5 78:.5 81:2', { bpm: 200, voice: 'brass', vol: 0.07 }) }], chord(sound, CHEER, [38, 50, 57, 62, 66], { dur: 2.4 }), ...clop(CHEER, 10, 0.07),
       ],
       shots: [
-        { at: 0, turn: -6, pitch: 30, near: 0.17, target: [HERO.x - 0.35, 0.6, HERO.z - 0.7] }, { at: SEEN, turn: -6, pitch: 30, near: 0.16, target: [HERO.x - 0.3, 0.55, HERO.z - 0.5] }, { at: SEEN + 1.7, turn: -4, pitch: 38, near: 0.42, target: [4.8, 0.4, 7.4] }, { at: PAINT - 0.3, turn: -5, pitch: 44, near: 0.43, target: mid }, { at: PAINT + 1.2, turn: -5, pitch: 38, near: 0.27, target: [2.4, 0.4, 9.6] }, { at: DONE - 1.4, turn: -5, pitch: 47, near: 0.41, target: mid },
+        { at: 0, turn: -6, pitch: 30, near: 0.125, target: [HERO.x - 0.4, 0.5, HERO.z - 0.65] }, { at: SEEN, turn: -6, pitch: 30, near: 0.12, target: [HERO.x - 0.2, 0.5, HERO.z - 0.4] }, { at: SEEN + 1.7, turn: -4, pitch: 38, near: 0.42, target: [4.8, 0.4, 7.4] }, { at: PAINT - 0.3, turn: -5, pitch: 44, near: 0.43, target: mid }, { at: PAINT + 1.2, turn: -5, pitch: 38, near: 0.27, target: [2.4, 0.4, 9.6] }, { at: DONE - 1.4, turn: -5, pitch: 47, near: 0.41, target: mid },
         { at: DONE - 0.3, turn: -5, pitch: 47, near: 0.41, target: mid }, { at: SMEAR, turn: -4, pitch: 21, near: 0.125, target: end }, { at: GONE + 0.7, turn: 0, pitch: 20, near: 0.12, target: end }, { at: CHEER + 0.7, turn: -5, pitch: 46, near: 0.42, target: mid }, { at: END, turn: -4, pitch: 43, near: 0.48, target: [4.2, 0.4, 8] },
       ],
       light: (t) => ({ night: 0, sky: ['#86b7dd', '#f4ead0'], sun: '#fff0cf', much: 0.6 * hold(t, 0, 0.8, END - 0.8, END) }),
@@ -83,17 +89,17 @@ export default defineFinale({
         u.clock.value = t; u.wave.value = 17 * part(t, PAINT, DONE); u.first.value = t > DAB + 0.85 ? 1 : 0; const party = hold(t, CHEER, CHEER + 0.2, END - 0.5, END - 0.2)
         plots.forEach((o, i) => {
           const k = part(t, o.go, o.there), e = ramp(k, 0, 1), hops = Math.max(3, Math.round((o.there - o.go) / 0.3)), up = k > 0 && k < 1 ? Math.abs(Math.sin(k * hops * Math.PI)) : 0, done = t >= o.red, wow = pop(part(t, o.red, o.red + 0.3)), turn = lerp(o.from.turn, o.from.turn + Math.atan2(Math.sin(2 * (o.turn - o.from.turn)), Math.cos(2 * (o.turn - o.from.turn))) / 2, e)
-          p.set(lerp(o.from.x, o.p.x, e), 0, lerp(o.from.z, o.p.z, e)); p.y = floor(p.x, p.z) + 0.02 + 0.26 * up + 0.1 * party * Math.abs(Math.sin(t * 8 + o.p.x * 0.8)); w.set(1 - 0.12 * up, 1 + 0.22 * up - (k > 0 && k < 1 ? 0.08 : 0), 1 - 0.12 * up).multiplyScalar(done ? 0.8 + 0.2 * wow : 1)
+          p.set(lerp(o.from.x, o.p.x, e), 0, lerp(o.from.z, o.p.z, e)); if (e > 0) round(p); p.y = floor(p.x, p.z) + 0.02 + 0.26 * up + 0.1 * party * Math.abs(Math.sin(t * 8 + o.p.x * 0.8)); w.set(1 - 0.12 * up, 1 + 0.22 * up - (k > 0 && k < 1 ? 0.08 : 0), 1 - 0.12 * up).multiplyScalar(done ? 0.8 + 0.2 * wow : 1)
           q.setFromAxisAngle(UP, turn); greys.put(i, p, q, t >= o.go && !done ? w : 0); reds.put(i, p, q, done ? w : 0)
         }); greys.send(); reds.send()
         men.forEach(({ d, arms }, i) => {
-          const list = letters[i], out = ramp(t, 0.05 * i, 0.95 + 0.04 * i), run = ramp(t, SEEN + 0.1 + 0.06 * i, PAINT - 0.1), work = t > PAINT; let turn = 0, busy = swish(t, i)
-          if (run <= 0) { p.lerpVectors(rim(i), wait(i), out); turn = out < 1 ? Math.atan2(wait(i).x - rim(i).x, wait(i).z - rim(i).z) : i === 6 && t < SEEN ? Math.PI : -1.1 } else if (!work) { runs[i].getPoint(run, p); runs[i].getTangent(Math.min(0.999, run), w); turn = run < 0.97 ? Math.atan2(w.x, w.z) : Math.PI } else {
+          const list = letters[i], out = ramp(t, 0.86 - 0.09 * i, 1.8 - 0.09 * i), run = ramp(t, SEEN + 0.1 + 0.06 * i, PAINT - 0.1), work = t > PAINT; let turn = 0, busy = swish(t, i)
+          if (run <= 0) { outs[i].getPointAt(out, p); outs[i].getTangentAt(Math.min(0.999, out), w); turn = out < 1 ? Math.atan2(w.x, w.z) : i === 6 && t < SEEN ? Math.PI : -1.1 } else if (!work) { runs[i].getPoint(run, p); runs[i].getTangent(Math.min(0.999, run), w); turn = run < 0.97 ? Math.atan2(w.x, w.z) : Math.PI } else {
             const j = Math.max(0, list.findLastIndex((o) => o.red - 0.12 <= t)), a = list[j], b = list[j + 1]; p.copy(front(a)); turn = Math.PI; busy = 1; if (b) { p.lerp(front(b), ramp(t, lerp(a.red, b.red, 0.35) - 0.1, b.red - 0.12)) } else { busy = 1 - ramp(t, a.red, a.red + 0.2); turn = lerp(Math.PI, 0.1, ramp(t, a.red + 0.1, a.red + 0.4)) }
             // The last one has a barn to do as well, and looks only at the wall.
             if (i === 6 && t > DONE) { const k = ramp(t, DONE, SMEAR - 0.05), s = part(t, SMEAR, SWEPT), doubt = ramp(t, LEAVE + 0.4, LEAVE + 0.7); w.set(lerp(BARN.x - 0.42, BARN.x + 0.34, s) - 0.85 * ramp(t, SWEPT, LEAVE), 0, SPOT.z + 0.34); p.lerp(w, k); busy = hold(t, SMEAR - 0.1, SMEAR, SWEPT, SWEPT + 0.1); turn = k < 1 ? 1.2 : lerp(Math.PI, Math.PI - 0.75, doubt) - 2 * ramp(t, CHEER, CHEER + 0.3) }
           }
-          p.y = stand(p.x, p.z) + ((run > 0 && !work) || out < 1 ? 0.05 * Math.abs(Math.sin(t * 13 + i)) : 0.07 * party * Math.abs(Math.sin(t * 9 + i))); d.position.copy(p); d.rotation.y = turn
+          p.y = stand(p.x, p.z) + (run > 0 && !work ? leap(p.x, p.z) : 0) + ((run > 0 && !work) || out < 1 ? 0.05 * Math.abs(Math.sin(t * 13 + i)) : 0.07 * party * Math.abs(Math.sin(t * 9 + i))); d.position.copy(p); d.rotation.y = turn
           const oops = i === 6 ? hold(t, LEAVE + 0.5, LEAVE + 0.75, CHEER - 0.2, CHEER) : 0; arms[1].rotation.x = -0.4 - busy * (1.4 + 0.6 * Math.sin(t * 19 + i)) - 2.4 * party; arms[0].rotation.x = -0.25 - 2.2 * oops
         })
         // The barn comes last and lands heavily.
