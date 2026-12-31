@@ -32,7 +32,7 @@ function bridges(kit: Kit, root: T.Object3D) {
 
 export function town({ kit, root, every }: Env, ground: Ground) {
   // At a level crossing the rails lie a hair above the street, or the two would flicker.
-  for (const w of ways.all) if (w.rail) for (const p of w.dots) if (!p.open && ways.near(p.x, p.z, (o) => !o.rail).d < 0.25) p.y = Math.max(p.y, ...[-1, -0.5, 0, 0.5, 1].map((s) => ground(p.x - p.dz * w.half * s, p.z + p.dx * w.half * s) + 0.018))
+  for (const w of ways.all) if (w.rail) for (const p of w.dots) if (!p.open && ways.near(p.x, p.z, (o) => !o.rail).d < 0.25) p.y = Math.max(p.y, ...[-1, -0.5, 0, 0.5, 1].map((s) => ground(p.x - p.dz * w.half * s, p.z + p.dx * w.half * s) + 0.012)) + 0.006
   pave(kit, root, ways, ground); bridges(kit, root)
   const put = (o: T.Object3D, [x, z]: P2, turn = 0, size = 1, y = G) => { o.position.set(x, y, z); o.rotation.y = turn; o.scale.setScalar(size); return o }
   const plaza = (c: string, x: number, z: number, w: number, d: number, y = G - 0.03) => kit.box(root, c, w, 0.042, d, x, y, z)
