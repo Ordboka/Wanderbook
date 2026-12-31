@@ -1,5 +1,5 @@
 /* The tickets in `fares-local.ts`. Each fills the whole ticket. */
-.fare[data-id='tram-oslo'] { --go: #2b4bff; } .fare[data-id='tram-bergen'] { --go: #dd3a0a; } .fare[data-id='tram-trondheim'] { --go: #007c92; } .fare[data-id='tram-goteborg'] { --go: #0f6ba3; } .fare[data-id='tram-stockholm'] { --go: #0a78b8; } .fare[data-id='metro-oslo'] { --go: #c8500a; } .fare[data-id='metro-stockholm'] { --go: #1f5fb0; } .fare[data-id='skibladner'] { --go: #7d6a30; border-radius: 4px; }
+.fare[data-id='tram-oslo'] { --go: #2b4bff; } .fare[data-id='tram-bergen'] { --go: #dd3a0a; } .fare[data-id='tram-trondheim'] { --go: #007c92; } .fare[data-id='tram-goteborg'] { --go: #0f6ba3; } .fare[data-id='tram-stockholm'] { --go: #0a78b8; } .fare[data-id='tram-norrkoping'] { --go: #c9101a; } .fare[data-id='tram-lund'] { --go: #b85200; } .fare[data-id='metro-oslo'] { --go: #c8500a; } .fare[data-id='metro-stockholm'] { --go: #1f5fb0; } .fare[data-id='skibladner'] { --go: #7d6a30; border-radius: 4px; }
 .local { position: absolute; inset: 0; display: block; overflow: hidden; text-align: left; border-radius: inherit; word-spacing: 0;
   & svg { display: block; width: 100%; height: 100%; } & > *, & .t-card > *, & .t-round { position: absolute; }
   & small, & .t-date { font: 600 12.5px/1.2 var(--sign); letter-spacing: 0; } & .t-where { font: 700 20px/1.15 var(--sign); white-space: nowrap; letter-spacing: 0; } }
@@ -43,12 +43,20 @@
   & .t-top { left: 14px; right: 14px; top: 10px; display: flex; align-items: center; gap: 8px; & small { margin-left: auto; padding: 2px 8px 3px; background: #1f5fb0; border-radius: 4px; } } & .t-t { display: grid; place-content: center; width: 24px; height: 24px; font: 900 15px/1 var(--sign); color: #1f5fb0; background: #fff; border-radius: 50%; }
   & .t-row { left: 12px; right: 12px; bottom: 24px; height: 46px; display: flex; gap: 6px; border-bottom: 3px solid #1f5fb0; & i { flex: 1; overflow: hidden; background: #2a2732; border-radius: 45% 45% 0 0 / 60% 60% 0 0; & svg { opacity: 0; } &.ok svg { opacity: 1; } } }
   & .t-date { right: 14px; bottom: 5px; } }
+.ostgota { background: #fdefe7; color: #3a2a26;
+  & .t-ribbon { inset: 0; } & > .t-where { left: 16px; top: 10px; font: 800 24px/1.1 'Alegreya', serif; color: #d0111b; } & > small { left: 16px; top: 39px; }
+  & .t-yellow { left: 16px; bottom: 5px; width: 160px; & rect { fill: #5a5148; &.ok { fill: #fff6cf; } } & circle { fill: #2b2b33; } } & > .t-date { right: 14px; bottom: 10px; font-size: 13.5px; } }
+.skane { background: #f0ede8; color: #111;
+  & > .t-where { left: 16px; top: 11px; font: 800 24px/1.1 var(--sign); } & > small { left: 16px; top: 40px; } & .t-way { inset: 0; & path { fill: none; stroke: #d8d2c8; stroke-width: 11; vector-effect: non-scaling-stroke; &.ok { stroke: #f08113; } } }
+  & .t-dot { display: grid; place-content: center; width: 20px; height: 20px; translate: -50% -50%; font: 700 12px/1 var(--sign); color: #fff; background: #a9a59d; border: 2px solid #fff; border-radius: 50%; &.ok { color: #10300a; background: #6cc22c; } } & > .t-date { right: 14px; bottom: 9px; } }
 @media (max-width: 759px) { .local { & small, & .t-date { font-size: 12px; } & .t-where { font-size: 16.5px; } }
   .ruter { & small:first-child { left: 12px; top: 8px; } & > .t-where { left: 12px; top: 23px; } & .t-line { left: 10px; width: 55%; } & .t-hand { display: none; } }
   .skyss { & .t-slip { inset: 4px 6px; padding: 7px 68px 6px 10px; } & .t-where { font-size: 16px; } & .t-round { right: 14px; width: 50px; height: 50px; & .t-icon { width: 22px; } } }
   .atb { & .t-card { inset: 6px; } & .t-card > small { top: 11px; } & .t-where { top: 25px; } & .t-chips { bottom: 5px; } & .t-round { display: none; } & .t-code { top: 13px; width: 60px; right: 9px; } }
   .vasttrafik { & .t-tag { inset: 6px 84px 6px 7px; & > small { left: 10px; top: 7px; } & .t-where { left: 10px; top: 23px; } } & .t-trip { left: 10px; right: 10px; bottom: 9px; } & .t-foot { top: 6px; right: 7px; bottom: 6px; width: 77px; & > b { font-size: 27px; } & .t-date { font-size: 11px; } } }
   .sl { & .t-white { inset: 6px 100px 6px 7px; } & .t-code { left: 7px; top: 17px; width: 52px; height: 52px; } & .t-stops { left: 64px; top: 5px; height: 76px; } & .t-ends { left: 84px; top: 6px; height: 74px; & b { font-size: 15.5px; } } & .t-seven { left: 84px; top: 32px; } & .t-pill { right: 7px; top: 17px; width: 86px; border-radius: 12px; & b { font-size: 12.5px; } & .t-date { font-size: 11px; } } }
+  .ostgota { & > .t-where { left: 11px; top: 7px; font-size: 20px; } & > small { left: 11px; top: 30px; } & .t-yellow { left: 11px; width: 124px; } }
+  .skane { & > .t-where { left: 11px; top: 8px; font-size: 20px; } & > small { left: 11px; top: 32px; } & .t-dot { width: 17px; height: 17px; } }
   .hill { & .t-one { left: 9px; top: 9px; width: 30px; height: 30px; font-size: 21px; } & > small { display: none; } & > .t-where { left: 46px; top: 7px; & span { display: block; } } }
   .caves { & .t-top { left: 9px; right: 9px; gap: 6px; & small { display: none; } } & .t-top { top: 6px; } & .t-row { left: 8px; right: 8px; bottom: 21px; height: 40px; gap: 4px; } & .t-date { bottom: 3px; } }
   .swan { & .t-steamer { left: 11px; top: 12px; width: 106px; } & .t-name { left: 126px; top: 9px; font-size: 27px; } & .t-scroll { left: 126px; top: 37px; width: 140px; } & .t-where { left: 127px; bottom: 27px; font-size: 15px; } & .t-date { left: 127px; bottom: 12px; font-size: 13px; } } }

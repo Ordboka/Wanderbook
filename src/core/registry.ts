@@ -188,11 +188,13 @@ export function passages(here: Place, id: string, closest?: (stops: Voyage['stop
   const own = part?.place === here && !here.children.length ? part.i : undefined
   return ways(at, out, own ?? closest?.(stops) ?? part?.i ?? stops.reduce((best, s, i) => (far(s.at) < far(stops[best].at) ? i : best), 0))
 }
+/** Which stop of a voyage is at the same station or quay as this one. The name is not enough: Stockholm and Norrköping both have a Rådhuset. */
+export const calls = ({ stops }: Voyage, { port, at: [lat, lon] }: Voyage['stops'][number]) => stops.findIndex((s) => s.port === port && Math.hypot(s.at[0] - lat, (s.at[1] - lon) / 2) < 0.4)
 /** All that leaves from the same station or quay: what was tapped comes first, and then whatever else calls there. */
 export function platform([first, ...more]: Passage[]): Passage[] {
   if (!first) return []
-  const { kind, stops } = first.voyage, { port } = stops[first.stop], own = new Set([first, ...more].map((p) => p.voyage.id))
-  const all = [first, ...more, ...journeys().filter(({ voyage: v }) => v.kind === kind && !own.has(v.id)).flatMap(({ at, voyage }) => { const i = voyage.stops.findIndex((s) => s.port === port); return i < 0 ? [] : ways(at, voyage, i) })]
+  const { kind, stops } = first.voyage, from = stops[first.stop], own = new Set([first, ...more].map((p) => p.voyage.id))
+  const all = [first, ...more, ...journeys().filter(({ voyage: v }) => v.kind === kind && !own.has(v.id)).flatMap(({ at, voyage }) => { const i = calls(voyage, from); return i < 0 ? [] : ways(at, voyage, i) })]
   // Two trains to the same city by the same way are one choice.
   return all.filter((p, i) => all.findIndex((q) => bound(q) === bound(p)) === i)
 }

@@ -1,7 +1,7 @@
 import { punch } from '@/core/tickets'
 import { ownName } from '@/core/language'
 import { parties, type Progress } from '@/core/progress'
-import { address, bound, family, journeys, overview, town, trail, ways, type Passage, type Place } from '@/core/registry'
+import { calls, address, bound, family, journeys, overview, town, trail, ways, type Passage, type Place } from '@/core/registry'
 import { arrives, clock, day, homeward, leaves, local } from '@/core/voyage'
 import type { Journey } from '@/engine/journey'
 import { sound } from '@/engine/sound'
@@ -271,7 +271,7 @@ export class Hud {
       const quay = town(place, here)!, port = clock(arrives(here)) === clock(leaves(here))
       const stay = now().met ? `All the way from ${voyage.from}, and half the town has come to wave.` : !next ? (local(voyage) ? 'This is as far as we go.' : `The end of the line. Here ${train ? 'the train' : 'she'} turns round.`) : !now().stop ? `Leaves at ${clock(leaves(here))}.` : port ? `A short stop at ${clock(arrives(here))}.` : `${train ? 'Here' : 'In port'} from ${clock(arrives(here))} to ${clock(leaves(here))}.`
       // The way home from the last stop, and whatever else calls here.
-      const change = journeys().filter(({ voyage: v }) => v.id !== voyage.id).flatMap(({ at, voyage: v }) => { const i = v.stops.findIndex((s) => s.port === here.port); return i < 0 ? [] : ways(at, v, i) })
+      const change = journeys().filter(({ voyage: v }) => v.id !== voyage.id).flatMap(({ at, voyage: v }) => { const i = calls(v, here); return i < 0 ? [] : ways(at, v, i) })
       text.replaceChildren(h('b', {}, here.port), h('span.stand', {}, ...standing(this.progress, quay)), h('p', {}, stay, ' ', here.note ?? quay.info.tagline),
         h('div.choices', {}, next ? sail(`${train ? 'On' : 'Sail'} to ${next.port}`) : h('button.go', { onclick: () => this.act.board({ at: place, voyage: homeward(voyage), stop: 0 }) }, `Back to ${voyage.from}`), h('button.quay', { onclick: () => this.act.ashore() }, quay.info.name === here.port ? (train ? 'Get off here' : 'Go ashore') : `${train ? 'Get off' : 'Go ashore'}: ${quay.info.name}`)),
         won ? h('p.won', {}, local(voyage) ? `You have been all the way from ${voyage.from} to ${voyage.to}. ` : `You have travelled all of ${voyage.name.replace(/^The /, 'the ')}. `, h('button.more', { onclick: () => this.act.tickets(voyage.id) }, 'See your ticket')) : '', this.others(change, 'Change here') || '')

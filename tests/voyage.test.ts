@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { describe, expect, test } from 'vitest'
-import { grand as whole, journeys as all, passages, places, platform, region, town, type Place } from '@/core/registry'
+import { calls as meets, grand as whole, journeys as all, passages, places, platform, region, town, type Place } from '@/core/registry'
 import { arrives, clock, day, homeward, hours, leaves, over } from '@/core/voyage'
 import { Journey, type Onward } from '@/engine/journey'
 import type { Sound } from '@/engine/sound'
@@ -48,6 +48,10 @@ test('a station offers everything that leaves from there', () => {
   const from = (path: string, id: string) => platform(passages(places.get(path)!, id)).map(({ voyage }) => voyage.to)
   expect(from('norway/oslo', 'dovre')).toEqual(['Trondheim', 'Bergen', 'Trondheim', 'Stavanger', 'Malmö', 'Stockholm'])
   expect(from('norway/vestland/bergen', 'coast')).toEqual(['Kirkenes', 'Stavanger'])
+  // Two towns may have a stop of the same name.
+  const line = (id: string) => all().find(({ voyage }) => voyage.id === id)!.voyage, hall = line('metro-stockholm').stops[2]
+  expect(meets(line('metro-stockholm'), hall)).toBe(2)
+  expect(meets({ ...line('tram-stockholm'), stops: [{ ...hall, at: [58.5925, 16.1861] }] }, hall)).toBe(-1)
 })
 
 // Whoever gets off goes on by tapping the ship or train again, so every stop has it, or its station.
