@@ -4,6 +4,7 @@ import { TAU, dice } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
 import { trail } from '../parts'
 import { R, SHORE, height, lanes, main, site, vardevegen } from './land'
+import { rosy } from './secrets'
 
 /** A wooden house in few pieces: there are hundreds. The gable faces +z, and the foundation reaches down the slope. */
 export function home(kit: Kit, p: T.Object3D, color: string, x: number, z: number, { w = 0.42, d = 0.5, h = 0.3, roof = '#565058', turn = 0, y = height(x, z), seed = x * 7 + z } = {}) {
@@ -23,6 +24,16 @@ const leaf = new T.IcosahedronGeometry(1, 1)
 export function shrub(kit: Kit, p: T.Object3D, x: number, z: number, size: number, color = '#6fa653', y = height(x, z)) {
   const m = kit.mesh(p, leaf.clone(), color, x, y + size * 0.75, z); m.scale.set(size * 0.62, size * 0.78, size * 0.62); m.rotation.y = dice(x, z) * TAU
   if (size > 0.24) kit.rod(p, '#7a5a42', [x, y - 0.05, z], [x, y + size * 0.4, z], 0.02)
+}
+const petal = new T.IcosahedronGeometry(1, 0)
+/** A green bush with roses all over the top and sides. Without them it is an egg. */
+export function rosebush(kit: Kit, p: T.Object3D, x: number, z: number, size: number, color: string, y = height(x, z)) {
+  shrub(kit, p, x, z, size, '#4f8f4a', y)
+  const n = 18, turn = dice(x, z) * TAU
+  for (let i = 0; i < n; i++) {
+    const up = 0.95 - (i / n) * 1.15, out = Math.sqrt(1 - up * up), a = turn + i * 2.4, r = size * (0.13 + 0.05 * dice(i, x))
+    const m = kit.mesh(p, petal.clone(), i % 4 === 3 ? '#ffd9e0' : color, x + Math.cos(a) * out * size * 0.6, y + size * (0.75 + up * 0.76), z + Math.sin(a) * out * size * 0.6); m.scale.setScalar(r); m.rotation.set(i, a, 0)
+  }
 }
 export function pine(kit: Kit, p: T.Object3D, x: number, z: number, size: number, y = height(x, z)) {
   const c = dice(x, z) > 0.5 ? '#2f6b4a' : '#38764c'
@@ -81,7 +92,7 @@ export function town(kit: Kit, root: T.Object3D, keep: [x: number, z: number, r:
     if (y > 0.2 && y < 1.9 - dice(i, 23) * 0.8) place(x, z, Math.PI + 0.5 * (dice(i, 24) - 0.5), false, i + 5000)
   }
   const open = (x: number, z: number, r: number) => free(x, z, r) && dry(x, z, 0.12) && clear(x, z, r)
-  for (let i = 0; i < 900; i++) { const x = (dice(i, 31) * 2 - 1) * 20, z = SHORE - 3 + dice(i, 32) * 12, y = height(x, z), size = 0.16 + 0.2 * dice(i, 33); if (y < 2.2 && open(x, z, size * 0.62)) shrub(kit, root, x, z, size, ['#6fa653', '#5f9a4c', '#86b35c', '#e7a9b5'][Math.floor(dice(i, 34) * 3.25)]) }
+  for (let i = 0; i < 900; i++) { const x = (dice(i, 31) * 2 - 1) * 20, z = SHORE - 3 + dice(i, 32) * 12, y = height(x, z), size = 0.16 + 0.2 * dice(i, 33); if (y < 2.2 && open(x, z, size * 0.62)) { const c = ['#6fa653', '#5f9a4c', '#86b35c'][Math.floor(dice(i, 34) * 3.25)]; if (c) shrub(kit, root, x, z, size, c); else rosebush(kit, root, x, z, size * 0.66, rosy[i % 2]) } }
   for (let i = 0; i < 1500; i++) { const x = (dice(i, 41) * 2 - 1) * 20.5, z = SHORE + 1 + dice(i, 42) * 15, y = height(x, z); if (y > 1.35 + 0.7 * dice(i, 43) && y < 4.3 && open(x, z, 0.17)) pine(kit, root, x, z, 0.4 + 0.3 * dice(i, 44)) }
   return { built, open }
 }

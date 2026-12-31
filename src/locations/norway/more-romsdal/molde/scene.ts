@@ -8,7 +8,7 @@ import place from './location'
 import { cathedral, krona, loghouse, plassen, sail, stadium, townhall } from './models'
 import { bus } from '../../vehicles'
 import { PEOPLE, ferry, reach, rosy, secrets } from './secrets'
-import { pine, shrub, town } from './town'
+import { pine, rosebush, shrub, town } from './town'
 
 type Cue = [number, () => void]
 
@@ -154,7 +154,7 @@ export default defineScene(place, {
       loghouse(kit, root, s.x + 1.27, y, s.z + 0.3, -0.12); loghouse(kit, root, s.x + 1.12, y, s.z - 0.54, Math.PI / 2, 0.36, 0.5, '#7a5238')
       { const st = kit.group(root, s.x + 0.52, y, s.z - 0.56); for (const a of [-1, 1]) for (const b of [-1, 1]) kit.rod(st, '#59412f', [a * 0.13, -0.05, b * 0.13], [a * 0.12, 0.14, b * 0.12], 0.025); loghouse(kit, st, 0, 0.13, 0, 0, 0.36, 0.38, '#6d4830') } // a storehouse on legs, against mice
       // The street with the old town houses: white fences, and roses.
-      for (const [i, c] of ['#f6efdc', '#f3d98a', '#b9c8c9'].entries()) { kit.house(root, c, s.x - 1.2 + i * 0.5, s.z - 0.56, { w: 0.32, d: 0.36, h: 0.28, y, turn: 0, chimney: false }); shrub(kit, root, s.x - 1.1 + i * 0.5, s.z - 0.28, 0.1, rosy[i], y) }
+      for (const [i, c] of ['#f6efdc', '#f3d98a', '#b9c8c9'].entries()) { kit.house(root, c, s.x - 1.2 + i * 0.5, s.z - 0.56, { w: 0.32, d: 0.36, h: 0.28, y, turn: 0, chimney: false }); rosebush(kit, root, s.x + [-1.1, -0.6, -0.37][i], s.z - 0.28, 0.13, rosy[i % 2], y) }
       const g = kit.live(root, s.x + 0.12, y, s.z + 0.08), wood = ['#a8744a', '#94643f', '#b5825a'], logs: { o: T.Group; home: T.Vector3; turn: number; pile: T.Vector3 }[] = [], n = 5
       kit.box(g, '#8f8b84', 0.56, 0.08, 0.66, 0, -0.05, 0)
       for (let r = 0; r < n; r++) for (let k = 0; k < 4; k++) {

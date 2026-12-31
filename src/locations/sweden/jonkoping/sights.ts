@@ -4,7 +4,7 @@ import { within } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
 import { doll, face, home, limb, show } from '../shared'
-import { ground, isle } from './ground'
+import { ground, isle, vattern } from './ground'
 import { RED, faint, front, horse, oak, pole, polkagris, western } from './models'
 
 export type Cue = [number, () => void]
@@ -59,7 +59,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
 
   // ---------- Visingsö: ready for collection ----------
   {
-    const v = isle(), g = kit.live(root, v.x, v.y, v.z), sea = land.lakes[1].y - v.y, L = (lat: number, lon: number) => { const [x, z] = land.at(lat, lon); return V(x - v.x, 0, z - v.z) }, wood = kit.live(g), ring = v.ring, inside = (x: number, z: number, m: number) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => within(ring, v.x + x + m * Math.cos(k * 0.785), v.z + z + m * Math.sin(k * 0.785)))
+    const v = isle(), g = kit.live(root, v.x, v.y, v.z), sea = vattern() - v.y, L = (lat: number, lon: number) => { const [x, z] = land.at(lat, lon); return V(x - v.x, 0, z - v.z) }, wood = kit.live(g), ring = v.ring, inside = (x: number, z: number, m: number) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => within(ring, v.x + x + m * Math.cos(k * 0.785), v.z + z + m * Math.sin(k * 0.785)))
     const stand = L(57.994, 14.24)
     // The show wants the shore on the west side free, for the people.
     const trees: T.Object3D[] = []

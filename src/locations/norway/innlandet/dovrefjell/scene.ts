@@ -65,7 +65,7 @@ export default defineScene(place, {
     const busy = (x: number, z: number, more = 0) => Math.hypot(x, z) > R - 0.5 || ways.some((w, i) => away(x, z, w) < (i ? 0.38 : 0.6) + more) || Object.values(SITE).some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.35 + more) || away(x, z, ATNSJOEN) < 1.1 || away(x, z, RONDVATNET) < 0.6 || away(x, z, GRAVEL) < 0.25 + more
 
     // ---------- woods, stones, villages ----------
-    const low = (top: number) => (x: number, z: number) => busy(x, z) || ground(x, z) > top
+    const low = (top: number) => (x: number, z: number) => busy(x, z) || ground(x, z) > top || (Math.abs(x - 6.6) < 2.6 && Math.abs(z - 1.6) < 1.8) // the last is where the reindeer graze
     const birch = (p: T.Object3D, x: number, z: number, h: number, y: number) => kit.tree(p, x, z, h * 0.85, y, ['#e0b03c', '#cfa23a', '#c9b847', '#a9b04e'][Math.floor(dice(x, z) * 4)])
     kit.forest(root, 13.4, 1.5, 6.4, 120, { height: ground, size: 0.8, skip: low(0.95), seed: 4 })
     kit.forest(root, 13, -5.5, 5, 60, { height: ground, size: 0.75, skip: low(0.95), seed: 8 })

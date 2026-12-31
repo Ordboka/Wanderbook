@@ -26,24 +26,27 @@ export default defineScene(place, {
     // ---------- the map: real coordinates, turned so that west is towards the camera ----------
     const geo = map({ center: [59.8968, 10.765], perKm: 24, near: 0.5, far: 0.3 })
     const P = (lat: number, lon: number): P2 => { const [x, z] = geo(lat, lon); return [z, -x] }
-    const SPOT = { couple: [59.8988, 10.7659], venus: [59.8984, 10.7602], frame: [59.9, 10.7664], munch: [59.9011, 10.7679], dilemma: [59.8964, 10.7634], farm: [59.8922, 10.7745], skyspace: [59.8982, 10.763], restaurant: [59.8994, 10.7618], cup: [59.8948, 10.779], second: [59.8973, 10.7785], carvings: [59.8973, 10.7591], school: [59.8971, 10.7576], stop: [59.8893, 10.7692], mounds: [59.8956, 10.7689], camping: [59.898, 10.7725] } satisfies Record<string, [number, number]>
+    const SPOT = { couple: [59.8988, 10.7659], venus: [59.8984, 10.7602], frame: [59.9, 10.7664], munch: [59.9011, 10.7679], dilemma: [59.8964, 10.7634], farm: [59.8922, 10.7745], skyspace: [59.8982, 10.763], restaurant: [59.8994, 10.7618], cup: [59.8948, 10.779], second: [59.8973, 10.7785], carvings: [59.89677, 10.7589], school: [59.8971, 10.7576], stop: [59.8893, 10.7692], mounds: [59.8956, 10.7689], camping: [59.898, 10.7725] } satisfies Record<string, [number, number]>
     type Mark = { pts: [number, number, number][]; slack: number } // a line [x, z, height] the ground has to follow
     const trace = (pts: [lat: number, lon: number, y: number][], slack = 0): Mark => ({ pts: pts.map(([a, b, y]) => [...P(a, b), y]), slack })
     const pad = ([a, b]: [number, number], y: number, slack: number, dx = 0, dz = 0): Mark => { const [x, z] = P(a, b); return { pts: [[x + dx, z + dz, y]], slack } }
 
     const coast = trace([[59.915, 10.7575, 0], [59.9062, 10.7596, 0], [59.9051, 10.7582, 0], [59.9026, 10.7577, 0], [59.9012, 10.7551, 0], [59.8992, 10.7539, 0], [59.8972, 10.7527, 0], [59.8958, 10.7527, 0], [59.8955, 10.7545, 0], [59.8925, 10.7562, 0], [59.8915, 10.7586, 0], [59.8898, 10.7575, 0], [59.8886, 10.752, 0], [59.8862, 10.752, 0], [59.8874, 10.7606, 0], [59.8863, 10.7651, 0], [59.88, 10.766, 0], [59.865, 10.765, 0]]).pts
+    for (const [i, x, z] of [[12, 13.1, 10], [13, 14.8, 8.5], [15, 17.3, 1.3], [16, 21.8, 0.6]]) coast[i] = [x, z, 0] // room for the railway, and no beach outside the container port
     const line = new T.CatmullRomCurve3(([[59.9088, 10.7668, 0.2], [59.9042, 10.7668, 0.2], [59.9032, 10.7675, 0.25], [59.9021, 10.7673, 0.4], [59.9013, 10.7651, 0.65], [59.9005, 10.7617, 0.95], [59.8998, 10.7592, 1.15], [59.8991, 10.7588, 1.27], [59.8982, 10.7587, 1.4], [59.8977, 10.7598, 1.5], [59.8971, 10.7606, 1.62], [59.8955, 10.7615, 1.95], [59.8939, 10.762, 2.35], [59.8921, 10.7646, 2.95], [59.8909, 10.767, 3.5], [59.8896, 10.7688, 4], [59.8883, 10.7707, 4.05], [59.886, 10.7745, 4.05], [59.8831, 10.7821, 4.05]] as [number, number, number][]).map(([a, b, y]) => { const [x, z] = P(a, b); return v3(x, y, z) }).filter((v) => Math.hypot(v.x, v.z) < R + 2.5))
     line.arcLengthDivisions = 800
     const N = 170, spot = (k: number, off = 0, dy = 0) => { const v = line.getPointAt(Math.min(1, Math.max(0, k))), d = line.getTangentAt(Math.min(1, Math.max(0, k))), l = Math.hypot(d.x, d.z); return v3(v.x - (d.z / l) * off, v.y + dy, v.z + (d.x / l) * off) }
     /** Where on the line somebody standing at x, z would board. */
     const near = ([x, z]: P2) => { let best = 0, d = Infinity; for (let i = 0; i <= 800; i++) { const v = line.getPointAt(i / 800), e = Math.hypot(v.x - x, v.z - z); if (e < d) { d = e; best = i / 800 } } return best }
     const track: Mark = { pts: Array.from({ length: N + 1 }, (_, i) => { const v = spot(i / N, 0.2); return [v.x, v.z, v.y] }), slack: 1 }
+    // Kongsveien keeps to the downhill side of the tram, but cuts the corner where the rails swing round it.
+    const beside = (a: number, b: number, n: number) => Array.from({ length: n + 1 }, (_, i): [number, number, number] => { const v = spot(lerp(a, b, i / n), 0.76); return [v.x, v.z, v.y] }), kong: Mark = { pts: [...beside(0, 0.05, 2), [-14.5, -0.8, 0.2], [-13.65, -0.55, 0.28], [-13.05, 0.05, 0.42], ...beside(0.2, 1, 44)], slack: 0.3 }, KONG = kong.pts.map(([x, z]): P2 => [x, z])
     // Along the shore, both measured from the map: Mosseveien, the main road south, and the railway outside it.
-    const SHORE = 0.28, ROAD: P2[] = [[-17.2, 1.5], [-14.2, 3.9], [-11.7, 5.5], [-10.3, 7.3], [-9, 9.1], [-6.6, 10.45], [-3.5, 11], [-0.8, 11.1], [2.4, 10.4], [5.8, 9.2], [8.8, 7.6], [10.9, 5.7], [12.7, 3.6], [14.4, 1.2], [17, -1.3]]
-    const RAIL: P2[] = [[-17.1, 2.7], [-14.2, 4.95], [-11.7, 6.4], [-10.3, 8.4], [-8.8, 10], [-6.3, 11.25], [-3.4, 11.8], [-0.7, 11.95], [2.7, 11.2], [6.2, 10], [9.3, 8.3], [11.4, 6.35], [13.3, 4.3], [15.1, 1.9], [17.2, -0.1]]
+    const SHORE = 0.28, ROAD: P2[] = [[-17.9, 1.5], [-17, 1.9], [-14.2, 3.9], [-11.7, 5.5], [-10.3, 7.3], [-9, 9.1], [-6.6, 10.45], [-3.5, 11], [-0.8, 11.1], [2.4, 10.4], [5.8, 9.2], [8.8, 7.6], [10.9, 5.7], [12.7, 3.6], [14.4, 1.2], [17, -1.3], [17.75, -2]]
+    const RAIL: P2[] = [[-17.9, 2.6], [-17, 3], [-14.2, 4.95], [-11.7, 6.4], [-10.3, 8.4], [-8.8, 10], [-6.3, 11.25], [-3.4, 11.8], [-0.7, 11.95], [2.7, 11.2], [6.2, 10], [9.3, 8.3], [11.4, 6.35], [13.3, 4.3], [15.1, 1.9], [17.1, 0], [17.8, -0.65]]
     const flatMark = (pts: P2[]): Mark => ({ pts: pts.map(([x, z]) => [x, z, SHORE]), slack: 0.35 }), shoreRoad = flatMark(ROAD), shoreRail = flatMark(RAIL)
     const marks: Mark[] = [
-      { pts: coast, slack: 0.1 }, track,
+      { pts: coast, slack: 0.1 }, track, kong,
       shoreRoad, shoreRail,
       trace([[59.905, 10.785, 0.5], [59.904, 10.776, 0.45], [59.903, 10.7705, 0.35]], 0.2), // the valley in the north
       trace([[59.9005, 10.782, 4], [59.9004, 10.774, 3.9], [59.8997, 10.7695, 4], [59.8982, 10.766, 4], [59.896, 10.7652, 4], [59.8936, 10.7662, 4], [59.8918, 10.7695, 4.1], [59.89, 10.7735, 4.1], [59.886, 10.779, 4.1]], 0.2), // the edge
@@ -65,7 +68,7 @@ export default defineScene(place, {
       for (const m of marks) { const [d, y] = reach(m, x, z), w = 1 / (Math.max(0, d - m.slack) + 0.05) ** 3; sum += w * y; all += w }
       // Whatever the hill wants, the tram, the road and the railway lie level.
       let h = sum / all
-      for (const [m, w] of [[track, 0.88], [shoreRoad, 0.4], [shoreRail, 0.3]] as const) { const [d, y] = reach(m, x, z); h = lerp(h, y, 1 - ramp(d, w, w + 0.4)) }
+      for (const [m, w] of [[kong, 0.36], [track, 0.88], [shoreRoad, 0.4], [shoreRail, 0.3]] as const) { const [d, y] = reach(m, x, z); h = lerp(h, y, 1 - ramp(d, w, w + 0.4)) }
       return h
     }
     const on = ([a, b]: [number, number]): P3 => { const [x, z] = P(a, b); return [x, g(x, z), z] }
@@ -100,7 +103,7 @@ export default defineScene(place, {
       for (let i = 0; i < N * 2; i++) { const k = i / N / 2, m = (i + 1) / N / 2, q = [spot(k, a, dy), spot(k, b, dy), spot(m, a, dy), spot(m, b, dy)]; if (q.every(inside)) for (const t of [0, 1, 2, 1, 3, 2]) { pos.push(q[t].x, q[t].y, q[t].z); col.push(c.r, c.g, c.b) } }
       return kit.mesh(root, kit.colored(pos, col), '#ffffff')
     }
-    strip('#8d8a8c', 0.5, 1.02, 0.045); strip('#b3a895', -0.42, 0.4, 0.05)
+    strip('#b3a895', -0.42, 0.4, 0.05)
     for (const s of [-0.17, 0.17]) strip('#5d5a60', s - 0.022, s + 0.022, 0.075)
     // Paths that follow the ground.
     const trail = (pts: P2[], w: number, c = '#e2d3b0', dy = 0.045) => {
@@ -110,11 +113,13 @@ export default defineScene(place, {
       kit.mesh(root, kit.colored(pos, col), '#ffffff')
     }
     const way = (...pts: [number, number][]) => pts.map(([a, b]) => P(a, b))
-    const byKongsveien = P(59.9017, 10.7678)
-    trail([byKongsveien, ...way([59.9008, 10.7672], [59.9, 10.7658], [59.8997, 10.7635], [59.8999, 10.7622])], 0.36)
-    trail(way([59.8997, 10.7635], [59.8987, 10.7634], [59.8976, 10.764], [59.8966, 10.7637], [59.8955, 10.7648], [59.895, 10.768]), 0.36)
-    trail(way([59.8989, 10.7634], [59.8988, 10.761], [59.8984, 10.7603]), 0.3); trail(way([59.8976, 10.764], [59.8983, 10.7652], [59.8986, 10.767], [59.898, 10.77]), 0.36)
-    trail([[-7, -16], [-6.9, -13.7], [-6, -11.9], [-3.8, -11.25], [-1, -11.3], [4, -11.15], [7.2, -11.6], [9.8, -12.4], [12.4, -12]], 0.55, '#a9a4a0') // Ekebergveien
+    trail(KONG, 0.52, '#8d8a8c')
+    const onwards = (pts: P2[], end: 0 | 1, ...u: number[]): P2[] => { const [a, b] = end ? [pts.at(-1)!, pts.at(-2)!] : [pts[0], pts[1]], l = Math.hypot(a[0] - b[0], a[1] - b[1]); return u.map((k) => [a[0] + ((a[0] - b[0]) / l) * k, a[1] + ((a[1] - b[1]) / l) * k]) }
+    trail([[-11.4, -3.5], ...way([59.9008, 10.7672], [59.9, 10.7658], [59.8997, 10.7635], [59.8999, 10.7622])], 0.36)
+    const walks: P2[][] = [[...way([59.8997, 10.7635], [59.8987, 10.7634], [59.8976, 10.764], [59.8966, 10.7637], [59.8955, 10.7648], [59.895, 10.768]), [5.4, -6.4], [5.2, -9], [4.9, -11.2]], [...way([59.8976, 10.764], [59.8983, 10.7652], [59.8986, 10.767], [59.898, 10.77]), [-2, -8.1], [-1.35, -9.6], [-1.3, -11.3]]]
+    for (const w of walks) trail(w, 0.36)
+    trail(way([59.8989, 10.7634], [59.8988, 10.761], [59.8984, 10.7603]), 0.3)
+    trail([[-7.05, -16.7], [-6.9, -13.7], [-6, -11.9], [-3.8, -11.25], [-1, -11.3], [4, -11.15], [7.2, -11.6], [9.8, -12.4], [12.4, -12], [12.95, -11.95]], 0.55, '#a9a4a0', 0.05) // Ekebergveien
 
     trail(ROAD, 0.62, '#8d8a8c', 0.06); trail(ROAD, 0.04, '#f4efe0', 0.075); trail(RAIL, 0.5, '#b3a895', 0.05)
     { const c = new T.CatmullRomCurve3(RAIL.map(([x, z]) => v3(x, 0, z))); for (const s of [-0.09, 0.09]) trail(Array.from({ length: 60 }, (_, i): P2 => { const v = c.getPointAt(i / 59), d = c.getTangentAt(i / 59); return [v.x - d.z * s, v.z + d.x * s] }), 0.03, '#5d5a60', 0.075) }
@@ -122,14 +127,16 @@ export default defineScene(place, {
     // North is to the left: down there are Bjørvika and Grønland, and in front, out in the fjord, the first of the islands.
     beyond(outskirts(kit, root, {
       from: R, to: WIDE, height: g, turn: 0.1, own: (x, z) => (g(x, z) > 3.6 ? '#8fbb68' : g(x, z) < 0.5 ? '#a9b98a' : '#83b160'),
-      shores: [landward, [[-9.8, 17.2], [-7.4, 18.2], [-4, 18.9], [-1.4, 18.9], [0.4, 19.6], [-0.6, 21], [-2.6, 24], [-13, 22], [-12.4, 18.2]]],
+      shores: [landward, [[-9.8, 17.2], [-7.4, 18.2], [-4, 18.9], [-1.4, 18.9], [0.4, 19.6], [0.5, 20.4], [-0.5, 21.3], [-0.9, 24], [-13, 22], [-12.4, 18.2]]],
       next: { bjorvika: [246, 291], gronland: [291, 326], islands: [170, 215] },
       roads: [
-        { line: [[-17.1, 1.5], [-19.6, 0.4], [-23.5, 0.8]], width: 0.62 }, { line: [[-17, 2.75], [-19.6, 1.7], [-23.5, 2.2]], width: 0.5, color: '#b0aca0' }, { line: [[16.9, -1.25], [19, -3.2], [22.8, -5.4]], width: 0.62 }, { line: [[17.1, 0], [19.2, -1.8], [23, -3.8]], width: 0.5, color: '#b0aca0' },
-        // Kongsveien and the tram beside it, out of both ends of the hill.
+        { line: [ROAD[0], [-19.3, 0.95], [-23.5, 0.9]], width: 0.62 }, { line: [ROAD.at(-1)!, ...onwards(ROAD, 1, 1.5), [22.8, -6]], width: 0.62 },
+        ...[[RAIL[0], [-19.3, 2.05], [-23.5, 2]], [RAIL.at(-1)!, ...onwards(RAIL, 1, 1.5), [23, -4.6]]].flatMap((line) => [[0, 0.5, '#b0aca0'], [-0.09, 0.035, '#8d9088'], [0.09, 0.035, '#8d9088']].map(([off, width, color]) => ({ line: line.map(([x, z], i): P2 => { const [a, b] = line[Math.max(0, i - 1)], [c, d] = line[Math.min(2, i + 1)], l = Math.hypot(c - a, d - b); return [x - ((d - b) / l) * +off, z + ((c - a) / l) * +off] }), width: +width, color: color as string }))),
+        { line: [KONG[0], ...onwards(KONG, 0, 2.5, 6)], width: 0.52 }, { line: [KONG.at(-1)!, ...onwards(KONG, 1, 2, 6)], width: 0.52 },
+        // The tram beside Kongsveien, out of both ends of the hill.
         ...[0, 1].flatMap((end) => { const a = N * 2 - 1, inner = Array.from({ length: a }, (_, i) => (end ? i : a - i) / N / 2).filter((k) => { const v = spot(k); return Math.hypot(v.x, v.z) < R - 0.1 }).pop()!, d = line.getTangentAt(inner), s = end ? 1 : -1
-          return [[0.76, 0.52, PALE.road], [0, 0.82, '#b0aca0'], [-0.17, 0.05, '#8d9088'], [0.17, 0.05, '#8d9088']].map(([off, width, color]) => { const v = spot(inner, off as number); return { line: [0, 2.5, 6.5].map((u): P2 => [v.x + d.x * u * s, v.z + d.z * u * s]), width: width as number, color: color as string } }) }),
-        { line: [[-7, -15.9], [-7.2, -18.4], [-6.2, -23]], width: 0.55 }, { line: [[12.4, -12], [14.6, -12.4], [18.6, -14.8]], width: 0.55 },
+          return [[0, 0.82, '#b0aca0'], [-0.17, 0.05, '#8d9088'], [0.17, 0.05, '#8d9088']].map(([off, width, color]) => { const v = spot(inner, off as number); return { line: [0, 2.5, 6.5].map((u): P2 => [v.x + d.x * u * s, v.z + d.z * u * s]), width: width as number, color: color as string } }) }),
+        { line: [[-7.05, -16.7], [-7.15, -18.4], [-6.2, -23]], width: 0.55 }, { line: [[12.95, -11.95], [14.6, -12.1], [18.6, -14.8]], width: 0.55 },
       ],
       green: [[2, -19.6, 3], [8, -18.6, 2.4], [-6, 19.8, 3]],
       keep: [[-19.8, 3.6, 1.2], [-17.4, -10.2, 1.4], [-6.4, 19.6, 0.8]],
@@ -140,10 +147,13 @@ export default defineScene(place, {
     for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) villas.push([-8.3 + i * 1.2 + 0.4 * dice(i, j), -12.75 - j * 1.35 - 0.3 * dice(j, i)])
     for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) villas.push([10.7 + i * 1.25 + 0.35 * dice(i, j + 5), -4.6 - j * 1.4 - 0.3 * dice(j, i + 5)])
     const built = villas.filter(([x, z]) => Math.hypot(x, z) < R - 1 && g(x, z) > 3.4 && reach(track, x, z)[0] > 1.6 && Math.hypot(x - 9.5, z + 9.9) > 2.1 && Math.hypot(x - 11.8, z + 10.4) > 1.5 && Math.abs(z + 12.1) > 0.6 && (x > 0 || Math.abs(x + 6.95) > 0.75))
+    /** A stone wall under a house where the ground falls away. */
+    const footing = (x: number, z: number, w: number, d: number, turn: number) => { const o = kit.group(root, x, g(x, z), z), low = Math.min(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => g(x + (a * w * Math.cos(turn) + b * d * Math.sin(turn)) / 2, z + (b * d * Math.cos(turn) - a * w * Math.sin(turn)) / 2))) - g(x, z); o.rotation.y = turn; if (low < -0.06) kit.box(o, '#9a948c', w, 0.08 - low, d, 0, low - 0.06, 0) }
+    built.forEach(([x, z], i) => footing(x, z, 0.6, 0.7, 0.2 + 1.5 * dice(i, 2)))
     built.forEach(([x, z], i) => kit.house(root, ['#f2ead6', '#e6c987', '#c96a4a', '#8fb0a0', '#ffffff', '#b5532f'][i % 6], x, z, { w: 0.6, d: 0.7, h: 0.42, y: g(x, z), turn: 0.2 + 1.5 * dice(i, 2), roof: ['#5a4a4a', '#8a5648', '#4d5560'][i % 3], chimney: i % 2 === 0 }))
 
     // Woods, but not on top of anything that wants to be seen.
-    const keep = ([['couple', 1.9, 0.9], ['venus', 1.2, 0.7], ['frame', 1.9, 0.7], ['munch', 2.3, 0.4], ['dilemma', 1.9, 0.4], ['farm', 3, 0.3], ['skyspace', 1.8, 0.7], ['restaurant', 2.6, 0.8], ['cup', 4.3, 0], ['second', 2.4, 0], ['carvings', 2.4, 1], ['school', 1.6, 0.6], ['stop', 2.8, 0], ['mounds', 1.7, 0.2], ['camping', 1.7, 0]] as const).map(([id, r, front]) => { const [x, z] = P(...SPOT[id]); return [x, z + front, r] }).concat(built.map(([x, z]) => [x, z, 0.62]), [[0.9, 0.1, 1.5], [0, -15.6, 1.6]])
+    const keep = ([['couple', 1.9, 0.9], ['venus', 1.2, 0.7], ['frame', 1.9, 0.7], ['munch', 2.3, 0.4], ['dilemma', 1.9, 0.4], ['farm', 3, 0.3], ['skyspace', 1.8, 0.7], ['restaurant', 2.6, 0.8], ['cup', 4.3, 0], ['second', 2.4, 0], ['carvings', 2.4, 1], ['school', 1.6, 0.6], ['stop', 2.8, 0], ['mounds', 1.7, 0.2], ['camping', 1.7, 0]] as const).map(([id, r, front]) => { const [x, z] = P(...SPOT[id]); return [x, z + front, r] }).concat(built.map(([x, z]) => [x, z, 0.62]), [[0.9, 0.1, 1.5], [0, -15.6, 1.6], [-13.75, 0.35, 0.8], [-12.9, 2, 0.8], [-12.15, 3.6, 0.8]], walks.flatMap((w) => new T.CatmullRomCurve3(w.map(([x, z]) => v3(x, 0, z))).getSpacedPoints(40).map((v) => [v.x, v.z, 0.55])))
     const crowded = (x: number, z: number) => (x > 0.5 && z < -8.2) || (x < -11.3 && z < -3.5) || Math.hypot(x, z) > R - 0.5 || g(x, z) < 0.35 || reach(shoreRoad, x, z)[0] < 0.75 || reach(shoreRail, x, z)[0] < 0.6 || reach(track, x, z)[0] < 1.35 || (x > 2 && x < 7.5 && z > 2 && z < 8.5) || keep.some(([a, b, r]) => Math.hypot(x - a, z - b) < r) || (x > -9.5 && x < 0 && z > 4.4) || (x > -1 && x < 4.6 && z > 0.6 && z < 7)
     kit.forest(root, -3, -2, 8.5, 110, { height: g, skip: crowded, size: 1, seed: 3 })
     kit.forest(root, 6, 0, 7, 90, { height: g, skip: crowded, size: 1, seed: 11 })
@@ -156,17 +166,18 @@ export default defineScene(place, {
     // Ekeberg camping, behind the sculpture park.
     { const [cx, cy, cz] = on(SPOT.camping); for (const [x, z, c] of [[-0.9, 0.3, '#e9b23b'], [0, 0.5, '#d8573c'], [0.9, 0.2, '#3b7ea1'], [-0.4, -0.7, '#fffaf0'], [0.6, -0.8, '#5fa08a']] as const) { kit.cone(root, c, 0.4, 0.48, cx + x, cy, cz + z, 4); kit.box(root, '#4a3a34', 0.13, 0.22, 0.02, cx + x + 0.05, cy, cz + z + 0.27) } }
     // Gamlebyen, the old town, below the ridge in the north.
-    ;([[-13.1, -0.3, 0.8, 0.6, 0.1], [-12.6, 1.6, 0.85, 0.7, 0.35], [-11.9, 3.2, 0.7, 0.6, 0.45], [-14.4, -3.9, 0.7, 0.9, 0.1], [-13.8, -6, 0.9, 1.0, 0.15], [-12.5, -6, 0.75, 0.8, 0.15], [-13.5, -7.4, 0.8, 0.9, 0.2], [-12.2, -7.5, 0.7, 0.75, 0.2], [-13, -8.9, 0.85, 1.0, 0.25], [-11.8, -9, 0.7, 0.7, 0.25], [-12.2, -10.4, 0.8, 0.8, 0.3], [-15, -5.2, 0.7, 0.75, 0.1], [-14.9, -6.8, 0.7, 0.85, 0.15], [-11.2, -11.9, 0.8, 0.7, 0.35]] as const).forEach(([x, z, w, h, t], i) => kit.block(root, ['#d9a27a', '#e8d9b8', '#c98a72', '#f0e6d2', '#d8c08c', '#b9694c'][i % 6], w, h + 0.12, 0.62, x, z, { y: g(x, z) - 0.12, turn: t }))
+    ;([[-13.75, 0.4, 0.8, 0.6, 0.1], [-12.9, 2, 0.85, 0.7, 0.35], [-12.15, 3.6, 0.7, 0.6, 0.45], [-14.4, -3.9, 0.7, 0.9, 0.1], [-13.8, -6, 0.9, 1.0, 0.15], [-12.5, -6, 0.75, 0.8, 0.15], [-13.5, -7.4, 0.8, 0.9, 0.2], [-12.2, -7.5, 0.7, 0.75, 0.2], [-13, -8.9, 0.85, 1.0, 0.25], [-11.8, -9, 0.7, 0.7, 0.25], [-12.2, -10.4, 0.8, 0.8, 0.3], [-15, -5.2, 0.7, 0.75, 0.1], [-14.9, -6.8, 0.7, 0.85, 0.15], [-11.2, -11.9, 0.8, 0.7, 0.35]] as const).forEach(([x, z, w, h, t], i) => kit.block(root, ['#d9a27a', '#e8d9b8', '#c98a72', '#f0e6d2', '#d8c08c', '#b9694c'][i % 6], w, h + 0.12, 0.62, x, z, { y: g(x, z) - 0.12, turn: t }))
     for (const [x, z] of [[-14.6, 0.9], [-14.1, 2.2], [-15.6, 0], [-15.4, 1.6], [-13.2, 3.4]] as P2[]) kit.tree(root, x, z, 0.8, g(x, z)) // the Medieval Park
     // The old sailors' school: long, pale, with a tower, looking out over the harbour.
-    const [scx, scy, scz] = on(SPOT.school), school = kit.live(root, scx, scy, scz); school.rotation.y = -0.1
+    const [scx, scy, scz] = on(SPOT.school), school = kit.live(root, scx, scy, scz); school.rotation.y = -0.1; kit.box(school, '#a8a39c', 1.94, 0.36, 0.64, 0, -0.35, 0)
     kit.block(school, '#e9dcc0', 1.9, 0.62, 0.6, 0, 0, { roof: '#8a5648' }); kit.block(school, '#e9dcc0', 0.46, 1.05, 0.5, 0, 0.08, { roof: '#5f7f74' }); kit.cone(school, '#5f7f74', 0.36, 0.3, 0, 1.1, 0.08, 4).rotation.y = Math.PI / 4
     // Today’s shore: homes on Sørenga, and the working harbour under the hill. All of it leaves when the Stone Age sea comes in.
     const today = kit.live(root), Q = 0.24, wharf = '#cfcabd'
     const plate = (pts: P2[], y = Q) => { kit.area(today, wharf, pts, { y: -0.05, h: y + 0.05, soft: false }); pts.forEach(([x, z], i) => { const [u, v] = pts[(i + 1) % pts.length]; kit.rod(today, '#f1eee5', [x, y, z], [u, y, v], 0.035) }) }
     plate([[-12.9, 9.5], [-12.2, 8.7], [-8.5, 11.8], [-7.5, 13.1], [-8.8, 13.5]])
     for (const [i, c] of ['#b9694c', '#f2ead6', '#8c999f', '#d9a77f', '#efe9dc'].entries()) kit.block(today, c, 0.72, 0.8 + 0.15 * (i % 2), 0.52, -11.95 + i * 0.77, 9.55 + i * 0.7, { y: Q, turn: -0.74 })
-    kit.area(today, '#b98f62', [[-9.2, 13.75], [-7.5, 13.5], [-7.3, 14.2], [-9, 14.45]], { y: 0, h: 0.1, soft: false }); kit.area(today, kit.water('#4fb4cc', '#b8ecf0'), [[-8.95, 13.87], [-7.7, 13.67], [-7.55, 14.07], [-8.8, 14.27]], { y: 0, h: 0.12, soft: false }) // the sea bath
+    kit.area(today, '#b98f62', [[-8.77, 13.49], [-7.5, 13.1], [-7.27, 13.85], [-8.54, 14.24]], { y: 0, h: 0.1, soft: false }); kit.area(today, kit.water('#4fb4cc', '#b8ecf0'), [[-8.56, 13.59], [-7.62, 13.3], [-7.47, 13.76], [-8.42, 14.05]], { y: 0, h: 0.12, soft: false }) // the sea bath
+    { const o = kit.group(today, -12.55, 0, 7.95); o.rotation.y = -1.8; kit.box(o, '#c9c1b3', 2.2, 0.06, 0.34, 0, Q, 0); for (const s of [-1, 1]) kit.rod(o, '#8a9aa3', [-1.1, Q + 0.2, s * 0.16], [1.1, Q + 0.2, s * 0.16], 0.014) } // and the bridge to it all
     plate([[-5.2, 11.95], [-0.8, 13.45], [2.2, 13.45], [9.6, 9.75], [10.3, 8.55], [9.3, 8.7], [6.3, 10.4], [2.8, 11.6], [-0.7, 12.35], [-3.4, 12.2]])
     plate([[13, 6.6], [13, 10.5], [15, 8.8], [16.1, 6.5], [16.5, 4.2], [15.6, 2.6], [14.2, 4.6]])
     const boxes20 = (x: number, z: number, turn: number, cols: number, rows: number, seed: number) => { const o = kit.group(today, x, Q, z); o.rotation.y = turn; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) for (let k = 0; k < 1 + Math.floor(dice(i + seed, j) * 3); k++) kit.box(o, ['#c8432f', '#3b7ea1', '#e9b23b', '#5b9a63', '#e8e4da', '#d9773c'][Math.floor(dice(i * 3 + k + seed, j * 5 + k) * 6)], 0.5, 0.19, 0.2, i * 0.56, k * 0.195, j * 0.27) }
@@ -567,8 +578,8 @@ export default defineScene(place, {
     const stop = near(P(...SPOT.stop)); ride(tram.g, stop)
     sight('tram', tram.g, 0.95)
     const curb = (o: number, off: number) => spot(stop + o, off, 0)
-    const halt = (k: number) => { const v = curb(k - stop, -0.72), d = line.getTangentAt(k), p = kit.group(root, v.x, v.y, v.z); p.rotation.y = Math.atan2(-d.x, -d.z); kit.box(p, '#c9c1b3', 0.5, 0.07, 1.9); return p }
-    halt(stop); { const p = halt(near(P(59.8979, 10.7592))); kit.rod(p, '#5b6670', [-0.15, 0, -0.7], [-0.15, 0.7, -0.7], 0.02); kit.box(p, '#3b7ea1', 0.05, 0.2, 0.3, -0.15, 0.55, -0.7) }
+    const halt = (k: number, len = 1.9) => { const v = curb(k - stop, -0.72), d = line.getTangentAt(k), p = kit.group(root, v.x, v.y, v.z); p.rotation.y = Math.atan2(-d.x, -d.z); kit.box(p, '#c9c1b3', 0.5, 0.07, len); return p }
+    halt(stop); { const p = halt(near(P(59.8979, 10.7592)), 1.1); kit.rod(p, '#5b6670', [-0.15, 0, -0.4], [-0.15, 0.7, -0.4], 0.02); kit.box(p, '#3b7ea1', 0.05, 0.2, 0.3, -0.15, 0.55, -0.4) }
     // The rails in front of the tram, as a little stage: x points downhill across the track, z back along it.
     const FRONT = stop - 0.036, queueing = kit.group(root), front = v3(0, 0.03, 0)
     { const v = spot(FRONT), d = line.getTangentAt(FRONT); queueing.position.copy(v); queueing.rotation.y = Math.atan2(-d.x, -d.z) }
@@ -621,7 +632,7 @@ export default defineScene(place, {
     const evening = kit.live(bend, -2.5, H, 0.5), party = kit.live(root), who = (c: string, hair: string, s: number) => kit.person(party, 0, 0, 0, { coat: c, trousers: '#1f2230', skin: '#ecd3a8', hair, size: s })
     const munch = who('#26283a', '#8a5a34', 1.8), howl = screaming(kit, party), friends = ['#1f2230', '#2d2733'].map((c) => { const p = who(c, '#3b2a20', 1.7); kit.disk(p.head, '#15161f', 0.09, 0.17, 0, 0.12, 0); kit.disk(p.head, '#15161f', 0.13, 0.02, 0, 0.12, 0); return p })
     const fence = kit.group(evening, 2.5, -H, -0.5)
-    for (let i = 0; i < 11; i++) { const x = -4.7 + i * 0.36, z = 0.72 + i * 0.105 + (i > 5 ? (i - 5) * 0.03 : 0); kit.rod(fence, '#9a7a58', [x, H, z + 0.16], [x, H + 0.34, z + 0.16], 0.022); if (i < 10) for (const y of [0.18, 0.31]) kit.rod(fence, '#9a7a58', [x, H + y, z + 0.16], [x + 0.36, H + y, z + 0.265 + (i > 4 ? 0.03 : 0)], 0.017) }
+    for (let i = 0; i < 11; i++) { const x = -4.7 + i * 0.36, z = 0.72 + i * 0.105 + (i > 5 ? (i - 5) * 0.03 : 0); kit.rod(fence, '#9a7a58', [x, H - 0.45, z + 0.16], [x, H + 0.34, z + 0.16], 0.022); if (i < 10) for (const y of [0.18, 0.31]) kit.rod(fence, '#9a7a58', [x, H + y, z + 0.16], [x + 0.36, H + y, z + 0.265 + (i > 4 ? 0.03 : 0)], 0.017) }
     evening.updateWorldMatrix(true, false)
     const uphill = new T.CatmullRomCurve3([...[-1.9, -1, -0.1].map((x): P2 => { const v = at(evening, x, 0, 0.36 + 0.3 * x); return [v.x, v.z] }), ...way([59.9008, 10.7672], [59.9, 10.7658], [59.8997, 10.7635])].map(([x, z]) => v3(x, 0, z))), long = uphill.getLength()
     /** Somebody on the way along the fence and up the path, `far` along it and `off` to the side. `back` is how much they look back. */
@@ -655,7 +666,7 @@ export default defineScene(place, {
     slab.rotation.y = -0.08
     const rock = kit.group(slab, 0, 0.02, 0.35); rock.rotation.x = -0.62
     kit.cut(rock, '#86807d', [[-1.5, 0], [1.45, -0.05], [1.35, 0.75], [0.9, 1.12], [-0.2, 1.2], [-1.05, 1.05], [-1.45, 0.6]], 0.3, 0, 0, -0.15)
-    for (const [x, z, r] of [[-1.5, 0.25, 0.28], [1.5, 0.1, 0.3], [0.9, -0.55, 0.32], [-0.9, -0.55, 0.3], [0, -0.6, 0.34]]) kit.mesh(slab, new T.DodecahedronGeometry(r), '#7a7471', x, 0.08, z)
+    for (const [x, z, r] of [[-1.5, 0.25, 0.28], [1.5, 0.1, 0.3], [0.9, -0.42, 0.3], [-0.9, -0.4, 0.27], [0, -0.42, 0.3]]) kit.mesh(slab, new T.DodecahedronGeometry(r), '#7a7471', x, 0.08, z)
     const elk = (g: T.Object3D, s: number, horns: boolean) => { const q = (pts: [number, number][], r = 0.02, closed = false) => kit.tube(g, chalk, pts.map(([x, y]): P3 => [x * s, y * s, 0]), r, closed); q([[-0.3, 0.3], [-0.05, 0.36], [0.2, 0.4], [0.36, 0.55], [0.5, 0.5], [0.36, 0.42], [0.24, 0.24], [-0.05, 0.2], [-0.28, 0.2]], 0.02, true); for (const x of [-0.26, -0.18, 0.14, 0.22]) q([[x, 0.22], [x + 0.02, 0.1], [x, 0]], 0.018); q([[-0.12, 0.34], [-0.1, 0.22]], 0.014); q([[0.05, 0.37], [0.06, 0.22]], 0.014); if (horns) q([[0.36, 0.55], [0.3, 0.68], [0.42, 0.74]], 0.016) }
     const drawn = ([[-1.02, 0.12, (g) => elk(g, 1, false)], [0.1, 0.1, (g) => elk(g, 1.15, true)], [-0.42, 0.62, (g) => elk(g, 0.8, false)], [0.62, 0.62, (g) => { kit.tube(g, chalk, [[-0.16, 0.14, 0], [0, 0.08, 0], [0.16, 0.16, 0], [0.22, 0.28, 0], [0.12, 0.22, 0], [0, 0.24, 0]], 0.018, true); kit.tube(g, chalk, [[0.02, 0.09, 0], [0.02, 0.02, 0], [0.06, 0, 0]], 0.014) }], [0.98, 0.16, (g) => { kit.tube(g, chalk, [[0, 0, 0], [0.1, 0.18, 0], [0, 0.42, 0], [-0.1, 0.18, 0]], 0.018, true); for (let i = 0; i < 4; i++) kit.tube(g, chalk, [[-0.07, 0.1 + i * 0.07, 0], [0.07, 0.1 + i * 0.07, 0]], 0.013) }]] as [number, number, (g: T.Object3D) => void][]).map(([x, y, make], i) => { const g = kit.live(slab); make(g); return { g, x, y, i } })
     const flat = (x: number, y: number) => v3(x, 0.02 + y * Math.cos(0.62) + 0.03, 0.35 - y * Math.sin(0.62) + 0.03) // a point on the slab
