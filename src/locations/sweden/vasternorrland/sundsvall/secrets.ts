@@ -98,7 +98,7 @@ function tower({ kit, root, sound, secret, sparks, every }: Stage, ground: Groun
   const mate = cast({ kit }, g, '#f0a63a', { hair: '#d9b05a', trousers: '#f1ede2' }, 0.42), shades = kit.live(mate.g); kit.box(shades, '#17131a', 0.13, 0.03, 0.012, 0, 0.425, 0.084); const cone = kit.live(mate.arms[0], -0.02, -0.21, 0.03); kit.cone(cone, '#d9a85a', 0.022, -0.06, 0, 0.02, 0, 8); kit.ball(cone, '#ffe3ea', 0.028, 0, 0.035, 0); const cloud = kit.cloud(g, 0.72, 0.72, 0.4, 0.42, '#7f8896'), drops = Array.from({ length: 26 }, (_, i) => { const q = kit.live(g); kit.rod(q, '#a9d3ea', [0, 0, 0], [0.004, 0.06, 0], 0.004); return { q, x: 0.57 + 0.4 * dice(i, 1), z: 0.24 + 0.34 * dice(i, 2), i } }), pool = kit.live(g, 0.76, 0.004, 0.42); kit.disk(pool, kit.water('#5a8aa8', '#c5e4ee'), 0.17, 0.006, 0, 0, 0, 0.17, 18)
   parked.position.set(-0.86, 0.04, -0.3); parked.rotation.y = -0.5
   const eye = kit.live(g), pose = (t: number) => {
-    eye.position.set(lerp(0, 0.3, ramp(t, 11, 12.2)), lerp(0.23, 0.38, ramp(t, 11, 12.2)), 0.05)
+    eye.position.set(lerp(0, 0.3, ramp(t, 11, 12.2)), lerp(0.27, 0.42, ramp(t, 11, 12.2)), 0.05)
     const open = hold(t, 0.1, 0.9, 14.6, 15.4); roof.position.set(0, H + 0.02 * Math.min(1, open * 8), -0.95 * open); roof.visible = open < 0.99; wall.position.y = -(H + 0.03) * open; wall.visible = open < 0.99
     // Birds on the runway. The machine has seen them, and draws a box.
     const land = part(t, 5.6, 8.2), a = lerp(-1.32, 0.35, land), y = SY + SH * lerp(0.86, 0.2, ramp(land, 0, 0.8)); far.visible = t > 5.5 && t < 14.6; far.position.set(...at(a, y + 0.004, R - 0.022)); far.rotation.set(0, -a, land < 0.8 ? -0.14 : 0, 'YXZ'); far.scale.setScalar(0.36)

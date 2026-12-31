@@ -27,7 +27,7 @@ function stoneTown({ kit, root, sound, sparks, act }: Stage) {
   const BIDS: [number, 0 | 1, number, number][] = [[5, 0, 2, 0], [5.7, 1, 2, 0], [6.4, 0, 3, 0.62], [7.1, 1, 3, 0.74], [7.8, 0, 4, 0.84], [8.5, 1, 4, 0.98], [9.2, 0, 4, 1.06], [9.95, 1, 4, 1.2]], END: [number, number][] = [[4, 1.06], [4, 1.2]]
   const size = (who: 0 | 1, t: number): [number, number] => { let f = 0, h = 0; for (const [at, w, a, b] of BIDS) if (w === who && t > at) { const k = pop(part(t, at, at + 0.5)); f = lerp(f, a, k); h = lerp(h, b, k) } return [f, h] }
   const pose = (t: number) => {
-    eye.position.set(0, lerp(0.2, 1.22, ramp(t, 5.5, 9)), -0.6); past.visible = t > 0; busy.square = t > 0 ? hold(t, 0.1, 0.4, 16.2, 16.7) : 0
+    eye.position.set(0, lerp(0.24, 1.22, ramp(t, 5.5, 9)), lerp(-0.7, -0.6, ramp(t, 5.5, 9))); past.visible = t > 0; busy.square = t > 0 ? hold(t, 0.1, 0.4, 16.2, 16.7) : 0
     ;[left, right].forEach((h, i) => { if (t <= 0) h.build(...END[i]); else if (t < 1) { h.build(...END[i]); h.position.y = -1.9 * ramp(t, 0.05, 0.95); h.visible = t < 0.95; return } else { const [f, y] = size(i as 0 | 1, t); h.build(f, y); h.visible = f > 0.02 } h.position.y = 0; h.visible ||= t <= 0 })
     show(soot, hold(t, 0.6, 1, 4.9, 5.9)); soot.scale.x = soot.scale.z = 1; tents.forEach((q, i) => show(q, hold(t, 0.9 + i * 0.12, 1.3 + i * 0.12, 4.5 + i * 0.1, 4.9 + i * 0.1)))
     folk.forEach(({ g: d, arms }, i) => { show(d, hold(t, 1 + i * 0.1, 1.4 + i * 0.1, 4.5, 4.9), 0.42); d.position.set(-0.36 + i * 0.36, 0.014, -0.6); d.rotation.y = -0.5 + 0.3 * i; arms.forEach((m) => (m.rotation.x = -0.15)) })
@@ -49,7 +49,7 @@ function stoneTown({ kit, root, sound, sparks, act }: Stage) {
   act('stone', g, {
     seconds: 16.8, solo: true,
     cues: [[0.1, () => sound.glide(300, 70, { dur: 0.8, vol: 0.06 })], [1.1, () => sound.tune('57:1 60:1 59:1 57:2', { bpm: 120, voice: 'glass', vol: 0.08 })], ...[1.7, 2, 2.3, 2.6].map((q): Cue => [q, () => sound.note(48, { voice: 'wood', dur: 0.05, vol: 0.1 })]), [2.75, () => { sound.note(50, { voice: 'brass', dur: 0.12, vol: 0.1 }); sound.note(46, { voice: 'brass', dur: 0.3, vol: 0.1, delay: 0.18 }) }], ...BIDS.map(([at, w, f], i): Cue => [at + 0.05, () => { sound.note([48, 50, 52, 55, 57, 60, 64, 67][i], { voice: 'brass', dur: 0.35, vol: 0.12 }); sound.note(36, { voice: 'wood', dur: 0.2, vol: 0.2 }); sparks.burst(g.localToWorld(V(w ? RX : LX, f * 0.1, Z + 0.3)), { n: 10, colors: ['#d8ccb6', '#bfb29a'], up: 0.6, speed: 0.6 }) }]), [10.8, () => sound.tune('60:.5 57:.5 53:1.5', { bpm: 170, voice: 'wood', vol: 0.15 })], [11.8, () => sound.glide(200, 420, { dur: 1, vol: 0.05 })], ...[12, 12.3, 12.6, 12.9].map((q): Cue => [q, () => sound.hiss({ from: 500, to: 250, dur: 0.18, vol: 0.1 })]), [13.1, () => { sound.hiss({ from: 2400, to: 500, dur: 0.3, vol: 0.18 }); sound.note(43, { voice: 'wood', dur: 0.2, vol: 0.2 }) }], [14, () => sound.tune('67:.5 72:.5 76:.5 79:.5 84:1.5', { bpm: 210, voice: 'brass', vol: 0.1 })]],
-    play: pose, focus: 0.13, look: eye, walk: [[0, 0, 40, 0.66], [5.6, 0, 40, 0.66], [9, 0, 32, 1.12]], photo: 14.9,
+    play: pose, focus: 0.13, look: eye, walk: [[0, 0, 40, 0.6], [5.6, 0, 40, 0.6], [9, 0, 32, 1.12]], photo: 14.9,
   })
   pose(0)
 }
@@ -76,7 +76,7 @@ function bridge({ kit, root, sound, sparks, act }: Stage, ground: Ground) {
   act('bridge', g, {
     seconds: 15.2,
     cues: [[0.6, () => sound.tune('48:.5 48:.5 53:1', { bpm: 190, voice: 'brass', vol: 0.1 })], [2.05, () => { sound.note(33, { voice: 'wood', dur: 0.4, vol: 0.28 }); sound.hiss({ from: 400, to: 120, dur: 0.3, vol: 0.12 }) }], ...[2.4, 2.8, 6.2, 6.6].map((q): Cue => [q, () => sound.glide(320, 460, { dur: 0.15, vol: 0.05 })]), [2.8, () => sound.tune('55:.5 51:1', { bpm: 170, voice: 'brass', vol: 0.09 })], [4.4, () => sound.tune('72:.25 66:.25 75:.25 69:.25 78:.25 63:.5', { bpm: 170, voice: 'wood', vol: 0.12 })], [5.85, () => sound.glide(200, 900, { dur: 0.5, vol: 0.06 })], [6.6, () => sound.tune('55:.5 51:1', { bpm: 170, voice: 'brass', vol: 0.09 })], [8.2, () => sound.tune('76:1 79:1 83:2', { bpm: 150, voice: 'glass', vol: 0.1 })], [9.65, () => sound.note(84, { voice: 'glass', dur: 0.8, vol: 0.12 })], [10.3, () => sound.hiss({ from: 900, to: 500, dur: 1.1, vol: 0.05 })], [11.6, () => { sound.tune('67:.5 72:.5 76:.5 79:1 76:.5 84:2', { bpm: 220, voice: 'brass', vol: 0.11 }); sparks.burst(g.localToWorld(V(0, 0.4, -0.1)), { n: 16, colors: ['#ffffff', '#ffd27a', '#8fd0ea'], up: 0.8, speed: 0.7 }) }]],
-    play: pose, focus: 0.11, look: [0, 0.16, -0.02], walk: [[0, 8, 27, 0.9], [12.6, 8, 27, 0.9], [14.2, 8, 20, 0.95]], photo: 6.3,
+    play: pose, focus: 0.11, look: [0, 0.27, -0.02], walk: [[0, 8, 27, 0.8], [12.6, 8, 27, 0.8], [14.2, 8, 20, 0.95]], photo: 6.3,
   })
   pose(0)
 }
@@ -111,7 +111,7 @@ function strike({ kit, root, sound, act, every }: Stage) {
   act('strike', g, {
     seconds: 17.6, solo: true,
     cues: [...Array.from({ length: 9 }, (_, i): Cue => [0.2 + i * 0.28, () => sound.hiss({ from: i % 2 ? 1500 : 800, to: i % 2 ? 800 : 1500, dur: 0.22, vol: 0.09 })]), [2.7, () => { sound.note(74, { voice: 'organ', dur: 0.9, vol: 0.06 }); sound.note(79, { voice: 'organ', dur: 0.9, vol: 0.05 }) }], ...HYMN, ...[9.5, 9.7, 9.9, 10.1, 10.3, 10.5].map((q): Cue => [q, () => sound.note(41, { voice: 'wood', dur: 0.06, vol: 0.1 })]), [14.5, () => sound.tune('60:1 64:1 67:3', { bpm: 100, voice: 'glass', vol: 0.07 })]],
-    play: pose, focus: 0.15, look: [0.3, 0.1, 0.3], walk: [[0, 14, 32, 0.72], [6.5, 14, 32, 0.72], [9, 10, 31, 0.95], [13.5, 10, 31, 0.95], [15.2, 14, 29, 0.6]], photo: 10.8,
+    play: pose, focus: 0.15, look: [0.15, 0.24, 0.1], walk: [[0, 14, 32, 0.64], [6.5, 14, 32, 0.64], [9, 10, 31, 0.88], [13.5, 10, 31, 0.88], [15.2, 14, 29, 0.58]], photo: 10.8,
   })
   pose(0)
 }
