@@ -31,13 +31,15 @@ function bridges(kit: Kit, root: T.Object3D) {
 }
 
 export function town({ kit, root, every }: Env, ground: Ground) {
+  // At a level crossing the rails lie a hair above the street, or the two would flicker.
+  for (const w of ways.all) if (w.rail) for (const p of w.dots) if (!p.open && ways.near(p.x, p.z, (o) => !o.rail).d < 0.25) p.y = Math.max(p.y, ...[-1, -0.5, 0, 0.5, 1].map((s) => ground(p.x - p.dz * w.half * s, p.z + p.dx * w.half * s) + 0.018))
   pave(kit, root, ways, ground); bridges(kit, root)
   const put = (o: T.Object3D, [x, z]: P2, turn = 0, size = 1, y = G) => { o.position.set(x, y, z); o.rotation.y = turn; o.scale.setScalar(size); return o }
   const plaza = (c: string, x: number, z: number, w: number, d: number, y = G - 0.03) => kit.box(root, c, w, 0.042, d, x, y, z)
 
   // ---------- the Stone Town ----------
   plaza('#c4baa8', -0.1, 0, 6.25, 0.86, G - 0.036); plaza('#c4baa8', -0.1, 1.17, 6.25, 1, G - 0.037); plaza('#c4baa8', -0.3, -1.05, 5.6, 0.8, G - 0.038)
-  plaza('#dccfb6', -0.72, 0.01, 1.24, 0.82); for (let i = 0; i < 6; i++) plaza('#c6b79c', -1.22 + i * 0.2, 0.01, 0.012, 0.8, G - 0.0295)
+  plaza('#dccfb6', -0.72, 0.01, 1.24, 0.82); for (let i = 0; i < 6; i++) plaza('#c6b79c', -1.22 + i * 0.2, 0.01, 0.012, 0.8, G - 0.0285)
   // Gustav II Adolf looks over the square that he gave the town.
   { const s = put(kit.group(root), [-0.72, 0.26]); kit.box(s, '#9a8f84', 0.1, 0.12, 0.1); kit.box(s, '#b3a798', 0.13, 0.02, 0.13); const m = doll(kit, s, '#4d6a5e', { trousers: '#4d6a5e', hair: '#4d6a5e', skin: '#5b7a6c', hat: '#4d6a5e' }); m.position.y = 0.12; m.scale.setScalar(0.36) }
   kit.area(root, '#7fb552', [[0.15, -0.36], [1, -0.36], [1, 0.34], [0.15, 0.34]], { y: G - 0.03, h: 0.045 }); put(fountain(kit, root), [0.58, -0.02], 0, 0.95, G + 0.012); for (const [x, z] of [[0.2, -0.27], [0.58, -0.32], [0.95, -0.27], [0.2, 0.25], [0.95, 0.25]]) { kit.tree(root, x, z, 0.42, G, '#5f9c46') }
@@ -68,7 +70,7 @@ export function town({ kit, root, every }: Env, ground: Ground) {
   // A sawmill that is still there: Tunadal.
   { const g = put(kit.group(root), [7.4, -9.2], -0.5, 1, ground(7.4, -9.2) - 0.02); kit.box(g, '#c4a878', 1.25, 0.03, 0.9, 0, -0.01, 0); kit.box(g, '#4f7f9a', 0.6, 0.2, 0.26, -0.25, 0, -0.25); kit.box(g, '#d9dfe0', 0.63, 0.025, 0.29, -0.25, 0.2, -0.25); for (let i = 0; i < 6; i++) boards(kit, g, -0.42 + (i % 3) * 0.38, 0.018, 0.06 + Math.floor(i / 3) * 0.23, 4 + (i % 3)); logs(kit, g, 0.36, 0.018, -0.25, 5, 0.26) }
   // The quay: a crane, containers, and flags that show where the wind comes from.
-  for (let i = 0; i < 6; i++) kit.box(root, ['#d8573c', '#3f7fc0', '#e9b63e', '#5a9a6c'][i % 4], 0.24, 0.09, 0.1, 2.75 + (i % 3) * 0.28, G + 0.09 * Math.floor(i / 3), -3.35); for (const [x, z] of [[3.35, -0.1], [3.35, 0.5], [3.35, 1.1]]) flag(kit, root, x, G - 0.02, z, 0.62)
+  for (let i = 0; i < 6; i++) kit.box(root, ['#d8573c', '#3f7fc0', '#e9b63e', '#5a9a6c'][i % 4], 0.24, 0.09, 0.1, 2.75 + (i % 3) * 0.28, G + 0.09 * Math.floor(i / 3), -3.35); for (const [x, z] of [[3.35, -0.1], [3.35, 0.32], [3.35, 1.1]]) flag(kit, root, x, G - 0.02, z, 0.62)
 
   // ---------- trees: birches in the streets, spruce on the hills ----------
   const planted: P2[] = [], room = (x: number, z: number, r: number) => planted.every(([a, b]) => Math.hypot(a - x, b - z) > r)

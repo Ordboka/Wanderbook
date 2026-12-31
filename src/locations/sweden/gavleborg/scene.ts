@@ -24,7 +24,7 @@ export default defineScene(place, {
     for (const [k, r] of [['gavle', 0.8], ['snow', 0.7], ['cars', 0.7], ['farm', 0.9], ['bandy', 0.8], ['staffan', 0.7]] as const) { const s = land.spot(k); for (const x of [-0.7, 0, 0.7]) land.keep(s.x + x, s.z + s.r + r * 0.6, r) }
 
     // ---------- churches, towns and villages, all with the lights on ----------
-    for (const [lat, lon] of [[61.35, 16.45], [61.7, 16.22], [61.73, 17.0], [61.83, 16.16], [61.38, 15.88], [60.9, 16.75], [60.56, 16.35], [61.27, 16.97], [61.99, 16.65], [61.98, 17.35], [61.8, 15.75]]) { const [x, z] = land.clearing(lat, lon, 0.33), [u, v] = land.at(lat, lon); if (x !== u || z !== v || land.free(x, z, 0.2)) church(kit, root, x, z, land.floor(x, z) - 0.01, 0.95) }
+    for (const [lat, lon] of [[61.35, 16.45], [61.73, 17.0], [61.83, 16.16], [61.38, 15.88], [60.9, 16.75], [60.56, 16.35], [61.27, 16.97], [61.99, 16.65], [61.98, 17.35], [61.8, 15.75]]) { const [x, z] = land.clearing(lat, lon, 0.33), [u, v] = land.at(lat, lon); if (x !== u || z !== v || land.free(x, z, 0.2)) church(kit, root, x, z, land.floor(x, z) - 0.01, 0.95) }
     const towns = [[60.66, 17.2, 2.1], [61.73, 17.1, 1.2], [61.3, 17.06, 1.1], [60.61, 16.78, 0.9]].map(([a, b, r]) => [...land.at(a, b), r])
     for (const h of land.homes) {
       const town = towns.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r), y = h.y - 0.02, tight = land.clear(h.x, h.z) < 0.42

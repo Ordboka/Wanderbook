@@ -44,7 +44,7 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
   // ---------- the royal way out ----------
   {
     const s = spot('toilet'), g = kit.live(root, s.x, s.y, s.z), house = loft(kit, g); house.position.set(-0.12, 0, -0.12); house.scale.setScalar(0.88)
-    const pine = (x: number, z: number, h: number) => kit.spruce(g, x, z, h, 0, { color: '#2c6046' }); pine(-0.95, -0.3, 0.8); pine(-0.6, -0.8, 0.75); pine(-0.85, 0.12, 0.45)
+    const pine = (x: number, z: number, h: number) => kit.spruce(g, x, z, h, 0, { color: '#2c6046' }); pine(-0.95, -0.3, 0.8); pine(-1.02, -0.02, 0.6); pine(-0.9, 0.3, 0.45)
     const cast = kit.live(g), soldiers = [0, 1, 2, 3].map((i) => { const d = doll(kit, cast, '#5b6470', { trousers: '#7a2f38', hat: '#9aa3ab' }), pike = kit.live(d, 0.13, 0, 0.05); kit.rod(pike, '#7a5a3c', [0, 0, 0], [0, 0.85, 0], 0.012); kit.cone(pike, '#cfd6da', 0.028, 0.12, 0, 0.84, 0, 4); return { d, pike, i } })
     const gustav = doll(kit, cast, '#3f9a6a', { trousers: '#c99a3a', hair: '#d9a441', hat: '#2a2f3a' }), arms = [-1, 1].map((k) => limb(kit, gustav, '#3f9a6a', k)); kit.ball(gustav, '#d9a441', 0.06, 0, 0.385, 0.05, 0.065, 0.045)
     const crown = kit.live(gustav, 0, 0.5, 0); kit.disk(crown, '#f2c230', 0.09, 0.05); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; kit.cone(crown, '#f2c230', 0.028, 0.08, Math.cos(a) * 0.078, 0.045, Math.sin(a) * 0.078, 4) }

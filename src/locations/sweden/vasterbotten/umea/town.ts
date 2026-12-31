@@ -2,11 +2,13 @@
 import * as T from 'three'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
+import { crowd, mould } from '@/engine/stagecraft'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { doll, home, limb, rowboat, show } from '../../shared'
 import { train } from '../../vehicles'
 import { G, R, inTrench, kept, rivers, ways, wet, type Ground } from './land'
+import { clocks } from './meadow'
 import { bicycle, bildmuseet, birch, charger, church, greenBus, greenFire, pine, station, townHall, vaven } from './models'
 
 export const COATS = ['#e0503c', '#3f7fc0', '#e9b63e', '#5a9a6c', '#8a5a9f', '#f1ede2', '#2f4a66', '#e88a4a']
@@ -82,6 +84,8 @@ export function town({ kit, root, every }: Pick<World3D, 'kit' | 'root' | 'every
   const wood = (x: number, z: number, r: number, n: number, seed: number, mix = 0.35, from = 0.45) => { for (let i = 0; i < n; i++) { const a = dice(i, seed) * TAU, d = Math.sqrt(dice(i, seed + 7)) * r, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d; if (Math.hypot(u, v) > R - 0.3 || kept(u, v, 0.1) || inTrench(u, v, 0.2) || wet(u, v) < 0.28 || ways.near(u, v).d < 0.16 || homes.some(([e, f, c]) => Math.hypot(u - e, v - f) < c + 0.08) || !room(u, v, 0.3)) continue; planted.push([u, v]); const h = from + 0.3 * dice(i, seed + 3), y = ground(u, v) - 0.02; if (y < 0.2) continue; if (dice(i, seed + 5) < mix || (u > -6 && u < 5.8 && v > -3.2 && v < 3)) birch(kit, root, u, v, h, y); else if (dice(i, seed + 6) > 0.5) pine(kit, root, u, v, h * 1.15, y); else kit.spruce(root, u, v, h, y, { color: ['#3b7350', '#2f6848', '#467d55'][i % 3] }) } }
   wood(0, 0, R, 620, 1); wood(-5, -11, 5.5, 170, 2, 0.2); wood(3.5, -13, 5, 130, 3, 0.2); wood(7.5, -5.7, 1.8, 60, 4, 0.3); wood(-13, -8.5, 5, 130, 5, 0.2); wood(-14, 1, 3.4, 90, 6, 0.2); wood(-9, 11, 5.4, 150, 7, 0.45); wood(6, 13, 5, 120, 8, 0.35); wood(14, 2, 3.6, 80, 9); wood(6.2, 5.4, 2.4, 60, 10, 0.8); wood(-7.9, 5, 0.8, 26, 11, 0.9, 0.35); wood(-16, 10, 3.5, 60, 12, 0.3); wood(13.5, -6, 4, 90, 13, 0.25); wood(2, 13.5, 6, 130, 14, 0.4); wood(-11, 12, 5, 90, 15, 0.3)
   for (let i = 0; i < 60; i++) { const a = dice(i, 21) * TAU, d = Math.sqrt(dice(i, 22)) * 16, x = Math.cos(a) * d, z = Math.sin(a) * d; if (kept(x, z, 0.1) || wet(x, z) < 0.3 || inTrench(x, z, 0.2) || ways.near(x, z).d < 0.12 || homes.some(([e, f, c]) => Math.hypot(x - e, z - f) < c)) continue; for (let k = 0; k < 4; k++) kit.ball(root, ['#ffffff', '#f7dc5a', '#e79ac0'][i % 3], 0.02, x + 0.09 * Math.cos(k * 2), ground(x, z) + 0.012, z + 0.09 * Math.sin(k * 2.7), 0.014) }
+  // Dandelion clocks on the meadow, and a few that are late.
+  { const old = mould((g) => { kit.rod(g, '#7fae4e', [0, 0, 0], [0, 0.085, 0], 0.005); kit.ball(g, '#ffffff', 0.032, 0, 0.1, 0) }), young = mould((g) => { kit.rod(g, '#7fae4e', [0, 0, 0], [0, 0.045, 0], 0.005); kit.ball(g, '#ffd21f', 0.03, 0, 0.05, 0, 0.012) }), all = clocks(520), q = new T.Quaternion(), v = new T.Vector3(); for (const [shape, late] of [[old, false], [young, true]] as const) { const some = all.filter((_, i) => (i % 4 === 0) === late), c = crowd(root, shape, some.length); c.mesh.name = 'clocks'; some.forEach(([x, z], i) => c.put(i, v.set(x, ground(x, z), z), q, 0.85 + 0.4 * dice(i, 34))); c.send() } }
   // Lamps along the river and over the bridges.
   for (let x = -2.1; x < 2.4; x += 0.62) kit.lamp(root, x, 2.95, G, 0.34); for (const n of ['espl', 'kyrk'] as const) for (const [i, p] of ways.way(n).dots.entries()) if (p.open && i % 6 === 0) kit.lamp(root, p.x - p.dz * 0.225, p.z + p.dx * 0.225, p.y, 0.32)
 

@@ -35,7 +35,7 @@ export default defineScene(place, {
     })
     // Moose, on the bogs, where one would stand.
     for (const [lat, lon, turn] of [[63.72, 15.0, 0.6], [62.72, 13.75, 2.6], [64.3, 15.15, -0.5]]) { const [x, z] = land.clearing(lat, lon, 0.24); const g = kit.group(root, x, land.floor(x, z), z); g.rotation.y = turn; moose(kit, g, 0.6); const calf = moose(kit, g, 0.36, false); calf.position.set(-0.28, 0, 0.16) }
-    const [fx, fz] = land.clearing(63.3, 14.62, 0.16); flag(kit, root, fx, land.floor(fx, fz), fz, 0.7)
+    const [fx, fz] = land.clearing(63.3, 14.62, 0.16); flag(kit, root, fx, land.floor(fx, fz), fz, 0.7).rotation.y = Math.PI
 
     // ---------- trains on their real lines, cars, and the old steamer on the lake ----------
     const north = train(kit, root, 'norrtag', 4), express = train(kit, root, 'sj', 4), berry = train(kit, root, 'inland', 1), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#2f3440', '#e2a93a', '#8f9aa3', '#a8483a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })

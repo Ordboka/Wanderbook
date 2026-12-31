@@ -70,9 +70,9 @@ export const ways = chart({
   tvar: { half: 0.13, line: [[8.75, 3.26], [8.75, 2.2], [8.75, 0.95], [8.75, -0.35]] },
   ost: { half: 0.13, line: [[11.5, 3.1], [11.5, 2], [11.5, 0.95]] },
   norra: { half: 0.13, line: [[8.75, -0.35], [7.6, -0.35], [6.3, -0.35]] },
-  // To the station, between the lake and the road, and the line for the ore, behind the lake and into the mountain.
-  spur: { rail: true, line: [[-15.3, -10.15], [-14.2, -10.3], [-12.7, -10.2], [-11.7, -9.7], [-11.25, -8.95], [-10.98, -7.95], [-10.92, -7.1], [-10.98, -6.1], [-11.1, -5.2]] },
-  iron: { rail: true, line: [[-16.1, -8.8], [-16.4, -7.4], [-16.9, -5], [-17, -2], [-16.6, 0.8], [-15.7, 3.1], [-14.6, 4.7], [-13.4, 5.9], [-12.4, 6.7]] },
+  // Between the lake and the road to the station, along the main street and out to the south-east, and the line for the ore, behind the lake and into the mountain.
+  spur: { rail: true, line: [[-15.3, -10.15], [-14.2, -10.3], [-12.7, -10.2], [-11.7, -9.7], [-11.25, -8.95], [-10.98, -7.95], [-10.92, -7.1], [-10.98, -6.1], [-11.05, -4.6], [-10.9, -3.4], [-10.1, -1.9], [-9.0, -0.3], [-7.95, 1.6], [-7.02, 3.5], [-6.2, 4.32], [-5.2, 4.72], [-4.1, 4.62], [-3.1, 4.75], [-2.0, 5.6], [-0.9, 7.1], [-0.2, 8.7], [0.6, 10.2], [2.1, 11.3], [4.6, 11.6], [7.0, 11.1], [9.3, 10.1], [11.6, 9.6], [14.0, 9.7], [15.6, 9.75]] },
+  iron: { rail: true, line: [[-15.3, -10.15], [-15.6, -9.2], [-15.95, -8], [-16.5, -6.2], [-16.9, -4.2], [-17, -2], [-16.6, 0.8], [-15.7, 3.1], [-14.6, 4.7], [-13.4, 5.9], [-12.4, 6.7]] },
 }, land, () => false)
 export const height = (x: number, z: number) => { const y = land(x, z), [, v] = own(x, z); return v < -0.8 && y > 1 ? y : ways.bed(x, z, y) }
 /** The dots of a street, from one spot to another. */
@@ -115,6 +115,8 @@ export function pave(kit: Kit, root: T.Object3D, ground: (x: number, z: number) 
   }
   ways.all.forEach((w, nr) => {
     for (const p of w.dots) p.y = Math.max(p.y, ...[-1, -0.5, 0, 0.5, 1].map((s) => ground(p.x - p.dz * w.half * s, p.z + p.dx * w.half * s) + 0.012))
+    // Trains do not climb over lumps: a rail is levelled out.
+    if (w.rail) for (const f of [(l: number[]) => Math.max(...l), (l: number[]) => l.reduce((n, y) => n + y, 0) / l.length]) { const ys = w.dots.map((p) => p.y); w.dots.forEach((p, i) => (p.y = f(ys.slice(Math.max(0, i - 5), i + 6)))) }
     if (!w.rail) for (const p of w.dots) for (const o of ways.all.slice(0, nr)) if (!o.rail) for (const q of o.dots) if (Math.hypot(q.x - p.x, q.z - p.z) < 0.16) p.y = Math.min(p.y, q.y - 0.006)
     const h = w.half; strip(w, w.rail ? '#8b8794' : '#9fa9c4', h, -h, 0, 0).userData.way = { curve: w.curve, width: h * 2 }
     for (const s of [-1, 1]) { if (s > 0) strip(w, w.rail ? '#c3cfe8' : '#dbe4f5', h + 0.07, h, 0, 0, true); else strip(w, w.rail ? '#c3cfe8' : '#dbe4f5', -h, -h - 0.07, 0, 0, true) }

@@ -6,6 +6,7 @@ import { dice, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
 import { groundName } from '@/engine/names'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import { busStops } from './busstops'
 
 /** The output of scripts/bake-water.mjs. */
 export interface Water { lakes: { name: string; km2: number; ring: number[] }[]; rivers: { name: string; at: number[] }[] }
@@ -260,7 +261,7 @@ export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2
       if (!pos.length) continue
       const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.mesh(root, g, color)
     } }
-    strips(way.kind === 'rail' ? [['#5a4a40', -0.055, 0.055, 0.3, 0.7, 0.006, 1], ['#4c4650', -0.039, -0.025, 0, 1, 0.013, 1], ['#4c4650', 0.025, 0.039, 0, 1, 0.013, 1]] : [['#f2efe6', -0.006, 0.006, 0, 1, 0.006, 2]])
+    strips(way.kind === 'rail' ? [['#5a4a40', -0.055, 0.055, 0.3, 0.7, 0.009, 1], ['#4c4650', -0.039, -0.025, 0, 1, 0.013, 1], ['#4c4650', 0.025, 0.039, 0, 1, 0.013, 1]] : [['#f2efe6', -0.006, 0.006, 0, 1, 0.006, 2]])
     lines[way.name] = { way, y(d) { const k = Math.min(n - 0.001, Math.max(0, (d / way.long) * n)), i = Math.floor(k); return lerp(ys[i], ys[i + 1], k - i) + (way.kind === 'rail' ? 0.014 : 0.004) } }
   }
   // What is in the air stands on piers and has an edge.
@@ -271,6 +272,7 @@ export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2
     if (i % 5 === 2 && ys[i] - Math.max(0, land.height(p.x, p.z)) > 0.06) kit.rod(root, c, [p.x, -0.02, p.z], [p.x, ys[i] - 0.03, p.z], 0.025)
   })
   for (const [text, lat, lon, h, turn = 0] of abroad) { const v = land.locate(lat, lon), r = h * 0.5; let y = 0; for (const a of [-3, -2, -1, 0, 1, 2, 3]) for (const b of [-1, 0, 1]) y = Math.max(y, land.floor(v.x + a * r * Math.cos((turn * Math.PI) / 180) + b * r * 0.5, v.z - a * r * Math.sin((turn * Math.PI) / 180) + b * r)); if (inside(v.x, v.z)) groundName(kit, root, text, h, [v.x, y + 0.03, v.z], turn) }
+  busStops(kit, root, land)
   return lines
 }
 

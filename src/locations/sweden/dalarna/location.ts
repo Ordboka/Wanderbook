@@ -52,15 +52,6 @@ The mine closed in 1992, but the heaps are still there, and so is the paint. It 
     },
   },
   sights: {
-    mine: {
-      name: 'The Great Pit',
-      icon: '⛏️',
-      fact: 'The mine in Falun once gave two thirds of Europe’s copper. By 1687 it was so full of holes that it fell in, with a roar that ended in this pit. Nobody died: it was Midsummer, one of two holidays in the miners’ year.',
-      more: `People dug here for about a thousand years. In the 1600s the copper paid for many of Sweden’s wars. The mine belonged to those who worked it, in shares. The oldest paper about such a share is from 1288, a good deal older than any stock exchange.
-
-All that summer the miners had heard the mountain rumble. The other day off was Christmas. The pit is 95 metres deep and 1.6 kilometres around, and the mine went on working underneath it for another 305 years. You can go down with a helmet on.`,
-      source: 'https://www.falugruva.se/en/see-and-do/the-great-pit/',
-    },
     horse: {
       name: 'The biggest Dala horse',
       icon: '🐴',
