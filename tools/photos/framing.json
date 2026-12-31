@@ -165,8 +165,16 @@
     "urnes": {"look": true},
     "fridtjof": {"look": true}
   },
+  "sweden/dalarna/mora": {
+    "boats": {"look": true, "at": 15.6, "zoom": 0.8},
+    "clock": {"zoom": 1.12, "dx": -0.05},
+    "horses": {"zoom": 1.1, "dx": 0.05}
+  },
   "sweden/jamtland/are": {
     "skutan": {"dy": 0.12}
+  },
+  "sweden/gavleborg/jarvso": {
+    "zoo": {"at": 13.2, "dx": 0.2}
   },
   "sweden/norrbotten/abisko": {
     "lapporten": {"auto": false, "at": 7.4, "zoom": 1.45, "crop": [0.5, 0.5, 1]},
@@ -181,6 +189,9 @@
     "linnaeus": {"zoom": 1.05, "dx": 0.08, "dy": -0.02},
     "mounds": {"zoom": 1.1, "dx": 0.04, "dy": -0.04},
     "rafts": {"yaw": 14, "pitch": 40, "zoom": 0.95, "dy": -0.05}
+  },
+  "sweden/gavleborg/gavle": {
+    "goat": {"zoom": 0.8, "dy": 0.02}
   },
   "sweden/jamtland/ostersund": {
     "church": {"look": true, "at": 10.6, "zoom": 1.3},
