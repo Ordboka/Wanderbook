@@ -105,7 +105,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
 
   // ---------- Vasaloppet ----------
   {
-    const s = spot('mora'), g = kit.live(root, s.x, s.y, s.z), start = spot('salen')
+    const s = spot('gate'), g = kit.live(root, s.x, s.y, s.z), start = spot('salen')
     // The gate in Mora, and the field in Sälen where they all stand waiting.
     for (const x of [-0.42, 0.42]) { kit.box(g, FALU, 0.09, 0.62, 0.09, 0, 0, x); kit.box(g, WHITE, 0.1, 0.04, 0.1, 0, 0.6, x) } kit.box(g, FALU, 0.08, 0.17, 0.98, 0, 0.62, 0); const board = kit.sign(g, 'MÅL · MORA', 0.13, -0.048, 0.705, 0, { bg: WHITE, ink: '#1c3f77', font: '800 84px system-ui, sans-serif' }); board.rotation.y = -Math.PI / 2; const back = kit.sign(g, 'MÅL · MORA', 0.13, 0.048, 0.705, 0, { bg: WHITE, ink: '#1c3f77', font: '800 84px system-ui, sans-serif' }); back.rotation.y = Math.PI / 2
     const line = new T.CatmullRomCurve3([...COURSE.map(([a, b]) => { const v = land.locate(a, b); return V(v.x, 0, v.z) }), V(s.x + 0.3, 0, s.z)]), N = 120, course = line.getSpacedPoints(N).map((v) => V(v.x, floor(v.x, v.z), v.z)); g.rotation.y = Math.atan2(-(course[N].z - course[N - 8].z), course[N].x - course[N - 8].x)

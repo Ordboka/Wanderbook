@@ -10,7 +10,7 @@ const plan = {
   relief, border, water, perKm: 0.112, rise: 1.5, rim: 19, center: [61.06, 14.42],
   spots: {
     mine: [60.67, 15.74, 1.2], paint: [60.9, 15.98, 0.95], toilet: [60.44, 15.4, 1.15], horse: [60.13, 16.22, 1.05], midsummer: [60.66, 15.06, 1.15], dalhalla: [60.98, 15.24, 1.05],
-    siljan: [61.1, 14.8, 0.5], mora: [61.0, 14.53, 0.8], salen: [61.155, 13.22, 0.7], tjikko: [61.64, 12.68, 0.85],
+    siljan: [61.1, 14.8, 0.5], gate: [61.05, 14.36, 0.8], mora: [61.005, 14.54, 0.62], salen: [61.155, 13.22, 0.7], tjikko: [61.64, 12.68, 0.85],
   },
   routes: [
     { name: 'osterdal', kind: 'river', via: [4, 0, 5, 1, 6, 3, 7, 2], wide: 0.17 },
