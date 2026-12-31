@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
-import { TAU, dice, lerp } from '@/engine/ease'
+import { dice, lerp } from '@/engine/ease'
 import { clock } from '@/engine/kit'
 import { dress, shuttle, type Line } from '../land'
 import { home } from '../shared'
@@ -23,16 +23,13 @@ export default defineScene(place, {
     locate(land.locate); beyond(land)
 
     // Nothing tall between a find and the camera, which is in the south-east.
-    for (const k of ['castle', 'mills', 'birds', 'stone', 'thermo', 'carver'] as const) { const s = land.spot(k); for (const n of [0.55, 1.3]) for (const w of [-0.7, 0, 0.7]) land.keep(s.x + front[0] * (s.r + n) + front[1] * w, s.z + front[1] * (s.r + n) - front[0] * w, 0.5) }
+    for (const k of ['kalmar', 'mills', 'fort', 'birds', 'stone', 'thermo', 'carver', 'wels'] as const) { const s = land.spot(k); for (const n of [0.55, 1.3]) for (const w of [-0.7, 0, 0.7]) land.keep(s.x + front[0] * (s.r + n) + front[1] * w, s.z + front[1] * (s.r + n) - front[0] * w, 0.5) }
     { const s = land.spot('mills'); land.keep(s.x + front[1] * 1.35, s.z - front[0] * 1.35, 0.4) }
 
     // ---------- what stands alone ----------
     /** A free spot nearby, or nothing: Öland is narrow. */
     const room = (lat: number, lon: number, r: number) => { const p = land.clearing(lat, lon, r); return land.reserved(...p, 0) ? p : undefined }
     { const s = land.spot('borgholm'); const g = kit.group(root, s.x - 0.12, land.floor(s.x - 0.12, s.z - 0.08) - 0.01, s.z - 0.08); g.rotation.y = 0.3; ruin(kit, g, 0.27) }
-    { // Eketorp: a round wall with houses along the inside, sharp ends to the middle.
-      const s = land.spot('eketorp'), g = kit.group(root, s.x, land.floor(s.x, s.z), s.z); for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (i % 13 !== 6) kit.box(g, ['#c9c3b2', '#b7b1a1', '#d5cfbd'][i % 3], 0.1, 0.1 + 0.02 * dice(i, 1), 0.07, Math.sin(a) * 0.36, -0.01, Math.cos(a) * 0.36).rotation.y = a } for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU + 0.2; if (i % 5 === 3) continue; const h = kit.group(g, Math.sin(a) * 0.25, 0, Math.cos(a) * 0.25); h.rotation.y = a; kit.cut(h, '#a8925f', [[-0.055, 0.015], [0.055, 0.015], [0, 0.1]], 0.15, 0, 0, 0) } kit.cut(g, '#a8925f', [[-0.06, 0.015], [0.06, 0.015], [0, 0.11]], 0.15)
-    }
     { const s = land.spot('erik'), g = kit.group(root, s.x, land.floor(s.x, s.z), s.z); g.rotation.y = FACE; lighthouse(kit, g, 0.72) }
     const churches: [number, number][] = []
     for (const [lat, lon] of [[56.55, 16.41], [56.99, 16.82], [57.27, 17.02], [56.83, 16.62], [56.45, 16.05], [56.9, 16.25], [57.05, 16.3], [57.67, 15.92], [57.45, 15.75], [57.86, 16.42], [57.63, 16.35], [56.75, 15.98], [57.3, 15.68]]) { const p = room(lat, lon, 0.32); if (p) { church(kit, root, ...p, land.floor(...p) - 0.01, 0.9); churches.push(p) } }
