@@ -31,7 +31,7 @@ export function oak(kit: Kit, p: T.Object3D, x: number, z: number, h: number, y:
 }
 /** Stones that had to go somewhere: a dry wall along a line of [x, z], on the ground. */
 export function wall(kit: Kit, p: T.Object3D, line: P2[], floor: (x: number, z: number) => number, ok: (x: number, z: number) => boolean) {
-  for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(long / 0.058); for (let i = 0; i < n; i++) { const f = i / n, x = a[0] + (b[0] - a[0]) * f + 0.012 * (dice(i, k) - 0.5), z = a[1] + (b[1] - a[1]) * f + 0.012 * (dice(k, i) - 0.5); if (!ok(x, z)) continue; const s = kit.box(p, ['#9a9a97', '#83858a', '#b3b2ac', '#8d8a84'][(i * 3 + k) % 4], 0.06 + 0.02 * dice(i, 3), 0.045 + 0.022 * dice(i, 4), 0.05, x, floor(x, z) - 0.015, z); s.rotation.y = dice(i, 7) * 3 } }
+  for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(long / 0.058); for (let i = 0; i < n; i++) { const f = i / n, x = a[0] + (b[0] - a[0]) * f + 0.012 * (dice(i, k) - 0.5), z = a[1] + (b[1] - a[1]) * f + 0.012 * (dice(k, i) - 0.5); if (!ok(x, z)) continue; const s = kit.box(p, ['#9a9a97', '#83858a', '#b3b2ac', '#8d8a84'][(i * 3 + k) % 4], 0.06 + 0.02 * dice(i, 3), 0.045 + 0.022 * dice(i, 4), 0.05, x, floor(x, z) - 0.015 + 0.009 * dice(k, i + 9), z); s.rotation.y = dice(i, 7) * 3 } }
 }
 let veil: T.Texture | undefined
 /** Mist that lies on a lake: a few soft sheets on top of each other, so that it has no edge. */
@@ -89,7 +89,7 @@ export function horse(kit: Kit, p: T.Object3D, color = '#8a5a36', coat?: string)
 }
 /** The ferry to Visingsö: white and yellow, and the same at both ends. */
 export function ferry(kit: Kit, p: T.Object3D, len = 0.6) {
-  const f = kit.live(p), hull = kit.cut(f, '#f3f3ee', [[-len / 2 + 0.05, 0], [len / 2 - 0.05, 0], [len / 2, 0.09], [-len / 2, 0.09]], len * 0.3); hull.name = 'hull'; kit.box(f, '#e7b93a', len * 0.94, 0.02, len * 0.31, 0, 0.07, 0)
+  const f = kit.live(p), hull = kit.cut(f, '#f3f3ee', [[-len / 2 + 0.05, 0], [len / 2 - 0.05, 0], [len / 2, 0.09], [-len / 2, 0.09]], len * 0.3); hull.name = 'hull'; kit.box(f, '#e7b93a', len * 0.94, 0.02, len * 0.31, 0, 0.066, 0)
   for (const s of [-1, 1]) kit.box(f, '#f3f3ee', len * 0.62, 0.05, 0.02, 0, 0.09, s * len * 0.14); kit.box(f, '#f3f3ee', 0.13, 0.08, len * 0.3, 0, 0.14, 0); kit.box(f, kit.window, 0.135, 0.03, len * 0.305, 0, 0.17, 0); kit.box(f, '#e7b93a', 0.05, 0.07, 0.05, 0, 0.22, 0); for (const [x, c] of [[-0.16, '#c8402f'], [0.15, '#3f78b5']] as const) kit.box(f, c, 0.09, 0.045, 0.05, x, 0.09, 0)
   return f
 }

@@ -79,6 +79,8 @@ Less certain than the rest:
 ## Sweden
 The colours are in [src/locations/sweden/vehicles.ts](src/locations/sweden/vehicles.ts), with the same shapes. The trains were checked against photographs at [nic.funet.fi](https://www.nic.funet.fi/pub/pics/railways/Sweden/). A bus or a boat is added with the county where it runs, and its comment says where it was seen. The fast boat in Stockholm has a shape of its own, after Waxholmsbolaget's [Värmdö](https://skargardsguiden.se/bat/B17) and [Vånö](https://skargardsguiden.se/bat/B15).
 
+Every county has its own bus stop signs, and they stand by the roads on its map: [src/locations/sweden/busstops.ts](src/locations/sweden/busstops.ts), after the photographs at [GeoHints](https://geohints.com/meta/signs/busStop). `dress()` puts them up by itself.
+
 ## Sources
 Mostly photographs on these pages:
 - Trains: [Norske tog, lines](https://www.norsketog.no/en/lines), [Vy trains](https://mirrors.nic.funet.fi/index/railways/Norway/Vy/index.html), [SJ trains](https://mirrors.nic.funet.fi/index/railways/Norway/sj/index.html), [Railcolor News](https://railcolornews.com/?p=73338), [LKAB's ore engines](https://en.wikipedia.org/wiki/IORE), [Flåm Line](https://en.wikipedia.org/wiki/Fl%C3%A5m_Line)

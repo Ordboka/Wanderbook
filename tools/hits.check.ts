@@ -53,9 +53,19 @@ it('hits', async () => {
     for (const [id, { show, target }] of list) { rest(); world.root.updateMatrixWorld(true); const mine = all.filter((u) => kin(u, target)), f = index(all.filter((u) => !kin(u, target) && !['gull', 'car'].includes(u.userData.kind))); for (let t = 0.2; t < show.seconds; t += 0.3) { world.rehearse(show, t); target.updateMatrixWorld(true); compare(mine, f, +t.toFixed(1), id) } world.rehearse(show, 0) }
   }
   if (MODE === 'life') {
-    const before = new Map(all.map((u) => [u, u.matrixWorld.clone()])); for (let t = 0; t < 30; t++) world.update(0.05, 0.4); world.root.updateMatrixWorld(true)
-    const moving = all.filter((u) => u.parent === world.root && u.matrixWorld.elements.some((e, i) => Math.abs(e - before.get(u)!.elements[i]) > 0.15)), f = index(all.filter((u) => !moving.some((m) => kin(u, m)))); const sub = all.filter((u) => moving.some((m) => kin(u, m)))
-    for (let i = 0; i < 260; i++) { world.update(0.05, 0.4); world.root.updateMatrixWorld(true); compare(sub, f, +world.time.toFixed(1), 'life') }
+    // Four minutes, because a train can take that long to come round. Whatever has been somewhere else in that time moves. Wheels on rails and tyres on roads are not hits, so only what overlaps over some height counts, and each pair of lines in the code is told once.
+    const STEP = 0.25, LONG = 240, before = new Map(all.map((u) => [u, u.matrixWorld.clone()])), roams = new Set<T.Object3D>(), top = (u: any) => { while (u.parent && u.parent !== world.root) u = u.parent; return u }
+    const start = world.time; for (let t = 0; t < LONG; t += 2.5) { world.update(2.5, 0.4); world.root.updateMatrixWorld(true); for (const u of all) if (!roams.has(u) && u.matrixWorld.elements.some((e, i) => i > 11 && Math.abs(e - before.get(u)!.elements[i]) > 0.3)) roams.add(top(u)) }
+    const sub = all.filter((u) => roams.has(top(u))), f = index(all.filter((u) => !roams.has(top(u)))), told = new Map<string, { n: number; w: string }>(), line = (u: T.Object3D) => `${u.userData.tag}`
+    world.update(STEP - (world.time - start) % STEP, 0.4)
+    for (let t = 0; t < LONG; t += STEP) {
+      world.update(STEP, 0.4); world.root.updateMatrixWorld(true); const now = new Map<number, T.Object3D[]>()
+      for (const u of sub) {
+        const hit = new Map<T.Object3D, number[]>(); for (const c of cells(u)) { for (const o of [...(f.get(c) ?? []), ...(now.get(c) ?? [])]) if (top(o) !== top(u)) (hit.get(o) ?? hit.set(o, []).get(o)!).push((c % 2000) - 200); (now.get(c) ?? now.set(c, []).get(c)!).push(u) }
+        for (const [o, ys] of hit) { const low = Math.min(...ys) * CELL, high = Math.max(...ys) * CELL; if (ys.length < 5 || high - low < 0.09) continue; const k = `${line(u)} × ${line(o)}`, at = u.getWorldPosition(new T.Vector3()); if (ys.length > (told.get(k)?.n ?? 0)) told.set(k, { n: ys.length, w: `${ys.length}\ty ${low.toFixed(2)}..${high.toFixed(2)}\tt=${world.time.toFixed(0)}\tat (${at.x.toFixed(1)}, ${at.z.toFixed(1)})  ${k}` }) }
+      }
+    }
+    writeFileSync(`${process.env.OUT}/hits-life.txt`, [...told.values()].sort((a, b) => b.n - a.n).map((r) => r.w).join('\n')); return
   }
   const rows = [...best.values()].filter((r) => !/undefined\(/.test(r.w)).sort((a, b) => b.n - a.n).map((r) => `${r.n}\ty ${r.low.toFixed(2)}..${r.high.toFixed(2)}\tt=${r.t}\t${r.w}`)
   writeFileSync(`${process.env.OUT}/hits-${MODE}.txt`, rows.join('\n'))

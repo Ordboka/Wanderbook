@@ -101,7 +101,7 @@ export function ice(kit: Kit, root: T.Object3D) {
   const swept = medvind.getSpacedPoints(140)
   for (let i = 0; i < 420; i++) {
     const x = (dice(i, 61) * 2 - 1) * R, z = (dice(i, 62) * 2 - 1) * R, l = 0.45 + dice(i, 63), w = 0.12 + 0.22 * dice(i, 64); if (Math.hypot(x, z) > R - l || inland(x, z) > -0.12 || swept.some((q) => Math.hypot(q.x - x, q.z - z) < l * 0.55 + 0.25)) continue
-    const m = kit.disk(root, i % 3 ? '#eef5f9' : '#dcebf4', 1, 0.008 + 0.004 * dice(i, 65), x, ICE, z, 1, 12); m.scale.set(l, 1, w); m.rotation.y = -0.5 + 0.35 * dice(i, 66)
+    const m = kit.disk(root, i % 3 ? '#eef5f9' : '#dcebf4', 1, i % 3 ? 0.012 : 0.009, x, ICE, z, 1, 12); m.scale.set(l, 1, w); m.rotation.y = -0.5 + 0.35 * dice(i, 66)
   }
   const lay = (c: string, wide: number, y: number) => { const pos: number[] = [], n = 300; let old: number[][] | undefined; for (let i = 0; i <= n; i++) { const p = medvind.getPointAt(i / n), d = medvind.getTangentAt(i / n), k = Math.hypot(d.x, d.z), now = [-1, 1].map((s) => [p.x - (d.z / k) * wide * s, y, p.z + (d.x / k) * wide * s]); if (old) for (const v of [old[1], now[1], old[0], old[0], now[1], now[0]]) pos.push(...v); old = now } const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return kit.mesh(lane, g, c) }
   lay('#fbfdfe', 0.42, ICE + 0.018); lay('#6ea6c8', 0.26, ICE + 0.026); lay('#7fb4d2', 0.1, ICE + 0.029)
