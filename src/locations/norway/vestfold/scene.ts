@@ -671,6 +671,29 @@ export default defineScene(place, {
     const bathers = [[7.35, 11.55 - 0.1, '#e0402f'], [4.8, 12.85, '#2f7fc1']].map(([x, z, c], i) => { const g = kit.live(root, x as number, 0, z as number); kit.ball(g, '#f0c09a', 0.06, 0, 0.09, 0); kit.ball(g, c as string, 0.062, 0, 0.12, 0, 0.045); return { g, i } })
     // People in the towns.
     for (const [x, z, c, t, s] of [[7.01, -1.72, '#d8573c', 0.3, 0], [8.05, -1.72, '#2f7fc1', 2, 1], [8.57, -1.72, '#e2b04a', 1, 0], [-1.65, 7.65, '#7a4fa0', 1, 1], [0.02, 7.95, '#3f8f7a', -0.6, 0], [-5.9, 11.85, '#e36fa0', 0.6, 1], [7.75, -8.8, '#d8573c', 1.4, 0], [6.65, 11.9, '#2f7fc1', 0.4, 0], [8.2, -12.95 + 0.1, '#e2b04a', 1.2, 1], [3.75, -15.85, '#3f64a8', 1.4, 0], [3.95, -15.1, '#d8573c', 1.6, 1]] as const) { const g = doll(kit, root, c, x, G, z, { turn: t, skirt: !!s, hair: ['#6d4630', '#e0b04a', '#2b2024'][Math.floor(dice(x, z) * 3)] }); g.scale.setScalar(0.72); g.userData.live = false }
+    // On a bench by the shore, a little east of Tønsberg, two people have come to look at the sea. Mostly they look at each other. Nobody counts them.
+    {
+      const nook = kit.group(root, 10.08, G, -4.85), wood = '#9a6b42', iron = '#33394a'; nook.rotation.y = 0.95; nook.scale.setScalar(0.74)
+      for (const z of [-0.055, 0.005, 0.065]) kit.box(nook, wood, 0.62, 0.02, 0.05, 0, 0.12, z)
+      for (const y of [0.19, 0.25]) kit.box(nook, wood, 0.62, 0.045, 0.018, 0, y, -0.115)
+      for (const s of [-1, 1]) { kit.box(nook, iron, 0.025, 0.12, 0.025, s * 0.26, 0, 0.065); kit.box(nook, iron, 0.025, 0.3, 0.02, s * 0.26, 0, -0.095); kit.box(nook, iron, 0.025, 0.02, 0.17, s * 0.26, 0.105, -0.015) }
+      const sit = (x: number, coat: string, trousers: string, hair: string, size: number) => {
+        const one = kit.person(nook, x, 0.14 * (1 - size), 0, { coat, trousers, hair, size }); one.legL.visible = one.legR.visible = false
+        const floor = -one.g.position.y / size
+        for (const s of [-1, 1]) { kit.rod(one.g, trousers, [s * 0.045, 0.178, 0.02], [s * 0.047, 0.178, 0.155], 0.035); kit.rod(one.g, trousers, [s * 0.047, 0.178, 0.155], [s * 0.047, floor + 0.03, 0.165], 0.03); kit.box(one.g, '#2b2430', 0.065, 0.035, 0.11, s * 0.047, floor, 0.185) }
+        return one
+      }
+      const she = sit(-0.108, '#e8b04a', '#4f6f9c', '#70452a', 0.94), he = sit(0.108, '#3f64a8', '#3a3f4c', '#2a1f1e', 1.02), brown = '#70452a'
+      kit.ball(she.head, brown, 0.078, 0, 0.0, -0.045, 0.115, 0.05); for (const s of [-1, 1]) kit.ball(she.head, brown, 0.026, s * 0.076, 0.03, 0.005, 0.085, 0.036) // long hair
+      for (const a of [she.armL, she.armR, he.armR]) a.rotation.x = -0.85; she.armL.rotation.z = 0.25; he.armR.rotation.z = -0.2
+      he.armL.visible = false; kit.tube(he.g, '#3f64a8', [[-0.07, 0.315, -0.01], [-0.12, 0.3, -0.085], [-0.21, 0.285, -0.095], [-0.285, 0.265, -0.035]], 0.027); kit.ball(he.g, '#f0c09a', 0.028, -0.292, 0.255, -0.01) // his arm around her
+      every((now) => {
+        // A look at the sea, a look at each other that goes on a bit too long, and then her head on his shoulder.
+        const t = now % 18, hers = hold(t, 2, 2.7, 7.4, 8.2), his = hold(t, 3.2, 3.9, 7.8, 8.6), rest = hold(t, 8.8, 10.2, 16.4, 17.6), b = Math.sin(now * 1.6)
+        she.head.rotation.set(0.05 * rest - 0.1 * hers, 0.78 * hers + 0.15 * rest, -0.1 - 0.4 * rest); he.head.rotation.set(0.1 * his, -0.78 * his - 0.12 * rest, 0.05 + 0.2 * rest)
+        she.g.rotation.z = -0.03 - 0.05 * rest + 0.006 * b; he.g.rotation.z = 0.006 * b
+      })
+    }
     every((t) => {
       // It waits at the platform, goes to Larvik and into the hill, and comes back. When somebody taps the station, whatever stands there leaves northwards through the rock,
       // the next train comes in from the tunnel, and once the passenger is off it goes on as usual.
