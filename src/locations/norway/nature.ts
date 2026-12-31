@@ -38,9 +38,9 @@ const wider = (ring: P2[], by: number) => {
 interface River { pts: T.Vector3[]; wide: number }
 const WIDE: Record<string, number> = { glomma: 0.085, glommaSouth: 0.1, tana: 0.08 }
 
-/** Digs the lakes and the rivers of Norway into the land. `raw` is the ground before that, with the beds of the railways in it, and `rail` how far it is to the nearest one. `doors` is where the landmarks stand: the rivers go around them. */
-export function waters(spot: Spot, raw: Height, rail: Height, doors: Coord[]) {
-  const stand = doors.map(([lat, lon]) => spot(lat, lon)), free = (x: number, z: number) => Math.min(rail(x, z), ...stand.map((v) => Math.hypot(v.x - x, v.z - z) - 0.62))
+/** Digs the lakes and the rivers of Norway into the land. `raw` is the ground before that, with the beds of the railways in it, and `rail` how far it is to the nearest one. `taken` is where the landmarks and the flagpole stand: the rivers go around them. */
+export function waters(spot: Spot, raw: Height, rail: Height, taken: P2[]) {
+  const free = (x: number, z: number) => Math.min(rail(x, z), ...taken.map(([a, b]) => Math.hypot(a - x, b - z) - 0.62))
   const inland = lakes(spot, (ring) => {
     const hs = ring.map(([x, z]) => raw(x, z)).sort((a, b) => a - b)
     // A lake by the railway lies below the rails.
@@ -78,6 +78,7 @@ export function waters(spot: Spot, raw: Height, rail: Height, doors: Coord[]) {
       if (r.d < REACH) y = lerp(Math.min(y, r.y - 0.04), y, ramp(r.d, 0.03, REACH - 0.05))
       const before = y, track = rail(x, z), bank = 0.2 - track // no train runs through a lake
       for (const l of inland) { const d = Math.max(bank, shore(l, x, z, 0.35)); if (d < 0.35) y = d < 0.05 ? l.y - 0.07 : lerp(l.y + 0.02, Math.max(y, l.y + 0.02), ramp(d, 0.1, 0.35)) }
+      if (r.d < 0.05) y = Math.min(y, Math.max(before, r.y - 0.04)) // the bank of a lake does not close the mouth of a river
       return track < 0.3 ? Math.min(y, before) : y
     },
     draw(kit: Kit, root: T.Object3D) {
