@@ -63,7 +63,7 @@ In the 1890s eight families and a few bachelors lived out here, next to the thin
     },
     ships: {
       name: 'Two ships of stone',
-      icon: '🗿',
+      icon: '⛵',
       fact: 'At Anundshög, by one of the biggest burial mounds in Sweden, two ships lie in the grass. They are made of standing stones, and each is more than 50 metres long. They have been nose to nose since the Viking Age. Neither has given way.',
       more: `Nobody knows for certain what they were for. They may have been a rich family’s way of showing off. Or they stood for Skidbladner, the ship of the god Frey, which always had the wind behind it and sailed just as well on land as at sea.
 

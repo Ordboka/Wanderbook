@@ -149,7 +149,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
       seconds: 19.5, solo: true,
       cues: [[0.5, () => { sound.hiss({ from: 140, to: 320, dur: 1.3, vol: 0.12 }); sound.note(38, { voice: 'brass', dur: 1.2, vol: 0.12 }) }], [1.7, () => sound.note(45, { voice: 'brass', dur: 0.9, vol: 0.1 })], ...Array.from({ length: 5 }, (_, i): Cue => [2.7 + i * 0.3, () => sound.note(33, { voice: 'wood', dur: 0.12, vol: 0.22 })]), [4.1, () => { sound.glide(500, 150, { dur: 0.45, vol: 0.07, type: 'sawtooth' }); sound.note(28, { voice: 'wood', dur: 0.4, vol: 0.25 }) }], [4.8, () => sound.tune('48:.5 48:.5 51:1', { bpm: 190, voice: 'brass', vol: 0.1 })], [5.7, () => sound.tune('60:.5 60:.5 63:1', { bpm: 190, voice: 'brass', vol: 0.08 })], ...[6.7, 8.2, 9.7].map((q): Cue => [q, () => sound.hiss({ from: 260, to: 480, dur: 0.6, vol: 0.09 })]), [7.4, () => sound.note(55, { voice: 'wood', dur: 0.12, vol: 0.18 })], [8.9, () => sound.note(55, { voice: 'wood', dur: 0.12, vol: 0.18 })], [10.6, () => sound.glide(330, 180, { dur: 0.7, vol: 0.05 })], [11.6, () => sound.tune('67:1 64:1 62:1 60:2', { bpm: 130, voice: 'glass', vol: 0.09 })], [16, () => { for (const d of [0, 0.32]) sound.glide(430, 390, { dur: 0.24, vol: 0.06, type: 'sawtooth', delay: d }) }]],
       play: pose,
-      focus: 0.066, look: [0, 0.42, 0.16], walk: [[0, 0, 27], [4.1, 0, 27], [5, 0, 24, 0.76], [10.9, 0, 24, 0.76], [12.6, 0, 27, 0.95], [14.4, 0, 30, 0.85], [17.3, 0, 30, 0.85], [19, 0, 27]], photo: 5.0,
+      focus: 0.086, look: [0, -0.12, 0.42], walk: [[0, 0, 27], [4.1, 0, 27], [5, 0, 24, 0.84], [10.9, 0, 24, 0.84], [12.6, 0, 27, 0.95], [14.4, 0, 30, 0.88], [17.3, 0, 30, 0.88], [19, 0, 27]], photo: 5.0,
     })
   }
 }
