@@ -83,13 +83,6 @@ export function townHall(kit: Kit, p: T.Object3D) {
   for (const a of [0, 1, 2, 3]) { const s = kit.group(t, 0, 0.8, 0); s.rotation.y = a * Math.PI / 2; const d = kit.disk(s, '#fbf6e6', 0.05, 0.012, 0, 0, 0.115, 0.05, 14); d.rotation.x = Math.PI / 2; kit.box(s, '#23232b', 0.008, 0.035, 0.006, 0, 0, 0.13); kit.box(s, '#23232b', 0.026, 0.008, 0.006, 0.011, -0.002, 0.13) }
   return g
 }
-/** The rune stone of Frösön: grey, with the snake and its runes in red. */
-export function runeStone(kit: Kit, p: T.Object3D, x: number, y: number, z: number, h = 0.34) {
-  const g = kit.group(p, x, y, z); g.scale.setScalar(h); kit.cut(g, '#a5a39c', [[-0.24, 0], [0.24, 0], [0.27, 0.4], [0.2, 0.85], [0.03, 1], [-0.16, 0.9], [-0.27, 0.5]], 0.14)
-  const loop: P3[] = [[-0.12, 0.12, 0.08], [-0.17, 0.5, 0.08], [-0.08, 0.8, 0.08], [0.08, 0.84, 0.08], [0.17, 0.6, 0.08], [0.13, 0.25, 0.08], [0.02, 0.2, 0.08], [-0.03, 0.45, 0.08], [0.05, 0.6, 0.08]]; kit.tube(g, '#a8352b', loop, 0.02)
-  for (let i = 0; i < 6; i++) { const [u, v] = loop[1 + i]; kit.rod(g, '#7e241f', [u * 0.86, v * 0.98 - 0.02, 0.09], [u * 0.98, v * 0.98 + 0.05, 0.09], 0.008) }
-  return g
-}
 /** White trunk, and leaves in one of the yellows that a birch has for ten days a year. */
 export function birch(kit: Kit, p: T.Object3D, x: number, y: number, z: number, h: number, i: number) {
   const g = kit.group(p, x, y, z), c = ['#e8b52f', '#f0c443', '#d99a2b', '#e3c14e', '#c9b04a'][i % 5]; g.scale.setScalar(h)

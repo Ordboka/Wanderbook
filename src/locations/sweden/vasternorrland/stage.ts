@@ -18,7 +18,7 @@ export const umlaut = (strokes: Stroke[]) => strokes.filter((s) => s.long < 0.1)
 export const along = (strokes: Stroke[], starts: number[], gap: number) => strokes.flatMap((s, i) => dots([s], gap).map((d, k, all) => ({ ...d, at: starts[i] + ((k + 0.5) / all.length) * s.long })))
 /** Clouds, gulls, boats, trains and cars stay away while the show is on. The sights, the finds and the steam of the mill stay. */
 export function hush({ root, target }: Stagehand) {
-  const stay = new Set<T.Object3D>(['uplift', 'bridge', 'stone', 'elk', 'herring', 'stamp'].map(target)), mill = ground().spot('mill')
+  const stay = new Set<T.Object3D>(['uplift', 'bridge', 'elk', 'herring', 'stamp'].map(target)), mill = ground().spot('mill')
   for (const o of root.parent?.children ?? []) if (o !== root && o.userData.live && !stay.has(o) && Math.hypot(o.position.x - mill.x, o.position.z - mill.z) > 1.2) away(root, o)
 }
 /** A piece of the map with its own directions: +x to the right and +z towards the audience. `out` says where something in it is on the map. */

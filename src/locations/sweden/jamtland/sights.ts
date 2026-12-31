@@ -3,7 +3,7 @@ import * as T from 'three'
 import { boing, dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import type { P3 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
-import { WHITE, doll, face, home, limb, show } from '../shared'
+import { doll, face, limb, show } from '../shared'
 import { INTO, OUT, ground } from './ground'
 import { band, birch, patch, pavilion } from './models'
 
@@ -66,56 +66,6 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
         show(today, 1 - hold(t, 0.1, 0.6, 13.3, 13.8))
       },
       focus: 0.11, look: [0.02, 0.5, 0.1], walk: [[0, 0, 42]], photo: 6.5,
-    })
-  }
-
-  // ---------- Åre ----------
-  {
-    const s = spot('are'), g = kit.live(root, s.x, s.y, s.z), R = 1.55, X = -0.2, A = V(X, 0.07, 0.74), B = V(X, 0.62, 0.06)
-    const hill = (x: number, z: number) => {
-      const px = x - 0.12, pz = z + 0.52, d = Math.hypot(px * (px > 0 ? 0.82 : 0.95), pz * (pz > 0 ? 0.86 : 1.35)), a = Math.atan2(pz, px)
-      let y = 1.5 * Math.max(0, 1 - d / 1.2) ** 1.25 * (1 + 0.1 * Math.sin(a * 5 + 1) * Math.min(1, d * 3) + 0.05 * Math.sin(a * 11 + d * 9)); y += 0.22 * Math.max(0, 1 - Math.hypot(x + 0.75, z + 0.35) / 0.55)
-      const bed = z > A.z ? A.y : lerp(A.y, B.y, (A.z - z) / (A.z - B.z)) - 0.045; if (z > B.z - 0.2 && z < A.z + 0.1) y = lerp(z < B.z ? B.y - 0.045 : bed, y, ramp(Math.abs(x - X), 0.13, 0.36) * 1 + (z < B.z ? ramp(B.z - z, 0.05, 0.2) * (1 - ramp(Math.abs(x - X), 0.13, 0.36)) : 0))
-      return Math.max(y, 0.02) * ramp(R - Math.hypot(x, z), 0, 0.2) - 0.015
-    }
-    patch(kit, g, R, 0.09, hill, (y, steep, w) => y > 1.28 ? '#f3f7f9' : y > 1.0 ? ['#8f8a86', '#a09890', '#837f80'][Math.floor(w * 3)] : y > 0.7 ? ['#b0563a', '#a8683f', '#c0703c', '#99835a'][Math.floor(w * 4)] : y > 0.42 ? ['#c98a35', '#d6a63f', '#a98a45'][Math.floor(w * 3)] : steep > 2.2 ? '#8f8f6c' : ['#7b9a4e', '#93a552', '#b9a850', '#6f9150'][Math.floor(w * 4)])
-    // The railway of 1910, with a passing loop in the middle, and a cable under it.
-    const along = (k: number, side = 0) => V(lerp(A.x, B.x, k) + side * 0.055 * ramp(1 - Math.abs(k - 0.5) * 2, 0.62, 0.86), lerp(A.y, B.y, k), lerp(A.z, B.z, k)), tilt = Math.atan2(B.y - A.y, A.z - B.z)
-    for (let i = 0; i <= 26; i++) { const v = along(i / 26), loop = Math.abs(i / 26 - 0.5) < 0.19; kit.box(g, '#6b5344', loop ? 0.24 : 0.13, 0.014, 0.022, v.x, v.y - 0.02, v.z).rotation.x = tilt }
-    for (const side of [-1, 1]) for (const rail of [-0.034, 0.034]) kit.tube(g, '#4c4650', Array.from({ length: 13 }, (_, i): P3 => { const v = along(i / 12, side); return [v.x + rail, v.y, v.z] }), 0.007)
-    const chalet = (x: number, z: number, w: number, d: number, h: number, turn: number, wall = '#4b362c', y = hill(x, z)) => { kit.box(g, '#8f887e', w * 1.02, 0.12, d * 1.02, x, y - 0.1, z).rotation.y = turn; return kit.house(g, wall, x, z, { w, d, h, y, turn, roof: '#7f8b94', trim: WHITE, pitch: 0.5, chimney: false }) }
-    chalet(X, 0.88, 0.2, 0.18, 0.13, 0); chalet(X, -0.04, 0.2, 0.2, 0.14, 0, '#4b362c', B.y - 0.04); chalet(X + 0.3, 0.02, 0.16, 0.28, 0.15, 1.35, '#5a4030', hill(X + 0.3, 0.08) + 0.03)
-    // The village below: hotels, red cottages, and the old stone church.
-    for (const [x, z, t, w, i] of [[-0.62, 0.98, 0.3, 0, 0], [-0.92, 0.72, 0.9, 0, 1], [-0.2, 1.3, -0.1, 0, 3], [-0.52, 1.24, 0.1, 0, 4], [0.86, 0.86, -0.7, 1, 5], [1.12, 0.52, -1, 0, 6]] as const) home(kit, g, w ? 'ochre' : 'falu', x, z, { w: 0.15, d: 0.21, h: 0.12, y: hill(x, z), turn: t, i })
-    const inn = kit.group(g, 0.56, hill(0.56, 1.0), 1.0); inn.rotation.y = -0.2; kit.house(inn, '#e2c98f', 0, 0, { w: 0.2, d: 0.38, h: 0.24, turn: Math.PI / 2, roof: '#8f4f3c', floors: 2, chimney: false, trim: WHITE })
-    for (const [x, z, h, i] of [[-0.62, 0.52, 0.34, 0], [-0.8, 0.3, 0.32, 1], [-0.46, 0.34, 0.28, 2], [0.72, 0.5, 0.34, 3], [0.95, 0.24, 0.36, 4], [0.98, -0.1, 0.32, 5], [-1.05, 0.38, 0.36, 6], [-1.16, 0.02, 0.32, 7], [1.2, 0.1, 0.36, 8], [-0.52, 0.72, 0.3, 9], [1.22, -0.36, 0.34, 10], [-0.98, -0.62, 0.34, 11]] as const) { const y = hill(x, z) - 0.03; if (i % 2) birch(kit, g, x, y, z, h, i); else kit.spruce(g, x, z, h, y, { color: ['#2c5f48', '#356a48'][(i / 2) % 2] }) }
-    // The two that hold each other up.
-    const cars = [0, 1].map(() => { const c = kit.live(g), o = kit.group(c, 0, 0, 0); for (let i = 0; i < 3; i++) { kit.box(o, '#a8322c', 0.095, 0.075, 0.07, 0, 0.012 + i * 0.03 * 1.6, 0.07 - i * 0.07); kit.box(o, kit.window, 0.099, 0.035, 0.05, 0, 0.05 + i * 0.048, 0.07 - i * 0.07); kit.box(o, '#f0e6cc', 0.105, 0.012, 0.076, 0, 0.087 + i * 0.048, 0.07 - i * 0.07) } return c })
-    const ride = (k: number) => cars.forEach((c, i) => c.position.copy(along(i ? 1 - k : k, i ? 1 : -1)))
-    // And the cable car to the top, which came 66 years later.
-    const modern = kit.live(g), low = V(0.66, 0.3, 0.72), high = V(0.2, 1.52, -0.42); kit.box(modern, '#d9dcdd', 0.2, 0.2, 0.2, low.x, hill(low.x, low.z) - 0.02, low.z + 0.03); kit.box(modern, '#c9ced1', 0.2, 0.14, 0.18, high.x - 0.02, hill(high.x, high.z) - 0.03, high.z - 0.02)
-    for (const o of [-0.045, 0.045]) kit.rod(modern, '#5a5f68', [low.x + o, low.y - 0.03, low.z], [high.x + o, high.y - 0.03, high.z], 0.006); const cabins = [-1, 1].map((o) => { const c = kit.live(modern); kit.box(c, '#cf2f3a', 0.075, 0.075, 0.1, 0, -0.14, 0); kit.box(c, kit.window, 0.078, 0.035, 0.09, 0, -0.105, 0); kit.rod(c, '#5a5f68', [0, -0.065, 0], [0, 0, 0], 0.007); return { c, o } })
-    // Winter, 1910.
-    const cast = kit.live(g), white = kit.live(cast); patch(kit, white, R - 0.02, 0.1, hill, (y, steep, w) => (w > 0.8 ? '#e3edf3' : '#f8fbfd'), { lift: 0.022 })
-    const RUN = [V(0.02, 0, 0.1), V(0.16, 0, 0.22), V(0.42, 0, 0.3), V(0.5, 0, 0.44), V(0.3, 0, 0.56), V(0.06, 0, 0.62), V(0.02, 0, 0.76), V(0.1, 0, 0.92)], track = new T.CatmullRomCurve3(RUN), steps = track.getSpacedPoints(50).map((v) => V(v.x, hill(v.x, v.z) + 0.035, v.z)); band(kit, white, '#b9d7e6', steps.map((v): P3 => [v.x, v.y, v.z]), () => 0.13)
-    const COAT = ['#7a3a4a', '#3f6a58', '#c79a3a', '#34507a'], bob = kit.live(cast), crew = COAT.map((c, i) => { const o = kit.live(bob, -0.11 + i * 0.08, 0.02, 0), d = doll(kit, o, c, { hat: ['#e9e2d0', '#a8322c', '#2f3f6a', '#e9e2d0'][i], hair: ['#6d4630', '#c9a25a', '#8a5a34', '#4a3526'][i] }); d.scale.setScalar(0.4); d.rotation.y = Math.PI / 2; d.position.y = -0.05; const arms = [-1, 1].map((e) => limb(kit, d, c, e)); return { o, arms } })
-    kit.box(bob, '#b98a52', 0.4, 0.03, 0.1, 0, 0.012, 0); for (const z of [-0.05, 0.05]) { kit.box(bob, '#5a4634', 0.42, 0.012, 0.014, 0, -0.008, z); kit.box(bob, '#9a6c3c', 0.38, 0.045, 0.01, -0.01, 0.03, z) } const wheel = kit.ring(bob, '#3a3230', 0.03, 0.006, 0.19, 0.075, 0); wheel.rotation.y = Math.PI / 2
-    const heap = kit.live(cast, 0.14, hill(0.14, 1.02) + 0.02, 1.03); for (const [x, y, z, r] of [[0, 0, 0, 0.15], [0.12, 0, 0.03, 0.1], [-0.12, 0, 0.02, 0.11]]) kit.ball(heap, '#f8fbfd', r, x, y, z, r * 0.75); const puffs = Array.from({ length: 9 }, () => { const q = kit.live(cast); kit.ball(q, '#ffffff', 0.05); return q })
-    const lady = doll(kit, cast, '#6a4a7a', { skirt: '#6a4a7a', hat: '#e9e2d0' }), wave = limb(kit, lady, '#6a4a7a', 1)
-    act('are', g, {
-      seconds: 13,
-      cues: [[0.3, () => sound.hiss({ from: 2400, to: 900, dur: 1.4, vol: 0.07 })], [1.4, () => sound.tune('74 r 74', { bpm: 300, voice: 'bell', vol: 0.12 })], [1.9, () => sound.glide(90, 130, { dur: 3.4, vol: 0.05, type: 'sawtooth' })], [6, () => sound.tune('60:.5 64:.5 67:.5 72:1', { bpm: 260, voice: 'brass', vol: 0.1 })], [6.6, () => sound.hiss({ from: 700, to: 2200, dur: 2.6, vol: 0.16 })], [6.8, () => sound.glide(420, 1100, { dur: 2.2, vol: 0.05 })], [9.25, () => { sound.hiss({ from: 900, to: 200, dur: 0.6, vol: 0.3 }); sound.note(36, { voice: 'wood', dur: 0.3, vol: 0.24 }); sparks.burst(V(s.x + 0.14, s.y + 0.3, s.z + 1), { n: 46, colors: ['#ffffff', '#dcebf3'], up: 1.8, speed: 1.2 }) }], [10.4, () => sound.tune('72:.5 72:.5 76:.5 79:1.5', { bpm: 260, voice: 'wood', vol: 0.14 })]],
-      play(t) {
-        // The snow comes, one carriage takes them up while the other comes down, and then gravity does the rest.
-        cast.visible = t > 0; const snow = hold(t, 0.2, 1.7, 11.7, 12.8); white.position.y = -0.1 * (1 - snow); white.visible = snow > 0.01; show(modern, 1 - hold(t, 0.1, 0.5, 12.4, 12.9)); ride(t > 0 ? 0.5 - 0.5 * Math.cos(Math.PI * (part(t, 1.7, 5.4) + ramp(t, 11, 12.9))) : 0)
-        const go = part(t, 6.6, 9.3) ** 1.35, i = Math.min(49.99, go * 50), k = Math.floor(i), a = steps[k], b = steps[k + 1], x = lerp(a.x, b.x, i - k), y = lerp(a.y, b.y, i - k), z = lerp(a.z, b.z, i - k); show(bob, hold(t, 5.3, 5.8, 11.9, 12.5), 1.3); bob.position.set(x, y + 0.012, z); bob.rotation.set(0, Math.atan2(-(b.z - a.z), b.x - a.x), Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z)), 'YXZ')
-        crew.forEach(({ o, arms }, j) => { o.position.y = 0.02 - 0.03 * hold(t, 9.25, 9.4, 10, 10.3) + 0.09 * Math.abs(Math.sin((t - 10.3) * 6 + j)) * hold(t, 10.3, 10.4, 11.5, 11.7); o.rotation.z = -0.25 * go * (1 - part(t, 9.3, 9.5)); arms.forEach((q) => { q.rotation.x = -1.2 - 1.6 * (hold(t, 7.4, 7.7, 9.1, 9.3) + hold(t, 10.2, 10.4, 11.6, 11.8)) + 0.2 * Math.sin(t * 13 + j) }) })
-        show(heap, hold(t, 1.2, 1.8, 12, 12.6)); heap.scale.y *= 1 - 0.45 * ramp(t, 9.25, 9.4)
-        puffs.forEach((q, j) => { const f = part(t, 9.25 + 0.03 * j, 10.1 + 0.03 * j); show(q, f > 0 && f < 1 ? 1 - f : 0, 1.6); q.position.set(0.14 + (dice(j, 1) - 0.5) * 0.7 * f, heap.position.y + 0.08 + 0.9 * f * (1 - f) + 0.1 * dice(j, 2), 0.98 + 0.35 * (dice(j, 3) - 0.3) * f) })
-        show(lady, hold(t, 1.4, 1.9, 11.9, 12.5), 0.42); lady.position.set(-0.03, hill(-0.03, 0.98) + 0.02 + 0.05 * Math.abs(Math.sin(t * 7)) * hold(t, 9.5, 9.6, 11.4, 11.6), 1.02); lady.rotation.y = 0.35; wave.rotation.x = -2.7 * hold(t, 7.8, 8.1, 11.5, 11.9) + 0.3 * Math.sin(t * 10) * hold(t, 8, 8.2, 11.4, 11.6)
-      },
-      idle(t) { const c = (t / 16) % 2, k = ramp(c < 1 ? c : 2 - c, 0.08, 0.92); ride(k); cabins.forEach(({ c: q, o }, i) => { const f = i ? 1 - k : k; q.position.set(lerp(low.x, high.x, lerp(0.1, 0.88, f)) + o * 0.045, lerp(low.y, high.y, lerp(0.1, 0.88, f)) - 0.03, lerp(low.z, high.z, lerp(0.1, 0.88, f))) }) },
-      focus: 0.135, look: [0.05, 0.72, 0.3], walk: [[0, 4, 34], [5.4, 4, 34], [7.2, 8, 36, 0.72], [11, 8, 36, 0.72], [12.6, 4, 34]], photo: 8.3,
     })
   }
 
