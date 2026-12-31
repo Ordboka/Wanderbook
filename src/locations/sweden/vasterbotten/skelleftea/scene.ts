@@ -14,7 +14,7 @@ import { town } from './town'
 
 export default defineScene(place, {
   // From the south, over the ice: the church town and the white church on the left, the tower of wood in the middle of town, and the river all along.
-  view: { yaw: 8, pitch: 34, distance: 30, target: [-0.8, 0.4, 0.4], portrait: { yaw: 8, pitch: 44, distance: 52, target: [-1, 0.4, 0.4] } },
+  view: { yaw: 8, pitch: 34, distance: 30, target: [-0.8, 0.4, 0.4], portrait: { yaw: 8, pitch: 44, distance: 41, target: [-0.6, 0.4, 0.4] } },
   outside: { snow: true, houses: 0.12, woods: 0.9 },
   sky: { day: ['#16266a', '#e79a90'], night: ['#050920', '#1a2a5e'] },
   build(world) {
@@ -36,9 +36,9 @@ export default defineScene(place, {
     const lanes = [net.lane([ways.e4, 0, 1]), net.lane([ways.e4, 1, 0]), net.lane([ways.r95, 0, 1]), net.lane([ways.r95, 1, 0]), net.lane([ways.skram, 0, 1]), net.lane([ways.skram, 1, 0])].map((l) => { const on = l.filter((p) => Math.hypot(p.x, p.z) < R - 0.1); return on.map((p) => ({ ...p, s: p.s - on[0].s })) })
     const fleet = [['#d9574a', 0, 0], ['#e8edf8', 0, 0.5], ['#8fa7c9', 1, 0.2], ['#3f7fae', 1, 0.7], ['truck', 2, 0.1], ['#e3b04a', 2, 0.6], ['#7a8fc4', 3, 0.35], ['bus', 4, 0.05], ['#4d9a7e', 4, 0.55], ['#c9d3ea', 5, 0.3], ['#a8483a', 5, 0.8]].map(([kind, lane, at]) => {
       const g = kit.live(root); g.name = 'vehicle'
-      if (kind === 'bus') anyBus(kit, g, { body: '#eef2f8', roof: '#d3dcee' }, { len: 0.48, h: 0.17, w: 0.125 })
-      else if (kind === 'truck') { kit.box(g, '#4f6fb0', 0.13, 0.17, 0.125, 0.27, 0.03, 0); kit.box(g, '#e9edf7', 0.42, 0.18, 0.125, -0.03, 0.05, 0); for (const x of [0.26, -0.14]) for (const z of [-0.06, 0.06]) kit.disk(g, '#1d1f2a', 0.035, 0.03, x, 0.035, z - 0.015, 0.035, 10).rotation.x = Math.PI / 2 }
-      else { const c = kit.car(g, kind as string); c.scale.setScalar(0.46); kit.box(g, SNOW, 0.09, 0.012, 0.08, -0.01, 0.117, 0) }
+      if (kind === 'bus') anyBus(kit, g, { body: '#eef2f8', roof: '#d3dcee' }, { len: 0.48, h: 0.17, w: 0.115 })
+      else if (kind === 'truck') { kit.box(g, '#4f6fb0', 0.13, 0.17, 0.115, 0.27, 0.03, 0); kit.box(g, '#e9edf7', 0.42, 0.18, 0.115, -0.03, 0.05, 0); for (const x of [0.26, -0.14]) for (const z of [-0.06, 0.06]) kit.disk(g, '#1d1f2a', 0.035, 0.03, x, 0.035, z - 0.015, 0.035, 10).rotation.x = Math.PI / 2 }
+      else { const c = kit.car(g, kind as string); c.scale.set(0.46, 0.46, 0.38); kit.box(g, SNOW, 0.09, 0.012, 0.07, -0.01, 0.117, 0) }
       kit.halo(g, '#ffe6a8', 0.42, 0.36, 0.07, 0, { always: true, strength: 0.4 }); return { g, l: lanes[lane as number], at: at as number, v: 0.56 }
     })
     const rails = ways.rail.pts.map((p) => ({ x: p.x, y: p.y + 0.012, z: p.z })).filter((p) => Math.hypot(p.x, p.z) < R - 0.05), run = rails.map((p, i) => ({ ...p, s: 0 })); for (let i = 1; i < run.length; i++) run[i].s = run[i - 1].s + Math.hypot(run[i].x - run[i - 1].x, run[i].z - run[i - 1].z)
@@ -59,7 +59,7 @@ export default defineScene(place, {
     sights(world); secrets(world);
     const v = new T.Vector3(), w = new T.Vector3()
     every((t) => {
-      fleet.forEach(({ g, l, at, v: speed }) => { const d = l.at(-1)!.s, s = (at * d + t * speed) % d; drive(g, l, s); const k = Math.min(1, s / 0.5, (d - s) / 0.5); g.scale.setScalar(Math.max(0.01, k)) })
+      fleet.forEach(({ g, l, at, v: speed }) => { const d = l.at(-1)!.s, s = (at * d + t * speed) % d; drive(g, l, s); g.translateZ(0.018); const k = Math.min(1, s / 0.5, (d - s) / 0.5); g.scale.setScalar(Math.max(0.01, k)) })
       const q = (t * 0.55 + 14) % (long + 14); train.forEach((g, i) => { const s = q - i * 0.5 - (i ? 0.05 : 0); g.visible = s > 0.3 && s < long - 0.3; if (g.visible) drive(g, run, s) })
       skaters.forEach((g, i) => { const a = t * (0.42 + 0.05 * (i % 3)) + (i * TAU) / 6 + 0.1 * Math.sin(t * 0.5 + i), r = 0.52 + 0.06 * (i % 3); g.position.set(RING[0] + Math.cos(a) * r * 1.5, 0.01, RING[1] - Math.sin(a) * r); g.rotation.set(0.12, Math.atan2(-Math.sin(a) * 1.5, -Math.cos(a)), 0.13 * Math.sin(t * 3 + i), 'YXZ') })
       const px = RINK[0] + 0.55 * Math.sin(t * 0.9), pz = RINK[1] + 0.2 * Math.sin(t * 1.7 + 1); puck.position.set(px, 0.012, pz)

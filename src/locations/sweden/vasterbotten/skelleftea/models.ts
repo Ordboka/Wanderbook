@@ -131,6 +131,12 @@ export function sleigh(kit: Kit, p: P, coat: string, paint: string, load: (g: P)
   kit.box(g, paint, 0.34, 0.06, 0.18, -0.19, 0.05, 0); kit.box(g, paint, 0.03, 0.15, 0.18, -0.355, 0.05, 0); load(g)
   return Object.assign(g, { head, step(k: number, much: number) { legs.forEach((l, i) => (l.rotation.z = Math.sin(k + (i % 2) * Math.PI) * 0.5 * much)) } })
 }
+/** Somebody who sits down: 0.14 is where the log is. Drawn like the other people. */
+export function sitter(kit: Kit, p: P, coat: string, trousers: string, hair: string) {
+  const g = kit.live(p); for (const s of [-1, 1]) { kit.box(g, trousers, 0.068, 0.065, 0.17, s * 0.05, 0.125, 0.07); kit.box(g, trousers, 0.06, 0.15, 0.065, s * 0.05, 0, 0.125); kit.box(g, '#241f2c', 0.062, 0.035, 0.1, s * 0.05, 0, 0.14) }
+  kit.lathe(g, coat, [[0, 0], [0.105, 0], [0.1, 0.09], [0.075, 0.19], [0, 0.22]], 0, 0.14, 0, 10); kit.ball(g, '#f0c09a', 0.09, 0, 0.43, 0); kit.ball(g, hair, 0.095, 0, 0.455, -0.022, 0.08); for (const s of [-1, 1]) kit.ball(g, '#241d2b', 0.012, s * 0.034, 0.435, 0.084)
+  return g
+}
 /** A storehouse for the grain of the parish: grey logs on stones, a small door. The door looks along -x, the wall with the holes along +z. */
 export function granary(kit: Kit, g: P, w: number, d: number, h: number) {
   for (const x of [-1, 0, 1]) for (const z of [-1, 1]) kit.box(g, '#7d86a6', 0.1, 0.07, 0.1, x * (w / 2 - 0.06), -0.02, z * (d / 2 - 0.06))
