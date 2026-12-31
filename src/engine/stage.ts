@@ -20,6 +20,8 @@ const CLOSEST = 3, TOUCH = 1.5, FAR = 260
 const AGAIN = 300, NEARBY = 40, WOBBLE = { mouse: 7, touch: 12 }
 /** How far the map tilts where there is something in the rock under it. Elsewhere it stops while the ground can still be seen. */
 const BELOW = -14
+/** Tilted lower than this you are looking at the rock, and the names of what stands on top are in the way. */
+const LEVEL = 3
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
 export interface StageEvents {
@@ -592,9 +594,9 @@ export class Stage {
         if (u === 0 && v === 0) sight ??= o.userData.sight
       }
       // Scenery is baked together, so a sight is an area: did the finger land inside it?
-      if (first && u === 0 && v === 0) sight ??= this.world.sights.find((s) => !s.on && Math.abs(first.point.x - s.at.x) < s.size[0] / 2 && Math.abs(first.point.z - s.at.z) < s.size[1] / 2)?.id
+      if (first && u === 0 && v === 0 && !this.beneath) sight ??= this.world.sights.find((s) => !s.on && Math.abs(first.point.x - s.at.x) < s.size[0] / 2 && Math.abs(first.point.z - s.at.z) < s.size[1] / 2)?.id
       // During a show a tap on the land next door is more likely a miss.
-      if (first && u === 0 && v === 0 && !this.visit) { next = this.world.whose(first.point.x, first.point.z); country = this.world.country(first.point.x, first.point.z) }
+      if (first && u === 0 && v === 0 && !this.visit && !this.beneath) { next = this.world.whose(first.point.x, first.point.z); country = this.world.country(first.point.x, first.point.z) }
     }
     return sight ? { sight } : next || country ? { next, country } : null
   }
@@ -678,6 +680,8 @@ export class Stage {
     if (shadow.mapSize.x !== size) { shadow.mapSize.setScalar(size); shadow.map?.dispose(); shadow.map = null }
     this.stale = true
   }
+  /** Is the map seen from below? */
+  private get beneath() { return !this.globe && this.eye.pitch < LEVEL }
   private frame(now: number) {
     const real = Math.min(0.25, (now - this.last) / 1000 || 0.016), dt = Math.min(0.05, real)
     this.last = now
@@ -777,6 +781,7 @@ export class Stage {
 
   /** Keep the labels by their doors, and out of each other's way. A name that fits nowhere is left out until you zoom in; its ring stays. */
   private place() {
+    this.labels.classList.toggle('under', this.beneath)
     if (this.tipUntil && performance.now() > this.tipUntil) this.tell()
     const { clientWidth: w, clientHeight: h } = this.canvas, onScreen = (at: T.Vector3, on?: T.Object3D) => {
       spotV.copy(at)
