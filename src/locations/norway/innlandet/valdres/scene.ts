@@ -496,7 +496,7 @@ export default defineScene(place, {
     })
 
     // ---------- Einang: a man and his signature ----------
-    kit.ball(root, '#a3ad5a', 1.0, EX, 0, EZ, 0.26, 0.85); for (const [x, z, k] of [[-0.95, 0.75, 0.42], [0.25, -1.05, 0.36], [-0.75, -0.75, 0.32]]) kit.ball(root, '#a3ad5a', k, EX + x, 0, EZ + z, k * 0.36)
+    kit.ball(root, '#a3ad5a', 1.0, EX, 0, EZ, 0.26, 0.85); for (const [x, z, k] of [[0.88, 0.32, 0.32], [0.25, -1.05, 0.36], [-0.75, -0.75, 0.32]]) kit.ball(root, '#a3ad5a', k, EX + x, 0, EZ + z, k * 0.36)
     const mound2 = kit.live(root, EX, 0.2, EZ), slab = kit.group(mound2, 0.12, 0, -0.05), red = '#d0392b'
     slab.rotation.y = -0.12
     kit.cut(slab, '#8f9298', [[-0.36, 0], [0.37, 0], [0.42, 0.45], [0.36, 0.82], [-0.12, 0.9], [-0.4, 0.66], [-0.43, 0.3]], 0.11)
