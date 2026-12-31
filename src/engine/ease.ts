@@ -16,3 +16,5 @@ export const pop = (k: number) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2
 export const boing = (t: number, a: number, speed = 20, fade = 5) => (t < a ? 0 : Math.exp((a - t) * fade) * Math.sin((t - a) * speed))
 /** The same "random" 0–1 every time, for the same inputs. */
 export const dice = (a: number, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v) }
+/** Is (dx, dz) nearer than `best`? `Math.hypot` is slow, and the ground asks this of every piece of every road and shore: most of them are not worth measuring. */
+export const inReach = (dx: number, dz: number, best: number) => dx * dx + dz * dz <= best * best * 1.000001

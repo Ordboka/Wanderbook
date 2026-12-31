@@ -5,9 +5,11 @@ import type { SceneDef } from '@/core/types'
 import { arrange, offset, type Box } from './labels'
 import { gesture, slip, twist, type Finger } from './fingers'
 import { TAU, dice, lerp, part, ramp, smooth } from './ease'
+import { paint } from './bake'
 import { clock } from './kit'
 import type { Finale, Light } from './party'
 import { DETAIL, Pace } from './pace'
+import { first, sortBig } from './pick'
 import { sound } from './sound'
 import { clearest, parts, type Angle, type Plan } from './view'
 import { walkAt, wholeTurns, type Running, type Show, type World } from './world'
@@ -105,6 +107,7 @@ export class Stage {
 
   constructor(private canvas: HTMLCanvasElement, private labels: HTMLElement, private on: StageEvents) {
     this.renderer = new T.WebGLRenderer({ canvas, antialias: true })
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV // asking makes the page wait for the graphics card
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, DETAIL[0].sharp))
     this.renderer.toneMapping = T.NeutralToneMapping
     this.renderer.shadowMap.enabled = true
@@ -144,6 +147,12 @@ export class Stage {
       this.clouds.add(g)
     }
 
+    // The graphics card can get the paint ready while the first place is still on its way.
+    const pots = [paint, new T.MeshStandardMaterial(), new T.MeshBasicMaterial()].map((m) => new T.Mesh(puff, m))
+    this.scene.add(...pots)
+    this.renderer.compile(this.scene, this.camera)
+    this.scene.remove(...pots)
+
     this.controls()
     new ResizeObserver(() => this.resize()).observe(canvas.parentElement!)
     this.resize()
@@ -170,7 +179,9 @@ export class Stage {
     this.sky = { day: sky.day ?? DAY.sky, night: sky.night ?? NIGHT.sky }
     this.scene.add(world.root)
     world.root.updateMatrixWorld(true)
+    this.renderer.compile(this.scene, this.camera) // all at once, and not each when its turn comes
     parts(world)
+    sortBig(world.root)
     if (this.camera.aspect < 0.8) view = { ...view, ...view.portrait }
     // With grey land around it a place is seen from a little further off. Its close-ups are not.
     const back = outside ? 1 + ((outside.wide ?? 1.27) - 1) * 0.65 : 1
@@ -596,15 +607,15 @@ export class Stage {
     let sight: string | undefined, next: string | undefined, country: string | undefined
     for (const [u, v] of points) {
       this.point(x + u, y + v)
-      const first = this.ray.intersectObject(this.world.root, true).find((h) => shown(h.object) && !(h.object instanceof T.Sprite) && h.object !== this.world!.sparks.mesh && !h.object.userData.ghost)
-      for (let o = first?.object ?? null; o; o = o.parent) {
+      const found = first(this.world.root, this.ray, this.world.sparks.mesh)
+      for (let o = found?.object ?? null; o; o = o.parent) {
         if (o.userData.secret || o.userData.door) return o.userData
         if (u === 0 && v === 0) sight ??= o.userData.sight
       }
       // Scenery is baked together, so a sight is an area: did the finger land inside it?
-      if (first && u === 0 && v === 0 && !this.beneath) sight ??= this.world.sights.find((s) => !s.on && Math.abs(first.point.x - s.at.x) < s.size[0] / 2 && Math.abs(first.point.z - s.at.z) < s.size[1] / 2)?.id
+      if (found && u === 0 && v === 0 && !this.beneath) sight ??= this.world.sights.find((s) => !s.on && Math.abs(found.point.x - s.at.x) < s.size[0] / 2 && Math.abs(found.point.z - s.at.z) < s.size[1] / 2)?.id
       // During a show a tap on the land next door is more likely a miss.
-      if (first && u === 0 && v === 0 && !this.visit && !this.beneath) { next = this.world.whose(first.point.x, first.point.z); country = this.world.country(first.point.x, first.point.z) }
+      if (found && u === 0 && v === 0 && !this.visit && !this.beneath) { next = this.world.whose(found.point.x, found.point.z); country = this.world.country(found.point.x, found.point.z) }
     }
     return sight ? { sight } : next || country ? { next, country } : null
   }
@@ -668,6 +679,7 @@ export class Stage {
 
   /** Every frame of the screen. The tools for taking pictures call `frame` themselves, and so always get all the detail. */
   private tick(now: number) {
+    if (!this.world) return // the curtain is still shut
     // Nobody looks at the map behind the open book. Whatever has begun is finished first, or it would lose its sound.
     if (this.on.behind() && this.still()) return this.pace.again()
     const { shadowMap } = this.renderer
@@ -858,4 +870,3 @@ function standing(o: T.Object3D) {
   o.traverseVisible((m) => { if (m instanceof T.Mesh && m.geometry.attributes.position?.count) bounds.union(piece.setFromObject(m)) })
   return bounds.isEmpty() ? centre(o) : bounds.getCenter(new T.Vector3())
 }
-const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))

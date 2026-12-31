@@ -4,7 +4,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import { dashes } from '@/engine/border'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
-import { fade } from '@/engine/border'
+import { fade, within as inside } from '@/engine/border'
 import { home as seeThrough } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import { RIM, readEdge } from './edge'
@@ -23,17 +23,12 @@ const at = (lat: number, lon: number): P2 => (lat === 59.9376 && lon === 10.7545
 const along = (...points: [number, number][]): P2[] => points.map(([a, b]) => at(a, b))
 /** Which way a front faces, by compass: 180 is south. */
 const face = (bearing: number) => Math.PI - (bearing * Math.PI) / 180
-const inside = (poly: P2[], x: number, z: number) => {
-  let odd = false
-  poly.forEach(([a, b], i) => { const [c, d] = poly[(i + 1) % poly.length]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) odd = !odd })
-  return odd
-}
 /** How far from a line through these points? */
 const away = (line: P2[], x: number, z: number) => Math.min(...line.slice(1).map(([c, d], i) => { const [a, b] = line[i], k = part((x - a) * (c - a) + (z - b) * (d - b), 0, (c - a) ** 2 + (d - b) ** 2); return Math.hypot(x - lerp(a, c, k), z - lerp(b, d, k)) }))
 
 /** How far to the nearest of these lines, as they are drawn: in curves, not straight from point to point. Looks no further than 1.5. */
 const beside = (lines: P2[][]) => {
-  const cells = new Map<string, P2[]>(), key = (a: number, b: number) => `${a},${b}`, near = [-1, 0, 1]
+  const cells = new Map<number, P2[]>(), key = (a: number, b: number) => a * 4096 + b, near = [-1, 0, 1]
   for (const line of lines) { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))); for (const { x, z } of c.getSpacedPoints(Math.ceil(c.getLength() / 0.12))) { const k = key(Math.floor(x / 1.5), Math.floor(z / 1.5)); (cells.get(k) ?? cells.set(k, []).get(k)!).push([x, z]) } }
   return (x: number, z: number) => { const a = Math.floor(x / 1.5), b = Math.floor(z / 1.5); let best = 1.5; for (const i of near) for (const j of near) for (const [u, v] of cells.get(key(a + i, b + j)) ?? []) best = Math.min(best, Math.hypot(x - u, z - v)); return best }
 }

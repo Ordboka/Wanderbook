@@ -1,5 +1,5 @@
 // The ground of Helgeland, from real heights, with level spots for whatever has to stand somewhere.
-import { dice, lerp, ramp } from '@/engine/ease'
+import { dice, inReach, lerp, ramp } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import data from './relief.json'
@@ -57,8 +57,8 @@ const rails = fine(RAIL), bed = smooth(rails.map(([x, z]) => Math.max(0.14, base
 export const RIVER = fine(VEFSNA), STREAM = RIVER.map(([x, z]) => Math.max(0.03, base(x, z) - 0.06))
 for (let i = 1; i < STREAM.length; i++) STREAM[i] = Math.min(STREAM[i], STREAM[i - 1])
 STREAM.splice(0, STREAM.length, ...smooth(STREAM, 8)); STREAM.forEach((h, i) => (STREAM[i] = lerp(0.012, Math.max(h, 0.05), ramp(STREAM.length - 1 - i, 4, 22))))
-/** The nearest point of a line: how far, and which. */
-const nearest = (x: number, z: number, line: P2[]) => { let best = 9, at = 0; for (let i = 0; i < line.length; i++) { const d = Math.hypot(x - line[i][0], z - line[i][1]); if (d < best) (best = d), (at = i) } return [best, at] as const }
+/** The nearest point of a line: how far, and which. Nobody asks about more than 1.1. */
+const nearest = (x: number, z: number, line: P2[]) => { let best = 1.3, at = 0; for (let i = 0; i < line.length; i++) { const ex = x - line[i][0], ez = z - line[i][1]; if (!inReach(ex, ez, best)) continue; const d = Math.hypot(ex, ez); if (d < best) (best = d), (at = i) } return [best, at] as const }
 
 /** Half as wide as the river is at this point of it. */
 export const wide = (i: number) => lerp(0.1, 0.34, ramp(i / RIVER.length, 0, 0.72))
