@@ -9,7 +9,7 @@ import type { Land } from './land'
 
 /** Draws a sign on a field that is `w` wide and 200 high. */
 type Draw = (c: CanvasRenderingContext2D, w: number, name: string) => void
-interface Sign { /** By the town where the county is run, which tells whose ground a map is. */ seat: [lat: number, lon: number]; /** Width against height. */ wide: number; draw: Draw; /** What it looks like without a canvas. */ color: string; /** Rounded at the top (`arch`), or with a round top in the middle (`bump`). */ top?: 'arch' | 'bump' }
+interface Sign { /** Width against height. */ wide: number; draw: Draw; /** What it looks like without a canvas. */ color: string; /** Rounded at the top (`arch`), or with a round top in the middle (`bump`). */ top?: 'arch' | 'bump' }
 
 const NAMES = ['Kyrkan', 'Skolan', 'Torget', 'Vägskälet', 'Bygdegården']
 const fill = (c: CanvasRenderingContext2D, color: string, x: number, y: number, w: number, h: number) => { c.fillStyle = color; c.fillRect(x, y, w, h) }
@@ -46,14 +46,18 @@ const SIGNS = {
   vasternorrland: { seat: [62.65, 17.85], wide: 0.92, color: '#f3f5f2', draw(c, w) { fill(c, '#f3f5f2', 0, 0, w, 200); frame(c, '#1f9468', w, 12); disc(c, '#1f9468', w / 2, 68, 40); for (const s of [-1, 1]) { ring(c, '#f4d53a', w / 2 + s * 3, 68 + s * 4, 24, 15, s > 0 ? 0 : Math.PI, s > 0 ? 2 : Math.PI + 2); disc(c, '#f4d53a', w / 2 - s * 18, 68 + s * 12, 7) } write(c, 'DIN TUR', '#1a2a4a', w / 2, 138, 38, w - 40); fill(c, '#1f9468', 0, 168, w, 32) } },
   vastmanland: { seat: [59.63, 16.53], wide: 1.53, color: '#f3f5f7', draw(c, w, s) { fill(c, '#f3f5f7', 0, 0, w, 200); c.fillStyle = '#1c5fb0'; c.beginPath(); c.ellipse(52, 40, 40, 27, 0, 0, 7); c.fill(); write(c, 'VL', '#fff', 52, 42, 38, 60); write(c, s, '#1f4f98', w / 2, 112, 46, w - 40) } },
   'vastra-gotaland': { seat: [57.75, 12.1], wide: 1, color: '#f6f7f8', draw(c, w, s) { fill(c, '#f6f7f8', 0, 0, w, 200); disc(c, '#1d2f5c', w / 2, 62, 40); write(c, 'B', '#fff', w / 2, 65, 58, 60); write(c, 'västtrafik', '#2ba3dd', w - 10, 17, 13, 60, 'right'); write(c, s, '#1d2f5c', w / 2, 134, 36, w - 24) } },
+} satisfies Record<string, Sign & { /** The town where the county is run, which tells whose ground a map is. */ seat: [lat: number, lon: number] }>
+/** Towns whose own buses have a sign of their own, from the same page. */
+const TOWNS = {
+  umea: { wide: 0.72, color: '#1d3f9a', top: 'arch', draw(c, w, s) { fill(c, '#f1f4f8', 0, 0, w, 200); fill(c, '#1d3f9a', 0, 0, w, 66); write(c, 'ultra', '#fff', w / 2, 23, 25, 70); write(c, s, '#fff', w / 2, 49, 25, w - 16); for (const [i, t] of ['1', '72', '81'].entries()) { fill(c, '#c3cad6', 0, 90 + i * 27, w, 2); write(c, t, '#2a3a5e', 40, 78 + i * 27, 20, 40, 'right') } fill(c, '#5b9be0', 0, 166, w, 34) } },
 } satisfies Record<string, Sign>
 
 const H = 200, HIGH = 0.25
 /** All the names on one picture, side by side. What is outside the shape of the sign is cut away. */
-function picture({ wide, draw, color, top }: Sign) {
+function picture({ wide, draw, color, top }: Sign, names = NAMES) {
   const m = new T.MeshStandardMaterial({ color, roughness: 0.8 }); if (typeof document === 'undefined') return m
-  const w = H * wide, a = document.createElement('canvas'), c = a.getContext('2d')!; a.width = Math.ceil(w * NAMES.length); a.height = H
-  NAMES.forEach((name, i) => {
+  const w = H * wide, a = document.createElement('canvas'), c = a.getContext('2d')!; a.width = Math.ceil(w * names.length); a.height = H
+  names.forEach((name, i) => {
     c.save(); c.translate(i * w, 0); c.beginPath()
     if (top === 'arch') { c.moveTo(3, H - 3); c.lineTo(3, 44); c.quadraticCurveTo(w / 2, -34, w - 3, 44); c.lineTo(w - 3, H - 3) }
     else if (top === 'bump') { c.roundRect(3, 48, w - 6, H - 51, 12); c.roundRect(w / 2 - 42, 3, 84, 100, 42) }
@@ -64,9 +68,15 @@ function picture({ wide, draw, color, top }: Sign) {
   return new T.MeshStandardMaterial({ map, roughness: 0.8, alphaTest: 0.5 })
 }
 
+/** One sign for a stop that a scene builds itself, `h` high and centred on y. It can be read from both sides. */
+export function busSign(kit: Kit, p: T.Object3D, whose: keyof typeof SIGNS | keyof typeof TOWNS, name: string, h: number, x: number, y: number, z: number) {
+  const sign: Sign = { ...SIGNS, ...TOWNS }[whose], paper = picture(sign, [name])
+  for (const s of [1, -1]) kit.mesh(p, new T.PlaneGeometry(h * sign.wide, h), paper, x, y, z + s * 0.012).rotation.y = s > 0 ? 0 : Math.PI
+}
+
 /** A few stops by the roads, near where people live and away from the sights. Not to be found and not to be tapped: they are just there. */
 export function busStops(kit: Kit, root: T.Object3D, land: Land, most = 6) {
-  const sign = Object.values<Sign>(SIGNS).find((s) => land.own(...land.at(...s.seat))); if (!sign) return
+  const sign = Object.values(SIGNS).find((s) => land.own(...land.at(...s.seat))); if (!sign) return
   const reach = (HIGH * sign.wide) / 2, paper = picture(sign), found: { x: number; z: number; turn: number; score: number }[] = []
   for (const w of land.ways) if (w.kind === 'road') for (let i = 6; i < w.pts.length - 6; i++) {
     // A bus drives on the right, and the sign faces the driver. We look in from the south, so choose the side where we see what the driver sees.
