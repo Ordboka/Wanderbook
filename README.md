@@ -16,19 +16,19 @@ npm run build      # static site in dist/
 The folder tree is the map. There is no list of places to edit anywhere. It starts with a globe (`world`), then a continent (`europe`), then the countries. Those three levels lie side by side as folders, and `within: 'europe'` in a country's `location.ts` says which map it is on. That way links and saved finds start at the country.
 
 ```
-src/locations/world/               #/world, the globe, where everybody starts
-src/locations/europe/              #/europe
-src/locations/norway/              #/norway
+src/locations/world/               /, the globe, where everybody starts
+src/locations/europe/              /europe/
+src/locations/norway/              /norway/
   location.ts    facts, secrets, clues
   scene.ts       the 3D diorama, loaded when somebody visits
-  oslo/                            #/norway/oslo
+  oslo/                            /norway/oslo/
     location.ts  scene.ts
     landmark.ts  the little model that stands on Norway's map
     finale.ts    the show when everything in it is found (optional)
     design.ts    its own buttons and paper (optional)
-    sagene/                        #/norway/oslo/sagene
-  vestland/                        #/norway/vestland, a county with real ground and its real border
-    bergen/bryggen/                #/norway/vestland/bergen/bryggen
+    sagene/                        /norway/oslo/sagene/
+  vestland/                        /norway/vestland/, a county with real ground and its real border
+    bergen/bryggen/                /norway/vestland/bergen/bryggen/
 ```
 
 | Folder | What it does |
@@ -37,7 +37,7 @@ src/locations/norway/              #/norway
 | `src/core` | Types, the place tree, saved progress. No 3D. |
 | `src/engine` | Building kit, camera, taps, sound, sparks. |
 | `tools` | Takes pictures and finds collisions. See [docs/polish.md](docs/polish.md). |
-| `public` | The logo: `favicon.svg`, and PNGs of it for older browsers and phones. |
+| `public` | The logo (`favicon.svg`, and PNGs of it for older browsers and phones), the pictures of the finds, and those that are shown with a link. |
 | `src/ui` | Header, cards, the Wanderbook (`logbook.ts`), and tools for drawing patterns. |
 
 Want to add a place? See [CONTRIBUTING.md](CONTRIBUTING.md), [what we like](docs/taste.md) and [the usual mistakes](docs/polish.md).
@@ -50,6 +50,10 @@ Visitors can log in with Google to have the same finds on several devices. The b
 
 Place paths and secret ids are the saved keys. Renaming one makes people lose that find.
 
+## Addresses
+
+A place lives at its folder: `/norway/oslo/`. `npm run build` makes a page there for every place (`scripts/pages.mjs`), so that a shared link shows its name and its picture from `public/previews`. Links from before, like `/#/norway/oslo`, go on working, and so do those to places that have moved.
+
 ## Publishing
 
 Every push to `main` is tested, built and published at [kart.sandraogbenjamin.no](https://kart.sandraogbenjamin.no/) by `.github/workflows/deploy.yml`.
@@ -60,7 +64,7 @@ Norway's map is baked from real data with `npm run terrain` (see `scripts/bake-t
 
 The outlines on the globe and on the map of Europe come from `npm run world` (see `scripts/bake-world.mjs`).
 
-- Coastlines and countries: [Natural Earth](https://www.naturalearthdata.com/), public domain
+- Coastlines, countries, and the lakes and rivers on the map of Norway: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), by Mapzen/Tilezen. [Data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - County borders: [Kartverket](https://www.kartverket.no/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), through [fylker-og-kommuner](https://github.com/robhop/fylker-og-kommuner). Simplified.
 

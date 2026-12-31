@@ -4,7 +4,7 @@
 //
 // Natural Earth 1:50m (public domain), via the world-atlas package. It draws who controls what. Here Crimea is in Ukraine,
 // and Cyprus is one country, as Norway and the UN see it.
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { feature } from 'topojson-client'
 
 const atlas = JSON.parse(await readFile(new URL('../node_modules/world-atlas/countries-50m.json', import.meta.url)))
@@ -81,7 +81,14 @@ function project([lon, lat]) {
   const p = lat * rad, p0 = LAT * rad, l = (lon - LON) * rad, c = Math.acos(Math.min(1, Math.sin(p0) * Math.sin(p) + Math.cos(p0) * Math.cos(p) * Math.cos(l))), k = c < 1e-9 ? 1 : c / Math.sin(c)
   return [6371 * k * Math.cos(p) * Math.sin(l), -6371 * k * (Math.cos(p0) * Math.sin(p) - Math.sin(p0) * Math.cos(p) * Math.cos(l))]
 }
-const near = countries(straighten(atlas, 0.012)), norway = new Set(near.get('Norway').flat().map(String))
+const near = countries(straighten(atlas, 0.012))
+/** Countries with a page stand on the map with their real ground (europe/scene.ts), so they need no outline and no name here. */
+const OPEN = []
+for (const folder of await readdir(new URL('../src/locations/', import.meta.url))) {
+  const text = await readFile(new URL(`../src/locations/${folder}/location.ts`, import.meta.url), 'utf8').catch(() => ''), name = /\n  name: '(.+?)'/.exec(text)?.[1]
+  if (/\n  within: 'europe'/.test(text)) { if (!near.has(name)) throw new Error(`Where is ${name}?`); OPEN.push(name) }
+}
+const real = new Set(OPEN.flatMap((name) => near.get(name).flat().map(String)))
 const list = [...near].filter(([name]) => name !== 'Norway').map(([name, rings]) => ({
   name, corners: new Set(rings.flat().map(String)),
   rings: rings.flatMap((ring) => {
@@ -90,15 +97,15 @@ const list = [...near].filter(([name]) => name !== 'Norway').map(([name, rings])
     if (name === 'Russia') ring = side(ring, 75, true)
     const flat = ring.map(project), turn = Math.sign(area(flat))
     if (Math.abs(area(flat)) < (['Andorra', 'Liechtenstein', 'Monaco'].includes(name) ? 1 : 350)) return [] // those three would leave a hole
-    // Along Norway they reach in under it, so that no water shows through the seam.
+    // Along the real ground they reach in under it, so that no water shows through the seam.
     return [flat.map((p, i) => {
-      if (!norway.has(String(ring[i]))) return p
+      if (!real.has(String(ring[i]))) return p
       const a = flat.at(i - 1), b = flat[(i + 1) % flat.length], d = [b[0] - a[0], b[1] - a[1]], long = Math.hypot(...d) || 1
       return [p[0] + (turn * d[1] * UNDER) / long, p[1] - (turn * d[0] * UNDER) / long]
     }).flat().map(Math.round)]
   }),
 })).filter((c) => c.rings.length)
-// Neighbours get different shades.
+// Neighbours get different shades. A country keeps its own when the one next door gets a page.
 for (const c of list) { const taken = list.filter((o) => o.shade !== undefined && [...o.corners].some((p) => c.corners.has(p))).map((o) => o.shade); c.shade = [0, 1, 2, 3, 4].find((n) => !taken.includes(n)) }
 
 // Names lie on the ground, as big as fits: [code, text, x, z, height, degrees anticlockwise, 1 if it is on the water], in kilometres. The smallest are for those who zoom in.
@@ -149,7 +156,17 @@ for (const c of [...list].filter((c) => !DOTS[c.name] && c.name !== 'Vatican' &&
   if (best.h * 0.8 < LEAST) { if (EUROPE.includes(c.name)) { console.log('small:', c.name); write(code, best.text, best.x, best.z, LEAST, 0) } continue }
   write(code, best.text, best.x, best.z, best.h * 0.8, best.turn)
 }
-await save('europe/countries.json', { lat: LAT, lon: LON, names, dots, countries: list.map(({ name, rings, shade }) => ({ name, code: CODES[name], shade, ours: [...EUROPE, ...BETWEEN].includes(name), rings })) })
+/** The borders between two countries with a page: real ground slopes down to its edge on both sides, so there has to be something under the seam. */
+const seams = OPEN.flatMap((a, i) => OPEN.slice(i + 1).flatMap((b) => {
+  const theirs = new Set(near.get(b).flat().map(String))
+  return near.get(a).flatMap((ring) => {
+    const off = ring.findIndex((p) => !theirs.has(String(p))), turned = [...ring.slice(off), ...ring.slice(0, off)], runs = [[]]
+    for (const p of turned) theirs.has(String(p)) ? runs.at(-1).push(p) : runs.at(-1).length && runs.push([])
+    return runs.filter((r) => r.length > 1).map((r) => r.map(project).flat().map(Math.round))
+  })
+}))
+const open = OPEN.map((name) => CODES[name])
+await save('europe/countries.json', { lat: LAT, lon: LON, names: names.filter(([code]) => !open.includes(code)), dots, seams, countries: list.filter(({ name }) => !OPEN.includes(name)).map(({ name, rings, shade }) => ({ name, code: CODES[name], shade, ours: [...EUROPE, ...BETWEEN].includes(name), rings })) })
 
 // ---------- the maps in the Wanderbook (chart.ts): the continents, and the countries of Europe. [lon, lat, lon, lat, …] in tenths and in hundredths of a degree ----------
 const split = (names) => names.split(',')

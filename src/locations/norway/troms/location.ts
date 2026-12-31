@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Troms',
   kind: 'area',
   tagline: 'Alps with their feet in the sea, golden birches in September, and three countries that meet in a lake.',
-  coords: [69.6, 16.5],
+  coords: [69.12, 19.45],
   secrets: {
     schooner: {
       name: 'Still in service',

@@ -4,6 +4,7 @@ import { TAU, dice } from '@/engine/ease'
 import { clipper } from '@/engine/clip'
 import type { Kit } from '@/engine/kit'
 import { groundName } from '@/engine/names'
+import { lakes as shores } from './nature'
 import data from './terrain.json'
 
 type P2 = [x: number, z: number]
@@ -11,12 +12,6 @@ type P2 = [x: number, z: number]
 export const PLAIN = 0.035
 
 const LOOK: Record<string, [code: string, colour: string]> = { Sweden: ['SE', '#a9b68f'], Finland: ['FI', '#9dae8c'], Russia: ['RU', '#adae95'] }
-// The lakes you would miss: Vänern, Siljan, Storsjön, Torneträsk and Inari.
-const LAKES: [lat: number, lon: number][][] = [
-  [[59.35, 13.2], [59.32, 13.7], [59, 14.05], [58.65, 13.8], [58.5, 13.2], [58.75, 12.95], [59.05, 13]],
-  [[61.02, 14.55], [60.95, 15.0], [60.75, 15.05], [60.78, 14.7]], [[63.3, 14.2], [63.3, 14.7], [63.05, 14.8], [62.98, 14.4], [63.15, 14.1]],
-  [[68.48, 18.4], [68.4, 19.5], [68.22, 19.9], [68.28, 18.8]], [[69.25, 27.6], [69.2, 28.5], [68.85, 28.5], [68.85, 27.4]],
-]
 const WOODS: [lat: number, lon: number, r: number, n: number][] = [[61.3, 13.6, 1.5, 26], [60.1, 13.4, 1, 14], [62.3, 15.3, 1.6, 26], [64.1, 17.2, 1.8, 26], [66.1, 18.6, 1.7, 22], [67.4, 22.3, 1.3, 14], [67.5, 27, 1.8, 26], [65.9, 27.6, 1.6, 18], [68.6, 25.2, 1.1, 10]]
 
 /** `rim` is the ellipse of the island. `country` tells whose land it is at a spot, if it is next door. */
@@ -33,7 +28,7 @@ export function nextDoor(kit: Kit, root: T.Object3D, { size, rim: { r, squeeze, 
     lands.push({ code, land })
     kit.area(root, colour, land, { ...flat, y: -0.1, h: 0.1 + PLAIN - i * 0.003 }) ; kit.area(root, '#8a7560', land, { ...flat, y: -0.75, h: 0.65 })
   }
-  const lakes = LAKES.map((shore) => clip(new T.SplineCurve([...shore, shore[0]].map(([a, b]) => { const v = spot(a, b); return new T.Vector2(v.x, v.z) })).getPoints(shore.length * 6).slice(0, -1).map((v): P2 => [v.x, v.y]))).filter((l) => l.length > 2)
+  const lakes = shores(spot, (ring) => (ring.filter(([a, b]) => height(a, b) > 0).length < 2 && ring.some(([a, b]) => lands.some(({ land }) => within(land, a, b))) ? PLAIN : undefined)).map(({ ring }) => clip(ring)).filter((l) => l.length > 2)
   for (const shore of lakes) kit.area(root, '#5fa3bf', shore, { ...flat, y: PLAIN - 0.02, h: 0.026 })
   const country = (px: number, pz: number) => lands.find(({ land }) => within(land, px, pz))?.code
   WOODS.forEach(([lat, lon, wide, n], k) => {

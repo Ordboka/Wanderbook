@@ -3,11 +3,13 @@ import { book, buttons, svg, times } from '@/ui/patterns'
 
 // The Atlantic Road, hopping from islet to islet.
 export default defineDesign(() => ({
+  about: 'The Atlantic Road, which hops from islet to islet on eight bridges. The buttons are the islets, and the Wanderbook is a piece of the road.',
   band: svg(300, 72, `<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#8fb9c9"/><stop offset="1" stop-color="#f1ead6"/></linearGradient></defs><rect width="300" height="72" fill="url(#s)"/><path d="M0 44L24 28L40 38L66 22L90 40L120 30L150 42L186 24L214 38L246 26L276 40L300 44V50H0z" fill="#7d9aa8"/><rect y="46" width="300" height="26" fill="#1f6c84"/>${times(14, (i) => `<path d="M${(i * 47) % 290} ${51 + ((i * 5) % 18)}q5 -4 10 0" fill="none" stroke="#a9d8e0" stroke-width="1.6"/>`)}${[[0, 34], [118, 40], [214, 36], [300, 34]].map(([x, r]) => `<path d="M${x - r} 62Q${x - r * 0.7} 46 ${x} 44T${x + r} 62z" fill="#6d695f"/><path d="M${x - r * 0.72} 51Q${x} 40 ${x + r * 0.72} 51Q${x} 46 ${x - r * 0.72} 51z" fill="#86a04e"/><path d="M${x - r - 3} 63q6 -5 12 0t12 0t12 0t12 0t12 0t12 0" fill="none" stroke="#fff" stroke-width="2.4"/>`).join('')}<path d="M0 45H22C48 45 52 12 74 14S94 44 122 44S150 34 168 34S196 45 222 44S262 30 276 38S290 45 300 45" fill="none" stroke="#353c42" stroke-width="5.5"/><path d="M0 45H22C48 45 52 12 74 14S94 44 122 44S150 34 168 34S196 45 222 44S262 30 276 38S290 45 300 45" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="4 3"/><path d="M66 18V62M82 20V60M160 36V60M178 36V60M262 36V60" stroke="#8f979b" stroke-width="3"/><path d="M160 30v-4l4 -4h8l4 4h4v5h-20z" fill="#d23c2a"/>`),
   paper: 'linear-gradient(#fdfcf6, #f1f7f7)',
   pen: '#1d5268',
   accent: '#a3441c',
   stamp: '#1f6c84',
+  blank: `<path d="M4 36h8Q24 6 36 36h8M4 41h9Q24 13 35 41h9M10 36v8M38 36v8M4 46h40"/>`,
   north: '#ffb04d',
   south: '#fff',
   css: `

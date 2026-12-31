@@ -3,11 +3,13 @@ import { book, buttons, svg } from '@/ui/patterns'
 
 // The blue ice of Briksdalsbreen, coming down to a green lake.
 export default defineDesign(() => ({
+  about: 'Briksdalsbreen, an arm of a big glacier, coming down to a green lake. Thick ice looks blue because it swallows the red in the light. The buttons are lumps of the ice.',
   band: svg(290, 72, `<rect width="290" height="72" fill="#bcd6e6"/><path d="M0 8L60 2L96 12L200 10L236 0L290 8V72H0z" fill="#e9f4f9"/><path d="M0 72V12L46 10L78 24L96 44L118 72zM290 72V10L250 12L214 26L192 46L172 72z" fill="#5d6870"/><path d="M0 40L40 34L70 50L84 72H0zM290 42L250 36L222 52L204 72H290z" fill="#4c7a4e"/><path d="M78 22L110 12L146 16L180 10L214 24L192 44L176 62H112L96 42z" fill="#8fd0ec"/><path d="M78 22L110 12L146 16L180 10L214 24L196 30L180 24L160 32L142 24L122 32L104 24z" fill="#f4fbfe"/><path d="M104 28L112 40L108 54M122 34L128 46L122 60M142 28L146 44L142 60M160 34L156 48L162 60M180 28L172 42L176 54M94 34L120 42L146 38L172 44L198 34M106 50L130 54L156 50L180 52" fill="none" stroke="#2f8fc0" stroke-width="2.2" stroke-linejoin="round"/><path d="M112 62L118 54L126 60L134 52L142 60L150 53L158 60L168 54L176 62z" fill="#c9ecf9"/><path d="M60 62Q145 54 230 62L240 72H50z" fill="#3fa08f"/><path d="M100 67h26M150 66h34M80 70h14" stroke="#c9f0e6" stroke-width="1.8"/><path d="M128 64l7 -4l5 4zM194 68l6 -4l6 4z" fill="#eaf8fd"/>`),
   paper: 'linear-gradient(#fcfeff, #e6f3f8)',
   pen: '#17597e',
   accent: '#1c6b5e',
   stamp: '#2f8fc0',
+  blank: `<path d="M13 8h5q-7 16 0 25 6 6 12 0 7-9 0-25h5q8 20-1 30-10 8-20 0-9-10-1-30z"/><circle cx="13.4" cy="18" r="0.8"/><circle cx="13.8" cy="27" r="0.8"/><circle cx="34.6" cy="18" r="0.8"/><circle cx="34.2" cy="27" r="0.8"/>`,
   north: '#d0402e',
   south: '#17456b',
   css: `

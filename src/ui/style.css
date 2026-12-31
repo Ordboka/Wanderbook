@@ -37,6 +37,8 @@ canvas[data-held='turn'] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://
 .tag.armed[data-side='-1']:not(:hover, :focus-visible) { & .ring, & span { display: none; } }
 .tag.armed[data-side='-1'] b { opacity: 1; pointer-events: auto; }
 .tag.armed[data-side='-1']:not(:hover, :focus-visible) b { bottom: -3px; padding: 0 3px; & img { margin: 0; } }
+/* A country needs no ring: its sign lies right on it. */
+.tag.flat { & .ring { display: none; } &[data-side='0'] b { bottom: 0; } &[data-side='1'] b { left: 50%; bottom: 12px; transform: translateX(-50%); } &[data-side='2'] b { left: 50%; right: auto; bottom: -12px; transform: translateX(-50%); } }
 .tag::before { content: ''; position: absolute; inset: -5px; }
 .tag:hover, .tag:focus-visible { z-index: 300000 !important; }
 .tag:hover b, .tag:focus-visible b { background: #1a62d6; }
@@ -83,6 +85,11 @@ body.watching .card { opacity: 0; }
 .dots i.on { background: var(--gold); border-color: var(--gold); }
 .dots.sights i { border-radius: 4px; }
 .dots.sights i.on { background: var(--sight); border-color: var(--sight); }
+/* An empty dot has a clue. It is small, so it answers a little around itself too. */
+.dots button { position: relative; flex: 0 1 12px; min-width: 0; padding: 0; }
+.dots button i { display: block; }
+.dots button::before { content: ''; position: absolute; inset: -7px -2px; }
+.dots button:is(:hover, :focus-visible) i { border-color: var(--gold); background: #e9a92f55; }
 .card .inside { flex: 0 1 auto; min-height: 38px; padding: 7px 14px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #24304a70 #0000; font-size: 15px; font-weight: 500; }
 .card .inside[open] { padding-bottom: 9px; }
 .inside summary { cursor: pointer; font-weight: 600; padding: 1px 0; }
@@ -131,6 +138,8 @@ body.partying .moves { opacity: 0; }
 .find b { font: var(--weight, 700) var(--size, 23px)/1.2 var(--face, Alegreya), var(--title); color: var(--pen); }
 .corner { position: absolute; right: 20px; top: 14px; width: 86px; pointer-events: none; --ground: var(--find); }
 .corner.sight { --ground: var(--stamp); }
+/* Nothing found yet, so an empty frame like in the logbook. */
+.corner .photo.empty { height: 86px; aspect-ratio: auto; font-size: 40px; background: var(--paper); transform: rotate(1.5deg); }
 .corner.all { --ground: var(--accent); color: #fff; }
 .corner .stuck { width: 112px; height: 112px; margin: -6px 0 0 -18px; }
 .corner .stamp { height: 102px; padding-bottom: 12px; font-size: 41px; transform: rotate(1.5deg); --hole: 3.5px; --rim: 18px; }
@@ -158,18 +167,19 @@ body.partying .moves { opacity: 0; }
 .story a { display: inline-block; font-size: 13.5px; color: var(--accent); margin-top: 8px; }
 .term { font-weight: 600; color: #1f6486; text-decoration: underline dotted; text-underline-offset: 3px; padding: 0; }
 .term:hover, .term[aria-expanded=true] { background: #d7ecf3; border-radius: 4px; }
+.term.place { text-decoration-style: solid; text-decoration-thickness: 1px; }
 .topic { background: color-mix(in srgb, var(--pen) 9%, #fff); border-left: 4px solid var(--pen); border-radius: 5px; padding: 11px 15px 13px; margin: 9px 0 11px; }
 .story .topic small { display: block; font-size: 13.5px; color: #47607a; margin: 0; }
 .find .topic b { font-size: 18px; }
 .more { font-size: 15px; font-weight: 700; color: var(--accent); padding: 6px 0 2px; text-decoration: underline; text-underline-offset: 3px; }
-/* Sights wear the brown sign for a place worth seeing, without the white square of the real one: too much at this size. It fades once you have been there.
+/* Sights wear the sign for a place worth seeing. In Norway it is brown, and without the white square of the real one: too much at this size. Other countries have their own, below. It fades once you have been there.
    Whole and even sizes only, or the browser rounds plate and symbol differently and the symbol sits off centre. */
 .pin { position: absolute; left: 0; top: 0; pointer-events: auto; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 6px; background: var(--sight); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 7px #1b2a4460; }
 .pin::before { content: ''; width: 18px; height: 18px; background: currentColor; mask: var(--loop) center / 18px no-repeat; }
 .pin::after { content: attr(data-name); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; background: var(--sight); color: #fff; font: 600 15.5px/1 var(--sign); padding: 5px 10px 6px; border: 1.5px solid #fff; border-radius: 5px; box-shadow: 0 2px 7px #1b2a4460; opacity: 0; pointer-events: none; }
 .pin:hover, .pin:focus-visible { z-index: 300000 !important; }
 .pin:hover::after, .pin:focus-visible::after { opacity: 1; }
-.pin.read { background: #c39a7e; }
+.pin.read { background: var(--seen, #c39a7e); }
 body.watching :is(.pin, .tag, .way) { opacity: 0; pointer-events: none; }
 .find.all p { margin-top: 4px; }
 .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
@@ -178,7 +188,9 @@ body.watching :is(.pin, .tag, .way) { opacity: 0; pointer-events: none; }
 .replay:hover { background: #1a62d6; }
 body.watching .replay { pointer-events: none !important; }
 body.partying :is(.card, .tools > :not(.mute), #labels) { opacity: 0; visibility: hidden; }
+#labels.under { opacity: 0; visibility: hidden; }
 #labels, .tools > * { transition: opacity .5s; }
+#labels { transition: opacity .3s, visibility .3s; }
 .notes .skip { padding: 9px 24px; border-radius: 99px; background: #fffaf0e0; font-weight: 700; box-shadow: 0 4px 14px #0004; animation: rise .4s 1s both; }
 .notes .skip:hover { background: #ffe9a8; }
 body:has(.award) .notes .skip { display: none; } /* the show is over, its sticker is being put on */
@@ -187,6 +199,10 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 
 #veil { position: fixed; inset: 0; pointer-events: none; background: #f4f9fb; opacity: 0; transition: opacity .35s; }
 #veil.shut { opacity: 1; }
+/* A place with an arrival of its own draws it here. Then what is behind it is the map, not white. */
+#veil canvas { display: none; width: 100%; height: 100%; }
+#veil.drawn { background: none; & canvas { display: block; } }
+#veil.lifting { transition: none; }
 
 /* The logbook is a real book: a cover like a trunk (trunk.ts), two pages, and leaves that turn (book.ts). Every place is on its own paper. */
 /* On a large screen everything in the book is larger too, not only the paper: logbook.ts says how much. */
@@ -230,8 +246,8 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .world { position: relative; width: 100%; min-height: 0; flex: 0 1 auto; aspect-ratio: 1; }
 .world > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; cursor: inherit; }
 .opener { position: absolute; inset: 0; border-radius: inherit; }
-.over { position: absolute; bottom: 38px; padding: 5px 12px; border-radius: 4px; font-size: 14.5px; color: #e6c477; text-decoration: underline; text-underline-offset: 3px; }
-.over:hover { background: #ffffff1f; }
+button.over { position: absolute; bottom: 38px; padding: 5px 12px; border-radius: 4px; font-size: 14.5px; color: #e6c477; text-decoration: underline; text-underline-offset: 3px; }
+button.over:hover { background: #ffffff1f; }
 .blurb { max-width: 390px; & h3 { font: 600 30px/1.1 var(--title); color: #e6c477; margin-bottom: 16px; } & p { font-size: 17.5px; line-height: 1.5; margin-top: 12px; text-wrap: pretty; } & .small { font-size: 14px; opacity: .85; margin-top: 22px; } }
 .cover.last .face:not(.back)::before { content: ''; position: absolute; inset: -11px -21px -11px 0; border-radius: 3px 9px 9px 3px; background: var(--cloth); }
 .cover:not(.last) .back::before { content: ''; position: absolute; inset: -11px 0 -11px -21px; border-radius: 9px 3px 3px 9px; background: var(--cloth); }
@@ -316,6 +332,7 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .slip { font-size: 15px; }
 .slip small { display: block; color: #47607a; }
 .slip a { display: inline-block; margin-top: 6px; font-size: 13.5px; color: var(--accent); }
+.page .slip .go { margin-top: 0; }
 .slip b { font: 700 18px/1.2 var(--title); color: var(--pen); }
 .slip .dismiss { right: -11px; top: -13px; width: 32px; height: 32px; font-size: 20px; }
 .ask { font-size: 15px; font-weight: 600; color: var(--accent); padding: 5px 0; text-decoration: underline; text-underline-offset: 3px; }
@@ -427,9 +444,40 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 .maps b { font: var(--weight, 700) 19px/1.2 var(--face, Alegreya), var(--title); color: var(--pen); }
 .logbook .read { font-weight: 400; opacity: .75; } .logbook h3 .read { font-size: .7em; }
 
+/* The index: columns that run on from page to page (backmatter.ts), and the letters along the edge. */
+.page.index { padding-right: 46px; }
+.index .body { display: flex; flex-direction: column; padding-top: 8px; }
+.index :is(.running h2, .running span) { font: 600 15px/1.45 var(--title); color: var(--soft); }
+.index .body > h2 { align-self: flex-start; font: 600 32px/1 var(--title); }
+.index .body > p { margin: 5px 0 12px; color: #565e72; }
+.register { flex: 1; min-height: 0; list-style: none; padding: 0; columns: 2; column-gap: 24px; column-fill: auto; font-size: 14.5px; line-height: 1.3; }
+.register li { break-inside: avoid; padding: 1px 0; overflow-wrap: anywhere; }
+.register li:not(:has(> button:only-child)), .register button:only-child { padding-left: 14px; text-indent: -14px; }
+.register .initial { break-after: avoid; padding: 9px 0 1px; text-indent: 0; }
+.register .initial:first-child { padding-top: 0; }
+.register h3 { font: 600 23px/1 var(--title); color: var(--accent); }
+.register button { padding: 0; text-align: left; border-radius: 3px; }
+.register button:only-child { display: block; width: 100%; }
+.register button:hover { background: #24304a14; }
+.register i { font-style: normal; color: var(--soft); }
+.register small { font-size: .88em; color: var(--soft); }
+.register b { font: 500 1em var(--title); font-variant-numeric: oldstyle-nums; color: var(--accent); }
+.register [data-new], .register [data-new] b { color: var(--soft); }
+.register [data-place] { font-weight: 700; }
+.thumb { position: absolute; right: 0; top: 14px; bottom: 44px; width: 30px; display: flex; flex-direction: column; }
+.thumb button { flex: 1; min-height: 0; padding: 0; display: grid; place-items: center; font: 600 14px/1 var(--title); color: var(--accent); border-radius: 5px 0 0 5px; }
+.thumb button:enabled:hover { background: #24304a14; }
+.thumb [aria-current] { color: #fff; background: var(--accent); }
+.thumb button[aria-current]:hover { background: var(--accent); }
+.thumb :disabled { color: var(--soft); opacity: .45; cursor: default; }
+
 /* The drawings on the trunk (trunk.ts), which can measure the cover (cqw, cqh): behind everything on a cover or a page, or in the middle of it. */
 .cloth { container-type: size; }
 .art.outside { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; }
+/* What the pattern and the buttons are: a cutting of the pattern, and a few words. */
+.pattern { display: flex; gap: 14px; align-items: center; margin: 18px 0 4px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--pen) 25%, #0000); font-size: 15px; line-height: 1.35; color: #565e72; & p { margin: 0; text-wrap: pretty; } & b { display: block; color: var(--pen); } & i { flex: none; width: 74px; height: 52px; background: var(--band) 0 0 / auto 100%; border-radius: 2px; box-shadow: 0 1px 3px #0005; transform: rotate(-2deg); } }
+.page:not([data-tight='0'], [data-tight='1']) .pattern { font-size: 13px; line-height: 1.25; margin-top: 9px; padding-top: 7px; & i { width: 54px; height: 38px; } }
+@media (max-width: 700px) and (max-height: 700px) { .page:not([data-tight='0']) .pattern { font-size: 12.5px; & i { display: none; } } }
 /* The map (chart.ts) on the page of the world or a continent. */
 .opening .body:has(> .chart) { display: flex; flex-direction: column; & > .chart { margin: 14px 0 8px; } }
 
@@ -524,13 +572,16 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
   .further .leader { min-width: 0; }
   .further small { min-width: 0; }
   .slip { left: 14px; right: 14px; }
+  .page.index { padding-right: 42px; }
+  .register { columns: 1; font-size: 16px; & li { padding-block: 3px; } }
+  .thumb { width: 34px; top: 8px; }
   .marks, .marks[data-shut] { left: 0; right: 0; bottom: calc(100% - 1px); grid-template-columns: auto auto; justify-content: space-between; padding-right: 36px; }
   .marks > div, .marks .after, .marks[data-shut='back'] .before { gap: 3px; padding: 0 2px; }
-  .ribbon { --wide: 31px; height: 84px; }
+  .ribbon { --wide: min(31px, (100vw - 74px) / var(--ribbons, 1) - 3px); height: 84px; }
   .ribbon:is(:hover, [data-here]) { height: 90px; }
   .ribbon.leaving { height: 0; }
   .ribbon .to { padding-top: 4px; }
-  .ribbon span { width: 25px; max-height: 72px; padding: 4px 0; font-size: 11.5px; line-height: 12px; }
+  .ribbon span { width: calc(var(--wide) - 6px); max-height: 72px; padding: 4px 0; font-size: 11.5px; line-height: 12px; }
   .close { right: -8px; }
 }
 
@@ -543,6 +594,9 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
   .card .inside { width: fit-content; }
   .score { grid-template-columns: 1fr 1fr; gap: 5px 26px; padding: 7px 12px; }
   .score .dots i { display: none; }
+  /* One empty dot is left, big enough for a finger. */
+  .score .dots button { display: none; }
+  .score .dots button:first-of-type { display: block; flex: none; width: 22px; margin: -2px 0 -2px 2px; &::before { inset: -11px; } & i { display: grid; place-items: center; font: 700 13px/1 var(--text); color: var(--soft); &::after { content: '?'; } } }
   .replay { grid-column: 1 / -1; }
   #hud { padding-left: 16px; padding-right: 16px; }
   .card .inside[open] { width: 100%; }
@@ -570,7 +624,7 @@ body:has(.award) .notes .skip { display: none; } /* the show is over, its sticke
 }
 @media (prefers-reduced-motion: reduce) { *, ::backdrop { animation: none !important; transition: none !important; } }
 
-/* ---- Outside Norway: no road signs. The panel takes after the design of the world or the continent (design.ts), and the signs take its colours. */
+/* ---- Outside the countries: no road signs. The panel takes after the design of the world or the continent (design.ts), and the signs take its colours. */
 body:not([data-signs='road']) {
   --road: #1c5c60; --sign: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif; --label: #f8eed6; --rim: #c9993a;
   &[data-signs='europe'] { --road: #1f3f77; --label: #fbfaf5; --rim: #d3a13a; }
@@ -580,7 +634,8 @@ body:not([data-signs='road']) {
   & .way { height: 27px; font-weight: 700; font-size: 15.5px; color: var(--road); background: var(--label); border: 2px solid var(--rim); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--road), 0 2px 7px #1b2a4460; }
   & .way:is(:hover, :focus-visible, .lit) { background: #ffeebb; }
   /* A country keeps the signs of its own roads, also when seen from here. */
-  & .tag[data-country='norway'] { --road: #0a47a9; --sign: Barlow, 'DIN Alternate', 'Segoe UI', sans-serif; }
+  & .tag[data-country='norway'] { --road: #0a47a9; }
+  & .tag[data-country='norway'] { --sign: Barlow, 'DIN Alternate', 'Segoe UI', sans-serif; }
   & .card, & .tag b, & .way { word-spacing: .1em; }
   & .plate { color: var(--ink); background: var(--paper); border: 0; border-radius: 4px; box-shadow: 0 3px 10px #1b2a4455; }
   & :is(small, .dots span, .book span, summary) { font-variant-numeric: lining-nums tabular-nums; }
@@ -589,6 +644,13 @@ body:not([data-signs='road']) {
   & .plate:first-child::before { content: ''; position: absolute; inset: 0 0 auto; height: 18px; border-radius: 4px 4px 0 0; background: var(--band) 0 0 / auto 100%; }
   & .card h1 { font: var(--weight, 700) 37px/1.1 var(--face), var(--title); color: var(--road); }
   & .trail { color: var(--road); }
+}
+/* A continent has room for fifty countries only if their signs are small. The capitals of all of them are equally high. */
+body[data-signs='europe'] {
+  & .tag:not(.own) b { height: 20px; gap: 4px; padding: 0 6px; font-size: 12.5px; border-width: 1px; }
+  & .tag:not(.own)[data-side='-1'] b { bottom: 0; }
+  & .tag:not(.own) img { height: 12px; margin-left: -2px; }
+  & .way { height: 22px; font-size: 13px; padding: 0 7px; }
 }
 /* A continent has a sign with a shape of its own (continents.ts). The pale ones have no page yet. */
 body .tag.own b, body .tag.own:is(:hover, :focus-visible) b { height: auto; padding: 0; background: none; border: 0; box-shadow: none; filter: drop-shadow(0 2px 3px #1b2a4470); }

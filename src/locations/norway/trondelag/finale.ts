@@ -11,8 +11,8 @@ import { B, BEATS, HEI, concert } from './band'
 import { guitar, local, moustache } from './parts'
 import { bare } from './stage'
 
-// Trønderrock. A guitar without power, a barn that is an amplifier, and one long orange cable that has to get from one to the other.
-const OPEN = 1.4, GO = 1.85, WRITE = 3.2, WRITTEN = 6.6, PLUG = 7.45, ONE = 8.4, WAKE = ONE + 7.4 * B, KEY = ONE + 16 * B, THROW = ONE + 22 * B, LAND = ONE + BEATS * B, WINK = LAND + 5 * B, END = 19.9
+// Trønderrock. A guitar without power, a barn that is an amplifier, and one long orange cable that takes the scenic route from one to the other. When the song goes up a tone, all that slack jumps up from the ground at once, and is the name.
+const OPEN = 1.4, GO = 1.85, WRITE = 3.2, PLUG = 7.45, ONE = 8.4, WAKE = ONE + 7.4 * B, KEY = ONE + 16 * B, JUMP = KEY - B, THROW = ONE + 22 * B, LAND = ONE + BEATS * B, WINK = LAND + 5 * B, END = 19.9
 
 const R = 0.5523 // makes a quarter of an ellipse out of a curve
 /** The whole name in one go, as a cable would write it. The letter Ø is not quite finished yet. */
@@ -107,6 +107,8 @@ export default defineFinale({
 
     // ---------- the cable ----------
     const ground = [[63.0, 10.32], [62.86, 10.75], [62.95, 11.3], [63.2, 11.95], [63.62, 12.25], [64.05, 12.6], [64.42, 12.5], [64.62, 11.95], [64.42, 11.2], [64.12, 10.45], [63.85, 9.85], [63.62, 9.2], [63.4, 8.75]].map(([a, b]) => { const v = locate(a, b); v.y += 0.22; return v }), RUN = 330, WORD = 760, RINGS = RUN + WORD + 90, SIDES = 7
+    // And how it lies until then: past everybody, up to Namdalen, out to the coast and back.
+    const tour = [[63.0, 10.32], [62.86, 10.75], [62.95, 11.3], [63.2, 12.05], [63.62, 12.35], [64.05, 12.75], [64.45, 13.1], [64.85, 13.0], [64.95, 12.4], [64.62, 11.95], [64.42, 11.2], [64.12, 10.3], [63.85, 9.85], [63.62, 9.2], [63.4, 8.75], [63.12, 9.1], [63.22, 9.7], [63.1, 10.5], [63.3, 10.95], [63.12, 11.4]].map(([a, b]) => { const v = locate(a, b); v.y = 0; return v }), lying = Array.from({ length: RINGS }, () => V()), up = Array.from({ length: RINGS }, () => V())
     ground[0].copy(amp.position).add(V(1.2, 0.35, 1.7))
     const spine = Array.from({ length: RINGS }, () => V()), fat = new Float32Array(RINGS), way = new Float32Array(RINGS), tube = (glow: boolean) => {
       const geo = new T.BufferGeometry(), ix: number[] = []; geo.setAttribute('position', new T.BufferAttribute(new Float32Array(RINGS * SIDES * 3), 3)); geo.setAttribute('color', new T.BufferAttribute(new Float32Array(RINGS * SIDES * 3), 3))
@@ -117,13 +119,22 @@ export default defineFinale({
     let last = '', full = 1, wordAt = 0, wordEnd = 0
     const jack = V(), front = V(), right = V(), a = V(), b = V(), n1 = V(), n2 = V()
     /** Where the cable lies. It only has to be worked out again when the camera has turned. */
-    function layCable() {
-      const key = `${facing().toFixed(3)} ${word.size.toFixed(2)} ${word.middle.y.toFixed(2)}`; if (key === last) return; last = key
+    function layCable(t: number) {
+      const move = T.MathUtils.clamp(t, JUMP, KEY + 0.5), key = `${facing().toFixed(3)} ${word.size.toFixed(2)} ${word.middle.y.toFixed(2)} ${move.toFixed(3)}`; if (key === last) return; last = key
       const start = word.put(lean(stroke.at(0))), end = word.put(lean(stroke.at(1))), first = lean(stroke.at(0.004)), dir = word.put(first).sub(start).normalize(), s = word.size
       const climb = new T.CatmullRomCurve3([...ground, sky(-1.02, -0.32).addScaledVector(front, -4), start.clone().addScaledVector(right, -0.42 * s).addScaledVector(UP, -0.42 * s), start.clone().addScaledVector(dir, -0.12 * s), start], false, 'centripetal')
       const fall = new T.CatmullRomCurve3([end, end.clone().addScaledVector(right, 0.2 * s).addScaledVector(UP, 0.02 * s), end.clone().addScaledVector(right, 0.3 * s).addScaledVector(UP, -0.35 * s).addScaledVector(front, 4), jack.clone().addScaledVector(right, 4.8).addScaledVector(UP, 0.3).addScaledVector(front, 1.3), jack.clone().addScaledVector(right, 1.3).addScaledVector(UP, -0.75).addScaledVector(front, 0.95), jack.clone().addScaledVector(right, 0.1).addScaledVector(UP, -0.4).addScaledVector(front, 0.4), jack], false, 'centripetal')
       climb.arcLengthDivisions = 600
-      for (let i = 0; i < RINGS; i++) { if (i < RUN) climb.getPointAt(i / RUN, spine[i]); else if (i < RUN + WORD) word.put(lean(stroke.at((i - RUN) / WORD)), spine[i]); else fall.getPointAt((i - RUN - WORD) / (RINGS - RUN - WORD - 1), spine[i]); fat[i] = i < RUN ? lerp(0.13, 0.036 * s, ramp(i / RUN, 0.72, 0.98)) : i < RUN + WORD ? 0.036 * s : lerp(0.036 * s, 0.09, ramp((i - RUN - WORD) / 90, 0.05, 0.7)) }
+      for (let i = 0; i < RINGS; i++) { if (i < RUN) climb.getPointAt(i / RUN, up[i]); else if (i < RUN + WORD) word.put(lean(stroke.at((i - RUN) / WORD)), up[i]); else fall.getPointAt((i - RUN - WORD) / (RINGS - RUN - WORD - 1), up[i]); fat[i] = i < RUN ? lerp(0.13, 0.036 * s, ramp(i / RUN, 0.72, 0.98)) : i < RUN + WORD ? 0.036 * s : lerp(0.036 * s, 0.09, ramp((i - RUN - WORD) / 90, 0.05, 0.7)) }
+      if (move < KEY + 0.5) {
+        const walk = new T.CatmullRomCurve3([ground[0], ...tour.slice(1), jack.clone().addScaledVector(right, 2.6).addScaledVector(front, 1.6), jack], false, 'centripetal'); walk.arcLengthDivisions = 600
+        for (let i = 0; i < RINGS; i++) {
+          const u = i / (RINGS - 1), v = walk.getPointAt(u, lying[i]), end = Math.min(ramp(u, 0, 0.02), 1 - ramp(u, 0.955, 1)); v.x += 0.35 * Math.sin(u * 95) * end; v.z += 0.35 * Math.cos(u * 71) * end; v.y = lerp(u < 0.5 ? ground[0].y : jack.y, bare(v.x, v.z) + 0.16, end)
+          // It goes like a rope that somebody jerks: from the guitar and backwards, a little too far, and then it hangs still.
+          const late = 0.1 * (1 - u), k = part(move, JUMP + late, JUMP + late + 0.26), e = k * k * (3 - 2 * k) + 0.09 * boing(move, JUMP + late + 0.26, 17, 7)
+          spine[i].lerpVectors(v, up[i], e); fat[i] = lerp(0.13, fat[i], Math.min(1, e))
+        }
+      } else for (let i = 0; i < RINGS; i++) spine[i].copy(up[i])
       way[0] = 0; for (let i = 1; i < RINGS; i++) way[i] = way[i - 1] + spine[i].distanceTo(spine[i - 1]); full = way[RINGS - 1]; wordAt = way[RUN]; wordEnd = way[RUN + WORD - 1]
       n1.copy(UP)
       for (let i = 0; i < RINGS; i++) {
@@ -144,12 +155,12 @@ export default defineFinale({
         // Nobody can hear a thing. Then the accordion begins, which has never needed any power.
         ...concert(sound, ONE, 0.4, PLUG),
         [OPEN, () => { sound.glide(180, 90, { dur: 0.4, type: 'sawtooth', vol: 0.05 }); sound.note(36, { voice: 'wood', dur: 0.3, vol: 0.24, delay: 0.3 }) }], [GO - 0.1, () => sound.glide(300, 1100, { dur: 0.35, vol: 0.06, type: 'triangle' })],
-        [WRITTEN + 0.1, () => sound.glide(1200, 260, { dur: 0.75, vol: 0.05, type: 'triangle' })],
+        [JUMP, () => sound.glide(220, 1500, { dur: B, vol: 0.07, type: 'triangle' })],
         [END - 0.45, () => sound.note(81, { voice: 'glass', dur: 0.4, vol: 0.05 })],
       ],
-      shots: [{ at: 0, turn: -14, pitch: 9, near: 0.17, target: him }, { at: 1.2, turn: -10, pitch: 10, near: 0.18, target: him }, { at: 1.8, turn: -6, pitch: 15, near: 0.36, target: [-7, 1.6, 4.6] }, { at: 2.6, turn: 2, pitch: 24, near: 0.7, target: [0, 2, 0] }, { at: 3.6, turn: 0, pitch: 11, near: 1.02 }, { at: WRITTEN, turn: 0, pitch: 10.5, near: 1 }, { at: PLUG - 0.15, turn: -6, pitch: 12, near: 0.3, target: [-6.6, 2.2, 4.6] }, { at: ONE - 0.45, turn: -5, pitch: 11, near: 0.29, target: [-6.6, 2.4, 4.6] },
+      shots: [{ at: 0, turn: -14, pitch: 9, near: 0.17, target: him }, { at: 1.2, turn: -10, pitch: 10, near: 0.18, target: him }, { at: 1.8, turn: -6, pitch: 15, near: 0.36, target: [-7, 1.6, 4.6] }, { at: 2.6, turn: 2, pitch: 24, near: 0.7, target: [0, 2, 0] }, { at: 3.6, turn: 0, pitch: 27, near: 0.8, target: [0, 1, 0] }, { at: PLUG - 1, turn: 3, pitch: 25, near: 0.74, target: [0, 1, 0] }, { at: PLUG - 0.15, turn: -6, pitch: 12, near: 0.3, target: [-6.6, 2.2, 4.6] }, { at: ONE - 0.45, turn: -5, pitch: 11, near: 0.29, target: [-6.6, 2.4, 4.6] },
         // Close to the band for two bars, up to the mountain for two, and then all of it.
-        { at: ONE - 0.05, turn: -9, pitch: 15, near: 0.185, target: band }, { at: ONE + 6.4 * B, turn: 7, pitch: 12, near: 0.15, target: band }, { at: ONE + 8 * B, turn: 3, pitch: 9, near: 0.38, target: face }, { at: KEY - 1.4 * B, turn: -4, pitch: 8, near: 0.33, target: face }, { at: KEY + 0.4 * B, turn: 0, pitch: 10.5, near: 1 }, { at: END, turn: 0, pitch: 10, near: 0.97 }],
+        { at: ONE - 0.05, turn: -9, pitch: 15, near: 0.185, target: band }, { at: ONE + 6.4 * B, turn: 7, pitch: 12, near: 0.15, target: band }, { at: ONE + 8 * B, turn: 3, pitch: 9, near: 0.38, target: face }, { at: KEY - 2.6 * B, turn: -4, pitch: 8, near: 0.33, target: face }, { at: KEY - 0.5 * B, turn: 0, pitch: 10.5, near: 1 }, { at: END, turn: 0, pitch: 10, near: 0.97 }],
       light: (t) => ({ night: lerp(0.35, 0.78, ramp(t, 1, 5)) * (1 - 0.3 * beat(t) * (t < LAND + 1 ? 1 : 0)), sky: ['#2c3570', '#f08a5a'], sun: '#ff9a62', much: 0.9 * hold(t, 0, 1, END - 1, END) }),
       play(t) {
         const yaw = facing(); front.set(Math.sin(yaw), 0, Math.cos(yaw)); word.lay(0.32, 0.265); right.copy(word.right)
@@ -176,14 +187,14 @@ export default defineFinale({
 
         // The guitar: with him, and later a good deal higher up.
         deck.updateWorldMatrix(true, false); held.set(0.03, 0.27, 0.13).applyMatrix4(m4.multiplyMatrices(deck.matrixWorld, new T.Matrix4().compose(lead.position, q1.setFromEuler(lead.rotation), V(1, 1, 1)))); q1.setFromAxisAngle(UP, yaw + lead.rotation.y); q2.setFromAxisAngle(V(0, 0, 1), 0.42); q1.multiply(q2); jack.copy(held).addScaledVector(right, -0.4 * small)
-        layCable()
+        layCable(t)
         const fly = part(t, THROW, LAND), big = word.size * 1.12, tilt = 58 * near, home = word.put(lean({ x: O.x - WIDE / 2 - Math.cos(58 * near) * 0.19, y: O.y - 0.5 - Math.sin(58 * near) * 0.19 }), b).addScaledVector(front, word.size * 0.09); axe.position.lerpVectors(held, home, smooth(fly)); axe.position.y += word.size * 0.5 * hop(fly, 0, 1); q2.setFromAxisAngle(UP, yaw).multiply(new T.Quaternion().setFromAxisAngle(V(0, 0, 1), tilt)); axe.quaternion.slerpQuaternions(q1, q2, smooth(fly)); axe.rotateZ(-TAU * 2 * smooth(fly)); if (t > LAND) axe.rotateZ(0.12 * boing(t, LAND, 18, 3.4)); show(axe, Math.min(1, t * 6 + 0.02) * out, lerp(small, big, fly * fly))
 
-        // The cable runs, climbs, writes and comes down.
-        const RISE = WRITE - 0.1, tip = t < RISE ? wordAt * (0.96 * smooth(part(t, GO, RISE))) : t < WRITTEN ? lerp(wordAt * 0.96, wordEnd, part(t, RISE, WRITTEN) + 0.012 * Math.sin(part(t, RISE, WRITTEN) * TAU * 4)) : t < THROW ? lerp(wordEnd, full, smooth(part(t, WRITTEN, PLUG))) : lerp(full, wordEnd, ramp(t, THROW, THROW + 0.6)), k = index(tip), root0 = index(lerp(0, wordAt * 0.985, ramp(t, LAND + 0.05, LAND + 0.9)))
+        // The cable runs round the whole county, and in the end it finds the guitar.
+        const tip = t < THROW ? full * lerp(part(t, GO, PLUG), smooth(part(t, GO, PLUG)), 0.6) : lerp(full, wordEnd, ramp(t, THROW, THROW + 0.6)), k = index(tip), root0 = index(lerp(0, wordAt * 0.985, ramp(t, LAND + 0.05, LAND + 0.9)))
         for (const m of [cable, aura]) m.geometry.setDrawRange(root0 * SIDES * 6, Math.max(0, k - root0) * SIDES * 6)
         cable.visible = t > GO && out > 0.02; aura.visible = t > ONE && out > 0.02
-        const at = (c: T.BufferAttribute | T.InterleavedBufferAttribute, i: number, r: number, g: number, bl: number) => c.setXYZ(i, r, g, bl), spark = full - (t - ONE) * full * 3.2, blaze = full - (t - KEY) * full * 1.3, dim = out ** 2, col = cable.geometry.attributes.color, glow = aura.geometry.attributes.color
+        const at = (c: T.BufferAttribute | T.InterleavedBufferAttribute, i: number, r: number, g: number, bl: number) => c.setXYZ(i, r, g, bl), spark = full - (t - ONE) * full * 3.2, blaze = full - (t - KEY) * full * 4, dim = out ** 2, col = cable.geometry.attributes.color, glow = aura.geometry.attributes.color
         for (let i = root0; i <= k; i++) { const on = t > ONE && way[i] > spark ? 1 : 0, p = on * (t > KEY && way[i] > blaze ? 0.74 + 0.26 * hit : 0.16 + 0.3 * hit), wave = on * Math.exp(-(((way[i] - (t > KEY ? blaze : spark)) / 6) ** 2)), warm = 0.16 * on * Math.sin(way[i] * 0.35 - t * 14); for (let j = 0; j < SIDES; j++) { const s = shade[i * SIDES + j]; at(col, i * SIDES + j, lerp(1.0 * s, 1.25, p), lerp(0.4 * s, 0.83 + warm + wave, p), lerp(0.09 * s, 0.34 + warm + 0.35 * hit + wave, p)); at(glow, i * SIDES + j, p * dim, 0.52 * p * dim, 0.16 * p * dim) } }
         col.needsUpdate = glow.needsUpdate = true; (cable.material as T.MeshBasicMaterial).transparent = out < 1; (cable.material as T.MeshBasicMaterial).opacity = out
         const head = Math.max(1, k); plug.position.copy(spine[head]); a.copy(spine[head]).sub(spine[head - 1]).normalize(); if (t > THROW) a.copy(right).addScaledVector(UP, 0.4).normalize(); plug.quaternion.setFromUnitVectors(V(1, 0, 0), a); show(plug, t > GO - 0.15 && (t < PLUG || t > THROW) ? pop(part(t, GO - 0.15, GO + 0.15)) * out : 0, Math.max(0.7, fat[head] * 6))

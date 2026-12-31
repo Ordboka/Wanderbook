@@ -43,3 +43,34 @@ describe('something in the way of a show', () => {
     expect(s.goal).toMatchObject({ yaw: 0, pitch: 30 })
   })
 })
+
+describe('showing where to look for a secret', () => {
+  /** Where the log is on the screen, from -1 to 1 both ways. */
+  const seen = ({ s, run }: ReturnType<typeof stage>) => { run(3); s.aim(); return new T.Vector3().setFromMatrixPosition(s.world.shows.get('log').target.matrixWorld).project(s.camera) }
+  test('it is in the picture, but not in the middle, and the camera stays', () => {
+    const it = stage([[0, -1.5]], 30)
+    it.s.on.panels = () => []
+    expect(it.s.near('log')).toBeUndefined()
+    const { x, y } = seen(it), far = Math.hypot(x, y)
+    expect(far).toBeGreaterThan(0.08); expect(far).toBeLessThan(0.5)
+    it.run(5)
+    expect(it.s.goal.dist).toBeLessThan(20)
+    expect(it.world.running).toHaveLength(0)
+  })
+  test('on a phone it is between the map card and the clue', () => {
+    const it = stage([], 30)
+    Object.assign(it.s, { canvas: { clientWidth: 390, clientHeight: 844 }, camera: new T.PerspectiveCamera(32, 390 / 844, 0.5, 260) })
+    Object.assign(it.s.on, { panels: () => [[16, 70, 374, 245], [12, 590, 378, 826]], covered: () => 254 })
+    it.s.near('log')
+    const { y } = seen(it), top = ((1 - y) / 2) * 844
+    expect(top).toBeGreaterThan(260); expect(top).toBeLessThan(580)
+  })
+  test('it says when it is the wrong time of day', () => {
+    const { s, world } = stage([])
+    s.on.panels = () => []
+    world.shows.get('log')!.show.when = 'night'
+    expect(s.near('log')).toBe('night')
+    s.dark = true
+    expect(s.near('log')).toBeUndefined()
+  })
+})
