@@ -5,6 +5,7 @@ export default defineLocation({
   kind: 'area',
   tagline: 'The Western Harbour of Malmö. First it was sea, then a shipyard, then for a very short time a car factory. Now people live here, and the wind has been asked to go round.',
   coords: [55.6145, 12.9835],
+  was: ['sweden/skane/malmo#crane'],
   sights: {
     torso: {
       name: 'A landing on the tower',
@@ -14,9 +15,7 @@ export default defineLocation({
 
 The man was Felix Baumgartner from Austria. He had studied the tower for days and waited for the wind to drop, which takes patience in Malmö. The building was guarded round the clock. That did not help. The owner reported him to the police.
 
-Six years later he jumped again, from a balloon in the stratosphere, and a large part of the world watched. He died in 2025, when he was flying a paraglider in Italy.
-
-How the tower came to be, and why it is twisted, is told on the map of Malmö.`,
+Six years later he jumped again, from a balloon in the stratosphere, and a large part of the world watched. He died in 2025, when he was flying a paraglider in Italy.`,
       source: 'https://www.dagbladet.no/nyheter/landet-pa-skyskraper---basehoppet-videre/66243616',
     },
     bo01: {
@@ -73,6 +72,17 @@ A German engineer, Leo Winkel, took out a patent on such towers in 1934. Germany
 
 It was probably never used. Creepers have grown over it, and in autumn it turns red.`,
       source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Kulturarv-Malmo/Platser-och-byggnader/Skyddstorn.html',
+    },
+    sculpture: {
+      name: 'Turning Torso',
+      icon: '🌀',
+      fact: 'A tower with 147 flats, 190 metres tall, that turns 90 degrees on its way up. It began as a marble sculpture of a twisting body. In 1999 the head of a housing association saw it in a brochure, and went to ask the sculptor for one to live in.',
+      more: `The sculptor was Santiago Calatrava from Spain, who is an architect and an engineer as well. The sculpture is called Twisting Torso: white cubes stacked round a spine, each turned a little further than the one below. The tower does exactly the same with nine blocks of five storeys. Every floor has five sides, and the top one looks out a quarter of a turn away from the ground floor.
+
+The brochure was not even about houses. Calatrava had entered the competition for the bridge to Denmark, and it was meant to show what else he could do. Somebody else got the bridge.
+
+It opened in August 2005, where ships had been built until not long before. For 17 years it was the tallest building in the Nordic countries. People in Malmö mostly use it to find the way home.`,
+      source: 'https://en.wikipedia.org/wiki/Turning_Torso',
     },
   },
   secrets: {
@@ -166,6 +176,19 @@ If you want to use them, you have to ask for a permit first. This is Sweden.
 
 The rest of the park, Scaniaparken, is mostly grass and sky. There are hardly any trees. The city itself says that many people in Malmö have never found it.`,
       source: 'https://malmo.se/Uppleva-och-gora/Natur-och-parker/Parker-i-Malmo/Scaniaparken.html',
+    },
+    crane: {
+      name: 'The tears of Malmö',
+      icon: '🏗️',
+      difficulty: 'medium',
+      clue: 'In the north, near the water, the ground is empty. A man on a bench is looking up at something that is no longer there.',
+      fact: 'For 28 years one of the largest cranes in the world stood here, 140 metres tall. It built some 75 ships. Then the shipyard was gone, and a yard in Korea bought it for one dollar. There they call it “the tears of Malmö”, for people wept when it left.',
+      more: `The crane was finished in 1974 for the Kockums shipyard. It ran on rails 710 metres long and could lift 1,500 tonnes, and most of what it lifted became oil tankers. You could see it from all over the city.
+
+Orders stopped coming. The last ships were built in the 1980s, and the last thing the crane did here, in 1997, was to lift parts of the bridge to Denmark. A yard in Copenhagen had bought it, but went bankrupt before it could be fetched. In 2002 it was taken apart and shipped to Ulsan.
+
+There it was painted red and went to work again. One dollar was a price for show, of course. Taking it down and sailing it round the world cost a good deal more.`,
+      source: 'https://sv.wikipedia.org/wiki/Kockumskranen',
     },
   },
 })

@@ -6,30 +6,6 @@ export default defineLocation({
   tagline: 'Sweden’s third city, flat, windy and full of bicycles. From the beach you can see Denmark.',
   coords: [55.6, 13.03],
   sights: {
-    torso: {
-      name: 'Turning Torso',
-      icon: '🌀',
-      fact: 'A tower with 147 flats, 190 metres tall, that turns 90 degrees on its way up. It began as a marble sculpture of a twisting body. In 1999 the head of a housing association saw it in a brochure, and went to ask the sculptor for one to live in.',
-      more: `The sculptor was Santiago Calatrava from Spain, who is an architect and an engineer as well. The sculpture is called Twisting Torso: white cubes stacked round a spine, each turned a little further than the one below. The tower does exactly the same with nine blocks of five storeys. Every floor has five sides, and the top one looks out a quarter of a turn away from the ground floor.
-
-The brochure was not even about houses. Calatrava had entered the competition for the bridge to Denmark, and it was meant to show what else he could do. Somebody else got the bridge.
-
-It opened in August 2005, where ships had been built until not long before. For 17 years it was the tallest building in the Nordic countries. People in Malmö mostly use it to find the way home.`,
-      source: 'https://en.wikipedia.org/wiki/Turning_Torso',
-    },
-    castle: {
-      name: 'Malmöhus and its guest',
-      icon: '🏰',
-      fact: 'A red castle with a moat, built for the kings of Denmark, who owned this side of the water too. Its best-known guest was the Earl of Bothwell, husband of Mary, Queen of Scots. He came in velvet, was given a large vaulted room, and could not leave.',
-      more: `Bothwell had fled from Scotland by ship in 1567, and was stopped on the coast of Norway without the right papers. They took him to Bergen. As luck would have it, a woman lived there whom he had once promised to marry. She went to court.
-
-He was sent on to King Frederik II, who saw at once what he had: something to trade with. Scotland wanted the earl back, again and again, to put him on trial. The king hoped to get Orkney and Shetland for him, and always said no.
-
-By 1573 it was clear that Mary would never be queen again, and nobody would give anything for her husband any more. He was moved to a much harder prison, Dragsholm in Denmark, and died there in 1578.
-
-In the 1800s the castle was a real prison. Since 1937 it has been a museum, and everybody can leave.`,
-      source: 'https://maryqueenofscots.net/?p=735',
-    },
     bridge: {
       name: 'The Öresund Bridge',
       icon: '🌉',
@@ -52,46 +28,103 @@ Officially it is Ribersborgs kallbadhus. Older people say Kallbadhuset, younger 
 Swimsuits stay at home. In 1914, when Malmö held a great exhibition, there were swimming races and water polo here too. History does not say what they wore.`,
       source: 'https://sv.wikipedia.org/wiki/Ribersborgs_kallbadhus',
     },
+    trips: {
+      name: 'No ridiculous car trips',
+      icon: '🚲',
+      fact: 'In 2003 nearly half of all car trips inside Malmö were shorter than five kilometres. The city did not ban them. It laughed at them. Whoever confessed to the most ridiculous car trip could win a bicycle.',
+      more: `The campaign began in 2007 and was called just that: “No ridiculous car trips”. People in bright orange rode about the city and handed out covers for wet saddles. In front of big posters sat real cyclists, pedalling.
+
+It helps that the city is flat, and that somebody has thought about the small things. At some red lights there is a rail to hold on to, so that nobody has to put a foot down. Counters by the road show how many bicycles have gone past.
+
+Today about a quarter of all trips in Malmö are made by bicycle. The city would like it to be three out of ten by 2030.`,
+      source: 'https://www.klimaaktivmobil.at/en/active2public-transport/practical-and-pilot-projects/no-ridiculous-car-trips-campaign-in-malmoe',
+    },
+    rain: {
+      name: 'A park that may get wet',
+      icon: '🌧️',
+      fact: 'On 31 August 2014 Malmö got as much rain in six hours as in two normal summer months. More than two thousand buildings were damaged. Since then the city has built parks that lie a little too low, on purpose: when it pours, the lawn is a pond.',
+      more: `It was the worst cloudburst in the history of the city, and it got a name, like a hurricane: Arvid.
+
+One part of town did better than the others. In Augustenborg the cellars had been flooded often, so around the year 2000 the rain was brought up into the daylight. It runs in six kilometres of open channels, past front doors and through ten ponds, and some of it stays up on the roofs, where plants have been laid out to drink it.
+
+On dry days nobody notices that the park is a bath. It looks like a park where somebody has sat down in the middle.`,
+      source: 'https://malmo.se/Aktuellt/Artiklar-Malmo-stad/2024-08-27-Tio-ar-efter-skyfallet-Arvid.html',
+    },
+    griffin: {
+      name: 'The head that came in a letter',
+      icon: '🦅',
+      fact: 'The red griffin all over Malmö came by letter. King Erik of Pomerania signed it on Gotland on 23 April 1437, and gave the city the beast from his own family arms, with a gold crown and ostrich feathers. It was to be used for ever. So far it has been.',
+      more: `These are the oldest city arms in Sweden, although Malmö was Danish at the time. When Skåne needed arms of its own in 1660, it borrowed the griffin from Malmö.
+
+The letter still exists. It is a sheet of parchment with the arms painted on it, and it lies in the archive of the city. A seal once hung from it by a cord of red and white silk. The cord is still there. The seal has fallen off.
+
+A whole griffin is an eagle in front and a lion behind, and can live both in the air and on the ground. Malmö got only the head. It has managed very well with that.`,
+      source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Malmos-historia/Malmo-stadsvapen.html',
+    },
+    gravel: {
+      name: 'A heap of gravel',
+      icon: '🐟',
+      fact: 'Malmö means “the heap of gravel”. In the 1200s people settled on a sandbank here, without even a harbour. But small boats could land on the sand, and every autumn the sea outside was full of herring.',
+      more: `The herring was caught from 15 August to 29 September, and for those weeks thousands of people had work on the shore. Fish goes bad quickly, so merchants came over from the German towns with salt and barrels. They brought beer and wine as well, for afterwards.
+
+The name is older than the town, and came from a village a little further inland. In 1275 Malmö was called a town for the first time. The Germans had a name of their own for it: Elbogen, the elbow.
+
+So it was the herring that paid for the first houses. There is no herring on the city arms. It got a griffin instead, which nobody had ever caught.`,
+      source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Malmos-historia/Stadens-historia/Stadens-ursprung.html',
+    },
   },
   secrets: {
-    statue: {
-      name: 'A stone of the right size',
-      icon: '🪨',
+    fowl: {
+      name: 'Three who can read a calendar',
+      icon: '🪿',
       difficulty: 'easy',
-      clue: 'On the market square in the south some people have been carrying the same thing since 1931. Nobody has offered to help.',
-      fact: 'On Möllevångstorget a group of people in bronze lift a huge granite block with the skyline of Malmö on it. The first block was too small. The sculptor ordered a bigger one, which was far too big, so he had to carve it down until it was just right.',
-      more: `The statue is called Arbetets ära, “the honour of work”, and Axel Ebbe made it in 1929, when this was a district of factories. On the stone you can count the chimneys.
+      clue: 'South of the houses a table has been laid out of doors. Three guests have come who were meant to be dinner.',
+      fact: 'On 10 November people in Skåne eat goose. They blame Saint Martin. He did not want to be a bishop, so he hid in a goose shed, and the geese gave him away. They have been paying for it ever since.',
+      more: `It is the evening before Saint Martin’s Day. There is a simpler reason too: in late autumn the geese are at their fattest.
 
-It was not easy to decide where such a thing should stand. So somebody built a copy in wood, put it on wheels, and pushed it around the square until everybody agreed.
+First comes the black soup. It is made with the blood of the goose, with cloves, cognac and strong wine, and is said to taste of gingerbread. Guests who ask what is in it may be told afterwards.
 
-The square, which people call Möllan, has a market with fruit and vegetables, and more places to eat than anybody can count. It is a good spot for [falafel](falafel), the dish of the city.`,
-      source: 'https://sv.wikipedia.org/wiki/Arbetets_%C3%A4ra',
+Once the goose was eaten in other parts of Sweden as well. Now it belongs to Skåne most of all.`,
+      source: 'https://www.nordiskamuseet.se/en/traditions-celebrations/martensgas/',
     },
-    crane: {
-      name: 'The tears of Malmö',
-      icon: '🏗️',
+    letter: {
+      name: 'One letter more',
+      icon: '🔤',
+      difficulty: 'easy',
+      clue: 'Near the middle of the city there is a sign with a word on it. Somebody from here thinks it is misspelt.',
+      fact: 'In the rest of Sweden a bicycle is “cykeln”. In Malmö it is “cykelen”, and a key is “nyckelen”. Triangeln, in the middle of town, is “Triangelen”. The signs leave the extra e out. The people do not.',
+      more: `The r sits far back in the mouth, and a plain vowel seldom gets through a word without turning into two. Both are left over from the time when Malmö was Danish. Afterwards Swedish was brought in, for writing and for church. Nobody could do much about the r.
+
+In the 1980s a newspaper here made a slogan of it, spelt the way it sounds: “Haur du sitt Malme haur du sitt varden”. If you have seen Malmö, you have seen the world.
+
+People in Malmö do not think this is an exaggeration.`,
+      source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Malmos-historia/Handelser-och-fenomen/Malmoitiskan.html',
+    },
+    magnets: {
+      name: 'Magnetic coffee',
+      icon: '☕',
       difficulty: 'medium',
-      clue: 'By the sea, not far from the twisted tower, a man on a bench is looking up at something that is no longer there.',
-      fact: 'For 28 years one of the largest cranes in the world stood here, 140 metres tall. It built some 75 ships. Then the shipyard was gone, and a yard in Korea bought it for one dollar. There they call it “the tears of Malmö”, for people wept when it left.',
-      more: `The crane was finished in 1974 for the Kockums shipyard. It ran on rails 710 metres long and could lift 1,500 tonnes, and most of what it lifted became oil tankers. You could see it from all over the city.
+      clue: 'In the east of the city stands a chimney that can spell. The coffee below it was once given a very strange treatment.',
+      fact: 'In 1904 a coffee roaster in Malmö began to sell “magnetised coffee”. A wagon full of sacks was driven in between enormous magnets. The firm took out a Swedish patent, and customers were invited to come and taste how much better it had become.',
+      more: `Malmö Kaffekompani had its roastery by Värnhemstorget, where ten tonnes of coffee could be roasted in a day. The chimney had the name of the coffee on it, in big letters: SOLO.
 
-Orders stopped coming. The last ships were built in the 1980s, and the last thing the crane did here, in 1997, was to lift parts of the bridge to Denmark. A yard in Copenhagen had bought it, but went bankrupt before it could be fetched. In 2002 it was taken apart and shipped to Ulsan.
+Coffee was thought to get better the longer it was stored. The firm had now found out why, it said: it was the pull of the Earth, which is a magnet too. With bigger magnets one could be finished by lunch.
 
-There it was painted red and went to work again. One dollar was a price for show, of course. Taking it down and sailing it round the world cost a good deal more.`,
-      source: 'https://sv.wikipedia.org/wiki/Kockumskranen',
+The smell lay heavily over the square. The neighbours are said to have been delighted, with or without magnets.`,
+      source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Malmos-historia/Handelser-och-fenomen/Nar-kaffet-kom-till-Malmo.html',
     },
-    mice: {
-      name: 'Open for mice',
-      icon: '🧀',
+    sleigh: {
+      name: 'To Denmark by sleigh',
+      icon: '🛷',
       difficulty: 'hidden',
-      clue: 'In a street north of the market square there is a restaurant that you can only visit on your knees.',
-      fact: 'One morning in December 2016 two tiny places had opened at the foot of a wall in Bergsgatan: a restaurant, Il Topolino, and a shop with nuts. Both were for mice, with menus and lamps. For eight years nobody knew who had built them.',
-      more: `Noix de Vie, the shop, means “nuts of life”. More followed, always overnight: a funfair, a barber, a pharmacy, a record shop, a detective agency with a case to solve. They were signed AnonyMouse, and they turned up in other towns and other countries too.
+      clue: 'Out at sea, north of the harbour, two people sit in an open boat. One of them would rather wait for the ice.',
+      fact: 'Before there was a bridge, people crossed to Denmark in an open boat. It was slow and rather unpleasant. But some winters the whole Sound froze, and on Christmas Eve 1794 a man from Malmö simply went over by sleigh.',
+      more: `We know it from Ludvig B. Falkman, who wrote about his father. The father went to Copenhagen only every second or third year, and one can see why.
 
-In February 2025 the two artists behind it said who they were, and that it was over. They had begun with a plan to paste mice into photographs. Then they thought of what they would have loved to find themselves when they were small.
+From 1522 the crossing had been in the hands of eight sworn men in each of the two cities. In 1819 came the first steamer. People were so afraid of its smoke and fire that it was not let into the harbour, and the passengers had to be rowed ashore after all.
 
-This one is open again, only here.`,
-      source: 'https://en.wikipedia.org/wiki/Anonymouse_(collective)',
+The last regular boat, a hydrofoil, stopped in the autumn of 2000, a few months after the bridge had opened. By then somebody had probably been sailing here for a thousand years.`,
+      source: 'https://malmo.se/Uppleva-och-gora/Arkitektur-och-kulturarv/Malmos-historia/Handelser-och-fenomen/Farjetrafik.html',
     },
     court: {
       name: 'A pitch made of shoes',

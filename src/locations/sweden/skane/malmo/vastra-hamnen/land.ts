@@ -21,7 +21,7 @@ export const dry = (x: number, z: number) => LAND.some(([rim, ...holes]) => insi
 const clip = clipper(Array.from({ length: 72 }, (_, i): P2 => [Math.cos((i / 36) * Math.PI) * (R - 0.02), Math.sin((i / 36) * Math.PI) * (R - 0.02)]))
 
 /** Where a find needs the room: [x, z, r]. Houses that stand there are left out, and so are trees. */
-export const KEEP: [number, number, number][] = [[-2.92, -6.25, 0.5], [-7.35, -8.62, 0.62], [-7.58, -9.28, 0.6], [-1.7, -9.55, 0.5], [-7.5, -1.4, 0.55], [-2.62, 10.42, 0.2], [0.1, -3, 1.2], [-7.6, 7.4, 1.5], [9.2, -6.6, 1], [-1.3, 2.3, 1.1], [6.1, -5, 1], [-4.4, -9.9, 0.15], [-5, -11, 0.7]]
+export const KEEP: [number, number, number][] = [[-2.92, -6.25, 0.5], [-7.35, -8.62, 0.62], [-7.58, -9.28, 0.6], [-1.7, -9.55, 0.5], [-7.5, -1.4, 0.55], [-2.62, 10.42, 0.2], [0.1, -3, 1.2], [-7.6, 7.4, 1.5], [9.2, -6.6, 1], [-1.3, 2.3, 1.1], [6.1, -5, 1], [-4.4, -9.9, 0.15], [-5, -11, 0.7], [11.45, -1, 1]]
 /** Only trees stay away from here: they would stand in the picture. */
 const BARE: [number, number, number][] = [[-2.7, 11.2, 0.95], [-5.4, 12.2, 1.6], [-2.6, 2.6, 1.3], [-4.8, -10.6, 0.8]]
 const kept = (x: number, z: number, r = 0) => KEEP.some(([a, b, c]) => Math.hypot(x - a, z - b) < c + r)

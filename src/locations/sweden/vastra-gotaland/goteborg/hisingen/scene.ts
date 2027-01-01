@@ -7,6 +7,7 @@ import { middle } from './middle'
 import { north } from './north'
 import { busy } from './stage'
 import { town } from './town'
+import { volvo } from './volvo'
 import { west } from './west'
 
 export default defineScene(place, {
@@ -22,6 +23,6 @@ export default defineScene(place, {
     const ground = terrain(kit, root, (y, steep, k, x, z) => { if (y < 0.17 && wet(x, z) < 0.25) return k > 0.5 ? '#a8a297' : '#9b958c'; if (steep > 0.95 && (keiller(x, z) || k > 0.4)) return k > 0.66 ? '#a9a09c' : k > 0.33 ? '#9c938f' : '#b3aaa4'; if (green(x, z)) return k > 0.66 ? '#84b04e' : k > 0.33 ? '#7aa647' : '#8cb656'; if (Math.hypot(x, z) > 13 && road(x, z).d > 0.8) return k > 0.5 ? '#93b25c' : '#8aaa55'; return k > 0.66 ? '#cbc3b3' : k > 0.33 ? '#c3bbab' : '#bcb4a5' })
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, G, z) })
     town(world, ground)
-    const stage = { ...world, ground }; west(stage); middle(stage); north(stage); east(stage)
+    const stage = { ...world, ground }; west(stage); middle(stage); north(stage); east(stage); volvo(stage)
   },
 })

@@ -6,18 +6,6 @@ export default defineLocation({
   tagline: 'Fourteen islands between a lake and the sea, one June evening when it will not get dark. A warship went out from here once. It came back 333 years later.',
   coords: [59.326, 18.07],
   sights: {
-    vasa: {
-      name: 'The ship that came back',
-      at: [9.35, -2.55, 1.75],
-      icon: '⛵',
-      fact: 'The Vasa was a warship, built to be the finest in the [Baltic](baltic). On her first day out, 10 August 1628, a breath of wind tipped her over. She had sailed 1,300 metres. She stood on the bottom for 333 years, and now has a museum. Some 98 per cent of her is the real thing.',
-      more: `She was 69 metres long, with 64 guns and hundreds of painted figures, and far too heavy at the top. This was known. While she lay by the palace, thirty sailors were told to run from one side of the deck to the other, all together. After three times the ship swung so badly that the admiral stopped them. The king was away at war, and wanted her at sea. Nobody cared to write and tell him.
-
-She let the first gust go by, and leaned over at the second. Water came in through the gun ports, which were open for a salute, and she went down close to the shore with the whole town watching. About thirty people died. An inquiry was held, and found that it was nobody’s fault.
-
-The Baltic is cold and only a little salt, and the worm that eats old ships does not like it here. So when a man called Anders Fransén went looking for her in the 1950s, she was still standing there. Divers dug tunnels under her for the cables, and on 24 April 1961 she came up into the light.`,
-      source: 'https://en.wikipedia.org/wiki/Vasa_(ship)',
-    },
     cityhall: {
       name: 'The Blue Hall is red',
       icon: '👑',
@@ -29,101 +17,127 @@ The first Nobel dinner, in 1901, was a small affair in a hotel: 113 guests, all 
 After dinner they dance upstairs in the Golden Hall. That one really is gold.`,
       source: 'https://en.wikipedia.org/wiki/Stockholm_City_Hall',
     },
-    palace: {
-      name: 'You are the dancing king',
-      icon: '💂',
-      fact: 'The guard has stood outside the Royal Palace since 1523, and a new one marches in every day, with music. When King Carl XVI Gustaf turned 70 in 2016, the army band stood in front of him in perfect lines and played “Dancing Queen”.',
-      more: `It was the right song. ABBA sang it at the Royal Opera, just across the water, on 18 June 1976, at a big show in front of the king and Silvia Sommerlath. They were getting married the next day. It was the first time the song was heard live in Sweden, and she became a queen in the morning.
+    stadium: {
+      name: 'The slowest marathon in the world',
+      icon: '🏃',
+      fact: 'The marathon of the 1912 Olympics was run in terrible heat. Shizo Kanakuri from Japan stopped at a garden for orange juice, and did not come back. In 1967 he finished. His time was 54 years, 8 months, 6 days, 5 hours, 32 minutes and 20.3 seconds.',
+      more: `At home it was no secret where he was. Kanakuri went on running in Japan, and took part in two more Olympic Games. But he had told nobody in Stockholm that he was leaving, because he was ashamed, and so the Swedes kept him on their list of missing persons for half a century.
 
-The palace has 1,430 rooms, and only 660 of them have a window. The old castle, called Three Crowns, burnt down in 1697, and it took until 1754 before a king and queen could move into the new one.
+Then a Swedish reporter found him in the south of Japan, where he was a teacher of geography. Swedish television asked whether he would like to finish his race. He came in March 1967, 75 years old, and jogged round the airport first, to warm up. He also went back to the garden, and had another orange juice.
 
-The guards may not talk to you, and they may not laugh. Whether they may tap a foot is not written down anywhere, as far as we know.`,
-      source: 'https://en.wikipedia.org/wiki/Royal_Guards_(Sweden)',
+“It was a long trip,” he said. “Along the way, I got married, had six children and ten grandchildren.”
+
+The brick stadium from 1912 is still in use. Nobody has beaten his record, and by now it is hard to see who could.`,
+      source: 'https://en.wikipedia.org/wiki/Shizo_Kanakuri',
     },
-    metro: {
-      name: 'The longest art gallery in the world',
-      icon: '🚇',
-      fact: 'Under Sergels torg is a cave where all the metro lines meet. In 1975 the artist Per Olof Ultvedt painted it white and blue: big calm leaves, for people in a hurry. The figures on the walls are the workers who built it.',
-      more: `He put them there so that somebody would remember them. They are still at it, with their ladders and drills, while half the town runs past below to catch the red line.
+    // The queue and the poster of 1947: https://sv.wikipedia.org/wiki/Bostadsförmedlingen_i_Stockholm
+    queue: {
+      name: 'Number 894,592, please',
+      icon: '🔑',
+      fact: 'You cannot just rent a flat in Stockholm. You join the queue. On the last day of 2025 there were 894,592 people in it, and that year 20,861 homes were let. For one in the middle of town, people had waited 21 years on average.',
+      more: `The queue is run by the city and began in 1947, when everybody wanted to live here and there was nowhere to live. At railway stations there were posters that said: “It is cold to walk about all night. Do not look for work in Stockholm.” People came anyway.
 
-Art should be where people are, and not only where it is quiet. By now more than 90 of the 100 stations have some, by more than 150 artists, and it is often called the longest art gallery in the world. In the deep stations the rock was left as it was and painted, so you wait for your train in a cave: a red one with a forest at Solna centrum, one with a rainbow at Stadion.
+It is a fair system. It does not help to be rich, or to know somebody. It only helps to be old. Most of those who wait have a home already, and keep their place just in case, as others keep an umbrella.
 
-The ticket to the gallery is a metro ticket. It is over a hundred kilometres long, and the seats move.`,
-      source: 'https://sv.wikipedia.org/wiki/T-Centralen',
+Further out it goes faster: about fifteen years in the nearest suburbs, and nine for the whole region. So if you have just arrived, and like it here, the best time to join was some time ago.`,
+      source: 'https://bostad.stockholm.se/globalassets/broschyrer/ab2025/bostadsformedlingens-arsberattelse_2025.pdf',
     },
-    globen: {
-      name: 'The sun is a sports hall',
-      icon: '☀️',
-      fact: 'Globen is an arena for ice hockey and concerts, and one of the biggest round buildings on Earth. It is also the Sun. All the planets are out there too, in the right size and at the right distance: the Earth is 65 centimetres across, and 7.6 kilometres away.',
-      more: `This is the Sweden Solar System, the biggest model of its kind in the world, on a scale of one to twenty million. Two professors in Stockholm began it, and it is still growing.
+    // The dates, and the vote around the city: https://en.wikipedia.org/wiki/Stockholm_congestion_tax
+    toll: {
+      name: 'The tax that people voted for',
+      icon: '🚗',
+      fact: 'In 2006 Stockholm tried something nobody wanted: cars had to pay to drive into town. Every fifth car trip disappeared. Before it began, fewer than 40 per cent were for it. After half a year they were asked again, and more than half said yes.',
+      more: `The trial went on from January to the end of July. There are no barriers and nobody to pay: a camera sees who drives by, and the bill comes at the end of the month. In September the people of Stockholm voted to keep it. Many of the towns around voted no, and they were thanked for their opinion.
 
-Mercury is by the City Museum, 25 centimetres across. Mars is in a shopping centre. Jupiter, more than seven metres of it, belongs to a hotel at Arlanda airport. Neptune shines blue by a river in Söderhamn. Then comes a long stretch of nothing much, as there should be, and in Delsbo, 300 kilometres from here, stands Pluto. It is twelve centimetres wide. Whether it is a planet is somebody else’s problem.
+Since August 2007 it has been there for good, and the longer people lived with it, the better they liked it. By 2011 nearly 70 per cent were in favour.
 
-The edge of it all, where the wind from the Sun slows down, is in Kiruna, north of the Arctic Circle and 950 kilometres from here. Bring a sandwich.`,
-      source: 'https://en.wikipedia.org/wiki/Sweden_Solar_System',
+One car in five does not sound like very much. It is the difference between a queue and a street.`,
+      source: 'https://nyc.streetsblog.org/2017/11/28/congestion-pricing-was-unpopular-in-stockholm-until-people-saw-it-in-action',
     },
-    skansen: {
-      name: 'A country in 150 pieces',
-      icon: '🐻',
-      fact: 'Skansen is Sweden on one hill: about 150 old houses, taken apart in every corner of the country and put up again here. Artur Hazelius opened it in 1891, as one of the first open-air museums in the world. Then he added bears.',
-      more: `Hazelius was a teacher who loved to walk in the country. In the summer of 1872, on a journey through Dalarna, he saw that it was changing: factories came, the old clothes and tools went. He began to collect what was left, and did not stop until he had whole farms. The wooden church from Seglora came in 1918.
+    // The new order, and what was said about it: https://www.thelocal.se/20161112/stockholm-transport-heads-defends-gender-equal-snow-clearing
+    snow: {
+      name: 'Pavements first',
+      icon: '❄️',
+      fact: 'Stockholm had decided to clear the snow in a new order: first pavements, cycle paths and buses, then the cars. More women walk, and more men drive. Then, on 9 November 2016, came 39 centimetres, the most on a November day since 1905.',
+      more: `The buses stopped. Some drivers sat in their cars for up to ten hours, and a good many of them had time to think of somebody to blame. It was the feminists, some said.
 
-He had no money, but he was very good at asking for it. The houses were bought all over the country and shipped here piece by piece, and one came from Norway. Many open-air museums since then are called a “skansen”, also in countries where nobody knows what the word means. It is a small fort, and there was one on this hill.
+The city answered that it was the snow. The new order had hardly been tried that day, and that was rather the problem: the pavements had not been cleared first either. “There is a lack of gender equal snow-clearing now,” said the one in charge.
 
-The bears, wolves and elk are Nordic too. They did not have to be put together.`,
-      source: 'https://en.wikipedia.org/wiki/Skansen',
-    },
-    lift: {
-      name: 'Five öre up, three öre down',
-      icon: '🛗',
-      fact: 'Söder stands on a cliff, and the rest of town does not. In 1883 a lift was put up at Slussen, for people who were tired of stairs. It ran on steam. Going up cost five öre and going down three, since going down you can almost manage by yourself.',
-      more: `It is called Katarinahissen. It was built by an engineer called Knut Lindmark. In the first month some 1,500 people used it every day, and they probably said the same as people say in lifts now. In 1915 it went over to electricity.
+The idea is simple enough. It is easier to drive a car through ten centimetres of snow than to push a pram through it.
 
-The one you see is from 1936, when the whole square was built again to make room for cars. The black tower is new, and the idea is the same: up, and over a footbridge to the top of the cliff. The view has always been the real reason to pay.
-
-Slussen means “the lock”. This is where the lake becomes the sea. The lake is usually the higher one, by less than a metre, so nobody has suggested a lift.`,
-      source: 'https://en.wikipedia.org/wiki/Katarina_Elevator',
+The deepest snow ever measured here was 76 centimetres, in March 1909. The next day everybody went out to find their cars. There were not many cars in 1909, so it went quickly.`,
+      source: 'https://www.thelocal.com/20161110/stockholm-just-set-a-new-snow-record',
     },
   },
   secrets: {
-    salmon: {
-      name: 'Back at my desk by one',
-      icon: '🐟',
+    rowers: {
+      name: 'The sober and the polite',
+      icon: '🚣',
       difficulty: 'easy',
-      clue: 'By the bridge to the palace somebody is having a lunch break. There is a rod next to the briefcase.',
-      fact: 'The water between the palace and the Opera is called Norrström. It is a proper salmon river, in the middle of a capital, and anybody may try, for nothing. In the year 2000 somebody pulled out one of nearly 22 kilos.',
-      more: `All the water of [Lake Mälaren](malaren) goes out to the sea here, in a hurry. About thirty kinds of fish have been seen in it. Hundreds of salmon and sea trout are caught every year, mostly by people with their backs to the government, whose windows look out on the same water.
+      clue: 'Before there were ferries, there were these two. Listen for the language, out in the bay by the fairground.',
+      fact: 'For centuries the taxis of Stockholm were rowing boats, and those who rowed them were women. They worked in pairs, and were feared for their tongues. In 1759 the city made a law: a rowing woman must be sober, and she must be polite.',
+      more: `The law was needed, and it did not help much. The boat often went from mother to daughter, and so did the vocabulary. When the poet Bellman won an argument with one of them in 1763, people took notice.
 
-It was not always like that. When the town grew and all its dirt went into the water, the fish had enough and left. Then the sewage works came, and since the 1970s young salmon have been let out here every year. They swim off to the [Baltic](baltic), grow large, and come home to the only river they know. It has traffic lights.
+They were written about already in the 1400s. On fourteen islands with few bridges, everybody had to cross the water some time, and it was not wise to complain about the price half way.
 
-It is clean enough for people as well. A few minutes from here they jump in by the City Hall.`,
-      source: 'https://sv.wikipedia.org/wiki/Norrstr%C3%B6m',
+Visitors were impressed. “Good women who row like devils!” wrote Francisco de Miranda in 1787. He had come all the way from Venezuela and would later start a revolution there.
+
+In 1848 a company began with boats that had paddle wheels, turned by hand, by women from Dalarna who had been taught to be polite. Then came steam. It hissed a little, but it never said anything about your hat.`,
+      source: 'https://en.wikipedia.org/wiki/Rower_woman',
     },
-    jarnpojken: {
-      name: 'The boy who looks at the moon',
-      icon: '🌙',
-      difficulty: 'hidden',
-      clue: 'In a yard behind a church in the old town sits a boy who is not as tall as your hand is long. Somebody has been knitting.',
-      fact: 'Järnpojken, “the iron boy”, is 15 centimetres tall and the smallest public monument in Sweden. He sits behind the Finnish Church with his arms round his knees, and looks at the moon. In winter somebody always knits him a hat and a scarf.',
-      more: `Nobody seems to know who. The hats come and go, and he is never cold for long.
+    student: {
+      name: 'Everybody has seen you in the bath',
+      icon: '🎓',
+      difficulty: 'easy',
+      clue: 'There is a yellow school not far from the round library. People are standing outside with large pictures of somebody who will wish they had not.',
+      fact: 'When school is over for good, in June, they all come running out in white caps. Family and friends wait outside, with a big photograph of them as a baby on a stick. Then they climb on a lorry, and drive around town making as much noise as they can.',
+      more: `The lorry has birch leaves on its sides, balloons, and sheets with things written on them. Some of it is funny. The speed limit is 20 kilometres an hour, and the driver must be at least 21, which is to say somebody who has been through it.
 
-The sculptor was Liss Eriksson, and the boy has sat here since 1967. His real name is “Boy looking at the moon”. The city is light all June and grey for much of November, so he has to be patient.
+Strictly speaking it is not allowed to ride on the back of a lorry. In 2006 it was forbidden, and at the same time an exception was made for this. There are limits to what one can forbid in June.
 
-People give him coins, sweets, and small things from other countries. It is said to bring luck to pat him on the head, and after all these years his head is quite shiny. Most visitors walk past the gate to look at the palace, which is on the other side of the street, and has 1,430 rooms. He has a small yard and the sky. He does not seem to mind.`,
-      source: 'https://sv.wikipedia.org/wiki/J%C3%A4rnpojke',
+The old examination that the day is named after was done away with in 1968. The running out of the door was kept. So were the cap, the songs and the photograph.`,
+      source: 'https://sv.wikipedia.org/wiki/Studentflak',
     },
-    telephone: {
-      name: 'Please hold the line. All 5,500 of them',
-      icon: '☎️',
+    // The times of the test: https://www.uu.se/en/students/news/archive/2022-03-02-test-of-swedens-outdoor-warning-system
+    siren: {
+      name: 'Hoarse Fredrik',
+      icon: '📢',
       difficulty: 'medium',
-      clue: 'Between the station and the King’s Garden there is something on a roof that is not on any map of today. The birds remember it.',
-      fact: 'When Stockholm got telephones, every one of them had a wire of its own through the air. In 1887 they all met in an iron tower on the roof of the exchange here: 5,500 lines, 5,000 kilometres of wire. There was some talk about the view.',
-      more: `People and newspapers found the tower ugly. One could now say so on the telephone. The company held a competition to make it prettier, and it was won by somebody who worked at the company. The tower got four turrets on its corners, with flags.
+      clue: 'On a roof a little north of the King’s Garden there is something with four mouths. It clears its throat four times a year.',
+      fact: 'Four times a year, at three in the afternoon on the first Monday of the month, sirens howl over all of Sweden. Visitors look for shelter. Everybody else looks at the clock. It is only a test, and the siren is called Hesa Fredrik: “Hoarse Fredrik”.',
+      more: `The months are March, June, September and December. If you hear it at any other time, it is meant seriously: go inside, shut the windows and turn on the radio.
 
-It did not have long. The wires were moved into cables under the ground, and by about 1913 the tower had nothing left to do. By then people had got used to it, and it stayed for another forty years. In 1939 a department store, NK, hung a turning clock in it, more than seven metres across.
+Fredrik was probably a man. Oscar Fredrik Rydqvist wrote in a Stockholm newspaper, and it is said that he was just as hoarse as the sirens on the day they were tried out in 1931. But nobody is quite sure. In March that year one went off by mistake, on the roof of a school on Söder, and it was the caretaker who was heard calling it Hesa Fredrik while he tried to make it stop.
 
-In 1952 there was a fire in the house below, and the next year the tower was taken down. The clock is still going round. It moved to the roof of NK, a few streets from here: green on one side and red on the other.`,
-      source: 'https://sv.wikipedia.org/wiki/Telefontornet',
+On 9 July 2017 it went off over Stockholm again, with no message, and no “all clear” afterwards. That was a mistake too. He is over ninety, and one has to make allowances.`,
+      source: 'https://sv.wikipedia.org/wiki/Hesa_Fredrik',
+    },
+    pigeon: {
+      name: 'One stop, please',
+      icon: '🐦',
+      difficulty: 'medium',
+      clue: 'Somebody on a platform in the south of town has no ticket, and no pockets to keep one in.',
+      fact: 'The pigeons of Stockholm take the metro. In the south of town a flock waited calmly on the platform, got on, rode one stop to the shopping centre and got off for lunch. Drivers have seen pigeons do this since the 1990s, and not one passenger had complained.',
+      more: `The metro company explained it to a newspaper in 2011. One pigeon had probably got on by mistake. “Then, when it saw where it ended up, it thought: this was a great idea.” The others followed.
+
+They travel from Farsta strand to Farsta centrum, where there are many cafés. They go later in the day, and so they avoid the rush hour. They behave well on board and do not make much of a mess, which is more than one can say of everybody on a Friday night.
+
+They are not often seen on the train home. The company believes that they fly. It is not known whether this is because of the view, or because they have eaten too much to stand in a crowd.`,
+      source: 'https://www.thelocal.se/20111110/37278',
+    },
+    // The dead: https://en.wikipedia.org/wiki/1853_Stockholm_cholera_outbreak. The pipes and the children: https://stockholmskallan.stockholm.se/contentfiles/UTB/Direktpress/kranvatten_Viv_2012_29.pdf
+    cholera: {
+      name: 'The water from the well',
+      icon: '🚰',
+      difficulty: 'hidden',
+      clue: 'In a yard on Söder people are fetching water. Look at what stands beside the well.',
+      fact: 'In the middle of the 1800s Stockholm was one of the unhealthiest cities in Europe. In 1834 cholera killed some 3,000 people here, and in 1853 about as many again. It came with the water. In 1861 the first clean water ran through pipes.',
+      more: `There were few wells, and they were dirty. Many people took their water from the shore, where the privies of the city emptied into it. Nobody could tell them why they fell ill, for it was not known what caused the disease. It came back almost every year until 1894, with fewer dead each time.
+
+The waterworks stood at Skanstull, by the bay south of Söder. It began with 30 kilometres of pipes under the streets. Between 1850 and 1890 the number of children who died fell by about 60 per cent.
+
+Nobody puts up a statue of a water pipe. But in this town you can hold a glass under any tap and drink, and not think about it at all.`,
+      source: 'https://sv.wikipedia.org/wiki/Stockholms_Stads_vattenledningsverk',
     },
   },
 })

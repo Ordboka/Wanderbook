@@ -12,8 +12,10 @@ export const AWAY = 325
 const CENTER = [55.6035, 12.993], EAST = 111.32 * Math.cos((CENTER[0] * Math.PI) / 180), CO = Math.cos((AWAY * Math.PI) / 180), SI = Math.sin((AWAY * Math.PI) / 180), NEAR = 0.8, WIDE = 7.4
 export const at = (lat: number, lon: number): P2 => { const e = (lon - CENTER[1]) * EAST, n = (lat - CENTER[0]) * 110.57, x = e * CO - n * SI, z = -(e * SI + n * CO), r = Math.hypot(x, z) || 1e-6, f = WIDE * Math.log(1 + r / NEAR), k = (f < 10 ? f : 10 + (f - 10) * 0.52) / r; return [x * k, z * k] }
 
-/** Where the finds are. */
-export const TORSO: P2 = [-1.24, -7.74], CASTLE: P2 = [-1.47, -2.37], KALLIS: P2 = [-6.5, -6.35], ISLE: P2 = [-13.45, -9.15], CRANE: P2 = [2.0, -8.35], STATUE: P2 = [0.15, 8.17], MICE: P2 = [2.0, 6.35], COURT: P2 = [3.77, 10.08]
+/** What everybody knows the city by, and where the finds are. */
+export const TORSO: P2 = [-1.24, -7.74], CASTLE: P2 = [-1.47, -2.37], KALLIS: P2 = [-6.5, -6.35], ISLE: P2 = [-13.45, -9.15], CRANE: P2 = [2.0, -8.35], STATUE: P2 = [0.15, 8.17], COURT: P2 = [3.77, 10.08]
+/** A bakery one house away, a park in Augustenborg that may get wet, a table by the fields, a sign with a letter too few, a roastery by Värnhem, the sea where it once was ice, and the shore. */
+export const TRIPS_AT: P2 = [2.0, 6.35], PARK: P2 = [1.35, 10.55], FOWL: P2 = [6.35, 8.75], SIGN: P2 = [5.3, 5.9], COFFEE: P2 = [9.4, 4.78], ICE: P2 = [3.3, -11.2], SHORE = CRANE
 /** The castle does not stand straight in its moat; the moat does not stand straight in the city. And the streets of the old town have an angle of their own. */
 export const SLANT = -0.227, GRID = -0.2
 
@@ -56,9 +58,12 @@ export const ways = chart({
 
 /** Where nobody may build or plant: [x, z, half the width, half the depth]. */
 export const KEEP: [number, number, number, number][] = [
-  [TORSO[0], TORSO[1] + 0.35, 0.72, 1.0], [TORSO[0] + 0.15, -6.1, 0.75, 0.75], [CASTLE[0] + 0.15, -1.25, 1.0, 0.45], [CASTLE[0], CASTLE[1], 1.1, 0.85], [CRANE[0], CRANE[1] + 0.1, 1.05, 0.75], [CRANE[0] + 0.1, CRANE[1] + 1.35, 1.35, 0.6], [-3.8, 8.9, 0.15, 0.15], [-5.8, 2.3, 0.2, 0.2], [STATUE[0], STATUE[1] + 0.05, 1.15, 0.95], [4.0, 13.9, 0.15, 0.2], [-4.7, 10.8, 0.2, 0.2], [0.1, 2.7, 0.15, 0.3], [8, 2.7, 0.15, 0.15], [MICE[0], MICE[1], 0.7, 0.62], [COURT[0], COURT[1], 1.1, 0.62], [COURT[0], COURT[1] + 0.9, 0.6, 0.5],
+  [TORSO[0], TORSO[1] + 0.35, 0.72, 1.0], [TORSO[0] + 0.15, -6.1, 0.75, 0.75], [CASTLE[0] + 0.15, -1.25, 1.0, 0.45], [CASTLE[0], CASTLE[1], 1.1, 0.85], [CRANE[0], CRANE[1] + 0.1, 1.05, 0.75], [CRANE[0] + 0.1, CRANE[1] + 1.35, 1.35, 0.6], [-3.8, 8.9, 0.15, 0.15], [-5.8, 2.3, 0.2, 0.2], [STATUE[0], STATUE[1] + 0.05, 1.15, 0.95], [4.0, 13.9, 0.15, 0.2], [-4.7, 10.8, 0.2, 0.2], [0.1, 2.7, 0.15, 0.3], [8, 2.7, 0.15, 0.15], [TRIPS_AT[0], TRIPS_AT[1], 0.75, 0.62], [PARK[0], PARK[1], 0.9, 0.62], [FOWL[0], FOWL[1], 0.66, 0.5], [SIGN[0], SIGN[1], 0.62, 0.5], [COFFEE[0], COFFEE[1], 0.66, 0.42],
+  // And room to look at them from the south.
+  [TRIPS_AT[0], 7.3, 0.72, 0.4], [PARK[0], 11.6, 0.85, 0.5], [FOWL[0], 9.8, 0.6, 0.5], [SIGN[0] - 0.1, 6.95, 0.7, 0.55], [COFFEE[0], 5.7, 0.6, 0.5], [COURT[0], COURT[1], 1.1, 0.62], [COURT[0], COURT[1] + 0.9, 0.6, 0.5],
   [3.85, 0.05, 0.62, 0.6], [2.8, 0.42, 0.4, 0.36], [5.05, 0.75, 0.75, 0.4], [3.68, 1.2, 0.34, 0.75], [2.55, 2.55, 0.62, 0.55], [2.0, -2.75, 0.75, 0.5], [5.3, -2.1, 0.75, 0.36], [5.0, -3.15, 0.3, 0.3],
   [2.76, 0.39, 0.68, 0.7], // the way into Gamla staden: its model
+  [-1.62, 8.21, 0.66, 0.68], // and into Möllevången, beside its square
   [2.1, 8.25, 0.5, 0.45], [2.42, 8.5, 0.4, 0.22], [-2.35, 4.75, 0.62, 0.45], [-6.6, 7.35, 1.05, 0.9], [-3.3, -1.75, 0.3, 0.35], [-3.12, -2.95, 0.22, 0.55], [-8.65, 9.6, 0.75, 0.5], [-8.1, 8.75, 0.55, 0.5], [-10.4, 8.4, 0.3, 0.3], [-4.3, 1.75, 0.35, 0.35], [-0.65, 6.6, 0.4, 0.4], [0.95, -6.0, 0.6, 0.4],
 ]
 export const kept = (x: number, z: number, r: number) => KEEP.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r)

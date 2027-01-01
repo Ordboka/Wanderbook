@@ -2,11 +2,12 @@
 import * as T from 'three'
 import { known } from '@/engine/answers'
 import { dice, lerp, ramp } from '@/engine/ease'
-import type { Kit, P2, Paint } from '@/engine/kit'
+import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { home, limb } from '../../../shared'
-import { BRICK, COPPER, GRANITE, WHITE, crane, flats, governor, lipstick, mastChurch, opera, shuttleBoat, stone, tram, works } from '../models'
+import { BRICK, COPPER, GRANITE, WHITE, crane, flats, glazier, governor, lipstick, mastChurch, opera, shuttleBoat, stone, tram, works } from '../models'
+import { leafy } from '../quick'
 import { person } from '../town'
 import { CASTLE, CHURCH, G, KEEP, LIPS, LUNDBY, MOSQUE, NORTH, OPERA, R, SLIDE, SOUTH, SPAN, a, along, green, keiller, kept, open, road, trams, ways, wet, within, YARD, type Ground } from './land'
 import { busy } from './stage'
@@ -45,15 +46,6 @@ type Kind = 'stone' | 'flats' | 'glass' | 'works' | 'store' | 'gov' | 'villa'
 const kind = (x: number, z: number): Kind => within(x, z, [...SOUTH, [18, 20], [-18, 20]]) ? (x < -3 ? 'gov' : 'stone') : z > 2.6 && x < -4.3 ? 'flats' : x > -5 && x < 8.5 && z > -2.6 ? (Math.sin(x * 1.9 + z * 1.3) > 0.45 ? 'works' : 'glass') : x < -4.2 && x > -9.4 && z < -0.6 && z > -7 ? 'works' : x > 6.6 && z < -6.2 ? 'store' : x > 1.5 && z < -4.5 ? 'gov' : z < -9.5 && dice(Math.round(x / 2), Math.round(z / 2)) > 0.45 ? 'villa' : x < -9 && z > -3 ? 'villa' : z < -1 ? 'gov' : 'flats'
 const SIZE: Record<Kind, [number, number, number]> = { stone: [0.54, 0.26, 0.44], flats: [0.62, 0.36, 0.36], glass: [0.72, 0.42, 0.5], works: [0.9, 0.6, 0.55], store: [1.0, 0.7, 0.62], gov: [0.62, 0.24, 0.27], villa: [0.3, 0.05, 0.36] }
 
-/** The same kit, but windows become one sheet of panes for each wall. See the town inside the moat. */
-function glazier(kit: Kit) {
-  const sheets = new Map<T.Object3D, Map<Paint, number[]>>(), none = new T.Mesh() as T.Mesh<T.BufferGeometry, T.Material>, small: Kit['box'] = (p, c, w, h, d, x = 0, y = 0, z = 0) => {
-    if (d > 0.021 || w > 0.2 || z <= 0) return kit.box(p, c, w, h, d, x, y, z)
-    const at = sheets.get(p) ?? new Map<Paint, number[]>(); sheets.set(p, at); const pts = at.get(c) ?? []; at.set(c, pts); const f = z + d / 2; pts.push(x - w / 2, y, f, x + w / 2, y, f, x + w / 2, y + h, f, x - w / 2, y + h, f); return none
-  }
-  const done = () => { for (const [p, at] of sheets) for (const [c, pts] of at) { const n = pts.length / 12, g = new T.BufferGeometry(), up = new Float32Array(n * 12), uv = new Float32Array(n * 8), index: number[] = []; for (let i = 0; i < n * 4; i++) up[i * 3 + 2] = 1; for (let i = 0; i < n * 4; i += 4) index.push(i, i + 1, i + 2, i, i + 2, i + 3); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('normal', new T.BufferAttribute(up, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(index); kit.mesh(p, g, c) } sheets.clear() }
-  return { kit: { ...kit, box: small } as Kit, done }
-}
 
 /** Along the water, out on one side and home on the other. That is what the quays are for now. */
 const walks = (): [P2[], number, number][] => [[[a(7002, 9128), a(7018, 9162), a(7027, 9200), a(7030, 9240)], 7, 0.012], [[a(7034, 9340), a(7041, 9376), a(7052, 9384)], 5, 0.02], [[[8.2, -4.9], [8.08, -4.3], [8, -3.3]], 5, 0.022], [[[4.65, 3.85], [5.5, 3.25], [6.3, 2.7]], 4, 0.02]]
@@ -95,7 +87,7 @@ export function town(world: Env, ground: Ground) {
   const homes = lots.slice(fixed), roomy = (x: number, z: number, r: number) => homes.every((o) => { const c = Math.cos(o.turn), s = Math.sin(o.turn), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c - dz * s) > o.w / 2 + r || Math.abs(dx * s + dz * c) > o.d / 2 + r })
 
   // ---------- trees in the last week of August ----------
-  const strolls = walks().map(([l]) => l), planted: P2[] = [], LEAF = ['#5f9a45', '#6aa54a', '#578f42', '#77ad4f', '#639c50'], room = known((x: number, z: number, gap: number, near: number) => Math.hypot(x, z) < R - 0.3 && wet(x, z) > 0.14 && !kept(x, z, 0.07) && !open(x, z, 0.1) && road(x, z).d > near && planted.every(([p, q]) => Math.hypot(p - x, q - z) > gap) && roomy(x, z, 0.1)), tree = (x: number, z: number, h: number, gap = 0.3, near = 0.24) => { if (strolls.some((l) => along(x, z, l) < 0.26) || !room(x, z, gap, near)) return; planted.push([x, z]); const k = dice(x, z), y = ground(x, z) - 0.03; if (k > 0.8 && keiller(x, z)) kit.spruce(root, x, z, h * 1.25, y, { color: '#3f7350' }); else if (k > 0.66 && k < 0.72) kit.tree(root, x, z, h, y, '#d8b04a'); else kit.tree(root, x, z, h, y, LEAF[Math.floor(k * 97) % 5]) }
+  const strolls = walks().map(([l]) => l), planted: P2[] = [], LEAF = ['#5f9a45', '#6aa54a', '#578f42', '#77ad4f', '#639c50'], room = known((x: number, z: number, gap: number, near: number) => Math.hypot(x, z) < R - 0.3 && wet(x, z) > 0.14 && !kept(x, z, 0.07) && !open(x, z, 0.1) && road(x, z).d > near && planted.every(([p, q]) => Math.hypot(p - x, q - z) > gap) && roomy(x, z, 0.1)), tree = (x: number, z: number, h: number, gap = 0.3, near = 0.24) => { if (strolls.some((l) => along(x, z, l) < 0.26) || !room(x, z, gap, near)) return; planted.push([x, z]); const k = dice(x, z), y = ground(x, z) - 0.03; if (k > 0.8 && keiller(x, z)) kit.spruce(root, x, z, h * 1.25, y, { color: '#3f7350' }); else if (k > 0.66 && k < 0.72) kit.tree(root, x, z, h, y, '#d8b04a'); else leafy(kit.tree(root, x, z, h, y, LEAF[Math.floor(k * 97) % 5])) }
   for (const [name, from, to, step] of [['tlind', 0.5, 6.5, 4], ['thjalmar', 3, 16, 6], ['strand', 0.5, 5, 6], ['eriks', 2, 9, 7]] as const) { const w = ways.way(name); for (let i = Math.round(from / 0.1); i < Math.min(w.dots.length, to / 0.1); i += step) for (const s of [-1, 1]) { const p = w.dots[i]; if (!p.open) tree(p.x - p.dz * s * (w.half + 0.14), p.z + p.dx * s * (w.half + 0.14), 0.34 + 0.08 * dice(i, s), 0.32, 0.04) } }
   for (let i = 0; i < 4200; i++) { const t = i * 2.39996 + 1, r = Math.sqrt(i / 4200) * (R - 0.4), x = Math.cos(t) * r, z = Math.sin(t) * r, k = keiller(x, z), g = green(x, z); if (dice(i, 12) > (k ? 0.9 : g ? 0.3 : 0.2)) continue; tree(x, z, (k ? 0.46 : 0.33) + 0.16 * dice(i, 13), k ? 0.33 : 0.4) }
   for (let i = 0, n = 0; i < 1500 && n < 46; i++) { const x = (dice(i, 41) - 0.5) * 2 * R, z = (dice(i, 42) - 0.5) * 2 * R; if (Math.hypot(x, z) > R - 0.6) continue; const y = ground(x, z); if (y < G + 0.3 || wet(x, z) < 0.3 || road(x, z).d < 0.25 || kept(x, z, 0.2) || !roomy(x, z, 0.16) || !planted.every(([p, q]) => Math.hypot(p - x, q - z) > 0.18)) continue; n++; kit.ball(root, ['#a9a39d', '#b7afa8', '#9a958f'][i % 3], 0.15 + 0.1 * dice(i, 43), x, y - 0.02, z, 0.08, 0.13).rotation.y = i }

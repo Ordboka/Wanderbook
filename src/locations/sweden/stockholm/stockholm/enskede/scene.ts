@@ -5,6 +5,7 @@ import place from './location'
 import { secrets } from './secrets'
 import { sights } from './sights'
 import { sights2 } from './sights2'
+import { sun } from './sun'
 import { lawn, town, wood } from './town'
 
 export default defineScene(place, {
@@ -23,6 +24,6 @@ export default defineScene(place, {
       return ['#8fbd5c', '#9ac766', '#84b355', '#a3cc70'][Math.floor(k * 4)]
     })
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, out(x, z) < 1 ? ground(x, z) : G, z) })
-    sights(world); sights2(world); secrets(world); town(world)
+    sights(world); sights2(world); sun(world); secrets(world); town(world)
   },
 })

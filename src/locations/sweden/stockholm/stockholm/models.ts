@@ -3,13 +3,19 @@ import * as T from 'three'
 import { TAU } from '@/engine/ease'
 import type { Kit, Paint } from '@/engine/kit'
 import { railcar } from '@/locations/norway/vehicles'
+import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { flag, home } from '../../shared'
 
 type P = T.Object3D
 export const WHITE = '#fbf8ef', STONE = '#d9cfbd', COPPER = '#6fae98', GOLD = '#f2c23a', BRICK = '#a04a35', SLATE = '#4b5058', SAND = '#e6cf9e'
-/** Windows that go right through a building, `n` along and `m` across, on every floor. That is half the number of panes. */
+/** Windows on all four sides of a building, `n` along and `m` across, on every floor: one sheet of panes for each colour. As boxes they took longer to put up than the rest of the town. */
 export function panes(kit: Kit, g: P, w: number, d: number, floors: number[], n: number, m: number, [a, b] = [0.05, 0.08], c: Paint = kit.window) {
-  floors.forEach((y, f) => { for (let i = 0; i < n; i++) kit.box(g, (i * 7 + f * 3) % 5 === 1 ? kit.windowOff : c, a, b, d + 0.012, ((i + 0.5) / n - 0.5) * w, y, 0); for (let i = 0; i < m; i++) kit.box(g, (i * 5 + f) % 4 === 2 ? kit.windowOff : c, w + 0.012, b, a, 0, y, ((i + 0.5) / m - 0.5) * d) })
+  const sheets = new Map<Paint, { pos: number[]; nor: number[] }>(), pane = (c: Paint, x: number, y: number, out: number, across: boolean) => {
+    const at = sheets.get(c) ?? { pos: [], nor: [] }; sheets.set(c, at)
+    for (const s of [-1, 1]) for (const [u, v] of [[-1, 0], [1, 0], [1, b], [-1, b]]) { const k = x + (u * s * a) / 2; if (across) { at.pos.push(s * out, y + v, x - (u * s * a) / 2); at.nor.push(s, 0, 0) } else { at.pos.push(k, y + v, s * out); at.nor.push(0, 0, s) } }
+  }
+  floors.forEach((y, f) => { for (let i = 0; i < n; i++) pane((i * 7 + f * 3) % 5 === 1 ? kit.windowOff : c, ((i + 0.5) / n - 0.5) * w, y, d / 2 + 0.006, false); for (let i = 0; i < m; i++) pane((i * 5 + f) % 4 === 2 ? kit.windowOff : c, ((i + 0.5) / m - 0.5) * d, y, w / 2 + 0.006, true) })
+  for (const [c, { pos, nor }] of sheets) { const q = new T.BufferGeometry(), many = pos.length / 3; q.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); q.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); q.setAttribute('uv', new T.BufferAttribute(new Float32Array(many * 2), 2)); q.setIndex(Array.from({ length: many / 4 }, (_, i) => [0, 1, 2, 0, 2, 3].map((k) => i * 4 + k)).flat()); kit.mesh(g, q, c) }
 }
 /** A roof that leans in from all four sides, up to a flat top. */
 export function hip(kit: Kit, g: P, c: Paint, w: number, d: number, h: number, y: number, top = 0.6) { const q = kit.group(g, 0, y, 0); q.scale.set(w, h, d); kit.disk(q, c, Math.SQRT1_2, 1, 0, 0, 0, Math.SQRT1_2 * top, 4).rotation.y = Math.PI / 4; return q }
@@ -123,9 +129,15 @@ export function liner(kit: Kit, p: P, len: number, hull: string, funnel: string)
 /** A round of colour that drifts over the roofs on still evenings. */
 export function balloon(kit: Kit, p: P, a: string, b: string) { const g = kit.live(p); for (let i = 0; i < 12; i++) { const m = new T.Mesh(new T.SphereGeometry(0.34, 3, 14, (i / 12) * TAU, TAU / 12), kit.paint(i % 2 ? a : b)); m.scale.y = 1.08; g.add(m) } kit.disk(g, a, 0.09, 0.2, 0, -0.46, 0, 0.2, 12); for (const s of [-1, 1]) for (const q of [-1, 1]) kit.rod(g, '#6b5a4c', [s * 0.045, -0.62, q * 0.045], [s * 0.08, -0.44, q * 0.08], 0.004); kit.box(g, '#9c6b3f', 0.1, 0.08, 0.1, 0, -0.7, 0); return g }
 /** The lilacs are out for ten days, and everybody pretends that this is how it always smells. */
-export function lilac(kit: Kit, p: P, x: number, z: number, h: number, y: number, i: number) { const g = kit.group(p, x, y, z), c = ['#b79ad6', '#cdb7e6', '#a583ca', '#f1ecf7'][i % 4]; g.scale.setScalar(h); g.rotation.y = i; kit.ball(g, '#6f9f52', 0.26, 0, 0.2, 0, 0.24); for (const [a, b, d, r] of [[0.1, 0.36, 0.1, 0.12], [-0.13, 0.32, 0.07, 0.13], [0.02, 0.42, -0.09, 0.12], [0.18, 0.22, -0.06, 0.1], [-0.08, 0.2, 0.2, 0.1]]) kit.ball(g, c, r, a, b, d) ; return g }
+export function lilac(kit: Kit, p: P, x: number, z: number, h: number, y: number, i: number) { const g = kit.group(p, x, y, z), c = ['#b79ad6', '#cdb7e6', '#a583ca', '#f1ecf7'][i % 4]; g.scale.setScalar(h); g.rotation.y = i; kit.ball(g, '#6f9f52', 0.26, 0, 0.2, 0, 0.24); for (const [a, b, d, r] of [[0.1, 0.36, 0.1, 0.12], [-0.13, 0.32, 0.07, 0.13], [0.02, 0.42, -0.09, 0.12], [0.18, 0.22, -0.06, 0.1], [-0.08, 0.2, 0.2, 0.1]]) kit.ball(g, c, r, a, b, d); return leafy(g) }
 
 /** One car of the tram to Djurgården, number `i` of `n`. Along +x. */
 export const tramcar = (kit: Kit, g: T.Object3D, i: number, n = 3, body = '#1f6fb8') => void railcar(kit, g, { body, roof: '#dfe6ea', nose: n > 1 ? '#22262f' : body, doors: '#f1ede2', rake: n > 1 ? 0.3 : 0.05 }, { len: 0.36, h: 0.15, w: 0.105, nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 })
 /** One car of the metro, number `i` of three: grey steel with a blue front. Along +x. */
 export const metrocar = (kit: Kit, g: T.Object3D, i: number) => void railcar(kit, g, { body: '#dfe5ea', roof: '#b9c2c9', nose: '#1f5fb0', skirt: '#1f5fb0', doors: '#c3ccd3', rake: 0.15 }, { len: 0.485, h: 0.18, w: 0.17, nose: i ? (i === 2 ? -1 : 0) : 1 })
+/** The square of Sergels torg: triangles, black and white. Everybody calls it Plattan, “the slab”. */
+export function triangles(kit: Kit, p: T.Object3D, w: number, d: number, n: number, y = 0) {
+  const s = w / n, m = Math.round(d / s), dark = new T.Shape(), g = kit.group(p, 0, y, 0); kit.box(g, '#eceae4', w, 0.012, m * s, 0, 0, 0); void dark
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const x = -w / 2 + i * s, z = -(m * s) / 2 + j * s; if ((i + j) % 2) kit.area(g, '#33363c', [[x, z], [x + s, z], [x, z + s]], { y: 0.012, h: 0.003 }); else kit.area(g, '#33363c', [[x + s, z], [x + s, z + s], [x, z + s]], { y: 0.012, h: 0.003 }) }
+  return g
+}

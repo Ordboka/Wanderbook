@@ -6,6 +6,7 @@ export default defineLocation({
   also: ['City'],
   tagline: 'The modern centre of Stockholm. To make it modern they pulled down most of what was there, and the rest of the city has been discussing it ever since.',
   coords: [59.3349, 18.0728],
+  was: ['sweden/stockholm/stockholm#metro', 'sweden/stockholm/stockholm#telephone', 'sweden/stockholm/stockholm#salmon'],
   sights: {
     sergel: {
       name: 'Neither round nor square',
@@ -116,6 +117,17 @@ He lived four flights up in this house, and called it Blå tornet, the Blue Towe
 
 Then he gave the money away, to people who needed it more. He died in May. His flat is now a museum, and there one may ring the bell like everybody else.`,
       source: 'https://sv.wikipedia.org/wiki/August_Strindberg',
+    },
+    metro: {
+      name: 'The longest art gallery in the world',
+      icon: '🚇',
+      fact: 'Under Sergels torg is a cave where all the metro lines meet. In 1975 the artist Per Olof Ultvedt painted it white and blue: big calm leaves, for people in a hurry. The figures on the walls are the workers who built it.',
+      more: `He put them there so that somebody would remember them. They are still at it, with their ladders and drills, while half the town runs past below to catch the red line.
+
+Art should be where people are, and not only where it is quiet. By now more than 90 of the 100 stations have some, by more than 150 artists, and it is often called the longest art gallery in the world. In the deep stations the rock was left as it was and painted, so you wait for your train in a cave: a red one with a forest at Solna centrum, one with a rainbow at Stadion.
+
+The ticket to the gallery is a metro ticket. It is over a hundred kilometres long, and the seats move.`,
+      source: 'https://sv.wikipedia.org/wiki/T-Centralen',
     },
   },
   secrets: {
@@ -276,6 +288,32 @@ No other man has set so many world records in swimming. His first came in 1921, 
 
 The bath is Centralbadet, from 1904, by Wilhelm Klemming. In front is a garden that one does not expect here, and the leaves go on up the walls of the house, in plaster. It was all to feel like nature, with a roof on.`,
       source: 'https://sv.wikipedia.org/wiki/Arne_Borg',
+    },
+    telephone: {
+      name: 'Please hold the line. All 5,500 of them',
+      icon: '☎️',
+      difficulty: 'medium',
+      clue: 'Between the station and the King’s Garden there is something on a roof that is not on any map of today. The birds remember it.',
+      fact: 'When Stockholm got telephones, every one of them had a wire of its own through the air. In 1887 they all met in an iron tower on the roof of the exchange here: 5,500 lines, 5,000 kilometres of wire. There was some talk about the view.',
+      more: `People and newspapers found the tower ugly. One could now say so on the telephone. The company held a competition to make it prettier, and it was won by somebody who worked at the company. The tower got four turrets on its corners, with flags.
+
+It did not have long. The wires were moved into cables under the ground, and by about 1913 the tower had nothing left to do. By then people had got used to it, and it stayed for another forty years. In 1939 a department store, NK, hung a turning clock in it, more than seven metres across.
+
+In 1952 there was a fire in the house below, and the next year the tower was taken down. The clock is still going round. It moved to the roof of NK, a few streets from here: green on one side and red on the other.`,
+      source: 'https://sv.wikipedia.org/wiki/Telefontornet',
+    },
+    salmon: {
+      name: 'Back at my desk by one',
+      icon: '🐟',
+      difficulty: 'easy',
+      clue: 'By the bridge to the palace somebody is having a lunch break. There is a rod next to the briefcase.',
+      fact: 'The water between the palace and the Opera is called Norrström. It is a proper salmon river, in the middle of a capital, and anybody may try, for nothing. In the year 2000 somebody pulled out one of nearly 22 kilos.',
+      more: `All the water of [Lake Mälaren](malaren) goes out to the sea here, in a hurry. About thirty kinds of fish have been seen in it. Hundreds of salmon and sea trout are caught every year, mostly by people with their backs to the government, whose windows look out on the same water.
+
+It was not always like that. When the town grew and all its dirt went into the water, the fish had enough and left. Then the sewage works came, and since the 1970s young salmon have been let out here every year. They swim off to the [Baltic](baltic), grow large, and come home to the only river they know. It has traffic lights.
+
+It is clean enough for people as well. A few minutes from here they jump in by the City Hall.`,
+      source: 'https://sv.wikipedia.org/wiki/Norrstr%C3%B6m',
     },
   },
   topics: {

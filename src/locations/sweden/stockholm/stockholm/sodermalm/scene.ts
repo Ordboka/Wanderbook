@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
-import { G, R, SQ, at, ground, out, soder, terrain } from './ground'
+import { elevator } from './elevator'
+import { G, R, SQ, at, fresh, ground, out, soder, terrain } from './ground'
 import place from './location'
 import { secrets } from './secrets'
 import { sights } from './sights'
@@ -13,7 +14,7 @@ export default defineScene(place, {
   outside: { houses: 0.35, woods: 0.5, next: { 'gamla-stan': [338, 18], djurgarden: [22, 62], enskede: [150, 215] } },
   sky: { day: ['#7fbce6', '#ffe6c4'], night: ['#1b2550', '#7a5a8a'] },
   build(world) {
-    const { kit, root, locate } = world
+    const { kit, root, locate } = world; fresh()
     kit.island(root, { r: R, squeeze: SQ, top: kit.water('#33739c', '#8fcbd6') })
     terrain(kit, root, (y, steep, k, x, z) => {
       if (steep > 1.3) return ['#9a8f8c', '#8b807e', '#a59a95'][Math.floor(k * 3)]
@@ -22,6 +23,6 @@ export default defineScene(place, {
       return soder(x, z) && y > G + 0.05 ? ['#c9bca0', '#c2b498', '#cfc3a8'][Math.floor(k * 3)] : ['#cfc2a9', '#d3c7ae', '#cbbea5'][Math.floor(k * 3)]
     })
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, out(x, z) < 1 ? ground(x, z) : G, z) })
-    sights(world); secrets(world); town(world)
+    sights(world); elevator(world); secrets(world); town(world)
   },
 })

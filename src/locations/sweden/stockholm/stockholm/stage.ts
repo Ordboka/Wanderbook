@@ -21,7 +21,9 @@ export function stroll(o: T.Object3D, t: number, keys: Key[], rest = 0, step = 1
 }
 /** Arms that swing while somebody walks, and hang while they do not. */
 export const swing = (arms: T.Object3D[], t: number, go: boolean, step = 12) => arms.forEach((m, k) => { m.rotation.x = go ? 0.5 * Math.sin(t * step + k * Math.PI) : -0.12; m.rotation.z = 0 })
-/** The people of everyday life make room for a show: 0 is here, 1 is gone. */
-export const busy = { palace: 0, plattan: 0, deep: 0, ball: 0, lift: 0 }
+/** Boards with different words in the same place: gives back what shows one of them, or none. */
+export const boards = ({ kit }: Pick<Stage, 'kit'>, p: T.Object3D, words: string[], h: number, look: Parameters<World3D['kit']['sign']>[6] = {}) => { const all = words.map((w) => { const q = kit.live(p); kit.sign(q, w, h, 0, 0, 0, look); return q }); return (n: number) => all.forEach((q, i) => (q.visible = i === n)) }
+/** A notice on a pole. */
+export const notice = (s: Pick<Stage, 'kit'>, p: T.Object3D, words: string[], h: number, x: number, z: number, tall = 0.34, look: Parameters<World3D['kit']['sign']>[6] = {}) => { const g = s.kit.live(p, x, 0, z), top = s.kit.live(g, 0, tall, 0.012); s.kit.rod(g, '#4a4f58', [0, 0, 0], [0, tall + h * 0.4, 0], 0.009); return { g, say: boards(s, top, words, h, look) } }
 /** Grows from nothing between two seconds, a little too far, and settles. */
 export const pop = (t: number, a: number, b: number) => { const k = part(t, a, b); return k <= 0 ? 0 : k >= 1 ? 1 : ramp(k, 0, 0.7) * 1.16 - 0.16 * ramp(k, 0.7, 1) }

@@ -1,9 +1,11 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { daily } from './daily'
 import { AWAY, G, R, at } from './land'
 import { life } from './life'
 import place from './location'
-import { secrets } from './secrets'
+import { old } from './old'
+import { court } from './secrets'
 import { sights } from './sights'
 import { town } from './town'
 
@@ -18,6 +20,6 @@ export default defineScene(place, {
     const { kit, root, locate } = world
     kit.island(root, { r: R, top: kit.water('#256d93', '#a5d3de'), soil: '#8a6a52', rock: '#8b867c' })
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, G, z) })
-    town(world); sights(world); secrets(world); life(world)
+    town(world); sights(world); court(world); daily(world); old(world); life(world)
   },
 })

@@ -1,11 +1,13 @@
 // The streets, the houses and everybody in them: wood on stone in Haga, towers and bay windows down Linnégatan, limes in their first green, and trams everywhere.
 import * as T from 'three'
+import { first, known } from '@/engine/answers'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2, P3 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { limb } from '../../../shared'
-import { COPPER, GRANITE, PLANK, crane, flats, governor, mastChurch, shuttleBoat, spire, stone, tram } from '../models'
+import { COPPER, GRANITE, PLANK, crane, flats, glazier, governor, mastChurch, shuttleBoat, spire, stone, tram } from '../models'
+import { leafy } from '../quick'
 import { person } from '../town'
 import { BANK, CHURCH, CHURCH_Y, ELK, FORT, G, KEEP, PENGUINS, R, TRAMS, green, kept, moat, open, park, ways, wet, type Ground } from './land'
 
@@ -46,33 +48,37 @@ export function town(world: Env, ground: Ground) {
   for (const [x, z, t] of [[10.05, 13, 0.4], [5.2, 14.1, -0.5]] as const) put(crane(kit, root, '#e2742c'), [x, z], t, 1.5, low(x, z))
 
   // ---------- houses: along the streets first, and then a yard behind them ----------
-  const lots: Lot[] = KEEP.map(([x, z, w, d]) => ({ x, z, w: w * 2, d: d * 2, turn: 0 })); let nr = 0; const fixed = lots.length
-  const fits = (l: Lot, road = 0.03) => { const c = Math.cos(l.turn), s = Math.sin(l.turn); if (Math.hypot(l.x, l.z) + Math.hypot(l.w, l.d) / 2 > R - 0.3) return false; for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) for (const v of [-0.5, 0, 0.5]) { const x = l.x + u * l.w * c + v * l.d * s, z = l.z - u * l.w * s + v * l.d * c; if (wet(x, z) < 0.14 || ways.near(x, z).d < road || green(x, z) || open(x, z, 0)) return false } return lots.every((o) => !clash(l, o)) }
+  const lots: Lot[] = KEEP.map(([x, z, w, d]) => ({ x, z, w: w * 2, d: d * 2, turn: 0 })); let nr = 0; const fixed = lots.length, glass = glazier(kit)
+  /** All of it is one question, so that the answers can be ready beforehand. */
+  const fits = known((l: Lot, road: number) => { const c = Math.cos(l.turn), s = Math.sin(l.turn); if (Math.hypot(l.x, l.z) + Math.hypot(l.w, l.d) / 2 > R - 0.3 || !lots.every((o) => !clash(l, o))) return false; for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) for (const v of [-0.5, 0, 0.5]) { const x = l.x + u * l.w * c + v * l.d * s, z = l.z - u * l.w * s + v * l.d * c; if (wet(x, z) < 0.14 || ways.near(x, z).d < road || green(x, z) || open(x, z, 0)) return false } return true })
   const build = (l: Lot, k: Kind) => {
     const c = Math.cos(l.turn), s = Math.sin(l.turn), hs = [-0.5, 0.5].flatMap((u) => [-0.5, 0.5].map((v) => ground(l.x + u * l.w * c + v * l.d * s, l.z - u * l.w * s + v * l.d * c))), y = Math.min(...hs), i = nr++, tall = 0.5 + 0.3 * dice(i, 2); if (Math.max(...hs) - y > 0.3) return false; lots.push(l); const a = [l.x, l.z] as P2, S = 1.3
-    if (k === 'wood') put(governor(kit, root, i, (l.w - 0.03) / S, (l.d - 0.08) / S), a, l.turn, S, y - 0.01)
-    else if (k === 'stone') put(stone(kit, root, STONES[(i * 5) % 12], (l.w - 0.03) / S, tall / S, (l.d - 0.03) / S, i), a, l.turn, S, y - 0.01)
-    else put(flats(kit, root, ['#dcc79c', '#c99478', '#e2ddd0', '#b9694f', '#cdd5d6'][i % 5], l.w - 0.04, 0.45 + 0.3 * dice(i, 3), l.d - 0.03), a, l.turn, 1, y - 0.01)
+    if (k === 'wood') put(governor(glass.kit, root, i, (l.w - 0.03) / S, (l.d - 0.08) / S), a, l.turn, S, y - 0.01)
+    else if (k === 'stone') put(stone(glass.kit, root, STONES[(i * 5) % 12], (l.w - 0.03) / S, tall / S, (l.d - 0.03) / S, i), a, l.turn, S, y - 0.01)
+    else put(flats(glass.kit, root, ['#dcc79c', '#c99478', '#e2ddd0', '#b9694f', '#cdd5d6'][i % 5], l.w - 0.04, 0.45 + 0.3 * dice(i, 3), l.d - 0.03), a, l.turn, 1, y - 0.01)
     return true
   }
   for (const w of ways.all) for (const s of [-1, 1]) for (let i = 1; i < w.dots.length - 2; ) {
     const p = w.dots[i], k = kind(p.x - p.dz * s * 0.5, p.z + p.dx * s * 0.5), [a, more, d] = SIZE[k], wide = a + more * dice(i, s + nr), m = w.dots[Math.min(w.dots.length - 1, i + Math.round(wide / 0.2))]; if (p.open || w.name === 'park') { i += 2; continue }
-    const off = w.half + 0.1 + d / 2, l = { x: m.x - m.dz * s * off, z: m.z + m.dx * s * off, w: wide, d, turn: Math.atan2(-m.dz, m.dx) + (s > 0 ? 0 : Math.PI) }; i += fits(l) && build(l, k) ? Math.ceil(wide / 0.1) : 1
+    const off = w.half + 0.1 + d / 2, l = { x: m.x - m.dz * s * off, z: m.z + m.dx * s * off, w: wide, d, turn: Math.atan2(-m.dz, m.dx) + (s > 0 ? 0 : Math.PI) }; i += fits(l, 0.03) && build(l, k) ? Math.ceil(wide / 0.1) : 1
   }
-  for (let i = 0; i < 4200; i++) { const a = i * 2.39996, r = Math.sqrt(i / 4200) * (R - 0.6), x = Math.cos(a) * r, z = Math.sin(a) * r; if (wet(x, z) < 0.3 || kept(x, z, 0.1) || green(x, z) || dice(i, 7) > 0.8) continue; const k = kind(x, z), e = ways.near(x, z); if (e.d > (z > 8 ? 5 : 2.8) || (k === 'flats' && z < 0 && dice(i, 6) > 0.35)) continue; const [w, more, d] = SIZE[k], l = { x, z, w: w + more * dice(i, 8) * 0.6, d, turn: e.dir + (dice(i, 9) > 0.75 ? Math.PI / 2 : 0) }; if (fits(l, 0.08)) build(l, k) }
+  const yard = (i: number) => { const a = i * 2.39996, r = Math.sqrt(i / 4200) * (R - 0.6), x = Math.cos(a) * r, z = Math.sin(a) * r; if (dice(i, 7) > 0.8 || wet(x, z) < 0.3 || kept(x, z, 0.1) || green(x, z)) return; const k = kind(x, z), e = ways.near(x, z); if (e.d > (z > 8 ? 5 : 2.8) || (k === 'flats' && z < 0 && dice(i, 6) > 0.35)) return; const [w, more, d] = SIZE[k]; return { k, l: { x, z, w: w + more * dice(i, 8) * 0.6, d, turn: e.dir + (dice(i, 9) > 0.75 ? Math.PI / 2 : 0) } } }
+  for (let i = 0; (i = first(i, 4200, (n) => { const y = yard(n); return !!y && fits(y.l, 0.08) })) < 4200; i++) { const { l, k } = yard(i)!; build(l, k) }
+  glass.done()
   const homes = lots.slice(fixed), roomy = (x: number, z: number, r: number) => homes.every((o) => { const c = Math.cos(o.turn), s = Math.sin(o.turn), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c - dz * s) > o.w / 2 + r || Math.abs(dx * s + dz * c) > o.d / 2 + r })
 
   // ---------- trees in May: the limes are so green that it cannot last, and it does not ----------
-  const planted: P2[] = [], FRESH = ['#a9cf5c', '#9cc653', '#b8d86a', '#8dbb4e', '#a4c95f'], tree = (x: number, z: number, h: number, gap = 0.3, near = 0.24) => {
-    if (Math.hypot(x, z) > R - 0.3 || wet(x, z) < 0.14 || ways.near(x, z).d < near || kept(x, z, 0.07) || open(x, z, 0.1) || !roomy(x, z, 0.08) || !planted.every(([a, b]) => Math.hypot(a - x, b - z) > gap)) return; planted.push([x, z]); const k = dice(x, z), y = ground(x, z) - 0.02
-    if (park(x, z) && k > 0.9) kit.spruce(root, x, z, h * 1.2, y, { color: '#3f7350' }); else kit.tree(root, x, z, h, y, k < 0.1 ? '#f4b6c8' : k < 0.16 ? '#fbf2f0' : FRESH[Math.floor(k * 97) % 5])
+  const planted: P2[] = [], FRESH = ['#a9cf5c', '#9cc653', '#b8d86a', '#8dbb4e', '#a4c95f'], room = known((x: number, z: number, gap: number, near: number) => Math.hypot(x, z) <= R - 0.3 && !kept(x, z, 0.07) && !open(x, z, 0.1) && planted.every(([a, b]) => Math.hypot(a - x, b - z) > gap) && roomy(x, z, 0.08) && wet(x, z) >= 0.14 && ways.near(x, z).d >= near), tree = (x: number, z: number, h: number, gap = 0.3, near = 0.24) => {
+    if (!room(x, z, gap, near)) return; planted.push([x, z]); const k = dice(x, z), y = ground(x, z) - 0.02
+    if (park(x, z) && k > 0.9) kit.spruce(root, x, z, h * 1.2, y, { color: '#3f7350' }); else leafy(kit.tree(root, x, z, h, y, k < 0.1 ? '#f4b6c8' : k < 0.16 ? '#fbf2f0' : FRESH[Math.floor(k * 97) % 5]))
   }
   for (const [name, from, to, step] of [['tlinne', 1.5, 17, 5], ['teast', 2, 14, 4], ['vasa', 0.5, 7, 4], ['tlong', 1, 8, 6], ['majors', 0.5, 5, 6]] as const) { const w = ways.way(name); for (let i = Math.round(from / 0.1); i < Math.min(w.dots.length, to / 0.1); i += step) for (const s of [-1, 1]) { const p = w.dots[i]; if (!p.open) tree(p.x - p.dz * s * (w.half + 0.15), p.z + p.dx * s * (w.half + 0.15), 0.32 + 0.07 * dice(i, s), 0.3, 0.045) } }
   for (let i = 0; i < 4600; i++) { const a = i * 2.39996 + 1, r = Math.sqrt(i / 4600) * (R - 0.4), x = Math.cos(a) * r, z = Math.sin(a) * r, g = green(x, z), hill = Math.hypot(x - FORT[0], z - FORT[1]) < 1.9; if (dice(i, 12) > (hill ? 0.3 : g ? 0.72 : 0.42)) continue; tree(x, z, (g ? 0.42 : 0.34) + 0.2 * dice(i, 13) - (hill ? 0.14 : 0), g ? 0.4 : 0.36) }
   // The rock comes through wherever there is a hill.
-  for (let i = 0, n = 0; i < 1800 && n < 80; i++) { const x = (dice(i, 41) - 0.5) * 2 * R, z = (dice(i, 42) - 0.5) * 2 * R, y = ground(x, z); if (Math.hypot(x, z) > R - 0.6 || y < G + 0.35 || wet(x, z) < 0.3 || ways.near(x, z).d < 0.25 || kept(x, z, 0.2) || !roomy(x, z, 0.16) || !planted.every(([a, b]) => Math.hypot(a - x, b - z) > 0.2)) continue; n++; const b = kit.ball(root, ['#a9a39d', '#b7afa8', '#9a958f'][i % 3], 0.15 + 0.12 * dice(i, 43), x, y - 0.02, z, 0.07 + 0.05 * dice(i, 44), 0.13); b.rotation.y = i }
+  const rock = (i: number): P2 => [(dice(i, 41) - 0.5) * 2 * R, (dice(i, 42) - 0.5) * 2 * R], bare = (i: number) => { const [x, z] = rock(i); return Math.hypot(x, z) <= R - 0.6 && ground(x, z) >= G + 0.35 && wet(x, z) >= 0.3 && !kept(x, z, 0.2) && ways.near(x, z).d >= 0.25 && roomy(x, z, 0.16) && planted.every(([a, b]) => Math.hypot(a - x, b - z) > 0.2) }
+  for (let i = 0, n = 0; n < 80 && (i = first(i, 1800, bare)) < 1800; i++) { const [x, z] = rock(i), y = ground(x, z); n++; const b = kit.ball(root, ['#a9a39d', '#b7afa8', '#9a958f'][i % 3], 0.15 + 0.12 * dice(i, 43), x, y - 0.02, z, 0.07 + 0.05 * dice(i, 44), 0.13); b.rotation.y = i }
   // Tulips, where the council has room for them.
-  for (const [x, z, r] of [[1.3, 0.95, 0.42], [-2.3, 4.72, 0.3], [-1.2, 4.66, 0.24], [4, -7.55, 0.34], [2.4, -7.6, 0.34]] as const) { const y = ground(x, z); kit.disk(root, '#8f8a83', r + 0.03, 0.05, x, y - 0.03, z, r + 0.03, 24); kit.disk(root, '#8dbb4e', r, 0.055, x, y - 0.03, z, r, 24); for (let i = 0; i < 34; i++) { const a = i * 2.39996, q = r * 0.9 * Math.sqrt(i / 34); kit.ball(root, ['#e8404a', '#ffd23c', '#f48fb0', '#ffffff'][Math.floor(i / 9) % 4], 0.018, x + Math.cos(a) * q, y + 0.055, z + Math.sin(a) * q, 0.024) } }
+  for (const [x, z, r] of [[1.3, 0.95, 0.42], [-2.3, 4.5, 0.3], [-1.2, 4.38, 0.24], [4, -7.55, 0.34], [2.4, -7.6, 0.34]] as const) { const y = ground(x, z); kit.disk(root, '#8f8a83', r + 0.03, 0.05, x, y - 0.03, z, r + 0.03, 24); kit.disk(root, '#8dbb4e', r, 0.055, x, y - 0.03, z, r, 24); for (let i = 0; i < 34; i++) { const a = i * 2.39996, q = r * 0.9 * Math.sqrt(i / 34); kit.ball(root, ['#e8404a', '#ffd23c', '#f48fb0', '#ffffff'][Math.floor(i / 9) % 4], 0.018, x + Math.cos(a) * q, y + 0.055, z + Math.sin(a) * q, 0.024) } }
   quays(kit, root); animals(world, ground); traffic(world); river(world); people(world, ground)
   return homes
 }

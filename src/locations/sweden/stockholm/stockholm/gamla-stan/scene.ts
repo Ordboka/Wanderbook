@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { G, H, R, ground } from './ground'
+import { boy, guard } from './guard'
 import { life } from './life'
 import place from './location'
 import { secrets } from './secrets'
@@ -16,6 +17,6 @@ export default defineScene(place, {
     const { kit, root, locate } = world, ways = ground(kit, root)
     // Forty units to the kilometre, like the plan.
     locate((lat, lon) => { const x = (lon - 18.069) * 111.32 * Math.cos((59.325 * Math.PI) / 180) * 40, z = (59.325 - lat) * 111.2 * 40; return new T.Vector3(x, Math.hypot(x, z) < R ? Math.max(G, H(x, z)) : G, z) })
-    sights(world); secrets(world); life(world, ways)
+    sights(world); guard(world); secrets(world); boy(world); life(world, ways)
   },
 })

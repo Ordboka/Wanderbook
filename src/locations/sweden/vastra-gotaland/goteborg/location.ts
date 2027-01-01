@@ -31,28 +31,6 @@ The neighbours could hear exactly how well it worked. The next year parts of the
 The park’s own animal is a green rabbit with a pink vest. For the record, it was green before it went on the ride.`,
       source: 'https://en.wikipedia.org/wiki/Balder_(roller_coaster)',
     },
-    haga: {
-      name: 'A floor that does not count',
-      icon: '🏠',
-      fact: 'In Haga stand houses that you find almost nowhere else: a ground floor of stone, and two of wood on top. For fear of fire the law allowed only two floors of wood. So in the 1870s somebody put a stone house underneath, and that was legal.',
-      more: `The city was growing fast, and its workers needed homes that they could pay for. Wood was cheap, but it burns. The governor, whose title is landshövding, spoke up for this neat way round the rule, and in 1875 it was approved. The houses have been called landshövdingehus ever since, governor’s houses, although no governor would have dreamt of living in one.
-
-Whole districts were built like that, around big green courtyards. In the 1960s most of Haga was to be torn down. The people who lived there and their friends said no, loudly and for a long time, and part of it was saved.
-
-Today Haga is known for something else that is built in layers. The cinnamon buns here, Hagabullar, are as big as a plate. A child can hide its whole face behind one, and most of them try.`,
-      source: 'https://goteborgsstadsmuseum.se/en/landshovdingehus-150-years/',
-    },
-    feskekorka: {
-      name: 'Feskekôrka, the fish church',
-      icon: '🐟',
-      fact: 'This is a fish market. It was built in 1874 by the moat, and because it has a steep roof, pointed windows and no pillars it looks like a church. So everybody calls it Feskekôrka, which is “fish church” in the local dialect.',
-      more: `The city wanted somewhere clean and dry to sell fish. The architect, Victor von Gegerfelt, had looked at Norwegian stave churches and at Gothic churches of stone, and saw how to roof a big hall without a single pillar in the way. The fishmongers got what they needed. They also got the finest building any cod has ever been sold in.
-
-The nickname came soon after. Now it is the one on the maps.
-
-Nobody had ever been married there, or christened, or preached at, unless you count people who complained about the price. But in October 1970 a couple did get married in it, among the fish. It is not known if anybody threw rice, or only served it.`,
-      source: 'https://sv.wikipedia.org/wiki/Feskek%C3%B4rka',
-    },
     poseidon: {
       name: 'Poseidon and his fish',
       icon: '🔱',
@@ -65,46 +43,92 @@ Thousands of people came to see him unveiled. The critics walked round him and f
 It took a while. But he stood there in all weathers, and in this city that counts. In the end it turned out that he had been one of them all along. He has never said a word about it. He only looks at his fish.`,
       source: 'https://www.goteborg.com/en/places/poseidon',
     },
+    ullevi: {
+      name: 'The concert that shook Ullevi',
+      icon: '🏟️',
+      fact: 'In June 1985 Bruce Springsteen gave two concerts at Ullevi. At “Twist and Shout” nearly 60,000 people jumped in time. The stadium stands on clay, the clay began to jump too, and the whole thing was close to falling down.',
+      more: `Clay is soft and full of water. Push it in the right rhythm, again and again, and it swings like a jelly. The stands and the roof of Ullevi were built to carry many people. They were not built to carry many people who all land at the same moment.
+
+The repairs cost nearly three million pounds, and for a while there was no more jumping here: when David Bowie came in 1987, the concert was moved to the old shipyard at Eriksberg.
+
+Since then the stadium has been given new legs, which go through the clay and all the way down to the rock. Springsteen has come back many times to test them. In 2012 there were more than 66,000 people on each of two evenings, and they jumped as much as they liked.`,
+      source: 'https://gotevent.se/en/our-arenas/ullevi/arena-facts/ullevi-s-60th-anniversary/',
+    },
+    rain: {
+      name: 'The best city in the world, when it rains',
+      icon: '☔',
+      fact: 'It rains in Göteborg on about one day in three. So for its 400th birthday the city set itself a goal: to be the best city in the world when it rains. It built a playground where the puddles are made on purpose.',
+      more: `The playground has deep hollows to fill with rain and jump into, and shelters like the leaves of water lilies for the grown-ups, who do not know what is good for them.
+
+That was not all. There are poems on the lids in the street, for people who look down because of the weather. On one square somebody has painted the footprints of a polar bear, in a paint that you can only see when it is wet. In sunshine there is nothing there at all.
+
+People in the city were asked for ideas as well. One of them thought that beer should be free whenever it rains. With about 120 wet days a year, the city has not yet found the money.`,
+      source: 'https://eurocities.eu/stories/gothenburgs-jubilee-rain-takes-the-spotlight/',
+    },
+    london: {
+      name: 'Little London plays football',
+      icon: '⚽',
+      fact: 'So many British merchants lived here that a newspaper called the city “Little London” as early as 1766. They brought their habits along. At Heden, on 22 May 1892, the first real football match in Sweden was played. Örgryte won 1–0.',
+      more: `For a long time the British were the largest group of foreigners in Göteborg. You can still meet them on the map: the technical university is called Chalmers after the son of a Scottish businessman, and a square is called after the Chapmans, who built ships.
+
+Heden was a big, flat field where soldiers had trained. Örgryte met Lyckans Soldater, which means “soldiers of fortune”, but on the day they had none. There is a stone at Heden now, to say that it was here.
+
+Football is still played at Heden, by anybody who likes, in any weather. So are the two other great British exports: queueing, and saying that it will probably clear up.`,
+      source: 'https://en.wikipedia.org/wiki/First_football_match_in_Sweden',
+    },
   },
   secrets: {
-    paddan: {
-      name: 'Everybody down!',
-      icon: '🧀',
+    glenn: {
+      name: 'Everybody is called Glenn',
+      icon: '🙋',
       difficulty: 'easy',
-      clue: 'A flat white boat is on its way through the canal, and the bridge in front of it is lower than anybody would like.',
-      fact: 'The open boats on the canals are called Paddan, “the toad”, for they are flat. They had to be: one bridge was so low that everybody crouched on the floor. Its name is Osthyveln, the Cheese Slicer, after what it did to those who did not.',
-      more: `The canals were dug by Dutchmen. In 1621 the king wanted a town on a bog, and nobody knew more about that than the Dutch. They drew straight canals, a moat with sharp corners and streets along the water, as at home.
+      clue: 'A lot of people are standing about on the big square with the king. You need to know only one name here.',
+      fact: 'In 1982 IFK Göteborg had four players called Glenn. Supporters from Stockholm made up a song to tease them: “Everybody is called Glenn in Göteborg.” In Göteborg they liked it so much that they made banners with it.',
+      more: `That year the team won the UEFA Cup, which no other club in the Nordic countries has done, so it was not a bad time to be a Glenn.
 
-Most of the canals have been filled in since then, but the big one and the moat are left. Boats have shown visitors round them since the 1930s, under some twenty bridges, and without a roof, whatever the weather is doing.
+The song was meant to hurt. But it is hard to tease people who are laughing louder than you are, and the saying is now a part of the city. Visitors shout the name across squares to see what happens.
 
-In 2011 the Cheese Slicer was raised. Now you can sit nearly upright, and the guides had lost their best joke. So a real cheese slicer was hung up under the bridge, as a monument to how low it used to be. Swedes take cheese slicers very seriously.`,
-      source: 'https://sv.wikipedia.org/wiki/Paddan',
+It should be said that it is not true. In May 2016 there were 3,098 men in all of Sweden who used the name Glenn. There are more people than that on a tram here on a wet Monday, or at least it feels like it.`,
+      source: 'https://sv.wikipedia.org/wiki/Glenn',
     },
-    finger: {
-      name: 'The king’s spare finger',
-      icon: '👉',
-      difficulty: 'medium',
-      clue: 'In the old main square a king is pointing at the ground. Somewhere there is another one of him, with a finger missing.',
-      fact: '[King Gustav II Adolf](gustav2) points at the ground: here the city shall lie. But this is his second statue. The first one was lost on a voyage in 1851, came ashore on Heligoland, lost a finger there and was sold in Germany. Göteborg found it too dear.',
-      more: `It had been cast in bronze in Munich and was coming home by sea, on a schooner called Hope. She ran aground near the island of Heligoland. The islanders saved the king, and wanted to be paid for it. They also painted him with tar, to be on the safe side.
+    special: {
+      name: 'One of those special ones',
+      icon: '🌭',
+      difficulty: 'easy',
+      clue: 'On the other side of the river, on Hisingen, there is a kiosk with red and white stripes. The cook has just boiled far too many potatoes.',
+      fact: 'In 1942 two young footballers from Häcken asked at a kiosk on Hisingen for mashed potato on top of their hot dog. Next time they ordered “one of those special ones”. A hot dog with mash is still called a special here.',
+      more: `There is a system. A “halv special”, half a special, is one sausage in a bun with mash on top. A “hel special”, a whole one, has two sausages. Nobody has ever seen a quarter.
 
-Göteborg thought about it, did the sums and ordered a new one instead. He was unveiled in November 1854. The old one was put up for sale, with an honest advertisement: a feather, the tip of the sword and one finger were missing. Some citizens of Bremen bought him, and there he stood, pointing at Bremen, until he was melted down in 1942.
+The kiosk stood at Vågmästareplatsen. Mash on a hot dog sounds like something that could only happen by accident, but it is warm, it fills you up, and it keeps the sausage in its place. Others soon wanted the same.
 
-What became of the finger nobody knows. Here somebody takes it home, which seems only fair.`,
-      source: 'https://sv.wikipedia.org/wiki/Gustav_II_Adolfs_staty,_G%C3%B6teborg',
+With it you drink Pucko, a chocolate milk in a bottle, which came in the 1950s. Eat it over the pavement and not over your shoes. And keep an eye on the gulls. They know the system too.`,
+      source: 'https://sv.wikipedia.org/wiki/Hel_special',
     },
-    volvo: {
-      name: 'The first Volvo, in reverse',
-      icon: '🚙',
+    late: {
+      name: 'Happy birthday, two years late',
+      icon: '🎂',
       difficulty: 'medium',
-      clue: 'On Hisingen, over by the wooded hill, there are flowers in front of a factory gate. Everybody is standing on the right side of the car. Or so they think.',
-      fact: 'On the morning of 14 April 1927 the first Volvo of all was to roll out of the factory on Hisingen. The engineer put it in first gear, pressed the pedal, and went backwards. A gear in the rear axle had been put in the wrong way round.',
-      more: `They took the axle apart, turned the part round and tried again. Shortly before ten the car drove out through the gates, forwards this time, and Volvo has counted its birthday from that moment.
+      clue: 'At the old free port by the river something big and round is waiting under a lid. The calendar beside it can tell you for how long.',
+      fact: 'Göteborg turned 300 in 1921, and celebrated in 1923. It turned 400 in 2021, and celebrated in 2023. The first time the great exhibition was not ready. The second time there was a pandemic. The cake had to wait both times.',
+      more: `The party of 1923 was worth waiting for. The king opened it on 8 May, and by the autumn there had been 4.2 million visits. Much of what the city is proud of today was built for it: Götaplatsen, the museum of art and Liseberg.
 
-The car was open, dark blue and black, with a frame of wood, and by now everybody calls it Jakob. An open car was perhaps not the first thing you would think of for Sweden, and certainly not for Göteborg. The one with a roof sold better.
+A hundred years later everything was planned in very good time. Then came the pandemic, and nobody could invite anybody. So the city did what it had done before, and had its 400th birthday at the age of 402.
 
-The name was chosen before there was a car. Volvo is Latin for “I roll”. It does not say in which direction.`,
-      source: 'https://www.volvogroup.com/en/about-us/heritage/stories-from-the-archive.html',
+It would be unfair to call that a habit. Twice is a coincidence. But if you are invited to the 500th in 2121, do ask which year they mean before you buy a ticket.`,
+      source: 'https://en.wikipedia.org/wiki/Gothenburg_quadricentennial_jubilee',
+    },
+    plan: {
+      name: 'The same plan as in Java',
+      icon: '🌴',
+      difficulty: 'hidden',
+      clue: 'Where the big canal comes out into the river, a roll of paper lies on a table. Beside it grows something that should not be able to grow here.',
+      fact: 'Dutchmen planned Göteborg, because they knew how to build on wet ground. They had just built another town in the same way: Batavia in Java, now Jakarta. The streets and canals of the two looked very much alike. The weather did not.',
+      more: `New Amsterdam in America, which is New York today, was laid out by the Dutch in the same years. So Göteborg has a sister on Manhattan and one near the equator, and only one of the three needs to clear away snow.
+
+The Dutch had a lot to say here at first. It was even suggested that Dutch should be the official language. In 1641 the town was ruled by four Swedes, three Dutchmen, three Germans and two Scots, and the meetings cannot have been short.
+
+Canals were what they knew, and canals were what they made. Some of them have been filled in since, and are now streets that are a little wider than they need to be. No palm trees have ever been found.`,
+      source: 'https://en.wikipedia.org/wiki/Gothenburg',
     },
     moon: {
       name: 'Twelve cameras left behind',

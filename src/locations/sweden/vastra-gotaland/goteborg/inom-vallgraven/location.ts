@@ -5,6 +5,7 @@ export default defineLocation({
   kind: 'area',
   tagline: 'The old town inside a moat with corners. The walls have gone. The trams have come instead, all of them at once.',
   coords: [57.7045, 11.9621],
+  was: ['sweden/vastra-gotaland/goteborg#feskekorka', 'sweden/vastra-gotaland/goteborg#paddan', 'sweden/vastra-gotaland/goteborg#finger'],
   sights: {
     kronhus: {
       name: 'The king who was four',
@@ -129,8 +130,43 @@ By 1807 walls were mostly in the way. The work began on 2 November, and the town
 What you see on the hill is Carolus XI Rex, named after the king who was four in another house here. Inside there are vaults where people could sit out a siege. They are still waiting for one.`,
       source: 'https://sv.wikipedia.org/wiki/G%C3%B6teborgs_bef%C3%A4stningar',
     },
+    feskekorka: {
+      name: 'Feskekôrka, the fish church',
+      icon: '🐟',
+      fact: 'This is a fish market. It was built in 1874 by the moat, and because it has a steep roof, pointed windows and no pillars it looks like a church. So everybody calls it Feskekôrka, which is “fish church” in the local dialect.',
+      more: `The city wanted somewhere clean and dry to sell fish. The architect, Victor von Gegerfelt, had looked at Norwegian stave churches and at Gothic churches of stone, and saw how to roof a big hall without a single pillar in the way. The fishmongers got what they needed. They also got the finest building any cod has ever been sold in.
+
+The nickname came soon after. Now it is the one on the maps.
+
+Nobody had ever been married there, or christened, or preached at, unless you count people who complained about the price. But in October 1970 a couple did get married in it, among the fish. It is not known if anybody threw rice, or only served it.`,
+      source: 'https://sv.wikipedia.org/wiki/Feskek%C3%B4rka',
+    },
   },
   secrets: {
+    paddan: {
+      name: 'Everybody down!',
+      icon: '🧀',
+      difficulty: 'easy',
+      clue: 'A flat white boat is on its way through the canal, and the bridge in front of it is lower than anybody would like.',
+      fact: 'The open boats on the canals are called Paddan, “the toad”, for they are flat. They had to be: one bridge was so low that everybody crouched on the floor. Its name is Osthyveln, the Cheese Slicer, after what it did to those who did not.',
+      more: `The town had more canals once, straight ones with streets along the water, as in Holland. Most of them have been filled in since then, but the big one and the moat are left. Boats have shown visitors round them since the 1930s, under some twenty bridges, and without a roof, whatever the weather is doing.
+
+In 2011 the Cheese Slicer was raised. Now you can sit nearly upright, and the guides had lost their best joke. So a real cheese slicer was hung up under the bridge, as a monument to how low it used to be. Swedes take cheese slicers very seriously.`,
+      source: 'https://sv.wikipedia.org/wiki/Paddan',
+    },
+    finger: {
+      name: 'The king’s spare finger',
+      icon: '👉',
+      difficulty: 'medium',
+      clue: 'In the old main square a king is pointing at the ground. Somewhere there is another one of him, with a finger missing.',
+      fact: '[King Gustav II Adolf](gustav2) points at the ground: here the city shall lie. But this is his second statue. The first one was lost on a voyage in 1851, came ashore on Heligoland, lost a finger there and was sold in Germany. Göteborg found it too dear.',
+      more: `It had been cast in bronze in Munich and was coming home by sea, on a schooner called Hope. She ran aground near the island of Heligoland. The islanders saved the king, and wanted to be paid for it. They also painted him with tar, to be on the safe side.
+
+Göteborg thought about it, did the sums and ordered a new one instead. He was unveiled in November 1854. The old one was put up for sale, with an honest advertisement: a feather, the tip of the sword and one finger were missing. Some citizens of Bremen bought him, and there he stood, pointing at Bremen, until he was melted down in 1942.
+
+What became of the finger nobody knows. Here somebody takes it home, which seems only fair.`,
+      source: 'https://sv.wikipedia.org/wiki/Gustav_II_Adolfs_staty,_G%C3%B6teborg',
+    },
     clean: {
       name: 'A clean stream',
       icon: '🚤',
