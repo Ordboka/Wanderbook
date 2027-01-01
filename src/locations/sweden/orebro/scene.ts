@@ -22,7 +22,7 @@ export default defineScene(place, {
     const land = ground()
     kit.island(root, { ...ISLE, top: '#aeb5a2', soil: '#8a6248', rock: '#77706c' })
     // No bus stop where a celebration writes its last letter.
-    land.keep(0.2, 0.3, 0.05); land.keep(0.2, 1, 0.05)
+    land.bar(0.2, 0.3, 0.05); land.bar(0.2, 1, 0.05)
     const lines = dress(kit, root, land, { tint: april, lake: ['#2f6f9c', '#9fd0de'], river: ['#3a7fa6', '#a4d6e2'], road: '#5d5e66' })
     locate(land.locate); beyond(land)
 

@@ -1,4 +1,5 @@
 // Dalarna: two rivers that meet, a ring of lakes in the middle, farmland in the south-east and bare mountains in the north-west.
+import { kept } from '@/engine/answers'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
 import relief from './relief.json'
@@ -25,8 +26,7 @@ const plan = {
   // The first one is the house that shows/falured.ts paints first: it needs room around it.
   villages: [[60.471, 15.771, 1], [60.6, 15.6, 9], [60.52, 15.2, 7], [61.0, 14.6, 7], [61.13, 14.6, 5], [60.88, 15.1, 6], [60.74, 15.0, 6], [60.69, 13.7, 5], [61.23, 14.03, 5], [61.86, 12.75, 4], [61.69, 13.14, 4], [60.15, 15.2, 6], [60.15, 16.1, 6], [60.28, 16.0, 5], [60.35, 15.73, 4], [60.51, 14.22, 4], [61.17, 13.25, 4], [60.14, 15.45, 4], [60.8, 14.62, 4], [60.95, 14.62, 3], [60.56, 14.95, 4], [60.28, 15.3, 3], [61.02, 15.3, 3], [61.25, 14.65, 3], [60.72, 15.35, 3], [60.33, 14.4, 2], [60.95, 13.4, 3], [60.6, 13.4, 2]],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 /** Late June: the meadows are in flower, the forest is deep green, and there is still snow in the gullies up north. */
 export const june = (m: number, steep: number, wobble: number, x: number, z: number) => {

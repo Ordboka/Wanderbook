@@ -1,4 +1,5 @@
 // Västmanland: a plain of clay along Lake Mälaren, and behind it the forest, with rivers that once drove a hammer at every bend.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Plan, type Water } from '../land'
 import border from './border.json'
@@ -38,8 +39,7 @@ const plan = {
     [59.74, 16.6, 3], [59.8, 16.4, 3], [59.86, 16.4, 3], [59.98, 16.45, 3], [60.05, 16.55, 3], [59.75, 15.85, 3], [59.65, 15.9, 4], [59.6, 15.7, 3], [59.5, 15.7, 3], [59.72, 15.55, 3], [59.45, 15.55, 3], [60.1, 16.2, 3], [60.08, 15.75, 3], [59.85, 16.75, 3], [59.62, 16.8, 4], [59.37, 15.95, 3], [59.93, 15.55, 2], [59.9, 16.0, 2], [59.55, 15.83, 3],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 const STEP = 0.2, start = (v: number, row: number) => { let k = Math.floor(v / STEP); for (let i = 0; i < 9 && dice(k, row) >= 0.2; i++) k--; return k }
 /** The forest begins where the ground does: at about sixty metres, with a few tongues out into the fields. */

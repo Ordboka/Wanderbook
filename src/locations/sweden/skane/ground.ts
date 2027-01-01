@@ -1,4 +1,5 @@
 // Skåne: fields to the horizon, a ridge or two across the middle, forest only along the northern edge, and sea on three sides.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
@@ -28,8 +29,7 @@ const plan = {
     [55.48, 13.49, 4], [55.54, 13.33, 4], [56.13, 13.12, 4], [56.14, 13.4, 4], [56.06, 14.47, 4], [55.41, 12.87, 4], [55.63, 13.7, 4], [56.28, 14.05, 3], [56.31, 13.55, 3], [55.99, 13.2, 3], [55.76, 13.5, 3], [55.76, 14.1, 3], [56.2, 12.58, 4], [55.45, 13.4, 3], [55.65, 13.95, 3], [56.23, 13.2, 3], [55.99, 12.98, 3], [56.0, 13.9, 3], [55.52, 14.33, 2], [55.36, 13.4, 2], [55.72, 13.75, 2], [55.89, 13.05, 3],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 // ---------- the fields: rectangles, as a farmer would draw them, that end where the triangles end ----------
 const STEP = 0.2, RAPE = '#f3d21f'

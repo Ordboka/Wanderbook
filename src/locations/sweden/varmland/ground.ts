@@ -1,4 +1,5 @@
 // Värmland: long narrow lakes between long wooded ridges, all of them running the same way, and one river that comes down from Norway to the great lake.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
@@ -32,8 +33,7 @@ const plan = {
     [60.17, 13.52, 3], [60.38, 13.4, 2], [60.84, 12.62, 3], [60.97, 12.62, 2], [59.51, 11.85, 2], [59.3, 12.5, 2], [59.62, 12.85, 2], [60.55, 12.8, 2], [59.7, 13.55, 2], [59.45, 13.8, 2], [59.57, 13.75, 4], [59.0, 13.2, 3], [59.2, 12.7, 2], [60.25, 12.9, 2], [59.98, 14.15, 2], [59.7, 12.25, 2], [59.72, 13.8, 1], [59.55, 12.3, 1],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 /** Farmland lies low, by the lakes and in the south. The rest is forest. */
 export const farmed = (x: number, z: number, m: number) => m < 118 + 26 * Math.sin(x * 0.9 + 1) * Math.sin(z * 0.7) && z > -4

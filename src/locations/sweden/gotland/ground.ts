@@ -1,4 +1,5 @@
 // Gotland: one long slab of limestone that leans to the north-east, with cliffs in the west and beaches in the east, and nothing but sea around it.
+import { kept } from '@/engine/answers'
 import { pick, survey, type Plan, type Water } from '../land'
 import border from './border.json'
 import relief from './relief.json'
@@ -25,8 +26,7 @@ const plan = {
   ],
   villages: [[57.63, 18.45, 4], [57.6, 18.38, 3], [57.56, 18.2, 2], [57.69, 18.5, 3], [57.386, 18.22, 4], [57.24, 18.38, 5], [57.69, 18.82, 4], [57.51, 18.45, 4], [57.02, 18.29, 2], [57.868, 18.99, 3], [57.335, 18.7, 3], [57.9, 19.12, 2], [57.93, 19.28, 2], [57.75, 18.86, 1], [57.42, 18.86, 1], [57.85, 18.78, 1], [57.52, 18.14, 2], [57.77, 18.46, 1], [57.26, 18.62, 1]],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 /** Early summer: pale stone in the north and on the coasts, ripe and green fields in the middle, and red poppies where nobody has sprayed. */
 export const june = (m: number, steep: number, wobble: number, x: number, z: number) => {

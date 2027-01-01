@@ -1,4 +1,5 @@
 // Blekinge: forest in the north, rivers that all run south, and a coast that comes apart into a thousand small islands. Everybody lives on the last few kilometres.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Coord, type Plan } from '../land'
 import border from './border.json'
@@ -39,8 +40,7 @@ const plan = {
     [56.11, 15.65, 4], [56.12, 15.44, 3], [56.15, 15.2, 3], [56.17, 15.05, 3], [56.28, 14.98, 3], [56.33, 14.8, 3], [56.33, 15.35, 3], [56.35, 15.75, 3], [56.28, 15.85, 3], [56.25, 16.02, 2], [56.15, 14.6, 3], [56.4, 15.7, 2], [56.4, 14.72, 2], [56.19, 15.4, 3],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 export const ISLE = { r: plan.rim, squeeze: plan.squeeze, turn: plan.turn }
 
 const STEP = 0.2, start = (v: number, row: number) => { let k = Math.floor(v / STEP); for (let i = 0; i < 5 && dice(k, row) >= 0.32; i++) k--; return k }

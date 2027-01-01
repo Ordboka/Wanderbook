@@ -6,6 +6,7 @@
 // https://partnerportalen.vasttrafik.se/globalassets/media/dokument/partnerportalen/riktlinjer/grafiska-riktlinjer-skyltar-hallplats-2023.pdf
 // The logos are only hinted at, and the names on the signs are ones that a stop could have anywhere.
 import * as T from 'three'
+import { known } from '@/engine/answers'
 import type { Kit } from '@/engine/kit'
 import type { Land } from './land'
 
@@ -80,11 +81,12 @@ export function busSign(kit: Kit, p: T.Object3D, whose: keyof typeof SIGNS | key
 export function busStops(kit: Kit, root: T.Object3D, land: Land, most = 6) {
   const sign = Object.values(SIGNS).find((s) => land.own(...land.at(...s.seat))); if (!sign) return
   const reach = (HIGH * sign.wide) / 2, paper = picture(sign), found: { x: number; z: number; turn: number; score: number }[] = []
+  const fits = known((x: number, z: number, w: Land['ways'][number], i: number) => !(w.pts.slice(i - 2, i + 3).some((q) => q.bridge) || !land.own(x, z) || !land.inside(x, z) || !land.dry(x, z, 0.15) || !land.level(x, z, 0.1, 0.1) || land.reserved(x, z, 0.75) || land.clear(x, z) < 0.05 || land.ways.some((v) => v !== w && v.pts.some((q) => Math.hypot(q.x - x, q.z - z) < v.wide / 2 + reach + 0.08)) || land.homes.some((h) => Math.hypot(h.x - x, h.z - z) < 0.31 + reach)))
   for (const w of land.ways) if (w.kind === 'road') for (let i = 6; i < w.pts.length - 6; i++) {
     // A bus drives on the right, and the sign faces the driver. We look in from the south, so choose the side where we see what the driver sees.
     // The whole sign stands beside the road: a bus is as wide as its lane. On a road from east to west it turns a little towards us, or we would only see its edge.
     const p = w.pts[i], s = p.dz > 0 ? -1 : 1, dx = p.dx * s, dz = p.dz * s, o = w.wide / 2 + 0.06 + reach, x = p.x - dz * o, z = p.z + dx * o
-    if (w.pts.slice(i - 2, i + 3).some((q) => q.bridge) || !land.own(x, z) || !land.inside(x, z) || !land.dry(x, z, 0.15) || !land.level(x, z, 0.1, 0.1) || land.reserved(x, z, 0.75) || land.clear(x, z) < 0.05 || land.ways.some((v) => v !== w && v.pts.some((q) => Math.hypot(q.x - x, q.z - z) < v.wide / 2 + reach + 0.08)) || land.homes.some((h) => Math.hypot(h.x - x, h.z - z) < 0.31 + reach)) continue
+    if (!fits(x, z, w, i)) continue
     const folk = land.homes.filter((h) => Math.hypot(h.x - x, h.z - z) < 1.3).length
     found.push({ x, z, turn: Math.max(-0.7, Math.min(0.7, Math.atan2(-dx, -dz))), score: Math.min(4, folk) - 2.5 * Math.abs(dx) - 0.02 * Math.hypot(x, z) })
   }
