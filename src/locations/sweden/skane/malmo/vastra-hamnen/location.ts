@@ -136,7 +136,7 @@ It nearly went to plan. The first houses used more than they were supposed to. T
       fact: 'A dry dock is for mending ships. But for one week in January 1932 there was a blue whale in this one. It had been washed ashore, and the people of Malmö came down to the harbour to look at the largest animal there is.',
       more: `The dock is called Lilla Dockan, the Little Dock. It is from 1857, the oldest in the city, with walls of stone in steps, so that you could get at a ship from all sides. That turned out to be a good way to see a whale too.
 
-Most of those who came can never have seen one before. A blue whale is not something you run into in the Sound, which is narrow and not deep.
+Most of those who came can never have seen one before. A blue whale is not something you run into in the [Sound](oresund), which is narrow and not deep.
 
 The city means to keep the dock, now that houses are going up around it.`,
       source: 'https://malmo.se/Stadsutveckling/Det-har-ar-pa-gang-i-Malmo/Gamla-Dockan.html',

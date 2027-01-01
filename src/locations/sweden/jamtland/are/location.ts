@@ -36,7 +36,7 @@ Skiers go down from here on more than one side of the mountain. The village, the
       fact: 'In spring up to 400 cubic metres of water a second come down here, over a drop of nearly 40 metres. In winter the waterfall slowly turns into a blue-green sculpture of ice. Sometimes it grows so thick that people can walk inside it.',
       more: `Tännforsen is often called the largest waterfall in Sweden. It is almost 60 metres wide, and lies a good deal further west of the village than it looks from here.
 
-People came to see it as soon as there was a road. King Karl XIV Johan opened that one, to Norway, in 1835. In the 1940s there were plans to lead the water through a power station. People here said no for a long time, and since 1971 the waterfall and the forest around it have been protected.
+People came to see it as soon as there was a road. [King Karl XIV Johan](karljohan) opened that one, to Norway, in 1835. In the 1940s there were plans to lead the water through a power station. People here said no for a long time, and since 1971 the waterfall and the forest around it have been protected.
 
 The ice is different every year, and some winters it is not safe to go in. Behind it the water goes on falling, and you can hear it.`,
       source: 'https://aresweden.com/en/tannforsen-swedens-largest-waterfall/',
@@ -72,8 +72,8 @@ For a long time most guests came in summer. It took until the early 1970s before
       icon: '⛪',
       difficulty: 'medium',
       clue: 'Somebody in the door of the old stone church is very old, very holy and dressed for the wrong century, at least at the top.',
-      fact: 'The wooden Saint Olav in the church is from the 1300s, and had lost his crown. In 1719 a farmer’s son who had come home disabled from the war was asked to carve a new one. He gave the king a soldier’s hat, like the one he had worn himself.',
-      more: `The young man had served in General Armfeldt’s army, which had marched to Norway the year before. Many of those who went with him did not come back. Nobody knows what he was thinking when he made a three-cornered hat instead of a crown. It may have been in honour of the Swedish king, Karl XII, who had been shot that winter.
+      fact: 'The wooden [Saint Olav](olav) in the church is from the 1300s, and had lost his crown. In 1719 a farmer’s son who had come home disabled from the war was asked to carve a new one. He gave the king a soldier’s hat, like the one he had worn himself.',
+      more: `The young man had served in General Armfeldt’s army, which had marched to Norway the year before. Many of those who went with him did not come back. Nobody knows what he was thinking when he made a three-cornered hat instead of a crown. It may have been in honour of the Swedish king, [Karl XII](karl12), who had been shot that winter.
 
 Olav was a king of Norway, and pilgrims on their way to his grave in Trondheim stopped here. The church was built for them and for the farmers, in the second half of the 1100s. It is the only medieval stone church in the Scandinavian mountains. The bell tower with its onion roof is from the 1750s.
 

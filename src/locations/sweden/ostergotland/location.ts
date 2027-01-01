@@ -50,12 +50,12 @@ Then came the electronic calculator. The factory had not seen it coming, and was
     berg: {
       name: 'The locks at Berg',
       icon: '🚤',
-      fact: 'Here the Göta Canal climbs a hill. Seven locks in a row lift a boat 18.8 metres, one step at a time. You need two people, wet ropes and quick decisions, and everybody is watching. Swedes call the canal “the divorce ditch”.',
+      fact: 'Here the [Göta Canal](gotacanal) climbs a hill. Seven locks in a row lift a boat 18.8 metres, one step at a time. You need two people, wet ropes and quick decisions, and everybody is watching. Swedes call the canal “the divorce ditch”.',
       more: `A lock is a room for boats, with gates at both ends. You sail in, the gates close behind you, water runs in from above, and up you go. Then the next gates open.
 
-The canal was dug with wooden spades edged with iron, by 58,000 soldiers who took turns for 22 years. It opened in 1832 and links the Baltic Sea with the big lakes and the west coast. Railways soon took over the goods. The holiday boats came instead.
+The canal was dug with wooden spades edged with iron, by 58,000 soldiers who took turns for 22 years. It opened in 1832 and links the [Baltic Sea](baltic) with the big lakes and the west coast. Railways soon took over the goods. The holiday boats came instead.
 
-There are 58 locks on the whole canal, and eleven of them are here at Berg. The seven are named after Carl Johan, the king at the time, who came to look while they were being built. The lawn beside them is a good place to sit with an ice cream and have opinions.`,
+There are 58 locks on the whole canal, and eleven of them are here at Berg. The seven are named after [Carl Johan](karljohan), the king at the time, who came to look while they were being built. The lawn beside them is a good place to sit with an ice cream and have opinions.`,
       source: 'https://www.gotakanal.se/en/do/landmarks/locks-bridges/carl-johan-flight-locks',
     },
     vadstena: {
@@ -73,11 +73,11 @@ The king, [Gustav Vasa](vasa), had begun the castle in 1545 as a fortress agains
       name: 'The slip under the seal',
       icon: '📜',
       fact: 'Hans Brask was bishop in Linköping, by this cathedral. In 1517 parliament wanted the archbishop removed, and Brask had to agree in writing. They say he hid a slip under his seal: “To this I am forced and compelled.” Three years later it may have saved his life.',
-      more: `By then the king of Denmark had won Sweden back, and wanted to know who had put his archbishop out of office. Those who had signed were in deep trouble, and what followed is called the Stockholm Bloodbath. Brask asked for his seal to be broken, showed his slip and was allowed to go. So the story goes, at least. It was first told by somebody who did not like him.
+      more: `By then the king of Denmark had won Sweden back, and wanted to know who had put his archbishop out of office. Those who had signed were in deep trouble, and what followed is called the [Stockholm Bloodbath](bloodbath). Brask asked for his seal to be broken, showed his slip and was allowed to go. So the story goes, at least. It was first told by somebody who did not like him.
 
 In Swedish a small reservation tucked away behind a big yes is still a “brasklapp”, a Brask slip. Most people have used one.
 
-He had better ideas than that. As far as anybody knows, he was the first to suggest a canal between the great lakes. It took three hundred years before somebody dug it, and the boats at Berg are still using it. In the end he fell out with King Gustav Vasa, and left the country for good in 1527.`,
+He had better ideas than that. As far as anybody knows, he was the first to suggest a canal between the great lakes. It took three hundred years before somebody dug it, and the boats at Berg are still using it. In the end he fell out with [King Gustav Vasa](vasa), and left the country for good in 1527.`,
       source: 'https://en.wikipedia.org/wiki/Hans_Brask',
     },
   },

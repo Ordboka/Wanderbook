@@ -12,7 +12,7 @@ export default defineLocation({
       fact: 'In January 1660 the king called parliament to Göteborg. It met in this arsenal, with black cloth on the walls and the benches. Then the king suddenly died. On 1 March they proclaimed a new one. He was four years old.',
       more: `Kronhuset, the Crown’s House, was built between 1643 and 1654 for guns and grain. The first bricks came from Holland. Half-way up the money ran out, and for five years the town had an arsenal with one floor.
 
-Karl X Gustav had spent most of his reign at war. He died in a house a few streets from here, and the boy became Karl XI. Grown-ups ruled for him to begin with.
+Karl X Gustav had spent most of his reign at war. He died in a house a few streets from here, and the boy became [Karl XI](karl11). Grown-ups ruled for him to begin with.
 
 Later the soldiers had their church in here, for more than two hundred years. Everything else in the yard burned down in 1746, and what was built after that burned down in 1758. Kronhuset was still there both times. It is one of the two oldest buildings in town that are not churches.`,
       source: 'https://sv.wikipedia.org/wiki/Kronhuset',
@@ -66,7 +66,7 @@ There are ten stops round the park. If yours has moved since last time, you are 
     nordstan: {
       name: 'Herring Street to America',
       icon: '🧳',
-      fact: 'About a million Swedes left for America, and a great many of them came through this street. It ran from the railway to the harbour, and was called Herring Street. Now there is a glass roof over it, and it is in the middle of a shopping centre.',
+      fact: 'About a million Swedes [left for America](america), and a great many of them came through this street. It ran from the railway to the harbour, and was called Herring Street. Now there is a glass roof over it, and it is in the middle of a shopping centre.',
       more: `All along the street there were ticket agents, lodgings and places to eat. One lodging with eight rooms once had 103 people in it. At number 44 you could learn some English before you sailed. The same house had a Sunday school and a beer hall, so people could choose.
 
 The name did not help. In 1895 the owners of the houses wrote that the street had a bad reputation, and asked for a new one. It became Postgatan, Post Street.
@@ -149,7 +149,7 @@ A good one should hurt a little. Then you tell it to somebody else.`,
       icon: '📸',
       difficulty: 'medium',
       clue: 'In the street south of the canal a photographer has set up his camera. The gentleman on the chair has a great many medals, and has been told to keep still.',
-      fact: 'Aron Jonason was the king’s photographer and the father of the Göteborg pun. “You do flash a lot, Jonason,” said Oscar II. “Yes, Your Majesty. When one flashes, the other thunders.” Thunders is “åskar” in Swedish. Say it aloud.',
+      fact: 'Aron Jonason was the king’s photographer and the father of the Göteborg pun. “You do flash a lot, Jonason,” said [Oscar II](oscar2). “Yes, Your Majesty. When one flashes, the other thunders.” Thunders is “åskar” in Swedish. Say it aloud.',
       more: `Åskar sounds almost exactly like Oskar, and a flash of magnesium powder is rather like lightning. So he had a pun on the king, to the king’s face, in the time it takes to press a button.
 
 Jonason opened his studio by the canal in 1879, and for a time it was the largest in the Nordic countries. Anybody who was anybody sat for him.

@@ -23,7 +23,7 @@ The ice here is used for more than thumbs. The sea is so full of river water tha
       icon: '⚓',
       difficulty: 'medium',
       clue: 'Follow Old Harbour Street in Gammelstad to its end. You will not get your feet wet.',
-      fact: 'Luleå was founded in 1621, here, with ships at the end of the street. But the land was rising out of the sea, and soon the harbour was too shallow. In 1649 the town had to move ten kilometres. Some refused, until the king gave the order.',
+      fact: 'Luleå was founded in 1621, here, with ships at the end of the street. But the [land was rising](rebound) out of the sea, and soon the harbour was too shallow. In 1649 the town had to move ten kilometres. Some refused, until the king gave the order.',
       more: `In the Ice Age the ice was thicker here than anywhere else in northern Europe, and its weight pressed the land down. The ice is gone, and the land is still on its way back up, by about nine millimetres a year. That is nothing on a Tuesday. In a lifetime it is most of a metre, and a jetty ends in grass.
 
 The street is still called Gamla Hamngatan, Old Harbour Street. On the map around the new town several places have names that end in “ö”, which means island: Porsön, Hertsön, Svartön. You can walk to all of them.`,
@@ -35,7 +35,7 @@ The street is still called Gamla Hamngatan, Old Harbour Street. On the map aroun
       difficulty: 'hidden',
       clue: 'In Gammelstad, look at what stands by itself next to the old church. Officially, it should look different.',
       fact: 'The farmers of Gammelstad drew a new bell tower and sent the drawing to Uppsala for approval. It came back changed. They put it in a cupboard, and built the tower they had wanted in the first place. It never got its permission.',
-      more: `They could afford to be stubborn. The Lule River was full of salmon, and salmon was silver. The altarpiece in the church was carved in Antwerp, by the best people there were, around 1520. It cost 900 silver marks, and the farmers are said to have paid the lot in cash, in advance.
+      more: `They could afford to be stubborn. The [Lule River](luleriver) was full of salmon, and salmon was silver. The altarpiece in the church was carved in Antwerp, by the best people there were, around 1520. It cost 900 silver marks, and the farmers are said to have paid the lot in cash, in advance.
 
 A guide in Gammelstad calls it the highest building in Luleå that was put up without a permit.`,
       source: 'https://www.swedishlapland.com/stories/world-heritage-gammelstad/',
@@ -48,7 +48,7 @@ A guide in Gammelstad calls it the highest building in Luleå that was put up wi
       fact: 'What you put in the cloud lies on the ground somewhere. A good many holiday photos lie here: these are the first halls that Facebook built outside America. The computers get hot, and the cold northern air that cools them is free.',
       more: `Tens of thousands of computers stand in long rows, day and night, with your photos, your comments and your likes. The air comes in through the walls, is blown past them, and goes out again. Some of the warmth stays behind to heat the office.
 
-The other thing they need is electricity, and the Lule River makes twice as much of it as the Hoover Dam. It hardly ever fails here, so the halls opened in 2013 with less than a third of the usual emergency engines.`,
+The other thing they need is electricity, and the [Lule River](luleriver) makes twice as much of it as the Hoover Dam. It hardly ever fails here, so the halls opened in 2013 with less than a third of the usual emergency engines.`,
       source: 'https://www.datacenterknowledge.com/hyperscalers/live-in-lulea-facebook-goes-global-and-gets-greener',
     },
   },

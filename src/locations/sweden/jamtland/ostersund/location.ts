@@ -10,7 +10,7 @@ export default defineLocation({
       name: 'Frösö church',
       icon: '⛪',
       fact: 'In 1984 the floor of this church was opened, and right where the altar stands there was the stump of a birch. Around its roots lay the bones of at least seven bears and seven elk (moose, to Americans). The birch was there before the church was.',
-      more: `The bones were put there around the year 1000. There were piglets as well, and a squirrel. Scientists think that people held feasts here for the old gods, and left something for them by the tree. The island is named after one of those gods: Frö, or Frey, who looked after the harvest.
+      more: `The bones were put there around the year 1000. There were piglets as well, and a squirrel. Scientists think that people held feasts here for the old gods, and left something for them by the tree. The island is named after one of those gods: Frö, or [Frey](frey), who looked after the harvest.
 
 It used to be said that the animals were hung in the branches. A newer look at the bones says no: they were laid on the ground, and mostly the heads.
 
@@ -45,7 +45,7 @@ So the first races of a winter are often skied on the winter before.`,
     ice: {
       name: 'Medvinden, the street on the lake',
       icon: '⛸️',
-      fact: 'When the ice on Storsjön is thick enough, a track is ploughed from the harbour and far out along Frösön, up to 15 kilometres, for skates, skis and kick sledges. It is called Medvinden, “the tailwind”. In one direction that is true.',
+      fact: 'When the ice on [Storsjön](storsjon) is thick enough, a track is ploughed from the harbour and far out along [Frösön](froson), up to 15 kilometres, for skates, skis and kick sledges. It is called Medvinden, “the tailwind”. In one direction that is true.',
       more: `By the harbour the ice becomes a park, with deckchairs, a snow castle and a hole for people who like to bathe in one. The first winter that the track was ploughed, 5,000 people used it. The next winter it was 15,000.
 
 A kick sledge is a chair on two long runners. One person sits, the other stands behind and kicks. It is how you take your grandmother to the shop. Or how she takes you.
@@ -88,7 +88,7 @@ Once a year, at midnight, the president speaks to the people on the main square,
 
 The new one was made by Pehr Olofsson from Oviken, across the lake, who built many like it: twelve great posts, a roof like an onion, all of it in shingles and tar, and a golden cock on top.
 
-The big bell has been ringing since the 1300s. It is called Birgitta’s bell, because Saint Birgitta may have heard it when she passed here on her way to Trondheim, in 1339.`,
+The big bell has been ringing since the 1300s. It is called Birgitta’s bell, because [Saint Birgitta](birgitta) may have heard it when she passed here on her way to Trondheim, in 1339.`,
       source: 'https://www.svenskakyrkan.se/frososunnenordero/klockstapeln-vid-froso-kyrka',
     },
     flowers: {
@@ -96,7 +96,7 @@ The big bell has been ringing since the 1300s. It is called Birgitta’s bell, b
       icon: '🎹',
       difficulty: 'hidden',
       clue: 'Below the church stands a dark timber house with a view. Whoever lives there has a very sharp pen, and one other instrument.',
-      fact: 'Wilhelm Peterson-Berger was one of the most feared music critics in Sweden. A singer once punched him. Then he went home to Frösön and wrote the gentlest piano music in the country, “Frösöblomster”: flowers from Frösön.',
+      fact: 'Wilhelm Peterson-Berger was one of the most feared music critics in Sweden. A singer once punched him. Then he went home to [Frösön](froson) and wrote the gentlest piano music in the country, “Frösöblomster”: flowers from Frösön.',
       more: `He first came in the summer of 1889, by steamer over the lake, and fell completely in love with the place. In 1914 his own house was ready: Sommarhagen, a fortress of logs outside and full of light inside, with a music room five and a half metres high.
 
 He wrote more than 3,000 reviews and articles, and was taken to court for some. Not all of it was wit. In the 1920s he also wrote with hatred about Jews, and that belongs to the story too.

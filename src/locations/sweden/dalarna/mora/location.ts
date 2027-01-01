@@ -21,7 +21,7 @@ He could have lived anywhere. He came home, had a small wooden house moved to a 
     finish: {
       name: 'The beard at the finish',
       icon: '🧔',
-      fact: 'In 1923 Margit Nordin was the first woman to ski Vasaloppet, 90 kilometres to this gate. The crowd waited hours to cheer her in. Eight days later the board banned women. In 1978 two of them skied it all the same, in theatre beards.',
+      fact: 'In 1923 Margit Nordin was the first woman to ski [Vasaloppet](vasaloppet), 90 kilometres to this gate. The crowd waited hours to cheer her in. Eight days later the board banned women. In 1978 two of them skied it all the same, in theatre beards.',
       more: `Margit Nordin was a gymnastics teacher and used to visiting her patients on skis. The race was thought to be a test of manhood, but no rule said so. She came in last, almost four hours after the winner, and got more applause than he did. The newspapers did not like that. Nor did the organisers: the ban, say the minutes, was approved unanimously.
 
 It was supposed to be about women’s health. It lasted until 1980, and over the years several women skied in disguise. The two in 1978, Birgitta Westhed and Britt Dohsé, were made up by a professional from the city theatre in Gothenburg, with wigs, a moustache and a full beard. One was interviewed on television on the way.
@@ -52,7 +52,7 @@ It did not have to be a small boat. The islanders were the best boat builders on
 
 In 1775 they got their church. It was named after Queen Sofia Magdalena.
 
-Villages used to race each other on the way home from church, and that is the part that has stayed. There have been church boat races on Siljan since 1936, and the island has kept on building boats that win them.`,
+Villages used to race each other on the way home from church, and that is the part that has stayed. There have been church boat races on [Siljan](siljan) since 1936, and the island has kept on building boats that win them.`,
       source: 'https://www.sollero-hembygd.se/wp-content/uploads/2023/10/Sollerons-kyrkbatsfarder.pdf',
     },
   },
@@ -62,7 +62,7 @@ Villages used to race each other on the way home from church, and that is the pa
       icon: '📯',
       difficulty: 'easy',
       clue: 'On the hill at Gesunda somebody is blowing a cow’s horn. The cows are standing right behind her. So who is it for?',
-      fact: 'In 1905 Lavas Margit blew this on her cow horn: “The cows have come home by themselves, stop looking!” The painter Anders Zorn heard it in bed. He ran out with his braces undone and no socks on, to hear it again.',
+      fact: 'In 1905 Lavas Margit blew this on her cow horn: “The cows have come home by themselves, stop looking!” The painter [Anders Zorn](zorn) heard it in bed. He ran out with his braces undone and no socks on, to hear it again.',
       more: `She made him wait. First she had to finish the milking, she said, and give the men their food. Then she played him everything she knew. Every tune had a meaning, and it carried for miles through the forest.
 
 Hardly any young people wanted to learn it any more. So the next year Zorn held a competition here in Gesunda, for horn blowers and fiddlers, the first of its kind in Sweden. All the folk music gatherings of today come from it.

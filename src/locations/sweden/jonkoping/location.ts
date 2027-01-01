@@ -28,7 +28,7 @@ The company writes its name the old way, Husqvarna. The town has changed to Husk
       fact: 'Early matches caught fire on anything, even in your pocket. A Swede, Gustaf Erik Pasch, moved half of the chemistry to the side of the box, so that a match only burns when you want it to. Two brothers in Jönköping made it work, and sold it to the world.',
       more: `The old heads had white phosphorus in them, which is poisonous and made the workers in the factories badly ill. Pasch used red phosphorus, which is not, and put it in the strip on the box. That was in 1844, but his matches were hard to make. Johan and Carl Lundström in Jönköping went on trying, and in 1855 they had a prize for them at the World Exhibition in Paris.
 
-Their first factory by Lake Vättern is a museum now. Matches are still made in the county, here in Vetlanda, in the same place since 1907. They are of aspen, which burns with a calm flame.`,
+Their first factory by [Lake Vättern](vattern) is a museum now. Matches are still made in the county, here in Vetlanda, in the same place since 1907. They are of aspen, which burns with a calm flame.`,
       source: 'https://en.wikipedia.org/wiki/Match#Safety_matches',
     },
     lan: {
@@ -70,7 +70,7 @@ As for the island itself, people say that a giant called Vist threw a lump of ea
       name: 'The Wild West of Småland',
       icon: '🤠',
       fact: 'When the Swedish telephone company wanted to get rid of 200,000 old poles, a dealer called Bengt Erlandsson took them. He had always dreamt of America, so he built himself a fort in the woods. Then came a saloon, a bank, a sheriff and a train.',
-      more: `Very many people from Småland had left for America when the fields gave more stones than bread, and Bengt grew up with their stories. In the 1950s he went there himself, bought a car and drove around for months. The fort was only meant for his customers. But the neighbours came and peeped through the gaps between the poles, so in 1966 he made a gate and sold tickets.
+      more: `Very many people from Småland had [left for America](america) when the fields gave more stones than bread, and Bengt grew up with their stories. In the 1950s he went there himself, bought a car and drove around for months. The fort was only meant for his customers. But the neighbours came and peeped through the gaps between the poles, so in 1966 he made a gate and sold tickets.
 
 The newspapers called him Big Bengt, and he wore a sheriff’s star until he was old. The place is called High Chaparral, after a television series. It stands next to one of the biggest bogs in southern Sweden.`,
       source: 'https://en.wikipedia.org/wiki/High_Chaparral_Theme_Park',

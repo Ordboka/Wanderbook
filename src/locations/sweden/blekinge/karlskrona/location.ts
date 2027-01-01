@@ -12,9 +12,9 @@ export default defineLocation({
       at: [0.1, -2.7, 0.7],
       icon: '🌾',
       fact: 'In 1679 this was a farm. The king came to look, and liked what he saw: deep water, islands all around and hardly any ice. The farmer, Vittus Andersson, did not want to sell. So he was put in prison, his island was taken, and a city was built on it.',
-      more: `Sweden’s navy used to spend the winter near Stockholm, frozen in, with its enemies on the other side of the Baltic. Karl XI wanted a harbour further south, and he wanted it at once. The city is named after him: Karl’s crown.
+      more: `Sweden’s navy used to spend the winter near Stockholm, frozen in, with its enemies on the other side of the [Baltic](baltic). [Karl XI](karl11) wanted a harbour further south, and he wanted it at once. The city is named after him: Karl’s crown.
 
-It was meant to impress. The streets were drawn with a ruler. On top of the island they left room for a square to match the ones in France and Italy, and Nicodemus Tessin, who drew the royal palace in Stockholm, drew both of its churches. Within a hundred years it was the third largest town in the country.
+It was meant to impress. The streets were drawn with a ruler. On top of the island they left room for a square to match the ones in France and Italy, and [Nicodemus Tessin](tessin), who drew the royal palace in Stockholm, drew both of its churches. Within a hundred years it was the third largest town in the country.
 
 A legend says that Vittus cursed the island before they locked him up, and that this is why it burnt so badly in 1790.
 
@@ -49,7 +49,7 @@ The navy stopped using sails, but not the crane. It worked until 1960. All of th
       at: [7.15, -1.95, 0.7],
       icon: '🗿',
       fact: 'In the naval museum stand thirteen giants of wood. They are figureheads: each one stood at the front of a warship and looked dangerous. The big ships were named after virtues, such as Prudence and Audacity. Then ships became steel, and nobody needed a hero in front.',
-      more: `Most of them were carved in pine by Johan Törnström, sculptor to the navy. In the 1780s King Gustav III ordered twenty new ships in three years, and all of them needed a face. Some weigh several tonnes. The largest ships got men and the smaller ones, the frigates, got women. That was the rule.
+      more: `Most of them were carved in pine by Johan Törnström, sculptor to the navy. In the 1780s [King Gustav III](gustav3) ordered twenty new ships in three years, and all of them needed a face. Some weigh several tonnes. The largest ships got men and the smaller ones, the frigates, got women. That was the rule.
 
 Prudence is a hero with a cut-off head in his hand. That is not everybody’s idea of prudence.
 
@@ -66,7 +66,7 @@ The navy ships of today are still built in Karlskrona. They are grey and full of
       fact: 'Rosenbom is a beggar made of wood. His board asks you to lift his hat and drop in a coin, and it goes to people who need it. In a famous old children’s book the bronze king of Karlskrona stamps through the night after [Nils](nils), a very small boy. Guess where he hides.',
       more: `He has stood outside the Admiralty Church at least since the late 1700s. This one is a copy from 1956. The old one has moved into the church, where it is warmer.
 
-The king is Karl XI, who founded the city. In [Selma Lagerlöf](selma)’s book the boy has been rude to his statue, which climbs down and comes after him with a stick. Rosenbom puts the boy under his hat, keeps a straight face and sends the king to look in the shipyard.
+The king is [Karl XI](karl11), who founded the city. In [Selma Lagerlöf](selma)’s book the boy has been rude to his statue, which climbs down and comes after him with a stick. Rosenbom puts the boy under his hat, keeps a straight face and sends the king to look in the shipyard.
 
 The king is not a man to go alone. Rosenbom has to come along, with the boy on his head, and the two old gentlemen get so interested in ships that they forget what they came for. When the sun comes up, both of them are gone.`,
       source: 'https://standardebooks.org/ebooks/selma-lagerlof/the-wonderful-adventures-of-nils/velma-swanston-howard/text/karlskrona',
@@ -76,7 +76,7 @@ The king is not a man to go alone. Rosenbom has to come along, with the boy on h
       icon: '🚂',
       difficulty: 'medium',
       clue: 'By the old clock tower a cup of coffee is shaking on its table. The ground is hiding something.',
-      fact: 'There is a railway under Karlskrona. It runs from the station to the naval yard, through a tunnel below the great square and another one below this clock tower. King Oscar II opened it in 1889. The last train went in 1990.',
+      fact: 'There is a railway under Karlskrona. It runs from the station to the naval yard, through a tunnel below the great square and another one below this clock tower. [King Oscar II](oscar2) opened it in 1889. The last train went in 1990.',
       more: `Before that, everything heavy for the shipyard had to come by boat, or by horse through the middle of the town. A tunnel was quicker, and nobody saw what was in the wagons.
 
 The one under the square is 225 metres long. Right above it lies the market, with vegetables and a statue of the king.
@@ -97,9 +97,5 @@ It must have been the calmest post in the navy. The fortress was finished in 178
 The mildest corner of Sweden helps. A palm in January would still like a scarf.`,
       source: 'https://www.naturkartan.se/en/ark56/kungsholms-fort',
     },
-  },
-  topics: {
-    nils: { name: 'Nils Holgersson', text: 'A lazy farm boy who is rude to a gnome and is made as small as a thumb for it. He sees all of Sweden from the back of a goose, and learns some manners. The book is from 1906, and was written to teach children geography.', source: 'https://en.wikipedia.org/wiki/The_Wonderful_Adventures_of_Nils' },
-    selma: { name: 'Selma Lagerlöf', when: 'Writer, 1858–1940', text: 'A teacher from Värmland who became one of Sweden’s best loved writers. In 1909 she was the first woman to win the Nobel Prize in Literature.', source: 'https://en.wikipedia.org/wiki/Selma_Lagerl%C3%B6f' },
   },
 })

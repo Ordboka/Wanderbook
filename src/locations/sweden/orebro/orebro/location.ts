@@ -13,9 +13,9 @@ export default defineLocation({
       fact: 'A castle with four round towers, on its own island in the river. It began as a fortress in the 1300s. In 1810 parliament met in this town to find an heir to the throne, and chose a French marshal. The man who spoke for him had brought a toothpick case.',
       more: `The old king had no children, and the first heir they found had just died. Most people were talking about a Danish duke. Then a Frenchman turned up who had once been a consul in Gothenburg. He had no papers that proved anything. But in his toothpick case were portraits of Marshal Bernadotte’s wife and small son, and he let people believe that Napoleon was all for it, and that there was money in it too.
 
-The vote went Bernadotte’s way in a few days. He became King Karl Johan in 1818, and his family has been on the throne ever since. The man with the case went home, and later had a grandson who painted: Édouard Manet.
+The vote went Bernadotte’s way in a few days. He became [King Karl Johan](karljohan) in 1818, and his family has been on the throne ever since. The man with the case went home, and later had a grandson who painted: Édouard Manet.
 
-The castle itself was made into a palace by Duke Karl from 1573. In the 1890s it was given back its medieval looks, or what people took for them. The towers in the west were made higher because somebody had misread a source. The governor of the county has lived here since 1764.`,
+The castle itself was made into a palace by [Duke Karl](karl9) from 1573. In the 1890s it was given back its medieval looks, or what people took for them. The towers in the west were made higher because somebody had misread a source. The governor of the county has lived here since 1764.`,
       source: 'https://trondni.blogspot.com/2011/03/new-books-election-of-crown-prince.html',
     },
     svampen: {
@@ -37,7 +37,7 @@ The lift still goes up. From the top you see how flat this part of Sweden is, an
 
 When the old quarters had to go, in the 1960s, some of the houses were taken down, brought here and put up again around their yards. The new address opened in 1965. It got its name from his books. There are shops, workshops and a café.
 
-One of the houses is Kungsstugan, the King’s Cottage. Duke Karl, who later became king, stayed there while the castle was being done up. The paintings on its walls are from those years.`,
+One of the houses is Kungsstugan, the King’s Cottage. [Duke Karl](karl9), who later became king, stayed there while the castle was being done up. The paintings on its walls are from those years.`,
       source: 'https://sv.wikipedia.org/wiki/Wadk%C3%B6ping',
     },
     rabbit: {
@@ -71,7 +71,7 @@ He died in 1978, at 34, after a crash at Monza. In Almby, where he grew up, he h
       icon: '🦆',
       difficulty: 'medium',
       clue: 'East of the town, where the river meets the lake, people with telescopes are looking at something. They are not always looking the right way.',
-      fact: 'These meadows by lake Hjälmaren were the town’s rubbish tip for a century, and an army training ground, and a place for oil tanks. Then the town cleaned up and let the water back in. Today it is one of the best places for birds in Sweden.',
+      fact: 'These meadows by [lake Hjälmaren](hjalmaren) were the town’s rubbish tip for a century, and an army training ground, and a place for oil tanks. Then the town cleaned up and let the water back in. Today it is one of the best places for birds in Sweden.',
       more: `Around 1880 the lake was lowered by almost two metres to win farmland. It was not very good farmland. Before long nobody wanted it, and a place that nobody wants soon fills up with things that nobody wants.
 
 From 1993 it was put right. The rubbish was covered or carried off, cows moved in to keep the grass short, and pumps let the water over the meadows every spring, as the lake used to do by itself. The birds noticed. They come in their thousands on their way north and south, and many stay for the summer.
@@ -87,7 +87,7 @@ It is called Oset, the river mouth, and with Rynningeviken next door it is a nat
       fact: 'Two sons of a smith in Örebro gave Sweden its Bible. Olaus Petri helped to translate the New Testament in 1526. His brother Laurentius became archbishop, and had the whole book ready in 1541. The first of them also brought in a new letter: å.',
       more: `Swedish had a sound between a and o, and until then people had written it as they pleased. In the New Testament of 1526 it got a letter of its own, an a with a small ring on top. No other language had it. Later the Danes and the Norwegians took it over, but that was another four hundred years.
 
-The boys were born in the 1490s. Their father Peter had a smithy here and could pay for school, and Olaus went on to Wittenberg, where Luther was teaching. The brothers’ ideas were of use to King Gustav Vasa, who wanted to be master of the Church.
+The boys were born in the 1490s. Their father Peter had a smithy here and could pay for school, and Olaus went on to Wittenberg, where Luther was teaching. The brothers’ ideas were of use to [King Gustav Vasa](vasa), who wanted to be master of the Church.
 
 Olaus also wrote history, and wrote it as he saw it. The king did not care for that. In January 1540 Olaus was sentenced to death, and here in Örebro of all places. The town of Stockholm helped him to pay his way out of it, and he went on writing. The brothers stand in bronze by the church that has his name.`,
       source: 'https://sv.wikipedia.org/wiki/Olaus_Petri',

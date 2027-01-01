@@ -11,7 +11,7 @@ export default defineLocation({
       icon: '🐟',
       difficulty: 'easy',
       clue: 'A very small red cottage is out on the lake south of Västerås, and it is not a boat. Ask what it has in the cellar.',
-      fact: 'Upstairs is a red cottage with a toilet and a hotplate. Then you climb down through a hatch, and the bedroom is three metres under the surface of Lake Mälaren, with a window in each wall. The fish come and look at you.',
+      fact: 'Upstairs is a red cottage with a toilet and a hotplate. Then you climb down through a hatch, and the bedroom is three metres under the surface of [Lake Mälaren](malaren), with a window in each wall. The fish come and look at you.',
       more: `It is called Utter Inn, the Otter Inn, and an artist from Västerås thought of it. Guests were taken out in a rubber boat, and then the boat went home. They could sit on the deck and watch the sun go down, or read a book at the bottom of the lake.
 
 These are not the bright fish of a coral reef. It is mostly pike and perch, going about their business. For once it is the people who sit in the glass box, and the fish who go past and wonder what they eat.`,
@@ -56,9 +56,9 @@ In the 1890s eight families and a few bachelors lived out here, next to the thin
       name: 'Two ships of stone',
       icon: '⛵',
       fact: 'At Anundshög, by one of the biggest burial mounds in Sweden, two ships lie in the grass. They are made of standing stones, and each is more than 50 metres long. They have been nose to nose since the Viking Age. Neither has given way.',
-      more: `Nobody knows for certain what they were for. They may have been a rich family’s way of showing off. Or they stood for Skidbladner, the ship of the god Frey, which always had the wind behind it and sailed just as well on land as at sea.
+      more: `Nobody knows for certain what they were for. They may have been a rich family’s way of showing off. Or they stood for Skidbladner, the ship of the god [Frey](frey), which always had the wind behind it and sailed just as well on land as at sea.
 
-The rune stone in front of the mound says: “Folkvid raised all these stones after his son Heden, Anund’s brother. Vred carved the runes.” That is how the mound got its name, but whoever lies in it was there some 500 years before. We do not know who.
+The rune stone in front of the mound says: “Folkvid raised all these stones after his son Heden, Anund’s brother. Vred carved the [runes](runes).” That is how the mound got its name, but whoever lies in it was there some 500 years before. We do not know who.
 
 In 1788 some farmhands from a distillery in Västerås dug for treasure at the top. They seem to have worked at night, and they hid the earth among the trees. The two big ships were restored in 1932, and stand just as close as before.`,
       source: 'https://anundshog.se/91/anundshog/om-anundshog',

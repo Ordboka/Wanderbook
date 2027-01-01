@@ -49,7 +49,7 @@ It took a while to get up there. The work began in 2018, and then it stood still
 
 The bridge before it, Götaälvbron, was from 1939. It was higher, but it was worn out. It could not be taken down first, because then Hisingen would have had no trams. So the new one was built next to it, and opened in 2021.
 
-It is called Hisingsbron after a still older bridge, which was pulled down in 1968. The sea is one way, and the other way a ship can go on to Vänern, the biggest lake in Sweden.`,
+It is called Hisingsbron after a still older bridge, which was pulled down in 1968. The sea is one way, and the other way a ship can go on to [Vänern](vanern), the biggest lake in Sweden.`,
       source: 'https://trafiken.nu/goteborg/bridge-information/',
     },
     bastu: {
@@ -95,7 +95,7 @@ The boats have women’s names with “älv”, the river, hidden in them: Älve
       fact: 'Around 1640 Peter Gunnarsson from Hisingen sailed to America with a box of apple seeds. He called himself Rambo, most likely after this hill, and so did his apple. Three centuries later a writer was eating one, while he looked for a name for his hero.',
       more: `The writer was David Morrell, and the book was First Blood. His wife had come home with a bag of apples. He took a bite and asked what they were called. “Rambo,” she said. He thought it sounded like force. Sylvester Stallone did the rest.
 
-Peter had gone to New Sweden, a small colony by the Delaware river, and he stayed. More than a hundred years later his grandson told a Swedish traveller about the box of seeds.
+Peter had gone to [New Sweden](newsweden), a small colony by the Delaware river, and he stayed. More than a hundred years later his grandson told a Swedish traveller about the box of seeds.
 
 The apple is green and yellow with red stripes, and good for nearly everything. It had been forgotten in Sweden. After the year 2000 it came back, with help from an American by the name of Herbert Rambo.`,
       source: 'https://en.wikipedia.org/wiki/Rambo_apple',
@@ -117,7 +117,7 @@ It took them 82 years to win the league. On the way they did something that may 
       difficulty: 'medium',
       clue: 'Two men with spears guard something that you could jump over.',
       fact: 'For centuries Hisingen had two kings. This brook, Kvillebäcken, was a piece of the border: Sweden on the west bank, Norway on the east. Most of the island was Norwegian. Only in 1658 did it all become Swedish, and the brook could be just a brook.',
-      more: `The Swedish quarter was the parishes of Lundby and Tuve. All the rest belonged to the king of Norway, who from the end of the Middle Ages was the king of Denmark too. At the peace of Roskilde he had to give it up. You can still see it on the map: most of Hisingen counts as Bohuslän, and the old Swedish corner as Västergötland.
+      more: `The Swedish quarter was the parishes of Lundby and Tuve. All the rest belonged to the king of Norway, who from the end of the Middle Ages was the king of Denmark too. At the peace of Roskilde he had to give it up. You can still see it on the map: most of Hisingen counts as [Bohuslän](bohuslan), and the old Swedish corner as Västergötland.
 
 The brook is guarded even now, but for another reason. In the water grows a thin green weed called hairlike pondweed. In Sweden it is found only here in Göteborg and in a few places far south, and nowhere is there as much of it as in this brook. It may not be picked, and whoever wants to build next to it has to count it first.`,
       source: 'https://sv.wikipedia.org/wiki/Kvilleb%C3%A4cken',

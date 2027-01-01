@@ -22,19 +22,19 @@ And one winter a guard was offered 50,000 kronor to look away for a while. The p
       name: 'Parliament in a barn',
       at: [-3.2, 1.9, 0.95],
       icon: '👑',
-      fact: 'In January 1792 King Gustav III called parliament to Gävle, a town of 3,000 people. Some 700 members came. In three weeks a hall of logs, 52 metres long, was put up by the castle, and a throne of silver was sent from Stockholm.',
+      fact: 'In January 1792 [King Gustav III](gustav3) called parliament to Gävle, a town of 3,000 people. Some 700 members came. In three weeks a hall of logs, 52 metres long, was put up by the castle, and a throne of silver was sent from Stockholm.',
       more: `The king had enemies in Stockholm, and hoped that some of them would not make the journey in the middle of winter. Every road into Gävle was guarded. He lived at the castle and went to the hall and back through a covered passage, so that nobody could get at him on the way.
 
 The town was twice as full as usual. Noblemen stayed with rich merchants, and farmers with workers and fishermen. The people of Gävle cooked, let out their beds and did very well out of it. After a month the king had heard enough, and sent everybody home. Three weeks later he was shot at a masked ball in Stockholm. In Gävle, they say, the grief was great.
 
-The hall was taken apart, moved to the royal palace of Drottningholm and put up again as a riding school. The castle once had towers and spires. They burnt in 1727, and by then towers were out of fashion.`,
+The hall was taken apart, moved to the royal palace of [Drottningholm](drottningholm) and put up again as a riding school. The castle once had towers and spires. They burnt in 1727, and by then towers were out of fashion.`,
       source: 'https://www.gd.se/artikel/gefle-riksdag',
     },
     tower: {
       name: 'The tower that coffee saved',
       icon: '☕',
       fact: 'The tower of Holy Trinity Church was finished in 1781, and began to lean at once. The top is a full metre out of line. The ground is soft. The work that stopped it was paid for with an extra tax on coffee and sugar.',
-      more: `The church had been trouble from the start. It took sixteen years to build. When the money ran out, Queen Christina suggested that Gävle could use the castle as a church instead. No, thank you, said Gävle. In 1779, just as the tower was on its way up, a hurricane took the whole roof.
+      more: `The church had been trouble from the start. It took sixteen years to build. When the money ran out, [Queen Christina](christina) suggested that Gävle could use the castle as a church instead. No, thank you, said Gävle. In 1779, just as the tower was on its way up, a hurricane took the whole roof.
 
 Two years later the tower was ready and on its way to the west. New piles in the ground did not help. In 1783 heavy buttresses were built around its foot, and there it stopped. It is still measured, to be on the safe side.
 
@@ -74,7 +74,7 @@ Prince August was the youngest son of King Oscar I. People liked to say that he 
       difficulty: 'medium',
       clue: 'In a back yard in the old town a boy is playing in the snow. Listen to what the neighbours do.',
       fact: 'Joel Hägglund was born here in 1879. The family was poor, and sang a lot. In America he became Joe Hill, who wrote songs for workers. A pamphlet is never read more than once, he said, but a song is learnt by heart.',
-      more: `His father worked on the railway and died after an accident when Joel was eight. The children had to earn money. He taught himself music all the same, and liked the fiddle best. In 1902, when his mother had died too, he left for America.
+      more: `His father worked on the railway and died after an accident when Joel was eight. The children had to earn money. He taught himself music all the same, and liked the fiddle best. In 1902, when his mother had died too, he [left for America](america).
 
 There he worked where there was work, and joined a union that wanted room for everybody, whatever their trade and wherever they came from. He took tunes that people already knew, often hymns, and gave them new words with a sting in them. That way everybody could join in at once. “Pie in the sky” is his.
 

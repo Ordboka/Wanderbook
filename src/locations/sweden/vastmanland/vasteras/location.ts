@@ -11,7 +11,7 @@ export default defineLocation({
       name: 'The brother’s crown',
       icon: '👑',
       at: [-5.15, -4.4, 2.75],
-      fact: 'King Erik XIV lies in the cathedral. His brother Johan took his throne and locked him up, and in 1577 Erik died, most likely of arsenic. Two centuries later his tomb was given a crown at last. It came from the tomb of his brother.',
+      fact: '[King Erik XIV](erik14) lies in the cathedral. His brother Johan took his throne and locked him up, and in 1577 Erik died, most likely of arsenic. Two centuries later his tomb was given a crown at last. It came from the tomb of his brother.',
       more: `At first there was hardly a tomb at all: a low hump in the floor, and two letters on the wall, E and R, for Ericus Rex. In the 1790s he got a marble one, and the crown and the sceptre were fetched from Johan’s monument in Uppsala. In 1958 the tomb was opened, and they found the arsenic.
 
 In 2013 the crown was stolen, with the sceptre. Shortly after they were lying at the roadside just west of the town, the crown squashed flat. They are not gold. They are gilded brass, and the chaplain’s guess is that the thieves had just found that out. Everything has been mended, and is kept behind glass.

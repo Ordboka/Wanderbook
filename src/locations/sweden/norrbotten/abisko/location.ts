@@ -37,7 +37,7 @@ The moth itself is grey, and a poor flier. It comes out in September, when the l
       difficulty: 'medium',
       clue: 'On the shore below the research station somebody stands with a notebook, looking at the lake. There is something they do not want to miss.',
       fact: 'Every spring somebody goes out to look at the lake, and writes down when the ice has gone. The research station has done it for more than a hundred years, and the oldest note is from 1873. The lake is not frozen for as long as it used to be.',
-      more: `The lake is Torneträsk, 168 metres deep and almost seventy kilometres long. The ice is often about a metre thick. In 1966 it got to 112 centimetres.
+      more: `The lake is [Torneträsk](tornetrask), 168 metres deep and almost seventy kilometres long. The ice is often about a metre thick. In 1966 it got to 112 centimetres.
 
 The first research station stood further west, at Katterjokk, in a small house. It burned down in 1910. The new one opened here, and the weather has been written down since 1913: wind, sun, snow, rain, and how warm the ground is. The first observers went out in all weathers with a pencil, and their books still exist.
 
@@ -63,7 +63,7 @@ In 2017 scientists found the line again and started over. They have about twenty
       fact: 'A glacier filled this valley and ground it into a U, so even that it looks as if somebody had planned it. In 2021 four Germans stretched a line from one side to the other, 2.1 kilometres long, and walked across. The ground was up to 600 metres below.',
       more: `It took two days to get the line in place. Nobody had ever walked a longer one. The first of them who came all the way without a fall was followed by the other three.
 
-In Northern Sámi the valley is called Čuonjávággi: čuonjá is a goose, and vággi is a valley in the mountains. The Swedish name means “the gate to Lapland”. The mountain on the right is Nissončorru, 1,738 metres high. The floor of the gate is some 800 metres lower, with a lake in the middle.
+In [Northern Sámi](sami) the valley is called Čuonjávággi: čuonjá is a goose, and vággi is a valley in the mountains. The Swedish name means “the gate to [Lapland](lapland)”. The mountain on the right is Nissončorru, 1,738 metres high. The floor of the gate is some 800 metres lower, with a lake in the middle.
 
 You can walk through it without a rope. There is no marked path, but it is hard to miss.`,
       source: 'https://www.voanews.com/a/6117561.html',
@@ -74,7 +74,7 @@ You can walk through it without a rope. There is no marked path, but it is hard 
       fact: 'Wet wind comes in from the Atlantic, and the mountains on the border wring it out. When it gets to Abisko there is often nothing left but a hole in the clouds. With about 300 millimetres of rain and snow a year this is the driest place in Sweden.',
       more: `Riksgränsen, thirty kilometres to the west, gets three times as much. People there have snow. People here have sky.
 
-They call it the blue hole, and by night it is a black one with stars in it. That is what the visitors come for: northern lights are no rarer above the clouds elsewhere, but you do have to see them. A chairlift takes you up Nuolja, or Njullá in Northern Sámi, twenty minutes in the dark, to the Aurora Sky Station 900 metres above the sea.`,
+They call it the blue hole, and by night it is a black one with stars in it. That is what the visitors come for: northern lights are no rarer above the clouds elsewhere, but you do have to see them. A chairlift takes you up Nuolja, or Njullá in [Northern Sámi](sami), twenty minutes in the dark, to the Aurora Sky Station 900 metres above the sea.`,
       source: 'https://www.smhi.se/kunskapsbanken/meteorologi/regn/regnskugga',
     },
     kungsleden: {

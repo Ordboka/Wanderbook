@@ -31,7 +31,7 @@ The telephone is there because of a song: “Ring Ring”, from 1973. The girl i
     nordiska: {
       name: 'The king with an oak in his head',
       icon: '👑',
-      fact: 'In the hall of Nordiska museet sits [Gustav Vasa](vasa), who made Sweden a country of its own in the 1500s. Carl Milles carved him out of oak, as big as a house. A piece of the forehead is from a tree that the king is said to have planted himself.',
+      fact: 'In the hall of Nordiska museet sits [Gustav Vasa](vasa), who made Sweden a country of its own in the 1500s. [Carl Milles](milles) carved him out of oak, as big as a house. A piece of the forehead is from a tree that the king is said to have planted himself.',
       more: `The first one was of plaster. It was made for the opening in 1907, and showed an old and tired king. Over the years he began to crumble. The new one, from 1925, is in his best years, and looks at the door as if you were late. Milles’ wife Olga painted and gilded him.
 
 The tree grew at Rydboholm, north of Stockholm, where the king was born. That he planted it is only what people say.
@@ -212,7 +212,7 @@ On the way home you will meet many people on the tram with flowers in their arms
       icon: '🪴',
       difficulty: 'hidden',
       clue: 'A greenhouse stands east of the painter’s villa. On the bench is a white pot with eight sides, and an elegant gentleman is not quite satisfied with it.',
-      fact: 'Most princes leave palaces behind. Prince Eugen left a flowerpot too. He drew it himself in 1915, white and with eight sides, and many Swedes have one on the windowsill. It is still made from his models, and the prince’s signature is on the bottom of every one.',
+      fact: 'Most princes leave palaces behind. [Prince Eugen](eugen) left a flowerpot too. He drew it himself in 1915, white and with eight sides, and many Swedes have one on the windowsill. It is still made from his models, and the prince’s signature is on the bottom of every one.',
       more: `He had about a dozen of them in a row, on a chest of drawers under a portrait of his mother, Queen Sophia. They are still there, and there is always something in flower in them.
 
 He thought that things for the home should be built up of simple shapes. This one has straight grooves down the sides and waves around the edge. It has been for sale in the shop of his house since 1952. In Sweden it is what you give somebody who has everything, or at least has a windowsill.
@@ -228,7 +228,7 @@ So the prince has paintings in the museums, and a few works in churches and town
       fact: 'The oaks of Djurgården were meant to become warships. In 1808 somebody counted every tree, 8,221 of them, and put a mark on 888 to be cut down. The biggest were mostly left alone. Some are 400 years old by now, and the navy no longer asks.',
       more: `Oak was what one built a navy of, so the Crown kept a close eye on every tree. In 1830 they planted 34,000 new ones here, for later. Later turned out to be made of steel.
 
-That is why the island has so many giants, more than anywhere else in northern Europe. The thickest is called Prince Eugen’s oak, and stands near his house. It is over nine metres around, and takes six or seven people with long arms.
+That is why the island has so many giants, more than anywhere else in northern Europe. The thickest is called [Prince Eugen](eugen)’s oak, and stands near his house. It is over nine metres around, and takes six or seven people with long arms.
 
 An old oak is a town of its own, with beetles, bats and owls in it, and mushrooms in the cellar. When one of them was to be felled in 2011, in front of the television building, there was a great outcry. It did not help that time. But no one would dare to come with 888.`,
       source: 'https://sv.wikipedia.org/wiki/Djurg%C3%A5rden',
@@ -240,18 +240,6 @@ An old oak is a town of its own, with beetles, bats and owls in it, and mushroom
       when: 'Pop group, from 1972',
       text: 'Agnetha, Björn, Benny and Anni-Frid, two couples from Sweden whose first letters made the name. They won the Eurovision Song Contest in 1974 with “Waterloo”, and after that there was no getting away from them. They stopped in 1982, and came back with one more record in 2021. In between no party had noticed that they were gone.',
       source: 'https://en.wikipedia.org/wiki/ABBA',
-    },
-    astrid: {
-      name: 'Astrid Lindgren',
-      when: 'Writer, 1907–2002',
-      text: 'She wrote about Pippi Longstocking, Emil, Ronia and the Brothers Lionheart, and most Swedes can tell you which of them they were as a child. She was on the children’s side, always, and when she got angry in a newspaper, governments changed their minds.',
-      source: 'https://en.wikipedia.org/wiki/Astrid_Lindgren',
-    },
-    karljohan: {
-      name: 'Karl XIV Johan',
-      when: 'King of Sweden and Norway, 1818–1844',
-      text: 'He was a French marshal under Napoleon, and was called Jean-Baptiste Bernadotte. Sweden needed an heir to the throne, and in 1810 it asked him. He said yes, and became king of Norway as well. His family has been on the Swedish throne ever since.',
-      source: 'https://en.wikipedia.org/wiki/Charles_XIV_John',
     },
     munch: {
       name: 'Edvard Munch',

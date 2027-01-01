@@ -13,7 +13,7 @@ export default defineLocation({
       fact: 'In June 1397 a boy of about 15 was crowned here as king of Denmark, Norway and Sweden, all at once. His great-aunt [Margareta](margareta) had arranged it. The agreement was to carry 17 seals. Ten were put on, and nobody is quite sure whether it ever counted.',
       more: `The castle grew around a round watchtower from the 1100s. Kalmar was close to the Danish border then, so whoever held this place held the way into Sweden. The towers and the domes got their looks in the 1500s, when kings wanted something more elegant.
 
-The boy was Erik, from [Pomerania](pomerania) on the other side of the Baltic. He got the crown, and his great-aunt kept the power until she died in 1412.
+The boy was Erik, from [Pomerania](pomerania) on the other side of the [Baltic](baltic). He got the crown, and his great-aunt kept the power until she died in 1412.
 
 The paper from that summer is still here to argue about. Important treaties were written on parchment, and this one is on ordinary paper, with spelling mistakes in it. Was it a draft? A copy to take home? Historians have not agreed. The union itself did not wait for them: on and off, it lasted until 1523.`,
       source: 'https://snl.no/Kalmarunionen',
@@ -24,9 +24,9 @@ The paper from that summer is still here to argue about. Important treaties were
       fact: 'Kalmar used to stand around its castle, where every war came by. In 1640 it was decided to move the whole town to an island. The people did not want to. Then came the fire of 1647, and they went. All the wells on the island turned out to be salt.',
       more: `The new town was drawn with a ruler, with moats and walls around it, and that is still how it lies there. By 1658 most of the move was done.
 
-Drinking water had to be fetched from Skälby on the mainland, and it was not cheap. The botanist Carl Linnaeus wrote it down when he came by in 1741, almost a hundred years later. By then people must have been used to paying for it.
+Drinking water had to be fetched from Skälby on the mainland, and it was not cheap. The botanist [Carl Linnaeus](linnaeus) wrote it down when he came by in 1741, almost a hundred years later. By then people must have been used to paying for it.
 
-A new town needs a new church, so they asked Nicodemus Tessin, who drew palaces. Work began in 1660. The cathedral got four small towers and no big one, and it has no bishop any more either. It is still called the cathedral.
+A new town needs a new church, so they asked [Nicodemus Tessin](tessin), who drew palaces. Work began in 1660. The cathedral got four small towers and no big one, and it has no bishop any more either. It is still called the cathedral.
 
 The old church, back by the castle, was blown up in the 1670s. Stones in the old cemetery show where it was.`,
       source: 'https://kalmar.com/en/kalmar/discover/culture-and-history/historic-kalmar',
@@ -34,10 +34,10 @@ The old church, back by the castle, was blown up in the 1670s. Stones in the old
     nyckel: {
       name: 'The key to America',
       icon: '🗝️',
-      fact: 'In 1638 a ship called Kalmar Nyckel, the Key of Kalmar, brought the first settlers of New Sweden to what is now Delaware. She crossed the Atlantic eight times. No other colonial ship of those days is known to have done it as often.',
+      fact: 'In 1638 a ship called Kalmar Nyckel, the Key of Kalmar, brought the first settlers of [New Sweden](newsweden) to what is now Delaware. She crossed the Atlantic eight times. No other colonial ship of those days is known to have done it as often.',
       more: `She was built in Amsterdam around 1627. The town of Kalmar helped to pay for her with its taxes, and so she got its name. The key was the castle: whoever held it held the way into Sweden.
 
-The settlers built a fort by a river and called it after Queen Christina, who was eleven. Around it lay the land of the Lenape, who had lived there for a very long time, and traded with the newcomers.
+The settlers built a fort by a river and called it after [Queen Christina](christina), who was eleven. Around it lay the land of the Lenape, who had lived there for a very long time, and traded with the newcomers.
 
 New Sweden never got big. After seventeen years the Dutch came with more ships, and it was over. Kalmar Nyckel was gone by then: she had been sold, and sank in 1652 while guarding herring boats.
 
@@ -65,7 +65,7 @@ But there is one thing a washing machine does not like, and that is a rag rug. S
       difficulty: 'medium',
       clue: 'On the quay by the museum somebody in a white coat has a tin jar, and is about to take the lid off. Stand well back.',
       fact: 'In 2016 divers found a tin jar in the wreck of the warship Kronan, which sank in 1676. They opened it. It smelt of yeast and Roquefort: probably cheese, 340 years old. “I think it smells quite nice,” said the archaeologist. “But I would not want to taste it.”',
-      more: `Kronan was one of the biggest warships of her time. In a battle off Öland she turned too sharply, went over and blew up. More than 800 people died.
+      more: `Kronan was one of the biggest warships of her time. In a battle off [Öland](oland) she turned too sharply, went over and blew up. More than 800 people died.
 
 She was found in 1980, and divers have gone down to her nearly every summer since. A ship like that is a small town that has stopped in the middle of a day. They have brought up bronze cannon, clothes, musical instruments, and the biggest hoard of gold coins ever found in Sweden.
 

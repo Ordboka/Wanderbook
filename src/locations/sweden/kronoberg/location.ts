@@ -11,7 +11,7 @@ export default defineLocation({
       icon: '🍓',
       difficulty: 'easy',
       clue: 'At Tingsryd, in the south, a table has been laid in the garden. Everybody is waiting for somebody to be brave.',
-      fact: 'Ostkaka is a warm, grainy cheesecake with jam and cream, and in Småland you always start eating it in the middle. It used to be baked in copper lined with tin. If the lining cracked, the copper was poisonous, so the guests got the centre. The edge was for others.',
+      fact: 'Ostkaka is a warm, grainy cheesecake with jam and cream, and in [Småland](smaland) you always start eating it in the middle. It used to be baked in copper lined with tin. If the lining cracked, the copper was poisonous, so the guests got the centre. The edge was for others.',
       more: `The others were the children and the servants. A kinder explanation is that the middle is simply the best part, because it is creamier there. The copper dishes are long gone, and people still start in the middle.
 
 It is made of milk that has been turned with rennet, mixed with eggs, cream, sugar and almonds. At big feasts every family brought a dish, and it was a matter of honour to bring the best ostkaka. People talked about who had. It has been known in Sweden since 1538 at least, when it turned up in a dictionary.

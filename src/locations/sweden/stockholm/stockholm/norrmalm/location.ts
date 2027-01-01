@@ -92,7 +92,7 @@ The Rembrandt is a portrait of himself. In 2005 a buyer for it was found in Cope
 
 An actress said that she would rather not comment, because if she praised it she would be laughed at, and if she did not she would be finished at the theatre before the play was. Another wrote that the play was about Russian gentlemen, and that she could say nothing about them, since they had never honoured her parents with a visit.
 
-In those days they played in an old hall for ball games. This house is from 1908, as white as a wedding cake, and was paid for with a lottery. Everybody calls the theatre Dramaten, and Ingmar Bergman was its director in the 1960s. They give about a thousand performances a year. By now the plays usually have a name on them.`,
+In those days they played in an old hall for ball games. This house is from 1908, as white as a wedding cake, and was paid for with a lottery. Everybody calls the theatre Dramaten, and [Ingmar Bergman](bergman) was its director in the 1960s. They give about a thousand performances a year. By now the plays usually have a name on them.`,
       source: 'https://sv.wikipedia.org/wiki/Dramaten',
     },
     hallwyl: {
@@ -150,7 +150,7 @@ After that it was no longer so easy to pull something down in Stockholm. The elm
       icon: '🦁',
       difficulty: 'hidden',
       clue: 'A king nobody liked has four big cats to look after him. What has the other one got?',
-      fact: 'King Karl XIII stands here with four lions. King Karl XII, further down, has four fat old mortars, that look like pots. In Swedish a “pot” is also a coward. So people soon said: over there is a lion among pots, and here is a pot among lions.',
+      fact: 'King Karl XIII stands here with four lions. [King Karl XII](karl12), further down, has four fat old mortars, that look like pots. In Swedish a “pot” is also a coward. So people soon said: over there is a lion among pots, and here is a pot among lions.',
       more: `Karl XII was a warrior, and spent almost all his time as king abroad, fighting. He points towards the east, and Russia. He lost badly there, but nobody could call him a coward. The mortars are real. They were cast in Dresden in the 1600s, and taken in a war.
 
 Karl XIII became king in 1809, when he was over sixty. In the same year Sweden lost Finland. He had no children who lived, and a French marshal was brought in to be the next king. It was he who paid for this statue, to be kind to the man who had adopted him.
@@ -163,7 +163,7 @@ The people of Stockholm were not kind. When a whole park of trees was cut down a
       icon: '🌾',
       difficulty: 'medium',
       clue: 'By the restaurant at the back of the Opera a painter is at work. Somebody important would like a little less.',
-      fact: 'In 1895 Oscar Björck painted ladies bathing on the walls of the Opera’s new restaurant. They had nothing on. It was a scandal. In the end King Oscar II asked the painter if he could not let the reeds grow a little. He did, and was cross about it.',
+      fact: 'In 1895 Oscar Björck painted ladies bathing on the walls of the Opera’s new restaurant. They had nothing on. It was a scandal. In the end [King Oscar II](oscar2) asked the painter if he could not let the reeds grow a little. He did, and was cross about it.',
       more: `The dining room is still there, with its oak, its gold and its ladies, and it has one of the best known kitchens in the country: Operakällaren, “the Opera Cellar”.
 
 It was meant to be a procession for Bacchus, the god of wine. People who looked after the morals of others protested loudly. Just as loud were those who were on the painter’s side, and one of them was [August Strindberg](strindberg). The King tried to make peace, and reeds were what he came up with.
@@ -231,7 +231,7 @@ Around it is Stureplan, which is now the place for expensive clubs, long queues 
       fact: 'In 1884 Knut Lindmark dug a tunnel through this hill, so that people did not have to climb it. The gravel was wet, and kept falling in. So he froze it, with a machine that was made for mutton on the ships from Australia. It cost two öre to walk through.',
       more: `The machine blew in air of 54 degrees below zero. The gravel turned as hard as rock, and they could dig their way through it, less than a metre a day. Above them was a street with houses, which did not notice.
 
-King Oscar II opened the tunnel in June 1886. It is 231 metres long. Lindmark was the man who had built the big public lift at Slussen, and that had been a success. Most people thought that two öre was a lot for a hole, and walked around. The lift was called Lindmark’s rise, and the tunnel Lindmark’s fall.
+[King Oscar II](oscar2) opened the tunnel in June 1886. It is 231 metres long. Lindmark was the man who had built the big public lift at Slussen, and that had been a success. Most people thought that two öre was a lot for a hole, and walked around. The lift was called Lindmark’s rise, and the tunnel Lindmark’s fall.
 
 It is free now, for feet and bicycles. The two teams met in the middle in March 1886. On the other side the hill was rock, and there they hammered in wooden wedges and poured water on them. The wood swelled, and the rock gave up.`,
       source: 'https://sv.wikipedia.org/wiki/Brunkebergstunneln',
@@ -241,7 +241,7 @@ It is free now, for feet and bicycles. The two teams met in the middle in March 
       icon: '🕯️',
       difficulty: 'medium',
       clue: 'There is a plate in the pavement at a corner, and somebody has put down a rose.',
-      fact: 'In the evening of 28 February 1986 Olof Palme and his wife Lisbeth walked home from the cinema. He was Prime Minister. He had sent his bodyguards home, as he often did. At this corner he was shot and killed. Nobody has ever been able to say for certain who did it.',
+      fact: 'In the evening of 28 February 1986 [Olof Palme](palme) and his wife Lisbeth walked home from the cinema. He was Prime Minister. He had sent his bodyguards home, as he often did. At this corner he was shot and killed. Nobody has ever been able to say for certain who did it.',
       more: `Until then Sweden had been a country where a prime minister could go to the cinema on a Friday and take the metro there. People have said that something ended that night, and many can still tell you where they were when they heard.
 
 People came with flowers already that night. There is a plate in the pavement now, and people still put down a rose. The red rose is the sign of his party.
@@ -285,28 +285,10 @@ The bath is Centralbadet, from 1904, by Wilhelm Klemming. In front is a garden t
       text: 'A Dane who did mathematics, games and very short poems. The poems are called grooks. He began to print them in a newspaper when Germany had occupied Denmark, and the censors did not see that they were about them. He also invented the Soma cube, seven pieces that can be put together in far too many ways, and the board game Hex.',
       source: 'https://en.wikipedia.org/wiki/Piet_Hein_(scientist)',
     },
-    gustav3: {
-      name: 'Gustav III',
-      when: 'King 1771–1792',
-      text: 'He took the power from parliament without a shot, and then used it on theatre. He founded the Opera, the Royal Dramatic Theatre and the Swedish Academy. He also limited torture, let Catholics and Jews live in Sweden, and started a war with Russia. The nobles whose power he had taken did not forgive him.',
-      source: 'https://en.wikipedia.org/wiki/Gustav_III',
-    },
-    milles: {
-      name: 'Carl Milles',
-      when: 'Sculptor, 1875–1955',
-      text: 'He was on his way to Chile to run a school of gymnastics, stopped in Paris, and stayed to make sculptures. He made many fountains, with figures high up over the water. From 1931 he worked for twenty years in America. His home on the island of Lidingö, Millesgården, is now a museum.',
-      source: 'https://en.wikipedia.org/wiki/Carl_Milles',
-    },
     klara: {
       name: 'Klara',
       text: 'The old quarter between the station and Drottninggatan. Until the 1960s most of Stockholm’s newspapers were made here, close to the trains that took them out into the country. Where there are papers there are poets with no money, and they were called the Klara bohemians. Then it was pulled down. The church is left, with its tall spire, and some streets.',
       source: 'https://sv.wikipedia.org/wiki/Klarakvarteren',
-    },
-    strindberg: {
-      name: 'August Strindberg',
-      when: 'Writer, 1849–1912',
-      text: 'The best known writer in Sweden, and the crossest. He wrote plays about husbands and wives that still make people look at their shoes. He was married three times. He also took photographs, painted the sea, and tried to make gold.',
-      source: 'https://sv.wikipedia.org/wiki/August_Strindberg',
     },
     berzelius: {
       name: 'Jöns Jacob Berzelius',

@@ -10,7 +10,7 @@ export default defineLocation({
       name: 'The ship that nearly came home',
       icon: '⛵',
       fact: 'The Götheborg sailed to China for tea, silk and porcelain. In September 1745, after two and a half years away, she hit a rock and sank almost in sight of the harbour. The rock was well known, and an experienced pilot was on board.',
-      more: `She belonged to the Swedish East India Company, which had its seat in this city and made many people in it very rich. The day was fair and clear and the wind was right. Nobody has ever been able to explain it.
+      more: `She belonged to the [Swedish East India Company](eastindia), which had its seat in this city and made many people in it very rich. The day was fair and clear and the wind was right. Nobody has ever been able to explain it.
 
 Everybody on board was saved. About a third of the cargo was brought up, and tea that has been in the sea was not what anybody had ordered. But porcelain does not mind water, and what they got was sold so well that the voyage still made a profit.
 
@@ -57,7 +57,7 @@ Nobody had ever been married there, or christened, or preached at, unless you co
       name: 'Poseidon and his fish',
       icon: '🔱',
       at: [-4.1, -9.15, 1.35],
-      fact: 'The god of the sea stands at the top of Avenyn, seven metres of bronze by Carl Milles, with a fish in one hand and a shell in the other. When he was unveiled in 1931 people complained about his proportions. Now he is the face of the city.',
+      fact: 'The god of the sea stands at the top of Avenyn, seven metres of bronze by [Carl Milles](milles), with a fish in one hand and a shell in the other. When he was unveiled in 1931 people complained about his proportions. Now he is the face of the city.',
       more: `Avenyn is the city’s big parade: a wide, straight street that begins by the moat and ends here, at Götaplatsen, with a theatre on one side, a concert hall on the other and the museum of art at the top, up all those steps.
 
 Thousands of people came to see him unveiled. The critics walked round him and found that he was put together in an unusual way. In the water around him are creatures that nobody has a name for, but nobody complained about those.
@@ -85,7 +85,7 @@ In 2011 the Cheese Slicer was raised. Now you can sit nearly upright, and the gu
       icon: '👉',
       difficulty: 'medium',
       clue: 'In the old main square a king is pointing at the ground. Somewhere there is another one of him, with a finger missing.',
-      fact: 'King Gustav II Adolf points at the ground: here the city shall lie. But this is his second statue. The first one was lost on a voyage in 1851, came ashore on Heligoland, lost a finger there and was sold in Germany. Göteborg found it too dear.',
+      fact: '[King Gustav II Adolf](gustav2) points at the ground: here the city shall lie. But this is his second statue. The first one was lost on a voyage in 1851, came ashore on Heligoland, lost a finger there and was sold in Germany. Göteborg found it too dear.',
       more: `It had been cast in bronze in Munich and was coming home by sea, on a schooner called Hope. She ran aground near the island of Heligoland. The islanders saved the king, and wanted to be paid for it. They also painted him with tar, to be on the safe side.
 
 Göteborg thought about it, did the sums and ordered a new one instead. He was unveiled in November 1854. The old one was put up for sale, with an honest advertisement: a feather, the tip of the sword and one finger were missing. Some citizens of Bremen bought him, and there he stood, pointing at Bremen, until he was melted down in 1942.

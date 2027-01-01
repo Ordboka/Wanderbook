@@ -23,7 +23,7 @@ They were allowed to take stone from it, though, and the outer wall is now a qua
       name: 'The cold bath house',
       icon: '🧖',
       fact: 'It looks like a Moorish palace, and it stands on poles in the sea. It is the third one here: storms took the first in 1884 and the second at Christmas 1902. Men swim on one side and women on the other, all year round. Nobody brings a swimsuit.',
-      more: `Inside there are two of everything: two saunas with big windows to the sea, and two decks behind wooden walls, each with a staircase that leads straight down into the Kattegat. In between is a café, where both sides meet again, dressed, over waffles.
+      more: `Inside there are two of everything: two saunas with big windows to the sea, and two decks behind wooden walls, each with a staircase that leads straight down into the [Kattegat](kattegat). In between is a café, where both sides meet again, dressed, over waffles.
 
 You sit in the sauna until you cannot stand it, then in the sea until you cannot stand that, and then you start again. Regulars will tell you that January is the best month.
 
@@ -85,7 +85,7 @@ Today you get sheets and a key, and in the morning you are free to go. The walls
       icon: '🔘',
       difficulty: 'hidden',
       clue: 'Behind the shore road, in a gravel pit, a blacksmith has found something round.',
-      fact: 'King Charles XII was shot in 1718. People said that no ordinary bullet could hurt him, so somebody had used a button from his own coat. In 1924 a blacksmith found a brass button filled with lead in some gravel. It is now in the museum in Varberg.',
+      fact: '[King Charles XII](karl12) was shot in 1718. People said that no ordinary bullet could hurt him, so somebody had used a button from his own coat. In 1924 a blacksmith found a brass button filled with lead in some gravel. It is now in the museum in Varberg.',
       more: `In the story a soldier picked up the bullet where the king fell, took it home to his village inland from here, and grew afraid of it. In the end he threw it in the gravel.
 
 The man at the museum was delighted. He wrote about it, had copies fired, and tried whether the button would go through the hole in the king’s hat. It did.

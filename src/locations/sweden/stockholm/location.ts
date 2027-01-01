@@ -44,8 +44,8 @@ Two of the stones still stand at the northern end. The other two were carried of
       icon: '📯',
       difficulty: 'hidden',
       clue: 'Far up the coast in the north, where the sea is widest, a sack of post is waiting on the quay.',
-      fact: 'For centuries farmers had to row the mail from here across the open sea to Åland. Every June people do it again, for fun: wooden boats, real letters, and clothes from the 1800s. There are marks for the clothes. Jeans get none.',
-      more: `The post road from Stockholm to Turku opened in 1638, when Finland was part of Sweden. The farmers on both shores had to take the mail over, whatever the weather. In winter they pushed the boats across the ice. Many never came home.
+      fact: 'For centuries farmers had to row the mail from here across the open sea to [Åland](aland). Every June people do it again, for fun: wooden boats, real letters, and clothes from the 1800s. There are marks for the clothes. Jeans get none.',
+      more: `The post road from Stockholm to [Turku](turku) opened in 1638, when Finland was part of Sweden. The farmers on both shores had to take the mail over, whatever the weather. In winter they pushed the boats across the ice. Many never came home.
 
 The race began in 1974. The rules run to many pages. Four in each boat, no plastic oars, no motor. Men must wear a hat. A wristwatch should be hidden under the sleeve, and nobody should look too smart, because this was hard work. Each boat gets a sack of letters with a special postmark, and there is an empty plastic bottle in it, so that it floats. The last boat to arrive wins a prize too: a plank.`,
       source: 'https://sjofartsmuseet.se/Postrodden/Postroddens-historia.html',
@@ -79,8 +79,8 @@ Sigtuna is more than a thousand years old, and was once important enough to make
     theatre: {
       name: 'The theatre that was forgotten',
       icon: '🎭',
-      fact: 'In 1921 a man came to an old building by the palace of Drottningholm to look for a painting. Under the dust he found a royal theatre from 1766, with all its machines. They still work by hand: a sea of wooden screws, and a box of stones for thunder.',
-      more: `The theatre was built for Queen Lovisa Ulrika, after the first one had burned down. It was busiest under her son, King Gustav III. When he died in 1792 the doors were closed, and for more than a hundred years the palace kept old furniture in here. Nobody thought of modernising it, and that is what saved it.
+      fact: 'In 1921 a man came to an old building by the palace of [Drottningholm](drottningholm) to look for a painting. Under the dust he found a royal theatre from 1766, with all its machines. They still work by hand: a sea of wooden screws, and a box of stones for thunder.',
+      more: `The theatre was built for Queen Lovisa Ulrika, after the first one had burned down. It was busiest under her son, [King Gustav III](gustav3). When he died in 1792 the doors were closed, and for more than a hundred years the palace kept old furniture in here. Nobody thought of modernising it, and that is what saved it.
 
 Under the stage is a big wooden winch. When it is turned, all the painted wings slide away at once and others come in, so that a forest becomes a palace in about six seconds, with the curtain up. There are trapdoors, and a chair in which gods can come down from heaven. Every summer operas are played here, with instruments of the time.`,
       source: 'https://en.wikipedia.org/wiki/Drottningholm_Palace_Theatre',
@@ -91,7 +91,7 @@ Under the stage is a big wooden winch. When it is turned, all the painted wings 
       fact: 'Sweden’s oldest town stood on this island from about 750 to 975. Ships brought silk and Arab silver. In winter the water froze, and people went skating, on bones. Hundreds of their skates have been found in the ground.',
       more: `The skates are leg bones of horses and cattle, ground flat and rubbed with pig fat. You kept both feet on the ice and pushed yourself along with a pole. They come in all sizes, for children too. Winter was a busy time: furs and iron from the north were brought to town over the snow and ice, and sold abroad when summer came.
 
-Between 500 and 1,000 people lived here. Lake Mälaren was then a bay of the sea, and ships could sail right up to the town. But the land in this part of the world is still rising, after the weight of the ice sheets went, and the harbours of Birka are now some five metres above the water. Today it is a green field, with more than two thousand burial mounds around it.`,
+Between 500 and 1,000 people lived here. [Lake Mälaren](malaren) was then a bay of the sea, and ships could sail right up to the town. But the [land in this part of the world is still rising](rebound), after the weight of the ice sheets went, and the harbours of Birka are now some five metres above the water. Today it is a green field, with more than two thousand burial mounds around it.`,
       source: 'https://historiska.se/en/explore-history/history-hub/viking-age-ice-skates/',
     },
     vaxholm: {
@@ -113,6 +113,14 @@ Nobody has been afraid of it since, but everybody is fond of it. It is a museum 
 
 The company is called Waxholmsbolaget, and its story goes back to 1849. Most of its boats are modern and can break ice. But in summer you may be fetched by the Storskär from 1908, which still runs on steam, with the engine she was born with. She is also the fastest steamer in the islands.`,
       source: 'https://www.stockholmarchipelagotrail.com/questions-and-aswers/',
+    },
+  },
+  topics: {
+    asplund: {
+      name: 'Gunnar Asplund',
+      when: 'Architect, 1885–1940',
+      text: 'He began with pillars and calm old shapes, and was then one of those who brought modern architecture to Sweden, at the great Stockholm Exhibition of 1930.',
+      source: 'https://en.wikipedia.org/wiki/Gunnar_Asplund',
     },
   },
 })

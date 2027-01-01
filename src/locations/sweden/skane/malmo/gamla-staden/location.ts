@@ -12,7 +12,7 @@ export default defineLocation({
       fact: 'In 1555 the paintings in St Peter\'s church were hidden under whitewash. In 1858 a restorer knocked off the whitewash, and the paintings with it. One chapel escaped: it was walled off, and the city kept its fire-fighting gear there.',
       more: `It is the Merchants' Chapel. When it was opened again and restored at the start of the 1900s, the old pictures were still on the vaults: vines and flowers, animals that nobody has met, St George with his dragon, and a dance with Death. The oldest are from around 1460, and hardly any in the Nordic countries are better preserved.
 
-The rest of the church is white and very high, and quite beautiful too. It is the oldest building in Malmö that still stands, from the 1300s, built of brick after the fashion of Lübeck in Germany.
+The rest of the church is white and very high, and quite beautiful too. It is the oldest building in Malmö that still stands, from the 1300s, built of brick after the fashion of [Lübeck](lubeck) in Germany.
 
 The tower has had its own troubles. It fell down in 1420. They built it again, and in 1442 it fell down again. The third one is still up.`,
       source: 'https://www.svenskakyrkan.se/malmo/st-petri-kyrka/om-st-petri-kyrka/st-petri-kyrkas-historia/kramarkapellet',
@@ -21,7 +21,7 @@ The tower has had its own troubles. It fell down in 1420. They built it again, a
       name: 'The man who made money',
       icon: '🪙',
       fact: 'Jörgen Kock ran the mint in Malmö, and then the town as well. From 1518 he made over half a million marks for the King of Denmark. Much of it was poor and square, cut with shears to save time. People called the king "King Klipping", after the clippings.',
-      more: `The king was Christian II, and he had a war to pay for. Kock, who was mint master and from 1523 also mayor, did well out of it. He built this house in the 1520s, in brick, with a stepped gable. In 1524 the King of Sweden, Gustav Vasa, came to stay for a week, to talk about peace.
+      more: `The king was Christian II, and he had a war to pay for. Kock, who was mint master and from 1523 also mayor, did well out of it. He built this house in the 1520s, in brick, with a stepped gable. In 1524 the King of Sweden, [Gustav Vasa](vasa), came to stay for a week, to talk about peace.
 
 Then Kock backed the wrong side in a civil war. In 1536 he had to go down on his knees to the new king, Christian III. He was forgiven. The next year he paid 12,000 marks towards the walls of the castle, and by 1540 he was mayor again. He kept the job until he died.
 
@@ -86,7 +86,7 @@ The last miller in this one was Lars Thorell. He ground flour until 1945. Then t
     pegasus: {
       name: 'Higher, please',
       icon: '🪽',
-      fact: 'Carl Milles chose this spot himself for his man and his flying horse. When they were put up in 1950, the pillar was four metres high. That was too low to fly from. In 1961 they were lifted to ten metres, and now they have the sky to themselves.',
+      fact: '[Carl Milles](milles) chose this spot himself for his man and his flying horse. When they were put up in 1950, the pillar was four metres high. That was too low to fly from. In 1961 they were lifted to ten metres, and now they have the sky to themselves.',
       more: `Pegasus is the winged horse of the old Greeks. He stands for poetry and for thoughts that go where they like. The young man is not riding him. He only touches the wing with the tip of one foot, and how the whole thing stays up there is a matter for engineers.
 
 Walk around it and keep the trees out of the picture. Then there is nothing but two figures in bronze, and clouds.
@@ -127,8 +127,8 @@ So the drummer is about a kilometre and a half behind the others. They are optim
       icon: '👑',
       difficulty: 'medium',
       clue: 'By the big square a king is counting his soldiers. He did it every day.',
-      fact: 'From November 1806 Sweden was ruled from Malmö, a town of about 5,000 people. King Gustav IV Adolf wanted to be near the war against Napoleon. Every day he inspected the guard on the square, dressed like a king who had been dead for 88 years.',
-      more: `The dead king was Charles XII, the great warrior, and the king of 1806 admired him a good deal. The likeness ended with the coat.
+      fact: 'From November 1806 Sweden was ruled from Malmö, a town of about 5,000 people. [King Gustav IV Adolf](gustav4) wanted to be near the war against Napoleon. Every day he inspected the guard on the square, dressed like a king who had been dead for 88 years.',
+      more: `The dead king was [Charles XII](karl12), the great warrior, and the king of 1806 admired him a good deal. The likeness ended with the coat.
 
 The court and the diplomats had to come too. They complained: of the weather, which was wet, of the food, and of the evenings, when there was nothing to do.
 
@@ -182,7 +182,7 @@ The family decided that her granddaughter should have the right papers. In 1892 
       difficulty: 'medium',
       clue: 'By the water in the north-east some people are waiting with a lantern, and hope nobody sees it.',
       fact: 'In February 1658 Malmö went from Denmark to Sweden, and nobody asked the people who lived there. At Christmas some of them had a plan to open the town to a Danish fleet. They waited. The ships had lost their way and run aground on an island.',
-      more: `The island is Saltholm, out in the Sound. It is as flat as a plate, and hard to see at night even today.
+      more: `The island is Saltholm, out in the [Sound](oresund). It is as flat as a plate, and hard to see at night even today.
 
 The plan was found out. The leader, Bartholomeus Mikkelsen, who owned a lime works, was executed together with three others. They were not traitors in their own eyes: they had been Danes all their lives, until ten months before.
 

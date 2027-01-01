@@ -42,7 +42,7 @@ A few years later he went through 28,000 accidents in Sweden. Nobody who wore th
 
 The plates were put together on the bank, with 33,000 rivets, and the whole thing was slid out over the water. The king came to open it. They say that not one of the rivets has had to be replaced.
 
-The canal joins the long lakes of Dalsland with Vänern. Most of it was there already: it only needed help in places like this.`,
+The canal joins the long lakes of [Dalsland](dalsland) with [Vänern](vanern). Most of it was there already: it only needed help in places like this.`,
       source: 'https://www.vastsverige.com/en/mellerud/produkter/akvedukten-i-haverud/',
     },
   },
@@ -84,7 +84,7 @@ There are more such mountains on the plain, all with flat tops. Together they ar
       name: 'The rock carvings of Tanum',
       icon: '💏',
       fact: 'In the Bronze Age people knocked pictures into the smooth rock here: ships, bulls, hunters, a god of the weather, and a bride and groom. They kept adding to this one, at Vitlycke, for more than a thousand years. Nobody ever turned the page.',
-      more: `The rock is 22 metres high and has nearly 300 pictures on it. In the area around it are about 510 such places, with tens of thousands of pictures. Together they are a World Heritage Site.
+      more: `The rock is 22 metres high and has nearly 300 pictures on it. In the area around it are about 510 such places, with tens of thousands of pictures. Together they are a [World Heritage Site](heritage).
 
 The ice had polished the rock. All the carvers needed was a hard stone, a good deal of patience, and something to say. What that was, we can only guess. The bride and groom are in the middle of a kiss. Not far away swims a whale, the only one, on a rock full of ships.
 
@@ -95,12 +95,30 @@ The red paint is from our time, to help you see. Please do not walk on them: the
       name: 'Läckö Castle',
       icon: '🏰',
       fact: 'In 1298 a bishop built two or three houses behind a wall here, out in the lake. Then came the counts. In 1654 Magnus Gabriel De la Gardie began to add another floor, a church, a kitchen yard and rooms for the servants. Later he was banished from court.',
-      more: `He was thirty when he got the castle, and Queen Christina gave him one title after another. He and his wife owned more than a thousand farms. By the time he was finished Läckö had some 248 rooms, with battles on the walls and thirteen angels under the ceiling of the King’s Hall.
+      more: `He was thirty when he got the castle, and [Queen Christina](christina) gave him one title after another. He and his wife owned more than a thousand farms. By the time he was finished Läckö had some 248 rooms, with battles on the walls and thirteen angels under the ceiling of the King’s Hall.
 
 Then it was over. The crown took back much of what it had given away to people like him, and the castle was emptied little by little. The last furniture was sold at an auction in 1830.
 
 The state looks after it now. Some of the furniture has come home, and for a few weeks each summer there is opera in the courtyard.`,
       source: 'https://www.lackoslott.se/en/the-castle/history/',
+    },
+  },
+  topics: {
+    bohuslan: {
+      name: 'Bohuslän',
+      text: 'The old province on the coast north of Göteborg, all the way up to Norway: bare rock, fishing villages and a great many islands. It was Norwegian until 1658.',
+      source: 'https://en.wikipedia.org/wiki/Bohusl%C3%A4n',
+      coords: [58.35, 11.75],
+      across: 260,
+      area: true,
+    },
+    dalsland: {
+      name: 'Dalsland',
+      text: 'A small old province between Lake Vänern and Norway, mostly forest and lakes. It has one town.',
+      source: 'https://en.wikipedia.org/wiki/Dalsland',
+      coords: [58.95, 12.2],
+      across: 260,
+      area: true,
     },
   },
 })

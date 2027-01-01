@@ -93,4 +93,19 @@ This is Källunge. Its people had just begun to replace their little church with
       source: 'https://en.wikipedia.org/wiki/List_of_medieval_churches_on_Gotland',
     },
   },
+  topics: {
+    karlso: {
+      name: 'The Karlsö islands',
+      text: 'Two rocks in the sea west of Gotland, Stora Karlsö (large) and Lilla Karlsö (small), about six kilometres out. Thousands of seabirds nest on their cliffs.',
+      source: 'https://en.wikipedia.org/wiki/Stora_Karls%C3%B6',
+      coords: [57.284, 17.972],
+      across: 130,
+    },
+    valdemar: {
+      name: 'Valdemar Atterdag',
+      when: 'King of Denmark, 1340–1375',
+      text: 'When he came to the throne there was hardly a Denmark left: it had all been pawned. He got it back piece by piece, with money, taxes and war. Then he went on, and in 1361 he took Gotland.',
+      source: 'https://en.wikipedia.org/wiki/Valdemar_IV_of_Denmark',
+    },
+  },
 })

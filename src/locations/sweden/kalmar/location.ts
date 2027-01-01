@@ -20,7 +20,7 @@ Bigger mills took over around 1900, then steam, and then the farmer’s own trac
     fort: {
       name: 'The fort that needed more room',
       icon: '🐑',
-      fact: 'On a plain with nothing to hide behind, people on Öland built round walls to hide inside. Eketorp went up around the year 400. In the next century it was too small. So they took the ring apart, stone by stone, and put it up again further out.',
+      fact: 'On a plain with nothing to hide behind, people on [Öland](oland) built round walls to hide inside. Eketorp went up around the year 400. In the next century it was too small. So they took the ring apart, stone by stone, and put it up again further out.',
       more: `The first ring was 57 metres across, and the second 80. Inside stood about fifty small houses and stalls, wall to wall, with their back against the big wall and a well in the middle. The land is so flat that an enemy could come from anywhere, and a circle looks everywhere at once.
 
 In the 600s everybody left, and nobody knows why. Four hundred years later people came back, put up houses of wood, and added one more wall on the outside. Then they left as well.
@@ -31,7 +31,7 @@ There are nineteen forts like this on the island, and this is the only one that 
     birds: {
       name: 'Långe Jan, and the millionth bird',
       icon: '🐦',
-      fact: 'Tall John is Sweden’s highest lighthouse, 42 metres, on the last bit of Öland. Birds going south gather here before they cross the sea, and get a numbered ring on the leg. At 14.40 on 28 September 2007 it was a robin’s turn. It was number one million.',
+      fact: 'Tall John is Sweden’s highest lighthouse, 42 metres, on the last bit of [Öland](oland). Birds going south gather here before they cross the sea, and get a numbered ring on the leg. At 14.40 on 28 September 2007 it was a robin’s turn. It was number one million.',
       more: `The bird station has been in the old lighthouse garden since 1946. The birds fly into soft nets, somebody notes how old they are and in what shape, and a moment later they are on their way again. Around 25,000 a year get a ring.
 
 Each ring has a number of its own. When somebody else catches the bird, or finds it, the number tells where it has been. More than 14,000 have been reported, and that is how people know where the birds of Scandinavia spend the winter.
@@ -92,14 +92,6 @@ The mother leaves the eggs on roots under water, and then it is the father who s
 
 It likes the water to be warm, so up here it is slow to grow up, and slow to grow old. It is protected: if you get one on the hook, you say sorry and let it go.`,
       source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9110724',
-    },
-  },
-  topics: {
-    linnaeus: {
-      name: 'Carl Linnaeus',
-      when: 'Botanist, 1707–1778',
-      text: 'The Swede who gave plants and animals the two-part Latin names that everybody still uses. He travelled through Sweden on horseback and wrote down whatever he saw, and he did not hide what he thought of it.',
-      source: 'https://en.wikipedia.org/wiki/Carl_Linnaeus',
     },
   },
 })

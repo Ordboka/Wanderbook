@@ -32,12 +32,12 @@ Kings and queens were crowned here for centuries. [Linnaeus](linnaeus), who gave
     castle: {
       name: 'The crown nobody would take',
       icon: '👑',
-      fact: 'On 6 June 1654 Queen Christina gave up her throne here in the castle. One by one her lords were to take the regalia off her. Count Per Brahe, who was to take the crown, did not move. In the end she had to lift it off herself.',
+      fact: 'On 6 June 1654 [Queen Christina](christina) gave up her throne here in the castle. One by one her lords were to take the regalia off her. Count Per Brahe, who was to take the crown, did not move. In the end she had to lift it off herself.',
       more: `She was 27, had been queen since she was five, and did not want to marry. Under it all she wore a plain white dress. She made a speech, and her voice shook. She stood there as pretty as an angel, said Per Brahe, who had not been much help.
 
 Her cousin Karl Gustav, all in black, was crowned the same day. Within a few days she was gone. She rode through Denmark in men’s clothes and called herself Count Dohna. Later she became a Catholic, which was forbidden in Sweden, and settled in Rome. She is buried in St Peter’s.
 
-The castle was begun in 1549 by King Gustav Vasa, who had taken over the riches of the church and wanted no discussion about it. Its guns were pointed at the cathedral. The battery is still there, and is called Styrbiskop: the one that keeps the bishop in order.`,
+The castle was begun in 1549 by [King Gustav Vasa](vasa), who had taken over the riches of the church and wanted no discussion about it. Its guns were pointed at the cathedral. The battery is still there, and is called Styrbiskop: the one that keeps the bishop in order.`,
       source: 'https://en.wikipedia.org/wiki/Christina,_Queen_of_Sweden',
     },
     cabinet: {
@@ -46,7 +46,7 @@ The castle was begun in 1549 by King Gustav Vasa, who had taken over the riches 
       fact: 'In 1632 the city of Augsburg gave the king of Sweden a cupboard with the whole world in it: about a thousand things, from board games to a dried baby crocodile. It is in Gustavianum, and is the only one of its kind that still has everything.',
       more: `It was made by Philipp Hainhofer, who sold cupboards like this to princes. There are shells, clocks, a travelling chemist’s, spoons for cleaning ears, and a small keyboard instrument that plays by itself. One of the games seems to have been called “Go to Hell”. On top is a mountain of minerals and coral, and on top of that a nut from the Seychelles, set in gold like a ship.
 
-King Gustav II Adolf did not have it for long. He fell in battle that same autumn. The cupboard came to Sweden in 1633, and with it came a joiner, whose job for the rest of his life was to look after it.
+[King Gustav II Adolf](gustav2) did not have it for long. He fell in battle that same autumn. The cupboard came to Sweden in 1633, and with it came a joiner, whose job for the rest of his life was to look after it.
 
 In 2019 the museum had to be repaired, and everything had to be packed. That took three months, in socks and gloves. The mountain turned out to be partly fool’s gold, and had begun to crumble. The staff call it “the lump”. When it had been lifted down in one piece, there was applause.`,
       source: 'https://www.uu.se/en/news/2019/2019-12-04-intricate-fragility-packing-the-augsburg-art-cabinet',

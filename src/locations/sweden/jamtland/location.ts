@@ -11,12 +11,12 @@ export default defineLocation({
       icon: '🐉',
       difficulty: 'easy',
       clue: 'Something in the big lake in the middle has more humps than a fish ought to have. It also has a lawyer, or had.',
-      fact: 'Something lives in Lake Storsjön, people say. In 1986 the county put it under legal protection, with its nest and its eggs. In 2002 somebody asked for permission to take an egg. The county looked into it, and said no.',
+      fact: 'Something lives in [Lake Storsjön](storsjon), people say. In 1986 the county put it under legal protection, with its nest and its eggs. In 2002 somebody asked for permission to take an egg. The county looked into it, and said no.',
       more: `The case went to court, and from there to the ombudsman, who watches over Swedish officials. In 2005 he found that you cannot protect a species that science has not found yet. So today you may take as many eggs as you like. First you have to find them.
 
-The monster was first written about in 1635. It had been tied to the bottom of the lake with a spell, the story goes, and would stay there until somebody could read the [rune stone](stone) on the island of Frösön.
+The monster was first written about in 1635. It had been tied to the bottom of the lake with a spell, the story goes, and would stay there until somebody could read the [rune stone](stone) on the island of [Frösön](froson).
 
-In 1894 a company was founded to catch it. King Oscar II put in some money, and a huge trap was made. It is in the county museum in Östersund, and it was meant to be baited with a piglet. Nothing ever bit.`,
+In 1894 a company was founded to catch it. [King Oscar II](oscar2) put in some money, and a huge trap was made. It is in the county museum in Östersund, and it was meant to be baited with a piglet. Nothing ever bit.`,
       source: 'https://lagen.nu/avg/jo/1636-2004',
     },
     berries: {
@@ -76,6 +76,21 @@ Every year on that day people from all over Sweden bring flowers, and there is T
       when: 'Rune stone, about 1030–1050',
       text: 'The northernmost rune stone in Sweden. A man called Austmaðr put it up to say that he had built a bridge and made Jämtland Christian. A long snake winds around it, and that is where the story of the monster comes from. Experts can read all of it. So far the lake has stayed calm.',
       source: 'https://en.wikipedia.org/wiki/Fr%C3%B6s%C3%B6_Runestone',
+    },
+    storsjon: {
+      name: 'Lake Storsjön',
+      text: '“The great lake”, the fifth largest in Sweden, in the middle of Jämtland. Östersund lies on its shore and the island of Frösön right opposite. It is up to 74 metres deep, which leaves room for a monster.',
+      source: 'https://en.wikipedia.org/wiki/Storsj%C3%B6n',
+      coords: [63.19, 14.3],
+      across: 130,
+      area: true,
+    },
+    froson: {
+      name: 'Frösön',
+      text: 'The largest island in Lake Storsjön. A part of Östersund lies on it. It is named after Frey, the old Norse god of the harvest, and has the northernmost rune stone in the world.',
+      source: 'https://en.wikipedia.org/wiki/Fr%C3%B6s%C3%B6n',
+      coords: [63.192, 14.48],
+      across: 60,
     },
   },
 })

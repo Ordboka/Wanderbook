@@ -10,8 +10,8 @@ export default defineLocation({
     silver: {
       name: 'Horses in a harness',
       icon: '🐎',
-      fact: 'For centuries this was the biggest silver mine in Sweden, and small horses from Gotland and Öland worked in it. They were lowered down the shaft in a special harness, lived in a stable under the ground, and came up at least twice a year.',
-      more: `Under this lawn are 20 kilometres of tunnels and some 200 halls, down to 318 metres. Gustav Vasa called it the treasure chamber of Sweden. The men worked below, ten to twelve hours a day. Their wives, children and old parents stayed up here, sorted ore, split sticks for torches and minded the horses that turned the big winches.
+      fact: 'For centuries this was the biggest silver mine in Sweden, and small horses from Gotland and [Öland](oland) worked in it. They were lowered down the shaft in a special harness, lived in a stable under the ground, and came up at least twice a year.',
+      more: `Under this lawn are 20 kilometres of tunnels and some 200 halls, down to 318 metres. [Gustav Vasa](vasa) called it the treasure chamber of Sweden. The men worked below, ten to twelve hours a day. Their wives, children and old parents stayed up here, sorted ore, split sticks for torches and minded the horses that turned the big winches.
 
 There were hundreds of jobs, and some of them sound like insults: “syltbisse”, “bortlöpare”, “slamlöpare”. A boy could start as a rinser and work his way down.
 
@@ -32,7 +32,7 @@ When the pumps stopped, the mine filled up again, to about half. Water is patien
     sighs: {
       name: 'The Avenue of Sighs',
       icon: '🍂',
-      fact: 'Two paths in the town park are named after moaning. On one, men sighed as they hauled barges full of ore. On the other, it is said, King Gustav II Adolf and Ebba Brahe sighed because they could never have each other.',
+      fact: 'Two paths in the town park are named after moaning. On one, men sighed as they hauled barges full of ore. On the other, it is said, [King Gustav II Adolf](gustav2) and Ebba Brahe sighed because they could never have each other.',
       more: `The barge men came with ore from the mine along the narrow canal called Pråmån. There was no wind in it and no room for a horse in the boat, so they put a rope over the shoulder and leaned. Their path is Trälvägen, the Drudgery Way.
 
 The king and Ebba Brahe were young and in love, but his mother had other plans, and he married a German princess. Whether they really walked just here nobody can prove. He did found the town, in 1624, two and a half kilometres from the mine, and told the miners to move into it. The streets were drawn with a ruler, and they still are straight.
@@ -47,7 +47,7 @@ The two parties would have missed each other by about two hundred years. Only he
       icon: '👑',
       difficulty: 'easy',
       clue: 'Under the tower with four brick legs hangs something blue, with a bench in it. It is not for ore today.',
-      fact: 'In 1687 King Charles XI wanted to see the mine. They painted an ore barrel blue, put a bench in it and lowered him down the shaft of Queen Christina. He was shown around all day, and dined in a hall more than 200 metres down.',
+      fact: 'In 1687 [King Charles XI](karl11) wanted to see the mine. They painted an ore barrel blue, put a bench in it and lowered him down the shaft of [Queen Christina](christina). He was shown around all day, and dined in a hall more than 200 metres down.',
       more: `The shaft was the deepest in the world at the time, they say here. It was made with fire: stack wood against the rock, light it, go away, and come back when it has cracked. No other shaft made that way is as big.
 
 Afterwards the royal seal was cut into the rock, as proof. That part of the mine is under water now. Divers have looked for it, and found beer bottles, hoofprints and a secret room, but no seal.
@@ -76,7 +76,7 @@ He put it all in his book about Sweden, and there is not a cross word in it. It 
       fact: 'The painter Ivan Aguéli was born in Sala and went off to Egypt. Most of his paintings are so small that they fit in the lid of his paint box. There is still room in them for a desert, a sky, and all the light in between.',
       more: `He used few colours and no more strokes than he had to. In truth it was always the same picture, he said, the same early landscapes from Gotland that he painted again and again wherever he was. In Egypt he learned Arabic, and lived there for years.
 
-In his lifetime hardly anybody saw the pictures. After his death Prince Eugen, who was a painter himself, had them brought home and hung them up in Stockholm. Then everybody saw it at once.
+In his lifetime hardly anybody saw the pictures. After his death [Prince Eugen](eugen), who was a painter himself, had them brought home and hung them up in Stockholm. Then everybody saw it at once.
 
 Sala has a museum for him. It is in a former power station, which is not a bad place for light.`,
       source: 'https://lakartidningen.se/digitala-arkivet/digitala-arkivet-2003/ivan-agurli-emin-konst-skall-en-dag-forklara-mitt-livs-excentriciteter/',

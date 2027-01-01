@@ -33,7 +33,7 @@ The staff were told to leave, while a few stayed to look for the fault. By lunch
       icon: '🥁',
       difficulty: 'medium',
       clue: 'South-east of Uppsala somebody has gone out to look at flowers. He has brought a drum.',
-      fact: 'Carl Linnaeus, who gave plants and animals their Latin names, taught out of doors. In the 1740s up to 200 students followed him, in loose clothes, with a French horn and kettledrums. Then came a letter from the highest level: this was indecent.',
+      fact: '[Carl Linnaeus](linnaeus), who gave plants and animals their Latin names, taught out of doors. In the 1740s up to 200 students followed him, in loose clothes, with a French horn and kettledrums. Then came a letter from the highest level: this was indecent.',
       more: `Everybody had a job. One wrote things down, one carried a pair of scissors with nets on it, for insects, one shot birds, because there were no good binoculars yet, and one saw to it that the others behaved. They spread out over the fields, and every half hour he called them together to hear what they had found.
 
 In the evening they marched back into town with flowers in their hair, the professor in front, and cheered outside his house: “Vivat Linnaeus!”, long live Linnaeus. After the letter the walks went on, more quietly and better dressed. Eight of his routes are marked, and you can still walk them. Drums are not included.`,

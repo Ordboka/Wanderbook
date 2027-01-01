@@ -11,7 +11,7 @@ export default defineLocation({
       name: 'The church that took the road',
       icon: '⛪',
       fact: 'Kiruna sits on top of an iron mine, and the ground is giving way. So the town is moving. In August 2025 its wooden church, all 672 tonnes of it, was rolled five kilometres down the road in one piece. It took two days.',
-      more: `The church is from 1912, and its shape has something of a Sámi hut and something of a Norwegian stave church. It is 40 metres wide. It was lifted onto two rows of trailers with a great many wheels, and a man with a joystick walked it out of the old town at half a kilometre an hour. The road had been made wider for it, from nine metres to 24.
+      more: `The church is from 1912, and its shape has something of a [Sámi](sami) hut and something of a Norwegian stave church. It is 40 metres wide. It was lifted onto two rows of trailers with a great many wheels, and a man with a joystick walked it out of the old town at half a kilometre an hour. The road had been made wider for it, from nine metres to 24.
 
 Large crowds stood along the way, and the whole trip was live on television. The painting over the altar, by a prince, and the organ with its 2,000 pipes stayed inside. The mine invited everybody to church coffee, and hoped for the world record in that too.
 
@@ -71,7 +71,7 @@ A launch is announced beforehand, on the radio as well, and the roads are closed
       icon: '🐦',
       difficulty: 'hidden',
       clue: 'The town is named after somebody. They are at home, north of the big road, but you would have to look the snow in the eye.',
-      fact: 'Giron is the Sámi word for a ptarmigan, a bird that turns white in winter. The mountain is named after it, and Kiruna after the mountain. On cold days the birds dig themselves into the snow, where it is warmer, and wait.',
+      fact: 'Giron is the [Sámi](sami) word for a ptarmigan, a bird that turns white in winter. The mountain is named after it, and Kiruna after the mountain. On cold days the birds dig themselves into the snow, where it is warmer, and wait.',
       more: `The mountain is called Gironvárri, “ptarmigan mountain”, in Northern Sámi, and Kiirunavaara in Finnish. When the mine got a town, it got the short version.
 
 In summer the bird is brown and grey like the stones. In winter only the eyes, the beak and the edge of the tail stay black. It even has feathers on its feet. They work as snowshoes.`,

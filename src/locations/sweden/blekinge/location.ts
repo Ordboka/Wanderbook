@@ -34,7 +34,7 @@ Norje sounds exactly like Norge, which is what Norwegians call their country. It
       fact: 'In the 1800s thousands upon thousands of Swedes left for [America](america). The bronze couple by the harbour in Karlshamn is about to do the same. He looks out to sea, at the future. She looks back, at everybody who is staying. In a moment it will be too late to say no.',
       more: `That moment is what the artist wanted: the very last one when you can still change your mind. His name was Axel Olsson, and he had the idea in 1956. The town collected most of the money, and on 20 June 1959 the couple was unveiled.
 
-One of the guests was Vilhelm Moberg, who had written a much loved series of novels about a farmer and his wife who leave for America. So everybody knew at once who these two must be: Karl Oskar and Kristina, from the books. No, said the artist, they are nobody in particular. They stand for all of those who left.
+One of the guests was [Vilhelm Moberg](moberg), who had written a much loved series of novels about a farmer and his wife who leave for America. So everybody knew at once who these two must be: Karl Oskar and Kristina, from the books. No, said the artist, they are nobody in particular. They stand for all of those who left.
 
 It did not help. The author used their picture to advertise one of the books, and Karl Oskar and Kristina is what they are still often called.
 
@@ -81,19 +81,6 @@ The bridge opened in May 2013. Three arches carry it from the middle of the town
 
 In 2016 the American news channel CNN put it on a list of the eleven most spectacular bridges in the world. As for the benches on it, they are said to be used for more than resting the legs.`,
       source: 'https://sv.wikipedia.org/wiki/S%C3%B6lvesborgsbron',
-    },
-  },
-  topics: {
-    america: {
-      name: 'The Swedes who left',
-      when: '1800s and early 1900s',
-      text: 'About 1.3 million Swedes moved to the United States. Many were poor farmers who had heard about large, flat and cheap fields in the Midwest. Others wanted to believe in God in their own way, which the Swedish church did not like.',
-      source: 'https://en.wikipedia.org/wiki/Swedish_emigration_to_the_United_States',
-    },
-    runes: {
-      name: 'Runes',
-      text: 'The letters people used in the north before the Latin alphabet came with the church. They are made of straight lines, which are easy to cut in wood and stone.',
-      source: 'https://en.wikipedia.org/wiki/Runes',
     },
   },
 })

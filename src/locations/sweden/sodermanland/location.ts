@@ -40,7 +40,7 @@ Indira Gandhi, Willy Brandt and Kofi Annan have all been out in it. In 2014 ther
       fact: 'A thousand years ago somebody cut this story into the rock. Sigurd has killed a dragon and is frying its heart. He burns his thumb and puts it in his mouth. Now he has tasted dragon blood, and he understands what the birds are saying.',
       more: `They are saying that Regin the smith, who brought him up and sent him to kill the dragon, is about to cheat him. On the rock you can see how that ended: Regin’s tools lie here, and his head lies there. The horse is already loaded with gold.
 
-The dragon is the frame of the picture, and its body is full of runes. They are about something else. A woman called Sigrid had a bridge built here for the soul of a man named Holmger, as a good Christian did. Why she wanted a dragon with it, she does not say.
+The dragon is the frame of the picture, and its body is full of [runes](runes). They are about something else. A woman called Sigrid had a bridge built here for the soul of a man named Holmger, as a good Christian did. Why she wanted a dragon with it, she does not say.
 
 The same old story later gave Wagner an opera, and Tolkien a few ideas.`,
       source: 'https://en.wikipedia.org/wiki/Sigurd_stones',
@@ -50,7 +50,7 @@ The same old story later gave Wagner an opera, and Tolkien a few ideas.`,
     gripsholm: {
       name: 'Gripsholm Castle',
       icon: '🏰',
-      fact: 'In 1563 King Erik XIV locked up his brother Johan in this castle, with his wife. Two children were born before they were let out. Then Johan became king. In 1571 he locked up Erik, with his wife, in the same castle.',
+      fact: 'In 1563 [King Erik XIV](erik14) locked up his brother Johan in this castle, with his wife. Two children were born before they were let out. Then Johan became king. In 1571 he locked up Erik, with his wife, in the same castle.',
       more: `Their father, [Gustav Vasa](vasa), had it built from 1537, with walls that would keep people out. They turned out to work both ways. In 1640 a queen, Maria Eleonora, was kept here too, and got away one July night dressed as an ordinary townswoman. In 1809 another king had to sign away his crown here.
 
 It is a friendlier place now. The world’s oldest national portrait gallery is in it, with more than 800 faces on the walls. In summer you can come by steam: by lake on the S/S Mariefred, which was built for this trip in 1903 and still burns coal, or on a very small railway with rails only 60 centimetres apart.`,
@@ -69,7 +69,7 @@ A family lives in it, so you can only look at it from the park. What they do abo
       name: 'Trosa, the end of the world',
       icon: '🌍',
       fact: 'This small wooden town by the sea is known in Sweden as “the end of the world”. Nobody agrees on why. When you have walked to the end of the pier, there is not much to do but turn round and buy another ice cream.',
-      more: `It has not always been here. The land in this part of Sweden is still rising after the Ice Age, and the shore moved away from the first Trosa. So the town moved after it, some five kilometres down the river. That was in the 1500s, and in 1719 the Russian fleet burned all of it but the church.
+      more: `It has not always been here. The [land in this part of Sweden is still rising](rebound) after the Ice Age, and the shore moved away from the first Trosa. So the town moved after it, some five kilometres down the river. That was in the 1500s, and in 1719 the Russian fleet burned all of it but the church.
 
 What was built after that is still there: low wooden houses along the river, with boats at the bottom of the garden. For a long time this was the most important fishing town on the whole east coast.`,
       source: 'https://sv.wikipedia.org/wiki/Trosa',

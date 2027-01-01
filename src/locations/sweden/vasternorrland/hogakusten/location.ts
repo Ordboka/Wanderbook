@@ -11,8 +11,8 @@ export default defineLocation({
       icon: '⚓',
       difficulty: 'easy',
       clue: 'Far out in front of the islands lies a small boat, all alone. Somebody in it wants to know how deep the water is, and has brought something to measure with.',
-      fact: 'The sea does not stop where the hills do. Out here is Ulvödjupet, 293 metres, the deepest place in the whole Bothnian Sea. If you dropped Skuleberget into it, all 295 metres of mountain, there would be two metres left to stand on.',
-      more: `It lies about 28 kilometres south-east of the Ulvö islands, so this map would need a bit more sea to show it in the right place.
+      fact: 'Out here is Ulvödjupet, the deepest place in the [Bothnian Sea](bothnian), between Sweden and Finland: 293 metres. [Skuleberget](skuleberget), the steep red mountain by the main road, is 295 metres high. If you dropped it in, there would be two metres left to stand on.',
+      more: `The name means “the Ulvö deep”. It lies about 28 kilometres south-east of the [Ulvö islands](ulvo), the last ones before the open sea, so this map would need a bit more sea to show it in the right place.
 
 The High Coast has its name from what you can see: hills that go straight up from the water, up to 280 metres and more. But the land is just as steep below. Between the hills on the shore and the holes in the sea floor there is more than half a kilometre up and down, and the water hides the second half.
 
@@ -24,12 +24,12 @@ Scientists have come here to take samples since 1934. They use a proper instrume
       icon: '🪨',
       difficulty: 'medium',
       clue: 'In the red cliff of Skuleberget, above the main road, is a round hole. Three men are on their way up to it. The one in the middle is writing something down.',
-      fact: 'In 1732 the botanist Carl Linnaeus wanted to see this cave, and climbed up on his hands and knees. He had just moved over to follow the other guide when a boulder came down exactly where he had been. Otherwise, he wrote, nobody would ever have heard of him.',
-      more: `He was on his way to Lapland, and it took him some trouble to find two men who would show him the way. They had told him that it could not be done. Soon after the first rock came a second, and he was not quite sure that the man above had not helped it along.
+      fact: 'In 1732 the botanist [Carl Linnaeus](linnaeus) wanted to see this cave, and climbed up on his hands and knees. He had just moved over to follow the other guide when a boulder came down exactly where he had been. Otherwise, he wrote, nobody would ever have heard of him.',
+      more: `He was 25, and on his way to [Lapland](lapland) in the far north, to write down what grew there and how people lived. It took him some trouble to find two men who would show him the way. They had told him that it could not be done. Soon after the first rock came a second, and he was not quite sure that the man above had not helped it along.
 
 When he got there he was not impressed: “a mere cavern”, with ferns outside. The man who missed the boulder went on to give plants and animals the Latin names they still have.
 
-King Charles XI had also been here, so it is called the King’s Cave. It is called the Robbers’ Cave too. Robbers are said to have hidden here and waited for travellers on the lonely road through the forest. No trace of them has been found. What archaeologists did find was left by hunters and fishermen of the Stone Age.`,
+[King Charles XI](karl11) had also been here, so it is called the King’s Cave. It is called the Robbers’ Cave too. Robbers are said to have hidden here and waited for travellers on the lonely road through the forest. No trace of them has been found. What archaeologists did find was left by hunters and fishermen of the Stone Age.`,
       source: 'https://gutenberg.org/files/34779/34779-h/34779-h.htm',
     },
     barrel: {
@@ -38,7 +38,7 @@ King Charles XI had also been here, so it is called the King’s Cave. It is cal
       difficulty: 'medium',
       clue: 'In the bay at the north end of Ulvön a boat has come in, with the whole family and a cow. A man with a fine hat is there already. He is counting.',
       fact: 'Every spring families from Gävle, more than 250 kilometres south, sailed up here with children, cows and all, and fished until autumn. From 1557 only they were allowed to. For that the king wanted every tenth barrel of salted herring.',
-      more: `They did it for more than four hundred years. The houses here in Sandviken were summer houses for work: the fish on the ground floor, the maids and farmhands in the loft above it.
+      more: `They did it for more than four hundred years. The houses here in Sandviken, at the north end of the island, were summer houses for work: the fish on the ground floor, the maids and farmhands in the loft above it.
 
 Nobody else was allowed to fish along the coast, but the farmers around here had a use for the visitors all the same. They bought salt from them, secretly, because the towns nearby had seen to it that this was forbidden too.
 
@@ -68,18 +68,18 @@ It was probably the first tinsel. The glittering strings on Christmas trees are 
 
 Then came frost, one ice age after the other, and in the end the waves, because this mountain once stood with its feet in the sea. They picked the filling out and left the slice open.
 
-You can walk through it, on boulders, with a wall of forty metres on either side. It is cool in there even in July. The hill is the highest in Skuleskogen, a national park since 1984.`,
+You can walk through it, on boulders, with a wall of forty metres on either side. It is cool in there even in July. The hill is the highest in [Skuleskogen](skuleskogen), a national park since 1984.`,
       source: 'https://www.naturkartan.se/en/vasternorrlands-lan/slattdalsskrevan',
     },
     chapel: {
       name: 'The chapel that says 1622',
       icon: '⛪',
-      fact: 'The door of the old chapel in Ulvöhamn says 1622. Then somebody drilled into the walls and counted the rings in the wood. The trees were still standing in 1626. It is still the oldest fishermen’s chapel in the county, only not quite as old as it says.',
+      fact: 'The door of the old chapel in [Ulvöhamn](ulvo) says 1622. Then somebody drilled into the walls and counted the rings in the wood. The trees were still standing in 1626. It is still the oldest fishermen’s chapel in the county, only not quite as old as it says.',
       more: `The logs are unusually good. The trees began to grow at the end of the 1300s, and were over two hundred years old when the fishermen from Gävle cut them down.
 
 Outside it is a plain red house. Inside, every wall and the whole roof are painted. A farmer from the island, Roland Johansson Öberg, did it in 1719, with apostles, the prodigal son and his pigs, and fishermen in their boats with Jesus on the beach.
 
-On Sundays no boat was allowed to enter the harbour during the service, and nobody was to set out before the bell rang. In 1888 they got permission to pull the chapel down. Two years later King Oscar II came by, saw the paintings, and gave 200 kronor to keep it.`,
+On Sundays no boat was allowed to enter the harbour during the service, and nobody was to set out before the bell rang. In 1888 they got permission to pull the chapel down. Two years later [King Oscar II](oscar2) came by, saw the paintings, and gave 200 kronor to keep it.`,
       source: 'https://www.svenskakyrkan.se/harnosandsstift/virket-i-vaggarna-gav-ny-kunskap-om-fiskarkapellen-',
     },
     light: {
@@ -101,7 +101,7 @@ The house stood empty until 1986. Now it is a hostel, and in summer it is full a
 
 Now the goats are gone, and the forest has come back. It has come back so well that sheep are hired from the mainland to eat some of it.
 
-Trysunda means “three sounds”. When the fishermen from Gävle built the village in the 1500s, three ways led in to the harbour. The land has come up since then, and only one is left. But the village still stands around the water in a half circle, red and white, and hardly anything has changed. In the 1600s chapel Saint George has been fighting the dragon since 1711.`,
+Trysunda means “three sounds”. When the fishermen from Gävle built the village in the 1500s, three ways led in to the harbour. The [land has come up](rebound) since then, and only one is left. But the village still stands around the water in a half circle, red and white, and hardly anything has changed. In the 1600s chapel Saint George has been fighting the dragon since 1711.`,
       source: 'https://geodata.naturvardsverket.se/handlingar/rest/dokument/274975',
     },
   },

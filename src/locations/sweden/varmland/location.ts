@@ -51,7 +51,7 @@ In the 1980s it became easier to import cars to Norway, and the business came to
 
 He tells her where he has been. “What luck,” she thinks, “to meet somebody who has travelled all over Sweden on the back of a goose! I shall write down what he tells me, and need not worry about the book any more.”
 
-The boy is called Nils Holgersson, and the book came out in 1906 and 1907. Real life then did its best to keep up. In 1909 she won the Nobel Prize, and with the money she bought the whole farm back. She turned the small house into this large one. It is open to visitors, and in her will she asked for it to be left just as it was.`,
+The boy is called [Nils Holgersson](nils), and the book came out in 1906 and 1907. Real life then did its best to keep up. In 1909 she won the [Nobel Prize](nobelprize), and with the money she bought the whole farm back. She turned the small house into this large one. It is open to visitors, and in her will she asked for it to be left just as it was.`,
       source: 'https://sv.wikisource.org/wiki/Nils_Holgerssons_underbara_resa_genom_Sverige/49',
     },
     crest: {
@@ -68,7 +68,7 @@ The winters became less certain. Since 2022 the rally has been held around Umeå
     raft: {
       name: 'A raft of your own',
       icon: '🪵',
-      fact: 'Klarälven was the last river in Sweden where timber was floated down to the mills, until 1991. Now you can go that way yourself. You get a pile of logs and some rope, and nobody gives you any nails. When you have built your raft, you live on it.',
+      fact: '[Klarälven](klaralven) was the last river in Sweden where timber was floated down to the mills, until 1991. Now you can go that way yourself. You get a pile of logs and some rope, and nobody gives you any nails. When you have built your raft, you live on it.',
       more: `A small one is three metres by three and weighs almost a tonne. It takes about four hours. The logs lie on the bank, and you roll them into the water and tie them together there, in three layers. A raft twice that size takes about 400 metres of rope.
 
 Then the river does the work, at some two kilometres an hour, in one great bend after another. There are beaches of sand to stop at. You have a paddle and a pole for when the raft wants to go somewhere else. At the end you untie the knots, and the logs wait for the next crew.
@@ -78,6 +78,13 @@ In 1957, the busiest year, about a million cubic metres of timber came down here
     },
   },
   topics: {
-    selma: { name: 'Selma Lagerlöf', when: 'Writer, 1858–1940', text: 'The first woman to win the Nobel Prize in Literature, in 1909, and the first one in the Swedish Academy, which gives it. She worked as a teacher when she wrote her first novel. For many years she and the boy on the goose shared a banknote: she was on the front, and he flew across the back.', source: 'https://en.wikipedia.org/wiki/Selma_Lagerl%C3%B6f' },
+    klaralven: {
+      name: 'Klarälven',
+      text: '“The clear river”. It starts in the mountains, takes a long detour through Norway, winds down through Värmland, and runs into Lake Vänern at Karlstad. On the far side of the lake the same water goes on as Göta älv, and together the two are the longest river in the Nordic countries.',
+      source: 'https://en.wikipedia.org/wiki/Klar%C3%A4lven',
+      coords: [60.1, 13.45],
+      across: 300,
+      area: true,
+    },
   },
 })

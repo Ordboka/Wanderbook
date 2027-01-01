@@ -37,7 +37,7 @@ Nobody hides in here. The corners are round, daylight comes in, and you can see 
 
 First they have to find it. From the mouth of the tunnel to the dam there are eight kilometres of old riverbed, with only a little of the water in it. Many fish stood waiting at the tunnel instead, where the water was plenty and the rock was hard. So the people at the dam try to let out just enough to tempt them.
 
-What waits above is worth it: the Vindel River, where nobody has built a dam.
+What waits above is worth it: the [Vindel River](vindelriver), where nobody has built a dam.
 
 And the wrong door is no small one. The tunnel is 26.5 metres high, enough for a house of eight floors, and Stornorrfors makes more electricity in a year than any other water power station in Sweden.`,
       source: 'https://energiforsk.se/media/26598/slutrapport_lundqvistbergdahl.pdf',
@@ -73,7 +73,7 @@ Not all of it was singing. A few set fire to the lorries of a meat company, and 
       icon: '✂️',
       difficulty: 'medium',
       clue: 'By the pond at the university, somebody in a white coat is walking something sharp.',
-      fact: 'Bacteria have tiny scissors against viruses. Here in Umeå, Emmanuelle Charpentier found a missing piece that makes them work, and with a colleague in California she taught them to cut any gene you point at. In 2020 the two shared a Nobel Prize.',
+      fact: 'Bacteria have tiny scissors against viruses. Here in Umeå, Emmanuelle Charpentier found a missing piece that makes them work, and with a colleague in California she taught them to cut any gene you point at. In 2020 the two shared a [Nobel Prize](nobelprize).',
       more: `The tool is called CRISPR-Cas9. Cas9 is the pair of scissors. On its own it has no idea where to cut, so it is given a short thread of RNA, a sort of address label. It goes along the DNA until the label fits, and snips. Then something can be taken out, or put in.
 
 Charpentier worked at Umeå University from 2008 to 2013. The bacteria she looked at were the ones that give people a sore throat. The colleague was Jennifer Doudna at Berkeley.

@@ -10,7 +10,7 @@ export default defineLocation({
     bridge: {
       name: 'Twelve arches',
       icon: '🌉',
-      fact: 'Östra bron is the longest stone arch bridge in Sweden: 168 metres of granite, in twelve arches. Karlstad began on it in 1761. King Gustav IV Adolf opened it in 1797, which was a little early. It was not quite ready until 1811.',
+      fact: 'Östra bron is the longest stone arch bridge in Sweden: 168 metres of granite, in twelve arches. Karlstad began on it in 1761. [King Gustav IV Adolf](gustav4) opened it in 1797, which was a little early. It was not quite ready until 1811.',
       more: `Fifty years is a long time to wait for the other side of a river. People had an explanation. Some of those who lived here did not want a bridge at all, it was said, and every night they crept out and took away the stones that had been laid in the day. There is no proof of it. Stone, water and money can be slow without any help.
 
 Another story has the master builder, Anders Jacobsson, meet a sad end when the work was done. He did not. He died at home in 1804, with seven years of building still to go.
@@ -50,7 +50,7 @@ The packets are lilac and yellow. For many years the ice hockey team of the town
       fact: 'Sandgrund was where Karlstad went dancing. Now the old restaurant by the river is an art gallery, full of watercolours by Lars Lerin, who comes from Värmland. He is one of the leading watercolour painters in the Nordic countries.',
       more: `Watercolour is paint, water and nerves. The water goes where it likes, and what is dry cannot be taken back. Most people use it for small pictures of flowers. Lerin’s can be as large as a wall: old houses, birds, piles of books, snow at dusk and lamps in windows.
 
-The gallery lies at the very tip of the town, where Klarälven divides in two. So there is running water on both sides, which seems right.
+The gallery lies at the very tip of the town, where [Klarälven](klaralven) divides in two. So there is running water on both sides, which seems right.
 
 The couples who dance in Karlstad today do it somewhere else, and wipe their shoes. The painter here is not him, by the way. It is somebody who is having a worse day.`,
       source: 'https://www.visitvarmland.com/karlstad/en/tips-and-guides/sandgrund-lars-lerin-konsthall-i-karlstad/',

@@ -68,7 +68,7 @@ On 1 November 1953 it was opened at last, in the cold. The navy band played, sco
       fact: 'In the [Woodland Cemetery](woodland) a long flight of stairs leads up to a grove of elms, a place to sit and think. The steps grow lower towards the top. The architect, [Sigurd Lewerentz](lewerentz), made it so that the climb would feel lighter as you went.',
       more: `At the top there are only the elms, a low wall, and the view. That is the whole idea.
 
-In 1915 two young architects, Gunnar Asplund and Sigurd Lewerentz, won the competition for a new cemetery. Most people would have begun with the buildings. They began with the forest. The pines had been planted in the 1800s to become good timber. Instead they were left standing, with the graves among them. About nine thousand of the old ones are still here, and some are nearly two hundred years old.
+In 1915 two young architects, [Gunnar Asplund](asplund) and Sigurd Lewerentz, won the competition for a new cemetery. Most people would have begun with the buildings. They began with the forest. The pines had been planted in the 1800s to become good timber. Instead they were left standing, with the graves among them. About nine thousand of the old ones are still here, and some are nearly two hundred years old.
 
 Where there had been gravel pits they made a wide, open lawn with a big sky. On it stands a tall cross of granite, paid for by somebody who did not want to be named. Asplund was not a believer, and would rather have had an obelisk.
 
@@ -190,11 +190,11 @@ Nisses park is a small one, right by the shopping street. He has never complaine
       difficulty: 'hidden',
       clue: 'In the forest of the cemetery is a small white chapel under a big dark roof. Look at its door from close by.',
       fact: 'The Woodland Chapel is a low house under a big roof of tarred wood. In its door is the face of death in metal, and the keyhole is one of the eyes. You turn the key, and come into a round, white room full of daylight from above.',
-      more: `Gunnar Asplund built it in 1920. It was the first chapel in the cemetery, and a very small one, for 35 people. He had planned one of stone, but there was not enough money. So he made it of wood, after a little country house he had seen in Denmark on his honeymoon.
+      more: `[Gunnar Asplund](asplund) built it in 1920. It was the first chapel in the cemetery, and a very small one, for 35 people. He had planned one of stone, but there was not enough money. So he made it of wood, after a little country house he had seen in Denmark on his honeymoon.
 
 From outside you do not see that there is a dome. The roof is black and heavy, as a roof in a forest should be, and you have to walk in under it between the pillars to find the light.
 
-Over the entrance sits a small angel of death by the sculptor Carl Milles. People tried to steal it several times, so the one on the roof is a copy, and not made of gold.`,
+Over the entrance sits a small angel of death by the sculptor [Carl Milles](milles). People tried to steal it several times, so the one on the roof is a copy, and not made of gold.`,
       source: 'https://sv.wikipedia.org/wiki/Skogskapellet',
     },
     candles: {

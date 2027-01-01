@@ -35,7 +35,7 @@ These days the town employs him mostly because everybody likes it. He starts at 
       icon: '🦐',
       difficulty: 'easy',
       clue: 'Off Helsingborg a ferry goes to Denmark, and back, and to Denmark. Some of the passengers never seem to get off.',
-      fact: 'The ferry from Helsingborg to Helsingør in Denmark takes 20 minutes. Many people go all the way there and do not get off. They have a meal while the boat goes back and forth. In Helsingborg there is a word for this, “tura”, and it has been used since the 1950s.',
+      fact: 'The ferry from Helsingborg to [Helsingør](helsingor) in Denmark takes 20 minutes. Many people go all the way there and do not get off. They have a meal while the boat goes back and forth. In Helsingborg there is a word for this, “tura”, and it has been used since the 1950s.',
       more: `You can stay on board for as many crossings as you like. One round is a tura. Most people find that they need two, or three.
 
 People have crossed here for as long as anybody has written about it. Around 1070 a German churchman, Adam of Bremen, noted that the shortest way from Zealand to Skåne was the one to Helsingborg. A letter from 1414 says that the town must keep ferries going. In those days it was all Denmark, on both sides, so nobody went abroad for lunch.
@@ -72,7 +72,7 @@ The market has been held since 1988. The unveiling of the picture is the high po
     ales: {
       name: 'Ales stenar',
       icon: '🪨',
-      fact: 'A ship made of stones, on a cliff above the Baltic Sea. There are 59 of them, about five tonnes each, and the ship is 67 metres long. It was set up some 1,400 years ago. Nobody knows for whom, or where they were meant to be sailing.',
+      fact: 'A ship made of stones, on a cliff above the [Baltic Sea](baltic). There are 59 of them, about five tonnes each, and the ship is 67 metres long. It was set up some 1,400 years ago. Nobody knows for whom, or where they were meant to be sailing.',
       more: `Stone ships are found in many places around the Baltic, and most of them are graves. This is the largest one left in Sweden. The tallest stones stand at the two ends, where a real ship has its stem and stern.
 
 Some people are sure that it is a calendar: seen from the middle, the midsummer sun goes down over one end, and the midwinter sun comes up over the other. Most archaeologists shake their heads. When the heritage board put up new signs in 2007, they gave both sides, without choosing.
@@ -83,7 +83,7 @@ You walk up from the fishing village of Kåseberga. It is usually windy.`,
     ven: {
       name: 'The castle of the stars',
       icon: '🔭',
-      fact: 'On the island of Ven the nobleman Tycho Brahe built an observatory in 1576. There were no telescopes yet. He had enormous instruments, a pair of good eyes, and a nose made of brass, because he had lost his own in a duel about mathematics.',
+      fact: 'On the [island of Ven](ven) the nobleman Tycho Brahe built an observatory in 1576. There were no telescopes yet. He had enormous instruments, a pair of good eyes, and a nose made of brass, because he had lost his own in a duel about mathematics.',
       more: `The king of Denmark, who owned the island then, paid for it: at one point one per cent of everything the country earned went to Tycho’s stars. He called the castle Uraniborg. There was a garden, a print shop, a paper mill, and a small prison for difficult guests. He also had a tame elk. It is said to have drunk a great deal of beer at a dinner in Landskrona and fallen down the stairs, and that was the end of the elk.
 
 Night after night he wrote down where everything was. In 1597 he fell out with the next king and left. His last assistant, Johannes Kepler, used the numbers to work out how the planets really move.
@@ -101,6 +101,22 @@ Nimis is Latin for “too much”. It is a maze of planks with towers up to 15 m
 
 There are no signs. You follow yellow Ns painted on the trees, and climb down.`,
       source: 'https://en.wikipedia.org/wiki/Ladonia_(micronation)',
+    },
+  },
+  topics: {
+    helsingor: {
+      name: 'Helsingør',
+      text: 'The Danish town on the other side of the Sound, four kilometres from Helsingborg. In English it is called Elsinore, and Shakespeare put Hamlet in its castle.',
+      source: 'https://en.wikipedia.org/wiki/Helsing%C3%B8r',
+      coords: [56.036, 12.608],
+      across: 100,
+    },
+    ven: {
+      name: 'Ven',
+      text: 'A Swedish island in the middle of the Sound, halfway to Denmark, with fewer than 400 people. In Tycho Brahe’s day it was Danish.',
+      source: 'https://en.wikipedia.org/wiki/Ven_(Sweden)',
+      coords: [55.906, 12.695],
+      across: 80,
     },
   },
 })

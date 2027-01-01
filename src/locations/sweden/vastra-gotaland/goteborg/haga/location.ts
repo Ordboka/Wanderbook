@@ -42,7 +42,7 @@ The second time, nobody had declared war. In the 1960s and 70s the houses were t
     draken: {
       name: 'The cinema that sold its seats',
       icon: '🐉',
-      fact: 'In 1995 Draken, the Dragon, was going to close. Then you could buy a seat in it for a thousand kronor, with your name on. There were 713 seats, and 713 people bought one. Ingmar Bergman, who made rather a lot of films himself, was one of them.',
+      fact: 'In 1995 Draken, the Dragon, was going to close. Then you could buy a seat in it for a thousand kronor, with your name on. There were 713 seats, and 713 people bought one. [Ingmar Bergman](bergman), who made rather a lot of films himself, was one of them.',
       more: `Draken opened by Järntorget in 1956. The dragon is not a Chinese one: it is the head of a Viking ship, and the hall is a little like a ship too, with mahogany on the walls. There is a painted ship on the curtain.
 
 In 1960 the screen was made more than twenty metres wide, for a new wonder called Cinerama. It needed three projectors running in step, showing a third of the picture each. It was splendid and hopelessly complicated, and did not last long.
@@ -154,7 +154,7 @@ A harbour seal eats three to five kilos of fish a day. What it weighs after lunc
       difficulty: 'medium',
       clue: 'Linnégatan is the finest street in this part of town. Put your ear to the pavement half-way down, at the foot of the fortress hill. Something is running there.',
       fact: 'Under the fine houses in Linnégatan runs a brook. It was called Råttebäcken, the Rat Brook, and it was what you would expect. In 1878 the city decided to put it in a pipe and lay a boulevard on top. Today nobody gives it a thought, except the rats.',
-      more: `Its proper name is Djupedalsbäcken, the Brook of the Deep Valley, and all this was a wet hollow with a ditch in it. The pipe was 1,300 feet long. When the lid was on, the city had the straightest street in the west, and named it after Carl Linnaeus, who put every plant and animal in order and gave them names in Latin.
+      more: `Its proper name is Djupedalsbäcken, the Brook of the Deep Valley, and all this was a wet hollow with a ditch in it. The pipe was 1,300 feet long. When the lid was on, the city had the straightest street in the west, and named it after [Carl Linnaeus](linnaeus), who put every plant and animal in order and gave them names in Latin.
 
 It was laid out to impress, with towers and bay windows along the sides and a riding path down the middle. In 1902 the first electric trams came rolling.
 
@@ -180,7 +180,7 @@ In 1956 it closed, because by then people had bathrooms. The pool was a theatre 
       difficulty: 'medium',
       clue: 'Far inside the park a fine gentleman is guarding a meadow. Somebody has brought a picnic.',
       fact: 'In 1624 the king let the people of Göteborg enjoy themselves in this forest in summer, if they left the trees and the deer alone. Later the governor got it as part of his pay. He complained that they trampled his hay, and marked off a small corner for them.',
-      more: `The king was Gustav II Adolf, and his answer is friendly as royal letters go. The citizens, with their wives and children, could come and amuse themselves here, as long as they did not “commit any other mischief”.
+      more: `The king was [Gustav II Adolf](gustav2), and his answer is friendly as royal letters go. The citizens, with their wives and children, could come and amuse themselves here, as long as they did not “commit any other mischief”.
 
 A hundred and fifty years later the governor was Anders Rudolf du Rietz. He had counted his losses. From then on people could walk on one hill only, with marks round it, and not just any people: it was for citizens and “more honourable inhabitants”.
 

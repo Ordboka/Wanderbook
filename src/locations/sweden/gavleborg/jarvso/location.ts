@@ -45,7 +45,7 @@ The men behind the bicycle park had been to Canada, and wondered why their own h
     linen: {
       name: 'The vicar and the flax',
       icon: '💧',
-      fact: 'Turning flax into linen is hard work, and most of it was done by women. Around 1700 Olof Johan Broman, a vicar in Hudiksvall, had an idea: a water wheel could do the two heaviest jobs. In the end Hälsingland had about a thousand flax barns and mills.',
+      fact: 'Turning flax into linen is hard work, and most of it was done by women. Around 1700 Olof Johan Broman, a vicar in Hudiksvall, had an idea: a water wheel could do the two heaviest jobs. In the end [Hälsingland](halsingland) had about a thousand flax barns and mills.',
       more: `The blue flowers are the easy part. Flax is pulled up by the roots, dried and combed free of its seeds. Then it has to lie until the stalks begin to rot. After that they are broken and beaten, until only the long fibres are left, soft and pale as hair. Those are combed again. Only then can anybody begin to spin, and nobody has said a word about weaving yet.
 
 Beating and combing were the two jobs that went to the water wheel. The best years were from about 1750 to 1850, and a good many of the great farmhouses here were paid for with linen. Then came cotton, which was cheaper.
@@ -61,10 +61,10 @@ In the valley of Växbo, south of here, the last flax mill worked until the 1950
       icon: '💃',
       difficulty: 'easy',
       clue: 'In the yard of the big farm across the river people are going round and round. Two of them sit still, and that must be very difficult.',
-      fact: 'In 1965 a TV programme asked Hälsingland for a long dance. Ninety-two couples came. It was such fun that they went on, every summer, from the village of Hårga to Järvsö. By 1979 there had to be a limit: 1,500 couples, all in folk costume.',
+      fact: 'In 1965 a TV programme asked [Hälsingland](halsingland) for a long dance. Ninety-two couples came. It was such fun that they went on, every summer, from the village of Hårga to Järvsö. By 1979 there had to be a limit: 1,500 couples, all in folk costume.',
       more: `The dance is the hambo. It goes in three-time, two people turning as one, and it has a bend in the knees that should rise and fall like the hills of Hälsingland. The judges look at rhythm, style and technique, and at how well the two dance together.
 
-People call it the Vasaloppet of dancing, after the great ski race. There are several rounds, each in a different village on the way up the valley.
+People call it the [Vasaloppet](vasaloppet) of dancing, after the great ski race. There are several rounds, each in a different village on the way up the valley.
 
 The yard is Stenegård's. A pharmacist, Julius Brun, began to build it in 1857. In its time it has had a pharmacy, a doctor, a savings bank, a dairy and a steam engine, and fifty cows in the building that is now a theatre.`,
       source: 'https://www.svt.se/kultur/svts-reporter-dansar-halsingehambon',
@@ -86,7 +86,7 @@ She went on singing for 65 years, in every corner of the country, and in Germany
       difficulty: 'medium',
       clue: 'The river is very deep below the church. Somebody has come with a boat, a rope and a rubber suit to look for something that has been there for centuries.',
       fact: 'The kings of the 1500s took church bells to make cannons. One from Järvsö is said to lie in the Black Hole, a deep place in the river: the night before the sledge left, somebody had been out sawing in the ice. Divers have looked. They could not say yes or no.',
-      more: `King Gustav Vasa took a very large bell in 1531, and his son Erik another one in 1565. The story of the sawn ice is told about other churches too. That has not stopped anybody here from wondering.
+      more: `[King Gustav Vasa](vasa) took a very large bell in 1531, and his son Erik another one in 1565. The story of the sawn ice is told about other churches too. That has not stopped anybody here from wondering.
 
 The three bells that are left hung in a wooden tower beside the old church. When the new one was ready in 1838, they were moved from tower to tower on ropes, and never touched the ground.
 

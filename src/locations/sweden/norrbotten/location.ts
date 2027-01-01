@@ -23,7 +23,7 @@ About 1,800 people live in the town. In winter there are more than 8,000. The ic
       difficulty: 'medium',
       clue: 'In the far south-east, where Sweden stops, someone is waiting for a ball to come down.',
       fact: 'The border with Finland runs right across this golf course, and in Finland it is always an hour later. Hit the ball on the sixth hole and it lands an hour from now. Get it straight in, and you have the longest hole-in-one in the world.',
-      more: `Eleven of the holes are in Haparanda in Sweden, and seven in Tornio in Finland. Every green has the flags of both countries. Nobody asks for a passport.
+      more: `Eleven of the holes are in [Haparanda](haparanda) in Sweden, and seven in Tornio in Finland. Every green has the flags of both countries. Nobody asks for a passport.
 
 It works in the other direction as well: play back to Sweden, and your ball is down before you hit it. Around midsummer the sun stays up all night, so people also play at three in the morning, whichever three that may be.`,
       source: 'https://galavante.com/destinations/travel-buzz/quirky-a-golf-course-in-two-countries/',
@@ -56,7 +56,7 @@ In the village of Öjebyn, next door, is a diner that serves nothing else. It ha
       name: 'Jokkmokk Market',
       icon: '🎪',
       fact: 'In 1602 a Swedish king decided that there should be a market here, in the coldest week of the year. He wanted people in one place, so that he could tax them and preach to them. That part is over, but the market has been held every winter since 1605.',
-      more: `Why winter? Because then the lakes and rivers were frozen, and a frozen river is a good road. The Sámi were already here with their reindeer, in the forests where the animals find food in the snow. Traders came up from the coast, and with them the priest, the judge and the taxman.
+      more: `Why winter? Because then the lakes and rivers were frozen, and a frozen river is a good road. The [Sámi](sami) were already here with their reindeer, in the forests where the animals find food in the snow. Traders came up from the coast, and with them the priest, the judge and the taxman.
 
 It was hardly meant kindly. The king wanted a firmer grip on the north, and on people who did not live where he could find them.
 
@@ -80,6 +80,30 @@ It started by accident. There was an exhibition of ice art in a big igloo here, 
 
 Below the tops lies Storglaciären, “the big glacier”. It has been weighed every year since 1946, as if it had a bank account: snow is paid in, melted water is taken out. No other glacier in the world has had its accounts kept in such detail for so long.`,
       source: 'https://www.su.se/nyheter/nyhetsartiklar/2026-09-16-kebnekaises-sydtopp-fortsatter-att-smalta',
+    },
+  },
+  topics: {
+    luleriver: {
+      name: 'The Lule River',
+      text: 'It comes down from the mountains and reaches the sea at Luleå, after 460 kilometres. It is one of the great rivers of the north, and has some of the largest hydroelectric power stations in Sweden.',
+      source: 'https://en.wikipedia.org/wiki/Lule_River',
+      coords: [65.75, 21.7],
+      across: 300,
+    },
+    tornetrask: {
+      name: 'Torneträsk',
+      text: 'A lake 70 kilometres long in the mountains north-west of Kiruna, with the national park of Abisko on its shore. “Träsk” means swamp in ordinary Swedish, but up here it is a lake.',
+      source: 'https://en.wikipedia.org/wiki/Tornetr%C3%A4sk',
+      coords: [68.37, 19.1],
+      across: 190,
+      area: true,
+    },
+    haparanda: {
+      name: 'Haparanda',
+      text: 'The easternmost town in Sweden, right on the border. Tornio, next door, is in Finland.',
+      source: 'https://en.wikipedia.org/wiki/Haparanda',
+      coords: [65.833, 24.133],
+      across: 260,
     },
   },
 })

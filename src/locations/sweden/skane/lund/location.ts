@@ -46,7 +46,7 @@ The laboratory opened on 21 June 2016, at midsummer, the day with the most light
       fact: 'Kulturen is a museum of houses in the middle of town, with a church, a farm and a street. Many of them were built somewhere else. Georg Karlin had them taken apart all over the south of Sweden, and put up again in one garden, like a village of strangers.',
       more: `It opened on 7 September 1892, only a year after Skansen in Stockholm, which makes it the second oldest open-air museum there is. Karlin, the son of a clergyman, had begun small. The first thing that he and his friends collected, on Midsummer’s Day in 1882, was a silver cup for schnapps. Then the things got bigger.
 
-The church of wood is from Bosebo in Småland, and the long low farm is from Blekinge. The Burgher’s House came from Malmö in 1891. No town house had ever been moved to a museum before, and to be honest only parts of this one were: the rest was built to fit.
+The church of wood is from Bosebo in [Småland](smaland), and the long low farm is from Blekinge. The Burgher’s House came from Malmö in 1891. No town house had ever been moved to a museum before, and to be honest only parts of this one were: the rest was built to fit.
 
 One of the houses is not a newcomer. The Nobleman’s House stood here all the time, and watched the others arrive.`,
       source: 'https://en.wikipedia.org/wiki/Kulturen',
@@ -111,7 +111,7 @@ In 1977 the two of them were given the Lasker Award, one of the finest prizes in
       fact: 'Bluetooth, which lets things talk to each other without a cable, was developed at Ericsson in Lund in the 1990s. It is named after Harald Bluetooth, a Viking king who got the Danes to live as one people. The name was only meant to last until a better one came.',
       more: `Jaap Haartsen and Sven Mattisson worked on it from 1994. In 1997 Mattisson talked about a novel with a colleague from an American company: The Long Ships, by Frans G. Bengtsson, about Vikings from this part of the world in the time of King Harald. The colleague found the king’s rune stone in a book about Vikings. Somebody who had united people was just what they needed.
 
-The better name never came. The sign on your phone is two runes on top of each other: ᚼ and ᛒ, H and B.
+The better name never came. The sign on your phone is two [runes](runes) on top of each other: ᚼ and ᛒ, H and B.
 
 As to the tooth, the usual guess is that it was dead, and dark. He has not been asked. One of the [trams](tram) in Lund is called after him too, Blåtand.`,
       source: 'https://en.wikipedia.org/wiki/Bluetooth',

@@ -21,7 +21,7 @@ In winter one of the falls is lit in changing colours every half hour. If you ca
     iron: {
       name: 'The Flat Iron',
       icon: '🧵',
-      fact: 'Strykjärnet, the Flat Iron, was built as a cotton mill in 1917. It has seven corners, because it uses every metre of its little island in the river. The sculptor Carl Milles called it the most beautiful industrial building in Sweden. Today it is the Museum of Work.',
+      fact: 'Strykjärnet, the Flat Iron, was built as a cotton mill in 1917. It has seven corners, because it uses every metre of its little island in the river. The sculptor [Carl Milles](milles) called it the most beautiful industrial building in Sweden. Today it is the Museum of Work.',
       more: `Alva Carlsson came to town from the country at 16, and started here in 1927, just before she turned 18. She wound thread from small bobbins on to big ones, which weighed up to three and a half kilos, up and down, all day, for 35 years. The women in the mills had the lowest pay in Swedish industry. Alva said that she felt rich, and that it was as if the whole world had opened.
 
 She did not mean to marry either. But then there was Valter, and he danced so well. She did not become a housewife, though. Certainly not.
@@ -32,7 +32,7 @@ In the 1980s somebody finally thought of asking the women of the mills about the
     cacti: {
       name: 'The cacti of Norrköping',
       icon: '🌵',
-      fact: 'Every summer since 1926 the gardeners of Norrköping have planted a picture in the park by the station, out of cacti and other prickly things. There are 25,000 plants. What it shows is a secret until the cover comes off, the day before Midsummer’s Eve.',
+      fact: 'Every summer since 1926 the gardeners of Norrköping have planted a picture in the park by the station, out of cacti and other prickly things. There are 25,000 plants. What it shows is a secret until the cover comes off, the day before [Midsummer’s Eve](midsummer).',
       more: `Norrköping is further north than Juneau, the capital of Alaska, so the cacti cannot stay out. They spend the winter resting in a greenhouse at twelve degrees. The oldest is about 90, and has been in a good many pictures.
 
 The planning can take two years. Every plant has its place on a drawing, and those that stand together should be the same size. The gardeners wear special gloves, and use pieces of polystyrene to hold the worst ones.

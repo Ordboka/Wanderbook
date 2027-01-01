@@ -33,6 +33,7 @@ Not every text has to look the same. Use what the story needs:
 
 **Sight or secret?** If it would be on a postcard, or if people would ask "what is that big thing?", it is a sight. A secret is small: a person, an animal, a statue, an object, a story in a window. A secret may well stand on or next to a sight. The two are counted separately in the Wanderbook, and a place is complete when both are, in it and in every place inside it.
 - `topics` explain people, foods and words. Write `[Edvard Munch](munch)` in any text, and the name can be tapped. A topic works in the place that defines it and everywhere inside it, so look at the country's list first.
+- **Write for somebody who has never been to the country.** Every mountain, sea, island, river, king and custom that a visitor will not know gets a few words in the sentence itself (“Skuleberget, the steep red mountain by the main road”) or a topic. A topic that is somewhere gets `coords`, and a small map appears on its slip. `across` is how many kilometres the map shows at least (110 if you leave it out), and `area: true` is for a sea or a region: its name is written on it, without a dot. The map covers the Nordic countries and the Baltic; outside it there is simply no map. `npm run coast` makes its shores.
 - Other places need no brackets. When a story in Ålesund mentions Bergen, the name can be tapped by itself, and leads there. If people know your place by another name, or your page is about a region with a town in it, add `also: ['Kirkenes']` below `name`. Something that only sounds like a place (Akershus fortress is in Oslo) goes in the list in `ui/mentions.ts`.
 
 ```ts
@@ -41,6 +42,7 @@ sights: {
 },
 topics: {
   munch: { name: 'Edvard Munch', when: 'Painter, 1863–1944', text: '…', source: 'https://…' },
+  bothnian: { name: 'The Bothnian Sea', text: '…', source: 'https://…', coords: [61.5, 19.8], across: 700, area: true },
 },
 ```
 

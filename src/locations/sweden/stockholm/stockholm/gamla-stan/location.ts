@@ -29,7 +29,7 @@ It came back for the 700th birthday of the city, on 23 June 1953, and the square
       fact: 'On the morning of 20 April 1535 there were extra suns in the sky over Stockholm, and great rings of light. A priest in this church, Olaus Petri, had it painted. It is the oldest picture of Stockholm in colour, and there is hardly a better one of the sky.',
       more: `They are called sun dogs. Thin ice crystals high up bend the light, and a bright spot appears on each side of the sun. People stood in the streets and stared from about seven in the morning until nine.
 
-Petri hung the picture up in front of his congregation and said that it was a warning. He also said that one could not be quite sure whether it came from God or from the Devil. The king, Gustav Vasa, was not impressed. He answered that the extra suns had gone away again, and that the real one was still the same.
+Petri hung the picture up in front of his congregation and said that it was a warning. He also said that one could not be quite sure whether it came from God or from the Devil. The king, [Gustav Vasa](vasa), was not impressed. He answered that the extra suns had gone away again, and that the real one was still the same.
 
 The first painting is lost. The one in the church, Storkyrkan, is a careful copy from 1636. People who study such things can still name the rings in it, one by one.`,
       source: 'https://en.wikipedia.org/wiki/V%C3%A4dersolstavlan',
@@ -66,7 +66,7 @@ At eight and at four they play “Nun danket alle Gott”, “Now thank we all o
       fact: 'On 28 July 1835 lightning struck the spire of Riddarholm Church. It was made of wood, and burned for three days. People wanted it back as it was. The king wanted something else: a spire of cast iron, with more holes than iron.',
       more: `This is the oldest building in Stockholm that still stands. Grey friars built it at the end of the 1200s. They were supposed to be poor and had no tower; that came later.
 
-Everybody who ruled Sweden from Gustav II Adolf to Gustaf V lies here, except Queen Christina, and with the princes and princesses there is quite a crowd.
+Everybody who ruled Sweden from [Gustav II Adolf](gustav2) to Gustaf V lies here, except [Queen Christina](christina), and with the princes and princesses there is quite a crowd.
 
 The church has had no parish since 1807. One of its few regular services is early on Christmas morning, and the scouts arrange it.
 
@@ -89,8 +89,8 @@ The law says that such things may not simply be built on. So the plans were drop
     freden: {
       name: 'Thursdays at the Golden Peace',
       icon: '🍲',
-      fact: 'Den gyldene freden, “the Golden Peace”, has been serving dinner in this house since 1722. The [Swedish Academy](academy), which gives the Nobel Prize in Literature, owns the place. The members eat here every Thursday, and at least once a year it is pea soup.',
-      more: `In 1919 it was about to go under. It had lost the right to sell strong drink, and that is hard for a cellar full of poets. The painter Anders Zorn, who liked to sit here, bought the house. He had it restored down to the last plate, had opinions about the food, and decided what the waitresses should wear. He died before it opened again. In his will he gave it to the Academy.
+      fact: 'Den gyldene freden, “the Golden Peace”, has been serving dinner in this house since 1722. The [Swedish Academy](academy), which gives the [Nobel Prize in Literature](nobelprize), owns the place. The members eat here every Thursday, and at least once a year it is pea soup.',
+      more: `In 1919 it was about to go under. It had lost the right to sell strong drink, and that is hard for a cellar full of poets. The painter [Anders Zorn](zorn), who liked to sit here, bought the house. He had it restored down to the last plate, had opinions about the food, and decided what the waitresses should wear. He died before it opened again. In his will he gave it to the Academy.
 
 Nobody is sure which peace it is named after. It may be the one with Russia in 1721. But there was a cellar of the same name in the old town long before that.
 
@@ -103,9 +103,9 @@ Pea soup on a Thursday is an old Swedish habit. A hospital in Västerås had it 
       fact: 'When Barbara Hutton, heir to a chain of shops in America, turned 18 in 1930, her father gave her a yacht, 73 metres long. It has changed its name ten times, served the British navy, trained Norwegian sailors and carried passengers to Finland. Now it is a hotel.',
       more: `She was built in Germany in 1924 for another rich American, as Vanadis. Then came Warrior, Vanadis and Warrior again, Troubadour, King, Cort Adeler, Brand VI, Marina, Gann and Vikingfjord. Painters were never out of work.
 
-In 1940 she went to the British navy. After the war she was a school for young sailors in Norway, and for a time she sailed between Sweden and Turku in Finland.
+In 1940 she went to the British navy. After the war she was a school for young sailors in Norway, and for a time she sailed between Sweden and [Turku](turku) in Finland.
 
-She has been lying here at Riddarholmen since 1982. The stern says Lady Hutton, and the bow says Mälardrottningen, “the Queen of Lake Mälaren”, which is what Stockholm likes to be called. The cabins are described as tiny. Most guests are not heirs to anything, and quite like it.`,
+She has been lying here at Riddarholmen since 1982. The stern says Lady Hutton, and the bow says Mälardrottningen, “the Queen of [Lake Mälaren](malaren)”, which is what Stockholm likes to be called. The cabins are described as tiny. Most guests are not heirs to anything, and quite like it.`,
       source: 'https://en.wikipedia.org/wiki/Lady_Hutton',
     },
   },
@@ -127,7 +127,7 @@ Before him it was simply the Narrow Stairs Lane. In the middle of the 1800s it w
       difficulty: 'easy',
       clue: 'Saint George has been about to win for a very long time. Look at the back of the dragon. Somebody from the forest has come to ask about it.',
       fact: 'The great Saint George in the church, Storkyrkan, was unveiled in 1489. It is carved in oak, but the spikes on the dragon are real elk antlers. The saint has human hair. This copy on Köpmantorget is from 1912, and is all bronze.',
-      more: `It was made to celebrate a battle. In 1471 the Swedish leader Sten Sture beat a Danish army on a ridge just north of the town, and he had asked Saint George to help. Bernt Notke of Lübeck is said to have carved it. With its base the group is some six metres high.
+      more: `It was made to celebrate a battle. In 1471 the Swedish leader Sten Sture beat a Danish army on a ridge just north of the town, and he had asked Saint George to help. Bernt Notke of [Lübeck](lubeck) is said to have carved it. With its base the group is some six metres high.
 
 Once a year the saint was lifted off his horse and carried out to the battlefield, so that he could be thanked on the spot. The horse stayed at home with the dragon.
 
@@ -144,7 +144,7 @@ The lance is already broken, the sword is up, and the dragon has a claw in the h
 
 The museum is in the old stock exchange, on the north side of the square.
 
-The ice cream is no joke either. For many years the dinner after the Nobel Prize ended with ice cream and spun sugar, and here anybody can order it. It comes with a medal. That one is made of chocolate.`,
+The ice cream is no joke either. For many years the dinner after the [Nobel Prize](nobelprize) ended with ice cream and spun sugar, and here anybody can order it. It comes with a medal. That one is made of chocolate.`,
       source: 'https://nobelprizemuseum.se/en/visit-the-museum/bistro-nobel',
     },
     rune: {
@@ -178,7 +178,7 @@ So the mark is not at 11.800 metres any more. It stayed where it was. It was the
       icon: '🕯️',
       difficulty: 'medium',
       clue: 'On the big square, where everybody takes pictures of the red house, somebody has left one candle. Stop there for a moment.',
-      fact: 'In November 1520 the new king, Christian II, invited the great men of Sweden to his coronation and had promised that all was forgiven. Then the gates were shut. Over two days about 82 people were executed on this square. It is called the Stockholm Bloodbath.',
+      fact: 'In November 1520 the new king, Christian II, invited the great men of Sweden to his coronation and had promised that all was forgiven. Then the gates were shut. Over two days about 82 people were executed on this square. It is called the [Stockholm Bloodbath](bloodbath).',
       more: `Christian was king of Denmark and had taken Sweden by force. Those who had stood against him had his word in writing. But they had also pulled down the castle of the archbishop, and that could be called a crime against the Church, which a king had no power to forgive.
 
 Two bishops were first, at noon. Then came noblemen, the mayors and the town council, and the next day servants and ordinary people. The number comes from the executioner himself.
@@ -194,7 +194,7 @@ There are 82 lights on the square tonight.`,
       difficulty: 'medium',
       clue: 'On the slope beside the palace a fine gentleman is saying something long in verse. The other one on the stage has a mane of his own.',
       fact: 'In 1648 the Swedish army took a lion home from Prague, with a great deal of other loot. He got a house of brick by the castle, with a stable and a keeper. When he was gone, it became a theatre. They still called it Lejonkulan, the Lion’s Den.',
-      more: `The lion belonged to Queen Christina, and everybody wanted to see him. He had to fight other animals while people looked on from a gallery, also at the party for her coronation in 1650. It was no life for a lion. He died in 1663.
+      more: `The lion belonged to [Queen Christina](christina), and everybody wanted to see him. He had to fight other animals while people looked on from a gallery, also at the party for her coronation in 1650. It was no life for a lion. He died in 1663.
 
 What was left was a yard with seats all round, and in 1667 a Dutch company opened it as a theatre. In 1686 the first Swedish company that did this for a living had its first night here. Before that, plays in Swedish had been something for students.
 

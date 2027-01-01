@@ -36,7 +36,7 @@ A match is two halves of 45 minutes, as in football. The goalkeeper is the only 
       fact: 'One of Sweden’s oldest songs is about Staffan, a stable boy who waters five horses. On Christmas night, says the legend, one of them would not drink. It had seen the star of Bethlehem in the spring, and reared up at the sky.',
       more: `When Staffan told King Herod what the star meant, the king said he would believe it when the roast cock on his table got up and crowed. It did.
 
-Here in Hälsingland Staffan got mixed up with somebody else: a missionary of the same name, who came in the 11th century and is said to be buried by the church at Norrala. Scholars do not think that the two have much to do with each other. The stories never minded.
+Here in [Hälsingland](halsingland) Staffan got mixed up with somebody else: a missionary of the same name, who came in the 11th century and is said to be buried by the church at Norrala. Scholars do not think that the two have much to do with each other. The stories never minded.
 
 The song belongs to 26 December, the day of Saint Stephen. Young men used to ride out before dawn, to be the first to water their horses at a spring, and then went from farm to farm, singing for something to drink.`,
       source: 'https://historiska.se/en/explore-history/history-hub/staffan-the-stable-boy/',
@@ -46,17 +46,17 @@ The song belongs to 26 December, the day of Saint Stephen. Young men used to rid
     farm: {
       name: 'A house for parties only',
       icon: '🎻',
-      fact: 'In the 1800s farmers in Hälsingland did well out of linen and forest, and spent it on celebrating. They built whole houses for weddings and other great days, and had the walls painted. A farm could have fifteen fine rooms, and use two of them on ordinary days.',
+      fact: 'In the 1800s farmers in [Hälsingland](halsingland) did well out of linen and forest, and spent it on celebrating. They built whole houses for weddings and other great days, and had the walls painted. A farm could have fifteen fine rooms, and use two of them on ordinary days.',
       more: `They were farmers who owned their land and answered to no lord, so they could build as they liked: big wooden houses of two floors around a yard, with a carved porch that told the neighbours how things were going. Inside, travelling painters turned pine boards into marble, silk and landscapes. Some of the painters came over from Dalarna. The best loved of them is known only as the Blue Painter, after an expensive blue. It now looks as if the Blue Painter was two people, a husband and wife.
 
-Seven of the farms are on the World Heritage List of UNESCO. There are about ten thousand Hälsingland farms, and one of the seven has been in the same family for at least fourteen generations. For most of the year the best rooms were left alone, cold and beautiful, waiting for somebody to get married.`,
+Seven of the farms are on the [World Heritage List of UNESCO](heritage). There are about ten thousand Hälsingland farms, and one of the seven has been in the same family for at least fourteen generations. For most of the year the best rooms were left alone, cold and beautiful, waiting for somebody to get married.`,
       source: 'https://whc.unesco.org/en/list/1282',
     },
     snow: {
       name: 'The snow cannon',
       icon: '🌨️',
       fact: 'When icy air blows over the warmer sea it fills up with snow, and empties itself on the coast in one long band. Swedes call that a snow cannon. In December 1998 one took aim at Gävle. On the 4th there was 1 centimetre of snow. On the 7th there were 131.',
-      more: `On a radar picture it looks as if somebody had put a great cannon out at sea and was shooting at the land. The air has to be a good deal colder than the water: about fifteen degrees, a kilometre and a half up. This stretch of coast, from Hälsingland down to Uppland, gets it more often than most.
+      more: `On a radar picture it looks as if somebody had put a great cannon out at sea and was shooting at the land. The air has to be a good deal colder than the water: about fifteen degrees, a kilometre and a half up. This stretch of coast, from [Hälsingland](halsingland) down to [Uppland](uppland), gets it more often than most.
 
 That week nothing came into Gävle and nothing got out. No trains, no buses, no main road, and the cars were somewhere under the drifts. The hotels were full of people who could not leave, and some of them fetched their milk from the dairy by snowmobile. Everybody who was there still talks about it, and the snow gets a little deeper every year.`,
       source: 'https://www.smhi.se/kunskapsbanken/meteorologi/sno/snokanoner-och-sjosno',

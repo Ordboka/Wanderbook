@@ -10,7 +10,7 @@ export default defineLocation({
     mine: {
       name: 'The Great Pit',
       icon: '⛏️',
-      fact: 'The mine in Falun once gave two thirds of Europe’s copper. By 1687 it was so full of holes that it fell in, with a roar that ended in this pit. Nobody died: it was Midsummer, one of two holidays in the miners’ year.',
+      fact: 'The mine in Falun once gave two thirds of Europe’s copper. By 1687 it was so full of holes that it fell in, with a roar that ended in this pit. Nobody died: it was [Midsummer](midsummer), one of two holidays in the miners’ year.',
       more: `People dug here for about a thousand years. In the 1600s the copper paid for many of Sweden’s wars. The mine belonged to those who worked it, in shares. The oldest paper about such a share is from 1288, a good deal older than any stock exchange.
 
 All that summer the miners had heard the mountain rumble. The other day off was Christmas. The pit is 95 metres deep and 1.6 kilometres around, and the mine went on working underneath it for another 305 years. You can go down with a helmet on.`,
@@ -45,7 +45,7 @@ The two ski jumps were built for the same championships and can be seen from mos
       name: 'The house that got well from rain',
       icon: '🎨',
       fact: 'In a wet summer in 1894 the painter Carl Larsson could not work outdoors, and was miserable. His wife Karin told him to draw the walls of their own cottage instead. The book about it taught half of Europe what a cosy home looks like.',
-      more: `The cottage is Lilla Hyttnäs in Sundborn, a village outside Falun. They got it from Karin’s father in 1888, a small log house by a stream, and with a paintbrush, a loom and a great many children they made it into something nobody had seen before.
+      more: `The cottage is Lilla Hyttnäs in [Sundborn](sundborn), a village outside Falun. They got it from Karin’s father in 1888, a small log house by a stream, and with a paintbrush, a loom and a great many children they made it into something nobody had seen before.
 
 He put the children into the pictures here and there, “just to get some life” into them. They would probably have got in anyway.
 
@@ -74,7 +74,7 @@ It is a good story to have in a town where everything ended up red. The horns, i
       difficulty: 'medium',
       clue: 'On the other side of the road from the mine, somebody is turning a crank and thinking about lunch. Look at what the rope is made of.',
       fact: 'The ropes in the mine were twisted from ox hide. One of 125 metres took about 600 oxen, and was worn out in a year and a half. That left a mountain of meat. So they smoked it, and Sweden got its favourite sausage: falukorv.',
-      more: `The oxen came on foot, from as far away as Småland. Chains would have been stronger, but they gave no warning before they broke. Hide creaks. Men stood in barrels and hung in those ropes, with nothing below them but more mine, and liked to be told.
+      more: `The oxen came on foot, from as far away as [Småland](smaland). Chains would have been stronger, but they gave no warning before they broke. Hide creaks. Men stood in barrels and hung in those ropes, with nothing below them but more mine, and liked to be told.
 
 German miners knew what to do with the meat: salt it, chop it, smoke it, and stuff it into something long. The ends are tied together, so that it can hang on a stick in the smoke. That is why a falukorv is a ring.
 
@@ -102,7 +102,7 @@ It could not go on like that. In 1661 a bank in Stockholm began to take in the p
       fact: 'In 1719 miners found a young man in a flooded shaft. He looked as if he had just fallen asleep, and nobody knew who he was. Then an old woman came forward. He was Mats Israelsson, and they had been engaged. He had been gone for 42 years.',
       more: `Her name was Margareta Olsdotter. Mats had gone down alone one day in March 1677 and never came up again. The water that filled the shaft was full of vitriol, a salt of the copper mine, and it had kept him just as he was.
 
-For some years people travelled to see him. Carl Linnaeus did too, and he was the one who said what had done it: not a wonder but vitriol. In 1749 he was given a grave in the church. It was opened by chance during repairs, more than a hundred years later, and since 1930 he rests out here in the churchyard.
+For some years people travelled to see him. [Carl Linnaeus](linnaeus) did too, and he was the one who said what had done it: not a wonder but vitriol. In 1749 he was given a grave in the church. It was opened by chance during repairs, more than a hundred years later, and since 1930 he rests out here in the churchyard.
 
 Poets all over Europe have told about that meeting: Johann Peter Hebel in a page and a half that many know by heart, E. T. A. Hoffmann in a long dark tale. None of them needed to make up much.`,
       source: 'https://en.wikipedia.org/wiki/Fet-Mats',

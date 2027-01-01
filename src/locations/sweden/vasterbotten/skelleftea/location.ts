@@ -67,7 +67,7 @@ It is named after [Sara Lidman](lidman), who wrote about people with small farms
 
 Bonnstan means the farmers’ town. It has 114 houses with 376 rooms, each with its own door, and a room can have an owner of its own. There is no electricity, and nobody has ever painted the walls. Most of it was built after a fire in 1835.
 
-Carl von Linné, who gave the plants of the world their Latin names, came past in 1732 and counted 350 to 400 houses in neat rows. In the 1850s soldiers sometimes had to keep order on the great holidays. So it was not all poetry.`,
+[Carl von Linné](linnaeus), who gave the plants of the world their Latin names, came past in 1732 and counted 350 to 400 houses in neat rows. In the 1850s soldiers sometimes had to keep order on the great holidays. So it was not all poetry.`,
       source: 'https://www.visitskelleftea.se/en/290832/Bonnstan',
     },
     lejon: {

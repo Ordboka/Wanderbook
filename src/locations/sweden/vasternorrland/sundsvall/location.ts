@@ -35,7 +35,7 @@ The castle and the ball of spaghetti are ours. We have not seen the other 48 ide
       fact: 'In May 1879 the sawmill owners got a loan of millions from the state, and still cut the workers’ pay. About 5,000 people put down their tools. They camped together, prayed morning and evening, and asked for the pubs to be shut. The answer was soldiers and gunboats.',
       more: `The coast around Sundsvall was full of steam sawmills. The island of Alnön alone once had sixteen of them at the same time, and the days at the saw were long.
 
-The strike began on 26 May. It was a quiet strike. Some of the leaders were Baptists, used to speaking in front of people and to keeping order. King Oscar II sent a telegram: patience must have a limit. Six gunboats came, and hundreds of soldiers. The workers were told that they would lose their homes, and then that they would be arrested. On 5 June it was over, and they had won nothing. Many of them left for America.
+The strike began on 26 May. It was a quiet strike. Some of the leaders were Baptists, used to speaking in front of people and to keeping order. [King Oscar II](oscar2) sent a telegram: patience must have a limit. Six gunboats came, and hundreds of soldiers. The workers were told that they would lose their homes, and then that they would be arrested. On 5 June it was over, and they had won nothing. Many of them [left for America](america).
 
 But thousands of people had stood still together, and they did not forget how that felt. The unions that came later had learnt something here.`,
       source: 'https://www.so-rummet.se/kategorier/sundsvallsstrejken-1879',
@@ -80,7 +80,7 @@ Since then the word has gone out into the world on its own. If two things in Swe
       icon: '🗼',
       difficulty: 'hidden',
       clue: 'A flat place far to the north, by the river. A room there has no windows, and an excellent view.',
-      fact: 'The people who guide the planes at Örnsköldsvik airport are not in Örnsköldsvik. Since 2015 they have been sitting here, some 140 kilometres away, in a room without windows. Fourteen cameras show them everything, even the birds. It was the first in the world.',
+      fact: 'The people who guide the planes at [Örnsköldsvik](ornskoldsvik) airport are not in Örnsköldsvik. Since 2015 they have been sitting here, some 140 kilometres away, in a room without windows. Fourteen cameras show them everything, even the birds. It was the first in the world.',
       more: `A small airport needs a control tower, but not many planes come. So the tower stayed in Örnsköldsvik as a mast full of cameras, and the people moved to Sundsvall.
 
 The pictures join into one long view around the room. Microphones bring the sound, so that they hear the engines too. Puffs of air keep the glass clean of rain and flies. And the machine helps to look: it draws a small box around everything that moves, whether that is a plane, a car or a bird that has not asked for permission to land.

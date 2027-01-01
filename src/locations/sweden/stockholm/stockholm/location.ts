@@ -10,7 +10,7 @@ export default defineLocation({
       name: 'The ship that came back',
       at: [9.35, -2.55, 1.75],
       icon: '⛵',
-      fact: 'The Vasa was a warship, built to be the finest in the Baltic. On her first day out, 10 August 1628, a breath of wind tipped her over. She had sailed 1,300 metres. She stood on the bottom for 333 years, and now has a museum. Some 98 per cent of her is the real thing.',
+      fact: 'The Vasa was a warship, built to be the finest in the [Baltic](baltic). On her first day out, 10 August 1628, a breath of wind tipped her over. She had sailed 1,300 metres. She stood on the bottom for 333 years, and now has a museum. Some 98 per cent of her is the real thing.',
       more: `She was 69 metres long, with 64 guns and hundreds of painted figures, and far too heavy at the top. This was known. While she lay by the palace, thirty sailors were told to run from one side of the deck to the other, all together. After three times the ship swung so badly that the admiral stopped them. The king was away at war, and wanted her at sea. Nobody cared to write and tell him.
 
 She let the first gust go by, and leaned over at the second. Water came in through the gun ports, which were open for a salute, and she went down close to the shore with the whole town watching. About thirty people died. An inquiry was held, and found that it was nobody’s fault.
@@ -92,9 +92,9 @@ Slussen means “the lock”. This is where the lake becomes the sea. The lake i
       difficulty: 'easy',
       clue: 'By the bridge to the palace somebody is having a lunch break. There is a rod next to the briefcase.',
       fact: 'The water between the palace and the Opera is called Norrström. It is a proper salmon river, in the middle of a capital, and anybody may try, for nothing. In the year 2000 somebody pulled out one of nearly 22 kilos.',
-      more: `All the water of Lake Mälaren goes out to the sea here, in a hurry. About thirty kinds of fish have been seen in it. Hundreds of salmon and sea trout are caught every year, mostly by people with their backs to the government, whose windows look out on the same water.
+      more: `All the water of [Lake Mälaren](malaren) goes out to the sea here, in a hurry. About thirty kinds of fish have been seen in it. Hundreds of salmon and sea trout are caught every year, mostly by people with their backs to the government, whose windows look out on the same water.
 
-It was not always like that. When the town grew and all its dirt went into the water, the fish had enough and left. Then the sewage works came, and since the 1970s young salmon have been let out here every year. They swim off to the Baltic, grow large, and come home to the only river they know. It has traffic lights.
+It was not always like that. When the town grew and all its dirt went into the water, the fish had enough and left. Then the sewage works came, and since the 1970s young salmon have been let out here every year. They swim off to the [Baltic](baltic), grow large, and come home to the only river they know. It has traffic lights.
 
 It is clean enough for people as well. A few minutes from here they jump in by the City Hall.`,
       source: 'https://sv.wikipedia.org/wiki/Norrstr%C3%B6m',

@@ -48,10 +48,10 @@ Then those who looked after it grew old, and in 2017 the cabins stopped. They we
     vindel: {
       name: 'The river that was left alone',
       icon: '🏞️',
-      fact: 'In the 1960s the state wanted to build ten power stations in the wild Vindel River. The drawings were ready, and even the big nature societies had given up. A few hundred people had not. In 1970 the government said no, and the river still runs free.',
-      more: `The plans would have put the village of Adolfström, up in the mountains, under 38 metres of water. People along the river began to protest in 1962, and the protest spread. Fishermen, Sámi reindeer herders and scientists joined in.
+      fact: 'In the 1960s the state wanted to build ten power stations in the wild [Vindel River](vindelriver). The drawings were ready, and even the big nature societies had given up. A few hundred people had not. In 1970 the government said no, and the river still runs free.',
+      more: `The plans would have put the village of Adolfström, up in the mountains, under 38 metres of water. People along the river began to protest in 1962, and the protest spread. Fishermen, [Sámi](sami) reindeer herders and scientists joined in.
 
-So did Evert Taube, a singer whose songs Swedes know by heart. He sent an open telegram to the prime minister: if this was allowed to happen, “then the devil and not I will be Swedish”. The power company answered politely and invited him to come and look at a dam. He never came.
+So did [Evert Taube](taube), a singer whose songs Swedes know by heart. He sent an open telegram to the prime minister: if this was allowed to happen, “then the devil and not I will be Swedish”. The power company answered politely and invited him to come and look at a dam. He never came.
 
 In 1993 parliament named four rivers in the north that may never be built in. Vindelälven is one of them. Salmon still swim up it, though they have to climb a ladder past a power station in the river below.`,
       source: 'https://history.vattenfall.com/stories/in-the-line-of-fire/raging-protests-against-river-exploitation/',
@@ -66,6 +66,15 @@ Tärnaby has two small slopes with simple lifts. One is called Ingemarbacken, af
 
 He has not learned to sit still. A month before he turned 70 he set a Swedish record for his age in the pole vault.`,
       source: 'https://www.thelocal.com/20070227/6537',
+    },
+  },
+  topics: {
+    vindelriver: {
+      name: 'The Vindel River',
+      text: 'It comes from the mountains by the Norwegian border and joins the Ume River not far from Umeå. Most big rivers in the north have been dammed for electricity. This one has not, and it may not be.',
+      source: 'https://en.wikipedia.org/wiki/Vindel_River',
+      coords: [64.25, 19.5],
+      across: 330,
     },
   },
 })

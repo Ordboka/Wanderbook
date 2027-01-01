@@ -51,7 +51,7 @@ The first try between Onsala and Massachusetts was in 1968. By 1983 they knew th
       fact: 'It was built in 1924 to send telegrams to America, and there are no electronics in it. A steel wheel spins 2,115 times a minute, and that makes the radio wave. It is the last of its kind, and it still works. Every Christmas Eve it says hello.',
       more: `The wheel stands in a long white house, in a machine that weighs about 50 tonnes. A key turns the wave on and off: long, short, long. From there it runs up into wires that hang between six steel towers, each 127 metres tall. The whole aerial is more than two kilometres long.
 
-The inventor was a Swede who had moved to America, Ernst Alexanderson. Many such stations were built, on both sides of the Atlantic. Then came radio valves, and the others were scrapped. This one is a World Heritage Site.
+The inventor was a Swede who had moved to America, Ernst Alexanderson. Many such stations were built, on both sides of the Atlantic. Then came radio valves, and the others were scrapped. This one is a [World Heritage Site](heritage).
 
 Enthusiasts all over Europe tune in at Christmas and on Alexanderson Day around the beginning of July, and write to say that they heard it. In 2013 there were nearly 300 of them. Three were in the United States.`,
       source: 'https://en.wikipedia.org/wiki/Grimeton_Radio_Station',
@@ -62,7 +62,7 @@ Enthusiasts all over Europe tune in at Christmas and on Alexanderson Day around 
       fact: 'Halmstad Castle belonged to Denmark, and it was brand new. In 1619 the kings of Denmark and Sweden met here and celebrated for a week. Not long before, they had been at war. A royal dinner could have thirty-five toasts, and each glass was to be emptied.',
       more: `There was something to drink to. After the war Sweden had to buy back a fortress for a mountain of silver, and the last of it had been handed over here in the castle just a month before. So one of the kings was relieved, and the other one was rich.
 
-They got on well, against all advice. Gustav II Adolf of Sweden is supposed to have said that there was only one thing wrong with Christian IV: he was his neighbour.
+They got on well, against all advice. [Gustav II Adolf of Sweden](gustav2) is supposed to have said that there was only one thing wrong with [Christian IV](christian4): he was his neighbour.
 
 It did not last. There was war again later, and in 1645 all of Halland went to Sweden, castle and all. Now it is the governor of the county who lives here. On the main square the two kings still stand face to face, in stone, without glasses.`,
       source: 'https://www.destinationhalmstad.se/en/experience/culture-and-history/halmstad-castle',

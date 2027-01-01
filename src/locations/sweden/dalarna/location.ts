@@ -12,7 +12,7 @@ export default defineLocation({
       difficulty: 'easy',
       clue: 'By the southern end of the big round lake, a whole village is waiting to lift something.',
       fact: 'At Midsummer, in late June, Swedes dress a tall pole in leaves and flowers, raise it by hand, and dance around it. In Dalarna every village has its own pole and its own day, so you can celebrate all week.',
-      more: `The night before, people sit together and bind garlands of birch leaves and flowers. Then the pole is carried in, with fiddlers in front, and pushed up bit by bit with long forked poles while somebody shouts “heave”. In the villages around Lake Siljan many still wear the costume of their own parish for it.
+      more: `The night before, people sit together and bind garlands of birch leaves and flowers. Then the pole is carried in, with fiddlers in front, and pushed up bit by bit with long forked poles while somebody shouts “heave”. In the villages around [Lake Siljan](siljan) many still wear the costume of their own parish for it.
 
 After that come ring dances for all ages, among them one where grown-ups hop about like frogs. Lunch is herring, new potatoes with dill, and strawberries. In this part of the world it hardly gets dark at all.`,
       source: 'https://www.visitdalarna.se/en/everything-you-need-know-about-midsummer-dalarna',
@@ -36,7 +36,7 @@ The house is still there. Its logs were cut in the winter of 1503, and it opened
       fact: 'This spruce looks like nothing much, and is five metres tall. But its roots are about 9,500 years old. When it started, the ice sheet had only just left. The scientists who found it named it after their dog.',
       more: `The trunk you see is only a few hundred years old. When one dies, a new one grows from the same roots, or a branch pressed down by snow takes root and starts again. It is the same tree every time, a copy of itself.
 
-For thousands of years it was a low bush, because the wind up here on Fulufjället did not allow more. In the 20th century it got warmer, and it stood up. The wood under it was dated by its carbon: there were pieces of 375, 5,660, 9,000 and 9,550 years.`,
+For thousands of years it was a low bush, because the wind up here on [Fulufjället](fulufjallet) did not allow more. In the 20th century it got warmer, and it stood up. The wood under it was dated by its carbon: there were pieces of 375, 5,660, 9,000 and 9,550 years.`,
       source: 'https://en.wikipedia.org/wiki/Old_Tjikko',
     },
     paint: {
@@ -56,7 +56,7 @@ The mine closed in 1992, but the heaps are still there, and so is the paint. It 
       name: 'The biggest Dala horse',
       icon: '🐴',
       fact: 'For some 400 years people in the villages around Mora have carved small horses out of leftover wood. The toy became the sign of all Sweden. This one, by the road at Avesta, is 13 metres tall, made of concrete and weighs 67 tonnes.',
-      more: `The small ones are still carved from pine and painted by hand, many of them in the village of Nusnäs by Lake Siljan. The orange-red goes on first. Then somebody with a steady hand puts two colours on one brush and paints the saddle and the harness in a few strokes. The style is called “kurbits”, after the gourd that shaded the prophet Jonah in the Bible.
+      more: `The small ones are still carved from pine and painted by hand, many of them in the village of Nusnäs by [Lake Siljan](siljan). The orange-red goes on first. Then somebody with a steady hand puts two colours on one brush and paints the saddle and the harness in a few strokes. The style is called “kurbits”, after the gourd that shaded the prophet Jonah in the Bible.
 
 The big one has stood here since 1989, and it is in the Guinness book as the largest of them all. In 2019 it had its cracks filled and got a new coat of paint.`,
       source: 'https://www.guinnessworldrecords.com/world-records/780288-largest-dala-horse-sculpture',
@@ -65,7 +65,7 @@ The big one has stood here since 1989, and it is in the Guinness book as the lar
       name: 'The Siljan Ring',
       icon: '☄️',
       fact: 'Look from above: the lakes lie in a circle. About 377 million years ago a rock some five kilometres wide fell from space here. The crater is 52 kilometres across, the largest in Europe.',
-      more: `The old hard rock in the middle is a round hill today. Around it runs a ring of softer stone, full of fossils from the sea that was here first. Much later the ice scraped that ring out, and the hollows filled with water: Siljan, Orsasjön, Skattungen and Ore.
+      more: `The old hard rock in the middle is a round hill today. Around it runs a ring of softer stone, full of fossils from the sea that was here first. Much later the ice scraped that ring out, and the hollows filled with water: [Siljan](siljan), Orsasjön, Skattungen and Ore.
 
 People have drilled deep into the crater to look for gas, twice. They did not get rich, but scientists found something odder in the cracks: tiny fossils of fungi that had lived far below the ground, without any air.`,
       source: 'https://en.wikipedia.org/wiki/Siljan_Ring',
@@ -73,7 +73,7 @@ People have drilled deep into the crater to look for gas, twice. They did not ge
     vasaloppet: {
       name: 'Vasaloppet',
       icon: '⛷️',
-      fact: 'On the first Sunday in March, more than 15,000 people ski 90 kilometres from Sälen to Mora, all in one race. They follow a refugee: [Gustav Vasa](vasa), who fled this way from the king’s soldiers in the winter of 1520–21.',
+      fact: 'On the first Sunday in March, more than 15,000 people ski 90 kilometres from [Sälen](salen) to Mora, all in one race. They follow a refugee: [Gustav Vasa](vasa), who fled this way from the king’s soldiers in the winter of 1520–21.',
       more: `He had asked the people of Mora to join him against the Danish king. They said no. Then they heard how bad things were in the rest of the country, and sent their two best skiers after him. They caught up with him in Sälen, and he turned round. The race goes the way he came back.
 
 The first one was in 1922, with 119 people at the start. The winner took seven and a half hours. The best now need less than half of that. The rest get warm blueberry soup on the way. Over the finish in Mora it says that you have skied in the tracks of your fathers, for victories to come.`,
@@ -84,6 +84,38 @@ The first one was in 1922, with 119 people at the start. The winner took seven a
       icon: '🎶',
       fact: 'A limestone quarry, 60 metres deep and 400 long, that is now a concert stage. A retired opera singer who was looking for a stage found it in the woods in 1991, and thought it would do. It does: every summer there are 20 to 25 concerts.',
       source: 'https://www.visitdalarna.se/en/dalhalla',
+    },
+  },
+  topics: {
+    siljan: {
+      name: 'Lake Siljan',
+      text: 'The big round lake in the middle of Dalarna, with Mora at its northern end. It fills a part of a crater that a rock from space made some 377 million years ago.',
+      source: 'https://en.wikipedia.org/wiki/Siljan_(lake)',
+      coords: [60.87, 14.8],
+      across: 170,
+      area: true,
+    },
+    salen: {
+      name: 'Sälen',
+      text: 'A village in the west of Dalarna with some 650 people and seven ski resorts, so in winter it is a good deal more. The race Vasaloppet starts just south of it.',
+      source: 'https://en.wikipedia.org/wiki/S%C3%A4len',
+      coords: [61.15, 13.267],
+      across: 200,
+    },
+    fulufjallet: {
+      name: 'Fulufjället',
+      when: 'National park since 2002',
+      text: 'The southernmost of the Swedish mountains, 1,044 metres high, in the far north-west of Dalarna. It goes on into Norway, and is a national park on that side as well.',
+      source: 'https://en.wikipedia.org/wiki/Fulufj%C3%A4llet_National_Park',
+      coords: [61.583, 12.667],
+      across: 260,
+    },
+    sundborn: {
+      name: 'Sundborn',
+      text: 'A village of some 760 people, a few kilometres outside Falun. It would be like any other, if Carl and Karin Larsson had not lived here. Their house is a museum.',
+      source: 'https://en.wikipedia.org/wiki/Sundborn',
+      coords: [60.667, 15.767],
+      across: 80,
     },
   },
 })
