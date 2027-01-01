@@ -106,9 +106,10 @@ const css = `
   & .contents h2, & .index .body > h2 { display: table; padding: 5px 18px 4px; margin-left: -6px; border: 2.5px solid #7a2a1c; border-radius: 4px; rotate: -1.5deg; font-size: 27px; }
   & .award-table { position: fixed; inset: 0; pointer-events: none; display: grid; place-items: center; overflow: hidden;
     & .sheet { width: min(46vw, 40vh, 300px); aspect-ratio: 1; filter: drop-shadow(0 26px 18px #0007); }
-    & p { position: absolute; top: calc(50% + min(26vw, 22vh, 170px)); display: grid; justify-items: center; padding: 8px 26px 10px; background: ${CREAM}; color: ${INK}; border-radius: 6px; box-shadow: 0 8px 26px #0008; & b { font: 700 28px/1.1 'Stardos Stencil', var(--title); color: #7a2a1c; } & span { font: 600 14px var(--text); order: -1; } }
-    & i { position: absolute; aspect-ratio: 1; border-radius: 50%; border: 3px solid #fff6dc; } }
-  &.award :is(.marks, .over, .corner-turn, .mark-it) { visibility: hidden; } & > .skip { position: fixed; left: 50%; top: 26px; translate: -50%; padding: 8px 22px; border-radius: 99px; background: #fffaf0e0; font-weight: 700; box-shadow: 0 4px 14px #0004; } & > .skip:hover { background: #ffe9a8; }
+    & > p { position: absolute; top: calc(50% + min(26vw, 22vh, 170px)); display: grid; justify-items: center; padding: 8px 26px 10px; background: ${CREAM}; color: ${INK}; border-radius: 6px; box-shadow: 0 8px 26px #0008; & b { font: 700 28px/1.1 'Stardos Stencil', var(--title); color: #7a2a1c; } & span { font: 600 14px var(--text); order: -1; } }
+    & > i { position: absolute; border-radius: 50%; border: 3px solid #fff6dc; }
+    &.new-ticket { & .sheet { width: auto; aspect-ratio: auto; } & > i { border-radius: 12px; } & > p { top: calc(50% + 130px); max-width: 94vw; text-align: center; } } }
+  &.award :is(.marks, button.over, .corner-turn, .mark-it) { visibility: hidden; } & > .skip { position: fixed; left: 50%; top: 26px; translate: -50%; padding: 8px 22px; border-radius: 99px; background: #fffaf0e0; font-weight: 700; box-shadow: 0 4px 14px #0004; } & > .skip:hover { background: #ffe9a8; }
   @container (max-aspect-ratio: 6 / 10) { & .front-cover .world { width: 84%; } }
   @container (max-height: 560px) { & .strap b { display: none; } & .front-cover { padding-top: 5%; } & .blurb { padding: 30px 24px 12px; & h3 { font-size: 24px; margin: 0; } & p { font-size: 14px; margin-top: 4px; } & .small { font-size: 12px; } } }`
 /** Its looks go to the page once, the first time somebody opens the logbook. */

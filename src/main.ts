@@ -114,6 +114,7 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   cruise,
   berthed: () => void scout(),
   tickets: (id) => logbook!.tickets(here!, id),
+  won: (id) => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) void logbook!.pocket(here!, id) },
   near: (id) => stage.near(id),
 })
 progress.onChange(() => { hud!.refresh(); stage.scores() })
@@ -147,7 +148,7 @@ async function scout() {
   const all = maps.map((path) => ({ path, load: fetched(places.get(path)!).catch(() => null) })) // if it fails, it is tried again when we come to it
   for (const { path, load } of all) {
     const got = await load
-    await wait(700)
+    do await wait(700); while (logbook!.isOpen) // so that the pages turn smoothly
     if (!still()) return
     if (got && !ready.has(path)) ready.set(path, raise(places.get(path)!, got))
   }
