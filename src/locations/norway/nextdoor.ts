@@ -1,6 +1,8 @@
 // Sweden, Finland and a corner of Russia: flat and pale, so that it is clear whose map this is.
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
+import { known } from '@/engine/answers'
+import { within } from '@/engine/border'
 import { clipper } from '@/engine/clip'
 import type { Kit } from '@/engine/kit'
 import { groundName } from '@/engine/names'
@@ -19,7 +21,6 @@ export function nextDoor(kit: Kit, root: T.Object3D, { size, rim: { r, squeeze, 
   // The edge of the island, corner by corner, a hair wider so that you see the land in the cut.
   const edge = Array.from({ length: 72 }, (_, i): P2 => { const a = (i / 72) * TAU, u = Math.cos(a) * r * squeeze * 1.004, v = Math.sin(a) * r * 1.004; return [x + u * Math.cos(turn) + v * Math.sin(turn), z - u * Math.sin(turn) + v * Math.cos(turn)] })
   const clip = clipper(edge)
-  const within = (ring: P2[], px: number, pz: number) => ring.reduce((odd, b, i) => { const a = ring.at(i - 1)!; return a[1] > pz !== b[1] > pz && px < a[0] + ((pz - a[1]) / (b[1] - a[1])) * (b[0] - a[0]) ? !odd : odd }, false)
   const flat = { soft: false }, lands: { code: string; land: P2[] }[] = []
   for (const [i, { name, rings }] of data.neighbours.entries()) for (const ring of rings) {
     const land = clip(ring.map(([a, b]): P2 => [a * data.unit * size, b * data.unit * size]))
@@ -33,7 +34,7 @@ export function nextDoor(kit: Kit, root: T.Object3D, { size, rim: { r, squeeze, 
   const country = (px: number, pz: number) => lands.find(({ land }) => within(land, px, pz))?.code
   WOODS.forEach(([lat, lon, wide, n], k) => {
     const c = spot(lat, lon)
-    kit.forest(root, c.x, c.z, wide, n * 2, { size: 0.33, seed: lat, height: () => PLAIN + 0.02, skip: (px, pz) => !country(px, pz) || height(px, pz) > 0 || lakes.some((l) => within(l, px, pz)), kind: (p, px, pz, h, y) => kit.spruce(p, px, pz, h, y, { color: dice(px, k) > 0.5 ? '#7d9a7c' : '#8aa585' }) })
+    kit.forest(root, c.x, c.z, wide, n * 2, { size: 0.33, seed: lat, height: () => PLAIN + 0.02, skip: known((px: number, pz: number) => !country(px, pz) || height(px, pz) > 0 || lakes.some((l) => within(l, px, pz))), kind: (p, px, pz, h, y) => kit.spruce(p, px, pz, h, y, { color: dice(px, k) > 0.5 ? '#7d9a7c' : '#8aa585' }) })
   })
   // Names lie on the ground, along the country, as they are written there.
   for (const [text, lat, lon, h] of [['SVERIGE', 63.3, 16.6, 1], ['SUOMI\nFINLAND', 66.6, 26.4, 0.72]] as const) {

@@ -1,6 +1,7 @@
 // What lies on the map between the sights: lakes, rivers, glaciers, fields, forest, and small towns in the colours of their part of the country.
 // Everything asks how far it is to the rails, the ship routes and the landmarks before it stands anywhere, so a new line needs no changes here.
 import * as T from 'three'
+import { first, known } from '@/engine/answers'
 import { within } from '@/engine/border'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
 import { shine, type Kit, type P2 } from '@/engine/kit'
@@ -54,14 +55,15 @@ export function plots(raw: Height, sites: P2[]) {
 /** Digs the lakes and the rivers of Norway into the land. `raw` is the ground before that, with the beds of the railways in it, and `rail` how far it is to the nearest one. `taken` is where the landmarks and the flagpole stand: the rivers go around them. */
 export function waters(spot: Spot, raw: Height, rail: Height, taken: P2[]) {
   const free = (x: number, z: number) => Math.min(rail(x, z), ...taken.map(([a, b]) => Math.hypot(a - x, b - z) - 0.62))
-  const inland = lakes(spot, (ring) => {
+  const level = known((_x: number, _z: number, ring: P2[]) => {
     const hs = ring.map(([x, z]) => raw(x, z)).sort((a, b) => a - b)
     // A lake by the railway lies below the rails.
     const line = Math.min(...ring.filter(([x, z]) => rail(x, z) < 0.3).map(([x, z]) => raw(x, z) - 0.05))
-    return hs[Math.floor(hs.length / 2)] > 0.03 ? Math.max(0.02, Math.min(Math.max(0.05, hs[Math.floor(hs.length / 4)] - 0.02), line)) : undefined
-  })
+    return hs[Math.floor(hs.length / 2)] > 0.03 ? Math.max(0.02, Math.min(Math.max(0.05, hs[Math.floor(hs.length / 4)] - 0.02), line)) : NONE
+  }), NONE = -9
+  const inland = lakes(spot, (ring) => { const y = level(...ring[0], ring); return y === NONE ? undefined : y })
   const wet = (x: number, z: number) => inland.some((l) => shore(l, x, z, 0.01) < 0)
-  const rivers = water.rivers.map(({ name, at }): River => {
+  const course = (at: number[]) => {
     const line = new T.CatmullRomCurve3(Array.from({ length: at.length / 2 }, (_, i) => spot(at[i * 2], at[i * 2 + 1]).setY(0)), false, 'centripetal'), pts = line.getSpacedPoints(Math.ceil(line.getLength() / 0.05))
     // A river and a railway like the same valley. It keeps to one side of the rails, and crosses under them at once.
     const BANK = 0.2, E = 0.03
@@ -73,7 +75,13 @@ export function waters(spot: Spot, raw: Height, rail: Height, taken: P2[]) {
     let y = 9
     for (const p of pts) { y = Math.min(y, Math.max(0.012, raw(p.x, p.z) - (rail(p.x, p.z) < 0.3 ? 0.07 : 0.015))); p.y = y }
     for (let n = 0; n < 6; n++) pts.forEach((p, i) => { if (i && i < pts.length - 1) p.y = Math.min(p.y, (pts[i - 1].y + p.y + pts[i + 1].y) / 3) })
-    return { pts, wide: WIDE[name] ?? 0.065 }
+    return pts
+  }
+  const ask = known((_i: number, _k: number, f: () => number) => f())
+  const rivers = water.rivers.map(({ name, at }): River => {
+    let own: T.Vector3[] | undefined
+    const run = () => (own ??= course(at)), n = ask(0, 0, () => run().length)
+    return { pts: Array.from({ length: n }, (_, i) => new T.Vector3(ask(i, 1, () => run()[i].x), ask(i, 2, () => run()[i].y), ask(i, 3, () => run()[i].z))), wide: WIDE[name] ?? 0.065 }
   })
   const near = new Map<string, [T.Vector3, number][]>(), REACH = 0.3, cell = (v: number) => Math.floor(v / REACH)
   for (const { pts, wide } of rivers) for (const p of pts) { const k = `${cell(p.x)},${cell(p.z)}`; if (!near.has(k)) near.set(k, []); near.get(k)!.push([p, wide]) }
@@ -212,12 +220,13 @@ export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, t
   /** The nearest free and fairly level spots around a place. */
   const plots = (lat: number, lon: number, n: number, gap: number, wet = false, wide = 0.09) => {
     const c = spot(lat, lon), found: P2[] = []
-    for (let i = 0; i < 260 && found.length < n; i++) {
-      const a = i * 2.4 + lat * 9, r = 0.055 * Math.sqrt(i), x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r, hs = [0, 1, 2, 3].map((k) => height(x + Math.cos((k * TAU) / 4) * wide, z + Math.sin((k * TAU) / 4) * wide)), low = Math.min(...hs), high = Math.max(...hs)
-      if (wet ? height(x, z) < -0.02 || height(x, z) > 0.09 || low > 0.03 : low < 0.012 || high - low > 0.13) continue
-      if (rail(x, z) < 0.14 + wide || lake(x, z) < 0.14 || !room(x, z, 0.12) || !apart(x, z, gap) || !inland(x, z)) continue
-      found.push([x, z]); built.push([x, z])
+    const at = (i: number): P2 => { const a = i * 2.4 + lat * 9, r = 0.055 * Math.sqrt(i); return [c.x + Math.cos(a) * r, c.z + Math.sin(a) * r] }
+    const fits = (i: number) => {
+      const [x, z] = at(i), hs = [0, 1, 2, 3].map((k) => height(x + Math.cos((k * TAU) / 4) * wide, z + Math.sin((k * TAU) / 4) * wide)), low = Math.min(...hs), high = Math.max(...hs)
+      if (wet ? height(x, z) < -0.02 || height(x, z) > 0.09 || low > 0.03 : low < 0.012 || high - low > 0.13) return false
+      return !(rail(x, z) < 0.14 + wide || lake(x, z) < 0.14 || !room(x, z, 0.12) || !apart(x, z, gap) || !inland(x, z))
     }
+    for (let i = 0; found.length < n && (i = first(i, 260, fits)) < 260; i++) { found.push(at(i)); built.push(at(i)) }
     return found
   }
 
@@ -235,11 +244,13 @@ export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, t
     }
   }
   // Farms among the fields.
-  for (let i = 0, n = 0; i < 2600 && n < BARNS; i++) {
-    const [lat, lon, km] = FARMS[i % FARMS.length], c = spot(lat, lon), a = dice(i, 21) * TAU, r = Math.sqrt(dice(i, 22)) * km * KM, x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r, h = height(x, z)
-    if (h < 0.04 || !farmed(x, z, 100) || rail(x, z) < 0.3 || lake(x, z) < 0.25 || !room(x, z, 0.25) || !apart(x, z, 0.5) || !inland(x, z, 0.3) || Math.abs(height(x + 0.2, z) - h) > 0.08 || Math.abs(height(x, z + 0.2) - h) > 0.08) continue
-    n++
-    const turn = dice(i, 23) * TAU
+  const yard = (i: number): P2 => { const [lat, lon, km] = FARMS[i % FARMS.length], c = spot(lat, lon), a = dice(i, 21) * TAU, r = Math.sqrt(dice(i, 22)) * km * KM; return [c.x + Math.cos(a) * r, c.z + Math.sin(a) * r] }
+  const ploughed = (i: number) => {
+    const [x, z] = yard(i), h = height(x, z)
+    return !(h < 0.04 || !farmed(x, z, 100) || rail(x, z) < 0.3 || lake(x, z) < 0.25 || !room(x, z, 0.25) || !apart(x, z, 0.5) || !inland(x, z, 0.3) || Math.abs(height(x + 0.2, z) - h) > 0.08 || Math.abs(height(x, z + 0.2) - h) > 0.08)
+  }
+  for (let i = 0, n = 0; n < BARNS && (i = first(i, 2600, ploughed)) < 2600; i++, n++) {
+    const [x, z] = yard(i), turn = dice(i, 23) * TAU
     house(x, z, turn, '#b23a2e', '#5b5f66', { w: 0.14, d: 0.25, h: 0.1, up: 0.08 }); house(x + Math.cos(turn) * 0.23, z - Math.sin(turn) * 0.23, turn + TAU / 4, '#f6f3ea', '#7a3f35', { w: 0.11, d: 0.15 })
   }
   // Lighthouses, each on its rock.
@@ -257,12 +268,15 @@ export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, t
 
   // Forest: dark spruce in the east and in Trøndelag, birch up north and near the tree line, which comes down from 1,100 metres to almost nothing.
   const cone = new T.ConeGeometry(1, 1, 6, 1, true).translate(0, 0.5, 0), crown = new T.IcosahedronGeometry(1, 0), DARK = ['#2f6148', '#2a5641', '#38694c', '#33664a'], PALE = ['#8dbb52', '#7fb04c', '#9cc65c']
-  for (let i = 0, n = 0; i < 40000 && n < 2800; i++) {
-    const x = -21 + 36 * dice(i, 1), z = -23 + 42 * dice(i, 2), h = height(x, z); if (h < 0.05) continue
-    const line = lerp(0.72, 0.3, ramp(-z, -4, 18)), who = county(x, z), [thick, dark] = WOODS[who ?? ''] ?? [0, 0]
-    if (h > line || dice(i, 3) > thick * (0.85 + 0.5 * Math.sin(x * 2.3) * Math.sin(z * 1.9)) * (h > line * 0.75 ? 0.5 : 1) || (farmed(x, z, 100) && dice(i, 4) > 0.12)) continue
-    if (rail(x, z) < 0.19 || lake(x, z) < 0.09 || !room(x, z, 0.08) || !apart(x, z, 0.17) || !inland(x, z)) continue
-    n++
+  const tree = (i: number) => { const x = -21 + 36 * dice(i, 1), z = -23 + 42 * dice(i, 2); return { x, z, h: height(x, z), line: lerp(0.72, 0.3, ramp(-z, -4, 18)) } }
+  const grows = (i: number) => {
+    const { x, z, h, line } = tree(i); if (h < 0.05) return false
+    const [thick] = WOODS[county(x, z) ?? ''] ?? [0]
+    return !(h > line || dice(i, 3) > thick * (0.85 + 0.5 * Math.sin(x * 2.3) * Math.sin(z * 1.9)) * (h > line * 0.75 ? 0.5 : 1) || (farmed(x, z, 100) && dice(i, 4) > 0.12)
+      || rail(x, z) < 0.19 || lake(x, z) < 0.09 || !room(x, z, 0.08) || !apart(x, z, 0.17) || !inland(x, z))
+  }
+  for (let i = 0, n = 0; n < 2800 && (i = first(i, 40000, grows)) < 40000; i++, n++) {
+    const { x, z, h, line } = tree(i), who = county(x, z), [, dark] = WOODS[who ?? ''] ?? [0, 0]
     const size = (0.21 + 0.13 * dice(i, 5)) * (who === 'finnmark' ? 0.75 : 1), spruce = dice(i, 6) < dark * (h > line * 0.8 ? 0.6 : 1)
     if (spruce) for (const [r, high, y] of [[0.33, 0.62, 0.02], [0.23, 0.56, 0.44]]) kit.mesh(root, cone, DARK[i % 4], x, h - 0.02 + y * size, z).scale.set(r * size, high * size, r * size)
     else { kit.box(root, '#ece7dc', 0.05 * size, 0.5 * size, 0.05 * size, x, h - 0.02, z); const c = kit.mesh(root, crown, PALE[i % 3], x, h - 0.02 + 0.66 * size, z); c.scale.set(0.27 * size, 0.36 * size, 0.27 * size); c.rotation.y = i }

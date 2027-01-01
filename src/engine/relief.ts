@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { known } from './answers'
+import { known, shade } from './answers'
 import { dice, lerp, ramp } from './ease'
 import { colour, type Kit } from './kit'
 
@@ -58,7 +58,7 @@ export function readRelief(data: ReliefData, { perKm, rise, rim, squeeze = 1, tu
   const locate = (lat: number, lon: number) => { const [x, z] = at(lat, lon); return new T.Vector3(x, Math.max(0, height(x, z)), z) }
   /** `tint` picks a colour from metres above sea level, how steep it is (0 flat, 1 is 45 degrees in the scene), and a dice for variety. `step` is the size of the triangles. */
   function build(kit: Kit, parent: T.Object3D, tint: (metres: number, steep: number, wobble: number, x: number, z: number) => string, step = unit) {
-    const pos: number[] = [], col: number[] = [], c = new T.Color(), n = Math.ceil(rim / step), row = 2 * n + 1
+    const pos: number[] = [], col: number[] = [], ask = shade((m: number, steep: number, wobble: number, x: number, z: number) => colour(tint(m, steep, wobble, x, z)).getHex()), pots = new Map<number, T.Color>(), n = Math.ceil(rim / step), row = 2 * n + 1
     const spots = Array.from({ length: row * row }, (_, k) => {
       const i = (k % row) - n, j = Math.floor(k / row) - n
       let x = (i + 0.3 * (dice(i, j) - 0.5)) * step, z = (j + 0.3 * (dice(j, i) - 0.5)) * step
@@ -73,7 +73,7 @@ export function readRelief(data: ReliefData, { perKm, rise, rim, squeeze = 1, tu
         const ux = q[0] - p[0], uz = q[2] - p[2], vx = r[0] - p[0], vz = r[2] - p[2], flat = Math.abs(ux * vz - uz * vx)
         if (flat < 1e-6) continue // both ends pulled back to the rim
         const uy = q[1] - p[1], vy = r[1] - p[1], steep = Math.hypot(uy * vz - uz * vy, ux * vy - uy * vx) / flat, x = (p[0] + q[0] + r[0]) / 3, z = (p[2] + q[2] + r[2]) / 3
-        c.copy(colour(tint(Math.max(0, sample(metres, x, z, 0)), steep, dice(i * 2 + tri[1], j), x, z)))
+        const hex = ask(Math.max(0, sample(metres, x, z, 0)), steep, dice(i * 2 + tri[1], j), x, z); let c = pots.get(hex); if (!c) pots.set(hex, (c = new T.Color(hex)))
         for (const v of [p, q, r]) { pos.push(...v); col.push(c.r, c.g, c.b) }
       }
     }
