@@ -23,26 +23,55 @@ export type RailLivery = {
   slash?: string
   /** How far the front leans back: 0 is flat, 1 is an express. */
   rake: number
+  /** What it is built like. Without one it is a plain carriage or a tram, and the front follows `rake`. */
+  form?: Form
+  /** The side between the windows, and a thin line below them. */
+  band?: string
+  line?: string
 }
+/** A front from the rails up to the roof: how far behind the tip, how high and how wide, for a train that is 1 high and 1 wide. `glass` is the part of it that is windscreen. */
+type Shape = { front: [back: number, up: number, wide: number][]; glass: [from: number, to: number]; wide: number; split?: boolean; panes?: number; low?: boolean; ribs?: number; box?: boolean; doors: number[] }
+/** The fronts were drawn after photographs of the types, at https://no.wikipedia.org/wiki/Norske_tog */
+const FORMS = {
+  /** Stadler Flirt, type 74, 75 and 76: upright, with one tall sheet of glass, wide doors, a low floor and boxes all over the roof. */
+  flirt: { front: [[0.08, 0, 0.84], [0, 0.1, 0.88], [0, 0.4, 0.9], [0.1, 0.68, 0.92], [0.3, 0.94, 0.94], [0.48, 1, 1]], glass: [2, 4], wide: 0.94, low: true, box: true, doors: [-0.22, 0.22] },
+  /** Type 71 and 73, the airport train and the expresses: a long round nose with a small window high up. */
+  bulb: { front: [[0.16, 0, 0.66], [0, 0.1, 0.6], [0, 0.3, 0.6], [0.14, 0.47, 0.68], [0.45, 0.68, 0.8], [0.86, 0.9, 0.9], [1.15, 0.985, 0.97], [1.4, 1, 1]], glass: [4, 5], wide: 0.86, doors: [-0.36, 0.36] },
+  /** Type 78, the newer airport train: the same length, but the glass goes far down. */
+  arrow: { front: [[0.2, 0, 0.7], [0, 0.08, 0.64], [0, 0.24, 0.66], [0.24, 0.42, 0.74], [0.75, 0.74, 0.86], [1.15, 0.94, 0.95], [1.45, 1, 1]], glass: [3, 5], wide: 0.8, doors: [-0.38, 0.38] },
+  /** Type 72: a sloping front in a colour of its own. */
+  slope: { front: [[0.1, 0, 0.84], [0, 0.12, 0.84], [0, 0.4, 0.86], [0.26, 0.72, 0.91], [0.5, 0.94, 0.95], [0.7, 1, 1]], glass: [2, 4], wide: 0.82, doors: [-0.2, 0.2] },
+  /** Type 69, from 1970: flat as a door, with two windows to look out of. */
+  flat: { front: [[0, 0, 0.98], [0, 0.5, 0.98], [0.05, 0.86, 0.98], [0.14, 1, 0.98]], glass: [1, 2], wide: 0.88, split: true, panes: 7, ribs: 6, doors: [-0.3, 0.3] },
+  /** Type 93, the diesel: short and round, nearly all glass in front. */
+  drop: { front: [[0.14, 0, 0.8], [0, 0.1, 0.8], [0.03, 0.3, 0.84], [0.2, 0.64, 0.9], [0.48, 0.92, 0.95], [0.66, 1, 1]], glass: [2, 4], wide: 0.9, low: true, doors: [-0.12] },
+  /** Carriages behind an engine: window after window, and a door at each end. */
+  coach: { front: [], glass: [0, 0], wide: 1, panes: 8, ribs: 9, doors: [-0.44, 0.44] },
+} satisfies Record<string, Shape>
+export type Form = keyof typeof FORMS
 const RAIL = {
   /** Vy's Flirt trains: Oslo and all around it, Vestfold, Østfold, Gjøvik, Mjøsa, and Bergen–Voss. */
-  vy: { body: '#0f6b5f', roof: '#a9b2b4', skirt: '#0b4d46', doors: '#17877a', rake: 0.6 },
+  vy: { body: '#0f6b5f', roof: '#a9b2b4', skirt: '#0b4d46', doors: '#17877a', rake: 0.6, form: 'flirt' },
   /** Class 72: silver with a green band. The Jæren line, and some local trains around Oslo. */
-  silver: { body: '#dde2e3', roof: '#9aa3a7', skirt: '#1f8a7d', doors: '#e8833a', rake: 0.45 },
+  silver: { body: '#d3d9db', roof: '#9aa3a7', nose: '#1f7f86', skirt: '#1f7f86', doors: '#e8833a', rake: 0.45, form: 'slope' },
+  /** Class 69, the old local trains: red and grey. Lines L1 and L2 in Oslo have them still, for the new ones are years late (https://www.vy.no/vygruppen/presse-og-nyheter/2026/3479236). */
+  local: { body: '#d4322e', roof: '#8b9196', nose: '#b3b8ba', band: '#b3b8ba', doors: '#e5672f', rake: 0.05, form: 'flat' },
   /** The carriages over the mountain to Bergen, behind a silver engine. */
-  bergen: { body: '#1d5a49', roof: '#8d979a', skirt: '#17463a', rake: 0 },
+  bergen: { body: '#1d5a49', roof: '#8d979a', skirt: '#17463a', rake: 0, form: 'coach' },
   /** SJ on the Dovre line: pale, with a blue front and a red slash. */
-  dovre: { body: '#e6e9ec', roof: '#9aa3ad', nose: '#2458b8', slash: '#e0486a', rake: 0.85 },
+  dovre: { body: '#dfe3e8', roof: '#9aa3ad', nose: '#27397a', skirt: '#27397a', slash: '#e0486a', rake: 0.85, form: 'bulb' },
   /** SJ's local trains around Trondheim. */
-  trondelag: { body: '#262e42', roof: '#8d95a0', nose: '#2f7fd8', doors: '#e0507a', rake: 0.6 },
+  trondelag: { body: '#262e42', roof: '#8d95a0', nose: '#2f7fd8', doors: '#e0507a', rake: 0.6, form: 'flirt' },
   /** SJ's diesel trains to Røros and on the Meråker line. */
-  roros: { body: '#22366e', roof: '#6d7684', slash: '#e0486a', rake: 0.5 },
-  rauma: { body: '#e3e7ea', roof: '#8f979f', nose: '#1f3468', rake: 0.5 },
+  roros: { body: '#22366e', roof: '#6d7684', slash: '#e0486a', rake: 0.5, form: 'drop' },
+  rauma: { body: '#e3e7ea', roof: '#8f979f', nose: '#1f3468', rake: 0.5, form: 'drop' },
   /** The carriages behind the red engine on the Nordland line. */
-  nordland: { body: '#d9dee2', roof: '#6d7684', skirt: '#22366e', slash: '#e0486a', rake: 0 },
+  nordland: { body: '#d9dee2', roof: '#6d7684', skirt: '#22366e', slash: '#e0486a', rake: 0, form: 'coach' },
   /** Go-Ahead, Oslo–Kristiansand–Stavanger. */
-  sorlandet: { body: '#1f3f9c', roof: '#8d97a5', skirt: '#18307a', rake: 0.85 },
-  flytoget: { body: '#c3cacd', roof: '#98a2a6', doors: '#a9b3b7', rake: 0.95 },
+  sorlandet: { body: '#1f3f9c', roof: '#8d97a5', skirt: '#18307a', rake: 0.85, form: 'bulb' },
+  flytoget: { body: '#c3cacd', roof: '#98a2a6', doors: '#a9b3b7', rake: 0.95, form: 'bulb' },
+  /** The newer airport train, type 78: darker, with an orange line all the way round (https://no.wikipedia.org/wiki/Type_78_(motorvognsett)). */
+  flytoget78: { body: '#8d9499', roof: '#70777c', doors: '#7b8287', line: '#f07d2c', rake: 0.95, form: 'arrow' },
   /** The Oslo metro. */
   metro: { body: '#eef1f2', roof: '#c3cacd', nose: '#262a33', rake: 0.12 },
   /** The Oslo tram, SL18. */
@@ -57,15 +86,57 @@ const SERVICE: Partial<Record<Rail, string[]>> = { bergen: ['bergen'], nordland:
 /** What runs on rails of its own, and stays when a train that somebody is on needs the line. */
 const CITY: unknown[] = ['metro', 'oslotram', 'bybanen']
 
-type Size = { len: number; h: number; w: number; y?: number; x?: number }
+/** `arm`: this carriage takes the power from the wire. */
+type Size = { len: number; h: number; w: number; y?: number; x?: number; arm?: boolean }
+
+/** What takes the power from the wire, folded out of the roof. */
+const arm = (kit: Kit, o: P, x: number, h: number, w: number, up = true) => { const k = h * (up ? 0.34 : 0.08); kit.box(o, '#3a4048', h * 0.5, h * 0.05, w * 0.5, x, h * 1.08, 0); kit.rod(o, '#3a4048', [x - h * 0.2, h * 1.12, 0], [x + h * 0.22, h * 1.12 + k * 0.5, 0], h * 0.022); kit.rod(o, '#3a4048', [x + h * 0.22, h * 1.12 + k * 0.5, 0], [x - h * 0.1, h * 1.12 + k, 0], h * 0.022); kit.box(o, '#3a4048', h * 0.07, h * 0.03, w * 0.7, x - h * 0.1, h * 1.12 + k, 0) }
+
+/** A carriage of a real type, from FORMS. */
+function typed(kit: Kit, o: P, c: RailLivery, f: Shape, { len, h, w, y = 0, arm: wire }: Size, front: boolean, rear: boolean) {
+  const a = len / 2, D = Math.min(h * (f.front.at(-1)?.[0] ?? 0), len * 0.45), q = f.front.length ? D / f.front.at(-1)![0] : 0, l = rear ? a - D : a, r = front ? a - D : a, mid = (r - l) / 2, long = r + l
+  const side = (color: Parameters<Kit['box']>[1], from: number, to: number, up: number, high: number, out: number) => kit.box(o, color, to - from, h * high, w * out, (from + to) / 2, h * up, 0)
+  /** Cut from the side, and then narrowed towards the tip. */
+  const taper = (color: string, line: [number, number, number][], wide: number, s: number) => { const g = kit.cut(o, color, line.map(([b, u]): [number, number] => [s * (a - b * q), u * h]), w * wide).geometry, p = g.attributes.position; for (let i = 0; i < p.count; i++) { let best = line[0], d = Infinity; for (const v of line) { const e = Math.abs(p.getX(i) - s * (a - v[0] * q)) + Math.abs(p.getY(i) - v[1] * h); if (e < d) { d = e; best = v } } p.setZ(i, p.getZ(i) * best[2]) } g.computeVertexNormals() }
+  side(c.body, -l, r, 0, 1, 1)
+  for (const s of [...(front ? [1] : []), ...(rear ? [-1] : [])]) {
+    const end = f.front.at(-1)!, pane = f.front.slice(f.glass[0], f.glass[1] + 1)
+    taper(c.nose ?? c.body, [...f.front, [end[0], 0, 1]], 1, s)
+    taper('#151a22', [...pane.map(([b, u, k]): [number, number, number] => [b - 0.035, u + (u > 0.5 ? 0.012 : 0), k]), ...pane.map(([b, u, k]): [number, number, number] => [b + 0.1, u - 0.02, k]).reverse()], f.wide, s)
+    const [tb, tu, tk] = f.front[1]
+    if (f.split) { kit.box(o, c.nose ?? c.body, h * 0.06, h * 0.44, w * 0.09, s * (a + h * 0.012), h * 0.47, 0); kit.box(o, kit.glow('#ffb84a', '#ffd98a'), h * 0.04, h * 0.07, w * 0.4, s * (a - h * 0.075), h * 0.89, 0) }
+    for (const v of [-1, 1]) kit.box(o, kit.glow('#fff2b8', '#fff7dd'), h * 0.05, h * 0.07, w * 0.17, s * (a - (f.split ? 0 : tb) * q + h * 0.005), h * (f.split ? 0.3 : Math.max(0.2, tu + 0.1)), v * w * tk * 0.34)
+    if (c.line) kit.box(o, c.line, h * 0.03, h * 0.045, w * tk * 1.02, s * a, h * 0.17, 0)
+    if (!f.split) kit.box(o, '#23272e', h * 0.14, h * 0.08, w * tk * 0.8, s * (a - h * 0.14), -h * 0.06, 0)
+  }
+  // From the bottom up: skirt, line, band, windows, doors.
+  if (c.skirt) side(c.skirt, -l, r, 0, 0.17, 1.014)
+  if (c.line) side(c.line, -l - (rear ? D * 0.25 : 0), r + (front ? D * 0.25 : 0), 0.3, 0.05, 1.014)
+  const pad = h * 0.1, up = f.low ? 0.36 : 0.46, high = f.low ? 0.44 : 0.3
+  if (c.band) side(c.band, -l, r, up - 0.07, high + 0.14, 1.014)
+  if (f.panes) { const n = Math.max(3, Math.round(f.panes * Math.min(1, long / len + 0.1))), step = (long - pad * 2) / n; for (let i = 0; i < n; i++) side(kit.window, -l + pad + (i + 0.14) * step, -l + pad + (i + 0.86) * step, up, high, 1.03) }
+  else side(kit.window, -l + pad * (rear ? 0.2 : 1), r - pad * (front ? 0.2 : 1), up, high, 1.03)
+  const door = Math.min(len * (f.low ? 0.13 : 0.075), h * (f.low ? 0.62 : 0.42)), paint = c.doors ?? c.ends ?? c.body
+  for (const u of f.doors) { const x = mid + u * long * (front || rear ? 0.92 : 1); side(paint, x - door / 2, x + door / 2, 0.05, 0.82, 1.045); for (const v of f.low ? [-1, 1] : [0]) side(kit.window, x + v * door * 0.24 - door * (f.low ? 0.17 : 0.26), x + v * door * 0.24 + door * (f.low ? 0.17 : 0.26), 0.42, 0.34, 1.055) }
+  if (c.slash) { const u = front ? r - h * 0.5 : rear ? -l + h * 0.5 : r - h * 0.45; kit.cut(o, c.slash, [[u - h * 0.28, 0], [u - h * 0.08, 0], [u + h * 0.32, h], [u + h * 0.12, h]], w * 1.05) }
+  // The roof, and the rubber between the carriages.
+  side(c.roof, -l + h * 0.04, r - h * 0.04, 0.97, 0.09, 0.86)
+  if (f.box) for (const u of [-0.3, 0.02, 0.32]) kit.box(o, '#7f888b', long * 0.2, h * 0.13, w * 0.6, mid + u * long, h * 1.05, 0)
+  if (f.ribs) for (let i = 0; i < f.ribs; i++) if (!wire || Math.abs((i + 0.5) / f.ribs - 0.5) > 0.2) kit.box(o, '#6f767b', h * 0.07, h * 0.05, w * 0.6, mid + ((i + 0.5) / f.ribs - 0.5) * long * 0.9, h * 1.05, 0)
+  if (wire) arm(kit, o, mid, f.box ? h * 1.06 : h, w)
+  for (const s of [...(front ? [] : [1]), ...(rear ? [] : [-1])]) kit.box(o, '#2b2f37', h * 0.16, h * 0.8, w * 0.78, s * (a + h * 0.06), h * 0.06, 0)
+  if (y > 0.015) for (const u of f.low ? [-0.42, 0.42] : [-0.33, 0.33]) kit.box(o, '#262a33', f.low ? h * 0.5 : len * 0.2, y, w * 0.72, u * len * (f.low && (front || rear) ? 0.86 : 1), -y, 0)
+  if (y > 0.015 && !f.low) kit.box(o, '#4b5058', len * 0.3, y * 0.5, w * 0.6, 0, -y * 0.5, 0)
+}
 
 /** One carriage, in one of the colours above or in those of another country. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. `y` is the bottom of the body. */
-export function railcar(kit: Kit, g: P, name: Rail | RailLivery, { len, h, w, y = 0.05, x = 0, nose = 0 }: Size & { nose?: -1 | 0 | 1 | 2 }) {
+export function railcar(kit: Kit, g: P, name: Rail | RailLivery, { len, h, w, y = 0.05, x = 0, nose = 0, arm: wire }: Size & { nose?: -1 | 0 | 1 | 2 }) {
   tag(g, typeof name === 'string' ? name : 'train')
   if (typeof name === 'string' && name in SERVICE) carries(g, ...SERVICE[name]!)
   if (!CITY.includes(name)) g.userData.train = true
   const c: RailLivery = typeof name === 'string' ? RAIL[name] : name, a = len / 2, back = h * 0.9 * c.rake, front = nose === 1 || nose === 2, rear = nose === -1 || nose === 2
   const o = kit.group(g, x, y, 0), chin = Math.min(h * 0.12, back)
+  if (c.form) { typed(kit, o, c, FORMS[c.form], { len, h, w, y, arm: wire }, front, rear); return g }
   const end = (s: number, on: boolean): [number, number][] => (on ? [[s * (a - chin), 0], [s * a, h * 0.2], [s * (a - back * 0.25), h * 0.45], [s * (a - back), h]] : [[s * a, 0], [s * a, h]])
   kit.cut(o, c.body, [...end(1, front), ...end(-1, rear).reverse()], w)
   if (c.skirt) kit.box(o, c.skirt, len - h * 0.03 - (front ? chin : 0) - (rear ? chin : 0), h * 0.2, w * 1.02, ((rear ? chin : 0) - (front ? chin : 0)) / 2, 0, 0)
@@ -99,10 +170,12 @@ export type EngineLivery = {
   nose?: string
   /** How far the upper half of the front leans back. */
   lean?: number
+  /** It burns oil, and needs no wire. */
+  diesel?: boolean
 }
 const ENGINES = {
   /** The Di 4 on the Nordland line, the one red engine left. */
-  nordland: { body: '#c8322c', line: '#eceae4', roof: '#4a4f58' },
+  nordland: { body: '#c8322c', line: '#eceae4', roof: '#4a4f58', lean: 0.1, diesel: true },
   /** The El 18 in front of the Bergen train. */
   bergen: { body: '#b9c0c4', line: '#5d666d', roof: '#7d868b' },
 }
@@ -121,6 +194,8 @@ export function engine(kit: Kit, g: P, name: keyof typeof ENGINES | EngineLivery
     for (const v of [-1, 1]) kit.box(o, kit.glow('#fff2b8', '#fff7dd'), h * 0.06, h * 0.1, w * 0.16, s * a, h * 0.2, v * w * 0.3)
   }
   kit.box(o, c.vents ?? '#39404a', len * 0.34, h * 0.24, w * 1.024, 0, h * 0.58, 0); kit.box(o, c.roof, len * 0.72, h * 0.1, w * 0.72, 0, h, 0)
+  if (c.diesel) for (const u of [-0.2, 0.04, 0.22]) kit.disk(o, '#33383f', h * 0.14, h * 0.08, u * len, h * 1.08, 0, h * 0.14, 10)
+  else { arm(kit, o, -len * 0.24, h, w); arm(kit, o, len * 0.24, h, w, false) }
   if (y > 0.015) for (const u of [-0.29, 0.29]) kit.box(o, '#262a33', len * 0.28, y, w * 0.72, u * len, -y, 0)
   return g
 }
@@ -133,7 +208,7 @@ export function turns(kit: Kit, root: P, every: (f: (t: number) => void) => void
   const sets = draws.map((draw) => cars.map((g, i) => [false, true].map((tail) => { if (tail && !(draw.hauled && (!i || i === n - 1))) return; const c = kit.live(g); draw(c, tail ? n - 1 - i : i, n); return c })))
   let turn = 0, first = true, seen = false, fresh = true, known = false, tail = false, last = -1
   cars.forEach((g) => { g.userData.turns = true })
-  const dress = () => sets.forEach((set, j) => set.forEach(([a, b]) => { a!.visible = j === turn && !(tail && b); if (b) b.visible = j === turn && tail }))
+  const dress = () => { for (const g of cars) g.userData.shows = turn; sets.forEach((set, j) => set.forEach(([a, b]) => { a!.visible = j === turn && !(tail && b); if (b) b.visible = j === turn && tail })) }
   dress()
   every(() => {
     const on = cars.map((c) => c.visible), i = on.findIndex((v, k) => v && on[k + 1])
@@ -149,10 +224,10 @@ export function turns(kit: Kit, root: P, every: (f: (t: number) => void) => void
   return cars
 }
 
-/** A whole train for `turns`, with its engine if it has one. `voyages` are the journeys it takes people on, next to those in SERVICE. */
-export function consist(kit: Kit, name: Rail, size: Size, ...voyages: string[]): Draw {
+/** A whole train for `turns`, with its engine if it has one. `voyages` are the journeys it takes people on, next to those in SERVICE. With `size.cars` it is shorter than the others on its line. */
+export function consist(kit: Kit, name: Rail, { cars = Infinity, ...size }: Size & { cars?: number }, ...voyages: string[]): Draw {
   const hauled = name in ENGINES
-  return Object.assign<Draw, { hauled: boolean }>((g, i, n) => { if (hauled && !i) engine(kit, g, name as keyof typeof ENGINES, size); else railcar(kit, g, name, { ...size, nose: hauled || (i && i < n - 1) ? 0 : i ? -1 : 1 }); if (voyages.length) carries(g, ...voyages) }, { hauled })
+  return Object.assign<Draw, { hauled: boolean }>((g, i, all) => { const n = Math.min(all, cars); if (i >= n) return; if (hauled && !i) engine(kit, g, name as keyof typeof ENGINES, size); else railcar(kit, g, name, { arm: !hauled && i === 1, ...size, nose: hauled || (i && i < n - 1) ? 0 : i ? -1 : 1 }); if (voyages.length) carries(g, ...voyages) }, { hauled })
 }
 
 export type BusLivery = { body: string; front?: string; rear?: string; roof?: string; skirt?: string; slash?: string; mark?: string }

@@ -9,9 +9,10 @@ import * as vehicles from '@/locations/norway/vehicles'
 /** Along the rails, counted from the back of the hall: where the trains are out of sight under the roof, its east end, the platforms, where they stop, and where four tracks have become three and then two. */
 const GONE = 1, HALL = 1.72, PLATFORM: P2 = [1.72, 5.4], STOP = 5.15, THROAT = 7.15, BRIDGE = 8.45, EAST: P2 = [9.1, 10.4]
 /** How far a track is to the south of the middle, at the platforms, under the ring road and on the open line. */
-const TRACKS = { in: [-0.66, -0.27, -0.13], west: [-0.22, -0.27, -0.27], out: [0.22, 0, 0.13], south: [0.66, 0.27, 0.27] } as const
+const TRACKS = { in: [-0.66, -0.27, -0.13], west: [-0.22, -0.27, -0.27], out: [0.22, 0, 0.13], south: [0.66, 0.31, 0.31] } as const
+const TRACKS_END = [-0.66, 0.22, 0.66]
 /** The Follo line really is a tunnel nearly all the way to Ski. Here it is in the open until the foot of Ekeberg. https://en.wikipedia.org/wiki/Follo_Line */
-const FOLLO: P2[] = [[15.85, 4.6], [16.4, 5.15], [16.55, 6], [16.2, 7], [15.3, 8.1], [13.9, 9.1], [12.35, 9.95], [11.2, 10.5]], MOUTH: P2 = [12.35, 9.95]
+const FOLLO: P2[] = [[15.9, 4.47], [16.42, 4.84], [16.74, 5.45], [16.74, 6.2], [16.3, 7.15], [15.35, 8.1], [13.9, 9.1], [12.35, 9.95], [11.2, 10.5]], MOUTH: P2 = [12.35, 9.95]
 
 const curve = (line: P2[]) => { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))); c.arcLengthDivisions = 600; return c }
 const spot = (c: T.Curve<T.Vector3>, s: number, off = 0): P2 => { const u = Math.min(1, Math.max(0, s / c.getLength())), v = c.getPointAt(u), d = c.getTangentAt(u); return [v.x - d.z * off, v.z + d.x * off] }
@@ -50,7 +51,9 @@ export function railway(kit: Kit, root: T.Object3D, G: number, { middle, long, l
   for (const s of [-1, 1]) for (let i = 0; i < 6; i++) kit.box(hall, kit.window, 0.19, 0.26, 0.02, (i - 2.5) * 0.25, 0.16, s * (D / 2 + 0.004))
   // Ridge after ridge along the tracks, with glass on the north side.
   for (let i = 0; i < 5; i++) { const z = (i - 2) * 0.4, roof = kit.group(hall, 0, 0.61, z); roof.rotation.y = Math.PI / 2; kit.cut(roof, '#57524e', [[-0.2, 0], [0.2, 0], [0, 0.17]], L); const glass = kit.box(kit.group(hall, 0, 0.7, z - 0.104), '#a9c4cf', L - 0.16, 0.012, 0.16); glass.rotation.x = -0.705 }
-  for (const off of [-0.66, -0.22, 0.22, 0.66]) { kit.box(hall, '#23262c', 0.02, 0.4, 0.33, L / 2 + 0.004, 0.04, off); kit.box(hall, '#f0b43c', 0.03, 0.025, 0.33, L / 2 + 0.006, 0.45, off) }
+  // Only the trains to the west go on through the hall, into the tunnel under the town. The other tracks end here, before a glass wall.
+  for (const off of TRACKS_END) { const g = place(HALL + 0.2, off); kit.box(hall, '#b9d0d8', 0.02, 0.42, 0.33, L / 2 + 0.004, 0.06, off); for (const k of [-0.1, 0, 0.1]) kit.box(hall, '#57524e', 0.03, 0.42, 0.014, L / 2 + 0.006, 0.06, off + k); kit.box(g, '#c8372d', 0.05, 0.06, 0.2, 0, 0.1, 0); kit.box(g, '#f6f1e4', 0.055, 0.02, 0.2, 0, 0.12, 0); for (const k of [-1, 1]) kit.box(g, '#4b5058', 0.12, 0.1, 0.03, -0.04, 0.05, k * 0.06) }
+  kit.box(hall, '#23262c', 0.02, 0.4, 0.33, L / 2 + 0.004, 0.04, -0.22); kit.box(hall, '#f0b43c', 0.03, 0.025, 0.33, L / 2 + 0.006, 0.45, -0.22)
   const old = carries(kit.group(root, 6.8, G, 3.5), ...ids); old.rotation.y = -Math.PI / 2 + dir(0.5); oldStation(kit, old, WHITE)
 
   // ---------- Akrobaten, the white bridge for people between Grønland and Barcode ----------
@@ -64,34 +67,36 @@ export function railway(kit: Kit, root: T.Object3D, G: number, { middle, long, l
   { const [x, z] = spot(lines.south, MOUTHAT), g = kit.group(root, x, G, z); g.rotation.y = dir(MOUTHAT, lines.south); kit.box(g, '#b9b2a6', 0.16, 0.5, 0.56, 0.08, 0, 0); kit.box(g, '#8fb56c', 1.1, 0.06, 0.62, 0.58, 0.48, 0); kit.box(g, '#8fb56c', 1, 0.49, 0.5, 0.62, 0, 0); kit.box(g, '#23252b', 0.02, 0.4, 0.34, -0.004, 0.02, 0) }
 
   // ---------- the trains ----------
-  const size = { len: 0.64, h: 0.22, w: 0.2, y: 0.03 }, GAP = 0.69, Y = G + 0.075, SPEED = 0.6, BRAKE = 2.2
+  const size = { len: 0.64, h: 0.22, w: 0.2, y: 0.03 }, GAP = 0.69, Y = G + 0.075, SPEED = 0.75, BRAKE = 2.2
   /** How far from the platform a train is, `s` seconds before it stops or after it has left. */
   const off = (s: number) => { const slow = (2 * BRAKE) / SPEED; return s < slow ? (SPEED * s * s) / (2 * slow) : BRAKE + SPEED * (s - slow) }
   const v = new T.Vector3(), w = new T.Vector3()
-  /** One track: every `round` seconds a train comes from one side, stands at the platform and goes on. `way` says for each visit which way it goes: 1 is out of the hall, -1 into it, and 0 in from the tunnel and back. */
-  const run = (c: T.CatmullRomCurve3, draws: vehicles.Draw[], round: number, at: number, way: (visit: number) => 1 | -1 | 0, hidden = (s: number) => s < GONE) => {
-    const end = c.getLength(), cars = vehicles.turns(kit, root, every, 3, draws)
+  /** What is to be seen on each track. Two trains of one kind never meet here, except those to the airport: who comes second stays away until the next time. */
+  const seen: string[] = [], alone = (me: number, name: string) => name.startsWith('flytoget') || !seen.some((n, i) => i !== me && n === name)
+  type Name = vehicles.Rail | [name: vehicles.Rail, cars: number, ...to: string[]]
+  /** One track: every `round` seconds a train comes in, stands at the platform and goes back the way it came, `side` 1 to the east and -1 into the tunnel under the town. */
+  const run = (c: T.CatmullRomCurve3, names: Name[], round: number, at: number, side: 1 | -1, hidden = (s: number) => s < GONE) => {
+    const end = c.getLength(), N = 4, me = seen.push('') - 1, kinds = names.map((n) => [n].flat()[0] as string); let out = false, last = NaN
+    const cars = vehicles.turns(kit, root, every, N, names.map((n) => { const [name, cars = N, ...to] = [n].flat() as [vehicles.Rail, number?, ...string[]]; return vehicles.consist(kit, name, { ...size, cars }, ...to) }))
     every((t) => {
-      const clock = t - at, visit = Math.floor(clock / round), k = clock - visit * round - round / 2, WAIT = 4, go = way(visit), far = off(Math.max(0, Math.abs(k) - WAIT)) * Math.sign(k), moved = go ? far * go : -Math.abs(far)
+      const clock = t - at, visit = Math.floor(clock / round), k = clock - visit * round - round / 2, WAIT = 5, far = off(Math.max(0, Math.abs(k) - WAIT)), spots = cars.map((_, i) => STOP - 0.3 + side * far - i * GAP), there = spots.map((s) => s > 0 && s < end && !hidden(s)), kind = kinds[cars[0].userData.shows as number]
+      if (visit !== last) { last = visit; seen[me] = ''; out = false }
+      if (!there.includes(true)) seen[me] = ''
+      else if (!seen[me] && !out) { if (alone(me, kind)) seen[me] = kind; else out = true }
       cars.forEach((g, i) => {
-        // Number 0 goes first.
-        const s = go < 0 ? STOP - 2 * GAP - 0.1 + moved + i * GAP : STOP - 0.3 + moved - i * GAP
-        g.visible = s > 0 && s < end && !hidden(s); if (!g.visible) return
-        c.getPointAt(s / end, v); c.getTangentAt(s / end, w).multiplyScalar(go || 1)
+        const s = spots[i]; g.visible = there[i] && !out; if (!g.visible) return
+        c.getPointAt(s / end, v); c.getTangentAt(s / end, w)
         g.position.set(v.x, Y, v.z); g.rotation.y = Math.atan2(-w.z, w.x); g.scale.setScalar(Math.max(0.01, Math.min(1, (end - s) * 2)))
       })
     })
   }
-  const of = (name: vehicles.Rail, ...to: string[]) => vehicles.consist(kit, name, size, ...to)
-  // Flytoget has silver trains and, since 2023, dark ones with an orange line: https://no.wikipedia.org/wiki/Type_78_(motorvognsett)
-  const dark: vehicles.Draw = (g, i, n) => { vehicles.railcar(kit, g, { body: '#4a4f57', roof: '#6d737b', skirt: '#e8792e', doors: '#5f656e', rake: 0.95 }, { ...size, nose: i ? (i === n - 1 ? -1 : 0) : 1 }) }
-  // North and east: Trondheim, Stockholm and the airport. The two tracks are out of step, so that trains meet.
-  run(lines.out, [of('vy', 'stockholm'), of('flytoget'), of('dovre')], 66, 26, () => 1)
-  run(lines.in, [of('flytoget'), of('dovre'), dark, of('vy', 'stockholm')], 74, 8, () => -1)
-  // South: through the Follo line towards Gothenburg, and back the next time.
-  run(lines.south, [of('vy', 'gothenburg')], 76, -6, (n) => (n % 2 ? -1 : 1), (s) => s < GONE || s > MOUTHAT + 0.5)
+  // North and east: Trondheim, Stockholm, the airport, and the old local trains to Lillestrøm. The two tracks are out of step, so that trains meet.
+  run(lines.out, [['vy', 4, 'stockholm'], ['flytoget', 3], 'silver', 'dovre', ['flytoget78', 4]], 84, 30, 1)
+  run(lines.in, [['flytoget', 3], 'dovre', ['flytoget78', 4], 'silver', ['vy', 4, 'stockholm']], 94, -4, 1)
+  // South: through the Follo line towards Gothenburg.
+  run(lines.south, [['vy', 4, 'gothenburg']], 103, -18, 1, (s) => s < GONE || s > MOUTHAT + 0.5)
   // West: they come out of the tunnel under the town, and leave the way they came.
-  run(lines.west, [of('bergen'), of('sorlandet')], 48, 20, () => 0)
+  run(lines.west, ['bergen', ['local', 3], 'sorlandet', ['local', 3]], 52, 20, -1)
 
   // The journeys follow the same rails.
   const rail = (c: T.CatmullRomCurve3, deep?: (d: number) => number) => { const { long, at } = curved(c, G + 0.08); return { long, at: (d: number) => ({ ...at(d), ...(deep && { deep: deep(d) }) }) } }, oslo = (c: T.CatmullRomCurve3): [number, number, string][] => [[...spot(c, 3.6), 'Oslo']]

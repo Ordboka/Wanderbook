@@ -9,8 +9,10 @@ import { fade, within as inside } from '@/engine/border'
 import { curved, onRails } from '@/engine/lane'
 import { home as seeThrough } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
+import { LOOKS, builder, pack, type District, type Look } from './districts'
 import { RIM, readEdge } from './edge'
 import place from './location'
+import { outland } from './outland'
 import { railway, survey } from './railway'
 import { BLOOD, screaming, strokes, sway } from './scream'
 
@@ -37,7 +39,7 @@ const beside = (lines: P2[][]) => {
 }
 
 export default defineScene(place, {
-  view: { yaw: 27, pitch: 46, distance: 75, target: [-0.8, 0, -2.6], portrait: { yaw: 27, pitch: 52, distance: 70, target: [-4.3, 0, -9] } },
+  view: { yaw: 27, pitch: 44, distance: 62, target: [0.2, 0, -2.2], portrait: { yaw: 27, pitch: 52, distance: 70, target: [-4.3, 0, -9] } },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     // The city reaches to R. The land around it, up to the rim, is pale: that is Akershus, and a bit of Buskerud.
     const R = 25, G = 0.3 // street level
@@ -54,7 +56,7 @@ export default defineScene(place, {
     const built = real.trim(([[59.9125, 10.637], [59.92, 10.6], [59.947, 10.62], [59.957, 10.66], [59.96, 10.69], [59.966, 10.725], [59.966, 10.762], [59.957, 10.79], [59.953, 10.83], [59.968, 10.885], [59.966, 10.95], [59.93, 10.95], [59.922, 10.87], [59.908, 10.85], [59.888, 10.85], [59.86, 10.835], [59.845, 10.8], [59.8506, 10.787], [59.8685, 10.785], [59.8775, 10.7765], [59.89, 10.7705], [59.901, 10.763], [59.906, 10.76], [59.915, 10.73], [59.912, 10.705], [59.9185, 10.69], [59.9205, 10.676], [59.917, 10.662]] as [number, number][]).map(([a, b]) => flat(a, b))).map(grow)
     kit.area(root, '#b9ca97', built, { y: G - 0.045, h: 0.055, soft: false })
     const town = along([59.9088, 10.7215], [59.9106, 10.729], [59.9112, 10.7345], [59.9085, 10.7358], [59.906, 10.7385], [59.9055, 10.7435], [59.9068, 10.7465], [59.909, 10.7495], [59.9088, 10.7545], [59.907, 10.759], [59.904, 10.764], [59.906, 10.772], [59.914, 10.779], [59.923, 10.772]).concat([[12.8, -8.6], [13.7, -10.8], [13.7, -13], [12, -15.4], [9.5, -16.6], [6, -16.8], [2, -16.6], [0, -16.4], [-0.6, -14.8], [-3, -13.6]], along([59.931, 10.72], [59.929, 10.71], [59.92, 10.7], [59.915, 10.7035], [59.9115, 10.713]))
-    kit.area(root, '#d9d2c1', town, { y: G - 0.04, h: 0.06 })
+    kit.area(root, '#c3baa8', town, { y: G - 0.04, h: 0.06 })
     // The Akerselva, from the lake in the forest to the fjord beside the opera.
     const river: P2[] = [[9.2, -22.5], [7.9, -20.9], [7.4, -19.2], [8.4, -17.6], [10, -16.4], [10.4, -14.9], [10.3, -13.7], [9.4, -12.6], [8.2, -11.9], [7.2, -10.6], ...along([59.9201, 10.7533], [59.9184, 10.7562], [59.9173, 10.7614], [59.9146, 10.7591], [59.9109, 10.7572], [59.9085, 10.7561], [59.907, 10.755])]
     const wet = kit.water('#3f8fae', '#a4dbe2')
@@ -177,8 +179,7 @@ export default defineScene(place, {
     // ---------- streets ----------
     const tops = ['#6a5a58', '#8a5648', '#75808a', '#a3654c']
     // Every part of town has its own colours: pale plaster in the west and by the fortress, ochre in the north, brick and strong colours east of the river.
-    const PALE = ['#f3ead6', '#e6d9bd', '#dde0d8', '#efd6b0', '#d8cbb6', '#cfd8d8'], WARM = ['#e6b987', '#edcf94', '#d99f6c', '#e8c9b8', '#c9d1b8'], EAST = ['#c4604a', '#d98d4a', '#dfae4c', '#b5533c', '#dba58c', '#8fa9a0', '#a94a3c'], BRICK = ['#b5533c', '#a4523c', '#c98a68', '#8f4433']
-    const paints = (x: number, z: number) => { const s = river.reduce((a, b) => (Math.abs(b[1] - z) < Math.abs(a[1] - z) ? b : a)); return x > s[0] ? EAST : x < -5.6 && z > 1.6 ? BRICK : x < -5 || z > 3.2 ? PALE : WARM }
+    const WARM = ['#e6b987', '#edcf94', '#d99f6c', '#e8c9b8', '#c9d1b8']
     /** A plain house for the back rows: far fewer windows than kit.block. */
     const quiet = (p: T.Object3D, x: number, y: number, z: number, w: number, h: number, d: number, turn: number, i: number, colors: string[]) => {
       const g = kit.group(p, x, y, z), floors = Math.max(1, Math.round(h / 0.27)), bays = w > 0.6 ? [-0.32, 0, 0.32] : [-0.24, 0.24], lit = (f: number, k: number) => (dice(i + f, k * 9) < 0.6 ? kit.window : kit.windowOff)
@@ -186,17 +187,6 @@ export default defineScene(place, {
       kit.box(g, colors[Math.floor(dice(i, 1) * colors.length)], w, h, d); kit.box(g, '#fff4e2', w + 0.04, 0.035, d + 0.04, 0, h - 0.02, 0)
       const top = tops[Math.floor(dice(i, 2) * 4)]; kit.box(g, top, w - 0.02, 0.08, d - 0.02, 0, h + 0.015, 0); kit.box(g, top, w - 0.12, 0.07, d - 0.14, 0, h + 0.09, 0)
       for (let f = 0; f < floors; f++) { const y = (h / floors) * (f + 0.26); for (const k of bays) kit.box(g, lit(f, k), 0.11, 0.13, d + 0.025, k * w, y, 0); kit.box(g, lit(f, 7), w + 0.025, 0.13, 0.15, 0, y, 0) }
-    }
-    /** A whole city block, as nearly all of old Oslo is built: houses wall to wall around a back yard with a tree. */
-    const yardBlock = (x: number, z: number, w: number, d: number, h: number, turn: number, n: number, colors: string[]) => {
-      const g = kit.group(root, x, G, z), deep = 0.46, tall = (k: number) => h * (0.86 + 0.3 * dice(n, k))
-      g.rotation.y = turn
-      kit.box(g, '#a9bd86', w - 0.1, 0.035, d - 0.1)
-      for (const s of [-1, 1]) {
-        for (const k of [-1, 1]) quiet(g, k * w * 0.25, 0, s * (d - deep) * 0.5, w * 0.5, tall(k + s * 3), deep, 0, n * 7 + k + s * 3, colors)
-        quiet(g, s * (w - deep) * 0.5, 0, 0, d - deep * 2, tall(9 + s), deep, Math.PI / 2, n * 7 + 5 + s, colors)
-      }
-      bush(g, 0.05, 0, 0.75, 0.02)
     }
     /** The block across the path from Ullevål stadion. It has a flat in the basement, with a window in a pit in the lawn, and somebody down there is hoovering. Nobody counts him. */
     const basementBlock = (x: number, z: number, w: number, d: number, h: number, turn: number, n: number, colors: string[]) => {
@@ -296,15 +286,17 @@ export default defineScene(place, {
         girl.g.position.y = 0.012 * nod; girl.head.rotation.x = foot.position.y > 0.45 ? -0.2 : 0.25; girl.armL.rotation.z = -0.8 - 0.2 * Math.sin(time * 5); girl.armR.rotation.z = 0.8 + 0.2 * Math.sin(time * 5 + 1)
       })
     }
+    const quarters = builder(kit, root, G, bush), look = (x: number, z: number): Look => { const s = river.reduce((a, b) => (Math.abs(b[1] - z) < Math.abs(a[1] - z) ? b : a)), d: District = x > s[0] ? 'east' : x < -5.6 && z > 1.6 ? 'brick' : x < -5 ? 'west' : z > -4.2 ? 'centre' : 'north'; return LOOKS[d] }
     // The old town: whole blocks where there is room, single houses in the corners that are left.
     // Sagene and Torshov: brick blocks around green yards, on both sides of the river and the tram.
     for (const [zone, turn] of [[[[10.9, -10.6], [13.9, -10.6], [13.9, -13.4], [12, -15.8], [11.2, -15.8]], -0.3], [[[4.6, -12.8], [9.6, -11.6], [9.8, -16.7], [4.6, -17]], -0.15], [[[-0.7, -14.2], [4.7, -13], [4.7, -17], [-0.7, -16.9]], 0.05]] as [P2[], number][]) {
-      fill(zone, [1.75, 1.6], 0.26, turn, (x, z, n) => (Math.hypot(x - 0.8, z + 16) < 0.5 ? basementBlock : yardBlock)(x, z, 1.75, 1.6, 0.6, turn, n, x > 5 ? BRICK : WARM), 0.2)
-      fill(zone, [0.8, 0.66], 0.24, turn, (x, z, n) => quiet(root, x, G, z, 0.8, 0.5 + 0.2 * dice(n, 9), 0.66, turn, n, paints(x, z)), 0.3)
+      fill(zone, [1.75, 1.6], 0.26, turn, (x, z, n) => (Math.hypot(x - 0.8, z + 16) < 0.5 ? basementBlock(x, z, 1.75, 1.6, 0.6, turn, n, WARM) : quarters.block(x, z, 1.75, 1.6, turn, n, x > 5 ? LOOKS.brick : LOOKS.north)), 0.2)
+      fill(zone, [0.8, 0.66], 0.24, turn, (x, z, n) => quarters.terrace(x, z, 0.8, 0.5, turn, n, x > 5 ? LOOKS.brick : LOOKS.north), 0.3)
     }
-    fill(town, [1.95, 1.75], 0.42, tilt, (x, z, n) => yardBlock(x, z, 1.95, 1.75, 0.62, tilt, n, paints(x, z)))
-    fill(town, [0.8, 0.66], 0.36, tilt, (x, z, n) => quiet(root, x, G, z, 0.8, 0.44 + 0.3 * dice(n, 9), 0.66, tilt, n, paints(x, z)))
-    fill(town, [0.8, 0.66], 0.36, tilt, (x, z, n) => quiet(root, x, G, z, 0.8, 0.44 + 0.3 * dice(n, 9), 0.66, tilt, n, paints(x, z)), 0.4) // and whatever still fits in between
+    pack(town, [[1.95, 1.75], [1.6, 1.3], [1.2, 1.1], [1.1, 0.5], [0.5, 1.1], [0.55, 0.5]], 0.34, tilt, (x, z, w, d, turn) => fits(x, z, w, d, turn, town), (x, z, w, d, n) => {
+      for (const [u, v, r] of spots(x, z, Math.max(w, d), Math.min(w, d), w < d ? tilt + Math.PI / 2 : tilt)) take(u, v, r + 0.12)
+      if (Math.min(w, d) > 1) quarters.block(x, z, w, d, tilt, n, look(x, z)); else if (w < d) quarters.terrace(x, z, d, w, tilt + Math.PI / 2, n, look(x, z)); else quarters.terrace(x, z, w, d, tilt, n, look(x, z))
+    })
     // Glass and steel where the factories were: Nydalen, Økern, Helsfyr and Bryn, and Skøyen in the west.
     const office = (x: number, z: number, n: number) => {
       const h = 0.7 + 0.9 * dice(n, 3) ** 2, g = kit.group(root, x, G, z), c = ['#7f9fb2', '#5d7488', '#a9b9bf', '#b9a48c'][n % 4]
@@ -312,7 +304,7 @@ export default defineScene(place, {
       kit.box(g, c, 0.78, h, 0.62); kit.box(g, '#dfe5e6', 0.82, 0.05, 0.66, 0, h, 0)
       for (let y = 0.12; y < h - 0.1; y += 0.2) for (const k of [-0.2, 0.2]) kit.box(g, dice(n, y * 9 + k) < 0.6 ? kit.window : kit.windowOff, 0.36, 0.09, 0.65, k, y, 0)
     }
-    for (const zone of [[[4.2, -20.8], [7, -20.8], [7, -18.1], [4.2, -18]], [[8.9, -20.6], [11.8, -19.8], [12, -17], [9.2, -18]], [[15, -0.4], [18.2, -1], [18, 2.4], [15, 2.4]], [[15, -8], [18, -7.6], [18, -5.2], [15.4, -5]], [[-17, -2.6], [-13.4, -2.6], [-13, -5.4], [-16.6, -5.4]]] as P2[][]) fill(zone, [0.8, 0.66], 0.4, 0.25, office, 0.4)
+    for (const zone of [[[4.2, -20.8], [7, -20.8], [7, -18.1], [4.2, -18]], [[8.9, -20.6], [11.8, -19.8], [12, -17], [9.2, -18]], [[15, -8], [18, -7.6], [18, -5.2], [15.4, -5]], [[-17, -2.6], [-13.4, -2.6], [-13, -5.4], [-16.6, -5.4]]] as P2[][]) fill(zone, [0.8, 0.66], 0.4, 0.25, office, 0.4)
     // The Grorud valley, Manglerud and Lambertseter: long white blocks of flats on green lawns, and a tower here and there.
     const flats = (x: number, z: number, n: number, turn: number) => {
       const g = kit.group(root, x, up(x, z) - 0.03, z), tower = n % 5 === 0, w = tower ? 0.62 : 1.5, h = tower ? 1.75 : 0.95, c = ['#f1ede2', '#e4dccb', '#dfe3e0', '#ecd9b6'][n % 4], rail = ['#c8553d', '#4f87a0', '#e0a63c', '#7f9a62'][(n >> 2) % 4]
@@ -330,7 +322,10 @@ export default defineScene(place, {
     // Fornebu, the airport that became homes and offices.
     fill([[-21.6, 2.6], [-17.6, 2.4], [-17.3, 6], [-18, 9], [-21, 6.4]], [0.8, 0.66], 0.55, 0.25, (x, z, n) => (dice(n, 5) < 0.4 ? office(x, z, n) : quiet(root, x, G, z, 0.8, 0.72, 0.6, 0.25, n, ['#e9e2d3', '#dfe3e0', '#c9b08c', '#d9d2c1'])), 0.5)
     // Between the rings in the east, and at Majorstuen: more city, a little lower.
-    for (const zone of [[[13.4, -10], [16, -8], [15.4, 0], [15, 6], [13, 5.6], [13.6, 0]], [[-10.4, -9.6], [-5, -12.4], [-3.4, -14], [-3.4, -17], [-8, -16], [-12, -11.8]]] as P2[][]) fill(zone, [0.8, 0.66], 0.36, 0.1, (x, z, n) => quiet(root, x, G, z, 0.8, 0.46 + 0.2 * dice(n, 9), 0.66, 0.1, n, PALE), 0.4)
+    fill([[13.4, -10], [16, -8], [15.6, -3], [13.5, -2.4]], [0.8, 0.66], 0.3, 0.1, (x, z, n) => quarters.terrace(x, z, 0.8, 0.5, 0.1, n, LOOKS.east), 0.4)
+    fill([[-10.4, -9.6], [-5, -12.4], [-3.4, -14], [-3.4, -17], [-8, -16], [-12, -11.8]], [0.8, 0.66], 0.3, 0.1, (x, z, n) => quarters.terrace(x, z, 0.8, 0.5, 0.1, n, LOOKS.west), 0.4)
+    // Kampen and Vålerenga, small wooden houses on a hill between the blocks.
+    for (const zone of [[[13.3, -2.6], [18, -1], [18, 3.2], [13, 3.2]], [[16.9, 3.2], [18.2, 3.4], [17.3, 6], [16.9, 6]]] as P2[][]) fill(zone, [0.7, 0.66], 0.1, -0.2, (x, z, n) => quarters.cottage(x, z, -0.2, n), 0.3)
     // Villas with gardens on the sunny slopes in the west and north, and along the fjord at Nordstrand.
     /** The white house right below Grefsenkollen. Somebody in there is drawing a user interface on paper, with a pencil, in front of a full bookcase. Nobody counts him, and the window is at the back, towards the forest. */
     const designer = (x: number, z: number) => {
@@ -414,6 +409,8 @@ export default defineScene(place, {
       })
     }
     plant()
+    { const out = [...mains, tracks].flatMap((r) => [r[0], r[r.length - 1]]).filter(([x, z]) => from0(x, z) > R - 0.4).map(([x, z]): P2 => { const d = Math.hypot(x, z); return [x / d, z / d] }), land = (x: number, z: number) => inside(coast, x, z) || inside(tip, x, z)
+      outland(kit, root, { rim: RIM, up, free: known((x: number, z: number, m: number) => Math.hypot(x, z) < RIM - m && (inside(tip, x, z) || !edge.own(x * (1 - m / 30), z * (1 - m / 30))) && [[m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => land(x + a, z + b)) && out.every(([a, b]) => x * a + z * b < 0 || Math.abs(x * b - z * a) > m + 0.2)) }) }
     // Church towers over the roofs: the cathedral at the market square, Kampen in the east, Torshov, and Ullern.
     const church = (x: number, z: number, s: number, wall: string, turn: number) => {
       const g = kit.group(root, x, up(x, z), z); g.scale.setScalar(s); g.rotation.y = turn; take(x, z, 0.5)
