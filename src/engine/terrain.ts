@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { dice, ramp } from './ease'
-import type { Kit } from './kit'
+import { colour, type Kit } from './kit'
 
 /** The output of scripts/bake-terrain.mjs. */
 export interface TerrainData { lat0: number; lon0: number; unit: number; left: number; top: number; cell: number; cols: number; rows: number; near: number; runs: string[][] }
@@ -51,7 +51,7 @@ export function readTerrain(data: TerrainData, { rise = 0.75, size = 1, shape }:
         if (corner.every((n) => coast[n] < -1.5)) continue
         for (const tri of [[0, 2, 1], [1, 2, 3]]) {
           const m = tri.reduce((s, i) => s + metres[corner[i]], 0) / 3
-          c.set(tint(m, Z(r), dice(q, r), X(q)))
+          c.copy(colour(tint(m, Z(r), dice(q, r), X(q))))
           for (const i of tri) { pos.push(X(q + (i & 1)), level(corner[i]), Z(r + (i >> 1))); col.push(c.r, c.g, c.b) }
         }
       }

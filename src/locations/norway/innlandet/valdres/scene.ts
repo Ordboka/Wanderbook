@@ -65,7 +65,7 @@ export default defineScene(place, {
     ]
     const FARMS: [number, number, number][] = [[-5.2, -7.5, 0.2], [5.4, -4.3, -0.3], [8.3, -4.2, 0.4], [12.1, 1.5, 0.2], [0.4, 2.3, -0.5]], REINLI: P2 = [6.35, 7.1], HEGGE: P2 = [4.65, -5.4], [EX, EZ]: P2 = [1.95, -4.15]
     /** Slidredomen, a church of stone above the lake. */
-    const DOMEN: P2 = [2.34, -2.76]
+    const DOMEN: P2 = [2.5, -2.98]
     /** Houses at Leira, where the lake ends, and at Bagn, where the road crosses the river: x, z, turn, colour. */
     const HAMLETS: [number, number, number, string][] = [[10.35, 5.15, 0.2, '#f4efe2'], [10.5, 6.1, -0.2, '#b8452f'], [8.15, 7.5, 0.4, '#e6c15a'], [10.35, 7.35, -0.3, '#7fa3b5']]
     // The railway came to Fagernes from the south-east. The rails are gone, and people cycle where the train went.
@@ -105,7 +105,7 @@ export default defineScene(place, {
       const g = kit.group(root); along(g, c, k)
       for (const s of [-1, 1]) kit.box(g, '#a8a59c', 0.07, 0.13, len, s * (w / 2 + 0.035), 0, 0)
     }
-    bridge(E16, 9.32, 7.05, 0.3); bridge(E16, 6.42, 1.25, 0.3, 0.5); bridge(E16, -2.7, -4.6, 0.3); bridge(LANE, 3.05, -0.1, 0.26, 0.6); bridge(TRACK, 8.6, 5.4, 0.22, 0.6); bridge(ROAD51, 4.8, -1.85, 0.27, 0.5)
+    bridge(E16, 9.32, 7.05, 0.3); bridge(E16, 6.42, 1.25, 0.3, 0.5); bridge(E16, -2.7, -4.6, 0.38); bridge(LANE, 3.05, -0.1, 0.26, 0.6); bridge(TRACK, 8.6, 5.4, 0.22, 0.6); bridge(ROAD51, 4.8, -1.85, 0.27, 0.5)
 
     // ---------- mountains ----------
     const [KX, KZ]: P2 = [-4.3, -2.25]
@@ -255,16 +255,16 @@ export default defineScene(place, {
     // ---------- Vang: a church, or the place where it was ----------
     const vang = kit.live(root, VX, 0.03, VZ)
     const today = kit.group(root, VX - 1.75, 0, VZ + 0.2); today.rotation.y = 0.35; today.scale.setScalar(0.62); plainChurch(kit, today, '#f6f2e8', '#5f6670')
-    for (const [x, z, c, turn] of [[-10.55, -2.15, '#b8452f', 0.3], [-10.1, -1.15, '#e6c15a', 0.2], [-8.9, -0.95, '#f4efe2', 0]] as const) kit.house(root, c, x, z, { w: 0.5, d: 0.6, h: 0.45, turn, y: up(x, z) - 0.02 })
+    for (const [x, z, c, turn] of [[-10.55, -2.15, '#b8452f', 0.3], [-10.2, -1.36, '#e6c15a', 0.2], [-8.9, -0.95, '#f4efe2', 0]] as const) kit.house(root, c, x, z, { w: 0.5, d: 0.6, h: 0.45, turn, y: up(x, z) - 0.02 })
     // The rune stone stayed.
     const stone = kit.group(vang, -0.98, 0, -0.55); kit.cut(stone, '#8b8f94', [[-0.17, 0], [0.18, 0], [0.24, 0.4], [0.17, 0.72], [0, 0.8], [-0.18, 0.66], [-0.2, 0.3]], 0.09); kit.tube(stone, '#c9482f', [[-0.08, 0.14, 0.05], [0.1, 0.28, 0.05], [-0.09, 0.42, 0.05], [0.08, 0.56, 0.05], [0, 0.68, 0.05]], 0.014)
     const N = 6, hall = kit.live(vang, 0.15, 0, -0.25); hall.scale.setScalar(0.72)
     for (const [x, z] of [[-0.55, -0.7], [0.55, -0.7], [-0.55, 0.7], [0.55, 0.7], [0, 0.72], [0, -0.72], [-0.56, 0], [0.56, 0]]) kit.ball(vang, '#a5a49c', 0.12, 0.15 + x * 0.72, 0.03, -0.25 + z * 0.72, 0.07)
     const pieces = bigChurch(kit, hall), tags = pieces.map((p, i) => { const g = kit.live(p.g, 0.05, p.top, 0.62); kit.sign(g, String(i + 1), 0.3, 0, 0, 0); return g })
-    const easel = kit.group(vang, 0.95, 0, 0.75); easel.rotation.y = -0.45 + Math.PI
+    const easel = kit.group(vang, 0.74, 0, 0.72); easel.rotation.y = -0.45 + Math.PI
     for (const s of [-1, 1]) kit.rod(easel, '#8a5a36', [s * 0.22, 0, 0.05], [s * 0.06, 0.95, 0], 0.02); kit.rod(easel, '#8a5a36', [0, 0, -0.3], [0, 0.85, 0], 0.02)
     kit.box(easel, '#fbf6e6', 0.56, 0.44, 0.03, 0, 0.38, 0.05); kit.cut(easel, '#5a3a29', [[-0.13, 0], [0.13, 0], [0.13, 0.12], [0, 0.29], [-0.13, 0.12]], 0.02, 0, 0.43, 0.075)
-    const dahl = kit.person(vang, 0.72, 0, 1.2, { coat: '#2f3f36', trousers: '#6b6250', hair: '#8a7a66', size: 1.35, turn: 2.75 }); kit.disk(dahl.head, '#2a2420', 0.13, 0.02, 0, 0.13, 0); kit.disk(dahl.head, '#2a2420', 0.075, 0.13, 0, 0.14, 0)
+    const dahl = kit.person(vang, 0.5, 0, 1.15, { coat: '#2f3f36', trousers: '#6b6250', hair: '#8a7a66', size: 1.35, turn: 2.75 }); kit.disk(dahl.head, '#2a2420', 0.13, 0.02, 0, 0.13, 0); kit.disk(dahl.head, '#2a2420', 0.075, 0.13, 0, 0.14, 0)
     const brush = kit.live(dahl.armR, 0.03, -0.16, 0); kit.rod(brush, '#e2b04a', [0, 0, 0], [0, -0.17, 0.06], 0.012)
     const poland = kit.live(vang, 0.3, 2.2, -0.5); kit.lathe(poland, '#6b6a70', [[0, -0.75], [0.35, -0.55], [0.85, -0.12], [0.98, 0], [0, 0.04]], 0, 0, 0, 12); kit.disk(poland, '#f4f8fb', 0.95, 0.06, 0, 0, 0, 0.86)
     kit.spruce(poland, -0.72, -0.15, 0.55, 0.05, { snow: true }); kit.spruce(poland, 0.7, -0.25, 0.65, 0.05, { snow: true }); kit.spruce(poland, 0.62, 0.35, 0.42, 0.05, { snow: true })
@@ -589,14 +589,14 @@ export default defineScene(place, {
     })
 
     // ---------- small signs of life ----------
-    const bus = vehicles.bus(kit, kit.live(root, 0, 0.03, 0), 'innlandet', { len: 0.62, h: 0.2, w: 0.2, y: 0.04 }), trip = line(E16)
-    const others = [[kit.car(root, '#e9e6dc', 0, 0.03, 0), trip, 0.022, 0.9, 0.05], [kit.car(root, '#3f6f9a', 0, 0.03, 0), line(ROAD51), 0.03, 0.4, 0.05]] as const; for (const [g] of others) g.scale.setScalar(0.8)
+    const bus = vehicles.bus(kit, kit.live(root, 0, 0.03, 0), 'innlandet', { len: 0.62, h: 0.2, w: 0.15, y: 0.04 }), trip = line(E16)
+    const others = [[kit.car(root, '#e9e6dc', 0, 0.03, 0), trip, 0.018, 0.9, 0.09], [kit.car(root, '#3f6f9a', 0, 0.03, 0), line(ROAD51), 0.03, 0.4, 0.07]] as const; for (const [g] of others) g.scale.setScalar(0.65)
     // Somebody is after trout for the barrel.
     const drift = line([[4.7, 1.75], [5.7, 2.55], [7, 3.2]]), rower = kit.boat(root, 5, 1.5, { len: 0.7, color: '#8a5a36', cabin: '', y: 0.045 }), fisher = kit.person(rower, -0.08, 0.02, 0, { coat: '#4f7a4a', hat: '#c9a03c', size: 0.8, turn: 0.3 }); kit.rod(fisher.armR, '#c9a872', [0.02, -0.13, 0], [0.05, -0.2, 0.7], 0.008)
     const clouds = [[-9, 6.2, -10, 0.8], [6, 6.6, -9, 0.7], [11, 6, 3, 0.55]].map(([x, y, z, s]) => ({ g: kit.cloud(root, x, y, z, s), x }))
     every((t) => {
       const k = (t * 0.018) % 2, u = k > 1 ? 2 - k : k
-      along(bus, trip, 0.03 + 0.94 * u, true); if (k > 1) bus.rotation.y += Math.PI
+      along(bus, trip, 0.03 + 0.94 * u, true); if (k > 1) bus.rotation.y += Math.PI; bus.translateZ(0.09)
       // The other way, on the right side of the road, and one car up to the mountains.
       for (const [g, c, speed, off, side] of others) { const q = (t * speed + off) % 2, w = q > 1 ? 2 - q : q; along(g, c, 0.04 + 0.92 * w, true); if (q > 1) g.rotation.y += Math.PI; g.translateZ(side) }
       const f = 0.5 + 0.42 * Math.sin(t * 0.07); along(rower, drift, f, true); rower.position.y = 0.045 + 0.008 * Math.sin(t * 1.7); fisher.armR.rotation.x = -1.2 + 0.25 * Math.sin(t * 0.9)

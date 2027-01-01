@@ -94,7 +94,7 @@ export default defineScene(place, {
     for (const [i, a] of [12.45, 13.12, 14.2].entries()) for (let j = 0; j < 7; j++) { const x = a + 0.05 * j + 0.1 * dice(i, j + 1), z = -3.35 - j * 0.72 - 0.1 * dice(j, i + 2); if (up(x, z) < G + 0.2 && dice(i, j + 5) > 0.08) house(x, z, tints[Math.floor(dice(i + 3, j) * 6)], [0.15, -0.12, 1.5][Math.floor(dice(j, i) * 3)], 0.72) }
     kit.path(root, tar, [[13.25, -1.5], [13.38, -2.3], [13.62, -3.1], [13.7, -4.6], [13.85, -6.2]], 0.18, { y: G + 0.02 })
     for (const [x, z] of [[12.1, -3], [14.75, -2.6], [12.2, -4.7], [14.55, -5.4]]) birch(root, x, z, 0.45, G)
-    for (const [x, z, r, n] of [[0.2, 5, 1.1, 12], [5, 5.2, 1.2, 13], [8.9, 1.4, 0.9, 9], [-6, 7.4, 1, 9], [12.6, -5.4, 0.8, 7], [1.6, 10.4, 0.8, 8], [7.1, 0.3, 0.6, 5], [-7.9, -4.1, 0.5, 4], [-3.3, 12.3, 0.5, 4]]) kit.forest(root, x, z, r, n, { height: up, kind: birch, size: 0.68, seed: n, skip: (a, b) => up(a, b) > 1.1 || onRoad(a, b, 0.32) || lots.some(([c, d]) => Math.hypot(a - c, b - d) < 0.55) })
+    for (const [x, z, r, n] of [[0.2, 5, 1.1, 12], [5, 5.2, 1.2, 13], [8.9, 1.4, 0.9, 9], [-6, 7.4, 1, 9], [12.6, -5.4, 0.8, 7], [1.6, 10.4, 0.8, 8], [7.1, 0.3, 0.6, 5], [-7.9, -4.1, 0.5, 4], [-3.3, 12.3, 0.5, 4]]) kit.forest(root, x, z, r, n, { height: up, kind: birch, size: 0.68, seed: n, skip: (a, b) => up(a, b) > 1.1 || onRoad(a, b, 0.42) || lots.some(([c, d]) => Math.hypot(a - c, b - d) < 0.55) })
     kit.forest(root, 9.4, 16.4, 1.4, 9, { height: () => 0.4, kind: birch, size: 0.65, seed: 3 })
     kit.lamp(root, 6.4, -1.05, G); kit.lamp(root, 8, -1.65, G)
 

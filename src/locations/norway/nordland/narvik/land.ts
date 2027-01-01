@@ -1,5 +1,6 @@
 // The land around the Ofotfjord: one shoreline, one function for the height of the ground, and the lines that people have cut into it.
 import * as T from 'three'
+import { known } from '@/engine/answers'
 import { dice, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2, P3 } from '@/engine/kit'
 
@@ -72,7 +73,7 @@ const flats: [number, number, number, number, number][] = [
   [-1.2, -0.3, 2.6, 3.3, G], [0.9, 0.7, 0.75, 1.5, G], [1.2, 1.75, 0.8, 1.4, G], [6.75, 5.6, 0.4, 0.9, G], [lake.x, lake.z, 1.2, 1.9, lake.y - 0.04], [2.6, -10.1, 0.8, 1.5, G], [10.6, -11, 1.7, 2.6, 0.6], [12.2, -1.4, 0.75, 1.3, G],
   [1.6, 9.1, 1.1, 2.6, 1], [-8.9, 10.8, 0.9, 1.9, 0.5], [-5.6, 13.7, 0.9, 1.6, 0.28], [-12.6, -6.2, 2, 2.9, G], [-8.7, 6.7, 0.5, 1, G],
 ]
-export function height(x: number, z: number) {
+export const height = known((x: number, z: number) => {
   const r = Math.hypot(x, z), d = inland(x, z)
   if (r > R - 0.12 || d < 0) return 0
   let top = 0
@@ -85,7 +86,7 @@ export function height(x: number, z: number) {
   for (const c of cuts) { const [q, h] = line(x, z, c); if (q < 2.6) y = lerp(Math.max(G, h - 0.05), y, ramp(q, c.wide, h > y ? 0.6 + 0.9 * (h - y) : 0.75)) }
   for (const [fx, fz, a, b, h] of flats) y = lerp(h, y, ramp(Math.hypot(x - fx, z - fz), a, b))
   return Math.max(G, y)
-}
+})
 
 export function mountains(kit: Kit, root: T.Object3D) {
   kit.area(root, '#86b45f', shore, { h: G, soft: false })

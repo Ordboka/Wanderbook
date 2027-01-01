@@ -71,6 +71,8 @@ export interface World3D<K extends string = string> {
   night(): number
   /** Has the visitor had the show for finding everything here? */
   won(): boolean
+  /** How far a place on this map has woken up, by folder: 0 until everything in it is found, then on to 1 (see awake.ts). */
+  awake(folder: string): number
   /** Hide a secret. Tapping `target` (or anything inside it) starts the show. */
   secret(id: K, target: T.Object3D, show: Show): void
   /** Pin a sight from location.ts to an object, for sights that move. Its marker floats `top` above it. */
@@ -157,6 +159,7 @@ export class World {
       sparks: this.sparks,
       night: () => this.night,
       won: () => this.won,
+      awake: (folder) => this.doors.find((d) => d.path.endsWith(`/${folder}`))?.awake?.on ?? 0,
       secret: (id, target, show) => {
         if (!(id in info.secrets)) throw new Error(`"${id}" is not in this place's location.ts`)
         if (this.shows.has(id)) throw new Error(`"${id}" is hidden twice`)

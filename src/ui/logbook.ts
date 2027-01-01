@@ -30,10 +30,10 @@ import { pack, trunk } from './trunk'
 const order = { easy: 0, medium: 1, hidden: 2 }
 
 const FRONT = 0, TITLE = 1, CONTENTS = 2
-/** The pages with tickets, five on each at most: country by country, and last those that cross a border. */
+/** The pages with tickets, five on each at most: country by country, and last those that cross a border. The first page has a heading too, so it never has more than the next. */
 const fares = (() => {
   const all = journeys().map((j) => ({ ...j, land: region(j) })), lands = [...new Set(all.map(({ land }) => land))].sort((a, b) => +(a.info.kind !== 'country') - +(b.info.kind !== 'country'))
-  return lands.flatMap((land) => { const own = all.filter((j) => j.land === land), pages = Math.ceil(own.length / 5), each = Math.ceil(own.length / pages); return Array.from({ length: pages }, (_, i) => ({ land, own, some: own.slice(i * each, (i + 1) * each), first: !i })) })
+  return lands.flatMap((land) => { const own = all.filter((j) => j.land === land), pages = Math.ceil(own.length / 5), from = (i: number) => Math.floor((i * own.length) / pages); return Array.from({ length: pages }, (_, i) => ({ land, own, some: own.slice(from(i), from(i + 1)), first: !i })) })
 })()
 /** The whole book, in order, covers and all. Those without a place are the special ones; the index is one of them, however many leaves it has. What is not found yet has its page too, so the numbers never change. */
 const spreads: Spread[] = [{}, {}, {}, ...family(world).flatMap((place) => [
@@ -149,8 +149,12 @@ export class Logbook {
   get isOpen() { return this.box.open && !this.box.classList.contains('closing') }
   /** At the ticket for journey `id`. */
   tickets(place: Place, id: string) {
+    this.open(place, ...this.leaf(id))
+  }
+  /** Where the ticket for journey `id` is. */
+  private leaf(id: string): [at: number, side: number] {
     const n = Math.max(0, fares.findIndex(({ some }) => some.some(({ voyage }) => voyage.id === id)))
-    this.open(place, TICKETS + Math.floor(n / 2), narrow() ? n % 2 : 0)
+    return [TICKETS + Math.floor(n / 2), narrow() ? n % 2 : 0]
   }
   open(place: Place, at = chapter(place), side = 0) {
     this.wanted++
@@ -170,57 +174,96 @@ export class Logbook {
     then?.()
   }
 
-  // ---- A new sticker
+  // ---- A new sticker or ticket
   /** The place that is getting its sticker now. */
   private fresh?: Place
-  /** After the show for a complete place: its sticker goes on the trunk, and then on its page. A tap anywhere is enough of that. */
+  /** After the show for a complete place: its sticker goes on the trunk, and then on its page. */
   async award(place: Place, done: () => void) {
     const which = this.earned().indexOf(place)
     if (which < 0 || this.box.open) return done()
-    pack()
-    const side = trunk.side(which), at = side ? BACK : FRONT, page = chapter(place)
-    this.wanted++
-    this.fresh = this.chosen = place
-    this.at = at
-    this.side = 0
-    this.book.el.inert = true
-    this.box.classList.add('award')
-    this.settled()
-    this.box.showModal()
-    this.book.turn(this.pages(), 0, 1, shut(at))
-    const show = new Ceremony(this.box, () => draw(place)), on = (what: string) => [...this.book.el.querySelectorAll<HTMLElement>(what)].at(-1)
-    const skip = h('button.skip', {}, 'Skip'), stop = (e: Event) => { e.preventDefault(); e.stopPropagation(); show.stop() }
-    this.box.append(skip)
-    this.box.addEventListener('click', stop, true)
-    this.box.addEventListener('cancel', stop, true)
-    try {
-      const mine = on('.slapped')!
+    const side = trunk.side(which)
+    this.fresh = place
+    await this.ceremony(place, side ? BACK : FRONT, () => new Ceremony(this.box, () => draw(place)), async (show) => {
+      const mine = this.on('.slapped')
       mine.style.visibility = 'hidden'
       await show.rise(this.book.el)
       await show.present(ownName(place.info).text)
       await show.slap(mine, this.book.el)
       await show.wait(750)
-      this.at = page
-      this.settled()
-      this.book.turn(this.pages(), side ? -1 : 1, 1)
-      on('.stuck')!.style.visibility = 'hidden'
+      this.leap(chapter(place), side ? -1 : 1)
+      this.on('.stuck').style.visibility = 'hidden'
       await show.wait(900)
       this.book.settle()
-      await show.slap(on('.stuck')!, this.book.el)
+      await show.slap(this.on('.stuck'), this.book.el)
       await show.wait(1500)
-    } catch (error) { if (error !== SKIPPED) console.error(error) }
+    }, done)
+  }
+  /** The last leg of journey `id` is travelled: its ticket goes in with the others, on top of the faded one that showed what was missing. */
+  async pocket(place: Place, id: string) {
+    const [at, side] = this.leaf(id), ticket = `.fare[data-id="${id}"][data-earned]`
+    if (this.box.open) return
+    let title = ''
+    await this.ceremony(place, FRONT, () => {
+      // As wide as it is on its page, so that it looks the same there.
+      this.at = at
+      this.side = side
+      this.book.turn(this.pages(), 0)
+      const mine = this.on(ticket), wide = mine.offsetWidth, large = Math.min((innerWidth * 0.92) / wide, 1.6 * (mine.currentCSSZoom ?? 1)), copy = mine.cloneNode(true) as HTMLElement
+      title = journeys().find(({ voyage }) => voyage.id === id)!.voyage.name
+      copy.style.cssText = `width:${wide}px;zoom:${large}`
+      return new Ceremony(this.box, () => copy.outerHTML, 'ticket')
+    }, async (show) => {
+      await show.rise(this.book.el)
+      await show.present(title)
+      this.leap(at, 1, side)
+      const mine = this.on(ticket), old = mine.cloneNode(true) as HTMLElement
+      mine.style.visibility = 'hidden'
+      old.removeAttribute('data-earned')
+      mine.before(old)
+      await show.wait(900)
+      this.book.settle()
+      await show.slap(mine, this.book.el)
+      old.remove()
+      await show.wait(1600)
+    })
+  }
+  private on(what: string) { return [...this.book.el.querySelectorAll<HTMLElement>(what)].at(-1)! }
+  private leap(at: number, way: 1 | -1, side = 0) {
+    this.at = at
+    this.side = side
+    this.settled()
+    this.book.turn(this.pages(), way, 1)
+  }
+  /** The closed book comes up, `acts` happens to it, and it goes away again. A tap anywhere is enough of that. */
+  private async ceremony(place: Place, at: number, begin: () => Ceremony, acts: (show: Ceremony) => Promise<void>, done?: () => void) {
+    pack()
+    this.wanted++
+    this.chosen = place
+    this.book.el.inert = true
+    this.box.classList.add('award')
+    this.box.showModal()
+    const show = begin()
+    this.at = at
+    this.side = 0
+    this.settled()
+    this.book.turn(this.pages(), 0, 1, shut(at))
+    const skip = h('button.skip', {}, 'Skip'), stop = (e: Event) => { e.preventDefault(); e.stopPropagation(); show.stop() }
+    this.box.append(skip)
+    this.box.addEventListener('click', stop, true)
+    this.box.addEventListener('cancel', stop, true)
+    try { await acts(show) } catch (error) { if (error !== SKIPPED) console.error(error) }
+    this.fresh = undefined
     show.end()
     skip.remove()
     this.box.removeEventListener('click', stop, true)
     this.box.removeEventListener('cancel', stop, true)
-    this.fresh = undefined
     this.box.classList.add('closing')
     this.book.settle()
     this.book.close(this.front(), () => {
       this.box.classList.remove('closing', 'award')
       this.book.el.inert = false
       this.box.close()
-      done()
+      done?.()
     })
   }
 

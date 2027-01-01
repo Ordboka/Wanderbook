@@ -23,7 +23,7 @@ const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, 
 
 export default defineScene(place, {
   view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, pages, routes, won }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, pages, routes, won, awake }) {
     // The coastal ship sails inside the islands, through sounds that are too narrow for this map. They are opened for her, and the railways get a level bed.
     const look = { rise: 0.74, size: SIZE }, raw = readTerrain(data as TerrainData, look), ways = Object.fromEntries(voyages.map((v) => [v.id, v.kind === 'ship' ? legs(v, raw.locate) : rails(v, raw.locate, raw.height)]))
     const sounds = [ways.coast, ways.fjord].map(channel), open: typeof sounds[number] = (y, x, z) => sounds.reduce((h, f) => f(h, x, z), y), tracks = voyages.filter((v) => v.kind === 'train').map((v) => ways[v.id]), beds = tracks.map(cutting), offRail = tracks.map(distance), flat = plots(raw.height, ['rogaland', 'vestland', 'more-romsdal', 'nordland', 'troms', 'vestfold'].flatMap((n): [number, number][] => { const c = pages.get(n); if (!c) return []; const v = raw.locate(...c); return [[v.x, v.z]] })), level = (y: number, x: number, z: number) => beds.reduce((h, bed) => bed(h, x, z), flat(y, x, z)), inland = waters(raw.locate, readTerrain(data as TerrainData, { ...look, shape: level }).height, (x, z) => Math.min(...offRail.map((far) => far(x, z))), [...pages.values()].flatMap((c): [number, number][] => { if (!c) return []; const v = raw.locate(...c); return [[v.x, v.z]] }).concat([[POLE.x, POLE.z]])), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => open(inland.shape(level(y, x, z), x, z), x, z) })
@@ -61,8 +61,8 @@ export default defineScene(place, {
     // The sights and the secrets.
     for (const [lat, lon, r] of [[60.12, 7.6, 0.95], [61.6365, 8.3125, 1], [62.5, 8.9, 0.7], [63.1, 11.4, 0.35], [68.05, 16.35, 0.6], [69.02, 23.9, 1.35], [67.52, 12.1, 1.1], [59.13, 11.3, 0.35]]) { const v = spot(lat, lon); taken.push([v.x, v.z, r]) }
     taken.push([7.75, -20.05, 0.95], [-13, -3.7, 0.6], [-5.4, -0.8, 0.75], [-9.75, 16.3, 0.3], [POLE.x, POLE.z, 0.6], [POLE.x + 0.8, POLE.z, 0.55]) // the flag blows to the east
-    const lamps = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [...Object.values(ways), course.legs].map(distance), sea: distance(course.legs), stops: voyages.flatMap((v) => v.stops.map((s) => spot(...s.at))), taken, lake: inland.far, farmed: earth.farmed })
-    every(() => { lamps.value = 0.7 * night() })
+    const villages = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [...Object.values(ways), course.legs].map(distance), sea: distance(course.legs), stops: voyages.flatMap((v) => v.stops.map((s) => spot(...s.at))), taken, lake: inland.far, farmed: earth.farmed })
+    every(() => villages(night(), awake))
     const ship = carries(kit.live(root), 'coast'), hull = kit.live(ship)
     kit.area(hull, '#22242e', [[-0.5, -0.12], [0.3, -0.12], [0.56, 0], [0.3, 0.12], [-0.5, 0.12]], { h: 0.12, soft: false, y: -0.02 })
     kit.box(hull, '#c8372d', 0.86, 0.03, 0.23, -0.07, 0.09, 0)

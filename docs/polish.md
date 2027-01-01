@@ -27,6 +27,7 @@ Nearly every place had the same mistakes the first time. Look for exactly these.
 - Meshes with an animated `setDrawRange` need `userData.keep = true`.
 - The camera of a celebration trails behind its goal, so aim ahead in a fast ride.
 - What stands still is not `live`. Aim for fewer than about 600 draw calls. Split a scene of more than about 700 lines into files.
+- A place that is slow to build asks the same questions thousands of times: how high is the ground, does a house fit. Wrap such a question in `known()` (`engine/answers.ts`), and the site has the answers ready when it is published. Only for a function of numbers that gives a number or yes or no, and changes nothing else: one that also writes down where a house came to stand is not called any more.
 - `location.ts` of every place is loaded by every page. A mistake in one breaks them all.
 - Ids of finds and the paths of places are what people's progress is saved under. Never rename them; use `was` when something moves.
 - The card of a find covers the lower half of the picture. Let `look` point lower and nearer than the middle of the show, and check it with the card open. `HUD=1` with `play=` takes the picture before the camera has made room for the card, so look at the real page for this.

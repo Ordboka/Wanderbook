@@ -181,7 +181,7 @@ export default defineScene(place, {
     const plass = kit.group(root, -1.15, 0, -1.2)
     kit.area(plass, '#93c06c', [[-1.8, -2], [1.5, -2], [1.5, 2.5], [-1.8, 2.5]], { h: 0.06, soft: false }); kit.path(plass, '#e4d6b6', [[-1.7, -1.9], [-0.15, 0.2], [1.4, 2.4]], 0.3, { y: 0.07 }); kit.path(plass, '#e4d6b6', [[1.4, -1.9], [-0.15, 0.2], [-1.7, 2.4]], 0.3, { y: 0.072 })
     kit.disk(plass, '#b9b2a6', 0.55, 0.15, -0.15, 0.04, 0.2); kit.disk(plass, water, 0.47, 0.17, -0.15, 0.04, 0.2); kit.disk(plass, '#b9b2a6', 0.07, 0.45, -0.15, 0.1, 0.2)
-    for (const [x, z] of [[-1.5, -0.9], [-1.55, 0.6], [0.86, -0.8], [0.9, 0.75], [-1, -1.7], [0.5, -1.65]]) kit.tree(plass, x, z, 1.05, 0.04)
+    for (const [x, z] of [[-1.4, -0.9], [-1.4, 0.6], [0.86, -0.8], [0.9, 0.75], [-1, -1.7], [0.5, -1.65]]) kit.tree(plass, x, z, 1.05, 0.04)
     const picnic = ['#d8573c', '#3b7ea1', '#e9b23b', '#8a5a9e', '#5b9a63', '#d98d6a'].map((c, i) => { const p = kit.person(plass, -1.1 + (i % 3) * 0.95, 0.06, -0.5 + Math.floor(i / 3) * 1.55, { coat: c, turn: i * 1.7, size: 0.9 }); if (i % 2) p.legL.rotation.x = p.legR.rotation.x = -1.4, p.g.position.y = -0.08; return p })
 
     // ---------- coffee ----------
@@ -680,7 +680,7 @@ export default defineScene(place, {
     const fade = (g: T.Object3D, k: number, size = 1) => g.scale.setScalar(size * Math.max(0.01, Math.min(1, k * 25, (1 - k) * 25)))
     every((t) => {
       ;[...cars, bus].forEach((g, i) => { const back = i % 2, k = (t * 0.035 + i * 0.27) % 1, u = back ? 1 - k : k, p = trond.getPointAt(u), d = trond.getTangentAt(u), o = back ? -0.18 : 0.18; g.position.set(p.x - d.z * o, 0.03, p.z + d.x * o); g.rotation.y = -Math.atan2(d.z, d.x) + (back ? Math.PI : 0); fade(g, k) })
-      riders2.forEach(({ g, p }, i) => { const k = (t * 0.05 + i * 0.5) % 1, u = i ? 1 - k : k, q = mark.getPointAt(u), d = mark.getTangentAt(u), o = i ? -0.09 : 0.15; g.position.set(q.x - d.z * o, 0.03, q.z + d.x * o); g.rotation.y = -Math.atan2(d.z, d.x) + (i ? Math.PI : 0); p.legL.rotation.x = -0.7 + 0.5 * Math.sin(t * 9); p.legR.rotation.x = -0.7 - 0.5 * Math.sin(t * 9); fade(g, k) })
+      riders2.forEach(({ g, p }, i) => { const k = (t * 0.05 + i * 0.5) % 1, u = i ? 1 - k : k, q = mark.getPointAt(u), d = mark.getTangentAt(u), o = i ? 0.05 : 0.2; g.position.set(q.x - d.z * o, 0.03, q.z + d.x * o); g.rotation.y = -Math.atan2(d.z, d.x) + (i ? Math.PI : 0); p.legL.rotation.x = -0.7 + 0.5 * Math.sin(t * 9); p.legR.rotation.x = -0.7 - 0.5 * Math.sin(t * 9); fade(g, k) })
       strollers.forEach((p, i) => { const back = i % 4 < 2, k = (t * 0.015 + i * 0.29) % 1, z = 7.8 - 21 * (back ? 1 - k : k); p.g.position.set(TMG + (back ? -0.52 : 0.52), 0.03, z); p.g.rotation.y = back ? 0 : Math.PI; p.walk(t * 6 + i, 0.6); fade(p.g, k, 0.95) })
     })
   },

@@ -135,7 +135,7 @@ function haga({ kit, root, sound, sparks, act }: Stage) {
 
 // ---------- till cod do us part ----------
 function fish({ kit, root, sound, sparks, act }: Stage) {
-  const g = kit.live(root, FISH[0], G + 0.01, FISH[1]); g.rotation.y = 0.42; const church = fishChurch(kit, g), still = kit.group(g); church.position.z = -0.12; kit.box(still, '#c9c2b3', 1.5, 0.03, 1.25, 0.02, -0.03, 0.75)
+  const g = kit.live(root, FISH[0], G + 0.01, FISH[1]); g.rotation.y = 0.42; const church = fishChurch(kit, g), still = kit.group(g); church.position.z = -0.12; kit.box(still, '#c9c2b3', 1.5, 0.036, 1.25, 0.02, -0.03, 0.75)
   // A stall outside, for those who only came for the shrimps.
   const stall = kit.group(g, -0.52, 0, 0.62); stall.rotation.y = 0.35; kit.box(stall, '#3f6f7c', 0.42, 0.13, 0.2); kit.box(stall, '#e9f4f8', 0.4, 0.03, 0.19, 0, 0.125, 0); for (const x of [-0.2, 0.2]) kit.rod(stall, WHITE, [x, 0.1, -0.09], [x, 0.44, -0.09], 0.009); for (let i = 0; i < 6; i++) kit.box(stall, i % 2 ? '#ffffff' : '#2f9fdc', 0.08, 0.012, 0.3, -0.2 + i * 0.08, 0.43, 0.02).rotation.x = 0.28; for (let i = 0; i < 9; i++) kit.ball(stall, '#f0906a', 0.018, -0.15 + (i % 3) * 0.03, 0.162, -0.05 + Math.floor(i / 3) * 0.03, 0.01); for (const x of [0.13, 0.17]) { const q = cod(kit, stall, '#9aa7b4'); q.position.set(x, 0.17, -0.0); q.rotation.y = Math.PI / 2; q.scale.setScalar(0.5); q.userData.live = false }
   const star = cod(kit, g); star.scale.setScalar(0.85); const REST: P3 = [-0.52, 0.185, 0.66]

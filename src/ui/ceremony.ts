@@ -1,4 +1,4 @@
-// A new sticker is put on: it comes up large, flies to its place and is pressed down. The logbook decides where and when.
+// A new sticker or ticket is put in the book: it comes up large, flies to its place and is pressed down. The logbook decides where and when.
 import { sound } from '@/engine/sound'
 import { h } from './dom'
 
@@ -9,11 +9,11 @@ const spring = 'cubic-bezier(.2, 1.5, .4, 1)'
 export class Ceremony {
   private over = false
   private moving = new Set<Animation>()
-  private table = h('div.award-table', { 'aria-hidden': 'true' })
+  private table = h('div.award-table', { 'aria-hidden': 'true', inert: true })
   /** The one in the air. */
   private flying?: HTMLElement
 
-  constructor(box: HTMLElement, private draw: () => string) { box.append(this.table) }
+  constructor(box: HTMLElement, private draw: () => string, private kind: 'sticker' | 'ticket' = 'sticker') { this.table.classList.add(`new-${kind}`); box.append(this.table) }
   /** Everything is an animation, the pauses too, so that all of it can be stopped at once. */
   private async play(el: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions, keep = false) {
     if (this.over) throw SKIPPED
@@ -36,7 +36,7 @@ export class Ceremony {
   /** Here it is, for everybody to see. */
   async present(name: string) {
     this.flying = this.sheet()
-    const title = h('p', {}, h('b', {}, name), h('span', {}, 'New sticker'))
+    const title = h('p', {}, h('b', {}, name), h('span', {}, `New ${this.kind}`))
     this.table.append(title)
     sound.tune('72:.5 79:.5 84:1', { bpm: 280, voice: 'glass', vol: 0.07 })
     void this.play(title, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none', offset: 0.2 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 1250 }).then(() => title.remove(), () => { /* skipped */ })
@@ -53,7 +53,7 @@ export class Ceremony {
     sound.hiss({ from: 500, to: 1500, dur: 0.25, vol: 0.03, delay: shown ? 0.1 : 0 })
     await this.play(el, [
       shown ? { transform: 'scale(1) rotate(-4deg)', opacity: 1, filter: air } : { transform: at(2.3, 50, 16), opacity: 0, filter: air },
-      { transform: at(1.45, 22, 7), opacity: 1, filter: air, offset: 0.72, easing: 'ease-in' },
+      { transform: at(this.kind === 'ticket' ? 1.15 : 1.45, 22, this.kind === 'ticket' ? 3 : 7), opacity: 1, filter: air, offset: 0.72, easing: 'ease-in' },
       { transform: at(1), opacity: 1, filter: down },
     ], { duration: shown ? 620 : 430, easing: 'cubic-bezier(.4, 0, .5, 1)' }, true)
     target.style.visibility = ''
@@ -64,9 +64,9 @@ export class Ceremony {
     sound.note(38, { voice: 'wood', vol: 0.2, dur: 0.2 })
     const base = getComputedStyle(book).transform, still = base === 'none' ? '' : base
     void this.play(book, [{ transform: still || 'none' }, { transform: `${still} scale(.988)` }, { transform: still || 'none' }], { duration: 170 }).catch(() => { /* skipped */ })
-    const ring = h('i', { style: `left:${to.x + to.width / 2}px;top:${to.y + to.height / 2}px;width:${wide}px` })
+    const ring = h('i', { style: `left:${to.x + to.width / 2}px;top:${to.y + to.height / 2}px;width:${wide}px;height:${to.height}px` })
     this.table.append(ring)
-    void this.play(ring, [{ transform: 'translate(-50%, -50%) scale(.85)', opacity: 0.9 }, { transform: 'translate(-50%, -50%) scale(1.5)', opacity: 0 }], { duration: 420, easing: 'ease-out' }).then(() => ring.remove(), () => { /* skipped */ })
+    void this.play(ring, [{ transform: 'translate(-50%, -50%) scale(.85)', opacity: 0.9 }, { transform: `translate(-50%, -50%) scale(${this.kind === 'ticket' ? 1.15 : 1.5})`, opacity: 0 }], { duration: 420, easing: 'ease-out' }).then(() => ring.remove(), () => { /* skipped */ })
     await this.play(target, [{ scale: 0.93 }, { scale: 1.03, offset: 0.5 }, { scale: 1 }], { duration: 260 })
   }
   private sheet() {

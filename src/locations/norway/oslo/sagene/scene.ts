@@ -294,7 +294,7 @@ export default defineScene(place, {
     kit.disk(cola, '#17181d', 0.032, 0.1, 0, -0.14, 0, 0.032, 10); kit.cone(cola, '#17181d', 0.032, 0.05, 0, -0.04, 0, 10); kit.disk(cola, '#1f5fc4', 0.013, 0.018, 0, -0.012, 0, 0.013, 8); kit.disk(cola, '#1f5fc4', 0.034, 0.012, 0, -0.065, 0, 0.034, 10); kit.disk(cola, '#1f5fc4', 0.034, 0.012, 0, -0.125, 0, 0.034, 10)
     for (const s of [-1, 1]) { kit.ball(cola, '#ffffff', 0.019, 0, -0.088, s * 0.021, 0.019, 0.016); kit.box(cola, '#d8343c', 0.026, 0.009, 0.004, 0, -0.083, s * 0.037); kit.box(cola, '#1f5fc4', 0.026, 0.009, 0.004, 0, -0.102, s * 0.037) } // the round label
     every((t) => {
-      const u = t % 34, k = part(u, 0.5, 27), v = homeward.getPointAt(k), d = homeward.getTangentAt(k)
+      const u = t % 34, k = lerp(0.08, 1, part(u, 0.5, 27)), v = homeward.getPointAt(k), d = homeward.getTangentAt(k)
       shopper.g.visible = u > 0.3 && u < 27.3; shopper.g.scale.setScalar(0.92 * Math.max(0.01, Math.min(1, (u - 0.3) * 3, (27.3 - u) * 3)))
       shopper.g.position.set(v.x, H2 + 0.02, v.z); shopper.g.rotation.y = Math.atan2(d.x, d.z); shopper.walk(u * 6, 0.55); shopper.armL.rotation.x = -0.15; shopper.armR.rotation.x *= 0.35; cola.rotation.x = -shopper.armR.rotation.x
     })
@@ -362,11 +362,11 @@ export default defineScene(place, {
     }
     const trams = [0, 1].map((i) => ({ i, cars: [0, 1, 2].map((k) => { const g = vehicles.railcar(kit, kit.live(root), 'oslotram', { len: 0.64, h: 0.36, w: 0.27, nose: k === 0 ? 1 : k === 2 ? -1 : 0 }); if (k === 1) kit.rod(g, '#33394a', [0.15, 0.44, 0], [-0.05, 0.64, 0], 0.012); return g }) }))
     const bus = vehicles.bus(kit, kit.live(root), 'oslo', { len: 0.95, h: 0.36, w: 0.27 })
-    const cars = ([['#e9b23b', maridalsveien, 0.55, 0], ['#3b7ea1', maridalsveien, 0.5, 0.5], ['#f4f1ea', uelands, 0.45, 0.3], ['#5b9a63', hegermanns, 0.4, 0.6]] as const).map(([c, r, v, start], i) => ({ g: kit.car(root, c), r, v, start, back: i % 2 === 1 }))
+    const cars = ([['#e9b23b', maridalsveien, 0.7, 0], ['#3b7ea1', maridalsveien, 0.7, 0.5], ['#f4f1ea', uelands, 0.45, 0.3], ['#5b9a63', hegermanns, 0.4, 0.6]] as const).map(([c, r, v, start], i) => ({ g: kit.car(root, c), r, v, start, back: i % 2 === 1 }))
     const strollers = strolls.map((o, i) => { const g = kit.live(root); folk(g, 0, 0, 0, i * 3 + 1, Math.PI / 2); return { ...o, g, i } })
     every((t) => {
       for (const { i, cars } of trams) cars.forEach((g, k) => ride(g, vogts, (t * 0.95 + i * 5) % (vogts.length + 4) - k * 0.66, 0.17, i === 1))
-      ride(bus, maridalsveien, (t * 0.7 + 9) % (maridalsveien.length + 5), 0.13, false)
+      ride(bus, maridalsveien, (t * 0.7 + 9) % (maridalsveien.length + 2), 0.1, false)
       for (const { g, r, v, start, back } of cars) ride(g, r, (t * v + start * r.length) % (r.length + 2), 0.13, back, 0.85)
       for (const { g, r, side, from, span, i } of strollers) { const u = (t * (0.2 + 0.05 * (i % 3)) + i * 1.7) % (span * 2), back = u > span; ride(g, r, back ? r.length - from - (span * 2 - u) : from + u, (r.width / 2 + 0.1) * side * (back ? -1 : 1), back); g.position.y += 0.025 * Math.abs(Math.sin(t * 6 + i)) - 0.03; g.rotation.z = 0 }
     })

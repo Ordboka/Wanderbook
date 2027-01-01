@@ -1,10 +1,11 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { known } from '@/engine/answers'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { dashes } from '@/engine/border'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
-import { fade } from '@/engine/border'
+import { fade, within as inside } from '@/engine/border'
 import { curved, onRails, type Rail } from '@/engine/lane'
 import { home as seeThrough } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
@@ -24,17 +25,12 @@ const at = (lat: number, lon: number): P2 => (lat === 59.9376 && lon === 10.7545
 const along = (...points: [number, number][]): P2[] => points.map(([a, b]) => at(a, b))
 /** Which way a front faces, by compass: 180 is south. */
 const face = (bearing: number) => Math.PI - (bearing * Math.PI) / 180
-const inside = (poly: P2[], x: number, z: number) => {
-  let odd = false
-  poly.forEach(([a, b], i) => { const [c, d] = poly[(i + 1) % poly.length]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) odd = !odd })
-  return odd
-}
 /** How far from a line through these points? */
 const away = (line: P2[], x: number, z: number) => Math.min(...line.slice(1).map(([c, d], i) => { const [a, b] = line[i], k = part((x - a) * (c - a) + (z - b) * (d - b), 0, (c - a) ** 2 + (d - b) ** 2); return Math.hypot(x - lerp(a, c, k), z - lerp(b, d, k)) }))
 
 /** How far to the nearest of these lines, as they are drawn: in curves, not straight from point to point. Looks no further than 1.5. */
 const beside = (lines: P2[][]) => {
-  const cells = new Map<string, P2[]>(), key = (a: number, b: number) => `${a},${b}`, near = [-1, 0, 1]
+  const cells = new Map<number, P2[]>(), key = (a: number, b: number) => a * 4096 + b, near = [-1, 0, 1]
   for (const line of lines) { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))); for (const { x, z } of c.getSpacedPoints(Math.ceil(c.getLength() / 0.12))) { const k = key(Math.floor(x / 1.5), Math.floor(z / 1.5)); (cells.get(k) ?? cells.set(k, []).get(k)!).push([x, z]) } }
   return (x: number, z: number) => { const a = Math.floor(x / 1.5), b = Math.floor(z / 1.5); let best = 1.5; for (const i of near) for (const j of near) for (const [u, v] of cells.get(key(a + i, b + j)) ?? []) best = Math.min(best, Math.hypot(x - u, z - v)); return best }
 }
@@ -233,14 +229,14 @@ export default defineScene(place, {
     /** A rectangle as a row of circles, for keeping things apart. */
     const spots = (x: number, z: number, w: number, d: number, turn: number) => { const n = Math.ceil(w / d), r = d / 2; return Array.from({ length: n }, (_, i): [number, number, number] => { const a = n > 1 ? lerp(-w / 2 + r, w / 2 - r, i / (n - 1)) : 0; return [x + a * Math.cos(turn), z - a * Math.sin(turn), r] }) }
     /** Is there room for a rectangle here, clear of roads, water, sights and what is there already? */
-    const fits = (x: number, z: number, w: number, d: number, turn: number, zone: P2[]) => {
+    const fits = known((x: number, z: number, w: number, d: number, turn: number, zone: P2[]) => {
       const steps = (l: number) => { const n = Math.max(2, Math.ceil(l / 0.4)); return Array.from({ length: n + 1 }, (_, i) => i / n - 0.5) }
       for (const a of steps(w)) for (const b of steps(d)) {
         const px = x + a * w * Math.cos(turn) + b * d * Math.sin(turn), pz = z - a * w * Math.sin(turn) + b * d * Math.cos(turn)
         if (!inside(zone, px, pz) || !dry(px, pz, 0.22) || from0(px, pz) > R - 0.5 || keep.some(([u, v, r]) => Math.hypot(px - u, pz - v) < r - 0.42) || away(kj, px, pz) < 1 || bank(px, pz) < 0.36 || kerb(px, pz) < 0.1 || away(row, px, pz) < 0.6 || snowy(px, pz) < 0.2 || Math.hypot(px - lake[0], pz - lake[1]) < 2.4) return false
       }
       return spots(x, z, w, d, turn).every(([a, b, c]) => room(a, b, c))
-    }
+    })
     /** Fills a part of town with rows of something. `step` smaller than 1 tries harder to use every corner. */
     const fill = (zone: P2[], [w, d]: P2, gap: number, turn: number, put: (x: number, z: number, n: number) => void, step = 1) => {
       const xs = zone.map((v) => v[0]), zs = zone.map((v) => v[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2, a = (w + gap) * step, b = (d + gap) * step, reach = Math.ceil(Math.hypot(Math.max(...xs) - cx, Math.max(...zs) - cz) / Math.min(a, b)) + 1

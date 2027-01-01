@@ -3,6 +3,7 @@
 // leaves out what it has no good idea for. Then it is as it is everywhere.
 import * as T from 'three'
 import type { Arrival } from '@/ui/arrivals'
+import { known } from './answers'
 import { dice } from './ease'
 import type { Instrument } from './instruments'
 import type { Kit, P3, Paint } from './kit'
@@ -80,19 +81,22 @@ export function corner(world: World3D, view: SceneDef['view'] = {}, solid: T.Obj
   eye.lookAt(target); eye.updateMatrixWorld()
   const { kit, root } = world, ray = new T.Raycaster(), up = new T.Vector3(0, 1, 0), reach = kit.land.reach
   root.updateMatrixWorld(true)
-  const rock = kit.land.rock, grid = plan(solid), down = (x: number, z: number) => grid(x, z)
+  const rock = kit.land.rock
+  // Whoever has all the answers already does not need the plan.
+  let grid: ReturnType<typeof plan> | undefined
+  const down = (x: number, z: number) => (grid ??= plan(solid))(x, z)
   return {
     ...world, front, reach, big: Math.min(3.2, Math.max(1.4, far / 18)),
-    seen(x, y, z) {
+    seen: known((x: number, y: number, z: number) => {
       const p = new T.Vector3(x, y, z).project(eye); 
       if (Math.abs(p.x) > 0.8 || p.y < -0.72 || p.y > 0.9) return false
       // Along the line to the eye, nothing may stand taller than the line.
       const away = eye.position.clone().sub(new T.Vector3(x, y, z)).normalize()
       for (let s = 0.35; s < far && y + away.y * s < 12 + reach / 2; s += 0.2) if (down(x + away.x * s, z + away.z * s)[0] > y + away.y * s) return false
       return true
-    },
-    top: (x, z) => { const y = down(x, z)[0]; return y > -Infinity ? y : 0 },
-    wet: (x, z) => down(x, z)[1],
+    }),
+    top: known((x: number, z: number) => { const y = down(x, z)[0]; return y > -Infinity ? y : 0 }),
+    wet: known((x: number, z: number) => down(x, z)[1]),
     flank(turn, deep, out = 0) {
       const a = (front + turn) * T.MathUtils.DEG2RAD, away = new T.Vector3(Math.sin(a), 0, Math.cos(a)), g = kit.group(root), low = -0.3 - deep * 4.4 * Math.max(1, reach / 14)
       ray.set(away.clone().multiplyScalar(reach * 2).setY(low), away.clone().negate())
