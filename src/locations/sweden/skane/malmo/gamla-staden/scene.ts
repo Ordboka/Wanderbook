@@ -10,7 +10,7 @@ import { town } from './town'
 export default defineScene(place, {
   // From the south, over the canal: the squares in the middle, the harbour behind, and the castle in its park on the left.
   view: { yaw: 0, pitch: 42, distance: 31, target: [-0.6, 0.2, -0.2], portrait: { yaw: 0, pitch: 50, distance: 44, target: [-0.8, 0.2, -0.6] } },
-  outside: { houses: 0.5, woods: 0.1, next: { 'vastra-hamnen': [290, 340] } },
+  outside: { houses: 0.5, woods: 0.1, next: { 'vastra-hamnen': [290, 340], mollevangen: [135, 200] } },
   north: 0,
   // The middle of August: still warm, and the light has begun to turn yellow.
   sky: { day: ['#5f9fd6', '#ffe3b0'], night: ['#121a3c', '#5a4f86'] },
