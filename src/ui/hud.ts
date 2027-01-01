@@ -131,6 +131,10 @@ export class Hud {
     this.refresh()
     this.makeRoom()
   }
+  localPanel(panel: HTMLElement) {
+    this.card.firstElementChild?.append(panel)
+    this.makeRoom()
+  }
   /** The map moves out from behind the open list, if the screen is wide enough for both. */
   private makeRoom() {
     const list = this.card.querySelector('details')

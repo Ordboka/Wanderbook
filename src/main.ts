@@ -137,6 +137,19 @@ const fetched = (place: Place) => Promise.all([place.scene(), Promise.all(place.
 type Fetched = Awaited<ReturnType<typeof fetched>>
 const raise = (place: Place, [def, children, nextDoor, touches, , tape]: Fetched) => ({ def, world: quickly(tape, () => new World(place.info, def, children, sound, nextDoor, touches)) })
 
+function mountPanel(place: Place, world: World) {
+  if (!world.panel) return
+  hud!.localPanel(world.panel({
+    camera: stage.camera,
+    light: world.weather,
+    view: target => stage.viewpoint(target),
+    found: id => progress.has(place.path, id),
+    when: id => progress.when(place.path, id),
+    busy: () => !!(world.running.length || (world.party && !world.party.over) || world.journey || logbook?.isOpen),
+    go,
+  }))
+}
+
 let activeDef: Fetched[0] | undefined
 function present(place: Place, { world, def }: ReturnType<typeof raise>, journey?: Journey) {
   const previous = here, old = stage.world
@@ -146,6 +159,7 @@ function present(place: Place, { world, def }: ReturnType<typeof raise>, journey
     hud!.show(place, !!def.globe, !!journey)
     if (journey) stage.cross(world, def, journey)
     else stage.show(world, def)
+    mountPanel(place, world)
   } catch (error) {
     here = previous
     stage.detach()
@@ -153,6 +167,7 @@ function present(place: Place, { world, def }: ReturnType<typeof raise>, journey
       if (old.journey) old.embark()
       hud!.show(previous, !!activeDef.globe)
       stage.show(old, activeDef)
+      mountPanel(previous, old)
     }
     throw error
   }

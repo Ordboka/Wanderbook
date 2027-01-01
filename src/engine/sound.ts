@@ -40,6 +40,12 @@ function boot() {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
   return ac
 }
+function position(context: AudioContext, gain: GainNode, pan: number) {
+  if (!pan || !context.createStereoPanner) { gain.connect(bus); return }
+  const stereo = context.createStereoPanner()
+  stereo.pan.value = Math.max(-1, Math.min(1, pan))
+  gain.connect(stereo).connect(bus)
+}
 const ready = () => (on && ac && ac.state === 'running' ? ac : null)
 const midi = (n: number) => 440 * 2 ** ((n - 69) / 12)
 
@@ -120,7 +126,7 @@ export const sound = {
     }
   },
   /** A sliding whistle, in hertz. */
-  glide(from: number, to: number, { dur = 0.3, vol = 0.08, delay = 0, type = 'sine' as OscillatorType } = {}) {
+  glide(from: number, to: number, { pan = 0, dur = 0.3, vol = 0.08, delay = 0, type = 'sine' as OscillatorType } = {}) {
     const a = ready(); if (!a) return
     const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain()
     o.type = type
@@ -129,12 +135,13 @@ export const sound = {
     g.gain.setValueAtTime(0, t)
     g.gain.linearRampToValueAtTime(vol, t + 0.02)
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-    o.connect(g).connect(bus)
+    o.connect(g)
+    position(a, g, pan)
     o.start(t)
     o.stop(t + dur + 0.02)
   },
   /** Filtered noise: splashes, steam, wind, rain. */
-  hiss({ from = 1200, to = 400, dur = 0.5, vol = 0.12, delay = 0 } = {}) {
+  hiss({ pan = 0, from = 1200, to = 400, dur = 0.5, vol = 0.12, delay = 0 } = {}) {
     const a = ready(); if (!a) return
     const t = a.currentTime + delay, s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain()
     s.buffer = noise
@@ -146,7 +153,8 @@ export const sound = {
     g.gain.setValueAtTime(0, t)
     g.gain.linearRampToValueAtTime(vol, t + dur * 0.15)
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-    s.connect(f).connect(g).connect(bus)
+    s.connect(f).connect(g)
+    position(a, g, pan)
     s.start(t)
     s.stop(t + dur + 0.02)
   },

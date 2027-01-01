@@ -395,6 +395,16 @@ export class Stage {
     this.visit = null
     this.goal = { ...this.home, target: this.home.target.clone() }
   }
+  viewpoint(target?: T.Vector3) {
+    if (this.aboard || this.dive || this.partyOver) return
+    this.recentre()
+    if (target) {
+      this.goal.target.copy(target)
+      this.goal.dist = 16 * this.fit()
+      this.goal.pitch = 27
+    }
+    if (calm.matches) this.eye = { ...this.goal, target: this.goal.target.clone() }
+  }
   /** Turn the map so that north is up. */
   faceNorth() {
     if (this.globe) return this.recentre() // north is always up
@@ -814,7 +824,7 @@ export class Stage {
     if (this.aboard && trip) this.night = lerp(this.aboard.eve, trip.light.night!, ramp((now - this.aboard.since) / 1000, 0, 1.2))
     const k = smooth(this.night)
     clock.night.value = k
-    this.light(k, dt, party?.light ?? trip?.light)
+    this.light(k, dt, party?.light ?? trip?.light ?? world?.weather)
     if (world) { world.night = k; world.update(dt, real); if (party) party.over ? this.endParty() : this.direct(); this.move(dt); if (this.aboard) trip?.clear(this.camera.position, dt) }
     this.renderer.render(this.scene, this.camera)
     if (world) this.place()

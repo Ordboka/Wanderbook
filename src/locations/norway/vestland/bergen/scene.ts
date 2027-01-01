@@ -7,12 +7,14 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/en
 import { home } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
+import { harbour } from './harbour'
 
 export default defineScene(place, {
   view: { yaw: -42, pitch: 34, distance: 58, target: [1.2, 0.4, 0.8], portrait: { yaw: -42, pitch: 42, distance: 53, target: [1.5, 0, 1] } },
   outside: {},
   sky: { day: ['#6c9cbd', '#dde9ec'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, waters }) {
+  build(world) {
+    const { kit, root, sound, sparks, secret, act, every, locate, waters } = world
     // ---------- the map ----------
     // The harbour and the town to scale, 14 units to the kilometre. The outskirts are squeezed twice, directions stay true.
     const R = 22, G = 0.3, town = map({ center: [60.396, 5.32], perKm: 14, near: 0.9, far: 0.16 })
@@ -339,6 +341,7 @@ export default defineScene(place, {
       kit.lathe(u, ['#e8394a', '#ffd24a', '#2f8fd0', '#27a27a'][i % 4], [[0.36, 0.33], [0.27, 0.42], [0.13, 0.48], [0, 0.5]], 0, 0, 0, 8)
       return u
     })
+    const port = harbour(world, W, market.g, shades)
     const boats = ([[...wharf.to(-1.6, 3.2), '#e8f0f2', 1.4, FACE], [...wharf.to(0.3, 2.9), '#c8372d', 1.1, FACE + 0.4], [-5.6, -4, '#f6e7c4', 1.1, FACE + 3], [-9.6, 2.7, '#d9702c', 1.7, FACE - 0.8], [-10.4, -11.5, '#2f5f7c', 1.9, 1.1], [-14.5, -9, '#f6e7c4', 1.3, 2.2], [-6.9, 11.2, '#e8f0f2', 0.9, -0.5]] as [number, number, string, number, number][]).map(([x, z, color, len, turn]) => kit.boat(root, x, z, { color, len, turn }))
     const gulls = [0, 1, 2].map(() => kit.gull(root, 0, 3, 0, 1.2))
     every((t) => {
@@ -371,7 +374,14 @@ export default defineScene(place, {
         pour(t, big, 1)
         shades.forEach((u, i) => { const k = pop(part(t, 1 + i * 0.18, 1.3 + i * 0.18)) * (1 - ramp(t, 5.8, 6.2)); u.visible = k > 0.02; u.scale.setScalar(Math.max(0.01, k)) })
       },
-      idle(t) { sky.position.y = 5.2 + 0.12 * Math.sin(t * 0.9); face.position.x = 0.1 * Math.sin(t * 0.5); pour(t, 0, 1) },
+      idle(t) {
+        sky.position.y = 5.2 + 0.12 * Math.sin(t * 0.9)
+        face.position.x = 0.1 * Math.sin(t * 0.5)
+        const shower = port.idle()
+        sky.position.x = lerp(-3.6, 0, shower)
+        fluff.color.lerpColors(pale, slate, shower * 0.8)
+        pour(t, shower, shower)
+      },
       focus: 0.4, look: [0.6, -1.4, -0.6], photo: 3.4,
     })
 
@@ -678,6 +688,7 @@ export default defineScene(place, {
       seconds: 9.5,
       cues: [[0.3, () => wet(1.35, 0.05, 14)], [1.5, () => { sound.note(50, { voice: 'wood', vol: 0.25 }); sound.hiss({ from: 2500, to: 900, dur: 0.12, vol: 0.2 }) }], ...[2, 2.6, 3.2].map((s): [number, () => void] => [s, () => sound.hiss({ from: 900, to: 400, dur: 0.12, vol: 0.18 })]), [3.5, () => { sound.glide(1100, 700, { dur: 0.25, type: 'sawtooth', vol: 0.05 }); sound.glide(1100, 700, { dur: 0.25, type: 'sawtooth', vol: 0.05, delay: 0.3 }) }], [5.6, () => wet(-1.9, 0.3, 46)], [6.5, () => sound.glide(400, 1000, { dur: 0.4 })], [7.3, () => wet(-3.2, 0.7, 18)], [7.7, () => sound.tune('84:.5 79', { bpm: 260, voice: 'glass' })]],
       play(t) {
+        monger.armR.rotation.z = 0
         const p = cod2.position, gulp = part(t, 3.9, 5), drop = part(t, 5, 5.6) ** 2, wig = Math.sin(t * 26)
         cod2.visible = t > 0.3 && t < 7.3 && !(t > 5.6 && t < 6.5); cod2.rotation.set(0, 0, 0)
         if (t < 1.2) p.set(lerp(1.35, 0.72, ramp(t, 0.3, 1)), lerp(0.2, 1.15, ramp(t, 0.3, 0.9)), 0.25)
@@ -696,6 +707,12 @@ export default defineScene(place, {
         monger.head.rotation.z = 0.5 * boing(t, 1.5, 20, 3); monger.g.rotation.x = -0.25 * hop(t, 1.45, 2)
         buyer.g.position.y = 0.2 * hop(t, 2.55, 3); buyer.g.rotation.y = lerp(0.75, -1, hold(t, 3, 3.4, 7, 7.5)); buyer.head.rotation.x = 0.4 * hold(t, 7.9, 8.1, 9, 9.3)
         buyer.armR.rotation.x = -1.5 * hold(t, 0.1, 0.3, 1.2, 1.5); shrimp.visible = t > 7.4 && t < 9.4; shrimp.scale.setScalar(3)
+      },
+      idle(t) {
+        const wave = port.trade()
+        monger.armR.rotation.x = -2.3 * wave
+        monger.armR.rotation.z = 0.35 * wave * Math.sin(t * 11)
+        buyer.head.rotation.x = 0.25 * wave
       },
       focus: 0.17, look: [-0.5, 2.4, 0.2],
     })

@@ -8,7 +8,7 @@ import { readBeyond, type Ground, type NextDoor } from './beyond'
 import { makeKit, type Kit } from './kit'
 import type { Stop } from '@/core/voyage'
 import type { Chart, Journey, Route } from './journey'
-import { Party, type Finale } from './party'
+import { Party, type Light, type Finale } from './party'
 import { Sparks } from './sparks'
 import { lerp, ramp } from './ease'
 import type { Sound } from './sound'
@@ -61,8 +61,22 @@ export interface Child { path: string; info: LocationInfo; landmark?: Landmark }
 
 export type Pages = Map<string, [lat: number, lon: number] | undefined>
 
+/** Services available to the active scene only. */
+export interface Visit {
+  camera: T.Camera
+  light: Light
+  view(target?: T.Vector3): void
+  found(id: string): boolean
+  when(id: string): Date | undefined
+  busy(): boolean
+  go(path: string): void
+}
+type LocalPanel = (visit: Visit) => HTMLElement
+
 /** What a scene's build() gets to work with. */
 export interface World3D<K extends string = string> {
+  /** Mounted only on arrival. Scouting, baking and photos do not create UI. */
+  panel(make: LocalPanel): void
   kit: Kit
   root: T.Group
   sound: Sound
@@ -112,6 +126,8 @@ function outline(target: T.Object3D): { top: T.Vector3; size: [number, number] }
 }
 
 export class World {
+  panel?: LocalPanel
+  readonly weather: Light = {}
   readonly root = new T.Group()
   readonly kit = makeKit()
   readonly sparks = new Sparks()
@@ -153,6 +169,7 @@ export class World {
     const sound = new Proxy(loud, { get: (o, k: keyof Sound) => (this.hush && typeof o[k] === 'function' ? () => {} : o[k]) })
     const inOrder = (show: Show) => ({ ...show, cues: [...(show.cues ?? [])].sort((a, b) => a[0] - b[0]) })
     const tools: World3D = {
+      panel: (make) => { this.panel = make },
       kit: this.kit,
       root: this.root,
       sound,

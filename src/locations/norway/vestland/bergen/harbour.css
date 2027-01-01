@@ -1,0 +1,64 @@
+﻿.bergen-weather {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed #99674477;
+  font: 600 15px/1.25 var(--title);
+  color: #184c5b;
+}
+.bergen-weather select {
+  min-width: 0;
+  padding: 5px 2px;
+  font: inherit;
+  color: inherit;
+  background: #fffcf3;
+  border: 1px solid #24536655;
+  border-radius: 5px;
+}
+.bergen-weather > button {
+  min-width: 0;
+  background: #1c5261;
+  color: #fff7de;
+  border-radius: 5px;
+  padding: 7px 2px;
+  font: inherit;
+}
+.bergen-weather > button:hover { background: #943c26 }
+dialog.bergen-journal {
+  margin: auto;
+  width: min(420px,92vw);
+  max-height: 90dvh;
+  overflow: auto;
+  color: #183e4c;
+  background: #fff8e9;
+  padding: 26px;
+  border: 5px double #306274;
+  border-radius: 10px;
+  font: 17px/1.35 var(--title);
+  text-align: left;
+  pointer-events: auto;
+  box-shadow: 0 15px 80px #0c283966;
+}
+.bergen-journal::backdrop { background: #0e293c77 }
+.bergen-journal .close-journal { position: absolute; top: 5px; right: 8px; font-size: 26px; width: 40px; height: 40px }
+.bergen-journal h2 { font: bold 36px/1.15 var(--title); color: #903323; margin: 7px 0 0 }
+.bergen-journal h3 { font: bold 22px/1.15 var(--title); margin: 14px 0 3px }
+.bergen-journal small { display: block; font-size: 13px; letter-spacing: .04em }
+.bergen-journal nav { margin-top: 9px }
+.bergen-journal nav button { font: inherit; text-decoration: underline; color: #903323 }
+.bergen-journal .keepsake { background: #f5e6bc; padding: 10px; border-radius: 5px }
+.bergen-journal textarea { width: 100%; min-height: 74px; border: 1px solid #a9babc; padding: 9px; background: #fffef9; color: #193846; font: inherit; resize: vertical }
+.bergen-journal .gables { display: flex; height: 52px; margin: 14px 0; align-items: end; border-bottom: 5px double #296070 }
+.bergen-journal .gables i { flex: 1; height: 100%; background: repeating-linear-gradient(90deg,#ffffff13 0 2px,transparent 2px 6px),#a43c29; clip-path: polygon(0% 38%,50% 0,100% 38%,100% 100%,0 100%) }
+.bergen-journal .gables i:nth-child(even) { background-color: #d69a35; height: 87% }
+.bergen-journal .gables i:nth-child(3n) { background-color: #346579 }
+.bergen-journal .gables i::after { content: ''; display: block; width: 6px; height: 8px; margin: 20px auto 0; background: #ffe7ac; box-shadow: -8px 12px #ffefcf,8px 12px #ffefcf }
+@media(max-width: 900px) {
+  .bergen-weather { grid-template-columns: 1fr 1.4fr; font-size: 14px; margin-top: 4px; padding-top: 4px }
+  .bergen-weather > button { padding: 6px 4px }
+}
+.harbour-stamps { list-style: none; padding: 0; margin: 10px 0; font-size: 14px }
+.harbour-stamps li { display: flex; justify-content: space-between; border-bottom: 1px dotted #c9a386; padding: 3px 0 }
+.harbour-stamps time { color: #873b20 }
