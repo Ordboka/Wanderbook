@@ -419,6 +419,13 @@ button.over:hover { background: #ffffff1f; }
 .chart .name { position: absolute; translate: -50% -50%; pointer-events: none; white-space: nowrap; font: 600 13px/1 var(--text); color: var(--ink); text-shadow: 0 0 2px #fffdf6, 0 0 2px #fffdf6, 0 0 3px #fffdf6, 0 0 4px #fffdf6; }
 .chart .name.off:not(.lit) { visibility: hidden; }
 .chart .name.lit { z-index: 1; padding: 3px 6px; background: #fffdf6; border-radius: 4px; box-shadow: 0 1px 4px #0005; }
+/* The small map on a slip (whereabouts.ts). */
+.whereabouts { position: relative; height: 168px; margin: 9px 0 4px; overflow: hidden; border-radius: 5px; background: #cfe4ec; box-shadow: inset 0 0 0 1px #24304a26; & svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  & .land { fill: #fffdf6; stroke: #6f93a5; stroke-width: .8; stroke-linejoin: round; } & .lake { fill: #cfe4ec; stroke: #6f93a5; stroke-width: .5; }
+  & circle { stroke: #fff; stroke-width: 1.5; fill: #24304a; } & circle.it { fill: var(--accent); stroke-width: 2; } & circle.town { fill: #5a677a; stroke: none; } & circle.here { fill: #fff; stroke: #24304a; stroke-width: 2; }
+  & span { position: absolute; translate: -50% -50%; white-space: nowrap; font: 600 12px/1 var(--text); color: #24304a; text-shadow: 0 0 2px #fffdf6, 0 0 2px #fffdf6, 0 0 3px #fffdf6, 0 0 4px #fffdf6; }
+  & .it { font-size: 14px; font-weight: 700; color: var(--accent); } & .it.area { font-style: italic; } & .town { font-weight: 400; color: #47546a; } & .country { font-weight: 400; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #6b7686; }
+  & .bar { left: 8px; bottom: 6px; translate: none; padding-bottom: 3px; border: solid #24304a; border-width: 0 1px 1.5px; font-size: 11px; font-weight: 400; text-align: center; } }
 /* The world and the continents: land in the sea. What has a page is white, like a county. */
 .chart.wide { display: grid; place-content: center; }
 div.frame { position: relative; overflow: hidden; background: color-mix(in srgb, var(--pen) 16%, var(--paper)); border-radius: 4px; &::after { content: ''; position: absolute; inset: 0; border: 1.5px solid var(--pen); border-radius: inherit; pointer-events: none; } }

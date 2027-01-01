@@ -67,7 +67,7 @@ What Olav learns is not complicated: be kind while you can. If you gave away sho
 
 The stones went down to the lake and on to the coast. The town of Skien grew partly by shipping them.
 
-The small stave church in Eidsborg is from the 1200s. Even its walls are covered with wooden shingles, like the scales of a fish. There is a museum beside it with more about the stones.`,
+The small [stave church](stavechurch) in Eidsborg is from the 1200s. Even its walls are covered with wooden shingles, like the scales of a fish. There is a museum beside it with more about the stones.`,
       source: 'https://www.visittelemark.com/vest-telemark-museum/inspiration/whetstone-quarry',
     },
     miller: {
@@ -126,7 +126,7 @@ Halfway across Telemark lies [Morgedal](morgedal), where people were in more of 
       fact: '[Edvard Munch](munch) came here in 1909, straight from a clinic for his nerves. He looked out over the skerries at sunrise, felt better, and painted The Sun: a picture as big as a wall, and with nobody screaming in it.',
       more: `He stayed until 1915 and worked outdoors in all weathers. He is said to have called Kragerø “the pearl among the coastal towns”, and the town has not let anybody forget it.
 
-Another painter was born here, in 1857: Theodor Kittelsen, who decided what [trolls](trolls) look like. His childhood home is a museum.
+Another painter was born here, in 1857: [Theodor Kittelsen](kittelsen), who decided what [trolls](trolls) look like. His childhood home is a museum.
 
 White wooden houses climb over the rocks around the harbour, and there are islands everywhere. The long flat one, Jomfruland, is a heap of gravel that the ice left behind. In summer the town is so full of boats that you could almost walk across it.`,
       source: 'https://www.visitnorway.com/listings/in-the-footsteps-of-edvard-munch/10061/',
@@ -137,7 +137,7 @@ White wooden houses climb over the rocks around the harbour, and there are islan
       fact: 'At the very end of the canal, far from everywhere, stands a yellow hotel with towers and dragons on the roof. It opened in 1894 for travellers who came by boat, and kings and an emperor were among the guests.',
       more: `Before the railway, one of the main routes between east and west Norway went through here: by boat up the canal, and then over the mountains by horse. So the last stop needed a proper hotel.
 
-The architect, Haldor Børve, gave it verandas, turrets, a stained glass ceiling and dragons like those on a stave church. In the war it was taken by the Germans, and afterwards it fell apart. It opened again in 1992.
+The architect, Haldor Børve, gave it verandas, turrets, a stained glass ceiling and dragons like those on a [stave church](stavechurch). In the war it was taken by the Germans, and afterwards it fell apart. It opened again in 1992.
 
 Every evening one small table is laid for a guest who never comes down. She is called the English Lady and is said to live in room 17. Her story is a sad one. The staff light a candle for her.`,
       source: 'https://en.wikipedia.org/wiki/Dalen_Hotel',
@@ -146,7 +146,7 @@ Every evening one small table is laid for a guest who never comes down. She is c
       name: 'Notodden, a long way from Mississippi',
       icon: '🎸',
       fact: 'In 1988 thirteen blues lovers in the factory town of Notodden promised the bank that they would pay if their festival lost money. It did not. It became one of the best-known in Europe, with a sister town in the Mississippi Delta: Clarksdale.',
-      more: `Blues came from the cotton fields of the American South. What is it doing here? Notodden also knew about hard work, shift whistles and rivers. Norsk Hydro opened its first factory here in 1905, and the town is on the World Heritage List together with Rjukan.
+      more: `Blues came from the cotton fields of the American South. What is it doing here? Notodden also knew about hard work, shift whistles and rivers. Norsk Hydro opened its first factory here in 1905, and the town is on the [World Heritage List](worldheritage) together with Rjukan.
 
 The factories closed one by one, and the town needed a new tune. Every August it fills with guitars.
 
@@ -192,6 +192,20 @@ From the ring you look out over the lake Fyresvatnet and a great deal of forest.
       when: 'Folk instrument',
       text: 'It looks like a violin that has been to a party: mother-of-pearl, black ink flowers, and often a lion’s head at the top. Under the strings you play lie four or five more that nobody touches. They hum along by themselves, so that one fiddler sounds like several. It has been the instrument for dances and weddings in Telemark and western Norway for centuries.',
       source: 'https://en.wikipedia.org/wiki/Hardanger_fiddle',
+    },
+    gaustatoppen: {
+      name: 'Gaustatoppen',
+      text: 'The mountain above Rjukan, 1,883 metres high, and the highest in Telemark. On a clear day you can see nearly one sixth of mainland Norway from the top.',
+      source: 'https://en.wikipedia.org/wiki/Gaustatoppen',
+      coords: [59.854, 8.649],
+      across: 160,
+    },
+    notodden: {
+      name: 'Notodden',
+      text: 'An industrial town in Telemark. The company Norsk Hydro was founded here, and every year there is a big blues festival. Just west of the town stands Heddal, the largest stave church in Norway.',
+      source: 'https://en.wikipedia.org/wiki/Notodden_Municipality',
+      coords: [59.56, 9.26],
+      across: 180,
     },
   },
 })

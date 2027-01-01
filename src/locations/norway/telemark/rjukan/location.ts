@@ -44,7 +44,7 @@ He did. They tamed the flash into a round, burning disc of electricity and blew 
       icon: '🚪',
       difficulty: 'hidden',
       clue: 'Why would a mountain need a front door?',
-      fact: 'Inside Gaustatoppen runs a railway: 850 metres straight in, then 1,040 metres steeply up to the top. It was built in the 1950s for NATO, the Western military alliance, to reach a secret radio station. Visitors have been let in since 2010.',
+      fact: 'Inside [Gaustatoppen](gaustatoppen) runs a railway: 850 metres straight in, then 1,040 metres steeply up to the top. It was built in the 1950s for NATO, the Western military alliance, to reach a secret radio station. Visitors have been let in since 2010.',
       more: `The summit was a perfect place for a radio link: you can see so far that signals can too. But soldiers and technicians had to get up there in winter storms. So NATO paid for a tunnel.
 
 It is said to have cost about a million dollars. The whole thing was kept quiet for decades, although it is hard to keep a railway secret from the people who live beside it.`,
@@ -65,7 +65,7 @@ It is said to have cost about a million dollars. The whole thing was kept quiet 
       difficulty: 'hidden',
       clue: 'A pair of skis stands by the gorge. Somebody will need them after dark.',
       fact: 'On a February night in 1943, nine Norwegian saboteurs climbed down this gorge and up the far side. In the cellar at Vemork they blew up the Germans’ stock of [heavy water](heavywater), and got away without a shot being fired.',
-      more: `Four of them had already spent the winter in hiding on the mountain plateau, Hardangervidda. When food ran out they ate reindeer, and boiled lichen.
+      more: `Four of them had already spent the winter in hiding on the mountain plateau, [Hardangervidda](hardangervidda). When food ran out they ate reindeer, and boiled lichen.
 
 The Germans guarded the bridge, and thought nobody could cross the gorge. Just before the fuse was lit, the Norwegian night watchman asked for his glasses, because new ones were impossible to get in the war. The men stopped and looked for them. Then they lit the fuse and told him to run.
 
@@ -77,7 +77,7 @@ Afterwards about 3,000 German soldiers searched the area. Five of the men went o
       icon: '🫖',
       difficulty: 'medium',
       clue: 'High above the waterfall, two travellers in tweed are waiting for something to be impressed by.',
-      fact: 'A log cabin called Krokan, above the waterfall, was the very first one that the Norwegian Trekking Association got hold of, soon after it was founded in 1868. The association has about 600 cabins today.',
+      fact: 'A log cabin called Krokan, above the waterfall, was the very first one that the [Norwegian Trekking Association](dnt) got hold of, soon after it was founded in 1868. The association has about 600 cabins today.',
       more: `People came from all over Europe to stand here, be sprayed, and feel small. It was a long journey by coach, boat and horse, so a bed at the end of it was a kindness.
 
 Then came electricity, and the waterfall went into pipes. The cabin was sold to a forerunner of [Norsk Hydro](hydro). Tourists had little to look at any more.
@@ -107,7 +107,7 @@ Now its water makes electricity, and in the dry months there may be hardly a dro
 
 At the quay in Mæl you can still see the steam ferry Ammonia, from 1929, which is one of very few steam railway ferries left in the world. Her older sister ship Hydro lies [at the bottom of the lake](heavywater).
 
-Both the railway and the ferries are part of the World Heritage Site.`,
+Both the railway and the ferries are part of the [World Heritage Site](worldheritage).`,
       source: 'https://en.wikipedia.org/wiki/Rjukan_Line',
       at: [0.3, 7.9, 0.7], size: [0.8, 1.8],
     },
@@ -127,7 +127,7 @@ The mirrors were switched on in October 2013. Together they measure only about 5
       name: 'Krossobanen, a lift to the light',
       icon: '🚡',
       fact: 'In 1928 the company [Norsk Hydro](hydro) gave Rjukan a cable car, so that its workers and their families could go up and see the sun in winter. It was the first of its kind for passengers in Northern Europe.',
-      more: `The ride takes a few minutes, from blue shadow into bright light. At the top begins Hardangervidda, one of the largest mountain plateaus in Europe, with wild reindeer.
+      more: `The ride takes a few minutes, from blue shadow into bright light. At the top begins [Hardangervidda](hardangervidda), one of the largest mountain plateaus in Europe, with wild reindeer.
 
 As of 2026 the cable car is closed for repairs. The plan is to open it again in 2028, when it turns 100. Our two cabins run anyway.`,
       source: 'https://snl.no/Krossobanen',
@@ -139,9 +139,9 @@ As of 2026 the cable car is closed for repairs. The plan is to open it again in 
       fact: 'When it opened in 1911 this was the largest power station in the world. It put the famous waterfall [Rjukanfossen](rjukanfossen) into pipes and turned it into electricity, for a factory that made [fertiliser from air](hydro).',
       more: `Before Vemork there were a few hundred people in the valley, and tourists who came to see the waterfall. By 1920 there were more than 8,000, with houses, schools, a hospital and street lights, planned and paid for by the company.
 
-Later the plant also produced [heavy water](heavywater), and that made it a target in the Second World War.
+Later the plant also produced [heavy water](heavywater), and that made it a target in the [Second World War](war).
 
-The old station is a museum about the workers and the war. The new one is inside the mountain behind it. In 2015 UNESCO put Rjukan and the neighbouring town Notodden on the World Heritage List: the power stations, the factories, the railway and the workers’ homes.`,
+The old station is a museum about the workers and the war. The new one is inside the mountain behind it. In 2015 UNESCO put Rjukan and the neighbouring town [Notodden](notodden) on the [World Heritage List](worldheritage): the power stations, the factories, the railway and the workers’ homes.`,
       source: 'https://en.wikipedia.org/wiki/Vemork',
       at: [-2.9, -9.7, 4], size: [3, 1.6],
     },

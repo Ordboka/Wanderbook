@@ -26,7 +26,7 @@ When the lions turned 150, children came and sang them a birthday song.`,
       difficulty: 'easy',
       clue: 'Follow your nose to the kiosk. Lunch is lying on the roof.',
       fact: 'Norwegians are said to eat around 100 hot dogs each per year. You can have yours in a bun, but the local way is “pølse i lompe”: the sausage, a pølse, rolled up in a soft little potato flatbread.',
-      more: `Hot dogs are sold in kiosks and at petrol stations, and eaten standing up. They also belong to children’s birthdays and to Constitution Day, when nobody counts how many a child has had.
+      more: `Hot dogs are sold in kiosks and at petrol stations, and eaten standing up. They also belong to children’s birthdays and to [Constitution Day](may17), when nobody counts how many a child has had.
 
 A [lompe](lompe) is thinner than a bun and does not fall apart in the rain, which in Norway counts for a lot. On top go ketchup, mustard and onions, raw or fried crisp. The bold add shrimp salad.`,
       source: 'https://www.lifeinnorway.net/norwegian-polse/',
@@ -47,7 +47,7 @@ In summer Spikersuppa is a shallow pool with fountains. In winter it is frozen, 
       icon: '🎓',
       difficulty: 'medium',
       clue: 'A red van is waiting under the snow for spring, and for the end of school.',
-      fact: 'In spring, pupils in their last year of school become “russ”. They wear red or blue overalls for weeks, party until Constitution Day on 17 May, and carry joke visiting cards. Small children chase them down the street to collect the cards.',
+      fact: 'In spring, pupils in their last year of school become “russ”. They wear red or blue overalls for weeks, party until Constitution Day on [17 May](may17), and carry joke visiting cards. Small children chase them down the street to collect the cards.',
       more: `Red is the most common colour, and blue is traditionally for business studies. Some groups buy an old van or even a bus together, paint it and fill it with loudspeakers.
 
 There is a list of dares. Each one you manage earns a small thing tied to the string of your cap. Eat breakfast in the middle of a roundabout, and you may hang up a plastic fork. Another classic is barking at people in the supermarket.
@@ -108,7 +108,7 @@ On the other side, facing the street, there is a courtyard and a clock that also
     cathedral: {
       name: 'Oslo Cathedral',
       icon: '💒',
-      fact: 'Crown Prince Harald and Sonja Haraldsen, a clothing merchant’s daughter, had to wait nine years. A future queen was not supposed to be a commoner. He told his father it was her or nobody, and they were married here in 1968.',
+      fact: '[Crown Prince Harald](harald5) and Sonja Haraldsen, a clothing merchant’s daughter, had to wait nine years. A future queen was not supposed to be a commoner. He told his father it was her or nobody, and they were married here in 1968.',
       more: `Harald became king in 1991, with Sonja as queen, and they were together for the rest of his life. When he died in August 2026, aged 89, the funeral was held in this church. Their son, now King Haakon VIII, was married here too, in 2001, also to a commoner.
 
 The church was finished in 1697, after a fire had destroyed the one before it.
@@ -161,7 +161,7 @@ From 1947 to 1989 the [Nobel Peace Prize](nobel) was handed out right in front o
       fact: 'Norway’s main stage since 1899. In the autumn of 1980 a fire destroyed the stage. The actors carried on in the foyer, in the rehearsal rooms, and in a circus tent outside.',
       more: `The theatre opened with a party that took three evenings, one for each great name: Ludvig Holberg, [Henrik Ibsen](ibsen) and [Bjørnstjerne Bjørnson](bjornson). The first director was called Bjørn Bjørnson. Yes, the son.
 
-After the fire it took five years before the big stage was ready again. It reopened in 1985 with Ibsen’s Peer Gynt, the story of a man who runs away from everything and takes a whole life to come home.`,
+After the fire it took five years before the big stage was ready again. It reopened in 1985 with Ibsen’s [Peer Gynt](peergynt), the story of a man who runs away from everything and takes a whole life to come home.`,
       source: 'https://snl.no/Nationaltheatret',
       at: [-13.3, 5.7, 2.8],
       size: [3.2, 2.9],

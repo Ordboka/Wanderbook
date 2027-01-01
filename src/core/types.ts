@@ -51,6 +51,12 @@ export interface Topic {
   when?: string
   text: string
   source?: string
+  /** Where it is. The slip then has a small map with it (ui/whereabouts.ts), for anything from the north of Germany to the North Cape. Not for what is inside a town: the map shows no streets. */
+  coords?: [lat: number, lon: number]
+  /** How many kilometres that map shows from side to side, 110 if left out. It gets wider by itself until the reader is on it too. */
+  across?: number
+  /** A sea, a region, a river: its name is written at `coords`, without a dot. */
+  area?: boolean
 }
 
 export interface LocationInfo<K extends string = string> {

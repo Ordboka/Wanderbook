@@ -55,7 +55,7 @@ Later the potato became food, flour and strong drink. There is a saying that som
 
 In the cottage next door radio amateurs talk to the whole world. They have one call sign for Norway and one for Sweden, and have made more than two million contacts.
 
-During the Second World War Norway was occupied and Sweden was not. Then this was one of the few places where a couple from either side could meet and marry.`,
+During the [Second World War](war) Norway was occupied and Sweden was not. Then this was one of the few places where a couple from either side could meet and marry.`,
       source: 'https://en.wikipedia.org/wiki/Morokulien',
     },
     idol: {
@@ -68,7 +68,7 @@ During the Second World War Norway was occupied and Sweden was not. Then this wa
 
 So says the saga, which was written down two hundred years later by people on the king’s side. Historians do not know whether any of it happened, and similar stories are told in other countries.
 
-But somebody important did live here. There are large burial mounds at Hundorp, and the valley is still called Gudbrandsdalen, the valley of Gudbrand.`,
+But somebody important did live here. There are large burial mounds at Hundorp, and the valley is still called [Gudbrandsdalen](gudbrandsdalen), the valley of Gudbrand.`,
       source: 'https://en.wikipedia.org/wiki/Dale-Gudbrand',
     },
     dry: {
@@ -90,7 +90,7 @@ Today the fields have sprinklers. If you want to be fairly sure of sunshine in N
       name: 'Jutulhogget',
       icon: '🪓',
       fact: 'A dry gorge, 2.4 kilometres long, with walls up to 240 metres high. The story says that a giant hacked it out with his axe, to steal the river from the next valley. Geologists say it was a flood, and that it took only a few days.',
-      more: `The giant in Rendalen wanted the Glomma, the longest river in Norway, for his own valley. He chopped at night, so that nobody should notice. The giant on the other side did notice, and stopped him just before he got through. That is why the river still runs where it does.
+      more: `The giant in Rendalen wanted the [Glomma](glomma), the longest river in Norway, for his own valley. He chopped at night, so that nobody should notice. The giant on the other side did notice, and stopped him just before he got through. That is why the river still runs where it does.
 
 The other story is no calmer. At the end of the last ice age, about 10,400 years ago, melting ice had dammed up a lake here, four times the size of Mjøsa. When the ice gave way, more than a thousand times as much water as there is in the Glomma today came down the valley.
 
@@ -123,7 +123,7 @@ Trains and elk do meet, mostly in winter, when deep snow sends the elk down from
       name: 'The Sister Churches',
       icon: '🔔',
       fact: 'Two stone churches from the 1100s, side by side on a hill. Why two? The story says that they were built by two sisters who had fallen out, and would not sit in the same church. Historians have other ideas, but cannot prove them.',
-      more: `The bigger one is St Nicholas’ Church, the smaller one St Mary’s. Perhaps the big one was for the whole district of Hadeland and the small one for the parish. Perhaps there was a monastery.
+      more: `The bigger one is St Nicholas’ Church, the smaller one St Mary’s. Perhaps the big one was for the whole district of [Hadeland](hadeland) and the small one for the parish. Perhaps there was a monastery.
 
 The place is called Granavollen, and in the Middle Ages the road to the north passed right by. Pilgrims on their way to the grave of [Saint Olav](olav) walk past again today.
 
@@ -134,7 +134,7 @@ Both churches are still in use, and they are on the coat of arms of the municipa
       name: 'Kongsvinger Fortress',
       icon: '🏰',
       fact: 'Built in the 1680s, on a hill above the river crossing, to stop the Swedes on their way to the capital. There were soldiers here for more than 300 years, until 2005. In all that time nobody attacked it. You could say that it worked.',
-      more: `Norway and Sweden were at war again and again in the 1600s and 1700s. This is the easiest way in: no mountains, a wide valley, and a ferry across the Glomma. So up went walls with corners like arrowheads, where no attacker could find a place to hide from the guns.
+      more: `Norway and Sweden were at war again and again in the 1600s and 1700s. This is the easiest way in: no mountains, a wide valley, and a ferry across the [Glomma](glomma). So up went walls with corners like arrowheads, where no attacker could find a place to hide from the guns.
 
 A town grew up below. It has had more peaceful visitors ever since, and quite a few of them are Swedish.
 
@@ -151,6 +151,40 @@ Only one club claims to be just as old: the one in Kiandra, in the mountains of 
 
 The mountain has slopes on nearly all sides. When one has too much wind, you move around the corner.`,
       source: 'https://en.wikipedia.org/wiki/Trysil_Municipality',
+    },
+  },
+  topics: {
+    hadeland: {
+      name: 'Hadeland',
+      text: 'The farmland around the south end of the lake Randsfjorden, just north of the forests of Oslo. The soil beside the lake is among the best in Norway.',
+      source: 'https://en.wikipedia.org/wiki/Hadeland',
+      coords: [60.35, 10.5],
+      across: 190,
+      area: true,
+    },
+    osterdalen: {
+      name: 'Østerdalen',
+      text: '“The eastern valley”: the long valley of the river Glomma, with its side valleys, near the border with Sweden. The south is deep forest, the north is mountains.',
+      source: 'https://en.wikipedia.org/wiki/%C3%98sterdalen',
+      coords: [61.5, 11.2],
+      across: 380,
+      area: true,
+    },
+    finnskogen: {
+      name: 'Finnskogen',
+      text: '“The forest of the Finns”, a wide belt of forest along the border with Sweden. People from Finland came here in the 1600s and cleared it. There is as much of it on the Swedish side.',
+      source: 'https://en.wikipedia.org/wiki/Finnskogen',
+      coords: [60.667, 12.417],
+      across: 260,
+      area: true,
+    },
+    rondane: {
+      name: 'Rondane',
+      text: 'Round, bare mountains east of Gudbrandsdalen. Ten of them are more than 2,000 metres high. In 1962 this became the first national park in Norway. The wild reindeer were here before that.',
+      source: 'https://en.wikipedia.org/wiki/Rondane_National_Park',
+      coords: [61.9, 9.8],
+      across: 240,
+      area: true,
     },
   },
 })

@@ -4,6 +4,7 @@ import type { Place } from '@/core/registry'
 import { calledBoth } from './called'
 import { h } from './dom'
 import { mentions, named, within } from './mentions'
+import { whereabouts } from './whereabouts'
 
 /** A topic belongs to the place that defines it and to everything inside that place. */
 export function topic(place: Place | undefined, id: string): Topic | undefined {
@@ -48,8 +49,9 @@ export function story(place: Place, { fact, more, source }: { fact: string; more
   let open: HTMLButtonElement | null = null, aside: HTMLElement | null = null
   const shut = () => { aside?.remove(); open?.setAttribute('aria-expanded', 'false'); open = aside = null }
   const door = (to: Place) => h('div.choices', {}, h('button.go', { onclick: () => go(to) }, 'Go there'), turn && h('button.more', { onclick: () => turn(to) }, 'Turn to its page'))
-  const about = (t: Topic) => { const to = named(place, t.name); return [h('b', {}, t.name), t.when && h('small', {}, t.when), ...paragraphs(place, t.text, () => {}).map((p) => { p.querySelectorAll('button').forEach((b) => b.replaceWith(b.textContent!)); return p }), t.source && link(t.source), to && door(to)] }
-  const sketch = (to: Place) => [h('b', {}, calledBoth(to)), !!within(to) && h('small', {}, within(to)), h('p', {}, to.info.tagline), door(to)]
+  const map = (name: string, coords?: [number, number], { across, area }: Pick<Topic, 'across' | 'area'> = {}) => coords && whereabouts(place, { name, coords, across, area })
+  const about = (t: Topic) => { const to = named(place, t.name); return [h('b', {}, t.name), t.when && h('small', {}, t.when), ...paragraphs(place, t.text, () => {}).map((p) => { p.querySelectorAll('button').forEach((b) => b.replaceWith(b.textContent!)); return p }), map(t.name, t.coords ?? to?.info.coords, t), t.source && link(t.source), to && door(to)] }
+  const sketch = (to: Place) => [h('b', {}, calledBoth(to)), !!within(to) && h('small', {}, within(to)), h('p', {}, to.info.tagline), to.parent?.info.kind !== 'city' && map(to.info.name, to.info.coords, to.info.kind === 'country' ? { across: 1500, area: true } : { across: 260 }), door(to)]
   const explain: Explain = (what, from) => {
     const again = open === from
     shut()

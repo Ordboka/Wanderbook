@@ -35,7 +35,7 @@ Later winners have been handed milk, and even a lamb, which was allowed to go ho
       difficulty: 'medium',
       clue: 'On a beach of cows and stone walls, somebody has brought very odd luggage.',
       fact: 'The beaches of Jæren, south of Stavanger, are one of the places where Norwegian surfing grew up. Some of the first boards are said to have come around 1980 in the luggage of American oil workers. Today people surf here all year, in thick rubber suits.',
-      more: `In front of the fields of [Jæren](jaeren) lie long sandy beaches, open to the whole North Sea. In October 2017 the European surfing championship was held at Bore, one of them. The water is cold, but the parking is easy.`,
+      more: `In front of the fields of [Jæren](jaeren) lie long sandy beaches, open to the whole [North Sea](northsea). In October 2017 the European surfing championship was held at Bore, one of them. The water is cold, but the parking is easy.`,
       source: 'https://www.surfertoday.com/surfing/the-best-surf-spots-in-norway',
     },
     tomato: {
@@ -139,6 +139,9 @@ Nearly all the electricity in Norway comes from falling water. In a wet county t
       when: 'The flat land south of Stavanger',
       text: 'A strip of low farmland along the North Sea, with cows, stone walls and long beaches. Most of Norway is steep, so 700 square kilometres of flat ground is something people here are quietly proud of. The wind comes straight from the sea and has nothing to stop it.',
       source: 'https://snl.no/J%C3%A6ren',
+      coords: [58.65, 5.7],
+      across: 170,
+      area: true,
     },
     fairhair: {
       name: 'Harald Fairhair',
@@ -151,6 +154,20 @@ Nearly all the electricity in Norway comes from falling water. In a wet county t
       when: '27 March 1980',
       text: 'Alexander L. Kielland was a platform in the North Sea where oil workers lived. During a storm one of its legs broke off, and it capsized in about twenty minutes. Of the 212 people on board, 123 died. It is Norway’s worst accident at sea in the oil age, and it led to much stricter safety rules. A monument, a broken chain, stands on the shore near Stavanger.',
       source: 'https://en.wikipedia.org/wiki/Alexander_L._Kielland_(platform)',
+    },
+    karmoy: {
+      name: 'Karmøy',
+      text: 'A long island just outside Haugesund, 30 kilometres from end to end. Between it and the mainland is the strait Karmsundet.',
+      source: 'https://en.wikipedia.org/wiki/Karm%C3%B8y_(island)',
+      coords: [59.33, 5.253],
+      across: 140,
+    },
+    hafrsfjord: {
+      name: 'Hafrsfjord',
+      text: 'A small fjord on the edge of Stavanger, nine kilometres long. Harald Fairhair is said to have won a great sea battle here around the year 872, and to have made Norway into one kingdom with it.',
+      source: 'https://en.wikipedia.org/wiki/Hafrsfjord',
+      coords: [58.928, 5.649],
+      across: 90,
     },
   },
 })

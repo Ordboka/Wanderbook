@@ -28,7 +28,7 @@ export default defineLocation({
       icon: '⛸️',
       difficulty: 'medium',
       clue: 'Someone in white is practising next to the park.',
-      fact: 'Sonja Henie from Oslo won Olympic figure skating gold in 1928, 1932 and 1936, then became one of the best paid film stars in Hollywood.',
+      fact: '[Sonja Henie](henie) from Oslo won Olympic figure skating gold in 1928, 1932 and 1936, then became one of the best paid film stars in Hollywood.',
       more: `She was only 11 at her first Olympics, in 1924, and came last. Then she won almost everything for ten years. She was the first to turn skating into a kind of dance, with short skirts and white boots, and Hollywood made her a star.
 
 Her story has a dark side. In 1936 she greeted Hitler with a Nazi salute and had lunch with him, and many Norwegians never forgave her. She later gave her art collection to the public, in a museum outside Oslo.`,

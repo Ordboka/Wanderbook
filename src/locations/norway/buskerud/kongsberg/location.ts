@@ -50,7 +50,7 @@ Light was a problem too. In two months of 1744 the works received 16 tonnes of t
       icon: '💎',
       difficulty: 'hidden',
       clue: 'High up in the mountain is a small room that no miner made for silver. Something in the dark in there glitters.',
-      fact: 'The church has three great crystal chandeliers, made at a glassworks nearby in the 1700s. The largest is three metres tall. In the Second World War they were taken down, packed, and hidden in one of the silver mines.',
+      fact: 'The church has three great crystal chandeliers, made at a glassworks nearby in the 1700s. The largest is three metres tall. In the [Second World War](war) they were taken down, packed, and hidden in one of the silver mines.',
       more: `The glass came from Nøstetangen, down the road at Hokksund. They were begun in 1759 and hung up in 1771. The arms are twisted glass, with drops in clear, purple and blue.
 
 They were not alone down there. In 1943 a hall was blown out of the rock of the King’s Mine for the papers of the National Archives: two kilometres of shelves.
@@ -109,8 +109,8 @@ The mint was sold to private owners in 2003. There are fewer coins to make now. 
     monograms: {
       name: 'The Crowns in Håvet',
       icon: '👑',
-      fact: 'When a king visits, his initials are carved into this rock face, with a crown on top. King Frederik IV started it in 1704, and added the kings who had been here before him. The latest is Harald V, from 1995.',
-      more: `Say “haw-veh”. The first in the row is Christian IV, who came in 1624 to see the silver.
+      fact: 'When a king visits, his initials are carved into this rock face, with a crown on top. King Frederik IV started it in 1704, and added the kings who had been here before him. The latest is [Harald V](harald5), from 1995.',
+      more: `Say “haw-veh”. The first in the row is [Christian IV](christian4), who came in 1624 to see the silver.
 
 There is one queen, Sophie Magdalene, who came with Christian VI in 1733. That king also saw how bad the old church was. The big new one is his.
 

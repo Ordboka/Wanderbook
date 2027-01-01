@@ -138,7 +138,7 @@ On the ground floor is a wine and spirits shop from 1904. It comes from Holmestr
     grande: {
       name: 'Villa Grande',
       icon: '🕯️',
-      fact: 'Vidkun Quisling, who ruled for the Nazis during [the war](war), lived here. His name now means “traitor” in many languages. About 770 Jews were deported from Norway, and few came back. The house is now a centre for research on the Holocaust.',
+      fact: '[Vidkun Quisling](quisling), who ruled for the Nazis during [the war](war), lived here. His name now means “traitor” in many languages. About 770 Jews were deported from Norway, and few came back. The house is now a centre for research on the Holocaust.',
       more: `The villa was begun in 1917 for a rich industrialist, who sold it before it was finished. It has 82 rooms. Quisling called it Gimle, after the hall in Norse myth where good people live on after the end of the world.
 
 Norwegian police made most of the arrests, in the autumn of 1942. Whole families were put on ships, with what they could carry. At least 900 others got across the border to Sweden, helped by neighbours and strangers.
@@ -154,9 +154,9 @@ Quisling was shot for treason in 1945. The research centre moved in sixty years 
       fact: 'Sea ice crushes ships. Fram was built round as a nut, so that the ice would squeeze her up instead. In 1893 [Fridtjof Nansen](nansen) froze her into the ice on purpose, and let it carry her across the Arctic for almost three years.',
       more: `Pieces of a ship wrecked off Siberia had turned up on the coast of Greenland. So the ice must be moving, Nansen thought, right across the top of the world. Experts called the plan madness.
 
-The shipbuilder Colin Archer gave Fram hardly any keel and nothing for the ice to grip. When it pressed hardest, in January 1895, the crew got ready to leave. The ship creaked, and rose. On board they had a warm saloon, and a windmill on deck that made electric light. The price was paid at sea, where the round hull rolled horribly.
+The shipbuilder [Colin Archer](archer) gave Fram hardly any keel and nothing for the ice to grip. When it pressed hardest, in January 1895, the crew got ready to leave. The ship creaked, and rose. On board they had a warm saloon, and a windmill on deck that made electric light. The price was paid at sea, where the round hull rolled horribly.
 
-Later she carried [Roald Amundsen](amundsen) to Antarctica. No wooden ship has been further north or further south. In the 1930s a house was built around her, shaped like a tent. You can walk on her deck. The smaller tent next door holds Gjøa, the first ship to sail the whole Northwest Passage.`,
+Later she carried [Roald Amundsen](amundsen) to Antarctica. No wooden ship has been further north or further south. In the 1930s a house was built around her, shaped like a tent. You can walk on her deck. The smaller tent next door holds Gjøa, the first ship to sail the whole [Northwest Passage](nwpassage).`,
       source: 'https://en.wikipedia.org/wiki/Fram_(ship)',
       at: [10.9, 3.4, 2.9],
       size: [2.7, 2.5],
@@ -177,7 +177,7 @@ Was he right? Mostly not: language and genes show that the islands were settled 
     gol: {
       name: 'The church that waited for snow',
       icon: '⛪',
-      fact: 'This [stave church](stavechurch) is about 800 years old, and stood in Gol, a village in the mountains. When Gol wanted a new church, King Oscar II paid to have the old one moved here. The logs waited through two winters, as there was no snow for the sledges.',
+      fact: 'This [stave church](stavechurch) is about 800 years old, and stood in Gol, a village in the mountains. When Gol wanted a new church, [King Oscar II](oscar2) paid to have the old one moved here. The logs waited through two winters, as there was no snow for the sledges.',
       more: `Heavy loads in Norway used to travel in winter, when snow and ice made roads out of everything. In 1884 the timber finally arrived, and the church was put up again, piece by piece. Parts had been lost over the centuries, and were copied from another stave church, at Borgund.
 
 The king had begun to collect old wooden buildings on his land here in 1881. It is often called the first open-air museum in the world, ten years older than Skansen in Stockholm. Later it became part of the Folk Museum, but the church itself still belongs to the king.
@@ -190,7 +190,7 @@ Look for the dragons on the roof. They sit beside the crosses, just in case.`,
     oscarshall: {
       name: 'Oscarshall',
       icon: '🏰',
-      fact: 'A small castle built for pleasure, for King Oscar I, and finished in 1852. He filled it with Norwegian art. In the dining room ten paintings by Adolph Tidemand follow a farming family from the cradle to the grave.',
+      fact: 'A small castle built for pleasure, for King Oscar I, and finished in 1852. He filled it with Norwegian art. In the dining room ten paintings by [Adolph Tidemand](tidemand) follow a farming family from the cradle to the grave.',
       more: `It has a tower, battlements and a view over the bay, and no use at all in a war. The king ruled both Sweden and Norway in the years of [the union](union). At a time when Norwegians were busy finding out what was Norwegian, he put ordinary farmers on the walls of a palace.
 
 The royal family used it for outings, and let people come and look. It still opens for visitors in summer.`,

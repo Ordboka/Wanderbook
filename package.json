@@ -17,6 +17,7 @@
     "relief": "node scripts/bake-relief.mjs",
     "water": "node scripts/bake-water.mjs",
     "borders": "node scripts/bake-borders.mjs",
+    "coast": "node scripts/bake-coast.mjs",
     "world": "node scripts/bake-world.mjs",
     "cover": "node scripts/draw-cover.mjs",
     "look": "scripts/queue.sh 3 node tools/look.mjs",

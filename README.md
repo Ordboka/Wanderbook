@@ -67,5 +67,6 @@ The outlines on the globe and on the map of Europe come from `npm run world` (se
 - Coastlines, countries, and the lakes and rivers on the map of Norway: [Natural Earth](https://www.naturalearthdata.com/), public domain
 - Heights: [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/), by Mapzen/Tilezen. [Data sources and attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - County borders: [Kartverket](https://www.kartverket.no/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), through [fylker-og-kommuner](https://github.com/robhop/fylker-og-kommuner). Simplified.
+- The small maps in the stories: shores from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL, through [osmdata.openstreetmap.de](https://osmdata.openstreetmap.de/), and lakes from Natural Earth. Simplified, with `npm run coast` (see `scripts/bake-coast.mjs`).
 
 Many coastlines, rivers, streets and building positions in the places were traced from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL. They are simplified and squeezed: fun to explore, not for navigation.

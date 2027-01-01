@@ -27,7 +27,7 @@ Visitors go on “crab safari”. In winter that means a snowmobile across the f
       icon: '🌳',
       difficulty: 'medium',
       clue: 'In a star-shaped fortress, five soldiers look after something with leaves.',
-      fact: 'Vardø is too cold and windy for trees. But at the fortress stood one small rowan, “the only tree in Vardø”, and every autumn it was wrapped up against the winter. It still gave up in 2002. Kindergarten children planted the next one.',
+      fact: '[Vardø](vardo) is too cold and windy for trees. But at the fortress stood one small rowan, “the only tree in Vardø”, and every autumn it was wrapped up against the winter. It still gave up in 2002. Kindergarten children planted the next one.',
       more: `The rowan was planted in front of the commandant’s house in the 1950s. For about fifty years it was packed in before every winter, and unpacked every spring.
 
 The new tree arrived in 2004, and these days a few gardens in town have rowans too. Hopeful people, in Vardø.
@@ -43,7 +43,7 @@ The fortress has one of the smallest garrisons you will ever see: a commander an
       fact: 'This little river is the border between Norway and Russia. You may not throw anything over it, or even chat with somebody on the other side. In June 2026 three tourists were fined 8,000 kroner each, for throwing stones.',
       more: `Touching the border posts can also cost you money. One woman was fined for putting her hand across.
 
-The border is almost 198 kilometres long and was drawn in 1826. Before that the two countries shared this land, and the Sámi people, who had lived here the longest, moved freely across it.
+The border is almost 198 kilometres long and was drawn in 1826. Before that the two countries shared this land, and the [Sámi](sami) people, who had lived here the longest, moved freely across it.
 
 For many years people from both sides crossed to shop, play football and visit friends. After Russia’s full-scale invasion of Ukraine in 2022 most of that ended. The rules about stones are older, and still the same.`,
       source: 'https://www.thebarentsobserver.com/news/swedes-fined-for-throwing-stones-into-russia/452459',
@@ -53,7 +53,7 @@ For many years people from both sides crossed to shop, play football and visit f
       icon: '🔭',
       difficulty: 'medium',
       clue: 'Somebody on the bird island has very good binoculars and has not turned round yet.',
-      fact: 'Up to 100,000 sea birds crowd onto the small island of Hornøya: puffins, guillemots, kittiwakes. An architects’ office in Vardø, run by birdwatchers, designs wooden huts so that people can enjoy them without being blown into the sea.',
+      fact: 'Up to 100,000 sea birds crowd onto the small island of Hornøya: puffins, guillemots, kittiwakes. An architects’ office in [Vardø](vardo), run by birdwatchers, designs wooden huts so that people can enjoy them without being blown into the sea.',
       more: `Puffins spend the winter far out at sea. In spring they come back to the same cliff, and usually to the same partner. Thousands of pairs nest here. The guillemots do without a nest: they lay a single egg straight on the bare rock.
 
 Hornøya is the easternmost point of Norway, if you leave out the islands far out in the Arctic Ocean. The boat from Vardø takes about ten minutes. Wear a hat. This is not because of the cold.`,
@@ -137,7 +137,7 @@ The classic snow hotel melts every spring and is built again the next winter. Th
     quay: {
       name: 'The end of the line',
       icon: '🚢',
-      fact: 'The Coastal Express from Bergen has turned round in Kirkenes since 1908. It takes about six days to get here, with 34 ports along the way. By now you are farther east than Istanbul, and north of nearly everything.',
+      fact: 'The [Coastal Express](hurtigruten) from Bergen has turned round in Kirkenes since 1908. It takes about six days to get here, with 34 ports along the way. By now you are farther east than Istanbul, and north of nearly everything.',
       more: `The ships carry travellers, but also parcels, tomatoes, bicycles and spare parts for tractors. For many small places along the coast the ship was the only road for most of a century.
 
 Signs in town were written in two alphabets: КИРКЕНЕС is Kirkenes, in Russian letters. They went up in the friendly years after the Cold War, to welcome neighbours who came to shop. In 2026 the road authorities decided that Russian road signs here should come down.`,
@@ -181,7 +181,7 @@ The thin red mast on the island is a stopover. On the way to the North Pole in M
     radar: {
       name: 'The big white balls',
       icon: '📡',
-      fact: 'Under these domes in Vardø stand the Globus radars of the Norwegian Intelligence Service. They follow satellites and scrap in space, and keep an eye on the north. Some neighbours had trouble with their television: the football players came in pairs.',
+      fact: 'Under these domes in [Vardø](vardo) stand the Globus radars of the Norwegian Intelligence Service. They follow satellites and scrap in space, and keep an eye on the north. Some neighbours had trouble with their television: the football players came in pairs.',
       more: `There have been radars here since the 1950s, built in close cooperation with the USA. The domes keep snow and wind off the machinery.
 
 Russia is about 50 kilometres away across the water, and does not like them at all. In a small town that is a strange thing to have at the end of the street.
@@ -205,7 +205,7 @@ It was built in 2011 by [an architect and an artist](makers) at the place where 
     fortress: {
       name: 'Good morning, Sun',
       icon: '☀️',
-      fact: 'In Vardø the sun is gone for about two months. On the first day it shows itself again, late in January, the star-shaped fortress Vardøhus fires two cannon shots to greet it, and all the schoolchildren get the rest of the day off.',
+      fact: 'In [Vardø](vardo) the sun is gone for about two months. On the first day it shows itself again, late in January, the star-shaped fortress Vardøhus fires two cannon shots to greet it, and all the schoolchildren get the rest of the day off.',
       more: `There has been a fortress in Vardø since about 1300, to show the neighbours in the east where Norway ended. The present one, shaped like an eight-pointed star, is from the 1730s.
 
 It has hardly ever fired in anger. Its cannons are for good news: the national day, royal birthdays, and the sun.`,
@@ -219,6 +219,9 @@ It has hardly ever fired in anger. Its cannons are for good news: the national d
       when: 'The land around the Varangerfjord',
       text: 'The north-eastern corner of Norway, on both sides of a wide fjord that opens towards Russia. On the north side lies the Varanger peninsula, with Vadsø, Vardø and the old village of Hamningberg. On the south side lies Sør-Varanger, “South Varanger”, with Kirkenes, the Pasvik valley and the border. Neighbours are far apart up here: the road from Kirkenes round the fjord to Vardø is more than 200 kilometres long.',
       source: 'https://en.wikipedia.org/wiki/Varangerfjord',
+      coords: [70.1, 29.6],
+      across: 330,
+      area: true,
     },
     pomor: {
       name: 'The Pomors',

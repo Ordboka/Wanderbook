@@ -58,7 +58,7 @@ The city’s big bus terminal is still next door. Almost nothing is left of the 
 
 Ramadan follows the moon, so it moves about eleven days earlier each year. In 2016 it fell in June. When it comes round to late December, the Oslo sun sets soon after three in the afternoon, and dinner is early.
 
-North of the Arctic Circle the summer sun does not set at all. Some there follow the clock in Mecca instead.`,
+North of the [Arctic Circle](arcticcircle) the summer sun does not set at all. Some there follow the clock in Mecca instead.`,
       source: 'https://www.arabnews.com/node/1492966/world',
     },
     teddys: {
@@ -120,7 +120,7 @@ To make lompe, mash cold boiled potatoes with a little flour and salt, roll it t
       fact: 'At 117 metres this hotel has towered over Oslo since 1990. Norwegians are not used to tall buildings: many felt it was far too much.',
       more: `As of 2026 it is still the tallest building in Oslo. Before it came, this area, Vaterland, was a crowded quarter of small wooden houses, workshops and bars. Nearly all of it was torn down for roads and offices.
 
-A glass lift runs up the outside to the bar on the 34th floor, with a view over the city, the fjord and the forest. The sauna is up there too, and the swimming pool is one floor higher. King Olav V opened it all in March 1990.`,
+A glass lift runs up the outside to the bar on the 34th floor, with a view over the city, the fjord and the forest. The sauna is up there too, and the swimming pool is one floor higher. [King Olav V](olav5) opened it all in March 1990.`,
       source: 'https://en.wikipedia.org/wiki/Radisson_Blu_Plaza_Hotel,_Oslo',
       at: [-10.4, -2.4, 6],
       size: [2, 1.8],

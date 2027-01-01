@@ -28,7 +28,7 @@ Somebody had to watch it, so the keeper got a house with a tower on top of the h
 
 The course went over St. Hanshaugen and past the old church, with jumps on the way. First prize was ten “spesiedaler”, the big silver coins of the time.
 
-A soft turn with one ski in front of the other is still called a Telemark, after the valleys he came from. The sharper one was named after this city, which was then called Christiania.`,
+A soft turn with one ski in front of the other is still called a Telemark, after the valleys he came from. The sharper one was named after this city, which was then called [Christiania](kristiania).`,
       source: 'https://lokalhistoriewiki.no/wiki/Sondre_Norheim',
     },
     dragon: {
@@ -50,7 +50,7 @@ Dark tunnels, silver, and perhaps some bad air coming up from below: a dragon wa
       fact: 'For centuries miners looked for silver in this hill, and mostly found water. In 1581 they drained a shaft down to some 40 metres, and still found nothing worth digging for. In the 1840s a brewery dug its cellars into the same hill, and filled them with beer.',
       more: `The brewer Ytteborg needed a cold place. Bavarian beer, the new fashion, has to ferment slowly at a low temperature, and refrigerators had not been invented. The inside of a hill was perfect. King Oscar I came to the opening.
 
-Two spiral staircases led down to the beer halls, and lifts carried the barrels. In the Second World War the halls were used to store vegetables. They are still down there, behind a closed entrance.`,
+Two spiral staircases led down to the beer halls, and lifts carried the barrels. In the [Second World War](war) the halls were used to store vegetables. They are still down there, behind a closed entrance.`,
       source: 'https://lokalhistoriewiki.no/wiki/Akersberget_gruver',
     },
     horse: {
@@ -104,7 +104,7 @@ At this time of year the sun sets in Oslo a little after three in the afternoon,
       icon: '⭐',
       difficulty: 'medium',
       clue: 'On the western slope a man of bronze is taking notes. Something in the bushes would like a word.',
-      fact: 'Peter Christen Asbjørnsen wrote down Norway’s fairy tales, trolls and all. He was a zoologist too. In 1853 he hauled an unknown starfish with eleven arms out of the deep Hardangerfjord, and named it Brisinga, after a necklace in the old Norse myths.',
+      fact: '[Peter Christen Asbjørnsen](moe) wrote down Norway’s fairy tales, trolls and all. He was a zoologist too. In 1853 he hauled an unknown starfish with eleven arms out of the deep [Hardangerfjord](hardangerfjord), and named it Brisinga, after a necklace in the old Norse myths.',
       more: `The necklace belonged to Freya, the goddess of love. In the myths Loki the trickster stole it and hid it at the bottom of the sea. Asbjørnsen found his starfish 380 metres down, so the name fits.
 
 He is better known for the fairy tales he collected with his friend Jørgen Moe. They wrote them down in words that sounded Norwegian, at a time when books here still sounded Danish.
@@ -156,7 +156,7 @@ It was no idyll. The homes were cramped and people were poor, and the cholera of
     graves: {
       name: 'Vår Frelsers gravlund',
       icon: '🌿',
-      fact: 'The cemetery of Our Saviour, from 1808. [Ibsen](ibsen), [Bjørnson](bjornson) and [Munch](munch) lie a few steps from each other. On the morning of 17 May, the national day, people bring flowers to [Henrik Wergeland](wergeland).',
+      fact: 'The cemetery of Our Saviour, from 1808. [Ibsen](ibsen), [Bjørnson](bjornson) and [Munch](munch) lie a few steps from each other. On the morning of [17 May](may17), the national day, people bring flowers to [Henrik Wergeland](wergeland).',
       more: `Among them are Oslo’s Jews. The constitution of 1814 was a proud document with an ugly line in it: Jews were not allowed into Norway. Wergeland fought against it with poems and petitions. He died in 1845, and the ban was lifted in 1851. The monument on his grave was a gift from Jews in Sweden, and the community in Oslo still comes to thank him.
 
 There is a hammer on [Ibsen’s](ibsen) tall stone. It comes from a poem he wrote as a young man, about a miner who digs deeper and deeper in search of answers.

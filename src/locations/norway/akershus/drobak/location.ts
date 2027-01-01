@@ -113,7 +113,7 @@ The cold was good for business in another way too. From about 1850 to 1900 block
       fact: 'Lutefisk is dried cod that has been soaked in water, then in lye, a strong alkali, and then in water again until it is safe to eat. It comes out like jelly. Norwegians love it before Christmas. Not all Norwegians.',
       more: `The treatment takes about two weeks. The lye makes the dry fish swell and turn almost see-through. Cook it a minute too long, and it runs away.
 
-It is eaten with bacon, peas, potatoes and a great deal of company. People say that it tastes of very little, and then argue all evening about whether it should be served with mustard, syrup or brown cheese.
+It is eaten with bacon, peas, potatoes and a great deal of company. People say that it tastes of very little, and then argue all evening about whether it should be served with mustard, syrup or [brown cheese](brunost).
 
 Behind the diners is an aquarium with fish from the fjord. They have not been soaked in anything but the fjord.`,
       source: 'https://en.wikipedia.org/wiki/Lutefisk',

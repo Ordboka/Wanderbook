@@ -12,7 +12,7 @@ export default defineLocation({
       icon: '🪙',
       difficulty: 'easy',
       clue: 'On the bird island in the south-west, somebody with an orange beak keeps going down for more.',
-      fact: 'The Dutch ship Akerendam sank off the bird island of Runde in 1725, on her first voyage. In 1972 three sports divers looked under the waves there and found about 57,000 gold and silver coins.',
+      fact: 'The Dutch ship Akerendam sank off the bird island of [Runde](runde) in 1725, on her first voyage. In 1972 three sports divers looked under the waves there and found about 57,000 gold and silver coins.',
       more: `The ship was on her way to Batavia, now Jakarta in Indonesia, with money to buy spices and other goods. She was caught in a storm in March, and nobody on board survived.
 
 The divers were two Swedes and a Norwegian. They kept about two thirds of the treasure. The rest was shared between the Norwegian and the Dutch state.
@@ -121,7 +121,7 @@ The turbines are getting old. The plan is to replace them with 25 bigger ones.`,
     rodven: {
       name: 'The church on crutches',
       icon: '⛪',
-      fact: 'The stave church at Rødven has stood by its fjord since the Middle Ages, and leans on long, slanting poles. They hold it up when the wind blows. Only one other stave church has them: Kvernes, further out on the coast.',
+      fact: 'The [stave church](stavechurch) at Rødven has stood by its fjord since the Middle Ages, and leans on long, slanting poles. They hold it up when the wind blows. Only one other stave church has them: Kvernes, further out on the coast.',
       more: `Stave churches are built around upright posts, “staves”, and there were once many hundreds of them in Norway. Fewer than 30 are left. Most have been rebuilt so often that no part of them is quite the same age.
 
 The village got a new church in 1907, and it stands just across the road. The old one was allowed to rest, but it is woken once a year: there is a service at [Olsok](olsok), at the end of July.`,
@@ -151,12 +151,6 @@ It is at its wildest in early summer, when the glacier melts. In winter it goes 
     },
   },
   topics: {
-    klippfisk: {
-      name: 'Klippfisk',
-      when: 'Say “klip-fisk”',
-      text: 'Cod that is split open, salted, and dried until it is flat and stiff as a board. The name means “cliff fish”, because it used to lie on bare rocks by the sea to dry. It keeps for a very long time without a fridge, which made it perfect for ships and for hot countries. Before you cook it, it has to lie in water for a day or two.',
-      source: 'https://lokalhistoriewiki.no/wiki/Klippfisk',
-    },
     bacalao: {
       name: 'Bacalao',
       when: 'A stew',
@@ -180,6 +174,21 @@ It is at its wildest in early summer, when the glacier melts. In winter it goes 
       when: 'St Olav’s Day, 28–29 July',
       text: 'King Olav Haraldsson fell in battle on 29 July 1030 and was soon called a saint. In the Middle Ages pilgrims came from all over northern Europe to his grave in Trondheim. The eve and the day are still marked with church services, plays and bonfires.',
       source: 'https://en.wikipedia.org/wiki/Olsok',
+    },
+    runde: {
+      name: 'Runde',
+      text: 'A small island south-west of Ålesund, with about a hundred people and more than half a million seabirds. Most of the birds live in the cliffs on the side towards the ocean.',
+      source: 'https://en.wikipedia.org/wiki/Runde',
+      coords: [62.401, 5.624],
+      across: 180,
+    },
+    sunnmore: {
+      name: 'Sunnmøre',
+      text: 'The southern third of Møre og Romsdal, with Ålesund as its town. The county is put together from three old districts: Sunnmøre, Romsdal and Nordmøre. Sunnmøre has more than half the people in it.',
+      source: 'https://en.wikipedia.org/wiki/Sunnm%C3%B8re',
+      coords: [62.2, 6.5],
+      across: 260,
+      area: true,
     },
   },
 })

@@ -30,7 +30,7 @@ Every Lundehund alive comes from those few. There are now around 1,500, most of 
 
 Isak was fed, went fishing with the brothers, and caught more than he had ever seen. He was sent home with a new boat and good advice, and he was lucky for the rest of his life. When he turned to look back, there was only sea.
 
-The story was printed in the 1800s by Peter Christen Asbjørnsen, who collected folk tales all over the country. It has been a comfort to many a wet fisherman, and nobody on this coast will promise you that it is not true.`,
+The story was printed in the 1800s by [Peter Christen Asbjørnsen](moe), who collected folk tales all over the country. It has been a comfort to many a wet fisherman, and nobody on this coast will promise you that it is not true.`,
       source: 'https://www.lofoten.com/en/lofoten-en/the-magazine/the-legend-of-the-cormorants-from-utrost/',
     },
     reef: {
@@ -51,7 +51,7 @@ Fishermen had always known that there was something down there: it ate their net
       icon: '🫓',
       difficulty: 'medium',
       clue: 'In the hills inland from Bodø somebody is pouring brown sauce over something round and flat. It looks like pudding. It is dinner.',
-      fact: 'Møsbrømlefse is the dish of Salten, the district around Bodø: a big, soft flatbread filled with a warm sauce of [brown cheese](brunost) and milk, then butter and sour cream. It is folded into a parcel, it is sweet, and it counts as dinner.',
+      fact: 'Møsbrømlefse is the dish of [Salten](salten), the district around Bodø: a big, soft flatbread filled with a warm sauce of [brown cheese](brunost) and milk, then butter and sour cream. It is folded into a parcel, it is sweet, and it counts as dinner.',
       more: `You may use a fork, but purists eat it with their fingers. Tear off a corner, dip, repeat.
 
 It was food for people who had been out in the cold all day and were going out again. Today it is served in cafés and at every gathering where there is a long table and somebody’s aunt. All of them have the right recipe, and no two are alike.
@@ -64,7 +64,7 @@ Allow some time afterwards. A nap is not part of the tradition, but it does tend
       icon: '🥃',
       difficulty: 'medium',
       clue: 'On some tiny islands off Helgeland, a barrel is going for a drive. There is not much other traffic.',
-      fact: 'A handful of people live on Myken, 32 kilometres out in the sea and just north of the Arctic Circle. There are no cars. The main vehicle is a forklift, and it belongs to the whisky distillery.',
+      fact: 'A handful of people live on Myken, 32 kilometres out in the sea and just north of the [Arctic Circle](arcticcircle). There are no cars. The main vehicle is a forklift, and it belongs to the whisky distillery.',
       more: `Whisky needs barley, time and a good deal of water, and a small rock in the ocean has only one of those. So the distillery takes its water from the sea and removes the salt.
 
 The barrels then lie by the shore for years and listen to the waves. Whether you can taste that is a question people travel two hours by boat to look into.
@@ -77,12 +77,12 @@ About 150 people once lived here, from fishing. In summer the old houses fill up
     coastroad: {
       name: 'The coast road',
       icon: '⛴️',
-      fact: 'Kystriksveien, the coast road, runs for 650 kilometres from Steinkjer to Bodø, and at least six times the road simply stops and becomes a ferry. On one of the crossings you pass the Arctic Circle by boat, ideally with a waffle in your hand.',
+      fact: 'Kystriksveien, the coast road, runs for 650 kilometres from Steinkjer to Bodø, and at least six times the road simply stops and becomes a ferry. On one of the crossings you pass the [Arctic Circle](arcticcircle) by boat, ideally with a waffle in your hand.',
       more: `There is a faster way, the main road over the mountains. This is the other one, for people who are not in a hurry, and it helps not to be: if you miss the ferry, you wait for the next.
 
 The crossings take from ten minutes to an hour. You drive on board, leave the car, go up to the café and look at mountains. Then a voice says it is time to go back down. For people who live here it is not a cruise, but the way to school, the dentist and the shop.
 
-Cyclists love it too. Near the glacier Svartisen the road disappears into a long tunnel under the mountain.`,
+Cyclists love it too. Near the glacier [Svartisen](svartisen) the road disappears into a long tunnel under the mountain.`,
       source: 'https://nasjonaleturistveger.no/en/routes/helgelandskysten',
     },
     boat: {
@@ -99,10 +99,10 @@ From all along the coast they sailed to Lofoten each winter, hundreds of kilomet
     tower: {
       name: 'The Hamsun Centre',
       icon: '🏢',
-      fact: 'A black wooden tower with long grass for hair leans over the fields of Hamarøy, where the writer Knut Hamsun grew up. The American architect Steven Holl thought of the building as a body, and gave it a yellow balcony or two to stick out.',
+      fact: 'A black wooden tower with long grass for hair leans over the fields of [Hamarøy](hamaroy), where the writer [Knut Hamsun](hamsun) grew up. The American architect Steven Holl thought of the building as a body, and gave it a yellow balcony or two to stick out.',
       more: `Hamsun’s first great novel, “Hunger”, is about a man with an empty stomach and a head full of storms. Holl borrowed a line from it as his plan: “Building as a body: battleground of invisible forces”.
 
-The black timber is a nod to the stave churches, and the hair to roofs with grass on them, which you still find on farms. One of the balconies was inspired by an empty violin case. The tower has six floors, and the sun wanders through the white rooms at odd angles.
+The black timber is a nod to the [stave churches](stavechurch), and the hair to roofs with grass on them, which you still find on farms. One of the balconies was inspired by an empty violin case. The tower has six floors, and the sun wanders through the white rooms at odd angles.
 
 It opened in 2009. Many liked it, some did not, and there was a long argument about whether Hamsun should have a house at all. He wrote like nobody else, and he supported Hitler to the end. The exhibition tells about both.`,
       source: 'https://en.wikipedia.org/wiki/Knut_Hamsun_Centre',
@@ -128,6 +128,45 @@ The reindeer have owners. South [Sámi](sami) families have herded here for cent
 
 The Arctic fox is the smallest dog in the mountains, brown in summer and white in winter. The bigger red fox is pushing it out, and only a few are left. If you find a den, go quietly round it.`,
       source: 'https://borgefjellnasjonalpark.no/en/about-the-national-park/',
+    },
+  },
+  topics: {
+    svartisen: {
+      name: 'Svartisen',
+      text: '“The black ice”, two large glaciers side by side near the Arctic Circle. The western one is the second largest glacier on the Norwegian mainland. One of its arms, Engabreen, comes down almost to the sea.',
+      source: 'https://en.wikipedia.org/wiki/Svartisen',
+      coords: [66.633, 14],
+      across: 300,
+      area: true,
+    },
+    salten: {
+      name: 'Salten',
+      text: 'The part of Nordland around Bodø, from the mountain Saltfjellet in the south up to Hamarøy in the north. Helgeland is the next district to the south.',
+      source: 'https://en.wikipedia.org/wiki/Salten',
+      coords: [67.3, 15.3],
+      across: 380,
+      area: true,
+    },
+    sulitjelma: {
+      name: 'Sulitjelma',
+      text: 'A mining village among high mountains by the border with Sweden. A Swedish businessman bought the rights to the copper in 1887, and the company began in 1891. The mines are closed now, and about 400 people live here.',
+      source: 'https://en.wikipedia.org/wiki/Sulitjelma',
+      coords: [67.133, 16.077],
+      across: 260,
+    },
+    vega: {
+      name: 'Vega',
+      text: 'About 6,500 islands off the coast of Helgeland. Most of them are very small. For 1,500 years people here lived from fishing and a little farming, and from the down of wild eider ducks that they gave a house to nest in.',
+      source: 'https://en.wikipedia.org/wiki/Vega_Municipality',
+      coords: [65.675, 11.958],
+      across: 280,
+    },
+    hamaroy: {
+      name: 'Hamarøy',
+      text: 'A place of islands, bays and pointed mountains north of Bodø, by the sea towards Lofoten. The writer Knut Hamsun grew up here.',
+      source: 'https://en.wikipedia.org/wiki/Hamar%C3%B8y_Municipality',
+      coords: [68.076, 15.782],
+      across: 260,
     },
   },
 })

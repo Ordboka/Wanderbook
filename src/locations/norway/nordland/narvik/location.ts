@@ -141,7 +141,7 @@ There is a passenger train as well. Sit on the left on the way up.`,
     bridge: {
       name: 'The Hålogaland Bridge',
       icon: '🌉',
-      fact: 'When it opened in 2018 this was the longest suspension bridge north of the Arctic Circle: 1,145 metres between the towers. The old road went all the way round the fjord. The bridge saves 17 kilometres each time somebody has forgotten the milk.',
+      fact: 'When it opened in 2018 this was the longest suspension bridge north of the [Arctic Circle](arcticcircle): 1,145 metres between the towers. The old road went all the way round the fjord. The bridge saves 17 kilometres each time somebody has forgotten the milk.',
       more: `The main span is almost as long as that of the Golden Gate Bridge in San Francisco, which is 1,280 metres. The steel parts were made in China and came the whole way by ship.
 
 You can still take the old road. It crosses the fjord further in, on a smaller suspension bridge from 1964. That one was a wonder too, in its time.
@@ -216,6 +216,8 @@ Some of them have been used to people since they were pups, and visitors can go 
       when: 'Mining town in Sweden, founded in 1900',
       text: 'The biggest underground iron mine in the world lies here, about 170 kilometres by rail from Narvik. It has grown so far in under the town that the ground is cracking, so the town is being moved, about three kilometres to the east. In August 2025 the large wooden church went as well: in one piece, on wheels, slower than you walk.',
       source: 'https://en.wikipedia.org/wiki/Kiruna',
+      coords: [67.855, 20.225],
+      across: 400,
     },
     lulesami: {
       name: 'Lule Sámi',

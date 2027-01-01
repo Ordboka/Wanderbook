@@ -75,9 +75,9 @@ The hole has no glass, so rain and snow fall straight in. Next door is a second 
       difficulty: 'hidden',
       clue: 'Not every door in a cliff leads to a cellar. Knock softly: he hates noise.',
       fact: 'An old legend says a king lived inside this hill: small, wrinkled and red-eyed. In 1814 he had had enough of the noise from the city, packed his things, and moved in with his brother in Kongsberg, a mining town 70 kilometres away.',
-      more: `The Ekeberg King belonged to the hidden people, who in Norwegian folklore live inside the hills with farms and cows of their own. The story was written down in the 1800s by Peter Christen Asbjørnsen, who collected folk tales.
+      more: `The Ekeberg King belonged to the hidden people, who in Norwegian folklore live inside the hills with farms and cows of their own. The story was written down in the 1800s by [Peter Christen Asbjørnsen](moe), who collected folk tales.
 
-The king was said to be so old that he had seen the forest at Nesodden, across the fjord, cut down seven times. On Sundays he put on another shape, and walked among the young ladies from town as Bernt Anker, a rich and elegant merchant.
+The king was said to be so old that he had seen the forest at [Nesodden](nesodden), across the fjord, cut down seven times. On Sundays he put on another shape, and walked among the young ladies from town as Bernt Anker, a rich and elegant merchant.
 
 It was just as well that he left. In 1995 a motorway tunnel opened, straight through the hill. Think of the noise.`,
       source: 'https://lokalhistoriewiki.no/wiki/Ekebergkongen',

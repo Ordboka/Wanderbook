@@ -26,7 +26,7 @@ In 2005 the old leader of the group died. Julius was let in again, and after a d
       difficulty: 'easy',
       clue: 'Three small boats have the same rock in mind.',
       fact: 'The coast from here is a belt of small bare islands, called skerries. Large parts are kept open for everybody, so you may land on a warm rock, spread a towel and stay. A cloud is no reason to go home.',
-      more: `Half of Norway would like a cabin right by this sea, and then there would be no room for the other half. The answer was Skjærgårdsparken, “the archipelago park”. Owners promise not to build, and the state looks after the land and lets everyone in. The first part was set up between 1972 and 1978, and today it runs in pieces along the coast from Bamble to Lindesnes.
+      more: `Half of Norway would like a cabin right by this sea, and then there would be no room for the other half. The answer was Skjærgårdsparken, “the archipelago park”. Owners promise not to build, and the state looks after the land and lets everyone in. The first part was set up between 1972 and 1978, and today it runs in pieces along the coast from Bamble to [Lindesnes](lindesnes).
 
 A proper southern summer day needs a wooden boat with a slow engine, a bag of prawns, and a wool jumper. The jumper is for when the sun goes in. The best rocks are the ones the ice polished smooth, since they stay warm into the evening.`,
       source: 'https://snl.no/Skj%C3%A6rg%C3%A5rdsparken',
@@ -120,7 +120,7 @@ The fortress was retired in 1872. Today it stands beside the town beach, and is 
     grid: {
       name: 'Kvadraturen',
       icon: '📐',
-      fact: 'King Christian IV of Denmark and Norway founded the town in 1641, on a flat stretch of sand, and gave it both his name and his idea of order: straight streets and right angles. The centre is still called the Quadrature.',
+      fact: 'King [Christian IV of Denmark and Norway](christian4) founded the town in 1641, on a flat stretch of sand, and gave it both his name and his idea of order: straight streets and right angles. The centre is still called the Quadrature.',
       more: `“Kristiansand” means more or less “Christian’s sand”. The king loved founding towns, and this one was meant to control the sea lane past the south coast. Merchants in the region were ordered to move in, whether or not they had been longing for right angles.
 
 One corner escaped the great fire of 1892. It is called Posebyen, and has long rows of low white wooden houses. The name may come from the French “repos”, rest, because people there earned money by giving beds to soldiers. They also kept cows, pigs and hens in the back yards, so rest may be putting it strongly.`,
@@ -148,7 +148,7 @@ The houses by the canal were put up in the 1990s in the style of the old warehou
       name: 'The gun at Møvik',
       icon: '📏',
       fact: 'A German gun from the Second World War, with a barrel more than 18 metres long that weighs 110 tonnes. With its lightest shell it could reach 55 kilometres. Together with a battery in Denmark, it was meant to close the sea between the two countries.',
-      more: `Norway was [occupied](war) from 1940 to 1945. The strait between Norway and Denmark, the Skagerrak, is the way into the Baltic Sea, and the Germans wanted to decide who used it. The other battery stood at Hanstholm on the Danish side. In between, where neither could reach, they laid mines.
+      more: `Norway was [occupied](war) from 1940 to 1945. The strait between Norway and Denmark, the [Skagerrak](skagerrak), is the way into the Baltic Sea, and the Germans wanted to decide who used it. The other battery stood at Hanstholm on the Danish side. In between, where neither could reach, they laid mines.
 
 The fort is a museum now. The gun still stands on its ring, pointing at a very peaceful stretch of water, and visitors mostly want to know how many of them would fit along the barrel. It takes about eleven, lying down.`,
       source: 'https://snl.no/M%C3%B8vik_fort',

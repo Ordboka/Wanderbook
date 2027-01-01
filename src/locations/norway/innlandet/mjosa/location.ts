@@ -239,7 +239,7 @@ The hall has a second job. In a war it would be a shelter, built to stand up to 
       name: 'The railway museum',
       icon: '🚂',
       fact: 'In 1896 thirty station masters decided that old trains should not be thrown away. Their museum in Hamar is one of the oldest railway museums in the world. The biggest engine is called Dovregubben, “the giant of Dovre”.',
-      more: `Dovregubben is the mountain king, the old [troll](trolls) in the play Peer Gynt. The engines named after him were the largest steam engines on the Norwegian railways, built to pull heavy trains over the Dovre mountains.
+      more: `Dovregubben is the mountain king, the old [troll](trolls) in the play [Peer Gynt](peergynt). The engines named after him were the largest steam engines on the Norwegian railways, built to pull heavy trains over the Dovre mountains.
 
 He has small company. The museum has the oldest steam engine kept in Norway, from 1861, and a royal carriage from 1870. Even the buildings have been collected: the station from Kløfta was built in 1854, for the very first railway in the country.
 

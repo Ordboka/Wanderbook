@@ -102,7 +102,7 @@ It was Norway’s last war with Sweden. The house belonged to the ironworks in M
       icon: '🍼',
       difficulty: 'medium',
       clue: 'A white house on the south bank of the Glomma. The smallest person in the garden is already packed.',
-      fact: 'The polar explorer [Roald Amundsen](amundsen) was born in this house by the Glomma in 1872. He set out on his first journey at the age of three months, when the family moved to what is now Oslo.',
+      fact: 'The polar explorer [Roald Amundsen](amundsen) was born in this house by the [Glomma](glomma) in 1872. He set out on his first journey at the age of three months, when the family moved to what is now Oslo.',
       more: `His father owned ships together with his brothers, and Roald was the youngest of four boys. The family kept the house, and came back in the holidays.
 
 Thirty-nine years later he reached the South Pole, the first person to do so, with sledges and dogs.
@@ -233,12 +233,6 @@ The tall new bridge beside it is from 2005, and carries the motorway between Osl
     },
   },
   topics: {
-    glomma: {
-      name: 'The Glomma',
-      when: 'Norway’s longest river, over 600 km',
-      text: 'It begins in the mountains near Røros and runs south through half the country before it meets the sea at Fredrikstad. For centuries it was a conveyor belt: farmers inland felled trees in winter, and in spring the logs floated down to the sawmills here. The timber was shipped all over Europe, and Fredrikstad was nicknamed the plank town.',
-      source: 'https://en.wikipedia.org/wiki/Glomma',
-    },
     skolebrod: {
       name: 'Skolebrød',
       when: '“School bread”, for all ages',

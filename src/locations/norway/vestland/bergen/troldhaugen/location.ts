@@ -158,7 +158,7 @@ Frants Beyer worked at the tax office, wrote a little music himself, and was Gri
       name: 'Fantoft stave church',
       icon: '⛪',
       fact: 'A [stave church](stavechurch) from about 1150. In 1883 it was moved here in pieces to save it from being pulled down. In 1992 it was burned to the ground on purpose. The people of Bergen built it again.',
-      more: `It first stood in Fortun, a village deep in the Sognefjord. When the village got a new church, a merchant and consul called Fredrik Georg Gade bought the old one and had it shipped to his land near Bergen.
+      more: `It first stood in Fortun, a village deep in the [Sognefjord](sognefjord). When the village got a new church, a merchant and consul called Fredrik Georg Gade bought the old one and had it shipped to his land near Bergen.
 
 On 6 June 1992 it burned. It was the first of several church burnings in Norway by people from the early black metal scene. One musician was convicted of other fires, but the jury did not find him guilty of this one.
 

@@ -108,8 +108,8 @@ The tower standing there now is from 1915. It is made of cast iron and still in 
     under: {
       name: 'Under',
       icon: '🐟',
-      fact: 'Europe’s first underwater restaurant, opened near Lindesnes in 2019. It is a 34-metre concrete tube, half on land and half on the seabed. Guests eat five metres down, by a window eleven metres wide.',
-      more: `The name is a pun: “under” means the same as in English, but in Norwegian it can also mean “wonder”. The architects, Snøhetta, made the walls half a metre thick and the outside deliberately rough, so that seaweed and shellfish can settle there. In time the building should turn into a reef.
+      fact: 'Europe’s first underwater restaurant, opened near [Lindesnes](lindesnes) in 2019. It is a 34-metre concrete tube, half on land and half on the seabed. Guests eat five metres down, by a window eleven metres wide.',
+      more: `The name is a pun: “under” means the same as in English, but in Norwegian it can also mean “wonder”. The architects, [Snøhetta](snohetta), made the walls half a metre thick and the outside deliberately rough, so that seaweed and shellfish can settle there. In time the building should turn into a reef.
 
 It is also a research station. Cameras and other instruments on the outside study how the fish behave around it. Nobody has asked the fish to review the restaurant.`,
       source: 'https://www.snohetta.com/projects/under',
@@ -160,6 +160,20 @@ The trains stopped, but the line is protected as a piece of history, and the rai
       when: 'Also called sjekte',
       text: 'A wooden motor boat, pointed at both ends, five to seven metres long. It began as a fishing boat with sails. In the 1910s it got an engine: one or two cylinders, a few horsepower, no hurry. Some 170 small workshops made them. The slow tonk-tonk-tonk carries far over calm water, and for a great many Norwegians it is simply the sound of summer.',
       source: 'https://www.woodenboat.com/online-exclusives/snekke',
+    },
+    lindesnes: {
+      name: 'Lindesnes',
+      text: 'The southern tip of mainland Norway. The first lighthouse was built here in 1656, to show ships the way in from the North Sea to the Skagerrak.',
+      source: 'https://en.wikipedia.org/wiki/Lindesnes_Lighthouse',
+      coords: [57.983, 7.047],
+      across: 260,
+    },
+    grimstad: {
+      name: 'Grimstad',
+      text: 'A small white town by the sea between Kristiansand and Arendal. Henrik Ibsen came here as a boy to learn to be a chemist, and stayed for six years. The chemist’s shop is a museum now.',
+      source: 'https://en.wikipedia.org/wiki/Grimstad_Municipality',
+      coords: [58.34, 8.593],
+      across: 180,
     },
   },
 })

@@ -28,7 +28,7 @@ The statue in Ålesund’s town park was a present from the city of Rouen in 191
       fact: 'The red and white lighthouse at the end of the breakwater is a hotel room. It is number 47 of a hotel in the town, but stands out here on its own. The bathroom is at the bottom, and the bed upstairs.',
       more: `The lighthouse is called Molja, which simply means “the pier”. For more than 150 years it has shown ships the way into the harbour.
 
-The architects of Snøhetta, who also drew the opera house in Oslo, had a small problem to solve: the walls are round, and furniture is not. So nearly everything in here is made to measure.
+The architects of [Snøhetta](snohetta), who also drew the opera house in Oslo, had a small problem to solve: the walls are round, and furniture is not. So nearly everything in here is made to measure.
 
 There is just the one room, and guests come from all over the world to sleep in it. When there is a storm, they get a good deal of sea for their money.`,
       source: 'https://www.visitnorway.com/listings/molja-lighthouse/235108/',
@@ -38,10 +38,10 @@ There is just the one room, and guests come from all over the world to sleep in 
       icon: '🧶',
       difficulty: 'medium',
       clue: 'Across the water stands a red factory with teeth on its roof. A sheep is waiting outside.',
-      fact: 'Devold began in Ålesund in 1853, with knitting machines from Germany, and moved across the water to Langevåg. Fridtjof Nansen wore its wool when he crossed Greenland on skis in 1888.',
+      fact: 'Devold began in Ålesund in 1853, with knitting machines from Germany, and moved across the water to Langevåg. [Fridtjof Nansen](nansen) wore its wool when he crossed Greenland on skis in 1888.',
       more: `Ole Andreas Devold sold mittens, hats and underwear to fishermen. They were hard customers: wool stays warm even when it is wet, and they would soon tell you if it did not.
 
-His blue jumper with the small white dots is called Islender, “the Icelander”. It has hardly changed. The company says that Nansen’s men had it with them on the ice, and that Roald Amundsen’s expedition packed it for the South Pole in 1911.
+His blue jumper with the small white dots is called Islender, “the Icelander”. It has hardly changed. The company says that Nansen’s men had it with them on the ice, and that [Roald Amundsen](amundsen)’s expedition packed it for the South Pole in 1911.
 
 The old factory in Langevåg is full of shops today. Real sheep, by the way, are shorn in spring or autumn, and nobody knits them anything.`,
       source: 'https://www.devold.com/en-de/explore/polar-history/',
@@ -51,10 +51,10 @@ The old factory in Langevåg is full of shops today. Real sheep, by the way, are
       icon: '🐟',
       difficulty: 'medium',
       clue: 'Those are not towels on the rocks. A cloud would be very bad news.',
-      fact: 'Klippfisk, “cliff fish”, is cod that is split, salted and dried, once on bare rocks by the sea. Rain could ruin it, so at the first drops everyone ran to pile it up under a lid. Today it dries indoors.',
-      more: `Kristiansund, further up the coast, was the first big klippfisk town. After the Second World War the trade moved to Ålesund and its neighbours, where drying tunnels ran on electricity and did not mind the weather.
+      fact: '[Klippfisk](klippfisk), “cliff fish”, is cod that is split, salted and dried, once on bare rocks by the sea. Rain could ruin it, so at the first drops everyone ran to pile it up under a lid. Today it dries indoors.',
+      more: `Kristiansund, further up the coast, was the first big klippfisk town. After the [Second World War](war) the trade moved to Ålesund and its neighbours, where drying tunnels ran on electricity and did not mind the weather.
 
-Hardly any of it stays at home. It goes to Portugal and Brazil, where it is called bacalhau and belongs on the table at Christmas and Easter. Ships came back with ideas, and so the local party dish in rainy Sunnmøre is a red stew with tomato, onion, potatoes and olive oil: [bacalao](bacalao).`,
+Hardly any of it stays at home. It goes to Portugal and Brazil, where it is called bacalhau and belongs on the table at Christmas and Easter. Ships came back with ideas, and so the local party dish in rainy [Sunnmøre](sunnmore) is a red stew with tomato, onion, potatoes and olive oil: [bacalao](bacalao).`,
       source: 'https://www.vitimusea.no/en/utstillingar/sunnmoere-clipfish-english',
     },
     bonfire: {
@@ -75,12 +75,12 @@ Midsummer is called [Sankthans](sankthans) in Norway, and nearly every beach has
       icon: '🦅',
       difficulty: 'hidden',
       clue: 'The grey church has bright glass over its door. One of the figures in it looks hungry.',
-      fact: 'Ålesund Church burned down in 1904 and was rebuilt in stone by 1909. The three windows over the main door were a present from [Kaiser Wilhelm II](kaiser). He put St Olav in the middle, the town’s arms on one side, and the eagle of his own family on the other.',
+      fact: 'Ålesund Church burned down in 1904 and was rebuilt in stone by 1909. The three windows over the main door were a present from [Kaiser Wilhelm II](kaiser). He put [St Olav](olav) in the middle, the town’s arms on one side, and the eagle of his own family on the other.',
       more: `It is hard to say that the Kaiser did not sign his gifts.
 
 Before the fire the church faced the other way, with the altar in the east, as is the custom. The new one was turned round, so that people could come in out of the west wind. In Ålesund that is a good enough reason.
 
-There were 63 entries in the competition to design it. The young architect Sverre Knudsen won. King Haakon VII laid the first stone in July 1906, on his way home from being crowned in Trondheim, and the walls are of marble from further up the coast.
+There were 63 entries in the competition to design it. The young architect Sverre Knudsen won. [King Haakon VII](haakon) laid the first stone in July 1906, on his way home from being crowned in Trondheim, and the walls are of marble from further up the coast.
 
 Inside, the painter Enevold Thømt covered the wall round the choir with frescoes.`,
       source: 'https://lokalhistoriewiki.no/wiki/Ålesund_kirke',
@@ -90,7 +90,7 @@ Inside, the painter Enevold Thømt covered the wall round the choir with frescoe
       icon: '🦢',
       difficulty: 'medium',
       clue: 'A white bird hangs over a door by the canal. She is good with colds.',
-      fact: 'The Swan Pharmacy by the canal was finished in 1907, three years after the fire. The rooms inside are the best kept from that time in Ålesund. Today it is a museum of [Art Nouveau](jugend), and Queen Sonja opened it in 2003.',
+      fact: 'The Swan Pharmacy by the canal was finished in 1907, three years after the fire. The rooms inside are the best kept from that time in Ålesund. Today it is a museum of [Art Nouveau](jugend), and [Queen Sonja](sonja) opened it in 2003.',
       more: `Why a swan? Old pharmacies in Norway were often named after animals. The first of them all, in Bergen in 1595, was a Swan. Oslo got a Swan too, Kristiansand an Elephant and Trondheim a Lion.
 
 The architect was Hagbarth Schytte-Berg. The shop was on the ground floor, and the pharmacist’s own dining room is still there to see. In 1984 this became the first Art Nouveau building in the town to be protected by law.
@@ -145,7 +145,7 @@ The peaks to the east rise straight from the fjords to more than 1,500 metres. I
       fact: 'In 1987 the islands outside Ålesund were joined to the town by road, under the sea. The tunnels go down to 140 metres below the surface: halfway, there is a fjord, fish and all, above your car.',
       more: `Before that, everything went by boat: the shopping, the school, the doctor, and the plane, since the airport is on one of the islands. If the wind was too strong, you stayed at home.
 
-The tunnels were among the first of their kind in Norway, and King Olav V opened them. They worked so well that the country kept digging. Today there are more than 30 road tunnels under Norwegian fjords. The deepest one open to cars goes almost 300 metres down.`,
+The tunnels were among the first of their kind in Norway, and [King Olav V](olav5) opened them. They worked so well that the country kept digging. Today there are more than 30 road tunnels under Norwegian fjords. The deepest one open to cars goes almost 300 metres down.`,
       source: 'https://en.wikipedia.org/wiki/Vigra_Fixed_Link',
       at: [-6.8, 7.5, 0.8],
       size: [2.4, 2.6],
@@ -168,8 +168,8 @@ When the white paint went on we do not know. The builder’s face is our own gue
     alnes: {
       name: 'Alnes, the lighthouse that had to be dim',
       icon: '🕯️',
-      fact: 'In 1853 the fishermen at Alnes got a light to find their way home by: three tallow candles. It was not allowed to be brighter, or ships might have taken it for the big lighthouse on Runde. The tower that stands here now can be seen 27 kilometres away.',
-      more: `Alnes was once the biggest fishing village in Sunnmøre. The candles burned for only a couple of months in the middle of winter, and after eight years they were given up.
+      fact: 'In 1853 the fishermen at Alnes got a light to find their way home by: three tallow candles. It was not allowed to be brighter, or ships might have taken it for the big lighthouse on [Runde](runde). The tower that stands here now can be seen 27 kilometres away.',
+      more: `Alnes was once the biggest fishing village in [Sunnmøre](sunnmore). The candles burned for only a couple of months in the middle of winter, and after eight years they were given up.
 
 Then came a lamp hoisted up a pole, and then a house for a keeper, because it was hard to find anybody for the job without one. Today’s tower is the fourth light on the point. It has looked after itself since 1982.
 

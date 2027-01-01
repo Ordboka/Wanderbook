@@ -47,7 +47,7 @@ Norway was then ruled from Denmark, which was on Napoleon’s side, so the enemy
       difficulty: 'medium',
       clue: 'A lonely stone on Lindøya is exactly where somebody wanted it.',
       fact: 'In 1833 the astronomer [Christopher Hansteen](hansteen) had a stone put up here, to mark the line that runs north and south through his observatory in the city. Norwegian maps used to count east and west from that line, not from Greenwich.',
-      more: `Every map has to begin somewhere. For a long time each country put the zero through its own capital: Paris, Copenhagen, Christiania, which was Oslo’s name at the time. In 1884 most of the world agreed on Greenwich in London.
+      more: `Every map has to begin somewhere. For a long time each country put the zero through its own capital: Paris, Copenhagen, [Christiania](kristiania), which was Oslo’s name at the time. In 1884 most of the world agreed on Greenwich in London.
 
 From the observatory, a stone in the distance due south is handy: point the telescope at it, and you know that your instrument is straight. The observatory still stands, near the Royal Palace.`,
       source: 'https://no.wikipedia.org/wiki/Lind%C3%B8ya',
@@ -140,7 +140,7 @@ The big hangar is still here. It is full of pleasure boats now, and the inn next
     lamp: {
       name: 'Heggholmen lighthouse',
       icon: '🏮',
-      fact: 'The first light in the inner Oslofjord was a red lamp in the wall of a private house. In 1827 a sailor on Heggholmen, Svend Iversen, promised the harbour to keep it burning, for four silver coins and the use of the island. The present house is from 1876.',
+      fact: 'The first light in the inner [Oslofjord](oslofjord) was a red lamp in the wall of a private house. In 1827 a sailor on Heggholmen, Svend Iversen, promised the harbour to keep it burning, for four silver coins and the use of the island. The present house is from 1876.',
       more: `The lamp was lit from 15 July to 15 May. In the light summer nights nobody needed it, and when the fjord froze over there was nobody to see it.
 
 From 1837 to 1874 it was women who kept the light. Later came a tower on the roof with a bell for foggy days. In 1928 this was the first lighthouse in Norway to run on electricity, and in 1972 the last keeper left.`,

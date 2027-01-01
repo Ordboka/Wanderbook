@@ -138,7 +138,7 @@ Behind it lie the tracks from the central station. A white footbridge called Akr
     salt: {
       name: 'SALT', icon: '🎪',
       fact: 'These wooden frames are fish racks. In the far north, cod has been hung on them to dry in the wind for ages, and dried fish was Norway’s first big export. Here the racks hold up an art festival, with concerts, food and a sauna.',
-      more: `SALT began in 2014 on a beach at Sandhornøya, an island above the Arctic Circle. It was meant to be nomadic: put up the racks, make art, move on. Then it came to Oslo, and has stayed on this quay for years.
+      more: `SALT began in 2014 on a beach at Sandhornøya, an island above the [Arctic Circle](arcticcircle). It was meant to be nomadic: put up the racks, make art, move on. Then it came to Oslo, and has stayed on this quay for years.
 
 The biggest sauna has room for over a hundred people, so do not expect silence. In 2021 the city gave SALT its artist award. No fish were harmed during the concerts. They were already dry.`,
       source: 'https://www.salted.no/about-english',

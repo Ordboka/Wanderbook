@@ -187,12 +187,6 @@ The sharp wooden building at the edge is Krona, from 2016. Inside is a workshop 
       text: 'A German who made pictures from tram tickets, wrappers and broken toys, and poems from sounds that mean nothing. He also filled whole rooms with angles, caves and found things. Artists have borrowed his ideas ever since. He spent summers near Molde in the 1930s and lived in Norway from 1937, as a refugee. When Germany attacked in 1940 he fled again, to Britain, where he died with hardly anyone knowing who he was.',
       source: 'https://en.wikipedia.org/wiki/Kurt_Schwitters',
     },
-    haakon: {
-      name: 'King Haakon VII',
-      when: 'King of Norway, 1905–1957',
-      text: 'A Danish prince who was asked to be king when Norway left the union with Sweden in 1905. He said yes only after the people had voted. In April 1940 the Germans demanded that he appoint their man as head of government. He told his ministers that he would rather step down, and they stood by him. From London he became the voice of a free Norway, and his H7 was painted on walls at night.',
-      source: 'https://en.wikipedia.org/wiki/Haakon_VII',
-    },
     solskjaer: {
       name: 'Ole Gunnar Solskjær',
       when: 'Footballer and coach, born 1973',

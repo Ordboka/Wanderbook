@@ -33,7 +33,7 @@ If you arrive from abroad, follow the locals. Before they fetch their suitcases,
     firsttrain: {
       name: 'The first railway',
       icon: '🚂',
-      fact: 'Norway’s first main railway opened in 1854, from the capital to Eidsvoll, 68 kilometres. It was built for timber. Until then the logs had floated down the river to the sawmills in the south, and the capital wanted them too.',
+      fact: 'Norway’s first main railway opened in 1854, from the capital to [Eidsvoll](eidsvoll), 68 kilometres. It was built for timber. Until then the logs had floated down the river to the sawmills in the south, and the capital wanted them too.',
       more: `British money paid for a part of it, and the engineer was Robert Stephenson. His father, George, is the one remembered as “the father of the railways”.
 
 At Eidsvoll the line met the paddle steamers on Mjøsa, the country’s biggest lake, so suddenly a farmer far inland could reach the capital in a day.
@@ -46,7 +46,7 @@ The same stretch is still used by commuters. The fast trains to the airport run 
     delta: {
       name: 'The bird delta',
       icon: '🦢',
-      fact: 'Three rivers run into the lake Øyeren and drop their sand here. It is called the largest inland delta in Northern Europe. For travelling birds it is a motorway café: they come in thousands, eat in the mud and fly on.',
+      fact: 'Three rivers run into the lake [Øyeren](oyeren) and drop their sand here. It is called the largest inland delta in Northern Europe. For travelling birds it is a motorway café: they come in thousands, eat in the mud and fly on.',
       more: `The birds like it best when the water is low, because the food is in the mud: mussels, worms and roots. When the lake is high, the table is under water and the guests leave.
 
 Most of them are on their way between Africa or Western Europe and the far north, in April and May and again in autumn. Curlews, teal and geese stop here. The whooper swans, the ones with the yellow beaks, stay all winter if there is open water.
@@ -57,7 +57,7 @@ In the delta itself you need a boat. At Fetsund there is a path along the shore,
     henie: {
       name: 'Henie Onstad Art Centre',
       icon: '⛸️',
-      fact: 'Sonja Henie won Olympic gold for figure skating three times running, and then became a film star in Hollywood. With her husband she bought modern art, and gave it all away together with this house to keep it in. It opened in 1968.',
+      fact: '[Sonja Henie](henie) won Olympic gold for figure skating three times running, and then became a film star in Hollywood. With her husband she bought modern art, and gave it all away together with this house to keep it in. It opened in 1968.',
       more: `She was eleven at her first Olympic Games, in 1924, and finished last. After that she won in 1928, 1932 and 1936, and ten world championships in a row. She was one of the first to skate in a short skirt and white boots, and to turn a programme into a dance.
 
 Niels Onstad was a shipowner who liked the newest art best. The house they built on the point at Høvikodden has rooms spread out like a hand of cards. Her cups and medals have a room of their own.
@@ -146,7 +146,7 @@ She never married again. None of her heirs wanted the job, and after her death i
       icon: '🪵',
       difficulty: 'medium',
       clue: 'Where the big river reaches the lake, somebody is walking on water. Well, on timber.',
-      fact: 'For 124 years, logs from half the forests of eastern Norway came floating down the Glomma to Fetsund. Here up to 300 workers with long hooks stood on the floating walkways and sorted them, log by log. The last ones came in 1985.',
+      fact: 'For 124 years, logs from half the forests of eastern Norway came floating down the [Glomma](glomma) to Fetsund. Here up to 300 workers with long hooks stood on the floating walkways and sorted them, log by log. The last ones came in 1985.',
       more: `The river was the cheapest road there was. In winter the trees were cut and dragged to the water on the snow, and in spring the flood took them along. The logs belonged to many different owners, and every sawmill and paper mill wanted its own.
 
 After sorting they were tied in bundles, 500 in each, and towed across the lake in enormous rafts.
@@ -166,6 +166,16 @@ In June 1928 he closed the door and flew north to look for a colleague who was l
 
 Marie is back too.`,
       source: 'https://amundsen.mia.no/en/resource/uranienborgs-history/',
+    },
+  },
+  topics: {
+    oyeren: {
+      name: 'Øyeren',
+      text: 'A long, narrow lake east of Oslo. The river Glomma runs through it on its way to the sea.',
+      source: 'https://en.wikipedia.org/wiki/%C3%98yeren',
+      coords: [59.8, 11.2],
+      across: 130,
+      area: true,
     },
   },
 })

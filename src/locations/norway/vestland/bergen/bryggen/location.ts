@@ -130,7 +130,7 @@ One of the houses still has its old rooms: the Hanseatic Museum, which opened in
 
 About 62 of the old buildings are left. The others were pulled down around 1900 or lost in fires, and the tall brick houses next door stand where some of them stood. Artists and craftspeople work in many of them now, so you can walk in, up the crooked stairs, and get lost in a very small area.
 
-It has been on UNESCO’s World Heritage List since 1979. Nothing in it is quite straight.`,
+It has been on [UNESCO’s World Heritage List](worldheritage) since 1979. Nothing in it is quite straight.`,
       source: 'https://riksantikvaren.no/en/world-heritage/bryggen-in-bergen/',
       at: [1.1, -4.2, 2.3],
       size: [1.2, 3],

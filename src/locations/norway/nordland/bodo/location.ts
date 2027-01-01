@@ -63,7 +63,7 @@ People were angry for generations. It was one of the reasons why Norwegians want
       icon: '✊',
       difficulty: 'hidden',
       clue: 'High up near the glacier lies a frozen lake. The mining company owned everything around it, but not that.',
-      fact: 'In the winter of 1907 the mine at Sulitjelma ordered its workers to wear lead tags. They called it the slave mark. The company owned all the land in the valley, so a thousand miners held their meeting on the frozen lake, and founded a union.',
+      fact: 'In the winter of 1907 the mine at [Sulitjelma](sulitjelma) ordered its workers to wear lead tags. They called it the slave mark. The company owned all the land in the valley, so a thousand miners held their meeting on the frozen lake, and founded a union.',
       more: `Sulitjelma lies in the mountains inland from Bodø, close to Sweden. Copper was found there in the 1800s, and the mines became some of the biggest in the country. The company owned the houses, the shop and the ground. Union organisers were simply sent away.
 
 The word about the meeting was passed from mouth to mouth. On the ice nobody could be thrown out for trespassing. The tags were never accepted, and conditions slowly got better.
@@ -94,7 +94,7 @@ The singer Terje Nilsen from Bodø wrote a song about the place, called simply �
 
 People began to quarry it in 1882. Already in the 1890s they cut it with a long steel wire, driven by steam. Today it is still done with a wire, only now it is studded with diamonds.
 
-There is Fauske marble in the UN building in New York and in the Stoclet Palace in Brussels, which is on the World Heritage List. King Haakon VII lies in it as well: his sarcophagus in Oslo is made of Fauske stone. The airport is easier to visit, and you may bring a suitcase.`,
+There is Fauske marble in the UN building in New York and in the Stoclet Palace in Brussels, which is on the [World Heritage List](worldheritage). [King Haakon VII](haakon) lies in it as well: his sarcophagus in Oslo is made of Fauske stone. The airport is easier to visit, and you may bring a suitcase.`,
       source: 'https://iugs-geoheritage.org/geoheritage_stones/fauske-marble/',
     },
   },
@@ -147,7 +147,7 @@ Winter was coming, and help came from the neighbours. In 1941 the Swedish Red Cr
 
 The rest was planned from scratch: wide streets, plain blocks, a concrete cathedral with a tower standing by itself. The town hall was finished in 1959, and the rebuilding was declared over. The [railway](railway) from the south arrived soon after.
 
-In 2024 Bodø was a European Capital of Culture, the first one north of the Arctic Circle. The opening show took place on a floating stage in the harbour in February. A storm calmed down just in time, and about 20,000 people came.`,
+In 2024 Bodø was a European Capital of Culture, the first one north of the [Arctic Circle](arcticcircle). The opening show took place on a floating stage in the harbour in February. A storm calmed down just in time, and about 20,000 people came.`,
       source: 'https://nordnorge.com/en/artikkel/will-you-join-us-for-a-stroll-in-the-reconstructed-city-of-bodo/',
       at: [-7.8, -3.9, 2.4],
       size: [4, 3.4],
@@ -180,12 +180,6 @@ Norwegians have never found a comfortable way to fit those two facts together. M
     },
   },
   topics: {
-    hamsun: {
-      name: 'Knut Hamsun',
-      when: 'Writer, 1859–1952',
-      text: 'He grew up poor on Hamarøy, north of Bodø, and wrote Hunger, Pan and Growth of the Soil. He received the Nobel Prize in 1920. In 1943 he gave the medal to Joseph Goebbels, Hitler’s minister of propaganda, and in May 1945 he wrote an admiring obituary of Hitler. After the war a court fined him so heavily that he was nearly ruined. He is among the greatest writers in Norway, and among the greatest disappointments.',
-      source: 'https://en.wikipedia.org/wiki/Knut_Hamsun',
-    },
     bloodroad: {
       name: 'The Blood Road',
       when: 'Blodveien, 1942–1945',

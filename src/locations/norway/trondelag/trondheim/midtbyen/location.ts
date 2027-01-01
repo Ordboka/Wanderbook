@@ -26,9 +26,9 @@ For many years the column stood in the middle of a busy roundabout. Since 2020 t
       difficulty: 'easy',
       clue: 'A red carpet, an empty chair and something shiny on a cushion, right in front of the cathedral.',
       fact: 'Norway has a crown, but its kings do not wear it. The last coronation was here in the cathedral in 1906. Two years later the rule was dropped. Kings since then have been blessed instead, with bare heads and the crown looking on.',
-      more: `The crown was made in Stockholm in 1818 for King Carl Johan, a former French general who had become king of Sweden and Norway. Norway had no crown jewels at the time, so he paid for them himself.
+      more: `The crown was made in Stockholm in 1818 for [King Carl Johan](karljohan), a former French general who had become king of Sweden and Norway. Norway had no crown jewels at the time, so he paid for them himself.
 
-It has been used at four coronations: 1818, 1860, 1873 and 1906. In 1958 King Olav V asked for a blessing in the cathedral instead, and his son Harald V did the same in 1991.
+It has been used at four coronations: 1818, 1860, 1873 and 1906. In 1958 [King Olav V](olav5) asked for a blessing in the cathedral instead, and his son [Harald V](harald5) did the same in 1991.
 
 The crown jewels are on show next door, in the Archbishop’s Palace.`,
       source: 'https://www.nidarosdomen.no/en/attractions/riksregaliene',
@@ -39,7 +39,7 @@ The crown jewels are on show next door, in the Archbishop’s Palace.`,
       difficulty: 'medium',
       clue: 'The king by the dragon ship has far too much energy. Give his crew something to do.',
       fact: 'According to the sagas, [King Olav Tryggvason](tryggvason) could run along the oars, outside the ship, while his men were rowing. He could also juggle three daggers, and always caught them by the handle.',
-      more: `This is from Heimskringla, the great book of Norwegian kings, written in Iceland by Snorri Sturluson around 1230. That is more than 200 years after the king died, so feel free to raise an eyebrow.
+      more: `This is from Heimskringla, the great book of Norwegian kings, written in Iceland by [Snorri Sturluson](snorri) around 1230. That is more than 200 years after the king died, so feel free to raise an eyebrow.
 
 His ship was the Long Serpent, said to be the biggest of its day. In the year 1000 he was ambushed at sea by several enemies at once. When the battle was lost he jumped overboard and was never seen again.`,
       source: 'https://www.gutenberg.org/files/598/598-h/598-h.htm',
@@ -93,7 +93,7 @@ The monk on top of the crowd is a guest from the cathedral. He is Trondheim’s 
       icon: '💀',
       difficulty: 'hidden',
       clue: 'Some of the people at the library were here long before the books. Look in front of the building, a little lower down.',
-      fact: 'When the city library was extended, archaeologists found a medieval churchyard and the remains of a stone church, probably Saint Olav’s. The ruins became part of the library. A few of the skeletons are on show there too, below the books.',
+      fact: 'When the city library was extended, archaeologists found a medieval churchyard and the remains of a stone church, probably [Saint Olav](olav)’s. The ruins became part of the library. A few of the skeletons are on show there too, below the books.',
       more: `They were townspeople, and lived here in the Middle Ages. The digging began in 1973, and scientists still learn from them. Bones remember what you eat.
 
 The people buried by this church seem to have been fairly well off, and ate a good deal of seafood. Perhaps they were traders. That they like to read is our own idea. If you visit, say hello quietly.`,

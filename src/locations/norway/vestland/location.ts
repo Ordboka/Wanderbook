@@ -63,7 +63,7 @@ A good wool sweater is not washed much. It is hung out in the fog, and passed on
       icon: '⛏️',
       difficulty: 'medium',
       clue: 'On the island of Bømlo in the south, a boy finds something shiny. Soon he is not alone.',
-      fact: 'In 1862 a boy on the island of Bømlo found a lump of pure gold. A mining inspector paid eight crowns for it. Twenty years later the gold rush came: some 500 men dug here at its peak. All that work gave about 137 kilos.',
+      fact: 'In 1862 a boy on the island of [Bømlo](bomlo) found a lump of pure gold. A mining inspector paid eight crowns for it. Twenty years later the gold rush came: some 500 men dug here at its peak. All that work gave about 137 kilos.',
       more: `The rush began by mistake. Two telegraph operators, a farmer and a teacher were looking for copper. One of them split a stone, and the two halves would not come apart. A thread of gold was holding them together.
 
 A village called Lykling filled up with miners, engineers and people who had plans. Then the gold thinned out, and so did they. The last company gave up in 1989.
@@ -107,7 +107,7 @@ Whether the grooves really are that old is hard to say. They are in the right pl
 
 Four days later the village was blown up and burned, house by house. The boats were sunk and the animals taken. The men were sent to the camp Sachsenhausen in Germany, and 31 of them did not live to see the peace. Women, children and old people were locked up in Norway for two years.
 
-Today there is a museum here about the traffic across the North Sea, and about the village.`,
+Today there is a museum here about the traffic across the [North Sea](northsea), and about the village.`,
       source: 'https://kringom.no/en/midthordland/sund-fra-2020-del-av-nye-oygarden-kommune/taelavag',
     },
   },
@@ -159,7 +159,7 @@ Western Norway is full of ferries, because it is full of water. The dream is a c
     stord: {
       name: 'The yard at Stord',
       icon: '🏗️',
-      fact: 'In 1919 there was a small factory for herring oil here. It mended a few ships when there was no fish. One thing led to another: tankers of 285,000 tonnes, and since the 1970s a good share of the platforms in the North Sea.',
+      fact: 'In 1919 there was a small factory for herring oil here. It mended a few ships when there was no fish. One thing led to another: tankers of 285,000 tonnes, and since the 1970s a good share of the platforms in the [North Sea](northsea).',
       more: `A platform is a factory, a power station, a hotel and an airport, all on legs. The biggest ones were put together here piece by piece, and stood in the fjord for months, taller than anything else in sight.
 
 Then one morning a row of tugboats comes, and the whole thing slowly sails away. People take the day off to watch. For a while afterwards the view looks wrong.
@@ -177,6 +177,22 @@ The battle scenes were filmed on the glacier behind, Hardangerjøkulen. The tren
 
 Fans still come, sometimes in costume. The conductors have stopped asking.`,
       source: 'https://lokalhistoriewiki.no/wiki/Filming_av_The_Empire_Strikes_Back_i_Finse',
+    },
+  },
+  topics: {
+    bomlo: {
+      name: 'Bømlo',
+      text: 'A rough, low island at the mouth of the Hardangerfjord, south of Bergen.',
+      source: 'https://en.wikipedia.org/wiki/B%C3%B8mlo_(island)',
+      coords: [59.778, 5.235],
+      across: 180,
+    },
+    flam: {
+      name: 'Flåm',
+      text: 'A village of about 300 people at the end of a long arm of the Sognefjord. A railway climbs from the quay here up to the line between Oslo and Bergen.',
+      source: 'https://en.wikipedia.org/wiki/Fl%C3%A5m',
+      coords: [60.862, 7.115],
+      across: 220,
     },
   },
 })

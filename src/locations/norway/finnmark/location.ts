@@ -78,7 +78,7 @@ Further north there is birch for a while, and then only heath, stone and sea.`,
       icon: '💍',
       difficulty: 'hidden',
       clue: 'South of Kautokeino there is a house shaped like the weather. Somebody comes with a broken brooch.',
-      fact: 'In the 1950s a Danish man and a German woman settled near Kautokeino, and he began to mend the silver of the [Sámi](sami) around them. Their workshop grew a room at a time. One roof follows a snowdrift that lay there.',
+      fact: 'In the 1950s a Danish man and a German woman settled near [Kautokeino](kautokeino), and he began to mend the silver of the [Sámi](sami) around them. Their workshop grew a room at a time. One roof follows a snowdrift that lay there.',
       more: `They were Frank and Regine Juhls. She had fled from the war as a small child, and came north at 19 to live a winter with a family with reindeer. There was no road to the village then.
 
 For people who move with their animals, silver is a good kind of wealth: it is beautiful, and you can carry it. A brooch with many small, hanging spoons glitters and rings when you walk, and it belongs on the clothes for a feast.
@@ -116,7 +116,7 @@ Guovdageaidnu, as it is called in Sámi, is the largest municipality in Norway. 
       fact: 'The men’s choir of a small fishing village sang outdoors in a snowstorm, for a film. “Cool and Crazy” filled cinemas all over Norway in 2001, and the singers, many of them old men, went on tour in America.',
       more: `The camera follows them home as well, and they talk about love, politics and fish. The best known was Einar Strand, who was past ninety. He sang on until near the end of his life, and died at 98.
 
-The village lies wide open to the Barents Sea, which has smashed its breakwaters several times. In the end they were built of tetrapods: concrete blocks with four legs that hook into one another and give a little when a wave hits.
+The village lies wide open to the [Barents Sea](barents), which has smashed its breakwaters several times. In the end they were built of tetrapods: concrete blocks with four legs that hook into one another and give a little when a wave hits.
 
 Until 1973 the coastal ship could not come in. It stopped outside, and people and parcels were brought in with a smaller boat.`,
       source: 'https://en.wikipedia.org/wiki/Berlev%C3%A5g_Municipality',
@@ -128,7 +128,7 @@ Until 1973 the coastal ship could not come in. It stopped outside, and people an
       fact: 'The real northern end of the mainland of Europe. The famous North Cape is on an island. Here there is no road, no café and no ticket: you walk about 24 kilometres from Mehamn, over stones, and then all the way back.',
       more: `Most people need two days and a tent. There is hardly a path, only poles and heaps of stones to follow, and the fog can come in from the sea in minutes.
 
-Those who get there have it to themselves. From the cliff you look out over the Barents Sea, and the next land to the north is Svalbard. The North Cape, with its buses, is about 65 kilometres to the west and a little further up.
+Those who get there have it to themselves. From the cliff you look out over the [Barents Sea](barents), and the next land to the north is Svalbard. The North Cape, with its buses, is about 65 kilometres to the west and a little further up.
 
 The lazy way is to stay on the coastal ship, which passes outside on its way to Mehamn.`,
       source: 'https://en.wikipedia.org/wiki/Cape_Nordkinn',
@@ -171,6 +171,27 @@ It is the only bridge on the lowest 100 kilometres of the river. So everybody wh
       when: 'Gold of the marshes',
       text: 'An orange berry that grows one at a time on the bogs of the north, and will not be farmed. In August people walk for hours to pick them, eat them with whipped cream at Christmas, and never tell anybody where they found them. Visitors may pick enough for themselves. Selling them is only for people who live in Finnmark.',
       source: 'https://en.wikipedia.org/wiki/Rubus_chamaemorus',
+    },
+    kautokeino: {
+      name: 'Kautokeino',
+      text: 'Guovdageaidnu in Northern Sámi. The largest municipality in Norway, with nearly 10,000 square kilometres and fewer than 3,000 people. Herding reindeer is one of the most important ways of making a living. It is one of the two centres of Sámi culture in the north, with Karasjok next door, and one of the coldest places in the country.',
+      source: 'https://en.wikipedia.org/wiki/Kautokeino_Municipality',
+      coords: [69.012, 23.043],
+      across: 380,
+    },
+    vardo: {
+      name: 'Vardø',
+      text: 'The easternmost town in Norway, on an island in the Barents Sea. It lies farther east than Istanbul.',
+      source: 'https://en.wikipedia.org/wiki/Vard%C3%B8_Municipality',
+      coords: [70.371, 31.024],
+      across: 330,
+    },
+    mageroya: {
+      name: 'Magerøya',
+      text: 'The large island that the North Cape stands on. It is bare tundra, with steep cliffs towards the sea and hardly a tree. People have lived on it for 10,000 years.',
+      source: 'https://en.wikipedia.org/wiki/Mager%C3%B8ya',
+      coords: [71.034, 25.826],
+      across: 260,
     },
   },
 })

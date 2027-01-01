@@ -12,7 +12,7 @@ export default defineLocation({
       icon: '🏄',
       difficulty: 'easy',
       clue: 'On the white beach somebody in swimming trunks is holding a board. The sheep are worried.',
-      fact: 'In 1963 Thor Frantzen and Hans Egil Krane went surfing at Unstad, far north of the Arctic Circle, in swimming trunks. Nobody sold surfboards or wetsuits here. Later they put on wool sweaters under stiff diving suits.',
+      fact: 'In 1963 Thor Frantzen and Hans Egil Krane went surfing at Unstad, far north of the [Arctic Circle](arcticcircle), in swimming trunks. Nobody sold surfboards or wetsuits here. Later they put on wool sweaters under stiff diving suits.',
       more: `Krane had been a sailor. A dock strike left his ship stuck in Sydney for two months, and on Bondi Beach he saw something new: people standing up on waves. Back home he told his friend about it.
 
 So they built their own boards, from foam, newspaper and fibreglass. For one of the first they used the cover of a [Beach Boys](beachboys) record as the drawing.
@@ -38,7 +38,7 @@ Nearly the whole village is a museum, with an old bakery, boathouses, and a plac
       icon: '🥣',
       difficulty: 'hidden',
       clue: 'On a small quay somebody has packed a crate for Lagos. The contents are staring.',
-      fact: 'Nothing is wasted. The dried heads of the cod are shipped to Nigeria, where they give soups a deep, rich taste. Stockfish is called “okporoko” there, a name said to copy the noise the hard pieces make in the pot.',
+      fact: 'Nothing is wasted. The dried heads of the cod are shipped to Nigeria, where they give soups a deep, rich taste. [Stockfish](stockfish) is called “okporoko” there, a name said to copy the noise the hard pieces make in the pot.',
       more: `Stockfish is cod dried by wind and cold, without salt. It is as hard as a plank and keeps for years, so it travels well.
 
 The best whole fish go to Italy, but Nigeria buys more heads than anybody. The fish became widely known there around the civil war of 1967–1970, when it was sent as emergency food: full of protein, and with no need for a fridge. People kept the taste for it.
@@ -54,7 +54,7 @@ So there are villages in Lofoten and kitchens in Nigeria that watch the same wea
       fact: 'Cod sing, more or less. In the spawning season the males drum on their swim bladders with special muscles and make deep grunts. The females listen, and scientists think they choose a mate by the rhythm.',
       more: `Each male guards a small patch of sea and grunts to show what a fine fellow he is. Females swim through and compare. Researchers have put microphones in the sea off Lofoten, and in April, when the cod gather, it is clearly louder than in autumn.
 
-Afterwards the eggs drift north with the current, back to the Barents Sea where their parents came from.
+Afterwards the eggs drift north with the current, back to the [Barents Sea](barents) where their parents came from.
 
 In March the town of Svolvær has its own gathering: the World Championship in cod fishing, held since 1991, with around 600 people at the rails. The record is a cod of 28.3 kilos, from 2013. It is not known how he sang.`,
       source: 'https://phys.org/news/2014-04-cod-serenade-females-rhythmic-grunts.html',
@@ -82,7 +82,7 @@ The bill comes in December. Then the sun stays below the horizon for about four 
 
 In spring they set off for home, and Querini wrote a report about it all.
 
-A dish of dried cod, baccalà alla vicentina, is still the pride of the region around Venice, and he is given the honour of having made the fish popular there. Historians are not so sure. But Italy does buy the best stockfish from Lofoten to this day, and in 2012 Røst put on an opera about him.`,
+A dish of dried cod, baccalà alla vicentina, is still the pride of the region around Venice, and he is given the honour of having made the fish popular there. Historians are not so sure. But Italy does buy the best [stockfish](stockfish) from Lofoten to this day, and in 2012 Røst put on an opera about him.`,
       source: 'https://en.wikipedia.org/wiki/Pietro_Querini',
     },
     flotsam: {
@@ -182,7 +182,7 @@ The king was not only being kind. Dried cod was the great export of medieval Nor
     fishery: {
       name: 'The Lofoten fishery',
       icon: '🐟',
-      fact: 'Every winter the [skrei](skrei), the wandering cod, swims from the Barents Sea to spawn here, and the fishermen follow. In the record year of 1895 there were 32,000 of them, most in open boats with a single square sail.',
+      fact: 'Every winter the [skrei](skrei), the wandering cod, swims from the [Barents Sea](barents) to spawn here, and the fishermen follow. In the record year of 1895 there were 32,000 of them, most in open boats with a single square sail.',
       more: `The season runs from about February to April: snow, storms and very little daylight. For poor families along the whole northern coast it was the one chance in the year to earn cash. The boats came from hundreds of kilometres away, under sail and oars. Not all of them came home.
 
 There was a law for the fishery already in 1857, with inspectors who watched over the crowded sea.

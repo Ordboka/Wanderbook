@@ -31,7 +31,7 @@ A light roast keeps more of the taste of the bean itself, so the coffee can be s
       icon: '🐝',
       difficulty: 'medium',
       clue: 'Two wooden towers on a roof by the food hall are humming.',
-      fact: 'The architects Snøhetta designed two beehives for the roof beside Mathallen in 2014. About 160,000 bees moved in, and the honey is sold downstairs.',
+      fact: 'The architects [Snøhetta](snohetta) designed two beehives for the roof beside Mathallen in 2014. About 160,000 bees moved in, and the honey is sold downstairs.',
       more: `City bees do well, because parks, gardens and balconies flower from spring to autumn, with less spraying than on farmland. The hives are shaped like the wax cells inside: hexagons, the shape that holds the most honey for the least wax.
 
 The building below is Mathallen, a food hall in an old iron workshop.`,
@@ -62,11 +62,11 @@ The building below is Mathallen, a food hall in an old iron workshop.`,
       difficulty: 'medium',
       clue: 'Four bronze figures guard a bridge. One of them has a fiddle, and has been told not to play it.',
       fact: 'Ankerbrua has a fairy-tale figure on each corner, made by Dyre Vaa in 1937. The boy is Little Freddy, whose magic fiddle forces everybody who hears it to dance.',
-      more: `The others are Kari Woodencoat, a girl who flees a cruel stepmother, King Valemon, who is a white bear by day, and Peer Gynt, a boaster on a reindeer, made famous by [Henrik Ibsen](ibsen).
+      more: `The others are Kari Woodencoat, a girl who flees a cruel stepmother, King Valemon, who is a white bear by day, and [Peer Gynt](peergynt), a boaster on a reindeer, made famous by [Henrik Ibsen](ibsen).
 
 Little Freddy worked three years for three pennies, gave them all away, and got three wishes. Later he was about to be hanged, and asked to play one last tune. The judge and the whole crowd danced until they dropped, and he walked home.
 
-Two friends, Asbjørnsen and Moe, wrote down stories like these in the 1840s, as people told them on farms around the country.`,
+Two friends, [Asbjørnsen and Moe](moe), wrote down stories like these in the 1840s, as people told them on farms around the country.`,
       source: 'https://en.wikipedia.org/wiki/Ankerbrua',
     },
     barrels: {
