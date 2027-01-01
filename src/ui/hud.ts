@@ -4,6 +4,7 @@ import { parties, type Progress } from '@/core/progress'
 import { calls, address, bound, family, journeys, overview, town, trail, ways, type Passage, type Place } from '@/core/registry'
 import { arrives, clock, day, homeward, leaves, local } from '@/core/voyage'
 import type { Journey } from '@/engine/journey'
+import type { Portrait } from '@/engine/portrait'
 import { sound } from '@/engine/sound'
 import type { Difficulty } from '@/core/types'
 import { called } from './called'
@@ -52,7 +53,7 @@ export function standing(progress: Progress, place: Place) {
 /** "3/6" with the colour of its kind: blue for sights, gold for secrets. */
 export const badge = (kind: Kind, t: Tally) => h(`span.badge.${kind}`, { title: `${t.found} of ${t.total} ${kind}`, 'aria-label': `${t.found} of ${t.total} ${kind}` }, String(t.found), h('i', {}, `/${t.total}`))
 
-interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; sing(place: Place, id: string): void; skip(): void; aside(pixels: number): void; board(p: Passage): void; ashore(): void; cruise(): void; berthed(): void; tickets(id: string): void; won(id: string): void; near(id: string): 'day' | 'night' | undefined }
+interface Actions { go(path: string): void; logbook(): void; night(): boolean; recentre(): void; north(): void; closed(): void; party(place: Place): void; sing(place: Place, id: string): void; skip(): void; aside(pixels: number): void; board(p: Passage): void; ashore(): void; cruise(): void; berthed(): void; tickets(id: string): void; won(id: string): void; likeness(): Portrait; near(id: string): 'day' | 'night' | undefined }
 
 export class Hud {
   private place?: Place
@@ -258,7 +259,7 @@ export class Hud {
   }
   /** The ticket: where she is, what time it is there, and what to do in port. */
   aboard(place: Place, { voyage, train }: Journey, now: () => Journey) {
-    const last = voyage.stops.length - 1, first = day(leaves(voyage.stops[0])) - 1, long = day(arrives(voyage.stops[last])) - 1 > first, time = h('time'), ship = h(`i.vessel.${voyage.kind}`), dots = voyage.stops.map((s) => h('i', { title: s.port }))
+    const last = voyage.stops.length - 1, first = day(leaves(voyage.stops[0])) - 1, long = day(arrives(voyage.stops[last])) - 1 > first, time = h('time'), { url, wide, high } = this.act.likeness(), ship = h('i.vessel', { style: `width:${wide}px;height:${high}px;background-image:url(${url})` }), dots = voyage.stops.map((s) => h('i', { title: s.port }))
     const text = h('div.berth', { 'aria-live': 'polite' }), sail = (name: string) => h('button.go', { onclick: () => { now().sail(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return now().skip(); train ? sound.tune('45:.5 45:.8 45:.5 45:.8 45:.5 45:.8 45:.5 45', { bpm: 300, voice: 'wood', vol: 0.12 }) : [46, 53].forEach((n) => sound.note(n, { dur: 1.2, voice: 'brass', vol: 0.13 })); draw() } }, name)
     this.close()
     this.whispers.replaceChildren()

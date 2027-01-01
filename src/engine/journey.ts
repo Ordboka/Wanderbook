@@ -362,6 +362,10 @@ export class Journey {
     while (i < this.long.length - 1 && at > this.long[i]) at -= this.long[i++]
     return this.legs[i].getPointAt(Math.min(1, Math.max(0, at / this.long[i])))
   }
+  /** Copies to take a picture of: the ship, the whole tram, or the first two carriages of a train. */
+  get likeness() {
+    return (this.train ? this.cars.slice(0, this.voyage.kind === 'tram' ? 9 : 2) : [this.hull]).map((g, i) => { const o = g.clone(); o.position.set(-i * (this.voyage.gap ?? 0.3), 0, 0); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.visible = true; return o })
+  }
   dispose() {
     this.root.removeFromParent()
     this.root.traverse((o) => { if (o instanceof T.Mesh) o.geometry.dispose() })

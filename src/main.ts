@@ -9,6 +9,7 @@ import { sound } from '@/engine/sound'
 import { Journey, type Onward } from '@/engine/journey'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
+import { portrait } from '@/engine/portrait'
 import { answers, quickly } from '@/engine/answers'
 import { World } from '@/engine/world'
 import { continents } from '@/ui/continents'
@@ -117,6 +118,7 @@ hud = new Hud(document.querySelector('#hud')!, progress, {
   tickets: (id) => logbook!.tickets(here!, id),
   won: (id) => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) void logbook!.pocket(here!, id) },
   near: (id) => stage.near(id),
+  likeness: () => portrait(stage.renderer, stage.world!.journey!.likeness, [54, 24]),
 })
 progress.onChange(() => { hud!.refresh(); stage.scores() })
 onKept(() => stage.scores())
