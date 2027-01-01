@@ -45,7 +45,7 @@ export default defineScene(place, {
       else home(kit, root, h.i % 8 === 3 ? 'ochre' : h.i % 6 === 4 ? 'shed' : 'falu', h.x, h.z, { y, turn: h.turn, i: h.i, d: tight ? 0.2 : 0.34 })
     }
     // The town around its landmark, with the Fyris on its way through. It is small enough to walk across.
-    { const g = kit.live(root, uppsala.x, uppsala.y, uppsala.z); g.name = 'suburbs'; kit.path(g, '#b9ab92', [[0.19, -1.5], [0.52, -1.02], [0.8, -0.45], [0.84, 0.1], [0.74, 0.7], [0.56, 1.45]], 0.32, { y: 0.02 }); kit.path(g, kit.water('#2f7598', '#9fd2dc'), [[0.19, -1.5], [0.52, -1.02], [0.8, -0.45], [0.84, 0.1], [0.74, 0.7], [0.56, 1.45]], 0.22, { y: 0.028 })
+    { const g = kit.live(root, uppsala.x, uppsala.y, uppsala.z); g.name = 'suburbs'; kit.path(g, '#b9ab92', [[0.19, -1.5], [0.52, -1.02], [0.8, -0.45], [0.84, 0.1], [0.74, 0.7], [0.56, 1.45]], 0.32, { y: 0.026 }); kit.path(g, kit.water('#2f7598', '#9fd2dc'), [[0.19, -1.5], [0.52, -1.02], [0.8, -0.45], [0.84, 0.1], [0.74, 0.7], [0.56, 1.45]], 0.22, { y: 0.036 })
       ;[[-0.86, -0.5], [-0.98, -0.1], [-0.94, 0.34], [-0.72, 0.74], [-0.34, 0.98], [0.1, 1.04], [-0.6, -0.86], [-0.2, -1.0], [0.16, -0.94], [1.2, -0.34], [1.24, 0.06], [1.18, 0.46], [1.02, 0.84], [1.02, -0.74]].forEach(([x, z], i) => home(kit, g, 'town', x, z, { w: 0.17, d: 0.2, h: 0.2, y: 0.0, turn: Math.atan2(x, z) + (x > 0.9 ? Math.PI / 2 : 0), i, floors: 2, wall: ['#e3bd84', '#d9977a', '#f0e4c8', '#c98b6a'][i % 4] }))
       for (const [x, z] of [[-1.2, 0.12], [-1.12, -0.36], [-0.56, 1.1], [0.36, 1.2], [-0.4, -1.18], [1.3, 0.7]]) lime(kit, g, x, z, 0, 0.3) }
     const [fx, fz] = land.clearing(60.3, 18.42, 0.14); flag(kit, root, fx, land.floor(fx, fz), fz, 0.6)

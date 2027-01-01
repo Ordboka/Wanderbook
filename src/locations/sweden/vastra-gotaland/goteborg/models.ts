@@ -24,7 +24,7 @@ export function autumn(kit: Kit, p: P, x: number, z: number, h: number, y: numbe
 /** A house in the stone town: yellow brick or plaster, four or five floors, and a roof of tiles or green copper. */
 export function stone(kit: Kit, p: P, wall: string, w: number, h: number, d: number, i: number) {
   const g = kit.group(p), f = h > 0.52 ? 5 : h > 0.4 ? 4 : 3, trim = i % 3 ? WHITE : '#e6d6b4', roof = ['#a5543f', '#4d525d', '#8e4b3c', COPPER, '#5a5150', '#b0624a'][(i * 5) % 6]
-  kit.box(g, GRANITE, w + 0.012, 0.045, d + 0.012); kit.box(g, wall, w, h, d); kit.box(g, trim, w + 0.03, 0.02, d + 0.03, 0, h - 0.015, 0); kit.box(g, trim, w + 0.012, 0.01, d + 0.012, 0, h / f + 0.008, 0)
+  kit.box(g, GRANITE, w + 0.016, 0.045, d + 0.016); kit.box(g, wall, w, h, d); kit.box(g, trim, w + 0.03, 0.02, d + 0.03, 0, h - 0.015, 0); kit.box(g, trim, w + 0.012, 0.01, d + 0.012, 0, h / f + 0.008, 0)
   around(kit, g, w, d, Array.from({ length: f }, (_, k) => (h / f) * (k + 0.28) + (k ? 0 : 0.01)), Math.max(3, Math.round(w / 0.105)), Math.max(2, Math.round(d / 0.12)), [0.038, (h / f) * 0.52], trim)
   if (i % 4 === 1) { hip(kit, g, roof, w + 0.03, d + 0.03, 0.12, h, 0.62); for (const s of [-1, 1]) kit.cut(g, wall, [[-0.08, 0], [0.08, 0], [0.08, 0.05], [0, 0.13], [-0.08, 0.05]], 0.05, 0, h - 0.01, s * (d / 2 - 0.02)) } else if (i % 7 === 3) { kit.lathe(g, roof, [[0.11, 0], [0.1, 0.05], [0.05, 0.12], [0.015, 0.2], [0, 0.28]], -w / 2 + 0.09, h, d / 2 - 0.09, 8); hip(kit, g, roof, w + 0.02, d + 0.02, 0.1, h, 0.55) } else hip(kit, g, roof, w + 0.03, d + 0.03, 0.13, h, 0.5)
   for (const s of i % 2 ? [-1, 1] : [1]) kit.box(g, '#8f5445', 0.05, 0.11, 0.045, s * w * 0.22, h + 0.07, -0.02)
