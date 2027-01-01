@@ -1,6 +1,6 @@
 import type { Account } from '@/core/account'
 import { picture } from '@/core/pictures'
-import { KEEP, MOST_BOOKMARKS, bookmarks, collected, parties, type Progress } from '@/core/progress'
+import { KEEP, MOST_BOOKMARKS, bookmarks, collected, parties, placed, type Progress } from '@/core/progress'
 import { address, family, journeys, legible, lookup, moved, overview, read, region, trail, world, type Passage, type Place } from '@/core/registry'
 import { JOURNEYS, earned, travelled } from '@/core/tickets'
 import { homeward, type Voyage } from '@/core/voyage'
@@ -25,7 +25,7 @@ import { fare } from './fares'
 import { draw, stuck } from './stickers'
 import { story } from './story'
 import { sure } from './sure'
-import { pack, trunk } from './trunk'
+import { pack, trunk, type Laid } from './trunk'
 
 const order = { easy: 0, medium: 1, hidden: 2 }
 
@@ -116,7 +116,7 @@ export class Logbook {
       e.preventDefault()
     })
     let from: Touch | null = null
-    this.box.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !this.marks.contains(e.target as Node) ? e.touches[0] : null }, { passive: true })
+    this.box.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !this.marks.contains(e.target as Node) && !(e.target as Element).closest('.slapped') ? e.touches[0] : null }, { passive: true })
     this.box.addEventListener('touchend', (e) => {
       const to = e.changedTouches[0], x = from ? to.clientX - from.clientX : 0, y = from ? to.clientY - from.clientY : 0
       if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) this.step(x < 0 ? 1 : -1)
@@ -188,6 +188,16 @@ export class Logbook {
       mine.style.visibility = 'hidden'
       await show.rise(this.book.el)
       await show.present(ownName(place.info).text)
+      const { laid } = this, size = laid!.size(mine)
+      let leave = () => { /* not yet */ }
+      const left = new Promise<void>((done) => { leave = done })
+      const button = this.box.querySelector('.skip')!
+      button.textContent = 'Put it on for me'
+      this.skip = () => { this.skip = undefined; leave() }
+      const to = await show.offer((big) => (size * (mine.currentCSSZoom ?? 1)) / big, (x, y) => { const p = laid!.at(x, y); return laid!.fits(p.x, p.y, size) }, left)
+      this.skip = undefined
+      button.textContent = 'Skip'
+      if (to) { const p = laid!.at(to.x, to.y); laid!.put(mine, p.x, p.y) }
       await show.slap(mine, this.book.el)
       await show.wait(750)
       this.leap(chapter(place), side ? -1 : 1)
@@ -227,6 +237,8 @@ export class Logbook {
       await show.wait(1600)
     })
   }
+  /** What the button that skips does now, if it does not end everything. */
+  private skip?: () => void
   private on(what: string) { return [...this.book.el.querySelectorAll<HTMLElement>(what)].at(-1)! }
   private leap(at: number, way: 1 | -1, side = 0) {
     this.at = at
@@ -247,12 +259,12 @@ export class Logbook {
     this.side = 0
     this.settled()
     this.book.turn(this.pages(), 0, 1, shut(at))
-    const skip = h('button.skip', {}, 'Skip'), stop = (e: Event) => { e.preventDefault(); e.stopPropagation(); show.stop() }
+    const skip = h('button.skip', {}, 'Skip'), stop = (e: Event) => { e.preventDefault(); e.stopPropagation(); if ((e.target as Element).closest?.('.sheet')) return; if (this.skip) this.skip(); else show.stop() }
     this.box.append(skip)
     this.box.addEventListener('click', stop, true)
     this.box.addEventListener('cancel', stop, true)
     try { await acts(show) } catch (error) { if (error !== SKIPPED) console.error(error) }
-    this.fresh = undefined
+    this.fresh = this.skip = undefined
     show.end()
     skip.remove()
     this.box.removeEventListener('click', stop, true)
@@ -396,11 +408,13 @@ export class Logbook {
     const all = family(world).filter((p) => !overview(p) && complete(this.progress, p))
     return collected.sort(all.map((p) => ({ path: p.path, day: day(p) }))).map((path) => lookup(path)!)
   }
+  /** The cover that was drawn last. */
+  private laid?: Laid
   /** Puts the stickers on a cover, on top of everything but the button to turn it over. A tap on one opens its page. */
   private stick(side: 0 | 1, cover: HTMLElement) {
-    const pile = h('div.art.outside', {}, ...trunk.pile(this.stickers(), side, (place) => this.show(chapter(place))))
+    const pile = h('div.art.outside.pile-of-stickers', {}, ...trunk.pile(this.stickers(), side, (place) => this.show(chapter(place))))
     cover.querySelector('.over')!.before(pile)
-    trunk.lay(cover, pile, side ? 8 : 5)
+    this.laid = trunk.lay(cover, pile, side ? 8 : 5, () => placed.all(), (path, at) => placed.put(path, at))
     return cover
   }
   private front() {

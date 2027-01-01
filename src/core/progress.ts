@@ -241,3 +241,13 @@ export const collected = {
   all(): string[] { try { return JSON.parse(localStorage.getItem(STICKERS) ?? '[]') as string[] } catch { return [] } }, // then the days will have to do
   replace(all: string[]) { try { localStorage.setItem(STICKERS, JSON.stringify(all)) } catch { /* fine */ } },
 }
+
+/** A sticker that somebody has put somewhere: the middle of it in parts of the cover, how it is turned, and how many there were on that cover then. */
+export type Put = [x: number, y: number, turn: number, n: number]
+const PLACED = 'wb_placed'
+/** The stickers that did not stay where the book had put them. */
+export const placed = {
+  all(): Record<string, Put> { try { return JSON.parse(localStorage.getItem(PLACED) ?? '{}') as Record<string, Put> } catch { return {} } },
+  put(path: string, at: Put) { this.replace({ ...this.all(), [path]: at }); kept() },
+  replace(all: Record<string, Put>) { try { localStorage.setItem(PLACED, JSON.stringify(all)) } catch { /* then the book decides */ } },
+}

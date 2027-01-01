@@ -196,6 +196,12 @@ describe('somebody else at the same computer', () => {
 })
 
 describe('putting two books together', () => {
+  it('keeps a sticker where it was put last', () => {
+    const at = (x: number): [number, number, number, number] => [x, 0.5, 0, 3], base = doc({ placed: { a: at(0.1), b: at(0.1) } })
+    expect(merge(base, doc({ placed: { a: at(0.2), b: at(0.1) } }), doc({ placed: { a: at(0.1), b: at(0.3), c: at(0.4) } })).placed).toEqual({ a: at(0.2), b: at(0.3), c: at(0.4) })
+    expect(merge(base, base, doc()).placed).toEqual(base.placed) // an older version of the site leaves them out
+    expect(read({ placed: { a: at(0.1), 'x y': at(0.1), b: [1, 2], c: 'no' } }).placed).toEqual({ a: at(0.1) })
+  })
   it('keeps the stickers in the order they were earned', () => {
     expect(merge(null, doc({ stickers: ['c', 'a'] }), doc({ stickers: ['a', 'b'] })).stickers).toEqual(['a', 'b', 'c'])
   })

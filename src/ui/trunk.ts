@@ -1,5 +1,7 @@
 // What the logbook is bound in: a leather travelling trunk, with a sticker for every place where everything is found (stickers/).
+import type { Put } from '@/core/progress'
 import type { Place } from '@/core/registry'
+import { sound } from '@/engine/sound'
 import { h } from './dom'
 import { inside, moves } from './lining'
 import { noise, svg, times } from './patterns'
@@ -22,45 +24,101 @@ export const away = (b: Box, x: number, y: number) => b.round
 /**
  * Every new sticker goes where there is most room left, which in the end is on top of others. They lie over the edges of the `things` on the cover,
  * the first ones rather there than on bare leather, but never over what is in `keep`: the words, and the middle of the globe.
- * A sticker only looks at those before it, so what is on the trunk stays where it is when a new one comes.
+ * A sticker only looks at those before it, so what is on the trunk stays where it is when a new one comes. `own` are those that somebody has moved,
+ * by number. Only the ones that came after that know about it, so nothing else moves then either.
  */
-export function spots(n: number, w: number, h: number, things: Box[], keep: Box[], seed: number): Spot[] {
-  const r = dice(seed), all: Spot[] = [], unit = Math.min(w, h) * (w / h < 0.6 ? 1.08 : 1) / 100
+export function spots(n: number, w: number, h: number, things: Box[], keep: Box[], seed: number, own: ReadonlyMap<number, Put> = new Map()): Spot[] {
+  const r = dice(seed), all: Spot[] = [], put: Spot[] = [], unit = Math.min(w, h) * (w / h < 0.6 ? 1.08 : 1) / 100
   for (let k = 0; k < n; k++) {
     const size = unit * Math.max(18.5, 25 - Math.max(0, k - 7) * 0.4), rim = size * 0.4
+    const there = all.map((o, j) => (own.has(j) && Math.floor(own.get(j)![3]) <= k ? put[j] : o)), mine = own.get(k)
     let best: Spot = { x: 0, y: 0, size, turn: 0 }, most = -Infinity
     for (let i = 0; i < 300; i++) {
       const x = r(rim, w - rim), y = r(rim, h - rim), turn = r(-15, 15)
       const over = Math.min(0, ...keep.map((b) => away(b, x, y) - size * CLEAR))
-      const room = Math.min(size * 2.2, ...all.map((o) => Math.hypot(o.x - x, o.y - y)))
+      const room = Math.min(size * 2.2, ...there.map((o) => Math.hypot(o.x - x, o.y - y)))
       const edge = things.some((b) => away(b, x, y) < size * 0.36) ? size * (k < 6 ? 0.5 : 0.12) : 0
       const score = over < 0 ? over * 1000 : room + edge
       if (score > most) { most = score; best = { x, y, size, turn } }
     }
     all.push(best)
+    put.push(mine ? { ...settle(mine[0] * w, mine[1] * h, size, w, h, keep), size, turn: mine[2] } : best)
   }
-  return all
+  return put
+}
+/** May a sticker be put there? Not over the edge, and not over the words or the middle of the globe. */
+export const fits = (x: number, y: number, size: number, w: number, h: number, keep: Box[]) => x >= size * RIM && y >= size * RIM && x <= w - size * RIM && y <= h - size * RIM && keep.every((b) => away(b, x, y) >= size * NEAR)
+/** The nearest place where it fits: the cover has another shape on another screen. */
+function settle(x: number, y: number, size: number, w: number, h: number, keep: Box[]) {
+  for (let i = 0; i < 1500; i++) { const r = size * 0.05 * Math.sqrt(i), a = i * 2.4, p = { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r }; if (fits(p.x, p.y, size, w, h, keep)) return p }
+  return { x, y }
 }
 /** From the middle of a sticker to the nearest word, in sticker sizes. */
 export const CLEAR = 0.6
+/** Somebody who does it by hand may come closer, and nearer to the edge. */
+const NEAR = 0.48, RIM = 0.3
 /** Eight on the front, eight on the back, and then two on the front for every one on the back: there is more room. */
 const onFront = (i: number) => (i < 16 ? i < 8 : i % 3 !== 0)
-/** Measures the cover and puts the stickers in their places, again whenever it gets another size. */
-function lay(cover: HTMLElement, pile: HTMLElement, seed: number) {
+/** What a cover with stickers can tell about itself, in its own pixels. */
+export interface Laid { /** Where a spot on the screen is on the cover. */ at(x: number, y: number): { x: number; y: number }; fits(x: number, y: number, size: number): boolean; /** Keeps a sticker there. */ put(el: HTMLElement, x: number, y: number): void; size(el: HTMLElement): number }
+/** Measures the cover and puts the stickers in their places, again whenever it gets another size. `own` tells where the moved ones are, and `moved` hears about it when somebody drags one. */
+function lay(cover: HTMLElement, pile: HTMLElement, seed: number, own: () => Record<string, Put>, moved: (path: string, at: Put) => void): Laid {
   const box = (e: HTMLElement): Box => {
     let x = 0, y = 0
     for (let o: HTMLElement | null = e; o && o !== cover; o = o.offsetParent as HTMLElement | null) { x += o.offsetLeft; y += o.offsetTop }
     return { x, y, w: e.offsetWidth, h: e.offsetHeight }
   }
-  const all = (what: string) => [...cover.querySelectorAll<HTMLElement>(what)]
+  const all = (what: string) => [...cover.querySelectorAll<HTMLElement>(what)], stickers = [...pile.children] as HTMLElement[]
   /** The globe is smaller than its box. */
   const globe = (part: number) => all('.world').map(box).map((b) => { const w = b.w * part; return { x: b.x + (b.w - w) / 2, y: b.y + (b.h - w) / 2, w, h: w, round: true } })
-  const seen = new ResizeObserver(() => {
+  const keep = () => [...all('.named > *, .blurb > *').map(box), ...globe(0.6)]
+  const place = () => {
     if (!cover.offsetWidth) return
-    const put = spots(pile.children.length, cover.offsetWidth, cover.offsetHeight, [...all('.named, .blurb').map(box), ...globe(0.82)], [...all('.named > *, .blurb > *, .over').map(box), ...globe(0.6)], seed)
-    put.forEach((s, i) => Object.assign((pile.children[i] as HTMLElement).style, { left: `${s.x.toFixed(1)}px`, top: `${s.y.toFixed(1)}px`, width: `${s.size.toFixed(1)}px`, rotate: `${s.turn.toFixed(0)}deg` }))
-  })
+    const mine = own(), put = spots(stickers.length, cover.offsetWidth, cover.offsetHeight, [...all('.named, .blurb').map(box), ...globe(0.82)], keep(), seed, new Map(stickers.flatMap((el, i) => (mine[el.dataset.path!] ? [[i, mine[el.dataset.path!]]] : []))))
+    // The last one that was touched is on top, and under whatever comes after it.
+    put.forEach((s, i) => Object.assign(stickers[i].style, { left: `${s.x.toFixed(1)}px`, top: `${s.y.toFixed(1)}px`, width: `${s.size.toFixed(1)}px`, rotate: `${s.turn.toFixed(0)}deg`, zIndex: String(Math.round(2000 * (mine[stickers[i].dataset.path!]?.[3] ?? i + 0.5) - 1000)) }))
+  }
+  const seen = new ResizeObserver(place)
   for (const e of [cover, ...all('.named, .world, .blurb')]) seen.observe(e)
+  const laid: Laid = {
+    at(x, y) { const b = cover.getBoundingClientRect(), k = cover.offsetWidth / b.width; return { x: (x - b.x) * k, y: (y - b.y) * k } },
+    fits: (x, y, size) => fits(x, y, size, cover.offsetWidth, cover.offsetHeight, keep()),
+    size: (el) => parseFloat(el.style.width),
+    put(el, x, y) {
+      const n = stickers.length, again = Object.values(own()).filter((p) => Math.floor(p[3]) === n).length
+      moved(el.dataset.path!, [+(x / cover.offsetWidth).toFixed(4), +(y / cover.offsetHeight).toFixed(4), parseFloat(el.style.rotate) || 0, +(n + Math.min(0.49, (again + 1) * 0.001)).toFixed(3)])
+      place()
+    },
+  }
+  for (const el of stickers) grab(el, laid)
+  return laid
+}
+/** A sticker on the cover can be dragged. A tap is still a tap. */
+function grab(el: HTMLElement, laid: Laid) {
+  let from: { x: number; y: number; left: number; top: number } | undefined, off = false
+  const spot = (e: PointerEvent) => { const p = laid.at(e.clientX, e.clientY); return { x: from!.left + p.x - from!.x, y: from!.top + p.y - from!.y } }
+  const end = (e: PointerEvent, drop: boolean) => {
+    if (!from) return
+    const { x, y } = spot(e), { left, top } = from
+    from = undefined
+    if (!off) return
+    el.classList.remove('held', 'no')
+    if (drop && laid.fits(x, y, laid.size(el))) { laid.put(el, x, y); sound.hiss({ from: 900, to: 140, dur: 0.12, vol: 0.16 }); sound.note(38, { voice: 'wood', vol: 0.2, dur: 0.2 }) }
+    else Object.assign(el.style, { left: `${left}px`, top: `${top}px` })
+  }
+  el.addEventListener('pointerdown', (e) => { if (e.button) return; off = false; from = { ...laid.at(e.clientX, e.clientY), left: parseFloat(el.style.left), top: parseFloat(el.style.top) }; el.setPointerCapture(e.pointerId) })
+  el.addEventListener('pointermove', (e) => {
+    if (!from) return
+    const { x, y } = spot(e)
+    if (!off && Math.hypot(x - from.left, y - from.top) < 6) return
+    off = true
+    Object.assign(el.style, { left: `${x}px`, top: `${y}px` })
+    el.classList.add('held')
+    el.classList.toggle('no', !laid.fits(x, y, laid.size(el)))
+  })
+  el.addEventListener('pointerup', (e) => end(e, true))
+  el.addEventListener('pointercancel', (e) => end(e, false))
+  el.addEventListener('click', (e) => { if (off) { e.stopImmediatePropagation(); off = false } }, { capture: true })
 }
 
 // ---- The trunk itself
@@ -76,7 +134,7 @@ export const trunk = {
   /** The stickers for the front (0) or the back (1). They lie on top of everything on the cover, so `lay` them when that is there. */
   pile: (all: Place[], side: 0 | 1, open: (place: Place) => void) => all.filter((_, i) => onFront(i) === !side).map((p) => {
     // Not in the way of the tab key: the contents have them all, in order.
-    const el = h('button.slapped', { tabindex: '-1', 'aria-label': p.info.name, title: p.info.name, onclick: () => open(p) })
+    const el = h('button.slapped', { tabindex: '-1', 'data-path': p.path, 'aria-label': p.info.name, title: `${p.info.name}. Drag it to move it`, onclick: () => open(p) })
     el.innerHTML = draw(p)
     return el
   }),
@@ -95,6 +153,7 @@ const css = `
   & .strap b { position: absolute; left: -7px; right: -7px; height: 38px; top: 7%; background: ${buckle} center / 100% 100% no-repeat; filter: drop-shadow(0 2px 2px #0008); } & .strap b + b { top: auto; bottom: 7%; rotate: 180deg; }
   & .brass { position: absolute; width: 62px; height: 62px; background: ${corner} 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 1px 3px #0009); }
   & .slapped { position: absolute; padding: 0; aspect-ratio: 1; translate: -50% -50%; filter: drop-shadow(0 1px 1.5px #000a); transition: scale .15s; } & .slapped:hover { scale: 1.07; } & .slapped, & .slapped .sticker { pointer-events: none; } & .slapped .sticker > * { pointer-events: visiblePainted; cursor: pointer; }
+  & .slapped { touch-action: none; &.held { z-index: 999999 !important; scale: 1.1; filter: drop-shadow(0 12px 10px #0008); transition: none; & .sticker > * { cursor: grabbing; } } &.no { opacity: .55; } } & .pile-of-stickers { isolation: isolate; user-select: none; }
   & .front-cover { justify-content: flex-start; padding: 11% 12% 60px; gap: 0; }
   & .front-cover > .named { position: relative; padding: 13px 34px 11px; text-align: center; background: ${CREAM}; color: ${INK}; border-radius: 5px; outline: 1.5px solid #a4772f; outline-offset: -6px; box-shadow: 0 0 0 5px #5b3218, 0 0 0 6.5px #c99a62, 0 3px 9px 5px #0007; rotate: -1.2deg; & span { font: 700 clamp(34px, 4.6vw, 54px)/1 'Stardos Stencil', var(--title); color: #7a2a1c; } & small { display: block; font: 600 14px var(--text); margin-top: 4px; } }
   & .front-cover .world { width: min(78%, 60cqh); flex: none; margin: auto 0; clip-path: circle(41%); background: radial-gradient(circle, ${CREAM} 60%, #0000 61%); }
@@ -104,10 +163,12 @@ const css = `
   & .page:is(.contents, .front, .index) { background: ${svg(200, 200, noise(200, 200, '#f8edd3', '#d8bf8c', '.03 .05', 6, 0.7, -0.28))}; }
   & :is(.contents, .front) h2, & .index .body > h2 { font-family: 'Stardos Stencil'; color: #7a2a1c; font-weight: 700; }
   & .contents h2, & .index .body > h2 { display: table; padding: 5px 18px 4px; margin-left: -6px; border: 2.5px solid #7a2a1c; border-radius: 4px; rotate: -1.5deg; font-size: 27px; }
-  & .award-table { position: fixed; inset: 0; pointer-events: none; display: grid; place-items: center; overflow: hidden;
+  & .award-table { position: fixed; inset: 0; pointer-events: none; display: grid; place-items: center; overflow: hidden; user-select: none;
     & .sheet { width: min(46vw, 40vh, 300px); aspect-ratio: 1; filter: drop-shadow(0 26px 18px #0007); }
     & > p { position: absolute; top: calc(50% + min(26vw, 22vh, 170px)); display: grid; justify-items: center; padding: 8px 26px 10px; background: ${CREAM}; color: ${INK}; border-radius: 6px; box-shadow: 0 8px 26px #0008; & b { font: 700 28px/1.1 'Stardos Stencil', var(--title); color: #7a2a1c; } & span { font: 600 14px var(--text); order: -1; } }
     & > i { position: absolute; border-radius: 50%; border: 3px solid #fff6dc; }
+    & > .hint { width: max-content; max-width: 94vw; text-align: center; & b { font-size: min(28px, 6vw); } }
+    & .sheet.loose { pointer-events: auto; touch-action: none; cursor: grab; &:active { cursor: grabbing; } &.no { opacity: .55; } }
     &.new-ticket { & .sheet { width: auto; aspect-ratio: auto; } & > i { border-radius: 12px; } & > p { top: calc(50% + 130px); max-width: 94vw; text-align: center; } } }
   &.award :is(.marks, button.over, .corner-turn, .mark-it) { visibility: hidden; } & > .skip { position: fixed; left: 50%; top: 26px; translate: -50%; padding: 8px 22px; border-radius: 99px; background: #fffaf0e0; font-weight: 700; box-shadow: 0 4px 14px #0004; } & > .skip:hover { background: #ffe9a8; }
   @container (max-aspect-ratio: 6 / 10) { & .front-cover .world { width: 84%; } }
