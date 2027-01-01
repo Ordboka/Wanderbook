@@ -287,3 +287,9 @@ export default defineFinale({
 ## Before you open a pull request
 
 While you work, `npm run test:place norway/oslo/sagene` checks only that place, in seconds. `npm run test:changed` follows the imports and tests everything your changes since the last commit can have broken; name places or folders to look only at those. `npm run types` is the type check, which remembers the last time and is quick after that. Before you commit, `npm run check` builds every place, plays every secret and checks the texts. New places are covered automatically. Tests wait their turn for free cores; put `scripts/queue.sh 3` in front of other heavy commands, such as taking pictures. Only tests in `tests/` are run, so experiments in `.cache` need their own config. Also look at yours by night and on a phone-sized window; [docs/polish.md](docs/polish.md) has the commands for that.
+
+## Large scenes and regional effects
+
+Keep small places in scene.ts. When a scene grows, follow norway/oslo/sagene. Its entry point calls terrain, buildings, inhabitants and the two groups of shows in order. Each step returns the shared coordinates and objects the next step needs. Keep those values with their creator. Pass the world into each function so animations and secrets remain tied to that visit. Preserve the order of registrations, then compare home and show views with npm run look and run npm run test:place.
+
+In touches.ts, regionalDusk supplies the local dusk and a default for descendants. Vestland sets a regional sky. Bergen sets its own dusk, so only Bergen gets the local colours. To stop an inherited effect at a boundary use, for example, defineTouches({ inherit: { dusk: false, found: false } }). An explicit local value still wins. Arrival and instrument flow down from the parent as before, stopping at countries and overview maps. Build and under functions are local. Keep models inside the lazy scene or touches module.

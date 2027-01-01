@@ -74,3 +74,11 @@ The outlines on the globe and on the map of Europe come from `npm run world` (se
 - The small maps in the stories: shores from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL, through [osmdata.openstreetmap.de](https://osmdata.openstreetmap.de/), and lakes from Natural Earth. Simplified, with `npm run coast` (see `scripts/bake-coast.mjs`).
 
 Many coastlines, rivers, streets and building positions in the places were traced from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL. They are simplified and squeezed: fun to explore, not for navigation.
+
+## Backups
+
+On the title page, **Export backup** downloads a JSON file with finds, ticket dates, bookmarks, celebrations, sticker order and positions. Keep it private. It contains no account credentials. **Import backup** previews a merge. Cancelling leaves the book alone. Earlier dates and existing sticker positions win, existing bookmarks keep their slots, and signed-in changes sync. The previous book held for undo is excluded.
+
+## Local checks
+
+Run npm ci, then npm run check. The same commands work in PowerShell and on Linux. Linux uses Bash, flock and nproc when available to coordinate parallel jobs. Other systems run jobs directly. For images and benchmarks install Chromium with npx playwright install chromium-headless-shell. See [the benchmark notes](docs/performance.md).
