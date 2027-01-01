@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { BODIES, picker, type Body, type Fleet } from './cars'
 import { TAU, dice, lerp, ramp } from './ease'
 
 /** A CSS colour, or a material from `glow` / `glass` / `water`. */
@@ -50,6 +51,9 @@ export function makeKit() {
   const halos: { m: T.SpriteMaterial; strength: number; always: boolean }[] = []
 
   const land: Land = { reach: 0, wide: 1, /** Is this spot on the island, and not too close to its rim? */ inside: (_x: number, _z: number, _rim = 0) => false }
+
+  /** What people drive here. The world fills it in. */
+  const traffic: { fleet?: Fleet; place?: string } = {}, pick = picker()
 
   function paint(c: Paint): T.Material {
     if (typeof c !== 'string') return c
@@ -410,14 +414,11 @@ export function makeKit() {
     if (cabin) { box(g, cabin, len * 0.3, len * 0.17, len * 0.2, -len * 0.12, len * 0.1, 0); box(g, window, len * 0.31, len * 0.06, len * 0.21, -len * 0.12, len * 0.18, 0) }
     return g
   }
-  /** Drives along +x. */
-  function car(p: Parent, color: string, x = 0, y = 0, z = 0) {
+  /** Drives along +x. In traffic it is one of those that people have here (see cars.ts). What carries something on its roof, has somebody in it or is from the past keeps its shape: say which, or 'plain'. `userData.roof` is where its roof is. */
+  function car(p: Parent, color: string, x = 0, y = 0, z = 0, body: Body = pick(traffic.fleet, traffic.place)) {
     const g = live(p, x, y, z)
-    box(g, color, 0.46, 0.11, 0.22, 0, 0.05, 0)
-    box(g, '#33405a', 0.25, 0.1, 0.19, -0.02, 0.15, 0)
-    box(g, color, 0.23, 0.02, 0.2, -0.02, 0.24, 0)
-    for (const u of [-0.14, 0.14]) for (const v of [-0.1, 0.1]) { const w = disk(g, '#22202b', 0.05, 0.04, u, 0.05, v - 0.02, 0.05, 12); w.rotation.x = Math.PI / 2 }
-    for (const v of [-0.07, 0.07]) box(g, glow('#fff2b8', '#fff7dd'), 0.02, 0.035, 0.04, 0.23, 0.09, v)
+    g.userData.body = body
+    g.userData.roof = BODIES[body]({ box, cut, disk, glow }, g, color)
     return g
   }
   /** Flap it with flap(t). Faces +x. */
@@ -439,7 +440,7 @@ export function makeKit() {
 
   return {
     /** How far the island stretches, for the stage. */
-    land,
+    land, traffic,
     paint, glow, lit, glass, window, windowOff, water, mesh, group, live, box, ball, cone, disk, ring, rod, tube, lathe, cut, area, path, island, hill, sign, halo,
     spruce, tree, forest, person, house, block, lamp, flag, boat, car, gull, cloud, colored,
     /** The stage calls this; scenes never need to. */

@@ -108,14 +108,14 @@ export default defineScene(place, {
     const lanes = [[...south, [lerp(A[0], B[0], 0.33), lerp(A[1], B[1], 0.33)], [lerp(A[0], B[0], 0.67), lerp(A[1], B[1], 0.67)], ...west], north].map((w) => new T.CatmullRomCurve3((w as [number, number][]).map(([x, z]) => new T.Vector3(x, 0, z)))), kerb = lanes.flatMap((c) => c.getSpacedPoints(80))
     const cars = ['#d8402f', '#f3f0e6', '#2f6fb0', '#e9b23b', '#3a3f49', '#4f8a6a', '#f3f0e6', '#d8402f'].map((c, i) => {
       const g = kit.live(root); g.scale.setScalar(0.74)
-      if (i % 4 === 1) vehicles.bus(kit, g, 'skyss', { len: 1, h: 0.3, w: 0.27 }) // a city bus
+      if (i % 4 === 1) vehicles.bus(kit, g, 'skyss', { len: 1, h: 0.3, w: 0.27, to: i < 5 ? ['5 Fyllingsdalen', '5 Sletten'] : ['4 Flaktveit', '4 Hesjaholtet'] }) // a city bus
       else { kit.box(g, c, 0.46, 0.12, 0.22, 0, 0.04, 0); kit.box(g, '#33405a', 0.25, 0.1, 0.19, -0.02, 0.16, 0); kit.box(g, c, 0.23, 0.02, 0.2, -0.02, 0.25, 0) }
       return { g, lane: lanes[i < 5 ? 0 : 1], off: [0, 0.17, 0.4, 0.62, 0.83, 0.1, 0.45, 0.8][i] }
     }), spotAt = new T.Vector3(), way = new T.Vector3()
     every((t) => cars.forEach(({ g, lane, off }) => {
       // There on one side of the road, back on the other.
       const w = ((t * 0.85) / lane.getLength() / 2 + off) % 1, there = w < 0.5, k = there ? w * 2 : 2 - w * 2
-      lane.getPointAt(k, spotAt); lane.getTangentAt(k, way); if (!there) way.negate()
+      lane.getPointAt(k, spotAt); lane.getTangentAt(k, way); if (!there) way.negate(); vehicles.says(g, there ? 0 : 1)
       const [front, back] = [0.2, -0.2].map((u) => over(spotAt.x + way.x * u, spotAt.z + way.z * u)) // on both axles, or a long bus digs into the ramp
       g.position.set(spotAt.x - way.z * 0.12, G + 0.045 + (front + back) / 2, spotAt.z + way.x * 0.12)
       g.rotation.set(0, -Math.atan2(way.z, way.x), Math.atan2(front - back, 0.4), 'YXZ')
@@ -266,7 +266,7 @@ export default defineScene(place, {
     for (let i = 0; i < 520; i++) { const a = dice(i, 31) * TAU, d = 14 + 7.6 * Math.sqrt(dice(i, 32)), x = Math.cos(a) * d, z = Math.sin(a) * d, y = foot(x, z, 0.1); if (y < G + 2.2 && claim(x, z, 0.24)) (dice(i, 33) < 0.6 ? pine : kit.tree)(root, x, z, 0.62 + 0.4 * dice(i, 34), y - 0.03) }
     for (let i = 0; i < 420; i++) { const x = -18 + 36 * dice(i, 21), z = -18 + 39 * dice(i, 22); if (ground(x, z) < G + 0.8 && claim(x, z, 0.17)) bush(x, z, 0.5 + 0.25 * dice(i, 23)) }
 
-    const bybane = ([-1, 0, 1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'bybanen', { len: 0.48, h: 0.21, w: 0.19, y: 0.04, nose })), rides = tracks.getLength()
+    const bybane = ([-1, 0, 1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'bybanen', { len: 0.48, h: 0.21, w: 0.19, y: 0.04, nose, to: ['1 Bergen lufthavn', '1 Byparken'] })), rides = tracks.getLength()
     waters('tram-bergen', { lane: onRails([[curved(tracks, G + 0.1)]], [[5.3, 6.5, 'Byparken'], [6.3, 13.1, 'Danmarks plass'], [6.4, 17.3, 'Brann stadion'], [5, 20.2, 'Hop']]), far: 1.5, hills: ground })
     every((t) => {
       // Out and back, with a rest at each end.

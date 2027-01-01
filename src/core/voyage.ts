@@ -37,8 +37,8 @@ export interface Voyage {
   through?: string
   /** The timetable. */
   source: string
-  /** Draws the ship, pointing along +x and about half a unit long, or carriage number `i` of the train. */
-  vessel(): Promise<(kit: Kit, g: T.Object3D, i: number) => void>
+  /** Draws the ship, pointing along +x and about half a unit long, or carriage number `i` of the train. `home` is the way back, for the sign in front. */
+  vessel(): Promise<(kit: Kit, g: T.Object3D, i: number, home?: boolean) => void>
   /** How many carriages, and how far apart. */
   cars?: number
   gap?: number

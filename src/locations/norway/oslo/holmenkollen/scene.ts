@@ -436,7 +436,7 @@ export default defineScene(place, {
       const t = kit.group(stop, 0.75, 0.95, 0.1); t.rotation.y = -stop.rotation.y - 0.28; kit.disk(t, '#ffffff', 0.2, 0.03).rotation.x = Math.PI / 2; kit.sign(t, 'T', 0.23, 0, 0, 0.04, { ink: '#1d5fb0', font: '700 110px Arial, sans-serif' })
     }
     { const spot = (i: number): P2 => { const p = rail.at(stopAt(i)); return [p.x, p.z] }; waters('metro-oslo', { lane: onRails([[{ long: rail.len, at: (d) => { const { x, y, z } = rail.at(d / rail.len); return { x, y: y + 0.1, z } } }]], [[...spot(1), 'Midtstuen'], [...spot(5), 'Holmenkollen'], [...spot(LAST), 'Frognerseteren']]), size: 2, far: 2, hills: up }) }
-    const metro = carries(kit.live(root), 'metro-oslo'), eye = kit.live(root), MID = stopAt(1), TOP = 0.985, CAR = 1.02 / rail.len, cars = [0, 1].map((i) => { const g = kit.live(metro), along = kit.group(g); along.rotation.y = -Math.PI / 2; vehicles.railcar(kit, along, 'metro', { len: 0.98, h: 0.4, w: 0.42, y: 0.1, nose: i ? -1 : 1 }); kit.box(g, SNOW, 0.36, 0.04, 0.86, 0, 0.52, 0); return g })
+    const metro = carries(kit.live(root), 'metro-oslo'), eye = kit.live(root), MID = stopAt(1), TOP = 0.985, CAR = 1.02 / rail.len, cars = [0, 1].map((i) => { const g = kit.live(metro), along = kit.group(g); along.rotation.y = -Math.PI / 2; vehicles.railcar(kit, along, 'metro', { len: 0.98, h: 0.4, w: 0.42, y: 0.1, nose: i ? -1 : 1, to: ['1 Frognerseteren', '1 Bergkrystallen'] }); kit.box(g, SNOW, 0.36, 0.04, 0.86, 0, 0.52, 0); return g })
     const sledger = (c: string, hat: string) => { const g = kit.live(metro), d = doll(g, c, { hat, size: 1.35 }, true); d.position.set(0, 0.02, -0.05); for (const s of [-1, 1]) { kit.box(d, '#33405a', 0.07, 0.07, 0.24, s * 0.055, 0.08, 0.13); kit.box(g, '#a9794f', 0.03, 0.05, 0.75, s * 0.15, 0, 0.06) } kit.box(g, '#c8303f', 0.36, 0.035, 0.62, 0, 0.07, 0.02); const arms = [-1, 1].map((s) => limb(g, c, s)); arms.forEach((a) => { a.position.set(a.position.x * 1.35, 0.46, -0.05); a.scale.setScalar(1.35) }); return { g, arms } }
     const team = [sledger('#2f78b7', '#ffd24a'), sledger('#ff8fb4', '#ffffff'), sledger('#3f8f6c', '#e8402f')]
     let where = MID // the train goes up and down all day, and waits at the bottom when somebody is on their way
@@ -850,12 +850,12 @@ export default defineScene(place, {
     }
     {
       const wheels = (g: T.Object3D) => { const w = kit.live(root); g.removeFromParent(); w.add(g); g.position.set(0, 0, 0); g.rotation.y = -Math.PI / 2; return w }
-      const family = kit.car(root, '#e9b23b'); family.scale.setScalar(1.25); for (const z of [-0.05, 0.05]) kit.box(family, '#c8303f', 0.44, 0.02, 0.035, -0.02, 0.27, z) // skis on the roof
-      const van = kit.car(root, '#3f8f6c'); van.scale.setScalar(1.25)
-      const bus = vehicles.bus(kit, kit.live(root), 'oslo', { len: 1.05, h: 0.34, w: 0.3, y: 0.07 }); kit.box(bus, SNOW, 0.98, 0.03, 0.26, 0, 0.43, 0)
+      const family = kit.car(root, '#e9b23b', 0, 0, 0, 'plain'); family.scale.setScalar(1.25); for (const z of [-0.05, 0.05]) kit.box(family, '#c8303f', 0.44, 0.02, 0.035, -0.02, 0.27, z) // skis on the roof
+      const van = kit.car(root, '#3f8f6c', 0, 0, 0, 'van'); van.scale.setScalar(1.25)
+      const bus = vehicles.bus(kit, kit.live(root), 'oslo', { len: 1.05, h: 0.34, w: 0.3, y: 0.07, to: ['45 Voksen skog', '45 Majorstuen'] }); kit.box(bus, SNOW, 0.98, 0.03, 0.26, 0, 0.43, 0)
       const traffic = [[wheels(family), 0], [wheels(van), 0.5], [wheels(bus), 0.34]] as [T.Object3D, number][]
       // Up on the right-hand side, a turn in the car park, down again. In time with the metro, so that nobody is on the level crossing when it comes.
-      every((t) => { for (const [g, from] of traffic) { const k = (from + t / 64) % 1, down = k > 0.5, s = down ? 2 - 2 * k : 2 * k; ride(g, road, s, { side: down ? -0.17 : 0.17 }); if (down) { g.rotation.y += Math.PI; g.rotation.x *= -1 } g.scale.setScalar(Math.max(0.01, Math.min(1, s * 25, (1 - s) * 30))) } })
+      every((t) => { for (const [g, from] of traffic) { const k = (from + t / 64) % 1, down = k > 0.5, s = down ? 2 - 2 * k : 2 * k; ride(g, road, s, { side: down ? -0.17 : 0.17 }); vehicles.says(g.children[0], down ? 1 : 0); if (down) { g.rotation.y += Math.PI; g.rotation.x *= -1 } g.scale.setScalar(Math.max(0.01, Math.min(1, s * 25, (1 - s) * 30))) } })
     }
 
     { // A father with a pram and a dog on a lead, up to the hotel and down again, until somebody falls asleep. Nobody counts him.

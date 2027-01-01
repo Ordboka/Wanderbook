@@ -73,7 +73,7 @@ export default defineScene(place, {
     kit.path(root, street, [[-4.9, 14.6], [-1, 16.1], [4, 16.25], [7.6, 14.9], [10, 13.1], [10.9, 11.2], [11.2, 9.4]], 0.5, { y: 0.031 }) // the back streets of the apartment houses
     // The blue tram has a stop right outside the gate.
     const tram = kit.live(root), rail = new T.Vector3()
-    for (const s of [-1, 1] as const) vehicles.railcar(kit, tram, 'oslotram', { len: 0.98, h: 0.32, w: 0.36, y: 0.07, x: s * 0.52, nose: s })
+    for (const s of [-1, 1] as const) vehicles.railcar(kit, tram, 'oslotram', { len: 0.98, h: 0.32, w: 0.36, y: 0.07, x: s * 0.52, nose: s, to: ['12 Majorstuen', '12 Kjelsås'] })
     kit.box(tram, '#2b2f3a', 0.1, 0.26, 0.3, 0, 0.1, 0)
     every((t) => {
       // To the right end, a pause, and back again. It has a cab at both ends.

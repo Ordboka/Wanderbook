@@ -174,7 +174,7 @@ export class Journey {
     bake(this.root)
     this.ship = kit.live(this.root)
     this.hull = kit.live(this.ship)
-    if (this.train) for (let i = 0; i < (voyage.cars ?? 1); i++) { const g = kit.live(this.root); vessel(kit, g, i); bake(g); g.scale.setScalar(size); this.cars.push(g) }
+    if (this.train) for (let i = 0; i < (voyage.cars ?? 1); i++) { const g = kit.live(this.root); vessel(kit, g, i, !!voyage.homeward); bake(g); g.scale.setScalar(size); this.cars.push(g) }
     else vessel(kit, this.hull, 0)
     bake(this.hull)
     this.hull.scale.setScalar(size)

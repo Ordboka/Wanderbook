@@ -76,7 +76,7 @@ export default defineScene(place, {
       kit.box(g, '#a8694a', 2.3, 0.62, 0.75, -0.1, 0, 0); kit.box(g, '#f4f8fc', 2.42, 0.1, 0.87, -0.1, 0.62, 0); for (const y of [0.1, 0.37]) kit.box(g, kit.window, 2.05, 0.13, 0.77, -0.1, y, 0); for (let i = 0; i < 9; i++) kit.box(g, '#a8694a', 0.07, 0.6, 0.79, -1.1 + i * 0.25, 0, 0)
       kit.box(g, '#6d3f33', 0.4, 0.34, 0.2, 0.3, 0, 0.45); kit.box(g, '#f4f8fc', 0.5, 0.05, 0.34, 0.3, 0.34, 0.48)
       kit.cone(g, '#aebccb', 0.55, 1.05, 1.62, 0, 0.35, 9); kit.cone(g, '#f4f8fc', 0.2, 0.38, 1.62, 0.7, 0.35, 9); kit.cut(g, kit.window, [[-0.13, 0], [0.13, 0], [0, 0.42]], 0.02, 1.62, 0.02, 0.86).rotation.x = -0.42
-      const coach = kit.group(root, 0.2, 0, -7.05); coach.rotation.y = 0.12; vehicles.bus(kit, coach, 'snelandia', { len: 0.98, h: 0.3, w: 0.28, y: 0.07 }); kit.box(coach, '#f4f8fc', 0.92, 0.03, 0.26, 0, 0.39, 0)
+      const coach = kit.group(root, 0.2, 0, -7.05); coach.rotation.y = 0.12; vehicles.bus(kit, coach, 'snelandia', { len: 0.98, h: 0.3, w: 0.28, y: 0.07, to: '140 Hammerfest' }); kit.box(coach, '#f4f8fc', 0.92, 0.03, 0.26, 0, 0.39, 0)
       kit.path(root, '#b4c3d4', [[-0.6, -7], [1.2, -7.05], [2.6, -6.9]], 0.42, { y: 0.02 })
     }
     // RiddoDuottarMuseat, the Sámi museum: a low house, and old buildings in the open air.

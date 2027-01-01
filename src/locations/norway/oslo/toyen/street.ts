@@ -67,7 +67,7 @@ export function streets(kit: Kit, root: T.Object3D, { rim, ground = () => 0, kee
       const u = Math.min(1, Math.max(0, (back ? r.length - s : s) / r.length)), v = r.c.getPointAt(u), d = r.c.getTangentAt(u).multiplyScalar(back ? -1 : 1), edge = Math.min(s, r.length - s), x = v.x - d.z * off, z = v.z + d.x * off, y = ground(x, z)
       o.visible = edge > 0.05; o.position.set(x, y + lift, z); o.rotation.set(0, Math.atan2(-d.z, d.x), Math.atan2(ground(x + d.x * 0.3, z + d.z * 0.3) - ground(x - d.x * 0.3, z - d.z * 0.3), 0.6), 'YXZ'); o.scale.setScalar(size * Math.min(1, Math.max(0.01, edge * 1.6)))
     },
-    bus() { return vehicles.bus(kit, kit.live(root), 'oslo', { len: 1, h: 0.36, w: 0.28 }) },
+    bus(to: string) { return vehicles.bus(kit, kit.live(root), 'oslo', { len: 1, h: 0.36, w: 0.28, to }) },
     /** On a bicycle, heading for +x. */
     cyclist(i: number) { const g = kit.live(root); for (const x of [-0.13, 0.13]) kit.ring(g, '#2b2a33', 0.09, 0.012, x, 0.1, 0); kit.rod(g, coats[(i + 3) % 8], [-0.13, 0.1, 0], [0.08, 0.24, 0], 0.013); kit.rod(g, coats[(i + 3) % 8], [0.13, 0.1, 0], [0.09, 0.3, 0], 0.013); const p = folk(g, -0.04, 0.12, 0, i, Math.PI / 2); p.rotation.order = 'YXZ'; p.rotation.x = 0.25; return g },
   }

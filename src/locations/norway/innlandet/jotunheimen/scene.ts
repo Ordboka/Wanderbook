@@ -410,7 +410,7 @@ export default defineScene(place, {
     kit.box(blower, '#f08a1c', 0.42, 0.24, 0.42, -0.1, 0.1, 0); kit.box(blower, '#f08a1c', 0.26, 0.26, 0.36, -0.14, 0.34, 0); kit.box(blower, kit.window, 0.27, 0.13, 0.3, -0.13, 0.42, 0); kit.box(blower, '#33343c', 0.1, 0.3, 0.56, 0.2, 0.02, 0); kit.rod(blower, '#33343c', [0.17, 0.3, -0.05], [0.13, 0.58, -0.12], 0.05)
     for (const u of [-0.24, 0.05]) for (const s of [-1, 1]) kit.disk(blower, '#22202b', 0.09, 0.07, u, 0.09, s * 0.2 - 0.035).rotation.x = Math.PI / 2
     const drum = kit.live(blower, 0.27, 0.16, 0); for (let i = 0; i < 4; i++) { const b = kit.box(drum, '#d8202a', 0.03, 0.24, 0.5, 0, -0.12, 0); b.rotation.z = (i * Math.PI) / 4 }
-    const queue = ['#c8202f', '#3b7ea1', '#e9b23b'].map((c) => { const g = kit.car(pass, c); g.scale.setScalar(1.15); for (const s of [-0.04, 0.04]) kit.box(g, '#fff3d0', 0.5, 0.015, 0.025, 0, 0.27, s); return g })
+    const queue = ['#c8202f', '#3b7ea1', '#e9b23b'].map((c) => { const g = kit.car(pass, c, 0, 0, 0, 'plain'); g.scale.setScalar(1.15); for (const s of [-0.04, 0.04]) kit.box(g, '#fff3d0', 0.5, 0.015, 0.025, 0, 0.27, s); return g })
     const bather = kit.person(pass, 0.4, 1.0, -0.55, { coat: '#f3c39c', trousers: '#2f7fb5', hair: '#e0b04a', size: 1.35 }); kit.box(bather.g, '#d8202a', 0.05, 0.62, 0.02, 0.2, 0, 0); kit.box(bather.g, '#d8202a', 0.05, 0.62, 0.02, 0.27, 0, 0); for (const s of [-1, 1]) kit.box(bather.head, '#17171c', 0.06, 0.035, 0.02, s * 0.036, 0.055, 0.08)
     const jet = (k: number) => spot(pass, -0.95 + k * 2.3, 0.75, -0.1)
     secret('plough', pass, {

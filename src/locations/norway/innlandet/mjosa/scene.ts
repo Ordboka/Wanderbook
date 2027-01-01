@@ -132,7 +132,7 @@ export default defineScene(place, {
     // The path down to the lake, and a jetty.
     kit.box(town, '#8a6a4c', 0.5, 0.06, 1.1, -1.4, 0.12, 2.5); for (const s of [-1, 1]) kit.disk(town, '#5a4636', 0.05, 0.5, -1.4 + s * 0.22, -0.2, 3)
     // Parked cars, one of them there since November.
-    { const a = kit.car(town, '#2b5f9e', 0.3, G + 0.02, -1.28), b = kit.car(town, '#c8372d', 2.6, G + 0.02, -0.98); for (const c of [a, b]) c.scale.setScalar(1.5); b.rotation.y = Math.PI; kit.ball(town, white, 0.3, 0.75, G, -1.28, 0.16, 0.36) }
+    { const a = kit.car(town, '#2b5f9e', 0.3, G + 0.02, -1.28, 'plain'), b = kit.car(town, '#c8372d', 2.6, G + 0.02, -0.98); for (const c of [a, b]) c.scale.setScalar(1.5); b.rotation.y = Math.PI; kit.ball(town, white, 0.3, 0.75, G, -1.28, 0.16, 0.36) }
     // Homes further up the slope, and the red-brick church below the southern end of Storgata. Storgata's houses are toys the size of a block, so these are moved up to make room.
     for (const [i, lat, lon, a] of [[0, 61.1192, 10.4713, 0.2], [2, 61.1178, 10.4738, -0.1], [5, 61.1164, 10.4716, 0.1], [1, 61.1135, 10.4752, 0], [6, 61.1202, 10.4752, 0.15]] as const) { const [x, z0] = real(lat, lon), z = z0 - 1.7; homeAt(walls[i], x, z, { w: 0.7, d: 0.8, h: 0.5, turn: a }) }
     homeAt(walls[0], 2.69, -1, { w: 0.7, d: 0.8, h: 0.5, turn: 0.1 })
@@ -240,7 +240,7 @@ export default defineScene(place, {
     const guest = kit.person(toy, 0, 0, 0, { coat: '#e9b23b', trousers: '#3a4a66', hair: '#5a3a28', size: 1.8 }), trunk = kit.live(toy); kit.box(trunk, '#8a5a34', 0.3, 0.22, 0.12); kit.box(trunk, '#e2b04a', 0.05, 0.05, 0.125, 0, 0.15, 0); kit.tube(trunk, '#4c2f22', [[-0.06, 0.22, 0], [0, 0.28, 0], [0.06, 0.22, 0]], 0.012)
     const constable = kit.person(toy, -1.9, 0, 0.75, { coat: '#22376b', trousers: '#22263a', hair: '#e0b04a', size: 0.95, turn: 1.2 }); kit.disk(constable.head, '#22263a', 0.1, 0.05, 0, 0.12, 0, 0.085, 12); kit.disk(constable.head, '#e2b04a', 0.022, 0.01, 0, 0.15, 0.085).rotation.x = Math.PI / 2
     const kids = [['#6f9e5b', 0.95, 0.55], ['#e9802c', 1.75, 0.8], ['#8a5a9e', 2.2, 0.6]].map(([c, x, z], i) => { const p = kit.person(toy, x as number, 0, z as number, { coat: c as string, hat: i === 1 ? '#2b5f9e' : undefined, hair: ['#e0b04a', '#5a3a28', '#b06a34'][i], size: 0.85, turn: -0.4 }); return Object.assign(p, { x: x as number, z: z as number }) })
-    const toycar = kit.car(toy, '#c8372d', 0, 0.03, 0); toycar.scale.setScalar(0.8)
+    const toycar = kit.car(toy, '#c8372d', 0, 0.03, 0, 'plain'); toycar.scale.setScalar(0.8)
     every((t) => { const a = t * 0.6, x = -0.86 * Math.sin(a), z = 0.26 * Math.cos(a); toycar.position.set(1.4 + 0.86 * Math.cos(a), 0.03, 1.72 + 0.26 * Math.sin(a)); toycar.rotation.y = -Math.atan2(z, x) }) // round and round on the square
     const whistle = () => { for (let i = 0; i < 5; i++) sound.glide(2100, 2300, { dur: 0.08, delay: i * 0.08, vol: 0.07 }) }, thud = () => sound.note(45, { voice: 'wood', dur: 0.2, vol: 0.2 })
     secret('toytown', toy, {
@@ -705,7 +705,7 @@ export default defineScene(place, {
     arch(gate, '#22262f', 0.6, 0.8, 0.02, 0.17); arch(gate, kit.glow('#8fd4ff', '#2f4a60'), 0.4, 0.56, 0.02, 0.185)
     kit.sign(gate, 'FJELLHALLEN', 0.2, 0, 1.1, 0.12, { bg: '#22376b', ink: '#ffffff', font: '700 84px Arial, sans-serif' })
     const tip = kit.live(cave, 1.32, 0, 0.5); for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.62 * Math.sqrt(i / 26); kit.ball(tip, i % 3 ? '#8f959c' : '#767c84', 0.13 + 0.05 * dice(i), r * Math.cos(a), 0.62 - r * 0.9, r * Math.sin(a) * 0.8, 0.12) } kit.cone(tip, '#858b93', 0.68, 0.7, 0, 0, 0, 9)
-    const lorry = (c: string) => { const g = kit.car(cave, c); g.scale.setScalar(1.05); kit.box(g, '#5b6470', 0.32, 0.17, 0.24, -0.12, 0.15, 0); for (let i = 0; i < 4; i++) kit.ball(g, '#8f959c', 0.07, -0.22 + i * 0.065, 0.34, 0.05 * (i % 2 ? 1 : -1)); return g }
+    const lorry = (c: string) => { const g = kit.car(cave, c, 0, 0, 0, 'plain'); g.scale.setScalar(1.05); kit.box(g, '#5b6470', 0.32, 0.17, 0.24, -0.12, 0.15, 0); for (let i = 0; i < 4; i++) kit.ball(g, '#8f959c', 0.07, -0.22 + i * 0.065, 0.34, 0.05 * (i % 2 ? 1 : -1)); return g }
     const lorries = ['#e9802c', '#e9b23b', '#c8372d', '#e9802c', '#e9b23b'].map(lorry), haul = new T.CatmullRomCurve3([[0, -0.1], [0, 0.5], [-0.35, 0.95], [-1, 1.2], [-1.75, 1.45]].map(([x, z]) => new T.Vector3(x, 0, z)))
     const count = kit.live(cave, 0, 1.75, 0.2); kit.sign(count, '29,000 lorries', 0.32).rotation.x = -0.3
     // Inside. Seen from the lake: x runs along the rink, +z comes towards you, and the mountain is cut at z = 0.

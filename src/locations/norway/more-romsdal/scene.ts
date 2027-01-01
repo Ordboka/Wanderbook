@@ -95,7 +95,7 @@ export default defineScene(place, {
       return line
     })
     const sea1 = kit.live(strait)
-    const car = kit.car(sea1, '#e2453a'), angler = kit.person(sea1, 0, 0, 0, { coat: '#e9b23b', hat: '#2f7fc0', size: 1.45 }), rod = kit.live(angler.armR, 0.02, -0.14, 0.02), catchy = kit.live(sea1), surf = kit.live(sea1), stand = V(7.4, 0.12, 8.05)
+    const car = kit.car(sea1, '#e2453a', 0, 0, 0, 'plain'), angler = kit.person(sea1, 0, 0, 0, { coat: '#e9b23b', hat: '#2f7fc0', size: 1.45 }), rod = kit.live(angler.armR, 0.02, -0.14, 0.02), catchy = kit.live(sea1), surf = kit.live(sea1), stand = V(7.4, 0.12, 8.05)
     kit.rod(rod, '#6b4a35', [0, 0, 0], [0.1, -0.7, 0.2], 0.014); kit.ball(catchy, '#8d9a6b', 0.26, 0, 0, 0, 0.12, 0.08); kit.ball(catchy, '#f2ecd2', 0.22, 0.02, -0.035, 0, 0.09, 0.07); kit.cone(catchy, '#7c8a5c', 0.11, 0.16, -0.24, -0.08, 0, 4); for (const s of [-1, 1]) kit.ball(catchy, '#ffffff', 0.032, 0.17, 0.04, s * 0.055)
     { const w = kit.group(surf); w.rotation.y = -Math.PI / 2; swell(kit, w, 1.15, 1.15, 1.35) }
     for (let i = 0; i < 22; i++) { const x = lerp(-1.2, 1.2, i / 21), k = (1 - (x / 1.35) ** 2) ** 0.6; kit.ball(surf, i % 3 ? '#ffffff' : '#dff1f6', 0.06 + 0.06 * dice(i, 3), x, 1.12 * k + 0.08 * dice(i, 1), 0.34 * (x / 1.35) ** 2 - 0.3 + 0.2 * dice(i, 2)) }

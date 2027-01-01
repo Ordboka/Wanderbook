@@ -227,7 +227,7 @@ export function volcano({ kit, root, sound, sparks, secret }: World3D, at: P3) {
     const g = kit.live(field)
     if (i === 0 || i === 3) { kit.box(g, '#2b2f3c', 0.2, 0.36, 0.035, 0, -0.18, 0); kit.box(g, kit.lit('#8fd8ff'), 0.17, 0.3, 0.04, 0, -0.14, 0) }
     if (i === 1) { for (const s of [-1, 1]) { kit.box(g, '#d8372d', 0.08, 0.2, 0.09, s * 0.12, -0.12, 0); kit.box(g, '#e9edf2', 0.08, 0.08, 0.09, s * 0.12, -0.2, 0) } kit.box(g, '#d8372d', 0.32, 0.09, 0.09, 0, 0.06, 0) }
-    if (i === 2) kit.car(g, '#3fa9e0', 0, -0.1, 0)
+    if (i === 2) kit.car(g, '#3fa9e0', 0, -0.1, 0, 'swoop')
     if (i === 4) { kit.rod(g, '#f4f6f8', [0, -0.3, 0], [0, 0.1, 0], 0.025); for (let j = 0; j < 3; j++) { const a = (j / 3) * TAU + 0.5; kit.rod(g, '#f4f6f8', [0, 0.1, 0.04], [Math.cos(a) * 0.24, 0.1 + Math.sin(a) * 0.24, 0.04], 0.02) } }
     return g
   })

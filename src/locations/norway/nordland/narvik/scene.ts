@@ -594,9 +594,9 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     {
-      const bus = kit.live(root), car = kit.car(root, '#e9e6df'), van = kit.car(root, '#c9503a'), taxi = kit.car(root, '#e0a92e'), camper = kit.car(root, '#f4f1e8')
+      const bus = kit.live(root), car = kit.car(root, '#e9e6df'), van = kit.car(root, '#c9503a', 0, 0, 0, 'van'), taxi = kit.car(root, '#e0a92e'), camper = kit.car(root, '#f4f1e8', 0, 0, 0, 'van')
       taxi.scale.setScalar(0.6); camper.scale.setScalar(0.6); car.scale.setScalar(0.6); van.scale.setScalar(0.6)
-      vehicles.bus(kit, bus, 'nordland', { len: 0.42, h: 0.17, w: 0.14, y: 0.04 })
+      vehicles.bus(kit, bus, 'nordland', { len: 0.42, h: 0.17, w: 0.14, y: 0.04, to: ['1 Ankenes-Håkvik', '1 UNN Narvik'] })
       const boats = [kit.boat(root, 0, 0, { len: 0.75, color: '#b8443a' }), kit.boat(root, 0, 0, { len: 0.6, color: '#3f6f9c' })], trawl = way([[-1.4, 0.02, -6], [0.3, 0.02, -7.7], [1.2, 0.02, -6.6], [0.9, 0.02, -4.9], [-0.7, 0.02, -4.7]]), fjord = way([[4.4, 0.02, -4], [6.4, 0.02, -3.7], [7.1, 0.02, -3.35], [6.2, 0.02, -3.25], [4.6, 0.02, -3.75]])
       trawl.closed = fjord.closed = true
       const gulls = Array.from({ length: 5 }, (_, i) => kit.gull(root, 0, 0, 0, 0.6 + 0.1 * (i % 3)))
@@ -613,7 +613,7 @@ export default defineScene(place, {
         const swing = (k: number) => { const u = k % 2; return [u < 1 ? u : 2 - u, u >= 1] as const }
         const [a, ab] = swing(t * 0.045), [b, bb] = swing(t * 0.045 + 1), [c, cb] = swing(t * 0.03 + 0.3), [d, db] = swing(t * 0.017 + 0.4), [e, eb] = swing(t * 0.026 + 0.6)
         ride(taxi, shoreRoad, 0.03 + d * 0.95, { back: db, side: db ? -0.045 : 0.045, lift: 0.02 }); ride(camper, south, 0.04 + e * 0.93, { back: eb, side: eb ? -0.045 : 0.045, lift: 0.02 })
-        ride(bus, west, 0.02 + a * 0.96, { back: ab, side: ab ? -0.06 : 0.06, lift: 0.02 }); ride(car, west, 0.02 + b * 0.96, { back: bb, side: bb ? -0.065 : 0.065, lift: 0.02 }); ride(van, north, 0.05 + c * 0.93, { back: cb, side: cb ? -0.045 : 0.045, lift: 0.02 })
+        vehicles.says(bus, ab ? 1 : 0); ride(bus, west, 0.02 + a * 0.96, { back: ab, side: ab ? -0.06 : 0.06, lift: 0.02 }); ride(car, west, 0.02 + b * 0.96, { back: bb, side: bb ? -0.065 : 0.065, lift: 0.02 }); ride(van, north, 0.05 + c * 0.93, { back: cb, side: cb ? -0.045 : 0.045, lift: 0.02 })
         boats.forEach((o, i) => { const l = i ? fjord : trawl, k = (t * (i ? 0.018 : 0.012)) % 1, v = l.getPointAt(k), d = l.getTangentAt(k); o.position.set(v.x, 0.02 + 0.015 * Math.sin(t * 2 + i), v.z); o.rotation.set(0.04 * Math.sin(t * 1.4 + i), Math.atan2(-d.z, d.x), 0) })
         gulls.forEach((g, i) => { const q = t * (0.35 + 0.05 * i) + i * 1.7, r = 0.9 + 0.2 * i; g.visible = night() < 0.5; g.position.set(-3.4 + Math.cos(q) * r, 1.5 + 0.18 * i + 0.1 * Math.sin(t + i), 2.6 + Math.sin(q) * r); g.rotation.y = -q - Math.PI / 2; g.flap(t * 8 + i) })
         eagles.forEach(({ g, wings }, i) => { const q = -t * 0.16 + i * 2.6, r = 2.1 + i * 0.5; g.position.set(5.5 + Math.cos(q) * r * 1.5, 3.4 + i * 0.5 + 0.2 * Math.sin(t * 0.3), -4.6 + Math.sin(q) * r); g.rotation.set(0.25, -q + Math.PI / 2, 0, 'YXZ'); const f = 0.12 + 0.3 * Math.max(0, Math.sin(t * 0.5 + i * 2)) * Math.sin(t * 6); wings.forEach((w, j) => (w.rotation.x = (j ? -1 : 1) * f)) })

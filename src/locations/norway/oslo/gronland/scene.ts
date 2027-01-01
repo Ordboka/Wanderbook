@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
-import { carries } from '@/core/voyage'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map as chart } from '@/engine/geo'
 import { outskirts } from '@/engine/outskirts'
@@ -40,7 +39,7 @@ export default defineScene(place, {
     // The railway out of Oslo S.
     const track = (o: number): P2[] => [[-15 - o * 0.15, 3.3 + o * 0.7], [-12.6, 3.7 + o * 0.7], [-8, 4.8 + o], [-1, 7.9 + o], [4.5, 9.75 + o], [8.4, 10.4 + o], [10.57 - o * 0.2, 10.8 + o * 0.98]], bed = kit.path(root, '#9b958c', track(0.62), 2.1, { y: 0.028 }).curve
     const rails = [0, 0.62, 1.24].map((o) => { const line = track(o); kit.path(root, '#6d6a68', line, 0.3, { y: 0.035 }); return kit.path(root, '#c9ced2', line, 0.05, { y: 0.05 }).curve })
-    const train = [0, 1].map((i) => ({ g: carries(vehicles.railcar(kit, kit.live(root), 'vy', { len: 1.18, h: 0.34, w: 0.32, y: 0.08, nose: i ? -1 : 1 }), 'dovre', 'roros'), i }))
+    const train = vehicles.turns(kit, root, every, 2, [vehicles.consist(kit, 'vy', { len: 1.18, h: 0.34, w: 0.32, y: 0.08, to: 'Stockholm C' }, 'gothenburg', 'stockholm'), vehicles.consist(kit, 'dovre', { len: 1.18, h: 0.34, w: 0.32, y: 0.08 })]).map((g, i) => ({ g, i }))
     { const g = kit.group(root, -12.9, 0, 1.9); g.rotation.y = -0.35; kit.box(g, '#d8dfe2', 1.7, 0.55, 1.5); kit.box(g, kit.window, 1.5, 0.3, 1.54, 0, 0.12, 0); kit.box(g, '#8fb3c4', 1.8, 0.09, 1.6, 0, 0.55, 0) }
     // The long bus terminal, Galleri Oslo.
     { const g = kit.group(root, -7, 0, -0.75); g.rotation.y = SLANT; kit.box(g, '#d9d2c6', 3.7, 0.5, 0.72); kit.box(g, kit.window, 3.5, 0.16, 0.75, 0, 0.2, 0); kit.box(g, '#8fb3c4', 3.5, 0.13, 0.3, 0, 0.5, 0); for (const x of [-1.5, -0.5, 0.5, 1.5]) kit.box(g, '#c8372d', 0.06, 0.5, 0.78, x, 0, 0) }
@@ -137,7 +136,7 @@ export default defineScene(place, {
     ;([[3.55, -6.05, 2.44, '#3b7ea1'], [6.9, -8.9, 2.44, '#d9d5cb'], [5.05, -7.35, 2.44, '#4a5262'], [0.98, 5.2, -0.55, '#8fb0a4'], [-6.1, 1.74, -0.42, '#e9b23b'], [8.38, 8.2, -0.45, '#a85a44']] as const).forEach(([x, z, a, c]) => { const g = kit.car(root, c, x, 0.05, z); g.rotation.y = a; g.userData.live = false })
     for (const [x, z] of [[-4.6, -1], [-4.35, -0.95], [-4.1, -0.9], [6.7, 2.5], [6.75, 2.75]]) { const g = kit.group(root, x, 0.03, z); g.rotation.y = 1.2; for (const u of [-0.12, 0.12]) kit.ring(g, '#2b2430', 0.085, 0.012, u, 0.085, 0); kit.rod(g, '#c8372d', [-0.12, 0.09, 0], [-0.03, 0.22, 0], 0.012); kit.rod(g, '#c8372d', [-0.03, 0.22, 0], [0.1, 0.22, 0], 0.012); kit.rod(g, '#c8372d', [0.12, 0.09, 0], [0.09, 0.28, 0], 0.012) }
     const crowd = Array.from({ length: 14 }, (_, i) => ({ p: kit.person(root, 0, 0.05, 0, { coat: coats[i % 8], skin: skins[(i * 2) % 5], hair: locks[i % 5], hat: i === 5 ? '#d9608a' : undefined, size: 0.95 + 0.12 * dice(i, 3) }), i }))
-    const tuk = kit.car(root, '#e8402f'), van = kit.car(root, '#f4f1ea'), taxi = kit.car(root, '#2b2f3a'), small = kit.car(root, '#ffc12e'); kit.box(taxi, kit.glow('#ffd58a', '#fff3c4'), 0.06, 0.05, 0.12, -0.02, 0.26, 0)
+    const tuk = kit.car(root, '#e8402f'), van = kit.car(root, '#f4f1ea', 0, 0, 0, 'van'), taxi = kit.car(root, '#2b2f3a', 0, 0, 0, 'swoop'), small = kit.car(root, '#ffc12e'); kit.box(taxi, kit.glow('#ffd58a', '#fff3c4'), 0.06, 0.05, 0.12, -0.02, 0.26, 0)
     // The red city buses go round by Schweigaards gate, down to the terminal.
     const low = kit.path(root, '#a8a095', [[-11.9, 0.4], [-8.7, 0.1], [-5.2, 1.55], at(59.9105, 10.7624), at(59.9095, 10.7656), [6.1, 7.8], [9.6, 9.4]], 0.3, { y: 0.046 }).curve
     const buses = [0, 1].map(() => { const g = kit.live(root); for (const x of [-0.42, 0.42]) { kit.box(g, '#c8372d', 0.8, 0.36, 0.27, x, 0.07, 0); kit.box(g, kit.window, 0.74, 0.14, 0.28, x, 0.22, 0) } kit.box(g, '#4a4450', 0.08, 0.3, 0.24, 0, 0.09, 0); for (const x of [-0.6, 0.6]) kit.box(g, '#22202b', 0.14, 0.09, 0.29, x, 0, 0); return g })

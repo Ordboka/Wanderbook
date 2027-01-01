@@ -16,6 +16,9 @@ const options = import.meta.glob<{ default: Finale; title: string }>('/src/locat
 /** How many files there are: 1.test.ts, 2.test.ts and so on. */
 const FILES = 8
 
+/** What the trains of each journey look like (the names in vehicles.ts). */
+const TRAINS: Record<string, string[]> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros'], rauma: ['rauma'], sorland: ['sorlandet'] }
+
 let notes = 0
 const sound = new Proxy({}, { get: () => () => void notes++ }) as Sound
 const heights = (w: World) => w.doors.map((d) => d.group.position.y)
@@ -128,6 +131,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   // Before anything else that plays: a show has to come back to the pose it was built in.
   it('hides every secret, and every show plays through', async () => {
     const world = await (built ??= build())
+    const wrong = new Set<string>(); world.root.traverse((o) => { if (o.name.startsWith('vehicle ') && o.userData.train && o.userData.voyage) for (const id of String(o.userData.voyage).split(' ')) if (TRAINS[id] && !TRAINS[id].includes(o.name.replace('vehicle ', ''))) wrong.add(`${o.name} to ${id}`) }); expect([...wrong], 'trains that offer a journey they do not run').toEqual([])
     expect([...world.shows.keys()].sort()).toEqual(secrets.map(([id]) => id).sort())
     expect(world.doors.map((d) => d.path).sort()).toEqual(place.children.map((c) => c.path).sort())
 

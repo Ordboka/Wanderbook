@@ -5,6 +5,7 @@ import type { LocationInfo, Reward, SceneDef, SightInfo } from '@/core/types'
 import { Awake } from './awake'
 import { bake } from './bake'
 import { readBeyond, type Ground, type NextDoor } from './beyond'
+import { fleets } from './cars'
 import { makeKit, type Kit } from './kit'
 import type { Stop } from '@/core/voyage'
 import type { Chart, Journey, Route } from './journey'
@@ -150,6 +151,7 @@ export class World {
     let ground: Ground | undefined
     const out = def.outside && { wide: 1.27, ...def.outside }
     if (out) this.kit.land.wide = out.wide
+    Object.assign(this.kit.traffic, { fleet: fleets.get(info), place: info.name })
     const sound = new Proxy(loud, { get: (o, k: keyof Sound) => (this.hush && typeof o[k] === 'function' ? () => {} : o[k]) })
     const inOrder = (show: Show) => ({ ...show, cues: [...(show.cues ?? [])].sort((a, b) => a[0] - b[0]) })
     const tools: World3D = {

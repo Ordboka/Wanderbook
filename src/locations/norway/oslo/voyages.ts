@@ -24,7 +24,7 @@ const metro = defineVoyage({
   name: 'The metro to Frognerseteren',
   from: 'Majorstuen', to: 'Frognerseteren',
   source: 'https://api.entur.io/journey-planner/v3/graphql',
-  vessel: () => import('../vehicles').then((m) => (kit, g, i) => void m.railcar(kit, g, 'metro', { len: 0.485, h: 0.18, w: 0.17, nose: i ? (i === 2 ? -1 : 0) : 1 })), cars: 3, gap: 0.5,
+  vessel: () => import('../vehicles').then((m) => (kit, g, i, home) => void m.railcar(kit, g, 'metro', { len: 0.485, h: 0.18, w: 0.17, nose: i ? (i === 2 ? -1 : 0) : 1, to: home ? '1 Bergkrystallen' : '1 Frognerseteren' })), cars: 3, gap: 0.5,
   stops: [
     { port: 'Majorstuen', place: 'frogner', at: [59.9303, 10.7146], leave: at(12, 13), back: { arrive: at(12, 29) }, note: 'The first stretch up the hill opened in 1898. It was the first electric railway in Norway.' }, // https://no.wikipedia.org/wiki/Holmenkollbanen
     { port: 'Midtstuen', place: 'holmenkollen', at: [59.9614, 10.683], leave: at(12, 29), back: { leave: at(12, 10) }, note: 'Here the sledge run ends, and everybody with a sledge takes the metro up again.', over: [['norway/oslo/frogner', 0.6], ['norway/oslo/holmenkollen', 1]] }, // https://no.wikipedia.org/wiki/Korketrekkeren

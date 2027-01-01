@@ -562,7 +562,7 @@ export default defineScene(place, {
 
     // ---------- life in general ----------
     const working = ['#e4573d', '#ffffff', '#2f7a6a', '#f2c230'].map((c) => kit.boat(root, 0, 0, { color: c, len: 0.72 }))
-    const lorry = kit.car(root, '#2f6fb0'), local = kit.car(root, '#e4573d'); kit.box(lorry, '#f1ead8', 0.34, 0.22, 0.22, -0.1, 0.12, 0)
+    const lorry = kit.car(root, '#2f6fb0', 0, 0, 0, 'plain'), local = kit.car(root, '#e4573d'); kit.box(lorry, '#f1ead8', 0.34, 0.22, 0.22, -0.1, 0.12, 0)
     const valley = new T.CatmullRomCurve3(INLAND.map(([x, z]) => new T.Vector3(x, 0, z))), toTown = new T.CatmullRomCurve3(NORTHSIDE.map(([x, z]) => new T.Vector3(x, 0, z)))
     const soar = eagle(kit, root, 1.25), soar2 = eagle(kit, root, 0.85), gulls = [0, 1, 2].map((i) => kit.gull(root, 0, 0, 0, 1.05 - i * 0.1)), spot = new T.Vector3(), dir = new T.Vector3()
     const mist = kit.cloud(root, 7, 5.6, 8.6, 1), mist2 = kit.cloud(root, 20, 5, -9, 1.1)

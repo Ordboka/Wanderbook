@@ -621,14 +621,14 @@ export default defineScene(place, {
       g.position.set(eye.x - way.z * side, eye.y + 0.01, eye.z + way.x * side); g.rotation.set(0, Math.atan2(-way.z * s, way.x * s), Math.asin(way.y * s)); g.visible = !(line === over && !middle.visible)
     }))
     // The train from Oslo calls at every station, goes on to Sweden, and comes back.
-    { const { long, at } = roads.trip(['rail', [-12.1, -26.4], [25.1, 15.3]]), GAP = 0.53, LEN = GAP * 2, REST = 4, V = 1.1, set = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'vy', { len: 0.5, h: 0.17, w: 0.16, nose })), a = new T.Vector3(), b = new T.Vector3()
+    { const { long, at } = roads.trip(['rail', [-12.1, -26.4], [25.1, 15.3]]), GAP = 0.53, LEN = GAP * 2, REST = 4, V = 1.1, set = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'vy', { len: 0.5, h: 0.17, w: 0.16, nose, to: ['RE20 Malmö C', 'RE20 Oslo S'] })), a = new T.Vector3(), b = new T.Vector3()
       const stops = halts.map(([x, z]) => { let best = 0, d = 9; for (let s = 0; s < long; s += 0.05) { at(s, a); const e = Math.hypot(a.x - x, a.z - z); if (e < d) { d = e; best = s } } return best + GAP })
       // Each leg starts and ends gently, and the middle of the train stands at the platform. Going back, everything is turned round.
       const legs = (marks: number[]) => { const all = [-0.2, ...marks, long + LEN + 0.2]; return all.slice(1).map((to, i) => ({ from: all[i], to, time: (to - all[i]) / V + 1 })) }, out = legs(stops), home = legs(stops.map((s) => long - s + LEN).reverse()), turn = (l: typeof out) => l.reduce((n, { time }) => n + time + REST, 0), there = turn(out), back = turn(home)
       every((t) => { let u = (t + 9) % (there + back); const away = u < there, run = away ? out : home; if (!away) u -= there
         let i = 0; while (i < run.length - 1 && u > run[i].time + REST) u -= run[i++].time + REST
         const head = lerp(run[i].from, run[i].to, ramp(u, 0, run[i].time))
-        set.forEach((g, k) => { const s = head - k * GAP, d = away ? s : long - s, f = away ? 1 : -1; g.visible = s > 0.27 && s < long - 0.27; if (!g.visible) return; at(d + f * 0.16, a); at(d - f * 0.16, b); g.position.addVectors(a, b).multiplyScalar(0.5); g.position.y += 0.03; a.sub(b).normalize(); g.rotation.set(0, Math.atan2(-a.z, a.x), Math.asin(a.y), 'YXZ') }) }) }
+        set.forEach((g, k) => { vehicles.says(g, away ? 0 : 1); const s = head - k * GAP, d = away ? s : long - s, f = away ? 1 : -1; g.visible = s > 0.27 && s < long - 0.27; if (!g.visible) return; at(d + f * 0.16, a); at(d - f * 0.16, b); g.position.addVectors(a, b).multiplyScalar(0.5); g.position.y += 0.03; a.sub(b).normalize(); g.rotation.set(0, Math.atan2(-a.z, a.x), Math.asin(a.y), 'YXZ') }) }) }
     // The ferry between Moss and Horten, the busiest in the country, and the traffic in the skerries.
     const basto = vehicles.carFerry(kit, kit.live(root), 'basto', 2)
     const fjord = curve([[-15.55, 0, -13.42], [-16.6, 0, -12.9], [-22.6, 0, -12.2]]); kit.box(root, '#8a8f94', 0.7, 0.1, 0.36, -14.12, 0.25, -13.95).rotation.y = -0.25

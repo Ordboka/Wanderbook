@@ -230,7 +230,7 @@ export default defineScene(place, {
     // The road lies at the height of its highest edge, so the cars do too.
     const deck = (x: number, z: number) => Math.max(...[[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12], [0.2, 0], [-0.2, 0]].map(([a, b]) => height(x + a, z + b))) + 0.05
     const road = new T.CatmullRomCurve3(main.storgata.map(([a, b]) => V(a, 0, b)))
-    const cars = ['#d8483a', '#f4f1ea', '#4d86b8', '#f0c64f'].map((c, i) => { const g = i === 2 ? kit.live(root) : kit.car(root, c); if (i === 2) bus(kit, g, 'fram', { len: 0.8, h: 0.27, w: 0.23 }); return g })
+    const cars = ['#d8483a', '#f4f1ea', '#4d86b8', '#f0c64f'].map((c, i) => { const g = i === 2 ? kit.live(root) : kit.car(root, c); if (i === 2) bus(kit, g, 'fram', { len: 0.8, h: 0.27, w: 0.23, to: '701 Kvam' }); return g })
     const quays: P2[] = [[-4.3, 2.72], [-4.3, 1.9], [-3.6, 0.2], [-1.6, -2.4], [0.4, -5.4], [2.6, -8.7], [4.2, -11.2], [4.3, -12.24]], lane = new T.CatmullRomCurve3(quays.map(([a, b]) => V(a, 0, b))), shuttle = ferry({ kit }, root)
     { const s = site.vestnes; kit.box(root, '#9b9fa3', s.w * 2, 0.035, s.d * 2, s.x, s.y - 0.005, s.z); kit.box(root, quay, s.w * 2 + 0.06, 0.4, 0.1, s.x, -0.1, s.z + s.d) }
     const sails = [['#ffffff', -9, 0.6], ['#f3d98a', 6, 0.4], ['#e79a86', -8.5, -6.4]].map(([c, x, z]) => { const b = kit.boat(root, x as number, z as number, { color: '#f7f5ee', len: 0.6, cabin: '' }); kit.rod(b, '#8a6a4c', [0, 0, 0], [0, 0.72, 0], 0.012); kit.cut(b, c as string, [[-0.24, 0.12], [-0.02, 0.12], [-0.02, 0.7]], 0.012); kit.cut(b, '#ffffff', [[0.02, 0.14], [0.22, 0.12], [0.02, 0.62]], 0.012); return b })

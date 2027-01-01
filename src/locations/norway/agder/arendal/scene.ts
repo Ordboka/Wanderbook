@@ -165,7 +165,7 @@ export default defineScene(place, {
       else { for (const [u, v, c] of [[0.02, -0.07, '#fff6df'], [0.02, 0.08, '#c8372d'], [0.18, 0, '#c9a06a']] as [number, number, string][]) kit.box(g, c, 0.13, 0.12, 0.12, u, 0.06, v); kit.box(g, '#3f7fc0', 0.13, 0.1, 0.12, 0.05, 0.18, 0) } // the post
       return g
     })
-    const raft = kit.live(village), auto = kit.car(village, '#e8402f'), jx = L.x - wx + 0.3; kit.box(raft, '#a88560', 0.62, 0.05, 0.34); for (const s of [-1, 1]) { const c = kit.disk(raft, '#5f7f8c', 0.05, 0.6, 0, -0.02, s * 0.12, 0.05, 8); c.rotation.z = Math.PI / 2; c.position.x = 0.3 }
+    const raft = kit.live(village), auto = kit.car(village, '#e8402f', 0, 0, 0, 'plain'), jx = L.x - wx + 0.3; kit.box(raft, '#a88560', 0.62, 0.05, 0.34); for (const s of [-1, 1]) { const c = kit.disk(raft, '#5f7f8c', 0.05, 0.6, 0, -0.02, s * 0.12, 0.05, 8); c.rotation.z = Math.PI / 2; c.position.x = 0.3 }
     const warden = doll(kit, village, '#4f7a52', { hair: '#8b8794', hat: '#4b4438' }), no = limb(kit, warden, '#4f7a52', 1), sorry = bubble(kit, village, '#ffffff', 'NO ROAD', 0.34); warden.position.set(jx, 0.14, L.z - wz + 0.3); sorry.position.set(jx, 0.42, L.z - wz + 0.3)
     act('lyngor', village, {
       seconds: 13,

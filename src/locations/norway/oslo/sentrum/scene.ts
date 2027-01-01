@@ -703,7 +703,7 @@ export default defineScene(place, {
     // The blue tram goes up and down Stortingsgata, and somebody has been busy with the snow.
     const tram = kit.live(root)
     for (const d of [-0.13, 0.13]) kit.path(root, '#7d7a7a', [[-16.7, TRAM + d], [-6, TRAM + d], [2, TRAM + d], [16.7, TRAM + d]], 0.035, { y: 0.04 })
-    for (const n of [-1, 0, 1] as const) { vehicles.railcar(kit, tram, 'oslotram', { len: 1.18, h: 0.42, w: 0.44, y: 0.11, x: n * 1.2, nose: n }); kit.box(tram, snow, n ? 0.85 : 1.05, 0.04, 0.38, n * 1.12, 0.56, 0) }
+    for (const n of [-1, 0, 1] as const) { vehicles.railcar(kit, tram, 'oslotram', { len: 1.18, h: 0.42, w: 0.44, y: 0.11, x: n * 1.2, nose: n, to: ['12 Kjelsås', '12 Majorstuen'] }); kit.box(tram, snow, n ? 0.85 : 1.05, 0.04, 0.38, n * 1.12, 0.56, 0) }
     kit.rod(tram, '#33394a', [0.15, 0.6, 0], [-0.1, 0.9, 0], 0.014)
     { // Tram 12 goes between the City Hall and the harbour.
       const QUAY = [[-16, 12.4], [-13.6, 13.3], [-11.4, 13.66], [-8.4, 13.66], [-5, 13.64], [-3, 13.45], [0, 13.4], [6, 13.4], [14.6, 13.4]] as const, line = new T.CatmullRomCurve3(QUAY.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal')
