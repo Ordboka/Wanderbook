@@ -1,7 +1,6 @@
 import { curved, onRails } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
-import { carries } from '@/core/voyage'
 import type { P2, P3, Paint } from '@/engine/kit'
 import { map } from '@/engine/geo'
 import { PALE, outskirts } from '@/engine/outskirts'
@@ -196,14 +195,14 @@ export default defineScene(place, {
     // ---------- traffic ----------
     const wagon = (name: vehicles.Rail, len: number, nose: -1 | 0 | 1) => vehicles.railcar(kit, kit.live(root), name, { len, h: 0.31, w: 0.32, nose })
     const tram = [wagon('oslotram', 0.86, -1), wagon('oslotram', 0.86, 1)]
-    const trains = ([['flytoget', -0.26], ['vy', 0.26]] as const).map(([name, off]) => ({ off, cars: ([-1, 0, 1] as const).map((n) => carries(wagon(name, 1, n), 'gothenburg', 'stockholm', 'dovre', 'roros')) }))
+    const far = { len: 1, h: 0.31, w: 0.32 }, trains = [{ off: -0.26, cars: ([-1, 0, 1] as const).map((n) => wagon('flytoget', 1, n)) }, { off: 0.26, cars: vehicles.turns(kit, root, every, 3, [vehicles.consist(kit, 'vy', far, 'gothenburg', 'stockholm'), vehicles.consist(kit, 'dovre', far)]) }]
     const cars = ([[street, '#e4553d', 0.1], [street, '#f7f6f2', 0.6], [south, '#f0b23c', 0], [south, '#36506e', 0.45], [south, '#4bb0a0', 0.75], [west, '#8a5a9e', 0.3]] as const).map(([c, paint, from], i) => { const g = kit.car(root, paint); g.scale.setScalar(0.8); return { g, c, from, back: i % 2 === 1, off: c === street ? 0.29 : 0.17 } })
     const OUT = ballast.getLength()
     every((t) => {
       // The tram glides over the bridge, waits at the far stop, and comes back.
       const k = 0.5 - 0.5 * Math.cos(Math.PI * part((t / 34) % 1, 0.03, 0.47) + Math.PI * part((t / 34) % 1, 0.53, 0.97))
       tram.forEach((g, i) => { drive(g, street, lerp(0.111, 0.928, k) + (i - 0.5) * 0.031, 0) })
-      trains.forEach(({ off, cars: set }, n) => { const u = (t / 21 + n * 0.5) % 1, a = n ? 1.07 - 1.1 * ramp(u, 0.1, 0.75) : -0.03 + 1.1 * ramp(u, 0.25, 0.9); set.forEach((g, i) => { const at = a + (i - 1) * 1.12 / OUT; g.visible = at < 0.978 && at > 0.022; drive(g, ballast, at, off) }) })
+      trains.forEach(({ off, cars: set }, n) => { const u = (t / 21 + n * 0.5) % 1, a = n ? 1.07 - 1.1 * ramp(u, 0.1, 0.75) : -0.03 + 1.1 * ramp(u, 0.25, 0.9); set.forEach((g, i) => { const at = a + (n ? 1 - i : i - 1) * 1.12 / OUT; g.visible = at < 0.978 && at > 0.022; drive(g, ballast, at, off) }) })
       cars.forEach(({ g, c, from, back, off }) => { const len = c.getLength(), u = (from + (t * 0.75) / len) % 1; drive(g, c, u, off, G + 0.03, back); g.scale.setScalar(0.8 * Math.max(0.01, Math.min(1, u * 25, (1 - u) * 25))) })
     })
 

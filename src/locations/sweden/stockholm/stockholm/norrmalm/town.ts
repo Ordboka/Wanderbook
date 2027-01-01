@@ -1,6 +1,5 @@
 // The city around the finds: the big houses everybody knows, and everybody who is on the way to somewhere else.
 import * as T from 'three'
-import { carries } from '@/core/voyage'
 import { known } from '@/engine/answers'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
@@ -9,7 +8,7 @@ import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { bus as anyBus } from '@/locations/norway/vehicles'
 import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { doll } from '../../../shared'
-import { bus, train } from '../../../vehicles'
+import { bus, train, turns } from '../../../vehicles'
 import { steamer, yacht } from '../../models'
 import { COPPER, SLATE, WHITE, central, cityHall, domed, ferry, grand, klara, nobles, palace, parliament, riddarholm, ridge, storkyrkan, stone, tramcar } from '../models'
 import { HUB, R, SQ, green, ground, hub, kept, out, street, ways, wet } from './ground'
@@ -111,7 +110,7 @@ function traffic({ kit, root, every }: Env) {
   // The rails of line 7, and wires nobody would see at this size are left out.
   for (const names of [DRIVES[0][0], DRIVES[1][0]]) { const way = journey(route(names)), pos: number[] = [], a = new T.Object3D(); for (const s of [-1, 1]) { let old: number[] | undefined; for (let d = 0.05; d < way.long; d += 0.1) { way.put(a, d, LANE + s * 0.026, 0.006, 0.03); const nx = Math.sin(a.rotation.y) * 0.006, nz = Math.cos(a.rotation.y) * 0.006, { x, y, z } = a.position, now = [x - nx, y, z - nz, x + nx, y, z + nz]; if (old) pos.push(old[0], old[1], old[2], old[3], old[4], old[5], now[0], now[1], now[2], now[0], now[1], now[2], old[3], old[4], old[5], now[3], now[4], now[5]); old = now } } const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); b.computeVertexNormals(); kit.mesh(root, b, '#6f6d6c') }
   const line = (name: string, set: T.Object3D[], v: number, off: number, back: boolean) => { const w = ways.way(name), way = journey(back ? [...w.dots].reverse() : w.dots), all = (way.long + set.length * 0.47) / v + 14; return (t: number) => { const s = ((t + off) % all) * v; set.forEach((g, i) => { const d = s - i * 0.47; g.visible = d > 0.1 && d < way.long - 0.1; if (g.visible) way.put(g, d, 0, 0.05, 0.14) }) } }
-  const trains = [line('rail', train(kit, root, 'sj', 5).map((g) => carries(g, 'night')), 1.2, 9, false), line('railb', train(kit, root, 'pendel', 4).map((g) => carries(g, 'night')), 1.1, 2, true)]
+  const trains = [line('rail', turns(kit, root, every, 5, ['night', 'sj']), 1.2, 9, false), line('railb', train(kit, root, 'pendel', 4), 1.1, 2, true)]
   every((t) => { for (const { way, g, from, size, axle, off } of fleet) { const s = ((t + from) % ROUND) * SPEED; g.visible = s < way.long; if (g.visible) { way.put(g, s + off, LANE, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } } for (const f of trains) f(t) })
 }
 

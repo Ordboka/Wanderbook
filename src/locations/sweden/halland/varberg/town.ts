@@ -9,7 +9,7 @@ import { bus } from '@/locations/norway/vehicles'
 import { cyclist } from '@/locations/sweden/vastmanland/models'
 import { busSign } from '../../busstops'
 import { doll, flag, home, limb, rowboat, show } from '../../shared'
-import { train } from '../../vehicles'
+import { train, turns } from '../../vehicles'
 import { lighthouse } from '../models'
 import { CHURCH, G, R, SQUARE, SURF, WIND, bare, height, kept, ways, wet, type Ground } from './land'
 import { SLATE, WHITE, bloom, church, combed, grand, sanatorium, shop, society, spring, van, warmBath } from './models'
@@ -114,7 +114,7 @@ function traffic({ kit, root, every }: Env) {
     if (what === 'bus') { g = kit.live(root); bus(kit, g, { body: '#f3f5f5', front: '#3b86c4', roof: '#dfe6e8' }, { len: 0.46, h: 0.15, w: 0.12, y: 0.03 }); size = 1; axle = 0.12 } else if (what.startsWith('van')) { g = kit.live(root); van(kit, g, ['#ef7f5a', '#58b7c4'][+what[3]], +what[3]); g.name = 'vehicle van'; size = 0.6; axle = 0.08 } else g = kit.car(root, what)
     return { way, g, from, size, axle, speed: Math.max(0.5, (way.long + 1) / ROUND), side: 0.056 } })
   const bikes = RIDES.map(([names, from], i) => { const way = journey(route(...names)), g = cyclist(kit, root, COATS[(i * 4) % 9], { cap: ['#e9e4d8', '#c8402f', '#2f4a66', '#e9b63e'][i % 4], legs: '#3a4660' }); return { way, g, from, i } })
-  const sets = [{ s: train(kit, root, 'oresund', 4).map((g) => carries(g, 'gothenburg')), way: journey(ways.way('rail').dots), back: false, from: 0 }, { s: train(kit, root, 'vast', 3).map((g) => carries(g, 'gothenburg')), way: journey([...ways.way('rail').dots].reverse()), back: true, from: 26 }, { s: train(kit, root, 'oresund', 4).map((g) => carries(g, 'gothenburg')), way: journey(ways.way('south').dots), back: true, from: 12 }, { s: train(kit, root, 'vast', 3).map((g) => carries(g, 'gothenburg')), way: journey([...ways.way('south').dots].reverse()), back: false, from: 38 }], GAP = 0.47, HIDE = 0.4
+  const sets = [{ s: turns(kit, root, every, 4, [['vy', 'gothenburg'], 'oresund']), way: journey(ways.way('rail').dots), back: false, from: 0 }, { s: train(kit, root, 'vast', 3), way: journey([...ways.way('rail').dots].reverse()), back: true, from: 26 }, { s: turns(kit, root, every, 4, ['oresund', ['vy', 'gothenburg']]), way: journey(ways.way('south').dots), back: true, from: 12 }, { s: train(kit, root, 'vast', 3), way: journey([...ways.way('south').dots].reverse()), back: false, from: 38 }], GAP = 0.47, HIDE = 0.4
   every((t) => {
     for (const { way, g, from, size, axle, speed, side } of cars) { const s = ((t + from) % ROUND) * speed; g.visible = s < way.long; if (g.visible) { way.put(g, s, side, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } }
     for (const { way, g, from, i } of bikes) { const s = ((t * 0.42 + from * 1.3) % (way.long + 2)); g.visible = s < way.long; if (g.visible) { way.put(g, s, 0.088, 0.004, 0.03); g.pedal(s * 26 + i); g.scale.setScalar(Math.max(0.001, 0.46 * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } }

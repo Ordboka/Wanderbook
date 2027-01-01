@@ -8,16 +8,15 @@ import { reindeer } from '@/locations/norway/trondelag/parts'
 import { bus } from '@/locations/norway/vehicles'
 import { snowmobile } from '../../gavleborg/models'
 import { doll, limb } from '../../shared'
-import { carries } from '@/core/voyage'
 import { manners } from '../../manners'
-import { train } from '../../vehicles'
+import { turns } from '../../vehicles'
 import { HALL, ICE, LUOSSA, SQUARE, STATION, leg, level, ways } from './land'
 import { kicksled, ore, oval } from './models'
 import type { Stage } from './sights'
 
 export function life({ kit, root, every, ground, waters }: Stage) {
   // ---------- rails ----------
-  const iron = journey(ways.way('iron').dots), GAP = 0.47, long = Array.from({ length: 15 }, (_, i) => ore(kit, root, i < 2, 0.92)), spur = journey(ways.way('spur').dots), day = train(kit, root, 'norrtag', 2, { len: 0.62, h: 0.2, w: 0.17 }).map((g) => carries(g, 'night')), HALT = leg('spur', undefined, STATION).reduce((n, p, i, l) => (i ? n + Math.hypot(p.x - l[i - 1].x, p.z - l[i - 1].z) : 0), 0)
+  const iron = journey(ways.way('iron').dots), GAP = 0.47, long = Array.from({ length: 15 }, (_, i) => ore(kit, root, i < 2, 0.92)), spur = journey(ways.way('spur').dots), day = turns(kit, root, every, 3, ['night', 'norrtag'], { len: 0.62, h: 0.2, w: 0.17 }), HALT = leg('spur', undefined, STATION).reduce((n, p, i, l) => (i ? n + Math.hypot(p.x - l[i - 1].x, p.z - l[i - 1].z) : 0), 0)
   { const { dots } = ways.way('spur'), line = new T.CatmullRomCurve3(dots.map((p) => new T.Vector3(p.x, p.y, p.z)).reverse()); waters('night', { lane: onRails([[curved(line, 0.034)]], [[...STATION, 'Kiruna']]), size: 2, far: 2 }) }
   // The mouth of the tunnel for the ore.
   { const e = ways.way('iron').dots.at(-1)!, d = ways.way('iron').dots.at(-14)!, g = kit.group(root, d.x, d.y - 0.03, d.z); g.rotation.y = Math.atan2(-(e.z - d.z), e.x - d.x); for (const s of [-1, 1]) kit.box(g, '#8b8a9a', 1.5, 0.4, 0.1, 0.6, 0, s * 0.2); kit.box(g, '#8b8a9a', 1.5, 0.08, 0.5, 0.6, 0.4, 0); kit.box(g, '#e6ecfa', 1.52, 0.05, 0.54, 0.6, 0.48, 0); kit.box(g, '#23222a', 0.02, 0.4, 0.3, 0.5, 0, 0) }
@@ -38,9 +37,9 @@ export function life({ kit, root, every, ground, waters }: Stage) {
   const herd = [[5.35, -8.4, 0.4], [5.75, -8.9, 1.4], [5.2, -9.3, -0.5], [6.55, -8.1, 2.6], [5.0, -7.7, 0.9]].map(([x, z, r], i) => { const d = reindeer(kit, root, 0.5 + 0.06 * dice(i, 1), ['#a3917c', '#8f7a66', '#d9d0c2', '#7d6b5a'][i % 4]); d.position.set(x, ground(x, z), z); d.rotation.y = r; return d })
   const clouds = [[-9, 7.4, -12, 0.9], [10, 7, -11, 1]].map(([x, y, z, s]) => ({ g: kit.cloud(root, x, y, z, s, '#f3c9c4'), x })), v = new T.Vector3(), w = new T.Vector3()
 
-  // The day train: in over the rim, a stop at the station, through the town and out on the other side, and back again. Everybody else waits for it, and for each other.
+  // The night train or the day train: in over the rim, a stop at the station, through the town and out on the other side, and back again. Everybody else waits for it, and for each other.
   const traffic = manners([
-    { on: day, size: [0.33, 0.1], first: true, place: (t) => { const half = 6 + HALT / 0.6 + (spur.long - HALT) / 0.75 + 8, k = (t + 7) % (half * 2), back = k > half, f = back ? half * 2 - k : k, near = HALT / 0.6 + 2, d = f < near ? HALT * ramp(f, 1, near) : f < near + 5 ? HALT : lerp(HALT, spur.long + 1, ramp(f, near + 5, half - 1)); day.forEach((c, i) => { const s = d + (i ? -0.33 : 0.33); c.visible = s > 0.3 && s < spur.long - 0.3; spur.put(c, s, 0, 0.034, 0.2) }) } },
+    { on: day, size: [0.33, 0.1], first: true, place: (t) => { const half = 6 + HALT / 0.6 + (spur.long - HALT) / 0.75 + 8, k = (t + 7) % (half * 2), back = k > half, f = back ? half * 2 - k : k, near = HALT / 0.6 + 2, d = f < near ? HALT * ramp(f, 1, near) : f < near + 5 ? HALT : lerp(HALT, spur.long + 1, ramp(f, near + 5, half - 1)); day.forEach((c, i) => { const s = d + (1 - i) * 0.66; c.visible = s > 0.3 && s < spur.long - 0.3; spur.put(c, s, 0, 0.034, 0.2) }) } },
     { on: coach, size: [0.27, 0.08], place: (t) => line.put(coach, t * 0.38, 0.06, 0.004, 0.14) },
     ...cars.map((g, i) => ({ on: g, size: [0.11, 0.05] as [number, number], place: (t: number) => { const sp = 0.5, far = i < 3; if (i === 3 || i === 4) return round.put(g, t * 0.4 + ((i - 3) * round.long) / 2, 0.06, 0.004); const j = far ? e10 : rim, L = j.long, back = i === 1 || i === 6, s = (t * sp + (far ? (i * L) / 2.2 : i * 5)) % L; g.visible = s > 0.3 && s < L - 0.3; j.put(g, back ? L - s : s, back ? -0.08 : 0.08, 0.004); if (back) g.rotateY(Math.PI) } })),
   ])

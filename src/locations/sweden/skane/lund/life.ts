@@ -8,7 +8,7 @@ import type { World3D } from '@/engine/world'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
 import { manners, visitor, type Mover } from '../../manners'
 import { show } from '../../shared'
-import { bus, train } from '../../vehicles'
+import { bus, train, turns } from '../../vehicles'
 import { CHURCH, EASTWARD, STOPS, TRACK, ground, tram, ways } from './land'
 import { TRAM, cyclist, jackdaw, tramPart } from './models'
 import { local, swing } from './stage'
@@ -39,7 +39,7 @@ function traffic({ kit, root, every, waters }: Env) {
     const v = new T.Vector3(), top = Array.from({ length: Math.ceil(j.long / 0.1) + 1 }, (_, k) => { j.at(k * 0.1, v); let y = 0, d = 9; for (const q of line) { const e = Math.hypot(q.x - v.x, q.z - v.z); if (e < d) { d = e; y = q.y } } return Math.max(0, y - v.y) + 0.004 }), rise = (s: number) => { const k = Math.floor(s / 0.1); return lerp(top[k] ?? 0, top[k + 1] ?? 0, s / 0.1 - k) }
     return { on: g, size: big ? [0.23, 0.07] : bike ? [0.09, 0.035] : [0.11, 0.05], place: (t) => { const s = ((((t - from) % ROUND) + ROUND) % ROUND) * speed; g.visible = s < j.long; if (!g.visible) return; j.put(g, s, lane, 0.004 + rise(s), axle); if (busy.road > 0.5 && g.position.z < -11.6 && g.position.x < 0.4) g.visible = false; g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, j.long - s), 0.03, 0.3))) } }
   })
-  every(manners([...trams({ kit, root, waters }), ...trains({ kit, root }), ...STREET]))
+  every(manners([...trams({ kit, root, waters }), ...trains({ kit, root, every }), ...STREET]))
 }
 
 /** Seven trams have names that the city voted for, and four of them are out at a time. Up on the right-hand track, a rest at the top, and down again on the other. */
@@ -61,11 +61,11 @@ function trams({ kit, root, waters }: Pick<Env, 'kit' | 'root' | 'waters'>): Mov
   /** The same timetable from the other end. */
   function backwards(q: number) { const rev = [...stops].reverse(); let t = 0, s = rev[0]; for (let i = 1; i < rev.length; i++) { t += REST; if (q < t) return s; const go = (s - rev[i]) / V + 1; if (q < t + go) { const k = part(q, t, t + go); return s + (rev[i] - s) * (k * k * (3 - 2 * k) * 0.5 + k * 0.5) } t += go; s = rev[i] } return s }
 }
-function trains({ kit, root }: Pick<Env, 'kit' | 'root'>): Mover[] {
+function trains({ kit, root, every }: Pick<Env, 'kit' | 'root' | 'every'>): Mover[] {
   const GAP = 0.47, way = journey(ways.way('stam').dots), stop = (() => { let i = 0, d = 9; ways.way('stam').dots.forEach((q, n) => { const e = Math.hypot(q.x + 5.75, q.z - 1.0); if (e < d) { d = e; i = n } }); return (i / (ways.way('stam').dots.length - 1)) * way.long })()
-  // One line, and four trains that take turns: purple to the next town, grey to Copenhagen, and the fast one to Stockholm, which does not stop for long.
+  // One line, and four trains that take turns: purple to the next town, grey to Copenhagen, and a fast one, which does not stop for long. That is Snälltåget, Vy to Gothenburg or SJ to Stockholm.
   const sets = [['paga', 3, false], ['oresund', 3, true], ['paga', 3, true], ['sj', 4, false]] as const, REST = 5, v = 1.25, legs = sets.map(([, n]) => (way.long - n * GAP) / v + REST + 3), all = legs.reduce((a, b) => a + b, 0)
-  const cars = sets.map(([name, n]) => train(kit, root, name, n).map((g) => carries(g, 'gothenburg', 'malmo')))
+  const cars = sets.map(([name, n]) => name === 'sj' ? turns(kit, root, every, n, ['snall', ['vy', 'gothenburg'], name]) : train(kit, root, name, n))
   return [{ on: cars.flat(), size: [0.24, 0.085], first: true, place(t) {
     let k = (t + 9) % all; sets.forEach(([, n, back], j) => { const len = n * GAP, trip = legs[j] - 3, on = k >= 0 && k < trip, halt = (back ? way.long - stop : stop) - len / 2, h = halt / v, d = k < h ? halt * Math.sin((part(k, 0, h) * Math.PI) / 2) : k < h + REST ? halt : halt + (way.long - len - halt) * (1 - Math.cos((part(k, h + REST, trip) * Math.PI) / 2)), s = back ? way.long - d - len : d; cars[j].forEach((c, i) => { c.visible = on; if (on) { way.put(c, s + GAP / 2 + (n - 1 - i) * GAP, 0, 0.022, 0.13); c.scale.setScalar(Math.max(0.01, hold(d, 0, 0.2, way.long - len - 0.2, way.long - len))) } }); k -= legs[j] })
   } }]

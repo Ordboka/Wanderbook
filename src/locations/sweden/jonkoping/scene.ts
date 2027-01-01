@@ -1,11 +1,10 @@
 import type * as T from 'three'
 import { defineScene } from '@/core/types'
-import { carries } from '@/core/voyage'
 import { dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
-import { dress, journey, shuttle } from '../land'
+import { dress, halt, journey, shuttle } from '../land'
 import { home } from '../shared'
-import { train } from '../vehicles'
+import { train, turns } from '../vehicles'
 import { bog, farmed, field, frost, ground, isle, vattern } from './ground'
 import place from './location'
 import { birch, church, faint, ferry, mist as veil, smoke, spruce, wall } from './models'
@@ -21,6 +20,7 @@ export default defineScene(place, {
     const land = ground(), visings = isle()
     kit.island(root, { r: land.rim, top: '#aeb5a2', soil: '#7d5a48', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: frost, lake: ['#2c5f8f', '#8fbcd0'], river: ['#3a78a4', '#a5cfdc'], road: '#75757c' })
+    halt(kit, root, land, lines.stambanan, [57.652, 14.694], 'malmo', 'NÄSSJÖ')
     waters('malmo', journey(land, [[lines.stambanan]], [[57.652, 14.7, 'Nässjö']]))
     locate(land.locate); beyond(land)
     // The camera looks in from the south, so nothing tall grows there.
@@ -66,7 +66,7 @@ export default defineScene(place, {
     const stoves = homes.filter((h) => h.i % 3 === 0 && Math.hypot(h.x, h.z) < 15).filter((_, i) => i % 6 === 2).slice(0, 10).map((h) => smoke(kit, root, h.x, h.y + 0.36, h.z, 0.8))
 
     // ---------- trains and cars, and the ferry to the island ----------
-    const express = train(kit, root, 'sj', 4).map((g) => carries(g, 'malmo')), krosa = [0, 1, 2].map(() => train(kit, root, 'krosa', 2)), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#b9bec4'].map((q) => { const g = kit.car(root, q); g.scale.setScalar(0.42); return g }), boat = ferry(kit, root), clouds = [[-11, 6.6, -9, 1.2], [9, 6.8, -13, 1.1], [15, 6.2, 4, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff2ee'))
+    const express = turns(kit, root, every, 4, ['snall', 'sj']), krosa = [0, 1, 2].map(() => train(kit, root, 'krosa', 2)), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#b9bec4'].map((q) => { const g = kit.car(root, q); g.scale.setScalar(0.42); return g }), boat = ferry(kit, root), clouds = [[-11, 6.6, -9, 1.2], [9, 6.8, -13, 1.1], [15, 6.2, 4, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff2ee'))
     faint(boat); const [ax, az] = land.at(58.022, 14.45), [bx, bz] = land.at(58.03, 14.375), sea = vattern()
     every((t) => {
       shuttle(express, lines.stambanan, t + 6, 0.8); shuttle(krosa[0], lines.jonkopingsbanan, t + 4, 0.55, [0.3, lines.jonkopingsbanan.way.long - 0.5]); shuttle(krosa[1], lines.hnj, t + 12, 0.5, [0.7, lines.hnj.way.long - 0.3]); shuttle(krosa[2], lines.eksjobanan, t + 2, 0.5, [0.6, lines.eksjobanan.way.long - 0.3])

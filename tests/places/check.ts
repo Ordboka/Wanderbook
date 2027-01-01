@@ -16,6 +16,9 @@ const options = import.meta.glob<{ default: Finale; title: string }>('/src/locat
 /** How many files there are: 1.test.ts, 2.test.ts and so on. */
 const FILES = 8
 
+/** What the trains of each journey look like (the names in vehicles.ts). To Östersund you change trains on the border. */
+const TRAINS: Record<string, string[]> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros'], rauma: ['rauma'], sorland: ['sorlandet'], gothenburg: ['vy'], stockholm: ['vy'], malmo: ['snall'], night: ['night'], jamtland: ['roros', 'norrtag'] }
+
 let notes = 0
 const sound = new Proxy({}, { get: () => () => void notes++ }) as Sound
 const heights = (w: World) => w.doors.map((d) => d.group.position.y)
@@ -140,6 +143,7 @@ export const check = (n: number) => describe.each(share(n).map((p) => [p.path, p
   it('hides every secret, and every show plays through', async () => {
     const world = await (built ??= build())
     if (/^sweden\/[^/]+$/.test(path)) { let stops = 0; world.root.traverse((o) => void (o.name === 'bus stop' && stops++)); expect(stops, 'bus stops with the sign of the county, from sweden/busstops.ts').toBeGreaterThan(2) }
+    const wrong = new Set<string>(); world.root.traverse((o) => { if (o.name.startsWith('vehicle ') && o.userData.train && o.userData.voyage) for (const id of String(o.userData.voyage).split(' ')) if (TRAINS[id] && !TRAINS[id].includes(o.name.replace('vehicle ', ''))) wrong.add(`${o.name} to ${id}`) }); expect([...wrong], 'trains that offer a journey they do not run').toEqual([])
     expect([...world.shows.keys()].sort()).toEqual(secrets.map(([id]) => id).sort())
     expect(world.doors.map((d) => d.path).sort()).toEqual(place.children.map((c) => c.path).sort())
 

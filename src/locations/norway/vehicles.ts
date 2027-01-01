@@ -17,6 +17,8 @@ export type RailLivery = {
   /** A band along the bottom of the side. */
   skirt?: string
   doors?: string
+  /** Doors or a band at both ends of every carriage. */
+  ends?: string
   /** A slanting stripe up the side. */
   slash?: string
   /** How far the front leans back: 0 is flat, 1 is an express. */
@@ -49,7 +51,7 @@ const RAIL = {
   bybanen: { body: '#e4e7e7', roof: '#e4552b', nose: '#e4552b', rake: 0.5 },
 } satisfies Record<string, RailLivery>
 export type Rail = keyof typeof RAIL
-/** The journeys in voyages.ts that you can go on with these trains wherever they are. The local ones run on many lines, so a scene says it with `carries` for a train on the rails of a journey, and leaves the rest alone. */
+/** The journeys in voyages.ts that you can go on with these trains wherever they are. The local ones run on many lines, so a scene says it with `carries`, and only for a train that looks like the one on that journey. */
 const SERVICE: Partial<Record<Rail, string[]>> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros', 'jamtland'], rauma: ['rauma'], sorlandet: ['sorland'], oslotram: ['tram-oslo'], bybanen: ['tram-bergen'] }
 
 /** What runs on rails of its own, and stays when a train that somebody is on needs the line. */
@@ -81,33 +83,76 @@ export function railcar(kit: Kit, g: P, name: Rail | RailLivery, { len, h, w, y 
   const l = -a + (rear ? back + h * 0.12 : len * 0.035), r = a - (front ? back + h * 0.12 : len * 0.035)
   kit.box(o, kit.window, r - l, h * 0.32, w * 1.065, (l + r) / 2, h * 0.48, 0)
   if (c.doors) for (const u of [-0.24, 0.24]) kit.box(o, c.doors, Math.min(len * 0.09, h * 0.5), h * 0.78, w * 1.08, u * len, h * 0.06, 0)
+  if (c.ends) for (const s of [-1, 1]) kit.box(o, c.ends, len * 0.085, h * 0.9, w * 1.08, s * len * 0.425, h * 0.02, 0)
   kit.box(o, c.roof, (r - l) * 0.98, h * 0.1, w * 0.8, (l + r) / 2, h, 0)
   if (y > 0.015) for (const u of [-0.3, 0.3]) kit.box(o, '#262a33', len * 0.24, y, w * 0.7, u * len, -y, 0)
   return g
 }
 
+export type EngineLivery = {
+  body: string
+  /** Two lines along the side, and the vents above them. */
+  line: string
+  vents?: string
+  roof: string
+  /** The front below the window, if it is not like the rest. */
+  nose?: string
+  /** How far the upper half of the front leans back. */
+  lean?: number
+}
 const ENGINES = {
   /** The Di 4 on the Nordland line, the one red engine left. */
   nordland: { body: '#c8322c', line: '#eceae4', roof: '#4a4f58' },
   /** The El 18 in front of the Bergen train. */
   bergen: { body: '#b9c0c4', line: '#5d666d', roof: '#7d868b' },
 }
-/** An engine with a cab at both ends. */
-export function engine(kit: Kit, g: P, name: keyof typeof ENGINES, { len, h, w, y = 0.05, x = 0 }: Size) {
-  tag(g, name)
-  carries(g, name)
+/** An engine with a cab at both ends, in one of the colours above or in those of another country. */
+export function engine(kit: Kit, g: P, name: keyof typeof ENGINES | EngineLivery, { len, h, w, y = 0.05, x = 0 }: Size) {
+  tag(g, typeof name === 'string' ? name : 'engine')
+  if (typeof name === 'string') carries(g, name)
   g.userData.train = true
-  const c = ENGINES[name], a = len / 2, o = kit.group(g, x, y, 0), k = h * 0.22
+  const c: EngineLivery = typeof name === 'string' ? ENGINES[name] : name, a = len / 2, o = kit.group(g, x, y, 0), k = h * (c.lean ?? 0.22)
   kit.cut(o, c.body, [[-a, 0], [a, 0], [a, h * 0.45], [a - k, h], [-a + k, h], [-a, h * 0.45]], w)
   for (const q of [0.16, 0.36]) kit.box(o, c.line, len * 1.004, h * 0.07, w * 1.02, 0, h * q, 0)
   for (const s of [-1, 1]) {
     kit.cut(o, '#1b2029', [[s * (a + 0.004), h * 0.48], [s * (a - k + 0.004), h * 0.95], [s * (a - k - 0.02), h * 0.95], [s * (a - 0.02), h * 0.48]], w * 0.82)
+    if (c.nose) kit.box(o, c.nose, h * 0.1, h * 0.36, w * 1.03, s * (a - h * 0.04), h * 0.08, 0)
     kit.box(o, kit.window, h * 0.32, h * 0.26, w * 1.028, s * (a - h * 0.5), h * 0.55, 0)
     for (const v of [-1, 1]) kit.box(o, kit.glow('#fff2b8', '#fff7dd'), h * 0.06, h * 0.1, w * 0.16, s * a, h * 0.2, v * w * 0.3)
   }
-  kit.box(o, '#39404a', len * 0.34, h * 0.24, w * 1.024, 0, h * 0.58, 0); kit.box(o, c.roof, len * 0.72, h * 0.1, w * 0.72, 0, h, 0)
+  kit.box(o, c.vents ?? '#39404a', len * 0.34, h * 0.24, w * 1.024, 0, h * 0.58, 0); kit.box(o, c.roof, len * 0.72, h * 0.1, w * 0.72, 0, h, 0)
   if (y > 0.015) for (const u of [-0.29, 0.29]) kit.box(o, '#262a33', len * 0.28, y, w * 0.72, u * len, -y, 0)
   return g
+}
+
+/** Draws carriage `i` of `n`. Behind an engine number 0 is the engine, which always goes first. */
+export type Draw = ((g: P, i: number, n: number) => void) & { hauled?: boolean }
+/** Several trains that share a place in the timetable: `n` carriages for the scene to move, and every time all of them have been out of sight the next train has its turn. So a line has all the trains that really run there, and each keeps what it `carries`. The scene hides a carriage with `visible` where it leaves the map. The one that somebody can go on with comes first. With tunnels on the way, `may` says when it is really gone. */
+export function turns(kit: Kit, root: P, every: (f: (t: number) => void) => void, n: number, draws: Draw[], may = () => true) {
+  const cars = Array.from({ length: n }, () => kit.live(root)), was = new T.Vector3(), step = new T.Vector3(), way = new T.Vector3()
+  const sets = draws.map((draw) => cars.map((g, i) => [false, true].map((tail) => { if (tail && !(draw.hauled && (!i || i === n - 1))) return; const c = kit.live(g); draw(c, tail ? n - 1 - i : i, n); return c })))
+  let turn = 0, first = true, seen = false, fresh = true, known = false, tail = false, last = -1
+  cars.forEach((g) => { g.userData.turns = true })
+  const dress = () => sets.forEach((set, j) => set.forEach(([a, b]) => { a!.visible = j === turn && !(tail && b); if (b) b.visible = j === turn && tail }))
+  dress()
+  every(() => {
+    const on = cars.map((c) => c.visible), i = on.findIndex((v, k) => v && on[k + 1])
+    if (first) { first = false; return } // the scene has not put anything in its place yet
+    if (on.includes(true)) {
+      // Which end is in front: the one that came in first, or the one it moves towards. An engine does not hop to the other end while people look.
+      if (fresh && i < 0) tail = n > 1 && !on[0]
+      if (i >= 0) { step.copy(cars[i].position).sub(was); was.copy(cars[i].position); const d = step.length(); if (!known && last === i && d > 1e-4 && d < 0.5) { tail = step.dot(way.copy(cars[i].position).sub(cars[i + 1].position)) < 0; known = true } }
+      last = i; seen = true; fresh = false
+    } else if (seen && may()) { seen = known = tail = false; fresh = true; last = -1; turn = (turn + 1) % draws.length }
+    dress()
+  })
+  return cars
+}
+
+/** A whole train for `turns`, with its engine if it has one. `voyages` are the journeys it takes people on, next to those in SERVICE. */
+export function consist(kit: Kit, name: Rail, size: Size, ...voyages: string[]): Draw {
+  const hauled = name in ENGINES
+  return Object.assign<Draw, { hauled: boolean }>((g, i, n) => { if (hauled && !i) engine(kit, g, name as keyof typeof ENGINES, size); else railcar(kit, g, name, { ...size, nose: hauled || (i && i < n - 1) ? 0 : i ? -1 : 1 }); if (voyages.length) carries(g, ...voyages) }, { hauled })
 }
 
 export type BusLivery = { body: string; front?: string; rear?: string; roof?: string; skirt?: string; slash?: string; mark?: string }

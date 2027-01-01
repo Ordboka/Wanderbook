@@ -8,7 +8,7 @@ import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { bus } from '@/locations/norway/vehicles'
 import { eaves } from '../../eaves'
 import { flag, limb, show } from '../../shared'
-import { train } from '../../vehicles'
+import { train, turns } from '../../vehicles'
 import { block, cottage, folk, spruce, star } from '../models'
 import { manners, type Mover } from '../../manners'
 import { CASTLE, G, GOAT, QUAY, R, half, kept, river, ways, wet, type Ground } from './land'
@@ -113,7 +113,7 @@ function traffic({ kit, root, every }: Env) {
     else if (what === 'plough') { g = kit.live(root); kit.box(g, '#e8792a', 0.12, 0.12, 0.12, 0.06, 0.045, 0); kit.box(g, '#33405a', 0.008, 0.045, 0.1, 0.121, 0.105, 0); kit.box(g, '#e8792a', 0.2, 0.09, 0.12, -0.11, 0.045, 0); kit.ball(g, '#cfc7ba', 0.08, -0.11, 0.135, 0, 0.03, 0.05); const b = kit.box(g, '#d9dde2', 0.018, 0.075, 0.2, 0.165, 0.005, 0); b.rotation.y = 0.4; kit.ball(g, kit.lit('#ffb03a'), 0.014, 0.05, 0.172, 0); for (const x of [0.07, -0.14]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.034, 0.024, x, 0.034, s * 0.055, 0.034, 10).rotation.x = Math.PI / 2; const puffs = [0, 1, 2].map((i) => { const q = kit.live(g); kit.ball(q, '#ffffff', 0.04); return { q, i } }); every((t) => puffs.forEach(({ q, i }) => { const k = (t * 1.4 + i / 3) % 1; q.position.set(0.17 - 0.12 * k, 0.03 + 0.07 * Math.sin(k * 3), 0.1 + 0.1 * k); show(q, 1 - k, 0.6 + k) })); size = 1; axle = 0.09 }
     else g = kit.car(root, what)
     return { way, g, from, size, axle, speed: Math.max(0.5, (way.long + 1) / ROUND) } })
-  const rail = ways.way('rail'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'xtag', 3).map((g) => carries(g, 'night')), v: 1.5 }, { s: train(kit, root, 'sj', 4).map((g) => carries(g, 'night')), v: 1.9 }], GAP = 0.47
+  const rail = ways.way('rail'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'xtag', 3), v: 1.5 }, { s: turns(kit, root, every, 4, ['night', 'sj']), v: 1.9 }], GAP = 0.47
   let stop = 0, best = 9; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - 5.45, p.z + 1.75); if (d < best) { best = d; stop = (i / (rail.dots.length - 1)) * way.long } })
   const STREET: Mover[] = cars.map(({ way, g, from, size, axle, speed }, i) => ({ on: g, size: DRIVES[i][1] === 'bus' ? [0.24, 0.06] : DRIVES[i][1] === 'plough' ? [0.2, 0.08] : [0.11, 0.045], place: (t) => { const s = ((t + from) % ROUND) * speed; g.visible = s < way.long; if (g.visible) { way.put(g, s, 0.069, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } } }))
     // One from the south, one from the north, and each of them waits at the station for a moment.

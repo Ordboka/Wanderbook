@@ -10,7 +10,7 @@ import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { bus as anyBus } from '@/locations/norway/vehicles'
 import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { doll, flag, home } from '../../shared'
-import { bus, train } from '../../vehicles'
+import { bus, turns } from '../../vehicles'
 import { steamer, yacht } from '../models'
 import { BALL, G, LIFT, PALACE, PLATTAN, R, SKANSEN, VASA, TRAMLINE, TRAM_SIDE, kept, street, track, ways, wet, type Ground } from './land'
 import { LANE, ROUND, SPEED, STOP, WALKS, cars, driven } from './lanes'
@@ -153,7 +153,7 @@ function traffic({ kit, root, every, waters }: Env, ground: Ground) {
     return { way, g, from, size, axle } })
   /** A train that comes, stops and goes, and does not exist beyond the ends of its line. */
   const line = (name: string, set: T.Object3D[], v: number, off: number, back: boolean, rest: number, stop: number) => { const w = ways.way(name), way = journey(back ? [...w.dots].reverse() : w.dots), GAP = 0.47, long = way.long + set.length * GAP, trip = long / v + rest, all = trip + 9, halt = stop * way.long + (set.length * GAP) / 2; return (t: number) => { const q = (t + off) % all, h = halt / v, s = q < h ? halt * Math.sin(Math.min(1, q / h) * Math.PI / 2) : q < h + rest ? halt : halt + (long - halt) * (1 - Math.cos((Math.min(1, (q - h - rest) / ((long - halt) / v)) * Math.PI) / 2)); set.forEach((g, i) => { const d = s - i * GAP; g.visible = d > 0.1 && d < way.long - 0.1; if (g.visible) way.put(g, d, 0.0, 0.05, 0.14) }) } }
-  const trains = [line('north', train(kit, root, 'pendel', 4).map((g) => carries(g, 'night')), 1.5, 8, false, 6, 0.6), line('south', train(kit, root, 'malar', 4).map((g) => carries(g, 'stockholm', 'malmo')), 1.4, 5, true, 1, 0.5)]
+  const trains = [line('north', turns(kit, root, every, 4, ['night', 'pendel']), 1.5, 8, false, 6, 0.6), line('south', turns(kit, root, every, 4, ['snall', ['vy', 'stockholm'], 'malar']), 1.4, 5, true, 1, 0.5)]
   // The blue trams to Djurgården. Most lines went on the scrap heap in 1967; this one came back.
   const way = journey(TRAMLINE), last = way.long; { const g = kit.group(root), v = new T.Vector3(), w = new T.Vector3(); for (const lane of [0, -2 * TRAM_SIDE]) for (const s of [-0.028, 0.028]) { const n = Math.round(last / 0.1), pts = Array.from({ length: n + 1 }, (_, i) => { way.at((i / n) * last, v); way.at(Math.min(last, (i / n) * last + 0.05), w); if (i === n) { w.copy(v); way.at(last - 0.05, v); w.sub(v); way.at(last, v); w.add(v) } const l = Math.hypot(w.x - v.x, w.z - v.z) || 1, q = lane + s; return [v.x - ((w.z - v.z) / l) * q, v.y + 0.002, v.z + ((w.x - v.x) / l) * q] as const }); for (let i = 0; i < n; i++) { const [a, y, c] = pts[i], [b, z, d] = pts[i + 1], l = Math.hypot(b - a, d - c), m = kit.box(g, '#74777c', l + 0.01, 0.004, 0.008, (a + b) / 2, (y + z) / 2, (c + d) / 2); m.rotation.set(0, Math.atan2(c - d, b - a), Math.atan2(z - y, l), 'YXZ') } } }
   // A stop at either end: a raised platform, a shelter of glass, a sign with a T, and somebody who has just missed it.

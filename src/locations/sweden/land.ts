@@ -7,6 +7,7 @@ import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { Chart } from '@/engine/journey'
 import type { Kit, P2, Paint } from '@/engine/kit'
 import { onRails } from '@/engine/lane'
+import { station } from '@/locations/norway/vehicles'
 import { groundName } from '@/engine/names'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import { busStops } from './busstops'
@@ -303,6 +304,14 @@ export { run, shuttle } from './traffic'
 export const journey = (land: { at(lat: number, lon: number): P2 }, pieces: [Line, from?: Coord, to?: Coord][], stops: [...Coord, string][] = []): Chart => ({ lane: onRails(pieces.map(([{ way, y }, a, b]) => [{ long: way.long, at: (d) => ({ ...way.at(d), y: y(d) }) }, a && land.at(...a), b && land.at(...b)]), stops.map(([a, b, name]) => [...land.at(a, b), name])), size: 1.6, far: 1.4 })
 /** The place on a line that is closest to a spot, in units from its start. */
 export const nearest = ({ pts, long }: Way, { x, z }: { x: number; z: number }) => { let best = 0, d = 1e9; pts.forEach((p, i) => { const e = Math.hypot(p.x - x, p.z - z); if (e < d) { d = e; best = i } }); return (best / (pts.length - 1)) * long }
+
+/** A small station at the rails, as near to `at` as there is room, for whoever wants to go on while the right train is somewhere else. Call it straight after `dress`: then the forest and the fields leave it alone. */
+export function halt(kit: Kit, root: T.Object3D, land: Land, { way }: Line, at: Coord, id: string | string[], name: string, size = 0.85) {
+  const d0 = nearest(way, land.locate(...at)), spot = first(0, 400, (i) => { const [x, z] = beside(i); return land.own(x, z) && land.inside(x, z) && land.dry(x, z, 0.3) && !land.reserved(x, z, 0.25) && land.level(x, z, 0.25, 0.16) && land.homes.every((h) => Math.hypot(h.x - x, h.z - z) > 0.66) && land.ways.every((w) => w === way || w.pts.every((p) => Math.hypot(p.x - x, p.z - z) > (p.z > z ? 0.95 : 0.45) + w.wide / 2)) }) // a bridge in the south would hide it
+  function beside(i: number): [x: number, z: number, turn: number] { const s = i % 2 ? 1 : -1, d = d0 + (Math.floor(i / 2) % 2 ? 1 : -1) * 0.05 * Math.ceil(i / 4), p = way.at(d), l = Math.hypot(p.dx, p.dz) || 1, off = 0.37 * size; return [p.x - (p.dz / l) * s * off, p.z + (p.dx / l) * s * off, Math.atan2(p.dz * s, -p.dx * s)] }
+  const [x, z, turn] = beside(spot); land.keep(x, z, 0.3)
+  return station(kit, root, id, name, [x, land.floor(x, z), z], turn, size)
+}
 
 /** How high a mesh of loose triangles is at a spot, for whoever stands on it. */
 export function surface(g: T.BufferGeometry, beside: (x: number, z: number) => number) {

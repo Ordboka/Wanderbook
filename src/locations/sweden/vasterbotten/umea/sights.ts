@@ -1,5 +1,4 @@
 // The four big things, and what they do when somebody reads about them.
-import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
@@ -89,7 +88,7 @@ function tunnel({ kit, root, sound, sparks, act }: Stage) {
 
   // The second track, and the train that somebody meant to catch.
   const TZ = -4.67; kit.box(still, '#8d857b', 7.2, 0.05, 0.28, -1.1, G - 0.02, TZ); for (const s of [-1, 1]) { kit.box(still, '#b9bec6', 7.2, 0.012, 0.018, -1.1, G + 0.045, TZ + s * 0.055); kit.box(still, '#c8453a', 0.05, 0.13, 0.17, -1.1 + s * 3.58, G + 0.03, TZ) } for (let i = 0; i < 48; i++) kit.box(still, '#5d4a3c', 0.045, 0.016, 0.2, -4.6 + i * 0.149, G + 0.028, TZ)
-  const cars = train(kit, root, 'norrtag', 2).map((g) => carries(g, 'night')), g = kit.live(root, (X0 + X1) / 2, G, -5.2), him = cast({ kit }, g, '#2f5f8f', { hair: '#5a3f2a' }, 0.62), bag = kit.live(g), her = cast({ kit }, g, '#e9b63e', { hair: '#d9b05a', skirt: '#8a4a5a' }, 0.6), birds = Array.from({ length: 9 }, (_, i) => { const b = kit.gull(g, 0, 0, 0, 0.3, ['#ffffff', '#ffe27a', '#bfe9ff'][i % 3]); return b })
+  const cars = train(kit, root, 'norrtag', 2), g = kit.live(root, (X0 + X1) / 2, G, -5.2), him = cast({ kit }, g, '#2f5f8f', { hair: '#5a3f2a' }, 0.62), bag = kit.live(g), her = cast({ kit }, g, '#e9b63e', { hair: '#d9b05a', skirt: '#8a4a5a' }, 0.6), birds = Array.from({ length: 9 }, (_, i) => { const b = kit.gull(g, 0, 0, 0, 0.3, ['#ffffff', '#ffe27a', '#bfe9ff'][i % 3]); return b })
   kit.box(bag, '#c8453a', 0.13, 0.1, 0.05); kit.tube(bag, '#2b2430', [[-0.03, 0.1, 0], [-0.02, 0.13, 0], [0.02, 0.13, 0], [0.03, 0.1, 0]], 0.006)
   const w = (x: number, z: number): P2 => [x - (X0 + X1) / 2, z + 5.2], low = Y - G, shine = Array.from({ length: 9 }, (_, i) => { const q = kit.live(g, X0 + 0.022 - (X0 + X1) / 2, low + 0.02, -0.72 + i * 0.21); kit.box(q, new T.MeshBasicMaterial({ color: '#fff6b0', transparent: true, opacity: 0.55, depthWrite: false }), 0.004, H - 0.05, 0.19); return q })
   const [sx, sz] = w(-2.2, -3.05), [mx, mz] = w(-2.25, -4.05), [px, pz] = w(-2.52, -5.6), [ox, oz] = w(-2.38, -5.55), WAY: [number, number, number, number][] = [[0.3, sx + 0.9, sz + 0.02, 0.01], [1, sx, sz, 0.01], [2, mx, mz, low + 0.005], [2.7, px + 0.06, pz + 0.12, low + 0.005], [5.6, px + 0.06, pz + 0.12, low + 0.005], [6.3, ox, oz, low + 0.005], [99, ox, oz, low + 0.005]]

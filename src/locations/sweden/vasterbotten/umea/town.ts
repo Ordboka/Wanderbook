@@ -9,7 +9,7 @@ import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { eaves } from '../../eaves'
 import { doll, home, limb, rowboat, show } from '../../shared'
 import { manners } from '../../manners'
-import { train } from '../../vehicles'
+import { turns } from '../../vehicles'
 import { G, R, inTrench, kept, rivers, ways, wet, type Ground } from './land'
 import { clocks } from './meadow'
 import { bicycle, bildmuseet, birch, charger, church, greenBus, greenFire, pine, station, townHall, vaven } from './models'
@@ -116,7 +116,7 @@ export const SPEED = 0.62, ROUND = 62
 function traffic({ kit, root, every }: Env, _ground: Ground) {
   const cars = DRIVES.map(([names, what, from]) => { const way = journey(names.length === 3 && names[2] === names[0] ? around() : route(...names)), g = what === 'bus' ? greenBus(kit, root) : kit.car(root, what); return { way, g, from, size: what === 'bus' ? 1 : 0.42, axle: what === 'bus' ? 0.16 : 0.06 } })
   // The train up the coast stops at both stations. It comes in at one side of the map and leaves at the other.
-  const rail = ways.way('rail'), way = journey(rail.dots), set = train(kit, root, 'norrtag', 3).map((g) => carries(g, 'night')), GAP = 0.47, long = way.long - GAP * 2 - 0.5, stopAt = (x: number, z: number) => { let b = 9, k = 0; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - x, p.z - z); if (d < b) { b = d; k = i } }); return (k / (rail.dots.length - 1)) * way.long + GAP }, stops = [stopAt(-0.75, -4.25), stopAt(8.35, 0.3)]
+  const rail = ways.way('rail'), way = journey(rail.dots), set = turns(kit, root, every, 3, ['night', 'norrtag']), GAP = 0.47, long = way.long - GAP * 2 - 0.5, stopAt = (x: number, z: number) => { let b = 9, k = 0; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - x, p.z - z); if (d < b) { b = d; k = i } }); return (k / (rail.dots.length - 1)) * way.long + GAP }, stops = [stopAt(-0.75, -4.25), stopAt(8.35, 0.3)]
   /** How far along after `t` seconds, with a rest at both stations. */
   const RUN = 1.5, REST = 6, trip = long / RUN + REST * 2, go = (t: number, a: number[]) => { let s = 0; for (const p of a) { const need = (p - s) / RUN; if (t < need) return s + smoothStep(t / need) * (p - s); t -= need; if (t < REST) return p; t -= REST; s = p } const need = (long - s) / RUN; return s + smoothStep(Math.min(1, t / need)) * (long - s) }
   // Nobody knows the others' timetable, so whoever would run into somebody waits.

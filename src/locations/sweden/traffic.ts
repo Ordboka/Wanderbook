@@ -43,6 +43,9 @@ function held(u: Unit, all: Unit[]) {
 /** From one end to the other, a wait, and back. `side` keeps to the right on a road. Let the ends be past the border or at a station. The whole train stays on the line: at the end the last carriage becomes the first. Cars stop for trains, and make room for each other. */
 export const shuttle = (cars: T.Object3D[], line: Line, t: number, speed: number, [from, to]: [number, number] = [0.4, line.way.long - 0.4], gap = 0.48, side = 0) => {
   const all = line.traffic, rail = line.way.kind === 'rail'
+  // Trains that take turns leave the map at the end that is furthest out, one carriage after the other, and the next one comes in there.
+  const own = (cars.length - 1) * gap, leaves = !!cars[0].userData.turns, out = (d: number) => { const p = line.way.at(d); return Math.hypot(p.x, p.z) }, far = leaves && out(to) > out(from), near0 = from, far0 = to
+  if (leaves) { if (far) to += own + 0.6; else from -= own + 0.6 }
   let u = all?.units.get(cars[0])
   if (!u) { u = { cars, line, speed, gap, side, range: [from, to], rank: (rail ? 0 : CAR) + (all?.units.size ?? 0), k: 0, d: from, back: false, late: 0, last: t, brake: 0, stood: 0, tick: 0 }; all?.units.set(cars[0], u) }
   const dt = t - u.last; u.last = t; Object.assign(u, { line, range: [from, to] })
@@ -56,4 +59,5 @@ export const shuttle = (cars: T.Object3D[], line: Line, t: number, speed: number
   }
   u.k = Math.max(0, (t - u.late) * speed); [u.d, u.back] = place(u, u.k)
   run(cars, line, u.d, u.back, gap, side)
+  if (leaves) cars.forEach((c, i) => { const s = u.d + (u.back ? 1 : -1) * i * gap, room = far ? far0 - s : s - near0; c.visible = room > 0; c.scale.setScalar(Math.max(0.01, ramp(room, 0, 0.25))) })
 }

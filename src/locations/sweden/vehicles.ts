@@ -3,7 +3,7 @@
 import type * as T from 'three'
 import { carries } from '@/core/voyage'
 import type { Kit } from '@/engine/kit'
-import { bus as anyBus, multiple, railcar as anyRailcar, type BusLivery, type RailLivery } from '@/locations/norway/vehicles'
+import { bus as anyBus, engine, multiple, railcar as anyRailcar, turns as anyTurns, type BusLivery, type Draw, type EngineLivery, type RailLivery } from '@/locations/norway/vehicles'
 
 const RAIL = {
   /** SJ's fast trains, X2000 and SJ 3000: grey, with a dark front. Between the big cities. */
@@ -38,19 +38,33 @@ const RAIL = {
   pendel: { body: '#eef1f5', roof: '#dfe4ea', nose: '#3f8fd0', doors: '#2f7fc6', rake: 0.6 },
   /** Roslagsbanan (X10p), the narrow line to Täby and Kårsta: light blue, with a grey skirt. */
   roslag: { body: '#5aa6d6', roof: '#aeb8bf', skirt: '#8b969d', nose: '#5aa6d6', doors: '#4a94c6', rake: 0.08 },
-  /** Snälltåget, Stockholm to Malmö and on to Germany: the green of its name. */
-  snall: { body: '#1f6b3f', roof: '#7d868b', skirt: '#17502f', rake: 0.05 },
+  /** Snälltåget, Stockholm to Malmö and on to Germany: pale carriages with red ends behind a red engine (https://en.wikipedia.org/wiki/Snälltåget). */
+  snall: { body: '#ece8e1', roof: '#8b9093', ends: '#d8262e', rake: 0 },
+  /** SJ's night train to Narvik: carriages of ribbed steel, darker below, with a red door at each end (B9, BC4 and WL4 at https://www.jarnvag.net/vagnguide). */
+  night: { body: '#cfd2d3', roof: '#82888d', skirt: '#7b8289', ends: '#d3242c', rake: 0 },
   /** The airport train to Arlanda. */
   arlanda: { body: '#f0ce22', roof: '#dcdde0', rake: 0.95 },
 } satisfies Record<string, RailLivery>
-export type Rail = keyof typeof RAIL
-/** The journeys in voyages.ts that you can go on with these trains wherever they are. The others run on many lines, so a scene says it with `carries` for a train on the rails of a journey, and leaves the rest alone. */
-const SERVICE: Partial<Record<Rail, string[]>> = { snall: ['malmo'] }
+/** What goes in front of carriages that have no driver's cab. */
+const ENGINES: Partial<Record<Rail, EngineLivery>> = {
+  /** An Rc6 of SJ: grey, with a red front (the night train in Boden, February 2026: https://www.railpictures.net/photo/902441). */
+  night: { body: '#8b9197', line: '#b9bec2', roof: '#3d4248', nose: '#cf2530', lean: 0.07 },
+  /** Snälltåget's Vectron: red, with white letters along the side. */
+  snall: { body: '#d8232b', line: '#c01d25', vents: '#f4efe8', roof: '#43484e', nose: '#d8232b', lean: 0.26 },
+}
+/** Vy's trains from Oslo run here too, and are drawn in Norway. */
+export type Rail = keyof typeof RAIL | 'vy'
+/** The journeys in voyages.ts that you can go on with these trains wherever they are. The others run on many lines, so a scene says which journey a train is on, and only if it looks like the one that really runs there. */
+const SERVICE: Partial<Record<Rail, string[]>> = { snall: ['malmo'], night: ['night'] }
 type Look = Omit<Parameters<typeof anyRailcar>[3], 'nose'>
 /** One carriage. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. */
-export const railcar = (kit: Kit, g: T.Object3D, name: Rail, look: Look & { nose?: -1 | 0 | 1 | 2 }) => { g.name ||= `vehicle ${name}`; if (SERVICE[name]) carries(g, ...SERVICE[name]); return anyRailcar(kit, g, RAIL[name], look) }
+export const railcar = (kit: Kit, g: T.Object3D, name: Rail, look: Look & { nose?: -1 | 0 | 1 | 2 }) => { g.name ||= `vehicle ${name}`; if (SERVICE[name]) carries(g, ...SERVICE[name]); return anyRailcar(kit, g, name === 'vy' ? name : RAIL[name], look) }
+/** Carriage `i` of `n`, with an engine in front where there has to be one. */
+const wagon = (kit: Kit, g: T.Object3D, name: Rail, i: number, n: number, look: Look) => { const front = ENGINES[name]; if (!front) return railcar(kit, g, name, { ...look, nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 }); if (i) return railcar(kit, g, name, look); g.name ||= `vehicle ${name}`; if (SERVICE[name]) carries(g, ...SERVICE[name]); return engine(kit, g, front, look) }
 /** A whole train, ready for `run` and `shuttle` in land.ts, which want carriages .48 apart. */
-export const train = (kit: Kit, root: T.Object3D, name: Rail, n: number, { len = 0.44, h = 0.17, w = 0.16 } = {}) => Array.from({ length: n }, (_, i) => railcar(kit, kit.live(root), name, { len, h, w, nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 }))
+export const train = (kit: Kit, root: T.Object3D, name: Rail, n: number, { len = 0.44, h = 0.17, w = 0.16 } = {}) => Array.from({ length: n }, (_, i) => wagon(kit, kit.live(root), name, i, n, { len, h, w }))
+/** Different trains that take turns on one line (see `turns` in Norway): `'sj'`, or `['vy', 'gothenburg']` for one that takes people on a journey. Only a train that really looks like that on the journey gets it. */
+export const turns = (kit: Kit, root: T.Object3D, every: Parameters<typeof anyTurns>[2], n: number, names: (Rail | [name: Rail, ...voyages: string[]])[], { len = 0.44, h = 0.17, w = 0.16, ...look }: Partial<Look> = {}) => anyTurns(kit, root, every, n, names.map((what) => { const [name, ...ids] = [what].flat() as [Rail, ...string[]]; return Object.assign<Draw, { hauled: boolean }>((g, i, n) => { wagon(kit, g, name, i, n, { len, h, w, ...look }); if (ids.length) carries(g, ...ids) }, { hauled: !!ENGINES[name] }) }))
 
 const BUS = {
   /** SL in Stockholm: the ordinary red ones. */
@@ -81,5 +95,6 @@ export function waxholmBoat(kit: Kit, g: T.Object3D, len: number) {
   return g
 }
 
+const small = (name: Rail, n: number) => (kit: Kit, g: T.Object3D, i: number) => void wagon(kit, g, name, i, n, { len: 0.28, h: 0.13, w: 0.12, y: 0.03 })
 /** What can be boarded, small enough for the map of the country. Vy runs the trains from Oslo, and SJ Nord the ones from Trondheim. */
-export const vyTrain = multiple('vy', 4), merakerTrain = multiple('roros', 2), snallTrain = multiple(RAIL.snall, 4), sleeper = multiple(RAIL.sj, 5)
+export const vyTrain = multiple('vy', 4), merakerTrain = multiple('roros', 2), snallTrain = small('snall', 4), sleeper = small('night', 5)

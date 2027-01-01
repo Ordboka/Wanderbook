@@ -8,7 +8,7 @@ import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { eaves } from '../../eaves'
 import { doll, flag, home, show } from '../../shared'
 import { manners, type Mover } from '../../manners'
-import { train } from '../../vehicles'
+import { turns } from '../../vehicles'
 import { brickChurch, dragon, logs, palace, type Palace } from '../models'
 import { G, R, kept, ways, wet, type Ground } from './land'
 import { birch, boards, fountain, lookout, sloop, station, townBus, warehouses } from './models'
@@ -102,11 +102,11 @@ function route(...names: string[]) {
 }
 /** [route, what drives, where it is at second 0]. */
 const DRIVES: [string[], string, number][] = [[['e4'], '#e0503c', 2], [['e4'], 'lorry', 13], [['e4'], '#f1ede2', 31], [['e4'], 'bus', 44], [['-e4'], '#3f7fc0', 6], [['-e4'], '#e9b63e', 20], [['-e4'], 'lorry', 36], [['-e4'], '#5a9a6c', 52], [['bergs', 'e4'], '#8a2f3a', 9], [['-e4', '-bergs'], '#c9ccd0', 27], [['-e4', 'alno'], 'bus', 47], [['-alno', 'e4'], '#2f4a66', 17], [['bergs', 'skol', 'norra', '-e4'], 'bus', 34], [['bergs', 'espl', 'norra'], '#e88a4a', 50], [['-norra', '-sjot', '-bergs'], 'bus', 14]]
-function traffic({ kit, root }: Env): Mover[] {
+function traffic({ kit, root, every }: Env): Mover[] {
   const ROUND = 64, cars = DRIVES.map(([names, what, from]) => { const way = journey(route(...names)); let g: T.Object3D, size = 0.4, axle = 0.06
     if (what === 'bus') { g = townBus(kit, root); size = 0.8; axle = 0.12 } else if (what === 'lorry') { g = kit.live(root); kit.box(g, '#d8573c', 0.12, 0.14, 0.14, 0.24, 0.035, 0); kit.box(g, '#33405a', 0.01, 0.05, 0.12, 0.301, 0.1, 0); kit.box(g, '#4a4a4e', 0.42, 0.03, 0.12, -0.05, 0.04, 0); for (let i = 0; i < 7; i++) kit.rod(g, ['#a9794c', '#96683f'][i % 2], [-0.25, 0.09 + 0.032 * Math.floor(i / 3), -0.04 + 0.036 * (i % 3)], [0.15, 0.09 + 0.032 * Math.floor(i / 3), -0.04 + 0.036 * (i % 3)], 0.018); for (const x of [0.22, -0.02, -0.18]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.03, 0.025, x, 0.03, s * 0.06 - 0.012, 0.03, 10).rotation.x = Math.PI / 2; size = 0.85; axle = 0.12 } else g = kit.car(root, what)
     return { way, g, from, size, axle, speed: Math.max(0.55, (way.long + 1) / ROUND), /* The streets in the middle are narrow. */ lane: names.length > 1 ? 0.074 : 0.1, half: (what === 'bus' ? [0.24, 0.062] : what === 'lorry' ? [0.27, 0.066] : [0.11, 0.05]) as [number, number] } })
-  const rail = ways.way('rail'), way = journey(rail.dots), set = train(kit, root, 'norrtag', 3).map((g) => carries(g, 'night')), GAP = 0.47, long = way.long - 1.4
+  const rail = ways.way('rail'), way = journey(rail.dots), set = turns(kit, root, every, 3, ['night', 'norrtag']), GAP = 0.47, long = way.long - 1.4
   let stop = 0, best = 9; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - 2, p.z - 2.72); if (d < best) { best = d; stop = (i / (rail.dots.length - 1)) * way.long } })
   return [
       // It comes up the coast, waits at the station and goes on; then the other way.

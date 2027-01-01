@@ -1,11 +1,10 @@
-import { carries } from '@/core/voyage'
 import { defineScene } from '@/core/types'
 import { dice } from '@/engine/ease'
 import { bus } from '@/locations/norway/vehicles'
 import { reindeer } from '@/locations/norway/trondelag/parts'
 import { dress, journey, nearest, shuttle } from '../land'
 import { home } from '../shared'
-import { train } from '../vehicles'
+import { train, turns } from '../vehicles'
 import { april, ground, wet } from './ground'
 import place from './location'
 import { birch } from './models'
@@ -45,7 +44,7 @@ export default defineScene(place, {
     const bay = Array.from({ length: 900 }, (_, i): [number, number, number] => [19 * dice(i, 41), 6 + 13 * dice(i, 42), i]).filter(([x, z]) => Math.hypot(x, z) < 18.4 && land.height(x, z) < -0.1).slice(0, 34); for (const [x, z, i] of bay) { const r = 0.12 + 0.24 * dice(i, 43); kit.disk(root, ['#eef6fa', '#dfeef5', '#f8fcfd'][i % 3], r, 0.035, x, 0.002 * (i % 3), z, r * 0.94, 5 + (i % 3)).rotation.y = i }
 
     // ---------- ore trains, the night train, and those who own the road ----------
-    const norr = train(kit, root, 'norr', 3).map((g) => carries(g, 'night')), old = train(kit, root, 'inland', 1), coast = train(kit, root, 'norr', 2), ore = Array.from({ length: 11 }, (_, i) => {
+    const norr = turns(kit, root, every, 3, ['night', 'norr']), old = train(kit, root, 'inland', 1), coast = train(kit, root, 'norr', 2), ore = Array.from({ length: 11 }, (_, i) => {
       const g = kit.live(root); g.name = 'vehicle ore'; g.userData.train = true
       if (!i) { kit.box(g, '#3c4350', 0.44, 0.15, 0.15, 0, 0.045, 0); kit.box(g, '#f0c92e', 0.445, 0.03, 0.155, 0, 0.06, 0); kit.box(g, '#cfe0ea', 0.02, 0.05, 0.12, 0.215, 0.125, 0); kit.box(g, '#59616d', 0.3, 0.02, 0.1, 0, 0.195, 0) }
       else { kit.box(g, '#2f3138', 0.4, 0.09, 0.14, 0, 0.05, 0); kit.box(g, '#5d4a48', 0.36, 0.025, 0.11, 0, 0.13, 0) }

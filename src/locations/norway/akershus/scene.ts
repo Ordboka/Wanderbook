@@ -66,13 +66,14 @@ export default defineScene(place, {
     for (let i = 0, n = 0; i < 700 && n < 46; i++) { const x = (dice(i, 31) - 0.5) * 36, z = (dice(i, 32) - 0.5) * 44; if (land.out(x, z) > 23 || !land.inner(x, z, 0.24) || land.wet(x, z) || land.woods(land.metres(x, z), x, z) || !room(x, z, 0.24, 0.22) || onStage(x, z) || !roomy(x, z)) continue; n++; crowns.push([x, z]);kit.tree(root, x, z, 0.36 + 0.16 * dice(i, 33), height(x, z) - 0.02, ['#a6d076', '#8fc46a', '#f6e3e6'][n % 3]) } // birches in new leaf, and fruit trees in flower
 
     // ---------- everyday traffic ----------
-    const set = (...noses: (0 | 1 | -1)[]) => noses.map((f) => carriage(kit, root, f)), train = set(1, 0, -1).map((g) => carries(g, 'bergen', 'sorland', 'dovre', 'roros')), locals = [{ cars: set(1, -1).map((g) => carries(g, 'gothenburg')), way: ways.ski, from: 0.65, to: ways.ski.long, wait: 9, time: 24 }, { cars: set(1, -1).map((g) => carries(g, 'stockholm')), way: ways.east, from: 1.05, to: ways.east.long, wait: 31, time: 26 }]
+    const set = (...noses: (0 | 1 | -1)[]) => noses.map((f) => carriage(kit, root, f)), size = { len: 0.55, h: 0.15, w: 0.15, y: 0.04 }, train = vehicles.turns(kit, root, every, 3, (['bergen', 'dovre', 'vy', 'sorlandet'] as const).map((name) => vehicles.consist(kit, name, size)), () => turned), locals = [{ cars: set(1, -1).map((g) => carries(g, 'gothenburg')), way: ways.ski, from: 0.65, to: ways.ski.long, wait: 9, time: 24 }, { cars: set(1, -1).map((g) => carries(g, 'stockholm')), way: ways.east, from: 1.05, to: ways.east.long, wait: 31, time: 26 }]
+    let turned = false // whether the long train is at one of its ends, and not just in a tunnel
     let steam = false, marching: { parade?: number } = {}, closed = false // the track is busy with something older, or the children of 17 May are on the road
     every(() => { closed = steam || !!marching.parade; marching.parade = Math.max(0, (marching.parade ?? 0) - 1) })
     const shuttle = (t: number, period: number) => { const k = (t / period) % 2; return { k: ramp(k < 1 ? k : 2 - k, 0.03, 0.97), back: k >= 1 } }
     // They turn round inside the hills, or at the platform in Lillestrøm.
     every((t) => {
-      const { k } = shuttle(t + 20, 46); train.forEach((c, i) => { drive(c, ways.main, lerp(1.2, ways.main.long, k) - i * 0.58, 0.014); if (closed) c.visible = false })
+      const { k } = shuttle(t + 20, 46); turned = k < 0.02 || k > 0.98; train.forEach((c, i) => { drive(c, ways.main, lerp(1.2, ways.main.long, k) - i * 0.58, 0.014); if (closed) c.visible = false })
       for (const { cars, way, from, to, wait, time } of locals) { const s = shuttle(t + wait, time); cars.forEach((c, i) => { drive(c, way, lerp(from, to, s.k) - i * 0.58, 0.014); if (marching.parade) c.visible = false }) }
     })
     const cars = ['#e2453a', '#3fa9e0', '#fbf6ea', '#ffc93c', '#5b7a4a', '#22242e'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })

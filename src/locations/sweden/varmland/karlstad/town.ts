@@ -8,7 +8,7 @@ import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { bus } from '@/locations/norway/vehicles'
 import { busSign } from '../../busstops'
 import { doll, flag, home, limb, show } from '../../shared'
-import { train } from '../../vehicles'
+import { train, turns } from '../../vehicles'
 import { G, PEACE, R, TOWER, canal, kept, ways, wet, type Ground } from './land'
 import { WHITE, birch, boatBus, cathedral, hotel, leafy, manor, museum, office, peace, scraper, station, stone, table } from './models'
 
@@ -84,7 +84,7 @@ function traffic({ kit, root, every }: Env) {
     // White with a yellow front, like the trains of the county. Nobody has found a photograph of the town buses yet.
     if (what === 'bus') { g = kit.live(root); bus(kit, g, { body: '#eef0ee', front: '#f3c14c', roof: '#f0b83a' }, { len: 0.44, h: 0.15, w: 0.11, y: 0.03 }); size = 1; axle = 0.12 } else g = kit.car(root, what)
     return { way, g, from, wide: names[0].endsWith('e18'), size, axle, speed: Math.max(0.5, (way.long + 1) / ROUND) } })
-  const rail = ways.way('rail'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'varmland', 2).map((g) => carries(g, 'stockholm')), v: 1.5 }, { s: train(kit, root, 'sj', 4).map((g) => carries(g, 'stockholm')), v: 1.9 }], GAP = 0.47
+  const rail = ways.way('rail'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'varmland', 2), v: 1.5 }, { s: turns(kit, root, every, 4, [['vy', 'stockholm'], 'sj']), v: 1.9 }], GAP = 0.47
   let stop = 0, best = 9; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x + 3.7, p.z - 4.02); if (d < best) { best = d; stop = (i / (rail.dots.length - 1)) * way.long } })
   every((t) => {
     for (const { way, g, from, wide, size, axle, speed } of cars) { const s = ((t + from) % ROUND) * speed; g.visible = s < way.long; if (g.visible) { way.put(g, s, wide ? 0.09 : axle > 0.1 ? 0.07 : 0.064, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } }

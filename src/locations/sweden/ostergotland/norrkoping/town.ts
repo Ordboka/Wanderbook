@@ -7,7 +7,7 @@ import { onRails } from '@/engine/lane'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { doll, flag, home, limb, rowboat, show } from '../../shared'
-import { bus, train } from '../../vehicles'
+import { bus, train, turns } from '../../vehicles'
 import { oak, sloop, tram } from '../models'
 import { eaves } from '../../eaves'
 import { manners, visitor, type Mover } from '../../manners'
@@ -139,7 +139,7 @@ function traffic({ kit, root, every, waters }: Env, ground: Ground) {
   const LINE3: Mover[] = Array.from({ length: TRAMS }, (_, i) => { const g = tram(kit, yard); g.scale.setScalar(0.92); return { on: g, size: [0.3, 0.06], first: true, place: (t) => { const k = (t + (i * 2 * ONE) / TRAMS + 4) % (2 * ONE), back = k > ONE, u = back ? k - ONE : k, s0 = trip(u), s = back ? HALTS[0] + HALTS[HALTS.length - 1] - trip2(u) : s0
     // It leaves the end on the track it came in on, and changes over straight away.
     const gone = Math.abs(s - (back ? HALTS[HALTS.length - 1] : HALTS[0])), lane = LANE * (2 * ramp(gone, 0.45, 1.1) - 1); way.put(g, s, back ? -lane : lane, 0.012, 0.16) } } })
-  const rail = ways.way('rail'), track = journey(rail.dots), sets = [{ s: train(kit, root, 'ostgota', 3).map((g) => carries(g, 'malmo')), v: 1.4 }, { s: train(kit, root, 'sj', 4).map((g) => carries(g, 'malmo')), v: 1.8 }], GAP = 0.47
+  const rail = ways.way('rail'), track = journey(rail.dots), sets = [{ s: train(kit, root, 'ostgota', 3), v: 1.4 }, { s: turns(kit, root, every, 4, ['snall', 'sj']), v: 1.8 }], GAP = 0.47
   let stop = 0, best = 9; const v = new T.Vector3(); for (let s = 0; s < track.long; s += 0.1) { track.at(s, v); const d = Math.hypot(v.x - STATION[0], v.z - STATION[1]); if (d < best) { best = d; stop = s } }
   const RAILS: Mover = { on: sets.flatMap((q) => q.s), size: [0.24, 0.08], first: true, place: (t) => {
     const REST = 6, halves = (len: number, v: number) => (track.long - len) / v + REST, a = halves(sets[0].s.length * GAP, 1.4), b = halves(sets[1].s.length * GAP, 1.8), all = a + b + 12, k = (t + 14) % all

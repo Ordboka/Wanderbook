@@ -1,9 +1,8 @@
 import { defineScene } from '@/core/types'
-import { carries } from '@/core/voyage'
 import { TAU, dice, lerp } from '@/engine/ease'
 import { dress, journey, shuttle } from '../land'
 import { flag, home } from '../shared'
-import { train } from '../vehicles'
+import { train, turns } from '../vehicles'
 import { goteborg } from './goteborg'
 import { ground, june, plain, salt } from './ground'
 import place from './location'
@@ -48,7 +47,7 @@ export default defineScene(place, {
     flag(kit, root, harbour.x - 0.95, 0.06, harbour.z + 0.55, 0.62)
 
     // ---------- trains on their real lines, and cars ----------
-    const express = train(kit, root, 'sj', 4), locals = [train(kit, root, 'vast', 3).map((g) => carries(g, 'gothenburg')), train(kit, root, 'vast', 2), train(kit, root, 'vast', 1)], coast = train(kit, root, 'oresund', 3).map((g) => carries(g, 'gothenburg')), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#dfe3e4', '#7a4a94'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
+    const express = train(kit, root, 'sj', 4), locals = [turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast']), train(kit, root, 'vast', 2), train(kit, root, 'vast', 1)], coast = turns(kit, root, every, 3, [['vy', 'gothenburg'], 'oresund']), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#dfe3e4', '#7a4a94'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
     let spared = false
     every((t) => {
       if (!spared) { spare(root); spared = true }

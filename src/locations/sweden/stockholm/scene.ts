@@ -6,7 +6,7 @@ import { fairway } from '@/engine/lane'
 import { dress, journey, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { liner } from '../gotland/models'
-import { bus, train, waxholmBoat } from '../vehicles'
+import { bus, train, turns, waxholmBoat } from '../vehicles'
 import { finds } from './finds'
 import { CITY, COURSE, august, ground, outer } from './ground'
 import place from './location'
@@ -70,7 +70,7 @@ export default defineScene(place, {
     }
 
     // ---------- on rails and roads ----------
-    const north = train(kit, root, 'pendel', 4).map((g) => carries(g, 'night')), south = train(kit, root, 'sj', 4).map((g) => carries(g, 'stockholm', 'malmo')), nynas = train(kit, root, 'pendel', 3), roslag = train(kit, root, 'roslag', 3), arlanda = train(kit, root, 'arlanda', 3).map((g) => carries(g, 'night'))
+    const north = turns(kit, root, every, 4, ['night', 'pendel']), south = turns(kit, root, every, 4, ['snall', ['vy', 'stockholm'], 'sj']), nynas = train(kit, root, 'pendel', 3), roslag = train(kit, root, 'roslag', 3), arlanda = train(kit, root, 'arlanda', 3)
     const buses = ['e18', 'r76', 'r222'].map((k) => { const g = kit.live(root); bus(kit, g, 'sl', { len: 0.34, h: 0.12, w: 0.1, y: 0.03 }); return { g, k } }), cars = ['#e8e8e4', '#2f4f7a', '#8f9296', '#3f6a4c', '#c9a24a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.4); return g })
 
     // ---------- and at sea ----------
@@ -84,7 +84,7 @@ export default defineScene(place, {
     /** Up and down the line. The last carriage leads on the way back, so that the train never jumps or folds up at its end. */
     const ride = (cars: T.Object3D[], line: Line, t: number, speed: number, [a, b]: [number, number] = [0, line.way.long]) => { const own = 0.48 * (cars.length - 1), from = a + own + 0.3, to = b - 0.3, long = to - from, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(cars, line, back ? to - own - Math.min(long, k - long - 2) : from + Math.min(long, k), back) }
     every((t) => {
-      ride(arlanda, lines.north, t + 6, 0.75, [0, lines.north.way.long * 0.45]); ride(north, lines.north, t + 9, 0.6, [lines.north.way.long * 0.47, lines.north.way.long]); ride(south, lines.south, t, 0.8); ride(nynas, lines.nynas, t + 3, 0.5); ride(roslag, lines.roslag, t + 9, 0.45)
+      ride(arlanda, lines.north, t + 6, 0.75, [0, lines.north.way.long * 0.45]); shuttle(north, lines.north, t + 9, 0.6, [lines.north.way.long * 0.47 + 0.3, lines.north.way.long - 0.3]); shuttle(south, lines.south, t, 0.8, [0.3, lines.south.way.long - 0.3]); ride(nynas, lines.nynas, t + 3, 0.5); ride(roslag, lines.roslag, t + 9, 0.45)
       buses.forEach(({ g, k }, i) => shuttle([g], lines[k], t + i * 7, 0.42, undefined, 0.48, 0.03)); cars.forEach((g, i) => { const l = lines[['e4', 'e20', 'e18', 'e4', 'r76'][i]]; shuttle([g], l, t + i * 9 + 5, 0.55, undefined, 0.48, 0.03) })
       yachts.forEach(({ g, lane, off }, i) => sail(g, lane, off + t * 0.008, 0.1 + 0.05 * Math.sin(t * 0.8 + i)))
       sail(white, lanes.south, 0.42 + t * 0.008); puff(t); sail(quick, lanes.north, 0.26 + t * 0.008); sail(big, lanes.finland, t * 0.018); sail(visby, lanes.south, 0.92 + t * 0.008)

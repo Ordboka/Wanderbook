@@ -1,12 +1,11 @@
 // What moves in Malmö while nobody is looking for anything: bicycles first, then buses, trains, the round-trip boat, kites and the wind.
 import * as T from 'three'
-import { carries } from '@/core/voyage'
 import { dice, hold, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
 import { show } from '../../shared'
-import { bus, train } from '../../vehicles'
+import { bus, turns } from '../../vehicles'
 import { G, STATUE, ways } from './land'
 import { WHITE, cyclist } from './models'
 import { local, swing } from './stage'
@@ -55,10 +54,10 @@ function traffic({ kit, root, every }: Env) {
   }))
 }
 function trains({ kit, root, every }: Env) {
-  const GAP = 0.47, line = (name: 'paga' | 'oresund', n: number, way: ReturnType<typeof journey>, v: number, from: number, all: number, side: number, back = false, whose?: keyof typeof busy) => { const set = train(kit, root, name, n).map((g) => (way === out ? carries(g, 'gothenburg', 'malmo') : g)), trip = (way.long - n * GAP) / v; every((t) => { const k = ((t + from) % all) / trip, u = back ? 1 - k : k, s = u * (way.long - n * GAP) * 1; set.forEach((c, i) => { way.put(c, s + GAP / 2 + (n - 1 - i) * GAP, side, 0.022, 0.13); show(c, k > 1 ? 0 : Math.min(1, 45 * Math.min(k, 1 - k) + 0.02) * (whose ? 1 - busy[whose] : 1)) }) }) }
-  // Purple into the country and back. The grey ones to Copenhagen have the bridge.
+  const GAP = 0.47, line = (names: Parameters<typeof turns>[4], n: number, way: ReturnType<typeof journey>, v: number, from: number, all: number, side: number, back = false, whose?: keyof typeof busy) => { const set = turns(kit, root, every, n, names), trip = (way.long - n * GAP) / v; every((t) => { const k = ((t + from) % all) / trip, u = back ? 1 - k : k, s = u * (way.long - n * GAP) * 1; set.forEach((c, i) => { way.put(c, s + GAP / 2 + (n - 1 - i) * GAP, side, 0.022, 0.13); show(c, k > 1 ? 0 : Math.min(1, 45 * Math.min(k, 1 - k) + 0.02) * (whose ? 1 - busy[whose] : 1)) }) }) }
+  // Purple into the country and back, in turns with those that go further. The grey ones to Copenhagen have the bridge.
   const out = journey(ways.way('stam').dots), sea = journey(ways.way('sund').dots)
-  line('paga', 3, out, 0.9, 0, 32, -0.0); line('paga', 3, out, 0.9, 16, 32, 0, true); line('oresund', 3, sea, 1.05, 2, 64, 0, false, 'strait'); line('oresund', 3, sea, 1.05, 34, 64, 0, true, 'strait')
+  line([['vy', 'gothenburg'], 'paga'], 3, out, 0.9, 0, 32, -0.0); line(['paga', 'snall'], 3, out, 0.9, 16, 32, 0, true); line(['oresund'], 3, sea, 1.05, 2, 64, 0, false, 'strait'); line(['oresund'], 3, sea, 1.05, 34, 64, 0, true, 'strait')
 }
 
 /** Promenades: up one side and down the other. */

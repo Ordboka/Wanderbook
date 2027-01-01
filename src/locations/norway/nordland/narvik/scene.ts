@@ -5,6 +5,7 @@ import { carries } from '@/core/voyage'
 import type { P2, P3 } from '@/engine/kit'
 import { curved, onRails } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
+import { train as swedish } from '@/locations/sweden/vehicles'
 import { G, R, height, inland, lake, mountains, north, oldRoad, piste, rail, shoreRoad, south, street, traffic } from './land'
 import place from './location'
 import { PEAK, SHOULDER, bridge, engine, junkers, oreShip, ribbon, ride, sleeper, stetind, wagon, wolf } from './parts'
@@ -146,17 +147,19 @@ export default defineScene(place, {
     {
       const line = kit.live(root, 5.2, 0.9, -2.15), LEN = rail.getLength()
       const train = (full: boolean) => { const cars = [engine(kit, line), engine(kit, line), ...Array.from({ length: 9 }, () => wagon(kit, line, full))], at = [0, 0.62, ...Array.from({ length: 9 }, (_, i) => 1.12 + i * 0.34)].map((d) => d / LEN); return { cars, at } }
-      const down = train(true), up = train(false)
+      const down = train(true), up = train(false), sleeping = swedish(kit, root, 'night', 4, { len: 0.52, h: 0.19, w: 0.15 })
+      /** The night train from Stockholm, down to its last station or on its way home. Out of sight if `u` is nowhere. */
+      const night = (u: number, dir: 1 | -1) => sleeping.forEach((c, i) => { const k = u - (dir * i * 0.56) / LEN; c.visible = k > 0.015 && k < 0.985; ride(c, rail, k, { back: dir < 0 }) })
       const pose = ({ cars, at }: typeof down, u: number, dir: 1 | -1, side: (u: number) => number = () => 0) => cars.forEach((c, i) => { const k = u - dir * at[i]; c.visible = k > 0.015 && k < 0.985; ride(c, rail, k, { back: dir < 0, side: side(k), lift: 0.03 }); c.position.sub(line.position) })
       const watts = Array.from({ length: 14 }, () => { const b = kit.live(line); kit.ball(b, kit.lit('#ffe45c'), 0.05); kit.halo(b, '#ffd23c', 0.45, 0, 0, 0, { always: true, strength: 0.8 }); return b })
       act('railway', line, {
         seconds: 12,
         cues: [[0.1, () => sound.note(57, { voice: 'brass', dur: 0.5, vol: 0.12 })], [0.7, () => sound.note(53, { voice: 'brass', dur: 0.8, vol: 0.12 })], ...Array.from({ length: 16 }, (_, i): Cue => [1.2 + i * 0.6, () => sound.note(i % 2 ? 40 : 43, { voice: 'wood', vol: 0.09 })]), ...[2, 3.5, 5, 6.5, 8].map((s, i): Cue => [s, () => sound.glide(300 + i * 90, 900 + i * 160, { dur: 0.9, vol: 0.035 })]), [10.4, () => sound.tune('72:.5 76:.5 79', { bpm: 220, voice: 'glass' })]],
-        idle(t) { const k = (t / 95 + 0.36) % 1; pose(down, k < 0.5 ? 1.16 - k * 2.5 : -1, -1); pose(up, k >= 0.5 ? (k - 0.5) * 2.5 - 0.08 : -1, 1); for (const w of watts) w.visible = false },
+        idle(t) { const q = (t / 47.5 + 0.72) % 6, k = q % 1, turn = Math.floor(q); pose(down, turn === 0 || turn === 3 ? 1.16 - k * 1.25 : -1, -1); pose(up, turn === 2 || turn === 5 ? k * 1.25 - 0.08 : -1, 1); night(turn === 1 ? 1.1 - k * 1.25 : turn === 4 ? k * 1.25 - 0.02 : -1, turn === 1 ? -1 : 1); for (const w of watts) w.visible = false },
         play(t) {
           // One is held back by its motors all the way down. The other gets what they make.
           const a = lerp(0.78, 0.14, part(t, 0, 12)), b = lerp(0.16, 0.74, part(t, 0, 12))
-          pose(down, a, -1); pose(up, b, 1, (u) => 0.2 * hold(u, 0.27, 0.3, 0.47, 0.5))
+          night(-1, 1); pose(down, a, -1); pose(up, b, 1, (u) => 0.2 * hold(u, 0.27, 0.3, 0.47, 0.5))
           watts.forEach((w, i) => {
             const k = (t * 0.7 + i / watts.length) % 1, u = lerp(a, b, k), v = rail.getPointAt(Math.min(1, Math.max(0, u)))
             w.visible = t > 0.8 && t < 11; w.position.set(v.x, v.y + 0.42 + 0.03 * Math.sin(t * 20 + i), v.z).sub(line.position); w.scale.setScalar(0.6 + 0.4 * Math.sin(k * Math.PI))
