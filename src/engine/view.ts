@@ -29,8 +29,8 @@ export class Scenery {
   private list: Uint32Array
   private top: Float32Array
 
-  /** `cell` is how wide the squares are. */
-  constructor(meshes: T.Mesh[], private cell = CELL) {
+  /** `cell` is how wide the squares are. `sheets` says for each mesh which part of the map it folds away with, if any. */
+  constructor(meshes: T.Mesh[], private cell = CELL, private sheets: (T.Object3D | undefined)[] = []) {
     const size = (m: T.Mesh) => Math.floor((m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3), count = meshes.reduce((n, m) => n + size(m), 0)
     const tri = (this.tri = new Float32Array(count * 9)), both = (this.both = new Uint8Array(count))
     this.owner = new Uint32Array(count)
@@ -84,7 +84,7 @@ export class Scenery {
       const end = Math.min(ti, tj, far)
       if (i >= 0 && j >= 0 && i < this.nx && j < this.nz) {
         const cell = j * this.nx + i
-        if (Math.min(o.y + d.y * t, o.y + d.y * end) <= this.top[cell]) for (let n = this.start[cell]; n < this.start[cell + 1]; n++) if (!skip?.[this.owner[this.list[n]]]) { first = this.meets(this.list[n], o, d, from, first); if (any && first < far) return first }
+        if (Math.min(o.y + d.y * t, o.y + d.y * end) <= this.top[cell]) for (let n = this.start[cell]; n < this.start[cell + 1]; n++) if (!skip?.[this.owner[this.list[n]]] && !this.sheets[this.owner[this.list[n]]]?.userData.folded) { first = this.meets(this.list[n], o, d, from, first); if (any && first < far) return first }
       }
       t = end
       if (ti < tj) { i += si; ti += di } else { j += sj; tj += dj }
@@ -115,22 +115,24 @@ const known = new WeakMap<World, Parts>()
 export function parts(world: World): Parts {
   let found = known.get(world)
   if (!found) {
-    const solids: T.Mesh[] = [], live: T.Mesh[] = []
-    const visit = (o: T.Object3D, moves: boolean, there: boolean) => {
+    const solids: T.Mesh[] = [], live: T.Mesh[] = [], sheets: (T.Object3D | undefined)[] = []
+    const visit = (o: T.Object3D, moves: boolean, there: boolean, sheet?: T.Object3D) => {
       if (o === world.sparks.mesh || o === world.party?.root || o.userData.ghost) return
-      moves ||= !!o.userData.live
-      there &&= o.visible
+      // A whole map that folds away stands as still as any other.
+      if (folds(o)) sheet = o; else { moves ||= !!o.userData.live; there &&= o.visible }
       if (o instanceof T.Mesh && o.geometry.attributes.position?.count) {
         if (moves || !there) live.push(o)
-        if (there && solid(o)) solids.push(o)
+        if (there && solid(o)) { solids.push(o); sheets.push(sheet) }
       }
-      for (const c of o.children) visit(c, moves, there)
+      for (const c of o.children) visit(c, moves, there, sheet)
     }
     visit(world.root, false, true)
-    known.set(world, (found = { scenery: new Scenery(solids), solids, live }))
+    known.set(world, (found = { scenery: new Scenery(solids, CELL, sheets), solids, live }))
   }
   return found
 }
+/** A map that makes room for another one below it says so with `userData.folded`: true while it is away. */
+export const folds = (o: T.Object3D) => o.userData.folded !== undefined
 const solid = (m: T.Mesh) => !(m.material as T.Material).transparent && !(m instanceof T.InstancedMesh)
 const shown = (o: T.Object3D | null): boolean => !o || (o.visible && shown(o.parent))
 const within = (o: T.Object3D | null, group: T.Object3D): boolean => !!o && (o === group || within(o.parent, group))

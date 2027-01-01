@@ -2,6 +2,7 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
+import { onRails } from '@/engine/lane'
 import { doll, face as turnTo, ground, limb, show } from '../parts'
 import place from './location'
 import { AWAY, G, R, at, away, bend, climb, e136, edge, camp, fv63, halt, horn, istra, ladder, land, quay, rails, river, setnes, skin, until } from './land'
@@ -48,6 +49,7 @@ export default defineScene(place, {
     const [viaduct] = track.spans; for (let s = -viaduct.open; s <= viaduct.open + 0.01; s += viaduct.open / 4) { const p = track.spot(viaduct.s + s); if (away(p.x, p.z, e136) < 0.24) continue; const b = kit.box(root, '#a8a498', 0.12, p.y - height(p.x, p.z), 0.22, p.x, height(p.x, p.z) - 0.03, p.z), d = track.spot(viaduct.s + s + 0.1).sub(p); b.rotation.y = Math.atan2(-d.z, d.x) }
     /** A spot on the rails, `s` units from the end of the line at Åndalsnes. */
     const rail = (s: number, off = 0) => track.spot(s, off, 0.022)
+    world.waters('rauma', { lane: onRails([[{ long, at: (d) => { const { x, y, z } = rail(d); return { x, y, z, deep: d - long + 1 } } }, [-16.65, -11.7], [7.45, 15.22]]], [[7.2, 14.7, 'Åndalsnes']]), size: 2.9, far: 2, hills: height })
     /** Puts a carriage on the rails, with its nose towards the town (1) or away from it (-1). */
     const roll = (o: T.Object3D, s: number, dir: 1 | -1 = 1) => track.put(o, s, dir === 1 ? -1 : 1, 0, 0.022, 0.24)
     const nearest = (x: number, z: number) => track.near([x, z])

@@ -1,6 +1,8 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
+import { curved, onRails, sketch } from '@/engine/lane'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import { home } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
@@ -10,7 +12,7 @@ export default defineScene(place, {
   view: { yaw: -42, pitch: 34, distance: 58, target: [1.2, 0.4, 0.8], portrait: { yaw: -42, pitch: 42, distance: 53, target: [1.5, 0, 1] } },
   outside: {},
   sky: { day: ['#6c9cbd', '#dde9ec'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, waters }) {
     // ---------- the map ----------
     // The harbour and the town to scale, 14 units to the kilometre. The outskirts are squeezed twice, directions stay true.
     const R = 22, G = 0.3, town = map({ center: [60.396, 5.32], perKm: 14, near: 0.9, far: 0.16 })
@@ -176,14 +178,14 @@ export default defineScene(place, {
     folk.forEach(([x, z], i) => kit.person(root, x, G + 0.04, z, { coat: ['#ffc928', '#2f8fd0', '#e0442f', '#5b9a63', '#8a5a9e', '#f3ead6'][i % 6], size: 0.8, turn: dice(i, 41) * TAU }).g.traverse((o) => { o.userData.live = false }))
     for (const [x, z, t, c] of [[7.05, 5, 0.7, '#4f8a6a'], [7.35, 5.3, 0.7, '#f3f0e6'], [7.65, 5.6, 0.7, '#2f6fb0'], [8.75, 6.35, 1.2, '#d8402f'], [8.35, 5.45, 1.2, '#e9b23b']] as const) { const g = kit.car(root, c, x, G + 0.03, z); g.userData.live = false; g.rotation.y = t; g.scale.setScalar(0.74) }
     { // The railway station, and the line to Oslo, which goes straight into Ulriken
-      const g = kit.group(root, rails[0], G, rails[1]), grey = '#a59f94', arch = (r: number, d: number, c: Parameters<typeof kit.box>[1], x: number) => (kit.cut(g, c, Array.from({ length: 13 }, (_, i): [number, number] => [Math.cos((i / 12) * Math.PI) * r, 0.42 + Math.sin((i / 12) * Math.PI) * r * 0.75]), d, x, 0, 0).rotation.y = Math.PI / 2)
+      const g = carries(kit.group(root, rails[0], G, rails[1]), 'bergen'), grey = '#a59f94', arch = (r: number, d: number, c: Parameters<typeof kit.box>[1], x: number) => (kit.cut(g, c, Array.from({ length: 13 }, (_, i): [number, number] => [Math.cos((i / 12) * Math.PI) * r, 0.42 + Math.sin((i / 12) * Math.PI) * r * 0.75]), d, x, 0, 0).rotation.y = Math.PI / 2)
       g.rotation.y = -Math.atan2(1.95, 2.1)
       for (const s of [-1, 1]) kit.box(g, grey, 1.3, 0.44, 0.1, 0, 0, s * 0.42)
       arch(0.46, 1.28, kit.window, 0); for (const x of [-0.3, 0.1, 0.5]) arch(0.475, 0.05, '#6f7a80', x)
       kit.box(g, grey, 0.14, 0.62, 1.02, -0.66, 0, 0); arch(0.5, 0.14, grey, -0.66); for (const s of [-1, 1]) kit.box(g, '#8f897e', 0.2, 0.75, 0.2, -0.66, 0, s * 0.46); kit.box(g, '#3f3a36', 0.16, 0.3, 0.3, -0.67, 0, 0); kit.disk(g, '#fffaf0', 0.09, 0.17, -0.65, 0.62, 0, 0.09, 14).rotation.z = Math.PI / 2
       kit.box(g, '#7d776c', 2.6, 0.03, 0.3, 1.2, 0.01, 0); for (const s of [-0.06, 0.06]) kit.box(g, '#d5d9dc', 2.6, 0.02, 0.02, 1.2, 0.04, s)
       kit.box(g, '#6a9a55', 0.7, 0.5, 0.6, 2.3, 0, 0); kit.box(g, '#a39d90', 0.12, 0.56, 0.66, 1.92, 0, 0); kit.box(g, '#17151a', 0.05, 0.36, 0.3, 1.85, 0.04, 0)
-      const train = kit.live(g); for (const n of [-1, 0, 1] as const) vehicles.railcar(kit, train, 'vy', { len: 0.39, h: 0.2, w: 0.16, x: n * 0.4, nose: n })
+      const train = kit.live(g); for (const n of [-1, 0, 1]) (n > 0 ? vehicles.engine : vehicles.railcar)(kit, kit.live(train), 'bergen', { len: 0.39, h: 0.2, w: 0.16, x: n * 0.4 })
       every((t) => { const w = (t / 34) % 1; train.position.x = 3 * (ramp(w, 0.3, 0.42) - ramp(w, 0.8, 0.92)) })
     }
     { // Kjøttbasaren, the meat bazaar, between the wharf and the market
@@ -202,8 +204,13 @@ export default defineScene(place, {
       g.userData.live = false; kit.box(g, stripe, len * 0.66, len * 0.03, len * 0.343, -len * 0.165, top - len * 0.035, 0)
       for (let k = 0; k < decks; k++) { const w = len * (0.8 - k * 0.09), y = top + k * 0.17; kit.box(g, '#fbf9f2', w, 0.17, b - k * 0.03, -len * 0.06, y, 0); kit.box(g, kit.window, w + 0.02, 0.07, b - k * 0.03 + 0.02, -len * 0.06, y + 0.05, 0) }
       kit.box(g, funnel, len * 0.08, 0.32, b * 0.42, -len * 0.26, top + decks * 0.17, 0); kit.rod(g, '#e8e4da', [len * 0.12, top + decks * 0.17, 0], [len * 0.12, top + decks * 0.17 + 0.3, 0], 0.015)
+      return g
     }
-    liner(-9.75, 7.1, -1.15, 2.5, '#26262b', '#c8372d', '#c8372d', 2)
+    carries(liner(-9.55, 7.3, -Math.PI / 2, 2.5, '#26262b', '#c8372d', '#c8372d', 2), 'coast', 'fjord')
+    vehicles.quay(kit, root, -8.75, 7.35, -Math.PI / 2, 2.5, 0.82, G)
+    // The way out: past Nordnes and north through Byfjorden.
+    waters('coast', { lane: sketch([[-9.42, 7.3, 'Bergen'], [-9.7, 5.6], [-11.4, 2.6], [-13.6, -1.6], [-16, -6.5], [-15, -12], [-11, -17], [-8.5, -24]]), size: 4.6, far: 3.4 }); waters('fjord', { lane: sketch([[-8.5, -24], [-11, -17], [-15, -12], [-16, -6.5], [-13.6, -1.6], [-11.4, 2.6], [-9.7, 5.6], [-9.42, 7.3, 'Bergen']]), size: 4.6, far: 3.4 })
+    { const [a, b] = [rails[0], rails[1]], turn = Math.atan2(1.95, 2.1), on = (d: number): [number, number] => [a + Math.cos(turn) * d, b + Math.sin(turn) * d]; waters('bergen', { lane: onRails([[{ long: 4, at: (d) => ({ x: on(4 - d)[0], y: G + 0.03, z: on(4 - d)[1], deep: Math.max(2.1 - d, d - 3.35) }) }]], [[...on(0.5), 'Bergen']]), size: 1.35, far: 1.6 }) }
     // Skoltegrunnskaien, where the cruise ships tie up next to the fortress.
     kit.box(root, '#b5b0a5', 3.2, G + 0.02, 0.5, -5.7, 0, -8.6); liner(-6.2, -9.5, 0, 3.7, '#fbf9f2', '#2f5f9c', '#2f5f9c', 4)
 
@@ -260,6 +267,7 @@ export default defineScene(place, {
     for (let i = 0; i < 420; i++) { const x = -18 + 36 * dice(i, 21), z = -18 + 39 * dice(i, 22); if (ground(x, z) < G + 0.8 && claim(x, z, 0.17)) bush(x, z, 0.5 + 0.25 * dice(i, 23)) }
 
     const bybane = ([-1, 0, 1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'bybanen', { len: 0.48, h: 0.21, w: 0.19, y: 0.04, nose })), rides = tracks.getLength()
+    waters('tram-bergen', { lane: onRails([[curved(tracks, G + 0.1)]], [[5.3, 6.5, 'Byparken'], [6.3, 13.1, 'Danmarks plass'], [6.4, 17.3, 'Brann stadion'], [5, 20.2, 'Hop']]), far: 1.5, hills: ground })
     every((t) => {
       // Out and back, with a rest at each end.
       const k = lerp(0.8, rides - 0.8, smooth(Math.min(1, Math.max(0, 1.15 * Math.abs(((t / 44) % 1) * 2 - 1) - 0.075))))

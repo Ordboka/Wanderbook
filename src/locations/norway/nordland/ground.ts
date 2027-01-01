@@ -3,6 +3,7 @@ import type * as T from 'three'
 import { dice, inReach, ramp } from '@/engine/ease'
 import type { ReliefData, ReliefLook } from '@/engine/relief'
 import { readRelief } from '@/engine/relief'
+import { strait } from '@/engine/lane'
 import data from './relief.json'
 import { railway } from './ways'
 
@@ -16,6 +17,8 @@ export type Site = readonly [lat: number, lon: number, r: number, y: number]
 const SPECKS = [[-7.12, -1.19, 0.2], [-3.32, 0.22, 0.25], [-4.76, 7.35, 0.25], [-2.37, 8.78, 0.25], [-23.96, -4.04, 0.2], [2.91, 1.43, 0.4], [11.08, 2.13, 0.35], [8.73, 3.09, 0.4], [8, 4.74, 0.4], [-5.16, 7.13, 0.4], [-4.61, 1.05, 0.5], [6.29, 1.78, 0.45], [8.53, 2.06, 0.5], [6.15, 2.7, 0.5]]
 /** Under the models of the pages in here: how wide and how high. Vesterålen lies in a bay, and Narvik on a hill of its own, because its model stands on a high rock. */
 const PADS: Site[] = [[68.0, 13.2, 0.6, 0.04], [68.95, 15.15, 0.66, -0.06], [67.28, 14.5, 0.5, 0.1], [66.0, 13.0, 0.68, 0.55]], NARVIK = [68.4385, 17.4273] as const
+/** The Raftsund, and the sounds from Stokmarknes past Sortland and Risøyhamn. The coastal ship goes this way, and they are too narrow for this map. */
+const SOUNDS = [strait([[-14.4, -0.2], [-15.4, 0.05], [-16.4, 0.4], [-17.4, 0.9]]), strait([[-18.4, 0.8], [-19.3, 0.5], [-20.1, 0.55], [-21.2, 0.8], [-22.2, 0.75], [-23.1, 0.4], [-23.5, -0.5]]), strait([[13.2, 1.4], [12.4, 1.0], [11.6, 0.6]], 0.26)]
 /** [latitude, longitude, how many houses] */
 export type Village = readonly [lat: number, lon: number, n: number]
 export interface Home { x: number; z: number; turn: number; i: number; village: number }
@@ -26,7 +29,7 @@ export function ground(sites: readonly Site[], villages: readonly Village[], kee
   const raw = read(), spot = ([a, b, r, y]: Site) => { const [x, z] = raw.at(a, b); return { x, z, r, y } }
   const level = (spots: ReturnType<typeof spot>[], soft: number) => (y: number, x: number, z: number) => spots.reduce((v, l) => { if (!inReach(x - l.x, z - l.z, l.r + soft)) return v; const d = Math.hypot(x - l.x, z - l.z); return d < l.r + soft ? v + (l.y - v) * (1 - ramp(d, l.r, l.r + soft)) : v }, y)
   const [nx, nz] = raw.at(...NARVIK), knoll = (y: number, x: number, z: number) => { const d = Math.hypot(x - nx, z - nz); return d > 1.35 ? y : d < 0.16 ? 0.28 : Math.max(y, 0.72 * (1 - ramp(d, 0.5, 1.3))) }
-  const pads = level([...sites, ...PADS].map(spot), 0.55), real = (y: number, x: number, z: number) => knoll(pads(y, x, z), x, z), flat = (y: number, x: number, z: number) => (y > 0 && SPECKS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.12) ? -0.2 : real(y, x, z)), rail = railway(read(flat).height), bedded: ReliefLook['shape'] = (y, x, z) => rail.bed(flat(y, x, z), x, z), first = read(bedded)
+  const pads = level([...sites, ...PADS].map(spot), 0.55), real = (y: number, x: number, z: number) => SOUNDS.reduce((v, open) => open(v, x, z), knoll(pads(y, x, z), x, z)), flat = (y: number, x: number, z: number) => (y > 0 && SPECKS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.12) ? -0.2 : real(y, x, z)), rail = railway(read(flat).height), bedded: ReliefLook['shape'] = (y, x, z) => rail.bed(flat(y, x, z), x, z), first = read(bedded)
   const taken = [...keep, ...sites.map(([a, b, r]) => [a, b, r + 0.25] as const)].map(([a, b, r]) => [...raw.at(a, b), r])
   const free = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r) && raw.out(x, z) < RIM.r - 0.7 && rail.free(x, z) > r
   const homes: Home[] = []

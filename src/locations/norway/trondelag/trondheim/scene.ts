@@ -1,9 +1,12 @@
+import { carries } from '@/core/voyage'
+import { curved, onRails, sketch } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
+import { graakallen } from './tram'
 
 // True to the map: north is -z. Seen from the south-west, across the bend of the river, with the fjord behind.
 type Spot = [lat: number, lon: number]
@@ -19,8 +22,8 @@ const BRATTORA = shore([[63.4325, 10.3811], [63.4339, 10.3874], [63.4358, 10.391
 // Drawn on the map above, then nudged off the river, which is twice as wide here as it should be.
 /** The Gråkallen tram: Kongens gate, Ila, up along Byåsen, and into the woods at Lian. */
 const TRAM: [number, number][] = [[-4.7, -2.83], [-6.5, -2.39], [-8.4, -1.95], [-9.8, -2.3], [-11.3, -2.6], [-12.8, -2.2], [-13.9, -0.9], [-14.1, 0.9], [-13.6, 2.9], [-12.7, 5], [-11.4, 7.2], [-10.2, 9.2], [-8.9, 11], [-8, 12.8], [-8.3, 14.2], [-9.7, 14.9], [-11.5, 14.3], [-13.1, 13], [-14.5, 11.5]]
-/** The railway: from Sweden in the east, past the station, over the canal at Skansen, and south along Øya. */
-const RAIL: [number, number][] = [[19.3, -6.2], [17.2, -7.5], [15, -8.7], [12.6, -8.7], [9.8, -7.9], [8, -7.95], [6.8, -8.4], [5.3, -9.3], [4, -9.95], [2.2, -10.45], [0.2, -10.6], [-1.6, -10.35], [-3.4, -9.5], [-5, -8.35], [-6.6, -7], [-7.9, -5.8], [-8.9, -4.6], [-10, -3.6], [-10.9, -2.6], [-11.3, -1.5], [-11.3, -0.2], [-11, 1.2], [-10.3, 3], [-9, 5.3], [-7.7, 7.5], [-6.75, 9.2], [-6.1, 10.4], [-5.5, 11.8], [-5.3, 13.2], [-5.45, 14.8], [-5.2, 17], [-4.9, 19.4]]
+/** The railway: from Sweden in the east, past the station, over the canal at Skansen, and south past Marienborg. It stays on this side of the river all the way. */
+const RAIL: [number, number][] = [[19.3, -6.2], [17.2, -7.5], [15, -8.7], [12.6, -8.7], [9.8, -7.9], [8, -7.95], [6.8, -8.4], [5.3, -9.3], [4, -9.95], [2.2, -10.45], [0.2, -10.6], [-1.6, -10.35], [-3.4, -9.5], [-5, -8.35], [-6.6, -7], [-7.9, -5.8], [-8.9, -4.6], [-10, -3.6], [-10.9, -2.75], [-11.9, -2.05], [-12.8, -1.25], [-13.35, -0.1], [-13.35, 1.2], [-12.75, 3.1], [-11.75, 5.2], [-10.5, 7.3], [-9.15, 9.2], [-7.7, 11.1], [-6.6, 12.7], [-5.8, 14.2], [-5.4, 15.6], [-5.2, 17], [-4.9, 19.4]]
 const ROADS: [number, number][][] = [
   [[-5.98, -2.52], [-5.55, -0.5], [-5.8, 1.5], [-5.5, 3.4], [-4.5, 4.7], [-3.15, 5.7], [-2.85, 8.3], [-3, 10], [-2.3, 11.5], [-0.8, 13.4], [0, 15.2], [-0.5, 17.5], [-0.6, 20.1]], // Prinsens gate, Elgeseter bridge, and south past the stadium
   [[3.5, -7], [6.2, -6.2], [7.4, -6.25], [8.6, -6.75], [10.2, -6.9], [12.2, -6.8], [14.9, -6.6], [17.4, -5.6], [19.4, -4.9]], // Innherredsveien, from Bakke bridge
@@ -33,7 +36,7 @@ const inside = (land: [number, number][], x: number, z: number) => land.reduce((
 export default defineScene(place, {
   view: { yaw: -28, pitch: 41, distance: 53, target: [0.6, 0, -1.2], portrait: { distance: 44, target: [0.2, 0, 3.4] } },
   outside: { water: [{ line: [[-1.9, 15.5], [-2.5, 17.6], [-2.8, 19.2], [-2.8, 20.4]], width: 1.1 }] },
-  build({ kit, root, sound, sparks, secret, act, sight, every, night, locate }) {
+  build({ kit, root, sound, sparks, secret, act, sight, every, night, locate, waters }) {
     const R = 20.5, G = 0.3, sea = kit.water('#2f7597', '#86c4cf')
     /** A piece of the scene with its own drawing: `from` on the drawing lands on `to` on the map, turned and scaled about the ground. */
     const frame = (from: [number, number], to: [number, number], turn: number, size = 1) => { const g = kit.group(root, to[0], G, to[1]); g.rotation.y = turn; g.scale.setScalar(size); return kit.group(g, -from[0], -G, -from[1]) }
@@ -126,6 +129,7 @@ export default defineScene(place, {
     const lines = [...ROADS, RAIL, TRAM], roads = ROADS.map((r) => along(r)), rail = along(RAIL, 0.05, 0.05), tramway = along(TRAM)
     for (const [i, c] of roads.entries()) { ribbon(c, i > 1 ? 0.34 : 0.42, '#8f8f92'); if (i < 2) ribbon(c, 0.03, '#f4efe2', 0.012) }
     ribbon(rail, 0.24, '#a39c92'); ribbon(rail, 0.13, '#6d6a66', 0.012); ribbon(tramway, 0.2, '#b9b0a4'); ribbon(tramway, 0.11, '#77736e', 0.012)
+    { const rails = curved(rail, 0.03), home: [number, number, string][] = [[0.2, -10.6, 'Trondheim']]; waters('nordland', { lane: onRails([[rails, [0.2, -10.6], [19.3, -6.2]]], home), size: 2, far: 2 }); for (const id of ['dovre', 'roros']) waters(id, { lane: onRails([[rails, [-4.9, 19.4], [0.2, -10.6]]], home), size: 2, far: 2 }) }
     // Where the train crosses water there is a girder bridge under it. The one at Skansen can be lifted for boats.
     for (let i = 0, n = 200; i < n; i++) { const p = rail.getPoint((i + 0.5) / n); if (dry(p.x, p.z)) continue; const d = rail.getTangent((i + 0.5) / n), g = kit.group(root, p.x, 0, p.z); g.rotation.y = Math.atan2(d.x, d.z); kit.box(g, '#7d8894', 0.3, 0.1, 0.36, 0, G - 0.06, 0); for (const x of [-0.16, 0.16]) kit.box(g, '#7d8894', 0.025, 0.13, 0.36, x, G + 0.04, 0); if (i % 3 === 0) kit.box(g, '#9a958c', 0.22, G + 0.05, 0.08, 0, -0.05, 0) }
     const stay: [number, number, number][] = [[-2.6, 2.1, 3.4], [-5.2, 8.75, 1.9], [-2.1, 9.15, 0.95], [2.3, 14.9, 2.1], [12.8, 5, 1.2], [9.1, 2, 1.9], [knoll[0], knoll[1], 2.9], [8.7, -10, 2.3], [15.8, -12.9, 2.1], [-9.4, -1.8, 1.1], [-11, 12.2, 1.45], [6.6, -7.4, 1.1], [5.5, 0.8, 1.4], [13.1, -12.3, 0.8]]
@@ -173,11 +177,14 @@ export default defineScene(place, {
     kit.area(fort, '#a7a398', Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * TAU, r = i % 2 ? 0.82 : 1.25; return [Math.cos(a) * r, Math.sin(a) * r] as [number, number] }), { h: 0.3, soft: false }); kit.disk(fort, '#86b267', 0.75, 0.32)
     kit.box(fort, '#f4f0e6', 0.8, 0.85, 0.7, 0, 0.3, 0); for (const y of [0.55, 0.85]) for (const k of [-0.24, 0, 0.24]) { kit.box(fort, kit.window, 0.09, 0.12, 0.72, k, y, 0); kit.box(fort, kit.window, 0.82, 0.12, 0.09, 0, y, k) } const hat = kit.cone(fort, '#4d5560', 0.62, 0.34, 0, 1.15, 0, 4); hat.rotation.y = Math.PI / 4; kit.flag(fort, 0.75, 0.3, 0.45, { h: 1.1 })
     // Brattøra: the railway station, and Rockheim with its box of light on top.
-    for (const [x, w, h] of [[-1.05, 0.95, 0.5], [0, 0.75, 0.8], [1.05, 0.95, 0.5]]) kit.block(root, '#e2c79b', w, h, 0.5, 0.15 + x, -9.98 - 0.03 * x, { y: G, turn: 0.03, roof: '#8a5648' })
+    const central = carries(kit.group(root, 0.15, 0, -9.98), 'nordland'); for (const [x, w, h] of [[-1.05, 0.95, 0.5], [0, 0.75, 0.8], [1.05, 0.95, 0.5]]) kit.block(central, '#e2c79b', w, h, 0.5, x, -0.03 * x, { y: G, turn: 0.03, roof: '#8a5648' })
     kit.box(root, '#b9b2a6', 3.4, 0.06, 0.16, 0.2, G, -10.36); kit.box(root, '#b9b2a6', 3, 0.06, 0.16, 0.2, G, -10.85)
     kit.box(root, '#8b98a8', 2.6, 0.03, 0.3, 0.2, G + 0.42, -10.88); for (const x of [-0.9, 0.2, 1.3]) kit.rod(root, '#5d626b', [x, G, -10.88], [x, G + 0.42, -10.88], 0.02)
     // The coastal ship is in, at the pier behind the station.
-    const coaster = kit.group(root, -1.6, 0.02, -13.1); coaster.rotation.y = 0.36
+    const coaster = carries(kit.group(root, -0.17, 0.02, -12.69), 'coast'); coaster.rotation.y = 0.33; vehicles.quay(kit, root, 0, -12.2, 0.33 + Math.PI, 2.5, 0.42, G)
+    // In from the west and out past Munkholmen.
+    waters('tram-trondheim', { lane: onRails([[curved(tramway)]], [[-4.7, -2.83, 'St. Olavs gate'], [-13.9, -0.9, 'Ila'], [-8.3, 14.2, 'Munkvoll'], [-14.5, 11.5, 'Lian']]), far: 1.5, hills: up })
+    waters('coast', { lane: sketch([[-20, -21], [-11, -15.2], [-5.6, -13], [-3, -12.15], [-1.4, -12.32], [-0.19, -12.73, 'Trondheim', [-0.32, -0.95]], [0.75, -13.1], [1.2, -14.2], [0.8, -15.4], [-0.4, -18.6], [-3.5, -22], [-8, -27]]), size: 4.4, far: 2.8 })
     kit.area(coaster, '#22262f', [[-1.5, -0.27], [0.9, -0.27], [1.6, 0], [0.9, 0.27], [-1.5, 0.27]], { y: -0.05, h: 0.3, soft: false }); kit.area(coaster, '#c8372d', [[-1.48, -0.28], [0.92, -0.28], [1.62, 0], [0.92, 0.28], [-1.48, 0.28]], { y: 0.2, h: 0.04, soft: false }); kit.box(coaster, '#fbf8f0', 2.1, 0.34, 0.44, -0.3, 0.25, 0); kit.box(coaster, '#fbf8f0', 1.3, 0.2, 0.4, 0, 0.59, 0); for (const [w, y, d] of [[1.95, 0.36, 0.46], [1.95, 0.49, 0.46], [1.2, 0.66, 0.42]]) kit.box(coaster, kit.window, w, 0.05, d, y > 0.6 ? 0 : -0.3, y, 0); kit.box(coaster, '#c8372d', 0.26, 0.3, 0.2, -0.45, 0.79, 0); kit.box(coaster, '#22262f', 0.27, 0.07, 0.21, -0.45, 1.05, 0)
     // Solsiden: glass and brick on the old shipyard, tables in the sun, and the crane they kept. A bridge full of flowers leads there.
     for (const [x, z, c, h] of [[6.62, -6.98, '#a8553f', 0.62], [6.72, -7.75, '#d8c7a8', 0.85]] as [number, number, string, number][]) { kit.block(root, c, 0.62, h, 0.6, x, z, { y: G, turn: 0.1, lit: 0.9 }); for (const k of [-0.18, 0.18]) { kit.rod(root, '#fff6e4', [x - 0.48, G, z + k], [x - 0.48, G + 0.3, z + k], 0.012); kit.cone(root, k > 0 ? '#e8b84c' : '#d8573c', 0.15, 0.09, x - 0.48, G + 0.27, z + k, 8) } }
@@ -213,18 +220,18 @@ export default defineScene(place, {
       o.position.set(p.x - d.z * lane, p.y, p.z + d.x * lane); o.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(Math.max(-1, Math.min(1, d.y)))); o.rotation.order = 'YXZ'
       o.scale.setScalar(Math.max(0.01, size * Math.min(1, k / fade, (1 - k) / fade))); o.visible = k > 0 && k < 1
     }
-    const train = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'trondelag', { len: 0.64, h: 0.18, w: 0.19, nose })), LENGTH = rail.getLength(), RUN_TIME = 26
+    const train = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'trondelag', { len: 0.64, h: 0.18, w: 0.19, nose })), north = [0, 1, 2].map((i) => (i % 2 ? vehicles.railcar : vehicles.engine)(kit, kit.live(root), 'nordland', { len: 0.64, h: 0.18, w: 0.19 })), LENGTH = rail.getLength(), RUN_TIME = 26
     const traffic = [[0, '#d8573c', 0.055, 0.1], [0, '#3b7ea1', 0.05, 0.6], [1, '#f4efe2', 0.06, 0.3], [1, '#6f9e5b', 0.05, 0.8], [3, '#e9b23b', 0.05, 0.2], [3, '#c9ccd2', 0.045, 0.7], [4, '#7a5aa8', 0.08, 0.5]].map(([road, c, speed, at], i) => ({ car: kit.car(root, c as string), curve: roads[road as number], speed: speed as number, at: at as number, back: i % 2 === 1 }))
     every((t) => {
-      // One train every 40 seconds, in turn from each side.
+      // One train every 40 seconds, in turn from each side: first the one to and from Bodø, then the local one.
       const lap = Math.floor(t / 40), k = (t % 40) / RUN_TIME
-      train.forEach((c, i) => drive(c, rail, k - (i * 0.66) / LENGTH, 0.95, 0, lap % 2 === 1, 0.025))
+      const far = Math.floor(lap / 2) % 2 === 0; for (const c of far ? train : north) c.visible = false
+      ;(far ? north : train).forEach((c, i) => drive(c, rail, k - (i * 0.66) / LENGTH, 0.95, 0, lap % 2 === 1, 0.025))
       for (const { car, curve, speed, at, back } of traffic) drive(car, curve, (t * speed * 0.5 + at) % 1, 0.52, 0.09, back)
     })
 
     // ---------- the tram that came back ----------
-    const depot = kit.live(root), shine = kit.glow('#ffd58a', '#7d99a8'), cars = [0, 1].map(() => { const g = kit.live(depot); kit.box(g, '#f7f5ee', 0.5, 0.22, 0.2, 0, 0.06, 0); kit.box(g, '#2f7a5f', 0.505, 0.05, 0.205, 0, 0.06, 0); kit.box(g, shine, 0.46, 0.085, 0.207, 0, 0.15, 0); kit.box(g, shine, 0.51, 0.085, 0.16, 0, 0.15, 0); kit.box(g, '#c9ccd2', 0.46, 0.03, 0.17, 0, 0.28, 0); kit.box(g, '#2b2a33', 0.4, 0.05, 0.13); return g })
-    const bow = kit.group(cars[0]); kit.rod(bow, '#33394a', [0, 0.3, 0], [0.12, 0.4, 0], 0.01); kit.rod(bow, '#33394a', [0.12, 0.4, 0], [0, 0.5, 0], 0.01)
+    const depot = carries(kit.live(root), 'tram-trondheim'), cars = [0, 1].map((i) => { const g = kit.live(depot); graakallen(kit, g, i); return g })
     const stopAt = Array.from({ length: 201 }, (_, i) => i / 500).reduce((a, b) => (Math.abs(tramway.getPoint(a).x + 9.35) < Math.abs(tramway.getPoint(b).x + 9.35) ? a : b)), stopped = tramway.getPoint(stopAt), way = tramway.getTangent(stopAt), TL = tramway.getLength()
     const halt = kit.live(root, stopped.x, stopped.y - 0.05, stopped.z); halt.rotation.y = Math.atan2(-way.z, way.x) + Math.PI // its +x runs back to town, its +z is towards the river
     halt.rotation.y += Math.cos(halt.rotation.y) < 0 ? Math.PI : 0

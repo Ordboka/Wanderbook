@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { paint as solid } from '@/engine/bake'
@@ -5,12 +6,15 @@ import { readBorder } from '@/engine/border'
 import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import { fairway, onRails, round } from '@/engine/lane'
+import { wayfinder } from '@/engine/wayfinder'
 import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
 import place from './location'
 import { ship } from './models'
-import { falls, many, surface, trail, wayfinder, type Country } from './parts'
+import { falls, many, surface, trail, type Country } from './parts'
 import data from './relief.json'
+import seaways from './seaways.json'
 import { sights } from './sights'
 import { tales } from './tales'
 
@@ -71,11 +75,12 @@ export default defineScene(place, {
 
     // ---------- the Bergen Line ----------
     const lay = wayfinder((x, z) => { const h = height(x, z); return h < 0.03 ? -0.2 : h }, 19.4, 0.16, { steep: 9, high: 0.25, wet: 14, inside: (x, z) => land.out(x, z) < RIM.r - 0.3 })
-    const STOPS: P2[] = [[7.3, 7.55], [5.65, 4.7], [5.1, 3.6], [3.35, 2.9], [4.66, 0.4], [4.64, -0.45], [6.25, -7.6], [6.15, -9.4], at(60.51, 7.87), at(60.53, 8.21), at(60.63, 8.56), [2.8, -19.05]], way: P2[] = STOPS.slice(1).flatMap((b, i) => lay(STOPS[i], b).slice(i ? 1 : 0))
+    const STOPS: P2[] = [[7.3, 7.55], [5.65, 4.7], [5.1, 3.6], [3.35, 2.9], [4.66, 0.4], [4.64, -0.45], [3.85, -1.35], [2.95, -1.75], [3.1, -3.3], at(60.735, 7.123), [3.2, -6.5], [5.6, -7.25], [6.15, -9.4], at(60.51, 7.87), at(60.53, 8.21), at(60.63, 8.56), [2.8, -19.05]], way: P2[] = STOPS.slice(1).flatMap((b, i) => lay(STOPS[i], b).slice(i ? 1 : 0))
     const rail = trail(kit, root, '#6b5f58', way, 0.14, ground, 0.07) as T.Mesh & { curve: T.Curve<T.Vector3> }, steel = trail(kit, root, '#c9c5ba', way, 0.05, ground, 0.09); { const a = rail.geometry.attributes.position, b = steel.geometry.attributes.position; for (let i = 0; i < b.count; i++) b.setY(i, a.getY(i) + 0.015) }
     // An engine at both ends, as the line ends at both: the train goes back without turning.
     const cars = [0, 1, 2, 3].map((i) => { const g = kit.live(root), size = { len: 0.28, h: 0.13, w: 0.11, y: 0.02 }; return i % 3 ? vehicles.railcar(kit, g, 'bergen', size) : vehicles.engine(kit, g, 'bergen', size) }), long = rail.curve.getLength()
     const bed = rail.geometry.attributes.position, over = (k: number) => { const f = Math.min(0.9999, Math.max(0, k)) * (bed.count / 2 - 1), i = Math.floor(f); return lerp(bed.getY(i * 2), bed.getY(i * 2 + 2), f - i) + 0.015 }
+    world.waters('bergen', { lane: onRails([[{ long, at: (d) => ({ ...rail.curve.getPointAt(Math.min(1, d / long)), y: over(d / long) }) }, [2.8, -19.05], [7.3, 7.55]]], [[6.05, -8, 'Finse'], [4.66, 0.4, 'Voss']]), size: 1.1, far: 1.3 })
 
     // ---------- villages, forest and falling water ----------
     const [qx, qz] = at(61.6, 5.03), ROADS: P2[][] = [[[bx - 1.29, bz + 0.03], [bx - 1.62, bz - 0.2], [bx - 1.92, bz - 0.6], [bx - 2.02, bz - 1.2]], [[bx + 1.29, bz + 0.03], [bx + 1.56, bz + 0.12], [bx + 1.85, bz + 0.35], [bx + 2.3, bz + 0.5]]]
@@ -114,12 +119,15 @@ export default defineScene(place, {
     const wet = (x: number, z: number) => height(x, z) < -0.02, steer = wayfinder((x, z) => (!wet(x, z) ? 4 : [[0.22, 0], [-0.22, 0], [0, 0.22], [0, -0.22]].every(([a, b]) => wet(x + a, z + b)) ? 0 : 0.6), 18, 0.13, { steep: 0, high: 9, wet: 0 })
     const afloat = (lat: number, lon: number): P2 => { const [x, z] = at(lat, lon); for (let i = 0; i < 900; i++) { const a = i * 2.4, r = 0.05 * Math.sqrt(i), u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; if (wet(u, v) && wet(u + 0.16, v) && wet(u - 0.16, v)) return [u, v] } return [x, z] }
     const sail = (...stops: [number, number][]) => { const p = stops.map(([a, b]) => afloat(a, b)); return lane(p.slice(1).flatMap((b, i) => steer(p[i], b).slice(i ? 1 : 0))) }
+    // The coastal ship begins in Bergen, calls at Florø and Måløy on the way north, and sails out of the map round Stad.
+    const seaway = fairway(seaways.coast, { height, size: 1.3 })
+    world.waters('coast', { lane: seaway, size: 1.3, far: 1.4 }); world.waters('fjord', { lane: fairway(seaways.fjord, { height, size: 1.3 }), size: 1.3, far: 1.4 })
+    const express = carries((root.userData.country as Country).express, 'coast', 'fjord'), sails = round(express, seaway, { size: 0.62 })
     const boats = [
-      { g: (root.userData.country as Country).express, s: 0.62, w: 0.02, c: lane([[20.9, 11.4], [17.2, 12.9], [12, 13.6], [6, 13.7], [0, 13.75], [-3, 13.4], [-6.5, 15.3], [-11, 16.2], [-15, 14.4], [-18.6, 12]]) },
       { g: ship(kit, root, 'cat'), s: 0.75, w: 0.045, c: sail([61.12, 6.0], [61.13, 6.4]) },
       { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.1, c: sail([61.12, 6.55], [61.19, 6.55]) }, { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.085, c: sail([59.93, 5.55], [59.84, 5.85]) }, { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.09, c: lane([[6.95, -0.6], [7.3, 0], [7.6, 0.75]]) },
     ]
-    for (const { c } of boats.slice(1)) for (let k = 0; k <= 30; k++) { const p = c.getPointAt(k / 30); taken.push([p.x, p.z, 0.16]) }
+    for (const { c } of boats) for (let k = 0; k <= 30; k++) { const p = c.getPointAt(k / 30); taken.push([p.x, p.z, 0.16]) }
     // Each waterfall looks for the steepest side near its real place, down to a fjord if there is one, on a side that we can see, and not where a boat comes by.
     for (const [a, b, w] of [[61.38, 7.44, 0.045], [60.43, 7.22, 0.05], [59.95, 6.58, 0.045], [59.85, 6.33, 0.05], [60.84, 6.72, 0.045], [60.75, 6.45, 0.04], [61.02, 6.6, 0.04], [61.35, 6.1, 0.04], [60.25, 6.15, 0.04], [61.75, 6.65, 0.045], [61.1, 6.2, 0.04], [60.96, 7.0, 0.045]] as const) {
       const [x, z] = at(a, b); let best = 0, from: P2 = [x, z], to: P2 = [x, z]
@@ -131,8 +139,9 @@ export default defineScene(place, {
     const berg = spot(60.393, 5.324), grey = kit.live(root, berg.x, 4.2, berg.z), drops = many(grey, new T.BoxGeometry(0.014, 0.16, 0.014), new T.MeshBasicMaterial({ color: '#cfe6f0', transparent: true, opacity: 0.7 }), 46), m = new T.Matrix4(); kit.cloud(grey, 0, 0, 0, 0.75, '#aab4bd')
     const clouds = [[61.9, 7.4, 1.1], [60.3, 7.6, 1.2], [59.5, 6.6, 1.0]].map(([a, b, s]) => { const [x, z] = at(a, b); return { g: kit.cloud(root, x, 4.4 + s * 0.5, z, s), x } })
     every((t) => {
-      // The ferries are the same at both ends and never turn. The others swing round slowly where they lie.
-      boats.forEach(({ g, s, w, c }, i) => { const q = t * w * TAU * 0.5 + i * 1.3, k = 0.5 - 0.5 * Math.cos(q), d = c.getTangentAt(k); c.getPointAt(k, g.position); g.position.y = 0.012 * Math.sin(t * 1.7 + i); g.rotation.y = Math.atan2(-d.z, d.x) + (i < 2 ? Math.PI * (1 - ramp(Math.sin(q), -0.35, 0.35)) : 0); g.scale.setScalar(s) })
+      // The ferries are the same at both ends and never turn. The fast boat swings round slowly where it lies.
+      sails(t)
+      boats.forEach(({ g, s, w, c }, i) => { const q = t * w * TAU * 0.5 + i * 1.3, k = 0.5 - 0.5 * Math.cos(q), d = c.getTangentAt(k); c.getPointAt(k, g.position); g.position.y = 0.012 * Math.sin(t * 1.7 + i); g.rotation.y = Math.atan2(-d.z, d.x) + (i < 1 ? Math.PI * (1 - ramp(Math.sin(q), -0.35, 0.35)) : 0); g.scale.setScalar(s) })
       const k0 = 0.15 / long + (0.5 - 0.5 * Math.cos(t * 0.045)) * (1 - 1.2 / long)
       cars.forEach((g, i) => { const k = k0 + (i * 0.3) / long, p = rail.curve.getPointAt(k), ka = k - 0.12 / long, kb = k + 0.12 / long, a = rail.curve.getPointAt(Math.max(0, ka)), b = rail.curve.getPointAt(Math.min(1, kb)), ya = over(ka), yb = over(kb); g.position.set(p.x, Math.max(over(k), (ya + yb) / 2), p.z); g.rotation.set(0, Math.atan2(-(b.z - a.z), b.x - a.x), Math.atan2(yb - ya, Math.hypot(b.x - a.x, b.z - a.z)), 'YXZ') })
       gulls.forEach((g, i) => { const n = nests[i % 3], a = t * 0.4 + i * 1.9, r = 1 + i * 0.2; g.position.set(n.x + Math.cos(a) * r, 1.7 + 0.18 * i + 0.1 * Math.sin(t + i), n.z + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })

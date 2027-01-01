@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
+import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 
 type V2 = [number, number]
@@ -190,6 +191,8 @@ export default defineScene(place, {
     kit.box(root, '#a9a69c', 2.3, 0.2, 0.3, 11.5, 0.06, 2.8)
     for (const [x, z, w, h, d, c] of [[12.25, 2.25, 0.42, 1.25, 0.42, '#e6e3da'], [11.65, 2.25, 0.5, 0.55, 0.42, '#c98a5a'], [11.05, 2.3, 0.45, 0.42, 0.42, '#d9dfe0']] as [number, number, number, number, number, string][]) kit.block(root, c, w, h, d, x, z, { y: G, roof: '#5b626b' })
     for (const [x, z] of [[11.35, 2.75], [12.7, 2.05], [8.85, 1.65], [7.7, 1.6], [6, 1.75], [-10.3, 1.98], [-12.15, 2.95], [-4.6, 0.6], [-7.95, 1.75], [-1, 2.45], [2.6, -1.45], [6.4, -3.6], [13.2, 6.9]]) kit.lamp(root, x, z, G, 0.5)
+    // The coastal ship outside Svolvær. Closer in she would be in the way of the boats that fight for the Trollfjord.
+    { const g = kit.live(root, 15.9, 0.02, 4.3); vehicles.coastalShip(kit, g); g.rotation.y = 0.5; g.scale.setScalar(3.6) }
     // Skrova's lighthouse keeps an eye on the ferry.
     kit.disk(root, '#f7f4ea', 0.15, 0.75, 14.15, G, 6.6, 0.11, 14); kit.disk(root, '#c8372d', 0.137, 0.17, 14.15, G + 0.3, 6.6, 0.128, 14); kit.disk(root, kit.glow('#ffe9a8', '#dfeef2', 1.4), 0.09, 0.13, 14.15, G + 0.75, 6.6, 0.09, 12); kit.cone(root, '#c8372d', 0.13, 0.13, 14.15, G + 0.88, 6.6, 12); kit.halo(root, '#ffe2a0', 2, 14.15, G + 0.82, 6.6, { strength: 0.7 })
     for (const [x, z, h] of [[-18.75, -0.95, 0.5], [-17.6, -0.85, 0.35], [-16.7, -2.6, 0.7], [-17.1, -2.95, 0.45]]) kit.cone(root, '#7d838a', h * 0.6, h, x, 0.05, z, 6)

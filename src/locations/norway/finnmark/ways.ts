@@ -12,6 +12,8 @@ interface Plan {
   mouth?: number
   /** Where it comes out of the hill it starts in. */
   gate?: P2
+  /** From where to where it runs under the sea. */
+  under?: [P2, P2]
 }
 /** The cable bridge of the show at Tana: the E6 crosses there, on a deck that the show takes away and puts back. */
 export const TANA = { x: 8.76, z: -2.54, y: 0.12, turn: 0.1, half: 1.05, deck: 0.178, foot: 0.1 }
@@ -25,7 +27,8 @@ const PLANS = {
   /** From Troms, out of the hill, past Alta and Lakselv, through Karasjok, down along the Tana, over it, and on to Kirkenes. */
   e6: { half: 0.12, gate: [-20.3, 2.75], line: [[-22.2, 3.3], [-21.2, 3.15], [-20.3, 2.75], [-19.35, 2.2], [-18.4, 0.9], [-17.1, -0.4], [-15.6, -0.95], [-14.6, -0.75], [-14.2, 0.0], [-13.95, 0.95], [-13.4, 1.62], [-12.7, 1.8], [-11.95, 1.62], [-11.35, 1.1], [-11.15, 0.3], [-11.3, -0.7], [-11.25, -1.7], [-9.7, -3.5], [-8.2, -5.1], [-7.4, -5.55], [-6.3, -5.72], [-5.65, -5.5], [-5.75, -4.9], [-6.05, -4.2], [-6.15, -3.5], [-5.95, -2.6], [-5.7, -1.7], [-5.55, -0.5], [-5.3, 0.9], [-5.05, 1.7], [-4.7, 3.9], [-4.2, 5.1], [-3.55, 5.85], [-2.7, 6.1], [-1.85, 5.85], [-1.2, 5.2], [0.45, 3.3], [2.2, 1.55], [3.3, 0.6], [5.0, -0.85], [6.6, -1.7], [7.3, -2.25], [7.71, -2.435], [8.76, -2.54], [9.81, -2.645], [10.25, -2.4], [10.35, -1.7], [11.2, -0.62], [12.1, 0.9], [12.95, 2.5], [13.8, 3.65], [14.9, 4.25], [15.95, 4.3]] },
   e75: { half: 0.108, line: [[10.33, -2.0], [10.9, -2.45], [11.6, -2.45], [12.8, -2.16], [14.5, -1.42], [15.9, -1.27], [17.6, -2.0], [19.4, -3.05], [20.35, -3.95]] },
-  e69: { half: 0.108, line: [[-5.72, -5.55], [-5.15, -6.0], [-4.65, -6.7], [-4.15, -7.45], [-3.05, -9.3], [-2.62, -10.2], [-2.62, -11.0], [-2.75, -11.7], [-2.7, -12.25]] },
+  /** To the island of Magerøya, through the North Cape Tunnel. */
+  e69: { half: 0.108, under: [[-2.62, -10.75], [-2.74, -12.2]], line: [[-5.72, -5.55], [-5.15, -6.0], [-4.65, -6.7], [-4.15, -7.45], [-3.05, -9.3], [-2.62, -10.2], [-2.62, -11.0], [-2.75, -11.7], [-2.7, -12.55]] },
   r93: { half: 0.108, line: [[-12.7, 1.8], [-12.72, 2.6], [-12.4, 3.8], [-11.75, 5.3], [-11.8, 6.7], [-12.6, 8.4], [-13.55, 10.1], [-14.02, 11.6], [-14.05, 12.9], [-13.75, 14.1]] },
   r94: { half: 0.108, line: [[-7.85, -5.32], [-8.6, -5.85], [-9.35, -6.2], [-10.0, -6.85], [-10.45, -7.55]] },
   r98: { half: 0.108, line: [[-5.54, -0.35], [-4.85, -0.45], [-4.3, -0.95], [-3.75, -1.8], [-3.25, -2.75], [-2.6, -3.75], [-1.5, -4.3], [0, -4.72], [1.5, -5.0], [2.7, -5.4], [4, -5.55], [5.2, -5.0], [6.2, -4.2], [7.0, -3.3], [7.45, -2.32]] },
@@ -40,12 +43,13 @@ export interface Way { name: WayName; river: boolean; half: number; pts: Point[]
 /** `flat` is the ground without them. */
 export function plan(flat: Height) {
   const ways = {} as Record<WayName, Way>, all: Way[] = []
-  let gate = { x: 0, y: 0, z: 0, dx: 1, dz: 0 }
-  for (const [name, { half, line, mouth, gate: door }] of Object.entries(PLANS as Record<WayName, Plan>) as [WayName, Plan][]) {
+  let gate = { x: 0, y: 0, z: 0, dx: 1, dz: 0 }; const mouths: { way: Way; i: number; to: 1 | -1 }[] = []
+  for (const [name, { half, line, mouth, gate: door, under }] of Object.entries(PLANS as Record<WayName, Plan>) as [WayName, Plan][]) {
     const river = mouth !== undefined, c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), long = c.getLength(), n = Math.round(long / STEP), d = long / n
     const pts: Point[] = Array.from({ length: n + 1 }, (_, i) => { const v = c.getPointAt(i / n), t = c.getTangentAt(i / n); return { x: v.x, y: Math.max(river ? 0.01 : 0.12, flat(v.x, v.z)), z: v.z, dx: t.x, dz: t.z, half, open: false, stage: false, deep: -9 } })
     const near = (x: number, z: number) => { let best = 0, m = 1e9; pts.forEach((p, i) => { const q = (p.x - x) ** 2 + (p.z - z) ** 2; if (q < m) { m = q; best = i } }); return best }
     if (door) { const g = near(...door), high = pts[g].y; pts.forEach((p, i) => { p.deep = (g - i) * d; if (i < g) p.y = high }) }
+    const [dive, rise] = (under ?? []).map((q) => near(...q)); if (under) pts.forEach((p, i) => (p.deep = Math.min(i - dive, rise - i) * d))
     // Water only runs down. The roads roll over the ground, but not over every bump.
     const smooth = (times: number, r: number, up = false) => { for (let k = 0; k < times; k++) { const y = pts.map((p) => p.y); pts.forEach((p, i) => { let sum = 0; for (let j = -r; j <= r; j++) sum += y[Math.min(n, Math.max(0, i + j))]; p.y = up ? Math.max(p.y, sum / (2 * r + 1)) : sum / (2 * r + 1) }) } }
     // At Tana the river is as wide as it feels.
@@ -65,7 +69,7 @@ export function plan(flat: Height) {
       if (door) { const m = pts[near(...door)]; gate = { x: m.x, y: m.y, z: m.z, dx: -m.dx, dz: -m.dz } }
     }
     const w: Way = { name, river, half, pts, long, near: (x, z) => near(x, z) * d, at(s) { const q = part(s, 0, long) * n, i = Math.min(n - 1, Math.floor(q)), k = q - i, a = pts[i], b = pts[i + 1]; return { ...a, x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), dx: lerp(a.dx, b.dx, k), dz: lerp(a.dz, b.dz, k), deep: lerp(a.deep, b.deep, k) } } }
-    ways[name] = w; all.push(w)
+    ways[name] = w; all.push(w); if (under) mouths.push({ way: w, i: dive, to: 1 }, { way: w, i: rise, to: -1 })
   }
   /** Where a road ends people can turn: a round square with a stone in the middle. */
   const ends = (['e6', 'e75', 'e69', 'r93', 'r94', 'r890'] as const).map((id) => { const p = ways[id].pts.at(-1)!; return { way: ways[id], x: p.x + p.dx * TURN, z: p.z + p.dz * TURN, y: p.y } })
@@ -86,7 +90,7 @@ export function plan(flat: Height) {
   }
   /** Units to the edge of the nearest line. */
   const free = (x: number, z: number) => { let d = REACH; for (const [, p] of around(x, z)) if (p.deep < 0.7) d = Math.min(d, Math.hypot(p.x - x, p.z - z) - p.half); for (const e of ends) d = Math.min(d, Math.hypot(x - e.x, z - e.z) - TURN - 0.07); return d }
-  return { ...ways, all, bed, free, gate, ends }
+  return { ...ways, all, bed, free, gate, mouths, ends }
 }
 export type Ways = ReturnType<typeof plan>
 const TURN = 0.17
@@ -119,11 +123,15 @@ export function draw(kit: Kit, root: T.Object3D, ways: Ways, blue: Paint, seen: 
     if (w.pts.some((p) => p.open && !p.stage)) for (const s of [-1, 1]) ribbon(w, s * (w.half + 0.004) - 0.009, s * (w.half + 0.004) + 0.009, 0.05, '#e4e2dc', 0.1, 0, (p) => p.open)
   }
   for (const e of ways.ends) { kit.disk(g, '#6b6970', TURN + 0.09, 0.05, e.x, e.y - 0.048, e.z, TURN + 0.07, 26); kit.disk(g, '#8a9a5f', 0.075, 0.02, e.x, e.y - 0.002, e.z, 0.065, 14); kit.ball(g, '#a8a49a', 0.035, e.x, e.y + 0.025, e.z, 0.03) }
-  // The hill in the west, where the road comes from Troms.
-  const { x, y, z, dx, dz } = ways.gate, p = kit.group(g, x, y, z), a = 0.15, h = 0.24; p.rotation.y = Math.atan2(dx, dz) // +z is into the hill
-  const arch = (r: number, top: number): P2[] => [[r, 0], [r, top - r * 0.6], ...Array.from({ length: 9 }, (_, i): P2 => { const q = (i / 8) * Math.PI; return [Math.cos(q) * r, top - r * 0.6 + Math.sin(q) * r * 0.6] }), [-r, top - r * 0.6], [-r, 0]]
+  const a = 0.15, h = 0.24, arch = (r: number, top: number): P2[] => [[r, 0], [r, top - r * 0.6], ...Array.from({ length: 9 }, (_, i): P2 => { const q = (i / 8) * Math.PI; return [Math.cos(q) * r, top - r * 0.6 + Math.sin(q) * r * 0.6] }), [-r, top - r * 0.6], [-r, 0]]
   const out = arch(a + 0.07, h + 0.07), hole = arch(a, h); out[0][1] = out[out.length - 1][1] = -0.12
-  kit.cut(p, '#a9a49a', [...out, [-a, -0.12], ...hole.slice().reverse(), [a, -0.12]], 0.12, 0, 0, 0.02); kit.cut(p, '#8f8a80', out.map(([u, v]): P2 => [u * 0.96, v - 0.012]), 0.6, 0, 0, 0.4); kit.cut(p, '#17181d', hole, 0.02, 0, 0, 0.09)
+  const portal = ({ x, y, z, dx, dz }: typeof ways.gate, hill: number) => {
+    const p = kit.group(g, x, y, z); p.rotation.y = Math.atan2(dx, dz) // +z is into the hill
+    kit.cut(p, '#a9a49a', [...out, [-a, -0.12], ...hole.slice().reverse(), [a, -0.12]], 0.12, 0, 0, 0.02); kit.cut(p, '#8f8a80', out.map(([u, v]): P2 => [u * 0.96, v - 0.012]), hill, 0, 0, 0.1 + hill / 2); kit.cut(p, '#17181d', hole, 0.02, 0, 0, 0.09)
+  }
+  // The hill in the west, where the road comes from Troms, and both ends of the road under the sea.
+  portal(ways.gate, 0.6)
+  for (const { way, i, to } of ways.mouths) { const q = way.pts[i]; portal({ x: q.x, y: q.y, z: q.z, dx: q.dx * to, dz: q.dz * to }, 0.34) }
 }
 
 /** One piece of a trip: a road from `from` to `to`, where 0 is its start and nothing its end. */
