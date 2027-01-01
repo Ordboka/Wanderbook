@@ -1,8 +1,8 @@
 import type * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, lerp } from '@/engine/ease'
+import { dress, journey, shuttle } from '../land'
 import { eaves } from '../eaves'
-import { dress, shuttle } from '../land'
 import { train } from '../vehicles'
 import { DRIFT, GREY, SNOW, dusk, field, ground } from './ground'
 import place from './location'
@@ -15,10 +15,11 @@ export default defineScene(place, {
   view: { yaw: 8, pitch: 47, distance: 40, target: [1.4, 0, 1.3], portrait: { yaw: 0, pitch: 52, distance: 50, target: [0.4, 0, 0] } },
   // Three in the afternoon, the week before Christmas.
   sky: { day: ['#22386e', '#e9a68f'], night: ['#070c24', '#2c3c6c'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground()
     kit.island(root, { r: land.rim, squeeze: 0.82, top: kit.water('#1d4469', '#4d7ea6'), soil: '#6f5a58', rock: '#5f6170' })
     const lines = dress(kit, root, land, { tint: dusk, ice: kit.paint('#a3c4e4'), pale: GREY, road: '#7f8ba0' })
+    waters('night', journey(land, [[lines.stam, undefined, [60.8, 17.12]], [lines.kust]]))
     // Västmanland meets this county in one single point, at the river. That is not next door, so it gets no sign.
     const corner = land.at(60.195, 16.705); locate(land.locate); beyond({ ...land, taken: (x, z) => x > corner[0] - 9 && x < corner[0] + 1.5 && z > corner[1] - 0.5 })
     // The camera looks in from the south, so nothing tall grows there.

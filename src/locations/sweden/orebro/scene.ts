@@ -2,7 +2,7 @@ import type * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, hold, lerp } from '@/engine/ease'
 import { clock } from '@/engine/kit'
-import { dress, run, shuttle, type Line } from '../land'
+import { dress, journey, run, shuttle, type Line } from '../land'
 import { manners } from '../manners'
 import { flag, home } from '../shared'
 import { train } from '../vehicles'
@@ -18,12 +18,13 @@ export default defineScene(place, {
   view: { yaw: -6, pitch: 46, distance: 46, target: [-0.6, 0, 2.2], portrait: { yaw: 0, pitch: 52, distance: 52, target: [0, 0, 0] } },
   // The last week of April. Swedes have a word for this weather, and it is “April weather”.
   sky: { day: ['#6f93bd', '#f3efd6'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground()
     kit.island(root, { ...ISLE, top: '#aeb5a2', soil: '#8a6248', rock: '#77706c' })
     // No bus stop where a celebration writes its last letter.
     land.bar(0.2, 0.3, 0.05); land.bar(0.2, 1, 0.05)
     const lines = dress(kit, root, land, { tint: april, lake: ['#2f6f9c', '#9fd0de'], river: ['#3a7fa6', '#a4d6e2'], road: '#5d5e66' })
+    waters('stockholm', journey(land, [[lines.varmland, [59.25, 13.9], [58.96, 14.58]], [lines.stambanan, [58.98, 14.6], [59, 16.2]]], [[59.045, 15.1, 'Hallsberg']]))
     locate(land.locate); beyond(land)
 
     // The camera looks in from the south, so nothing tall grows there.

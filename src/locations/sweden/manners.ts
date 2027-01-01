@@ -1,5 +1,5 @@
 // Manners on the road: whoever would run into somebody waits until the way is clear.
-import type * as T from 'three'
+import * as T from 'three'
 
 /** Everything that goes where others go. `place` puts it where it is after `t` seconds and says with `visible` whether it is there at all. */
 export interface Mover {
@@ -55,6 +55,11 @@ export function manners(movers: Mover[]) {
     // Between two looks at the road everybody goes on as they were.
     for (const m of all) m.place(t - m.late + (due - t) * (1 - m.rate))
   }
+}
+/** The tram that a visitor is on. It is not among those that go round by themselves, but everybody waits for it too: give `watch` to `waters`, and `mover` to `manners`. */
+export function visitor(size: Mover['size']) {
+  const on = new T.Object3D(); on.visible = false
+  return { mover: { on, size, first: true, place() {} } as Mover, watch(at?: T.Vector3) { on.visible = !!at; if (!at) return; const x = at.x - on.position.x, z = at.z - on.position.z; if (Math.hypot(x, z) > 1e-4) on.rotation.y = Math.atan2(-z, x); on.position.copy(at) } }
 }
 /** Pushes a crowd apart until nobody stands in anybody, but keeps everybody inside a field. For players round a puck, who would all like to be in the same place. */
 export function apart(at: [x: number, z: number][], gap: number, [x, z]: [number, number], [w, d]: [number, number]) {

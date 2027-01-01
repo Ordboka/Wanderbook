@@ -1,16 +1,18 @@
 // Majorstuen, the northern part of Frogner: the station, the crossing, and Bogstadveien running down towards the centre.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { onRails } from '@/engine/lane'
 import type { World3D } from '@/engine/world'
 import * as vehicles from '@/locations/norway/vehicles'
 import { SHIRT, home, stripes } from '../../home'
-import { CLIMB, track } from './around'
+import { CLIMB, hill, track } from './around'
 import type place from './location'
 import { out, rim } from './oval'
 
 const STREET: [number, number][] = [[14.3, 7.7], [14.6, 10], [14.2, 13.5], [13.2, 19.25], [12.6, 21.2]]
 
-export function majorstuen({ kit, root, sound, sparks, secret, act, every }: World3D<keyof typeof place.secrets>, close: (focus: number) => number, lime: (p: T.Object3D, x: number, z: number, h: number) => void) {
+export function majorstuen({ kit, root, sound, sparks, secret, act, every, waters }: World3D<keyof typeof place.secrets>, close: (focus: number) => number, lime: (p: T.Object3D, x: number, z: number, h: number) => void) {
   const slate = '#4f5a60', clay = '#6d4a3c', cream = '#fff6e4', steel = '#4a5560', asphalt = '#c4c0ba'
   const size = (g: T.Object3D, k: number) => { g.visible = k > 0.01; g.scale.setScalar(Math.max(0.01, k)) }
   const puff = (g: T.Object3D, x: number, y: number, z: number, look: Parameters<typeof sparks.burst>[1]) => { g.updateWorldMatrix(true, false); sparks.burst(g.localToWorld(new T.Vector3(x, y, z)), look) }
@@ -215,12 +217,16 @@ export function majorstuen({ kit, root, sound, sparks, secret, act, every }: Wor
     const MOUTH = -1.85, BEND = 4, END = BEND + CLIMB; { const g = kit.group(yard, MOUTH, 0, 0); kit.box(g, '#8d857a', 0.12, 0.72, 0.2, 0, 0, -0.36); kit.box(g, '#8d857a', 0.12, 0.72, 0.2, 0, 0, 0.36); kit.box(g, '#8d857a', 0.12, 0.2, 0.92, 0, 0.6, 0); kit.box(g, '#cfc8bb', 0.17, 0.05, 1, 0, 0.8, 0); kit.box(g, '#15161c', 0.04, 0.6, 0.54, -0.05, 0, 0); kit.cut(g, '#83b45f', [[0.05, 0], [0.05, 0.77], [-0.45, 0.72], [-0.95, 0.4], [-1.2, 0]], 0.9, 0, 0, 0); for (const s of [-1, 1]) kit.cut(g, '#7aa957', [[0, 0], [0, 0.7], [-0.45, 0.62], [-0.85, 0.3], [-1.05, 0]], 0.2, 0, 0, s * 0.52) } kit.box(yard, '#cfc8bb', 3.1, 0.13, 0.36, 0, 0, 0.47)
     kit.box(yard, '#b9693f', 1.6, 0.66, 0.42, -0.1, 0, -0.56); kit.box(yard, slate, 1.75, 0.07, 0.6, -0.1, 0.66, -0.52); for (let i = 0; i < 5; i++) kit.box(yard, i === 2 ? '#6b4332' : kit.window, 0.18, i === 2 ? 0.34 : 0.22, 0.03, -0.7 + i * 0.3, i === 2 ? 0 : 0.3, -0.345); kit.sign(yard, 'MAJORSTUEN', 0.19, -0.1, 0.83, -0.2, { bg: '#1f3f7a', ink: '#ffffff', font: '700 78px Arial, sans-serif' })
     kit.rod(yard, steel, [1.25, 0, 0.75], [1.25, 0.85, 0.75], 0.02); kit.disk(yard, '#1f5fb0', 0.17, 0.03, 1.25, 0.85, 0.77, 0.17, 18).rotation.x = Math.PI / 2; kit.sign(yard, 'T', 0.18, 1.25, 0.85, 0.805, { bg: '#1f5fb0', ink: '#ffffff', font: '900 100px Arial, sans-serif' })
-    const metro = kit.live(yard, 0, 0.06, 0), coaches = ([-1, 0, 1] as const).map((n) => { const u = n * 0.95, g = kit.live(metro, u); vehicles.railcar(kit, g, 'metro', { len: 0.92, h: 0.34, w: 0.32, nose: n }); return { g, u } })
+    const metro = carries(kit.live(yard, 0, 0.06, 0), 'metro-oslo'), coaches = ([-1, 0, 1] as const).map((n) => { const u = n * 0.95, g = kit.live(metro, u); vehicles.railcar(kit, g, 'metro', { len: 0.92, h: 0.34, w: 0.32, nose: n }); return { g, u } })
     /** Only what is between the tunnel and the shed on the hill can be seen, so a carriage slides in and out. `x` is how far along the line it is. */
     const slide = (g: T.Object3D, x: number, len: number, y = 0, k = 1) => {
       const a = Math.max(MOUTH, x - len / 2), b = Math.min(END, x + len / 2), l = Math.max(0, b - a), m = (a + b) / 2
       g.visible = l > 0.01 && k > 0.01; g.scale.set(Math.max(0.01, l / len) * k, k, k); g.position.set(m, y, 0); g.rotation.set(0, 0, 0)
       if (m > BEND) { const p = track(m - BEND), u = p.x - 16.9, v = p.z - 4.95, c = Math.cos(0.54), s = Math.sin(0.54); g.position.set(u * c - v * s, y + p.y, u * s + v * c); g.rotation.set(0, p.yaw - 0.54, p.tilt) }
+    }
+    { // The same way for whoever is on board: out of the tunnel, and into the shed on the hill.
+      const FROM = MOUTH - 3, c = Math.cos(0.54), s = Math.sin(0.54), top = track(CLIMB)
+      waters('metro-oslo', { lane: onRails([[{ long: END + 3 - FROM, at(d) { const x = FROM + d, deep = Math.max(MOUTH - x, x - END - 0.1), over = Math.max(0, x - END), p = track(x - BEND); return x < BEND ? { x: 16.9 + x * c, y: 0.09, z: 4.95 - x * s, deep } : { x: p.x + over * Math.cos(top.yaw), y: 0.09 + p.y, z: p.z - over * Math.sin(top.yaw), deep } } }]], [[16.9, 4.95, 'Majorstuen']]), size: 1.9, far: 2, across: true, hills: hill })
     }
     // Out of the tunnel, a stop, and on up the hill. The next one comes down and goes under.
     const LOW = -4, HIGH = END + 2, pull = (k: number) => (k < 0.3 ? k * k / 0.6 : k - 0.15) / 0.85

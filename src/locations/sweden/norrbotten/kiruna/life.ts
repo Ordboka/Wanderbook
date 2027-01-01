@@ -1,4 +1,5 @@
 // An ordinary short day in Kiruna: the long trains, cars on snow, kick sledges, skiers, and somebody with a hole in the ice.
+import { curved, onRails } from '@/engine/lane'
 import * as T from 'three'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
@@ -7,15 +8,17 @@ import { reindeer } from '@/locations/norway/trondelag/parts'
 import { bus } from '@/locations/norway/vehicles'
 import { snowmobile } from '../../gavleborg/models'
 import { doll, limb } from '../../shared'
+import { carries } from '@/core/voyage'
 import { manners } from '../../manners'
 import { train } from '../../vehicles'
 import { HALL, ICE, LUOSSA, SQUARE, STATION, leg, level, ways } from './land'
 import { kicksled, ore, oval } from './models'
 import type { Stage } from './sights'
 
-export function life({ kit, root, every, ground }: Stage) {
+export function life({ kit, root, every, ground, waters }: Stage) {
   // ---------- rails ----------
-  const iron = journey(ways.way('iron').dots), GAP = 0.47, long = Array.from({ length: 15 }, (_, i) => ore(kit, root, i < 2, 0.92)), spur = journey(ways.way('spur').dots), day = train(kit, root, 'norrtag', 2, { len: 0.62, h: 0.2, w: 0.17 }), HALT = leg('spur', undefined, STATION).reduce((n, p, i, l) => (i ? n + Math.hypot(p.x - l[i - 1].x, p.z - l[i - 1].z) : 0), 0)
+  const iron = journey(ways.way('iron').dots), GAP = 0.47, long = Array.from({ length: 15 }, (_, i) => ore(kit, root, i < 2, 0.92)), spur = journey(ways.way('spur').dots), day = train(kit, root, 'norrtag', 2, { len: 0.62, h: 0.2, w: 0.17 }).map((g) => carries(g, 'night')), HALT = leg('spur', undefined, STATION).reduce((n, p, i, l) => (i ? n + Math.hypot(p.x - l[i - 1].x, p.z - l[i - 1].z) : 0), 0)
+  { const { dots } = ways.way('spur'), line = new T.CatmullRomCurve3(dots.map((p) => new T.Vector3(p.x, p.y, p.z)).reverse()); waters('night', { lane: onRails([[curved(line, 0.034)]], [[...STATION, 'Kiruna']]), size: 2, far: 2 }) }
   // The mouth of the tunnel for the ore.
   { const e = ways.way('iron').dots.at(-1)!, d = ways.way('iron').dots.at(-14)!, g = kit.group(root, d.x, d.y - 0.03, d.z); g.rotation.y = Math.atan2(-(e.z - d.z), e.x - d.x); for (const s of [-1, 1]) kit.box(g, '#8b8a9a', 1.5, 0.4, 0.1, 0.6, 0, s * 0.2); kit.box(g, '#8b8a9a', 1.5, 0.08, 0.5, 0.6, 0.4, 0); kit.box(g, '#e6ecfa', 1.52, 0.05, 0.54, 0.6, 0.48, 0); kit.box(g, '#23222a', 0.02, 0.4, 0.3, 0.5, 0, 0) }
   // ---------- roads ----------

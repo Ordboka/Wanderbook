@@ -1,19 +1,21 @@
 // The town around the finds: mills along the river, streets of stone inside the promenades, lower houses outside them, and everybody who is on the move.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
+import { onRails } from '@/engine/lane'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { doll, flag, home, limb, rowboat, show } from '../../shared'
 import { bus, train } from '../../vehicles'
 import { oak, sloop, tram } from '../models'
 import { eaves } from '../../eaves'
-import { manners, type Mover } from '../../manners'
+import { manners, visitor, type Mover } from '../../manners'
 import { busSign } from '../../busstops'
 import { FALL, FALLS, G, HALL, HEDVIG, ISLE, KEEP, LANE, LINE, MATTEUS, OLAI, R, STATION, STOPS, TOWNHALL, UPPER, half, kept, level, ponds, river, ways, wet, type Ground } from './land'
 import { BRICK, COPPER, CREAM, OCHRE, SLATE, cascade, church, gateTower, hall, mill, stack, station, stone, townHall } from './models'
 
-type Env = Pick<World3D, 'kit' | 'root' | 'every' | 'night'>
+type Env = Pick<World3D, 'kit' | 'root' | 'every' | 'night' | 'waters'>
 /** Who strolls through a show makes room for it: 0 is here, 1 is gone. */
 export const busy = { bridge: 0, square: 0, park: 0, yard: 0, stop: 0 }
 const FOLK = ['#c8553d', '#3f7f8a', '#e0a83a', '#6b4f8a', '#4f7f4a', '#d98a9a', '#3f5f9a', '#efe6d2']
@@ -61,7 +63,7 @@ export function town(env: Env, ground: Ground) {
   // The boiler house, where they play now. In December the four lamps on its roof are an Advent candlestick; until then they are just lamps.
   quad('#c0694e', [[-5.12, 0.34], [-4.72, 0.02], [-4.42, 0.62], [-4.86, 0.98]], 0.34, 2, { roof: SLATE, rise: 0.05 }); put(stack(kit, root, 1.15, 0.075), [-5.3, 0.55]); block(-5.3, 0.55, 0.2, 0.2); for (let i = 0; i < 4; i++) kit.box(root, kit.glow('#ffe2a0', '#e9e2cf'), 0.035, 0.13, 0.035, -4.93 + i * 0.1, G + 0.38, 0.33 + i * 0.09)
   put(hall(kit, root), HALL, 0.1); put(gateTower(kit, root), [-0.2, 2.35], 0.62); for (const [x, z, w, d] of KEEP) block(x, z, w * 2, d * 2); block(3.05, -0.6, 0.35, 0.12)
-  put(townHall(kit, root), TOWNHALL, -0.5); put(church(kit, root, '#f0cf86', COPPER, 'dome', 0.58), HEDVIG, 0.35); put(church(kit, root, '#f6ecd2', SLATE, 'hood', 0.68), OLAI, -0.25); put(church(kit, root, '#a9543f', '#5f8f80', 'spire', 0.72), MATTEUS, -0.25, 1, ground(...MATTEUS) - 0.02); put(station(kit, root), STATION, -0.49, 1, ground(...STATION) - 0.02)
+  put(townHall(kit, root), TOWNHALL, -0.5); put(church(kit, root, '#f0cf86', COPPER, 'dome', 0.58), HEDVIG, 0.35); put(church(kit, root, '#f6ecd2', SLATE, 'hood', 0.68), OLAI, -0.25); put(church(kit, root, '#a9543f', '#5f8f80', 'spire', 0.72), MATTEUS, -0.25, 1, ground(...MATTEUS) - 0.02); put(carries(station(kit, root), 'malmo'), STATION, -0.49, 1, ground(...STATION) - 0.02)
   // Walls of the island and its two bridges; the third is for walking, right on the edge of the fall.
   kit.area(root, '#b7a88c', ISLE.map(([x, z]) => [-3.68 + (x + 3.68) * 1.04, -0.12 + (z + 0.12) * 1.03] as P2), { y: 0.1, h: G - 0.1 - 0.012, soft: false })
   const deck = (x0: number, z0: number, x1: number, z1: number, w: number, y: number, piers: number) => { const L = Math.hypot(x1 - x0, z1 - z0), g = kit.group(root, (x0 + x1) / 2, y, (z0 + z1) / 2); g.rotation.y = Math.atan2(-(z1 - z0), x1 - x0); kit.box(g, '#a98d68', L, 0.025, w, 0, -0.025, 0); for (const s of [-1, 1]) { kit.box(g, '#3f5a58', L, 0.01, 0.01, 0, 0.085, s * w * 0.47); for (let i = 0; i <= Math.round(L / 0.12); i++) kit.box(g, '#3f5a58', 0.008, 0.09, 0.008, (i / Math.round(L / 0.12) - 0.5) * L, 0, s * w * 0.47) } for (let i = 1; i <= piers; i++) kit.box(g, '#b7a88c', 0.06, 0.42, w * 0.8, (i / (piers + 1) - 0.5) * L, -0.44, 0) }
@@ -98,7 +100,7 @@ export function town(env: Env, ground: Ground) {
   // ---------- small things ----------
   flag(kit, root, 2.95, G - 0.02, -0.6, 0.55); platforms(kit, root)
   const pots = roofs.filter((_, i) => i % 17 === 4).slice(0, 10).map(([x, y, z], i) => ({ x, y: y + 0.12, z, i, puffs: [0, 1].map(() => { const q = kit.live(root); kit.ball(q, '#f3f1ea', 0.04); return q }) })); every((t) => pots.forEach(({ x, y, z, i, puffs }) => puffs.forEach((q, k) => { const u = (t * 0.12 + k / 2 + dice(i, 71)) % 1; q.position.set(x + 0.16 * u, y + 0.45 * u, z); show(q, Math.min(1, u * 6) * (1 - u), 0.6 + 1.2 * u) })))
-  traffic(env); people(env, ground); afloat(env)
+  traffic(env, ground); people(env, ground); afloat(env)
   return { big, button }
 }
 export type Town = ReturnType<typeof town>
@@ -120,16 +122,21 @@ function route(...names: string[]) {
 /** [route, what drives, where it is at second 0]. Nothing but trams on Drottninggatan. */
 const DRIVES: [string[], string, number][] = [[['kung'], '#c8402f', 3], [['kung'], '#f1ede2', 40], [['-kung'], '#3f7fc0', 12], [['-kung'], 'bus', 52], [['sprom', '-eprom'], 'bus', 5], [['sprom', '-eprom'], '#e9b63e', 38], [['eprom', '-sprom'], '#5a9a6c', 20], [['eprom', '-sprom'], '#2f4a66', 50], [['nprom'], 'bus', 8], [['-nprom'], '#c9ccd0', 30], [['eprom'], '#8a2f3a', 18], [['-eprom'], 'bus', 44], [['riks'], '#4f8a8a', 26], [['-riks'], '#f1ede2', 48], [['albr', '-eprom'], '#3f78b5', 10], [['eprom', '-albr'], '#d9a83e', 36], [['-lind', '-eprom'], '#c8553d', 15], [['sjot'], '#e0a83a', 6], [['-sode', '-sprom'], '#2f5490', 33], [['-hage', '-sprom'], '#efe6d2', 22]]
 /** Six trams on line 3. They stop everywhere, and at the ends the driver walks to the other cab. */
+/** Where the ride stops. The everyday trams stop everywhere. */
+const CALLS = ['Marielund', 'Resecentrum', 'Rådhuset', 'Söder tull', 'Väster tull', 'Lokegatan']
 const TRAMS = 6, SPEED = 1.15, WAIT = 2.6, TURN = 6, SOFT = 0.7
 const LEGS = HALTS.slice(1).map((s, i) => s - HALTS[i]), RUN = LEGS.map((l) => l / SPEED + SOFT), ONE = RUN.reduce((a, b) => a + b, 0) + WAIT * (LEGS.length - 1) + TURN
 /** Seconds since it left the end → how far along the line it is. */
 const trip = (t: number) => { for (let i = 0; i < LEGS.length; i++) { if (t < RUN[i]) { const u = t / RUN[i], e = SOFT / RUN[i], k = u < e ? (u * u) / (2 * e) : u > 1 - e ? 1 - e - (1 - u) ** 2 / (2 * e) : u - e / 2; return HALTS[i] + (LEGS[i] * k) / (1 - e) } t -= RUN[i]; const rest = i === LEGS.length - 1 ? TURN : WAIT; if (t < rest) return HALTS[i + 1]; t -= rest } return HALTS[HALTS.length - 1] }
-function traffic({ kit, root, every }: Env) {
+function traffic({ kit, root, every, waters }: Env, ground: Ground) {
+  // For whoever has a ticket: on the right on the way out, and every tram and every stop is a place to get on.
+  const guest = visitor([0.3, 0.07]), v0 = new T.Vector3(), v1 = new T.Vector3(), yard = carries(kit.live(root), 'tram-norrkoping')
+  waters('tram-norrkoping', { lane: onRails([[{ long: way.long, at: (s) => { way.at(Math.max(0, s - 0.05), v0); way.at(Math.min(way.long, s + 0.05), v1); const d = Math.hypot(v1.x - v0.x, v1.z - v0.z) || 1, x = (v0.x + v1.x) / 2, z = (v0.z + v1.z) / 2; return { x: x - ((v1.z - v0.z) / d) * LANE, y: (v0.y + v1.y) / 2 + 0.012, z: z + ((v1.x - v0.x) / d) * LANE } } }, STOPS[0][1], STOPS.at(-1)![1]]], STOPS.filter(([name]) => CALLS.includes(name)).map(([name, [x, z]]) => [x, z, name])), size: 1, far: 1.5, hills: ground, watch: guest.watch })
   const ROUND = 70, cars = DRIVES.map(([names, what, from]) => { const path = journey(route(...names)); let g: T.Object3D, size = 0.36, axle = 0.055
     if (what === 'bus') { g = kit.live(root); bus(kit, g, 'ostgota', { len: 0.44, h: 0.15, w: 0.112, y: 0.03 }); size = 1; axle = 0.12 } else g = kit.car(root, what)
     return { path, g, from, size, axle, speed: Math.max(0.5, (path.long + 1) / ROUND) } })
   const STREET: Mover[] = cars.map(({ path, g, from, size, axle, speed }, i) => ({ on: g, size: DRIVES[i][1] === 'bus' ? [0.24, 0.06] : [0.11, 0.045], place: (t) => { const s = ((t + from) % ROUND) * speed; g.visible = s < path.long; if (g.visible) { path.put(g, s, 0.066, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, path.long - s), 0.05, 0.4))) } } }))
-  const LINE3: Mover[] = Array.from({ length: TRAMS }, (_, i) => { const g = tram(kit, root); g.scale.setScalar(0.92); return { on: g, size: [0.3, 0.06], first: true, place: (t) => { const k = (t + (i * 2 * ONE) / TRAMS + 4) % (2 * ONE), back = k > ONE, u = back ? k - ONE : k, s0 = trip(u), s = back ? HALTS[0] + HALTS[HALTS.length - 1] - trip2(u) : s0
+  const LINE3: Mover[] = Array.from({ length: TRAMS }, (_, i) => { const g = tram(kit, yard); g.scale.setScalar(0.92); return { on: g, size: [0.3, 0.06], first: true, place: (t) => { const k = (t + (i * 2 * ONE) / TRAMS + 4) % (2 * ONE), back = k > ONE, u = back ? k - ONE : k, s0 = trip(u), s = back ? HALTS[0] + HALTS[HALTS.length - 1] - trip2(u) : s0
     // It leaves the end on the track it came in on, and changes over straight away.
     const gone = Math.abs(s - (back ? HALTS[HALTS.length - 1] : HALTS[0])), lane = LANE * (2 * ramp(gone, 0.45, 1.1) - 1); way.put(g, s, back ? -lane : lane, 0.012, 0.16) } } })
   const rail = ways.way('rail'), track = journey(rail.dots), sets = [{ s: train(kit, root, 'ostgota', 3), v: 1.4 }, { s: train(kit, root, 'sj', 4), v: 1.8 }], GAP = 0.47
@@ -139,7 +146,7 @@ function traffic({ kit, root, every }: Env) {
     sets.forEach(({ s: set, v }, j) => { const len = set.length * GAP, long = track.long - len, at = Math.min(long - 1, Math.max(1, (j ? track.long - stop : stop) - len / 2)), q = j ? k - a - 6 : k, h = at / v, end = long / v + REST, s0 = q < h ? at * Math.sin((Math.max(0, Math.min(1, q / h)) * Math.PI) / 2) : q < h + REST ? at : at + (long - at) * (1 - Math.cos((Math.min(1, (q - h - REST) / ((long - at) / v)) * Math.PI) / 2)), s = j ? long - s0 : s0
       set.forEach((c, i) => { track.put(c, s + GAP / 2 + (set.length - 1 - i) * GAP, 0, 0.022, 0.13); c.visible = q >= 0 && q < end }) })
   } }
-  every(manners([RAILS, ...LINE3, ...STREET]))
+  every(manners([RAILS, guest.mover, ...LINE3, ...STREET]))
 }
 /** The same journey from the other end. */
 const trip2 = (t: number) => { const far = HALTS[HALTS.length - 1], legs = [...LEGS].reverse(), run = [...RUN].reverse(); let at = 0; for (let i = 0; i < legs.length; i++) { if (t < run[i]) { const u = t / run[i], e = SOFT / run[i], k = u < e ? (u * u) / (2 * e) : u > 1 - e ? 1 - e - (1 - u) ** 2 / (2 * e) : u - e / 2; return HALTS[0] + at + (legs[i] * k) / (1 - e) } t -= run[i]; at += legs[i]; const rest = i === legs.length - 1 ? TURN : WAIT; if (t < rest) return HALTS[0] + at; t -= rest } return far }

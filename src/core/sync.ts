@@ -1,5 +1,5 @@
 // Keeps what this browser remembers and what the account remembers the same. Knows nothing about where the account lives.
-import { joined, KEEP, MOST_BOOKMARKS, today, type Before } from './progress'
+import { joined, KEEP, MOST_BOOKMARKS, today, type Before, type Put } from './progress'
 
 export interface Doc {
   /** 'norway/oslo#tiger' → the day it was found. */
@@ -10,6 +10,8 @@ export interface Doc {
   parties: string[]
   /** In the order they were earned. */
   stickers: string[]
+  /** Where the visitor has put them, for those that were moved. */
+  placed?: Record<string, Put>
   /** What was in the book before the visitor started again, and is not in it now. */
   before?: Before
 }
@@ -24,7 +26,8 @@ export function read(data: unknown, now: (key: string) => string = (key) => key)
   const old = lists.before as Partial<Before> | undefined, day = Number(old?.day)
   // Read like a book of its own.
   const before = old && typeof old === 'object' && day > today() - KEEP ? (({ found, parties, stickers }) => ({ found, parties, stickers, day }))(read({ ...old, before: undefined }, now)) : undefined
-  return { ...(before && Object.keys(before.found).length ? { before } : {}), found: Object.fromEntries(days.map(([key, day]) => [now(key), day as number])), round: Number.isInteger(round) ? Math.max(0, round as number) : 0, bookmarks: list(lists.bookmarks), parties: list(lists.parties), stickers: list(lists.stickers) }
+  const where = Object.entries(lists.placed && typeof lists.placed === 'object' ? lists.placed : {}).filter(([key, put]) => /^[\w/-]+$/.test(key) && Array.isArray(put) && put.length === 4 && put.every(Number.isFinite)).map(([key, put]) => [now(key), put as Put])
+  return { ...(before && Object.keys(before.found).length ? { before } : {}), ...(where.length ? { placed: Object.fromEntries(where) } : {}), found: Object.fromEntries(days.map(([key, day]) => [now(key), day as number])), round: Number.isInteger(round) ? Math.max(0, round as number) : 0, bookmarks: list(lists.bookmarks), parties: list(lists.parties), stickers: list(lists.stickers) }
 }
 
 /** In both, or new in one of them. What was there last time and is gone from one has been taken away. */
@@ -42,11 +45,14 @@ export function merge(base: Doc | null, mine: Doc, theirs: Doc): Doc {
   let before = joined(mine.before, theirs.before)
   if (Object.keys(gone).length) before = joined(before, { found: gone, parties: [], stickers: [], day: before?.day ?? today() })
   const left = Object.entries(before?.found ?? {}).filter(([key]) => !(key in found))
-  return { ...(before && left.length ? { before: { ...before, found: Object.fromEntries(left) } } : {}), found, round, bookmarks: both(old.bookmarks, theirs.bookmarks, mine.bookmarks).slice(0, MOST_BOOKMARKS), parties: both(old.parties, theirs.parties, mine.parties), stickers: both(old.stickers, theirs.stickers, mine.stickers) }
+  // Whoever moved it since last time decides.
+  const put = { ...theirs.placed }
+  for (const [key, at] of Object.entries(mine.placed ?? {})) if (!put[key] || String(at) !== String(old.placed?.[key])) put[key] = at
+  return { ...(Object.keys(put).length ? { placed: put } : {}), ...(before && left.length ? { before: { ...before, found: Object.fromEntries(left) } } : {}), found, round, bookmarks: both(old.bookmarks, theirs.bookmarks, mine.bookmarks).slice(0, MOST_BOOKMARKS), parties: both(old.parties, theirs.parties, mine.parties), stickers: both(old.stickers, theirs.stickers, mine.stickers) }
 }
 
 const days = (found: Record<string, number>) => Object.entries(found).sort(([a], [b]) => (a < b ? -1 : 1))
-const text = (d: Doc) => JSON.stringify([days(d.found), d.round, [...d.bookmarks].sort(), [...d.parties].sort(), d.stickers, d.before && [days(d.before.found), [...d.before.parties].sort(), d.before.stickers, d.before.day]])
+const text = (d: Doc) => JSON.stringify([days(d.found), d.round, [...d.bookmarks].sort(), [...d.parties].sort(), d.stickers, Object.entries(d.placed ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)), d.before && [days(d.before.found), [...d.before.parties].sort(), d.before.stickers, d.before.day]])
 const same = (a: Doc, b: Doc) => text(a) === text(b)
 
 /** The copy in the account. */

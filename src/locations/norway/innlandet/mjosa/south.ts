@@ -277,7 +277,7 @@ export function south({ kit, sound, secret, act, every }: World, root: T.Object3
   }
 
   // ---------- farms on Nes and round about ----------
-  for (const [c, x, z, a] of [['#c8473a', 25.6, 0.2, 0.2], ['#f4ead4', 26.6, 0.9, -0.1], ['#c8473a', 29, 1.3, 0.4], ['#f4ead4', 30, 0.7, 0.1], ['#e4b04a', 22.8, 0.9, 0], ['#c8473a', 19.6, -4, 0.3], ['#f4ead4', 20.5, -3.4, 0], ['#c8473a', 43.3, -5, 0.3], ['#f4ead4', 42.2, -5.4, 0], ['#c8473a', 14.4, 0.1, 0.2], ['#e4b04a', 13.4, 0.6, 0]] as const) homeAt(c, x, z, { w: 0.62, d: 0.8, h: 0.48, turn: a })
+  for (const [c, x, z, a] of [['#c8473a', 25.6, 0.2, 0.2], ['#f4ead4', 26.6, 0.9, -0.1], ['#c8473a', 29, 1.3, 0.4], ['#f4ead4', 30, 0.7, 0.1], ['#e4b04a', 22.8, 0.9, 0], ['#c8473a', 19.1, -4, 0.3], ['#f4ead4', 19.9, -3.1, 0], ['#c8473a', 43.3, -5, 0.3], ['#f4ead4', 42.2, -5.4, 0], ['#c8473a', 14.4, 0.1, 0.2], ['#e4b04a', 13.4, 0.6, 0]] as const) homeAt(c, x, z, { w: 0.62, d: 0.8, h: 0.48, turn: a })
   for (const [x, z, w, d, a] of [[27.8, -0.4, 1.7, 1.1, 0.2], [24, -0.9, 1.4, 1, -0.2], [18.6, -6.3, 1.7, 1.2, 0.3], [21, -12.6, 1.8, 1.2, -0.1], [30.6, -14, 1.7, 1.1, 0.1]] as const) { const g = kit.group(root, x, ground(x, z), z); g.rotation.y = a; for (let i = 0; i < Math.floor(d / 0.2); i++) kit.box(g, '#cbdae6', w, 0.03, 0.06, 0, 0.02, -d / 2 + 0.1 + i * 0.2) }
   // Shoppers and neighbours.
   for (const [x, z, c] of [[27.9, 16.2, '#e9b23b'], [22.4, 16.6, '#2b5f9e'], [34.9, -9.4, '#6f9e5b'], [32.9, -10.4 + 1, '#c8372d'], [37.95, 14.9, '#8a5a9e']] as const) folk(root, x, ground(x, z), z, c, 0.9, dice(x, z) * 6)

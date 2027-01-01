@@ -35,8 +35,11 @@ const ROUTES = {
   begna: '61.13,8.7 61.07,8.95 60.985,9.24 60.82,9.56 60.6,9.75 60.45,9.95 60.3,10.18 60.17,10.25 60.09,10.22',
   roros: '60.795,11.09 60.82,11.34 60.88,11.54 61.135,11.36 61.35,11.21 61.57,11.03 61.73,10.81 61.9,10.66 62.107,10.62 62.275,10.77 62.41,10.98 62.57,11.34 62.64,11.5',
   dovre: '59.95,10.95 60.15,11.17 60.33,11.27 60.5,11.31 60.62,11.33 60.72,11.24 60.795,11.09 60.83,11.0 60.9,10.85 61.0,10.66',
+  rauma: '62.07,9.18 62.1,9.05 62.13,8.9 62.17,8.75',
   dovre2: '61.26,10.47 61.53,10.15 61.595,9.8 61.77,9.57 61.985,9.29 62.07,9.18 62.2,9.45 62.32,9.62 62.42,9.68 62.53,9.65',
 } as const
+/** How the Røros Line leaves Hamar. */
+const TURN: P2[] = [[5.74, 7.27], [5.84, 7.38], [5.98, 7.47], [6.16, 7.48], [6.33, 7.39], [6.44, 7.22], [6.48, 7.0], [6.53, 6.76], [6.68, 6.46], [6.92, 6.23], [7.2, 6.05], [7.44, 5.84], [7.58, 5.6]]
 /** The last stretch of some of them is squeezed in between the sights, so it is drawn by hand. */
 const ENDS: Partial<Record<keyof typeof ROUTES, P2[]>> = {
   glomma: [[12.1, 13.9], [11.7, 14.45], [11.0, 14.68], [10.3, 14.72], [9.6, 14.7], [8.95, 14.98], [8.6, 15.6], [8.35, 16.4], [7.75, 17.4], [6.9, 18.6], [6.3, 20], [6.2, 21.6], [6.4, 23.2]],
@@ -45,7 +48,7 @@ const ENDS: Partial<Record<keyof typeof ROUTES, P2[]>> = {
 }
 /** Level ground for whatever stands on it: the middle, how wide, and how high if the hills around it should not decide. */
 export const SPOT = {
-  racer: [0.3, -13.15, 1.25, 1.02], birth: [7.25, 7.35, 1.05], farm: [10.35, 15.65, 1.0, 0.36], fun: [13.16, 18.88, 1.32], thing: [-3.95, -3.45, 1.1, 0.98], dry: [-16.9, -11.4, 1.0, 1.3], elk: [4.35, -7.85, 0.75, 0.72], mac: [6.1, -7.5, 0.72, 0.72],
+  racer: [0.3, -13.15, 1.25, 1.02], birth: [7.85, 7.55, 1.05], farm: [10.35, 15.65, 1.0, 0.36], fun: [13.16, 18.88, 1.32], thing: [-3.95, -3.45, 1.1, 0.98], dry: [-16.9, -11.4, 1.0, 1.3], elk: [4.35, -7.85, 0.75, 0.72], mac: [6.1, -7.5, 0.72, 0.72],
   stop: [5.85, 0.75, 0.95, 0.56], sisters: [2.02, 12.05, 1.35, 0.74], fort: [13.25, 15.3, 1.1, 0.5], trysil: [12.79, -1.19, 1.75, 0.84], gran: [1.66, 13.55, 0.42, 0.66],
 } satisfies Record<string, number[]>
 /** The pages inside, on the same terms. */
@@ -139,16 +142,19 @@ function make() {
   const STEP = 0.1, even = (line: P2[], step: number): P2[] => { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'); c.arcLengthDivisions = 800; return c.getSpacedPoints(Math.round(c.getLength() / step)).map((p): P2 => [p.x, p.z]) }
   /** What a line has to go around. The gorge is dry, so it is not one of them. */
   const around = [...Object.entries(SPOT).filter(([k]) => k !== 'gran' && k !== 'mac').map(([k, s]) => ({ ...spotOf(s), r: s[2] + (k === 'trysil' ? 0.2 : k === 'stop' ? -0.1 : 0.12) })), ...DOORS.map(([a, b, r], i) => { const [x, z] = land.at(a, b); return { x, z, r: r + (i ? 0.12 : 0.36) } })] // the ski jump at Lillehammer leans out over its plot
-  /** Bends a line out of the way of sights, lakes, and the river next to it, which stays on one side. */
+  /** Where the railways cross the river they follow, going upstream. */
+  const CROSSINGS = { glomma: [[61.26, 11.319]], lagen: [[61.214, 10.438], [61.519, 10.142], [61.695, 9.5485], [61.958, 9.2655]] }
+  /** Bends a line out of the way of sights, lakes, and the river next to it, which is on one side until the first bridge. */
   const bend = (line: P2[], wide: number, rail: boolean, beside?: { way: Way; side: 1 | -1 }) => {
     let p = even(line, 0.25)
+    const nearest = (pts: { x: number; z: number }[], x: number, z: number) => pts.reduce((m, o, i) => (Math.hypot(x - o.x, z - o.z) < Math.hypot(x - pts[m].x, z - pts[m].z) ? i : m), 0), bridges = beside ? CROSSINGS[beside.way.name as keyof typeof CROSSINGS].map(([a, b]) => nearest(beside.way.pts, ...land.at(a, b))) : []
     for (let n = 0; n < 60; n++) {
       p = p.map(([x, z], i): P2 => {
         if (!i || i === p.length - 1) return [x, z]
         for (const c of around) { const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), r = c.r + wide / 2; if (d < r && d > 0.001) { x += (dx / d) * (r - d); z += (dz / d) * (r - d) } }
         if (beside) {
-          let best = 9, q = beside.way.pts[0]; for (const o of beside.way.pts) { const d = Math.hypot(x - o.x, z - o.z); if (d < best) { best = d; q = o } }
-          const s = ((x - q.x) * -q.dz + (z - q.z) * q.dx) * beside.side; if (best < 1 && s < 0.36) { x += -q.dz * beside.side * (0.36 - s); z += q.dx * beside.side * (0.36 - s) }
+          const k = nearest(beside.way.pts, x, z), q = beside.way.pts[k], best = Math.hypot(x - q.x, z - q.z), side = beside.side * (bridges.filter((b) => b > k).length % 2 ? -1 : 1)
+          const s = ((x - q.x) * -q.dz + (z - q.z) * q.dx) * side; if (best < 1 && s < 0.36 && !bridges.some((b) => Math.abs(b - k) < 4)) { x += -q.dz * side * (0.36 - s); z += q.dx * side * (0.36 - s) }
         }
         if (rail) { const l = near(x, z, 0.26); if (l) { const dx = off(l.l, x + 0.02, z) - off(l.l, x - 0.02, z), dz = off(l.l, x, z + 0.02) - off(l.l, x, z - 0.02), q = Math.hypot(dx, dz) || 1; x += (dx / q) * (0.26 - l.d); z += (dz / q) * (0.26 - l.d) } }
         return [x, z]
@@ -165,16 +171,21 @@ function make() {
     const reach = rail ? 9 : 6, soft = (a: number[]) => a.map((_, i) => { let s = 0, w = 0; for (let k = -reach; k <= reach; k++) { const g = reach + 1 - Math.abs(k); s += a[Math.min(n, Math.max(0, i + k))] * g; w += g } return s / w })
     hs = soft(rail ? soft(hs) : hs)
     if (rail) hs = soft(hs.map((h, i) => { let y = h; for (const w of ways) for (const q of w.pts) { const d = Math.hypot(q.x - line[i][0], q.z - line[i][1]); if (d < 0.7) y = w.rail ? (d < 0.3 ? q.y : y) : Math.max(q.y + 0.03, Math.min(y, q.y + 0.12)) } return y }))
+    if (name === 'rauma') { const [x, z] = line[0], from = ways.find((w) => w.name === 'dovre')!.pts.reduce((m, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(m.x - x, m.z - z) ? p : m)); hs = hs.map((h, i) => lerp(from.y, h, Math.min(1, Math.max(0, i - 3) / 12))) }
     const pts = line.map(([x, z], i) => { const l = rail ? undefined : near(x, z, 0.08); return { x, z, y: l ? l.l.y - 0.05 : Math.max(0.1, hs[i]), dx: dirs[i][0], dz: dirs[i][1] } }), long = n * STEP
     const way: Way = { name, wide, rail, pts, long, at(d) { const k = Math.min(n - 0.001, Math.max(0, (d / long) * n)), i = Math.floor(k), f = k - i, a = pts[i], b = pts[i + 1]; return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f), z: lerp(a.z, b.z, f), dx: lerp(a.dx, b.dx, f), dz: lerp(a.dz, b.dz, f) } } }
     return way
   }
-  const lines = (Object.keys(ROUTES) as (keyof typeof ROUTES)[]).filter((k) => k !== 'dovre2').map((k) => [k, valley(k)] as const)
+  const lines = (Object.keys(ROUTES) as (keyof typeof ROUTES)[]).filter((k) => k !== 'dovre2').sort((a, b) => +(a === 'roros') - +(b === 'roros')).map((k) => [k, valley(k)] as const) // the Røros Line begins on the rails of the Dovre Line
   for (const s of Object.values(SPOT)) flats.push({ x: s[0], z: s[1], r: s[2], y: (s as number[])[3] ?? height(s[0], s[1]) })
   for (const [a, b, r, y] of DOORS) { const [x, z] = land.at(a, b); flats.push({ x, z, r, y: y ?? height(x, z) }) }
   for (const [k, line] of lines) {
-    const rail = k === 'roros' || k === 'dovre', wide = rail ? 0.14 : k === 'glomma' ? 0.2 : 0.14, by = (n: string) => ways.find((w) => w.name === n)!
-    ways.push(lay(k, bend(line, wide, rail, k === 'roros' ? { way: by('glomma'), side: 1 } : k === 'dovre' ? { way: by('lagen'), side: -1 } : undefined), wide, rail))
+    const rail = k === 'roros' || k === 'dovre' || k === 'rauma', wide = rail ? 0.14 : k === 'glomma' ? 0.2 : 0.14, by = (n: string) => ways.find((w) => w.name === n)!
+    if (k === 'rauma') { const [x, z] = line[0], { pts } = by('dovre'), q = pts.reduce((m, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(m.x - x, m.z - z) ? p : m)); line[0] = [q.x, q.z] } // it leaves from the Dovre Line
+    let way = bend(line, wide, rail, k === 'roros' ? { way: by('glomma'), side: 1 } : k === 'dovre' || k === 'rauma' ? { way: by('lagen'), side: -1 } : undefined)
+    // From Hamar it sets out on the rails of the Dovre Line, back the way the trains from Oslo come, and then turns off.
+    if (k === 'roros') { const { pts } = by('dovre'), [x, z] = TURN[0], q = pts.reduce((m, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(m.x - x, m.z - z) ? p : m)), [u, v] = TURN.at(-1)!; way = even([[q.x, q.z], ...TURN.slice(1), ...way.slice(way.findIndex((p) => Math.hypot(p[0] - u, p[1] - v) < 0.4) + 6)], STEP) }
+    ways.push(lay(k, way, wide, rail))
   }
   for (const w of ways) w.pts.forEach((p, i) => file(beds, p.x, p.z, half(w) + SOFT, [w, i]))
   /** How far to the nearest track or river. */

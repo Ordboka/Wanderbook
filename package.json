@@ -25,7 +25,8 @@
     "clash": "node tools/check.mjs clash",
     "photos": "scripts/queue.sh 3 node tools/photos/shoot.mjs",
     "previews": "scripts/queue.sh 3 node tools/previews.mjs",
-    "map": "node tools/map.mjs"
+    "map": "node tools/map.mjs",
+    "seaways": "node tools/seaways.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya": "^6.0.1",

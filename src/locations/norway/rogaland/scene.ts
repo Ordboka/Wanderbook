@@ -4,6 +4,7 @@ import { readBorder } from '@/engine/border'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import { fairway, onRails } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
 import { jaeren } from './jaeren'
@@ -11,6 +12,7 @@ import place from './location'
 import { V, sheep, trail } from './parts'
 import data from './relief.json'
 import { blasjo, helleren, jossing, lobster, moon, rig, tomato, utsira } from './shows'
+import seaways from './seaways.json'
 
 const R = 24, AWAY = 75, OVAL = 0.84
 
@@ -113,8 +115,9 @@ export default defineScene(place, {
 
     // ---------- the train along the coast ----------
     trail(kit, root, '#6d5c52', RAIL, 0.12, height, 0.05); const track = new T.CatmullRomCurve3(RAIL.map(([x, z]) => V(x, 0, z)), false, 'catmullrom', 0.5), LONG = track.getLength()
-    const wagons = [0, 1, 2].map((i) => { return vehicles.railcar(kit, kit.live(root), 'silver', { len: 0.38, h: 0.13, w: 0.13, y: 0.03, nose: (i - 1) as -1 | 0 | 1 }) }), p = V(), q = V()
+    const wagons = [0, 1, 2].map((i) => { return vehicles.railcar(kit, kit.live(root), 'sorlandet', { len: 0.38, h: 0.13, w: 0.13, y: 0.03, nose: (i - 1) as -1 | 0 | 1 }) }), p = V(), q = V()
     const onRail = (g: T.Object3D, d: number) => { const k = Math.min(1, Math.max(0, d / LONG)); track.getPointAt(k, p); track.getTangentAt(k, q); const y = height(p.x, p.z), y2 = height(p.x + q.x * 0.16, p.z + q.z * 0.16); g.position.set(p.x, Math.max(0, y) + 0.085, p.z); g.rotation.set(0, Math.atan2(-q.z, q.x), Math.atan2(Math.max(-0.05, Math.min(0.05, y2 - y)), 0.16), 'YXZ') }
+    world.waters('fjord', { lane: fairway(seaways.fjord), size: 1.3, far: 1.4 }); world.waters('sorland', { lane: onRails([[{ long: LONG, at: (d) => { track.getPointAt(Math.min(1, d / LONG), p); return { x: p.x, y: Math.max(0, height(p.x, p.z)) + 0.085, z: p.z } } }, at(58.452, 6), at(58.932, 5.733)]], [[...at(58.47, 5.95), 'Egersund']]), size: 1.3, far: 1.4 })
 
     // ---------- on the water and in the air ----------
     const ferries = ([[59.0, 5.8, 59.05, 5.9], [59.05, 5.6, 59.065, 5.47], [59.31, 5.86, 59.27, 6.02], [59.27, 5.4, 59.2, 5.55]] as const).map(([a, b, c, d], i) => { const p = spot(a, b).setY(0), q = spot(c, d).setY(0), g = kit.live(root); kit.area(g, '#2f6f9e', [[-0.25, -0.09], [0.25, -0.09], [0.32, 0], [0.25, 0.09], [-0.25, 0.09], [-0.32, 0]], { h: 0.07, soft: false }); kit.box(g, '#ffffff', 0.3, 0.07, 0.15, 0, 0.07, 0); kit.box(g, '#ffffff', 0.1, 0.08, 0.12, 0, 0.14, 0); g.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); return { g, p, q, i } })

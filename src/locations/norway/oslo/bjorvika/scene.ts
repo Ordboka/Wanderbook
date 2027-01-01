@@ -1,3 +1,4 @@
+import { curved, onRails } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import type { P2, P3, Paint } from '@/engine/kit'
@@ -13,7 +14,7 @@ export default defineScene(place, {
   // From the south-south-west, over the fjord: that is where the opera, The Mother and the bathers all look.
   view: { yaw: -27, pitch: 34, distance: 57, target: [-1.2, 0, -2.4], portrait: { yaw: -27, pitch: 45, distance: 61, target: [0.6, 1.2, -0.8] } },
   sky: { day: ['#8cc8ec', '#f1f6f5'] },
-  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, beyond, waters }) {
     const R = 18, G = 0.3, OFF = 2.5, WIDE = R + Math.hypot(OFF, OFF), sea = kit.water('#2f86ab', '#97d6e0')
     const rim = (from: number, to: number, r = R, n = 24): P2[] => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(from, to, i / n) * Math.PI / 180; return [Math.cos(a) * r, Math.sin(a) * r] })
     const at = (o: T.Object3D, x: number, y: number, z: number) => o.localToWorld(new T.Vector3(x, y, z))
@@ -82,6 +83,11 @@ export default defineScene(place, {
     const south = road([[11.9, -5.8], [11.55, -3], [10.8, 0.4], [10.05, 3], [9.2, 5.4], [8.5, 7.5], [8.25, 9.3], [8.3, 11], [8, 12.7], [6.4, 14.3], [5.3, 16.8], [4.95, 17.9]], 0.7, 0.028) // Kong Håkon 5.s gate
     const west = road([[-8.3, -14.75], [-9.15, -13], [-10.7, -10.8], [-12.6, -8.2], [-14.6, -6.1], [-16.9, -4.9], [-17.7, -4.6]], 0.6, 0.028)
     for (const s of [-0.16, 0.16]) for (const r of [-0.055, 0.055]) kit.path(root, '#6d7074', Array.from({ length: 40 }, (_, i): P2 => { const v = street.getPointAt(i / 39), d = street.getTangentAt(i / 39); return [v.x - d.z * (s + r), v.z + d.x * (s + r)] }), 0.02, { y: G + 0.042 })
+    { // Tram 12 turns off in front of the central station, towards Storgata.
+      const line = new T.CatmullRomCurve3(([[-11.4, -15.6], [-10.4, -15.3], [-9.6, -15.1], [-8.9, -15.06], [-8.3, -15.3], [-7.95, -15.85], [-7.8, -16.6], [-7.75, -18]] as const).map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal')
+      for (const s of [-0.07, 0.07]) kit.path(root, '#6d7074', Array.from({ length: 40 }, (_, i): P2 => { const u = 0.3 + 0.7 * (i / 39), v = line.getPointAt(u), d = line.getTangentAt(u); return [v.x - d.z * s, v.z + d.x * s] }), 0.02, { y: G + 0.044 })
+      waters('tram-oslo', { lane: onRails([[curved(line, G + 0.05)]], [[-8.95, -15.06, 'Jernbanetorget']]), size: 1.3, far: 2, across: true })
+    }
     /** Puts something that faces +x on a road, `off` to the right of its middle. */
     const drive = (g: T.Object3D, c: T.Curve<T.Vector3>, k: number, off: number, y = G + 0.03, back = false) => { const u = Math.min(0.999, Math.max(0.001, back ? 1 - k : k)), v = c.getPointAt(u), d = c.getTangentAt(u), s = back ? -1 : 1; g.position.set(v.x - d.z * off * s, y, v.z + d.x * off * s); g.rotation.y = Math.atan2(-d.z * s, d.x * s) }
     // The railway from Oslo S curves round behind Barcode and dives under the Medieval Park. The main line goes on to the east.

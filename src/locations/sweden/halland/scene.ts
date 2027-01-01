@@ -1,7 +1,7 @@
 import type * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice } from '@/engine/ease'
-import { dress, nearest, shuttle, type Line } from '../land'
+import { dress, journey, nearest, shuttle, type Line } from '../land'
 import { home } from '../shared'
 import { train } from '../vehicles'
 import { AHEAD, FACE, ISLE, RIGHT, YAW, ground, heath, july, wooded } from './ground'
@@ -15,10 +15,11 @@ export default defineScene(place, {
   view: { yaw: YAW, pitch: 45, distance: 42, target: [-0.7, 0, -0.7], portrait: { yaw: YAW, pitch: 52, distance: 66, target: [0.4, 0, 0] } },
   // The middle of July. No clouds to speak of, and a sky that is nearly white from the heat.
   sky: { day: ['#74bff0', '#f7fbfb'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground()
     kit.island(root, { ...ISLE, top: kit.water('#2384ba', '#93d8e2'), soil: '#b39066', rock: '#7d756f' })
     const lines = dress(kit, root, land, { tint: july, step: 0.2, sea: ['#2384ba', '#93d8e2'] })
+    waters('gothenburg', journey(land, [[lines.vastkust]], [[57.11, 12.35, 'Varberg']]))
     locate(land.locate); beyond(land)
 
     // Nothing tall between a find and the camera, which is out at sea.

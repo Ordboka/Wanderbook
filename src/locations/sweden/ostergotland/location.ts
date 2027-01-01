@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Östergötland',
   kind: 'area',
   tagline: 'A wide plain of ripe grain between two forests, with a canal straight across it that soldiers dug by hand.',
-  coords: [58.36, 15.6],
+  coords: [58.205, 15.912],
   secrets: {
     medevi: {
       name: 'The porridge walk',

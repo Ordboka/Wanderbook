@@ -42,8 +42,12 @@ export const toLine = (x: number, z: number, line: P2[], closed = false) => {
 export const RAILS: P2[] = [[-18.05, -0.95], [-17, -0.85], [-15.9, -1.1], [-14.8, -1.75], [-13.7, -2.22], [-12.6, -2.1], [-11.4, -1.55], [-10, -0.75], [-7.6, 1.85], [-6, 3.7], [-3.6, 4.55], [0, 4.6], [4, 4.6], [7, 4.35], [9.6, 3.6], [12.6, 2.4], [16, 1.5], [19.2, 0.7], [21.3, -1.4], [22.1, -4.4], [22.6, -7.6], [24.4, -9.6], [27.4, -10.7], [31, -11.1], [35, -11.2], [38.6, -11.7], [42, -11.2], [43.6, -10.3], [44.75, -9.55]]
 /** The other line comes up from Oslo through Toten, and ends by the lake in Gjøvik. */
 export const GJOVIK: P2[] = [[37.6, 17.35], [37.3, 14.4], [36.2, 12.2], [33.6, 10.95], [30, 10.8], [27, 10.95], [23.4, 11.1]]
-/** The main road: down the valley between the railway and the water, over the bridge, and south through Gjøvik to Toten. */
-export const E6: P2[] = [[-17.4, -5.6], [-15.7, -3.75], [-12.75, -1.75], [-10.2, -0.38], [-8, 2.05], [-6.3, 4.05], [-3.7, 4.98], [0, 5.04], [4, 5.04], [6, 5.04], [7.1, 5.25], [7.62, 6], [7.85, 7.6], [8.1, 11], [8.35, 12.5], [9.3, 13.1], [12, 12.7], [15.5, 11.3], [19, 11.2], [21.2, 12.8], [22.4, 15.4], [24.8, 17.1], [28, 17.6], [31.6, 17.6], [34.1, 16.5], [34.9, 14], [35.3, 11.7], [37, 10], [40.2, 9.35], [43, 9.35], [45.05, 9.75]]
+/** The main road: down the valley between the railway and the water, over the bridge at Lillehammer and down the western side, back over the lake on the Mjøsa Bridge, and south past Hamar behind the railway. */
+export const E6: P2[] = [[-17.4, -5.6], [-15.7, -3.75], [-12.75, -1.75], [-10.2, -0.38], [-8, 2.05], [-6.3, 4.05], [-3.7, 4.98], [0, 5.04], [4, 5.04], [6, 5.04], [7.1, 5.25], [7.62, 6], [7.85, 7.6], [8.1, 11], [8.35, 12.5], [9.3, 13.1], [12, 12.7], [14.6, 11.7], [16.4, 10.7], [17.2, 9.2], [17.4, 7], [17.5, 4], [17.6, 2.6], [17.85, 1.1], [18.5, 0.1], [19.7, -0.85], [20.9, -2.1], [21.4, -4.4], [21.95, -7.7], [23.5, -10.1], [26.6, -11.5], [31, -11.95], [35, -12.05], [38.6, -12.5], [42.3, -11.95], [43.9, -10.95]]
+/** From the western end of the Mjøsa Bridge through Gjøvik to Toten. */
+export const RV4: P2[] = [[14.3, 11.82], [15.6, 11.35], [19, 11.2], [21.2, 12.8], [22.4, 15.4], [24.8, 17.1], [28, 17.6], [31.6, 17.6], [34.1, 16.5], [34.9, 14], [35.3, 11.7], [37, 10], [40.2, 9.35], [43, 9.35], [45.05, 9.75]]
+/** Where the paddle steamer goes under the Mjøsa Bridge. */
+export const CHANNEL: P2 = [17.47, 5.06]
 /** How far it is to the water; less than nothing out on it. */
 export const dry = (x: number, z: number) => {
   const within = (line: P2[]) => { let on = false; for (let i = 0, j = line.length - 1; i < line.length; j = i++) { const [a, b] = line[i], [c, d] = line[j]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) on = !on } return on }

@@ -1,3 +1,5 @@
+import { onRails } from '@/engine/lane'
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, lerp, ramp } from '@/engine/ease'
@@ -30,7 +32,7 @@ export default defineScene(place, {
   north: 360 - AWAY,
   sky: { day: ['#5f97cf', '#f3e2c6'], night: ['#060d24', '#25405c'] },
   build(world) {
-    const { kit, root, every, night, locate } = world
+    const { kit, root, every, night, locate, waters } = world
     kit.island(root, { r: R, top: kit.water('#1f5f8c', '#6fb0c9'), soil: '#6f5844', rock: '#66646b' })
     let e10!: Road, iron!: Road
     let net!: ReturnType<typeof network>
@@ -49,6 +51,7 @@ export default defineScene(place, {
       ...world, land, past,
       rail: { long, at: (s) => onLane(track, s), near: (x, z) => track.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a)).s, run(cars, s, dir = 1) { const l = dir > 0 ? track : reverse; for (const { g, back } of cars) { const q = s - back; if (q > 0.1 && q < long - 0.1) drive(g, l, q); else g.visible = false } } },
     }
+    waters('night', { lane: onRails([[{ long, at: (s) => onLane(track, s) }]], [[3.0, 7.2, 'Abisko']]), size: 1.5, far: 1.7 })
     sights(stage); secrets(stage)
 
     // ---------- the trail, with planks where it is wet ----------
@@ -73,7 +76,7 @@ export default defineScene(place, {
     let built = 0; for (let i = 0; i < 240 && built < 21; i++) { const a = i * 2.4, d = 1.75 * Math.sqrt(i / 240), x = 0.85 + Math.cos(a) * d * 1.15, z = 5.35 + Math.sin(a) * d * 0.85; if (clear(x, z, 0.27) && house(x, z, -0.55 + (dice(i, 2) > 0.7 ? Math.PI / 2 : 0), i)) built++ }
     for (const [x, z, t] of [[-9.4, 4.4, 0.2], [-8.9, 4.7, 0.3], [-10.1, 4.6, 0], [-12.4, 4.3, 0.4], [-4.7, 5.0, 0.2], [-2.75, 6.1, 0.1], [2.15, 8.05, -0.5], [2.5, 6.0, 0.4]]) if (clear(x, z, 0.22)) house(x, z, t, Math.round(x * 7) & 7)
     // Two platforms with a small shed: the tourist station and the village.
-    for (const [x, z] of [[3.0, 7.2], [1.35, 5.72]] as const) { const k = track.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a)), i = track.indexOf(k), p = iron.pts[i], g = kit.group(root, p.x + p.dz * 0.21, p.y - 0.05, p.z - p.dx * 0.21); g.rotation.y = -Math.atan2(p.dz, p.dx); kit.box(g, '#a8a49c', 0.95, 0.1, 0.17, 0, -0.03, 0); kit.box(g, '#f2efe6', 0.95, 0.004, 0.015, 0, 0.07, 0.072); kit.box(g, '#7f3f30', 0.24, 0.15, 0.1, -0.28, 0.07, -0.02); kit.box(g, '#2f3440', 0.27, 0.015, 0.15, -0.28, 0.22, 0); kit.rod(g, '#5a606a', [0.24, 0.07, -0.05], [0.24, 0.28, -0.05], 0.008); kit.box(g, '#1f4f96', 0.3, 0.07, 0.012, 0.24, 0.24, -0.05); kit.sign(g, z > 7 ? 'ABISKO TURIST' : 'ABISKO', 0.05, 0.24, 0.275, -0.042, { bg: '#1f4f96', ink: '#ffffff', font: '700 76px system-ui, sans-serif' }); taken.push([g.position.x, g.position.z, 0.45]) }
+    for (const [x, z] of [[3.0, 7.2], [1.35, 5.72]] as const) { const k = track.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a)), i = track.indexOf(k), p = iron.pts[i], g = carries(kit.group(root, p.x + p.dz * 0.21, p.y - 0.05, p.z - p.dx * 0.21), 'night'); g.rotation.y = -Math.atan2(p.dz, p.dx); kit.box(g, '#a8a49c', 0.95, 0.1, 0.17, 0, -0.03, 0); kit.box(g, '#f2efe6', 0.95, 0.004, 0.015, 0, 0.07, 0.072); kit.box(g, '#7f3f30', 0.24, 0.15, 0.1, -0.28, 0.07, -0.02); kit.box(g, '#2f3440', 0.27, 0.015, 0.15, -0.28, 0.22, 0); kit.rod(g, '#5a606a', [0.24, 0.07, -0.05], [0.24, 0.28, -0.05], 0.008); kit.box(g, '#1f4f96', 0.3, 0.07, 0.012, 0.24, 0.24, -0.05); kit.sign(g, z > 7 ? 'ABISKO TURIST' : 'ABISKO', 0.05, 0.24, 0.275, -0.042, { bg: '#1f4f96', ink: '#ffffff', font: '700 76px system-ui, sans-serif' }); taken.push([g.position.x, g.position.z, 0.45]) }
     flag(kit, root, 2.35, height(2.35, 8.62), 8.62, 0.62).rotation.y = Math.PI; kit.lamp(root, 3.62, 8.72, height(3.62, 8.72), 0.32); for (const [x, z] of [[0.2, 6.15], [1.35, 6.62], [-0.75, 5.75]]) if (free(x, z) > 0.03) kit.lamp(root, x, z, height(x, z) - 0.01, 0.36)
 
     // ---------- birches as high as they dare, then heath and stones ----------
@@ -91,7 +94,7 @@ export default defineScene(place, {
     // ---------- trains, cars, boats, and those who were here first ----------
     const ore = (full: boolean) => [engine(kit, root), engine(kit, root), ...Array.from({ length: 13 }, () => wagon(kit, root, full))].map((g, i) => { g.scale.setScalar(0.72); g.name = 'vehicle ore'; return { g, back: i < 2 ? i * 0.44 : 0.8 + (i - 2) * 0.247 } })
     // Full ones go to the coast, empty ones come back, and there is only one track. A round takes two and a half minutes.
-    const full = ore(true), empty = ore(false), blue = train(kit, root, 'norr', 3, { len: 0.42, h: 0.17, w: 0.13 }).map((g, i) => ({ g, back: i * 0.45 })), ROUND = 150, { rail } = stage
+    const full = ore(true), empty = ore(false), blue = train(kit, root, 'norr', 3, { len: 0.42, h: 0.17, w: 0.13 }).map((g, i) => ({ g: carries(g, 'night'), back: i * 0.45 })), ROUND = 150, { rail } = stage
     const pass = (cars: { g: T.Object3D; back: number }[], t: number, from: number, speed: number, dir: 1 | -1, stops: number[] = []) => {
       let q = ((t % ROUND) - from) * speed; for (const s of stops) { const at = dir > 0 ? s : long - s; if (q > at) q = Math.max(at, q - 4 * speed) }
       const tail = cars.at(-1)!.back; for (const c of cars) c.g.visible = !past.on && q > 0 && q < long + tail; if (cars[0].g.visible) rail.run(cars, q, dir)

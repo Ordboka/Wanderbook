@@ -2,27 +2,33 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { PARENT } from '@/engine/beyond'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { carries } from '@/core/voyage'
+import { channel, cutting, distance, legs, rails } from '@/engine/journey'
+import { drive, layer, shuttle } from '@/engine/railway'
 import { readTerrain, type TerrainData } from '@/engine/terrain'
+import { fairway, round } from '@/engine/lane'
 import { counties } from './counties'
 import { POLE, flagpole } from './flagpole'
 import place from './location'
-import { distance, dress, ground as soil, plots, waters } from './nature'
+import { dress, ground as soil, plots, waters } from './nature'
 import { PLAIN, nextDoor } from './nextdoor'
+import seaways from './seaways.json'
 import { reindeer } from './shared'
 import data from './terrain.json'
+import { bergenTrain, dovreTrain, fjordLine, multiple, nordlandTrain, raumaTrain, sorlandTrain } from './vehicles'
+import voyages from './voyages'
 
 const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, turn: -0.62, x: -3.75, z: -2.5 }
 
+
 export default defineScene(place, {
   view: { yaw: 6, pitch: 43.5, distance: 48, target: [-7.6, 0, 2.4], portrait: { yaw: -36, pitch: 43, distance: 43, target: [-2.2, 0, -5.4] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, pages, won, awake }) {
-    const look = { rise: 0.74, size: SIZE }, raw = readTerrain(data as TerrainData, look), course = (at: [lat: number, lon: number][]) => new T.CatmullRomCurve3(at.map(([a, b]) => raw.locate(a, b).setY(0)))
-    // The Bergen Line, and the way of the coastal ship.
-    const track = course([[59.95, 10.4], [60.5, 10.2], [60.85, 8.9], [60.7, 7.9], [60.65, 7], [60.55, 6.2], [60.42, 5.65]]), route = course([[60.3, 4.6], [61.1, 4.2], [62.3, 2.9], [64, 6.4], [65.6, 10.4], [67, 11.4], [67.6, 10.6], [68.9, 12.7], [69.9, 16.4], [70.9, 21], [71.6, 25.6], [70.8, 31.2]])
-    // Where the landmarks of the counties stand. Six of them are among mountains or on a shore, and get level ground.
-    const doors = [...pages].flatMap(([name, at]) => { if (!at) return []; const v = raw.locate(...at); return [{ name, x: v.x, z: v.z }] }), xz = ({ x, z }: { x: number; z: number }): [number, number] => [x, z], flat = plots(raw.height, doors.filter(({ name }) => ['rogaland', 'vestland', 'more-romsdal', 'nordland', 'troms', 'vestfold'].includes(name)).map(xz))
+  build({ kit, root, sound, sparks, secret, act, every, locate, country, beyond, night, pages, routes, won, awake }) {
+    // The coastal ship sails inside the islands, through sounds that are too narrow for this map. They are opened for her, and the railways get a level bed.
+    const look = { rise: 0.74, size: SIZE }, raw = readTerrain(data as TerrainData, look), ways = Object.fromEntries(voyages.map((v) => [v.id, v.kind === 'ship' ? legs(v, raw.locate) : rails(v, raw.locate, raw.height)]))
     let bare: typeof raw | undefined // only whoever works out the rivers needs it
-    const inland = waters(raw.locate, (x, z) => (bare ??= readTerrain(data as TerrainData, { ...look, shape: flat })).height(x, z), distance(track), [...doors, POLE].map(xz)), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => inland.shape(flat(y, x, z), x, z) })
+    const sounds = [ways.coast, ways.fjord].map(channel), open: typeof sounds[number] = (y, x, z) => sounds.reduce((h, f) => f(h, x, z), y), tracks = voyages.filter((v) => v.kind === 'train').map((v) => ways[v.id]), beds = tracks.map(cutting), offRail = tracks.map(distance), flat = plots(raw.height, ['rogaland', 'vestland', 'more-romsdal', 'nordland', 'troms', 'vestfold'].flatMap((n): [number, number][] => { const c = pages.get(n); if (!c) return []; const v = raw.locate(...c); return [[v.x, v.z]] })), level = (y: number, x: number, z: number) => beds.reduce((h, bed) => bed(h, x, z), flat(y, x, z)), inland = waters(raw.locate, (x, z) => (bare ??= readTerrain(data as TerrainData, { ...look, shape: level })).height(x, z), (x, z) => Math.min(...offRail.map((far) => far(x, z))), [...pages.values()].flatMap((c): [number, number][] => { if (!c) return []; const v = raw.locate(...c); return [[v.x, v.z]] }).concat([[POLE.x, POLE.z]])), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => open(inland.shape(level(y, x, z), x, z), x, z) })
+    routes(ways)
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
     const shires = counties(land.locate, land.height), earth = soil(land.locate)
@@ -34,7 +40,9 @@ export default defineScene(place, {
       if (m > snow - 380) return shires.tint(wobble > 0.5 ? '#a7a795' : '#98a08a', x, z, 0.22)
       return shires.tint(m > 420 ? '#86a56b' : wobble > 0.5 ? '#7fb35f' : '#76aa59', x, z, 0.55)
     })
-    shires.draw(kit, root)
+    const borders = kit.live(root)
+    borders.userData.ashore = true // from the deck of a ship they look like logs in the grass
+    shires.draw(kit, borders)
     const spot = (lat: number, lon: number) => land.locate(lat, lon)
     const { country: abroad, sail } = nextDoor(kit, root, { size: SIZE, rim: RIM, spot, height: land.height })
     every(sail)
@@ -44,17 +52,19 @@ export default defineScene(place, {
     // Sweden has a map of its own. Finland has no page yet, so it leads back to Europe.
     beyond({ height: ground, own: (x, z) => land.height(x, z) > 0 || !abroad(x, z), whose: (x, z) => (abroad(x, z) === 'SE' ? 'sweden' : PARENT) })
     inland.draw(kit, root)
-    // How much room the landmark of each county needs.
+
+    // ---------- the coastal express ----------
+    // From Bergen to Kirkenes and back, by the ports of the real one, but outside the landmarks and stories that stand in the sea. Honningsvåg lies behind the North Cape here, where there is no room for her.
+    const course = fairway(seaways.coast)
+    // How much room the landmark of each county needs. Where it stands, its own page says.
     const ROOM: Record<string, number> = { agder: 0.6, akershus: 0.8, buskerud: 0.8, innlandet: 0.65, trondelag: 0.72, finnmark: 0.65, ostfold: 0.65, vestland: 0.6 }
-    const taken = doors.map(({ name, x, z }): [x: number, z: number, r: number] => [x, z, ROOM[name] ?? 0.75])
+    const taken: [x: number, z: number, r: number][] = [...pages].flatMap(([name, at]) => { if (!at) return []; const v = spot(...at); return [[v.x, v.z, ROOM[name] ?? 0.75]] })
     // The sights and the secrets.
     for (const [lat, lon, r] of [[60.12, 7.6, 0.95], [61.6365, 8.3125, 1], [62.5, 8.9, 0.7], [63.1, 11.4, 0.35], [68.05, 16.35, 0.6], [69.02, 23.9, 1.35], [67.52, 12.1, 1.1], [59.13, 11.3, 0.35]]) { const v = spot(lat, lon); taken.push([v.x, v.z, r]) }
     taken.push([7.75, -20.05, 0.95], [-13, -3.7, 0.6], [-5.4, -0.8, 0.75], [-9.75, 16.3, 0.3], [POLE.x, POLE.z, 0.6], [POLE.x + 0.8, POLE.z, 0.55]) // the flag blows to the east
-    const villages = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [track, route].map(distance), taken, lake: inland.far, farmed: earth.farmed })
+    const villages = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [...Object.values(ways), course.legs].map(distance), sea: distance(course.legs), stops: voyages.flatMap((v) => v.stops.map((s) => spot(...s.at))), taken, lake: inland.far, farmed: earth.farmed })
     every(() => villages(night(), awake))
-
-    // ---------- the coastal express ----------
-    const ship = kit.live(root), hull = kit.live(ship)
+    const ship = carries(kit.live(root), 'coast'), hull = kit.live(ship)
     kit.area(hull, '#22242e', [[-0.5, -0.12], [0.3, -0.12], [0.56, 0], [0.3, 0.12], [-0.5, 0.12]], { h: 0.12, soft: false, y: -0.02 })
     kit.box(hull, '#c8372d', 0.86, 0.03, 0.23, -0.07, 0.09, 0)
     kit.box(hull, '#ffffff', 0.7, 0.12, 0.2, -0.08, 0.12, 0)
@@ -62,14 +72,12 @@ export default defineScene(place, {
     kit.box(hull, '#ffffff', 0.44, 0.09, 0.17, -0.02, 0.24, 0)
     kit.disk(hull, '#c8372d', 0.05, 0.14, -0.14, 0.33, 0)
     const busy: T.Vector3[] = [] // where a sight needs the water for itself
+    const sails = round(ship, course, { speed: 0.5, wait: 4, size: 0.75, late: 40 })
     const gulls = [0, 1, 2].map((i) => kit.gull(ship, 0, 0.7, 0, 0.62 + i * 0.08))
     every((t) => {
-      const k = 0.5 - 0.5 * Math.cos(t * 0.021 + 0.9), way = Math.sin(t * 0.021 + 0.9) >= 0 ? 1 : -1
-      route.getPointAt(k, ship.position)
-      ship.visible = busy.every((v) => v.distanceTo(ship.position) > 2.8)
-      const d = route.getTangentAt(k)
-      ship.rotation.y = Math.atan2(-d.z * way, d.x * way)
-      gulls.forEach((g, i) => { const a = t * 0.9 + i * 2.1; g.position.set(Math.cos(a) * 0.6, 0.62 + 0.1 * Math.sin(t + i), Math.sin(a) * 0.4); g.rotation.y = -a - Math.PI / 2; g.flap(t * 9 + i) })
+      sails(t)
+      ship.visible &&= busy.every((v) => v.distanceTo(ship.position) > 2.8)
+      gulls.forEach((g, i) => { const a = t * 0.9 + i * 2.1; g.position.set(Math.cos(a) * 0.6, 0.85 + 0.1 * Math.sin(t + i), Math.sin(a) * 0.4); g.rotation.y = -a - Math.PI / 2; g.flap(t * 9 + i) })
     })
     const funnel = new T.Vector3()
     const puff = () => { sparks.burst(hull.localToWorld(funnel.set(-0.14, 0.52, 0)), { n: 14, colors: ['#ffffff', '#dfe5ea'], speed: 0.25, up: 1, gravity: -0.4, life: 1.3, size: 0.08 }) }
@@ -130,12 +138,12 @@ export default defineScene(place, {
       focus: 0.38, photo: 1.5,
     })
 
-    // ---------- the Bergen Line ----------
-    const hills = track.getSpacedPoints(60).map((v) => land.height(v.x, v.z)) // over the hills, but not through them
-    const rail = new T.CatmullRomCurve3(track.getSpacedPoints(20).map((v, i) => v.setY(0.09 + Math.max(...hills.slice(Math.max(0, i * 3 - 2), i * 3 + 3)))))
-    kit.mesh(root, new T.TubeGeometry(rail, 90, 0.035, 5), '#6a5248')
-    for (let i = 1; i < 14; i++) { const v = rail.getPointAt(i / 14); kit.rod(root, '#8c7a70', [v.x, v.y - 0.5, v.z], [v.x, v.y, v.z], 0.03) }
-    const train = kit.live(root), cars = ['#c8372d', '#c8372d', '#c8372d', '#8f2a24'].map((c) => { const g = kit.live(train); kit.box(g, c, 0.3, 0.15, 0.14, 0, 0.03, 0); kit.box(g, kit.window, 0.24, 0.05, 0.146, 0, 0.09, 0); kit.box(g, '#3e4350', 0.29, 0.02, 0.12, 0, 0.18, 0); return g })
+    // ---------- the railways ----------
+    // Each train keeps to its own part of the rails that several lines share. The one to Røros starts in Hamar here, as it really does.
+    const wake = distance(course.legs), lay = layer(kit, root, land.height, (x, z) => wake(x, z) > 0.5), railways = Object.fromEntries(voyages.filter((v) => v.kind === 'train').map((v) => [v.id, lay(ways[v.id])]))
+    const train = kit.live(root), wagons = (p: T.Object3D, n: number, draw: typeof bergenTrain) => Array.from({ length: n }, (_, i) => { const g = kit.live(p); draw(kit, g, i); return g }), cars = wagons(train, 4, bergenTrain)
+    const others = ([['nordland', wagons(root, 4, nordlandTrain), 0.05, 0.95, 0.0154, 0.32], ['dovre', wagons(root, 4, dovreTrain), 0.2, 0.84, 0.017, 0.1], ['roros', wagons(root, 2, multiple('roros', 2)), 0.24, 0.8, 0.0165, 0.6], ['rauma', wagons(root, 2, raumaTrain), 0.24, 0.82, 0.05, 0.3], ['sorland', wagons(root, 4, sorlandTrain), 0.22, 0.95, 0.016, 0.75]] as const)
+    const ferry = kit.live(root), [strait] = ways.fjord; fjordLine(kit, ferry)
     const set = kit.live(train)
     for (const [w, h, x, y] of [[1.3, 0.1, 0, -0.42], [1.3, 0.1, 0, 0.42], [0.1, 0.94, -0.6, -0.42], [0.1, 0.94, 0.6, -0.42]]) kit.box(set, '#7a4f35', w, h, 0.16, x, y, 0)
     for (const s of [-1, 1]) kit.rod(set, '#2b2a33', [0, 0.5, 0], [s * 0.3, 0.95, 0], 0.014)
@@ -143,8 +151,9 @@ export default defineScene(place, {
     const ride = { k: 0 }
     every((t, dt) => {
       ride.k += dt * 0.022
-      const swing = 0.5 - 0.5 * Math.cos(ride.k * TAU), base = 0.07 + 0.86 * swing
-      cars.forEach((c, i) => { const k = base + (i - 1.5) * 0.036; rail.getPointAt(Math.min(1, Math.max(0, k)), c.position); const d = rail.getTangentAt(Math.min(1, Math.max(0, k))); c.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(d.y)) })
+      drive(cars, railways.bergen, shuttle(0.12, 0.93, ride.k))
+      { const k = 0.5 - 0.5 * Math.cos(t * 0.05), p = strait.getPointAt(k), d = strait.getTangentAt(k).multiplyScalar(Math.sin(t * 0.05) < 0 ? -1 : 1); ferry.position.copy(p); ferry.rotation.y = Math.atan2(-d.z, d.x) }
+      for (const [id, cars, from, to, pace, start] of others) drive(cars, railways[id], shuttle(from, to, t * pace + start))
       set.position.copy(cars[1].position).lerp(cars[2].position, 0.5); set.position.y += 0.35
       set.rotation.y = 0.2 + 0.03 * Math.sin(t)
     })
@@ -384,6 +393,7 @@ export default defineScene(place, {
 
     // ---------- the North Cape ----------
     const cape = kit.live(root, 7.75, 0, -20.05), cliff: [number, number][] = [[-0.8, 0.35], [-0.75, -0.3], [-0.2, -0.65], [0.45, -0.6], [0.8, -0.1], [0.65, 0.45], [0, 0.6]]
+    cape.userData.ashore = true // from the deck it stands in front of the harbour
     kit.area(cape, '#6f6a68', cliff, { h: 0.42, y: -0.02, soft: false }); kit.area(cape, '#a3a77c', cliff.map(([x, z]): [number, number] => [x * 0.97, z * 0.97]), { h: 0.05, y: 0.39, soft: false })
     const iron = '#3d4650', globe = kit.group(cape, 0, 0.44, -0.15)
     kit.disk(globe, '#b9b2a6', 0.26, 0.09); kit.disk(globe, '#a59d90', 0.16, 0.12, 0, 0.09); kit.rod(globe, iron, [0, 0.2, 0], [0, 0.3, 0], 0.03)
@@ -527,7 +537,9 @@ export default defineScene(place, {
     // Stad: a stormy headland, and a low neck of land behind it.
     kit.area(root, '#86a56b', [[-17.3, 6.0], [-17.85, 6.05], [-18.35, 5.65], [-18.7, 5.2], [-18.9, 4.7], [-18.6, 4.5], [-18.25, 4.8], [-17.8, 5.25]], { h: 0.1, y: -0.02 })
     kit.hill(root, -18.58, 4.85, 0.4, 0.36, { colors: ['#86a56b', '#8f9a80', '#8b8d88'], seed: 6, rough: 0.35 })
-    const knarr = kit.live(root), wooden = '#a8703f', ride2 = kit.live(knarr)
+    const knarr = kit.live(root)
+    knarr.userData.ashore = true // she would sail right in front of us
+    const wooden = '#a8703f', ride2 = kit.live(knarr)
     kit.area(ride2, '#7c4c2b', [[-0.62, 0], [-0.35, -0.15], [0.3, -0.15], [0.62, 0], [0.3, 0.15], [-0.35, 0.15]], { h: 0.12, y: -0.03, soft: false }); kit.area(ride2, wooden, [[-0.66, 0], [-0.35, -0.18], [0.3, -0.18], [0.66, 0], [0.3, 0.18], [-0.35, 0.18]], { h: 0.05, y: 0.08, soft: false })
     kit.tube(ride2, wooden, [[0.56, 0.08, 0], [0.72, 0.22, 0], [0.7, 0.42, 0], [0.8, 0.46, 0]], 0.035); kit.ball(ride2, wooden, 0.065, 0.79, 0.47, 0, 0.05, 0.05); kit.tube(ride2, wooden, [[-0.56, 0.08, 0], [-0.74, 0.24, 0], [-0.68, 0.4, 0], [-0.6, 0.36, 0]], 0.03)
     kit.rod(ride2, '#6b4a35', [0, 0.1, 0], [0, 0.95, 0], 0.022); kit.rod(ride2, '#6b4a35', [0, 0.88, -0.36], [0, 0.88, 0.36], 0.016)
@@ -570,10 +582,11 @@ export default defineScene(place, {
     family.forEach((f) => kit.ball(f.armR, '#ff8a1f', 0.045, 0.035, -0.19, 0.03))
     const sol = kit.live(hytte); kit.ball(sol, kit.lit('#ffd447'), 0.2); kit.halo(sol, '#ffc63c', 1.1, 0, 0, 0, { always: true, strength: 0.6 })
     const chimney = () => cosy.localToWorld(new T.Vector3(W * 0.22, 0.95, -D * 0.2))
-    const smoke = (n: number) => sparks.burst(chimney(), { n, colors: ['#ffffff', '#dfe5ea'], up: 0.7, speed: 0.12, gravity: -0.25, size: 0.07, life: 1.7 })
+    const smoke = (n: number) => hytte.visible && sparks.burst(chimney(), { n, colors: ['#ffffff', '#dfe5ea'], up: 0.7, speed: 0.12, gravity: -0.25, size: 0.07, life: 1.7 })
     let puffs = 0
     /** Along the sunny walls: `s` runs down the east wall, round the corner and along the south wall. */
     const bench = (s: number) => { const e = D * 0.94, x0 = W / 2 + 0.07 - 0.08, z0 = D / 2 + 0.07 - 0.12, turn = ramp(s, e - 0.09, e + 0.09); return { x: s < e ? x0 : x0 - (s - e), z: s < e ? z0 - (e - s) : z0, turn: lerp(Math.PI / 2, 0, turn) } }
+    hytte.userData.ashore = true // it is half as big as the mountain, and right in front of the train
     secret('cabin', hytte, {
       seconds: 10,
       cues: [[0.2, () => sound.tune('60 64 67:2', { bpm: 200, voice: 'glass' })], ...[2.2, 3.4, 4.6, 5.8].map((s): [number, () => void] => [s, () => sound.tune('48:.4 50:.4 48:.4 50:.4', { bpm: 330, voice: 'wood', vol: 0.18 })]), [7.4, () => sound.glide(700, 160, { dur: 0.7, vol: 0.09, type: 'triangle' })], [8.6, () => { smoke(16); sound.note(40, { voice: 'wood', vol: 0.3 }) }]],

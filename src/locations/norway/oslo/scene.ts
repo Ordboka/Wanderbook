@@ -6,6 +6,7 @@ import { dashes } from '@/engine/border'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
 import { fade, within as inside } from '@/engine/border'
+import { curved, onRails, type Rail } from '@/engine/lane'
 import { home as seeThrough } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import { RIM, readEdge } from './edge'
@@ -36,7 +37,7 @@ const beside = (lines: P2[][]) => {
 
 export default defineScene(place, {
   view: { yaw: 27, pitch: 46, distance: 75, target: [-0.8, 0, -2.6], portrait: { yaw: 27, pitch: 52, distance: 70, target: [-4.3, 0, -9] } },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     // The city reaches to R. The land around it, up to the rim, is pale: that is Akershus, and a bit of Buskerud.
     const R = 25, G = 0.3 // street level
     const real = readEdge(flat), edge = { own: (x: number, z: number) => real.own(x, shrink(z)), line: real.line.map(grow), find: (a: number, b: number) => grow(real.find(a, b)) }, PALE_LAND = '#b7bca7'
@@ -63,12 +64,15 @@ export default defineScene(place, {
     kit.area(root, wet, [[18.1, 8.9], [18.7, 9], [18.9, 10.4], [18.7, 12], [18.1, 12.1], [17.9, 10.4]], { y: G - 0.01, h: 0.05 })
     const from0 = (x: number, z: number) => Math.hypot(x, shrink(z)), within = (line: P2[]) => line.map(([x, z]): P2 => { const k = Math.min(1, (R - 0.25) / from0(x, z)); return grow([x * k, shrink(z) * k]) })
     const tracks = within([...along([59.9106, 10.7545], [59.9102, 10.7605]), [13.65, 4], [15.4, 4], [17.5, 3.3], [19.6, 2.3], [21, 0.3], [21.9, -2.6], [22.9, -4.9], [23.9, -6.5]]) // from Oslo S, under the ring roads, and up the Grorud valley beside the E6
+    const ring2: P2[] = [...along([59.9205, 10.689]), [-10.75, -5.6], [-7.8, -10.2], [-5, -12.6], [-2.2, -13.95], [1.2, -14.65], [4.8, -13.5], [8.3, -11.9], [10.6, -10.95], [12.6, -9.1], [14.2, -6], ...along([59.918, 10.783], [59.9105, 10.781], [59.9055, 10.772])]
+    // The way of tram 12: from Majorstuen down Kirkeveien, beside ring 2, through Frogner to Aker Brygge, past the City Hall and the station, and up through Grünerløkka to Torshov.
+    const kirkeveien = (() => { const c = new T.CatmullRomCurve3(ring2.map(([x, z]) => new T.Vector3(x, 0, z))), long = c.getLength(), us = c.getSpacedPoints(400), near = (x: number, z: number) => us.reduce((b, p, i) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(us[b].x - x, us[b].z - z) ? i : b), 0) / 400, from = near(-7.8, -10.2) + 0.9 / long, to = near(-10.3, -6.25), n = 9; return Array.from({ length: n + 1 }, (_, i): P2 => { const k = lerp(from, to, i / n), v = c.getPointAt(k), w = c.getTangentAt(k); return [v.x - w.z * 0.37, v.z + w.x * 0.37] }) })()
+    const tramway: P2[] = [...kirkeveien, [-11.2, -4.75], ...along([59.9185, 10.708], [59.913, 10.721]), [-7.6, 2.62], [-6.2, 2.86], [-5.2, 2.62], [-4.3, 2.44], [-3.4, 2.5], [-2.55, 2.66], [-1.8, 2.45], [-0.9, 2.12], [0.4, 2.2], [1.6, 2.75], [2.7, 3.22], [3.7, 3.42], [4.5, 3.1], [4.88, 2.4], [4.72, 1.5], [4.85, 0.7], ...along([59.9175, 10.754]), [9.75, -7.2], [10.35, -9.1], [10.75, -11.2], [11.25, -13.3], [11.5, -15.5]]
     // Karl Johans gate, straight from the station up to the palace, and some of the roads that leave the town.
     const kj = along([59.9111, 10.7497], [59.9131, 10.7418], [59.9161, 10.7309], [59.9168, 10.7288])
-    const roads = [[[-9.75, -2.95], ...along([59.9175, 10.715], [59.9245, 10.7065])] as P2[], [...along([59.9125, 10.7475], [59.9175, 10.754]), [9.75, -7.2], [10.35, -9.1], [10.75, -11.2], [11.25, -13.3], [11.5, -15.5]] as P2[], along([59.9155, 10.735], [59.921, 10.737], [59.926, 10.7355]).concat([[-1.15, -14.2], [-0.7, -17.2]]), along([59.9105, 10.728], [59.913, 10.721], [59.9185, 10.708]).concat([[-11.25, -4.7]]), along([59.9145, 10.744], [59.921, 10.7475], [59.932, 10.75]).concat([[4.5, -13.4], [4.8, -17.4]]), along([59.9118, 10.755], [59.913, 10.7665], [59.9135, 10.785])]
+    const roads = [[[-9.75, -2.95], ...along([59.9175, 10.715], [59.9245, 10.7065])] as P2[], tramway, along([59.9155, 10.735], [59.921, 10.737], [59.926, 10.7355]).concat([[-1.15, -14.2], [-0.7, -17.2]]), along([59.9145, 10.744], [59.921, 10.7475], [59.932, 10.75]).concat([[4.5, -13.4], [4.8, -17.4]]), along([59.9118, 10.755], [59.913, 10.7665], [59.9135, 10.785])]
     for (const r of roads) kit.path(root, '#ebe4d4', r, 0.34, { y: G + 0.055 })
     // The big roads: ring 2 and ring 3, the E18 along the fjord, the E6 and Trondheimsveien up the Grorud valley.
-    const ring2: P2[] = [...along([59.9205, 10.689]), [-10.75, -5.6], [-7.8, -10.2], [-5, -12.6], [-2.2, -13.95], [1.2, -14.65], [4.8, -13.5], [8.3, -11.9], [10.6, -10.95], [12.6, -9.1], [14.2, -6], ...along([59.918, 10.783], [59.9105, 10.781], [59.9055, 10.772])]
     // Ring 3 keeps to the foot of the hills, and passes north of the stadium.
     const ring3: P2[] = [...along([59.9175, 10.652], [59.9285, 10.6595]), [-12.9, -10.2], [-9.8, -13.4], [-7.2, -15.6], [-4.8, -16.9], [-2, -17.3], [1.3, -17.2], [4.5, -17.45], [7.5, -17.6], [10.2, -17], [12.7, -15.3], [14.6, -12.7], [15.8, -9.5], [16.9, -6], ...along([59.92, 10.8155], [59.9085, 10.8175], [59.8955, 10.805], [59.884, 10.7995], [59.866, 10.801], [59.853, 10.797])]
     const e18west = along([59.91, 10.585], [59.913, 10.628], [59.9175, 10.6595], [59.9215, 10.6755], [59.9195, 10.6895], [59.9145, 10.7], [59.9107, 10.7115], [59.9106, 10.7215]), e18south = along([59.8995, 10.7578], [59.8965, 10.7572], [59.8925, 10.7616], [59.8835, 10.7685], [59.8775, 10.7775], [59.866, 10.788], [59.853, 10.79])
@@ -420,6 +424,8 @@ export default defineScene(place, {
     const depot = kit.group(root, 8.75, G, 2.75); depot.rotation.y = -0.3
     kit.block(depot, '#d8d2c6', 1.5, 0.55, 0.95, 0, 0, { roof: '#707a86' }); kit.box(depot, '#8fa3ad', 1.2, 0.1, 0.7, 0, 0.64, 0); kit.box(depot, kit.window, 0.03, 0.3, 0.6, -0.76, 0.08, 0)
     const main = kit.path(root, '#8f887e', tracks, 0.55, { y: G + 0.066 }).curve
+    // Those to the west dive under the town at once, those to the east leave past the depot.
+    { const long = main.getLength(), { at } = curved(main, G + 0.08), away: Rail = { long, at: (d) => ({ ...at(d), deep: 1.8 - d }) }, stop: [number, number, string][] = [[11.2, 3.6, 'Oslo']]; for (const id of ['bergen', 'sorland']) waters(id, { lane: onRails([[away, [12.6, 4], tracks[0]]], stop), size: 1.9, far: 2, across: true }); for (const id of ['dovre', 'roros', 'gothenburg', 'stockholm']) waters(id, { lane: onRails([[away, [10, 3.3]]], stop), size: 1.9, far: 2 }) }
     for (const s of [-0.18, -0.08, 0.08, 0.18]) kit.path(root, '#4f4c4a', tracks.map(([a, b], i): P2 => { const [c, d] = tracks[Math.min(i + 1, tracks.length - 1)], [e, f] = tracks[Math.max(i - 1, 0)], n = Math.hypot(c - e, d - f); return [a - ((d - f) / n) * s, b + ((c - e) / n) * s] }), 0.025, { y: G + 0.072 })
     // The Plaza, a slice of blue glass that you see from everywhere.
     const plaza = kit.group(root, 9.08, G, 1.12); plaza.rotation.y = 0.2
@@ -506,11 +512,18 @@ export default defineScene(place, {
     }
     /** There and back again, with a rest at both ends. */
     const shuttle = (seconds: number, from: number, to: number) => (t: number) => { const k = ((t / seconds) % 1) * 2, back = k > 1; return { k: lerp(from, to, back ? 1 - ramp(k - 1, 0.06, 0.94) : ramp(k, 0.06, 0.94)), back } }
-    // The tram: from the station, through Grünerløkka, over ring 2 and up past Sagene. Where it meets the ring there are traffic lights, and the tram always gets its way.
-    const tramline = bend(roads[1]), TRAM = tramline.getLength(), tramTrip = shuttle(60, 0.09, 0.985), onRing = meet(drawn[0], tramline), onLine = meet(tramline, drawn[0])
-    for (const s of [-0.05, 0.05]) kit.path(root, '#77736c', Array.from({ length: 26 }, (_, i): P2 => { const k = i / 25, v = tramline.getPointAt(k), w = tramline.getTangentAt(k); return [v.x - w.z * s, v.z + w.x * s] }), 0.022, { y: G + 0.066 })
+    // The tram goes all the way from Majorstuen to Torshov. Where it meets the ring there are traffic lights, and the tram always gets its way.
+    const tramline = bend(roads[1]), TRAM = tramline.getLength(), tramTrip = shuttle(150, 0.018, 0.985), onRing = meet(drawn[0], tramline), onLine = meet(tramline, drawn[0])
+    for (const s of [-0.05, 0.05]) kit.path(root, '#77736c', Array.from({ length: 141 }, (_, i): P2 => { const k = i / 140, v = tramline.getPointAt(k), w = tramline.getTangentAt(k); return [v.x - w.z * s, v.z + w.x * s] }), 0.022, { y: G + 0.066 })
     /** Is the tram on the crossing, or will it be within three seconds? */
-    const tramComes = (t: number) => [0, 0.5, 1, 1.5, 2, 2.5, 3].some((d) => { const { k, back } = tramTrip(t + d), head = k * TRAM, tail = head + (back ? 0.66 : -0.66); return Math.max(head, tail) > onLine - 0.56 && Math.min(head, tail) < onLine + 0.56 })
+    let rider: { d: number; comes: boolean } | null = null // the one that somebody is on
+    waters('tram-oslo', {
+      lane: onRails([[curved(tramline, G + 0.06)]], [[-7.7, -10.26, 'Majorstuen'], [-3, 2.6, 'Kontraskjæret'], [4.8, 0.9, 'Jernbanetorget'], [9.75, -7.2, 'Olaf Ryes plass'], [11.25, -13.3, 'Torshov']]),
+      far: 1.5, across: true, hills: up,
+      watch(at) { const d = at && Math.hypot(at.x - crossing.x, at.z - crossing.z); rider = d === undefined ? null : { d, comes: d < 1.1 || (d < 3.4 && (rider ? d < rider.d || (d === rider.d && rider.comes) : false)) } },
+    })
+    const crossing = tramline.getPointAt(onLine / TRAM)
+    const tramComes = (t: number) => rider ? rider.comes : [0, 0.5, 1, 1.5, 2, 2.5, 3].some((d) => { const { k, back } = tramTrip(t + d), head = k * TRAM, tail = head + (back ? 0.66 : -0.66); return Math.max(head, tail) > onLine - 0.56 && Math.min(head, tail) < onLine + 0.56 })
     /** A car that stops for red. */
     const patient = (start: number, long: number, back: boolean) => {
       let gone = start, speed = 0.9, last = 0
@@ -538,7 +551,7 @@ export default defineScene(place, {
       drive(curves[r], G + 0.06, [g], 0, 0.097, r === 1 ? patient(at * long, long, back) : (t) => { const k = (at + (t * 0.9) / long) % 1; return { k: back ? 1 - k : k, back } }, bridges[order[r]])
     })
     const wagon = (name: vehicles.Rail, nose: -1 | 0 | 1, len: number, w: number, h: number) => vehicles.railcar(kit, kit.live(root), name, { len, h, w, y: 0.03, nose })
-    drive(main, G + 0.075, ([1, 0, -1] as const).map((n) => wagon('vy', n, 0.8, 0.22, 0.24)), 0.88, 0.13, shuttle(70, 0.16, 0.9))
+    drive(main, G + 0.075, [0, 1, 2].map((i) => (i % 2 ? vehicles.railcar : vehicles.engine)(kit, kit.live(root), 'bergen', { len: 0.8, h: 0.24, w: 0.22, y: 0.03 })), 0.88, 0.13, shuttle(70, 0.16, 0.9))
     drive(tramline, G + 0.06, ([1, -1] as const).map((n) => wagon('oslotram', n, 0.62, 0.19, 0.24)), 0.66, 0, tramTrip)
     every((t) => moving.forEach((f) => f(t)))
     // Barcode: a row of slim towers that refuse to match.
@@ -604,10 +617,10 @@ export default defineScene(place, {
     })
     // Lamps down both sides of Karl Johan, and somebody out for a walk.
     const kerbside = (k: number, side: number): P2 => { const [a, b] = kj[0], [c, d] = kj[2], n = Math.hypot(c - a, d - b); return [lerp(a, c, k) - ((d - b) / n) * side, lerp(b, d, k) + ((c - a) / n) * side] }
-    for (let i = 0; i < 6; i++) kit.lamp(root, ...kerbside(0.08 + i * 0.17, i % 2 ? 0.45 : -0.45), G)
-    for (const [x, z] of [[-1.6, 3.2], [4.2, 6], [-5.7, 2.7]]) kit.lamp(root, x, z, G)
+    for (let i = 0; i < 6; i++) kit.lamp(root, ...kerbside(i ? 0.08 + i * 0.17 : 0.17, i % 2 ? 0.45 : -0.45), G)
+    for (const [x, z] of [[-1.6, 3.2], [4.2, 6], [-4.9, 2.15]]) kit.lamp(root, x, z, G)
     const strollers = kit.live(root) // they step aside for the parade
-    ;['#d8573c', '#3b7ea1', '#e9b23b', '#6f9e5b', '#8a5a9e'].forEach((c, i) => { const [x, z] = kerbside([0.1, 0.27, 0.42, 0.62, 0.7][i], [0.1, -0.15, 0.15, -0.1, 0.2][i]); kit.person(strollers, x, G + 0.04, z, { coat: c, turn: i % 2 ? 1.1 : -2, size: 0.8 }).g.traverse((o) => { o.userData.live = false }) })
+    ;['#d8573c', '#3b7ea1', '#e9b23b', '#6f9e5b', '#8a5a9e'].forEach((c, i) => { const [x, z] = kerbside([0.17, 0.27, 0.42, 0.62, 0.7][i], [0.1, -0.15, 0.15, -0.1, 0.2][i]); kit.person(strollers, x, G + 0.04, z, { coat: c, turn: i % 2 ? 1.1 : -2, size: 0.8 }).g.traverse((o) => { o.userData.live = false }) })
 
     // ---------- the tiger ----------
     const den = kit.group(root, TX0, G, TZ0 + 0.1)
@@ -707,7 +720,7 @@ export default defineScene(place, {
     // ---------- the bells ----------
     const hall = kit.live(root, HX, G, HZ), brick = '#a4523c'
     hall.rotation.y = face(197); hall.scale.setScalar(0.88)
-    kit.box(hall, '#cfc7b8', 2.4, 0.08, 1.2, 0, 0, 0.2); kit.box(hall, brick, 1.35, 0.85, 0.8, 0, 0.06, 0)
+    kit.box(hall, '#cfc7b8', 2.4, 0.08, 0.98, 0, 0, 0.09); kit.box(hall, brick, 1.35, 0.85, 0.8, 0, 0.06, 0)
     const bells = [-0.6, 0.6].map((x) => {
       kit.box(hall, brick, 0.62, 1.95, 0.72, x, 0.06, -0.12); kit.box(hall, '#8f4433', 0.66, 0.08, 0.76, x, 1.95, -0.12)
       for (let f = 0; f < 6; f++) for (const k of [-0.16, 0, 0.16]) kit.box(hall, (f + k * 10) % 3 ? kit.window : kit.windowOff, 0.08, 0.13, 0.74, x + k, 0.32 + f * 0.25, -0.12)

@@ -1,4 +1,5 @@
 // A Sunday in March: everybody is out on the ice, and what cannot go on ice drives past and looks.
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
@@ -17,7 +18,7 @@ import type { Stage } from './stage'
 export function life({ kit, root, every, ground }: Stage) {
   const top = ICE + 0.012, v = new T.Vector3(), w = new T.Vector3()
   // ---------- rails and roads ----------
-  const rail = journey(ways.way('rail').dots), day = train(kit, root, 'norrtag', 3, { len: 0.6, h: 0.19, w: 0.16 })
+  const rail = journey(ways.way('rail').dots), day = train(kit, root, 'norrtag', 3, { len: 0.6, h: 0.19, w: 0.16 }).map((g) => carries(g, 'jamtland'))
   const e14 = journey(ways.way('e14').dots), main = journey(ways.way('radhus').dots), over = journey([...leg('bron', [9.1, 0.2], [0.2, 4.85]), ...leg('valla'), ...leg('south', [-2.2, 12], [8.6, 16.15])]), far = journey(leg('bron')), west = journey(ways.way('south').dots), hill = journey([...leg('by', [4.1, -1.05], [-5.1, 0.1]), ...leg('by', [-5.1, 0.1], [1.88, 1.7])])
   const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440', '#b8502f', '#dfe5ea', '#2f5490', '#8a2f3a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.35); return g }), routes = [e14, e14, e14, main, main, over, over, far, far, west, hill]
   // White with a green end is a guess: nobody has looked up the town buses yet.

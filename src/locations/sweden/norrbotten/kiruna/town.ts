@@ -1,6 +1,7 @@
 // The houses of Kiruna: wooden ones along bent streets on the hill, tall ones in rows down in the hollow, and the forest around them.
 import * as T from 'three'
 import type { Kit, P2 } from '@/engine/kit'
+import { carries } from '@/core/voyage'
 import { dice, lerp } from '@/engine/ease'
 import { eaves } from '../../eaves'
 import { birch } from '../models'
@@ -22,7 +23,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
   const sq = level(SQUARE); kit.box(root, '#aeb7d2', 1.0, 0.03, 1.55, 9.45, sq - 0.012, 2.05); for (const [x, z] of [[9.06, 1.48], [9.06, 2.4]]) kit.lamp(root, x, z, sq, 0.55)
   { const g = kit.group(root, 9.75, ground(9.75, 0.42), 0.42); hotel(kit, g) }
   // The station: a small new one, by the lake.
-  { const g = kit.group(root, STATION[0] - 0.02, 0, STATION[1]), t = 1.5; taken.push([STATION[0], STATION[1], 0.6]); const q = ways.way('spur').dots.find((d) => d.z > STATION[1])!; g.position.set(q.x - 0.29, 0, STATION[1]); g.rotation.y = t; kit.box(g, '#b9bccb', 1.7, 0.09, 0.2, 0, q.y - 0.05, 0); kit.box(g, '#e6ecfa', 1.7, 0.01, 0.06, 0, q.y + 0.04, -0.08); kit.box(g, '#3c4358', 0.02, 0.25, 0.02, -0.3, q.y, -0.06); kit.box(g, '#3c4358', 0.02, 0.25, 0.02, 0.3, q.y, -0.06); kit.box(g, '#e6ecfa', 0.8, 0.03, 0.17, 0, q.y + 0.25, -0.02); const s = kit.sign(g, 'KIRUNA', 0.085, 0, q.y + 0.19, 0.03, { bg: '#1d4f8f', ink: '#ffffff' }); s.rotation.y = 0; const b = kit.sign(g, 'KIRUNA', 0.085, 0, q.y + 0.19, 0.025, { bg: '#1d4f8f', ink: '#ffffff' }); b.rotation.y = Math.PI }
+  { const g = carries(kit.group(root, STATION[0] - 0.02, 0, STATION[1]), 'night'), t = 1.5; taken.push([STATION[0], STATION[1], 0.6]); const q = ways.way('spur').dots.find((d) => d.z > STATION[1])!; g.position.set(q.x - 0.29, 0, STATION[1]); g.rotation.y = t; kit.box(g, '#b9bccb', 1.7, 0.09, 0.2, 0, q.y - 0.05, 0); kit.box(g, '#e6ecfa', 1.7, 0.01, 0.06, 0, q.y + 0.04, -0.08); kit.box(g, '#3c4358', 0.02, 0.25, 0.02, -0.3, q.y, -0.06); kit.box(g, '#3c4358', 0.02, 0.25, 0.02, 0.3, q.y, -0.06); kit.box(g, '#e6ecfa', 0.8, 0.03, 0.17, 0, q.y + 0.25, -0.02); const s = kit.sign(g, 'KIRUNA', 0.085, 0, q.y + 0.19, 0.03, { bg: '#1d4f8f', ink: '#ffffff' }); s.rotation.y = 0; const b = kit.sign(g, 'KIRUNA', 0.085, 0, q.y + 0.19, 0.025, { bg: '#1d4f8f', ink: '#ffffff' }); b.rotation.y = Math.PI }
   // Where the road south crosses the line: planks between the rails, and a red and yellow cross on either side.
   { const rail = ways.way('spur').dots, road = ways.way('soder').dots, [p, q] = rail.flatMap((a) => road.map((b) => [a, b] as const)).reduce((m, o) => (Math.hypot(o[0].x - o[1].x, o[0].z - o[1].z) < Math.hypot(m[0].x - m[1].x, m[0].z - m[1].z) ? o : m)), y = Math.max(p.y, q.y), g = kit.group(root, p.x, y, p.z); g.rotation.y = Math.atan2(-p.dz, p.dx); for (const [z, w] of [[0, 0.085], [0.12, 0.09], [-0.12, 0.09]]) kit.box(g, '#6b5a52', 0.5, 0.034, w, 0, 0, z)
     for (const s of [-1, 1]) { const x = q.x + q.dx * s * 0.5 + q.dz * s * 0.27, z = q.z + q.dz * s * 0.5 - q.dx * s * 0.27, m = kit.group(root, x, ground(x, z), z); m.rotation.y = Math.atan2(q.dx * s, q.dz * s); kit.rod(m, '#8b93a8', [0, -0.03, 0], [0, 0.36, 0], 0.01); for (const k of [-1, 1]) { const b = kit.box(m, k > 0 ? '#e8b63e' : '#d8402f', 0.2, 0.026, 0.012, 0, 0, 0.012 + 0.004 * k); b.position.y = 0.31; b.rotation.z = k * 0.5 } } }

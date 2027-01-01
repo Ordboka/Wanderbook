@@ -1,3 +1,5 @@
+import { carries } from '@/core/voyage'
+import { curved, onRails, sketch } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -19,7 +21,7 @@ export default defineScene(place, {
   view: { yaw: YAW, pitch: 38, distance: 52, target: [-1.1, 0, -0.4], portrait: { yaw: YAW, pitch: 50, distance: 55, target: [0.6, 0, 5] } },
   outside: {},
   sky: { day: ['#4b9dd3', '#f3f0e2'], night: ['#0a1130', '#3a4c7c'] },
-  build({ kit, root: stage, sound, sparks, secret, act, every, night }) {
+  build({ kit, root: stage, sound, sparks, secret, act, every, night, waters }) {
     const G = 0.5, root = kit.group(stage, DX, 0, DZ)
     const grass = '#93b562', rock = '#8a8c90', foam = ['#ffffff', '#d4f5f2', '#8fdbe0']
     const seaPaint = kit.water('#1a6f99', '#58b5c8')
@@ -265,9 +267,11 @@ export default defineScene(place, {
     // ---------- the Nordland railway ----------
     const track = kit.path(root, '#7d6a58', RAIL, 0.2, { y: G + 0.025 }).curve
     const CAR = 0.7 / track.getLength() // from one carriage to the next
+    const steel = curved(track, G + 0.02), { x: ox, z: oz } = root.position
+    waters('nordland', { lane: onRails([[{ long: steel.long, at: (d) => { const { x, y, z } = steel.at(d); return { x: x + ox, y, z: z + oz } } }]], [[-2.4 + ox, -13.4 + oz, 'Bodø']]), size: 2.3, far: 2 })
     const train = [0, 1, 2].map((i) => { const g = kit.live(root), size = { len: 0.64, h: 0.26, w: 0.24 }; return i ? vehicles.railcar(kit, g, 'nordland', size) : vehicles.engine(kit, g, 'nordland', size) })
 
-    kit.house(root, '#e3b9a0', -2.72, -14.38, { w: 0.5, d: 1, h: 0.42, y: G, turn: 1.3, roof: '#565b63', chimney: false }) // the station, the end of the line
+    kit.house(carries(kit.group(root, -2.72, 0, -14.38), 'nordland'), '#e3b9a0', 0, 0, { w: 0.5, d: 1, h: 0.42, y: G, turn: 1.3, roof: '#565b63', chimney: false }) // the station, the end of the line
 
     // ---------- the football ground ----------
     const park = yard(-3.52, 0.14, ...at(67.2767, 14.3844), FACE, 1.15)
@@ -392,7 +396,8 @@ export default defineScene(place, {
     })
 
     // ---------- the coastal express, which calls twice a day ----------
-    const ship = kit.live(root, -8.1, 0.05, -17.6); ship.rotation.y = 1.25; { const hull: [number, number][] = [[-1.15, 0.42], [-1.08, 0], [1, 0], [1.45, 0.5], [1.05, 0.46]]; kit.cut(ship, '#22262f', hull, 0.66); kit.box(ship, '#c8372d', 2.1, 0.07, 0.68, -0.05, 0, 0); kit.box(ship, '#ffffff', 2.15, 0.06, 0.7, -0.05, 0.4, 0); kit.box(ship, '#ffffff', 1.15, 0.26, 0.56, -0.5, 0.46, 0); kit.box(ship, kit.window, 1.05, 0.08, 0.57, -0.5, 0.56, 0); kit.box(ship, '#ffffff', 0.85, 0.22, 0.46, -0.5, 0.72, 0); kit.box(ship, kit.window, 0.86, 0.08, 0.4, -0.48, 0.8, 0); kit.disk(ship, '#c8372d', 0.15, 0.34, -0.68, 0.94, 0, 0.13); kit.disk(ship, '#22262f', 0.14, 0.07, -0.68, 1.26, 0, 0.13); kit.box(ship, '#c9a878', 1.15, 0.03, 0.62, 0.62, 0.45, 0) }
+    const ship = carries(kit.live(root, -5.58 - DX, 0.05, -16.4 - DZ), 'coast'); ship.rotation.y = 1.44 - Math.PI; vehicles.quay(kit, root, -4.66 - DX, -16.32 - DZ, 1.44 + Math.PI, 2.9, 0.96, G); { const hull: [number, number][] = [[-1.15, 0.42], [-1.08, 0], [1, 0], [1.45, 0.5], [1.05, 0.46]]; kit.cut(ship, '#22262f', hull, 0.66); kit.box(ship, '#c8372d', 2.1, 0.07, 0.68, -0.05, 0, 0); kit.box(ship, '#ffffff', 2.15, 0.06, 0.7, -0.05, 0.4, 0); kit.box(ship, '#ffffff', 1.15, 0.26, 0.56, -0.5, 0.46, 0); kit.box(ship, kit.window, 1.05, 0.08, 0.57, -0.5, 0.56, 0); kit.box(ship, '#ffffff', 0.85, 0.22, 0.46, -0.5, 0.72, 0); kit.box(ship, kit.window, 0.86, 0.08, 0.4, -0.48, 0.8, 0); kit.disk(ship, '#c8372d', 0.15, 0.34, -0.68, 0.94, 0, 0.13); kit.disk(ship, '#22262f', 0.14, 0.07, -0.68, 1.26, 0, 0.13); kit.box(ship, '#c9a878', 1.15, 0.03, 0.62, 0.62, 0.45, 0) }
+    waters('coast', { lane: sketch([[-27, -17], [-16, -18.4], [-9.5, -19.6], [-6.4, -19.4], [-5.44, -17.8], [-5.62, -16.4, 'Bodø', [-1, -0.13]], [-5.77, -15.3], [-6.2, -13.9], [-7.6, -12.7], [-10.6, -13.6], [-14, -17], [-24, -22]]), size: 5, far: 3 })
 
     // ---------- the Bodø affair, on Nyholmen across the harbour ----------
     const NY = at(67.29, 14.381), H0 = 0.3

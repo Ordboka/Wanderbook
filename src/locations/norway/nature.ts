@@ -15,13 +15,6 @@ type Coord = [lat: number, lon: number]
 /** Units on the map for one kilometre. */
 const KM = 0.01948157 * 1.4
 
-/** How far a spot is from a way over the map, up to 0.35. */
-export function distance(way: T.Curve<T.Vector3>): Height {
-  const REACH = 0.35, near = new Map<string, T.Vector3[]>(), cell = (v: number) => Math.floor(v / REACH)
-  for (const v of way.getSpacedPoints(Math.ceil(way.getLength() / 0.04))) { const key = `${cell(v.x)},${cell(v.z)}`; if (!near.has(key)) near.set(key, []); near.get(key)!.push(v) }
-  return (x, z) => { let d = REACH; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const v of near.get(`${cell(x) + i},${cell(z) + j}`) ?? []) d = Math.min(d, Math.hypot(v.x - x, v.z - z)); return d }
-}
-
 // ---------- lakes and rivers ----------
 export interface Lake { ring: P2[]; box: [left: number, right: number, top: number, bottom: number]; y: number }
 /** Cuts the corners off a shore, which has only a few points. */
@@ -176,6 +169,10 @@ interface World {
   county(x: number, z: number): string | undefined
   /** How far it is to every railway and every ship route, up to about 0.3. */
   ways: ((x: number, z: number) => number)[]
+  /** How far it is to the middle of the coastal ship's course. She swings out in the bends. */
+  sea: (x: number, z: number) => number
+  /** Where a journey stops: a landmark is put up there while we travel, and needs the room. */
+  stops: T.Vector3[]
   /** Landmarks and sights: where, and how much room they need. */
   taken: [x: number, z: number, r: number][]
   lake(x: number, z: number): number
@@ -187,9 +184,12 @@ const WOODS: Record<string, [thick: number, dark: number]> = {
   trondelag: [0.75, 0.92], nordland: [0.5, 0.6], troms: [0.4, 0.08], finnmark: [0.2, 0.05],
 }
 
-export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, taken, lake, farmed }: World) {
+export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, sea, stops, taken, lake, farmed }: World) {
   // All of it stands apart from the ground, so that a celebration that paints or covers the map can put it away.
   const root = kit.live(map); root.name = 'countryside'
+  // What stands where a journey puts up its landmarks goes away for as long as we are on board.
+  const port = kit.live(map); port.name = 'countryside'; port.userData.ashore = true
+  const home = (x: number, z: number) => (stops.some((v) => Math.hypot(v.x - x, v.z - z) < 1) ? port : root)
   const rail = (x: number, z: number) => Math.min(...ways.map((f) => f(x, z))), room = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r)
   /** The border between two counties is a line on the ground, and nothing stands on it. */
   const inland = (x: number, z: number, r = 0.12) => { const c = county(x, z); return [[r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => county(x + a, z + b) === c) }
@@ -200,7 +200,7 @@ export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, t
 
   /** A house as small as a town is here: 0.2 long, with lights in the windows. */
   const house = (x: number, z: number, turn: number, wall: string, roof: string, { w = 0.13, d = 0.17, h = 0.09, up = 0.07, y = height(x, z) } = {}) => {
-    const c = Math.cos(turn), s = Math.sin(turn), low = Math.min(...[-1, 1].flatMap((i) => [-1, 1].map((j) => height(x + (c * i * w + s * j * d) / 2, z + (c * j * d - s * i * w) / 2)))), g = kit.group(root, x, y, z), who = county(x, z) ?? '', lit = window(who)
+    const c = Math.cos(turn), s = Math.sin(turn), low = Math.min(...[-1, 1].flatMap((i) => [-1, 1].map((j) => height(x + (c * i * w + s * j * d) / 2, z + (c * j * d - s * i * w) / 2)))), g = kit.group(home(x, z), x, y, z), who = county(x, z) ?? '', lit = window(who)
     g.rotation.y = turn
     if (y - low > 0.005) kit.box(g, '#8d8a82', w * 0.96, y - Math.max(-0.05, low) + 0.02, d * 0.96, 0, Math.max(-0.05, low) - y - 0.02, 0)
     kit.cut(g, wall, [[-w / 2, 0], [w / 2, 0], [w / 2, h], [0, h + up], [-w / 2, h]], d)
@@ -224,7 +224,7 @@ export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, t
     const fits = (i: number) => {
       const [x, z] = at(i), hs = [0, 1, 2, 3].map((k) => height(x + Math.cos((k * TAU) / 4) * wide, z + Math.sin((k * TAU) / 4) * wide)), low = Math.min(...hs), high = Math.max(...hs)
       if (wet ? height(x, z) < -0.02 || height(x, z) > 0.09 || low > 0.03 : low < 0.012 || high - low > 0.13) return false
-      return !(rail(x, z) < 0.14 + wide || lake(x, z) < 0.14 || !room(x, z, 0.12) || !apart(x, z, gap) || !inland(x, z))
+      return !(rail(x, z) < 0.17 + wide || sea(x, z) < 0.24 + wide || lake(x, z) < 0.14 || !room(x, z, 0.12) || !apart(x, z, gap) || !inland(x, z))
     }
     for (let i = 0; found.length < n && (i = first(i, 260, fits)) < 260; i++) { found.push(at(i)); built.push(at(i)) }
     return found
@@ -273,13 +273,13 @@ export function dress(kit: Kit, map: T.Object3D, { spot, height, county, ways, t
     const { x, z, h, line } = tree(i); if (h < 0.05) return false
     const [thick] = WOODS[county(x, z) ?? ''] ?? [0]
     return !(h > line || dice(i, 3) > thick * (0.85 + 0.5 * Math.sin(x * 2.3) * Math.sin(z * 1.9)) * (h > line * 0.75 ? 0.5 : 1) || (farmed(x, z, 100) && dice(i, 4) > 0.12)
-      || rail(x, z) < 0.19 || lake(x, z) < 0.09 || !room(x, z, 0.08) || !apart(x, z, 0.17) || !inland(x, z))
+      || rail(x, z) < 0.23 || lake(x, z) < 0.09 || !room(x, z, 0.08) || !apart(x, z, 0.17) || !inland(x, z))
   }
   for (let i = 0, n = 0; n < 2800 && (i = first(i, 40000, grows)) < 40000; i++, n++) {
     const { x, z, h, line } = tree(i), who = county(x, z), [, dark] = WOODS[who ?? ''] ?? [0, 0]
-    const size = (0.21 + 0.13 * dice(i, 5)) * (who === 'finnmark' ? 0.75 : 1), spruce = dice(i, 6) < dark * (h > line * 0.8 ? 0.6 : 1)
-    if (spruce) for (const [r, high, y] of [[0.33, 0.62, 0.02], [0.23, 0.56, 0.44]]) kit.mesh(root, cone, DARK[i % 4], x, h - 0.02 + y * size, z).scale.set(r * size, high * size, r * size)
-    else { kit.box(root, '#ece7dc', 0.05 * size, 0.5 * size, 0.05 * size, x, h - 0.02, z); const c = kit.mesh(root, crown, PALE[i % 3], x, h - 0.02 + 0.66 * size, z); c.scale.set(0.27 * size, 0.36 * size, 0.27 * size); c.rotation.y = i }
+    const size = (0.21 + 0.13 * dice(i, 5)) * (who === 'finnmark' ? 0.75 : 1), p = home(x, z), spruce = dice(i, 6) < dark * (h > line * 0.8 ? 0.6 : 1)
+    if (spruce) for (const [r, high, y] of [[0.33, 0.62, 0.02], [0.23, 0.56, 0.44]]) kit.mesh(p, cone, DARK[i % 4], x, h - 0.02 + y * size, z).scale.set(r * size, high * size, r * size)
+    else { kit.box(p, '#ece7dc', 0.05 * size, 0.5 * size, 0.05 * size, x, h - 0.02, z); const c = kit.mesh(p, crown, PALE[i % 3], x, h - 0.02 + 0.66 * size, z); c.scale.set(0.27 * size, 0.36 * size, 0.27 * size); c.rotation.y = i }
   }
   // The warm glow over every house after dark. It is one cloud of points, so a whole country of lights costs as much as one lamp.
   const lamps = dust(root, homes.length), last = new Map<string, number>()

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Progress, decode, encode, secretKey, type Found, type ProgressStore } from '@/core/progress'
+import { Progress, decode, parties, sign, encode, secretKey, type Found, type ProgressStore } from '@/core/progress'
 import { address, countries, family, lookup, moved, places, trail, world, type Place } from '@/core/registry'
 import { complete } from '@/ui/hud'
 
@@ -114,5 +114,30 @@ describe('starting again', () => {
     expect(p.empty).toBe(false)
     expect(p.clear(true)).toBe(true)
     expect(p.empty).toBe(true)
+  })
+})
+
+describe('shows that have been seen', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  /** Cookies are shared by all the ports of a computer, and localStorage is not. */
+  const browser = () => { const jar = new Map<string, string>(); vi.stubGlobal('document', { get cookie() { return [...jar].map(([k, v]) => `${k}=${v}`).join('; ') }, set cookie(c: string) { const [k, v] = c.split(';')[0].split('='); jar.set(k, v) } }); return jar }
+  const fresh = () => { const kept = new Map<string, string>(); vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) }) }
+  const all = [...places.keys()], load = (known = all) => parties.load([], (p) => p, known)
+  it('are remembered where only the cookies are', () => {
+    browser(); fresh(); load()
+    parties.mark('norway/oslo', true); parties.mark('norway/vestland', true); parties.mark('norway/oslo', false)
+    fresh(); load()
+    expect(parties.all()).toEqual(['norway/vestland'])
+  })
+  it('survive a version that does not have the place yet', () => {
+    browser(); fresh(); load()
+    parties.mark('norway/oslo', true); parties.mark('norway/vestland', true)
+    load(all.filter((p) => p !== 'norway/oslo')); parties.mark('norway/troms', true)
+    load()
+    expect(parties.all().sort()).toEqual(['norway/oslo', 'norway/troms', 'norway/vestland'])
+  })
+  it('stay small, and every place has a sign of its own', () => {
+    expect(new Set(all.map(sign)).size).toBe(all.length)
+    expect(all.length * 4).toBeLessThan(3900)
   })
 })

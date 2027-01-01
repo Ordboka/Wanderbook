@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Trøndelag',
   kind: 'area',
   tagline: 'Barley fields round a calm fjord, coffee with something in it, and more loud guitars than such a quiet place should have.',
-  coords: [63.9, 11.2],
+  coords: [63.969, 10.66],
   was: ['norway/bodo#eaglechild'],
   secrets: {
     mitten: {

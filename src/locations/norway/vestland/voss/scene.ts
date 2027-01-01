@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -108,7 +109,7 @@ export default defineScene(place, {
       return s < LONG ? ropeAt(s / LONG, 1, out) : s < LONG + HALF ? turn(TOP, (s - LONG) / WHEEL, 1) : s < 2 * LONG + HALF ? ropeAt(1 - (s - LONG - HALF) / LONG, -1, out) : turn(LOW, (s - 2 * LONG - HALF) / WHEEL, -1)
     }
     { // the station: the platform, a hall, and the gondola on its roof
-      const y = height(-1.15, 1.85), g = kit.group(base, -1.15, y, 1.9), glass = (p: T.Object3D, w: number, d: number, x: number, z: number) => { kit.box(p, kit.windowOff, w, 0.13, d, x, 0, z); kit.box(p, '#e8e2d2', w + 0.01, 0.02, d + 0.01, x, 0.13, z) }
+      const y = height(-1.15, 1.85), g = carries(kit.group(base, -1.15, y, 1.9), 'bergen'), glass = (p: T.Object3D, w: number, d: number, x: number, z: number) => { kit.box(p, kit.windowOff, w, 0.13, d, x, 0, z); kit.box(p, '#e8e2d2', w + 0.01, 0.02, d + 0.01, x, 0.13, z) }
       kit.box(g, '#d5d1c6', 1.7, 0.1, 0.17, 0.1, -0.01, -0.27); kit.box(g, '#e8e2d2', 0.9, 0.38, 0.28, 0, 0, 0); kit.box(g, '#3f5261', 0.92, 0.16, 0.3, 0, 0.12, 0); kit.box(g, '#8d6a48', 1.0, 0.05, 0.4, 0, 0.36, 0)
       for (let i = 0; i < 6; i++) kit.box(g, '#b5b1a6', 0.075, 0.068 * (i + 1), 0.15, 0.87 - i * 0.07, 0, -0.05)
       const hall = kit.group(base, LOW.x, y + 0.4, LOW.z); hall.rotation.y = TILT; kit.box(hall, '#8d6a48', 0.92, 0.04, 0.72, 0, 0, 0.06); const deck = kit.group(hall, 0, 0.04, 0); glass(deck, 0.02, 0.64, -0.44, 0.06); glass(deck, 0.86, 0.02, 0, 0.4)
@@ -153,7 +154,7 @@ export default defineScene(place, {
     })
 
     // ---------- the train ----------
-    const train = [0, 1, 2].map((i) => { return vehicles.railcar(kit, kit.live(root), 'vy', { len: 0.64, h: 0.2, w: 0.17, nose: ([1, 0, -1] as const)[i] }) })
+    const train = [0, 1, 2].map((i) => (i ? vehicles.railcar : vehicles.engine)(kit, kit.live(root), 'bergen', { len: 0.64, h: 0.2, w: 0.17 })) // the one between Oslo and Bergen
     const long = RAIL.long, onRail = (c: T.Object3D, s: number) => { const at = (o: number) => { const v = RAIL.curve.getPointAt(Math.min(1, Math.max(0, (s + o) / long))); return v.setY(RAIL.y(v.x, v.z)) }, a = at(0.21), b = at(-0.21); c.position.lerpVectors(a, b, 0.5); c.position.y += 0.073; c.rotation.set(0, Math.atan2(b.z - a.z, a.x - b.x), Math.atan2(a.y - b.y, Math.hypot(a.x - b.x, a.z - b.z)), 'YXZ'); c.visible = s > 0.35 && s < long - 0.35 }
     const where = (l: typeof RAIL, x: number, z: number) => { let best = 0, d = 9; for (let i = 0; i <= 400; i++) { const v = l.curve.getPointAt(i / 400), e = Math.hypot(v.x - x, v.z - z); if (e < d) { d = e; best = i / 400 } } return best }, STOP = where(RAIL, -1.1, 1.42) * long + 0.66, CROSSING = where(ROAD, 2.74, 1)
     const cars = ['#f4f1ea', '#3f7fb8', '#e9b23b', '#5a8a5c'].map((c) => { const m = kit.car(root, c); m.scale.setScalar(0.46); return m })

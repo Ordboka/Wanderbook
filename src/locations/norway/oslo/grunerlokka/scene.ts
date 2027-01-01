@@ -1,3 +1,4 @@
+import { onRails } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -9,7 +10,7 @@ import place from './location'
 
 export default defineScene(place, {
   view: { yaw: 22, pitch: 36, distance: 50, target: [0.3, 0.4, 0.6], portrait: { yaw: 22, pitch: 44, distance: 56, target: [0, 0, 0] } },
-  build({ kit, root, sound, sparks, secret, sight, act, every, beyond }) {
+  build({ kit, root, sound, sparks, secret, sight, act, every, beyond, waters }) {
     // North is -z. Everything is placed by its coordinates; the parks and the brewery are bigger than life and
     // nudged off the streets they stand by.
     const R = 15.5, water = kit.water('#3d8aa6', '#a8dbe2'), at = map({ center: [59.9226, 10.7592], perKm: 20, near: 0.42, far: 0.5 })
@@ -46,6 +47,9 @@ export default defineScene(place, {
     kit.path(root, '#a39b8e', [[-10.3, 4.2], [-9.6, 4.26], [-9, 4.75], [-8.75, 5.8], [-8.4, 6.75], [-7.4, 6.5]], 0.42, { y: 0.045 }); kit.path(root, '#cfc6b3', [[-5.05, 5.76], [-4.3, 5.62], [-3.4, 5.6]], 0.34, { y: 0.068 })
     const deck = kit.path(root, '#b9b2a6', [[-0.45, 11.35], [-1.2, 12.4], [-1.75, 13.35]], 1.05, { y: 0.1 }).curve // Nybrua
     for (const s of [-1, 1]) kit.tube(root, '#8f8a80', deck.getPoints(6).map((v) => [v.x + s * 0.45, 0.13, v.z + s * 0.27]), 0.06)
+    const lift = (z: number) => 0.05 + 0.08 * ramp(z, 10.9, 11.5) * (1 - ramp(z, 13.2, 13.8)), tram12 = new T.CatmullRomCurve3(meyer.map(([x, z]) => new T.Vector3(x, 0, z)).reverse())
+    for (const o of [-0.15, 0.15]) kit.path(root, '#71706f', deck.getSpacedPoints(8).map((v, i) => { const d = deck.getTangentAt(i / 8); return [v.x - d.z * o, v.z + d.x * o] as P2 }), 0.04, { y: 0.11 })
+    waters('tram-oslo', { lane: onRails([[{ long: tram12.getLength(), at: (d) => { const v = tram12.getPointAt(Math.min(1, d / tram12.getLength())); return { x: v.x, y: lift(v.z), z: v.z } } }]], [[TMG, -1.2, 'Olaf Ryes plass']]), size: 1.6, far: 2, across: true })
     for (const o of [-0.15, 0.15]) road('#71706f', meyer.map(([x, z]) => [x + o, z] as [number, number]), 0.04, { y: 0.03 })
 
     const torggata = road( '#a8a095', [[-4.7, 10.9], [-5.8, 12], [-7.2, 13], [-9, 14.4]], 0.6, { y: 0.03 }).curve

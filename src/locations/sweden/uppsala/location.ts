@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Uppsala län',
   kind: 'area',
   tagline: 'A flat plain, a very old university, and one evening a year when everything is on fire and nobody minds.',
-  coords: [60.02, 17.6],
+  coords: [60.204, 17.971],
   secrets: {
     spanner: {
       name: 'One for all sizes',

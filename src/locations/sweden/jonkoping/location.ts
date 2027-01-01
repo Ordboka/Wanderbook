@@ -5,7 +5,7 @@ export default defineLocation({
   kind: 'area',
   also: ['Jönköping'],
   tagline: 'Stony fields, dark woods, and somebody in every shed who is busy making something.',
-  coords: [57.62, 14.45],
+  coords: [57.616, 14.288],
   secrets: {
     mower: {
       name: 'From rifles to robots',

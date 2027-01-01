@@ -4,7 +4,9 @@ import * as T from 'three'
 import { first, known, points } from '@/engine/answers'
 import { readBorder, rings, within, type BorderData } from '@/engine/border'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
+import type { Chart } from '@/engine/journey'
 import type { Kit, P2, Paint } from '@/engine/kit'
+import { onRails } from '@/engine/lane'
 import { groundName } from '@/engine/names'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import { busStops } from './busstops'
@@ -51,6 +53,8 @@ export interface Plan<S extends string = string> {
 export interface Way { name: string; wide: number; kind: Route['kind']; pts: { x: number; z: number; y: number; dx: number; dz: number; /** Over water or air: no ground under it. */ bridge: boolean }[]; long: number; at(d: number): { x: number; y: number; z: number; dx: number; dz: number } }
 export interface Home { x: number; z: number; y: number; turn: number; i: number }
 
+/** How much room a train needs under a bridge. */
+const TRAIN = 0.45
 const STEP = 0.1, CELL = 0.5, SOFT = 0.42
 const pairs = (a: number[]): Coord[] => Array.from({ length: a.length / 2 }, (_, i) => [a[i * 2], a[i * 2 + 1]])
 
@@ -156,9 +160,14 @@ export function survey<S extends string>(plan: Plan<S>) {
     // And where two roads cross there is a crossroads, not a bridge.
     if (kind === 'road') for (const w of ways) if (w.kind === 'road') { let last = -99; line.forEach(([x, z], i) => { if (i - last < 2 / STEP || joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)) return; const q = w.pts.find((p) => Math.hypot(p.x - x, p.z - z) < STEP * 0.75); if (q) { joins.push({ e: i, w, y: q.y }); last = i } }) }
     const joined = (w: Way, i: number) => joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)
-    if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < 0.8) { const up = q.y + (w.kind === 'river' ? 0.1 : w.kind === 'rail' ? 0.4 : 0.2); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + 0.1) air[i] = true } }
+    // Rails that meet near the end of a line are a junction, and lie at one height too.
+    const ends = (w: Way) => [line[0], line[n], ...[w.pts[0], w.pts.at(-1)!].map((p): P2 => [p.x, p.z])], switched = (w: Way, x: number, z: number) => kind === 'rail' && w.kind === 'rail' && ends(w).some(([a, b]) => Math.hypot(a - x, b - z) < 1.6)
+    if (kind === 'rail') for (const [i, [x, z]] of line.entries()) for (const w of ways) if (switched(w, x, z)) { const q = w.pts.reduce((m, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(m.x - x, m.z - z) ? p : m)); hs[i] = lerp(q.y, hs[i], ramp(Math.hypot(q.x - x, q.z - z), 0.25, 1)) }
+    const under: [i: number, y: number][] = []
+    if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i) && !switched(w, x, z)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < (w.kind === 'rail' ? 0.93 : 0.8)) { const up = q.y + (w.kind === 'river' ? 0.1 : w.kind === 'rail' ? TRAIN : 0.2); if (w.kind === 'rail' && d < 0.2) under.push([i, up]); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + (w.kind === 'rail' ? 0.38 : 0.1)) air[i] = true } }
     if (!river) hs = soft(hs).map((h, i) => Math.max(h, hs[i] - 0.03))
     for (const { e, y } of joins) hs = hs.map((h, i) => lerp(y, h, ramp(Math.abs(i - e) * STEP, 0.3, 1.6)))
+    for (const [k, y] of under) hs = hs.map((h, i) => Math.max(h, y - Math.max(0, Math.abs(i - k) * STEP - 0.15) * 0.45)) // whatever else it has to meet, a train fits under it
     // Too low for a train to pass under, because of a junction next to it: then it is a level crossing, and the cars wait.
     if (kind === 'road') for (const w of ways) if (w.kind === 'rail') line.forEach(([x, z], i) => { const q = w.pts.find((p) => Math.hypot(p.x - x, p.z - z) < STEP * 0.75 && Math.abs(p.dx * dirs[i][0] + p.dz * dirs[i][1]) < 0.85); if (!q || Math.abs(hs[i] - q.y) > 0.24 || Math.abs(hs[i] - q.y) < 0.012) return; hs = hs.map((h, k) => lerp(q.y - 0.008, h, ramp(Math.abs(k - i) * STEP, 0.15, 0.8))); for (let k = -4; k <= 4; k++) if (wet[i + k] === undefined) air[i + k] = false })
     return line.map(([x, z], i): Point => { const l = river ? near(x, z, 0.08) : undefined; return [x, z, l ? l.l.y - 0.05 : river && wet[i] === 0 ? -0.04 : Math.max(river ? 0.03 : 0.1, hs[i]), dirs[i][0], dirs[i][1], air[i] ? 1 : 0] })
@@ -290,6 +299,8 @@ export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2
 }
 
 export { run, shuttle } from './traffic'
+/** The way of a journey over the lines of a county, piece after piece: a line, and from where to where on it. A stop is `[lat, lon, name]`, as it is called in voyages.ts. */
+export const journey = (land: { at(lat: number, lon: number): P2 }, pieces: [Line, from?: Coord, to?: Coord][], stops: [...Coord, string][] = []): Chart => ({ lane: onRails(pieces.map(([{ way, y }, a, b]) => [{ long: way.long, at: (d) => ({ ...way.at(d), y: y(d) }) }, a && land.at(...a), b && land.at(...b)]), stops.map(([a, b, name]) => [...land.at(a, b), name])), size: 1.6, far: 1.4 })
 /** The place on a line that is closest to a spot, in units from its start. */
 export const nearest = ({ pts, long }: Way, { x, z }: { x: number; z: number }) => { let best = 0, d = 1e9; pts.forEach((p, i) => { const e = Math.hypot(p.x - x, p.z - z); if (e < d) { d = e; best = i } }); return (best / (pts.length - 1)) * long }
 

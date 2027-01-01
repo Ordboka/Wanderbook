@@ -1,8 +1,11 @@
+import { carries } from '@/core/voyage'
+import { sketch } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { crab } from './crab'
 import place from './location'
+import { welcome } from './welcome'
 
 type V2 = [number, number]
 
@@ -10,7 +13,7 @@ export default defineScene(place, {
   view: { yaw: 14, pitch: 40, distance: 62, target: [3, 0, -1.6], portrait: { yaw: 12, pitch: 49, distance: 68, target: [3, 0, -4] } },
   outside: { snow: true, sea: [[15, 65]] },
   sky: { day: ['#86b3d3', '#f8e1cd'], night: ['#070d28', '#27476b'] },
-  build({ kit, root, sound, sparks, secret, act, every, night }) {
+  build({ kit, root, sound, sparks, secret, act, every, night, waters }) {
     const R = 25, CX = 3, CZ = -2.7, G = 0.3
     const snow = '#eaf0f3', heath = '#cdbb94', moss = '#b9bd9b', rust = '#c39a7a', rock = '#7b828c'
     kit.island(root, { r: R, x: CX, z: CZ, top: kit.water('#2b6d92', '#8ccbd9'), soil: '#54707f', rock: '#6b7480' })
@@ -103,7 +106,7 @@ export default defineScene(place, {
 
     // Skerries, and boats that have work to do: the small ones fish, and one ferries birdwatchers out to the island.
     for (const [x, z, q] of [[-1.7, -11, 0.3], [-1.1, -10.6, 0.2], [13.4, -9, 0.32], [14, -8.7, 0.2], [19.6, -9.6, 0.26], [5.2, -12.3, 0.24], [-11.6, -9.6, 0.3], [23.4, -8.4, 0.3]]) { kit.ball(root, rock, q, x, 0, z, q * 0.7, q * 0.85); kit.ball(root, '#f6fafc', q * 0.75, x, q * 0.3, z, q * 0.45, q * 0.6) }
-    const fleet = ([['#2f6f9a', 9.8, -10.6, 2.6, 1.5, 0], ['#c8372d', -0.2, -8.6, 1.3, 1.1, 2], ['#3f8a5a', 18.6, -12.3, 2.8, 1.7, 4]] as [string, number, number, number, number, number][]).map(([color, x, z, a, b, phase]) => ({ g: kit.boat(root, x, z, { color, len: 1.15 }), x, z, a, b, phase }))
+    const fleet = ([['#2f6f9a', 9.8, -10.6, 2.6, 1.5, 0], ['#c8372d', -0.2, -8.6, 1.3, 1.1, 2], ['#3f8a5a', 16, -13.2, 2, 1.2, 4]] as [string, number, number, number, number, number][]).map(([color, x, z, a, b, phase]) => ({ g: kit.boat(root, x, z, { color, len: 1.15 }), x, z, a, b, phase }))
     const ferry = kit.boat(root, 0, 0, { color: '#f2f4f5', len: 0.85, cabin: '#e2603a' })
     every((t) => {
       for (const { g, x, z, a, b, phase } of fleet) { const k = t * 0.09 + phase; g.position.set(x + Math.cos(k) * a, 0.03 + 0.02 * Math.sin(t * 2 + phase), z + Math.sin(k) * b); g.rotation.y = Math.atan2(-Math.cos(k) * b, -Math.sin(k) * a); g.rotation.x = 0.05 * Math.sin(t * 1.7 + phase) }
@@ -331,7 +334,10 @@ export default defineScene(place, {
     const quay = kit.live(root, 3.1, 0, 1.2); quay.rotation.y = -Math.PI / 2 // on the east side of town: the ship lies with its bow to the north
     kit.box(quay, '#a08a72', 3.9, 0.34, 0.5, 0.1, 0, 0.92); for (let i = 0; i < 6; i++) kit.disk(quay, '#6d5847', 0.05, 0.4, -1.7 + i * 0.72, -0.1, 0.68, 0.05, 6)
     kit.block(quay, '#b9583f', 1, 0.5, 0.5, -1.5, 1.6, { y: G, roof: '#e9eff2', floors: 1 })
-    const ship = kit.live(quay), hull = kit.live(ship)
+    const ship = carries(kit.live(quay), 'coast'), hull = kit.live(ship), party = welcome(kit, root, doll, 0.34)
+    const cheer = () => { sound.tune('55:.5 60:.75 60:.25 64:.5 67:.5 72:1 67:.5 72:1.5', { bpm: 150, voice: 'brass', vol: 0.09 }); for (const z of [-0.4, 1, 2.6]) sparks.burst([2, 1.3, z], { n: 26, colors: ['#ba1f33', '#ffffff', '#1d3a72', '#e9b23b'], up: 1.6, speed: 0.9, life: 2.4, size: 0.05 }) }
+    waters('coast', { lane: sketch([[38, -20], [29, -14.6], [20.5, -11.9], [15.6, -7.6], [8, -6.4], [4.4, -4], [2.95, -1.4], [2.84, 0.8, 'Kirkenes', [1, 0]]]), size: 5.4, far: 3, welcome: { greet: (come) => { party.greet(come); if (come) cheer() }, yaw: -52 } })
+    every((t, dt) => party.update(t, dt))
     kit.area(hull, '#22242e', [[-1.45, -0.34], [0.8, -0.34], [1.6, 0], [0.8, 0.34], [-1.45, 0.34]], { h: 0.34, soft: false, y: -0.04 }); kit.area(hull, '#c8372d', [[-1.47, -0.35], [0.8, -0.35], [1.63, 0], [0.8, 0.35], [-1.47, 0.35]], { h: 0.06, soft: false, y: 0.27 })
     kit.box(hull, '#ffffff', 2.05, 0.3, 0.58, -0.3, 0.32, 0); kit.box(hull, '#ffffff', 1.45, 0.24, 0.5, -0.22, 0.6, 0); kit.box(hull, '#ffffff', 0.4, 0.17, 0.52, 0.42, 0.82, 0)
     for (const [w, y, d, x] of [[1.95, 0.42, 0.6, -0.3], [1.35, 0.68, 0.52, -0.22], [0.42, 0.88, 0.54, 0.42]]) kit.box(hull, kit.window, w, 0.09, d, x, y, 0)

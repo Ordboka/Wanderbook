@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Kronoberg',
   kind: 'area',
   tagline: 'Forest, stones and small lakes, and in the middle of the trees people who blow glass in every colour there is. The rain has just stopped.',
-  coords: [56.76, 14.62],
+  coords: [56.87, 15.052],
   secrets: {
     cake: {
       name: 'Start in the middle',

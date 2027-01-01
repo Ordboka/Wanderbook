@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Halland',
   kind: 'area',
   tagline: 'A long strip of sand in the west, where Sweden goes to the beach. The wind comes too.',
-  coords: [57.0, 12.72],
+  coords: [57.118, 12.908],
   secrets: {
     lost: {
       name: 'Lost on the beach',
