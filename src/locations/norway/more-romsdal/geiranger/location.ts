@@ -17,7 +17,7 @@ export default defineLocation({
 
 Small children were tied to a rope while the grown-ups worked, so that they could play without going over the edge.
 
-Skageflå was left in 1916, and the last of the ledge farms were given up later in the century. In 1993 the farm had visitors again: King Harald and Queen Sonja celebrated their silver wedding there, with guests, up on the ledge.`,
+Skageflå was left in 1916, and the last of the ledge farms were given up later in the century. In 1993 the farm had visitors again: [King Harald](harald5) and [Queen Sonja](sonja) celebrated their silver wedding there, with guests, up on the ledge.`,
       source: 'https://en.wikipedia.org/wiki/Skagefl%C3%A5',
     },
     crack: {
@@ -117,7 +117,7 @@ The church was brand new when he saw it. It is still there.`,
 
 The longest free fall of the Sisters is about 250 metres. They are at their best in May and June, when the snow is melting in the mountains. In a dry autumn some of the sisters are not at home.
 
-The fjord has been a UNESCO [World Heritage Site](heritage) since 2005, together with the Nærøyfjord further south.`,
+The fjord has been a UNESCO [World Heritage Site](heritage) since 2005, together with the [Nærøyfjord](naeroyfjord) further south.`,
       source: 'https://en.wikipedia.org/wiki/Seven_Sisters_Waterfall,_Norway',
     },
     village: {

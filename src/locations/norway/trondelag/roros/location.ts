@@ -119,7 +119,7 @@ The company’s prayers asked that workers might be content with their place in 
     street: {
       name: 'The town that was built again',
       icon: '🏘️',
-      fact: 'In 1678, during a war, Swedish soldiers burned Røros down. People rebuilt it. In 1679 the soldiers came back and burned it again. So people rebuilt it again. It has not had a great fire since, and today it is a World Heritage Site.',
+      fact: 'In 1678, during a war, Swedish soldiers burned Røros down. People rebuilt it. In 1679 the soldiers came back and burned it again. So people rebuilt it again. It has not had a great fire since, and today it is a [World Heritage Site](worldheritage).',
       more: `About 80 wooden houses stand round the old streets, and people still live in them. Many are log houses inside, with boards on the outside to keep out the wind.
 
 The colours are part of the story. Red and ochre were cheap. White was dear, so it was for those who could afford to show off.

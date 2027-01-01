@@ -11,7 +11,7 @@ export default defineLocation({
       icon: '🎩',
       difficulty: 'easy',
       clue: 'High up in Hallingdal somebody is standing on a chair, holding a hat on a stick. That is not where hats belong.',
-      fact: 'In the valley of Hallingdal men have long danced the halling. At its high point one of them spins, throws himself backwards and kicks a hat off a stick. The best are said to reach nearly three metres.',
+      fact: 'In the valley of [Hallingdal](hallingdal) men have long danced the halling. At its high point one of them spins, throws himself backwards and kicks a hat off a stick. The best are said to reach nearly three metres.',
       more: `The dancer decides how high the hat shall be before he tries. It is usually a girl who holds the stick, and it takes a certain calm: a shoe is coming.
 
 The kick is called a “hallingkast”. In the finest version both feet hit the floor together just before take-off, like a stamp.
@@ -40,7 +40,7 @@ A bear rubs its back against a tree to leave its smell there, a sort of note to 
       fact: 'The hottest day ever measured in Norway was not at the seaside. It was here in Nesbyen, deep in a mountain valley, on 20 June 1970: 35.6 degrees. Only one other place has managed the same, 49 years later.',
       more: `The sea keeps the coast cool in summer and mild in winter. Far from it, between high valley sides, the air can stand still and bake.
 
-The place that caught up was Laksfors in the north, in July 2019. That is nearly as far north as the Arctic Circle, which did not please everybody.
+The place that caught up was Laksfors in the north, in July 2019. That is nearly as far north as the [Arctic Circle](arcticcircle), which did not please everybody.
 
 It works the other way too. In winter the cold sinks down into the valley and stays there, and the parasol goes back into the shed.`,
       source: 'https://www.lifeinnorway.net/temperature-record-equalled/',
@@ -50,7 +50,7 @@ It works the other way too. In winter the cold sinks down into the valley and st
       icon: '🎨',
       difficulty: 'medium',
       clue: 'By a small lake in Sigdal a man is painting an old tree stump. The stump is being very patient.',
-      fact: 'If you picture a Norwegian [troll](trolls), you probably picture one by Theodor Kittelsen. He lived here at Lauvlia, above the lake Soneren, from 1899 to 1910, and painted some of his best-known pictures from what he saw in these woods.',
+      fact: 'If you picture a Norwegian [troll](trolls), you probably picture one by [Theodor Kittelsen](kittelsen). He lived here at Lauvlia, above the lake Soneren, from 1899 to 1910, and painted some of his best-known pictures from what he saw in these woods.',
       more: `He is said to have decided once and for all what trolls look like: big noses, moss on the back, and a face you nearly took for a rock.
 
 They were some of the best years of his life as an artist, but trolls do not pay well. In 1910 the family had no money left and had to give up the house. In 2024, more than a hundred years after his death, one of his pictures was sold for 36 million kroner.
@@ -68,7 +68,7 @@ Lauvlia is a museum now. His own carvings and paintings are still on the walls.`
 
 Nobody knows quite how an instrument will sound before it is finished. The warm breath of the player slowly changes it, too, so no two evenings are the same.
 
-Milder winters made it hard to build concert halls of snow in Geilo, and the festival moved up to Finse, where it is colder. Since 2021 it has been back in Hallingdal, in the mountains above Ål.`,
+Milder winters made it hard to build concert halls of snow in Geilo, and the festival moved up to [Finse](finse), where it is colder. Since 2021 it has been back in [Hallingdal](hallingdal), in the mountains above Ål.`,
       source: 'https://en.wikipedia.org/wiki/Ice_Music_Festival',
     },
     logs: {
@@ -76,7 +76,7 @@ Milder winters made it hard to build concert halls of snow in Geilo, and the fes
       icon: '🪵',
       difficulty: 'medium',
       clue: 'Water runs downhill, and so do logs. Behind the lake at Åsa, somebody has changed their mind.',
-      fact: 'The rivers here carry timber to Drammen. A landowner in the 1800s wanted his logs in Christiania, now Oslo. So he built a chain of water wheels at Åsa that dragged them up a mountainside, 3.1 kilometres, and over to another river.',
+      fact: 'The rivers here carry timber to Drammen. A landowner in the 1800s wanted his logs in [Christiania](kristiania), now Oslo. So he built a chain of water wheels at Åsa that dragged them up a mountainside, 3.1 kilometres, and over to another river.',
       more: `The man was Peder Anker, and the machine was called “Kjerraten”. The logs rode on a long iron chain, from one great wheel to the next. Each wheel was eight metres tall. They climbed nearly 400 metres.
 
 It was one of the wonders of its time, and ran until about 1850. It did not make him rich. While it was being built the British navy closed the sea to Norway’s ships, and the timber trade fell to pieces.
@@ -92,7 +92,7 @@ There is a path along the old track. Going up it, you will feel some sympathy fo
       fact: 'When archaeologists looked under the floor of the church in Uvdal in 1978, they found 552 coins, many of them more than 700 years old. People had dropped them on their way to the collection, and the gaps between the boards were wide.',
       more: `More than a hundred came from the time of King Håkon Håkonsson, who ruled from 1217 to 1263. Two were even older than the church. They lay in a hole left by a post from the building that stood here before.
 
-A floor like that is the best diary a village could keep. There were buckles, brooches and needles down there too, and a small badge of lead with a picture of St Olav, brought home by somebody who had walked all the way to his grave in Trondheim.
+A floor like that is the best diary a village could keep. There were buckles, brooches and needles down there too, and a small badge of lead with a picture of [St Olav](olav), brought home by somebody who had walked all the way to his grave in Trondheim.
 
 None of it was put there on purpose. There must have been some whispering.`,
       source: 'https://no.wikipedia.org/wiki/Uvdal_stavkirke',
@@ -115,7 +115,7 @@ The conductor wears a uniform and punches your ticket. The coal dust in your hai
     train: {
       name: 'The Bergen Line',
       icon: '🚆',
-      fact: 'The railway from Oslo to Bergen climbs through all of Hallingdal and up to 1,237 metres above the sea. About 100 kilometres of it lie above the highest trees. In winter the snow has to be cut away before the train can pass.',
+      fact: 'The railway from Oslo to Bergen climbs through all of [Hallingdal](hallingdal) and up to 1,237 metres above the sea. About 100 kilometres of it lie above the highest trees. In winter the snow has to be cut away before the train can pass.',
       more: `It was opened by King Haakon in November 1909. He called it the masterpiece of his generation. Two years earlier an official train had tried the mountain, met the snow, and had to turn round.
 
 The worst places were given wooden roofs over the rails, and later tunnels. The ploughs have a wheel of blades in front, taller than a person, which eats its way in and throws the snow off to the side.
@@ -160,7 +160,7 @@ The name means “the blue colour works”, spelt the old way. The furnaces by t
       name: 'Uvdal, plain outside',
       icon: '⛪',
       fact: 'From outside it is a small brown [stave church](stavechurch) from about 1168. Open the door and it is a garden. Walls, ceiling and pulpit are covered in painted vines and flowers, added from the 1600s on, one layer of joy after another.',
-      more: `There were hundreds of churches like this once, and 28 are left. Five of them stand in this one county: Torpo in Hallingdal, and Uvdal, Nore, Rollag and Flesberg like pearls on a string down the valley of Numedal.
+      more: `There were hundreds of churches like this once, and 28 are left. Five of them stand in this one county: Torpo in [Hallingdal](hallingdal), and Uvdal, Nore, Rollag and Flesberg like pearls on a string down the valley of [Numedal](numedal).
 
 When Uvdal grew, the old church was not pulled down. It was made longer, then wider, with the same timber used again. The wood was so fresh when they built it that it dried and shrank afterwards, which is how we know the year.
 
@@ -181,7 +181,7 @@ As for the goats: in the best-known of all Norwegian tales, three billy goats ha
     view: {
       name: 'The King’s View over Tyrifjorden',
       icon: '👑',
-      fact: 'King Karl Johan was led up here in 1832, and liked what he saw so much that it has been called the King’s View ever since. The “fjord” below is no fjord at all. It is a lake, and only one in Norway holds more water.',
+      fact: '[King Karl Johan](karljohan) was led up here in 1832, and liked what he saw so much that it has been called the King’s View ever since. The “fjord” below is no fjord at all. It is a lake, and only one in Norway holds more water.',
       more: `The old road to Bergen went up this cliff, through a crack so steep that horses had to stop and think. Travellers from all over Europe wrote home about the view.
 
 For some years you could ride up in a lift where every passenger stood in a barrel. It closed in 1977, and people have missed it since.
@@ -191,17 +191,27 @@ There are 68 islands and rocks in the lake. On autumn mornings it is often full 
     },
   },
   topics: {
-    moe: {
-      name: 'The fairy-tale collectors',
-      when: 'Asbjørnsen and Moe',
-      text: 'Jørgen Moe, a farmer’s son from Hole by Tyrifjorden, and Peter Christen Asbjørnsen from Oslo met while they studied for an exam. They went around the country and wrote down the stories people told by the fire, and printed them from 1841 on. Moe became a priest here in Krødsherad, then in Drammen, and ended as a bishop. The trolls did not seem to hurt his career.',
-      source: 'https://no.wikipedia.org/wiki/Jørgen_Moe',
-    },
     rosemaling: {
       name: 'Rosemaling',
       when: 'Say “roo-se-maa-ling”',
       text: '“Rose painting”: leaves, curls and flowers painted on chests, bowls and whole rooms. It came to the valleys in the 1700s, and every valley has its own way of doing it. In Hallingdal the painters like an orange-red ground, strong colours and black leaves. The first great master here was Herbrand Sata from Ål. His sons painted too.',
       source: 'https://snl.no/Herbrand_Sata',
+    },
+    hallingdal: {
+      name: 'Hallingdal',
+      text: 'One of the big valleys of eastern Norway. It runs from the lake Krøderen up to Hardangervidda, and the railway between Oslo and Bergen follows it. Six municipalities share it: Flå, Nesbyen, Gol, Hemsedal, Ål and Hol.',
+      source: 'https://en.wikipedia.org/wiki/Hallingdal',
+      coords: [60.633, 8.9],
+      across: 260,
+      area: true,
+    },
+    numedal: {
+      name: 'Numedal',
+      text: 'The valley north of Kongsberg, with three municipalities in it: Flesberg, Rollag, and Nore og Uvdal. It is the next valley to Hallingdal, with mountains in between.',
+      source: 'https://en.wikipedia.org/wiki/Numedal',
+      coords: [60.1, 9.1],
+      across: 220,
+      area: true,
     },
   },
 })

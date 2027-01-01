@@ -50,7 +50,7 @@ One corner on the hill, Snipetorp, was spared, so there you can still see what t
       icon: '🎭',
       difficulty: 'hidden',
       clue: 'A bronze man in a park looks very serious. He has not noticed who is sitting on the roof behind him.',
-      fact: 'When Peer Gynt wants to run off to a party, he puts his mother on a roof so that she cannot stop him. [Ibsen](ibsen) admitted that he had used his own mother, Marichen from Skien, as the model, “with the necessary exaggerations”.',
+      fact: 'When [Peer Gynt](peergynt) wants to run off to a party, he puts his mother on a roof so that she cannot stop him. [Ibsen](ibsen) admitted that he had used his own mother, Marichen from Skien, as the model, “with the necessary exaggerations”.',
       more: `He used most of his family. His father Knud, who was rich, gave big parties and lost everything, turns up in several plays under other names.
 
 It may explain something that he left Skien at 15 to work in a chemist’s shop on the coast, and hardly ever came back. He wrote to his sister Hedvig, and not much to the others.
@@ -96,7 +96,7 @@ Now people live and go to school among the old factory halls, and there is a the
     brevik: {
       name: 'The factory that holds its breath',
       icon: '🫧',
-      fact: 'Making cement lets out a great deal of CO₂. In 2025 the works at Brevik became the first in the world to catch it on a large scale: up to 400,000 tonnes a year, about half of what it makes. The rest of the plan is to bury it under the North Sea.',
+      fact: 'Making cement lets out a great deal of CO₂. In 2025 the works at Brevik became the first in the world to catch it on a large scale: up to 400,000 tonnes a year, about half of what it makes. The rest of the plan is to bury it under the [North Sea](northsea).',
       more: `Cement is limestone that has been heated until the carbon dioxide lets go. No clean power can change that, since the gas comes out of the stone itself. Cement causes several per cent of all the CO₂ that people let out.
 
 At Brevik the smoke is washed in a liquid that grabs the gas. It is cooled until it becomes liquid too, and loaded on ships like any other cargo. They sail round the coast to a place near Bergen, where it goes into a pipe and down into sandstone, about 2,600 metres under the seabed.

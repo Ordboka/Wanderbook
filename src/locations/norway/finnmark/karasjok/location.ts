@@ -28,7 +28,7 @@ The flag is younger, from 1986. Astrid Båhl, a Sámi artist from Skibotn in Nor
       fact: 'The reindeer lasso is called suohpan in North Sámi. It is often around 20 metres long, and thrown to pick one animal out of a moving herd. Reindeer are strong and have their own plans for the day.',
       more: `How do you know which reindeer is yours? By its ears. Every owner has a registered pattern of small cuts, and no two owners may have the same. Calves must be marked by 31 October in the year they are born. An experienced herder reads the mark while the animal runs past.
 
-Lassoing is also a sport. At the [Easter festival](easter) in Kautokeino, the next town, there are competitions for women, men and children.`,
+Lassoing is also a sport. At the [Easter festival](easter) in [Kautokeino](kautokeino), the next town, there are competitions for women, men and children.`,
       source: 'https://fi.wikipedia.org/wiki/Suopunki',
     },
     joik: {
@@ -206,6 +206,9 @@ The church stands on its own side of the river. It is the oldest Lutheran church
       when: 'The land of the Sámi',
       text: 'Sápmi stretches across the north of Norway, Sweden and Finland and the Kola Peninsula in Russia. Nobody counts exactly how many Sámi there are. Estimates run from about 65,000 to 100,000, about half of them in Norway. Sápmi is not a state, but it has a flag, a national anthem, a national day, a football team and nine or ten living languages. An older name, “Lapp”, is considered rude. Say Sámi.',
       source: 'https://en.wikipedia.org/wiki/S%C3%A1mi_people',
+      coords: [68.4, 22.5],
+      across: 1300,
+      area: true,
     },
     lavvu: {
       name: 'Lavvu',
@@ -247,6 +250,9 @@ The church stands on its own side of the river. It is the oldest Lutheran church
       when: 'Deatnu means “the big river”',
       text: 'The Kárášjohka runs into the Deatnu, one of the great salmon rivers of the world. An angler is said to have landed a salmon of about 36 kilos here in the 1920s, which would still be the record. For the Sámi on both banks, in Norway and Finland, the fish is food, work and culture. Now the wild salmon is in trouble, and salmon fishing has been closed since 2021, also in 2026. People are waiting for it to come back.',
       source: 'https://www.arcticwwf.org/the-circle/stories/a-decline-in-salmon-stocks-is-affecting-the-saami-way-of-life/',
+      coords: [70, 27.8],
+      across: 330,
+      area: true,
     },
   },
 })

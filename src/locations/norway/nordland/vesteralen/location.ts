@@ -63,7 +63,7 @@ The arms were approved in 1987: half a silver boat, with mast and square sail, o
       icon: '👑',
       difficulty: 'medium',
       clue: 'On the ridge above Nyksund somebody is out walking with a rucksack. Look at the hat. That is not a hat.',
-      fact: 'In 1994 Queen Sonja of Norway walked over the mountains between Stø and Nyksund, and liked it. The path has been called Dronningruta, “the Queen’s Route”, ever since. It is about 15 kilometres long, and there is no red carpet.',
+      fact: 'In 1994 [Queen Sonja of Norway](sonja) walked over the mountains between Stø and Nyksund, and liked it. The path has been called Dronningruta, “the Queen’s Route”, ever since. It is about 15 kilometres long, and there is no red carpet.',
       more: `The Queen is a keen hiker and has walked in the mountains in every part of the country. People who meet her on a path say “hei”, which is what you say to anybody you meet in the mountains, and she says “hei” back.
 
 You go one way over the tops, with the ocean below you, and come back along the shore. The highest point is 448 metres.

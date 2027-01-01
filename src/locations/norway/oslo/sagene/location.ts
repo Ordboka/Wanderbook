@@ -119,7 +119,7 @@ This one has its own sausages, made to the owner’s recipe. It is even in a son
       fact: 'Norway’s industrial revolution began here. In the 1840s and 50s spinning and weaving mills rose along the falls, one above the other.',
       more: `Cotton came in by the bale and left as cloth: blue cloth, dress material, calico, even fabric for roller blinds. The machines came from England, and so did many of the engineers. Halvor Schou built Hjula, one of the biggest weaving mills, in 1855, right by the waterfall that powered it. By the 1880s it was the country’s largest textile company, with about 800 employees. Many were women on low wages.
 
-The last mills closed after the Second World War, when cloth could be made more cheaply elsewhere. The buildings are now offices, studios and flats.`,
+The last mills closed after the [Second World War](war), when cloth could be made more cheaply elsewhere. The buildings are now offices, studios and flats.`,
       source: 'https://en.wikipedia.org/wiki/Hjula_V%C3%A6verier',
       at: [-6.45, 2.8, 4.1],
       size: [3.4, 2.2],
@@ -152,7 +152,7 @@ At the Hjula mill the river ran right through the building where the cloth was d
       fact: 'When the city built homes for thousands of people at Torshov, it kept the top of the hill for everybody. The park opened in 1931 with a music pavilion, wide lawns and a view over the city and the fjord.',
       more: `The blocks with the big courtyards below the park are from 1917 to 1925: 1,762 flats, most of them with one or two rooms, and light, air and greenery just outside. They were grey when they were new. The colours came later.
 
-In summer there are concerts up here, often by school bands. Nearly every Norwegian neighbourhood has one: children in uniform who practise all winter, and march through the streets on the national day, 17 May. When the snow comes, the lawns are for sledging.`,
+In summer there are concerts up here, often by school bands. Nearly every Norwegian neighbourhood has one: children in uniform who practise all winter, and march through the streets on the national day, [17 May](may17). When the snow comes, the lawns are for sledging.`,
       source: 'https://lokalhistoriewiki.no/wiki/Torshovparken',
       at: [11.2, -4, 4.5],
       size: [5.4, 5],
@@ -176,7 +176,7 @@ Today it is a stage for theatre and for concerts with music from all over the wo
 
 Grain comes in, and flour, oats and mixes go out. The silo is almost 38 metres tall, and in 1938 it was one of the highest buildings in Oslo.
 
-Some of it ends up as waffles. The Norwegian kind is soft, shaped like five hearts in a ring, and eaten with jam and sour cream, or with brown cheese. You find them at football matches, school fairs and on ferries.`,
+Some of it ends up as waffles. The Norwegian kind is soft, shaped like five hearts in a ring, and eaten with jam and sour cream, or with [brown cheese](brunost). You find them at football matches, school fairs and on ferries.`,
       source: 'https://www.lokalhistoriewiki.no/wiki/Bjølsen_Valsemølle',
       at: [7.2, -10.1, 4.6],
       size: [3, 2],

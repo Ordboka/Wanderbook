@@ -106,7 +106,7 @@ It took ten years because times were hard, and for four of them nothing happened
       fact: 'In 872, the sagas say, [Harald Fairhair](harald) became the first king of all Norway. A thousand years later the country put up this column for him, 17 metres high. Around it stand 29 stones, one from each part of the kingdom.',
       more: `The crown prince came to unveil it on 18 July 1872, with ships, flags and long speeches. At the time Norway was in a union with Sweden, and it felt good to remember that the country had been one long before that.
 
-The writer Snorri says that Harald was buried near Haugesund, and people decided that it must have been here. There is no proof. Nobody has found a king here. But the stones around the column carry the names of all the old counties, so at least the rest of Norway is present.`,
+The writer [Snorri](snorri) says that Harald was buried near Haugesund, and people decided that it must have been here. There is no proof. Nobody has found a king here. But the stones around the column carry the names of all the old counties, so at least the rest of Norway is present.`,
       source: 'https://en.wikipedia.org/wiki/Haraldshaugen',
     },
     avaldsnes: {
@@ -123,7 +123,7 @@ The ground is full of history. In 2023 archaeologists told the world that their 
     skudeneshavn: {
       name: 'Skudeneshavn',
       icon: '🏘️',
-      fact: 'At the southern tip of Karmøy lies a town of small white houses, 225 of them with the boathouses, along a street hardly wider than a cart. The herring paid for most of it, in some very good years between 1840 and 1860.',
+      fact: 'At the southern tip of [Karmøy](karmoy) lies a town of small white houses, 225 of them with the boathouses, along a street hardly wider than a cart. The herring paid for most of it, in some very good years between 1840 and 1860.',
       more: `When the herring left around 1870, nobody had any reason to pull the houses down and build bigger ones. It is a sad reason, but the result is lovely. The old town is now regarded as one of the best kept in Europe, and has been protected since 2018.
 
 The men went to sea instead, and came home with ideas. Look for fine door frames and columns on houses the size of a garage.

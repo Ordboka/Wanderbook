@@ -15,7 +15,7 @@ export default defineLocation({
       fact: 'In June 2019 the news went round the world: Sommarøy, a fishing village where the summer sun never sets, wanted to abolish time. Watches hung on the bridge to prove it. Then it came out that a state tourism agency had planned the whole thing.',
       more: `A local hotel owner handed a petition to a member of parliament. CNN, The Guardian and Time magazine all told the story, and it was a lovely one: mow the lawn at 2 a.m., open the shop when you feel like it.
 
-Two weeks later the broadcaster NRK revealed that Innovation Norway, which is paid by the state to attract visitors, was behind it, helped by an advertising firm. The agency apologised for not having said so. Many of the roughly 350 islanders had first heard of their own campaign in the news, and some called it nonsense.
+Two weeks later the broadcaster [NRK](nrk) revealed that Innovation Norway, which is paid by the state to attract visitors, was behind it, helped by an advertising firm. The agency apologised for not having said so. Many of the roughly 350 islanders had first heard of their own campaign in the news, and some called it nonsense.
 
 The watches had to come down as well. They had become a danger to traffic.
 
@@ -118,7 +118,7 @@ Eighty years on, a hole like this is one of the quietest places you can find. It
     beach: {
       name: 'The beaches of Sommarøy',
       icon: '🏖️',
-      fact: 'White sand, turquoise water, small islands: it could be the Caribbean, 350 kilometres north of the Arctic Circle. The sand is pale because much of it is crushed shell. The sea is about 11 degrees in July, which explains the empty beach.',
+      fact: 'White sand, turquoise water, small islands: it could be the Caribbean, 350 kilometres north of the [Arctic Circle](arcticcircle). The sand is pale because much of it is crushed shell. The sea is about 11 degrees in July, which explains the empty beach.',
       more: `The colour is real. Pale sand on a shallow bottom sends the light back up, and cold northern water in summer can be just as blue as warm water.
 
 Sommarøy means Summer Island. People from the neighbouring island rowed their cows over to graze here in summer. A proper village only came around 1900, when boats got engines and needed a good harbour. About 300 people live here now, and the fish plant sends herring all over the world.
@@ -164,7 +164,7 @@ A Norwegian company bought the wreck and spent about ten years taking it apart. 
     turbines: {
       name: 'The wind farm on the southern hills',
       icon: '🌬️',
-      fact: 'There are 67 wind turbines on these hills, up since 2020. The hills are also winter pasture for reindeer, and Sámi herders fought the plans. In 2025 the authorities decided that turbines must stop at times, so the herd can be gathered safely.',
+      fact: 'There are 67 wind turbines on these hills, up since 2020. The hills are also winter pasture for reindeer, and [Sámi](sami) herders fought the plans. In 2025 the authorities decided that turbines must stop at times, so the herd can be gathered safely.',
       more: `In winter ice can form on the blades and be thrown off, which is dangerous for people and animals below. So the herders can ask for single turbines to be stopped, up to seven days a year for each. The company must also pay for extra feed and extra work.
 
 The herders say that reindeer keep away from the hills now. The company says that this land is not well suited to winter grazing, and complained about the decision. We have not found out how that ended.
@@ -185,12 +185,6 @@ By sea it is a very long way round to the next fjord. By land you can carry a ka
     },
   },
   topics: {
-    tirpitz: {
-      name: 'Tirpitz',
-      when: 'German battleship, 1939–1944',
-      text: 'A quarter of a kilometre long, and one of the two largest battleships Germany ever built. During the war she was hidden in fjords in northern Norway, where she threatened the ships that carried supplies to the Soviet Union. Britain attacked her again and again, with midget submarines and aircraft, for more than two years.',
-      source: 'https://en.wikipedia.org/wiki/German_battleship_Tirpitz',
-    },
     ishavskatedral: {
       name: 'The Arctic Cathedral',
       when: 'Ishavskatedralen, 1965',

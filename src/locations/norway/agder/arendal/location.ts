@@ -26,7 +26,7 @@ It is still used, and still needs paint. Local clubs have taken turns with the b
       fact: 'In 1809 Britain blockaded Norway and people starved. In a famous poem by [Henrik Ibsen](ibsen), the sailor Terje Vigen rows to Denmark for food, is captured on the way home, and years later saves the very man who took him.',
       more: `The poem is from 1862. Terje sits in an English prison until the war ends in 1814. When he comes home his wife and little daughter are dead. He becomes a pilot, a man who guides ships through dangerous waters, and one stormy day he rescues a yacht. On board is the officer who captured him, now with a wife and child of his own. Terje has him in his power, and lets them live.
 
-Real people did make the trip, more than 100 kilometres of open sea in an open boat, rowing or sailing. Ibsen lived in Grimstad as a young man and was friends with an old pilot, Svend Haaø, who had been stopped by the British several times. Some of his crew ended up as prisoners in Britain.`,
+Real people did make the trip, more than 100 kilometres of open sea in an open boat, rowing or sailing. Ibsen lived in [Grimstad](grimstad) as a young man and was friends with an old pilot, Svend Haaø, who had been stopped by the British several times. Some of his crew ended up as prisoners in Britain.`,
       source: 'https://en.wikipedia.org/wiki/Terje_Vigen',
     },
     catiline: {
@@ -34,7 +34,7 @@ Real people did make the trip, more than 100 kilometres of open sea in an open b
       icon: '🕯️',
       difficulty: 'medium',
       clue: 'The chemist’s shop in Grimstad has closed, but a candle is still burning. The apprentice should be in bed.',
-      fact: '[Henrik Ibsen](ibsen) came to Grimstad at 15 to learn to mix medicine. At night he secretly wrote his first play, Catiline. A friend paid for 250 copies in 1850. Hardly any were sold. Many of the rest went as waste paper, to buy food.',
+      fact: '[Henrik Ibsen](ibsen) came to [Grimstad](grimstad) at 15 to learn to mix medicine. At night he secretly wrote his first play, Catiline. A friend paid for 250 copies in 1850. Hardly any were sold. Many of the rest went as waste paper, to buy food.',
       more: `He was poor, lonely and short of sleep, and wrote rude verses about the better families of the town. The play is about a rebel in ancient Rome. No theatre wanted it, and no publisher, so his friend Ole Schulerud spent his own money on it.
 
 The two of them shared a room in the capital. One evening, when there was nothing left to eat, they sold a pile of plays to a man who could use the paper. Ibsen told the story himself, 25 years later. By then he was famous, and Catiline came out again.
@@ -71,7 +71,7 @@ What the log does not give is the names of the 265. There is an exhibition about
     whitetowns: {
       name: 'Risør and the white towns',
       icon: '🏘️',
-      fact: 'Risør, Arendal, Grimstad and Lillesand are the best known of a string of white wooden harbour towns. Houses here used to be red, because white paint was expensive. When white came into fashion, many people painted only the side that others could see.',
+      fact: 'Risør, Arendal, [Grimstad](grimstad) and Lillesand are the best known of a string of white wooden harbour towns. Houses here used to be red, because white paint was expensive. When white came into fashion, many people painted only the side that others could see.',
       more: `That was often the side facing the sea. The back stayed red. These towns lived from sailing ships, so the sea was where people looked from.
 
 Risør burnt down in 1861, and most of what you see was built just after that. Then steamships took over, and there was no money to pull it down and build something modern. That is why it is so pretty.
@@ -118,7 +118,7 @@ The old sailmaker’s workshop and the captains’ houses are from the days when
       fact: 'The house where two streets meet is called Strykejernet, “the flat iron”. It is said to be the narrowest in Norway: just over a metre across at the thin end. In the steep streets around it the shops are full of old books.',
       more: `The town grew up around a harbour at the end of a fjord, where iron from the works at Nes was sent out into the world. There was little flat ground, so people built on whatever was left over. The thin house is from the years after a fire in 1858. You can walk in from the street on all three floors, since the hill is that steep.
 
-In 2003 the town filled its empty shops with second-hand books. It was the second book town in Norway, after Fjærland by the Sognefjord. If you buy a lot, ask yourself where you are going to put it.`,
+In 2003 the town filled its empty shops with second-hand books. It was the second book town in Norway, after Fjærland by the [Sognefjord](sognefjord). If you buy a lot, ask yourself where you are going to put it.`,
       source: 'https://www.visitnorway.com/listings/strykejernet-norways-narrowest-building/260977/',
     },
   },

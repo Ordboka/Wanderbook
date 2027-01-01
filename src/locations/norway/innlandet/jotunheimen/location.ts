@@ -25,7 +25,7 @@ Peer may owe something to a real hunter, [Jo Gjende](jogjende), who lived by the
       icon: '🧀',
       difficulty: 'easy',
       clue: 'Something sweet is bubbling at the summer farm. The goats have noticed.',
-      fact: 'In 1863 the milkmaid Anne Hov was boiling whey, the thin liquid left over from cheese-making, at a summer farm in Gudbrandsdalen. She stirred in cream as well. That gave Norway its [brown cheese](brunost), sweet as caramel.',
+      fact: 'In 1863 the milkmaid Anne Hov was boiling whey, the thin liquid left over from cheese-making, at a summer farm in [Gudbrandsdalen](gudbrandsdalen). She stirred in cream as well. That gave Norway its [brown cheese](brunost), sweet as caramel.',
       more: `Poor people had boiled whey down to a brown paste for a long time. It was thrifty, and rather lean. With cream it became rich, firm and good enough to sell.
 
 That came at the right moment. Farmers in the valley were earning less and less from grain and butter, and the new cheese is credited with saving many of them. In 1933, when she was 87, Anne Hov was given a medal by the King.
@@ -67,7 +67,7 @@ She stayed in these mountains, was visited by a Dutch queen, and lived to be a h
       fact: 'Every Norwegian knows the last line of the Mountain Code by heart, or nearly: “Turn around in time, there’s no shame in turning around.” The nine rules came after bad accidents in the Easter holidays, when thousands go skiing.',
       more: `The Red Cross and the hikers’ association [DNT](dnt) helped to write the first version in 1951, after a terrible Easter the year before. The present one is from 2016. The other rules are just as sensible: plan your trip and tell somebody where you are going, take a map and compass, listen to people who know the area.
 
-In the 1960s the code was printed on the wrapper of Kvikk Lunsj, “Quick Lunch”, a chocolate wafer in red, yellow and green that Norwegians take along on walks. So people read the safety rules while eating dessert, which may be the best place to put them.`,
+In the 1960s the code was printed on the wrapper of [Kvikk Lunsj](kvikklunsj), “Quick Lunch”, a chocolate wafer in red, yellow and green that Norwegians take along on walks. So people read the safety rules while eating dessert, which may be the best place to put them.`,
       source: 'https://www.dnt.no/en/mountaincode',
     },
     tunic: {
@@ -201,23 +201,11 @@ In winter the waterfall freezes from top to bottom. In 1977 two climbers went up
       text: 'In Norse mythology the jotner were the wild powers that lived outside the world of gods and people. They were enemies of the gods, but also their in-laws: Odin’s mother was one of them, and several gods married them. The first jotun was so big that the earth was made from his body, the sea from his blood and the mountains from his bones. The poet Aasmund Olavsson Vinje gave Jotunheimen its name in 1862. Older maps had said Jotunfjeldene, “the giants’ mountains”.',
       source: 'https://en.wikipedia.org/wiki/Jotunheimen',
     },
-    peergynt: {
-      name: 'Peer Gynt',
-      when: 'Hero, more or less, of a play from 1867',
-      text: 'Peer is a farmer’s son who would rather tell stories than mend the fence. He runs off with a bride, meets trolls, gets rich and poor again, and comes home old, wondering who he really was. Ibsen wrote the play in Italy, and made fun of his countrymen in it. They made Peer a national hero. Every August the play is performed outdoors by a lake in Gudbrandsdalen, where he is said to come from.',
-      source: 'https://en.wikipedia.org/wiki/Peer_Gynt',
-    },
     jogjende: {
       name: 'Jo Gjende',
       when: 'Reindeer hunter, 1794–1884',
       text: 'He lived for long periods in a hut by the lake Gjende, knew these mountains better than anybody, and is said to have shot more than 500 reindeer. He was a freethinker who read a good deal and kept his own opinions about most things, the church included. Many believe that Ibsen borrowed some of him for Peer Gynt.',
       source: 'https://en.wikipedia.org/wiki/Jo_Gjende',
-    },
-    dnt: {
-      name: 'DNT',
-      when: 'The Norwegian Trekking Association, since 1868',
-      text: 'A club that makes it easy for ordinary people to walk in the mountains. It began with a few cabins in Jotunheimen, and is now the largest outdoor organisation in Norway. Volunteers build bridges, paint the red T on stones and mend the roofs. In the staffed lodges there is an old rule: anyone who arrives gets a place to sleep, if only a mattress on the floor.',
-      source: 'https://en.wikipedia.org/wiki/Norwegian_Trekking_Association',
     },
     slingsby: {
       name: 'William Cecil Slingsby',

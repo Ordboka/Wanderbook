@@ -81,7 +81,7 @@ Norway has learnt from it. Today mountains like this are watched day and night w
     skylift: {
       name: 'Loen Skylift',
       icon: '🚡',
-      fact: 'A cable car from the edge of the fjord to the top of Hoven, 1,011 metres up, in about five minutes. At its steepest the wire climbs at 60 degrees. Queen Sonja, who likes a mountain, opened it in May 2017.',
+      fact: 'A cable car from the edge of the fjord to the top of Hoven, 1,011 metres up, in about five minutes. At its steepest the wire climbs at 60 degrees. [Queen Sonja](sonja), who likes a mountain, opened it in May 2017.',
       more: `At one point the car hangs 170 metres above the ground, which is when people stop talking. At the top there are paths, a restaurant, and a view of fjord, glacier and three valleys.
 
 You can also climb up. The [via ferrata](ferrata) follows the steep side of the mountain on iron steps, and crosses a gorge on a footbridge 120 metres long and about as wide as a person. Afterwards the cable car down feels like sitting in a sofa.`,
@@ -120,7 +120,7 @@ A hurricane begins at 32.7 metres per second. The record was beaten in 2024, on 
       name: 'Hoddevik, surf village',
       icon: '🏄',
       fact: 'Hoddevik has about 14 inhabitants, a white beach between two mountains, and waves straight from the open Atlantic. On a good day there are more people in the water than in the village.',
-      more: `It lies at the end of a narrow road on Stadlandet, the headland where the North Sea meets the Norwegian Sea. That makes it one of the roughest corners of the coast, which is bad news for ships and very good news for surfers.
+      more: `It lies at the end of a narrow road on Stadlandet, the headland where the [North Sea](northsea) meets the [Norwegian Sea](norwegiansea). That makes it one of the roughest corners of the coast, which is bad news for ships and very good news for surfers.
 
 They come all year, from many countries, in thick rubber suits with gloves and hood. The water is six or seven degrees in winter. The mountains on both sides keep the wind out, so the waves arrive smooth. There is a surf hostel now, and lessons for those who have never tried. The sheep on the slopes have the best view of both.`,
       source: 'https://en.wikipedia.org/wiki/Hoddevika',

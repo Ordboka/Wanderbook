@@ -24,7 +24,7 @@ She did get an engine, in 1919. Nobody is perfect.`,
       icon: '🐴',
       difficulty: 'easy',
       clue: 'A small horse is grazing where the ferry leaves. He has a very large family.',
-      fact: 'After the Second World War there were about twenty Lyngen horses left: some elderly mares and one stallion, Rimfakse. Every Lyngen horse alive today is descended from him.',
+      fact: 'After the [Second World War](war) there were about twenty Lyngen horses left: some elderly mares and one stallion, Rimfakse. Every Lyngen horse alive today is descended from him.',
       more: `It is the smallest of Norway’s own horses, about 135 centimetres at the shoulder. It is strong and patient, and it was the farm’s tractor, bus and snowplough.
 
 After the war came real tractors, and nobody missed the horses until they were nearly gone. A man called Christian Klefstad travelled all over the north to find mares that could still have foals.

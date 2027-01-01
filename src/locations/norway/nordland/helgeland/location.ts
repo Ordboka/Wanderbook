@@ -68,12 +68,12 @@ Anybody can look up a car by its number plate. If the seller says “I am sure i
       icon: '🦆',
       difficulty: 'medium',
       clue: 'On some flat islands in the south, somebody has built tiny houses, and is waiting for guests.',
-      fact: 'On the Vega islands people build little houses for wild eider ducks, and guard them against eagles and otters. The ducks line their nests with their own down. When the chicks have left, the people collect it. It takes around 60 nests to fill one duvet.',
+      fact: 'On the [Vega](vega) islands people build little houses for wild eider ducks, and guard them against eagles and otters. The ducks line their nests with their own down. When the chicks have left, the people collect it. It takes around 60 nests to fill one duvet.',
       more: `The duck is wild and can go wherever she likes, so everything is done to please her. In April the houses are cleaned and filled with fresh, dry seaweed. During the nesting season in May and June strangers are kept away, and the keepers move about quietly.
 
 In return the duck plucks the softest feathers from her own breast to keep the eggs warm. She takes the ducklings to sea when they hatch, and leaves the down behind. Cleaning it by hand takes weeks, and a real eiderdown duvet costs thousands of dollars.
 
-This friendship between people and birds is the main reason why the Vega islands have been on UNESCO’s World Heritage List since 2004. Both sides think they own the houses.`,
+This friendship between people and birds is the main reason why the Vega islands have been on [UNESCO’s World Heritage List](worldheritage) since 2004. Both sides think they own the houses.`,
       source: 'https://hakaimagazine.com/features/the-eider-keepers/',
     },
     cave: {
@@ -112,7 +112,7 @@ In the fjord stands Havmannen, the Man from the Sea, by the British artist Anton
       fact: 'Seven peaks in a row on the island of Alsten, up to 1,072 metres high. You can walk over all of them in one long day. Every top has a book to write your name in, and if you are in all seven, you get a certificate.',
       more: `Most people need 10 to 15 hours. The fastest is said to have done it in 3 hours and 43 minutes, which leaves little time for the view.
 
-In the legend they are [troll](trolls) sisters, daughters of the king of the Sulitjelma mountains, far inland. They were out on the coast when the horseman Hestmannen came riding after Lekamøya, and ran for their lives. Then the sun rose, and there they stood.
+In the legend they are [troll](trolls) sisters, daughters of the king of the [Sulitjelma](sulitjelma) mountains, far inland. They were out on the coast when the horseman Hestmannen came riding after Lekamøya, and ran for their lives. Then the sun rose, and there they stood.
 
 Two of the peaks are called the Twins, and share one place in the row. If you count the names on the map you get six. The walkers count again, and get seven.`,
       source: 'https://en.wikipedia.org/wiki/De_syv_s%C3%B8stre',
@@ -123,9 +123,9 @@ Two of the peaks are called the Twins, and share one place in the row. If you co
       fact: 'A mountain with a hole right through it, 160 metres long. The story says it is a troll king’s hat. A horseman shot an arrow at a girl who had run away from him, the king threw his hat in between, and then the sun came up and turned them all to stone.',
       more: `The horseman is Hestmannen, and the girl is Lekamøya, the maiden of Leka. He was in love; she was not, and she ran south along the coast as fast as she could. When he saw that he would never catch her, he shot. The hat saved her.
 
-But they were [trolls](trolls), and trolls must be home before sunrise. So there they stand, spread over some 200 kilometres of coast: the horseman on the Arctic Circle, the seven sisters in a row, the hat, and the maiden on the island of Leka. People tell the story in many ways, and each island has its own favourite.
+But they were [trolls](trolls), and trolls must be home before sunrise. So there they stand, spread over some 200 kilometres of coast: the horseman on the [Arctic Circle](arcticcircle), the seven sisters in a row, the hat, and the maiden on the island of Leka. People tell the story in many ways, and each island has its own favourite.
 
-The glacier Svartisen, on the way there, takes no part in the story.
+The glacier [Svartisen](svartisen), on the way there, takes no part in the story.
 
 Geologists tell another one. Ice and sea wore away the softer rock when the land lay lower than it does today. Now the hole is more than a hundred metres above the water. You can walk through it in ten minutes, and it is always windy.`,
       source: 'https://visithelgeland.com/en/trolls-and-myths-of-helgeland/',
@@ -144,7 +144,7 @@ One arm, Engabreen, comes down almost to the sea. In 2007 it ended 20 metres abo
     circle: {
       name: 'Saltfjellet and the Arctic Circle',
       icon: '🧭',
-      fact: 'This bare mountain divides Salten from Helgeland, and the Arctic Circle runs across it. North of the line the sun stays up all night at midsummer. But the line will not stand still: it moves about 14.5 metres further north every year.',
+      fact: 'This bare mountain divides [Salten](salten) from Helgeland, and the Arctic Circle runs across it. North of the line the sun stays up all night at midsummer. But the line will not stand still: it moves about 14.5 metres further north every year.',
       more: `The Earth leans a little as it goes round the Sun, and the lean changes slowly. The circle follows. The pyramid that marks it does not.
 
 The road crosses at about 680 metres above the sea, next to a visitor centre that looks rather like a flying saucer. On [the train](railway) a voice in the loudspeaker tells you when you are passing the line. Everybody looks out of the window. There is nothing to see, and they are all delighted.

@@ -24,7 +24,7 @@ The first picture was shown as “Summer Evening”. The pier, the big tree and 
       icon: '⛵',
       difficulty: 'easy',
       clue: 'A ship with a curl at each end lies below Tønsberg. It is a copy. So was the one before it.',
-      fact: 'In 1987 a full-size copy of the Oseberg ship went out on its first sail. It sank in about 20 seconds. The builders in Tønsberg tried again with better drawings, and in 2012 they launched Saga Oseberg. She sails beautifully.',
+      fact: 'In 1987 a full-size copy of the Oseberg ship went out on its first sail. It sank in about 20 seconds. The builders in [Tønsberg](tonsberg) tried again with better drawings, and in 2012 they launched Saga Oseberg. She sails beautifully.',
       more: `Nobody was lost, but it was puzzling. Had the Vikings built a ship that could not sail? From 2006 the old planks were measured again, one by one. The ship had been crushed flat in its grave, and when it was put together in the early 1900s some parts had been shortened or bent to fit. The copy had copied the mistakes.
 
 So researchers built a model out of cardboard planks and let it find its own shape. The bow came out sharper and higher. People in Tønsberg then built it in oak, with axes, as far as possible the way it was done 1,200 years ago.
@@ -63,7 +63,7 @@ It went to America in the 1960s and never came home. For many people abroad this
       icon: '🐧',
       difficulty: 'medium',
       clue: 'South of Sandefjord floats a piece of ice that belongs a good deal further south. It has residents.',
-      fact: 'Ingrid Christensen from Sandefjord sailed to Antarctica four times in the 1930s. On 30 January 1937 she stepped ashore, and is now thought to be the first woman ever to stand on the Antarctic mainland. Three friends came right behind her.',
+      fact: 'Ingrid Christensen from [Sandefjord](sandefjord) sailed to Antarctica four times in the 1930s. On 30 January 1937 she stepped ashore, and is now thought to be the first woman ever to stand on the Antarctic mainland. Three friends came right behind her.',
       more: `Her husband Lars owned whaling ships, and she went along on one that carried oil and supplies. In 1931 she and Mathilde Wegger were the first women to see the continent. Twice more she came close, and twice there was no safe place to land. In between she was at home in Sandefjord with six children.
 
 On the last trip there were four of them, among them her daughter. She also flew over the ice, the first woman to see Antarctica from the air.
@@ -76,7 +76,7 @@ For a long time another woman had the honour: Caroline Mikkelsen, a captain’s 
       icon: '🛟',
       difficulty: 'medium',
       clue: 'A sturdy boat with brown sails waits off Larvik. She is hoping for bad weather.',
-      fact: 'Colin Archer from Larvik designed a sailing boat for saving lives at sea. In May 1894, in her first year, she went out in a snowstorm in the far north after a steamship had turned back. She came back with 22 people, turned round and fetched 14 more.',
+      fact: '[Colin Archer](archer) from [Larvik](larvik) designed a sailing boat for saving lives at sea. In May 1894, in her first year, she went out in a snowstorm in the far north after a steamship had turned back. She came back with 22 people, turned round and fetched 14 more.',
       more: `Many fishermen drowned along the coast every year, and in 1891 a society was founded to do something about it. The idea was new: do not wait on land for a call, but follow the fishing boats out and be there.
 
 Archer had grown up in a Scottish family in Larvik and drew boats like a mathematician. The first rescue boat carried his own name. She was about 14 metres long, pointed at both ends, and rose on the waves like a duck. Around thirty more were built like her.
@@ -89,7 +89,7 @@ The same man built Fram, the ship that took [Fridtjof Nansen](nansen) into the p
       icon: '🌳',
       difficulty: 'hidden',
       clue: 'The trees between Larvik and the lake have smooth grey trunks and fresh green heads. They are not from around here.',
-      fact: 'Larvik has a real beech forest, one of the northernmost in the world. The trees have probably been here since about the year 700, and people most likely brought them from Denmark. A bag of nuts would have been enough.',
+      fact: '[Larvik](larvik) has a real beech forest, one of the northernmost in the world. The trees have probably been here since about the year 700, and people most likely brought them from Denmark. A bag of nuts would have been enough.',
       more: `Beech likes mild winters, and most of Norway is too cold for it. Here by the coast it just about works. In the middle of May the leaves come out nearly all at once, so thin and light green that it looks as if somebody has turned on a lamp.
 
 It is also a graveyard. Between the trunks lie more than 80 burial mounds from the Iron Age, so you share the path with some very quiet neighbours.
@@ -102,7 +102,7 @@ In 1884 the owner of the big estate gave the forest to the public, and the town 
       icon: '💎',
       difficulty: 'hidden',
       clue: 'In a quarry east of Larvik somebody is sawing in dull grey stone. Wait until it is polished.',
-      fact: 'Larvikite is a stone named after Larvik. Polish it and turn it in the light, and flakes of blue flash up from inside. It has decorated Harrods in London, banks, bars and countless kitchens. You may well have leaned on it.',
+      fact: 'Larvikite is a stone named after [Larvik](larvik). Polish it and turn it in the light, and flakes of blue flash up from inside. It has decorated Harrods in London, banks, bars and countless kitchens. You may well have leaned on it.',
       more: `It was made nearly 300 million years ago, when the crust here was tearing apart and melted rock cooled slowly deep down. Large crystals had time to grow. They are built of layers so thin that they split the light, much like a soap bubble, and send the blue part back.
 
 Shops sell it as “Blue Pearl”, often as granite, which it is not. The quarries around Larvik cut it in blocks as big as vans and ship it across the world. It is Norway’s national rock, which is a title that rocks compete for.
@@ -139,7 +139,7 @@ Afterwards the mound was built up again. The two women who had been buried in th
     kaupang: {
       name: 'Kaupang, the first town',
       icon: '📿',
-      fact: 'Shortly after the year 800, Norway got what is thought to be its first town. It lay here, by a shallow fjord east of Larvik. Some 500 people made glass beads, cast metal and traded with half of Europe. In the 900s they left. Nobody knows why.',
+      fact: 'Shortly after the year 800, Norway got what is thought to be its first town. It lay here, by a shallow fjord east of [Larvik](larvik). Some 500 people made glass beads, cast metal and traded with half of Europe. In the 900s they left. Nobody knows why.',
       more: `“Kaupang” simply means market place. But people lived here all year, in small plots side by side along the shore, with a fire in the middle of every house. In the ground lay pottery from the Rhine, a coin from the Franks, and silver that had come all the way from the Arab world.
 
 Around 890 a chieftain from the far north, Ottar, told the English king Alfred about his travels. He lived further north than any other Norwegian, he said, and from there it could take a month to sail to a port in the south called Sciringes heal. Most researchers think that he meant this place.
@@ -152,7 +152,7 @@ Do not expect a skyline. There is a field, a quiet bay, a house built the old wa
     castle: {
       name: 'Slottsfjellet, the Castle Hill',
       icon: '🏰',
-      fact: 'Tønsberg calls itself Norway’s oldest town, and Norway’s largest medieval castle stood on this hill. It was burnt down in 1503. The tower came in 1888, to celebrate the town’s 1,000 years. Something was missing up there.',
+      fact: '[Tønsberg](tonsberg) calls itself Norway’s oldest town, and Norway’s largest medieval castle stood on this hill. It was burnt down in 1503. The tower came in 1888, to celebrate the town’s 1,000 years. Something was missing up there.',
       more: `The age comes from an old Icelandic saga, which mentions Tønsberg around the year 871. Archaeologists would like a little more proof, but nobody has told the town’s T-shirts.
 
 In the 1200s kings lived up here. There was a ring wall round the hill, a royal hall, a church and a castle of red brick. In 1503, during a rebellion, Swedish soldiers and angry local farmers set fire to it all. It was never rebuilt. The low walls in the grass are what is left.
@@ -165,7 +165,7 @@ The tower looks as if it had always been there, and most visitors believe it. Do
     monument: {
       name: 'The whaling monument',
       icon: '🐋',
-      fact: 'The men in this bronze boat turn slowly, day and night. Sandefjord grew rich on hunting whales in Antarctica. In the worst season, 1930–31, more than 40,000 were killed there. Then there were too few left to hunt.',
+      fact: 'The men in this bronze boat turn slowly, day and night. [Sandefjord](sandefjord) grew rich on hunting whales in Antarctica. In the worst season, 1930–31, more than 40,000 were killed there. Then there were too few left to hunt.',
       more: `The oil became margarine, soap and lamp light all over Europe. Around 10,000 Norwegians took part that year, many from Vestfold. They were gone for months at the bottom of the world, in cold and dangerous work, and the money built schools, houses and this fountain. The town was proud of its sailors, and still is.
 
 But it went on for far too long. By the end far fewer than one in a hundred of the Antarctic blue whales were left. The last Norwegian factory ship went south in the winter of 1967–68. Since then the giants have been protected, and very slowly they are coming back. (Norway still hunts minke whales, a smaller kind, and still argues about it.)
@@ -220,7 +220,7 @@ The radar sees where the soil has once been disturbed, for instance by thick pos
       fact: 'This red iron tower from 1857 is 43 metres tall and marks the way in to Oslo. One weekend in June it is also a turning post: hundreds of sailing boats race down the fjord from Oslo to go around it and back.',
       more: `The race is called Færderseilasen, or just “Færder’n”. The first one was in 1947, with six boats. In 2007 there were almost 1,200, and half of the fjord was white with sails. It is smaller now, but still one of the great days of the summer.
 
-The fastest boats go all the way round the lighthouse, and little ones turn earlier. Since 2017 the finish has been in Tønsberg, where the party is at least as well organised as the race.
+The fastest boats go all the way round the lighthouse, and little ones turn earlier. Since 2017 the finish has been in [Tønsberg](tonsberg), where the party is at least as well organised as the race.
 
 It rarely gets properly dark in June. You sail through the night in a light that is neither evening nor morning, eat something from a tin, and hope that the wind has not gone to bed.`,
       source: 'https://snl.no/F%C3%A6rderseilasen',
@@ -246,6 +246,29 @@ It rarely gets properly dark in June. You sail through the night in a light that
       when: 'Lit in 1857',
       text: 'A cast-iron tower, 43 metres tall, on a small bare island where the Oslofjord meets the open sea. It is red with one white band, and at night it gives three white flashes every thirty seconds. On a clear night you can see it from about 35 kilometres away.',
       source: 'https://snl.no/F%C3%A6rder_fyr',
+      coords: [59.027, 10.525],
+      across: 120,
+    },
+    sandefjord: {
+      name: 'Sandefjord',
+      text: 'A town by the sea in the south of Vestfold. Whaling in the Antarctic once made it the richest town in Norway. It has the only museum in Europe that is about whaling and nothing else.',
+      source: 'https://en.wikipedia.org/wiki/Sandefjord_(town)',
+      coords: [59.131, 10.222],
+      across: 120,
+    },
+    tonsberg: {
+      name: 'Tønsberg',
+      text: 'The largest town in Vestfold, on the west side of the Oslofjord. It is generally counted as the oldest town in Norway, from the 800s.',
+      source: 'https://en.wikipedia.org/wiki/T%C3%B8nsberg',
+      coords: [59.268, 10.408],
+      across: 120,
+    },
+    larvik: {
+      name: 'Larvik',
+      text: 'A town at the south end of Vestfold, squeezed in between the fjord, the river Lågen and the lake Farris. It was founded in 1671.',
+      source: 'https://en.wikipedia.org/wiki/Larvik_(town)',
+      coords: [59.053, 10.035],
+      across: 120,
     },
   },
 })

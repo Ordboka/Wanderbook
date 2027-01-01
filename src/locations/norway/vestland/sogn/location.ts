@@ -12,7 +12,7 @@ export default defineLocation({
       icon: '💃',
       difficulty: 'easy',
       clue: 'Somebody in red is dancing by the waterfall. Has she got something behind her back?',
-      fact: 'In summer the Flåm train stops at the waterfall Kjosfossen, and a woman in red dances out of the spray. She is a [huldra](huldra), a creature of the forest. She is also, very often, a student from the Norwegian Ballet School.',
+      fact: 'In summer the [Flåm](flam) train stops at the waterfall Kjosfossen, and a woman in red dances out of the spray. She is a [huldra](huldra), a creature of the forest. She is also, very often, a student from the Norwegian Ballet School.',
       more: `The train stops for about five minutes, just long enough to get wet. There is no road to this platform: only the train comes here.
 
 In the stories, a huldra is beautiful from the front and best left alone. People who follow her into the mountain may not find the way out. Travellers on the Flåm railway are therefore asked to get back on the train.`,
@@ -125,7 +125,7 @@ The congregation moved to a bigger church next door in 1868. This one was bought
     urnes: {
       name: 'Urnes stave church',
       icon: '🪵',
-      fact: 'The oldest of the [stave churches](stavechurch), from about 1130, and on UNESCO’s World Heritage List. The carving on its wall is older still: a slim beast and long snakes, biting each other in one endless knot.',
+      fact: 'The oldest of the [stave churches](stavechurch), from about 1130, and on [UNESCO’s World Heritage List](worldheritage). The carving on its wall is older still: a slim beast and long snakes, biting each other in one endless knot.',
       more: `The carved wall is second-hand. It comes from an earlier church on the same spot, from around 1070, and was too good to throw away. Walk round the church to find it: it is on the north side, away from the sun.
 
 Nobody knows for certain what it means. The four-legged animal may be a lion, drawn by somebody who had never seen one, and the battle may be between good and evil. It was the last great fashion of Viking art, and historians call it the Urnes style wherever they find it, even on jewellery in other countries.
@@ -149,12 +149,12 @@ It was built to carry goods and people between the fjord and the Bergen–Oslo l
     naeroy: {
       name: 'The Nærøyfjord',
       icon: '⛰️',
-      fact: 'A side arm of the Sognefjord, about 17 kilometres long, below mountains of up to 1,700 metres. At the narrowest point there are only 250 metres from shore to shore, and the water is just 11 metres deep. Ships fit through. It does not always look like it.',
+      fact: 'A side arm of the [Sognefjord](sognefjord), about 17 kilometres long, below mountains of up to 1,700 metres. At the narrowest point there are only 250 metres from shore to shore, and the water is just 11 metres deep. Ships fit through. It does not always look like it.',
       more: `The narrows are at the hamlet of Bakka. Out in the main Sognefjord the water is 1,303 metres at the deepest, so 11 metres is close to paddling. In cold winters the fjord could freeze, and then the passenger boat had to stop and let people off at the edge of the ice.
 
 Farms cling to the walls. One is called Stigen, “the ladder”, and lies high above the water, out where the Nærøyfjord begins. Hay, sheep, children and the occasional cow all had to go up and down the same steep way.
 
-The fjord has been on UNESCO’s World Heritage List since 2005. At its inner end, in Gudvangen, lies a village of Vikings. They wear wool, forge iron and teach visitors to throw axes, and they do it because they enjoy it.`,
+The fjord has been on [UNESCO’s World Heritage List](worldheritage) since 2005. At its inner end, in Gudvangen, lies a village of Vikings. They wear wool, forge iron and teach visitors to throw axes, and they do it because they enjoy it.`,
       source: 'https://no.wikipedia.org/wiki/N%C3%A6r%C3%B8yfjorden',
       at: [-5.6, 6.8, 1.6], size: [2.2, 2.2],
     },
@@ -229,6 +229,9 @@ Somewhere in the house is an ordinary chair with a story underneath. Have a look
       when: 'The largest glacier on Europe’s mainland',
       text: 'A sheet of ice spread over the mountains north of the Sognefjord, with arms hanging down into the valleys. A glacier is snow that never had time to melt: more falls on top, and the weight presses it into ice, which slowly begins to flow. Lumps still break off and thunder down the cliffs above Fjærland. Like most glaciers, it is shrinking as the climate gets warmer.',
       source: 'https://www.fjordnorway.com/en/inspiration/jostedalsbreen-glacier-the-largest-glacier-in-mainland-europe',
+      coords: [61.711, 6.924],
+      across: 280,
+      area: true,
     },
   },
 })

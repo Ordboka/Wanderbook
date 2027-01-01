@@ -41,7 +41,7 @@ The tree is usually more than 20 metres tall. It is lit in the Norwegian way, wi
       icon: '🧤',
       difficulty: 'medium',
       clue: 'A very large hand near the fortress is pointing at the ground. It has a plan.',
-      fact: 'In August 1624 most of Oslo burned down. King Christian IV had the town rebuilt beside his fortress, and named it Christiania after himself. A bronze glove from 1997 points at the spot he chose. Oslo got its old name back in 1925.',
+      fact: 'In August 1624 most of Oslo burned down. King [Christian IV](christian4) had the town rebuilt beside his fortress, and named it [Christiania](kristiania) after himself. A bronze glove from 1997 points at the spot he chose. Oslo got its old name back in 1925.',
       more: `Wooden houses had let the fire run from door to door. In the new town the king wanted brick or stone, and streets 15 metres wide, so that a fire could not easily jump across. Brick was expensive, and not everybody obeyed.
 
 The streets still make a neat grid of squares, called Kvadraturen. The story goes that the king put his finger down and said that the town should lie here. The glove stands on the old square, Christiania torv, and the finger is still at it.`,
@@ -72,7 +72,7 @@ The present general is the third penguin with the name. He has never served in O
       name: 'The Opera House',
       icon: '🎶',
       fact: 'The Opera House rises straight out of the fjord, and its marble roof is a public square. Anyone may walk to the top, at any hour.',
-      more: `It opened in 2008 and was designed by the Norwegian architects Snøhetta. The white stone is marble from Carrara in Italy, the same place that Michelangelo got his from. It is meant to look like ice drifting ashore.
+      more: `It opened in 2008 and was designed by the Norwegian architects [Snøhetta](snohetta). The white stone is marble from Carrara in Italy, the same place that Michelangelo got his from. It is meant to look like ice drifting ashore.
 
 The idea of a roof for everybody comes from allemannsretten, “everybody’s right”: in Norway anyone may walk freely in forests and mountains, no matter who owns them.`,
       source: 'https://en.wikipedia.org/wiki/Oslo_Opera_House',
@@ -98,7 +98,7 @@ Every year on 10 December the [Nobel Peace Prize](nobel) is handed out in the gr
     scream: {
       name: 'The Munch museum',
       icon: '😱',
-      fact: '[Edvard Munch](munch) felt “an infinite scream passing through nature” one evening above the Oslofjord, and painted it. The tall museum with the bent top is named after him, and leans out over the same water.',
+      fact: '[Edvard Munch](munch) felt “an infinite scream passing through nature” one evening above the [Oslofjord](oslofjord), and painted it. The tall museum with the bent top is named after him, and leans out over the same water.',
       more: `He made several versions, in paint, crayon and print. One hangs in the National Museum nearby, where thieves took it on the opening day of the 1994 Winter Olympics and left a note: “Thanks for the poor security.” Another was stolen from the old Munch Museum in 2004. Both came back.
 
 The person in the picture is probably not screaming, but covering the ears against a scream from outside.`,
@@ -108,7 +108,7 @@ The person in the picture is probably not screaming, but covering the ears again
       name: 'The Royal Palace',
       icon: '👑',
       fact: 'Norway is one of Europe’s younger monarchies: the people voted in 1905 to have a king. The king works here, and the park around the palace is open to everybody, day and night.',
-      more: `The palace was built for a king who hardly used it. Karl Johan was a French general under Napoleon who was chosen as heir to the Swedish throne, and so became king of Norway too when [the two countries joined](union). He died before it was finished in 1849.
+      more: `The palace was built for a king who hardly used it. [Karl Johan](karljohan) was a French general under Napoleon who was chosen as heir to the Swedish throne, and so became king of Norway too when [the two countries joined](union). He died before it was finished in 1849.
 
 On 17 May 1814 Norway got its constitution. The birthday party is for the children: tens of thousands of them walk past the palace with flags and brass bands, school by school, while the royal family waves from the balcony. About a hundred schools take part, so there is a lot of waving. There is no military parade, but there is a lot of ice cream.`,
       source: 'https://en.wikipedia.org/wiki/Royal_Palace,_Oslo',
@@ -119,7 +119,7 @@ On 17 May 1814 Norway got its constitution. The birthday party is for the childr
       name: 'Akershus fortress',
       icon: '🏰',
       fact: 'A castle from around 1300, built to protect the city. It has been besieged many times, mostly by Swedes, and never taken by force.',
-      more: `In 1624 most of Oslo burned down. King Christian IV of Denmark and Norway had the city moved to just below these walls, where the guns could protect it, and named it Christiania after himself. It only got its old name, Oslo, back in 1925.
+      more: `In 1624 most of Oslo burned down. King [Christian IV of Denmark and Norway](christian4) had the city moved to just below these walls, where the guns could protect it, and named it [Christiania](kristiania) after himself. It only got its old name, Oslo, back in 1925.
 
 The fortress was also a prison. Its most famous guest was the thief Ole Høiland, who had robbed the national bank. He was kept in a cage of thick planks, and in September 1839 he got out through a tunnel he had dug himself. During [the occupation](war) the Germans held the fortress and executed resistance members here. A museum inside tells that story.`,
       source: 'https://en.wikipedia.org/wiki/Akershus_Fortress',
@@ -181,7 +181,7 @@ The water is treated before you drink it. What is not needed runs out at the sou
       name: 'The forest',
       icon: '🌲',
       fact: 'Two thirds of Oslo is forest, called “marka”. You can take the metro there with skis on your shoulder.',
-      more: `A law from 2009 protects the forest from houses and roads. During the oil crisis in 1973, when driving was banned at weekends, King Olav V went skiing like everybody else: he took his skis and the train up to the hills. A photo of him holding out money for his ticket is one of the best loved pictures in Norway.
+      more: `A law from 2009 protects the forest from houses and roads. During the oil crisis in 1973, when driving was banned at weekends, [King Olav V](olav5) went skiing like everybody else: he took his skis and the train up to the hills. A photo of him holding out money for his ticket is one of the best loved pictures in Norway.
 
 There are over 2,600 kilometres of ski tracks, around 100 of them lit in the evening, and small cafés that sell waffles and hot blackcurrant juice deep in the woods.
 
@@ -197,6 +197,13 @@ Going out for no particular reason, on foot or on skis, is called “å gå på 
       when: 'The river that made Oslo',
       text: 'Only about ten kilometres long, but it falls steeply from a lake in the forest down to the fjord. That power drove sawmills and later Norway’s first big factories. It also splits the city in two: workers to the east, the wealthy to the west. The difference in income and even in life expectancy can still be measured.',
       source: 'https://en.wikipedia.org/wiki/Akerselva',
+    },
+    nesodden: {
+      name: 'Nesodden',
+      text: 'The peninsula in the middle of the inner Oslofjord, straight across the water from the city. Many of those who live there take the boat to work.',
+      source: 'https://en.wikipedia.org/wiki/Nesodden',
+      coords: [59.809, 10.656],
+      across: 70,
     },
   },
 })

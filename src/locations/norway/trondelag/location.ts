@@ -12,7 +12,7 @@ export default defineLocation({
       icon: '🧤',
       difficulty: 'easy',
       clue: 'South-east of Trondheim something woollen is hanging out to dry. It waves back.',
-      fact: 'In 1857 Marit Emstad, a teenager from the village of Selbu, knitted a star with eight petals into her mittens, black on white, and wore them to church. Soon the whole village was knitting it. Today it is on jumpers, hats and socks all over Norway.',
+      fact: 'In 1857 Marit Emstad, a teenager from the village of [Selbu](selbu), knitted a star with eight petals into her mittens, black on white, and wore them to church. Soon the whole village was knitting it. Today it is on jumpers, hats and socks all over Norway.',
       more: `The star itself is older. It is found in pattern books from Italy and Germany from the 1500s on. Marit’s idea was to knit it in two colours, on mittens.
 
 At a wedding in Selbu every man among the guests used to get a pair, made by the bride or another woman. The mittens hung on show in the attic, so that everybody could see who knitted best. Unmarried women were sometimes told to knit for an unmarried man. No pressure.
@@ -66,7 +66,7 @@ The ruins of the first Munkeby stand a short walk away. They were a quarry for a
       icon: '⚖️',
       difficulty: 'medium',
       clue: 'On the hills between the fjord and the ocean, big white wings go round and round. The locals with antlers keep their distance.',
-      fact: 'On Fosen stands one of Europe’s biggest wind farms on land, on hills where [Sámi](sami) reindeer spend the winter. In 2021 all eleven judges of the Supreme Court agreed: it broke the herders’ right to live by their own culture.',
+      fact: 'On [Fosen](fosen) stands one of Europe’s biggest wind farms on land, on hills where [Sámi](sami) reindeer spend the winter. In 2021 all eleven judges of the Supreme Court agreed: it broke the herders’ right to live by their own culture.',
       more: `The case was hard, because everybody had a good argument. Wind power is clean, and the world needs it. But reindeer stay away from the turbines, and without winter grazing there is no herd, and without a herd there is little left of a way of life that is far older than the electricity.
 
 The turbines were already turning. When nothing had happened after 500 days, young Sámi sat down in the doorways of the ministries in Oslo. The government said sorry in 2023.
@@ -103,10 +103,10 @@ Norway now has a great many outdoor plays like it, in ruins, on beaches and by m
     salmon: {
       name: 'Where farmed salmon took off',
       icon: '🐟',
-      fact: 'In 1970 the brothers Ove and Sivert Grøntvedt put young salmon in floating pens off the island of Hitra. They built them with eight sides, so that the fish could swim round and round. It worked, and soon the whole coast was copying them.',
+      fact: 'In 1970 the brothers Ove and Sivert Grøntvedt put young salmon in floating pens off the island of [Hitra](hitra). They built them with eight sides, so that the fish could swim round and round. It worked, and soon the whole coast was copying them.',
       more: `Others had tried before, in closed-off bays and ponds, but this was cheap and simple: wood, a net, and the sea to do the washing-up. The first fish were sold in autumn 1971.
 
-If you have eaten salmon in Tokyo, Paris or Texas, there is a fair chance that it came from a pen like this one. Out here and on Frøya next door, fish is what people do.
+If you have eaten salmon in Tokyo, Paris or Texas, there is a fair chance that it came from a pen like this one. Out here and on [Frøya](froya) next door, fish is what people do.
 
 The pens have grown. Off Frøya floats a steel one 110 metres wide, with room for a million and a half fish. It stands in open sea, partly because the fjords are getting full. Farmed fish that escape are bad news for the wild ones, and people here argue about that too.`,
       source: 'https://ilaks.no/pionerene-ove-og-sivert-grontvedt/',
@@ -154,7 +154,7 @@ Nobody knows what they were for. Hunting magic is one guess, a sign saying “th
 
 Aquavit is the Nordic spirit that tastes of caraway seed. Eight or nine farmers here grow nearly all the caraway in Norway, so there is probably a bit of Inderøy in every glass.
 
-The apples are said to come from the northernmost orchard in the world that makes a living from it. The Trondheimsfjord keeps the winter mild and the summer nights are light. Barley, strawberries and people all seem to like that.
+The apples are said to come from the northernmost orchard in the world that makes a living from it. The [Trondheimsfjord](trondheimsfjord) keeps the winter mild and the summer nights are light. Barley, strawberries and people all seem to like that.
 
 The sculptor Nils Aas was born here, and some of his work stands in the park.`,
       source: 'https://www.visitnorway.com/places-to-go/trondelag/innherred/the-golden-road',
@@ -165,7 +165,7 @@ The sculptor Nils Aas was born here, and some of his work stands in the park.`,
       fact: 'Norway’s first electric railway, opened by King Haakon in 1908. It carried ore from the mine at Løkken down to the fjord. The ore trains stopped in 1974, but in summer you can still ride in the same wooden carriages, one of them made for the king.',
       more: `It is the oldest railway in the world that still runs on alternating current, the kind of electricity you have in your wall at home. In 1908 that was daring.
 
-In the Second World War the mine sent its ore to Germany, whether it liked it or not. The railway ran on nothing but electricity, so the Norwegian resistance knew exactly where to hit it. In 1942 men trained in Britain blew up the transformer station, and later others went for the engines.
+In the [Second World War](war) the mine sent its ore to Germany, whether it liked it or not. The railway ran on nothing but electricity, so the Norwegian resistance knew exactly where to hit it. In 1942 men trained in Britain blew up the transformer station, and later others went for the engines.
 
 It is quieter now. The journey goes along the river Orkla, past salmon fishers and cows, and there is a carriage where you can have dinner.`,
       source: 'https://oi.no/en/thamshavn-railway',
@@ -177,6 +177,35 @@ It is quieter now. The journey goes along the river Orkla, past salmon fishers a
       when: 'A moustache',
       text: 'A “trønder” is a person from Trøndelag, and in the jokes of the rest of the country he has a big moustache and a leather waistcoat. Trondheim has even been nicknamed “Bartebyen”, the moustache town. Most people here do not have one. But they will not hear a word against it.',
       source: 'https://www.dmmh.no/en/all-you-need-as-a-student-at-dmmh/new-student/trondheim-as-a-student-city',
+    },
+    hitra: {
+      name: 'Hitra',
+      text: 'The largest island in Norway south of Lofoten, just outside the mouth of the Trondheimsfjord. Most people live along the shore.',
+      source: 'https://en.wikipedia.org/wiki/Hitra_(island)',
+      coords: [63.544, 8.756],
+      across: 220,
+    },
+    froya: {
+      name: 'Frøya',
+      text: 'The island outside Hitra: rock, heather, bogs and lakes, and no forest of its own. Beyond it are a great many small islands, and then the open sea.',
+      source: 'https://en.wikipedia.org/wiki/Fr%C3%B8ya_(island)',
+      coords: [63.702, 8.64],
+      across: 220,
+    },
+    fosen: {
+      name: 'Fosen',
+      text: 'The coast and the peninsula on the other side of the fjord from Trondheim. In Southern Sámi it is called Fovsa.',
+      source: 'https://en.wikipedia.org/wiki/Fosen',
+      coords: [63.85, 10.25],
+      across: 260,
+      area: true,
+    },
+    selbu: {
+      name: 'Selbu',
+      text: 'A village and a municipality south-east of Trondheim, with about 4,000 people. Most Norwegians have had it on their hands: the star on the mittens, selburose, is named after it.',
+      source: 'https://en.wikipedia.org/wiki/Selbu_Municipality',
+      coords: [63.198, 11.14],
+      across: 180,
     },
   },
 })

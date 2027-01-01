@@ -51,12 +51,12 @@ Cranes nest here too. There is a marked path, and in the nesting season you are 
       icon: '🌌',
       difficulty: 'hidden',
       clue: 'By the lake east of the round mountains, a man has put up his easel. He needs it to be dark.',
-      fact: 'In 1899 the painter Harald Sohlberg went skiing in Rondane at Easter, and saw the mountains by night. He made the first sketch on the train home. “Winter Night in the Mountains” was finished in 1914. Norwegians later voted it their national painting.',
+      fact: 'In 1899 the painter Harald Sohlberg went skiing in [Rondane](rondane) at Easter, and saw the mountains by night. He made the first sketch on the train home. “Winter Night in the Mountains” was finished in 1914. Norwegians later voted it their national painting.',
       more: `He came back several times, took photographs, drew, painted other versions and started again. The final one is deep blue, with white mountains like a palace, a single bright star, and bare black trees on both sides like the curtains of a theatre.
 
 There are no people in it. That is unusual for a Norwegian winter picture, and possibly the point.
 
-The vote was held in 1995 by NRK, the public broadcaster. The painting hangs in the National Museum in Oslo. By the lake Atnsjøen there is now a viewpoint named after him, Sohlbergplassen, so that everybody can have the same view without the fifteen years.`,
+The vote was held in 1995 by [NRK](nrk), the public broadcaster. The painting hangs in the National Museum in Oslo. By the lake Atnsjøen there is now a viewpoint named after him, Sohlbergplassen, so that everybody can have the same view without the fifteen years.`,
       source: 'https://www.nasjonalmuseet.no/en/collection/object/NG.M.01185',
     },
     oath: {
@@ -134,7 +134,7 @@ Botanists have been coming to Dovrefjell for more than two hundred years. Some o
 
 Snøhetta is now number 24 on the list, but still the highest outside Jotunheimen. The walk up takes a day, and the top is often busy in summer.
 
-The mountain also gave its name to the architects Snøhetta, who drew the opera house in Oslo and the new library in Alexandria. They have a tradition of climbing it together.`,
+The mountain also gave its name to the architects [Snøhetta](snohetta), who drew the opera house in Oslo and the new library in Alexandria. They have a tradition of climbing it together.`,
       source: 'https://en.wikipedia.org/wiki/Sn%C3%B8hetta',
       at: [-7.8, -11.2, 8],
       size: [4.6, 4.6],
@@ -143,7 +143,7 @@ The mountain also gave its name to the architects Snøhetta, who drew the opera 
       name: 'The musk oxen',
       icon: '🐂',
       fact: 'Musk oxen lived here before the last ice age ended. In 1913 railway builders further north dug up two of their bones, and people began to wonder: why not bring them back? The calves came by ship from Greenland. Today there are around 220.',
-      more: `It took a few tries. Some were let out on an island near Ålesund and died out. A group came to Dovrefjell in 1932, but they were shot during the Second World War. The calves released between 1947 and 1953 did well, and all the animals here come from them.
+      more: `It took a few tries. Some were let out on an island near Ålesund and died out. A group came to Dovrefjell in 1932, but they were shot during the [Second World War](war). The calves released between 1947 and 1953 did well, and all the animals here come from them.
 
 In 1971 five of them left, walked east and settled in Sweden, where their small family still lives.
 
@@ -158,9 +158,9 @@ When they feel threatened they stand in a ring, horns out and calves in the midd
       name: 'Viewpoint Snøhetta',
       icon: '🪵',
       fact: 'A box of rusty steel and glass with something soft inside: a wall of thick pine that looks as if wind and water had shaped it. A computer-controlled milling machine did it in less time. You sit in it, by the fire, and look for wild reindeer.',
-      more: `The pavilion opened in 2011, at the end of a gravel path of one and a half kilometres. It belongs to the Norwegian Wild Reindeer Centre, and school classes come here to learn about the animals. The architects are called Snøhetta, so for once they had their own name in the window.
+      more: `The pavilion opened in 2011, at the end of a gravel path of one and a half kilometres. It belongs to the Norwegian Wild Reindeer Centre, and school classes come here to learn about the animals. The architects are called [Snøhetta](snohetta), so for once they had their own name in the window.
 
-Shipbuilders by the Hardangerfjord made the wooden part. They milled it from beams 25 centimetres thick, following a digital model, and put it together the old way, with wooden pegs and no glue.
+Shipbuilders by the [Hardangerfjord](hardangerfjord) made the wooden part. They milled it from beams 25 centimetres thick, following a digital model, and put it together the old way, with wooden pegs and no glue.
 
 The year it opened it was named the best display building in the world. What it displays is a mountain, and the mountain is not always willing: it is often in the clouds. The fire is there for that.`,
       source: 'https://www.snohetta.com/projects/viewpoint-snohetta',
@@ -221,12 +221,6 @@ It is a dry corner of Norway. There are no glaciers left, and the slopes are cov
       when: 'Botanist, 1871–1948',
       text: 'She grew up near these mountains and wrote her doctorate on how small plants cope with short summers and hard winters. She taught botany at the university in Oslo for more than thirty years, went to Java to study trees, and fought for women’s right to vote. Her sister Hanna was a botanist too, and explored the plants of Svalbard.',
       source: 'https://en.wikipedia.org/wiki/Thekla_Resvoll',
-    },
-    eidsvoll: {
-      name: 'The men at Eidsvoll',
-      when: 'April and May 1814',
-      text: 'For six weeks 112 men lived and argued in a manor house at Eidsvoll, north of Oslo: officials, officers, farmers, merchants and a few sailors. They wrote a constitution that gave power to an elected parliament, and signed it on 17 May. That day is now the national day, with children’s parades and a great deal of ice cream.',
-      source: 'https://eidsvoll1814.no/en/the-story-of-1814-in-123',
     },
     dofri: {
       name: 'The giant of Dovre',

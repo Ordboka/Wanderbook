@@ -65,7 +65,7 @@ It helped. In 2004 there were around 2,650 bears between Svalbard and Russia. Th
       difficulty: 'medium',
       clue: 'The customs officer has a crate with a tail in it.',
       fact: 'Helmer Hanssen was a customs officer in Tromsø, but got leave from work to go on a trip with [Amundsen](amundsen). They went to the South Pole. He drove dogs, carried the main compass, and was one of the first five people to get there, in 1911.',
-      more: `He had learned dog driving from the Inuit on an earlier voyage with Amundsen, through the Northwest Passage. After the South Pole he went back to the customs service.
+      more: `He had learned dog driving from the Inuit on an earlier voyage with Amundsen, through the [Northwest Passage](nwpassage). After the South Pole he went back to the customs service.
 
 The five men could not be sure exactly where the pole was. So they skied back and forth around the spot in different directions, to be on the safe side. Later calculations suggest that Hanssen came closest of all: about 180 metres from the exact point.
 
@@ -196,6 +196,8 @@ The next time a fortress came to Tromsø, it floated. In the autumn of 1944 the 
       when: 'German battleship, sunk 1944',
       text: 'The largest battleship in Europe spent much of the Second World War hidden in Norwegian fjords. On 12 November 1944 British bombers sank it by the island of Håkøya, a few kilometres west of Tromsø. The ship rolled over in minutes, and around a thousand young sailors died. A simple memorial stone stands on the shore there.',
       source: 'https://en.wikipedia.org/wiki/German_battleship_Tirpitz',
+      coords: [69.647, 18.808],
+      across: 80,
     },
   },
 })

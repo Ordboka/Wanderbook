@@ -12,7 +12,7 @@ export default defineLocation({
       icon: '🖼️',
       difficulty: 'easy',
       clue: 'A wedding is crossing the fjord by boat. It would look good in a frame.',
-      fact: 'Bridal Procession on the Hardangerfjord is one of Norway’s best loved paintings. Hans Gude, in his early twenties, painted the fjord, and Adolph Tidemand the wedding. They did it one winter in Düsseldorf, in Germany.',
+      fact: 'Bridal Procession on the [Hardangerfjord](hardangerfjord) is one of Norway’s best loved paintings. Hans Gude, in his early twenties, painted the fjord, and [Adolph Tidemand](tidemand) the wedding. They did it one winter in Düsseldorf, in Germany.',
       more: `Both had travelled in Hardanger and brought home sketches. They were far from alone: young Norwegian artists went to Germany to study, and there they painted fjords, farms and mountains for people who missed them, or had never seen any.
 
 Norway was a young nation, joined in a [union with Sweden](union), and was looking for pictures of itself. This one from 1848 was just right. In March 1849 it was even brought to life on a theatre stage in the capital: a boat full of people in folk costume, with a choir singing. The star violinist Ole Bull played the same evening.
@@ -38,7 +38,7 @@ In the 1800s some religious leaders called it the devil’s instrument. It was a
       icon: '🦌',
       difficulty: 'medium',
       clue: 'Someone with binoculars is looking for reindeer up on the snow. Give them time.',
-      fact: 'The Hardangervidda plateau is home to Europe’s largest herd of wild reindeer, some 10,000 animals in a good year. Nobody owns them, and they are very shy. Most hikers never see one.',
+      fact: 'The [Hardangervidda](hardangervidda) plateau is home to Europe’s largest herd of wild reindeer, some 10,000 animals in a good year. Nobody owns them, and they are very shy. Most hikers never see one.',
       more: `The reindeer further north are herded and have owners. These do not. They wander over a treeless plateau, most of it more than 1,000 metres above the sea, and follow the wind, the lichen and their own noses.
 
 People have followed them for some 8,000 years. At a narrow place by the lake Finnsbergvatnet they frightened the herds into the water, where other hunters were waiting in boats. It was at its busiest in the 1200s.

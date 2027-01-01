@@ -91,7 +91,7 @@ The house was built in 1876 for this one plant, which was the great sensation of
 
 He did rather well for a fool. When the governor was gone he opened a shop and a restaurant, and then became a farmer. He dressed up for that as well, in a shining white shirt front.
 
-In 1948 and 1949 there was ski jumping on his hill on 17 May, the national day. By then the snow in Oslo is long gone, so it was brought in from the mountains. The silver tray is our addition.`,
+In 1948 and 1949 there was ski jumping on his hill on [17 May](may17), the national day. By then the snow in Oslo is long gone, so it was brought in from the mountains. The silver tray is our addition.`,
       source: 'https://www.oslobyleksikon.no/side/Ola_Narr',
     },
   },

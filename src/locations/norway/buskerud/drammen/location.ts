@@ -74,7 +74,7 @@ Up here is also a café, forest with paths in every direction, and a view down o
     spiral: {
       name: 'The Spiral',
       icon: '🌀',
-      fact: 'A road tunnel shaped like a corkscrew. It turns six and a half times inside the hill, 1,650 metres in all, and comes out by a café with a view. King Olav V opened it in 1961.',
+      fact: 'A road tunnel shaped like a corkscrew. It turns six and a half times inside the hill, 1,650 metres in all, and comes out by a café with a view. [King Olav V](olav5) opened it in 1961.',
       more: `It started as a hole. The town needed stone for new streets, and took it from a quarry in the hillside that everybody could see and nobody liked.
 
 The town engineer, Eivind Olsen, had an idea: do not dig an ugly hole, dig a nice one. Follow a curve upwards, use the stone, and keep the road.
@@ -103,7 +103,7 @@ The Y has a reason. It leaves a small bay on the north side in peace.`,
 
 The church is from 1871, red brick with a 64-metre tower, at the end of a long square that slopes down to the river. The old church burned in the great fire of 1866, together with most of the town. After that the streets were made wide, so that a fire could not jump.
 
-The painting over the altar, by Adolph Tidemand, was so well liked that churches all over the country have a copy.`,
+The painting over the altar, by [Adolph Tidemand](tidemand), was so well liked that churches all over the country have a copy.`,
       source: 'https://no.wikipedia.org/wiki/Bragernes_kirke',
     },
     theatre: {

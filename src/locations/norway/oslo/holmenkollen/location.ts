@@ -25,7 +25,7 @@ For cold, dry snow there is hard wax instead, in little tins with a colour for e
       icon: '🍫',
       difficulty: 'easy',
       clue: 'Three people and a snowman are taking a break. There is enough for everybody.',
-      fact: 'A ski trip needs an orange and a Kvikk Lunsj, “quick lunch”: four wafer fingers in milk chocolate, on sale since 1937. Norwegians eat about nine bars a year each, and four of them at Easter.',
+      fact: 'A ski trip needs an orange and a [Kvikk Lunsj](kvikklunsj), “quick lunch”: four wafer fingers in milk chocolate, on sale since 1937. Norwegians eat about nine bars a year each, and four of them at Easter.',
       more: `Yes, it looks like another chocolate you may know. That one came first, by two years. Please do not bring it up on the trip.
 
 It has been sold as food for skiers from the start. In the 1960s the wrapper also got the mountain code: rules for staying alive outdoors, such as turning back in time. There is no shame in turning round.
@@ -108,7 +108,7 @@ When the lamps go out, the forest does not close. People switch on a headlamp an
       icon: '🐩',
       difficulty: 'medium',
       clue: 'A bronze skier and a bronze dog are out for a walk between the stadium and the ski jump. One of them once came here by air.',
-      fact: 'King Olav V loved to go skiing, so his statue does too, with the dog. But he had done something braver here. In 1922 and 1923, as a young crown prince, he took part in the ski jumping contest at Holmenkollen himself.',
+      fact: '[King Olav V](olav5) loved to go skiing, so his statue does too, with the dog. But he had done something braver here. In 1922 and 1923, as a young crown prince, he took part in the ski jumping contest at Holmenkollen himself.',
       more: `He won his Olympic gold medal in another sport, sailing, in 1928.
 
 The dog is called Troll. The statue was a present from Norway’s outdoor organisations for the king’s 80th birthday, and he unveiled it himself in 1984. The sculptor was Annasif Døhlen.
@@ -137,7 +137,7 @@ You do not have to jump. Most people take the lift down again. The others hang f
       fact: 'The world’s oldest ski museum opened in 1923, and now sits under the ski jump. Its oldest ski, found in a bog at Drevja in northern Norway, is about 5,200 years old: older than the great pyramids.',
       more: `For most of that time skis were not for fun. They were how you hunted, fetched firewood and visited the neighbours for half the year. Many skiers had just one pole, and used it as a brake.
 
-Then, in the 1800s, [Sondre Norheim](norheim) and others began to play with them. The museum also has equipment from the polar explorers Fridtjof Nansen and [Roald Amundsen](amundsen). Amundsen won the race to the South Pole partly because his men were very good skiers.`,
+Then, in the 1800s, [Sondre Norheim](norheim) and others began to play with them. The museum also has equipment from the polar explorers [Fridtjof Nansen](nansen) and [Roald Amundsen](amundsen). Amundsen won the race to the South Pole partly because his men were very good skiers.`,
       source: 'https://snl.no/Skimuseet',
       at: [-6.1, 4.9, 6.2],
       size: [2, 1.4],
@@ -145,7 +145,7 @@ Then, in the 1800s, [Sondre Norheim](norheim) and others began to play with them
     chapel: {
       name: 'Holmenkollen Chapel',
       icon: '⛪',
-      fact: 'A wooden chapel from 1903, with dragons on the roof like the old stave churches. It was burned down by arson in 1992. People gave money, and in 1996 a new chapel stood in its place, almost exactly like the first.',
+      fact: 'A wooden chapel from 1903, with dragons on the roof like the old [stave churches](stavechurch). It was burned down by arson in 1992. People gave money, and in 1996 a new chapel stood in its place, almost exactly like the first.',
       more: `It was one of several Norwegian churches set on fire in the early 1990s. Some of them were hundreds of years old.
 
 Princess Astrid led the collection for the new one, and the royal family goes there at Christmas. It is much used for weddings and christenings, and during the ski races in March and at Christmas skiers stop by. The skis wait outside.`,

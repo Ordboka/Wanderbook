@@ -24,7 +24,7 @@ The elk has excellent ears and a very good nose. It often knows about the hunter
       icon: '🌾',
       difficulty: 'medium',
       clue: 'In the forest there is a patch of burnt ground. A man on his knees is counting to ten.',
-      fact: 'The Forest Finns grew a rye of their own in the ashes of burnt forest. It was thought to be lost. In the 1970s a man looked in an old drying shed in Finnskogen, and found ten grains. He sowed them. Seven came up.',
+      fact: 'The Forest Finns grew a rye of their own in the ashes of burnt forest. It was thought to be lost. In the 1970s a man looked in an old drying shed in [Finnskogen](finnskogen), and found ten grains. He sowed them. Seven came up.',
       more: `Farming with fire went like this: you felled a piece of forest, let it dry, burned it, and sowed rye while the ashes were still fresh. The harvest was excellent for a year or two. Then you started again somewhere else.
 
 The farmers who owned the forest took a different view of this, since they had planned to sell those trees. In time it was forbidden.
@@ -37,7 +37,7 @@ The man was Per Martin Tvengsberg, and the rye is now on Norway’s official lis
       icon: '🎪',
       difficulty: 'medium',
       clue: 'Deep in the forest a small country is about to declare its independence. There will be accordion music.',
-      fact: 'Every July the village of Svullrya leaves the Kingdom of Norway and becomes the Republic of Finnskogen. It has a government and a flag, and you can become a citizen, with a diploma. After three days it goes back to being Norway.',
+      fact: 'Every July the village of Svullrya leaves the Kingdom of Norway and becomes the Republic of [Finnskogen](finnskogen). It has a government and a flag, and you can become a citizen, with a diploma. After three days it goes back to being Norway.',
       more: `It has done so since 1970, during a festival of music, food and Forest Finn traditions.
 
 The first president was the writer Åsta Holth, who had grown up in these forests and wrote about the people in them. She was made president for life, and served until she died in 1999. Nobody since has been thought worthy of that title.
@@ -50,7 +50,7 @@ As revolutions go it is a very orderly one. Everybody helps to tidy up afterward
       icon: '🛷',
       difficulty: 'medium',
       clue: 'North of the church two men are shaking hands on something with a bushy tail. It is about to get colder.',
-      fact: 'For centuries people came here by sledge for the Grundset market, held in winter, when the snow made good roads. Norwegians and Swedes traded furs and much else. It was nicknamed the carnival of Østerdalen, so it was not only about furs.',
+      fact: 'For centuries people came here by sledge for the Grundset market, held in winter, when the snow made good roads. Norwegians and Swedes traded furs and much else. It was nicknamed the carnival of [Østerdalen](osterdalen), so it was not only about furs.',
       more: `People came from valleys far away, and from the capital. They often travelled together, one sledge behind another, for days. After a long, dark winter on a lonely farm it must have been quite something to see so many faces at once.
 
 The first market place is thought to have been at Grundset, a few kilometres up the river. Since the first half of the 1700s it has been in the middle of Elverum.
@@ -66,7 +66,7 @@ Foxes were still changing hands at the market in March 1970. There are pictures.
       fact: 'Norwegians once bathed in steam too. Then the custom died out, and the bath houses were used for drying grain. For some 300 years almost only people with Finnish roots kept it up: the Kven in the far north, and the Forest Finns here.',
       more: `A smoke sauna is a small log house with a pile of stones over a fire, and no chimney. You burn wood for hours, let the fire die and the smoke out, and throw water on the hot stones. It is dark, it smells of tar, and it is as soft as a warm blanket.
 
-Several of the old ones are still standing in Finnskogen. The open-air museum Finnetunet has one, next to the two other kinds of house that the Forest Finns filled with smoke.
+Several of the old ones are still standing in [Finnskogen](finnskogen). The open-air museum Finnetunet has one, next to the two other kinds of house that the Forest Finns filled with smoke.
 
 Today saunas are in fashion again all over Norway. Here they can say that they never stopped.`,
       source: 'https://www.visitnorway.com/things-to-do/saunas/history/',
@@ -98,7 +98,7 @@ The ceiling became as black and shiny as a piano. People knew exactly how far up
     kingsno: {
       name: 'The king who said no',
       icon: '👑',
-      fact: 'On 10 April 1940, the day after Germany attacked, its envoy came to this school. He told King Haakon to make the Nazi Vidkun Quisling prime minister. The king said to his government that he would rather give up his throne. The answer was no.',
+      fact: 'On 10 April 1940, the day after Germany attacked, its envoy came to this school. He told King Haakon to make the Nazi [Vidkun Quisling](quisling) prime minister. The king said to his government that he would rather give up his throne. The answer was no.',
       more: `The king, the government and the parliament had left Oslo by train the morning before, just ahead of the soldiers. That evening parliament met in the gym here, and gave the government the power to act alone until it could meet again. That took five years.
 
 The king did not tell his ministers what to do. He said only that he could not appoint this man himself, and that if they wished to accept, he would have to go. They stood by him. The answer was given to the envoy over the telephone.

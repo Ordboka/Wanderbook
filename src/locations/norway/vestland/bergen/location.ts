@@ -43,7 +43,7 @@ The record of 85 days ended in January 2007. A Norwegian saying helps: “There 
       fact: '[Edvard Grieg](grieg), Norway’s best known composer, worked in a one-room hut at Troldhaugen, “the troll hill”. He travelled with a lucky frog and rubbed its back before concerts.',
       more: `He was a small man, just over 1.5 metres, and sat on a thick book of Beethoven’s sonatas to reach the piano. In the hut he left a note for burglars, asking them to leave the papers alone, as they were of no value to anybody but himself.
 
-In the Hall of the Mountain King, the tune you can hear here, belongs to the play Peer Gynt by [Henrik Ibsen](ibsen). In it the boastful Peer ends up among trolls. Grieg himself could hardly stand the piece.`,
+In the Hall of the Mountain King, the tune you can hear here, belongs to the play [Peer Gynt](peergynt) by [Henrik Ibsen](ibsen). In it the boastful Peer ends up among trolls. Grieg himself could hardly stand the piece.`,
       source: 'https://en.wikipedia.org/wiki/Troldhaugen',
     },
     gyda: {
@@ -91,7 +91,7 @@ When he died in 1880, fifteen steamships and a crowd of small boats followed him
       fact: 'Bergen’s own cinnamon bun is called skillingsbolle, “the one-skilling bun”. A skilling was a small coin, and cakes were named after their price. The coin is long gone. The bun stayed, and costs rather more.',
       more: `Bakers in Bergen say it began as a German pastry, brought here by the merchants of the [Hanseatic League](hansa) in the 1500s. Wheat dough is spread with butter, sugar and cinnamon, rolled up, sliced and baked, with more sugar on top.
 
-It used to have raisins too. They disappeared in the shortages of the Second World War and never came back. Opinions differ on whether that was a loss.`,
+It used to have raisins too. They disappeared in the shortages of the [Second World War](war) and never came back. Opinions differ on whether that was a loss.`,
       source: 'https://en.visitbergen.com/food-and-drink/bergen-city-of-gastronomy/skillingsbolle-favourite-pastry-in-Bergen',
     },
   },
@@ -108,7 +108,7 @@ It is not just for tourists. Children who live up the hill use it to get to scho
     bryggen: {
       name: 'The old wharf',
       icon: '🏘️',
-      fact: 'The old wharf of Bergen, and a World Heritage Site since 1979. From about 1360 German merchants ran one of Northern Europe’s great trading stations here.',
+      fact: 'The old wharf of Bergen, and a [World Heritage Site](worldheritage) since 1979. From about 1360 German merchants ran one of Northern Europe’s great trading stations here.',
       more: `They belonged to the [Hanseatic League](hansa). Ships came down from the north with [stockfish](stockfish), which is dried cod. It was winched up into the lofts under the gables, and sold on to the rest of Europe. Grain went back north. The Germans lived here for almost four hundred years with their own laws, about a thousand men and boys at a time, and were not allowed to marry local women. The office closed in 1754.
 
 Behind the row of gables are narrow alleys of crooked wooden buildings. Fire has struck many times, last in 1955. After the great fire of 1702 it was rebuilt on the old foundations in the old way, so the layout is still medieval.`,
@@ -189,12 +189,6 @@ From the 1500s broad open spaces were laid out to stop flames from jumping acros
       when: 'Violinist, 1810–1880',
       text: 'A Norwegian superstar of the concert halls, long before there were records or radio. In 1850 he helped to start a theatre in Bergen where the actors spoke Norwegian instead of Danish, which was a bold idea then. In 1858 he heard a 15-year-old play the piano, and talked the parents into sending the boy to study music in Leipzig. The boy was [Edvard Grieg](grieg).',
       source: 'https://en.wikipedia.org/wiki/Ole_Bull',
-    },
-    stockfish: {
-      name: 'Stockfish',
-      when: 'Dried cod, eaten since Viking times',
-      text: 'Cod hung on wooden racks in the cold sea wind of northern Norway until it is as hard as a plank. No salt, no smoke, only weather. It keeps for years, so it could feed sailors and be sold far away, long before anybody had a fridge. You soak it in water for days before cooking. Italy and Nigeria are still very fond of it.',
-      source: 'https://en.wikipedia.org/wiki/Stockfish',
     },
   },
 })

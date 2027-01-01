@@ -93,7 +93,7 @@ Inside, daylight falls through tall, narrow slits, and a bronze Christ more than
 
 A herd of reindeer is driven into a fence. Bears leave rows of footprints that walk over everything. Boats have heads of elk at the front. Nobody knows what it all meant.
 
-They were noticed only in 1973, under moss and grass. Now more than 6,000 are known, and they are a World Heritage Site. Many were painted red in our own time, so that visitors could see them. Most of that paint has now been taken off again, because it wears the rock.`,
+They were noticed only in 1973, under moss and grass. Now more than 6,000 are known, and they are a [World Heritage Site](worldheritage). Many were painted red in our own time, so that visitors could see them. Most of that paint has now been taken off again, because it wears the rock.`,
       source: 'https://www.altamuseum.no/en/the-rock-art-of-alta',
     },
     canyon: {
@@ -110,7 +110,7 @@ Local people have run the fishing together since 1725. About 700 licences a year
     tirpitz: {
       name: 'The battleship in the fjord',
       icon: '⚓',
-      fact: 'The German battleship Tirpitz hid in Kåfjord for much of the war. In September 1943 British sailors crept in with submarines for just four people each, and laid explosives under her. She was out of action for half a year.',
+      fact: 'The German battleship [Tirpitz](tirpitz) hid in Kåfjord for much of the war. In September 1943 British sailors crept in with submarines for just four people each, and laid explosives under her. She was out of action for half a year.',
       more: `Tirpitz was one of the biggest warships in Europe. From here she could reach the ships that carried supplies to the Soviet Union. It was often enough that she was there.
 
 Six of the tiny submarines were towed from Scotland, each behind a big one. Some were lost on the way. Two got through the nets and put down their charges. Their crews were seen and taken on board the very ship they had just mined, and had to wait there for the bang. Nine of the men who set out did not live through it.

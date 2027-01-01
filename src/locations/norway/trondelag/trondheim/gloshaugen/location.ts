@@ -219,6 +219,8 @@ The houses are joined by bridges. Future doctors study here too, a short walk fr
       when: 'Gas platform in the North Sea',
       text: 'It is 472 metres from foot to top, and most of that is four hollow concrete legs under the water. It was finished near the coast and towed out to sea in 1995, standing up. No taller thing has ever been moved by people. Before that, engineers in Trondheim tested models of it against the waves.',
       source: 'https://snl.no/Troll_-_petroleumsfelt',
+      coords: [60.646, 3.726],
+      across: 500,
     },
   },
 })

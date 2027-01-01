@@ -13,7 +13,7 @@ export default defineLocation({
       icon: '🐶',
       difficulty: 'easy',
       clue: 'On the quay in Honningsvåg, two sailors disagree. The biggest member of the crew will not have it.',
-      fact: 'Bamse, a St Bernard from Honningsvåg, was an official crew member on a Norwegian warship in the Second World War. If sailors started a fight, he put his paws on their shoulders until they calmed down.',
+      fact: 'Bamse, a St Bernard from Honningsvåg, was an official crew member on a Norwegian warship in the [Second World War](war). If sailors started a fight, he put his paws on their shoulders until they calmed down.',
       more: `The ship was a minesweeper called Thorodd, and the captain’s family dog simply came along. During the war she worked from Dundee and Montrose in Scotland. Bamse stood on the gun deck in battle, in a steel helmet made for him.
 
 In the evening he took the bus into Dundee by himself, with the pass on his collar, and walked into a bar to fetch the crew home. He also pulled a man out of the sea.
@@ -27,7 +27,7 @@ Bamse died in Montrose in 1944 and was buried with military honours. Today he st
       difficulty: 'easy',
       clue: 'Hammerfest has a fence against reindeer. One of them is studying the gap in the road.',
       fact: 'Reindeer love summer in Hammerfest: green lawns, tasty flowers. So the town put about 20 kilometres of fence around itself, with grates across the roads. Some of the reindeer still find a way in.',
-      more: `They have come to this island for the summer grass for far longer than there has been a town on it. For the Sámi families who own them, this is summer pasture. The town and the herders have argued about the fence for years.
+      more: `They have come to this island for the summer grass for far longer than there has been a town on it. For the [Sámi](sami) families who own them, this is summer pasture. The town and the herders have argued about the fence for years.
 
 Today the reindeer stroll down the main street, sleep in the shade and eat what people have planted. Visitors take pictures, and gardeners take a broom. The grates have even been given an electric current, and some still get across. The harder part is persuading them to leave: now the fence keeps them in.`,
       source: 'https://arcticanthropology.org/2025/07/28/the-fence-that-doesnt-hold-reindeer-urbanisation-and-everyday-tensions-in-hammerfest/',
@@ -55,7 +55,7 @@ There are no polar bears here, except the stuffed ones and the one on the town�
 
 His figure for the radius of the Earth at the equator was about 220 metres off. Satellites checked it in our time.
 
-The chain ran through three countries then. With today’s borders it is ten, from Norway to Ukraine, and they share it as one World Heritage Site. The column stands at Fuglenes, at the northern end.`,
+The chain ran through three countries then. With today’s borders it is ten, from Norway to Ukraine, and they share it as one [World Heritage Site](worldheritage). The column stands at Fuglenes, at the northern end.`,
       source: 'https://en.wikipedia.org/wiki/Struve_Geodetic_Arc',
     },
     swim: {
@@ -63,7 +63,7 @@ The chain ran through three countries then. With today’s borders it is ten, fr
       icon: '🏊',
       difficulty: 'medium',
       clue: 'Look at the narrow strait south of the North Cape’s island. The commuters are gathering on the beach.',
-      fact: 'Thousands of reindeer spend the summer on Magerøya, the island of the North Cape. In spring they are now driven there by lorry. In autumn they swim back, across the narrowest part of the strait.',
+      fact: 'Thousands of reindeer spend the summer on [Magerøya](mageroya), the island of the North Cape. In spring they are now driven there by lorry. In autumn they swim back, across the narrowest part of the strait.',
       more: `[Sámi](sami) families from around Karasjok have moved their herds to this coast for hundreds of years. In spring the cows are carrying calves and the water is icy, so they get a lift. In autumn the calves are big enough, and everybody swims. It is more than a kilometre.
 
 Reindeer are good at it. Every hair in their coat is hollow and full of air, so they float like a cork.
@@ -101,7 +101,7 @@ The stone was found again when people were building on the plateau in the 1950s.
       name: 'The North Cape plateau',
       icon: '🥂',
       fact: 'Tourists came here long before there was a road. Until 1956 you arrived by ship, were rowed ashore in the bay Hornvika, and climbed about 300 metres up a steep path. In long skirts, if that was the fashion.',
-      more: `An English ship gave the cape its name in 1553. She was looking for a way to China north of Russia, and did not find it. King Oscar II climbed up in 1873, and after that everybody wanted to. Thomas Cook, the travel agent, sent his first group in 1875.
+      more: `An English ship gave the cape its name in 1553. She was looking for a way to China north of Russia, and did not find it. [King Oscar II](oscar2) climbed up in 1873, and after that everybody wanted to. Thomas Cook, the travel agent, sent his first group in 1875.
 
 Now there is a road, and a hall dug down into the rock. By the cliff stands Children of the Earth: seven big round pictures, made from what seven children from seven countries drew when they visited in 1988.
 
@@ -137,7 +137,7 @@ The new church, from 1961, is as steep as the racks people here dry fish on.`,
     melkoya: {
       name: 'Melkøya',
       icon: '🔥',
-      fact: 'Under the Barents Sea lies a gas field called Snøhvit, “Snow White”. You cannot see it: everything is on the sea bed. The gas comes through a pipe 143 kilometres long to this island, and leaves by ship.',
+      fact: 'Under the [Barents Sea](barents) lies a gas field called Snøhvit, “Snow White”. You cannot see it: everything is on the sea bed. The gas comes through a pipe 143 kilometres long to this island, and leaves by ship.',
       more: `A pipe to Europe would have been too long. So the gas is cooled to about 160 degrees below zero. Then it turns into a liquid that takes up only a six-hundredth of the space, and fits in a ship.
 
 The plant opened in 2007 and gave Hammerfest new schools, a new culture house and a lot of young families. It also gave the country an argument that is still going on, about gas, climate and reindeer land.

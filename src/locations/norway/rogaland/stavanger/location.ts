@@ -66,7 +66,7 @@ A town with so many white wooden houses is perhaps a daring place to hand out sp
       fact: 'The sagas say that [Harald](fairhair) swore not to cut or comb his hair until he was king of all Norway. It took about ten years. Then an earl gave him a haircut, and “Shaggy Harald” became “Harald Fairhair”.',
       more: `According to the story it began with a proposal. Harald sent men to ask for the hand of Gyda, a king’s daughter. She answered that she would not waste herself on a man who ruled only a few small counties, and he could come back when he had the whole country. Harald thought this was a fair point, and made his vow.
 
-The haircut was done by Ragnvald, Earl of Møre. The man who wrote it down, Snorri Sturluson, lived in Iceland more than 300 years later, so historians take the hair with a pinch of salt. It is still the best known haircut in Norway.`,
+The haircut was done by Ragnvald, Earl of Møre. The man who wrote it down, [Snorri Sturluson](snorri), lived in Iceland more than 300 years later, so historians take the hair with a pinch of salt. It is still the best known haircut in Norway.`,
       source: 'https://en.wikipedia.org/wiki/Rognvald_Eysteinsson',
     },
     tobias: {
@@ -119,7 +119,7 @@ Stavanger likes to eat outside in general. Every summer the harbour fills with c
       fact: 'Old Stavanger: around 170 small white wooden houses from the 1700s and 1800s, home to sailors and craftsmen. Some once stood in other places. If you moved, it was quite normal to take the house with you.',
       more: `Timber houses are a kit of logs. You can mark them, take them apart and build them again, so people did.
 
-After the Second World War the houses were shabby, and most people wanted to pull them down for something modern. The architect Einar Hedén asked the city to spare them. He was fairly alone at first. In 1956 the council agreed to keep the area, and today it is the best known address in town. People still live here, so be kind to the flower pots.`,
+After the [Second World War](war) the houses were shabby, and most people wanted to pull them down for something modern. The architect Einar Hedén asked the city to spare them. He was fairly alone at first. In 1956 the council agreed to keep the area, and today it is the best known address in town. People still live here, so be kind to the flower pots.`,
       source: 'https://en.wikipedia.org/wiki/Gamle_Stavanger',
       at: [-10, -1.6, 2.7], size: [4, 5],
     },
@@ -138,8 +138,8 @@ In English folklore, rain on Saint Swithun’s day means rain for forty days. In
     swords: {
       name: 'Swords in Rock',
       icon: '⚔️',
-      fact: 'Three bronze swords, ten metres tall, stand in the rock by the Hafrsfjord. Here [Harald Fairhair](fairhair) is said to have won the battle that made Norway one country, around 872. The biggest sword is his. The others belong to the kings he beat.',
-      more: `The sculptor Fritz Røed made them, and King Olav V unveiled them in 1983. The swords are planted in solid rock so that nobody can ever pull them out again. It is a monument to a battle, and to peace.
+      fact: 'Three bronze swords, ten metres tall, stand in the rock by the [Hafrsfjord](hafrsfjord). Here [Harald Fairhair](fairhair) is said to have won the battle that made Norway one country, around 872. The biggest sword is his. The others belong to the kings he beat.',
+      more: `The sculptor Fritz Røed made them, and [King Olav V](olav5) unveiled them in 1983. The swords are planted in solid rock so that nobody can ever pull them out again. It is a monument to a battle, and to peace.
 
 Nobody knows the exact spot or the exact year. The oldest source is a poem from shortly afterwards, which describes shields, ships and beaten men fleeing across Jæren, and is clearly on Harald’s side.`,
       source: 'https://en.wikipedia.org/wiki/Sverd_i_fjell',
@@ -148,7 +148,7 @@ Nobody knows the exact spot or the exact year. The oldest source is a poem from 
     oil: {
       name: 'The Petroleum Museum',
       icon: '🛢️',
-      fact: 'In 1969 the company Phillips had found almost nothing and wanted to leave the North Sea. But the rig was already paid for, so it drilled one more hole, and hit one of the largest oil fields at sea. Stavanger became the oil capital.',
+      fact: 'In 1969 the company Phillips had found almost nothing and wanted to leave the [North Sea](northsea). But the rig was already paid for, so it drilled one more hole, and hit one of the largest oil fields at sea. Stavanger became the oil capital.',
       more: `The field is called Ekofisk, and it lies about 300 kilometres out at sea. On 25 October 1969 a worker noticed brown stripes and a strange smell in the mud from the drill. The world was told in June 1970. The museum by the harbour looks a little like a platform itself.
 
 Much of the money went into a savings account for the whole country, the [oil fund](oil). Norwegians also argue about the other side of the bill: burning oil and gas heats the planet.

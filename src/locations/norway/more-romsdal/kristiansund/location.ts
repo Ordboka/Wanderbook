@@ -80,7 +80,7 @@ A boat goes out from Kristiansund in summer. The old school is an inn, and many 
       icon: '🧕',
       difficulty: 'easy',
       clue: 'She stands on the pier with one hand on her hip and something flat in the other. She has waited long enough.',
-      fact: 'The statue on the pier is Klippfiskkjerringa, “the klippfisk woman”. The merchants became rich on [klippfisk](klippfisk), but much of the hard work was done by women. They washed the cod, carried it out on the rocks and turned it. Queen Sonja unveiled her in 1992.',
+      fact: 'The statue on the pier is Klippfiskkjerringa, “the klippfisk woman”. The merchants became rich on [klippfisk](klippfisk), but much of the hard work was done by women. They washed the cod, carried it out on the rocks and turned it. [Queen Sonja](sonja) unveiled her in 1992.',
       more: `Drying took four to six weeks, or longer if the weather was bad. In the season up to 150 people could be at work around a single wharf, many of them women and children. Every fish was lifted again and again.
 
 The merchants got big houses and streets with their names. It took until 1992 before the women got a statue. She was made by Tore Bjørn Skjølsvik, and has the best spot in town: everybody who comes with the ferry walks past her.`,
@@ -116,7 +116,7 @@ Omveien, the street you see here, is known as one where the owners have kept the
       difficulty: 'medium',
       clue: 'A postman stands by a red box in the middle of town, and scratches his head over one single letter.',
       fact: 'Kristiansund and Kristiansand are two towns, one letter and half a country apart. Before Norway got postcodes in 1968, you had to write N for north or S for south after the name. Many people here still write “Kristiansund N”.',
-      more: `Both towns are named after Danish kings called Christian, who ruled Norway too. Kristiansand is from the time of Christian IV. Kristiansund had an older name, Fosna, and became a town under Christian VI in 1742.
+      more: `Both towns are named after Danish kings called Christian, who ruled Norway too. Kristiansand is from the time of [Christian IV](christian4). Kristiansund had an older name, Fosna, and became a town under Christian VI in 1742.
 
 The endings make sense if you know the words. “Sund” is a strait, the kind of water that a harbour ferry crosses. “Sand” is just sand.
 
