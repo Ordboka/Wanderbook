@@ -159,7 +159,7 @@ export class Journey {
     // The chart: a line of dots, and in every port the thing it is known for. A train has its rails.
     if (!this.train && far < 2) for (const [i, leg] of this.legs.entries()) for (let k = 0.5; k < this.long[i] / 0.2; k++) { const v = leg.getPointAt((k * 0.2) / this.long[i]); if (!kit.land.inside(v.x, v.z, 0.1)) continue; kit.disk(this.root, '#fff6dc', 0.02, 0.012, v.x, 0.004, v.z, 0.02, 8) }
     const away = distance(this.legs)
-    if (!this.grand) this.nodes.forEach((port, i) => { if (port) this.signs.push({ port, at: this.along(this.starts[i]).add(new T.Vector3(0, names, 0)) }) })
+    if (!this.grand) this.nodes.forEach((port, i) => { if (port && this.nodes.indexOf(port) === i) this.signs.push({ port, at: this.along(this.starts[i]).add(new T.Vector3(0, names, 0)) }) })
     else voyage.stops.forEach((s, i) => {
       const quay = where(...s.at), at = this.town(quay, this.seaward(this.starts[i]), away, this.signs.map((o) => o.at)), base = kit.group(this.root, at.x, at.y, at.z)
       kit.disk(base, '#a39c8c', 0.4, 0.3, 0, -0.29, 0, 0.29, 9)
@@ -211,7 +211,8 @@ export class Journey {
   private get final() { return this.part === this.maps.length - 1 }
   /** From where to where she goes on this map, along the lane. A port that is not on it lies beyond the rim. */
   private get span(): [number, number] {
-    const at = (port: string | undefined, rim: number) => { const i = this.nodes.indexOf(port ?? null); return this.starts[port && i >= 0 ? i : rim] }, from = at(this.here.port, 0), to = at(this.next?.port ?? this.here.port, this.long.length)
+    // Where a train turns back, it comes in at the first of two nodes and leaves from the second.
+    const at = (port: string | undefined, rim: number) => { const i = rim ? this.nodes.indexOf(port ?? null) : this.nodes.lastIndexOf(port ?? null); return this.starts[port && i >= 0 ? i : rim] }, from = at(this.here.port, 0), to = at(this.next?.port ?? this.here.port, this.long.length)
     // The whole train stays on the rails.
     const half = this.train ? (this.cars.length * this.gap) / 2 : 0
     return [from, to].map((s) => Math.min(this.starts.at(-1)! - half, Math.max(this.starts[0] + half, s))) as [number, number]

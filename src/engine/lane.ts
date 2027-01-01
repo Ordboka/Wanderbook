@@ -66,14 +66,15 @@ export const sketch = (marks: [x: number, z: number, port?: string, off?: P2][])
 /** Rails that a scene has laid: where they are `d` units from their start, and how far inside a hill, below zero in the open air. */
 export interface Rail { long: number; at(d: number): { x: number; y: number; z: number; deep?: number } }
 export const curved = (line: T.Curve<T.Vector3>, up = 0): Rail => { const long = line.getLength(), v = new T.Vector3(); return { long, at: (d) => { line.getPointAt(Math.min(1, Math.max(0, d / long)), v); return { x: v.x, y: v.y + up, z: v.z } } } }
-/** The way of a train over rails that are there already: piece after piece, each from the spot nearest to `from` to the one nearest to `to`, or from end to end. A port is at the nearest spot on the way. The ends are the rim of the map unless a port is there. */
+/** The way of a train over rails that are there already: piece after piece, each from the spot nearest to `from` to the one nearest to `to`, or from end to end. A port is at the nearest spot on the way. The ends are the rim of the map unless a port is there.
+ * Where the train turns back, the way goes on past the port as far as the train is long and comes back on the same rails, and the port is given twice. */
 export function onRails(pieces: [rail: Rail, from?: P2, to?: P2][], ports: [x: number, z: number, port: string][] = []): Lane {
   const line: T.Vector3[] = [], dark: T.Vector3[] = [], STEP = 0.12, by = (all: { x: number; z: number }[], [x, z]: P2) => all.reduce((b, p, i) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(all[b].x - x, all[b].z - z) ? i : b), 0)
   for (const [rail, from, to] of pieces) {
     const n = Math.max(2, Math.ceil(rail.long / STEP)), all = Array.from({ length: n + 1 }, (_, i) => { const { x, y, z, deep = -1 } = rail.at((i / n) * rail.long), v = new T.Vector3(x, y, z); if (deep > 0) dark.push(v); return v }), a = from ? by(all, from) : 0, b = to ? by(all, to) : n
     for (const v of a <= b ? all.slice(a, b + 1) : all.slice(b, a + 1).reverse()) if (!line.length || line.at(-1)!.distanceTo(v) > STEP / 3) line.push(v)
   }
-  const last = line.length - 1, near = last * 0.03, nodes: [number, string | null][] = ports.map(([x, z, port]): [number, string] => [by(line, [x, z]), port]).sort((a, b) => a[0] - b[0])
+  const last = line.length - 1, near = last * 0.03, nodes: [number, string | null][] = ports.map(([x, z, port], i): [number, string] => { const on = by(line, [x, z]); return [ports.findIndex((p) => p[2] === port) < i ? on + 4 + by(line.slice(on + 4), [x, z]) : on, port] }).sort((a, b) => a[0] - b[0])
   if (!nodes.length || nodes[0][0] > near) nodes.unshift([0, null]); else nodes[0][0] = 0
   if (nodes.length < 2 || nodes.at(-1)![0] < last - near) nodes.push([last, null]); else nodes.at(-1)![0] = last
   return { legs: nodes.slice(1).map(([end], i) => new T.CatmullRomCurve3(line.slice(nodes[i][0], end + 1), false, 'centripetal')), nodes: nodes.map(([, port]) => port), dark }
