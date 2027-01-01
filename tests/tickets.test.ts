@@ -10,7 +10,7 @@ const pick = (id: string) => journeys().find(({ voyage }) => voyage.id === id)!.
 describe('tickets', () => {
   test('they are kept by country, or by continent when they cross a border', () => {
     const where = Object.fromEntries(journeys().map((j) => [j.voyage.id, region(j).path]))
-    expect(where).toMatchObject({ coast: 'norway', gotland: 'sweden', night: 'europe' })
+    expect(where).toMatchObject({ coast: 'norway', gotland: 'sweden', night: 'europe', klaipeda: 'europe' })
   })
   test('every leg has a name of its own that a cookie can hold, and it is the same both ways', () => {
     for (const { voyage } of journeys()) {

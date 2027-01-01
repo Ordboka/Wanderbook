@@ -3,7 +3,7 @@
 import type * as T from 'three'
 import { carries } from '@/core/voyage'
 import type { Kit } from '@/engine/kit'
-import { bus as anyBus, multiple, railcar as anyRailcar, type BusLivery, type RailLivery } from '@/locations/norway/vehicles'
+import { bus as anyBus, multiple, railcar as anyRailcar, seaFerry, type BusLivery, type RailLivery } from '@/locations/norway/vehicles'
 
 const RAIL = {
   /** SJ's fast trains, X2000 and SJ 3000: grey, with a dark front. Between the big cities. */
@@ -83,3 +83,5 @@ export function waxholmBoat(kit: Kit, g: T.Object3D, len: number) {
 
 /** What can be boarded, small enough for the map of the country. Vy runs the trains from Oslo, and SJ Nord the ones from Trondheim. */
 export const vyTrain = multiple('vy', 4), merakerTrain = multiple('roros', 2), snallTrain = multiple(RAIL.snall, 4), sleeper = multiple(RAIL.sj, 5)
+/** TT-Line, Karlshamn to Klaipėda. */
+export const ttLine = (kit: Kit, g: T.Object3D) => { g.name ||= 'vehicle tt-line'; return void seaFerry(kit, carries(g, 'klaipeda'), { hull: '#f8f8f6', band: '#1f7a5c', funnel: '#1f7a5c' }) }

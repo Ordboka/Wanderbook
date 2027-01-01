@@ -454,7 +454,7 @@ export class Logbook {
         h('p', {}, 'Wanderbook is a private hobby project, with no ties to any county or municipality.'),
         h('p', {}, 'Coats of arms only show which place is which.'),
         h('p', {}, 'The maps are simplified and squeezed: fun to explore, not for navigation.'),
-        h('p', {}, 'The letters on the signs: Tratex by Vägverket in Sweden.')),
+        h('p', {}, 'The letters on the signs: Tratex by Vägverket in Sweden, and in Lithuania ', link('https://github.com/shoorick/russian-road-sign-font', 'Russian Road Sign'), ' by Alexander Sapozhnikov, ', link('https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 3.0'), '.')),
       this.page(1, undefined, 'contents', false, h('h2', {}, 'Where the maps come from'),
         h('p', {}, 'Many coastlines, rivers, streets and buildings: ', link('https://www.openstreetmap.org/copyright', '© OpenStreetMap contributors'), ', ODbL.'),
         h('p', {}, 'County borders: ', link('https://www.kartverket.no/', 'Kartverket'), ', ', link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'), ', through ', link('https://github.com/robhop/fylker-og-kommuner', 'fylker-og-kommuner'), '. Simplified.'),

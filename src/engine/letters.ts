@@ -8,7 +8,7 @@ export type Pen = (p: (...points: [x: number, y: number][]) => T.Path) => T.Path
 export const arc = (p: T.Path, x: number, y: number, rx: number, ry: number, from: number, to: number) => p.absellipse(x, y, rx, ry, (from * PI) / 180, (to * PI) / 180, to < from) as T.Path
 
 /** How wide each letter is, and its strokes. All are 1 high. O and S start at the bottom, L at the top, so that one long line can join them up. */
-const LETTERS: Record<string, [wide: number, draw: Pen]> = {
+export const LETTERS: Record<string, [wide: number, draw: Pen]> = {
   A: [0.7, (p) => [p([0, 0], [0.35, 1], [0.7, 0]), p([0.17, 0.34], [0.53, 0.34])]],
   B: [0.6, (p) => [arc(arc(p([0, 0], [0, 1], [0.3, 1]), 0.3, 0.76, 0.26, 0.24, 90, -90), 0.3, 0.26, 0.3, 0.26, 90, -90).lineTo(0, 0) as T.Path]],
   C: [0.7, (p) => [arc(p(), 0.38, 0.5, 0.38, 0.5, 45, 315)]],

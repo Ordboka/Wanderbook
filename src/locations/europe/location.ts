@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Europe',
   kind: 'continent',
   within: 'world',
-  tagline: 'Norway and Sweden are ready for visitors. The pale countries are waiting for their turn.',
+  tagline: 'Norway, Sweden and Lithuania are ready for visitors. The pale countries are waiting for their turn.',
   coords: [51, 12],
   secrets: {},
 })

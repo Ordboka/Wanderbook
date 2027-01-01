@@ -3,7 +3,7 @@ import { defineVoyage, type Moment } from '@/core/voyage'
 /** `at(2, 9, 13)` is the second day at 09:13. */
 const at = (day: number, h: number, m = 0): Moment => [day, h + m / 60]
 
-// The journeys that cross a border are on this map, because Oslo, Trondheim and Narvik are all on it.
+// The journeys that cross a border are on this map, because Oslo, Trondheim, Narvik and Klaipėda are all on it.
 // The times are from the timetables that began on 13 December 2026, on a weekday in winter.
 const gothenburg = defineVoyage({
   id: 'gothenburg', kind: 'train',
@@ -87,5 +87,18 @@ const gotland = defineVoyage({
     { port: 'Visby', place: 'gotland/visby', at: [57.7, 18.02], arrive: at(1, 15), back: { leave: at(1, 16, 30) }, via: [[58.5, 18.1], [58.1, 18.02]], over: [['sweden/stockholm', 0.35], ['sweden/gotland', 1]] },
   ],
 })
+// TT-Line on a Monday from Karlshamn and on a Tuesday from Klaipėda. Lithuania is an hour ahead.
+// Klaipėda is a little too far east for the map of Sweden, so on board she crosses the map of Europe.
+const klaipeda = defineVoyage({
+  id: 'klaipeda', kind: 'ship',
+  name: 'The ferry to Lithuania',
+  from: 'Karlshamn', to: 'Klaipėda',
+  source: 'https://www.ttline.com/globalassets/freight/images/pdf-timetable/standard-timetable-2026_klakar.pdf',
+  vessel: () => import('./vehicles').then((m) => m.ttLine),
+  stops: [
+    { port: 'Karlshamn', place: 'blekinge', at: [56.06, 14.95], leave: at(1, 18), back: { arrive: at(2, 8) } },
+    { port: 'Klaipėda', place: '/lithuania', mark: () => import('../lithuania/models').then((m) => (kit, g) => void m.kurenas(kit, g)), at: [56, 18.5], arrive: at(2, 9, 15), back: { leave: at(1, 19) }, via: [[55.95, 15.3], [55.9, 16.4], [55.95, 17.6]], over: [['sweden/blekinge', 0.08], ['europe', 0.92], ['lithuania', 1]] },
+  ],
+})
 
-export default [gothenburg, stockholm, malmo, night, jamtland, gotland]
+export default [gothenburg, stockholm, malmo, night, jamtland, gotland, klaipeda]

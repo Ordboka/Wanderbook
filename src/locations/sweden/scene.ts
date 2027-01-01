@@ -15,7 +15,7 @@ import { PLAIN as NEXT, nextDoor } from './nextdoor'
 import { BLUE, YELLOW, doll, limb, show } from './shared'
 import data from './terrain.json'
 import { liner } from './gotland/models'
-import { merakerTrain, sleeper, snallTrain, vyTrain } from './vehicles'
+import { merakerTrain, sleeper, snallTrain, ttLine, vyTrain } from './vehicles'
 import voyages from './voyages'
 import water from './water.json'
 
@@ -138,8 +138,8 @@ export default defineScene(place, {
     // Each train keeps to its own part of the rails that several lines share.
     const lay = layer(kit, root, ground), railways = Object.fromEntries(voyages.filter((v) => v.kind === 'train').map((v) => [v.id, lay(ways[v.id])])), wagons = (n: number, draw: typeof vyTrain, id: string) => Array.from({ length: n }, (_, i) => { const g = kit.live(root); draw(kit, g, i); return carries(g, id) })
     const trains = ([['gothenburg', wagons(4, vyTrain, 'gothenburg'), 0.05, 0.9, 0.02, 0.3], ['stockholm', wagons(4, vyTrain, 'stockholm'), 0.05, 0.68, 0.021, 0.55], ['malmo', wagons(4, snallTrain, 'malmo'), 0.3, 0.86, 0.022, 0.1], ['night', wagons(5, sleeper, 'night'), 0.05, 0.95, 0.011, 0.35], ['jamtland', wagons(2, merakerTrain, 'jamtland'), 0.08, 0.92, 0.04, 0.2]] as const)
-    const ferry = liner(kit, root, 0.62); carries(ferry, 'gotland')
-    const boats = ([[ferry, ways.gotland, 0.12, 0]] as const)
+    const ferry = liner(kit, root, 0.62), tt = kit.live(root); carries(ferry, 'gotland'); ttLine(kit, tt)
+    const boats = ([[ferry, ways.gotland, 0.12, 0], [tt, ways.klaipeda, 0.05, 1]] as const)
     const gulls = [0, 1].map((i) => kit.gull(ferry, 0, 0.5, 0, 0.5 + i * 0.1)), clouds = [[-7.5, 5.6, -14, 1], [7.5, 5.4, 4, 0.9], [-13, 5.2, 6, 0.8]].map(([x, y, z, k]) => kit.cloud(root, x, y, z, k))
     every((t) => {
       for (const [id, cars, from, to, pace, start] of trains) drive(cars, railways[id], shuttle(from, to, t * pace + start))

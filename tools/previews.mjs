@@ -12,6 +12,7 @@ import { withPlace } from './page.mjs'
 
 /** Part of the usual distance: smaller is closer. */
 const ZOOM = {
+  lithuania: 1.02,
   norway: 1.05,
   'norway/agder/arendal': 0.72,
   'norway/akershus/drobak': 0.74,

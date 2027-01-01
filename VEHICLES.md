@@ -72,7 +72,7 @@ Shapes are approximate: right kind of front, window band, stripes, number of cab
 ## The journeys
 The ship to go aboard is `coastalShip`: black, red and white, like the coastal ships elsewhere on the map. She is no ship in particular. Her times are those of [Havila Voyages](https://www.havilavoyages.com/en/itinerary), without the summer and autumn detours into the fjords.
 
-The other ferries of the journeys have the colours of the companies that sail there: Fjord Line between Stavanger and Bergen (red, with a white top), and Destination Gotland. The trains have the colours of the company that runs the line. Where the times come from is the `source` of each journey in `voyages.ts`.
+The other ferries of the journeys have the colours of the companies that sail there: Fjord Line between Stavanger and Bergen (red, with a white top), Destination Gotland, and TT-Line to Klaipėda. The trains have the colours of the company that runs the line. Where the times come from is the `source` of each journey in `voyages.ts`.
 
 The first two trains are those of the Bergen Line and the Nordland Line above, with the times of one day train each way on a weekday in winter: [Vy, train 63 and 62](https://www.vy.no/files/eyx1eny7/vyno-production/09e6e6a3d4d1e1c74e58bc087d1f98387dbcb1a3.pdf) and [SJ Nord, train 471 and 472](https://www.sj.no/wp-content/uploads/2026/10/nordland-line.pdf). Both timetables began on 13 December 2026. In Bergen, Voss and Oslo it is the Bergen train that runs through the town, and in Trondheim every other train is the one to Bodø. In Drammen the train to the west is the one to Bergen. Grong is not on the map of Namdalen, so its station stands in a corner there.
 
@@ -83,7 +83,7 @@ Two of the journeys are by metro. Line 1 in Oslo is ridden where it is in the op
 ## Not confirmed
 No good source was found for these, so they keep their old look: the Trondheim tram's current colours, the boats on Gjende, the city ferry in Fredrikstad, and the small ferries at Drøbak, Haugesund, Kirkenes and outside Stavanger.
 Less certain than the rest:
-- The green on the carriages of Snälltåget was not checked against a photo.
+- The green on the TT-Line ferry and on the carriages of Snälltåget was not checked against a photo.
 - Which company sails a given ferry route changes with each contract. The ferries show the look of a company common in that region, not a checked operator for each route.
 - The plane colours come from general knowledge, not from a source looked up for this.
 - Narvik's bus uses the colours seen on the buses in Bodø, in the same county.
@@ -92,6 +92,9 @@ Less certain than the rest:
 The colours are in [src/locations/sweden/vehicles.ts](src/locations/sweden/vehicles.ts), with the same shapes. The trains were checked against photographs at [nic.funet.fi](https://www.nic.funet.fi/pub/pics/railways/Sweden/). A bus or a boat is added with the county where it runs, and its comment says where it was seen. The fast boat in Stockholm has a shape of its own, after Waxholmsbolaget's [Värmdö](https://skargardsguiden.se/bat/B17) and [Vånö](https://skargardsguiden.se/bat/B15).
 
 Every county has its own bus stop signs, and they stand by the roads on its map: [src/locations/sweden/busstops.ts](src/locations/sweden/busstops.ts), after the photographs at [GeoHints](https://geohints.com/meta/signs/busStop). `dress()` puts them up by itself.
+
+## Lithuania
+The train is LTG Link's electric one: red, with a pale nose and a dark band of windows. The colours come from [Railway Gazette](https://www.railwaygazette.com/business/2024/11/05/ltg-link-unveils-appearance-of-flirt-multiple-units/), and the model is in [src/locations/lithuania/models.ts](src/locations/lithuania/models.ts). The cars and the buses of the Baltic Way have no particular owner.
 
 ## Sources
 Mostly photographs on these pages:

@@ -64,6 +64,8 @@ export const designs: Record<string, (t: Print) => string> = {
   fjord: ({ from, to, out, there, date, marks }) => `<div class="decks"><small>Fjord Line</small><small>${date || 'Boardingkort'}</small></div><div class="side"><b>${from}</b><span class="legs">${marks}</span><b>${to}</b><time>${out}</time><i>5½ timer til sjøs</i><time>${there}</time></div><div class="sea"></div>`,
   // Destination Gotland: the form where it is booked, and the two flags.
   gotland: ({ from, to, out, there, date, marks }) => `<header><b>Destination Gotland</b><i class="flags"></i></header><div class="form"><span><small>→ Avresa</small><b>${from}</b> ${out}</span><span><small>Ankomst</small><b>${to}</b> ${there}</span></div><div class="foot"><small>1 vuxen${date ? ` · ${date}` : ''}</small><span class="legs">${marks}</span></div>`,
+  // TT-Line: a boarding card to tear, for the lane of cars.
+  klaipeda: ({ from, to, out, there, date, marks }) => `<div class="tear"><header><b>TT-Line</b><span>Boarding card</span></header><div class="ends"><span><small>From</small><b>${from}</b><em>${out}</em></span><i>➜</i><span><small>To</small><b>${to}</b><em>${there}</em></span></div></div><div class="stub"><small>Lane</small><b>7</b><span class="legs">${marks}</span><small>${date}</small></div>`,
 }
 const plain = ({ v, from, to, out, there, date, marks }: Print) => `<header><b>${v.name}</b><small>${date}</small></header><strong>${from} → ${to}</strong><p>${out}–${there}</p><span class="legs">${marks}</span>`
 const TONGUE: Record<string, string> = { norway: 'nb', sweden: 'sv' }
