@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import type { P2, P3 } from '@/engine/kit'
 import type { Cue } from '@/engine/party'
@@ -65,7 +66,7 @@ export default defineScene(place, {
     for (let i = 0, n = 0; i < 700 && n < 46; i++) { const x = (dice(i, 31) - 0.5) * 36, z = (dice(i, 32) - 0.5) * 44; if (land.out(x, z) > 23 || !land.inner(x, z, 0.24) || land.wet(x, z) || land.woods(land.metres(x, z), x, z) || !room(x, z, 0.24, 0.22) || onStage(x, z) || !roomy(x, z)) continue; n++; crowns.push([x, z]);kit.tree(root, x, z, 0.36 + 0.16 * dice(i, 33), height(x, z) - 0.02, ['#a6d076', '#8fc46a', '#f6e3e6'][n % 3]) } // birches in new leaf, and fruit trees in flower
 
     // ---------- everyday traffic ----------
-    const set = (...noses: (0 | 1 | -1)[]) => noses.map((f) => carriage(kit, root, f)), train = set(1, 0, -1), locals = [{ cars: set(1, -1), way: ways.ski, from: 0.65, to: ways.ski.long, wait: 9, time: 24 }, { cars: set(1, -1), way: ways.east, from: 1.05, to: ways.east.long, wait: 31, time: 26 }]
+    const set = (...noses: (0 | 1 | -1)[]) => noses.map((f) => carriage(kit, root, f)), train = set(1, 0, -1).map((g) => carries(g, 'bergen', 'sorland', 'dovre', 'roros')), locals = [{ cars: set(1, -1).map((g) => carries(g, 'gothenburg')), way: ways.ski, from: 0.65, to: ways.ski.long, wait: 9, time: 24 }, { cars: set(1, -1).map((g) => carries(g, 'stockholm')), way: ways.east, from: 1.05, to: ways.east.long, wait: 31, time: 26 }]
     let steam = false, marching: { parade?: number } = {}, closed = false // the track is busy with something older, or the children of 17 May are on the road
     every(() => { closed = steam || !!marching.parade; marching.parade = Math.max(0, (marching.parade ?? 0) - 1) })
     const shuttle = (t: number, period: number) => { const k = (t / period) % 2; return { k: ramp(k < 1 ? k : 2 - k, 0.03, 0.97), back: k >= 1 } }

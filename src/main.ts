@@ -3,7 +3,7 @@ import './ui/icons.css'
 import './ui/style.css'
 import { Account } from '@/core/account'
 import { Progress, cookieStore, onKept, parties } from '@/core/progress'
-import { address, around, asked, grand, link, lookup, moved, overview, passages, places, platform, quay, read, touched, town, trail, type Passage, type Place } from '@/core/registry'
+import { address, around, asked, departures, grand, link, lookup, moved, overview, passages, places, platform, quay, read, touched, town, type Passage, type Place } from '@/core/registry'
 import type { Object3D } from 'three'
 import { sound } from '@/engine/sound'
 import { Journey, type Onward } from '@/engine/journey'
@@ -41,11 +41,9 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 /** Where we last got off, and what. On the map of a county the train may be far from there by now, but that is still where we go on from, and in the same direction first. */
 let left: { path: string; id: string; port: string; home: boolean } | null = null
 const from = (what: Object3D) => {
-  const ids = (what.userData.voyage as string).split(' '), near = (id: string) => passages(here!, id, (stops) => stage.world!.closest(stops, what)), port = (p?: Passage) => p?.voyage.stops[p.stop].port
-  const all = ids.map(near).filter((w) => w.length), calls = all.filter(([p]) => trail(town(p.at, p.voyage.stops[p.stop])!).includes(here!) || trail(here!).includes(town(p.at, p.voyage.stops[p.stop])!)), first = (calls.length ? calls : all)[0] ?? []
-  const mine = left?.path === here!.path && (ids.includes(left.id) || platform(first).some((p) => p.voyage.id === left!.id && port(p) === left!.port)) ? left : null
-  // A train that runs on many lines can only be boarded where one of them stops.
-  if (!mine) return calls.length || ids.length === 1 ? platform((calls.length ? calls.filter(([p]) => port(p) === port(first[0])) : [first]).flat()) : []
+  const ids = (what.userData.voyage as string).split(' '), near = departures(here!, ids, (s) => stage.world!.far(s, what))
+  const mine = left?.path === here!.path && (ids.includes(left.id) || near.some(({ voyage, stop }) => voyage.id === left!.id && voyage.stops[stop].port === left!.port)) ? left : null
+  if (!mine) return near
   const back = passages(here!, mine.id, (stops) => stops.findIndex((s) => s.port === mine.port))
   return platform(mine.home ? back.reverse() : back)
 }

@@ -220,7 +220,7 @@ export default defineScene(place, {
       o.position.set(p.x - d.z * lane, p.y, p.z + d.x * lane); o.rotation.set(0, Math.atan2(-d.z, d.x), Math.asin(Math.max(-1, Math.min(1, d.y)))); o.rotation.order = 'YXZ'
       o.scale.setScalar(Math.max(0.01, size * Math.min(1, k / fade, (1 - k) / fade))); o.visible = k > 0 && k < 1
     }
-    const train = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'trondelag', { len: 0.64, h: 0.18, w: 0.19, nose })), north = [0, 1, 2].map((i) => (i % 2 ? vehicles.railcar : vehicles.engine)(kit, kit.live(root), 'nordland', { len: 0.64, h: 0.18, w: 0.19 })), LENGTH = rail.getLength(), RUN_TIME = 26
+    const train = ([1, 0, -1] as const).map((nose) => carries(vehicles.railcar(kit, kit.live(root), 'trondelag', { len: 0.64, h: 0.18, w: 0.19, nose }), 'nordland', 'dovre', 'roros', 'jamtland')), north = [0, 1, 2].map((i) => (i % 2 ? vehicles.railcar : vehicles.engine)(kit, kit.live(root), 'nordland', { len: 0.64, h: 0.18, w: 0.19 })), LENGTH = rail.getLength(), RUN_TIME = 26
     const traffic = [[0, '#d8573c', 0.055, 0.1], [0, '#3b7ea1', 0.05, 0.6], [1, '#f4efe2', 0.06, 0.3], [1, '#6f9e5b', 0.05, 0.8], [3, '#e9b23b', 0.05, 0.2], [3, '#c9ccd2', 0.045, 0.7], [4, '#7a5aa8', 0.08, 0.5]].map(([road, c, speed, at], i) => ({ car: kit.car(root, c as string), curve: roads[road as number], speed: speed as number, at: at as number, back: i % 2 === 1 }))
     every((t) => {
       // One train every 40 seconds, in turn from each side: first the one to and from Bodø, then the local one.

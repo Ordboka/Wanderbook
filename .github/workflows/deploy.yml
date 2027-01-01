@@ -23,13 +23,31 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Small pictures and answers that are still right (vite.config.ts, scripts/answers.mjs). What is not there is made again.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            .cache/stamps-480-75
+            .cache/answers
+          key: made-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: made-
       - run: npm run build
-      - run: npm test -- --testTimeout=60000
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --testTimeout=60000
   deploy:
-    needs: build
+    needs: [build, test]
     runs-on: ubuntu-latest
     permissions:
       pages: write
