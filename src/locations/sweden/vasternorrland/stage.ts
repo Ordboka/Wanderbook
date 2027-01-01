@@ -1,9 +1,8 @@
-// What the celebrations of Västernorrland share: the name in two lines, a clear view, a corner with its own directions, and the county itself as an actor: its ground can take another colour, and its trees and houses can move.
+// What the celebration of Västernorrland needs: the name in two lines, a clear view, a corner with its own directions, and the county itself as an actor: its ground can take another colour, and its trees and houses can move.
 import * as T from 'three'
 import { paint } from '@/engine/bake'
-import { lerp } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
-import { dots, type Stroke } from '@/engine/letters'
+import type { Stroke } from '@/engine/letters'
 import type { Stagehand } from '@/engine/party'
 import { V, away } from '@/engine/stagecraft'
 import { doll, limb, type Dress } from '@/locations/norway/more-romsdal/parts'
@@ -14,8 +13,6 @@ export const NAME = 'VÄSTER\nNORRLAND', YAW = 14, UP = V(0, 1, 0)
 export const PAIRS = [[0, 1], [2, 3], [4, 5], [7, 8], [9, 10], [11, 12], [13, 14]] as const
 export const letters = (strokes: Stroke[], from: number, to = from) => strokes.filter((s) => s.letter >= from && s.letter <= to && s.long > 0.1)
 export const umlaut = (strokes: Stroke[]) => strokes.filter((s) => s.long < 0.1).map((s) => s.at(0.5))
-/** Points of the strokes in the order they are written, each with how far the pen is then. */
-export const along = (strokes: Stroke[], starts: number[], gap: number) => strokes.flatMap((s, i) => dots([s], gap).map((d, k, all) => ({ ...d, at: starts[i] + ((k + 0.5) / all.length) * s.long })))
 /** Clouds, gulls, boats, trains and cars stay away while the show is on. The sights, the finds and the steam of the mill stay. */
 export function hush({ root, target }: Stagehand) {
   const stay = new Set<T.Object3D>(['uplift', 'bridge', 'elk', 'herring', 'stamp'].map(target)), mill = ground().spot('mill')
@@ -28,13 +25,9 @@ export function plot({ kit, root }: Stagehand, at: T.Vector3, yaw = YAW) {
   return { g, out, aim: (x: number, y: number, z: number) => out(x, y, z).toArray() as [number, number, number], into: (v: T.Vector3) => v.clone().applyMatrix4(back) }
 }
 export function folk(kit: Kit, p: T.Object3D, coat: string, dress: Dress = {}, size = 0.8) { const g = doll(kit, p, coat, dress), arms = [-1, 1].map((s) => limb(kit, g, coat, s, 0.17, dress.skin)); g.scale.setScalar(size); return { g, arms } }
-/** What to multiply a turn with, so that something goes the short way round. */
-export const turnTo = (a: number, b: number, k: number) => a + ((((b - a + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) - Math.PI) * k
-/** Moves something of the map up or down while the show is on, also when somebody skips it. */
-export function shift(root: T.Object3D, o: T.Object3D, by: () => number) { let own = o.position.y; Object.defineProperty(o.position, 'y', { configurable: true, get: () => own + (root.visible ? by() : 0), set: (v: number) => { own = v } }) }
 
 /** What a corner of the map belongs to. */
-export const GROUND = 0, TREE = 1, HOUSE = 2, OTHER = 4
+const GROUND = 0, TREE = 1, HOUSE = 2, OTHER = 4
 interface Thing { x: number; z: number; y: number; top: number; kind: number }
 /** The map has been melted into one mesh. This finds its trees and houses again, and tells every corner what it belongs to: x, z, kind, and how high that stands. */
 export function county({ root, kit }: Stagehand) {
@@ -86,16 +79,4 @@ export function repaint({ root }: Stagehand, { map, panes }: County, clock: { va
     Object.defineProperty(m, 'material', { configurable: true, get: () => (root.visible ? mine : (set ?? was())), set: (v) => { set = v } })
     if (shape) { const od = Object.getOwnPropertyDescriptor(m, 'customDepthMaterial'); Object.defineProperty(m, 'customDepthMaterial', { configurable: true, get: () => (root.visible ? depth : od?.get?.call(m)), set: () => {} }) }
   }
-}
-/** How far a spot is from these points, and which number the nearest one carries. Further than `cell` away does not count. */
-export function reach(points: [x: number, z: number, at: number][], cell = 0.7) {
-  const grid = new Map<number, typeof points>(), key = (i: number, j: number) => i * 1000 + j
-  for (const d of points) { const k = key(Math.floor(d[0] / cell), Math.floor(d[1] / cell)), l = grid.get(k); if (l) l.push(d); else grid.set(k, [d]) }
-  return (x: number, z: number) => { let far = cell, at = -1; const i = Math.floor(x / cell), j = Math.floor(z / cell); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (const d of grid.get(key(i + a, j + b)) ?? []) { const e = Math.hypot(d[0] - x, d[1] - z); if (e < far) { far = e; at = d[2] } } return { far, at } }
-}
-/** The pale land is rough. Whatever lies on it lies on the tops: this says how high that is. */
-export function paved() {
-  const land = ground(), rough = (x: number, z: number) => Math.max(0.05, land.floor(x, z)), memo = new Map<string, number>()
-  const high = (i: number, j: number) => { const k = `${i},${j}`, x = i / 8, z = j / 8; let v = memo.get(k); if (v === undefined) { v = 0; for (let n = 0; n < 9; n++) v += Math.max(rough(x, z), rough(x + 0.45 * Math.cos(n * 0.7), z + 0.45 * Math.sin(n * 0.7))) / 9; v = Math.max(v, rough(x + 0.1, z), rough(x - 0.1, z), rough(x, z + 0.1), rough(x, z - 0.1)); memo.set(k, v) } return v }
-  return (x: number, z: number) => { const i = Math.floor(x * 8), j = Math.floor(z * 8), a = x * 8 - i, b = z * 8 - j; return lerp(lerp(high(i, j), high(i + 1, j), a), lerp(high(i, j + 1), high(i + 1, j + 1), a), b) }
 }

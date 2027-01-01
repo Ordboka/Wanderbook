@@ -2,11 +2,9 @@ import * as T from 'three'
 import { boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { defineFinale, type Cue } from '@/engine/party'
 import { V, band, beat, chord, crowd, mould, onLand, pace, pen, steer } from '@/engine/stagecraft'
-import { FALU, WHITE } from '../../shared'
-import { ground } from '../ground'
-import { NAME, PAIRS, UP, YAW, county, folk, hush, letters, plot, repaint, umlaut } from '../stage'
-
-export const title = 'Somebody is out of paper'
+import { FALU, WHITE } from '../shared'
+import { ground } from './ground'
+import { NAME, PAIRS, UP, YAW, county, folk, hush, letters, plot, repaint, umlaut } from './stage'
 
 export default defineFinale({
   text: 'The Östrand mill, just north of Sundsvall, can make 900,000 tonnes of pulp a year out of softwood from the forests. It becomes paper, cardboard and hygiene products. That last word is a polite one. Some of the forest ends up in a very small room.',

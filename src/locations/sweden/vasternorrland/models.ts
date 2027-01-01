@@ -94,19 +94,3 @@ export function skiJump(kit: Kit, p: T.Object3D) {
   for (const [y, z] of [[0.78, -0.42], [0.44, -0.14], [0.21, 0.18]]) for (const s of [-1, 1]) kit.rod(g, '#8b9096', [s * 0.05, -0.05, z], [s * 0.035, y - 0.01, z], 0.01)
   kit.box(g, '#c8402f', 0.12, 0.09, 0.1, 0, 0.8, -0.45); kit.box(g, kit.window, 0.125, 0.035, 0.08, 0, 0.83, -0.45); return g
 }
-
-/** The whole Stone Town with its square, for the show where the dragons fly. On the map stands the small model that leads to Sundsvall. */
-export function stoneTown(kit: Kit, g: T.Object3D) {
-  kit.disk(g, '#cfc3ae', 1.2, 0.02, 0, 0.0, 0, 1.2, 40)
-  for (const z of [-0.47, 0.06]) kit.box(g, '#b3a792', 2.1, 0.006, 0.07, 0, 0.018, z); for (const x of [-0.42, 0.44]) kit.box(g, '#b3a792', 0.07, 0.006, 1.7, x, 0.019, -0.1)
-  const LOTS: [x: number, z: number, turn: number, wall: string, look: Palace][] = [
-    [-0.16, -0.72, 0, '#e8d3a4', { w: 0.4, h: 0.36, towers: [1] }], [0.22, -0.74, 0, '#c98a6c', { w: 0.28, h: 0.4, towers: [0], floors: 4 }], [0.72, -0.66, 0, '#d9c3a0', { w: 0.36, h: 0.34, towers: [-1], dome: true }],
-    [-0.74, -0.2, 0, '#b8694f', { w: 0.44, h: 0.38, towers: [1] }], [-0.18, -0.2, 0, '#f1e6cc', { w: 0.36, h: 0.42, towers: [-1, 1], roof: '#6b5a56' }], [0.21, -0.2, 0, '#8f9a94', { w: 0.32, h: 0.38, towers: [0], dome: true }], [0.76, -0.2, 0, '#d7a86c', { w: 0.42, h: 0.42, towers: [-1] }],
-    [-0.86, 0.36, Math.PI / 2, '#ecdcb8', { w: 0.4, h: 0.32, towers: [-1], dome: true }], [0.88, 0.36, -Math.PI / 2, '#bf7a5c', { w: 0.4, h: 0.32, towers: [1] }],
-  ]
-  for (const [x, z, turn, wall, look] of LOTS) { const p = palace(kit, kit.group(g, x, 0.015, z), wall, look); p.rotation.y = turn }
-  brickChurch(kit, kit.group(g, -0.72, 0.015, -0.68))
-  // The square with its fountain, some trees that are just out, and the dragons.
-  kit.disk(g, '#bcb4a4', 0.15, 0.035, 0, 0.015, 0.4, 0.15, 20); kit.disk(g, kit.water('#4f9ab8', '#c5e8ee'), 0.125, 0.012, 0, 0.044, 0.4, 0.125, 20); kit.disk(g, '#5d7a6c', 0.02, 0.15, 0, 0.04, 0.4, 0.014, 8); kit.disk(g, '#5d7a6c', 0.03, 0.014, 0, 0.17, 0.4, 0.075, 14); kit.ball(g, '#5d7a6c', 0.024, 0, 0.205, 0.4, 0.034)
-  for (const [x, z, i] of [[-0.42, 0.24, 0], [0.42, 0.24, 1], [-0.5, 0.98, 2], [0.52, 0.98, 3], [-0.98, 0.72, 4], [1.0, 0.68, 5]]) birch(kit, g, x, 0.01, z, 0.3, i)
-}
