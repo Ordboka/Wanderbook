@@ -53,7 +53,7 @@ export function makeKit() {
   const land: Land = { reach: 0, wide: 1, /** Is this spot on the island, and not too close to its rim? */ inside: (_x: number, _z: number, _rim = 0) => false }
 
   /** What people drive here. The world fills it in. */
-  const traffic: { fleet?: Fleet } = {}, pick = picker()
+  const traffic: { fleet?: Fleet; place?: string } = {}, pick = picker()
 
   function paint(c: Paint): T.Material {
     if (typeof c !== 'string') return c
@@ -415,7 +415,7 @@ export function makeKit() {
     return g
   }
   /** Drives along +x. In traffic it is one of those that people have here (see cars.ts). What carries something on its roof, has somebody in it or is from the past keeps its shape: say which, or 'plain'. `userData.roof` is where its roof is. */
-  function car(p: Parent, color: string, x = 0, y = 0, z = 0, body: Body = pick(traffic.fleet)) {
+  function car(p: Parent, color: string, x = 0, y = 0, z = 0, body: Body = pick(traffic.fleet, traffic.place)) {
     const g = live(p, x, y, z)
     g.userData.body = body
     g.userData.roof = BODIES[body]({ box, cut, disk, glow }, g, color)

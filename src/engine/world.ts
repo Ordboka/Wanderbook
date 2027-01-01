@@ -151,7 +151,7 @@ export class World {
     let ground: Ground | undefined
     const out = def.outside && { wide: 1.27, ...def.outside }
     if (out) this.kit.land.wide = out.wide
-    this.kit.traffic.fleet = fleets.get(info)
+    Object.assign(this.kit.traffic, { fleet: fleets.get(info), place: info.name })
     const sound = new Proxy(loud, { get: (o, k: keyof Sound) => (this.hush && typeof o[k] === 'function' ? () => {} : o[k]) })
     const inOrder = (show: Show) => ({ ...show, cues: [...(show.cues ?? [])].sort((a, b) => a[0] - b[0]) })
     const tools: World3D = {
