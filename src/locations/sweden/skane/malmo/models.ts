@@ -36,9 +36,9 @@ export function timbered(kit: Kit, p: P, x: number, z: number, w: number, d: num
 
 // ---------- the tower ----------
 /** One block of the tower: five storeys, five sides, and one of the corners is the spine. `k` is its size. */
-export function cube(kit: Kit, p: P, k = 1, lit = true) {
+export function cube(kit: Kit, p: P, k = 1, lit = true, nr = 0) {
   const g = kit.live(p), w = 0.22 * k, d = 0.2 * k, h = 0.36 * k, shape = (s: number, y: number, t: number, c: Paint) => kit.area(g, c, [[-w * s, -d * s], [w * s, -d * s], [w * s, d * 0.72 * s], [0, d * 1.32 * s], [-w * s, d * 0.72 * s]], { y, h: t, soft: false })
-  shape(0.93, 0, h * 0.985, '#cfd8dd'); const each = h / 5; for (let i = 0; i < 5; i++) { shape(1, i * each + each * 0.55, each * 0.45, i % 2 ? '#f4f6f5' : '#fbfcfa'); if (lit) for (const [z, n] of [[-d * 0.94, 5]] as const) for (let q = 0; q < n; q++) kit.box(g, dice(q + i * 7, k + g.id % 5) > 0.45 ? kit.window : kit.windowOff, w * 0.26, each * 0.42, 0.006 * k, ((q + 0.5) / n - 0.5) * w * 1.85, i * each + each * 0.08, z) }
+  shape(0.93, 0, h * 0.985, '#cfd8dd'); const each = h / 5; for (let i = 0; i < 5; i++) { shape(1, i * each + each * 0.55, each * 0.45, i % 2 ? '#f4f6f5' : '#fbfcfa'); if (lit) for (const [z, n] of [[-d * 0.94, 5]] as const) for (let q = 0; q < n; q++) kit.box(g, dice(q + i * 7, k + nr % 5) > 0.45 ? kit.window : kit.windowOff, w * 0.26, each * 0.42, 0.006 * k, ((q + 0.5) / n - 0.5) * w * 1.85, i * each + each * 0.08, z) }
   if (lit) for (const s of [-1, 1]) for (let i = 0; i < 5; i++) for (let q = 0; q < 4; q++) kit.box(g, dice(q + i * 5, s) > 0.45 ? kit.window : kit.windowOff, 0.006 * k, each * 0.42, d * 0.3, s * w * 0.94, i * each + each * 0.08, ((q + 0.5) / 4 - 0.56) * d * 1.6)
   // The white steel outside, which holds it all together.
   if (lit) for (const s of [-1, 1]) kit.rod(g, WHITE, [0, h * 0.02, d * 1.62], [s * w, h * 0.98, d * 0.74], 0.008 * k)
@@ -47,7 +47,7 @@ export function cube(kit: Kit, p: P, k = 1, lit = true) {
 export const FLOOR = 0.4, QUARTER = Math.PI / 2
 /** The whole of it. `twist(k)` turns every block by its share of a quarter; `rise(i, k)` says how far block `i` has come up. */
 export function torso(kit: Kit, p: P, k = 1, lit = true) {
-  const g = kit.live(p), blocks = Array.from({ length: 9 }, (_, i) => { const c = cube(kit, g, k, lit); c.position.y = i * FLOOR * k; return c })
+  const g = kit.live(p), blocks = Array.from({ length: 9 }, (_, i) => { const c = cube(kit, g, k, lit, i); c.position.y = i * FLOOR * k; return c })
   if (lit) { const top = blocks[8]; kit.box(top, '#dfe5e6', 0.2, 0.04, 0.2, 0, 0.36, 0); kit.rod(top, '#c4cbd0', [0.05, 0.4, 0.02], [0.05, 0.54, 0.02], 0.006) }
   // Between two blocks is a floor for the machines, set back.
   for (let i = 0; i < 9; i++) kit.disk(blocks[i], '#8c99a3', 0.13 * k, 0.045 * k, 0, 0.358 * k, 0, 0.13 * k, 10)
