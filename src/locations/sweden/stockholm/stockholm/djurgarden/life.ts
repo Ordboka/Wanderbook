@@ -9,6 +9,7 @@ import { flag } from '../../../shared'
 import { jetty, steamer, yacht } from '../../models'
 import { ferry, tramcar } from '../models'
 import { ground, out, ways, wet } from './ground'
+import { DEEP } from './vasa'
 
 /** The old number 7: one car, blue below and cream above, with a door at both ends. */
 export function oldTram(kit: Kit, g: T.Object3D) {
@@ -58,6 +59,6 @@ export function life({ kit, root, every }: World3D) {
   every((t) => { const k = (t % 60) / 60, u = k < 0.1 ? 0 : k < 0.5 ? ramp(k, 0.1, 0.5) : k < 0.56 ? 1 : 1 - ramp(k, 0.56, 1); line.getPointAt(u, p); line.getTangentAt(u, q); boat.position.set(p.x, 0.012 + 0.005 * Math.sin(t * 2), p.z); boat.rotation.y = Math.atan2(-q.z, q.x); const s = 1 - ramp(u, 0.94, 1); boat.visible = s > 0.02; boat.scale.setScalar(Math.max(0.01, s)) })
   { const g = jetty(kit, root, 0.5, 0.2); g.position.set(-12.45, 0.18, 3.05); g.rotation.y = -2.0 }
   flag(kit, root, -12.1, ground(-12.1, 2.75), 2.75, 0.55)
-  for (let i = 0, k = 0; i < 900 && k < 34; i++) { const x = (dice(i, 31) * 2 - 1) * 19, z = (dice(i, 32) * 2 - 1) * 13; if (out(x, z) > 0.92 || Math.hypot(x + 12.9, z - 4) < 1.3 || Math.hypot(x + 11.4, z + 8) < 1.3 || (x > 8 && z < 1)) continue; const d = wet(x, z); if (d > -0.12 || d < -0.2 || ways.near(x, z).d < 0.35) continue; k++; const e = 0.1, a = Math.atan2(wet(x + e, z) - wet(x - e, z), wet(x, z + e) - wet(x, z - e)), g = i % 3 ? kit.boat(root, x, z, { color: ['#ffffff', '#9c5a32', '#e8e2d2', '#2f5f8f'][k % 4], len: 0.3, turn: a }) : yacht(kit, root, 0.36, ['#ffffff', '#24466e'][k % 2], true); g.position.set(x, 0.01, z); g.rotation.y = a; g.userData.live = false }
+  for (let i = 0, k = 0; i < 900 && k < 34; i++) { const x = (dice(i, 31) * 2 - 1) * 19, z = (dice(i, 32) * 2 - 1) * 13; if (out(x, z) > 0.92 || Math.hypot(x + 12.9, z - 4) < 1.3 || Math.hypot(x + 11.4, z + 8) < 1.3 || Math.hypot(x - DEEP[0], z - DEEP[1]) < 2.1 || (x > 8 && z < 1)) continue; const d = wet(x, z); if (d > -0.12 || d < -0.2 || ways.near(x, z).d < 0.35) continue; k++; const e = 0.1, a = Math.atan2(wet(x + e, z) - wet(x - e, z), wet(x, z + e) - wet(x, z - e)), g = i % 3 ? kit.boat(root, x, z, { color: ['#ffffff', '#9c5a32', '#e8e2d2', '#2f5f8f'][k % 4], len: 0.3, turn: a }) : yacht(kit, root, 0.36, ['#ffffff', '#24466e'][k % 2], true); g.position.set(x, 0.01, z); g.rotation.y = a; g.userData.live = false }
   const gulls = Array.from({ length: 6 }, (_, i) => ({ g: kit.gull(root, 0, 0, 0, 0.36), x: [-13.2, -1, 12][i % 3], z: [5.5, 10.9, 6][i % 3] })); every((t) => gulls.forEach(({ g, x, z }, i) => { const a = t * 0.45 + i * 1.3; g.position.set(x + Math.cos(a) * (0.9 + i * 0.08), 1.9 + 0.14 * Math.sin(t * 0.8 + i) + i * 0.05, z + Math.sin(a) * 0.8); g.rotation.y = -a - Math.PI / 2; g.flap(t * 8 + i) }))
 }

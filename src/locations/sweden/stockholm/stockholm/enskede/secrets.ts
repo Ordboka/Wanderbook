@@ -9,11 +9,12 @@ import { globe } from '../models'
 import { ground } from './ground'
 import { WHITE, around, lump } from './models'
 import { at, here, spot } from './sights'
+import { aside } from './sun'
 
 type Stage = World3D
 export function secrets(s: Stage) { skyview(s); girl(s); song(s); tree(s); snow(s); nisse(s); angel(s); candles(s) }
 
-/** Globen itself stands still here. The Sun and its planets will move in later, and then it gets a show of its own. */
+/** Globen itself stands still here. When it is the Sun, in sun.ts, it does not move either. */
 function skyview({ kit, root, sound, sparks, secret }: Stage) {
   const X = -0.34, Z = -8.72, R = 0.78, y = ground(X, Z) - 0.01, stand = kit.group(root, X, y, Z); globe(kit, stand, R); kit.disk(root, '#cfcabf', 1.0, 0.015, X, y, Z, 1.0, 40)
   const g = kit.live(root, X, y + R * 0.82, Z), LOW = 1.72, HIGH = 0.16; g.rotation.y = -0.62 // the rails run up towards the south-west
@@ -39,7 +40,7 @@ function skyview({ kit, root, sound, sparks, secret }: Stage) {
 
 /** She starts alone. Then the others come in, and the lights. The tune is our own. */
 function girl({ kit, root, sound, secret }: Stage) {
-  const g = at(kit, root, -0.5, -7.62, -0.2); kit.disk(g, '#4a5260', 0.34, 0.05, 0, 0, -0.02, 0.33, 28); kit.disk(g, '#5a6472', 0.3, 0.006, 0, 0.05, -0.02, 0.3, 28)
+  const g = at(kit, root, -0.5, -7.62, -0.2); aside.length = 0; aside.push(g); kit.disk(g, '#4a5260', 0.34, 0.05, 0, 0, -0.02, 0.33, 28); kit.disk(g, '#5a6472', 0.3, 0.006, 0, 0.05, -0.02, 0.3, 28)
   const her = actor(kit, g, '#f4efe4', { skirt: '#f4efe4', hair: '#a5713f', size: 0.6 }); her.at(0, 0.055, 0.02, 0); kit.ball(her.d, '#a5713f', 0.07, 0, 0.39, -0.055, 0.1, 0.05); kit.rod(g, '#26262e', [0.07, 0.05, 0.12], [0.02, 0.26, 0.1], 0.006); kit.ball(g, '#26262e', 0.02, 0.02, 0.265, 0.1)
   const band = ([[-0.5, 0.04], [-0.38, -0.24], [-0.14, -0.34], [0.14, -0.34], [0.38, -0.24], [0.5, 0.04]] as P2[]).map(([x, z], i) => { const a = actor(kit, g, '#26272c', { hair: ['#6d4630', '#e2c07a', '#4a3528'][i % 3], skirt: i % 2 ? '#26272c' : undefined, size: 0.52 }); a.at(x, 0, z, Math.atan2(-x, 0.5 - z)); const v = kit.live(a.d, -0.09, 0.35, 0.09); v.rotation.set(0.2, 0.5, 0.1); kit.ball(v, '#9c5a2c', 0.035, 0, 0, 0, 0.014, 0.055); kit.box(v, '#3a2a22', 0.012, 0.01, 0.13, 0, 0.012, 0.07); const bow = kit.live(a.R, 0.02, -0.18, 0); kit.rod(bow, '#e9dcc0', [0, 0, 0], [-0.19, 0.03, 0.02], 0.005); return a })
   const lamps = Array.from({ length: 5 }, (_, n) => { const o = kit.live(g); for (let i = 0; i < 14; i++) { const k = n * 14 + i; if (i % 2) { const u = -1.7 + 2.1 * dice(k, 5), v = -0.45 + 1.1 * dice(k, 6), q = g.worldToLocal(new T.Vector3(-0.34 + 0.8 * Math.cos(v) * Math.sin(u), ground(-0.34, -8.72) + 0.63 + 0.8 * Math.sin(v), -8.72 + 0.8 * Math.cos(v) * Math.cos(u))); kit.ball(o, kit.lit(['#ffe09a', '#ffcf70'][k % 2]), 0.024, q.x, q.y, q.z); continue } const a = 0.3 + dice(k, 1) * 2.5, r = 0.62 + 0.5 * dice(k, 2); kit.ball(o, kit.lit(['#fff2c4', '#ffe09a', '#ffffff'][k % 3]), 0.014, Math.cos(a) * r, 0.1 + 0.16 * dice(k, 3), Math.sin(a) * r * 0.55 + 0.12) } return o }), beams = [-1, 1].map((s) => { const o = kit.live(g, s * 0.1, 0.3, 0); kit.halo(o, '#ffe9b8', 0.7, 0, 0, 0.05, { always: true, strength: 0.3 }); return o })

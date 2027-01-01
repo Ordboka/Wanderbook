@@ -119,7 +119,7 @@ function station({ kit, root, sound, sparks, act }: Stage) {
       show(hot, ramp(t, 10, 10.8) * (1 - gone)); const ok = ramp(t, 10.9, 11.5) * (1 - ramp(t, 15, 15.6)); clerk.seen(1); clerk.at(0.13 + (1 - ok) * 0.008 * Math.sin(t * 40), 0.02, 0.1, lerp(0.1, 0.35, ok)); clerk.arms(lerp(1.5, 0.3, ok) + 2.4 * hold(t, 11.5, 11.9, 14, 14.4), lerp(1.5, 0.3, ok) + 2.4 * hold(t, 11.5, 11.9, 14, 14.4)); show(coat, 1 - ok)
     },
     idle(t) { walk(t, 1) },
-    focus: 0.095, look: eye, walk: [[0, 26, 26], [9, 20, 24]], photo: 2.6,
+    focus: 0.095, look: eye, walk: [[0, 0, 30], [4.4, 0, 32], [6.2, 16, 56], [8.6, 16, 54], [10.4, 20, 28]], photo: 2.6,
   })
   eye.position.set(g.position.x, g.position.y + 0.3, g.position.z)
 }

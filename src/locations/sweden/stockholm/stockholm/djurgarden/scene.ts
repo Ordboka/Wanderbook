@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { country } from './country'
 import { G, R, SQ, at, ground, land, out, start, terrain } from './ground'
 import { life } from './life'
 import place from './location'
@@ -7,6 +8,7 @@ import { secrets } from './secrets'
 import { sights } from './sights'
 import { more } from './more'
 import { bare, town } from './town'
+import { vasa } from './vasa'
 
 export default defineScene(place, {
   // From the water in the south-west, where the ferry comes from: the funfair first, then the hill of Skansen, and then only green.
@@ -22,6 +24,6 @@ export default defineScene(place, {
       return ['#8fc05a', '#9aca64', '#84b753', '#a5d070'][Math.floor(k * 4)]
     })
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, out(x, z) < 1 ? ground(x, z) : G, z) })
-    sights(world); more(world); secrets(world); town(world); life(world)
+    sights(world); vasa(world); country(world); more(world); secrets(world); town(world); life(world)
   },
 })

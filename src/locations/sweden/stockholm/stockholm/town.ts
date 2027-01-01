@@ -10,10 +10,9 @@ import { bus as anyBus } from '@/locations/norway/vehicles'
 import { doll, flag, home } from '../../shared'
 import { bus, train } from '../../vehicles'
 import { steamer, yacht } from '../models'
-import { DEEP, G, PALACE, R, SKANSEN, TRAMLINE, TRAM_SIDE, kept, street, track, ways, wet, type Ground } from './land'
+import { BALL, G, LIFT, PALACE, PLATTAN, R, SKANSEN, VASA, TRAMLINE, TRAM_SIDE, kept, street, track, ways, wet, type Ground } from './land'
 import { LANE, ROUND, SPEED, STOP, WALKS, cars, driven } from './lanes'
-import { COPPER, WHITE, balloon, belfry, central, chapman, domed, dramaten, farm, ferry, german, grand, hogalid, kaknas, kastell, klara, library, lilac, liner, museum, nobles, nordic, old, opera, parliament, riddarholm, seglora, sofia, stadium, stone, storkyrkan, tramcar, trumpet, windmill } from './models'
-import { busy } from './stage'
+import { COPPER, WHITE, balloon, belfry, central, chapman, domed, dramaten, farm, ferry, german, globe, grand, hogalid, kaknas, kastell, klara, library, lift, lilac, liner, museum, nobles, nordic, old, opera, palace, parliament, riddarholm, seglora, sofia, stadium, stone, storkyrkan, tramcar, triangles, trumpet, vasaMuseum, windmill } from './models'
 
 type Env = Pick<World3D, 'kit' | 'root' | 'every' | 'waters'>
 /** Parks and woods: [x, z, half the width, half the depth]. The rest of the inner city is paved. */
@@ -39,13 +38,18 @@ export function town(env: Env, ground: Ground) {
 
   // ---------- what everybody would look for ----------
   plaza('#cdbfa6', PALACE[0] - 1.65, PALACE[1] + 0.12, 1.5, 1.15); plaza('#c9b99c', -3.0, 0.42, 1.2, 0.5) // the outer court, and Stortorget
-  put(storkyrkan(kit, root), [-3.05, -0.05]); put(german(kit, root), [-1.85, 1.75]); put(riddarholm(kit, root), [-6.8, 1.2], 1.45); put(nobles(kit, root), [-5.3, -0.1], 0.1); put(parliament(kit, root), [-4.55, -3.0], 0.62)
+  put(palace(kit, root), PALACE); put(storkyrkan(kit, root), [-3.05, -0.05]); put(german(kit, root), [-1.85, 1.75]); put(riddarholm(kit, root), [-6.8, 1.2], 1.45); put(nobles(kit, root), [-5.3, -0.1], 0.1); put(parliament(kit, root), [-4.55, -3.0], 0.62)
   put(carries(central(kit, root), 'stockholm', 'malmo', 'night'), [-9.25, -5.05], 0.27, 0.68); put(klara(kit, root), [-6.75, -5.75], 0.3, 0.9); put(opera(kit, root), [-3.0, -5.2], 0.05); put(museum(kit, root), [2.3, -4.0], -0.35, 0.85); put(grand(kit, root), [0.85, -5.15], -0.12, 0.85); put(dramaten(kit, root), [1.6, -8.85], -0.1, 0.95)
-  put(nordic(kit, root), [9.35, -3.7], 0.05); put(domed(kit, root, '#e5b95a', '#5f6b6a'), [1.65, 9.35], 0.1); put(sofia(kit, root), [6.3, 12.5]); put(hogalid(kit, root), [-15.2, 6.6], 0.4); put(domed(kit, root, '#e8c06a', COPPER, 0.85), [2.95, -9.8], -0.2); put(domed(kit, root, '#f0ead8', '#d9d2bf', 0.9), [-10.8, -12.95], 0.4)
+  put(nordic(kit, root), [9.35, -3.7], 0.05); put(vasaMuseum(kit, root), VASA, 0.25); put(domed(kit, root, '#e5b95a', '#5f6b6a'), [1.65, 9.35], 0.1); put(sofia(kit, root), [6.3, 12.5]); put(hogalid(kit, root), [-15.2, 6.6], 0.4); put(domed(kit, root, '#e8c06a', COPPER, 0.85), [2.95, -9.8], -0.2); put(domed(kit, root, '#f0ead8', '#d9d2bf', 0.9), [-10.8, -12.95], 0.4)
   put(library(kit, root), [-7.15, -13.1], 0.3); put(stadium(kit, root), [2.9, -15.35], -0.35); put(kaknas(kit, root), [18.65, -6.2]); put(kastell(kit, root), [8.1, 3.55]); put(chapman(kit, root), [2.98, 1.55], -1.62, 1, 0.01)
   { const g = put(kit.group(root), [5.9, -1.25], 0.2); kit.box(g, '#d98a5a', 1.3, 0.2, 0.34); for (let i = 0; i < 6; i++) { kit.cone(g, '#8f9a9c', 0.16, 0.1, -0.5 + i * 0.2, 0.2, 0, 4); kit.box(g, kit.window, 0.05, 0.05, 0.05, -0.5 + i * 0.2, 0.27, 0) } } // Moderna museet, with its lanterns
   { const g = put(kit.group(root), [3.65, 8.4], 0.05); kit.box(g, '#a5523a', 1.25, 0.3, 0.3); for (let i = 0; i < 11; i++) for (const y of [0.05, 0.17]) kit.box(g, kit.window, 0.055, 0.08, 0.31, -0.55 + i * 0.11, y, 0); kit.box(g, '#5a4a44', 1.28, 0.03, 0.33, 0, 0.3, 0) } // Fotografiska, once the customs house
-  // Sergels torg: glass by night, black and white by day. The square itself belongs to its show.
+  // The lift at Slussen: a black tower, and a footbridge to the top of the cliff.
+  { const base = ground(...LIFT), top = Math.max(ground(LIFT[0], LIFT[1] + 0.95), ground(LIFT[0], LIFT[1] + 0.8)) + 0.02; lift(kit, put(kit.group(root), LIFT, Math.PI), top - base, 0.74) }
+  // Globen, white and round, in a ring of trees.
+  { const g = put(kit.group(root), BALL, 0, 1, G + 0.233); globe(kit, g, 1.35).g.position.y = 0.006; kit.disk(g, '#cfc3ad', 2.5, 0.012, 0, -0.004, 0, 2.55, 48); for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (Math.sin(a) < 0.62) kit.tree(g, Math.cos(a) * 2.42, Math.sin(a) * 2.42, 0.3 + 0.08 * dice(i, 1), 0, i % 3 ? '#8fc05a' : '#7fb553') } }
+  // Sergels torg: glass by night, black and white by day. The square can be rolled up, for whoever plays on it.
+  { const g = kit.live(root, PLATTAN[0], G + 0.016, PLATTAN[1]); g.scale.setScalar(0.68); triangles(kit, g, 2.3, 1.5, 12) }
   { const g = put(kit.group(root), [-5.35, -7.55]); kit.disk(g, '#8fb4bf', 0.28, 0.03, 0, 0, 0, 0.28, 28); kit.disk(g, kit.water('#5f9db5', '#bfe6ee'), 0.24, 0.032, 0, 0, 0, 0.24, 28); kit.disk(g, kit.glow('#cfe9ff', '#b7d3dc'), 0.062, 1.0, 0, 0, 0, 0.062, 12); for (let i = 0; i < 9; i++) kit.disk(g, '#eef6f7', 0.07, 0.012, 0, 0.1 + i * 0.105, 0, 0.07, 12) }
   { const g = put(kit.group(root), [-6.6, -6.42], 0.02); kit.box(g, '#c9cfcd', 2.0, 0.42, 0.24); for (let f = 0; f < 4; f++) kit.box(g, kit.window, 1.96, 0.06, 0.25, 0, 0.04 + f * 0.1, 0); for (let i = 0; i < 14; i++) kit.box(g, '#dfe3e0', 0.02, 0.435, 0.26, -0.95 + i * 0.146, 0, 0) } // Kulturhuset
   for (let i = 0; i < 5; i++) put(trumpet(kit, root, i), [-8.55, -8.95 - i * 0.6], 0.08)
@@ -121,15 +125,18 @@ function gronaLund({ kit, root, every }: Env, ground: Ground) {
 function skansen({ kit, root, every }: Env, ground: Ground) {
   const [X, Z] = SKANSEN, at = <O extends T.Object3D>(o: O, x: number, z: number, turn = 0, s = 1) => { o.position.set(X + x, ground(X + x, Z + z) - 0.012, Z + z); o.rotation.y = turn; o.scale.setScalar(s); return o }
   const still = <O extends T.Object3D>(o: O) => { o.userData.live = false; return o }
-  still(at(seglora(kit, root), -0.35, -1.25, 0.2, 1)); still(at(belfry(kit, root), 0.55, -1.2, 0, 1)); const mill = at(windmill(kit, root), 1.3, -0.95, 0.2, 1); every((t) => (mill.sails.rotation.z = t * 0.5))
+  still(at(seglora(kit, root), -0.35, -1.25, 0.2, 1)); home(kit, root, 'falu', X + 0.1, Z + 0.25, { w: 0.66, d: 0.44, h: 0.3, y: ground(X + 0.1, Z + 0.25) - 0.02, turn: 0, i: 2, chimney: true }); still(at(belfry(kit, root), 0.55, -1.2, 0, 1)); const mill = at(windmill(kit, root), 1.3, -0.95, 0.2, 1); every((t) => (mill.sails.rotation.z = t * 0.5))
   for (const [x, z, t, i] of [[-1.4, -0.85, 0.4, 0], [-1.65, -0.3, 1.3, 1], [-1.1, -1.35, -0.2, 2], [1.7, -0.35, -1.2, 3], [1.75, 0.3, -1.4, 4]]) still(at(farm(kit, root, i), x, z, t, 0.95))
   { const g = at(kit.group(root), 0.1, -1.75, 0); kit.box(g, '#a5523a', 0.15, 0.75, 0.15); kit.box(g, WHITE, 0.18, 0.03, 0.18, 0, 0.75, 0); kit.lathe(g, '#8a4a34', [[0.12, 0], [0.07, 0.07], [0.03, 0.12], [0, 0.26]], 0, 0.78, 0, 8) } // Bredablick
 }
 
 /** Three years of school are over: a lorry with birch leaves on its sides, white caps, and far too much music. It is June, so there is one in every street. */
-function party(kit: Kit, g: T.Object3D, every: World3D['every']) {
+export function lorry(kit: Kit, g: T.Object3D) {
   kit.box(g, '#2f6fb0', 0.13, 0.15, 0.14, 0.17, 0.045, 0); kit.box(g, '#22303a', 0.02, 0.06, 0.12, 0.231, 0.115, 0); kit.box(g, '#8a7a68', 0.32, 0.03, 0.15, -0.07, 0.06, 0); for (const s of [-1, 1]) { kit.box(g, '#e9e4d8', 0.32, 0.075, 0.012, -0.07, 0.08, s * 0.078); for (let i = 0; i < 5; i++) kit.ball(g, i % 2 ? '#8fc05a' : '#6fa54b', 0.036, -0.2 + i * 0.066, 0.145, s * 0.08) } for (let i = 0; i < 2; i++) kit.ball(g, '#7fb553', 0.045, -0.235, 0.14, i ? 0.05 : -0.05)
   for (const x of [0.16, -0.15]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.036, 0.024, x, 0.036, s * 0.06, 0.036, 10).rotation.x = Math.PI / 2
+}
+function party(kit: Kit, g: T.Object3D, every: World3D['every']) {
+  lorry(kit, g)
   const kids = Array.from({ length: 6 }, (_, i) => { const q = kit.live(g, -0.17 + (i % 3) * 0.085, 0.09, i < 3 ? -0.035 : 0.035); kit.disk(q, i % 2 ? '#24305a' : '#ffffff', 0.02, 0.075, 0, 0, 0, 0.016, 8); kit.ball(q, '#f0c09a', 0.021, 0, 0.09, 0); kit.disk(q, '#ffffff', 0.026, 0.012, 0, 0.102, 0, 0.028, 10); return q }); every((t) => kids.forEach((q, i) => (q.position.y = 0.09 + 0.045 * Math.abs(Math.sin(t * 5.5 + i * 1.7)))))
 }
 function traffic({ kit, root, every, waters }: Env, ground: Ground) {
@@ -164,11 +171,11 @@ function water({ kit, root, every }: Env) {
   add(steamer(kit, root, 1.05), SEA, 0.55); add(steamer(kit, root, 0.9), SEA, 0.5); add(ferry(kit, root), HOP, 0.34); add(ferry(kit, root), HOP, 0.34); add(yacht(kit, root, 0.55), SEA, 0.3, 0.08); add(kit.boat(root, 0, 0, { color: '#9c5a32', len: 0.38 }), SEA, 0.22)
   add(steamer(kit, root, 0.95), LAKE, 0.5); add(yacht(kit, root, 0.5), LAKE, 0.28, 0.08); add(yacht(kit, root, 0.45, '#24466e'), LAKE, 0.26, 0.08); add(kit.boat(root, 0, 0, { color: '#ffffff', len: 0.38 }), LAKE, 0.22); add(yacht(kit, root, 0.42, '#8a2f2a'), NORTH, 0.24, 0.06, 2); add(kit.boat(root, 0, 0, { color: '#2f5f8f', len: 0.38 }), NORTH, 0.22, 0, 2)
   for (let i = 0; i < 4; i++) { const g = kit.live(root); kit.area(g, ['#e0503c', '#f2c23a', '#3f9a8a'][i % 3], [[-0.15, 0], [0, -0.03], [0.15, 0], [0, 0.03]], { y: 0, h: 0.03 }); kit.disk(g, '#3f5a8a', 0.02, 0.06, 0, 0.02, 0, 0.018, 8); kit.ball(g, '#f0c09a', 0.021, 0, 0.1, 0); const oar = kit.live(g, 0.02, 0.07, 0); kit.rod(oar, '#f4f1e6', [0, 0, -0.1], [0, 0, 0.1], 0.004); every((t) => (oar.rotation.x = 0.5 * Math.sin(t * 4 + i))); add(g, BAY, 0.17, 0, 3) }
-  every((t) => fleet.forEach((b, i) => { const { g, c, lean } = b; spot(b, t, p); c.getTangentAt((b.off + (t * b.rounds) / TIME) % 1, q); g.position.set(p.x, 0.012 + 0.006 * Math.sin(t * 1.7 + i), p.z); g.rotation.set(lean, Math.atan2(-q.z, q.x), 0, 'YXZ'); g.visible = !(busy.deep > 0.5 && Math.hypot(p.x - DEEP[0], p.z - DEEP[1]) < 3.6) }))
+  every((t) => fleet.forEach((b, i) => { const { g, c, lean } = b; spot(b, t, p); c.getTangentAt((b.off + (t * b.rounds) / TIME) % 1, q); g.position.set(p.x, 0.012 + 0.006 * Math.sin(t * 1.7 + i), p.z); g.rotation.set(lean, Math.atan2(-q.z, q.x), 0, 'YXZ') }))
   // At the quays: the white boats in a row, a ferry to Finland, and small ones wherever there is a ring in the wall.
   for (const [x, z, t, len] of [[0.55, -4.32, -0.12, 0.8], [6.4, -5.86, 0.02, 0.9], [7.7, -5.82, -0.04, 0.75]]) if (wet(x, z) < 0) { const g = steamer(kit, root, len); g.position.set(x, 0.01, z); g.rotation.y = t; g.userData.live = false }
   { const g = liner(kit, root, 2.7, '#c8202c', '#c8202c'); g.position.set(10.35, 0.01, 7.4); g.rotation.y = -0.1; g.userData.live = false }
-  for (let i = 0, k = 0; i < 500 && k < 46; i++) { const x = -19 + 34 * dice(i, 31), z = -6 + 13 * dice(i, 32), d = wet(x, z); if (d > -0.1 || d < -0.2 || [SEA, LAKE, HOP, NORTH, BAY].some((c) => c.getSpacedPoints(60).some((o) => Math.hypot(o.x - x, o.z - z) < 0.5)) || Math.hypot(x - DEEP[0], z - DEEP[1]) < 2.6 || Math.hypot(x + 10.8, z - 0.2) < 2 || kept(x, z, 0.15) || driven(x, z, 0.2)) continue; k++; const e = 0.1, a = Math.atan2(wet(x + e, z) - wet(x - e, z), wet(x, z + e) - wet(x, z - e)), g = i % 3 ? kit.boat(root, x, z, { color: ['#ffffff', '#9c5a32', '#e8e2d2', '#2f5f8f'][k % 4], len: 0.3, turn: a }) : yacht(kit, root, 0.36, ['#ffffff', '#24466e'][k % 2], true); g.position.set(x, 0.01, z); g.rotation.y = a; g.userData.live = false }
+  for (let i = 0, k = 0; i < 500 && k < 46; i++) { const x = -19 + 34 * dice(i, 31), z = -6 + 13 * dice(i, 32), d = wet(x, z); if (d > -0.1 || d < -0.2 || [SEA, LAKE, HOP, NORTH, BAY].some((c) => c.getSpacedPoints(60).some((o) => Math.hypot(o.x - x, o.z - z) < 0.5)) || Math.hypot(x + 10.8, z - 0.2) < 2 || kept(x, z, 0.15) || driven(x, z, 0.2)) continue; k++; const e = 0.1, a = Math.atan2(wet(x + e, z) - wet(x - e, z), wet(x, z + e) - wet(x, z - e)), g = i % 3 ? kit.boat(root, x, z, { color: ['#ffffff', '#9c5a32', '#e8e2d2', '#2f5f8f'][k % 4], len: 0.3, turn: a }) : yacht(kit, root, 0.36, ['#ffffff', '#24466e'][k % 2], true); g.position.set(x, 0.01, z); g.rotation.y = a; g.userData.live = false }
   const gulls = Array.from({ length: 8 }, (_, i) => ({ g: kit.gull(root, 0, 0, 0, 0.36), x: [1.2, -11, 7][i % 3], z: [-1.8, 1.2, 5][i % 3] })); every((t) => gulls.forEach(({ g, x, z }, i) => { const a = t * 0.45 + i * 1.3; g.position.set(x + Math.cos(a) * (0.9 + i * 0.08), 1.3 + 0.14 * Math.sin(t * 0.8 + i) + i * 0.05, z + Math.sin(a) * 0.8); g.rotation.y = -a - Math.PI / 2; g.flap(t * 8 + i) }))
 }
 

@@ -8,7 +8,7 @@ import { bus as anyBus } from '@/locations/norway/vehicles'
 import { doll, flag, home } from '../../../shared'
 import { bus, train } from '../../../vehicles'
 import { steamer, yacht } from '../../models'
-import { COPPER, SLATE, WHITE, domed, ferry, hip, lift, lilac, liner, old, panes, ridge, stone } from '../models'
+import { COPPER, SLATE, WHITE, domed, ferry, hip, lilac, liner, old, panes, ridge, stone } from '../models'
 import { G, R, SQ, ground, out, soder, street, ways, wet } from './ground'
 
 type Env = Pick<World3D, 'kit' | 'root' | 'every'>
@@ -19,7 +19,7 @@ export const green = (x: number, z: number) => !soder(x, z) ? z < 8 || x < -4 : 
 const KEEP: [number, number, number, number][] = [
   [-3.9, 5.6, 1.1, 1.05], [-3.9, 6.7, 0.5, 0.3], [-12.1, 2.9, 1.0, 0.75], [16.6, -0.75, 1.2, 1.15], [17.5, 5.3, 0.85, 0.75], [17.5, 6.1, 0.7, 0.5], [13.3, 7.8, 1.15, 0.75], [-0.8, 3.45, 0.85, 0.65], [-0.8, 4.75, 0.75, 0.8], [-15.5, 2.95, 0.75, 0.65], [3.8, 2.2, 1.55, 1.25], [10.1, 9.45, 0.98, 0.5],
   [-9.05, 5.45, 0.75, 0.75], [3.7, -4.45, 0.85, 0.65], [3.7, -5.6, 0.85, 0.85], [-10.5, 2.75, 0.6, 0.65], [3.8, 3.8, 0.8, 0.7], [-1.3, 7.75, 0.75, 0.55], [1.23, 8.75, 0.5, 0.42], [-2.75, 6.95, 0.45, 0.5], [-10.75, 1.3, 0.85, 0.55],
-  [-9.9, -0.7, 0.75, 0.75], [4.7, 8.45, 0.75, 0.45], [-0.1, -1.35, 0.45, 0.42], [2.85, 10.35, 0.38, 0.2], [-3.1, 7.25, 0.55, 0.3], [-8.45, 7.06, 0.7, 0.2], [0.35, 9.0, 0.35, 0.55], [2.3, 2.95, 0.3, 0.3], [-0.35, 7.25, 0.42, 0.3], [-2.2, 7.9, 0.2, 0.25], [10.9, -3.3, 1.2, 0.45], [0.55, 2.4, 0.5, 0.35], [-7.3, -1.2, 0.35, 0.3], [18.0, 0.1, 0.5, 0.5], [3.95, 10.25, 0.5, 0.45], [14.4, -1.25, 0.5, 0.4],
+  [-9.9, -0.7, 0.75, 0.75], [4.7, 8.45, 0.75, 0.45], [-0.1, -1.35, 0.45, 0.42], [2.85, 10.35, 0.38, 0.2], [-3.1, 7.25, 0.55, 0.3], [-8.45, 7.06, 0.7, 0.2], [0.35, 9.0, 0.35, 0.55], [0.55, 9.6, 1.0, 0.85], [2.3, 2.95, 0.3, 0.3], [-0.35, 7.25, 0.42, 0.3], [-2.2, 7.9, 0.2, 0.25], [10.9, -3.3, 1.2, 0.45], [0.55, 2.4, 0.5, 0.35], [-7.3, -1.2, 0.35, 0.3], [18.0, 0.1, 0.5, 0.5], [3.95, 10.25, 0.5, 0.45], [14.4, -1.25, 0.5, 0.4],
 ]
 export const kept = (x: number, z: number, r: number) => KEEP.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r)
 const PLASTER = ['#e9c078', '#d99a62', '#efdcb0', '#c9785a', '#e6b98c', '#f0e3c4', '#dba86a', '#b86a4c', '#d9cdb2', '#e3b06a'], ROOFS = ['#4b5058', '#8c4a38', '#5f6a66', '#55524f', '#a35a40', '#6fa08c'], EARTH = ['#e3a64a', '#d98a4a', '#c9683f', '#eebf62', '#b95a3c', '#f0cf8a']
@@ -37,7 +37,6 @@ export function town(env: Env) {
   { const g = put(kit.group(root), [-8.47, 7.0], -0.35); kit.box(g, '#a5523a', 1.15, 0.4, 0.3); for (let i = 0; i < 11; i++) for (const y of [0.05, 0.17, 0.28]) kit.box(g, kit.window, 0.055, 0.075, 0.31, -0.5 + i * 0.1, y, 0); kit.box(g, '#5a4a44', 1.18, 0.03, 0.33, 0, 0.4, 0) } // Fotografiska, once the customs house
   { const g = put(kit.group(root), [-0.35, 7.25], -0.15); kit.box(g, '#efd9a8', 0.72, 0.5, 0.44); panes(kit, g, 0.72, 0.44, [0.08, 0.27], 6, 3, [0.05, 0.13]); hip(kit, g, SLATE, 0.74, 0.46, 0.12, 0.5, 0.7); for (let i = 0; i < 4; i++) kit.disk(g, WHITE, 0.016, 0.28, -0.12 + i * 0.08, 0.06, 0.24) } // Södra Teatern
   { const g = put(kit.group(root), [-2.2, 7.85]); kit.disk(g, '#9c5040', 0.14, 0.8, 0, 0, 0, 0.13, 8); kit.disk(g, '#b0604a', 0.17, 0.16, 0, 0.8, 0, 0.17, 8); kit.cone(g, COPPER, 0.19, 0.3, 0, 0.96, 0, 8) } // the water tower on Mosebacke
-  { const x = 0.35, y = ground(x, 9.95), h = Math.max(0.6, ground(x, 8.75) - y), g = kit.group(root, x, y, 9.72); g.add(lift(kit, g, h, 0.75)) } // the lift, and its bridge to the top of the cliff
   { const g = put(kit.group(root), [10.9, -3.3], -0.55), c = '#e9dfc8'; kit.box(g, c, 2.1, 0.5, 0.26); panes(kit, g, 2.1, 0.26, [0.06, 0.17, 0.28, 0.39], 20, 2, [0.05, 0.06]); for (const s of [-0.7, 0, 0.7]) { kit.box(g, c, 0.24, 0.5, 0.7, s, 0, 0); kit.box(g, kit.window, 0.16, 0.34, 0.71, s, 0.09, 0) } kit.box(g, '#8c969b', 2.14, 0.03, 0.3, 0, 0.5, 0) } // Södersjukhuset
   { const y = ground(0.55, 2.35); kit.area(root, '#cfc2a9', [[0.15, 2.05], [1.0, 2.1], [1.05, 2.72], [0.45, 2.7]], { y: y - 0.02, h: 0.035, soft: false }); for (let i = 0; i < 3; i++) { const g = kit.group(root, 0.62 + i * 0.15, y + 0.01, 2.35 + 0.1 * (i % 2)); kit.rod(g, '#d9d4c8', [0, 0, 0], [0, 0.16, 0], 0.006); kit.cone(g, ['#e0503c', '#f4f1e6', '#e0503c'][i], 0.08, 0.05, 0, 0.14, 0, 8) } } // Medborgarplatsen
   { const g = kit.group(root, -7.3, ground(-7.3, -1.2), -1.2); kit.disk(g, '#b9b2a2', 0.16, 0.05); kit.disk(g, kit.water('#5f9db5', '#bfe6ee'), 0.13, 0.055); kit.rod(g, '#8f8a80', [0, 0, 0], [0, 0.14, 0], 0.02) } // Nytorget

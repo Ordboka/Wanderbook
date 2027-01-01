@@ -30,22 +30,26 @@ for (const p of LAND.flat()) p.forEach(([a, b], i) => { const [c, d] = p[(i + 1)
 /** How far it is to the water: above zero on land, below zero in the wet. */
 export const wet = (x: number, z: number) => read(shores, x, z)
 
-/** Where the finds are. */
-export const PALACE: P2 = [-2.15, -1.3], HALL: P2 = [-11.35, -2.25], PLATTAN: P2 = [-7.1, -7.78], TOWER: P2 = [-4.15, -6.4], SKANSEN: P2 = [14.3, -0.4], BALL: P2 = [2.6, 19.3], LIFT: P2 = [-0.6, 7.85], BOY: P2 = [-0.95, 0.08], ANGLER: P2 = [0.25, -4.45], VASA: P2 = [9.35, -2.55]
-/** The water where a great ship went out one Sunday, and did not get far. */
-export const DEEP: P2 = [6.1, 5.9]
+/** What everybody would look for, and then where the finds are. */
+export const PALACE: P2 = [-2.15, -1.3], HALL: P2 = [-11.35, -2.25], PLATTAN: P2 = [-7.1, -7.78], SKANSEN: P2 = [14.3, -0.4], BALL: P2 = [2.6, 19.3], LIFT: P2 = [-0.6, 7.85], VASA: P2 = [9.35, -2.55]
+export const STADIUM: P2 = [2.9, -15.35], GARDEN: P2 = [2.25, -13.15], QUEUE: P2 = [-4.6, 10.7], TOLL: P2 = [-14.0, -6.9], DRIFT: P2 = [5.7, -10.4], SCHOOL: P2 = [-4.6, -12.6], ROOF: P2 = [-4.15, -6.4], PLATFORM: P2 = [-3.1, 13.2], SHORE: P2 = [4.6, 14.1]
+/** A quiet bay between the islands, where no ferry has any business. */
+export const BAY: P2 = [9.1, 1.6]
 
 const raw = readRelief(data as ReliefData, { perKm: 1, rise: 1, rim: 99, center: CENTER, soft: 1 })
 const metres = (x: number, z: number) => { const r = Math.hypot(x, z) || 1e-6, km = Math.exp(r / WIDE) - 1, u = (x / r) * km, v = (z / r) * km, o = 0.03 + km * 0.02; let m = raw.metres(u, v) * 2; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) m += raw.metres(u + a * o, v + b * o); return m / 6 }
 /** Level ground: [x, z, how far, how high, how long the slope]. */
-const SITES: [number, number, number, number, number][] = [[BALL[0], BALL[1], 2.75, G + 0.22, 1.1], [SKANSEN[0], SKANSEN[1], 1.35, G + 0.42, 0.9], [LIFT[0] + 0.1, LIFT[1] - 0.55, 0.85, G - 0.02, 0.35], [18.65, -6.2, 0.5, G + 0.35, 0.6]]
+const SITES: [number, number, number, number, number][] = [[BALL[0], BALL[1], 2.75, G + 0.22, 1.1], [SKANSEN[0], SKANSEN[1], 1.35, G + 0.42, 0.9], [LIFT[0] + 0.1, LIFT[1] - 0.55, 0.85, G - 0.02, 0.35], [18.65, -6.2, 0.5, G + 0.35, 0.6]], FLOORS: [number, number, number][] = []
 export function hills(x: number, z: number) {
   // Norrmalm was levelled for the sake of order. Söder never was: it stands on a cliff, and looks down on the rest.
   const south = ramp(z, 5.6, 6.6), steep = lerp(ramp(Math.hypot(x + 4, z + 6), 7, 12) * 0.5, 1, Math.max(south, ramp(x, 10.5, 12)))
   let y = G + 0.008 + Math.max(0, metres(x, z) - 19) * 0.028 * steep; y = lerp(G + 0.008, y, ramp(wet(x, z), 0.28, 0.62))
   for (const [a, b, r, h, soft] of SITES) y = lerp(h, y, ramp(Math.hypot(x - a, z - b), r, r + soft))
+  // And a level floor for everybody who has something to show.
+  for (const [a, b, h] of FLOORS) y = lerp(h, y, ramp(Math.hypot((x - a) / 1.2, (z - b) / 0.8), 1, 1.5))
   return y
 }
+for (const [a, b] of [GARDEN, QUEUE, TOLL, DRIFT, SCHOOL, PLATFORM, SHORE]) FLOORS.push([a, b, hills(a, b)])
 export const height = (x: number, z: number) => (wet(x, z) < 0.02 ? -0.2 : Math.max(G, ways.bed(x, z, hills(x, z))))
 
 const over = (lat: number, lon: number, up: number, open: number, slope: number) => ({ at: at(lat, lon), up, open, slope })
@@ -88,10 +92,11 @@ export const KEEP: [number, number, number, number][] = [
   [1.15, 12.3, 0.65, 0.75], // and into Södermalm
   [-1.3, -9.7, 0.6, 0.64], // Norrmalm: the mushroom, a few steps from where it stands
   [-2.36, 20.19, 0.64, 0.66], // and Enskede, a little nearer to town than it is
-  [PALACE[0], PALACE[1], 1.05, 0.95], [-3.9, -0.4, 0.5, 0.3], [PALACE[0] - 1.65, PALACE[1] + 0.12, 0.8, 0.62], [-3.05, 0.0, 0.6, 0.36], [-1.95, 1.75, 0.55, 0.38], [BOY[0] + 0.75, BOY[1], 1.15, 0.52], [-5.3, -0.1, 0.62, 0.4], [-6.8, 1.2, 0.36, 0.55], [-7.45, 0.55, 0.35, 0.35], [HALL[0], HALL[1], 1.3, 0.95], [HALL[0] + 0.1, HALL[1] + 0.95, 1.3, 0.42],
-  [PLATTAN[0], PLATTAN[1], 0.98, 0.78], [-6.6, -6.42, 1.08, 0.2], [-3.35, -8.5, 0.48, 0.3], [0.85, -5.15, 0.76, 0.25], [-6.75, -5.75, 0.5, 0.36], ...[0, 1, 2, 3, 4].map((i): [number, number, number, number] => [-8.55, -8.95 - i * 0.6, 0.24, 0.32]), [-5.35, -7.55, 0.35, 0.35], [TOWER[0], TOWER[1], 0.62, 0.5], [TOWER[0], TOWER[1] + 0.85, 0.85, 0.52], [-9.25, -5.05, 0.4, 0.85], [-2.0, -6.6, 0.5, 1.15], [-3.0, -5.15, 0.6, 0.35], [-2.9, -4.5, 0.4, 0.3], [0.2, -5.2, 0.85, 0.3],
-  [2.35, -4.0, 0.62, 0.42], [ANGLER[0] + 0.45, ANGLER[1] - 0.05, 0.95, 0.5], [1.6, -8.85, 0.5, 0.42], [VASA[0], VASA[1], 0.95, 0.62], [9.35, -3.7, 0.78, 0.3], [SKANSEN[0], SKANSEN[1], 2.0, 1.85], [11.35, 2.5, 1.15, 0.95], [12.67, 2.95, 0.36, 0.36], [LIFT[0], LIFT[1] - 0.25, 0.75, 0.6], [LIFT[0], LIFT[1] + 0.85, 0.85, 0.6], [BALL[0], BALL[1], 2.8, 2.8],
+  [PALACE[0], PALACE[1], 1.05, 0.95], [-3.9, -0.4, 0.5, 0.3], [PALACE[0] - 1.65, PALACE[1] + 0.12, 0.8, 0.62], [-3.05, 0.0, 0.6, 0.36], [-1.95, 1.75, 0.55, 0.38], [-5.3, -0.1, 0.62, 0.4], [-6.8, 1.2, 0.36, 0.55], [-7.45, 0.55, 0.35, 0.35], [HALL[0], HALL[1], 1.3, 0.95], [HALL[0] + 0.1, HALL[1] + 0.95, 1.3, 0.42],
+  [PLATTAN[0], PLATTAN[1], 0.98, 0.78], [-6.6, -6.42, 1.08, 0.2], [-3.35, -8.5, 0.48, 0.3], [0.85, -5.15, 0.76, 0.25], [-6.75, -5.75, 0.5, 0.36], ...[0, 1, 2, 3, 4].map((i): [number, number, number, number] => [-8.55, -8.95 - i * 0.6, 0.24, 0.32]), [-5.35, -7.55, 0.35, 0.35], [ROOF[0], ROOF[1], 0.62, 0.5], [ROOF[0], ROOF[1] + 0.95, 0.75, 0.65], [-9.25, -5.05, 0.4, 0.85], [-2.0, -6.6, 0.5, 1.15], [-3.0, -5.15, 0.6, 0.35], [-2.9, -4.5, 0.4, 0.3], [0.2, -5.2, 0.85, 0.3],
+  [2.35, -4.0, 0.62, 0.42], [0.7, -4.5, 0.95, 0.5], [1.6, -8.85, 0.5, 0.42], [VASA[0], VASA[1], 0.95, 0.62], [9.35, -3.7, 0.78, 0.3], [SKANSEN[0], SKANSEN[1], 2.0, 1.85], [11.35, 2.5, 1.15, 0.95], [12.67, 2.95, 0.36, 0.36], [LIFT[0], LIFT[1] - 0.25, 0.75, 0.6], [LIFT[0], LIFT[1] + 0.7, 0.3, 0.45], [BALL[0], BALL[1], 2.8, 2.8],
   [1.65, 9.35, 0.65, 0.55], [6.3, 12.5, 0.55, 0.5], [-15.2, 6.6, 0.5, 0.45], [18.65, -6.2, 0.5, 0.5], [-7.15, -13.1, 0.6, 0.6], [2.9, -15.35, 1.15, 0.8], [-10.8, -12.95, 0.45, 0.4], [2.95, -9.8, 0.4, 0.4], [5.0, 0.3, 0.5, 0.5], [8.1, 3.55, 0.35, 0.35], [-4.55, -3.05, 0.62, 0.4], [3.65, 8.4, 0.75, 0.26], [6.1, -1.3, 0.8, 0.5],
+  [GARDEN[0], GARDEN[1] + 0.3, 1.15, 0.8], [GARDEN[0] + 0.1, GARDEN[1] - 0.85, 0.8, 0.45], ...[QUEUE, TOLL, DRIFT, SCHOOL, PLATFORM, SHORE].map(([x, z]): [number, number, number, number] => [x, z + 0.25, 1.1, 0.95]), [BAY[0], BAY[1], 1.3, 0.6],
 ]
 export const kept = (x: number, z: number, r: number) => KEEP.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r)
 

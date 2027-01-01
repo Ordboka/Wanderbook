@@ -5,6 +5,7 @@ export default defineLocation({
   kind: 'area',
   tagline: 'The old town, on an island of its own. The lanes are crooked, the houses are the colour of spices, and the whole place is very slowly coming up out of the water.',
   coords: [59.325, 18.0705],
+  was: ['sweden/stockholm/stockholm#jarnpojken'],
   sights: {
     well: {
       name: 'The well that left for 96 years',
@@ -59,6 +60,7 @@ At eight and at four they play “Nun danket alle Gott”, “Now thank we all o
       source: 'https://sv.wikipedia.org/wiki/Tyska_kyrkan,_Stockholm',
     },
     riddarholm: {
+      // The spire in 2026: https://www.dagensps.se/varlden/historia/ursakta-var-tog-de-svenska-kungarnas-kyrktorn-vagen/
       name: 'A spire that cannot burn',
       icon: '⚡',
       at: [-10.1, 1.5, 4.4],
@@ -70,7 +72,7 @@ Everybody who ruled Sweden from Gustav II Adolf to Gustaf V lies here, except Qu
 
 The church has had no parish since 1807. One of its few regular services is early on Christmas morning, and the scouts arrange it.
 
-The spire is 42 metres high. In 2026 it was due to be taken down in some 2,000 pieces, because of poison in the old paint, and to be back in 2028.`,
+The spire is 42 metres high. It is made of some 2,000 pieces. In 2026 it was taken down, because of cracks in the iron and poison in the old paint. It is to be back in 2028.`,
       source: 'https://sv.wikipedia.org/wiki/Riddarholmskyrkan',
     },
     riksdag: {
@@ -107,6 +109,17 @@ In 1940 she went to the British navy. After the war she was a school for young s
 
 She has been lying here at Riddarholmen since 1982. The stern says Lady Hutton, and the bow says Mälardrottningen, “the Queen of Lake Mälaren”, which is what Stockholm likes to be called. The cabins are described as tiny. Most guests are not heirs to anything, and quite like it.`,
       source: 'https://en.wikipedia.org/wiki/Lady_Hutton',
+    },
+    guard: {
+      name: 'You are the dancing king',
+      icon: '💂',
+      fact: 'The guard has stood outside the Royal Palace since 1523, and a new one marches in every day, with music. When King Carl XVI Gustaf turned 70 in 2016, the army band stood in front of him in perfect lines and played “Dancing Queen”.',
+      more: `It was the right song. ABBA sang it at the Royal Opera, just across the water, on 18 June 1976, at a big show in front of the king and Silvia Sommerlath. They were getting married the next day. It was the first time the song was heard live in Sweden, and she became a queen in the morning.
+
+The palace behind them has 1,430 rooms, and only 660 of them have a window. It took until 1754 before a king and queen could move in.
+
+The guards may not talk to you, and they may not laugh. Whether they may tap a foot is not written down anywhere, as far as we know.`,
+      source: 'https://en.wikipedia.org/wiki/Royal_Guards_(Sweden)',
     },
   },
   secrets: {
@@ -226,6 +239,19 @@ Most members are kings, queens and presidents. So it is a quiet hour for somebod
 
 The bell was cast in 1839, and the bronze came from the bells that fell in the great fire here. It is rarely heard at any other time. Those who live nearby count to twelve, notice that it does not stop, and know.`,
       source: 'https://sv.wikipedia.org/wiki/Serafimerringning',
+    },
+    jarnpojken: {
+      name: 'The boy who looks at the moon',
+      icon: '🌙',
+      difficulty: 'hidden',
+      clue: 'In the yard behind the Finnish Church sits a boy who is not as tall as your hand is long. Somebody has been knitting.',
+      fact: 'Järnpojken, “the iron boy”, is 15 centimetres tall and the smallest public monument in Sweden. He sits behind the Finnish Church with his arms round his knees, and looks at the moon. In winter somebody always knits him a hat and a scarf.',
+      more: `Nobody seems to know who. The hats come and go, and he is never cold for long.
+
+The sculptor was Liss Eriksson, and the boy has sat here since 1967. His real name is “Boy looking at the moon”. The city is light all June and grey for much of November, so he has to be patient.
+
+People give him coins, sweets, and small things from other countries. It is said to bring luck to pat him on the head, and after all these years his head is quite shiny. Most visitors walk past the gate to look at the palace, which is on the other side of the street, and is rather larger. He has a small yard and the sky. He does not seem to mind.`,
+      source: 'https://sv.wikipedia.org/wiki/J%C3%A4rnpojke',
     },
   },
   topics: {

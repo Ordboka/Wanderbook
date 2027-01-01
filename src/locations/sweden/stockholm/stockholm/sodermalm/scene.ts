@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { elevator } from './elevator'
 import { G, R, SQ, at, ground, out, soder, terrain } from './ground'
 import place from './location'
 import { secrets } from './secrets'
@@ -22,6 +23,6 @@ export default defineScene(place, {
       return soder(x, z) && y > G + 0.05 ? ['#c9bca0', '#c2b498', '#cfc3a8'][Math.floor(k * 3)] : ['#cfc2a9', '#d3c7ae', '#cbbea5'][Math.floor(k * 3)]
     })
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, out(x, z) < 1 ? ground(x, z) : G, z) })
-    sights(world); secrets(world); town(world)
+    sights(world); elevator(world); secrets(world); town(world)
   },
 })

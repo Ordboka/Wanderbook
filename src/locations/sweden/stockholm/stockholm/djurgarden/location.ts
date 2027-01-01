@@ -5,6 +5,7 @@ export default defineLocation({
   kind: 'area',
   tagline: 'The king’s hunting park, ten minutes from his palace. The deer are gone. In came a funfair, a zoo, a dozen museums and everybody else.',
   coords: [59.3245, 18.1235],
+  was: ['sweden/stockholm/stockholm#vasa', 'sweden/stockholm/stockholm#skansen'],
   sights: {
     gronan: {
       name: 'The funfairs across the alley',
@@ -126,6 +127,29 @@ This one is of iron, and was built for the great exhibition of 1897, when more o
 
 Heimdall stands on the town side. He is the watchman of the gods, and blows a horn when the world is about to end. Frigg, who knows what will happen and does not say, is opposite. On the island side Freyja has a falcon on her hand, and Thor has his hammer over his shoulder. He is the god of thunder, and not the one you would pick for a bridge, but nothing has happened so far.`,
       source: 'https://sv.wikipedia.org/wiki/Djurg%C3%A5rdsbron',
+    },
+    vasa: {
+      name: 'The ship that came back',
+      at: [-14.5, -3.4, 2.6],
+      icon: '⛵',
+      fact: 'The Vasa was a warship, built to be the finest in the Baltic. On her first day out, 10 August 1628, a breath of wind tipped her over. She had sailed 1,300 metres. She stood on the bottom for 333 years, and now has a museum. Some 98 per cent of her is the real thing.',
+      more: `She was 69 metres long, with 64 guns and hundreds of painted figures, and far too heavy at the top. This was known. While she lay by the palace, thirty sailors were told to run from one side of the deck to the other, all together. After three times the ship swung so badly that the admiral stopped them. The king was away at war, and wanted her at sea. Nobody cared to write and tell him.
+
+She let the first gust go by, and leaned over at the second. Water came in through the gun ports, which were open for a salute, and she went down close to the shore with the whole town watching. About thirty people died. An inquiry was held, and found that it was nobody’s fault.
+
+The Baltic is cold and only a little salt, and the worm that eats old ships does not like it here. So when a man called Anders Fransén went looking for her in the 1950s, she was still standing there. Divers dug tunnels under her for the cables, and on 24 April 1961 she came up into the light.`,
+      source: 'https://en.wikipedia.org/wiki/Vasa_(ship)',
+    },
+    skansen: {
+      name: 'A country in 150 pieces',
+      icon: '🐻',
+      fact: 'Skansen is Sweden on one hill: about 150 old houses, taken apart in every corner of the country and put up again here. Artur Hazelius opened it in 1891, as one of the first open-air museums in the world. Then he added bears.',
+      more: `Hazelius was a teacher who loved to walk in the country. In the summer of 1872, on a journey through Dalarna, he saw that it was changing: factories came, the old clothes and tools went. He began to collect what was left, and did not stop until he had whole farms. The wooden church from Seglora came in 1918.
+
+He had no money, but he was very good at asking for it. The houses were bought all over the country and shipped here piece by piece, and one came from Norway. Many open-air museums since then are called a “skansen”, also in countries where nobody knows what the word means. It is a small fort, and there was one on this hill.
+
+The bears, wolves and elk are Nordic too. They did not have to be put together.`,
+      source: 'https://en.wikipedia.org/wiki/Skansen',
     },
   },
   secrets: {
