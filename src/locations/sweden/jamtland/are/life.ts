@@ -5,7 +5,7 @@ import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
 import { dog } from '@/locations/norway/troms/tromso/polar-harbour/parts'
-import { bus } from '@/locations/norway/vehicles'
+import { bus, says } from '@/locations/norway/vehicles'
 import { snowmobile } from '../../gavleborg/models'
 import { kicksled } from '../../norrbotten/kiruna/models'
 import { doll, limb } from '../../shared'
@@ -43,8 +43,8 @@ export function life({ kit, root, every, ground }: Stage) {
   const track = (l: P2[], s: number, a: number, w: number, f: number): P2 => { const sway = (q: number) => a * Math.sin((q * 0.2 * w) / 3 + f) * Math.min(1, q / 4, (l.length - 1 - q) / 4), n = l.length - 1, q = Math.min(n - 0.001, Math.max(0, s * n)), i = Math.floor(q), [x, z] = l[i], [u, v] = l[i + 1], d = Math.hypot(u - x, v - z) || 1, o = poles.get(l)!.reduce((o, m) => { const k = 1 - Math.abs(q - m.q) * m.gap / 0.7; if (k <= 0) return o; const e = sway(m.q) < m.o ? -1 : 1, to = m.o + e * 0.2; return e * (o - to) > 0 ? o : lerp(o, to, Math.min(1, k * 1.6)) }, sway(q)); return [lerp(x, u, q - i) - ((v - z) / d) * o, lerp(z, v, q - i) + ((u - x) / d) * o] }
 
   // ---------- roads and rails ----------
-  const rail = journey(ways.way('rail').dots), day = train(kit, root, 'norrtag', 3, { len: 0.62, h: 0.2, w: 0.17 }).map((g) => carries(g, 'jamtland')), e14 = journey(ways.way('e14').dots), loop = journey([...ways.way('olav').dots, ...ways.way('kurort').dots.slice(1, 9)]), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.36); return g }), coach = kit.live(root)
-  bus(kit, coach, { body: '#eef0f2', front: '#d8dce2', roof: '#ffffff' }, { len: 0.5, h: 0.17, w: 0.14, y: 0.03 }); kit.box(coach, '#d8402f', 0.3, 0.05, 0.05, -0.05, 0.21, 0.03); kit.box(coach, '#2f6fae', 0.28, 0.03, 0.03, -0.03, 0.21, -0.04) // skis on the roof
+  const rail = journey(ways.way('rail').dots), day = train(kit, root, 'norrtag', 3, { len: 0.62, h: 0.2, w: 0.17, to: 'Sundsvall C' }).map((g) => carries(g, 'jamtland')), e14 = journey(ways.way('e14').dots), loop = journey([...ways.way('olav').dots, ...ways.way('kurort').dots.slice(1, 9)]), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.36); return g }), coach = kit.live(root)
+  bus(kit, coach, { body: '#eef0f2', front: '#d8dce2', roof: '#ffffff' }, { len: 0.5, h: 0.17, w: 0.14, y: 0.03, to: ['702 Åre Sadeln', '702 Duved'] }); kit.box(coach, '#d8402f', 0.3, 0.05, 0.05, -0.05, 0.21, 0.03); kit.box(coach, '#2f6fae', 0.28, 0.03, 0.03, -0.03, 0.21, -0.04) // skis on the roof
   const sled = [0, 0.62].map((s, i) => { const g = kicksled(kit, root, COATS[(i * 4 + 1) % 9], { hat: '#f4f1ea', trousers: '#333a52' }); g.scale.setScalar(0.45); return { g, j: journey(ways.way('tott').dots.slice(5, -6)), s } })
 
   // ---------- on the ice ----------
@@ -60,7 +60,7 @@ export function life({ kit, root, every, ground }: Stage) {
   // Trains stop in Åre, right by the hill. That is the whole idea. Everybody else gives way.
   every(manners([
     { on: day, size: [0.32, 0.1], first: true, place: (t) => { const L = rail.long, mid = L * 0.43, k = t % 62, d = k < 24 ? mid * ramp(k, 0, 24) ** 0.9 : k < 32 ? mid : mid + (L - mid) * ramp(k, 32, 58) ** 1.1; day.forEach((c, i) => { const s = d + (1 - i) * 0.66; c.visible = s > 0.35 && s < L - 0.35; rail.put(c, s, 0, 0.034, 0.2) }) } },
-    { on: coach, size: [0.27, 0.075], place: (t) => { const L = loop.long, k = (t * 0.3) % (L * 2), b = k > L; loop.put(coach, Math.min(L - 0.3, Math.max(0.3, b ? L * 2 - k : k)), b ? -0.05 : 0.05, 0.004, 0.14); if (b) coach.rotateY(Math.PI) } },
+    { on: coach, size: [0.27, 0.075], place: (t) => { const L = loop.long, k = (t * 0.3) % (L * 2), b = k > L; loop.put(coach, Math.min(L - 0.3, Math.max(0.3, b ? L * 2 - k : k)), b ? -0.05 : 0.05, 0.004, 0.14); says(coach, b ? 1 : 0); if (b) coach.rotateY(Math.PI) } },
     ...cars.map((g, i) => ({ on: g, size: [0.11, 0.045] as [number, number], place: (t: number) => { const L = e14.long, home = i % 2, s = (t * 0.5 + (i * L) / 7 + i * 0.7) % L; g.visible = s > 0.3 && s < L - 0.3; e14.put(g, home ? L - s : s, home ? -0.08 : 0.08, 0.004); if (home) g.rotateY(Math.PI) } })),
   ]))
   // On the slopes whoever comes from behind has to look out.

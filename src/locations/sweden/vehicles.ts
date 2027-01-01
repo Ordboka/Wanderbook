@@ -1,49 +1,53 @@
 // The real colours of what runs in Sweden today. The shapes are the ones Norway uses: carriages, buses and ferries that point along +x.
-// Trains checked against the photos at https://www.nic.funet.fi/pub/pics/railways/Sweden/. A county adds what it needs here, with where it was seen.
+// Trains checked against the photos at https://www.nic.funet.fi/pub/pics/railways/Sweden/ and in the article on each type (X 2000, Regina, X60, X61, X62, X31, ER1, X11, X3, X15p, Y1) at https://sv.wikipedia.org. A county adds what it needs here, with where it was seen.
 import type * as T from 'three'
 import { carries } from '@/core/voyage'
 import type { Kit } from '@/engine/kit'
-import { bus as anyBus, engine, multiple, railcar as anyRailcar, turns as anyTurns, type BusLivery, type Draw, type EngineLivery, type RailLivery } from '@/locations/norway/vehicles'
+import { AMBER, bus as anyBus, engine, multiple, oval, railcar as anyRailcar, turns as anyTurns, type BusLivery, type Draw, type EngineLivery, type RailLivery, type To } from '@/locations/norway/vehicles'
 
 const RAIL = {
-  /** SJ's fast trains, X2000 and SJ 3000: grey, with a dark front. Between the big cities. */
-  sj: { body: '#c9cdd0', roof: '#9aa0a6', nose: '#4a4f57', rake: 0.8 },
+  /** SJ's X 2000, the grey wedge: from Stockholm to the south and the west. */
+  sj: { body: '#a7acae', roof: '#83898d', nose: '#8f9598', skirt: '#7b8185', rake: 0.8, form: 'wedge', text: { say: '@sj', ink: '#ffffff', high: 0.24 }, name: { say: '@sj', ink: '#ffffff', up: 0.42, high: 0.17 } },
+  /** SJ 3000, paler: nearly every fast train from Stockholm to the north (https://sv.wikipedia.org/wiki/Bombardier_Regina). */
+  sj3000: { body: '#ced2d4', roof: '#979da2', skirt: '#9da3a7', rake: 0.6, form: 'regina', band: '#23272e', text: { say: '@sj', ink: '#ffffff', on: '#23272e', up: 0.6, high: 0.2, at: 0.92 }, name: { say: '@sj', ink: '#ffffff', up: 0.31, high: 0.19 }, face: { glass: [0.5, 0.92, 0.62, 0.01, 0.03, 0.08], eyes: [[0.78, 0.32, 0.045, 0.05]] } },
   /** Tåg i Bergslagen: white and brown, with a red top. Dalarna, Gävle, Örebro, Västerås. */
-  bergslagen: { body: '#ece9e2', roof: '#b04a3c', skirt: '#ece9e2', nose: '#ece9e2', doors: '#6e5b4e', rake: 0.55 },
+  bergslagen: { body: '#ece9e2', roof: '#b23a46', nose: '#b23a46', doors: '#dcd6cc', rake: 0.55, form: 'regina', text: [{ say: 'TÅG I BERGSLAGEN', ink: '#6e4a44', high: 0.12 }, { say: '@tib', ink: '#b23a46', high: 0.2, at: 0.9 }], name: { say: '@tib', ink: '#ffffff', up: 0.3, high: 0.18 } },
   /** Inlandsbanan's old railbuses, from Mora or Östersund to Gällivare. */
-  inland: { body: '#e4e6e4', roof: '#9aa3a7', skirt: '#cf2f3a', rake: 0.08 },
+  inland: { body: '#e4e6e4', roof: '#9aa3a7', skirt: '#cf2f3a', rake: 0.08, form: 'flat', text: { say: 'INLANDSBANAN', ink: '#33505f' } },
   /** Norrtåg: blue with a yellow top. Everything north of Sundsvall. */
-  norr: { body: '#1f5fb4', roof: '#f0b83a', nose: '#2a6cc4', rake: 0.7 },
+  norr: { body: '#1f5fb4', roof: '#f0b83a', nose: '#1f5fb4', ring: '#f0b83a', rake: 0.7, form: 'coradia', art: [['#f0b83a', [[-1, 0.88], [1, 0.88], [1, 0.97], [-1, 0.97]]]], text: { say: 'norrtåg', ink: '#ffffff', high: 0.12 }, name: { say: '»NORRTÅG»', ink: '#f0b83a', up: 0.25, high: 0.075 }, sign: AMBER },
   /** Mälartåg: white with a blue front, two floors. Around Lake Mälaren. */
-  malar: { body: '#eef0f1', roof: '#d9dde0', nose: '#2456b8', doors: '#c8404a', rake: 0.55 },
+  malar: { body: '#eef0f1', roof: '#d9dde0', nose: '#2456b8', upper: '#2456b8', chin: '#d3d7da', doors: '#c8404a', rake: 0.55, form: 'dosto', name: [{ say: '@malar', ink: '#ffffff', up: 0.32, high: 0.1 }, { say: 'Mälartåg', ink: '#ffffff', up: 0.235, high: 0.07 }], sign: AMBER },
   /** Västtågen: white and grey, with a yellow band around the front. */
-  vast: { body: '#e6e8ea', roof: '#f0b428', nose: '#f0b428', skirt: '#e6e8ea', rake: 0.6 },
+  vast: { body: '#e6e8ea', roof: '#f0b428', ring: '#f0b428', band: '#3b4149', doors: '#e98b2c', rake: 0.6, form: 'regina', name: { say: '@vast', ink: '#2f6fb0', up: 0.27, high: 0.17 }, face: { eyes: [[0.74, 0.35, 0.1, 0.07, 0.5]] } },
+  /** The new train of Västtågen, X80: white, with blue around the front and on the doors (https://sv.wikipedia.org/wiki/Avelia_Stream_Nordic). */
+  avelia: { body: '#f2f4f6', roof: '#c9ced3', ring: '#2f8fd0', doors: '#2f8fd0', rake: 0.7, form: 'coradia', art: [['#2f8fd0', [[-0.25, 0.02], [0.03, 0.02], [0.25, 0.97], [-0.25, 0.97]]], ['#7cc4ea', [[0.07, 0.02], [0.15, 0.02], [0.37, 0.97], [0.29, 0.97]]]], name: [{ say: '@vast', ink: '#2f8fd0', up: 0.3, high: 0.15 }, { say: '80012', ink: '#8b939a', up: 0.2, high: 0.06 }], sign: AMBER },
   /** Pågatåg: purple. Skåne. */
-  paga: { body: '#6f74c4', roof: '#8b90d4', nose: '#7d82d0', rake: 0.6 },
-  /** Öresundståg: grey, with a black front that is as flat as a door. */
-  oresund: { body: '#b9bdc2', roof: '#8d939a', nose: '#3a3438', rake: 0.05 },
-  /** Krösatåg: white, with a yellow front. Småland. */
-  krosa: { body: '#f1f1ec', roof: '#f3cf1f', nose: '#f3cf1f', rake: 0.6 },
+  paga: { body: '#6f74c4', roof: '#8b90d4', nose: '#7377d4', rake: 0.6, form: 'coradia', art: [['#8d92dd', [[-1, 0.02], [-0.5, 0.02], [-0.3, 0.97], [-1, 0.97]]], ['#5f63b6', [[0.2, 0.02], [0.5, 0.02], [0.7, 0.97], [0.4, 0.97]]]], name: { say: 'Skånetrafiken', ink: '#ffffff', up: 0.3, high: 0.075 }, sign: AMBER },
+  /** Öresundståg: grey, with a black front of rubber that is as flat as a door. */
+  oresund: { body: '#b9bdc2', roof: '#8d939a', nose: '#24262b', doors: '#a8432f', rake: 0.05, form: 'gate', text: { say: 'ÖRESUNDSTÅG', ink: '#b04a3c', high: 0.11, at: 0.6, up: 0.28 }, name: { say: '4310', ink: '#ffffff', up: 0.36, high: 0.08, on: '#8d9399' } },
+  /** Krösatåg: white, with a yellow front and red at the bottom, X11. Småland. */
+  krosa: { body: '#f1f1ec', roof: '#f3cf1f', skirt: '#cf3a30', chin: '#cf3a30', upper: '#f3cf1f', doors: '#efb52a', rake: 0.6, form: 'eighties', text: { say: 'KRÖSATÅGEN', ink: '#cf3a30' }, name: { say: 'KRÖSATÅGEN', ink: '#cf3a30', up: 0.32, high: 0.1 }, sign: '#fff4d8' },
   /** Östgötapendeln: white, red and orange. */
-  ostgota: { body: '#f4f4f1', roof: '#dfe2e3', nose: '#f7f7f4', slash: '#e2392f', doors: '#ee7d2b', rake: 0.6 },
-  /** Upptåget: grey with a red front. */
-  upp: { body: '#aeb0b2', roof: '#c8323a', nose: '#d2303a', rake: 0.6 },
+  ostgota: { body: '#f4f4f1', roof: '#dfe2e3', ring: '#e2392f', art: [['#ee8a2f', oval(0, 0.3, 0.42, 0.75)], ['#f4f4f1', oval(-0.07, 0.2, 0.3, 0.6)], ['#e2392f', oval(0.62, 0.75, 0.36, 0.8)], ['#f0a040', oval(0.7, 0.85, 0.22, 0.6)]], rake: 0.6, form: 'coradia', sign: AMBER },
+  /** Upptåget, a part of Mälartåg since 2022: the same blue train with two floors (https://sv.wikipedia.org/wiki/Upptåget). */
+  upp: { body: '#d9dde1', roof: '#c4cace', nose: '#2456b8', upper: '#2456b8', chin: '#d3d7da', doors: '#c8404a', rake: 0.6, form: 'dosto', text: { say: 'Upptåget', ink: '#23272e', up: 0.43, high: 0.11, at: 0.82 }, name: { say: '@ul', ink: '#ffffff', up: 0.29, high: 0.15 }, sign: AMBER },
   /** Värmlandstrafik: white with a yellow top and a green line. */
-  varmland: { body: '#eef0ee', roof: '#f0b83a', nose: '#f3c14c', skirt: '#4f9a4c', rake: 0.6 },
+  varmland: { body: '#eef0ee', roof: '#f0b83a', nose: '#f3c14c', skirt: '#4f9a4c', rake: 0.6, form: 'regina', text: { say: 'Värmlandstrafik', ink: '#3f7f3f' } },
   /** X-tåget, Gävleborg: grey and white, with red. */
-  xtag: { body: '#d6d8da', roof: '#d2303a', nose: '#e0453f', slash: '#d2303a', rake: 0.6 },
+  xtag: { body: '#d6d8da', roof: '#d2303a', nose: '#e0453f', slash: '#d2303a', rake: 0.6, form: 'regina', text: { say: 'X-tåget', ink: '#c02a34' }, name: { say: 'X-tåget', ink: '#ffffff' } },
   /** Norrtåg, from the four counties of the north: blue, with yellow under the roof and around the front. */
-  norrtag: { body: '#2f4fae', roof: '#e9a63a', nose: '#e9a63a', skirt: '#263c80', rake: 0.75 },
+  norrtag: { body: '#2f4fae', roof: '#e9a63a', ring: '#e9a63a', skirt: '#263c80', rake: 0.75, form: 'coradia', art: [['#e9a63a', [[-1, 0.88], [1, 0.88], [1, 0.97], [-1, 0.97]]]], text: { say: 'norrtåg', ink: '#ffffff', high: 0.12 }, name: { say: '»NORRTÅG»', ink: '#e9a63a', up: 0.25, high: 0.075 }, sign: AMBER },
   /** SL's commuter trains (X60) around Stockholm: white, with blue doors and a blue sweep around the dark front. */
-  pendel: { body: '#eef1f5', roof: '#dfe4ea', nose: '#3f8fd0', doors: '#2f7fc6', rake: 0.6 },
-  /** Roslagsbanan (X10p), the narrow line to Täby and Kårsta: light blue, with a grey skirt. */
-  roslag: { body: '#5aa6d6', roof: '#aeb8bf', skirt: '#8b969d', nose: '#5aa6d6', doors: '#4a94c6', rake: 0.08 },
+  pendel: { body: '#eef1f5', roof: '#dfe4ea', ring: '#3f8fd0', doors: '#2f7fc6', rake: 0.6, form: 'coradia', art: [['#3f8fd0', [[-1, 0.27], [0.6, 0.27], [0.86, 0.4], [1, 0.62], [1, 0.74], [0.82, 0.48], [0.58, 0.34], [-1, 0.34]]]], face: { glass: [0.25, 0.92, 0.78, 0.2, 0.12, 0.24] }, name: { say: '@sl', ink: '#ffffff', on: '#151a22', up: 0.35, high: 0.15 }, sign: AMBER },
+  /** Roslagsbanan, the narrow line to Täby and Kårsta: light blue, the X15p of 2023. */
+  roslag: { body: '#3fa4df', roof: '#8fb6cf', skirt: '#2f86bd', doors: '#2f8cc4', rake: 0.3, form: 'flirt', name: [{ say: '@sl', ink: '#2374ae', up: 0.25, high: 0.14 }, { say: '720A', ink: '#ffffff', up: 0.14, at: -0.72, high: 0.06 }], face: { eyes: [[0.62, 0.26, 0.05, 0.05, 0, true], [0.5, 0.36, 0.1, 0.022, 0.1]] }, sign: AMBER },
   /** Snälltåget, Stockholm to Malmö and on to Germany: pale carriages with red ends behind a red engine (https://en.wikipedia.org/wiki/Snälltåget). */
-  snall: { body: '#ece8e1', roof: '#8b9093', ends: '#d8262e', rake: 0 },
+  snall: { body: '#ece8e1', roof: '#8b9093', ends: '#d8262e', rake: 0, form: 'coach', text: { say: 'SNÄLLTÅGET', ink: '#d8262e' } },
   /** SJ's night train to Narvik: carriages of ribbed steel, darker below, with a red door at each end (B9, BC4 and WL4 at https://www.jarnvag.net/vagnguide). */
-  night: { body: '#cfd2d3', roof: '#82888d', skirt: '#7b8289', ends: '#d3242c', rake: 0 },
-  /** The airport train to Arlanda. */
-  arlanda: { body: '#f0ce22', roof: '#dcdde0', rake: 0.95 },
+  night: { body: '#cfd2d3', roof: '#82888d', skirt: '#7b8289', ends: '#d3242c', rake: 0, form: 'coach', text: { say: '@sj', ink: '#3d4248', high: 0.22 } },
+  /** The airport train to Arlanda, X3: pale grey, with a yellow nose (https://sv.wikipedia.org/wiki/X3_(tåg)). */
+  arlanda: { body: '#d5d8dc', roof: '#3b3f45', nose: '#f0dc2e', rake: 0.95, form: 'arrow', art: [['#f0dc2e', [[1, 0.97], [0.5, 0.97], [0.8, 0.55], [1, 0.3]]]], text: { say: 'arlanda express', ink: '#33383f', high: 0.14 }, name: { say: 'A', ink: '#33383f', up: 0.28, high: 0.13 }, face: { glass: [0.5, 0.985, 0.84, 0.1, 0.01, 0.06] }, sign: '#ff5a3c' },
 } satisfies Record<string, RailLivery>
 /** What goes in front of carriages that have no driver's cab. */
 const ENGINES: Partial<Record<Rail, EngineLivery>> = {
@@ -60,25 +64,46 @@ type Look = Omit<Parameters<typeof anyRailcar>[3], 'nose'>
 /** One carriage. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. */
 export const railcar = (kit: Kit, g: T.Object3D, name: Rail, look: Look & { nose?: -1 | 0 | 1 | 2 }) => { g.name ||= `vehicle ${name}`; if (SERVICE[name]) carries(g, ...SERVICE[name]); return anyRailcar(kit, g, name === 'vy' ? name : RAIL[name], look) }
 /** Carriage `i` of `n`, with an engine in front where there has to be one. */
-const wagon = (kit: Kit, g: T.Object3D, name: Rail, i: number, n: number, look: Look) => { const front = ENGINES[name]; if (!front) return railcar(kit, g, name, { ...look, nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 }); if (i) return railcar(kit, g, name, look); g.name ||= `vehicle ${name}`; if (SERVICE[name]) carries(g, ...SERVICE[name]); return engine(kit, g, front, look) }
-/** A whole train, ready for `run` and `shuttle` in land.ts, which want carriages .48 apart. */
-export const train = (kit: Kit, root: T.Object3D, name: Rail, n: number, { len = 0.44, h = 0.17, w = 0.16 } = {}) => Array.from({ length: n }, (_, i) => wagon(kit, kit.live(root), name, i, n, { len, h, w }))
-/** Different trains that take turns on one line (see `turns` in Norway): `'sj'`, or `['vy', 'gothenburg']` for one that takes people on a journey. Only a train that really looks like that on the journey gets it. */
-export const turns = (kit: Kit, root: T.Object3D, every: Parameters<typeof anyTurns>[2], n: number, names: (Rail | [name: Rail, ...voyages: string[]])[], { len = 0.44, h = 0.17, w = 0.16, ...look }: Partial<Look> = {}) => anyTurns(kit, root, every, n, names.map((what) => { const [name, ...ids] = [what].flat() as [Rail, ...string[]]; return Object.assign<Draw, { hauled: boolean }>((g, i, n) => { wagon(kit, g, name, i, n, { len, h, w, ...look }); if (ids.length) carries(g, ...ids) }, { hauled: !!ENGINES[name] }) }))
+const wagon = (kit: Kit, g: T.Object3D, name: Rail, i: number, n: number, look: Look) => { const front = ENGINES[name]; if (!front) return railcar(kit, g, name, { ...look, arm: i === (n > 1 ? 1 : 0) && name !== 'inland', nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 }); if (i) return railcar(kit, g, name, look); g.name ||= `vehicle ${name}`; if (SERVICE[name]) carries(g, ...SERVICE[name]); return engine(kit, g, front, look) }
+/** A whole train, ready for `run` and `shuttle` in land.ts, which want carriages .48 apart. `to` is where it goes, for both ends or for each. */
+export const train = (kit: Kit, root: T.Object3D, name: Rail, n: number, { len = 0.44, h = 0.17, w = 0.16, to }: { len?: number; h?: number; w?: number; to?: To } = {}) => Array.from({ length: n }, (_, i) => wagon(kit, kit.live(root), name, i, n, { len, h, w, to }))
+/** Different trains that take turns on one line (see `turns` in Norway): `'sj'`, or `['vy', 'gothenburg']` for one that takes people on a journey. Only a train that really looks like that on the journey gets it. `to` says where each of them goes. */
+export const turns = (kit: Kit, root: T.Object3D, every: Parameters<typeof anyTurns>[2], n: number, names: (Rail | [name: Rail, ...voyages: string[]])[], { len = 0.44, h = 0.17, w = 0.16, to, ...look }: Partial<Omit<Look, 'to'>> & { to?: Partial<Record<Rail, To>> } = {}) => anyTurns(kit, root, every, n, names.map((what) => { const [name, ...ids] = [what].flat() as [Rail, ...string[]]; return Object.assign<Draw, { hauled: boolean }>((g, i, n) => { wagon(kit, g, name, i, n, { len, h, w, to: to?.[name], ...look }); if (ids.length) carries(g, ...ids) }, { hauled: !!ENGINES[name] }) }))
 
 const BUS = {
   /** SL in Stockholm: the ordinary red ones. */
-  sl: { body: '#d3222c' },
+  sl: { body: '#d3222c', text: { say: '@sl', ink: '#ffffff', up: 0.22, high: 0.17, at: -0.3 }, name: { say: '@sl', ink: '#ffffff', up: 0.3, high: 0.1 } },
+  /** The blue ones on the trunk lines, 1 to 4 (line 1 in October 2023: https://commons.wikimedia.org/wiki/Category:Buses_in_Stockholm). */
+  slBlue: { body: '#1f4f9c', text: { say: '@sl', ink: '#ffffff', up: 0.22, high: 0.17, at: -0.3 }, name: { say: '@sl', ink: '#ffffff', up: 0.3, high: 0.1 } },
   /** Skånetrafiken: yellow between the towns, green inside them (https://sv.wikipedia.org/wiki/Skånetrafiken). */
-  skane: { body: '#f2b61d' },
-  skaneCity: { body: '#4f9a3c' },
-  /** Östgötatrafiken: red, with orange and a white line across (photos at https://sv.wikipedia.org/wiki/Östgötatrafiken). */
-  ostgota: { body: '#d52f38', slash: '#f0913a' },
-  /** Blekingetrafiken: red all over (https://sv.wikipedia.org/wiki/Blekingetrafiken). */
-  blekinge: { body: '#d5252f' },
+  skane: { body: '#f2b61d', name: { say: 'Skånetrafiken', ink: '#3b3f44', up: 0.3, high: 0.075 }, text: { say: 'Skånetrafiken', ink: '#3b3f44', high: 0.1 } },
+  skaneCity: { body: '#4fbf3a', name: { say: 'Skånetrafiken', ink: '#ffffff', up: 0.3, high: 0.075 }, text: { say: 'Skånetrafiken', ink: '#ffffff', high: 0.1 } },
+  /** Östgötatrafiken: white, with rings of orange and red at the back (photos at https://sv.wikipedia.org/wiki/Östgötatrafiken). */
+  ostgota: { body: '#f4f4f1', art: [['#f2a13c', oval(-0.62, 0.3, 0.5, 0.8)], ['#f4f4f1', oval(-0.68, 0.2, 0.36, 0.62)], ['#d52f38', oval(-0.74, 0.16, 0.32, 0.54)], ['#f4f4f1', oval(-0.8, 0.1, 0.2, 0.36)]], name: { say: 'Östgötatrafiken', ink: '#d52f38', up: 0.3, high: 0.07 } },
+  /** Blekingetrafiken: silver, with a red front and red under the roof (photos at https://commons.wikimedia.org/wiki/Category:Blekingetrafiken). */
+  blekinge: { body: '#c3c7cb', front: '#b5202e', roof: '#dfe2e4', art: [['#b5202e', [[-1, 0.9], [1, 0.9], [1, 1], [-1, 1]]], ['#b5202e', [[-0.62, 0.1], [-0.5, 0.26], [-0.62, 0.42], [-0.74, 0.42], [-0.74, 0.1]]]], text: { say: 'Blekingetrafiken', ink: '#a01f2c', high: 0.12 }, name: { say: 'Blekingetrafiken', ink: '#ffffff', up: 0.3, high: 0.07 } },
+  // After the photographs in the article on each company at https://sv.wikipedia.org: Dalatrafik, X-trafik, Länstrafiken i Jämtlands län, Kalmar länstrafik, Luleå Lokaltrafik.
+  dala: { body: '#eef0f0', text: [{ say: '@dala', ink: '#cf2f2f', up: 0.26, high: 0.26, at: 0.34 }, { say: 'DALATRAFIK', ink: '#b3262a', high: 0.07, up: 0.38, at: -0.1 }], art: [['#2a2f3a', [[-0.98, 0.42], [0.2, 0.42], [0.2, 0.46], [-0.98, 0.46]]]], name: { say: 'DALATRAFIK', ink: '#b3262a', up: 0.31, high: 0.065 } },
+  xtrafik: { body: '#f2c51f', front: '#d62a2a', art: [['#e8765a', [[-0.5, 0.02], [-0.34, 0.02], [-0.2, 0.46], [-0.36, 0.46]]]], name: { say: 'Xtrafik', ink: '#33261a', on: '#f2c51f', up: 0.27, at: -0.5, high: 0.08 } },
+  /** The town buses of Östersund. */
+  ostersund: { body: '#efc23a', art: [['#e8702a', [[-0.99, 0.02], [-0.4, 0.02], [-0.6, 0.5], [-0.99, 0.97]]], ['#efc23a', oval(-0.86, 0.36, 0.1, 0.24)]], text: { say: 'stadsbussarna', ink: '#d85a1c', up: 0.15, high: 0.17 } },
+  kalmar: { body: '#f0c323', front: '#d32f2c', rear: '#d32f2c', text: { say: 'Kalmar länstrafik', ink: '#7c6413', high: 0.09 } },
+  lulea: { body: '#d0281f', roof: '#c02018' },
+  /** Västtrafik in Göteborg: blue all over, in two shades (line 18 and the electric buses: https://commons.wikimedia.org/wiki/Category:Västtrafik_buses). */
+  vast: { body: '#1f8fd6', art: [['#54b9e6', [[-0.9, 0.02], [-0.6, 0.02], [-0.5, 0.46], [-0.8, 0.46]]], ['#3fc6cf', [[-0.5, 0.02], [-0.3, 0.02], [-0.2, 0.46], [-0.4, 0.46]]]], name: { say: '@vast', ink: '#ffffff', up: 0.29, at: 0.4, high: 0.11 } },
+  /** Hallandstrafiken: blue, with pale squares along the bottom and an H. */
+  halland: { body: '#1f9be0', art: [['#a9dcf2', [[-0.95, 0.02], [0.2, 0.02], [0.2, 0.1], [0, 0.1], [0, 0.18], [-0.4, 0.18], [-0.4, 0.26], [-0.95, 0.26]]], ['#e9e6cf', [[-0.95, 0.02], [-0.2, 0.02], [-0.2, 0.09], [-0.95, 0.09]]]], text: { say: 'H', ink: '#ffffff', at: -0.3, up: 0.34, high: 0.16 } },
+  /** UL: green in the town of Uppsala and yellow around it, both with the letters in a ring and a black field under the glass. */
+  ulCity: { body: '#2fb457', text: { say: '@ul', ink: '#17301f', up: 0.22, high: 0.17, at: -0.3 }, name: { say: '@ul', ink: '#ffffff', up: 0.3, high: 0.11 }, mask: true },
+  ul: { body: '#f4b41a', text: { say: '@ul', ink: '#2a2a2a', up: 0.22, high: 0.17, at: -0.3 }, name: { say: '@ul', ink: '#ffffff', up: 0.3, high: 0.11 }, mask: true },
+  /** VL in Västerås: nearly black, with a blue field at the back and white below the windscreen. */
+  vl: { body: '#23272f', front: '#f1f3ee', art: [['#2f7fc4', [[-1, 0], [-0.25, 0], [-0.55, 0.97], [-1, 0.97]]]] },
+  /** Karlstadsbuss: red, the long ones too (https://commons.wikimedia.org/wiki/File:MAN_Lion%27s_City_Karlstadsbuss.jpg). */
+  karlstad: { body: '#e2401f', roof: '#c8331a' },
 } satisfies Record<string, BusLivery>
 export type Bus = keyof typeof BUS
-export const bus = (kit: Kit, g: T.Object3D, name: Bus, look: Parameters<typeof anyBus>[3]) => { g.name ||= `vehicle ${name}`; return anyBus(kit, g, BUS[name], look) }
+export { bound, says } from '@/locations/norway/vehicles'
+export const bus = (kit: Kit, g: T.Object3D, name: Bus | BusLivery, look: Parameters<typeof anyBus>[3]) => { g.name ||= `vehicle ${typeof name === 'string' ? name : 'bus'}`; return anyBus(kit, g, typeof name === 'string' ? BUS[name] : name, look) }
 
 /** Waxholmsbolaget's fast boats, such as Värmdö and Vånö: white, with a yellow and a blue line under the bridge and the same colours on the funnel. The bow points along +x.
  *  Photos at https://skargardsguiden.se/bat/B17 and https://skargardsguiden.se/bat/B15 */
@@ -97,4 +122,4 @@ export function waxholmBoat(kit: Kit, g: T.Object3D, len: number) {
 
 const small = (name: Rail, n: number) => (kit: Kit, g: T.Object3D, i: number) => void wagon(kit, g, name, i, n, { len: 0.28, h: 0.13, w: 0.12, y: 0.03 })
 /** What can be boarded, small enough for the map of the country. Vy runs the trains from Oslo, and SJ Nord the ones from Trondheim. */
-export const vyTrain = multiple('vy', 4), merakerTrain = multiple('roros', 2), snallTrain = small('snall', 4), sleeper = small('night', 5)
+export const malmoTrain = multiple('vy', 4, ['RE20 Malmö C', 'RE20 Oslo S']), stockholmTrain = multiple('vy', 4, ['Stockholm C', 'Oslo S']), merakerTrain = multiple('roros', 2), snallTrain = small('snall', 4), sleeper = small('night', 5)

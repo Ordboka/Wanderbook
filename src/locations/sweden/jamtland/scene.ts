@@ -40,7 +40,7 @@ export default defineScene(place, {
     const [fx, fz] = land.clearing(63.3, 14.62, 0.16); flag(kit, root, fx, land.floor(fx, fz), fz, 0.7).rotation.y = Math.PI
 
     // ---------- trains on their real lines, cars, and the old steamer on the lake ----------
-    const north = train(kit, root, 'norrtag', 4).map((g) => carries(g, 'jamtland')), express = train(kit, root, 'sj', 4), berry = train(kit, root, 'inland', 1), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#2f3440', '#e2a93a', '#8f9aa3', '#a8483a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
+    const north = train(kit, root, 'norrtag', 4, { to: ['Sundsvall', 'Storlien'] }).map((g) => carries(g, 'jamtland')), express = train(kit, root, 'sj3000', 4), berry = train(kit, root, 'inland', 1), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#2f3440', '#e2a93a', '#8f9aa3', '#a8483a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
     const steamer = kit.live(root), [px, pz] = land.at(63.155, 14.33), sy = land.near(px, pz, 9)?.l.y ?? 0.3; const hull = kit.boat(steamer, 0, 0, { color: '#f6f4ec', len: 0.5, cabin: '' }); kit.box(hull, '#f6f4ec', 0.36, 0.07, 0.13, -0.03, 0.06, 0); kit.box(hull, kit.window, 0.32, 0.028, 0.135, -0.03, 0.085, 0); kit.box(hull, '#b08a5c', 0.4, 0.012, 0.15, -0.03, 0.13, 0); kit.disk(hull, '#23232b', 0.028, 0.15, 0.0, 0.14, 0, 0.028, 12); kit.disk(hull, '#e0b84c', 0.03, 0.03, 0, 0.21, 0, 0.03, 12)
     const clouds = [[-9, 7, -11, 1.3], [8, 6.6, -14, 1.1], [13, 6.2, 5, 1]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), cranes = Array.from({ length: 9 }, () => kit.gull(root, 0, 0, 0, 0.6, '#8f979d'))
     every((t) => {

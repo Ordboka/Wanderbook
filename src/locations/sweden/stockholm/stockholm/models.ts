@@ -2,7 +2,7 @@
 import * as T from 'three'
 import { TAU } from '@/engine/ease'
 import type { Kit, Paint } from '@/engine/kit'
-import { railcar } from '@/locations/norway/vehicles'
+import { AMBER, railcar, type To } from '@/locations/norway/vehicles'
 import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { flag, home } from '../../shared'
 
@@ -131,10 +131,10 @@ export function balloon(kit: Kit, p: P, a: string, b: string) { const g = kit.li
 /** The lilacs are out for ten days, and everybody pretends that this is how it always smells. */
 export function lilac(kit: Kit, p: P, x: number, z: number, h: number, y: number, i: number) { const g = kit.group(p, x, y, z), c = ['#b79ad6', '#cdb7e6', '#a583ca', '#f1ecf7'][i % 4]; g.scale.setScalar(h); g.rotation.y = i; kit.ball(g, '#6f9f52', 0.26, 0, 0.2, 0, 0.24); for (const [a, b, d, r] of [[0.1, 0.36, 0.1, 0.12], [-0.13, 0.32, 0.07, 0.13], [0.02, 0.42, -0.09, 0.12], [0.18, 0.22, -0.06, 0.1], [-0.08, 0.2, 0.2, 0.1]]) kit.ball(g, c, r, a, b, d); return leafy(g) }
 
-/** One car of the tram to Djurgården, number `i` of `n`. Along +x. */
-export const tramcar = (kit: Kit, g: T.Object3D, i: number, n = 3, body = '#1f6fb8') => void railcar(kit, g, { body, roof: '#dfe6ea', nose: n > 1 ? '#22262f' : body, doors: '#f1ede2', rake: n > 1 ? 0.3 : 0.05 }, { len: 0.36, h: 0.15, w: 0.105, nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 })
-/** One car of the metro, number `i` of three: grey steel with a blue front. Along +x. */
-export const metrocar = (kit: Kit, g: T.Object3D, i: number) => void railcar(kit, g, { body: '#dfe5ea', roof: '#b9c2c9', nose: '#1f5fb0', skirt: '#1f5fb0', doors: '#c3ccd3', rake: 0.15 }, { len: 0.485, h: 0.18, w: 0.17, nose: i ? (i === 2 ? -1 : 0) : 1 })
+/** One car of the tram to Djurgården, number `i` of `n`: light blue with a black face, as the A35 is (https://sv.wikipedia.org/wiki/A35_(spårvagn)). Along +x. */
+export const tramcar = (kit: Kit, g: T.Object3D, i: number, n = 3, body = '#2f8fd6', to?: To) => void railcar(kit, g, { body, roof: n > 1 ? body : '#dfe6ea', nose: body, cheek: n > 1 ? '#151a22' : undefined, doors: n > 1 ? '#22303d' : '#f1ede2', rake: n > 1 ? 0.3 : 0.05, form: n > 1 ? 'urbos' : undefined, name: [{ say: '@sl', ink: '#ffffff', on: '#151a22', up: 0.31, high: 0.13 }, { say: '493', ink: '#ffffff', up: 0.13, high: 0.07 }], sign: AMBER }, { len: 0.36, h: 0.15, w: 0.105, to, arm: n > 1 && i === 1, nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 })
+/** One car of the metro, number `i` of three: the C20 of the green and red lines, ribbed steel with blue doors and a blue front (https://sv.wikipedia.org/wiki/C20_(tunnelbanevagn)). Along +x. */
+export const metrocar = (kit: Kit, g: T.Object3D, i: number, to?: To) => void railcar(kit, g, { body: '#c3c9cd', roof: '#9fa8af', nose: '#3f97dc', cheek: '#151a22', line: '#aab2b8', doors: '#3f97dc', rake: 0.15, form: 'metro', face: { round: 0.12, glass: [0.36, 0.985, 0.9, 0.05, 0, 0.02], posts: undefined, eyes: [[0.66, 0.3, 0.1, 0.022]], sign: 0.91 }, name: { say: '@sl', ink: '#dfe7ec', up: 0.19, high: 0.13 }, sign: AMBER }, { len: 0.485, h: 0.18, w: 0.17, to, nose: i ? (i === 2 ? -1 : 0) : 1 })
 /** The square of Sergels torg: triangles, black and white. Everybody calls it Plattan, “the slab”. */
 export function triangles(kit: Kit, p: T.Object3D, w: number, d: number, n: number, y = 0) {
   const s = w / n, m = Math.round(d / s), dark = new T.Shape(), g = kit.group(p, 0, y, 0); kit.box(g, '#eceae4', w, 0.012, m * s, 0, 0, 0); void dark

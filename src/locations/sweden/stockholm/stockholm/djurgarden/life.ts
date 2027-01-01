@@ -4,7 +4,7 @@ import { dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '../../../vehicles'
+import { bus, says } from '../../../vehicles'
 import { flag } from '../../../shared'
 import { jetty, steamer, yacht } from '../../models'
 import { ferry, tramcar } from '../models'
@@ -42,12 +42,12 @@ export function life({ kit, root, every }: World3D) {
     const free = (from: number) => planned.every((f) => { for (let k = 0; k < TICKS; k++) { const q = ((k + from * 3) % TICKS) * 6; if (own[q] > 90 || f[k * 6] > 90) continue; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const dx = own[q + i * 2] - f[k * 6 + j * 2], dz = own[q + i * 2 + 1] - f[k * 6 + j * 2 + 1]; if (dx * dx + dz * dz < (half > 0.5 ? 0.021 : 0.0175)) return false } } return true })
     for (let i = 0; i < ROUND / 2; i++) { const from = (n * 43 + i * 7) % ROUND; if (!free(from)) continue
       planned.push(own.map((_, k) => own[(k + from * 18) % own.length]))
-      const set = tram ? [0, 1, 2].map((c) => { const g = kit.live(root); g.name = 'vehicle tram'; tramcar(kit, g, c); return g }) : what[0] === '#' ? [kit.car(root, what)] : [kit.live(root)]
-      if (what === 'bus') bus(kit, set[0], 'sl', { len: 0.44, h: 0.145, w: 0.1, y: 0.03 }); if (what === 'old') oldTram(kit, set[0])
+      const set = tram ? [0, 1, 2].map((c) => { const g = kit.live(root); g.name = 'vehicle tram'; tramcar(kit, g, c, 3, undefined, ['7 Waldemarsudde', '7 T-Centralen']); return g }) : what[0] === '#' ? [kit.car(root, what)] : [kit.live(root)]
+      if (what === 'bus') bus(kit, set[0], 'sl', { len: 0.44, h: 0.145, w: 0.1, y: 0.03, to: ['67 Blockhusudden', '67 Frösundavik'] }); if (what === 'old') oldTram(kit, set[0])
       return [{ way, set, from, size: what[0] === '#' ? 0.34 : 1, axle: tram ? 0.1 : what === 'old' ? 0.14 : what === 'bus' ? 0.12 : 0.05, first: tram ? 0.18 : half }] }
     return []
   })
-  every((t) => { for (const { way, set, from, size, axle, first } of fleet) { const s = ((t + from) % ROUND) * SPEED; set.forEach((g, i) => { const d = s - first - i * GAP; g.visible = d > 0.02 && d < way.long - 0.02; if (g.visible) { way.put(g, d, LANE, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(d, way.long - d), 0, 0.35))) } }) } })
+  every((t) => { for (const { way, set, from, size, axle, first } of fleet) { const s = ((t + from) % ROUND) * SPEED; set.forEach((g, i) => { const d = s - first - i * GAP; g.visible = d > 0.02 && d < way.long - 0.02; if (g.visible) { says(g, d > way.long / 2 ? 1 : 0); way.put(g, d, LANE, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(d, way.long - d), 0, 0.35))) } }) } })
 
   // ---------- on the water ----------
   const loop = (...p: P2[]) => new T.CatmullRomCurve3(p.map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal')

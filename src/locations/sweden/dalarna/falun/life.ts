@@ -3,13 +3,12 @@ import * as T from 'three'
 import { dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '@/locations/norway/vehicles'
 import { northSwedish } from '../../animals'
 import { moose } from '../../jamtland/models'
 import { oval } from '../../norrbotten/kiruna/models'
 import { doll, limb, rowboat } from '../../shared'
 import { manners, type Mover } from '../../manners'
-import { train } from '../../vehicles'
+import { bus, train, says } from '../../vehicles'
 import { LAKE, OFFICE, leg, ways } from './land'
 import { coat, local } from './models'
 import type { Stage } from './stage'
@@ -20,9 +19,8 @@ export function life({ kit, root, every, ground, town }: Stage) {
   const rail = journey(ways.way('rail').dots), day = train(kit, root, 'bergslagen', 3, { len: 0.6, h: 0.19, w: 0.16 })
   const e16 = journey(ways.way('gruv').dots), ring = journey(ways.way('ring').dots), east = journey(ways.way('svard').dots), up = journey(leg('trotz')), west = journey([...leg('nybro', [-1.3, -2.3], [-9.4, 0.3]), ...leg('slatta', [-9.4, 0.3], [-8.4, -5.8])]), lake = journey(leg('dag')), hills = journey(leg('hos'))
   const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440', '#b8502f', '#dfe5ea', '#2f5490', '#8a2f3a', '#e9e4d6'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.35); return g }), routes = [e16, e16, e16, ring, ring, east, east, up, west, lake, hills, e16]
-  // Nobody has looked up the colours of the buses here yet, so these are just buses.
-  const coaches = [0, 1].map(() => { const g = kit.live(root); bus(kit, g, { body: '#eceae2', front: '#d8b02e', roof: '#dfddd2' }, { len: 0.5, h: 0.16, w: 0.108, y: 0.03 }); return g })
-  const drive = (g: T.Object3D, j: ReturnType<typeof journey>, s: number, lane: number, axle = 0.1) => { const L = j.long, k = ((s % (L * 2)) + L * 2) % (L * 2), back = k > L, d = back ? L * 2 - k : k; g.visible = d > 0.35 && d < L - 0.35; j.put(g, d, back ? -lane : lane, 0.004, axle); if (back) g.rotateY(Math.PI) }
+  const coaches = ([['350 Falun C', '350 Mora'], ['13 Gullnäsgården', '13 Runnvägen']] as [string, string][]).map((to) => { const g = kit.live(root); bus(kit, g, 'dala', { len: 0.5, h: 0.16, w: 0.108, y: 0.03, to }); return g })
+  const drive = (g: T.Object3D, j: ReturnType<typeof journey>, s: number, lane: number, axle = 0.1) => { const L = j.long, k = ((s % (L * 2)) + L * 2) % (L * 2), back = k > L, d = back ? L * 2 - k : k; g.visible = d > 0.35 && d < L - 0.35; j.put(g, d, back ? -lane : lane, 0.004, axle); says(g, back ? 1 : 0); if (back) g.rotateY(Math.PI) }
   // ---------- horse and carriage, round the back of the pit ----------
   const kron = journey(leg('kron')), rig = kit.live(root), horse = northSwedish(kit, rig, 0.24, 0.0, 0, { size: 0.42 }), wheels = [-0.24, -0.02].flatMap((x) => [-1, 1].map((s) => { const q = kit.live(rig, x, 0.065, s * 0.075); kit.ring(q, '#5a3a2a', 0.055, 0.01); for (const a of [0, 1.05, 2.1]) kit.rod(q, '#5a3a2a', [Math.cos(a) * -0.05, Math.sin(a) * -0.05, 0], [Math.cos(a) * 0.05, Math.sin(a) * 0.05, 0], 0.006); return q }))
   kit.box(rig, '#8a2f2a', 0.34, 0.06, 0.13, -0.13, 0.08, 0); kit.box(rig, '#5a3a2a', 0.02, 0.09, 0.13, -0.3, 0.13, 0); for (const s of [-1, 1]) kit.rod(rig, '#8a5f3c', [0.03, 0.1, s * 0.05], [0.3, 0.17, s * 0.085], 0.007); for (const [x, i] of [[0.0, 2], [-0.12, 5], [-0.23, 8]] as const) { const d = local(kit, rig, i, 0.36); d.position.set(x, 0.1, x ? 0.03 * (i - 6) : 0); d.rotation.y = Math.PI / 2 }

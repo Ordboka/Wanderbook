@@ -94,7 +94,7 @@ export default defineScene(place, {
     // ---------- trains, cars, boats, and those who were here first ----------
     const ore = (full: boolean) => [engine(kit, root), engine(kit, root), ...Array.from({ length: 13 }, () => wagon(kit, root, full))].map((g, i) => { g.scale.setScalar(0.72); g.name = 'vehicle ore'; return { g, back: i < 2 ? i * 0.44 : 0.8 + (i - 2) * 0.247 } })
     // Full ones go to the coast, empty ones come back, and there is only one track. A round takes two and a half minutes.
-    const full = ore(true), empty = ore(false), blue = turns(kit, root, every, 3, ['night', 'norr'], { len: 0.42, h: 0.17, w: 0.13 }).map((g, i) => ({ g, back: i * 0.45 })), ROUND = 150, { rail } = stage
+    const full = ore(true), empty = ore(false), blue = turns(kit, root, every, 3, ['night', 'norr'], { len: 0.42, h: 0.17, w: 0.13, to: { norr: 'Luleå C' } }).map((g, i) => ({ g, back: i * 0.45 })), ROUND = 150, { rail } = stage
     const pass = (cars: { g: T.Object3D; back: number }[], t: number, from: number, speed: number, dir: 1 | -1, stops: number[] = []) => {
       let q = ((t % ROUND) - from) * speed; for (const s of stops) { const at = dir > 0 ? s : long - s; if (q > at) q = Math.max(at, q - 4 * speed) }
       const tail = cars.at(-1)!.back; for (const c of cars) c.g.visible = !past.on && q > 0 && q < long + tail; if (cars[0].g.visible) rail.run(cars, q, dir)

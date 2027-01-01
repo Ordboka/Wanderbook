@@ -70,8 +70,8 @@ export default defineScene(place, {
     }
 
     // ---------- on rails and roads ----------
-    const north = turns(kit, root, every, 4, ['night', 'pendel']), south = turns(kit, root, every, 4, ['snall', ['vy', 'stockholm'], 'sj']), nynas = train(kit, root, 'pendel', 3), roslag = train(kit, root, 'roslag', 3), arlanda = train(kit, root, 'arlanda', 3)
-    const buses = ['e18', 'r76', 'r222'].map((k) => { const g = kit.live(root); bus(kit, g, 'sl', { len: 0.34, h: 0.12, w: 0.1, y: 0.03 }); return { g, k } }), cars = ['#e8e8e4', '#2f4f7a', '#8f9296', '#3f6a4c', '#c9a24a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.4); return g })
+    const north = turns(kit, root, every, 4, ['night', 'pendel'], { to: { pendel: ['40 Uppsala C', '40 Södertälje'] } }), south = turns(kit, root, every, 4, ['snall', ['vy', 'stockholm'], 'sj']), nynas = train(kit, root, 'pendel', 3, { to: ['43 Nynäshamn', '43 Bålsta'] }), roslag = train(kit, root, 'roslag', 3, { to: ['27 Kårsta', '27 Östra station'] }), arlanda = train(kit, root, 'arlanda', 3, { to: ['Arlanda', 'Stockholm C'] })
+    const buses = ([['e18', '639 Hallstavik', '639 Tekniska högsk'], ['r76', '641 Hallstavik', '641 Norrtälje'], ['r222', '474 Hemmesta', '474 Slussen']]).map(([k, ...to]) => { const g = kit.live(root); bus(kit, g, 'sl', { len: 0.34, h: 0.12, w: 0.1, y: 0.03, to: to as [string, string] }); return { g, k } }), cars = ['#e8e8e4', '#2f4f7a', '#8f9296', '#3f6a4c', '#c9a24a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.4); return g })
 
     // ---------- and at sea ----------
     const yachts = [['north', 0], ['north', 0.52], ['south', 0.2], ['south', 0.65], ['far', 0.1], ['far', 0.35], ['far', 0.62], ['far', 0.86], ['strait', 0.3], ['strait', 0.8]].map(([k, off], i) => ({ g: yacht(kit, root, 0.5 + 0.12 * (i % 3), ['#ffffff', '#24466e', '#f4efe2', '#8a2f2a'][i % 4]), lane: lanes[k as string], off: off as number }))

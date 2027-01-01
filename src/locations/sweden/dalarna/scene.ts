@@ -35,7 +35,7 @@ export default defineScene(place, {
     for (let i = 0, n = 0; i < 1500 && n < 260; i++) { const x = lerp(-3, 16, dice(i, 21)), z = lerp(-1, 15, dice(i, 22)); if (land.metres(x, z) > 330 || !land.own(x, z) || !land.free(x, z, 0.05)) continue; n++; kit.ball(root, ['#ffffff', '#f2c230', '#7f8fd8', '#e58fb0'][i % 4], 0.024, x, land.floor(x, z) + 0.02, z, 0.02) }
 
     // ---------- trains on their real lines, and the river of timber that used to be ----------
-    const express = train(kit, root, 'sj', 4), local = train(kit, root, 'bergslagen', 3), old = train(kit, root, 'inland', 1), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
+    const express = train(kit, root, 'sj3000', 4), local = train(kit, root, 'bergslagen', 3), old = train(kit, root, 'inland', 1), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
     const main = lines.dalabanan, side = lines.bergslag, mora = main.way.long * 0.68
     const clouds = [[-10, 6.8, -10, 1.3], [9, 6.4, -13, 1.1], [15, 6, 3, 1]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s)), birds = Array.from({ length: 5 }, (_, i) => kit.gull(root, 0, 0, 0, 0.6, i ? '#f4f4f0' : '#dfe3e4'))
     every((t) => {

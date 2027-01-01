@@ -73,12 +73,12 @@ export default defineScene(place, {
     every((t) => folk.forEach(({ p, x, z, i }) => { const s = t / 5 + i * 0.4, k = s % 1, c = (Math.floor(s) + ramp(k, 0, 0.45)) * 0.6 + i * 2, u = x + 0.5 * Math.sin(c), w = z + 0.3 * Math.sin(c * 2), dip = hold(k, 0.5, 0.6, 0.85, 0.95), walk = hold(k, 0, 0.05, 0.4, 0.45); p.g.position.set(u, drawn(u, w) + 0.02 * walk * Math.abs(Math.sin(t * 8)), w); p.g.rotation.set(0.75 * dip, Math.atan2(0.5 * Math.cos(c), 0.6 * Math.cos(c * 2)), 0.05 * walk * Math.sin(t * 8), 'YXZ'); p.armR.rotation.x = -1.1 * dip }))
 
     // ---------- roads ----------
-    const bus = () => vehicles.bus(kit, kit.live(root), 'snelandia', { len: 0.3, h: 0.12, w: 0.09, y: 0.03 }), van = () => { const g = camper(kit, root); g.scale.setScalar(0.6); return g }, car = (color: string) => { const g = kit.live(root); kit.car(g, color).scale.setScalar(0.4); return g }
+    const bus = (to: vehicles.To, x: number, z: number) => { const g = vehicles.bus(kit, kit.live(root), 'snelandia', { len: 0.3, h: 0.12, w: 0.09, y: 0.03, to }); every(() => vehicles.bound(g, x, z)); return g }, van = () => { const g = camper(kit, root); g.scale.setScalar(0.6); return g }, car = (color: string) => { const g = kit.live(root); kit.car(g, color).scale.setScalar(0.4); return g }
     const west = [-7.85, -5.32] as P2, south = [-5.54, -0.35] as P2, tana = [7.45, -2.32] as P2
     traffic(every, [
-      { on: tour(ways, [['e6']], true), cars: [van(), car('#d8573c'), bus(), car('#f0efe9'), van(), car('#4f7fa8')] },
+      { on: tour(ways, [['e6']], true), cars: [van(), car('#d8573c'), bus(['120 Alta', '120 Varangerbotn'], -1, 0), car('#f0efe9'), van(), car('#4f7fa8')] },
       { on: tour(ways, [['e69', null, null], ['e6', [-5.7, -5.5], south], ['r98'], ['e6', tana, [10.33, -2.0]], ['e75']]), cars: [van(), car('#6f9a6b'), van(), car('#e0b23c')] },
-      { on: tour(ways, [['r94', null, null], ['e6', west, [-12.7, 1.8]], ['r93']]), cars: [car('#4f7fa8'), bus(), car('#d8573c')], first: 2 },
+      { on: tour(ways, [['r94', null, null], ['e6', west, [-12.7, 1.8]], ['r93']]), cars: [car('#4f7fa8'), bus(['140 Hammerfest', '110 Alta'], 0, -1), car('#d8573c')], first: 2 },
       { on: tour(ways, [['r890', null, null], ['e6', [10.02, -2.58]]]), cars: [car('#d8573c'), car('#f0efe9')], first: 5 },
     ], () => busy('tana'), () => busy('trolls'))
 

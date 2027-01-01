@@ -5,10 +5,9 @@ import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '@/locations/norway/vehicles'
 import { busSign } from '../../busstops'
 import { doll, flag, home, limb, show } from '../../shared'
-import { train, turns } from '../../vehicles'
+import { bus, train, turns } from '../../vehicles'
 import { G, PEACE, R, TOWER, canal, kept, ways, wet, type Ground } from './land'
 import { WHITE, birch, boatBus, cathedral, hotel, leafy, manor, museum, office, peace, scraper, station, stone, table } from './models'
 
@@ -78,11 +77,11 @@ function route(...names: string[]) {
   return out
 }
 /** [route, what drives, where it is at second 0]. */
-const DRIVES: [string[], string, number][] = [[['e18'], '#e0503c', 4], [['e18'], 'bus', 30], [['e18'], '#f4f1e8', 52], [['e18'], '#3f7fc0', 17], [['-e18'], '#e9b63e', 8], [['-e18'], '#f4f1e8', 26], [['-e18'], '#8a2f3a', 44], [['-e18'], '#5a9a6c', 60], [['hamn', '-v236'], 'bus', 10], [['v236', '-hamn'], '#2f4a66', 34], [['hamn', '-torgg', '-hamn'], '#c9ccd0', 20], [['torgg'], '#5a9a6c', 40], [['torgg'], '#e88a4a', 6], [['-torgg'], '#4f8a8a', 31], [['-torgg'], 'bus', 46], [['vast'], '#d9a83e', 14], [['-vast'], '#3f78b5', 36], [['v236'], '#e0503c', 50], [['-v236'], '#f4f1e8', 22], [['hamnl', '-v236'], '#5a9a6c', 2], [['v236', '-hamnl'], '#8b93a8', 58], [['farj'], '#e9b63e', 28], [['-farj'], '#2f5490', 46], [['r63'], '#c9402f', 10], [['-r63'], '#f4f1e8', 38]]
+const DRIVES: [string[], string, number][] = [[['e18'], '#e0503c', 4], [['e18'], 'bus 10 Gränsgatan', 30], [['e18'], '#f4f1e8', 52], [['e18'], '#3f7fc0', 17], [['-e18'], '#e9b63e', 8], [['-e18'], '#f4f1e8', 26], [['-e18'], '#8a2f3a', 44], [['-e18'], '#5a9a6c', 60], [['hamn', '-v236'], 'bus 900 Skoghall', 10], [['v236', '-hamn'], '#2f4a66', 34], [['hamn', '-torgg', '-hamn'], '#c9ccd0', 20], [['torgg'], '#5a9a6c', 40], [['torgg'], '#e88a4a', 6], [['-torgg'], '#4f8a8a', 31], [['-torgg'], 'bus 10 Mariebergsskogen', 46], [['vast'], '#d9a83e', 14], [['-vast'], '#3f78b5', 36], [['v236'], '#e0503c', 50], [['-v236'], '#f4f1e8', 22], [['hamnl', '-v236'], '#5a9a6c', 2], [['v236', '-hamnl'], '#8b93a8', 58], [['farj'], '#e9b63e', 28], [['-farj'], '#2f5490', 46], [['r63'], '#c9402f', 10], [['-r63'], '#f4f1e8', 38]]
 function traffic({ kit, root, every }: Env) {
   const ROUND = 68, cars = DRIVES.filter(([n]) => n.length < 3).map(([names, what, from]) => { const way = journey(route(...names)); let g: T.Object3D, size = 0.36, axle = 0.055
     // White with a yellow front, like the trains of the county. Nobody has found a photograph of the town buses yet.
-    if (what === 'bus') { g = kit.live(root); bus(kit, g, { body: '#eef0ee', front: '#f3c14c', roof: '#f0b83a' }, { len: 0.44, h: 0.15, w: 0.11, y: 0.03 }); size = 1; axle = 0.12 } else g = kit.car(root, what)
+    if (what.startsWith('bus')) { g = kit.live(root); bus(kit, g, what.includes('900') ? { body: '#eef0ee', front: '#f3c14c', roof: '#f0b83a' } : 'karlstad', { len: 0.44, h: 0.15, w: 0.11, y: 0.03, to: what.slice(4) }); size = 1; axle = 0.12 } else g = kit.car(root, what)
     return { way, g, from, wide: names[0].endsWith('e18'), size, axle, speed: Math.max(0.5, (way.long + 1) / ROUND) } })
   const rail = ways.way('rail'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'varmland', 2), v: 1.5 }, { s: turns(kit, root, every, 4, [['vy', 'stockholm'], 'sj']), v: 1.9 }], GAP = 0.47
   let stop = 0, best = 9; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x + 3.7, p.z - 4.02); if (d < best) { best = d; stop = (i / (rail.dots.length - 1)) * way.long } })

@@ -70,8 +70,8 @@ export function timber(kit: Kit, p: T.Object3D) {
   return g
 }
 /** Today's local train: one carriage, 0.55 long. */
-export function carriage(kit: Kit, p: T.Object3D, front: 0 | 1 | -1) {
-  return vehicles.railcar(kit, kit.live(p), 'vy', { len: 0.55, h: 0.15, w: 0.15, y: 0.04, nose: front })
+export function carriage(kit: Kit, p: T.Object3D, front: 0 | 1 | -1, to?: vehicles.To) {
+  return vehicles.railcar(kit, kit.live(p), 'vy', { len: 0.55, h: 0.15, w: 0.15, y: 0.04, nose: front, to })
 }
 /** The art centre: five rooms spread like a hand of cards, low and pale. */
 export function artHouse(kit: Kit, p: T.Object3D) {

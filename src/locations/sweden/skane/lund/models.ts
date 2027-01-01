@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
+import { AMBER, railcar, type To } from '@/locations/norway/vehicles'
 import { around, hip, ridge } from '../malmo/models'
 export { around, cyclist, hip, house, ridge, timbered } from '../malmo/models'
 
@@ -85,12 +86,10 @@ export function spallation(kit: Kit, p: P) {
 
 /** The tram, in three parts that bend: green, with a black face. Every one of them has a name that the people of Lund chose. `part` -1 is the front (+x), 0 the middle. */
 export const TRAM = 0.25
-export function tramPart(kit: Kit, g: P, part: -1 | 0 | 1) {
-  const green = '#57c42e', dark = '#23282e', L = TRAM - 0.016, W = 0.13
-  kit.box(g, dark, L, 0.03, W - 0.014, 0, 0.022, 0); kit.box(g, green, L, 0.044, W, 0, 0.045, 0); kit.box(g, dark, L + 0.001, 0.066, W - 0.004, 0, 0.088, 0); kit.box(g, green, L, 0.022, W, 0, 0.153, 0); kit.box(g, '#c9ced0', L * 0.8, 0.02, W * 0.66, 0, 0.175, 0)
-  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(g, i === 1 ? green : kit.window, i === 1 ? 0.03 : 0.042, i === 1 ? 0.068 : 0.04, 0.003, ((i + 0.5) / 4 - 0.5) * L * 0.9, i === 1 ? 0.087 : 0.1, s * (W / 2))
-  if (part) { const s = -part, x = (s * L) / 2; kit.cut(g, dark, [[0, 0.03], [0.045, 0.045], [0.045, 0.08], [0.022, 0.15], [0, 0.174]], W - 0.006, 0, 0, 0).position.x = x; if (s < 0) g.children.at(-1)!.rotation.y = Math.PI; for (const v of [-1, 1]) kit.ball(g, kit.lit(s > 0 ? '#fff6d8' : '#ff5a4a'), 0.009, x + s * 0.045, 0.062, v * 0.042) }
-  else { kit.rod(g, '#4a4f57', [0.0, 0.195, 0], [0.06, 0.235, 0], 0.005); kit.rod(g, '#4a4f57', [0.06, 0.235, 0], [0.02, 0.275, 0], 0.005); kit.rod(g, '#4a4f57', [0.02, 0.275, -0.035], [0.02, 0.275, 0.035], 0.005); for (const s of [-1, 1]) kit.box(g, '#5b6067', 0.018, 0.13, W - 0.02, s * (L / 2 + 0.006), 0.035, 0) }
+export function tramPart(kit: Kit, g: P, part: -1 | 0 | 1, to: To = ['1 Lund ESS', '1 Lund C']) {
+  const dark = '#151a22', L = TRAM - 0.016; g.name = 'vehicle part'
+  railcar(kit, g, { body: '#57c42e', roof: '#57c42e', cheek: dark, doors: '#57c42e', rake: 0.3, form: 'urbos', sign: AMBER, art: [[dark, [[-1, 0.4], [1, 0.4], [1, 0.9], [-1, 0.9]]]], name: { say: 'Skånetrafiken', ink: '#ffffff', on: dark, up: 0.35, high: 0.05 } }, { len: L, h: 0.15, w: 0.13, y: 0.026, nose: part ? (-part as 1 | -1) : 0, arm: !part, to })
+  if (!part) for (const s of [-1, 1]) kit.box(g, '#5b6067', 0.018, 0.13, 0.11, s * (L / 2 + 0.006), 0.035, 0)
   return g
 }
 

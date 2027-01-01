@@ -531,11 +531,11 @@ export default defineScene(place, {
     const order = [1, 0, 4, 3, 5, 2], curves = order.map((i) => (i === 4 ? bend([[15.6, 0.37], ...mains[i].slice(1)]) : i === 5 ? bend([[12.5, -10.1], ...mains[i].slice(1)]) : drawn[i])) // on the E6 and Trondheimsveien they start clear of ring 2
     ;[[0, 0], [0, 0.22], [0, 0.45], [0, 0.72], [1, 0.1], [1, 0.6], [2, 0.3], [2, 0.8], [3, 0.2], [3, 0.7], [4, 0.5], [5, 0.4]].forEach(([r, at], i) => {
       const g = kit.live(root), bus = i % 5 === 2, long = curves[r].getLength(), back = i % 2 === 1
-      if (bus) vehicles.bus(kit, g, 'oslo', { len: 0.56, h: 0.2, w: 0.17, y: 0.03 })
+      if (bus) vehicles.bus(kit, g, 'oslo', { len: 0.56, h: 0.2, w: 0.17, y: 0.03, to: r ? '31 Fornebu' : '23 Simensbråten' })
       else { kit.box(g, ['#f4f4ef', '#2f3f57', '#b8323a', '#8fa3ad', '#e0a63c'][i % 5], 0.3, 0.08, 0.15, 0, 0.03, 0); kit.box(g, '#33405a', 0.17, 0.07, 0.13, -0.02, 0.1, 0); kit.box(g, kit.glow('#fff2b8', '#fff7dd'), 0.015, 0.03, 0.12, 0.15, 0.06, 0) }
       drive(curves[r], G + 0.06, [g], 0, 0.097, r === 1 ? patient(at * long, long, back) : (t) => { const k = (at + (t * 0.9) / long) % 1; return { k: back ? 1 - k : k, back } }, bridges[order[r]])
     })
-    const wagon = (name: vehicles.Rail, nose: -1 | 0 | 1, len: number, w: number, h: number) => vehicles.railcar(kit, kit.live(root), name, { len, h, w, y: 0.03, nose })
+    const wagon = (name: vehicles.Rail, nose: -1 | 0 | 1, len: number, w: number, h: number) => vehicles.railcar(kit, kit.live(root), name, { len, h, w, y: 0.03, nose, to: ['12 Kjelsås', '12 Majorstuen'] })
     drive(tramline, G + 0.06, ([1, -1] as const).map((n) => wagon('oslotram', n, 0.62, 0.19, 0.24)), 0.66, 0, tramTrip)
     every((t) => moving.forEach((f) => f(t)))
     // Barcode: a row of slim towers that refuse to match.

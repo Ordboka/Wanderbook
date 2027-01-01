@@ -49,7 +49,7 @@ test('only the trains that really run a journey take you on it', async () => {
   expect(await trains('norway/telemark')).toEqual(['sorlandet: sorland', 'vy: none'])
   expect(await trains('norway/vestfold')).toEqual(['vy: none'])
   expect(await trains('norway/ostfold')).toEqual(['vy: gothenburg'])
-  expect(await trains('sweden/vasternorrland')).toEqual(['night: night', 'norrtag: none', 'sj: none'])
+  expect(await trains('sweden/vasternorrland')).toEqual(['night: night', 'norrtag: none', 'sj3000: none'])
 }, 30_000)
 test('a station offers everything that leaves from there', () => {
   const from = (path: string, id: string) => platform(passages(places.get(path)!, id)).map(({ voyage }) => voyage.to)

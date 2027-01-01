@@ -108,25 +108,25 @@ function route(...names: string[]) {
   for (const name of names.slice(1)) { const next = dots(name); let best = 9, a = 0, b = 0; out.forEach((p, i) => next.forEach((q, j) => { const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < best - 1e-6) { best = d; a = i; b = j } })); out = [...out.slice(0, a), ...next.slice(b)] }
   return out.filter((p) => Math.hypot(p.x, p.z) < R - 0.35)
 }
-type Line = { dots: Dot[]; what: string; from: number }
+type Line = { dots: Dot[]; what: string; from: number; to?: string }
 /** Everything comes round again after this many seconds, so those who have missed each other once always will. */
 const ROUND = 64
 const FROM: number[] = [31.5, 32.75, 25.75, 32.5, 45.75, 60.5, 54.75, 34.25, 60.25, 57, 57.75, 58.75, 13.75, 23.25, 22.75, 2.25, 56, 9.75, 15.75, 63.5, 23.5, 11, 47.5, 54.75, 33.25, 54.25, 57, 52.5, 1.75, 9.75]
 const RAILS: [string, ...string[]][] = [
-  ['tram', '-tnorth', 'tlinne', 'tdag'], ['tram', '-tdag', '-tlinne', 'tnorth'], ['tram', '-teast', 'tlong', 'tbang'], ['tram', '-tbang', '-tlong', 'teast'], ['old', '-teast', 'thus', 'tlinne', 'tdag'], ['tram', '-tdag', '-tlinne', '-thus', 'teast'], ['tram', '-tnorth', 'tlong'], ['old', '-tlong', 'tnorth'],
+  ['tram 1 Opaltorget', '-tnorth', 'tlinne', 'tdag'], ['tram 1 Östra sjukhuset', '-tdag', '-tlinne', 'tnorth'], ['tram 9 Kungssten', '-teast', 'tlong', 'tbang'], ['tram 9 Angered', '-tbang', '-tlong', 'teast'], ['old 6 Varmfrontsgatan', '-teast', 'thus', 'tlinne', 'tdag'], ['tram 6 Aprilgatan', '-tdag', '-tlinne', '-thus', 'teast'], ['tram 11 Saltholmen', '-tnorth', 'tlong'], ['old 11 Bergsjön', '-tlong', 'tnorth'],
 ]
 /** What drives where, and where it is at second 0. Those numbers were tried out until nobody ran into anybody. */
 export const lines = (from = FROM): Line[] => ([
   ...[...RAILS, ...RAILS],
   ['#e0503c', 'prins'], ['#e9b63e', '-prins'], ['#3f7fc0', 'vega'], ['#f1ede2', '-vega'], ['#5a9a6c', 'carl'], ['#8a2f3a', '-carl'], ['#2f3440', 'vasa'], ['#e0803c', '-vasa'], ['#c9ccd0', 'lind'], ['#3f78b5', '-lind'], ['#f1ede2', 'majors'], ['#4f8a8a', 'oscar'], ['#8a2f3a', 'asch'], ['#e9b63e', '-asch'],
-] as [string, ...string[]][]).map(([what, ...names], i) => ({ what, dots: route(...names), from: from[i] ?? 0 }))
+] as [string, ...string[]][]).map(([what, ...names], i) => ({ what: what.split(' ')[0], to: what.slice(what.indexOf(' ') + 1), dots: route(...names), from: from[i] ?? 0 }))
 /** How a line is built and where its cars are at second `t`. */
 export const plan = ({ dots, what, from }: Line) => {
   const way = journey(dots), rail = what === 'tram' || what === 'old', n = what === 'tram' ? 3 : rail ? 2 : 1, gap = (what === 'old' ? 0.45 : 0.415) * BIG, size = rail ? BIG * 0.97 : 0.42, speed = (way.long + gap * n + 1) / ROUND
   return { way, what, n, size, put(o: T.Object3D, t: number, i: number) { const d = ((t + from) % ROUND) * speed - i * gap; o.visible = d > 0.05 && d < way.long - 0.05; if (!o.visible) return; way.put(o, d, rail ? LANE : 0.095, 0.004, rail ? 0.14 : 0.06); o.scale.setScalar(Math.max(0.001, size * ramp(Math.min(d, way.long - d), 0.05, 0.4))) } }
 }
 function traffic({ kit, root, every }: Env) {
-  const fleet = lines().map((l) => { const p = plan(l), rail = p.size > 1; return { p, set: rail ? Array.from({ length: p.n }, (_, i) => tram(kit, root, i === 0 ? 1 : i === p.n - 1 ? -1 : 0, p.what === 'old')) : [kit.car(root, p.what)] as T.Object3D[] } })
+  const fleet = lines().map((l) => { const p = plan(l), rail = p.size > 1; return { p, set: rail ? Array.from({ length: p.n }, (_, i) => tram(kit, root, i === 0 ? 1 : i === p.n - 1 ? -1 : 0, p.what === 'old', l.to)) : [kit.car(root, p.what)] as T.Object3D[] } })
   every((t) => { for (const { p, set } of fleet) set.forEach((g, i) => p.put(g, t, i)) })
 }
 

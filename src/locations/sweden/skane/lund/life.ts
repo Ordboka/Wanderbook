@@ -26,15 +26,15 @@ const route = (...names: string[]) => {
 const ROUND = 96
 const TRIPS: [way: string, what: string, from: number][] = [
   ['sodra', '#c8402f', 0], ['sodra', '#e9e4da', 31], ['sodra', '#3f6fa3', 63], ['-sodra', '#8d99a2', 12], ['-sodra', '#d9a036', 44], ['-sodra', '#5b8a63', 77],
-  ['banga biskop', 'green', 6], ['-biskop -banga', 'green', 40], ['norra biskop dalby', 'yellow', 52], ['-dalby -biskop -norra', 'yellow', 20], ['geting', '#7d5a93', 30], ['-geting biskop', '#f1ede2', 70], ['park sodra', '#39506e', 58], ['dalby', '#c96f8a', 84], ['fjelie sodra', 'yellow', 26], ['-sodra -fjelie', '#4f8f6a', 88],
-  ['brunn', 'green', 15], ['-brunn', '#d9a036', 48], ['raby', '#3f6fa3', 36], ['-raby', '#c8402f', 80],
+  ['banga biskop', 'green 5 Råbylund', 6], ['-biskop -banga', 'green 5 Annehem', 40], ['norra biskop dalby', 'yellow 166 S Sandby', 52], ['-dalby -biskop -norra', 'yellow 166 Staffanstorp', 20], ['geting', '#7d5a93', 30], ['-geting biskop', '#f1ede2', 70], ['park sodra', '#39506e', 58], ['dalby', '#c96f8a', 84], ['fjelie sodra', 'yellow 137 Bjärred', 26], ['-sodra -fjelie', '#4f8f6a', 88],
+  ['brunn', 'green 4 Jordabalksvägen', 15], ['-brunn', '#d9a036', 48], ['raby', '#3f6fa3', 36], ['-raby', '#c8402f', 80],
   ['e22', '#e9e4da', 3], ['e22', '#c8402f', 27], ['e22', '#33507a', 51], ['e22', '#8d99a2', 75], ['-e22', '#d9773c', 15], ['-e22', '#f1ede2', 39], ['-e22', '#2b2d34', 63], ['-e22', '#4f8f6a', 87],
   ...['kyrko', '-kyrko', 'biskop', '-biskop', 'banga', '-banga', 'park', 'geting', '-geting', 'kyrko park', '-kyrko biskop', 'sodra'].flatMap((w, i) => [0, 1, 2, 3].map((k): [string, string, number] => [w, (i + k) % 5 === 1 ? 'cargo' : 'bike', (i * 13 + k * 23 + (k % 2) * 3) % ROUND])),
 ]
 function traffic({ kit, root, every, waters }: Env) {
   const STREET = TRIPS.map(([names, what, from], i): Mover => {
-    const line = route(...names.split(' ')), j = journey(line), bike = what === 'bike' || what === 'cargo', big = what === 'green' || what === 'yellow', g = bike ? cyclist(kit, root, i, { cargo: what === 'cargo' }) : kit.live(root), lane = bike ? 0.15 : big ? 0.082 : 0.07, axle = bike ? 0.04 : big ? 0.12 : 0.05, size = bike || big ? 1 : 0.3, speed = Math.max(bike ? 0.34 : names.includes('e22') ? 1 : 0.6, (j.long + 1) / (ROUND - 2))
-    if (big) bus(kit, g, what === 'green' ? 'skaneCity' : 'skane', { len: 0.42, h: 0.14, w: 0.1, y: 0.03 }); else if (!bike) kit.car(g, what)
+    const line = route(...names.split(' ')), j = journey(line), bike = what === 'bike' || what === 'cargo', big = /^(green|yellow) /.test(what), g = bike ? cyclist(kit, root, i, { cargo: what === 'cargo' }) : kit.live(root), lane = bike ? 0.15 : big ? 0.082 : 0.07, axle = bike ? 0.04 : big ? 0.12 : 0.05, size = bike || big ? 1 : 0.3, speed = Math.max(bike ? 0.34 : names.includes('e22') ? 1 : 0.6, (j.long + 1) / (ROUND - 2))
+    if (big) bus(kit, g, what[0] === 'g' ? 'skaneCity' : 'skane', { len: 0.42, h: 0.14, w: 0.1, y: 0.03, to: what.slice(what.indexOf(' ') + 1) }); else if (!bike) kit.car(g, what)
     // A journey is smoother than the road, which would put everybody's wheels through the top of a bridge.
     const v = new T.Vector3(), top = Array.from({ length: Math.ceil(j.long / 0.1) + 1 }, (_, k) => { j.at(k * 0.1, v); let y = 0, d = 9; for (const q of line) { const e = Math.hypot(q.x - v.x, q.z - v.z); if (e < d) { d = e; y = q.y } } return Math.max(0, y - v.y) + 0.004 }), rise = (s: number) => { const k = Math.floor(s / 0.1); return lerp(top[k] ?? 0, top[k + 1] ?? 0, s / 0.1 - k) }
     return { on: g, size: big ? [0.23, 0.07] : bike ? [0.09, 0.035] : [0.11, 0.05], place: (t) => { const s = ((((t - from) % ROUND) + ROUND) % ROUND) * speed; g.visible = s < j.long; if (!g.visible) return; j.put(g, s, lane, 0.004 + rise(s), axle); if (busy.road > 0.5 && g.position.z < -11.6 && g.position.x < 0.4) g.visible = false; g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, j.long - s), 0.03, 0.3))) } }
@@ -52,8 +52,8 @@ function trams({ kit, root, waters }: Pick<Env, 'kit' | 'root' | 'waters'>): Mov
   return [guest.mover, ...[0, 1, 2, 3].map((n): Mover => {
     const g = kit.live(yard); g.name = 'vehicle tram'; const parts = ([-1, 0, 1] as const).map((p) => tramPart(kit, kit.live(g), p)), o = new T.Object3D(), back = new T.Matrix4()
     return { on: g, size: [0.39, 0.075], first: true, place(t) {
-      const k = (t + (n * 2 * one) / 4) % (2 * one), down = k >= one, q = down ? k - one : k, s = down ? backwards(q) : at(q), fade = hold(q, 0, 0.6, one - 1.2, one - 0.3), head = down ? -1 : 1
-      const put = (x: T.Object3D, off: number) => { way.put(x, s + off * head, TRACK * head, 0.014, 0.08); if (down) x.rotation.set(0, x.rotation.y + Math.PI, -x.rotation.z, 'YXZ') }
+      const k = (t + (n * 2 * one) / 4) % (2 * one), down = k >= one, q = down ? k - one : k, s = down ? backwards(q) : at(q), fade = hold(q, 0, 0.6, one - 1.2, one - 0.3), side = down ? -TRACK : TRACK
+      const put = (x: T.Object3D, off: number) => way.put(x, s + off, side, 0.014, 0.08) // it does not turn at the end: there is a driver's cab in both
       put(g, 0); g.scale.setScalar(1); g.updateMatrix(); back.copy(g.matrix).invert(); g.visible = fade > 0.02
       parts.forEach((p, i) => { if (i === 1) return; put(o, (i ? -1 : 1) * TRAM); o.updateMatrix(); o.matrix.premultiply(back); o.matrix.decompose(p.position, p.quaternion, p.scale) }); g.scale.setScalar(Math.max(0.01, fade))
     } }
@@ -65,7 +65,7 @@ function trains({ kit, root, every }: Pick<Env, 'kit' | 'root' | 'every'>): Move
   const GAP = 0.47, way = journey(ways.way('stam').dots), stop = (() => { let i = 0, d = 9; ways.way('stam').dots.forEach((q, n) => { const e = Math.hypot(q.x + 5.75, q.z - 1.0); if (e < d) { d = e; i = n } }); return (i / (ways.way('stam').dots.length - 1)) * way.long })()
   // One line, and four trains that take turns: purple to the next town, grey to Copenhagen, and a fast one, which does not stop for long. That is Snälltåget, Vy to Gothenburg or SJ to Stockholm.
   const sets = [['paga', 3, false], ['oresund', 3, true], ['paga', 3, true], ['sj', 4, false]] as const, REST = 5, v = 1.25, legs = sets.map(([, n]) => (way.long - n * GAP) / v + REST + 3), all = legs.reduce((a, b) => a + b, 0)
-  const cars = sets.map(([name, n]) => name === 'sj' ? turns(kit, root, every, n, ['snall', ['vy', 'gothenburg'], name]) : train(kit, root, name, n))
+  const cars = sets.map(([name, n]) => name === 'sj' ? turns(kit, root, every, n, ['snall', ['vy', 'gothenburg'], name]) : train(kit, root, name, n, { to: name === 'paga' ? ['Malmö C', 'Helsingborg C'] : undefined }))
   return [{ on: cars.flat(), size: [0.24, 0.085], first: true, place(t) {
     let k = (t + 9) % all; sets.forEach(([, n, back], j) => { const len = n * GAP, trip = legs[j] - 3, on = k >= 0 && k < trip, halt = (back ? way.long - stop : stop) - len / 2, h = halt / v, d = k < h ? halt * Math.sin((part(k, 0, h) * Math.PI) / 2) : k < h + REST ? halt : halt + (way.long - len - halt) * (1 - Math.cos((part(k, h + REST, trip) * Math.PI) / 2)), s = back ? way.long - d - len : d; cars[j].forEach((c, i) => { c.visible = on; if (on) { way.put(c, s + GAP / 2 + (n - 1 - i) * GAP, 0, 0.022, 0.13); c.scale.setScalar(Math.max(0.01, hold(d, 0, 0.2, way.long - len - 0.2, way.long - len))) } }); k -= legs[j] })
   } }]

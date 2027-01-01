@@ -8,7 +8,7 @@ const tram = defineVoyage({
   name: 'The tram to Djurgården',
   from: 'T-Centralen', to: 'Waldemarsudde',
   source: 'https://sl.se/reseplanering/var-trafik/sparvag-city',
-  vessel: () => import('./models').then((m) => (kit, g, i) => m.tramcar(kit, g, i)), cars: 3, gap: 0.38,
+  vessel: () => import('./models').then((m) => (kit, g, i, home) => m.tramcar(kit, g, i, 3, undefined, home ? '7 T-Centralen' : '7 Waldemarsudde')), cars: 3, gap: 0.38,
   stops: [
     { port: 'T-Centralen', place, at: [59.3317, 18.0617], leave: at(12), back: { arrive: at(12, 18) }, note: 'Sergels torg is just outside, black and white all over.' },
     { port: 'Kungsträdgården', place, at: [59.3327, 18.0709], leave: at(12, 3), back: { leave: at(12, 13) }, note: 'The king grew his cabbages here once. Now everybody has the garden.' },
@@ -25,7 +25,7 @@ const metro = defineVoyage({
   name: 'The blue line under Stockholm',
   from: 'Kungsträdgården', to: 'Solna centrum',
   source: 'https://sl.se/reseplanering/var-trafik/tunnelbana',
-  vessel: () => import('./models').then((m) => (kit, g, i) => m.metrocar(kit, g, i)), cars: 3, gap: 0.5,
+  vessel: () => import('./models').then((m) => (kit, g, i, home) => m.metrocar(kit, g, i, home ? '11 Kungsträdgården' : '11 Akalla')), cars: 3, gap: 0.5,
   stops: [
     { port: 'Kungsträdgården', place, at: [59.3309, 18.0736], leave: at(12, 8), back: { arrive: at(12, 10) }, note: 'The deepest station in town, 29 metres below the sea. The stone people come from a palace that is gone.' }, // https://sv.wikipedia.org/wiki/Kungstr%C3%A4dg%C3%A5rden_(tunnelbanestation)
     { port: 'T-Centralen', place, at: [59.3317, 18.0617], leave: at(12, 10), back: { leave: at(12, 9) }, note: 'All the lines meet here. The leaves on the wall are meant to calm everybody down.' }, // https://www.slowtravelstockholm.com/arts-culture/going-underground-stockholm-subway-art/

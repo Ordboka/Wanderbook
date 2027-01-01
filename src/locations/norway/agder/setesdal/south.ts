@@ -123,7 +123,7 @@ function steamer({ kit, root, sound, sparks, act }: World) {
   const helper = doll(kit, root, '#c8553d', { hat: '#4b4438' }), fling = limb(kit, helper, '#c8553d', 1); helper.scale.setScalar(0.42); helper.position.set(qx + 0.06, SURFACE + 0.08, qz - 0.1); face(helper, -1, 0.2)
   const sticks = Array.from({ length: 6 }, () => { const l = kit.live(root); kit.disk(l, '#d9a566', 0.03, 0.18, 0, -0.09, 0, 0.03, 8); return l })
   const puffs = Array.from({ length: 12 }, () => { const p = kit.live(root); kit.ball(p, '#f7f7f5', 0.11); return p }), rings = Array.from({ length: 8 }, () => { const p = kit.live(root); kit.ball(p, '#dff3fa', 0.045); return p })
-  const bus = vehicles.bus(kit, kit.live(root), 'agder', { len: 0.36, h: 0.12, w: 0.095, y: 0.025 })
+  const bus = vehicles.bus(kit, kit.live(root), 'agder', { len: 0.36, h: 0.12, w: 0.095, y: 0.025, to: '170 Hovden' })
   const beep = bubble(kit, bus, '#ffd23f', 'BEEP!', 0.3); beep.position.y = 0.24
   const [sx, sz] = beside(DOWN, 0), crew = Array.from({ length: 8 }, (_, i) => { const s = i % 2 ? 1 : -1, n = Math.floor(i / 2), [x, z] = beside(DOWN + 0.05, s * (lakeWidth(DOWN) + 0.12 + n * 0.14)), d = doll(kit, root, ['#e9b23b', '#2f7fc0', '#5b9a63', '#e2453a', '#8a5fae', '#f4efe2', '#c8553d', '#3b7ea1'][i], { hair: ['#6d4630', '#e0b04a', '#2b2024', '#b5642f'][i % 4] }), a = [-1, 1].map((q) => { const l = limb(kit, d, '#f0c09a', q); l.rotation.x = -1.4; return l }); void a; face(d, sx - x, sz - z); return { d, x, z, s, n } })
   const ropes = [-1, 1].map((s) => { const [x, z] = beside(DOWN + 0.05, s * (lakeWidth(DOWN) + 0.62)), r = kit.live(root); const m = kit.disk(r, '#d9c39a', 0.011, 1, 0, 0, 0, 0.011, 6); m.rotation.x = Math.PI / 2; return { r, from: new T.Vector3(x, SURFACE + 0.2, z) } })

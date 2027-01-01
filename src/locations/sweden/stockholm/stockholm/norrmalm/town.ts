@@ -5,7 +5,6 @@ import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus as anyBus } from '@/locations/norway/vehicles'
 import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { doll } from '../../../shared'
 import { bus, train, turns } from '../../../vehicles'
@@ -88,29 +87,30 @@ function route(names: string[]) {
 }
 const ROUND = 120, SPEED = 0.55, LANE = 0.066
 const DRIVES: [string[], string][] = [
-  [['strand', '-hamn', 'ring', 'klara:56'], 'tram'], [['-klara:56', 'ring', 'hamn', '-strand'], 'tram'], [['-klara', 'ring', '-hamn', 'ring', 'svea'], '#e0503c'],
-  [['vasa', 'tegel', 'strom', '-kgg', '-slott'], 'red'], [['-strom', '-tegel', '-vasa'], 'red'], [['-klara', 'ring', 'svea'], 'red'], [['-svea', 'ring', 'klara'], 'blue'], [['-birger', '-hamn', 'ring', 'klara'], 'blue'], [['-klara', 'ring', 'hamn', 'birger'], 'blue'], [['kungs'], 'red'], [['-kungs'], 'red'], [['strom', '-slott'], 'red'],
+  [['strand', '-hamn', 'ring', 'klara:56'], 'tram 7 T-Centralen'], [['-klara:56', 'ring', 'hamn', '-strand'], 'tram 7 Waldemarsudde'], [['-klara', 'ring', '-hamn', 'ring', 'svea'], '#e0503c'],
+  [['vasa', 'tegel', 'strom', '-kgg', '-slott'], 'red 65 Kastellholmsbron'], [['-strom', '-tegel', '-vasa'], 'red 53 Karolinska inst'], [['-klara', 'ring', 'svea'], 'red 50 Odenplan'], [['-svea', 'ring', 'klara'], 'blue 6 Solna centrum'], [['-birger', '-hamn', 'ring', 'klara'], 'blue 1 Essingetorget'], [['-klara', 'ring', 'hamn', 'birger'], 'blue 1 Frihamnen'], [['kungs'], 'red 69 Djurgårdsbrunn'], [['-kungs'], 'red 69 Stockholm C'], [['strom', '-slott'], 'red 65 Kastellholmsbron'],
   [['-svea', 'ring', 'hamn', '-strand'], '#f1ede2'], [['strand', '-hamn', 'ring', 'svea'], '#3f7fc0'], [['kungs', '-birger', '-strand'], '#2f4a66'], [['strand', 'birger', '-kungs'], '#c9ccd0'], [['-central', '-tegel', 'hantv'], '#f1ede2'], [['-hantv', 'tegel', 'central'], '#8a2f3a'], [['vasa', 'central'], '#e9b63e'], [['-central', '-vasa'], '#2b2f38'], [['-vasabron', 'tegel', 'strom', '-kgg'], '#5a9a6c'], [['kgg', '-slott'], '#d9a83e'], [['slott', '-kgg', 'hamn', 'birger'], '#e88a4a'], [['-svea', 'kungs'], '#3f78b5'], [['-kungs', 'svea'], '#e0503c'], [['-kungs'], '#f1ede2'], [['kungs'], '#c9ccd0'], [['-birger', '-hamn', 'kgg', 'slott'], '#2b2f38'],
 ]
 function traffic({ kit, root, every }: Env) {
   const o = new T.Object3D(), TICKS = ROUND * 4, N = 5, planned: { f: Float32Array; wide: number }[] = []
   const fleet = DRIVES.flatMap(([names, what], n) => {
-    const way = journey(route(names.filter((v, i) => !(n === 2 && i === 2)))), half = what === 'tram' ? 0.37 : what === 'red' ? 0.23 : what === 'blue' ? 0.28 : 0.1, own = new Float32Array(TICKS * N * 2).fill(99)
+    const [kind, ...line] = what.split(' ')
+    const way = journey(route(names.filter((v, i) => !(n === 2 && i === 2)))), half = kind === 'tram' ? 0.37 : kind === 'red' ? 0.23 : kind === 'blue' ? 0.28 : 0.1, own = new Float32Array(TICKS * N * 2).fill(99)
     for (let k = 0; k < TICKS; k++) { const s = (k / 4) * SPEED; if (s > way.long) break; for (let i = 0; i < N; i++) { way.put(o, Math.max(0, s + ((i - 2) / 2) * (half - 0.05)), LANE, 0, 0.03); own[(k * N + i) * 2] = o.position.x; own[(k * N + i) * 2 + 1] = o.position.z } }
     // Nobody sets out before there is a gap all the way.
     const free = known((_: number, from: number) => planned.every(({ f, wide }) => { for (let k = 0; k < TICKS; k++) { const q = ((k + from * 4) % TICKS) * N * 2, p = k * N * 2; if (own[q] > 90 || f[p] > 90 || Math.abs(own[q + 4] - f[p + 4]) > 1 || Math.abs(own[q + 5] - f[p + 5]) > 1) continue; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (Math.hypot(own[q + i * 2] - f[p + j * 2], own[q + i * 2 + 1] - f[p + j * 2 + 1]) < wide) return false } return true }))
     for (let i = 0; i < ROUND / 2; i++) { const from = (n * 37 + i * 7) % ROUND; if (!free(n, from)) continue
       planned.push({ f: own.map((_, k) => own[(k + from * 4 * N * 2) % own.length]), wide: 0.12 })
-      if (what === 'tram') { const cars = [1, 0].map((e) => { const g = kit.live(root); tramcar(kit, g, 1 - e, 2, '#1f6fb8'); return g }); return cars.map((g, e) => ({ way, g, from, size: 1, axle: 0.12, off: 0.19 - e * 0.38 })) }
+      if (kind === 'tram') { const cars = [1, 0].map((e) => { const g = kit.live(root); tramcar(kit, g, 1 - e, 2, '#1f6fb8', line.join(' ')); return g }); return cars.map((g, e) => ({ way, g, from, size: 1, axle: 0.12, off: 0.19 - e * 0.38 })) }
       const g = what[0] === '#' ? kit.car(root, what) : kit.live(root); let size = 0.34, axle = 0.05
-      if (what === 'red') { bus(kit, g, 'sl', { len: 0.44, h: 0.145, w: 0.1, y: 0.03 }); size = 1; axle = 0.12 } else if (what === 'blue') { g.name = 'vehicle sl blue'; anyBus(kit, g, { body: '#1f5fae' }, { len: 0.52, h: 0.145, w: 0.1, y: 0.03 }); size = 1; axle = 0.13 }
+      if (kind === 'red') { bus(kit, g, 'sl', { len: 0.44, h: 0.145, w: 0.1, y: 0.03, to: line.join(' ') }); size = 1; axle = 0.12 } else if (kind === 'blue') { bus(kit, g, 'slBlue', { len: 0.52, h: 0.145, w: 0.1, y: 0.03, to: line.join(' ') }); size = 1; axle = 0.13 }
       return [{ way, g, from, size, axle, off: 0 }] }
     return []
   })
   // The rails of line 7, and wires nobody would see at this size are left out.
   for (const names of [DRIVES[0][0], DRIVES[1][0]]) { const way = journey(route(names)), pos: number[] = [], a = new T.Object3D(); for (const s of [-1, 1]) { let old: number[] | undefined; for (let d = 0.05; d < way.long; d += 0.1) { way.put(a, d, LANE + s * 0.026, 0.006, 0.03); const nx = Math.sin(a.rotation.y) * 0.006, nz = Math.cos(a.rotation.y) * 0.006, { x, y, z } = a.position, now = [x - nx, y, z - nz, x + nx, y, z + nz]; if (old) pos.push(old[0], old[1], old[2], old[3], old[4], old[5], now[0], now[1], now[2], now[0], now[1], now[2], old[3], old[4], old[5], now[3], now[4], now[5]); old = now } } const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); b.computeVertexNormals(); kit.mesh(root, b, '#6f6d6c') }
   const line = (name: string, set: T.Object3D[], v: number, off: number, back: boolean) => { const w = ways.way(name), way = journey(back ? [...w.dots].reverse() : w.dots), all = (way.long + set.length * 0.47) / v + 14; return (t: number) => { const s = ((t + off) % all) * v; set.forEach((g, i) => { const d = s - i * 0.47; g.visible = d > 0.1 && d < way.long - 0.1; if (g.visible) way.put(g, d, 0, 0.05, 0.14) }) } }
-  const trains = [line('rail', turns(kit, root, every, 5, ['night', 'sj']), 1.2, 9, false), line('railb', train(kit, root, 'pendel', 4), 1.1, 2, true)]
+  const trains = [line('rail', turns(kit, root, every, 5, ['night', 'sj3000']), 1.2, 9, false), line('railb', train(kit, root, 'pendel', 4, { to: '41 Märsta' }), 1.1, 2, true)]
   every((t) => { for (const { way, g, from, size, axle, off } of fleet) { const s = ((t + from) % ROUND) * SPEED; g.visible = s < way.long; if (g.visible) { way.put(g, s + off, LANE, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } } for (const f of trains) f(t) })
 }
 

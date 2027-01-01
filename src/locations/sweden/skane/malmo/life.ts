@@ -25,10 +25,10 @@ export const EVERY = 92, SPEED = { green: 0.6, yellow: 0.6, car: 0.68, bike: 0.3
 const long = (names: string[]) => names[0].includes('e6')
 export type Trip = [way: string, what: string, from: number]
 /** What the trips are made of: how fast, how far from the middle of the road, and where its wheels are. */
-export const plan = ([way, what]: Trip) => { const names = way.split(' '), j = journey(route(...names)), kind = what === 'green' || what === 'yellow' ? what : what === 'bike' || what === 'cargo' ? 'bike' : long(names) ? 'fast' : 'car'; return { j, kind, speed: Math.max(SPEED[kind], (j.long + 1) / (EVERY - 1)), lane: kind === 'bike' ? 0.148 : kind === 'fast' ? 0.075 : 0.064, axle: kind === 'bike' ? 0.04 : kind === 'car' || kind === 'fast' ? 0.05 : 0.12 } }
+export const plan = ([way, what]: Trip) => { const names = way.split(' '), j = journey(route(...names)), kind = what.startsWith('green') ? 'green' : what.startsWith('yellow') ? 'yellow' : what === 'bike' || what === 'cargo' ? 'bike' : long(names) ? 'fast' : 'car'; return { j, kind, speed: Math.max(SPEED[kind], (j.long + 1) / (EVERY - 1)), lane: kind === 'bike' ? 0.148 : kind === 'fast' ? 0.075 : 0.064, axle: kind === 'bike' ? 0.04 : kind === 'car' || kind === 'fast' ? 0.05 : 0.12 } }
 /** Who drives where, and when they set out. The seconds were tried out by a computer, until nobody met anybody at a crossing. */
 export const TRIPS: Trip[] = [
-  ['ring lund', 'green', 0], ['-lund -ring -mariedal', 'green', 28.6], ['mariedal nobel', 'green', 14.8], ['-amiral -ring hamn', 'green', 22.2], ['-hamn slott', 'green', 60], ['-slott ring jorgen', 'yellow', 19.8], ['-nobel -mariedal limhamn', 'green', 44.4],
+  ['ring lund', 'green 5 Stenkällan', 0], ['-lund -ring -mariedal', 'green 5 Fullriggaren', 28.6], ['mariedal nobel', 'green 3 Värnhem', 14.8], ['-amiral -ring hamn', 'green 9 Östra hamnen', 22.2], ['-hamn slott', 'green 2 Kastanjegården', 60], ['-slott ring jorgen', 'yellow SkE 1 Kristianstad', 19.8], ['-nobel -mariedal limhamn', 'green 14 Sibbarp', 44.4],
   ['limhamn stads', '#c8402f', 51.8], ['-nobel -slott', '#39506e', 90.2], ['kaj', '#d9a43a', 74], ['-kaj jorgen', '#5f8f9a', 81.4], ['amiral', '#7d5a93', 88.8], ['lund', '#4f8f6a', 4.2], ['-lund nobel', '#f1ede2', 14],
   ['e6', '#c8402f', 19], ['e6', '#e9e4da', 26.4], ['e6', '#33507a', 33.8], ['e6', '#8d99a2', 41.2], ['-e6', '#d9773c', 48.6], ['-e6', '#f1ede2', 56], ['-e6', '#4f8f6a', 63.4],
   ['-e6', '#2b2d34', 70.8], ['ring lund', 'bike', 1], ['ring lund', 'cargo', 2], ['ring lund', 'bike', 3], ['ring lund', 'bike', 9.6], ['-ring slott', 'cargo', 17.4], ['-ring slott', 'bike', 23.2],
@@ -46,7 +46,7 @@ export const TRIPS: Trip[] = [
 function traffic({ kit, root, every }: Env) {
   // In a city as flat as this the bicycle always wins, and it has a lane of its own.
   const all = TRIPS.map((trip, i) => { const [, what, from] = trip, { j, kind, speed, lane, axle } = plan(trip), bike = kind === 'bike', g = bike ? cyclist(kit, root, i, { cargo: what === 'cargo' }) : kit.live(root); let size = 1
-    if (kind === 'green' || kind === 'yellow') bus(kit, g, kind === 'green' ? 'skaneCity' : 'skane', { len: 0.42, h: 0.14, w: 0.11, y: 0.03 }); else if (!bike) { kit.car(g, what); size = 0.3 }
+    if (kind === 'green' || kind === 'yellow') bus(kit, g, kind === 'green' ? 'skaneCity' : 'skane', { len: 0.42, h: 0.14, w: 0.11, y: 0.03, to: what.slice(what.indexOf(' ') + 1) }); else if (!bike) { kit.car(g, what); size = 0.3 }
     return { g, j, from, speed, lane, axle, size, bike, i } })
   every((t) => all.forEach(({ g, j, from, speed, lane, axle, size, bike, i }) => {
     const s = ((((t - from) % EVERY) + EVERY) % EVERY) * speed; g.visible = s < j.long; if (!g.visible) return
@@ -54,7 +54,7 @@ function traffic({ kit, root, every }: Env) {
   }))
 }
 function trains({ kit, root, every }: Env) {
-  const GAP = 0.47, line = (names: Parameters<typeof turns>[4], n: number, way: ReturnType<typeof journey>, v: number, from: number, all: number, side: number, back = false, whose?: keyof typeof busy) => { const set = turns(kit, root, every, n, names), trip = (way.long - n * GAP) / v; every((t) => { const k = ((t + from) % all) / trip, u = back ? 1 - k : k, s = u * (way.long - n * GAP) * 1; set.forEach((c, i) => { way.put(c, s + GAP / 2 + (n - 1 - i) * GAP, side, 0.022, 0.13); show(c, k > 1 ? 0 : Math.min(1, 45 * Math.min(k, 1 - k) + 0.02) * (whose ? 1 - busy[whose] : 1)) }) }) }
+  const GAP = 0.47, line = (names: Parameters<typeof turns>[4], n: number, way: ReturnType<typeof journey>, v: number, from: number, all: number, side: number, back = false, whose?: keyof typeof busy) => { const set = turns(kit, root, every, n, names, { to: { paga: ['Helsingborg C', 'Malmö C'] } }), trip = (way.long - n * GAP) / v; every((t) => { const k = ((t + from) % all) / trip, u = back ? 1 - k : k, s = u * (way.long - n * GAP) * 1; set.forEach((c, i) => { way.put(c, s + GAP / 2 + (n - 1 - i) * GAP, side, 0.022, 0.13); show(c, k > 1 ? 0 : Math.min(1, 45 * Math.min(k, 1 - k) + 0.02) * (whose ? 1 - busy[whose] : 1)) }) }) }
   // Purple into the country and back, in turns with those that go further. The grey ones to Copenhagen have the bridge.
   const out = journey(ways.way('stam').dots), sea = journey(ways.way('sund').dots)
   line([['vy', 'gothenburg'], 'paga'], 3, out, 0.9, 0, 32, -0.0); line(['paga', 'snall'], 3, out, 0.9, 16, 32, 0, true); line(['oresund'], 3, sea, 1.05, 2, 64, 0, false, 'strait'); line(['oresund'], 3, sea, 1.05, 34, 64, 0, true, 'strait')

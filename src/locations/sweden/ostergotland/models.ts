@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
+import { AMBER, railcar, type To } from '@/locations/norway/vehicles'
 import { FALU, WHITE } from '../shared'
 
 const LIME = '#efe9da', COPPER = '#6fa892', SLATE = '#4c4d55'
@@ -63,11 +64,10 @@ export function cathedral(kit: Kit, p: T.Object3D, x: number, y: number, z: numb
   for (const u of [-1, 1]) for (const v of [-1, 1]) kit.cone(g, COPPER, 0.035, 0.13, -0.36 + u * 0.1, 0.62, v * 0.1, 6)
   kit.cone(g, COPPER, 0.13, 0.62, -0.36, 0.62, 0, 8); kit.rod(g, '#e2b04a', [-0.36, 1.22, 0], [-0.36, 1.34, 0], 0.008); kit.box(g, '#e2b04a', 0.05, 0.01, 0.01, -0.36, 1.29, 0)
 }
-/** A tram of Norrköping, which has been yellow as long as there have been trams. Points along +x. */
-export function tram(kit: Kit, p: T.Object3D) {
+/** A tram of Norrköping, which has been yellow as long as there have been trams: green on top and at the bottom, and upright in front (photo at https://sv.wikipedia.org/wiki/Norrköpings_spårväg). Points along +x, and `to` is where each end goes. */
+export function tram(kit: Kit, p: T.Object3D, to: To = ['3 Vidablick', '3 Klockaretorpet']) {
   const g = kit.live(p); g.name = 'vehicle tram'
-  for (const u of [-0.155, 0.155]) { kit.box(g, '#2e6f6a', 0.29, 0.03, 0.12, u, 0.03, 0); kit.box(g, '#f0a62c', 0.29, 0.06, 0.12, u, 0.06, 0); kit.box(g, '#27303a', 0.292, 0.045, 0.112, u, 0.115, 0); kit.box(g, '#f0a62c', 0.29, 0.02, 0.12, u, 0.16, 0); kit.box(g, '#d9dcd8', 0.2, 0.015, 0.09, u, 0.18, 0); for (const k of [-0.09, 0, 0.09]) for (const v of [-1, 1]) kit.box(g, '#f0a62c', 0.014, 0.05, 0.004, u + k, 0.113, v * 0.058) }
-  kit.box(g, '#4a4f57', 0.03, 0.12, 0.1, 0, 0.04, 0); kit.rod(g, '#4a4f57', [0.1, 0.195, 0], [0.16, 0.25, 0], 0.006); kit.rod(g, '#4a4f57', [0.16, 0.25, 0], [0.12, 0.3, 0], 0.006); kit.rod(g, '#4a4f57', [0.12, 0.3, -0.04], [0.12, 0.3, 0.04], 0.006)
+  for (const nose of [1, -1] as const) railcar(kit, g, { body: '#f0a62c', roof: '#1f7d6c', chin: '#1f7d6c', doors: '#27303a', cheek: '#27303a', rake: 0.2, form: 'flexity', sign: AMBER, face: { round: 0.16, glass: [0.4, 0.95, 0.86, 0.02, 0.02, 0.02], mask: undefined, eyes: [[0.62, 0.27, 0.05, 0.05, 0, true]] }, name: { say: '37', ink: '#3a2c12', up: 0.2, at: -0.42, high: 0.07 } }, { len: 0.3, h: 0.16, w: 0.12, y: 0.03, x: nose * 0.157, nose, arm: nose > 0, to })
   return g
 }
 /** Bare rock with a few pines, low in the water. */

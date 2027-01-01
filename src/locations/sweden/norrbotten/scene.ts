@@ -44,13 +44,13 @@ export default defineScene(place, {
     const bay = Array.from({ length: 900 }, (_, i): [number, number, number] => [19 * dice(i, 41), 6 + 13 * dice(i, 42), i]).filter(([x, z]) => Math.hypot(x, z) < 18.4 && land.height(x, z) < -0.1).slice(0, 34); for (const [x, z, i] of bay) { const r = 0.12 + 0.24 * dice(i, 43); kit.disk(root, ['#eef6fa', '#dfeef5', '#f8fcfd'][i % 3], r, 0.035, x, 0.002 * (i % 3), z, r * 0.94, 5 + (i % 3)).rotation.y = i }
 
     // ---------- ore trains, the night train, and those who own the road ----------
-    const norr = turns(kit, root, every, 3, ['night', 'norr']), old = train(kit, root, 'inland', 1), coast = train(kit, root, 'norr', 2), ore = Array.from({ length: 11 }, (_, i) => {
+    const norr = turns(kit, root, every, 3, ['night', 'norr'], { to: { norr: ['Luleå', 'Kiruna'] } }), old = train(kit, root, 'inland', 1), coast = train(kit, root, 'norr', 2, { to: ['Haparanda', 'Boden'] }), ore = Array.from({ length: 11 }, (_, i) => {
       const g = kit.live(root); g.name = 'vehicle ore'; g.userData.train = true
       if (!i) { kit.box(g, '#3c4350', 0.44, 0.15, 0.15, 0, 0.045, 0); kit.box(g, '#f0c92e', 0.445, 0.03, 0.155, 0, 0.06, 0); kit.box(g, '#cfe0ea', 0.02, 0.05, 0.12, 0.215, 0.125, 0); kit.box(g, '#59616d', 0.3, 0.02, 0.1, 0, 0.195, 0) }
       else { kit.box(g, '#2f3138', 0.4, 0.09, 0.14, 0, 0.05, 0); kit.box(g, '#5d4a48', 0.36, 0.025, 0.11, 0, 0.13, 0) }
       for (const x of [-0.14, 0.14]) kit.box(g, '#23222a', 0.1, 0.045, 0.12, x, 0.008, 0); return g
     })
-    const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#2f3440', '#e2a93a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), coach = kit.live(root); bus(kit, coach, { body: '#d8402f', front: '#e9ecee', roof: '#e9ecee' }, { len: 0.42, h: 0.15, w: 0.13, y: 0.03 })
+    const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#2f3440', '#e2a93a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), coach = kit.live(root); bus(kit, coach, { body: '#d8402f', front: '#e9ecee', roof: '#e9ecee' }, { len: 0.42, h: 0.15, w: 0.13, y: 0.03, to: ['26 Skellefteå', '26 Arjeplog'] })
     const iron = lines.malmbanan, mine = nearest(iron.way, land.locate(67.95, 20.3))
     const herd = Array.from({ length: 13 }, (_, i) => reindeer(kit, root, 0.42 + 0.08 * dice(i, 2), ['#a3917c', '#8f7a66', '#d9d0c2', '#7d6b5a'][i % 4]))
     /** A slow round over one marsh, 0 to 1. */

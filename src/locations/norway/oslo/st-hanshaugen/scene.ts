@@ -662,7 +662,7 @@ export default defineScene(place, {
 
     // ---------- traffic ----------
     const rails = pilestredet.c.getSpacedPoints(90); for (const s of [-0.1, 0.1]) kit.tube(root, '#6b6a6a', rails.filter((_, i) => i % 3 === 0).map((v, i, all): [number, number, number] => { const n = all[Math.min(all.length - 1, i + 1)], m = all[Math.max(0, i - 1)], l = Math.hypot(n.x - m.x, n.z - m.z); return [v.x - ((n.z - m.z) / l) * s, up(v.x, v.z) + 0.052, v.z + ((n.x - m.x) / l) * s] }), 0.012)
-    const tram = [0, 1, 2].map((k) => { const g = vehicles.railcar(kit, kit.live(root), 'oslotram', { len: 0.64, h: 0.36, w: 0.28, nose: k === 0 ? 1 : k === 2 ? -1 : 0 }); if (k === 1) kit.rod(g, '#33394a', [0.15, 0.44, 0], [-0.05, 0.64, 0], 0.012); return g }), bus = st.bus()
+    const tram = [0, 1, 2].map((k) => { const g = vehicles.railcar(kit, kit.live(root), 'oslotram', { len: 0.64, h: 0.36, w: 0.28, nose: k === 0 ? 1 : k === 2 ? -1 : 0, to: '17 Sinsen-Grefsen' }); if (k === 1) kit.rod(g, '#33394a', [0.15, 0.44, 0], [-0.05, 0.64, 0], 0.012); return g }), bus = st.bus('37 Helsfyr')
     const motors = ([['#e9b23b', ullevaal, 0.7, 0.6], ['#3b7ea1', ullevaal, 0.5, 0.6], ['#f4f1ea', thranes, 0.45, 0.3], ['#c8553d', uelands, 0.55, 0.2], ['#5b9a63', uelands, 0.5, 0.7], ['#8a5a9e', sofies, 0.35, 0.4]] as const).map(([c, r, v, from], i) => ({ g: kit.car(root, c), r, v, from, back: i % 2 === 1 })), wheels = [st.cyclist(1), st.cyclist(4), st.cyclist(6)]
     const passers = strolls.map((o, i) => { const g = kit.live(root); st.folk(g, 0, 0, 0, i * 3 + 1, Math.PI / 2); return { ...o, g, i } })
     every((t) => {

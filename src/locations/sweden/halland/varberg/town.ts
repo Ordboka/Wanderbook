@@ -5,11 +5,10 @@ import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '@/locations/norway/vehicles'
 import { cyclist } from '@/locations/sweden/vastmanland/models'
 import { busSign } from '../../busstops'
 import { doll, flag, home, limb, rowboat, show } from '../../shared'
-import { train, turns } from '../../vehicles'
+import { bus, train, turns } from '../../vehicles'
 import { lighthouse } from '../models'
 import { CHURCH, G, R, SQUARE, SURF, WIND, bare, height, kept, ways, wet, type Ground } from './land'
 import { SLATE, WHITE, bloom, church, combed, grand, sanatorium, shop, society, spring, van, warmBath } from './models'
@@ -106,12 +105,12 @@ export function route(...names: string[]) {
   return out
 }
 /** [route, what drives, where it is at second 0]. */
-const DRIVES: [string[], string, number][] = [[['vast'], '#d8432f', 3], [['vast'], 'bus', 24], [['vast'], '#f1ede2', 45], [['-vast'], '#3f7fc0', 12], [['-vast'], '#e9b63e', 33], [['-vast'], '#d9dcdf', 55], [['oster'], '#5a7f9a', 8], [['oster'], '#f1ede2', 39], [['-oster'], '#c8402f', 20], [['-oster'], 'bus', 52], [['varna'], '#4f8a6a', 14], [['-varna'], '#2f4a66', 40], [['getter'], '#e88a4a', 10], [['-getter'], '#f1ede2', 35], [['strand'], 'bus', 5], [['strand'], '#5f6b74', 37], [['-strand'], '#8a2f3a', 22], [['ring'], '#3f78b5', 27], [['-ring'], '#f1ede2', 49], [['tradl'], '#e0a03a', 16], [['-tradl'], '#d9dcdf', 43], [['birger'], '#4f8a8a', 31], [['-birger'], 'bus', 57], [['kung'], '#b8432f', 11], [['apel'], 'van0', 19], [['-apel'], 'van1', 47]]
+const DRIVES: [string[], string, number][] = [[['vast'], '#d8432f', 3], [['vast'], 'bus 652 Falkenberg', 24], [['vast'], '#f1ede2', 45], [['-vast'], '#3f7fc0', 12], [['-vast'], '#e9b63e', 33], [['-vast'], '#d9dcdf', 55], [['oster'], '#5a7f9a', 8], [['oster'], '#f1ede2', 39], [['-oster'], '#c8402f', 20], [['-oster'], 'bus 615 Åsa', 52], [['varna'], '#4f8a6a', 14], [['-varna'], '#2f4a66', 40], [['getter'], '#e88a4a', 10], [['-getter'], '#f1ede2', 35], [['strand'], 'bus 1 Träslövsläge', 5], [['strand'], '#5f6b74', 37], [['-strand'], '#8a2f3a', 22], [['ring'], '#3f78b5', 27], [['-ring'], '#f1ede2', 49], [['tradl'], '#e0a03a', 16], [['-tradl'], '#d9dcdf', 43], [['birger'], '#4f8a8a', 31], [['-birger'], 'bus 616 Veddige', 57], [['kung'], '#b8432f', 11], [['apel'], 'van0', 19], [['-apel'], 'van1', 47]]
 const RIDES: [string[], number][] = [[['strand'], 14], [['-strand'], 41], [['kung'], 30], [['-ring'], 9], [['apel'], 33]]
 function traffic({ kit, root, every }: Env) {
   const ROUND = 66, cars = DRIVES.map(([names, what, from]) => { const way = journey(route(...names)); let g: T.Object3D, size = 0.36, axle = 0.055
     // White and blue is a guess: no source for the colours of the buses here was found.
-    if (what === 'bus') { g = kit.live(root); bus(kit, g, { body: '#f3f5f5', front: '#3b86c4', roof: '#dfe6e8' }, { len: 0.46, h: 0.15, w: 0.12, y: 0.03 }); size = 1; axle = 0.12 } else if (what.startsWith('van')) { g = kit.live(root); van(kit, g, ['#ef7f5a', '#58b7c4'][+what[3]], +what[3]); g.name = 'vehicle van'; size = 0.6; axle = 0.08 } else g = kit.car(root, what)
+    if (what.startsWith('bus')) { g = kit.live(root); bus(kit, g, 'halland', { len: 0.46, h: 0.15, w: 0.12, y: 0.03, to: what.slice(4) }); size = 1; axle = 0.12 } else if (what.startsWith('van')) { g = kit.live(root); van(kit, g, ['#ef7f5a', '#58b7c4'][+what[3]], +what[3]); g.name = 'vehicle van'; size = 0.6; axle = 0.08 } else g = kit.car(root, what)
     return { way, g, from, size, axle, speed: Math.max(0.5, (way.long + 1) / ROUND), side: 0.056 } })
   const bikes = RIDES.map(([names, from], i) => { const way = journey(route(...names)), g = cyclist(kit, root, COATS[(i * 4) % 9], { cap: ['#e9e4d8', '#c8402f', '#2f4a66', '#e9b63e'][i % 4], legs: '#3a4660' }); return { way, g, from, i } })
   const sets = [{ s: turns(kit, root, every, 4, [['vy', 'gothenburg'], 'oresund']), way: journey(ways.way('rail').dots), back: false, from: 0 }, { s: train(kit, root, 'vast', 3), way: journey([...ways.way('rail').dots].reverse()), back: true, from: 26 }, { s: turns(kit, root, every, 4, ['oresund', ['vy', 'gothenburg']]), way: journey(ways.way('south').dots), back: true, from: 12 }, { s: train(kit, root, 'vast', 3), way: journey([...ways.way('south').dots].reverse()), back: false, from: 38 }], GAP = 0.47, HIDE = 0.4

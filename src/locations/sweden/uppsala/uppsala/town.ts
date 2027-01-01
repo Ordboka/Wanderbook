@@ -5,9 +5,8 @@ import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '@/locations/norway/vehicles'
 import { doll, flag, home, limb, show } from '../../shared'
-import { train } from '../../vehicles'
+import { bus, train, turns } from '../../vehicles'
 import { BOTANIC, CAROLINA, CASTLE, DOM, FLOGSTA, G, LINNE, MOUNDS, POOL, R, SQUARE, STATION, TRINITY, UNI, WEIR, facing, half, kept, river, ways, wet, wooded, type Ground } from './land'
 import { CREAM, EBONY, SLATE, apeHouse, bicycle, carolina, gunilla, leafy, townhouse, trinity, university } from './models'
 
@@ -122,12 +121,12 @@ export function route(...names: string[]) {
   return out
 }
 /** [route, what drives, where it is at second 0]. */
-const DRIVES: [string[], string, number][] = [[['luth'], '#e0503c', 3], [['luth'], 'bus', 24], [['-luth'], '#f1ede2', 12], [['-luth'], '#3f7fc0', 44], [['kung'], 'bus', 8], [['kung'], '#e9b63e', 36], [['-kung'], '#5a9a6c', 20], [['-kung'], 'bus', 52], [['vaks'], '#8a2f3a', 10], [['-vaks'], 'ul', 38], [['dag', 'norby'], '#3f78b5', 6], [['-dag'], 'bus', 30], [['-dag'], '#d9a83e', 58], [['-norby', '-dag'], '#c9ccd0', 28], [['nedre'], '#e88a4a', 15], [['tycho', '-vader'], '#2f4a66', 18], [['vader'], 'ul', 47], [['gamla'], '#e0503c', 9], [['-gamla'], '#f1ede2', 40],
+const DRIVES: [string[], string, number][] = [[['luth'], '#e0503c', 3], [['luth'], 'bus 5 Smålandsvägen', 24], [['-luth'], '#f1ede2', 12], [['-luth'], '#3f7fc0', 44], [['kung'], 'bus 4 Gottsunda', 8], [['kung'], '#e9b63e', 36], [['-kung'], '#5a9a6c', 20], [['-kung'], 'bus 4 Timjansgatan', 52], [['vaks'], '#8a2f3a', 10], [['-vaks'], 'ul  804 Enköping', 38], [['dag', 'norby'], '#3f78b5', 6], [['-dag'], 'bus 11 Fyrislund', 30], [['-dag'], '#d9a83e', 58], [['-norby', '-dag'], '#c9ccd0', 28], [['nedre'], '#e88a4a', 15], [['tycho', '-vader'], '#2f4a66', 18], [['vader'], 'ul  102 Knivsta', 47], [['gamla'], '#e0503c', 9], [['-gamla'], '#f1ede2', 40],
   [['drott', '-svart'], 'bike', 2], [['drott', 'kang'], 'bike', 12], [['-kang', '-drott'], 'bike', 20], [['svart', '-drott'], 'bike', 5], [['olof'], 'bike', 33], [['-olof'], 'bike', 14], [['ostra'], 'bike', 26], [['-ostra'], 'bike', 40], [['svart', 'kang'], 'bike', 44], [['-kang', '-svart'], 'bike', 54], [['munk', 'kung'], 'bike', 17], [['skol'], 'bike', 30], [['drott', 'vaks'], 'bike', 48], [['-vaks', '-drott'], 'bike', 60]]
 function traffic({ kit, root, every }: Env) {
   const ROUND = 66, cars = DRIVES.map(([names, what, from], n) => { const way = journey(route(...names)); let g: T.Object3D, size = 0.36, axle = 0.055
     // Green in town, yellow to the villages.
-    if (what === 'bus' || what === 'ul') { g = kit.live(root); bus(kit, g, what === 'bus' ? { body: '#4f9f46', front: '#4f9f46', roof: '#e8eee6' } : { body: '#f0bb1f', roof: '#f2ead0' }, { len: 0.44, h: 0.15, w: 0.1, y: 0.03 }); size = 1; axle = 0.12 }
+    if (/^(bus|ul) /.test(what)) { g = kit.live(root); bus(kit, g, what[0] === 'b' ? 'ulCity' : 'ul', { len: 0.44, h: 0.15, w: 0.1, y: 0.03, to: what.slice(4) }); size = 1; axle = 0.12 }
     else if (what === 'bike') { g = kit.live(root); bicycle(kit, g, ['#c9503f', '#2f5fa8', '#e2a93a', '#4f8a5a', '#e8e2d2'][n % 5]); const d = folk(kit, g, n + 3); d.rotation.y = Math.PI / 2; d.scale.setScalar(0.36); d.position.set(-0.035, 0.06, 0); for (const s of [-1, 1]) { const a = limb(kit, d, COATS[(n + 3) % 8], s); a.rotation.x = -1.15 } size = 1; axle = 0.06 }
     else g = kit.car(root, what)
     return { way, g, from, size, axle, whose: names.some((n) => /ostra/.test(n)) ? ('river' as const) : names.some((n) => /svart/.test(n)) ? ('street' as const) : null, bike: what === 'bike', speed: Math.max(what === 'bike' ? 0.22 : 0.5, (way.long + 1) / ROUND) } })
@@ -140,7 +139,7 @@ function traffic({ kit, root, every }: Env) {
     let from = c.from / STEP, n = 0; while (n < LAPS && !free(from)) { from = (from + 1) % LAPS; n++ } if (n === LAPS) console.warn('no room on the road for', c.g.userData.tag); c.from = from * STEP; seen.push({ rows, from })
   }
   // One line, three trains, one after the other; each of them waits at the station for a moment.
-  const GAP = 0.47, near = (d: Dot[]) => { let k = 0, b = 9; d.forEach((p, i) => { const e = Math.hypot(p.x - 5.62, p.z - 3.4); if (e < b) { b = e; k = i } }); return k / (d.length - 1) }, sets = ([['upp', 3, ['rail'], 1.5], ['malar', 3, ['-dala', '-rail'], 1.5], ['sj', 4, ['-rail'], 1.9]] as const).map(([name, n, names, v]) => { const dots = names.length > 1 ? [...ways.way('dala').dots].reverse().concat([...ways.way('rail').dots].reverse().filter((p) => p.z > -4.3)) : route(...names); return { cars: train(kit, root, name, n).map((g) => (name === 'malar' ? g : carries(g, 'night'))), way: journey(dots), stop: near(dots), v } })
+  const GAP = 0.47, near = (d: Dot[]) => { let k = 0, b = 9; d.forEach((p, i) => { const e = Math.hypot(p.x - 5.62, p.z - 3.4); if (e < b) { b = e; k = i } }); return k / (d.length - 1) }, sets = ([['upp', 3, ['rail'], 1.5], ['malar', 3, ['-dala', '-rail'], 1.5], ['sj3000', 4, ['-rail'], 1.9]] as const).map(([name, n, names, v]) => { const dots = names.length > 1 ? [...ways.way('dala').dots].reverse().concat([...ways.way('rail').dots].reverse().filter((p) => p.z > -4.3)) : route(...names); return { cars: name === 'sj3000' ? turns(kit, root, every, n, ['night', name]) : train(kit, root, name, n, { to: name === 'upp' ? 'Gävle C' : 'Stockholm C' }), way: journey(dots), stop: near(dots), v } })
   const REST = 6, plan = sets.map(({ cars, way, stop, v }) => { const len = cars.length * GAP, s = Math.min(way.long - 1, Math.max(1, stop * way.long + len / 2)); return { len, s, a: (s * 1.5) / v, b: ((way.long + len - s) * 1.5) / v } }), all = plan.reduce((q, p) => q + p.a + p.b + REST + 4, 0)
   every((t) => {
     for (const { way, g, from, size, axle, speed, whose } of cars) { const s = ((t + from) % ROUND) * speed, clear = whose ? 1 - busy[whose] : 1; g.visible = s < way.long && clear > 0.02; if (g.visible) { way.put(g, s, lane, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * clear * ramp(Math.min(s, way.long - s), 0.05, 0.35))) } }

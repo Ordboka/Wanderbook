@@ -383,7 +383,7 @@ export default defineScene(place, {
     kit.box(mount, '#c9ced3', 2.3, 0.66, 0.02, 0.025, 0.1, -0.79); for (let i = 0; i < 9; i++) kit.box(mount, kit.lit('#fff0c4'), 0.14, 0.05, 0.02, -0.98 + i * 0.25, 0.6, -0.775)
     for (const s of [-1, 1]) kit.cut(mount, WALL2, [[0, 0], [0, 0.22], [-s * 0.3, 0.22]], 0.8, 0.025 + s * 1.17, 0.57, -0.4)
     kit.box(mount, '#4b4a50', 2.3, 0.02, 0.24, 0.025, 0.1, -0.62); kit.box(mount, '#4b4a50', 2.3, 0.02, 0.24, 0.025, 0.1, -0.3); kit.box(mount, '#b9bdc2', 2.3, 0.07, 0.17, 0.025, 0.1, -0.08); kit.box(mount, '#f0c22e', 2.3, 0.012, 0.025, 0.025, 0.17, -0.145)
-    const wagon = (p: T.Object3D, x: number, nose: -1 | 0 | 1) => vehicles.railcar(kit, p, 'vy', { len: 0.64, h: 0.24, w: 0.17, x, nose })
+    const wagon = (p: T.Object3D, x: number, nose: -1 | 0 | 1) => vehicles.railcar(kit, p, 'vy', { len: 0.64, h: 0.24, w: 0.17, x, nose, to: 'RE11 Skien' })
     const station = kit.live(mount, 0, 0, 0)
     const cabin = kit.live(station, RX, 0.17, -0.09); kit.box(cabin, kit.glass('#d5f0f7', 0.5), 0.2, 0.36, 0.17); kit.box(cabin, kit.lit('#fff0c4'), 0.2, 0.02, 0.17, 0, 0.36, 0); kit.box(cabin, '#6a7078', 0.2, 0.02, 0.17, 0, 0, 0)
     for (const s of [-1, 1]) kit.box(mount, '#dfe3e6', 0.025, TOP2 - 0.1, 0.03, RX + s * 0.12, 0.17, 0)

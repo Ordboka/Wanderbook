@@ -589,14 +589,14 @@ export default defineScene(place, {
     })
 
     // ---------- small signs of life ----------
-    const bus = vehicles.bus(kit, kit.live(root, 0, 0.03, 0), 'innlandet', { len: 0.62, h: 0.2, w: 0.15, y: 0.04 }), trip = line(E16)
+    const bus = vehicles.bus(kit, kit.live(root, 0, 0.03, 0), 'innlandet', { len: 0.62, h: 0.2, w: 0.15, y: 0.04, to: ['138 Tyinkrysset', '138 Fagernes'] }), trip = line(E16)
     const others = [[kit.car(root, '#e9e6dc', 0, 0.03, 0), trip, 0.018, 0.9, 0.09], [kit.car(root, '#3f6f9a', 0, 0.03, 0), line(ROAD51), 0.03, 0.4, 0.07]] as const; for (const [g] of others) g.scale.setScalar(0.65)
     // Somebody is after trout for the barrel.
     const drift = line([[4.7, 1.75], [5.7, 2.55], [7, 3.2]]), rower = kit.boat(root, 5, 1.5, { len: 0.7, color: '#8a5a36', cabin: '', y: 0.045 }), fisher = kit.person(rower, -0.08, 0.02, 0, { coat: '#4f7a4a', hat: '#c9a03c', size: 0.8, turn: 0.3 }); kit.rod(fisher.armR, '#c9a872', [0.02, -0.13, 0], [0.05, -0.2, 0.7], 0.008)
     const clouds = [[-9, 6.2, -10, 0.8], [6, 6.6, -9, 0.7], [11, 6, 3, 0.55]].map(([x, y, z, s]) => ({ g: kit.cloud(root, x, y, z, s), x }))
     every((t) => {
       const k = (t * 0.018) % 2, u = k > 1 ? 2 - k : k
-      along(bus, trip, 0.03 + 0.94 * u, true); if (k > 1) bus.rotation.y += Math.PI; bus.translateZ(0.09)
+      along(bus, trip, 0.03 + 0.94 * u, true); if (k > 1) bus.rotation.y += Math.PI; vehicles.says(bus, k > 1 ? 1 : 0); bus.translateZ(0.09)
       // The other way, on the right side of the road, and one car up to the mountains.
       for (const [g, c, speed, off, side] of others) { const q = (t * speed + off) % 2, w = q > 1 ? 2 - q : q; along(g, c, 0.04 + 0.92 * w, true); if (q > 1) g.rotation.y += Math.PI; g.translateZ(side) }
       const f = 0.5 + 0.42 * Math.sin(t * 0.07); along(rower, drift, f, true); rower.position.y = 0.045 + 0.008 * Math.sin(t * 1.7); fisher.armR.rotation.x = -1.2 + 0.25 * Math.sin(t * 0.9)

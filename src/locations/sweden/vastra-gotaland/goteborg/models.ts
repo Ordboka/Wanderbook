@@ -2,7 +2,7 @@
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
 import type { Kit, P2, P3, Paint } from '@/engine/kit'
-import { railcar } from '@/locations/norway/vehicles'
+import { AMBER, railcar, type To } from '@/locations/norway/vehicles'
 import { flag } from '../../shared'
 import { leafy } from './quick'
 
@@ -150,8 +150,8 @@ export function suspension(kit: Kit, p: P, on: P3[], pylon: [number, number], hi
 }
 
 /** One half of a tram, white with a blue skirt. Along +x. */
-export function tram(kit: Kit, p: P, nose: -1 | 0 | 1, old = false) {
-  const g = kit.live(p), len = 0.4, h = 0.15, w = 0.125; g.name = 'vehicle tram'; railcar(kit, g, { body: old ? '#f3ecd6' : '#f5f7f6', roof: '#c5ccd0', skirt: TRAM, doors: old ? TRAM : '#dfe6e8', nose: old ? undefined : TRAM, rake: old ? 0.12 : 0.35 }, { len, h, w, y: 0.03, nose }); if (old) kit.box(g, TRAM, len * 0.97, h * 0.4, w * 1.025, 0, 0.035, 0)
+export function tram(kit: Kit, p: P, nose: -1 | 0 | 1, old = false, to?: To) {
+  const g = kit.live(p), len = 0.4, h = 0.15, w = 0.125; g.name = 'vehicle tram'; railcar(kit, g, { body: old ? '#f3ecd6' : '#f5f7f6', roof: '#c5ccd0', skirt: old ? TRAM : undefined, lower: old ? undefined : TRAM, form: old ? 'flat' : 'flexity', cheek: old ? undefined : '#151a22', chin: TRAM, rise: old ? 0.44 : 0.36, doors: old ? TRAM : '#2a333c', rake: old ? 0.12 : 0.35, ...(old ? { face: { posts: undefined, glass: [0.48, 0.84, 0.9] as [number, number, number] } } : {}), name: { say: old ? '@vast' : '490', ink: '#ffffff', on: TRAM, up: old ? 0.33 : 0.2, high: 0.13 }, sign: AMBER }, { len, h, w, y: 0.03, nose, to }); if (old) kit.box(g, TRAM, len * 0.97, h * 0.4, w * 1.025, 0, 0.035, 0)
   if (nose < 1) { kit.rod(g, DARK, [-0.02, 0.19, 0], [0.05, 0.235, 0], 0.005); kit.rod(g, DARK, [0.05, 0.235, 0], [-0.01, 0.275, 0], 0.005); kit.rod(g, DARK, [-0.01, 0.275, -0.05], [-0.01, 0.275, 0.05], 0.006) } return g
 }
 

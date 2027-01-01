@@ -8,8 +8,9 @@ import { R, TRAMLINE, TRAM_SIDE, route, ways } from './land'
 export const ROUND = 96, SPEED = 0.6
 /** The lane of whoever drives, from the middle of the street, and where along its line the tram stops. */
 export const LANE = 0.074, STOP = 0.62
+/** A bus says its line and where that ends, as SL's timetable has it on these streets. */
 export const DRIVES: [string[], string][] = [
-  [['-svea', '-kungsg', '-vasag', 'centralbron'], 'blue'], [['-centralbron', '-skepps', '-svea'], 'red'], [['-centralbron', 'vasag'], 'blue'], [['hant'], 'red'], [['-hant'], 'blue'], [['vaster', '-ring'], 'red'], [['folk'], 'red'], [['-folk', '-stads'], 'red'], [['-birger', 'kungsg'], 'red'], [['hornsg', 'stads'], 'blue'], [['valha'], 'blue'],
+  [['-svea', '-kungsg', '-vasag', 'centralbron'], 'red 53 Henriksdalsberget'], [['-centralbron', '-skepps', '-svea'], 'blue 2 Ynglingagatan'], [['-centralbron', 'vasag'], 'red 53 Karolinska inst'], [['hant'], 'blue 3 Karolinska sjh'], [['-hant'], 'blue 3 Södersjukhuset'], [['vaster', '-ring'], 'blue 4 Gullmarsplan'], [['folk'], 'red 55 Henriksdalsberget'], [['-folk', '-stads'], 'red 55 Tanto'], [['-birger', 'kungsg'], 'red 69 Stockholm C'], [['hornsg', 'stads'], 'red 74 Sickla udde'], [['valha'], 'blue 4 Radiohuset'],
   [['-centralbron', '-skepps'], 'party'], [['-valha', 'svea'], 'party'], [['ring', 'folk'], 'party'],
   [['centralbron'], '#e0503c'], [['-centralbron'], '#f1ede2'], [['-centralbron', 'vasag'], '#3f7fc0'], [['centralbron', 'nynas'], '#e9b63e'], [['-nynas', '-centralbron'], '#5a9a6c'], [['skepps'], '#8a2f3a'], [['-skepps'], '#c9ccd0'], [['svea'], '#2f4a66'], [['-svea'], '#e88a4a'], [['valha'], '#4f8a8a'], [['-valha'], '#f1ede2'], [['birger'], '#3f78b5'], [['hant'], '#d9a83e'], [['mal'], '#e0503c'], [['-mal'], '#8b93a8'], [['vaster'], '#f1ede2'], [['-vaster'], '#2f5490'], [['ring'], '#5a9a6c'], [['hornsg'], '#c8402f'], [['-arsta', '-centralbron'], '#e9e4d8'], [['arsta'], '#7a4a8a'], [['-kungsg'], '#3a3f49']]
 /** Half as long as it is, for each kind. */
@@ -38,7 +39,7 @@ for (const c of WALKS) for (const p of c.getSpacedPoints(80)) mark(p.x, p.z, 0.1
 const planned: { f: Track; wide: number }[] = []
 /** Everybody who drives, with the second at which they set out. Whoever cannot find a gap stays at home today. */
 export const cars = DRIVES.flatMap(([names, what], n) => {
-  const way = journey(path(names)), half = HALF[what] ?? 0.12, wide = WIDE[what] ?? 0.04, own = track((t) => { const s = t * SPEED; if (s > way.long) return false; way.put(o, s, LANE, 0, half * 0.5); return true }, half)
+  const way = journey(path(names)), half = HALF[what.split(' ')[0]] ?? 0.12, wide = WIDE[what.split(' ')[0]] ?? 0.04, own = track((t) => { const s = t * SPEED; if (s > way.long) return false; way.put(o, s, LANE, 0, half * 0.5); return true }, half)
   for (let i = 0; i < 96; i++) { const from = (n * 37 + i * 5) % ROUND; if (planned.some((b) => meet(own, b.f, from * 4, Math.max(0.112, wide + b.wide + 0.03)))) continue; planned.push({ f: own.map((_, k) => own[(k + from * 4 * DOTS * 2) % own.length]), wide }); run(way, LANE, 0.075); return [{ way, what, from, half }] }
   return []
 })

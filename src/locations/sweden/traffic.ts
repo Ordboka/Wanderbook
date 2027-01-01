@@ -1,6 +1,7 @@
 // What drives on the roads and rails of a county, and how it keeps out of the way of the rest.
 import type * as T from 'three'
 import { lerp, ramp } from '@/engine/ease'
+import { says } from '@/locations/norway/vehicles'
 import type { Line } from './land'
 
 const CAR = 1000
@@ -10,10 +11,10 @@ interface Unit { cars: T.Object3D[]; line: Line; rank: number; speed: number; ra
 export type Traffic = { units: Map<T.Object3D, Unit>; tick: number }
 export const traffic = (): Traffic => ({ units: new Map(), tick: 0 })
 
-/** Puts cars, carriages or anything else that points along +x on a line, the first at `d` units from its start. */
+/** Puts cars, carriages or anything else that points along +x on a line, the first at `d` units from its start. What has two places on its sign shows the second one on the way back. */
 export const run = (cars: T.Object3D[], { way: w, y }: Line, d: number, back = false, gap = 0.48, side = 0) => cars.forEach((c, i) => {
   const s = Math.min(w.long - 0.2, Math.max(0.2, d + (back ? 1 : -1) * i * gap)), a = w.at(s + 0.15), b = w.at(s - 0.15), ya = y(s + 0.15), yb = y(s - 0.15), q = back ? -1 : 1, m = w.at(s)
-  c.position.set((a.x + b.x) / 2 - m.dz * side * q, (ya + yb) / 2, (a.z + b.z) / 2 + m.dx * side * q); c.rotation.set(0, Math.atan2(-(a.z - b.z) * q, (a.x - b.x) * q), Math.atan2((ya - yb) * q, 0.3), 'YXZ')
+  c.position.set((a.x + b.x) / 2 - m.dz * side * q, (ya + yb) / 2, (a.z + b.z) / 2 + m.dx * side * q); c.rotation.set(0, Math.atan2(-(a.z - b.z) * q, (a.x - b.x) * q), Math.atan2((ya - yb) * q, 0.3), 'YXZ'); says(c, back ? 1 : 0)
 })
 
 const tail = (u: Unit) => (u.cars.length - 1) * u.gap

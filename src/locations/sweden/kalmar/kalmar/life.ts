@@ -4,11 +4,10 @@ import { dice, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '@/locations/norway/vehicles'
 import { manners, type Mover } from '../../manners'
 import { show } from '../../shared'
 import { cyclist } from '../../skane/malmo/models'
-import { train } from '../../vehicles'
+import { bus, train } from '../../vehicles'
 import { G, R, ways, wet } from './land'
 import { WHITE, sail } from './models'
 import { busy, local, swing } from './stage'
@@ -21,15 +20,14 @@ interface Dot { x: number; y: number; z: number }
 function route(...names: string[]) { const dots = (n: string): Dot[] => { const d = [...ways.way(n.replace('-', '')).dots]; return n[0] === '-' ? d.reverse() : d }; let out = dots(names[0]); for (const name of names.slice(1)) { const next = dots(name); let best = 9, a = 0, b = 0; out.forEach((p, i) => next.forEach((q, j) => { const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < best - 1e-6) { best = d; a = i; b = j } })); out = [...out.slice(0, a), ...next.slice(b)] } return out }
 /** [route, what drives, where it is at second 0, whose show wants the road]. */
 const TRIPS: [string, string, number, (keyof typeof busy)?][] = [
-  ['lind', 'bus', 6], ['lind', '#e8604c', 26], ['lind', '#fbf4e6', 50], ['-lind', '#3f8fc9', 12], ['-lind', 'bus', 40], ['-lind', '#58a878', 66], ['kaj', 'bus', 22], ['kaj', '#f2c04a', 48], ['kaj', 'bike', 8], ['-kaj', '#c8472f', 4], ['-kaj', 'bus', 58], ['-kaj', 'bike', 34],
+  ['lind', 'bus 105 Mörbylånga', 6], ['lind', '#e8604c', 26], ['lind', '#fbf4e6', 50], ['-lind', '#3f8fc9', 12], ['-lind', 'bus 131 Nybro', 40], ['-lind', '#58a878', 66], ['kaj', 'bus 405 Kalmar C', 22], ['kaj', '#f2c04a', 48], ['kaj', 'bike', 8], ['-kaj', '#c8472f', 4], ['-kaj', 'bus 402 Smedhagen', 58], ['-kaj', 'bike', 34],
   ['norr', '#d9dde0', 2], ['-norr', '#4a6fb0', 22], ['norr', 'bike', 40], ['esp', '#f0905a', 10], ['-esp', '#e9e4da', 34], ['malm', '#7d9a5a', 16], ['larm', 'bike', 12], ['-larm', 'bike', 40], ['hamn', 'timber', 18, 'quay'], ['-hamn', '#5a7a9a', 52, 'quay'], ['varv', '#e8604c', 30], ['-varv', 'bike', 6],
-  ['oland', '#fbf4e6', 5, 'bridge'], ['oland', '#c8472f', 13, 'bridge'], ['oland', 'camper', 22, 'bridge'], ['-oland', '#3f8fc9', 9, 'bridge'], ['-oland', 'bus', 19, 'bridge'], ['-oland', '#f2c04a', 30, 'bridge'],
+  ['oland', '#fbf4e6', 5, 'bridge'], ['oland', '#c8472f', 13, 'bridge'], ['oland', 'camper', 22, 'bridge'], ['-oland', '#3f8fc9', 9, 'bridge'], ['-oland', 'bus 101 Kalmar C', 19, 'bridge'], ['-oland', '#f2c04a', 30, 'bridge'],
 ]
 function traffic({ kit, root, every }: Env) {
   const ROUND = 78, movers = TRIPS.map(([names, what, from, whose], i): Mover => {
-    const way = journey(route(...names.split(' '))), bike = what === 'bike', wide = what === 'bus' || what === 'timber' || what === 'camper', g = bike ? cyclist(kit, root, i) : kit.live(root), lane = bike ? 0.118 : wide ? 0.086 : 0.08, speed = bike ? 0.34 : 0.56, axle = bike ? 0.04 : wide ? 0.12 : 0.05, size = bike || wide ? 1 : 0.36, round = Math.max(names.includes('oland') ? 36 : ROUND, way.long / speed + 2)
-    // White, because nobody has looked up the colours of the buses here: then they are at least not wrong.
-    if (what === 'bus') { bus(kit, g, { body: '#f6f5f0' }, { len: 0.42, h: 0.14, w: 0.11, y: 0.03 }); kit.box(g, '#aab2b8', 0.43, 0.022, 0.12, 0, 0.028, 0) }
+    const way = journey(route(...names.split(' '))), bike = what === 'bike', wide = what.startsWith('bus') || what === 'timber' || what === 'camper', g = bike ? cyclist(kit, root, i) : kit.live(root), lane = bike ? 0.118 : wide ? 0.086 : 0.08, speed = bike ? 0.34 : 0.56, axle = bike ? 0.04 : wide ? 0.12 : 0.05, size = bike || wide ? 1 : 0.36, round = Math.max(names.includes('oland') ? 36 : ROUND, way.long / speed + 2)
+    if (what.startsWith('bus')) { bus(kit, g, 'kalmar', { len: 0.42, h: 0.14, w: 0.11, y: 0.03, to: what.slice(4) }) }
     else if (what === 'camper') { kit.box(g, WHITE, 0.26, 0.13, 0.12, -0.03, 0.035, 0); kit.box(g, WHITE, 0.09, 0.07, 0.115, 0.14, 0.035, 0); kit.box(g, '#33405a', 0.02, 0.05, 0.105, 0.17, 0.085, 0); kit.box(g, '#58a878', 0.262, 0.02, 0.123, -0.03, 0.07, 0); kit.rod(g, '#33303a', [-0.17, 0.08, 0.03], [-0.17, 0.15, -0.03], 0.012); for (const x of [-0.1, 0.12]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.03, 0.02, x, 0.03, s * 0.055 - 0.01, 0.03, 10).rotation.x = Math.PI / 2 }
     else if (what === 'timber') { kit.box(g, '#2f7a52', 0.1, 0.13, 0.11, 0.17, 0.035, 0); kit.box(g, '#33405a', 0.01, 0.05, 0.095, 0.221, 0.1, 0); kit.box(g, '#4a4550', 0.36, 0.02, 0.1, -0.05, 0.04, 0); for (let k = 0; k < 3; k++) kit.box(g, ['#e8c890', '#f0d6a4', '#dcb878'][k], 0.1, 0.075, 0.095, -0.17 + k * 0.105, 0.06, 0); for (const x of [0.15, -0.1, -0.18]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.03, 0.02, x, 0.03, s * 0.05 - 0.01, 0.03, 10).rotation.x = Math.PI / 2 }
     else if (!bike) kit.car(g, what)
@@ -38,7 +36,7 @@ function traffic({ kit, root, every }: Env) {
 }
 /** The end of the line. Whoever comes in has to go out backwards. */
 function trains({ kit, root, every }: Env) {
-  const line = ways.way('stan'), way = journey(line.dots), GAP = 0.47, sets = [{ s: train(kit, root, 'krosa', 2), n: 2, from: 0 }, { s: train(kit, root, 'oresund', 3), n: 3, from: 45 }], ALL = 90, IN = 14, REST = 14
+  const line = ways.way('stan'), way = journey(line.dots), GAP = 0.47, sets = [{ s: train(kit, root, 'krosa', 2, { to: ['Kalmar', 'Linköping'] }), n: 2, from: 0 }, { s: train(kit, root, 'oresund', 3), n: 3, from: 45 }], ALL = 90, IN = 14, REST = 14
   every((t) => sets.forEach(({ s: set, n, from }) => { const k = (t + from + 16) % ALL, l = way.long - n * GAP - 0.12, u = k < IN ? 1 - (1 - k / IN) ** 2 : k < IN + REST ? 1 : k < IN * 2 + REST ? 1 - ((k - IN - REST) / IN) ** 2 : 0, on = k < IN * 2 + REST; set.forEach((c, i) => { way.put(c, u * l + GAP / 2 + (n - 1 - i) * GAP, 0, 0.022, 0.13); show(c, on ? Math.min(1, Math.max(0, (u * l + (n - 1 - i) * GAP) * 6)) : 0) }) }))
 }
 

@@ -3,12 +3,11 @@ import * as T from 'three'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '@/locations/norway/vehicles'
 import { northSwedish } from '../../animals'
 import { doll } from '../../shared'
 import { cyclist } from '../../vastmanland/models'
 import { apart, manners, type Mover } from '../../manners'
-import { train } from '../../vehicles'
+import { bus, train, says } from '../../vehicles'
 import { LAKE, LANES, inland, leg, ways } from './land'
 import { churchBoat, coat, lakeSteamer, local, mountainCow } from './models'
 import type { Stage } from './stage'
@@ -16,12 +15,11 @@ import type { Stage } from './stage'
 export function life({ kit, root, every, ground }: Stage) {
   const W = LAKE + 0.012, v = new T.Vector3(), w = new T.Vector3()
   // ---------- rails and roads ----------
-  const rail = journey(ways.way('rail').dots), north = journey(ways.way('north').dots), day = train(kit, root, 'sj', 3, { len: 0.62, h: 0.19, w: 0.16 }), inland1 = train(kit, root, 'inland', 1, { len: 0.62, h: 0.19, w: 0.16 })
+  const rail = journey(ways.way('rail').dots), north = journey(ways.way('north').dots), day = train(kit, root, 'sj3000', 3, { len: 0.62, h: 0.19, w: 0.16 }), inland1 = train(kit, root, 'inland', 1, { len: 0.62, h: 0.19, w: 0.16 })
   const J = (n: string) => journey(ways.way(n as 'e45').dots), e45 = J('e45'), orsa = J('orsa'), r70 = J('r70'), alv = J('alv'), vasa = J('vasa'), ox = J('oxberg'), nus = J('nusnas'), sund = J('sund'), ryssa = J('ryssa')
   const routes = [e45, e45, e45, e45, orsa, r70, r70, alv, ox, nus, sund, ryssa, vasa], cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440', '#b8502f', '#dfe5ea', '#2f5490', '#8a2f3a', '#5f8a9a', '#c9b28a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.35); return g })
-  // Mora has town buses of its own. White with a red front is a guess: no photo of them was found.
-  const coaches = [0, 1].map(() => { const g = kit.live(root); bus(kit, g, { body: '#eef0ee', front: '#c8402f', roof: '#dfe5e2' }, { len: 0.5, h: 0.16, w: 0.115, y: 0.03 }); return g })
-  const drive = (g: T.Object3D, j: ReturnType<typeof journey>, s: number, lane: number, axle = 0.1) => { const L = j.long, k = ((s % (L * 2)) + L * 2) % (L * 2), back = k > L, d = back ? L * 2 - k : k; g.visible = d > 0.35 && d < L - 0.35; j.put(g, d, back ? -lane : lane, 0.004, axle); if (back) g.rotateY(Math.PI) }
+  const coaches = ([['397 Älvdalen', '397 Mora station'], ['311 Mora station', '311 Malung']] as [string, string][]).map((to) => { const g = kit.live(root); bus(kit, g, 'dala', { len: 0.5, h: 0.16, w: 0.115, y: 0.03, to }); return g })
+  const drive = (g: T.Object3D, j: ReturnType<typeof journey>, s: number, lane: number, axle = 0.1) => { const L = j.long, k = ((s % (L * 2)) + L * 2) % (L * 2), back = k > L, d = back ? L * 2 - k : k; g.visible = d > 0.35 && d < L - 0.35; j.put(g, d, back ? -lane : lane, 0.004, axle); says(g, back ? 1 : 0); if (back) g.rotateY(Math.PI) }
   const bikes = [0, 1, 2, 3].map((i) => { const g = cyclist(kit, root, coat(i * 3 + 1), { cap: ['#f4f1ea', '#d8402f', '#3f78b5', '#e8b63e'][i], skirt: i === 2 ? '#3a4660' : '' }); g.scale.setScalar(0.62); return g }), tracks = [journey(leg('vasa')), sund, nus, ox]
   // ---------- on the water ----------
   const lane = (n: keyof typeof LANES) => { const c = new T.CatmullRomCurve3(LANES[n].map(([x, z]) => new T.Vector3(x, W, z)), true, 'centripetal'), long = c.getLength(); return { long, put(o: T.Object3D, s: number) { const k = (((s / long) % 1) + 1) % 1; c.getPointAt(k, o.position); c.getTangentAt(k, v); o.rotation.y = Math.atan2(-v.z, v.x) } } }

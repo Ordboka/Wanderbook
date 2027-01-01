@@ -5,6 +5,7 @@ import { dice, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
+import { says, type To } from '@/locations/norway/vehicles'
 import { home, limb } from '../../../shared'
 import { BRICK, COPPER, GRANITE, WHITE, crane, flats, glazier, governor, lipstick, mastChurch, opera, shuttleBoat, stone, tram, works } from '../models'
 import { leafy } from '../quick'
@@ -113,21 +114,21 @@ function route(...names: string[]) {
   for (const name of names.slice(1)) { const next = dots(name); let best = 9, u = 0, v = 0; out.forEach((p, i) => next.forEach((q, j) => { const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < best - 1e-6) { best = d; u = i; v = j } })); out = [...out.slice(0, u), ...next.slice(v)] }
   return out.filter((p) => Math.hypot(p.x, p.z) < R - 0.35)
 }
-type Line = { dots: Dot[]; what: string; from: number; /** Goes back the way it came: the last stop is a real one. */ back?: boolean }
+type Line = { dots: Dot[]; what: string; from: number; to?: To; /** Goes back the way it came: the last stop is a real one. */ back?: boolean }
 /** Everything comes round again after this many seconds, so those who have missed each other once always will. */
 const ROUND = 84
 const FROM = [80.39, 4.59, 6.23, 35.11, 41.02, 13.45, 75.8, 10.5, 23.63, 58.73, 21.98, 66.28, 67.59, 48.23, 52.83, 49.88, 35.11, 28.55]
 /** What drives where, and where it is at second 0. Those numbers were tried out until nobody ran into anybody. */
 export const lines = (from = FROM): Line[] => ([
-  ['tram', 'thjalmar', 'tbro', 'teast'], ['tram', '-teast', '-tbro', '-thjalmar'], ['tram', 'thjalmar', 'tbro', 'teast'], ['tram', '-teast', '-tbro', '-thjalmar'], ['back', '-teast', '-tbro', '-tlind'], ['back', '-teast', '-tbro', '-tlind'],
+  ['tram 6 Aprilgatan', 'thjalmar', 'tbro', 'teast'], ['tram 6 Varmfrontsgatan', '-teast', '-tbro', '-thjalmar'], ['tram 6 Aprilgatan', 'thjalmar', 'tbro', 'teast'], ['tram 6 Varmfrontsgatan', '-teast', '-tbro', '-thjalmar'], ['back', '-teast', '-tbro', '-tlind'], ['back', '-teast', '-tbro', '-tlind'],
   ['#e0503c', 'leden'], ['#3f78b5', '-leden'], ['#f1ede2', 'leden'], ['#2f3440', '-leden'], ['#e9b63e', 'eriks', 'leden'], ['#5a9a6c', '-leden', '-eriks'], ['#8a2f3a', 'south'], ['#c9ccd0', '-south'], ['#3f6f9a', 'bjurs'], ['#e0803c', '-bjurs'], ['#e9e4d8', 'backa'], ['#4f8a8a', '-backa'],
-] as [string, ...string[]][]).map(([what, ...names], i) => ({ what: what === 'back' ? 'tram' : what, back: what === 'back', dots: route(...names), from: from[i] }))
+] as [string, ...string[]][]).map(([what, ...names], i) => ({ what: what === 'back' ? 'tram' : what.split(' ')[0], to: what === 'back' ? ['12 Lindholmen', '12 Mölndal'] : what.slice(5), back: what === 'back', dots: route(...names), from: from[i] }))
 /** How a line is built and where its cars are at second `t`. */
 export const plan = ({ dots, what, from, back }: Line) => {
   const way = journey(dots), rail = what === 'tram', n = rail ? 3 : 1, gap = 0.415 * BIG, size = rail ? BIG * 0.97 : 0.42, speed = (way.long + gap * n + 1) / ROUND, half = ROUND / 2
   return { way, what, n, size, put(o: T.Object3D, t: number, i: number) {
     const u = (t + from) % ROUND; let d = u * speed - i * gap, lane = rail ? LANE : 0.095
-    if (back) { const end = way.long - 0.45, go = (end + gap * n + 0.6) / (half - 6), out = u < half, head = out ? Math.min(end, u * go) : end - Math.max(0, u - half - 1.5) * go; d = head - i * gap; if (!out) lane = lerp(LANE, -LANE, ramp(end - i * gap - d, 0.15, 1.3)) }
+    if (back) { says(o, u < half ? 0 : 1); const end = way.long - 0.45, go = (end + gap * n + 0.6) / (half - 6), out = u < half, head = out ? Math.min(end, u * go) : end - Math.max(0, u - half - 1.5) * go; d = head - i * gap; if (!out) lane = lerp(LANE, -LANE, ramp(end - i * gap - d, 0.15, 1.3)) }
     o.visible = d > 0.05 && d < way.long - 0.05; if (!o.visible) return; way.put(o, d, lane, 0.004, rail ? 0.14 : 0.06)
     // While the bridge is open, the trams that wait for it belong to its story.
     const held = rail && busy.bridge > 0 && Math.hypot(o.position.x - SPAN[0], o.position.z - SPAN[1]) < 3.4 ? 1 - busy.bridge : 1
@@ -135,7 +136,7 @@ export const plan = ({ dots, what, from, back }: Line) => {
   } }
 }
 function traffic({ kit, root, every }: Env) {
-  const fleet = lines().map((l) => { const p = plan(l); return { p, set: p.what === 'tram' ? Array.from({ length: p.n }, (_, i) => tram(kit, root, i === 0 ? 1 : i === p.n - 1 ? -1 : 0)) : [kit.car(root, p.what)] as T.Object3D[] } })
+  const fleet = lines().map((l) => { const p = plan(l); return { p, set: p.what === 'tram' ? Array.from({ length: p.n }, (_, i) => tram(kit, root, i === 0 ? 1 : i === p.n - 1 ? -1 : 0, false, l.to)) : [kit.car(root, p.what)] as T.Object3D[] } })
   every((t) => { for (const { p, set } of fleet) set.forEach((g, i) => p.put(g, t, i)) })
 }
 

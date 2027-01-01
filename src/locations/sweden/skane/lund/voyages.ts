@@ -8,7 +8,7 @@ const tram = defineVoyage({
   name: 'The green tram in Lund',
   from: 'Lund C', to: 'ESS',
   source: 'https://en.wikipedia.org/wiki/Lund_tramway',
-  vessel: () => import('./models').then(({ tramPart }) => (kit, g, i) => void tramPart(kit, g, i ? (i === 2 ? 1 : 0) : -1)), cars: 3, gap: 0.25,
+  vessel: () => import('./models').then(({ tramPart }) => (kit, g, i, home) => void tramPart(kit, g, i ? (i === 2 ? 1 : 0) : -1, home ? '1 Lund C' : '1 Lund ESS')), cars: 3, gap: 0.25,
   stops: [
     { port: 'Lund C', place, at: [55.7081, 13.1869], leave: at(12, 6), back: { arrive: at(12, 17) }, note: 'The tram stands on the square next to the railway station.' },
     { port: 'Sjukhuset', place, at: [55.7134, 13.1971], leave: at(12, 8), back: { leave: at(12, 14) }, note: 'The hospital. The first picture of a beating heart was drawn in Lund, in 1953.' }, // https://hekint.org/2017/01/27/echocardiogram-the-first-ultrasound-picture-of-the-moving-heart/

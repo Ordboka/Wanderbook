@@ -22,7 +22,7 @@ export function life({ kit, root, every }: World3D) {
   // ---------- on wheels ----------
   const line = curve(LINE), LL = line.getLength(), prom = curve(PROM), PL = prom.getLength(), PAINT = ['#d9dde2', '#2f4f7a', '#8a2f2a', '#3a4048', '#e9e4d8', '#3f6f5a']
   const roll = (g: T.Object3D, size: [number, number], off: number, v: number, back: boolean, scale: number) => ({ on: g, size, place(t: number) { const d = (((t * v + off * LL) % LL) + LL) % LL; ride(g, line, LL, back ? LL - d : d, 0.074, G + 0.028, back); const k = Math.min(ramp(d, 0.1, 0.7), 1 - ramp(d, LL - 0.7, LL - 0.1)); g.visible = k > 0.02; g.scale.setScalar(scale * Math.max(0.01, k)) } })
-  const buses = [0, 1].map((i) => { const g = kit.live(root); bus(kit, g, 'skaneCity', { len: 0.42, h: 0.14, w: 0.1, y: 0.03 }); return roll(g, [0.42, 0.1], 0.3 + i * 0.35, 0.75, i > 0, 1) })
+  const buses = [0, 1].map((i) => { const g = kit.live(root); bus(kit, g, 'skaneCity', { len: 0.42, h: 0.14, w: 0.1, y: 0.03, to: ['5 Fullriggaren', '5 Stenkällan'][i] }); return roll(g, [0.42, 0.1], 0.3 + i * 0.35, 0.75, i > 0, 1) })
   const cars = PAINT.map((c, i) => roll(kit.car(root, c), [0.2, 0.1], i / 6 + 0.04, 0.8, i % 2 > 0, 0.44))
   const drive = manners([...buses, ...cars])
   const bikes = Array.from({ length: 7 }, (_, i) => ({ g: cyclist(kit, root, i, { cargo: i % 4 === 1 }), off: i / 7, back: i % 2 > 0, v: 0.6 }))

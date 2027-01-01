@@ -195,7 +195,7 @@ export default defineScene(place, {
     const shoreline = { road: new T.CatmullRomCurve3(ROAD.map(([x, z]) => v3(x, 0, z))), rail: new T.CatmullRomCurve3(RAIL.map(([x, z]) => v3(x, 0, z))) }
     const along = (o: T.Object3D, c: T.Curve<T.Vector3>, k: number, off: number, back: boolean, y: number) => { const u = Math.min(0.999, Math.max(0.001, back ? 1 - k : k)), v = c.getPointAt(u), d = c.getTangentAt(u), s = back ? -1 : 1; o.position.set(v.x - d.z * off * s, y, v.z + d.x * off * s); o.rotation.y = Math.atan2(-d.z * s, d.x * s) }
     const cars = ['#e4553d', '#f7f6f2', '#36506e', '#e9b23b', '#5b9a63', '#8a5a9e'].map((c, i) => ({ o: kit.car(today, c), i }))
-    const train = [0, 1, 2].map((i) => { return carries(vehicles.railcar(kit, kit.live(today), 'vy', { len: 1.07, h: 0.33, w: 0.3, nose: (i - 1) as -1 | 0 | 1 }), 'gothenburg') })
+    const train = [0, 1, 2].map((i) => { return carries(vehicles.railcar(kit, kit.live(today), 'vy', { len: 1.07, h: 0.33, w: 0.3, nose: (i - 1) as -1 | 0 | 1, to: 'RE20 Malmö C' }), 'gothenburg') })
     every((t) => {
       cars.forEach(({ o, i }) => { const k = (t * 0.026 + i * 0.31) % 1; along(o, shoreline.road, k, 0.15, i % 2 === 1, SHORE + 0.07); o.scale.setScalar(0.72 * Math.max(0.01, Math.min(1, k * 30, (1 - k) * 30))) })
       const run = (t / 26) % 1.5; train.forEach((o, i) => { const k = run + (i - 1) * 0.0265; o.visible = k > 0.012 && k < 0.985; along(o, shoreline.rail, k, 0, false, SHORE + 0.06) })

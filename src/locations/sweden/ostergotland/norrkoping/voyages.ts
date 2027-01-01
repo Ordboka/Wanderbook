@@ -8,7 +8,7 @@ const tram = defineVoyage({
   name: 'Tram 3 through Norrköping',
   from: 'Marielund', to: 'Lokegatan',
   source: 'https://en.wikipedia.org/wiki/Trams_in_Norrk%C3%B6ping',
-  vessel: () => import('../models').then(({ tram }) => (kit, g) => void tram(kit, g)), cars: 1,
+  vessel: () => import('../models').then(({ tram }) => (kit, g, _, home) => void tram(kit, g, home ? '3 Vidablick' : '3 Klockaretorpet')), cars: 1,
   stops: [
     { port: 'Marielund', place, at: [58.5968, 16.1666], leave: at(12, 1), back: { arrive: at(12, 21) }, note: 'The line goes on to the north, as far as Vidablick.' },
     { port: 'Resecentrum', place, at: [58.5966, 16.1833], leave: at(12, 6), back: { leave: at(12, 17) }, note: 'The railway station is across the street.' },

@@ -3,11 +3,10 @@ import * as T from 'three'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '@/locations/norway/vehicles'
 import { northSwedish } from '../../animals'
 import { doll, limb, rowboat } from '../../shared'
 import { manners, type Mover } from '../../manners'
-import { train } from '../../vehicles'
+import { bus, train } from '../../vehicles'
 import { CROSS, LIFTS, SECOND, TRAIL, WATER, level, off, ways } from './land'
 import { COATS, biker, chair } from './models'
 import type { Stage } from './stage'
@@ -36,7 +35,7 @@ export function life({ kit, root, every, ground }: Stage) {
   const hits = (() => { const v = new T.Vector3(); let b = 0, d = 9; for (let s = 0; s < rail.long; s += 0.05) { rail.at(s, v); const q = Math.hypot(v.x - CROSS[0], v.z - CROSS[1]); if (q < d) [b, d] = [s, q] } return b })(), stop = (() => { const v = new T.Vector3(); let b = 0, d = 9; for (let s = 0; s < rail.long; s += 0.05) { rail.at(s, v); const q = Math.hypot(v.x - 0.2, v.z + 4.4); if (q < d) [b, d] = [s, q] } return b })()
 
   // ---------- roads ----------
-  const r83 = journey(ways.way('r83').dots), x700 = journey(ways.way('x700').dots), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.34); return g }), local = ['#e8703a', '#f4f1ea', '#5fa0a8'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.34); return g }), coach = kit.live(root); bus(kit, coach, { body: '#f4f1ea', front: '#2f8f6a', roof: '#ffffff' }, { len: 0.5, h: 0.16, w: 0.125, y: 0.03 })
+  const r83 = journey(ways.way('r83').dots), x700 = journey(ways.way('x700').dots), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.34); return g }), local = ['#e8703a', '#f4f1ea', '#5fa0a8'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.34); return g }), coach = kit.live(root); bus(kit, coach, 'xtrafik', { len: 0.5, h: 0.16, w: 0.125, y: 0.03, to: '57 Ljusdal' })
   const level2 = (() => { const v = new T.Vector3(); let b = 0, d = 9; for (let s = 0; s < x700.long; s += 0.05) { x700.at(s, v); const q = Math.hypot(v.x - CROSS[0], v.z - CROSS[1]); if (q < d) [b, d] = [s, q] } return b })()
   // Hay goes home behind a horse, as it did.
   const farmRoad = journey(ways.way('x660').dots), cart = kit.live(root), horse = northSwedish(kit, cart); horse.scale.setScalar(0.42); horse.position.x = 0.3; kit.box(cart, '#8a6846', 0.34, 0.02, 0.16, -0.12, 0.08, 0); for (const s of [-1, 1]) { kit.rod(cart, '#8a6846', [0.04, 0.1, s * 0.05], [0.36, 0.12, s * 0.05], 0.007); for (const x of [-0.22, -0.02]) kit.ring(cart, '#5a4334', 0.05, 0.01, x, 0.055, s * 0.09) } kit.ball(cart, '#d3cf7c', 0.17, -0.13, 0.15, 0, 0.12, 0.11); kit.ball(cart, '#dfda90', 0.11, -0.1, 0.23, 0, 0.07, 0.08); { const d = doll(kit, cart, '#3f78b5', { hat: '#e8d9a8', trousers: '#4a4f58' }); d.scale.setScalar(0.4); d.position.set(-0.08, 0.27, 0); d.rotation.y = Math.PI / 2 }

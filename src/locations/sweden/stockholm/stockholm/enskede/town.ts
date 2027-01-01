@@ -139,7 +139,7 @@ function metro({ kit, root, every }: Env) {
     const shifted = (o: number) => line.map((_, k) => line[(k + o * TICK * 6) % line.length])
     let off = 0; for (let o = 0; o < PERIOD; o += 2) { off = (o + n * 50 + 62) % PERIOD; const mine = shifted(off); if (planned.every((p) => { for (let k = 0; k < p.length; k += 6) for (let a = 0; a < 6; a += 2) { if (mine[k + a] > 90) continue; for (let b = 0; b < 6; b += 2) if (p[k + b] < 90 && Math.hypot(mine[k + a] - p[k + b], mine[k + a + 1] - p[k + b + 1]) < 0.7) return false } return true })) break }
     planned.push(shifted(off))
-    const cars = [2, 1, 0].map((i) => { const g = kit.live(root); g.userData.train = true; metrocar(kit, g, i); return g })
+    const cars = [2, 1, 0].map((i) => { const g = kit.live(root); g.userData.train = true; metrocar(kit, g, i, ([['18 Farsta strand', '18 Alvik'], ['19 Hagsätra', '19 Hässelby strand'], ['17 Skarpnäck', '17 Åkeshov']] as [string, string][])[n]); return g })
     return { way, cars, where, off }
   })
   every((t) => { for (const { way, cars, where, off } of trains) { const s = where((t + off) % PERIOD); cars.forEach((g, i) => { const d = s + (i - 1) * 0.5; g.visible = s > -5 && d > 0.2 && d < way.long - 0.2; if (g.visible) way.put(g, d, 0, 0.045, 0.15) }) } })
@@ -152,18 +152,18 @@ function route(names: string[]) {
   return list
 }
 const ROUND = 90, SPEED = 0.6, LANE = 0.066
-const DRIVES: [string[], string][] = [[['nynas'], '#e0503c'], [['-nynas'], '#f1ede2'], [['nynas'], '#3f7fc0'], [['-nynas'], '#2f4a66'], [['socken'], 'bus'], [['-socken'], 'bus'], [['orby'], '#5a9a6c'], [['-orby'], '#e9b63e'], [['hudd'], '#c9ccd0'], [['-hudd'], '#8a2f3a'], [['johan', 'hamv'], 'bus'], [['-hamv', '-johan'], '#e88a4a'], [['-nynas', 'hamv'], '#f1ede2'], [['socken'], '#3f78b5'], [['-socken'], '#d9a83e'], [['nynas'], '#f4f4f1'], [['orby'], '#a8442f']]
+const DRIVES: [string[], string][] = [[['nynas'], '#e0503c'], [['-nynas'], '#f1ede2'], [['nynas'], '#3f7fc0'], [['-nynas'], '#2f4a66'], [['socken'], 'bus 161 Liljeholmen'], [['-socken'], 'bus 161 Bagarmossen'], [['orby'], '#5a9a6c'], [['-orby'], '#e9b63e'], [['hudd'], '#c9ccd0'], [['-hudd'], '#8a2f3a'], [['johan', 'hamv'], 'bus 163 Kärrtorp'], [['-hamv', '-johan'], '#e88a4a'], [['-nynas', 'hamv'], '#f1ede2'], [['socken'], '#3f78b5'], [['-socken'], '#d9a83e'], [['nynas'], '#f4f4f1'], [['orby'], '#a8442f']]
 function traffic({ kit, root, every }: Env) {
   const o = new T.Object3D(), TICKS = ROUND * 3, planned: { f: Float32Array; wide: number }[] = []
   const fleet = DRIVES.flatMap(([names, what], n) => {
-    const way = journey(route(names)), half = what === 'bus' ? 0.22 : 0.1, own = new Float32Array(TICKS * 6).fill(99)
+    const way = journey(route(names)), bussy = what.startsWith('bus'), half = bussy ? 0.22 : 0.1, own = new Float32Array(TICKS * 6).fill(99)
     for (let k = 0; k < TICKS; k++) { const s = (k / 3) * SPEED; if (s > way.long) break; way.put(o, s, LANE, 0, half * 0.5); for (let i = 0; i < 3; i++) { const u = (i - 1) * (half - 0.03); own[k * 6 + i * 2] = o.position.x + Math.cos(o.rotation.y) * u; own[k * 6 + i * 2 + 1] = o.position.z - Math.sin(o.rotation.y) * u } }
     // Nobody sets out before there is a gap all the way.
     const free = (from: number) => planned.every(({ f, wide }) => { for (let k = 0; k < TICKS; k++) { const q = ((k + from * 3) % TICKS) * 6; if (own[q] > 90 || f[k * 6] > 90 || Math.abs(own[q] - f[k * 6]) > 0.8 || Math.abs(own[q + 1] - f[k * 6 + 1]) > 0.8) continue; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (Math.hypot(own[q + i * 2] - f[k * 6 + j * 2], own[q + i * 2 + 1] - f[k * 6 + j * 2 + 1]) < wide) return false } return true })
     for (let i = 0; i < ROUND / 2; i++) { const from = (n * 37 + i * 7) % ROUND; if (!free(from)) continue
       planned.push({ f: own.map((_, k) => own[(k + from * 18) % own.length]), wide: 0.125 })
-      const g = what === 'bus' ? kit.live(root) : kit.car(root, what); if (what === 'bus') bus(kit, g, 'sl', { len: 0.42, h: 0.145, w: 0.1, y: 0.03 })
-      return [{ way, g, from, size: what === 'bus' ? 1 : 0.34, axle: what === 'bus' ? 0.12 : 0.05 }] }
+      const g = bussy ? kit.live(root) : kit.car(root, what); if (bussy) bus(kit, g, 'sl', { len: 0.42, h: 0.145, w: 0.1, y: 0.03, to: what.slice(4) })
+      return [{ way, g, from, size: bussy ? 1 : 0.34, axle: bussy ? 0.12 : 0.05 }] }
     return []
   })
   every((t) => { for (const { way, g, from, size, axle } of fleet) { const s = ((t + from) % ROUND) * SPEED; g.visible = s < way.long; if (g.visible) { way.put(g, s, LANE, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } } })

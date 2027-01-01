@@ -5,12 +5,11 @@ import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
 import { skier } from '@/locations/norway/telemark/cast'
-import { bus } from '@/locations/norway/vehicles'
 import { snowmobile } from '../../gavleborg/models'
 import { kicksled, oval } from '../../norrbotten/kiruna/models'
 import { doll, limb } from '../../shared'
 import { apart, manners } from '../../manners'
-import { train } from '../../vehicles'
+import { bus, train, says } from '../../vehicles'
 import { ICE, leg, skate, ways } from './land'
 import { coat, local, skater } from './models'
 import type { Stage } from './stage'
@@ -18,12 +17,11 @@ import type { Stage } from './stage'
 export function life({ kit, root, every, ground }: Stage) {
   const top = ICE + 0.012, v = new T.Vector3(), w = new T.Vector3()
   // ---------- rails and roads ----------
-  const rail = journey(ways.way('rail').dots), day = train(kit, root, 'norrtag', 3, { len: 0.6, h: 0.19, w: 0.16 }).map((g) => carries(g, 'jamtland'))
+  const rail = journey(ways.way('rail').dots), day = train(kit, root, 'norrtag', 3, { len: 0.6, h: 0.19, w: 0.16, to: ['Sundsvall C', 'Storlien'] }).map((g) => carries(g, 'jamtland'))
   const e14 = journey(ways.way('e14').dots), main = journey(ways.way('radhus').dots), over = journey([...leg('bron', [9.1, 0.2], [0.2, 4.85]), ...leg('valla'), ...leg('south', [-2.2, 12], [8.6, 16.15])]), far = journey(leg('bron')), west = journey(ways.way('south').dots), hill = journey([...leg('by', [4.1, -1.05], [-5.1, 0.1]), ...leg('by', [-5.1, 0.1], [1.88, 1.7])])
   const cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440', '#b8502f', '#dfe5ea', '#2f5490', '#8a2f3a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.35); return g }), routes = [e14, e14, e14, main, main, over, over, far, far, west, hill]
-  // White with a green end is a guess: nobody has looked up the town buses yet.
-  const coaches = [0, 1].map(() => { const g = kit.live(root); bus(kit, g, { body: '#eef0ee', front: '#4f9a4c', roof: '#dfe5e2' }, { len: 0.48, h: 0.16, w: 0.13, y: 0.03 }); return g })
-  const drive = (g: T.Object3D, j: ReturnType<typeof journey>, s: number, lane: number, axle = 0.1) => { const L = j.long, k = ((s % (L * 2)) + L * 2) % (L * 2), back = k > L, d = back ? L * 2 - k : k; g.visible = d > 0.35 && d < L - 0.35; j.put(g, d, back ? -lane : lane, 0.004, axle); if (back) { g.rotateY(Math.PI) } }
+  const coaches = ([['5 Frösö-Berge', '5 Rapsvägen'], ['6 Torvalla', '6 Brittsbo']] as [string, string][]).map((to) => { const g = kit.live(root); bus(kit, g, 'ostersund', { len: 0.48, h: 0.16, w: 0.13, y: 0.03, to }); return g })
+  const drive = (g: T.Object3D, j: ReturnType<typeof journey>, s: number, lane: number, axle = 0.1) => { const L = j.long, k = ((s % (L * 2)) + L * 2) % (L * 2), back = k > L, d = back ? L * 2 - k : k; g.visible = d > 0.35 && d < L - 0.35; j.put(g, d, back ? -lane : lane, 0.004, axle); says(g, back ? 1 : 0); if (back) g.rotateY(Math.PI) }
   // ---------- the winter park ----------
   const park = kit.group(root, 3.55, ICE, 3.15); for (const [x, z, h] of [[-0.42, -0.25, 0.42], [0.42, -0.25, 0.5], [0, -0.42, 0.62], [-0.42, 0.25, 0.3], [0.42, 0.25, 0.3]]) { kit.disk(park, '#f7fbfd', 0.13, h, x, 0, z, 0.115, 12); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; kit.box(park, '#ffffff', 0.05, 0.05, 0.05, x + Math.cos(a) * 0.095, h, z + Math.sin(a) * 0.095) } kit.rod(park, '#8a93a0', [x, h, z], [x, h + 0.2, z], 0.006); kit.box(park, ['#2f6fc0', '#fbcb16', '#d8402f', '#3f9a4c', '#e0679a'][Math.round((x + z + 2) * 7) % 5], 0.1, 0.06, 0.006, x + 0.055, h + 0.13, z) } for (const [x, z, a, b] of [[-0.42, 0, 0.08, 0.4], [0.42, 0, 0.08, 0.4], [0, -0.32, 0.7, 0.08]]) kit.box(park, '#eaf3f8', a, 0.22, b, x, 0, z)
   { const s = kit.box(park, '#dcebf4', 0.2, 0.02, 0.62, 0, 0.17, 0.02); s.rotation.x = 0.52; for (const x of [-0.11, 0.11]) kit.box(park, '#ffffff', 0.03, 0.05, 0.62, x, 0.17, 0.02).rotation.x = 0.52; kit.box(park, '#eaf3f8', 0.2, 0.3, 0.1, 0, 0, -0.27) }
@@ -59,7 +57,7 @@ export function life({ kit, root, every, ground }: Stage) {
 
   // The train goes first, and everybody else makes room.
   every(manners([
-    { on: day, size: [0.3, 0.09], first: true, place: (t) => { const L = rail.long, C = 0.62, go = L + C * 3 + 9, k = (t * 0.8 + 6) % (go * 2), back = k > go, s = (back ? k - go : k); day.forEach((c, i) => { const d = s - i * C, at = back ? L - d : d; c.visible = at > 0.3 && at < L - 0.3; rail.put(c, at, 0, 0.034, 0.2); if (back) c.rotateY(Math.PI) }) } },
+    { on: day, size: [0.3, 0.09], first: true, place: (t) => { const L = rail.long, C = 0.62, go = L + C * 3 + 9, k = (t * 0.8 + 6) % (go * 2), back = k > go, s = (back ? k - go : k); day.forEach((c, i) => { const d = s - i * C, at = back ? L - d : d; c.visible = at > 0.3 && at < L - 0.3; rail.put(c, at, 0, 0.034, 0.2); says(c, back ? 1 : 0); if (back) c.rotateY(Math.PI) }) } },
     ...coaches.map((g, i) => ({ on: g, size: [0.26, 0.075] as [number, number], place: (t: number) => drive(g, i ? main : far, t * 0.4 + (i ? 19 : 6), 0.07, 0.14) })),
     ...cars.map((g, i) => ({ on: g, size: [0.11, 0.045] as [number, number], place: (t: number) => drive(g, routes[i], t * (i < 3 ? 0.75 : 0.45) + i * 7.3 + (i % 2) * routes[i].long, 0.07) })),
   ]))

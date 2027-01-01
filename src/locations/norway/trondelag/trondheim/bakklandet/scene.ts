@@ -634,7 +634,7 @@ export default defineScene(place, {
     // ---------- an ordinary afternoon ----------
     // Cars and a bus over Bakke bridge and up Innherredsveien.
     const road = new T.CatmullRomCurve3([...[[-9.3, 9.7], [-7.7, 9.6], [-7, 8.7], [-7, 7.4], [-7, 5.3], [-7, 3.2]].map(([x, z]) => onRiver(x, z)), ...HIGHWAY.getSpacedPoints(9).slice(1).map((p): [number, number] => [p.x, p.z])].map(([x, z], i) => v3(x, i > 2 && i < 6 ? G + 0.17 : Y(x, z) + 0.07, z)), false, 'centripetal')
-    const bus = vehicles.bus(kit, kit.live(root), 'atb', { len: 0.88, h: 0.28, w: 0.27, y: 0.06 })
+    const bus = vehicles.bus(kit, kit.live(root), 'atb', { len: 0.88, h: 0.28, w: 0.27, y: 0.06, to: '1 Ranheim' })
     const traffic = [{ g: bus as T.Object3D, size: 0.9, at: 0.1, back: false }, ...['#d8573c', '#3b7ea1', '#f4efe2'].map((c, i) => ({ g: kit.car(root, c), size: 0.55, at: [0.45, 0.2, 0.7][i], back: i > 0 }))]
     // Someone is always on the bicycle lift: slowly up along the rail, and quickly down again.
     const climber = kit.live(root), cyclist = kit.person(climber, 0, 0.16, -0.02, { coat: '#e9b23b', hat: '#3b7ea1', size: 0.95 }); for (const z of [-0.22, 0.24]) kit.ring(climber, '#2b2a33', 0.13, 0.018, 0, 0.14, z).rotation.y = Math.PI / 2; for (const [a, b] of [[[0, 0.14, -0.22], [0, 0.32, -0.06]], [[0, 0.32, -0.06], [0, 0.3, 0.18]], [[0, 0.14, 0.24], [0, 0.42, 0.16]], [[0, 0.14, -0.02], [0, 0.3, 0.18]]] as [[number, number, number], [number, number, number]][]) kit.rod(climber, '#c8372d', a, b, 0.016); kit.rod(climber, '#2b2a33', [-0.1, 0.42, 0.16], [0.1, 0.42, 0.16], 0.014)

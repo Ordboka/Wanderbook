@@ -56,7 +56,7 @@ export function town({ kit, root, every }: Pick<World3D, 'kit' | 'root' | 'every
   // The art campus, by the water.
   plaza('#c7b9a3', 5.5, 2.33, 2.1, 0.62, G - 0.025); put(bildmuseet(kit, root), [5.5, 2.28], 0, 1)
   // The bus station, and one that is having its lunch.
-  plaza('#a9a6a1', -3.1, -3.35, 0.72, 0.62); put(charger(kit, root), [-3.1, -3.3]); const eats = greenBus(kit, root); eats.position.set(-3.1, G + 0.012, -3.27)
+  plaza('#a9a6a1', -3.1, -3.35, 0.72, 0.62); put(charger(kit, root), [-3.1, -3.3]); const eats = greenBus(kit, root, '9 Mantelvägen'); eats.position.set(-3.1, G + 0.012, -3.27)
 
   // ---------- the hospital and the university ----------
   { const brick = '#b9674a'; for (const [x, z, w, h, d, f] of [[9.8, 0.5, 1.15, 0.62, 0.38, 6], [10.85, 0.75, 0.5, 0.46, 0.8, 4], [9.8, 1.25, 0.95, 0.4, 0.4, 3]]) kit.block(root, brick, w, h, d, x, z, { y: G, floors: f, bays: Math.round(w / 0.13), roof: '#6b6560', trim: '#c98468' }) }
@@ -109,14 +109,14 @@ export function route(...names: string[]) {
 export const LANE = 0.094
 /** [route, what drives, where it is at second 0]. One round is as long for all, so whoever passes a crossing without a dent does so for ever. */
 export const DRIVES: [string[], string, number][] = [
-  [['storg', 'espl'], 'bus', 3], [['-espl', '-storg'], 'bus', 21], [['haga', 'jarn', 'kyrk', 'espl'], '#e0503c', 9], [['-espl', '-kyrk', '-jarn', '-haga'], '#f1ede2', 0], [['-north', 'kyrk', 'espl'], '#3f7fc0', 27], [['-espl', '-kyrk', 'north'], 'bus', 12],
-  [['kolb', 'uni', 'kolb'], 'bus', 5], [['kolb'], '#e9b63e', 30], [['-kolb'], '#5a9a6c', 18], [['-kolb'], '#8a2f3a', 40], [['storg', 'espl'], '#2f4a66', 34], [['-espl', '-storg'], '#c9ccd0', 44],
+  [['storg', 'espl'], 'bus 5 Tegelbruksvägen', 3], [['-espl', '-storg'], 'bus 7 Rödberget', 21], [['haga', 'jarn', 'kyrk', 'espl'], '#e0503c', 9], [['-espl', '-kyrk', '-jarn', '-haga'], '#f1ede2', 0], [['-north', 'kyrk', 'espl'], '#3f7fc0', 27], [['-espl', '-kyrk', 'north'], 'bus 5 Ersmark', 12],
+  [['kolb', 'uni', 'kolb'], 'bus 9 Carlshöjd', 5], [['kolb'], '#e9b63e', 30], [['-kolb'], '#5a9a6c', 18], [['-kolb'], '#8a2f3a', 40], [['storg', 'espl'], '#2f4a66', 34], [['-espl', '-storg'], '#c9ccd0', 44],
 ]
 export const SPEED = 0.62, ROUND = 62
 function traffic({ kit, root, every }: Env, _ground: Ground) {
-  const cars = DRIVES.map(([names, what, from]) => { const way = journey(names.length === 3 && names[2] === names[0] ? around() : route(...names)), g = what === 'bus' ? greenBus(kit, root) : kit.car(root, what); return { way, g, from, size: what === 'bus' ? 1 : 0.42, axle: what === 'bus' ? 0.16 : 0.06 } })
+  const cars = DRIVES.map(([names, what, from]) => { const way = journey(names.length === 3 && names[2] === names[0] ? around() : route(...names)), big = what.startsWith('bus'), g = big ? greenBus(kit, root, what.slice(4)) : kit.car(root, what); return { way, g, from, size: big ? 1 : 0.42, axle: big ? 0.16 : 0.06 } })
   // The train up the coast stops at both stations. It comes in at one side of the map and leaves at the other.
-  const rail = ways.way('rail'), way = journey(rail.dots), set = turns(kit, root, every, 3, ['night', 'norrtag']), GAP = 0.47, long = way.long - GAP * 2 - 0.5, stopAt = (x: number, z: number) => { let b = 9, k = 0; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - x, p.z - z); if (d < b) { b = d; k = i } }); return (k / (rail.dots.length - 1)) * way.long + GAP }, stops = [stopAt(-0.75, -4.25), stopAt(8.35, 0.3)]
+  const rail = ways.way('rail'), way = journey(rail.dots), set = turns(kit, root, every, 3, ['night', 'norrtag'], { to: { norrtag: ['Sundsvall C', 'Luleå C'] } }), GAP = 0.47, long = way.long - GAP * 2 - 0.5, stopAt = (x: number, z: number) => { let b = 9, k = 0; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - x, p.z - z); if (d < b) { b = d; k = i } }); return (k / (rail.dots.length - 1)) * way.long + GAP }, stops = [stopAt(-0.75, -4.25), stopAt(8.35, 0.3)]
   /** How far along after `t` seconds, with a rest at both stations. */
   const RUN = 1.5, REST = 6, trip = long / RUN + REST * 2, go = (t: number, a: number[]) => { let s = 0; for (const p of a) { const need = (p - s) / RUN; if (t < need) return s + smoothStep(t / need) * (p - s); t -= need; if (t < REST) return p; t -= REST; s = p } const need = (long - s) / RUN; return s + smoothStep(Math.min(1, t / need)) * (long - s) }
   // Nobody knows the others' timetable, so whoever would run into somebody waits.

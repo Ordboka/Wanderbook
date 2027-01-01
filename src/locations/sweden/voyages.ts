@@ -10,7 +10,7 @@ const gothenburg = defineVoyage({
   name: 'Oslo to Gothenburg and Malmö',
   from: 'Oslo', to: 'Malmö', through: 'Gothenburg',
   source: 'https://www.vy.no/files/eyx1eny7/vyno-production/3a11adc6dfbf2c5521fd7e27ed799ac13a20c7b1.pdf',
-  vessel: () => import('./vehicles').then((m) => m.vyTrain), cars: 4, gap: 0.3,
+  vessel: () => import('./vehicles').then((m) => m.malmoTrain), cars: 4, gap: 0.3,
   stops: [
     { port: 'Oslo', place: '/norway/oslo', at: [59.911, 10.753], leave: at(1, 10, 14), back: { arrive: at(1, 17, 44) } },
     { port: 'Halden', place: '/norway/ostfold', at: [59.12, 11.384], arrive: at(1, 11, 45), leave: at(1, 11, 47), back: { arrive: at(1, 16, 9), leave: at(1, 16, 11) }, via: [[59.72, 10.84], [59.43, 10.7], [59.24, 10.97], [59.285, 11.115]], over: [['norway/oslo', 0.06], ['norway/akershus', 0.45], ['norway/ostfold', 1]] },
@@ -24,7 +24,7 @@ const stockholm = defineVoyage({
   name: 'Oslo to Stockholm',
   from: 'Oslo', to: 'Stockholm',
   source: 'https://www.vy.no/files/eyx1eny7/vyno-production/aef85e590d962c7a356a53337cdf00153cec76c7.pdf',
-  vessel: () => import('./vehicles').then((m) => m.vyTrain), cars: 4, gap: 0.3,
+  vessel: () => import('./vehicles').then((m) => m.stockholmTrain), cars: 4, gap: 0.3,
   stops: [
     { port: 'Oslo', place: '/norway/oslo', at: [59.911, 10.753], leave: at(1, 10, 52), back: { arrive: at(1, 17, 4) } },
     { port: 'Kongsvinger', place: '/norway/innlandet', at: [60.187, 12], arrive: at(1, 12, 11), leave: at(1, 12, 12), back: { arrive: at(1, 15, 43), leave: at(1, 15, 47) }, via: [[59.953, 11.045], [60.12, 11.47]], over: [['norway/oslo', 0.06], ['norway/akershus', 0.85], ['sweden/varmland', 1]] },

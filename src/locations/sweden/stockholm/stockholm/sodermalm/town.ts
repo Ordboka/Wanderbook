@@ -4,7 +4,6 @@ import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus as anyBus } from '@/locations/norway/vehicles'
 import { leafy, plots } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { first, known } from '@/engine/answers'
 import { doll, flag, home } from '../../../shared'
@@ -105,25 +104,26 @@ function route(names: string[]) {
 }
 const ROUND = 110, SPEED = 0.55, LANE = 0.066
 const DRIVES: [string[], string][] = [
-  [['-horns', 'got'], 'red'], [['-got', 'horns'], 'red'], [['stads', 'malar'], 'blue'], [['-malar', '-stads'], 'blue'], [['-got', 'folk', '-stads'], 'red'], [['stads', '-folk', 'got'], 'red'], [['-horns', '-ring', '-katv', 'got'], 'blue'], [['-got', 'katv', 'ring', 'horns'], 'blue'],
+  [['-horns', 'got'], 'red 74 Sickla udde'], [['-got', 'horns'], 'red 74 Moa Martinsons torg'], [['stads', 'malar'], 'blue 474 Slussen'], [['-malar', '-stads'], 'blue 474 Hemmesta'], [['-got', 'folk', '-stads'], 'red 53 Henriksdalsberget'], [['stads', '-folk', 'got'], 'red 57 Motalavägen'], [['-horns', '-ring', '-katv', 'got'], 'blue 4 Gullmarsplan'], [['-got', 'katv', 'ring', 'horns'], 'blue 4 Radiohuset'],
   [['stads', 'malar'], '#e0503c'], [['-malar', '-stads'], '#f1ede2'], [['stads', 'skepps'], '#3f7fc0'], [['-skepps', '-stads'], '#e9b63e'], [['-horns', 'got'], '#5a9a6c'], [['-got', 'horns'], '#8a2f3a'], [['-got', 'folk', '-stads'], '#c9ccd0'], [['-horns', '-ring', '-katv', 'got'], '#2f4a66'], [['-got', 'katv', 'ring', 'horns'], '#e88a4a'], [['-malar', 'skepps'], '#f1ede2'], [['-skepps', 'malar'], '#3f78b5'], [['stads', '-folk', 'got'], '#d9a83e'],
 ]
 function traffic({ kit, root, every }: Env) {
   const o = new T.Object3D(), TICKS = ROUND * 4, planned: { f: Float32Array; wide: number }[] = []
   const fleet = DRIVES.flatMap(([names, what], n) => {
-    const way = journey(route(names)), half = what === 'red' ? 0.23 : what === 'blue' ? 0.28 : 0.1, own = new Float32Array(TICKS * 6).fill(99)
+    const [kind, ...line] = what.split(' ')
+    const way = journey(route(names)), half = kind === 'red' ? 0.23 : kind === 'blue' ? 0.28 : 0.1, own = new Float32Array(TICKS * 6).fill(99)
     for (let k = 0; k < TICKS; k++) { const s = (k / 4) * SPEED; if (s > way.long) break; way.put(o, s, LANE, 0, half * 0.5); for (let i = 0; i < 3; i++) { const u = (i - 1) * (half - 0.05); own[k * 6 + i * 2] = o.position.x + Math.cos(o.rotation.y) * u; own[k * 6 + i * 2 + 1] = o.position.z - Math.sin(o.rotation.y) * u } }
     // Nobody sets out before there is a gap all the way.
     const free = (from: number) => planned.every(({ f, wide }) => { for (let k = 0; k < TICKS; k++) { const q = ((k + from * 4) % TICKS) * 6; if (own[q] > 90 || f[k * 6] > 90) continue; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (Math.hypot(own[q + i * 2] - f[k * 6 + j * 2], own[q + i * 2 + 1] - f[k * 6 + j * 2 + 1]) < wide) return false } return true })
     for (let i = 0; i < ROUND / 2; i++) { const from = (n * 37 + i * 7) % ROUND; if (!free(from)) continue
       planned.push({ f: own.map((_, k) => own[(k + from * 24) % own.length]), wide: 0.118 })
       const g = what[0] === '#' ? kit.car(root, what) : kit.live(root); let size = 0.34, axle = 0.05
-      if (what === 'red') { bus(kit, g, 'sl', { len: 0.44, h: 0.145, w: 0.1, y: 0.03 }); size = 1; axle = 0.12 } else if (what === 'blue') { g.name = 'vehicle sl blue'; anyBus(kit, g, { body: '#1f5fae' }, { len: 0.52, h: 0.145, w: 0.1, y: 0.03 }); size = 1; axle = 0.13 }
+      if (kind === 'red') { bus(kit, g, 'sl', { len: 0.44, h: 0.145, w: 0.1, y: 0.03, to: line.join(' ') }); size = 1; axle = 0.12 } else if (kind === 'blue') { bus(kit, g, 'slBlue', { len: 0.52, h: 0.145, w: 0.1, y: 0.03, to: line.join(' ') }); size = 1; axle = 0.13 }
       return [{ way, g, from, size, axle }] }
     return []
   })
   const line = (name: string, set: T.Object3D[], v: number, off: number, back: boolean) => { const w = ways.way(name), way = journey(back ? [...w.dots].reverse() : w.dots), all = (way.long + set.length * 0.47) / v + 11; return (t: number) => { const s = ((t + off) % all) * v; set.forEach((g, i) => { const d = s - i * 0.47; g.visible = d > 0.1 && d < way.long - 0.1; if (g.visible) way.put(g, d, 0, 0.05, 0.14) }) } }
-  const trains = [line('north', turns(kit, root, every, 4, ['snall', 'pendel']), 1.1, 3, false), line('south', turns(kit, root, every, 4, [['vy', 'stockholm'], 'pendel']), 1.1, 1, false)]
+  const trains = [line('north', turns(kit, root, every, 4, ['snall', 'pendel'], { to: { pendel: '41 Södertälje C' } }), 1.1, 3, false), line('south', turns(kit, root, every, 4, [['vy', 'stockholm'], 'pendel'], { to: { pendel: '43 Nynäshamn' } }), 1.1, 1, false)]
   every((t) => { for (const { way, g, from, size, axle } of fleet) { const s = ((t + from) % ROUND) * SPEED; g.visible = s < way.long; if (g.visible) { way.put(g, s, LANE, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } } for (const f of trains) f(t) })
 }
 

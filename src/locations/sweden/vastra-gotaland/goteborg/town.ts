@@ -7,12 +7,12 @@ import type { Kit, P2, P3 } from '@/engine/kit'
 import { onRails, type Rail } from '@/engine/lane'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '@/locations/norway/vehicles'
+import type { To } from '@/locations/norway/vehicles'
 import { doll, home, limb, show } from '../../shared'
-import { train, turns } from '../../vehicles'
+import { bus, says, train, turns } from '../../vehicles'
 import { shower } from '../../orebro/models'
 import { CASTLE, FISH, FORT, G, KEEP, MOUTHS, PONDS, QUAYS, R, RIVER, TRAMS, canal, kept, moat, shore, ways, wet, type Ground } from './land'
-import { BRICK, GRANITE, PLANK, TRAM, artMuseum, autumn, cathedral, cityHall, cityTheatre, concertHall, crane, ferry, fishChurch, flats, fortress, glazier, gantry, gothia, governor, karla, kronhuset, liftBridge, lipstick, mall, mastChurch, opera, palmHouse, seamen, shuttleBoat, skansen, spire, station, stone, suspension, tram, umbrella, viking, works } from './models'
+import { BRICK, GRANITE, PLANK, artMuseum, autumn, cathedral, cityHall, cityTheatre, concertHall, crane, ferry, fishChurch, flats, fortress, glazier, gantry, gothia, governor, karla, kronhuset, liftBridge, lipstick, mall, mastChurch, opera, palmHouse, seamen, shuttleBoat, skansen, spire, station, stone, suspension, tram, umbrella, viking, works } from './models'
 
 type Env = Pick<World3D, 'kit' | 'root' | 'every' | 'waters'>
 /** Who strolls through a show makes room for it: 0 is here, 1 is gone. The rain knows it too. */
@@ -170,32 +170,34 @@ const BRUNN: P2 = [-4.25, 2.03], VALAND: P2 = [-4, -6.35], JARN: P2 = [7.85, -1.
 export const TURN: P2 = [9.12, 7.08], bend = (): Dot[] => { const e = ways.way('this').dots.at(-1)!, a = Math.atan2(e.z - TURN[1], e.x - TURN[0]), r = Math.hypot(e.z - TURN[1], e.x - TURN[0]); return Array.from({ length: 23 }, (_, i) => ({ x: TURN[0] + Math.cos(a + (i / 23) * TAU) * r, y: e.y, z: TURN[1] + Math.sin(a + (i / 23) * TAU) * r })) }
 /** Every round takes this long, or twice this long, so that those who have missed each other once always will. */
 export const ROUND = 64
-type Line = { dots: Dot[]; loop?: boolean; what: string; from: number; long?: number }
+type Line = { dots: Dot[]; loop?: boolean; what: string; from: number; long?: number; to?: To }
+/** Two signs: the second one is for the way back over the same bridge. */
+const SIX: To = ['6 Varmfrontsgatan', '6 Aprilgatan'], TWELVE: To = ['12 Lindholmen', '12 Mölndal']
 /** What drives where, and where it is at second 0. Those numbers were tried out until nobody ran into anybody. */
 export const lines = (): Line[] => {
-  const out = route('-tnorth', 'tcanal', 'tave', 'this'), across = [...out, ...bend(), ...[...out].reverse()], ring = (dots: Dot[], what: string, from: number) => ({ dots, loop: true, what, from }), back = (d: Dot[]) => [...d].reverse(), ave = round(['tave', BRUNN], ['tvasa', VALAND], ['tsouth', JARN]), west = round(['tlinne', LINNE], ['twest', MARIA]), wharf = round(['twharf', BRIDGE], ['tlinne', SAHL], ['twest', LINNE], ['tsouth', JARN])
-  return [ring(ave, 'tram', 0), ring(ave, 'old', 0), ring(back(ave), 'tram', 0), ring(back(ave), 'tram', 0), ring(west, 'tram', 0), ring(back(west), 'old', 0), ring(wharf, 'tram', 0), ring(back(wharf), 'tram', 0), { dots: route('-teast', 'tnorth'), what: 'tram', from: 0 }, { dots: route('-tnorth', 'teast'), what: 'tram', from: 0 }, { dots: across, what: 'tram', from: 0, long: 2 }, { dots: across, what: 'tram', from: 0, long: 2 }, { dots: across, what: 'old', from: 0, long: 2 },
-    ...([['e6', '#e0503c'], ['e6', 'bus'], ['e6', '#f1ede2'], ['-e6', '#3f7fc0'], ['-e6', '#2f3440'], ['-e6', '#e9b63e'], ['lundby', 'bus'], ['lundby', '#5a9a6c'], ['-lundby', '#c9ccd0'], ['-lundby', 'bus'], ['-lundby', '#8a2f3a'], ['norr', 'bus'], ['-norr', '#3f78b5'], ['factory', '#f1ede2'], ['sahl', '#e0503c'], ['oster', 'bus']] as const).map(([w, what]) => ({ dots: route(w), what, from: 0, long: w === 'sahl' ? 0.25 : /lundby|e6/.test(w) ? 1 : 0.5 })), { dots: route('alle', 'allw'), what: '#e88a4a', from: 0, long: 0.5 }, { dots: route('-allw', '-alle'), what: '#4f8a8a', from: 0, long: 0.5 }].map((l, i) => ({ ...l, from: FROM[i] ?? 0 }))
+  const out = route('-tnorth', 'tcanal', 'tave', 'this'), across = [...out, ...bend(), ...[...out].reverse()], ring = (dots: Dot[], what: string, to: To) => ({ dots, loop: true, what, from: 0, to }), back = (d: Dot[]) => [...d].reverse(), ave = round(['tave', BRUNN], ['tvasa', VALAND], ['tsouth', JARN]), west = round(['tlinne', LINNE], ['twest', MARIA]), wharf = round(['twharf', BRIDGE], ['tlinne', SAHL], ['twest', LINNE], ['tsouth', JARN])
+  return [ring(ave, 'tram', '1 Opaltorget'), ring(ave, 'old', '3 Marklandsgatan'), ring(back(ave), 'tram', '1 Östra sjukhuset'), ring(back(ave), 'tram', '3 Virginsgatan'), ring(west, 'tram', '11 Saltholmen'), ring(back(west), 'old', '11 Bergsjön'), ring(wharf, 'tram', '7 Opaltorget'), ring(back(wharf), 'tram', '7 Bergsjön'), { dots: route('-teast', 'tnorth'), what: 'tram', from: 0, to: '8 Angered' }, { dots: route('-tnorth', 'teast'), what: 'tram', from: 0, to: '8 Frölunda torg' }, { dots: across, what: 'tram', from: 0, long: 2, to: SIX }, { dots: across, what: 'tram', from: 0, long: 2, to: TWELVE }, { dots: across, what: 'old', from: 0, long: 2, to: SIX },
+    ...([['e6', '#e0503c'], ['e6', 'bus X4 Kungälv'], ['e6', '#f1ede2'], ['-e6', '#3f7fc0'], ['-e6', '#2f3440'], ['-e6', '#e9b63e'], ['lundby', 'bus X6 Lilla Varholmen'], ['lundby', '#5a9a6c'], ['-lundby', '#c9ccd0'], ['-lundby', 'bus X6 Landvetter'], ['-lundby', '#8a2f3a'], ['norr', 'bus 17 Östra sjukhuset'], ['-norr', '#3f78b5'], ['factory', '#f1ede2'], ['sahl', '#e0503c'], ['oster', 'bus 17 Hinnebäcksgatan']] as const).map(([w, what]) => ({ dots: route(w), what, from: 0, long: w === 'sahl' ? 0.25 : /lundby|e6/.test(w) ? 1 : 0.5 })), { dots: route('alle', 'allw'), what: '#e88a4a', from: 0, long: 0.5 }, { dots: route('-allw', '-alle'), what: '#4f8a8a', from: 0, long: 0.5 }].map((l, i) => ({ ...l, from: FROM[i] ?? 0 }))
 }
 const FROM: number[] = [7, 29, 37, 10, 93.25, 68, 5, 96.25, 96.5, 14, 87.5, 81.25, 104.5, 30.75, 5, 90.5, 89.25, 6.75, 87.5, 59.75, 118, 103.25, 15.5, 65.5, 118, 88, 82.25, 73.75, 116.5, 116.25, 47.5]
 /** How everything on the streets is built and where it is at second `t`. */
-export const plan = ({ dots, loop = false, what, from, long = 1 }: Line) => {
-  const way = journey(dots, loop), rail = what === 'tram' || what === 'old', n = what === 'tram' ? 3 : rail ? 2 : 1, gap = what === 'old' ? 0.45 : 0.41, lane = rail ? 0.069 : long === 1 ? 0.088 : 0.072, axle = rail || what === 'bus' ? 0.12 : 0.055, size = rail ? 0.95 : what === 'bus' ? 1 : 0.36, period = ROUND * long, speed = (way.long + (loop ? 0 : gap * n + 1)) / period
-  return { way, what, loop, n, size, period, put(o: T.Object3D, t: number, i: number) { const d = ((t + from) % period) * speed - i * gap; o.visible = loop || (d > 0.05 && d < way.long - 0.05); if (!o.visible) return; way.put(o, d, lane, 0.004, axle); o.scale.setScalar(loop ? size : Math.max(0.001, size * ramp(Math.min(d, way.long - d), 0.05, 0.4))) } }
+export const plan = ({ dots, loop = false, what: name, from, long = 1, to = name.slice(4) }: Line) => {
+  const what = name.startsWith('bus') ? 'bus' : name, way = journey(dots, loop), rail = what === 'tram' || what === 'old', n = what === 'tram' ? 3 : rail ? 2 : 1, gap = what === 'old' ? 0.45 : 0.41, lane = rail ? 0.069 : long === 1 ? 0.088 : 0.072, axle = rail || what === 'bus' ? 0.12 : 0.055, size = rail ? 0.95 : what === 'bus' ? 1 : 0.36, period = ROUND * long, speed = (way.long + (loop ? 0 : gap * n + 1)) / period
+  return { way, what, to, loop, n, size, period, put(o: T.Object3D, t: number, i: number) { const d = ((t + from) % period) * speed - i * gap; o.visible = loop || (d > 0.05 && d < way.long - 0.05); if (!o.visible) return; way.put(o, d, lane, 0.004, axle); says(o, d > way.long / 2 ? 1 : 0); o.scale.setScalar(loop ? size : Math.max(0.001, size * ramp(Math.min(d, way.long - d), 0.05, 0.4))) } }
 }
 /** Line 10 as it runs on this map: over the river, up Avenyn, round by Vasagatan and up the hill. */
 const ten = (): Rail => { const way = journey(route('-this', '-tave', 'tvasa', 'twharf')), o = new T.Object3D(); return { long: way.long, at: (d) => { way.put(o, d, 0.069, 0.004, 0.12); return o.position } } }
 function traffic({ kit, root, every, waters }: Env, ground: Ground) {
   waters('tram-goteborg', { lane: onRails([[ten(), [8.61, 7.32], [1.4, -11.25]]], [[8.61, 7.32, 'Lindholmen'], [-4.05, 5.47, 'Lilla Bommen'], [-4.26, 2.55, 'Brunnsparken'], [-3.62, -6.67, 'Valand'], [-0.71, -7.59, 'Vasaplatsen'], [1.4, -11.25, 'Chalmers']]), size: 0.95, far: 1.5, hills: ground })
   { const { x, y, z } = bend()[0]; const m = kit.ring(root, WET['#a9a59d'], Math.hypot(x - TURN[0], z - TURN[1]), 0.15, TURN[0], y - 0.005, TURN[1]); m.rotation.x = Math.PI / 2; m.scale.z = 0.08; for (const o of [-0.035, 0.035]) { const q = kit.ring(root, '#d3d9dd', Math.hypot(x - TURN[0], z - TURN[1]) - 0.069 + o, 0.006, TURN[0], y + 0.003, TURN[1]); q.rotation.x = Math.PI / 2 } }
-  const yard = carries(kit.live(root), 'tram-goteborg'), fleet = lines().map((l) => { const p = plan(l), { what, n } = p, set: T.Object3D[] = []
-    if (what === 'tram' || what === 'old') for (let i = 0; i < n; i++) set.push(tram(kit, yard, i === 0 ? 1 : i === n - 1 ? -1 : 0, what === 'old'))
+  const yard = carries(kit.live(root), 'tram-goteborg'), fleet = lines().map((l) => { const p = plan(l), { what, n, to } = p, set: T.Object3D[] = []
+    if (what === 'tram' || what === 'old') for (let i = 0; i < n; i++) set.push(tram(kit, yard, i === 0 ? 1 : i === n - 1 ? -1 : 0, what === 'old', to))
     // White with blue: the city buses have the colours of the trams.
-    else if (what === 'bus') { const g = kit.live(root); bus(kit, g, { body: '#f3f6f7', front: TRAM, rear: TRAM, roof: '#dfe5e8' }, { len: 0.44, h: 0.15, w: 0.11, y: 0.03 }); set.push(g) } else set.push(kit.car(root, what))
+    else if (what === 'bus') { const g = kit.live(root); bus(kit, g, 'vast', { len: 0.44, h: 0.15, w: 0.11, y: 0.03, to }); set.push(g) } else set.push(kit.car(root, what))
     return { p, set } })
   every((t) => { for (const { p, set } of fleet) set.forEach((g, i) => p.put(g, t, i)) })
   // Centralen is the end of the line. What comes in has to go out again the same way.
-  const rail = [...ways.way('rail').dots].reverse(), way = journey(rail), sets = [{ s: turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast']), v: 1.4 }, { s: train(kit, root, 'sj', 4), v: 1.7 }], GAP = 0.47, REST = 9, times = sets.map(({ s, v }) => (2 * (way.long - s.length * GAP - 0.35)) / v + REST + 3), all = times[0] + times[1]
+  const rail = [...ways.way('rail').dots].reverse(), way = journey(rail), sets = [{ s: turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast', 'avelia'], { to: { avelia: ['Göteborg C', 'Vänersborg C'] } }), v: 1.4 }, { s: train(kit, root, 'sj', 4), v: 1.7 }], GAP = 0.47, REST = 9, times = sets.map(({ s, v }) => (2 * (way.long - s.length * GAP - 0.35)) / v + REST + 3), all = times[0] + times[1]
   every((t) => { const k = (t + 6) % all; sets.forEach(({ s, v }, j) => { const q = j ? k - times[0] : k, len = s.length * GAP, long = way.long - len - 0.35, trip = long / v, u = q < trip ? long * Math.sin((Math.max(0, q / trip) * Math.PI) / 2) : q < trip + REST ? long : long * Math.cos((Math.min(1, (q - trip - REST) / trip) * Math.PI) / 2); s.forEach((c, i) => { way.put(c, u + GAP / 2 + (s.length - 1 - i) * GAP, 0, 0.022, 0.13); c.visible = q >= 0 && q < 2 * trip + REST }) }) })
 }
 

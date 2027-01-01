@@ -101,18 +101,18 @@ function route(...names: string[]) {
   for (const name of names.slice(1)) { const next = dots(name); let best = 9, u = 0, v = 0; out.forEach((p, i) => next.forEach((q, j) => { const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < best - 1e-6) { best = d; u = i; v = j } })); out = [...out.slice(0, u), ...next.slice(v)] }
   return out.filter((p) => Math.hypot(p.x, p.z) < R - 0.35)
 }
-type Line = { dots: Dot[]; what: string; from: number }
+type Line = { dots: Dot[]; what: string; from: number; to?: string }
 /** Everything comes round again after this many seconds, so those who have missed each other once always will. */
 const ROUND = 72
 const FROM = [6.5, 49.5, 69.75, 21.4, 62.15, 27, 64.1, 69.5, 59.05, 51.2, 39.95, 12.65, 27.85, 54.3, 16.3, 21.95, 13.8, 12.65, 18.55, 24.75, 56.25, 6.75, 13.5, 51.45, 14.6, 9.3, 19.7, 67.2]
 const RAILS: [string, ...string[]][] = [
-  ['tram', '-tavenyn', 'tbridge'], ['tram', '-tbridge', 'tavenyn'], ['tram', 'tsouth'], ['tram', '-tsouth'], ['tram', '-tavenyn', 'tnorth'], ['tram', '-tnorth', 'tavenyn'], ['old', 'tallen', 'tavenyn'], ['tram', '-tavenyn', '-tallen'], ['tram', '-tbridge', '-tnils', '-tsouth', 'twest', '-tallen', 'tvik'], ['tram', '-tvik', 'tallen', '-twest', 'tsouth', 'tnils', 'tbridge'],
+  ['tram 12 Lindholmen', '-tavenyn', 'tbridge'], ['tram 12 Mölndal', '-tbridge', 'tavenyn'], ['tram 1 Östra sjukhuset', 'tsouth'], ['tram 1 Opaltorget', '-tsouth'], ['tram 4 Angered', '-tavenyn', 'tnorth'], ['tram 4 Mölndal', '-tnorth', 'tavenyn'], ['old 6 Aprilgatan', 'tallen', 'tavenyn'], ['tram 6 Varmfrontsgatan', '-tavenyn', '-tallen'], ['tram 7 Opaltorget', '-tbridge', '-tnils', '-tsouth', 'twest', '-tallen', 'tvik'], ['tram 7 Bergsjön', '-tvik', 'tallen', '-twest', 'tsouth', 'tnils', 'tbridge'],
 ]
 /** What drives where, and where it is at second 0. Those numbers were tried out until nobody ran into anybody. */
 export const lines = (from = FROM): Line[] => { const met = new Map<string, Dot[]>(), same = (names: string[]) => { const k = names.join(), d = met.get(k) ?? route(...names); met.set(k, d); return d }; return ([
   ...RAILS, ...RAILS.slice(0, 6),
   ['#e0503c', 'quay'], ['#3f78b5', '-quay'], ['#e9b63e', 'allen'], ['#f1ede2', '-allen'], ['#5a9a6c', 'burg'], ['#8a2f3a', '-burg'], ['#2f3440', 'vasa'], ['#e0803c', '-vasa'], ['#c9ccd0', 'hising'], ['#3f78b5', '-hising'], ['#e9b63e', 'heden'], ['#4f8a8a', '-heden'],
-] as [string, ...string[]][]).map(([what, ...names], i) => ({ what, dots: same(names), from: from[i] ?? i * 11 })) }
+] as [string, ...string[]][]).map(([what, ...names], i) => ({ what: what.split(' ')[0], to: what.slice(what.indexOf(' ') + 1), dots: same(names), from: from[i] ?? i * 11 })) }
 /** Two trams on the same line share the way, which is slow to round off. */
 const smooth = new WeakMap<Dot[], ReturnType<typeof journey>>()
 /** How a line is built and where its cars are at second `t`. */
@@ -121,10 +121,10 @@ export const plan = ({ dots, what, from }: Line) => {
   return { way, what, n, size, put(o: T.Object3D, t: number, i: number) { const d = ((t + from) % ROUND) * speed - i * gap; o.visible = d > 0.05 && d < way.long - 0.05; if (!o.visible) return; way.put(o, d, rail ? LANE : 0.095, 0.004, rail ? 0.14 : 0.06); o.scale.setScalar(Math.max(0.001, size * ramp(Math.min(d, way.long - d), 0.05, 0.4))) } }
 }
 function traffic({ kit, root, every }: Env) {
-  const fleet = lines().map((l) => { const p = plan(l), rail = p.size > 1; return { p, set: rail ? Array.from({ length: p.n }, (_, i) => tram(kit, root, i === 0 ? 1 : i === p.n - 1 ? -1 : 0, p.what === 'old')) : [kit.car(root, p.what)] as T.Object3D[] } })
+  const fleet = lines().map((l) => { const p = plan(l), rail = p.size > 1; return { p, set: rail ? Array.from({ length: p.n }, (_, i) => tram(kit, root, i === 0 ? 1 : i === p.n - 1 ? -1 : 0, p.what === 'old', l.to)) : [kit.car(root, p.what)] as T.Object3D[] } })
   every((t) => { for (const { p, set } of fleet) set.forEach((g, i) => p.put(g, t, i)) })
   // Two trains at the station, where Sweden’s railway from Stockholm ends. One is always about to leave.
-  ;['rail1', 'rail2'].forEach((name, k) => { const w = journey(ways.way(name).dots.filter((p) => Math.hypot(p.x, p.z) < R - 0.1)), cars = k ? train(kit, root, 'sj', 3) : turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast']); every((t) => { const u = ((t + k * 40) % 80) / 80, out = ramp(u, 0.35, 0.6) - ramp(u, 0.75, 1); cars.forEach((g, i) => { const d = 0.5 + i * 0.62 + out * (w.long + 1); g.visible = d < w.long - 0.3; if (g.visible) { w.put(g, d, 0, 0.03, 0.2); g.scale.setScalar(Math.max(0.001, 0.9 * ramp(w.long - d, 0.3, 0.7))) } }) }) })
+  ;['rail1', 'rail2'].forEach((name, k) => { const w = journey(ways.way(name).dots.filter((p) => Math.hypot(p.x, p.z) < R - 0.1)), cars = k ? train(kit, root, 'sj', 3) : turns(kit, root, every, 3, [['vy', 'gothenburg'], 'vast', 'avelia'], { to: { avelia: ['Vänersborg C', 'Göteborg C'] } }); every((t) => { const u = ((t + k * 40) % 80) / 80, out = ramp(u, 0.35, 0.6) - ramp(u, 0.75, 1); cars.forEach((g, i) => { const d = 0.5 + (cars.length - 1 - i) * 0.62 + out * (w.long + 1); g.visible = d < w.long - 0.3; if (g.visible) { w.put(g, d, 0, 0.03, 0.2); g.scale.setScalar(Math.max(0.001, 0.9 * ramp(w.long - d, 0.3, 0.7))) } }) }) })
 }
 
 /** Padda boats in the moat, where the bridges are higher, the free ferry, and the cranes that are left. */

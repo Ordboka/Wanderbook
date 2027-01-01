@@ -2,12 +2,11 @@
 import * as T from 'three'
 import { TAU, dice, lerp, part, ramp, smooth } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
-import { bus } from '@/locations/norway/vehicles'
 import { plane, smoke } from '@/locations/norway/finnmark/shared'
 import { drive, type Lane, type Road } from '@/locations/norway/finnmark/alta/ways'
 import { doll, flag, limb, maypole } from '../../shared'
 import { manners } from '../../manners'
-import { train } from '../../vehicles'
+import { bound, bus, train } from '../../vehicles'
 import { G, TURNS, spots, type Land } from './land'
 
 export type Roads = Record<'e4' | 'r97' | 'link' | 'south' | 'hertso' | 'east' | 'gammel' | 'porson' | 'kallax' | 'air' | 'rail', Road>
@@ -25,14 +24,14 @@ export function life({ kit, root, every, night }: World3D, land: Land, roads: Ro
   const put = (g: T.Object3D, l: number, v: number, k: number) => riders.push({ g, l: lanes[l], v, s: k * lanes[l].at(-1)!.s })
   ;[[0, 0.1], [0, 0.62], [1, 0.3], [1, 0.82], [2, 0.15], [2, 0.5], [2, 0.85], [3, 0.05], [3, 0.4], [3, 0.72], [4, 0.2], [4, 0.7], [5, 0.35], [5, 0.85]].forEach(([l, k], i) => { const c = kit.car(root, paints[i % 7]); c.name = 'vehicle car'; c.scale.setScalar(0.42); put(c, l, 0.62, k) })
   // Luleå's own buses are red.
-  for (const [l, k] of [[6, 0.03], [6, 0.36], [6, 0.7]]) { const b = kit.live(root); bus(kit, b, { body: '#c8302a', roof: '#d8dadb', skirt: '#8f2420' }, { len: 0.42, h: 0.15, w: 0.105, y: 0.03 }); b.name = 'vehicle bus'; put(b, l, 0.62, k) }
+  for (const [l, k] of [[6, 0.03], [6, 0.36], [6, 0.7]]) { const b = kit.live(root); bus(kit, b, 'lulea', { len: 0.42, h: 0.15, w: 0.105, y: 0.03, to: ['1 Sunderby sjukhus', '1 Kråkörvägen'] }); b.name = 'vehicle bus'; put(b, l, 0.62, k) }
   const ends = (s: number, long: number) => ramp(Math.min(s, long - s), 0, 0.35)
 
   // ---------- the railway: to the station from the north, and ore to the ships ----------
   const rail = roads.rail, line: Lane = []; { let s = 0; rail.pts.forEach((p, i) => { const q = rail.pts[i - 1]; if (q) s += Math.hypot(p.x - q.x, p.z - q.z); line.push({ x: p.x, y: p.y + 0.012, z: p.z, s }) }) }
   const long = line.at(-1)!.s, station = line.reduce((a, b) => (Math.hypot(b.x - 3.55, b.z - 1.2) < Math.hypot(a.x - 3.55, a.z - 1.2) ? b : a)).s
   for (const s of [-1, 1]) for (let i = 0; i < line.length - 1; i += 6) { const p = rail.pts[i], q = rail.pts[Math.min(line.length - 1, i + 6)], w = s * 0.036; kit.rod(root, '#6b6a70', [p.x - p.dz * w, p.y + 0.008, p.z + p.dx * w], [q.x - q.dz * w, q.y + 0.008, q.z + q.dx * w], 0.006) }
-  const blue = train(kit, root, 'norrtag', 3), ore = Array.from({ length: 9 }, (_, i) => { const g = kit.live(root); g.name = 'vehicle ore'; if (!i) { kit.box(g, '#3c4350', 0.44, 0.15, 0.13, 0, 0.045, 0); kit.box(g, '#f0c92e', 0.445, 0.03, 0.135, 0, 0.06, 0); for (const s of [-1, 1]) kit.box(g, '#cfe0ea', 0.02, 0.05, 0.1, s * 0.215, 0.125, 0) } else { kit.box(g, '#2f3138', 0.36, 0.09, 0.12, 0, 0.05, 0); kit.box(g, '#5d4a48', 0.32, 0.025, 0.09, 0, 0.13, 0) } return g })
+  const blue = train(kit, root, 'norrtag', 3, { to: ['Luleå C', 'Kiruna'] }), ore = Array.from({ length: 9 }, (_, i) => { const g = kit.live(root); g.name = 'vehicle ore'; if (!i) { kit.box(g, '#3c4350', 0.44, 0.15, 0.13, 0, 0.045, 0); kit.box(g, '#f0c92e', 0.445, 0.03, 0.135, 0, 0.06, 0); for (const s of [-1, 1]) kit.box(g, '#cfe0ea', 0.02, 0.05, 0.1, s * 0.215, 0.125, 0) } else { kit.box(g, '#2f3138', 0.36, 0.09, 0.12, 0, 0.05, 0); kit.box(g, '#5d4a48', 0.32, 0.025, 0.09, 0, 0.13, 0) } return g })
   const roll = (cars: T.Object3D[], head: number, gap: number, flip = false) => cars.forEach((g, i) => { const s = head - i * gap; g.visible = s > 0.12 && s < long - 0.02; if (g.visible) { drive(g, line, s); g.scale.setScalar(Math.max(0.001, ramp(s, 0.1, 0.4))); if (flip) g.rotateY(Math.PI) } })
   // One line for both, so they take turns: 60 seconds each, in and out again.
   const trains = (t: number) => {
@@ -42,7 +41,7 @@ export function life({ kit, root, every, night }: World3D, land: Land, roads: Ro
   // Who comes to a level crossing waits for them, and in a queue everybody keeps their distance.
   every(manners([
     { on: [...blue, ...ore], size: [0.23, 0.09], first: true, place: trains },
-    ...riders.map(({ g, l, v, s }) => { const car = g.name.endsWith('car'); return { on: g, size: (car ? [0.12, 0.055] : [0.23, 0.066]) as [number, number], place: (t: number) => { const long = l.at(-1)!.s, q = (s + t * v) % long; drive(g, l, q); g.scale.setScalar(Math.max(0.001, (car ? 0.42 : 1) * ends(q, long))); if (car) g.scale.z *= 0.84 } } }),
+    ...riders.map(({ g, l, v, s }) => { const car = g.name.endsWith('car'); return { on: g, size: (car ? [0.12, 0.055] : [0.23, 0.066]) as [number, number], place: (t: number) => { const long = l.at(-1)!.s, q = (s + t * v) % long; drive(g, l, q); if (!car) bound(g, -1, -0.5); g.scale.setScalar(Math.max(0.001, (car ? 0.42 : 1) * ends(q, long))); if (car) g.scale.z *= 0.84 } } }),
   ]))
   // The station.
   { const x = 3.95, z = 1.05, [y, low] = under(x, z, 0.3, 0.62, -0.28); kit.box(root, '#a59f92', 0.3, y - low + 0.05, 0.64, x, low - 0.04, z).rotation.y = -0.28; kit.house(root, '#e3b46a', x, z, { w: 0.3, d: 0.66, h: 0.26, y, turn: -0.28, roof: '#6a4a42', trim: '#fff8ec', pitch: 0.45, floors: 1 }) }

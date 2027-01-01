@@ -78,7 +78,7 @@ export function bildmuseet(kit: Kit, p: P) {
   return g
 }
 /** Ultra's electric buses, bright green (photo in the Barents Observer, 2017). Points along +x. */
-export const greenBus = (kit: Kit, p: P, len = 0.62) => { const g = kit.live(p); anyBus(kit, g, { body: '#46b035' }, { len, h: 0.17, w: 0.13, y: 0.035 }); return g }
+export const greenBus = (kit: Kit, p: P, to?: string, len = 0.62) => { const g = kit.live(p); anyBus(kit, g, { body: '#46b035' }, { len, h: 0.17, w: 0.13, y: 0.035, to }); return g }
 /** Where they charge: a green arm that reaches over the roof. The bus stands under it along +x, and the arm comes from -z. */
 export function charger(kit: Kit, p: P) { const g = kit.group(p), c = '#3f9f38'; kit.box(g, c, 0.09, 0.44, 0.06, 0.02, 0, -0.16); kit.box(g, c, 0.09, 0.05, 0.26, 0.02, 0.4, -0.05); kit.box(g, c, 0.2, 0.05, 0.16, 0, 0.36, 0.03); for (const x of [-0.05, 0, 0.05]) kit.rod(g, '#33394a', [x, 0.37, 0.03], [x * 0.7, 0.23, 0.03], 0.006); return g }
 /** The puma of Listen: she has just jumped onto the roof of her cage. Looks along +x. */

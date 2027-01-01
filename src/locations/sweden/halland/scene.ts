@@ -60,7 +60,7 @@ export default defineScene(place, {
 
     // ---------- traffic: half of Sweden is on its way to the beach, with everything it owns ----------
     const small = <O extends T.Object3D>(o: O, k: number) => { o.scale.setScalar(k); return o }, cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#d9dde0', '#b5462f'].map((c) => small(kit.car(root, c), 0.42)), vans = ['#3f9fd0', '#e0503f', '#4fae7a', '#ef8a3a'].map((c) => { const g = kit.live(root); small(caravan(kit, g, c), 0.55); return g }), drive = (o: T.Object3D[], l: Line, t: number, v: number) => shuttle(o, l, t, v, undefined, 0.27, o.length > 1 ? 0.042 : 0.03)
-    const north = turns(kit, root, every, 3, [['vy', 'gothenburg'], 'oresund']), fast = turns(kit, root, every, 4, [['vy', 'gothenburg'], 'sj']), boras = train(kit, root, 'vast', 2), hylte = train(kit, root, 'krosa', 1), split = nearest(lines.vastkust.way, land.locate(56.93, 12.53)), far = lines.vastkust.way.long
+    const north = turns(kit, root, every, 3, [['vy', 'gothenburg'], 'oresund']), fast = turns(kit, root, every, 4, [['vy', 'gothenburg'], 'sj']), boras = train(kit, root, 'vast', 2), hylte = train(kit, root, 'krosa', 1, { to: ['Värnamo', 'Halmstad'] }), split = nearest(lines.vastkust.way, land.locate(56.93, 12.53)), far = lines.vastkust.way.long
     const sail = (c: string, h: number) => { const b = kit.live(root); kit.box(b, '#f7f4ec', 0.2, 0.012, 0.05, 0, 0, 0); kit.cut(b, c, [[0.03, 0.03], [-0.13, 0.07], [-0.09, 0.2], [0.0, h]], 0.008); kit.rod(b, '#23304a', [-0.03, 0.01, 0.03], [-0.02, 0.11, 0.05], 0.014); kit.ball(b, '#f0c09a', 0.02, -0.015, 0.135, 0.05); return b }
     /** How far out each of them sails: nobody shares a lane. */
     const OUT = [-0.3, -0.16, -0.14, 0.27, 0.06, 0.2, 0.22, 0.63, 0.42]

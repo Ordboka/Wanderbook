@@ -4,9 +4,8 @@ import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '@/locations/norway/vehicles'
 import { doll, flag, home, limb, show } from '../../shared'
-import { train } from '../../vehicles'
+import { bus, train } from '../../vehicles'
 import { cyclist } from '../models'
 import { DOM, G, HALL, HILL, MOUND, OTTAR, R, SQUARE, TOMB, bare, half, kept, river, ways, wet, type Ground } from './land'
 import { WHITE, autumn, concertHall, mound, ottar, pine, round, savings, station, steamer, stone, terrace, townHall, works, yacht } from './models'
@@ -110,16 +109,15 @@ export function route(...names: string[]) {
   return out
 }
 /** [route, what drives, where it is at second 0]. */
-const DRIVES: [string[], string, number][] = [[['ring'], '#d8432f', 3], [['ring'], 'bus', 24], [['ring'], '#f1ede2', 45], [['-ring'], '#3f7fc0', 12], [['-ring'], 'bus', 52], [['-ring'], '#e9b63e', 33], [['e18'], '#f1ede2', 5], [['e18'], '#5a7f9a', 27], [['e18'], '#c8402f', 48], [['-e18'], '#2f4a66', 14], [['-e18'], '#d9dcdf', 38], [['-e18'], '#4f8a6a', 58], [['vasa'], '#8a2f3a', 20], [['-vasa'], 'bus', 47], [['sjo', 'malm'], '#c9ccd0', 8], [['-malm', '-sjo'], '#e88a4a', 30], [['sjo'], 'bus', 41], [['stora', 'pil'], 'bus', 10], [['-pil', '-stora'], '#3f78b5', 36], [['vall'], '#e0a03a', 16], [['-vall'], '#5f6b74', 50], [['bjorn'], '#4f8a8a', 6], [['kop'], '#f1ede2', 22], [['skul'], '#b8432f', 44], [['outer'], '#3f7fc0', 2], [['hamm'], '#d9dcdf', 28]]
+const DRIVES: [string[], string, number][] = [[['ring'], '#d8432f', 3], [['ring'], 'bus 4 Finnslätten', 24], [['ring'], '#f1ede2', 45], [['-ring'], '#3f7fc0', 12], [['-ring'], 'bus 1 Skälby', 52], [['-ring'], '#e9b63e', 33], [['e18'], '#f1ede2', 5], [['e18'], '#5a7f9a', 27], [['e18'], '#c8402f', 48], [['-e18'], '#2f4a66', 14], [['-e18'], '#d9dcdf', 38], [['-e18'], '#4f8a6a', 58], [['vasa'], '#8a2f3a', 20], [['-vasa'], 'bus 3 Flygplatsen', 47], [['sjo', 'malm'], '#c9ccd0', 8], [['-malm', '-sjo'], '#e88a4a', 30], [['sjo'], 'bus 5 Hälla', 41], [['stora', 'pil'], 'bus 1 Bjurhovda', 10], [['-pil', '-stora'], '#3f78b5', 36], [['vall'], '#e0a03a', 16], [['-vall'], '#5f6b74', 50], [['bjorn'], '#4f8a8a', 6], [['kop'], '#f1ede2', 22], [['skul'], '#b8432f', 44], [['outer'], '#3f7fc0', 2], [['hamm'], '#d9dcdf', 28]]
 /** Those who cycle to work. Nearly everything is flat here, and they know it. */
 const RIDES: [string[], number][] = [[['stora'], 4], [['-stora'], 15], [['-kop'], 9], [['kop'], 27], [['ring'], 12], [['-ring'], 30], [['ring'], 40], [['-sjo'], 6], [['sjo'], 25], [['-vasa'], 18], [['-pil', '-stora'], 3], [['stora', 'pil'], 44]]
 function traffic({ kit, root, every }: Env) {
   const ROUND = 66, cars = DRIVES.map(([names, what, from]) => { const way = journey(route(...names)); let g: T.Object3D, size = 0.36, axle = 0.055
-    // Green and white is a guess: no source for the colours of the town buses was found.
-    if (what === 'bus') { g = kit.live(root); bus(kit, g, { body: '#3f9a5a', front: '#3f9a5a', roof: '#f1f3ee' }, { len: 0.46, h: 0.15, w: 0.12, y: 0.03 }); size = 1; axle = 0.12 } else g = kit.car(root, what)
+    if (what.startsWith('bus')) { g = kit.live(root); bus(kit, g, 'vl', { len: 0.46, h: 0.15, w: 0.12, y: 0.03, to: what.slice(4) }); size = 1; axle = 0.12 } else g = kit.car(root, what)
     return { way, g, from, size, axle, speed: Math.max(0.5, (way.long + 1) / ROUND), side: 0.062, stream: names.some((n) => /stora/.test(n)) } })
   const bikes = RIDES.map(([names, from], i) => { const way = journey(route(...names)), g = cyclist(kit, root, COATS[(i * 4) % 9], { cap: ['#e9e4d8', '#c8402f', '#2f4a66', '#e9b63e'][i % 4], legs: ['#3a4660', '#4a4247', '#5a6a58'][i % 3] }); return { way, g, from, i, stream: names.some((n) => /stora/.test(n)) } })
-  const rail = ways.way('rail'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'malar', 4), v: 1.6 }, { s: train(kit, root, 'bergslagen', 3), v: 1.5 }], GAP = 0.47
+  const rail = ways.way('rail'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'malar', 4, { to: ['Stockholm C', 'Örebro C'] }), v: 1.6 }, { s: train(kit, root, 'bergslagen', 3), v: 1.5 }], GAP = 0.47
   let stop = 0, best = 9; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - 3.05, p.z - 3.6); if (d < best) { best = d; stop = (i / (rail.dots.length - 1)) * way.long } })
   every((t) => {
     for (const { way, g, from, size, axle, speed, side, stream } of cars) { const s = ((t + from) % ROUND) * speed; g.visible = s < way.long && !(stream && busy.square > 0.5); if (g.visible) { way.put(g, s, side, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } }

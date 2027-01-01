@@ -4,10 +4,9 @@ import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
-import { bus } from '@/locations/norway/vehicles'
 import { busSign } from '../../busstops'
 import { flag, home, show } from '../../shared'
-import { train } from '../../vehicles'
+import { bus, train } from '../../vehicles'
 import { bale } from '../models'
 import { AGUELI, CHURCH, CUT, KEEP, M, POND, QUARRY, R, SQUARE, STATION, TOWN, VASBY, barge, kept, river, ways, wet, wooded, type Ground } from './land'
 import { belfry, chunk, christina, church, cow, duck, excavator, knekt, leafy, manor, museum, rowHouse, sorting, station, townHall, vasby } from './models'
@@ -89,19 +88,18 @@ function quarry({ kit, root, every }: Env, ground: Ground) {
 interface Dot { x: number; y: number; z: number }
 function route(...names: string[]) { const dots = (n: string): Dot[] => { const d = [...ways.way(n.replace('-', '')).dots]; return n[0] === '-' ? d.reverse() : d }; let out = dots(names[0]); for (const name of names.slice(1)) { const next = dots(name); let best = 9, a = 0, b = 0; out.forEach((p, i) => next.forEach((q, j) => { const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < best - 1e-6) { best = d; a = i; b = j } })); out = [...out.slice(0, a), ...next.slice(b)] } return out }
 /** [route, what drives, where it is at second 0]. */
-export const DRIVES: [string[], string, number][] = [[['r56'], '#d8503c', 34.6], [['r56'], 'timber', 43.4], [['r56'], '#f1ede2', 42.4], [['-r56'], '#3f7fc0', 23], [['-r56'], 'bus', 5.6], [['-r56'], '#2f4a66', 21.2], [['leden', 'ring'], 'bus', 16.6], [['leden', 'ring'], '#e9b63e', 14.6], [['leden', 'dalhem'], '#5a9a6c', 7.2], [['-ring', '-leden'], '#8a2f3a', 56], [['-dalhem', '-leden'], '#c9ccd0', 26.2], [['fager'], '#7f8fa6', 64.6], [['-fager'], '#e88a4a', 39.4], [['sor'], 'tractor', 24.8], [['-sor'], '#3f78b5', 9.2], [['tule'], '#d9a83e', 1], [['kung'], '#e0503c', 33]]
+export const DRIVES: [string[], string, number][] = [[['r56'], '#d8503c', 34.6], [['r56'], 'timber', 43.4], [['r56'], '#f1ede2', 42.4], [['-r56'], '#3f7fc0', 23], [['-r56'], 'bus 569 Västerås', 5.6], [['-r56'], '#2f4a66', 21.2], [['leden', 'ring'], 'bus 848 Uppsala', 16.6], [['leden', 'ring'], '#e9b63e', 14.6], [['leden', 'dalhem'], '#5a9a6c', 7.2], [['-ring', '-leden'], '#8a2f3a', 56], [['-dalhem', '-leden'], '#c9ccd0', 26.2], [['fager'], '#7f8fa6', 64.6], [['-fager'], '#e88a4a', 39.4], [['sor'], 'tractor', 24.8], [['-sor'], '#3f78b5', 9.2], [['tule'], '#d9a83e', 1], [['kung'], '#e0503c', 33]]
 /** Everybody drives equally fast, so nobody runs into the one in front, and the starts are chosen so that nobody meets anybody where roads cross. */
 // (Called after `pave`, which still lifts some of the roads.)
 export const ROUND = 72, trips = () => DRIVES.map(([names, what]) => ({ way: journey(route(...names)), speed: what === 'tractor' ? 0.25 : 0.62, lane: /bus|timber|tractor/.test(what) ? 0.09 : /tule|kung/.test(names[0]) ? 0.05 : 0.08 }))
 function traffic({ kit, root, every }: Env) {
   const all = trips(), cars = DRIVES.map(([, what, from], i) => { const { way, speed, lane } = all[i]; let g: T.Object3D, size = 0.38, axle = 0.055
-    // Nobody has looked up the colours of the buses here yet: plain white, so that it is at least not wrong.
-    if (what === 'bus') { g = kit.live(root); bus(kit, g, { body: '#f2f3f0', skirt: '#8d959c' }, { len: 0.44, h: 0.15, w: 0.12, y: 0.03 }); size = 1; axle = 0.12 }
+    if (what.startsWith('bus')) { g = kit.live(root); bus(kit, g, what.endsWith('Uppsala') ? 'ul' : 'vl', { len: 0.44, h: 0.15, w: 0.12, y: 0.03, to: what.slice(4) }); size = 1; axle = 0.12 }
     else if (what === 'timber') { g = kit.live(root); kit.box(g, '#2f7a52', 0.1, 0.14, 0.12, 0.2, 0.04, 0); kit.box(g, '#33405a', 0.01, 0.05, 0.1, 0.251, 0.11, 0); kit.box(g, '#3f3d44', 0.42, 0.025, 0.1, -0.06, 0.045, 0); for (const [y, z] of [[0.09, -0.035], [0.09, 0], [0.09, 0.035], [0.125, -0.018], [0.125, 0.018]]) { const l = kit.disk(g, '#b98a5a', 0.019, 0.36, 0.12, y, z, 0.019, 7); l.rotation.z = Math.PI / 2 } for (const x of [0.18, -0.12, -0.2]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.033, 0.024, x, 0.033, s * 0.055 - 0.012, 0.033, 10).rotation.x = Math.PI / 2; size = 1; axle = 0.12 }
     else if (what === 'tractor') { g = kit.live(root); kit.box(g, '#3f8a4a', 0.14, 0.06, 0.07, 0.05, 0.06, 0); kit.box(g, '#33405a', 0.07, 0.08, 0.08, -0.04, 0.1, 0); kit.box(g, '#3f8a4a', 0.08, 0.012, 0.09, -0.04, 0.18, 0); for (const s of [-1, 1]) { kit.disk(g, '#22202b', 0.055, 0.03, -0.05, 0.055, s * 0.055 - 0.015, 0.055, 12).rotation.x = Math.PI / 2; kit.disk(g, '#22202b', 0.034, 0.024, 0.09, 0.034, s * 0.048 - 0.012, 0.034, 10).rotation.x = Math.PI / 2 } kit.cut(g, '#c8503a', [[-0.4, 0.05], [-0.14, 0.05], [-0.12, 0.13], [-0.42, 0.13]], 0.12); for (let i = 0; i < 9; i++) kit.ball(g, '#d9b06a', 0.026, -0.38 + 0.03 * i, 0.135, 0.03 * ((i % 3) - 1)); size = 1; axle = 0.09 }
     else g = kit.car(root, what)
     return { way, g, from, size, axle, speed, lane } })
-  const rail = ways.way('dala'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'sj', 3), v: 1.4 }, { s: train(kit, root, 'malar', 3), v: 1.4 }], GAP = 0.47, south = ways.way('branch'), down = journey(south.dots), local = train(kit, root, 'malar', 2)
+  const rail = ways.way('dala'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'sj3000', 3), v: 1.4 }, { s: train(kit, root, 'malar', 3, { to: ['Sala', 'Stockholm C'] }), v: 1.4 }], GAP = 0.47, south = ways.way('branch'), down = journey(south.dots), local = train(kit, root, 'malar', 2, { to: ['Sala', 'Norrköping C'] })
   const stop = (() => { let best = 9, at = 0; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - STATION[0], p.z + 11.6); if (d < best) { best = d; at = (i / (rail.dots.length - 1)) * way.long } }); return at })()
   every((t) => {
     for (const { way, g, from, size, axle, speed, lane } of cars) { const s = ((t + from) % ROUND) * speed; g.visible = s < way.long; if (g.visible) { way.put(g, s, lane, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } }

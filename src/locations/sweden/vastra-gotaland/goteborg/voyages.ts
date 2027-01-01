@@ -8,7 +8,7 @@ const tram = defineVoyage({
   name: 'Tram 10 in Göteborg',
   from: 'Lindholmen', to: 'Chalmers',
   source: 'https://www.vasttrafik.se/reseplanering/tidtabeller/linje/9011014501000000/',
-  vessel: () => import('./models').then(({ tram }) => (kit, g, i) => void tram(kit, g, i ? (i === 2 ? -1 : 0) : 1)), cars: 3, gap: 0.41,
+  vessel: () => import('./models').then(({ tram }) => (kit, g, i, home) => void tram(kit, g, i ? (i === 2 ? -1 : 0) : 1, false, home ? '10 Lindholmen' : '10 Doktor Sydows gata')), cars: 3, gap: 0.41,
   stops: [
     { port: 'Lindholmen', place, at: [57.7081, 11.9381], leave: at(12, 3), back: { arrive: at(12, 26) }, note: 'The track out here is from 2025.' }, // https://www.mynewsdesk.com/se/trafikgoteborg/pressreleases/nu-oeppnar-nya-spaarvaegen-till-lindholmen-3420937
     { port: 'Lilla Bommen', place, at: [57.7096, 11.966], leave: at(12, 11), back: { leave: at(12, 16) }, note: 'The bridge over the river is just round the corner.' },

@@ -553,13 +553,13 @@ export default defineScene(place, {
     const gulls = [0, 1, 2].map((i) => kit.gull(root, 0, 0, 0, 1.2 - i * 0.12))
     const mist = kit.cloud(root, 0.4, 5.4, -10, 1.1), mist2 = kit.cloud(root, 14, 5.4, -11, 1)
     // The bus to Sommarøy, and a car to Ersfjordbotn.
-    const bus = vehicles.bus(kit, kit.live(root), 'svipper', { len: 0.74, h: 0.26, w: 0.24, y: 0.06 })
+    const bus = vehicles.bus(kit, kit.live(root), 'svipper', { len: 0.74, h: 0.26, w: 0.24, y: 0.06, to: ['420 Sommarøy', '420 Tromsø'] })
     const cars: [T.Object3D, T.CatmullRomCurve3, number, number, number][] = [[bus, loop, 46, 0.35, 0.94], [kit.car(root, '#e0442f'), west, 21, 0.1, 0.74]]
     every((t) => {
       for (const [g, way, s, off, end] of cars) {
         // There and back again, with a rest at each end.
         const k = (t / s + off) % 2, u = part(k < 1 ? k : 2 - k, 0, 1) * (end - 0.06) + 0.06, a = way.getPointAt(u), d = way.getTangentAt(u), f = k < 1 ? 1 : -1, x = a.x - d.z * 0.07 * f, z = a.z + d.x * 0.07 * f
-        g.position.set(x, up(x, z) + 0.055, z); g.rotation.y = Math.atan2(-d.z * f, d.x * f)
+        g.position.set(x, up(x, z) + 0.055, z); g.rotation.y = Math.atan2(-d.z * f, d.x * f); vehicles.says(g, f > 0 ? 0 : 1)
       }
       gulls.forEach((g, i) => { const a = t * 0.28 + i * 2.1, r = 2.6 + i; g.visible = night() < 0.5; g.position.set(-13 + Math.cos(a) * r, 3.3 + 0.4 * i + 0.2 * Math.sin(t + i), 4 + Math.sin(a) * r * 0.6); g.rotation.y = -a - Math.PI / 2; g.flap(Math.sin(t * 0.7 + i) > 0 ? t * 9 + i : 0.4) })
       mist.position.x = 0.4 + 1.2 * Math.sin(t * 0.07); mist2.position.x = 14 + Math.sin(t * 0.06 + 2)
