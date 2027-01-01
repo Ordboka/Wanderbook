@@ -45,10 +45,11 @@ export async function restoreBackup(progress: Progress, text: string, confirm: (
   const added = [...finds.keys()].filter(k => !existing.has(k)).length
   const extra = [...marks].filter(k => !bookmarks.all().has(k)).length
   const space = Math.max(0, MOST_BOOKMARKS - bookmarks.all().size)
+  const count = (n: number, label: string) => n + ' ' + label + (n === 1 ? '' : 's')
   const summary = [
-    added + ' new finds and ' + Math.min(space, extra) + ' new bookmarks.',
-    extra > space ? (extra - space) + ' bookmarks will not fit.' : '',
-    positions.size + ' saved sticker positions. Your current positions take priority.',
+    count(added, 'new find') + ' and ' + count(Math.min(space, extra), 'new bookmark') + '.',
+    extra > space ? count(extra - space, 'bookmark') + ' will not fit.' : '',
+    positions.size ? count(positions.size, 'saved sticker position') + '. Your current positions take priority.' : '',
     'Earlier discovery dates win. Changes sync if signed in.',
   ].filter(Boolean).join(' ')
   if (!await confirm(summary)) return false
