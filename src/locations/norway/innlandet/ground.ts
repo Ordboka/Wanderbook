@@ -1,5 +1,6 @@
 // The real ground of Innlandet: valleys, lakes, rivers and railways. The map and its celebration both stand on it.
 import * as T from 'three'
+import { kept } from '@/engine/answers'
 import { readBorder, rings, within } from '@/engine/border'
 import { dice, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
@@ -68,9 +69,7 @@ export interface Home { x: number; z: number; y: number; turn: number; i: number
 /** Red barns and white houses: the village, and how many. */
 const VILLAGES: [lat: number, lon: number, n: number][] = [[60.8, 11.2, 9], [60.79, 10.66, 7], [60.67, 10.75, 5], [60.89, 11.5, 6], [60.2, 11.93, 4], [60.4, 11.75, 3], [60.46, 12.13, 4], [60.62, 11.98, 4], [60.7, 11.72, 3], [61.14, 11.42, 3], [61.57, 11.1, 3], [61.31, 12.36, 5], [62.28, 10.86, 5], [62.41, 11.06, 3], [62.1, 10.76, 3], [61.88, 9.15, 3], [61.74, 9.72, 4], [61.62, 9.68, 3], [61.53, 10.3, 3], [62.12, 9.05, 4], [61.84, 8.62, 3], [60.98, 9.12, 4], [60.8, 9.45, 3], [60.72, 11.05, 4], [60.6, 11.45, 4], [60.7, 10.6, 4], [60.42, 10.55, 3], [60.84, 10.08, 3], [61.42, 11.0, 2], [60.95, 11.2, 3]]
 
-type Land = ReturnType<typeof make>
-let made: Land | undefined
-export const ground = () => (made ??= make())
+export const ground = kept(make)
 const spotOf = (s: readonly number[]) => ({ x: s[0], z: s[1], r: s[2], y: s[3] })
 
 function make() {

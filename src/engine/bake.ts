@@ -5,6 +5,12 @@ import * as T from 'three'
 export const paint = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })
 const isPlain = (m: T.Material) => m.userData.plain === true
 
+/** The bare numbers of an attribute: asking for them one by one takes three times as long. */
+const bare = (a: T.BufferAttribute | T.InterleavedBufferAttribute): ArrayLike<number> => {
+  if (!(a instanceof T.InterleavedBufferAttribute) && !a.normalized && a.itemSize === 3) return a.array
+  const out = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { out[i * 3] = a.getX(i); out[i * 3 + 1] = a.getY(i); out[i * 3 + 2] = a.getZ(i) } return out
+}
+
 export function bake(parent: T.Object3D) {
   // Props that wait for their cue are often scaled to nothing. Nothing cannot be undone, so they are melted at full size.
   const { scale } = parent, waiting = scale.clone()
@@ -34,27 +40,27 @@ export function bake(parent: T.Object3D) {
     const col = material === paint ? new Float32Array(count * 3) : null, uvs = uv ? new Float32Array(count * 2) : null
     let p = 0, k = 0
     for (const o of list) {
-      const g = o.geometry, a = g.attributes.position, b = g.attributes.normal, own = g.attributes.color, c = (o.material as T.MeshStandardMaterial).color
+      const g = o.geometry, a = g.attributes.position, b = g.attributes.normal, own = g.attributes.color && bare(g.attributes.color), P = bare(a), N = bare(b), c = (o.material as T.MeshStandardMaterial).color
       at.multiplyMatrices(home, o.matrixWorld)
       n.getNormalMatrix(at)
       const mirrored = at.determinant() < 0
       // Written out, because every point of every place comes through here before anybody sees it.
       const e = at.elements, m = n.elements
-      for (let j = 0, i = p * 3; j < a.count; j++, i += 3) {
-        const x = a.getX(j), y = a.getY(j), z = a.getZ(j), s = b.getX(j), t = b.getY(j), u = b.getZ(j)
+      for (let j = 0, q = 0, i = p * 3; j < a.count; j++, q += 3, i += 3) {
+        const x = P[q], y = P[q + 1], z = P[q + 2], s = N[q], t = N[q + 1], u = N[q + 2]
         const w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15])
         pos[i] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w
         pos[i + 1] = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w
         pos[i + 2] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w
         const nx = m[0] * s + m[3] * t + m[6] * u, ny = m[1] * s + m[4] * t + m[7] * u, nz = m[2] * s + m[5] * t + m[8] * u, long = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1)
         nor[i] = nx * long; nor[i + 1] = ny * long; nor[i + 2] = nz * long
-        if (col) { col[i] = own ? own.getX(j) : c.r; col[i + 1] = own ? own.getY(j) : c.g; col[i + 2] = own ? own.getZ(j) : c.b }
+        if (col) { if (own) { col[i] = own[q]; col[i + 1] = own[q + 1]; col[i + 2] = own[q + 2] } else { col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b } }
         if (uvs) { uvs[(p + j) * 2] = g.attributes.uv.getX(j); uvs[(p + j) * 2 + 1] = g.attributes.uv.getY(j) }
       }
-      const total = g.index?.count ?? a.count
+      const total = g.index?.count ?? a.count, ix = g.index?.array
       for (let j = 0; j < total; j++) {
-        const s = mirrored ? j - (j % 3) + [0, 2, 1][j % 3] : j
-        index[k++] = p + (g.index ? g.index.getX(s) : s)
+        const s = mirrored && j % 3 ? j + 3 - 2 * (j % 3) : j
+        index[k++] = p + (ix ? ix[s] : s)
       }
       p += a.count
     }

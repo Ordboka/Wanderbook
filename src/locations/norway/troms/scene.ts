@@ -7,7 +7,7 @@ import { fairway, round } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { doll, face, limb, rowboat, show } from '../more-romsdal/parts'
 import border from './border.json'
-import { AWAY, HOUSE, LEAN, R, SITES, SQUEEZE, TREK, flows, free, homes, land, own, river, surface, take } from './ground'
+import { AWAY, HOUSE, LEAN, R, SITES, SQUEEZE, TREK, flows, free, homes, land, own, river, surface, take, vacate } from './ground'
 import place from './location'
 import { canyon, church, crowd, griffin, hourglass, lavvu, longboat, plane, rapids, schooner } from './models'
 import { beast, birch, peak, salmon } from './parts'
@@ -23,6 +23,7 @@ export default defineScene(place, {
   north: 360 - AWAY,
   sky: { day: ['#6aa3d8', '#f5e4cc'] },
   build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
+    vacate()
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
     kit.island(root, { r: R, squeeze: SQUEEZE, turn: LEAN, top: kit.water('#1f6290', '#7fc3d8'), soil: '#25607f', rock: '#686c78' })
     const { draw } = readBorder(border, land), { height, at } = land, sites = Object.entries(SITES).filter(([id]) => id !== 'cairn').map(([, [a, b, r]]): [number, number, number] => [...at(a, b), r + 0.2])
