@@ -562,8 +562,8 @@ export default defineScene(place, {
     const mall = new T.CatmullRomCurve3(street.map(([x, z]) => new T.Vector3(x, G + 0.03, z))), folks = ['#c8372d', '#2f8fd0', '#e2b04a', '#5b9a63', '#8a5a9e'].map((c, i) => kit.person(root, 0, 0, 0, { coat: c, hat: ['#24304a', '#ffffff', '#c8372d'][i % 3], size: 1.25 })), dir = new T.Vector3()
     const traffic = ['#c8372d', '#f3ead6'].map((c) => kit.car(root, c))
     every((t) => {
-      folks.forEach((p, i) => { const s = (t * (0.011 + 0.002 * i) + i * 0.21) % 2, back = s > 1, k = 0.03 + 0.94 * (back ? 2 - s : s); mall.getPointAt(k, p.g.position); mall.getTangentAt(k, dir); if (back) dir.negate(); p.g.position.x += dir.z * 0.2; p.g.position.z -= dir.x * 0.2; p.g.rotation.y = Math.atan2(dir.x, dir.z); p.walk(t * 7 + i, 0.6) })
-      traffic.forEach((c, i) => { const q = (t / 15 + i * 0.5) % 1, k = i ? 1 - q : q; span.getPointAt(k, c.position); span.getTangentAt(k, dir); if (i) dir.negate(); c.position.x += dir.z * -0.12; c.position.z += dir.x * 0.12; c.rotation.set(0, Math.atan2(-dir.z, dir.x), Math.asin(dir.y), 'YZX'); c.visible = q > 0.02 && q < 0.98 })
+      folks.forEach((p, i) => { const s = (t * 0.014 + i * 0.4) % 2, back = s > 1, k = 0.03 + 0.94 * (back ? 2 - s : s); mall.getPointAt(k, p.g.position); mall.getTangentAt(k, dir); if (back) dir.negate(); p.g.position.x += dir.z * 0.2; p.g.position.z -= dir.x * 0.2; p.g.rotation.y = Math.atan2(dir.x, dir.z); p.walk(t * 7 + i, 0.6) })
+      traffic.forEach((c, i) => { const q = (t / 15 + i * 0.5) % 1, k = i ? 1 - q : q; span.getPointAt(k, c.position); span.getTangentAt(k, dir); if (i) dir.negate(); c.position.x += dir.z * -0.15; c.position.z += dir.x * 0.15; c.rotation.set(0, Math.atan2(-dir.z, dir.x), Math.asin(dir.y), 'YZX'); c.visible = q > 0.02 && q < 0.98 })
     })
 
     // ---------- a little life ----------

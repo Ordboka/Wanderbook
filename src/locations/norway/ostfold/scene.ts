@@ -613,7 +613,8 @@ export default defineScene(place, {
     const eye = new T.Vector3(), way = new T.Vector3(), LANE = 0.095
     every((t) => cars.forEach(({ g, line, v, off }) => {
       const s = Math.sign(v), d = (((t * v + off * line.long) % line.long) + line.long) % line.long; line.at(d, eye); line.at(d + 0.12, way); way.sub(line.at(d - 0.12, new T.Vector3())).normalize()
-      g.position.set(eye.x - way.z * LANE * s, eye.y + 0.01, eye.z + way.x * LANE * s); g.rotation.set(0, Math.atan2(-way.z * s, way.x * s), Math.asin(way.y * s)); g.visible = !(line === over && !middle.visible)
+      const side = s * lerp(LANE, 0.21, ramp(3.6 - Math.hypot(eye.x - 10.6, eye.z - 12.2), 0, 1)) // round the legs of the arch at Svinesund
+      g.position.set(eye.x - way.z * side, eye.y + 0.01, eye.z + way.x * side); g.rotation.set(0, Math.atan2(-way.z * s, way.x * s), Math.asin(way.y * s)); g.visible = !(line === over && !middle.visible)
     }))
     // The ferry between Moss and Horten, the busiest in the country, and the traffic in the skerries.
     const basto = vehicles.carFerry(kit, kit.live(root), 'basto', 2)

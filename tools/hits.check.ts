@@ -3,7 +3,7 @@
 import { it, vi } from 'vitest'
 import * as T from 'three'
 import { writeFileSync } from 'node:fs'
-vi.mock('@/engine/bake', () => ({ bake: () => {} }))
+vi.mock('@/engine/bake', async (whole) => ({ ...(await whole<object>()), bake: () => {} }))
 const MODE = process.env.PART ?? 'rest', CELL = 0.05, GROUND = ['area', 'path', 'island', 'hill', 'forest', 'water', 'halo', 'cloud']
 it('hits', async () => {
   const { places } = await import('@/core/registry'), { World } = await import('@/engine/world')
@@ -13,7 +13,10 @@ it('hits', async () => {
     return def.build({ ...w, kit })
   } }
   const silence = new Proxy({}, { get: () => () => 0 }) as any
-  const world: any = new World(p.info, wrapped as any, [], silence)
+  // The landmarks of the places inside stand in the way too.
+  const children = await Promise.all(p.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() })))
+  const world: any = new World(p.info, wrapped as any, children, silence)
+  for (const d of world.doors) { d.group.userData.tag = `landmark ${d.path.split('/').pop()}`; d.group.userData.kind = 'live' }
   const COMP = ['live', 'house', 'tree', 'spruce', 'block', 'person', 'boat', 'car', 'gull', 'lamp', 'flag', 'sign']
   const units = new Map<T.Object3D, { m: T.Mesh; pts: Float32Array }[]>()
   const sample = (g: T.BufferGeometry, scale: number) => {
@@ -36,6 +39,10 @@ it('hits', async () => {
   const seen = (o: any) => { for (let c = o; c; c = c.parent) if (!c.visible) return false; return true }
   const V = new T.Vector3()
   const cells = (u: T.Object3D) => { const s = new Set<number>(); if (!seen(u)) return s; for (const { m, pts } of units.get(u)!) { if (!seen(m) || Math.abs(m.matrixWorld.determinant()) < 1e-7) continue; for (let i = 0; i < pts.length; i += 3) { V.set(pts[i], pts[i + 1], pts[i + 2]).applyMatrix4(m.matrixWorld); s.add((Math.round(V.x / CELL) + 600) * 4e6 + (Math.round(V.z / CELL) + 600) * 2000 + Math.round(V.y / CELL) + 200) } } return s }
+  /** The cells of one that moves, but only of the parts that have something near them, in blocks of 8 cells. A town is quiet for the most part. */
+  const BLOCK = 8 * CELL, block = (x: number, y: number, z: number) => (x + 2000) * 4e7 + (z + 2000) * 4000 + y + 1000, BOX = new T.Box3()
+  const blocks = (u: T.Object3D, use: (b: number, m: T.Mesh) => boolean | void) => { if (seen(u)) for (const { m } of units.get(u)!) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); BOX.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld).expandByScalar(CELL); const [a, b, c, d, e, g] = [BOX.min.x, BOX.max.x, BOX.min.y, BOX.max.y, BOX.min.z, BOX.max.z].map((v) => Math.floor(v / BLOCK)); out: for (let x = a; x <= b; x++) for (let z = e; z <= g; z++) for (let y = c; y <= d; y++) if (use(block(x, y, z), m)) break out } }
+  const some = (u: T.Object3D, near: Set<T.Mesh>) => { const s = new Set<number>(); for (const { m, pts } of units.get(u)!) { if (!near.has(m) || !seen(m) || Math.abs(m.matrixWorld.determinant()) < 1e-7) continue; for (let i = 0; i < pts.length; i += 3) { V.set(pts[i], pts[i + 1], pts[i + 2]).applyMatrix4(m.matrixWorld); s.add((Math.round(V.x / CELL) + 600) * 4e6 + (Math.round(V.z / CELL) + 600) * 2000 + Math.round(V.y / CELL) + 200) } } return s }
   const best = new Map<string, { n: number; t: number; w: string; low: number; high: number }>()
   const ids = new Map([...units.keys()].map((u, i) => [u, i]))
   const kin = (a: any, b: any) => { for (let c = a; c; c = c.parent) if (c === b) return true; return false }
@@ -53,9 +60,22 @@ it('hits', async () => {
     for (const [id, { show, target }] of list) { rest(); world.root.updateMatrixWorld(true); const mine = all.filter((u) => kin(u, target)), f = index(all.filter((u) => !kin(u, target) && !['gull', 'car'].includes(u.userData.kind))); for (let t = 0.2; t < show.seconds; t += 0.3) { world.rehearse(show, t); target.updateMatrixWorld(true); compare(mine, f, +t.toFixed(1), id) } world.rehearse(show, 0) }
   }
   if (MODE === 'life') {
-    const before = new Map(all.map((u) => [u, u.matrixWorld.clone()])); for (let t = 0; t < 30; t++) world.update(0.05, 0.4); world.root.updateMatrixWorld(true)
-    const moving = all.filter((u) => u.parent === world.root && u.matrixWorld.elements.some((e, i) => Math.abs(e - before.get(u)!.elements[i]) > 0.15)), f = index(all.filter((u) => !moving.some((m) => kin(u, m)))); const sub = all.filter((u) => moving.some((m) => kin(u, m)))
-    for (let i = 0; i < 260; i++) { world.update(0.05, 0.4); world.root.updateMatrixWorld(true); compare(sub, f, +world.time.toFixed(1), 'life') }
+    // Four minutes, because a train can take that long to come round. Whatever has been somewhere else in that time moves. Wheels on rails and tyres on roads are not hits, so only what overlaps over some height counts, and each pair of lines in the code is told once.
+    const STEP = 0.25, LONG = 240, before = new Map(all.map((u) => [u, u.matrixWorld.clone()])), roams = new Set<T.Object3D>(), top = (u: any) => { while (u.parent && u.parent !== world.root) u = u.parent; return u }
+    const start = world.time; for (let t = 0; t < LONG; t += 2.5) { world.update(2.5, 0.4); world.root.updateMatrixWorld(true); for (const u of all) if (!roams.has(u) && u.matrixWorld.elements.some((e, i) => i > 11 && Math.abs(e - before.get(u)!.elements[i]) > 0.3)) roams.add(top(u)) }
+    const sub = all.filter((u) => roams.has(top(u))), f = index(all.filter((u) => !roams.has(top(u)))), told = new Map<string, { n: number; w: string }>(), line = (u: T.Object3D) => `${u.userData.tag}`
+    world.update(STEP - (world.time - start) % STEP, 0.4)
+    const still = new Set<number>(); for (const c of f.keys()) still.add(block(Math.floor(((Math.floor(c / 4e6) - 600) * CELL) / BLOCK), Math.floor((((c % 2000) - 200) * CELL) / BLOCK), Math.floor(((Math.floor((c % 4e6) / 2000) - 600) * CELL) / BLOCK)))
+    for (let t = 0; t < LONG; t += STEP) {
+      world.update(STEP, 0.4); world.root.updateMatrixWorld(true); const now = new Map<number, T.Object3D[]>()
+      const who = new Map<number, T.Object3D | null>(), near = new Set<T.Mesh>(); for (const u of sub) blocks(u, (b) => { const o = who.get(b); if (o === undefined) who.set(b, top(u)); else if (o !== top(u)) who.set(b, null) })
+      for (const u of sub) blocks(u, (b, m) => { if (still.has(b) || who.get(b) === null) return !!near.add(m) })
+      for (const u of sub) {
+        const hit = new Map<T.Object3D, number[]>(); for (const c of some(u, near)) { for (const o of [...(f.get(c) ?? []), ...(now.get(c) ?? [])]) if (top(o) !== top(u)) (hit.get(o) ?? hit.set(o, []).get(o)!).push((c % 2000) - 200); (now.get(c) ?? now.set(c, []).get(c)!).push(u) }
+        for (const [o, ys] of hit) { const low = Math.min(...ys) * CELL, high = Math.max(...ys) * CELL; if (ys.length < 5 || high - low < 0.09) continue; const k = `${line(u)} × ${line(o)}`, at = u.getWorldPosition(new T.Vector3()); if (ys.length > (told.get(k)?.n ?? 0)) told.set(k, { n: ys.length, w: `${ys.length}\ty ${low.toFixed(2)}..${high.toFixed(2)}\tt=${world.time.toFixed(0)}\tat (${at.x.toFixed(1)}, ${at.z.toFixed(1)})  ${k}` }) }
+      }
+    }
+    writeFileSync(`${process.env.OUT}/hits-life.txt`, [...told.values()].sort((a, b) => b.n - a.n).map((r) => r.w).join('\n')); return
   }
   const rows = [...best.values()].filter((r) => !/undefined\(/.test(r.w)).sort((a, b) => b.n - a.n).map((r) => `${r.n}\ty ${r.low.toFixed(2)}..${r.high.toFixed(2)}\tt=${r.t}\t${r.w}`)
   writeFileSync(`${process.env.OUT}/hits-${MODE}.txt`, rows.join('\n'))

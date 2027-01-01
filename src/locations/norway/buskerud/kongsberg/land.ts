@@ -44,7 +44,7 @@ export const ways = chart({
   // From Drammen, under the railway, over the New Bridge, and down through the old town.
   main: { line: [[14.4, 1.9], [11.2, 1.3], [9, 1.2], [7.6, -0.6], [6.3, -2.8], [4.6, -3.5], [3.3, -3.1], [2.3, -2.4], [1.56, -1.33], [0.68, 0.33], [0.5, 0.95], [0.5, 1.9], [0.75, 3.4], [1.2, 4.6], [1.35, 5.3]], lifts: [{ at: [4.6, -3.5], up: -0.3, open: 0.3, slope: 1.5 }, { at: mid(NYBRUA), up: 0.07, open: 0.7, slope: 0.7 }] },
   // Up the valley to Numedal, on the west bank, over the railway.
-  north: { line: [[0.56, 0.6], [-0.2, 0.12], [-1, -0.25], [-2.2, -1], [-3.4, -2.4], [-4.55, -3.75], [-5.1, -4.6], [-5.7, -5.7], [-5.6, -8], [-4.7, -10.4], [-6.1, -13.1]], lifts: [{ at: [-5.1, -4.6], up: 0.42, open: 0.3, slope: 1.35, over: true }] },
+  north: { line: [[0.56, 0.6], [-0.2, 0.12], [-1, -0.25], [-2.2, -1], [-3.4, -2.4], [-4.55, -3.75], [-5.1, -4.6], [-5.7, -5.7], [-5.6, -8], [-4.7, -10.4], [-6.1, -13.1]], lifts: [{ at: [-5.1, -4.6], up: 0.72, open: 0.42, slope: 1.35, over: true }] },
   east: { line: [[3.3, -3.1], [3.9, -2.1], [4.2, -0.6], [4.35, 1.6], [4.45, 3.6], [4.42, 4.9], [4.2, 5.55], [3.8, 5.6], [3, 5.48], [2.25, 5.37], [1.35, 5.3]], lifts: [{ at: mid(GAMLEBRUA), up: 0.07, open: 0.7, slope: 0.7 }] },
   west: { line: [[-1, -0.25], [-2.3, 0.4], [-2.95, 1.8], [-2.95, 3.6], [-2.1, 4.9], [-0.6, 5.35], [1.35, 5.3]] },
   south: { line: [[-0.6, 5.35], [-0.95, 7.6], [-1.35, 10.4], [-1.3, 14.4]] },
@@ -53,7 +53,7 @@ export const ways = chart({
   eiker: { line: [[6.3, -2.8], [6.8, -4.6], [8.6, -6], [12.9, -6.6]] },
   grend: { line: [[7.6, -0.6], [6.9, 1.6], [7, 4.2], [7.8, 7], [9.6, 10.8]] },
   // The Sørlandet line comes up the east bank, crosses above the town, and leaves along the foot of the mountain.
-  rail: { rail: true, line: [[5, 13.6], [4.1, 12.4], [3.5, 10.6], [3.9, 8.7], [5, 7], [5.4, 5.2], [5.3, 3.4], [5.25, 1], [5.2, -1.4], [4.6, -3.5], [3.3, -5], [2, -5.97], [0.7, -6.75], [-0.6, -7.1], [-1.7, -7], [-2.8, -6.55], [-4.45, -5.35], [-5.2, -4.3], [-5.25, -3], [-4.42, -1], [-4.22, 1.5], [-4.45, 4], [-4.2, 6.2], [-4.1, 8.5], [-3.3, 11.5], [-3.2, 14.1]], lifts: [{ at: [4.6, -3.5], up: 0.12, open: 0.36, slope: 3, over: true }] },
+  rail: { rail: true, line: [[5, 13.6], [4.1, 12.4], [3.5, 10.6], [3.9, 8.7], [5, 7], [5.4, 5.2], [5.3, 3.4], [5.25, 1], [5.2, -1.4], [4.6, -3.5], [3.3, -5], [2, -5.97], [0.7, -6.75], [-0.6, -7.1], [-1.7, -7], [-2.8, -6.55], [-4.45, -5.35], [-5.2, -4.3], [-5.25, -3], [-4.42, -1], [-4.22, 1.5], [-4.45, 4], [-4.2, 6.2], [-4.1, 8.5], [-3.3, 11.5], [-3.2, 14.1]], lifts: [{ at: [4.6, -3.5], up: 0.12, open: 0.36, slope: 3, over: true }, { at: [-5.1, -4.6], up: -0.2, open: 0.6, slope: 2.4 }] },
 }, land, (x, z, half) => river.off(x, z) < 0.62 + half * 0.5)
 /** Where on its street a bridge begins and ends. Between those the road is straight, so that it lies on the bridge all the way. */
 export const deck = (name: string, ends: [P2, P2]) => { const l = ways.way(name).dots, [i, j] = ends.map(([x, z]) => l.reduce((b, d, k) => (Math.hypot(d.x - x, d.z - z) < Math.hypot(l[b].x - x, l[b].z - z) ? k : b), 0)); return { a: l[i], b: l[j], dots: l.slice(Math.min(i, j), Math.max(i, j) + 1) } }
