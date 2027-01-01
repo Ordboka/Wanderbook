@@ -16,6 +16,7 @@ import place from './location'
 import { outland } from './outland'
 import { railway, survey } from './railway'
 import { BLOOD, screaming, strokes, sway } from './scream'
+import { suburbs } from './suburbs'
 import { waterfront, waterside } from './waterfront'
 
 // The town between the palace and the fjord is drawn to scale. Everything past it is squeezed, so the ski jump still fits.
@@ -307,14 +308,7 @@ export default defineScene(place, {
       for (let y = 0.12; y < h - 0.1; y += 0.2) for (const k of [-0.2, 0.2]) kit.box(g, dice(n, y * 9 + k) < 0.6 ? kit.window : kit.windowOff, 0.36, 0.09, 0.65, k, y, 0)
     }
     for (const zone of [[[4.2, -20.8], [7, -20.8], [7, -18.1], [4.2, -18]], [[8.9, -20.6], [11.8, -19.8], [12, -17], [9.2, -18]], [[15, -8], [18, -7.6], [18, -5.2], [15.4, -5]], [[-16.1, -5], [-13.1, -5.5], [-13.2, -7.6], [-15.9, -7.4]]] as P2[][]) fill(zone, [0.8, 0.66], 0.4, 0.25, office, 0.4)
-    // The Grorud valley, Manglerud and Lambertseter: long white blocks of flats on green lawns, and a tower here and there.
-    const flats = (x: number, z: number, n: number, turn: number) => {
-      const g = kit.group(root, x, up(x, z) - 0.03, z), tower = n % 5 === 0, w = tower ? 0.62 : 1.5, h = tower ? 1.75 : 0.95, c = ['#f1ede2', '#e4dccb', '#dfe3e0', '#ecd9b6'][n % 4], rail = ['#c8553d', '#4f87a0', '#e0a63c', '#7f9a62'][(n >> 2) % 4]
-      g.rotation.y = turn
-      kit.box(g, c, w, h, 0.42); kit.box(g, '#8b9096', w - 0.06, 0.06, 0.36, 0, h, 0); kit.box(g, '#8b9096', 0.16, 0.12, 0.2, 0, h + 0.05, 0)
-      for (let y = 0.1; y < h - 0.1; y += 0.2) { for (let i = 0; i < w / 0.3; i++) kit.box(g, dice(n + i, y * 11) < 0.6 ? kit.window : kit.windowOff, 0.17, 0.1, 0.45, (i + 0.5) * 0.3 - w / 2 + (w % 0.3) * 0.1, y, 0); kit.box(g, rail, w * 0.92, 0.05, 0.05, 0, y - 0.045, 0.235) }
-    }
-    for (const [zone, turn] of [[[[12.6, -10.6], [16, -12.2], [21, -13.4], [24.4, -9.6], [24.4, -6], [18, -7.6], [14.5, -8.2]], 0.35], [[[13.4, -17.4], [16, -18.8], [19.6, -20], [22.8, -14], [18.4, -13], [16, -12.2]], 0.35], [[[19.2, -1.4], [23.4, -5.4], [24.8, -1], [24.6, 3], [19.2, 3]], 0.9], [[[14.2, 6], [18, 6], [17.8, 12.6], [19, 16], [12.4, 21], [12.6, 13]], 0.2]] as [P2[], number][]) fill(zone, [1.55, 0.46], 0.55, turn, (x, z, n) => flats(x, z, n, turn), 0.3)
+    suburbs(kit, root, { G, up, fits, spots, take, open: (x, z, r) => wild(x, z) && room(x, z, r), tree: bush, fir })
     // Alnabru, where nearly everything Norway buys changes from train to lorry.
     fill([[16.8, -7], [23.6, -9], [23.8, -5], [19.6, -1], [17, -1]], [1.05, 0.62], 0.3, 0.5, (x, z, n) => {
       const g = kit.group(root, x, G, z); g.rotation.y = 0.5
