@@ -507,7 +507,7 @@ export default defineScene(place, {
     const standard = kit.live(royal, 0.62, 2.7, 0.18); kit.box(standard, '#c4202f', 0.62, 0.4, 0.02, 0.33, 0, 0); kit.ball(standard, '#ffd24a', 0.09, 0.33, 0.21, 0, 0.11, 0.03); kit.ball(standard, '#ffd24a', 0.05, 0.42, 0.31, 0, 0.05, 0.03); kit.rod(standard, '#ffd24a', [0.26, 0.2, 0], [0.18, 0.33, 0], 0.02)
     // The bathing jetty, open to everybody.
     kit.box(royal, '#a8825c', 0.5, 0.07, 1.4, -0.4, 0.02, 3.35); for (const z of [3.1, 3.85]) for (const s of [-1, 1]) kit.rod(royal, '#7a5a42', [-0.4 + s * 0.22, -0.2, z], [-0.4 + s * 0.22, 0.1, z], 0.03)
-    const limo = kit.car(royal, '#23222c', 0, 0.02, 0.95); limo.scale.setScalar(1.5); kit.flag(limo, 0.18, 0.12, 0.09, { h: 0.3 }).scale.setScalar(0.6)
+    const limo = kit.car(royal, '#23222c', 0, 0.02, 0.95, 'plain'); limo.scale.setScalar(1.5); kit.flag(limo, 0.18, 0.12, 0.09, { h: 0.3 }).scale.setScalar(0.6)
     const majesty = kit.person(royal, 0.05, 0.08, 0.7, { coat: '#26324e', trousers: '#26324e', hair: '#d8d2c6', size: 1.35 })
     const bathers = [['#f0c09a', '#3b7ea1', '#e0b04a'], ['#a8714a', '#e9b23b', '#2b2024'], ['#e8b58c', '#d8453a', '#a8562e']].map(([skin, suit, hair]) => { const p = kit.person(royal, 0, 0, 0, { coat: suit, trousers: skin, skin, hair, size: 1.2 }), r = kit.live(p.g, 0, 0.16, 0); kit.ring(r, '#ff9a4a', 0.13, 0.045).rotation.x = Math.PI / 2; return p })
     const jumpAt = (i: number) => 4.2 + i * 0.8

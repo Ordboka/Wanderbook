@@ -29,7 +29,7 @@ function trips({ kit, root, sound, sparks, act }: Stage) {
   kit.box(still, '#6b4430', 0.09, 0.15, 0.014, -0.42, 0, -0.256); kit.box(still, '#4a2f24', 0.1, 0.13, 0.016, 0.2, 0, -0.258); kit.sign(still, 'BAGERI', 0.06, 0.38, 0.2, -0.235, { bg: '#fff3d6', ink: '#8a3a2c' })
   // A golden pretzel over the door, as at every baker's.
   { const q = kit.group(still, 0.2, 0.28, -0.225); for (const s of [-1, 1]) kit.ring(q, GOLD, 0.028, 0.009, s * 0.025, 0, 0); kit.ring(q, GOLD, 0.022, 0.009, 0, -0.026, 0) }
-  const car = kit.live(g), man = local({ kit }, g, 3, 0.44, { hair: '#6d4630', skin: '#f0c09a' }, '#3f6fa3'), head = kit.live(car, 0.02, 0.19, 0); kit.car(car, '#d9402f'); kit.ball(head, '#f0c09a', 0.05); kit.ball(head, '#6d4630', 0.052, -0.012, 0.014, 0, 0.042)
+  const car = kit.live(g), man = local({ kit }, g, 3, 0.44, { hair: '#6d4630', skin: '#f0c09a' }, '#3f6fa3'), head = kit.live(car, 0.02, 0.19, 0); kit.car(car, '#d9402f', 0, 0, 0, 'plain'); kit.ball(head, '#f0c09a', 0.05); kit.ball(head, '#6d4630', 0.052, -0.012, 0.014, 0, 0.042)
   const own = bike(kit, g, '#3f9a6a'), bow = kit.live(own.g, 0, 0.13, 0), bread = loaf(kit, g, 0, 0, 0), puffs = [0, 1, 2].map(() => { const q = kit.live(g); kit.ball(q, '#9aa0a4', 0.03); return q }); for (const s of [-1, 1]) kit.ball(bow, '#c8402f', 0.024, 0, 0.01, s * 0.022, 0.016, 0.02); kit.ball(bow, '#e2b04a', 0.011, 0, 0.012, 0)
   // Two in orange with helmets of silver, and a picture of what is not worth it.
   const crew = [0, 1].map((i) => local({ kit }, g, i * 4 + 1, 0.44, { trousers: '#33405a' }, '#ef7a22')), board = kit.live(crew[0].arms[1], 0.02, -0.18, 0.02); crew.forEach((c) => { kit.ball(c.g, '#dfe5e8', 0.108, 0, 0.465, -0.008, 0.085); kit.box(c.g, '#f5f2d8', 0.17, 0.022, 0.16, 0, 0.21, 0) })

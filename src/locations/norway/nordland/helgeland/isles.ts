@@ -133,7 +133,7 @@ export function registers({ kit, root, sound, sparks, secret, over, seen }: Tool
   kit.box(town, '#dfe4e6', 1.5, 1.3, 0.6, 0, 0, -0.5); kit.box(town, '#7f8a92', 1.6, 0.07, 0.7, 0, 1.3, -0.5)
   const slot = (i: number): P3 => [-0.54 + (i % 4) * 0.36, 0.14 + Math.floor(i / 4) * 0.38, -0.2], PICK = 6
   const drawers = Array.from({ length: 12 }, (_, i) => { const g = kit.live(town, ...slot(i)); kit.box(g, i === PICK ? '#e2b04a' : ['#9fb4bf', '#b4c4cc', '#8ba3b0'][i % 3], 0.31, 0.31, 0.36, 0, 0, -0.16); kit.box(g, '#ffffff', 0.15, 0.07, 0.012, 0, 0.18, 0.022); kit.box(g, '#33394a', 0.1, 0.025, 0.03, 0, 0.09, 0.03); return g })
-  const car = kit.car(town, '#5f9a8a'); car.scale.setScalar(1.45); const price = kit.live(car, 0, 0.29, 0); kit.sign(price, 'FOR SALE', 0.13, 0, 0.02, 0.0, { bg: '#ffd21f', font: bold })
+  const car = kit.car(town, '#5f9a8a', 0, 0, 0, 'plain'); car.scale.setScalar(1.45); const price = kit.live(car, 0, 0.29, 0); kit.sign(price, 'FOR SALE', 0.13, 0, 0.02, 0.0, { bg: '#ffd21f', font: bold })
   // Once round the office with it.
   const drive = new T.CatmullRomCurve3(([[-0.55, 0.75], [0.3, 0.75], [1.05, 0.62], [1.2, -0.1], [1.12, -1.05], [0.3, -1.22], [-0.6, -1.2], [-1.02, -0.98], [-1.06, -0.1], [-0.98, 0.72]] as const).map(([x, z]) => new T.Vector3(x, 0, z)), true), on = new T.Vector3()
   drive.arcLengthDivisions = 300

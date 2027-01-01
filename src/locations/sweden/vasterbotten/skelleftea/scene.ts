@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import type { Roof } from '@/engine/cars'
 import { TAU, dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { drive } from '@/locations/norway/finnmark/alta/ways'
@@ -39,7 +40,7 @@ export default defineScene(place, {
       const g = kit.live(root); g.name = 'vehicle'
       if (kind === 'bus') anyBus(kit, g, { body: '#eef2f8', roof: '#d3dcee' }, { len: 0.48, h: 0.17, w: 0.115 })
       else if (kind === 'truck') { kit.box(g, '#4f6fb0', 0.13, 0.17, 0.115, 0.27, 0.03, 0); kit.box(g, '#e9edf7', 0.42, 0.18, 0.115, -0.03, 0.05, 0); for (const x of [0.26, -0.14]) for (const z of [-0.06, 0.06]) kit.disk(g, '#1d1f2a', 0.035, 0.03, x, 0.035, z - 0.015, 0.035, 10).rotation.x = Math.PI / 2 }
-      else { const c = kit.car(g, kind as string); c.scale.set(0.46, 0.46, 0.38); kit.box(g, SNOW, 0.09, 0.012, 0.07, -0.01, 0.117, 0) }
+      else { const c = kit.car(g, kind as string); c.scale.set(0.46, 0.46, 0.38); const { y, x, long } = c.userData.roof as Roof; kit.box(c, SNOW, long - 0.01, 0.026, 0.19, x, y - 0.005, 0) }
       kit.halo(g, '#ffe6a8', 0.42, 0.36, 0.07, 0, { always: true, strength: 0.4 }); return { g, l: lanes[lane as number], at: at as number, v: 0.56, half: kind === 'bus' ? 0.26 : kind === 'truck' ? 0.33 : 0.13 }
     })
     const rails = ways.rail.pts.map((p) => ({ x: p.x, y: p.y + 0.012, z: p.z })).filter((p) => Math.hypot(p.x, p.z) < R - 0.05), run = rails.map((p, i) => ({ ...p, s: 0 })); for (let i = 1; i < run.length; i++) run[i].s = run[i - 1].s + Math.hypot(run[i].x - run[i - 1].x, run[i].z - run[i - 1].z)

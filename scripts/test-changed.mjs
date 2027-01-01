@@ -37,7 +37,7 @@ const affected = places.filter((p) => lost.includes(p) || hits(...own(p, 'locati
 
 const all = changed.some((f) => /^(package(-lock)?\.json|tsconfig\.json|vite\.config\.ts|scripts\/split-texts\.mjs|tests\/queue\.ts)$/.test(f)) || hits('tests/places/check.ts') || (affected.length && affected.length === places.length)
 // The registry reads these from every place.
-const eager = files.filter((f) => f.startsWith(AT) && /\/(location|design)\.ts$|\/arms\.webp$|\/flag\.svg$/.test(f))
+const eager = files.filter((f) => f.startsWith(AT) && /\/(location|design|cars)\.ts$|\/arms\.webp$|\/flag\.svg$/.test(f))
 const small = readdirSync('tests').filter((f) => f.endsWith('.test.ts')).map((f) => `tests/${f}`).filter((f) => { const r = reach(f); return hits(...r, ...(r.has('src/core/registry.ts') ? eager : [])) })
 // Whoever lives inside a place may use its topics.
 const readers = places.filter((p) => !affected.includes(p) && changed.some((f) => f.endsWith('/location.ts') && within(dirname(f))(`${AT}${p}`)))

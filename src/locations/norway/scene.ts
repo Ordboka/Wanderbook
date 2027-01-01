@@ -228,7 +228,7 @@ export default defineScene(place, {
     // The road goes over the last hill in Norway, not through it.
     const way = (k: number) => { const v = from.clone().lerp(to, k); v.y = 0.06 + Math.max(...[-0.08, -0.04, 0, 0.04, 0.08].map((d) => { const q = from.clone().lerp(to, Math.min(1, Math.max(0, k + d))); return ground(q.x, q.z) })); return v }
     kit.tube(root, '#b9b2a6', Array.from({ length: 13 }, (_, i) => { const v = way(i / 12); return [v.x, v.y - 0.045, v.z] as [number, number, number] }), 0.05)
-    const shopper = kit.live(root), car = kit.car(shopper, '#3f78b5'), loot = kit.live(car, 0, 0.26, 0)
+    const shopper = kit.live(root), car = kit.car(shopper, '#3f78b5', 0, 0, 0, 'plain'), loot = kit.live(car, 0, 0.26, 0)
     shopper.position.copy(way(0))
     ;['#ff7fa8', '#ffd447', '#7ccf5f', '#e8463a', '#b98ae0', '#ff9a4a'].forEach((c, i) => kit.box(loot, c, 0.16, 0.12, 0.14, ((i % 3) - 1) * 0.15, Math.floor(i / 3) * 0.12, 0))
     kit.tube(loot, '#f2a497', [[-0.25, 0.26, 0], [-0.1, 0.32, 0.03], [0.05, 0.26, 0], [0.2, 0.32, 0.03]], 0.035)

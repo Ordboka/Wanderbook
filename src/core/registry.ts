@@ -4,6 +4,7 @@ import type { Design, LocationInfo, SceneDef } from './types'
 import type { Finale } from '@/engine/party'
 import { berth, homeward, type Stop, type Voyage } from './voyage'
 import type { NextDoor } from '@/engine/beyond'
+import { fleets, type Fleet } from '@/engine/cars'
 import type { Touches } from '@/engine/touches'
 import type { Landmark } from '@/engine/world'
 import { touch, type BorderData, type LineData } from '@/engine/border'
@@ -45,6 +46,8 @@ const landmarks = import.meta.glob<Landmark>('/src/locations/**/landmark.ts', { 
 const arms = import.meta.glob<string>('/src/locations/**/arms.webp', { eager: true, query: '?url', import: 'default' })
 const flags = import.meta.glob<string>('/src/locations/**/flag.svg', { eager: true, query: '?url', import: 'default' })
 const designs = import.meta.glob<() => Design>('/src/locations/**/design.ts', { eager: true, import: 'default' })
+/** Of a country: what people drive there, by folder. The counties and towns without one of their own have that of the place around them. */
+const driven = import.meta.glob<Record<string, Fleet>>('/src/locations/*/cars.ts', { eager: true, import: 'default' })
 const finales = import.meta.glob<Finale>('/src/locations/**/finale.ts', { import: 'default' })
 const voyages = import.meta.glob<Voyage[]>('/src/locations/**/voyages.ts', { eager: true, import: 'default' })
 const touches = import.meta.glob<Touches>('/src/locations/**/touches.ts', { import: 'default' })
@@ -77,6 +80,9 @@ for (const file of Object.keys(infos).sort((a, b) => a.length - b.length)) {
     border: fine[`${ROOT}${path}/border.json`],
     lines: lines[`${ROOT}${path}/lines.json`],
   }
+  const [country] = path.split('/')
+  const fleet = driven[`${ROOT}${country}/cars.ts`]?.[path.slice(country.length + 1)] ?? (parent && fleets.get(parent.info))
+  if (fleet) fleets.set(place.info, fleet)
   places.set(path, place)
   parent?.children.push(place)
 }

@@ -600,7 +600,7 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     {
-      const bus = kit.live(root), car = kit.car(root, '#e9e6df'), van = kit.car(root, '#c9503a'), taxi = kit.car(root, '#e0a92e'), camper = kit.car(root, '#f4f1e8')
+      const bus = kit.live(root), car = kit.car(root, '#e9e6df'), van = kit.car(root, '#c9503a', 0, 0, 0, 'van'), taxi = kit.car(root, '#e0a92e'), camper = kit.car(root, '#f4f1e8', 0, 0, 0, 'van')
       taxi.scale.setScalar(0.6); camper.scale.setScalar(0.6); car.scale.setScalar(0.6); van.scale.setScalar(0.6)
       vehicles.bus(kit, bus, 'nordland', { len: 0.42, h: 0.17, w: 0.14, y: 0.04 })
       const boats = [kit.boat(root, 0, 0, { len: 0.75, color: '#b8443a' }), kit.boat(root, 0, 0, { len: 0.6, color: '#3f6f9c' })], trawl = way([[-1.4, 0.02, -6], [0.3, 0.02, -7.7], [1.2, 0.02, -6.6], [0.9, 0.02, -4.9], [-0.7, 0.02, -4.7]]), fjord = way([[4.4, 0.02, -4], [6.4, 0.02, -3.7], [7.1, 0.02, -3.35], [6.2, 0.02, -3.25], [4.6, 0.02, -3.75]])

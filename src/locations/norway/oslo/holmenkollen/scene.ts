@@ -850,8 +850,8 @@ export default defineScene(place, {
     }
     {
       const wheels = (g: T.Object3D) => { const w = kit.live(root); g.removeFromParent(); w.add(g); g.position.set(0, 0, 0); g.rotation.y = -Math.PI / 2; return w }
-      const family = kit.car(root, '#e9b23b'); family.scale.setScalar(1.25); for (const z of [-0.05, 0.05]) kit.box(family, '#c8303f', 0.44, 0.02, 0.035, -0.02, 0.27, z) // skis on the roof
-      const van = kit.car(root, '#3f8f6c'); van.scale.setScalar(1.25)
+      const family = kit.car(root, '#e9b23b', 0, 0, 0, 'plain'); family.scale.setScalar(1.25); for (const z of [-0.05, 0.05]) kit.box(family, '#c8303f', 0.44, 0.02, 0.035, -0.02, 0.27, z) // skis on the roof
+      const van = kit.car(root, '#3f8f6c', 0, 0, 0, 'van'); van.scale.setScalar(1.25)
       const bus = vehicles.bus(kit, kit.live(root), 'oslo', { len: 1.05, h: 0.34, w: 0.3, y: 0.07 }); kit.box(bus, SNOW, 0.98, 0.03, 0.26, 0, 0.43, 0)
       const traffic = [[wheels(family), 0], [wheels(van), 0.5], [wheels(bus), 0.34]] as [T.Object3D, number][]
       // Up on the right-hand side, a turn in the car park, down again. In time with the metro, so that nobody is on the level crossing when it comes.

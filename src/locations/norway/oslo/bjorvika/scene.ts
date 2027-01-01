@@ -722,7 +722,7 @@ export default defineScene(place, {
     /** The old road and what follows lie in the open bay between She Lies and Sørenga. */
     const J = (deg: number) => lerp(131, 168, (deg - 52) / 52)
     const over = kit.live(root); strip(over, '#6a737a', 8.75, 9.85, 0.03, 0.12, J(52), J(104), Q); strip(over, '#f4efe0', 9.28, 9.32, 0.15, 0.01, J(52), J(104), Q)
-    const jam = Array.from({ length: 9 }, (_, i) => { const g = kit.car(over, paints[(i * 5 + 1) % 6]); g.scale.setScalar(1.15); ride(g, J(55 + (i % 5) * 10.5 + (i > 4 ? 4 : 0)), (i > 4 ? 9.03 : 9.57) + Q, 0.15); return g })
+    const jam = Array.from({ length: 9 }, (_, i) => { const g = kit.car(over, paints[(i * 5 + 1) % 6], 0, 0, 0, 'plain'); g.scale.setScalar(1.15); ride(g, J(55 + (i % 5) * 10.5 + (i > 4 ? 4 : 0)), (i > 4 ? 9.03 : 9.57) + Q, 0.15); return g })
     const nosy = fish(under, 0, 0, 0, 1.5), ring = kit.live(root), floater = kit.person(ring, 0, -0.12, 0, { coat: '#e88aa0', hair: '#6d4630', size: 1.3 }); { const r = kit.ring(ring, '#ffd24a', 0.24, 0.085, 0, 0.1, 0); r.rotation.x = Math.PI / 2 }
     let rush = 0, flow = 0
     every((_, dt) => { flow += dt * (2.8 + 6.5 * rush); below.forEach(({ g, i }) => ride(g, A0 + ((flow + i * 13.6) % (A1 - A0)), (i % 2 ? 11.13 : 10.86) + DEEP, -1.61 + D)) })

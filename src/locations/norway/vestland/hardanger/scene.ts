@@ -394,7 +394,7 @@ export default defineScene(place, {
     kit.ring(cave, '#f0f2f0', 0.95, 0.014, 0, 0, 0).rotation.x = Math.PI / 2
     kit.disk(cave, '#7d8087', 0.42, 0.1); kit.lathe(cave, kit.lit('#49b8ff'), [[0.3, 0.1], [0.24, 0.35], [0.3, 0.6], [0, 0.6]]); kit.halo(cave, '#49a8ff', 2.4, 0, 0.4, 0, { always: true, strength: 0.6 })
     for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.4; if (Math.cos(a) > -0.9) kit.ball(cave, kit.lit('#ffc65c'), 0.06, Math.cos(a) * 1.5, 0.15, Math.sin(a) * 1.5) }
-    const cars = ['#e5b92e', '#3b7ea1'].map((c) => { const g = kit.car(span, c); g.scale.setScalar(1.25); return g })
+    const cars = ['#e5b92e', '#3b7ea1'].map((c) => { const g = kit.car(span, c, 0, 0, 0, 'plain'); g.scale.setScalar(1.25); return g })
     kit.box(cars[0], '#d8573c', 0.26, 0.09, 0.17, -0.02, 0.27, 0) // too much luggage
     const maybe = kit.live(cars[0], 0, 0.62, 0); kit.sign(maybe, '?', 0.34, 0, 0, 0.05); kit.sign(maybe, '?', 0.34, 0, 0, -0.05).rotation.y = Math.PI
     const drive = (g: T.Object3D, t: number, start: number, laps: number) => {
@@ -713,7 +713,7 @@ export default defineScene(place, {
     for (const s of [-1, 1]) kit.cut(wash, '#73757a', [[s * 1.15, 0], [s * 1.15, 0.4], [s * 1.6, 0.02], [s * 1.6, 0]], 0.36, 0, 0, 0.68)
     kit.box(wash, '#9d9a92', 2.3, 0.1, 0.4, 0, 0.3, 0.68); for (const s of [-1, 1]) kit.box(wash, '#b3afa5', 2.3, 0.1, 0.05, 0, 0.4, 0.68 + s * 0.19)
     for (let i = 0; i < 7; i++) kit.box(wash, '#8d8a83', 0.09, 0.32, 0.38, -1.02 + i * 0.34, 0, 0.68); for (let i = 0; i < 6; i++) kit.ring(wash, '#8d8a83', 0.14, 0.03, -0.85 + i * 0.34, 0.16, 0.88)
-    const muddy = kit.car(wash, '#ffd23f'), dirt = kit.live(muddy), mud = '#6b5236'; kit.box(dirt, mud, 0.47, 0.07, 0.23, 0, 0.05, 0); kit.box(dirt, mud, 0.24, 0.022, 0.205, -0.02, 0.243, 0); for (let i = 0; i < 12; i++) kit.ball(dirt, mud, 0.035 + 0.02 * dice(i), -0.2 + 0.4 * dice(i, 2), 0.13 + 0.05 * dice(i, 4), (i % 2 ? 1 : -1) * 0.105, 0.03, 0.015)
+    const muddy = kit.car(wash, '#ffd23f', 0, 0, 0, 'plain'), dirt = kit.live(muddy), mud = '#6b5236'; kit.box(dirt, mud, 0.47, 0.07, 0.23, 0, 0.05, 0); kit.box(dirt, mud, 0.24, 0.022, 0.205, -0.02, 0.243, 0); for (let i = 0; i < 12; i++) kit.ball(dirt, mud, 0.035 + 0.02 * dice(i), -0.2 + 0.4 * dice(i, 2), 0.13 + 0.05 * dice(i, 4), (i % 2 ? 1 : -1) * 0.105, 0.03, 0.015)
     act('latefoss', wash, {
       seconds: 9,
       cues: [[0.2, () => sound.glide(90, 140, { dur: 1.8, type: 'sawtooth', vol: 0.05 })], ...[2.4, 2.9, 3.4, 3.9, 4.4].map((s): Cue => [s, () => { sound.hiss({ from: 1500, to: 400, dur: 0.5, vol: 0.16 }); sparks.burst(spot(wash, 0, 0.8, 0.5), { n: 34, colors: ['#ffffff', '#d5eef7'], up: 1.3, speed: 1.3 }) }]), [5.6, () => { sound.tune('84:.5 88:.5 91', { bpm: 300, voice: 'glass' }); sparks.burst(spot(muddy, 0, 0.3, 0), { n: 18, colors: ['#ffffff', '#fff3a8'], up: 0.5, speed: 0.7, gravity: 0 }) }], [6.2, () => sound.tune('72:.4 72:.6', { bpm: 260, voice: 'brass', vol: 0.06 })]],

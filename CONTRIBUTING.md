@@ -145,6 +145,12 @@ Countries are written as they write themselves, on the map, on stamps and in the
 
 For another continent, make a folder with `kind: 'continent'` and `within: 'world'`, and give it its colour in `world/scene.ts`. Its sign is already in `ui/continents.ts`. The world and the continents only show the way: no sights, no secrets and no show. Their page in the Wanderbook shows the places inside them.
 
+### Cars
+
+`kit.car(root, colour)` drives what people have there: many electric ones in Oslo, more big ones and pickups in Finnmark, an A-tractor now and then in Dalarna. A country says how many of each in its `cars.ts`, by county or town, with sources (`norway/cars.ts`). Without that file all cars have the plain shape.
+
+Leave it to chance for everyday traffic only. A car from the past, with something on its roof or somebody in it, gets its kind as the last argument: `kit.car(g, colour, 0, 0, 0, 'plain')`. The kinds are in `engine/cars.ts`, and snow or skis go where `userData.roof` says.
+
 ### A voyage
 
 A country can have ships and trains that call at its places: `voyages.ts` next to its `location.ts`, as in `norway`. Each has stops with their times from the real timetable, both ways (`back` is the way home), and the way between them in latitude and longitude. The scene says where they run, with `routes({ id: … })`: `legs` for a ship, `rails` for a train. The land makes room for them in the `shape` of the terrain, with `channel` for sounds that are too narrow for the map and `cutting` under the rails. The landmark of every place on the way is borrowed for its harbour or station. What stands in front of the view on board gets `userData.ashore = true` and is hidden there. `tests/voyage.test.ts` makes every journey there and back, and says where it runs aground or into something.
