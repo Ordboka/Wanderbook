@@ -1,11 +1,14 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { Kit, P2, P3, PersonLook } from '@/engine/kit'
+import { sketch } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { south } from './south'
-import { E6, GJOVIK, NEAR, OVAL, PADS, R, RAILS, RINGS, S, SEGS, SHIFT, corner, cornerY, dry, inside as onIsland, land as ground, real, toLine } from './region'
+import { CHANNEL, E6, GJOVIK, NEAR, OVAL, PADS, R, RAILS, RINGS, RV4, S, SEGS, SHIFT, corner, cornerY, dry, inside as onIsland, land as ground, real, toLine } from './region'
+import { steamer as drawn } from './steamer'
 import { rails, strip, way as lay } from './ways'
 
 const UP = new T.Vector3(0, 1, 0)
@@ -28,7 +31,7 @@ export default defineScene(place, {
   north: -80,
   sky: { day: ['#6fb0dc', '#fbe9dc'], night: ['#080f2c', '#2b3f6d'] },
   build(world) {
-    const { kit, root: base, sound, sparks, secret, act, every, night } = world
+    const { kit, root: base, sound, sparks, secret, act, every, night, waters } = world
     const white = '#eef4f9', wood = '#7a4a2e', dark = '#4c2f22'
     kit.island(base, { r: R, squeeze: OVAL, turn: Math.PI / 2, top: kit.water('#1f5a7d', '#6fb0c4'), soil: '#7f7672', rock: '#676c78' })
     const root = kit.group(base, SHIFT, 0, 0); root.scale.setScalar(S) // from here on everything is in the units of region.ts
@@ -85,8 +88,8 @@ export default defineScene(place, {
     const up = (x: number, z: number) => Math.max(ground(x, z), peak(x, z), berg(x, z), west(x, z), back(x, z), back2(x, z), hafjell(x, z))
     const snowy = (p: T.Object3D, x: number, z: number, h: number, y: number) => kit.spruce(p, x, z, h, y, { snow: true })
     /** Where trees would be in the way. */
-    const SITES = [[18.6, 16, 1.5], [18.8, 17.6, 1.1], [24.6, 21, 1.5], [24.6, 14.6, 3.2], [31.2, 15.4, 2.6], [18.4, 13.8, 2.3], [24.6, 19, 2], [41.4, 12, 2.8], [38, 1.5, 2.4], [29.2, -8, 2.6], [34, -7, 2.8], [40.4, -8.4, 2.7], [35, -13.2, 2.6], [23.8, -7, 1.9], [17.3, -1.4, 1.6], [-11.9, 0.9, 1.4], [25.7, -11.7, 0.9], [24.3, -11.6, 0.9], [22.9, -9.4, 0.8], [31.4, -9.7, 0.6], [14.2, 13.3, 0.6], [-5.6, 9.8, 0.75], [8.8, -1.1, 1.4], [30.4, 18.7, 1.5]]
-    const taken = (x: number, z: number) => !onIsland(x, z) || toLine(x, z, GJOVIK) < 0.5 || SITES.some(([a, b, d]) => Math.hypot(x - a, z - b) < d) || dry(x, z) < 0.45 || toLine(x, z, E6) < 0.62 || toLine(x, z, RAILS) < 0.55 || (x > 4.2 && x < 11 && z > 12.4) || HOMES.some(([, a, b]) => Math.hypot(x - a, z - b) < 0.7) || PADS.some(([a, b, d]) => Math.hypot(x - a, z - b) < d + 0.25) || (x > -6.2 && x < 0.5 && z > -11.6 && z < -1) || (x > 2 && x < 9.6 && z > -11.8 && z < -8.4) || (x > 6.6 && x < 11 && z < -2.6 && z > -8.4) || (x > -3 && x < 9 && z > -1.2 && z < 6)
+    const SITES = [[18.6, 16, 1.5], [18.8, 17.6, 1.1], [24.6, 21, 1.5], [24.6, 14.6, 3.2], [31.2, 15.4, 2.6], [18.4, 13.8, 2.3], [24.6, 19, 2], [41.4, 12, 2.8], [38, 1.5, 2.4], [29.2, -8, 2.6], [34, -7, 2.8], [40.4, -8.4, 2.7], [35, -13.2, 2.6], [23.8, -7, 1.9], [17.3, -1.4, 1.6], [-11.9, 0.9, 1.4], [25.2, -12.9, 0.9], [24.2, -12.3, 0.9], [26.2, -13.2, 0.8], [31.4, -9.7, 0.6], [14.2, 13.3, 0.6], [-5.6, 9.8, 0.75], [8.8, -1.1, 1.4], [30.4, 18.7, 1.5]]
+    const taken = (x: number, z: number) => !onIsland(x, z) || toLine(x, z, GJOVIK) < 0.5 || SITES.some(([a, b, d]) => Math.hypot(x - a, z - b) < d) || dry(x, z) < 0.45 || toLine(x, z, E6) < 0.62 || toLine(x, z, RV4) < 0.62 || toLine(x, z, RAILS) < 0.55 || (x > 4.2 && x < 11 && z > 12.4) || HOMES.some(([, a, b]) => Math.hypot(x - a, z - b) < 0.7) || PADS.some(([a, b, d]) => Math.hypot(x - a, z - b) < d + 0.25) || (x > -6.2 && x < 0.5 && z > -11.6 && z < -1) || (x > 2 && x < 9.6 && z > -11.8 && z < -8.4) || (x > 6.6 && x < 11 && z < -2.6 && z > -8.4) || (x > -3 && x < 9 && z > -1.2 && z < 6)
     // The bobsleigh track.
     const onto = ([x, z]: number[]): P2 => { const a = 1.85, u = x + 2.3, v = z + 6.8; return [-9.7 + u * Math.cos(a) + v * Math.sin(a), 9.7 - u * Math.sin(a) + v * Math.cos(a)] } // down from the woods in the west, towards the river
     const bends = [[-0.95, -9.6], [-2.2, -9], [-3.6, -8.5], [-3.9, -7.8], [-2.8, -7.3], [-1.3, -7], [-0.75, -6.4], [-1.6, -5.8], [-3, -5.6], [-3.5, -5], [-2.7, -4.35], [-1.5, -4.1], [-0.5, -4]].map(onto)
@@ -138,12 +141,13 @@ export default defineScene(place, {
     const wet = (x: number, z: number) => dry(x, z) < 0.12, overRiver = (x: number, z: number) => x < -11 && (wet(x, z) || toLine(x, z, E6) < 0.42)
     const dovre = lay(RAILS, 0.17, { open: overRiver, need: (x, z) => (overRiver(x, z) ? 0.92 : -9) }), toOslo = lay(GJOVIK, 0.17) // up on a bridge at Hunderfossen
     for (const w of [dovre, toOslo]) rails(kit, root, w)
-    // The main road, over the lake at Vingnes and over the other railway south of Gjøvik.
-    const overRails = (x: number, z: number) => toLine(x, z, GJOVIK) < 0.36, e6 = lay(E6, 0.21, { open: (x, z) => wet(x, z) || overRails(x, z), need: (x, z) => (overRails(x, z) ? 1.02 : wet(x, z) ? 0.66 : -9), over: 0.035 })
-    strip(kit, root, e6, -0.2, 0.2, 0, '#7f868e', { bank: '#d3e1ec', deck: 0.13 }).userData.way = { curve: e6.curve, width: 0.4 }
+    // The main road goes over the lake at Vingnes, back again at Moelv, high enough for the paddle steamer, and over the railway there. The road to Gjøvik goes over the other railway.
+    const near = (line: P2[]) => (x: number, z: number) => x > 12 && toLine(x, z, line) < 0.36, under = (x: number, z: number) => Math.hypot(x - CHANNEL[0], z - CHANNEL[1]) < 1
+    const road = (line: P2[], over: (x: number, z: number) => boolean, steep?: number) => { const w = lay(line, 0.21, { open: (x, z) => wet(x, z) || over(x, z), need: (x, z) => (over(x, z) ? 1.02 : under(x, z) ? 1.5 : wet(x, z) ? 0.66 : -9), over: 0.035, steep }); strip(kit, root, w, -0.2, 0.2, 0, '#7f868e', { bank: '#d3e1ec', deck: 0.13 }).userData.way = { curve: w.curve, width: 0.4 }; return w }
+    const e6 = road(E6, near(RAILS), 0.3), rv4 = road(RV4, near(GJOVIK))
     /** What holds a bridge up, and what keeps you on it. */
-    const bridges = (w: typeof e6, half: number, rail: string, h: number) => { let i = 0; while (i < w.points.length) { if (!w.points[i].open) { i++; continue } let j = i; while (j < w.points.length && w.points[j].open) j++; const part2 = { ...w, points: w.points.slice(Math.max(0, i - 1), j + 1) }; for (const s of [-1, 1]) strip(kit, root, part2, s * half - 0.02, s * half + 0.02, h, rail, { deck: h + 0.07 }); for (let k = i + 4; k < j - 3; k += 9) { const q = w.points[k]; if (wet(q.x, q.z)) kit.box(root, '#97a1aa', half * 1.7, q.y + 0.3, 0.12, q.x, -0.36, q.z).rotation.y = Math.atan2(q.dx, q.dz) } i = j } }
-    bridges(e6, 0.21, '#eef3f6', 0.09); bridges(dovre, 0.17, '#7d4038', 0.1)
+    const bridges = (w: typeof e6, half: number, rail: string, h: number) => { let i = 0; while (i < w.points.length) { if (!w.points[i].open) { i++; continue } let j = i; while (j < w.points.length && w.points[j].open) j++; const part2 = { ...w, points: w.points.slice(Math.max(0, i - 1), j + 1) }; for (const s of [-1, 1]) strip(kit, root, part2, s * half - 0.02, s * half + 0.02, h, rail, { deck: h + 0.07 }); for (let k = i + 4; k < j - 3; k += 9) { const q = w.points[k]; if (wet(q.x, q.z) && !under(q.x, q.z)) kit.box(root, '#97a1aa', half * 1.7, q.y + 0.3, 0.12, q.x, -0.36, q.z).rotation.y = Math.atan2(q.dx, q.dz) } i = j } }
+    bridges(e6, 0.21, '#eef3f6', 0.09); bridges(rv4, 0.21, '#eef3f6', 0.09); bridges(dovre, 0.17, '#7d4038', 0.1)
     homeAt('#e4c07a', 2.6, 3.95, { w: 0.6, d: 1.5, h: 0.42, turn: Math.PI / 2 })
     // The houses of Vingnes on the western shore.
     for (const [i, x, z, a] of [[1, 7.1, 13.4, 0.1], [0, 8.3, 13.9, -0.2], [3, 10.3, 13.65, 0.1], [6, 9.2, 14.1, 0.2], [2, 6.1, 14.3, 0.1], [4, 7.2, 14.7, -0.1], [5, 4.9, 14.6, 0.2]] as const) homeAt(walls[i], x, z, { w: 0.6, d: 0.7, h: 0.45, turn: a })
@@ -363,16 +367,12 @@ export default defineScene(place, {
     })
 
     // ---------- the paddle steamer ----------
-    const steamer = kit.live(root, 22.6, 0, 7.5), hull = kit.live(steamer)
+    const steamer = carries(kit.live(root, 22.6, 0, 7.5), 'skibladner'), hull = kit.live(steamer)
     steamer.rotation.y = 0.1
-    kit.area(hull, '#f7f7f2', [[-1.6, 0], [-1.45, -0.24], [-0.8, -0.32], [0.6, -0.32], [1.35, -0.14], [1.75, 0], [1.35, 0.14], [0.6, 0.32], [-0.8, 0.32], [-1.45, 0.24]], { y: -0.1, h: 0.38 }); kit.area(hull, '#b23a2c', [[-1.6, 0], [-1.45, -0.25], [-0.8, -0.33], [0.6, -0.33], [1.35, -0.15], [1.76, 0], [1.35, 0.15], [0.6, 0.33], [-0.8, 0.33], [-1.45, 0.25]], { y: -0.6, h: 0.56 })
-    kit.box(hull, '#c99a62', 2.4, 0.03, 0.5, -0.1, 0.28, 0); kit.box(hull, '#fbfaf4', 1.7, 0.26, 0.42, -0.35, 0.3, 0); kit.box(hull, '#c99a62', 1.85, 0.035, 0.56, -0.35, 0.56, 0)
-    for (let i = 0; i < 7; i++) kit.box(hull, kit.window, 0.13, 0.11, 0.44, -1.05 + i * 0.235, 0.39, 0)
-    kit.rod(hull, '#efe3c2', [0.12, 0.5, 0], [0.12, 1.12, 0], 0.085); kit.rod(hull, '#22242e', [0.12, 1.08, 0], [0.12, 1.27, 0], 0.09)
-    kit.box(hull, '#fbfaf4', 0.3, 0.2, 0.3, 0.55, 0.56, 0); kit.box(hull, kit.window, 0.31, 0.08, 0.31, 0.55, 0.64, 0)
-    for (const x of [-1.1, 1.15]) kit.rod(hull, '#c99a62', [x, 0.28, 0], [x, 1.2, 0], 0.018); kit.tube(hull, '#8b8f98', [[-1.55, 0.35, 0], [-1.1, 1.18, 0], [0.12, 1.22, 0], [1.15, 1.18, 0], [1.7, 0.32, 0]], 0.006); kit.flag(hull, -1.5, 0.25, 0, { h: 0.55 })
-    for (const s of [-1, 1]) { const c = kit.disk(hull, '#f2c94c', 0.4, 0.06, 0.05, 0.16, s * 0.36 - 0.03, 0.4, 20); c.rotation.x = Math.PI / 2; const c2 = kit.disk(hull, '#fbfaf4', 0.33, 0.07, 0.05, 0.16, s * 0.37 - 0.035, 0.33, 20); c2.rotation.x = Math.PI / 2 }
-    const paddles = [-1, 1].map((s) => { const g = kit.live(hull, 0.05, 0.16, s * 0.43); for (let i = 0; i < 4; i++) { const b = kit.box(g, '#b23a2c', 0.62, 0.07, 0.05, 0, -0.035, 0); b.rotation.z = (i * Math.PI) / 4; b.position.set(0.035 * Math.sin((i * Math.PI) / 4), -0.035 * Math.cos((i * Math.PI) / 4), 0) } kit.ball(g, '#f2c94c', 0.07, 0, 0, 0); return g })
+    const paddles = drawn(kit, hull)
+    // From Hamar round the eastern side of Helgøya to Gjøvik, over to Moelv under the Mjøsa Bridge, and up to the town of Lillehammer. The quay there is just south of the bridge.
+    waters('skibladner', { lane: sketch([[17.3, -3.55, 'Hamar'], [19.4, -2.9], [21.3, -1], [21.9, 1.2], [20.2, 3.5], [15, 4], [10, 5.1], [6.3, 5.85, 'Gjøvik'], [4.4, 4.75], [2.34, 3.95], [1.2, 3.5], [0, 3.32, 'Moelv', [0, 1]], [-1.1, 3.46], [-2.2, 3.78], [-3.34, 4.13, 'Lillehammer', [0.3, 1]]]), size: 5, far: 2.6 })
+    for (const [x, z, n, a] of [[14.5, 3.37, 0.66, 0.1], [10.05, 4.62, 0.56, 0.35]]) { const g = kit.group(root, x, 0, z); g.rotation.y = a; kit.box(g, '#8a6a4c', 1.7, 0.08, n, 0, 0.13, 0); for (const s of [-0.7, 0, 0.7]) kit.disk(g, '#5a4636', 0.06, 0.55, s, -0.25, n / 2 - 0.08) }
     // Two teams on the shore, each along a rope, with their backs to the railway.
     const HX = [21, 24.1], HZ = 9.86, crew = [0, 1].map((k) => Array.from({ length: 4 }, (_, i) => { const x = HX[k], z = HZ + i * 0.27, g = kit.live(root, x, ground(x, z) - 0.02, z); folk(kit, g, 0, 0, 0, ['#c8372d', '#e9b23b', '#2b5f9e', '#6f9e5b', '#8a5a9e'][(i + k * 3) % 5], 1.3, Math.PI, x + i * 3.7); for (const s of [-1, 1]) kit.rod(g, '#33405a', [s * 0.07, 0.46, -0.02], [0.13, 0.42, -0.12 - s * 0.05], 0.028); return Object.assign(g, { z, y: g.position.y }) }))
     const ropes = [0, 1, 2, 3].map(() => { const g = kit.live(root); kit.rod(g, '#d9b37a', [0, 0, 0], [0, 1, 0], 0.022); return g })
@@ -664,8 +664,8 @@ export default defineScene(place, {
       focus: 0.17 * NEAR, look: [0.1, 0.75, 0.1],
     })
     // A few homes and trees in Hamar.
-    for (const [c, x, z, a] of [['#c8473a', 32.2, -8.9, 0.1], ['#e4b04a', 33.3, -9.6, -0.1], ['#7c9cb8', 34.6, -9.7, 0], ['#f4ead4', 37.6, -9.5, 0.1], ['#4f8d86', 32.4, -12.8, 0.1], ['#dd8a5c', 33.6, -13.3, 0], ['#e9d9b0', 34.8, -12.9, -0.1], ['#c8473a', 36, -13.4, 0.1], ['#7c9cb8', 37.2, -12.8, -0.1], ['#e4b04a', 34.3, -14.6, 0], ['#f4ead4', 35.6, -14.9, 0.1], ['#dd8a5c', 22.9, -9.4, 0.2], ['#4f8d86', 25.7, -11.7, -0.2], ['#e4b04a', 24.3, -11.6, 0]] as const) kit.house(root, c, x, z, { roof: '#eaf1f8', w: 0.6, d: 0.66, h: 0.5, y: ground(x, z) - 0.03, turn: a })
-    for (const [x, z, h] of [[31.4, -9.7, 0.9], [38.4, -12.9, 1]]) snowy(root, x, z, h, ground(x, z) - 0.03)
+    for (const [c, x, z, a] of [['#c8473a', 32.2, -8.9, 0.1], ['#e4b04a', 33.3, -9.6, -0.1], ['#7c9cb8', 34.6, -9.7, 0], ['#f4ead4', 37.6, -9.5, 0.1], ['#4f8d86', 32.4, -12.8, 0.1], ['#dd8a5c', 33.6, -13.3, 0], ['#e9d9b0', 34.8, -12.9, -0.1], ['#c8473a', 36, -13.6, 0.1], ['#7c9cb8', 37.2, -13.4, -0.1], ['#e4b04a', 34.3, -14.6, 0], ['#f4ead4', 35.6, -14.9, 0.1], ['#dd8a5c', 26.2, -13.2, 0.2], ['#4f8d86', 25.2, -12.9, -0.2], ['#e4b04a', 24.2, -12.3, 0]] as const) kit.house(root, c, x, z, { roof: '#eaf1f8', w: 0.6, d: 0.66, h: 0.5, y: ground(x, z) - 0.03, turn: a })
+    for (const [x, z, h] of [[31.4, -9.7, 0.9], [38.5, -13.7, 1]]) snowy(root, x, z, h, ground(x, z) - 0.03)
     // ---------- Mjøstårnet, all of wood, or nearly ----------
     const EX = 24.6, EZ = -7.3, ey = ground(EX, EZ), tower = kit.live(root, EX, ey, EZ), timber = '#b98350', SEG = 0.56
     tower.rotation.y = 0.12
@@ -816,14 +816,14 @@ export default defineScene(place, {
     // ---------- Håkons Hall, the other houses, and everyday traffic ----------
     { const x = -5.75, z = -1.75, g = kit.group(root, x, ground(x, z) - 0.05, z); g.rotation.y = 0.06; kit.box(g, '#b9a78c', 1.9, 0.42, 1.1); kit.box(g, kit.window, 1.7, 0.16, 1.12, 0, 0.12, 0); const roof2 = kit.cut(g, '#e4edf4', Array.from({ length: 12 }, (_, i): [number, number] => { const a = (i / 11) * Math.PI; return [0.66 * Math.cos(a), 0.34 * Math.sin(a)] }), 2.05, 0, 0.42, 0); roof2.rotation.y = Math.PI / 2; kit.box(g, '#8f3f33', 0.4, 0.3, 0.12, 0.3, 0, 0.58) }
     for (const [i, x, z, a] of HOMES) homeAt(walls[i], x, z, { w: 0.6, d: 0.7, h: 0.45 + 0.12 * dice(i, x), turn: a })
-    // The E6 beside the railway, over the bridge, and down the western shore to Gjøvik.
-    const drivers = ['#c8372d', '#e9e4d8', '#2b5f9e', '#6f9e5b'].map((c, i) => { const g = kit.live(root), car = kit.car(g, c); car.rotation.y = -Math.PI / 2; car.scale.setScalar(0.72); car.position.set(-0.1, 0, 0); return { g, off: i * 0.5 } }) // on the right side of the road
+    // The E6 all the way past Hamar, and a few on the road to Gjøvik.
+    const drivers = ([['#c8372d', e6], ['#e9e4d8', e6], ['#2b5f9e', e6], ['#6f9e5b', e6], ['#e9b23b', rv4], ['#2b5f9e', rv4]] as const).map(([c, way], i) => { const g = kit.live(root), car = kit.car(g, c); car.rotation.y = -Math.PI / 2; car.scale.setScalar(0.72); car.position.set(-0.1, 0, 0); return { g, way, off: (i * 0.5) % 2 + (way === rv4 ? 0.2 : 0) } }) // on the right side of the road
     // A train from Trondheim to Oslo. It stops at the station, as it should.
     const wagons = [0, 1, 2].map((i) => { const g = kit.live(root), along = kit.group(g); along.rotation.y = -Math.PI / 2; vehicles.railcar(kit, along, 'dovre', { len: 0.99, h: 0.29, w: 0.26, y: 0.02, nose: ([1, 0, -1] as const)[i] }); return g }), railLen = dovre.len, line = dovre.curve
     const downhill = slopes.map((p, i) => { const c = new T.CatmullRomCurve3(p.map(([x, z]) => new T.Vector3(x, 0, z))), s = kit.person(root, 0, 0, 0, { coat: i ? '#e9802c' : '#2b7fb8', hat: i ? '#22376b' : '#f2c230', size: 0.95 }); skis(s.g, '#22242e', 0.5); return { c, s } })
     let stopAt = 0.5; for (let i = 0; i <= 400; i++) if (Math.hypot(line.getPointAt(i / 400).x - 1.2, line.getPointAt(i / 400).z - 4.6) < Math.hypot(line.getPointAt(stopAt).x - 1.2, line.getPointAt(stopAt).z - 4.6)) stopAt = i / 400
     every((t) => {
-      for (const { g, off } of drivers) { const q = (t * 0.0085 + off) % 2, k = q > 1 ? 2 - q : q; e6.at(k, g, q > 1); g.scale.setScalar(Math.max(0.01, Math.min(1, k * 120, (1 - k) * 120))) }
+      for (const { g, way, off } of drivers) { const q = ((t * 0.62) / way.len + off) % 2, k = q > 1 ? 2 - q : q; way.at(k, g, q > 1); g.scale.setScalar(Math.max(0.01, Math.min(1, k * 120, (1 - k) * 120))) }
       const q = (t + 14) % 66, k = q < 12 ? lerp(-0.02, stopAt, 1 - (1 - q / 12) ** 2) : q < 22 ? stopAt : lerp(stopAt, 1.06, part(q, 22, 58) ** 1.5)
       wagons.forEach((g, i) => { const u = k - ((i - 1) * 1.0) / railLen, a = Math.min(1, Math.max(0, u)); dovre.at(a, g); g.position.y += 0.03; g.visible = u > 0.004 && u < 0.996 })
       downhill.forEach(({ c, s }, i) => { const u = (t * 0.11 + i * 0.5) % 1, m = part(u, 0, 0.75), v = c.getPointAt(0.03 + 0.94 * m), d = c.getTangentAt(0.03 + 0.94 * m), side = Math.sin(m * 26) * 0.2; s.g.position.set(v.x - d.z * side, up(v.x - d.z * side, v.z + d.x * side) + 0.12, v.z + d.x * side); s.g.rotation.set(0.3, Math.atan2(d.x, d.z) - 0.7 * Math.cos(m * 26), 0.2 * Math.cos(m * 26), 'YXZ'); s.g.scale.setScalar(0.95 * Math.max(0.01, Math.min(1, u * 12, (1 - u) * 9))) })

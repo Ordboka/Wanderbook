@@ -1,8 +1,9 @@
 // The real colours of what runs in Sweden today. The shapes are the ones Norway uses: carriages, buses and ferries that point along +x.
 // Trains checked against the photos at https://www.nic.funet.fi/pub/pics/railways/Sweden/. A county adds what it needs here, with where it was seen.
 import type * as T from 'three'
+import { carries } from '@/core/voyage'
 import type { Kit } from '@/engine/kit'
-import { bus as anyBus, railcar as anyRailcar, type BusLivery, type RailLivery } from '@/locations/norway/vehicles'
+import { bus as anyBus, multiple, railcar as anyRailcar, seaFerry, type BusLivery, type RailLivery } from '@/locations/norway/vehicles'
 
 const RAIL = {
   /** SJ's fast trains, X2000 and SJ 3000: grey, with a dark front. Between the big cities. */
@@ -37,13 +38,17 @@ const RAIL = {
   pendel: { body: '#eef1f5', roof: '#dfe4ea', nose: '#3f8fd0', doors: '#2f7fc6', rake: 0.6 },
   /** Roslagsbanan (X10p), the narrow line to Täby and Kårsta: light blue, with a grey skirt. */
   roslag: { body: '#5aa6d6', roof: '#aeb8bf', skirt: '#8b969d', nose: '#5aa6d6', doors: '#4a94c6', rake: 0.08 },
+  /** Snälltåget, Stockholm to Malmö and on to Germany: the green of its name. */
+  snall: { body: '#1f6b3f', roof: '#7d868b', skirt: '#17502f', rake: 0.05 },
   /** The airport train to Arlanda. */
   arlanda: { body: '#f0ce22', roof: '#dcdde0', rake: 0.95 },
 } satisfies Record<string, RailLivery>
 export type Rail = keyof typeof RAIL
+/** The journeys in voyages.ts that you can go on with these trains, wherever they call. The trains in the north go to many other places too, so each of them says it for itself with `carries`. */
+const SERVICE: Partial<Record<Rail, string[]>> = { sj: ['stockholm', 'malmo', 'night', 'gothenburg'], snall: ['malmo'], oresund: ['gothenburg'] }
 type Look = Omit<Parameters<typeof anyRailcar>[3], 'nose'>
 /** One carriage. `nose` 1 or -1 puts a driver's cab at that end, 2 at both. */
-export const railcar = (kit: Kit, g: T.Object3D, name: Rail, look: Look & { nose?: -1 | 0 | 1 | 2 }) => { g.name ||= `vehicle ${name}`; return anyRailcar(kit, g, RAIL[name], look) }
+export const railcar = (kit: Kit, g: T.Object3D, name: Rail, look: Look & { nose?: -1 | 0 | 1 | 2 }) => { g.name ||= `vehicle ${name}`; if (SERVICE[name]) carries(g, ...SERVICE[name]); return anyRailcar(kit, g, RAIL[name], look) }
 /** A whole train, ready for `run` and `shuttle` in land.ts, which want carriages .48 apart. */
 export const train = (kit: Kit, root: T.Object3D, name: Rail, n: number, { len = 0.44, h = 0.17, w = 0.16 } = {}) => Array.from({ length: n }, (_, i) => railcar(kit, kit.live(root), name, { len, h, w, nose: n === 1 ? 2 : i ? (i === n - 1 ? -1 : 0) : 1 }))
 
@@ -75,3 +80,8 @@ export function waxholmBoat(kit: Kit, g: T.Object3D, len: number) {
   kit.rod(o, white, [0.02, 0.57, 0], [-0.04, 0.86, 0], 0.022); kit.rod(o, blue, [-0.02, 0.74, -0.09], [-0.02, 0.74, 0.09], 0.012)
   return g
 }
+
+/** What can be boarded, small enough for the map of the country. Vy runs the trains from Oslo, and SJ Nord the ones from Trondheim. */
+export const vyTrain = multiple('vy', 4), merakerTrain = multiple('roros', 2), snallTrain = multiple(RAIL.snall, 4), sleeper = multiple(RAIL.sj, 5)
+/** TT-Line, Karlshamn to Klaipėda. */
+export const ttLine = (kit: Kit, g: T.Object3D) => { g.name ||= 'vehicle tt-line'; return void seaFerry(kit, carries(g, 'klaipeda'), { hull: '#f8f8f6', band: '#1f7a5c', funnel: '#1f7a5c' }) }

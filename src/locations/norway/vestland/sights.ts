@@ -1,4 +1,5 @@
 // The sights on the map of Vestland, and what happens there.
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import type { P2, P3 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
@@ -132,6 +133,7 @@ export function sights({ kit, root, sound, sparks, act }: World3D<Id>, spot: (la
   kit.box(hero, '#33394a', 0.14, 0.035, 0.03, 0, 0.445, 0.075); kit.box(hero, '#c9b48a', 0.13, 0.1, 0.06, 0, 0.2, -0.1); for (const [x, z] of [[-0.1, 0.05], [0.1, 0.05], [0, -0.1]]) kit.rod(film, '#33394a', [x, 0, z], [0, 0.3, 0], 0.012); kit.box(film, '#22242e', 0.1, 0.11, 0.18, 0, 0.29, 0); kit.disk(film, '#33394a', 0.045, 0.07, 0, 0.345, 0.13).rotation.x = Math.PI / 2; for (const z of [-0.05, 0.07]) kit.disk(film, '#33394a', 0.055, 0.03, 0, 0.44, z).rotation.z = Math.PI / 2
   kit.box(slate, '#22242e', 0.15, 0.1, 0.012); kit.box(lid, '#f4f1ea', 0.15, 0.025, 0.014, 0.07, 0, 0); kit.disk(tea, '#c8372d', 0.04, 0.07, 0, 0, 0, 0.045, 12); kit.ball(tea, '#ffffff', 0.03, 0, 0.12, 0)
   const snow = Array.from({ length: 26 }, (_, i) => { const f = kit.live(camp); kit.ball(f, '#ffffff', 0.022 + 0.014 * dice(i, 4)); return f })
+  carries(camp, 'bergen') // the train stops outside the hotel
   act('finse', camp, {
     seconds: 12,
     cues: [[0.2, () => sound.hiss({ from: 500, to: 1300, dur: 4, vol: 0.16 })], [1, () => sound.note(60, { voice: 'wood', dur: 0.06, vol: 0.3 })], [1.2, () => sound.tune('43:.5 43:.5 43:.5 48:1 55:1', { bpm: 200, voice: 'brass', vol: 0.09 })], ...Array.from({ length: 5 }, (_, i): Cue => [3 + i * 0.6, () => sound.note(33 + (i % 2) * 2, { voice: 'wood', dur: 0.2, vol: 0.24 })]), [4.2, () => sound.hiss({ from: 1500, to: 400, dur: 0.4, vol: 0.2 })], [6, () => { sound.glide(900, 200, { dur: 0.4, vol: 0.08 }); sound.note(29, { voice: 'wood', dur: 0.4, vol: 0.32 }); sparks.burst(camp.localToWorld(V(0.85, 0.15, 0.5)), { n: 26, colors: ['#ffffff', '#dfeaf2'], up: 1, speed: 0.9 }) }], [6.9, () => sound.note(72, { voice: 'wood', dur: 0.06, vol: 0.3 })], [9.2, () => sound.tune('72:.5 76:.5 79:1', { bpm: 200, voice: 'glass', vol: 0.1 })]],

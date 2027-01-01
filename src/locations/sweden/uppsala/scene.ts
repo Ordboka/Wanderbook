@@ -1,6 +1,6 @@
 import { defineScene } from '@/core/types'
 import { dice, lerp } from '@/engine/ease'
-import { dress, nearest, shuttle } from '../land'
+import { dress, journey, nearest, shuttle } from '../land'
 import { flag, home } from '../shared'
 import { train } from '../vehicles'
 import { REACTORS, april, ground, wooded } from './ground'
@@ -14,10 +14,11 @@ export default defineScene(place, {
   view: { yaw: 6, pitch: 47, distance: 41, target: [-0.9, 0, 1.9], portrait: { yaw: 0, pitch: 52, distance: 55, target: [-0.3, 0, 0.6] } },
   // The last evening of April. The sun is low, and it is time to light the fires.
   sky: { day: ['#7f9bd8', '#ffc795'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground()
     kit.island(root, { r: land.rim, top: kit.water('#2f7899', '#9cc6d2'), soil: '#8a5a42', rock: '#77706c' })
     const lines = dress(kit, root, land, { tint: april, lake: ['#2c6d93', '#9cc6d6'] })
+    waters('night', journey(land, [[lines.ostkust]]))
     // Dalarna meets this county in one single point, at the river. That is not next door, so it gets no sign.
     const corner = land.at(60.195, 16.705); locate(land.locate); beyond({ ...land, taken: (x, z) => x < corner[0] + 0.5 && z > corner[1] - 9 && z < corner[1] + 4 })
     // The camera looks in from the south, so nothing tall grows there.

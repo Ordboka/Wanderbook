@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Norrbotten',
   kind: 'area',
   tagline: 'A quarter of Sweden, a town on the move, and a hotel that melts.',
-  coords: [66.75, 20.3],
+  coords: [66.667, 20.074],
   secrets: {
     cars: {
       name: 'Cars in disguise',

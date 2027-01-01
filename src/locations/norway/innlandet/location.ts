@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Innlandet',
   kind: 'area',
   tagline: 'The only county in Norway without a coast. It makes do with the biggest lake, the highest mountains and more elk than anybody else.',
-  coords: [61.45, 10.4],
+  coords: [61.263, 9.711],
   secrets: {
     racer: {
       name: 'Ready for the Grand Prix',

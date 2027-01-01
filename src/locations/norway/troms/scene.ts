@@ -1,7 +1,9 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { fairway, round } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { doll, face, limb, rowboat, show } from '../more-romsdal/parts'
 import border from './border.json'
@@ -9,6 +11,7 @@ import { AWAY, HOUSE, LEAN, R, SITES, SQUEEZE, TREK, flows, free, homes, land, o
 import place from './location'
 import { canyon, church, crowd, griffin, hourglass, lavvu, longboat, plane, rapids, schooner } from './models'
 import { beast, birch, peak, salmon } from './parts'
+import seaways from './seaways.json'
 
 type Cue = [number, () => void]
 /** From the quay at Lyngseidet to the one at Olderdalen: x, z, x, z. */
@@ -19,7 +22,7 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 43, distance: 55, target: [0, 0, 0.5], portrait: { yaw: 0, pitch: 56, distance: 72, target: [0, 0, 0] } },
   north: 360 - AWAY,
   sky: { day: ['#6aa3d8', '#f5e4cc'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     vacate()
     const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
     kit.island(root, { r: R, squeeze: SQUEEZE, turn: LEAN, top: kit.water('#1f6290', '#7fc3d8'), soil: '#25607f', rock: '#686c78' })
@@ -191,9 +194,9 @@ export default defineScene(place, {
     })
 
     // ---------- the schooner off Harstad ----------
-    const water = V(...((): [number, number, number] => { const [x, z] = at(69.12, 16.35); return [x, 0, z] })()), anna = schooner(kit, root), toy = kit.live(root), skipper = doll(kit, toy, '#f4f1ea', { hat: '#ffffff', trousers: '#33638c' }), smoke = kit.live(toy), tow = kit.live(root)
+    const water = V(...((): [number, number, number] => { const [x, z] = at(69.12, 16.35); return [x + 1, 0, z - 0.15] })()), anna = schooner(kit, root), toy = kit.live(root), skipper = doll(kit, toy, '#f4f1ea', { hat: '#ffffff', trousers: '#33638c' }), smoke = kit.live(toy), tow = kit.live(root)
     const yacht = kit.boat(toy, 0, 0, { len: 0.7, color: '#ffffff', cabin: '#2b3a55' }); kit.box(yacht, '#e2453a', 0.6, 0.02, 0.2, -0.05, 0.03, 0); skipper.position.set(-0.22, 0.1, 0); skipper.scale.setScalar(0.45); for (let i = 0; i < 4; i++) kit.ball(smoke, '#4a4d57', 0.07 + 0.03 * i, -0.3 - i * 0.07, 0.2 + i * 0.12, 0); kit.rod(tow, '#e9dcc0', [0, 0, 0], [0, 0, 1], 0.012); let here = 0, late = 0, gone = 0, busy = false
-    const sail = (o: T.Object3D, a: number, r = 1) => { o.position.set(water.x + Math.cos(a) * 1.5 * r, 0.02, water.z + Math.sin(a) * 0.8 * r); o.rotation.y = Math.atan2(-Math.cos(a) * 0.8, -Math.sin(a) * 1.5) }
+    const sail = (o: T.Object3D, a: number, r = 1) => { o.position.set(water.x + Math.cos(a) * 1.1 * r, 0.02, water.z + Math.sin(a) * 0.75 * r); o.rotation.y = Math.atan2(-Math.cos(a) * 0.75, -Math.sin(a) * 1.1) }
     secret('schooner', anna, {
       seconds: 9.5,
       idle(t) { if (busy) { busy = false; late = here - t * 0.12 } here = t * 0.12 + late; sail(anna, here); anna.rotation.x = 0.06 * Math.sin(t); toy.visible = tow.visible = false; anna.set(1) },
@@ -358,10 +361,12 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     // The ferry over the Lyngenfjord, the coastal steamer, boats that fish, an eagle, and the reindeer on their way to the winter pastures.
-    const [fx, fz, gx, gz] = FERRY, ferry = vehicles.carFerry(kit, kit.live(root), 'torghatten', 0.42), liner = kit.boat(root, 0, 0, { len: 1.25, color: '#22283a' })
+    const [fx, fz, gx, gz] = FERRY, ferry = vehicles.carFerry(kit, kit.live(root), 'torghatten', 0.42), liner = carries(kit.boat(root, 0, 0, { len: 1.25, color: '#22283a' }), 'coast')
     for (const s of [0, 1]) { const q = kit.live(root, s ? gx - 0.4 : fx + 0.4, 0, s ? gz + 0.275 : fz - 0.275); q.rotation.y = Math.atan2(-(gz - fz), gx - fx); kit.box(q, '#8f8a83', 0.36, 0.2, 0.2, 0, -0.14, 0) }
     kit.box(liner, '#c8372d', 0.95, 0.05, 0.36, -0.08, 0.14, 0); kit.box(liner, '#ffffff', 0.7, 0.18, 0.28, -0.12, 0.2, 0); kit.box(liner, kit.window, 0.71, 0.05, 0.285, -0.12, 0.28, 0); kit.disk(liner, '#c8372d', 0.07, 0.17, -0.18, 0.38, 0, 0.06, 10)
-    const fairway = new T.CatmullRomCurve3([[17.6, 12.2], [14, 12.9], [9.5, 12.9], [4.5, 13.5], [0.5, 14.5], [-2.2, 15.6], [-2.9, 16.5], [-2, 17.2], [2.5, 17], [8, 16.4], [13, 14.9], [16.8, 13.6], [18.1, 12.9]].map(([x, z]) => V(x, 0, z)), true), smack = rowboat(kit, root, '#c8372d', 0.6), smack2 = kit.boat(root, 0, 0, { len: 0.6, color: '#e9b23b' })
+    const seaway = fairway(seaways.coast, { height, size: 1.5 }), sails = round(liner, seaway, { size: 0.72 })
+    waters('coast', { lane: seaway, size: 1.5, far: 1.4 })
+    const smack = rowboat(kit, root, '#c8372d', 0.6), smack2 = kit.boat(root, 0, 0, { len: 0.6, color: '#e9b23b' })
     const eagle = kit.gull(root, 0, 0, 0, 1.7, '#6b5038'), deer = kit.live(root), does = Array.from({ length: 9 }, (_, i) => {
       const d = kit.live(deer), c = ['#a89a88', '#8a7a68', '#c4b8a6'][i % 3]; kit.ball(d, c, 0.12, 0, 0.17, 0, 0.065, 0.055); kit.ball(d, c, 0.05, 0.13, 0.24, 0, 0.04, 0.035); for (const s of [-1, 1]) kit.rod(d, '#5a4a3a', [0.12, 0.27, s * 0.02], [0.05, 0.38, s * 0.06], 0.008)
       return { d, legs: [-1, 1].map((k) => { const l = kit.live(d, 0, 0.15, 0); for (const s of [-1, 1]) { const g = kit.live(d, 0.075 * s, 0.15, 0.03 * s * k); kit.rod(g, '#6a5a4a', [0, 0, 0], [0, -0.15, 0], 0.012); l.add(g); g.position.set(0.075 * s, 0, 0.03 * s * k) } return l.children }) }
@@ -369,10 +374,10 @@ export default defineScene(place, {
     const tread = (a: number, i: number) => { const x = -16.45 + Math.cos(a) * (0.95 + 0.25 * dice(i, 2)), z = -8.7 + Math.sin(a) * (0.7 + 0.2 * dice(i, 3)); return V(x, skin(x, z), z) }
     every((t) => {
       const k = 0.5 - 0.5 * Math.cos(t * 0.16); ferry.position.set(lerp(fx, gx, k), 0, lerp(fz, gz, k)); ferry.rotation.y = Math.atan2(-(gz - fz), gx - fx)
-      const u = (t * 0.0065) % 1, d = fairway.getTangentAt(u); liner.position.copy(fairway.getPointAt(u)); liner.rotation.y = Math.atan2(-d.z, d.x)
+      sails(t)
       smack.position.set(6 + 0.2 * Math.sin(t * 0.3), 0.01 * Math.sin(t * 2), 11.6); smack.rotation.set(0.06 * Math.sin(t * 1.4), 0.6, 0); smack2.position.set(8.3 + 1.2 * Math.cos(t * 0.1), 0, 14.7 + 0.7 * Math.sin(t * 0.1)); smack2.rotation.y = Math.atan2(-0.7 * Math.cos(t * 0.1), -1.2 * Math.sin(t * 0.1))
       // The whale of the finale needs the open sea for itself, until nobody has said so for a few frames.
-      const whale = (alps.userData.whale = Math.max(0, (alps.userData.whale ?? 0) - 1)) > 0; for (const o of [liner, smack, smack2]) o.visible = !whale
+      const whale = (alps.userData.whale = Math.max(0, (alps.userData.whale ?? 0) - 1)) > 0; liner.visible &&= !whale; for (const o of [smack, smack2]) o.visible = !whale
       eagle.position.set(5 + 3 * Math.cos(t * 0.2), 3 + 0.3 * Math.sin(t * 0.5), 8 + 1.8 * Math.sin(t * 0.2)); eagle.rotation.set(0.2, -t * 0.2 - Math.PI / 2, 0, 'YXZ'); eagle.flap(Math.sin(t * 0.7) > 0.4 ? t * 7 : 0)
       does.forEach(({ d: o, legs }, i) => { const a = t * 0.12 - i * 0.43 - 0.1 * dice(i), p = tread(a, i), q = tread(a + 0.1, i), b = tread(a - 0.1, i); o.position.copy(p).setY((p.y + q.y + b.y) / 3 + 0.01); o.rotation.set(0, Math.atan2(b.z - q.z, q.x - b.x), Math.atan2(q.y - b.y, Math.hypot(q.x - b.x, q.z - b.z)), 'YXZ'); legs.forEach((pair, k) => pair.forEach((l) => (l.rotation.z = 0.45 * Math.sin(t * 5 + i + k * Math.PI)))) })
     })

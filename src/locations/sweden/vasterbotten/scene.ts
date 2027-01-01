@@ -1,10 +1,11 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, lerp } from '@/engine/ease'
 import { clock } from '@/engine/kit'
 import { aurora } from '@/locations/norway/finnmark/shared'
 import { dog } from '@/locations/norway/troms/tromso/polar-harbour/parts'
-import { dress, shuttle } from '../land'
+import { dress, journey, shuttle } from '../land'
 import { eaves } from '../eaves'
 import { train } from '../vehicles'
 import { GREY, ground, midwinter, mire } from './ground'
@@ -18,10 +19,11 @@ export default defineScene(place, {
   view: { yaw: 0, pitch: 47, distance: 45, target: [0.6, 0, 1.4], portrait: { yaw: 0, pitch: 53, distance: 58, target: [0.2, 0, 0.4] } },
   // Noon in midwinter: the sun only just looks over the edge, so half the sky is pink and the other half has already gone to bed.
   sky: { day: ['#4a5fc0', '#ffb4bd'], night: ['#060a26', '#23306a'] },
-  build({ kit, root, sound, sparks, secret, act, every, locate, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, locate, beyond, waters }) {
     const land = ground(), { spot, floor } = land
     kit.island(root, { r: land.rim, top: kit.water('#2c4f96', '#7f9fe0'), soil: '#54629a', rock: '#6b6488' })
     const lines = dress(kit, root, land, { tint: midwinter, pale: GREY, lake: ['#8fd3ea', '#d9f3fb'], river: ['#4fa9d6', '#b5e6f5'], road: '#69648a', soil: '#6d6596', rock: '#7a7098', abroad: [['NORGE', 65.35, 14.0, 0.85, 58]] })
+    waters('night', journey(land, [[lines.botnia], [lines.stambanan, [63.93, 19.75], [65.9, 21.7]]], [[63.8, 20, 'Umeå']]))
     locate(land.locate); beyond(land)
 
     // ---------- the ice along the coast: whole near the land, broken further out ----------
@@ -56,8 +58,8 @@ export default defineScene(place, {
     }, { room: 0.24, tries: 40000 })
 
     // ---------- the train up the coast, timber on the main line and on the roads ----------
-    const coast = train(kit, root, 'norrtag', 3), inland = train(kit, root, 'norrtag', 2), timber = Array.from({ length: 8 }, (_, i) => {
-      const g = kit.live(root); g.name = 'vehicle timber'
+    const coast = train(kit, root, 'norrtag', 3).map((g) => carries(g, 'night')), inland = train(kit, root, 'norrtag', 2), timber = Array.from({ length: 8 }, (_, i) => {
+      const g = kit.live(root); g.name = 'vehicle timber'; g.userData.train = true
       if (!i) { kit.box(g, '#2f7f5a', 0.42, 0.15, 0.15, 0, 0.045, 0); kit.box(g, '#f0c92e', 0.425, 0.03, 0.155, 0, 0.06, 0); kit.box(g, '#cfe0ea', 0.02, 0.05, 0.12, 0.205, 0.125, 0) }
       else { kit.box(g, '#3a3744', 0.42, 0.03, 0.13, 0, 0.045, 0); for (const [y, z] of [[0.095, -0.04], [0.095, 0], [0.095, 0.04], [0.13, -0.02], [0.13, 0.02]]) kit.rod(g, z ? '#c98a55' : '#b5764a', [-0.19, y, z], [0.19, y, z], 0.021); for (const x of [-0.15, 0.15]) for (const z of [-0.066, 0.066]) kit.rod(g, '#3a3744', [x, 0.05, z], [x, 0.16, z], 0.006) }
       for (const x of [-0.14, 0.14]) kit.box(g, '#23222a', 0.1, 0.045, 0.12, x, 0.008, 0); return g

@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Buskerud',
   kind: 'area',
   tagline: 'One long slope from the roof of southern Norway to a small fjord. Trees, trains, silver and hats all come down it, though the hats are kicked.',
-  coords: [60.45, 9.35],
+  coords: [60.253, 9.047],
   secrets: {
     kast: {
       name: 'Mind your hat',

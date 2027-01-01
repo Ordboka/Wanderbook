@@ -1,8 +1,10 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { carries } from '@/core/voyage'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
+import { curved, onRails, sketch } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { concertHall, geopark, iron, ironMan, nuart, sloop, vagen } from './town'
@@ -86,11 +88,11 @@ export default defineScene(place, {
     // Festival tents along the quay.
     for (const [z, c] of [[0.3, '#e4573d'], [-0.32, '#f2c23a'], [-0.94, '#3f8fae']] as const) { const x = -1.8; kit.box(HARBOUR, '#fffaf0', 0.42, 0.24, 0.42, x, G, z); kit.cone(HARBOUR, c, 0.4, 0.26, x, G + 0.38, z, 4).rotation.y = Math.PI / 4; for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kit.rod(HARBOUR, '#d9d2c4', [x + u * 0.2, G, z + v * 0.2], [x + u * 0.2, G + 0.4, z + v * 0.2], 0.014) }
     // Boats, gulls.
-    const ferry = kit.boat(root, 0, 0, { len: 1.3, color: '#ffffff' }), smack = kit.boat(HARBOUR, -3.78, 0.1, { len: 0.62, color: '#d8573c', turn: 1.5 }), gulls = [0, 1, 2].map((i) => kit.gull(root, 0, 3, 0, 1.1 + i * 0.1))
-    kit.box(ferry, '#1d3a72', 1.0, 0.05, 0.24, -0.1, 0.02, 0)
+    const ferry = kit.live(root), smack = kit.boat(HARBOUR, -3.78, 0.1, { len: 0.62, color: '#d8573c', turn: 1.5 }), gulls = [0, 1, 2].map((i) => kit.gull(root, 0, 3, 0, 1.1 + i * 0.1))
+    vehicles.fjordLine(kit, ferry); ferry.scale.setScalar(3.4); world.waters('fjord', { lane: sketch([[-6.6, -13.4, 'Stavanger'], [-7.5, -17], [-9, -21], [-10, -28]]), size: 3.4, far: 2.6 })
     every((t) => {
       const k = t * 0.09
-      ferry.position.set(-13 + 2.2 * Math.cos(k), 0.02, -11.6 + 0.7 * Math.sin(k)); ferry.rotation.y = -Math.atan2(0.7 * Math.cos(k), -2.2 * Math.sin(k)); smack.rotation.x = 0.05 * Math.sin(t * 1.3)
+      ferry.position.set(-6.6 + 2.3 * Math.cos(k), 0.02, -13.4 + 1.1 * Math.sin(k)); ferry.rotation.y = -Math.atan2(1.1 * Math.cos(k), -2.3 * Math.sin(k)); smack.rotation.x = 0.05 * Math.sin(t * 1.3)
       gulls.forEach((g, i) => { const a = t * 0.3 + i * 2.1, r = 2.2 + i; g.position.set(-7.5 + Math.cos(a) * r, 4.5 + i * 0.4, -10 + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })
     })
 
@@ -394,9 +396,10 @@ export default defineScene(place, {
     const tar = ROADS.map((r, i) => kit.path(root, '#7f8489', r, i === 2 ? 0.4 : 0.5, { y: G + (i === 2 ? 0.018 : 0.024) }).curve.getSpacedPoints(40)), onRoad = (x: number, z: number, d: number) => tar.some((c) => c.some((p) => Math.hypot(p.x - x, p.z - z) < d))
     tar.push(main); kit.path(root, '#e9e4d6', ROADS[0], 0.03, { y: G + 0.03 }); kit.disk(root, '#7f8489', 0.6, 0.02, -10.7, G, 7.2); kit.disk(root, '#7f8489', 0.36, 0.02, main.at(-1)!.x, G, main.at(-1)!.z)
     const RAILS: P2[] = [[5.2, 7.5], [6.4, 8.6], [7, 10.2], [6.9, 12.6]], railway = kit.path(root, '#a39a90', RAILS, 0.4, { y: G + 0.034 }).curve; tar.push(railway.getSpacedPoints(50))
+    world.waters('sorland', { lane: onRails([[curved(railway, G + 0.05), [6.9, 12.6], [5.2, 7.5]]], [[5.2, 7.5, 'Stavanger']]), size: 2.6, far: 2 })
     for (let i = 0; i < 26; i++) { const p = railway.getPointAt((i + 0.5) / 26), d = railway.getTangentAt((i + 0.5) / 26); kit.box(root, '#6b5344', 0.07, 0.012, 0.34, p.x, G + 0.036, p.z).rotation.y = Math.atan2(-d.z, d.x) }
     for (const s of [-0.1, 0.1]) kit.path(root, '#5d6068', railway.getSpacedPoints(24).map((p, i): P2 => { const d = railway.getTangentAt(i / 24); return [p.x - d.z * s, p.z + d.x * s] }), 0.028, { y: G + 0.054 })
-    kit.house(root, '#e8dcc4', 4.8, 8.55, { w: 0.6, d: 1.1, h: 0.45, y: G, turn: 0.75, roof: '#6d6a6a' }) // the station, with its platform and the end of the line
+    kit.house(carries(kit.group(root), 'sorland'), '#e8dcc4', 4.8, 8.55, { w: 0.6, d: 1.1, h: 0.45, y: G, turn: 0.75, roof: '#6d6a6a' }) // the station, with its platform and the end of the line
     const quayside = railway.getSpacedPoints(24).slice(1, 11), beside = (s: number) => quayside.map((p, i): P2 => { const d = railway.getTangentAt((i + 1) / 24); return [p.x - d.z * s, p.z + d.x * s] })
     kit.area(root, '#cfc9bb', [...beside(0.24), ...beside(0.52).reverse()], { y: G, h: 0.07, soft: false })
     { const g = kit.group(root, 5.2, G, 7.5), d = railway.getTangentAt(0); g.rotation.y = Math.atan2(-d.z, d.x); kit.box(g, '#b8263a', 0.07, 0.17, 0.36, -0.06, 0.03, 0); kit.box(g, '#f4f1ea', 0.08, 0.05, 0.37, -0.06, 0.11, 0) }
@@ -432,7 +435,7 @@ export default defineScene(place, {
     const cars = ['#e8402f', '#f4f1ea', '#2f6f8f', '#f2c23a'].map((c) => kit.car(root, c))
     for (const [x, z] of LAMPS) kit.lamp(root, x, z, G)
     // The local train to Jæren: out over the edge of the map, and back.
-    const wagons = [0, 1].map((i) => { return vehicles.railcar(kit, kit.live(root), 'silver', { len: 0.84, h: 0.2, w: 0.22, y: 0.06, nose: i ? -1 : 1 }) }), LONG = railway.getLength()
+    const wagons = [0, 1].map((i) => { return vehicles.railcar(kit, kit.live(root), 'sorlandet', { len: 0.84, h: 0.2, w: 0.22, y: 0.06, nose: i ? -1 : 1 }) }), LONG = railway.getLength()
     every((t) => {
       const h = 0.5 - 0.5 * Math.cos(t * 0.16), at0 = 0.98 + Math.min(1, Math.max(0, h * 1.5 - 0.1)) * (LONG - 1.38)
       wagons.forEach((g, i) => { const d0 = at0 + (i ? -0.43 : 0.43), k = Math.min(1, Math.max(0, d0 / LONG)), p = railway.getPointAt(k), d = railway.getTangentAt(k); g.position.set(p.x, G + 0.05, p.z); g.rotation.y = Math.atan2(-d.z, d.x); g.scale.setScalar(Math.max(0.01, Math.min(1, (LONG - d0) * 2.2))) })

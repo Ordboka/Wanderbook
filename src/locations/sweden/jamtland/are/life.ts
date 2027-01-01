@@ -1,4 +1,5 @@
 // An ordinary afternoon in February: every lift turns, everybody who can stand on skis is on the way down, and the others are on the ice.
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
@@ -42,7 +43,7 @@ export function life({ kit, root, every, ground }: Stage) {
   const track = (l: P2[], s: number, a: number, w: number, f: number): P2 => { const sway = (q: number) => a * Math.sin((q * 0.2 * w) / 3 + f) * Math.min(1, q / 4, (l.length - 1 - q) / 4), n = l.length - 1, q = Math.min(n - 0.001, Math.max(0, s * n)), i = Math.floor(q), [x, z] = l[i], [u, v] = l[i + 1], d = Math.hypot(u - x, v - z) || 1, o = poles.get(l)!.reduce((o, m) => { const k = 1 - Math.abs(q - m.q) * m.gap / 0.7; if (k <= 0) return o; const e = sway(m.q) < m.o ? -1 : 1, to = m.o + e * 0.2; return e * (o - to) > 0 ? o : lerp(o, to, Math.min(1, k * 1.6)) }, sway(q)); return [lerp(x, u, q - i) - ((v - z) / d) * o, lerp(z, v, q - i) + ((u - x) / d) * o] }
 
   // ---------- roads and rails ----------
-  const rail = journey(ways.way('rail').dots), day = train(kit, root, 'norrtag', 3, { len: 0.62, h: 0.2, w: 0.17 }), e14 = journey(ways.way('e14').dots), loop = journey([...ways.way('olav').dots, ...ways.way('kurort').dots.slice(1, 9)]), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.36); return g }), coach = kit.live(root)
+  const rail = journey(ways.way('rail').dots), day = train(kit, root, 'norrtag', 3, { len: 0.62, h: 0.2, w: 0.17 }).map((g) => carries(g, 'jamtland')), e14 = journey(ways.way('e14').dots), loop = journey([...ways.way('olav').dots, ...ways.way('kurort').dots.slice(1, 9)]), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#8b93a8', '#e2a93a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.36); return g }), coach = kit.live(root)
   bus(kit, coach, { body: '#eef0f2', front: '#d8dce2', roof: '#ffffff' }, { len: 0.5, h: 0.17, w: 0.14, y: 0.03 }); kit.box(coach, '#d8402f', 0.3, 0.05, 0.05, -0.05, 0.21, 0.03); kit.box(coach, '#2f6fae', 0.28, 0.03, 0.03, -0.03, 0.21, -0.04) // skis on the roof
   const sled = [0, 0.62].map((s, i) => { const g = kicksled(kit, root, COATS[(i * 4 + 1) % 9], { hat: '#f4f1ea', trousers: '#333a52' }); g.scale.setScalar(0.45); return { g, j: journey(ways.way('tott').dots.slice(5, -6)), s } })
 

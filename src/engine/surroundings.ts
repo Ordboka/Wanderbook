@@ -79,7 +79,7 @@ function readRims(root: T.Object3D, back: (x: number, z: number) => P2, radii: n
     }
   }
   const visit = (o: T.Object3D) => {
-    if (o.userData.live) return
+    if (o.userData.live && o.userData.folded !== false) return
     if (o instanceof T.Mesh && (o.material as T.Material).visible && !(o.material as T.Material).transparent) look(o)
     o.children.forEach(visit)
   }
@@ -175,7 +175,7 @@ export function surroundings(kit: Kit, root: T.Object3D, { wide = 1.27, houses =
   const icy = (paint?: T.Material) => { const c = (paint as T.MeshStandardMaterial | undefined)?.color; return snow && c ? `#${c.clone().lerp(new T.Color(tones.ground), 0.35).getHexString()}` : undefined }
   if (paths) {
     const found: { points: P2[]; width: number; paint?: T.Material }[] = [], v = new T.Vector3(), home = root.matrixWorld.clone().invert()
-    root.traverse((o) => { const way = o.userData.way as { curve: T.CatmullRomCurve3; width: number } | undefined; if (!way) return; for (let q: T.Object3D | null = o; q; q = q.parent) if (q.userData.live) return; const points = way.curve.getSpacedPoints(Math.max(8, Math.ceil(way.curve.getLength() * 3))).map((p): P2 => { v.copy(p).applyMatrix4(o.matrixWorld).applyMatrix4(home); return [v.x, v.z] }); found.push({ points, width: way.width, paint: o instanceof T.Mesh ? (o.material as T.Material) : undefined }) })
+    root.traverse((o) => { const way = o.userData.way as { curve: T.CatmullRomCurve3; width: number } | undefined; if (!way) return; for (let q: T.Object3D | null = o; q; q = q.parent) if (q.userData.live && q.userData.folded !== false) return; const points = way.curve.getSpacedPoints(Math.max(8, Math.ceil(way.curve.getLength() * 3))).map((p): P2 => { v.copy(p).applyMatrix4(o.matrixWorld).applyMatrix4(home); return [v.x, v.z] }); found.push({ points, width: way.width, paint: o instanceof T.Mesh ? (o.material as T.Material) : undefined }) })
     // The carriageway, not the pavement under it.
     found.sort((a, b) => a.width - b.width)
     for (const { points, width, paint } of found) if (width > 0.18 && width < (paint?.userData.water ? 1.7 : 3)) for (const way of [points, [...points].reverse()]) {

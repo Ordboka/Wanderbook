@@ -1,5 +1,6 @@
 // The town around the finds: straight streets that are wider than they need to be, wooden houses that were not in the way of the fire, gardens, forest, and everybody who is out because the sun is.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
@@ -31,7 +32,7 @@ export function town({ kit, root, every }: Env, ground: Ground) {
   const plaza = (c: string, x: number, z: number, w: number, d: number, y = G - 0.03) => kit.box(root, c, w, 0.042, d, x, y, z)
   // Stora torget: after 1865 nobody wanted to stand in a narrow street again.
   plaza('#cfc4b0', -1.72, 0.85, 1.72, 0.74); for (let i = 0; i < 4; i++) plaza('#c2b59e', -2.4 + i * 0.45, 0.85, 0.03, 0.74, G - 0.029); plaza('#d8cebb', -2.95, -0.13, 1.35, 0.62, G - 0.031); plaza('#cfc4b0', -0.1, 6.02, 1.2, 0.95, G - 0.031)
-  put(peace(kit, root), PEACE, 0, 1, G + 0.012); put(office(kit, root, '#e9c793', 0.62, 0.42, 0.36, true), [-2.86, 0.8], Math.PI / 2); put(office(kit, root, '#f0dcb0', 0.6, 0.4, 0.34), [-3.5, 0.78], -Math.PI / 2); put(cathedral(kit, root), [1.13, -0.42], 0, 1, G + 0.02); put(station(kit, root), [-3.75, 3.66], -0.18, 0.95); put(hotel(kit, root), [-2.92, -0.83]); put(museum(kit, root), [-2.75, -5.25], 0, 1); put(scraper(kit, root), TOWER)
+  put(peace(kit, root), PEACE, 0, 1, G + 0.012); put(office(kit, root, '#e9c793', 0.62, 0.42, 0.36, true), [-2.86, 0.8], Math.PI / 2); put(office(kit, root, '#f0dcb0', 0.6, 0.4, 0.34), [-3.5, 0.78], -Math.PI / 2); put(cathedral(kit, root), [1.13, -0.42], 0, 1, G + 0.02); put(carries(station(kit, root), 'stockholm'), [-3.75, 3.66], -0.18, 0.95); put(hotel(kit, root), [-2.92, -0.83]); put(museum(kit, root), [-2.75, -5.25], 0, 1); put(scraper(kit, root), TOWER)
   // The only hill in town is a small one, and the cathedral has it.
   kit.disk(root, '#8bb45c', 0.86, 0.022, 1.18, G - 0.002, -0.42, 0.84, 36)
   // CCC, where the congresses are: glass, by the canal. The hall where they play hockey: an egg on its side.

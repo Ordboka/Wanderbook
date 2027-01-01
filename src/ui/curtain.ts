@@ -13,8 +13,9 @@ export class Curtain {
   private opening?: Opening
   private turn = 0
   constructor(private el: HTMLElement) { el.append(this.canvas) }
-  /** Closes at once in plain white, and gets its picture as soon as that is there. */
-  shut(arrival: Promise<Arrival | undefined>) {
+  /** Closes at once in plain white, or dark blue when it is late, and gets its picture as soon as that is there. */
+  shut(arrival: Promise<Arrival | undefined>, late = false) {
+    this.el.classList.toggle('late', late)
     const mine = ++this.turn
     this.opening = undefined
     this.el.classList.remove('lifting')

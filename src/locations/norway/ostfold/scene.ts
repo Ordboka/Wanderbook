@@ -211,6 +211,7 @@ export default defineScene(place, {
     // Halden, on both sides of the little river Tista. The bigger half is on the north bank.
     ;[[15.75, 6.05, 0.7, 0.7, 0.6, '#efe6d2'], [16.45, 7.1, 0.74, 0.8, 0.6, '#d8937a'], [18.05, 6.7, 0.7, 0.7, 0.6, '#e8c79a'], [15.55, 6.95, 0.5, 0.5, 0.5, '#f0d9a0']].forEach(([x, z, w, h, d, c]) => block(c as string, w as number, h as number, d as number, x as number, z as number, 0.35))
     village(16.8, 5.4, 2.4, 13, 41, 0.85); village(18.6, 5.4, 1.6, 8, 42, 0.85); village(17.8, 13.6, 1, 2, 43)
+    claim(20.3, 9.05, 2.4, 0.7, 0); vehicles.halt(kit, root, 'gothenburg', 'HALDEN', [20.3, up(20.3, 8.8), 8.85], 0, 'vy', { long: 2.2 })
     // Skjærhalden, the harbour at the end of the road, and cabins on the islands.
     ;[[1.95, 15.35], [1.1, 15.7], [0.3, 15.95], [1.9, 14.5], [-0.7, 14], [-8.85, 11.1], [-7.7, 12.9], [-9.2, 12.3], [-5.6, 11.75], [-4.3, 16.4], [3.55, 16.7], [3, 19.3], [5.5, 11.4], [-0.4, 17.3]].forEach(([x, z], i) => home(x, z, [2, 0, 1, 3, 8, 2, 14, 5, 11, 2, 2, 7, 1, 2][i] + 300, up(x, z) - 0.03, 0.85))
     claim(0.35, 13.7, 0.42, 0.8)

@@ -6,7 +6,7 @@ import { doll, face, limb, show } from '../parts'
 import { AWAY, R, at, build, height, main, peaks, site, varden } from './land'
 import place from './location'
 import { cathedral, krona, loghouse, plassen, sail, stadium, townhall } from './models'
-import { bus } from '../../vehicles'
+import { bus, coastalShip } from '../../vehicles'
 import { PEOPLE, ferry, reach, rosy, secrets } from './secrets'
 import { pine, rosebush, shrub, town } from './town'
 
@@ -236,6 +236,8 @@ export default defineScene(place, {
     const sails = [['#ffffff', -9, 0.6], ['#f3d98a', 6, 0.4], ['#e79a86', -8.5, -6.4]].map(([c, x, z]) => { const b = kit.boat(root, x as number, z as number, { color: '#f7f5ee', len: 0.6, cabin: '' }); kit.rod(b, '#8a6a4c', [0, 0, 0], [0, 0.72, 0], 0.012); kit.cut(b, c as string, [[-0.24, 0.12], [-0.02, 0.12], [-0.02, 0.7]], 0.012); kit.cut(b, '#ffffff', [[0.02, 0.14], [0.22, 0.12], [0.02, 0.62]], 0.012); return b })
     // A cruise ship lies at anchor, as they have since the 1880s.
     { const s = kit.group(root, -8.2, 0, -3.6 + 5.4); s.rotation.y = 0.15; kit.area(s, '#22344e', [[-1.5, -0.24], [1.1, -0.24], [1.7, 0], [1.1, 0.24], [-1.5, 0.24]], { y: -0.06, h: 0.28, soft: false }); for (let i = 0; i < 4; i++) { kit.box(s, '#f7f8f8', 2.4 - i * 0.24, 0.13, 0.42 - i * 0.04, -0.18 - i * 0.05, 0.22 + i * 0.13, 0); kit.box(s, kit.window, 2.3 - i * 0.24, 0.05, 0.43 - i * 0.04, -0.18 - i * 0.05, 0.26 + i * 0.13, 0) } kit.box(s, '#c8372d', 0.3, 0.26, 0.2, -0.7, 0.74, 0); kit.rod(s, '#dfe6ea', [0.6, 0.7, 0], [0.6, 1.1, 0], 0.014) }
+    // The coastal ship is on her way in. At the quay itself she would lie hidden behind the cathedral.
+    { const g = kit.live(root, 1.3, 0.02, 0.7); coastalShip(kit, g); g.rotation.y = 3.5; g.scale.setScalar(3.6) }
     // The marina at Reknes, in the lee of the stadium.
     { const [x, z] = [3.2, 2.8]; kit.box(root, '#8a6a4c', 0.09, 0.05, 1.1, x, 0.03, z); for (let i = 0; i < 8; i++) { const b = kit.group(root, x + (i % 2 ? 0.24 : -0.24), 0.02, z - 0.42 + Math.floor(i / 2) * 0.27); b.rotation.y = i % 2 ? 0 : Math.PI; const h = kit.cut(b, ['#f7f5ee', '#c8553d', '#4d86b8', '#f7f5ee'][i % 4], [[-0.14, -0.045], [0.07, -0.045], [0.16, 0], [0.07, 0.045], [-0.14, 0.045]], 0.07); h.rotation.x = Math.PI / 2; h.position.y = 0.02; if (i % 3) kit.rod(b, '#dfe6ea', [0, 0, 0], [0, 0.4, 0], 0.008); else kit.box(b, '#ffffff', 0.09, 0.06, 0.06, -0.02, 0.05, 0) } }
     // People on the square, and lamps along the water.

@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Jämtland',
   kind: 'area',
   tagline: 'A big lake with something in it, a lot of forest, and a train that is in no hurry.',
-  coords: [63.05, 14.75],
+  coords: [62.968, 14.948],
   secrets: {
     monster: {
       name: 'The protected monster',
