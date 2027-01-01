@@ -4,7 +4,7 @@ export default defineLocation({
   name: 'Akershus',
   kind: 'area',
   tagline: 'The county around the capital: fields, forest, one big airport, and the house where Norway was written down.',
-  coords: [60.3, 11.45],
+  coords: [60.237, 11.863],
   sights: {
     eidsvoll: {
       name: 'Eidsvoll House',

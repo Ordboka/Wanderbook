@@ -1,7 +1,9 @@
 import type { Account } from '@/core/account'
 import { picture } from '@/core/pictures'
-import { KEEP, MOST_BOOKMARKS, bookmarks, collected, parties, type Progress } from '@/core/progress'
-import { address, family, legible, lookup, moved, overview, read, trail, world, type Place } from '@/core/registry'
+import { KEEP, MOST_BOOKMARKS, bookmarks, collected, parties, placed, type Progress } from '@/core/progress'
+import { address, family, journeys, legible, lookup, moved, overview, read, region, trail, world, type Passage, type Place } from '@/core/registry'
+import { JOURNEYS, earned, travelled } from '@/core/tickets'
+import { homeward, type Voyage } from '@/core/voyage'
 import type { SecretInfo, SightInfo } from '@/core/types'
 import { ownName } from '@/core/language'
 import { accountBox } from './account'
@@ -19,22 +21,28 @@ import { complete, ring, score, share, standing, words, type Kind } from './hud'
 import { country, postmark } from './postmark'
 import type { Spread } from './register'
 import { departures, journey, lid, packed, platform, ticket } from './lining'
+import { fare } from './fares'
 import { draw, stuck } from './stickers'
 import { story } from './story'
 import { sure } from './sure'
-import { pack, trunk } from './trunk'
+import { pack, trunk, type Laid } from './trunk'
 
 const order = { easy: 0, medium: 1, hidden: 2 }
 
 const FRONT = 0, TITLE = 1, CONTENTS = 2
+/** The pages with tickets, five on each at most: country by country, and last those that cross a border. The first page has a heading too, so it never has more than the next. */
+const fares = (() => {
+  const all = journeys().map((j) => ({ ...j, land: region(j) })), lands = [...new Set(all.map(({ land }) => land))].sort((a, b) => +(a.info.kind !== 'country') - +(b.info.kind !== 'country'))
+  return lands.flatMap((land) => { const own = all.filter((j) => j.land === land), pages = Math.ceil(own.length / 5), from = (i: number) => Math.floor((i * own.length) / pages); return Array.from({ length: pages }, (_, i) => ({ land, own, some: own.slice(from(i), from(i + 1)), first: !i })) })
+})()
 /** The whole book, in order, covers and all. Those without a place are the special ones; the index is one of them, however many leaves it has. What is not found yet has its page too, so the numbers never change. */
 const spreads: Spread[] = [{}, {}, {}, ...family(world).flatMap((place) => [
   { place },
   ...Object.keys(place.info.sights ?? {}).map((id) => ({ place, id, kind: 'sight' as const })),
   ...Object.entries(place.info.secrets).sort(([, a], [, b]) => order[a.difficulty] - order[b.difficulty]).map(([id]) => ({ place, id, kind: 'secret' as const })),
-]), {}, {}, {}, {}]
+]), ...Array.from({ length: Math.ceil(fares.length / 2) }, () => ({})), {}, {}, {}, {}]
 // The index comes after everything with a page number, because nobody knows how many pages it takes.
-const BACK = spreads.length - 1, END = BACK - 1, INDEX = END - 1, ABOUT = INDEX - 1
+const BACK = spreads.length - 1, END = BACK - 1, INDEX = END - 1, ABOUT = INDEX - 1, TICKETS = ABOUT - Math.ceil(fares.length / 2)
 /** More pages than the index will ever have. */
 const LAST = 1e6
 const shut = (at: number): Shut => (at === FRONT ? 'front' : at === BACK ? 'back' : '')
@@ -88,7 +96,7 @@ export class Logbook {
   private account?: () => HTMLElement
   private shared: () => boolean
 
-  constructor(private progress: Progress, private go: (path: string) => void, private party: (place: Place) => void, account: Account) {
+  constructor(private progress: Progress, private go: (path: string) => void, private party: (place: Place) => void, account: Account, private board: (p: Passage) => void) {
     this.shared = () => !!account.user
     if (account.possible) this.account = accountBox(account, () => this.again(), () => { if (this.box.open) this.book.fit() })
     document.body.append(this.box)
@@ -108,7 +116,7 @@ export class Logbook {
       e.preventDefault()
     })
     let from: Touch | null = null
-    this.box.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !this.marks.contains(e.target as Node) ? e.touches[0] : null }, { passive: true })
+    this.box.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !this.marks.contains(e.target as Node) && !(e.target as Element).closest('.slapped') ? e.touches[0] : null }, { passive: true })
     this.box.addEventListener('touchend', (e) => {
       const to = e.changedTouches[0], x = from ? to.clientX - from.clientX : 0, y = from ? to.clientY - from.clientY : 0
       if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) this.step(x < 0 ? 1 : -1)
@@ -139,11 +147,20 @@ export class Logbook {
   }
   /** From the moment it opens until it begins to close. */
   get isOpen() { return this.box.open && !this.box.classList.contains('closing') }
-  open(place: Place) {
+  /** At the ticket for journey `id`. */
+  tickets(place: Place, id: string) {
+    this.open(place, ...this.leaf(id))
+  }
+  /** Where the ticket for journey `id` is. */
+  private leaf(id: string): [at: number, side: number] {
+    const n = Math.max(0, fares.findIndex(({ some }) => some.some(({ voyage }) => voyage.id === id)))
+    return [TICKETS + Math.floor(n / 2), narrow() ? n % 2 : 0]
+  }
+  open(place: Place, at = chapter(place), side = 0) {
     this.wanted++
     this.chosen = place
-    this.at = chapter(place)
-    this.side = 0
+    this.at = at
+    this.side = side
     this.last = undefined
     pack()
     this.box.showModal()
@@ -157,57 +174,108 @@ export class Logbook {
     then?.()
   }
 
-  // ---- A new sticker
+  // ---- A new sticker or ticket
   /** The place that is getting its sticker now. */
   private fresh?: Place
-  /** After the show for a complete place: its sticker goes on the trunk, and then on its page. A tap anywhere is enough of that. */
+  /** After the show for a complete place: its sticker goes on the trunk, and then on its page. */
   async award(place: Place, done: () => void) {
     const which = this.earned().indexOf(place)
     if (which < 0 || this.box.open) return done()
-    pack()
-    const side = trunk.side(which), at = side ? BACK : FRONT, page = chapter(place)
-    this.wanted++
-    this.fresh = this.chosen = place
-    this.at = at
-    this.side = 0
-    this.book.el.inert = true
-    this.box.classList.add('award')
-    this.settled()
-    this.box.showModal()
-    this.book.turn(this.pages(), 0, 1, shut(at))
-    const show = new Ceremony(this.box, () => draw(place)), on = (what: string) => [...this.book.el.querySelectorAll<HTMLElement>(what)].at(-1)
-    const skip = h('button.skip', {}, 'Skip'), stop = (e: Event) => { e.preventDefault(); e.stopPropagation(); show.stop() }
-    this.box.append(skip)
-    this.box.addEventListener('click', stop, true)
-    this.box.addEventListener('cancel', stop, true)
-    try {
-      const mine = on('.slapped')!
+    const side = trunk.side(which)
+    this.fresh = place
+    await this.ceremony(place, side ? BACK : FRONT, () => new Ceremony(this.box, () => draw(place)), async (show) => {
+      const mine = this.on('.slapped')
       mine.style.visibility = 'hidden'
       await show.rise(this.book.el)
       await show.present(ownName(place.info).text)
+      const { laid } = this, size = laid!.size(mine)
+      let leave = () => { /* not yet */ }
+      const left = new Promise<void>((done) => { leave = done })
+      const button = this.box.querySelector('.skip')!
+      button.textContent = 'Put it on for me'
+      this.skip = () => { this.skip = undefined; leave() }
+      const to = await show.offer((big) => (size * (mine.currentCSSZoom ?? 1)) / big, (x, y) => { const p = laid!.at(x, y); return laid!.fits(p.x, p.y, size) }, left)
+      this.skip = undefined
+      button.textContent = 'Skip'
+      if (to) { const p = laid!.at(to.x, to.y); laid!.put(mine, p.x, p.y) }
       await show.slap(mine, this.book.el)
       await show.wait(750)
-      this.at = page
-      this.settled()
-      this.book.turn(this.pages(), side ? -1 : 1, 1)
-      on('.stuck')!.style.visibility = 'hidden'
+      this.leap(chapter(place), side ? -1 : 1)
+      this.on('.stuck').style.visibility = 'hidden'
       await show.wait(900)
       this.book.settle()
-      await show.slap(on('.stuck')!, this.book.el)
+      await show.slap(this.on('.stuck'), this.book.el)
       await show.wait(1500)
-    } catch (error) { if (error !== SKIPPED) console.error(error) }
+    }, done)
+  }
+  /** The last leg of journey `id` is travelled: its ticket goes in with the others, on top of the faded one that showed what was missing. */
+  async pocket(place: Place, id: string) {
+    const [at, side] = this.leaf(id), ticket = `.fare[data-id="${id}"][data-earned]`
+    if (this.box.open) return
+    let title = ''
+    await this.ceremony(place, FRONT, () => {
+      // As wide as it is on its page, so that it looks the same there.
+      this.at = at
+      this.side = side
+      this.book.turn(this.pages(), 0)
+      const mine = this.on(ticket), wide = mine.offsetWidth, large = Math.min((innerWidth * 0.92) / wide, 1.6 * (mine.currentCSSZoom ?? 1)), copy = mine.cloneNode(true) as HTMLElement
+      title = journeys().find(({ voyage }) => voyage.id === id)!.voyage.name
+      copy.style.cssText = `width:${wide}px;zoom:${large}`
+      return new Ceremony(this.box, () => copy.outerHTML, 'ticket')
+    }, async (show) => {
+      await show.rise(this.book.el)
+      await show.present(title)
+      this.leap(at, 1, side)
+      const mine = this.on(ticket), old = mine.cloneNode(true) as HTMLElement
+      mine.style.visibility = 'hidden'
+      old.removeAttribute('data-earned')
+      mine.before(old)
+      await show.wait(900)
+      this.book.settle()
+      await show.slap(mine, this.book.el)
+      old.remove()
+      await show.wait(1600)
+    })
+  }
+  /** What the button that skips does now, if it does not end everything. */
+  private skip?: () => void
+  private on(what: string) { return [...this.book.el.querySelectorAll<HTMLElement>(what)].at(-1)! }
+  private leap(at: number, way: 1 | -1, side = 0) {
+    this.at = at
+    this.side = side
+    this.settled()
+    this.book.turn(this.pages(), way, 1)
+  }
+  /** The closed book comes up, `acts` happens to it, and it goes away again. A tap anywhere is enough of that. */
+  private async ceremony(place: Place, at: number, begin: () => Ceremony, acts: (show: Ceremony) => Promise<void>, done?: () => void) {
+    pack()
+    this.wanted++
+    this.chosen = place
+    this.book.el.inert = true
+    this.box.classList.add('award')
+    this.box.showModal()
+    const show = begin()
+    this.at = at
+    this.side = 0
+    this.settled()
+    this.book.turn(this.pages(), 0, 1, shut(at))
+    const skip = h('button.skip', {}, 'Skip'), stop = (e: Event) => { e.preventDefault(); e.stopPropagation(); if ((e.target as Element).closest?.('.sheet')) return; if (this.skip) this.skip(); else show.stop() }
+    this.box.append(skip)
+    this.box.addEventListener('click', stop, true)
+    this.box.addEventListener('cancel', stop, true)
+    try { await acts(show) } catch (error) { if (error !== SKIPPED) console.error(error) }
+    this.fresh = this.skip = undefined
     show.end()
     skip.remove()
     this.box.removeEventListener('click', stop, true)
     this.box.removeEventListener('cancel', stop, true)
-    this.fresh = undefined
     this.box.classList.add('closing')
     this.book.settle()
     this.book.close(this.front(), () => {
       this.box.classList.remove('closing', 'award')
       this.book.el.inert = false
       this.box.close()
-      done()
+      done?.()
     })
   }
 
@@ -259,7 +327,7 @@ export class Logbook {
   private info = ({ place, id, kind }: Spread): SecretInfo | SightInfo => (kind === 'sight' ? place!.info.sights![id!] : place!.info.secrets[id!])
   /** Is there something on the second page, when the two do not lie side by side? */
   private halves(s: Spread, at: number) {
-    return s.id ? this.found(s) && !!this.info(s).more : !!s.place || [TITLE, CONTENTS, ABOUT, END].includes(at)
+    return s.id ? this.found(s) && !!this.info(s).more : !!s.place || [TITLE, CONTENTS, ABOUT, END].includes(at) || (at >= TICKETS && at < ABOUT && !!fares[(at - TICKETS) * 2 + 1])
   }
   /** The bookmarks and the piles of paper go along. What is further back sticks out on the left, what is still to come on the right. */
   private settled() {
@@ -319,7 +387,7 @@ export class Logbook {
     const s = spreads[this.at]
     if (this.at === FRONT) return [this.front()]
     if (this.at === BACK) return [this.back()]
-    const both = s.id ? this.thing(s) : s.place ? this.place(s.place) : this.at === TITLE ? this.title() : this.at === ABOUT ? this.about() : this.at === END ? this.end() : this.at === INDEX ? this.leaves() : this.contents()
+    const both = s.id ? this.thing(s) : s.place ? this.place(s.place) : this.at === TITLE ? this.title() : this.at === ABOUT ? this.about() : this.at >= TICKETS && this.at < ABOUT ? this.fares() : this.at === END ? this.end() : this.at === INDEX ? this.leaves() : this.contents()
     if (!narrow()) return both
     return [both[this.at === INDEX ? 0 : this.side]]
   }
@@ -340,11 +408,13 @@ export class Logbook {
     const all = family(world).filter((p) => !overview(p) && complete(this.progress, p))
     return collected.sort(all.map((p) => ({ path: p.path, day: day(p) }))).map((path) => lookup(path)!)
   }
+  /** The cover that was drawn last. */
+  private laid?: Laid
   /** Puts the stickers on a cover, on top of everything but the button to turn it over. A tap on one opens its page. */
   private stick(side: 0 | 1, cover: HTMLElement) {
-    const pile = h('div.art.outside', {}, ...trunk.pile(this.stickers(), side, (place) => this.show(chapter(place))))
+    const pile = h('div.art.outside.pile-of-stickers', {}, ...trunk.pile(this.stickers(), side, (place) => this.show(chapter(place))))
     cover.querySelector('.over')!.before(pile)
-    trunk.lay(cover, pile, side ? 8 : 5)
+    this.laid = trunk.lay(cover, pile, side ? 8 : 5, () => placed.all(), (path, at) => placed.put(path, at))
     return cover
   }
   private front() {
@@ -360,6 +430,21 @@ export class Logbook {
       h('p', {}, 'A place where everything is found puts on a show of its own.'),
       h('p.small', {}, 'A private hobby project, with no ties to any county or municipality.')),
       h('button.opener', { 'aria-label': 'Open the book at the last page', onclick: () => this.show(END, narrow() ? 1 : 0) }), h('button.over', { onclick: () => this.show(FRONT) }, 'Turn it over')))
+  }
+  /** The tickets: those that are earned, and what is missing for the others. A tap goes on with the journey. */
+  private fares() {
+    const got = (all: { voyage: Voyage }[]) => all.filter(({ voyage }) => earned(this.progress, voyage)).length, first = (this.at - TICKETS) * 2
+    return ([0, 1] as const).map((side) => {
+      const page = fares[first + side], start = !(first + side)
+      if (!page) return this.page(side, undefined, 'contents', false)
+      return this.page(side, undefined, 'contents', false, start && h('h2', { tabindex: '-1' }, 'Tickets'), start && h('p.fares-how', {}, 'Travel every leg of a journey, in any order and either way, and the ticket is yours. Tap one to get on.'),
+        page.first && h('h4', {}, page.land.info.name, h('small', {}, `${got(page.own)} of ${page.own.length}`)),
+        h('ol.fares', {}, ...page.some.map(({ at, voyage, land }) => {
+          const legs = travelled(this.progress, voyage), n = legs.filter(Boolean).length, when = earned(this.progress, voyage), stop = Math.max(0, legs.indexOf(false)), { port } = voyage.stops[stop]
+          const says = `${voyage.name}, ${voyage.from} to ${voyage.to}. ${when ? 'All of it travelled. Go again' : `${n} of ${legs.length} legs travelled. ${n ? 'Go on' : 'Start'}`} from ${port}`
+          return h('li', {}, fare({ voyage, land, legs, when, says, go: () => this.close(() => this.board({ at, voyage, stop })) }))
+        })))
+    })
   }
   /** The small print, after all the places. More of it can go on either page. */
   private about() {
@@ -380,8 +465,8 @@ export class Logbook {
   }
   private end() {
     const near = family(world).filter((p) => !overview(p)).map((place) => { const { sights, secrets } = score(this.progress, place, true), found = sights.found + secrets.found; return { place, found, left: sights.total + secrets.total - found } })
-      .filter(({ found, left }) => found && left).sort((a, b) => a.left - b.left).slice(0, 4)
-    const page = this.page(0, undefined, 'front', false, departures(near, (place) => this.show(chapter(place))), h('h2', { tabindex: '-1' }, 'The end, for now'), h('p', {}, 'More places are on their way.'), h('button.ask', { onclick: () => this.show(CONTENTS) }, 'Back to the contents'))
+      .filter(({ found, left }) => found && left).sort((a, b) => a.left - b.left).slice(0, 3)
+    const page = this.page(0, undefined, 'front', false, departures(near, (place) => this.show(chapter(place)), journeys().flatMap(({ at, voyage }) => [voyage, homeward(voyage)].map((voyage) => ({ at, voyage, stop: 0 }))), (p) => this.close(() => this.board(p))), h('h2', { tabindex: '-1' }, 'The end, for now'), h('p', {}, 'More places are on their way.'), h('button.ask', { onclick: () => this.show(CONTENTS) }, 'Back to the contents'))
     page.classList.add('last-page')
     page.prepend(platform())
     return [page, this.lining(1)]
@@ -414,8 +499,8 @@ export class Logbook {
   }
   /** Whether the account is there matters: then it is about every device. */
   private async empty() {
-    const n = this.progress.all().size
-    if (!await sure({ title: 'Start again?', text: `This empties your Wanderbook${this.shared() ? ' here, in your account and on your other devices' : ''}: ${n} ${n === 1 ? 'find' : 'finds'}. You can bring ${n === 1 ? 'it' : 'them'} back from this page for ${KEEP} days.`, go: 'Empty my book', stay: 'Keep my finds', word: 'empty' })) return
+    const all = [...this.progress.all().keys()], n = all.filter((key) => !key.startsWith(JOURNEYS)).length, trips = n < all.length ? ' and your journeys' : ''
+    if (!await sure({ title: 'Start again?', text: `This empties your Wanderbook${this.shared() ? ' here, in your account and on your other devices' : ''}: ${n} ${n === 1 ? 'find' : 'finds'}${trips}. You can bring ${n === 1 && !trips ? 'it' : 'them'} back from this page for ${KEEP} days.`, go: 'Empty my book', stay: 'Keep my finds', word: 'empty' })) return
     if (!this.progress.clear() && !(await sure({ title: 'This cannot be undone', text: 'Your browser does not let us keep a copy, so your finds would be gone for good.', go: 'Empty it for good', stay: 'Keep my finds', word: 'for good' }) && this.progress.clear(true))) return
     parties.clear()
     this.show(this.at, this.side, true)
@@ -497,7 +582,7 @@ export class Logbook {
     }
     return [
       this.page(0, undefined, 'contents', false, h('h2', { tabindex: '-1' }, 'Contents'), tree),
-      this.page(1, undefined, 'contents', false, right, h('p.covers', {}, h('button.ask', { onclick: () => this.show(INDEX) }, 'Index'), h('button.ask', { onclick: () => this.show(FRONT) }, 'Front cover'), h('button.ask', { onclick: () => this.show(BACK) }, 'Back cover'), h('button.ask', { onclick: () => this.show(ABOUT) }, 'About this book'))),
+      this.page(1, undefined, 'contents', false, right, h('p.covers', {}, h('button.ask', { onclick: () => this.show(TICKETS) }, 'Tickets'), h('button.ask', { onclick: () => this.show(INDEX) }, 'Index'), h('button.ask', { onclick: () => this.show(FRONT) }, 'Front cover'), h('button.ask', { onclick: () => this.show(BACK) }, 'Back cover'), h('button.ask', { onclick: () => this.show(ABOUT) }, 'About this book'))),
     ]
   }
   /** A first look at a place: where it is, how far along it is, and its stamps. */

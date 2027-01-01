@@ -1,7 +1,7 @@
 // Logging in, for who wants the same Wanderbook on several devices. Google says who it is, Supabase keeps the finds.
 // How to set it up is in docs/accounts.md. Without a server in server.json there is nothing to log in to, and nothing to see.
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { before, bookmarks, collected, onKept, parties, type Progress } from './progress'
+import { before, bookmarks, collected, onKept, parties, placed, type Progress } from './progress'
 import { Sync, type Remote } from './sync'
 import server from './server.json'
 
@@ -29,13 +29,13 @@ export class Account {
 
   constructor(private progress: Progress, now: (key: string) => string, private say: (text: string) => void, private ask: (question: { title: string; text: string; go: string; stay: string }) => Promise<boolean>) {
     this.sync = new Sync({
-      read: () => ({ found: Object.fromEntries(progress.all()), bookmarks: [...bookmarks.all()], parties: parties.all(), stickers: collected.all(), before: before.get() }),
+      read: () => ({ found: Object.fromEntries(progress.all()), bookmarks: [...bookmarks.all()], parties: parties.all(), stickers: collected.all(), placed: placed.all(), before: before.get() }),
       write: (doc) => {
         this.applying = true
         try {
           // The finds last: they make everybody look at the rest.
           if (doc.before) before.put(doc.before)
-          bookmarks.replace(doc.bookmarks); parties.replace(doc.parties); collected.replace(doc.stickers)
+          bookmarks.replace(doc.bookmarks); parties.replace(doc.parties); collected.replace(doc.stickers); placed.replace(doc.placed ?? {})
           progress.replace(new Map(Object.entries(doc.found)))
           if (!doc.before) before.put(undefined)
         } finally { this.applying = false }
@@ -81,7 +81,10 @@ export class Account {
     }).catch((error) => { this.client = undefined; throw error })
   }
 
-  async start() {
+  /** When it is known what the account remembers. Without a connection, or without an account, that is at once or never: do not wait long. */
+  ready: Promise<void> = Promise.resolve()
+  start() { return (this.ready = this.begin()) }
+  private async begin() {
     if (!this.possible) return
     const fresh = this.code
     if (this.failed) this.say('You are not logged in. Your finds are still kept in this browser.')
@@ -165,7 +168,7 @@ export class Account {
   }
   private empty() {
     this.applying = true
-    try { bookmarks.replace([]); parties.replace([]); collected.replace([]); before.put(undefined); this.progress.replace(new Map()) } finally { this.applying = false }
+    try { bookmarks.replace([]); parties.replace([]); collected.replace([]); placed.replace({}); before.put(undefined); this.progress.replace(new Map()) } finally { this.applying = false }
   }
 
   private soon(ms: number) {

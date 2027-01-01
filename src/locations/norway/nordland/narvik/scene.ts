@@ -71,7 +71,7 @@ export default defineScene(place, {
     // The centre: plain blocks from the rebuilding, a dark hotel tower (not in front of the finish of the piste), the town hall and the stone church on its hill.
     for (const [c, w, h, d, x, z, turn] of [['#d9cdb8', 0.5, 0.55, 0.34, 0.72, 1.62, 0.3], ['#c9d3d6', 0.42, 0.62, 0.34, 1.62, 1.6, 0.2], ['#e3c9a4', 0.4, 0.48, 0.34, 0.74, 0.42, 0.2], ['#b9b3aa', 0.34, 0.5, 0.42, 1.5, 1.18, 0.1]] as [string, number, number, number, number, number, number][]) kit.block(root, c, w, h, d, x, z, { y: G, turn, roof: '#6a6d74' })
     kit.block(root, '#3c4654', 0.34, 1.5, 0.34, 0.62, 0.98, { y: G, floors: 8, bays: 3, trim: '#59687a', roof: '#2f3742', lit: 0.75, turn: 0.2 })
-    kit.block(root, '#e6dcc6', 0.62, 0.34, 0.24, 0.33, 0.24, { y: G, turn: 1.05, roof: '#8a4a3c' }) // the station
+    kit.block(root, '#e6dcc6', 0.62, 0.34, 0.24, 0.6, -0.37, { y: G, turn: 1.05, roof: '#8a4a3c' }) // the station, beside the rails
     {
       const ch = kit.group(root, -0.75, G, -1.6); ch.rotation.y = -0.4
       kit.disk(ch, '#8fae6a', 0.52, 0.08, 0, -0.01, 0, 0.42)

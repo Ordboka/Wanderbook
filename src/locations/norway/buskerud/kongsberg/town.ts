@@ -1,6 +1,7 @@
 // The town of Kongsberg: bridges, the station, houses along the streets, and the forest around it.
 import * as T from 'three'
 import type { Kit, P2 } from '@/engine/kit'
+import { carries } from '@/core/voyage'
 import { dice } from '@/engine/ease'
 import { GAMLEBRUA, JUMP, MINT, NYBRUA, R, SQUARE, STATION, deck, mid, own, river, ways } from './land'
 import type { Height } from './ways'
@@ -35,7 +36,7 @@ export function town(kit: Kit, root: T.Object3D, ground: Height) {
   const rail = ways.way('rail'), s = rail.dots.reduce((b, d, i) => (Math.hypot(d.x - STATION[0], d.z - STATION[1]) < Math.hypot(rail.dots[b].x - STATION[0], rail.dots[b].z - STATION[1]) ? i : b), 0), q = rail.dots[s], turn = Math.atan2(-q.dz, q.dx), side = Math.sign((STATION[0] - q.x) * -q.dz + (STATION[1] - q.z) * q.dx), put = (o: number): P2 => [q.x - q.dz * side * o, q.z + q.dx * side * o]
   { const [x, z] = put(0.8), g = kit.group(root, x, 0, z), [px, pz] = put(0.32), p = kit.group(root, px, 0, pz); g.rotation.y = turn + (side < 0 ? Math.PI : 0); p.rotation.y = turn
     stand(x, z, g.rotation.y, 1.16, 0.46).base(); const top = stand(x, z, g.rotation.y, 1.16, 0.46).y
-    const h = kit.group(g, 0, top, 0); kit.house(h, '#d9c08a', 0, 0, { w: 0.44, d: 1.14, h: 0.36, turn: Math.PI / 2, roof: '#6a4a42', door: false, pitch: 0.5 }); for (const v of [-1, 1]) { kit.box(h, '#fff8ec', 0.18, 0.29, 0.03, 0, 0, v * 0.22); kit.box(h, '#5a3528', 0.13, 0.25, 0.045, 0, 0, v * 0.22) } kit.sign(h, 'KONGSBERG', 0.07, 0, 0.3, 0.255, { bg: '#24507a', ink: '#ffffff' })
+    const h = carries(kit.group(g, 0, top, 0), 'sorland'); kit.house(h, '#d9c08a', 0, 0, { w: 0.44, d: 1.14, h: 0.36, turn: Math.PI / 2, roof: '#6a4a42', door: false, pitch: 0.5 }); for (const v of [-1, 1]) { kit.box(h, '#fff8ec', 0.18, 0.29, 0.03, 0, 0, v * 0.22); kit.box(h, '#5a3528', 0.13, 0.25, 0.045, 0, 0, v * 0.22) } kit.sign(h, 'KONGSBERG', 0.07, 0, 0.3, 0.255, { bg: '#24507a', ink: '#ffffff' })
     kit.box(p, '#c4bfb4', 1.9, 0.09, 0.2, 0, q.y - 0.05, 0); kit.box(p, '#f4f1ea', 1.9, 0.006, 0.025, 0, q.y + 0.04, -side * 0.075) }
 
   // ---------- houses, in rows along the streets, with their doors to them ----------

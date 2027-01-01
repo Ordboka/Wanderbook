@@ -1,3 +1,4 @@
+import { curved, onRails } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -23,7 +24,7 @@ export default defineScene(place, {
   view: { yaw: -26, pitch: 38, distance: D, target: [-0.4, 0, 1.6], portrait: { yaw: -62, pitch: 46, distance: 57, target: [-0.6, 5.6, 1.4] } },
   north: TILT,
   sky: { day: ['#8fb4d6', '#f3e6dc'] },
-  build({ kit, root, sound, sparks, secret, act, every, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, beyond, waters }) {
     const snow = '#f1f5f8', slate = '#59646e', brick = '#e0b260', stone = '#f0dfba', road = '#c3bcb4'
     kit.island(root, { r: 20, top: snow, squeeze: 1.19, z: 2 }); kit.land.reach = 23.8
     // Karl Johans gate, Stortingsgata with the trams, and the park with the ice between them.
@@ -704,13 +705,18 @@ export default defineScene(place, {
     for (const d of [-0.13, 0.13]) kit.path(root, '#7d7a7a', [[-16.7, TRAM + d], [-6, TRAM + d], [2, TRAM + d], [16.7, TRAM + d]], 0.035, { y: 0.04 })
     for (const n of [-1, 0, 1] as const) { vehicles.railcar(kit, tram, 'oslotram', { len: 1.18, h: 0.42, w: 0.44, y: 0.11, x: n * 1.2, nose: n }); kit.box(tram, snow, n ? 0.85 : 1.05, 0.04, 0.38, n * 1.12, 0.56, 0) }
     kit.rod(tram, '#33394a', [0.15, 0.6, 0], [-0.1, 0.9, 0], 0.014)
+    { // Tram 12 goes between the City Hall and the harbour.
+      const QUAY = [[-16, 12.4], [-13.6, 13.3], [-11.4, 13.66], [-8.4, 13.66], [-5, 13.64], [-3, 13.45], [0, 13.4], [6, 13.4], [14.6, 13.4]] as const, line = new T.CatmullRomCurve3(QUAY.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal')
+      for (const s of [-0.12, 0.12]) kit.path(root, '#7d7a7a', Array.from({ length: 81 }, (_, i): [number, number] => { const v = line.getPointAt(i / 80), d = line.getTangentAt(i / 80); return [v.x - d.z * s, v.z + d.x * s] }), 0.035, { y: 0.045 })
+      waters('tram-oslo', { lane: onRails([[curved(line, 0.05)]], [[0.2, 13.4, 'Kontraskjæret']]), size: 1.55, far: 2, across: true })
+    }
     // Christmas trees for sale, by the kiosk.
     for (const [x, z, h] of [[-0.75, 10.9, 0.62], [-0.2, 10.75, 0.78], [0.4, 10.85, 0.66], [0.95, 10.75, 0.72], [-0.45, 11.45, 0.55], [0.75, 11.4, 0.58]]) kit.spruce(root, x, z, h, 0, { snow: true })
     for (const x of [-1.1, 1.3]) kit.rod(root, '#6b5548', [x, 0, 11.1], [x, 1.05, 11.1], 0.025); for (let i = 0; i < 9; i++) kit.ball(root, kit.glow(['#ffd76a', '#ff8a6a', '#8fe0b0'][i % 3], '#f6e2a8', 1.7), 0.045, -1.1 + i * 0.3, 1.03 - 0.24 * Math.sin((i / 8) * Math.PI), 11.1); kit.sign(root, 'JULETRÆR', 0.22, 0.1, 0.28, 11.75, { bg: '#2f6b4a', ink: '#ffffff' })
     // Everybody who is just passing: trams, cars, people with parcels.
     for (const [x, z, a, c] of [[9.25, 3.4, Math.PI / 2, '#3b7ea1'], [9.25, -7, Math.PI / 2, '#c8553d'], [-0.95, -2.6, Math.PI / 2, '#e9e6df'], [-8.5, -10.7, Math.PI / 2, '#4f8f8b'], [9.25, 10.8, -Math.PI / 2, '#e2a63c'], [3.4, -8.95, 0, '#7a4d8c']] as const) { const g = kit.car(root, c, x, 0.03, z); g.rotation.y = a; g.userData.live = false }
-    for (const [x, z, c, a] of [[-7.6, 10.2, '#c8372d', 2.6], [-9.2, 10.4, '#3b7ea1', -2.4], [-9, 9.8, '#e2a63c', 0.8], [-5.6, 13.6, '#3f8f5b', 0.3], [-10.6, 13.3, '#d9708a', 0.2], [-1.3, 11.8, '#4a6a3a', 0.8], [1.5, 11.6, '#c8553d', -1.2], [14.6, 2.55, '#2f6fae', 2.6], [6.2, 12.2, '#8a5a9e', 0.5], [-3.6, -8.6, '#4f8f8b', 1.2], [2.6, -4.6, '#c8372d', -1.3], [12.9, 1.66, '#24406e', 0.4]] as const) { const g = doll(root, c, { hat: ['#ffffff', '#c8202f', '#ffd24a'][Math.floor(dice(x, z) * 3)], scarf: '#ffffff' }); g.position.set(x, 0.04, z); g.rotation.y = a; g.scale.setScalar(1.15); g.userData.live = false }
-    for (const [x, z] of [[-10.4, 10.7], [-6.2, 10.4], [-5.4, 13.8], [-1.6, 13.9], [5, 12.2], [11.4, 12.2], [15.3, -1.35], [12.4, -9.3], [-1.7, -9.3]]) kit.lamp(root, x, z, 0, 0.95)
+    for (const [x, z, c, a] of [[-7.6, 10.2, '#c8372d', 2.6], [-9.2, 10.4, '#3b7ea1', -2.4], [-9, 9.8, '#e2a63c', 0.8], [-5.6, 13.1, '#3f8f5b', 0.3], [-10.6, 12.9, '#d9708a', 0.2], [-1.3, 11.8, '#4a6a3a', 0.8], [1.5, 11.6, '#c8553d', -1.2], [14.6, 2.55, '#2f6fae', 2.6], [6.2, 12.2, '#8a5a9e', 0.5], [-3.6, -8.6, '#4f8f8b', 1.2], [2.6, -4.6, '#c8372d', -1.3], [12.9, 1.66, '#24406e', 0.4]] as const) { const g = doll(root, c, { hat: ['#ffffff', '#c8202f', '#ffd24a'][Math.floor(dice(x, z) * 3)], scarf: '#ffffff' }); g.position.set(x, 0.04, z); g.rotation.y = a; g.scale.setScalar(1.15); g.userData.live = false }
+    for (const [x, z] of [[-10.4, 10.7], [-6.2, 10.4], [-5.4, 13.05], [-1.6, 13.08], [5, 12.2], [11.4, 12.2], [15.3, -1.35], [12.4, -9.3], [-1.7, -9.3]]) kit.lamp(root, x, z, 0, 0.95)
     const ferry = vehicles.fjordBoat(kit, kit.live(root, 0, 0, 15.5), 1.9), cars = ['#c8372d', '#f4f1ea', '#2f6fae', '#3a3f4a'].map((c) => kit.car(root, c))
     const busy = Array.from({ length: 9 }, (_, i) => { const p = kit.person(root, 0, 0.05, 0, { coat: ['#c8553d', '#2f6fae', '#3f8f5b', '#e2a63c', '#7a4d8c'][i % 5], hat: ['#ffffff', '#c8202f', '#ffd24a', '#24406e'][i % 4], size: 1.1 }); if (i % 3 === 0) { kit.box(p.armR, '#c8202f', 0.1, 0.13, 0.13, 0.04, -0.3, 0); kit.box(p.armR, '#ffd76a', 0.105, 0.13, 0.025, 0.04, -0.3, 0) } return p })
     const ends = (g: T.Object3D, k: number, sc = 1) => g.scale.setScalar(sc * Math.max(0.01, Math.min(1, k * 14, (1 - k) * 14)))

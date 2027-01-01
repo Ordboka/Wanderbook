@@ -1,3 +1,4 @@
+import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
@@ -177,7 +178,7 @@ export default defineScene(place, {
     }
     // Strømsø church, and the station with its platform.
     { const g = kit.group(root, 1.6, floor(1.6, 6.2), 6.2); g.rotation.y = -0.5; kit.box(g, '#f6f3ea', 0.6, 0.45, 1, 0, 0, -0.2); kit.cut(g, '#f6f3ea', [[-0.3, 0], [0.3, 0], [0, 0.3]], 1, 0, 0.45, -0.2); for (const s of [-1, 1]) { kit.box(g, '#59626b', 0.46, 0.04, 1.08, s * 0.16, 0.6, -0.2).rotation.z = -s * 0.785; for (let i = 0; i < 3; i++) kit.box(g, kit.window, 0.03, 0.24, 0.1, s * 0.3, 0.12, -0.5 + i * 0.3) } kit.box(g, '#f6f3ea', 0.28, 0.85, 0.28, 0, 0, 0.36); kit.cone(g, '#59626b', 0.23, 0.6, 0, 0.85, 0.36, 4).rotation.y = Math.PI / 4 }
-    { const g = kit.group(root, -0.25, floor(-0.25, 3.87), 3.87); g.rotation.y = -0.58; kit.box(g, '#b3b1ab', 1.5, 0.12, 0.13, 0.05, -0.02, -0.275); kit.box(g, '#e6c98e', 0.95, 0.34, 0.36); kit.box(g, '#e6c98e', 0.32, 0.46, 0.4); for (let i = 0; i < 6; i++) kit.box(g, kit.window, 0.08, 0.15, 0.37, -0.4 + i * 0.16, 0.1, 0); kit.box(g, '#7a4a3a', 1.02, 0.05, 0.42, 0, 0.34, 0); kit.box(g, '#7a4a3a', 0.38, 0.05, 0.46, 0, 0.46, 0) }
+    { const g = carries(kit.group(root, -0.25, floor(-0.25, 3.87), 3.87), 'bergen'); g.rotation.y = -0.58; kit.box(g, '#b3b1ab', 1.5, 0.12, 0.13, 0.05, -0.02, -0.275); kit.box(g, '#e6c98e', 0.95, 0.34, 0.36); kit.box(g, '#e6c98e', 0.32, 0.46, 0.4); for (let i = 0; i < 6; i++) kit.box(g, kit.window, 0.08, 0.15, 0.37, -0.4 + i * 0.16, 0.1, 0); kit.box(g, '#7a4a3a', 1.02, 0.05, 0.42, 0, 0.34, 0); kit.box(g, '#7a4a3a', 0.38, 0.05, 0.46, 0, 0.46, 0) }
     const trees: [number, number, number][] = []
     for (let i = 0; i < 5200; i++) {
       const x = (dice(i, 1) * 2 - 1) * R, z = (dice(i, 2) * 2 - 1) * R, d = Math.hypot(x, z), y = floor(x, z), up = y > 1.3; if (d > R - 0.35 || wet(x, z) < 0.35 || (!up && d < 7 && dice(i, 3) < 0.75) || (up && y < 3 && dice(i, 4) > 0.5)) continue
@@ -188,14 +189,16 @@ export default defineScene(place, {
     // ---------- every day ----------
     const boats = ['#c8372d', '#f4f1ea', '#e9b23b'].map((c) => kit.boat(root, 0, 0, { len: 0.44, color: c })), lane = new T.CatmullRomCurve3(LANE.map(([x, z]) => V(x, 0.04, z)), true, 'centripetal'), p = V(0, 0, 0), w = V(0, 0, 0); lane.arcLengthDivisions = 1500
     const auto = Array.from({ length: 6 }, (_, i) => { const g = kit.car(root, ['#f4f1ea', '#c8372d', '#2f6fb0', '#59626b', '#e9b23b', '#3f9a5a'][i]); g.scale.setScalar(0.42); return g }), inside = motorway.near([3.55, PORTAL + 0.85])
-    const train = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'vy', { len: 0.54, h: 0.2, w: 0.16, nose })), FAST = 0.7, STOP = 5, there = [rail.near([0.05, 3.42]), rail.len - rail.near([0.05, 3.42])], full = (rail.len + 1.2) / FAST + STOP + 2, sum = (k: number) => k ** 3 - k ** 4 / 2
+    const train = ([1, 0, -1] as const).map((nose) => vehicles.railcar(kit, kit.live(root), 'vy', { len: 0.54, h: 0.2, w: 0.16, nose })), west = [0, 1, 2].map((i) => (i ? vehicles.railcar : vehicles.engine)(kit, kit.live(root), 'bergen', { len: 0.54, h: 0.2, w: 0.16 })), FAST = 0.7, STOP = 5, there = [rail.near([0.05, 3.42]), rail.len - rail.near([0.05, 3.42])], full = (rail.len + 1.2) / FAST + STOP + 2, sum = (k: number) => k ** 3 - k ** 4 / 2
     /** How far a train has come after `u` seconds, when it brakes, waits and starts again at the station. */
     const run = (u: number, stop: number) => { const a = (stop + 0.6) / FAST - 1, k = part(u, a, a + 2), q = part(u, a + 2 + STOP, a + 4 + STOP); return FAST * (u - 2 * sum(k) - Math.min(STOP, Math.max(0, u - a - 2)) - 2 * (q - sum(q))) - 0.6 }
     const swim = [0, 1, 2].map((i) => { const g = kit.live(root); kit.ball(g, '#f0c09a', 0.05, 0, 0.03, 0); kit.ball(g, ['#e2352c', '#ffd24a', '#3f9a5a'][i], 0.052, 0, 0.045, -0.005, 0.04); return g }), beach = north.curve.getPointAt(0.43), along = north.curve.getTangentAt(0.43), clouds = [[-6, -5, 0.8], [7, -6, 0.65]].map(([x, z, s]) => ({ g: kit.cloud(root, x, 7.2, z, s), x }))
     every((t) => {
       boats.forEach((b, i) => { const k = (t * 0.0062 + i / 3 + 0.12) % 1; lane.getPointAt(k, b.position); b.position.y = 0.04 + 0.01 * Math.sin(t * 2 + i); lane.getPointAt((k + 0.004) % 1, w); lane.getPointAt((k + 0.996) % 1, p); w.sub(p); b.rotation.y = Math.atan2(-w.z, w.x) })
       auto.forEach((g, i) => { const dir = i % 2 ? -1 : 1, k = (t * 0.045 + i / 6) % 1, s = dir > 0 ? k * inside : (1 - k) * inside; motorway.put(g, s, dir, dir * 0.115); show(g, ramp(s, 0.05, 0.4), 0.42) })
-      const q = t % (full * 2), back = q > full, d = run(q % full, there[back ? 1 : 0]), mid = back ? rail.len - d : d; train.forEach((g, i) => { const s = mid + (1 - i) * 0.55 * (back ? -1 : 1); rail.put(g, s, back ? -1 : 1, 0, -0.025); show(g, hold(s, 0.05, 0.35, rail.len - 0.35, rail.len - 0.05)) })
+      const q = t % (full * 2), back = q > full, d = run(q % full, there[back ? 1 : 0]), mid = back ? rail.len - d : d; for (const g of back ? train : west) g.visible = false
+      // The local one goes to Oslo, and the one to Bergen comes the other way.
+      ;(back ? west : train).forEach((g, i) => { const s = mid + (1 - i) * 0.55 * (back ? -1 : 1); rail.put(g, s, back ? -1 : 1, 0, -0.025); show(g, hold(s, 0.05, 0.35, rail.len - 0.35, rail.len - 0.05)) })
       swim.forEach((g, i) => { const a = -0.5 + 0.42 * i + 0.13 * Math.sin(t * 0.4 + i * 2), b = 0.5 + 0.09 * Math.cos(t * 0.4 + i * 2); g.position.set(beach.x + along.x * a + along.z * b, 0.03 + 0.012 * Math.sin(t * 3 + i), beach.z + along.z * a - along.x * b) }); clouds.forEach(({ g, x }, i) => (g.position.x = x + 0.7 * Math.sin(t * 0.07 + i * 3)))
     })
   },
