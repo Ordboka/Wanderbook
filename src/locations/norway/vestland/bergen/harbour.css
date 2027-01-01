@@ -1,31 +1,5 @@
-﻿.bergen-weather {
-  display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: 5px;
-  margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px dashed #99674477;
-  font: 600 15px/1.25 var(--title);
-  color: #184c5b;
-}
-.bergen-weather select {
-  min-width: 0;
-  padding: 5px 2px;
-  font: inherit;
-  color: inherit;
-  background: #fffcf3;
-  border: 1px solid #24536655;
-  border-radius: 5px;
-}
-.bergen-weather > button {
-  min-width: 0;
-  background: #1c5261;
-  color: #fff7de;
-  border-radius: 5px;
-  padding: 7px 2px;
-  font: inherit;
-}
-.bergen-weather > button:hover { background: #943c26 }
+.bergen-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px }
+.bergen-links button { color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px }
 dialog.bergen-journal {
   margin: auto;
   width: min(420px,92vw);
@@ -55,10 +29,10 @@ dialog.bergen-journal {
 .bergen-journal .gables i:nth-child(even) { background-color: #d69a35; height: 87% }
 .bergen-journal .gables i:nth-child(3n) { background-color: #346579 }
 .bergen-journal .gables i::after { content: ''; display: block; width: 6px; height: 8px; margin: 20px auto 0; background: #ffe7ac; box-shadow: -8px 12px #ffefcf,8px 12px #ffefcf }
-@media(max-width: 900px) {
-  .bergen-weather { grid-template-columns: 1fr 1.4fr; font-size: 14px; margin-top: 4px; padding-top: 4px }
-  .bergen-weather > button { padding: 6px 4px }
-}
 .harbour-stamps { list-style: none; padding: 0; margin: 10px 0; font-size: 14px }
 .harbour-stamps li { display: flex; justify-content: space-between; border-bottom: 1px dotted #c9a386; padding: 3px 0 }
 .harbour-stamps time { color: #873b20 }
+
+.bergen-clock { width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+.bergen-journal .city-news { list-style: none; padding: 0; font-size: 14px; line-height: 1.6; }
+.bergen-journal .resident { display: block; margin: 5px 0; color: inherit; text-align: left; text-decoration: underline; }

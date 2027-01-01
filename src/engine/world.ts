@@ -65,7 +65,7 @@ export type Pages = Map<string, [lat: number, lon: number] | undefined>
 export interface Visit {
   camera: T.Camera
   light: Light
-  view(target?: T.Vector3): void
+  view(target?: T.Vector3, distance?: number, pitch?: number): void
   found(id: string): boolean
   when(id: string): Date | undefined
   busy(): boolean

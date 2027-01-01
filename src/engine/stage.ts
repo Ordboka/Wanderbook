@@ -395,13 +395,13 @@ export class Stage {
     this.visit = null
     this.goal = { ...this.home, target: this.home.target.clone() }
   }
-  viewpoint(target?: T.Vector3) {
+  viewpoint(target?: T.Vector3, distance = 16, pitch = 27) {
     if (this.aboard || this.dive || this.partyOver) return
     this.recentre()
     if (target) {
       this.goal.target.copy(target)
-      this.goal.dist = 16 * this.fit()
-      this.goal.pitch = 27
+      this.goal.dist = distance * this.fit()
+      this.goal.pitch = pitch
     }
     if (calm.matches) this.eye = { ...this.goal, target: this.goal.target.clone() }
   }

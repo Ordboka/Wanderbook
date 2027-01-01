@@ -142,7 +142,7 @@ function mountPanel(place: Place, world: World) {
   hud!.localPanel(world.panel({
     camera: stage.camera,
     light: world.weather,
-    view: target => stage.viewpoint(target),
+    view: (target, distance, pitch) => stage.viewpoint(target, distance, pitch),
     found: id => progress.has(place.path, id),
     when: id => progress.when(place.path, id),
     busy: () => !!(world.running.length || (world.party && !world.party.over) || world.journey || logbook?.isOpen),

@@ -7,6 +7,8 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/en
 import { home } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
+import { pavement } from './pavement'
+import { promenade } from './street'
 import { harbour } from './harbour'
 
 export default defineScene(place, {
@@ -61,7 +63,13 @@ export default defineScene(place, {
     const wharf = frame(3.27, -2.64, 0.92), W = wharf.g, market = frame(4.65, 2.7), hood = frame(8.7, -3.5), shopAt = frame(9.8, 3.9), nordnes = frame(-6.9, -0.9)
     const bull = at(60.392, 5.323), stationAt = at(60.3963, 5.3286), upTo: [number, number] = [FLOYEN[0] - 0.9, FLOYEN[1] - 0.15]
     const herd: [number, number] = [FLOYEN[0] - 1.5, FLOYEN[1] + 2.1], hutAt: [number, number] = [-1.2, 19.9], trold = at(60.32, 5.3297)
-    const keep: [number, number, number][] = [[...lake, 1.95], [3.55, 4.4, 0.6], [...bull, 2.1], [bull[0] - 1.2, bull[1] + 1.3, 1.3], [...market.to(0.3, -0.6), 2], [...market.to(0.3, 0.8), 1.7], [...nordnes.to(-1.2, 0.2), 1.3], [...nordnes.to(0.6, 0.3), 1.3], [...nordnes.to(2.2, 0.3), 1.3], [...stationAt, 1.2], ...[[0, 0], [1.3, 1.2], [1.2, 2.2], [0, 2.3], [-1.2, 2.5], [-2.6, 2.7]].map(([u, v]): [number, number, number] => [...shopAt.to(u, v), 1.15]), [-0.9, 10.7, 1.2], [...at(60.3925, 5.32), 1.2], [...at(60.4, 5.3041), 1.3], [-5.25, -1.95, 0.9], [...hood.to(0, 0), 2.4], [...hood.to(-1.8, 0.4), 1.5], [...hutAt, 1.6], [...trold, 1.3], [...herd, 1.1], [-1.4, -5.3, 1.1], [-2.6, -7.1, 1.6], ...[-3.5, -2, -0.5, 1, 2.5, 3.6].map((u): [number, number, number] => [...wharf.to(u, 0.4), 1.45]), [...wharf.to(-1.45, -1.6), 1]]
+    const keep: [number, number, number][] = [[...lake, 1.95], [3.55, 4.4, 0.6], [...bull, 2.1], [bull[0] - 1.2, bull[1] + 1.3, 1.3], [...market.to(0.3, -0.6), 2], [...market.to(0.3, 0.8), 1.7], [...nordnes.to(-1.2, 0.2), 1.3], [...nordnes.to(0.6, 0.3), 1.3], [...nordnes.to(2.2, 0.3), 1.3], [...stationAt, 1.2], ...[[0, 0], [-0.55, 1.25], [-1.4, 1.55], [0.4, 1.4], [1.3, 1.2], [1.2, 2.2], [0, 2.3], [-1.2, 2.5], [-2.6, 2.7]].map(([u, v]): [number, number, number] => [...shopAt.to(u, v), 1.15]), [-0.9, 10.7, 1.2], [...at(60.3925, 5.32), 1.2], [...at(60.4, 5.3041), 1.3], [-5.25, -1.95, 0.9], [...hood.to(0, 0), 2.4], [...hood.to(-1.8, 0.4), 1.5], [...hutAt, 1.6], [...trold, 1.3], [...herd, 1.1], [-1.4, -5.3, 1.1], [-2.6, -7.1, 1.6], ...[-3.5, -2, -0.5, 1, 2.5, 3.6].map((u): [number, number, number] => [...wharf.to(u, 0.4), 1.45]), [...wharf.to(-1.45, -1.6), 1]]
+    // Reserve the full pedestrian route before placing infill houses and trees.
+    for (const [left, right, back, front] of pavement) {
+      for (let x = left; x <= right + 0.4; x += 0.4)
+        for (let z = back; z <= front + 0.4; z += 0.4)
+          keep.push([...wharf.to(x, z), 0.79])
+    }
     const busy = (x: number, z: number, m = 0) => keep.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + m)
     const rail = (x: number, z: number) => { const dx = upTo[0] - stationAt[0], dz = upTo[1] - stationAt[1], k = Math.min(1.05, Math.max(0, ((x - stationAt[0]) * dx + (z - stationAt[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - stationAt[0] - dx * k, z - stationAt[1] - dz * k) < 0.75 }
 
@@ -333,8 +341,10 @@ export default defineScene(place, {
     }
 
     // ---------- people, stalls, boats ----------
-    ;['#e8402f', '#f6f1e2', '#e8402f', '#f6f1e2'].forEach((c, i) => { const x = 0.35 + (i % 2) * 1, z = -1.8 + Math.floor(i / 2) * 1.05; kit.box(market.g, '#c9a679', 0.7, 0.3, 0.45, x, G, z); for (const k of [-0.3, 0.3]) kit.rod(market.g, '#8a6a4c', [x + k, G, z], [x + k, G + 0.8, z], 0.02); const r = kit.box(market.g, c, 0.86, 0.06, 0.72, x, G + 0.78, z); r.rotation.x = 0.15; for (let k = 0; k < 4; k++) kit.ball(market.g, k % 2 ? '#f08a6a' : '#b9c9d2', 0.07, x - 0.24 + k * 0.16, G + 0.33, z + 0.08, 0.035) })
-    const walkers = ['#ffc928', '#2f8fd0', '#e0442f', '#ffc928', '#5b9a63', '#ffc928', '#8a5a9e'].map((c, i) => kit.person(W, [-3.9, -0.7, 0, 0.9, 1.8, 2.5, 3.7][i], G + 0.04, 1.25 + 0.2 * dice(i, 6), { coat: c, hat: c, size: 0.95, turn: (dice(i, 7) - 0.5) * 2 }))
+    ;['#e8402f', '#f6f1e2', '#e8402f', '#f6f1e2'].forEach((c, i) => { const x = 0.75 + (i % 2) * 0.88, z = -1.8 + Math.floor(i / 2) * 1.05; kit.box(market.g, '#c9a679', 0.7, 0.3, 0.45, x, G, z); for (const k of [-0.3, 0.3]) kit.rod(market.g, '#8a6a4c', [x + k, G, z], [x + k, G + 0.8, z], 0.02); const r = kit.box(market.g, c, 0.86, 0.06, 0.72, x, G + 0.78, z); r.rotation.x = 0.15; for (let k = 0; k < 4; k++) kit.ball(market.g, k % 2 ? '#f08a6a' : '#b9c9d2', 0.07, x - 0.24 + k * 0.16, G + 0.33, z + 0.08, 0.035) })
+    const walkers = ['#ffc928', '#2f8fd0', '#e0442f', '#2878bb', '#5b9a63', '#f5ae33', '#8a5a9e', '#d84532', '#43557a', '#49a592'].map((coat, i) =>
+      kit.person(W, 0, G + 0.04, 1.25, { coat, hat: i === 3 ? '#ffce27' : i % 2 ? coat : undefined,
+        hair: i === 0 || i === 8 ? '#efdbb3' : '#6e3b27', size: i === 3 || i === 7 ? 0.93 : 1.13 }))
     const shades = walkers.map((w, i) => {
       const u = kit.live(w.g, 0.1, 0.32, 0.03)
       kit.rod(u, '#4a3a34', [0, 0, 0], [0, 0.42, 0], 0.012)
@@ -342,6 +352,7 @@ export default defineScene(place, {
       return u
     })
     const port = harbour(world, W, market.g, shades)
+    promenade(world, port, W, walkers, (x, z) => (ground(...wharf.to(x, z)) + 0.045) / 0.92)
     const boats = ([[...wharf.to(-1.6, 3.2), '#e8f0f2', 1.4, FACE], [...wharf.to(0.3, 2.9), '#c8372d', 1.1, FACE + 0.4], [-5.6, -4, '#f6e7c4', 1.1, FACE + 3], [-9.6, 2.7, '#d9702c', 1.7, FACE - 0.8], [-10.4, -11.5, '#2f5f7c', 1.9, 1.1], [-14.5, -9, '#f6e7c4', 1.3, 2.2], [-6.9, 11.2, '#e8f0f2', 0.9, -0.5]] as [number, number, string, number, number][]).map(([x, z, color, len, turn]) => kit.boat(root, x, z, { color, len, turn }))
     const gulls = [0, 1, 2].map(() => kit.gull(root, 0, 3, 0, 1.2))
     every((t) => {
@@ -405,10 +416,17 @@ export default defineScene(place, {
     for (let i = 0; i < 7; i++) kit.rod(railway, '#f6f1e2', [0.36 + i * 0.26, DECK, EDGE], [0.36 + i * 0.26, DECK + 0.2, EDGE], 0.012); kit.rod(railway, '#f6f1e2', [0.36, DECK + 0.2, EDGE], [1.94, DECK + 0.2, EDGE], 0.018)
     const riders = ([['#e9b23b', '#6d4630', 0.66, 1.1], ['#3b7ea1', '#e0b04a', 1.02, 1.2], ['#d8573c', '#2b2024', 1.34, 0.85], ['#8a5a9e', '#b9b2a8', 1.66, 1.15]] as const).map(([coat, hair, x, size]) => ({ p: kit.person(line, 0, 0, 0, { coat, hair }), x, size })), camera = kit.live(riders[1].p.g, 0, 0.42, 0.17), gaze = kit.live(line)
     kit.box(camera, '#26242c', 0.12, 0.08, 0.05)
+    const commuter = kit.person(line, 1.8, DECK, top.z, { coat: '#ffc928', hat: '#287d95' })
+    commuter.g.name = 'Missed the tram'
+    commuter.g.visible = true
     act('funicular', line, {
       seconds: 12.5,
       cues: [[0.1, () => sound.tune('86:.5 86', { bpm: 300, vol: 0.12 })], [0.6, () => sound.glide(90, 170, { dur: 4, type: 'triangle', vol: 0.1 })], [4.8, () => sound.tune('79 84', { bpm: 260 })], [6.6, () => sound.tune('67:.5 72:.5 76:.5 79:2', { bpm: 170, voice: 'glass', vol: 0.12 })], ...[7.4, 8.2].map((s): [number, () => void] => [s, () => { sound.note(96, { voice: 'wood', dur: 0.05, vol: 0.12 }); sparks.burst(camera.getWorldPosition(new T.Vector3()), { n: 8, colors: ['#ffffff'], speed: 0.4, up: 0.3, life: 0.4 }) }]), [9.7, () => sound.tune('86:.5 86', { bpm: 300, vol: 0.1 })], [10, () => sound.glide(170, 90, { dur: 2.1, type: 'triangle', vol: 0.08 })]],
       play(t) {
+        commuter.g.position.x = 1.87
+        commuter.g.rotation.y = 0
+        commuter.walk(0, 0)
+        commuter.armR.rotation.z = 0
         const k = ramp(t, 0.5, 4.7) - ramp(t, 9.9, 12.3), d = track.getTangentAt(0.03 + 0.94 * k)
         track.getPointAt(0.03 + 0.94 * k, tram.position)
         tram.rotation.x = Math.atan2(d.y, -d.z)
@@ -427,6 +445,18 @@ export default defineScene(place, {
         const see = ramp(t, 0.5, 5.9)
         gaze.position.copy(track.getPointAt(0.03 + 0.94 * ramp(t, 0.5, 4.7))); gaze.position.z += 2 * see; gaze.position.y -= 0.5 * see
       },
+      idle() {
+        const t = port.awake() && port.city.hour < 22 ? port.city.daylight % 36 : 0
+        const u = 0.03 + 0.94 * hold(t, 1, 7, 9, 15)
+        track.getPointAt(u, tram.position)
+        const tangent = track.getTangentAt(u)
+        tram.rotation.x = Math.atan2(tangent.y, -tangent.z)
+        commuter.g.position.x = 1.8 - 1.24 * hold(t, 9, 10.6, 13, 15.7)
+        commuter.g.rotation.y = -1.55 * hold(t, 8, 9, 12.6, 13) + 1.55 * hold(t, 12.6, 13, 15.7, 16.3)
+        commuter.head.rotation.x = 0.42 * hold(t, 13, 14, 18, 19)
+        commuter.walk(t * 16, hold(t, 9, 9.2, 10.4, 10.6) + hold(t, 13, 13.3, 15.5, 16))
+        commuter.armR.rotation.z = hold(t, 10.5, 11, 12, 12.5) * (2.4 + 0.45 * Math.sin(t * 13))
+      },
       // Round the back while it climbs: what people ride it for is the view from the top.
       walk: [[0, 0, 27], [0.5, 0, 27], [5.9, -205, 34, 0.58]],
       focus: 0.34, look: gaze, photo: 7.6,
@@ -442,6 +472,22 @@ export default defineScene(place, {
       for (const s of [-1, 1]) { kit.tube(head, '#8a7a5c', [[0, 0.04, s * 0.02], [-0.03, 0.12, s * 0.03], [-0.1, 0.13, s * 0.04]], 0.012); kit.ball(head, '#1f1a22', 0.01, 0.05, 0.015, s * 0.036) }
       kit.ring(g, '#2f6fb0', 0.055, 0.014, 0.12, 0.3, 0).rotation.y = Math.PI / 2
       return { g, head, y: g.position.y }
+    })
+    const goatherd = kit.person(meadow, 0, 0, -0.3, { coat: '#bb412c', hat: '#ffc928' })
+    goatherd.g.name = 'Goat keeper'
+    every(() => {
+      const t = port.active('goats') ? port.city.daylight - port.city.outing : 0
+      const goat = goats[0], run = hold(t, 3, 6, 9, 13)
+      goat.g.position.x = -0.35 - 1.43 * run
+      goat.g.rotation.y = 0.3 + 2.84 * hold(t, 2, 3, 8.5, 9)
+      if (run)
+        goat.g.position.y = ground(herd[0] + goat.g.position.x, herd[1] + 0.1) - meadow.position.y + 0.13 * Math.abs(Math.sin(t * 8)) * 4 * run * (1 - run)
+      else goat.g.position.y = goat.y
+      goatherd.g.position.x = -2.1 * hold(t, 5, 8.6, 9, 14)
+      goatherd.g.position.y = ground(herd[0] + goatherd.g.position.x, herd[1] - 0.3) - meadow.position.y
+      goatherd.g.rotation.y = -1.5 * hold(t, 4, 5, 8, 9) + 1.5 * hold(t, 8, 9, 14, 15)
+      goatherd.walk(t * 12, 0.7 * hold(t, 5, 5.5, 13.5, 14))
+      goatherd.armR.rotation.z = 2 * hold(t, 7, 8, 9, 10)
     })
     secret('goats', meadow, {
       seconds: 5.5,
@@ -520,6 +566,7 @@ export default defineScene(place, {
     kit.lathe(sleeper.g, '#dfe9f2', [[0.13, 0.04], [0.1, 0.2], [0, 0.22]], 0, 0, 0, 10); kit.cone(sleeper.head, '#6f9fd0', 0.09, 0.2, 0, 0.1, -0.02); kit.ball(sleeper.head, '#fff', 0.03, 0, 0.31, -0.02)
     const broom = kit.live(sleeper.g, 0.1, 0.18, 0.06); kit.rod(broom, '#9a6a3c', [0, 0, 0], [0.03, 0.55, -0.14], 0.015); kit.box(broom, '#e0b04a', 0.1, 0.14, 0.06, 0.03, 0.53, -0.14)
     const roll = (at: number) => { for (const [d, v] of [[0, 0.2], [0.14, 0.1], [0.28, 0.2], [0.35, 0.1], [0.42, 0.2]]) sound.hiss({ from: 420, to: 180, dur: 0.09, vol: v, delay: at + d }) }
+    const cadets = [drummer, ...troop]
     secret('buekorps', corps, {
       seconds: 9,
       cues: [...Array.from({ length: 12 }, (_, i): [number, () => void] => [0.2 + i * 0.62, () => { roll(0); sound.note(36, { voice: 'wood', dur: 0.12, vol: 0.2 }) }]), [2.7, () => sound.glide(300, 180, { dur: 0.5, type: 'sawtooth', vol: 0.06 })], [4.3, () => sound.tune('60 64 67', { bpm: 300, voice: 'brass' })], [7.2, () => { sound.tune('67:.5 67:.5 72:2', { bpm: 260, voice: 'brass', vol: 0.1 }); sparks.burst(corps.localToWorld(new T.Vector3(-0.2, 1, 0)), { n: 36 }) }]],
@@ -545,7 +592,27 @@ export default defineScene(place, {
         if (join < 0.5) { sleeper.armL.rotation.set(-2.5 + 0.5 * Math.sin(t * 16), 0, 0); sleeper.armR.rotation.x = -2.5 + 0.5 * Math.cos(t * 16) }
         broom.visible = join > 0.4
       },
-      idle(t) { const b = Math.max(0, Math.sin(t * 0.9)) > 0.3 ? 1 : 0; drummer.armL.rotation.x = -0.7 + b * 0.35 * Math.sin(t * 16); drummer.armR.rotation.x = -0.7 - b * 0.35 * Math.sin(t * 16) },
+      idle(t, dt) {
+        // The youngest cadet falls behind, then scampers back into line.
+        const march = port.active('buekorps') ? port.city.daylight - port.city.parade : 0
+        const stride = hold(march, 1, 6, 9, 14)
+        const turn = hold(march, 6, 7, 14, 15)
+        const moving = 4 * stride * (1 - stride)
+        cadets.forEach((p, i) => {
+          const delay = i === 4 ? 0.48 * hold(march, 2, 4, 5, 6) : 0
+          p.g.visible = true
+          p.g.scale.setScalar([1.55, 1.5, 1.3, 1.3, 0.95][i])
+          p.g.position.x = (i ? 0.1 + i * 0.5 : 0) - 2.2 * stride + delay
+          p.g.position.y = delay * 0.2 * Math.abs(Math.sin(march * 14))
+          p.g.rotation.y = -1.5 + 3 * turn
+          p.walk(march * (delay ? 16 : 10), moving * 0.85)
+        })
+        const beat = 0.38 * Math.sin(t * 16) * (moving || 0.25)
+        drummer.armL.rotation.x = -0.7 + beat
+        drummer.armR.rotation.x = -0.7 - beat
+        if (moving > 0.2 && Math.floor(march * 3) !== Math.floor((march - dt) * 3))
+          port.cue(drummer.g, (pan, v) => sound.hiss({ from: 450, to: 160, dur: 0.09, pan, vol: v * 0.08 }))
+      },
       focus: 0.19, look: [0, 2.1, 0], photo: 5.8,
     })
 
@@ -597,9 +664,30 @@ export default defineScene(place, {
     // ---------- the one-skilling bun ----------
     const slope = (u: number, v: number) => ground(...shopAt.to(u, v)), by = slope(0, 0.7) - 0.02
     kit.box(shopAt.g, '#9a958c', 1.5, 1, 1.5, 0, by - 0.98, -0.1)
-    kit.house(shopAt.g, '#e7a7a0', 0.1, -0.35, { w: 0.9, d: 0.8, h: 0.75, y: by, roof: '#6d4a3c' }); kit.sign(shopAt.g, 'BAKERI', 0.2, 0.1, by + 0.78, 0.09, { bg: '#7a3f35', ink: '#fff6df' })
+    kit.house(shopAt.g, '#e7a7a0', 0.1, -0.35, { w: 0.9, d: 0.8, h: 0.75, y: by, roof: '#6d4a3c' }); kit.sign(shopAt.g, 'BAKERI', 0.2, 0.1, by + 0.89, 0.12, { bg: '#7a3f35', ink: '#fff6df' })
     const shop = kit.live(shopAt.g, 0, by, 0)
     kit.box(shop, '#c9a679', 0.5, 0.25, 0.26, -0.35, 0, 0.42)
+    // Striped canvas over the serving hatch and a stone path down the hillside.
+    for (let i = -3; i <= 3; i++) {
+      const cloth = i % 2 ? '#fdf3d3' : '#a7312c'
+      kit.box(shop, cloth, 0.16, 0.043, 0.42, i * 0.16, 0.69, 0.22).rotation.x = 0.24
+      kit.box(shop, cloth, 0.16, 0.11, 0.04, i * 0.16, 0.59, 0.42)
+    }
+    for (let i = 0; i < 7; i++) {
+      const z = 0.75 + i * 0.18
+      for (let j = 0; j < 4; j++) {
+        const x = -0.72 + j * 0.25
+        const level = Math.max(slope(x + 0.13, z - 0.09), slope(x - 0.13, z - 0.09)) - by
+        kit.box(shop, (i + j) % 2 ? '#beaa91' : '#cbb79f', 0.247, 0.32, 0.184, x, level - 0.30, z)
+      }
+    }
+    for (const [x, z] of [[0.65, 0.63], [-1, 0.8], [-1.15, 1.36], [0.42, 1.47]]) {
+      const y = slope(x, z) - by
+      kit.disk(shop, '#a4472d', 0.115, 0.25, x, y - 0.08, z, 0.16)
+      kit.ball(shop, '#31613c', 0.16, x, y + 0.18, z, 0.09, 0.16)
+      for (let i = 0; i < 6; i++) kit.ball(shop, i % 2 ? '#ffd858' : '#fff8ea', 0.044,
+        x + Math.sin(i * 2.4) * 0.105, y + 0.25, z + Math.cos(i * 2.4) * 0.09)
+    }
     const wheel = kit.live(shop), bun = kit.live(wheel)
     { const crust = kit.disk(bun, '#c98645', 0.2, 0.12); crust.rotation.x = Math.PI / 2; crust.position.z = -0.06
       for (const s of [-1, 1]) kit.tube(bun, '#7a4420', Array.from({ length: 19 }, (_, k): [number, number, number] => { const r = 0.185 - k * 0.0095; return [Math.cos(k * 0.85) * r, Math.sin(k * 0.85) * r, s * 0.062] }), 0.013)
@@ -610,10 +698,24 @@ export default defineScene(place, {
     const guest = kit.person(shop, -2.7, slope(-2.7, 2.9) - by, 2.9, { coat: '#2f8fd0', hat: '#ffc928', size: 1.5, turn: 0.9 })
     const coin = kit.live(shop); kit.disk(coin, '#f2c33c', 0.13, 0.035, 0, 0, 0, 0.13, 18).rotation.x = Math.PI / 2; kit.disk(coin, '#d39a24', 0.09, 0.045, 0, 0, -0.005, 0.09, 18).rotation.x = Math.PI / 2
     const tray = new T.Vector3(-0.35, 0.44, 0.42), spot = new T.Vector3()
+    const buns = Array.from({ length: 6 }, (_, i) => {
+      const roll = kit.live(shop, -0.51 + 0.16 * (i % 3), 0.31, 0.34 + 0.15 * Math.floor(i / 3))
+      kit.ball(roll, '#df913a', 0.077, 0, 0, 0, 0.06, 0.07)
+      kit.ring(roll, '#834721', 0.042, 0.01, 0, 0.049, 0).rotation.x = Math.PI / 2
+      return roll
+    })
     secret('skilling', shop, {
       seconds: 8.5,
       cues: [[0.4, () => sound.glide(400, 900, { dur: 0.2 })], [0.9, () => sound.glide(800, 200, { dur: 2.8, type: 'triangle', vol: 0.08 })], [1.2, () => sound.glide(500, 720, { dur: 0.3, type: 'triangle', vol: 0.09 })], [3.9, () => { sound.note(40, { voice: 'wood', vol: 0.25 }); sparks.burst(shopAt.world(-1.9, 0.7, 2.7), { n: 30, colors: ['#ffffff', '#fff3dc', '#a8622d'], up: 1.8 }) }], [5, () => sound.tune('91 96', { bpm: 400, voice: 'glass' })], [6, () => sound.tune('88 93:2', { bpm: 380, voice: 'glass' })]],
       play(t) {
+        guest.armL.rotation.x = 0
+        baker.armL.rotation.z = guest.head.rotation.x = 0
+        wheel.visible = baker.g.visible = true
+        buns.forEach(b => b.visible = false)
+        guest.g.position.set(-2.7, slope(-2.7, 2.9) - by, 2.9)
+        guest.g.rotation.y = 0.9
+        guest.walk(0, 0)
+        baker.armR.rotation.x = 0
         const k = part(t, 0.7, 3.8) ** 1.25, big = 1 + 1.6 * k, gone = 1 - ramp(t, 7.4, 7.8), back = t > 7.9
         lane.getPointAt(k, spot); const r = 0.2 * big, d = lane.getTangentAt(Math.min(0.999, k))
         if (back || t < 0.4) { wheel.position.copy(tray); wheel.scale.setScalar(back ? Math.max(0.01, pop(part(t, 7.9, 8.4))) : 1); wheel.rotation.set(0, 0, 0); bun.rotation.z = 0 }
@@ -628,18 +730,24 @@ export default defineScene(place, {
         baker.g.scale.setScalar(Math.max(0.01, 1.4 * (back ? pop(part(t, 7.9, 8.4)) : gone)))
         baker.g.rotation.y = t < 1.3 || back ? 0 : moving ? Math.atan2(e.x, e.z) : -0.9
         baker.walk(t * 17, moving ? 1 : 0); if (moving) { baker.armL.rotation.x = -2.6; baker.armR.rotation.x = -2.6 + 0.3 * Math.sin(t * 20) }
-        const g = pop(part(t, 1.6, 2)) * gone; guest.g.visible = g > 0.02; guest.g.scale.setScalar(Math.max(0.01, 1.5 * g))
+        guest.g.visible = true; guest.g.scale.setScalar(1.5)
         guest.armL.rotation.z = -2.4 * hold(t, 2.8, 3.2, 4.6, 4.9); guest.armR.rotation.z = -guest.armL.rotation.z; guest.g.position.y = slope(-2.7, 2.9) - by + 0.25 * hop(t, 3.8, 4.2)
         const f = part(t, 5, 6); coin.visible = f > 0 && t < 7.4
         coin.scale.setScalar(1.5); coin.position.set(lerp(-2.6, baker.g.position.x, f), lerp(G - by + 0.9, baker.g.position.y + 0.95, f) + 1.3 * hop(f, 0, 1), lerp(3, baker.g.position.z + 0.1, f)); coin.rotation.y = t * 11
         baker.armR.rotation.z = 2.5 * hold(t, 5.6, 5.9, 7.2, 7.5)
       },
-      idle(t) { wheel.rotation.z = 0.12 * Math.sin(t * 2.2) },
+      idle(time) {
+        wheel.rotation.z = 0.12 * Math.sin(time * 2.2)
+        guest.g.visible = wheel.visible = false
+        baker.g.visible = port.city.open('bakery')
+        buns.forEach((b, i) => b.visible = baker.g.visible && i < port.city.stock.bakery)
+        baker.armR.rotation.x = port.city.queues.bakery.length ? -1.4 : 0
+      },
       focus: 0.22, look: [-0.9, 1.5, 1.7], photo: 3.5,
     })
 
     // ---------- Bryggen: stockfish for the loft ----------
-    const hoist = kit.live(W, -2.81, G + 0.04, 1.22), tan = '#dcc48e', oak = '#6e523b', topY = 2.42
+    const hoist = kit.live(W, -2.81, G + 0.04, 0.94), tan = '#dcc48e', oak = '#6e523b', topY = 2.42
     kit.box(hoist, oak, 0.09, 0.09, 0.85, 0, topY, -0.32); kit.box(hoist, oak, 0.8, 0.08, 0.08, 0, topY, 0.02)
     for (const s of [-1, 1]) { const w = kit.ring(hoist, '#4a3a2c', 0.07, 0.025, s * 0.34, topY - 0.02, 0.09); w.name = 'pulley' }
     const cod = (p: T.Object3D, x: number, y: number, z: number) => { const g = kit.group(p, x, y, z); kit.ball(g, tan, 0.055, 0, -0.2, 0, 0.19, 0.03); kit.cone(g, '#c4a566', 0.06, 0.1, 0, -0.06, 0, 5).rotation.x = Math.PI; return g }
@@ -671,12 +779,28 @@ export default defineScene(place, {
         boss.armR.rotation.x = t > 0.2 && t < 2.6 ? -1.9 + 0.3 * Math.sin(t * 9) : t > 3.6 && t < 7.2 ? -0.9 + 0.12 * Math.sin(t * 22) : 0
         boss.armL.rotation.x = -0.9; boss.head.rotation.x = -0.45 * hold(t, 3, 3.3, 5.6, 6.4) + 0.4 * hop(t, 7.3, 7.7)
       },
+      idle() {
+        const t = port.active('bryggen') ? port.time() - port.city.lastLanding : 0
+        const lift = hold(t, 1, 6, 8, 12)
+        load.position.y = 1.05 + 0.95 * lift
+        ropes[0].scale.y = topY - load.position.y + 0.12
+        const tug = hold(t, 0, 1, 6, 7)
+        lad.armL.rotation.x = lad.armR.rotation.x = -2.7 + tug * (0.55 + 0.55 * Math.sin(t * 6))
+        boss.armR.rotation.x = -2 * hold(t, 5, 6, 7, 8)
+      },
       focus: 0.17, look: [0.25, 3.2, 0],
     })
 
     // ---------- the fish market: they want it alive ----------
     const quay = kit.live(market.g, 0, G, 0)
     kit.disk(quay, '#7a5a42', 0.34, 0.34, 1.35, 0, 0.05, 0.38, 14); kit.disk(quay, kit.water('#3f8fae', '#a4dbe2'), 0.33, 0.02, 1.35, 0.33, 0.05)
+    const counter = [0, 1, 2].map(i => {
+      const cod = kit.live(quay, 1.35, 0.38, -0.12 + i * 0.16)
+      kit.ball(cod, '#6394a3', 0.16, 0, 0, 0, 0.062, 0.055)
+      kit.cone(cod, '#3a6876', 0.075, 0.12, -0.18, 0, 0).rotation.z = -Math.PI / 2
+      kit.ball(cod, '#20242b', 0.016, 0.105, 0.025, 0.041)
+      return cod
+    })
     const monger = kit.person(quay, 0.85, 0, 0.1, { coat: '#e07a2c', trousers: '#e07a2c', hat: '#23407c', size: 1.55, turn: -0.7 }), buyer = kit.person(quay, -0.05, 0, 0.05, { coat: '#8a5a9e', hair: '#c9c4ba', size: 1.45, turn: 0.75 })
     kit.box(monger.g, '#fffaf0', 0.13, 0.2, 0.03, 0, 0.12, 0.09); kit.cone(buyer.g, '#8a5a9e', 0.15, 0.26); kit.rod(buyer.armL, '#8a6a4c', [-0.03, -0.14, 0], [-0.03, -0.22, 0], 0.012); kit.box(buyer.armL, '#c9a064', 0.12, 0.1, 0.09, -0.03, -0.32, 0)
     const cod2 = kit.live(quay), silver = '#8fa9b8'
@@ -688,6 +812,10 @@ export default defineScene(place, {
       seconds: 9.5,
       cues: [[0.3, () => wet(1.35, 0.05, 14)], [1.5, () => { sound.note(50, { voice: 'wood', vol: 0.25 }); sound.hiss({ from: 2500, to: 900, dur: 0.12, vol: 0.2 }) }], ...[2, 2.6, 3.2].map((s): [number, () => void] => [s, () => sound.hiss({ from: 900, to: 400, dur: 0.12, vol: 0.18 })]), [3.5, () => { sound.glide(1100, 700, { dur: 0.25, type: 'sawtooth', vol: 0.05 }); sound.glide(1100, 700, { dur: 0.25, type: 'sawtooth', vol: 0.05, delay: 0.3 }) }], [5.6, () => wet(-1.9, 0.3, 46)], [6.5, () => sound.glide(400, 1000, { dur: 0.4 })], [7.3, () => wet(-3.2, 0.7, 18)], [7.7, () => sound.tune('84:.5 79', { bpm: 260, voice: 'glass' })]],
       play(t) {
+        counter.forEach(c => c.visible = false)
+        buyer.g.visible = monger.g.visible = true
+        buyer.g.position.x = -0.05
+        buyer.walk(0, 0)
         monger.armR.rotation.z = 0
         const p = cod2.position, gulp = part(t, 3.9, 5), drop = part(t, 5, 5.6) ** 2, wig = Math.sin(t * 26)
         cod2.visible = t > 0.3 && t < 7.3 && !(t > 5.6 && t < 6.5); cod2.rotation.set(0, 0, 0)
@@ -709,10 +837,11 @@ export default defineScene(place, {
         buyer.armR.rotation.x = -1.5 * hold(t, 0.1, 0.3, 1.2, 1.5); shrimp.visible = t > 7.4 && t < 9.4; shrimp.scale.setScalar(3)
       },
       idle(t) {
-        const wave = port.trade()
-        monger.armR.rotation.x = -2.3 * wave
-        monger.armR.rotation.z = 0.35 * wave * Math.sin(t * 11)
-        buyer.head.rotation.x = 0.25 * wave
+        buyer.g.visible = false
+        monger.g.visible = port.city.open('market')
+        counter.forEach((c, i) => c.visible = monger.g.visible && i < port.city.stock.market)
+        const wave = port.city.queues.market.length > 0 && port.city.stock.market > 0
+        monger.armR.rotation.x = wave ? -1.8 + 0.24 * Math.sin(t * 6) : 0
       },
       focus: 0.17, look: [-0.5, 2.4, 0.2],
     })
