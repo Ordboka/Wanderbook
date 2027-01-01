@@ -14,6 +14,7 @@ export class Sparks {
   constructor(private max = 260) {
     this.mesh = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ roughness: 0.7, emissive: '#ffffff', emissiveIntensity: 0.12 }), max)
     this.mesh.frustumCulled = false
+    this.mesh.count = 0
     const none = new T.Matrix4().makeScale(0, 0, 0), white = new T.Color('#fff')
     for (let i = 0; i < max; i++) { this.mesh.setMatrixAt(i, none); this.mesh.setColorAt(i, white) }
   }
@@ -33,6 +34,7 @@ export class Sparks {
     this.mesh.instanceColor!.needsUpdate = true
   }
   update(dt: number) {
+    let count = 0
     this.bits.forEach((b, k) => {
       if (b.age > b.life) return
       b.age += dt
@@ -40,7 +42,13 @@ export class Sparks {
       b.p.addScaledVector(b.v, dt)
       const s = b.age > b.life ? 0 : b.size * Math.sin(Math.PI * Math.min(1, 0.25 + (0.75 * b.age) / b.life))
       this.mesh.setMatrixAt(k, this.at.makeScale(s, s, s).setPosition(b.p))
-      this.mesh.instanceMatrix.needsUpdate = true
+      if (b.age <= b.life) count = k + 1
     })
+    if (count) this.mesh.instanceMatrix.needsUpdate = true
+    this.mesh.count = count
+    if (!count && this.bits.length) {
+      this.bits.length = 0
+      this.next = 0
+    }
   }
 }

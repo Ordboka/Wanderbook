@@ -36,7 +36,7 @@ export function bake(parent: T.Object3D) {
     let count = 0, length = 0
     const uv = !!(material as T.MeshBasicMaterial).map
     for (const { geometry: g } of list) { count += g.attributes.position.count; length += g.index?.count ?? g.attributes.position.count }
-    const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), index = new Uint32Array(length)
+    const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), index = count < 65536 ? new Uint16Array(length) : new Uint32Array(length)
     const col = material === paint ? new Float32Array(count * 3) : null, uvs = uv ? new Float32Array(count * 2) : null
     let p = 0, k = 0
     for (const o of list) {
