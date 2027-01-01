@@ -902,8 +902,11 @@ export default defineScene(place, {
       kit.box(g, '#dfe8ed', 0.5, 0.3, 0.34, 0, high + 1.72, -1.1); kit.box(g, SNOW, 0.54, 0.05, 0.38, 0, high + 2.02, -1.1); for (const x of [-0.16, 0.16]) { kit.rod(g, '#8d989f', [x, ground(-1) - 0.2, -1.05], [x, high + 1.6, -1.05], 0.04); kit.rod(g, '#8d989f', [x, ground(-0.4) - 0.2, -0.4], [x, high + 0.5, -0.4], 0.035) }
       kit.halo(g, '#bfe6ff', 1.8, 0, high + 0.6, 0.6, { strength: 0.3 })
     }
+    /** The house at Midtstuen that somebody skis home to. It has a real door, see the end. */
+    const MUM = { x: 16, z: 4.9, turn: -1.45 }
     const walls = ['#c65b45', '#e7d9b8', '#e3b34f', '#f1efe8', '#8a4a35', '#7d9a86']
-    const villas = ([[-15.2, 9.3, 0.9], [-12.5, 12.6, 0.7], [-10, 14.6, 0.5], [-3.6, 16.2, 0.1], [-1, 16.9, 0], [-4.8, 17.3, -0.2], [0.6, 17, -0.1], [-7.5, 15.9, 0.4], [10.74, 5.5, -0.05], [16.6, 0.4, -1.2], [15.6, 4.6, -1], [16.3, 2.4, -1.1], [-15.4, 4.4, 1], [-15.8, 6.9, 1]] as P3[]).map(([x, z, turn], i) => {
+    const villas = ([[-15.2, 9.3, 0.9], [-12.5, 12.6, 0.7], [-10, 14.6, 0.5], [-3.6, 16.2, 0.1], [-1, 16.9, 0], [-4.8, 17.3, -0.2], [0.6, 17, -0.1], [-7.5, 15.9, 0.4], [10.74, 5.5, -0.05], [16.6, 0.4, -1.2], [MUM.x, MUM.z, MUM.turn], [16.3, 2.4, -1.1], [-15.4, 4.4, 1], [-15.8, 6.9, 1]] as P3[]).map(([x, z, turn], i) => {
+      if (x === MUM.x) return [x, z] as P2
       const y = Math.min(up(x, z), up(x, z + 0.5)), g = kit.group(root, x, y, z); g.rotation.y = turn; kit.box(g, '#9a9189', 0.8, 0.5, 0.9, 0, -0.4, 0)
       kit.cut(g, walls[i % 6], [[-0.38, 0.05], [0.38, 0.05], [0.38, 0.6], [0, 0.95], [-0.38, 0.6]], 0.85); for (const s of [-1, 1]) { kit.box(g, SNOW, 0.6, 0.08, 1, s * 0.22, 0.76, 0).rotation.z = -s * 0.744; kit.box(g, i % 3 ? kit.window : kit.windowOff, 0.14, 0.18, 0.02, s * 0.17, 0.28, 0.43) }
       return [x, z] as P2
@@ -937,7 +940,9 @@ export default defineScene(place, {
     // ==================== the woods ====================
     const keep: [x: number, z: number, r: number][] = [[FX, FZ + 0.5, 2.4], [FX - 0.3, FZ + 2.4, 1.6], [MX, MZ + 0.7, 2.1], [MX + 0.7, MZ + 2.4, 1.6], [MX - 1.4, MZ + 1.8, 1.7], [CX - 0.4, CZ + 0.2, 2.1], [CX - 1.6, CZ + 1, 1.6], [PX, PZ, 3.4], [PX - 2.6, PZ + 0.6, 1.4], [kx, kz, 2], [kx, kz + 1.8, 1.5], [lx, lz, 2], [lx, lz + 1.8, 1.4], [BX, BZ, 2.6], [BX, BZ + 1.8, 2], [TX, TZ, 1.5], [TX - 0.2, TZ + 1.6, 1.3], [CAMP[0], CAMP[1], 1.9], [CAMP[0] + 0.4, CAMP[1] + 1.6, 1.9], [home.x, home.z, 1], [mid.x - 0.4, mid.z + 1, 1], [HX, HZ, 2.2], [HX - 0.7, HZ + 1.6, 2], [-8.5, 11.5, 0.9], [-6.4, 8.4, 1.3], [10.4, -2.7, 1.3], [11.6, -1.4, 1.2], [MAST[0], MAST[1], 1.2], [MAST[0], MAST[1] + 1.6, 1.6], [8, -9.7, 1.1], [ROYAL[0], ROYAL[1], 1.2], [ROYAL[0] - 0.2, ROYAL[1] + 1.4, 1], [3.9, 1.9, 1.9], [-1.9, -2.4, 1], [0.1, -8.2, 0.75], [ROADS[1][8][0], ROADS[1][8][1], 1], ...villas.map(([x, z]): P3 => [x, z, 0.85])]
     for (const i of [1, 5, LAST]) keep.push([...railway[i], 1.3])
-    const lanes = [[run, 0.66], [rail, 0.5], [trail, 0.6], [course, 0.62], [road, 0.75], [kings, 0.65], [drive, 0.6]] as [Route, number][]
+    /** Out of the forest and down along the sledge run, just outside every bend of it. */
+    const homeward = route([[13.35, -12.1], [12.65, -12.15], [12.05, -11.2], [11.75, -9.9], [11.5, -8.7], [12.7, -8.1], [14.05, -7.2], [13.95, -5.6], [13.35, -4.55], [14.6, -3.6], [15.5, -2.4], [15.25, -0.7], [14.35, 0.4], [14.55, 1.4], [15.15, 2.5], [15.08, 3.3], [14.82, 4.15], [14.66, 5.06]], 0.05)
+    const lanes = [[homeward, 0.5], [run, 0.66], [rail, 0.5], [trail, 0.6], [course, 0.62], [road, 0.75], [kings, 0.65], [drive, 0.6]] as [Route, number][]
     const inHill = (x: number, z: number) => { const dx = x - JO[0], dz = z - JO[1], u = Math.abs(dx * Math.cos(JT) - dz * Math.sin(JT)) / JK, w = (dx * Math.sin(JT) + dz * Math.cos(JT)) / JK; return w > -11.6 && w < 6.6 && u < (w > 0.6 ? 3.6 : w > -7 ? 2.3 : 1.2) }
     const busy = (x: number, z: number) => { const r = Math.hypot(x, z); return r > R - 0.35 || (r > 15 && cityward(x, z) > 0.02) || inHill(x, z) || keep.some(([a, b, q]) => Math.hypot(x - a, z - b) < q) || lanes.some(([l, q]) => l.pts.some((p) => Math.hypot(p.x - x, p.z - z) < q)) }
     const greens = ['#1c4a3b', '#235443', '#2a5f4a', '#1f4f45'], layer = [0, 1, 2].map((i) => new T.ConeGeometry(0.31 - i * 0.07, 0.44, 7, 1, true)), powder = [0, 1, 2].map((i) => new T.ConeGeometry(0.24 - i * 0.055, 0.32, 7, 1, true))
@@ -948,6 +953,54 @@ export default defineScene(place, {
     }
     // Thick in the north, where the forest goes on for thirty kilometres, and thin among the gardens in the south.
     kit.forest(root, 0, 0, R, 1500, { height: up, skip: known((x: number, z: number) => dice(x, z * 3) < 0.12 + 0.75 * ramp(z, 1, 12) || (x > 8 && z > -9 && z < 7 && dice(z, x) < 0.72) || (x < -5 && x > -13 && z > -8 && z < 1 && dice(z, x) < 0.45) || busy(x, z)), kind: spruce, size: 1.1, seed: 3 })
+    { // Somebody skis down beside the sledge run to the house at Midtstuen, where his mum is waiting. Nobody counts them.
+      for (const [x, z, h] of [[13.15, -11.4, 1.5], [13.8, -11.55, 1.2], [12.7, -12.95, 1.35]]) spruce(root, x, z, h, up(x, z) - 0.03)
+      grooves(homeward, 0.05, TRACK, 0.02)
+      const { x: hx, z: hz, turn } = MUM, sin = Math.sin(turn), cos = Math.cos(turn), red = '#a8402f', W = 0.5, H = 0.72, TALL = 0.6, GAP = 0.2
+      /** A spot seen from the house: to the side, and out of the door. */
+      const yard = (x: number, z: number): P2 => [hx + x * cos + z * sin, hz - x * sin + z * cos], floor = up(...yard(0, 0.75)) + 0.05
+      const h = kit.group(root, hx, floor, hz); h.rotation.y = turn
+      kit.box(h, '#9a9189', 1.06, 0.8, 1.16, 0, -0.8, 0); kit.box(h, '#b8a890', 0.46, 0.5, 0.2, 0, -0.505, 0.66)
+      kit.cut(h, red, [[-W, 0], [-GAP, 0], [-GAP, TALL], [GAP, TALL], [GAP, 0], [W, 0], [W, H], [0, H + 0.42], [-W, H]], 0.05, 0, 0, 0.525); kit.cut(h, red, [[-W, 0], [W, 0], [W, H], [0, H + 0.42], [-W, H]], 0.5, 0, 0, -0.3)
+      for (const s of [-1, 1]) {
+        kit.box(h, red, 0.05, H, 0.56, s * (W - 0.025), 0, 0.225); kit.box(h, SNOW, 0.78, 0.09, 1.28, s * 0.285, 0.875, 0).rotation.z = -s * 0.699
+        kit.box(h, '#fff8ec', 0.03, TALL + 0.03, 0.02, s * (GAP + 0.015), 0, 0.555); kit.box(h, '#fff8ec', 0.17, 0.23, 0.02, s * 0.35, 0.235, 0.555); kit.box(h, kit.window, 0.13, 0.19, 0.03, s * 0.35, 0.255, 0.555)
+      }
+      kit.box(h, '#fff8ec', 0.46, 0.03, 0.02, 0, TALL, 0.555); kit.box(h, '#efe0bd', 0.95, 0.04, 0.56, 0, 0.66, 0.225); kit.box(h, kit.glow('#ffd08a', '#f3dcb0'), 0.9, 0.66, 0.01, 0, 0, -0.045); kit.box(h, '#a9794f', 0.9, 0.008, 0.55, 0, 0, 0.225)
+      kit.box(h, '#9c5a48', 0.14, 0.5, 0.14, -0.22, 0.88, -0.25); kit.box(h, SNOW, 0.17, 0.04, 0.17, -0.22, 1.38, -0.25); kit.halo(h, '#ffb85c', 1.3, 0, 0.5, 0.75, { strength: 0.4 })
+      const door = kit.live(h, -GAP, 0.01, 0.535); kit.box(door, '#2f5f6a', 2 * GAP, TALL - 0.01, 0.03, GAP, 0, 0); kit.ball(door, GOLD, 0.018, 2 * GAP - 0.05, 0.28, 0.025)
+      const him = kit.live(root), man = kit.person(him, 0, 0, 0, { coat: '#2f8f83', trousers: '#2b3040', hat: '#ffd24a' }), sticks = [man.armL, man.armR].map((a, i) => { const g = kit.live(a), s = i ? 1 : -1; kit.rod(g, '#2b3040', [s * 0.028, -0.13, 0.02], [s * 0.05, -0.33, -0.17], 0.009); return g })
+      const skis = kit.live(him), pair = kit.live(skis); for (const s of [-1, 1]) { kit.box(pair, '#e8402f', 0.05, 0.018, 0.56, s * 0.055, 0, 0); kit.box(pair, '#e8402f', 0.05, 0.018, 0.08, s * 0.055, 0.008, 0.3).rotation.x = -0.5 }
+      const mum = kit.person(root, 0, 0, 0, { coat: '#b5486a', trousers: '#5a4a6a', hair: '#b9aca0', size: 0.95 }); kit.ball(mum.head, '#b9aca0', 0.045, 0, 0.14, -0.07); kit.box(mum.g, '#fff8ec', 0.12, 0.15, 0.012, 0, 0.16, 0.095)
+      const SPEED = 1.9, THERE = homeward.len / SPEED + 1.1, LOOP = THERE + 17, ends = homeward.way(1), came = Math.atan2(ends.x, ends.z), inward = turn + Math.PI
+      const stand = (g: T.Object3D, x: number, z: number, face: number) => { const [a, b] = yard(x, z); g.position.set(a, lerp(floor + 0.01, up(a, b) + 0.05, ramp(z, 0.68, 0.84)), b); g.rotation.set(0, face, 0, 'YXZ') }
+      let was = 0, smoke = 0
+      every((t, dt) => {
+        const now = (t + 2) % LOOP, u = now - THERE, far = SPEED * (now < 1 ? now * now / 2 : u > -1.2 ? THERE - 1.1 - (Math.min(0, u) ** 2) / 2.4 : now - 0.5)
+        const skiing = u < 0, inside = u > 7.2; him.visible = !inside; mum.g.visible = u > 0.7 && !inside
+        door.rotation.y = -1.9 * hold(u, 0.7, 1.3, 6.5, 7.1)
+        const hug = hold(u, 2.1, 2.5, 4.1, 4.5), lift = ramp(u, 0.3, 1)
+        if (skiing) {
+          const s = far / homeward.len, a = homeward.way(s), b = homeward.way(s + 0.025), bend = a.x * b.z - a.z * b.x, skid = ramp(u, -1, -0.1)
+          ride(him, homeward, s); him.scale.setScalar(Math.max(0.01, ramp(now, 0, 0.4))); him.rotation.y += (inward - came) * skid; him.rotation.x *= 1 - skid; him.rotation.z = T.MathUtils.clamp(bend * 1.1, -0.35, 0.35) * (1 - skid) - 0.3 * hold(u, -0.9, -0.5, -0.3, 0)
+          man.g.rotation.x = 0.3 * (1 - skid); man.walk(0, 0); const push = 0.5 * Math.sin(now * 6) * (1 - ramp(now, 2, 3)); man.armL.rotation.set(-0.7 + push - 0.5 * Math.max(0, bend), 0, 0); man.armR.rotation.set(-0.7 + push - 0.5 * Math.max(0, -bend), 0, 0); man.head.rotation.set(-0.2, 0, 0)
+        } else {
+          const near = ramp(u, 1.4, 2.2), go = ramp(u, 5, 6.3)
+          stand(him, 0, lerp(lerp(1.35, 1.03, near), 0.27, go), inward); him.scale.setScalar(1); man.g.rotation.x = 0.22 * hop(u, 0.1, 0.8)
+          man.walk(u * 11, 0.5 * (hold(u, 1.4, 1.5, 2, 2.2) + hold(u, 5, 5.2, 6.1, 6.3))); man.armL.rotation.x -= 1.45 * hug + 0.7 * hop(u, 0.1, 0.9); man.armL.rotation.z = 0.5 * hug; man.armR.rotation.set(-1.25 * lift, 0, -0.1 * lift); man.head.rotation.set(0.12 * hug, 0, 0.16 * hug)
+        }
+        // Off with the skis and up on his shoulder. In the hall they have to stand.
+        const up2 = ramp(u, 6, 6.5); skis.position.set(0.14 * lift, lerp(-0.005, lerp(0.38, 0.31, up2), lift), lerp(0.05, 0.02, lift)); skis.rotation.x = -lerp(0.3, 1.45, up2) * lift; pair.scale.x = lerp(1, 0.5, lift); sticks.forEach((g) => (g.visible = u < 0.3))
+        if (mum.g.visible) {
+          const out = ramp(u, 1.1, 2), back = ramp(u, 4.5, 5.7), sway = 0.05 * hug * Math.sin(u * 5)
+          stand(mum.g, 0.29 * ramp(back, 0.55, 1), lerp(lerp(0.15, 0.83, out), 0.12, back), turn + Math.PI * ramp(u, 4.2, 4.7)); mum.g.rotation.z = sway; man.g.rotation.z = -sway
+          mum.walk(u * 12, 0.5 * (hold(u, 1.1, 1.2, 1.9, 2) + hold(u, 4.5, 4.7, 5.5, 5.7))); const wide = hold(u, 1.75, 2.05, 4.1, 4.5), open = 0.9 * (1 - ramp(u, 2.1, 2.5)) - 0.45 * hug
+          mum.armL.rotation.x -= 1.5 * wide; mum.armR.rotation.x -= 1.5 * wide; mum.armL.rotation.z = -open * wide; mum.armR.rotation.z = open * wide; mum.head.rotation.set(0, 0, 0.16 * hug)
+        } else man.g.rotation.z = 0
+        if (dt > 0 && now > was) { if (was < THERE - 0.6 && now >= THERE - 0.6) sparks.burst([him.position.x, him.position.y + 0.03, him.position.z], { n: 12, colors: ['#ffffff', '#dcebf4'], up: 0.7, speed: 0.5, size: 0.03, life: 0.7 }); if (was < THERE + 2.5 && now >= THERE + 2.5) sparks.burst(h.localToWorld(v3(0, 0.65, 0.93)), { n: 4, colors: ['#ff7f9f', '#ffb3c4'], up: 0.9, speed: 0.2, size: 0.05, gravity: -0.2, life: 1.5 }) }
+        was = now; if ((smoke += dt) > 1) { smoke = 0; sparks.burst(h.localToWorld(v3(-0.22, 1.45, -0.25)), { n: 1, colors: ['#ffffff', '#e8eef2'], up: 0.5, speed: 0.08, gravity: -0.25, size: 0.06, life: 1.6 }) }
+      })
+    }
     // Somebody has to look at it all from above.
     const clouds = [kit.cloud(root, -12, 13.5, -9, 1.6), kit.cloud(root, 13, 12, -9, 1.3)]
     every((t) => clouds.forEach((c, i) => { c.position.x = (i ? 13 : -12) + 0.7 * Math.sin(t * 0.09 + i * 2) }))
