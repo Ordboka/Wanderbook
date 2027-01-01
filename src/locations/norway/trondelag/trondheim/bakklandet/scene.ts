@@ -70,7 +70,7 @@ export default defineScene(place, {
     lane([[8.35, 7.2], [8.35, 5], [8.35, 3], [8.5, 1.4], [9.6, 0.7], [11, 0.4], [12.4, 0], [13.7, -0.8], [15, -2.2], [15.7, -3.6]], 0.75)
     lane([[8.3, 7.3], onRiver(8.55, 3.4)], 0.8)
     // Innherredsveien, the big road past the church, and Kirkegata through Møllenberg.
-    const HIGHWAY = lane([[-6.1, 1.8], [-5.2, 0.5], [-5.4, -0.9], [-6.9, -2.65], [-8, -4.7], [-8.2, -6.4], [-8.6, -8.4], [-9.4, -10], [-10.4, -11.6]], 0.8, '#8f8c8a')
+    const HIGHWAY = lane([[-6.1, 1.8], [-5.2, 0.5], [-5.4, -0.9], [-7.12, -2.5], [-8.05, -4.7], [-8.2, -6.4], [-8.6, -8.4], [-9.4, -10], [-10.4, -11.6]], 0.8, '#8f8c8a')
     lane([[0.2, 2.6], [-0.9, 0.7], [-2.2, -1.4], [-3.9, -4], [-5.6, -6.6], [-7.4, -9.6]], 0.5)
     // Loose cobbles, big enough to see that nobody would call this smooth. The street, drawn along x.
     const street = frame(-3.1, 1.2, -0.53)
@@ -638,7 +638,7 @@ export default defineScene(place, {
     const traffic = [{ g: bus as T.Object3D, size: 0.9, at: 0.1, back: false }, ...['#d8573c', '#3b7ea1', '#f4efe2'].map((c, i) => ({ g: kit.car(root, c), size: 0.55, at: [0.45, 0.2, 0.7][i], back: i > 0 }))]
     // Someone is always on the bicycle lift: slowly up along the rail, and quickly down again.
     const climber = kit.live(root), cyclist = kit.person(climber, 0, 0.16, -0.02, { coat: '#e9b23b', hat: '#3b7ea1', size: 0.95 }); for (const z of [-0.22, 0.24]) kit.ring(climber, '#2b2a33', 0.13, 0.018, 0, 0.14, z).rotation.y = Math.PI / 2; for (const [a, b] of [[[0, 0.14, -0.22], [0, 0.32, -0.06]], [[0, 0.32, -0.06], [0, 0.3, 0.18]], [[0, 0.14, 0.24], [0, 0.42, 0.16]], [[0, 0.14, -0.02], [0, 0.3, 0.18]]] as [[number, number, number], [number, number, number]][]) kit.rod(climber, '#c8372d', a, b, 0.016); kit.rod(climber, '#2b2a33', [-0.1, 0.42, 0.16], [0.1, 0.42, 0.16], 0.014)
-    const strolls = [[[13.9, 7.15], [11.8, 7.35], [9.2, 7.5], [6.4, 7.25], [4.4, 5.85]], [[8.05, 3], [8.45, 1.7], [9.5, 0.85], [10.9, 0.5]], [[-1.1, 0.3], [-2.3, -1.6], [-3.8, -3.9], [-5.1, -5.8]]].map((line) => new T.CatmullRomCurve3(line.map(([x, z]) => v3(x, 0, z)))), walkers = ['#2f9a86', '#c8553d', '#7a5aa8'].map((coat, i) => kit.person(root, 0, 0, 0, { coat, hair: ['#d9a53c', '#33241d', '#6d4630'][i], size: 1.15 }))
+    const strolls = [[[13.9, 7.15], [11.8, 7.35], [9.2, 7.5], [6.4, 7.25], [4.4, 5.85]], [[8.4, 2.1], [8.55, 1.4], [9.5, 0.85], [10.9, 0.5]], [[-1.6, -0.45], [-2.5, -1.65], [-3.85, -3.9], [-5.1, -5.8]]].map((line) => new T.CatmullRomCurve3(line.map(([x, z]) => v3(x, 0, z)))), walkers = ['#2f9a86', '#c8553d', '#7a5aa8'].map((coat, i) => kit.person(root, 0, 0, 0, { coat, hair: ['#d9a53c', '#33241d', '#6d4630'][i], size: 1.15 }))
     // Tables by the water, boats on it, and a kite above the park where the wind comes in from the fjord.
     for (const [x, z, c] of [[-1.7, 2.75, '#c8553d'], [-0.9, 2.85, '#fff4e2'], [4.05, 2.8, '#e2a63c']] as const) { kit.rod(river, '#8a7a68', [x, G, z], [x, G + 0.6, z], 0.018); kit.cone(river, c, 0.34, 0.19, x, G + 0.54, z, 8); kit.disk(river, '#fff8ec', 0.14, 0.03, x, G + 0.23, z); for (const k of [-1, 1]) kit.box(river, '#6b5140', 0.1, 0.15, 0.1, x + k * 0.23, G, z) }
     const boats = [[-9.6, 5.9, '#c8372d', 0.9], [10.6, 5, '#e2a63c', 0.7], [11.6, 5.9, '#3b7ea1', 0.7]].map(([x, z, color, len]) => kit.boat(river, x as number, z as number, { len: len as number, color: color as string, turn: 0.06 }))

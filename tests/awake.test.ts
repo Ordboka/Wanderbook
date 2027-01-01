@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import * as T from 'three'
-import { places } from '@/core/registry'
+import { around, places } from '@/core/registry'
 import { Awake } from '@/engine/awake'
 import { makeKit } from '@/engine/kit'
+import type { Sound } from '@/engine/sound'
+import { World } from '@/engine/world'
 
 const models = [...places.values()].filter((p) => p.landmark && (p.info.kind === 'city' || p.info.kind === 'area'))
 const setUp = async (place: (typeof models)[number]) => {
@@ -39,3 +41,24 @@ describe('a finished place on the map', () => {
     expect(root.children.length).toBe(2)
   })
 })
+
+it('lights the villages of a county when it is finished, and no others', async () => {
+  const place = places.get('norway')!, sound = new Proxy({}, { get: () => () => {} }) as Sound
+  const world = new World(place.info, await place.scene(), await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), sound, await around(place))
+  const lit = () => { let n = 0; world.root.getObjectByName('countryside')!.traverse((o) => { const big = o instanceof T.Points && o.geometry.attributes.big; if (big) for (let i = 0; i < big.count; i++) if (big.getX(i) > 0) n++ }); return n }
+  const pass = () => { for (let i = 0; i < 80; i++) world.update(0.05) }, wake = (done: boolean, ...folders: string[]) => { for (const d of world.doors) if (!folders.length || folders.some((f) => d.path.endsWith(`/${f}`))) d.awake?.set(done) }
+  world.night = 1
+  pass()
+  expect(lit(), 'asleep').toBe(0)
+  wake(true, 'agder')
+  pass()
+  const some = lit()
+  expect(some).toBeGreaterThan(5)
+  wake(true)
+  pass()
+  expect(lit()).toBeGreaterThan(some * 4)
+  wake(false)
+  pass()
+  expect(lit()).toBe(0)
+  world.dispose()
+}, 60_000)

@@ -585,14 +585,14 @@ export default defineScene(place, {
 
     // ---------- the ski lift at Gaustablikk ----------
     {
-      const a = on(LIFT.x, LIFT.z), b = on(-10.6, -2.2), masts = [0.03, 0.35, 0.67, 0.97].map((k) => { const p = on(lerp(a.x, b.x, k), lerp(a.z, b.z, k)); return p.setY(p.y + 1) }), wireAt = (k: number) => { const f = Math.min(2.999, Math.max(0, k) * 3), i = Math.floor(f); return masts[i].clone().lerp(masts[i + 1], f - i) }
-      const pylons = kit.group(root); for (const m of masts) { kit.rod(pylons, steel, [m.x, m.y - 1.2, m.z], m.toArray(), 0.045); kit.box(pylons, steel, 0.5, 0.05, 0.05, m.x, m.y - 0.03, m.z).rotation.y = -0.85 } for (let i = 0; i < 3; i++) kit.rod(pylons, '#2f3442', masts[i].toArray(), masts[i + 1].toArray(), 0.014)
+      const a = on(LIFT.x, LIFT.z), b = on(-10.6, -2.2), masts = [0.03, 0.35, 0.67, 0.97].map((k) => { const p = on(lerp(a.x, b.x, k), lerp(a.z, b.z, k)); return p.setY(p.y + 1) }), wireAt = (k: number) => { const f = Math.min(2.999, Math.max(0, k) * 3), i = Math.floor(f); return masts[i].clone().lerp(masts[i + 1], f - i) }, aside = (v: T.Vector3, s: number) => v.clone().add(new T.Vector3(-s * 0.66, 0, s * 0.75))
+      const pylons = kit.group(root); for (const m of masts) { kit.rod(pylons, steel, [m.x, m.y - 1.2, m.z], m.toArray(), 0.045); kit.box(pylons, steel, 0.5, 0.05, 0.05, m.x, m.y - 0.03, m.z).rotation.y = 0.85 } for (const s of [-0.22, 0.22]) for (let i = 0; i < 3; i++) kit.rod(pylons, '#2f3442', aside(masts[i], s).toArray(), aside(masts[i + 1], s).toArray(), 0.014)
       kit.house(pylons, '#8c3b2e', HUT.x, HUT.z, { w: 0.6, d: 0.6, h: 0.4, y: up(HUT.x, HUT.z) - 0.06, roof: snow, trim: '#fff8ec', chimney: false })
       const riders = ['#ff8a2e', '#2f8fd0', '#e2385a', '#5aa04a', '#ffd400'].map((c, i) => { const p = kit.person(root, 0, 0, 0, { coat: c, trousers: '#24304a', hat: ['#ffffff', '#ffd400', '#2f6fb0'][i % 3], size: 1.15 }), bar = kit.live(root); for (const s of [-1, 1]) kit.box(p.g, '#2b2f3c', 0.05, 0.02, 0.55, s * 0.05, 0, 0.03); kit.rod(bar, '#3a3f4c', [0, 0, 0], [0, -0.75, 0], 0.012); return { p, bar } })
       every((t) => riders.forEach(({ p, bar }, i) => {
         // Slowly up, and down again in half the time.
-        const w = (t * 0.045 + i / 5) % 1, rising = w < 0.62, k = rising ? w / 0.62 : 1 - (w - 0.62) / 0.38, side = rising ? 0.05 : 0.75 + 0.38 * Math.sin(k * 15), x = lerp(a.x, b.x, k) - side * 0.66, z = lerp(a.z, b.z, k) + side * 0.75, v = on(x, z, 0.03); p.g.position.copy(v)
-        p.g.rotation.set(0, Math.atan2(a.x - b.x, a.z - b.z) + (rising ? Math.PI : -0.9 * Math.cos(k * 15)), rising ? 0 : 0.2 * Math.cos(k * 15)); bar.visible = rising; if (rising) { const top = wireAt(k); bar.position.copy(top); bar.scale.y = Math.max(0.1, (top.y - v.y - 0.2) / 0.75) }
+        const w = (t * 0.045 + i / 5) % 1, rising = w < 0.62, k = rising ? w / 0.62 : 1 - (w - 0.62) / 0.38, side = rising ? 0.22 : 1 + 0.38 * Math.sin(k * 15), x = lerp(a.x, b.x, k) - side * 0.66, z = lerp(a.z, b.z, k) + side * 0.75, v = on(x, z, 0.03); p.g.position.copy(v)
+        p.g.rotation.set(0, Math.atan2(a.x - b.x, a.z - b.z) + (rising ? Math.PI : -0.9 * Math.cos(k * 15)), rising ? 0 : 0.2 * Math.cos(k * 15)); bar.visible = rising; if (rising) { const top = aside(wireAt(k), 0.22); bar.position.copy(top); bar.scale.y = Math.max(0.1, (top.y - v.y - 0.2) / 0.75) }
       }))
     }
 
@@ -605,7 +605,7 @@ export default defineScene(place, {
     const herd = Array.from({ length: 6 }, (_, i) => { const g = reindeer(kit, root, 0, 0, 0, { size: 1.15 + 0.25 * dice(i), coat: ['#8a6549', '#a58a70', '#75563f'][i % 3] }); return { g, a: i * 1.05, r: 0.7 + 0.75 * dice(i, 4) } })
     const locals = ['#d8573c', '#5aa0d8', '#4f9a4a'].map((c, i) => kit.person(root, 0, 0, 0, { coat: c, hat: ['#f2efe8', '#e2b04a', '#7a3f35'][i], size: 1.15 })), walks: [[number, number], [number, number]][] = [[[0.35, -7], [0.45, -1.2]], [[0.95, 3.2], [1.35, 5.6]], [[0.8, 4.7], [0.45, 3]]]
     every((t) => {
-      tourers.forEach((p, i) => { const w = (t * 0.022 + i * 0.05) % 1, k = w < 0.5 ? w * 2 : 2 - w * 2, v = trailUp.getPointAt(k), d = trailUp.getTangentAt(k); p.g.position.set(v.x, up(v.x, v.z) + 0.02, v.z); p.g.rotation.y = Math.atan2(d.x, d.z) + (w < 0.5 ? 0 : Math.PI); p.walk(t * 5 + i, 0.5) })
+      tourers.forEach((p, i) => { const w = (t * 0.022 + i * 0.05) % 1, k = w < 0.5 ? w * 2 : 2 - w * 2, v = trailUp.getPointAt(k), d = trailUp.getTangentAt(k); const s = w < 0.5 ? 0.17 : -0.17, x = v.x - d.z * s, z = v.z + d.x * s; p.g.position.set(x, up(x, z) + 0.02, z); p.g.rotation.y = Math.atan2(d.x, d.z) + (w < 0.5 ? 0 : Math.PI); p.walk(t * 5 + i, 0.5) })
       // The herd drifts slowly round its favourite patch. Now and then somebody stops to dig for lichen.
       herd.forEach(({ g, a, r }, i) => { const b = a + t * 0.05, x = 12.1 + Math.cos(b) * r * 1.2, z = -7.2 + Math.sin(b) * r, eat = Math.max(0, Math.sin(t * 0.5 + i * 1.9)); g.position.copy(on(x, z)); g.rotation.y = -b - Math.PI / 2 + 0.4 * Math.sin(i * 3); g.trot(t * 3 + i, 0.18 * (1 - eat)); g.head.position.y = 0.46 - 0.15 * eat; g.head.rotation.z = -0.5 * eat })
       locals.forEach((p, i) => { const [a, b] = walks[i], w = (t * 0.045 + i * 0.3) % 1, k = w < 0.5 ? w * 2 : 2 - w * 2; p.g.position.set(lerp(a[0], b[0], k), 0.03, lerp(a[1], b[1], k)); p.g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]) + (w < 0.5 ? 0 : Math.PI); p.walk(t * 7 + i, 0.5); p.g.visible = i === 0 || !revel[0].visible })

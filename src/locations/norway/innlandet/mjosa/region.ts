@@ -1,6 +1,6 @@
 // Lake Mjøsa and its shores: where the water, the roads and the railways are, and how high the ground is.
 import * as T from 'three'
-import { lerp, part, ramp } from '@/engine/ease'
+import { inReach, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { map } from '@/engine/geo'
 
@@ -34,7 +34,7 @@ export const toLine = (x: number, z: number, line: P2[], closed = false) => {
   let best = 99
   for (let i = closed ? 0 : 1; i < line.length; i++) {
     const [a, b] = line[(i || line.length) - 1], [c, d] = line[i], k = part((x - a) * (c - a) + (z - b) * (d - b), 0, (c - a) ** 2 + (d - b) ** 2)
-    best = Math.min(best, Math.hypot(x - lerp(a, c, k), z - lerp(b, d, k)))
+    const ex = x - lerp(a, c, k), ez = z - lerp(b, d, k); if (inReach(ex, ez, best)) best = Math.min(best, Math.hypot(ex, ez))
   }
   return best
 }

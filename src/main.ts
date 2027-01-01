@@ -7,6 +7,7 @@ import { address, around, asked, link, lookup, moved, overview, places, read, to
 import { sound } from '@/engine/sound'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
+import { answers, quickly } from '@/engine/answers'
 import { World } from '@/engine/world'
 import { continents } from '@/ui/continents'
 import { Curtain } from '@/ui/curtain'
@@ -141,17 +142,18 @@ async function travel() {
   if (place !== invited) invited = null
   if (place === here) { stage.recentre(); curtain.open(); return } // back again before the next place had loaded
   const small = touched(place)
-  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), small, read(place)])
+  const load = Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), small, read(place)]), facts = answers(place.path)
   if (here) await stage.enter(place.path)
   if (mine !== trip) return
   curtain.shut(small.then((t) => t.arrival))
   try {
     const [[def, children, nextDoor, touches]] = await Promise.all([load, small.then(() => wait(here ? 380 : 0))])
+    const tape = await Promise.race([facts, wait(1000).then(() => undefined)]) // on a slow line it is quicker to work everything out
     if (mine !== trip) return
     stage.endParty() // still under way in the place we are leaving
     here = place
     if (import.meta.env.DEV) document.querySelector('#shows')?.remove()
-    const world = new World(place.info, def, children, sound, nextDoor, touches)
+    const world = quickly(tape, () => new World(place.info, def, children, sound, nextDoor, touches))
     hud!.show(place, !!def.globe) // first, so that the stage knows how much room the list takes
     stage.show(world, def)
     document.title = `${place.info.name} · Wanderbook`

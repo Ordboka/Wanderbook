@@ -179,7 +179,7 @@ export default defineScene(place, {
       [13.34, 0.74, '#f3efe4', -0.3, 0.62], [13.05, 1.75, '#5f8aa5', -0.2, 0.6], [11.94, 1.21, '#d9a441', 0.1, 0.55], [10.50, 2.09, '#f3efe4', 0.1, 0.6], [9.60, 1.80, '#7d9b6a', 0, 0.45], // Svolvær
       [6.91, 1.12, '#b92f27', 0.3, 0.55], // Kabelvåg
       [-3.90, -2.30, '#f0ead9', 0.3, 0.7], [-3.02, -1.12, '#d9a441', -0.2, 0.65], [-4.42, -1.16, '#b92f27', 0.2, 0.65], [-3.14, -2.27, '#e8e1cf', 0.1, 0.65], [-3.45, -2.81, '#b92f27', 0.6, 0.6], [-4.55, -2.50, '#7d9b6a', -0.3, 0.6], [-2.54, -2.31, '#f0ead9', 0, 0.55], // Leknes
-      [0.35, -2.35, '#f0ead9', 0.3, 0.6], [-0.35, -2.35, '#b92f27', 1.2, 0.8], [0.30, -5.10, '#b92f27', 0.4, 0.65], [3.02, -1.70, '#b92f27', 1.4, 0.6],
+      [-1.1, -2.65, '#f0ead9', 0.3, 0.6], [-0.35, -2.35, '#b92f27', 1.2, 0.8], [0.30, -5.10, '#b92f27', 0.4, 0.65], [3.02, -1.70, '#b92f27', 1.4, 0.6],
       [-1.98, 2.14, '#f3efe4', 0.2, 0.55], [-0.21, 2.67, '#5f8aa5', -0.1, 0.5], // Stamsund
       [6.40, -4.50, '#b92f27', 0.3, 0.6], [-7.30, -2.27, '#f0ead9', 2.9, 0.55], [-6.35, -2.98, '#b92f27', 2.7, 0.45], [-7.75, -3.03, '#d9a441', 3.1, 0.4], // Hov, and Ramberg
       [-10.79, 3.07, '#f3efe4', 0.2, 0.5], [-10.10, 2.95, '#d9a441', -0.1, 0.45], // Reine
@@ -195,7 +195,7 @@ export default defineScene(place, {
     for (const [x, z, h] of [[-18.75, -0.95, 0.5], [-17.6, -0.85, 0.35], [-16.7, -2.6, 0.7], [-17.1, -2.95, 0.45]]) kit.cone(root, '#7d838a', h * 0.6, h, x, 0.05, z, 6)
     for (const [x, z, t] of [[-1.1, -2.85, 0.4], [-0.1, -3.7, 2], [1.7, -0.95, 1], [2.9, -0.6, 2.6], [7.4, -3.95, 0.5], [0.9, -5.4, 1.4]]) { const g = kit.group(root, x, G, z); g.rotation.y = t; kit.ball(g, '#f6f1e6', 0.1, 0, 0.13, 0, 0.08, 0.075); kit.ball(g, '#2f2a2c', 0.04, 0.11, 0.17, 0); for (const u of [-0.05, 0.05]) kit.box(g, '#2f2a2c', 0.02, 0.08, 0.08, u, 0, 0) }
     // Skerries.
-    for (const [x, z, s] of [[-1.6, 8.4, 0.35], [-8.3, 8, 0.35], [8.6, 8.4, 0.3], [1.6, 9.4, 0.3], [16.2, 5, 0.3], [-12, 6.8, 0.3], [-9.6, -5.6, 0.35], [2, 8.6, 0.4], [-5.6, 8.6, 0.35], [10.2, 5.9, 0.3], [-7.2, 4.6, 0.28], [-0.8, -9.4, 0.25], [6, -9, 0.25], [11.2, 7.4, 0.45], [-16.2, -4.2, 0.3], [-14.6, 5.9, 0.3]]) { const m = kit.ball(root, stone, s, x, 0, z, s * 0.5, s * 0.8); m.rotation.y = x; kit.ball(root, '#a7adb0', s * 0.6, x + s * 0.7, 0, z + 0.1, s * 0.3, s * 0.5) }
+    for (const [x, z, s] of [[-1.6, 8.4, 0.35], [-8.3, 8, 0.35], [8.6, 8.4, 0.3], [1.2, 10, 0.3], [16.2, 5, 0.3], [-12, 6.8, 0.3], [-9.6, -5.6, 0.35], [2.7, 7.5, 0.4], [-5.6, 8.6, 0.35], [10.2, 5.9, 0.3], [-7.2, 4.6, 0.28], [-0.8, -9.4, 0.25], [6, -9, 0.25], [11.2, 7.4, 0.45], [-16.2, -4.2, 0.3], [-14.6, 5.9, 0.3]]) { const m = kit.ball(root, stone, s, x, 0, z, s * 0.5, s * 0.8); m.rotation.y = x; kit.ball(root, '#a7adb0', s * 0.6, x + s * 0.7, 0, z + 0.1, s * 0.3, s * 0.5) }
 
     // ---------- rorbu: a king builds bunks ----------
     {
@@ -1008,19 +1008,19 @@ export default defineScene(place, {
     // One line from Svolvær to Å and back. Whoever is in the tunnel cannot be seen.
     const drive = new T.CatmullRomCurve3(e10.flat().map(([x, z]) => new T.Vector3(x, 0, z)))
     const lifted = ({ x, z }: T.Vector3) => { for (const [a, b, lift] of bridges) { const dx = b[0] - a[0], dz = b[1] - a[1], q = dx * dx + dz * dz, k = ((x - a[0]) * dx + (z - a[1]) * dz) / q; if (k > 0 && k < 1 && Math.abs((x - a[0]) * dz - (z - a[1]) * dx) < 0.25 * Math.sqrt(q)) return G + 0.06 + lift * Math.sin(k * Math.PI) } return G + 0.04 }
-    const cars = ['#e4573d', '#f3efe4', '#2f6fb0', '#e0a92e'].map((c, i) => { const g = kit.car(root, c); if (i === 1) { kit.box(g, '#f3efe4', 0.44, 0.2, 0.22, -0.04, 0.14, 0); kit.box(g, kit.window, 0.2, 0.07, 0.23, -0.08, 0.22, 0) } g.scale.setScalar(0.46); return g }) // the white one is a camper van, of course
+    const cars = ['#e4573d', '#f3efe4', '#2f6fb0', '#e0a92e'].map((c, i) => { const g = kit.car(root, c); if (i === 1) { kit.box(g, '#f3efe4', 0.44, 0.2, 0.22, -0.04, 0.14, 0); kit.box(g, kit.window, 0.2, 0.07, 0.23, -0.08, 0.22, 0) } g.scale.setScalar(0.4); return g }) // the white one is a camper van, of course
     const spot = new T.Vector3(), dir = new T.Vector3()
     const working = ['#e4573d', '#2f7a6a', '#f3efe4'].map((c) => kit.boat(root, 0, 0, { color: c, len: 0.95 }))
     const ferry = kit.live(root); kit.cut(ferry, '#1f3f66', [[-0.95, 0.24], [-0.9, 0], [0.8, 0], [1.05, 0.26]], 0.52); kit.box(ferry, '#ffffff', 1.65, 0.2, 0.46, -0.05, 0.24, 0); kit.box(ferry, kit.window, 1.5, 0.06, 0.47, -0.05, 0.31, 0); kit.box(ferry, '#ffffff', 0.75, 0.16, 0.38, 0.2, 0.44, 0); kit.box(ferry, kit.window, 0.6, 0.06, 0.39, 0.24, 0.5, 0); kit.box(ferry, '#1f3358', 0.16, 0.22, 0.2, -0.35, 0.44, 0) // from Bodø to Moskenes
-    const lineOut = along([[-11.3, 5.1], [-9, 5.7], [-7.6, 7.3], [-4, 8], [0, 7.95], [3.2, 9.3], [6.5, 7.9], [10.5, 7.4]])
+    const lineOut = along([[-11.3, 5.1], [-9, 5.7], [-7.6, 7.3], [-4, 8], [0, 7.95], [3.2, 9.3], [5.6, 9.5], [8, 9.4]])
 
     // ---------- air ----------
     const gulls = [0, 1, 2].map((i) => kit.gull(root, 0, 3, 0, 1.2 + i * 0.1))
     const eagle = kit.gull(root, 0, 5, 0, 2.4, '#5b4636')
     every((t) => {
       gulls.forEach((g, i) => { const a = t * 0.33 + i * 2.1, r = 2.4 + i * 0.7; g.position.set(8 + Math.cos(a) * r, 3.7 + i * 0.35 + 0.2 * Math.sin(t + i), 5.5 + Math.sin(a) * r); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })
-      cars.forEach((g, i) => { const k = (t * 0.011 + i * 0.27) % 1, back = i % 2 > 0, u = back ? 1 - k : k; drive.getPointAt(u, spot); drive.getTangentAt(u, dir); if (back) dir.negate(); g.visible = !(spot.x > -5.95 && spot.x < -4.75) && k > 0.01 && k < 0.99; g.position.set(spot.x - dir.z * 0.05, lifted(spot), spot.z + dir.x * 0.05); g.rotation.y = -Math.atan2(dir.z, dir.x) })
-      working.forEach((g, i) => { const a = (t * 0.09 + i * 2.2) * (i % 2 ? -1 : 1), [u, v, p, q] = [[-6.6, 6.2, 1, 0.55], [8.3, 6.5, 1.5, 0.6], [-13.2, 6.6, 1.7, 0.6]][i]; g.position.set(u + Math.cos(a) * p, 0.05 + 0.02 * Math.sin(t * 2 + i), v + Math.sin(a) * q); g.rotation.y = -Math.atan2(Math.cos(a) * q, -Math.sin(a) * p) + (i % 2 ? Math.PI : 0); g.rotation.x = 0.05 * Math.sin(t * 1.7 + i) })
+      cars.forEach((g, i) => { const k = (t * 0.011 + i * 0.27) % 1, back = i % 2 > 0, u = back ? 1 - k : k; drive.getPointAt(u, spot); drive.getTangentAt(u, dir); if (back) dir.negate(); g.visible = !(spot.x > -5.95 && spot.x < -4.75) && k > 0.01 && k < 0.99; g.position.set(spot.x - dir.z * 0.055, lifted(spot), spot.z + dir.x * 0.055); g.rotation.y = -Math.atan2(dir.z, dir.x) })
+      working.forEach((g, i) => { const a = (t * 0.09 + i * 2.2) * (i % 2 ? -1 : 1), [u, v, p, q] = [[-4.2, 9.7, 0.9, 0.35], [8.3, 6.5, 1.5, 0.6], [-12.6, 7.6, 0.9, 0.4]][i]; g.position.set(u + Math.cos(a) * p, 0.05 + 0.02 * Math.sin(t * 2 + i), v + Math.sin(a) * q); g.rotation.y = -Math.atan2(Math.cos(a) * q, -Math.sin(a) * p) + (i % 2 ? Math.PI : 0); g.rotation.x = 0.05 * Math.sin(t * 1.7 + i) })
       { const k = (t * 0.012) % 2, u = k < 1 ? k : 2 - k, w = smooth(u); lineOut.getPointAt(w, spot); lineOut.getTangentAt(w, dir); ferry.position.set(spot.x, 0.02, spot.z); ferry.rotation.y = -Math.atan2(dir.z, dir.x) + Math.PI * smooth(part(k, 0.98, 1.02)) * (k < 1.98 ? 1 : 1 - part(k, 1.98, 2)) }
       const a = -t * 0.17; eagle.position.set(-9.5 + Math.cos(a) * 3, 5 + 0.3 * Math.sin(t * 0.4), 0 + Math.sin(a) * 1.6); eagle.rotation.y = -a + Math.PI / 2; eagle.flap(Math.sin(t * 0.5) > 0.6 ? t * 5 : 0.4)
     })

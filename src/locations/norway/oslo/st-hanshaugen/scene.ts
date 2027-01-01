@@ -116,7 +116,7 @@ export default defineScene(place, {
     for (const line of [thereses, holberg]) { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), pts = c.getSpacedPoints(24), d = pts.map((_, i) => c.getTangentAt(i / 24)); for (const o of [-0.1, 0.1]) kit.path(root, PALE.dark, pts.map((v, i): P2 => [v.x - d[i].z * o, v.z + d[i].x * o]).filter(([x, z]) => Math.hypot(x, z) < 22.5), 0.035, { y: 0.105 }) }
 
     /** Where people stroll: a street, how far along it, and on which side. No crates or awnings in their way. */
-    const strolls = ([[ullevaal, 0.44, 1], [ullevaal, 0.62, 1], [ullevaal, 0.76, 1], [thranes, 0.45, -1], [thranes, 0.7, 1], [stensberg, 0.5, 1], [pilestredet, 0.45, 1], [pilestredet, 0.7, -1], [uelands, 0.42, -1], [dalsberg, 0.5, 1], [markveien, 0.5, -1]] as const).map(([r, k, side]) => { const from = Math.max(0.6, k * r.length - 1.6); return { r, side, from, span: Math.min(3.2, r.length - from - 0.6) } })
+    const strolls = ([[ullevaal, 0.44, 1], [ullevaal, 0.62, 1], [ullevaal, 0.9, 1], [thranes, 0.45, -1], [thranes, 0.7, 1], [stensberg, 0.5, 1], [pilestredet, 0.45, 1], [pilestredet, 0.7, -1], [uelands, 0.42, -1], [dalsberg, 0.5, 1], [markveien, 0.5, -1]] as const).map(([r, k, side]) => { return { r, side, ...st.stroll(r, k, 0.11, [side]) } })
     /** Tenements wall to wall along one side of a street, wherever there is room for the whole house. */
     const row = (r: Street, side: number, { from = 0, shops = 0.5 } = {}) => {
       for (let s = from * r.length + 0.2; s < r.length - 0.4;) {
@@ -668,7 +668,7 @@ export default defineScene(place, {
     every((t) => {
       tram.forEach((g, k) => st.ride(g, pilestredet, ((t * 0.85 + 9) % (pilestredet.length + 6)) - k * 0.66, 0, false)); st.ride(bus, ullevaal, (t * 0.7 + 4) % (ullevaal.length + 5), 0.15)
       for (const { g, r, v, from, back } of motors) st.ride(g, r, (t * v + from * r.length) % (r.length + (r === ullevaal ? 5 : 2)), Math.min(0.15, r.width * 0.28), back, 0.85, 0.06) // as fast as the bus, or it drives through it
-      wheels.forEach((g, i) => { const r = [ullevaal, thranes, pilestredet][i]; st.ride(g, r, (t * 0.45 + i * 6) % (r.length + 3), r === pilestredet ? 0.29 : 0.21, true, 1, 0.06) })
+      wheels.forEach((g, i) => { const r = [ullevaal, thranes, pilestredet][i]; st.ride(g, r, (t * 0.45 + i * 6) % (r.length + 3), r === pilestredet ? 0.24 : 0.21, true, 1, 0.06) })
       for (const { g, r, side, from, span, i } of passers) { const u = (t * (0.2 + 0.04 * (i % 3)) + i * 1.7) % (span * 2), back = u > span; st.ride(g, r, back ? r.length - from - (span * 2 - u) : from + u, (r.width / 2 + 0.11) * side * (back ? -1 : 1), back, 1, 0.04 + 0.025 * Math.abs(Math.sin(t * 6 + i))); g.rotation.z = 0 }
       spouts.forEach((g, i) => (g.scale.y = 1 + 0.25 * Math.sin(t * 4 + i * 1.5)))
     })

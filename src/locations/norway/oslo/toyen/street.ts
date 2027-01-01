@@ -9,7 +9,7 @@ const coats = ['#d8573c', '#3b7ea1', '#e9b23b', '#8a5a9e', '#5b9a63', '#e58fa8',
 
 export function streets(kit: Kit, root: T.Object3D, { rim, ground = () => 0, keep = [] }: { rim: number; ground?: (x: number, z: number) => number; /** Circles that stay free. */ keep?: (readonly [x: number, z: number, r: number])[] }) {
   // Flat panes: there are a lot of them, and nobody sees how thick they are.
-  const flat = new T.PlaneGeometry(1, 1), roads: { v: T.Vector3; half: number }[] = [], placed: P2[] = []
+  const flat = new T.PlaneGeometry(1, 1), roads: { v: T.Vector3; half: number; c: T.Curve<T.Vector3> }[] = [], placed: P2[] = []
   const windows = (g: T.Object3D, len: number, off: number, side: boolean, floors: number, each: number, from: number, i: number) => {
     const n = Math.max(1, Math.round(len / 0.33)), out = Math.sign(off), turn = side ? (out * Math.PI) / 2 : out < 0 ? Math.PI : 0
     const pane = (c: Paint, w: number, h: number, u: number, y: number, lift: number) => { const m = kit.mesh(g, flat, c, side ? off + out * lift : u, y, side ? u : off + out * lift); m.scale.set(w, h, 1); m.rotation.y = turn }
@@ -43,7 +43,7 @@ export function streets(kit: Kit, root: T.Object3D, { rim, ground = () => 0, kee
   return {
     folk, tenement,
     /** Houses and trees stay off this road. Returns it for `row` and `ride`. */
-    road(pts: P2[], width: number) { const r = { ...line(pts), width }; for (const v of r.c.getSpacedPoints(Math.ceil(r.length / 0.25))) roads.push({ v, half: width / 2 }); return r },
+    road(pts: P2[], width: number) { const r = { ...line(pts), width }; for (const v of r.c.getSpacedPoints(Math.ceil(r.length / 0.25))) roads.push({ v, half: width / 2, c: r.c }); return r },
     /** Wall to wall along one side (-1 or 1) of a road, between `from` and `to` (0–1), wherever there is room. */
     row(r: { c: T.CatmullRomCurve3; length: number; width: number }, side: number, { from = 0, to = 1, shops = 0.5, tall = 0, gap = 0.2 } = {}) {
       for (let s = from * r.length + 0.4; s < to * r.length - 0.4;) {
@@ -53,6 +53,12 @@ export function streets(kit: Kit, root: T.Object3D, { rim, ground = () => 0, kee
         if (!ok) { s += 0.2; continue }
         tenement(x, z, Math.atan2(d.z * side, -d.x * side), w, placed.length, dice(placed.length, 2) < shops, tall); placed.push([x, z]); s += w + 0.02
       }
+    },
+    /** The stretch nearest to `k` (0–1) where somebody can walk up and down beside a road without crossing another one or cutting the corner of a house. */
+    stroll(r: { c: T.CatmullRomCurve3; length: number; width: number }, k: number, off: number, sides = [-1, 1]) {
+      const free = (s: number) => { const v = r.c.getPointAt(s / r.length), d = r.c.getTangentAt(s / r.length), w = r.width / 2 + off; return sides.every((q) => !roads.some((o) => o.c !== r.c && Math.hypot(o.v.x - v.x + d.z * q * w, o.v.z - v.z - d.x * q * w) < o.half + 0.2) && !placed.some(([a, b]) => Math.hypot(a - v.x + d.z * q * w, b - v.z - d.x * q * w) < 0.47)) }
+      for (let i = 0; i < 80; i++) for (const span of [3.2, 2.4, 1.6]) { const from = k * r.length - span / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.2; if (from >= 0.6 && from + span <= r.length - 0.6 && Array.from({ length: 13 }, (_, j) => from + (j / 12) * span).every(free)) return { from, span } }
+      const from = Math.max(0.6, k * r.length - 1.6); return { from, span: Math.min(3.2, r.length - from - 0.6) }
     },
     /** True where a tree would stand in a house, on a road or in something that must stay free. */
     taken: (x: number, z: number, room = 0.35) => Math.hypot(x, z) > rim - 0.45 || roads.some((q) => Math.hypot(q.v.x - x, q.v.z - z) < q.half + room) || keep.some(([a, b, k]) => Math.hypot(a - x, b - z) < k) || placed.some(([a, b]) => Math.hypot(a - x, b - z) < 0.85),
