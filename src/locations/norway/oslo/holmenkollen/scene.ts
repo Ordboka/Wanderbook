@@ -977,27 +977,27 @@ export default defineScene(place, {
       let was = 0, smoke = 0
       every((t, dt) => {
         const now = (t + 2) % LOOP, u = now - THERE, far = SPEED * (now < 1 ? now * now / 2 : u > -1.2 ? THERE - 1.1 - (Math.min(0, u) ** 2) / 2.4 : now - 0.5)
-        const skiing = u < 0, inside = u > 7.2; him.visible = !inside; mum.g.visible = u > 0.7 && !inside
-        door.rotation.y = -1.9 * hold(u, 0.7, 1.3, 6.5, 7.1)
-        const hug = hold(u, 2.1, 2.5, 4.1, 4.5), lift = ramp(u, 0.3, 1)
+        const skiing = u < 0, inside = u > 6.5; him.visible = !inside; mum.g.visible = u > 0.7 && !inside
+        door.rotation.y = -1.9 * hold(u, 0.7, 1.3, 5.8, 6.4)
+        const lift = ramp(u, 0.3, 1)
         if (skiing) {
           const s = far / homeward.len, a = homeward.way(s), b = homeward.way(s + 0.025), bend = a.x * b.z - a.z * b.x, skid = ramp(u, -1, -0.1)
           ride(him, homeward, s); him.scale.setScalar(Math.max(0.01, ramp(now, 0, 0.4))); him.rotation.y += (inward - came) * skid; him.rotation.x *= 1 - skid; him.rotation.z = T.MathUtils.clamp(bend * 1.1, -0.35, 0.35) * (1 - skid) - 0.3 * hold(u, -0.9, -0.5, -0.3, 0)
           man.g.rotation.x = 0.3 * (1 - skid); man.walk(0, 0); const push = 0.5 * Math.sin(now * 6) * (1 - ramp(now, 2, 3)); man.armL.rotation.set(-0.7 + push - 0.5 * Math.max(0, bend), 0, 0); man.armR.rotation.set(-0.7 + push - 0.5 * Math.max(0, -bend), 0, 0); man.head.rotation.set(-0.2, 0, 0)
         } else {
-          const near = ramp(u, 1.4, 2.2), go = ramp(u, 5, 6.3)
-          stand(him, 0, lerp(lerp(1.35, 1.03, near), 0.27, go), inward); him.scale.setScalar(1); man.g.rotation.x = 0.22 * hop(u, 0.1, 0.8)
-          man.walk(u * 11, 0.5 * (hold(u, 1.4, 1.5, 2, 2.2) + hold(u, 5, 5.2, 6.1, 6.3))); man.armL.rotation.x -= 1.45 * hug + 0.7 * hop(u, 0.1, 0.9); man.armL.rotation.z = 0.5 * hug; man.armR.rotation.set(-1.25 * lift, 0, -0.1 * lift); man.head.rotation.set(0.12 * hug, 0, 0.16 * hug)
+          const go = ramp(u, 3.9, 5.6), hello = hold(u, 2, 2.3, 3.1, 3.5)
+          stand(him, 0, lerp(1.35, 0.27, go), inward); him.scale.setScalar(1); man.g.rotation.x = 0.22 * hop(u, 0.1, 0.8)
+          man.walk(u * 11, 0.5 * hold(u, 3.9, 4.1, 5.4, 5.6)); man.armL.rotation.x -= 0.7 * hop(u, 0.1, 0.9); man.armL.rotation.z = -(2.5 + 0.3 * Math.sin(u * 13)) * hello; man.armR.rotation.set(-1.25 * lift, 0, -0.1 * lift); man.head.rotation.set(0, 0, 0)
         }
         // Off with the skis and up on his shoulder. In the hall they have to stand.
-        const up2 = ramp(u, 6, 6.5); skis.position.set(0.14 * lift, lerp(-0.005, lerp(0.38, 0.31, up2), lift), lerp(0.05, 0.02, lift)); skis.rotation.x = -lerp(0.3, 1.45, up2) * lift; pair.scale.x = lerp(1, 0.5, lift); sticks.forEach((g) => (g.visible = u < 0.3))
+        const up2 = ramp(u, 5.3, 5.75); skis.position.set(0.14 * lift, lerp(-0.005, lerp(0.38, 0.31, up2), lift), lerp(0.05, 0.02, lift)); skis.rotation.x = -lerp(0.3, 1.45, up2) * lift; pair.scale.x = lerp(1, 0.5, lift); sticks.forEach((g) => (g.visible = u < 0.3))
         if (mum.g.visible) {
-          const out = ramp(u, 1.1, 2), back = ramp(u, 4.5, 5.7), sway = 0.05 * hug * Math.sin(u * 5)
-          stand(mum.g, 0.29 * ramp(back, 0.55, 1), lerp(lerp(0.15, 0.83, out), 0.12, back), turn + Math.PI * ramp(u, 4.2, 4.7)); mum.g.rotation.z = sway; man.g.rotation.z = -sway
-          mum.walk(u * 12, 0.5 * (hold(u, 1.1, 1.2, 1.9, 2) + hold(u, 4.5, 4.7, 5.5, 5.7))); const wide = hold(u, 1.75, 2.05, 4.1, 4.5), open = 0.9 * (1 - ramp(u, 2.1, 2.5)) - 0.45 * hug
-          mum.armL.rotation.x -= 1.5 * wide; mum.armR.rotation.x -= 1.5 * wide; mum.armL.rotation.z = -open * wide; mum.armR.rotation.z = open * wide; mum.head.rotation.set(0, 0, 0.16 * hug)
-        } else man.g.rotation.z = 0
-        if (dt > 0 && now > was) { if (was < THERE - 0.6 && now >= THERE - 0.6) sparks.burst([him.position.x, him.position.y + 0.03, him.position.z], { n: 12, colors: ['#ffffff', '#dcebf4'], up: 0.7, speed: 0.5, size: 0.03, life: 0.7 }); if (was < THERE + 2.5 && now >= THERE + 2.5) sparks.burst(h.localToWorld(v3(0, 0.65, 0.93)), { n: 4, colors: ['#ff7f9f', '#ffb3c4'], up: 0.9, speed: 0.2, size: 0.05, gravity: -0.2, life: 1.5 }) }
+          // A wave from the step, and then in with both of them, she first.
+          const out = ramp(u, 1.1, 1.7), back = ramp(u, 3.5, 4.6), hello = hold(u, 1.6, 1.9, 3, 3.3)
+          stand(mum.g, 0.29 * ramp(back, 0.55, 1), lerp(lerp(0.15, 0.64, out), 0.12, back), turn + Math.PI * ramp(u, 3.2, 3.7))
+          mum.walk(u * 12, 0.5 * (hold(u, 1.1, 1.2, 1.6, 1.7) + hold(u, 3.5, 3.7, 4.4, 4.6))); mum.armR.rotation.z = (2.5 + 0.35 * Math.sin(u * 14)) * hello
+        }
+        if (dt > 0 && was < THERE - 0.6 && now >= THERE - 0.6) sparks.burst([him.position.x, him.position.y + 0.03, him.position.z], { n: 12, colors: ['#ffffff', '#dcebf4'], up: 0.7, speed: 0.5, size: 0.03, life: 0.7 })
         was = now; if ((smoke += dt) > 1) { smoke = 0; sparks.burst(h.localToWorld(v3(-0.22, 1.45, -0.25)), { n: 1, colors: ['#ffffff', '#e8eef2'], up: 0.5, speed: 0.08, gravity: -0.25, size: 0.06, life: 1.6 }) }
       })
     }
