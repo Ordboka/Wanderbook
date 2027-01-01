@@ -10,7 +10,7 @@ const SITE = 'https://kart.sandraogbenjamin.no'
 const root = fileURLToPath(new URL('..', import.meta.url)), dist = `${root}/dist`, app = readFileSync(`${dist}/index.html`, 'utf8')
 const safe = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
 
-const server = await createServer({ root, configFile: `${root}/vite.config.ts`, cacheDir: `${root}/.cache/tools/vite-list`, logLevel: 'error', optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: null, ws: false } })
+const server = await createServer({ root, configFile: `${root}/vite.config.ts`, cacheDir: `${root}/.cache/tools/vite-list`, logLevel: 'error', optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: { ignored: ['**'] } /* null does not survive the merge with vite.config.ts */, ws: false } })
 const { places, link, trail, world } = await server.ssrLoadModule('/src/core/registry.ts')
 for (const place of places.values()) {
   const { info } = place, title = place === world ? 'Wanderbook' : `${info.name} · Wanderbook`

@@ -247,7 +247,7 @@ export function makeKit() {
   /** Text on a board. Wide enough for the text at the given height. */
   function sign(p: Parent, text: string, h: number, x = 0, y = 0, z = 0, { bg = '#fff6df', ink = '#33251d', font = '700 88px Georgia, serif' } = {}) {
     const w = h * (0.7 + text.length * 0.5)
-    if (typeof document === 'undefined') return mesh(p, new T.PlaneGeometry(w, h), bg, x, y, z)
+    if (typeof document === 'undefined') return mesh(p, new T.PlaneGeometry(w, h), bg.replace(/^(#.{6})..$/, '$1') /* three.js knows no see-through colours */, x, y, z)
     const a = document.createElement('canvas')
     a.height = 128
     a.width = Math.round((128 * w) / h)
