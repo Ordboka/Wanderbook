@@ -23,7 +23,7 @@ export default defineScene(place, {
       if (green(x, z)) return ['#8fbd5c', '#9ac766', '#84b355', '#a3cc70'][Math.floor(k * 4)]
       return y > G + 0.05 ? ['#c9bca0', '#c2b498', '#cfc3a8'][Math.floor(k * 3)] : ['#cfc2a9', '#d3c7ae', '#cbbea5'][Math.floor(k * 3)]
     }, () => '#cbbda4')
-    locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, G, z) })
+    locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, Math.max(G, ground(x, z)), z) })
     town(above, ground); sights(above, ground); secrets(above, ground); under(world, city, ground)
   },
 })
