@@ -10,7 +10,7 @@ export default defineScene(place, {
   // From the water in the north, which is how most people first see it: a cliff with a town on top.
   north: 180,
   view: { yaw: -8, pitch: 36, distance: 38, target: [-0.5, 0, 2.6], portrait: { yaw: -8, pitch: 50, distance: 52, target: [-1, 0, 3] } },
-  outside: { houses: 0.35, woods: 0.5, next: { 'gamla-stan': [338, 18], djurgarden: [22, 62] } },
+  outside: { houses: 0.35, woods: 0.5, next: { 'gamla-stan': [338, 18], djurgarden: [22, 62], enskede: [150, 215] } },
   sky: { day: ['#7fbce6', '#ffe6c4'], night: ['#1b2550', '#7a5a8a'] },
   build(world) {
     const { kit, root, locate } = world
