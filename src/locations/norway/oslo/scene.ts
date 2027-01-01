@@ -6,11 +6,12 @@ import { dashes } from '@/engine/border'
 import { map } from '@/engine/geo'
 import type { P2 } from '@/engine/kit'
 import { fade, within as inside } from '@/engine/border'
-import { curved, onRails, type Rail } from '@/engine/lane'
+import { curved, onRails } from '@/engine/lane'
 import { home as seeThrough } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import { RIM, readEdge } from './edge'
 import place from './location'
+import { railway, survey } from './railway'
 import { BLOOD, screaming, strokes, sway } from './scream'
 
 // The town between the palace and the fjord is drawn to scale. Everything past it is squeezed, so the ski jump still fits.
@@ -64,6 +65,7 @@ export default defineScene(place, {
     kit.area(root, wet, [[18.1, 8.9], [18.7, 9], [18.9, 10.4], [18.7, 12], [18.1, 12.1], [17.9, 10.4]], { y: G - 0.01, h: 0.05 })
     const from0 = (x: number, z: number) => Math.hypot(x, shrink(z)), within = (line: P2[]) => line.map(([x, z]): P2 => { const k = Math.min(1, (R - 0.25) / from0(x, z)); return grow([x * k, shrink(z) * k]) })
     const tracks = within([...along([59.9106, 10.7545], [59.9102, 10.7605]), [13.65, 4], [15.4, 4], [17.5, 3.3], [19.6, 2.3], [21, 0.3], [21.9, -2.6], [22.9, -4.9], [23.9, -6.5]]) // from Oslo S, under the ring roads, and up the Grorud valley beside the E6
+    const oslos = survey(tracks)
     const ring2: P2[] = [...along([59.9205, 10.689]), [-10.75, -5.6], [-7.8, -10.2], [-5, -12.6], [-2.2, -13.95], [1.2, -14.65], [4.8, -13.5], [8.3, -11.9], [10.6, -10.95], [12.6, -9.1], [14.2, -6], ...along([59.918, 10.783], [59.9105, 10.781], [59.9055, 10.772])]
     // The way of tram 12: from Majorstuen down Kirkeveien, beside ring 2, through Frogner to Aker Brygge, past the City Hall and the station, and up through Grünerløkka to Torshov.
     const kirkeveien = (() => { const c = new T.CatmullRomCurve3(ring2.map(([x, z]) => new T.Vector3(x, 0, z))), long = c.getLength(), us = c.getSpacedPoints(400), near = (x: number, z: number) => us.reduce((b, p, i) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(us[b].x - x, us[b].z - z) ? i : b), 0) / 400, from = near(-7.8, -10.2) + 0.9 / long, to = near(-10.3, -6.25), n = 9; return Array.from({ length: n + 1 }, (_, i): P2 => { const k = lerp(from, to, i / n), v = c.getPointAt(k), w = c.getTangentAt(k); return [v.x - w.z * 0.37, v.z + w.x * 0.37] }) })()
@@ -150,7 +152,7 @@ export default defineScene(place, {
       for (let i = 1; i < n; i += 3) { const v = curve.getPoint(i / n), y = up(v.x, v.z); kit.rod(root, '#5a4a40', [v.x + 0.2, y, v.z], [v.x + 0.2, y + 0.5, v.z], 0.015); kit.ball(root, kit.glow('#ffe2a0', '#fff3d6'), 0.045, v.x + 0.2, y + 0.52, v.z) }
     }
     /** How far to the edge of the nearest road or railway. Houses and trees ask this before they settle. */
-    const street = beside(roads), motor = beside(mains), railway = beside([tracks]), bank = beside([river]), snowy = beside(loipes), kerb = (x: number, z: number) => Math.min(street(x, z) - 0.17, motor(x, z) - WIDE / 2, railway(x, z) - 0.275)
+    const street = beside(roads), motor = beside(mains), ironway = beside([tracks, oslos.south]), bank = beside([river]), snowy = beside(loipes), kerb = (x: number, z: number) => Math.min(street(x, z) - 0.17, motor(x, z) - WIDE / 2, ironway(x, z) - 0.275)
     const dry = (x: number, z: number, m = 0.45) => own(x, z) && [[m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inside(coast, x + a, z + b) || Math.hypot(x + a, z + b) > R - 1 && z < 6)
     const wild = (x: number, z: number) => !inside(town, x, z) && dry(x, z, 0.3) && !doors.some(([a, b]) => Math.hypot(x - a, z - b) < 1.25) && bank(x, z) > 0.5 && kerb(x, z) > 0.42 && snowy(x, z) > 0.45
     const clear = (x: number, z: number) => {
@@ -246,7 +248,7 @@ export default defineScene(place, {
       }
     }
     const [HX, HZ] = at(59.9119, 10.7336), [TX0, TZ0] = at(59.9111, 10.7499)
-    const keep: [number, number, number][] = [[PX, PZ, 3.3], [-3.2, -3.9, 1.65], [-3.3, -5.1, 1.4], [-5.8, -0.1, 1.5], [11, 7.3, 1.2], [-2.4, -18.6, 1.7], [0, -18.3, 1.4], [-4.7, -2.4, 1.6], [-7.6, -0.9, 2.1], [-3.3, -0.9, 1.6], [HX, HZ + 0.6, 2], [0.4, 1.2, 1.5], [0.3, 3.7, 1.5], [0.9, 4.8, 1], [-1.6, 7, 2.4], [TX0 + 0.2, TZ0 + 0.5, 1.7], [8.5, 2.5, 1.9], [7, 4.9, 1.6], [3.9, 0, 1.1], [9.1, 1.2, 0.9], [-9.6, 5.9, 1.4], [18.3, -10.4, 2.2], [-2.5, -15.8, 1.7], ...doors.map(([x, z]): [number, number, number] => [x + 0.1, z + 0.25, 1.35])]
+    const keep: [number, number, number][] = [[PX, PZ, 3.3], [-3.2, -3.9, 1.65], [-3.3, -5.1, 1.4], [-5.8, -0.1, 1.5], [11, 7.3, 1.2], [-2.4, -18.6, 1.7], [0, -18.3, 1.4], [-4.7, -2.4, 1.6], [-7.6, -0.9, 2.1], [-3.3, -0.9, 1.6], [HX, HZ + 0.6, 2], [0.4, 1.2, 1.5], [0.3, 3.7, 1.5], [0.9, 4.8, 1], [-1.6, 7, 2.4], [TX0 + 0.2, TZ0 + 0.5, 1.7], [7, 4.9, 1.6], ...oslos.keep, [3.9, 0, 1.1], [9.1, 1.2, 0.9], [-9.6, 5.9, 1.4], [18.3, -10.4, 2.2], [-2.5, -15.8, 1.7], ...doors.map(([x, z]): [number, number, number] => [x + 0.1, z + 0.25, 1.35])]
     const row = along([59.9088, 10.756], [59.9076, 10.7625]), tilt = -0.475
     // A house at Tåsen with a hoop by the drive. The son, in the blue of Kjelsås, shoots over his dad, and the daughter keeps a football in the air. She never drops it. Nobody counts them.
     { const X = 3.8, Z = -19.8, g = kit.group(root, X, G, Z), wall = '#e9c46a', trim = '#fff6e4'; g.rotation.y = 0.35; take(X, Z, 0.8)
@@ -420,13 +422,7 @@ export default defineScene(place, {
       kit.disk(g, '#fff6df', 0.08, 0.34, -0.32, 0.78, -0.17).rotation.x = Math.PI / 2; for (const k of [0, 0.2, 0.4]) kit.box(g, kit.window, 0.07, 0.22, 0.44, k + 0.02, 0.12, 0)
     }
     church(3.9, 0, 0.85, '#a9573f', -0.42)
-    // Oslo S, and the tracks that leave it eastwards.
-    const depot = kit.group(root, 8.75, G, 2.75); depot.rotation.y = -0.3
-    kit.block(depot, '#d8d2c6', 1.5, 0.55, 0.95, 0, 0, { roof: '#707a86' }); kit.box(depot, '#8fa3ad', 1.2, 0.1, 0.7, 0, 0.64, 0); kit.box(depot, kit.window, 0.03, 0.3, 0.6, -0.76, 0.08, 0)
-    const main = kit.path(root, '#8f887e', tracks, 0.55, { y: G + 0.066 }).curve
-    // Those to the west dive under the town at once, those to the east leave past the depot.
-    { const long = main.getLength(), { at } = curved(main, G + 0.08), away: Rail = { long, at: (d) => ({ ...at(d), deep: 1.8 - d }) }, stop: [number, number, string][] = [[11.2, 3.6, 'Oslo']]; for (const id of ['bergen', 'sorland']) waters(id, { lane: onRails([[away, [12.6, 4], tracks[0]]], stop), size: 1.9, far: 2, across: true }); for (const id of ['dovre', 'roros', 'gothenburg', 'stockholm']) waters(id, { lane: onRails([[away, [10, 3.3]]], stop), size: 1.9, far: 2 }) }
-    for (const s of [-0.18, -0.08, 0.08, 0.18]) kit.path(root, '#4f4c4a', tracks.map(([a, b], i): P2 => { const [c, d] = tracks[Math.min(i + 1, tracks.length - 1)], [e, f] = tracks[Math.max(i - 1, 0)], n = Math.hypot(c - e, d - f); return [a - ((d - f) / n) * s, b + ((c - e) / n) * s] }), 0.025, { y: G + 0.072 })
+    railway(kit, root, G, oslos, every, waters)
     // The Plaza, a slice of blue glass that you see from everywhere.
     const plaza = kit.group(root, 9.08, G, 1.12); plaza.rotation.y = 0.2
     kit.box(plaza, '#5f8fb4', 0.62, 2.5, 0.36); kit.cut(plaza, '#4f7fa6', [[-0.31, 0], [0.31, 0], [0.31, 0.5]], 0.36, 0, 2.5, 0); kit.box(plaza, '#dfe5e6', 0.9, 0.22, 0.6)
@@ -551,7 +547,6 @@ export default defineScene(place, {
       drive(curves[r], G + 0.06, [g], 0, 0.097, r === 1 ? patient(at * long, long, back) : (t) => { const k = (at + (t * 0.9) / long) % 1; return { k: back ? 1 - k : k, back } }, bridges[order[r]])
     })
     const wagon = (name: vehicles.Rail, nose: -1 | 0 | 1, len: number, w: number, h: number) => vehicles.railcar(kit, kit.live(root), name, { len, h, w, y: 0.03, nose })
-    drive(main, G + 0.075, [0, 1, 2].map((i) => (i % 2 ? vehicles.railcar : vehicles.engine)(kit, kit.live(root), 'bergen', { len: 0.8, h: 0.24, w: 0.22, y: 0.03 })), 0.88, 0.13, shuttle(70, 0.16, 0.9))
     drive(tramline, G + 0.06, ([1, -1] as const).map((n) => wagon('oslotram', n, 0.62, 0.19, 0.24)), 0.66, 0, tramTrip)
     every((t) => moving.forEach((f) => f(t)))
     // Barcode: a row of slim towers that refuse to match.
