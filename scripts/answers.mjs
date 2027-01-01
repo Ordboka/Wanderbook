@@ -2,7 +2,7 @@
 // builds every place once and writes dist/answers/<build>/<place>.bin. A place that is not quicker with them gets none.
 // What came out is kept in .cache/answers, by all the code the place is made of, so the next build only does the places that changed.
 import { fork } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,11 +20,15 @@ if (!part) {
   const cores = availableParallelism(), many = Math.max(1, Math.min(4, cores - 1), Math.floor(cores / 2) - 1), total = { files: 0, once: 0, bytes: 0, kept: 0 }
   // Some places take a hundred times longer than others, so nobody has a fixed share: whoever is done asks for the next one.
   let next = 0
+  const start = Date.now() - 2000 // not every disk is precise
   const codes = await Promise.all(Array.from({ length: many }, (_, i) => new Promise((done) => {
     const worker = fork(fileURLToPath(import.meta.url), [i])
     worker.on('exit', done).on('message', (sum) => { if (sum) for (const k in total) total[k] += sum[k]; else worker.send(next++) })
   })))
   if (codes.some((c) => c !== 0)) process.exit(1)
+  // What nobody asked for in two weeks goes. GitHub takes the store along from one time to the next, so there only what is in use stays.
+  const old = process.env.CI ? start : start - 14 * 864e5
+  for (const f of readdirSync(store)) if (statSync(`${store}/${f}`).mtimeMs < old) rmSync(`${store}/${f}`)
   console.log(`answers for ${total.files} places (${total.once} for the first visit only), ${Math.round(total.bytes / 1024)} kB, ${total.kept} of ${next - many} places unchanged`)
 } else {
   // The name the page itself goes by: it changes with every change in the code.
@@ -35,8 +39,8 @@ if (!part) {
   const all = async () => ({ ...(await load('core/registry')), ...(await load('engine/world')), ...(await load('engine/answers')) })
   const silence = new Proxy({}, { get: () => () => 0 })
   const sum = { files: 0, once: 0, bytes: 0, kept: 0 }
-  /** Everything a place is built from: its code and all that imports, the code it shares with the others, and what is next door. */
-  const ours = createHash('md5').update(process.version).update(readFileSync(fileURLToPath(import.meta.url))).update(readFileSync(`${root}/package-lock.json`)).digest('hex')
+  /** Everything a place is built from: its code and all that imports, the code it shares with the others, and what is known about it, the places inside and those next door. The registry reads every place, so of that one only the file itself counts. */
+  const ours = createHash('md5').update(process.version).update(readFileSync(fileURLToPath(import.meta.url))).update(readFileSync(`${root}/package-lock.json`)).update(readFileSync(`${root}/src/core/registry.ts`)).digest('hex')
   const print = async ({ places, around, trail }, path) => {
     const { ssr } = server.environments, place = places.get(path), at = (p, file) => `/src/locations/${p.path}/${file}.ts`, code = new Map()
     const walk = async (url) => {
@@ -44,8 +48,8 @@ if (!part) {
       code.set(url, ''); const made = await ssr.transformRequest(url)
       code.set(url, made.code.split('\n//# source')[0].trim()) /* the map that is added once it has run */; for (const dep of made.deps) await walk(dep)
     }
-    for (const url of ['/src/core/registry.ts', '/src/engine/world.ts', '/src/engine/answers.ts', at(place, 'scene'), ...trail(place).map((p) => at(p, 'touches')), ...place.children.map((c) => at(c, 'landmark'))]) if (existsSync(root + url)) await walk(url)
-    const h = createHash('md5').update(ours).update(path).update(JSON.stringify(await around(place)))
+    for (const url of ['/src/engine/world.ts', '/src/engine/answers.ts', at(place, 'scene'), ...trail(place).map((p) => at(p, 'touches')), ...place.children.map((c) => at(c, 'landmark'))]) if (existsSync(root + url)) await walk(url)
+    const h = createHash('md5').update(ours).update(path).update(JSON.stringify([place.info, place.children.map((c) => [c.path, c.info]), await around(place)]))
     for (const id of [...code.keys()].sort()) h.update(id).update(code.get(id))
     return h.digest('hex')
   }
@@ -65,7 +69,7 @@ if (!part) {
     const make = await maker(tools, path), known = `${store}/${await print(tools, path)}`
     /** An empty file is for a place without answers. */
     const keep = (zip) => { writeFileSync(`${known}.${part}`, zip); renameSync(`${known}.${part}`, known) }
-    if (existsSync(known)) { const zip = readFileSync(known); sum.kept++; if (zip.length) publish(path, zip, gunzipSync(zip)[12]); continue }
+    if (existsSync(known)) { const zip = readFileSync(known), now = new Date(); utimesSync(known, now, now); sum.kept++; if (zip.length) publish(path, zip, gunzipSync(zip)[12]); continue }
     let tape; const slow = time(() => { tape = tools.record(make) })
     if (!tape.values.length) { keep(''); continue }
     const first = looks(); let raw = tools.pack(tape), quick
