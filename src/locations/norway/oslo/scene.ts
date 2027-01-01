@@ -16,6 +16,7 @@ import place from './location'
 import { outland } from './outland'
 import { railway, survey } from './railway'
 import { BLOOD, screaming, strokes, sway } from './scream'
+import { waterfront, waterside } from './waterfront'
 
 // The town between the palace and the fjord is drawn to scale. Everything past it is squeezed, so the ski jump still fits.
 const flat = map({ center: [59.9125, 10.741], perKm: 10, near: 1.25, far: 0.17, shift: [1, 1] })
@@ -239,7 +240,7 @@ export default defineScene(place, {
       }
     }
     const street0 = avenue(kj), [HX, HZ] = at(59.9119, 10.7336), [TX0, TZ0] = at(59.9111, 10.7499)
-    const keep: [number, number, number][] = [[PX, PZ, 3.3], [-3.2, -3.9, 1.65], [-3.3, -5.1, 1.4], [-5.8, -0.1, 1.5], [11, 7.3, 1.2], [-2.4, -18.6, 1.7], [0, -18.3, 1.4], [-4.7, -2.4, 1.6], [-7.6, -0.9, 2.1], [-3.3, -0.9, 1.6], [HX, HZ + 0.6, 2], [0.4, 1.2, 1.5], [0.3, 3.7, 1.5], [0.9, 4.8, 1], [-1.6, 7, 2.4], [TX0 + 0.2, TZ0 + 0.5, 1.7], [7, 4.9, 1.6], ...oslos.keep, ...street0.keep, [3.9, 0, 1.1], [9.1, 1.2, 0.9], [-9.6, 5.9, 1.4], [18.3, -10.4, 2.2], [-2.5, -15.8, 1.7], ...doors.map(([x, z]): [number, number, number] => [x + 0.1, z + 0.25, 1.35])]
+    const keep: [number, number, number][] = [[PX, PZ, 3.3], [-3.2, -3.9, 1.65], [-3.3, -5.1, 1.4], [-5.8, -0.1, 1.5], [11, 7.3, 1.2], [-2.4, -18.6, 1.7], [0, -18.3, 1.4], [-4.7, -2.4, 1.6], [-7.6, -0.9, 2.1], [-3.3, -0.9, 1.6], [HX, HZ + 0.6, 2], [0.4, 1.2, 1.5], [0.3, 3.7, 1.5], [0.9, 4.8, 1], [-1.6, 7, 2.4], [TX0 + 0.2, TZ0 + 0.5, 1.7], [7, 4.9, 1.6], ...oslos.keep, ...street0.keep, ...waterside, [3.9, 0, 1.1], [9.1, 1.2, 0.9], [-9.6, 5.9, 1.4], [18.3, -10.4, 2.2], [-2.5, -15.8, 1.7], ...doors.map(([x, z]): [number, number, number] => [x + 0.1, z + 0.25, 1.35])]
     const row = along([59.9088, 10.756], [59.9076, 10.7625]), tilt = -0.475
     // A house at Tåsen with a hoop by the drive. The son, in the blue of Kjelsås, shoots over his dad, and the daughter keeps a football in the air. She never drops it. Nobody counts them.
     { const X = 3.8, Z = -19.8, g = kit.group(root, X, G, Z), wall = '#e9c46a', trim = '#fff6e4'; g.rotation.y = 0.35; take(X, Z, 0.8)
@@ -476,8 +477,7 @@ export default defineScene(place, {
       kit.cut(sails, '#b08a62', [[-0.5, 0], [0.62, 0], [0.62, a * 0.7], [0.1, a * 0.85], [-0.4, a * 0.4]], w * 0.86, x, 0, z).rotation.y = Math.PI / 2
       kit.cut(sails, '#cfe3ea', [...arc(0.05), ...arc(0).reverse()], w, x, 0.03, z).rotation.y = Math.PI / 2
     }
-    // Beside it new homes, and the terminal with the queue for the ferry.
-    for (const [x, z, h, c] of [[-8.75, 5.35, 0.8, '#7a5648'], [-8.05, 4.95, 0.7, '#dfe3e0'], [-10.6, 4.55, 0.6, '#c9b08c']] as const) quiet(root, x, G + 0.02, z, 0.62, h, 0.5, 0.5, Math.round(h * 100), [c])
+    // Beside it the terminal with the queue for the ferry.
     const terminal = kit.group(root, -11.55, G + 0.02, 4.9); terminal.rotation.y = 1.1
     kit.box(terminal, '#dfe5e6', 1.2, 0.3, 0.4); kit.box(terminal, '#23407a', 1.25, 0.06, 0.45, 0, 0.3, 0); kit.box(terminal, kit.window, 1.05, 0.12, 0.42, 0, 0.1, 0)
     // Vippetangen: the old grain silo, warehouses along the quay, and the food hall between them.
@@ -485,9 +485,6 @@ export default defineScene(place, {
     for (let i = 0; i < 4; i++) for (const s of [-1, 1]) kit.disk(vippe, i % 2 ? '#e3dccb' : '#d6cebb', 0.17, 1.15, -0.75 + s * 0.16, 0, -0.45 + i * 0.32, 0.17, 12)
     kit.box(vippe, '#c4bba7', 0.66, 0.14, 1.3, -0.75, 1.15, 0.03); kit.box(vippe, '#c4bba7', 0.4, 1.55, 0.32, -0.75, 0, -0.75)
     for (const [x, z, c] of [[0.35, -0.75, '#d9a05a'], [0.25, 0.35, '#b5533c']] as const) { kit.box(vippe, c, 0.55, 0.32, 0.95, x, 0, z); kit.cut(vippe, '#75808a', [[-0.32, 0], [0.32, 0], [0, 0.16]], 1, x, 0.32, z); for (const k of [-0.28, 0, 0.28]) kit.box(vippe, kit.window, 0.57, 0.12, 0.13, x, 0.1, z + k) }
-    // Sørenga: homes on an old container pier, and a sea bath at the end.
-    kit.area(root, '#c9b28c', [[9.3, 10], [9.4, 11.2], [7.7, 12.6], [6.8, 11.9], [7.7, 11]], { h: G + 0.02, soft: false })
-    for (const [x, z, h, c] of [[8.75, 10.7, 0.75, '#e9e2d3'], [8.1, 11.25, 0.62, '#a7553f'], [7.5, 11.8, 0.5, '#d9c7a4']] as const) quiet(root, x, G + 0.02, z, 0.62, h, 0.42, 0.75, Math.round(h * 100), [c])
 
     // ---------- traffic: cars on the big roads, the green train, the blue tram ----------
     const moving: ((t: number) => void)[] = []
@@ -609,6 +606,7 @@ export default defineScene(place, {
       gulls.forEach((g, i) => { const a = t * 0.35 + i * 1.7, r = 2 + i * 0.6; g.position.set(-5 + Math.cos(a) * r, 2.4 + i * 0.3 + 0.2 * Math.sin(t + i), 6 + Math.sin(a) * r); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })
     })
     karlJohan(kit, root, G, street0, every, bush)
+    waterfront(kit, root, G, shore.slice(22, 45), bush, (x, z) => bank(x, z) > 0.34, every)
     // Lamps down both sides of Karl Johan, and somebody out for a walk.
     const kerbside = (k: number, side: number): P2 => { const [a, b] = kj[0], [c, d] = kj[2], n = Math.hypot(c - a, d - b); return [lerp(a, c, k) - ((d - b) / n) * side, lerp(b, d, k) + ((c - a) / n) * side] }
     for (let i = 0; i < 6; i++) kit.lamp(root, ...kerbside(i ? 0.08 + i * 0.17 : 0.17, i % 2 ? 0.45 : -0.45), G)
