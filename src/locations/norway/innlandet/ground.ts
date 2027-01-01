@@ -140,16 +140,19 @@ function make() {
   const STEP = 0.1, even = (line: P2[], step: number): P2[] => { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'); c.arcLengthDivisions = 800; return c.getSpacedPoints(Math.round(c.getLength() / step)).map((p): P2 => [p.x, p.z]) }
   /** What a line has to go around. The gorge is dry, so it is not one of them. */
   const around = [...Object.entries(SPOT).filter(([k]) => k !== 'gran' && k !== 'mac').map(([k, s]) => ({ ...spotOf(s), r: s[2] + (k === 'trysil' ? 0.2 : k === 'stop' ? -0.1 : 0.12) })), ...DOORS.map(([a, b, r], i) => { const [x, z] = land.at(a, b); return { x, z, r: r + (i ? 0.12 : 0.36) } })] // the ski jump at Lillehammer leans out over its plot
-  /** Bends a line out of the way of sights, lakes, and the river next to it, which stays on one side. */
+  /** Where the railways cross the river they follow, going upstream. */
+  const CROSSINGS = { glomma: [[61.26, 11.319]], lagen: [[61.214, 10.438], [61.519, 10.142], [61.695, 9.5485], [61.958, 9.2655]] }
+  /** Bends a line out of the way of sights, lakes, and the river next to it, which is on one side until the first bridge. */
   const bend = (line: P2[], wide: number, rail: boolean, beside?: { way: Way; side: 1 | -1 }) => {
     let p = even(line, 0.25)
+    const nearest = (pts: { x: number; z: number }[], x: number, z: number) => pts.reduce((m, o, i) => (Math.hypot(x - o.x, z - o.z) < Math.hypot(x - pts[m].x, z - pts[m].z) ? i : m), 0), bridges = beside ? CROSSINGS[beside.way.name as keyof typeof CROSSINGS].map(([a, b]) => nearest(beside.way.pts, ...land.at(a, b))) : []
     for (let n = 0; n < 60; n++) {
       p = p.map(([x, z], i): P2 => {
         if (!i || i === p.length - 1) return [x, z]
         for (const c of around) { const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), r = c.r + wide / 2; if (d < r && d > 0.001) { x += (dx / d) * (r - d); z += (dz / d) * (r - d) } }
         if (beside) {
-          let best = 9, q = beside.way.pts[0]; for (const o of beside.way.pts) { const d = Math.hypot(x - o.x, z - o.z); if (d < best) { best = d; q = o } }
-          const s = ((x - q.x) * -q.dz + (z - q.z) * q.dx) * beside.side; if (best < 1 && s < 0.36) { x += -q.dz * beside.side * (0.36 - s); z += q.dx * beside.side * (0.36 - s) }
+          const k = nearest(beside.way.pts, x, z), q = beside.way.pts[k], best = Math.hypot(x - q.x, z - q.z), side = beside.side * (bridges.filter((b) => b > k).length % 2 ? -1 : 1)
+          const s = ((x - q.x) * -q.dz + (z - q.z) * q.dx) * side; if (best < 1 && s < 0.36 && !bridges.some((b) => Math.abs(b - k) < 4)) { x += -q.dz * side * (0.36 - s); z += q.dx * side * (0.36 - s) }
         }
         if (rail) { const l = near(x, z, 0.26); if (l) { const dx = off(l.l, x + 0.02, z) - off(l.l, x - 0.02, z), dz = off(l.l, x, z + 0.02) - off(l.l, x, z - 0.02), q = Math.hypot(dx, dz) || 1; x += (dx / q) * (0.26 - l.d); z += (dz / q) * (0.26 - l.d) } }
         return [x, z]
