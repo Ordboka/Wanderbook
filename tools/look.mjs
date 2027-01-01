@@ -84,6 +84,7 @@ await withPlace(place, { width: W, height: H }, async (page) => {
   }
 
   if (env.HUD) {
+    await page.evaluate(() => document.querySelector('#veil')?.remove()) // the arrival runs on a clock that stands still here
     await pose(parse(views[0]))
     for (let i = 0; i < 2; i++) { await page.evaluate(() => { wanderbook.stage.ticks = 0; film.draw() }); await page.waitForTimeout(600) }
     await page.screenshot({ path: out })

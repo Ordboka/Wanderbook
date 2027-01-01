@@ -460,7 +460,7 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     // The ferry between Hellesylt and Geiranger, turning round at both ends. It waits when somebody else needs the fjord.
-    const route = P2curve([[-18.3, 1.15], [-16.5, -0.2], [-13.6, -1.2], [-10.4, 0], [-7.6, 1.5], ...fairway.slice(0, 11), [7.75, -2.35], [8.5, -1.5], [9.15, -1.08], [9.68, -0.9]]), mv = ferry(kit, root), LAP = 150; let sail = 40, seen = 1
+    const route = P2curve([[-18.3, 1.15], [-16.5, -0.2], [-13.6, -2.1], [-10.3, -1.2], [-7.4, 1.2], ...fairway.slice(0, 11), [7.75, -2.35], [8.5, -1.5], [9.15, -1.08], [9.68, -0.9]]), mv = ferry(kit, root), LAP = 150; let sail = 40, seen = 1
     // Kayaks and a fast boat in the bay below Homlong, a camper on the road, gulls behind the ship.
     const paddlers = ['#e8873a', '#5fbf8a', '#e2453a'].map((c, i) => { const g = kit.live(root); kit.ball(g, c, 0.24, 0, 0.02, 0, 0.035, 0.045); kit.cone(g, '#e9b23b', 0.045, 0.1, 0, 0.03, 0, 7); kit.ball(g, '#f0c09a', 0.032, 0, 0.15, 0); const blade = kit.live(g, 0.05, 0.1, 0); kit.rod(blade, '#f4efe2', [0, 0, -0.17], [0, 0, 0.17], 0.008); return { g, blade, i } })
     const camper = kit.live(root); kit.box(camper, '#f7f8f8', 0.36, 0.2, 0.18, -0.03, 0.05, 0); kit.box(camper, '#f7f8f8', 0.1, 0.1, 0.17, 0.19, 0.05, 0); kit.box(camper, kit.window, 0.05, 0.08, 0.17, 0.17, 0.13, 0); kit.box(camper, '#e8873a', 0.37, 0.025, 0.185, -0.03, 0.12, 0); let road = 0.15, gone = 0

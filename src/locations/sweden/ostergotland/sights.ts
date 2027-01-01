@@ -1,8 +1,9 @@
 // What the big things on the map do when somebody reads about them.
 import * as T from 'three'
-import { TAU, dice, hold, hop, lerp, part, ramp } from '@/engine/ease'
+import { TAU, hold, hop, lerp, part, ramp } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
 import { doll, face, limb, show } from '../shared'
+import { brask } from './brask'
 import { ground } from './ground'
 import { castle, cruiser, oak, sheet } from './models'
 
@@ -100,49 +101,5 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     })
   }
 
-  // ---------- Norrköping: twenty-five thousand plants, give or take ----------
-  {
-    const s = spot('cacti'), g = kit.live(root, s.x, s.y, s.z), still = kit.group(g), A = 0.8, B = 0.48
-    kit.disk(still, '#93b758', 1.03, 0.04, 0, -0.02, 0, 1.0, 36)
-    // The park: the old town hall, the king on his stone, and a greenhouse.
-    kit.block(still, '#ecc764', 0.56, 0.34, 0.2, 0.22, -0.75, { roof: '#5b5f66', y: 0.01, floors: 2, bays: 7 }); kit.cut(still, '#f6ecd6', [[-0.12, 0], [0.12, 0], [0, 0.07]], 0.03, 0.22, 0.4, -0.64); kit.box(still, '#b8aea0', 0.13, 0.17, 0.13, 0.06, 0.01, -0.46); kit.lathe(still, '#4f7a68', [[0.055, 0], [0.045, 0.1], [0.035, 0.2], [0, 0.22]], 0.06, 0.18, -0.46, 10); kit.ball(still, '#4f7a68', 0.028, 0.06, 0.42, -0.46); kit.rod(still, '#4f7a68', [0.09, 0.35, -0.46], [0.15, 0.29, -0.42], 0.012)
-    const HX = -0.62, HZ = -0.5, glass = kit.glass('#d5f0f2', 0.42); kit.box(still, '#8a6b4c', 0.44, 0.03, 0.27, HX, 0.01, HZ); kit.box(still, glass, 0.42, 0.17, 0.25, HX, 0.04, HZ); kit.cut(still, glass, [[-0.14, 0], [0.14, 0], [0, 0.1]], 0.42, HX, 0.21, HZ).rotation.y = Math.PI / 2; for (let i = 0; i < 5; i++) { const x = HX - 0.21 + i * 0.105; for (const v of [-1, 1]) { kit.rod(still, '#f7f7f2', [x, 0.03, HZ + v * 0.127], [x, 0.21, HZ + v * 0.127], 0.006); kit.rod(still, '#f7f7f2', [x, 0.21, HZ + v * 0.137], [x, 0.315, HZ], 0.006) } } for (const [y, z] of [[0.21, 0.137], [0.21, -0.137], [0.315, 0]]) kit.rod(still, '#f7f7f2', [HX - 0.21, y, HZ + z], [HX + 0.21, y, HZ + z], 0.007); for (const x of [-0.13, 0, 0.13]) kit.box(still, '#a87a4c', 0.09, 0.05, 0.18, HX + x, 0.04, HZ)
-    for (const [x, z, i] of [[0.78, -0.52, 0], [-0.25, -0.86, 1], [0.92, 0.0, 2]]) oak(kit, still, x, z, 0.01, 0.4, i)
-    // The bed lies on a slope, so that you can see the picture from the path.
-    const bed = kit.live(g, 0, 0.075, 0.27); bed.rotation.x = 0.17; const soil = kit.group(bed); kit.disk(soil, '#7a5b43', A + 0.03, 0.09, 0, -0.1, 0, A + 0.01, 40).scale.z = (B + 0.03) / (A + 0.03); kit.disk(soil, '#d6c6a2', A, 0.012, 0, -0.01, 0, A, 40).scale.z = B / A
-    // The big ones round the edge stay green whatever happens.
-    for (let i = 0; i < 38; i++) { const a = (i / 38) * TAU, x = Math.cos(a) * (A + 0.005), z = Math.sin(a) * (B + 0.005); if (Math.sin(a) < -0.1 && i % 2) { kit.disk(soil, '#4f8a55', 0.02, 0.12 + 0.05 * dice(i, 1), x, -0.02, z, 0.02, 7); kit.ball(soil, '#5d9a60', 0.021, x, 0.1 + 0.05 * dice(i, 1), z) } else kit.ball(soil, i % 3 ? '#5a9458' : '#d9cf8a', 0.03, x, 0.012, z, 0.028) }
-    const HUNDRED = ['...#...###...###..', '..##..#...#.#...#.', '.#.#..#...#.#...#.', '...#..#...#.#...#.', '...#..#...#.#...#.', '...#..#...#.#...#.', '.####..###...###..'], TRAM = ['......##..........', '.....#..#.........', '.################.', '.#oo#oo#oo#oo#ooo.', '.################.', '.================.', '...%%........%%...']
-    const N: { x: number; z: number; a: string; b: string; u: number; i: number }[] = [], inks: Record<string, string> = { '#': '#f2b632', o: '#dcebea', '=': '#2f7f78', '%': '#4a3a44' }
-    for (let r = 0; r < 15; r++) for (let c = 0; c < 26; c++) { const x = (c - 12.5) * 0.059, z = (r - 7) * 0.061, e = Math.hypot(x / A, z / B); if (e > 0.93) continue; const rim = e > 0.8, ink = (m: string[], soft: string, other: string) => { const k = m[r - 4]?.[c - 4]; return k && k !== '.' ? inks[k] : rim ? other : soft }; N.push({ x, z, a: ink(HUNDRED, (c + r) % 4 ? '#5c8f58' : '#6d9f66', '#b34a63'), b: ink(TRAM, (c + r) % 4 ? '#93b8a4' : '#a6c6b2', '#d6794e'), u: c / 25, i: N.length }) }
-    const plants = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshStandardMaterial({ roughness: 0.85 }), N.length), m4 = new T.Matrix4(), q0 = new T.Quaternion(), pos = V(0, 0, 0), size = V(0, 0, 0), dull = new T.Color('#6f9464'), ca = N.map((n) => new T.Color(n.a)), cb = N.map((n) => new T.Color(n.b)), c = new T.Color(); plants.castShadow = plants.receiveShadow = true; plants.frustumCulled = false; bed.add(plants)
-    const DOOR = V(HX + 0.12, 0.06, HZ - 0.12), seat = (t: number) => { N.forEach((n, i) => {
-      const out = part(t, 1 + n.u * 1.1 + 0.25 * dice(i, 1), 1.7 + n.u * 1.1 + 0.25 * dice(i, 1)), back = part(t, 4 + n.u * 2.2 + 0.2 * dice(i, 2), 4.5 + n.u * 2.2 + 0.2 * dice(i, 2)), away = out * (1 - back), k = 1 - (1 - away) ** 2, bump = hop(t, 11.3 + n.u * 1.2, 11.7 + n.u * 1.2)
-      pos.set(lerp(n.x, DOOR.x, k), 0.018 + 0.45 * hop(away, 0, 1) + 0.09 * bump, lerp(n.z, DOOR.z, k)); size.setScalar(0.03 * (1 - ramp(away, 0.75, 1))); size.y *= 0.95; m4.compose(pos, q0, size); plants.setMatrixAt(i, m4)
-      c.copy(t < 3.5 || t > 11.5 + n.u * 1.2 ? ca[i] : t < 8 ? dull : cb[i]); plants.setColorAt(i, c)
-    }); plants.instanceMatrix.needsUpdate = true; if (plants.instanceColor) plants.instanceColor.needsUpdate = true }
-    const snow = kit.live(bed); kit.disk(snow, '#f7fafb', A * 0.98, 0.03, 0, 0, 0, A * 0.95, 36).scale.z = B / A
-    // The cover is cut to the shape of the bed, in strips that lie down one after the other behind the roll.
-    const CX = A - 0.03, CZ = B - 0.02, wide = (x: number) => CZ * Math.sqrt(Math.max(0.02, 1 - (x / CX) ** 2)), STRIPS = 40, sheetUp = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ color: '#f4f1e6', roughness: 0.9 }), STRIPS); for (let i = 0; i < STRIPS; i++) { const x = lerp(-CX, CX, (i + 0.5) / STRIPS); sheetUp.setMatrixAt(i, m4.compose(pos.set(x, 0.07, 0), q0, size.set(2 * CX / STRIPS, 0.012, 2 * wide(x)))) } sheetUp.frustumCulled = false; sheetUp.receiveShadow = true; bed.add(sheetUp)
-    const roll = kit.live(bed); kit.rod(roll, '#f4f1e6', [0, 0, -B - 0.06], [0, 0, B + 0.06], 0.035); kit.rod(roll, '#a87a4c', [0, 0, -B - 0.12], [0, 0, B + 0.12], 0.012)
-    const crew = [['#3f7a4a', '#e2c069'], ['#3f7a4a', '#6d4630']].map(([coat, hair]) => { const d = doll(kit, g, coat, { hair, trousers: '#3f5a7a', hat: '#d9c48a' }), arms = [-1, 1].map((k) => { const a = limb(kit, d, coat, k); kit.ball(a, '#d9742c', 0.048, k * 0.02, -0.19, 0); return a }); d.scale.setScalar(0.52); return { d, arms } })
-    const crowd = [[0.6, 0.77, '#e0705a'], [0.4, 0.89, '#4f8fc9'], [0.2, 0.95, '#f0d060'], [-0.3, 0.93, '#8a5fa8'], [-0.52, 0.82, '#f4efe3']].map(([x, z, coat], i) => { const d = doll(kit, g, coat as string, { hair: ['#6d4630', '#e2c069', '#23232b', '#a8623a', '#d9d6cf'][i], skin: ['#f0c09a', '#a8703f', '#e0a878'][i % 3] }); d.scale.setScalar(0.44); d.position.set(x as number, 0.02, z as number); d.rotation.y = Math.PI + (x as number) * 0.4; return d })
-    act('cacti', g, {
-      seconds: 13.4,
-      cues: [[1, () => sound.tune('79:.5 76:.5 74:.5 71:.5 69:.5 67:1', { bpm: 200, voice: 'wood', vol: 0.1 })], [2.9, () => sound.tune('84:1 83:1 79:2', { bpm: 170, voice: 'glass', vol: 0.07 })], ...Array.from({ length: 9 }, (_, i): Cue => [4.4 + i * 0.27, () => sound.note([60, 64, 67, 62, 65, 69, 64, 67, 72][i], { voice: 'wood', dur: 0.1, vol: 0.12 })]), [5.6, () => sound.glide(700, 1300, { dur: 0.18, vol: 0.09 })], [7, () => sound.hiss({ from: 500, to: 900, dur: 0.7, vol: 0.08 })], ...[7.9, 8, 8.1, 8.2, 8.3, 8.4].map((q): Cue => [q, () => sound.note(50, { voice: 'wood', dur: 0.05, vol: 0.12 })]), [8.6, () => sound.hiss({ from: 700, to: 2200, dur: 0.6, vol: 0.12 })], [9.2, () => { sound.tune('67:.5 72:.5 76:.5 79:1.5', { bpm: 200, voice: 'brass', vol: 0.1 }); sparks.burst(V(s.x, s.y + 0.3, s.z + 0.25), { n: 30, up: 1.3, speed: 1 }) }], [11.3, () => sound.tune('72:.5 74:.5 76:.5 79:.5 84:1', { bpm: 230, voice: 'glass', vol: 0.09 })]],
-      play(t) {
-        // In autumn they go to bed under glass, in summer they come out again, and nobody may look until it is done.
-        seat(t); show(snow, hold(t, 2.8, 3.2, 3.7, 4.1)); snow.scale.y = 1
-        const cover = ramp(t, 6.9, 7.7), lift = ramp(t, 8.6, 9.2), k = cover * (1 - lift), x = lerp(-A - 0.08, A + 0.08, k), on = t > 6.7 && t < 9.5; roll.visible = on; sheetUp.count = on ? Math.round(STRIPS * part(x, -CX, CX)) : 0; roll.position.set(x, 0.09, 0); roll.scale.set(1.1 - 0.7 * k, 1.1 - 0.7 * k, 0.3 + 0.7 * wide(x) / CZ)
-        crew.forEach(({ d, arms }, i) => {
-          const q = i ? -1 : 1, rest = i ? 0.87 : -0.87, front = lerp(-A, A, part(t, 4.2, 6.5)), ouch = i ? 0 : hop(t, 5.55, 5.85) + hop(t, 5.9, 6.15), work = hold(t, 3.6, 4.2, 6.5, 6.9), roller = hold(t, 6.6, 6.9, 9.3, 9.8)
-          const px = lerp(lerp(rest, front * 0.9, work), x, roller), z0 = i ? -0.27 : 0.27 + 0.52 * Math.sqrt(Math.max(0, 1 - (px / 0.92) ** 2)), pz = lerp(lerp(i ? 0.33 : 0.4, z0, Math.max(work, roller)), z0, roller); d.position.set(px, 0.02 + 0.12 * ouch + 0.012 * Math.abs(Math.sin(t * 9)) * (work * (1 - ouch) + roller * (cover < 1 || lift > 0 ? 1 : 0)), pz)
-          d.rotation.y = lerp(i ? -1.2 : 1.2, q > 0 ? Math.PI : 0, Math.max(work, roller)); d.rotation.x = 0.35 * work * (1 - Math.min(1, ouch * 3)); arms.forEach((a, j) => { a.rotation.x = -1.1 * Math.max(work, roller) - 1.5 * hold(t, 9.7, 10, 10.8, 11.1) - (work > 0.5 ? 0.35 * Math.sin(t * 13 + j * 2 + i) : 0) - (i ? 0 : 1.2 * Math.min(1, ouch * 2)) })
-        })
-        crowd.forEach((d, i) => { d.position.y = 0.02 + 0.09 * hop((t * 2.2 + i * 0.37) % 1, 0, 1) * hold(t, 9.1, 9.3, 10.7, 11); d.rotation.z = 0.08 * Math.sin(t * 2 + i) * hold(t, 7.7, 8, 8.5, 8.7) })
-      },
-      focus: 0.085, look: [0, 0.24, 0.3], walk: [[0, -4, 42]], photo: 10.2,
-    })
-    seat(0)
-  }
+  brask({ kit, root, sound, sparks, act })
 }

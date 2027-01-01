@@ -224,8 +224,8 @@ export default defineScene(place, {
 
     // ---------- the summer farm, and Anne Hov's idea ----------
     const farm = kit.live(root, FX, ground(FX, FZ) - 0.02, FZ)
-    kit.house(farm, '#8a5f3f', -0.95, -0.75, { w: 1.1, d: 1, h: 0.55, roof: '#7da553', pitch: 0.4, turn: 0.3, chimney: true, trim: '#e9d9b4' })
-    for (let i = 0; i < 9; i++) kit.ball(farm, i % 2 ? '#e9d25a' : '#8fb860', 0.05, -0.95 + 0.45 * (dice(i, 1) - 0.5) * 2, 0.86, -0.75 + 0.4 * (dice(i, 2) - 0.5) * 2, 0.05)
+    kit.house(farm, '#8a5f3f', -0.78, -0.75, { w: 1.1, d: 1, h: 0.55, roof: '#7da553', pitch: 0.4, turn: 0.3, chimney: true, trim: '#e9d9b4' })
+    for (let i = 0; i < 9; i++) kit.ball(farm, i % 2 ? '#e9d25a' : '#8fb860', 0.05, -0.78 + 0.45 * (dice(i, 1) - 0.5) * 2, 0.86, -0.75 + 0.4 * (dice(i, 2) - 0.5) * 2, 0.05)
     for (const a of [0.4, 2.5, 4.6]) kit.rod(farm, '#4a3a30', [0.45 + 0.4 * Math.cos(a), 0, 0.35 + 0.4 * Math.sin(a)], [0.45, 1.15, 0.35], 0.022)
     kit.rod(farm, '#2b2b30', [0.45, 1.12, 0.35], [0.45, 0.6, 0.35], 0.012)
     kit.lathe(farm, '#33343c', [[0, 0], [0.24, 0.03], [0.31, 0.17], [0.29, 0.34], [0.25, 0.34], [0, 0.2]], 0.45, 0.24, 0.35)

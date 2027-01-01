@@ -1,4 +1,5 @@
 // Västerbotten: mountains against Norway, then forest and mires for three hundred kilometres, long lakes that all point the same way, and a flat coast with the two towns.
+import { kept } from '@/engine/answers'
 import { pick, survey, type Coord, type Plan } from '../land'
 import border from './border.json'
 import relief from './relief.json'
@@ -9,7 +10,7 @@ const flow = (ids: number[], ...mouth: Coord[]): Coord[] => [...ids.flatMap((i) 
 const plan = {
   relief, border, water, perKm: 0.086, rise: 2.6, rim: 19, center: [64.76, 17.7],
   spots: {
-    ropeway: [64.95, 19.6, 1.55], vindel: [64.53, 19.35, 0.95, 0.5], tarnaby: [65.7, 15.32, 1.4, 0.95],
+    ropeway: [64.95, 19.6, 1.55], vindel: [64.53, 19.35, 0.95, 0.5], tarnaby: [65.7, 15.32, 1.65, 0.95],
     cheese: [64.47, 20.55, 0.9], yes: [64.36, 17.25, 0.85], 
     // Where the pages inside have their landmarks.
     umea: [63.8255, 20.263, 1.2], skelleftea: [64.7503, 20.952, 0.95],
@@ -39,8 +40,7 @@ const plan = {
     [64.6, 18.62, 8], [64.92, 19.05, 3], [65.05, 18.6, 2], [65.18, 18.73, 3], [64.16, 17.35, 5], [64.08, 18.4, 2], [64.26, 16.41, 4], [64.62, 16.6, 6], [65.1, 17.05, 6], [65.53, 17.5, 4], [65.8, 15.05, 4], [65.02, 14.95, 2], [64.8, 16.0, 2], [65.35, 16.5, 2], [65.95, 16.2, 2], [64.42, 18.2, 2], [64.35, 19.2, 2], [65.35, 19.3, 2], [63.75, 18.9, 2], [64.9, 18.1, 2],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 /** Snow in the shade is blue here, and snow in the sun, for the two hours that there is one, is pink. */
 export const SNOW = '#fdf1f4', SHADE = '#cddcf6'

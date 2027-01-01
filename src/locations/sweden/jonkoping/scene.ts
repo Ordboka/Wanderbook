@@ -2,7 +2,7 @@ import type * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
-import { dress, run, shuttle, type Line } from '../land'
+import { dress, shuttle } from '../land'
 import { home } from '../shared'
 import { train } from '../vehicles'
 import { bog, farmed, field, frost, ground, isle, vattern } from './ground'
@@ -27,16 +27,17 @@ export default defineScene(place, {
     // ---------- Visingsö: fields in the north, the oaks in the south ----------
     { const { ring, y } = visings, mid = ring.reduce((a, [u, v]) => [a[0] + u / ring.length, a[1] + v / ring.length], [0, 0]), grow = (k: number) => ring.map(([u, v]): P2 => [mid[0] + (u - mid[0]) * k, mid[1] + (v - mid[1]) * k]); kit.area(root, '#a99a80', grow(1.03), { y: y - 0.2, h: 0.14 }); kit.area(root, '#c5d0b2', ring, { y: y - 0.2, h: 0.2 })
       for (const [lat, lon, w, d, c] of [[58.092, 14.396, 0.3, 0.3, '#e2d5a9'], [58.075, 14.366, 0.34, 0.26, '#dfe5d8'], [58.062, 14.378, 0.3, 0.24, '#a98f7e']] as const) { const [x, z] = land.at(lat, lon); kit.box(root, c, w, 0.012, d, x, y - 0.004, z).rotation.y = -0.5 }
-      for (const [lat, lon, s] of [[58.083, 14.4, 'falu'], [58.066, 14.35, 'falu'], [58.05, 14.325, 'falu'], [58.098, 14.41, 'falu']] as const) { const [x, z] = land.at(lat, lon); home(kit, root, s, x, z, { y: y - 0.005, turn: lat * 90, i: Math.round(lon * 100), w: 0.2, d: 0.28 }) }
+      for (const [lat, lon, s] of [[58.079, 14.393, 'falu'], [58.071, 14.352, 'falu'], [58.038, 14.304, 'falu'], [58.099, 14.412, 'falu']] as const) { const [x, z] = land.at(lat, lon); home(kit, root, s, x, z, { y: y - 0.005, turn: -0.5, i: Math.round(lon * 100), w: 0.2, d: 0.28 }) }
       const [cx, cz] = land.at(58.049, 14.352); church(kit, root, cx, cz, y, 0.85) }
 
     // ---------- the towns, and villages with a stone wall around everything ----------
     const c = land.spot('city'), [jx, jz] = land.at(57.782, 14.15), towns = [[57.655, 14.66, 0.9], [57.2, 14.0, 0.8], [57.68, 15.0, 0.9]].map(([a, b, r]) => [...land.at(a, b), r])
-    for (const [x, z, w, h, d, col] of [[-0.26, -0.02, 0.24, 0.36, 0.2, '#d9a066'], [0.04, 0.0, 0.2, 0.44, 0.2, '#c9705a'], [0.3, 0.12, 0.2, 0.32, 0.26, '#ead9b0'], [-0.1, 0.28, 0.3, 0.28, 0.2, '#e3bd84']] as const) kit.block(root, col, w, h, d, c.x + x, c.z + z, { y: c.y - 0.02, roof: ['#8f4f3c', '#5b5f66'][Math.round(h * 50) % 2] })
-    const homes = land.homes.filter((h) => !['polkagris', 'chaparral', 'mower', 'match', 'lan'].some((k) => { const s = land.spot(k as 'match'); return Math.hypot(h.x - s.x, h.z - s.z) < s.r + 0.22 || Math.abs(h.x - s.x) < 1.1 && h.z > s.z && h.z < s.z + s.r + 0.9 }))
+    for (const [x, z, w, h, d, col] of [[-0.26, -0.02, 0.24, 0.36, 0.2, '#d9a066'], [0.04, 0.0, 0.2, 0.44, 0.2, '#c9705a'], [0.3, 0.12, 0.2, 0.32, 0.26, '#ead9b0'], [-0.06, 0.25, 0.3, 0.28, 0.16, '#e3bd84']] as const) kit.block(root, col, w, h, d, c.x + x, c.z + z, { y: c.y - 0.02, roof: ['#8f4f3c', '#5b5f66'][Math.round(h * 50) % 2] })
+    const homes = land.homes.filter((h) => !['polkagris', 'chaparral', 'mower', 'match', 'lan'].some((k) => { const s = land.spot(k as 'match'); return Math.hypot(h.x - s.x, h.z - s.z) < s.r + (k === 'polkagris' ? 0.42 : 0.22) || Math.abs(h.x - s.x) < 1.1 && h.z > s.z && h.z < s.z + s.r + 0.9 }))
     /** Rime on the side of the roof that the sun has not found yet. */
     const rime = (g: T.Object3D, w: number, d: number, h: number, pitch: number) => { if (dice(g.position.x, g.position.z) > 0.5) return; const a = w / 2, up = w * pitch, r = kit.box(g, '#ccd5da', Math.hypot(up, a) + 0.08, 0.05, d + 0.12, -a / 2 - 0.03, h + up / 2 - 0.002, 0); r.rotation.z = Math.atan2(up, a) }
     for (const h of homes) {
+      if (Math.hypot(h.x - 7.9, h.z + 3.4) < 0.3) continue // its corner stood in the way of the train
       const y = h.y - 0.02, city = Math.hypot(h.x - jx, h.z - jz) < 1.5, tight = land.clear(h.x, h.z) < 0.4
       if (city || (towns.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r) && h.i % 3)) rime(home(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, w: 0.26, d: tight ? 0.22 : 0.34, h: 0.25, floors: 2, wall: ['#e3bd84', '#c9705a', '#f0e4c8', '#b5614a', '#dcc79a', '#8fa59a'][h.i % 6] }), 0.26, tight ? 0.22 : 0.34, 0.25, 0.35)
       else rime(home(kit, root, h.i % 9 === 4 ? 'ochre' : h.i % 5 === 3 ? 'shed' : 'falu', h.x, h.z, { y, turn: h.turn, i: h.i, chimney: h.i % 3 === 0, d: tight ? 0.24 : 0.34 }), 0.24, tight ? 0.24 : 0.34, 0.19, 0.42)
@@ -65,10 +66,8 @@ export default defineScene(place, {
     // ---------- trains and cars, and the ferry to the island ----------
     const express = train(kit, root, 'sj', 4), krosa = [0, 1, 2].map(() => train(kit, root, 'krosa', 2)), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440', '#b9bec4'].map((q) => { const g = kit.car(root, q); g.scale.setScalar(0.42); return g }), boat = ferry(kit, root), clouds = [[-11, 6.6, -9, 1.2], [9, 6.8, -13, 1.1], [15, 6.2, 4, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#fff2ee'))
     faint(boat); const [ax, az] = land.at(58.022, 14.45), [bx, bz] = land.at(58.03, 14.375), sea = vattern()
-    /** Every carriage keeps its place in the train, also at the end of the line. */
-    const ride = (o: T.Object3D[], line: Line, t: number, speed: number, [a, b]: [number, number] = [0, line.way.long]) => { const long = 0.48 * (o.length - 1), from = a + long + 0.3, to = b - 0.3, d = to - from, k = (t * speed) % (2 * d + 4), back = k > d + 2; run(o, line, back ? to - long - Math.min(d, k - d - 2) : from + Math.min(d, k), back) }
     every((t) => {
-      ride(express, lines.stambanan, t + 6, 0.8); ride(krosa[0], lines.jonkopingsbanan, t + 4, 0.55, [0, lines.jonkopingsbanan.way.long - 0.5]); ride(krosa[1], lines.hnj, t + 12, 0.5, [0.7, lines.hnj.way.long]); ride(krosa[2], lines.eksjobanan, t + 2, 0.5, [0.6, lines.eksjobanan.way.long])
+      shuttle(express, lines.stambanan, t + 6, 0.8); shuttle(krosa[0], lines.jonkopingsbanan, t + 4, 0.55, [0.3, lines.jonkopingsbanan.way.long - 0.5]); shuttle(krosa[1], lines.hnj, t + 12, 0.5, [0.7, lines.hnj.way.long - 0.3]); shuttle(krosa[2], lines.eksjobanan, t + 2, 0.5, [0.6, lines.eksjobanan.way.long - 0.3])
       ;[lines.e4, lines.r40, lines.r40east, lines.r27, lines.r31].forEach((l, i) => { shuttle([cars[i]], l, t + i * 9, 0.55, undefined, 0.48, 0.03) }); shuttle([cars[5]], lines.e4, t + lines.e4.way.long, 0.5, undefined, 0.48, 0.03); shuttle([cars[6]], lines.e4, t + 40, 0.52, undefined, 0.48, 0.03)
       { const k = (t * 0.05) % 2.4, q = k < 1 ? k : k < 1.2 ? 1 : k < 2.2 ? 2.2 - k : 0; boat.position.set(lerp(ax, bx, q), sea - 0.03, lerp(az, bz, q)); boat.rotation.y = Math.atan2(-(bz - az), bx - ax) }
       fog.forEach(({ q, x, i }) => { q.position.x = x + 0.14 * Math.sin(t * 0.11 + i * 1.7); q.scale.y = 1 + 0.25 * Math.sin(t * 0.17 + i) }); stoves.forEach((f) => f(t)); clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })

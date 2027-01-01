@@ -1,11 +1,14 @@
 // The ground of a Swedish county: real heights, real lakes, rivers, roads and railways, and the villages between them.
 // A county says what is where (see dalarna/ground.ts), `survey` makes the land of it, and `dress` puts it on the island.
 import * as T from 'three'
+import { first, known, points } from '@/engine/answers'
 import { readBorder, rings, within, type BorderData } from '@/engine/border'
-import { dice, lerp, part, ramp } from '@/engine/ease'
+import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
 import { groundName } from '@/engine/names'
 import { readRelief, type ReliefData } from '@/engine/relief'
+import { busStops } from './busstops'
+import { traffic, type Traffic } from './traffic'
 
 /** The output of scripts/bake-water.mjs. */
 export interface Water { lakes: { name: string; km2: number; ring: number[] }[]; rivers: { name: string; at: number[] }[] }
@@ -138,7 +141,8 @@ export function survey<S extends string>(plan: Plan<S>) {
     let best = 1.3, to = p; for (const w of ways) if (w.kind === kind) for (const q of w.pts) { const d = Math.hypot(q.x - p[0], q.z - p[1]); if (d < best) { best = d; to = [q.x, q.z] } }
     return to
   }))
-  const lay = (name: string, kind: Route['kind'], line: P2[], wide: number): Way => {
+  type Point = [x: number, z: number, y: number, dx: number, dz: number, bridge: number]
+  const lay = (kind: Route['kind'], line: P2[], wide: number): Point[] => {
     const river = kind === 'river', n = line.length - 1, dirs = line.map((_, i): P2 => { const a = line[Math.max(0, i - 1)], b = line[Math.min(n, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / d, (b[1] - a[1]) / d] })
     const wet = line.map(([x, z]) => { const l = near(x, z, 0.05); return l && l.d < 0.03 ? l.l.y : raw.height(x, z) <= 0.02 ? 0 : undefined })
     let hs = line.map(([x, z], i) => wet[i] ?? height(x, z))
@@ -152,29 +156,35 @@ export function survey<S extends string>(plan: Plan<S>) {
     // And where two roads cross there is a crossroads, not a bridge.
     if (kind === 'road') for (const w of ways) if (w.kind === 'road') { let last = -99; line.forEach(([x, z], i) => { if (i - last < 2 / STEP || joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)) return; const q = w.pts.find((p) => Math.hypot(p.x - x, p.z - z) < STEP * 0.75); if (q) { joins.push({ e: i, w, y: q.y }); last = i } }) }
     const joined = (w: Way, i: number) => joins.some((j) => j.w === w && Math.abs(i - j.e) * STEP < 1.4)
-    if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < 0.8) { const up = q.y + (w.kind === 'river' ? 0.1 : 0.2); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + 0.1) air[i] = true } }
+    if (!river) for (const [i, [x, z]] of line.entries()) for (const w of ways) if (!joined(w, i)) for (const q of w.pts) { const d = Math.hypot(q.x - x, q.z - z); if (d < 0.75 && Math.abs(q.dx * dirs[i][0] + q.dz * dirs[i][1]) < 0.8) { const up = q.y + (w.kind === 'river' ? 0.1 : w.kind === 'rail' ? 0.4 : 0.2); hs[i] = Math.max(hs[i], lerp(up, hs[i], ramp(d, 0.3, 0.75))); if (d < w.wide / 2 + 0.1) air[i] = true } }
     if (!river) hs = soft(hs).map((h, i) => Math.max(h, hs[i] - 0.03))
     for (const { e, y } of joins) hs = hs.map((h, i) => lerp(y, h, ramp(Math.abs(i - e) * STEP, 0.3, 1.6)))
-    const pts = line.map(([x, z], i) => { const l = river ? near(x, z, 0.08) : undefined; return { x, z, y: l ? l.l.y - 0.05 : river && wet[i] === 0 ? -0.04 : Math.max(river ? 0.03 : 0.1, hs[i]), dx: dirs[i][0], dz: dirs[i][1], bridge: air[i] } }), long = n * STEP
+    // Too low for a train to pass under, because of a junction next to it: then it is a level crossing, and the cars wait.
+    if (kind === 'road') for (const w of ways) if (w.kind === 'rail') line.forEach(([x, z], i) => { const q = w.pts.find((p) => Math.hypot(p.x - x, p.z - z) < STEP * 0.75 && Math.abs(p.dx * dirs[i][0] + p.dz * dirs[i][1]) < 0.85); if (!q || Math.abs(hs[i] - q.y) > 0.24 || Math.abs(hs[i] - q.y) < 0.012) return; hs = hs.map((h, k) => lerp(q.y - 0.008, h, ramp(Math.abs(k - i) * STEP, 0.15, 0.8))); for (let k = -4; k <= 4; k++) if (wet[i + k] === undefined) air[i + k] = false })
+    return line.map(([x, z], i): Point => { const l = river ? near(x, z, 0.08) : undefined; return [x, z, l ? l.l.y - 0.05 : river && wet[i] === 0 ? -0.04 : Math.max(river ? 0.03 : 0.1, hs[i]), dirs[i][0], dirs[i][1], air[i] ? 1 : 0] })
+  }
+  const wayOf = (name: string, kind: Route['kind'], wide: number, line: Point[]): Way => {
+    const pts = line.map(([x, z, y, dx, dz, bridge]) => ({ x, z, y, dx, dz, bridge: bridge > 0 })), n = pts.length - 1, long = n * STEP
     return { name, wide, kind, pts, long, at(d) { const k = Math.min(n - 0.001, Math.max(0, (d / long) * n)), i = Math.floor(k), f = k - i, a = pts[i], b = pts[i + 1]; return { x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f), z: lerp(a.z, b.z, f), dx: lerp(a.dx, b.dx, f), dz: lerp(a.dz, b.dz, f) } } }
   }
   for (const r of routes) {
-    const wide = r.wide ?? (r.kind === 'river' ? 0.16 : r.kind === 'rail' ? 0.14 : 0.12), line = bend(meet(course(r), r.kind), r, wide); if (line.length < 5) continue
-    const way = lay(r.name, r.kind, line, wide); ways.push(way)
+    const wide = r.wide ?? (r.kind === 'river' ? 0.16 : r.kind === 'rail' ? 0.14 : 0.12), line = points<Point>(6, () => { const l = bend(meet(course(r), r.kind), r, wide); return l.length < 5 ? [] : lay(r.kind, l, wide) }); if (!line.length) continue
+    const way = wayOf(r.name, r.kind, wide, line); ways.push(way)
     way.pts.forEach((p, i) => { if (!p.bridge) file(beds, p.x, p.z, half(way) + SOFT, [way, i]) })
   }
   /** How far to the edge of the nearest road, track or river. */
   const clear = (x: number, z: number) => { let best = 9; for (const w of ways) for (let i = 0; i < w.pts.length; i += 2) best = Math.min(best, Math.hypot(x - w.pts[i].x, z - w.pts[i].z) - w.wide / 2); return best }
-  const extra: [x: number, z: number, r: number][] = []
+  const extra: [x: number, z: number, r: number][] = [], always: typeof extra = []
   /** Taken by a sight. */
   const reserved = (x: number, z: number, r: number) => flats.some((f) => Math.hypot(x - f.x, z - f.z) < f.r + r) || extra.some(([a, b, d]) => Math.hypot(x - a, z - b) < d + r)
 
   // ---------- the houses find a place each ----------
   const round = (x: number, z: number, r: number) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => height(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)))
-  for (const [lat, lon, n] of villages) { const [vx, vz] = land.at(lat, lon); for (let i = 0, built = 0; i < 40 + n * 14 && built < n; i++) {
-    const a = i * 2.4 + lat, d = 0.27 * Math.sqrt(i * 1.3), x = vx + Math.cos(a) * d, z = vz + Math.sin(a) * d
-    if (reserved(x, z, 0.24) || !own(x, z) || clear(x, z) < 0.27 || !dry(x, z, 0.28) || !inside(x, z) || homes.some((h) => Math.hypot(h.x - x, h.z - z) < 0.62)) continue
-    const hs = round(x, z, 0.24); if (Math.max(...hs) - Math.min(...hs) > 0.3) continue
+  for (const [lat, lon, n] of villages) { const [vx, vz] = land.at(lat, lon); const most = 40 + n * 14, at = (i: number): P2 => { const a = i * 2.4 + lat, d = 0.27 * Math.sqrt(i * 1.3); return [vx + Math.cos(a) * d, vz + Math.sin(a) * d] }; const fits = (i: number) => {
+    const [x, z] = at(i); if (reserved(x, z, 0.24) || !own(x, z) || clear(x, z) < 0.33 || !dry(x, z, 0.28) || !inside(x, z) || homes.some((h) => Math.hypot(h.x - x, h.z - z) < 0.62)) return false
+    const hs = round(x, z, 0.24); return Math.max(...hs) - Math.min(...hs) <= 0.3
+  }; for (let i = 0, built = 0; built < n && (i = first(i, most, fits)) < most; i++) {
+    const [x, z] = at(i), hs = round(x, z, 0.24)
     homes.push({ x, z, y: hs.reduce((s, v) => s + v, 0) / 8, turn: dice(i, lat) * 3, i: i + built }); built++
   } }
   for (const h of homes) file(plots, h.x, h.z, 0.5, h)
@@ -189,21 +199,24 @@ export function survey<S extends string>(plan: Plan<S>) {
   return {
     ...land, own, inside: (x: number, z: number) => inside(x, z), dry, near, lakes, ways, clear, reserved, homes, free, rim,
     /** How far a line is from being level does not matter here: this is the ground as it is drawn, in flat triangles. Stand on this. */
-    floor: (x: number, z: number) => drawn(x, z), cover(g: T.BufferGeometry) { drawn = surface(g, height) },
+    floor: (x: number, z: number) => drawn(x, z), /** The ground is drawn anew on every visit, and then nothing stands on it yet: what was taken last time is free again. */
+    cover(g: T.BufferGeometry) { drawn = surface(g, height); taken.length = extra.length = 0; grown.clear(); extra.push(...always); for (const { x, z } of homes) taken.push([x, z]) },
     way: (name: string) => ways.find((w) => w.name === name)!,
     /** Where something from `spots` stands. */
     spot(k: S) { const f = flats[Object.keys(spots).indexOf(k)]; return { x: f.x, y: height(f.x, f.z), z: f.z, r: f.r } },
     /** Keeps a spot free that is not in the plan. Call it before the forest. */
     keep(x: number, z: number, r: number) { extra.push([x, z, r]) },
-    /** The nearest free and level spot of this size, which is then taken. */
-    clearing(lat: number, lon: number, r: number): P2 { const [x, z] = land.at(lat, lon); for (let i = 0; i < 1500; i++) { const d = 0.07 * Math.sqrt(i), u = x + d * Math.cos(i * 2.4), v = z + d * Math.sin(i * 2.4); if (open(u, v, r) && own(u, v) && land.level(u, v, r, 0.14)) { taken.push([u, v]); extra.push([u, v, r]); return [u, v] } } return [x, z] },
+    /** The same, for what not even a bus stop may take. Call it before `dress`. */
+    bar(x: number, z: number, r: number) { if (!always.some(([a, b]) => a === x && b === z)) always.push([x, z, r]) },
+    /** The nearest free and level spot of this size, which is then taken. If there is none it may be smaller, down to `least`. */
+    clearing(lat: number, lon: number, r: number, least = r): P2 { const [x, z] = land.at(lat, lon); const at = (i: number): P2 => { const d = 0.07 * Math.sqrt(i); return [x + d * Math.cos(i * 2.4), z + d * Math.sin(i * 2.4)] }, i = first(0, 1500, (i) => { const [u, v] = at(i); return open(u, v, r) && own(u, v) && land.level(u, v, r, 0.14) }); if (i < 1500) { const [u, v] = at(i); taken.push([u, v]); extra.push([u, v, r]); return [u, v] } return r > least ? this.clearing(lat, lon, Math.max(least, r - 0.08), least) : [x, z] },
     draw: (kit: Kit, root: T.Object3D) => border(kit, root, { color: '#fff3d6', inside: (x, z) => inside(x, z) && !(plan.ashore && near(x, z, 0.4)) }),
     /** Trees where they belong. `kind` says what grows at a spot, or nothing; it is asked at every candidate, `most` trees at most. */
     plant(most: number, kind: (x: number, z: number, metres: number, i: number) => ((x: number, z: number, y: number) => unknown) | undefined | false, { room = 0.27, seed = 3, tries = most * 14 } = {}) {
-      let n = 0
+      let n = 0; const fits = known((x: number, z: number) => wood(x, z).every(([a, b]) => Math.hypot(x - a, z - b) > room) && land.level(x, z, 0.12, 0.3) && free(x, z, 0.16) && clear(x, z) >= 0.28)
       for (let i = 0; i < tries && n < most; i++) {
         const x = (dice(i, seed) - 0.5) * 2 * rim, z = (dice(i, seed + 5) - 0.5) * 2 * rim; if (!inside(x, z) || !own(x, z)) continue
-        const make = kind(x, z, land.metres(x, z), i); if (!make || !wood(x, z).every(([a, b]) => Math.hypot(x - a, z - b) > room) || !land.level(x, z, 0.12, 0.3) || !free(x, z, 0.16)) continue
+        const make = kind(x, z, land.metres(x, z), i); if (!make || !fits(x, z)) continue
         make(x, z, drawn(x, z) - 0.02); n++; const k = `${Math.floor(x * 2)},${Math.floor(z * 2)}`; grown.set(k, [...(grown.get(k) ?? []), [x, z]])
       }
       return n
@@ -236,7 +249,7 @@ export interface Dress {
   /** Countries next door, written on their ground: text, where, height of a line and turn in degrees. */
   abroad?: [text: string, lat: number, lon: number, h: number, turn?: number][]
 }
-export interface Line { way: Way; /** The top of the rails or the road. */ y(d: number): number }
+export interface Line { way: Way; /** The top of the rails or the road. */ y(d: number): number; /** Who else drives here. */ traffic?: Traffic }
 
 /** Lays the land on the island: ground, border, lakes, rivers, roads and rails. Returns the lines that things can drive on, by name. */
 export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2d7ea8', '#79c7d6'], lake = ['#23699a', '#7fc4d8'], river = ['#2f7fae', '#8fd0de'], road = '#6f6e72', soil = '#8a6b4c', rock = '#77706c', step = 0.2, abroad = [], ice, pale = PALE }: Dress) {
@@ -245,10 +258,10 @@ export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2
   land.draw(kit, root)
   const blue = ice ?? kit.water(...lake), flow = ice ?? kit.water(...river), rimmed = clipRim(land)
   for (const { ring, y } of land.lakes) {
-    const s = area2(ring) > 0 ? 1 : -1, wide = rimmed(ring.map(([x, z], i): P2 => { const [a, b] = [ring.at(i - 1)!, ring[(i + 1) % ring.length]], dx = b[0] - a[0], dz = b[1] - a[1], d = Math.hypot(dx, dz) || 1; return [x + (s * dz * 0.09) / d, z - (s * dx * 0.09) / d] }))
-    if (wide.length > 2) kit.area(root, blue, wide, { y: y - 0.02, h: 0.02, soft: false })
+    const s = area2(ring) > 0 ? 1 : -1, wide = rimmed(ring.map(([x, z], i): P2 => { const [a, b] = [ring.at(i - 1)!, ring[(i + 1) % ring.length]], dx = b[0] - a[0], dz = b[1] - a[1], d = Math.hypot(dx, dz) || 1; return [x + (s * dz * 0.09) / d, z - (s * dx * 0.09) / d] }), y)
+    for (const piece of wide) if (piece.length > 2 && Math.abs(area2(piece)) > 0.01) kit.area(root, blue, piece, { y: y - 0.02, h: 0.02, soft: false })
   }
-  const lines: Record<string, Line> = {}, piers: [Way, number[]][] = []
+  const lines: Record<string, Line> = {}, everybody = traffic(), piers: [Way, number[]][] = []
   for (const way of land.ways) {
     const n = way.pts.length - 1
     if (way.kind === 'river') { ribbon(kit, root, land, [flow, '#93abb4'], way); continue }
@@ -260,27 +273,23 @@ export function dress(kit: Kit, root: T.Object3D, land: Land, { tint, sea = ['#2
       if (!pos.length) continue
       const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.mesh(root, g, color)
     } }
-    strips(way.kind === 'rail' ? [['#5a4a40', -0.055, 0.055, 0.3, 0.7, 0.006, 1], ['#4c4650', -0.039, -0.025, 0, 1, 0.013, 1], ['#4c4650', 0.025, 0.039, 0, 1, 0.013, 1]] : [['#f2efe6', -0.006, 0.006, 0, 1, 0.006, 2]])
-    lines[way.name] = { way, y(d) { const k = Math.min(n - 0.001, Math.max(0, (d / way.long) * n)), i = Math.floor(k); return lerp(ys[i], ys[i + 1], k - i) + (way.kind === 'rail' ? 0.014 : 0.004) } }
+    strips(way.kind === 'rail' ? [['#5a4a40', -0.055, 0.055, 0.3, 0.7, 0.009, 1], ['#4c4650', -0.039, -0.025, 0, 1, 0.013, 1], ['#4c4650', 0.025, 0.039, 0, 1, 0.013, 1]] : [['#f2efe6', -0.006, 0.006, 0, 1, 0.006, 2]])
+    lines[way.name] = { way, traffic: everybody, y(d) { const k = Math.min(n - 0.001, Math.max(0, (d / way.long) * n)), i = Math.floor(k); return lerp(ys[i], ys[i + 1], k - i) + (way.kind === 'rail' ? 0.014 : 0.004) } }
   }
-  // What is in the air stands on piers and has an edge.
+  // What is in the air stands on piers and has an edge. No pier stands on what goes under the bridge.
+  const under = (way: Way, x: number, z: number, y: number) => land.ways.some((w) => w !== way && w.kind !== 'river' && w.pts.some((p) => Math.hypot(p.x - x, p.z - z) < w.wide / 2 + 0.07 && p.y < y - 0.1))
   for (const [way, ys] of piers) way.pts.forEach((p, i) => {
     if (!p.bridge || i === way.pts.length - 1) return
     const mine = own(p.x, p.z) || land.height(p.x, p.z) <= 0, c = mine ? '#b9b4aa' : '#b3b6ab', q = way.pts[i + 1]
     kit.rod(root, c, [p.x, ys[i] - 0.03, p.z], [q.x, ys[i + 1] - 0.03, q.z], 0.028)
-    if (i % 5 === 2 && ys[i] - Math.max(0, land.height(p.x, p.z)) > 0.06) kit.rod(root, c, [p.x, -0.02, p.z], [p.x, ys[i] - 0.03, p.z], 0.025)
+    if (i % 5 === 2 && ys[i] - Math.max(0, land.height(p.x, p.z)) > 0.06 && !under(way, p.x, p.z, ys[i])) kit.rod(root, c, [p.x, -0.02, p.z], [p.x, ys[i] - 0.03, p.z], 0.025)
   })
   for (const [text, lat, lon, h, turn = 0] of abroad) { const v = land.locate(lat, lon), r = h * 0.5; let y = 0; for (const a of [-3, -2, -1, 0, 1, 2, 3]) for (const b of [-1, 0, 1]) y = Math.max(y, land.floor(v.x + a * r * Math.cos((turn * Math.PI) / 180) + b * r * 0.5, v.z - a * r * Math.sin((turn * Math.PI) / 180) + b * r)); if (inside(v.x, v.z)) groundName(kit, root, text, h, [v.x, y + 0.03, v.z], turn) }
+  busStops(kit, root, land)
   return lines
 }
 
-/** Puts cars, carriages or anything else that points along +x on a line, the first at `d` units from its start. */
-export const run = (cars: T.Object3D[], { way: w, y }: Line, d: number, back = false, gap = 0.48, side = 0) => cars.forEach((c, i) => {
-  const s = Math.min(w.long - 0.2, Math.max(0.2, d + (back ? 1 : -1) * i * gap)), a = w.at(s + 0.15), b = w.at(s - 0.15), ya = y(s + 0.15), yb = y(s - 0.15), q = back ? -1 : 1, m = w.at(s)
-  c.position.set((a.x + b.x) / 2 - m.dz * side * q, (ya + yb) / 2, (a.z + b.z) / 2 + m.dx * side * q); c.rotation.set(0, Math.atan2(-(a.z - b.z) * q, (a.x - b.x) * q), Math.atan2((ya - yb) * q, 0.3), 'YXZ')
-})
-/** From one end to the other, a wait, and back. `side` keeps to the right on a road. Let the ends be past the border or at a station. */
-export const shuttle = (cars: T.Object3D[], line: Line, t: number, speed: number, [from, to]: [number, number] = [0.4, line.way.long - 0.4], gap = 0.48, side = 0) => { const long = to - from, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(cars, line, back ? to - Math.min(long, k - long - 2) : from + Math.min(long, k), back, gap, side) }
+export { run, shuttle } from './traffic'
 /** The place on a line that is closest to a spot, in units from its start. */
 export const nearest = ({ pts, long }: Way, { x, z }: { x: number; z: number }) => { let best = 0, d = 1e9; pts.forEach((p, i) => { const e = Math.hypot(p.x - x, p.z - z); if (e < d) { d = e; best = i } }); return (best / (pts.length - 1)) * long }
 
@@ -310,6 +319,26 @@ function ribbon(kit: Kit, p: T.Object3D, { floor, own, near, height }: Land, col
   return { ys }
 }
 /** Pulls what is past the rim of the island back to it. */
-const clipRim = ({ out, rim }: Land) => (ring: P2[]) => (ring.some(([x, z]) => out(x, z) < rim) ? ring.map(([x, z]): P2 => { const d = out(x, z), k = d > rim - 0.02 ? (rim - 0.02) / d : 1; return [x * k, z * k] }) : [])
+/** The pieces of a ring that lie on the island. A lake that leaves and comes back becomes several, each closed along the edge, with nothing hanging in the air between them. */
+const clipRim = ({ out, rim }: Land) => (ring: P2[], y = 0): P2[][] => {
+  // Near the edge the land slopes down to the sea (`slope` in relief.ts). A mountain lake ends where that begins, or it would stick out in the air.
+  let R = rim - 0.02; while (R > rim - 1.4 && (y - 0.1) * (1 - ramp(rim - R, 0, 1.4)) > 0.05) R -= 0.05
+  const on = ([x, z]: P2) => out(x, z) < R, start = ring.findIndex((p, i) => !on(p) && on(ring[(i + 1) % ring.length]))
+  if (start < 0) return on(ring[0]) ? [ring] : []
+  const s = area2(ring) > 0 ? 1 : -1, cut = (a: P2, b: P2): P2 => { let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (on([lerp(a[0], b[0], m), lerp(a[1], b[1], m)]) === on(a)) lo = m; else hi = m } return [lerp(a[0], b[0], hi), lerp(a[1], b[1], hi)] }
+  const runs: P2[][] = []; ring.forEach((_, k) => { const a = ring[(start + k) % ring.length], b = ring[(start + k + 1) % ring.length]; if (on(a) !== on(b)) { if (on(b)) runs.push([]); runs.at(-1)!.push(cut(a, b)) } if (on(b)) runs.at(-1)!.push(b) })
+  // From where one piece leaves the island, along the edge, to the first place where one comes in.
+  const at = ([x, z]: P2) => Math.atan2(z, x), way = (from: P2, to: P2) => (((at(to) - at(from)) * s) % TAU + TAU) % TAU, left = new Set(runs), rings: P2[][] = []
+  while (left.size) {
+    const first = [...left][0], piece: P2[] = []
+    for (let r: P2[] | undefined = first; r; ) {
+      piece.push(...r); left.delete(r); const end: P2 = r.at(-1)!, next: P2[] = [first, ...left].reduce((m, q) => (way(end, q[0]) < way(end, m[0]) ? q : m)), arc = way(end, next[0])
+      for (let a = 0.05; a < arc; a += 0.05) { const x = Math.cos(at(end) + a * s), z = Math.sin(at(end) + a * s), k = R / out(x, z); piece.push([x * k, z * k]) }
+      r = next === first ? undefined : next
+    }
+    rings.push(piece)
+  }
+  return rings
+}
 /** Twice the signed area of a ring: tells which way round it goes. */
 function area2(r: P2[]) { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return a }

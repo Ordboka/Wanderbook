@@ -31,7 +31,7 @@ export function oak(kit: Kit, p: T.Object3D, x: number, z: number, h: number, y:
 }
 /** Stones that had to go somewhere: a dry wall along a line of [x, z], on the ground. */
 export function wall(kit: Kit, p: T.Object3D, line: P2[], floor: (x: number, z: number) => number, ok: (x: number, z: number) => boolean) {
-  for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(long / 0.058); for (let i = 0; i < n; i++) { const f = i / n, x = a[0] + (b[0] - a[0]) * f + 0.012 * (dice(i, k) - 0.5), z = a[1] + (b[1] - a[1]) * f + 0.012 * (dice(k, i) - 0.5); if (!ok(x, z)) continue; const s = kit.box(p, ['#9a9a97', '#83858a', '#b3b2ac', '#8d8a84'][(i * 3 + k) % 4], 0.06 + 0.02 * dice(i, 3), 0.045 + 0.022 * dice(i, 4), 0.05, x, floor(x, z) - 0.015, z); s.rotation.y = dice(i, 7) * 3 } }
+  for (let k = 1; k < line.length; k++) { const [a, b] = [line[k - 1], line[k]], long = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(long / 0.058); for (let i = 0; i < n; i++) { const f = i / n, x = a[0] + (b[0] - a[0]) * f + 0.012 * (dice(i, k) - 0.5), z = a[1] + (b[1] - a[1]) * f + 0.012 * (dice(k, i) - 0.5); if (!ok(x, z)) continue; const s = kit.box(p, ['#9a9a97', '#83858a', '#b3b2ac', '#8d8a84'][(i * 3 + k) % 4], 0.06 + 0.02 * dice(i, 3), 0.045 + 0.022 * dice(i, 4), 0.05, x, floor(x, z) - 0.015 + 0.009 * dice(k, i + 9), z); s.rotation.y = dice(i, 7) * 3 } }
 }
 let veil: T.Texture | undefined
 /** Mist that lies on a lake: a few soft sheets on top of each other, so that it has no edge. */
@@ -57,7 +57,7 @@ export function church(kit: Kit, p: T.Object3D, x: number, z: number, y: number,
 }
 /** A house of the wild west: a shed behind a front that pretends to be more. Faces +z. */
 export function front(kit: Kit, p: T.Object3D, w: number, h: number, color: string, text: string, { porch = false, ink = '#3a2a20', board = '#f3e3bd', low = 0.55 } = {}) {
-  const g = kit.live(p); home(kit, g, 'shed', 0, -0.2, { w: w * 0.86, d: 0.22, h: h * low, wall: '#9a7450' })
+  const g = kit.live(p); home(kit, g, 'shed', 0, -0.2, { w: w - 0.18, d: 0.22, h: h * low, wall: '#9a7450' })
   kit.box(g, color, w, h, 0.05); kit.box(g, WHITE, w + 0.05, 0.035, 0.08, 0, h - 0.01, 0); for (let i = 1; i < Math.round(w / 0.07); i++) kit.box(g, '#5d4433', 0.006, h * 0.98, 0.054, -w / 2 + i * 0.07, 0, 0)
   kit.sign(g, text, 0.13, 0, h - 0.11, 0.032, { bg: board, ink, font: '700 86px "Rockwell", Georgia, serif' })
   kit.box(g, '#4a3326', 0.11, 0.21, 0.02, 0, 0, 0.028); for (const s of [-1, 1]) { kit.box(g, WHITE, 0.12, 0.14, 0.012, s * w * 0.31, 0.09, 0.026); kit.box(g, kit.window, 0.09, 0.11, 0.018, s * w * 0.31, 0.105, 0.026) }
@@ -89,7 +89,7 @@ export function horse(kit: Kit, p: T.Object3D, color = '#8a5a36', coat?: string)
 }
 /** The ferry to Visingsö: white and yellow, and the same at both ends. */
 export function ferry(kit: Kit, p: T.Object3D, len = 0.6) {
-  const f = kit.live(p), hull = kit.cut(f, '#f3f3ee', [[-len / 2 + 0.05, 0], [len / 2 - 0.05, 0], [len / 2, 0.09], [-len / 2, 0.09]], len * 0.3); hull.name = 'hull'; kit.box(f, '#e7b93a', len * 0.94, 0.02, len * 0.31, 0, 0.07, 0)
+  const f = kit.live(p), hull = kit.cut(f, '#f3f3ee', [[-len / 2 + 0.05, 0], [len / 2 - 0.05, 0], [len / 2, 0.09], [-len / 2, 0.09]], len * 0.3); hull.name = 'hull'; kit.box(f, '#e7b93a', len * 0.94, 0.02, len * 0.31, 0, 0.066, 0)
   for (const s of [-1, 1]) kit.box(f, '#f3f3ee', len * 0.62, 0.05, 0.02, 0, 0.09, s * len * 0.14); kit.box(f, '#f3f3ee', 0.13, 0.08, len * 0.3, 0, 0.14, 0); kit.box(f, kit.window, 0.135, 0.03, len * 0.305, 0, 0.17, 0); kit.box(f, '#e7b93a', 0.05, 0.07, 0.05, 0, 0.22, 0); for (const [x, c] of [[-0.16, '#c8402f'], [0.15, '#3f78b5']] as const) kit.box(f, c, 0.09, 0.045, 0.05, x, 0.09, 0)
   return f
 }

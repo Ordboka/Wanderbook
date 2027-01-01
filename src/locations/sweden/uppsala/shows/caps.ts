@@ -1,11 +1,11 @@
 import * as T from 'three'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { defineFinale, type Cue } from '@/engine/party'
-import { V, away, beat, chord, crowd, follow, mould, onLand, pen } from '@/engine/stagecraft'
+import { V, beat, chord, crowd, follow, mould, onLand, pen } from '@/engine/stagecraft'
 import { doll, limb, rowboat } from '../../shared'
-import { ground } from '../ground'
+import { REACTORS, ground } from '../ground'
 import { cap } from '../models'
-import { NAME, along, people, quiet, stray } from '../stage'
+import { NAME, along, fyris, people, quiet, stray } from '../stage'
 
 export const title = 'Who took the rector’s cap?'
 const R = 0.125
@@ -16,10 +16,10 @@ export default defineFinale({
 
   // On the bridge in Uppsala the rector raises a white cap, everybody throws theirs, and the wind takes the lot. They fly over the whole county like geese, past the lighthouse, and come down in the Baltic. One bar is missing. The rector has rowed out for his own cap, and the one who wears it now does not mean to give it back. He gets a herring for it.
   show(stage) {
-    const { kit, root, sound, sparks } = stage, land = ground(), town = land.spot('rafts'), RAISE = 0.9, THROW = 2, LAND = 6.9, LANDED = 10.1, SEAL = 11.7, FISH = 14.1, HAT = 14.75, CHEER = 15.6, END = 19
+    const { kit, root, sound, sparks } = stage, land = ground(), town = land.spot('uppsala'), RAISE = 0.9, THROW = 2, LAND = 6.9, LANDED = 10.1, SEAL = 11.7, FISH = 14.1, HAT = 14.75, CHEER = 15.6, END = 19
     const sheet = onLand(stage, NAME, () => 0.035, { at: [6, -13.25], wide: 10.8 }), line = pen(sheet.strokes, 0.02), last = sheet.strokes.length - 1, bar = sheet.strokes[last]
     quiet(stage, (x, z) => z < -9.5 || Math.hypot(x + 0.5, z - 8) < 2.4)
-    for (const o of stage.target('rafts').children) if (o.userData.live) away(root, o)
+    const rise = fyris(stage)
 
     // ---------- everybody, along the river and on the bridge ----------
     const bank = new T.CatmullRomCurve3([V(0.19, 0, -1.36), V(0.12, 0, -0.85), V(0.1, 0, -0.3), V(0.26, 0, 0.2), V(0.44, 0, 0.7), V(0.56, 0, 1.26)]), up = V(town.x, town.y, town.z), at = (u: number, off: number, y: number) => { const p = bank.getPointAt(u), d = bank.getTangentAt(u); return V(p.x - d.z * off, y, p.z + d.x * off).add(up) }
@@ -29,9 +29,9 @@ export default defineFinale({
     const boat = rowboat(kit, root, '#c9503f', 0.62), oars = [-1, 1].map((s) => { const o = kit.live(boat, 0, 0.09, s * 0.1); kit.rod(o, '#b98a58', [0, 0, -s * 0.06], [0, -0.05, s * 0.3], 0.009); kit.box(o, '#f4efe3', 0.05, 0.012, 0.09, 0, -0.06, s * 0.32); return o })
 
     // ---------- the caps, and where the wind takes them ----------
-    const homes = along(sheet.strokes.slice(0, -1), line.starts, 0.118).map((d) => ({ p: sheet.put(d.x, d.y), when: lerp(LAND, LANDED, d.at / line.starts[last]) })), fm = land.spot('forsmark'), or = land.spot('orskar')
+    const homes = along(sheet.strokes.slice(0, -1), line.starts, 0.118).map((d) => ({ p: sheet.put(d.x, d.y), when: lerp(LAND, LANDED, d.at / line.starts[last]) })), fm = land.spot('shoes'), or = land.spot('orskar')
     // Four that did not get all the way: on the chimneys of Forsmark, and on the lighthouse.
-    const lost = [...[[-0.2, -0.1], [0.02, -0.1], [0.24, 0.06]].map(([x, z]) => V(fm.x + x + 0.06, fm.y + 0.36, fm.z + z - 0.06)), V(or.x, or.y + 0.54, or.z)].map((p, i) => ({ p, when: 5.7 + i * 0.3 }))
+    const lost = [...REACTORS.map(([x, z]) => V(fm.x + x + 0.06, fm.y + 0.36, fm.z + z - 0.06)), V(or.x, or.y + 0.54, or.z)].map((p, i) => ({ p, when: 5.7 + i * 0.3 }))
     const all = [...homes, ...lost], caps = crowd(root, mould((g) => cap(kit, g, R)), all.length + 3); caps.mesh.castShadow = true
     const way = new T.CatmullRomCurve3([V(-0.4, 0.8, 7.8), V(0.4, 1.7, 6.6), V(2.4, 2.1, 3.6), V(4.6, 2, 0.2), V(6.6, 1.9, -4), V(7.1, 1.9, -8), V(6.4, 1.7, -11.4)], false, 'centripetal'), fly = (t: number) => way.getPointAt(ramp(t, THROW + 0.1, LAND + 0.4) * 0.5 + part(t, THROW + 0.1, LAND + 0.4) * 0.5)
 
@@ -60,6 +60,7 @@ export default defineFinale({
       ],
       light: (t) => ({ night: 0, sky: ['#6fa9e6', '#f3ead6'], sun: '#fff0cf', much: 0.9 * hold(t, 0, 0.8, END - 0.8, END) }),
       play(t) {
+        rise(t)
         const joy = (i: number) => 0.05 * Math.abs(Math.sin(t * 9 + i * 1.3)) * hold(t, THROW - 0.1, THROW, 4, 4.4)
         kids.forEach(({ p: s, size }, i) => crew.put(i, p.copy(s).setY(s.y + joy(i)), 0.1 + 0.5 * stray(i, 3), size, t > THROW - 0.15)); crew.send()
 

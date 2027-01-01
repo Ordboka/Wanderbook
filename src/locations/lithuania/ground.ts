@@ -1,6 +1,9 @@
 // Lithuania: low, green and rolling. Hills in the west and the east, a plain full of fields between them, one great river, and a strip of sand in the sea.
+import type * as T from 'three'
+import { kept } from '@/engine/answers'
 import { readBorder } from '@/engine/border'
 import { dice } from '@/engine/ease'
+import type { Kit } from '@/engine/kit'
 import type { ReliefData } from '@/engine/relief'
 import { pick, survey, type Coord, type Plan } from '../sweden/land'
 import border from './border.json'
@@ -61,14 +64,12 @@ const plan = {
   ],
 } satisfies Plan
 export type Spots = keyof typeof plan.spots
-let made: ReturnType<typeof survey<Spots>> | undefined
-export const ground = () => {
-  if (made) return made
+export const ground = kept(() => {
   const land = survey<Spots>(plan as Plan<Spots>), real = readBorder(border, land)
   // The dashes follow the real border, not the room around the dune, and stay off the beach where the amber lies.
   const beach = land.spot('amber')
-  return (made = { ...land, draw: (kit, root) => real.draw(kit, root, { color: '#fff3d6', inside: (x, z) => land.inside(x, z) && Math.hypot(x - beach.x, z - beach.z) > 1.05 }) })
-}
+  return { ...land, draw: (kit: Kit, root: T.Object3D) => real.draw(kit, root, { color: '#fff3d6', inside: (x, z) => land.inside(x, z) && Math.hypot(x - beach.x, z - beach.z) > 1.05 }) }
+})
 
 /** Dunes and beaches: the spit, and the strand north of Klaipėda. */
 export const sandy = (x: number, z: number) => { const g = ground(), [cx, cz] = g.at(55.6, 21.2); return x < cx + (z > cz ? 0 : -0.45) && z < g.at(54.9, 21)[1] }

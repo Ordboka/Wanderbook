@@ -1,7 +1,7 @@
 // The ground of the whole county: real relief and border, in the ten days of the year when the high plain burns red and gold.
 import type * as T from 'three'
 import { readBorder } from '@/engine/border'
-import { dice, lerp, ramp } from '@/engine/ease'
+import { dice, inReach, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import border from './border.json'
@@ -27,9 +27,9 @@ type Spot = [x: number, z: number, r: number]
 /** The land with the roads and rivers in it, level spots for the sights, and a small plot for every house. `keep` is where nothing else may stand. */
 export function makeGround(kit: Kit, root: T.Object3D, places: Site[], villages: readonly Village[], keep: Spot[]) {
   const pools = LAKES.map(([a, b, w, d]) => { const [x, z] = at(a, b); return { x, z, w, d, y: Math.max(0.12, raw.height(x, z)) } }), sites = [...pools.map(({ x, z, w, d, y }): Site => ({ x, z, y, r: Math.max(w, d) * 1.3, soft: 0.45 })), ...places]
-  const level = (spots: Site[]) => (y: number, x: number, z: number) => { for (const s of spots) { const d = Math.hypot(x - s.x, z - s.z), m = 1 - ramp(d, s.r, s.r + (s.soft ?? 0.7)); if (m > 0) y = lerp(y, s.y, m) } return y }
+  const level = (spots: Site[]) => (y: number, x: number, z: number) => { for (const s of spots) { if (!inReach(x - s.x, z - s.z, s.r + (s.soft ?? 0.7))) continue; const d = Math.hypot(x - s.x, z - s.z), m = 1 - ramp(d, s.r, s.r + (s.soft ?? 0.7)); if (m > 0) y = lerp(y, s.y, m) } return y }
   // The long fjord stays open past the trolls, who never got over it.
-  const sound = (y: number, x: number, z: number) => { let d = 9; for (let i = 1; i < SOUND.length; i++) { const [a, b] = SOUND[i - 1], [c, e] = SOUND[i], k = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2))); d = Math.min(d, Math.hypot(x - a - k * (c - a), z - b - k * (e - b))) } return d < 0.6 ? Math.min(y, lerp(-0.25, Math.max(y, 0.1), ramp(d, 0.17, 0.42))) : y }
+  const sound = (y: number, x: number, z: number) => { let d = 9; for (let i = 1; i < SOUND.length; i++) { const [a, b] = SOUND[i - 1], [c, e] = SOUND[i], k = Math.min(1, Math.max(0, ((x - a) * (c - a) + (z - b) * (e - b)) / ((c - a) ** 2 + (e - b) ** 2))); const ex = x - a - k * (c - a), ez = z - b - k * (e - b); if (inReach(ex, ez, d)) d = Math.min(d, Math.hypot(ex, ez)) } return d < 0.6 ? Math.min(y, lerp(-0.25, Math.max(y, 0.1), ramp(d, 0.17, 0.42))) : y }
   const flats = level(sites), flat = (y: number, x: number, z: number) => sound(flats(y, x, z), x, z), read = (shape: (y: number, x: number, z: number) => number) => readRelief(data as ReliefData, { ...LOOK, shape })
   const ways = plan(read(flat).height), first = read((y, x, z) => ways.bed(flat(y, x, z), x, z)), { draw, own } = readBorder(border, first)
   const full: Spot[] = [...keep, ...pools.map(({ x, z, w, d }): Spot => [x, z, Math.max(w, d) * 1.3])]

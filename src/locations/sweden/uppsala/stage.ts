@@ -1,14 +1,14 @@
 // What the celebrations of the county share: the county itself as an actor (its ground, trees, houses and water can change, and make room), quiet traffic, and small people.
 import * as T from 'three'
 import { paint } from '@/engine/bake'
-import { dice } from '@/engine/ease'
+import { dice, part, pop, ramp } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
 import { dots, type Stroke } from '@/engine/letters'
 import type { Stagehand } from '@/engine/party'
 import { V, away, crowd, mould } from '@/engine/stagecraft'
 import { ground } from './ground'
-import { doll, limb } from '../shared'
-import { COATS, figure } from './models'
+import { doll, home, limb } from '../shared'
+import { COATS, castle, cathedral, figure, gustavianum, lime } from './models'
 
 export const NAME = 'UPPSALA', UP = V(0, 1, 0)
 /** Always the same scatter around 0, from -1 to 1. */
@@ -21,7 +21,7 @@ export function reachOf(strokes: Stroke[], put: (x: number, y: number) => T.Vect
   return (x: number, z: number) => { let far = 9; for (const [a, b] of all) if (Math.abs(a - x) < r && Math.abs(b - z) < r) far = Math.min(far, Math.hypot(a - x, b - z)); return far < r ? far : 9 }
 }
 
-const FINDS = ['rafts', 'mounds', 'bruk', 'scream', 'linnaeus', 'tools'], at = V()
+const FINDS = ['mounds', 'bruk', 'spanner', 'shoes', 'linnaeus', 'tools'], at = V()
 /** What moves by itself: trains, cars, boats, clouds, geese and the flames of the bonfires. */
 function movers({ root, target }: Stagehand) { const stay = new Set(FINDS.map((id) => target(id))), found: T.Object3D[] = [], look = (o: T.Object3D) => { if (o === root || stay.has(o)) return; if (o.userData.live) found.push(o); else o.children.forEach(look) }; look(root.parent!); return found }
 /** Clouds and geese stay out of the picture, and the rest as long as it is where `where` says so. */
@@ -79,4 +79,27 @@ export function gent(kit: Kit, root: T.Object3D, coat: string, trim: string, hat
   kit.box(m, '#ffffff', 0.05, 0.09, 0.02, 0, 0.27, 0.075); kit.box(m, trim, 0.018, 0.16, 0.012, 0, 0.15, 0.1)
   const top = kit.live(m, 0, 0.505, -0.005); kit.disk(top, hat, 0.08, 0.06, 0, 0, 0, 0.065, 12); for (const a of [0, 2.094, 4.189]) kit.box(top, hat, 0.2, 0.05, 0.016, Math.sin(a) * 0.075, 0, Math.cos(a) * 0.075).rotation.y = a
   const arms = [-1, 1].map((s) => limb(kit, m, coat, s)); m.scale.setScalar(1.18); return { m, top, arms }
+}
+/** Uppsala itself, large enough to have people in it: the river with its weir, two bridges, and the town on both sides. It takes the place of the small one on the map. */
+export function fyris(stage: Stagehand) {
+  const { kit, root } = stage, s = ground().spot('uppsala'), g = kit.live(root, s.x, s.y, s.z), HALF = 0.27
+  for (const o of [stage.doors.find((d) => d.path.endsWith('uppsala/uppsala'))?.group, root.parent!.children.find((c) => c.name === 'suburbs')]) if (o) away(root, o)
+  kit.disk(g, '#8fae5a', 1.38, 0.04, 0, -0.02, 0, 1.36, 40); kit.disk(g, '#cdbfa6', 0.62, 0.012, -0.66, 0.018, -0.36, 0.62, 28)
+  // The river comes in from the real one in the north and leaves in the south. Halfway it drops over the mill weir.
+  const curve = new T.CatmullRomCurve3([V(0.19, 0, -1.36), V(0.12, 0, -0.85), V(0.1, 0, -0.3), V(0.26, 0, 0.2), V(0.44, 0, 0.7), V(0.56, 0, 1.26)]), DROP = 0.47, high = (u: number) => 0.035 + 0.15 * (1 - ramp(u, DROP - 0.035, DROP + 0.035)) * ramp(u, 0, 0.12)
+  const at = (u: number, off = 0) => { const p = curve.getPointAt(Math.min(1, Math.max(0, u))), d = curve.getTangentAt(Math.min(1, Math.max(0, u))); return { x: p.x - d.z * off, z: p.z + d.x * off, h: high(u), dx: d.x, dz: d.z } }
+  { // Banks and water, as one strip each.
+    const N = 90, strip = (o0: number, y0: number, o1: number, y1: number, paint: string | T.Material) => { const pos: number[] = []; for (let i = 0; i < N; i++) { const q = (u: number, o: number, y: number) => { const p = at(u, o); return [p.x, y < -1 ? 0.015 : p.h + y, p.z] }, a = q(i / N, o0, y0), b = q(i / N, o1, y1), c = q((i + 1) / N, o0, y0), d = q((i + 1) / N, o1, y1); pos.push(...a, ...c, ...b, ...b, ...c, ...d) } const m = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); m.computeVertexNormals(); return kit.mesh(g, m, paint) }
+    strip(HALF, 0, -HALF, 0, kit.water('#2f7598', '#9fd2dc')); for (const o of [-1, 1]) { const e = (a: number, y: number, b: number, z: number, c: string) => (o < 0 ? strip(b * o, z, a * o, y, c) : strip(a * o, y, b * o, z, c)); e(HALF + 0.13, 0.035, HALF, 0.035, '#b9ab92'); e(HALF + 0.3, -9, HALF + 0.13, 0.035, '#86a953'); e(HALF, 0.035, HALF, -0.02, '#93877a') }
+    for (let i = 0; i < 40; i++) { const p = at(DROP + 0.075 * (dice(i, 1) - 0.32), (dice(i, 2) - 0.5) * 0.5); kit.ball(g, '#ffffff', 0.022 + 0.018 * dice(i, 3), p.x, p.h + 0.004, p.z, 0.016) }
+  }
+  const bridge = (u: number, wide: number) => { const p = at(u), b = kit.group(g, p.x, p.h + 0.36, p.z); b.rotation.y = Math.atan2(-p.dz, p.dx); kit.box(b, '#a9a297', wide, 0.05, 0.98, 0, 0, 0); for (const x of [-1, 1]) { kit.box(b, '#5b5f66', 0.015, 0.05, 0.94, (x * wide) / 2, 0.05, 0); for (const z of [-1, 1]) kit.box(b, '#a9a297', wide, 0.42, 0.1, 0, -0.38, z * 0.4) } return b }
+  bridge(0.05, 0.36); bridge(0.945, 0.38)
+  // The town on its own sides of the river: church, university and castle in the west, where the ground rises.
+  const dome = kit.group(g, -0.72, 0.03, -0.5); dome.scale.setScalar(1.05); cathedral(kit, dome)
+  const old = kit.group(g, -1.12, 0.02, 0.06); old.rotation.y = Math.PI / 2; old.scale.setScalar(0.8); gustavianum(kit, old)
+  const hill = kit.group(g, -0.66, 0.0, 0.66); kit.disk(hill, '#7fa24c', 0.56, 0.16, 0, 0, 0, 0.45, 26); hill.scale.z = 0.8; const pink = kit.group(g, -0.66, 0.155, 0.66); pink.rotation.y = 0.12; pink.scale.setScalar(0.82); castle(kit, pink)
+  for (const [x, z, w, c, t] of [[0.74, -0.98, 0.3, '#e3bd84', 0], [1.08, -0.62, 0.28, '#d99a7a', 0.2], [-0.3, -1.14, 0.26, '#e0b07c', 0]] as const) home(kit, g, 'town', x, z, { w: 0.22, d: w, h: 0.24, y: 0.02, turn: t, wall: c, floors: 2, i: Math.round(w * 100) })
+  for (const [x, z] of [[-0.22, 1.04], [1.12, -0.1], [1.02, 0.2], [0.94, -0.36]]) lime(kit, g, x, z, 0.01, 0.34)
+  return (t: number) => { g.scale.setScalar(0.4 + 0.6 * pop(part(t, 0, 0.4))) }
 }

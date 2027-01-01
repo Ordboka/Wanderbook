@@ -61,17 +61,17 @@ export default defineScene(place, {
     // ---------- where people live ----------
     const reserved: [number, number, number][] = [[-2, 1.4, 0.75], [0.3, 2.2, 0.62], [-0.35, 1.75, 0.45], [-2.72, -1.35, 0.6], [1.5, -0.4, 0.4], [1.75, 0.75, 0.6], [0.72, 0.62, 0.42], [-0.75, -1.6, 0.52], [0.1, -0.05, 0.3], [-1.2, 0.35, 0.5], [0.72, 1.62, 0.44], [0.62, 0.98, 0.42], [0.74, 0.42, 0.42], [1.62, 1.6, 0.4], [1.5, 1.18, 0.4]]
     const free = (x: number, z: number, m = 0) => reserved.every(([a, b, r]) => Math.hypot(x - a, z - b) > r + m) && west.getSpacedPoints(24).every((p) => Math.hypot(p.x - x, p.z - z) > 0.3 + m)
-    const paints = ['#e9d28a', '#f1ece0', '#b8443a', '#8fb0b8', '#d99a5b', '#f1ece0', '#7f9d7a', '#e8c0a0'], homes: P2[] = []
+    const paints = ['#e9d28a', '#f1ece0', '#b8443a', '#8fb0b8', '#d99a5b', '#f1ece0', '#7f9d7a', '#e8c0a0'], homes: P2[] = [], railway = rail.getSpacedPoints(80)
     for (let i = -9; i < 8; i++) for (let j = -8; j < 9; j++) {
       const x = -0.6 + i * 0.49 + j * 0.09 + (dice(i, j) - 0.5) * 0.06, z = -0.2 + j * 0.52 - i * 0.1
-      if (x > 1.9 || z > 2 || inland(x, z) < 0.36 || traffic(x, z) < 0.36 || height(x, z) > G + 0.05 || !free(x, z, 0.08) || Math.hypot(x + 0.75, z + 1.6) < 0.74) continue
+      if (x > 1.9 || z > 2 || inland(x, z) < 0.36 || traffic(x, z) < 0.36 || railway.some((p) => Math.hypot(p.x - x, p.z - z) < 0.42) || height(x, z) > G + 0.05 || !free(x, z, 0.08) || Math.hypot(x + 0.75, z + 1.6) < 0.74) continue
       homes.push([x, z])
       kit.house(root, paints[Math.floor(dice(i + 3, j + 5) * paints.length)], x, z, { w: 0.32, d: 0.36, h: 0.27 + 0.08 * (dice(j, i) > 0.6 ? 1 : 0), y: G, turn: dice(i, j) > 0.5 ? 0.2 : 0.2 + Math.PI / 2, roof: ['#4a4f58', '#7a4a40', '#5a5552'][Math.floor(dice(j, i) * 3)], chimney: dice(i, j) > 0.5 })
     }
     // The centre: plain blocks from the rebuilding, a dark hotel tower (not in front of the finish of the piste), the town hall and the stone church on its hill.
     for (const [c, w, h, d, x, z, turn] of [['#d9cdb8', 0.5, 0.55, 0.34, 0.72, 1.62, 0.3], ['#c9d3d6', 0.42, 0.62, 0.34, 1.62, 1.6, 0.2], ['#e3c9a4', 0.4, 0.48, 0.34, 0.74, 0.42, 0.2], ['#b9b3aa', 0.34, 0.5, 0.42, 1.5, 1.18, 0.1]] as [string, number, number, number, number, number, number][]) kit.block(root, c, w, h, d, x, z, { y: G, turn, roof: '#6a6d74' })
     kit.block(root, '#3c4654', 0.34, 1.5, 0.34, 0.62, 0.98, { y: G, floors: 8, bays: 3, trim: '#59687a', roof: '#2f3742', lit: 0.75, turn: 0.2 })
-    kit.block(root, '#e6dcc6', 0.62, 0.34, 0.26, 0.05, 0.0, { y: G, turn: 1.05, roof: '#8a4a3c' }) // the station
+    kit.block(root, '#e6dcc6', 0.62, 0.34, 0.24, 0.33, 0.24, { y: G, turn: 1.05, roof: '#8a4a3c' }) // the station
     {
       const ch = kit.group(root, -0.75, G, -1.6); ch.rotation.y = -0.4
       kit.disk(ch, '#8fae6a', 0.52, 0.08, 0, -0.01, 0, 0.42)
@@ -611,9 +611,9 @@ export default defineScene(place, {
       every((t) => {
         const f = (t % 40) / 13, k = f < 1 ? f ** 1.7 : 0; ride(jet, route, k); jet.visible = f < 1 || f > 1.6; if (f > 1.6) show(jet, pop(part(f, 1.6, 1.8))); else jet.scale.setScalar(1 - 0.5 * k)
         const swing = (k: number) => { const u = k % 2; return [u < 1 ? u : 2 - u, u >= 1] as const }
-        const [a, ab] = swing(t * 0.045), [b, bb] = swing(t * 0.05 + 0.7), [c, cb] = swing(t * 0.03 + 0.3), [d, db] = swing(t * 0.017 + 0.4), [e, eb] = swing(t * 0.026 + 0.6)
+        const [a, ab] = swing(t * 0.045), [b, bb] = swing(t * 0.045 + 1), [c, cb] = swing(t * 0.03 + 0.3), [d, db] = swing(t * 0.017 + 0.4), [e, eb] = swing(t * 0.026 + 0.6)
         ride(taxi, shoreRoad, 0.03 + d * 0.95, { back: db, side: db ? -0.045 : 0.045, lift: 0.02 }); ride(camper, south, 0.04 + e * 0.93, { back: eb, side: eb ? -0.045 : 0.045, lift: 0.02 })
-        ride(bus, west, 0.02 + a * 0.96, { back: ab, side: ab ? -0.045 : 0.045, lift: 0.02 }); ride(car, west, 0.02 + b * 0.96, { back: bb, side: bb ? -0.045 : 0.045, lift: 0.02 }); ride(van, north, 0.05 + c * 0.93, { back: cb, side: cb ? -0.045 : 0.045, lift: 0.02 })
+        ride(bus, west, 0.02 + a * 0.96, { back: ab, side: ab ? -0.06 : 0.06, lift: 0.02 }); ride(car, west, 0.02 + b * 0.96, { back: bb, side: bb ? -0.065 : 0.065, lift: 0.02 }); ride(van, north, 0.05 + c * 0.93, { back: cb, side: cb ? -0.045 : 0.045, lift: 0.02 })
         boats.forEach((o, i) => { const l = i ? fjord : trawl, k = (t * (i ? 0.018 : 0.012)) % 1, v = l.getPointAt(k), d = l.getTangentAt(k); o.position.set(v.x, 0.02 + 0.015 * Math.sin(t * 2 + i), v.z); o.rotation.set(0.04 * Math.sin(t * 1.4 + i), Math.atan2(-d.z, d.x), 0) })
         gulls.forEach((g, i) => { const q = t * (0.35 + 0.05 * i) + i * 1.7, r = 0.9 + 0.2 * i; g.visible = night() < 0.5; g.position.set(-3.4 + Math.cos(q) * r, 1.5 + 0.18 * i + 0.1 * Math.sin(t + i), 2.6 + Math.sin(q) * r); g.rotation.y = -q - Math.PI / 2; g.flap(t * 8 + i) })
         eagles.forEach(({ g, wings }, i) => { const q = -t * 0.16 + i * 2.6, r = 2.1 + i * 0.5; g.position.set(5.5 + Math.cos(q) * r * 1.5, 3.4 + i * 0.5 + 0.2 * Math.sin(t * 0.3), -4.6 + Math.sin(q) * r); g.rotation.set(0.25, -q + Math.PI / 2, 0, 'YXZ'); const f = 0.12 + 0.3 * Math.max(0, Math.sin(t * 0.5 + i * 2)) * Math.sin(t * 6); wings.forEach((w, j) => (w.rotation.x = (j ? -1 : 1) * f)) })

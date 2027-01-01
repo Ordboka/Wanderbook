@@ -1,11 +1,12 @@
 import type * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dice, lerp } from '@/engine/ease'
+import { eaves } from '../eaves'
 import { dress, shuttle } from '../land'
 import { train } from '../vehicles'
 import { DRIFT, GREY, SNOW, dusk, field, ground } from './ground'
 import place from './location'
-import { WARM, church, cottage, spruce, star } from './models'
+import { WARM, block, church, cottage, spruce, star } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
 
@@ -21,17 +22,22 @@ export default defineScene(place, {
     // Västmanland meets this county in one single point, at the river. That is not next door, so it gets no sign.
     const corner = land.at(60.195, 16.705); locate(land.locate); beyond({ ...land, taken: (x, z) => x > corner[0] - 9 && x < corner[0] + 1.5 && z > corner[1] - 0.5 })
     // The camera looks in from the south, so nothing tall grows there.
-    for (const [k, r] of [['goat', 0.8], ['snow', 0.7], ['cars', 0.7], ['farm', 0.9], ['bandy', 0.8], ['staffan', 0.7]] as const) { const s = land.spot(k); for (const x of [-0.7, 0, 0.7]) land.keep(s.x + x, s.z + s.r + r * 0.6, r) }
+    for (const [k, r] of [['gavle', 0.8], ['snow', 0.7], ['cars', 0.7], ['farm', 0.9], ['bandy', 0.8], ['staffan', 0.7]] as const) { const s = land.spot(k); for (const x of [-0.7, 0, 0.7]) land.keep(s.x + x, s.z + s.r + r * 0.6, r) }
 
     // ---------- churches, towns and villages, all with the lights on ----------
-    for (const [lat, lon] of [[61.35, 16.45], [61.7, 16.22], [61.73, 17.0], [61.83, 16.16], [61.38, 15.88], [60.9, 16.75], [60.56, 16.35], [61.27, 16.97], [61.99, 16.65], [61.98, 17.35], [61.8, 15.75]]) { const [x, z] = land.clearing(lat, lon, 0.33), [u, v] = land.at(lat, lon); if (x !== u || z !== v || land.free(x, z, 0.2)) church(kit, root, x, z, land.floor(x, z) - 0.01, 0.95) }
+    for (const [lat, lon] of [[61.35, 16.45], [61.73, 17.0], [61.83, 16.16], [61.38, 15.88], [60.9, 16.75], [60.56, 16.35], [61.27, 16.97], [61.99, 16.65], [61.98, 17.35], [61.8, 15.75]]) { const [x, z] = land.clearing(lat, lon, 0.33), [u, v] = land.at(lat, lon); if (x !== u || z !== v || land.free(x, z, 0.2)) church(kit, root, x, z, land.floor(x, z) - 0.01, 0.95) }
     const towns = [[60.66, 17.2, 2.1], [61.73, 17.1, 1.2], [61.3, 17.06, 1.1], [60.61, 16.78, 0.9]].map(([a, b, r]) => [...land.at(a, b), r])
+    const roofs = eaves(0.24)
     for (const h of land.homes) {
       const town = towns.some(([x, z, r]) => Math.hypot(h.x - x, h.z - z) < r), y = h.y - 0.02, tight = land.clear(h.x, h.z) < 0.42
+      if (!(town ? roofs(h.x, h.z, 0.27, tight ? 0.2 : 0.34, h.turn) : roofs(h.x, h.z, 0.24, tight ? 0.24 : 0.36, h.turn))) continue
       if (town) cottage(kit, root, 'town', h.x, h.z, { y, turn: h.turn, i: h.i, w: 0.27, d: tight ? 0.2 : 0.34, h: 0.27, floors: 2, wall: ['#d9a05f', '#c97a55', '#d9cdb4', '#a85445', '#cbb078', '#8f9db3'][h.i % 6] })
       else cottage(kit, root, h.i % 9 === 4 ? 'ochre' : h.i % 7 === 3 ? 'shed' : 'falu', h.x, h.z, { y, turn: h.turn, i: h.i, d: tight ? 0.24 : 0.36, h: h.i % 5 === 1 && !tight ? 0.3 : 0.19, floors: h.i % 5 === 1 && !tight ? 2 : 1 })
       if (h.i % 4 === 0) { const g = kit.group(root, h.x, y, h.z); g.rotation.y = h.turn; star(kit, g, 0.05, 0, (town || h.i % 5 === 1 ? 0.24 : 0.16), (tight ? 0.13 : 0.19)) }
     }
+    // The middle of Gävle, around its own page.
+    const m = land.spot('gavle'), town = kit.live(root, m.x, m.y, m.z); block(kit, town, '#d9a55c', 0.62, 0.52, 0.3, -0.5, -0.98); block(kit, town, '#c98062', 0.5, 0.62, 0.3, 0.12, -1.02); block(kit, town, '#dccfae', 0.44, 0.48, 0.28, 0.67, -0.9, 0, -0.35); block(kit, town, '#a9584a', 0.3, 0.44, 0.44, -1.06, -0.42, 0, 0.2)
+    const tree = kit.group(town, -0.95, 0, 0.12); spruce(kit, tree, 0, 0, 0.8, 0, 1, true); star(kit, tree, 0.07, 0, 0.8, 0, '#ffe08a')
     // Sandviken makes steel, day and night.
     const w = land.spot('sandviken'), works = kit.group(root, w.x, w.y - 0.01, w.z)
     for (const [x, z, a, h, d] of [[-0.12, 0.05, 0.9, 0.24, 0.3], [0.1, -0.28, 0.7, 0.3, 0.26]] as const) { kit.box(works, '#8a4a3e', a, h, d, x, 0, z); for (let i = 0; i < 4; i++) { const r = kit.cut(works, SNOW, [[-a / 8, 0], [a / 8, 0], [a / 8, 0.1]], d + 0.02, x - a / 2 + ((i + 0.5) * a) / 4, h, z); r.name = 'roof'; kit.box(works, kit.lit('#ff9a3d'), a / 6, h * 0.4, 0.01, x - a / 2 + ((i + 0.5) * a) / 4, h * 0.25, z + d / 2) } }
@@ -50,7 +56,7 @@ export default defineScene(place, {
     // ---------- trains, a snowplough with everybody behind it, smoke, and a ship on its way home ----------
     const express = train(kit, root, 'sj', 4), coast = train(kit, root, 'xtag', 3), inland = train(kit, root, 'xtag', 2), west = train(kit, root, 'bergslagen', 3)
     const plough = kit.live(root); kit.box(plough, '#e58a2a', 0.13, 0.12, 0.12, 0.1, 0.04, 0); kit.box(plough, '#33405a', 0.1, 0.045, 0.125, 0.12, 0.11, 0); kit.box(plough, '#d97c22', 0.2, 0.1, 0.12, -0.07, 0.04, 0); kit.box(plough, '#8d8f96', 0.18, 0.03, 0.1, -0.07, 0.135, 0); kit.box(plough, '#2a2730', 0.34, 0.04, 0.1, 0, 0.01, 0); const blade = kit.box(plough, '#f0b23a', 0.02, 0.09, 0.2, 0.21, 0.005, 0); blade.rotation.y = 0.45; kit.ball(plough, kit.lit('#ffb52e'), 0.022, 0.12, 0.175, 0)
-    const spray = kit.live(plough, 0.24, 0.04, 0.12); for (let i = 0; i < 6; i++) kit.ball(spray, DRIFT, 0.03 + 0.015 * dice(i, 1), -0.05 * i, 0.03 + 0.03 * dice(i, 2), 0.02 * i, 0.03)
+    const spray = kit.live(plough, 0.24, 0.04, 0.09); for (let i = 0; i < 6; i++) kit.ball(spray, DRIFT, 0.03 + 0.015 * dice(i, 1), -0.05 * i, 0.03 + 0.03 * dice(i, 2), 0.013 * i, 0.03)
     const cars = ['#c8402f', '#e9e3d6', '#3f78b5', '#4f8a5a', '#e2a93a', '#2f3440', '#c96f43', '#d8dbe0'].map((c) => { const g = kit.car(root, c); kit.box(g, DRIFT, 0.22, 0.035, 0.19, -0.02, 0.255, 0); g.scale.setScalar(0.42); return g })
     const smoke = stacks.map(([x, y, z]) => { const g = kit.live(root, x, y, z), k = 1.5; for (let n = 0; n < 4; n++) kit.ball(g, '#c5b6bf', (0.035 + n * 0.018) * k, (0.03 * n + 0.02 * n * n) * k, (0.05 + n * 0.11) * k, 0); return g })
     const ship = kit.live(root); { const hull = kit.cut(ship, '#7f2f2c', [[-0.42, 0], [0.38, 0], [0.48, 0.12], [-0.42, 0.12]], 0.2); hull.name = 'hull'; kit.box(ship, '#e9e6df', 0.12, 0.2, 0.18, -0.33, 0.12, 0); kit.box(ship, kit.lit(WARM), 0.125, 0.03, 0.185, -0.33, 0.25, 0); for (let i = 0; i < 4; i++) kit.box(ship, ['#4f7a92', '#b8763c', '#5f8a5c', '#a84a3c'][i], 0.13, 0.08, 0.17, -0.17 + i * 0.14, 0.12, 0); kit.box(ship, SNOW, 0.56, 0.015, 0.17, 0.04, 0.2, 0); star(kit, ship, 0.05, -0.26, 0.4, 0) }

@@ -1,4 +1,5 @@
 // Kronoberg: one great forest with holes in it, and in every hole a lake, a red cottage or a field full of stones.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Coord, type Plan } from '../land'
 import border from './border.json'
@@ -14,7 +15,7 @@ const ponds = [
 const plan = {
   relief, border, water: { ...water, lakes: [...water.lakes, ...ponds] }, perKm: 0.225, rise: 2.8, rim: 19.6, squeeze: 0.74, turn: Math.PI / 2, center: [56.79, 14.6], soft: 2,
   spots: {
-    vaxjo: [56.866, 14.822, 1.05], thor: [57.055, 14.775, 1.35], glass: [56.86, 15.41, 1.3], flatpack: [56.578, 14.04, 1.05], singer: [56.845, 13.98, 1.05], cake: [56.555, 15.09, 1.0],
+    vaxjo: [56.866, 14.822, 1.05], thor: [57.055, 14.775, 1.35], glass: [56.86, 15.41, 1.3], flatpack: [56.578, 14.04, 1.05], singer: [56.845, 13.98, 1.25], cake: [56.555, 15.09, 1.0],
     ruin: [56.941, 14.777, 0.2, 0.62],
   },
   routes: [
@@ -37,8 +38,7 @@ const plan = {
     [56.42, 14.95, 3], [56.53, 14.66, 3], [56.67, 15.0, 3], [57.02, 15.04, 3], [57.1, 15.2, 2], [56.98, 15.3, 3], [57.08, 14.9, 2], [57.1, 14.7, 2], [56.95, 14.4, 2], [56.72, 14.12, 2], [56.62, 13.95, 2], [56.72, 13.65, 2], [56.66, 13.55, 2], [56.95, 14.12, 2], [56.45, 14.3, 3], [56.44, 14.6, 2], [56.67, 15.45, 3], [56.58, 15.25, 2], [57.04, 15.6, 2], [56.93, 15.65, 2], [56.7, 14.78, 2], [57.0, 13.88, 3], [56.74, 14.95, 2], [56.6, 14.5, 2], [56.8, 13.5, 2],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 export const ISLE = { r: plan.rim, squeeze: plan.squeeze, turn: plan.turn }
 
 const STEP = 0.2, start = (v: number, row: number) => { let k = Math.floor(v / STEP); for (let i = 0; i < 5 && dice(k, row) >= 0.36; i++) k--; return k }

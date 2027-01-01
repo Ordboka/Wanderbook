@@ -1,4 +1,5 @@
 // Halland: sand, then a strip of fields, then forest, and that for 150 kilometres. Four rivers cross it on their way to the sea.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
@@ -9,7 +10,7 @@ const plan = {
   relief, border, water, perKm: 0.262, rise: 2.7, rim: 21, squeeze: 0.56, turn: 0.46, center: [57.0, 12.71], bank: 0.09,
   spots: {
     onsala: [57.395, 11.94, 0.95, 0.12], bath: [57.09, 12.13, 0.95, -0.2], grimeton: [57.12, 12.47, 1.35], ullared: [57.13, 12.8, 1.3], beach: [56.675, 12.77, 0.95, 0.08], laholm: [56.52, 13.09, 1.05],
-    fortress: [57.105, 12.28, 0.42, 0.24], tange: [56.925, 12.375, 0.26, 0.1], halmstad: [56.675, 12.89, 0.5],
+    varberg: [57.108, 12.305, 0.75], tange: [56.925, 12.375, 0.26, 0.1], halmstad: [56.672, 12.89, 0.66],
   },
   routes: [
     { name: 'viskan', kind: 'river', via: [[57.6, 12.78], [57.5, 12.68], [57.38, 12.5], [57.3, 12.36], [57.24, 12.28], [57.225, 12.2]], wide: 0.13 },
@@ -29,8 +30,7 @@ const plan = {
     [57.18, 12.75, 3], [57.08, 12.86, 3], [57.12, 13.25, 4], [57.05, 13.2, 3], [57.0, 13.25, 4], [56.97, 13.05, 3], [56.8, 13.05, 4], [56.85, 12.9, 3], [56.62, 13.3, 3], [56.72, 13.2, 3], [57.28, 12.6, 3], [57.2, 12.55, 3], [57.38, 12.3, 3], [57.35, 12.45, 3], [56.95, 12.85, 2], [56.5, 13.35, 3], [57.02, 12.55, 2],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 export const ISLE = { r: plan.rim, squeeze: plan.squeeze, turn: plan.turn }
 /** The camera stands out at sea and looks in over the beaches. What faces it is turned this much. */
 export const YAW = -50, FACE = (YAW * Math.PI) / 180

@@ -190,7 +190,7 @@ export default defineScene(place, {
     const wagon = (name: vehicles.Rail, len: number, nose: -1 | 0 | 1) => vehicles.railcar(kit, kit.live(root), name, { len, h: 0.31, w: 0.32, nose })
     const tram = [wagon('oslotram', 0.86, -1), wagon('oslotram', 0.86, 1)]
     const trains = ([['flytoget', -0.26], ['vy', 0.26]] as const).map(([name, off]) => ({ off, cars: ([-1, 0, 1] as const).map((n) => wagon(name, 1, n)) }))
-    const cars = ([[street, '#e4553d', 0.1], [street, '#f7f6f2', 0.6], [south, '#f0b23c', 0], [south, '#36506e', 0.45], [south, '#4bb0a0', 0.75], [west, '#8a5a9e', 0.3]] as const).map(([c, paint, from], i) => { const g = kit.car(root, paint); g.scale.setScalar(0.8); return { g, c, from, back: i % 2 === 1, off: c === street ? 0.35 : 0.17 } })
+    const cars = ([[street, '#e4553d', 0.1], [street, '#f7f6f2', 0.6], [south, '#f0b23c', 0], [south, '#36506e', 0.45], [south, '#4bb0a0', 0.75], [west, '#8a5a9e', 0.3]] as const).map(([c, paint, from], i) => { const g = kit.car(root, paint); g.scale.setScalar(0.8); return { g, c, from, back: i % 2 === 1, off: c === street ? 0.29 : 0.17 } })
     const OUT = ballast.getLength()
     every((t) => {
       // The tram glides over the bridge, waits at the far stop, and comes back.
@@ -644,7 +644,7 @@ export default defineScene(place, {
     // ---------- the building site ----------
     const [sx, sz] = [8.65, -6.95], site = kit.live(root, sx, G + 0.03, sz); site.rotation.y = HERE + 0.05; site.scale.setScalar(0.92)
     kit.area(site, '#8a6a4c', [[-1.2, -0.9], [0.75, -0.9], [1.2, 0.9], [-1.1, 1]], { h: 0.03 }); kit.area(site, '#5f4632', [[-0.75, -0.55], [0.45, -0.6], [0.6, 0.5], [-0.7, 0.55]], { h: 0.045 })
-    for (const [x, z, s] of [[0.72, -0.72, 0.22], [-1.05, -0.75, 0.26]]) kit.ball(site, '#7a5a42', s, x, 0.02, z, s * 0.7)
+    for (const [x, z, s] of [[0.62, -0.62, 0.2], [-1.05, -0.75, 0.26]]) kit.ball(site, '#7a5a42', s, x, 0.02, z, s * 0.7)
     for (let i = 0; i < 4; i++) { kit.box(site, i % 2 ? '#ffffff' : '#e4553d', 0.32, 0.09, 0.03, -0.85 + i * 0.32, 0.2, 1.05); kit.rod(site, '#e8e4da', [-1 + i * 0.4, 0, 1.05], [-1 + i * 0.4, 0.28, 1.05], 0.014) }
     const digger = kit.live(site, 0.85, 0.05, 0.35), cabin = kit.live(digger, 0, 0.16, 0)
     for (const z of [-0.15, 0.15]) { kit.box(digger, '#2b2a30', 0.5, 0.13, 0.11, 0, 0, z) }

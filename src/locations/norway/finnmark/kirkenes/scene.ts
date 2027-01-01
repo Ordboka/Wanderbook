@@ -67,7 +67,7 @@ export default defineScene(place, {
     kit.ball(bruin, '#6d4a33', 0.32, 0, 0.36, 0, 0.21, 0.19); kit.ball(bruin, '#7a543a', 0.17, 0.14, 0.45, 0, 0.17); kit.ball(bruin, '#6d4a33', 0.13, 0.4, 0.44, 0); kit.ball(bruin, '#9a7353', 0.07, 0.51, 0.4, 0, 0.055, 0.06); kit.ball(bruin, '#241d22', 0.025, 0.58, 0.415, 0)
     for (const q of [-1, 1]) { kit.ball(bruin, '#5c3d2a', 0.045, 0.36, 0.56, q * 0.085); kit.ball(bruin, '#241d22', 0.015, 0.49, 0.48, q * 0.055); for (const x of [-0.18, 0.18]) kit.rod(bruin, '#5c3d2a', [x, 0.3, q * 0.1], [x, 0.03, q * 0.1], 0.07) }
     // The road from town, over the river at Elvenes and on to Storskog, the only crossing into Russia.
-    const tar = '#8f9aa5', storskog: V2[] = [[-0.6, 3.9], [0.2, 5.9], [1.5, 8.3], [2.85, 9.45], [5.5, 10.3], [6.6, 12.3]]
+    const tar = '#8f9aa5', storskog: V2[] = [[-0.6, 3.9], [0.2, 5.9], [1.4, 8.4], [2.1, 9.08], [2.85, 9.45], [3.6, 9.82], [5.5, 10.3], [6.6, 12.3]]
     // The E6 from Neiden, and the E75 along the north shore through Vadsø to the tunnel under the sound to Vardø.
     const e6: V2[] = [[-20.8, 4.7], [-18.2, 4.5], [-14.4, 4.9], [-10.6, 5.3], [-7.2, 5.75], [-3.4, 5.75], [-1.2, 5.7], [0.2, 5.9]], e75: V2[] = [[-18.6, -14.8], [-14.6, -14.6], [-10.6, -14.5], [-7.6, -13.7], [-4.2, -13.5], [-2, -15.4], [0.4, -17.6], [2.2, -19.4], [2.9, -20.6]]
     for (const road of [[...storskog, ...beyond.slice(1)], e6, e75]) { kit.path(root, '#f7fafb', road, 0.52, { y: G + 0.036 }); kit.path(root, tar, road, 0.32, { y: G + 0.045 }) }
@@ -77,14 +77,14 @@ export default defineScene(place, {
     for (const [x, z, a] of [[3, -20.75, 2.75], [6.5, -16.6, -1.2]]) { const g = kit.group(root, x, G, z); g.rotation.y = a; kit.box(g, '#a5a9ab', 0.72, 0.46, 0.5, 0, 0, 0.1); kit.box(g, '#f6fafc', 0.76, 0.06, 0.54, 0, 0.46, 0.1); kit.box(g, '#26232c', 0.44, 0.34, 0.03, 0, 0, -0.15) }
     // Everyday traffic.
     const driveway = (pts: V2[]) => new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z)))
-    const ways = [driveway([...e6, ...storskog.slice(2, 5)]), driveway(e75)], dir = new T.Vector3()
+    const ways = [driveway([...e6, ...storskog.slice(2, 7)]), driveway(e75)], dir = new T.Vector3()
     const cars = ([['#c8372d', 0, 0, false], ['#e9c13b', 0, 0.42, true], ['#e6e8ec', 1, 0.1, false], ['#2f5d8c', 1, 0.6, true]] as [string, number, number, boolean][]).map(([c, way, from, back]) => ({ g: kit.car(root, c), way: ways[way], from, back }))
     every((t) => cars.forEach(({ g, way, from, back }) => {
       const u = (t / 42 + from) % 1, k = back ? 1 - u : u, side = back ? -0.08 : 0.08
       way.getPointAt(k, g.position); way.getTangentAt(k, dir)
       g.position.x -= dir.z * side; g.position.z += dir.x * side
       g.position.y = G + 0.05 + 0.12 * (1 - part(Math.hypot(g.position.x - 2.85, g.position.z - 9.45), 0.8, 1.3))
-      g.rotation.y = Math.atan2(-dir.z, dir.x) + (back ? Math.PI : 0); g.scale.setScalar(0.8 * Math.max(0.01, hold(k, 0, 0.03, 0.97, 1)))
+      g.rotation.y = Math.atan2(-dir.z, dir.x) + (back ? Math.PI : 0); g.scale.setScalar(0.65 * Math.max(0.01, hold(k, 0, 0.03, 0.97, 1)))
     }))
     const gate = kit.group(root, 5.6, G, 10.6); kit.house(gate, '#e9e2d3', 0.95, -0.15, { w: 0.55, d: 0.6, h: 0.36, roof: '#a8433a', pitch: 0.35, chimney: false }); for (let i = 0; i < 5; i++) kit.box(gate, i % 2 ? '#ffffff' : '#d2232e', 0.19, 0.06, 0.05, -0.34 + i * 0.19, 0.34, 0.1); kit.box(gate, '#59606c', 0.08, 0.42, 0.1, 0.55, 0, 0.1); kit.box(gate, '#59606c', 0.05, 0.36, 0.06, -0.45, 0, 0.1)
     // King Oscar II's chapel of 1869, a small stone church at the last beach before the border.
@@ -103,7 +103,7 @@ export default defineScene(place, {
 
     // Skerries, and boats that have work to do: the small ones fish, and one ferries birdwatchers out to the island.
     for (const [x, z, q] of [[-1.7, -11, 0.3], [-1.1, -10.6, 0.2], [13.4, -9, 0.32], [14, -8.7, 0.2], [19.6, -9.6, 0.26], [5.2, -12.3, 0.24], [-11.6, -9.6, 0.3], [23.4, -8.4, 0.3]]) { kit.ball(root, rock, q, x, 0, z, q * 0.7, q * 0.85); kit.ball(root, '#f6fafc', q * 0.75, x, q * 0.3, z, q * 0.45, q * 0.6) }
-    const fleet = ([['#2f6f9a', 9.8, -10.6, 2.6, 1.5, 0], ['#c8372d', -0.2, -8.6, 1.3, 1.1, 2], ['#3f8a5a', 18.6, -11.8, 2.8, 2, 4]] as [string, number, number, number, number, number][]).map(([color, x, z, a, b, phase]) => ({ g: kit.boat(root, x, z, { color, len: 1.15 }), x, z, a, b, phase }))
+    const fleet = ([['#2f6f9a', 9.8, -10.6, 2.6, 1.5, 0], ['#c8372d', -0.2, -8.6, 1.3, 1.1, 2], ['#3f8a5a', 18.6, -12.3, 2.8, 1.7, 4]] as [string, number, number, number, number, number][]).map(([color, x, z, a, b, phase]) => ({ g: kit.boat(root, x, z, { color, len: 1.15 }), x, z, a, b, phase }))
     const ferry = kit.boat(root, 0, 0, { color: '#f2f4f5', len: 0.85, cabin: '#e2603a' })
     every((t) => {
       for (const { g, x, z, a, b, phase } of fleet) { const k = t * 0.09 + phase; g.position.set(x + Math.cos(k) * a, 0.03 + 0.02 * Math.sin(t * 2 + phase), z + Math.sin(k) * b); g.rotation.y = Math.atan2(-Math.cos(k) * b, -Math.sin(k) * a); g.rotation.x = 0.05 * Math.sin(t * 1.7 + phase) }

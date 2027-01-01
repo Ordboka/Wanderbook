@@ -1,4 +1,5 @@
 // Jämtland and Härjedalen: the great lake with farmland around it in the middle, forest and bog everywhere else, and mountains along Norway.
+import { kept } from '@/engine/answers'
 import { pick, survey, type Coord, type Plan } from '../land'
 import border from './border.json'
 import relief from './relief.json'
@@ -12,7 +13,7 @@ const ARE: Coord = [63.45, 13.1], [EW, NS] = [5.24, 11.61], lakes = water.lakes.
 const plan = {
   relief, border, water: { ...water, lakes }, perKm: 0.105, rise: 1.85, rim: 21.5, squeeze: 0.76, center: [63.37, 14.4],
   spots: {
-    are: [...ARE, 1.6, 1.13], deadfall: [...FALL, 1.3], pavilion: [62.965, 16.55, 0.85], runner: [62.83, 15.95, 1.15], berries: [62.33, 14.62, 0.95], town: [63.219, 14.715, 0.62], sveg: [62.06, 14.42, 0.42],
+    are: [63.412, 13.08, 1.05], deadfall: [...FALL, 1.3], pavilion: [62.965, 16.55, 0.85], runner: [62.83, 15.95, 1.15], berries: [62.33, 14.62, 0.95], ostersund: [63.19, 14.68, 0.8], sveg: [62.06, 14.42, 0.42],
   },
   routes: [
     { name: 'upper', kind: 'river', via: [12, 10, 9], wide: 0.15 },
@@ -34,8 +35,7 @@ const plan = {
   ],
   villages: [[63.2, 14.75, 8], [63.33, 14.35, 5], [63.4, 14.6, 5], [63.23, 13.85, 4], [63.05, 14.6, 5], [63.02, 14.12, 4], [63.38, 13.5, 4], [63.35, 13.85, 3], [63.0, 14.75, 4], [62.75, 15.35, 5], [62.98, 16.0, 3], [63.25, 16.4, 4], [63.86, 15.6, 6], [63.6, 15.3, 4], [64.5, 14.2, 3], [64.12, 16.1, 3], [62.03, 14.3, 7], [62.42, 13.5, 4], [62.54, 12.6, 4], [62.65, 14.4, 3], [62.5, 14.0, 3], [62.75, 14.2, 2], [63.3, 12.3, 2], [63.75, 14.6, 3], [64.0, 15.3, 2], [62.35, 15.1, 3], [63.45, 15.8, 3], [64.75, 14.1, 2], [62.9, 13.8, 2], [63.36, 12.75, 3]],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 export const ISLE = { r: plan.rim, squeeze: plan.squeeze }
 
 /** The third week of September: birches yellow, moors red, bogs like rust, and the first snow on the highest tops. */

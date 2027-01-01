@@ -6,17 +6,6 @@ export default defineLocation({
   tagline: 'Forest, a sound, and then Öland: a long flat island with hundreds of windmills. It is the first week of October, and the pumpkins are out.',
   coords: [57.2, 16.0],
   sights: {
-    castle: {
-      name: 'Kalmar Castle, and one king for three',
-      icon: '🏰',
-      fact: 'In June 1397 a boy of about 15 was crowned here as king of Denmark, Norway and Sweden, all at once. His great-aunt [Margareta](margareta) had arranged it. The agreement was to carry 17 seals. Ten were put on, and nobody is quite sure whether it ever counted.',
-      more: `The castle grew around a round watchtower from the 1100s. Kalmar was close to the Danish border then, so whoever held this place held the way into Sweden. The towers and the domes got their looks in the 1500s, when kings wanted something more elegant.
-
-The boy was Erik, from [Pomerania](pomerania) on the other side of the Baltic. He got the crown, and his great-aunt kept the power until she died in 1412.
-
-The paper from that summer is still here to argue about. Important treaties were written on parchment, and this one is on ordinary paper, with spelling mistakes in it. Was it a draft? A copy to take home? Historians have not agreed. The union itself did not wait for them: on and off, it lasted until 1523.`,
-      source: 'https://snl.no/Kalmarunionen',
-    },
     mills: {
       name: 'The mills of Öland',
       icon: '🌾',
@@ -27,6 +16,17 @@ In the parish of Vickleby alone there were 77. Another priest said the oak fores
 
 Bigger mills took over around 1900, then steam, and then the farmer’s own tractor. When the island’s mill society counted a while ago, 351 were left. Most stand in rows beside the road, as they do here at Lerkaka.`,
       source: 'https://alltpaoland.se/en/articles/vaderkvarnar/',
+    },
+    fort: {
+      name: 'The fort that needed more room',
+      icon: '🐑',
+      fact: 'On a plain with nothing to hide behind, people on Öland built round walls to hide inside. Eketorp went up around the year 400. In the next century it was too small. So they took the ring apart, stone by stone, and put it up again further out.',
+      more: `The first ring was 57 metres across, and the second 80. Inside stood about fifty small houses and stalls, wall to wall, with their back against the big wall and a well in the middle. The land is so flat that an enemy could come from anywhere, and a circle looks everywhere at once.
+
+In the 600s everybody left, and nobody knows why. Four hundred years later people came back, put up houses of wood, and added one more wall on the outside. Then they left as well.
+
+There are nineteen forts like this on the island, and this is the only one that has been dug out completely. It took ten years, until 1974, and more than 24,000 things turned up. Afterwards the wall was built once more, for visitors.`,
+      source: 'https://en.wikipedia.org/wiki/Eketorp',
     },
     birds: {
       name: 'Långe Jan, and the millionth bird',
@@ -78,19 +78,23 @@ He used alder wood, because he thought it had the right colour for a farmer. A f
 In 1909 a magazine editor in Stockholm bought two boxes of figures and showed them. Two years later there was a museum in Oskarshamn, and it is still there.`,
       source: 'https://sv.wikipedia.org/wiki/D%C3%B6derhultarn',
     },
+    wels: {
+      name: 'Old friends',
+      icon: '🐟',
+      difficulty: 'medium',
+      clue: 'By a quiet bend of the river Emån somebody is waiting on a jetty with a measuring tape. They have known each other for a long time.',
+      fact: 'The wels catfish in the river Emån grows so slowly that it can get as old as you. Researchers caught, marked and measured them for fifteen years. One of 150 centimetres is about 40 years old, and the biggest they met twice, at 195, was around 70.',
+      more: `It is Sweden’s largest lake fish, and it lives wild in only three places in the country. This river is one of them. It has no scales, a very wide mouth, tiny eyes that do not see much, and long whiskers that taste the water. It can even taste with its skin.
+
+By day it stands still under roots and water lilies. At night it goes out. In winter it does nothing at all.
+
+The mother leaves the eggs on roots under water, and then it is the father who stays, and fans fresh water over them with his tail until they hatch.
+
+It likes the water to be warm, so up here it is slow to grow up, and slow to grow old. It is protected: if you get one on the hook, you say sorry and let it go.`,
+      source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9110724',
+    },
   },
   topics: {
-    margareta: {
-      name: 'Margareta',
-      when: 'Queen, 1353–1412',
-      text: 'A Danish princess who married the king of Norway, and ended up ruling Denmark, Norway and Sweden. Her only son died young. So she adopted her sister’s grandson, had him made king of all three countries, and went on ruling them herself.',
-      source: 'https://en.wikipedia.org/wiki/Margaret_I_of_Denmark',
-    },
-    pomerania: {
-      name: 'Pomerania',
-      text: 'The land along the south coast of the Baltic Sea. Today most of it is in Poland, and a part is in Germany.',
-      source: 'https://en.wikipedia.org/wiki/Pomerania',
-    },
     linnaeus: {
       name: 'Carl Linnaeus',
       when: 'Botanist, 1707–1778',

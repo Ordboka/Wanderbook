@@ -4,7 +4,8 @@ import { TAU, dice, lerp } from '@/engine/ease'
 import { clock } from '@/engine/kit'
 import { aurora } from '@/locations/norway/finnmark/shared'
 import { dog } from '@/locations/norway/troms/tromso/polar-harbour/parts'
-import { dress, run, shuttle, type Line } from '../land'
+import { dress, shuttle } from '../land'
+import { eaves } from '../eaves'
 import { train } from '../vehicles'
 import { GREY, ground, midwinter, mire } from './ground'
 import place from './location'
@@ -28,7 +29,7 @@ export default defineScene(place, {
       const x = 19 * dice(i, 41), z = lerp(-9, 19, dice(i, 42)), r = 0.2 + 0.24 * dice(i, 43); if (!land.inside(x, z) || land.height(x, z) > -0.02) continue
       const close = [0.5, 1.0, 1.6].findIndex((q) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => land.height(x + q * Math.cos(k * 0.785), z + q * Math.sin(k * 0.785)) > 0)); if (close < 0 ? dice(i, 44) > 0.12 : close === 2 && dice(i, 44) > 0.6) continue
       n++; if (close === 0) { const m = kit.mesh(root, new T.CircleGeometry(r * 1.35, 7).rotateX(-Math.PI / 2), '#e8f0fd'); m.position.set(x, 0.022, z); m.rotation.y = i } // flat, as edges would draw lines in whole ice
-      else kit.disk(root, ['#f6f0fb', '#dfeafb', '#fbeef2'][i % 3], r, 0.03, x, 0.0005 * (i % 9), z, r * 0.95, 6 + (i % 3)).rotation.y = i
+      else kit.disk(root, ['#f6f0fb', '#dfeafb', '#fbeef2'][i % 3], r, 0.03, x, 0.0015 * (i % 3), z, r * 0.95, 6 + (i % 3)).rotation.y = i
     }
     for (const [lat, lon, r] of [[63.5, 20.46, 0.42], [63.52, 20.42, 0.3], [63.622, 20.315, 0.32]]) { const [x, z] = land.at(lat, lon); kit.disk(root, '#f6f0fb', r, 0.05, x, 0.01, z, r * 0.95, 7).rotation.y = lat * 90 } // the river goes in under the ice
 
@@ -39,10 +40,11 @@ export default defineScene(place, {
     // ---------- houses with somebody at home, and a forest that is up to its neck in snow ----------
     // The two towns have a page each. Their landmarks stand in the middle, and some of the streets around them.
     const umea = spot('umea'), skelleftea = spot('skelleftea')
-    for (const [o, x, z, t, w, i] of [[umea, -0.95, -0.42, 0, '#f0cf86', 0], [umea, -0.98, 0.02, 0, '#d98a7a', 1], [umea, 0.97, -0.42, 0, '#a9c4a0', 2], [umea, 1, 0.02, 0, '#f7efdf', 3], [umea, -0.42, -0.82, 0.2, '#e8b06a', 4], [umea, 0.42, -0.84, -0.2, '#c9d8e6', 5], [skelleftea, -0.6, 0.42, 0.3, '#e3bd84', 0], [skelleftea, -0.22, 0.72, 0, '#d98a6a', 1], [skelleftea, 0.22, 0.74, -0.1, '#f0d9b0', 2], [skelleftea, 0.6, 0.56, -0.3, '#9fc0c8', 1], [skelleftea, -0.72, -0.14, 0.5, '#c98a6c', 1]] as const) cottage(kit, root, 'town', o.x + x, o.z + z, { w: 0.24, d: 0.26, h: 0.24, y: o.y - 0.01, turn: t, wall: w, floors: 2, i })
+    const roofs = eaves(0.24)
+    for (const [o, x, z, t, w, i] of [[umea, -0.95, -0.42, 0, '#f0cf86', 0], [umea, -0.98, 0.02, 0, '#d98a7a', 1], [umea, 0.97, -0.42, 0, '#a9c4a0', 2], [umea, 1, 0.02, 0, '#f7efdf', 3], [umea, -0.42, -0.82, 0.2, '#e8b06a', 4], [umea, 0.42, -0.84, -0.2, '#c9d8e6', 5], [skelleftea, -0.76, 0.36, 0.3, '#e3bd84', 0], [skelleftea, -0.25, 0.78, 0, '#d98a6a', 1], [skelleftea, 0.25, 0.79, 0, '#f0d9b0', 2], [skelleftea, 0.76, 0.6, -0.3, '#9fc0c8', 1], [skelleftea, -0.8, -0.18, 0.5, '#c98a6c', 1]] as const) if (roofs(o.x + x, o.z + z, 0.24, 0.26, t)) cottage(kit, root, 'town', o.x + x, o.z + z, { w: 0.24, d: 0.26, h: 0.24, y: o.y - 0.01, turn: t, wall: w, floors: 2, i })
     const roads = [lines.e4, lines.e12, lines.e45, lines.r95, lines.r92], shows = (['ropeway', 'vindel', 'tarnaby', 'cheese', 'yes'] as const).map((k) => spot(k)), south = shows.map((s, i) => [s.x, s.z + s.r + 0.35, i === 2 ? 1.25 : 0.62] as const)
     const level = (x: number, z: number) => [-0.21, 0.21].every((a) => [-0.21, 0.21].every((b) => { const y = land.height(x + a, z + b); return y > 0 && Math.abs(y - land.height(x, z)) < 0.12 }))
-    for (const h of land.homes) if (level(h.x, h.z) && !roads.some((l) => l.way.pts.some((p) => Math.hypot(p.x - h.x, p.z - h.z) < 0.34)) && south.every(([x, z, r]) => Math.hypot(h.x - x, h.z - z) > r)) cottage(kit, root, h.i % 7 === 4 ? 'ochre' : h.i % 6 === 3 ? 'shed' : 'falu', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i, wall: h.i % 7 === 5 ? '#f3e2c0' : undefined })
+    for (const h of land.homes) if (level(h.x, h.z) && !roads.some((l) => l.way.pts.some((p) => Math.hypot(p.x - h.x, p.z - h.z) < 0.34)) && south.every(([x, z, r]) => Math.hypot(h.x - x, h.z - z) > r) && roofs(h.x, h.z, 0.24, 0.34, h.turn)) cottage(kit, root, h.i % 7 === 4 ? 'ochre' : h.i % 6 === 3 ? 'shed' : 'falu', h.x, h.z, { y: h.y - 0.02, turn: h.turn, i: h.i, wall: h.i % 7 === 5 ? '#f3e2c0' : undefined })
     for (const [x, z, r] of south) land.keep(x, z, r)
     for (const [i, [lat, lon]] of ([[64.62, 18.8], [64.33, 21.2], [65.12, 16.9], [64.66, 16.5]] as const).entries()) { const [x, z] = land.clearing(lat, lon, 0.28), g = kit.group(root, x, floor(x, z) - 0.02, z); brickChurch(kit, g, i ? 0.6 : 0.7) }
     // A team of dogs has a mire to itself.
@@ -61,16 +63,14 @@ export default defineScene(place, {
       for (const x of [-0.14, 0.14]) kit.box(g, '#23222a', 0.1, 0.045, 0.12, x, 0.008, 0); return g
     })
     const cars = ['#e0483c', '#ffd23f', '#3f8fe0', '#f6f2ec', '#38b28a', '#ff8a3c', '#a95fd0', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
-    /** There and back, with the whole train on the line. */
-    const ply = (cars: Parameters<typeof run>[0], line: Line, t: number, speed: number, a: number, b: number, gap = 0.48) => { const tail = (cars.length - 1) * gap, long = b - a - tail, k = (t * speed) % (2 * long + 6), back = k > long + 3; run(cars, line, back ? b - tail - Math.min(long, k - long - 3) : a + tail + Math.min(long, k), back, gap, 0) }
     const main = lines.stambanan
     const team = Array.from({ length: 6 }, (_, i) => { const d = dog(kit, root, ['#6d6a72', '#9a7a5c', '#4a4654'][i % 3]); d.g.scale.setScalar(0.42); return d }), sled = kit.live(root), musher = warm(kit, sled, '#e8402f', '#ffd23f', '#2f3f8f'); musher.scale.setScalar(0.45); musher.position.set(-0.12, 0.04, 0); musher.rotation.y = Math.PI / 2; kit.box(sled, '#b9743f', 0.3, 0.02, 0.1, 0.02, 0.03, 0); kit.box(sled, '#3f7fd0', 0.16, 0.05, 0.09, 0.06, 0.05, 0); kit.rod(sled, '#7a4a2f', [-0.1, 0.04, 0], [-0.1, 0.17, 0], 0.01)
     const onTrail = (o: { position: { set(x: number, y: number, z: number): unknown }; rotation: { y: number } }, a: number, off = 0, up = 0) => { const x = trail[0] + Math.cos(a) * (R * 1.3 + off), z = trail[1] + Math.sin(a) * (R * 0.8 + off); o.position.set(x, floor(x, z) + up, z); o.rotation.y = Math.atan2(-Math.cos(a) * 0.8, -Math.sin(a) * 1.3) }
     const clouds = [[-9, 7.4, -12, 1.2], [9, 6.8, -14, 1.1], [15, 6.4, 3, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s, '#ffd0d2'))
     every((t) => {
-      ply(timber, main, t, 0.45, 0.4, main.way.long - 0.4, 0.46); ply(coast, lines.botnia, t + 8, 0.6, 0.4, lines.botnia.way.long - 0.3); ply(inland, lines.lyckselebanan, t + 4, 0.5, 0.4, lines.lyckselebanan.way.long - 0.3)
+      shuttle(timber, main, t, 0.45, undefined, 0.46); shuttle(coast, lines.botnia, t + 8, 0.6); shuttle(inland, lines.lyckselebanan, t + 4, 0.5)
       roads.slice(0, 4).forEach((l, i) => { shuttle([cars[i * 2]], l, t + i * 9, 0.55, undefined, 0.48, 0.03); shuttle([cars[i * 2 + 1]], l, t + i * 9 + l.way.long, 0.5, undefined, 0.48, 0.03) })
-      const a = t * 0.33; onTrail(sled, a); team.forEach((d, i) => { onTrail(d.g, a + 0.27 + Math.floor(i / 2) * 0.16, i % 2 ? 0.05 : -0.05); d.run(t * 13 + i) })
+      const a = t * 0.33; onTrail(sled, a); team.forEach((d, i) => { onTrail(d.g, a + 0.32 + Math.floor(i / 2) * 0.2, i % 2 ? 0.08 : -0.08); d.run(t * 13 + i) })
       clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })
     })
     aurora(kit, root, every, () => clock.night.value, [-3, 6.2, -6, 27, 4.8, 0], [4, 8.2, -12, 28, 5.6, 2])

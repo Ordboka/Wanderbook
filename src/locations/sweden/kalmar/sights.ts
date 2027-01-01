@@ -1,11 +1,11 @@
 // What the big things on the map do when somebody reads about them. Everything is built towards the camera, which looks in from the south-east.
 import * as T from 'three'
-import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { TAU, boing, dice, hold, lerp, part, pop, ramp } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { doll, limb, show } from '../shared'
 import { FACE, ground } from './ground'
-import { castle, lighthouse, mill, oak, pumpkin, wall } from './models'
+import { lighthouse, mill, pumpkin, wall } from './models'
 
 export type Cue = [number, () => void]
 export type Stage = Pick<World3D, 'kit' | 'root' | 'sound' | 'sparks' | 'act' | 'secret'>
@@ -25,50 +25,6 @@ export function stroll(o: T.Object3D, t: number, a: [number, number], b: [number
 
 export function sights(stage: Stage) {
   const { kit, sound, sparks, act } = stage
-
-  // ---------- one king for three countries ----------
-  {
-    const { g, out } = plot(stage, 'castle')
-    lawn(kit, g, '#93b05a', 1.2, 2)
-    const keep = kit.group(g, 0, 0, -0.42); kit.box(keep, kit.water('#3a7f9a', '#93cbd2'), 1.72, 0.012, 1.24, 0, 0.012, 0)
-    // The rampart is a green bank with a round bastion at each corner.
-    kit.box(keep, '#86a552', 1.4, 0.05, 0.94, 0, 0, 0); for (const x of [-1, 1]) for (const z of [-1, 1]) kit.disk(keep, '#86a552', 0.17, 0.055, x * 0.68, 0, z * 0.45, 0.16, 18)
-    kit.box(keep, '#cdbf9c', 1.06, 0.055, 0.68, 0, 0, 0); const model = castle(kit, keep, 1.08); model.position.y = 0.054
-    kit.box(keep, '#9a7a54', 0.13, 0.05, 0.4, 0, 0.014, 0.6); for (const s of [-1, 1]) kit.box(keep, '#6f573e', 0.012, 0.045, 0.34, s * 0.065, 0.06, 0.6)
-    kit.disk(g, '#d8c79c', 0.56, 0.012, 0.0, 0.013, 0.66, 0.54, 28); for (const [x, z, i] of [[-0.98, 0.42, 0], [0.98, 0.42, 1], [-0.86, 0.72, 4]]) oak(kit, g, x, z, 0, 0.34, i)
-    // An empty throne, too big for whoever is coming.
-    const TX = -0.24, TZ = 0.62; kit.box(g, '#b03a35', 0.36, 0.035, 0.28, TX, 0.02, TZ); kit.box(g, '#8a5a30', 0.17, 0.13, 0.14, TX, 0.055, TZ - 0.02); kit.box(g, '#b03a35', 0.15, 0.014, 0.12, TX, 0.185, TZ - 0.01); kit.box(g, '#8a5a30', 0.18, 0.4, 0.03, TX, 0.055, TZ - 0.1); for (const s of [-1, 1]) { kit.ball(g, '#e2b04a', 0.022, TX + s * 0.085, 0.465, TZ - 0.1); kit.box(g, '#8a5a30', 0.022, 0.07, 0.13, TX + s * 0.085, 0.18, TZ - 0.02) }
-    const SIZE = 0.5, DOOR: [number, number] = [0, -0.1], YARD: [number, number] = [0, 0.32]
-    // One lot from each country. The colours are ours, and so are the hats.
-    const lords = Array.from({ length: 9 }, (_, i) => { const n = Math.floor(i / 3), c = ['#a8362f', '#3d6a9c', '#c79a34'][n], d = doll(kit, g, c, { skirt: c, hair: ['#8a8078', '#6d4630', '#c9a562'][i % 3], hat: ['#5b2420', '#23405f', '#6e5418'][n] }); d.scale.setScalar(SIZE); const a = [[-0.74, 0.86], [-0.6, 0.98], [-0.84, 0.66], [0.02, 1.02], [0.18, 0.98], [-0.14, 1.04], [0.74, 0.86], [0.6, 0.98], [0.86, 0.66]][i] as [number, number]; return { d, a, t: 1.1 + i * 0.16, face: Math.atan2((n === 0 ? TX : n === 2 ? 0.3 : 0) - a[0], 0.5 - a[1]) } })
-    const boy = doll(kit, g, '#7a3f8f', { hair: '#e2c069', trousers: '#f1ead9' }), crown = kit.live(g), aunt = doll(kit, g, '#28406b', { skirt: '#28406b', scarf: '#f7f3ea' }), hand = limb(kit, aunt, '#28406b', 1), bishop = doll(kit, g, '#f4ead0', { skirt: '#f4ead0', hair: '#d9d6cf' }), up = [-1, 1].map((s) => limb(kit, bishop, '#f4ead0', s)); kit.cut(bishop, '#f4ead0', [[-0.07, 0], [0.07, 0], [0.075, 0.09], [0, 0.2], [-0.075, 0.09]], 0.06, 0, 0.49, 0); kit.box(bishop, '#c8a03a', 0.02, 0.34, 0.012, 0, 0.12, 0.1)
-    boy.scale.setScalar(0.42); aunt.scale.setScalar(0.56); bishop.scale.setScalar(0.54)
-    { kit.ring(crown, '#f2c230', 0.056, 0.014, 0, 0.01, 0).rotation.x = Math.PI / 2; kit.disk(crown, '#f2c230', 0.06, 0.04, 0, 0, 0, 0.066, 16); kit.disk(crown, '#8a2f2a', 0.052, 0.006, 0, 0.037, 0, 0.052, 12); for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU; kit.cone(crown, '#f2c230', 0.016, 0.05, Math.sin(a) * 0.062, 0.035, Math.cos(a) * 0.062, 5); kit.ball(crown, i % 2 ? '#c23b3b' : '#3b72c2', 0.009, Math.sin(a) * 0.066, 0.02, Math.cos(a) * 0.066) } }
-    // The agreement, held up by two men, with room for seventeen seals.
-    const PX = 0.34, PZ = 0.56, sheet = kit.live(g), paper = kit.live(sheet, 0, 0.5, 0), bearers = [-1, 1].map((s) => { const d = doll(kit, g, '#6f5f4c', { hat: '#4a3f33' }); d.scale.setScalar(0.52); return { d, s } }); kit.rod(sheet, '#8a5a30', [-0.33, 0.5, 0], [0.33, 0.5, 0], 0.013); kit.box(paper, '#fbf3dc', 0.56, 0.42, 0.008, 0, -0.42, 0); for (let i = 0; i < 7; i++) kit.box(paper, '#5a4a3a', [0.44, 0.47, 0.42, 0.46, 0.45, 0.4, 0.24][i], 0.009, 0.004, i === 6 ? -0.1 : 0, -0.05 - i * 0.028, 0.006)
-    const seals = Array.from({ length: 17 }, (_, i) => { const x = i < 9 ? (i - 4) * 0.058 : (i - 12.5) * 0.058, y = i < 9 ? -0.29 : -0.36, o = kit.live(paper, x, y, 0.008); kit.ring(paper, '#b9ab8c', 0.02, 0.0025, x, y, 0.006); const w = kit.disk(o, i < 10 ? '#c2281f' : '#c9bda0', i < 10 ? 0.027 : 0.012, 0.012, 0, 0, 0, i < 10 ? 0.022 : 0.012, 12); w.rotation.x = Math.PI / 2; return o })
-    const S0 = 7.4, STEP = 0.34, END = S0 + 10 * STEP
-    act('castle', g, {
-      seconds: 17,
-      cues: [[0.5, () => sound.tune('60:.5 60:.25 60:.25 67:1 64:.5 67:1', { bpm: 150, voice: 'brass', vol: 0.12 })], [5.0, () => { sound.tune('72:.25 76:.25 79:1', { bpm: 170, voice: 'brass', vol: 0.12 }); sparks.burst(out(TX, 0.6, TZ), { n: 26, colors: ['#f2c230', '#fff2b8'], up: 1, speed: 0.6 }) }], [5.45, () => sound.note(43, { voice: 'wood', dur: 0.15, vol: 0.2 })], [6.7, () => sound.hiss({ from: 1800, to: 500, dur: 0.4, vol: 0.09 })], ...Array.from({ length: 10 }, (_, i): Cue => [S0 + i * STEP, () => sound.note(48 + (i % 3) * 2, { voice: 'wood', dur: 0.1, vol: 0.22 })]), [END + 0.5, () => sound.tune('67:.5 66:.5 65:.5 64:1.5', { bpm: 130, voice: 'glass', vol: 0.12 })], [13.3, () => sound.note(43, { voice: 'wood', dur: 0.15, vol: 0.2 })]],
-      play(t) {
-        const all = [...lords.map((l) => l.d), boy, aunt, bishop, ...bearers.map((b) => b.d)]; all.forEach((d) => (d.visible = false)); crown.visible = sheet.visible = false
-        /** Out of the gate, over the bridge, to a place on the lawn; and back again. */
-        const go = (d: T.Object3D, a: [number, number], t0: number, back: number, look: number, y = 0.02) => { const over = 0.75, on = t < back ? (t < t0 + over ? stroll(d, t, DOOR, YARD, t0, t0 + over, 0.06) : stroll(d, t, YARD, a, t0 + over, t0 + 2, y)) : t < back + 1.1 ? stroll(d, t, a, YARD, back, back + 1.1, y) : stroll(d, t, YARD, DOOR, back + 1.1, back + 1.8, 0.06); d.visible = t > t0 && t < back + 1.8; if (!on) d.rotation.y = look; return on }
-        lords.forEach(({ d, a, t: t0, face }, i) => { const on = go(d, a, t0, 13.9 + i * 0.07, face), h = i % 3 === 0 || i === 4 || i === 7 ? hop(t, S0 + ((i * 7) % 10) * STEP - 0.1, S0 + ((i * 7) % 10) * STEP + 0.16) : 0; if (!on) { d.position.y += 0.05 * h + 0.06 * Math.abs(Math.sin(t * 9 + i)) * hold(t, 5, 5.2, 6.1, 6.3); d.rotation.y += (i % 2 ? 1 : -1) * 1.1 * hold(t, END + 0.4 + 0.05 * i, END + 0.8 + 0.05 * i, 12.6, 13) } })
-        const lean = go(aunt, [TX - 0.24, TZ + 0.02], 0.5, 13.8, 0.35); if (!lean) aunt.rotation.y = 0.35 + 0.9 * hold(t, 5.6, 6, 6.6, 6.9) + 0.9 * hold(t, 7, 7.3, 12.4, 12.7); hand.rotation.set(-1.9 * hold(t, 5.7, 6, 6.5, 6.8), 0, 0.5 * hold(t, 5.7, 6, 6.5, 6.8))
-        go(bishop, [TX, TZ + 0.24], 0.8, 13.9, Math.PI); { const k = ramp(t, 5.3, 6.1) * (1 - ramp(t, 13.2, 13.5)); if (t > 2.8 && t < 13.9) { bishop.position.x = TX + 0.02 - 0.62 * k; bishop.position.z = TZ + 0.24 + 0.05 * Math.sin(k * 3); bishop.rotation.y = Math.PI - k * 2.4 } } for (const a of up) a.rotation.x = -2.7 * hold(t, 3.4, 4, 5, 5.4)
-        // The boy has to climb.
-        go(boy, [TX, TZ + 0.14], 0.3, 13.9, 0); if (t > 2.3 && t < 13.9) { const k = ramp(t, 2.6, 3.1) * (1 - ramp(t, 13.4, 13.8)); boy.position.set(TX, 0.02 + 0.16 * k + 0.09 * (hop(t, 2.6, 3.1) + hop(t, 13.4, 13.8)), TZ + 0.14 * (1 - k) + 0.01 * k); boy.rotation.y = 0 }
-        const held = new T.Vector3(TX, 0.62 - 0.02 * Math.sin(t * 3), TZ + 0.13), drop = ramp(t, 4.6, 5), slip = 0.05 * (ramp(t, 5.35, 5.5) * (1 - ramp(t, 6.0, 6.4)) + ramp(t, 13.2, 13.35)), head = new T.Vector3(boy.position.x, boy.position.y + 0.203 - slip, boy.position.z)
-        crown.visible = t > 3.5 && t < 15.7; crown.scale.setScalar(Math.max(0.01, 0.8 * pop(part(t, 3.5, 3.9)))); crown.position.copy(held).lerp(head, drop); crown.rotation.z = 0.16 * boing(t, 5, 16, 4) + 0.12 * ramp(t, 5.35, 5.5) * (1 - ramp(t, 6, 6.4)); if (t > 13.4) crown.position.copy(head)
-        // Two men and a very important piece of paper.
-        bearers.forEach(({ d, s }) => { go(d, [PX + s * 0.33, PZ], 1.6, 13.9, 0) }); const [l, r] = bearers.map((b) => b.d), open = pop(part(t, 6.6, 7.1)) * (1 - ramp(t, 12.6, 13.2)); sheet.visible = t > 3.6 && t < 13.95; sheet.position.set((l.position.x + r.position.x) / 2, 0.02, PZ + 0.07); paper.scale.y = Math.max(0.03, open)
-        seals.forEach((o, i) => { const k = i < 10 ? part(t, S0 + i * STEP, S0 + i * STEP + 0.16) : hold(t, END + 0.4, END + 0.7, 12.4, 12.6) * (0.9 + 0.4 * Math.sin(t * 7 + i)); show(o, i < 10 ? pop(k) * (t < 13 ? 1 : 0) : k) })
-      },
-      focus: 0.074, look: [0.02, 0.46, 0.5], walk: [[0, 0, 28], [6, 0, 28], [7.2, 0, 26, 0.86], [12.4, 0, 26, 0.86], [13.6, 0, 28]], photo: 10.7,
-    })
-  }
 
   // ---------- the wind changes ----------
   {
@@ -122,12 +78,64 @@ export function sights(stage: Stage) {
     })
   }
 
+  // ---------- never the right size ----------
+  {
+    const { g, out } = plot(stage, 'fort'), STONE = ['#c9c3b2', '#b7b1a1', '#d5cfbd', '#a9a497'], N = 30, GATE = 0, SMALL = 0.31, BIG = 0.5, YARD = 0.68
+    lawn(kit, g, '#b8a468', 0.8, 8); kit.disk(g, '#a79a5c', 0.44, 0.006, 0, 0.012, 0, 0.44, 32)
+    /** A stone wall in blocks, with a gap for the gate towards us. */
+    const ring = (n: number, h: number, wide: number) => Array.from({ length: n }, (_, i) => i).filter((i) => i !== GATE && i !== 1 && i !== n - 1).map((i) => { const o = kit.live(g), a = (i / n) * TAU; kit.box(o, STONE[(i * 3) % 4], wide, h * (0.92 + 0.16 * dice(i, 1)), 0.075); kit.box(o, STONE[(i * 3 + 1) % 4], wide * 0.5, h * 0.35, 0.082, wide * 0.18 * (i % 2 ? 1 : -1), h * 0.12, 0); return { o, a, i } })
+    const wall1 = ring(N, 0.15, 0.115), wall2 = ring(38, 0.08, 0.12)
+    const roofs = [['#a8925f', '#b59d68'], ['#8a6a4c', '#7c5e44']].map((c) => Array.from({ length: 13 }, (_, i) => i).filter((i) => i > 0).map((i) => { const o = kit.live(g), a = (i / 13) * TAU; o.position.set(Math.sin(a) * 0.35, 0.01, Math.cos(a) * 0.35); o.rotation.y = a; kit.box(o, c[1] === '#7c5e44' ? '#9a7a54' : '#c9c3b2', 0.1, 0.045, 0.17); kit.cut(o, c[i % 2], [[-0.065, 0.03], [0.065, 0.03], [0, 0.125]], 0.19, 0, 0, 0); return { o, i } }))
+    // It was here first.
+    const ewe = kit.live(g, 0.02, 0.012, 0.02), head = kit.live(ewe, 0.12, 0.2, 0); for (const [x, y, z, r] of [[0, 0.16, 0, 0.1], [-0.07, 0.16, 0.03, 0.075], [-0.07, 0.16, -0.03, 0.075], [0.06, 0.165, 0.03, 0.07], [0.06, 0.165, -0.03, 0.07], [0, 0.21, 0, 0.07]]) kit.ball(ewe, '#f4efe2', r, x, y, z); for (const x of [-0.065, 0.065]) for (const z of [-0.04, 0.04]) kit.box(ewe, '#3a3238', 0.026, 0.1, 0.026, x, 0, z); kit.ball(head, '#3a3238', 0.048, 0.035, 0, 0, 0.04, 0.034); kit.ball(head, '#f4efe2', 0.036, 0, 0.032, 0); for (const s of [-1, 1]) { kit.ball(head, '#3a3238', 0.024, 0, 0.012, s * 0.05, 0.011, 0.014); kit.ball(head, '#ffffff', 0.009, 0.062, 0.016, s * 0.02) } ewe.scale.setScalar(0.8)
+    const tag = kit.live(head, 0.03, -0.05, 0.055); kit.rod(tag, '#8a6a4c', [-0.02, 0.05, -0.02], [0, 0, 0], 0.004); { const o = kit.live(tag, 0.01, -0.045, 0.012); kit.box(o, '#e0b13c', 0.16, 0.075, 0.006, 0, -0.037, 0); kit.sign(o, '24 001', 0.058, 0, 0, 0.007, { bg: '#fff8e6', ink: '#2b2f3a' }) }
+    // Six from the Iron Age, and two with a brush.
+    const crowd = ['#8a5a3c', '#5f7a8a', '#a8763a', '#7a4a3f', '#66804a', '#94603f'].map((c, i) => { const d = doll(kit, g, c, { ...(i % 2 ? { skirt: c } : {}), trousers: '#5a4a3a', hair: ['#c9a562', '#6d4630', '#a8683a'][i % 3] }), arms = [-1, 1].map((s) => limb(kit, d, c, s)); d.scale.setScalar(0.44); return { d, arms, a: ((i + 0.5) / 6) * TAU } })
+    const digs = ['#f0b83a', '#3f78b5'].map((c, i) => { const d = doll(kit, g, c, { hat: i ? '#f4efe2' : '#d9c48a', trousers: '#5a6a4a' }), arms = [-1, 1].map((s) => limb(kit, d, c, s)), b = kit.live(arms[1], 0, -0.17, 0.02); kit.rod(b, '#c9a26e', [0, 0, 0], [0, -0.09, 0.03], 0.01); kit.box(b, '#f4efe2', 0.05, 0.035, 0.02, 0, -0.12, 0.035); d.scale.setScalar(0.5); return { d, arms } }), boxes = Array.from({ length: 6 }, (_, i) => { const o = kit.live(g, -0.6 + (i % 3) * 0.13, 0.012 + (i > 2 ? 0.075 : 0), 0.6); kit.box(o, '#c9a26e', 0.12, 0.07, 0.09); kit.ball(o, ['#7fae9d', '#e2b04a', '#b9b2a1'][i % 3], 0.026, -0.02, 0.075, 0.01); kit.ball(o, ['#e2b04a', '#b0573f', '#7fae9d'][i % 3], 0.02, 0.03, 0.072, -0.01); return o })
+    const UP1 = 1.5, WIDEN = 4.6, GONE = 7.6, AGAIN = 9.1, DIG = 11.2, NOW = 13.2, END = 16.6
+    const at = (w: { o: T.Object3D; a: number }, r: number, k: number, h = 1) => { w.o.visible = k > 0.02; w.o.position.set(Math.sin(w.a) * r, 0.012 - 0.17 * (1 - k), Math.cos(w.a) * r); w.o.rotation.y = w.a; w.o.scale.set(r / BIG, h, 1) }
+    const rest = () => { wall1.forEach((w) => at(w, BIG, 1)); wall2.forEach((w) => (w.o.visible = false)); roofs[0].forEach(({ o }) => { o.visible = true; o.scale.setScalar(1) }); roofs[1].forEach(({ o }) => (o.visible = false)); crowd.forEach(({ d }) => (d.visible = false)); digs.forEach(({ d }) => (d.visible = false)); boxes.forEach((o) => (o.visible = false)); tag.visible = false; ewe.rotation.y = -0.5; head.rotation.set(0, 0, 0) }
+    act('fort', g, {
+      seconds: END,
+      cues: [[0.5, () => sound.hiss({ from: 700, to: 200, dur: 0.8, vol: 0.12 })], ...Array.from({ length: 9 }, (_, i): Cue => [UP1 + i * 0.12, () => sound.note(48 + (i % 3) * 3, { voice: 'wood', dur: 0.07, vol: 0.14 })]), [3.5, () => sound.tune('60:.5 63:.5 60:.5', { bpm: 200, voice: 'wood', vol: 0.1 })], [4.0, () => sound.glide(330, 270, { dur: 0.6, vol: 0.09, type: 'sawtooth' })], [WIDEN, () => sound.hiss({ from: 260, to: 700, dur: 1.4, vol: 0.13 })], ...Array.from({ length: 6 }, (_, i): Cue => [WIDEN + 1.5 + i * 0.09, () => sound.note(60 + i * 2, { voice: 'glass', dur: 0.1, vol: 0.09 })]), [GONE + 0.7, () => sound.tune('67:1 63:1 60:2', { bpm: 130, voice: 'glass', vol: 0.09 })], ...Array.from({ length: 9 }, (_, i): Cue => [AGAIN + i * 0.1, () => sound.note(50 + (i % 4) * 3, { voice: 'wood', dur: 0.07, vol: 0.14 })]), [DIG + 0.3, () => sound.hiss({ from: 3000, to: 2400, dur: 0.3, vol: 0.06 })], [DIG + 0.8, () => sound.hiss({ from: 3000, to: 2400, dur: 0.3, vol: 0.06 })], [DIG + 1.3, () => sound.hiss({ from: 3000, to: 2400, dur: 0.3, vol: 0.06 })], [NOW + 0.1, () => sound.tune('60:.25 64:.25 67:.25 72:.75', { bpm: 170, voice: 'wood', vol: 0.14 })], [NOW + 1.6, () => { sound.note(84, { voice: 'bell', dur: 0.5, vol: 0.12 }); sparks.burst(out(0.12, 0.3, 0.12), { n: 14, colors: ['#fff2b8', '#ffffff'], up: 0.6, speed: 0.4, size: 0.02 }) }], [NOW + 2.2, () => sound.glide(320, 260, { dur: 0.7, vol: 0.1, type: 'sawtooth' })]],
+      play(t) {
+        // Back to a plain with one sheep on it. Then it goes round and round.
+        const first = 1 - ramp(t, 0.4, 1.1), moved = ramp(t, WIDEN, WIDEN + 1.5), low = 1 - 0.62 * ramp(t, GONE + 0.9, GONE + 1.5) * (1 - ramp(t, AGAIN, AGAIN + 0.6)), dug = ramp(t, DIG - 0.4, DIG + 0.1), now = (i: number, n: number) => pop(ramp(t, NOW + (i / n) * 0.7, NOW + 0.35 + (i / n) * 0.7))
+        wall1.forEach((w) => { const rise = pop(ramp(t, UP1 + w.i * 0.034, UP1 + 0.3 + w.i * 0.034)), r = t < 1.3 ? BIG : lerp(SMALL, BIG, moved); at(w, r, t < 1.3 ? first : t < DIG + 0.2 ? rise * (1 - 0.9 * dug) : Math.max(0.1, now(w.i, N)), low); w.o.position.y += moved > 0 && moved < 1 ? 0.03 * Math.abs(Math.sin(t * 13 + w.i)) : 0 })
+        wall2.forEach((w) => at(w, YARD - 0.02, pop(ramp(t, AGAIN + 0.5 + w.i * 0.02, AGAIN + 0.75 + w.i * 0.02)) * (1 - dug)))
+        roofs[0].forEach(({ o, i }) => { const k = t < 1.3 ? first : t < DIG ? pop(ramp(t, WIDEN + 1.5 + i * 0.05, WIDEN + 1.8 + i * 0.05)) * (1 - ramp(t, GONE + 0.9, GONE + 1.4)) : now(i, 13); show(o, k); o.position.y = 0.01 }); roofs[1].forEach(({ o, i }) => show(o, pop(ramp(t, AGAIN + 0.3 + i * 0.04, AGAIN + 0.6 + i * 0.04)) * (1 - dug)))
+        // In they go, and then there is no room to turn round.
+        crowd.forEach(({ d, arms, a }, i) => {
+          const IN = 2.6 + i * 0.12, tight = 0.19, wide = 0.235, x = (r: number) => Math.sin(a) * r, z = (r: number) => Math.cos(a) * r * 0.9, r = lerp(tight, wide, moved), door: [number, number] = [0, 0.42], away: [number, number] = [0.1 * (i - 2.5), 0.72]
+          d.visible = (t > IN - 0.3 && t < GONE + 1.5 + i * 0.08) || (t > AGAIN + 0.6 && t < DIG - 0.1); let on = false
+          if (t < IN + 0.7) on = t < IN ? stroll(d, t, away, door, IN - 0.3, IN, 0.012) : stroll(d, t, door, [x(tight), z(tight)], IN, IN + 0.7, 0.012)
+          else if (t < GONE) { d.position.set(x(r), 0.012, z(r)); d.rotation.y = a + (t > WIDEN - 0.3 && t < WIDEN + 1.6 ? 0 : Math.PI) + 0.5 * Math.sin(t * 9 + i * 2) * hold(t, 3.7, 3.9, WIDEN - 0.3, WIDEN) }
+          else if (t < AGAIN + 0.6) on = t < GONE + 0.7 + i * 0.05 ? stroll(d, t, [x(r), z(r)], door, GONE + i * 0.05, GONE + 0.7 + i * 0.05, 0.012) : stroll(d, t, door, away, GONE + 0.7 + i * 0.05, GONE + 1.4 + i * 0.05, 0.012)
+          else { d.position.set(x(wide), 0.012, z(wide)); d.rotation.y = a + Math.PI; show(d, hold(t, AGAIN + 0.6 + i * 0.05, AGAIN + 0.9 + i * 0.05, DIG - 0.5, DIG - 0.1), 0.44) }
+          if (t < AGAIN + 0.6) d.scale.setScalar(0.44)
+          const push = hold(t, WIDEN - 0.2, WIDEN, WIDEN + 1.4, WIDEN + 1.7), cheer = hold(t, WIDEN + 1.9, WIDEN + 2.1, GONE - 0.5, GONE - 0.2); arms.forEach((m, s) => m.rotation.set(-1.5 * push - 2.7 * cheer + (on ? 0.5 * Math.sin(t * 12 + s * Math.PI) : 0), 0, (s ? 1 : -1) * 0.25 * cheer)); d.position.y += 0.03 * Math.abs(Math.sin(t * 9 + i)) * cheer
+        })
+        // The two with the brush, and what they have found.
+        digs.forEach(({ d, arms }, i) => {
+          const s = i ? 1 : -1, A: [number, number] = [s * 0.72, 0.5], B: [number, number] = i ? [0.33, 0.36] : [-0.3, 0.4], C: [number, number] = i ? [0.24, 0.12] : [-0.3, 0.4]; d.visible = t > DIG - 0.6 && t < END - 0.05
+          const on = t < DIG + 0.1 ? stroll(d, t, A, B, DIG - 0.6, DIG + 0.1, 0.012) : i && t > NOW + 0.7 && t < NOW + 1.3 ? stroll(d, t, B, C, NOW + 0.7, NOW + 1.3, 0.012) : t > END - 0.8 ? (stroll(d, t, C, B, END - 0.8, END - 0.4, 0.012), d.scale.setScalar(0.5 * (1 - ramp(t, END - 0.4, END - 0.05)) + 0.001), true) : (d.position.set(...((t < NOW + 1 ? B : C).flatMap((v, k) => (k ? [0.012, v] : [v])) as [number, number, number])), d.scale.setScalar(0.5), false), brush = hold(t, DIG + 0.2, DIG + 0.4, NOW - 0.3, NOW)
+          if (!on) d.rotation.y = i && t > NOW + 1 ? -1.9 : -s * (2.2 - 1.5 * hold(t, NOW, NOW + 0.3, END, END + 1)); d.rotation.x = 0.5 * brush; if (t < NOW + 1) d.scale.setScalar(0.5); arms.forEach((m, q) => m.rotation.set(-0.9 * brush - (q ? 0.5 * Math.sin(t * 14) * brush : 0) - (i && q ? 1.5 * hold(t, NOW + 1.3, NOW + 1.5, NOW + 1.9, NOW + 2.2) : 0) - (on ? 0.4 * Math.sin(t * 12 + q * Math.PI) : 0), 0, 0))
+        }); boxes.forEach((o, i) => show(o, pop(ramp(t, DIG + 0.3 + i * 0.24, DIG + 0.5 + i * 0.24)) * (1 - ramp(t, END - 0.6, END - 0.2))))
+        // It has seen it all, and chewed.
+        const squeeze = hold(t, 3.5, 3.9, WIDEN, WIDEN + 0.5); ewe.scale.set(0.8 * (1 - 0.12 * squeeze), 0.8 * (1 + 0.16 * squeeze), 0.8 * (1 - 0.12 * squeeze)); ewe.rotation.y = -0.5; head.rotation.y = 0.8 * hold(t, 1.5, 1.7, 2.3, 2.6) * Math.sin(t * 5) - 0.7 * hold(t, GONE + 1, GONE + 1.4, AGAIN - 0.2, AGAIN) - 0.6 * hold(t, NOW + 1.2, NOW + 1.5, END - 0.6, END - 0.1); head.rotation.z = -0.4 * hold(t, 0.9, 1.1, 1.3, 1.5) + 0.06 * Math.sin(t * 8) + 0.35 * hold(t, 4.0, 4.1, 4.4, 4.6) + 0.35 * hold(t, NOW + 2.2, NOW + 2.3, NOW + 2.7, NOW + 2.9); show(tag, pop(ramp(t, NOW + 1.5, NOW + 1.7)) * (1 - ramp(t, END - 0.4, END - 0.1))); tag.rotation.z = 0.3 * boing(t, NOW + 1.6, 12, 3)
+        if (t <= 0 || t >= END) rest()
+      },
+      idle(t) { rest(); head.rotation.z = -0.5 * hold(t % 7, 1, 1.6, 4, 4.6) + 0.05 * Math.sin(t * 7) },
+      focus: 0.066, look: [0, 0.2, 0.05], walk: [[0, 0, 38, 0.86], [NOW + 0.8, 0, 38, 0.86], [NOW + 1.7, 0, 30, 0.52], [END - 0.7, 0, 30, 0.52], [END, 0, 38, 0.86]], photo: WIDEN + 2.3,
+    })
+  }
+
   // ---------- number one million ----------
   {
     const { g, out } = plot(stage, 'birds'), H = 1.2
     lawn(kit, g, '#9db05e', 0.96, 4); const tower = kit.group(g, -0.42, 0.01, -0.34); lighthouse(kit, tower, H, '#26262c')
     wall(kit, g, [[-0.86, 0.12], [-0.5, 0.42], [0.1, 0.62]], () => 0.01, 0.05)
-    for (const [x, z, a] of [[0.12, -0.62, 0], [0.56, -0.42, -0.5]]) kit.house(g, '#f4efe2', x, z, { w: 0.24, d: 0.36, h: 0.17, y: 0.01, turn: a + Math.PI / 2, roof: '#a8553c', pitch: 0.42 })
+    for (const [x, z, a] of [[0.05, -0.66, 0], [0.63, -0.38, -0.5]]) kit.house(g, '#f4efe2', x, z, { w: 0.24, d: 0.36, h: 0.17, y: 0.01, turn: a + Math.PI / 2, roof: '#a8553c', pitch: 0.42 })
     // The net between two poles in the garden.
     const NX = 0.5, NZ = -0.02; for (const s of [-1, 1]) kit.rod(g, '#5a5048', [NX + s * 0.3, 0, NZ], [NX + s * 0.3, 0.6, NZ], 0.012); const net = kit.live(g, NX, 0.33, NZ), mesh = kit.live(net); for (let i = 0; i <= 12; i++) kit.box(mesh, '#6d7a6a', 0.004, 0.46, 0.004, -0.3 + i * 0.05, -0.23, 0); for (let i = 0; i <= 9; i++) kit.box(mesh, '#6d7a6a', 0.6, 0.004, 0.004, 0, -0.23 + i * 0.051, 0)
     const TX = 0.1, TZ = 0.3; kit.box(g, '#b08a5c', 0.36, 0.02, 0.18, TX, 0.15, TZ); for (const x of [-0.15, 0.15]) for (const z of [-0.06, 0.06]) kit.box(g, '#8a6a4c', 0.018, 0.15, 0.018, TX + x, 0, TZ + z); kit.box(g, '#f7f4ec', 0.09, 0.008, 0.11, TX - 0.11, 0.17, TZ); kit.disk(g, '#c9503f', 0.02, 0.045, TX + 0.13, 0.17, TZ - 0.04, 0.022, 10)

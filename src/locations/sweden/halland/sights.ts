@@ -1,8 +1,9 @@
 // What the big things on the map do when somebody reads about them. Everything is built towards the camera, which looks in from the sea.
 import * as T from 'three'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { cast } from '@/locations/sweden/vastmanland/vasteras/stage'
 import { doll, limb, show } from '../shared'
-import { V, bather, bathhouse, caravan, faint, lawn, mast, plot, stroll, trolley, type Cue, type Stage } from './models'
+import { V, caravan, castle, faint, lawn, mast, plot, stroll, trolley, type Cue, type Stage } from './models'
 
 type P = readonly [number, number]
 export function sights(stage: Stage) {
@@ -46,38 +47,36 @@ export function sights(stage: Stage) {
     })
   }
 
-  // ---------- the bath house: in, out, in, and never mind the weather ----------
+  // ---------- Halmstad: a dinner for two ----------
   {
-    const { g, out } = plot(stage, 'bath', true), { deck } = bathhouse(kit, g)
-    kit.box(g, '#c9ae86', 0.13, 0.025, 1.3, 0, deck - 0.03, -1.05); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { kit.rod(g, '#5c4a3c', [s * 0.05, -0.1, -0.52 - i * 0.22], [s * 0.05, deck, -0.52 - i * 0.22], 0.011); kit.rod(g, '#f7f4ec', [s * 0.062, deck, -0.52 - i * 0.22], [s * 0.062, deck + 0.075, -0.52 - i * 0.22], 0.006) } for (const s of [-1, 1]) kit.rod(g, '#f7f4ec', [s * 0.062, deck + 0.075, -0.45], [s * 0.062, deck + 0.075, -1.68], 0.007)
-    // Snow for a few seconds, on everything that has a top.
-    const snow = kit.live(g); for (const s of [-1, 1]) { kit.box(snow, '#fbfdff', 0.71, 0.03, 0.31, s * 0.6, deck + 0.215, -0.27); kit.box(snow, '#fbfdff', 0.035, 0.022, 0.5, s * 0.955, deck + 0.135, 0.12); for (const [x, w] of [[0.38, 0.2], [0.85, 0.22]]) kit.box(snow, '#fbfdff', w, 0.022, 0.035, s * x, deck + 0.105, 0.44); for (const z of [-0.37, 0.4]) kit.ball(snow, '#fbfdff', 0.088, s * 0.92, deck + (z < 0 ? 0.34 : 0.31), z, 0.055); kit.box(snow, '#fbfdff', 0.6, 0.008, 0.52, s * 0.62, deck, 0.13) } { const c = kit.cone(snow, '#fbfdff', 0.5, 0.12, 0, deck + 0.285, -0.06, 4); c.rotation.y = Math.PI / 4 } kit.ball(snow, '#fbfdff', 0.09, 0, deck + 0.56, -0.06, 0.055)
-    const flakes = Array.from({ length: 6 }, (_, n) => { const f = faint(kit.live(g)); for (let i = 0; i < 16; i++) kit.ball(f, kit.lit('#ffffff'), 0.013 + 0.008 * dice(i, n), (dice(i, n + 1) - 0.5) * 2.5, (dice(i, n + 9) - 0.5) * 0.3, -0.5 + dice(i, n + 20) * 1.8); return f })
-    const floes = Array.from({ length: 9 }, (_, i) => { const f = kit.live(g), r = 0.1 + 0.07 * dice(i, 4); kit.area(f, '#eef7fb', Array.from({ length: 7 }, (_, k): [number, number] => { const a = (k / 7) * TAU, q = r * (0.8 + 0.4 * dice(k, i)); return [Math.sin(a) * q, Math.cos(a) * q] }), { y: -0.01, h: 0.035, soft: false }); return { f, x: [-1.15, -0.72, -0.12, 0.16, 0.62, 1.12, -0.45, 0.42, 0.95][i], z: [0.78, 1.12, 0.78, 1.1, 1.18, 0.82, 1.38, 1.4, 1.36][i], side: i % 2 ? 1 : -1 } })
-    const puffs = Array.from({ length: 10 }, (_, i) => { const p = faint(kit.live(g)); kit.ball(p, '#f4f6f6', 0.06); return { p, s: i % 2 ? 1 : -1, k: i / 10 } })
-    const folk = Array.from({ length: 6 }, (_, i) => { const s = i < 3 ? -1 : 1, k = i % 3, b = bather(kit, g, i), rail = kit.live(g, s * (0.36 + 0.0 * k) + s * (k === 0 ? 0 : k === 1 ? 0.085 : 0.5), deck + 0.112, 0.452); kit.box(rail, b.color, 0.07, 0.012, 0.03); kit.box(rail, b.color, 0.07, 0.08, 0.008, 0, -0.075, 0.014); return { ...b, rail, s, k, door: [s * 0.6, -0.1] as P, edge: [s * (0.54 + 0.07 * k), 0.42] as P, sea: [s * (0.34 + 0.3 * k), 0.88 + 0.16 * (k % 2)] as P } })
-    // One dip: out of the door, into the water, around a bit, and home. In winter everything goes faster.
-    const DIPS = [[1.0, 2.1, 7.0], [10.0, 10.9, 12.9]], SPL = DIPS.flatMap(([, jump], n) => folk.map(({ sea, k, s }) => ({ at: jump + 0.62 + k * 0.28 + (s > 0 ? 0.14 : 0), sea, n })))
-    act('bathhouse', g, {
-      seconds: 15.5,
-      cues: [...SPL.map(({ at, sea }): Cue => [at, () => { sound.hiss({ from: 1500, to: 300, dur: 0.35, vol: 0.13 }); sparks.burst(out(sea[0], 0.05, sea[1]), { n: 12, colors: ['#e6f6fa', '#a9dcea'], up: 1.1, speed: 0.55, size: 0.028 }) }]), [1.2, () => sound.tune('67:.5 69:.5 71:.5 74:1', { bpm: 190, voice: 'wood', vol: 0.12 })], [5.4, () => sound.hiss({ from: 500, to: 900, dur: 2.2, vol: 0.07 })], [6.1, () => sound.tune('84:.5 83:.5 79:.5 76:1', { bpm: 170, voice: 'glass', vol: 0.1 })], [8.6, () => sound.hiss({ from: 3200, to: 1800, dur: 1.4, vol: 0.09 })], [11.8, () => sound.tune('72:.5 76:.5 79:1', { bpm: 240, voice: 'brass', vol: 0.1 })]],
-      play(t) {
-        const w = hold(t, 5.4, 6.6, 13.1, 14.2); snow.visible = w > 0.01; snow.scale.set(1, 1, 1); snow.position.y = -0.045 * (1 - w)
-        flakes.forEach((f, i) => { const k = (t * 0.5 + i / 6) % 1; f.visible = t > 5.2 + i * 0.12 && t < 13.4 + i * 0.1; f.position.set(0.08 * Math.sin(t + i), 1.25 - k * 1.2, 0.1 * Math.sin(t * 0.7 + i * 2)) })
-        floes.forEach(({ f, x, z, side }, i) => { const k = hold(t, 5.6 + i * 0.1, 7.2 + i * 0.1, 13, 14.4 + i * 0.05); f.visible = k > 0.01; f.position.set(x + side * 0.9 * (1 - k), 0.004 * Math.sin(t * 2 + i) - 0.03 * (1 - ramp(k, 0, 0.3)), z); f.rotation.y = i + 0.4 * k + 0.05 * Math.sin(t + i) })
-        puffs.forEach(({ p, s, k }) => { const q = (t * 0.55 + k) % 1, on = hold(t, 7.6, 8.4, 14, 14.8); p.visible = on > 0.02; p.position.set(s * 0.72 + 0.12 * q, deck + 0.33 + q * 0.42, -0.32); p.scale.setScalar(Math.max(0.01, on * (0.35 + 1.1 * q) * (1 - ramp(q, 0.7, 1)))) })
-        folk.forEach(({ g: b, body, towel, rail, s, k, door, edge, sea }, i) => {
-          const n = t < 9 ? 0 : 1, late = k * 0.28 + (s > 0 ? 0.14 : 0), [o, j, h] = DIPS[n].map((v, q) => v + (q === 2 ? late * 0.6 : late)), f = part(t, j, j + 0.62), wet = t > j && t < h + 0.5, fast = n ? 0.7 : 0.8
-          b.visible = t > o && t < h + 0.5 + fast; body.visible = wet; towel.visible = !wet; rail.visible = wet; b.scale.setScalar(0.5); b.rotation.set(0, 0, 0)
-          if (t < j) { const on = stroll(b, t, door, edge, o, j - 0.15, deck + 0.004); if (!on && t > j - 0.2) b.rotation.y = 0 }
-          else if (f < 1) { b.position.set(lerp(edge[0], sea[0], f), lerp(deck, -0.14, f) + 0.24 * hop(f, 0, 1), lerp(edge[1], sea[1], f)); b.rotation.x = 0.35 * Math.sin(f * 3) }
-          else if (t < h) { const a = (t - j) * (n ? 0.4 : 0.8) + i; b.position.set(sea[0] + 0.07 * Math.sin(a), -0.135 + 0.014 * Math.sin(t * 4 + i) + (t > 6.4 && !n ? 0.008 * Math.sin(t * 40) : 0), sea[1] + 0.05 * Math.cos(a)); b.rotation.y = 0.8 * Math.sin(a) }
-          else if (t < h + 0.5) { const q = part(t, h, h + 0.5); b.position.set(lerp(sea[0], s * 0.61, Math.min(1, q * 2)), lerp(-0.14, deck, ramp(q, 0.4, 1)), lerp(sea[1], edge[1], q)); b.rotation.y = Math.PI }
-          else stroll(b, t, [s * 0.61, edge[1]], door, h + 0.5, h + 0.5 + fast, deck + 0.004)
-        })
-      },
-      focus: 0.097, look: [0, 0.16, 0.6], walk: [[0, -4, 34]], photo: 11.9,
+    const { g, out } = plot(stage, 'halmstad'); castle(kit, g); kit.box(g, '#d8cbb4', 0.98, 0.02, 0.44, 0, -0.008, 0.36)
+    const HIGH = 0.115, table = kit.live(g, 0, 0.012, 0.35); kit.box(table, '#fbf8f0', 0.5, 0.012, 0.17, 0, HIGH - 0.012, 0); kit.box(table, '#f0e8d8', 0.51, 0.05, 0.006, 0, HIGH - 0.05, 0.087); for (const x of [-0.2, 0.2]) kit.box(table, '#8a5a3a', 0.03, HIGH - 0.01, 0.12, x, 0, 0)
+    kit.disk(table, '#c9ccd0', 0.06, 0.008, 0, HIGH, 0, 0.055, 16); kit.ball(table, '#b9793a', 0.045, 0, HIGH + 0.03, 0, 0.032, 0.035); kit.ball(table, '#d8603a', 0.014, 0.035, HIGH + 0.03, 0.03); for (const x of [-0.12, 0.13]) { kit.disk(table, '#e4b34a', 0.018, 0.012, x, HIGH, -0.05, 0.008, 8); kit.rod(table, '#e4b34a', [x, HIGH, -0.05], [x, HIGH + 0.04, -0.05], 0.004); kit.rod(table, '#fbf6e6', [x, HIGH + 0.04, -0.05], [x, HIGH + 0.075, -0.05], 0.006); kit.ball(table, kit.lit('#ffd84a'), 0.008, x, HIGH + 0.085, -0.05, 0.013) }
+    const crown = (p: T.Object3D) => { const c = kit.live(p); kit.disk(c, '#e4b34a', 0.075, 0.035, 0, 0, 0, 0.085, 10); for (let i = 0; i < 6; i++) kit.cone(c, '#e4b34a', 0.02, 0.05, Math.cos(i * 1.047) * 0.075, 0.03, Math.sin(i * 1.047) * 0.075, 4); return { c, caps: ['#c8303a', '#2f6fb0'].map((q) => kit.ball(kit.live(c), q, 0.068, 0, 0.03, 0, 0.05)) } }
+    // Christian on the left, in red, and Gustav Adolf on the right, in blue and yellow.
+    const kings = [['#a8303a', '#c9803a', '#e9dfca'], ['#2f5f9a', '#e2c069', '#f2c230']].map(([coat, hair, collar], i) => { const s = i ? 1 : -1, w = kit.live(g), k = cast({ kit }, w, coat, { hair, trousers: '#3a3440' }, 0.5); kit.disk(k.g, collar, 0.105, 0.02, 0, 0.335, 0, 0.1, 16); kit.box(k.g, hair, 0.05, 0.055 + 0.02 * i, 0.02, 0, 0.35, 0.088); kit.box(k.g, collar, 0.035, 0.15, 0.012, 0, 0.17, 0.098); const { c, caps } = crown(k.g); c.position.set(0, 0.51, -0.01); const cup = kit.live(k.arms[1], 0.02, -0.2, 0.0); kit.disk(cup, '#e4b34a', 0.022, 0.05, 0, -0.03, 0.0, 0.036, 10); kit.disk(cup, '#8a2f3f', 0.03, 0.004, 0, 0.018, 0, 0.03, 10); const stool = kit.group(g, s * 0.47, 0.012, 0.35); kit.disk(stool, '#8a5a3a', 0.05, 0.06, 0, 0, 0, 0.055, 10); return { ...k, w, c, caps, cup, s } })
+    const servant = cast({ kit }, g, '#5f7a5a', { hair: '#5a3f2a', trousers: '#e9dfca' }, 0.44), jug = kit.live(servant.g, 0.0, 0.2, 0.17); kit.lathe(jug, '#b9774a', [[0, 0], [0.045, 0], [0.06, 0.05], [0.03, 0.11], [0.036, 0.13], [0, 0.13]], 0, 0, 0, 10)
+    const counts = ['1', '12', '24', '35'].map((n) => { const o = kit.live(g, 0, 0.36, 0.2); kit.sign(o, n, 0.15, 0, 0, 0, { bg: '#fff6df', ink: '#7a2f22' }); return o }), fence = kit.live(g, 0, 0.01, 0.36); for (let i = 0; i < 5; i++) { const z = -0.2 + i * 0.1; kit.box(fence, i % 2 ? '#f7f4ec' : '#c8402f', 0.025, 0.17, 0.04, 0, 0, z) } for (const y of [0.05, 0.12]) kit.box(fence, '#f7f4ec', 0.02, 0.02, 0.5, 0, y, 0)
+    const zz = Array.from({ length: 4 }, (_, i) => { const o = faint(kit.live(g)); kit.sign(o, 'z', 0.075, 0, 0, 0, { bg: '#ffffff', ink: '#3f5f8a' }); return { o, i } }), TOAST = [1.6, 3.9, 5.7, 7.3], DOWN = 8.6, UP = 11.6
+    const pose = (t: number) => {
+      const live = t > 0; counts.forEach((o, i) => { const a = TOAST[i]; o.scale.setScalar(Math.max(0.01, live ? pop(part(t, a, a + 0.3)) * (1 - ramp(t, (TOAST[i + 1] ?? 9.4) - 0.25, (TOAST[i + 1] ?? 9.4) - 0.05)) : 0)); o.visible = o.scale.x > 0.02 })
+      kings.forEach(({ g: k, arms, w, c, caps, cup, s }, i) => {
+        const merry = live ? ramp(t, 1.5, 7.5) * (1 - ramp(t, UP, UP + 0.4)) : 0, sway = merry * 0.16 * Math.sin(t * 3.4 + (i ? 0.4 : 0)), fall = hold(t, DOWN + i * 0.25, DOWN + 0.35 + i * 0.25, UP + i * 0.2, UP + 0.45 + i * 0.2); let sip = 0, lift = 0; for (const a of TOAST) { lift = Math.max(lift, hold(t, a, a + 0.25, a + 1.25, a + 1.45)); sip = Math.max(sip, hold(t, a + 0.6, a + 0.75, a + 1.15, a + 1.3)) }
+        const after = hold(t, 12.3, 12.9, 99, 100); w.position.set(s * (0.36 + 0.03 * after), 0.012, 0.35 + 0.02 * after); w.rotation.set(0, 0, 0); k.position.set(s * 0.17 * fall, 0 + 0.045 * fall + 0.16 * hop(t, DOWN + i * 0.25, DOWN + 0.4 + i * 0.25) + 0.04 * hop(t, UP + 0.4, UP + 0.7), 0); k.rotation.set(-1.45 * fall, -s * (Math.PI / 2 - 0.55 * (1 - lift)) * (1 - 0.0 * fall), sway * (1 - fall)); if (after > 0.5) k.rotation.y = -s * 1.0
+        arms[0].rotation.x = -0.25 - 0.5 * fall; arms[1].rotation.x = -0.5 - lift * 1.15 - sip * 0.75 - 0.6 * fall - 1.9 * hold(t, 13.6, 13.8, 15.2, 15.5); arms[1].rotation.z = 0.35 * Math.sin(t * 12) * hold(t, 13.8, 14, 15, 15.2); cup.visible = !live || t < DOWN + 0.2 + i * 0.25 || t > 15.6; cup.rotation.x = 1.1 * lift - sip * 0.4
+        // They wake up with the wrong crown on. Nobody says anything.
+        c.position.set(0, 0.51, -0.01); c.rotation.z = merry * 0.35 * s; const swap = part(t, 12.2, 12.8), mixed = t > 12.5 ? 1 : 0; caps.forEach((q, n) => (q.visible = n === (i ^ mixed))); c.scale.setScalar(t > 12.2 && t < 12.8 ? 1 + 0.4 * hop(swap, 0, 1) : 1)
+      })
+      const sv = live ? (t * 0.42) % 1 : 0, x = 0.62 * Math.cos(sv * TAU), z = 0.35 + 0.31 * Math.sin(sv * TAU); show(servant.g, live ? hold(t, 0.4, 0.8, 8.2, 8.5) : 0, 0.44); servant.g.position.set(x, 0.0 + 0.012 * Math.abs(Math.sin(t * 13)), z > 0.35 ? z + 0.02 : 0.35 + (z - 0.35) * 0.62); servant.g.rotation.y = Math.atan2(-Math.sin(sv * TAU), Math.cos(sv * TAU)); servant.arms.forEach((m) => (m.rotation.x = -1.2))
+      zz.forEach(({ o, i }) => { const k = (t * 0.6 + i / 4) % 1, s = i % 2 ? 1 : -1; o.position.set(s * (0.5 + 0.08 * k), 0.12 + 0.28 * k, 0.4); const q = hold(t, DOWN + 0.9, DOWN + 1.2, UP - 0.3, UP) * Math.min(1, k * 4) * (1 - k); o.visible = q > 0.05; o.scale.setScalar(Math.max(0.01, q * 1.4)) })
+      show(fence, live ? pop(part(t, 13, 13.35)) * (1 - ramp(t, 15.7, 16)) : 0); show(table, live ? 1 - hold(t, 12.7, 12.95, 15.8, 16.1) : 1)
+    }
+    act('kings', g, {
+      seconds: 16.2,
+      cues: [...TOAST.flatMap((a, i): Cue[] => [[a, () => sound.tune('67:.25 72:.5', { bpm: 170 + i * 15, voice: 'brass', vol: 0.11 })], [a + 0.4, () => { sound.note(91 + i, { voice: 'glass', dur: 0.5, vol: 0.13 }); sparks.burst(out(0, 0.26, 0.36), { n: 8, colors: ['#8a2f3f', '#e4b34a'], up: 0.4, speed: 0.3, size: 0.02 }) }]]), [DOWN + 0.35, () => sound.note(38, { voice: 'wood', dur: 0.25, vol: 0.2 })], [DOWN + 0.62, () => sound.note(35, { voice: 'wood', dur: 0.25, vol: 0.2 })], ...[9.7, 10.7].map((q): Cue => [q, () => { sound.glide(70, 110, { dur: 0.45, vol: 0.08, type: 'sawtooth' }) }]), [11.7, () => sound.tune('72:.5 76:.5', { bpm: 170, voice: 'wood', vol: 0.1 })], [13.05, () => sound.note(43, { voice: 'wood', dur: 0.2, vol: 0.2 })], [13.8, () => sound.tune('60:.5 64:.5 67:.5 72:1.5', { bpm: 180, voice: 'brass', vol: 0.11 })]],
+      play: pose, focus: 0.05, look: [0, 0.13, 0.3], walk: [[0, 24, 33]], photo: 6.3,
     })
+    pose(0)
   }
 
   // ---------- Ullared: in with a list, out with a mountain ----------
@@ -105,7 +104,7 @@ export function sights(stage: Stage) {
     }
     const TOY = ['#e0503f', '#3f9fd0', '#f7f4ec', '#4fae7a', '#ef8a3a', '#8a5fa8'], piles = [0, 1, 2, 3, 4, 5, 6].map(pile), BAY: P[] = [[-0.04, 0.34], [0.9, 0.16], [0.2, 0.62], [0.72, 0.64], [0.3, 0.24], [1.0, 0.62], [0.5, 0.45]]
     // A caravan or two, for those who need another day.
-    for (const [x, z, a, c] of [[-0.66, 1.36, 0.12, '#3f9fd0'], [0.0, 1.38, -0.08, '#e0503f'], [0.64, 1.36, 0.1, '#4fae7a']] as const) { const o = caravan(kit, g, c); o.position.set(x, 0.01, z); o.rotation.y = a }
+    for (const [x, z, a, c] of [[-0.66, 1.17, 0.12, '#3f9fd0'], [0.0, 1.19, -0.08, '#e0503f'], [0.64, 1.17, 0.1, '#4fae7a']] as const) { const o = caravan(kit, g, c); o.position.set(x, 0.01, z); o.rotation.y = a }
     const walk = (i: number, k: number, back = false) => { const { d, cart } = folk[i], p = line.getPointAt(k), v = line.getTangentAt(Math.min(0.999, k)); d.position.set(p.x, 0.02, p.z); d.rotation.y = Math.atan2(v.x, v.z); cart.position.set(p.x + v.x * 0.14, 0.02, p.z + v.z * 0.14); cart.rotation.y = d.rotation.y; void back }
     const S0 = 5.0, EACH = 0.62
     const pose = (t: number, w: number) => folk.forEach(({ d, cart }, i) => {

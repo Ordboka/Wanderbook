@@ -1,4 +1,5 @@
 // Stockholms län: a lake with islands in the west, forest and fields in the middle, and a sea with even more islands in the east.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Coord, type Plan } from '../land'
 import border from './border.json'
@@ -15,22 +16,23 @@ export const COURSE: Coord[] = [[58.962, 18.32], [59.0, 18.42], [59.05, 18.475],
 const plan = {
   relief, border, water, perKm: PER_KM, rise: 2.4, rim: 19, center: [59.435, 18.22], skip: [0], // the shore of Mälaren is in the relief, with its islands (scripts/bake-shore.mjs)
   spots: {
-    norrmalm: [59.374, 18.075, 0.76, 0.12], gamla: [59.323, 18.075, 0.3, 0.09], soder: [59.276, 18.085, 0.62, 0.13],
+    norrmalm: [59.374, 18.075, 0.76, 0.12], soder: [59.262, 18.085, 0.62, 0.13],
     theatre: [59.325, 17.86, 0.85], birka: [59.34, 17.55, 0.72, 0.12], vaxholm: [59.42, 18.4, 0.44, 0.07], boats: [59.47, 18.93, 0.42, 0.1],
     crayfish: [59.235, 18.5, 0.75, 0.12], swimrun: [58.955, 18.3, 0.5, 0.12], sandhamn: [59.287, 18.93, 0.4, 0.1], jarlabanke: [59.53, 18.1, 0.75], mail: [60.1, 18.8, 0.6, 0.12],
+    sigtuna: [59.617, 17.74, 0.62], ytterby: [59.488, 18.36, 0.56, 0.12],
   },
   dig: [
-    [[59.342, 17.97], [59.347, 18.08], [59.35, 18.2], [59.36, 18.3], [59.33, 18.3], [59.305, 18.19], [59.299, 18.08], [59.302, 17.97]],
+    [[59.342, 17.97], [59.347, 18.08], [59.35, 18.2], [59.36, 18.3], [59.33, 18.3], [59.301, 18.19], [59.289, 18.08], [59.294, 17.97]],
     pool(59.42, 18.4, 0.95, 1.15), pool(59.33, 17.55, 1.25), pool(59.47, 18.93, 1.15, 1.2), pool(59.287, 18.93, 0.75),
   ],
   routes: [
     { name: 'south', kind: 'rail', via: [[59.265, 18.0], [59.2, 17.93], [59.165, 17.66], [59.08, 17.5], [59.02, 17.25], [58.98, 16.7]] },
     { name: 'north', kind: 'rail', via: [[59.385, 17.985], [59.44, 17.94], [59.62, 17.86], [59.72, 17.8], [59.86, 17.65], [60.1, 17.7], [60.35, 17.6]] },
-    { name: 'nynas', kind: 'rail', via: [[59.238, 18.1], [59.17, 18.14], [59.05, 18.05], [58.91, 17.95]] },
+    { name: 'nynas', kind: 'rail', via: [[59.224, 18.11], [59.17, 18.14], [59.05, 18.05], [58.91, 17.95]] },
     { name: 'roslag', kind: 'rail', via: [[59.412, 18.075], [59.45, 18.06], [59.545, 18.0], [59.6, 18.14], [59.66, 18.27]] },
     { name: 'e18', kind: 'road', via: [[59.41, 18.12], [59.48, 18.2], [59.62, 18.32], [59.74, 18.6], [59.75, 18.84], [59.72, 19.05]] },
     { name: 'r76', kind: 'road', via: [[59.75, 18.66], [59.88, 18.68], [60.02, 18.66], [60.12, 18.55], [60.2, 18.3], [60.3, 18.1]] },
-    { name: 'e4', kind: 'road', via: [[59.37, 17.965], [59.5, 17.9], [59.64, 17.93], [59.78, 17.75], [59.93, 17.75], [60.35, 17.45]] },
+    { name: 'e4', kind: 'road', via: [[59.43, 18.0], [59.545, 17.95], [59.64, 17.925], [59.78, 17.8], [59.93, 17.75], [60.1, 17.79], [60.35, 17.7]] },
     { name: 'e20', kind: 'road', via: [[59.285, 17.98], [59.24, 17.85], [59.2, 17.6], [59.27, 17.3], [59.33, 17.05], [59.36, 16.7]] },
     { name: 'r222', kind: 'road', via: [[59.28, 18.2], [59.305, 18.32], [59.32, 18.45], [59.3, 18.6], [59.29, 18.69]] },
   ],
@@ -39,8 +41,7 @@ const plan = {
     [60.03, 18.6, 4], [59.95, 18.82, 4], [59.88, 18.45, 3], [59.7, 18.5, 3], [59.82, 18.95, 4], [59.62, 18.8, 4], [59.52, 18.62, 4], [59.42, 18.92, 5], [59.44, 18.62, 4], [59.3, 18.45, 5], [59.27, 18.7, 4], [59.13, 18.4, 4], [59.05, 18.42, 4], [59.2, 18.78, 3], [59.1, 17.55, 4], [59.02, 17.75, 3], [59.0, 18.05, 3], [59.38, 17.66, 4], [59.29, 17.72, 4], [59.4, 17.5, 3], [58.96, 18.36, 3], [59.67, 18.05, 3], [59.78, 18.25, 3], [58.98, 17.45, 2], [59.56, 18.3, 3],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 /** How far out at sea: 0 along the coast, 1 where the last bare rocks are. The coast runs from the south-west to the north-east. */
 export const outer = (x: number, z: number) => Math.min(1, Math.max(0, ((x - 1.6) * 0.8 + (z - 2) * 0.6 - 0.6) / 5.5))

@@ -69,16 +69,16 @@ Johan was locked up for months. He was let go after swearing that nothing improp
 The king, [Gustav Vasa](vasa), had begun the castle in 1545 as a fortress against enemies from the south, with a moat, ramparts and four round gun towers. His sons turned it into a palace.`,
       source: 'https://en.wikipedia.org/wiki/Vadstena_Rumble',
     },
-    cacti: {
-      name: 'The cacti of Norrköping',
-      icon: '🌵',
-      fact: 'Every summer since 1926 the gardeners of Norrköping have planted a picture in the park by the station, out of cacti and other prickly things. There are 25,000 plants. What it shows is a secret until the cover comes off, the day before Midsummer’s Eve.',
-      more: `Norrköping is further north than Juneau, the capital of Alaska, so the cacti cannot stay out. They spend the winter resting in a greenhouse at twelve degrees. The oldest is about 90, and has been in a good many pictures.
+    brask: {
+      name: 'The slip under the seal',
+      icon: '📜',
+      fact: 'Hans Brask was bishop in Linköping, by this cathedral. In 1517 parliament wanted the archbishop removed, and Brask had to agree in writing. They say he hid a slip under his seal: “To this I am forced and compelled.” Three years later it may have saved his life.',
+      more: `By then the king of Denmark had won Sweden back, and wanted to know who had put his archbishop out of office. Those who had signed were in deep trouble, and what followed is called the Stockholm Bloodbath. Brask asked for his seal to be broken, showed his slip and was allowed to go. So the story goes, at least. It was first told by somebody who did not like him.
 
-The planning can take two years. Every plant has its place on a drawing, and those that stand together should be the same size. The gardeners wear special gloves, and use pieces of polystyrene to hold the worst ones.
+In Swedish a small reservation tucked away behind a big yes is still a “brasklapp”, a Brask slip. Most people have used one.
 
-The picture is usually a birthday present to somebody in town: the fire brigade, the gasworks, the symphony orchestra, the football referees. When the cacti turned 100, they finally got one about themselves.`,
-      source: 'https://norrkoping.se/nyheter/nyheter/2026-04-10-100-arsjubileum---sa-skapas-norrkopings-kaktusplantering',
+He had better ideas than that. As far as anybody knows, he was the first to suggest a canal between the great lakes. It took three hundred years before somebody dug it, and the boats at Berg are still using it. In the end he fell out with King Gustav Vasa, and left the country for good in 1527.`,
+      source: 'https://en.wikipedia.org/wiki/Hans_Brask',
     },
   },
 })

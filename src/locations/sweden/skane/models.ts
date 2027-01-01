@@ -56,25 +56,6 @@ export function castle(kit: Kit, p: T.Object3D, x: number, z: number, y: number,
   const back = home(kit, g, 'skane', 0, -0.17, { w: 0.13, d: 0.4 / 1.5, h: 0.24, wall: brick, i: 1 }); back.rotation.y = Math.PI / 2
   for (const [u, v] of [[-0.27, 0.22], [0.27, -0.22]]) { kit.disk(g, brick, 0.09, 0.42, u, 0.02, v, 0.09, 12); kit.cone(g, '#4d5a56', 0.115, 0.22, u, 0.44, v, 12) }
 }
-/** Lund Cathedral, 1.45 long: two square towers in the west (-x), the choir with its round end in the east. */
-export function cathedral(kit: Kit, p: T.Object3D) {
-  const g = kit.group(p), s = '#b3aea1', dark = '#8f8a80', roof = '#6d7a76', gable = (w: number, long: number, h: number, up: number) => { const o = kit.group(g); kit.box(o, s, long, h, w); const r = kit.cut(o, roof, [[-w * 0.56, 0], [w * 0.56, 0], [0, up]], long * 1.02, 0, h, 0); r.rotation.y = Math.PI / 2; return o }
-  gable(0.3, 1.1, 0.4, 0.16); for (const v of [-1, 1]) { const a = kit.cut(g, roof, [[0, 0], [0.13, 0], [0, 0.09]], 0.66, -0.14, 0.2, v * 0.15); a.rotation.y = (-v * Math.PI) / 2; kit.box(g, s, 0.66, 0.2, 0.12, -0.14, 0, v * 0.21) }
-  const cross = gable(0.26, 0.72, 0.4, 0.15); cross.rotation.y = Math.PI / 2; cross.position.x = 0.32
-  kit.disk(g, s, 0.15, 0.36, 0.55, 0, 0, 0.15, 14); kit.cone(g, roof, 0.17, 0.12, 0.55, 0.36, 0, 14); for (let i = 0; i < 7; i++) { const a = -1.3 + i * 0.43; kit.rod(g, dark, [0.55 + Math.cos(a) * 0.155, 0.02, Math.sin(a) * 0.155], [0.55 + Math.cos(a) * 0.155, 0.33, Math.sin(a) * 0.155], 0.01) }
-  for (const v of [-1, 1]) {
-    kit.box(g, s, 0.24, 0.8, 0.24, -0.6, 0, v * 0.17); kit.cone(g, roof, 0.19, 0.2, -0.6, 0.8, v * 0.17, 4).rotation.y = Math.PI / 4
-    for (const h of [0.24, 0.45, 0.62]) { kit.box(g, dark, 0.246, 0.012, 0.246, -0.6, h - 0.03, v * 0.17); for (const q of [-0.055, 0.055]) { kit.box(g, '#3b3d46', 0.045, 0.09, 0.01, -0.6 + q, h, v * 0.17 + v * 0.121); kit.box(g, '#3b3d46', 0.01, 0.09, 0.045, -0.722, h, v * 0.17 + q) } }
-  }
-  for (let i = 0; i < 5; i++) for (const v of [-1, 1]) { kit.box(g, kit.window, 0.045, 0.1, 0.01, -0.4 + i * 0.13, 0.07, v * 0.271); kit.box(g, kit.window, 0.04, 0.07, 0.01, -0.4 + i * 0.13, 0.31, v * 0.152) }
-  kit.box(g, '#4a332a', 0.012, 0.17, 0.1, -0.605, 0, 0)
-  return g
-}
-/** Turning Torso: nine white blocks, and the top one looks the other way. */
-export function torso(kit: Kit, p: T.Object3D, x: number, z: number, y: number) {
-  const g = kit.group(p, x, y, z); kit.disk(g, '#c4c8ca', 0.2, 0.03)
-  for (let i = 0; i < 9; i++) for (let k = 0; k < 2; k++) { const o = kit.group(g, 0, 0.03 + i * 0.155 + k * 0.07, 0); o.rotation.y = 0.4 - ((i + k * 0.45) / 9) * 1.57; kit.disk(o, k ? '#eef1f2' : '#f8fafa', 0.125, k ? 0.066 : 0.07, 0, 0, 0, 0.125, 5); for (const s of [-1, 1]) kit.box(o, '#8fa3b4', 0.015, 0.05, 0.05, s * 0.11, 0.01, 0) }
-}
 /** Kärnan, the brick keep above Helsingborg. */
 export function karnan(kit: Kit, p: T.Object3D, x: number, z: number, y: number) {
   const g = kit.group(p, x, y, z), b = '#a4553f'; kit.disk(g, '#86b551', 0.34, 0.12, 0, -0.04, 0, 0.26, 16); kit.box(g, b, 0.24, 0.62, 0.24, 0, 0.08, 0); kit.box(g, b, 0.1, 0.78, 0.1, 0.12, 0.08, -0.1)
@@ -97,14 +78,4 @@ export function nest(kit: Kit, p: T.Object3D, x: number, y: number, z: number, r
   const g = kit.group(p, x, y, z); kit.disk(g, '#6f5a44', r * 0.75, 0.08, 0, 0, 0, r, 12); kit.disk(g, '#a08a62', r * 0.8, 0.01, 0, 0.08, 0, r * 0.8, 12)
   for (let i = 0; i < 26; i++) { const a = i * 2.4, b = a + 1.2 + dice(i, 2), h = 0.02 + 0.08 * dice(i, 3); kit.rod(g, ['#8a7355', '#5f4d3b', '#9c8767'][i % 3], [Math.cos(a) * r * 0.95, h, Math.sin(a) * r * 0.95], [Math.cos(b) * r * 1.05, h + 0.03, Math.sin(b) * r * 1.05], 0.009) }
   return g
-}
-/** Finn from the crypt, or his wife with the child on her arm. About 1 tall, facing +z. */
-export function giant(kit: Kit, p: T.Object3D, stone = false, wife = false) {
-  const g = kit.live(p), c = (living: string) => (stone ? '#b9b4a8' : living), coat = c(wife ? '#8a4a5a' : '#6b5a3a'), skin = c('#d9a77f'), hair = c(wife ? '#b5762f' : '#8a4a26')
-  if (wife) kit.lathe(g, coat, [[0, 0], [0.24, 0], [0.17, 0.3], [0, 0.34]], 0, 0, 0, 12); else for (const s of [-1, 1]) { kit.rod(g, c('#4a4238'), [s * 0.1, 0.02, 0], [s * 0.09, 0.34, 0], 0.075); kit.ball(g, c('#3a322c'), 0.085, s * 0.1, 0.04, 0.05, 0.05, 0.12) }
-  kit.lathe(g, coat, [[0, 0], [0.19, 0], [0.21, 0.14], [0.15, 0.36], [0, 0.42]], 0, 0.28, 0, 12); kit.disk(g, c('#3f3226'), 0.205, 0.045, 0, 0.38, 0, 0.205, 14)
-  const head = kit.live(g, 0, 0.8, 0.02); kit.ball(head, skin, 0.15); kit.ball(head, hair, 0.16, 0, 0.035, -0.04, 0.14); kit.ball(head, skin, 0.035, 0, -0.01, 0.15); for (const s of [-1, 1]) { kit.ball(head, stone ? '#8b867b' : '#241d2b', 0.02, s * 0.055, 0.03, 0.137); kit.ball(head, wife ? hair : skin, 0.04, s * 0.15, wife ? -0.08 : 0, wife ? 0 : 0, wife ? 0.12 : 0.05) }
-  if (!wife) { kit.ball(head, hair, 0.12, 0, -0.12, 0.07, 0.13, 0.07); kit.box(head, hair, 0.16, 0.02, 0.03, 0, 0.055, 0.135) } else { kit.ball(g, c('#f1e6d0'), 0.075, 0.03, 0.52, 0.22, 0.1); kit.ball(g, skin, 0.055, 0.03, 0.63, 0.23) }
-  const arms = [-1, 1].map((s) => { const a = kit.live(g, s * 0.17, 0.62, 0); kit.rod(a, coat, [0, 0, 0], [s * 0.03, -0.3, 0], 0.062); kit.ball(a, skin, 0.066, s * 0.03, -0.34, 0); return a })
-  return { g, head, arms, hug(k: number) { arms.forEach((a, i) => { a.rotation.set(-1.5 * k - 0.7 * (wife ? 1 : 0), 0, (i ? -1 : 1) * 0.32 * (wife ? 1.5 : k)) }) } }
 }

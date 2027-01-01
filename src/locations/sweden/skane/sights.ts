@@ -4,7 +4,6 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import type { World3D } from '@/engine/world'
 import { doll, face, limb, show } from '../shared'
 import { ground } from './ground'
-import { cathedral } from './models'
 
 export type Cue = [number, () => void]
 export type Stage = Pick<World3D, 'kit' | 'root' | 'sound' | 'sparks' | 'act' | 'secret'>
@@ -130,38 +129,6 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
         folk.forEach(({ d, arm }, i) => { const k = hold(t, 9.1 + i * 0.16, 9.5 + i * 0.16, 12.8, 13.4); show(d, k, i ? 0.55 : 0.68); d.position.set(i ? 0.36 + ((i - 1) % 3) * 0.17 : 0.06, 0.02 + 0.06 * Math.abs(Math.sin(t * 7 + i)) * hold(t, 10, 10.2, 12.2, 12.6), i ? (i > 3 ? -0.18 : -0.36) : -0.56); face(d, 0.15 - i * 0.05, -1); arm.rotation.set(-2.7, 0, 0.45 * Math.sin(t * 8 + i)) }); if (folk[0].d.visible) artist.position.x = lerp(artist.position.x, -0.12, ramp(t, 9, 9.4))
       },
       focus: 0.105, look: [0, 0.46, -0.1], walk: [[0, 180, 27]], photo: 10.6,
-    })
-  }
-
-  // ---------- Lund Cathedral, and the clock inside it ----------
-  {
-    const s = spot('lund'), g = kit.live(root, s.x, s.y, s.z), nave = kit.group(g, 0.05, 0.02, -0.42); cathedral(kit, nave)
-    kit.disk(g, '#cbbfa6', 1.1, 0.04, 0, -0.02, 0, 1.08, 34); kit.disk(g, '#8fb957', 0.6, 0.012, 0.0, 0.018, -0.42, 0.6, 24).scale.set(1.55, 1, 0.62)
-    const box = kit.live(g), clock = kit.live(box), oak = '#6b4630', gold = '#e8bb4a', blue = '#23407c'
-    // Below the calendar, in the middle Mary, above the sun and the moon, on top two knights.
-    kit.box(clock, oak, 0.62, 0.06, 0.24); kit.box(clock, oak, 0.54, 0.46, 0.18, 0, 0.05, 0); kit.box(clock, '#8a5f3c', 0.64, 0.05, 0.27, 0, 0.5, 0); kit.box(clock, '#7d2f2a', 0.54, 0.24, 0.1, 0, 0.55, -0.04); kit.box(clock, '#8a5f3c', 0.6, 0.04, 0.22, 0, 0.77, 0); kit.box(clock, oak, 0.54, 0.54, 0.18, 0, 0.81, 0); kit.box(clock, '#8a5f3c', 0.62, 0.05, 0.24, 0, 1.33, 0)
-    const dial = (y: number, r: number, rings: [string, number][]) => rings.forEach(([c, k], i) => { kit.disk(clock, c, r * k, 0.012, 0, y, 0.088 + i * 0.006, r * k, 32).rotation.x = Math.PI / 2 }); dial(0.28, 0.215, [[gold, 1], ['#f3e6c4', 0.93], ['#b04a3a', 0.6], ['#f3e6c4', 0.54], [blue, 0.26]]); dial(1.08, 0.245, [[gold, 1], [blue, 0.94], ['#f3e6c4', 0.8], [blue, 0.62], ['#b04a3a', 0.3], [gold, 0.12]])
-    for (let i = 0; i < 24; i++) { const a = (i / 24) * TAU; kit.box(clock, i % 6 ? '#3a2a24' : '#a02c24', 0.012, i % 6 ? 0.025 : 0.04, 0.008, Math.sin(a) * 0.172, 1.08 + Math.cos(a) * 0.172 - 0.014, 0.112) } for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; kit.ball(clock, gold, 0.011, Math.sin(a) * 0.125, 1.08 + Math.cos(a) * 0.125, 0.118); kit.ball(clock, ['#b04a3a', blue][i % 2], 0.016, Math.sin(a) * 0.16, 0.28 + Math.cos(a) * 0.16, 0.112) }
-    for (const x of [-1, 1]) for (const y of [0.09, 0.47, 0.87, 1.29]) kit.ball(clock, gold, 0.024, x * 0.228, y, 0.1)
-    const sun = kit.live(clock, 0, 1.08, 0.13), moon = kit.live(clock, 0, 1.08, 0.126); kit.box(sun, gold, 0.014, 0.19, 0.01); kit.ball(sun, gold, 0.034, 0, 0.2, 0, 0.034, 0.012); kit.box(moon, '#e6ebf2', 0.012, 0.14, 0.008); kit.ball(moon, '#e6ebf2', 0.024, 0, 0.14, 0, 0.024, 0.012)
-    kit.lathe(clock, blue, [[0.05, 0], [0.03, 0.1], [0, 0.12]], 0, 0.56, 0.05, 10); kit.ball(clock, '#f0c09a', 0.022, 0, 0.69, 0.055); kit.ring(clock, gold, 0.032, 0.006, 0, 0.695, 0.045); kit.ball(clock, '#f0c09a', 0.013, 0.03, 0.645, 0.085)
-    const doors = [-1, 1].map((k) => { const d = kit.live(clock, k * 0.235, 0.56, 0.02); kit.box(d, gold, 0.012, 0.17, 0.09, 0, 0, 0.0); return d }), heralds = [-1, 1].map((k) => { const h = kit.live(clock, k * 0.17, 0.56, 0.085); kit.lathe(h, ['#b8322c', '#2f6fae'][k > 0 ? 1 : 0], [[0.026, 0], [0.018, 0.09], [0, 0.1]], 0, 0, 0, 8); kit.ball(h, '#f0c09a', 0.018, 0, 0.115, 0); const horn = kit.live(h, 0, 0.105, 0.016); kit.rod(horn, gold, [0, 0, 0], [0, 0, 0.1], 0.006); kit.cone(horn, gold, 0.02, 0.03, 0, 0, 0.12, 8).rotation.x = -Math.PI / 2; return { h, horn } })
-    const knights = [-1, 1].map((k) => { const h = kit.live(clock, k * 0.13, 1.38, 0); kit.box(h, k < 0 ? '#e9e4d6' : blue, 0.05, 0.1, 0.05, -0.018, 0, 0); kit.box(h, k < 0 ? '#e9e4d6' : blue, 0.036, 0.1, 0.05, 0.022, 0, 0); kit.lathe(h, k < 0 ? '#d9b34a' : blue, [[0.055, 0], [0.05, 0.09], [0, 0.12]], 0, 0.09, 0, 10); kit.ball(h, '#c9d0d6', 0.036, 0, 0.225, 0, 0.042); kit.cone(h, k < 0 ? '#b8322c' : '#dfe5e8', 0.015, 0.06, 0, 0.26, 0, 5); const sword = kit.live(h, -k * 0.045, 0.17, 0.02); kit.rod(sword, '#dfe5e8', [0, 0, 0], [0, 0.2, 0], 0.01); kit.rod(sword, gold, [-0.025, 0.035, 0], [0.025, 0.035, 0], 0.007); return { sword, k } })
-    const kings = Array.from({ length: 6 }, (_, i) => { const lord = i % 2 === 0, o = kit.live(box), body = kit.live(o); kit.lathe(body, ['#7a2f8a', '#c9a24a', '#2f7a5a', '#b04a3a', '#d8402f', '#4a6a9a'][i], [[0.036, 0], [0.024, 0.09], [0, 0.12]], 0, 0, 0, 8); kit.ball(body, ['#f0c09a', '#d9a878', '#a8703f', '#f0c09a', '#e0b08a', '#7a4f34'][i], 0.022, 0, 0.13, 0); if (lord) { kit.disk(body, '#ffd45a', 0.02, 0.022, 0, 0.145, 0, 0.026, 8); kit.box(body, '#ffd45a', 0.026, 0.026, 0.026, 0.03, 0.075, 0) } else kit.ball(body, '#4a3526', 0.022, 0, 0.14, -0.004, 0.018); return { o, body, lord } })
-    const crowd = Array.from({ length: 7 }, (_, i) => doll(kit, g, ['#3f78b5', '#e0b84c', '#c9503f', '#5f8a5a', '#8a5fa8', '#e8e2d4', '#e58a2e'][i], { hair: ['#6d4630', '#e2c069', '#23232b', '#c9c5bd'][i % 4] })), HOME = [[-0.75, 0.3], [0.82, 0.18], [-0.55, 0.75], [0.5, 0.7], [-0.92, -0.1], [0.75, 0.55], [0.1, 0.85]]
-    const HITS = Array.from({ length: 12 }, (_, i) => 2.1 + i * 0.26), FX = 0, FZ = 0.12
-    act('lund', g, {
-      seconds: 15,
-      cues: [[0.4, () => sound.hiss({ from: 180, to: 400, dur: 1.3, vol: 0.14 })], ...HITS.map((q): Cue => [q, () => { sound.note(79, { voice: 'bell', dur: 0.35, vol: 0.13 }); sound.note(55, { voice: 'bell', dur: 0.5, vol: 0.07 }) }]), [5.8, () => sound.tune('60:.5 65:.5 69:.5 72:1', { bpm: 210, voice: 'brass', vol: 0.12 })], [6.9, () => sound.tune('65 65:2 65 69:2 70 72:2 74 72:2 72 65:2 65 69:2 70 72:2 74 72:3', { bpm: 330, voice: 'organ', vol: 0.11 })]],
-      play(t) {
-        // The clock comes out for once, so that everybody can see. Noon: twelve blows, two trumpets, three kings.
-        const out = ramp(t, 0.4, 1.7) * (1 - ramp(t, 13.4, 14.7)); box.visible = t > 0.3 && t < 14.7; box.position.set(lerp(-0.75, FX, out), 0.02, lerp(-0.42, FZ, out)); box.rotation.y = lerp(-Math.PI / 2, 0, out); box.scale.setScalar(lerp(0.12, 0.86, ramp(out, 0.05, 1)))
-        knights.forEach(({ sword, k }, i) => { const hit = HITS.reduce((m, q) => m + hop(t, q - 0.13, q + 0.13), 0); sword.rotation.z = k * (-0.05 + 0.75 * hit) + (i ? 0 : 0) }); sun.rotation.z = -0.5 * (1 - ramp(t, 1, 2.1)) - 0.05 * part(t, 2, 13); moon.rotation.z = 2.2 - 0.05 * t
-        doors.forEach((d, i) => { d.rotation.y = (i ? -1 : 1) * 1.3 * hold(t, 6.2, 6.7, 12, 12.5) }); heralds.forEach(({ horn }) => { horn.rotation.x = 1.1 - 1.4 * hold(t, 5.5, 5.8, 11.6, 12.1) })
-        kings.forEach(({ o, body, lord }, i) => { const k = part(t, 6.6 + i * 0.42, 10 + i * 0.42), a = lerp(-1, 1, k); o.visible = k > 0 && k < 1; o.position.set(a * 0.235, 0.555, 0.1 + 0.055 * (1 - a * a)); o.rotation.y = Math.PI / 2; o.scale.setScalar(1.15 * hold(k, 0, 0.06, 0.94, 1)); const bow = lord ? hold(k, 0.36, 0.44, 0.54, 0.64) : 0; body.rotation.set(0, -1.5 * bow, 0); body.rotation.x = 0.75 * bow; body.position.y = 0.008 * Math.abs(Math.sin(k * 40)) * (1 - bow) })
-        crowd.forEach((d, i) => { const come = hold(t, 0.8 + i * 0.1, 2 + i * 0.1, 13.2, 14.6), a = -0.9 + i * 0.3, x = lerp(HOME[i][0], Math.sin(a) * 0.62, come), z = lerp(HOME[i][1], 0.18 + Math.cos(a) * 0.62, come); d.scale.setScalar(0.52); d.position.set(x, 0.02 + 0.03 * Math.abs(Math.sin(t * 9 + i)) * (come > 0 && come < 1 ? 1 : 0) + 0.04 * Math.abs(Math.sin(t * 9 + i)) * hold(t, 12, 12.2, 13, 13.2), z); const turn = i * 1.7; d.rotation.y = lerp(turn, Math.atan2(-Math.sin(a), -Math.cos(a)) + (i > 3 ? TAU : 0), come); d.rotation.x = -0.12 * come })
-      },
-      focus: 0.105, look: [0, 0.76, 0.15], walk: [[0, 0, 20], [5.5, 0, 20], [6.8, 0, 17, 0.8], [12, 0, 17, 0.8], [13, 0, 22]], photo: 8.9,
     })
   }
   void boing

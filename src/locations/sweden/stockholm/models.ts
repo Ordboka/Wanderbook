@@ -57,36 +57,21 @@ function old(kit: Kit, p: T.Object3D, x: number, z: number, h: number, i: number
   for (const s of [-1, 1]) { const r = kit.box(g, ROOFS[i % 4], w * 0.72, 0.014, 0.14, s * a * 0.62, h + up * 0.34, 0); r.rotation.z = -s * 0.95 }
   for (let f = 0; f < Math.floor(h / 0.055); f++) for (const s of [-1, 1]) for (const d of [-1, 1]) kit.box(g, dice(i + f, s * 3 + d) > 0.35 ? kit.window : '#4b5a68', 0.02, 0.028, 0.006, s * w * 0.23, 0.02 + f * 0.055, d * 0.076)
 }
-/** The red-brick tower with its three crowns, and the hall behind it. */
-export function cityHall(kit: Kit, p: T.Object3D, x: number, y: number, z: number) {
-  const g = kit.group(p, x, y, z); g.scale.setScalar(1.5); const brick = '#9c4a35', copper = '#7fb39c', gold = '#f0c23a'
-  kit.box(g, '#8f8a80', 0.62, 0.03, 0.36, 0.2, -0.01, -0.02); kit.box(g, brick, 0.42, 0.17, 0.26, 0.24, 0, -0.03); const roof = kit.cut(g, copper, [[-0.15, 0], [0.15, 0], [0, 0.09]], 0.44, 0.24, 0.17, -0.03); roof.rotation.y = Math.PI / 2
-  for (let i = 0; i < 6; i++) kit.box(g, kit.window, 0.028, 0.09, 0.012, 0.08 + i * 0.065, 0.05, 0.1)
-  kit.cut(g, brick, [[-0.075, 0], [0.075, 0], [0.062, 0.72], [-0.062, 0.72]], 0.14); kit.box(g, copper, 0.15, 0.02, 0.15, 0, 0.71, 0)
-  for (const a of [-1, 1]) for (const b of [-1, 1]) kit.rod(g, copper, [a * 0.045, 0.72, b * 0.045], [a * 0.038, 0.84, b * 0.038], 0.01)
-  kit.cone(g, copper, 0.065, 0.07, 0, 0.83, 0, 8); kit.rod(g, gold, [0, 0.88, 0], [0, 1.03, 0], 0.008)
-  for (const [a, b] of [[0, 0], [1, 0], [-1, 0]]) { const c = kit.group(g, a * 0.045, 0.98 + (a ? -0.03 : 0.025), b); kit.disk(c, gold, 0.02, 0.014, 0, 0, 0, 0.024, 8); for (let i = 0; i < 4; i++) kit.cone(c, gold, 0.008, 0.02, Math.cos(i * 1.57) * 0.017, 0.012, Math.sin(i * 1.57) * 0.017, 4) }
-}
-/** The three parts of it, on their level spots. */
-export function city(kit: Kit, root: T.Object3D, { norr, gamla, soder }: Record<'norr' | 'gamla' | 'soder', { x: number; y: number; z: number; r: number }>) {
+/** The parts north and south of the old town, which stands between them on rocks of its own (stockholm/landmark.ts). */
+export function city(kit: Kit, root: T.Object3D, { norr, soder }: Record<'norr' | 'soder', { x: number; y: number; z: number; r: number }>) {
   const quay = (s: typeof norr, c = '#b5aea2') => kit.disk(root, c, s.r + 0.05, 0.16, s.x, s.y - 0.15, s.z, s.r + 0.03, 40)
-  quay(norr); quay(gamla); quay(soder)
-  // The old town: a heap of narrow houses in warm colours, and the thin dark spire of the church that German merchants built.
-  for (let i = 0; i < 19; i++) { const inner = i > 12, a = (i / (inner ? 6 : 13)) * TAU, r = inner ? 0.12 : gamla.r - 0.065; old(kit, root, gamla.x + Math.cos(a) * r, gamla.z + Math.sin(a) * r, 0.2 + 0.09 * dice(i, 2) + (inner ? 0.1 : 0), i, gamla.y, inner ? i * 1.3 : Math.PI / 2 - a, 0.125) }
-  kit.box(root, '#8a3f30', 0.08, 0.42, 0.1, gamla.x, gamla.y, gamla.z); kit.cone(root, '#39413f', 0.058, 0.42, gamla.x, gamla.y + 0.42, gamla.z, 6)
-  const blocks = (s: typeof norr, n: number, skip: (x: number, z: number) => boolean) => { for (let i = 0, done = 0; i < 160 && done < n; i++) { const a = i * 2.4, d = Math.sqrt(i / 34) * s.r, x = Math.cos(a) * d, z = Math.sin(a) * d; if (d > s.r - 0.12 || skip(x, z)) continue; done++; const h = 0.17 + 0.15 * dice(i, 4); if (i % 3) kit.block(root, TOWN[(i * 3) % 7], 0.18, h, 0.16, s.x + x, s.z + z, { y: s.y, floors: Math.round(h / 0.07), bays: 2, roof: ROOFS[i % 4], turn: 0.1 * (i % 3) }); else old(kit, root, s.x + x, s.z + z, h, i, s.y, i, 0.16) } }
-  const hall = { x: norr.x - 0.52, z: norr.z + 0.4 }
-  blocks(norr, 27, (x, z) => (Math.abs(norr.x + x - hall.x - 0.25) < 0.55 && Math.abs(norr.z + z - hall.z) < 0.33) || Math.hypot(x - 0.24, z + 0.16) < 0.2)
-  cityHall(kit, root, hall.x, norr.y, hall.z)
+  quay(norr); quay(soder)
+  const blocks = (s: typeof norr, n: number, skip: (x: number, z: number) => boolean) => { const built: [number, number][] = []; for (let i = 0; i < 700 && built.length < n; i++) { const a = i * 2.4, d = Math.sqrt(i / 700) * s.r, x = Math.cos(a) * d, z = Math.sin(a) * d; if (d > s.r - 0.12 || skip(x, z) || built.some(([p, q]) => Math.hypot(p - x, q - z) < 0.25)) continue; built.push([x, z]); const h = 0.17 + 0.15 * dice(i, 4); if (i % 3) kit.block(root, TOWN[(i * 3) % 7], 0.18, h, 0.16, s.x + x, s.z + z, { y: s.y, floors: Math.round(h / 0.07), bays: 2, roof: ROOFS[i % 4], turn: 0.1 * (i % 3) }); else old(kit, root, s.x + x, s.z + z, h, i, s.y, i, 0.16) } }
+  blocks(norr, 32, (x, z) => Math.abs(z + 0.28 - x * 0.6) < 0.21 && x > -0.14 && x < 0.64)
   // Five towers from the time when everything had to be modern.
-  for (let i = 0; i < 5; i++) kit.block(root, i % 2 ? '#cfd6d8' : '#e3e7e6', 0.1, 0.5, 0.07, norr.x + 0.1 + i * 0.075, norr.z - 0.24 + i * 0.06, { y: norr.y, floors: 7, bays: 2, roof: '#8f979c' })
+  for (let i = 0; i < 5; i++) kit.block(root, i % 2 ? '#cfd6d8' : '#e3e7e6', 0.1, 0.5, 0.07, norr.x + i * 0.125, norr.z - 0.28 + i * 0.075, { y: norr.y, floors: 7, bays: 2, roof: '#8f979c' })
   blocks(soder, 19, (x, z) => Math.hypot(x - 0.18, z - 0.26) < 0.36)
   const ball = kit.group(root, soder.x + 0.19, soder.y, soder.z + 0.28); ball.scale.setScalar(1.45); kit.disk(ball, '#c9cdd0', 0.17, 0.05); kit.ball(ball, '#f7f9fa', 0.17, 0, 0.18, 0); for (const y of [0.1, 0.18, 0.26]) { const r = Math.sqrt(0.17 ** 2 - (y - 0.18) ** 2); kit.ring(ball, '#cfd8dc', r + 0.001, 0.004, 0, y, 0).rotation.x = Math.PI / 2 }
 }
 /** A red cottage right at the water with its own jetty along +z, and a boat. For the shores of every island. */
 export function summerhouse(kit: Kit, p: T.Object3D, x: number, y: number, z: number, turn: number, i: number, reach: number) {
   const g = kit.group(p, x, y, z); g.rotation.y = turn; home(kit, g, i % 4 === 2 ? 'ochre' : 'falu', 0, 0, { w: 0.2, d: 0.26, h: 0.15, i }); kit.box(g, '#a59a90', 0.19, 0.16, 0.25, 0, -0.16, 0) // on stone, for the slope
-  const j = jetty(kit, g, reach, 0.075); j.position.set(0.03, -y - 0.01, 0.16)
+  const j = jetty(kit, g, reach, 0.075); j.position.set(0.03, -y + 0.003, 0.16)
   if (i % 3 !== 1) { const b = kit.group(g, 0.13, -y, 0.1 + reach); b.rotation.y = Math.PI / 2; b.scale.setScalar(0.26); kit.area(b, ['#ffffff', '#2f5f8f', '#c9975c'][i % 3], [[-0.5, -0.17], [0.2, -0.17], [0.5, 0], [0.2, 0.17], [-0.5, 0.17]], { y: -0.06, h: 0.2, soft: false }); kit.box(b, '#8a6a4c', 0.1, 0.03, 0.3, -0.1, 0.14, 0) }
   if (i % 4 === 0) flag(kit, g, -0.21, -0.06, 0.2, 1.2).scale.setScalar(0.42)
 }

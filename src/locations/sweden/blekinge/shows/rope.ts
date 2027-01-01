@@ -15,8 +15,8 @@ export default defineFinale({
 
   // A ropemaker walks backwards, as he always does: out of the house, off the quay and into a boat. The rope becomes the name, a warship is tied to the end of it, and sets sail. The other end is still in the house.
   show(stage) {
-    const { kit, root, sound, sparks, target } = stage, s = ground().spot('ropewalk'), HZ = s.z + 0.3, FL = s.y + 0.027
-    hush(stage); away(root, target('ropewalk'))
+    const { kit, root, sound, sparks } = stage, s = ground().spot('karlskrona'), HZ = s.z + 0.3, FL = s.y + 0.027
+    hush(stage); for (const o of root.parent?.children ?? []) if (`${o.userData.door}`.endsWith('karlskrona') || o.name === 'streets') away(root, o)
     const name = onLand(stage, NAME, () => 0.02, BAY), line = pen(name.strokes, 0.02), K = name.size
     const OUT = 2.5, OFF = 3.15, GO = 3.5, DONE = 11.6, SAIL = 12.4, TAUT = 13.5, JERK = 14.0, END = 19
 

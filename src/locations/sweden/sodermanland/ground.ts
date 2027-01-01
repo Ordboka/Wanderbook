@@ -1,4 +1,5 @@
 // Södermanland: a great lake in the north, a smaller one in the west, a skerry coast in the south-east, and fields, oaks and manors between.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Coord, type Plan } from '../land'
 import border from './border.json'
@@ -36,8 +37,7 @@ const plan = {
     [58.8, 16.79, 4], [58.86, 17.24, 4], [58.83, 16.52, 4], [59.15, 16.03, 3], [59.28, 16.67, 3], [59.23, 16.95, 3], [59.36, 17.2, 4], [59.07, 16.83, 4], [58.91, 16.63, 3], [58.87, 16.7, 3], [58.64, 16.8, 4], [59.07, 17.14, 3], [59.09, 16.98, 3], [59.08, 16.2, 3], [59.29, 15.97, 3], [59.2, 16.8, 3], [59.42, 16.8, 3], [58.93, 16.35, 3], [58.98, 17.1, 3], [58.78, 17.3, 3], [59.33, 16.75, 3], [58.95, 16.05, 3], [59.15, 16.25, 2], [58.7, 16.6, 3], [59.43, 17.0, 3], [58.9, 16.95, 3],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 // ---------- fields that end where the triangles end, as in Skåne, but smaller and with woods in between ----------
 export const STEP = 0.2

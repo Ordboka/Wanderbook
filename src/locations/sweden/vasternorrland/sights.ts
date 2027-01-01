@@ -1,12 +1,12 @@
 // What the big things on the map do when somebody reads about them.
 import * as T from 'three'
-import { TAU, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
+import { TAU, dice, hold, hop, lerp, part, ramp, smooth } from '@/engine/ease'
 import type { P3 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { patch } from '../jamtland/models'
 import { doll, face, home, limb, rowboat, show } from '../shared'
 import { NORTH, SOUTH, ground } from './ground'
-import { BEACH, bellows, birch, brickChurch, dragon, palace, pylon, skule, type Palace } from './models'
+import { BEACH, bellows, birch, pylon, skule } from './models'
 
 export type Cue = [number, () => void]
 export type Stage = Pick<World3D, 'kit' | 'root' | 'sound' | 'sparks' | 'act' | 'secret'>
@@ -29,7 +29,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
     for (let i = 0; i < 34; i++) { const a = i * 2.4, r = 0.4 * Math.sqrt((i + 0.5) / 34), x = Math.cos(a) * r, z = Math.sin(a) * r * 0.95; if (skule(x, z) > BEACH + 0.03) kit.spruce(mount, x, z, 0.2 + 0.09 * dice(i, 2), skule(x, z) - 0.01, { color: ['#2c5f48', '#356a48', '#27543e'][i % 3] }) }
     for (let i = 0, n = 0; i < 260 && n < 42; i++) { const a = dice(i, 11) * TAU, r = 0.62 + 0.6 * dice(i, 12), x = Math.cos(a) * r, z = Math.sin(a) * r, y = skule(x, z), e = 0.05, steep = Math.hypot(skule(x + e, z) - skule(x - e, z), skule(x, z + e) - skule(x, z - e)) / 0.1; if (steep > 0.9 || y > 0.8 || (z > 0.45 && Math.abs(x) < 0.75) || land.floor(s.x + x, s.z + z) > s.y + y + 0.03) continue; n++; if (i % 3) kit.spruce(mount, x, z, 0.24 + 0.1 * dice(i, 3), y, { color: ['#2c5f48', '#356a48'][i % 2] }); else birch(kit, mount, x, y, z, 0.27, i) }
     // Two farms at the foot, and the blue lights that show where the beach was.
-    const farms = kit.live(mount); home(kit, farms, 'falu', -0.42, 0.98, { w: 0.15, d: 0.22, h: 0.12, turn: 1.2, y: 0.01 }); home(kit, farms, 'shed', -0.12, 1.06, { w: 0.13, d: 0.17, h: 0.09, turn: 1.5, y: 0.01, i: 1 }); home(kit, farms, 'ochre', 0.5, 0.97, { w: 0.15, d: 0.2, h: 0.13, turn: -0.4, y: 0.01 })
+    const farms = kit.live(mount); home(kit, farms, 'falu', -0.46, 0.97, { w: 0.15, d: 0.22, h: 0.12, turn: 1.2, y: 0.01 }); home(kit, farms, 'shed', -0.06, 1.07, { w: 0.13, d: 0.17, h: 0.09, turn: 1.5, y: 0.01, i: 1 }); home(kit, farms, 'ochre', 0.5, 0.97, { w: 0.15, d: 0.2, h: 0.13, turn: -0.4, y: 0.01 })
     const shore = Array.from({ length: 46 }, (_, i): P3 => { const a = (i / 46) * TAU; let r = 0.2; while (r < 0.8 && skule(Math.cos(a) * r, Math.sin(a) * r) > BEACH - 0.03) r += 0.01; return [Math.cos(a) * r, BEACH - 0.015, Math.sin(a) * r] })
     shore.forEach(([x, y, z], i) => { kit.ball(mount, i % 3 ? '#d9cbbd' : '#c4b2a4', 0.024 + 0.012 * dice(i, 1), x * 1.02, y - 0.012, z * 1.02, 0.018); if (i % 2 === 0 && z > -0.2) kit.ball(mount, kit.glow('#3f8fff', '#a9c4dc', 2), 0.013, x * 1.05, y + 0.012, z * 1.05) })
     const cast = kit.live(g), sea = kit.live(cast), foam = kit.live(cast), ice = kit.live(cast), blue = kit.water('#2f7fa0', '#a5dbe2'), LOW = -(BEACH - 0.05), R = 1.3
@@ -64,7 +64,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
 
   // ---------- the High Coast Bridge: winter, summer and an accordion ----------
   {
-    const s = spot('bridge'), d = deck(), mid = V((d.ax + d.bx) / 2, 0, (d.az + d.bz) / 2), turn = Math.atan2(-(d.bz - d.az), d.bx - d.ax), g = kit.live(root, mid.x, 0, mid.z), W = 0.2, H = 1.12, half = d.long / 2, L = half * 0.93, TOWER = half * 0.63, y = (x: number) => d.y((x / half + 1) / 2); g.rotation.y = turn
+    const s = spot('bridge'), d = deck(), mid = V((d.ax + d.bx) / 2, 0, (d.az + d.bz) / 2), turn = Math.atan2(-(d.bz - d.az), d.bx - d.ax), g = kit.live(root, mid.x, 0, mid.z), W = 0.28, H = 1.12, half = d.long / 2, L = half * 0.93, TOWER = half * 0.63, y = (x: number) => d.y((x / half + 1) / 2); g.rotation.y = turn
     for (const e of [-1, 1]) {
       const t = kit.group(g, e * TOWER, 0, 0); pylon(kit, t, H, W, y(e * TOWER)); kit.box(g, '#b9b5ac', 0.12, y(e * half) - 0.015, W * 1.15, e * (half + 0.0), 0, 0).position.y = 0
       // The cables: down to the ground at the ends, and nearly down to the road in the middle.
@@ -96,42 +96,6 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
       focus: 0.092, look: [0, 0.78, 0], walk: [[0, 38, 20]], photo: 9.0,
     })
     void s
-  }
-
-  // ---------- the Stone Town ----------
-  {
-    const s = spot('stone'), g = kit.live(root, s.x, s.y, s.z); kit.disk(g, '#cfc3ae', 1.2, 0.02, 0, 0.0, 0, 1.2, 40)
-    for (const z of [-0.47, 0.06]) kit.box(g, '#b3a792', 2.1, 0.006, 0.07, 0, 0.018, z); for (const x of [-0.42, 0.44]) kit.box(g, '#b3a792', 0.07, 0.006, 1.7, x, 0.019, -0.1)
-    const LOTS: [x: number, z: number, turn: number, wall: string, look: Palace][] = [
-      [-0.16, -0.72, 0, '#e8d3a4', { w: 0.4, h: 0.36, towers: [1] }], [0.22, -0.74, 0, '#c98a6c', { w: 0.28, h: 0.4, towers: [0], floors: 4 }], [0.72, -0.66, 0, '#d9c3a0', { w: 0.36, h: 0.34, towers: [-1], dome: true }],
-      [-0.74, -0.2, 0, '#b8694f', { w: 0.44, h: 0.38, towers: [1] }], [-0.18, -0.2, 0, '#f1e6cc', { w: 0.36, h: 0.42, towers: [-1, 1], roof: '#6b5a56' }], [0.21, -0.2, 0, '#8f9a94', { w: 0.32, h: 0.38, towers: [0], dome: true }], [0.76, -0.2, 0, '#d7a86c', { w: 0.42, h: 0.42, towers: [-1] }],
-      [-0.86, 0.36, Math.PI / 2, '#ecdcb8', { w: 0.4, h: 0.32, towers: [-1], dome: true }], [0.88, 0.36, -Math.PI / 2, '#bf7a5c', { w: 0.4, h: 0.32, towers: [1] }],
-    ]
-    const built = LOTS.map(([x, z, turn, wall, look], i) => { const h = kit.live(g, x, 0.015, z), p = palace(kit, h, wall, look); p.rotation.y = turn; return { h, x, z, tall: (look.h ?? 0.36) + 0.5, at: 4.1 + [3, 5, 7, 1, 0, 2, 4, 6, 8][i] * 0.58 } }), church = kit.live(g, -0.72, 0.015, -0.68); brickChurch(kit, church)
-    built.push({ h: church, x: -0.72, z: -0.68, tall: 1.05, at: 4.1 + 9 * 0.58 })
-    // The square with its fountain, some trees that are just out, and the dragons.
-    kit.disk(g, '#bcb4a4', 0.15, 0.035, 0, 0.015, 0.4, 0.15, 20); kit.disk(g, kit.water('#4f9ab8', '#c5e8ee'), 0.125, 0.012, 0, 0.044, 0.4, 0.125, 20); kit.disk(g, '#5d7a6c', 0.02, 0.15, 0, 0.04, 0.4, 0.014, 8); kit.disk(g, '#5d7a6c', 0.03, 0.014, 0, 0.17, 0.4, 0.075, 14); kit.ball(g, '#5d7a6c', 0.024, 0, 0.205, 0.4, 0.034)
-    for (const [x, z, i] of [[-0.42, 0.24, 0], [0.42, 0.24, 1], [-0.5, 0.98, 2], [0.52, 0.98, 3], [-0.98, 0.72, 4], [1.0, 0.68, 5]]) birch(kit, g, x, 0.01, z, 0.3, i)
-    const HERD: [number, number, number, string, string, string][] = [[-0.34, 0.68, 0.35, '#3f8fc4', '#ffe9a8', '#e2553a'], [0.36, 0.7, -0.3, '#5fae5a', '#fff3cf', '#f2b832'], [0.02, 0.92, 0.05, '#d9508a', '#ffe3ea', '#5b4fb0']], herd = HERD.map(([x, z, turn, ...c]) => { kit.disk(g, '#8d857a', 0.12, 0.03, x, 0.015, z, 0.11, 16); const o = dragon(kit, g, ...c); o.position.set(x, 0.045, z); o.scale.setScalar(0.62); o.rotation.y = turn; return o })
-    const cast = kit.live(g), soil = kit.live(cast), SPOTS: [number, number][] = Array.from({ length: 13 }, (_, i) => [-0.78 + (i % 5) * 0.39 + (i > 9 ? 0.2 : i > 4 ? 0.1 : 0), [-0.6, -0.12, -0.34][Math.floor(i / 5)] + 0.04 * Math.sin(i * 5)]); kit.disk(soil, '#8f8472', 1.16, 0.008, 0, 0.018, 0, 1.16, 40)
-    const tents = SPOTS.map(([x, z], i) => { const q = kit.live(cast, x, 0.025, z); kit.cut(q, i % 2 ? '#f4eedd' : '#e8dfc8', [[-0.12, 0], [0.12, 0], [0, 0.17]], 0.22); kit.cut(q, '#6b5a48', [[-0.035, 0], [0.035, 0], [0, 0.1]], 0.225); q.rotation.y = 0.5 * Math.sin(i * 3); return q })
-    const COATS = ['#5b6f8f', '#a8553c', '#6f7f5a', '#7a4a5c', '#8a6a4c', '#4f5a68'], folk = Array.from({ length: 11 }, (_, i) => { const her = i % 2 === 0, d = doll(kit, cast, COATS[i % 6], { hair: ['#6d4630', '#c9a25a', '#4a3526'][i % 3], ...(her ? { skirt: COATS[(i + 2) % 6], scarf: i % 4 ? undefined : '#e9dcc0' } : { trousers: '#3f3a38', hat: '#3a3230' }) }); return { d, arm: limb(kit, d, COATS[i % 6], 1) } })
-    const boss = doll(kit, cast, '#2f3440', { trousers: '#2f3440', hat: '#1d1f26', tall: true }), point = limb(kit, boss, '#2f3440', 1), plan = kit.live(boss, -0.02, 0.24, 0.15); kit.box(plan, '#cfe0ea', 0.26, 0.17, 0.008); for (const [x, h] of [[-0.07, 0.07], [0, 0.11], [0.07, 0.08]]) kit.box(plan, '#2f5f8a', 0.045, h, 0.006, x, 0.025, 0.004); plan.rotation.x = -0.5
-    const homes = folk.map((_, i): [number, number] => [-0.66 + i * 0.132, 0.24 + 0.09 * (i % 3) + (Math.abs(i - 5) < 2 ? -0.08 : 0)])
-    act('stone', g, {
-      seconds: 15.5, solo: true,
-      cues: [[0.4, () => sound.tune('57:1.5 60 59:.5 57:2', { bpm: 110, voice: 'glass', vol: 0.09 })], [3.2, () => sound.hiss({ from: 2200, to: 1500, dur: 0.4, vol: 0.09 })], ...built.map(({ at, x, z }, i): Cue => { const n = Math.round((at - 4.1) / 0.58); void i; return [at + 0.3, () => { sound.note(48 + [0, 2, 4, 5, 7, 9, 11, 12, 14, 16][n], { voice: 'brass', dur: 0.4, vol: 0.11 }); sound.note(36, { voice: 'wood', dur: 0.2, vol: 0.2 }); sparks.burst(V(s.x + x, s.y + 0.08, s.z + z), { n: 9, colors: ['#d8ccb6', '#bfb29a'], up: 0.7, speed: 0.6 }) }] }), [10.9, () => sound.tune('60:.5 64:.5 67:.5 64:.5 65:.5 69:.5 72 67:.5 71:.5 74:.5 71:.5 72:2', { bpm: 210, voice: 'wood', vol: 0.15 })], ...[11.2, 11.8, 12.4, 13].map((q): Cue => [q, () => sound.note(40, { voice: 'wood', dur: 0.12, vol: 0.16 })])],
-      play(t) {
-        // Afterwards there was a field of tents. Then the man with the drawing, and a town that was in a hurry. The dragons came much later, and like it here.
-        cast.visible = t > 0; const flat = hold(t, 0, 0.7, 3.8, 9.9); show(soil, hold(t, 0.1, 0.5, 9.4, 10.6)); soil.scale.y = 1
-        built.forEach(({ h, tall, at }) => { const k = t < at ? 1 - ramp(t, 0.02, 0.75) : pop(part(t, at, at + 0.6)), up = t <= 0 ? 1 : k; h.position.y = 0.015 - tall * (1 - up); h.visible = up > 0.01 }); void flat
-        tents.forEach((q, i) => { const [x, z] = SPOTS[i], off = built.reduce((m, b) => Math.min(m, Math.hypot(b.x - x, b.z - z) < 0.42 ? b.at - 0.35 : 9), 9); show(q, hold(t, 0.6 + i * 0.05, 1 + i * 0.05, off, off + 0.35)) })
-        folk.forEach(({ d, arm }, i) => { const [x, z] = homes[i], joy = hold(t, 10.7, 10.9, 14, 14.3), from = SPOTS[i % 13], k = ramp(t, 2.4 + 0.1 * i, 3.6 + 0.1 * i); show(d, hold(t, 0.9 + i * 0.06, 1.3 + i * 0.06, 14.3, 15), 0.42); d.position.set(lerp(from[0] + 0.05, x, k), 0.025 + 0.05 * joy * Math.abs(Math.sin(t * 7 + i)) + 0.02 * Math.abs(Math.sin(t * 9 + i)) * (k > 0 && k < 1 ? 1 : 0), lerp(from[1] + 0.19, z, k)); d.rotation.y = lerp(0.3 * Math.sin(i), Math.PI, ramp(t, 3.6, 4)) - Math.PI * ramp(t, 10.3, 10.8); arm.rotation.x = -2.8 * joy })
-        show(boss, hold(t, 2.4, 2.8, 14.2, 14.9), 0.66); boss.position.set(0.02 + 0.55 * ramp(t, 9.8, 10.8), 0.025, lerp(0.95, 0.62, ramp(t, 2.6, 3.4))); boss.rotation.y = 0.15 + 0.4 * Math.sin(t * 1.6) * hold(t, 4, 4.3, 9.6, 10); point.rotation.x = -1.5 - 1.2 * Math.max(0, Math.sin(t * 5.4)) * hold(t, 3.8, 4, 9.6, 10)
-        herd.forEach((o, i) => { const [x, z, turn] = HERD[i], here = t <= 0 ? 1 : 1 - ramp(t, 0.05, 0.4) + ramp(t, 10.3 + i * 0.25, 10.8 + i * 0.25), dance = hold(t, 11, 11.2, 13.9, 14.3); show(o, Math.min(1, here), 0.62); o.position.set(x, 0.045 + 0.13 * dance * Math.abs(Math.sin((t - 11) * 5.2 + i)), z); o.rotation.y = turn + dance * Math.sin(t * 2.6) * 0.9; o.wings.forEach((w, j) => { w.rotation.y = (j ? 1 : -1) * (0.45 + 0.7 * dance * Math.sin(t * 16)) }) })
-      },
-      focus: 0.085, look: [0, 0.34, 0.12], walk: [[0, 0, 36]], photo: 12.1,
-    })
   }
   void smooth; void face
 }

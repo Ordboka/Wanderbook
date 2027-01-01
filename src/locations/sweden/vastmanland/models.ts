@@ -1,8 +1,8 @@
-// The things of Västmanland: mine horses, workers on bicycles, cars with fins, a robot, two fish, and what stands in the towns.
+// The things of Västmanland: mine horses, workers on bicycles, cars with fins, a robot, two fish, and what stands about.
 import * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
-import { FALU, WHITE, home } from '../shared'
+import { FALU, home } from '../shared'
 
 type P = T.Object3D
 export const BRICK = '#a4523c', TILE = '#8f4f3c', IRON = '#3b3a42', ROBOT = '#f0701e'
@@ -80,33 +80,6 @@ export function church(kit: Kit, p: P, x: number, z: number, y: number, size = 1
   kit.box(g, wall, 0.17, 0.36, 0.17, -0.15, 0, 0); kit.cone(g, '#5a6f66', 0.13, spire, -0.15, 0.36, 0, 4).rotation.y = Math.PI / 4; kit.ball(g, '#e2b04a', 0.012, -0.15, 0.37 + spire, 0); for (const s of [-1, 1]) { for (const u of [0.02, 0.12, 0.22]) kit.box(g, kit.window, 0.03, 0.08, 0.01, u, 0.05, s * 0.1); kit.box(g, IRON, 0.04, 0.06, 0.01, -0.15, 0.25, s * 0.085) }
   return g
 }
-/** Västerås Cathedral: brick, and a spire of copper on a square tower. */
-export function cathedral(kit: Kit, p: P) {
-  const g = kit.group(p); kit.box(g, BRICK, 0.8, 0.24, 0.42); const r = kit.cut(g, '#5d5660', [[-0.23, 0], [0.23, 0], [0, 0.2]], 0.78, 0.02, 0.24, 0); r.rotation.y = Math.PI / 2; kit.disk(g, BRICK, 0.17, 0.24, 0.42, 0, 0, 0.17, 8)
-  kit.box(g, BRICK, 0.24, 0.62, 0.24, -0.42, 0, 0); kit.disk(g, '#6f9a86', 0.17, 0.05, -0.42, 0.62, 0, 0.12, 4).rotation.y = Math.PI / 4; kit.box(g, '#6f9a86', 0.13, 0.1, 0.13, -0.42, 0.66, 0); kit.cone(g, '#6f9a86', 0.1, 0.42, -0.42, 0.76, 0, 8); kit.ball(g, '#e2b04a', 0.016, -0.42, 1.19, 0)
-  for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) kit.box(g, kit.window, 0.05, 0.13, 0.01, -0.22 + i * 0.13, 0.07, s * 0.212); for (const h of [0.2, 0.42]) for (const u of [-0.05, 0.05]) kit.box(g, WHITE, 0.03, 0.09, 0.01, -0.42 + u, h, s * 0.122) }
-  return g
-}
-/** The town hall of 1959: a white slab, and a slender tower with bells in the top. */
-export function cityHall(kit: Kit, p: P) {
-  const g = kit.group(p); kit.box(g, '#efe6d2', 0.6, 0.24, 0.22); kit.box(g, '#5a7f74', 0.63, 0.02, 0.25, 0, 0.24, 0); for (let i = 0; i < 9; i++) for (const y of [0.05, 0.15]) kit.box(g, kit.window, 0.035, 0.055, 0.226, -0.25 + i * 0.0625, y, 0)
-  kit.box(g, '#f4ecd9', 0.15, 0.95, 0.15, 0.38, 0, 0); for (let i = 0; i < 3; i++) kit.box(g, IRON, 0.026, 0.17, 0.156, 0.335 + i * 0.045, 0.75, 0); kit.box(g, '#5a7f74', 0.17, 0.03, 0.17, 0.38, 0.95, 0); return g
-}
-/** Skrapan: 25 floors, and a bar with a view on the 24th. */
-export function tower(kit: Kit, p: P) {
-  const g = kit.group(p); kit.box(g, '#8f5a48', 0.3, 1.12, 0.26); kit.box(g, '#6b4438', 0.2, 1.24, 0.3); for (let i = 0; i < 12; i++) kit.box(g, kit.window, 0.304, 0.026, 0.2, 0, 0.08 + i * 0.085, 0); for (let i = 0; i < 12; i++) kit.box(g, kit.window, 0.14, 0.026, 0.304, 0, 0.08 + i * 0.085, 0); kit.rod(g, '#dfe3e6', [0, 1.24, 0], [0, 1.45, 0], 0.008); return g
-}
-/** The old steam power station by the harbour: a cathedral for coal. People go down water slides in it now. */
-export function powerhouse(kit: Kit, p: P) {
-  const g = kit.group(p); kit.box(g, BRICK, 0.62, 0.36, 0.3); kit.box(g, '#8f4433', 0.36, 0.52, 0.26, -0.1, 0, -0.06); for (const [x, y, w, d] of [[0, 0.36, 0.64, 0.32], [-0.1, 0.52, 0.38, 0.28]]) kit.box(g, '#6f5650', w, 0.02, d, x, y, d === 0.28 ? -0.06 : 0); for (let i = 0; i < 6; i++) kit.box(g, kit.window, 0.05, 0.22, 0.01, -0.25 + i * 0.1, 0.07, 0.151)
-  for (const x of [-0.2, 0.02]) kit.disk(g, '#b0604a', 0.045, 0.95, x, 0, -0.27, 0.032, 12); return g
-}
-/** Asea's head office: brick, five floors, with a clock on the corner that decided when people cycled. */
-export function office(kit: Kit, p: P, w = 0.95) {
-  const g = kit.group(p); kit.box(g, BRICK, w, 0.42, 0.26); const r = kit.cut(g, TILE, [[-0.15, 0], [0.15, 0], [0, 0.11]], w + 0.02, 0, 0.42, 0); r.rotation.y = Math.PI / 2; for (let i = 0; i < 9; i++) for (const y of [0.05, 0.17, 0.29]) kit.box(g, kit.window, 0.045, 0.07, 0.01, ((i + 0.5) / 9 - 0.5) * w * 0.94, y, 0.131)
-  kit.box(g, '#97482f', 0.22, 0.72, 0.28, -w / 2, 0, 0); kit.cone(g, '#5a7f74', 0.18, 0.16, -w / 2, 0.72, 0, 4).rotation.y = Math.PI / 4; const c = kit.disk(g, '#fffbea', 0.075, 0.012, -w / 2, 0.56, 0.14, 0.075, 20); c.rotation.x = Math.PI / 2; kit.box(g, '#23232b', 0.01, 0.055, 0.006, -w / 2, 0.56, 0.155); const m = kit.box(g, '#23232b', 0.01, 0.04, 0.006, -w / 2, 0.56, 0.155); m.rotation.z = -1.57
-  return g
-}
 /** Strömsholm Palace: yellow, square, and a tower on every corner. There are always horses outside. */
 export function palace(kit: Kit, p: P) {
   const g = kit.group(p), w = '#f0dca6', roof = '#4b484f'; kit.box(g, w, 0.42, 0.3, 0.34); kit.cone(g, roof, 0.33, 0.2, 0, 0.3, 0, 4).rotation.y = Math.PI / 4; kit.box(g, w, 0.09, 0.1, 0.09, 0, 0.45, 0); kit.cone(g, roof, 0.08, 0.09, 0, 0.55, 0, 4).rotation.y = Math.PI / 4
@@ -117,10 +90,6 @@ export function palace(kit: Kit, p: P) {
 export function ironworks(kit: Kit, p: P) {
   const g = kit.group(p); kit.box(g, '#d9d3c6', 0.3, 0.13, 0.28); kit.box(g, FALU, 0.28, 0.24, 0.26, 0, 0.13, 0); const r = kit.cut(g, IRON, [[-0.18, 0], [0.18, 0], [0, 0.12]], 0.3, 0, 0.37, 0); r.rotation.y = 0; kit.box(g, '#8d8a88', 0.12, 0.62, 0.12, 0.02, 0, -0.02); kit.box(g, '#241f24', 0.13, 0.03, 0.13, 0.02, 0.6, -0.02)
   home(kit, g, 'shed', -0.4, 0.02, { w: 0.22, d: 0.4, h: 0.15 }); home(kit, g, 'shed', 0.36, 0.08, { w: 0.2, d: 0.26, h: 0.14, turn: 1.57 }); return g
-}
-/** Anundshög: the biggest burial mound in the country, with its rune stone and a ship of stones at its foot. */
-export function mound(kit: Kit, p: P) {
-  const g = kit.group(p); kit.lathe(g, '#86b04c', [[0.4, 0], [0.33, 0.1], [0.2, 0.2], [0.08, 0.24], [0, 0.245]], -0.05, 0, -0.08, 22); for (let i = 0; i < 14; i++) { const u = -0.9 + ((i >> 1) / 6) * 1.8, s = i % 2 ? 1 : -1; kit.box(g, ['#a3a09a', '#8f8d8a'][i % 2], 0.03, 0.06 + 0.04 * Math.abs(u), 0.02, 0.05 + u * 0.27, -0.01, 0.37 + s * 0.07 * (1 - u * u)) } kit.box(g, '#a4523c', 0.05, 0.13, 0.02, -0.36, -0.01, 0.3); return g
 }
 /** A round bale of straw. */
 export function bale(kit: Kit, p: P, x: number, z: number, y: number, a: number) { const g = kit.group(p, x, y + 0.045, z); g.rotation.y = a; const b = kit.disk(g, '#e9c667', 0.05, 0.075, 0, 0, -0.037, 0.05, 10); b.rotation.x = Math.PI / 2; const c = kit.disk(g, '#c99a3e', 0.03, 0.08, 0, 0, -0.04, 0.03, 8); c.rotation.x = Math.PI / 2 }

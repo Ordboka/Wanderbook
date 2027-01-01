@@ -51,6 +51,8 @@ canvas[data-held='turn'] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://
   font: 600 14.5px/1 var(--sign); word-spacing: 0; color: #1d1d1b; background: #ffcb2e; border: 1.5px solid #1d1d1b; border-radius: 5px; box-shadow: 0 0 0 1.5px #ffcb2e, 0 2px 7px #1b2a4460;
 }
 .way::before { content: ''; position: absolute; inset: -5px; }
+/* The flag says that this one is in another country. */
+.way img { height: 14px; margin: 0 7px 0 -2px; box-shadow: 0 0 0 1px #1b2a4466; }
 .way[data-side='-1'] { visibility: hidden; }
 .way:is(:hover, :focus-visible, .lit) { visibility: visible; z-index: 300000 !important; background: #ffdf70; }
 

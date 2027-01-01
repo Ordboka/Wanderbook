@@ -1,4 +1,5 @@
 // Östergötland: a plain of ripe grain between two forests, the great lake in the west, and a canal from one side to the other.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
@@ -8,7 +9,7 @@ import water from './water.json'
 const plan = {
   relief, border, water, perKm: 0.215, rise: 2.6, rim: 18.5, center: [58.36, 15.75],
   spots: {
-    berg: [58.482, 15.437, 1.35, 0.2], top: [58.482, 15.282, 0.35, 0.61], vadstena: [58.445, 14.93, 1.2], cacti: [58.612, 16.15, 1.28],
+    berg: [58.482, 15.437, 1.35, 0.2], top: [58.482, 15.282, 0.35, 0.61], vadstena: [58.445, 14.93, 1.2], norrkoping: [58.612, 16.15, 1.28],
     medevi: [58.668, 15.03, 1.28], rok: [58.285, 14.86, 0.95], football: [58.19, 16.02, 1.15], linkoping: [58.4, 15.63, 0.8],
   },
   routes: [
@@ -33,8 +34,7 @@ const plan = {
   ],
 } satisfies Plan
 type Key = keyof typeof plan.spots
-let made: ReturnType<typeof survey<Key>> | undefined
-export const ground = () => (made ??= survey<Key>(plan as Plan<Key>))
+export const ground = kept(() => survey<Key>(plan as Plan<Key>))
 
 // ---------- the fields: long strips that follow the triangles, all of them ready at once ----------
 const STEP = 0.2

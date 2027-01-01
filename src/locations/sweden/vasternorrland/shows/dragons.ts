@@ -3,7 +3,7 @@ import { boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { defineFinale, type Cue } from '@/engine/party'
 import { V, away, band, beat, chord, crowd, mould, onLand, pen } from '@/engine/stagecraft'
 import { ground } from '../ground'
-import { dragon } from '../models'
+import { dragon, stoneTown } from '../models'
 import { NAME, along, folk, hush, letters, paved, plot, turnTo, umlaut } from '../stage'
 
 export const title = 'The night watchman needs a light'
@@ -16,7 +16,8 @@ export default defineFinale({
 
   // On the square of the real Stone Town the lantern of the night watchman goes out, and he walks off in the dark. Then fourteen dragons who have been standing very still fly out over the river, all at once, and burn the name in one breath on the first land outside the town. When he comes back they are all in their places. He holds up his lantern all the same.
   show(stage) {
-    const { kit, root, sound, target } = stage, town = ground().spot('stone'); hush(stage)
+    const { kit, root, sound } = stage, town = ground().spot('sundsvall'), streets = kit.live(root, town.x, town.y, town.z); hush(stage); stoneTown(kit, streets)
+    for (const d of stage.doors) if (d.path.endsWith('/sundsvall')) away(root, d.group)
     const GUST = 1.6, GONE = 2.9, WAKE = 3.1, GO = 5.1, EACH = 0.05, BLOW = 1.05, READY = GO + 13 * EACH + BLOW, BACK = 9, STOP = 10.6, LIGHT = 11.4, AWAY = 12.7, END = 15.9
     const smooth = paved(), name = onLand(stage, NAME, (x, z) => smooth(x, z) + 0.05, { at: [-3.95, 13.95], wide: 8.4, yaw: SLANT })
     // More room between the lines: half of the dragons stand there.
@@ -24,7 +25,6 @@ export default defineFinale({
     const put = (x: number, y: number, z: number) => name.put(x, y, z), rad = (SLANT * Math.PI) / 180, face = (v: T.Vector3) => Math.atan2(v.x, v.z)
 
     // ---------- fourteen dragons in the streets, each painted by somebody else ----------
-    for (const o of target('stone').children) if ('head' in o) away(root, o)
     /** Where they stand: three on the stones in the square, the others wherever there was room. */
     const HOMES = [[0.36, 0.7], [0.02, 0.92], [0.3, 0.42], [-0.3, 0.42], [0.72, 0.8], [0.22, 0.06], [0, 0.1], [-0.42, 0.05], [0.44, 0.05], [-0.42, -0.46], [0.44, -0.46], [0, -0.46], [0, 0.66], [-0.34, 0.68]] as const
     const PAINT = [['#3f8fd0', '#bfe3f2', '#f2a93a'], ['#d8437f', '#f7d3df', '#7a4fb0'], ['#4fae52', '#e6f0a8', '#2f6fae'], ['#f2c230', '#fff3c4', '#d8402f'], ['#7a5fc0', '#dcd0f2', '#4fc0b0'], ['#e8703a', '#ffe0b8', '#3f5fa8'], ['#3fb0a8', '#d4f2ea', '#e2559a']], IDS = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14].filter((i) => name.strokes.some((s) => s.letter === i))

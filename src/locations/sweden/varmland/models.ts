@@ -1,6 +1,6 @@
 // The things of Värmland: geese, an owl, the house with the columns, rally cars, old cars that come apart, a raft, and birches in October.
 import * as T from 'three'
-import { TAU, dice } from '@/engine/ease'
+import { dice } from '@/engine/ease'
 import type { Kit, Paint } from '@/engine/kit'
 import { WHITE } from '../shared'
 
@@ -91,33 +91,6 @@ export function church(kit: Kit, p: T.Object3D, x: number, z: number, y: number,
   kit.box(g, wall, 0.15, 0.36, 0.15, -0.18, 0, 0); const c = kit.cone(g, roof, 0.12, spire, -0.18, 0.36, 0, 4); c.rotation.y = Math.PI / 4; kit.ball(g, '#e2b04a', 0.016, -0.18, 0.37 + spire, 0)
   for (const s of [-1, 1]) for (const u of [-0.02, 0.1, 0.22]) kit.box(g, kit.window, 0.035, 0.1, 0.012, u, 0.06, s * 0.101)
   return g
-}
-/** The Sun of Karlstad, or her in bronze: a cap, an apron, and a tray at her shoulder. Faces +z. */
-export function waitress(kit: Kit, p: T.Object3D, bronze = false) {
-  const g = kit.live(p), c = (v: string) => (bronze ? '#7d6a45' : v)
-  kit.lathe(g, c('#2f5f9a'), [[0, 0], [0.155, 0], [0.12, 0.1], [0.075, 0.2], [0, 0.22]], 0, 0.005, 0, 14); const a = kit.cut(g, c('#fbf8f0'), [[-0.075, 0.015], [0.075, 0.015], [0.045, 0.2], [-0.045, 0.2]], 0.014, 0, 0, 0.115); a.rotation.x = -0.36
-  kit.lathe(g, c('#b8322c'), [[0, 0], [0.072, 0], [0.085, 0.09], [0.06, 0.15], [0, 0.17]], 0, 0.2, 0, 12); kit.ball(g, c('#fbf8f0'), 0.07, 0, 0.345, 0.01, 0.03, 0.05)
-  const head = kit.live(g, 0, 0.44, 0); kit.ball(head, c('#f3c7a2'), 0.088, 0, 0, 0); kit.ball(head, c('#e2b04a'), 0.092, 0, 0.022, -0.018, 0.08); kit.ball(head, c('#fbf8f0'), 0.085, 0, 0.06, -0.03, 0.06); const brim = kit.ring(head, c('#fbf8f0'), 0.082, 0.014, 0, 0.045, -0.008); brim.rotation.x = Math.PI / 2 - 0.35
-  if (!bronze) { for (const s of [-1, 1]) { kit.ball(head, '#241d2b', 0.012, s * 0.034, 0.008, 0.083); kit.ball(head, '#ee9a86', 0.018, s * 0.055, -0.02, 0.066, 0.014, 0.01) } const smile = kit.tube(head, '#a8322c', [[-0.03, -0.022, 0.083], [0, -0.037, 0.086], [0.03, -0.022, 0.083]], 0.006); smile.name = 'smile' }
-  const arm = (s: number) => { const m = kit.live(g, s * 0.075, 0.335, 0); kit.rod(m, c('#fbf8f0'), [0, 0, 0], [s * 0.02, -0.09, 0], 0.03); kit.rod(m, c('#f3c7a2'), [s * 0.02, -0.08, 0], [s * 0.02, -0.17, 0], 0.02); return m }, left = arm(-1), right = arm(1)
-  const tray = kit.live(g, 0.15, 0.5, 0.06); kit.disk(tray, c('#a9713c'), 0.11, 0.014, 0, 0, 0, 0.115, 18); const mugs = [0, 1, 2, 3].map((i) => { const m = kit.live(tray, Math.cos(i * 1.57 + 0.4) * 0.058, 0.014, Math.sin(i * 1.57 + 0.4) * 0.058); kit.disk(m, c('#b9bec2'), 0.024, 0.055, 0, 0, 0, 0.022, 10); kit.ball(m, c('#fffaf0'), 0.024, 0, 0.056, 0, 0.012); return m })
-  right.rotation.set(-0.4, 0, 2.55)
-  return Object.assign(g, { head, left, right, tray, mugs })
-}
-/** A yellow inn of two floors, with its long side to +z and the sign above the door. */
-export function inn(kit: Kit, p: T.Object3D) {
-  const g = kit.group(p), wall = '#e0b85c', W = 1.12, D = 0.42, H = 0.46
-  kit.box(g, '#8f8a80', W + 0.03, 0.05, D + 0.03); kit.box(g, wall, W, H, D, 0, 0.04, 0); const r = kit.cut(g, '#9c4c38', [[-D * 0.62, 0], [D * 0.62, 0], [0, 0.24]], W + 0.12, 0, H + 0.03, 0); r.rotation.y = Math.PI / 2; const gable = kit.cut(g, wall, [[-D * 0.5, 0], [D * 0.5, 0], [0, 0.2]], W + 0.13, 0, H + 0.025, 0); gable.rotation.y = Math.PI / 2; gable.scale.x = 0.98
-  for (const a of [-1, 1]) for (const b of [-1, 1]) kit.box(g, WHITE, 0.045, H, 0.045, (a * W) / 2, 0.04, (b * D) / 2); for (const x of [-0.35, 0.35]) kit.box(g, '#8f5a48', 0.08, 0.16, 0.08, x, H + 0.2, 0)
-  for (const x of [-0.42, -0.21, 0, 0.21, 0.42]) for (const y of [0.13, 0.33]) { if (!x && y < 0.2) continue; kit.box(g, WHITE, 0.115, 0.13, 0.02, x, y - 0.012, D / 2); kit.box(g, kit.window, 0.08, 0.105, 0.03, x, y, D / 2); kit.box(g, WHITE, 0.01, 0.105, 0.036, x, y, D / 2) }
-  kit.box(g, WHITE, 0.17, 0.27, 0.02, 0, 0.03, D / 2); const door = kit.live(g, -0.06, 0.04, D / 2 + 0.012); kit.box(door, '#3f6f8a', 0.12, 0.23, 0.016, 0.06, 0, 0); kit.box(g, '#b9b4aa', 0.26, 0.03, 0.12, 0, 0, D / 2 + 0.06)
-  return Object.assign(g, { door })
-}
-/** A blazing sun, flat, seen from +z. */
-export function sun(kit: Kit, p: T.Object3D, r: number) {
-  const g = kit.live(p), gold = kit.lit('#ffcf3a'), rays = kit.live(g); const d = kit.disk(g, kit.lit('#ffd95a'), r, 0.02, 0, 0, 0, r, 40); d.rotation.x = Math.PI / 2; d.position.z = -0.01
-  for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, far = i % 2 ? 1.62 : 1.85, w = 0.1, at = (k: number, o: number): [number, number] => [Math.cos(a + o) * r * k, Math.sin(a + o) * r * k]; kit.cut(rays, gold, [at(1.12, -w), at(far, 0), at(1.12, w)], 0.015) }
-  return Object.assign(g, { rays })
 }
 let veil: T.Texture | undefined
 /** Mist that lies on a lake: a few soft sheets on top of each other, so that it has no edge. */
