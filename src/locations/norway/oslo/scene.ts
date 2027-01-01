@@ -11,6 +11,7 @@ import { home as seeThrough } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import { LOOKS, builder, pack, type District, type Look } from './districts'
 import { RIM, readEdge } from './edge'
+import { avenue, karlJohan } from './karljohan'
 import place from './location'
 import { outland } from './outland'
 import { railway, survey } from './railway'
@@ -85,7 +86,7 @@ export default defineScene(place, {
     const tar = '#96989c', WIDE = 0.4, bend = (r: P2[]) => new T.CatmullRomCurve3(r.map(([x, z]) => new T.Vector3(x, 0, z))), drawn = mains.map(bend), rails = bend(tracks)
     // Big roads never meet the railway or each other at street level: there the ring goes over a bridge. How far along are they?
     const HIGH = 0.44, OPEN = 0.52, RAMP = 1.65, meet = (a: T.Curve<T.Vector3>, b: T.Curve<T.Vector3>) => { const long = a.getLength(), us = a.getSpacedPoints(Math.ceil(long / 0.1)), them = b.getSpacedPoints(Math.ceil(b.getLength() / 0.1)); let best = Infinity, at = 0; us.forEach((p, i) => { for (const q of them) { const d = p.distanceToSquared(q); if (d < best) { best = d; at = i } } }); return (at / (us.length - 1)) * long }
-    const bridges = [[meet(drawn[0], rails)], [meet(drawn[1], drawn[5]), meet(drawn[1], drawn[4]), meet(drawn[1], rails)], [], [], [], []]
+    const bridges = [[meet(drawn[0], rails)], [meet(drawn[1], oslos.west), meet(drawn[1], drawn[5]), meet(drawn[1], drawn[4]), meet(drawn[1], rails)], [], [], [], []]
     const climb = (spots: number[], s: number) => HIGH * Math.max(0, ...spots.map((m) => 1 - ramp(Math.abs(s - m), OPEN, OPEN + RAMP)))
     drawn.forEach((c, i) => {
       if (!bridges[i].length) { kit.path(root, tar, mains[i], WIDE, { y: G + 0.06 }); return }
@@ -105,7 +106,7 @@ export default defineScene(place, {
       }
     })
     // Out of town they go on, but that is no longer our business.
-    for (const [r, w] of [...mains.map((r) => [r, 0.3] as const), [tracks, 0.4] as const]) for (const [x, z] of [r[0], r[r.length - 1]]) { const d = Math.hypot(x, z); if (from0(x, z) > R - 0.4) kit.path(root, '#a3a798', [[x, z], [(x / d) * (RIM - 0.15), (z / d) * (RIM - 0.15)]], w, { y: G + 0.02 }) }
+    for (const [r, w] of [...mains.map((r) => [r, 0.3] as const), [tracks, 0.4] as const, [oslos.wayWest, 0.4] as const]) for (const [x, z] of [r[0], r[r.length - 1]]) { const d = Math.hypot(x, z); if (from0(x, z) > R - 1) kit.path(root, '#a3a798', [[x, z], [(x / d) * (RIM - 0.15), (z / d) * (RIM - 0.15)]], w, { y: G + 0.02 }) }
     // Under the centre the big road is a tunnel, and these are its mouths.
     for (const [[x, z], [a, b]] of [[mains[2].at(-1)!, mains[2].at(-2)!], [mains[3][0], mains[3][1]], [mains[0].at(-1)!, mains[0].at(-2)!]]) {
       const g = kit.group(root, x, G, z); g.rotation.y = Math.atan2(a - x, b - z)
@@ -154,7 +155,7 @@ export default defineScene(place, {
       for (let i = 1; i < n; i += 3) { const v = curve.getPoint(i / n), y = up(v.x, v.z); kit.rod(root, '#5a4a40', [v.x + 0.2, y, v.z], [v.x + 0.2, y + 0.5, v.z], 0.015); kit.ball(root, kit.glow('#ffe2a0', '#fff3d6'), 0.045, v.x + 0.2, y + 0.52, v.z) }
     }
     /** How far to the edge of the nearest road or railway. Houses and trees ask this before they settle. */
-    const street = beside(roads), motor = beside(mains), ironway = beside([tracks, oslos.south]), bank = beside([river]), snowy = beside(loipes), kerb = (x: number, z: number) => Math.min(street(x, z) - 0.17, motor(x, z) - WIDE / 2, ironway(x, z) - 0.275)
+    const street = beside(roads), motor = beside(mains), ironway = beside([tracks, oslos.south, oslos.wayWest]), bank = beside([river]), snowy = beside(loipes), kerb = (x: number, z: number) => Math.min(street(x, z) - 0.17, motor(x, z) - WIDE / 2, ironway(x, z) - 0.275)
     const dry = (x: number, z: number, m = 0.45) => own(x, z) && [[m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => inside(coast, x + a, z + b) || Math.hypot(x + a, z + b) > R - 1 && z < 6)
     const wild = (x: number, z: number) => !inside(town, x, z) && dry(x, z, 0.3) && !doors.some(([a, b]) => Math.hypot(x - a, z - b) < 1.25) && bank(x, z) > 0.5 && kerb(x, z) > 0.42 && snowy(x, z) > 0.45
     const clear = (x: number, z: number) => {
@@ -225,7 +226,7 @@ export default defineScene(place, {
       const steps = (l: number) => { const n = Math.max(2, Math.ceil(l / 0.4)); return Array.from({ length: n + 1 }, (_, i) => i / n - 0.5) }
       for (const a of steps(w)) for (const b of steps(d)) {
         const px = x + a * w * Math.cos(turn) + b * d * Math.sin(turn), pz = z - a * w * Math.sin(turn) + b * d * Math.cos(turn)
-        if (!inside(zone, px, pz) || !dry(px, pz, 0.22) || from0(px, pz) > R - 0.5 || keep.some(([u, v, r]) => Math.hypot(px - u, pz - v) < r - 0.42) || away(kj, px, pz) < 1 || bank(px, pz) < 0.36 || kerb(px, pz) < 0.1 || away(row, px, pz) < 0.6 || snowy(px, pz) < 0.2 || Math.hypot(px - lake[0], pz - lake[1]) < 2.4) return false
+        if (!inside(zone, px, pz) || !dry(px, pz, 0.22) || from0(px, pz) > R - 0.5 || keep.some(([u, v, r]) => Math.hypot(px - u, pz - v) < r - 0.42) || away(kj, px, pz) < 0.58 || bank(px, pz) < 0.36 || kerb(px, pz) < 0.1 || away(row, px, pz) < 0.6 || snowy(px, pz) < 0.2 || Math.hypot(px - lake[0], pz - lake[1]) < 2.4) return false
       }
       return spots(x, z, w, d, turn).every(([a, b, c]) => room(a, b, c))
     })
@@ -237,8 +238,8 @@ export default defineScene(place, {
         if (fits(x, z, w, d, turn, zone)) { for (const [u, v, r] of spots(x, z, w, d, turn)) take(u, v, r + gap / 2 - 0.02); put(x, z, Math.round(Math.abs(x * 31 + z * 57))) }
       }
     }
-    const [HX, HZ] = at(59.9119, 10.7336), [TX0, TZ0] = at(59.9111, 10.7499)
-    const keep: [number, number, number][] = [[PX, PZ, 3.3], [-3.2, -3.9, 1.65], [-3.3, -5.1, 1.4], [-5.8, -0.1, 1.5], [11, 7.3, 1.2], [-2.4, -18.6, 1.7], [0, -18.3, 1.4], [-4.7, -2.4, 1.6], [-7.6, -0.9, 2.1], [-3.3, -0.9, 1.6], [HX, HZ + 0.6, 2], [0.4, 1.2, 1.5], [0.3, 3.7, 1.5], [0.9, 4.8, 1], [-1.6, 7, 2.4], [TX0 + 0.2, TZ0 + 0.5, 1.7], [7, 4.9, 1.6], ...oslos.keep, [3.9, 0, 1.1], [9.1, 1.2, 0.9], [-9.6, 5.9, 1.4], [18.3, -10.4, 2.2], [-2.5, -15.8, 1.7], ...doors.map(([x, z]): [number, number, number] => [x + 0.1, z + 0.25, 1.35])]
+    const street0 = avenue(kj), [HX, HZ] = at(59.9119, 10.7336), [TX0, TZ0] = at(59.9111, 10.7499)
+    const keep: [number, number, number][] = [[PX, PZ, 3.3], [-3.2, -3.9, 1.65], [-3.3, -5.1, 1.4], [-5.8, -0.1, 1.5], [11, 7.3, 1.2], [-2.4, -18.6, 1.7], [0, -18.3, 1.4], [-4.7, -2.4, 1.6], [-7.6, -0.9, 2.1], [-3.3, -0.9, 1.6], [HX, HZ + 0.6, 2], [0.4, 1.2, 1.5], [0.3, 3.7, 1.5], [0.9, 4.8, 1], [-1.6, 7, 2.4], [TX0 + 0.2, TZ0 + 0.5, 1.7], [7, 4.9, 1.6], ...oslos.keep, ...street0.keep, [3.9, 0, 1.1], [9.1, 1.2, 0.9], [-9.6, 5.9, 1.4], [18.3, -10.4, 2.2], [-2.5, -15.8, 1.7], ...doors.map(([x, z]): [number, number, number] => [x + 0.1, z + 0.25, 1.35])]
     const row = along([59.9088, 10.756], [59.9076, 10.7625]), tilt = -0.475
     // A house at Tåsen with a hoop by the drive. The son, in the blue of Kjelsås, shoots over his dad, and the daughter keeps a football in the air. She never drops it. Nobody counts them.
     { const X = 3.8, Z = -19.8, g = kit.group(root, X, G, Z), wall = '#e9c46a', trim = '#fff6e4'; g.rotation.y = 0.35; take(X, Z, 0.8)
@@ -304,7 +305,7 @@ export default defineScene(place, {
       kit.box(g, c, 0.78, h, 0.62); kit.box(g, '#dfe5e6', 0.82, 0.05, 0.66, 0, h, 0)
       for (let y = 0.12; y < h - 0.1; y += 0.2) for (const k of [-0.2, 0.2]) kit.box(g, dice(n, y * 9 + k) < 0.6 ? kit.window : kit.windowOff, 0.36, 0.09, 0.65, k, y, 0)
     }
-    for (const zone of [[[4.2, -20.8], [7, -20.8], [7, -18.1], [4.2, -18]], [[8.9, -20.6], [11.8, -19.8], [12, -17], [9.2, -18]], [[15, -8], [18, -7.6], [18, -5.2], [15.4, -5]], [[-17, -2.6], [-13.4, -2.6], [-13, -5.4], [-16.6, -5.4]]] as P2[][]) fill(zone, [0.8, 0.66], 0.4, 0.25, office, 0.4)
+    for (const zone of [[[4.2, -20.8], [7, -20.8], [7, -18.1], [4.2, -18]], [[8.9, -20.6], [11.8, -19.8], [12, -17], [9.2, -18]], [[15, -8], [18, -7.6], [18, -5.2], [15.4, -5]], [[-16.1, -5], [-13.1, -5.5], [-13.2, -7.6], [-15.9, -7.4]]] as P2[][]) fill(zone, [0.8, 0.66], 0.4, 0.25, office, 0.4)
     // The Grorud valley, Manglerud and Lambertseter: long white blocks of flats on green lawns, and a tower here and there.
     const flats = (x: number, z: number, n: number, turn: number) => {
       const g = kit.group(root, x, up(x, z) - 0.03, z), tower = n % 5 === 0, w = tower ? 0.62 : 1.5, h = tower ? 1.75 : 0.95, c = ['#f1ede2', '#e4dccb', '#dfe3e0', '#ecd9b6'][n % 4], rail = ['#c8553d', '#4f87a0', '#e0a63c', '#7f9a62'][(n >> 2) % 4]
@@ -409,8 +410,8 @@ export default defineScene(place, {
       })
     }
     plant()
-    { const out = [...mains, tracks].flatMap((r) => [r[0], r[r.length - 1]]).filter(([x, z]) => from0(x, z) > R - 0.4).map(([x, z]): P2 => { const d = Math.hypot(x, z); return [x / d, z / d] }), land = (x: number, z: number) => inside(coast, x, z) || inside(tip, x, z)
-      outland(kit, root, { rim: RIM, up, free: known((x: number, z: number, m: number) => Math.hypot(x, z) < RIM - m && (inside(tip, x, z) || !edge.own(x * (1 - m / 30), z * (1 - m / 30))) && [[m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => land(x + a, z + b)) && out.every(([a, b]) => x * a + z * b < 0 || Math.abs(x * b - z * a) > m + 0.2)) }) }
+    { const out = [...mains, tracks, oslos.wayWest].flatMap((r) => [r[0], r[r.length - 1]]).filter(([x, z]) => from0(x, z) > R - 1).map(([x, z]): P2 => { const d = Math.hypot(x, z); return [x / d, z / d] }), land = (x: number, z: number) => inside(coast, x, z) || inside(tip, x, z)
+      outland(kit, root, { rim: RIM, up, free: known((x: number, z: number, m: number) => Math.hypot(x, z) < RIM - m && kerb(x, z) > m * 0.7 && (inside(tip, x, z) || !edge.own(x * (1 - m / 30), z * (1 - m / 30))) && [[m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => land(x + a, z + b)) && out.every(([a, b]) => x * a + z * b < 0 || Math.abs(x * b - z * a) > m + 0.2)) }) }
     // Church towers over the roofs: the cathedral at the market square, Kampen in the east, Torshov, and Ullern.
     const church = (x: number, z: number, s: number, wall: string, turn: number) => {
       const g = kit.group(root, x, up(x, z), z); g.scale.setScalar(s); g.rotation.y = turn; take(x, z, 0.5)
@@ -607,6 +608,7 @@ export default defineScene(place, {
       sail.rotation.set(0.05 * Math.sin(t), 0.4, 0)
       gulls.forEach((g, i) => { const a = t * 0.35 + i * 1.7, r = 2 + i * 0.6; g.position.set(-5 + Math.cos(a) * r, 2.4 + i * 0.3 + 0.2 * Math.sin(t + i), 6 + Math.sin(a) * r); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })
     })
+    karlJohan(kit, root, G, street0, every, bush)
     // Lamps down both sides of Karl Johan, and somebody out for a walk.
     const kerbside = (k: number, side: number): P2 => { const [a, b] = kj[0], [c, d] = kj[2], n = Math.hypot(c - a, d - b); return [lerp(a, c, k) - ((d - b) / n) * side, lerp(b, d, k) + ((c - a) / n) * side] }
     for (let i = 0; i < 6; i++) kit.lamp(root, ...kerbside(i ? 0.08 + i * 0.17 : 0.17, i % 2 ? 0.45 : -0.45), G)
