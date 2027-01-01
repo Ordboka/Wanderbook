@@ -703,3 +703,20 @@ body.watching .still, body.partying .still { visibility: hidden; }
 .platform { margin-top: 14px; padding-top: 11px; border-top: 1.5px dashed #0003; & .choices { margin-top: 7px; } }
 body.aboard :is(.card, .moves, .tag, .pin, .way, .tip, .tools > :first-child) { opacity: 0; visibility: hidden; pointer-events: none; }
 .port { padding: 4px 8px 5px; font: 600 14.5px/1 var(--sign); color: #fff; background: var(--road); border: 1.5px solid #fff; border-radius: 4px; box-shadow: 0 2px 7px #1b2a4460; white-space: nowrap; margin-top: -10px; }
+
+.retry-place {
+  position: fixed;
+  z-index: 10000;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  padding: .8rem 1.2rem;
+  background: #fff4d9;
+  color: #462d20;
+  border: 1px solid currentColor;
+  border-radius: .6rem;
+  box-shadow: 0 3px 14px #0003;
+  cursor: pointer;
+}

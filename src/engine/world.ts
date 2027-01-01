@@ -190,36 +190,41 @@ export class World {
       routes: (all) => { for (const [id, route] of Object.entries(all)) this.routes.set(id, route) },
       pages: new Map(children.map((c) => [c.path.slice(c.path.lastIndexOf('/') + 1), c.info.coords])),
     }
-    def.build(tools)
-    const sheet = this.root.children.find((o) => o.userData.folded === false), built = new Set(this.root.children)
-    if (out) ground = surroundings(this.kit, this.root, out, def.north)
-    if (ground) this.ground = ground.height
-    for (const child of children) this.door(child, !!def.globe, def.view?.yaw)
-    for (const { show } of [...this.shows.values(), ...this.acts.values()]) show.play(0, 0)
-    for (const [id, sight] of Object.entries(sights)) {
-      if (this.sights.some((s) => s.id === id)) continue
-      const act = this.acts.get(id), own = !sight.at && !sight.coords && act ? outline(act.target) : null
-      const at = sight.at ? new T.Vector3(sight.at[0], sight.at[2], sight.at[1]) : sight.coords && this.find ? this.find(...sight.coords) : own?.top
-      if (!at) throw new Error(`The sight "${id}" needs a place: at, coords, an act(), or sight() in the scene`)
-      this.sights.push({ id, info: sight, at, size: sight.size ?? own?.size ?? [1.5, 1.5] })
+    try {
+      def.build(tools)
+      const sheet = this.root.children.find((o) => o.userData.folded === false), built = new Set(this.root.children)
+      if (out) ground = surroundings(this.kit, this.root, out, def.north)
+      if (ground) this.ground = ground.height
+      for (const child of children) this.door(child, !!def.globe, def.view?.yaw)
+      for (const { show } of [...this.shows.values(), ...this.acts.values()]) show.play(0, 0)
+      for (const [id, sight] of Object.entries(sights)) {
+        if (this.sights.some((s) => s.id === id)) continue
+        const act = this.acts.get(id), own = !sight.at && !sight.coords && act ? outline(act.target) : null
+        const at = sight.at ? new T.Vector3(sight.at[0], sight.at[2], sight.at[1]) : sight.coords && this.find ? this.find(...sight.coords) : own?.top
+        if (!at) throw new Error(`The sight "${id}" needs a place: at, coords, an act(), or sight() in the scene`)
+        this.sights.push({ id, info: sight, at, size: sight.size ?? own?.size ?? [1.5, 1.5] })
+      }
+      if (ground && around.length) {
+        if (!this.find && !ground.whose) throw new Error('beyond() needs locate(), to know where the neighbours are')
+        const { height } = ground, { neighbours, whose, draw } = readBeyond(around, ground, this.find ?? (() => new T.Vector3()), this.kit)
+        draw(this.kit, this.root, lines)
+        this.whose = whose
+        this.neighbours.push(...neighbours.map(({ spots, ...n }) => ({ ...n, spots: spots.map(([x, z]) => new T.Vector3(x, height(x, z) + 0.3, z)) })))
+      }
+      // The land around goes away together with the map it belongs to.
+      if (sheet) sheet.add(...this.root.children.filter((o) => !built.has(o)))
+      if (touches.under || touches.build) {
+        const c = corner(tools, def.view, this.root)
+        touches.under?.(c)
+        touches.build?.(c)
+      }
+      bake(this.root)
+      this.root.add(this.sparks.mesh)
+      this.kit.setNight(0)
+    } catch (error) {
+      this.dispose()
+      throw error
     }
-    if (ground && around.length) {
-      if (!this.find && !ground.whose) throw new Error('beyond() needs locate(), to know where the neighbours are')
-      const { height } = ground, { neighbours, whose, draw } = readBeyond(around, ground, this.find ?? (() => new T.Vector3()), this.kit)
-      draw(this.kit, this.root, lines)
-      this.whose = whose
-      this.neighbours.push(...neighbours.map(({ spots, ...n }) => ({ ...n, spots: spots.map(([x, z]) => new T.Vector3(x, height(x, z) + 0.3, z)) })))
-    }
-    // The land around goes away together with the map it belongs to.
-    if (sheet) sheet.add(...this.root.children.filter((o) => !built.has(o)))
-    if (touches.under || touches.build) {
-      const c = corner(tools, def.view, this.root)
-      touches.under?.(c)
-      touches.build?.(c)
-    }
-    bake(this.root)
-    this.root.add(this.sparks.mesh)
-    this.kit.setNight(0)
   }
 
   private door({ path, info, landmark }: Child, round: boolean, yaw?: number) {

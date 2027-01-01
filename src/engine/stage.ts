@@ -170,6 +170,12 @@ export class Stage {
     this.renderer.setAnimationLoop((now) => this.tick(now))
   }
 
+  detach() {
+    if (this.world) this.scene.remove(this.world.root)
+    this.world = undefined
+    this.tags = []
+    this.labels.replaceChildren(this.tip)
+  }
   show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0 }: Omit<SceneDef, 'build'> = {}) {
     this.globe = globe
     this.unwait()
@@ -180,7 +186,8 @@ export class Stage {
     this.endParty()
     this.aboard = null
     document.body.classList.remove('aboard')
-    if (this.world) { this.scene.remove(this.world.root); this.world.dispose() }
+    // The caller owns the detached world until the whole transition succeeds.
+    if (this.world) this.scene.remove(this.world.root)
     this.world = world
     this.visit = this.dive = null
     // Shadows and clouds make room for big islands.
@@ -391,6 +398,7 @@ export class Stage {
   }
   /** Fly down to a door, or over to a neighbour, then call back. Right away if the place is neither. */
   enter(path: string) {
+    if (this.dive) this.recentre()
     const next = this.tags.find((t) => t.next === path), at = this.world?.doors.find((d) => d.path === path)?.group.position ?? next?.spots![next.side] ?? next?.at
     if (!at || calm.matches) return Promise.resolve()
     if (this.globe) { // turn it, rather than fly right through

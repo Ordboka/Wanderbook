@@ -61,16 +61,11 @@ export function decode(cookies: string): Found {
 
 const write = (name: string, value: string, age = YEAR) => (document.cookie = `${name}=${value}; path=/; max-age=${age}; SameSite=Lax`)
 
-export const cookieStore: ProgressStore = {
-  load: async () => decode(document.cookie),
-  async save(found) {
-    const books = encode(found)
-    for (const [name, value] of books) write(name, value)
-    for (const pair of document.cookie.split('; ')) {
-      const name = pair.split('=')[0]
-      if (name.startsWith(PREFIX) && !books.has(name)) write(name, '', 0)
-    }
-  },
+export function retireFinds(cookies: string) {
+  for (const pair of cookies.split('; ')) {
+    const name = pair.split('=')[0]
+    if (/^wb_[a-z0-9-]+(?:\.\d+)?$/.test(name)) write(name, '', 0)
+  }
 }
 
 export class Progress {
@@ -82,13 +77,15 @@ export class Progress {
   constructor(private store: ProgressStore, private moved: ReadonlyMap<string, string> = new Map()) {}
 
   async load() {
-    this.found = new Map([...await this.store.load()].map(([key, day]) => {
-      const path = this.moved.get(key)
-      if (!path) return [key, day]
-      return [secretKey(path, key.slice(key.indexOf('#') + 1)), day]
-    }))
-    // Browsers expire cookies; every visit renews them.
-    if (this.found.size) await this.store.save(this.found)
+    const saved = await this.store.load()
+    this.found = new Map()
+    let changed = false
+    for (const [key, day] of saved) {
+      const current = this.where(key)
+      changed ||= current !== key
+      this.found.set(current, Math.min(day, this.found.get(current) ?? day))
+    }
+    if (changed) await this.store.save(this.found)
   }
   get empty() { return this.found.size === 0 }
   has = (path: string, id: string) => this.found.has(secretKey(path, id))
