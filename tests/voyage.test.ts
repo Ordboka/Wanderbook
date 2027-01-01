@@ -34,15 +34,10 @@ test('starts where we are', () => {
   expect(from('sweden/skane', 'gothenburg')).toEqual(['Malmö to Oslo'])
   expect(from('sweden/norrbotten/abisko', 'night')).toEqual(['Abisko to Narvik', 'Abisko to Stockholm'])
 })
-test('a tram belongs to its country and never leaves the map of its town', () => {
-  const trams = all().filter(({ voyage }) => voyage.kind === 'tram')
-  expect(trams.length).toBeGreaterThan(2)
-  for (const { at, voyage } of trams) { expect(region({ at, voyage }).info.kind, voyage.id).toBe('country'); voyage.stops.slice(1).forEach((_, i) => expect(over(voyage, i, at.path)).toEqual([[at.path, 1]])) }
-})
-test('a metro is of one town as well, but may go on from one map of it to the next', () => {
-  const metros = all().filter(({ voyage }) => voyage.kind === 'metro')
-  expect(metros.length).toBeGreaterThan(1)
-  for (const { at, voyage } of metros) { expect(region({ at, voyage }).info.kind, voyage.id).toBe('country'); voyage.stops.slice(1).forEach((_, i) => { for (const [map] of over(voyage, i, at.path)) expect(map.startsWith(at.path), map).toBe(true) }) }
+test.each([['tram', 2], ['metro', 1]] as const)('a %s belongs to its country and stays in its town, but may go from one map of it to the next', (kind, most) => {
+  const lines = all().filter(({ voyage }) => voyage.kind === kind)
+  expect(lines.length).toBeGreaterThan(most)
+  for (const { at, voyage } of lines) { expect(region({ at, voyage }).info.kind, voyage.id).toBe('country'); voyage.stops.slice(1).forEach((_, i) => { for (const [map] of over(voyage, i, at.path)) expect(map.startsWith(at.path), map).toBe(true) }) }
 })
 test('a station offers everything that leaves from there', () => {
   const from = (path: string, id: string) => platform(passages(places.get(path)!, id)).map(({ voyage }) => voyage.to)
@@ -69,7 +64,7 @@ test.each(calls)('can be boarded again: $name', async ({ place, ids }) => {
 
 const built = new Map<string, Promise<World>>()
 /** Every map is built once, because many journeys cross the same ones. */
-const raise = (place: Place) => { if (!built.has(place.path)) built.set(place.path, (async () => new World(place.info, await place.scene(), await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), sound))()); return built.get(place.path)! }
+const raise = (place: Place, id = '', key = `${place.path} ${id}`) => { if (!built.has(key)) built.set(key, (async () => new World(place.info, await place.scene(), await Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), sound))()); return built.get(key)! }
 
 const journeys = [...places.values()].flatMap((place) => place.voyages.flatMap((v) => [v, homeward(v)]).map((voyage) => ({ place, voyage, name: `${voyage.name} to ${voyage.to}` })))
 test('people come to meet whoever sailed all the way from Bergen, and nobody else', async () => {
@@ -105,14 +100,14 @@ describe.each(journeys)('$name', ({ place, voyage }) => {
   })
   const maps = [...new Set(stops.slice(1).flatMap((_, i) => over(voyage, i, place.path).map(([map]) => map)))]
   test.each(maps)('stays on the water or the rails, on the map, and clear of the towns: %s', async (path) => {
-    const grand = whole(places.get(path)!, place), world = await raise(places.get(path)!)
+    const grand = whole(places.get(path)!, place), world = await raise(places.get(path)!, voyage.id) // what is hidden for one journey must not stay hidden for the next
     const journey = new Journey(world, voyage, await voyage.vessel(), grand ? await Promise.all(stops.map((s) => (s.mark ?? town(place, s)!.landmark!)())) : [], grand ? '' : path)
     world.embark(journey)
     // Everything else that stands in the sea: headlands, rigs, islands. Not her own dots, and not the ship she stands in for. The Arctic Circle is painted on the water, and she may cross that.
     journey.root.visible = false
     journey.hide(true)
     world.root.updateMatrixWorld(true)
-    const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), { size } = journey, mouths = world.charts.get(voyage.id)?.lane.dark ?? [], sky = !train && size > 3 ? 0.3 * size : 20, top = (x: number, z: number) => sky - scenery.reach(new T.Ray(new T.Vector3(x, sky, z), down), 0, 40) // in a town she goes under the bridges
+    const { scenery } = parts(world), down = new T.Vector3(0, -1, 0), { size } = journey, mouths = world.charts.get(voyage.id)?.lane.dark ?? [], sky = !train && size > 3 ? Math.min(0.3 * size, new T.Box3().setFromObject(journey.ship).max.y + 0.03) : 20, top = (x: number, z: number) => sky - scenery.reach(new T.Ray(new T.Vector3(x, sky, z), down), 0, 40) // in a town she goes under the bridges
     const aground: string[] = []
     let calls = 0, gone: Onward | undefined
     journey.onArrive = () => calls++

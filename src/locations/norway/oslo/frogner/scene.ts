@@ -1,3 +1,4 @@
+import { curved, onRails } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -27,7 +28,7 @@ export default defineScene(place, {
   north: NORTH,
   view: { yaw: 14, pitch: 34, distance: WIDE, target: [4.4, 0, 3.4], portrait: { yaw: 14, pitch: 42, distance: 75, target: [4.4, 1.6, 3] } },
   build(world) {
-    const { kit, root, sound, sparks, secret, act, every } = world
+    const { kit, root, sound, sparks, secret, act, every, waters } = world
     const R = 16, granite = '#d9d3c7', pale = '#e9e4d9', bronze = '#6b7f6a', gravel = '#e8dcc0', street = '#c4c0ba'
     kit.island(root, { x: OVAL.x, z: OVAL.z, r: RIM, squeeze: OVAL.wide / OVAL.long, turn: OVAL.turn, top: '#b7bca7' })
     { const g = kit.group(root, OVAL.x, 0, OVAL.z); g.scale.x = OVAL.wide / OVAL.long; g.rotation.y = OVAL.turn; kit.disk(g, '#93c06c', OVAL.long, 0.006, 0, 0, 0, OVAL.long, 72) }
@@ -65,7 +66,7 @@ export default defineScene(place, {
       const lane = (pts: [number, number][]) => pts.map(([x, z], i) => { const [a, b] = pts[Math.max(0, i - 1)], [u, v] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(u - a, v - b); return new T.Vector3(x - 0.14 * (v - b) / l, 0.05, z + 0.14 * (u - a) / l) })
       return new T.CatmullRomCurve3([...lane(line), ...lane([...line].reverse())], true)
     }
-    const traffic = ([[halvdan.slice(0), '#e9b23b', 0], [middelthun.slice(1), '#c8372d', 0], [middelthun.slice(1), '#f4f4f0', 0.42]] as const).map(([line, color, from]) => { const c = kit.car(root, color); c.scale.setScalar(0.85); return { c, from, way: lap([...line]) } })
+    const traffic = ([[[[-7.9, 6.6] as [number, number], ...halvdan.slice(1)], '#e9b23b', 0], [middelthun.slice(1), '#c8372d', 0], [middelthun.slice(1), '#f4f4f0', 0.42]] as const).map(([line, color, from]) => { const c = kit.car(root, color); c.scale.setScalar(0.85); return { c, from, way: lap([...line]) } })
     every((t) => traffic.forEach(({ c, from, way }) => { const k = (t / 44 + from) % 1, d = way.getTangentAt(k); way.getPointAt(k, c.position); c.rotation.y = Math.atan2(-d.z, d.x) }))
     // South of the park the town begins: stone from wall to wall.
     kit.area(root, '#d9d3c6', [[-7.1, 8.5], [-3, 10.1], [0, 10.55], [4.5, 11], [8.4, 10.8], [11.4, 9.5], [13.7, 8.1], [16.5, 7.9], [19.6, 7.4], ...TOWN, [-7.3, 11]], { h: 0.024, soft: false })
@@ -79,6 +80,11 @@ export default defineScene(place, {
       const c = (t / 46) % 1, u = c < 0.42 ? ramp(c, 0, 0.42) : c < 0.5 ? 1 : c < 0.92 ? 1 - ramp(c, 0.5, 0.92) : 0, k = 0.06 + 0.88 * u, d = tracks.getTangentAt(k)
       tracks.getPointAt(k, rail); tram.position.set(rail.x, 0.035, rail.z); tram.rotation.y = Math.atan2(-d.z, d.x)
     })
+    { // Tram 12 comes from the square at Majorstuen, runs along the park, and goes on down Frognerveien.
+      const line = new T.CatmullRomCurve3(([[18.9, 7.18], [16.9, 7.46], [15.35, 7.68], ...kirkeveien.toReversed(), [-7.18, 8.9], [-7.25, 10], [-7.05, 12.1], [-7.65, 13.6], [-8.5, 15.2]] as const).map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal')
+      for (const s of [-0.12, 0.12]) kit.path(root, '#8d8f8c', Array.from({ length: 121 }, (_, i): [number, number] => { const v = line.getPointAt(i / 120), d = line.getTangentAt(i / 120); return [v.x - d.z * s, v.z + d.x * s] }), 0.03, { y: 0.046 })
+      waters('tram-oslo', { lane: onRails([[curved(line, 0.05)]], [[17.9, 7.32, 'Majorstuen']]), size: 1.55, far: 2, across: true })
+    }
     for (const x of [-0.55, 0, 0.55]) for (const s of [-1, 1]) { kit.rod(root, '#4a5560', [x + s * 0.24, 0, GATE], [x + s * 0.24, 0.9, GATE], 0.03) ; kit.box(root, '#4a5560', 0.42, 0.04, 0.04, x, 0.75, GATE) }
     for (const s of [-1, 1]) { kit.box(root, granite, 0.26, 0.62, 0.26, s * 1.05, 0, GATE); kit.ball(root, kit.glow('#ffd58a', '#fff3d6'), 0.1, s * 1.05, 0.72, GATE); kit.box(root, '#4a5560', 1.3, 0.04, 0.03, s * 1.85, 0.36, GATE); for (let i = 0; i < 6; i++) kit.box(root, '#4a5560', 0.025, 0.42, 0.025, s * (1.35 + i * 0.22), 0, GATE) }
 

@@ -1,3 +1,5 @@
+import { carries } from '@/core/voyage'
+import { onRails } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -10,7 +12,7 @@ import place from './location'
 
 export default defineScene(place, {
   view: { yaw: -3, pitch: 36, distance: 56, target: [-0.4, 0.4, 0.5], portrait: { yaw: -6, pitch: 44, distance: 54, target: [-0.6, 1.6, -2] } },
-  build({ kit, root, sound, sparks, secret, act, every, night, beyond }) {
+  build({ kit, root, sound, sparks, secret, act, every, night, beyond, waters }) {
     // The real river: over the Bjølsen falls in the north-east, a bend around Lilleborg, west along Myraløkka, then
     // south past Hjula, under Beierbrua and over the last big fall. Around that bridge everything is drawn larger.
     const R = 17.5, H = 1.7, H2 = H + 1.1, water = kit.water('#3d8aa6', '#b7e4ea'), bridge: [number, number] = [59.93097, 10.75723]
@@ -360,7 +362,8 @@ export default defineScene(place, {
       o.rotation.set(0, Math.atan2(-(b.z - a.z) * d, (b.x - a.x) * d), Math.atan2((b.y - a.y) * d, STEP))
       const edge = Math.min(s, r.length - s); o.visible = edge > 0.05; o.scale.setScalar(size * Math.min(1, Math.max(0.01, edge * 1.6)))
     }
-    const trams = [0, 1].map((i) => ({ i, cars: [0, 1, 2].map((k) => { const g = vehicles.railcar(kit, kit.live(root), 'oslotram', { len: 0.64, h: 0.36, w: 0.27, nose: k === 0 ? 1 : k === 2 ? -1 : 0 }); if (k === 1) kit.rod(g, '#33394a', [0.15, 0.44, 0], [-0.05, 0.64, 0], 0.012); return g }) }))
+    waters('tram-oslo', { lane: onRails([[{ long: vogts.length, at(d) { const u = Math.min(vogts.length - 0.001, d) / STEP, i = Math.floor(u), { x, y, z } = new T.Vector3().lerpVectors(vogts.line[i], vogts.line[i + 1], u - i); return { x, y: y + 0.05, z } } }, [0.9, 17.4], [12, -14.8]]], [[3.75, 1.8, 'Torshov']]), size: 1.55, far: 2, across: true })
+    const trams = [0, 1].map((i) => ({ i, line: carries(kit.live(root), 'tram-oslo') })).map(({ i, line }) => ({ i, cars: [0, 1, 2].map((k) => { const g = vehicles.railcar(kit, kit.live(line), 'oslotram', { len: 0.64, h: 0.36, w: 0.27, nose: k === 0 ? 1 : k === 2 ? -1 : 0 }); if (k === 1) kit.rod(g, '#33394a', [0.15, 0.44, 0], [-0.05, 0.64, 0], 0.012); return g }) }))
     const bus = vehicles.bus(kit, kit.live(root), 'oslo', { len: 0.95, h: 0.36, w: 0.27 })
     const cars = ([['#e9b23b', maridalsveien, 0.7, 0], ['#3b7ea1', maridalsveien, 0.7, 0.5], ['#f4f1ea', uelands, 0.45, 0.3], ['#5b9a63', hegermanns, 0.4, 0.6]] as const).map(([c, r, v, start], i) => ({ g: kit.car(root, c), r, v, start, back: i % 2 === 1 }))
     const strollers = strolls.map((o, i) => { const g = kit.live(root); folk(g, 0, 0, 0, i * 3 + 1, Math.PI / 2); return { ...o, g, i } })
