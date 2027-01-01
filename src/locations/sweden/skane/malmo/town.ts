@@ -6,9 +6,9 @@ import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { flag, home } from '../../shared'
-import { COURT, G, GRID, ISLE, PEPPER, R, STATUE, ground, kept, lay, ways, wet } from './land'
+import { CASTLE, COURT, G, GRID, ISLE, PEPPER, R, SLANT, STATUE, TORSO, ground, kept, lay, ways, wet } from './land'
 import { WALKS } from './life'
-import { BRICK, COPPER, GLASS, GOLD, SLATE, TILE, WHITE, around, house, leafy, mill, petri, pylon, ridge, station, timbered, townHall } from './models'
+import { BRICK, COPPER, GLASS, GOLD, PLINTH, SLATE, TILE, WHITE, around, bearer, boulder, castle, house, leafy, mill, petri, plinth, pylon, ridge, station, timbered, torso, townHall } from './models'
 
 type P = T.Object3D
 type Env = Pick<World3D, 'kit' | 'root' | 'every'>
@@ -52,7 +52,7 @@ export function town({ kit, root, every }: Env) {
   kit.disk(root, '#b9b2a6', 0.16, 0.035, 3.0, G, 2.74, 0.16, 20); kit.disk(root, '#6fb0c8', 0.14, 0.006, 3.0, G + 0.034, 2.74, 0.14, 20); const jets = Array.from({ length: 6 }, () => { const q = kit.live(root); kit.ball(q, '#e9f6fa', 0.018); return q }); every((t) => jets.forEach((q, i) => { const k = (t * 0.8 + i / 6) % 1, a = i * 1.05; q.position.set(3.0 + Math.cos(a) * 0.09 * k, G + 0.04 + 0.55 * k * (1 - k), 2.74 + Math.sin(a) * 0.09 * k) }))
 
   // ---------- everybody knows these ----------
-  known(kit, root); parks(kit, root, every)
+  known(kit, root); parks(kit, root, every); elsewhere(kit, root)
 
   // ---------- houses ----------
   const homes: [number, number, number][] = [], free = (x: number, z: number, r: number, road = r, sea = r) => Math.hypot(x, z) < R - 0.35 - r && !kept(x, z, r * 0.9) && wet(x, z) > sea + 0.05 && ways.near(x, z, (w) => !w.rail).d > road + 0.02 && ways.near(x, z, (w) => w.rail).d > road + 0.06 && walkway(x, z) > road && homes.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + r)
@@ -118,6 +118,20 @@ function known(kit: Kit, root: P) {
   { const g = at(5.0, -3.2); kit.disk(g, WHITE, 0.1, 0.4, 0, 0, 0, 0.062, 12); kit.disk(g, '#b8402f', 0.082, 0.02, 0, 0.4, 0, 0.082, 12); kit.disk(g, kit.glow('#ffe2a0', '#dfe8ea'), 0.045, 0.08, 0, 0.42, 0, 0.045, 10); kit.cone(g, '#b8402f', 0.06, 0.06, 0, 0.5, 0, 12); kit.box(g, WHITE, 0.2, 0.1, 0.14, 0.12, 0, 0); ridge(kit, g, TILE, 0.22, 0.17, 0.07, 0.1, 0.12) }
   // The submarine yard kept its long halls. Students have them now.
   { const g = at(0.95, -6.0, -0.1); for (let i = 0; i < 3; i++) { kit.box(g, BRICK, 0.36, 0.3, 0.6, -0.36 + i * 0.36, 0, 0); kit.cut(g, SLATE, [[-0.18, 0], [0.18, 0], [0, 0.12]], 0.62, -0.36 + i * 0.36, 0.3, 0); kit.box(g, kit.window, 0.22, 0.17, 0.014, -0.36 + i * 0.36, 0.06, 0.301) } }
+}
+
+/** The tower, the castle and the people with the stone. Each has its story on the map of its own neighbourhood. */
+function elsewhere(kit: Kit, root: P) {
+  // The tower is live, since a celebration wants to take it away and put up one of its own.
+  const t = kit.live(root, TORSO[0], G, TORSO[1]); torso(kit, t, 1); kit.disk(t, '#b9b6ae', 0.52, 0.02, 0, 0, 0, 0.52, 30); kit.disk(t, '#7fb4c9', 0.44, 0.006, 0, 0.018, 0, 0.44, 30); kit.disk(t, '#cfcac0', 0.33, 0.02, 0, 0.01, 0, 0.33, 24)
+  const c = kit.group(root, CASTLE[0], G, CASTLE[1]); c.rotation.y = SLANT; castle(kit, c).userData.live = false
+  const g = kit.group(root, STATUE[0], G + 0.012, STATUE[1]), S = 0.6, UP = PLINTH * 0.55; g.rotation.y = -0.12; plinth(kit, g).scale.set(0.9, 0.55, 0.72)
+  ;([[-0.2, 0.07, 0.35], [0.0, 0.13, 0.05], [0.2, 0.06, -0.35], [-0.11, -0.11, 0.2], [0.12, -0.12, -0.2]] as const).forEach(([x, z, r], i) => { const b = bearer(kit, g, i); b.pose(1, i % 2 ? 0.4 : 0.7); b.g.position.set(x, UP, z); b.g.rotation.y = r; b.g.traverse((o) => { o.userData.live = false }) })
+  const stone = boulder(kit, g); stone.userData.live = false; stone.scale.setScalar(S); stone.position.y = UP + 0.305 * S
+  // The market round it.
+  for (const [x, z, a, c] of [[-0.86, -0.5, 0.4, '#d9573c'], [-0.42, -0.62, 0.1, '#3f7a5c'], [0.08, -0.64, 0, '#e2b04a'], [0.56, -0.6, -0.15, '#3f78b5'], [-0.92, 0.02, 1.3, '#e8873c']] as const) { const q = kit.group(g, x, 0, z); q.rotation.y = a; kit.box(q, '#a9845c', 0.32, 0.075, 0.13); for (const u of [-0.15, 0.15]) for (const v of [-0.08, 0.08]) kit.rod(q, WHITE, [u, 0, v], [u, 0.27 - (v > 0 ? 0.03 : 0), v], 0.006); for (let i = 0; i < 6; i++) { const r = kit.box(q, i % 2 ? WHITE : c, 0.06, 0.012, 0.23, -0.15 + i * 0.06, 0.25, 0); r.rotation.x = 0.18 } for (let i = 0; i < 18; i++) kit.ball(q, ['#d9402f', '#f0a030', '#6fae3f', '#7a3a7a', '#f4d43a', '#c8602f'][Math.floor(i / 3)], 0.017, -0.13 + (i % 6) * 0.052, 0.085 + 0.008 * (i % 2), -0.035 + Math.floor(i / 6) * 0.035) }
+  // The cart with the dish of the city.
+  const cart = kit.group(g, 0.82, 0, 0.12); cart.rotation.y = -0.5; kit.box(cart, '#4f8f5a', 0.3, 0.12, 0.16, 0, 0.03, 0); kit.box(cart, '#e6e8e8', 0.32, 0.012, 0.18, 0, 0.15, 0); for (const x of [-0.1, 0.1]) kit.disk(cart, '#2b2d34', 0.034, 0.18, x, 0.034, -0.09, 0.034, 12).rotation.x = Math.PI / 2; for (const x of [-0.14, 0.14]) kit.rod(cart, WHITE, [x, 0.15, -0.06], [x, 0.36, -0.06], 0.006); for (let i = 0; i < 6; i++) { const r = kit.box(cart, i % 2 ? WHITE : '#4f8f5a', 0.056, 0.012, 0.24, -0.14 + i * 0.056, 0.35, 0.02); r.rotation.x = 0.2 } for (let i = 0; i < 9; i++) kit.ball(cart, '#9a6a34', 0.016, -0.09 + (i % 5) * 0.024, 0.172 + 0.02 * Math.floor(i / 5), 0.02); kit.ball(cart, '#6fae3f', 0.03, 0.08, 0.17, 0.0, 0.015); kit.ball(cart, '#d9402f', 0.018, 0.12, 0.172, 0.03)
 }
 
 function parks(kit: Kit, root: P, every: World3D['every']) {

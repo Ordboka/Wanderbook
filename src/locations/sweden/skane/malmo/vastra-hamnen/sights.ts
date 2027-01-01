@@ -5,6 +5,7 @@ import { flag, show } from '../../../shared'
 import { torso } from '../models'
 import { V, local, stroll, swing, type Cue, type Stage } from '../stage'
 import { G } from './land'
+import { sculpture } from './yard'
 
 export const SIZE = 0.3
 /** Arms: straight up is PI, forward is half of that, and `wide` is out to the sides. */
@@ -18,7 +19,7 @@ export function sights(s: Stage) { tower(s); wind(s); bathers(s); skaters(s); su
 
 // ---------- a landing on the tower ----------
 function tower(s: Stage) {
-  const { kit, root, sound, sparks, act } = s, K = 1.12, TOP = 8 * 0.4 * K + 0.404, g = kit.live(root, -2.92, G, -6.25); torso(kit, g, K); kit.disk(g, '#b9b4a8', 0.42, 0.03, 0, -0.012, 0.02, 0.42, 28)
+  const { kit, root, sound, sparks, act } = s, K = 1.12, TOP = 8 * 0.4 * K + 0.404, g = kit.live(root, -2.92, G, -6.25); sculpture(s, torso(kit, g, K)); kit.disk(g, '#b9b4a8', 0.42, 0.03, 0, -0.012, 0.02, 0.42, 28)
   const heli = kit.live(g), skin = '#d8443a'; kit.ball(heli, skin, 0.15, 0.03, 0, 0, 0.095, 0.095); kit.ball(heli, '#8fb7cc', 0.085, 0.12, 0.02, 0, 0.065, 0.075); kit.rod(heli, skin, [-0.08, 0.03, 0], [-0.38, 0.06, 0], 0.02); kit.box(heli, skin, 0.05, 0.12, 0.012, -0.38, 0.04, 0); kit.rod(heli, '#3a4048', [0.02, 0.08, 0], [0.02, 0.13, 0], 0.012); for (const q of [-1, 1]) { kit.rod(heli, '#3a4048', [-0.1, -0.13, q * 0.08], [0.15, -0.13, q * 0.08], 0.008); for (const x of [-0.04, 0.08]) kit.rod(heli, '#3a4048', [x, -0.07, q * 0.05], [x, -0.13, q * 0.08], 0.006) }
   const rotor = kit.live(heli, 0.02, 0.135, 0); for (const a of [0, 1]) { const b = kit.box(rotor, '#2f343b', 0.72, 0.006, 0.03); b.rotation.y = a * 1.571 }
   const canopy = (c: string, d: string) => { const q = kit.live(g); for (let i = 0; i < 7; i++) { const a = (i / 6 - 0.5) * 1.9, b = kit.box(q, i % 2 ? d : c, 0.082, 0.014, 0.17, Math.sin(a) * 0.26, 0.36 + Math.cos(a) * 0.13, 0); b.rotation.z = -a * 0.8; if (i % 2 === 0) kit.rod(q, '#e9e5da', [Math.sin(a) * 0.26, 0.37 + Math.cos(a) * 0.13, 0], [Math.sin(a) * 0.03, 0.1, 0], 0.0022) } return q }

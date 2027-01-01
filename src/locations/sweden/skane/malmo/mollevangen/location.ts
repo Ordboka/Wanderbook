@@ -5,6 +5,7 @@ export default defineLocation({
   kind: 'area',
   tagline: 'The mill meadow of Malmö, which everybody calls Möllan. Workers built it, argued about it and danced in it. Later people came from all over the world and opened a shop.',
   coords: [55.5896, 13.0038],
+  was: ['sweden/skane/malmo#statue', 'sweden/skane/malmo#mice'],
   sights: {
     market: {
       name: 'The square that wanted cash',
@@ -224,6 +225,32 @@ From 2002 to 2021 Björkman was in charge of Melodifestivalen, the contest where
 
 On ordinary days people skate here.`,
       source: 'https://en.wikipedia.org/wiki/Christer_Bj%C3%B6rkman',
+    },
+    statue: {
+      name: 'A stone of the right size',
+      icon: '🪨',
+      difficulty: 'easy',
+      clue: 'On the market square some people have been carrying the same thing since 1931. Nobody has offered to help.',
+      fact: 'On Möllevångstorget a group of people in bronze lift a huge granite block with the skyline of Malmö on it. The first block was too small. The sculptor ordered a bigger one, which was far too big, so he had to carve it down until it was just right.',
+      more: `The statue is called Arbetets ära, “the honour of work”, and Axel Ebbe made it in 1929, when this was a district of factories. On the stone you can count the chimneys.
+
+It was not easy to decide where such a thing should stand. So somebody built a copy in wood, put it on wheels, and pushed it around the square until everybody agreed.
+
+Lunch is on the same square. In Malmö that means [falafel](falafel).`,
+      source: 'https://sv.wikipedia.org/wiki/Arbetets_%C3%A4ra',
+    },
+    mice: {
+      name: 'Open for mice',
+      icon: '🧀',
+      difficulty: 'hidden',
+      clue: 'In a street north of the market square there is a restaurant that you can only visit on your knees.',
+      fact: 'One morning in December 2016 two tiny places had opened at the foot of a wall in Bergsgatan: a restaurant, Il Topolino, and a shop with nuts. Both were for mice, with menus and lamps. For eight years nobody knew who had built them.',
+      more: `Noix de Vie, the shop, means “nuts of life”. More followed, always overnight: a funfair, a barber, a pharmacy, a record shop, a detective agency with a case to solve. They were signed AnonyMouse, and they turned up in other towns and other countries too.
+
+In February 2025 the two artists behind it said who they were, and that it was over. They had begun with a plan to paste mice into photographs. Then they thought of what they would have loved to find themselves when they were small.
+
+This one is open again, only here.`,
+      source: 'https://en.wikipedia.org/wiki/Anonymouse_(collective)',
     },
   },
 })

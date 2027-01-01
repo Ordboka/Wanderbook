@@ -5,6 +5,7 @@ import { life } from './life'
 import place from './location'
 import { secrets } from './secrets'
 import { sights } from './sights'
+import { square } from './square'
 import { town } from './town'
 
 export default defineScene(place, {
@@ -18,6 +19,6 @@ export default defineScene(place, {
     const { kit, root, locate } = world
     kit.island(root, { r: R, top: kit.water('#3f7f8f', '#a9cfd2'), soil: '#8a6a52', rock: '#8b867c' })
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, G, z) })
-    town(world); sights(world); secrets(world); life(world)
+    town(world); sights(world); secrets(world); square(world); life(world)
   },
 })
