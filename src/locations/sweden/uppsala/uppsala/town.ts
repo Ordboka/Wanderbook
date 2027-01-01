@@ -1,5 +1,6 @@
 // The town around the finds: straight streets east of the river, everybody who ever studied on the hill west of it, two gardens, trains, and a great many bicycles.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
@@ -92,7 +93,7 @@ export function town(env: Env, ground: Ground) {
 }
 
 function station(kit: Kit, root: T.Object3D) {
-  const [x, z] = STATION, g = kit.group(root, x, G, z); g.rotation.y = -Math.PI / 2 - 0.3
+  const [x, z] = STATION, g = carries(kit.group(root, x, G, z), 'night'); g.rotation.y = -Math.PI / 2 - 0.3
   kit.box(g, '#d9b27a', 0.72, 0.26, 0.24); kit.box(g, '#d9b27a', 0.2, 0.34, 0.27); for (const s of [-1, 1]) kit.box(g, '#d9b27a', 0.15, 0.3, 0.26, s * 0.32, 0, 0); kit.box(g, SLATE, 0.76, 0.03, 0.28, 0, 0.26, 0); for (const u of [0, -0.32, 0.32]) { const r = kit.cut(g, SLATE, [[-0.11, 0], [0.11, 0], [0, 0.08]], 0.29, u, u ? 0.3 : 0.34, 0); r.rotation.y = 0 } for (let i = 0; i < 9; i++) for (const y of [0.05, 0.16]) for (const s of [-1, 1]) kit.box(g, kit.window, 0.04, 0.07, 0.012, -0.32 + i * 0.08, y, s * (i === 4 ? 0.137 : i < 2 || i > 6 ? 0.132 : 0.121)); kit.disk(g, CREAM, 0.03, 0.01, 0, 0.33, 0.142, 0.03, 16).rotation.x = Math.PI / 2
   // The platform, and a roof over whoever waits.
   const p = kit.group(root, 5.42, G + 0.005, 3.75); p.rotation.y = -Math.PI / 2 - 0.3; kit.box(p, '#b9b3a8', 1.3, 0.05, 0.12, 0, 0, 0.02); for (let i = 0; i < 5; i++) kit.rod(p, '#4a5a66', [-0.5 + i * 0.25, 0.05, 0.02], [-0.5 + i * 0.25, 0.23, 0.02], 0.008); kit.box(p, '#5a6a74', 1.15, 0.014, 0.13, 0, 0.23, 0.02)
@@ -139,7 +140,7 @@ function traffic({ kit, root, every }: Env) {
     let from = c.from / STEP, n = 0; while (n < LAPS && !free(from)) { from = (from + 1) % LAPS; n++ } if (n === LAPS) console.warn('no room on the road for', c.g.userData.tag); c.from = from * STEP; seen.push({ rows, from })
   }
   // One line, three trains, one after the other; each of them waits at the station for a moment.
-  const GAP = 0.47, near = (d: Dot[]) => { let k = 0, b = 9; d.forEach((p, i) => { const e = Math.hypot(p.x - 5.62, p.z - 3.4); if (e < b) { b = e; k = i } }); return k / (d.length - 1) }, sets = ([['upp', 3, ['rail'], 1.5], ['malar', 3, ['-dala', '-rail'], 1.5], ['sj', 4, ['-rail'], 1.9]] as const).map(([name, n, names, v]) => { const dots = names.length > 1 ? [...ways.way('dala').dots].reverse().concat([...ways.way('rail').dots].reverse().filter((p) => p.z > -4.3)) : route(...names); return { cars: train(kit, root, name, n), way: journey(dots), stop: near(dots), v } })
+  const GAP = 0.47, near = (d: Dot[]) => { let k = 0, b = 9; d.forEach((p, i) => { const e = Math.hypot(p.x - 5.62, p.z - 3.4); if (e < b) { b = e; k = i } }); return k / (d.length - 1) }, sets = ([['upp', 3, ['rail'], 1.5], ['malar', 3, ['-dala', '-rail'], 1.5], ['sj', 4, ['-rail'], 1.9]] as const).map(([name, n, names, v]) => { const dots = names.length > 1 ? [...ways.way('dala').dots].reverse().concat([...ways.way('rail').dots].reverse().filter((p) => p.z > -4.3)) : route(...names); return { cars: train(kit, root, name, n).map((g) => (name === 'malar' ? g : carries(g, 'night'))), way: journey(dots), stop: near(dots), v } })
   const REST = 6, plan = sets.map(({ cars, way, stop, v }) => { const len = cars.length * GAP, s = Math.min(way.long - 1, Math.max(1, stop * way.long + len / 2)); return { len, s, a: (s * 1.5) / v, b: ((way.long + len - s) * 1.5) / v } }), all = plan.reduce((q, p) => q + p.a + p.b + REST + 4, 0)
   every((t) => {
     for (const { way, g, from, size, axle, speed, whose } of cars) { const s = ((t + from) % ROUND) * speed, clear = whose ? 1 - busy[whose] : 1; g.visible = s < way.long && clear > 0.02; if (g.visible) { way.put(g, s, lane, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * clear * ramp(Math.min(s, way.long - s), 0.05, 0.35))) } }

@@ -70,7 +70,7 @@ export default defineScene(place, {
     }
 
     // ---------- on rails and roads ----------
-    const north = train(kit, root, 'pendel', 4), south = train(kit, root, 'sj', 4), nynas = train(kit, root, 'pendel', 3), roslag = train(kit, root, 'roslag', 3), arlanda = train(kit, root, 'arlanda', 3)
+    const north = train(kit, root, 'pendel', 4).map((g) => carries(g, 'night')), south = train(kit, root, 'sj', 4).map((g) => carries(g, 'stockholm', 'malmo')), nynas = train(kit, root, 'pendel', 3), roslag = train(kit, root, 'roslag', 3), arlanda = train(kit, root, 'arlanda', 3).map((g) => carries(g, 'night'))
     const buses = ['e18', 'r76', 'r222'].map((k) => { const g = kit.live(root); bus(kit, g, 'sl', { len: 0.34, h: 0.12, w: 0.1, y: 0.03 }); return { g, k } }), cars = ['#e8e8e4', '#2f4f7a', '#8f9296', '#3f6a4c', '#c9a24a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.4); return g })
 
     // ---------- and at sea ----------

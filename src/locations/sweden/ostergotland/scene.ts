@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { TAU, dice, lerp } from '@/engine/ease'
 import { dress, journey, nearest, shuttle, type Line } from '../land'
 import { home } from '../shared'
@@ -61,7 +62,7 @@ export default defineScene(place, {
     { const [x, z] = land.at(58.15, 16.99); skerry(kit, root, x, z, 0.24, 7); const l = kit.group(root, x, 0.04, z); for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + 0.4; kit.rod(l, '#b8402f', [Math.cos(a) * 0.09, 0, Math.sin(a) * 0.09], [Math.cos(a) * 0.035, 0.42, Math.sin(a) * 0.035], 0.01) } kit.rod(l, '#b8402f', [0, 0, 0], [0, 0.44, 0], 0.022); kit.disk(l, '#f7f4ec', 0.055, 0.07, 0, 0.44, 0, 0.055, 10); kit.ball(l, kit.glow('#fff0b0', '#ffe9a8'), 0.032, 0, 0.5, 0); kit.cone(l, '#b8402f', 0.065, 0.06, 0, 0.52, 0, 10) } // Häradskär, iron on legs
 
     // ---------- what moves ----------
-    const express = train(kit, root, 'sj', 4), locals = [train(kit, root, 'ostgota', 3), train(kit, root, 'ostgota', 2)], krosa = [train(kit, root, 'krosa', 2), train(kit, root, 'krosa', 1)], cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), buses = [0, 1, 2].map(() => { const g = kit.live(root); bus(kit, g, 'ostgota', { len: 0.4, h: 0.13, w: 0.12, y: 0.03 }); return g })
+    const express = train(kit, root, 'sj', 4).map((g) => carries(g, 'malmo')), locals = [train(kit, root, 'ostgota', 3).map((g) => carries(g, 'malmo')), train(kit, root, 'ostgota', 2)], krosa = [train(kit, root, 'krosa', 2), train(kit, root, 'krosa', 1)], cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), buses = [0, 1, 2].map(() => { const g = kit.live(root); bus(kit, g, 'ostgota', { len: 0.4, h: 0.13, w: 0.12, y: 0.03 }); return g })
     const stam = lines.stam, station = nearest(stam.way, land.locate(58.43, 15.63)), south = nearest(stam.way, land.locate(58.03, 14.97)), sails = [0, 1, 2, 3, 4, 5, 6].map((i) => sloop(kit, root, i > 4 ? 0.34 : 0.27, i % 3 === 1 ? '#e0705a' : '#ffffff')), gulls = Array.from({ length: 6 }, (_, i) => kit.gull(root, 0, 0, 0, 0.5, i % 2 ? '#ffffff' : '#e6eaeb'))
     // The yellow trams go round Norrköping for ever.
     const R = 1.09; { const pts = Array.from({ length: 48 }, (_, i): [number, number] => [nkp.x + Math.cos((i / 48) * TAU) * R, nkp.z + Math.sin((i / 48) * TAU) * R]); kit.path(root, '#a49a8c', pts, 0.13, { y: nkp.y + 0.012, closed: true }); for (const o of [-0.03, 0.03]) kit.path(root, '#4c4650', pts.map(([x, z]) => [nkp.x + ((x - nkp.x) * (R + o)) / R, nkp.z + ((z - nkp.z) * (R + o)) / R]), 0.012, { y: nkp.y + 0.018, closed: true }) }

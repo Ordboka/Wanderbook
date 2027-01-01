@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { TAU, dice, lerp } from '@/engine/ease'
 import { dress, journey, nearest, run, shuttle, type Line } from '../land'
 import { home } from '../shared'
@@ -61,7 +62,7 @@ export default defineScene(place, {
     { const d = nearest(over.way, land.locate(55.577, 12.85)); for (const e of [-0.42, 0.42]) { const q = over.way.at(d + e), y = over.y(d + e), g = kit.group(root, q.x, 0, q.z); g.rotation.y = Math.atan2(-q.dz, q.dx); for (const v of [-0.16, 0.16]) { kit.box(g, '#dfe3e2', 0.05, 1.05, 0.045, 0, -0.03, v); for (const f of [-1, 1]) for (let i = 1; i < 5; i++) kit.rod(g, '#eef1f0', [0, 0.36 + i * 0.16, v], [f * i * 0.1, y - 0.01, v * 0.86], 0.005) } kit.box(g, '#dfe3e2', 0.05, 0.05, 0.34, 0, y - 0.12, 0) } }
 
     // ---------- trains and buses in their colours, ferries, sails, and the wind that never stops ----------
-    const express = train(kit, root, 'sj', 4), danish = train(kit, root, 'oresund', 3), coast = train(kit, root, 'paga', 3), cross = train(kit, root, 'paga', 2), south = train(kit, root, 'paga', 3), split = nearest(over.way, land.locate(55.55, 13.06))
+    const express = train(kit, root, 'sj', 4).map((g) => carries(g, 'malmo')), danish = train(kit, root, 'oresund', 3), coast = train(kit, root, 'paga', 3).map((g) => carries(g, 'gothenburg')), cross = train(kit, root, 'paga', 2), south = train(kit, root, 'paga', 3), split = nearest(over.way, land.locate(55.55, 13.06))
     const small = (o: T.Object3D, k: number) => { o.scale.setScalar(k); return o }, cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => small(kit.car(root, c), 0.42)), buses = [0, 1, 2].map(() => { const g = kit.live(root); bus(kit, g, 'skane', { len: 0.4, h: 0.13, w: 0.1, y: 0.03 }); return g })
     const ferry = (len: number, stripe: string) => { const f = kit.live(root), hull = kit.cut(f, '#f7f8f7', [[-len / 2, 0.02], [len / 2 - 0.05, 0.02], [len / 2, 0.11], [-len / 2, 0.11]], len * 0.28); hull.name = 'hull'; kit.box(f, stripe, len * 0.96, 0.03, len * 0.285, 0, 0, 0); kit.box(f, '#ffffff', len * 0.72, 0.09, len * 0.24, 0, 0.11, 0); kit.box(f, kit.window, len * 0.73, 0.025, len * 0.245, 0, 0.145, 0); kit.box(f, '#ffffff', len * 0.24, 0.06, len * 0.2, len * 0.1, 0.2, 0); kit.box(f, stripe, 0.05, 0.1, 0.05, -len * 0.14, 0.2, 0); return f }
     const bornholm = ferry(0.66, '#b8322c'), yachts = Array.from({ length: 7 }, (_, i) => { const b = kit.boat(root, 0, 0, { len: 0.26, color: '#f7f5ee', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0, 0], [0.02, 0.36, 0], 0.007); kit.cut(b, i % 3 ? '#ffffff' : '#e0705a', [[0, 0.06], [-0.12, 0.06], [0, 0.34]], 0.008); kit.cut(b, '#ffffff', [[0.03, 0.06], [0.12, 0.05], [0.03, 0.3]], 0.008); return b })

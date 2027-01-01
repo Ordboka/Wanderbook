@@ -1,5 +1,6 @@
 import type * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { dice, lerp } from '@/engine/ease'
 import { dress, journey, shuttle } from '../land'
 import { eaves } from '../eaves'
@@ -19,7 +20,7 @@ export default defineScene(place, {
     const land = ground()
     kit.island(root, { r: land.rim, squeeze: 0.82, top: kit.water('#1d4469', '#4d7ea6'), soil: '#6f5a58', rock: '#5f6170' })
     const lines = dress(kit, root, land, { tint: dusk, ice: kit.paint('#a3c4e4'), pale: GREY, road: '#7f8ba0' })
-    waters('night', journey(land, [[lines.stam, undefined, [60.8, 17.12]], [lines.kust]]))
+    waters('night', journey(land, [[lines.stam, undefined, [60.8, 17.12]], [lines.kust]], [[60.68, 17.31, 'Gävle']]))
     // Västmanland meets this county in one single point, at the river. That is not next door, so it gets no sign.
     const corner = land.at(60.195, 16.705); locate(land.locate); beyond({ ...land, taken: (x, z) => x > corner[0] - 9 && x < corner[0] + 1.5 && z > corner[1] - 0.5 })
     // The camera looks in from the south, so nothing tall grows there.
@@ -55,7 +56,7 @@ export default defineScene(place, {
     for (const [lat, lon, turn] of [[61.05, 16.05, 0.5], [61.66, 15.2, -0.4]]) { const [x, z] = land.clearing(lat, lon, 0.3), g = kit.group(root, x, land.floor(x, z), z), c = '#4b3a36'; g.rotation.y = turn; kit.ball(g, c, 0.15, 0, 0.27, 0, 0.09, 0.07); kit.ball(g, c, 0.07, 0.09, 0.33, 0, 0.07, 0.06); for (const u of [-0.1, 0.1]) for (const s of [-1, 1]) kit.rod(g, '#8d8480', [u, 0, s * 0.035], [u, 0.24, s * 0.035], 0.014); kit.ball(g, c, 0.09, 0.22, 0.34, 0, 0.035, 0.035).rotation.z = -0.5; for (const s of [-1, 1]) kit.ball(g, '#b8a389', 0.06, 0.16, 0.42, s * 0.09, 0.014, 0.06) }
 
     // ---------- trains, a snowplough with everybody behind it, smoke, and a ship on its way home ----------
-    const express = train(kit, root, 'sj', 4), coast = train(kit, root, 'xtag', 3), inland = train(kit, root, 'xtag', 2), west = train(kit, root, 'bergslagen', 3)
+    const express = train(kit, root, 'sj', 4), coast = train(kit, root, 'xtag', 3).map((g) => carries(g, 'night')), inland = train(kit, root, 'xtag', 2).map((g) => carries(g, 'night')), west = train(kit, root, 'bergslagen', 3)
     const plough = kit.live(root); kit.box(plough, '#e58a2a', 0.13, 0.12, 0.12, 0.1, 0.04, 0); kit.box(plough, '#33405a', 0.1, 0.045, 0.125, 0.12, 0.11, 0); kit.box(plough, '#d97c22', 0.2, 0.1, 0.12, -0.07, 0.04, 0); kit.box(plough, '#8d8f96', 0.18, 0.03, 0.1, -0.07, 0.135, 0); kit.box(plough, '#2a2730', 0.34, 0.04, 0.1, 0, 0.01, 0); const blade = kit.box(plough, '#f0b23a', 0.02, 0.09, 0.2, 0.21, 0.005, 0); blade.rotation.y = 0.45; kit.ball(plough, kit.lit('#ffb52e'), 0.022, 0.12, 0.175, 0)
     const spray = kit.live(plough, 0.24, 0.04, 0.09); for (let i = 0; i < 6; i++) kit.ball(spray, DRIFT, 0.03 + 0.015 * dice(i, 1), -0.05 * i, 0.03 + 0.03 * dice(i, 2), 0.013 * i, 0.03)
     const cars = ['#c8402f', '#e9e3d6', '#3f78b5', '#4f8a5a', '#e2a93a', '#2f3440', '#c96f43', '#d8dbe0'].map((c) => { const g = kit.car(root, c); kit.box(g, DRIFT, 0.22, 0.035, 0.19, -0.02, 0.255, 0); g.scale.setScalar(0.42); return g })

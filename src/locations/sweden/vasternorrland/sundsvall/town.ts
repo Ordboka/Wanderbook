@@ -1,5 +1,6 @@
 // The town around the finds: palaces, bridges, villas, the paper mill, forest, the bay, and everybody who is on the move.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
@@ -46,7 +47,7 @@ export function town({ kit, root, every }: Env, ground: Ground) {
   { const s = put(kit.group(root), [-0.72, 0.26]); kit.box(s, '#9a8f84', 0.1, 0.12, 0.1); kit.box(s, '#b3a798', 0.13, 0.02, 0.13); const m = doll(kit, s, '#4d6a5e', { trousers: '#4d6a5e', hair: '#4d6a5e', skin: '#5b7a6c', hat: '#4d6a5e' }); m.position.y = 0.12; m.scale.setScalar(0.36) }
   kit.area(root, '#7fb552', [[0.15, -0.36], [1, -0.36], [1, 0.34], [0.15, 0.34]], { y: G - 0.03, h: 0.045 }); put(fountain(kit, root), [0.58, -0.02], 0, 0.95, G + 0.012); for (const [x, z] of [[0.2, -0.27], [0.58, -0.32], [0.95, -0.27], [0.2, 0.25], [0.95, 0.25]]) { kit.tree(root, x, z, 0.42, G, '#5f9c46') }
   for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; kit.ball(root, ['#e8503c', '#f7d24a', '#ffffff'][i % 3], 0.02, 0.58 + 0.25 * Math.cos(a), G + 0.028, -0.02 + 0.25 * Math.sin(a), 0.016) }
-  put(warehouses(kit, root), [1.1, -1.72], -0.1); { const c = brickChurch(kit, root); c.userData.live = false; put(c, [-2.5, 0.06], 0, 1.35) } put(station(kit, root), [2, 2.32])
+  put(warehouses(kit, root), [1.1, -1.72], -0.1); { const c = brickChurch(kit, root); c.userData.live = false; put(c, [-2.5, 0.06], 0, 1.35) } put(carries(station(kit, root), 'night'), [2, 2.32])
   const WALLS = ['#e8c98a', '#c98a6c', '#d9c3a0', '#b8694f', '#f1e6cc', '#9aa59c', '#d7a86c', '#ecdcb8', '#bf7a5c', '#dcb35c', '#c4cbbd', '#e6b79a']
   const roofs = eaves(), homes: [number, number, number][] = []; let nr = 0
   roofs(2.2, -8, 0.95, 0.3, 0, true); roofs(2.95, -7.75, 0.3, 0.75, 0, true) // the hospital
@@ -105,7 +106,7 @@ function traffic({ kit, root }: Env): Mover[] {
   const ROUND = 64, cars = DRIVES.map(([names, what, from]) => { const way = journey(route(...names)); let g: T.Object3D, size = 0.4, axle = 0.06
     if (what === 'bus') { g = townBus(kit, root); size = 0.8; axle = 0.12 } else if (what === 'lorry') { g = kit.live(root); kit.box(g, '#d8573c', 0.12, 0.14, 0.14, 0.24, 0.035, 0); kit.box(g, '#33405a', 0.01, 0.05, 0.12, 0.301, 0.1, 0); kit.box(g, '#4a4a4e', 0.42, 0.03, 0.12, -0.05, 0.04, 0); for (let i = 0; i < 7; i++) kit.rod(g, ['#a9794c', '#96683f'][i % 2], [-0.25, 0.09 + 0.032 * Math.floor(i / 3), -0.04 + 0.036 * (i % 3)], [0.15, 0.09 + 0.032 * Math.floor(i / 3), -0.04 + 0.036 * (i % 3)], 0.018); for (const x of [0.22, -0.02, -0.18]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.03, 0.025, x, 0.03, s * 0.06 - 0.012, 0.03, 10).rotation.x = Math.PI / 2; size = 0.85; axle = 0.12 } else g = kit.car(root, what)
     return { way, g, from, size, axle, speed: Math.max(0.55, (way.long + 1) / ROUND), /* The streets in the middle are narrow. */ lane: names.length > 1 ? 0.074 : 0.1, half: (what === 'bus' ? [0.24, 0.062] : what === 'lorry' ? [0.27, 0.066] : [0.11, 0.05]) as [number, number] } })
-  const rail = ways.way('rail'), way = journey(rail.dots), set = train(kit, root, 'norrtag', 3), GAP = 0.47, long = way.long - 1.4
+  const rail = ways.way('rail'), way = journey(rail.dots), set = train(kit, root, 'norrtag', 3).map((g) => carries(g, 'night')), GAP = 0.47, long = way.long - 1.4
   let stop = 0, best = 9; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - 2, p.z - 2.72); if (d < best) { best = d; stop = (i / (rail.dots.length - 1)) * way.long } })
   return [
       // It comes up the coast, waits at the station and goes on; then the other way.

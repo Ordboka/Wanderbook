@@ -1,5 +1,6 @@
 // Söder around the finds: rows of plaster and tin, cottages on the rocks, and everybody who has to get up the hill.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
@@ -115,7 +116,7 @@ function traffic({ kit, root, every }: Env) {
     return []
   })
   const line = (name: string, set: T.Object3D[], v: number, off: number, back: boolean) => { const w = ways.way(name), way = journey(back ? [...w.dots].reverse() : w.dots), all = (way.long + set.length * 0.47) / v + 11; return (t: number) => { const s = ((t + off) % all) * v; set.forEach((g, i) => { const d = s - i * 0.47; g.visible = d > 0.1 && d < way.long - 0.1; if (g.visible) way.put(g, d, 0, 0.05, 0.14) }) } }
-  const trains = [line('north', train(kit, root, 'pendel', 4), 1.1, 3, false), line('south', train(kit, root, 'pendel', 4), 1.1, 1, false)]
+  const trains = [line('north', train(kit, root, 'pendel', 4).map((g) => carries(g, 'stockholm', 'malmo')), 1.1, 3, false), line('south', train(kit, root, 'pendel', 4).map((g) => carries(g, 'stockholm', 'malmo')), 1.1, 1, false)]
   every((t) => { for (const { way, g, from, size, axle } of fleet) { const s = ((t + from) % ROUND) * SPEED; g.visible = s < way.long; if (g.visible) { way.put(g, s, LANE, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } } for (const f of trains) f(t) })
 }
 

@@ -1,5 +1,6 @@
 // An ordinary day: trains in both directions, the bus along the harbour, the ferry to Djurgården, and gulls.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
 import { bus, railcar, waxholmBoat } from '../../../vehicles'
@@ -12,7 +13,7 @@ export function life({ kit, root, every }: World3D, { road, rail, metro, quay, l
   /** Puts something on a line, `d` along it and `side` to the right of it. */
   const ride = (g: T.Object3D, c: T.Curve<T.Vector3>, long: number, d: number, side: number, y: number, back = false) => { const k = Math.min(1, Math.max(0, d / long)); c.getPointAt(k, p); c.getTangentAt(k, q); const s = back ? -1 : 1; g.position.set(p.x - q.z * side * s, y, p.z + q.x * side * s); g.rotation.y = Math.atan2(-q.z * s, q.x * s) }
   const train = (set: T.Object3D[], c: T.Curve<T.Vector3>, side: number, from: number, to: number, speed: number, every_: number, off: number, back: boolean) => { const long = c.getLength(), GAP = 0.5; return (t: number) => { const head = ((t + off) % every_) * speed; set.forEach((g, i) => { const d = head - i * GAP + from; g.visible = d > from && d < to; if (g.visible) ride(g, c, long, back ? long - d : d, side, DECK + 0.02, back) }) } }
-  const cars = (name: 'pendel' | 'sj', n: number) => Array.from({ length: n }, (_, i) => { const g = kit.live(root); railcar(kit, g, name, { len: 0.485, h: 0.18, w: 0.1, y: 0.0, nose: n === 1 ? 2 : i === 0 ? 1 : i === n - 1 ? -1 : 0 }); return g }), blue = (n: number) => Array.from({ length: n }, (_, i) => { const g = kit.live(root); metrocar(kit, g, i === 0 ? 1 : i === n - 1 ? 2 : 0); g.scale.z = 0.62; return g })
+  const cars = (name: 'pendel' | 'sj', n: number) => Array.from({ length: n }, (_, i) => { const g = kit.live(root); railcar(kit, g, name, { len: 0.485, h: 0.18, w: 0.1, y: 0.0, nose: n === 1 ? 2 : i === 0 ? 1 : i === n - 1 ? -1 : 0 }); return carries(g, 'stockholm', 'malmo') }), blue = (n: number) => Array.from({ length: n }, (_, i) => { const g = kit.live(root); metrocar(kit, g, i === 0 ? 1 : i === n - 1 ? 2 : 0); g.scale.z = 0.62; return g })
   const RL = rail.getLength(), ML = metro.getLength(), trains = [train(cars('pendel', 5), rail, 0.1, 1.9, RL - 1.6, 1.7, 41, 4, false), train(cars('sj', 5), rail, 0.1, 1.9, RL - 1.6, 1.9, 53, 30, true), train(blue(4), metro, 0.1, 0.4, ML - 1.5, 1.5, 19, 0, false), train(blue(4), metro, 0.1, 1.5, ML - 0.4, 1.5, 23, 9, true)]
   const PAINT = ['#d9dde2', '#2f4f7a', '#8a2f2a', '#26262e', '#e9e4d8', '#3f6f5a'], fleet: { g: T.Object3D; c: T.Curve<T.Vector3>; long: number; back: boolean; off: number; v: number; y: number; size: number; side: number }[] = []
   const add = (g: T.Object3D, c: T.Curve<T.Vector3>, side: number, back: boolean, off: number, v: number, y: number, size: number) => fleet.push({ g, c, long: c.getLength(), side, back, off, v, y, size })

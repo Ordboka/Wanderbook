@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { dice, lerp, part } from '@/engine/ease'
 import { elk } from '../../norway/innlandet/models'
 import { patch } from '../jamtland/models'
@@ -24,7 +25,7 @@ export default defineScene(place, {
     // The mouth of the great river is sea already: it only cuts the land open.
     for (const q of land.way('mouth').pts) q.y = -0.08
     const lines = dress(kit, root, { ...land, ways: land.ways.filter((w) => w.name !== 'mouth') }, { tint: may, lake: ['#3f7f9c', '#b5dbe2'], river: ['#2f7a96', '#9ad0d8'] })
-    waters('night', journey(land, [[lines.ostkust]]))
+    waters('night', journey(land, [[lines.ostkust]], [[62.4, 17.39, 'Sundsvall']]))
     locate(land.locate); beyond(land)
     // The camera looks in from the south, so nothing tall grows there.
     for (const [k, r] of [['uplift', 0.6], ['stamp', 0.7], ['elk', 0.8], ['sundsvall', 0.6]] as const) { const s = land.spot(k); for (const x of [-0.7, 0, 0.7]) land.keep(s.x + x, s.z + s.r + r * 0.6, r) }
@@ -62,7 +63,7 @@ export default defineScene(place, {
     for (const l of land.lakes) if (l.y > 0.42) for (let i = 0; i < 160; i++) { const x = lerp(l.x0, l.x1, dice(i, 31)), z = lerp(l.z0, l.z1, dice(i, 32)), n = land.near(x, z), r = n ? Math.min(0.24, -n.d) : 0; if (n?.l === l && r > 0.05 && land.inside(x, z)) kit.disk(root, land.own(x, z) ? ['#eef5f7', '#dfeaee'][i % 2] : '#ccd6d6', r, 0.012, x, l.y - 0.004 + 0.002 * (land.own(x, z) ? i % 2 : 2), z, r * 0.96, 7) }
 
     // ---------- trains on their real lines, the E4 over the bridge, and boats ----------
-    const express = train(kit, root, 'sj', 4), west = train(kit, root, 'norrtag', 2), timber = Array.from({ length: 6 }, (_, i) => { const g = kit.live(root); g.userData.train = true; if (!i) { kit.box(g, '#2f5f4a', 0.4, 0.16, 0.15, 0, 0.03, 0); kit.box(g, '#e2b73a', 0.405, 0.035, 0.155, 0, 0.05, 0); for (const x of [-0.201, 0.201]) kit.box(g, '#23262f', 0.01, 0.05, 0.12, x, 0.115, 0) } else { kit.box(g, '#5b4a44', 0.42, 0.03, 0.13, 0, 0.035, 0); for (const x of [-0.18, 0, 0.18]) for (const z of [-0.07, 0.07]) kit.box(g, '#4a4f57', 0.012, 0.12, 0.01, x, 0.06, z); const l = logs(kit, g, 0, 0.062, 0, 3, 0.38, 0.021); l.rotation.y = Math.PI / 2 } return g })
+    const express = train(kit, root, 'sj', 4).map((g) => carries(g, 'night')), west = train(kit, root, 'norrtag', 2), timber = Array.from({ length: 6 }, (_, i) => { const g = kit.live(root); g.userData.train = true; if (!i) { kit.box(g, '#2f5f4a', 0.4, 0.16, 0.15, 0, 0.03, 0); kit.box(g, '#e2b73a', 0.405, 0.035, 0.155, 0, 0.05, 0); for (const x of [-0.201, 0.201]) kit.box(g, '#23262f', 0.01, 0.05, 0.12, x, 0.115, 0) } else { kit.box(g, '#5b4a44', 0.42, 0.03, 0.13, 0, 0.035, 0); for (const x of [-0.18, 0, 0.18]) for (const z of [-0.07, 0.07]) kit.box(g, '#4a4f57', 0.012, 0.12, 0.01, x, 0.06, z); const l = logs(kit, g, 0, 0.062, 0, 3, 0.38, 0.021); l.rotation.y = Math.PI / 2 } return g })
     const COLORS = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a', '#2f3440', '#e2a93a', '#8f9aa3', '#a8483a', '#dfe3e6', '#5b7fa8'], cars = COLORS.map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), lorry = kit.live(root); kit.box(lorry, '#d8dde0', 0.09, 0.12, 0.11, 0.17, 0.03, 0); kit.box(lorry, '#33405a', 0.02, 0.045, 0.095, 0.208, 0.09, 0); kit.box(lorry, '#4a4f57', 0.4, 0.025, 0.08, 0, 0.025, 0); logs(kit, lorry, -0.05, 0.05, 0, 3, 0.27, 0.017).rotation.y = Math.PI / 2; for (const x of [-0.14, -0.06, 0.16]) for (const z of [-0.045, 0.045]) kit.ball(lorry, '#22202b', 0.024, x, 0.024, z, 0.024, 0.012)
     // Three pieces of road that are one: up to the bridge, over it, and on.
     const over = deck(), S = lines.e4south, N = lines.e4north, A = S.way.long, B = over.long, all = A + B + N.way.long, across = { x: over.bx - over.ax, z: over.bz - over.az }, wide = Math.hypot(across.x, across.z), high = (d: number) => (d < A ? S.y(d) : d < A + B ? over.y((d - A) / B) : N.y(d - A - B))

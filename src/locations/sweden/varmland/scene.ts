@@ -1,5 +1,6 @@
 import type * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import { dice, lerp } from '@/engine/ease'
 import { dress, journey, shuttle, type Line } from '../land'
 import { manners } from '../manners'
@@ -49,7 +50,7 @@ export default defineScene(place, {
     const mist = [[60.0, 13.12, 0.62], [59.93, 13.1, 0.5], [59.74, 13.22, 0.66], [59.64, 13.27, 0.5], [59.6, 12.63, 0.7], [59.51, 12.72, 0.6], [59.55, 12.9, 0.5], [59.45, 11.93, 0.55], [59.3, 11.9, 0.6], [59.75, 14.3, 0.5], [59.42, 14.3, 0.55], [59.2, 13.75, 1.0], [59.12, 13.3, 1.1], [58.95, 13.7, 1.2]].map(([lat, lon, r], i) => { const v = land.locate(lat, lon); return { q: veil(kit, root, v.x, v.y + 0.12, v.z, r * 1.7, r > 0.9 ? 0.34 : 0.5), x: v.x, i } })
 
     // ---------- trains to Oslo and up the valley, timber on the road, a steamer on the long lake ----------
-    const express = train(kit, root, 'sj', 4), local = train(kit, root, 'varmland', 2), valley = train(kit, root, 'varmland', 2), south = train(kit, root, 'vast', 3), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), lorries = ['#2f6fae', '#d8402f', '#e2a93a', '#3f7a4c'].map((c) => { const g = lorry(kit, root, c); g.scale.setScalar(0.85); return g })
+    const express = train(kit, root, 'sj', 4).map((g) => carries(g, 'stockholm')), local = train(kit, root, 'varmland', 2).map((g) => carries(g, 'stockholm')), valley = train(kit, root, 'varmland', 2), south = train(kit, root, 'vast', 3), cars = ['#c8402f', '#f0ead8', '#3f78b5', '#4f8a5a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g }), lorries = ['#2f6fae', '#d8402f', '#e2a93a', '#3f7a4c'].map((c) => { const g = lorry(kit, root, c); g.scale.setScalar(0.85); return g })
     const steamer = kit.boat(root, 0, 0, { len: 0.42, color: '#ffffff', cabin: '#f7f3e6' }); kit.disk(steamer, '#2b2f3a', 0.026, 0.13, 0.03, 0.08, 0, 0.026, 10); kit.disk(steamer, '#e2b04a', 0.028, 0.03, 0.03, 0.13, 0, 0.028, 10)
     const ship = kit.boat(root, 0, 0, { len: 0.62, color: '#2f5f8a', cabin: '' }); kit.box(ship, '#f4f2ea', 0.12, 0.16, 0.15, -0.21, 0.05, 0); kit.box(ship, kit.window, 0.125, 0.035, 0.12, -0.21, 0.15, 0); for (let i = 0; i < 4; i++) { const o = log(kit, ship, 0.34, 0.03, i); o.userData.live = false; o.position.set(0.05, 0.08, (i - 1.5) * 0.045) }
     const geese = Array.from({ length: 9 }, () => { const g = goose(kit, root); g.scale.setScalar(0.62); return g }), clouds = [[-9, 7, -9, 1.2, '#fff3e0'], [8, 6.6, -12, 1.1, '#ffffff'], [11, 6.2, 3, 0.9, '#fff6e8']].map(([x, y, z, s, c]) => kit.cloud(root, x as number, y as number, z as number, s as number, c as string))

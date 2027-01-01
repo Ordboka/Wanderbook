@@ -1,5 +1,6 @@
 // The town around the finds: straight streets north of the river, crooked ones south of it, the harbour, the forest, and everybody who is on the move in the cold.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
@@ -35,7 +36,7 @@ export function town({ kit, root, every }: Env, ground: Ground) {
   const plaza = (c: string, x: number, z: number, w: number, d: number, y = G - 0.03) => kit.box(root, c, w, 0.042, d, x, y, z)
   // Cleared squares: the castle's, the one by the town hall, the walk under the trees, and the quay.
   plaza('#c3cbd8', GOAT[0], GOAT[1] + 0.05, 1.62, 1.5); plaza('#c3cbd8', CASTLE[0] + 0.1, 0.78, 1.7, 0.36, G - 0.032); plaza('#c3cbd8', 0.45, -1.62, 0.85, 1.5, G - 0.033); plaza('#c9d0dc', 0.34, -4.35, 0.2, 2.7, G - 0.034).rotation.y = 0.083; plaza('#bcc3d0', QUAY[0], QUAY[1] - 0.01, 2.96, 0.84, G - 0.031)
-  put(townHall(kit, root), [0.45, -1.86]); put(theatre(kit, root), [0.1, -6.55]); put(concertHall(kit, root), [-7.75, -2.55], 0.6, 0.9, ground(-7.75, -2.55) - 0.02); put(station(kit, root), [5.05, -1.72])
+  put(townHall(kit, root), [0.45, -1.86]); put(theatre(kit, root), [0.1, -6.55]); put(concertHall(kit, root), [-7.75, -2.55], 0.6, 0.9, ground(-7.75, -2.55) - 0.02); put(carries(station(kit, root), 'night'), [5.05, -1.72])
   // The old prison, now a museum about prisons. Nobody has escaped from the museum.
   { const g = put(kit.group(root), [-1.75, 2.95]); kit.box(g, '#e6d3a4', 0.85, 0.42, 0.34); kit.box(g, WHITE, 0.88, 0.02, 0.37, 0, 0.41, 0); for (let i = 0; i < 9; i++) for (const y of [0.09, 0.2, 0.31]) for (const s of [-1, 1]) { kit.box(g, kit.windowOff, 0.035, 0.045, 0.014, -0.36 + i * 0.09, y, s * 0.17); kit.box(g, '#3a3f49', 0.005, 0.045, 0.018, -0.36 + i * 0.09, y, s * 0.17) } kit.cut(g, SNOW, [[-0.2, 0], [0.2, 0], [0, 0.13]], 0.89, 0, 0.42, 0).rotation.y = Math.PI / 2 }
 
@@ -112,7 +113,7 @@ function traffic({ kit, root, every }: Env) {
     else if (what === 'plough') { g = kit.live(root); kit.box(g, '#e8792a', 0.12, 0.12, 0.12, 0.06, 0.045, 0); kit.box(g, '#33405a', 0.008, 0.045, 0.1, 0.121, 0.105, 0); kit.box(g, '#e8792a', 0.2, 0.09, 0.12, -0.11, 0.045, 0); kit.ball(g, '#cfc7ba', 0.08, -0.11, 0.135, 0, 0.03, 0.05); const b = kit.box(g, '#d9dde2', 0.018, 0.075, 0.2, 0.165, 0.005, 0); b.rotation.y = 0.4; kit.ball(g, kit.lit('#ffb03a'), 0.014, 0.05, 0.172, 0); for (const x of [0.07, -0.14]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.034, 0.024, x, 0.034, s * 0.055, 0.034, 10).rotation.x = Math.PI / 2; const puffs = [0, 1, 2].map((i) => { const q = kit.live(g); kit.ball(q, '#ffffff', 0.04); return { q, i } }); every((t) => puffs.forEach(({ q, i }) => { const k = (t * 1.4 + i / 3) % 1; q.position.set(0.17 - 0.12 * k, 0.03 + 0.07 * Math.sin(k * 3), 0.1 + 0.1 * k); show(q, 1 - k, 0.6 + k) })); size = 1; axle = 0.09 }
     else g = kit.car(root, what)
     return { way, g, from, size, axle, speed: Math.max(0.5, (way.long + 1) / ROUND) } })
-  const rail = ways.way('rail'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'xtag', 3), v: 1.5 }, { s: train(kit, root, 'sj', 4), v: 1.9 }], GAP = 0.47
+  const rail = ways.way('rail'), way = journey(rail.dots), sets = [{ s: train(kit, root, 'xtag', 3).map((g) => carries(g, 'night')), v: 1.5 }, { s: train(kit, root, 'sj', 4).map((g) => carries(g, 'night')), v: 1.9 }], GAP = 0.47
   let stop = 0, best = 9; rail.dots.forEach((p, i) => { const d = Math.hypot(p.x - 5.45, p.z + 1.75); if (d < best) { best = d; stop = (i / (rail.dots.length - 1)) * way.long } })
   const STREET: Mover[] = cars.map(({ way, g, from, size, axle, speed }, i) => ({ on: g, size: DRIVES[i][1] === 'bus' ? [0.24, 0.06] : DRIVES[i][1] === 'plough' ? [0.2, 0.08] : [0.11, 0.045], place: (t) => { const s = ((t + from) % ROUND) * speed; g.visible = s < way.long; if (g.visible) { way.put(g, s, 0.069, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } } }))
     // One from the south, one from the north, and each of them waits at the station for a moment.

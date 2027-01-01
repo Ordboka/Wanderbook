@@ -188,7 +188,7 @@ function traffic({ kit, root, every, waters }: Env, ground: Ground) {
     return { p, set } })
   every((t) => { for (const { p, set } of fleet) set.forEach((g, i) => p.put(g, t, i)) })
   // Centralen is the end of the line. What comes in has to go out again the same way.
-  const rail = [...ways.way('rail').dots].reverse(), way = journey(rail), sets = [{ s: train(kit, root, 'vast', 3), v: 1.4 }, { s: train(kit, root, 'sj', 4), v: 1.7 }], GAP = 0.47, REST = 9, times = sets.map(({ s, v }) => (2 * (way.long - s.length * GAP - 0.35)) / v + REST + 3), all = times[0] + times[1]
+  const rail = [...ways.way('rail').dots].reverse(), way = journey(rail), sets = [{ s: train(kit, root, 'vast', 3).map((g) => carries(g, 'gothenburg')), v: 1.4 }, { s: train(kit, root, 'sj', 4).map((g) => carries(g, 'gothenburg')), v: 1.7 }], GAP = 0.47, REST = 9, times = sets.map(({ s, v }) => (2 * (way.long - s.length * GAP - 0.35)) / v + REST + 3), all = times[0] + times[1]
   every((t) => { const k = (t + 6) % all; sets.forEach(({ s, v }, j) => { const q = j ? k - times[0] : k, len = s.length * GAP, long = way.long - len - 0.35, trip = long / v, u = q < trip ? long * Math.sin((Math.max(0, q / trip) * Math.PI) / 2) : q < trip + REST ? long : long * Math.cos((Math.min(1, (q - trip - REST) / trip) * Math.PI) / 2); s.forEach((c, i) => { way.put(c, u + GAP / 2 + (s.length - 1 - i) * GAP, 0, 0.022, 0.13); c.visible = q >= 0 && q < 2 * trip + REST }) }) })
 }
 

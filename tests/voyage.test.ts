@@ -39,14 +39,17 @@ test.each([['tram', 2], ['metro', 1]] as const)('a %s belongs to its country and
 test('a train that does not call here takes you to the nearest stop', () => {
   const from = (path: string, ...ids: string[]) => departures(places.get(path)!, ids).map(({ voyage, stop }) => `${voyage.stops[stop].port} to ${voyage.to}`)
   expect(from('norway/oslo/gronland', 'dovre', 'roros')[0]).toBe('Oslo to Trondheim')
+  expect(from('sweden/skane/lund', 'gothenburg', 'malmo')).toEqual(['Malmö to Oslo', 'Malmö to Stockholm'])
   // A stop in the place itself comes first, and then all that leaves from there.
   expect(from('norway/buskerud/drammen', 'dovre', 'sorland')[0]).toBe('Drammen to Stavanger')
+  expect(from('sweden/vasternorrland/sundsvall', 'malmo', 'night')).toEqual(['Sundsvall to Narvik', 'Sundsvall to Stockholm'])
 })
 test('only the trains on the rails of a journey take you on it', async () => {
   const trains = async (path: string) => { const p = places.get(path)!, set = new Set<string>(); new World(p.info, await p.scene!(), [], sound).root.traverse((o) => { if (o.name.startsWith('vehicle') && o.userData.train) set.add(`${o.name.slice(8)}: ${o.userData.voyage ?? 'none'}`) }); return [...set].sort() }
   expect(await trains('norway/telemark')).toEqual(['sorlandet: sorland', 'vy: none'])
   expect(await trains('norway/vestfold')).toEqual(['vy: none'])
   expect(await trains('norway/ostfold')).toEqual(['vy: gothenburg'])
+  expect(await trains('sweden/vasternorrland')).toEqual(['norrtag: none', 'sj: night'])
 }, 30_000)
 test('a station offers everything that leaves from there', () => {
   const from = (path: string, id: string) => platform(passages(places.get(path)!, id)).map(({ voyage }) => voyage.to)

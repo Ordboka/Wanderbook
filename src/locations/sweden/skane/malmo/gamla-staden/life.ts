@@ -1,5 +1,6 @@
 // An August day: green buses along the canal, purple trains, the old tram that only runs in summer, round boats with too many people in them, and bicycles.
 import * as T from 'three'
+import { carries } from '@/core/voyage'
 import { TAU, dice, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
@@ -36,7 +37,7 @@ export function life({ kit, root, every }: World3D) {
   const wheels = Array.from({ length: 6 }, (_, i) => roll(cyclist(kit, root, i, { cargo: i === 2 }), [0.08, 0.04], i % 2, i / 6, 0.5, i % 3 > 0)), drive = manners([...buses, ...cars, ...wheels])
   // ---------- on rails ----------
   const ways = [[[3.5, -9.25], [6.92, -10.12], [9.23, -10.62], [15.0, -10.62]], [[3.6, -9.55], [7.29, -11.1], [10.82, -11.27], [13.9, -11.3]]] as P2[][], tracks = ways.map((a) => { const c = curve(a); return { c, L: c.getLength() } })
-  const trains = (['paga', 'oresund'] as const).map((name, j) => ({ j, cars: [0, 1, 2].map((i) => { const g = kit.live(root); railcar(kit, g, name, { len: 0.52, h: 0.18, w: 0.13, nose: i === 0 ? 1 : i === 2 ? -1 : 0 }); return g }) }))
+  const trains = (['paga', 'oresund'] as const).map((name, j) => ({ j, cars: [0, 1, 2].map((i) => { const g = kit.live(root); railcar(kit, g, name, { len: 0.52, h: 0.18, w: 0.13, nose: i === 0 ? 1 : i === 2 ? -1 : 0 }); return carries(g, 'gothenburg', 'malmo') }) }))
   const rail = curve(pts(plan.tram)), RL = rail.getLength(), old = oldTram(kit, root)
   // ---------- on the water ----------
   const canal = curve(CANAL), CL = canal.getLength(), boats = [0, 1].map((i) => { const g = kit.live(root); kit.area(g, i ? '#f4f1e6' : '#2f6fb0', [[-0.26, -0.09], [0.2, -0.09], [0.3, 0], [0.2, 0.09], [-0.26, 0.09]], { y: 0, h: 0.055, soft: false }); for (let k = 0; k < 6; k++) { const d = local({ kit }, g, k * 3 + i, 0.17); d.g.position.set(-0.17 + Math.floor(k / 2) * 0.13, 0.03, k % 2 ? 0.04 : -0.04); d.g.rotation.y = TAU / 4; d.g.userData.live = false; d.arms.forEach((a) => (a.userData.live = false)) } return g })
