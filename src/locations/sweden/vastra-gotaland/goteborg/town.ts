@@ -1,6 +1,7 @@
 // The town around the finds: streets with rails in them, stone in the middle, governor's houses round it, cranes on the other bank, and everybody who is out in the rain.
 import * as T from 'three'
 import { carries } from '@/core/voyage'
+import { known } from '@/engine/answers'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2, P3 } from '@/engine/kit'
 import { onRails, type Rail } from '@/engine/lane'
@@ -10,12 +11,12 @@ import { bus } from '@/locations/norway/vehicles'
 import { doll, home, limb, show } from '../../shared'
 import { train } from '../../vehicles'
 import { shower } from '../../orebro/models'
-import { CASTLE, FORT, G, KEEP, MOUTHS, PONDS, QUAYS, R, RIVER, TRAMS, canal, kept, moat, shore, ways, wet, type Ground } from './land'
-import { BRICK, GRANITE, PLANK, TRAM, artMuseum, autumn, cathedral, cityHall, cityTheatre, concertHall, crane, ferry, flats, fortress, gantry, gothia, governor, karla, kronhuset, liftBridge, lipstick, mall, mastChurch, opera, palmHouse, seamen, shuttleBoat, skansen, spire, station, stone, suspension, tram, ullevi, umbrella, viking, works } from './models'
+import { CASTLE, FISH, FORT, G, KEEP, MOUTHS, PONDS, QUAYS, R, RIVER, TRAMS, canal, kept, moat, shore, ways, wet, type Ground } from './land'
+import { BRICK, GRANITE, PLANK, TRAM, artMuseum, autumn, cathedral, cityHall, cityTheatre, concertHall, crane, ferry, fishChurch, flats, fortress, gantry, gothia, governor, karla, kronhuset, liftBridge, lipstick, mall, mastChurch, opera, palmHouse, seamen, shuttleBoat, skansen, spire, station, stone, suspension, tram, umbrella, viking, works } from './models'
 
 type Env = Pick<World3D, 'kit' | 'root' | 'every' | 'waters'>
 /** Who strolls through a show makes room for it: 0 is here, 1 is gone. The rain knows it too. */
-export const busy = { square: 0, gota: 0, haga: 0, quay: 0, fish: 0, park: 0, factory: 0, canal: 0, avenue: 0 }
+export const busy = { square: 0, gota: 0, rain: 0, quay: 0, park: 0, avenue: 0, /** Those by the Lipstick are in nobody's way. */ nobody: 0 }
 /** What the streets are made of elsewhere, and after a shower. */
 const WET: Record<string, string> = { '#a9a59d': '#8d9098', '#bdb6a8': '#b7b0a5', '#8d857b': '#847c73' }
 
@@ -67,9 +68,10 @@ export function town(world: Env, ground: Ground) {
   // ---------- what everybody knows ----------
   // Götaplatsen: the museum at the top of its steps, the theatre to the left, the concert hall to the right.
   plaza('#c7bcab', -4.1, -9.0, 1.6, 2.2, G + 0.085); put(artMuseum(kit, root), [-4.05, -10.62], 0, 0.9, G + 0.12); put(cityTheatre(kit, root), [-5.42, -8.84], Math.PI / 2, 0.84, G + 0.12); put(concertHall(kit, root), [-2.8, -9.1], -Math.PI / 2, 0.92, G + 0.12)
+  { const g = put(kit.group(root), FISH, 0.42); fishChurch(kit, g).position.z = -0.12; kit.box(g, '#c9c2b3', 1.1, 0.03, 1.15, 0.02, -0.026, 0.1) }
   plaza('#c9c2b3', -3.45, 3.9, 1.45, 1.3); put(cityHall(kit, root, true), [-3.45, 4.84], Math.PI); put(cityHall(kit, root), [-2.22, 3.88], -Math.PI / 2, 0.8)
   put(cathedral(kit, root), [-1.55, 0.7], -0.12); put(spire(kit, root, '#b9614a', '#7fb09a', 0.72, 1.1), [-1.45, 4.22], -0.18); put(kronhuset(kit, root), [-1.4, 5.1], 0.2, 0.85); put(mall(kit, root), [-5.35, 4.1], 0.04, 0.9); put(carries(station(kit, root), 'gothenburg'), [-6.95, 3.4], Math.PI, 0.95)
-  put(opera(kit, root), [-2.35, 6.86], -0.1, 0.95); put(lipstick(kit, root), [-5.35, 7.02], 0.15); put(gothia(kit, root), [-7, -8.42], 0.6, 1); put(ullevi(kit, root), [-10.25, -3.35], 0.1); put(palmHouse(kit, root), [-6.9, -2.1], 0.5)
+  put(opera(kit, root), [-2.35, 6.86], -0.1, 0.95); put(lipstick(kit, root), [-5.35, 7.02], 0.15); put(gothia(kit, root), [-7, -8.42], 0.6, 1); put(palmHouse(kit, root), [-6.9, -2.1], 0.5)
   // The big theatre by the moat, and the square with a horse that everybody waits under.
   { const g = put(kit.group(root), [-4.72, -3.72]); kit.box(g, '#ead9b0', 0.42, 0.34, 0.5); kit.box(g, '#d8c191', 0.3, 0.5, 0.26, 0, 0, -0.08); for (let i = 0; i < 5; i++) kit.box(g, '#f8f4ea', 0.022, 0.24, 0.022, -0.16 + i * 0.08, 0.03, 0.27); kit.box(g, '#f8f4ea', 0.4, 0.03, 0.07, 0, 0.27, 0.265) }
   plaza('#c9c2b3', -4.62, -1.42, 0.62, 0.5); { const g = put(kit.group(root), [-4.62, -1.42], -1.2, 0.8, G + 0.01), c = '#5d8f7c'; kit.box(g, GRANITE, 0.34, 0.16, 0.18); kit.ball(g, c, 0.12, 0, 0.32, 0, 0.055, 0.05); kit.rod(g, c, [0.09, 0.33, 0], [0.15, 0.43, 0], 0.03); kit.ball(g, c, 0.045, 0.18, 0.44, 0, 0.025, 0.022); for (const [x, z] of [[0.08, 0.03], [0.08, -0.03], [-0.08, 0.03], [-0.08, -0.03]]) kit.rod(g, c, [x, 0.3, z], [x + (z > 0 && x > 0 ? 0.05 : 0), 0.16, z], 0.012); kit.rod(g, c, [0, 0.35, 0], [0, 0.48, 0], 0.03); kit.ball(g, c, 0.026, 0, 0.51, 0); kit.disk(g, c, 0.045, 0.012, 0, 0.525, 0) }
@@ -82,7 +84,8 @@ export function town(world: Env, ground: Ground) {
 
   // ---------- houses: first along the streets, then behind them ----------
   const lots: Lot[] = KEEP.map(([x, z, w, d]) => ({ x, z, w: w * 2, d: d * 2, turn: 0 })); let nr = 0; const fixed = lots.length
-  const fits = (l: Lot, road = 0.03) => { const c = Math.cos(l.turn), s = Math.sin(l.turn); if (Math.hypot(l.x, l.z) + Math.hypot(l.w, l.d) / 2 > R - 0.35) return false; for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) for (const v of [-0.5, 0, 0.5]) { const x = l.x + u * l.w * c + v * l.d * s, z = l.z - u * l.w * s + v * l.d * c; if (wet(x, z) < 0.12 || ways.near(x, z).d < road || driven(x, z) < 0.225) return false } return lots.every((o) => !clash(l, o)) }
+  /** All of it is one question, so that the answers can be ready beforehand. */
+  const fits = known((x0: number, z0: number, w: number, d: number, turn: number, road: number) => { const l = { x: x0, z: z0, w, d, turn }, c = Math.cos(l.turn), s = Math.sin(l.turn); if (Math.hypot(l.x, l.z) + Math.hypot(l.w, l.d) / 2 > R - 0.35) return false; for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) for (const v of [-0.5, 0, 0.5]) { const x = l.x + u * l.w * c + v * l.d * s, z = l.z - u * l.w * s + v * l.d * c; if (wet(x, z) < 0.12 || ways.near(x, z).d < road || driven(x, z) < 0.225) return false } return lots.every((o) => !clash(l, o)) }), free = (l: Lot, road = 0.03) => fits(l.x, l.z, l.w, l.d, l.turn, road)
   const build = (l: Lot, k: Kind) => {
     const c = Math.cos(l.turn), s = Math.sin(l.turn), hs = [-0.5, 0.5].flatMap((u) => [-0.5, 0.5].map((v) => ground(l.x + u * l.w * c + v * l.d * s, l.z - u * l.w * s + v * l.d * c))), y = Math.min(...hs), slope = Math.max(...hs) - y, i = nr++; if (slope > (k === 'villa' ? 0.1 : 0.2)) return false; lots.push(l); const a = [l.x, l.z] as P2, tall = 0.36 + 0.24 * dice(i, 2)
     if (k === 'stone') put(stone(kit, root, STONES[(i * 5) % 12], l.w - 0.02, tall, l.d - 0.01, i), a, l.turn, 1, y - 0.01)
@@ -92,17 +95,18 @@ export function town(world: Env, ground: Ground) {
     else home(kit, root, i % 5 === 2 ? 'ochre' : i % 7 === 3 ? 'falu' : 'town', l.x, l.z, { w: l.w - 0.21, d: l.d - 0.21, h: 0.17 + 0.06 * dice(i, 4), y: y - 0.01, turn: l.turn, i, chimney: i % 2 === 0, wall: i % 3 ? ['#ead9ae', '#d8b482', '#f1ead9', '#c7d0c6', '#d99f7c'][i % 5] : undefined })
     return true
   }
+  const dry = known((x: number, z: number) => wet(x, z) >= 0.3 && !kept(x, z, 0.1)), street = known((x: number, z: number) => ways.near(x, z).d), toward = known((x: number, z: number) => ways.near(x, z).dir)
   const SIZE: Record<Kind, [number, number, number]> = { stone: [0.4, 0.22, 0.36], wood: [0.62, 0.24, 0.32], flats: [0.5, 0.4, 0.3], works: [0.62, 0.3, 0.42], villa: [0.43, 0.04, 0.51] }
   for (const w of ways.all) for (const s of [-1, 1]) for (let i = 1; i < w.dots.length - 2; ) {
     const p = w.dots[i], k = kind(p.x - p.dz * s * 0.4, p.z + p.dx * s * 0.4), [a, more, d] = SIZE[k], wide = a + more * dice(i, s + nr), m = w.dots[Math.min(w.dots.length - 1, i + Math.round(wide / 0.2))]; if (p.open || w.rail || (w.name === 'e6' && k !== 'works')) { i += 2; continue }
-    const off = w.half + 0.1 + d / 2 + (k === 'villa' ? 0.06 : 0), l = { x: m.x - m.dz * s * off, z: m.z + m.dx * s * off, w: wide, d, turn: Math.atan2(-m.dz, m.dx) + (s > 0 ? 0 : Math.PI) }; i += fits(l) && build(l, k) ? Math.ceil(wide / 0.1) : 1
+    const off = w.half + 0.1 + d / 2 + (k === 'villa' ? 0.06 : 0), l = { x: m.x - m.dz * s * off, z: m.z + m.dx * s * off, w: wide, d, turn: Math.atan2(-m.dz, m.dx) + (s > 0 ? 0 : Math.PI) }; i += free(l) && build(l, k) ? Math.ceil(wide / 0.1) : 1
   }
   // Behind the front there is another street, and it follows the first.
-  for (let i = 0; i < 5200; i++) { const a = i * 2.39996, r = Math.sqrt(i / 5200) * (R - 0.6), x = Math.cos(a) * r, z = Math.sin(a) * r; if (wet(x, z) < 0.3 || kept(x, z, 0.1)) continue; const k = kind(x, z), e = ways.near(x, z); if (e.d > (k === 'villa' ? 1.5 : 2.6) || green(x, z) || (k === 'villa' && dice(i, 7) > 0.55)) continue; const [w, more, d] = SIZE[k], l = { x, z, w: w + more * dice(i, 8) * 0.7, d, turn: e.dir + (dice(i, 9) > 0.75 ? Math.PI / 2 : 0) }; if (fits(l, 0.07)) build(l, k) }
+  for (let i = 0; i < 5200; i++) { const a = i * 2.39996, r = Math.sqrt(i / 5200) * (R - 0.6), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!dry(x, z)) continue; const k = kind(x, z), e = { d: street(x, z), dir: toward(x, z) }; if (e.d > (k === 'villa' ? 1.5 : 2.6) || green(x, z) || (k === 'villa' && dice(i, 7) > 0.55)) continue; const [w, more, d] = SIZE[k], l = { x, z, w: w + more * dice(i, 8) * 0.7, d, turn: e.dir + (dice(i, 9) > 0.75 ? Math.PI / 2 : 0) }; if (free(l, 0.07)) build(l, k) }
   const homes = lots.slice(fixed), roomy = (x: number, z: number, r: number) => homes.every((o) => { const c = Math.cos(o.turn), s = Math.sin(o.turn), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c - dz * s) > o.w / 2 + r || Math.abs(dx * s + dz * c) > o.d / 2 + r })
 
   // ---------- trees, in all the colours of October ----------
-  const planted: P2[] = [], room = (x: number, z: number, r: number) => planted.every(([a, b]) => Math.hypot(a - x, b - z) > r), tree = (x: number, z: number, h: number, gap = 0.24, near = 0.2) => { if (Math.hypot(x, z) > R - 0.3 || wet(x, z) < 0.14 || ways.near(x, z).d < near || driven(x, z) < 0.3 || kept(x, z, 0.05) || !roomy(x, z, 0.06) || !room(x, z, gap)) return; planted.push([x, z]); if (h > 0.4 && dice(x, z + 4) > 0.86 && metres(x, z) > 0.55) kit.spruce(root, x, z, h * 1.1, ground(x, z) - 0.02, { color: '#3c6a4c' }); else autumn(kit, root, x, z, h, ground(x, z) - 0.015) }, metres = (x: number, z: number) => ground(x, z)
+  const planted: P2[] = [], room = (x: number, z: number, r: number) => planted.every(([a, b]) => Math.hypot(a - x, b - z) > r), grows = known((x: number, z: number, gap: number, near: number) => Math.hypot(x, z) <= R - 0.3 && wet(x, z) >= 0.14 && ways.near(x, z).d >= near && driven(x, z) >= 0.3 && !kept(x, z, 0.05) && roomy(x, z, 0.06) && room(x, z, gap)), tree = (x: number, z: number, h: number, gap = 0.24, near = 0.2) => { if (!grows(x, z, gap, near)) return; planted.push([x, z]); if (h > 0.4 && dice(x, z + 4) > 0.86 && metres(x, z) > 0.55) kit.spruce(root, x, z, h * 1.1, ground(x, z) - 0.02, { color: '#3c6a4c' }); else autumn(kit, root, x, z, h, ground(x, z) - 0.015) }, metres = (x: number, z: number) => ground(x, z)
   // Limes down Avenyn, and along Nya Allén, which is where the cannons used to look out.
   for (const [name, from, to, step] of [['tave', 0.2, 5, 3], ['alle', 0, 9, 3], ['allw', 0, 3, 3], ['tlinne', 2, 8, 4], ['tvasa', 0.4, 7, 4], ['tsouth', 0.5, 14, 4], ['tcanal', 5, 12, 4], ['twest', 1, 14, 5], ['teast', 1, 9, 5], ['lundby', 0, 24, 5], ['sahl', 0, 4, 4]] as const) { const w = ways.way(name); for (let i = Math.round(from / 0.1); i < Math.min(w.dots.length, to / 0.1); i += step) for (const s of [-1, 1]) { const p = w.dots[i]; if (!p.open) tree(p.x - p.dz * s * (w.half + 0.19), p.z + p.dx * s * (w.half + 0.19), 0.27 + 0.07 * dice(i, s), 0.2, 0.045) } }
   for (let i = 0; i < 4600; i++) { const a = i * 2.39996 + 1, r = Math.sqrt(i / 4600) * (R - 0.4), x = Math.cos(a) * r, z = Math.sin(a) * r, g = green(x, z); if (dice(i, 12) > (g ? 0.95 : 0.52)) continue; tree(x, z, (g ? 0.36 : 0.3) + 0.16 * dice(i, 13), g ? 0.27 : 0.3) }
@@ -223,7 +227,7 @@ function people({ kit, root, every }: Env, ground: Ground) {
   /** [where, whose show wants the place, how fast, how many, how high] */
   const walks: [P2[], keyof typeof busy, number, number, number][] = [
     [[[-2.95, 3.34], [-3.82, 3.34], [-3.82, 3.6], [-2.95, 3.6]], 'square', 0.02, 4, G + 0.012], [[[-4.37, -4.98], [-4.37, -6.02], [-4.56, -6.02], [-4.56, -4.98]], 'avenue', 0.03, 3, 0], [[[-3.63, -5.22], [-3.63, -6.02], [-3.44, -6.02], [-3.44, -5.22]], 'avenue', 0.03, 3, 0],
-    [[[-4.75, -7.98], [-3.42, -7.98], [-3.45, -9.65], [-4.72, -9.65]], 'gota', 0.014, 6, G + 0.128], [[[7.35, -2.84], [8.2, -2.8], [8.2, -2.6], [7.35, -2.64]], 'haga', 0.018, 4, 0], [[[11.6, 2.52], [12.45, 2.68], [12.48, 2.53], [11.63, 2.37]], 'quay', 0.018, 3, G + 0.018], [[[-3.1, 7.61], [-2.0, 7.57], [-1.2, 7.36], [-1.24, 7.21], [-2.04, 7.42], [-3.1, 7.46]], 'canal', 0.02, 3, G + 0.018], [[[10.2, -6.7], [11.9, -6.7], [12, -7.3], [11.6, -8.1], [10.7, -8.1], [10.3, -7.4]], 'park', 0.012, 5, 0], [[[-7.85, -9.95], [-9.3, -9.95], [-9.3, -10.14], [-7.85, -10.14]], 'park', 0.018, 4, 0]]
+    [[[-4.75, -7.98], [-3.42, -7.98], [-3.45, -9.65], [-4.72, -9.65]], 'gota', 0.014, 6, G + 0.128], [[[7.35, -2.84], [8.2, -2.8], [8.2, -2.6], [7.35, -2.64]], 'rain', 0.018, 4, 0], [[[11.6, 2.52], [12.45, 2.68], [12.48, 2.53], [11.63, 2.37]], 'quay', 0.018, 3, G + 0.018], [[[-3.1, 7.61], [-2.0, 7.57], [-1.2, 7.36], [-1.24, 7.21], [-2.04, 7.42], [-3.1, 7.46]], 'nobody', 0.02, 3, G + 0.018], [[[10.2, -6.7], [11.9, -6.7], [12, -7.3], [11.6, -8.1], [10.7, -8.1], [10.3, -7.4]], 'park', 0.012, 5, 0], [[[-7.85, -9.95], [-9.3, -9.95], [-9.3, -10.14], [-7.85, -10.14]], 'park', 0.018, 4, 0]]
   const out = walks.flatMap(([pts, whose, speed, n, y], j) => { const c = loop(pts); return Array.from({ length: n }, (_, i) => { const k = i + j * 3, coat = COATS[k % 8], d = person(kit, root, k), arms = [-1, 1].map((s) => limb(kit, d, coat, s)), b = k % 3 ? umbrella(kit, d, BROLLIES[k % 7], 0.2) : undefined; b?.position.set(0.12, 0.42, 0.06); return { d, arms, b, c, whose, y, speed, from: i / n + 0.05 * dice(i, j + 3), i } }) })
   every((t) => out.forEach(({ d, arms, b, c, whose, speed, from, i, y }) => { const k = (t * speed + from) % 1; c.getPointAt(k, v); c.getTangentAt(k, w); show(d, 1 - busy[whose], 0.36); d.position.set(v.x, Math.max(ground(v.x, v.z), y) + 0.01 * Math.abs(Math.sin(t * 7 + i)), v.z); d.rotation.y = Math.atan2(w.x, w.z); arms.forEach((m, q) => (m.rotation.x = b && q ? -2.2 : 0.5 * Math.sin(t * 7 + i + q * Math.PI))) }))
   // Those who wait for a tram do not walk anywhere. They have an app, and look at it.

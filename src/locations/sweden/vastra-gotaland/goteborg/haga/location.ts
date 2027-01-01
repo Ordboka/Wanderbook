@@ -39,6 +39,17 @@ After the war they built Haga again, in the same place, and after that it grew u
 The second time, nobody had declared war. In the 1960s and 70s the houses were to be pulled down for something more modern, and people moved into the empty ones to stop it. About half of the buildings disappeared. The rest have been done up, and there is a queue for the cafés.`,
       source: 'https://sv.wikipedia.org/wiki/Haga,_G%C3%B6teborg',
     },
+    governors: {
+      name: 'A floor that does not count',
+      icon: '🏠',
+      fact: 'In Haga stand houses that you find almost nowhere else: a ground floor of stone, and two of wood on top. For fear of fire the law allowed only two floors of wood. So in the 1870s somebody put a stone house underneath, and that was legal.',
+      more: `The city was growing fast, and its workers needed homes that they could pay for. Wood was cheap, but it burns. The governor, whose title is landshövding, spoke up for this neat way round the rule, and in 1875 it was approved. The houses have been called landshövdingehus ever since, governor’s houses, although no governor would have dreamt of living in one.
+
+Whole districts were built like that, around big green courtyards. Haga got its share, and has kept more of them than most.
+
+Today it is known for something else that is built in layers. The cinnamon buns here, Hagabullar, are as big as a plate. A child can hide its whole face behind one, and most of them try.`,
+      source: 'https://goteborgsstadsmuseum.se/en/landshovdingehus-150-years/',
+    },
     draken: {
       name: 'The cinema that sold its seats',
       icon: '🐉',

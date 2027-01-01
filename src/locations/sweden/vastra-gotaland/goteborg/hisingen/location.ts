@@ -5,6 +5,7 @@ export default defineLocation({
   kind: 'area',
   tagline: 'The far side of the river, where the ships came from. It is an island, and it would like you to remember that.',
   coords: [57.7092, 11.9318],
+  was: ['sweden/vastra-gotaland/goteborg#volvo'],
   sights: {
     kran: {
       name: 'The crane with a pension',
@@ -87,6 +88,19 @@ The boats have women’s names with “älv”, the river, hidden in them: Älve
     },
   },
   secrets: {
+    volvo: {
+      name: 'The first Volvo, in reverse',
+      icon: '🚙',
+      difficulty: 'medium',
+      clue: 'West of the raven’s rock there are flowers in front of a factory gate. Everybody is standing on the right side of the car. Or so they think.',
+      fact: 'On the morning of 14 April 1927 the first Volvo of all was to roll out of the factory on Hisingen. The engineer put it in first gear, pressed the pedal, and went backwards. A gear in the rear axle had been put in the wrong way round.',
+      more: `They took the axle apart, turned the part round and tried again. Shortly before ten the car drove out through the gates, forwards this time, and Volvo has counted its birthday from that moment.
+
+The car was open, dark blue and black, with a frame of wood, and by now everybody calls it Jakob. An open car was perhaps not the first thing you would think of for Sweden, and certainly not for Göteborg. The one with a roof sold better.
+
+The name was chosen before there was a car. Volvo is Latin for “I roll”. It does not say in which direction.`,
+      source: 'https://www.volvogroup.com/en/about-us/heritage/stories-from-the-archive.html',
+    },
     rambo: {
       name: 'Rambo was an apple',
       icon: '🍎',

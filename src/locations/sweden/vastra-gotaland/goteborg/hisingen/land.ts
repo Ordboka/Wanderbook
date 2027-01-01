@@ -16,8 +16,8 @@ const trace = (...p: P2[]) => p.map(([u, v]) => a(u, v))
 
 // ---------- what stands where ----------
 export const CRANE: P2 = [-11.3, 9.75], RUIN: P2 = [-14.25, 8.85], KARLA: P2 = [1.88, 0.09], COG: P2 = [1.45, 3.05], CASTLE: P2 = [-3.25, 5.75], STAR: P2 = [-1.9, 3.1], TOP: P2 = [0.1, -4.4], MOSQUE: P2 = [3.4, -3.75], HEDGE: P2 = [4.75, -6.55], ARENA: P2 = [-2.7, -7.15], APPLE: P2 = [-2.95, -4.1], PIER: P2 = [3.45, 5.4], STEN: P2 = [8.85, 4.55], /** The top of a slipway; it runs down to the river at SLIDE. */ YARD: P2 = [6.35, 0.95], SLIDE: P2 = [0.45, 0.893], SHED: P2 = [10.92, -1.95], BATH: P2 = [9.38, -4.05], LUNDBY: P2 = [-10.3, -2], CHURCH: P2 = [-9.87, 2.7], GIANT: P2 = [1.7, 11.5], BORDER: P2 = [6.05, -10.3], LIPS: P2 = [13.35, -0.75], OPERA: P2 = [12.05, 1.3]
-/** Where the first Volvo drove backwards out of the factory. Kept free: that story lives on the map of the city, and may move in here. */
-export const VOLVO: P2 = [-7.15, -3.9]
+/** Where the first Volvo was to drive out of the factory. */
+export const VOLVO: P2 = [-7.3, -3.85]
 
 // ---------- water, after OpenStreetMap ----------
 /** The dock under the crane is drawn wider than it is, like the crane. */
@@ -87,9 +87,9 @@ export function lay() {
   const all = plans(), rim = (p: P2): P2 => { const d = Math.hypot(...p); return d > R - 0.05 ? [(p[0] * (R - 0.05)) / d, (p[1] * (R - 0.05)) / d] : p }; for (const w of Object.values(all)) w.line = w.line.map((p) => rim(p as P2))
   ways = chart(all, hills, (x, z, h) => wet(x, z) < 0.06 + h * 0.35); cells = new Map(); KEEP = []; OPEN = []
   for (const w of ways.all) for (const q of w.dots) { const k = key(Math.round(q.x / CELL), Math.round(q.z / CELL)); if (!cells.has(k)) cells.set(k, []); cells.get(k)!.push({ q, w }) }
-  KEEP.push([-11.3, 9.7, 1.45, 2], [...RUIN, 1, 0.75], [...KARLA, 0.75, 0.65], [...COG, 0.62, 0.6], [...CASTLE, 1.1, 0.9], [...STAR, 0.95, 0.65], [...TOP, 1, 1], [...MOSQUE, 0.55, 0.5], [...HEDGE, 1, 0.72], [...ARENA, 1.15, 0.85], [...APPLE, 0.8, 0.65], [6.8, 1.7, 1.1, 1.35], [...SHED, 1.2, 1.8], [...LUNDBY, 0.8, 0.5], [...CHURCH, 0.7, 0.5], [...GIANT, 0.9, 0.9], [...BORDER, 1.35, 0.85], [...LIPS, 0.45, 0.4], [...OPERA, 1, 0.7], [...VOLVO, 1.2, 0.85], [...STEN, 0.7, 0.35], [2.95, 4.7, 0.75, 0.75])
+  KEEP.push([-11.3, 9.7, 1.45, 2], [...RUIN, 1, 0.75], [...KARLA, 0.75, 0.65], [...COG, 0.62, 0.6], [...CASTLE, 1.1, 0.9], [...STAR, 0.95, 0.65], [...TOP, 1, 1], [...MOSQUE, 0.55, 0.5], [...HEDGE, 1, 0.72], [...ARENA, 1.15, 0.85], [...APPLE, 0.8, 0.65], [6.8, 1.7, 1.1, 1.35], [...SHED, 1.2, 1.8], [...LUNDBY, 0.8, 0.5], [...CHURCH, 0.7, 0.5], [...GIANT, 0.9, 0.9], [...BORDER, 1.35, 0.85], [...LIPS, 0.45, 0.4], [...OPERA, 1, 0.7], [...VOLVO, 1.85, 0.85], [...STEN, 0.7, 0.35], [2.95, 4.7, 0.75, 0.75])
   // In front of everything that has a show, seen from the south.
-  OPEN.push([5.2, 2.5, 0.75, 0.7], [-14.25, 10, 0.9, 0.5], [1.88, 1.35, 0.9, 0.7], [1.45, 4, 0.7, 0.5], [-1.9, 4.1, 0.9, 0.6], [4.75, -5.4, 0.9, 0.5], [-3.1, -2.7, 1.15, 0.9], [6.25, -9.1, 1.2, 0.5], [-7.15, -2.5, 1.2, 0.5], [6.35, 2.7, 0.9, 0.9], [13.2, -1.5, 1, 0.5])
+  OPEN.push([5.2, 2.5, 0.75, 0.7], [-14.25, 10, 0.9, 0.5], [1.88, 1.35, 0.9, 0.7], [1.45, 4, 0.7, 0.5], [-1.9, 4.1, 0.9, 0.6], [4.75, -5.4, 0.9, 0.5], [-3.1, -2.7, 1.15, 0.9], [6.25, -9.1, 1.2, 0.5], [-7.1, -2.5, 1.5, 0.55], [6.35, 2.7, 0.9, 0.9], [13.2, -1.5, 1, 0.5])
 }
 export const trams = () => ways.all.filter((w) => w.name[0] === 't')
 export const height = known((x: number, z: number) => { const w = wet(x, z); return w < -0.1 ? -0.25 : lerp(-0.25, lerp(Math.min(G, hills(x, z)), bed(x, z, hills(x, z)), ramp(w, 0.1, 0.9)), ramp(w, -0.1, 0.1)) })

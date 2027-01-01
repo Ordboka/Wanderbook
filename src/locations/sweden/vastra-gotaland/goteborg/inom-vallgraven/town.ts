@@ -7,9 +7,10 @@ import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { flag, limb } from '../../../shared'
 import { train } from '../../../vehicles'
-import { BRONZE, COPPER, GRANITE, PLANK, cityHall, cityTheatre, crane, fishChurch, flats, paddan, shuttleBoat, spire, station, stone, tram, works } from '../models'
+import { COPPER, PLANK, cityHall, cityTheatre, crane, flats, paddan, shuttleBoat, spire, station, stone, tram, works } from '../models'
 import { person } from '../town'
 import { BANK, CANAL, FISH, G, GERMAN, KEEP, MOAT, R, STATION, THEATRE, TORG, a, garden, green, heden, kept, open, road, trams, ways, wet, type Ground } from './land'
+import { busy } from './stage'
 
 type Env = Pick<World3D, 'kit' | 'root' | 'every'>
 /** One tram is this much bigger here than on the map of the whole city, and this far from the middle of its street. */
@@ -51,8 +52,8 @@ const NONE = new T.Mesh() as T.Mesh<T.BufferGeometry, T.Material>
 export function town(world: Env, ground: Ground) {
   const { kit, root } = world; pave(kit, root, ways, ground); tracks(kit, root)
   const put = <O extends T.Object3D>(o: O, [x, z]: P2, turn = 0, size = 1, y = G) => { o.position.set(x, y, z); o.rotation.y = turn; o.scale.setScalar(size); return o }, low = (x: number, z: number, r = 0.3) => Math.min(...[[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].map(([u, v]) => ground(x + u, z + v)))
-  // The church of fish, the exchange, the German church with its bells, the station, the theatre and the market hall.
-  put(fishChurch(kit, root), FISH, -0.2, 1.5, low(...FISH)); put(cityHall(kit, root, true), [-0.18, -2.72], 0, 1.5, low(-0.18, -2.72)); put(spire(kit, root, '#d8a878', COPPER, 1.25, 1.3), GERMAN, Math.PI, 1.25, low(...GERMAN)); put(station(kit, root), STATION, Math.PI, 1.45, low(...STATION)); put(cityTheatre(kit, root), THEATRE, 0.5, 0.95, low(...THEATRE)); square(kit, root, ground)
+  // The exchange, the German church with its bells, the station, the theatre and the market hall.
+  put(cityHall(kit, root, true), [-0.18, -2.72], 0, 1.5, low(-0.18, -2.72)); put(spire(kit, root, '#d8a878', COPPER, 1.25, 1.3), GERMAN, Math.PI, 1.25, low(...GERMAN)); put(station(kit, root), STATION, Math.PI, 1.45, low(...STATION)); put(cityTheatre(kit, root), THEATRE, 0.5, 0.95, low(...THEATRE)); square(kit, root, ground)
   { const g = put(kit.group(root), SALU, 0.5, 1, low(...SALU)); kit.box(g, '#d9a860', 0.84, 0.26, 0.4); const v = kit.mesh(g, new T.CylinderGeometry(0.2, 0.2, 0.82, 20, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2), COPPER, 0, 0.25, 0); v.scale.y = 0.8; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) kit.box(g, kit.window, 0.08, 0.14, 0.012, (i - 2.5) * 0.13, 0.06, s * 0.201) }
 
   // ---------- houses: along the streets first, and then a yard behind them ----------
@@ -89,10 +90,9 @@ export function town(world: Env, ground: Ground) {
   return homes
 }
 
-/** The square with the king who points at the ground. He waits for his own story. */
+/** The square around the king. He has a story of his own, in king.ts. */
 function square(kit: Kit, root: T.Object3D, ground: Ground) {
   const [x, z] = TORG, y = ground(x, z), g = kit.group(root, x, y, z); kit.box(g, '#cbbfa9', 1.5, 0.02, 1.5, 0, 0, 0.1); for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) if ((i + j) % 2) kit.box(g, '#b9ad97', 0.2, 0.022, 0.2, -0.62 + i * 0.206, 0, -0.52 + j * 0.206)
-  kit.disk(g, GRANITE, 0.2, 0.05, 0, 0.02, 0, 0.2, 8); kit.box(g, '#8f8a86', 0.2, 0.24, 0.2, 0, 0.06, 0); kit.box(g, GRANITE, 0.24, 0.03, 0.24, 0, 0.29, 0); const k = kit.group(g, 0, 0.32, 0); for (const s of [-1, 1]) kit.rod(k, BRONZE, [s * 0.03, 0, 0], [s * 0.022, 0.14, 0], 0.022); kit.lathe(k, BRONZE, [[0.06, 0], [0.065, 0.04], [0.05, 0.14], [0.02, 0.17], [0, 0.17]], 0, 0.1, 0, 10); kit.ball(k, BRONZE, 0.034, 0, 0.3, 0.005); kit.disk(k, BRONZE, 0.07, 0.01, 0, 0.32, 0, 0.065, 14); kit.disk(k, BRONZE, 0.035, 0.035, 0, 0.325, 0, 0.03, 10); kit.rod(k, BRONZE, [0.05, 0.24, 0], [0.13, 0.13, 0.08], 0.016); kit.rod(k, BRONZE, [-0.05, 0.24, 0], [-0.09, 0.14, 0.02], 0.016); kit.cut(k, BRONZE, [[-0.07, 0.04], [0.07, 0.04], [0.045, 0.24], [-0.045, 0.24]], 0.02, 0, 0, -0.05)
   flag(kit, g, -0.62, 0.02, -0.55, 0.8); flag(kit, g, 0.62, 0.02, -0.55, 0.8)
 }
 
@@ -136,12 +136,12 @@ function traffic({ kit, root, every }: Env) {
   ;[['rail1', 'vast'], ['rail2', 'sj']].forEach(([name, look], k) => { const w = journey(ways.way(name).dots.filter((p) => Math.hypot(p.x, p.z) < R - 0.1)), cars = train(kit, root, look as 'sj', 3); every((t) => { const u = ((t + k * 40) % 80) / 80, out = ramp(u, 0.35, 0.6) - ramp(u, 0.75, 1); cars.forEach((g, i) => { const d = 0.5 + i * 0.62 + out * (w.long + 1); g.visible = d < w.long - 0.3; if (g.visible) { w.put(g, d, 0, 0.03, 0.2); g.scale.setScalar(Math.max(0.001, 0.9 * ramp(w.long - d, 0.3, 0.7))) } }) }) })
 }
 
-/** Padda boats that everybody has to duck in, the free ferry, and the cranes that are left. */
+/** Padda boats in the moat, where the bridges are higher, the free ferry, and the cranes that are left. */
 function boats({ kit, root, every }: Env) {
   const ring = (pts: P2[], lift = 0) => new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, lift, z)), false, 'centripetal'), v = new T.Vector3(), w = new T.Vector3()
-  const pad = ring([...[...MOAT].slice(0, 16)].reverse().concat([...CANAL.slice(1, 5)].reverse())), river = ring([[-15.05, -3.6], [-11.65, -5.6], [-8.45, -8.8], [-5.05, -11.8], [-2.65, -13.8]])
+  const pad = ring([...[...MOAT].slice(0, 16)].reverse().concat([CANAL[4]])), river = ring([[-15.05, -3.6], [-11.65, -5.6], [-8.45, -8.8], [-5.05, -11.8], [-2.65, -13.8]])
   const fleet = [{ g: paddan(kit, root, 0.72), c: pad, lane: 0.1, speed: 0.0045, at: 0.12 }, { g: paddan(kit, root, 0.72), c: pad, lane: 0.1, speed: 0.0045, at: 0.62 }, { g: shuttleBoat(kit, root, 0.95), c: river, lane: 0.25, speed: 0.012, at: 0.1 }, { g: kit.boat(root, 0, 0, { color: '#2f6fa8', len: 0.7, cabin: '#f7f2e6' }), c: river, lane: 0.7, speed: 0.008, at: 0.6 }]
-  every((t) => fleet.forEach(({ g, c, lane, speed, at }, i) => { const k = (t * speed + at) % 1, back = k > 0.5, u = back ? 2 - 2 * k : 2 * k; c.getPointAt(u, v); c.getTangentAt(u, w); const s = back ? -1 : 1, turn = ramp(Math.min(u, 1 - u), 0, 0.02); g.position.set(v.x - w.z * lane * s * turn, 0.015 + 0.006 * Math.sin(t * 1.6 + i), v.z + w.x * lane * s * turn); g.rotation.y = Math.atan2(-w.z * s, w.x * s); g.scale.setScalar(Math.max(0.01, turn) * (i < 2 ? 0.8 : 1)) }))
+  every((t) => fleet.forEach(({ g, c, lane, speed, at }, i) => { const k = (t * speed + at) % 1, back = k > 0.5, u = back ? 2 - 2 * k : 2 * k; c.getPointAt(u, v); c.getTangentAt(u, w); const s = back ? -1 : 1, turn = ramp(Math.min(u, 1 - u), 0, 0.02); g.position.set(v.x - w.z * lane * s * turn, 0.015 + 0.006 * Math.sin(t * 1.6 + i), v.z + w.x * lane * s * turn); g.rotation.y = Math.atan2(-w.z * s, w.x * s); g.scale.setScalar(Math.max(0.01, turn) * (i < 2 ? 0.8 * (1 - busy.fish * (1 - ramp(Math.hypot(v.x - FISH[0], v.z - FISH[1] - 1.8), 2, 2.6))) : 1)) }))
   const gulls = Array.from({ length: 8 }, () => kit.gull(root, 0, 0, 0, 0.5)); every((t) => gulls.forEach((g, i) => { const [x, z] = [[-6, -11.4], [0.4, -15], [-9.5, 12.6], [-8.8, 0]][i % 4], b = t * (0.3 + 0.04 * i) + i * 1.9, r = 0.8 + 0.12 * i; g.position.set(x + Math.cos(b) * r * 1.3, 1.5 + 0.14 * (i % 5), z + Math.sin(b) * r * 0.8); g.rotation.y = -b - Math.PI / 2; g.flap(t * 6 + i) }))
   for (const [x, z, t] of [[-9.3, -12.3, 0.9], [-12.6, -9.2, 0.7]] as const) if (wet(x, z) > 0.4) { const g = crane(kit, root, '#e2742c'); g.position.set(x, G, z); g.rotation.y = t; g.scale.setScalar(1.5) }
 }
