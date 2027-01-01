@@ -9,11 +9,13 @@ export interface Lift { at: P2; up: number; open: number; slope: number; /** Som
 export interface Plan { line: P2[]; rail?: boolean; half?: number; lifts?: Lift[] }
 interface Dot { x: number; y: number; z: number; dx: number; dz: number; /** On a bridge. */ open: boolean }
 export interface Way { name: string; rail: boolean; half: number; curve: T.CatmullRomCurve3; len: number; dots: Dot[] }
+/** The longest step from one point of a line to the next: whoever looks for the nearest one and is far away can pass over as many as it takes to get there. */
+export const stride = (dots: { x: number; z: number }[]) => dots.reduce((m, q, i) => (i ? Math.max(m, Math.hypot(q.x - dots[i - 1].x, q.z - dots[i - 1].z)) : m), 1e-6)
 
 const STEP = 0.1
 /** A street that begins or ends on one that came earlier in the list meets it at its height. `wet` is where only a bridge gets across. */
 export function chart(plans: Record<string, Plan>, land: Height, wet: (x: number, z: number, half: number) => boolean) {
-  const all: Way[] = []
+  const all: Way[] = [], strides = new Map<Way, number>()
   for (const [name, { line, rail = false, half = rail ? 0.14 : 0.19, lifts = [] }] of Object.entries(plans)) {
     const ends: (number | undefined)[] = [undefined, undefined], pts = line.map(([x, z], i) => {
       const v = new T.Vector3(x, 0, z), e = i ? 1 : 0; if (rail || (i && i < line.length - 1)) return v
@@ -25,14 +27,14 @@ export function chart(plans: Record<string, Plan>, land: Height, wet: (x: number
     for (let k = 0; k < 3; k++) even(rail ? 14 : 5)
     ends.forEach((y, e) => { if (y !== undefined) { const off = y - dots[e ? n : 0].y; dots.forEach((q, i) => (q.y += off * (1 - ramp((e ? n - i : i) * STEP, 0.1, 1.6)))) } })
     for (const l of lifts) { let at = 0, best = 9; dots.forEach((q, i) => { const d = Math.hypot(q.x - l.at[0], q.z - l.at[1]); if (d < best) { best = d; at = i } }); dots.forEach((q, i) => { const d = Math.abs(i - at) * STEP; q.y += l.up * (1 - ramp(d, l.open, l.open + l.slope)); if (l.over && d <= l.open) q.open = true }) }
-    all.push({ name, rail, half, curve, len, dots })
+    const way = { name, rail, half, curve, len, dots }; all.push(way); strides.set(way, stride(dots))
   }
   /** How far it is to the edge of the nearest one, and which way to look to see it. */
-  const near = (x: number, z: number, only: (w: Way) => boolean = () => true) => { let d = 99, dir = 0; for (const w of all) if (only(w)) for (const q of w.dots) { const e = Math.hypot(q.x - x, q.z - z) - w.half; if (e < d) { d = e; dir = Math.atan2(q.x - x, q.z - z) } } return { d, dir } }
+  const near = (x: number, z: number, only: (w: Way) => boolean = () => true) => { let d = 99, dir = 0; for (const w of all) if (only(w)) { const step = strides.get(w)!; for (let i = 0; i < w.dots.length; ) { const q = w.dots[i], e = Math.hypot(q.x - x, q.z - z) - w.half; if (e < d) { d = e; dir = Math.atan2(q.x - x, q.z - z) } i += Math.max(1, Math.floor((e - d) / step - 1e-6)) } } return { d, dir } }
   /** The ground with a level bed under everything that does not cross on a bridge. */
   const bed = (x: number, z: number, y: number) => {
     const pull: [number, number][] = []
-    for (const w of all) { let d = w.half + 1.05, at = -1; w.dots.forEach((q, i) => { if (q.open || Math.abs(q.x - x) > d || Math.abs(q.z - z) > d) return; const e = Math.hypot(q.x - x, q.z - z); if (e < d) { d = e; at = i } }); if (at >= 0) pull.push([d - w.half, w.dots[at].y]) }
+    for (const w of all) { const step = strides.get(w)!; let d = w.half + 1.05, at = -1; for (let i = 0; i < w.dots.length; ) { const q = w.dots[i], e = Math.hypot(q.x - x, q.z - z); if (e < d && !q.open) { d = e; at = i } i += Math.max(1, Math.floor((e - d) / step - 1e-6)) } if (at >= 0) pull.push([d - w.half, w.dots[at].y]) }
     for (const [d, to] of pull.sort((a, b) => b[0] - a[0])) y = lerp(to - 0.05, y, ramp(d, 0.33, 1.05))
     return y
   }
