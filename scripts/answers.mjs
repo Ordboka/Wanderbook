@@ -11,13 +11,13 @@ import { createHash } from 'node:crypto'
 import { Mesh } from 'three'
 import { createServer } from 'vite'
 
-const root = fileURLToPath(new URL('..', import.meta.url)), dist = `${root}/dist`, store = `${root}/.cache/answers`, part = process.argv[2]
+const root = fileURLToPath(new URL('..', import.meta.url)), dist = process.env.BENCHMARK_DIR ?? `${root}/dist`, store = process.env.BENCHMARK_DIR ? `${root}/.cache/benchmark-answers` : `${root}/.cache/answers`, part = process.argv[2]
 /** Milliseconds a place has to win here. A phone wins many times that. */
 const WORTH = 25
 
 if (!part) {
   // Not quite half the computer, like the tests (vite.config.ts), but on a small one all cores but one.
-  const cores = availableParallelism(), many = Math.max(1, Math.min(4, cores - 1), Math.floor(cores / 2) - 1), total = { files: 0, once: 0, bytes: 0, kept: 0 }
+  const cores = availableParallelism(), many = process.env.BENCHMARK_DIR ? 2 : Math.max(1, Math.min(4, cores - 1), Math.floor(cores / 2) - 1), total = { files: 0, once: 0, bytes: 0, kept: 0 }
   // Some places take a hundred times longer than others, so nobody has a fixed share: whoever is done asks for the next one.
   let next = 0
   const start = Date.now() - 2000 // not every disk is precise
@@ -62,7 +62,7 @@ if (!part) {
   const looks = () => { const h = createHash('md5'); built.root.updateMatrixWorld(true); built.root.traverse((o) => { h.update(new Float64Array(o.matrixWorld.elements)); if (o instanceof Mesh) for (const a of Object.values(o.geometry.attributes)) h.update(a.array) }); return h.digest('hex') }
   const time = (f) => { const t = performance.now(); f(); return performance.now() - t }
   let tools = await all()
-  const paths = [...tools.places.keys()], turn = () => new Promise((got) => { process.once('message', (i) => got(paths[i])); process.send(null) })
+  const paths = process.env.BENCHMARK_DIR ? ['world', 'norway', 'norway/oslo/sagene'] : [...tools.places.keys()], turn = () => new Promise((got) => { process.once('message', (i) => got(paths[i])); process.send(null) })
   const publish = (path, zip, once) => { const file = `${dist}/answers/${build}/${path}.bin`; mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, zip); sum.files++; sum.once += once; sum.bytes += zip.length }
   mkdirSync(store, { recursive: true })
   for (let path; (path = await turn()); ) {

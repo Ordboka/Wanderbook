@@ -343,7 +343,8 @@ export class World {
   dispose() {
     this.party?.works.dispose()
     this.root.traverse((o) => {
-      if (!(o instanceof T.Mesh)) return
+      if (o instanceof T.InstancedMesh) o.dispose()
+      if (!(o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Line)) return
       o.geometry.dispose()
       const m = o.material as T.MeshStandardMaterial
       m.map?.dispose()

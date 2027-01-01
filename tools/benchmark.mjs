@@ -1,4 +1,6 @@
 // Instrument only the disposable benchmark build. No diagnostics ship to users.
+import { execFileSync } from 'node:child_process'
+import { resolve } from 'node:path'
 import { build, preview } from 'vite'
 import { chromium } from 'playwright'
 const outDir = '.cache/benchmark'
@@ -11,6 +13,7 @@ await build({ logLevel: 'error', build: { outDir }, plugins: [{
       .replace('const { def, world } = raise(place, got)', 'const start = performance.now(); const { def, world } = raise(place, got); window.buildMs = performance.now() - start')
   },
 }] })
+execFileSync(process.execPath, ['scripts/answers.mjs'], { stdio: 'inherit', env: { ...process.env, BENCHMARK_DIR: resolve(outDir) } })
 const server = await preview({ build: { outDir }, preview: { host: '127.0.0.1', port: 0, open: false } })
 let browser
 try {
@@ -30,8 +33,10 @@ try {
         const start = window.bench?.stage.world ? performance.now() : 0
         const previous = window.bench?.stage.world
         if (previous) window.bench.go(path)
+        let built
         const ready = () => window.bench?.stage.world && window.bench.stage.world !== previous && !document.querySelector('#veil.shut')
         while (!ready()) {
+          if (!built && window.bench?.stage.world && window.bench.stage.world !== previous) built = performance.now() - start
           if (performance.now() - start > 90000 || document.querySelector('.retry-place')) throw Error('Failed to reach ' + path)
           await frame()
         }
@@ -40,6 +45,9 @@ try {
         await frame()
         const readyMs = performance.now() - start
         if (location.search.includes('low')) stage.renderer.setPixelRatio(0.75)
+        // Keep quality transitions and initial shader compilation out of the steady sample.
+        const settle = performance.now()
+        while (performance.now() - settle < 4200) await frame()
         const frames = []
         for (let i=0; i<24; i++) {
           const t = performance.now()
@@ -47,7 +55,7 @@ try {
           frames.push(performance.now() - t)
         }
         frames.sort((a,b) => a-b)
-        return { path, scale: stage.renderer.getPixelRatio(), buildMs: Math.round(window.buildMs), readyMs: Math.round(readyMs), median: Math.round(frames[12]), p95: Math.round(frames[22]), ...stage.renderer.info.memory, detached: !previous?.root.parent }
+        return { path, firstFrame: Math.round(built ?? readyMs), calls: stage.renderer.info.render.calls, triangles: stage.renderer.info.render.triangles, scale: stage.renderer.getPixelRatio(), buildMs: Math.round(window.buildMs), readyMs: Math.round(readyMs), median: Math.round(frames[12]), p95: Math.round(frames[22]), ...stage.renderer.info.memory, detached: !previous?.root.parent }
       }, path)
       console.log(JSON.stringify({ mobile, ...row, bytes }))
       bytes = 0
