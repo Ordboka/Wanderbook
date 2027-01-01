@@ -81,7 +81,10 @@ export class Account {
     }).catch((error) => { this.client = undefined; throw error })
   }
 
-  async start() {
+  /** When it is known what the account remembers. Without a connection, or without an account, that is at once or never: do not wait long. */
+  ready: Promise<void> = Promise.resolve()
+  start() { return (this.ready = this.begin()) }
+  private async begin() {
     if (!this.possible) return
     const fresh = this.code
     if (this.failed) this.say('You are not logged in. Your finds are still kept in this browser.')

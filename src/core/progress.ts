@@ -196,15 +196,25 @@ export const bookmarks = {
   },
 }
 
-/** Which places have had their big show. One that has not gets it on the next visit. */
-const SEEN = 'wb_parties'
+/** Which places have had their big show. One that has not gets it on the next visit. They are kept in a cookie too, because the finds are:
+ *  a browser that has one and not the other would give every show again. Four signs for each place, so that it stays small. */
+const SEEN = 'wb_parties', SHOWN = 'shown'
+export const sign = (path: string) => { let n = 7; for (const c of path) n = (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0; return (n % 36 ** 4).toString(36).padStart(4, '0') }
+const shown = () => { try { return document.cookie.split('; ').find((c) => c.startsWith(`${SHOWN}=`))?.slice(SHOWN.length + 1) } catch { return undefined } }
 let had: Set<string> | null = null
+/** Of places that this version does not know, such as a country that is not out yet. */
+let strange: string[] = []
 export const parties = {
-  /** `old` are places to leave in peace: they were complete before there were any shows. `now` tells where a place has moved to. */
-  load(old: string[] = [], now = (path: string) => path) {
-    try { const seen = localStorage.getItem(SEEN); had = new Set<string>(seen ? (JSON.parse(seen) as string[]).map(now) : old); if (!seen) this.save() } catch { had ??= new Set(old) }
+  /** `old` are places to leave in peace: they were complete before there were any shows. `now` tells where a place has moved to, and `all` are the places there are. */
+  load(old: string[] = [], now = (path: string) => path, all: string[] = []) {
+    const baked = shown()
+    if (baked !== undefined) { const signs = new Set(baked.match(/.{4}/g)); had = new Set(all.filter((path) => signs.delete(sign(path)))); strange = [...signs]; return this.save() } // the cookie is as new as the finds are
+    try { const seen = localStorage.getItem(SEEN); had = new Set<string>(seen ? (JSON.parse(seen) as string[]).map(now) : old); this.save() } catch { had ??= new Set(old) }
   },
-  save() { try { localStorage.setItem(SEEN, JSON.stringify([...had!])) } catch { /* then it lasts until the page is closed */ } },
+  save() {
+    try { localStorage.setItem(SEEN, JSON.stringify([...had!])) } catch { /* then it lasts until the page is closed */ }
+    try { write(SHOWN, [...new Set([...had!].map(sign)), ...strange].join('')) } catch { /* same */ }
+  },
   had: (path: string) => !!had?.has(path),
   mark(path: string, seen: boolean) {
     had ??= new Set()
@@ -214,7 +224,7 @@ export const parties = {
   },
   all: () => [...had ?? []],
   replace(all: string[]) { had = new Set(all); this.save() },
-  clear() { this.replace([]); kept() },
+  clear() { strange = []; this.replace([]); kept() },
 }
 
 /** The stickers on the logbook, in the order they were earned. The logbook itself only knows the day. */

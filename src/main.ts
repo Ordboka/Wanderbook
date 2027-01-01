@@ -19,7 +19,7 @@ import { sure } from '@/ui/sure'
 
 const progress = new Progress(cookieStore, moved)
 await progress.load()
-parties.load([...places.values()].filter((p) => !p.children.length && complete(progress, p)).map((p) => p.path), (path) => lookup(path)?.path ?? path)
+parties.load([...places.values()].filter((p) => !p.children.length && complete(progress, p)).map((p) => p.path), (path) => lookup(path)?.path ?? path, [...places.keys()])
 
 // Before anybody looks at the address: whoever comes back from logging in has more in it than a place.
 const account = new Account(progress, (key) => {
@@ -214,10 +214,11 @@ async function sing(place: Place, id: string) {
   stage.celebrate(song, () => { hud!.back(); if (here === place) seen(id) })
 }
 /** After arriving: is there a show to see? Nobody who asked for less movement gets one unasked. */
-function welcome(place: Place) {
-  const due = !overview(place) && complete(progress, place) && !parties.had(place.path) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+async function welcome(place: Place) {
+  const due = () => !overview(place) && complete(progress, place) && !parties.had(place.path) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (due() && place !== invited) { await Promise.race([account.ready, wait(4000)]); if (place !== here) return } // it may have been seen on another device
   if (boarding && place === quay(boarding)) void board(boarding)
-  else if (place === invited || due) void party(place)
+  else if (place === invited || due()) void party(place)
 }
 
 /** Only with `npm run dev` and ?shows in the address: buttons for the shows a place can choose between. */
@@ -266,7 +267,7 @@ async function travel() {
   await wait(900)
   if (mine !== trip) return
   if (progress.empty && !greeted && !overview(place)) { greeted = true; hud!.say('Tap anything that looks interesting. The square signs show the big sights. The small secrets you have to find yourself, but an empty dot has a clue.', 9) }
-  welcome(place)
+  void welcome(place)
 }
 addEventListener('popstate', travel) // back and forward, and a # typed behind the address
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => sound.wake(), { capture: true })
