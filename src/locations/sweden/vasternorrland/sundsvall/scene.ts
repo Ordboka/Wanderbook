@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { dragons } from './dragons'
 import { AWAY, G, R, at, terrain, wet } from './land'
 import place from './location'
 import { secrets } from './secrets'
@@ -18,6 +19,6 @@ export default defineScene(place, {
     kit.island(root, { r: R, top: kit.water('#1f6a9c', '#9fd3e6'), soil: '#7d6350', rock: '#6f6b70' })
     const ground = terrain(kit, root, (y, steep, k, x, z) => { const off = wet(x, z); if (y < 0.2 && off < 0.3) return k > 0.5 ? '#b3a78a' : '#a3977a'; if (steep > 1.5) return k > 0.5 ? '#8d8a80' : '#7d7a72'; return k > 0.7 ? '#8fc05a' : k > 0.3 ? '#82b552' : '#76aa4c' })
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, G, z) })
-    town(world, ground); sights(world, ground); secrets(world, ground)
+    town(world, ground); sights(world, ground); secrets(world, ground); dragons(world)
   },
 })

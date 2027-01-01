@@ -15,7 +15,7 @@ export default defineLocation({
 
 Sundsvall was a sawmill town, so there was money, and it shows. The new houses have towers and balconies and a good deal of plaster, between two hills full of spruce. That two owners stood on the square and outbid each other tower by tower is our own idea. When you look at the towers, it is hard not to have it.
 
-On top of the dome of the Hirschska house, by the square, sits a golden dragon to guard the town against the next fire. It became the town’s own animal. Friendly ones, painted in all colours, now stand about in the streets, and new ones keep coming. The fountain in the park, Vängåvan, is from 1886. It has seen it all.`,
+On top of the dome of the Hirschska house, by the square, sits a golden dragon, looking out for smoke. The fountain in the park, Vängåvan, is from 1886. It has seen it all.`,
       source: 'https://visitsweden.com/where-to-go/northern-sweden/medelpad/magnificent-stone-city-sundsvall-architecture/',
     },
     bridge: {
@@ -53,6 +53,19 @@ Geologists come from far away to look at all this. Everybody else comes to swim.
     },
   },
   secrets: {
+    dragons: {
+      name: 'A new coat for the summer',
+      icon: '🐉',
+      difficulty: 'easy',
+      clue: 'Somebody on the square south of the big hotel has wings, and cannot quite keep them still.',
+      fact: 'After the town burnt down in 1888, a golden dragon was put on a spire by the main square, to guard against the next fire. Since 2003 it has company. Every May painted dragons move out into the streets, each in colours of its own, and they stay until October.',
+      more: `The golden one is a weather vane. It sits on the Hirschska house, which a businessman called Isaak Hirsch had built after the fire. He never lived in Sundsvall himself. The dragon stayed, and became the sign of the town. The basketball team was called Sundsvall Dragons.
+
+The ones in the streets all have the same round shape, by Christian Beijer, a pop artist from the town. After that no two are alike. A local company pays for a dragon, and a local artist or designer paints it. People have voted for the finest one of the year, and once the winner was the dragon of the police.
+
+That a new coat of paint can go to a dragon’s head is our own idea. So is the hat.`,
+      source: 'https://sv.wikipedia.org/wiki/Sundsvallsdraken',
+    },
     horse: {
       name: 'One for the lift, please',
       icon: '🐴',

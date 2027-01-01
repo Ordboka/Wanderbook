@@ -16,7 +16,7 @@ import { birch, boards, fountain, lookout, sloop, station, townBus, warehouses }
 export const COATS = ['#e0503c', '#3f7fc0', '#e9b63e', '#5a9a6c', '#8a5a9f', '#f1ede2', '#2f4a66', '#e88a4a']
 export const PAINT: [string, string, string][] = [['#3f8fc4', '#ffe9a8', '#e2553a'], ['#d9508a', '#ffe3ea', '#5b4fb0'], ['#5fae5a', '#fff3cf', '#f2b832'], ['#f0b430', '#fff3c4', '#d8402f'], ['#7a5fc0', '#dcd0f2', '#4fc0b0']]
 /** Who strolls past the square makes room while the old town is back in it: 0 is here, 1 is gone. */
-export const busy = { square: 0, knaust: 0, north: 0, bay: 0 }
+export const busy = { square: 0, knaust: 0, north: 0, bay: 0, /** The golden dragon has left its roof. */ away: 0 }
 type Env = Pick<World3D, 'kit' | 'root' | 'every'>
 
 /** Sides, railings and piers along everything that is `open` on its way across water. */
@@ -41,7 +41,7 @@ export function town({ kit, root, every }: Env, ground: Ground) {
   const plaza = (c: string, x: number, z: number, w: number, d: number, y = G - 0.03) => kit.box(root, c, w, 0.042, d, x, y, z)
 
   // ---------- the Stone Town ----------
-  plaza('#c4baa8', -0.1, 0, 6.25, 0.86, G - 0.036); plaza('#c4baa8', -0.1, 1.17, 6.25, 1, G - 0.037); plaza('#c4baa8', -0.3, -1.05, 5.6, 0.8, G - 0.038)
+  plaza('#c4baa8', -0.1, 0, 6.25, 0.86, G - 0.036); plaza('#c4baa8', -0.1, 1.15, 6.25, 1.04, G - 0.037); plaza('#c4baa8', -0.3, -1.05, 5.6, 0.8, G - 0.038)
   plaza('#dccfb6', -0.72, 0.01, 1.24, 0.82); for (let i = 0; i < 6; i++) plaza('#c6b79c', -1.22 + i * 0.2, 0.01, 0.012, 0.8, G - 0.0285)
   // Gustav II Adolf looks over the square that he gave the town.
   { const s = put(kit.group(root), [-0.72, 0.26]); kit.box(s, '#9a8f84', 0.1, 0.12, 0.1); kit.box(s, '#b3a798', 0.13, 0.02, 0.13); const m = doll(kit, s, '#4d6a5e', { trousers: '#4d6a5e', hair: '#4d6a5e', skin: '#5b7a6c', hat: '#4d6a5e' }); m.position.y = 0.12; m.scale.setScalar(0.36) }
@@ -86,8 +86,8 @@ export function town({ kit, root, every }: Env, ground: Ground) {
   // Barley and hay on Alnön and in Selånger.
   for (const [x, z, w, d, turn, c] of [[11.6, -9.6, 0.8, 0.5, 0.8, '#e2c765'], [12.9, -5.4, 0.55, 0.8, -0.2, '#d8bf5c'], [-12.6, -2.6, 1.1, 0.6, 0.15, '#e2c765'], [-13.6, 2.9, 1, 0.6, -0.1, '#cfc26a'], [-11.6, 3.1, 0.7, 0.5, -0.1, '#e2c765'], [9, 13.3, 0.6, 0.5, 0.2, '#e2c765']] as const) { const g = kit.group(root, x, ground(x, z) - 0.01, z); g.rotation.y = turn; for (let i = -3; i <= 3; i++) for (let k = 0; k < 4; k++) { const u = (i / 7) * w, v = ((k + 0.5) / 4 - 0.5) * d, X = x + u * Math.cos(turn) + v * Math.sin(turn), Z = z - u * Math.sin(turn) + v * Math.cos(turn); if (wet(X, Z) > 0.15 && ways.near(X, Z).d > 0.1 && !homes.some(([a, b, q]) => Math.hypot(X - a, Z - b) < q)) kit.box(g, c, w / 7 - 0.012, 0.07, d / 4 + 0.002, u, ground(X, Z) - ground(x, z) - 0.03, v) } }
 
-  // ---------- dragons, which are climbed on ----------
-  for (const [i, [x, z, turn, s]] of ([[-1.2, 0.3, 0.5, 0.5], [0.42, 0.3, 0.2, 0.46], [-0.27, -0.3, -0.5, 0.42], [2.3, 0.78, -0.4, 0.44], [1.6, 1.98, 0.1, 0.42]] as const).entries()) { const d = dragon(kit, root, ...PAINT[i]); d.userData.live = false; put(d, [x, z], turn, s, G + 0.02); kit.disk(root, '#8d857a', 0.1 * s * 2, 0.022, x, G, z, 0.095 * s * 2, 14); if (i < 2) { const c = doll(kit, root, COATS[i * 3], { hair: '#d9b05a' }); put(c, [x + Math.sin(turn) * -0.02, z - 0.035], turn, 0.3, G + 0.14 * s * 2) } }
+  // ---------- dragons, which are climbed on (one more is in dragons.ts) ----------
+  for (const [i, [x, z, turn, s]] of ([[-1.2, 0.3, 0.5, 0.5], [0.42, 0.3, 0.2, 0.46], [-0.27, -0.3, -0.5, 0.42], [1.6, 1.98, 0.1, 0.42]] as const).entries()) { const d = dragon(kit, root, ...PAINT[i === 3 ? 4 : i]); d.userData.live = false; put(d, [x, z], turn, s, G + 0.02); kit.disk(root, '#8d857a', 0.1 * s * 2, 0.022, x, G, z, 0.095 * s * 2, 14); if (i < 2) { const c = doll(kit, root, COATS[i * 3], { hair: '#d9b05a' }); put(c, [x + Math.sin(turn) * -0.02, z - 0.035], turn, 0.3, G + 0.14 * s * 2) } }
   // Trains first, then whoever is on foot: cars wait at the corners.
   every(manners([...people({ kit, root, every }, ground), ...traffic({ kit, root, every })]))
   return { homes }

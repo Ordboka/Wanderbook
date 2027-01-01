@@ -50,6 +50,7 @@ function stoneTown({ kit, root, sound, sparks, act }: Stage) {
     seconds: 16.8, solo: true,
     cues: [[0.1, () => sound.glide(300, 70, { dur: 0.8, vol: 0.06 })], [1.1, () => sound.tune('57:1 60:1 59:1 57:2', { bpm: 120, voice: 'glass', vol: 0.08 })], ...[1.7, 2, 2.3, 2.6].map((q): Cue => [q, () => sound.note(48, { voice: 'wood', dur: 0.05, vol: 0.1 })]), [2.75, () => { sound.note(50, { voice: 'brass', dur: 0.12, vol: 0.1 }); sound.note(46, { voice: 'brass', dur: 0.3, vol: 0.1, delay: 0.18 }) }], ...BIDS.map(([at, w, f], i): Cue => [at + 0.05, () => { sound.note([48, 50, 52, 55, 57, 60, 64, 67][i], { voice: 'brass', dur: 0.35, vol: 0.12 }); sound.note(36, { voice: 'wood', dur: 0.2, vol: 0.2 }); sparks.burst(g.localToWorld(V(w ? RX : LX, f * 0.1, Z + 0.3)), { n: 10, colors: ['#d8ccb6', '#bfb29a'], up: 0.6, speed: 0.6 }) }]), [10.8, () => sound.tune('60:.5 57:.5 53:1.5', { bpm: 170, voice: 'wood', vol: 0.15 })], [11.8, () => sound.glide(200, 420, { dur: 1, vol: 0.05 })], ...[12, 12.3, 12.6, 12.9].map((q): Cue => [q, () => sound.hiss({ from: 500, to: 250, dur: 0.18, vol: 0.1 })]), [13.1, () => { sound.hiss({ from: 2400, to: 500, dur: 0.3, vol: 0.18 }); sound.note(43, { voice: 'wood', dur: 0.2, vol: 0.2 }) }], [14, () => sound.tune('67:.5 72:.5 76:.5 79:.5 84:1.5', { bpm: 210, voice: 'brass', vol: 0.1 })]],
     play: pose, focus: 0.13, look: eye, walk: [[0, 0, 40, 0.6], [5.6, 0, 40, 0.6], [9, 0, 32, 1.12]], photo: 14.9,
+    idle() { guard.visible = !busy.away },
   })
   pose(0)
 }
