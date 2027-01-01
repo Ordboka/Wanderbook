@@ -94,6 +94,9 @@ export const homes: Home[] = VILLAGES.flatMap(([lat, lon, n]) => {
   }
   return list
 })
+const settled = taken.length
+/** Every visit builds the map anew, and what stood there last time takes no room. */
+export const vacate = () => void (taken.length = settled)
 /** The land with all of that in it, and a small level plot for every house. */
 const plots = homes.map((h) => ({ x: h.x, z: h.z, y: Math.max(0.1, first.height(h.x, h.z)) }))
 export const land = read((y, x, z) => { y = shape(y, x, z); for (const p of plots) { const d = Math.hypot(x - p.x, z - p.z); if (d < 0.52) y = lerp(y, p.y, 1 - ramp(d, 0.26, 0.52)) } return y })

@@ -43,11 +43,12 @@ if (!of) {
     const first = looks(); let raw = tools.pack(tape), quick
     /** With the answers it has to be the very same place, to the last corner. */
     const same = (how) => { try { quick = time(() => tools.replay(tools.unpack(raw), how)); return looks() === first } catch { return false } }
-    if (!same(make)) {
+    const again = same(make)
+    if (!again || tape.keeps) {
       // Some places are a little different on the next visit. Then the answers are for the first one only.
-      raw = tools.pack({ ...tape, once: true }); server.moduleGraph.invalidateAll(); tools = await all()
+      if (!again) { raw = tools.pack({ ...tape, once: true }); once++ }
+      server.moduleGraph.invalidateAll(); tools = await all()
       if (!same(await maker(tools, path))) { console.warn(`${path} is never the same twice, so it gets no answers`); continue }
-      once++
     }
     if (slow - quick < WORTH) continue
     const file = `${dist}/answers/${build}/${path}.bin`, zip = gzipSync(raw, { level: 9 })
