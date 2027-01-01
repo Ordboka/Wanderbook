@@ -751,8 +751,8 @@ export default defineScene(place, {
     const traffic = ['#c8372d', '#f2f0ea', '#2f6fb0', '#e9b23b'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.85); return g }), spans = lanes.filter((v) => Math.hypot(v.x, v.z) < R - 0.6), highway = new T.CatmullRomCurve3(spans)
     every((t) => {
       // Two each way, keeping right. They shrink away at the edge of the map.
-      traffic.forEach((g, i) => { const k = (t * 0.032 + i * 0.27) % 1, s = i % 2 ? -1 : 1, u = s > 0 ? k : 1 - k, v = highway.getPointAt(u), d = highway.getTangentAt(u); g.position.set(v.x - d.z * 0.11 * s, G + 0.085, v.z + d.x * 0.11 * s); g.rotation.y = Math.atan2(-d.z * s, d.x * s); g.scale.setScalar(0.85 * Math.max(0.01, hold(k, 0, 0.03, 0.97, 1))) })
-      swans.forEach((g, i) => { const a = t * 0.12 + i * 0.35; g.position.set(-4.8 + 1.2 * Math.cos(a), 0, 9.3 + 0.7 * Math.sin(a)); g.rotation.y = Math.atan2(-0.7 * Math.cos(a), -1.2 * Math.sin(a)) })
+      traffic.forEach((g, i) => { const k = (t * 0.032 + i * 0.27) % 1, s = i % 2 ? -1 : 1, u = s > 0 ? k : 1 - k, v = highway.getPointAt(u), d = highway.getTangentAt(u); g.position.set(v.x - d.z * 0.14 * s, G + 0.085, v.z + d.x * 0.14 * s); g.rotation.y = Math.atan2(-d.z * s, d.x * s); g.scale.setScalar(0.85 * Math.max(0.01, hold(k, 0, 0.03, 0.97, 1))) })
+      swans.forEach((g, i) => { const a = t * 0.12 + i * 0.6; g.position.set(-4.8 + 1.2 * Math.cos(a), 0, 9.3 + 0.7 * Math.sin(a)); g.rotation.y = Math.atan2(-0.7 * Math.cos(a), -1.2 * Math.sin(a)) })
       rower.position.set(2.8 + 0.8 * Math.sin(t * 0.11), 0.01, 9.1 + 0.2 * Math.sin(t * 0.17)); rower.rotation.z = 0.03 * Math.sin(t * 1.3)
     })
   },

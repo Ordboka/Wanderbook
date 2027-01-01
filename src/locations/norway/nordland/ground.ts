@@ -1,6 +1,6 @@
 // The ground of the county map: the real one, turned so that the sea is in front, and its colours on a light summer night.
 import type * as T from 'three'
-import { dice, ramp } from '@/engine/ease'
+import { dice, inReach, ramp } from '@/engine/ease'
 import type { ReliefData, ReliefLook } from '@/engine/relief'
 import { readRelief } from '@/engine/relief'
 import { strait } from '@/engine/lane'
@@ -27,7 +27,7 @@ export interface Home { x: number; z: number; turn: number; i: number; village: 
 export function ground(sites: readonly Site[], villages: readonly Village[], keep: readonly [lat: number, lon: number, r: number][]) {
   const look: ReliefLook = { perKm: 0.1, rise: 1.35, rim: RIM.r - 0.05, squeeze: RIM.squeeze, turn: RIM.turn, center: [67.0, 13.75], away: AWAY, bank: 0.1, soft: 1 }, read = (shape?: ReliefLook['shape']) => readRelief(data as ReliefData, { ...look, shape })
   const raw = read(), spot = ([a, b, r, y]: Site) => { const [x, z] = raw.at(a, b); return { x, z, r, y } }
-  const level = (spots: ReturnType<typeof spot>[], soft: number) => (y: number, x: number, z: number) => spots.reduce((v, l) => { const d = Math.hypot(x - l.x, z - l.z); return d < l.r + soft ? v + (l.y - v) * (1 - ramp(d, l.r, l.r + soft)) : v }, y)
+  const level = (spots: ReturnType<typeof spot>[], soft: number) => (y: number, x: number, z: number) => spots.reduce((v, l) => { if (!inReach(x - l.x, z - l.z, l.r + soft)) return v; const d = Math.hypot(x - l.x, z - l.z); return d < l.r + soft ? v + (l.y - v) * (1 - ramp(d, l.r, l.r + soft)) : v }, y)
   const [nx, nz] = raw.at(...NARVIK), knoll = (y: number, x: number, z: number) => { const d = Math.hypot(x - nx, z - nz); return d > 1.35 ? y : d < 0.16 ? 0.28 : Math.max(y, 0.72 * (1 - ramp(d, 0.5, 1.3))) }
   const pads = level([...sites, ...PADS].map(spot), 0.55), real = (y: number, x: number, z: number) => SOUNDS.reduce((v, open) => open(v, x, z), knoll(pads(y, x, z), x, z)), flat = (y: number, x: number, z: number) => (y > 0 && SPECKS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + 0.12) ? -0.2 : real(y, x, z)), rail = railway(read(flat).height), bedded: ReliefLook['shape'] = (y, x, z) => rail.bed(flat(y, x, z), x, z), first = read(bedded)
   const taken = [...keep, ...sites.map(([a, b, r]) => [a, b, r + 0.25] as const)].map(([a, b, r]) => [...raw.at(a, b), r])

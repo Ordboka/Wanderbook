@@ -23,7 +23,7 @@ export default defineScene(place, {
     const spot = map({ center: [69.4695, 25.506], perKm: 17, near: 0.6, far: 0.7 })
     const ting = spot(69.47083, 25.49611), museum = spot(69.47361, 25.52028), oldChurch = spot(69.46666, 25.50373), newChurch = spot(69.47, 25.50889)
     // The river is as wide as it looks from the bridge, so the houses on its banks step back a little.
-    ting[1] -= 1.6; oldChurch[1] += 0.9; newChurch[1] -= 1.6
+    ting[1] -= 1.95; oldChurch[1] += 0.9; newChurch[1] -= 1.6
 
     // ---------- the plateau: low, round hills, and a river ----------
     const white = ['#d3e0ef', '#dde8f4', '#eaf1f9', '#f8fbfe']
@@ -67,7 +67,7 @@ export default defineScene(place, {
     })
     for (const [x, z] of [[-3.9, -1.35], [1.3, -1.35], [6.6, -2.4], [10.2, -6.1], [14.7, -5.9], [3.6, 3], [8.8, 2.8], [3.7, 6.2], [0.6, 9.2], [-5.4, 9.1], [8.1, 8.4], [12.7, 7], [-8.4, -1.1], [2.9, -8.9]]) kit.lamp(root, x, z)
     // The name in the two languages of the town, at the way in from the north.
-    { const g = kit.group(root, 5.5, 0, -15.1); for (const s of [-0.7, 0.7]) kit.rod(g, '#7b8492', [s, 0, 0], [s, 1.02, 0], 0.025); kit.box(g, '#ffffff', 1.86, 0.62, 0.03, 0, 0.4, 0); kit.sign(g, 'Kárášjohka', 0.29, 0, 0.86, 0.02, { bg: '#ffffff', ink: '#16181d', font: '700 88px Arial, sans-serif' }); kit.sign(g, 'Karasjok', 0.27, 0, 0.57, 0.02, { bg: '#ffffff', ink: '#16181d', font: '700 88px Arial, sans-serif' }) }
+    { const g = kit.group(root, 5.9, 0, -15.1); for (const s of [-0.7, 0.7]) kit.rod(g, '#7b8492', [s, 0, 0], [s, 1.02, 0], 0.025); kit.box(g, '#ffffff', 1.86, 0.62, 0.03, 0, 0.4, 0); kit.sign(g, 'Kárášjohka', 0.29, 0, 0.86, 0.02, { bg: '#ffffff', ink: '#16181d', font: '700 88px Arial, sans-serif' }); kit.sign(g, 'Karasjok', 0.27, 0, 0.57, 0.02, { bg: '#ffffff', ink: '#16181d', font: '700 88px Arial, sans-serif' }) }
     // The church from 1974: square, of wood.
     { const g = kit.group(root, newChurch[0], 0, newChurch[1]); kit.box(g, '#8a6f57', 1.35, 0.6, 1.35); kit.box(g, kit.window, 0.9, 0.26, 1.38, 0, 0.2, 0); kit.box(g, '#6d3f33', 0.24, 0.42, 1.42, 0, 0, 0); kit.cone(g, '#f4f8fc', 1.1, 0.95, 0, 0.58, 0, 4).rotation.y = Math.PI / 4; kit.rod(g, '#3a3f4c', [0, 1.45, 0], [0, 1.95, 0], 0.02); kit.rod(g, '#3a3f4c', [-0.11, 1.8, 0], [0.11, 1.8, 0], 0.02) }
     // The hotel by the road north, where the coaches to the North Cape stop, and the tent-shaped theatre next to it.
@@ -151,8 +151,9 @@ export default defineScene(place, {
       for (const [bx, by, bz, br] of [[0.17, 0.72, 0.05, 0.2], [-0.14, 0.86, -0.06, 0.22], [0.06, 1.08, 0.02, 0.22]]) { kit.mesh(g, tuft, '#40705a', bx, by, bz).scale.set(br, br * 0.62, br); kit.mesh(g, tuft, '#f4f8fc', bx, by + br * 0.24, bz).scale.set(br * 0.82, br * 0.46, br * 0.82) }
     }
     const clear: [number, number, number][] = [[-0.9, 13, 2.3], [-0.6, 15, 2.2], [12.4, 13.4, 1.6], [5.4, 14.4, 1.6], [5.5, -15.1, 1.5], [ting[0], ting[1], 4.3], [-0.9, -3.4, 1.7], [1.2, -2.6, 1.5], [-4.9, 1, 2.4], [-11.6, 1, 2.6], [0.4, -8, 2.6], [5.4, -5.6, 2.6], [7.6, -12.2, 2.9], [3.4, -15.2, 1.3], [oldChurch[0], oldChurch[1], 3.6], [5, 12.2, 2.6], [-15.2, 3.5, 2.3], [-6.9, 12.2, 2.6], [-5.4, 13.8, 1.7], [-15.6, -3, 1.7], [12, 11, 2.2], [-0.9, -11.2, 1.6], [8.5, -3, 1.6], [museum[0], museum[1], 2.4], [newChurch[0], newChurch[1], 1.4], [-10.4, 11, 1], ...lived.map(([x, z]): [number, number, number] => [x, z, 1.1])]
+    const trail: P2[] = [[14.4, 10.3], [11, 13.7], [5, 15.8], [-1.6, 15.7], [-6.6, 15.4], [-9.7, 14.7]]
     const lanes = roads.flatMap((p) => new T.CatmullRomCurve3(p.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(30))
-    const spots = [...clear, ...lanes.map((v): [number, number, number] => [v.x, v.z, 0.65])]
+    const spots = [...clear, ...lanes.map((v): [number, number, number] => [v.x, v.z, 0.65]), ...new T.CatmullRomCurve3(trail.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(50).map((v): [number, number, number] => [v.x, v.z, 0.85])]
     const taken = (x: number, z: number) => Math.hypot(x, z) > R - 0.45 || wet(x, z) || spots.some(([a, b, r]) => Math.hypot(a - x, b - z) < r)
     for (const [x, z, r, n, seed] of [[-4, -12.6, 4.6, 26, 3], [-13.2, -8.4, 4, 18, 5], [13.8, -9.6, 3.4, 16, 7], [0, 0, 17.2, 88, 11], [-12.4, 12, 2.6, 9, 13], [9.4, 13.4, 2.6, 8, 17], [14.6, 6.4, 2.6, 8, 19]]) kit.forest(root, x, z, r, n, { kind: birch, size: 1.05, height: up, skip: taken, seed })
     for (const [x, z, r, n, seed] of [[-11.8, 11.4, 4.4, 26, 31], [12.6, 11, 4.6, 24, 33], [0, 0, 17.3, 46, 35], [14.6, -8.6, 3.4, 14, 37], [-13.4, -6.6, 3.6, 16, 39], [1.6, 12.4, 4.6, 12, 41]]) kit.forest(root, x, z, r, n, { kind: pine, size: 1.25, height: up, skip: taken, seed })
@@ -190,7 +191,6 @@ export default defineScene(place, {
     keepers.forEach((p, i) => gakti(p, i === 1))
 
     // Tracks across the snow: skis, and the snowmobile trail along the southern edge.
-    const trail: P2[] = [[14.4, 10.3], [11, 13.7], [5, 15.8], [-1.6, 15.7], [-6.6, 15.4], [-9.7, 14.7]]
     for (const [pts, w] of [[trail, 0.16], [[[-14.6, 1.6], [-13.4, 0.2], [-10, -1.4]], 0.05]] as [P2[], number][]) for (const o of [-0.09, 0.09]) kit.path(root, '#b9cbe0', pts.map(([x, z]): P2 => [x + o, z + o]), w * 0.6, { y: 0.02 })
 
     // ---------- the parliament ----------
@@ -357,7 +357,7 @@ export default defineScene(place, {
     // Everyday traffic. Everything keeps to the same clock, so nobody ever meets at the crossing.
     const deck = (x: number, z: number) => { const u = (x - 1) * 0.31 + (z - 1.6) * 0.951; return Math.abs((x - 1) * 0.951 - (z - 1.6) * 0.31) < 0.6 ? 0.32 * (1 - part(Math.abs(u), 1.6, 2.35)) : 0.03 }
     const lane = (pts: P2[]) => new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z)))
-    const north = lane([...roads[3].slice().reverse(), [1.5, -0.7], [0.62, 0.1], [1, 1.6], [1.55, 3.2], ...roads[1].slice(2)]), east = lane(roads[0]), ski = lane(trail), street = lane([[2.1, 3.9], [2.8, 5.4], ...roads[4]])
+    const north = lane([...roads[3].slice().reverse(), [1.5, -0.7], [0.62, 0.1], [1, 1.6], [1.55, 3.2], ...roads[1].slice(2)]), east = lane(roads[0]), ski = lane(trail), street = lane(roads[4].slice(1))
     const go = new T.Vector3(), along = (g: T.Object3D, way: T.CatmullRomCurve3, k: number, side: number, full: number, nose = 0) => {
       way.getPointAt(k, g.position); way.getTangentAt(k, go)
       g.position.x += -go.z * side; g.position.z += go.x * side; g.position.y = deck(g.position.x, g.position.z)
@@ -370,7 +370,7 @@ export default defineScene(place, {
     const kicker = kit.person(root, 0, 0, 0, { coat: '#4f9a68', hat: '#e9b23b', size: 1.35 }), kick = kit.live(kicker.g)
     for (const s of [-1, 1]) { kit.rod(kick, '#3a3f4c', [s * 0.1, 0.02, -0.25], [s * 0.1, 0.02, 0.45], 0.012); kit.rod(kick, '#c98d4e', [s * 0.1, 0.02, 0.15], [s * 0.1, 0.32, 0.13], 0.014) } kit.box(kick, '#c98d4e', 0.24, 0.025, 0.18, 0, 0.15, 0.24); kit.rod(kick, '#c98d4e', [-0.12, 0.32, 0.13], [0.12, 0.32, 0.13], 0.014)
     every((t) => {
-      for (const { g, way, at: from, back } of drives) { const k = (t / 46 + from) % 1; along(g, way, back ? 1 - k : k, back ? -0.14 : 0.14, 1.15, back ? Math.PI : 0) }
+      for (const { g, way, at: from, back } of drives) { const k = (t / 46 + from) % 1; along(g, way, back ? 1 - k : k, back ? -0.14 : 0.14, 1.05, back ? Math.PI : 0) }
       along(sno, ski, 1 - ((t / 26) % 1), 0, 1.6, Math.PI); cart.rotation.y = 0.06 * Math.sin(t * 3)
       along(kicker.g, street, (t / 38) % 1, 0.1, 1.35, Math.PI / 2); kicker.legR.rotation.x = 0.7 * Math.sin(t * 5); kicker.armL.rotation.x = kicker.armR.rotation.x = -0.9
     })
@@ -424,7 +424,7 @@ export default defineScene(place, {
     kit.box(church, cream, 0.42, 0.5, 0.42, 0, 1.2, 0); kit.box(church, kit.window, 0.16, 0.2, 0.44, 0, 1.38, 0); kit.cone(church, '#8a9097', 0.36, 0.55, 0, 1.7, 0, 4).rotation.y = Math.PI / 4
     kit.rod(church, '#2b2f3c', [0, 2.2, 0], [0, 2.5, 0], 0.018); kit.rod(church, '#2b2f3c', [-0.08, 2.4, 0], [0.08, 2.4, 0], 0.018)
     const warm = kit.live(parish, 0, 0.6, 1); kit.halo(warm, '#ffb040', 3.2, 0, 0, 0, { always: true, strength: 0.32 })
-    const plots: [number, number, string, number][] = [[-2.1, 1.7, '#c8553d', 0.3], [2.1, -1.2, '#e2a63c', -0.5], [2.6, 1, '#6f9ab5', -0.35], [2.9, 2.7, '#dfe3d2', -0.4], [0.4, -2, '#7fa37a', 0.2]]
+    const plots: [number, number, string, number][] = [[-2.1, 1.7, '#c8553d', 0.3], [2.7, -0.3, '#e2a63c', -0.5], [2.6, 1, '#6f9ab5', -0.35], [2.1, 2.2, '#dfe3d2', -0.4], [0.4, -2, '#7fa37a', 0.2]]
     const homes = plots.map(([x, z, c, turn]) => { const g = kit.live(parish, x, 0, z); kit.house(g, c, 0, 0, { w: 0.85, d: 1.05, h: 0.62, roof: '#f4f8fc', pitch: 0.7, turn }); return g })
     const lamps = homes.map((g) => { const l = kit.live(g, 0, 0.4, 0.7); kit.halo(l, '#ffc766', 1.7, 0, 0, 0, { always: true, strength: 0.7 }); return l })
     const back = [0, 1, 2, 3].map((i) => kit.person(parish, 0, 0, 0, { coat: wool[i], hat: i % 2 ? wool[(i + 2) % 6] : undefined, size: i === 3 ? 0.95 : 1.35 }))

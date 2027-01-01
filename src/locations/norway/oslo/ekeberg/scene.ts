@@ -1,9 +1,10 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { known } from '@/engine/answers'
 import { map } from '@/engine/geo'
 import { PALE, outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
-import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { TAU, dice, hold, hop, inReach, lerp, part, pop, ramp } from '@/engine/ease'
 import * as vehicles from '@/locations/norway/vehicles'
 import { landmarks } from '../landmarks'
 import place from './location'
@@ -53,16 +54,18 @@ export default defineScene(place, {
       trace([[59.898, 10.783, 4.1], [59.893, 10.784, 4.1]], 1.5),
       pad(SPOT.couple, 3.7, 1.7), pad(SPOT.venus, 1.95, 0.75), pad(SPOT.frame, 3.55, 1.8, 0.7), pad(SPOT.munch, 2.4, 1.15), pad(SPOT.dilemma, 3.4, 1.1, -0.4, -0.6), pad(SPOT.farm, 4.15, 1.9), pad(SPOT.skyspace, 3.2, 1.3), pad(SPOT.restaurant, 2.85, 1.9, 0, 0.1), pad(SPOT.cup, 4.2, 3.7), pad(SPOT.second, 4.15, 1.7), pad(SPOT.carvings, 1.3, 1), pad(SPOT.school, 0.75, 0.9), pad(SPOT.mounds, 4.1, 1.5), pad([59.8967, 10.7652], 3.75, 1, 0.2, 0.2),
     ]
+    const quick = new Map<Mark, Float64Array>()
     const reach = (m: Mark, x: number, z: number): [number, number] => { // distance to a line, and its height there
       let d = Infinity, y = m.pts[0][2]
+      const l = quick.get(m) ?? quick.set(m, Float64Array.from(m.pts.flat())).get(m)!
       if (m.pts.length === 1) return [Math.hypot(x - m.pts[0][0], z - m.pts[0][1]), y]
-      for (let i = 1; i < m.pts.length; i++) { const [a, b, p] = m.pts[i - 1], [c, e, q] = m.pts[i], u = c - a, v = e - b, k = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v))), f = Math.hypot(a + u * k - x, b + v * k - z); if (f < d) { d = f; y = p + (q - p) * k } }
+      for (let i = 3; i < l.length; i += 3) { const a = l[i - 3], b = l[i - 2], p = l[i - 1], c = l[i], e = l[i + 1], q = l[i + 2], u = c - a, v = e - b, k = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v))), ex = a + u * k - x, ez = b + v * k - z; if (!inReach(ex, ez, d)) continue; const f = Math.hypot(ex, ez); if (f < d) { d = f; y = p + (q - p) * k } }
       return [d, y]
     }
     const landward: P2[] = [...coast.map(([x, z]): P2 => [x, z]), [60, -10], [60, -60], [-60, -60], [-60, 0]]
     const dry = (x: number, z: number) => { let yes = false; for (let i = 0, j = landward.length - 1; i < landward.length; j = i++) { const [a, b] = landward[i], [c, d] = landward[j]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) yes = !yes } return yes }
     /** The height of the ground: a blend of every line and level spot around it. */
-    const g = (x: number, z: number) => {
+    const g = known((x: number, z: number) => {
       if (!dry(x, z)) return -Math.min(0.5, 0.08 + reach(marks[0], x, z)[0] * 0.5)
       let sum = 0, all = 0
       for (const m of marks) { const [d, y] = reach(m, x, z), w = 1 / (Math.max(0, d - m.slack) + 0.05) ** 3; sum += w * y; all += w }
@@ -70,7 +73,7 @@ export default defineScene(place, {
       let h = sum / all
       for (const [m, w] of [[kong, 0.36], [track, 0.88], [shoreRoad, 0.4], [shoreRail, 0.3]] as const) { const [d, y] = reach(m, x, z); h = lerp(h, y, 1 - ramp(d, w, w + 0.4)) }
       return h
-    }
+    })
     const on = ([a, b]: [number, number]): P3 => { const [x, z] = P(a, b); return [x, g(x, z), z] }
     /** A group in which old local coordinates around (x, H, z) end up at a real place. */
     const site = (x: number, z: number, where: [number, number], turn = 0) => { const o = kit.group(root, ...on(where)); o.rotation.y = turn; return kit.group(o, -x, -H, -z) }

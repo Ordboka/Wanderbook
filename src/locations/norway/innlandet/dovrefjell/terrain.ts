@@ -1,5 +1,6 @@
 // Dovrefjell, Rondane and the valleys between them: one height function, and the mesh made from it.
 import * as T from 'three'
+import { known } from '@/engine/answers'
 import type { Kit } from '@/engine/kit'
 import { map } from '@/engine/geo'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
@@ -60,7 +61,7 @@ const PEAKS: [number, number, number, number, number, number][] = [
   [-13.6, 5.6, 2.5, 1.7, 0.2, 4], [-11.8, 9, 2.2, 1.5, 0.7, 5], [-15, -3.9, 2, 1.3, 0.4, 4],
 ]
 
-export function ground(x: number, z: number) {
+export const ground = known((x: number, z: number) => {
   const out = Math.hypot(x, z), rim = 1 - 0.75 * ramp(out, R - 2.4, R)
   let y = 0.72 + 0.62 * noise(x * 0.5 + 9, z * 0.5 + 4) ** 1.5 + 0.1 * noise(x * 1.4, z * 1.4)
   y = lerp(y, 0.62, 0.7 * ramp(x, 8, 12)) // the forests in the east lie lower
@@ -85,7 +86,7 @@ export function ground(x: number, z: number) {
   y -= 0.17 * (1 - ramp(dl, 0.24, 0.36)) + 0.14 * (1 - ramp(dd, 0.1, 0.22)) + 0.14 * (1 - ramp(df, 0.1, 0.22)) + (dl > 0.36 ? 0.14 * (1 - ramp(dq, 0.12, 0.26)) : 0)
   for (const l of LAKES) y -= 0.22 * (1 - ramp(away(x, z, l.line), l.half - 0.14, l.half + 0.06))
   return y
-}
+})
 
 export function mountains(kit: Kit, root: T.Object3D) {
   const n = 168, pos: number[] = [], col: number[] = [], c = new T.Color(), a = new T.Vector3(), b = new T.Vector3(), up = new T.Vector3()

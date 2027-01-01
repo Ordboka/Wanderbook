@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { known } from '@/engine/answers'
 import { dice, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { onRails, type Rail } from '@/engine/lane'
@@ -46,7 +47,7 @@ export default defineScene(place, {
     const barns = ['#a8402f', '#f2ead8', '#a8402f', '#e6c36a', '#f2ead8', '#b34a35', '#9fb3a6'], firm = land.homes.filter((h) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => floor(h.x + 0.22 * Math.cos(k * 0.785), h.z + 0.22 * Math.sin(k * 0.785)) > h.y - 0.14)), taken: P2[] = firm.map(({ x, z }) => [x, z])
     for (const h of firm) { const low = Math.min(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => floor(h.x + 0.12 * a * Math.cos(h.turn) + 0.16 * b * Math.sin(h.turn), h.z - 0.12 * a * Math.sin(h.turn) + 0.16 * b * Math.cos(h.turn)))); if (low < h.y - 0.03) kit.box(root, '#8d8678', 0.25, h.y - low + 0.02, 0.33, h.x, low - 0.03, h.z).rotation.y = h.turn }
     for (const h of firm) kit.house(root, barns[h.i % 7], h.x, h.z, { w: 0.24, d: 0.32, h: 0.2, y: h.y - 0.02, turn: h.turn, chimney: false, roof: ['#4d4a50', '#7a4438', '#5b5f66'][h.i % 3] })
-    const free = (x: number, z: number, r: number) => taken.every(([a, b]) => (x - a) ** 2 + (z - b) ** 2 > (0.27 + r) ** 2) && !land.reserved(x, z, r) && land.clear(x, z) > r + 0.03 && land.dry(x, z, r) && land.inside(x, z)
+    const free = known((x: number, z: number, r: number) => taken.every(([a, b]) => (x - a) ** 2 + (z - b) ** 2 > (0.27 + r) ** 2) && !land.reserved(x, z, r) && land.clear(x, z) > r + 0.03 && land.dry(x, z, r) && land.inside(x, z))
     // Kongsvinger, on the line to Stockholm.
     { const x = 13.3, z = 17.25, y = Math.max(...[-0.7, 0, 0.7].flatMap((a) => [-0.1, 0.2, 0.4].map((b) => floor(x + a, z + b)))); vehicles.halt(kit, root, 'stockholm', 'KONGSVINGER', [x, y, z], 0, 'vy', { long: 1.6, size: 0.85 }); for (const a of [-0.6, 0, 0.6]) taken.push([x + a, z + 0.2]) }
     // Her house at Gran, below the Sister Churches. The gable with the attic looks north, away from Oslo.

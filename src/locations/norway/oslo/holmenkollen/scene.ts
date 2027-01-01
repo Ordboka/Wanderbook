@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
-import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { known } from '@/engine/answers'
+import { TAU, boing, dice, hold, hop, inReach, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
 import { PALE_SNOW, outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
@@ -71,11 +72,12 @@ export default defineScene(place, {
       const line = new T.CatmullRomCurve3(points.map(([x, z]) => new T.Vector3(x, 0, z))).getSpacedPoints(points.length * 6), high = line.map((p) => raw(p.x, p.z))
       return line.map((p, k): P3 => { const near = high.slice(Math.max(0, k - (i < 2 ? 1 : 4)), k + (i < 2 ? 2 : 5)); return [p.x, near.reduce((a, b) => a + b) / near.length, p.z] })
     })
-    const up = (x: number, z: number) => {
-      let best = 1.2, second = 1.2, y = 0, y2 = 0; for (const [a, h, b] of dug) { const d = Math.hypot(x - a, z - b); if (d < best) { second = best; y2 = y; best = d; y = h } else if (d < second) { second = d; y2 = h } }
+    const ditch = Float64Array.from(dug.flat())
+    const up = known((x: number, z: number) => {
+      let best = 1.2, second = 1.2, y = 0, y2 = 0; for (let i = 0; i < ditch.length; i += 3) { const a = ditch[i], h = ditch[i + 1], b = ditch[i + 2]; if (!inReach(x - a, z - b, second)) continue; const d = Math.hypot(x - a, z - b); if (d < best) { second = best; y2 = y; best = d; y = h } else if (d < second) { second = d; y2 = h } }
       if (best > 0.95) return raw(x, z)
       return lerp(second < 1.2 ? lerp(y, y2, best / (best + second + 1e-6)) : y, raw(x, z), ramp(best, 0.42, 0.95))
-    }
+    })
     {
       const rings = 46, seg = 150, pos: number[] = [], col: number[] = [], c = new T.Color(), rim = R - 0.02
       const grid = Array.from({ length: rings + 1 }, (_, i) => Array.from({ length: seg }, (_, j): P3 => { const r = (i / rings) * rim, a = (j / seg) * TAU, x = Math.cos(a) * r, z = Math.sin(a) * r; return [x, up(x, z), z] }))
@@ -848,9 +850,9 @@ export default defineScene(place, {
       const family = kit.car(root, '#e9b23b'); family.scale.setScalar(1.25); for (const z of [-0.05, 0.05]) kit.box(family, '#c8303f', 0.44, 0.02, 0.035, -0.02, 0.27, z) // skis on the roof
       const van = kit.car(root, '#3f8f6c'); van.scale.setScalar(1.25)
       const bus = vehicles.bus(kit, kit.live(root), 'oslo', { len: 1.05, h: 0.34, w: 0.3, y: 0.07 }); kit.box(bus, SNOW, 0.98, 0.03, 0.26, 0, 0.43, 0)
-      const traffic = [[wheels(family), 0, 1.25, road], [wheels(van), 0.5, 1.1, road], [wheels(bus), 0.27, 0.9, road]] as [T.Object3D, number, number, Route][]
-      // Up on the right-hand side, a turn in the car park, down again.
-      every((t) => { for (const [g, from, speed, r] of traffic) { const k = (from + (t * speed) / (r.len * 2)) % 1, down = k > 0.5, s = down ? 2 - 2 * k : 2 * k; ride(g, r, s, { side: down ? -0.17 : 0.17 }); if (down) { g.rotation.y += Math.PI; g.rotation.x *= -1 } g.scale.setScalar(Math.max(0.01, Math.min(1, s * 25, (1 - s) * 30))) } })
+      const traffic = [[wheels(family), 0], [wheels(van), 0.5], [wheels(bus), 0.34]] as [T.Object3D, number][]
+      // Up on the right-hand side, a turn in the car park, down again. In time with the metro, so that nobody is on the level crossing when it comes.
+      every((t) => { for (const [g, from] of traffic) { const k = (from + t / 64) % 1, down = k > 0.5, s = down ? 2 - 2 * k : 2 * k; ride(g, road, s, { side: down ? -0.17 : 0.17 }); if (down) { g.rotation.y += Math.PI; g.rotation.x *= -1 } g.scale.setScalar(Math.max(0.01, Math.min(1, s * 25, (1 - s) * 30))) } })
     }
 
     { // A father with a pram and a dog on a lead, up to the hotel and down again, until somebody falls asleep. Nobody counts him.
@@ -942,7 +944,7 @@ export default defineScene(place, {
       for (let i = 0; i < 3; i++) { kit.mesh(g, layer[i], c, 0, 0.36 + i * 0.24, 0); if (snowy) kit.mesh(g, powder[i], '#f3f8fb', 0, 0.435 + i * 0.24, 0) }
     }
     // Thick in the north, where the forest goes on for thirty kilometres, and thin among the gardens in the south.
-    kit.forest(root, 0, 0, R, 1500, { height: up, skip: (x, z) => dice(x, z * 3) < 0.12 + 0.75 * ramp(z, 1, 12) || (x > 8 && z > -9 && z < 7 && dice(z, x) < 0.72) || (x < -5 && x > -13 && z > -8 && z < 1 && dice(z, x) < 0.45) || busy(x, z), kind: spruce, size: 1.1, seed: 3 })
+    kit.forest(root, 0, 0, R, 1500, { height: up, skip: known((x: number, z: number) => dice(x, z * 3) < 0.12 + 0.75 * ramp(z, 1, 12) || (x > 8 && z > -9 && z < 7 && dice(z, x) < 0.72) || (x < -5 && x > -13 && z > -8 && z < 1 && dice(z, x) < 0.45) || busy(x, z)), kind: spruce, size: 1.1, seed: 3 })
     // Somebody has to look at it all from above.
     const clouds = [kit.cloud(root, -12, 13.5, -9, 1.6), kit.cloud(root, 13, 12, -9, 1.3)]
     every((t) => clouds.forEach((c, i) => { c.position.x = (i ? 13 : -12) + 0.7 * Math.sin(t * 0.09 + i * 2) }))

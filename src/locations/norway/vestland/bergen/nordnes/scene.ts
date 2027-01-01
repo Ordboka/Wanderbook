@@ -107,7 +107,7 @@ export default defineScene(place, {
     const gulls = [0, 1].map(() => kit.gull(root, 0, 3, 0, 1.3))
     // Cars on Strandgaten, and people out for a walk along the ridge and in the park. They turn round at the ends.
     const lineOf = (pts: P2[]) => new T.CatmullRomCurve3(pts.map(([x, z]) => new T.Vector3(x, 0, z)))
-    const strand = lineOf([at(60.39966, 5.30577), at(60.39933, 5.30695), at(60.39833, 5.30943), at(60.39745, 5.31132), at(60.39692, 5.31262), at(60.39668, 5.31302), at(60.39583, 5.31629), [14.6, -3.05]]), ridge = lineOf([[-6.4, -0.45], at(60.3978, 5.30754), [0.2, -0.75], [3, -0.95], [5.2, -0.2], [7.6, 0.75]]), park = lineOf([[-12.2, 0.65], [-11.2, 1.35], [-9.4, 1.5], [-7.6, 1.35], [-6.2, 1.25]])
+    const strand = lineOf([at(60.39966, 5.30577), at(60.39933, 5.30695), at(60.39833, 5.30943), at(60.39745, 5.31132), at(60.39692, 5.31262), at(60.39668, 5.31302), at(60.39583, 5.31629), [14.6, -3.05]]), ridge = lineOf([[-5.55, -0.55], at(60.3978, 5.30754), [0.2, -0.75], [3, -0.95], [5.2, -0.2], [7.6, 0.75]]), park = lineOf([[-12.2, 0.65], [-11.2, 1.35], [-9.4, 1.5], [-7.6, 1.35], [-6.2, 1.25]])
     const along = (g: T.Object3D, c: T.CatmullRomCurve3, k: number, side: number, car: boolean) => {
       const u = (k % 2 + 2) % 2, back = u > 1, q = back ? 2 - u : u, v = c.getPointAt(q), d = c.getTangentAt(q), s = back ? -1 : 1, x = v.x - d.z * side * s, z = v.z + d.x * side * s
       g.position.set(x, ground(x, z) + 0.05, z); g.rotation.y = car ? Math.atan2(-d.z * s, d.x * s) : Math.atan2(d.x * s, d.z * s)
@@ -115,8 +115,8 @@ export default defineScene(place, {
     const cars = ['#c8372d', '#e8f0f2', '#2f6fb0'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.8); return g })
     const strollers = ([['#e9b23b', ridge], ['#8a5a9e', ridge], ['#3b7ea1', park], ['#d8573c', park]] as const).map(([coat, line], i) => ({ p: kit.person(root, 0, 0, 0, { coat, hair: ['#3a2c2a', '#e0b04a'][i % 2], size: 1.05 }), line, i }))
     every((t) => {
-      cars.forEach((g, i) => along(g, strand, t * 0.035 + i * 0.67, 0.1, true))
-      strollers.forEach(({ p, line, i }) => { along(p.g, line, t * (line === park ? 0.045 : 0.022) + i * 0.7, 0.11, false); p.walk(t * 5 + i, 0.5) })
+      cars.forEach((g, i) => along(g, strand, t * 0.035 + i * 0.67, 0.13, true))
+      strollers.forEach(({ p, line, i }) => { along(p.g, line, t * (line === park ? 0.045 : 0.022) + i * 0.7, 0.15, false); p.walk(t * 5 + i, 0.5) })
       boats.forEach((b, i) => { b.position.y = 0.03 * Math.sin(t * 1.3 + i); b.rotation.x = 0.04 * Math.sin(t * 1.1 + i * 2) })
       gulls.forEach((g, i) => { const a = t * 0.35 + i * 2.6; g.position.set(-7 + i * 13 + Math.cos(a) * 2.6, 3.6 + i * 0.5, 1 + Math.sin(a) * 2); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })
     })

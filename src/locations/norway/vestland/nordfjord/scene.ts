@@ -82,7 +82,8 @@ export default defineScene(place, {
     const dock: [P2, P2] = [[0.48, 1.22], [2.34, 2.28]], way = Math.atan2(-(dock[1][1] - dock[0][1]), dock[1][0] - dock[0][0])
     for (const [[x, z], s] of [[dock[0], -1], [dock[1], 1]] as [P2, number][]) { const q = kit.group(root, x, 0, z); q.rotation.y = way; kit.box(q, '#b9b4a8', 0.3, 0.1, 0.2, s * 0.42, -0.03, 0); kit.box(q, '#8b8780', 0.36, 0.012, 0.1, s * 0.44, 0.075, 0) }
     ferry.rotation.y = way
-    every((t) => { const k = (t / 11) % 2, u = ramp(k > 1 ? 2 - k : k, 0.12, 0.88); ferry.position.set(lerp(dock[0][0], dock[1][0], u), 0.008 * Math.sin(t * 2), lerp(dock[0][1], dock[1][1], u)) })
+    // Seven rounds while the cruise ship makes one, so that it always lies at the far quay when the big one passes.
+    every((t) => { const k = (t / 13.571 + 0.37) % 2, u = ramp(k > 1 ? 2 - k : k, 0.12, 0.88); ferry.position.set(lerp(dock[0][0], dock[1][0], u), 0.008 * Math.sin(t * 2), lerp(dock[0][1], dock[1][1], u)) })
     const trawler = kit.boat(root, 0, 0, { color: '#2f6f9f', len: 0.5 }); kit.rod(trawler, '#f0f2f2', [0.08, 0.08, 0], [0.08, 0.36, 0], 0.012); kit.rod(trawler, '#f0f2f2', [0.08, 0.34, 0], [-0.2, 0.2, 0], 0.008)
     sail(trawler, [at(61.916, 5.118), at(61.9, 5.1), at(61.89, 5.03), at(61.96, 4.93), at(62.02, 4.93)], 60, 10)
 

@@ -6,7 +6,36 @@ import type { Kit, P2 } from './kit'
 export type BorderData = number[][]
 
 /** Is this spot inside the ring? */
-export const within = (ring: P2[], x: number, z: number) => { let odd = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, az] = ring[j], [bx, bz] = ring[i]; if (az > z !== bz > z && x < ax + ((z - az) / (bz - az)) * (bx - ax)) odd = !odd } return odd }
+export function within(ring: P2[], x: number, z: number) {
+  let odd = false
+  if (ring.length < LONG) {
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[j], b = ring[i]; if (a[1] > z !== b[1] > z && x < a[0] + ((z - a[1]) / (b[1] - a[1])) * (b[0] - a[0])) odd = !odd }
+    return odd
+  }
+  let file = filed.get(ring)
+  if (file?.n !== ring.length) filed.set(ring, (file = byRow(ring)))
+  const { low, high, per, start, list, at } = file
+  if (!(z >= low && z <= high)) return false
+  const r = Math.floor((z - low) * per)
+  for (let k = start[r]; k < start[r + 1]; k++) { const i = list[k] * 2, j = i ? i - 2 : at.length - 2, az = at[j + 1], bz = at[i + 1]; if (az > z !== bz > z && x < at[j] + ((z - az) / (bz - az)) * (at[i] - at[j])) odd = !odd }
+  return odd
+}
+/** A coast has thousands of pieces and is asked about for every tree and triangle. From this many on they are filed by row, once, so do not move the points of a ring after asking. */
+const LONG = 24
+interface Filed { n: number; low: number; high: number; /** Rows in one unit. */ per: number; start: Uint32Array; list: Uint32Array; at: Float64Array }
+const filed = new WeakMap<P2[], Filed>()
+function byRow(ring: P2[]): Filed {
+  const n = ring.length, at = new Float64Array(n * 2)
+  let low = Infinity, high = -Infinity
+  ring.forEach(([x, z], i) => { at[i * 2] = x; at[i * 2 + 1] = z; low = Math.min(low, z); high = Math.max(high, z) })
+  const per = (n - 1) / (high - low || 1), start = new Uint32Array(n + 1), row = (z: number) => Math.floor((z - low) * per)
+  const each = (f: (r: number, i: number) => void) => { for (let i = 0; i < n; i++) { const a = at[(i ? i : n) * 2 - 1], b = at[i * 2 + 1]; for (let r = row(Math.min(a, b)); r <= row(Math.max(a, b)); r++) f(r, i) } }
+  each((r) => start[r + 1]++)
+  for (let r = 0; r < n; r++) start[r + 1] += start[r]
+  const next = start.slice(), list = new Uint32Array(start[n])
+  each((r, i) => { list[next[r]++] = i })
+  return { n, low, high, per, start, list, at }
+}
 export const rings = (data: BorderData, at: (lat: number, lon: number) => P2) => data.map((r) => Array.from({ length: r.length / 2 }, (_, i) => at(r[i * 2], r[i * 2 + 1])))
 
 /** Every border over land, once: whose it is on either side, and [lat, lon, lat, lon, …]. */
@@ -14,12 +43,20 @@ export type LineData = [string, string, number[]][]
 
 /** Do two places share a border, or only a narrow fjord? `most` is in kilometres. */
 export function touch(a: BorderData, b: BorderData, most = 2.5) {
+  if (apart(a, b, most)) return false
   const wide = 111.32 * Math.cos((a[0][0] * Math.PI) / 180), km = (data: BorderData) => rings(data, (lat, lon) => [lon * wide, -lat * 110.57])
   const edges = km(b).flatMap((ring) => ring.map((q, i) => [ring.at(i - 1)!, q]))
   return km(a).some((ring) => ring.some(([x, z]) => edges.some(([[ax, az], [bx, bz]]) => {
     const dx = bx - ax, dz = bz - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)))
     return Math.hypot(x - ax - t * dx, z - az - t * dz) < most
   })))
+}
+
+/** Are these so far from each other that nobody has to measure? In kilometres, like `touch`. */
+function apart(a: BorderData, b: BorderData, most: number) {
+  const box = (data: BorderData) => { const l = [Infinity, -Infinity, Infinity, -Infinity]; for (const r of data) for (let i = 0; i < r.length; i += 2) { l[0] = Math.min(l[0], r[i]); l[1] = Math.max(l[1], r[i]); l[2] = Math.min(l[2], r[i + 1]); l[3] = Math.max(l[3], r[i + 1]) } return l }
+  const [s, n, w, e] = box(a), [s2, n2, w2, e2] = box(b), lat = most / 110.57, lon = most / (111.32 * Math.cos((a[0][0] * Math.PI) / 180))
+  return s - n2 > lat || s2 - n > lat || w - e2 > lon || w2 - e > lon
 }
 
 /**

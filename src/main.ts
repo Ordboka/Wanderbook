@@ -9,6 +9,7 @@ import { sound } from '@/engine/sound'
 import { Journey, type Onward } from '@/engine/journey'
 import { Stage } from '@/engine/stage'
 import type { Finale } from '@/engine/party'
+import { answers, quickly } from '@/engine/answers'
 import { World } from '@/engine/world'
 import { continents } from '@/ui/continents'
 import { Curtain } from '@/ui/curtain'
@@ -135,9 +136,9 @@ async function party(place: Place, other?: Finale) {
   stage.celebrate(finale ?? undefined, () => { if (here !== place) return; if (first) void logbook!.award(place, after); else after() })
 }
 /** Everything a map needs before it can be built. */
-const fetched = (place: Place) => Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), touched(place), read(place)])
+const fetched = (place: Place) => Promise.all([place.scene(), Promise.all(place.children.map(async (c) => ({ path: c.path, info: c.info, landmark: await c.landmark?.() }))), around(place), touched(place), read(place), Promise.race([answers(place.path), wait(1000).then(() => undefined)])]) // on a slow line it is quicker to work everything out
 type Fetched = Awaited<ReturnType<typeof fetched>>
-const raise = (place: Place, [def, children, nextDoor, touches]: Fetched) => ({ def, world: new World(place.info, def, children, sound, nextDoor, touches) })
+const raise = (place: Place, [def, children, nextDoor, touches, , tape]: Fetched) => ({ def, world: quickly(tape, () => new World(place.info, def, children, sound, nextDoor, touches)) })
 
 /** The maps on the way to the next port. They are built while she lies in this one, one at a time, so that nothing has to wait while she sails. */
 const ready = new Map<string, ReturnType<typeof raise>>()

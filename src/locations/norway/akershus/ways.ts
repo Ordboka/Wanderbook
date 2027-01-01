@@ -1,7 +1,7 @@
 // Rivers, railways and the big road as lines with a height of their own. Each one gets a level bed in the ground, goes over the next one on a bridge, and comes out of a hill at the edge of the county.
 import * as T from 'three'
 import type { Kit, P2, P3, Paint } from '@/engine/kit'
-import { lerp, part, ramp } from '@/engine/ease'
+import { inReach, lerp, part, ramp } from '@/engine/ease'
 
 type Height = (x: number, z: number) => number
 interface Plan {
@@ -90,7 +90,7 @@ export function plan(ground: Height) {
   const mouths = all.flatMap((w) => w.mouths)
   /** The ground with the beds in it, and a hill over every tunnel. */
   function bed(y: number, x: number, z: number) {
-    const best = new Map<Way, [number, Point]>(); for (const [w, p] of around(x, z)) { if (p.open || p.deep > 0.3) continue; const d = Math.hypot(p.x - x, p.z - z) - w.half, o = best.get(w); if (!o || d < o[0]) best.set(w, [d, p]) }
+    const best = new Map<Way, [number, Point]>(); for (const [w, p] of around(x, z)) { if (p.open || p.deep > 0.3) continue; const o = best.get(w); if (o && !inReach(p.x - x, p.z - z, Math.max(0, o[0] + w.half))) continue; const d = Math.hypot(p.x - x, p.z - z) - w.half; if (!o || d < o[0]) best.set(w, [d, p]) }
     let most = 0, sum = 0, all = 0
     for (const [w, [d, p]] of best) { const k = 1 - ramp(d, 0.2, w.sort === 'river' ? 0.5 : 0.62); if (k <= 0) continue; const heavy = k ** 8 * (w.sort === 'river' ? 2 : 1); most = Math.max(most, k); sum += p.y * heavy; all += heavy }
     if (all) y = lerp(y, sum / all, most)

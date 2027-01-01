@@ -1,6 +1,6 @@
 // The rivers and the roads of the county map, as lines with a height of their own. Each one gets a level bed in the ground, and a road goes over a river on a bridge.
 import * as T from 'three'
-import { lerp, part, ramp } from '@/engine/ease'
+import { inReach, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2, P3, Paint } from '@/engine/kit'
 
 type Height = (x: number, z: number) => number
@@ -79,7 +79,7 @@ export function plan(flat: Height) {
   const around = (x: number, z: number) => cells.get(key(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none
   /** The ground with the beds in it, and a hill over the tunnel. */
   function bed(y: number, x: number, z: number) {
-    const best = new Map<Way, [number, Point]>(); for (const [w, p] of around(x, z)) { if (p.open || p.stage || p.deep > 0.3) continue; const d = Math.hypot(p.x - x, p.z - z) - p.half, o = best.get(w); if (!o || d < o[0]) best.set(w, [d, p]) }
+    const best = new Map<Way, [number, Point]>(); for (const [w, p] of around(x, z)) { if (p.open || p.stage || p.deep > 0.3) continue; const o = best.get(w); if (o && !inReach(p.x - x, p.z - z, Math.max(0, o[0] + p.half))) continue; const d = Math.hypot(p.x - x, p.z - z) - p.half; if (!o || d < o[0]) best.set(w, [d, p]) }
     let most = 0, sum = 0, all = 0
     for (const [w, [d, p]] of best) { const k = 1 - ramp(d, 0.19, w.river ? 0.5 : 0.6); if (k <= 0) continue; const heavy = k ** 8 * (w.river ? 2 : 1); most = Math.max(most, k); sum += (p.sea ? -0.22 : p.y) * heavy; all += heavy }
     for (const e of ends) { const k = 1 - ramp(Math.hypot(x - e.x, z - e.z), TURN + 0.25, TURN + 0.65); if (k > 0) { const heavy = k ** 8; most = Math.max(most, k); sum += e.y * heavy; all += heavy } }

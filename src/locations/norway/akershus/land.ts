@@ -1,8 +1,9 @@
 // The ground of Akershus: real heights, real lakes, and level sites for what stands on them.
+import { known } from '@/engine/answers'
 import type { Kit, P2 } from '@/engine/kit'
 import type * as T from 'three'
 import { readBorder, rings, within } from '@/engine/border'
-import { TAU, dice, lerp, ramp } from '@/engine/ease'
+import { TAU, dice, inReach, lerp, ramp } from '@/engine/ease'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import border from './border.json'
 import data from './relief.json'
@@ -27,7 +28,7 @@ export function ground(kit: Kit, root: T.Object3D, sites: Record<string, Site>, 
   const shape = (y: number, x: number, z: number) => {
     if (y > 0) {
       for (const s of flat) { const d = Math.hypot(x - s.x, z - s.z); if (d < s.wide * 1.4 + 0.2) y = lerp(s.y, y, ramp(d, s.wide, s.wide * 1.4 + 0.2)) }
-      let most = 0, sum = 0, all = 0; for (const p of plots) { const d = Math.hypot(x - p.x, z - p.z), k = 1 - ramp(d, p.r, p.r + 0.4); if (k > 0) { const heavy = k ** 6; most = Math.max(most, k); sum += p.y * heavy; all += heavy } } if (all) y = lerp(y, sum / all, most)
+      let most = 0, sum = 0, all = 0; for (const p of plots) { if (!inReach(x - p.x, z - p.z, p.r + 0.4)) continue; const d = Math.hypot(x - p.x, z - p.z), k = 1 - ramp(d, p.r, p.r + 0.4); if (k > 0) { const heavy = k ** 6; most = Math.max(most, k); sum += p.y * heavy; all += heavy } } if (all) y = lerp(y, sum / all, most)
       if (ways) y = ways.bed(y, x, z)
     }
     for (const { ring, y: top, box } of lakes) if (x > box[0] && x < box[1] && z > box[2] && z < box[3] && within(ring, x, z)) return Math.min(y, top - 0.02 - Math.min(0.06, off(ring, x, z)))
@@ -55,7 +56,7 @@ export function ground(kit: Kit, root: T.Object3D, sites: Record<string, Site>, 
   /** The plain north-east of the city is the granary of the county: a patchwork. The rest is forest. */
   const acre = land.at(sites.acre[0], sites.acre[1]), woods = (metres: number, x: number, z: number) => Math.hypot(x - acre[0], z - acre[1]) > 1.25 && (metres > 235 + 40 * Math.sin(x * 1.3) || (Math.sin(x * 0.9 + 1.7) * Math.sin(z * 0.8 + x * 0.35) > 0.38 && metres > 90))
   const FIELDS = ['#a5cb68', '#8fbf5e', '#bcd36c', '#b3906a', '#97c463', '#8abb5c', '#86b659', '#a5cb68', '#9fc866', '#ddd066', '#92c161', '#a9cd6b']
-  const NEAR: P2[] = Array.from({ length: 8 }, (_, i) => [Math.cos(i * 0.785), Math.sin(i * 0.785)]), around = (x: number, z: number, r: number, is: (a: number, b: number) => boolean) => NEAR.some(([a, b]) => is(x + a * r, z + b * r)), inland = (x: number, z: number) => NEAR.filter(([a, b]) => own(x + a * 0.55, z + b * 0.55)).length > 5, sea = (x: number, z: number) => land.height(x, z) <= 0, [ox, oz] = land.at(59.92, 10.76)
+  const NEAR: P2[] = Array.from({ length: 8 }, (_, i) => [Math.cos(i * 0.785), Math.sin(i * 0.785)]), around = known((x: number, z: number, r: number, is: (a: number, b: number) => boolean) => NEAR.some(([a, b]) => is(x + a * r, z + b * r))), inland = (x: number, z: number) => NEAR.filter(([a, b]) => own(x + a * 0.55, z + b * 0.55)).length > 5, sea = (x: number, z: number) => land.height(x, z) <= 0, [ox, oz] = land.at(59.92, 10.76)
   /** The real shore is finer than this ground, so slivers of our own beaches fall outside the border. They are ours all the same. */
   const ours = (x: number, z: number) => own(x, z) || inland(x, z) || (Math.hypot(x - ox, z - oz) > 1.9 && (around(x, z, 0.2, sea) || around(x, z, 0.4, sea)) && around(x, z, 0.4, own))
   const wet = (x: number, z: number) => land.height(x, z) <= 0.02 || lakes.some((l) => within(l.ring, x, z)), dry = (x: number, z: number, r: number) => !wet(x, z) && NEAR.every(([a, b]) => [r / 2, r].every((q) => land.height(x + a * q, z + b * q) > 0.1 && !wet(x + a * q, z + b * q)))
@@ -95,7 +96,8 @@ export function ground(kit: Kit, root: T.Object3D, sites: Record<string, Site>, 
 }
 
 /** How far it is to the shore. */
-function off(ring: P2[], x: number, z: number) { let d = 9; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, az] = ring[j], dx = ring[i][0] - ax, dz = ring[i][1] - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - ax - t * dx, z - az - t * dz)) } return d }
+/** How far it is to the shore, up to 0.5. */
+function off(ring: P2[], x: number, z: number) { let d = 0.5; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [ax, az] = ring[j], dx = ring[i][0] - ax, dz = ring[i][1] - az, t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))); const ex = x - ax - t * dx, ez = z - az - t * dz; if (inReach(ex, ez, d)) d = Math.min(d, Math.hypot(ex, ez)) } return d }
 
 /** The ground as it is drawn, in big triangles: a little above or below `height`. */
 function surface(mesh: T.Mesh) {

@@ -91,7 +91,7 @@ export default defineScene(place, {
     every((t) => tourists.forEach((g, i) => {
       // There and back on the right-hand side; they turn where nobody sees it, at the last house.
       const c = (t / 52 + i * 0.9) % 2, back = c > 1, k = part(back ? 2 - c : c, 0.03, 0.97), s = back ? -1 : 1, v = pass.getPointAt(k), d = pass.getTangentAt(k)
-      g.position.set(v.x - s * d.z * 0.065, v.y + 0.03, v.z + s * d.x * 0.065); g.rotation.set(0, Math.atan2(-d.z * s, d.x * s), Math.asin(d.y * s), 'YZX')
+      g.position.set(v.x - s * d.z * 0.078, v.y + 0.03, v.z + s * d.x * 0.078); g.rotation.set(0, Math.atan2(-d.z * s, d.x * s), Math.asin(d.y * s), 'YZX')
       g.scale.setScalar(0.6 * Math.max(0.01, hold(k, 0, 0.02, 0.98, 1)))
     }))
 

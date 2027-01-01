@@ -24,7 +24,7 @@ export function bake(parent: T.Object3D) {
   }
   parent.children.forEach(visit)
 
-  const v = new T.Vector3(), n = new T.Matrix3(), at = new T.Matrix4()
+  const n = new T.Matrix3(), at = new T.Matrix4()
   const merged: T.Mesh[] = []
   for (const [material, list] of groups) {
     let count = 0, length = 0
@@ -38,10 +38,17 @@ export function bake(parent: T.Object3D) {
       at.multiplyMatrices(home, o.matrixWorld)
       n.getNormalMatrix(at)
       const mirrored = at.determinant() < 0
-      for (let j = 0; j < a.count; j++) {
-        v.fromBufferAttribute(a, j).applyMatrix4(at).toArray(pos, (p + j) * 3)
-        v.fromBufferAttribute(b, j).applyMatrix3(n).normalize().toArray(nor, (p + j) * 3)
-        if (col) own ? v.fromBufferAttribute(own, j).toArray(col, (p + j) * 3) : c.toArray(col, (p + j) * 3)
+      // Written out, because every point of every place comes through here before anybody sees it.
+      const e = at.elements, m = n.elements
+      for (let j = 0, i = p * 3; j < a.count; j++, i += 3) {
+        const x = a.getX(j), y = a.getY(j), z = a.getZ(j), s = b.getX(j), t = b.getY(j), u = b.getZ(j)
+        const w = 1 / (e[3] * x + e[7] * y + e[11] * z + e[15])
+        pos[i] = (e[0] * x + e[4] * y + e[8] * z + e[12]) * w
+        pos[i + 1] = (e[1] * x + e[5] * y + e[9] * z + e[13]) * w
+        pos[i + 2] = (e[2] * x + e[6] * y + e[10] * z + e[14]) * w
+        const nx = m[0] * s + m[3] * t + m[6] * u, ny = m[1] * s + m[4] * t + m[7] * u, nz = m[2] * s + m[5] * t + m[8] * u, long = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1)
+        nor[i] = nx * long; nor[i + 1] = ny * long; nor[i + 2] = nz * long
+        if (col) { col[i] = own ? own.getX(j) : c.r; col[i + 1] = own ? own.getY(j) : c.g; col[i + 2] = own ? own.getZ(j) : c.b }
         if (uvs) { uvs[(p + j) * 2] = g.attributes.uv.getX(j); uvs[(p + j) * 2 + 1] = g.attributes.uv.getY(j) }
       }
       const total = g.index?.count ?? a.count

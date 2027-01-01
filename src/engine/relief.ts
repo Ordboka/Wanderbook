@@ -1,6 +1,7 @@
 import * as T from 'three'
+import { known } from './answers'
 import { dice, lerp, ramp } from './ease'
-import type { Kit } from './kit'
+import { colour, type Kit } from './kit'
 
 /** The output of scripts/bake-relief.mjs: the real ground of one stretch of country. */
 export interface ReliefData { lat0: number; lon0: number; cell: number; cols: number; rows: number; top: number; shore: string; high: string }
@@ -29,10 +30,10 @@ export interface ReliefLook {
 
 /** Real ground on a toy island. `height` for standing things on it, `at` and `locate` for real coordinates. */
 export function readRelief(data: ReliefData, { perKm, rise, rim, squeeze = 1, turn: lean = 0, slope = 1.4, bank = 0.12, soft = 1, center = [data.lat0, data.lon0], away = 0, shape = (y) => y }: ReliefLook) {
-  const { cols, rows, cell } = data, unit = cell * perKm, bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
+  const { cols, rows, cell } = data, unit = cell * perKm, bytes = (s: string) => { const text = atob(s), list = new Uint8Array(text.length); for (let i = 0; i < list.length; i++) list[i] = text.charCodeAt(i); return list }
   const shore = Float32Array.from(bytes(data.shore), (v) => v / 255), wide = 111.32 * Math.cos((data.lat0 * Math.PI) / 180)
   let metres = Float32Array.from(bytes(data.high), (v) => (v / 255) ** 2 * data.top)
-  for (let n = 0; n < soft; n++) metres = metres.map((m, k) => { const r = Math.floor(k / cols), c = k % cols; return r && c && r < rows - 1 && c < cols - 1 ? m * 0.5 + 0.125 * (metres[k - 1] + metres[k + 1] + metres[k - cols] + metres[k + cols]) : m })
+  for (let n = 0; n < soft; n++) { const was = metres; metres = was.slice(); for (let r = 1; r < rows - 1; r++) for (let k = r * cols + 1; k < (r + 1) * cols - 1; k++) metres[k] = was[k] * 0.5 + 0.125 * (was[k - 1] + was[k + 1] + was[k - cols] + was[k + cols]) }
   const turn = (away * Math.PI) / 180, cos = Math.cos(turn), sin = Math.sin(turn)
   // East and south of the middle, in units, before the map is turned.
   const mid = [(center[1] - data.lon0) * wide * perKm, (data.lat0 - center[0]) * 110.57 * perKm]
@@ -49,10 +50,10 @@ export function readRelief(data: ReliefData, { perKm, rise, rim, squeeze = 1, tu
   /** How far from the middle, measured so that the edge of an oval is as far away everywhere. */
   const out = (x: number, z: number) => (squeeze === 1 ? Math.hypot(x, z) : Math.hypot((x * Math.cos(lean) - z * Math.sin(lean)) / squeeze, x * Math.sin(lean) + z * Math.cos(lean)))
   /** Below zero is water. */
-  function height(x: number, z: number) {
+  const height = known((x: number, z: number) => {
     const y = shape(sample(levels, x, z, -0.35), x, z), d = out(x, z)
     return y <= bank ? y : d > rim ? bank : lerp(bank, y, ramp(rim - d, 0, slope))
-  }
+  })
   const at = (lat: number, lon: number) => spin((lon - data.lon0) * wide * perKm - mid[0], (data.lat0 - lat) * 110.57 * perKm - mid[1])
   const locate = (lat: number, lon: number) => { const [x, z] = at(lat, lon); return new T.Vector3(x, Math.max(0, height(x, z)), z) }
   /** `tint` picks a colour from metres above sea level, how steep it is (0 flat, 1 is 45 degrees in the scene), and a dice for variety. `step` is the size of the triangles. */
@@ -72,7 +73,7 @@ export function readRelief(data: ReliefData, { perKm, rise, rim, squeeze = 1, tu
         const ux = q[0] - p[0], uz = q[2] - p[2], vx = r[0] - p[0], vz = r[2] - p[2], flat = Math.abs(ux * vz - uz * vx)
         if (flat < 1e-6) continue // both ends pulled back to the rim
         const uy = q[1] - p[1], vy = r[1] - p[1], steep = Math.hypot(uy * vz - uz * vy, ux * vy - uy * vx) / flat, x = (p[0] + q[0] + r[0]) / 3, z = (p[2] + q[2] + r[2]) / 3
-        c.set(tint(Math.max(0, sample(metres, x, z, 0)), steep, dice(i * 2 + tri[1], j), x, z))
+        c.copy(colour(tint(Math.max(0, sample(metres, x, z, 0)), steep, dice(i * 2 + tri[1], j), x, z)))
         for (const v of [p, q, r]) { pos.push(...v); col.push(c.r, c.g, c.b) }
       }
     }
