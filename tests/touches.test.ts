@@ -9,6 +9,19 @@ import { loud, noises, type Noise } from '@/ui/noises'
 const designs = import.meta.glob<() => Design>('/src/locations/**/design.ts', { eager: true, import: 'default' })
 
 describe('touches', () => {
+  it('inherits regional dusk independently of local builds and local sky overrides', async () => {
+    const county = places.get('norway/vestland')!, city = places.get('norway/vestland/bergen')!
+    const regional = await touched(county), local = await touched(city)
+    expect(regional.dusk).toBeDefined()
+    expect(local.dusk).not.toEqual(regional.dusk)
+    const child = { ...city, parent: city, touches: undefined }
+    expect((await touched(child)).dusk).toEqual(regional.dusk)
+    const quiet = await touched({ ...child, touches: async () => ({ inherit: { dusk: false, found: false } }) })
+    expect(quiet.dusk).toBeUndefined()
+    expect(quiet.found).toBeUndefined()
+    expect(quiet.arrival).toBe(local.arrival)
+    expect((await touched(city)).dusk).toBe(local.dusk)
+  })
   it('knows the instrument of every place', async () => {
     for (const p of places.values()) { const { found } = await touched(p); if (found) expect(Object.keys(instruments), p.path).toContain(found) }
   })

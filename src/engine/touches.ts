@@ -28,6 +28,10 @@ export interface Corner extends World3D {
   front: number
 }
 export interface Touches {
+  /** A regional dusk for descendants. A scene's own dusk stays local. */
+  regionalDusk?: Touches['dusk']
+  /** Stop selected inherited effects at this place. Local values still win. */
+  inherit?: Partial<Record<'arrival' | 'found' | 'dusk', false>>
   /** How the map comes into view. Counts for the places inside too, unless this is a country. */
   arrival?: Arrival
   /** What the tune of a find is played on. Counts for the places inside too, unless this is a country. */
