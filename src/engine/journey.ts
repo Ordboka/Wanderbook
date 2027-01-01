@@ -15,7 +15,7 @@ const PART = 11, ALL = 34, EARLY = 0.45
 /** How far ahead and behind the camera looks to know which way the coast runs. */
 const COAST = 2.4
 /** Half as wide as the water she needs, and where the shore is back at its own height. */
-const DRAUGHT = 0.17, SHORE = 0.32
+const DRAUGHT = 0.17, SHORE = 0.32, REACH = 0.55
 /** She turns round in port, so there is this much more room there. */
 const BASIN = 0.13
 /** How wide and how high a landmark is here, and how far it stays away from the ship. */
@@ -53,9 +53,9 @@ function nearest(route: Route, reach: number) {
     return { d, y }
   }
 }
-/** How far a spot is from the route, up to `SHORE`. A port counts as nearer than it is. */
+/** How far a spot is from the route, up to `REACH`, which has to be more than anybody compares it with. A port counts as nearer than it is. */
 export function distance(route: Route) {
-  const near = nearest(route, SHORE), ports = [route[0].getPointAt(0), ...route.map((l) => l.getPointAt(1))]
+  const near = nearest(route, REACH), ports = [route[0].getPointAt(0), ...route.map((l) => l.getPointAt(1))]
   return (x: number, z: number) => Math.min(near(x, z).d, ...ports.map((p) => Math.max(0, Math.hypot(p.x - x, p.z - z) - BASIN)))
 }
 type Shape = (y: number, x: number, z: number) => number
