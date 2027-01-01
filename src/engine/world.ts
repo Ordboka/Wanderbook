@@ -275,11 +275,11 @@ export class World {
     ;(this.shows.get(id) ?? this.acts.get(id))?.target.traverse((o) => { if (o.userData.voyage) found ??= o })
     return found
   }
-  /** The stop that is nearest to something on this map. Nothing if the map does not know real coordinates. */
-  closest(stops: Stop[], to: T.Object3D): number | undefined {
+  /** How far a stop is from something on this map. Nothing if the stop is not on it, or if the map does not know real coordinates. */
+  far({ at }: Stop, to: T.Object3D): number | undefined {
     if (!this.find) return
-    const { x, z } = to.getWorldPosition(new T.Vector3()), far = stops.map((s) => { const v = this.find!(...s.at); return Math.hypot(v.x - x, v.z - z) })
-    return far.indexOf(Math.min(...far))
+    const { x, z } = to.getWorldPosition(new T.Vector3()), v = this.find(...at)
+    return this.kit.land.inside(v.x, v.z) ? Math.hypot(v.x - x, v.z - z) : undefined
   }
   /** Who joins in when everything here plays at once. */
   get cast() { return [...this.shows, ...this.acts].filter(([, { show }]) => !show.solo).map(([id]) => id) }

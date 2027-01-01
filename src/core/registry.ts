@@ -183,9 +183,17 @@ export function passages(here: Place, id: string, closest?: (stops: Voyage['stop
   // The town we are in is its own stop. A map knows what is near. Anywhere else it is the stop of the town or county we are a part of, or the nearest as the crow flies.
   const { stops } = out, calls = stops.map((s, i) => ({ i, place: town(at, s)! })), near = trail(here), part = calls.filter(({ place }) => near.includes(place)).sort((a, b) => b.place.path.length - a.place.path.length)[0]
   if (!near.includes(at) && !part && !calls.some(({ place }) => trail(place).includes(here))) return []
-  const spot = here.info.coords, far = ([lat, lon]: [number, number]) => (spot ? Math.hypot(lat - spot[0], (lon - spot[1]) * Math.cos((lat * Math.PI) / 180)) : 0)
   const own = part?.place === here && !here.children.length ? part.i : undefined
-  return ways(at, out, own ?? closest?.(stops) ?? part?.i ?? stops.reduce((best, s, i) => (far(s.at) < far(stops[best].at) ? i : best), 0))
+  return ways(at, out, own ?? closest?.(stops) ?? part?.i ?? stops.reduce((best, s, i) => (crow(here, s) < crow(here, stops[best]) ? i : best), 0))
+}
+/** As the crow flies, in degrees. */
+const crow = ({ info: { coords: spot } }: Place, { at: [lat, lon] }: Stop) => (spot ? Math.hypot(lat - spot[0], (lon - spot[1]) * Math.cos((lat * Math.PI) / 180)) : 0)
+/** Everything that leaves from the stop nearest to a ship or train with the journeys `ids`. Stops in this place come first. `far` is how far away a stop is on the map, if it is on it. */
+export function departures(here: Place, ids: string[], far: (stop: Stop) => number | undefined = () => undefined): Passage[] {
+  const closest = (stops: Stop[]) => { const on = stops.flatMap((s, i) => { const d = far(s); return d === undefined ? [] : [{ i, d }] }); return on.sort((a, b) => a.d - b.d)[0]?.i }
+  const stop = ({ voyage, stop: i }: Passage) => voyage.stops[i], away = (p: Passage) => far(stop(p)) ?? 1e3 + crow(here, stop(p))
+  const all = ids.map((id) => passages(here, id, closest)).filter((w) => w.length).sort(([a], [b]) => away(a) - away(b)), calls = all.filter(([p]) => { const place = town(p.at, stop(p))!; return trail(place).includes(here) || trail(here).includes(place) }), best = calls.length ? calls : all
+  return platform(best.filter(([p]) => stop(p).port === stop(best[0][0]).port).flat())
 }
 /** Which stop of a voyage is at the same station or quay as this one. The name is not enough: two towns may have a stop that is called the same. */
 export const calls = ({ stops }: Voyage, { port, at: [lat, lon] }: Voyage['stops'][number]) => stops.findIndex((s) => s.port === port && Math.hypot(s.at[0] - lat, (s.at[1] - lon) / 2) < 0.4)

@@ -1,6 +1,7 @@
 import { curved, onRails } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { carries } from '@/core/voyage'
 import type { P2, P3, Paint } from '@/engine/kit'
 import { map } from '@/engine/geo'
 import { PALE, outskirts } from '@/engine/outskirts'
@@ -195,7 +196,7 @@ export default defineScene(place, {
     // ---------- traffic ----------
     const wagon = (name: vehicles.Rail, len: number, nose: -1 | 0 | 1) => vehicles.railcar(kit, kit.live(root), name, { len, h: 0.31, w: 0.32, nose })
     const tram = [wagon('oslotram', 0.86, -1), wagon('oslotram', 0.86, 1)]
-    const trains = ([['flytoget', -0.26], ['vy', 0.26]] as const).map(([name, off]) => ({ off, cars: ([-1, 0, 1] as const).map((n) => wagon(name, 1, n)) }))
+    const trains = ([['flytoget', -0.26], ['vy', 0.26]] as const).map(([name, off]) => ({ off, cars: ([-1, 0, 1] as const).map((n) => carries(wagon(name, 1, n), 'dovre', 'roros')) }))
     const cars = ([[street, '#e4553d', 0.1], [street, '#f7f6f2', 0.6], [south, '#f0b23c', 0], [south, '#36506e', 0.45], [south, '#4bb0a0', 0.75], [west, '#8a5a9e', 0.3]] as const).map(([c, paint, from], i) => { const g = kit.car(root, paint); g.scale.setScalar(0.8); return { g, c, from, back: i % 2 === 1, off: c === street ? 0.29 : 0.17 } })
     const OUT = ballast.getLength()
     every((t) => {

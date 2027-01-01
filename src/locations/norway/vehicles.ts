@@ -49,7 +49,7 @@ const RAIL = {
   bybanen: { body: '#e4e7e7', roof: '#e4552b', nose: '#e4552b', rake: 0.5 },
 } satisfies Record<string, RailLivery>
 export type Rail = keyof typeof RAIL
-/** The journeys in voyages.ts that you can go on with these trains, wherever they call. */
+/** The journeys in voyages.ts that you can go on with these trains wherever they are. The local ones run on many lines, so a scene says it with `carries` for a train on the rails of a journey, and leaves the rest alone. */
 const SERVICE: Partial<Record<Rail, string[]>> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros'], rauma: ['rauma'], sorlandet: ['sorland'], oslotram: ['tram-oslo'], bybanen: ['tram-bergen'] }
 
 /** What runs on rails of its own, and stays when a train that somebody is on needs the line. */

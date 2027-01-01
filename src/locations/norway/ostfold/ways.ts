@@ -9,6 +9,8 @@ export interface Plan {
   half: number | [from: number, to: number]
   line: P2[]
   river?: boolean
+  /** A railway. It goes over the roads that it meets, so it comes after them in the list. */
+  rail?: boolean
   /** No river lies lower than this. */
   least?: number
   /** A bridge that has to be this high. */
@@ -21,10 +23,10 @@ export interface Plan {
   marked?: boolean
 }
 interface Point { x: number; y: number; z: number; dx: number; dz: number; half: number; /** The ground below, 0 at sea. */ floor: number; /** On a bridge. */ open: boolean; /** On a bridge with a height of its own. */ fixed: boolean; /** Built by the scene. */ own: boolean; gone: boolean }
-export interface Way { name: string; river: boolean; pts: Point[]; marked: boolean }
+export interface Way { name: string; river: boolean; rail: boolean; pts: Point[]; marked: boolean }
 
 const STEP = 0.08, STEEP = 0.34
-const ASPHALT = '#6d6a70', STONE = '#b9b2a6', RAIL = '#d9d5cb'
+const ASPHALT = '#6d6a70', BALLAST = '#9b8f82', STONE = '#b9b2a6', RAIL = '#d9d5cb'
 
 /** The ground as it is drawn, in triangles that are bigger than any formula. 0 where there is none. */
 export function surface(meshes: T.Mesh[]): Height {
@@ -51,7 +53,7 @@ export function surface(meshes: T.Mesh[]): Height {
 /** Rivers have to come first in the list: the roads build their bridges over them. A road that begins or ends on another one meets it at its height. */
 export function plan(plans: Record<string, Plan>, ground: Height) {
   const all: Way[] = []
-  for (const [name, { half, line, river = false, least = 0, deck, bare = false, gap, marked = false }] of Object.entries(plans)) {
+  for (const [name, { half, line, river = false, rail = false, least = 0, deck, bare = false, gap, marked = false }] of Object.entries(plans)) {
     const ends = line.map(([x, z], i): P2 => { let b: P2 = [x, z], d = 0.45; if (!river && (!i || i === line.length - 1)) for (const o of all) if (!o.river) for (const q of o.pts) { const e = Math.hypot(q.x - x, q.z - z); if (e < d) { d = e; b = [q.x, q.z] } } return b })
     const c = new T.CatmullRomCurve3(ends.map(([x, z]) => new T.Vector3(x, 0, z)), false, 'centripetal'), n = Math.round(c.getLength() / STEP), wide = (k: number) => (typeof half === 'number' ? half : lerp(half[0], half[1], ramp(k, 0, 0.6)))
     const pts = Array.from({ length: n + 1 }, (_, i): Point => {
@@ -60,6 +62,7 @@ export function plan(plans: Record<string, Plan>, ground: Height) {
       if (!river) {
         if (Math.min(...hs) < 0.2) { open = true; y = Math.max(y, 0.46) }
         for (const o of all) if (o.river) for (const q of o.pts) if (Math.hypot(q.x - x, q.z - z) < q.half + w + 0.05) { open = true; y = Math.max(y, q.y + (q.half > 0.5 ? 0.36 : 0.14)) }
+        if (rail) for (const o of all) if (!o.river) for (const q of o.pts) if (Math.hypot(q.x - x, q.z - z) < q.half + w + 0.04) { open = true; y = Math.max(y, q.y + 0.34) }
         if (own !== undefined) { open = true; y = own }
       }
       return { x, y, z, dx, dz, half: w, floor: hs[2], open, fixed: own !== undefined, own: own !== undefined && bare, gone: !!gap?.(x, z) }
@@ -76,7 +79,7 @@ export function plan(plans: Record<string, Plan>, ground: Height) {
       // On a ridge the ground falls away faster than an embankment does: a bridge there too.
       for (const p of pts) if (p.y - p.floor > 0.34 || [-1, 1].some((s) => p.y - ground(p.x - p.dz * s * (p.half + 0.2), p.z + p.dx * s * (p.half + 0.2)) > 0.36)) p.open = true
     }
-    all.push({ name, river, pts, marked })
+    all.push({ name, river, rail, pts, marked })
   }
   /** Units to the edge of the nearest line. */
   const free = (x: number, z: number, only: (w: Way) => boolean = () => true) => { let d = 9; for (const w of all) if (only(w)) for (const p of w.pts) { const q = Math.abs(p.x - x) + Math.abs(p.z - z); if (q < d + 2) d = Math.min(d, Math.hypot(p.x - x, p.z - z) - p.half) } return d }
@@ -105,7 +108,8 @@ export function draw(kit: Kit, root: T.Object3D, ways: Ways, ground: Height, blu
   }
   for (const w of ways.all) {
     if (w.river) { strip(w, '#b7a88c', (p) => [on(p, p.half + 0.09, p.y - 0.018), on(p, -p.half - 0.09, p.y - 0.018)]); strip(w, blue, (p) => [on(p, p.half, p.y), on(p, -p.half, p.y)]); continue }
-    strip(w, ASPHALT, (p) => [on(p, p.half, p.y), on(p, -p.half, p.y)])
+    strip(w, w.rail ? BALLAST : ASPHALT, (p) => [on(p, p.half, p.y), on(p, -p.half, p.y)])
+    if (w.rail) { for (const s of [-0.045, 0.045]) strip(w, '#55525a', (p) => [on(p, s + 0.011, p.y + 0.014), on(p, s - 0.011, p.y + 0.014)]); w.pts.forEach((p, i) => { if (i % 2) kit.box(g, '#6f5b4b', 0.03, 0.01, 0.15, p.x, p.y, p.z).rotation.y = Math.atan2(-p.dz, p.dx) }) }
     if (w.marked) strip(w, '#f3ead2', (p) => [on(p, 0.015, p.y + 0.006), on(p, -0.015, p.y + 0.006)])
     const span = (p: Point) => p.open && !p.own
     for (const s of [-1, 1]) {
