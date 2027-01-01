@@ -1,7 +1,7 @@
 // The town around the finds: streets with rails in them, stone in the middle, governor's houses round it, cranes on the other bank, and everybody who is out in the rain.
 import * as T from 'three'
 import { carries } from '@/core/voyage'
-import { known } from '@/engine/answers'
+import { first, known } from '@/engine/answers'
 import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2, P3 } from '@/engine/kit'
 import { onRails, type Rail } from '@/engine/lane'
@@ -12,7 +12,7 @@ import { doll, home, limb, show } from '../../shared'
 import { train } from '../../vehicles'
 import { shower } from '../../orebro/models'
 import { CASTLE, FISH, FORT, G, KEEP, MOUTHS, PONDS, QUAYS, R, RIVER, TRAMS, canal, kept, moat, shore, ways, wet, type Ground } from './land'
-import { BRICK, GRANITE, PLANK, TRAM, artMuseum, autumn, cathedral, cityHall, cityTheatre, concertHall, crane, ferry, fishChurch, flats, fortress, gantry, gothia, governor, karla, kronhuset, liftBridge, lipstick, mall, mastChurch, opera, palmHouse, seamen, shuttleBoat, skansen, spire, station, stone, suspension, tram, umbrella, viking, works } from './models'
+import { BRICK, GRANITE, PLANK, TRAM, artMuseum, autumn, cathedral, cityHall, cityTheatre, concertHall, crane, ferry, fishChurch, flats, fortress, glazier, gantry, gothia, governor, karla, kronhuset, liftBridge, lipstick, mall, mastChurch, opera, palmHouse, seamen, shuttleBoat, skansen, spire, station, stone, suspension, tram, umbrella, viking, works } from './models'
 
 type Env = Pick<World3D, 'kit' | 'root' | 'every' | 'waters'>
 /** Who strolls through a show makes room for it: 0 is here, 1 is gone. The rain knows it too. */
@@ -31,8 +31,9 @@ function bridges(kit: Kit, root: T.Object3D) {
 }
 /** Four rails in every street that has a t in its name, and the wires that hang over them. */
 function tracks(kit: Kit, root: T.Object3D) {
+  const clear = known((x: number, z: number) => driven(x, z) >= 0.185)
   for (const w of TRAMS) { for (const s of [-0.104, -0.034, 0.034, 0.104]) { const pos: number[] = []; w.dots.forEach((p, i) => { const n = w.dots[i + 1]; if (!n) return; const q = (d: typeof p, o: number) => [d.x - d.dz * o, d.y + 0.006, d.z + d.dx * o], [a, b, c, e] = [q(p, s + 0.006), q(p, s - 0.006), q(n, s + 0.006), q(n, s - 0.006)]; pos.push(...a, ...c, ...b, ...b, ...c, ...e) }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.mesh(root, g, '#d3d9dd') }
-    for (let i = 9; i < w.dots.length; i += 17) { const p = w.dots[i]; if (p.open || Math.hypot(p.x, p.z) > R - 0.4 || ways.near(p.x, p.z, (o) => o !== w).d < 0.32) continue; for (const s of [-1, 1]) { const x = p.x - p.dz * s * (w.half + 0.07), z = p.z + p.dx * s * (w.half + 0.07); if (driven(x, z) < 0.185) continue; kit.rod(root, '#5b636c', [x, p.y - 0.06, z], [x, p.y + 0.36, z], 0.006); kit.rod(root, '#5b636c', [x, p.y + 0.34, z], [p.x, p.y + 0.31, p.z], 0.0025) } } }
+    for (let i = 9; i < w.dots.length; i += 17) { const p = w.dots[i]; if (p.open || Math.hypot(p.x, p.z) > R - 0.4 || ways.near(p.x, p.z, (o) => o !== w).d < 0.32) continue; for (const s of [-1, 1]) { const x = p.x - p.dz * s * (w.half + 0.07), z = p.z + p.dx * s * (w.half + 0.07); if (!clear(x, z)) continue; kit.rod(root, '#5b636c', [x, p.y - 0.06, z], [x, p.y + 0.36, z], 0.006); kit.rod(root, '#5b636c', [x, p.y + 0.34, z], [p.x, p.y + 0.31, p.z], 0.0025) } } }
 }
 
 const STONES = ['#e3bd72', '#d9a35e', '#ecd9ae', '#c97f58', '#f0e6cf', '#b9614a', '#dcb06c', '#e6cf9f', '#c2714f', '#d8c4a0', '#cfd0c4', '#e8c78a']
@@ -83,15 +84,15 @@ export function town(world: Env, ground: Ground) {
   quays(kit, root); liseberg(world)
 
   // ---------- houses: first along the streets, then behind them ----------
-  const lots: Lot[] = KEEP.map(([x, z, w, d]) => ({ x, z, w: w * 2, d: d * 2, turn: 0 })); let nr = 0; const fixed = lots.length
+  const lots: Lot[] = KEEP.map(([x, z, w, d]) => ({ x, z, w: w * 2, d: d * 2, turn: 0 })); let nr = 0; const fixed = lots.length, glass = glazier(kit)
   /** All of it is one question, so that the answers can be ready beforehand. */
   const fits = known((x0: number, z0: number, w: number, d: number, turn: number, road: number) => { const l = { x: x0, z: z0, w, d, turn }, c = Math.cos(l.turn), s = Math.sin(l.turn); if (Math.hypot(l.x, l.z) + Math.hypot(l.w, l.d) / 2 > R - 0.35) return false; for (const u of [-0.5, -0.25, 0, 0.25, 0.5]) for (const v of [-0.5, 0, 0.5]) { const x = l.x + u * l.w * c + v * l.d * s, z = l.z - u * l.w * s + v * l.d * c; if (wet(x, z) < 0.12 || ways.near(x, z).d < road || driven(x, z) < 0.225) return false } return lots.every((o) => !clash(l, o)) }), free = (l: Lot, road = 0.03) => fits(l.x, l.z, l.w, l.d, l.turn, road)
   const build = (l: Lot, k: Kind) => {
     const c = Math.cos(l.turn), s = Math.sin(l.turn), hs = [-0.5, 0.5].flatMap((u) => [-0.5, 0.5].map((v) => ground(l.x + u * l.w * c + v * l.d * s, l.z - u * l.w * s + v * l.d * c))), y = Math.min(...hs), slope = Math.max(...hs) - y, i = nr++; if (slope > (k === 'villa' ? 0.1 : 0.2)) return false; lots.push(l); const a = [l.x, l.z] as P2, tall = 0.36 + 0.24 * dice(i, 2)
-    if (k === 'stone') put(stone(kit, root, STONES[(i * 5) % 12], l.w - 0.02, tall, l.d - 0.01, i), a, l.turn, 1, y - 0.01)
-    else if (k === 'wood') put(governor(kit, root, i, l.w - 0.03, l.d - 0.06), a, l.turn, 1, y - 0.01)
-    else if (k === 'flats') put(flats(kit, root, ['#dcc79c', '#c99478', '#e2ddd0', '#b9694f', '#cdd5d6'][i % 5], l.w - 0.03, (l.w > 0.5 ? 0.3 : 0.42) + 0.26 * dice(i, 3), l.d - 0.02), a, l.turn, 1, y - 0.01)
-    else if (k === 'works') put(works(kit, root, ['#a8644c', '#c3cad0', '#8fa3b0', '#b5563f', '#d8c9a8'][i % 5], l.w - 0.03, 0.18 + 0.1 * dice(i, 3), l.d - 0.02), a, l.turn, 1, y - 0.01)
+    if (k === 'stone') put(stone(glass.kit, root, STONES[(i * 5) % 12], l.w - 0.02, tall, l.d - 0.01, i), a, l.turn, 1, y - 0.01)
+    else if (k === 'wood') put(governor(glass.kit, root, i, l.w - 0.03, l.d - 0.06), a, l.turn, 1, y - 0.01)
+    else if (k === 'flats') put(flats(glass.kit, root, ['#dcc79c', '#c99478', '#e2ddd0', '#b9694f', '#cdd5d6'][i % 5], l.w - 0.03, (l.w > 0.5 ? 0.3 : 0.42) + 0.26 * dice(i, 3), l.d - 0.02), a, l.turn, 1, y - 0.01)
+    else if (k === 'works') put(works(glass.kit, root, ['#a8644c', '#c3cad0', '#8fa3b0', '#b5563f', '#d8c9a8'][i % 5], l.w - 0.03, 0.18 + 0.1 * dice(i, 3), l.d - 0.02), a, l.turn, 1, y - 0.01)
     else home(kit, root, i % 5 === 2 ? 'ochre' : i % 7 === 3 ? 'falu' : 'town', l.x, l.z, { w: l.w - 0.21, d: l.d - 0.21, h: 0.17 + 0.06 * dice(i, 4), y: y - 0.01, turn: l.turn, i, chimney: i % 2 === 0, wall: i % 3 ? ['#ead9ae', '#d8b482', '#f1ead9', '#c7d0c6', '#d99f7c'][i % 5] : undefined })
     return true
   }
@@ -103,6 +104,7 @@ export function town(world: Env, ground: Ground) {
   }
   // Behind the front there is another street, and it follows the first.
   for (let i = 0; i < 5200; i++) { const a = i * 2.39996, r = Math.sqrt(i / 5200) * (R - 0.6), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!dry(x, z)) continue; const k = kind(x, z), e = { d: street(x, z), dir: toward(x, z) }; if (e.d > (k === 'villa' ? 1.5 : 2.6) || green(x, z) || (k === 'villa' && dice(i, 7) > 0.55)) continue; const [w, more, d] = SIZE[k], l = { x, z, w: w + more * dice(i, 8) * 0.7, d, turn: e.dir + (dice(i, 9) > 0.75 ? Math.PI / 2 : 0) }; if (free(l, 0.07)) build(l, k) }
+  glass.done()
   const homes = lots.slice(fixed), roomy = (x: number, z: number, r: number) => homes.every((o) => { const c = Math.cos(o.turn), s = Math.sin(o.turn), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c - dz * s) > o.w / 2 + r || Math.abs(dx * s + dz * c) > o.d / 2 + r })
 
   // ---------- trees, in all the colours of October ----------
@@ -112,7 +114,8 @@ export function town(world: Env, ground: Ground) {
   for (let i = 0; i < 4600; i++) { const a = i * 2.39996 + 1, r = Math.sqrt(i / 4600) * (R - 0.4), x = Math.cos(a) * r, z = Math.sin(a) * r, g = green(x, z); if (dice(i, 12) > (g ? 0.95 : 0.52)) continue; tree(x, z, (g ? 0.36 : 0.3) + 0.16 * dice(i, 13), g ? 0.27 : 0.3) }
 
   // Bare rock comes through nearly everywhere. The town is built round it.
-  for (let i = 0, n = 0; i < 1500 && n < 90; i++) { const x = (dice(i, 41) - 0.5) * 2 * R, z = (dice(i, 42) - 0.5) * 2 * R, y = ground(x, z); if (Math.hypot(x, z) > R - 0.6 || y < G + 0.12 || wet(x, z) < 0.3 || ways.near(x, z).d < 0.2 || kept(x, z, 0.15) || !roomy(x, z, 0.12) || !room(x, z, 0.14)) continue; n++; const b = kit.ball(root, ['#a9a39d', '#b7afa8', '#9a958f'][i % 3], 0.14 + 0.1 * dice(i, 43), x, y - 0.02, z, 0.06 + 0.04 * dice(i, 44), 0.12); b.rotation.y = i }
+  const rock = (i: number): P2 => [(dice(i, 41) - 0.5) * 2 * R, (dice(i, 42) - 0.5) * 2 * R], bare = (i: number) => { const [x, z] = rock(i); return Math.hypot(x, z) <= R - 0.6 && ground(x, z) >= G + 0.12 && wet(x, z) >= 0.3 && ways.near(x, z).d >= 0.2 && !kept(x, z, 0.15) && roomy(x, z, 0.12) && room(x, z, 0.14) }
+  for (let i = 0, n = 0; n < 90 && (i = first(i, 1500, bare)) < 1500; i++) { const [x, z] = rock(i), y = ground(x, z); n++; const b = kit.ball(root, ['#a9a39d', '#b7afa8', '#9a958f'][i % 3], 0.14 + 0.1 * dice(i, 43), x, y - 0.02, z, 0.06 + 0.04 * dice(i, 44), 0.12); b.rotation.y = i }
   // The harbour: bollards and lamps along the old quays, and granite down to the water.
   for (const [c, off] of [[moat, 0.2], [canal, 0.18]] as const) { const pts = c.getSpacedPoints(190); pts.forEach((p, i) => { const n = pts[Math.min(190, i + 1)], q = pts[Math.max(0, i - 1)], a = Math.atan2(n.z - q.z, n.x - q.x), len = Math.hypot(n.x - q.x, n.z - q.z) / 2; for (const s of [-1, 1]) { const x = p.x - Math.sin(a) * s * off, z = p.z + Math.cos(a) * s * off, d = shore(x + Math.sin(a) * -s * 0.05, z + Math.cos(a) * s * 0.05); if (d < 0 || ways.near(x, z).d < -0.02) continue; const m = kit.box(root, '#b1aaa0', len + 0.03, G + 0.06, 0.05, x, -0.05, z); m.rotation.y = -a; if (c === canal && i % 9 === 4 && x > -7 && ways.near(x, z).d > 0.03) kit.disk(root, '#33363f', 0.012, 0.045, x, G + 0.01, z, 0.016, 8) } }) }
 

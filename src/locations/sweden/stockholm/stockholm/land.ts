@@ -4,6 +4,7 @@ import { dice, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import { chart } from '@/locations/norway/buskerud/kongsberg/ways'
+import { plots, quick } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import coast from './coast.json'
 import data from './relief.json'
 
@@ -20,7 +21,7 @@ const inside = (p: P2[], x: number, z: number) => { let on = false; for (let i =
 export const dry = (x: number, z: number) => LAND.some(([p, ...lakes]) => inside(p, x, z) && !lakes.some((l) => inside(l, x, z)))
 /** Distances on a fine grid, because hundreds of houses ask for them. */
 const FINE = 0.1, SIDE = Math.ceil((R + 1) / FINE) * 2 + 1, HALF = (SIDE - 1) / 2, FAR = 1.2
-const splat = (f: Float32Array, x: number, z: number, less = 0) => { const n = Math.ceil((FAR + less) / FINE), i = Math.round(x / FINE) + HALF, j = Math.round(z / FINE) + HALF; for (let v = Math.max(0, j - n); v <= Math.min(SIDE - 1, j + n); v++) for (let u = Math.max(0, i - n); u <= Math.min(SIDE - 1, i + n); u++) { const d = Math.hypot((u - HALF) * FINE - x, (v - HALF) * FINE - z) - less, k = v * SIDE + u; if (d < f[k]) f[k] = d } }
+const splat = (f: Float32Array, x: number, z: number, less = 0) => { const n = Math.ceil((FAR + less) / FINE), i = Math.round(x / FINE) + HALF, j = Math.round(z / FINE) + HALF; for (let v = Math.max(0, j - n); v <= Math.min(SIDE - 1, j + n); v++) for (let u = Math.max(0, i - n); u <= Math.min(SIDE - 1, i + n); u++) { const k = v * SIDE + u, a = (u - HALF) * FINE - x, b = (v - HALF) * FINE - z, far = f[k] + less + 1e-6; if (a * a + b * b > far * far) continue; const d = Math.hypot(a, b) - less; if (d < f[k]) f[k] = d } }
 const read = (f: Float32Array, x: number, z: number) => { const u = Math.min(SIDE - 2, Math.max(0, x / FINE + HALF)), v = Math.min(SIDE - 2, Math.max(0, z / FINE + HALF)), i = Math.floor(u), j = Math.floor(v), k = j * SIDE + i; return lerp(lerp(f[k], f[k + 1], u - i), lerp(f[k + SIDE], f[k + SIDE + 1], u - i), v - j) }
 const shores = new Float32Array(SIDE * SIDE).fill(FAR)
 for (const p of LAND.flat()) p.forEach(([a, b], i) => { const [c, d] = p[(i + 1) % p.length]; if (Math.hypot(a, b) > R - 0.1 && Math.hypot(c, d) > R - 0.1) return; const n = Math.ceil(Math.hypot(c - a, d - b) / 0.06); for (let k = 0; k < n; k++) splat(shores, lerp(a, c, k / n), lerp(b, d, k / n)) })
@@ -54,7 +55,7 @@ export const height = (x: number, z: number) => (wet(x, z) < 0.02 ? -0.2 : Math.
 
 const over = (lat: number, lon: number, up: number, open: number, slope: number) => ({ at: at(lat, lon), up, open, slope })
 /** Streets and rails, after the map. A street that begins on another one meets it at its height. */
-export const ways = chart({
+export const ways = quick(chart({
   vasag: { half: 0.14, line: line([59.3284, 18.0605], [59.3302, 18.0592], [59.3328, 18.0571], [59.3365, 18.0530], [59.341, 18.0445], [59.3475, 18.034], [59.356, 18.018]) },
   centralbron: { half: 0.14, line: line([59.3284, 18.0605], [59.3262, 18.0637], [59.3238, 18.0667], [59.3212, 18.0697], [59.3199, 18.0712], [59.3165, 18.0722], [59.3130, 18.0738], [59.3085, 18.0757], [59.3043, 18.0766]).concat([[-0.55, 18.4], [-1.2, 20.4], [-0.9, 22.95]]) },
   skepps: { half: 0.14, line: line([59.3199, 18.0712], [59.3203, 18.0733], [59.3222, 18.0757], [59.3245, 18.0765], [59.3265, 18.0757], [59.3281, 18.0746], [59.3296, 18.0736], [59.3318, 18.0726], [59.3331, 18.0718]) },
@@ -76,7 +77,7 @@ export const ways = chart({
   // The railway comes in from the north, goes between the islands on a bridge, and disappears into the cliff of Söder.
   north: { rail: true, line: [[-16.6, -15.9], [-17.6, -13], [-17.3, -10.7], [-15.6, -9.35], [-13.2, -8.95], [-11.45, -8.2], [-10.45, -6.6], [-9.75, -4.6], [-8.9, -2.9], [-7.85, -0.6], [-7.35, 1.3], [-6.4, 3.6], [-5.5, 5.4], [-4.75, 6.5]] },
   south: { rail: true, line: [[-11.7, 11.9], [-12.6, 13.3], [-13.6, 15.4], [-15.1, 17.2]] },
-}, hills, (x, z, h) => wet(x, z) < 0.02 + h * 0.2)
+}, hills, (x, z, h) => wet(x, z) < 0.02 + h * 0.2))
 const roads = new Float32Array(SIDE * SIDE).fill(FAR), rails = roads.slice()
 for (const w of ways.all) for (const q of w.dots) splat(w.rail ? rails : roads, q.x, q.z, w.half)
 /** How far it is to the edge of the nearest street, and to the railway. */
@@ -98,7 +99,7 @@ export const KEEP: [number, number, number, number][] = [
   [1.65, 9.35, 0.65, 0.55], [6.3, 12.5, 0.55, 0.5], [-15.2, 6.6, 0.5, 0.45], [18.65, -6.2, 0.5, 0.5], [-7.15, -13.1, 0.6, 0.6], [2.9, -15.35, 1.15, 0.8], [-10.8, -12.95, 0.45, 0.4], [2.95, -9.8, 0.4, 0.4], [5.0, 0.3, 0.5, 0.5], [8.1, 3.55, 0.35, 0.35], [-4.55, -3.05, 0.62, 0.4], [3.65, 8.4, 0.75, 0.26], [6.1, -1.3, 0.8, 0.5],
   [GARDEN[0], GARDEN[1] + 0.3, 1.15, 0.8], [GARDEN[0] + 0.1, GARDEN[1] - 0.85, 0.8, 0.45], ...[QUEUE, TOLL, DRIFT, SCHOOL, PLATFORM, SHORE].map(([x, z]): [number, number, number, number] => [x, z + 0.25, 1.1, 0.95]), [BAY[0], BAY[1], 1.3, 0.6],
 ]
-export const kept = (x: number, z: number, r: number) => KEEP.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r)
+export const kept = plots(KEEP)
 
 const GRID = 0.2, N = Math.ceil(R / GRID)
 const known = new Map<number, number>(), high = (i: number, j: number) => { const k = (i + 500) * 1000 + j + 500; let y = known.get(k); if (y === undefined) { let x = i * GRID, z = j * GRID; const d = Math.hypot(x, z); if (d > R - 0.02) { x *= (R - 0.02) / d; z *= (R - 0.02) / d } known.set(k, (y = wet(x, z) < 0.1 ? G - 0.04 : Math.max(G - 0.04, ways.bed(x, z, hills(x, z))))) } return y }

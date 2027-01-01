@@ -1,5 +1,6 @@
 // The ground of the old town: three islands after OpenStreetMap, the two shores they hang between, and every house on its own plot.
 import * as T from 'three'
+import { known } from '@/engine/answers'
 import { dice, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import { trail } from '@/locations/norway/more-romsdal/parts'
@@ -14,8 +15,8 @@ const SOUTH: P2[] = [[-24, 21.4], [-5, 20.3], [3, 20.4], [9.2, 20], [10.9, 19.75
 const inside = (p: P2[], x: number, z: number) => { let on = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [c, d] = p[j]; if (b > z !== d > z && x < ((c - a) * (z - b)) / (d - b) + a) on = !on } return on }
 const gap = (x: number, z: number, [a, b]: P2, [c, d]: P2) => { const u = c - a, v = d - b, k = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1))); return Math.hypot(x - a - u * k, z - b - v * k) }
 /** How far it is to the edge of this island: above zero on land, below zero in the wet. */
-const edge = (p: P2[], x: number, z: number) => { let d = 99; for (let i = 0; i < p.length; i++) d = Math.min(d, gap(x, z, p[i], p[(i + 1) % p.length])); return inside(p, x, z) ? d : -d }
-const near = (line: P2[], x: number, z: number) => { let d = 99; for (let i = 1; i < line.length; i++) d = Math.min(d, gap(x, z, line[i - 1], line[i])); return d }
+const edge = known((p: P2[], x: number, z: number) => { let d = 99; for (let i = 0; i < p.length; i++) d = Math.min(d, gap(x, z, p[i], p[(i + 1) % p.length])); return inside(p, x, z) ? d : -d })
+const near = known((line: P2[], x: number, z: number) => { let d = 99; for (let i = 1; i < line.length; i++) d = Math.min(d, gap(x, z, line[i - 1], line[i])); return d })
 /** The old town is a ridge, Riddarholmen a low dome. Squares are level: [x, z, how far, how long the slope]. */
 const LEVEL: [number, number, number, number][] = [[4.3, 0.1, 1.6, 0.9], [3.1, -3.5, 1.4, 0.8], [6.2, 3.95, 1, 0.8], [-10, 1.5, 1.6, 0.9], [-10.2, -1.3, 0.9, 0.6], [9.9, 7.3, 0.8, 0.5], [-14.3, -3.4, 0.9, 0.6], [1.7, 1.75, 0.7, 0.6], [10.9, -0.5, 0.9, 0.5], [9.6, -5.1, 1, 0.5], [6.3, -5.6, 0.8, 0.5]]
 /** What goes past the town: Centralbron, the main line to the south, and the metro where it comes up for air. */
@@ -28,10 +29,10 @@ const WEST: P2[] = [[-8.3, -7.4], [-7, -3], [-5.2, 0.6], [-4.95, 3.4], [-4.2, 6]
 const raw = (x: number, z: number) => G + 0.012 + Math.max(1.05 * Math.min(ramp(edge(STAD, x, z), 0.9, 6), ramp(near(QUAY, x, z), 0.42, 4), ramp(near(WEST, x, z), 0.35, 3)), 0.42 * ramp(edge(RIDDAR, x, z), 0.5, 2.6))
 const flats = LEVEL.map(([x, z]) => raw(x, z))
 /** The ground anywhere, also where it is water (then it is 0). */
-export const H = (x: number, z: number) => {
+export const H = known((x: number, z: number) => {
   if (!ISLES.some((p) => inside(p, x, z))) return inside(NORTH, x, z) || inside(SOUTH, x, z) ? G + 0.012 : 0
   let y = raw(x, z); LEVEL.forEach(([a, b, r, soft], i) => { const d = Math.hypot(x - a, z - b); if (d < r + soft) y = lerp(flats[i], y, ramp(d, r, r + soft)) }); return y
-}
+})
 
 const LANES: [P2[], number, string][] = [
   [[[-0.9, -7.5], [-0.5, -4.8], [-0.3, -3.2], [0.55, -0.5], [1.15, 0.75], [2.3, 2.5], [4.35, 4.75], [6.75, 7.85], [8.35, 9.6], [9.3, 9.8], [10.2, 9.5]], 0.42, '#a3968a'], // Västerlånggatan
@@ -69,10 +70,10 @@ export function ground(kit: Kit, root: T.Object3D) {
   for (const p of ISLES) slab(p, cobble)
   for (const p of [NORTH, SOUTH]) { const q = p.flatMap((a, i) => { const b = p[(i + 1) % p.length]; return Array.from({ length: 12 }, (_, k): P2 => [lerp(a[0], b[0], k / 12), lerp(a[1], b[1], k / 12)]) }).map(([x, z]): P2 => { const r = Math.hypot(x, z); const e = R - 0.02; return r > e ? [Math.abs(z) > e ? 0 : Math.sign(x) * Math.sqrt(e * e - z * z), Math.max(-e, Math.min(e, z))] : [x, z] }); kit.area(root, '#8f8678', q, { y: -0.1, h: G + 0.08, soft: false }); kit.area(root, '#beb7a4', q, { y: G - 0.03, h: 0.03, soft: false }) }
   // The hills, in small squares on top of the slabs.
-  const pos: number[] = [], col: number[] = [], STEP = 0.3, c = new T.Color()
+  const pos: number[] = [], col: number[] = [], STEP = 0.3, c = new T.Color(), dry = known((x: number, z: number, p: P2[]) => [[x, z], [x, z + STEP], [x + STEP, z], [x + STEP, z + STEP]].every(([a, b]) => edge(p, a, b) >= 0.25))
   for (const p of [STAD, RIDDAR]) { const xs = p.map((q) => q[0]), zs = p.map((q) => q[1]); for (let x = Math.min(...xs); x < Math.max(...xs); x += STEP) for (let z = Math.min(...zs); z < Math.max(...zs); z += STEP) {
-    const q = [[x, z], [x, z + STEP], [x + STEP, z], [x + STEP, z + STEP]]; if (q.some(([a, b]) => edge(p, a, b) < 0.25)) continue
-    c.set(cobble).multiplyScalar(0.93 + 0.12 * dice(x, z)); for (const k of [0, 1, 2, 1, 3, 2]) { const [a, b] = q[k]; pos.push(a, H(a, b), b); col.push(c.r, c.g, c.b) }
+    if (!dry(x, z, p)) continue; const q = [[x, z], [x, z + STEP], [x + STEP, z], [x + STEP, z + STEP]].map(([a, b]) => [a, H(a, b), b])
+    c.set(cobble).multiplyScalar(0.93 + 0.12 * dice(x, z)); for (const k of [0, 1, 2, 1, 3, 2]) { pos.push(...q[k]); col.push(c.r, c.g, c.b) }
   } }
   kit.mesh(root, kit.colored(pos, col), '#ffffff')
   const lanes = LANES.map(([line, w, paint]) => trail(kit, root, paint, line, w, H, 0.042).curve)

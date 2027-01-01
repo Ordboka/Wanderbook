@@ -3,6 +3,7 @@ import * as T from 'three'
 import { known } from '@/engine/answers'
 import { dice, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
+import { laid } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { chart, type Plan } from '@/locations/norway/buskerud/kongsberg/ways'
 import plan from './plan.json'
 
@@ -77,7 +78,7 @@ const LINES: Record<string, Plan> = {
   rail: { rail: true, line: RAILS, lifts: [{ at: [-4, 9.6], up: 0.06, open: 1.5, slope: 1 }] },
   railb: { rail: true, line: beside(RAILS, 0.3), lifts: [{ at: [-4, 9.4], up: 0.06, open: 1.5, slope: 1 }] },
 }
-export const ways = chart(LINES, hills, (x, z, h) => wet(x, z) < 0.02 + h * 0.2)
+export const ways = chart(LINES, hills, (x, z, h) => wet(x, z) < 0.02 + h * 0.2), fresh = laid(ways)
 
 /** Where no house may stand and no tree may grow: [x, z, half the width, half the depth, turn]. */
 export const KEEP: [number, number, number, number, number][] = [

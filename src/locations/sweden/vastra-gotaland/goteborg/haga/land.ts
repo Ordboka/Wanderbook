@@ -5,6 +5,7 @@ import { TAU, dice, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import { chart } from '@/locations/norway/buskerud/kongsberg/ways'
+import { laid, plots, quick } from '../quick'
 import data from '../relief.json'
 
 /** The rim, and the level of the quay. The water is at 0. */
@@ -26,7 +27,7 @@ export const PONDS: [number, number, number][] = [[SEALS[0], SEALS[1], 0.72], [1
 const MOAT = moat.getSpacedPoints(160)
 function shore(x: number, z: number) {
   let d = 1e9, sea = false
-  for (let i = 0, j = RIVER.length - 1; i < RIVER.length; j = i++) { const [ax, az] = RIVER[j], [bx, bz] = RIVER[i], ux = bx - ax, uz = bz - az, q = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - ax - ux * q, z - az - uz * q)); if (az > z !== bz > z && x < ax + ((z - az) * ux) / uz) sea = !sea }
+  for (let i = 0, j = RIVER.length - 1; i < RIVER.length; j = i++) { const [ax, az] = RIVER[j], [bx, bz] = RIVER[i], ux = bx - ax, uz = bz - az; if (az > z !== bz > z && x < ax + ((z - az) * ux) / uz) sea = !sea; if (Math.min(ax, bx) - x > d || x - Math.max(ax, bx) > d || Math.min(az, bz) - z > d || z - Math.max(az, bz) > d) continue; const q = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - ax - ux * q, z - az - uz * q)) }
   let e = sea ? -d : d; for (const p of MOAT) e = Math.min(e, Math.hypot(p.x - x, p.z - z) - 0.27); for (const [u, v, r] of PONDS) e = Math.min(e, Math.hypot(u - x, v - z) - r); return e
 }
 /** How far it is to the water: below zero in it. */
@@ -50,7 +51,7 @@ const hills = (x: number, z: number) => {
 /** Streets after the map. The names with a t in front have trams in them. */
 const T2 = 0.3, CAR = 0.2, WALK = 0.17
 export const JUNCTION: P2 = [0.55, 9.05]
-export const ways = chart({
+export const ways = quick(chart({
   tlinne: { half: T2, line: [JUNCTION, [0.95, 7.7], ...trace([6984, 9514], [6970, 9511], [6962, 9513], [6950, 9515], [6938, 9518], [6926, 9523], [6912, 9523], [6903, 9524], [6896, 9527])] },
   tdag: { half: T2, line: trace([6896, 9527], [6884, 9530], [6868, 9530], [6855, 9523], [6842, 9515], [6828, 9490], [6795, 9475], [6770, 9462]) },
   tlong: { half: T2, line: [JUNCTION, ...trace([7001, 9492], [6996, 9460], [6992, 9425], [6992, 9400], [6993, 9380], [6993, 9362], [6990, 9346], [6992, 9325], [6990, 9290], [6986, 9240], [6982, 9180])] },
@@ -71,7 +72,8 @@ export const ways = chart({
   carl: { half: CAR, line: trace([6912, 9523], [6914, 9490], [6918, 9450], [6922, 9410], [6920, 9364]) },
   park: { half: WALK, line: [...trace([6896, 9527]), [1.6, -11.45], [4.8, -11.4], [7.6, -11.2], [8.7, -12.2], [9.1, -13.5], [9, -15.6]] },
   lind: { half: CAR, line: trace([7042, 9200], [7050, 9300], [7056, 9370], [7072, 9430], [7090, 9500], [7098, 9560], [7125, 9620]) },
-}, hills, (x, z, h) => wet(x, z) < 0.06 + h * 0.35)
+}, hills, (x, z, h) => wet(x, z) < 0.06 + h * 0.35))
+export const fresh = laid(ways)
 export const TRAMS = ways.all.filter((w) => w.name[0] === 't')
 export const height = known((x: number, z: number) => lerp(-0.25, ways.bed(x, z, hills(x, z)), ramp(wet(x, z), -0.1, 0.12)))
 
@@ -79,7 +81,7 @@ export const KEEP: [number, number, number, number][] = [...PLOTS.map(([x, z, w,
 /** Nothing tall here, or it stands in front of a show: [x, z, half the width, half the depth]. */
 const OPEN: typeof KEEP = [[1.35, 1, 0.6, 0.75], [-2.2, 4.6, 0.85, 0.42], [5.95, -8.6, 0.75, 0.35], [3, -7.95, 1.6, 1.1], [9.3, -7.2, 1.6, 1.15], [4.65, -14.45, 1, 0.35], [7.5, -12.7, 1.5, 1.35], [-2.5, 9.1, 1.4, 0.75], [-0.6, 9.9, 0.9, 0.5], [-2.6, 8, 1.5, 0.22], [-5.5, 7.35, 1.1, 0.75], [14.6, 5.6, 0.7, 0.2], [9.1, -11.4, 1, 0.3], [5.2, -11.65, 2.3, 0.5], [-12.5, 8.45, 1.75, 0.5], [-9.4, 8.9, 1.9, 0.7]]
 export const open = (x: number, z: number, r: number) => OPEN.some(([p, q, w, d]) => Math.abs(x - p) < w + r && Math.abs(z - q) < d + r)
-export const kept = (x: number, z: number, r: number) => KEEP.some(([p, q, w, d]) => Math.abs(x - p) < w + r && Math.abs(z - q) < d + r)
+export const kept = plots(KEEP)
 /** Slottsskogen, the hill of the fortress and the strip of park along the moat. */
 const OUT = trace([6903, 9515], [6908, 9482], [6912, 9450], [6910, 9400], [6895, 9370], [6880, 9345], [6865, 9330], [6840, 9310], [6790, 9330], [6790, 9470], [6840, 9505], [6855, 9518], [6870, 9524], [6890, 9524])
 export const park = (x: number, z: number) => { let c = false; for (let i = 0, j = OUT.length - 1; i < OUT.length; j = i++) { const [u, v] = OUT[i], [e, f] = OUT[j]; if (v > z !== f > z && x < ((e - u) * (z - v)) / (f - v) + u) c = !c } return c }

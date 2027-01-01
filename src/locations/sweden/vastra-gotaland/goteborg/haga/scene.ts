@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
+import { known } from '@/engine/answers'
 import { governors } from './governors'
-import { G, R, at, green, park, terrain, ways, wet } from './land'
+import { G, R, at, fresh, green, park, terrain, ways, wet } from './land'
 import place from './location'
 import { slottsskogen } from './park'
 import { square } from './square'
@@ -16,9 +17,10 @@ export default defineScene(place, {
   // A Saturday in May. Everybody in the city has had the same idea.
   sky: { day: ['#8cc4e6', '#fdf0d2'], night: ['#111f42', '#56588a'] },
   build(world) {
-    const { kit, root, locate } = world
+    const { kit, root, locate } = world; fresh()
     kit.island(root, { r: R, top: kit.water('#4f86a0', '#aed3d8'), soil: '#7d7466', rock: '#74747a' })
-    const ground = terrain(kit, root, (y, steep, k, x, z) => { if (y < 0.17 && wet(x, z) < 0.25) return k > 0.5 ? '#a8a297' : '#9b958c'; if (steep > 1 && k > 0.72) return k > 0.86 ? '#a7a29b' : '#9f9a92'; if (park(x, z)) return k > 0.66 ? '#93c456' : k > 0.33 ? '#8abc50' : '#9ccb5e'; if (green(x, z) || y > G + 0.95 || steep > 1 || (z < -1.5 && x < -3.4 && ways.near(x, z).d > 0.9)) return k > 0.5 ? '#93bb5a' : '#88b255'; return k > 0.66 ? '#cdc4b2' : k > 0.33 ? '#c5bcaa' : '#bfb8a4' })
+    const grassy = known((x: number, z: number) => green(x, z) || (z < -1.5 && x < -3.4 && ways.near(x, z).d > 0.9))
+    const ground = terrain(kit, root, (y, steep, k, x, z) => { if (y < 0.17 && wet(x, z) < 0.25) return k > 0.5 ? '#a8a297' : '#9b958c'; if (steep > 1 && k > 0.72) return k > 0.86 ? '#a7a29b' : '#9f9a92'; if (park(x, z)) return k > 0.66 ? '#93c456' : k > 0.33 ? '#8abc50' : '#9ccb5e'; if (y > G + 0.95 || steep > 1 || grassy(x, z)) return k > 0.5 ? '#93bb5a' : '#88b255'; return k > 0.66 ? '#cdc4b2' : k > 0.33 ? '#c5bcaa' : '#bfb8a4' })
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, G, z) })
     town(world, ground); square(world); suburb(world); governors(world); slottsskogen(world)
   },

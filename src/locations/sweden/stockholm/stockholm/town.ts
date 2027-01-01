@@ -1,12 +1,14 @@
 // The city around the finds: rows of plaster and copper, parks, bridges, and everybody who is out because the evening is so long.
 import * as T from 'three'
 import { carries } from '@/core/voyage'
+import { first, known } from '@/engine/answers'
 import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import { onRails } from '@/engine/lane'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { bus as anyBus } from '@/locations/norway/vehicles'
+import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { doll, flag, home } from '../../shared'
 import { bus, train } from '../../vehicles'
 import { steamer, yacht } from '../models'
@@ -60,16 +62,21 @@ export function town(env: Env, ground: Ground) {
   // ---------- rows of houses ----------
   const FINE = 0.09, taken = new Set<number>(), key = (x: number, z: number) => Math.round(x / FINE) * 1000 + Math.round(z / FINE)
   const homes: { x: number; z: number; r: number; top: number }[] = []
-  /** Takes a piece of ground, if nobody else has it. `gap` is how much air it wants around it. */
-  const claim = (x: number, z: number, w: number, d: number, turn: number, gap: number, road = 0.035) => {
+  /** The ground a house would stand on, if nobody else has it. `gap` is how much air it wants around it. */
+  const site = (x: number, z: number, w: number, d: number, turn: number, gap: number, road = 0.035) => {
     const c = Math.cos(turn), s = Math.sin(turn), spots: P2[] = [], nu = Math.ceil((w + gap) / FINE), nv = Math.ceil((d + gap) / FINE); let low = 9, high = -9
     for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = (i / nu - 0.5) * (w + gap), v = (j / nv - 0.5) * (d + gap), a = x + u * c + v * s, b = z - u * s + v * c; if (taken.has(key(a, b)) || street(a, b) < road || track(a, b) < 0.1 || wet(a, b) < 0.13 || kept(a, b, 0) || driven(a, b, 0.1) || Math.hypot(a, b) > R - 0.45) return; const y = ground(a, b); low = Math.min(low, y); high = Math.max(high, y); if (high - low > 0.17) return; spots.push([a, b]) }
-    for (const [a, b] of spots) taken.add(key(a, b)); homes.push({ x, z, r: Math.hypot(w, d) / 2, top: low }); return low
+    return { spots, low }
   }
+  /** Takes it. */
+  const claim = (x: number, z: number, w: number, d: number, turn: number, gap: number, road?: number) => { const s = site(x, z, w, d, turn, gap, road); if (!s) return; for (const [a, b] of s.spots) taken.add(key(a, b)); homes.push({ x, z, r: Math.hypot(w, d) / 2, top: s.low }); return s.low }
   let nr = 0
   const fill = ([x0, x1, z0, z1]: [number, number, number, number], turn: number, sizes: [number, number][], build: (x: number, z: number, w: number, d: number, y: number, i: number, turn: number) => void, { gap = 0.06, share = 1, step = 0.12, zone = () => true }: { gap?: number; share?: number; step?: number; zone?: (x: number, z: number) => boolean } = {}) => {
     const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0) / 2, c = Math.cos(turn), s = Math.sin(turn)
-    for (const [w, d] of sizes) for (let v = -L; v < L; v += step) for (let u = -L; u < L; u += step) { const x = mx + u * c + v * s, z = mz - u * s + v * c; if (x < x0 || x > x1 || z < z0 || z > z1 || green(x, z) || !zone(x, z)) continue; if (share < 1 && dice(Math.round(x * 2.2), Math.round(z * 2.2)) > share) continue; const y = claim(x, z, w, d, turn, gap); if (y === undefined) continue; build(x, z, w, d, y - 0.015, nr++, turn); u += w }
+    const at = (u: number, v: number): P2 => [mx + u * c + v * s, mz - u * s + v * c]
+    /** How many steps it is to the next place where a house fits. */
+    const ahead = known((u: number, v: number, w: number, d: number) => { let n = 0; for (; u < L; u += step, n++) { const [x, z] = at(u, v); if (!(x < x0 || x > x1 || z < z0 || z > z1 || green(x, z) || !zone(x, z) || (share < 1 && dice(Math.round(x * 2.2), Math.round(z * 2.2)) > share)) && site(x, z, w, d, turn, gap)) break } return n })
+    for (const [w, d] of sizes) for (let v = -L; v < L; v += step) for (let u = -L; u < L; u += step) { for (let n = ahead(u, v, w, d); n > 0; n--) u += step; if (u >= L) break; const [x, z] = at(u, v); build(x, z, w, d, claim(x, z, w, d, turn, gap)! - 0.015, nr++, turn); u += w }
   }
   const row = (walls: string[], roofs: string[], tall: number, floors = 4, rich = true) => (x: number, z: number, w: number, d: number, y: number, i: number, turn: number) => put(stone(kit, root, walls[Math.floor(dice(i, 2) * walls.length)], roofs[Math.floor(dice(i, 3) * roofs.length)], w, tall * (0.85 + 0.3 * dice(i, 4)), d, floors, rich), [x, z], turn, 1, y)
   // Strandvägen, where the richest merchants tried to outdo each other in turrets.
@@ -93,11 +100,12 @@ export function town(env: Env, ground: Ground) {
   skansen(env, ground)
   // ---------- green ----------
   const leaves = ['#7fb553', '#8fc05a', '#6fa54b', '#9acb66'], planted: P2[] = [], room = (x: number, z: number, r: number) => planted.every(([a, b]) => Math.abs(a - x) > r || Math.abs(b - z) > r)
-  const free = (x: number, z: number, r: number) => ![[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]].some(([a, b]) => taken.has(key(x + a, z + b))) && !kept(x, z, r) && !driven(x, z, 0.2) && street(x, z) > 0.09 && track(x, z) > 0.14 && wet(x, z) > 0.12 && Math.hypot(x, z) < R - 0.35 && room(x, z, 0.24)
-  const plant = (x: number, z: number, i: number, h = 0.36 + 0.2 * dice(i, 5)) => { planted.push([x, z]); const y = ground(x, z) - 0.012; if (i % 9 === 4) lilac(kit, root, x, z, h * 0.95, y, i); else if (i % 5 === 1 && Math.hypot(x, z) > 10) kit.spruce(root, x, z, h * 1.15, y, { color: '#4f8a55' }); else kit.tree(root, x, z, h, y, leaves[i % 4]) }
+  const free = known((x: number, z: number, r: number) => ![[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]].some(([a, b]) => taken.has(key(x + a, z + b))) && !kept(x, z, r) && !driven(x, z, 0.2) && street(x, z) > 0.09 && track(x, z) > 0.14 && wet(x, z) > 0.12 && Math.hypot(x, z) < R - 0.35 && room(x, z, 0.24))
+  const plant = (x: number, z: number, i: number, h = 0.36 + 0.2 * dice(i, 5)) => { planted.push([x, z]); const y = ground(x, z) - 0.012; if (i % 9 === 4) lilac(kit, root, x, z, h * 0.95, y, i); else if (i % 5 === 1 && Math.hypot(x, z) > 10) kit.spruce(root, x, z, h * 1.15, y, { color: '#4f8a55' }); else leafy(kit.tree(root, x, z, h, y, leaves[i % 4])) }
   for (const [name, gap] of [['valha', 5], ['hamng', 6], ['mal', 5], ['djurg', 5], ['ring', 8], ['svea', 7]] as const) { const w = ways.way(name); for (let i = 2; i < w.dots.length; i += gap) for (const s of [-1, 1]) { const p = w.dots[i], x = p.x - p.dz * s * (w.half + 0.15), z = p.z + p.dx * s * (w.half + 0.15); if (!p.open && free(x, z, 0)) plant(x, z, i * 4, 0.34) } }
-  for (let i = 0; i < 26; i++) { const x = -2.0 + (i % 2 ? 0.33 : -0.33), z = -7.2 + Math.floor(i / 2) * 0.17; if (z > -5.6 || driven(x, z, 0.04)) continue; planted.push([x, z]); kit.tree(root, x, z, 0.32, G, leaves[i % 4]) } // Kungsträdgården, in rows
-  for (let i = 0, k = 0; i < 9000 && k < 850; i++) { const a = dice(i, 1) * TAU, d = Math.sqrt(dice(i, 2)) * R, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!(green(x, z) || dice(i, 3) < 0.04) || !free(x, z, 0.1) || (x > 11 && z < -7.4 && z > -13 && x < 18 && dice(i, 4) > 0.12)) continue; k++; plant(x, z, i) }
+  for (let i = 0; i < 26; i++) { const x = -2.0 + (i % 2 ? 0.33 : -0.33), z = -7.2 + Math.floor(i / 2) * 0.17; if (z > -5.6 || driven(x, z, 0.04)) continue; planted.push([x, z]); leafy(kit.tree(root, x, z, 0.32, G, leaves[i % 4])) } // Kungsträdgården, in rows
+  const spot = (i: number): P2 => { const a = dice(i, 1) * TAU, d = Math.sqrt(dice(i, 2)) * R; return [Math.cos(a) * d, Math.sin(a) * d] }
+  for (let i = 0, k = 0; k < 850 && (i = first(i, 9000, (n) => { const [x, z] = spot(n); return (green(x, z) || dice(n, 3) < 0.04) && free(x, z, 0.1) && !(x > 11 && z < -7.4 && z > -13 && x < 18 && dice(n, 4) > 0.12) })) < 9000; i++) { const [x, z] = spot(i); k++; plant(x, z, i) }
   plaza('#d8c9a8', -2.0, -6.6, 0.3, 2.2)
 
   traffic(env, ground); water(env); people(env, ground)
@@ -167,7 +175,9 @@ function water({ kit, root, every }: Env) {
   /** Boats that keep to their round, all at one speed, so that nobody runs anybody down. The Djurgården ferry crosses the fairway, and goes when there is room. */
   type Boat = { g: T.Object3D; c: T.CatmullRomCurve3; off: number; rounds: number; r: number; lean: number }
   const fleet: Boat[] = [], TIME = SEA.getLength() / 0.26, p = new T.Vector3(), q = new T.Vector3(), spot = (b: Boat, t: number, into: T.Vector3) => b.c.getPointAt((b.off + (t * b.rounds) / TIME) % 1, into)
-  const add = (g: T.Object3D, c: T.CatmullRomCurve3, r: number, lean = 0, rounds = Math.max(1, Math.round((TIME * 0.24) / c.getLength()))) => { let best = -9, off = 0; for (let i = 0; i < 40; i++) { const me: Boat = { g, c, off: ((i * 7) % 40) / 40, rounds, r, lean }; let least = 9; for (let k = 0; k < 170 && least > best; k++) for (const o of fleet) { const t = (k / 170) * TIME; least = Math.min(least, spot(me, t, p).distanceTo(spot(o, t, q)) - o.r - r) } if (least > best) { best = least; off = me.off } if (least > 0.5) break } fleet.push({ g, c, off, rounds, r, lean }) }
+  /** Where on its round there is most room for one more, in fortieths. */
+  const gap = known((me: Boat) => { const { r } = me; let best = -9, at = 0; for (let i = 0; i < 40; i++) { me.off = ((i * 7) % 40) / 40; let least = 9; for (let k = 0; k < 170 && least > best; k++) for (const o of fleet) { const t = (k / 170) * TIME; least = Math.min(least, spot(me, t, p).distanceTo(spot(o, t, q)) - o.r - r) } if (least > best) { best = least; at = (i * 7) % 40 } if (least > 0.5) break } return at })
+  const add = (g: T.Object3D, c: T.CatmullRomCurve3, r: number, lean = 0, rounds = Math.max(1, Math.round((TIME * 0.24) / c.getLength()))) => { const off = gap({ g, c, off: 0, rounds, r, lean }) / 40; fleet.push({ g, c, off, rounds, r, lean }) }
   add(steamer(kit, root, 1.05), SEA, 0.55); add(steamer(kit, root, 0.9), SEA, 0.5); add(ferry(kit, root), HOP, 0.34); add(ferry(kit, root), HOP, 0.34); add(yacht(kit, root, 0.55), SEA, 0.3, 0.08); add(kit.boat(root, 0, 0, { color: '#9c5a32', len: 0.38 }), SEA, 0.22)
   add(steamer(kit, root, 0.95), LAKE, 0.5); add(yacht(kit, root, 0.5), LAKE, 0.28, 0.08); add(yacht(kit, root, 0.45, '#24466e'), LAKE, 0.26, 0.08); add(kit.boat(root, 0, 0, { color: '#ffffff', len: 0.38 }), LAKE, 0.22); add(yacht(kit, root, 0.42, '#8a2f2a'), NORTH, 0.24, 0.06, 2); add(kit.boat(root, 0, 0, { color: '#2f5f8f', len: 0.38 }), NORTH, 0.22, 0, 2)
   for (let i = 0; i < 4; i++) { const g = kit.live(root); kit.area(g, ['#e0503c', '#f2c23a', '#3f9a8a'][i % 3], [[-0.15, 0], [0, -0.03], [0.15, 0], [0, 0.03]], { y: 0, h: 0.03 }); kit.disk(g, '#3f5a8a', 0.02, 0.06, 0, 0.02, 0, 0.018, 8); kit.ball(g, '#f0c09a', 0.021, 0, 0.1, 0); const oar = kit.live(g, 0.02, 0.07, 0); kit.rod(oar, '#f4f1e6', [0, 0, -0.1], [0, 0, 0.1], 0.004); every((t) => (oar.rotation.x = 0.5 * Math.sin(t * 4 + i))); add(g, BAY, 0.17, 0, 3) }

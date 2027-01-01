@@ -4,9 +4,21 @@ import { TAU, dice } from '@/engine/ease'
 import type { Kit, P2, P3, Paint } from '@/engine/kit'
 import { railcar } from '@/locations/norway/vehicles'
 import { flag } from '../../shared'
+import { leafy } from './quick'
 
 type P = T.Object3D
 export const WHITE = '#f6f2e8', BRICK = '#e0b765', COPPER = '#7fb09a', TRAM = '#2f9fdc', DARK = '#3f434e', GOLD = '#e8b440', BRONZE = '#5d8f7c', GRANITE = '#aba6a0', PLANK = '#b98a5c'
+
+/** The same kit, but windows become one sheet of panes for each wall. There are more windows than anything else in here, and as boxes they took longer to put up than the rest of the town. */
+export function glazier(kit: Kit) {
+  const sheets = new Map<T.Object3D, Map<Paint, number[]>>(), small: Kit['box'] = (p, c, w, h, d, x = 0, y = 0, z = 0) => {
+    if (d > 0.021 || w > 0.2 || z <= 0) return kit.box(p, c, w, h, d, x, y, z)
+    const at = sheets.get(p) ?? new Map<Paint, number[]>(); sheets.set(p, at); const pts = at.get(c) ?? []; at.set(c, pts); const f = z + d / 2; pts.push(x - w / 2, y, f, x + w / 2, y, f, x + w / 2, y + h, f, x - w / 2, y + h, f); return NONE
+  }
+  const done = () => { for (const [p, at] of sheets) for (const [c, pts] of at) { const n = pts.length / 12, g = new T.BufferGeometry(), up = new Float32Array(n * 12), uv = new Float32Array(n * 8), index: number[] = []; for (let i = 0; i < n * 4; i++) up[i * 3 + 2] = 1; for (let i = 0; i < n * 4; i += 4) index.push(i, i + 1, i + 2, i, i + 2, i + 3); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('normal', new T.BufferAttribute(up, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(index); kit.mesh(p, g, c) } sheets.clear() }
+  return { kit: { ...kit, box: small } as Kit, done }
+}
+const NONE = new T.Mesh() as T.Mesh<T.BufferGeometry, T.Material>
 
 /** Rows of windows on a wall that looks along +z. */
 const rows = (kit: Kit, g: P, w: number, z: number, ys: number[], n: number, [a, b]: P2, trim: Paint = WHITE) => { for (const y of ys) for (let i = 0; i < n; i++) { const x = ((i + 0.5) / n - 0.5) * w; kit.box(g, trim, a + 0.018, b + 0.02, 0.012, x, y - 0.01, z); kit.box(g, dice(i, y * 9 + w) > 0.5 ? kit.window : kit.windowOff, a, b, 0.02, x, y, z) } }
@@ -19,7 +31,7 @@ const arch = (w: number, h: number): P2[] => [[-w / 2, 0], [w / 2, 0], [w / 2, h
 
 const LEAVES = ['#e09a34', '#d9782e', '#c9562c', '#e8bd48', '#b8a640', '#8fa04a', '#dba03a', '#a8752f']
 /** A lime tree in October, in whatever colour it has got to. */
-export function autumn(kit: Kit, p: P, x: number, z: number, h: number, y: number, c = LEAVES[Math.floor(dice(x, z) * 8)]) { const g = kit.tree(p, x, z, h, y, c); if (dice(z, x) > 0.45) kit.disk(p, c, h * 0.3, 0.006, x + 0.03, y + 0.012, z + 0.02, h * 0.28, 9); return g }
+export function autumn(kit: Kit, p: P, x: number, z: number, h: number, y: number, c = LEAVES[Math.floor(dice(x, z) * 8)]) { const g = leafy(kit.tree(p, x, z, h, y, c)); if (dice(z, x) > 0.45) kit.disk(p, c, h * 0.3, 0.006, x + 0.03, y + 0.012, z + 0.02, h * 0.28, 9); return g }
 
 /** A house in the stone town: yellow brick or plaster, four or five floors, and a roof of tiles or green copper. */
 export function stone(kit: Kit, p: P, wall: string, w: number, h: number, d: number, i: number) {

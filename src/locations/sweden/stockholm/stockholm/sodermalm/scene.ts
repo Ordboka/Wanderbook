@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { elevator } from './elevator'
-import { G, R, SQ, at, ground, out, soder, terrain } from './ground'
+import { G, R, SQ, at, fresh, ground, out, soder, terrain } from './ground'
 import place from './location'
 import { secrets } from './secrets'
 import { sights } from './sights'
@@ -14,7 +14,7 @@ export default defineScene(place, {
   outside: { houses: 0.35, woods: 0.5, next: { 'gamla-stan': [338, 18], djurgarden: [22, 62], enskede: [150, 215] } },
   sky: { day: ['#7fbce6', '#ffe6c4'], night: ['#1b2550', '#7a5a8a'] },
   build(world) {
-    const { kit, root, locate } = world
+    const { kit, root, locate } = world; fresh()
     kit.island(root, { r: R, squeeze: SQ, top: kit.water('#33739c', '#8fcbd6') })
     terrain(kit, root, (y, steep, k, x, z) => {
       if (steep > 1.3) return ['#9a8f8c', '#8b807e', '#a59a95'][Math.floor(k * 3)]

@@ -2,12 +2,13 @@
 import * as T from 'three'
 import { known } from '@/engine/answers'
 import { TAU, dice, ramp } from '@/engine/ease'
-import type { Kit, P2, Paint } from '@/engine/kit'
+import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { flag, limb } from '../../../shared'
 import { train } from '../../../vehicles'
-import { COPPER, PLANK, cityHall, cityTheatre, crane, flats, paddan, shuttleBoat, spire, station, stone, tram, works } from '../models'
+import { COPPER, PLANK, cityHall, cityTheatre, crane, flats, glazier, paddan, shuttleBoat, spire, station, stone, tram, works } from '../models'
+import { leafy } from '../quick'
 import { person } from '../town'
 import { BANK, CANAL, FISH, G, GERMAN, KEEP, MOAT, R, STATION, THEATRE, TORG, a, garden, green, heden, kept, open, road, trams, ways, wet, type Ground } from './land'
 import { busy } from './stage'
@@ -38,16 +39,6 @@ type Kind = 'stone' | 'flats' | 'works'
 const kind = (x: number, z: number): Kind => z < -7.2 && x > 3 ? 'flats' : z < -9 && x < 2 ? (Math.sin(x * 2.3 + z) > 0.2 ? 'works' : 'flats') : x < -12 && z < 6 ? 'flats' : 'stone'
 const SIZE: Record<Kind, [number, number, number]> = { stone: [0.54, 0.26, 0.44], flats: [0.66, 0.4, 0.42], works: [0.8, 0.5, 0.5] }
 
-/** The same kit, but windows become one sheet of panes for each wall. There are more windows than anything else in here, and as boxes they took longer to put up than the rest of the town. */
-function glazier(kit: Kit) {
-  const sheets = new Map<T.Object3D, Map<Paint, number[]>>(), small: Kit['box'] = (p, c, w, h, d, x = 0, y = 0, z = 0) => {
-    if (d > 0.021 || w > 0.2 || z <= 0) return kit.box(p, c, w, h, d, x, y, z)
-    const at = sheets.get(p) ?? new Map<Paint, number[]>(); sheets.set(p, at); const pts = at.get(c) ?? []; at.set(c, pts); const f = z + d / 2; pts.push(x - w / 2, y, f, x + w / 2, y, f, x + w / 2, y + h, f, x - w / 2, y + h, f); return NONE
-  }
-  const done = () => { for (const [p, at] of sheets) for (const [c, pts] of at) { const n = pts.length / 12, g = new T.BufferGeometry(), up = new Float32Array(n * 12), uv = new Float32Array(n * 8), index: number[] = []; for (let i = 0; i < n * 4; i++) up[i * 3 + 2] = 1; for (let i = 0; i < n * 4; i += 4) index.push(i, i + 1, i + 2, i, i + 2, i + 3); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('normal', new T.BufferAttribute(up, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(index); kit.mesh(p, g, c) } sheets.clear() }
-  return { kit: { ...kit, box: small } as Kit, done }
-}
-const NONE = new T.Mesh() as T.Mesh<T.BufferGeometry, T.Material>
 
 export function town(world: Env, ground: Ground) {
   const { kit, root } = world; pave(kit, root, ways, ground); tracks(kit, root)
@@ -80,7 +71,7 @@ export function town(world: Env, ground: Ground) {
   const homes = lots.slice(fixed - 1), roomy = (x: number, z: number, r: number) => homes.every((o) => { const c = Math.cos(o.turn), s = Math.sin(o.turn), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c - dz * s) > o.w / 2 + r || Math.abs(dx * s + dz * c) > o.d / 2 + r })
 
   // ---------- trees in July, and roses ----------
-  const planted: P2[] = [], LEAF = ['#6fae4f', '#62a24a', '#7cb857', '#589a48', '#74b05a'], room = known((x: number, z: number, gap: number, near: number) => Math.hypot(x, z) < R - 0.3 && wet(x, z) > 0.14 && !kept(x, z, 0.07) && !open(x, z, 0.1) && road(x, z).d > near && planted.every(([p, q]) => Math.hypot(p - x, q - z) > gap) && roomy(x, z, 0.1)), tree = (x: number, z: number, h: number, gap = 0.3, near = 0.24) => { if (!room(x, z, gap, near)) return; planted.push([x, z]); const k = dice(x, z), y = ground(x, z) - 0.02; if (k > 0.94 && garden(x, z)) kit.spruce(root, x, z, h * 1.2, y, { color: '#3f7350' }); else kit.tree(root, x, z, h, y, LEAF[Math.floor(k * 97) % 5]) }
+  const planted: P2[] = [], LEAF = ['#6fae4f', '#62a24a', '#7cb857', '#589a48', '#74b05a'], room = known((x: number, z: number, gap: number, near: number) => Math.hypot(x, z) < R - 0.3 && wet(x, z) > 0.14 && !kept(x, z, 0.07) && !open(x, z, 0.1) && road(x, z).d > near && planted.every(([p, q]) => Math.hypot(p - x, q - z) > gap) && roomy(x, z, 0.1)), tree = (x: number, z: number, h: number, gap = 0.3, near = 0.24) => { if (!room(x, z, gap, near)) return; planted.push([x, z]); const k = dice(x, z), y = ground(x, z) - 0.02; if (k > 0.94 && garden(x, z)) kit.spruce(root, x, z, h * 1.2, y, { color: '#3f7350' }); else leafy(kit.tree(root, x, z, h, y, LEAF[Math.floor(k * 97) % 5])) }
   for (const [name, from, to, step] of [['tallen', 0.5, 14, 4], ['tavenyn', 5.5, 15, 5], ['allen', 1, 9, 5], ['heden', 0.5, 5, 5], ['tnils', 0.5, 4, 5]] as const) { const w = ways.way(name); for (let i = Math.round(from / 0.1); i < Math.min(w.dots.length, to / 0.1); i += step) for (const s of [-1, 1]) { const p = w.dots[i]; if (!p.open) tree(p.x - p.dz * s * (w.half + 0.16), p.z + p.dx * s * (w.half + 0.16), 0.38 + 0.08 * dice(i, s), 0.32, 0.05) } }
   for (let i = 0; i < 4200; i++) { const t = i * 2.39996 + 1, r = Math.sqrt(i / 4200) * (R - 0.4), x = Math.cos(t) * r, z = Math.sin(t) * r, g = green(x, z); if (dice(i, 12) > (heden(x, z) ? 0 : garden(x, z) ? 0.4 : g ? 0.8 : 0.3)) continue; tree(x, z, (g ? 0.42 : 0.34) + 0.18 * dice(i, 13), g ? 0.42 : 0.4) }
   const ROSE = ['#e8506a', '#ffd76a', '#ffffff', '#f49ab5', '#c8243c', '#f2a35e']; for (const [x, z, r] of [[9.2, 2.3, 0.34], [9, 3.4, 0.28], [12.3, 4.2, 0.4], [11.6, 5.2, 0.3], [13.2, 2.6, 0.3], [8.9, 5.2, 0.26]] as const) { if (!garden(x, z) || road(x, z).d < r + 0.05 || kept(x, z, r)) continue; const y = ground(x, z); kit.disk(root, '#cdbf9f', r + 0.06, 0.02, x, y - 0.005, z, r + 0.06, 24); for (let i = 0; i < 46; i++) { const t = i * 2.39996, q = r * Math.sqrt(i / 46), c = ROSE[Math.floor((t / TAU) * 6) % 6]; kit.ball(root, '#5f9a4a', 0.04, x + Math.cos(t) * q, y + 0.03, z + Math.sin(t) * q, 0.035); kit.ball(root, c, 0.022, x + Math.cos(t) * q, y + 0.07, z + Math.sin(t) * q, 0.02) } }
