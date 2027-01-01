@@ -1,4 +1,5 @@
 // Norrbotten: bare mountains in the west, then forest and marsh for four hundred kilometres, and big rivers that all run south-east to the sea.
+import { kept } from '@/engine/answers'
 import { pick, survey, type Coord, type Plan } from '../land'
 import border from './border.json'
 import relief from './relief.json'
@@ -36,8 +37,7 @@ const plan = {
   // Uddjaure: the cars bring a lake of their own, in the same place.
   skip: [1],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 /** 0 to 1, in patches some ten kilometres wide: where the marshes are. */
 export const wet = (x: number, z: number) => 0.5 + 0.26 * Math.sin(x * 1.25 + 2.2 * Math.sin(z * 0.7)) + 0.24 * Math.sin(z * 1.6 - x * 0.7 + 1.5 * Math.sin(x * 0.5))

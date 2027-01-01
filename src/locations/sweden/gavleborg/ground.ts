@@ -1,4 +1,5 @@
 // Gävleborg in the week before Christmas: forest and frozen lakes, the Ljusnan with its farms, and a coast with open water.
+import { kept } from '@/engine/answers'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
 import relief from './relief.json'
@@ -26,8 +27,7 @@ const plan = {
     [61.8, 15.85, 5], [61.85, 16.55, 5], [61.73, 16.8, 4], [61.98, 17.3, 4], [61.99, 16.6, 2], [61.19, 16.85, 4], [61.92, 15.3, 3], [62.03, 14.9, 3], [61.8, 14.6, 2], [61.27, 16.62, 4], [61.46, 16.6, 3], [60.4, 17.0, 2], [60.3, 16.95, 2], [61.62, 15.4, 2], [61.97, 16.1, 3], [61.03, 16.45, 3],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 /** What lies on roofs, trees and everything else that has stood still since November. */
 export const SNOW = '#c9d8ee', DRIFT = '#dbe6f6'

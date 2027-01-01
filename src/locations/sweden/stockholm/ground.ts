@@ -1,4 +1,5 @@
 // Stockholms län: a lake with islands in the west, forest and fields in the middle, and a sea with even more islands in the east.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Coord, type Plan } from '../land'
 import border from './border.json'
@@ -40,8 +41,7 @@ const plan = {
     [60.03, 18.6, 4], [59.95, 18.82, 4], [59.88, 18.45, 3], [59.7, 18.5, 3], [59.82, 18.95, 4], [59.62, 18.8, 4], [59.52, 18.62, 4], [59.42, 18.92, 5], [59.44, 18.62, 4], [59.3, 18.45, 5], [59.27, 18.7, 4], [59.13, 18.4, 4], [59.05, 18.42, 4], [59.2, 18.78, 3], [59.1, 17.55, 4], [59.02, 17.75, 3], [59.0, 18.05, 3], [59.38, 17.66, 4], [59.29, 17.72, 4], [59.4, 17.5, 3], [58.96, 18.36, 3], [59.67, 18.05, 3], [59.78, 18.25, 3], [58.98, 17.45, 2], [59.56, 18.3, 3],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 /** How far out at sea: 0 along the coast, 1 where the last bare rocks are. The coast runs from the south-west to the north-east. */
 export const outer = (x: number, z: number) => Math.min(1, Math.max(0, ((x - 1.6) * 0.8 + (z - 2) * 0.6 - 0.6) / 5.5))

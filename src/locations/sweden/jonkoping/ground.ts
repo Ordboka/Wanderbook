@@ -1,4 +1,5 @@
 // Jönköpings län: a high, stony forest full of small lakes, that falls down to one very long and deep one in the north.
+import { kept } from '@/engine/answers'
 import { dice, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { pick, survey, type Coord, type Plan, type Water } from '../land'
@@ -39,8 +40,7 @@ const plan = {
     [57.37, 14.91, 4], [57.49, 14.96, 3], [57.63, 15.55, 5], [57.51, 14.66, 3], [57.59, 14.45, 3], [57.71, 14.5, 3], [57.72, 14.4, 3], [57.53, 14.3, 3], [57.1, 14.2, 3], [57.16, 13.87, 3], [57.32, 14.55, 3], [57.36, 14.44, 4], [57.22, 14.93, 3], [57.29, 15.1, 3], [58.08, 14.62, 3], [57.93, 14.42, 3], [57.6, 13.75, 3], [57.77, 13.72, 3], [57.3, 14.3, 3], [57.55, 15.35, 3], [57.95, 15.1, 3], [57.78, 15.1, 3], [57.42, 13.4, 3], [57.42, 13.9, 3], [57.42, 15.4, 3], [57.77, 14.7, 2], [57.55, 15.02, 2],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 /** The surface of Vättern. By name, because lakes that the island does not reach are not in the list. */
 export const vattern = () => ground().lakes.find((l) => l.name === 'Vättern')!.y

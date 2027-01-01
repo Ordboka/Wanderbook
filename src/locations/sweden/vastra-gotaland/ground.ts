@@ -1,4 +1,5 @@
 // Västra Götaland: skerries of pink granite in the west, forest in the corners, and a plain between two lakes that are nearly seas.
+import { kept, known } from '@/engine/answers'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
 import relief from './relief.json'
@@ -32,18 +33,17 @@ const plan = {
     [58.7, 12.48, 4], [59.04, 12.66, 5], [58.5, 11.68, 4], [58.53, 11.42, 4], [58.14, 11.55, 6], [58.0, 11.56, 5], [58.28, 14.24, 5], [58.52, 14.48, 4], [57.79, 13.4, 5], [57.5, 12.7, 4], [57.51, 13.3, 4], [58.41, 13.42, 5], [58.71, 14.1, 4], [58.92, 12.0, 3], [58.98, 12.25, 3], [57.98, 13.7, 3], [58.42, 11.35, 5], [58.16, 13.95, 3], [57.9, 12.05, 4], [58.55, 13.72, 3], [57.6, 12.8, 3],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 const near = new Map<string, number>()
 /** How close the open sea is: 1 on the shore, 0 from about ten kilometres inland. The two lakes do not count. */
-export const salt = (x: number, z: number) => {
+export const salt = known((x: number, z: number) => {
   if (x > -5) return 0
-  const k = `${Math.round(x * 5)},${Math.round(z * 5)}`, known = near.get(k); if (known !== undefined) return known
+  const k = `${Math.round(x * 5)},${Math.round(z * 5)}`, was = near.get(k); if (was !== undefined) return was
   const { height } = ground(); let v = 0
   for (const [r, w] of [[0.35, 1], [0.7, 0.7], [1.15, 0.4], [1.6, 0.2]]) if (!v) for (let i = 0; i < 10; i++) if (height(x + r * Math.cos(i * 0.628), z + r * Math.sin(i * 0.628)) <= 0) { v = w; break }
   near.set(k, v); return v
-}
+})
 /** The fields: 0 in the forest, 1 out on the plain of Vara and Skara. */
 export const plain = (x: number, z: number, m: number) => (m > 175 || x < -3.2 || z > 2.2 ? 0 : 1)
 /** Early summer. Rock by the sea, and on the plain one long field beside the other, each with its own idea of what to grow. */

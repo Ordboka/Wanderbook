@@ -1,5 +1,6 @@
 // Kalmar: deep forest in the west, a coast of a thousand rocks, a sound, and then Öland, which is long, thin and flat as a table.
 import { dice } from '@/engine/ease'
+import { kept } from '@/engine/answers'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
 import relief from './relief.json'
@@ -27,15 +28,13 @@ const plan = {
     [56.66, 16.5, 4], [56.52, 16.4, 4], [56.88, 16.67, 6], [57.04, 16.87, 3], [57.17, 17.02, 3], [57.33, 17.03, 3], [56.64, 16.68, 2], [56.42, 16.58, 2], [57.25, 17.05, 2],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => {
-  if (made) return made
-  made = survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>)
+export const ground = kept(() => {
+  const made = survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>)
   // The bridge has a hump at the end near Kalmar, high enough for ships.
   const { pts } = made.way('bridge'), wet = pts.flatMap((p, i) => (p.bridge ? [i] : [])), top = wet[0] + (wet.at(-1)! - wet[0]) * 0.36
   for (const i of wet) pts[i].y += 0.24 * Math.exp(-(((i - top) / 2.7) ** 2)) * Math.min(1, (i - wet[0]) / 3)
   return made
-}
+})
 export const ISLE = { r: plan.rim, squeeze: plan.squeeze, turn: plan.turn }
 /** The camera looks in from the south-east, over Öland, on every screen. What faces it is turned this much. */
 export const YAW = 50, FACE = (YAW * Math.PI) / 180

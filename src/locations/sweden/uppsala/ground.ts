@@ -1,4 +1,5 @@
 // Uppsala län: a plain of fields around one town, deep forest with ironworks in the north, a ragged coast in the east, and Mälaren along the south.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
@@ -35,8 +36,7 @@ const plan = {
 /** Where the three reactors at Forsmark stand, seen from the spot of that find. */
 export const REACTORS = [[-0.3, -0.5], [-0.05, -0.5], [0.27, -0.42]] as const
 export type Site = keyof typeof plan.spots
-let made: ReturnType<typeof survey<Site>> | undefined
-export const ground = () => (made ??= survey<Site>(plan as Plan<Site>))
+export const ground = kept(() => survey<Site>(plan as Plan<Site>))
 
 const STEP = 0.2, PLAINS = [[59.88, 17.58, 4.3], [59.64, 17.06, 3.2], [60.36, 17.5, 1.7], [59.95, 16.93, 1.9], [60.04, 18.07, 1.7], [60.15, 17.62, 1.2], [60.25, 18.33, 1.3], [59.72, 17.4, 2], [60.55, 17.5, 0.9], [60.34, 18.5, 0.6]] as const
 const start = (v: number, row: number) => { let k = Math.floor(v / STEP); for (let i = 0; i < 8 && dice(k, row) >= 0.22; i++) k--; return k }

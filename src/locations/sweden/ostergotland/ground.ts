@@ -1,4 +1,5 @@
 // Östergötland: a plain of ripe grain between two forests, the great lake in the west, and a canal from one side to the other.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
@@ -33,8 +34,7 @@ const plan = {
   ],
 } satisfies Plan
 type Key = keyof typeof plan.spots
-let made: ReturnType<typeof survey<Key>> | undefined
-export const ground = () => (made ??= survey<Key>(plan as Plan<Key>))
+export const ground = kept(() => survey<Key>(plan as Plan<Key>))
 
 // ---------- the fields: long strips that follow the triangles, all of them ready at once ----------
 const STEP = 0.2

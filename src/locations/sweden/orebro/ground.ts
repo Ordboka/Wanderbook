@@ -1,4 +1,5 @@
 // Örebro: a plain like a pancake in the middle, wooded hills in the west, and in the north a hundred lakes between old iron mines.
+import { kept } from '@/engine/answers'
 import { dice } from '@/engine/ease'
 import { pick, survey, type Plan } from '../land'
 import border from './border.json'
@@ -34,8 +35,7 @@ const plan = {
     [59.52, 15.05, 7], [59.59, 15.23, 7], [59.87, 14.99, 6], [59.78, 14.52, 6], [59.7, 14.54, 4], [59.46, 15.37, 4], [59.43, 15.58, 4], [59.16, 15.53, 5], [59.06, 15.36, 4], [58.82, 15.1, 3], [59.71, 15.12, 3], [59.0, 15.1, 3], [59.42, 15.24, 2], [59.1, 15.6, 3], [58.96, 15.3, 2], [59.95, 14.78, 2], [59.68, 14.85, 2], [59.35, 15.55, 3], [59.24, 15.6, 2], [59.21, 14.65, 2], [59.0, 14.8, 2], [59.65, 15.5, 2],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 export const ISLE = { r: plan.rim, squeeze: plan.squeeze }
 
 const STEP = 0.2, start = (v: number, row: number) => { let k = Math.floor(v / STEP); for (let i = 0; i < 5 && dice(k, row) >= 0.3; i++) k--; return k }

@@ -1,4 +1,5 @@
 // Västernorrland: two great rivers that run down to a coast of steep red hills, and forest on everything in between.
+import { kept } from '@/engine/answers'
 import { pick, survey, type Coord, type Plan } from '../land'
 import border from './border.json'
 import relief from './relief.json'
@@ -40,8 +41,7 @@ const plan = {
     [62.58, 17.05, 4], [62.85, 16.7, 3], [63.05, 17.4, 4], [63.45, 16.95, 3], [63.4, 17.8, 3], [63.55, 18.0, 3], [63.7, 18.3, 2], [62.75, 17.4, 3], [62.8, 17.65, 3], [62.3, 16.9, 3], [62.2, 17.1, 3], [63.25, 17.9, 3], [63.5, 16.4, 2], [63.12, 16.9, 3], [62.7, 16.3, 2], [62.37, 15.95, 2], [63.8, 17.6, 2],
   ],
 } satisfies Plan
-let made: ReturnType<typeof survey<keyof typeof plan.spots>> | undefined
-export const ground = () => (made ??= survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
+export const ground = kept(() => survey<keyof typeof plan.spots>(plan as Plan<keyof typeof plan.spots>))
 
 /** Where the snow of last winter has not given up yet: high up, inland, in patches. */
 export const snowy = (m: number, wobble: number, x: number, z: number) => m > 415 + 9 * (z + 6) + 60 * Math.sin(x * 2.1 + z * 1.3) + 70 * wobble
