@@ -1,5 +1,6 @@
 // The real ground of Troms: how it is cut out and turned, what is levelled for the sights and the houses, and whose it is.
 import * as T from 'three'
+import { known as answered } from '@/engine/answers'
 import { readBorder } from '@/engine/border'
 import { dice, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
@@ -63,7 +64,7 @@ const shape = (y: number, x: number, z: number) => {
 const first = read(shape), sites = LAWNS.map(({ x, z, r }) => [x, z, r + 0.4])
 
 /** Asked a hundred thousand times, so the answers are kept, for squares of 0.26. */
-const known = (f: (x: number, z: number) => boolean) => { const seen = new Map<number, boolean>(); return (x: number, z: number) => { const u = Math.round(x / 0.26), v = Math.round(z / 0.26), key = u * 4096 + v; let yes = seen.get(key); if (yes === undefined) seen.set(key, (yes = f(u * 0.26, v * 0.26))); return yes } }
+const known = (f: (x: number, z: number) => boolean) => { const seen = new Map<number, boolean>(); return answered((x: number, z: number) => { const u = Math.round(x / 0.26), v = Math.round(z / 0.26), key = u * 4096 + v; let yes = seen.get(key); if (yes === undefined) seen.set(key, (yes = f(u * 0.26, v * 0.26))); return yes }) }
 const mine = known(readBorder(border, first).own)
 /**
  * Whose ground it is. The border is drawn in the sea, a little roughly: a shore that sticks out over it is still ours, and so is the

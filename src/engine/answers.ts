@@ -14,6 +14,8 @@ const YES = 1e6 + 1, NO = 1e6
 
 let say: ((f: Ask, a: any[]) => number) | null = null
 let skip: ((made: boolean, make: () => void) => void) | null = null
+/** What this visit has asked for already, of all that is kept. */
+const had = new Set<object>()
 
 /** Wraps a question that is slow to work out and always has the same answer for the same numbers, and changes nothing. Outside the building of a place it is just the question. */
 export const known = <F extends Ask>(f: F): F => ((...a: any[]) => { if (!say) return f(...a); const v = say(f, a); return v === YES ? true : v === NO ? false : v }) as F
@@ -22,7 +24,8 @@ export const first = known((i: number, most: number, fits: (i: number) => boolea
 /** Makes something on the first visit and keeps it. The answers it took are passed over on the next one. */
 export function kept<X>(make: () => X): () => X {
   let it: { own: X } | undefined
-  return () => { const run = () => { it = { own: make() } }; if (say && skip) skip(!!it, run); else if (!it) run(); return it!.own }
+  const run = () => { it = { own: make() } }
+  return () => { if (say && skip && !had.has(run)) { had.add(run); skip(!!it, run) } else if (!it) run(); return it!.own }
 }
 /** A list of points that takes long to work out: a river, a road. Every point has the same few numbers. */
 export function points<P extends number[]>(size: P['length'], f: () => P[]): P[] {
@@ -58,6 +61,7 @@ export function record(build: () => void): Tape {
     values.push(-1); if (made) return
     make(); values[i] = values.length - i - 1; keeps = true
   }
+  had.clear()
   try { build() } finally { say = skip = null }
   return { values, spots, exact, keeps }
 }
@@ -78,6 +82,7 @@ export function replay({ values, spots }: Tape, build: () => void) {
     else if (n >= 0) make()
     else try { say = null; make() } finally { say = mine } // it was there already when the answers were written down
   }
+  had.clear()
   try { build() } finally { say = skip = null }
   if (i !== values.length) throw new Astray()
 }
