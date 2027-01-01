@@ -21,7 +21,8 @@ export default defineScene(place, {
     const track = course([[59.95, 10.4], [60.4, 9.9], [60.65, 8.9], [60.6, 7.9], [60.65, 7], [60.55, 6.2], [60.42, 5.65]]), route = course([[60.3, 4], [62.3, 2.9], [64, 6.4], [65.6, 10.4], [67, 11.4], [67.6, 10.6], [68.9, 12.7], [69.9, 16.4], [70.9, 21], [71.6, 25.6], [70.8, 31.2]])
     // Where the landmarks of the counties stand. Six of them are among mountains or on a shore, and get level ground.
     const doors = [...pages].flatMap(([name, at]) => { if (!at) return []; const v = raw.locate(...at); return [{ name, x: v.x, z: v.z }] }), xz = ({ x, z }: { x: number; z: number }): [number, number] => [x, z], flat = plots(raw.height, doors.filter(({ name }) => ['rogaland', 'vestland', 'more-romsdal', 'nordland', 'troms', 'vestfold'].includes(name)).map(xz))
-    const inland = waters(raw.locate, readTerrain(data as TerrainData, { ...look, shape: flat }).height, distance(track), [...doors, POLE].map(xz)), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => inland.shape(flat(y, x, z), x, z) })
+    let bare: typeof raw | undefined // only whoever works out the rivers needs it
+    const inland = waters(raw.locate, (x, z) => (bare ??= readTerrain(data as TerrainData, { ...look, shape: flat })).height(x, z), distance(track), [...doors, POLE].map(xz)), land = readTerrain(data as TerrainData, { ...look, shape: (y, x, z) => inland.shape(flat(y, x, z), x, z) })
     locate(land.locate)
     kit.island(root, { ...RIM, top: kit.water('#2d7ea8', '#79c7d6'), soil: '#2c6d92', rock: '#69707c' })
     const shires = counties(land.locate, land.height), earth = soil(land.locate)

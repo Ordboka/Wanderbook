@@ -1,5 +1,6 @@
 // The counties on the map of the country: each in its own green (or not so green), with a dashed line between them.
 import * as T from 'three'
+import { known } from '@/engine/answers'
 import { readBorder, rings, within } from '@/engine/border'
 import { TAU } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
@@ -31,7 +32,7 @@ export function counties(spot: (lat: number, lon: number) => T.Vector3, height: 
     draw(kit: Kit, parent: T.Object3D) {
       NAMES.forEach((name, i) => readBorder(data[name], { at, height }, 0.16).draw(kit, parent, {
         dash: 0.2, gap: 0.15, wide: 0.05, lift: 0.04,
-        inside: (x, z) => { let last = false; for (let k = 0; k < 8; k++) { const j = inside(x + Math.cos((k / 8) * TAU) * 0.2, z + Math.sin((k / 8) * TAU) * 0.2); if (j >= 0 && j < i) return false; last ||= j > i } return last },
+        inside: known((x: number, z: number) => { let last = false; for (let k = 0; k < 8; k++) { const j = inside(x + Math.cos((k / 8) * TAU) * 0.2, z + Math.sin((k / 8) * TAU) * 0.2); if (j >= 0 && j < i) return false; last ||= j > i } return last }),
       }))
     },
   }
