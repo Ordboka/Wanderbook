@@ -4,6 +4,7 @@ import { TAU, dice } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { pave } from '@/locations/norway/buskerud/kongsberg/ways'
+import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { doll, flag, home } from '../../../shared'
 import { COPPER, GOLD, SLATE, WHITE, chapman, domed, farm, hip, kastell, panes, ridge, seglora, stone, vasaMuseum, windmill } from '../models'
 import { fair } from './fair'
@@ -90,7 +91,7 @@ export function town(world: World3D) {
     if (n === 2 && x > 1 && Math.sin(x * 0.9 + 1) * Math.cos(z * 1.1) > 0.45) continue // open fields between the woods
     if (wet(x, z) < 0.16 || street(x, z) < 0.2) continue
     grown.add(c); k++; const h = 0.34 + 0.2 * dice(i, 5), y = ground(x, z) - 0.012
-    if (n === 2 && i % 4 === 1 && x > -6) oak(kit, root, x, z, h * 1.15, y, oakLeaves[i % 3]); else if (i % 7 === 2 && n !== 2) kit.spruce(root, x, z, h * 1.25, y, { color: '#4f8a55' }); else kit.tree(root, x, z, h, y, leaves[i % 4])
+    if (n === 2 && i % 4 === 1 && x > -6) oak(kit, root, x, z, h * 1.15, y, oakLeaves[i % 3]); else if (i % 7 === 2 && n !== 2) kit.spruce(root, x, z, h * 1.25, y, { color: '#4f8a55' }); else leafy(kit.tree(root, x, z, h, y, leaves[i % 4]))
   }
   people(kit, root)
 }
@@ -100,7 +101,7 @@ export function oak(kit: Kit, p: T.Object3D, x: number, z: number, h: number, y:
   const g = kit.group(p, x, y, z); g.scale.setScalar(h); g.rotation.y = x * 7
   kit.disk(g, '#6f5a48', 0.12, 0.4, 0, 0, 0, 0.07, 7); for (const s of [-1, 1]) kit.rod(g, '#6f5a48', [0, 0.3, 0], [s * 0.26, 0.58, s * 0.08], 0.035)
   for (const [a, b, c, r] of [[0, 0.78, 0, 0.3], [0.3, 0.64, 0.08, 0.24], [-0.3, 0.66, -0.06, 0.25], [0.04, 0.64, 0.28, 0.22], [-0.05, 0.66, -0.28, 0.22]]) kit.ball(g, colour, r, a, b, c, r * 0.78)
-  return g
+  return leafy(g)
 }
 
 /** Parapets and piers, and the four gods of Djurgårdsbron. */

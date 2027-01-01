@@ -6,6 +6,7 @@ export default defineLocation({
   also: ['Enskede', 'Johanneshov', 'Skogskyrkogården'],
   tagline: 'South of the stone city the metro comes up for air. Out here are apple trees, pines, two football clubs under one roof, and a very large white ball.',
   coords: [59.2964, 18.0685],
+  was: ['sweden/stockholm/stockholm#globen'],
   sights: {
     garden: {
       name: 'The same rent, with apples',
@@ -107,6 +108,19 @@ Hökarängen got something else before anybody in Sweden: a shopping street with
 
 The streets had to have names in a hurry. One part got the days of the week, and another got things for smokers. So you could live on a Wednesday, and have a friend among the tobacco.`,
       source: 'https://sv.wikipedia.org/wiki/Hökarängen',
+    },
+    globen: {
+      name: 'The sun is a sports hall',
+      at: [-0.34, -8.72, 2],
+      size: [1.6, 1.6],
+      icon: '☀️',
+      fact: 'Globen is an arena for ice hockey and concerts, and one of the biggest round buildings on Earth. It is also the Sun. All the planets are out there too, in the right size and at the right distance: the Earth is 65 centimetres across, and 7.6 kilometres away.',
+      more: `This is the Sweden Solar System, the biggest model of its kind in the world, on a scale of one to twenty million. Two professors in Stockholm began it, and it is still growing.
+
+Mercury is by the City Museum, 25 centimetres across. Mars is in a shopping centre. Jupiter, more than seven metres of it, belongs to a hotel at Arlanda airport. Neptune shines blue by a river in Söderhamn. Then comes a long stretch of nothing much, as there should be, and in Delsbo, 300 kilometres from here, stands Pluto. It is twelve centimetres wide. Whether it is a planet is somebody else’s problem.
+
+The edge of it all, where the wind from the Sun slows down, is in Kiruna, north of the Arctic Circle and 950 kilometres from here. Bring a sandwich.`,
+      source: 'https://en.wikipedia.org/wiki/Sweden_Solar_System',
     },
   },
   secrets: {

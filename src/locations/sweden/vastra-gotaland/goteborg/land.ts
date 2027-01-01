@@ -1,9 +1,11 @@
 // The ground of Göteborg: the river with its docks, the moat that still goes zigzag, the canal the Dutch left, and streets with rails in them.
 import * as T from 'three'
+import { known } from '@/engine/answers'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import { readRelief, type ReliefData } from '@/engine/relief'
 import { chart } from '@/locations/norway/buskerud/kongsberg/ways'
+import { laid, nearby, plots, quick } from './quick'
 import data from './relief.json'
 
 /** The rim, and the level of the town. The water is at 0. */
@@ -27,34 +29,34 @@ export const moat = line([[-7.55, 0.9], [-7.3, 0.2], [-7.15, -0.35], [-6.5, -0.6
 /** Stora Hamnkanalen, and Fattighusån that feeds it. */
 export const canal = line([[-10.75, -2.05], [-9.1, -0.6], [-7.55, 0.9], [-6.5, 1.75], [-4.2, 2.42], [-2, 2.95], [0.35, 3.5], [1.5, 4.2], [2.6, 4.92], [3.4, 5.6]])
 const creek = line([[-3.7, -17], [-4.6, -14.6], [-5.9, -12.1], [-6.7, -10.9], [-7.75, -9.5], [-8.7, -7.9], [-9.7, -5.6], [-10.75, -2.05]]), save = line([[-19.5, -0.6], [-17.2, 2.9], [-15.7, 4], [-14.4, 5.2], [-13.2, 5.9]]), kville = line([[-0.3, 10.9], [0.5, 12], [-1.2, 13.2], [-3, 14.3], [-3.7, 16], [-4, 19]])
-const THIN: [T.CatmullRomCurve3, number, number][] = [[moat, 0.19, 360], [canal, 0.17, 260], [creek, 0.12, 220], [save, 0.12, 140], [kville, 0.09, 140]], drops = THIN.map(([c, w, n]) => [c.getSpacedPoints(n), w] as const)
+const THIN: [T.CatmullRomCurve3, number, number][] = [[moat, 0.19, 360], [canal, 0.17, 260], [creek, 0.12, 220], [save, 0.12, 140], [kville, 0.09, 140]], drops = nearby(THIN.flatMap(([c, w, n]) => c.getSpacedPoints(n).map(({ x, z }) => ({ x, z, w }))))
 /** Pits of water with nothing but themselves in them: the ponds of Slottsskogen. [x, z, how wide] */
 export const PONDS: [number, number, number][] = [[9.55, -8.25, 0.28], [11.25, -7.6, 0.36], [12.45, -6.5, 0.26]]
 /** How far it is to the shore: above zero on land, below zero in the water. */
 export function shore(x: number, z: number) {
   let d = 1e9, sea = false
   for (let i = 0, j = RIVER.length - 1; i < RIVER.length; j = i++) {
-    const [ax, az] = RIVER[j], [bx, bz] = RIVER[i], ux = bx - ax, uz = bz - az, q = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1)))
-    d = Math.min(d, Math.hypot(x - ax - ux * q, z - az - uz * q)); if (az > z !== bz > z && x < ax + ((z - az) * ux) / uz) sea = !sea
+    const [ax, az] = RIVER[j], [bx, bz] = RIVER[i], ux = bx - ax, uz = bz - az; if (az > z !== bz > z && x < ax + ((z - az) * ux) / uz) sea = !sea
+    if (Math.min(ax, bx) - x > d || x - Math.max(ax, bx) > d || Math.min(az, bz) - z > d || z - Math.max(az, bz) > d) continue
+    const q = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1))); d = Math.min(d, Math.hypot(x - ax - ux * q, z - az - uz * q))
   }
-  let e = sea ? -d : d; for (const [pts, w] of drops) for (const p of pts) e = Math.min(e, Math.hypot(p.x - x, p.z - z) - w); for (const [a, b, r] of PONDS) e = Math.min(e, Math.hypot(a - x, b - z) - r)
+  let e = sea ? -d : d; drops(x, z, (p) => { e = Math.min(e, Math.hypot(p.x - x, p.z - z) - p.w) }, () => e + 0.19); for (const [a, b, r] of PONDS) e = Math.min(e, Math.hypot(a - x, b - z) - r)
   return e
 }
 const raw = readRelief(data as ReliefData, { perKm: 1, rise: 1, rim: 99, center: CENTER as [number, number], away: AWAY, soft: 2 })
 const metres = (x: number, z: number) => { const r = Math.hypot(x, z) || 1e-6, km = NEAR * (Math.exp(r / WIDE) - 1), u = (x / r) * km, v = (z / r) * km, o = km * 0.05 + 0.03; let m = raw.metres(u, v) * 2; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) m += raw.metres(u + a * o, v + b * o); return m / 6 }
 
 /** Where the finds are. */
-export const POSEIDON: P2 = [-4.1, -8.75], MOON: P2 = [-1.75, -9.5], KING: P2 = [-3.3, 4.06], FISH: P2 = [5.62, -1.5], HAGA: P2 = [7.35, -3.55], PARK: P2 = [-8.55, -11.35], SHIP: P2 = [10.9, 2.36], SLICER: P2 = [1.95, 4.5], FACTORY: P2 = [9.7, 11.1], FORT: P2 = [7.75, -5.75], CASTLE: P2 = [17.45, 2.0]
+export const POSEIDON: P2 = [-4.1, -8.75], MOON: P2 = [-1.75, -9.5], KING: P2 = [-3.3, 4.06], FISH: P2 = [5.62, -1.5], RAIN: P2 = [7.42, -3.58], PARK: P2 = [-8.55, -11.35], SHIP: P2 = [10.9, 2.36], ULLEVI: P2 = [-7.6, -5.05], HEDEN: P2 = [-5.75, -5.55], PLAN: P2 = [1.3, 5.3], SPECIAL: P2 = [-4.35, 11.3], LATE: P2 = [-2.75, 10.15], FORT: P2 = [7.75, -5.75], CASTLE: P2 = [17.45, 2.0]
 /** Level ground: [x, z, how far, how high, how long the slope]. */
-const SITES: [number, number, number, number, number][] = [[0, 0.5, 6.2, G, 1.5], [HAGA[0], HAGA[1], 1.25, G, 0.7], [-4.1, -9.2, 1.7, G + 0.12, 1.1], [MOON[0], MOON[1], 0.95, G + 0.12, 0.7], [PARK[0], PARK[1], 1.35, G, 0.8], [-5.75, -10.6, 0.75, G, 0.6], [FACTORY[0], FACTORY[1], 1.6, G, 0.9], [-7.2, 3.6, 2.2, G, 1]]
+const SITES: [number, number, number, number, number][] = [[0, 0.5, 6.2, G, 1.5], [RAIN[0], RAIN[1], 1.5, G, 0.8], [-4.1, -9.2, 1.7, G + 0.12, 1.1], [MOON[0], MOON[1], 0.95, G + 0.12, 0.7], [PARK[0], PARK[1], 1.35, G, 0.8], [-5.75, -10.6, 0.75, G, 0.6], [SPECIAL[0], SPECIAL[1], 1.15, G, 0.7], [LATE[0], LATE[1], 1.1, G, 0.4], [-6.7, -5.3, 1.9, G, 0.9], [-7.2, 3.6, 2.2, G, 1]]
 export const hills = (x: number, z: number) => { let y = G - 0.02 + Math.max(0, metres(x, z) - 9) * 0.0125; for (const [a, b, r, h, soft] of SITES) y = lerp(h, y, ramp(Math.hypot(x - a, z - b), r, r + soft)); y = Math.max(y, G + 0.62 * (1 - ramp(Math.hypot(x - FORT[0], (z - FORT[1]) * 1.05), 0.34, 0.95))); return lerp(Math.min(y, G), y, ramp(wet(x, z), 0.2, 1.3)) }
-const known = new Map<string, number>()
-export const wet = (x: number, z: number) => { const k = `${x.toFixed(2)},${z.toFixed(2)}`; let d = known.get(k); if (d === undefined) known.set(k, (d = shore(x, z))); return d }
-export const height = (x: number, z: number) => lerp(-0.25, ways.bed(x, z, hills(x, z)), ramp(wet(x, z), -0.1, 0.12))
+export const wet = known(shore)
+export const height = known((x: number, z: number) => lerp(-0.25, ways.bed(x, z, hills(x, z)), ramp(wet(x, z), -0.1, 0.12)))
 
 const bridge = (at: P2, up: number, open: number, slope: number, over = false) => ({ at, up, open, slope, over })
 /** Streets and rails, after the map. The names with t in front have trams in them. */
-export const ways = chart({
+export const ways = quick(chart({
   tave: { half: 0.15, line: [[-4.02, -7.75], [-4, -6.4], [-4, -4.4], [-4, -2.8], [-4.05, -1], [-4.25, 1], [-4.28, 2.4], [-4.25, 4], [-4.2, 5.7]] },
   this: { half: 0.14, line: [[-4.2, 5.7], [-5.2, 5.85], [-6.2, 6.1], [-6.1, 7], [-5.6, 8.1], [-4.95, 9.3], [-4.4, 10.3], [-3.3, 10.75], [-1.3, 11.5], [1.4, 11.3], [4, 10.35], [5.6, 9.45], [7.4, 8.05], [8.8, 7.25]], lifts: [bridge([-5.62, 8.05], 0.24, 0.55, 0.75)] },
   tcanal: { half: 0.14, line: [[-12.6, 1.35], [-11.2, 1.15], [-9.3, 1.55], [-8.3, 1.3], [-7.4, 1.6], [-6.3, 2.2], [-4.27, 2.86], [-2, 3.32]] },
@@ -76,7 +78,8 @@ export const ways = chart({
   factory: { half: 0.13, line: [[6.6, 9.4], [6.9, 11], [7.6, 12.6], [9.4, 13.4], [12, 13.2], [14.6, 12.1]] },
   sahl: { half: 0.13, line: [[12.3, -9.4], [13.6, -10.6], [14.6, -12.4]] },
   rail: { rail: true, line: [[-8.2, 3.35], [-9.6, 3.5], [-11, 3.85], [-13, 4.0], [-15, 3.4], [-17.2, 2.4], [-20, 1.2]] },
-}, (x, z) => hills(x, z), (x, z, h) => wet(x, z) < 0.1 + h * 0.4)
+}, (x, z) => hills(x, z), (x, z, h) => wet(x, z) < 0.1 + h * 0.4))
+export const fresh = laid(ways)
 export const TRAMS = ways.all.filter((w) => w.name[0] === 't')
 
 /** Where nobody may build or plant: [x, z, half the width, half the depth]. */
@@ -84,10 +87,10 @@ export const KEEP: [number, number, number, number][] = [
   [10.05, -6.75, 0.62, 0.62], // the way into Haga & Linné: the whale, where his museum is
   [2.0, 1.65, 0.66, 0.7], // and into Inom Vallgraven
   [9.36, 8.12, 0.64, 0.66], // and Hisingen
-  [POSEIDON[0], -9.4, 1.75, 1.75], [MOON[0], MOON[1], 0.8, 0.95], [KING[0], 3.85, 0.85, 0.72], [-2.25, 3.85, 0.22, 0.3], [-3.45, 4.85, 0.7, 0.3], [FISH[0], FISH[1], 0.75, 0.75], [6.0, -0.35, 0.5, 0.6], [HAGA[0], HAGA[1] + 0.15, 1.0, 0.75], [PARK[0], PARK[1], 1.35, 1.1], [-5.85, -10.7, 0.75, 1.5], [SHIP[0], 1.7, 1.5, 0.7], [SLICER[0], SLICER[1], 0.75, 0.7], [FACTORY[0], FACTORY[1], 1.6, 1.2], [FORT[0], FORT[1], 0.6, 0.55],
-  [-2.3, 6.8, 0.95, 0.6], [-5.35, 7.05, 0.5, 0.45], [-5.35, 4.1, 0.85, 1.35], [-7.3, 3.4, 1.05, 0.8], [-1.55, 0.7, 0.85, 0.5], [-1.45, 4.22, 0.45, 0.35], [-1.4, 5.1, 0.65, 0.35], [-7, -8.4, 0.75, 0.5], [-10.25, -3.35, 0.45, 0.8], [-6.9, -2, 0.75, 0.9], [-4.65, -4, 0.35, 0.35], [4.1, -5.6, 0.6, 0.35], [1.0, -8.35, 0.7, 0.4], [11.8, -0.4, 0.65, 0.45], [10.15, -2.3, 0.6, 0.45], [12.4, 1.95, 0.35, 0.35], [7.45, 7.12, 0.5, 0.45], [-4, -5.5, 0.65, 0.66], [3.35, 4.95, 0.7, 0.4], [9.1, 1.2, 0.9, 0.5], [14.1, 5, 0.75, 0.55], [14, 1.6, 0.6, 0.4], [11.2, -7.5, 1.6, 1.8], [-11.7, 2.5, 0.4, 0.4], [9.12, 7.08, 0.42, 0.42], [-5.4, -1.7, 0.35, 0.5], [-4.05, -7.05, 0.95, 0.6], [MOON[0], -8.2, 0.62, 0.55], [FACTORY[0], 12.6, 1.25, 0.55], [PARK[0], -9.45, 1.25, 0.9], [5.75, 0.25, 0.95, 0.65], [7.75, -2.35, 0.45, 0.5], [6.95, -2.75, 0.5, 0.3], [-4.6, -1.45, 0.6, 0.45],
+  [POSEIDON[0], -9.4, 1.75, 1.75], [MOON[0], MOON[1], 0.8, 0.95], [KING[0], 3.85, 0.85, 0.72], [-2.25, 3.85, 0.22, 0.3], [-3.45, 4.85, 0.7, 0.3], [FISH[0], FISH[1], 0.75, 0.75], [6.0, -0.35, 0.5, 0.6], [RAIN[0], RAIN[1] + 0.15, 1.05, 0.8], [PARK[0], PARK[1], 1.35, 1.1], [-5.85, -10.7, 0.75, 1.5], [SHIP[0], 1.7, 1.5, 0.7], [PLAN[0], PLAN[1] - 0.15, 0.95, 0.75], [SPECIAL[0], SPECIAL[1] + 0.3, 1.15, 0.95], [LATE[0] + 0.05, LATE[1] + 0.2, 1.1, 0.7], [ULLEVI[0], -4.75, 0.72, 1.3], [HEDEN[0], HEDEN[1] + 0.05, 1.05, 0.78], [-5.9, -4.6, 1.1, 0.25], [FORT[0], FORT[1], 0.6, 0.55],
+  [-2.3, 6.8, 0.95, 0.6], [-5.35, 7.05, 0.5, 0.45], [-5.35, 4.1, 0.85, 1.35], [-7.3, 3.4, 1.05, 0.8], [-1.55, 0.7, 0.85, 0.5], [-1.45, 4.22, 0.45, 0.35], [-1.4, 5.1, 0.65, 0.35], [-7, -8.4, 0.75, 0.5], [-6.9, -2, 0.75, 0.9], [-4.65, -4, 0.35, 0.35], [4.1, -5.6, 0.6, 0.35], [1.0, -8.35, 0.7, 0.4], [11.8, -0.4, 0.65, 0.45], [10.15, -2.3, 0.6, 0.45], [12.4, 1.95, 0.35, 0.35], [7.45, 7.12, 0.5, 0.45], [-4, -5.5, 0.65, 0.66], [3.35, 4.95, 0.7, 0.4], [9.1, 1.2, 0.9, 0.5], [14.1, 5, 0.75, 0.55], [14, 1.6, 0.6, 0.4], [11.2, -7.5, 1.6, 1.8], [-11.7, 2.5, 0.4, 0.4], [9.12, 7.08, 0.42, 0.42], [-5.4, -1.7, 0.35, 0.5], [-4.05, -7.05, 0.95, 0.6], [MOON[0], -8.2, 0.62, 0.55], [PARK[0], -9.45, 1.25, 0.9], [5.75, 0.25, 0.95, 0.65], [7.75, -2.35, 0.45, 0.5], [6.95, -2.75, 0.5, 0.3], [-4.6, -1.45, 0.6, 0.45],
 ]
-export const kept = (x: number, z: number, r: number) => KEEP.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r)
+export const kept = plots(KEEP)
 
 const GRID = 0.18, N = Math.ceil(R / GRID), corner = (i: number, j: number): P2 => { const x = i * GRID, z = j * GRID, d = Math.hypot(x, z), rim = R - 0.02; return d > rim ? [(x * rim) / d, (z * rim) / d] : [x, z] }
 /** The island in flat facets. Returns the height of the ground as it is drawn. */

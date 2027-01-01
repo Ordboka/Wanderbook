@@ -6,6 +6,7 @@ export default defineLocation({
   also: ['Söder'],
   tagline: 'The island on the cliff. It used to be for those who could not afford the rest of town. They kept the view to themselves for as long as they could.',
   coords: [59.3133, 18.0775],
+  was: ['sweden/stockholm/stockholm#lift'],
   sights: {
     katarina: {
       name: '52,000 nails, by hand',
@@ -105,6 +106,17 @@ There was a stable with room for nearly 200 horses, on three floors, people say.
 
 When the beer had gone, the city wanted to pull everything down and build flats. But one of the halls had become a place to dance, six evenings a week. Its owner printed stickers by the ten thousand: “Demand that the brewery stays!” After the election in 1976 it did. The dancing stayed too.`,
       source: 'https://sv.wikipedia.org/wiki/M%C3%BCnchenbryggeriet',
+    },
+    lift: {
+      name: 'Five öre up, three öre down',
+      icon: '🛗',
+      fact: 'Söder stands on a cliff, and the rest of town does not. In 1883 a lift was put up at Slussen, for people who were tired of stairs. It ran on steam. Going up cost five öre and going down three, since going down you can almost manage by yourself.',
+      more: `It is called Katarinahissen. It was built by an engineer called Knut Lindmark. In the first month some 1,500 people used it every day, and they probably said the same as people say in lifts now. In 1915 it went over to electricity.
+
+The one you see is from 1936, when the whole square was built again to make room for cars. The black tower is new, and the idea is the same: up, and over a footbridge to the top of the cliff. The view has always been the real reason to pay.
+
+Slussen means “the lock”. This is where the lake becomes the sea. The lake is usually the higher one, by less than a metre, so nobody has suggested a lift.`,
+      source: 'https://en.wikipedia.org/wiki/Katarina_Elevator',
     },
   },
   secrets: {

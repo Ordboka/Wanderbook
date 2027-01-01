@@ -4,9 +4,21 @@ import { TAU, dice } from '@/engine/ease'
 import type { Kit, P2, P3, Paint } from '@/engine/kit'
 import { railcar } from '@/locations/norway/vehicles'
 import { flag } from '../../shared'
+import { leafy } from './quick'
 
 type P = T.Object3D
 export const WHITE = '#f6f2e8', BRICK = '#e0b765', COPPER = '#7fb09a', TRAM = '#2f9fdc', DARK = '#3f434e', GOLD = '#e8b440', BRONZE = '#5d8f7c', GRANITE = '#aba6a0', PLANK = '#b98a5c'
+
+/** The same kit, but windows become one sheet of panes for each wall. There are more windows than anything else in here, and as boxes they took longer to put up than the rest of the town. */
+export function glazier(kit: Kit) {
+  const sheets = new Map<T.Object3D, Map<Paint, number[]>>(), small: Kit['box'] = (p, c, w, h, d, x = 0, y = 0, z = 0) => {
+    if (d > 0.021 || w > 0.2 || z <= 0) return kit.box(p, c, w, h, d, x, y, z)
+    const at = sheets.get(p) ?? new Map<Paint, number[]>(); sheets.set(p, at); const pts = at.get(c) ?? []; at.set(c, pts); const f = z + d / 2; pts.push(x - w / 2, y, f, x + w / 2, y, f, x + w / 2, y + h, f, x - w / 2, y + h, f); return NONE
+  }
+  const done = () => { for (const [p, at] of sheets) for (const [c, pts] of at) { const n = pts.length / 12, g = new T.BufferGeometry(), up = new Float32Array(n * 12), uv = new Float32Array(n * 8), index: number[] = []; for (let i = 0; i < n * 4; i++) up[i * 3 + 2] = 1; for (let i = 0; i < n * 4; i += 4) index.push(i, i + 1, i + 2, i, i + 2, i + 3); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('normal', new T.BufferAttribute(up, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(index); kit.mesh(p, g, c) } sheets.clear() }
+  return { kit: { ...kit, box: small } as Kit, done }
+}
+const NONE = new T.Mesh() as T.Mesh<T.BufferGeometry, T.Material>
 
 /** Rows of windows on a wall that looks along +z. */
 const rows = (kit: Kit, g: P, w: number, z: number, ys: number[], n: number, [a, b]: P2, trim: Paint = WHITE) => { for (const y of ys) for (let i = 0; i < n; i++) { const x = ((i + 0.5) / n - 0.5) * w; kit.box(g, trim, a + 0.018, b + 0.02, 0.012, x, y - 0.01, z); kit.box(g, dice(i, y * 9 + w) > 0.5 ? kit.window : kit.windowOff, a, b, 0.02, x, y, z) } }
@@ -19,7 +31,7 @@ const arch = (w: number, h: number): P2[] => [[-w / 2, 0], [w / 2, 0], [w / 2, h
 
 const LEAVES = ['#e09a34', '#d9782e', '#c9562c', '#e8bd48', '#b8a640', '#8fa04a', '#dba03a', '#a8752f']
 /** A lime tree in October, in whatever colour it has got to. */
-export function autumn(kit: Kit, p: P, x: number, z: number, h: number, y: number, c = LEAVES[Math.floor(dice(x, z) * 8)]) { const g = kit.tree(p, x, z, h, y, c); if (dice(z, x) > 0.45) kit.disk(p, c, h * 0.3, 0.006, x + 0.03, y + 0.012, z + 0.02, h * 0.28, 9); return g }
+export function autumn(kit: Kit, p: P, x: number, z: number, h: number, y: number, c = LEAVES[Math.floor(dice(x, z) * 8)]) { const g = leafy(kit.tree(p, x, z, h, y, c)); if (dice(z, x) > 0.45) kit.disk(p, c, h * 0.3, 0.006, x + 0.03, y + 0.012, z + 0.02, h * 0.28, 9); return g }
 
 /** A house in the stone town: yellow brick or plaster, four or five floors, and a roof of tiles or green copper. */
 export function stone(kit: Kit, p: P, wall: string, w: number, h: number, d: number, i: number) {
@@ -117,8 +129,8 @@ export function spire(kit: Kit, p: P, wall: string, roof: string, size = 1, tall
 export function mastChurch(kit: Kit, p: P) { const g = kit.group(p), c = '#a5563f'; kit.box(g, GRANITE, 1.0, 0.08, 0.5); kit.box(g, c, 0.76, 0.24, 0.36, -0.1, 0.05, 0); gable(kit, g, '#b0624a', 0.8, 0.5, 0.26, 0.28).position.x = -0.1; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(g, kit.window, 0.045, 0.11, 0.014, -0.36 + i * 0.17, 0.13, s * 0.181); const t = kit.group(g, 0.36, 0.05, 0); kit.box(t, c, 0.24, 0.86, 0.24); for (let a = 0; a < 4; a++) { const q = kit.group(t); q.rotation.y = (a * Math.PI) / 2; for (const x of [-0.05, 0.05]) kit.cut(q, DARK, arch(0.05, 0.13), 0.012, x, 0.62, 0.12); kit.disk(q, WHITE, 0.036, 0.012, 0, 0.53, 0.12, 0.036, 14).rotation.x = Math.PI / 2 } hip(kit, t, '#b0624a', 0.29, 0.29, 0.14, 0.86, 0.35); kit.box(t, c, 0.09, 0.07, 0.09, 0, 0.99, 0); hip(kit, t, COPPER, 0.11, 0.11, 0.12, 1.06, 0.05); return g }
 /** Kronhuset, 1654: the oldest house in town, Dutch in every brick. */
 export function kronhuset(kit: Kit, p: P) { const g = kit.group(p), c = '#a8543c'; kit.box(g, c, 0.9, 0.36, 0.34); hip(kit, g, '#8e4b3c', 0.95, 0.39, 0.28, 0.36, 0.52); around(kit, g, 0.9, 0.34, [0.06, 0.17, 0.27], 7, 3, [0.042, 0.06]); kit.box(g, '#5b4334', 0.1, 0.14, 0.02, 0, 0, 0.17); return g }
-/** Ullevi: a rim that goes up and down like the shoulders of a singing crowd. */
-export function ullevi(kit: Kit, p: P) { const g = kit.group(p), n = 40; kit.disk(g, '#5fa34e', 0.27, 0.02, 0, 0.02, 0, 0.27, 30).scale.z = 1.7; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, h = 0.17 + 0.13 * Math.cos(a) ** 2, q = kit.group(g, Math.cos(a) * 0.36, 0, Math.sin(a) * 0.62); q.rotation.y = -a + Math.PI / 2; kit.cut(q, '#d9dcdc', [[-0.055, 0], [0.055, 0], [0.055, h], [-0.055, h]], 0.03, 0, 0, 0.03); kit.box(q, i % 2 ? '#3f78b5' : '#5a90c8', 0.1, 0.03, 0.13, 0, h * 0.45, -0.05).rotation.x = -0.6; kit.box(q, '#f2f4f2', 0.1, 0.012, 0.17, 0, h, -0.02).rotation.x = 0.16 } for (const [x, z] of [[-0.4, -0.55], [0.4, -0.55], [-0.4, 0.55], [0.4, 0.55]]) { kit.rod(g, '#dfe3e4', [x, 0, z], [x * 0.9, 0.62, z * 0.9], 0.012); kit.box(g, kit.glow('#fff6d8', '#e8ecec'), 0.09, 0.06, 0.03, x * 0.9, 0.6, z * 0.9) } return g }
+/** Ullevi: a rim that goes up and down like the shoulders of a singing crowd. The four `pylons` with the lamps stand on their own feet. */
+export function ullevi(kit: Kit, p: P) { const g = kit.group(p), n = 40; kit.disk(g, '#5fa34e', 0.27, 0.02, 0, 0.02, 0, 0.27, 30).scale.z = 1.7; for (let i = 0; i < n; i++) { const a = (i / n) * TAU, h = 0.17 + 0.13 * Math.cos(a) ** 2, q = kit.group(g, Math.cos(a) * 0.36, 0, Math.sin(a) * 0.62); q.rotation.y = -a + Math.PI / 2; kit.cut(q, '#d9dcdc', [[-0.055, 0], [0.055, 0], [0.055, h], [-0.055, h]], 0.03, 0, 0, 0.03); kit.box(q, i % 2 ? '#3f78b5' : '#5a90c8', 0.1, 0.03, 0.13, 0, h * 0.45, -0.05).rotation.x = -0.6; kit.box(q, '#f2f4f2', 0.1, 0.012, 0.17, 0, h, -0.02).rotation.x = 0.16 } const pylons = [[-0.4, -0.55], [0.4, -0.55], [-0.4, 0.55], [0.4, 0.55]].map(([x, z]) => { const q = kit.live(g, x, 0, z); kit.rod(q, '#dfe3e4', [0, 0, 0], [-x * 0.1, 0.62, -z * 0.1], 0.012); kit.box(q, kit.glow('#fff6d8', '#e8ecec'), 0.09, 0.06, 0.03, -x * 0.1, 0.6, -z * 0.1); return q }); return Object.assign(g, { pylons }) }
 /** The palm house in Trädgårdsföreningen: iron and glass, and the only warm spot in October. */
 export function palmHouse(kit: Kit, p: P) { const g = kit.group(p), glass = kit.glow('#ffe7a8', '#cfe6ea', 0.7), rib = '#f7f8f4', vault = (w: number, h: number): P2[] => Array.from({ length: 11 }, (_, i): P2 => { const a = (i / 10) * Math.PI; return [Math.cos(a) * w, h + Math.sin(a) * w] }).concat([[-w, 0], [w, 0]] as P2[]); const mid = kit.group(g); kit.cut(mid, glass, vault(0.2, 0.26), 0.46); for (let i = 0; i <= 5; i++) kit.cut(mid, rib, vault(0.204, 0.262), 0.01, 0, 0, -0.23 + i * 0.092).scale.setScalar(1.01); for (const s of [-1, 1]) { const w = kit.group(g, s * 0.36, 0, 0); w.rotation.y = Math.PI / 2; kit.cut(w, glass, vault(0.13, 0.12), 0.34); for (let i = 0; i <= 4; i++) kit.cut(w, rib, vault(0.133, 0.122), 0.01, 0, 0, -0.17 + i * 0.085) } return g }
 /** The Seaman's Tower: a woman of bronze on top of 43 metres, looking for somebody who has not come home. */
@@ -208,3 +220,10 @@ export function rabbit(kit: Kit, p: P, coat = '#4fae5a', vest = '#e8639a') {
 export function umbrella(kit: Kit, p: P, c: string, r = 0.2) { const g = kit.live(p); kit.rod(g, '#4a4038', [0, -0.02, 0], [0, 0.26, 0], 0.008); kit.lathe(g, c, [[r, 0.17], [r * 0.82, 0.225], [r * 0.45, 0.262], [0, 0.275]], 0, 0, 0, 10); kit.lathe(g, '#3a3d47', [[0, 0.268], [r * 0.45, 0.255], [r * 0.8, 0.218], [r * 0.99, 0.168]], 0, 0, 0, 10); return g }
 /** A codfish, .3 long, along +x. */
 export function cod(kit: Kit, p: P, c = '#8f9a86') { const g = kit.live(p); kit.ball(g, c, 0.13, 0, 0, 0, 0.05, 0.036); kit.ball(g, '#e9e6d8', 0.11, 0.01, -0.016, 0, 0.036, 0.032); const tail = kit.live(g, -0.11, 0, 0); kit.cut(tail, c, [[0.01, 0], [-0.075, 0.05], [-0.05, 0], [-0.075, -0.05]], 0.012); for (const x of [-0.05, 0.01, 0.06]) kit.cut(g, c, [[x - 0.025, 0.035], [x + 0.02, 0.04], [x - 0.02, 0.075]], 0.008); for (const s of [-1, 1]) { kit.ball(g, '#ffffff', 0.013, 0.09, 0.012, s * 0.028, 0.013, 0.008); kit.ball(g, '#16181d', 0.007, 0.093, 0.012, s * 0.035) } const jaw = kit.live(g, 0.1, -0.014, 0); kit.ball(jaw, '#d9d6c6', 0.034, 0.012, -0.006, 0, 0.013, 0.022); return Object.assign(g, { tail, jaw }) }
+/** Gustav II Adolf, .5 from boots to feather. He has a moustache, a plan, and one arm out. Faces +z. */
+export function gustav(kit: Kit, p: P, c: string, dark: string, whole = true) {
+  const k = kit.live(p); for (const s of [-1, 1]) { kit.rod(k, c, [s * 0.036, 0, s * 0.02], [s * 0.032, 0.17, 0], 0.024); kit.ball(k, c, 0.026, s * 0.038, 0.012, s * 0.02 + 0.02, 0.014, 0.042) } kit.lathe(k, c, [[0.075, 0], [0.085, 0.03], [0.06, 0.09], [0.075, 0.16], [0.03, 0.2]], 0, 0.14, 0, 12); kit.cut(k, dark, [[-0.09, 0], [0.09, 0], [0.065, 0.3], [-0.065, 0.3]], 0.03, 0, 0.03, -0.06); kit.disk(k, c, 0.066, 0.02, 0, 0.325, 0, 0.05, 14); kit.ball(k, c, 0.042, 0, 0.375, 0.004, 0.05); kit.cone(k, c, 0.012, 0.035, 0, 0.32, 0.036, 5).rotation.x = 2.6; for (const s of [-1, 1]) kit.rod(k, dark, [0, 0.362, 0.046], [s * 0.032, 0.37, 0.036], 0.005)
+  kit.disk(k, dark, 0.085, 0.012, 0, 0.408, 0, 0.09, 16); kit.disk(k, dark, 0.048, 0.04, 0, 0.415, 0, 0.042, 14); if (whole) kit.tube(k, c, [[0.03, 0.44, -0.01], [0.07, 0.48, -0.05], [0.09, 0.43, -0.09]], 0.012)
+  // This is the arm it is all about.
+  kit.rod(k, c, [-0.07, 0.3, 0], [-0.115, 0.255, 0.085], 0.024); kit.rod(k, c, [-0.115, 0.255, 0.085], [-0.1, 0.2, 0.17], 0.02); kit.ball(k, c, 0.022, -0.1, 0.195, 0.178); if (whole) kit.rod(k, c, [-0.1, 0.19, 0.185], [-0.098, 0.15, 0.225], 0.008); kit.rod(k, c, [0.07, 0.3, 0], [0.115, 0.22, -0.01], 0.022); kit.rod(k, c, [0.115, 0.22, -0.01], [0.07, 0.17, 0.05], 0.019); kit.rod(k, dark, [0.075, 0.19, 0.05], whole ? [0.13, 0.05, -0.12] : [0.115, 0.09, -0.07], 0.007); return k
+}

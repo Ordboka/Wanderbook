@@ -6,10 +6,12 @@ import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { bus as anyBus } from '@/locations/norway/vehicles'
+import { leafy, plots } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
+import { first, known } from '@/engine/answers'
 import { doll, flag, home } from '../../../shared'
 import { bus, train } from '../../../vehicles'
 import { steamer, yacht } from '../../models'
-import { COPPER, SLATE, WHITE, domed, ferry, hip, lift, lilac, liner, old, panes, ridge, stone } from '../models'
+import { COPPER, SLATE, WHITE, domed, ferry, hip, lilac, liner, old, panes, ridge, stone } from '../models'
 import { G, R, SQ, ground, out, soder, street, ways, wet } from './ground'
 
 type Env = Pick<World3D, 'kit' | 'root' | 'every'>
@@ -20,9 +22,9 @@ export const green = (x: number, z: number) => !soder(x, z) ? z < 8 || x < -4 : 
 const KEEP: [number, number, number, number][] = [
   [-3.9, 5.6, 1.1, 1.05], [-3.9, 6.7, 0.5, 0.3], [-12.1, 2.9, 1.0, 0.75], [16.6, -0.75, 1.2, 1.15], [17.5, 5.3, 0.85, 0.75], [17.5, 6.1, 0.7, 0.5], [13.3, 7.8, 1.15, 0.75], [-0.8, 3.45, 0.85, 0.65], [-0.8, 4.75, 0.75, 0.8], [-15.5, 2.95, 0.75, 0.65], [3.8, 2.2, 1.55, 1.25], [10.1, 9.45, 0.98, 0.5],
   [-9.05, 5.45, 0.75, 0.75], [3.7, -4.45, 0.85, 0.65], [3.7, -5.6, 0.85, 0.85], [-10.5, 2.75, 0.6, 0.65], [3.8, 3.8, 0.8, 0.7], [-1.3, 7.75, 0.75, 0.55], [1.23, 8.75, 0.5, 0.42], [-2.75, 6.95, 0.45, 0.5], [-10.75, 1.3, 0.85, 0.55],
-  [-9.9, -0.7, 0.75, 0.75], [4.7, 8.45, 0.75, 0.45], [-0.1, -1.35, 0.45, 0.42], [2.85, 10.35, 0.38, 0.2], [-3.1, 7.25, 0.55, 0.3], [-8.45, 7.06, 0.7, 0.2], [0.35, 9.0, 0.35, 0.55], [2.3, 2.95, 0.3, 0.3], [-0.35, 7.25, 0.42, 0.3], [-2.2, 7.9, 0.2, 0.25], [10.9, -3.3, 1.2, 0.45], [0.55, 2.4, 0.5, 0.35], [-7.3, -1.2, 0.35, 0.3], [18.0, 0.1, 0.5, 0.5], [3.95, 10.25, 0.5, 0.45], [14.4, -1.25, 0.5, 0.4],
+  [-9.9, -0.7, 0.75, 0.75], [4.7, 8.45, 0.75, 0.45], [-0.1, -1.35, 0.45, 0.42], [2.85, 10.35, 0.38, 0.2], [-3.1, 7.25, 0.55, 0.3], [-8.45, 7.06, 0.7, 0.2], [0.35, 9.0, 0.35, 0.55], [0.55, 9.6, 1.0, 0.85], [2.3, 2.95, 0.3, 0.3], [-0.35, 7.25, 0.42, 0.3], [-2.2, 7.9, 0.2, 0.25], [10.9, -3.3, 1.2, 0.45], [0.55, 2.4, 0.5, 0.35], [-7.3, -1.2, 0.35, 0.3], [18.0, 0.1, 0.5, 0.5], [3.95, 10.25, 0.5, 0.45], [14.4, -1.25, 0.5, 0.4],
 ]
-export const kept = (x: number, z: number, r: number) => KEEP.some(([a, b, w, d]) => Math.abs(x - a) < w + r && Math.abs(z - b) < d + r)
+export const kept = plots(KEEP)
 const PLASTER = ['#e9c078', '#d99a62', '#efdcb0', '#c9785a', '#e6b98c', '#f0e3c4', '#dba86a', '#b86a4c', '#d9cdb2', '#e3b06a'], ROOFS = ['#4b5058', '#8c4a38', '#5f6a66', '#55524f', '#a35a40', '#6fa08c'], EARTH = ['#e3a64a', '#d98a4a', '#c9683f', '#eebf62', '#b95a3c', '#f0cf8a']
 
 export function town(env: Env) {
@@ -38,25 +40,29 @@ export function town(env: Env) {
   { const g = put(kit.group(root), [-8.47, 7.0], -0.35); kit.box(g, '#a5523a', 1.15, 0.4, 0.3); for (let i = 0; i < 11; i++) for (const y of [0.05, 0.17, 0.28]) kit.box(g, kit.window, 0.055, 0.075, 0.31, -0.5 + i * 0.1, y, 0); kit.box(g, '#5a4a44', 1.18, 0.03, 0.33, 0, 0.4, 0) } // Fotografiska, once the customs house
   { const g = put(kit.group(root), [-0.35, 7.25], -0.15); kit.box(g, '#efd9a8', 0.72, 0.5, 0.44); panes(kit, g, 0.72, 0.44, [0.08, 0.27], 6, 3, [0.05, 0.13]); hip(kit, g, SLATE, 0.74, 0.46, 0.12, 0.5, 0.7); for (let i = 0; i < 4; i++) kit.disk(g, WHITE, 0.016, 0.28, -0.12 + i * 0.08, 0.06, 0.24) } // Södra Teatern
   { const g = put(kit.group(root), [-2.2, 7.85]); kit.disk(g, '#9c5040', 0.14, 0.8, 0, 0, 0, 0.13, 8); kit.disk(g, '#b0604a', 0.17, 0.16, 0, 0.8, 0, 0.17, 8); kit.cone(g, COPPER, 0.19, 0.3, 0, 0.96, 0, 8) } // the water tower on Mosebacke
-  { const x = 0.35, y = ground(x, 9.95), h = Math.max(0.6, ground(x, 8.75) - y), g = kit.group(root, x, y, 9.72); g.add(lift(kit, g, h, 0.75)) } // the lift, and its bridge to the top of the cliff
   { const g = put(kit.group(root), [10.9, -3.3], -0.55), c = '#e9dfc8'; kit.box(g, c, 2.1, 0.5, 0.26); panes(kit, g, 2.1, 0.26, [0.06, 0.17, 0.28, 0.39], 20, 2, [0.05, 0.06]); for (const s of [-0.7, 0, 0.7]) { kit.box(g, c, 0.24, 0.5, 0.7, s, 0, 0); kit.box(g, kit.window, 0.16, 0.34, 0.71, s, 0.09, 0) } kit.box(g, '#8c969b', 2.14, 0.03, 0.3, 0, 0.5, 0) } // Södersjukhuset
   { const y = ground(0.55, 2.35); kit.area(root, '#cfc2a9', [[0.15, 2.05], [1.0, 2.1], [1.05, 2.72], [0.45, 2.7]], { y: y - 0.02, h: 0.035, soft: false }); for (let i = 0; i < 3; i++) { const g = kit.group(root, 0.62 + i * 0.15, y + 0.01, 2.35 + 0.1 * (i % 2)); kit.rod(g, '#d9d4c8', [0, 0, 0], [0, 0.16, 0], 0.006); kit.cone(g, ['#e0503c', '#f4f1e6', '#e0503c'][i], 0.08, 0.05, 0, 0.14, 0, 8) } } // Medborgarplatsen
   { const g = kit.group(root, -7.3, ground(-7.3, -1.2), -1.2); kit.disk(g, '#b9b2a2', 0.16, 0.05); kit.disk(g, kit.water('#5f9db5', '#bfe6ee'), 0.13, 0.055); kit.rod(g, '#8f8a80', [0, 0, 0], [0, 0.14, 0], 0.02) } // Nytorget
 
   // ---------- rows of houses ----------
   const FINE = 0.09, taken = new Set<number>(), key = (x: number, z: number) => Math.round(x / FINE) * 1000 + Math.round(z / FINE)
-  /** Takes a piece of ground, if nobody else has it. */
-  const claim = (x: number, z: number, w: number, d: number, turn: number, gap: number, most = 0.42) => {
+  /** A piece of ground, if nobody else has it. */
+  const site = (x: number, z: number, w: number, d: number, turn: number, gap: number, most = 0.42) => {
     const c = Math.cos(turn), s = Math.sin(turn), spots: P2[] = [], nu = Math.ceil((w + gap) / FINE), nv = Math.ceil((d + gap) / FINE); let low = 9, high = -9
     for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = (i / nu - 0.5) * (w + gap), v = (j / nv - 0.5) * (d + gap), a = x + u * c + v * s, b = z - u * s + v * c; if (taken.has(key(a, b)) || street(a, b) < 0.06 || wet(a, b) < 0.14 || kept(a, b, 0) || out(a, b) > 0.965) return; const y = ground(a, b); low = Math.min(low, y); high = Math.max(high, y); spots.push([a, b]) }
     if (high - low > most) return
-    for (const [a, b] of spots) taken.add(key(a, b)); return { low, high }
+    return { spots, low, high }
   }
+  /** Takes it. */
+  const claim = (...a: Parameters<typeof site>) => { const s = site(...a); s?.spots.forEach(([x, z]) => taken.add(key(x, z))); return s }
   let nr = 0
   const foot = (x: number, z: number, w: number, d: number, turn: number, low: number, high: number) => { if (high - low > 0.03) put(kit.box(root, '#8f867a', w + 0.035, high - low + 0.05, d + 0.035), [x, z], turn, 1, low - 0.03) }
   const fill = ([x0, x1, z0, z1]: number[], turn: number, sizes: P2[], build: (w: number, d: number, i: number) => T.Object3D, { gap = 0.07, share = 1, step = 0.12, zone = (x: number, z: number) => soder(x, z) && !green(x, z), most = 0.3 } = {}) => {
     const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0) / 2, c = Math.cos(turn), s = Math.sin(turn)
-    for (const [w, d] of sizes) for (let v = -L; v < L; v += step) for (let u = -L; u < L; u += step) { const x = mx + u * c + v * s, z = mz - u * s + v * c; if (x < x0 || x > x1 || z < z0 || z > z1 || !zone(x, z) || (share < 1 && dice(Math.round(x * 2.2), Math.round(z * 2.2)) > share)) continue; const y = claim(x, z, w, d, turn, gap, most); if (!y) continue; foot(x, z, w, d, turn, y.low, y.high); put(build(w, d, nr++), [x, z], turn, 1, y.high) }
+    const at = (u: number, v: number): P2 => [mx + u * c + v * s, mz - u * s + v * c]
+    /** How many steps it is to the next place where a house fits. */
+    const ahead = known((u: number, v: number, w: number, d: number) => { let n = 0; for (; u < L; u += step, n++) { const [x, z] = at(u, v); if (!(x < x0 || x > x1 || z < z0 || z > z1 || !zone(x, z) || (share < 1 && dice(Math.round(x * 2.2), Math.round(z * 2.2)) > share)) && site(x, z, w, d, turn, gap, most)) break } return n })
+    for (const [w, d] of sizes) for (let v = -L; v < L; v += step) for (let u = -L; u < L; u += step) { for (let n = ahead(u, v, w, d); n > 0; n--) u += step; if (u >= L) break; const [x, z] = at(u, v), y = claim(x, z, w, d, turn, gap, most)!; foot(x, z, w, d, turn, y.low, y.high); put(build(w, d, nr++), [x, z], turn, 1, y.high) }
   }
   const row = (walls: string[], tall: number) => (w: number, d: number, i: number) => stone(kit, root, walls[Math.floor(dice(i, 2) * walls.length)], ROOFS[Math.floor(dice(i, 3) * 6)], w, tall * (0.85 + 0.3 * dice(i, 4)), d, 4, false)
   // The old town across the lock, as far as one can see it from here.
@@ -69,12 +75,14 @@ export function town(env: Env) {
   fill([-20, -15, -5, 3], 1.4, [[0.6, 0.28]], row(['#e8dcc0', '#e6c98e'], 0.4), { gap: 0.2, share: 0.6, step: 0.2, zone: (x, z) => !soder(x, z) })
   fill([-16, -6, 8, 14], 0.6, [[0.3, 0.34]], (w, d, i) => { const g = kit.group(root); home(kit, g, i % 3 ? 'ochre' : 'falu', 0, 0, { w: w * 0.85, d, h: 0.2, i }); return g }, { gap: 0.35, share: 0.5, step: 0.2, zone: () => true })
   // ---------- gardens: a little house for every one, in its own colour ----------
-  for (let i = 0, k = 0; i < 900 && k < 30; i++) { const x = 14.2 + 4.4 * dice(i, 61), z = -2.3 + 2.9 * dice(i, 62), y = claim(x, z, 0.3, 0.26, 0.5, 0.1, 0.4); if (!y) continue; k++; const g = put(kit.group(root), [x, z], 0.5, 1, y.high); foot(x, z, 0.28, 0.24, 0.5, y.low, y.high); kit.box(g, '#8a6b4c', 0.28, 0.012, 0.24); kit.house(g, ['#9b3a2c', '#f0e6cc', '#e8c56a', '#4f7a5a', '#7fa3b4', '#6b4a38'][k % 6], -0.07, 0, { w: 0.1, d: 0.12, h: 0.09, roof: '#5a4a4a', chimney: false, pitch: 0.45 }); for (let j = 0; j < 3; j++) kit.box(g, ['#6fa54b', '#8fc05a', '#d9604a'][(j + k) % 3], 0.035, 0.03, 0.2, 0.02 + j * 0.05, 0.01, 0) }
+  const plot = (i: number) => [14.2 + 4.4 * dice(i, 61), -2.3 + 2.9 * dice(i, 62), 0.3, 0.26, 0.5, 0.1, 0.4] as const
+  for (let i = 0, k = 0; k < 30 && (i = first(i, 900, (n) => !!site(...plot(n)))) < 900; i++) { const [x, z] = plot(i), y = claim(...plot(i))!; k++; const g = put(kit.group(root), [x, z], 0.5, 1, y.high); foot(x, z, 0.28, 0.24, 0.5, y.low, y.high); kit.box(g, '#8a6b4c', 0.28, 0.012, 0.24); kit.house(g, ['#9b3a2c', '#f0e6cc', '#e8c56a', '#4f7a5a', '#7fa3b4', '#6b4a38'][k % 6], -0.07, 0, { w: 0.1, d: 0.12, h: 0.09, roof: '#5a4a4a', chimney: false, pitch: 0.45 }); for (let j = 0; j < 3; j++) kit.box(g, ['#6fa54b', '#8fc05a', '#d9604a'][(j + k) % 3], 0.035, 0.03, 0.2, 0.02 + j * 0.05, 0.01, 0) }
 
   // ---------- green ----------
   const leaves = ['#7fb553', '#8fc05a', '#6fa54b', '#9acb66'], planted: P2[] = []
   const free = (x: number, z: number, r: number) => ![[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]].some(([a, b]) => taken.has(key(x + a, z + b))) && !kept(x, z, r) && street(x, z) > 0.12 && wet(x, z) > 0.14 && out(x, z) < 0.975 && planted.every(([a, b]) => Math.abs(a - x) > 0.25 || Math.abs(b - z) > 0.25)
-  for (let i = 0, k = 0; i < 9000 && k < 620; i++) { const x = (dice(i, 1) * 2 - 1) * R * SQ, z = (dice(i, 2) * 2 - 1) * R; if (!(green(x, z) || dice(i, 3) < 0.05) || (Math.hypot(x - 13, z - 8) < 1.5 && dice(i, 4) > 0.15) || !free(x, z, 0.1)) continue; k++; planted.push([x, z]); const h = 0.34 + 0.22 * dice(i, 5), y = ground(x, z) - 0.012; if (i % 9 === 4) lilac(kit, root, x, z, h, y, i); else if (i % 6 === 1 && !soder(x, z)) kit.spruce(root, x, z, h * 1.2, y, { color: '#4f8a55' }); else kit.tree(root, x, z, h, y, leaves[i % 4]) }
+  const spot = (i: number): P2 => [(dice(i, 1) * 2 - 1) * R * SQ, (dice(i, 2) * 2 - 1) * R]
+  for (let i = 0, k = 0; k < 620 && (i = first(i, 9000, (n) => { const [x, z] = spot(n); return (green(x, z) || dice(n, 3) < 0.05) && !(Math.hypot(x - 13, z - 8) < 1.5 && dice(n, 4) > 0.15) && free(x, z, 0.1) })) < 9000; i++) { const [x, z] = spot(i); k++; planted.push([x, z]); const h = 0.34 + 0.22 * dice(i, 5), y = ground(x, z) - 0.012; if (i % 9 === 4) lilac(kit, root, x, z, h, y, i); else if (i % 6 === 1 && !soder(x, z)) kit.spruce(root, x, z, h * 1.2, y, { color: '#4f8a55' }); else leafy(kit.tree(root, x, z, h, y, leaves[i % 4])) }
   traffic(env); water(env); people(env)
   for (const [x, z] of [[2.95, -5.25], [4.5, -5.3], [3.1, -5.95], [4.35, -5.9]]) kit.tree(root, x, z, 0.36, ground(x, z) - 0.01, '#7fb553')
   // The bathing place at Tanto.
@@ -93,7 +101,7 @@ function bridges(kit: Kit, root: T.Object3D) {
 /** From one street to the next, the short way to where they meet. A minus goes the other way. */
 function route(names: string[]) {
   const dots = (n: string) => { const d = [...ways.way(n.replace('-', '')).dots]; return n[0] === '-' ? d.reverse() : d }; let list = dots(names[0])
-  for (const name of names.slice(1)) { const next = dots(name); let best = 9, a = 0, b = 0; list.forEach((p, i) => next.forEach((q, j) => { const d = Math.hypot(p.x - q.x, p.z - q.z); if (d < best - 1e-6) { best = d; a = i; b = j } })); list = [...list.slice(0, a), ...next.slice(b)] }
+  for (const name of names.slice(1)) { const next = dots(name); let best = 9, a = 0, b = 0; list.forEach((p, i) => next.forEach((q, j) => { const u = p.x - q.x, v = p.z - q.z; if (u * u + v * v >= best * best) return; const d = Math.hypot(u, v); if (d < best - 1e-6) { best = d; a = i; b = j } })); list = [...list.slice(0, a), ...next.slice(b)] }
   return list
 }
 const ROUND = 110, SPEED = 0.55, LANE = 0.066

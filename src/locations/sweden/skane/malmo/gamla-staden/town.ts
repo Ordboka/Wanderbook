@@ -1,8 +1,8 @@
-// What stands still: the church, the town hall, the castle behind its moat, the museums, the mill, the station, and the trees.
+// What stands still: the church, the town hall, the museums, the mill, the station, and the trees.
 import { dice, lerp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
-import { castle, leafy, petri, station, timbered, townHall } from '../models'
+import { leafy, petri, station, timbered, townHall } from '../models'
 import { G, R, lay, pile, taken } from './land'
 
 /** The long glass roof over the tracks: its middle, how it lies, and how far it goes. */
@@ -11,7 +11,6 @@ export function town(world: World3D) {
   const { kit, root } = world; lay(kit, root)
   const church = petri(kit, root); church.position.set(6.48, G, -4.3); church.scale.setScalar(1.45); church.rotation.y = 0.12
   const hall = townHall(kit, root); hall.position.set(4.2, G, -3.2); hall.rotation.y = -Math.PI / 2; hall.scale.setScalar(1.05)
-  const fort = castle(kit, root); fort.position.set(-13.85, G, 0.5); fort.scale.setScalar(1.55)
   // ---------- the station, and its roof of glass ----------
   const c = station(kit, root); c.position.set(2.35, G, -8.32); c.scale.setScalar(1.75); c.rotation.y = 0.14
   const g = kit.group(root, HALL.x, G, HALL.z); g.rotation.y = HALL.turn

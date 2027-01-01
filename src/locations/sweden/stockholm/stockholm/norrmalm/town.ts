@@ -7,6 +7,7 @@ import type { Kit, P2 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { bus as anyBus } from '@/locations/norway/vehicles'
+import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { doll } from '../../../shared'
 import { bus, train } from '../../../vehicles'
 import { steamer, yacht } from '../../models'
@@ -55,7 +56,6 @@ function square({ kit, root }: Env) {
   const shape = (x: number, z: number) => Math.abs(x) < 0.84 && z > -0.36 && z < 0.34 && street(X + x * Math.cos(t) + z * Math.sin(t), Z - x * Math.sin(t) + z * Math.cos(t)) > 0.05
   for (let i = -9; i < 9; i++) for (let j = -5; j < 5; j++) for (const up of [0, 1]) { const o = j % 2 ? s / 2 : 0, a: P2[] = up ? [[i * s + o, j * h], [(i + 0.5) * s + o, (j + 1) * h], [(i + 1) * s + o, j * h]] : [[(i + 0.5) * s + o, (j + 1) * h], [(i + 1.5) * s + o, (j + 1) * h], [(i + 1) * s + o, j * h]]; if (!a.every(([x, z]) => shape(x, z))) continue; c.set(up ? '#4a4c52' : '#eeeade'); for (const [x, z] of a) { pos.push(X + x * Math.cos(t) + z * Math.sin(t), g, Z - x * Math.sin(t) + z * Math.cos(t)); col.push(c.r, c.g, c.b) } }
   kit.mesh(root, kit.colored(pos, col), '#ffffff')
-  { const e = kit.group(root, -4.95, ground(-4.95, 3) + 0.008, 3.0); e.rotation.y = 0.45; kit.box(e, '#c9c2b2', 0.94, 0.012, 0.8); kit.box(e, '#a39b8c', 0.34, 0.07, 0.24, 0.24, 0, -0.18); kit.box(e, '#2b2f38', 0.28, 0.072, 0.17, 0.24, 0.002, -0.17); for (let i = 0; i < 4; i++) kit.box(e, '#8f887a', 0.26, 0.02, 0.03, 0.24, 0.06 - i * 0.004, -0.11 - i * 0.035); kit.rod(e, '#6a7078', [0.03, 0, -0.1], [0.03, 0.4, -0.1], 0.012); kit.disk(e, kit.lit('#1f5fb0'), 0.07, 0.02, 0.03, 0.42, -0.11, 0.07, 20).rotation.x = Math.PI / 2; kit.sign(e, 'T', 0.09, 0.03, 0.42, -0.085, { bg: '#ffffff', ink: '#1f5fb0', font: '900 88px Arial, sans-serif' }) } // one of the ways down to T-Centralen
   { const e = kit.group(root, 1.45, ground(1.45, -1.65), -1.65); e.rotation.y = 0.15; kit.box(e, '#d9cfbd', 1.06, 0.03, 0.96, 0, -0.01, 0); for (const [x, z] of [[-0.4, -0.36], [0.4, -0.36], [-0.4, 0.36], [0.4, 0.36]]) { kit.box(e, '#8a7a5a', 0.13, 0.05, 0.13, x, 0.02, z); kit.tree(e, x, z, 0.3, 0.06, '#7fb553') } for (const x of [-0.12, 0.12]) kit.box(e, '#a87a4a', 0.16, 0.04, 0.05, x, 0.02, -0.38) } // where the telephone tower stood
 }
 
@@ -69,9 +69,9 @@ function bridges(kit: Kit, root: T.Object3D) {
 function gardens({ kit, root }: Env) {
   const leaves = ['#7fb553', '#8fc05a', '#6fa54b', '#9acb66'], planted: P2[] = []
   const free = known((x: number, z: number) => !kept(x, z, 0.06) && street(x, z) > 0.07 && wet(x, z) > 0.12 && out(x, z) < 0.97 && !housed(x, z)), open = known((x: number, z: number) => !housed(x, z, 0.03))
-  for (let i = 0, k = 0; i < 9000 && k < 230; i++) { const x = (dice(i, 1) * 2 - 1) * R * SQ, z = (dice(i, 2) * 2 - 1) * R; if (!green(x, z) || planted.some(([a, b]) => Math.abs(a - x) < 0.2 && Math.abs(b - z) < 0.2) || Math.hypot(x + 3.5, z - 2.3) < 0.5 || Math.hypot(x - 6.1, z + 10.3) < 0.95 || Math.hypot(x + 4.9, z + 9.6) < 0.55 || Math.hypot(x - 13.66, z + 4.81) < 0.58 || Math.hypot(x + 0.7, z + 12.1) < 0.5 || Math.hypot(x - 4.55, z - 3.6) < 0.5 || Math.hypot(x - 2.9, z - 5.45) < 0.25 || Math.hypot(x - 5.95, z - 3.35) < 0.25 || !free(x, z)) continue; k++; planted.push([x, z]); kit.tree(root, x, z, 0.3 + 0.16 * dice(i, 5), ground(x, z) - 0.01, leaves[i % 4]) }
+  for (let i = 0, k = 0; i < 9000 && k < 230; i++) { const x = (dice(i, 1) * 2 - 1) * R * SQ, z = (dice(i, 2) * 2 - 1) * R; if (!green(x, z) || planted.some(([a, b]) => Math.abs(a - x) < 0.2 && Math.abs(b - z) < 0.2) || Math.hypot(x + 3.5, z - 2.3) < 0.5 || Math.hypot(x - 6.1, z + 10.3) < 0.95 || Math.hypot(x + 4.9, z + 9.6) < 0.55 || Math.hypot(x - 13.66, z + 4.81) < 0.58 || Math.hypot(x + 0.7, z + 12.1) < 0.5 || Math.hypot(x - 4.55, z - 3.6) < 0.5 || Math.hypot(x - 2.9, z - 5.45) < 0.25 || Math.hypot(x - 5.95, z - 3.35) < 0.25 || !free(x, z)) continue; k++; planted.push([x, z]); leafy(kit.tree(root, x, z, 0.3 + 0.16 * dice(i, 5), ground(x, z) - 0.01, leaves[i % 4])) }
   // Limes along the quays and the widest streets.
-  for (const [name, side, every] of [['strand', 1, 4], ['svea', -1, 5], ['svea', 1, 5], ['hantv', 1, 4], ['blas', -1, 6]] as const) { const w = ways.way(name); w.dots.forEach((p, i) => { if (i % every || p.open) return; const d = w.half + (name === 'strand' ? 0.13 : 0.06), x = p.x - p.dz * side * d, z = p.z + p.dx * side * d; if (wet(x, z) < 0.08 || kept(x, z, 0.05) || out(x, z) > 0.96 || street(x, z) < 0.045 || p.z > -1.4 && name === 'svea' || !open(x, z)) return; kit.tree(root, x, z, 0.24, ground(x, z) - 0.01, leaves[i % 4]) }) }
+  for (const [name, side, every] of [['strand', 1, 4], ['svea', -1, 5], ['svea', 1, 5], ['hantv', 1, 4], ['blas', -1, 6]] as const) { const w = ways.way(name); w.dots.forEach((p, i) => { if (i % every || p.open) return; const d = w.half + (name === 'strand' ? 0.13 : 0.06), x = p.x - p.dz * side * d, z = p.z + p.dx * side * d; if (wet(x, z) < 0.08 || kept(x, z, 0.05) || out(x, z) > 0.96 || street(x, z) < 0.045 || p.z > -1.4 && name === 'svea' || !open(x, z)) return; leafy(kit.tree(root, x, z, 0.24, ground(x, z) - 0.01, leaves[i % 4])) }) }
 }
 
 /** From one street to the next, the short way to where they meet. A minus goes the other way, a number stops after so many steps. */

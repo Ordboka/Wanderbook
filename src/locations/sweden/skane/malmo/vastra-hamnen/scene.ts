@@ -6,6 +6,7 @@ import place from './location'
 import { secrets } from './secrets'
 import { sights } from './sights'
 import { town } from './town'
+import { crane } from './yard'
 
 export default defineScene(place, {
   // From the east, over the marina and the old yard: the tower in the middle, the sea behind it, and then Denmark.
@@ -18,6 +19,6 @@ export default defineScene(place, {
     const { kit, root, locate } = world
     kit.island(root, { r: R, top: kit.water('#256f97', '#a5d3de'), soil: '#8a6a52', rock: '#8b867c' })
     locate((lat, lon) => { const [x, z] = at(lat, lon); return new T.Vector3(x, G, z) })
-    town(world); sights(world); secrets(world); life(world)
+    town(world); sights(world); secrets(world); crane(world); life(world)
   },
 })

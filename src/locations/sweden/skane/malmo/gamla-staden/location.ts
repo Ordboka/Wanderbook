@@ -5,6 +5,7 @@ export default defineLocation({
   kind: 'area',
   tagline: 'The old town of Malmö, with a canal all the way round it. It was Danish for longer than it has been Swedish, and the gables have not forgotten.',
   coords: [55.605, 12.9982],
+  was: ['sweden/skane/malmo#castle'],
   sights: {
     petri: {
       name: 'The chapel that was saved by a fire engine',
@@ -93,6 +94,19 @@ Walk around it and keep the trees out of the picture. Then there is nothing but 
 
 Milles was one of the best-known sculptors in Sweden, and he liked to put people where there is no floor.`,
       source: 'https://sv.wikipedia.org/wiki/M%C3%A4nniskan_och_Pegasus',
+    },
+    castle: {
+      name: 'Malmöhus and its guest',
+      icon: '🏰',
+      fact: 'A red castle with a moat, built for the kings of Denmark, who owned this side of the water too. Its best-known guest was the Earl of Bothwell, husband of Mary, Queen of Scots. He came in velvet, was given a large vaulted room, and could not leave.',
+      more: `Bothwell had fled from Scotland by ship in 1567, and was stopped on the coast of Norway without the right papers. They took him to Bergen. As luck would have it, a woman lived there whom he had once promised to marry. She went to court.
+
+He was sent on to King Frederik II, who saw at once what he had: something to trade with. Scotland wanted the earl back, again and again, to put him on trial. The king hoped to get Orkney and Shetland for him, and always said no.
+
+By 1573 it was clear that Mary would never be queen again, and nobody would give anything for her husband any more. He was moved to a much harder prison, Dragsholm in Denmark, and died there in 1578.
+
+In the 1800s the castle was a real prison. Since 1937 it has been a museum, and everybody can leave.`,
+      source: 'https://maryqueenofscots.net/?p=735',
     },
   },
   secrets: {

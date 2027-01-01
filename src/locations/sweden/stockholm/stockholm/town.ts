@@ -1,19 +1,20 @@
 // The city around the finds: rows of plaster and copper, parks, bridges, and everybody who is out because the evening is so long.
 import * as T from 'three'
 import { carries } from '@/core/voyage'
+import { first, known } from '@/engine/answers'
 import { TAU, dice, hold, lerp, ramp } from '@/engine/ease'
 import type { Kit, P2 } from '@/engine/kit'
 import { onRails } from '@/engine/lane'
 import type { World3D } from '@/engine/world'
 import { journey, pave } from '@/locations/norway/buskerud/kongsberg/ways'
 import { bus as anyBus } from '@/locations/norway/vehicles'
+import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { doll, flag, home } from '../../shared'
 import { bus, train } from '../../vehicles'
 import { steamer, yacht } from '../models'
-import { DEEP, G, PALACE, R, SKANSEN, TRAMLINE, TRAM_SIDE, kept, street, track, ways, wet, type Ground } from './land'
+import { BALL, G, LIFT, PALACE, PLATTAN, R, SKANSEN, VASA, TRAMLINE, TRAM_SIDE, kept, street, track, ways, wet, type Ground } from './land'
 import { LANE, ROUND, SPEED, STOP, WALKS, cars, driven } from './lanes'
-import { COPPER, WHITE, balloon, belfry, central, chapman, domed, dramaten, farm, ferry, german, grand, hogalid, kaknas, kastell, klara, library, lilac, liner, museum, nobles, nordic, old, opera, parliament, riddarholm, seglora, sofia, stadium, stone, storkyrkan, tramcar, trumpet, windmill } from './models'
-import { busy } from './stage'
+import { COPPER, WHITE, balloon, belfry, central, chapman, domed, dramaten, farm, ferry, german, globe, grand, hogalid, kaknas, kastell, klara, library, lift, lilac, liner, museum, nobles, nordic, old, opera, palace, parliament, riddarholm, seglora, sofia, stadium, stone, storkyrkan, tramcar, triangles, trumpet, vasaMuseum, windmill } from './models'
 
 type Env = Pick<World3D, 'kit' | 'root' | 'every' | 'waters'>
 /** Parks and woods: [x, z, half the width, half the depth]. The rest of the inner city is paved. */
@@ -39,13 +40,18 @@ export function town(env: Env, ground: Ground) {
 
   // ---------- what everybody would look for ----------
   plaza('#cdbfa6', PALACE[0] - 1.65, PALACE[1] + 0.12, 1.5, 1.15); plaza('#c9b99c', -3.0, 0.42, 1.2, 0.5) // the outer court, and Stortorget
-  put(storkyrkan(kit, root), [-3.05, -0.05]); put(german(kit, root), [-1.85, 1.75]); put(riddarholm(kit, root), [-6.8, 1.2], 1.45); put(nobles(kit, root), [-5.3, -0.1], 0.1); put(parliament(kit, root), [-4.55, -3.0], 0.62)
+  put(palace(kit, root), PALACE); put(storkyrkan(kit, root), [-3.05, -0.05]); put(german(kit, root), [-1.85, 1.75]); put(riddarholm(kit, root), [-6.8, 1.2], 1.45); put(nobles(kit, root), [-5.3, -0.1], 0.1); put(parliament(kit, root), [-4.55, -3.0], 0.62)
   put(carries(central(kit, root), 'stockholm', 'malmo', 'night'), [-9.25, -5.05], 0.27, 0.68); put(klara(kit, root), [-6.75, -5.75], 0.3, 0.9); put(opera(kit, root), [-3.0, -5.2], 0.05); put(museum(kit, root), [2.3, -4.0], -0.35, 0.85); put(grand(kit, root), [0.85, -5.15], -0.12, 0.85); put(dramaten(kit, root), [1.6, -8.85], -0.1, 0.95)
-  put(nordic(kit, root), [9.35, -3.7], 0.05); put(domed(kit, root, '#e5b95a', '#5f6b6a'), [1.65, 9.35], 0.1); put(sofia(kit, root), [6.3, 12.5]); put(hogalid(kit, root), [-15.2, 6.6], 0.4); put(domed(kit, root, '#e8c06a', COPPER, 0.85), [2.95, -9.8], -0.2); put(domed(kit, root, '#f0ead8', '#d9d2bf', 0.9), [-10.8, -12.95], 0.4)
+  put(nordic(kit, root), [9.35, -3.7], 0.05); put(vasaMuseum(kit, root), VASA, 0.25); put(domed(kit, root, '#e5b95a', '#5f6b6a'), [1.65, 9.35], 0.1); put(sofia(kit, root), [6.3, 12.5]); put(hogalid(kit, root), [-15.2, 6.6], 0.4); put(domed(kit, root, '#e8c06a', COPPER, 0.85), [2.95, -9.8], -0.2); put(domed(kit, root, '#f0ead8', '#d9d2bf', 0.9), [-10.8, -12.95], 0.4)
   put(library(kit, root), [-7.15, -13.1], 0.3); put(stadium(kit, root), [2.9, -15.35], -0.35); put(kaknas(kit, root), [18.65, -6.2]); put(kastell(kit, root), [8.1, 3.55]); put(chapman(kit, root), [2.98, 1.55], -1.62, 1, 0.01)
   { const g = put(kit.group(root), [5.9, -1.25], 0.2); kit.box(g, '#d98a5a', 1.3, 0.2, 0.34); for (let i = 0; i < 6; i++) { kit.cone(g, '#8f9a9c', 0.16, 0.1, -0.5 + i * 0.2, 0.2, 0, 4); kit.box(g, kit.window, 0.05, 0.05, 0.05, -0.5 + i * 0.2, 0.27, 0) } } // Moderna museet, with its lanterns
   { const g = put(kit.group(root), [3.65, 8.4], 0.05); kit.box(g, '#a5523a', 1.25, 0.3, 0.3); for (let i = 0; i < 11; i++) for (const y of [0.05, 0.17]) kit.box(g, kit.window, 0.055, 0.08, 0.31, -0.55 + i * 0.11, y, 0); kit.box(g, '#5a4a44', 1.28, 0.03, 0.33, 0, 0.3, 0) } // Fotografiska, once the customs house
-  // Sergels torg: glass by night, black and white by day. The square itself belongs to its show.
+  // The lift at Slussen: a black tower, and a footbridge to the top of the cliff.
+  { const base = ground(...LIFT), top = Math.max(ground(LIFT[0], LIFT[1] + 0.95), ground(LIFT[0], LIFT[1] + 0.8)) + 0.02; lift(kit, put(kit.group(root), LIFT, Math.PI), top - base, 0.74) }
+  // Globen, white and round, in a ring of trees.
+  { const g = put(kit.group(root), BALL, 0, 1, G + 0.233); globe(kit, g, 1.35).g.position.y = 0.006; kit.disk(g, '#cfc3ad', 2.5, 0.012, 0, -0.004, 0, 2.55, 48); for (let i = 0; i < 26; i++) { const a = (i / 26) * TAU; if (Math.sin(a) < 0.62) kit.tree(g, Math.cos(a) * 2.42, Math.sin(a) * 2.42, 0.3 + 0.08 * dice(i, 1), 0, i % 3 ? '#8fc05a' : '#7fb553') } }
+  // Sergels torg: glass by night, black and white by day. The square can be rolled up, for whoever plays on it.
+  { const g = kit.live(root, PLATTAN[0], G + 0.016, PLATTAN[1]); g.scale.setScalar(0.68); triangles(kit, g, 2.3, 1.5, 12) }
   { const g = put(kit.group(root), [-5.35, -7.55]); kit.disk(g, '#8fb4bf', 0.28, 0.03, 0, 0, 0, 0.28, 28); kit.disk(g, kit.water('#5f9db5', '#bfe6ee'), 0.24, 0.032, 0, 0, 0, 0.24, 28); kit.disk(g, kit.glow('#cfe9ff', '#b7d3dc'), 0.062, 1.0, 0, 0, 0, 0.062, 12); for (let i = 0; i < 9; i++) kit.disk(g, '#eef6f7', 0.07, 0.012, 0, 0.1 + i * 0.105, 0, 0.07, 12) }
   { const g = put(kit.group(root), [-6.6, -6.42], 0.02); kit.box(g, '#c9cfcd', 2.0, 0.42, 0.24); for (let f = 0; f < 4; f++) kit.box(g, kit.window, 1.96, 0.06, 0.25, 0, 0.04 + f * 0.1, 0); for (let i = 0; i < 14; i++) kit.box(g, '#dfe3e0', 0.02, 0.435, 0.26, -0.95 + i * 0.146, 0, 0) } // Kulturhuset
   for (let i = 0; i < 5; i++) put(trumpet(kit, root, i), [-8.55, -8.95 - i * 0.6], 0.08)
@@ -56,16 +62,21 @@ export function town(env: Env, ground: Ground) {
   // ---------- rows of houses ----------
   const FINE = 0.09, taken = new Set<number>(), key = (x: number, z: number) => Math.round(x / FINE) * 1000 + Math.round(z / FINE)
   const homes: { x: number; z: number; r: number; top: number }[] = []
-  /** Takes a piece of ground, if nobody else has it. `gap` is how much air it wants around it. */
-  const claim = (x: number, z: number, w: number, d: number, turn: number, gap: number, road = 0.035) => {
+  /** The ground a house would stand on, if nobody else has it. `gap` is how much air it wants around it. */
+  const site = (x: number, z: number, w: number, d: number, turn: number, gap: number, road = 0.035) => {
     const c = Math.cos(turn), s = Math.sin(turn), spots: P2[] = [], nu = Math.ceil((w + gap) / FINE), nv = Math.ceil((d + gap) / FINE); let low = 9, high = -9
     for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const u = (i / nu - 0.5) * (w + gap), v = (j / nv - 0.5) * (d + gap), a = x + u * c + v * s, b = z - u * s + v * c; if (taken.has(key(a, b)) || street(a, b) < road || track(a, b) < 0.1 || wet(a, b) < 0.13 || kept(a, b, 0) || driven(a, b, 0.1) || Math.hypot(a, b) > R - 0.45) return; const y = ground(a, b); low = Math.min(low, y); high = Math.max(high, y); if (high - low > 0.17) return; spots.push([a, b]) }
-    for (const [a, b] of spots) taken.add(key(a, b)); homes.push({ x, z, r: Math.hypot(w, d) / 2, top: low }); return low
+    return { spots, low }
   }
+  /** Takes it. */
+  const claim = (x: number, z: number, w: number, d: number, turn: number, gap: number, road?: number) => { const s = site(x, z, w, d, turn, gap, road); if (!s) return; for (const [a, b] of s.spots) taken.add(key(a, b)); homes.push({ x, z, r: Math.hypot(w, d) / 2, top: s.low }); return s.low }
   let nr = 0
   const fill = ([x0, x1, z0, z1]: [number, number, number, number], turn: number, sizes: [number, number][], build: (x: number, z: number, w: number, d: number, y: number, i: number, turn: number) => void, { gap = 0.06, share = 1, step = 0.12, zone = () => true }: { gap?: number; share?: number; step?: number; zone?: (x: number, z: number) => boolean } = {}) => {
     const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0) / 2, c = Math.cos(turn), s = Math.sin(turn)
-    for (const [w, d] of sizes) for (let v = -L; v < L; v += step) for (let u = -L; u < L; u += step) { const x = mx + u * c + v * s, z = mz - u * s + v * c; if (x < x0 || x > x1 || z < z0 || z > z1 || green(x, z) || !zone(x, z)) continue; if (share < 1 && dice(Math.round(x * 2.2), Math.round(z * 2.2)) > share) continue; const y = claim(x, z, w, d, turn, gap); if (y === undefined) continue; build(x, z, w, d, y - 0.015, nr++, turn); u += w }
+    const at = (u: number, v: number): P2 => [mx + u * c + v * s, mz - u * s + v * c]
+    /** How many steps it is to the next place where a house fits. */
+    const ahead = known((u: number, v: number, w: number, d: number) => { let n = 0; for (; u < L; u += step, n++) { const [x, z] = at(u, v); if (!(x < x0 || x > x1 || z < z0 || z > z1 || green(x, z) || !zone(x, z) || (share < 1 && dice(Math.round(x * 2.2), Math.round(z * 2.2)) > share)) && site(x, z, w, d, turn, gap)) break } return n })
+    for (const [w, d] of sizes) for (let v = -L; v < L; v += step) for (let u = -L; u < L; u += step) { for (let n = ahead(u, v, w, d); n > 0; n--) u += step; if (u >= L) break; const [x, z] = at(u, v); build(x, z, w, d, claim(x, z, w, d, turn, gap)! - 0.015, nr++, turn); u += w }
   }
   const row = (walls: string[], roofs: string[], tall: number, floors = 4, rich = true) => (x: number, z: number, w: number, d: number, y: number, i: number, turn: number) => put(stone(kit, root, walls[Math.floor(dice(i, 2) * walls.length)], roofs[Math.floor(dice(i, 3) * roofs.length)], w, tall * (0.85 + 0.3 * dice(i, 4)), d, floors, rich), [x, z], turn, 1, y)
   // Strandvägen, where the richest merchants tried to outdo each other in turrets.
@@ -89,11 +100,12 @@ export function town(env: Env, ground: Ground) {
   skansen(env, ground)
   // ---------- green ----------
   const leaves = ['#7fb553', '#8fc05a', '#6fa54b', '#9acb66'], planted: P2[] = [], room = (x: number, z: number, r: number) => planted.every(([a, b]) => Math.abs(a - x) > r || Math.abs(b - z) > r)
-  const free = (x: number, z: number, r: number) => ![[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]].some(([a, b]) => taken.has(key(x + a, z + b))) && !kept(x, z, r) && !driven(x, z, 0.2) && street(x, z) > 0.09 && track(x, z) > 0.14 && wet(x, z) > 0.12 && Math.hypot(x, z) < R - 0.35 && room(x, z, 0.24)
-  const plant = (x: number, z: number, i: number, h = 0.36 + 0.2 * dice(i, 5)) => { planted.push([x, z]); const y = ground(x, z) - 0.012; if (i % 9 === 4) lilac(kit, root, x, z, h * 0.95, y, i); else if (i % 5 === 1 && Math.hypot(x, z) > 10) kit.spruce(root, x, z, h * 1.15, y, { color: '#4f8a55' }); else kit.tree(root, x, z, h, y, leaves[i % 4]) }
+  const free = known((x: number, z: number, r: number) => ![[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]].some(([a, b]) => taken.has(key(x + a, z + b))) && !kept(x, z, r) && !driven(x, z, 0.2) && street(x, z) > 0.09 && track(x, z) > 0.14 && wet(x, z) > 0.12 && Math.hypot(x, z) < R - 0.35 && room(x, z, 0.24))
+  const plant = (x: number, z: number, i: number, h = 0.36 + 0.2 * dice(i, 5)) => { planted.push([x, z]); const y = ground(x, z) - 0.012; if (i % 9 === 4) lilac(kit, root, x, z, h * 0.95, y, i); else if (i % 5 === 1 && Math.hypot(x, z) > 10) kit.spruce(root, x, z, h * 1.15, y, { color: '#4f8a55' }); else leafy(kit.tree(root, x, z, h, y, leaves[i % 4])) }
   for (const [name, gap] of [['valha', 5], ['hamng', 6], ['mal', 5], ['djurg', 5], ['ring', 8], ['svea', 7]] as const) { const w = ways.way(name); for (let i = 2; i < w.dots.length; i += gap) for (const s of [-1, 1]) { const p = w.dots[i], x = p.x - p.dz * s * (w.half + 0.15), z = p.z + p.dx * s * (w.half + 0.15); if (!p.open && free(x, z, 0)) plant(x, z, i * 4, 0.34) } }
-  for (let i = 0; i < 26; i++) { const x = -2.0 + (i % 2 ? 0.33 : -0.33), z = -7.2 + Math.floor(i / 2) * 0.17; if (z > -5.6 || driven(x, z, 0.04)) continue; planted.push([x, z]); kit.tree(root, x, z, 0.32, G, leaves[i % 4]) } // Kungsträdgården, in rows
-  for (let i = 0, k = 0; i < 9000 && k < 850; i++) { const a = dice(i, 1) * TAU, d = Math.sqrt(dice(i, 2)) * R, x = Math.cos(a) * d, z = Math.sin(a) * d; if (!(green(x, z) || dice(i, 3) < 0.04) || !free(x, z, 0.1) || (x > 11 && z < -7.4 && z > -13 && x < 18 && dice(i, 4) > 0.12)) continue; k++; plant(x, z, i) }
+  for (let i = 0; i < 26; i++) { const x = -2.0 + (i % 2 ? 0.33 : -0.33), z = -7.2 + Math.floor(i / 2) * 0.17; if (z > -5.6 || driven(x, z, 0.04)) continue; planted.push([x, z]); leafy(kit.tree(root, x, z, 0.32, G, leaves[i % 4])) } // Kungsträdgården, in rows
+  const spot = (i: number): P2 => { const a = dice(i, 1) * TAU, d = Math.sqrt(dice(i, 2)) * R; return [Math.cos(a) * d, Math.sin(a) * d] }
+  for (let i = 0, k = 0; k < 850 && (i = first(i, 9000, (n) => { const [x, z] = spot(n); return (green(x, z) || dice(n, 3) < 0.04) && free(x, z, 0.1) && !(x > 11 && z < -7.4 && z > -13 && x < 18 && dice(n, 4) > 0.12) })) < 9000; i++) { const [x, z] = spot(i); k++; plant(x, z, i) }
   plaza('#d8c9a8', -2.0, -6.6, 0.3, 2.2)
 
   traffic(env, ground); water(env); people(env, ground)
@@ -121,15 +133,18 @@ function gronaLund({ kit, root, every }: Env, ground: Ground) {
 function skansen({ kit, root, every }: Env, ground: Ground) {
   const [X, Z] = SKANSEN, at = <O extends T.Object3D>(o: O, x: number, z: number, turn = 0, s = 1) => { o.position.set(X + x, ground(X + x, Z + z) - 0.012, Z + z); o.rotation.y = turn; o.scale.setScalar(s); return o }
   const still = <O extends T.Object3D>(o: O) => { o.userData.live = false; return o }
-  still(at(seglora(kit, root), -0.35, -1.25, 0.2, 1)); still(at(belfry(kit, root), 0.55, -1.2, 0, 1)); const mill = at(windmill(kit, root), 1.3, -0.95, 0.2, 1); every((t) => (mill.sails.rotation.z = t * 0.5))
+  still(at(seglora(kit, root), -0.35, -1.25, 0.2, 1)); home(kit, root, 'falu', X + 0.1, Z + 0.25, { w: 0.66, d: 0.44, h: 0.3, y: ground(X + 0.1, Z + 0.25) - 0.02, turn: 0, i: 2, chimney: true }); still(at(belfry(kit, root), 0.55, -1.2, 0, 1)); const mill = at(windmill(kit, root), 1.3, -0.95, 0.2, 1); every((t) => (mill.sails.rotation.z = t * 0.5))
   for (const [x, z, t, i] of [[-1.4, -0.85, 0.4, 0], [-1.65, -0.3, 1.3, 1], [-1.1, -1.35, -0.2, 2], [1.7, -0.35, -1.2, 3], [1.75, 0.3, -1.4, 4]]) still(at(farm(kit, root, i), x, z, t, 0.95))
   { const g = at(kit.group(root), 0.1, -1.75, 0); kit.box(g, '#a5523a', 0.15, 0.75, 0.15); kit.box(g, WHITE, 0.18, 0.03, 0.18, 0, 0.75, 0); kit.lathe(g, '#8a4a34', [[0.12, 0], [0.07, 0.07], [0.03, 0.12], [0, 0.26]], 0, 0.78, 0, 8) } // Bredablick
 }
 
 /** Three years of school are over: a lorry with birch leaves on its sides, white caps, and far too much music. It is June, so there is one in every street. */
-function party(kit: Kit, g: T.Object3D, every: World3D['every']) {
+export function lorry(kit: Kit, g: T.Object3D) {
   kit.box(g, '#2f6fb0', 0.13, 0.15, 0.14, 0.17, 0.045, 0); kit.box(g, '#22303a', 0.02, 0.06, 0.12, 0.231, 0.115, 0); kit.box(g, '#8a7a68', 0.32, 0.03, 0.15, -0.07, 0.06, 0); for (const s of [-1, 1]) { kit.box(g, '#e9e4d8', 0.32, 0.075, 0.012, -0.07, 0.08, s * 0.078); for (let i = 0; i < 5; i++) kit.ball(g, i % 2 ? '#8fc05a' : '#6fa54b', 0.036, -0.2 + i * 0.066, 0.145, s * 0.08) } for (let i = 0; i < 2; i++) kit.ball(g, '#7fb553', 0.045, -0.235, 0.14, i ? 0.05 : -0.05)
   for (const x of [0.16, -0.15]) for (const s of [-1, 1]) kit.disk(g, '#22202b', 0.036, 0.024, x, 0.036, s * 0.06, 0.036, 10).rotation.x = Math.PI / 2
+}
+function party(kit: Kit, g: T.Object3D, every: World3D['every']) {
+  lorry(kit, g)
   const kids = Array.from({ length: 6 }, (_, i) => { const q = kit.live(g, -0.17 + (i % 3) * 0.085, 0.09, i < 3 ? -0.035 : 0.035); kit.disk(q, i % 2 ? '#24305a' : '#ffffff', 0.02, 0.075, 0, 0, 0, 0.016, 8); kit.ball(q, '#f0c09a', 0.021, 0, 0.09, 0); kit.disk(q, '#ffffff', 0.026, 0.012, 0, 0.102, 0, 0.028, 10); return q }); every((t) => kids.forEach((q, i) => (q.position.y = 0.09 + 0.045 * Math.abs(Math.sin(t * 5.5 + i * 1.7)))))
 }
 function traffic({ kit, root, every, waters }: Env, ground: Ground) {
@@ -160,15 +175,17 @@ function water({ kit, root, every }: Env) {
   /** Boats that keep to their round, all at one speed, so that nobody runs anybody down. The Djurgården ferry crosses the fairway, and goes when there is room. */
   type Boat = { g: T.Object3D; c: T.CatmullRomCurve3; off: number; rounds: number; r: number; lean: number }
   const fleet: Boat[] = [], TIME = SEA.getLength() / 0.26, p = new T.Vector3(), q = new T.Vector3(), spot = (b: Boat, t: number, into: T.Vector3) => b.c.getPointAt((b.off + (t * b.rounds) / TIME) % 1, into)
-  const add = (g: T.Object3D, c: T.CatmullRomCurve3, r: number, lean = 0, rounds = Math.max(1, Math.round((TIME * 0.24) / c.getLength()))) => { let best = -9, off = 0; for (let i = 0; i < 40; i++) { const me: Boat = { g, c, off: ((i * 7) % 40) / 40, rounds, r, lean }; let least = 9; for (let k = 0; k < 170 && least > best; k++) for (const o of fleet) { const t = (k / 170) * TIME; least = Math.min(least, spot(me, t, p).distanceTo(spot(o, t, q)) - o.r - r) } if (least > best) { best = least; off = me.off } if (least > 0.5) break } fleet.push({ g, c, off, rounds, r, lean }) }
+  /** Where on its round there is most room for one more, in fortieths. */
+  const gap = known((me: Boat) => { const { r } = me; let best = -9, at = 0; for (let i = 0; i < 40; i++) { me.off = ((i * 7) % 40) / 40; let least = 9; for (let k = 0; k < 170 && least > best; k++) for (const o of fleet) { const t = (k / 170) * TIME; least = Math.min(least, spot(me, t, p).distanceTo(spot(o, t, q)) - o.r - r) } if (least > best) { best = least; at = (i * 7) % 40 } if (least > 0.5) break } return at })
+  const add = (g: T.Object3D, c: T.CatmullRomCurve3, r: number, lean = 0, rounds = Math.max(1, Math.round((TIME * 0.24) / c.getLength()))) => { const off = gap({ g, c, off: 0, rounds, r, lean }) / 40; fleet.push({ g, c, off, rounds, r, lean }) }
   add(steamer(kit, root, 1.05), SEA, 0.55); add(steamer(kit, root, 0.9), SEA, 0.5); add(ferry(kit, root), HOP, 0.34); add(ferry(kit, root), HOP, 0.34); add(yacht(kit, root, 0.55), SEA, 0.3, 0.08); add(kit.boat(root, 0, 0, { color: '#9c5a32', len: 0.38 }), SEA, 0.22)
   add(steamer(kit, root, 0.95), LAKE, 0.5); add(yacht(kit, root, 0.5), LAKE, 0.28, 0.08); add(yacht(kit, root, 0.45, '#24466e'), LAKE, 0.26, 0.08); add(kit.boat(root, 0, 0, { color: '#ffffff', len: 0.38 }), LAKE, 0.22); add(yacht(kit, root, 0.42, '#8a2f2a'), NORTH, 0.24, 0.06, 2); add(kit.boat(root, 0, 0, { color: '#2f5f8f', len: 0.38 }), NORTH, 0.22, 0, 2)
   for (let i = 0; i < 4; i++) { const g = kit.live(root); kit.area(g, ['#e0503c', '#f2c23a', '#3f9a8a'][i % 3], [[-0.15, 0], [0, -0.03], [0.15, 0], [0, 0.03]], { y: 0, h: 0.03 }); kit.disk(g, '#3f5a8a', 0.02, 0.06, 0, 0.02, 0, 0.018, 8); kit.ball(g, '#f0c09a', 0.021, 0, 0.1, 0); const oar = kit.live(g, 0.02, 0.07, 0); kit.rod(oar, '#f4f1e6', [0, 0, -0.1], [0, 0, 0.1], 0.004); every((t) => (oar.rotation.x = 0.5 * Math.sin(t * 4 + i))); add(g, BAY, 0.17, 0, 3) }
-  every((t) => fleet.forEach((b, i) => { const { g, c, lean } = b; spot(b, t, p); c.getTangentAt((b.off + (t * b.rounds) / TIME) % 1, q); g.position.set(p.x, 0.012 + 0.006 * Math.sin(t * 1.7 + i), p.z); g.rotation.set(lean, Math.atan2(-q.z, q.x), 0, 'YXZ'); g.visible = !(busy.deep > 0.5 && Math.hypot(p.x - DEEP[0], p.z - DEEP[1]) < 3.6) }))
+  every((t) => fleet.forEach((b, i) => { const { g, c, lean } = b; spot(b, t, p); c.getTangentAt((b.off + (t * b.rounds) / TIME) % 1, q); g.position.set(p.x, 0.012 + 0.006 * Math.sin(t * 1.7 + i), p.z); g.rotation.set(lean, Math.atan2(-q.z, q.x), 0, 'YXZ') }))
   // At the quays: the white boats in a row, a ferry to Finland, and small ones wherever there is a ring in the wall.
   for (const [x, z, t, len] of [[0.55, -4.32, -0.12, 0.8], [6.4, -5.86, 0.02, 0.9], [7.7, -5.82, -0.04, 0.75]]) if (wet(x, z) < 0) { const g = steamer(kit, root, len); g.position.set(x, 0.01, z); g.rotation.y = t; g.userData.live = false }
   { const g = liner(kit, root, 2.7, '#c8202c', '#c8202c'); g.position.set(10.35, 0.01, 7.4); g.rotation.y = -0.1; g.userData.live = false }
-  for (let i = 0, k = 0; i < 500 && k < 46; i++) { const x = -19 + 34 * dice(i, 31), z = -6 + 13 * dice(i, 32), d = wet(x, z); if (d > -0.1 || d < -0.2 || [SEA, LAKE, HOP, NORTH, BAY].some((c) => c.getSpacedPoints(60).some((o) => Math.hypot(o.x - x, o.z - z) < 0.5)) || Math.hypot(x - DEEP[0], z - DEEP[1]) < 2.6 || Math.hypot(x + 10.8, z - 0.2) < 2 || kept(x, z, 0.15) || driven(x, z, 0.2)) continue; k++; const e = 0.1, a = Math.atan2(wet(x + e, z) - wet(x - e, z), wet(x, z + e) - wet(x, z - e)), g = i % 3 ? kit.boat(root, x, z, { color: ['#ffffff', '#9c5a32', '#e8e2d2', '#2f5f8f'][k % 4], len: 0.3, turn: a }) : yacht(kit, root, 0.36, ['#ffffff', '#24466e'][k % 2], true); g.position.set(x, 0.01, z); g.rotation.y = a; g.userData.live = false }
+  for (let i = 0, k = 0; i < 500 && k < 46; i++) { const x = -19 + 34 * dice(i, 31), z = -6 + 13 * dice(i, 32), d = wet(x, z); if (d > -0.1 || d < -0.2 || [SEA, LAKE, HOP, NORTH, BAY].some((c) => c.getSpacedPoints(60).some((o) => Math.hypot(o.x - x, o.z - z) < 0.5)) || Math.hypot(x + 10.8, z - 0.2) < 2 || kept(x, z, 0.15) || driven(x, z, 0.2)) continue; k++; const e = 0.1, a = Math.atan2(wet(x + e, z) - wet(x - e, z), wet(x, z + e) - wet(x, z - e)), g = i % 3 ? kit.boat(root, x, z, { color: ['#ffffff', '#9c5a32', '#e8e2d2', '#2f5f8f'][k % 4], len: 0.3, turn: a }) : yacht(kit, root, 0.36, ['#ffffff', '#24466e'][k % 2], true); g.position.set(x, 0.01, z); g.rotation.y = a; g.userData.live = false }
   const gulls = Array.from({ length: 8 }, (_, i) => ({ g: kit.gull(root, 0, 0, 0, 0.36), x: [1.2, -11, 7][i % 3], z: [-1.8, 1.2, 5][i % 3] })); every((t) => gulls.forEach(({ g, x, z }, i) => { const a = t * 0.45 + i * 1.3; g.position.set(x + Math.cos(a) * (0.9 + i * 0.08), 1.3 + 0.14 * Math.sin(t * 0.8 + i) + i * 0.05, z + Math.sin(a) * 0.8); g.rotation.y = -a - Math.PI / 2; g.flap(t * 8 + i) }))
 }
 
