@@ -1,3 +1,4 @@
+import { backup, restoreBackup } from '@/core/backup'
 import type { Account } from '@/core/account'
 import { picture } from '@/core/pictures'
 import { KEEP, MOST_BOOKMARKS, bookmarks, collected, parties, placed, type Progress } from '@/core/progress'
@@ -514,11 +515,36 @@ export class Logbook {
     const old = this.progress.lost()
     return old && h('p', {}, h('button.ask', { onclick: () => { this.progress.restore(); this.show(this.at, this.side, true) } }, `Bring back ${old.n} ${old.n === 1 ? 'find' : 'finds'}`), ` (until ${old.until.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })})`)
   }
+  private backups() {
+    const save = () => {
+      const url = URL.createObjectURL(new Blob([backup(this.progress)], { type: 'application/json' }))
+      h('a', { href: url, download: 'wanderbook-' + new Date().toISOString().slice(0, 10) + '.json' }).click()
+      setTimeout(() => URL.revokeObjectURL(url), 30000)
+    }
+    const load = () => {
+      const input = h('input', { type: 'file', accept: '.json,application/json' })
+      input.onchange = async () => {
+        const file = input.files?.[0]
+        if (!file) return
+        let applied = false
+        try {
+          if (file.size > 5000000) throw Error('Too large')
+          applied = await restoreBackup(this.progress, await file.text(), text =>
+            sure({ title: 'Merge this backup?', text, go: 'Merge', stay: 'Cancel' }))
+        } catch {
+          alert('Could not read this backup. Choose a Wanderbook JSON file up to 5 MB.')
+        }
+        if (applied) this.show(this.at, this.side, true)
+      }
+      input.click()
+    }
+    return h('div.backups', {}, h('button.ask', { onclick: save }, 'Export backup'), ' ? ', h('button.ask', { onclick: load }, 'Import backup'))
+  }
   private title() {
     const { sights, secrets } = score(this.progress, world, true), far = share(this.progress, world)
     const page = this.page(1, undefined, 'front', false, h('h2', { tabindex: '-1' }, 'Wanderbook'), this.rescue() || h('p', {}, 'Everything seen and found on the map'), ticket(far),
       h('p.sum', {}, h('span.key.sights', {}, `${sights.found} of ${sights.total} sights`), h('span.key.secrets', {}, `${secrets.found} of ${secrets.total} secrets`)),
-      this.account ? this.account() : this.again())
+      this.account ? this.account() : this.again(), this.backups())
     page.classList.add('title')
     page.prepend(journey(far))
     return [this.lining(-1), page]

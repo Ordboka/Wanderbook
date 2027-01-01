@@ -1,8 +1,9 @@
 import './ui/fonts.css'
 import './ui/icons.css'
 import './ui/style.css'
+import { browserStore } from '@/core/storage'
 import { Account } from '@/core/account'
-import { Progress, cookieStore, onKept, parties } from '@/core/progress'
+import { Progress, onKept, parties } from '@/core/progress'
 import { address, around, asked, departures, grand, link, lookup, moved, overview, passages, places, platform, quay, read, touched, town, type Passage, type Place } from '@/core/registry'
 import type { Object3D } from 'three'
 import { sound } from '@/engine/sound'
@@ -18,7 +19,7 @@ import { Hud, complete, share, score } from '@/ui/hud'
 import { Logbook } from '@/ui/logbook'
 import { sure } from '@/ui/sure'
 
-const progress = new Progress(cookieStore, moved)
+const progress = new Progress(browserStore(), moved)
 await progress.load()
 parties.load([...places.values()].filter((p) => !p.children.length && complete(progress, p)).map((p) => p.path), (path) => lookup(path)?.path ?? path, [...places.keys()])
 
@@ -140,6 +141,29 @@ const fetched = (place: Place) => Promise.all([place.scene(), Promise.all(place.
 type Fetched = Awaited<ReturnType<typeof fetched>>
 const raise = (place: Place, [def, children, nextDoor, touches, , tape]: Fetched) => ({ def, world: quickly(tape, () => new World(place.info, def, children, sound, nextDoor, touches)) })
 
+let activeDef: Fetched[0] | undefined
+function present(place: Place, { world, def }: ReturnType<typeof raise>, journey?: Journey) {
+  const previous = here, old = stage.world
+  // Stage callbacks read here while building the labels.
+  here = place
+  try {
+    hud!.show(place, !!def.globe, !!journey)
+    if (journey) stage.cross(world, def, journey)
+    else stage.show(world, def)
+  } catch (error) {
+    here = previous
+    stage.detach()
+    if (previous && old && activeDef) {
+      if (old.journey) old.embark()
+      hud!.show(previous, !!activeDef.globe)
+      stage.show(old, activeDef)
+    }
+    throw error
+  }
+  activeDef = def
+  old?.dispose()
+}
+
 /** The maps on the way to the next port. They are built while she lies in this one, one at a time, so that nothing has to wait while she sails. */
 const ready = new Map<string, ReturnType<typeof raise>>()
 const clear = (but: string[] = []) => { for (const [path, { world }] of ready) if (!but.includes(path)) { world.dispose(); ready.delete(path) } }
@@ -151,28 +175,34 @@ async function scout() {
     const got = await load
     do await wait(700); while (logbook!.isOpen) // so that the pages turn smoothly
     if (!still()) return
-    if (got && !ready.has(path)) ready.set(path, raise(places.get(path)!, got))
+    if (got && !ready.has(path)) {
+      try { ready.set(path, raise(places.get(path)!, got)) }
+      catch (error) { console.warn('Could not prepare map', path, error) }
+    }
   }
 }
 /** From one map to the next, under way or straight to the next port. */
 async function cross(journey: Journey, to: Onward) {
   const mine = ++trip, place = places.get(to.map)!, still = () => mine === trip && stage.world!.journey === journey
+  retryButton?.remove()
+  let candidate: World | undefined
   curtain.shut(Promise.resolve(undefined), journey.light.night! > 0.5) // no white flash in the middle of the night
   try {
     const [next] = await Promise.all([ready.get(to.map) ?? fetched(place), wait(380)])
     if (!still()) { if (mine === trip) curtain.open(); return }
-    const { def, world } = ready.get(to.map) ?? raise(place, next as Fetched), on = new Journey(world, journey.voyage, journey.vessel, [], place.path)
+    const { def, world } = ready.get(to.map) ?? raise(place, next as Fetched)
+    candidate = world
     ready.delete(to.map)
+    const on = new Journey(world, journey.voyage, journey.vessel, [], place.path)
     on.take(to, journey)
-    here = place
-    hud!.show(place, false, true)
-    stage.cross(world, def, on)
+    present(place, { world, def }, on)
     history.replaceState(null, '', link(place.path) + location.search) // one journey is one step back
     document.title = `${place.info.name} · Wanderbook`
     if (!to.sailing) on.onArrive?.()
   } catch (error) {
     console.error(error)
-    if (still()) { hud!.say(`${place.info.name} could not be loaded. Try reloading the page.`); cruise() }
+    if (candidate && candidate !== stage.world) candidate.dispose()
+    if (mine === trip && here !== place) { cruise(); offerRetry(place) }
   }
   await wait(60)
   if (mine === trip) curtain.open()
@@ -231,8 +261,24 @@ async function rehearse(place: Place) {
 
 /** How it works is only worth saying where there is something to find. */
 let greeted = false
+let retryButton: HTMLButtonElement | undefined
+function offerRetry(place: Place) {
+  retryButton?.remove()
+  const button = document.createElement('button')
+  button.className = 'retry-place'
+  button.textContent = place.info.name + ' could not load. Try again'
+  button.onclick = () => {
+    if (here) go(place.path)
+    else void travel()
+  }
+  document.body.append(button)
+  button.focus()
+  retryButton = button
+}
+
 let trip = 0
 async function travel() {
+  retryButton?.remove()
   const place = asked(location)
   // Whoever copies the address gets the one with the picture, also after coming in by an old link.
   if (location.hash || location.pathname !== link(place.path)) history.replaceState(null, '', link(place.path) + location.search)
@@ -240,24 +286,35 @@ async function travel() {
   if (place !== invited) invited = null
   if (boarding && place !== quay(boarding)) boarding = null
   if (place === here) { stage.recentre(); curtain.open(); return } // back again before the next place had loaded
-  const load = fetched(place), small = touched(place)
-  if (here) await stage.enter(place.path)
-  if (mine !== trip) return
-  curtain.shut(small.then((t) => t.arrival))
+  let candidate: World | undefined
   try {
-    const [got] = await Promise.all([load, small.then(() => wait(here ? 380 : 0))])
+    const small = touched(place)
+    const enter = async () => {
+      if (here) await stage.enter(place.path)
+      if (mine !== trip) return
+      curtain.shut(small.then((t) => t.arrival))
+      if (here) await wait(380)
+    }
+    const [got] = await Promise.all([fetched(place), enter(), small])
     if (mine !== trip) return
-    stage.endParty() // still under way in the place we are leaving
-    here = place
+    const { def, world } = raise(place, got)
+    candidate = world
+    stage.endParty()
     if (import.meta.env.DEV) document.querySelector('#shows')?.remove()
     clear()
-    const { def, world } = raise(place, got)
-    hud!.show(place, !!def.globe) // first, so that the stage knows how much room the list takes
-    stage.show(world, def)
+    present(place, { world, def })
     document.title = `${place.info.name} · Wanderbook`
   } catch (error) {
     console.error(error)
-    if (mine === trip) hud!.say(`${place.info.name} could not be loaded. Try reloading the page.`)
+    if (candidate && candidate !== stage.world) candidate.dispose()
+    if (mine !== trip) return
+    if (here) {
+      history.replaceState(null, '', link(here.path) + location.search)
+      stage.recentre()
+    }
+    curtain.open()
+    offerRetry(place)
+    return
   }
   await wait(60)
   if (mine !== trip) return

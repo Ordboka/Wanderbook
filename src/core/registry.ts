@@ -220,5 +220,12 @@ export const bound = ({ voyage: { to, through, stops }, stop }: Passage) => (sto
 export async function touched(place: Place): Promise<Touches> {
   const above = place.parent && !overview(place.parent) && place.parent.info.kind !== 'country' ? touched(place.parent) : undefined
   const [own, around] = await Promise.all([place.touches?.(), above])
-  return { arrival: around?.arrival, found: around?.found, ...own }
+  const regionalDusk = own?.regionalDusk ?? (own?.inherit?.dusk === false ? undefined : around?.regionalDusk)
+  return {
+    arrival: own?.inherit?.arrival === false ? undefined : around?.arrival,
+    found: own?.inherit?.found === false ? undefined : around?.found,
+    dusk: regionalDusk,
+    ...own,
+    regionalDusk,
+  }
 }

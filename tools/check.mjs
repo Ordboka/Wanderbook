@@ -23,8 +23,8 @@ for (const part of parts) rmSync(`${OUT}/${kind}-${part}.txt`, { force: true })
 
 /** Each part takes one core, and waits in the queue for it. */
 const run = (PART) => new Promise((done) => {
-  const vitest = ['npx', 'vitest', 'run', '--config', 'tools/vitest.config.ts', `tools/${kind}.check.ts`], queued = process.platform === 'win32' ? vitest : ['scripts/queue.sh', '1', ...vitest]
-  const p = spawn(queued[0], queued.slice(1), { env: { ...process.env, PLACE: place, OUT, PART }, shell: process.platform === 'win32' })
+  const queued = [process.execPath, 'scripts/run.mjs', 'node_modules/vitest/vitest.mjs', 'run', '--config', 'tools/vitest.config.ts', `tools/${kind}.check.ts`]
+  const p = spawn(queued[0], queued.slice(1), { env: { ...process.env, PLACE: place, OUT, PART } })
   let said = ''
   for (const s of [p.stdout, p.stderr]) s.on('data', (d) => { said += d })
   p.on('close', (code) => { if (code) { console.error(said); process.exitCode = 1 } done() })
