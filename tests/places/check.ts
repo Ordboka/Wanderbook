@@ -58,6 +58,7 @@ const AROUND: Record<string, string[]> = {
   'oslo/bjorvika': ['ekeberg', 'gronland', 'sentrum'], 'oslo/bygdoy': ['frogner', 'islands', 'sentrum'], 'oslo/ekeberg': ['bjorvika', 'gronland', 'islands'],
   'oslo/gronland': ['bjorvika', 'grunerlokka', 'sentrum', 'toyen'], 'oslo/holmenkollen': ['frogner'], 'oslo/islands': ['bjorvika', 'bygdoy', 'ekeberg', 'sentrum'],
   'oslo/sentrum': ['bjorvika', 'frogner', 'gronland', 'st-hanshaugen'], 'oslo/st-hanshaugen': ['frogner', 'grunerlokka', 'sagene', 'sentrum'], 'oslo/toyen': ['gronland', 'grunerlokka'],
+  'skane/malmo/gamla-staden': ['vastra-hamnen'], 'skane/malmo/vastra-hamnen': ['gamla-staden'],
   'vastra-gotaland/goteborg/haga': ['hisingen', 'inom-vallgraven'], 'vastra-gotaland/goteborg/inom-vallgraven': ['haga', 'hisingen'], 'vastra-gotaland/goteborg/hisingen': ['haga', 'inom-vallgraven'],
   'stockholm/stockholm/gamla-stan': ['djurgarden', 'norrmalm', 'sodermalm'], 'stockholm/stockholm/sodermalm': ['djurgarden', 'enskede', 'gamla-stan'], 'stockholm/stockholm/enskede': ['sodermalm'], 'stockholm/stockholm/djurgarden': ['gamla-stan', 'norrmalm', 'sodermalm'], 'stockholm/stockholm/norrmalm': ['djurgarden', 'gamla-stan'],
   'trondelag/trondheim/midtbyen': ['bakklandet', 'gloshaugen'], 'trondelag/trondheim/bakklandet': ['gloshaugen', 'midtbyen'], 'trondelag/trondheim/gloshaugen': ['bakklandet', 'midtbyen'],
