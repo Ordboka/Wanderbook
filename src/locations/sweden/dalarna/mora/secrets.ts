@@ -1,12 +1,13 @@
-// What is not on the signs: a horn that is nearly too good, three clocks that look like somebody, and a knife that was not for sale.
+// What is not on the signs: a horn that is nearly too good, three clocks that look like somebody, a knife that was not for sale, and a bucket for two seasons (soup.ts).
 import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { doll, home, show } from '../../shared'
 import { CLOCKS, HORN, KNIFE, level } from './land'
 import { actor, birch, clockCase, clockworks, knife, logHouse, mountainCow, old } from './models'
+import { soup } from './soup'
 import { V, stay, stroll, type Cue, type Stage } from './stage'
 
-export function secrets(world: Stage) { horn(world); clocks(world); knives(world) }
+export function secrets(world: Stage) { horn(world); clocks(world); knives(world); soup(world) }
 
 // ---------- stop looking ----------
 function horn(world: Stage) {

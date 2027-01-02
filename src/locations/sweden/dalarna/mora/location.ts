@@ -98,5 +98,20 @@ There had been knives for sale here before his, with handles of curly birch. The
 Nobody talks about the sledges.`,
       source: 'https://www.morakniv.com/en-ca/blogs/knife-history/about-morakniv',
     },
+    soup: {
+      name: 'The same hands',
+      icon: '🫐',
+      difficulty: 'medium',
+      clue: 'In the forest west of the town people are out with white buckets. One of them has a kettle with her, and is thinking of March.',
+      fact: 'In [Vasaloppet](vasaloppet), the 90-kilometre ski race to Mora, there is blueberry soup on the way. Until 1958 the berries were picked here in Dalarna in summer, by the same people who stood by the track in winter and served it.',
+      more: `Then came the summer of 1957, and it was a disaster for the berries. The race asked Ekströms, a company in Örebro, for help, and has had its soup from there ever since. In the winter week each skier drinks a little more than half a litre.
+
+It is made of bilberries, the wild blueberries of the north, with sugar, water and potato starch. That makes it sweet and rather thick. Swedes have it hot or cold, in a bowl or in a mug.
+
+From 1966 to 1995 the numbers on the skiers’ chests said “Ekströms Blåbär”. Blåbär is blueberry. It is also what Swedes call a beginner.
+
+You need no forest of your own to fill a bucket. Anybody may pick wild berries in Sweden, thanks to [the right to roam](roam).`,
+      source: 'https://vasaloppet.se/en/?p=2629',
+    },
   },
 })

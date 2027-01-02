@@ -192,6 +192,12 @@ About 8,000 have a building on them, and that is often a red cottage with a jett
       coords: [60.2, 20],
       across: 420,
     },
+    roam: {
+      name: 'The right to roam',
+      when: 'In Swedish: allemansrätten',
+      text: 'In Sweden you may walk in a forest that belongs to somebody else, put up a tent there for a night or two, and pick wild berries, mushrooms and most flowers. Keep away from gardens, from fields where something grows, and from people’s houses. Since 1994 the constitution has promised it to everyone, without really saying what it means. The rule people go by is short: do not disturb, do not destroy.',
+      source: 'https://en.wikipedia.org/wiki/Freedom_to_roam#Sweden',
+    },
     rebound: {
       name: 'The land that rises',
       when: 'Since the Ice Age',

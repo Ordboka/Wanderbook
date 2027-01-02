@@ -1,7 +1,7 @@
 // The things of Mora: a church and its belfry, a painter's house, a finish line, long boats, clocks with a figure, and white cows.
 // Church, belfry, Zorngården, the Zorn museum, the finish and a Mora clock were drawn from photographs. The boat follows the sizes in https://sv.wikipedia.org/wiki/Kyrkbåt.
 import * as T from 'three'
-import { TAU } from '@/engine/ease'
+import { TAU, lerp, part, ramp } from '@/engine/ease'
 import type { Kit, P2, P3 } from '@/engine/kit'
 import { BLUE, FALU, WHITE, YELLOW, doll, limb } from '../../shared'
 
@@ -166,6 +166,35 @@ const COATS = ['#c8503a', '#3f6fae', '#e8b63e', '#f4efe3', '#4f8a6a', '#8a5a9a',
 export const coat = (i: number) => COATS[i % 10]
 /** Somebody from here, in a summer jacket. */
 export const local = (kit: Kit, p: P, i: number, size = 0.46) => { const d = doll(kit, p, coat(i), { hair: ['#e2c069', '#6d4630', '#c9c5bd', '#3a2a22', '#a86a3c'][i % 5], hat: i % 6 === 4 ? '#e9dcc0' : undefined, skirt: i % 5 === 2 ? '#3a4660' : undefined, trousers: ['#3a4660', '#6b5a48', '#59626f'][i % 3] }); d.scale.setScalar(size); return d }
+/** Blueberries, much too big, so that they can be seen. Some of the leaves are red already. */
+export function berryBush(kit: Kit, p: P, x: number, y: number, z: number, size: number, i: number) {
+  const g = kit.group(p, x, y, z); g.scale.setScalar(size); g.rotation.y = i * 1.9
+  for (const [u, v, r, c] of [[0, 0, 0.07, '#4f8a3e'], [0.055, 0.03, 0.05, '#5f9a48'], [-0.045, 0.04, 0.05, i % 3 ? '#467d3a' : '#b0563c']] as const) kit.ball(g, c, r, u, 0.02, v, r * 0.85)
+  for (let k = 0; k < 10; k++) { const a = k * 2.4, d = 0.025 + 0.007 * k; kit.ball(g, k % 3 ? '#3a4cae' : '#6478d6', 0.0155, Math.cos(a) * d, 0.088 - 0.0055 * k, Math.sin(a) * d + 0.01) }
+  return g
+}
+/** Somebody who can bend at the hips, with a white bucket full of blueberries. Same size and clothes as `local`. Faces +z. `pose` is how far down, which handful (0 for none), and the swing of the free arm. */
+export function berryPicker(kit: Kit, p: P, i: number) {
+  const g = kit.live(p), c = coat(i), hair = ['#e2c069', '#6d4630', '#c9c5bd', '#3a2a22', '#a86a3c'][i % 5]; g.scale.setScalar(0.46)
+  for (const s of [-1, 1]) { kit.box(g, ['#3a4660', '#6b5a48', '#59626f'][i % 3], 0.065, 0.18, 0.08, s * 0.045, 0, 0); kit.box(g, '#3d5a48', 0.072, 0.07, 0.1, s * 0.045, 0, 0.008) }
+  const body = kit.live(g, 0, 0.16, 0); kit.lathe(body, c, [[0, -0.02], [0.105, -0.02], [0.1, 0.07], [0.075, 0.17], [0, 0.2]], 0, 0, 0, 10)
+  kit.ball(body, '#f0c09a', 0.09, 0, 0.27, 0); kit.ball(body, hair, 0.095, 0, 0.295, -0.022, 0.08); for (const s of [-1, 1]) kit.ball(body, '#241d2b', 0.012, s * 0.034, 0.275, 0.084)
+  if (i % 2) { kit.disk(body, '#e9dcc0', 0.085, 0.07, 0, 0.32, -0.005); kit.disk(body, '#e9dcc0', 0.13, 0.02, 0, 0.32, 0.01) }
+  const arms = [1, -1].map((s) => { const a = limb(kit, body, c, s); a.position.y -= 0.16; return a })
+  const pail = kit.live(g); kit.lathe(pail, '#f7f4ec', [[0, 0], [0.075, 0], [0.1, 0.1], [0.108, 0.104], [0.098, 0.108], [0.09, 0.09]], 0, 0, 0, 14); const heap = kit.live(pail); kit.ball(heap, '#2f3f92', 0.088, 0, 0.088, 0, 0.03)
+  for (let k = 0; k < 16; k++) { const a = k * 2.4, d = 0.02 * Math.sqrt(k); kit.ball(heap, ['#3a4cae', '#6478d6', '#31409a'][k % 3], 0.022, Math.cos(a) * d, 0.125 - 0.0012 * k, Math.sin(a) * d) }
+  const bail = kit.ring(pail, '#8b93a0', 0.1, 0.006, 0, 0.1, 0); bail.scale.y = 0.95
+  const berry = kit.live(g); kit.ball(berry, '#4a5cc4', 0.026)
+  const v = new T.Vector3(), X = new T.Vector3(1, 0, 0), DOWN = new T.Vector3(0, -1, 0), aim = (arm: T.Object3D, x: number, y: number, z: number) => { v.set(x, y - body.position.y, z).applyAxisAngle(X, -body.rotation.x).sub(arm.position); arm.scale.y = Math.min(1.3, Math.max(0.7, v.length() / 0.19)); arm.quaternion.setFromUnitVectors(DOWN, v.normalize()) }
+  const pose = (low: number, u = 0, swing = 0) => {
+    const h = u % 1, over = u > 0 ? ramp(h, 0.4, 0.62) * (1 - ramp(h, 0.8, 1)) : 0, pick = u > 0 && h < 0.4 ? 0.02 * Math.sin(h * 50) : 0, [x, y, z] = [lerp(0.22, 0.27, low), lerp(0.03, 0, low), lerp(0.02, 0.15, low)]
+    body.rotation.x = 1.05 * low; pail.position.set(x, y, z); pail.rotation.set(0, 0, 0)
+    const hand = [lerp(0.05, x - 0.02, over), lerp(0.13, 0.22, over) + 0.05 * Math.sin(Math.PI * over) + pick, lerp(0.3, z, over)]
+    aim(arms[0], lerp(x, hand[0], low), lerp(y + 0.195, hand[1], low), lerp(z, hand[2], low)); aim(arms[1], lerp(-0.12, -0.05, low), lerp(0.14, 0.13 - pick, low), lerp(0.04 * swing, 0.3, low))
+    berry.visible = u > 0 && h > 0.3 && h < 0.76; berry.position.set(hand[0], hand[1] - 0.03 - part(h, 0.64, 0.76) * 0.07, hand[2])
+  }
+  return { g, body, arms, pail, heap, pose }
+}
 /** Somebody from long ago: a red or a dark skirt, or leather breeches and a hat. */
 export const old = (kit: Kit, p: P, i: number) => i % 2 ? doll(kit, p, ['#3a3f52', '#5a4a3a', '#2f4a44'][i % 3], { trousers: '#c9ab6a', hair: '#8a5a34', hat: '#2b2529' }) : doll(kit, p, '#f4efe3', { skirt: ['#b03a2e', '#26283a', '#3b4a3a'][(i / 2) % 3], scarf: ['#f4efe3', '#b03a2e'][(i / 2) % 2], hair: '#e2c069' })
 export const actor = (kit: Kit, p: P, d: T.Group, c: string) => ({ d, arm: limb(kit, d, c, 1), other: limb(kit, d, c, -1) })

@@ -34,8 +34,8 @@ export function inland(x: number, z: number) {
   return y
 }
 export const LAKE = 0.2
-export const CHURCH: P2 = [-1.85, -6.35], BELFRY: P2 = [-0.25, -7.0], ZORN: P2 = [-4.35, -7.05], GARDEN: P2 = [-4.3, -6.0], PORTAL: P2 = [1.6, -6.95], NUSNAS: P2 = [9.95, 4.15], CLOCKS: P2 = [-3.7, 4.9], KNIFE: P2 = [-7.7, -12.7], HORN: P2 = [-5.3, 12.7], ISLAND: P2 = [4.55, 10.15], STATION: P2 = [4.75, -6.8], BOATS: P2 = [4.3, 5.1], JETTY: P2 = [5.55, 7.35]
-const SITES: [spot: P2, r: number, y: number][] = [[CHURCH, 1.05, 0.44], [BELFRY, 0.6, 0.44], [ZORN, 0.95, 0.44], [GARDEN, 0.85, 0.42], [PORTAL, 0.95, 0.42], [[0.3, -6.2], 0.9, 0.42], [NUSNAS, 1.15, 0.42], [CLOCKS, 1.25, 0.46], [KNIFE, 1.15, 0.62], [HORN, 1.35, 1.0], [ISLAND, 0.6, 0.62], [STATION, 0.5, 0.42], [[6, 7.9], 0.45, 0.36]]
+export const CHURCH: P2 = [-1.85, -6.35], BELFRY: P2 = [-0.25, -7.0], ZORN: P2 = [-4.35, -7.05], GARDEN: P2 = [-4.3, -6.0], PORTAL: P2 = [1.6, -6.95], NUSNAS: P2 = [9.95, 4.15], CLOCKS: P2 = [-3.7, 4.9], KNIFE: P2 = [-7.7, -12.7], HORN: P2 = [-5.3, 12.7], ISLAND: P2 = [4.55, 10.15], STATION: P2 = [4.75, -6.8], BOATS: P2 = [4.3, 5.1], JETTY: P2 = [5.55, 7.35], SOUP: P2 = [-10, -0.2]
+const SITES: [spot: P2, r: number, y: number][] = [[CHURCH, 1.05, 0.44], [BELFRY, 0.6, 0.44], [ZORN, 0.95, 0.44], [GARDEN, 0.85, 0.42], [PORTAL, 0.95, 0.42], [[0.3, -6.2], 0.9, 0.42], [NUSNAS, 1.15, 0.42], [CLOCKS, 1.25, 0.46], [KNIFE, 1.15, 0.62], [HORN, 1.35, 1.0], [ISLAND, 0.6, 0.62], [STATION, 0.5, 0.42], [[6, 7.9], 0.45, 0.36], [SOUP, 1.85, 0.68]]
 /** The height of these is written down, so that others can stand on it before the ground is there. */
 export const level = (spot: P2) => SITES.find(([p]) => p === spot)![2]
 
@@ -72,6 +72,8 @@ export const height = (x: number, z: number) => (inland(x, z) < -0.3 ? land(x, z
 export const leg = (name: string, a?: P2, b?: P2) => { const l = ways.way(name).dots, near = ([x, z]: P2) => l.reduce((n, d, i) => (Math.hypot(d.x - x, d.z - z) < Math.hypot(l[n].x - x, l[n].z - z) ? i : n), 0), i = a ? near(a) : 0, j = b ? near(b) : l.length - 1; return i <= j ? l.slice(i, j + 1) : l.slice(j, i + 1).reverse() }
 
 const GRID = 0.28, N = Math.ceil(R / GRID), corner = (i: number, j: number): P2 => { const x = i * GRID, z = j * GRID, d = Math.hypot(x, z), rim = R - 0.02; return d > rim ? [(x * rim) / d, (z * rim) / d] : [x, z] }
+/** Where the blueberries are. Every picker has a clearing. */
+export const BERRIES: P2[] = [[-11.6, 2.2], [-10.5, 3.2], [-7.4, -0.2], [-13.6, -2.4], [-9.8, 12.2], [2.9, 14.4]]
 /** Where the farmers are: low land, not too far from the water. The rest is forest. */
 export const farmed = (x: number, z: number) => metres(x, z) < 214 + 26 * Math.sin(x * 0.9 + 2 * Math.sin(z * 0.5)) && Math.sin(x * 0.75 + 1) * Math.cos(z * 0.62 - 0.4) > -0.55
 /** Late in August: stubble beside green, the second hay, and the first birch that could not wait. */

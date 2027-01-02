@@ -1,6 +1,6 @@
 // The last warm evening of August: the train from Stockholm comes in, the boats train for next summer, and the lake is as warm as it gets.
 import * as T from 'three'
-import { TAU, dice, lerp, part, ramp } from '@/engine/ease'
+import { TAU, dice, hold, lerp, part, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
 import { journey } from '@/locations/norway/buskerud/kongsberg/ways'
 import { northSwedish } from '../../animals'
@@ -8,8 +8,8 @@ import { doll } from '../../shared'
 import { cyclist } from '../../vastmanland/models'
 import { apart, manners, type Mover } from '../../manners'
 import { bus, train, says } from '../../vehicles'
-import { LAKE, LANES, inland, leg, ways } from './land'
-import { churchBoat, coat, lakeSteamer, local, mountainCow } from './models'
+import { BERRIES, LAKE, LANES, inland, leg, ways } from './land'
+import { berryBush, berryPicker, churchBoat, coat, lakeSteamer, local, mountainCow } from './models'
 import type { Stage } from './stage'
 
 export function life({ kit, root, every, ground }: Stage) {
@@ -32,8 +32,13 @@ export function life({ kit, root, every, ground }: Stage) {
   { const out = swim.map(({ b }) => b).sort((p, q) => p[0] - q[0]); swim.forEach((q, i) => (q.b = out[i])) }
   // ---------- people, and what they keep ----------
   const beats = [leg('badstu', [-0.35, -8.75], [1.5, -4.95]), leg('vasa', [0.66, -5.7], [-4.7, -4.85]), leg('bridge', [-0.4, 11.45], [3.9, 9.6]), leg('vinas')].map((l) => journey(l)), walkers = Array.from({ length: 16 }, (_, i) => local(kit, root, i * 2 + 1, 0.42)), FARMS: P2[] = [[-7.6, 11.6], [11.2, -7.4], [-10.9, 5.6]], beasts = FARMS.flatMap(([x, z], f) => [0, 1, 2].map((i) => { const g = f === 1 ? northSwedish(kit, root) : mountainCow(kit, root, i + f, 0.5); if (f === 1) g.scale.multiplyScalar(0.55); const u = x + 0.5 * Math.cos(i * 2.1), q = z + 0.42 * Math.sin(i * 2.1); g.position.set(u, ground(u, q), q); g.rotation.y = i * 2.3 + f; return { g, x: u, z: q, turn: i * 2.3 + f } }))
-  // Somebody is always down on their knees in the forest at this time of the year.
-  for (const [i, [x, z]] of ([[-11.4, 2.4], [-10.9, 2.9], [-7.4, -0.2], [-13.6, -2.4], [-9.8, 12.2], [2.9, 14.4]] as P2[]).entries()) { const d = local(kit, root, i + 4, 0.44), y = ground(x, z); d.position.set(x, y, z); d.rotation.set(0.75, i * 2, 0); kit.disk(root, '#3f78b5', 0.045, 0.07, x + 0.16, y, z + 0.1, 0.05, 10); kit.ball(root, '#2f3f78', 0.045, x + 0.16, y + 0.07, z + 0.1, 0.02) }
+  // Somebody is always out after blueberries at this time of the year. Four bushes each to go round, and more further out.
+  const pickers = BERRIES.map(([x, z], n) => {
+    for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + n; berryBush(kit, root, x + 0.33 * Math.sin(a), ground(x + 0.33 * Math.sin(a), z + 0.33 * Math.cos(a)), z + 0.33 * Math.cos(a), 0.95, n + k); for (const [e, r] of [[0.5, 0.46], [0.9, 0.5]]) { const f = a + e + 0.5 * (dice(k, n + e) - 0.5), d = r + 0.16 * (dice(n + e, k) - 0.35), u = x + d * Math.sin(f), q = z + d * Math.cos(f); berryBush(kit, root, u, ground(u, q), q, 0.7 + 0.25 * dice(n, k + e), n + k + 1) } }
+    // Whoever taps one of them means all of them.
+    const p = berryPicker(kit, root, n + 4); p.g.userData.secret = 'soup'
+    return { ...p, x, z, n }
+  })
   const clouds = [[-10, 7.8, -12, 1], [9, 7.2, -11.5, 0.8], [1, 8.4, -14, 0.9]].map(([x, y, z, s]) => ({ g: kit.cloud(root, x, y, z, s, '#ffe9d2'), x })), cranes = Array.from({ length: 7 }, (_, i) => kit.gull(root, 0, 0, 0, 0.62, '#6f7580')), gulls = [0, 1].map((i) => kit.gull(root, 0, 0, 0, 0.5 + 0.08 * i, '#5a5f6a'))
 
   every(manners([
@@ -53,6 +58,12 @@ export function life({ kit, root, every, ground }: Stage) {
     const at = apart(swim.map(({ a, b }, i): P2 => { const k = (t * 0.07 + i * 0.21) % 1, out = ramp(k, 0.1, 0.35) * (1 - ramp(k, 0.75, 0.95)); return [lerp(a[0], b[0], out), lerp(a[1], b[1], out)] }), 0.15, [0, 0], [20, 20])
     swim.forEach(({ d, a, b }, i) => { const k = (t * 0.07 + i * 0.21) % 1, [x, z] = at[i], wet = inland(x, z) < 0.02; d.position.set(x, wet ? W - 0.13 + 0.012 * Math.sin(t * 3 + i) : Math.max(ground(x, z), W - 0.1), z); d.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]) + (k > 0.5 && k < 0.97 ? Math.PI : 0) })
     beasts.forEach(({ g, turn }, i) => (g.rotation.y = turn + 0.3 * Math.sin(t * 0.15 + i * 2)))
+    // Bend down, seven handfuls into the bucket, up again, and on to the next bush.
+    pickers.forEach(({ g, pose, x, z, n }) => {
+      const LONG = 12, all = t + n * 7.3, k = Math.floor(all / LONG), s = all % LONG, go = ramp(s, 10.1, 11.3), a = k * TAU / 4 + n, b = a + TAU / 4, along = a + TAU * 3 / 8, u = part(s, 1, 8.7) * 7
+      const px = x + 0.145 * lerp(Math.sin(a), Math.sin(b), go), pz = z + 0.145 * lerp(Math.cos(a), Math.cos(b), go), walk = go > 0 && go < 1 ? 1 : 0
+      g.position.set(px, ground(px, pz) + 0.006 * walk * Math.abs(Math.sin(t * 9)), pz); g.rotation.y = lerp(lerp(a, along, ramp(s, 9.5, 10.1)), b, ramp(s, 11.3, 11.9)); pose(hold(s, 0.1, 0.8, 9, 9.6), u < 7 ? u : 0, walk * Math.sin(t * 9))
+    })
     // The cranes are leaving already.
     { const k = (t * 0.035) % 1, x = lerp(-15, 15, k), z = lerp(-9, 6, k), a = Math.atan2(-15, 30); cranes.forEach((g, i) => { const n = Math.ceil(i / 2), e = i % 2 ? 1 : -1, u = -n * 0.42, q = e * n * 0.3; g.visible = k > 0.03 && k < 0.97; g.position.set(x + u * Math.cos(a) + q * Math.sin(a), 5.4 + 0.08 * Math.sin(t + i), z - u * Math.sin(a) + q * Math.cos(a)); g.rotation.y = a - Math.PI / 2 + Math.PI; g.flap(t * 3.4 + i * 0.7) }) }
     clouds.forEach(({ g, x }, i) => (g.position.x = x + 0.7 * Math.sin(t * 0.05 + i * 3))); gulls.forEach((g, i) => { const a = t * 0.3 + i * 2.6; g.position.set(9.5 + 1.6 * Math.cos(a), 2 + 0.3 * i, 9.4 + 1.2 * Math.sin(a)); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })
