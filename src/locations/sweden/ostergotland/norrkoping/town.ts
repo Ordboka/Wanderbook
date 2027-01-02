@@ -110,7 +110,7 @@ function platforms(kit: Kit, root: T.Object3D) {
   const v = new T.Vector3(), w = new T.Vector3()
   HALTS.forEach((s, i) => { way.at(s, v); way.at(s + 0.1, w); const turn = Math.atan2(-(w.z - v.z), w.x - v.x), g = kit.group(root, v.x, v.y, v.z); g.rotation.y = turn
     for (const o of [-1, 1]) { kit.box(g, '#cfc6b4', 0.62, 0.05, 0.12, 0, -0.012, o * 0.262); kit.box(g, '#ffffff', 0.62, 0.006, 0.014, 0, 0.038, o * 0.211); if (i % 2 === (o > 0 ? 0 : 1) || i === 0 || i === HALTS.length - 1) { for (const x of [-0.12, 0.12]) kit.rod(g, '#3f5a58', [x, 0.03, o * 0.307], [x, 0.21, o * 0.307], 0.007); kit.box(g, '#3f5a58', 0.32, 0.014, 0.11, 0, 0.205, o * 0.282) } }
-    const o = i % 2 ? 1 : -1; kit.rod(g, '#6d7480', [0.26, 0.03, o * 0.297], [0.26, 0.27, o * 0.297], 0.006); busSign(kit, g, 'ostergotland', STOPS[i][0], 0.11, 0.26, 0.3, o * 0.297) })
+    const o = i % 2 ? 1 : -1; kit.rod(g, '#6d7480', [0.26, 0.03, o * 0.297], [0.26, 0.27, o * 0.297], 0.006); busSign(kit, g, 'ostergotland', [STOPS[i][0], '3'], 0.11, 0.26, 0.3, o * 0.297) })
 }
 
 /** From one street to the next, the short way to where they meet. */
@@ -123,7 +123,7 @@ function route(...names: string[]) {
 const DRIVES: [string[], string, number][] = [[['kung'], '#c8402f', 3], [['kung'], '#f1ede2', 40], [['-kung'], '#3f7fc0', 12], [['-kung'], 'bus 10 Vrinnevisjukhuset', 52], [['sprom', '-eprom'], 'bus 12 Abborreberg', 5], [['sprom', '-eprom'], '#e9b63e', 38], [['eprom', '-sprom'], '#5a9a6c', 20], [['eprom', '-sprom'], '#2f4a66', 50], [['nprom'], 'bus 420 Kolmården', 8], [['-nprom'], '#c9ccd0', 30], [['eprom'], '#8a2f3a', 18], [['-eprom'], 'bus 13 Trumpetaregatan', 44], [['riks'], '#4f8a8a', 26], [['-riks'], '#f1ede2', 48], [['albr', '-eprom'], '#3f78b5', 10], [['eprom', '-albr'], '#d9a83e', 36], [['-lind', '-eprom'], '#c8553d', 15], [['sjot'], '#e0a83a', 6], [['-sode', '-sprom'], '#2f5490', 33], [['-hage', '-sprom'], '#efe6d2', 22]]
 /** Six trams on line 3. They stop everywhere, and at the ends the driver walks to the other cab. */
 /** Where the ride stops. The everyday trams stop everywhere. */
-const CALLS = ['Marielund', 'Resecentrum', 'Rådhuset', 'Söder tull', 'Väster tull', 'Lokegatan']
+const CALLS = ['Marielund', 'Centralstation', 'Rådhuset', 'Söder Tull', 'Väster Tull', 'Lokegatan']
 const TRAMS = 6, SPEED = 1.15, WAIT = 2.6, TURN = 6, SOFT = 0.7
 const LEGS = HALTS.slice(1).map((s, i) => s - HALTS[i]), RUN = LEGS.map((l) => l / SPEED + SOFT), ONE = RUN.reduce((a, b) => a + b, 0) + WAIT * (LEGS.length - 1) + TURN
 /** Seconds since it left the end → how far along the line it is. */

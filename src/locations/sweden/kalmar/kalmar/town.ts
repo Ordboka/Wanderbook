@@ -48,7 +48,7 @@ export function town(env: Env) {
 
   for (const [x, z] of [[0.74, -1.6], [1.66, -1.6], [0.74, -0.9], [1.66, -0.9], [-4.1, -1.3], [-3.26, -1.27], [-4.1, -2.1], [-2.6, 1.28], [-1.0, 1.24], [3.4, 0.86], [5.55, 0.62]]) kit.lamp(root, x, z, G, 0.36).scale.setScalar(0.8)
   // A bus stop for the castle, one for the station, and one for whoever is on the way to Öland.
-  for (const [way, u, v, side, name] of [['kaj', -10.4, -1.3, 1, 'Slottet'], ['kaj', -4.6, 1.9, 1, 'Centralstationen'], ['lind', 6.6, -9.4, 1, 'Ängö']] as const) { const w = ways.way(way), p = w.dots.reduce((a, b) => (Math.hypot(b.x - u, b.z - v) < Math.hypot(a.x - u, a.z - v) ? b : a)), o = (w.half + 0.15) * side, x = p.x - p.dz * o, z = p.z + p.dx * o; kit.rod(root, '#8d9398', [x, G - 0.02, z], [x, G + 0.42, z], 0.009); busSign(kit, root, 'kalmar', name, 0.17, x, G + 0.36, z); took(x, z, 0.16) }
+  for (const [way, u, v, side, name, line] of [['kaj', -10.4, -1.3, 1, 'Vegagatan', '401'], ['kaj', -4.6, 1.9, 1, 'Kalmar Centralstation', '405'], ['lind', 6.6, -9.4, 1, 'Ängö', '405']] as const) { const w = ways.way(way), p = w.dots.reduce((a, b) => (Math.hypot(b.x - u, b.z - v) < Math.hypot(a.x - u, a.z - v) ? b : a)), o = (w.half + 0.15) * side, x = p.x - p.dz * o, z = p.z + p.dx * o; kit.rod(root, '#8d9398', [x, G - 0.02, z], [x, G + 0.42, z], 0.009); busSign(kit, root, 'kalmar', [name, line], 0.17, x, G + 0.36, z); took(x, z, 0.16) }
 
   // ---------- green, as green as it gets ----------
   const planted: P2[] = [], alone = (x: number, z: number, r: number) => Math.hypot(x, z) < R - 0.35 && !kept(x, z, 0.12) && wet(x, z) > 0.16 && near(x, z) > 0.17 && homes.every(([a, b, c]) => Math.hypot(x - a, z - b) > c + 0.12) && planted.every(([a, b]) => Math.hypot(a - x, b - z) > r)

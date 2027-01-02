@@ -59,7 +59,7 @@ export function town({ kit, root, every }: Env, ground: Ground) {
   harbour(kit, root, every, ground)
   { const l = kit.group(root, 10.15, ground(10.15, 5.45), 5.45); l.scale.setScalar(0.8); lighthouse(kit, l) }
   // The station: yellow, with the tracks behind, and a clock that is right now that the trains are.
-  { const g = put(carries(kit.group(root), 'gothenburg'), [-7.88, -3.8], 0.32, 1, ground(-7.88, -3.8) - 0.01); kit.box(g, '#efcf86', 0.9, 0.3, 0.26); for (const a of [0, Math.PI]) { const q = kit.group(g); q.rotation.y = a; for (let i = 0; i < 6; i++) for (const y of [0.05, 0.18]) kit.box(q, i === 2 && y < 0.1 ? '#7a4a34' : kit.window, 0.055, 0.085, 0.014, -0.36 + i * 0.145, y, 0.13) } const r = kit.cut(g, SLATE, [[-0.16, 0], [0.16, 0], [0, 0.13]], 0.95, 0, 0.3, 0); r.rotation.y = Math.PI / 2; homes.push([-7.88, -3.8, 0.5]); busSign(kit, root, 'halland', 'Station', 0.34, -6.6, ground(-6.6, -3.1), -3.1) }
+  { const g = put(carries(kit.group(root), 'gothenburg'), [-7.88, -3.8], 0.32, 1, ground(-7.88, -3.8) - 0.01); kit.box(g, '#efcf86', 0.9, 0.3, 0.26); for (const a of [0, Math.PI]) { const q = kit.group(g); q.rotation.y = a; for (let i = 0; i < 6; i++) for (const y of [0.05, 0.18]) kit.box(q, i === 2 && y < 0.1 ? '#7a4a34' : kit.window, 0.055, 0.085, 0.014, -0.36 + i * 0.145, y, 0.13) } const r = kit.cut(g, SLATE, [[-0.16, 0], [0.16, 0], [0, 0.13]], 0.95, 0, 0.3, 0); r.rotation.y = Math.PI / 2; homes.push([-7.88, -3.8, 0.5]); busSign(kit, root, 'halland', ['Varberg station'], 0.34, -6.6, ground(-6.6, -3.1), -3.1) }
 
   // ---------- what grows, as far as the wind allows ----------
   homes.push([CHURCH[0], CHURCH[1], 0.75], [SQUARE[0], -4.95, 0.7], [SQUARE[0] + 0.62, SQUARE[1] + 0.35, 0.4], [-3.3, -0.4, 0.75], [0.35, -0.42, 0.85])

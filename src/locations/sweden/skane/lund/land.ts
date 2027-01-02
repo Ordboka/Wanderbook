@@ -39,7 +39,7 @@ export const ways = chart({
 export const tram = ways.way('tram'), TRACK = 0.105
 for (const q of tram.dots) q.y += 0.012
 /** Where the tram stops, how far along the line. Nine in all. */
-export const STOPS = ([['Lund C', -3.95, 0.0], ['Sjukhuset', -3.9, -5.75], ['LTH', 0.75, -8.42], ['Ideon', 1.4, -10.0], ['Solbjer', 3.95, -11.6], ['MAX IV', 3.0, -13.2], ['ESS', 3.08, -14.2]] as [string, number, number][]).map(([name, x, z]) => { let i = 0, d = 9; tram.dots.forEach((q, n) => { const e = Math.hypot(q.x - x, q.z - z); if (e < d) { d = e; i = n } }); return { name, i, s: i * 0.1, ...tram.dots[i] } })
+export const STOPS = ([['Lund C', -3.95, 0.0], ['Universitetssjukhuset', -3.9, -5.75], ['LTH', 0.75, -8.42], ['Ideontorget', 1.4, -10.0], ['Solbjer', 3.95, -11.6], ['MAX IV', 3.0, -13.2], ['ESS', 3.08, -14.2]] as [string, number, number][]).map(([name, x, z]) => { let i = 0, d = 9; tram.dots.forEach((q, n) => { const e = Math.hypot(q.x - x, q.z - z); if (e < d) { d = e; i = n } }); return { name, i, s: i * 0.1, ...tram.dots[i] } })
 
 /** Where nobody may build or plant: [x, z, half the width, half the depth]. */
 export const KEEP: [number, number, number, number][] = [

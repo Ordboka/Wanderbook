@@ -74,7 +74,7 @@ export const LINE = ways.way('tram')
 /** How far each of the two tracks is from the middle of it. Trams keep to the right. */
 export const LANE = 0.088
 /** Its stops, in order. The first and the last are where it turns. */
-export const STOPS: [name: string, at: P2][] = [['Marielund', [-1.42, -10.08]], ['Matteusskolan', [-2.0, -7.82]], ['Norrtull', [0.9, -7]], ['Resecentrum', [3.75, -5.6]], ['Rådhuset', [3.55, 0]], ['Hörsalsparken', [0.95, 4.15]], ['Söder tull', [-0.35, 5.7]], ['Väster tull', [-6.25, 1.6]], ['Strömbacken', [-8.5, -2.5]], ['Lokegatan', [-11.7, -2.35]]]
+export const STOPS: [name: string, at: P2][] = [['Marielund', [-1.42, -10.08]], ['Matteusskolan', [-2.0, -7.82]], ['Norr Tull', [0.9, -7]], ['Centralstation', [3.75, -5.6]], ['Rådhuset', [3.55, 0]], ['Hörsalsparken', [0.95, 4.15]], ['Söder Tull', [-0.35, 5.7]], ['Väster Tull', [-6.25, 1.6]], ['Strömbacken', [-8.5, -2.5]], ['Lokegatan', [-11.7, -2.35]]]
 
 /** Where nobody may build or plant: [x, z, half the width, half the depth]. */
 export const KEEP: [number, number, number, number][] = [
