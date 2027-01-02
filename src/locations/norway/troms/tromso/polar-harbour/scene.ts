@@ -555,7 +555,7 @@ export default defineScene(place, {
     })
 
     // ---------- the hotel on the quay, shaped like the ships that call there ----------
-    { const deck = (y: number, a: number, b: number, w: number, h: number) => { const plan = (g: number): [number, number][] => [[a - g, -w - g], [b - 0.55, -w - g], [b + g * 1.6, 0], [b - 0.55, w + g], [a - g, w + g]]; kit.area(inn, '#f3f6f8', plan(0), { y, h, soft: false }); kit.area(inn, kit.window, plan(0.015), { y: y + h * 0.35, h: h * 0.36, soft: false }); kit.area(inn, '#d5dde3', plan(0.04), { y: y + h - 0.03, h: 0.03, soft: false }) }, inn = kit.group(root, 2.5, G, 3.0); inn.rotation.y = -0.12
+    { const deck = (y: number, a: number, b: number, w: number, h: number) => { const plan = (g: number): [number, number][] => [[a - g, -w - g], [b - 0.55, -w - g], [b + g * 1.6, 0], [b - 0.55, w + g], [a - g, w + g]]; kit.area(inn, '#f3f6f8', plan(0), { y, h, soft: false }); kit.area(inn, kit.window, plan(0.015), { y: y + h * 0.35, h: h * 0.36, soft: false }); kit.area(inn, '#d5dde3', plan(0.04), { y: y + h - 0.03, h: 0.035, soft: false }) }, inn = kit.group(root, 2.5, G, 3.0); inn.rotation.y = -0.12
       deck(0, -1.05, 1.2, 0.4, 0.34); deck(0.34, -1.05, 1.05, 0.38, 0.34); deck(0.68, -0.95, 0.75, 0.34, 0.32); deck(1, -0.7, 0.35, 0.28, 0.28); kit.box(inn, '#c8372d', 0.26, 0.34, 0.26, -0.45, 1.28, 0); kit.sign(inn, 'ISHAVSHOTEL', 0.17, -0.1, 0.84, 0.36, { bg: '#24375e', ink: '#ffffff' }) }
 
     // ---------- people on Storgata, traffic on the bridge ----------

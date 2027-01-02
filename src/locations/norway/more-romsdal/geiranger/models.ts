@@ -38,15 +38,6 @@ export function liner(kit: Kit, p: T.Object3D) {
   kit.rod(g, '#dfe5e8', [0.4, 0.75, 0], [0.36, 1.02, 0], 0.014)
   return g
 }
-/** The car ferry between Hellesylt and Geiranger. */
-export function ferry(kit: Kit, p: T.Object3D) {
-  const g = kit.live(p)
-  kit.area(g, '#26333f', [[-0.46, -0.13], [0.46, -0.13], [0.58, -0.06], [0.58, 0.06], [0.46, 0.13], [-0.46, 0.13], [-0.58, 0.06], [-0.58, -0.06]], { y: -0.06, h: 0.16, soft: false })
-  for (const s of [-1, 1]) kit.box(g, '#f7f8f8', 0.8, 0.14, 0.03, 0, 0.1, s * 0.11)
-  kit.box(g, '#f7f8f8', 0.62, 0.05, 0.25, 0, 0.23, 0); kit.box(g, kit.window, 0.44, 0.06, 0.2, 0, 0.28, 0); kit.box(g, '#f7f8f8', 0.48, 0.03, 0.23, 0, 0.34, 0); kit.box(g, kit.window, 0.14, 0.06, 0.16, 0, 0.37, 0); kit.box(g, '#2f7fb8', 0.17, 0.03, 0.19, 0, 0.43, 0)
-  for (const x of [-0.42, 0.42]) kit.box(g, ['#d8573c', '#f0c763'][+(x > 0)], 0.13, 0.07, 0.09, x, 0.1, 0)
-  return g
-}
 /** A sightseeing coach, 0.75 long. */
 export function coach(kit: Kit, p: T.Object3D, color = '#d8433a') {
   const g = kit.live(p)

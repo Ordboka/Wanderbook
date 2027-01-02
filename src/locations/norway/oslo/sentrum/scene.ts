@@ -7,6 +7,7 @@ import { PALE_SNOW, outskirts } from '@/engine/outskirts'
 import * as vehicles from '@/locations/norway/vehicles'
 import { landmarks } from '../landmarks'
 import place from './location'
+import * as ships from '../../ships'
 
 type V3 = [number, number, number]
 
@@ -318,7 +319,7 @@ export default defineScene(place, {
     kit.box(rad, '#b8b0a4', 3.5, 0.1, 2.9, 0, 0, -0.1); kit.box(rad, tegl, 2.1, 1.25, 1.1, 0, 0.1, 0.6); kit.box(rad, tegl, 1.5, 1.5, 0.7, 0, 0.1, -0.2); kit.box(rad, snow, 2.04, 0.06, 1.04, 0, 1.35, 0.6); kit.box(rad, '#e9dcc6', 2.16, 0.05, 1.16, 0, 1.28, 0.6)
     for (let i = 0; i < 6; i++) { kit.box(rad, '#e9dcc6', 0.2, 0.74, 0.03, -0.8 + i * 0.32, 0.34, 1.15); kit.box(rad, kit.window, 0.15, 0.68, 0.05, -0.8 + i * 0.32, 0.37, 1.15) }
     for (const s of [-1, 1]) { kit.box(rad, tegl2, 0.55, 0.9, 1.1, s * 1.3, 0.1, -1); kit.box(rad, snow, 0.5, 0.06, 1.05, s * 1.3, 1, -1); for (let i = 0; i < 3; i++) for (const y of [0.25, 0.62]) for (const w of [-1, 1]) kit.box(rad, (i + (y > 0.5 ? 1 : 0)) % 3 ? kit.window : kit.windowOff, 0.04, 0.22, 0.16, s * 1.3 + w * 0.27, y, -1.35 + i * 0.35) }
-    kit.disk(rad, '#24406e', 0.3, 0.04, 0, 1.15, -0.55, 0.3, 28).rotation.x = Math.PI / 2; kit.ring(rad, '#e2b04a', 0.3, 0.03, 0, 1.15, -0.58); kit.rod(rad, '#e2b04a', [0, 1.15, -0.61], [0.12, 1.32, -0.61], 0.016) // the clock of the stars, over the door
+    kit.disk(rad, '#24406e', 0.3, 0.04, 0, 1.15, -0.56, 0.3, 28).rotation.x = Math.PI / 2; kit.ring(rad, '#e2b04a', 0.3, 0.03, 0, 1.15, -0.58); kit.rod(rad, '#e2b04a', [0, 1.15, -0.61], [0.12, 1.32, -0.61], 0.016) // the clock of the stars, over the door
     // Two towers. Each goes a good way into the ground, for when it wants to stand on its toes.
     const towers = [-1, 1].map((s) => {
       const g = kit.live(rad, s * 1.28, 0, 0.05), h = s > 0 ? 3.45 : 3.3; kit.box(g, tegl, 0.95, h + 1.3, 0.95, 0, -1.3, 0); kit.box(g, tegl2, 1.01, 0.12, 1.01, 0, h - 0.12, 0); kit.box(g, snow, 0.9, 0.05, 0.9, 0, h, 0)
@@ -717,7 +718,7 @@ export default defineScene(place, {
     for (const [x, z, a, c] of [[9.25, 3.4, Math.PI / 2, '#3b7ea1'], [9.25, -7, Math.PI / 2, '#c8553d'], [-0.95, -2.6, Math.PI / 2, '#e9e6df'], [-8.5, -10.7, Math.PI / 2, '#4f8f8b'], [9.25, 10.8, -Math.PI / 2, '#e2a63c'], [3.4, -8.95, 0, '#7a4d8c']] as const) { const g = kit.car(root, c, x, 0.03, z); g.rotation.y = a; g.userData.live = false }
     for (const [x, z, c, a] of [[-7.6, 10.2, '#c8372d', 2.6], [-9.2, 10.4, '#3b7ea1', -2.4], [-9, 9.8, '#e2a63c', 0.8], [-5.6, 13.1, '#3f8f5b', 0.3], [-10.6, 12.9, '#d9708a', 0.2], [-1.3, 11.8, '#4a6a3a', 0.8], [1.5, 11.6, '#c8553d', -1.2], [14.6, 2.55, '#2f6fae', 2.6], [6.2, 12.2, '#8a5a9e', 0.5], [-3.6, -8.6, '#4f8f8b', 1.2], [2.6, -4.6, '#c8372d', -1.3], [12.9, 1.66, '#24406e', 0.4]] as const) { const g = doll(root, c, { hat: ['#ffffff', '#c8202f', '#ffd24a'][Math.floor(dice(x, z) * 3)], scarf: '#ffffff' }); g.position.set(x, 0.04, z); g.rotation.y = a; g.scale.setScalar(1.15); g.userData.live = false }
     for (const [x, z] of [[-10.4, 10.7], [-6.2, 10.4], [-5.4, 13.05], [-1.6, 13.08], [5, 12.2], [11.4, 12.2], [15.3, -1.35], [12.4, -9.3], [-1.7, -9.3]]) kit.lamp(root, x, z, 0, 0.95)
-    const ferry = vehicles.fjordBoat(kit, kit.live(root, 0, 0, 15.5), 1.9), cars = ['#c8372d', '#f4f1ea', '#2f6fae', '#3a3f4a'].map((c) => kit.car(root, c))
+    const ferry = ships.nesoddenBoat(kit, kit.live(root, 0, 0, 15.5), 1.9), cars = ['#c8372d', '#f4f1ea', '#2f6fae', '#3a3f4a'].map((c) => kit.car(root, c))
     const busy = Array.from({ length: 9 }, (_, i) => { const p = kit.person(root, 0, 0.05, 0, { coat: ['#c8553d', '#2f6fae', '#3f8f5b', '#e2a63c', '#7a4d8c'][i % 5], hat: ['#ffffff', '#c8202f', '#ffd24a', '#24406e'][i % 4], size: 1.1 }); if (i % 3 === 0) { kit.box(p.armR, '#c8202f', 0.1, 0.13, 0.13, 0.04, -0.3, 0); kit.box(p.armR, '#ffd76a', 0.105, 0.13, 0.025, 0.04, -0.3, 0) } return p })
     const ends = (g: T.Object3D, k: number, sc = 1) => g.scale.setScalar(sc * Math.max(0.01, Math.min(1, k * 14, (1 - k) * 14)))
     every((t) => {

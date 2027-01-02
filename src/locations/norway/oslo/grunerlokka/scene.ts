@@ -44,7 +44,7 @@ export default defineScene(place, {
     road( '#b3aa9d', [[9.5, -6.75], [11.4, -6.55], [12.9, -6.5], [14.2, -6.3]], 0.4, { y: 0.027 }) // through Rodeløkka
     // Two streets over the hill to St. Hanshaugen: one to the footbridge at Vulkan, one to the alley at Blå.
     const hill = road( '#b3aa9d', [[-16.2, -3.6], [-12.6, -3.5], [-9.8, -3.6]], 0.5, { y: 0.04 }).curve, hill2 = road( '#b3aa9d', [[-16, 4.6], [-12.4, 4.25], [-9.6, 4.2]], 0.5, { y: 0.04 }).curve
-    kit.path(root, '#a39b8e', [[-10.3, 4.2], [-9.6, 4.26], [-9, 4.75], [-8.75, 5.8], [-8.4, 6.75], [-7.4, 6.5]], 0.42, { y: 0.045 }); kit.path(root, '#cfc6b3', [[-5.05, 5.76], [-4.3, 5.62], [-3.4, 5.6]], 0.34, { y: 0.068 })
+    kit.path(root, '#a39b8e', [[-10.3, 4.2], [-9.6, 4.26], [-9, 4.75], [-8.75, 5.8], [-8.4, 6.75], [-7.4, 6.5]], 0.42, { y: 0.05 }); kit.path(root, '#cfc6b3', [[-5.05, 5.76], [-4.3, 5.62], [-3.4, 5.6]], 0.34, { y: 0.068 })
     const deck = kit.path(root, '#b9b2a6', [[-0.45, 11.35], [-1.2, 12.4], [-1.75, 13.35]], 1.05, { y: 0.1 }).curve // Nybrua
     for (const s of [-1, 1]) kit.tube(root, '#8f8a80', deck.getPoints(6).map((v) => [v.x + s * 0.45, 0.13, v.z + s * 0.27]), 0.06)
     const lift = (z: number) => 0.05 + 0.08 * ramp(z, 10.9, 11.5) * (1 - ramp(z, 13.2, 13.8)), tram12 = new T.CatmullRomCurve3(meyer.map(([x, z]) => new T.Vector3(x, 0, z)).reverse())
@@ -398,7 +398,7 @@ export default defineScene(place, {
 
     // ---------- the brewery ----------
     const schous = kit.live(root, 2.75, 0, 8.7)
-    kit.block(schous, '#c08a4a', 1.5, 1.25, 1.1, 0, 0, { roof: '#5b5560', floors: 3 }); kit.block(schous, '#b07a3e', 0.5, 2, 0.5, 0.5, 0.35, { roof: '#5b5560', floors: 4, bays: 1 }); kit.cone(schous, '#5f7f76', 0.4, 0.55, 0.5, 2.08, 0.35, 4).rotation.y = Math.PI / 4
+    kit.block(schous, '#c08a4a', 1.5, 1.25, 1.1, 0, 0, { roof: '#5b5560', floors: 3 }); kit.block(schous, '#b07a3e', 0.5, 2, 0.5, 0.52, 0.35, { roof: '#5b5560', floors: 4, bays: 1 }); kit.cone(schous, '#5f7f76', 0.4, 0.55, 0.52, 2.08, 0.35, 4).rotation.y = Math.PI / 4
     const face = kit.disk(schous, '#fff8e6', 0.18, 0.04, 0.5, 1.72, 0.6); face.rotation.x = Math.PI / 2; kit.rod(schous, '#2b2430', [0.5, 1.72, 0.66], [0.5, 1.84, 0.66], 0.014); kit.rod(schous, '#2b2430', [0.5, 1.72, 0.66], [0.58, 1.76, 0.66], 0.014)
     for (const x of [-0.7, 0.05]) kit.rod(schous, '#4a4450', [x, 1.25, 0.3], [x, 1.7, 0.3], 0.025)
     kit.sign(schous, 'SCHOUS', 0.3, -0.32, 1.62, 0.34, { bg: '#24304a', ink: '#ffd98a' })

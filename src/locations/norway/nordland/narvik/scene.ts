@@ -6,6 +6,7 @@ import * as vehicles from '@/locations/norway/vehicles'
 import { G, R, height, inland, lake, mountains, north, oldRoad, piste, rail, shoreRoad, south, street, traffic } from './land'
 import place from './location'
 import { PEAK, SHOULDER, bridge, engine, junkers, oreShip, ribbon, ride, sleeper, stetind, wagon, wolf } from './parts'
+import { airliner, cableCar } from '@/locations/norway/air'
 
 type Cue = [number, () => void]
 
@@ -196,9 +197,9 @@ export default defineScene(place, {
       for (let i = 1; i < 9; i++) { const v = piste.getPointAt(i / 9), n = piste.getTangentAt(i / 9), l = Math.hypot(n.x, n.z), s = i % 2 ? 0.13 : -0.13, x = v.x - (n.z / l) * s, z = v.z + (n.x / l) * s, c = i % 2 ? '#d2402f' : '#2f6fae'; kit.rod(root, c, [x, v.y, z], [x, v.y + 0.2, z], 0.012); kit.box(root, c, 0.012, 0.07, 0.09, x, v.y + 0.12, z + 0.04) }
       const top: P2 = [3.05, -0.35], y1 = height(...top), a: P3 = [1.55, G + 0.42, -0.42], b: P3 = [top[0] - 0.05, y1 + 0.34, top[1]]
       kit.box(root, '#6a5a50', 0.34, 0.34, 0.34, 1.52, G, -0.42); kit.box(root, '#c9503a', 0.38, 0.05, 0.38, 1.52, G + 0.33, -0.42)
-      kit.box(root, '#6a5a50', 0.46, 0.5, 0.36, top[0] + 0.12, y1 - 0.22, top[1]); kit.box(root, kit.window, 0.36, 0.12, 0.38, top[0] + 0.12, y1 + 0.04, top[1]); kit.box(root, '#4a4f58', 0.54, 0.04, 0.44, top[0] + 0.12, y1 + 0.28, top[1]); kit.flag(root, top[0] + 0.2, y1 + 0.3, top[1], { h: 0.5 })
+      kit.box(root, '#6a5a50', 0.46, 0.5, 0.36, top[0] + 0.12, y1 - 0.22, top[1]); kit.box(root, kit.window, 0.36, 0.12, 0.38, top[0] + 0.12, y1 + 0.04, top[1]); kit.box(root, '#4a4f58', 0.54, 0.04, 0.44, top[0] + 0.12, y1 + 0.28, top[1]); kit.flag(root, top[0] + 0.2, y1 + 0.3, top[1], { h: 0.5 }).rotation.y = Math.PI // over the station, not into the slope
       kit.rod(root, '#3b3f49', a, b, 0.009)
-      const cabin = [0, 1].map((i) => { const g = kit.live(hill); kit.rod(g, '#3b3f49', [0, 0, 0], [0, -0.14, 0], 0.012); kit.box(g, i ? '#e2b23b' : '#d2402f', 0.2, 0.16, 0.15, 0, -0.3, 0); kit.box(g, kit.window, 0.21, 0.07, 0.155, 0, -0.23, 0); return g })
+      const cabin = [0, 1].map(() => { const g = kit.live(hill); g.rotation.y = -Math.atan2(b[2] - a[2], b[0] - a[0]); return cableCar(kit, g, 'dark') })
       const lift = (k: number) => cabin.forEach((g, i) => { const u = i ? 1 - k : k; g.position.set(lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u) + (i ? 0.09 : -0.09)).sub(P) })
       const racer = kit.live(hill), body = kit.live(racer), eye = kit.live(hill)
       racer.scale.setScalar(2)
@@ -605,8 +606,7 @@ export default defineScene(place, {
       const clouds = [kit.cloud(root, 9, 6.6, 9, 0.8), kit.cloud(root, 13, 5.8, -6, 0.7), kit.cloud(root, -9, 7, 14, 0.6)]
       kit.boat(root, -5.1, 4.9, { len: 0.5, color: '#f1ece0', turn: 1.8 }); kit.boat(root, 1.45, -8.7, { len: 0.5, color: '#b8443a', turn: 2.2 }); kit.boat(root, -8.3, -5.7, { len: 0.5, color: '#3f6f9c', turn: 1.2 })
       // The afternoon flight.
-      const jet = kit.live(root); kit.ball(jet, '#f4f6f8', 0.26, 0, 0.1, 0, 0.05, 0.05); kit.box(jet, '#1f3468', 0.09, 0.13, 0.015, -0.23, 0.11, 0)
-      for (const s of [-1, 1]) { const w = kit.box(jet, '#dfe4e8', 0.09, 0.012, 0.3, -0.04, 0.09, s * 0.16); w.rotation.y = s * 0.4; kit.box(jet, '#dfe4e8', 0.06, 0.01, 0.12, -0.24, 0.13, s * 0.06); kit.ball(jet, '#8d9197', 0.05, 0.02, 0.065, s * 0.14, 0.022, 0.022) }
+      const jet = kit.live(root); airliner(kit, jet, 'sas', 0.6, { wheels: true })
       const route = way([[-14.1, 0.24, -6.2], [-12.4, 0.24, -6.35], [-10.9, 0.3, -6.45], [-8.6, 1.7, -6.8], [-4, 4.6, -4.6], [2, 6.6, -4], [12, 8.2, -2], [22, 9.5, 2]])
       every((t) => {
         const f = (t % 40) / 13, k = f < 1 ? f ** 1.7 : 0; ride(jet, route, k); jet.visible = f < 1 || f > 1.6; if (f > 1.6) show(jet, pop(part(f, 1.6, 1.8))); else jet.scale.setScalar(1 - 0.5 * k)

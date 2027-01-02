@@ -35,6 +35,8 @@ export interface Voyage {
   to: string
   /** The port that tells it from another journey between the same two ends. */
   through?: string
+  /** The company that runs it. It has to be the one on that train or ship, not one that only sells the ticket: `npm run operators` asks the timetables. */
+  by: string
   /** The timetable. */
   source: string
   /** Draws the ship, pointing along +x and about half a unit long, or carriage number `i` of the train. `home` is the way back, for the sign in front. */

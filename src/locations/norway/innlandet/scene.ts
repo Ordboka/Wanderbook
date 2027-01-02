@@ -21,7 +21,7 @@ export default defineScene(place, {
     const land = ground(), { at, height, own, floor } = land
     kit.island(root, { r: RIM, top: '#aeb5a2', soil: '#8a6b4c', rock: '#77706c' }) // no sea anywhere: forest and earth right down to the rock
     land.cover(land.build(kit, root, (m, steep, wobble, x, z) => land.rock(x, z) ? (wobble > 0.6 ? '#7a7874' : wobble > 0.25 ? '#8c8983' : '#6b6966') : autumn(m, steep, wobble, own(x, z), x, z), 0.2).geometry)
-    land.draw(kit, root, { color: '#fff3d6', inside: land.inside })
+    land.draw(kit, root, { color: '#fff3d6', inside: (x, z) => land.inside(x, z) && land.clear(x, z) > 0.05 })
     locate(land.locate); beyond(land)
 
     // ---------- lakes and rivers ----------
@@ -39,15 +39,18 @@ export default defineScene(place, {
       for (const [pos, c] of [[tie, ink], [rail, '#4c4650']] as const) { const g = new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); kit.mesh(root, g, c) }
       return { w, y: (d: number) => { const k = Math.min(n - 0.001, Math.max(0, (d / w.long) * n)), i = Math.floor(k); return lerp(ys[i], ys[i + 1], k - i) + 0.014 } }
     }
-    const roros = track(land.ways.roros), dovre = track(land.ways.dovre), rauma = track(land.ways.rauma)
+    const roros = track(land.ways.roros), dovre = track(land.ways.dovre), rauma = track(land.ways.rauma), border = track(land.ways.kongsvinger)
     { // The rails are only there in the county, so the trains come and go at its border.
-      const on = ({ w, y }: Line): Rail => { const mine = w.pts.flatMap((p, i) => (own(p.x, p.z) ? [(i / (w.pts.length - 1)) * w.long] : [])), from = mine[0]; return { long: mine.at(-1)! - from, at: (d) => { const { x, z } = w.at(from + d); return { x, y: y(from + d), z } } } }, hamar: [number, number, string] = [5.23, 6.84, 'Hamar']; waters('dovre', { lane: onRails([[on(dovre)]], [hamar, [0.8, 2.02, 'Lillehammer'], [-8.6, -12.1, 'Dombås']]), size: 1.6, far: 1.4 }); waters('roros', { lane: onRails([[on(dovre), undefined, [4.66, 5.8]], [on(dovre), [4.66, 5.8], [5.23, 6.84]], [on(roros)]], [hamar, hamar, [8.76, 5.51, 'Elverum']]), size: 1.6, far: 1.4 }); waters('rauma', { lane: onRails([[on(rauma)]], [[-8.5, -12, 'Dombås']]), size: 1.6, far: 1.4 }) }
+      const on = ({ w, y }: Line): Rail => { const mine = w.pts.flatMap((p, i) => (own(p.x, p.z) ? [(i / (w.pts.length - 1)) * w.long] : [])), from = mine[0]; return { long: mine.at(-1)! - from, at: (d) => { const { x, z } = w.at(from + d); return { x, y: y(from + d), z } } } }, hamar: [number, number, string] = [5.23, 6.84, 'Hamar']; waters('dovre', { lane: onRails([[on(dovre)]], [hamar, [0.8, 2.02, 'Lillehammer'], [-8.6, -12.1, 'Dombås']]), size: 1.6, far: 1.4 }); waters('roros', { lane: onRails([[on(dovre), undefined, [4.66, 5.8]], [on(dovre), [4.66, 5.8], [5.23, 6.84]], [on(roros)]], [hamar, hamar, [8.76, 5.51, 'Elverum']]), size: 1.6, far: 1.4 }); waters('rauma', { lane: onRails([[on(rauma)]], [[-8.5, -12, 'Dombås']]), size: 1.6, far: 1.4 }); waters('stockholm', { lane: onRails([[on(border)]], [[12.9, 17.12, 'Kongsvinger']]), size: 1.6, far: 1.4 }) }
 
     // ---------- forest, farms and villages ----------
     const barns = ['#a8402f', '#f2ead8', '#a8402f', '#e6c36a', '#f2ead8', '#b34a35', '#9fb3a6'], firm = land.homes.filter((h) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => floor(h.x + 0.22 * Math.cos(k * 0.785), h.z + 0.22 * Math.sin(k * 0.785)) > h.y - 0.14)), taken: P2[] = firm.map(({ x, z }) => [x, z])
     for (const h of firm) { const low = Math.min(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => floor(h.x + 0.12 * a * Math.cos(h.turn) + 0.16 * b * Math.sin(h.turn), h.z - 0.12 * a * Math.sin(h.turn) + 0.16 * b * Math.cos(h.turn)))); if (low < h.y - 0.03) kit.box(root, '#8d8678', 0.25, h.y - low + 0.02, 0.33, h.x, low - 0.03, h.z).rotation.y = h.turn }
     for (const h of firm) kit.house(root, barns[h.i % 7], h.x, h.z, { w: 0.24, d: 0.32, h: 0.2, y: h.y - 0.02, turn: h.turn, chimney: false, roof: ['#4d4a50', '#7a4438', '#5b5f66'][h.i % 3] })
     const free = known((x: number, z: number, r: number) => taken.every(([a, b]) => (x - a) ** 2 + (z - b) ** 2 > (0.27 + r) ** 2) && !land.reserved(x, z, r) && land.clear(x, z) > r + 0.03 && land.dry(x, z, r) && land.inside(x, z))
+    // Kongsvinger: the trains from Oslo turn here, and the ones to Stockholm go on.
+    const halt = border.w.pts.reduce((m, p, i, all) => (Math.abs(p.x - 12.9) < Math.abs(all[m].x - 12.9) ? i : m), 0) * (border.w.long / (border.w.pts.length - 1))
+    { const p = border.w.at(halt), x = p.x + 0.3 * p.dz, z = p.z - 0.3 * p.dx; vehicles.station(kit, root, [], 'KONGSVINGER', [x, border.y(halt) - 0.01, z], -Math.atan2(p.dz, p.dx), 0.9); for (const a of [-0.3, 0, 0.3]) taken.push([x + a, z]) }
     // Her house at Gran, below the Sister Churches. The gable with the attic looks north, away from Oslo.
     const { x: gx, z: gz } = land.spot('gran')
     const grown = new Map<string, P2[]>(), wood = (x: number, z: number) => [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => grown.get(`${Math.floor(x * 2) + a},${Math.floor(z * 2) + b}`) ?? []))
@@ -81,15 +84,23 @@ export default defineScene(place, {
     { const SIZE = 0.47, floor = Math.max(...[-0.2, 0, 0.2].flatMap((a) => [-0.2, 0, 0.2].map((b) => height(gx + a, gz + b)))) - 0.01, low = Math.min(...[-0.2, 0.2].flatMap((a) => [-0.3, 0.2].map((b) => height(gx + a, gz + b)))), g = kit.group(root, gx, floor, gz); g.rotation.y = Math.PI + 0.3; g.scale.setScalar(SIZE); every(attic(kit, g, (floor - low) / SIZE + 0.05)) }
 
     // ---------- trains, on their real lines ----------
-    const train = (name: vehicles.Rail, n: number) => Array.from({ length: n }, (_, i) => vehicles.railcar(kit, kit.live(root), name, { len: 0.44, h: 0.17, w: 0.16, nose: i ? (i === n - 1 ? -1 : 0) : 1 }))
+    const train = (name: vehicles.Rail, n: number, to?: vehicles.To) => Array.from({ length: n }, (_, i) => vehicles.railcar(kit, kit.live(root), name, { len: 0.44, h: 0.17, w: 0.16, nose: i ? (i === n - 1 ? -1 : 0) : 1, to }))
     /** Puts the cars on the line, the first at `d` units from the start. */
     const run = (cars: T.Object3D[], { w, y }: Line, d: number, back = false, gap = 0.48) => cars.forEach((c, i) => {
       const s = Math.min(w.long - 0.2, Math.max(0.2, d + (back ? 1 : -1) * i * gap)), a = w.at(s + 0.15), b = w.at(s - 0.15), ya = y(s + 0.15), yb = y(s - 0.15), q = back ? -1 : 1
       c.position.set((a.x + b.x) / 2, (ya + yb) / 2, (a.z + b.z) / 2); c.rotation.set(0, Math.atan2(-(a.z - b.z) * q, (a.x - b.x) * q), Math.atan2((ya - yb) * q, 0.3), 'YXZ')
     })
-    const south = train('roros', 3), north = train('dovre', 4)
+    const south = train('roros', 3), north = train('dovre', 4), local = train('vy', 3, ['R14 Kongsvinger', 'R14 Asker']), far = train('sj3000', 4)
     /** From one end of the county to the other, a wait at the end, and back. The train stays where it is when it turns: the last car becomes the first. */
     const shuttle = (cars: T.Object3D[], line: Line, t: number, speed: number, [from, to]: [number, number]) => { const long = to - from, k = (t * speed) % (2 * long + 4), back = k > long + 2; run(cars, line, back ? to - (cars.length - 1) * 0.48 - Math.min(long, k - long - 2) : from + Math.min(long, k), back) }
+
+    /** At Kongsvinger: a local train comes from Oslo and goes back, then one to Stockholm, then one from there. One track, so never two at a time. Their middles stop at the platform. */
+    const east = (t: number) => {
+      const SPEED = 0.8, IN = 1, OUT = border.w.long - 0.4, k = t % 76, mid = (cars: T.Object3D[]) => ((cars.length - 1) * 0.48) / 2, show = (cars: T.Object3D[], on: boolean) => { for (const c of cars) c.visible = on }
+      /** From `a` by way of the platform to `b`, for its middle, in this many seconds after it set out. */
+      const trip = (cars: T.Object3D[], s: number, wait: number, a: number, b: number) => { const d1 = Math.abs(halt - a) / SPEED, at = s < d1 ? lerp(a, halt, 1 - (1 - s / d1) ** 1.25) : s < d1 + wait ? halt : lerp(halt, b, Math.min(1, ((s - d1 - wait) * SPEED) / Math.abs(b - halt)) ** 1.25), turned = (s < d1 + wait ? halt - a : b - halt) < 0; show(cars, s > 0 && s < d1 + wait + Math.abs(b - halt) / SPEED); run(cars, border, at + (turned ? -1 : 1) * mid(cars), turned) }
+      if (k < 32) { show(far, false); trip(local, k, 8, IN + 1, IN) } else { show(local, false); trip(far, k < 54 ? k - 32 : k - 54, 3, k < 54 ? IN + 1 : OUT - 1, k < 54 ? OUT : IN) }
+    }
 
     // ---------- life ----------
     // The paddle steamer goes round where the lake is widest, off Hamar. Everywhere else it is narrower than she needs to turn.
@@ -99,7 +110,7 @@ export default defineScene(place, {
     const herd = [[61.02, 11.65, 0.5], [60.98, 11.67, 0.38], [61.6, 11.75, 0.52], [60.52, 11.75, 0.48], [61.85, 11.5, 0.45], [61.18, 10.95, 0.45]].map(([a, b, size], i) => { const [x, z] = clearing(...at(a, b), 0.3), e = elk(kit, root, { size, bull: i % 2 === 0 }); e.g.position.set(x, floor(x, z), z); e.g.rotation.y = i * 1.9; return e })
     const cranes = kit.live(root), wings = Array.from({ length: 9 }, (_, i) => { const r = Math.ceil(i / 2), b = kit.gull(cranes, -r * 0.42, 0, (i % 2 ? 1 : -1) * r * 0.32, 0.8, '#8d949c'); return b })
     every((t) => {
-      shuttle(south, roros, t + 20, 0.5, [2.1, roros.w.long - 0.4]); shuttle(north, dovre, t + 14, 0.75, [2, dovre.w.long - 0.4])
+      shuttle(south, roros, t + 20, 0.5, [2.1, roros.w.long - 0.4]); shuttle(north, dovre, t + 14, 0.75, [2, dovre.w.long - 0.4]); east(t)
       const k = (t * 0.035) % 1, d = round.getTangentAt(k); steamer.visible = !land.winter(); round.getPointAt(k, steamer.position); steamer.rotation.y = Math.atan2(-d.z, d.x)
       herd.forEach((e, i) => { const eat = Math.sin(t * 0.35 + i * 2); e.head.rotation.z = eat > 0 ? -1.05 * ramp(eat, 0, 0.35) + 0.05 * Math.sin(t * 5) * ramp(eat, 0.3, 0.5) : 0.1 * Math.sin(t * 0.7 + i) })
       clouds.forEach((q, i) => { q.position.x += 0.0012 * Math.sin(t * 0.05 + i) })

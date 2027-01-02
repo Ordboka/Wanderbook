@@ -6,6 +6,7 @@ const at = (h: number, m = 0): Moment => [1, h + m / 60]
 // from the open timetable data of Entur (line SKY:Line:1). `at` is where the stops are on this map, which is squeezed out here.
 const tram = defineVoyage({
   id: 'tram-bergen', kind: 'tram',
+  by: 'Skyss',
   name: 'Bybanen, line 1',
   from: 'Byparken', to: 'Hop',
   source: 'https://api.entur.io/journey-planner/v3/graphql',

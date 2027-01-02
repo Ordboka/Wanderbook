@@ -124,7 +124,7 @@ export function nuart({ kit, root, sound, sparks, secret }: World, [x, z]: P2, t
 /** Bjergsted: the concert hall, half red concrete, half glass. */
 export function concertHall(kit: Kit, root: T.Object3D, [x, z]: P2, turn: number) {
   const g = kit.group(root, x, G, z); g.rotation.y = turn
-  kit.box(g, '#d9d5cb', 2.6, 0.12, 1.5, 0, 0, 0); kit.box(g, '#9c4a36', 1.05, 1.15, 1.2, -0.6, 0.12, 0); kit.box(g, kit.glow('#ffd98a', '#a9c9d6', 0.9), 1.1, 1, 1.15, 0.6, 0.12, 0); kit.box(g, '#eceeed', 2.5, 0.08, 1.4, 0, 1.27, 0); for (let i = 0; i < 6; i++) kit.box(g, '#dfe4e6', 0.03, 1, 1.18, 0.12 + i * 0.19, 0.12, 0)
+  kit.box(g, '#d9d5cb', 2.6, 0.12, 1.5, 0, 0, 0); kit.box(g, '#9c4a36', 1.05, 1.15, 1.2, -0.6, 0.12, 0); kit.box(g, kit.glow('#ffd98a', '#a9c9d6', 0.9), 1.1, 1, 1.15, 0.6, 0.12, 0); kit.box(g, '#eceeed', 2.5, 0.08, 1.4, 0, 1.27, 0); for (let i = 0; i < 6; i++) kit.box(g, '#dfe4e6', 0.03, 0.995, 1.18, 0.12 + i * 0.19, 0.12, 0)
 }
 
 /** The Geopark: a playground made of old oil gear. */

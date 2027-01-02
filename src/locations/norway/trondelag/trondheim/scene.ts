@@ -7,6 +7,7 @@ import { map } from '@/engine/geo'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { graakallen } from './tram'
+import * as ships from '../../ships'
 
 // True to the map: north is -z. Seen from the south-west, across the bend of the river, with the fjord behind.
 type Spot = [lat: number, lon: number]
@@ -128,7 +129,7 @@ export default defineScene(place, {
     // Roads, the railway and the tram. Homes, trees and lamps keep off them.
     const lines = [...ROADS, RAIL, TRAM], roads = ROADS.map((r) => along(r)), rail = along(RAIL, 0.05, 0.05), tramway = along(TRAM)
     for (const [i, c] of roads.entries()) { ribbon(c, i > 1 ? 0.34 : 0.42, '#8f8f92'); if (i < 2) ribbon(c, 0.03, '#f4efe2', 0.012) }
-    ribbon(rail, 0.24, '#a39c92'); ribbon(rail, 0.13, '#6d6a66', 0.012); ribbon(tramway, 0.2, '#b9b0a4'); ribbon(tramway, 0.11, '#77736e', 0.012)
+    ribbon(rail, 0.24, '#a39c92', 0.003); ribbon(rail, 0.13, '#6d6a66', 0.015); ribbon(tramway, 0.2, '#b9b0a4', 0.006); ribbon(tramway, 0.11, '#77736e', 0.018)
     { const rails = curved(rail, 0.03), home: [number, number, string][] = [[0.2, -10.6, 'Trondheim']]; waters('nordland', { lane: onRails([[rails, [0.2, -10.6], [19.3, -6.2]]], home), size: 2, far: 2 }); for (const id of ['dovre', 'roros']) waters(id, { lane: onRails([[rails, [-4.9, 19.4], [0.2, -10.6]]], home), size: 2, far: 2 }) }
     // Where the train crosses water there is a girder bridge under it. The one at Skansen can be lifted for boats.
     for (let i = 0, n = 200; i < n; i++) { const p = rail.getPoint((i + 0.5) / n); if (dry(p.x, p.z)) continue; const d = rail.getTangent((i + 0.5) / n), g = kit.group(root, p.x, 0, p.z); g.rotation.y = Math.atan2(d.x, d.z); kit.box(g, '#7d8894', 0.3, 0.1, 0.36, 0, G - 0.06, 0); for (const x of [-0.16, 0.16]) kit.box(g, '#7d8894', 0.025, 0.13, 0.36, x, G + 0.04, 0); if (i % 3 === 0) kit.box(g, '#9a958c', 0.22, G + 0.05, 0.08, 0, -0.05, 0) }
@@ -168,7 +169,7 @@ export default defineScene(place, {
     ;[[-9.6, 2.95, 0.5], [-8.85, 4.3, 0.85], [-8.15, 5.55, 0.7], [-7.35, 6.75, 1], [-6.35, 7.2, 0.75], [-0.75, 9.3, 0.55], [-1.6, 10.6, 0.6]].forEach(([x, z, h], i) => { taken.push([x, z]); kit.block(root, i < 5 ? ['#d9c7b2', '#c98f78', '#e9e4da'][i % 3] : tint[i], i < 5 ? 0.8 : 0.72, h, 0.72, x, z, { y: G, turn: i < 5 ? -1.04 : 0.1 }); if (i > 0 && i < 4) kit.box(root, kit.window, 0.16, 0.12, 0.6, x + 0.35, G + 0.42, z + 0.6).rotation.y = 0.53 })
     kit.disk(root, '#d8dde0', 0.24, 0.03, -7.35, G + 1.12, 6.75); kit.box(root, '#c8372d', 0.24, 0.035, 0.06, -7.35, G + 1.12, 6.75); kit.box(root, '#c8372d', 0.06, 0.035, 0.24, -7.35, G + 1.12, 6.75) // the helicopter lands on the roof
     // Elgeseter bridge on its thin concrete legs, and Bakke bridge.
-    const span = (a: [number, number], b: [number, number], color: string) => { const g = kit.group(root, (a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2), n = Math.hypot(b[0] - a[0], b[1] - a[1]); g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); kit.box(g, color, 0.62, 0.1, n, 0, G + 0.08, 0); kit.box(g, '#5d626b', 0.46, 0.02, n, 0, G + 0.18, 0); for (const k of [-0.25, 0, 0.25]) for (const x of [-0.2, 0.2]) kit.box(g, color, 0.07, G + 0.1, 0.07, x, 0, k * n) }
+    const span = (a: [number, number], b: [number, number], color: string) => { const g = kit.group(root, (a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2), n = Math.hypot(b[0] - a[0], b[1] - a[1]); g.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]); kit.box(g, color, 0.62, 0.1, n, 0, G + 0.08, 0); kit.box(g, '#5d626b', 0.46, 0.016, n, 0, G + 0.18, 0); for (const k of [-0.25, 0, 0.25]) for (const x of [-0.2, 0.2]) kit.box(g, color, 0.07, G + 0.1, 0.07, x, 0, k * n) }
     span([-3.15, 5.7], [-2.85, 8.3], '#d5d0c4'); span([3.5, -7], [6.2, -6.2], '#b9b4a8')
     // Samfundet, the round red house of the students.
     const sam = kit.group(root, ...([-2.1, G, 9.15] as const)); kit.disk(sam, '#b8402f', 0.62, 0.55, 0, 0, 0, 0.62, 20); kit.disk(sam, '#8d2f25', 0.66, 0.07, 0, 0.55, 0); kit.disk(sam, '#b8402f', 0.4, 0.2, 0, 0.6, 0); kit.cone(sam, '#6d3a34', 0.44, 0.2, 0, 0.8, 0, 20)
@@ -185,7 +186,7 @@ export default defineScene(place, {
     // In from the west and out past Munkholmen.
     waters('tram-trondheim', { lane: onRails([[curved(tramway)]], [[-4.7, -2.83, 'St. Olavs gate'], [-13.9, -0.9, 'Ila'], [-8.3, 14.2, 'Munkvoll'], [-14.5, 11.5, 'Lian']]), far: 1.5, hills: up })
     waters('coast', { lane: sketch([[-20, -21], [-11, -15.2], [-5.6, -13], [-3, -12.15], [-1.4, -12.32], [-0.19, -12.73, 'Trondheim', [-0.32, -0.95]], [0.75, -13.1], [1.2, -14.2], [0.8, -15.4], [-0.4, -18.6], [-3.5, -22], [-8, -27]]), size: 4.4, far: 2.8 })
-    kit.area(coaster, '#22262f', [[-1.5, -0.27], [0.9, -0.27], [1.6, 0], [0.9, 0.27], [-1.5, 0.27]], { y: -0.05, h: 0.3, soft: false }); kit.area(coaster, '#c8372d', [[-1.48, -0.28], [0.92, -0.28], [1.62, 0], [0.92, 0.28], [-1.48, 0.28]], { y: 0.2, h: 0.04, soft: false }); kit.box(coaster, '#fbf8f0', 2.1, 0.34, 0.44, -0.3, 0.25, 0); kit.box(coaster, '#fbf8f0', 1.3, 0.2, 0.4, 0, 0.59, 0); for (const [w, y, d] of [[1.95, 0.36, 0.46], [1.95, 0.49, 0.46], [1.2, 0.66, 0.42]]) kit.box(coaster, kit.window, w, 0.05, d, y > 0.6 ? 0 : -0.3, y, 0); kit.box(coaster, '#c8372d', 0.26, 0.3, 0.2, -0.45, 0.79, 0); kit.box(coaster, '#22262f', 0.27, 0.07, 0.21, -0.45, 1.05, 0)
+    ships.liner(kit, coaster, 'hurtigruten', 3.1)
     // Solsiden: glass and brick on the old shipyard, tables in the sun, and the crane they kept. A bridge full of flowers leads there.
     for (const [x, z, c, h] of [[6.62, -6.98, '#a8553f', 0.62], [6.72, -7.75, '#d8c7a8', 0.85]] as [number, number, string, number][]) { kit.block(root, c, 0.62, h, 0.6, x, z, { y: G, turn: 0.1, lit: 0.9 }); for (const k of [-0.18, 0.18]) { kit.rod(root, '#fff6e4', [x - 0.48, G, z + k], [x - 0.48, G + 0.3, z + k], 0.012); kit.cone(root, k > 0 ? '#e8b84c' : '#d8573c', 0.15, 0.09, x - 0.48, G + 0.27, z + k, 8) } }
     const crane = kit.group(root, 7.55, G, -7.3); for (const x of [-0.13, 0.13]) for (const z of [-0.13, 0.13]) kit.rod(crane, '#3f78b0', [x * 1.3, 0, z * 1.3], [x * 0.6, 0.85, z * 0.6], 0.025); kit.box(crane, '#e9e4da', 0.26, 0.2, 0.22, 0, 0.85, 0); for (const z of [-0.05, 0.05]) kit.rod(crane, '#3f78b0', [0, 1, z], [-0.75, 1.75, z * 0.4], 0.022); kit.rod(crane, '#33394a', [-0.74, 1.74, 0], [-0.74, 1.1, 0], 0.01)
@@ -376,7 +377,7 @@ export default defineScene(place, {
 
     // ---------- the bicycle lift ----------
     const street = new T.CatmullRomCurve3(Array.from({ length: 8 }, (_, i) => { const x = 3.95 + i * 0.47, z = 0.42 + i * 0.09; return new T.Vector3(x, Math.max(up(x, z), up(x + 0.25, z)) + 0.07, z) }))
-    for (let i = 0; i < 30; i++) { const a = street.getPoint(i / 30), b = street.getPoint((i + 1) / 30), m = kit.box(root, i % 2 ? '#bdb4a8' : '#b1a89d', 0.8, 0.12, a.distanceTo(b) + 0.03, 0, 0, 0); m.position.copy(a).lerp(b, 0.5); m.position.y -= 0.12; m.lookAt(b.clone().setY(b.y - 0.12)); }
+    for (let i = 0; i < 30; i++) { const a = street.getPoint(i / 30), b = street.getPoint((i + 1) / 30), m = kit.box(root, i % 2 ? '#bdb4a8' : '#b1a89d', i % 2 ? 0.8 : 0.804, i % 2 ? 0.12 : 0.122, a.distanceTo(b) + 0.03, 0, 0, 0); m.position.copy(a).lerp(b, 0.5); m.position.y -= 0.12; m.lookAt(b.clone().setY(b.y - 0.12)); }
     const wheel = kit.live(root), bike = kit.live(wheel), push = kit.live(wheel, 0.14, 0, -0.03)
     kit.box(push, '#ff8a3c', 0.1, 0.05, 0.14); const teal = '#2f9a86'
     const spin = [-0.24, 0.24].map((z) => { const w = kit.live(bike, 0, 0.17, z); kit.ring(w, '#2b2a33', 0.15, 0.022).rotation.y = Math.PI / 2; for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI; kit.rod(w, '#d5d9e0', [0, Math.cos(a) * 0.14, Math.sin(a) * 0.14], [0, -Math.cos(a) * 0.14, -Math.sin(a) * 0.14], 0.006) } return w })

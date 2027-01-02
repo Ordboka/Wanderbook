@@ -36,6 +36,7 @@ const ROUTES = {
   roros: '60.795,11.09 60.82,11.34 60.88,11.54 61.135,11.36 61.35,11.21 61.57,11.03 61.73,10.81 61.9,10.66 62.107,10.62 62.275,10.77 62.41,10.98 62.57,11.34 62.64,11.5',
   dovre: '59.95,10.95 60.15,11.17 60.33,11.27 60.5,11.31 60.62,11.33 60.72,11.24 60.795,11.09 60.83,11.0 60.9,10.85 61.0,10.66',
   rauma: '62.07,9.18 62.1,9.05 62.13,8.9 62.17,8.75',
+  kongsvinger: '59.953,11.05 59.985,11.24',
   dovre2: '61.26,10.47 61.53,10.15 61.595,9.8 61.77,9.57 61.985,9.29 62.07,9.18 62.2,9.45 62.32,9.62 62.42,9.68 62.53,9.65',
 } as const
 /** How the Røros Line leaves Hamar. */
@@ -45,6 +46,7 @@ const ENDS: Partial<Record<keyof typeof ROUTES, P2[]>> = {
   glomma: [[12.1, 13.9], [11.7, 14.45], [11.0, 14.68], [10.3, 14.72], [9.6, 14.7], [8.95, 14.98], [8.6, 15.6], [8.35, 16.4], [7.75, 17.4], [6.9, 18.6], [6.3, 20], [6.2, 21.6], [6.4, 23.2]],
   lagen: [[0.12, 0.9], [-0.02, 1.7], [0.12, 2.5], [0.6, 3.05], [0.95, 3.5]],
   dovre: [[2.15, 3.3], [1.85, 2.5], [1.72, 1.7], [1.35, 0.8]],
+  kongsvinger: [[8.5, 18.9], [9.3, 17.9], [10.2, 17.3], [11.2, 17.1], [12.1, 17.1], [13.0, 17.12], [13.9, 17.2], [14.7, 17.45], [15.5, 17.95], [16.4, 18.7]],
 }
 /** Level ground for whatever stands on it: the middle, how wide, and how high if the hills around it should not decide. */
 export const SPOT = {
@@ -180,8 +182,8 @@ function make() {
   for (const s of Object.values(SPOT)) flats.push({ x: s[0], z: s[1], r: s[2], y: (s as number[])[3] ?? height(s[0], s[1]) })
   for (const [a, b, r, y] of DOORS) { const [x, z] = land.at(a, b); flats.push({ x, z, r, y: y ?? height(x, z) }) }
   for (const [k, line] of lines) {
-    const rail = k === 'roros' || k === 'dovre' || k === 'rauma', wide = rail ? 0.14 : k === 'glomma' ? 0.2 : 0.14, by = (n: string) => ways.find((w) => w.name === n)!
-    if (k === 'rauma') { const [x, z] = line[0], { pts } = by('dovre'), q = pts.reduce((m, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(m.x - x, m.z - z) ? p : m)); line[0] = [q.x, q.z] } // it leaves from the Dovre Line
+    const rail = k === 'roros' || k === 'dovre' || k === 'rauma' || k === 'kongsvinger', wide = rail ? 0.14 : k === 'glomma' ? 0.2 : 0.14, by = (n: string) => ways.find((w) => w.name === n)!
+    if (k === 'rauma' || k === 'kongsvinger') { const [x, z] = line[0], { pts } = by('dovre'), q = pts.reduce((m, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(m.x - x, m.z - z) ? p : m)); line[0] = [q.x, q.z] } // they leave from the Dovre Line
     let way = bend(line, wide, rail, k === 'roros' ? { way: by('glomma'), side: 1 } : k === 'dovre' || k === 'rauma' ? { way: by('lagen'), side: -1 } : undefined)
     // From Hamar it sets out on the rails of the Dovre Line, back the way the trains from Oslo come, and then turns off.
     if (k === 'roros') { const { pts } = by('dovre'), [x, z] = TURN[0], q = pts.reduce((m, p) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(m.x - x, m.z - z) ? p : m)), [u, v] = TURN.at(-1)!; way = even([[q.x, q.z], ...TURN.slice(1), ...way.slice(way.findIndex((p) => Math.hypot(p[0] - u, p[1] - v) < 0.4) + 6)], STEP) }
@@ -192,7 +194,7 @@ function make() {
   const clear = (x: number, z: number) => { let best = 9; for (const w of ways) for (let i = 0; i < w.pts.length; i += 2) best = Math.min(best, Math.hypot(x - w.pts[i].x, z - w.pts[i].z) - w.wide / 2); return best }
   const trail = even(TRAIL, 0.15), relay = [0, 3, 8, 20, 24, 28, 34].map((i) => TRAIL[i]), stage: P2[] = [STAGE.bowl, ...STAGE.jury, STAGE.elk]
   /** Taken by a sight and the houses that belong to it, a page, or the people of the celebration. */
-  const reserved = (x: number, z: number, r: number) => flats.some((f) => Math.hypot(x - f.x, z - f.z) < f.r + r) || (Math.abs(x - GORGE[0]) < 1.9 + r && Math.abs(z - GORGE[1]) < 0.7 + r) || trail.some(([a, b]) => Math.hypot(x - a, z - b) < 0.5 + r) || relay.some(([a, b]) => Math.hypot(x - a, z - b) < 0.85 + r) || (x > 4.2 - r && x < 6.7 + r && z > -8 && z < -6.3 + r) || Math.hypot(x - 13.75, z - 16.75) < 0.55 + r || [[12.95, 0.85, 0.5], [13.95, 0.45, 0.35], [11.2, -0.2, 0.26], [11.6, 0.2, 0.26], [14.2, 0.1, 0.26], [6.2, 1.5, 0.42], [7.55, 6.3, 0.34]].some(([a, b, d]) => Math.hypot(x - a, z - b) < d + r) || stage.some(([a, b]) => Math.hypot(x - a, z - b) < 0.62 + r)
+  const reserved = (x: number, z: number, r: number) => flats.some((f) => Math.hypot(x - f.x, z - f.z) < f.r + r) || (Math.abs(x - GORGE[0]) < 1.9 + r && Math.abs(z - GORGE[1]) < 0.7 + r) || trail.some(([a, b]) => Math.hypot(x - a, z - b) < 0.5 + r) || relay.some(([a, b]) => Math.hypot(x - a, z - b) < 0.85 + r) || (x > 4.2 - r && x < 6.7 + r && z > -8 && z < -6.3 + r) || Math.hypot(x - 12.85, z - 16.85) < 0.6 + r || [[12.95, 0.85, 0.5], [13.95, 0.45, 0.35], [11.2, -0.2, 0.26], [11.6, 0.2, 0.26], [14.2, 0.1, 0.26], [6.2, 1.5, 0.42], [7.55, 6.3, 0.34]].some(([a, b, d]) => Math.hypot(x - a, z - b) < d + r) || stage.some(([a, b]) => Math.hypot(x - a, z - b) < 0.62 + r)
 
   // ---------- the houses find a place each ----------
   const round = (x: number, z: number, r: number) => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => height(x + r * Math.cos(k * 0.785), z + r * Math.sin(k * 0.785)))

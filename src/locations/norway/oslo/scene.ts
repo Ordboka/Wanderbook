@@ -18,6 +18,7 @@ import { railway, survey } from './railway'
 import { BLOOD, screaming, strokes, sway } from './scream'
 import { suburbs } from './suburbs'
 import { waterfront, waterside } from './waterfront'
+import * as ships from '../ships'
 
 // The town between the palace and the fjord is drawn to scale. Everything past it is squeezed, so the ski jump still fits.
 const flat = map({ center: [59.9125, 10.741], perKm: 10, near: 1.25, far: 0.17, shift: [1, 1] })
@@ -57,7 +58,7 @@ export default defineScene(place, {
     kit.area(root, '#98bd77', [...shore.slice(6), ...border.toReversed()], { h: G, soft: false }) // from the Lysaker river, along the fjord, and back through the forest
     // Everything inside the edge of the forest is built on. From Lysaker over Røa and Kjelsås to the Grorud valley, and down to Nordstrand.
     const built = real.trim(([[59.9125, 10.637], [59.92, 10.6], [59.947, 10.62], [59.957, 10.66], [59.96, 10.69], [59.966, 10.725], [59.966, 10.762], [59.957, 10.79], [59.953, 10.83], [59.968, 10.885], [59.966, 10.95], [59.93, 10.95], [59.922, 10.87], [59.908, 10.85], [59.888, 10.85], [59.86, 10.835], [59.845, 10.8], [59.8506, 10.787], [59.8685, 10.785], [59.8775, 10.7765], [59.89, 10.7705], [59.901, 10.763], [59.906, 10.76], [59.915, 10.73], [59.912, 10.705], [59.9185, 10.69], [59.9205, 10.676], [59.917, 10.662]] as [number, number][]).map(([a, b]) => flat(a, b))).map(grow)
-    kit.area(root, '#b9ca97', built, { y: G - 0.045, h: 0.055, soft: false })
+    kit.area(root, '#b9ca97', built, { y: G - 0.045, h: 0.051, soft: false })
     const town = along([59.9088, 10.7215], [59.9106, 10.729], [59.9112, 10.7345], [59.9085, 10.7358], [59.906, 10.7385], [59.9055, 10.7435], [59.9068, 10.7465], [59.909, 10.7495], [59.9088, 10.7545], [59.907, 10.759], [59.904, 10.764], [59.906, 10.772], [59.914, 10.779], [59.923, 10.772]).concat([[12.8, -8.6], [13.7, -10.8], [13.7, -13], [12, -15.4], [9.5, -16.6], [6, -16.8], [2, -16.6], [0, -16.4], [-0.6, -14.8], [-3, -13.6]], along([59.931, 10.72], [59.929, 10.71], [59.92, 10.7], [59.915, 10.7035], [59.9115, 10.713]))
     kit.area(root, '#c3baa8', town, { y: G - 0.04, h: 0.06 })
     // The Akerselva, from the lake in the forest to the fjord beside the opera.
@@ -462,7 +463,7 @@ export default defineScene(place, {
     kit.box(cargo, '#f2f3f0', 0.3, 0.6, 0.46, -1.05, 0.3, 0); kit.box(cargo, kit.window, 0.31, 0.08, 0.47, -1.05, 0.72, 0); kit.box(cargo, '#c8553d', 0.12, 0.2, 0.16, -1.1, 0.9, 0)
     for (let i = 0; i < 15; i++) for (let k = 0; k < 1 + Math.floor(dice(i, 4) * 2.6); k++) kit.box(cargo, crates[Math.floor(dice(i, k + 5) * 6)], 0.32, 0.13, 0.14, -0.68 + (i % 5) * 0.34, 0.3 + k * 0.132, (Math.floor(i / 5) - 1) * 0.16)
     // The night ferry to Germany, with streets, shops and a pool inside, at its own quay.
-    const kiel = kit.group(root, -10.45, 0, 8); kiel.rotation.y = -1.32; vehicles.colorLine(kit, kiel, 3.1, { decks: 5 })
+    const kiel = kit.group(root, -10.45, 0, 8); kiel.rotation.y = -1.32; ships.liner(kit, kiel, 'fantasy', 3.1)
     // The museum of modern art on Tjuvholmen, two glass sails and a canal, and the quay at Aker Brygge.
     const sails = kit.group(root, -9.75, G, 6); sails.rotation.y = -0.7
     for (const [x, z, w, a] of [[-0.42, 0.05, 0.6, 0.62], [0.36, -0.1, 0.68, 0.5]]) {
@@ -585,7 +586,7 @@ export default defineScene(place, {
     const [IX, IZ] = at(59.8901, 10.7115)
     isle0(59.8901, 10.7115, 3.1, [[59.8922, 10.7208], [59.8939, 10.716], [59.8922, 10.7099], [59.8905, 10.7065], [59.8895, 10.7035], [59.8872, 10.7045], [59.8868, 10.709], [59.8866, 10.7158], [59.8885, 10.7212]])
     for (const [x, z, h] of [[-0.75, -0.45, 0.6], [-0.2, -0.75, 0.7], [0.35, -0.7, 0.55], [0.85, -0.6, 0.5], [1.15, -0.35, 0.55]]) kit.spruce(root, IX + x, IZ + z, h, 0.18)
-    const ferry = vehicles.fjordBoat(kit, kit.live(root, 0, 0, 6), 1.35), sail = kit.boat(root, -8.6, 9.2, { len: 0.8, color: '#ffffff', cabin: '' })
+    const ferry = ships.islandBoat(kit, kit.live(root, 0, 0, 6), 1.35), sail = kit.boat(root, -8.6, 9.2, { len: 0.8, color: '#ffffff', cabin: '' })
     // The ferry's round trip between the City Hall pier and Lindøya. The islands' act borrows it.
     const lane = new T.CatmullRomCurve3([[IX + 0.1, IZ + 1.65], [IX + 2, IZ + 0.9], [IX + 2.5, IZ - 1.6], [-5.2, 9], [-5.5, 6], [-6.6, 6], [-7.3, 9], [-9.2, 11.4], [IX - 2, IZ + 0.4]].map(([x, z]) => new T.Vector3(x, 0, z)), true), stop = 0
     let trip = 0.5, moored = false

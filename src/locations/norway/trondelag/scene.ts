@@ -1,4 +1,3 @@
-import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { dashes } from '@/engine/border'
@@ -12,6 +11,8 @@ import place from './location'
 import { barley, barn, cheeseWheel, eagle, farm, lighthouse, local, mitten, monastery, motorbike, pen, reindeer, spectator, star, station, wagons } from './parts'
 import seaways from './seaways.json'
 import { draw, drive, ribbon } from './ways'
+import * as ships from '../ships'
+import { airliner } from '@/locations/norway/air'
 
 type Cue = [number, () => void]
 /** The round of the coastal liner: open sea all the way. */
@@ -406,7 +407,7 @@ export default defineScene(place, {
     const seaway = fairway(seaways.coast, { height, size: 2 })
     waters('coast', { lane: seaway, size: 2, far: 1.4 })
     waters('nordland', { lane: onRails([[ways.nord]], [[5.9, 0.1, 'Steinkjer'], [13.6, -1.2, 'Grong']]), size: 1.6, far: 1.4 }); waters('dovre', { lane: onRails([[ways.dovre, [-21.7, 8.7], [-6.9, 1.32]]]), size: 1.6, far: 1.4 }); waters('roros', { lane: onRails([[ways.roros, [-10.5, 15.7], [-9.6, 2.82]], [ways.dovre, [-9.3, 2.5], [-6.9, 1.32]]], [[-10.82, 13.98, 'Røros']]), size: 1.6, far: 1.4 })
-    const liner = carries(kit.live(root), 'coast'); kit.area(liner, '#22242e', [[-0.6, -0.14], [0.36, -0.14], [0.68, 0], [0.36, 0.14], [-0.6, 0.14]], { h: 0.14, soft: false, y: -0.02 }); kit.box(liner, '#c8372d', 1, 0.035, 0.27, -0.08, 0.11, 0); kit.box(liner, '#ffffff', 0.84, 0.14, 0.24, -0.1, 0.14, 0); kit.box(liner, kit.window, 0.74, 0.04, 0.25, -0.1, 0.19, 0); kit.box(liner, '#ffffff', 0.52, 0.1, 0.2, -0.02, 0.28, 0); kit.disk(liner, '#c8372d', 0.06, 0.16, -0.16, 0.38, 0)
+    const liner = kit.live(root), sisters = ships.relay(kit, liner, (p) => vehicles.coastal(kit, p, 1.28), (p) => ships.liner(kit, p, 'havila', 1.28)) // the two companies share one timetable, and sail on different days
     const sails = round(liner, seaway, { size: 0.85 })
     // The widest open water in the inner fjord, for a rowing boat to go round in.
     let bay: [number, number, number] = [0, 0, 0]; for (let x = -4; x < 3; x += 0.2) for (let z = -2.4; z < 1; z += 0.2) { let r = 0; while (r < 1 && Array.from({ length: 12 }, (_, i) => height(x + (r + 0.1) * Math.cos(i * 0.524), z + (r + 0.1) * Math.sin(i * 0.524))).every((y) => y <= 0)) r += 0.1; if (r > bay[2]) bay = [x, z, r] }
@@ -415,7 +416,7 @@ export default defineScene(place, {
     // The combine goes up and down its barley, as it does day and night when the weather holds.
     const crop = V(-2.55, G(10), 0.3), row = new T.CatmullRomCurve3([V(-0.2, 0, -0.11), V(0.2, 0, -0.11), V(0.31, 0, 0), V(0.2, 0, 0.11), V(-0.2, 0, 0.11), V(-0.31, 0, 0)], true); barley(kit, root, crop.x, crop.z, 0.9, 0.6, crop.y - 0.01)
     const combine = kit.live(root); combine.scale.setScalar(0.8); kit.box(combine, '#e2b52e', 0.3, 0.17, 0.2, -0.03, 0.07, 0); kit.box(combine, '#33405a', 0.1, 0.12, 0.17, 0.12, 0.2, 0); kit.box(combine, '#c8372d', 0.09, 0.05, 0.36, 0.25, 0.02, 0); for (const [x, r] of [[0.09, 0.075], [-0.12, 0.05]]) for (const s of [-1, 1]) kit.disk(combine, '#22242e', r, 0.04, x, r, s * 0.11 - 0.02, r, 12).rotation.x = Math.PI / 2
-    const plane = kit.live(root); kit.ball(plane, '#ffffff', 0.34, 0, 0, 0, 0.055, 0.055); kit.box(plane, '#dfe5ea', 0.12, 0.015, 0.66, 0.02, -0.01, 0); kit.cut(plane, '#1f3468', [[-0.32, 0], [-0.2, 0], [-0.32, 0.17], [-0.38, 0.17]], 0.015); kit.box(plane, '#dfe5ea', 0.07, 0.012, 0.24, -0.29, 0.03, 0)
+    const plane = kit.live(root); airliner(kit, plane, 'sas', 0.76)
     const clouds = [[-17, 8.8, 1.2], [17, 7.4, 1.1], [6, -8.6, 1]].map(([x, z, s]) => ({ g: kit.cloud(root, x, 4.4 + s, z, s), x }))
     // Two on motorcycles, from Trondheim to Namsos and back again. The one in front is over sixty, the one behind is in the thirties. Nobody counts them.
     {
@@ -442,7 +443,7 @@ export default defineScene(place, {
       const lead = at + dir * 0.7, shut = busy && lead > NEAR[0] && lead < NEAR[1]; there = Math.min(1, Math.max(0, there + (shut ? -dt : dt) * 3))
       if (wait > 0) wait -= dt; else if (!busy || (dir > 0 ? at > NEAR[1] || at < NEAR[0] - 1 : at < NEAR[0] || at > NEAR[1] + 1)) { const stop = HALT + dir * 0.45, next = at + dir * 0.55 * dt; if (!called && (stop - at) * (stop - next) <= 0) { called = true; wait = 4 } at = next; if (dir > 0 ? at > END : at < -1) { dir = -dir; called = false; wait = 3; at = dir > 0 ? 0 : END } }
       nordland.forEach((g, i) => { const d = at - dir * i * CAR; drive(g, rail, d, 0.005, dir < 0); show(g, (g.visible ? 1 : 0) * part(d, 0.05, 0.4) * there) })
-      sails(t)
+      sails(t); sisters()
       smacks.forEach(({ g, x, z, r }, i) => { const a = t * 0.13 + i * 2; g.position.set(x + Math.cos(a) * r * 1.5, 0.012 * Math.sin(t * 2 + i), z + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2 })
       gulls.forEach((g, i) => { const n = nests[i % 3], a = t * 0.4 + i * 1.9, r = 1.1 + i * 0.2; g.position.set(n.x + Math.cos(a) * r, 2 + 0.2 * i + 0.1 * Math.sin(t + i), n.z + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })
       const b = (t * 0.075) % 1, q = row.getTangentAt(b); row.getPointAt(b, combine.position).add(crop); combine.position.y += 0.02; combine.rotation.y = Math.atan2(-q.z, q.x)

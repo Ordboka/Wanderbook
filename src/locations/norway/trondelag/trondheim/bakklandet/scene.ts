@@ -52,9 +52,11 @@ export default defineScene(place, {
 
     const paved: [number, number, number][] = []
     /** A strip of cobbles that follows the ground. */
+    let lanes = 0
     const lane = (points: [number, number][], width: number, color = '#bcb0a2') => {
+      const lift = 0.05 + 0.0012 * (lanes++ % 8) // where two of them cross, one lies on top
       const curve = new T.CatmullRomCurve3(points.map(([x, z]) => v3(x, 0, z))), n = points.length * 10, pos: number[] = [], col: number[] = []
-      const c = new T.Color(), edge = (i: number, s: number) => { const p = curve.getPointAt(i / n), d = curve.getTangentAt(i / n), x = p.x - (s * d.z * width) / 2, z = p.z + (s * d.x * width) / 2; return [x, Y(x, z) + 0.05, z] }
+      const c = new T.Color(), edge = (i: number, s: number) => { const p = curve.getPointAt(i / n), d = curve.getTangentAt(i / n), x = p.x - (s * d.z * width) / 2, z = p.z + (s * d.x * width) / 2; return [x, Y(x, z) + lift, z] }
       for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) {
         const s0 = -1 + k / 2, s1 = s0 + 0.5, q = [edge(i, s0), edge(i, s1), edge(i + 1, s0), edge(i + 1, s1)]
         c.set(color).multiplyScalar(0.88 + 0.2 * dice(i, k + width))
@@ -74,7 +76,7 @@ export default defineScene(place, {
     lane([[0.2, 2.6], [-0.9, 0.7], [-2.2, -1.4], [-3.9, -4], [-5.6, -6.6], [-7.4, -9.6]], 0.5)
     // Loose cobbles, big enough to see that nobody would call this smooth. The street, drawn along x.
     const street = frame(-3.1, 1.2, -0.53)
-    for (let i = 0; i < 190; i++) kit.box(street, ['#cbbfb0', '#a69a8c', '#d8cdbf', '#978d84'][i % 4], 0.12, 0.035, 0.09, -1.4 + 9 * dice(i, 1), G + 0.035, 0.8 * (dice(i, 2) - 0.5))
+    for (let i = 0; i < 190; i++) kit.box(street, ['#cbbfb0', '#a69a8c', '#d8cdbf', '#978d84'][i % 4], 0.12, 0.035 + 0.0008 * (i % 12), 0.09, -1.4 + 9 * dice(i, 1), G + 0.035, 0.8 * (dice(i, 2) - 0.5))
 
     // ---------- houses ----------
     const tint = ['#c94f3a', '#e8b84c', '#e9dcc0', '#7fa3a0', '#d98a62', '#f0cdb0', '#8fae7c', '#b8412f', '#93a9c4', '#f2d58a']
@@ -127,7 +129,7 @@ export default defineScene(place, {
       kit.box(g, '#4a3830', 0.3, 0.42, 0.03, 0, h * 0.58, 0.7) // the open hatch
       kit.box(g, '#6d4630', 0.3, 0.34, 0.03, 0, h * 0.1, 0.7)
       // The street side is an ordinary house: a front door with a step, a little roof over it, and a window in the gable.
-      kit.box(g, '#fff4e2', 0.34, 0.53, 0.03, 0, 0, -0.7); kit.box(g, '#2f2523', 0.26, 0.48, 0.04, 0, 0, -0.7); if (door) kit.box(g, door, 0.26, 0.48, 0.05, 0, 0, -0.71)
+      kit.box(g, '#fff4e2', 0.34, 0.53, 0.03, 0, 0, -0.7); kit.box(g, '#2f2523', 0.26, 0.48, 0.04, 0, 0, -0.7); if (door) kit.box(g, door, 0.264, 0.482, 0.05, 0, 0, -0.71)
       kit.box(g, '#a39788', 0.42, 0.07, 0.2, 0, -0.1, -0.86); kit.box(g, '#6a5550', 0.46, 0.04, 0.24, 0, 0.56, -0.8).rotation.x = -0.35
       kit.box(g, '#fff4e2', 0.24, 0.27, 0.03, 0, h + 0.02, -0.7); kit.box(g, dice(x, h) > 0.5 ? kit.window : kit.windowOff, 0.18, 0.21, 0.05, 0, h + 0.05, -0.7)
       kit.box(g, '#5e4735', 0.06, 0.06, 0.55, 0, h + up * 0.42, 0.85)
@@ -182,7 +184,7 @@ export default defineScene(place, {
     // ---------- a slight lean ----------
     const LX = 0, LZ = 0, LY = G + 0.1, plot = frame(1.65, 2.22, -0.5)
     const lean = kit.live(plot, LX, LY, LZ), hinge = kit.live(lean, 0.52, 0, 0), tilt = 0.17
-    kit.box(lean, '#8f867e', 1.15, 0.1, 1, 0, -0.1, 0)
+    kit.box(lean, '#8f867e', 1.155, 0.1, 1.005, 0, -0.1, 0)
     kit.house(hinge, '#f0b933', -0.52, 0, { w: 1.04, d: 0.95, h: 0.85, roof: '#a8503a', pitch: 0.62 })
     kit.box(hinge, '#7a5a42', 0.24, 0.07, 0.07, -0.28, 0.27, 0.53); for (let i = 0; i < 4; i++) kit.ball(hinge, i % 2 ? '#e4553d' : '#f4a6c0', 0.04, -0.37 + i * 0.06, 0.37, 0.53)
     const jackMan = kit.person(lean, -0.78, -0.08, 0.72, { coat: '#3f6fa8', trousers: '#5a4a3a', hat: '#d8573c', size: 1.2, turn: 0.5 })
@@ -303,7 +305,7 @@ export default defineScene(place, {
     const mooring = kit.group(river, 1.1, 0, 0), SHX = -5.7, SHZ = 6.2, ship = kit.live(mooring, SHX, 0, SHZ)
     kit.area(ship, '#7a4f36', [[-1.05, -0.3], [0.45, -0.32], [1.15, 0], [0.45, 0.32], [-1.05, 0.3]], { y: -0.1, h: 0.42, soft: false }); kit.area(ship, '#d9b98a', [[-0.95, -0.22], [0.42, -0.24], [0.95, 0], [0.42, 0.24], [-0.95, 0.22]], { y: 0.3, h: 0.04, soft: false }); kit.box(ship, '#e2a63c', 2, 0.05, 0.66, -0.06, 0.2, 0)
     kit.rod(ship, '#5e4735', [-0.62, 0.3, 0], [-0.62, 2, 0], 0.035); kit.rod(ship, '#5e4735', [-0.62, 1.8, -0.5], [-0.62, 1.8, 0.5], 0.025); kit.rod(ship, '#5e4735', [1.05, 0.35, 0], [1.5, 0.6, 0], 0.025)
-    const sail = kit.live(ship, -0.6, 1.8, 0); kit.box(sail, '#f3e8d0', 0.03, 1.05, 0.95, 0, -1.05, 0); for (const z of [-0.24, 0.24]) kit.box(sail, '#c8503c', 0.035, 1.05, 0.16, 0.002, -1.05, z)
+    const sail = kit.live(ship, -0.6, 1.8, 0); kit.box(sail, '#f3e8d0', 0.03, 1.05, 0.95, 0, -1.05, 0); for (const z of [-0.24, 0.24]) kit.box(sail, '#c8503c', 0.036, 1.052, 0.16, 0, -1.051, z)
     kit.box(ship, '#6f6a68', 0.34, 0.12, 0.3, 0.45, 0.32, 0); kit.ball(ship, kit.lit('#ff9a3a'), 0.09, 0.45, 0.47, 0, 0.06, 0.09); const pot = kit.live(ship, 0.45, 0.5, 0); kit.lathe(pot, '#2f2b33', [[0, 0], [0.15, 0.02], [0.18, 0.13], [0.15, 0.22], [0, 0.2]]); kit.disk(pot, '#e8a24a', 0.14, 0.02, 0, 0.21, 0)
     const cook = kit.person(ship, 0.02, 0.33, 0.02, { coat: '#ffffff', trousers: '#5a4a3a', hair: '#8a4a2c', size: 1.35, turn: 1.2 }); kit.disk(cook.head, '#ffffff', 0.07, 0.1, 0, 0.14, 0, 0.09); const ladle = kit.live(cook.armR, 0.03, -0.14, 0); kit.rod(ladle, '#c9d3da', [0, 0, 0], [0, -0.02, 0.24], 0.015); kit.ball(ladle, '#c9d3da', 0.04, 0, -0.03, 0.26)
     const steam = [0, 1, 2, 3].map(() => { const s = kit.live(ship); kit.ball(s, '#e9e6e2', 0.13); return s })

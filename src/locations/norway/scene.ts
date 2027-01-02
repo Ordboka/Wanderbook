@@ -17,6 +17,7 @@ import { reindeer } from './shared'
 import data from './terrain.json'
 import { bergenTrain, dovreTrain, fjordLine, multiple, nordlandTrain, raumaTrain, sorlandTrain } from './vehicles'
 import voyages from './voyages'
+import { liner } from './ships'
 
 const FAR = new T.Vector3(99, 0, 99), SIZE = 1.4, RIM = { r: 26, squeeze: 0.48, turn: -0.62, x: -3.75, z: -2.5 }
 
@@ -65,12 +66,7 @@ export default defineScene(place, {
     const villages = dress(kit, root, { spot, height: land.height, county: shires.of, ways: [...Object.values(ways), course.legs].map(distance), sea: distance(course.legs), stops: voyages.flatMap((v) => v.stops.map((s) => spot(...s.at))), taken, lake: inland.far, farmed: earth.farmed })
     every(() => villages(night(), awake))
     const ship = carries(kit.live(root), 'coast'), hull = kit.live(ship)
-    kit.area(hull, '#22242e', [[-0.5, -0.12], [0.3, -0.12], [0.56, 0], [0.3, 0.12], [-0.5, 0.12]], { h: 0.12, soft: false, y: -0.02 })
-    kit.box(hull, '#c8372d', 0.86, 0.03, 0.23, -0.07, 0.09, 0)
-    kit.box(hull, '#ffffff', 0.7, 0.12, 0.2, -0.08, 0.12, 0)
-    kit.box(hull, kit.window, 0.62, 0.035, 0.21, -0.08, 0.165, 0)
-    kit.box(hull, '#ffffff', 0.44, 0.09, 0.17, -0.02, 0.24, 0)
-    kit.disk(hull, '#c8372d', 0.05, 0.14, -0.14, 0.33, 0)
+    liner(kit, hull, 'hurtigruten', 1.06)
     const busy: T.Vector3[] = [] // where a sight needs the water for itself
     const sails = round(ship, course, { speed: 0.5, wait: 4, size: 0.75, late: 40 })
     const gulls = [0, 1, 2].map((i) => kit.gull(ship, 0, 0.7, 0, 0.62 + i * 0.08))

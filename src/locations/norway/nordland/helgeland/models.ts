@@ -79,11 +79,3 @@ export function ferryman(kit: Kit, p: T.Object3D, bronze = false) {
   return Object.assign(g, { wings, tail, priest, arm, flap(k: number) { wings.forEach((w, i) => (w.rotation.x = (i ? -1 : 1) * k)) } })
 }
 
-/** The coastal express, 2.6 long. Faces +x. */
-export function coaster(kit: Kit, p: T.Object3D) {
-  const g = kit.live(p), hull: [number, number][] = [[-1.15, 0.42], [-1.08, 0], [1, 0], [1.45, 0.5], [1.05, 0.46]]
-  kit.cut(g, '#22262f', hull, 0.66); kit.box(g, '#c8372d', 2.1, 0.07, 0.68, -0.05, 0, 0); kit.box(g, '#ffffff', 2.15, 0.06, 0.7, -0.05, 0.4, 0)
-  for (const [w, h, d, x, y] of [[1.6, 0.24, 0.56, -0.3, 0.46], [1.25, 0.22, 0.48, -0.35, 0.7]]) { kit.box(g, '#ffffff', w, h, d, x, y, 0); kit.box(g, kit.window, w - 0.1, 0.08, d + 0.01, x, y + 0.09, 0) }
-  kit.box(g, '#ffffff', 0.3, 0.16, 0.5, 0.15, 0.92, 0); kit.disk(g, '#c8372d', 0.15, 0.32, -0.6, 0.92, 0, 0.13); kit.disk(g, '#22262f', 0.14, 0.07, -0.6, 1.22, 0, 0.13)
-  return g
-}

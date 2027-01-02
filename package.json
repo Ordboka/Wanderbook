@@ -28,7 +28,8 @@
     "photos": "node scripts/run.mjs tools/photos/shoot.mjs",
     "previews": "node scripts/run.mjs tools/previews.mjs",
     "map": "node tools/map.mjs",
-    "seaways": "node tools/seaways.mjs"
+    "seaways": "node tools/seaways.mjs",
+    "operators": "node tools/operators.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya": "^6.0.1",

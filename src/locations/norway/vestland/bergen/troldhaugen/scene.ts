@@ -101,7 +101,7 @@ export default defineScene(place, {
     const down = way([[2.6, -0.9], [4.1, -1.4], [5.8, -2.3], [6.9, -3.6], [7.4, -4.8]])
     const toHut = way([[-1, 4.9], [-0.7, 5.6], [-0.9, 6.3], [-0.45, 6.6], [0.3, 7], [1.3, 7.05]]), toGrave = way([[-5.5, 1.5], [-6, 1.75], [-6.7, 1.95], [-7.4, 2.1], [-7.8, 2.6], [-7.6, 3.2]])
     const roadIn = way([[1.8, -1.3], [2.6, -0.9]])
-    for (const [c, n] of [[drive, 46], [down, 26], [toHut, 15], [toGrave, 10], [roadIn, 4]] as const) for (let i = 0; i < n; i++) { const v = c.getPointAt(i / (n - 1)); kit.disk(root, i % 2 ? '#d8c9a8' : '#cdbd9b', 0.18, 0.09, v.x, Math.max(ground(v.x - 0.1, v.z), ground(v.x + 0.1, v.z)) - 0.055, v.z, 0.17, 8) }
+    for (const [c, n] of [[drive, 46], [down, 26], [toHut, 15], [toGrave, 10], [roadIn, 4]] as const) for (let i = 0; i < n; i++) { const v = c.getPointAt(i / (n - 1)); kit.disk(root, i % 2 ? '#d8c9a8' : '#cdbd9b', 0.18, i % 2 ? 0.09 : 0.092, v.x, Math.max(ground(v.x - 0.1, v.z), ground(v.x + 0.1, v.z)) - 0.055, v.z, 0.17, 8) }
     // The round flower bed in front of the veranda.
     kit.disk(root, '#6f9a50', 0.52, 0.07, -4.55, P - 0.02, 2.5, 0.5, 18); for (let i = 0; i < 26; i++) { const a = i * 2.4, q = 0.085 * Math.sqrt(i); kit.ball(root, ['#ffb52e', '#fff6e0', '#ffd24a'][i % 3], 0.055, -4.55 + q * Math.cos(a), P + 0.07, 2.5 + q * Math.sin(a), 0.045) }
 
@@ -713,7 +713,7 @@ export default defineScene(place, {
     for (const s of [-1, 1]) { kit.rod(farm, '#8a5a3a', [s * 0.95, 0, -0.35], [s * 0.95, 0.95, -0.35], 0.03); kit.rod(farm, '#8a5a3a', [s * 0.95 - 0.12, 0.86, -0.35], [s * 0.95 + 0.12, 0.86, -0.35], 0.02) } kit.rod(farm, '#fffaf0', [-0.95, 0.88, -0.35], [0.95, 0.88, -0.35], 0.009)
     /** A cardigan on the line, 0.5 wide: checks at the bottom, stripes, and stars on the shoulders. */
     const NAVY = '#26335a', CREAM = '#f8f2e2', wool = (p: T.Object3D, dark: string, light: string) => {
-      const g = kit.live(p), rows2 = Array.from({ length: 8 }, (_, i) => { const r = kit.live(g, 0, -0.5 + i * 0.062, 0); if (i < 2) for (let k = 0; k < 6; k++) kit.box(r, (i + k) % 2 ? dark : light, 0.068, 0.064, 0.05, -0.17 + k * 0.068, 0, 0); else { kit.box(r, i % 2 ? dark : light, 0.41, 0.064, 0.05); if (i > 3) for (const s of [-1, 1]) { const a = kit.box(r, i % 2 ? dark : light, 0.15, 0.062, 0.05, s * (0.21 + (7 - i) * 0.03), 0, 0); a.rotation.z = -s * 0.5 } } return r })
+      const g = kit.live(p), rows2 = Array.from({ length: 8 }, (_, i) => { const r = kit.live(g, 0, -0.5 + i * 0.062, 0); if (i < 2) for (let k = 0; k < 6; k++) kit.box(r, (i + k) % 2 ? dark : light, 0.068, 0.064, 0.05, -0.17 + k * 0.068, 0, 0); else { kit.box(r, i % 2 ? dark : light, 0.41, 0.064, 0.05); if (i > 3) for (const s of [-1, 1]) { const a = kit.box(r, i % 2 ? dark : light, 0.15, 0.062, 0.053, s * (0.21 + (7 - i) * 0.03), 0, 0); a.rotation.z = -s * 0.5 } } return r })
       kit.box(rows2[7], light, 0.012, 0.01, 0.06); for (let i = 1; i < 7; i++) kit.ball(rows2[i], '#d5dade', 0.014, 0, 0.03, 0.03)
       return { g, rows: rows2 }
     }

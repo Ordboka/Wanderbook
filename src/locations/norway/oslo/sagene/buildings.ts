@@ -114,7 +114,7 @@ export function buildings({ kit, root, every, beyond }: World3D<keyof typeof pla
   for (const [{ line }, y] of [[north, H2], [south, 0]] as const) { const c = new T.CatmullRomCurve3(line.map(([x, z]) => new T.Vector3(x, 0, z))), pts = c.getSpacedPoints(24), d = pts.map((_, i) => c.getTangentAt(i / 24)); for (const o of [-0.13, 0.13]) kit.path(root, PALE.dark, pts.map((v, i): [number, number] => [v.x - d[i].z * o, v.z + d[i].x * o]).filter(([x, z]) => Math.hypot(x, z) < 22.45), 0.04, { y: y + 0.105 }) }
   // What you can just make out over there: the tower on the hill in St. Hanshaugen, and the old grain silo on Grünerløkka.
   kit.hill(root, -17.8, 9.4, 1.9, 0.9, { colors: [PALE.green, PALE.ground], seed: 3 }); kit.disk(root, PALE.wall, 0.32, 1.1, -17.8, 0.8, 9.4, 0.27, 10); kit.cone(root, PALE.dark, 0.38, 0.45, -17.8, 1.9, 9.4, 10)
-  for (let i = 0; i < 6; i++) kit.disk(root, i % 2 ? PALE.wall : PALE.wall2, 0.36, 1.9, 3.6 + (i % 3) * 0.62, 0, 19.8 + Math.floor(i / 3) * 0.62, 0.36, 12)
+  for (let i = 0; i < 6; i++) kit.disk(root, i % 2 ? PALE.wall : PALE.wall2, 0.36, i % 2 ? 1.9 : 1.904, 3.6 + (i % 3) * 0.62, 0, 19.8 + Math.floor(i / 3) * 0.62, 0.36, 12)
 
   // ---------- people who only stand about: one simple figure, melted into the scenery ----------
   const tone = ['#e6b987', '#f0d6a2', '#d98d6a', '#c9d1b8', '#e8c9b8', '#b9c7cf'], coats = ['#d8573c', '#3b7ea1', '#e9b23b', '#8a5a9e', '#5b9a63', '#e58fa8', '#2f4f7a', '#f4efe2'], hairs = ['#6d4630', '#2b2024', '#e0b04a', '#a8562e', '#c9c3b5'], skins = ['#f0c09a', '#c98d62', '#8a5a3c', '#f4cfae']

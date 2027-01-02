@@ -11,6 +11,7 @@ import { face, show } from '../parts'
 import place from './location'
 import { villa, type VillaLook } from './villa'
 import { alnes, church, giske, pharmacy } from './extras'
+import { airliner } from '@/locations/norway/air'
 
 type Cue = [number, () => void]
 
@@ -135,7 +136,7 @@ export default defineScene(place, {
     const onStair = (k: number) => { const v = stair.getPoint(Math.min(0.9999, Math.max(0, k))); v.y = lerp(up(v.x, v.z) + 0.04, deck, ramp(k, 0.82, 1)); return v }
     /** Beside the steps instead of on them: `off` is how far down the hill. */
     const beside = (k: number, off: number) => { const v = onStair(k), y = v.y; v.x += 0.53 * off; v.z += 0.85 * off; v.y = lerp(y, up(v.x, v.z), ramp(Math.abs(off), 0.05, 0.16)); return v }
-    for (let i = 0; i <= 64; i++) { const v = onStair(i / 64), w = onStair(i / 64 + 0.01), s = kit.box(root, i % 2 ? '#f2ead8' : '#ddd3bf', 0.17, v.y - up(v.x, v.z) + 0.12, 0.09, v.x, up(v.x, v.z) - 0.12, v.z); s.rotation.y = Math.atan2(w.x - v.x, w.z - v.z) }
+    for (let i = 0; i <= 64; i++) { const v = onStair(i / 64), w = onStair(i / 64 + 0.01), s = kit.box(root, i % 2 ? '#f2ead8' : '#ddd3bf', i % 2 ? 0.17 : 0.174, v.y - up(v.x, v.z) + 0.12, 0.09, v.x, up(v.x, v.z) - 0.12, v.z); s.rotation.y = Math.atan2(w.x - v.x, w.z - v.z) }
     const climb = kit.live(root), runner = kit.person(climb, 0, 0, 0, { coat: '#ff5a3c', trousers: '#26304a', hair: '#e0b04a', size: 1.1 }), granny = kit.live(climb), old1 = doll(granny, '#7a5aa0', { skirt: '#4b3a5e', hair: '#e8e4dc' })
     kit.ball(old1, '#e8e4dc', 0.05, 0, 0.56, -0.03); const needles = kit.live(old1, 0, 0.27, 0.14); kit.box(needles, '#e2453a', 0.12, 0.12, 0.03, 0, -0.08, 0); for (const s of [-1, 1]) kit.rod(needles, '#f4f1ea', [s * 0.02, 0, 0], [s * 0.12, 0.1, 0.02], 0.01)
     const count = kit.live(climb), board = kit.sign(count, '418', 0.42, 0, 0, 0, { bg: '#c8372d', ink: '#ffffff', font: '800 96px system-ui, sans-serif' }); board.rotation.x = -0.2
@@ -297,7 +298,7 @@ export default defineScene(place, {
     const seapark = kit.live(root, 9.55, G, 8.65), pool = kit.glow('#2f8fc0', '#58bdec')
     // An open tank instead of a closed one, so that you can see what goes on inside.
     kit.box(seapark, '#8f8b82', 2, 0.07, 0.78); kit.box(seapark, pool, 1.8, 0.66, 0.05, 0, 0.07, -0.3); kit.box(seapark, '#e6d9b0', 1.8, 0.03, 0.62, 0, 0.07, 0)
-    for (const s of [-1, 1]) { kit.box(seapark, '#a39e92', 0.12, 0.78, 0.76, s * 0.94, 0, 0); kit.box(seapark, pool, 0.02, 0.6, 0.6, s * 0.87, 0.07, 0) }
+    for (const s of [-1, 1]) { kit.box(seapark, '#a39e92', 0.12, 0.78, 0.765, s * 0.942, 0, 0); kit.box(seapark, pool, 0.02, 0.6, 0.6, s * 0.87, 0.07, 0) }
     kit.box(seapark, '#a39e92', 2.2, 0.62, 0.3, 0, 0.2, -0.5); kit.box(seapark, '#5a4a42', 2.3, 0.07, 0.42, 0, 0.8, -0.52); kit.box(seapark, '#dff1f6', 1.76, 0.03, 0.03, 0, 0.72, 0.36)
     for (const [x, z, h] of [[-0.7, -0.15, 0.42], [-0.6, -0.2, 0.3], [0.68, -0.18, 0.38], [0.76, -0.05, 0.24]]) kit.cone(seapark, '#5f7f3a', 0.05, h, x, 0.09, z, 5)
     kit.ball(seapark, '#7f8580', 0.13, 0.45, 0.12, -0.15, 0.1); kit.ball(seapark, '#99a09a', 0.09, -0.4, 0.11, -0.1, 0.07)
@@ -338,8 +339,7 @@ export default defineScene(place, {
     kit.box(vigra, '#dfe3e6', 0.1, 0.42, 0.1, 0.6, 0.17, -0.52); kit.box(vigra, kit.window, 0.15, 0.09, 0.15, 0.6, 0.56, -0.52)
     for (let i = 0; i < 7; i++) for (const z of [-0.09, 0.33]) kit.ball(vigra, kit.glow('#fff0b0', '#e9e4d4'), 0.022, -1.5 + i * 0.5, 0.19, z)
     for (const [c, x, z] of [['#c8553d', -1.08, -0.42], ['#f4efe2', 1.15, -0.36], ['#e6c36a', -0.6, -0.46]] as [string, number, number][]) kit.house(vigra, c, x, z, { w: 0.28, d: 0.34, h: 0.22, y: 0.16, turn: 0.2 })
-    const plane = kit.live(vigra); kit.ball(plane, '#fbfcfd', 0.3, 0, 0.1, 0, 0.065, 0.065); kit.box(plane, '#dfe5ea', 0.13, 0.015, 0.62, 0, 0.09, 0); kit.box(plane, '#dfe5ea', 0.07, 0.015, 0.24, -0.25, 0.14, 0); kit.cut(plane, '#1f3468', [[-0.32, 0.12], [-0.17, 0.12], [-0.27, 0.3], [-0.34, 0.3]], 0.02)
-    for (const s of [-1, 1]) kit.ball(plane, '#8f99a3', 0.06, 0.04, 0.06, s * 0.17, 0.03, 0.03)
+    const plane = kit.live(vigra); airliner(kit, plane, 'sas', 0.66, { wheels: true })
     plane.rotation.order = 'YZX'
     every((t) => {
       // In from the sea in the west, a stop by the terminal, and out again to the east.

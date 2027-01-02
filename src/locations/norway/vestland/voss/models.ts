@@ -44,7 +44,9 @@ export function partyHouse(kit: Kit, p: T.Object3D) {
 /** A gondola cabin. It hangs from its middle, 0.42 below the rope. */
 export function cabin(kit: Kit, p: T.Object3D, color: string) {
   const g = kit.live(p)
-  kit.rod(g, '#4b525e', [0, 0, 0], [0, -0.14, 0], 0.012); kit.box(g, color, 0.26, 0.05, 0.22, 0, -0.17, 0); kit.box(g, color, 0.27, 0.09, 0.23, 0, -0.39, 0) // open windows, so that you see who is in it
+  // Black, with a frame around the window at each end (https://commons.wikimedia.org/wiki/File:Voss_Gondol_i_Vossavangen.jpg).
+  kit.rod(g, '#8d959c', [0, 0, 0], [0, -0.14, 0], 0.012); kit.box(g, '#23272e', 0.26, 0.05, 0.22, 0, -0.17, 0); kit.box(g, '#23272e', 0.25, 0.09, 0.22, 0, -0.39, 0) // open windows, so that you see who is in it
+  for (const x of [-0.13, 0.13]) { kit.box(g, color, 0.022, 0.03, 0.24, x, -0.145, 0); kit.box(g, color, 0.022, 0.03, 0.24, x, -0.395, 0); for (const z of [-0.11, 0.11]) kit.box(g, color, 0.022, 0.28, 0.024, x, -0.395, z) }
   for (const x of [-0.12, 0.12]) for (const z of [-0.1, 0.1]) kit.box(g, '#2f3b4c', 0.025, 0.14, 0.025, x, -0.3, z)
   return g
 }

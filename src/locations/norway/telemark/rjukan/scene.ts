@@ -76,7 +76,7 @@ export default defineScene(place, {
     // The river Måna, and the lake Tinnsjø.
     const ice = '#cfe3f0', river = kit.water('#3f7391', '#a9d3e0')
     const MANA: [number, number][] = [[1, -11.6], [0.4, -9.6], [-0.7, -7.4], [-1.9, -4.8], [-2.5, -1.8], [-2.8, 1], [-2.8, 3.4], [-2.3, 5.6], [-0.9, 7.1], [1.1, 8.3], [2.9, 9.7]]
-    kit.path(root, '#dbe7f3', MANA, 1.15, { y: 0.015 }); kit.path(root, river, MANA, 0.75, { y: 0.03 })
+    kit.path(root, '#dbe7f3', MANA, 1.15, { y: 0.015 }); kit.path(root, river, MANA, 0.75, { y: 0.034 })
     const shore: [number, number][] = [[0.7, 13], [0.7, 11.1], [2, 10], [3.2, 9.4], [4.8, 9.1], [6.6, 9.5], [7.9, 10.7], [9.6, 11.6], [11.4, 11.9], [15, 15], [8, 20], [2, 20], [0.7, 15.6]]
     kit.area(root, ice, shore.map(([x, z]): [number, number] => [x + 0.1, z - 0.14]), { h: 0.03, rim: R - 0.01 })
     kit.area(root, kit.water('#24506e', '#6fa6bf'), shore, { h: 0.05, rim: R })

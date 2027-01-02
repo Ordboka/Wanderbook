@@ -9,9 +9,11 @@ import * as vehicles from '@/locations/norway/vehicles'
 import { home as flats } from '../home'
 import { BOOM_TURN, ground, RIM, type Site } from './land'
 import place from './location'
-import { artHouse, capital, carriage, manor, maudHull, plane, steamer, stove, terminal, timber } from './models'
+import { artHouse, capital, carriage, manor, maudHull, steamer, stove, terminal, timber } from './models'
 import { doll, face, limb, show } from './parts'
 import { drive } from './ways'
+import * as ships from '../ships'
+import { airliner } from '@/locations/norway/air'
 
 /** What needs level ground: where, and how many units around it. */
 const SITES: Record<string, Site> = {
@@ -66,7 +68,7 @@ export default defineScene(place, {
     for (let i = 0, n = 0; i < 700 && n < 46; i++) { const x = (dice(i, 31) - 0.5) * 36, z = (dice(i, 32) - 0.5) * 44; if (land.out(x, z) > 23 || !land.inner(x, z, 0.24) || land.wet(x, z) || land.woods(land.metres(x, z), x, z) || !room(x, z, 0.24, 0.22) || onStage(x, z) || !roomy(x, z)) continue; n++; crowns.push([x, z]);kit.tree(root, x, z, 0.36 + 0.16 * dice(i, 33), height(x, z) - 0.02, ['#a6d076', '#8fc46a', '#f6e3e6'][n % 3]) } // birches in new leaf, and fruit trees in flower
 
     // ---------- everyday traffic ----------
-    const set = (...to: [string, string]) => ([1, -1] as const).map((f) => carriage(kit, root, f, to)), size = { len: 0.55, h: 0.15, w: 0.15, y: 0.04 }, train = vehicles.turns(kit, root, every, 3, (['bergen', 'dovre', 'vy', 'sorlandet'] as const).map((name) => vehicles.consist(kit, name, { ...size, to: ['RE11 Skien', 'RE11 Eidsvoll'] })), () => turned), locals = [{ cars: set('RE20 Malmö C', 'Oslo S').map((g) => carries(g, 'gothenburg')), way: ways.ski, from: 0.65, to: ways.ski.long, wait: 9, time: 24 }, { cars: set('Stockholm C', 'Oslo S').map((g) => carries(g, 'stockholm')), way: ways.east, from: 1.05, to: ways.east.long, wait: 31, time: 26 }]
+    const set = (to?: vehicles.To, name?: vehicles.Rail) => ([1, -1] as const).map((f) => carriage(kit, root, f, to, name)), size = { len: 0.55, h: 0.15, w: 0.15, y: 0.04 }, train = vehicles.turns(kit, root, every, 3, (['bergen', 'dovre', 'vy', 'sorlandet'] as const).map((name) => vehicles.consist(kit, name, { ...size, to: ['RE11 Skien', 'RE11 Eidsvoll'] })), () => turned), locals = [{ cars: set(['RE20 Malmö C', 'RE20 Oslo S']).map((g) => carries(g, 'gothenburg')), way: ways.ski, from: 0.65, to: ways.ski.long, wait: 9, time: 24 }, { cars: set(undefined, 'sj3000'), way: ways.east, from: 1.05, to: ways.east.long, wait: 31, time: 26 }]
     let turned = false // whether the long train is at one of its ends, and not just in a tunnel
     let steam = false, marching: { parade?: number } = {}, closed = false // the track is busy with something older, or the children of 17 May are on the road
     every(() => { closed = steam || !!marching.parade; marching.parade = Math.max(0, (marching.parade ?? 0) - 1) })
@@ -79,7 +81,7 @@ export default defineScene(place, {
     const cars = ['#e2453a', '#3fa9e0', '#fbf6ea', '#ffc93c', '#5b7a4a', '#22242e'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.42); return g })
     every((t) => cars.forEach((c, i) => { const k = (t * 0.016 + i / 6 + 0.02 * i) % 1, back = i % 2 === 1; drive(c, ways.e6, (back ? 1 - k : k) * ways.e6.long, 0.002, back, 0.08); if (closed) c.visible = false }))
     // The ferry between the city and Nesodden, electric since 2019, and boats for fun.
-    const quay = [land.at(59.897, 10.712), land.at(59.878, 10.655)], ferry = vehicles.fjordBoat(kit, kit.live(root), 0.66)
+    const quay = [land.at(59.897, 10.712), land.at(59.878, 10.655)], ferry = ships.nesoddenBoat(kit, kit.live(root), 0.66)
     every((t) => { const { k, back } = shuttle(t, 13); ferry.position.set(lerp(quay[0][0], quay[1][0], k), 0.02, lerp(quay[0][1], quay[1][1], k)); ferry.rotation.y = Math.atan2(-(quay[1][1] - quay[0][1]), quay[1][0] - quay[0][0]) + (back ? Math.PI : 0) })
     const busy: P3[] = [[-9.6, 7.6, 1.9], [-8.76, 6.08, 1.7], [-6.9, 4.1, 1.4]] // the tug with its tow, the ice, the ferry
     const open = (p: T.Vector3) => { for (let i = 0; i < 900; i++) { const x = p.x + Math.cos(i * 2.4) * 0.09 * Math.sqrt(i), z = p.z + Math.sin(i * 2.4) * 0.09 * Math.sqrt(i); if (busy.every(([a, b, r]) => Math.hypot(a - x, b - z) > r) &&[0, 1, 2, 3, 4, 5, 6, 7, 8].every((k) => height(x + 0.55 * Math.cos(k * 0.785) * +(k < 8), z + 0.72 * Math.sin(k * 0.785) * +(k < 8)) < -0.01)) { busy.push([x, z, 1.3]); return V(x, 0, z) } } return p } // the nearest spot with room to sail
@@ -196,7 +198,7 @@ export default defineScene(place, {
     const field = stand('airport'); field.rotation.y = -0.2; const CENTRE = 0.25
     kit.box(field, '#b9bfc2', 3.0, 0.02, 1.5, CENTRE - 0.05, 0.0, 0.15); const hallAt = kit.group(field, CENTRE, 0.02, 0.05); hallAt.scale.setScalar(0.72); terminal(kit, hallAt)
     for (const x of [-1.05, 1.62]) { kit.box(field, '#5c606c', 0.24, 0.03, 4.1, x, 0.0, 0); for (let i = -7; i <= 7; i++) kit.box(field, '#f4f1ea', 0.02, 0.034, 0.14, x, 0, i * 0.26); for (const s of [-1, 1]) for (let i = 0; i < 9; i++) kit.ball(field, kit.glow('#fff0b0', '#e9ead8'), 0.016, x + s * 0.14, 0.03, -2 + i * 0.5) }
-    const fleet = [plane(kit, field), plane(kit, field, '#1d3a72'), plane(kit, field, '#2f8f6a')], parked = plane(kit, field, '#e07a3a'); parked.scale.setScalar(0.72); parked.position.set(-0.1 + CENTRE, 0.02, -0.75); parked.rotation.y = 2.4
+    const fleet = (['norwegian', 'sas', 'wideroe'] as const).map((n) => airliner(kit, kit.live(field), n, n === 'wideroe' ? 0.84 : 1.04, { wheels: true })), parked = airliner(kit, kit.live(field), 'klm', 1, { wheels: true }); parked.scale.setScalar(0.72); parked.position.set(0.66, 0.02, -0.64); parked.rotation.y = Math.PI + 0.25
     /** Lands on the eastern runway from the south, waits at the gate, and leaves from the western one to the north, clear of Eidsvoll House. */
     const flight = (p: T.Object3D, k: number) => {
       const s = 0.78; p.scale.setScalar(s)

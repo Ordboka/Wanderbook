@@ -22,7 +22,7 @@ export default defineScene(place, {
     kit.island(root, { r: 9.5, top: kit.water('#2b7497', '#8accd8'), soil: '#2f6f8f', rock: '#6d737c' })
     const NORTH: P2[] = [[-4.6, -9.4], [-7.1, -6.5], [-7.7, -4.4], [-7.1, -2.4], [-6.8, -0.4], [-4.7, -0.12], [-2.2, -0.25], [0.6, -0.4], [2.4, -0.6], [3.3, -1.5], [3.55, -2.9], [3.85, -4.1], [4.2, -5], [5.2, -7.5], [6, -9.5], [1, -14]]
     const SOUTH: P2[] = [[11, -1.2], [8.6, -0.7], [7, 0.1], [5.4, 1.3], [3.4, 2.0], [1.2, 2.1], [-0.9, 2.7], [-2.2, 3.8], [-2.4, 5.4], [-1.7, 7], [-2.6, 11], [6, 13], [13, 5]]
-    for (const land of [NORTH, SOUTH]) { kit.area(root, '#d9c79a', land.map(([x, z]): P2 => [x * 1.012, z * 1.012 + (land === NORTH ? 0.1 : -0.1)]), { y: -0.1, h: 0.16, rim: RIM }); kit.area(root, '#8cbd66', land, { y: -0.1, h: G + 0.1, rim: RIM }) }
+    for (const land of [NORTH, SOUTH]) { kit.area(root, '#d9c79a', land.map(([x, z]): P2 => [x * 1.012, z * 1.012 + (land === NORTH ? 0.1 : -0.1)]), { y: -0.1, h: 0.16, rim: RIM - 0.01 }); kit.area(root, '#8cbd66', land, { y: -0.1, h: G + 0.1, rim: RIM }) }
 
     // ---------- roads and the bridge ----------
     const grey = '#c9c2b6', road = (pts: P2[], w = 0.26) => kit.path(root, grey, pts, w, { y: G + 0.02 })

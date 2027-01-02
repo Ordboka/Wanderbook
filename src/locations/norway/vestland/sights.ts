@@ -5,8 +5,9 @@ import type { P2, P3 } from '@/engine/kit'
 import type { World3D } from '@/engine/world'
 import { boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type place from './location'
-import { cliff, gantry, hotel, kinn, platform, ship, walker, witch } from './models'
+import { cliff, gantry, hotel, kinn, platform, walker, witch } from './models'
 import { doll, face, limb, ring, show } from './parts'
+import * as ships from '../ships'
 
 type Cue = [number, () => void]
 type Id = keyof (typeof place)['secrets']
@@ -18,7 +19,7 @@ export function sights({ kit, root, sound, sparks, act }: World3D<Id>, spot: (la
   // ---------- Hornelen ----------
   const hAt = spot(61.856, 5.247), horn = stand(hAt.x, 0, hAt.z, 0.95), { wall, top } = cliff(kit, horn), king = doll(kit, horn, '#c8372d', { hair: '#e0b04a', trousers: '#33405a' }), arms = [-1, 1].map((s) => limb(kit, king, '#c8372d', s))
   kit.disk(king, '#f6c53a', 0.08, 0.05, 0, 0.5, -0.01, 0.09, 10); for (let i = 0; i < 6; i++) { const [x, z] = ring(i, 6, 0.082); kit.cone(king, '#f6c53a', 0.02, 0.06, x, 0.54, z - 0.01, 4) } const cape = kit.live(king, 0, 0.35, -0.08); kit.box(cape, '#8a1f2a', 0.2, 0.3, 0.02, 0, -0.3, -0.02)
-  const hag = witch(kit, horn), cup = kit.live(horn), below = kit.live(horn), liner = ship(kit, below, 'express'); kit.disk(cup, '#ffffff', 0.05, 0.08, 0, 0, 0, 0.06, 12); liner.scale.setScalar(0.8)
+  const hag = witch(kit, horn), cup = kit.live(horn), below = kit.live(horn), liner = ships.liner(kit, kit.live(below), 'hurtigruten', 1.5); kit.disk(cup, '#ffffff', 0.05, 0.08, 0, 0, 0, 0.06, 12); liner.scale.setScalar(0.8)
   const WAY: P2[] = [[0.15, 0.02], [-0.2, 0.28], [0.12, 0.5], [-0.12, 0.72], [0.05, 0.97]], TOPX = 0.05, eye = kit.live(horn), SEAT = V(TOPX, top(TOPX) - 0.03, -0.3)
   act('hornelen', horn, {
     seconds: 12,

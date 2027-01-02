@@ -5,6 +5,7 @@ const at = (h: number, m = 0): Moment => [1, h + m / 60]
 // Tram 12 goes on to Kjelsås. We get off at Torshov, in the borough of Sagene. The times are those of a weekday in January 2027, from the open timetable data of Entur (line RUT:Line:12).
 const tram = defineVoyage({
   id: 'tram-oslo', kind: 'tram',
+  by: 'Ruter',
   name: 'Tram 12 across Oslo',
   from: 'Majorstuen', to: 'Sagene',
   source: 'https://api.entur.io/journey-planner/v3/graphql',
@@ -21,6 +22,7 @@ const tram = defineVoyage({
 // Line 1 goes on under the city, to Bergkrystallen. We get on where it comes out of the ground. The times are from the same place (line RUT:Line:1).
 const metro = defineVoyage({
   id: 'metro-oslo', kind: 'metro',
+  by: 'Ruter',
   name: 'The metro to Frognerseteren',
   from: 'Majorstuen', to: 'Frognerseteren',
   source: 'https://api.entur.io/journey-planner/v3/graphql',

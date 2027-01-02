@@ -2,10 +2,10 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
-import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { borgund, english, hopperstad, urnes } from './church'
 import { G, R, buildLand, fallPaint, glacier, height, laerdal, mouth, pass, ribbon, river as bend, track, waterfall } from './land'
+import * as ships from '../../ships'
 
 const EAST = Math.PI / 2
 const v3 = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
@@ -100,7 +100,7 @@ export default defineScene(place, {
     // Up here it meets the line between Oslo and Bergen, and stops.
     kit.house(root, '#c9803a', -4.98, 16.3, { w: 0.34, d: 0.46, h: 0.3, y: 3.72, turn: EAST }); kit.box(root, '#8f9089', 0.54, 0.26, 0.42, -4.98, 3.48, 16.3); { const v = track.getPointAt(1), g = kit.group(root, v.x, v.y, v.z); g.rotation.y = 0.2; for (const s of [-1, 1]) kit.rod(g, '#4a4038', [s * 0.1, -0.05, 0], [s * 0.1, 0.17, 0], 0.02); kit.box(g, '#c8372d', 0.34, 0.07, 0.05, 0, 0.13, 0) }
     for (let i = 0; i < 150; i++) { const k = i / 149, v = track.getPointAt(k), d = track.getTangentAt(k); if (height(v.x, v.z) < v.y + 0.12) kit.box(root, '#7a5f4c', 0.08, 0.05, 0.36, v.x, v.y - 0.06, v.z).rotation.y = Math.atan2(-d.z, d.x) }
-    const portal = (k: number, out: number) => { const v = track.getPointAt(k), d = track.getTangentAt(k).multiplyScalar(out), g = kit.group(root, v.x, v.y - 0.05, v.z); g.rotation.y = Math.atan2(d.x, d.z); for (let i = 0; i < 7; i++) { const a = (i / 6) * Math.PI, s = kit.box(g, i % 2 ? '#a5a59c' : '#8f9089', 0.17, 0.2, 0.26, Math.cos(a) * 0.3, 0.24 + Math.sin(a) * 0.32, 0); s.rotation.z = a - Math.PI / 2 } for (const s of [-1, 1]) kit.box(g, '#989990', 0.15, 0.34, 0.26, s * 0.32, 0, 0); kit.box(g, '#1c1a20', 0.5, 0.52, 0.04, 0, 0, 0.08); return g }
+    const portal = (k: number, out: number) => { const v = track.getPointAt(k), d = track.getTangentAt(k).multiplyScalar(out), g = kit.group(root, v.x, v.y - 0.05, v.z); g.rotation.y = Math.atan2(d.x, d.z); for (let i = 0; i < 7; i++) { const a = (i / 6) * Math.PI, s = kit.box(g, i % 2 ? '#a5a59c' : '#8f9089', 0.17, 0.2, 0.26, Math.cos(a) * 0.3, 0.24 + Math.sin(a) * 0.32, 0); s.rotation.z = a - Math.PI / 2 } for (const s of [-1, 1]) kit.box(g, '#989990', 0.15, 0.34, 0.27, s * 0.32, 0, 0); kit.box(g, '#1c1a20', 0.5, 0.52, 0.04, 0, 0, 0.08); return g }
     // Where the line goes in and comes out: found by asking the ground.
     const inside = (k: number) => { const v = track.getPointAt(k); return height(v.x, v.z) > v.y + 0.42 }
     let was = false
@@ -608,7 +608,7 @@ export default defineScene(place, {
     const hotel = kit.live(root, -12.2, G - 0.02, -7.05); hotel.rotation.y = 0.12; hotel.scale.setScalar(0.85)
     kit.box(hotel, '#fdfbf3', 2.4, 1, 0.75, 0, 0, 0); kit.box(hotel, '#8a5648', 2.5, 0.07, 0.85, 0, 1, 0)
     for (const x of [-0.95, 0, 0.95]) { kit.box(hotel, '#fdfbf3', 0.55, 1.15, 0.85, x, 0, 0.03); kit.cut(hotel, '#fdfbf3', [[-0.28, 0], [0.28, 0], [0, 0.4]], 0.85, x, 1.15, 0.03); for (const s of [-1, 1]) kit.box(hotel, '#8a5648', 0.53, 0.05, 0.95, x + s * 0.17, 1.33, 0.03).rotation.z = -s * 0.96 }
-    for (let f = 0; f < 3; f++) for (let i = 0; i < 9; i++) kit.box(hotel, dice(i, f) > 0.35 ? kit.window : kit.windowOff, 0.12, 0.17, 0.03, -1.08 + i * 0.27, 0.12 + f * 0.33, i % 4 < 1 || i === 4 ? 0.455 : 0.44)
+    for (let f = 0; f < 3; f++) for (let i = 0; i < 9; i++) kit.box(hotel, dice(i, f) > 0.35 ? kit.window : kit.windowOff, 0.12, 0.17, 0.03, -1.08 + i * 0.27, 0.12 + f * 0.33, i % 4 < 1 || i === 4 ? 0.455 : 0.443)
     for (const y of [0.32, 0.65]) kit.box(hotel, '#e9dcc0', 2.35, 0.03, 0.18, 0, y, 0.48)
     kit.flag(hotel, 1.35, 0, 0.55, { h: 1.3 })
     const lawn = kit.live(root, -14.6, G, -6.35); lawn.rotation.y = 0.1
@@ -744,7 +744,7 @@ export default defineScene(place, {
     })
 
     // ---------- traffic in the fjord, clouds along the walls ----------
-    const ferry = vehicles.carFerry(kit, kit.live(root), 'fjord1', 1)
+    const ferry = ships.fastCat(kit, kit.live(root), 'fjord1', 0.95)
     const lane = new T.CatmullRomCurve3(([[7.6, -1.9], [5, -1], [1.5, -0.8], [-1.1, 0], [-1.4, 2], [-1.2, 4.2], [-0.6, 6.6], [-0.45, 7.5]] as [number, number][]).map(([x, z]) => v3(x, 0, z))) // Lærdal to Flåm
     // The little ferry between Solvorn and Urnes, and people in kayaks.
     const shuttle = kit.boat(root, 0, 0, { len: 0.62, color: '#ffffff' }); kit.box(root, '#a58a68', 0.4, 0.05, 0.16, 2.05, 0.12, -8.7); kit.box(root, '#a58a68', 0.4, 0.05, 0.16, 3.6, 0.12, -7.35)

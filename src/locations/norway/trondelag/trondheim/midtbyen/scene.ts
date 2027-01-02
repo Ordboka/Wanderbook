@@ -29,7 +29,7 @@ export default defineScene(place, {
   build({ kit, root, sound, sparks, secret, act, every }) {
     const R = 16.5, G = 0.3
     kit.island(root, { r: R, top: kit.water('#2f7597', '#86c4cf') })
-    for (const land of [TOWN, BANK, BRATTORA]) kit.area(root, land === BRATTORA ? '#cfc9ba' : '#9cc07a', land, { h: G, rim: R - 0.02 })
+    for (const land of [TOWN, BANK, BRATTORA]) kit.area(root, land === BRATTORA ? '#cfc9ba' : '#9cc07a', land, { h: land === BRATTORA ? G + 0.002 : G, rim: R - 0.02 })
     const town = kit.group(root, 0, G, 0) // everything below stands on the ground
     /** Sparks at a point of a turned group. */
     const burst = (g: T.Object3D, x: number, y: number, z: number, o = {}) => { g.updateWorldMatrix(true, false); sparks.burst(g.localToWorld(new T.Vector3(x, y, z)).toArray(), o) }
@@ -202,7 +202,7 @@ export default defineScene(place, {
     kit.area(court, '#cfc3ae', [[-2.1, -1.6], [2.1, -1.6], [2.2, 1.35], [-2, 1.4]], { h: 0.05, soft: false })
     const wing = (len: number, x: number, z: number, side: boolean, h: number, c: string) => {
       const g = kit.group(court, x, 0, z); if (side) g.rotation.y = Math.PI / 2
-      kit.box(g, rough, len, 0.35, 0.96); kit.box(g, c, len, h, 0.92)
+      kit.box(g, rough, len + 0.01, 0.35, 0.96); kit.box(g, c, len, h, 0.92)
       kit.cut(g, tile, [[-0.56, 0], [0.56, 0], [0, 0.72]], len + 0.12, 0, h, 0).rotation.y = Math.PI / 2
       for (let i = 0; i < Math.round(len / 0.55); i++) { const u = (i + 0.5) * (len / Math.round(len / 0.55)) - len / 2; kit.box(g, i % 3 ? kit.window : kit.windowOff, 0.16, 0.26, 0.05, u, h * 0.55, 0.46); if (i % 2) kit.box(g, '#5f4335', 0.2, 0.36, 0.05, u, 0, 0.47) }
       return g
@@ -495,7 +495,7 @@ export default defineScene(place, {
     for (const [i, [x, z]] of ([[14.9, -2.2], [14.7, -0.2], [15, 1.5], [14.4, 3.6], [12.9, 4], [13.3, 5.7], [12.6, 7.3]] as P2[]).entries()) { built.push([x, z]); kit.house(town, tint[(i * 5 + 2) % 7], x, z, { w: 0.75, d: 0.85, h: 0.5, turn: -1.1 + 0.2 * dice(i, 6) }) }
     // The railway station on Brattøra.
     const [sx, sz] = at(63.4362, 10.3985), station = kit.group(town, sx, 0, sz); station.rotation.y = 0.1
-    kit.box(station, '#e8dcc0', 3, 0.6, 0.6); kit.box(station, '#8d4f3d', 3.1, 0.12, 0.7, 0, 0.6, 0); kit.box(station, '#e8dcc0', 0.8, 0.95, 0.7); kit.cut(station, '#8d4f3d', [[-0.45, 0], [0.45, 0], [0, 0.35]], 0.75, 0, 0.95, 0)
+    kit.box(station, '#e8dcc0', 3, 0.6, 0.6); kit.box(station, '#8d4f3d', 3.1, 0.12, 0.7, 0, 0.6, 0); kit.box(station, '#e8dcc0', 0.8, 0.95, 0.72); kit.cut(station, '#8d4f3d', [[-0.45, 0], [0.45, 0], [0, 0.35]], 0.75, 0, 0.95, 0)
     for (let i = 0; i < 8; i++) kit.box(station, kit.window, 0.18, 0.28, 0.64, -1.3 + i * 0.37, 0.2, 0)
 
     // ---------- the rest of the town, along the streets that Cicignon drew ----------

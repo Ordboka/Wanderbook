@@ -4,6 +4,7 @@ import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
 import { doll, face, limb, rowboat, show } from '../parts'
 import { birch as birchAt, site } from './land'
+import { carFerry } from '../../ships'
 
 type Cue = [number, () => void]
 type Ids = 'jazz' | 'maiden' | 'plug' | 'merz' | 'birch' | 'whale' | 'ladysea' | 'warmwind'
@@ -15,15 +16,7 @@ export const reach = (arm: T.Object3D, x: number, y: number, z: number) => arm.q
 export const rosy = ['#e2304a', '#ff8fb0', '#ffd9e0', '#e2304a', '#ffb43a']
 
 /** The ferry to Vestnes: the same at both ends, so it never has to turn. Points along +x. */
-export function ferry({ kit }: Pick<World3D, 'kit'>, p: T.Object3D) {
-  const g = kit.live(p), hull = '#f2f5f6'
-  kit.area(g, '#26333f', [[-0.95, 0], [-0.72, -0.25], [0.72, -0.25], [0.95, 0], [0.72, 0.25], [-0.72, 0.25]], { y: -0.06, h: 0.13, soft: false })
-  for (const s of [-1, 1]) { kit.box(g, hull, 1.36, 0.14, 0.05, 0, 0.07, s * 0.215); kit.box(g, kit.window, 0.8, 0.06, 0.012, 0, 0.12, s * 0.243) }
-  kit.box(g, '#5d646c', 1.6, 0.012, 0.38, 0, 0.066, 0)
-  kit.box(g, hull, 0.95, 0.12, 0.46, 0, 0.22, 0); kit.box(g, kit.window, 0.96, 0.05, 0.47, 0, 0.255, 0); kit.box(g, '#2f7fb8', 0.97, 0.018, 0.475, 0, 0.215, 0)
-  kit.box(g, hull, 0.3, 0.12, 0.36, 0, 0.34, 0); kit.box(g, kit.window, 0.31, 0.055, 0.37, 0, 0.385, 0); kit.rod(g, '#dfe6ea', [0, 0.46, 0], [0, 0.66, 0], 0.012)
-  return g
-}
+export const ferry = ({ kit }: Pick<World3D, 'kit'>, p: T.Object3D) => carFerry(kit, kit.live(p), 'Molde–Vestnes', 1.9)
 
 export function secrets({ kit, root, sound, sparks, secret }: World3D<Ids>) {
   const at = (x: number, y: number, z: number, size = 1) => { const g = kit.live(root, x, y, z); g.scale.setScalar(size); return g }

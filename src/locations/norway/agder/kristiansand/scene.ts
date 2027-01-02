@@ -3,11 +3,13 @@ import { defineScene } from '@/core/types'
 import type { P2 } from '@/engine/kit'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { map } from '@/engine/geo'
+import { onRails } from '@/engine/lane'
 import * as vehicles from '@/locations/norway/vehicles'
 import { TILE as tile, TURF as turf, WASHED as granite2, WHITE as white, curve, doll, sail, ship, size, skerry, spot, statue } from '../parts'
 import place from './location'
 import { cannon, fishquay, ravnedalen, tallship, zoo } from './sights'
 import { LAKE_AT, zooStories } from './zoo'
+import * as ships from '../../ships'
 
 // True to the map: north is -z. Seen from the south-west, over the harbour. The town lies between the river Otra in the
 // east and the western harbour, with the island Odderøya in the south. The zoo is north-east, and the big gun of Møvik out in the south-west.
@@ -23,7 +25,7 @@ const inside = (land: P2[], x: number, z: number) => land.reduce((yes, [a, b], i
 
 export default defineScene(place, {
   view: { yaw: -40, pitch: 38, distance: 52, target: [0.2, 0, 0.6], portrait: { yaw: -40, pitch: 47, distance: 60, target: [0, 3, 1] } },
-  outside: {},
+  outside: { roads: [{ line: [[-17.6, -3.11], [-18.6, -2.89], [-19.3, -2.74], [-19.78, -2.64]], width: 0.46 }] },
   sky: { day: ['#4fa9e2', '#dff3fb'] },
   build(world) {
     const { kit, root: stage, sound, sparks, secret, act, every } = world, root = kit.group(stage, -MID[0], 0, -MID[1])
@@ -47,18 +49,26 @@ export default defineScene(place, {
     kit.area(GRID, '#ead9b4', [[-6, -8.1], [4.8, -8.1], [4.8, -1.1], [2, -0.5], [-6, -0.9]], { y: G - 0.03, h: 0.06, soft: false })
     const green = ['#8fbd6c', '#76a65c', '#a9a496'], hill = (x: number, z: number, r: number, h: number, more: Parameters<typeof kit.hill>[5] = {}) => kit.hill(stage, x - MID[0], z - MID[1], r, h, { rim: R - 0.05, colors: green, ...more }), hills = [
       hill(-7.4, -9.8, 4, 1.7, { seed: 5 }), // Baneheia, the forest behind the town
-      hill(-11.8, -11.4, 4.6, 2.6, { colors: [...green, '#c6bfb2'], seed: 2, peak: 1.5, rough: 0.2 }), hill(-14, -1.6, 3.8, 1.7, { seed: 9 }), hill(-8.6, -17.4, 3.4, 1.8, { seed: 12 }),
+      hill(-11.8, -11.4, 4.6, 2.6, { colors: [...green, '#c6bfb2'], seed: 2, peak: 1.5, rough: 0.2 }), hill(-14, -1.2, 3.3, 1.7, { seed: 9 }), hill(-8.6, -17.4, 3.4, 1.8, { seed: 12 }),
       hill(3.6, -17.4, 2.4, 1.2, { seed: 7 }), hill(16.6, -16.6, 2.6, 1.1, { seed: 16 }),
       hill(5.4, 9.2, 2.6, 0.95, { colors: ['#8fbd6c', '#7fae62', '#a9a496'], seed: 3 }), // Odderøya
     ], up = (x: number, z: number) => G + Math.max(0, Math.max(...hills.map((h) => h(x - MID[0], z - MID[1]))) - 0.27)
     const land = (x: number, z: number, d = 0.5) => [[-d, 0], [d, 0], [0, -d], [0, d]].every(([a, b]) => Math.hypot(x + a - MID[0], z + b - MID[1]) < R - 0.3 && [MAIN, EAST, ODDEROYA].some((o) => inside(o, x + a, z + b)))
     // The main road along the coast: across the river to the zoo, and west towards Lindesnes.
-    const ROADS: P2[][] = [[[7.4, -6.3], [8.6, -6.2], [10.2, -5.6], [13.2, -5.9], [15.8, -7.4], [17, -8.4], [18.1, -9.05]], [[-3.9, -6.4], [-6.4, -6.5], [-9.6, -6.3], [-12.4, -5.6], [-15.2, -5]]]
+    const ROADS: P2[][] = [[[7.4, -6.3], [8.6, -6.2], [10.2, -5.6], [13.2, -5.9], [15.8, -7.4], [17, -8.4], [18.1, -9.05]], [[-3.9, -6.4], [-6.4, -6.5], [-9.6, -6.3], [-12.4, -5.6], [-15.48, -4.94]]]
     const tar = ROADS.map((r) => kit.path(root, '#7f8489', r, 0.46, { y: G + 0.022 }).curve.getSpacedPoints(60))
     ROADS.forEach((r) => kit.path(root, '#e9e4d6', r, 0.03, { y: G + 0.028 }))
+    // The railway comes in between the road and the harbour, and ends here: every train goes out again the way it came (https://en.wikipedia.org/wiki/Kristiansand_station).
+    const rails = new T.CatmullRomCurve3(([[-15.5, -4.42], [-14.2, -4.72], [-12.4, -5.08], [-11, -5.5], [-9.6, -5.78], [-8, -5.86], [-6.4, -5.85], [-5.2, -5.5], [-4.35, -4.7], [-3.85, -3.55]] as P2[]).map(([x, z]) => new T.Vector3(x, G + 0.02, z)), false, 'centripetal'), LONG = rails.getLength(), PORT = LONG - 1.35
+    { const edge = (o: number, y: number, n = 90) => Array.from({ length: n + 1 }, (_, i) => { const v = rails.getPointAt(i / n), d = rails.getTangentAt(i / n); return new T.Vector3(v.x - d.z * o, y, v.z + d.x * o) })
+      kit.path(root, '#9c9285', rails.getSpacedPoints(40).map((v): P2 => [v.x, v.z]), 0.3, { y: G + 0.016 }); for (let i = 0; i < LONG / 0.14; i++) { const k = (i + 0.5) / (LONG / 0.14), v = rails.getPointAt(k), d = rails.getTangentAt(k); kit.box(root, '#5d4a3c', 0.05, 0.014, 0.21, v.x, G + 0.02, v.z).rotation.y = Math.atan2(-d.z, d.x) }
+      for (const o of [-0.06, 0.06]) kit.mesh(root, new T.TubeGeometry(new T.CatmullRomCurve3(edge(o, G + 0.042)), 180, 0.009, 4), '#c9ccd2')
+      const end = rails.getPointAt(1), d = rails.getTangentAt(1), stop = kit.group(root, end.x, G, end.z); stop.rotation.y = Math.atan2(-d.z, d.x); kit.box(stop, '#c8372d', 0.03, 0.05, 0.24, 0, 0.09, 0); for (const o of [-0.07, 0.07]) kit.rod(stop, '#5d626b', [0, 0, o], [0, 0.1, o], 0.01) }
+    const laid = rails.getSpacedPoints(80), iron = { long: LONG, at: (d: number) => { const v = rails.getPointAt(Math.min(1, Math.max(0, d / LONG))); return { x: v.x - MID[0], y: v.y + 0.03, z: v.z - MID[1] } } }, tip = iron.at(LONG), rim = iron.at(0), port = iron.at(PORT), stopping: [number, number, string] = [port.x, port.z, 'Kristiansand']
+    world.waters('sorland', { lane: onRails([[iron], [iron, [tip.x, tip.z], [rim.x, rim.z]]], [stopping, stopping]), size: 2.2, far: 2 })
     const toGrid = (x: number, z: number) => GRID.worldToLocal(root.localToWorld(new T.Vector3(x, 0, z))); GRID.updateWorldMatrix(true, false)
     const busy: [number, number, number][] = [[12.4, -8.3, 2.9], [10.4, -6.6, 1.9], [14.2, -13.2, 2.9], [LAKE_AT[0], LAKE_AT[1], 3.9], [ZOO[0], ZOO[1], 4], [PARK[0], PARK[1], 3.1], [2.3, 7.7, 2.9], [3.7, 10.9, 1.7], [0.6, 5.3, 1.8], [QUAY[0], QUAY[1], 2.4], [6.2, 12, 0.9], [-1.75, 0.3, 2.2], [GUN[0], GUN[1], 2.3], [-10.6, 5.6, 1.7], [9.9, -9.7, 0.9]]
-    const taken = (x: number, z: number, d = 0) => { const q = toGrid(x, z); return (q.x > -6.6 - d && q.x < 5.4 + d && q.z > -8.7 - d && q.z < -0.2 + d) || busy.some(([a, b, c]) => Math.hypot(a - x, b - z) < c + d) || tar.some((c) => c.some((v) => Math.hypot(v.x - x, v.z - z) < 0.55 + d)) }
+    const taken = (x: number, z: number, d = 0) => { const q = toGrid(x, z); return (q.x > -6.6 - d && q.x < 5.4 + d && q.z > -8.7 - d && q.z < -0.2 + d) || busy.some(([a, b, c]) => Math.hypot(a - x, b - z) < c + d) || tar.some((c) => c.some((v) => Math.hypot(v.x - x, v.z - z) < 0.55 + d)) || laid.some((v) => Math.hypot(v.x - x, v.z - z) < 0.75 + d) }
     // Homes: Lund across the river, Grim and Vågsbygd on the west side of the harbour.
     const homes: P2[] = []
     for (let i = -13; i < 13; i++) for (let j = -13; j < 7; j++) {
@@ -76,10 +86,12 @@ export default defineScene(place, {
     span([[3.42, G + 0.02, 2.1], [3.47, G + 0.24, 2.7], [3.54, G + 0.24, 3.95], [3.6, G + 0.02, 4.55]], '#d9d2c4', '#b3aea4', 0.5)
     kit.boat(root, 0.5, 3.72, { len: 0.7, color: '#3b7ea1', turn: 0.1 }).userData.live = false; kit.boat(root, 1.9, 3.8, { len: 0.7, color: '#d8573c', turn: 3 }).userData.live = false
     { const l = kit.group(root, 6.2, G, 12); kit.lathe(l, white, [[0.2, 0], [0.13, 0.75], [0, 0.75]], 0, 0, 0, 16); kit.box(l, '#7a3f35', 0.1, 0.2, 0.05, 0, 0, 0.18); kit.disk(l, '#d2322c', 0.19, 0.035, 0, 0.75); kit.disk(l, kit.glow('#ffe39a', '#fff1c9', 2), 0.095, 0.15, 0, 0.785); for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; kit.rod(l, '#d2322c', [Math.cos(a) * 0.1, 0.785, Math.sin(a) * 0.1], [Math.cos(a) * 0.1, 0.935, Math.sin(a) * 0.1], 0.01) } kit.cone(l, '#d2322c', 0.15, 0.14, 0, 0.93); kit.ball(l, '#d2322c', 0.022, 0, 1.08) }
-    // The station lies between the ferry quay and the town.
-    vehicles.halt(kit, stage, 'sorland', 'KRISTIANSAND', [-8.04, G, -2.7], -1.265, 'sorlandet', { long: 2.1 })
+    // The station lies between the ferry quay and the town. The train from Stavanger to Oslo waits here a while, and leaves with its other end in front.
+    { const v = rails.getPointAt(PORT / LONG), d = rails.getTangentAt(PORT / LONG), turn = Math.atan2(-d.z, d.x); vehicles.station(kit, root, 'sorland', 'KRISTIANSAND', [v.x + d.z * 0.36, G, v.z - d.x * 0.36], turn, 1.1) }
+    { const N = 4, GAP = 0.68, cars = Array.from({ length: N }, (_, i) => vehicles.railcar(kit, kit.live(root), 'sorlandet', { len: 0.64, h: 0.21, w: 0.18, y: 0.03, nose: i ? (i === N - 1 ? -1 : 0) : 1 })), half = ((N - 1) * GAP) / 2, a = half + 0.35, b = LONG - half - 0.42
+      every((t) => { const k = t % 64, d = k < 14 ? lerp(a, b, 1 - (1 - k / 14) ** 1.6) : k < 30 ? b : lerp(b, a, Math.min(1, (k - 30) / 14) ** 1.6); cars.forEach((c, i) => { const s = (d + half - i * GAP) / LONG, v = rails.getPointAt(Math.min(1, Math.max(0, s))), q = rails.getTangentAt(Math.min(1, Math.max(0, s))); c.visible = k < 44; c.position.set(v.x, v.y, v.z); c.rotation.y = Math.atan2(-q.z, q.x) }) }) }
     // The ferry to Denmark at its quay in the western harbour.
-    { const ferry = kit.group(root, -4.4, 0, -1.8); ferry.rotation.y = -1.31; kit.box(ferry, '#b9b3a8', 2.1, G + 0.03, 0.75, -0.1, 0, -0.62); for (const x of [-0.9, -0.1, 0.7]) kit.disk(ferry, '#3b414c', 0.035, 0.09, x, G + 0.03, -0.32); vehicles.colorLine(kit, ferry, 2.4, { decks: 4 }) }
+    { const ferry = kit.group(root, -4.4, 0, -1.8); ferry.rotation.y = -1.31; kit.box(ferry, '#b9b3a8', 2.1, G + 0.03, 0.75, -0.1, 0, -0.62); for (const x of [-0.9, -0.1, 0.7]) kit.disk(ferry, '#3b414c', 0.035, 0.09, x, G + 0.03, -0.32); ships.liner(kit, ferry, 'superspeed', 2.4) }
 
     // ---------- Kvadraturen ----------
     const tones = [white, '#f7f1df', white, '#fdf6e6', '#f3dfa6', white]

@@ -75,7 +75,7 @@ export function builder(kit: Kit, root: P, G: number, tree: (p: P, x: number, z:
   const cottage = (x: number, z: number, turn: number, n: number) => {
     const g = kit.group(root, x, G, z), w = 0.34, d = 0.42 + 0.1 * dice(n, 1), h = dice(n, 2) < 0.4 ? 0.36 : 0.25, rise = 0.17, wall = pick(['#f6f1e4', '#e9c46a', '#b8493a', '#9fb7ab', '#f0e2c4', '#c98a5a', '#8fa9ba', '#f6f1e4'], n, 3), roof = pick(['#a3543c', '#8a5648', '#5f5a5c', '#b0613f'], n, 4)
     g.rotation.y = turn + (dice(n, 5) < 0.3 ? Math.PI / 2 : 0)
-    kit.box(g, '#a9c485', 0.66, 0.02, 0.62); kit.cut(g, wall, [[-w / 2, 0], [w / 2, 0], [w / 2, h], [0, h + rise], [-w / 2, h]], d, 0, 0.01, 0)
+    kit.box(g, '#a9c485', 0.66, 0.024, 0.62); kit.cut(g, wall, [[-w / 2, 0], [w / 2, 0], [w / 2, h], [0, h + rise], [-w / 2, h]], d, 0, 0.01, 0)
     for (const s of [-1, 1]) { kit.box(g, roof, Math.hypot(w / 2, rise) + 0.05, 0.03, d + 0.07, s * (w / 4 + 0.014), h + rise / 2 + 0.005, 0).rotation.z = -s * Math.atan2(rise, w / 2); for (let y = 0.07; y < h - 0.07; y += 0.14) for (const k of [-0.28, 0.28]) kit.box(g, dice(n, y * 90 + k) < 0.6 ? kit.window : kit.windowOff, 0.012, 0.075, 0.065, s * (w / 2 + 0.003), y, k * d); for (const k of [-0.07, 0.07]) kit.box(g, kit.window, 0.05, 0.065, 0.012, k, h * 0.45, s * (d / 2 + 0.003)) }
     kit.box(g, '#8f5a48', 0.045, 0.1, 0.045, 0.03, h + rise * 0.8, 0.07)
     for (const s of [-1, 1]) kit.box(g, '#f4efe2', 0.012, 0.06, 0.6, s * 0.325, 0.02, 0)

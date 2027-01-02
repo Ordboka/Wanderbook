@@ -338,7 +338,7 @@ export default defineScene(place, {
       kit.ring(g, '#f1e2c8', 0.13, 0.025, 0, 0.78, 0.66); kit.box(g, '#4d3322', 0.22, 0.34, 0.04, 0, 0, 0.65)
       kit.box(g, brick, 0.4, 1.55, 0.4, 0.52, 0, 0.45); kit.box(g, '#f1e2c8', 0.43, 0.05, 0.43, 0.52, 1.2, 0.45); for (const u of [-0.09, 0.09]) kit.box(g, kit.window, 0.07, 0.2, 0.43, 0.52 + u, 1.28, 0.45); kit.cone(g, '#6fa08c', 0.3, 0.85, 0.52, 1.55, 0.45, 4).rotation.y = Math.PI / 4; kit.box(g, '#e2b04a', 0.025, 0.16, 0.025, 0.52, 2.38, 0.45) }
     // Embassies have moved into many of the villas: Denmark, Finland, Sweden.
-    for (const [x, z, field, edge, cross] of [[-13.15, 7.35, '#c8102e', '#ffffff', '#ffffff'], [-14.3, 5.8, '#ffffff', '#ffffff', '#1f4f9a'], [-9.75, 5.2, '#1f6fb0', '#ffce3a', '#ffce3a']] as const) kit.flag(root, x, 0, z, { h: 1.3, field, edge, cross })
+    for (const [x, z, field, edge, cross] of [[-13.15, 7.35, '#c8102e', '#ffffff', '#ffffff'], [-14.47, 5.7, '#ffffff', '#ffffff', '#1f4f9a'], [-9.75, 5.2, '#1f6fb0', '#ffce3a', '#ffce3a']] as const) kit.flag(root, x, 0, z, { h: 1.3, field, edge, cross })
 
     // ---------- Frogner manor ----------
     const white = '#f7f1e0', grey = '#6b6f78', manor = kit.live(root, -5.75, 0, 4.7); manor.rotation.y = 0.34

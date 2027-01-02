@@ -6,6 +6,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import { crab } from './crab'
 import place from './location'
 import { welcome } from './welcome'
+import * as ships from '../../ships'
 
 type V2 = [number, number]
 
@@ -338,10 +339,7 @@ export default defineScene(place, {
     const cheer = () => { sound.tune('55:.5 60:.75 60:.25 64:.5 67:.5 72:1 67:.5 72:1.5', { bpm: 150, voice: 'brass', vol: 0.09 }); for (const z of [-0.4, 1, 2.6]) sparks.burst([2, 1.3, z], { n: 26, colors: ['#ba1f33', '#ffffff', '#1d3a72', '#e9b23b'], up: 1.6, speed: 0.9, life: 2.4, size: 0.05 }) }
     waters('coast', { lane: sketch([[38, -20], [29, -14.6], [20.5, -11.9], [15.6, -7.6], [8, -6.4], [4.4, -4], [2.95, -1.4], [2.84, 0.8, 'Kirkenes', [1, 0]]]), size: 5.4, far: 3, welcome: { greet: (come) => { party.greet(come); if (come) cheer() }, yaw: -52 } })
     every((t, dt) => party.update(t, dt))
-    kit.area(hull, '#22242e', [[-1.45, -0.34], [0.8, -0.34], [1.6, 0], [0.8, 0.34], [-1.45, 0.34]], { h: 0.34, soft: false, y: -0.04 }); kit.area(hull, '#c8372d', [[-1.47, -0.35], [0.8, -0.35], [1.63, 0], [0.8, 0.35], [-1.47, 0.35]], { h: 0.06, soft: false, y: 0.27 })
-    kit.box(hull, '#ffffff', 2.05, 0.3, 0.58, -0.3, 0.32, 0); kit.box(hull, '#ffffff', 1.45, 0.24, 0.5, -0.22, 0.6, 0); kit.box(hull, '#ffffff', 0.4, 0.17, 0.52, 0.42, 0.82, 0)
-    for (const [w, y, d, x] of [[1.95, 0.42, 0.6, -0.3], [1.35, 0.68, 0.52, -0.22], [0.42, 0.88, 0.54, 0.42]]) kit.box(hull, kit.window, w, 0.09, d, x, y, 0)
-    kit.disk(hull, '#c8372d', 0.15, 0.4, -0.5, 0.84, 0, 0.13, 14); kit.disk(hull, '#22242e', 0.135, 0.07, -0.5, 1.22, 0, 0.13, 14); kit.rod(hull, '#e6e8ea', [0.42, 0.95, 0], [0.42, 1.4, 0], 0.016)
+    ships.liner(kit, hull, 'hurtigruten', 3.05)
     const trip = line([0, 0, 0], [-1.6, 0, -0.35], [-3.4, 0, -0.95], [-5, 0, -1.2])
     const trippers = ['#e9b23b', '#d8573c', '#5b9a63', '#8a5a9e', '#3b7ea1'].map((c, i) => { const g = doll(quay, c, { hat: ['#33506b', '#e9e2d3', '#c8372d', '#e9b23b', '#f4f4ef'][i] }); kit.box(g, ['#7a4f35', '#33506b', '#b3203a', '#4b573b', '#59606c'][i], 0.09, 0.15, 0.2, 0.18, 0.04, 0.03); return g })
     const gang = trippers.map((_, i) => line([0.3, 0.62, 0.25], [0.35, 0.36, 0.95], [0.9 + i * 0.1, 0.34, 1], [1.9 + (i % 3) * 0.34, G, 1.75 + Math.floor(i / 3) * 0.42]))

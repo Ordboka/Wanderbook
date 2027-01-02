@@ -179,7 +179,7 @@ export default defineScene(place, {
     for (const f of [1, 2]) for (const x of [-0.42, 0.42]) { kit.box(open, '#fff8ec', 0.36, 0.5, 0.03, x, F[f] + 0.2, 1.26); kit.box(open, kit.window, 0.29, 0.42, 0.04, x, F[f] + 0.24, 1.265) }
     kit.box(open, '#fff8ec', 0.5, 0.72, 0.03, -0.4, 0, 1.26); kit.box(open, '#3f5f4c', 0.4, 0.66, 0.05, -0.4, 0, 1.265)
     kit.box(open, '#fff8ec', 0.4, 0.44, 0.03, 0, 2.86, 1.26); kit.box(open, '#3f5f4c', 0.32, 0.38, 0.05, 0, 2.88, 1.265); kit.box(open, dark, 0.09, 0.09, 0.5, 0, 3.36, 1.42)
-    kit.box(open, '#7a4a30', 0.08, 2.9, 2.4, -0.82, 0, 0)
+    kit.box(open, '#7a4a30', 0.085, 2.9, 2.4, -0.8225, 0, 0)
     for (const [f, c] of [[0, '#c9a06e'], [1, '#4f8a78'], [2, '#d9b45c'], [3, '#b98a5a']] as const) { if (f < 3) { kit.box(open, c, 0.02, 0.88, 2.36, -0.775, F[f], 0); for (const s of [-1, 1]) kit.box(open, c, 1.6, 0.88, 0.02, 0, F[f], s * 1.175) } kit.box(open, '#caa06c', EDGE[f] + 0.86, 0.07, 2.44, (EDGE[f] - 0.86) / 2, F[f] - 0.07, 0) }
     { const r = kit.box(open, tile, 1.2, 0.07, 2.62, -0.47, 3.2, 0); r.rotation.z = Math.atan2(0.72, 0.86) } // the other half of the roof is on holiday
     kit.box(open, dark, 0.08, 0.08, 2.5, 0, 3.52, 0)
@@ -198,7 +198,7 @@ export default defineScene(place, {
     kit.halo(open, '#ffc878', 2, 0.5, 0.6, 0.2, { strength: 0.3 }); kit.halo(open, '#ffc878', 2, 0.5, 1.6, 0.2, { strength: 0.35 }); kit.halo(open, '#ffc878', 1.8, 0.5, 2.5, 0.2, { strength: 0.3 })
     const porter = kit.person(open, 0.42, F[0], 0.02, { coat: '#6d8f4a', hair: '#d9893a', size: 1.35, turn: 1.4 }), clerk = kit.person(open, 0.55, F[1], 0.12, { coat: '#7a5aa0', hair: '#e0b04a', size: 1.35, turn: 1.2 })
     const lads = ['#d8573c', '#e9b23b'].map((c, i) => kit.person(open, 0, 0, 0, { coat: c, hair: ['#4a2e1e', '#d9893a'][i], size: 1.25 }))
-    const quilt = kit.live(open, 0, F[2] + 0.3, -0.2); kit.box(quilt, '#4d7fa8', 1.2, 0.16, 0.7, -0.04, 0, 0); kit.box(quilt, '#e8e2cf', 1.21, 0.165, 0.1, -0.04, 0, -0.3)
+    const quilt = kit.live(open, 0, F[2] + 0.3, -0.2); kit.box(quilt, '#4d7fa8', 1.2, 0.16, 0.7, -0.04, 0, 0); kit.box(quilt, '#e8e2cf', 1.21, 0.165, 0.104, -0.04, 0, -0.302)
     const pack = kit.live(open); for (let i = 0; i < 5; i++) cod(pack, 0, 0.1, (i - 2) * 0.06, 1.25)
     const boss = hatted(open, 0.45, F[0], 1, { size: 1.4 }), zz = say('Zzz', 0.2, open, 0)
     zz.rotation.y = Math.PI / 2 - 0.5
@@ -382,7 +382,7 @@ export default defineScene(place, {
 
     // ---------- the stone cellar, and the wooden shed beside it ----------
     const vault = kit.live(root, 4.9, G, -4.2)
-    kit.box(vault, stone, 1.5, 1.15, 1.25); for (let i = 0; i < 22; i++) { const s = i % 2; kit.box(vault, i % 3 ? '#bdb9ae' : '#8f8d85', s ? 0.02 : 0.27, 0.14, s ? 0.27 : 0.02, s ? 0.755 : -0.6 + 1.2 * dice(i, 1), 0.08 + 0.9 * dice(i, 2), s ? -0.45 + 0.9 * dice(i, 3) : 0.63) }
+    kit.box(vault, stone, 1.5, 1.15, 1.25); for (let i = 0; i < 22; i++) { const s = i % 2; kit.box(vault, i % 3 ? '#bdb9ae' : '#8f8d85', s ? 0.02 + 0.002 * (i % 5) : 0.27, 0.14, s ? 0.27 : 0.02 + 0.002 * (i % 5), s ? 0.755 : -0.6 + 1.2 * dice(i, 1), 0.08 + 0.9 * dice(i, 2), s ? -0.45 + 0.9 * dice(i, 3) : 0.63) }
     kit.cut(vault, '#6a6d74', [[-0.72, 0], [0.72, 0], [0, 0.5]], 1.62, 0, 1.15, 0).rotation.y = Math.PI / 2
     kit.box(vault, '#1f1b1f', 0.52, 0.72, 0.03, -0.1, 0, 0.625)
     const iron = kit.live(vault, -0.37, 0, 0.65); kit.box(iron, '#4d5560', 0.54, 0.74, 0.05, 0.27, 0, 0); for (const y of [0.15, 0.5]) kit.box(iron, '#2f353d', 0.5, 0.05, 0.07, 0.27, y, 0)
@@ -415,7 +415,7 @@ export default defineScene(place, {
 
     // ---------- the dig ----------
     const dig = kit.live(root, -8.2, G, 0.7)
-    kit.box(dig, '#8a6a4c', 2.3, 0.1, 1.7); kit.box(dig, '#5b4436', 2, 0.03, 1.4, 0, 0.09, 0); kit.box(dig, '#6f5644', 1, 0.05, 1.4, -0.5, 0.1, 0)
+    kit.box(dig, '#8a6a4c', 2.3, 0.1, 1.7); kit.box(dig, '#5b4436', 2, 0.03, 1.4, 0, 0.09, 0); kit.box(dig, '#6f5644', 1.004, 0.05, 1.404, -0.5, 0.1, 0)
     for (const [x, z, a] of [[-0.6, -0.4, 0.1], [0.4, -0.45, -0.1], [0.65, 0.35, 0.3]]) kit.box(dig, '#3d2e26', 0.75, 0.08, 0.13, x, 0.1, z).rotation.y = a
     for (const [x, z] of [[-1.1, -0.8], [1.1, -0.8], [1.1, 0.8], [-1.1, 0.8], [0, 0.8], [0, -0.8]]) kit.rod(dig, '#fff6df', [x, 0, z], [x, 0.4, z], 0.025)
     for (const [a, b] of [[[-1.1, -0.8], [1.1, -0.8]], [[1.1, -0.8], [1.1, 0.8]], [[-1.1, 0.8], [-1.1, -0.8]]]) kit.rod(dig, '#e4553d', [a[0], 0.36, a[1]], [b[0], 0.36, b[1]], 0.014)

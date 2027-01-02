@@ -5,6 +5,7 @@ import * as T from 'three'
 import { carries } from '@/core/voyage'
 import type { Kit } from '@/engine/kit'
 import { word, words } from './letters'
+import { liner } from './ships'
 
 type P = T.Object3D
 /** So that a vehicle can be found again in a finished scene, to look at it or to test it. */
@@ -107,7 +108,10 @@ const FORMS = {
   metro: { front: [[0.03, 0, 0.92], [0, 0.1, 0.95], [0, 0.4, 0.96], [0.1, 0.93, 0.97], [0.17, 1, 1]], round: 0.06, glass: [0.26, 0.93, 0.84, 0.03, 0.03, 0.12], eyes: [[0.72, 0.22, 0.09, 0.03, -0.7]], posts: [-0.16, 0.16], sign: 0.85, low: true, doors: [-0.31, 0, 0.31] },
 } satisfies Record<string, Shape>
 export type Form = keyof typeof FORMS
+/** SJ 3000, which is an X55: most fast trains from Stockholm to the north, and those to Oslo (https://www.jarnvagsnyheter.se/20261209/19286/sj-vaxlar-upp-nya-direktlinjer-och-utokad-tagtrafik). */
+export const SJ3000: RailLivery = { body: '#ced2d4', roof: '#979da2', skirt: '#9da3a7', rake: 0.6, form: 'regina', band: '#23272e', text: { say: '@sj', ink: '#ffffff', on: '#23272e', up: 0.6, high: 0.2, at: 0.92 }, name: { say: '@sj', ink: '#ffffff', up: 0.31, high: 0.19 }, face: { glass: [0.5, 0.92, 0.62, 0.01, 0.03, 0.08], eyes: [[0.78, 0.32, 0.045, 0.05]] } }
 const RAIL = {
+  sj3000: SJ3000,
   /** Vy's Flirt trains: Oslo and all around it, Vestfold, Østfold, Gjøvik, Mjøsa, and Bergen–Voss. */
   vy: { body: '#0f6b5f', roof: '#a9b2b4', skirt: '#0b4d46', doors: '#17877a', rake: 0.6, form: 'flirt', text: { say: 'Vy', ink: '#ffffff' }, sign: AMBER },
   /** Class 72: silver with a green band. The Jæren line, and some local trains around Oslo. */
@@ -139,7 +143,7 @@ const RAIL = {
 } satisfies Record<string, RailLivery>
 export type Rail = keyof typeof RAIL
 /** The journeys in voyages.ts that you can go on with these trains wherever they are. The local ones run on many lines, so a scene says it with `carries`, and only for a train that looks like the one on that journey. */
-const SERVICE: Partial<Record<Rail, string[]>> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros', 'jamtland'], rauma: ['rauma'], sorlandet: ['sorland'], oslotram: ['tram-oslo'], bybanen: ['tram-bergen'] }
+const SERVICE: Partial<Record<Rail, string[]>> = { bergen: ['bergen'], nordland: ['nordland'], dovre: ['dovre'], roros: ['roros', 'jamtland'], rauma: ['rauma'], sorlandet: ['sorland'], sj3000: ['stockholm'], oslotram: ['tram-oslo'], bybanen: ['tram-bergen'] }
 
 /** What runs on rails of its own, and stays when a train that somebody is on needs the line. */
 const CITY: unknown[] = ['metro', 'oslotram', 'bybanen'], STREET: unknown[] = ['urbos', 'smile', 'flexity', 'vario']
@@ -183,40 +187,45 @@ function head(kit: Kit, o: P, f: Face, c: Front, { a, h, w, deep, way = 1, to }:
   return { g, plate, signs: signs.length > 1 ? signs : [] }
 }
 
+/** How much wider each layer of paint, glass and doors is than the one under it. With less, the two flicker when the map turns. */
+const COAT = 0.0024
+
 /** A carriage of a real type, from FORMS. */
 function typed(kit: Kit, o: P, c: RailLivery, f: Shape, { len, h, w, y = 0, arm: wire, to }: Size, front: boolean, rear: boolean) {
   if (f.decks) h *= 1.24
   const signs: P[] = []
-  const a = len / 2, D = Math.min(h * (f.front.at(-1)?.[0] ?? 0), len * 0.45), l = rear ? a - D : a, r = front ? a - D : a, mid = (r - l) / 2, long = r + l
-  const side = (color: Parameters<Kit['box']>[1], from: number, to: number, up: number, high: number, out: number) => kit.box(o, color, to - from, h * high, w * out, (from + to) / 2, h * up, 0)
-  side(c.body, -l, r, 0, 1, 1)
-  if (c.art) c.art.forEach(([color, shape], i) => kit.cut(o, color, shape.map(([u, v]): [number, number] => [mid + ((rear && !front ? -u : u) * long) / 2, v * h]), w * (1.006 + i * 0.003)))
+  const a = len / 2, D = Math.min(h * (f.front.at(-1)?.[0] ?? 0), len * 0.45), l = rear ? a - D : a, r = front ? a - D : a, mid = (r - l) / 2, long = r + l, art = c.art?.length ?? 0
+  /** `coat` counts the layers from the body, and the art is under all but that. */
+  const side = (color: Parameters<Kit['box']>[1], from: number, to: number, up: number, high: number, coat: number) => kit.box(o, color, to - from, h * high, w + (art + coat) * COAT, (from + to) / 2, h * up, 0)
+  // A little longer than what is painted on it, where no front hides the end.
+  { const [from, to] = [rear ? -l : -l - COAT, front ? r : r + COAT]; kit.box(o, c.body, to - from, h, w, (from + to) / 2, 0, 0) }
+  if (c.art) c.art.forEach(([color, shape], i) => kit.cut(o, color, shape.map(([u, v]): [number, number] => [mid + ((rear && !front ? -u : u) * long) / 2, v * h]), w + (i + 1) * COAT))
   for (const way of [...(front ? [1] : []), ...(rear ? [-1] : [])]) {
     const { g, signs: own } = head(kit, o, { ...f, ...(f.lamps ? { sign: 0.925 } : {}), ...c.face }, { ...c, nose: c.nose ?? c.body, low: !!f.lamps }, { a, h, w, deep: D, way, to }); signs.push(...own)
     if (f.gate) { kit.box(g, '#8d9399', h * 0.04, h * 0.7, w * 0.4, a + h * 0.01, h * 0.14, 0); kit.box(g, DARK, h * 0.05, h * 0.3, w * 0.3, a + h * 0.012, h * 0.48, 0) }
     if (f.lamps) kit.box(g, kit.glow('#ffb84a', '#ffd98a'), h * 0.04, h * 0.07, w * 0.4, a - h * 0.075, h * 0.89, 0)
   }
   // From the bottom up: skirt, line, band, windows, doors.
-  if (c.skirt) side(c.skirt, -l, r, 0, 0.17, 1.014)
-  if (c.chin) side(c.chin, -l, r, 0.005, 0.115, 1.014)
-  if (c.lower) side(c.lower, -l, r, 0, 0.36, 1.01)
-  if (c.upper) side(c.upper, -l, r, 0.5, 0.49, 1.01)
-  if (c.line) side(c.line, -l, r, 0.17, 0.045, 1.014)
+  if (c.skirt) side(c.skirt, -l, r, 0, 0.17, 2)
+  if (c.chin) side(c.chin, -l, r, 0.005, 0.115, 3)
+  if (c.lower) side(c.lower, -l, r, 0, 0.36, 1)
+  if (c.upper) side(c.upper, -l, r, 0.5, 0.49, 1)
+  if (c.line) side(c.line, -l, r, 0.17, 0.045, 3)
   const pad = h * 0.1, up = f.decks ? 0.17 : f.low ? 0.36 : 0.46, high = f.decks ? 0.22 : f.low ? 0.44 : 0.3
-  if (c.band) side(c.band, -l, r, up - 0.07, high + 0.14, 1.014)
-  if (f.panes) { const n = Math.max(3, Math.round(f.panes * Math.min(1, long / len + 0.1))), step = (long - pad * 2) / n; for (let i = 0; i < n; i++) side(kit.window, -l + pad + (i + 0.14) * step, -l + pad + (i + 0.86) * step, up, high, 1.03) }
-  else side(kit.window, -l + pad * (rear ? 0.2 : 1), r - pad * (front ? 0.2 : 1), up, high, 1.03)
-  if (f.decks) for (let i = 0; i < 7; i++) side(kit.window, -l + pad + ((long - pad * 2) / 7) * (i + 0.1), -l + pad + ((long - pad * 2) / 7) * (i + 0.9), 0.66, 0.2, 1.03)
+  if (c.band) side(c.band, -l, r, up - 0.07, high + 0.14, 2)
+  if (f.panes) { const n = Math.max(3, Math.round(f.panes * Math.min(1, long / len + 0.1))), step = (long - pad * 2) / n; for (let i = 0; i < n; i++) side(kit.window, -l + pad + (i + 0.14) * step, -l + pad + (i + 0.86) * step, up, high, 4) }
+  else side(kit.window, -l + pad * (rear ? 0.2 : 1), r - pad * (front ? 0.2 : 1), up, high, 4)
+  if (f.decks) for (let i = 0; i < 7; i++) side(kit.window, -l + pad + ((long - pad * 2) / 7) * (i + 0.1), -l + pad + ((long - pad * 2) / 7) * (i + 0.9), 0.66, 0.2, 4)
   const door = Math.min(len * (f.low ? 0.13 : 0.075), h * (f.low ? 0.62 : 0.42)), paint = c.doors ?? c.ends ?? c.body
-  for (const u of f.doors) { const x = mid + u * long * (front || rear ? 0.92 : 1); side(paint, x - door / 2, x + door / 2, 0.05, f.decks ? 0.5 : 0.82, 1.045); for (const v of f.low ? [-1, 1] : [0]) side(kit.window, x + v * door * 0.24 - door * (f.low ? 0.17 : 0.26), x + v * door * 0.24 + door * (f.low ? 0.17 : 0.26), f.decks ? 0.24 : 0.42, f.decks ? 0.24 : 0.34, 1.055); if (c.bars) for (const v of [-0.5, -0.04, 0.04, 0.5]) side(c.bars, x + v * door - h * 0.012, x + v * door + h * 0.012, 0.07, 0.78, 1.06) }
+  for (const u of f.doors) { const x = mid + u * long * (front || rear ? 0.92 : 1); side(paint, x - door / 2, x + door / 2, 0.05, f.decks ? 0.5 : 0.82, 5); for (const v of f.low ? [-1, 1] : [0]) side(kit.window, x + v * door * 0.24 - door * (f.low ? 0.17 : 0.26), x + v * door * 0.24 + door * (f.low ? 0.17 : 0.26), f.decks ? 0.24 : 0.42, f.decks ? 0.24 : 0.34, 7); if (c.bars) for (const v of [-0.5, -0.04, 0.04, 0.5]) side(c.bars, x + v * door - h * 0.012, x + v * door + h * 0.012, 0.07, 0.78, 8) }
   for (const t of [c.text ?? []].flat()) {
     // In the widest gap between the doors, under the windows.
     const back = rear && !front, cuts = [-l, ...f.doors.flatMap((u) => { const x = mid + u * long * (front || rear ? 0.92 : 1); return [x - door / 2, x + door / 2] }), r], gaps = cuts.flatMap((x, i) => (i % 2 ? [] : [[x, cuts[i + 1]]])), [from, to] = gaps.reduce((m, g) => (g[1] - g[0] > m[1] - m[0] + (back ? -1e-6 : 1e-6) ? g : m)), floor = c.skirt ? 0.19 : 0.05, high = t.high ?? Math.min(0.2, up - floor - 0.03), v = t.up ?? (floor + up - 0.01) / 2
-    words(kit, o, t.say, h * high, t.at === undefined ? (from + to) / 2 + (c.slash ? long * (back ? 0.12 : -0.12) : 0) : mid + ((back ? -t.at : t.at) * long) / 2, h * v, w * 1.05, { ink: t.ink, bg: t.on ?? c.lower ?? c.body, font: t.font, most: (to - from) * 0.8 })
+    words(kit, o, t.say, h * high, t.at === undefined ? (from + to) / 2 + (c.slash ? long * (back ? 0.12 : -0.12) : 0) : mid + ((back ? -t.at : t.at) * long) / 2, h * v, w + (art + 7) * COAT, { ink: t.ink, bg: t.on ?? c.lower ?? c.body, font: t.font, most: (to - from) * 0.8 })
   }
-  if (c.slash) { const u = front ? r - h * 0.5 : rear ? -l + h * 0.5 : r - h * 0.45; kit.cut(o, c.slash, [[u - h * 0.28, 0], [u - h * 0.08, 0], [u + h * 0.32, h], [u + h * 0.12, h]], w * 1.05) }
+  if (c.slash) { const u = front ? r - h * 0.5 : rear ? -l + h * 0.5 : r - h * 0.45; kit.cut(o, c.slash, [[u - h * 0.28, 0], [u - h * 0.08, 0], [u + h * 0.32, h], [u + h * 0.12, h]], w + (art + 6) * COAT) }
   // The roof, and the rubber between the carriages.
-  side(c.roof, -l + h * 0.04, r - h * 0.04, 0.97, 0.09, 0.86)
+  kit.box(o, c.roof, long - h * 0.08, h * 0.09, w * 0.86, mid, h * 0.97, 0)
   if (f.box) for (const u of [-0.3, 0.02, 0.32]) kit.box(o, '#7f888b', long * 0.2, h * 0.13, w * 0.6, mid + u * long, h * 1.05, 0)
   if (!f.box && !f.ribs && f.front.length) for (const u of wire ? [-0.36, 0.36] : [-0.25, 0.25]) kit.box(o, '#868d92', long * 0.2, h * 0.07, w * 0.56, mid + u * long, h * 1.05, 0)
   if (f.ribs) for (let i = 0; i < f.ribs; i++) if (!wire || Math.abs((i + 0.5) / f.ribs - 0.5) > 0.2) kit.box(o, '#6f767b', h * 0.07, h * 0.05, w * 0.6, mid + ((i + 0.5) / f.ribs - 0.5) * long * 0.9, h * 1.05, 0)
@@ -326,7 +335,7 @@ export function turns(kit: Kit, root: P, every: (f: (t: number) => void) => void
 /** A whole train for `turns`, with its engine if it has one. `voyages` are the journeys it takes people on, next to those in SERVICE. With `size.cars` it is shorter than the others on its line. */
 export function consist(kit: Kit, name: Rail, { cars = Infinity, ...size }: Size & { cars?: number }, ...voyages: string[]): Draw {
   const hauled = name in ENGINES
-  return Object.assign<Draw, { hauled: boolean }>((g, i, all) => { const n = Math.min(all, cars); if (i >= n) return; if (hauled && !i) engine(kit, g, name as keyof typeof ENGINES, size); else railcar(kit, g, name, { arm: !hauled && i === 1 && !['drop', 'metro'].includes(RAIL[name].form), ...size, nose: hauled || (i && i < n - 1) ? 0 : i ? -1 : 1 }); if (voyages.length) carries(g, ...voyages) }, { hauled })
+  return Object.assign<Draw, { hauled: boolean }>((g, i, all) => { const n = Math.min(all, cars); if (i >= n) return; if (hauled && !i) engine(kit, g, name as keyof typeof ENGINES, size); else railcar(kit, g, name, { arm: !hauled && i === 1 && !['drop', 'metro'].includes(RAIL[name].form ?? ''), ...size, nose: hauled || (i && i < n - 1) ? 0 : i ? -1 : 1 }); if (voyages.length) carries(g, ...voyages) }, { hauled })
 }
 
 /** `tail` is the colour of the back part, `mark` a field on the side, and `mask` makes the front below the glass black. */
@@ -361,29 +370,31 @@ const COACH: Face = { front: [[0.3, 0, 0.95], [0, 0.12, 1], [0, 0.42, 1], [0.35,
 /** A bus in the colours of the county. `y` is the bottom of the body; the wheels stand on 0. A long bus is two halves: `joint` -1 is the front one, 1 the one behind. People get on at +z, the right-hand side. `to` is the line and where it ends, for a bus that comes back two of them, and `says` changes from one to the other. */
 export function bus(kit: Kit, g: P, name: Bus | BusLivery, { len, h, w, y = 0.05, x = 0, joint = 0, to }: Size & { joint?: -1 | 0 | 1 }) {
   tag(g, typeof name === 'string' ? name : 'bus')
-  const c: BusLivery = typeof name === 'string' ? BUS[name] : name, a = len / 2, o = kit.group(g, x, y, 0), r = Math.min(h * 0.24, y + h * 0.16), ahead = joint !== 1, behind = joint !== -1, nose = c.front ?? c.body, deep = h * 0.16, e = ahead ? a - deep : a
-  const side = (color: string, shape: [number, number][], wide: number) => kit.cut(o, color, shape.map(([u, v]): [number, number] => [Math.min(u * a, e), v * h]), w * wide)
+  const c: BusLivery = typeof name === 'string' ? BUS[name] : name, a = len / 2, o = kit.group(g, x, y, 0), r = Math.min(h * 0.24, y + h * 0.16), ahead = joint !== 1, behind = joint !== -1, nose = c.front ?? c.body, deep = h * 0.16, e = ahead ? a - deep : a, art = c.art?.length ?? 0
+  /** Half the width, so many coats from the body. */
+  const out = (coat: number) => (w + coat * COAT) / 2
+  const side = (color: string, shape: [number, number][], coat: number, back = -Infinity) => kit.cut(o, color, shape.map(([u, v]): [number, number] => [Math.max(back, Math.min(u * a, e + COAT)), v * h]), out(coat) * 2)
   kit.box(o, c.body, a + e, h, w, (e - a) / 2)
-  if (c.skirt) kit.box(o, c.skirt, a + e, h * 0.14, w * 1.012, (e - a) / 2, 0, 0)
-  if (c.slash) for (const u of [-0.32, -0.22]) kit.cut(o, c.slash, [[u * len, 0], [u * len + len * 0.05, 0], [u * len + len * 0.05 + h * 0.6, h], [u * len + h * 0.6, h]], w * 1.014)
-  if (c.rear && behind) side(c.rear, [[-1.005, 0], [-0.3, 0], [-0.55, 1], [-1.005, 1]], 1.014)
-  if (c.front && ahead) side(c.front, [[1, 0], [0.62, 0], [0.42, 1], [1, 1]], 1.014)
-  if (c.art) c.art.forEach(([color, shape], i) => side(color, shape, 1.016 + i * 0.003))
-  kit.box(o, kit.window, len * 0.93 - (ahead ? deep * 0.7 : 0), h * 0.38, w * 1.03, len * 0.01, h * 0.5, 0)
-  for (const u of [-0.3, -0.13, 0.03, 0.22, 0.35]) kit.box(o, '#1d222a', len * 0.014, h * 0.39, w * 1.034, u * len, h * 0.495, 0)
-  if (c.mark) kit.box(o, c.mark, len * 0.24, h * 0.16, w * 1.034, -len * 0.12, h * 0.22, 0)
-  for (const u of ahead ? [0.4, 0.1] : [0.1]) { kit.box(o, '#1d222a', len * 0.1, h * 0.84, w * 0.02, u * len, h * 0.05, w * 0.512); for (const v of [-1, 1]) kit.box(o, kit.window, len * 0.036, h * 0.7, w * 0.02, u * len + v * len * 0.023, h * 0.13, w * 0.518) }
-  for (const t of [c.text ?? []].flat()) for (const s of [-1, 1]) { const m = word(kit, o, t.say, h * (t.high ?? 0.2), t.at === undefined ? -len * (s > 0 ? 0.08 : 0.01) : (s > 0 && t.at > 0.55 ? 0.28 : t.at / 2) * len, h * (t.up ?? 0.28), s * w * 0.516, { ink: t.ink, bg: t.on ?? c.body, font: t.font, most: len * (s > 0 ? 0.24 : 0.36) }); if (m && s < 0) m.rotation.y = Math.PI }
+  if (c.skirt) kit.box(o, c.skirt, a + e, h * 0.14, out(1) * 2, (e - a) / 2, 0, 0)
+  if (c.slash) for (const u of [-0.32, -0.22]) kit.cut(o, c.slash, [[u * len, 0], [u * len + len * 0.05, 0], [u * len + len * 0.05 + h * 0.6, h], [u * len + h * 0.6, h]], out(2) * 2)
+  if (c.rear && behind) side(c.rear, [[-1.005, 0], [-0.3, 0], [-0.55, 1], [-1.005, 1]], 2)
+  if (c.front && ahead) side(c.front, [[1, 0], [0.62, 0], [0.42, 1], [1, 1]], 2)
+  if (c.art) c.art.forEach(([color, shape], i) => side(color, shape, 3 + i, ((art - i) * COAT) / 2 - a))
+  kit.box(o, kit.window, len * 0.93 - (ahead ? deep * 0.7 : 0), h * 0.38, out(art + 4) * 2, len * 0.01, h * 0.5, 0)
+  for (const u of [-0.3, -0.13, 0.03, 0.22, 0.35]) kit.box(o, '#1d222a', len * 0.014, h * 0.39, out(art + 5) * 2, u * len, h * 0.495, 0)
+  if (c.mark) kit.box(o, c.mark, len * 0.24, h * 0.16, out(art + 5) * 2, -len * 0.12, h * 0.22, 0)
+  for (const u of ahead ? [0.4, 0.1] : [0.1]) { kit.box(o, '#1d222a', len * 0.1, h * 0.84, w * 0.02, u * len, h * 0.05, out(art + 6) - w * 0.01); for (const v of [-1, 1]) kit.box(o, kit.window, len * 0.036, h * 0.7, w * 0.02, u * len + v * len * 0.023, h * 0.13, out(art + 7) - w * 0.01) }
+  for (const t of [c.text ?? []].flat()) for (const s of [-1, 1]) { const m = word(kit, o, t.say, h * (t.high ?? 0.2), t.at === undefined ? -len * (s > 0 ? 0.08 : 0.01) : (s > 0 && t.at > 0.55 ? 0.28 : t.at / 2) * len, h * (t.up ?? 0.28), s * out(art + 6), { ink: t.ink, bg: t.on ?? c.body, font: t.font, most: len * (s > 0 ? 0.24 : 0.36) }); if (m && s < 0) m.rotation.y = Math.PI }
   if (ahead) {
     const { g: front, plate } = head(kit, o, { ...COACH, ...(c.mask ? { mask: [0.15, 0.5, 0.97, 0.02, 0] as Pane } : {}), ...c.face }, { nose, name: [c.name ?? []].flat().map((n) => (c.mask ? { on: DARK, ...n } : n)) }, { a, h, w, deep })
     for (const s of [-1, 1]) { kit.rod(front, '#23272e', [a - deep, h * 0.96, s * w * 0.5], [a + h * 0.06, h * 0.84, s * w * 0.57], h * 0.018); kit.box(front, '#23272e', h * 0.07, h * 0.2, w * 0.08, a + h * 0.05, h * 0.66, s * w * 0.57) }
     // The sign over the driver, and a small one beside the door.
-    const all = [to ?? []].flat(), signs = all.map((say) => { const q = all.length > 1 ? kit.live(o) : kit.group(o), p = plate(0.87, 0, 0.042); q.add(p.parent!); word(kit, p, say, h * 0.17, 0, 0, 0, { ink: AMBER, bg: DARK, lit: true, most: w * 0.84 }); word(kit, q, say, h * 0.1, len * 0.25, h * 0.82, w * 0.519, { ink: AMBER, bg: '#1d222a', lit: true, most: len * 0.17 }); return q })
+    const all = [to ?? []].flat(), signs = all.map((say) => { const q = all.length > 1 ? kit.live(o) : kit.group(o), p = plate(0.87, 0, 0.042); q.add(p.parent!); word(kit, p, say, h * 0.17, 0, 0, 0, { ink: AMBER, bg: DARK, lit: true, most: w * 0.84 }); word(kit, q, say, h * 0.1, len * 0.25, h * 0.82, out(art + 8), { ink: AMBER, bg: '#1d222a', lit: true, most: len * 0.17 }); return q })
     if (signs.length > 1) { g.userData.signs = signs; says(g, 0) }
   }
   if (behind) { kit.box(o, '#1b2029', len * 0.01, h * 0.34, w * 0.78, -a, h * 0.54, 0); kit.box(o, '#1b2029', len * 0.008, h * 0.1, w * 0.5, -a, h * 0.14, 0); for (const v of [-1, 1]) kit.box(o, kit.glow('#ff5a3c', '#b3261e'), len * 0.012, h * 0.2, w * 0.08, -a, h * 0.2, v * w * 0.43) }
   kit.box(o, c.roof ?? c.body, a + e - h * 0.1, h * 0.07, w * 0.9, (e - a) / 2, h, 0); kit.box(o, '#8b9297', len * 0.24, h * 0.07, w * 0.6, -len * 0.18, h * 1.06, 0)
-  for (const u of [-0.29, 0.27]) for (const s of [-1, 1]) { kit.disk(o, '#22202b', r, w * 0.1, u * len, r - y, s * w * 0.48 - w * 0.05, r, 12).rotation.x = Math.PI / 2; kit.disk(o, '#aeb4b9', r * 0.48, w * 0.02, u * len, r - y, s * w * 0.535 - w * 0.01, r * 0.48, 8).rotation.x = Math.PI / 2 }
+  for (const u of [-0.29, 0.27]) for (const s of [-1, 1]) { kit.disk(o, '#22202b', r, w * 0.1, u * len, r - y, s * (w * 0.48 + art * COAT * 0.5) - w * 0.05, r, 12).rotation.x = Math.PI / 2; kit.disk(o, '#aeb4b9', r * 0.48, w * 0.02, u * len, r - y, s * (w * 0.535 + art * COAT * 0.5) - w * 0.01, r * 0.48, 8).rotation.x = Math.PI / 2 }
   return g
 }
 /** Turns the signs of a bus or a carriage with two places to go: 0 is the first of them, and 1 the other. A train that backs out again needs no help: each end has its own. */
@@ -391,76 +402,13 @@ export const says = (g: P, i: number) => { (g.userData.signs as P[] | undefined)
 /** The same by where its nose points: the first place as long as that is more or less along `x`, `z` on the map. */
 export const bound = (g: P, x: number, z: number) => says(g, Math.cos(g.rotation.y) * x - Math.sin(g.rotation.y) * z > 0 ? 0 : 1)
 
-const FERRIES = {
-  /** Moss–Horten: nearly black below, white above. */
-  basto: { hull: '#1c2c48', trim: '#1c2c48' },
-  fjord1: { hull: '#26333f', trim: '#2f7fb8' },
-  norled: { hull: '#23272e', trim: '#d5dade' },
-  torghatten: { hull: '#1f3358', trim: '#1f3358' },
-}
-/** A car ferry: the same at both ends, so it never has to turn. The bridge sits in the middle, over the cars. */
-export function carFerry(kit: Kit, g: P, name: keyof typeof FERRIES, len: number, y = 0) {
-  tag(g, name)
-  const c = FERRIES[name], o = kit.group(g, 0, y, 0), white = '#f7f8f7'; o.scale.setScalar(len / 2)
-  const hull = (k: number): [number, number][] => [[-1 * k, 0], [-0.8 * k, -0.27 * k], [0.8 * k, -0.27 * k], [1 * k, 0], [0.8 * k, 0.27 * k], [-0.8 * k, 0.27 * k]]
-  kit.area(o, c.hull, hull(1), { y: -0.08, h: 0.17, soft: false }); kit.area(o, '#6d747b', hull(0.97), { y: 0.085, h: 0.015, soft: false })
-  for (const s of [-1, 1]) { kit.box(o, white, 1.36, 0.19, 0.045, 0, 0.09, s * 0.235); kit.box(o, '#39424c', 1.0, 0.06, 0.05, 0, 0.16, s * 0.236) }
-  for (const s of [-1, 1]) kit.cut(o, white, [[s * 0.8, 0.1], [s * 0.96, 0.1], [s * 0.9, 0.26], [s * 0.86, 0.26]], 0.2)
-  kit.box(o, white, 1.22, 0.13, 0.51, 0, 0.28, 0); kit.box(o, kit.window, 1.12, 0.06, 0.52, 0, 0.32, 0); kit.box(o, c.trim, 1.24, 0.022, 0.525, 0, 0.28, 0)
-  kit.box(o, white, 0.34, 0.13, 0.4, 0, 0.41, 0); kit.box(o, kit.window, 0.35, 0.06, 0.41, 0, 0.455, 0); kit.box(o, c.trim, 0.36, 0.02, 0.42, 0, 0.54, 0)
-  for (const s of [-1, 1]) kit.box(o, c.trim, 0.09, 0.14, 0.09, s * 0.36, 0.41, s * 0.14)
-  kit.rod(o, '#dfe6ea', [0, 0.55, 0], [0, 0.78, 0], 0.012)
-  return g
-}
-
-/** A white passenger boat with one dark band of windows, as in the Oslofjord. The bow points along +x. */
-export function fjordBoat(kit: Kit, g: P, len: number, { trim = '#dfe5e8', y = 0 } = {}) {
-  tag(g, 'fjordboat')
-  const o = kit.group(g, 0, y, 0), hull: [number, number][] = [[-1, -0.3], [0.45, -0.3], [1, 0], [0.45, 0.3], [-1, 0.3]]; o.scale.setScalar(len / 2)
-  kit.area(o, '#f5f7f6', hull, { y: -0.08, h: 0.28, soft: false }); kit.area(o, trim, hull.map(([a, b]) => [a * 1.012, b * 1.02]), { y: 0.03, h: 0.05, soft: false })
-  kit.box(o, '#f5f7f6', 1.36, 0.25, 0.5, -0.2, 0.2, 0); kit.box(o, '#1f252e', 1.3, 0.13, 0.515, -0.18, 0.27, 0); kit.box(o, kit.window, 1.2, 0.07, 0.525, -0.18, 0.3, 0)
-  kit.box(o, '#f5f7f6', 0.4, 0.16, 0.36, 0.16, 0.45, 0); kit.box(o, '#1f252e', 0.41, 0.08, 0.37, 0.17, 0.5, 0); kit.rod(o, '#dfe6ea', [0, 0.6, 0], [0, 0.82, 0], 0.012)
-  return g
-}
-
-/** Color Line: a navy hull under a white ship. To Kiel from Oslo, and to Denmark from Kristiansand and Larvik. */
-export function colorLine(kit: Kit, g: P, len: number, { decks = 4, y = 0 } = {}) {
-  tag(g, 'colorline')
-  const o = kit.group(g, 0, y, 0), navy = '#17294f', hull = (k: number): [number, number][] => [[-1 * k, -0.18], [0.6 * k, -0.18], [1 * k, 0], [0.6 * k, 0.18], [-1 * k, 0.18]]; o.scale.setScalar(len / 2)
-  kit.area(o, navy, hull(1), { y: -0.04, h: 0.22, soft: false }); kit.area(o, '#ffffff', hull(0.985), { y: 0.18, h: 0.03, soft: false })
-  for (const s of [-1, 1]) kit.box(o, '#ffffff', 0.62, 0.05, 0.01, -0.1, 0.08, s * 0.181)
-  for (let i = 0; i < decks; i++) { const w = 1.5 - i * 0.11; kit.box(o, '#ffffff', w, 0.1, 0.35 - i * 0.02, -0.2 - i * 0.03, 0.21 + i * 0.1, 0); kit.box(o, kit.window, w * 0.95, 0.04, 0.36 - i * 0.02, -0.2 - i * 0.03, 0.24 + i * 0.1, 0) }
-  const top = 0.21 + decks * 0.1; kit.box(o, navy, 0.2, 0.15, 0.17, -0.55, top, 0); kit.box(o, '#d2322c', 0.205, 0.03, 0.175, -0.55, top + 0.08, 0); kit.rod(o, '#dfe6ea', [0.25, top, 0], [0.25, top + 0.14, 0], 0.01)
-  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(o, '#ff8a2f', 0.11, 0.04, 0.03, -0.55 + i * 0.2, 0.225, s * 0.185)
-  return g
-}
-/** A ship of the coastal route, half a unit long: black below, white above, with a red band between them. The bow is low and open, for the cargo. */
-export function coastalShip(kit: Kit, g: P) {
-  tag(g, 'coastal ship')
-  carries(g, 'coast')
-  const o = kit.group(g), white = '#fbf8f0', black = '#22242e', red = '#c8372d', hull = (k: number, w: number): [number, number][] => [[-k, -0.15 * w], [-0.86 * k, -0.19 * w], [0.5 * k, -0.19 * w], [0.8 * k, -0.11 * w], [k, 0], [0.8 * k, 0.11 * w], [0.5 * k, 0.19 * w], [-0.86 * k, 0.19 * w], [-k, 0.15 * w]]
-  o.scale.setScalar(0.26)
-  kit.area(o, black, hull(0.97, 0.94), { y: -0.05, h: 0.13, soft: false }); kit.area(o, black, hull(1, 1), { y: 0.08, h: 0.09, soft: false }); kit.area(o, red, hull(1.004, 1.01), { y: 0.165, h: 0.03, soft: false }); kit.area(o, '#8f4a3a', hull(0.97, 0.9), { y: 0.19, h: 0.015, soft: false })
-  for (const s of [-1, 1]) for (let i = 0; i < 9; i++) kit.box(o, kit.window, 0.05, 0.022, 0.01, -0.78 + i * 0.15, 0.115, s * 0.189)
-  for (const [i, [from, to, w]] of ([[-0.92, 0.5, 0.36], [-0.88, 0.45, 0.355], [-0.8, 0.38, 0.31], [-0.55, 0.3, 0.26]] as const).entries()) {
-    const y = 0.2 + i * 0.095, long = to - from, mid = (from + to) / 2
-    kit.box(o, white, long, 0.085, w, mid, y, 0); kit.box(o, '#d9dcd8', long + 0.03, 0.012, w + 0.025, mid, y + 0.083, 0)
-    for (const s of [-1, 1]) for (let k = 0; k < Math.floor(long / 0.085); k++) kit.box(o, kit.window, 0.05, 0.036, 0.008, from + 0.06 + k * 0.085, y + 0.028, s * w * 0.5)
-    kit.box(o, kit.window, 0.008, 0.036, w * 0.8, to, y + 0.028, 0)
-  }
-  kit.box(o, white, 0.16, 0.08, 0.4, 0.2, 0.58, 0); kit.box(o, '#27384a', 0.165, 0.034, 0.405, 0.205, 0.61, 0) // the bridge, with wings over the side
-  kit.box(o, red, 0.2, 0.17, 0.13, -0.36, 0.58, 0); kit.box(o, black, 0.21, 0.045, 0.14, -0.36, 0.74, 0); kit.box(o, white, 0.205, 0.035, 0.135, -0.36, 0.67, 0)
-  kit.rod(o, white, [0.12, 0.66, 0], [0.1, 0.9, 0], 0.012); kit.rod(o, white, [0.105, 0.8, -0.07], [0.105, 0.8, 0.07], 0.008)
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { kit.ball(o, '#ff8a2f', 0.055, -0.62 + i * 0.19, 0.435, s * 0.19, 0.03, 0.03); kit.box(o, white, 0.1, 0.012, 0.045, -0.62 + i * 0.19, 0.4, s * 0.185) }
-  kit.rod(o, '#e0b03c', [0.62, 0.2, 0], [0.6, 0.42, 0], 0.016); kit.rod(o, '#e0b03c', [0.6, 0.42, 0], [0.82, 0.36, 0], 0.012) // her crane
-  for (const [i, c] of ['#d8573c', '#2f6f9f', '#e9b23b', '#3f7a4d'].entries()) { kit.box(o, c, 0.018, 0.05, 0.022, -0.86 + i * 0.05, 0.38, (i % 2 ? 1 : -1) * 0.08); kit.ball(o, '#f0c09a', 0.012, -0.86 + i * 0.05, 0.44, (i % 2 ? 1 : -1) * 0.08) }
-  const flag = kit.flag(o, -0.97, 0.2, 0, { h: 0.34 }); flag.rotation.y = Math.PI
-  kit.halo(o, '#ffcf80', 1.9, -0.1, 0.4, 0, { strength: 0.5 })
-  return g
-}
+/** The ship of the coastal route that can be boarded: Hurtigruten's, `len` long. Havila sails on the other days, with the same times. */
+export function coastal(kit: Kit, g: P, len: number) { return liner(kit, carries(g, 'coast'), 'hurtigruten', len) }
+export const coastalShip = (kit: Kit, g: P) => void coastal(kit, g, 0.52)
 /** A quay for a big ship, `long` along x and `wide` deep: stone or timber, with bollards along the side of the ship, which is +z. Its top is at `top`. */
 export function quay(kit: Kit, root: P, x: number, z: number, turn: number, long: number, wide: number, top: number, color = '#b3ada1') {
   const g = kit.group(root, x, 0, z), side = wide / 2, n = Math.max(2, Math.round(long / 0.7)); g.rotation.y = turn
+  top += 0.005 // the town behind it often ends at the same height
   kit.box(g, color, long, top + 0.15, wide, 0, -0.15, 0); kit.box(g, '#6d675e', long + 0.02, 0.05, 0.03, 0, top - 0.09, side)
   for (let i = 0; i < n; i++) kit.disk(g, '#3a3b42', 0.045, 0.09, ((i + 0.5) / n - 0.5) * long, top, side - 0.09, 0.035, 8)
   return g
@@ -494,16 +442,5 @@ export const osloTram = tram('oslotram', 2, { len: 0.62, h: 0.24, w: 0.19, y: 0.
 export const bybanen = tram('bybanen', 3, { len: 0.48, h: 0.21, w: 0.19, y: 0.04, to: ['1 Bergen lufthavn', '1 Byparken'] })
 export const dovreTrain = multiple('dovre', 4), rorosTrain = multiple('roros', 3), raumaTrain = multiple('rauma', 2), sorlandTrain = multiple('sorlandet', 4)
 
-/** A big ferry for a night at sea, about half a unit long: `hull` below, white above, and a funnel. The bow points along +x. */
-export function seaFerry(kit: Kit, g: P, { hull, band = hull, funnel }: { hull: string; band?: string; funnel: string }) {
-  const o = kit.group(g), white = '#f8f8f6', shape = (k: number): [number, number][] => [[-1, -0.17 * k], [0.55, -0.17 * k], [k, 0], [0.55, 0.17 * k], [-1, 0.17 * k]]
-  o.scale.setScalar(0.28)
-  kit.area(o, '#2a2f38', shape(0.98), { y: -0.05, h: 0.09, soft: false }); kit.area(o, hull, shape(1), { y: 0.04, h: 0.16, soft: false }); kit.area(o, band, shape(1.006), { y: 0.17, h: 0.03, soft: false })
-  for (const [w, x, y] of [[1.5, -0.2, 0.2], [1.42, -0.2, 0.29], [1.2, -0.2, 0.38]]) { kit.box(o, white, w, 0.09, 0.31, x, y, 0); kit.box(o, kit.window, w * 0.95, 0.036, 0.316, x, y + 0.03, 0) }
-  kit.box(o, white, 0.26, 0.08, 0.36, 0.3, 0.38, 0); kit.box(o, '#2b3340', 0.02, 0.04, 0.35, 0.43, 0.405, 0)
-  kit.cut(o, funnel, [[-0.66, 0.47], [-0.4, 0.47], [-0.46, 0.66], [-0.64, 0.66]], 0.15); kit.rod(o, '#dfe6ea', [0.28, 0.46, 0], [0.26, 0.66, 0], 0.01)
-  kit.halo(o, '#ffcf80', 1.9, -0.1, 0.4, 0, { strength: 0.5 })
-  return g
-}
-/** Fjord Line, Stavanger to Bergen on the way from Denmark: a red ship with a white top (photo at https://fjordline.com/en/p/our-ferry-routes/bergen-stavanger-domestic). */
-export const fjordLine = (kit: Kit, g: P) => { tag(g, 'fjord line'); return void seaFerry(kit, carries(g, 'fjord'), { hull: '#a8163a', funnel: '#c22035' }) }
+/** Fjord Line, Stavanger to Bergen on the way from Denmark (photo at https://fjordline.com/en/p/our-ferry-routes/bergen-stavanger-domestic). */
+export const fjordLine = (kit: Kit, g: P) => void liner(kit, carries(g, 'fjord'), 'fjordline', 0.56)

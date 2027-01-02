@@ -64,14 +64,6 @@ export function tractor(kit: Kit, p: T.Object3D, c: string) {
   for (const s of [-1, 1]) for (const [x, r] of [[-0.16, 0.18], [0.26, 0.11]]) { kit.disk(g, '#22202b', r, 0.08, x, r, s * 0.19 - 0.04, r, 16).rotation.x = Math.PI / 2; kit.disk(g, '#f2c23a', r * 0.45, 0.09, x, r, s * 0.19 - 0.045, r * 0.45, 10).rotation.x = Math.PI / 2 }
   return g
 }
-/** Points along +x. `rotor` turns. */
-export function helicopter(kit: Kit, p: T.Object3D) {
-  const g = kit.live(p), rotor = kit.live(g, 0, 0.42, 0)
-  kit.ball(g, '#e8402f', 0.34, 0.05, 0.2, 0, 0.17, 0.17); kit.ball(g, '#2f3b4a', 0.15, 0.24, 0.23, 0, 0.11, 0.14); kit.rod(g, '#ffffff', [-0.2, 0.24, 0], [-0.78, 0.3, 0], 0.035); kit.box(g, '#e8402f', 0.1, 0.2, 0.03, -0.78, 0.26, 0)
-  for (const s of [-1, 1]) kit.rod(g, '#3b3f4c', [-0.15, 0.02, s * 0.13], [0.22, 0.02, s * 0.13], 0.018)
-  for (const a of [0, 1]) kit.box(rotor, '#3b3f4c', a ? 0.05 : 1.2, 0.012, a ? 1.2 : 0.05)
-  return { g, rotor }
-}
 
 /** The stairs from the helicopter deck: from x and y, to x and y, and z. */
 export const STAIRS = [-0.36, 0.78, -0.06, 0.2, 0.5] as const

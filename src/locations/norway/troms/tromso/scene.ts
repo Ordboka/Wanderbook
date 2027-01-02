@@ -1,5 +1,4 @@
 import * as vehicles from '@/locations/norway/vehicles'
-import { carries } from '@/core/voyage'
 import { round, sketch } from '@/engine/lane'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
@@ -10,6 +9,8 @@ import place from './location'
 import { resident } from './magic'
 import { home as flats } from '../../home'
 import { reindeer } from '../../shared'
+import * as ships from '../../ships'
+import { airliner, cableCar } from '@/locations/norway/air'
 
 export default defineScene(place, {
   // Seen from Kvaløya in the west: the city, the sound, the bridge, and the mountains behind the cathedral.
@@ -57,9 +58,9 @@ export default defineScene(place, {
     // Streets on Tromsøya follow the shore, so the houses do too.
     const lots: [number, number][] = [], home = (x: number, z: number, w: number, d: number, h: number, turn: number, floors = 1) => { lots.push([x, z]); kit.house(root, paint[Math.floor(dice(x, z) * 7)], x, z, { w, d, h, y: G, roof: '#ffffff', turn, floors }) }
     for (let i = -10; i < 26; i++) for (let j = 0; j < 10; j++) {
-      const u = 6 - i * 1.02, v = 0.95 + j * 1.18 + 0.2 * dice(i, j), x = 0.22 - 0.37 * u - 0.93 * v, z = -2.1 + 0.93 * u - 0.37 * v
+      const u = 6 - i * 1.02, v = 0.97 + j * 1.18 + 0.1 * dice(i, j), x = 0.22 - 0.37 * u - 0.93 * v, z = -2.1 + 0.93 * u - 0.37 * v
       if (!free(x, z, 0.72) || dice(i, j + 40) < 0.1 + j * 0.055 + (i < 0 ? 0.12 : Math.abs(u) > 8 ? 0.2 : 0) || (j === 0 && Math.abs(u) < 3.2)) continue
-      home(x, z, 0.66, 0.78, 0.5 + 0.3 * dice(i, j + 3), 0.39 + 0.12 * (dice(i, j + 2) - 0.5) + (dice(i, j + 5) > 0.5 ? Math.PI / 2 : 0), dice(i, j + 3) > 0.6 ? 2 : 1)
+      home(x, z, 0.52, 0.61, 0.5 + 0.3 * dice(i, j + 3), 0.39 + 0.12 * (dice(i, j + 2) - 0.5) + (dice(i, j + 5) > 0.5 ? Math.PI / 2 : 0), dice(i, j + 3) > 0.6 ? 2 : 1)
     }
     // By the harbour, with the window towards the sound: somebody and a jigsaw puzzle. The winter is long enough. Nobody counts it.
     { const x = 2.4, z = -0.7; lots.push([x, z]); const { room } = flats(kit, root, '#4d8f8b', x, z, { w: 0.84, h: 0.74, d: 0.66, floors: 2, bays: 3, y: G, turn: Math.PI / 2 + 0.15, roof: '#ffffff', floor: 1, view: 0.46, paper: kit.glow('#ffd9a0', '#f3e3c0') })
@@ -158,7 +159,7 @@ export default defineScene(place, {
     const lift = kit.live(root), cabins = [-1, 1].map((s) => {
       const side = new T.Vector3(pz - lz, 0, lx - px).setLength(s * 0.33), a = low.clone().add(side), b = peak.clone().add(side), g = kit.live(lift); g.rotation.y = FACE
       kit.rod(root, '#3a3f4c', a.toArray(), b.toArray(), 0.014)
-      kit.rod(g, '#3a3f4c', [0, 0, 0], [0, -0.24, 0], 0.018); kit.box(g, '#f2c01f', 0.36, 0.26, 0.34, 0, -0.5, 0); kit.box(g, '#2a2d33', 0.365, 0.04, 0.345, 0, -0.5, 0); kit.box(g, kit.window, 0.37, 0.12, 0.35, 0, -0.4, 0)
+      cableCar(kit, g, 'tromso')
       return { a, b, g }
     })
     const seal = kit.live(cabins[0].g, 0, -0.24, 0.1), grey = '#7d8ea0'
@@ -193,7 +194,7 @@ export default defineScene(place, {
       focus: 0.3, look: [(lx + px) / 2, 3.1, (lz + pz) / 2],
     })
     const climb = kit.live(root), steps = Array.from({ length: 30 }, (_, i) => { const k = i / 29, z = lerp(5.7, sz - 1.35, k), x = lerp(12.3, sx - 0.05, k) + 0.3 * Math.sin(k * 9); return new T.Vector3(x, up(x, z) + 0.02, z) })
-    const slabs = steps.map((v, i) => { const s = kit.live(climb, v.x, v.y, v.z); kit.box(s, i % 2 ? '#8f8a86' : '#a39d97', 0.44, 0.12, 0.2); return s })
+    const slabs = steps.map((v, i) => { const s = kit.live(climb, v.x, v.y, v.z); kit.box(s, i % 2 ? '#8f8a86' : '#a39d97', i % 2 ? 0.44 : 0.444, i % 2 ? 0.12 : 0.122, 0.2); return s })
     const sherpas = ['#e0442f', '#2f8fd0', '#ffc928'].map((c) => { const p = kit.person(climb, 0, 0, 0, { coat: c, hat: '#5b3a6e', skin: '#c98d62', size: 1.5 }); kit.box(p.g, '#8a6a4c', 0.17, 0.2, 0.1, 0, 0.17, -0.12); kit.ball(p.g, '#a39d97', 0.08, 0, 0.42, -0.12); return p })
     secret('sherpa', climb, {
       seconds: 8,
@@ -535,16 +536,15 @@ export default defineScene(place, {
     })
 
     // ---------- everyday life: the coastal steamer, the plane from the south and the traffic on the bridge ----------
-    const steamer = carries(kit.live(root), 'coast'); kit.cut(steamer, '#23262f', [[-1.05, 0.3], [-1, 0], [0.85, 0], [1.2, 0.34]], 0.5, 0, -0.06); kit.box(steamer, '#c8372d', 1.9, 0.04, 0.52, -0.08, 0.1); kit.box(steamer, '#ffffff', 1.75, 0.2, 0.46, -0.12, 0.26); kit.box(steamer, kit.window, 1.65, 0.05, 0.47, -0.12, 0.34); kit.box(steamer, '#ffffff', 1.35, 0.17, 0.42, -0.1, 0.46); kit.box(steamer, kit.window, 1.28, 0.05, 0.43, -0.1, 0.52); kit.box(steamer, '#ffffff', 0.4, 0.13, 0.4, 0.3, 0.63); kit.box(steamer, kit.window, 0.41, 0.05, 0.41, 0.3, 0.67); kit.box(steamer, '#c8372d', 0.2, 0.24, 0.2, -0.35, 0.63); kit.box(steamer, '#ffffff', 0.205, 0.06, 0.205, -0.35, 0.73); kit.rod(steamer, '#d5dbe0', [0.85, 0.3, 0], [0.85, 0.85, 0], 0.015)
+    const steamer = kit.live(root), sisters = ships.relay(kit, steamer, (p) => vehicles.coastal(kit, p, 2.2), (p) => ships.liner(kit, p, 'havila', 2.2))
     vehicles.quay(kit, root, 2.6, 1.05, Math.PI / 2, 2, 0.5, G, '#a8845d'); kit.box(root, '#9c7850', 0.72, 0.07, 0.36, 2.06, G - 0.075, 0.32)
     const seaway = sketch([[-11, 17.3], [-6.2, 14.6], [-1.6, 12.6], [2.4, 8.7], [3.7, 5.2], [3.32, 2.9], [3.24, 1.15, 'Tromsø', [1, 0]], [3.42, 0.1], [4.25, -1.4], [5.5, -3.6], [6.8, -6.6], [8.9, -11], [9.9, -14.4], [10, -17.6], [10.5, -20.4], [11.7, -22.6], [12.4, -24.4], [13, -28]]), sails = round(steamer, seaway, { speed: 0.75, wait: 12, size: 0.85, late: 20 })
     waters('coast', { lane: seaway, size: 4, far: 2.8 })
-    const jet = (p: T.Object3D, tail: string) => { const g = kit.live(p); kit.ball(g, '#ffffff', 0.42, 0, 0.12, 0, 0.085, 0.085); kit.box(g, '#e3e8ec', 0.17, 0.02, 0.86, 0, 0.09, 0); kit.box(g, '#e3e8ec', 0.09, 0.016, 0.32, -0.34, 0.15, 0); kit.cut(g, tail, [[-0.42, 0.14], [-0.26, 0.14], [-0.38, 0.36], [-0.46, 0.36]], 0.025); for (const s of [-0.2, 0.2]) kit.ball(g, '#7d8791', 0.07, 0.05, 0.055, s, 0.035, 0.035); return g }
-    const [r0x, r0z] = at(69.6765, 18.917), [r1x, r1z] = at(69.69, 18.919), way = Math.atan2(r0z - r1z, r1x - r0x), arrival = jet(root, '#1f3468'), parked = jet(root, '#2f8f5a'); parked.position.set(-5, G + 0.02, -14.7); parked.rotation.y = way + 1.5
+    const [r0x, r0z] = at(69.6765, 18.917), [r1x, r1z] = at(69.69, 18.919), way = Math.atan2(r0z - r1z, r1x - r0x), arrival = airliner(kit, kit.live(root), 'sas', 0.95, { wheels: true }), parked = airliner(kit, kit.live(root), 'wideroe', 0.82, { wheels: true }); parked.position.set(-5, G + 0.02, -14.7); parked.rotation.y = way + 1.5
     { const g = kit.group(root, -4.35, G, -14.7); g.rotation.y = way; kit.block(g, '#dfe4e8', 1.5, 0.4, 0.45, 0, 0, { roof: '#ffffff', floors: 1, lit: 0.9 }); kit.disk(g, '#ffffff', 0.08, 0.75, -0.95, 0, 0); kit.disk(g, kit.window, 0.14, 0.12, -0.95, 0.75, 0, 0.17, 10) }
     const commuters = ['#f3ead6', '#c8372d', '#4d8f8b'].map((c) => kit.car(root, c))
     every((t) => {
-      sails(t); steamer.rotation.x = 0.02 * Math.sin(t * 1.1)
+      sails(t); sisters(); steamer.rotation.x = 0.02 * Math.sin(t * 1.1)
       // Down from the south, along the runway, and gone behind the hangar until the next one.
       const f = (t % 26) / 26, down = part(f, 0.05, 0.4), roll = 1 - (1 - part(f, 0.4, 0.6)) ** 2, k = lerp(-1.6, 0.12, down) + 0.72 * roll; arrival.visible = f > 0.05 && f < 0.75
       arrival.position.set(lerp(r0x, r1x, k), G + 0.03 + 4.2 * (1 - down) ** 1.3, lerp(r0z, r1z, k)); arrival.rotation.set(0, way, down < 1 ? -0.12 + 0.2 * ramp(down, 0.8, 1) : 0); arrival.scale.setScalar(Math.max(0.01, Math.min(1, (f - 0.05) * 30, (0.75 - f) * 20)))

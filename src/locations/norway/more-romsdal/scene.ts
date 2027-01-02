@@ -1,4 +1,3 @@
-import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
@@ -13,6 +12,7 @@ import { doll, face, ground, limb, rowboat, show, trail } from './parts'
 import border from './border.json'
 import data from './relief.json'
 import seaways from './seaways.json'
+import * as ships from '../ships'
 
 type Cue = [number, () => void]
 const smoothTurn = (k: number) => k * k * (3 - 2 * k)
@@ -414,14 +414,14 @@ export default defineScene(place, {
     // The coastal express calls at Ålesund, Molde and Kristiansund, and small ferries tie the roads together.
     const seaway = fairway(seaways.coast, { height: (x, z) => (Math.hypot(x + 12.95, z - 4.1) < 0.8 ? 1 : height(x, z)), size: 2 }) // and clear of the fish on Kristiansund's quay
     waters('coast', { lane: seaway, size: 2, far: 1.4 })
-    const express = carries(kit.live(root), 'coast'); kit.area(express, '#22242e', [[-0.6, -0.14], [0.36, -0.14], [0.68, 0], [0.36, 0.14], [-0.6, 0.14]], { h: 0.14, soft: false, y: -0.02 }); kit.box(express, '#c8372d', 1, 0.035, 0.27, -0.08, 0.11, 0); kit.box(express, '#ffffff', 0.84, 0.14, 0.24, -0.1, 0.14, 0); kit.box(express, kit.window, 0.74, 0.04, 0.25, -0.1, 0.19, 0); kit.box(express, '#ffffff', 0.52, 0.1, 0.2, -0.02, 0.28, 0); kit.disk(express, '#c8372d', 0.06, 0.16, -0.16, 0.38, 0)
+    const express = kit.live(root), sisters = ships.relay(kit, express, (p) => vehicles.coastal(kit, p, 1.28), (p) => ships.liner(kit, p, 'havila', 1.28)) // the two companies share one timetable, and sail on different days
     const sails = round(express, seaway, { size: 0.85 })
-    const ferries = [[0.05, -0.95, 1.4, -2.1], [13.4, -2.7, 15.3, -2.05], [16.3, -1.5, 16.95, 0], [7.9, -10.15, 8.4, -9.4], [-14.05, -1.5, -13.3, -0.65]].map(([a, b, c, d], i) => { const p = V(a, 0, b), q = V(c, 0, d), g = vehicles.carFerry(kit, kit.live(root), 'fjord1', 0.66, 0.02); g.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); return { g, p, q, i } })
+    const ferries = [[0.05, -0.95, 1.4, -2.1], [13.4, -2.7, 15.3, -2.05], [16.3, -1.5, 16.95, 0], [7.9, -10.15, 8.4, -9.4], [-14.05, -1.5, -13.3, -0.65]].map(([a, b, c, d], i) => { const p = V(a, 0, b), q = V(c, 0, d), g = ships.carFerry(kit, kit.live(root), (['Molde–Vestnes', 'Festøya–Solavågen', 'Hareid–Sulesund', 'Liabygda–Stranda', 'Halsa–Kanestraum'] as const)[i], 0.66, { y: 0.02 }); g.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); return { g, p, q, i } })
     const smacks = [[62.77, 6.33, 0.5], [62.6, 5.75, 0.5], [63.2, 7.15, 0.7], [63.3, 7.0, 0.6]].map(([a, b, r], i) => ({ g: i % 2 ? kit.boat(root, 0, 0, { len: 0.5, color: '#2f6f9e' }) : rowboat(kit, root, '#c8553d', 0.42), v: spot(a, b).setY(0), r }))
     const gulls = [0, 1, 2, 3, 4].map((i) => kit.gull(root, 0, 3, 0, 0.8 + i * 0.05)), nests = [onaAt, rundeAt, V(STRAIT[0], 0, STRAIT[1])]
     const clouds = [[62.0, 8.0, 1.3], [62.35, 8.45, 1.1], [62.05, 6.3, 1.2]].map(([a, b, s]) => { const v = spot(a, b); return { g: kit.cloud(root, v.x, 4.6 + s, v.z, s), x: v.x } })
     every((t) => {
-      sails(t)
+      sails(t); sisters()
       ferries.forEach(({ g, p, q, i }) => g.position.lerpVectors(p, q, 0.5 - 0.5 * Math.cos(Math.min(Math.PI, Math.max(0, ((t * 0.16 + i * 0.7) % 2.6) / 1.1 * Math.PI)) + (((t * 0.16 + i * 0.7) % 2.6) > 1.3 ? Math.min(Math.PI, ((((t * 0.16 + i * 0.7) % 2.6) - 1.3) / 1.1) * Math.PI) : 0))))
       smacks.forEach(({ g, v, r }, i) => { const a = t * 0.13 + i * 2; g.position.set(v.x + Math.cos(a) * r * 1.6, 0.012 * Math.sin(t * 2 + i), v.z + Math.sin(a) * r); g.rotation.y = -a - Math.PI / 2 })
       gulls.forEach((g, i) => { const n = nests[i % 3], a = t * 0.4 + i * 1.9, r = 1 + i * 0.22; g.position.set(n.x + Math.cos(a) * r, 1.9 + 0.2 * i + 0.1 * Math.sin(t + i), n.z + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2; g.flap(t * 7 + i) })

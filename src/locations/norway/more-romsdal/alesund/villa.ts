@@ -23,7 +23,7 @@ export function villa(kit: Kit, p: T.Object3D, color: string, x: number, z: numb
     if (!plain) for (const s of [-1, 1]) for (const k of [-0.24, 0.24]) { kit.box(g, trim, 0.03, tall + 0.05, d * 0.2, s * a, at - 0.025, k * d); kit.box(g, glass, 0.045, tall, d * 0.14, s * a, at, k * d) }
   }
   // A round-topped door.
-  kit.box(g, trim, w * 0.24, each * 0.62, 0.05, 0, 0, b); kit.ball(g, trim, w * 0.12, 0, each * 0.62, b, w * 0.12, 0.03); kit.box(g, '#7a4636', w * 0.16, each * 0.66, 0.07, 0, 0, b)
+  kit.box(g, trim, w * 0.24, each * 0.62, 0.056, 0, 0, b); kit.ball(g, trim, w * 0.12, 0, each * 0.62, b, w * 0.12, 0.03); kit.box(g, '#7a4636', w * 0.16, each * 0.66, 0.07, 0, 0, b)
   // The curved gable: up in a wave, and round at the top.
   if (gable) {
     const s = w * 0.36, line: [number, number][] = []

@@ -6,6 +6,7 @@ import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/eas
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { doll, hull, lantern, lighthouse, longship, spinnaker, whale } from './parts'
+import * as ships from '../ships'
 
 type P2 = [x: number, z: number]
 type Cue = [at: number, run: () => void]
@@ -658,7 +659,7 @@ export default defineScene(place, {
     let middle = STOP, from = STOP, late = 10, mode: 'free' | 'leave' | 'come' | 'arrive' | 'done' = 'free'
     const cars = ['#c33b2e', '#f4f1e8', '#3f64a8', '#e2b04a'].map((c, i) => { const g = kit.car(root, c); g.scale.setScalar(0.7); return { g, way: i % 2 ? 1 : -1, off: i * 0.27 } })
     const place3 = (g: T.Object3D, curve: T.Curve<T.Vector3>, k: number, side: number, y: number, back = false) => { const v = curve.getPointAt(k), d = curve.getTangentAt(k); g.position.set(v.x - d.z * side, y, v.z + d.x * side); g.rotation.y = Math.atan2(-d.z, d.x) + (back ? Math.PI : 0) }
-    const ferry = kit.live(root, 9.4, 0, -12.6); vehicles.carFerry(kit, ferry, 'basto', 1.35)
+    const ferry = kit.live(root, 9.4, 0, -12.6); ships.carFerry(kit, ferry, 'Moss–Horten', 1.35)
     kit.box(root, '#8f959b', 0.5, 0.08, 0.34, 8.85, 0.18, -12.6)
     const yachts = ([[10.8, 4.6, '#2f7fc1', 1.1], [3.2, 14.4, '#e0402f', 0.8], [11.5, -2.6, '#f0b429', 0.9], [-0.4, 12.9 + 0.2, '#3f9d6a', 0.6]] as const).map(([x, z, c, r], i) => ({ g: sailboat(root, c, i % 2 === 0), x, z, r, s: 0.1 + 0.03 * i }))
     // A freighter on its way in to Oslo, and three porpoises that keep it company.

@@ -10,6 +10,7 @@ import { CX, CZ, G, R, makeLand, roads, type V2 } from './land'
 import place from './location'
 import { resting, stiff, type Rest } from './rest'
 import seaways from './seaways.json'
+import * as ships from '../../ships'
 
 type V3 = [number, number, number]
 const TINY = 0.001
@@ -80,7 +81,7 @@ export default defineScene(place, {
       kit.box(g, funnel, 0.17, 0.16, 0.14, -0.45, 0.23 + decks * 0.1, 0)
       return g
     }
-    const express = carries(liner(world, 0.62, '#1d2430', 2, '#c8372d'), 'coast')
+    const express = carries(kit.live(world), 'coast'); ships.liner(kit, express, 'hurtigruten', 2.05)
     const seaway = fairway(seaways.coast, { height: (x, z) => (x > 7.5 && x < 10.1 && z > -1.35 && z < -0.4 ? 1 : height(x + CX, z + CZ)) /* and clear of the cruise ship */, size: 2.4 }), sails = round(express, seaway, { size: 0.62 })
     waters('coast', { lane: seaway, size: 2.4, far: 1.7 })
     every((t) => { sails(t) })
@@ -251,8 +252,8 @@ export default defineScene(place, {
       const town = kit.live(root, 8.6, 0, -8.7), local = (x: number, z: number): V3 => [x - 8.6, height(x, z), z + 8.7]
       const church = kit.live(town, ...local(8.35, -8.85)), body = kit.live(church)
       kit.house(body, '#fbf8f0', 0, 0, { w: 0.36, d: 0.62, h: 0.34, roof: '#4b5058', pitch: 0.75, chimney: false, door: false }); kit.box(body, '#fbf8f0', 0.2, 0.62, 0.2, 0, 0, 0.36); kit.cone(body, '#4b5058', 0.16, 0.42, 0, 0.62, 0.36, 4).rotation.y = Math.PI / 4; kit.box(body, '#7a3f35', 0.1, 0.17, 0.02, 0, 0, 0.465); kit.box(body, kit.window, 0.06, 0.12, 0.21, 0, 0.34, 0.36); kit.box(body, '#9c5a48', 0.07, 0.3, 0.07, 0.12, 0.45, -0.15)
-      const plots: V3[] = [[7.5, -8.75, 0.4], [7.75, -9.15, 0.3], [7.3, -9.2, 0.4], [10.05, -8.55, -0.6], [8.95, -8.55, -0.1], [9.35, -8.75, -0.3], [9.4, -8.1, -0.2], [9.75, -8.95, -0.5], [9, -9.05, 0], [9.85, -8.25, -0.6]]
-      const built = plots.map(([x, z, turn], i) => { const g = kit.live(town, ...local(x, z)); home(g, 0, 0, turn, i, 0.95, 0); return g })
+      const plots: V3[] = [[7.5, -8.68, 0.4], [7.76, -9.28, 0.3], [7.24, -9.25, 0.4], [9.84, -8.77, -0.35], [8.88, -8.6, -0.05], [9.35, -8.67, -0.15], [9.44, -7.98, -0.2], [9.45, -9.3, -0.2], [8.95, -9.22, 0], [9.98, -8.17, -0.5]]
+      const built = plots.map(([x, z, turn], i) => { const g = kit.live(town, ...local(x, z)); home(g, 0, 0, turn, i, 0.72, 0); return g })
       const ash = plots.map(([x, z]) => { const g = kit.live(town, ...local(x, z)); kit.disk(g, '#4a4644', 0.25, 0.03, 0, 0, 0, 0.2, 9); kit.box(g, '#8a6a5c', 0.09, 0.36, 0.09, 0.05, 0, -0.05); return g })
       const folk = Array.from({ length: 6 }, (_, i) => kit.person(town, 0, 0, 0, { coat: ['#6a4a3a', '#4b5b6b', '#8a5a3a', '#5a5a4a', '#7a3f4a', '#3f5a4b'][i], size: 0.6, hat: i % 2 ? '#7a7368' : undefined }))
       const loaves = folk.map((p) => { const g = kit.live(p.g, 0, 0.24, 0.12); kit.ball(g, '#c98a45', 0.085, 0, 0, 0, 0.05, 0.05); return g })

@@ -10,6 +10,7 @@ import { fade } from '@/engine/border'
 import * as vehicles from '@/locations/norway/vehicles'
 import { stories, type Shared } from './stories'
 import { draw as pave, mouth, plan, surface } from './ways'
+import * as ships from '../ships'
 
 // True to the map: north is -z, about 1.1 units per kilometre, with the outskirts pulled in. The Glomma comes down from the
 // north, over the falls at Sarpsborg, and bends south-west to the sea at Fredrikstad. The Old Town lies on its east bank,
@@ -250,7 +251,7 @@ export default defineScene(place, {
     kit.area(fort, '#a9c983', west(wider(STAR, 0.72), river1), { soft: false, y: -0.02, h: 0.045 }); kit.area(fort, calm, west(wider(STAR, 0.5), river1), { soft: false, h: 0.045 })
     { // the ramparts: a ring of grass with stone at its foot
       const ringOf = (o: P2[], i: P2[], h: number, c: string) => { const v = ([a, b]: P2) => new T.Vector2(a, -b), s = new T.Shape(o.map(v)); s.holes.push(new T.Path(i.map(v))); kit.mesh(fort, new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), c) }
-      ringOf(wider(STAR, 0.05), wider(STAR, -0.3), 0.16, '#9b958c'); ringOf(STAR, wider(STAR, -0.27), 0.36, '#7fb05c'); ringOf(wider(STAR, -0.12), wider(STAR, -0.27), 0.4, '#a6c980')
+      ringOf(wider(STAR, 0.05), wider(STAR, -0.3), 0.16, '#9b958c'); ringOf(STAR, wider(STAR, -0.27), 0.36, '#7fb05c'); ringOf(wider(STAR, -0.12), wider(STAR, -0.275), 0.4, '#a6c980')
     }
     kit.area(fort, '#cfc4b0', wider(STAR, -0.28), { soft: false, h: 0.06 })
     const cottages = ['#f0c763', '#fffdf6', '#c8604a', '#e9b98a', '#8fb0a8', '#f7f1df', '#d98e62', '#e3d28a']
@@ -260,7 +261,7 @@ export default defineScene(place, {
     for (const [x, z] of [[0.85, -0.6], [-1.35, 1.35], [0.72, 0.42]]) kit.tree(fort, x, z, 0.4, 0.05)
     // The gate on the land side, with a drawbridge that still can.
     kit.box(fort, '#9b958c', 0.42, 0.42, 0.34, 1.12, 0, 0); kit.box(fort, '#3a2f35', 0.44, 0.24, 0.17, 1.12, 0.02, 0); kit.box(fort, tile, 0.46, 0.06, 0.38, 1.12, 0.42, 0)
-    kit.path(fort, '#cfc4b0', [[1.72, 0], [2.4, -0.1], [2.9, -0.75], [3.32, -1.12]], 0.2, { y: 0.045 })
+    kit.path(fort, '#cfc4b0', [[1.72, 0], [2.4, -0.1], [2.9, -0.75], [3.32, -1.12]], 0.2, { y: 0.048 })
     const draw = kit.live(town, 1.32, 0.09, 0); kit.box(draw, wood, 0.46, 0.035, 0.22, 0.23, -0.02, 0); for (const s of [-1, 1]) kit.rod(draw, '#33394a', [0.02, 0.02, s * 0.1], [0.44, 0.02, s * 0.1], 0.012)
     const guns = ([[1.45, -1.2, 0.55, 0.62], [1.45, 1.15, 0.55, -0.62], [-0.75, -1.8, 0, 0], [-0.75, 1.75, 0, 0]] as number[][]).map(([x, z]) => { const g = kit.live(town, x, 0.36, z); g.rotation.y = z < 0 ? -Math.PI / 2 + 0.05 : Math.PI / 2 - 0.05; const m = kit.live(g); kit.disk(m, '#2b2d36', 0.05, 0.3, 0, 0, 0, 0.035, 10).rotation.z = -Math.PI / 2; kit.box(m, wood, 0.16, 0.05, 0.12, 0.02, -0.06, 0); return { g, m } })
     guns[0].g.rotation.y = -1.05; guns[1].g.rotation.y = 1.05; guns[2].g.rotation.y = 1.9; guns[3].g.rotation.y = -1.9 // the two in the east look along the wall between them
@@ -630,7 +631,7 @@ export default defineScene(place, {
         const head = lerp(run[i].from, run[i].to, ramp(u, 0, run[i].time))
         set.forEach((g, k) => { vehicles.says(g, away ? 0 : 1); const s = head - k * GAP, d = away ? s : long - s, f = away ? 1 : -1; g.visible = s > 0.27 && s < long - 0.27; if (!g.visible) return; at(d + f * 0.16, a); at(d - f * 0.16, b); g.position.addVectors(a, b).multiplyScalar(0.5); g.position.y += 0.03; a.sub(b).normalize(); g.rotation.set(0, Math.atan2(-a.z, a.x), Math.asin(a.y), 'YXZ') }) }) }
     // The ferry between Moss and Horten, the busiest in the country, and the traffic in the skerries.
-    const basto = vehicles.carFerry(kit, kit.live(root), 'basto', 2)
+    const basto = ships.carFerry(kit, kit.live(root), 'Moss–Horten', 2)
     const fjord = curve([[-15.55, 0, -13.42], [-16.6, 0, -12.9], [-22.6, 0, -12.2]]); kit.box(root, '#8a8f94', 0.7, 0.1, 0.36, -14.12, 0.25, -13.95).rotation.y = -0.25
     every((t) => { const k = 0.5 - 0.5 * Math.cos(t * 0.13), v = Math.min(1, Math.max(0, k * 1.16 - 0.08)); sail(basto, fjord, v) })
     const trawler = kit.boat(root, 0, 0, { len: 1, color: '#c8372d' }); kit.rod(trawler, '#33394a', [-0.32, 0.1, 0], [-0.32, 0.62, 0], 0.016); for (const s of [-1, 1]) kit.rod(trawler, '#33394a', [-0.32, 0.5, 0], [-0.45, 0.3, s * 0.3], 0.012)
@@ -645,7 +646,7 @@ export default defineScene(place, {
       sailboats.forEach((g, i) => { loop(g, seas[i + 1], t * 0.014 + i * 0.4); g.rotation.x = 0.12 + 0.05 * Math.sin(t * 1.3 + i) })
     })
     // The overnight ferry from Kiel, on its way up to Oslo.
-    const liner = kit.live(root), up0 = curve([[-9, 0, 23.4], [-15.6, 0, 19], [-20, 0, 8], [-21.8, 0, -4], [-21.4, 0, -12.4]]); vehicles.colorLine(kit, liner, 3.2, { decks: 5 })
+    const liner = kit.live(root), up0 = curve([[-9, 0, 23.4], [-15.6, 0, 19], [-20, 0, 8], [-21.8, 0, -4], [-21.4, 0, -12.4]]); ships.liner(kit, liner, 'fantasy', 3.2)
     every((t) => { const k = (t * 0.011 + 0.35) % 1; sail(liner, up0, k); size(liner, ramp(k, 0, 0.05) * (1 - ramp(k, 0.95, 1))) })
     // A tractor on the ploughland: this is one of the granaries of the country.
     const tractor = kit.live(root); kit.box(tractor, '#3f8a4f', 0.26, 0.12, 0.14, 0.05, 0.09, 0); kit.box(tractor, '#3f8a4f', 0.13, 0.17, 0.15, -0.09, 0.1, 0); kit.box(tractor, kit.window, 0.135, 0.09, 0.155, -0.09, 0.2, 0); for (const z of [-0.1, 0.1]) { for (const [x, r] of [[-0.1, 0.09], [0.14, 0.055]]) { const w = kit.disk(tractor, '#22202b', r, 0.045, x, r, z - 0.022, r, 12); w.rotation.x = Math.PI / 2 } } kit.box(tractor, '#d8573c', 0.12, 0.05, 0.4, -0.3, 0.05, 0)

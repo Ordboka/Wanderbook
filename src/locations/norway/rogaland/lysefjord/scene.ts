@@ -7,7 +7,8 @@ import place from './location'
 import { V, sheep, trail } from '../parts'
 import data from './relief.json'
 import { KH, rocks, type Site } from './rocks'
-import { cave, ferry, hairpins, hugo, landa } from './stories'
+import { cave, hairpins, hugo, landa } from './stories'
+import * as ships from '../../ships'
 
 const R = 22.5, OVAL = 0.66, AWAY = 64, DIST = 53
 
@@ -92,7 +93,7 @@ export default defineScene(place, {
     // One long loop: in on the right, out on the left, clear of the cave, the poet and the quay at Flørli. The two only meet where there is room.
     const LANE: [z: number, coming: number, going: number][] = [[19.6, 0.55, -0.55], [17.1, 0.6, -0.3], [15.3, 0.9, 0.3], [13, 0.95, 0.4], [11, 1, 0.65], [8.7, 1.05, 1.05], [7, 0.6, 0.6], [5, -0.1, -0.1], [3.5, -0.7, -0.7], [1.8, -1.12, -1.12], [-0.5, -1.02, -1.02], [-3, -0.62, -0.62], [-5.2, -0.3, -0.6], [-7.5, 0.35, -0.45], [-10.4, 0.4, -0.4], [-12, 0.36, -0.36]]
     const loop = new T.CatmullRomCurve3([V(mid(20.2), 0, 20.2), ...LANE.map(([z, o]) => V(mid(z) + o, 0, z)), V(mid(-12.4), 0, -12.4), ...[...LANE].reverse().map(([z, , o]) => V(mid(z) + o, 0, z))], true, 'centripetal'); loop.arcLengthDivisions = 800
-    const boats = [ferry(kit, root), ferry(kit, root, '#f4f6f5')], small = [kit.boat(root, 0, 0, { len: 0.6, color: '#c8372d' }), kit.boat(root, 0, 0, { len: 0.5, color: '#2f6f9e' })], p = V(), q = V(); boats.forEach((b) => b.scale.setScalar(0.72))
+    const boats = [ships.fastCat(kit, kit.live(root), 'norled', 1.5), ships.fastCat(kit, kit.live(root), 'plain', 1.4)], small = [kit.boat(root, 0, 0, { len: 0.6, color: '#c8372d' }), kit.boat(root, 0, 0, { len: 0.5, color: '#2f6f9e' })], p = V(), q = V(); boats.forEach((b) => b.scale.setScalar(0.72))
     const goats = [0, 1, 2, 3].map((i) => { const g = sheep(kit, root, ['#f1ece0', '#d9cdb8', '#8a7a68', '#f1ece0'][i]); g.scale.setScalar(0.62); const a = CAVE[0] - 0.5 - i * 0.42, b = CAVE[1] - 1.5 - 0.35 * (i % 2); g.position.set(a, height(a, b), b); g.rotation.y = i * 1.7; return g })
     const seals = [0, 1, 2].map((i) => { const [x, z] = bank(59.0215, 6.47, 1, -0.42), g = kit.live(root, x + (i - 1) * 0.12, 0, z + (i - 1) * 0.5); kit.ball(g, '#a39b93', 0.24, 0, 0, 0, 0.09, 0.17); const s = kit.live(g, 0, 0.1, 0); kit.ball(s, ['#6d6a70', '#8b8788', '#5b5860'][i], 0.17, 0, 0.03, 0, 0.06, 0.07); kit.ball(s, ['#6d6a70', '#8b8788', '#5b5860'][i], 0.055, 0.16, 0.08, 0); s.rotation.y = i * 1.3 - 2; return s })
     // The path to the Pulpit, with the queue of the day.

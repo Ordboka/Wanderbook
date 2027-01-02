@@ -11,12 +11,12 @@ import { wayfinder } from '@/engine/wayfinder'
 import * as vehicles from '@/locations/norway/vehicles'
 import border from './border.json'
 import place from './location'
-import { ship } from './models'
 import { falls, many, surface, trail, type Country } from './parts'
 import data from './relief.json'
 import seaways from './seaways.json'
 import { sights } from './sights'
 import { tales } from './tales'
+import * as ships from '../ships'
 
 const RIM = { r: 27, squeeze: 0.72, turn: Math.PI / 2 }, AWAY = 90
 /** Flat ground (or water, below 0) for what stands on the map: [lat, lon, radius, height, and how much deeper in the very middle, for a model with a foot of its own to sink in]. */
@@ -69,7 +69,7 @@ export default defineScene(place, {
     const ground = surface(land.build(kit, root, tint))
     // The celebration digs in this very ground, and takes away all that stands on it. The rock below is the one thing it needs to keep, so that is not melted together with the rest.
     plate.userData.keep = true; plate.material = solid; plate.castShadow = plate.receiveShadow = true
-    root.userData.country = { height, metres: land.metres, own, tint, glaciers: ICE, plate, express: ship(kit, root, 'express') } satisfies Country
+    root.userData.country = { height, metres: land.metres, own, tint, glaciers: ICE, plate, express: ships.liner(kit, kit.live(root), 'hurtigruten', 1.5) } satisfies Country
     edge.draw(kit, root, { inside: (x, z) => land.out(x, z) < RIM.r - 0.2 && !coast(x, z) && Array.from({ length: 9 }, (_, i) => height(x + (i ? 0.7 * Math.cos(i * 0.785) : 0), z + (i ? 0.7 * Math.sin(i * 0.785) : 0))).every((h) => h > 0.03) && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => !own(x + 0.4 * Math.cos(i * 0.785), z + 0.4 * Math.sin(i * 0.785))) })
     locate(land.locate); world.beyond({ own, height })
 
@@ -122,10 +122,10 @@ export default defineScene(place, {
     // The coastal ship begins in Bergen, calls at Florø and Måløy on the way north, and sails out of the map round Stad.
     const seaway = fairway(seaways.coast, { height, size: 1.3 })
     world.waters('coast', { lane: seaway, size: 1.3, far: 1.4 }); world.waters('fjord', { lane: fairway(seaways.fjord, { height, size: 1.3 }), size: 1.3, far: 1.4 })
-    const express = carries((root.userData.country as Country).express, 'coast', 'fjord'), sails = round(express, seaway, { size: 0.62 })
+    const around = seaway.legs.reduce((n, l) => n + 2 * (l.getLength() / 0.4 + 7), 0), express = carries((root.userData.country as Country).express, 'coast'), sails = round(express, seaway, { size: 0.62 }), red = kit.live(root), south = round(red, fairway(seaways.fjord, { height, size: 1.3 }), { size: 0.62 }); vehicles.fjordLine(kit, red); red.children[0].scale.multiplyScalar(2.9)
     const boats = [
-      { g: ship(kit, root, 'cat'), s: 0.75, w: 0.045, c: sail([61.12, 6.0], [61.13, 6.4]) },
-      { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.1, c: sail([61.12, 6.55], [61.19, 6.55]) }, { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.085, c: sail([59.93, 5.55], [59.84, 5.85]) }, { g: ship(kit, root, 'ferry'), s: 0.5, w: 0.09, c: lane([[6.95, -0.6], [7.3, 0], [7.6, 0.75]]) },
+      { g: ships.fastCat(kit, kit.live(root), 'fjord1', 0.62), s: 0.75, w: 0.045, c: sail([61.12, 6.0], [61.13, 6.4]) },
+      { g: ships.carFerry(kit, kit.live(root), 'Vangsnes–Hella–Dragsvik', 0.85), s: 0.5, w: 0.1, c: sail([61.12, 6.55], [61.19, 6.55]) }, { g: ships.carFerry(kit, kit.live(root), 'Skjersholmane–Ranavik', 0.85), s: 0.5, w: 0.085, c: sail([59.93, 5.55], [59.84, 5.85]) }, { g: ships.carFerry(kit, kit.live(root), 'Kinsarvik–Utne', 0.85), s: 0.5, w: 0.09, c: lane([[6.95, -0.6], [7.3, 0], [7.6, 0.75]]) },
     ]
     for (const { c } of boats) for (let k = 0; k <= 30; k++) { const p = c.getPointAt(k / 30); taken.push([p.x, p.z, 0.16]) }
     // Each waterfall looks for the steepest side near its real place, down to a fjord if there is one, on a side that we can see, and not where a boat comes by.
@@ -140,7 +140,7 @@ export default defineScene(place, {
     const clouds = [[61.9, 7.4, 1.1], [60.3, 7.6, 1.2], [59.5, 6.6, 1.0]].map(([a, b, s]) => { const [x, z] = at(a, b); return { g: kit.cloud(root, x, 4.4 + s * 0.5, z, s), x } })
     every((t) => {
       // The ferries are the same at both ends and never turn. The fast boat swings round slowly where it lies.
-      sails(t)
+      sails(t); { const u = (t % around) - 40; south(u > 0 && u < 113 ? u : 113) } // the ship to Stavanger comes in when the quay in Bergen is free
       boats.forEach(({ g, s, w, c }, i) => { const q = t * w * TAU * 0.5 + i * 1.3, k = 0.5 - 0.5 * Math.cos(q), d = c.getTangentAt(k); c.getPointAt(k, g.position); g.position.y = 0.012 * Math.sin(t * 1.7 + i); g.rotation.y = Math.atan2(-d.z, d.x) + (i < 1 ? Math.PI * (1 - ramp(Math.sin(q), -0.35, 0.35)) : 0); g.scale.setScalar(s) })
       const k0 = 0.15 / long + (0.5 - 0.5 * Math.cos(t * 0.045)) * (1 - 1.2 / long)
       cars.forEach((g, i) => { const k = k0 + (i * 0.3) / long, p = rail.curve.getPointAt(k), ka = k - 0.12 / long, kb = k + 0.12 / long, a = rail.curve.getPointAt(Math.max(0, ka)), b = rail.curve.getPointAt(Math.min(1, kb)), ya = over(ka), yb = over(kb); g.position.set(p.x, Math.max(over(k), (ya + yb) / 2), p.z); g.rotation.set(0, Math.atan2(-(b.z - a.z), b.x - a.x), Math.atan2(yb - ya, Math.hypot(b.x - a.x, b.z - a.z)), 'YXZ') })

@@ -3,6 +3,7 @@ import { defineScene } from '@/core/types'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import { bearSign, polarBear } from './animals'
 import place from './location'
+import { airliner } from '@/locations/norway/air'
 
 type At = [t: number, x: number, z: number, face?: number]
 
@@ -274,7 +275,7 @@ export default defineScene(place, {
     kit.path(root, stone, [[-3.9, -3], [-4.6, -3.1], [-5.3, -3.35]], 0.24, { y: G + 0.018 }); kit.path(root, stone, [[4.7, -4], [4.92, -5.4], [5, -7], [5.15, -8.9]], 0.2, { y: G + 0.02 })
     // The airport, on the point by the fjord. Now and then a plane comes in, and leaves again.
     const strip = kit.group(root, 8.8, G, 0.22); strip.rotation.y = 0.17; kit.box(strip, '#6d757c', 2, 0.02, 0.36); for (let i = 0; i < 6; i++) kit.box(strip, '#ffffff', 0.16, 0.004, 0.025, -0.8 + i * 0.32, 0.02, 0); kit.box(strip, '#3e6f97', 0.5, 0.16, 0.16, -0.5, 0, -0.3); kit.box(strip, '#e9f0f4', 0.54, 0.03, 0.2, -0.5, 0.16, -0.3); kit.box(strip, '#e8722e', 0.09, 0.34, 0.09, -0.16, 0, -0.3); kit.box(strip, kit.window, 0.11, 0.07, 0.11, -0.16, 0.25, -0.3)
-    const plane = kit.live(strip); kit.ball(plane, '#f7fafb', 0.27, 0, 0.09, 0, 0.05, 0.05); kit.box(plane, '#dfe5e8', 0.09, 0.012, 0.5, 0, 0.075, 0); kit.box(plane, '#dfe5e8', 0.06, 0.012, 0.2, -0.22, 0.11, 0); kit.cut(plane, '#1f3468', [[-0.27, 0.1], [-0.16, 0.1], [-0.22, 0.24], [-0.28, 0.24]], 0.014)
+    const plane = kit.live(strip); airliner(kit, plane, 'sas', 0.6, { wheels: true })
     // A boat goes round the fjord, and a team of huskies round their yard.
     const tour = new T.CatmullRomCurve3([[3.5, 1.25], [5.4, 1.35], [7.2, 1.7], [6.9, 2.5], [5.4, 2.7], [4.4, 3.7], [3.7, 3.6], [3.7, 2.4]].map(([x, z]) => new T.Vector3(x, 0.03, z)), true), cutter = kit.boat(root, 0, 0, { len: 0.95, color: '#1f4e79' }), dir = new T.Vector3()
     const yard = kit.live(root, -6.15, G, -3.7), husky = (p: T.Object3D, c: string, x: number, y: number, z: number) => { const g = kit.live(p, x, y, z); kit.ball(g, c, 0.1, 0, 0.12, 0, 0.055, 0.05); kit.ball(g, '#f4f4f2', 0.05, 0.1, 0.17, 0, 0.045, 0.042); kit.ball(g, c, 0.042, 0.09, 0.19, 0, 0.036, 0.04); kit.ball(g, '#241d22', 0.012, 0.152, 0.17, 0); for (const q of [-1, 1]) { kit.cone(g, c, 0.014, 0.04, 0.08, 0.21, q * 0.025, 4); for (const u of [-0.06, 0.06]) kit.rod(g, '#f4f4f2', [u, 0.1, q * 0.03], [u, 0.01, q * 0.03], 0.012) } kit.tube(g, c, [[-0.09, 0.14, 0], [-0.14, 0.2, 0], [-0.1, 0.24, 0]], 0.016); return g }
@@ -564,7 +565,7 @@ export default defineScene(place, {
     const kx = 11, kz = -4.6
     const brick = kit.group(root, kx + 0.1, G + 0.8, kz - 1.35)
     kit.block(brick, '#b5674a', 1.25, 1.15, 0.65, 0, 0, { roof: '#e9f0f4', floors: 3 }); kit.box(brick, '#e9c13b', 1.29, 0.1, 0.69, 0, 0.36, 0); kit.sign(brick, 'БАРЕНЦБУРГ', 0.17, 0, 1.31, 0.34, { bg: '#a63a3a', ink: '#fff6df', font: '700 80px Arial, sans-serif' })
-    const den = kit.live(root, kx, G, kz); kit.box(den, '#a88a6c', 0.5, 0.2, 0.34); kit.box(den, '#8a6f58', 0.52, 0.03, 0.36, 0, 0.17, 0)
+    const den = kit.live(root, kx, G, kz); kit.box(den, '#a88a6c', 0.5, 0.2, 0.34); kit.box(den, '#8a6f58', 0.52, 0.034, 0.36, 0, 0.17, 0)
     const cat = kit.live(den, 0, 0.2, 0), ginger = '#ef8a2c'; cat.scale.setScalar(1.15)
     kit.lathe(cat, ginger, [[0, 0], [0.13, 0], [0.12, 0.12], [0.07, 0.24], [0, 0.27]], 0, 0, 0, 12); kit.ball(cat, '#fff2dc', 0.06, 0, 0.12, 0.08, 0.09, 0.05)
     for (const s of [-1, 1]) { kit.ball(cat, '#fff2dc', 0.035, s * 0.05, 0.02, 0.12, 0.025); kit.box(cat, '#c4631a', 0.05, 0.02, 0.12, s * 0.1, 0.13, 0) }

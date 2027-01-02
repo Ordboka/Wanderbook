@@ -3,12 +3,12 @@ import { defineScene, type LocationInfo } from '@/core/types'
 import type { World3D } from '@/engine/world'
 import { TAU, dice, lerp, ramp } from '@/engine/ease'
 import type { P2 } from '@/engine/kit'
-import * as vehicles from '@/locations/norway/vehicles'
 import { coast } from './coast'
 import { inland } from './inland'
 import { ALFOT, EID, KRAAK, LOEN, MALOY, R, SELJA, SQUEEZE, TURN, at, fairway, height, hornindal, land } from './land'
 import { ground, tarn, trail } from './parts'
 import place from './location'
+import * as ships from '../../ships'
 
 type Ids = typeof place extends LocationInfo<infer K> ? K : never
 export type Nordfjord = World3D<Ids>
@@ -77,7 +77,7 @@ export default defineScene(place, {
     const cruise = kit.live(root), hull: P2[] = [[-0.62, -0.13], [0.4, -0.13], [0.7, 0], [0.4, 0.13], [-0.62, 0.13]]
     kit.area(cruise, '#22406b', hull, { y: -0.05, h: 0.17, soft: false }); for (let i = 0; i < 3; i++) { kit.box(cruise, kit.window, 0.95 - i * 0.1, 0.035, 0.225 - i * 0.02, -0.12, 0.12 + i * 0.085, 0); kit.box(cruise, '#ffffff', 0.98 - i * 0.1, 0.05, 0.24 - i * 0.02, -0.12, 0.155 + i * 0.085, 0) } kit.box(cruise, '#e2b04a', 0.14, 0.15, 0.1, -0.35, 0.37, 0)
     sail(cruise, [...fairway.slice(4, 9), [10.6, 1.65]], 95, 60, 0.012, 0.9)
-    const ferry = kit.live(root); vehicles.carFerry(kit, ferry, 'fjord1', 0.5)
+    const ferry = kit.live(root); ships.carFerry(kit, ferry, 'Anda–Lote', 0.5)
     // It has a bow at both ends, so it never turns: it rests at one quay, crosses, and rests at the other.
     const dock: [P2, P2] = [[0.48, 1.22], [2.34, 2.28]], way = Math.atan2(-(dock[1][1] - dock[0][1]), dock[1][0] - dock[0][0])
     for (const [[x, z], s] of [[dock[0], -1], [dock[1], 1]] as [P2, number][]) { const q = kit.group(root, x, 0, z); q.rotation.y = way; kit.box(q, '#b9b4a8', 0.3, 0.1, 0.2, s * 0.42, -0.03, 0); kit.box(q, '#8b8780', 0.36, 0.012, 0.1, s * 0.44, 0.075, 0) }
