@@ -15,7 +15,7 @@ export function sights({ kit, root, sound, sparks, act }: Stage) {
 
   // ---------- the biggest Dala horse ----------
   {
-    const s = spot('horse'), g = kit.live(root, s.x, s.y, s.z), giant = kit.live(g, 0.05, 0.1, -0.3), big = dalaHorse(kit, giant, 1.5); big.rotation.y = 0
+    const s = spot('horse'), g = kit.live(root, s.x, s.y, s.z), giant = kit.live(g, 0.05, 0.1, -0.3), big = dalaHorse(kit, giant, 1.5); big.rotation.y = 0; giant.name = 'giant horse'
     kit.disk(g, '#b9b4aa', 0.8, 0.12, 0.05, -0.02, -0.3, 0.76, 26); kit.disk(g, '#7fae4c', 0.62, 0.02, 0.05, 0.095, -0.3, 0.6, 26)
     const flock = kit.live(g), little = dalaHorse(kit, flock, 0.44, { parts: true }), log = kit.live(flock), others = [0, 1, 2].map(() => dalaHorse(kit, flock, 0.3)), knife = kit.live(flock), brush = kit.live(flock)
     kit.box(log, '#d2a870', 0.5, 0.5, 0.17); kit.box(log, '#a97c4a', 0.51, 0.05, 0.175, 0, 0.45, 0)

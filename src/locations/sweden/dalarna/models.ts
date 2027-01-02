@@ -11,8 +11,8 @@ function carve(kit: Kit, p: T.Object3D, paint: Paint, outline: [number, number][
   const v = outline.map(([a, b]) => new T.Vector2(a, b)), g = new T.ExtrudeGeometry(new T.Shape(smooth ? new T.SplineCurve([...v, v[0]]).getPoints(60).slice(0, -1) : v), { depth: depth - 0.07, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.035, bevelSegments: 2 }).translate(0, 0, -(depth - 0.07) / 2)
   return kit.mesh(p, g, paint, x, y, z)
 }
-/** A Dala horse, 1.15 tall at size 1. Looks along +x. `bare` is fresh wood; `coat` holds the red and `flowers` the pattern, so that a show can put them on. */
-export function dalaHorse(kit: Kit, p: T.Object3D, size = 1, { parts = false } = {}) {
+/** A Dala horse, 1.15 tall at size 1. Looks along +x. `bare` is fresh wood; `coat` holds the red and `flowers` the pattern, so that a show can put them on. Most are red, but not all: `paint` is the colour of the coat. */
+export function dalaHorse(kit: Kit, p: T.Object3D, size = 1, { parts = false, paint = RED } = {}) {
   const g = kit.live(p); g.scale.setScalar(size)
   const make = (on: T.Object3D, paint: string, fat = 1) => {
     const o = kit.group(on, 0, 0, 0); if (fat !== 1) o.scale.set(1.005, 1.003, fat)
@@ -22,12 +22,12 @@ export function dalaHorse(kit: Kit, p: T.Object3D, size = 1, { parts = false } =
   }
   const wood = parts ? kit.live(g) : g, coat = parts ? kit.live(g) : g, flowers = parts ? kit.live(g) : g
   if (parts) make(wood, '#dcb883')
-  make(coat, RED, parts ? 1.04 : 1)
+  make(coat, paint, parts ? 1.04 : 1)
   const side = 0.187
   for (const s of [-1, 1]) {
     const z = s * side, petal = (x: number, y: number, a: number, long: number, c: string) => { const q = kit.ball(flowers, c, long, x + Math.cos(a) * long, y + Math.sin(a) * long, z, long * 0.36, 0.012); q.rotation.z = a }
     // The saddle.
-    const saddle = kit.cut(flowers, BLUE, [[-0.2, 0.7], [0.1, 0.72], [0.13, 0.5], [0.04, 0.4], [-0.14, 0.4], [-0.22, 0.5]], 0.012, 0, 0, z); saddle.name = 'saddle'
+    const saddle = kit.cut(flowers, paint === RED ? BLUE : RED, [[-0.2, 0.7], [0.1, 0.72], [0.13, 0.5], [0.04, 0.4], [-0.14, 0.4], [-0.22, 0.5]], 0.012, 0, 0, z); saddle.name = 'saddle'
     kit.cut(flowers, YELLOW, [[-0.16, 0.67], [0.07, 0.69], [0.09, 0.52], [0.02, 0.44], [-0.12, 0.44], [-0.18, 0.52]], 0.016, 0, 0, z)
     kit.cut(flowers, GREEN, [[-0.13, 0.64], [0.05, 0.66], [0.06, 0.53], [0, 0.47], [-0.1, 0.47], [-0.14, 0.54]], 0.02, 0, 0, z)
     for (let i = 0; i < 6; i++) petal(-0.04, 0.565, (i / 6) * TAU, 0.032, '#ffffff'); kit.ball(flowers, YELLOW, 0.022, -0.04, 0.565, z + s * 0.012, 0.022, 0.012)
