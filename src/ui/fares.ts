@@ -1,12 +1,12 @@
 // The tickets for the journeys. Each has a design of its own, after the app or the colours of whoever runs it: names and colours, never a logo.
-// Seen in the apps of Vy and Go-Ahead Nordic, and on the pages of SJ Nord. For the others it is the ship.
+// Seen in the apps of Vy, Go-Ahead Nordic and SJ, and on the pages of SJ Nord, Snälltåget and Destination Gotland. For the others it is the ship.
 import type { Place } from '@/core/registry'
 import { arrives, clock, leaves, type Voyage } from '@/core/voyage'
 import { h } from './dom'
 import { times } from './patterns'
-import { c, l, p, peak, r } from './stickers/kit'
+import { c, fir, l, p, peak, r } from './stickers/kit'
 import './fares.css'
-import { atb, hill, ruter, skibladner, skyss } from './fares-local'
+import { atb, caves, hill, ostgota, ruter, skane, skibladner, skyss, sl, vasttrafik } from './fares-local'
 
 export interface Fare { voyage: Voyage; land: Place; legs: boolean[]; when?: Date; says: string; go(): void }
 /** What a design gets: the two ends, the hours, the day it was earned ("31. des. 2026"), and one mark for each leg. */
@@ -38,23 +38,35 @@ const views = {
   roros: r(0, 0, 200, 112, '#cfe0ea') + p('M0 70q40-30 76-6t124-8v60H0z', '#6d5a50') + p('M112 92V42h22v50z', '#f7f4ec') + p('M110 42l13-24 13 24z', '#3a3f4a') + r(119, 50, 8, 8, '#3a3f4a') + p('M134 92V62h40v30z', '#f7f4ec') + p('M132 63l8-13h28l8 13z', '#3a3f4a') + times(3, (i) => p(`M${144 + i * 10} 84v-12q2-4 4 0v12z`, '#6f8797')) + times(4, (i) => p(`M${i * 26 - 4} 98V80l13-10 13 10v18z`, ['#a5432f', '#c98a35', '#7a4a2c', '#96382c'][i]) + r(5 + i * 26, 84, 7, 7, '#fbf1d8')) + r(0, 96, 200, 16, '#f2f6f8'),
   // Trollveggen, and the bridge at Kylling.
   rauma: r(0, 0, 200, 112, '#bfdde2') + p('M58 86L84 30l8 8 8-24 9 12 8-20 10 18 9-10 8 22 9-6 30 56z', '#5f6d78') + p('M100 14l9 12-5 26-10 18zM117 6l10 18-6 40-9-20zM136 14l8 22-8 34-6-24z', '#4a5762') + p('M0 60q40 0 66 26H0zM200 66q-30 2-50 20h50z', '#4d7a4c') + r(0, 84, 200, 28, '#4d7a4c') + p('M0 104q100-10 200 4v6H0z', '#3fb0ae') + p('M20 76h120v28h-10q-1-14-9-14t-9 14h-10q-2-22-22-22t-22 22H58q-1-14-9-14t-9 14H20z', '#b9b2a4') + r(44, 67, 56, 8, '#2b3f73', 'rx="3"') + r(48, 69, 48, 3, '#dfe9f2'),
+  // The lake, and the one who lives in it.
+  jamtland: r(0, 0, 200, 112, '#f4cfa6') + c(56, 40, 12, '#fff0cf') + p('M0 62q50-26 92-6t108-8v24H0z', '#5a7d86') + times(9, (i) => fir(8 + i * 24, 72, 20 + ((i * 7) % 12), i % 2 ? '#2c5b4c' : '#37705a')) + r(0, 70, 200, 42, '#3c8296') + times(3, (i) => p(`M${86 + i * 24} 94q10-18 20 0z`, '#2f5c3f')) + p('M74 94q-2-22 8-30l12 2q-2 5-9 5-4 8 0 23z', '#2f5c3f') + c(85, 67, 1.3, '#fff') + l('M14 90h26M150 104h30M46 102h22', '#bfe0e2', 1.6),
 }
 
 /** By the id of the voyage. */
 export const designs: Record<string, (t: Print) => string> = {
-  'tram-oslo': ruter, 'tram-bergen': skyss, 'tram-trondheim': atb, skibladner, 'metro-oslo': hill,
+  'tram-oslo': ruter, 'tram-bergen': skyss, 'tram-trondheim': atb, 'tram-goteborg': vasttrafik, 'tram-stockholm': sl, skibladner, 'metro-oslo': hill, 'metro-stockholm': caves, 'tram-norrkoping': ostgota, 'tram-lund': skane,
   // Vy: the ticket as it lies in the app, on their green with the long curves.
   bergen: ({ v, from, to, out, there, date, marks }) => `${sweep(['#ffffff14', '#ffffff1c', '#ffffff12'])}<div class="paper-white"><header><b>Vy tog</b><span>${v.own}</span></header><strong>${from} → ${to}</strong><p>${clockIcon}${date ? `${date} ` : ''}kl. ${out}–${there}</p><p>${personIcon}1 voksen</p></div><div class="scan">${code(v.id)}<span class="legs">${marks}</span></div>`,
+  // The same company once more, as a message on a phone that is asleep.
+  gothenburg: ({ v, from, to, out, there, date, marks }) => `${sweep(['#ffffff0c', '#ffffff10', '#ffffff0a'])}<div class="lock"><small>${date || 'Any day now'}</small><time>${out}</time><span class="legs">${marks}</span></div><div class="note"><header><b>Vy</b><small>now</small></header><strong>${from} to ${to}</strong><p>Your train goes by ${v.through} and is there at ${there}. Tickets, please.</p></div>`,
   // Go-Ahead: pale blue, with a bite at each side.
   sorland: ({ from, to, out, there, date, marks }) => `<header><b>Sørtoget</b><small>${date || 'Enkeltbillett'}</small></header><div class="ends"><span><small>${from}</small><b>${out}</b></span><span class="legs">${marks}</span><span><small>${to}</small><b>${there}</b></span></div><div class="foot"><small>Reisende</small><b>1 voksen</b></div>`,
   ...Object.fromEntries(Object.entries(views).map(([id, view]) => [id, nord(view)])),
+  // SJ: where we are on the map, and the sheet that comes up from below.
+  stockholm: ({ from, to, out, there, date, marks, legs }) => `${svg(500, 56, r(0, 0, 500, 56, '#a9d8f5') + p('M0 0h476q-24 12-6 26t-14 30H84Q92 44 62 40T60 18Q40 12 0 18z', '#cfeabf') + p('M196 40q24-20 46-8t18 24h-64zM296 40q14-8 22 0t-6 12-16-12z', '#a9d8f5') + p('M140 0q-14 16 4 28t-10 28', 'none', 'stroke="#9aa79a" stroke-width="1.500" stroke-dasharray="4 3"') + way([[66, 28], [128, 14], [200, 26], [276, 30], [340, 16], [436, 20]], legs, '#14a83c', '#8a8f8a', 3.5, 4.2), 'back', 'none')}<div class="sheet"><strong>${from}–${to}</strong><span class="legs">${marks}</span><p><b>${out}</b><small>${date}</small><b>${there}</b></p></div>`,
+  // SJ by night. The windows are lit one by one.
+  night: ({ from, to, out, there, date, marks }) => `${svg(500, 112, times(46, (i) => c(((i * i * 31 + i * 97) % 280) + 215, (i * i * 13 + i * 41) % 72, 0.7 + (i % 3) * 0.4, '#fff', 'opacity=".8"')) + p('M452 14a17 17 0 1 0 14 28 20 20 0 0 1-14-28z', '#ffe9a8') + p('M0 92q80-30 170-10t170-8 160 0v40H0z', '#101a33'), 'back')}<header><b>SJ</b><small>Night train${date ? ` · ${date}` : ''}</small></header><strong>${from}–${to}</strong><p>${out} <i></i> ${there}</p><div class="cars"><span class="legs">${marks}</span></div>`,
+  // Snälltåget: red, and letters from an older time.
+  malmo: ({ from, to, out, there, date, marks }) => `<header>Snälltåget</header><div class="pair"><fieldset><legend>Från</legend><b>${from}</b><small>${out}</small></fieldset><fieldset><legend>Till</legend><b>${to}</b><small>${there}</small></fieldset></div><div class="foot"><span class="legs">${marks}</span><small>${date || 'Enkel biljett'}</small></div>`,
   // The coastal ship: the coast itself, with every port.
   coast: ({ from, to, out, date, legs }) => `${svg(500, 62, p('M0 62L40 50 88 54 120 38 152 44 196 32 240 40 262 24 300 32 340 18 384 26 420 10 470 16 500 6V62z', '#6d8290') + p('M0 62L70 58 140 50 210 52 280 40 350 42 420 28 500 26V62z', '#3b4650') + way([[24, 46], [70, 50], [98, 38], [130, 42], [168, 34], [222, 40], [252, 28], [290, 35], [322, 22], [372, 28], [404, 13], [440, 20], [478, 11]], legs, '#e8493c', '#dfe6ea', 3, 3.6), 'back', 'none')}<div class="hull"><small>Kystruten</small><strong>${from} <i>til</i> ${to}</strong><p>${out} · 7 dager · 13 havner</p></div><small class="day">${date}</small>`,
   // Fjord Line: the side of the ship, with a porthole for the leg.
   fjord: ({ from, to, out, there, date, marks }) => `<div class="decks"><small>Fjord Line</small><small>${date || 'Boardingkort'}</small></div><div class="side"><b>${from}</b><span class="legs">${marks}</span><b>${to}</b><time>${out}</time><i>5½ timer til sjøs</i><time>${there}</time></div><div class="sea"></div>`,
+  // Destination Gotland: the form where it is booked, and the two flags.
+  gotland: ({ from, to, out, there, date, marks }) => `<header><b>Destination Gotland</b><i class="flags"></i></header><div class="form"><span><small>→ Avresa</small><b>${from}</b> ${out}</span><span><small>Ankomst</small><b>${to}</b> ${there}</span></div><div class="foot"><small>1 vuxen${date ? ` · ${date}` : ''}</small><span class="legs">${marks}</span></div>`,
 }
 const plain = ({ v, from, to, out, there, date, marks }: Print) => `<header><b>${v.name}</b><small>${date}</small></header><strong>${from} → ${to}</strong><p>${out}–${there}</p><span class="legs">${marks}</span>`
-const TONGUE: Record<string, string> = { norway: 'nb' }
+const TONGUE: Record<string, string> = { norway: 'nb', sweden: 'sv' }
 
 /** Until all the legs are done it is pale, and says how to get on. */
 export function fare({ voyage: v, land, legs, when, says, go }: Fare) {
