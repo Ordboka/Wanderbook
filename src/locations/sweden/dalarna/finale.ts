@@ -12,7 +12,7 @@ import { clear, hush, nameOn, reach, shore } from './stage'
 const YARD = [2.85, 0.76], TURN = -0.571, ALONG = [Math.cos(TURN), -Math.sin(TURN)], MID: [number, number] = [-2.6, -4.45], PAINT = '#e2521f', BLUE = '#3f78c8', CHIPS = ['#ecd2a0', '#e6c793']
 
 export default defineFinale({
-  text: 'Workshops in the village of Nusnäs by Lake Siljan have made Dala horses since 1928. Each one passes through several pairs of hands: one carves it, one dips it in paint, one adds the flowers. So no two are quite alike. They come in many colours, but the best known is red.',
+  text: 'Workshops in the village of Nusnäs by Lake Siljan have made Dala horses since 1928. Each one passes through several pairs of hands: one carves it, one dips it in paint, one adds the flowers. No two are quite alike. They come in many colours, but red is best known.',
   source: 'https://nilsolsson.se/en/our-craftsmanship/',
 
   // One horse is carved in Nusnäs, dives into the paint, gets its flowers and neighs. The doors of the workshop fly open and the rest of the stock comes out, over the workbench, once around the real lake and up into the forests of the north, where they line up as the name. One is missing: it overslept, and nobody has painted it. So the painter runs after it with the bucket. And the giant in Avesta, who has stood still since 1989, cannot help jumping for joy. That is felt all the way to the north.
