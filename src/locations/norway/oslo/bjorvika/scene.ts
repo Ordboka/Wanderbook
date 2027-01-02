@@ -79,7 +79,7 @@ export default defineScene(place, {
     // Dronning Eufemias gate, over the river and on towards the old town. The other roads leave it at both ends.
     const along = (lat: number, lon: number, f: (g: T.Object3D) => void, turn = GRID) => { const [x, z] = spot(lat, lon), g = kit.group(root, x, G, z); g.rotation.y = turn; f(g) }
     const road = (pts: P2[], w: number, y = 0.02) => { kit.path(root, '#a9abad', pts, w, { y: G + y }); const c = kit.path(root, '#f4f3ee', pts, 0.035, { y: G + y + 0.008 }).curve; c.arcLengthDivisions = 400; return c }
-    const street = road([[-10.4, -15.3], [-9.6, -15.1], [-8.2, -14.85], [-7, -14.62], [-5.4, -14.22], [-2.8, -13.35], [0.6, -12.25], [3.5, -11.25], [6.6, -9.75], [8.7, -8.5], [10.9, -6.8], [12.4, -5.6], [14.5, -4.1], [17.4, -3.1], [18.1, -2.95]], 0.95, 0.03)
+    const street = road([[-10.4, -15.3], [-9.6, -15.1], [-8.2, -14.85], [-7, -14.62], [-5.4, -14.22], [-2.8, -13.35], [0.6, -12.25], [3.5, -11.25], [6.6, -9.75], [8.7, -8.5], [10.9, -6.8], [12.4, -5.6], [14.5, -4.1], [17.4, -3.1], [18.1, -2.95]], 0.95, 0.033)
     const south = road([[11.9, -5.8], [11.55, -3], [10.8, 0.4], [10.05, 3], [9.2, 5.4], [8.5, 7.5], [8.25, 9.3], [8.3, 11], [8, 12.7], [6.4, 14.3], [5.3, 16.8], [4.95, 17.9]], 0.7, 0.028) // Kong Håkon 5.s gate
     const west = road([[-8.3, -14.75], [-9.15, -13], [-10.7, -10.8], [-12.6, -8.2], [-14.6, -6.1], [-16.9, -4.9], [-17.7, -4.6]], 0.6, 0.028)
     for (const s of [-0.16, 0.16]) for (const r of [-0.055, 0.055]) kit.path(root, '#6d7074', Array.from({ length: 40 }, (_, i): P2 => { const v = street.getPointAt(i / 39), d = street.getTangentAt(i / 39); return [v.x - d.z * (s + r), v.z + d.x * (s + r)] }), 0.02, { y: G + 0.042 })
@@ -715,7 +715,7 @@ export default defineScene(place, {
     const under = kit.group(root, OFF, 0, -OFF), bore = kit.group(under, 0, D, 0) // it follows the rim of the island, which has its middle elsewhere
     strip(bore, '#c3cbce', 9.6, 11.25, -0.95, 0.3); strip(bore, '#c3cbce', 9.6, 11.4, -1.85, 0.22); strip(bore, '#56616b', 9.8, 11.3, -1.64, 0.03); strip(bore, '#f4efe0', 10.98, 11.02, -1.62, 0.02); strip(bore, '#f0dcae', 10.4, 10.62, -1.65, 0.72)
     strip(bore, kit.lit('#fff0b8'), 10.62, 10.68, -1.1, 0.07)
-    for (let i = 0; i <= 10; i++) { const a = lerp(A0, A1, i / 10) * Math.PI / 180, m = kit.box(bore, '#aab4b9', i % 10 ? 0.09 : 0.35, 1.2, i % 10 ? 0.12 : 0.95, Math.cos(a) * (i % 10 ? 11.28 + DEEP : 10.9 + DEEP), -1.85, Math.sin(a) * (i % 10 ? 11.28 + DEEP : 10.9 + DEEP)); m.rotation.y = -a + Math.PI / 2 }
+    for (let i = 0; i <= 10; i++) { const a = lerp(A0, A1, i / 10) * Math.PI / 180, m = kit.box(bore, '#aab4b9', i % 10 ? 0.09 : 0.35, 1.19, i % 10 ? 0.12 : 0.95, Math.cos(a) * (i % 10 ? 11.28 + DEEP : 10.9 + DEEP), -1.85, Math.sin(a) * (i % 10 ? 11.28 + DEEP : 10.9 + DEEP)); m.rotation.y = -a + Math.PI / 2 }
     const paints = ['#e4553d', '#f0b23c', '#f7f6f2', '#4bb0a0', '#36506e', '#8a5a9e']
     const ride = (g: T.Object3D, deg: number, r: number, y: number, dir = 1) => { const a = deg * Math.PI / 180; g.position.set(Math.cos(a) * r, y, Math.sin(a) * r); g.rotation.y = -Math.atan2(dir * Math.cos(a), -dir * Math.sin(a)) }
     const below = paints.map((c, i) => ({ g: kit.car(under, c), i }))

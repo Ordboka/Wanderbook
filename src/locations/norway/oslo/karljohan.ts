@@ -40,7 +40,7 @@ export function karlJohan(kit: Kit, root: T.Object3D, G: number, { to, turn }: R
     kit.box(uni, '#cfc6b4', w + 0.05, 0.05, d + 0.05, x, 0, z); kit.box(uni, cream, w, h, d, x, 0.04, z); kit.box(uni, trim, w + 0.05, 0.035, d + 0.05, x, h + 0.03, z); kit.box(uni, slate, w - 0.04, 0.06, d - 0.04, x, h + 0.06, z)
     for (const [k, face] of windows) for (const y of [0.13, 0.33]) kit.box(uni, kit.window, face ? 0.012 : 0.06, 0.12, face ? 0.06 : 0.012, face ? x + face * (w / 2 + 0.004) : x + k, y, face ? z + k : z + d / 2 + 0.004)
   }
-  kit.box(uni, '#ded3bb', 2.15, 0.055, 0.86, 0, 0, 0.3)
+  kit.box(uni, '#ded3bb', 2.15, 0.06, 0.86, 0, 0, 0.3)
   wing(0, -0.28, 1.25, 0.4, 0.52, [-0.52, -0.38, -0.24, 0.24, 0.38, 0.52].map((k) => [k, 0]))
   for (const s of [-1, 1]) wing(s * 0.95, 0.27, 0.36, 0.72, 0.44, [...[-0.24, -0.08, 0.08, 0.24].map((k): [number, -1 | 1] => [k, s < 0 ? 1 : -1]), [-0.08, 0], [0.08, 0]])
   kit.box(uni, trim, 0.56, 0.06, 0.16, 0, 0.03, 0); for (let i = 0; i < 6; i++) kit.disk(uni, trim, 0.021, 0.42, -0.22 + i * 0.088, 0.09, 0.04, 0.018, 8)

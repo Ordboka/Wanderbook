@@ -13,7 +13,7 @@ export function landmarks(kit: Kit, root: T.Object3D, tones = PALE) {
     /** The hill in St. Hanshaugen with its tower. */
     tower: (x: number, z: number, y = 0) => { kit.hill(root, x, z, 1.9, 0.9, { colors: [green, ground], seed: 3 }); kit.disk(root, wall, 0.32, 1.1 + y, x, 0.8, z, 0.27, 10); kit.cone(root, dark, 0.38, 0.45, x, 1.9 + y, z, 10) },
     /** The old grain silo on Grünerløkka. */
-    silo: put((g) => { for (let i = 0; i < 6; i++) kit.disk(g, i % 2 ? wall : wall2, 0.36, 1.9, ((i % 3) - 1) * 0.62, 0, Math.floor(i / 3) * 0.62 - 0.31, 0.36, 12) }),
+    silo: put((g) => { for (let i = 0; i < 6; i++) kit.disk(g, i % 2 ? wall : wall2, 0.36, i % 2 ? 1.9 : 1.904, ((i % 3) - 1) * 0.62, 0, Math.floor(i / 3) * 0.62 - 0.31, 0.36, 12) }),
     /** The glass house in the garden on Tøyen. */
     glass: put((g) => { for (const [z, w, h] of [[-0.95, 0.8, 0.45], [0, 1, 0.75], [0.95, 0.8, 0.45]]) { kit.box(g, wall, w, h, 0.9, 0, 0, z); kit.ball(g, wall2, 0.45, 0, h, z, 0.3) } }),
     /** The tall hotel at the end of Grønland. */

@@ -101,7 +101,7 @@ it(path, async () => {
     const looks = pieces.map(({ m, on, at, g, up }, k) => {
       let o: T.Object3D | null = up; while (o?.visible) o = o.parent
       const w = new T.Matrix4().multiplyMatrices(on.matrixWorld, at), look = m.material
-      if (o || !m.visible || !look.color || look.transparent || Math.abs(w.determinant()) < 1e-9) return
+      if (o || !m.visible || !look.visible || !look.color || look.transparent || Math.abs(w.determinant()) < 1e-9) return
       const c = new T.Mesh(g, new T.MeshBasicMaterial({ side: T.DoubleSide })); c.matrixWorld.copy(w); solid.push(c); return { w, look, g, k }
     })
     for (const one of looks) {

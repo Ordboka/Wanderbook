@@ -187,40 +187,45 @@ function head(kit: Kit, o: P, f: Face, c: Front, { a, h, w, deep, way = 1, to }:
   return { g, plate, signs: signs.length > 1 ? signs : [] }
 }
 
+/** How much wider each layer of paint, glass and doors is than the one under it. With less, the two flicker when the map turns. */
+const COAT = 0.0024
+
 /** A carriage of a real type, from FORMS. */
 function typed(kit: Kit, o: P, c: RailLivery, f: Shape, { len, h, w, y = 0, arm: wire, to }: Size, front: boolean, rear: boolean) {
   if (f.decks) h *= 1.24
   const signs: P[] = []
-  const a = len / 2, D = Math.min(h * (f.front.at(-1)?.[0] ?? 0), len * 0.45), l = rear ? a - D : a, r = front ? a - D : a, mid = (r - l) / 2, long = r + l
-  const side = (color: Parameters<Kit['box']>[1], from: number, to: number, up: number, high: number, out: number) => kit.box(o, color, to - from, h * high, w * out, (from + to) / 2, h * up, 0)
-  side(c.body, -l, r, 0, 1, 1)
-  if (c.art) c.art.forEach(([color, shape], i) => kit.cut(o, color, shape.map(([u, v]): [number, number] => [mid + ((rear && !front ? -u : u) * long) / 2, v * h]), w * (1.006 + i * 0.003)))
+  const a = len / 2, D = Math.min(h * (f.front.at(-1)?.[0] ?? 0), len * 0.45), l = rear ? a - D : a, r = front ? a - D : a, mid = (r - l) / 2, long = r + l, art = c.art?.length ?? 0
+  /** `coat` counts the layers from the body, and the art is under all but that. */
+  const side = (color: Parameters<Kit['box']>[1], from: number, to: number, up: number, high: number, coat: number) => kit.box(o, color, to - from, h * high, w + (art + coat) * COAT, (from + to) / 2, h * up, 0)
+  // A little longer than what is painted on it, where no front hides the end.
+  { const [from, to] = [rear ? -l : -l - COAT, front ? r : r + COAT]; kit.box(o, c.body, to - from, h, w, (from + to) / 2, 0, 0) }
+  if (c.art) c.art.forEach(([color, shape], i) => kit.cut(o, color, shape.map(([u, v]): [number, number] => [mid + ((rear && !front ? -u : u) * long) / 2, v * h]), w + (i + 1) * COAT))
   for (const way of [...(front ? [1] : []), ...(rear ? [-1] : [])]) {
     const { g, signs: own } = head(kit, o, { ...f, ...(f.lamps ? { sign: 0.925 } : {}), ...c.face }, { ...c, nose: c.nose ?? c.body, low: !!f.lamps }, { a, h, w, deep: D, way, to }); signs.push(...own)
     if (f.gate) { kit.box(g, '#8d9399', h * 0.04, h * 0.7, w * 0.4, a + h * 0.01, h * 0.14, 0); kit.box(g, DARK, h * 0.05, h * 0.3, w * 0.3, a + h * 0.012, h * 0.48, 0) }
     if (f.lamps) kit.box(g, kit.glow('#ffb84a', '#ffd98a'), h * 0.04, h * 0.07, w * 0.4, a - h * 0.075, h * 0.89, 0)
   }
   // From the bottom up: skirt, line, band, windows, doors.
-  if (c.skirt) side(c.skirt, -l, r, 0, 0.17, 1.014)
-  if (c.chin) side(c.chin, -l, r, 0.005, 0.115, 1.014)
-  if (c.lower) side(c.lower, -l, r, 0, 0.36, 1.01)
-  if (c.upper) side(c.upper, -l, r, 0.5, 0.49, 1.01)
-  if (c.line) side(c.line, -l, r, 0.17, 0.045, 1.014)
+  if (c.skirt) side(c.skirt, -l, r, 0, 0.17, 2)
+  if (c.chin) side(c.chin, -l, r, 0.005, 0.115, 3)
+  if (c.lower) side(c.lower, -l, r, 0, 0.36, 1)
+  if (c.upper) side(c.upper, -l, r, 0.5, 0.49, 1)
+  if (c.line) side(c.line, -l, r, 0.17, 0.045, 3)
   const pad = h * 0.1, up = f.decks ? 0.17 : f.low ? 0.36 : 0.46, high = f.decks ? 0.22 : f.low ? 0.44 : 0.3
-  if (c.band) side(c.band, -l, r, up - 0.07, high + 0.14, 1.014)
-  if (f.panes) { const n = Math.max(3, Math.round(f.panes * Math.min(1, long / len + 0.1))), step = (long - pad * 2) / n; for (let i = 0; i < n; i++) side(kit.window, -l + pad + (i + 0.14) * step, -l + pad + (i + 0.86) * step, up, high, 1.03) }
-  else side(kit.window, -l + pad * (rear ? 0.2 : 1), r - pad * (front ? 0.2 : 1), up, high, 1.03)
-  if (f.decks) for (let i = 0; i < 7; i++) side(kit.window, -l + pad + ((long - pad * 2) / 7) * (i + 0.1), -l + pad + ((long - pad * 2) / 7) * (i + 0.9), 0.66, 0.2, 1.03)
+  if (c.band) side(c.band, -l, r, up - 0.07, high + 0.14, 2)
+  if (f.panes) { const n = Math.max(3, Math.round(f.panes * Math.min(1, long / len + 0.1))), step = (long - pad * 2) / n; for (let i = 0; i < n; i++) side(kit.window, -l + pad + (i + 0.14) * step, -l + pad + (i + 0.86) * step, up, high, 4) }
+  else side(kit.window, -l + pad * (rear ? 0.2 : 1), r - pad * (front ? 0.2 : 1), up, high, 4)
+  if (f.decks) for (let i = 0; i < 7; i++) side(kit.window, -l + pad + ((long - pad * 2) / 7) * (i + 0.1), -l + pad + ((long - pad * 2) / 7) * (i + 0.9), 0.66, 0.2, 4)
   const door = Math.min(len * (f.low ? 0.13 : 0.075), h * (f.low ? 0.62 : 0.42)), paint = c.doors ?? c.ends ?? c.body
-  for (const u of f.doors) { const x = mid + u * long * (front || rear ? 0.92 : 1); side(paint, x - door / 2, x + door / 2, 0.05, f.decks ? 0.5 : 0.82, 1.045); for (const v of f.low ? [-1, 1] : [0]) side(kit.window, x + v * door * 0.24 - door * (f.low ? 0.17 : 0.26), x + v * door * 0.24 + door * (f.low ? 0.17 : 0.26), f.decks ? 0.24 : 0.42, f.decks ? 0.24 : 0.34, 1.055); if (c.bars) for (const v of [-0.5, -0.04, 0.04, 0.5]) side(c.bars, x + v * door - h * 0.012, x + v * door + h * 0.012, 0.07, 0.78, 1.06) }
+  for (const u of f.doors) { const x = mid + u * long * (front || rear ? 0.92 : 1); side(paint, x - door / 2, x + door / 2, 0.05, f.decks ? 0.5 : 0.82, 5); for (const v of f.low ? [-1, 1] : [0]) side(kit.window, x + v * door * 0.24 - door * (f.low ? 0.17 : 0.26), x + v * door * 0.24 + door * (f.low ? 0.17 : 0.26), f.decks ? 0.24 : 0.42, f.decks ? 0.24 : 0.34, 7); if (c.bars) for (const v of [-0.5, -0.04, 0.04, 0.5]) side(c.bars, x + v * door - h * 0.012, x + v * door + h * 0.012, 0.07, 0.78, 8) }
   for (const t of [c.text ?? []].flat()) {
     // In the widest gap between the doors, under the windows.
     const back = rear && !front, cuts = [-l, ...f.doors.flatMap((u) => { const x = mid + u * long * (front || rear ? 0.92 : 1); return [x - door / 2, x + door / 2] }), r], gaps = cuts.flatMap((x, i) => (i % 2 ? [] : [[x, cuts[i + 1]]])), [from, to] = gaps.reduce((m, g) => (g[1] - g[0] > m[1] - m[0] + (back ? -1e-6 : 1e-6) ? g : m)), floor = c.skirt ? 0.19 : 0.05, high = t.high ?? Math.min(0.2, up - floor - 0.03), v = t.up ?? (floor + up - 0.01) / 2
-    words(kit, o, t.say, h * high, t.at === undefined ? (from + to) / 2 + (c.slash ? long * (back ? 0.12 : -0.12) : 0) : mid + ((back ? -t.at : t.at) * long) / 2, h * v, w * 1.05, { ink: t.ink, bg: t.on ?? c.lower ?? c.body, font: t.font, most: (to - from) * 0.8 })
+    words(kit, o, t.say, h * high, t.at === undefined ? (from + to) / 2 + (c.slash ? long * (back ? 0.12 : -0.12) : 0) : mid + ((back ? -t.at : t.at) * long) / 2, h * v, w + (art + 7) * COAT, { ink: t.ink, bg: t.on ?? c.lower ?? c.body, font: t.font, most: (to - from) * 0.8 })
   }
-  if (c.slash) { const u = front ? r - h * 0.5 : rear ? -l + h * 0.5 : r - h * 0.45; kit.cut(o, c.slash, [[u - h * 0.28, 0], [u - h * 0.08, 0], [u + h * 0.32, h], [u + h * 0.12, h]], w * 1.05) }
+  if (c.slash) { const u = front ? r - h * 0.5 : rear ? -l + h * 0.5 : r - h * 0.45; kit.cut(o, c.slash, [[u - h * 0.28, 0], [u - h * 0.08, 0], [u + h * 0.32, h], [u + h * 0.12, h]], w + (art + 6) * COAT) }
   // The roof, and the rubber between the carriages.
-  side(c.roof, -l + h * 0.04, r - h * 0.04, 0.97, 0.09, 0.86)
+  kit.box(o, c.roof, long - h * 0.08, h * 0.09, w * 0.86, mid, h * 0.97, 0)
   if (f.box) for (const u of [-0.3, 0.02, 0.32]) kit.box(o, '#7f888b', long * 0.2, h * 0.13, w * 0.6, mid + u * long, h * 1.05, 0)
   if (!f.box && !f.ribs && f.front.length) for (const u of wire ? [-0.36, 0.36] : [-0.25, 0.25]) kit.box(o, '#868d92', long * 0.2, h * 0.07, w * 0.56, mid + u * long, h * 1.05, 0)
   if (f.ribs) for (let i = 0; i < f.ribs; i++) if (!wire || Math.abs((i + 0.5) / f.ribs - 0.5) > 0.2) kit.box(o, '#6f767b', h * 0.07, h * 0.05, w * 0.6, mid + ((i + 0.5) / f.ribs - 0.5) * long * 0.9, h * 1.05, 0)
@@ -365,29 +370,31 @@ const COACH: Face = { front: [[0.3, 0, 0.95], [0, 0.12, 1], [0, 0.42, 1], [0.35,
 /** A bus in the colours of the county. `y` is the bottom of the body; the wheels stand on 0. A long bus is two halves: `joint` -1 is the front one, 1 the one behind. People get on at +z, the right-hand side. `to` is the line and where it ends, for a bus that comes back two of them, and `says` changes from one to the other. */
 export function bus(kit: Kit, g: P, name: Bus | BusLivery, { len, h, w, y = 0.05, x = 0, joint = 0, to }: Size & { joint?: -1 | 0 | 1 }) {
   tag(g, typeof name === 'string' ? name : 'bus')
-  const c: BusLivery = typeof name === 'string' ? BUS[name] : name, a = len / 2, o = kit.group(g, x, y, 0), r = Math.min(h * 0.24, y + h * 0.16), ahead = joint !== 1, behind = joint !== -1, nose = c.front ?? c.body, deep = h * 0.16, e = ahead ? a - deep : a
-  const side = (color: string, shape: [number, number][], wide: number) => kit.cut(o, color, shape.map(([u, v]): [number, number] => [Math.min(u * a, e), v * h]), w * wide)
+  const c: BusLivery = typeof name === 'string' ? BUS[name] : name, a = len / 2, o = kit.group(g, x, y, 0), r = Math.min(h * 0.24, y + h * 0.16), ahead = joint !== 1, behind = joint !== -1, nose = c.front ?? c.body, deep = h * 0.16, e = ahead ? a - deep : a, art = c.art?.length ?? 0
+  /** Half the width, so many coats from the body. */
+  const out = (coat: number) => (w + coat * COAT) / 2
+  const side = (color: string, shape: [number, number][], coat: number, back = -Infinity) => kit.cut(o, color, shape.map(([u, v]): [number, number] => [Math.max(back, Math.min(u * a, e + COAT)), v * h]), out(coat) * 2)
   kit.box(o, c.body, a + e, h, w, (e - a) / 2)
-  if (c.skirt) kit.box(o, c.skirt, a + e, h * 0.14, w * 1.012, (e - a) / 2, 0, 0)
-  if (c.slash) for (const u of [-0.32, -0.22]) kit.cut(o, c.slash, [[u * len, 0], [u * len + len * 0.05, 0], [u * len + len * 0.05 + h * 0.6, h], [u * len + h * 0.6, h]], w * 1.014)
-  if (c.rear && behind) side(c.rear, [[-1.005, 0], [-0.3, 0], [-0.55, 1], [-1.005, 1]], 1.014)
-  if (c.front && ahead) side(c.front, [[1, 0], [0.62, 0], [0.42, 1], [1, 1]], 1.014)
-  if (c.art) c.art.forEach(([color, shape], i) => side(color, shape, 1.016 + i * 0.003))
-  kit.box(o, kit.window, len * 0.93 - (ahead ? deep * 0.7 : 0), h * 0.38, w * 1.03, len * 0.01, h * 0.5, 0)
-  for (const u of [-0.3, -0.13, 0.03, 0.22, 0.35]) kit.box(o, '#1d222a', len * 0.014, h * 0.39, w * 1.034, u * len, h * 0.495, 0)
-  if (c.mark) kit.box(o, c.mark, len * 0.24, h * 0.16, w * 1.034, -len * 0.12, h * 0.22, 0)
-  for (const u of ahead ? [0.4, 0.1] : [0.1]) { kit.box(o, '#1d222a', len * 0.1, h * 0.84, w * 0.02, u * len, h * 0.05, w * 0.512); for (const v of [-1, 1]) kit.box(o, kit.window, len * 0.036, h * 0.7, w * 0.02, u * len + v * len * 0.023, h * 0.13, w * 0.518) }
-  for (const t of [c.text ?? []].flat()) for (const s of [-1, 1]) { const m = word(kit, o, t.say, h * (t.high ?? 0.2), t.at === undefined ? -len * (s > 0 ? 0.08 : 0.01) : (s > 0 && t.at > 0.55 ? 0.28 : t.at / 2) * len, h * (t.up ?? 0.28), s * w * 0.516, { ink: t.ink, bg: t.on ?? c.body, font: t.font, most: len * (s > 0 ? 0.24 : 0.36) }); if (m && s < 0) m.rotation.y = Math.PI }
+  if (c.skirt) kit.box(o, c.skirt, a + e, h * 0.14, out(1) * 2, (e - a) / 2, 0, 0)
+  if (c.slash) for (const u of [-0.32, -0.22]) kit.cut(o, c.slash, [[u * len, 0], [u * len + len * 0.05, 0], [u * len + len * 0.05 + h * 0.6, h], [u * len + h * 0.6, h]], out(2) * 2)
+  if (c.rear && behind) side(c.rear, [[-1.005, 0], [-0.3, 0], [-0.55, 1], [-1.005, 1]], 2)
+  if (c.front && ahead) side(c.front, [[1, 0], [0.62, 0], [0.42, 1], [1, 1]], 2)
+  if (c.art) c.art.forEach(([color, shape], i) => side(color, shape, 3 + i, ((art - i) * COAT) / 2 - a))
+  kit.box(o, kit.window, len * 0.93 - (ahead ? deep * 0.7 : 0), h * 0.38, out(art + 4) * 2, len * 0.01, h * 0.5, 0)
+  for (const u of [-0.3, -0.13, 0.03, 0.22, 0.35]) kit.box(o, '#1d222a', len * 0.014, h * 0.39, out(art + 5) * 2, u * len, h * 0.495, 0)
+  if (c.mark) kit.box(o, c.mark, len * 0.24, h * 0.16, out(art + 5) * 2, -len * 0.12, h * 0.22, 0)
+  for (const u of ahead ? [0.4, 0.1] : [0.1]) { kit.box(o, '#1d222a', len * 0.1, h * 0.84, w * 0.02, u * len, h * 0.05, out(art + 6) - w * 0.01); for (const v of [-1, 1]) kit.box(o, kit.window, len * 0.036, h * 0.7, w * 0.02, u * len + v * len * 0.023, h * 0.13, out(art + 7) - w * 0.01) }
+  for (const t of [c.text ?? []].flat()) for (const s of [-1, 1]) { const m = word(kit, o, t.say, h * (t.high ?? 0.2), t.at === undefined ? -len * (s > 0 ? 0.08 : 0.01) : (s > 0 && t.at > 0.55 ? 0.28 : t.at / 2) * len, h * (t.up ?? 0.28), s * out(art + 6), { ink: t.ink, bg: t.on ?? c.body, font: t.font, most: len * (s > 0 ? 0.24 : 0.36) }); if (m && s < 0) m.rotation.y = Math.PI }
   if (ahead) {
     const { g: front, plate } = head(kit, o, { ...COACH, ...(c.mask ? { mask: [0.15, 0.5, 0.97, 0.02, 0] as Pane } : {}), ...c.face }, { nose, name: [c.name ?? []].flat().map((n) => (c.mask ? { on: DARK, ...n } : n)) }, { a, h, w, deep })
     for (const s of [-1, 1]) { kit.rod(front, '#23272e', [a - deep, h * 0.96, s * w * 0.5], [a + h * 0.06, h * 0.84, s * w * 0.57], h * 0.018); kit.box(front, '#23272e', h * 0.07, h * 0.2, w * 0.08, a + h * 0.05, h * 0.66, s * w * 0.57) }
     // The sign over the driver, and a small one beside the door.
-    const all = [to ?? []].flat(), signs = all.map((say) => { const q = all.length > 1 ? kit.live(o) : kit.group(o), p = plate(0.87, 0, 0.042); q.add(p.parent!); word(kit, p, say, h * 0.17, 0, 0, 0, { ink: AMBER, bg: DARK, lit: true, most: w * 0.84 }); word(kit, q, say, h * 0.1, len * 0.25, h * 0.82, w * 0.519, { ink: AMBER, bg: '#1d222a', lit: true, most: len * 0.17 }); return q })
+    const all = [to ?? []].flat(), signs = all.map((say) => { const q = all.length > 1 ? kit.live(o) : kit.group(o), p = plate(0.87, 0, 0.042); q.add(p.parent!); word(kit, p, say, h * 0.17, 0, 0, 0, { ink: AMBER, bg: DARK, lit: true, most: w * 0.84 }); word(kit, q, say, h * 0.1, len * 0.25, h * 0.82, out(art + 8), { ink: AMBER, bg: '#1d222a', lit: true, most: len * 0.17 }); return q })
     if (signs.length > 1) { g.userData.signs = signs; says(g, 0) }
   }
   if (behind) { kit.box(o, '#1b2029', len * 0.01, h * 0.34, w * 0.78, -a, h * 0.54, 0); kit.box(o, '#1b2029', len * 0.008, h * 0.1, w * 0.5, -a, h * 0.14, 0); for (const v of [-1, 1]) kit.box(o, kit.glow('#ff5a3c', '#b3261e'), len * 0.012, h * 0.2, w * 0.08, -a, h * 0.2, v * w * 0.43) }
   kit.box(o, c.roof ?? c.body, a + e - h * 0.1, h * 0.07, w * 0.9, (e - a) / 2, h, 0); kit.box(o, '#8b9297', len * 0.24, h * 0.07, w * 0.6, -len * 0.18, h * 1.06, 0)
-  for (const u of [-0.29, 0.27]) for (const s of [-1, 1]) { kit.disk(o, '#22202b', r, w * 0.1, u * len, r - y, s * w * 0.48 - w * 0.05, r, 12).rotation.x = Math.PI / 2; kit.disk(o, '#aeb4b9', r * 0.48, w * 0.02, u * len, r - y, s * w * 0.535 - w * 0.01, r * 0.48, 8).rotation.x = Math.PI / 2 }
+  for (const u of [-0.29, 0.27]) for (const s of [-1, 1]) { kit.disk(o, '#22202b', r, w * 0.1, u * len, r - y, s * (w * 0.48 + art * COAT * 0.5) - w * 0.05, r, 12).rotation.x = Math.PI / 2; kit.disk(o, '#aeb4b9', r * 0.48, w * 0.02, u * len, r - y, s * (w * 0.535 + art * COAT * 0.5) - w * 0.01, r * 0.48, 8).rotation.x = Math.PI / 2 }
   return g
 }
 /** Turns the signs of a bus or a carriage with two places to go: 0 is the first of them, and 1 the other. A train that backs out again needs no help: each end has its own. */
@@ -401,6 +408,7 @@ export const coastalShip = (kit: Kit, g: P) => void coastal(kit, g, 0.52)
 /** A quay for a big ship, `long` along x and `wide` deep: stone or timber, with bollards along the side of the ship, which is +z. Its top is at `top`. */
 export function quay(kit: Kit, root: P, x: number, z: number, turn: number, long: number, wide: number, top: number, color = '#b3ada1') {
   const g = kit.group(root, x, 0, z), side = wide / 2, n = Math.max(2, Math.round(long / 0.7)); g.rotation.y = turn
+  top += 0.005 // the town behind it often ends at the same height
   kit.box(g, color, long, top + 0.15, wide, 0, -0.15, 0); kit.box(g, '#6d675e', long + 0.02, 0.05, 0.03, 0, top - 0.09, side)
   for (let i = 0; i < n; i++) kit.disk(g, '#3a3b42', 0.045, 0.09, ((i + 0.5) / n - 0.5) * long, top, side - 0.09, 0.035, 8)
   return g

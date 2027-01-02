@@ -58,7 +58,7 @@ export default defineScene(place, {
     kit.area(root, '#98bd77', [...shore.slice(6), ...border.toReversed()], { h: G, soft: false }) // from the Lysaker river, along the fjord, and back through the forest
     // Everything inside the edge of the forest is built on. From Lysaker over Røa and Kjelsås to the Grorud valley, and down to Nordstrand.
     const built = real.trim(([[59.9125, 10.637], [59.92, 10.6], [59.947, 10.62], [59.957, 10.66], [59.96, 10.69], [59.966, 10.725], [59.966, 10.762], [59.957, 10.79], [59.953, 10.83], [59.968, 10.885], [59.966, 10.95], [59.93, 10.95], [59.922, 10.87], [59.908, 10.85], [59.888, 10.85], [59.86, 10.835], [59.845, 10.8], [59.8506, 10.787], [59.8685, 10.785], [59.8775, 10.7765], [59.89, 10.7705], [59.901, 10.763], [59.906, 10.76], [59.915, 10.73], [59.912, 10.705], [59.9185, 10.69], [59.9205, 10.676], [59.917, 10.662]] as [number, number][]).map(([a, b]) => flat(a, b))).map(grow)
-    kit.area(root, '#b9ca97', built, { y: G - 0.045, h: 0.055, soft: false })
+    kit.area(root, '#b9ca97', built, { y: G - 0.045, h: 0.051, soft: false })
     const town = along([59.9088, 10.7215], [59.9106, 10.729], [59.9112, 10.7345], [59.9085, 10.7358], [59.906, 10.7385], [59.9055, 10.7435], [59.9068, 10.7465], [59.909, 10.7495], [59.9088, 10.7545], [59.907, 10.759], [59.904, 10.764], [59.906, 10.772], [59.914, 10.779], [59.923, 10.772]).concat([[12.8, -8.6], [13.7, -10.8], [13.7, -13], [12, -15.4], [9.5, -16.6], [6, -16.8], [2, -16.6], [0, -16.4], [-0.6, -14.8], [-3, -13.6]], along([59.931, 10.72], [59.929, 10.71], [59.92, 10.7], [59.915, 10.7035], [59.9115, 10.713]))
     kit.area(root, '#c3baa8', town, { y: G - 0.04, h: 0.06 })
     // The Akerselva, from the lake in the forest to the fjord beside the opera.

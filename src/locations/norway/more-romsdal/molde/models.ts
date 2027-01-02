@@ -44,7 +44,7 @@ export function stadium(kit: Kit, p: T.Object3D) {
   const stand = (len: number, x: number, z: number, turn: number) => {
     const q = kit.group(g, x, 0, z); q.rotation.y = turn // the seats look towards +z
     for (let i = 0; i < 4; i++) kit.box(q, i % 2 ? blue : '#3f74c4', len, 0.1 + i * 0.09, 0.09, 0, 0, -0.05 - i * 0.085)
-    kit.box(q, granite, len + 0.06, 0.66, 0.1, 0, -0.05, -0.42); kit.box(q, kit.window, len - 0.06, 0.12, 0.11, 0, 0.3, -0.425)
+    kit.box(q, granite, len + 0.06, 0.66, 0.1, 0, -0.05, -0.42); kit.box(q, kit.window, len - 0.06, 0.12, 0.12, 0, 0.3, -0.42)
     kit.box(q, roof, len + 0.1, 0.035, 0.52, 0, 0.62, -0.23).rotation.x = -0.09
   }
   stand(1.76, 0, -0.5, 0); stand(1.76, 0, 0.5, Math.PI); stand(0.94, -0.86, 0, Math.PI / 2); stand(0.94, 0.86, 0, -Math.PI / 2)

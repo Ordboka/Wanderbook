@@ -254,7 +254,7 @@ export default defineScene(place, {
     kit.area(fort, '#a9c983', west(wider(STAR, 0.72), river1), { soft: false, y: -0.02, h: 0.045 }); kit.area(fort, calm, west(wider(STAR, 0.5), river1), { soft: false, h: 0.045 })
     { // the ramparts: a ring of grass with stone at its foot
       const ringOf = (o: P2[], i: P2[], h: number, c: string) => { const v = ([a, b]: P2) => new T.Vector2(a, -b), s = new T.Shape(o.map(v)); s.holes.push(new T.Path(i.map(v))); kit.mesh(fort, new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2), c) }
-      ringOf(wider(STAR, 0.05), wider(STAR, -0.3), 0.16, '#9b958c'); ringOf(STAR, wider(STAR, -0.27), 0.36, '#7fb05c'); ringOf(wider(STAR, -0.12), wider(STAR, -0.27), 0.4, '#a6c980')
+      ringOf(wider(STAR, 0.05), wider(STAR, -0.3), 0.16, '#9b958c'); ringOf(STAR, wider(STAR, -0.27), 0.36, '#7fb05c'); ringOf(wider(STAR, -0.12), wider(STAR, -0.275), 0.4, '#a6c980')
     }
     kit.area(fort, '#cfc4b0', wider(STAR, -0.28), { soft: false, h: 0.06 })
     const cottages = ['#f0c763', '#fffdf6', '#c8604a', '#e9b98a', '#8fb0a8', '#f7f1df', '#d98e62', '#e3d28a']
@@ -264,7 +264,7 @@ export default defineScene(place, {
     for (const [x, z] of [[0.85, -0.6], [-1.35, 1.35], [0.72, 0.42]]) kit.tree(fort, x, z, 0.4, 0.05)
     // The gate on the land side, with a drawbridge that still can.
     kit.box(fort, '#9b958c', 0.42, 0.42, 0.34, 1.12, 0, 0); kit.box(fort, '#3a2f35', 0.44, 0.24, 0.17, 1.12, 0.02, 0); kit.box(fort, tile, 0.46, 0.06, 0.38, 1.12, 0.42, 0)
-    kit.path(fort, '#cfc4b0', [[1.72, 0], [2.4, -0.1], [2.9, -0.75], [3.32, -1.12]], 0.2, { y: 0.045 })
+    kit.path(fort, '#cfc4b0', [[1.72, 0], [2.4, -0.1], [2.9, -0.75], [3.32, -1.12]], 0.2, { y: 0.048 })
     const draw = kit.live(town, 1.32, 0.09, 0); kit.box(draw, wood, 0.46, 0.035, 0.22, 0.23, -0.02, 0); for (const s of [-1, 1]) kit.rod(draw, '#33394a', [0.02, 0.02, s * 0.1], [0.44, 0.02, s * 0.1], 0.012)
     const guns = ([[1.45, -1.2, 0.55, 0.62], [1.45, 1.15, 0.55, -0.62], [-0.75, -1.8, 0, 0], [-0.75, 1.75, 0, 0]] as number[][]).map(([x, z]) => { const g = kit.live(town, x, 0.36, z); g.rotation.y = z < 0 ? -Math.PI / 2 + 0.05 : Math.PI / 2 - 0.05; const m = kit.live(g); kit.disk(m, '#2b2d36', 0.05, 0.3, 0, 0, 0, 0.035, 10).rotation.z = -Math.PI / 2; kit.box(m, wood, 0.16, 0.05, 0.12, 0.02, -0.06, 0); return { g, m } })
     guns[0].g.rotation.y = -1.05; guns[1].g.rotation.y = 1.05; guns[2].g.rotation.y = 1.9; guns[3].g.rotation.y = -1.9 // the two in the east look along the wall between them

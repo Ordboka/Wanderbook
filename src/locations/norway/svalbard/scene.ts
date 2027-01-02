@@ -565,7 +565,7 @@ export default defineScene(place, {
     const kx = 11, kz = -4.6
     const brick = kit.group(root, kx + 0.1, G + 0.8, kz - 1.35)
     kit.block(brick, '#b5674a', 1.25, 1.15, 0.65, 0, 0, { roof: '#e9f0f4', floors: 3 }); kit.box(brick, '#e9c13b', 1.29, 0.1, 0.69, 0, 0.36, 0); kit.sign(brick, 'БАРЕНЦБУРГ', 0.17, 0, 1.31, 0.34, { bg: '#a63a3a', ink: '#fff6df', font: '700 80px Arial, sans-serif' })
-    const den = kit.live(root, kx, G, kz); kit.box(den, '#a88a6c', 0.5, 0.2, 0.34); kit.box(den, '#8a6f58', 0.52, 0.03, 0.36, 0, 0.17, 0)
+    const den = kit.live(root, kx, G, kz); kit.box(den, '#a88a6c', 0.5, 0.2, 0.34); kit.box(den, '#8a6f58', 0.52, 0.034, 0.36, 0, 0.17, 0)
     const cat = kit.live(den, 0, 0.2, 0), ginger = '#ef8a2c'; cat.scale.setScalar(1.15)
     kit.lathe(cat, ginger, [[0, 0], [0.13, 0], [0.12, 0.12], [0.07, 0.24], [0, 0.27]], 0, 0, 0, 12); kit.ball(cat, '#fff2dc', 0.06, 0, 0.12, 0.08, 0.09, 0.05)
     for (const s of [-1, 1]) { kit.ball(cat, '#fff2dc', 0.035, s * 0.05, 0.02, 0.12, 0.025); kit.box(cat, '#c4631a', 0.05, 0.02, 0.12, s * 0.1, 0.13, 0) }

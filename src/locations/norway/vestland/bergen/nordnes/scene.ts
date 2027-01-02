@@ -139,7 +139,7 @@ export default defineScene(place, {
     const snout = kit.live(chest, 0.25, 0.47, 0); kit.ball(snout, brown, 0.115, 0, 0.02, 0); kit.ball(snout, '#8a6654', 0.062, 0.1, 0.03, 0); kit.ball(snout, '#1c1518', 0.026, 0.155, 0.055, 0)
     for (const s of [-1, 1]) { kit.ball(snout, '#1c1518', 0.02, 0.06, 0.07, s * 0.075); kit.ball(snout, brown, 0.024, -0.05, 0.03, s * 0.115); kit.ball(lion, brown, 0.08, 0.12, 0.03, s * 0.17, 0.025, 0.09); kit.ball(lion, brown, 0.1, -0.36, 0.04, s * 0.07, 0.025, 0.05) }
     const keeper = kit.person(aqua, bx + 4.5 + 1.12, 0, bz + 0.45, { coat: '#1f7fb0', trousers: '#2b3550', hair: '#e0b04a', size: 1.6, turn: -1.1 }), bucket = kit.live(aqua)
-    kit.disk(bucket, '#d9412f', 0.09, 0.18, 0, 0, 0, 0.13, 14); kit.disk(bucket, '#a9c3d0', 0.115, 0.02, 0, 0.16, 0); for (let i = 0; i < 3; i++) kit.ball(bucket, '#a9c3d0', 0.03, -0.05 + i * 0.05, 0.2, 0, 0.07, 0.02)
+    kit.disk(bucket, '#d9412f', 0.09, 0.18, 0, 0, 0, 0.13, 14); kit.disk(bucket, '#a9c3d0', 0.115, 0.023, 0, 0.16, 0); for (let i = 0; i < 3; i++) kit.ball(bucket, '#a9c3d0', 0.03, -0.05 + i * 0.05, 0.2, 0, 0.07, 0.02)
     const snacks = [0, 1].map(() => fish(aqua, 0.34))
     const lx = bx + 4.5, lz = bz + 0.35, kx = lx + 1.12, kz = lz + 0.1
     const splash = (x: number, y: number, z: number, n = 26) => () => { sound.hiss({ from: 1700, to: 500, dur: 0.4, vol: 0.16 }); sparks.burst([x, y, z], { n, colors: ['#ffffff', '#bfe6ee', '#8fd0e0'], up: 2, speed: 1.1 }) }

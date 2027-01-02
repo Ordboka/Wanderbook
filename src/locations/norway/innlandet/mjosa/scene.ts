@@ -164,7 +164,7 @@ export default defineScene(place, {
       for (const k of [0.12, 0.4, 0.68]) { const v = curve.getPoint(k); for (const s of [-1, 1]) kit.rod(arena, steel, [x + s * w * 0.35, 1.8, v.z + 0.1], [x + s * w * 0.35, v.y - 0.08, v.z], 0.05) }
       kit.box(arena, steel, w + 0.2, 0.45, 0.45, x, 6.5 * rise - 0.05, -10.4); kit.box(arena, kit.window, w + 0.22, 0.14, 0.47, x, 6.5 * rise + 0.13, -10.4); kit.box(arena, '#ffffff', w + 0.32, 0.07, 0.55, x, 6.5 * rise + 0.4, -10.4)
       const land = kit.cut(arena, white, [[-7.35, 0.6], [-7.35, 3.62 * rise], [-6.6, 3.4 * rise], [-5.8, 2.75 * lerp(1, rise, 0.7)], [-5, 2.02], [-4.4, 1.65], [-3.7, 1.47], [-2.7, 1.44], [-2.7, 0.6]], w + 0.75, x); land.rotation.y = -Math.PI / 2
-      for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const z = -6.7 + i * 0.42; kit.box(arena, i % 2 ? '#c8372d' : '#2b5f9e', 0.03, 0.12, 0.3, x + s * (w / 2 + 0.36), lerp(3.45 * rise, 1.7, ramp(z, -6.9, -4.4)), z) }
+      for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const z = -6.7 + i * 0.42; kit.box(arena, i % 2 ? '#c8372d' : '#2b5f9e', 0.03, 0.12, 0.3, x + s * (w / 2 + 0.363), lerp(3.45 * rise, 1.7, ramp(z, -6.9, -4.4)), z) }
       return curve
     }
     const slide = hillAt(0, 1, 0.62)

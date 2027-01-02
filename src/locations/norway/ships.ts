@@ -108,13 +108,13 @@ export function liner(kit: Kit, g: P, name: keyof typeof LINERS | Liner, len: nu
   ;(c.art ?? []).forEach(([color, shape], i) => { for (const s of [-1, 1]) kit.cut(o, color, shape, 0.01, 0, 0, s * (b + i * 0.002)) })
   const high = 0.075; let y = top
   c.decks.forEach(([from, to], i) => {
-    const w = 2 * (b - 0.006 - Math.max(0, i - 1) * 0.012), slope = 0.028; kit.cut(o, WHITE, [[from, y], [to, y], [to - slope, y + high], [from, y + high]], w); kit.box(o, '#d5dade', to - from - slope, 0.008, w + 0.012, (from + to - slope) / 2, y + high - 0.006, 0)
-    if (c.strips?.includes(i)) kit.box(o, DARK, to - from - 0.09, 0.034, w + 0.004, (from + to) / 2 - 0.02, y + 0.024, 0)
-    else { const n = Math.floor((to - from - 0.12) / 0.062); for (let k = 0; k < n; k++) kit.box(o, (k * 7 + i * 3) % 5 ? kit.window : kit.windowOff, 0.036, 0.032, w + 0.004, from + 0.07 + k * 0.062, y + 0.025, 0) }
+    const w = 2 * (b - 0.006 - Math.max(0, i - 1) * 0.012), slope = 0.028; kit.cut(o, WHITE, [[from, y], [to, y], [to - slope, y + high], [from, y + high]], w); kit.box(o, '#d5dade', to - from - slope + 0.006, 0.012, w + 0.014, (from + to - slope) / 2 - 0.003, y + high - 0.006, 0)
+    if (c.strips?.includes(i)) kit.box(o, DARK, to - from - 0.09, 0.034, w + 0.008, (from + to) / 2 - 0.02, y + 0.024, 0)
+    else { const n = Math.floor((to - from - 0.12) / 0.062); for (let k = 0; k < n; k++) kit.box(o, (k * 7 + i * 3) % 5 ? kit.window : kit.windowOff, 0.036, 0.032, w + 0.008, from + 0.07 + k * 0.062, y + 0.025, 0) }
     kit.box(o, i ? kit.window : DARK, 0.01, 0.032, w * 0.86, to - 0.014, y + 0.022, 0); y += high
   })
   // The bridge looks out over the sides, so they can see the quay.
-  kit.box(o, WHITE, 0.15, 0.078, b * 2 + 0.05, c.bridge, y, 0); kit.box(o, DARK, 0.156, 0.034, b * 2 + 0.056, c.bridge + 0.002, y + 0.03, 0); kit.box(o, WHITE, 0.17, 0.01, b * 2 + 0.06, c.bridge, y + 0.074, 0)
+  kit.box(o, WHITE, 0.15, 0.078, b * 2 + 0.05, c.bridge, y, 0); kit.box(o, DARK, 0.162, 0.034, b * 2 + 0.062, c.bridge, y + 0.03, 0); kit.box(o, WHITE, 0.172, 0.01, b * 2 + 0.072, c.bridge, y + 0.074, 0)
   const m = c.mast ?? 0.15; kit.rod(o, STEEL, [m, y, 0], [m - 0.02, y + 0.26, 0], 0.011); kit.rod(o, STEEL, [m - 0.013, y + 0.17, -0.06], [m - 0.013, y + 0.17, 0.06], 0.007); kit.ball(o, '#ffffff', 0.024, m + 0.08, y + 0.1, 0.05)
   { const f = c.funnel, wide = b * 0.9, q = f.lean ?? 0.05, a = f.at - f.long / 2, z = f.at + f.long / 2, at = (k: number): [number, number] => [a + q * 0.25 * k, z - q * k], ring = (from: number, to: number, color: string, out = 0) => { const [l, r] = at(from), [l2, r2] = at(to); kit.cut(o, color, [[l - out, y + f.high * from], [r + out, y + f.high * from], [r2 + out, y + f.high * to], [l2 - out, y + f.high * to]], wide + out * 2) }
     ring(0, 1, f.color); ring(0.8, 1.02, f.top ?? f.color, 0.004); if (f.band) ring(0.66, 0.8, f.band, 0.003); for (const s of [-1, 1]) kit.disk(o, '#22242a', 0.017, 0.035, f.at - 0.03, y + f.high, s * 0.03, 0.017, 8)
@@ -225,7 +225,7 @@ export function nesoddenBoat(kit: Kit, g: P, len: number) {
   for (const s of [-1, 1]) { kit.cut(o, '#1d2026', [[s * 0.8, 0.18], [s * 0.97, 0.19], [s * 1.0, 0.4], [s * 0.965, 0.4], [s * 0.92, 0.26]], 0.13); kit.cut(o, WHITE, [[s * 0.84, 0.2], [s * 0.93, 0.27], [s * 0.965, 0.4], [s * 0.94, 0.4]], 0.14) }
   words(kit, o, '#', 0.075, 0.5, 0.15, b * 2 + 0.008, { ink: '#b9c0c4', bg: WHITE }); words(kit, o, '#', 0.075, -0.5, 0.15, b * 2 + 0.008, { ink: '#b9c0c4', bg: WHITE })
   kit.box(o, '#cfd6da', 1.2, 0.012, b * 1.94, 0, 0.34, 0)
-  kit.cut(o, WHITE, [[-0.24, 0.35], [0.24, 0.35], [0.16, 0.48], [-0.16, 0.48]], b * 1.3); kit.cut(o, DARK, [[-0.212, 0.395], [0.212, 0.395], [0.178, 0.45], [-0.178, 0.45]], b * 1.3 + 0.008); kit.rod(o, STEEL, [0, 0.48, 0], [0, 0.72, 0], 0.011); kit.rod(o, STEEL, [0, 0.62, -0.07], [0, 0.62, 0.07], 0.007)
+  kit.cut(o, WHITE, [[-0.24, 0.35], [0.24, 0.35], [0.16, 0.48], [-0.16, 0.48]], b * 1.3); kit.cut(o, DARK, [[-0.219, 0.395], [0.219, 0.395], [0.185, 0.45], [-0.185, 0.45]], b * 1.3 + 0.008); kit.rod(o, STEEL, [0, 0.48, 0], [0, 0.72, 0], 0.011); kit.rod(o, STEEL, [0, 0.62, -0.07], [0, 0.62, 0.07], 0.007)
   return g
 }
 
@@ -256,7 +256,7 @@ export function islandBoat(kit: Kit, g: P, len: number) {
 export function riverBoat(kit: Kit, g: P, len: number) {
   tag(g, 'alvsnabben'); const o = kit.group(g), b = 0.28, blue = '#1f5fb4', arch: P2[] = Array.from({ length: 13 }, (_, i) => { const x = 0.86 - (i / 12) * 1.72; return [x, 0.15 + 0.25 * Math.cos((x / 0.86) * 1.35)] as P2 }); o.scale.setScalar(len / 2)
   skin(kit, o, blue, double(b, 1), -0.07, 0.13); kit.area(o, GREY, double(b, 0.95)(0.12), { y: 0.13, h: 0.005, soft: false })
-  for (const s of [-1, 1]) { kit.cut(o, WHITE, [[-0.86, 0.13], [0.86, 0.13], ...arch], 0.03, 0, 0, s * (b - 0.016)); kit.cut(o, DARK, [[-0.6, 0.2], [0.6, 0.2], [0.55, 0.285], [0.28, 0.33], [-0.28, 0.33], [-0.55, 0.285]], 0.034, 0, 0, s * (b - 0.016)); kit.tube(o, blue, arch.map(([x, y]) => [x, y + 0.008, s * (b - 0.016)]), 0.016) ; kit.cut(o, blue, [[s * 0.9, 0.12], [s * 0.94, 0.12], [s * 0.99, 0.25], [s * 0.96, 0.25]], b) }
+  for (const s of [-1, 1]) { kit.cut(o, WHITE, [[-0.86, 0.13], [0.86, 0.13], ...arch], 0.03, 0, 0, s * (b - 0.016)); kit.cut(o, DARK, [[-0.6, 0.2], [0.6, 0.2], [0.55, 0.285], [0.28, 0.33], [-0.28, 0.33], [-0.55, 0.285]], 0.04, 0, 0, s * (b - 0.016)); kit.tube(o, blue, arch.map(([x, y]) => [x, y + 0.008, s * (b - 0.016)]), 0.016) ; kit.cut(o, blue, [[s * 0.9, 0.12], [s * 0.94, 0.12], [s * 0.99, 0.25], [s * 0.96, 0.25]], b) }
   kit.box(o, WHITE, 1.1, 0.16, b * 1.84, 0, 0.13, 0); for (const s of [-1, 1]) kit.box(o, kit.window, 0.012, 0.09, b * 1.5, s * 0.552, 0.17, 0)
   kit.cut(o, WHITE, [[-0.2, 0.29], [0.2, 0.29], [0.15, 0.5], [-0.15, 0.5]], b * 1.1); kit.cut(o, '#22303c', [[-0.16, 0.5], [0.16, 0.5], [0.2, 0.6], [-0.2, 0.6]], b * 1.24); kit.box(o, blue, 0.43, 0.03, b * 1.36, 0, 0.6, 0); kit.box(o, blue, 0.34, 0.02, b * 1.26, 0, 0.485, 0); kit.rod(o, STEEL, [0, 0.62, 0], [0, 0.86, 0], 0.011)
   words(kit, o, 'ÄLVSNABBEN', 0.055, 0, 0.065, b * 2 + 0.012, { ink: '#ffffff', bg: blue })

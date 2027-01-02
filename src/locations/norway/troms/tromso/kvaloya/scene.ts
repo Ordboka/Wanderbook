@@ -122,7 +122,7 @@ export default defineScene(place, {
       const x = -1.35 + i * 0.45, y = edge(x) + 0.2
       kit.box(bridge, c, 0.12, 0.44, 0.03, x, y - 0.22, 0.33)
       const face = kit.disk(bridge, '#d9b45a', 0.17, 0.05, x, y, 0.34, 0.17, 18); face.rotation.x = Math.PI / 2
-      const dial = kit.disk(bridge, '#ffffff', 0.14, 0.06, x, y, 0.34, 0.14, 18); dial.rotation.x = Math.PI / 2
+      const dial = kit.disk(bridge, '#ffffff', 0.14, 0.066, x, y, 0.337, 0.14, 18); dial.rotation.x = Math.PI / 2
       const h = kit.live(bridge, x, y, 0.41); kit.box(h, '#22202b', 0.028, 0.12, 0.012); kit.box(h, '#22202b', 0.08, 0.028, 0.012, 0.035, -0.014, 0)
       return h
     })

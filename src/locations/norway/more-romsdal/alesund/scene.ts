@@ -136,7 +136,7 @@ export default defineScene(place, {
     const onStair = (k: number) => { const v = stair.getPoint(Math.min(0.9999, Math.max(0, k))); v.y = lerp(up(v.x, v.z) + 0.04, deck, ramp(k, 0.82, 1)); return v }
     /** Beside the steps instead of on them: `off` is how far down the hill. */
     const beside = (k: number, off: number) => { const v = onStair(k), y = v.y; v.x += 0.53 * off; v.z += 0.85 * off; v.y = lerp(y, up(v.x, v.z), ramp(Math.abs(off), 0.05, 0.16)); return v }
-    for (let i = 0; i <= 64; i++) { const v = onStair(i / 64), w = onStair(i / 64 + 0.01), s = kit.box(root, i % 2 ? '#f2ead8' : '#ddd3bf', 0.17, v.y - up(v.x, v.z) + 0.12, 0.09, v.x, up(v.x, v.z) - 0.12, v.z); s.rotation.y = Math.atan2(w.x - v.x, w.z - v.z) }
+    for (let i = 0; i <= 64; i++) { const v = onStair(i / 64), w = onStair(i / 64 + 0.01), s = kit.box(root, i % 2 ? '#f2ead8' : '#ddd3bf', i % 2 ? 0.17 : 0.174, v.y - up(v.x, v.z) + 0.12, 0.09, v.x, up(v.x, v.z) - 0.12, v.z); s.rotation.y = Math.atan2(w.x - v.x, w.z - v.z) }
     const climb = kit.live(root), runner = kit.person(climb, 0, 0, 0, { coat: '#ff5a3c', trousers: '#26304a', hair: '#e0b04a', size: 1.1 }), granny = kit.live(climb), old1 = doll(granny, '#7a5aa0', { skirt: '#4b3a5e', hair: '#e8e4dc' })
     kit.ball(old1, '#e8e4dc', 0.05, 0, 0.56, -0.03); const needles = kit.live(old1, 0, 0.27, 0.14); kit.box(needles, '#e2453a', 0.12, 0.12, 0.03, 0, -0.08, 0); for (const s of [-1, 1]) kit.rod(needles, '#f4f1ea', [s * 0.02, 0, 0], [s * 0.12, 0.1, 0.02], 0.01)
     const count = kit.live(climb), board = kit.sign(count, '418', 0.42, 0, 0, 0, { bg: '#c8372d', ink: '#ffffff', font: '800 96px system-ui, sans-serif' }); board.rotation.x = -0.2
@@ -298,7 +298,7 @@ export default defineScene(place, {
     const seapark = kit.live(root, 9.55, G, 8.65), pool = kit.glow('#2f8fc0', '#58bdec')
     // An open tank instead of a closed one, so that you can see what goes on inside.
     kit.box(seapark, '#8f8b82', 2, 0.07, 0.78); kit.box(seapark, pool, 1.8, 0.66, 0.05, 0, 0.07, -0.3); kit.box(seapark, '#e6d9b0', 1.8, 0.03, 0.62, 0, 0.07, 0)
-    for (const s of [-1, 1]) { kit.box(seapark, '#a39e92', 0.12, 0.78, 0.76, s * 0.94, 0, 0); kit.box(seapark, pool, 0.02, 0.6, 0.6, s * 0.87, 0.07, 0) }
+    for (const s of [-1, 1]) { kit.box(seapark, '#a39e92', 0.12, 0.78, 0.765, s * 0.942, 0, 0); kit.box(seapark, pool, 0.02, 0.6, 0.6, s * 0.87, 0.07, 0) }
     kit.box(seapark, '#a39e92', 2.2, 0.62, 0.3, 0, 0.2, -0.5); kit.box(seapark, '#5a4a42', 2.3, 0.07, 0.42, 0, 0.8, -0.52); kit.box(seapark, '#dff1f6', 1.76, 0.03, 0.03, 0, 0.72, 0.36)
     for (const [x, z, h] of [[-0.7, -0.15, 0.42], [-0.6, -0.2, 0.3], [0.68, -0.18, 0.38], [0.76, -0.05, 0.24]]) kit.cone(seapark, '#5f7f3a', 0.05, h, x, 0.09, z, 5)
     kit.ball(seapark, '#7f8580', 0.13, 0.45, 0.12, -0.15, 0.1); kit.ball(seapark, '#99a09a', 0.09, -0.4, 0.11, -0.1, 0.07)

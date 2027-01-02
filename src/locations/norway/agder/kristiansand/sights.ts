@@ -15,7 +15,7 @@ export const plan = (kit: Kit, b: T.Object3D, tone: string, len: number, k: numb
 export function fishquay({ kit, sound, sparks, act }: W, F: T.Object3D) {
   const g = kit.live(F)
   kit.box(g, '#b08a5c', 3.9, 0.1, 1.9, 0, -0.03, 0.25); for (let i = 0; i < 9; i++) kit.box(g, '#96724a', 0.02, 0.012, 1.9, -1.75 + i * 0.44, 0.07, 0.25); for (const x of [-1.8, -0.6, 0.6, 1.8]) kit.rod(g, '#7a5a3c', [x, -0.35, 1.1], [x, 0.22, 1.1], 0.05)
-  kit.box(g, '#a99184', 4.1, 0.28, 1.5, 0, -0.28, -1.15)
+  kit.box(g, '#a99184', 4.1, 0.28, 1.5, 0, -0.275, -1.15)
   for (const [x, c] of [[-1.35, '#b8402f'], [0, '#e2a63c'], [1.35, WHITE]] as const) kit.house(g, c, x, -1.24, { w: 1.1, d: 1, h: 0.85, y: 0, roof: '#54525c', chimney: false })
   // The stall: ice, prawns, crabs, and a tank with something alive in it.
   kit.box(g, '#e9eef0', 1.7, 0.34, 0.46, -0.25, 0.07, -0.1); kit.box(g, '#3b7ea1', 1.74, 0.05, 0.5, -0.25, 0.4, -0.1); kit.box(g, '#f4fbff', 1.6, 0.05, 0.4, -0.25, 0.43, -0.1)

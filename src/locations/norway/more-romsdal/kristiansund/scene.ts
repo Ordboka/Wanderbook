@@ -50,7 +50,7 @@ export default defineScene(place, {
     for (const { x, z, t, c, w } of wharves) {
       const g = kit.group(root, x, 0, z); g.rotation.y = t; const d = 0.72
       for (const u of [-1, 1]) for (const v of [0.3, 0.05]) kit.rod(g, '#5d4c3e', [u * (w / 2 - 0.03), -0.3, v], [u * (w / 2 - 0.03), 0.18, v], 0.025)
-      kit.box(g, '#8f8b84', w, up(x, z) + 0.2, d * 0.5, 0, -0.05, -d * 0.25); kit.house(g, c, 0, 0, { w, d, h: 0.5, floors: 2, y: Math.max(0.17, up(x, z) - 0.05), roof: ['#a4553f', '#5c5a60', '#8f4a38'][Math.floor(dice(x, z) * 3)], pitch: 0.55, chimney: false })
+      kit.box(g, '#8f8b84', w - 0.01, up(x, z) + 0.2, d * 0.5 - 0.005, 0, -0.05, -d * 0.25); kit.house(g, c, 0, 0, { w, d, h: 0.5, floors: 2, y: Math.max(0.17, up(x, z) - 0.05), roof: ['#a4553f', '#5c5a60', '#8f4a38'][Math.floor(dice(x, z) * 3)], pitch: 0.55, chimney: false })
       kit.rod(g, '#6b4a35', [0, 0.85, d / 2], [0, 0.85, d / 2 + 0.16], 0.02)
     }
     // A house by itself by the north coast of Nordlandet, as close to the airport as this map goes. Somebody in there is having coffee and a chat with a robot. Nobody counts it, and the window looks out over the sea.

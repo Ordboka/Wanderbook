@@ -278,7 +278,7 @@ export default defineScene(place, {
     // ---------- the football ground ----------
     const park = yard(-3.52, 0.14, ...at(67.2767, 14.3844), FACE, 1.15)
     const ground = kit.live(park, -3.52, G, 0.14)
-    kit.box(ground, '#4fa548', 1.9, 0.05, 1); for (let i = 0; i < 4; i++) kit.box(ground, '#5cb553', 0.24, 0.055, 1, -0.72 + i * 0.48); kit.box(ground, '#ffffff', 0.025, 0.06, 1); kit.ring(ground, '#ffffff', 0.17, 0.012, 0, 0.055, 0).rotation.x = Math.PI / 2
+    kit.box(ground, '#4fa548', 1.9, 0.05, 1); for (let i = 0; i < 4; i++) kit.box(ground, '#5cb553', 0.24, 0.055, 1.004, -0.72 + i * 0.48); kit.box(ground, '#ffffff', 0.025, 0.06, 1.008); kit.ring(ground, '#ffffff', 0.17, 0.012, 0, 0.055, 0).rotation.x = Math.PI / 2
     for (const s of [-1, 1]) { kit.rod(ground, '#ffffff', [s * 0.9, 0, -0.17], [s * 0.9, 0.24, -0.17], 0.016); kit.rod(ground, '#ffffff', [s * 0.9, 0, 0.17], [s * 0.9, 0.24, 0.17], 0.016); kit.rod(ground, '#ffffff', [s * 0.9, 0.24, -0.17], [s * 0.9, 0.24, 0.17], 0.016) }
     for (let i = 0; i < 3; i++) kit.box(ground, i % 2 ? '#e8c62e' : '#d9dcdc', 1.95, 0.16 + i * 0.16, 0.2, 0, 0, -0.62 - i * 0.2)
     for (const s of [-1, 1]) for (const z of [-1.2, 0.55]) { kit.rod(ground, '#8b93a0', [s * 1.08, 0, z], [s * 1.08, 1.25, z], 0.022); kit.box(ground, kit.glow('#fffbe0', '#f4f4ea', 1.6), 0.24, 0.13, 0.05, s * 1.08, 1.22, z) }

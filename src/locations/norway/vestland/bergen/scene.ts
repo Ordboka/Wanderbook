@@ -78,7 +78,7 @@ export default defineScene(place, {
 
     // ---------- streets, quays and the town ----------
     kit.area(root, '#b9a98f', [wharf.to(-4.3, 1.75), wharf.to(4.3, 1.75), wharf.to(4.3, 0.6), wharf.to(-4.3, 0.6)], { y: G, h: 0.04, soft: false })
-    kit.box(W, '#8a6a4c', 8.6, 0.1, 0.4, 0, G - 0.03, 1.72)
+    kit.box(W, '#8a6a4c', 8.6, 0.105, 0.4, 0, G - 0.03, 1.72)
     for (let i = 0; i < 15; i++) kit.rod(W, '#6e523b', [-4.2 + i * 0.6, -0.1, 1.88], [-4.2 + i * 0.6, G + 0.14, 1.88], 0.05)
     kit.area(root, '#c4b59b', [market.to(-0.95, -2.2), market.to(-0.95, 1.5), market.to(2, 1.5), market.to(2, -2.2)], { y: G, h: 0.035, soft: false })
     kit.path(root, '#cfc2a8', [market.to(0.9, 1), at(60.393, 5.3238), at(60.392, 5.323), at(60.3923, 5.3216)], 1.15, { y: G + 0.03 }) // Torgallmenningen, broad enough to stop a fire
@@ -291,7 +291,7 @@ export default defineScene(place, {
       kit.house(h, stone, 0, 0, { w: 0.95, d: 2, h: 0.85, pitch: 0.85, roof: '#5c5a5a', chimney: false, door: false, trim: '#8f8a7e' })
       for (const s of [-1, 1]) for (let k = 0; k < 4; k++) kit.box(h, stone, 0.95 - k * 0.24, 0.22, 0.12, 0, 0.85 + k * 0.21, s * 1.04)
       for (const s of [-1, 1]) for (let k = 0; k < 4; k++) kit.box(h, kit.window, 0.03, 0.42, 0.16, s * 0.49, 0.32, -0.7 + k * 0.46)
-      kit.path(root, '#8f8a7e', [[-4.1, -8.6], [-4.05, -6.8], [-2.9, -5.7], [-1.7, -4.75]], 0.16, { y: G + 0.12 }); kit.flag(root, -3.5, G, -6.1, { h: 1.2 })
+      kit.path(root, '#8f8a7e', [[-4.1, -8.6], [-4.05, -6.8], [-2.9, -5.7], [-1.7, -4.75]], 0.16, { y: G + 0.12 }); kit.flag(root, -3.5, G, -6.1, { h: 1.2 }).rotation.y = Math.PI
     }
     // ---------- white wooden houses climbing the slope behind Bryggen ----------
     for (let i = 0; i < 152; i++) {

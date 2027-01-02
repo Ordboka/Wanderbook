@@ -147,7 +147,7 @@ export default defineScene(place, {
       for (let j = 0; j < 7; j++) {
         const [u, v] = p[Math.floor(dice(i + 3, j) * p.length)], k = 0.12 + 0.1 * dice(j, i), x = lerp(u, mx, k), z = lerp(v, mz, k)
         if (dry(id, x, z, 0.12) && free(x, z, 0.22) && !huts.some(([a, b]) => Math.hypot(x - a, z - b) < 0.42)) { kit.ball(root, '#b9b2a6', 0.16, x, up(x, z), z, 0.08, 0.12); kit.ball(root, '#a8a195', 0.1, x + 0.14, up(x, z), z + 0.05, 0.06, 0.08) }
-        const a = lerp(u, mx, 0.35 + 0.5 * dice(j, i + 9)), b = lerp(v, mz, 0.35 + 0.5 * dice(j, i + 9)); if (dry(id, a, b, 0.4) && free(a, b, 0.4) && up(a, b) < G + 0.01) { kit.disk(root, j % 2 ? '#a6d36f' : '#86bf5c', 0.34, 0.012, a, G, b); for (let q = 0; q < 4; q++) kit.ball(root, ['#ffffff', '#f3d35a', '#e58ab0'][(q + j) % 3], 0.025, a + 0.24 * Math.cos(q * 1.9), G + 0.03, b + 0.24 * Math.sin(q * 1.9)) }
+        const a = lerp(u, mx, 0.35 + 0.5 * dice(j, i + 9)), b = lerp(v, mz, 0.35 + 0.5 * dice(j, i + 9)); if (dry(id, a, b, 0.4) && free(a, b, 0.4) && up(a, b) < G + 0.01) { kit.disk(root, j % 2 ? '#a6d36f' : '#86bf5c', 0.34, 0.012 + 0.0015 * j, a, G, b); for (let q = 0; q < 4; q++) kit.ball(root, ['#ffffff', '#f3d35a', '#e58ab0'][(q + j) % 3], 0.025, a + 0.24 * Math.cos(q * 1.9), G + 0.03, b + 0.24 * Math.sin(q * 1.9)) }
       }
     }
     /** A jetty from the shore, with small boats. */
@@ -532,7 +532,7 @@ export default defineScene(place, {
     kit.box(house, '#a39b8f', 1.05, 0.16, 0.72); kit.cut(house, white, [[-0.27, 0], [0.27, 0], [0.27, 0.42], [0, 0.64], [-0.27, 0.42]], 0.72, -0.08, 0.16).rotation.y = Math.PI / 2; for (const s of [-1, 1]) kit.box(house, '#a8432f', 0.8, 0.045, 0.4, -0.08, 0.69, s * 0.15).rotation.x = s * 0.68
     for (const x of [-0.32, -0.08]) { kit.box(house, '#c5392c', 0.13, 0.18, 0.02, x, 0.28, 0.275); kit.box(house, kit.window, 0.09, 0.14, 0.035, x, 0.3, 0.275) } kit.box(house, '#c5392c', 0.13, 0.27, 0.02, 0.13, 0.16, 0.275)
     kit.disk(house, white, 0.16, 0.6, 0.36, 0.16, 0.14, 0.15); kit.disk(house, kit.glow('#fff0b0', '#fff3d6'), 0.12, 0.15, 0.36, 0.76, 0.14); kit.cone(house, '#c5392c', 0.18, 0.16, 0.36, 0.91, 0.14); kit.halo(house, '#ffe6a0', 1.6, 0.36, 0.84, 0.16, { strength: 0.55 })
-    kit.box(dyn, '#b08a5c', 0.24, 0.05, 0.6, 0.55, 0.2, 0.75); kit.flag(dyn, -0.68, 0.12, 0.1, { h: 0.9 })
+    kit.box(dyn, '#b08a5c', 0.24, 0.05, 0.6, 0.55, 0.2, 0.75); kit.flag(dyn, -0.68, 0.12, 0.1, { h: 0.9 }).rotation.y = Math.PI
     const oars = kit.boat(dyn, 1.12, 1, { len: 0.7, color: '#8a5236', cabin: '' }), rower = doll(oars, 0, 0.05, 0, '#26324a', { size: 0.8, turn: -Math.PI / 2, hair: '#26324a' }), blades = [-1, 1].map((s) => { const o = kit.live(oars, 0.02, 0.14, s * 0.12); kit.rod(o, '#d8b98a', [0, 0, 0], [0, -0.12, s * 0.36], 0.014); return o })
     const divers = [0, 1, 2].map(() => { const g = kit.live(dyn); kit.ball(g, '#22252f', 0.1, 0, 0.1, 0, 0.17, 0.09); kit.ball(g, '#22252f', 0.09, 0, 0.32, 0); kit.box(g, kit.lit('#8fd8ec'), 0.13, 0.07, 0.03, 0, 0.29, 0.075); kit.disk(g, '#e9b23b', 0.045, 0.24, 0, 0.02, -0.12); kit.tube(g, '#e9b23b', [[0.05, 0.26, 0.09], [0.13, 0.3, 0.03], [0.1, 0.42, -0.02]], 0.013); for (const s of [-1, 1]) kit.box(g, '#e9b23b', 0.08, 0.03, 0.22, s * 0.07, -0.1, 0.08); return g })
     const table = kit.live(dyn, -0.15, 0.13, 0.62); kit.box(table, '#ffffff', 0.85, 0.03, 0.28, 0, 0.2); kit.box(table, '#ffffff', 0.83, 0.12, 0.26, 0, 0.09); for (const x of [-0.32, 0.32]) { kit.rod(table, '#e2b04a', [x, 0.23, 0], [x, 0.33, 0], 0.01); kit.ball(table, kit.lit('#ffcf5a'), 0.022, x, 0.35, 0, 0.035) }

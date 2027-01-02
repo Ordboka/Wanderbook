@@ -118,7 +118,7 @@ export function outskirts(kit: Kit, root: T.Object3D, { from, to, oval = { x: 0,
   }
   const busy: [number, number, number][] = [...keep]
   for (const w of water) { ribbon(tones.green, w.line, w.width + 1.1, 0.045, true); for (const v of ribbon(w.paint, w.line, w.width, 0.075)) busy.push([v.x, v.z, w.width / 2 + 0.75]) }
-  for (const r of roads) for (const v of ribbon(r.color ?? tones.road, r.line, r.width, 0.06)) busy.push([v.x, v.z, r.width / 2 + 0.6])
+  for (const [i, r] of roads.entries()) for (const v of ribbon(r.color ?? tones.road, r.line, r.width, 0.06 + 0.0012 * (i % 8))) busy.push([v.x, v.z, r.width / 2 + 0.6])
 
   // Houses and trees. They only have to look like more of the same city from far away.
   const free = (x: number, z: number, room: number) => !busy.some(([a, b, r]) => Math.hypot(a - x, b - z) < r + room)

@@ -58,9 +58,9 @@ export default defineScene(place, {
     // Streets on Tromsøya follow the shore, so the houses do too.
     const lots: [number, number][] = [], home = (x: number, z: number, w: number, d: number, h: number, turn: number, floors = 1) => { lots.push([x, z]); kit.house(root, paint[Math.floor(dice(x, z) * 7)], x, z, { w, d, h, y: G, roof: '#ffffff', turn, floors }) }
     for (let i = -10; i < 26; i++) for (let j = 0; j < 10; j++) {
-      const u = 6 - i * 1.02, v = 0.95 + j * 1.18 + 0.2 * dice(i, j), x = 0.22 - 0.37 * u - 0.93 * v, z = -2.1 + 0.93 * u - 0.37 * v
+      const u = 6 - i * 1.02, v = 0.97 + j * 1.18 + 0.1 * dice(i, j), x = 0.22 - 0.37 * u - 0.93 * v, z = -2.1 + 0.93 * u - 0.37 * v
       if (!free(x, z, 0.72) || dice(i, j + 40) < 0.1 + j * 0.055 + (i < 0 ? 0.12 : Math.abs(u) > 8 ? 0.2 : 0) || (j === 0 && Math.abs(u) < 3.2)) continue
-      home(x, z, 0.66, 0.78, 0.5 + 0.3 * dice(i, j + 3), 0.39 + 0.12 * (dice(i, j + 2) - 0.5) + (dice(i, j + 5) > 0.5 ? Math.PI / 2 : 0), dice(i, j + 3) > 0.6 ? 2 : 1)
+      home(x, z, 0.52, 0.61, 0.5 + 0.3 * dice(i, j + 3), 0.39 + 0.12 * (dice(i, j + 2) - 0.5) + (dice(i, j + 5) > 0.5 ? Math.PI / 2 : 0), dice(i, j + 3) > 0.6 ? 2 : 1)
     }
     // By the harbour, with the window towards the sound: somebody and a jigsaw puzzle. The winter is long enough. Nobody counts it.
     { const x = 2.4, z = -0.7; lots.push([x, z]); const { room } = flats(kit, root, '#4d8f8b', x, z, { w: 0.84, h: 0.74, d: 0.66, floors: 2, bays: 3, y: G, turn: Math.PI / 2 + 0.15, roof: '#ffffff', floor: 1, view: 0.46, paper: kit.glow('#ffd9a0', '#f3e3c0') })
@@ -194,7 +194,7 @@ export default defineScene(place, {
       focus: 0.3, look: [(lx + px) / 2, 3.1, (lz + pz) / 2],
     })
     const climb = kit.live(root), steps = Array.from({ length: 30 }, (_, i) => { const k = i / 29, z = lerp(5.7, sz - 1.35, k), x = lerp(12.3, sx - 0.05, k) + 0.3 * Math.sin(k * 9); return new T.Vector3(x, up(x, z) + 0.02, z) })
-    const slabs = steps.map((v, i) => { const s = kit.live(climb, v.x, v.y, v.z); kit.box(s, i % 2 ? '#8f8a86' : '#a39d97', 0.44, 0.12, 0.2); return s })
+    const slabs = steps.map((v, i) => { const s = kit.live(climb, v.x, v.y, v.z); kit.box(s, i % 2 ? '#8f8a86' : '#a39d97', i % 2 ? 0.44 : 0.444, i % 2 ? 0.12 : 0.122, 0.2); return s })
     const sherpas = ['#e0442f', '#2f8fd0', '#ffc928'].map((c) => { const p = kit.person(climb, 0, 0, 0, { coat: c, hat: '#5b3a6e', skin: '#c98d62', size: 1.5 }); kit.box(p.g, '#8a6a4c', 0.17, 0.2, 0.1, 0, 0.17, -0.12); kit.ball(p.g, '#a39d97', 0.08, 0, 0.42, -0.12); return p })
     secret('sherpa', climb, {
       seconds: 8,
