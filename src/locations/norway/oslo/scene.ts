@@ -72,7 +72,7 @@ export default defineScene(place, {
     const from0 = (x: number, z: number) => Math.hypot(x, shrink(z)), within = (line: P2[]) => line.map(([x, z]): P2 => { const k = Math.min(1, (R - 0.25) / from0(x, z)); return grow([x * k, shrink(z) * k]) })
     const tracks = within([...along([59.9106, 10.7545], [59.9102, 10.7605]), [13.65, 4], [15.4, 4], [17.5, 3.3], [19.6, 2.3], [21, 0.3], [21.9, -2.6], [22.9, -4.9], [23.9, -6.5]]) // from Oslo S, under the ring roads, and up the Grorud valley beside the E6
     const oslos = survey(tracks)
-    const ring2: P2[] = [...along([59.9205, 10.689]), [-10.75, -5.6], [-7.8, -10.2], [-5, -12.6], [-2.2, -13.95], [1.2, -14.65], [4.8, -13.5], [8.3, -11.9], [10.6, -10.95], [12.6, -9.1], [14.2, -6], ...along([59.918, 10.783], [59.9105, 10.781], [59.9055, 10.772])]
+    const ring2: P2[] = [[-14.4, -3.3], ...along([59.9205, 10.689]), [-10.75, -5.6], [-7.8, -10.2], [-5, -12.6], [-2.2, -13.95], [1.2, -14.65], [4.8, -13.5], [8.3, -11.9], [10.6, -10.95], [12.6, -9.1], [14.2, -6], ...along([59.918, 10.783], [59.9105, 10.781], [59.9055, 10.772])]
     // The way of tram 12: from Majorstuen down Kirkeveien, beside ring 2, through Frogner to Aker Brygge, past the City Hall and the station, and up through Grünerløkka to Torshov.
     const kirkeveien = (() => { const c = new T.CatmullRomCurve3(ring2.map(([x, z]) => new T.Vector3(x, 0, z))), long = c.getLength(), us = c.getSpacedPoints(400), near = (x: number, z: number) => us.reduce((b, p, i) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(us[b].x - x, us[b].z - z) ? i : b), 0) / 400, from = near(-7.8, -10.2) + 0.9 / long, to = near(-10.3, -6.25), n = 9; return Array.from({ length: n + 1 }, (_, i): P2 => { const k = lerp(from, to, i / n), v = c.getPointAt(k), w = c.getTangentAt(k); return [v.x - w.z * 0.37, v.z + w.x * 0.37] }) })()
     const tramway: P2[] = [...kirkeveien, [-11.2, -4.75], ...along([59.9185, 10.708], [59.913, 10.721]), [-7.6, 2.62], [-6.2, 2.86], [-5.2, 2.62], [-4.3, 2.44], [-3.4, 2.5], [-2.55, 2.66], [-1.8, 2.45], [-0.9, 2.12], [0.4, 2.2], [1.6, 2.75], [2.7, 3.22], [3.7, 3.42], [4.5, 3.1], [4.88, 2.4], [4.72, 1.5], [4.85, 0.7], ...along([59.9175, 10.754]), [9.75, -7.2], [10.35, -9.1], [10.75, -11.2], [11.25, -13.3], [11.5, -15.5]]
@@ -82,21 +82,34 @@ export default defineScene(place, {
     for (const r of roads) kit.path(root, '#ebe4d4', r, 0.34, { y: G + 0.055 })
     // The big roads: ring 2 and ring 3, the E18 along the fjord, the E6 and Trondheimsveien up the Grorud valley.
     // Ring 3 keeps to the foot of the hills, and passes north of the stadium.
-    const ring3: P2[] = [...along([59.9175, 10.652], [59.9285, 10.6595]), [-12.9, -10.2], [-9.8, -13.4], [-7.2, -15.6], [-4.8, -16.9], [-2, -17.3], [1.3, -17.2], [4.5, -17.45], [7.5, -17.6], [10.2, -17], [12.7, -15.3], [14.6, -12.7], [15.8, -9.5], [16.9, -6], ...along([59.92, 10.8155], [59.9085, 10.8175], [59.8955, 10.805], [59.884, 10.7995], [59.866, 10.801], [59.853, 10.797])]
+    // In the west it comes out of the ground at Ullern. From Lysaker to there it is the Granfoss tunnel, far below the railway. https://no.wikipedia.org/wiki/Granfosstunnelen
+    const ring3: P2[] = [...along([59.926, 10.65], [59.9285, 10.6595]), [-12.9, -10.2], [-9.8, -13.4], [-7.2, -15.6], [-4.8, -16.9], [-2, -17.3], [1.3, -17.2], [4.5, -17.45], [7.5, -17.6], [10.2, -17], [12.7, -15.3], [14.6, -12.7], [15.8, -9.5], [16.9, -6], ...along([59.92, 10.8155], [59.9085, 10.8175], [59.8955, 10.805], [59.884, 10.7995], [59.866, 10.801], [59.853, 10.797])]
     const e18west = along([59.91, 10.585], [59.913, 10.628], [59.9175, 10.6595], [59.9215, 10.6755], [59.9195, 10.6895], [59.9145, 10.7], [59.9107, 10.7115], [59.9106, 10.7215]), e18south = along([59.8995, 10.7578], [59.8965, 10.7572], [59.8925, 10.7616], [59.8835, 10.7685], [59.8775, 10.7775], [59.866, 10.788], [59.853, 10.79])
     const e6: P2[] = [[15.25, 0.7], [17, -0.95], [19.5, -3.2], ...along([59.935, 10.863], [59.9405, 10.88])], rv4: P2[] = [[12.05, -9.75], [13.4, -10.8], [15.3, -11.6], [17.7, -13], [20.8, -15.6]]
-    const mains = [ring2, ring3, e18west, e18south, e6, rv4].map(within)
-    const tar = '#96989c', WIDE = 0.4, bend = (r: P2[]) => new T.CatmullRomCurve3(r.map(([x, z]) => new T.Vector3(x, 0, z))), drawn = mains.map(bend), rails = bend(tracks)
-    // Big roads never meet the railway or each other at street level: there the ring goes over a bridge. How far along are they?
-    const HIGH = 0.44, OPEN = 0.52, RAMP = 1.65, meet = (a: T.Curve<T.Vector3>, b: T.Curve<T.Vector3>) => { const long = a.getLength(), us = a.getSpacedPoints(Math.ceil(long / 0.1)), them = b.getSpacedPoints(Math.ceil(b.getLength() / 0.1)); let best = Infinity, at = 0; us.forEach((p, i) => { for (const q of them) { const d = p.distanceToSquared(q); if (d < best) { best = d; at = i } } }); return (at / (us.length - 1)) * long }
-    const bridges = [[meet(drawn[0], rails)], [meet(drawn[1], oslos.west), meet(drawn[1], drawn[5]), meet(drawn[1], drawn[4]), meet(drawn[1], rails)], [], [], [], []]
-    const climb = (spots: number[], s: number) => HIGH * Math.max(0, ...spots.map((m) => 1 - ramp(Math.abs(s - m), OPEN, OPEN + RAMP)))
+    const granfoss: P2[] = [[-21.9, 1.32], [-20.9, 0.85], [-20.25, 0.42], [-19.95, 0.16]] // off the E18 at Lysaker, and down
+    const mains = [ring2, ring3, e18west, e18south, e6, rv4, granfoss].map(within)
+    const tar = '#96989c', WIDE = 0.4, bend = (r: P2[]) => new T.CatmullRomCurve3(r.map(([x, z]) => new T.Vector3(x, 0, z))), drawn = mains.map(bend)
+    // Big roads never meet the railway or each other at street level. Which one is on top is as it really is: ring 2 in St. Halvards gate and ring 3 at Bryn go over the railway, and ring 3 goes under the E6 at Helsfyr and Trondheimsveien at Sinsen. https://www.openstreetmap.org/#map=15/59.9170/10.8110
+    const HIGH = 0.44, RAMP = 1.65, meet = (a: T.Curve<T.Vector3>, b: T.Curve<T.Vector3>) => { const long = a.getLength(), us = a.getSpacedPoints(Math.ceil(long / 0.1)), them = b.getSpacedPoints(Math.ceil(b.getLength() / 0.1)); let best = Infinity, at = 0; us.forEach((p, i) => { for (const q of them) { const d = p.distanceToSquared(q); if (d < best) { best = d; at = i } } }); return (at / (us.length - 1)) * long }
+    /** Where along the road its middle is, how far it is open to each side of that, and how long the ramps are. */
+    type Bridge = { at: number; open: number; ramp: number }
+    /** A bridge that leaves room for everything below it, also where that crosses at a slant. `half` is half as wide as what runs there. */
+    const span = (road: T.Curve<T.Vector3>, below: T.Curve<T.Vector3>[], half: number): Bridge => {
+      const long = road.getLength(), sides = below.flatMap((l) => {
+        const s = meet(road, l), k = meet(l, road) / l.getLength(); if (road.getPointAt(s / long).distanceTo(l.getPointAt(k)) > 0.15) return []
+        const cos = Math.abs(road.getTangentAt(s / long).dot(l.getTangentAt(k))), w = (half + (WIDE / 2 + 0.04) * cos) / Math.sqrt(1 - cos * cos); return [s - w, s + w]
+      }), from = Math.min(...sides), to = Math.max(...sides), open = (to - from) / 2
+      return { at: from + open, open, ramp: Math.min(RAMP, from - 0.05, long - to - 0.05) }
+    }
+    const trains = [Object.values(oslos.lines), Object.values(oslos.ways)].flat(), below: [T.Curve<T.Vector3>[], number][][] = [[[trains, 0.18]], [[trains, 0.18]], [], [], [[[drawn[1]], 0.28]], [[[drawn[1]], 0.28]], []]
+    const over = (road: T.Curve<T.Vector3>, i: number) => below[i].map(([lines, half]) => span(road, lines, half)), bridges = drawn.map(over)
+    const climb = (spots: Bridge[], s: number) => HIGH * Math.max(0, ...spots.map((b) => 1 - ramp(Math.abs(s - b.at), b.open, b.open + b.ramp)))
     drawn.forEach((c, i) => {
       if (!bridges[i].length) { kit.path(root, tar, mains[i], WIDE, { y: G + 0.06 }); return }
-      const long = c.getLength(), ends = [0, ...bridges[i].flatMap((m) => [m - OPEN, m + OPEN]), long]
+      const long = c.getLength(), ends = [0, ...bridges[i].flatMap(({ at, open }) => [at - open, at + open]), long]
       for (let k = 0; k < ends.length; k += 2) { const n = Math.ceil((ends[k + 1] - ends[k]) / 0.8); kit.path(root, tar, Array.from({ length: n + 1 }, (_, j): P2 => { const v = c.getPointAt(lerp(ends[k], ends[k + 1], j / n) / long); return [v.x, v.z] }), WIDE, { y: G + 0.06 }) }
-      for (const m of bridges[i]) {
-        const end = OPEN + RAMP, top = (from: number, to: number, y: number) => Array.from({ length: 41 }, (_, j): P2 => { const x = lerp(from, to, j / 40); return [x, climb([0], x) + y] })
+      for (const { at: m, open: OPEN, ramp: slope } of bridges[i]) {
+        const end = OPEN + slope, top = (from: number, to: number, y: number) => Array.from({ length: 41 }, (_, j): P2 => { const x = lerp(from, to, j / 40); return [x, climb([{ at: 0, open: OPEN, ramp: slope }], x) + y] })
         // Drawn from the side as a straight bridge, and then bent along the road.
         const lay = (color: string, outline: P2[], depth: number, side = 0) => {
           const g = kit.cut(root, color, outline, depth, 0, G + 0.06, 0).geometry, p = g.attributes.position, v = new T.Vector3(), w = new T.Vector3()
@@ -110,10 +123,11 @@ export default defineScene(place, {
     })
     // Out of town they go on, but that is no longer our business.
     for (const [r, w] of [...mains.map((r) => [r, 0.3] as const), [tracks, 0.4] as const, [oslos.wayWest, 0.4] as const]) for (const [x, z] of [r[0], r[r.length - 1]]) { const d = Math.hypot(x, z); if (from0(x, z) > R - 1) kit.path(root, '#a3a798', [[x, z], [(x / d) * (RIM - 0.15), (z / d) * (RIM - 0.15)]], w, { y: G + 0.02 }) }
-    // Under the centre the big road is a tunnel, and these are its mouths.
-    for (const [[x, z], [a, b]] of [[mains[2].at(-1)!, mains[2].at(-2)!], [mains[3][0], mains[3][1]], [mains[0].at(-1)!, mains[0].at(-2)!]]) {
+    // Under the centre the big road is a tunnel, and so is ring 3 between Lysaker and Ullern. These are the mouths.
+    for (const [[x, z], [a, b], hill = 0] of [[mains[2].at(-1)!, mains[2].at(-2)!], [mains[3][0], mains[3][1]], [mains[0].at(-1)!, mains[0].at(-2)!], [mains[1][0], mains[1][1], 0.6], [mains[6].at(-1)!, mains[6].at(-2)!]] as [P2, P2, number?][]) {
       const g = kit.group(root, x, G, z); g.rotation.y = Math.atan2(a - x, b - z)
       kit.box(g, '#b9b2a6', 0.62, 0.36, 0.3); kit.box(g, '#8fb56c', 0.66, 0.05, 0.36, 0, 0.36, 0); kit.box(g, '#23252b', 0.42, 0.26, 0.32, 0, 0, 0)
+      if (hill) kit.cut(g, '#8fb56c', [[-0.15, 0], [-0.15, 0.36], [-0.15 - hill * 0.4, 0.3], [-0.15 - hill, 0]], 0.56).rotation.y = -Math.PI / 2
     }
     kit.path(root, '#f6efdf', kj, 0.62, { y: G + 0.047 })
 
@@ -169,7 +183,7 @@ export default defineScene(place, {
     /** What has been built so far, so that nothing lands on top of it. */
     const taken: [x: number, z: number, r: number][] = [], room = (x: number, z: number, r: number) => taken.every(([a, b, c]) => Math.hypot(x - a, z - b) > r + c), take = (x: number, z: number, r: number) => { taken.push([x, z, r]); return true }
     const plant = () => {
-      for (const [x, z, r] of [[1.6, 11, 2.6], [-9.8, 6.2, 2.4], [6.2, 14.6, 1.9], [18.3, -10.4, 1.9], [-2.6, -16.15, 0.95], [-2.8, -15, 0.6], [-1.8, -15, 0.6]]) take(x, z, r) // the harbour is no place for trees, nor is the farmer's field or the football pitch
+      for (const [x, z, r] of [[1.6, 11, 2.6], [-9.8, 6.2, 2.4], [6.2, 14.6, 1.9], [18.3, -10.4, 1.9], [-2.6, -16.15, 0.95], [-2.8, -15, 0.6], [-1.8, -15, 0.6], [-13.5, -4.9, 0.5], [-17.9, -4.8, 0.5]]) take(x, z, r) // the harbour is no place for trees, nor is the farmer's field, the football pitch or the top of a tunnel
       for (let i = 0; i < 1900; i++) {
         const a = dice(i, 1) * TAU, d = Math.sqrt(dice(i, 8)) * (R + 3), [x, z] = grow([Math.cos(a) * d, Math.sin(a) * d]), h = up(x, z), deep = !inside(built, x, z) || h > G + 0.7
         if (!wild(x, z) || clear(x, z) || !room(x, z, 0.2) || (!deep && dice(i, 5) > 0.5)) continue
@@ -407,7 +421,7 @@ export default defineScene(place, {
     }
     plant()
     { const out = [...mains, tracks, oslos.wayWest].flatMap((r) => [r[0], r[r.length - 1]]).filter(([x, z]) => from0(x, z) > R - 1).map(([x, z]): P2 => { const d = Math.hypot(x, z); return [x / d, z / d] }), land = (x: number, z: number) => inside(coast, x, z) || inside(tip, x, z)
-      outland(kit, root, { rim: RIM, up, free: known((x: number, z: number, m: number) => Math.hypot(x, z) < RIM - m && kerb(x, z) > m * 0.7 && (inside(tip, x, z) || !edge.own(x * (1 - m / 30), z * (1 - m / 30))) && [[m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => land(x + a, z + b)) && out.every(([a, b]) => x * a + z * b < 0 || Math.abs(x * b - z * a) > m + 0.2)) }) }
+      outland(kit, root, { rim: RIM, up, free: known((x: number, z: number, m: number) => Math.hypot(x, z) < RIM - m && kerb(x, z) > Math.max(m * 0.7, 0.36) && (inside(tip, x, z) || !edge.own(x * (1 - m / 30), z * (1 - m / 30))) && [[m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => land(x + a, z + b)) && out.every(([a, b]) => x * a + z * b < 0 || Math.abs(x * b - z * a) > m + 0.2)) }) }
     // Church towers over the roofs: the cathedral at the market square, Kampen in the east, Torshov, and Ullern.
     const church = (x: number, z: number, s: number, wall: string, turn: number) => {
       const g = kit.group(root, x, up(x, z), z); g.scale.setScalar(s); g.rotation.y = turn; take(x, z, 0.5)
@@ -483,7 +497,7 @@ export default defineScene(place, {
 
     // ---------- traffic: cars on the big roads, the green train, the blue tram ----------
     const moving: ((t: number) => void)[] = []
-    const drive = (road: T.CatmullRomCurve3, y: number, pieces: T.Object3D[], gap: number, side: number, trip: (t: number) => { k: number; back: boolean }, spots: number[] = []) => {
+    const drive = (road: T.CatmullRomCurve3, y: number, pieces: T.Object3D[], gap: number, side: number, trip: (t: number) => { k: number; back: boolean }, spots: Bridge[] = []) => {
       const long = road.getLength(), v = new T.Vector3(), w = new T.Vector3()
       moving.push((t) => {
         const { k, back } = trip(t), sign = back ? -1 : 1
@@ -534,7 +548,7 @@ export default defineScene(place, {
       const g = kit.live(root), bus = i % 5 === 2, long = curves[r].getLength(), back = i % 2 === 1
       if (bus) vehicles.bus(kit, g, 'oslo', { len: 0.56, h: 0.2, w: 0.17, y: 0.03, to: r ? '31 Fornebu' : '23 Simensbråten' })
       else { kit.box(g, ['#f4f4ef', '#2f3f57', '#b8323a', '#8fa3ad', '#e0a63c'][i % 5], 0.3, 0.08, 0.15, 0, 0.03, 0); kit.box(g, '#33405a', 0.17, 0.07, 0.13, -0.02, 0.1, 0); kit.box(g, kit.glow('#fff2b8', '#fff7dd'), 0.015, 0.03, 0.12, 0.15, 0.06, 0) }
-      drive(curves[r], G + 0.06, [g], 0, 0.097, r === 1 ? patient(at * long, long, back) : (t) => { const k = (at + (t * 0.9) / long) % 1; return { k: back ? 1 - k : k, back } }, bridges[order[r]])
+      drive(curves[r], G + 0.06, [g], 0, 0.097, r === 1 ? patient(at * long, long, back) : (t) => { const k = (at + (t * 0.9) / long) % 1; return { k: back ? 1 - k : k, back } }, over(curves[r], order[r]))
     })
     const wagon = (name: vehicles.Rail, nose: -1 | 0 | 1, len: number, w: number, h: number) => vehicles.railcar(kit, kit.live(root), name, { len, h, w, y: 0.03, nose, to: ['12 Kjelsås', '12 Majorstuen'] })
     drive(tramline, G + 0.06, ([1, -1] as const).map((n) => wagon('oslotram', n, 0.62, 0.19, 0.24)), 0.66, 0, tramTrip)
