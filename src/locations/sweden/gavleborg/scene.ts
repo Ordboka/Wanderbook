@@ -39,7 +39,7 @@ export default defineScene(place, {
     }
     // The middle of Gävle, around its own page.
     const m = land.spot('gavle'), town = kit.live(root, m.x, m.y, m.z); block(kit, town, '#d9a55c', 0.62, 0.52, 0.3, -0.5, -0.98); block(kit, town, '#c98062', 0.5, 0.62, 0.3, 0.12, -1.02); block(kit, town, '#dccfae', 0.44, 0.48, 0.28, 0.67, -0.9, 0, -0.35); block(kit, town, '#a9584a', 0.3, 0.44, 0.44, -1.06, -0.42, 0, 0.2)
-    const tree = kit.group(town, -0.95, 0, 0.12); spruce(kit, tree, 0, 0, 0.8, 0, 1, true); star(kit, tree, 0.07, 0, 0.8, 0, '#ffe08a')
+    const tree = kit.live(root, m.x - 0.95, m.y, m.z + 0.12); tree.name = 'goat tree'; spruce(kit, tree, 0, 0, 0.8, 0, 1, true); star(kit, tree, 0.07, 0, 0.8, 0, '#ffe08a')
     // Sandviken makes steel, day and night.
     const w = land.spot('sandviken'), works = kit.group(root, w.x, w.y - 0.01, w.z)
     for (const [x, z, a, h, d] of [[-0.12, 0.05, 0.9, 0.24, 0.3], [0.1, -0.28, 0.7, 0.3, 0.26]] as const) { kit.box(works, '#8a4a3e', a, h, d, x, 0, z); for (let i = 0; i < 4; i++) { const r = kit.cut(works, SNOW, [[-a / 8, 0], [a / 8, 0], [a / 8, 0.1]], d + 0.02, x - a / 2 + ((i + 0.5) * a) / 4, h, z); r.name = 'roof'; kit.box(works, kit.lit('#ff9a3d'), a / 6, h * 0.4, 0.01, x - a / 2 + ((i + 0.5) * a) / 4, h * 0.25, z + d / 2) } }
