@@ -137,14 +137,15 @@ export class Stage {
     this.scene.add(this.sun, this.fill)
 
     this.back = new T.ShaderMaterial({
-      depthTest: false, depthWrite: false,
+      depthTest: true, depthWrite: false,
       uniforms: { a: { value: new T.Color() }, b: { value: new T.Color() } },
       vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}',
       fragmentShader: 'varying vec2 v;uniform vec3 a,b;void main(){float d=distance(v,vec2(.5,.35));gl_FragColor=vec4(mix(b,a,smoothstep(.1,.95,v.y*.65+d*.5)),1.);\n#include <colorspace_fragment>\n}',
     })
     const quad = new T.Mesh(new T.PlaneGeometry(2, 2), this.back)
     quad.frustumCulled = false
-    quad.renderOrder = -10
+    // Fill untouched pixels after opaque geometry, before transparent objects.
+    quad.renderOrder = 10000
     this.scene.add(quad)
 
     const dots: number[] = []
@@ -153,9 +154,13 @@ export class Stage {
     this.scene.add(this.stars, this.clouds)
     const puff = new T.IcosahedronGeometry(1, 2), white = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1 })
     for (let i = 0; i < 11; i++) {
-      const g = new T.Group(), a = (i / 11) * TAU, r = 19 + 9 * dice(i, 5)
+      // Batch each bank separately so off-screen clouds can still be culled.
+      const g = new T.InstancedMesh(puff, white, 8), a = (i / 11) * TAU, r = 19 + 9 * dice(i, 5)
       g.position.set(Math.cos(a) * r, -7 - 7 * dice(i, 6), Math.sin(a) * r)
-      for (let k = 0; k < 8; k++) { const m = new T.Mesh(puff, white), s = 1.7 - Math.abs(k - 3.5) * 0.3; m.scale.set(s, s * 0.6, s); m.position.set((k - 3.5) * 0.8, 0.5 * dice(k, i), 2.2 * (dice(i, k) - 0.5)); g.add(m) }
+      for (let k = 0; k < g.count; k++) {
+        const s = 1.7 - Math.abs(k - 3.5) * 0.3
+        g.setMatrixAt(k, new T.Matrix4().makeScale(s, s * 0.6, s).setPosition((k - 3.5) * 0.8, 0.5 * dice(k, i), 2.2 * (dice(i, k) - 0.5)))
+      }
       g.rotation.y = -a + Math.PI / 2
       this.clouds.add(g)
     }
@@ -172,17 +177,26 @@ export class Stage {
     this.renderer.setAnimationLoop((now) => this.tick(now))
   }
 
+  detach() {
+    if (this.world) this.scene.remove(this.world.root)
+    this.world = undefined
+    this.tags = []
+    this.labels.replaceChildren(this.tip)
+  }
   show(world: World, { view = {}, sky = {}, north = 0, outside, globe = 0 }: Omit<SceneDef, 'build'> = {}) {
     this.globe = globe
     this.unwait()
+    const previousDetail = this.pace.level
     this.pace.again(true)
+    if (this.pace.level !== previousDetail) this.detail()
     this.stale = true
     this.clouds.visible = !globe // they float below an island. Here there is no below.
     this.north = north
     this.endParty()
     this.aboard = null
     document.body.classList.remove('aboard')
-    if (this.world) { this.scene.remove(this.world.root); this.world.dispose() }
+    // The caller owns the detached world until the whole transition succeeds.
+    if (this.world) this.scene.remove(this.world.root)
     this.world = world
     this.visit = this.dive = null
     // Shadows and clouds make room for big islands.
@@ -395,6 +409,7 @@ export class Stage {
   }
   /** Fly down to a door, or over to a neighbour, then call back. Right away if the place is neither. */
   enter(path: string) {
+    if (this.dive) this.recentre()
     const next = this.tags.find((t) => t.next === path), at = this.world?.doors.find((d) => d.path === path)?.group.position ?? next?.spots![next.side] ?? next?.at
     if (!at || calm.matches) return Promise.resolve()
     if (this.globe) { // turn it, rather than fly right through
@@ -782,7 +797,8 @@ export class Stage {
   /** Draws with as much detail as this device can take. */
   private detail() {
     const { sharp, shadow: size, every } = DETAIL[this.pace.level], { shadow } = this.sun
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, sharp))
+    const ratio = Math.min(devicePixelRatio, sharp)
+    if (ratio !== this.renderer.getPixelRatio()) this.renderer.setPixelRatio(ratio)
     this.renderer.shadowMap.autoUpdate = every === 1
     if (shadow.mapSize.x !== size) { shadow.mapSize.setScalar(size); shadow.map?.dispose(); shadow.map = null }
     this.stale = true
@@ -904,7 +920,9 @@ export class Stage {
     const spot = (tag: Tag, i: number) => ({ x: spots[i].x, y: spots[i].y, w: tag.w, h: tag.h, side: tag.side, sight: !!tag.sight, flat: tag.flat, spots: tag.spots?.map((at): [number, number] | null => { const { x, y, z } = onScreen(at); return z < 1 && y > 16 && y < h - 16 ? [x, y] : null }) })
     if (this.ticks++ % 8 === 0) {
       this.panels = this.on.panels()
-      for (const tag of this.tags) if (!tag.w) { const sign = tag.el.querySelector('b'); tag.el.dataset.side = '0'; tag.w = (sign ?? tag.el).offsetWidth; if (sign && !tag.el.classList.contains('own')) tag.h = sign.offsetHeight } // the whole sign, not only its shield
+      // Reset all sides before reading dimensions to avoid a layout per label.
+      for (const tag of this.tags) if (!tag.w) tag.el.dataset.side = '0'
+      for (const tag of this.tags) if (!tag.w) { const sign = tag.el.querySelector('b'); tag.w = (sign ?? tag.el).offsetWidth; if (sign && !tag.el.classList.contains('own')) tag.h = sign.offsetHeight } // the whole sign, not only its shield
       // What came as a reward is there to be tapped, so no name may hang in front of it.
       const keep = this.tags.filter((tag) => tag.reward && this.world!.won).map(({ sight }): Box => {
         const { min, max } = bounds.setFromObject(this.world!.acts.get(sight!)!.target), at = [min.x, max.x].flatMap((x) => [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => onScreen(cornerV.set(x, y, z)))))
@@ -914,7 +932,7 @@ export class Stage {
         const tag = this.tags[i]
         if (tag.sight) return
         tag.side = side
-        tag.el.dataset.side = String(side)
+        if (tag.el.dataset.side !== String(side)) tag.el.dataset.side = String(side)
       })
     }
     for (const { el, at } of this.stills) {

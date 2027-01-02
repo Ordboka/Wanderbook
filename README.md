@@ -44,7 +44,11 @@ Want to add a place? See [CONTRIBUTING.md](CONTRIBUTING.md), [what we like](docs
 
 ## Saved progress
 
-Finds are kept in cookies per country (`wb_norway`, then `wb_norway.2` and so on when one is full), renewed on every visit. Safari deletes cookies set by scripts after 7 days without a visit. Which places have had their show is kept in `localStorage` (`wb_parties`), and so are the bookmarks in the Wanderbook (`wb_bookmarks`) and what was in it before the visitor started again (`wb_before`, for 90 days). A find's picture comes from `public/photos/<place path>/<id>.webp`; without one the Wanderbook shows the icon instead.
+Finds live in IndexedDB (wanderbook / progress). A localStorage snapshot covers unfinished writes. Legacy country cookies are migrated and verified before removal. A separate shown cookie and localStorage record celebrations. Bookmarks and the previous book (90 days) stay in localStorage.
+
+If HTTP 431 prevents loading the migration, temporarily raise the header limit (for example to 64 KiB) at the proxy and server on the original origin. Reopen Wanderbook in the original browser profile. Verify the book and the removal of the numbered country cookies before restoring the limit. On managed hosting ask the operator for help. Do not clear site data, which could erase the only copy of the book.
+
+A find's picture comes from `public/photos/<place path>/<id>.webp`; without one the Wanderbook shows the icon instead.
 
 Visitors can log in with Google to have the same finds on several devices. The browser still keeps its own copy, and `src/core/sync.ts` keeps the two the same. How that works and how to set it up is in [docs/accounts.md](docs/accounts.md).
 
@@ -74,3 +78,11 @@ The outlines on the globe and on the map of Europe come from `npm run world` (se
 - Coats of arms of the Swedish municipalities: Wikimedia Commons. By [Lokal_Profil](https://commons.wikimedia.org/wiki/User:Lokal_Profil) (Luleå, Umeå, Skellefteå, Gävle, Falun, Västerås, Sala, Karlstad, Örebro, Kalmar, Norrköping), [Marmelad](https://commons.wikimedia.org/wiki/User:Marmelad) (Kiruna, Åre, Östersund, Uppsala, Karlskrona, Varberg) and [Koyos](https://commons.wikimedia.org/wiki/User:Koyos) (Stockholm, “Stockholm vapen bra.svg”), [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/), and by Vladimir A. Sagerlund (Sundsvall, Mora, Malmö) and Jsdo1980 (Lund), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and from Riksarkivet by Sprucecopse (Göteborg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Each picture is on Commons as “(name) vapen.svg” or “(name) kommunvapen - Riksarkivet Sverige.png”. Made smaller and given a white edge, under the same licences.
 
 Many coastlines, rivers, streets and building positions in the places were traced from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, ODbL. They are simplified and squeezed: fun to explore, not for navigation.
+
+## Backups
+
+On the title page, **Export backup** downloads a JSON file with finds, ticket dates, bookmarks, celebrations, sticker order and positions. Keep it private. It contains no account credentials. **Import backup** previews a merge. Cancelling leaves the book alone. Earlier dates and existing sticker positions win, existing bookmarks keep their slots, and signed-in changes sync. The previous book held for undo is excluded.
+
+## Local checks
+
+Run npm ci, then npm run check. The same commands work in PowerShell and on Linux. Linux uses Bash, flock and nproc when available to coordinate parallel jobs. Other systems run jobs directly. For images and benchmarks install Chromium with npx playwright install chromium-headless-shell. See [the benchmark notes](docs/performance.md).

@@ -44,10 +44,11 @@ export class Curtain {
     const px = this.canvas.width / innerWidth
     const moments = noises[opening.noise]
     let t = 0, last = 0, next = 0, foley: Foley | null = null
-    // The first pictures of a new place take a while. Counting from what was really shown keeps the show whole.
+    // Start at the first painted frame. Allow slow displays to keep up with the
+    // sound, but never skip the whole arrival after a background pause.
     const frame = (now: number) => {
       if (mine !== this.turn) return
-      if (last) t += Math.min(0.05, (now - last) / 1000)
+      if (last) t += Math.min(0.2, (now - last) / 1000)
       last = now
       const k = t / opening.seconds
       for (; next < moments.length && (moments[next][0] <= k || k >= 1); next++) { foley ??= sound.foley(loud[opening.noise]); if (foley) moments[next][1](foley, opening.seconds) }
