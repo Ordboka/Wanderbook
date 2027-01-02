@@ -8,7 +8,7 @@ import { ground } from './ground'
 
 /** The clouds, the yachts and the big ship stay away while a show is on: they would drift right through it. `more` says which other things have to go. */
 export function clear({ root }: Stagehand, more: (o: T.Object3D) => boolean = () => false) {
-  for (const o of [...(root.parent?.children ?? [])]) if (o !== root && o.userData.live) { if (o.name === 'vehicle gotland ferry' || more(o)) away(root, o); else if (!o.name) away(root, o, () => o.position.y > 5 || o.position.y === 0.01) }
+  for (const o of [...(root.parent?.children ?? [])]) if (o !== root && o.userData.live) { if (o.name === 'vehicle gotland' || more(o)) away(root, o); else if (!o.name) away(root, o, () => o.position.y > 5 || o.position.y === 0.01) }
 }
 /** A phone steps back until a map this wide fits, so the name may be as wide as on a desk, only seen from further off. */
 export const isTall = () => typeof innerWidth !== 'undefined' && innerWidth / innerHeight < 0.8

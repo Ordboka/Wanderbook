@@ -9,6 +9,7 @@ const at = (day: number, h: number, m = 0): Moment => [day, h + m / 60]
 // The times are the winter ones, when the ship does not go into the Geirangerfjord or the Hjørundfjord on the way.
 const coast = defineVoyage({
   id: 'coast', kind: 'ship',
+  by: 'Hurtigruten',
   name: 'The coastal express',
   from: 'Bergen', to: 'Kirkenes',
   source: 'https://www.havilavoyages.com/en/itinerary',
@@ -35,6 +36,7 @@ const coast = defineVoyage({
 // short of the real station, or they would lie where the ship does.
 const bergen = defineVoyage({
   id: 'bergen', kind: 'train',
+  by: 'Vy',
   name: 'The Bergen Line', own: 'Bergensbanen',
   from: 'Oslo', to: 'Bergen',
   source: 'https://www.vy.no/files/eyx1eny7/vyno-production/09e6e6a3d4d1e1c74e58bc087d1f98387dbcb1a3.pdf',
@@ -50,6 +52,7 @@ const bergen = defineVoyage({
 })
 const nordland = defineVoyage({
   id: 'nordland', kind: 'train',
+  by: 'SJ Nord',
   name: 'The Nordland Line', own: 'Nordlandsbanen',
   from: 'Trondheim', to: 'Bodø',
   source: 'https://www.sj.no/wp-content/uploads/2026/10/nordland-line.pdf',
@@ -67,6 +70,7 @@ const nordland = defineVoyage({
 // Two ways from Oslo to Trondheim. As far as Hamar, and from Støren on, they are the same rails.
 const dovre = defineVoyage({
   id: 'dovre', kind: 'train',
+  by: 'SJ Nord',
   name: 'The Dovre Line', own: 'Dovrebanen',
   from: 'Oslo', to: 'Trondheim', through: 'Dombås',
   source: 'https://www.sj.no/wp-content/uploads/2026/10/dovre-line-1.pdf',
@@ -83,6 +87,7 @@ const dovre = defineVoyage({
 // https://www.vy.no/files/eyx1eny7/vyno-production/673cc14e0eba6f0522555f8ba57f5170ae4eca11.pdf
 const roros = defineVoyage({
   id: 'roros', kind: 'train',
+  by: 'SJ Nord',
   name: 'The Røros Line', own: 'Rørosbanen',
   from: 'Oslo', to: 'Trondheim', through: 'Røros',
   source: 'https://www.sj.no/wp-content/uploads/2026/10/roros-line.pdf',
@@ -97,6 +102,7 @@ const roros = defineVoyage({
 })
 const rauma = defineVoyage({
   id: 'rauma', kind: 'train',
+  by: 'SJ Nord',
   name: 'The Rauma Line', own: 'Raumabanen',
   from: 'Dombås', to: 'Åndalsnes',
   source: 'https://www.sj.no/wp-content/uploads/2026/10/rauma-line.pdf',
@@ -109,6 +115,7 @@ const rauma = defineVoyage({
 // Trains 709 and 710, as Entur has them for a Wednesday in January 2027.
 const sorland = defineVoyage({
   id: 'sorland', kind: 'train',
+  by: 'Go-Ahead',
   name: 'The Sørlandet Line', own: 'Sørlandsbanen',
   from: 'Oslo', to: 'Stavanger',
   source: 'https://api.entur.io/journey-planner/v3/graphql',
@@ -126,6 +133,7 @@ const sorland = defineVoyage({
 // The ferry to Denmark takes passengers between the two Norwegian ports as well.
 const fjord = defineVoyage({
   id: 'fjord', kind: 'ship',
+  by: 'Fjord Line',
   name: 'Fjord Line',
   from: 'Stavanger', to: 'Bergen',
   source: 'https://fjordline.com/en/timetable',

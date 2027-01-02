@@ -5,6 +5,7 @@ const at = (h: number, m = 0): Moment => [1, h + m / 60], place = '/sweden/vastr
 // Line 10 goes on up the hill to Doktor Sydows gata. We get off at Chalmers. The times are those of a weekday in January 2027, from the open data of Trafiklab, by way of https://transitous.org.
 const tram = defineVoyage({
   id: 'tram-goteborg', kind: 'tram',
+  by: 'Västtrafik',
   name: 'Tram 10 in Göteborg',
   from: 'Lindholmen', to: 'Chalmers',
   source: 'https://www.vasttrafik.se/reseplanering/tidtabeller/linje/9011014501000000/',

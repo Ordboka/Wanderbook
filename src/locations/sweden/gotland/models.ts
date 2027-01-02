@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { TAU, dice, lerp, part } from '@/engine/ease'
 import type { Kit, P2, P3 } from '@/engine/kit'
+import * as ships from '../../norway/ships'
 
 export const STONE = ['#e2dac6', '#d2c8b0', '#c4b99f', '#ebe5d4'], LIME = '#f3eee0', TAR = '#3b3735', TILE = ['#b5583a', '#a84f35', '#c0674a'], GRASS = '#a3b86a'
 type P = T.Object3D
@@ -108,15 +109,9 @@ export function juniper(kit: Kit, p: P, x: number, y: number, z: number, h: numb
 /** Black above, white below, and as upright as a waiter. Looks along +z. */
 export function guillemot(kit: Kit, p: P, size = 1) { const g = kit.group(p); g.scale.setScalar(size); kit.ball(g, '#33292a', 0.05, 0, 0.1, -0.006, 0.09, 0.05); kit.ball(g, '#f7f5ee', 0.042, 0, 0.088, 0.014, 0.075, 0.042); kit.ball(g, '#33292a', 0.036, 0, 0.19, 0.004, 0.034, 0.036); kit.cone(g, '#1e1a1c', 0.011, 0.05, 0, 0.19, 0.03, 5).rotation.x = Math.PI / 2; for (const s of [-1, 1]) kit.ball(g, '#2a2223', 0.016, s * 0.046, 0.1, -0.008, 0.06, 0.03); return g }
 /** The white ship to the mainland, with its dark red funnel. The bow points along +x. Checked against photos of Visby and Gotland, the ships of Destination Gotland. */
-export function liner(kit: Kit, p: P, len: number) {
-  const g = kit.live(p), o = kit.group(g), white = '#f8f8f6', hull = (k: number): P2[] => [[-1, -0.15 * k], [0.55, -0.15 * k], [1 * k, 0], [0.55, 0.15 * k], [-1, 0.15 * k]]; o.scale.setScalar(len / 2); g.name = 'vehicle gotland ferry'
-  kit.area(o, '#8e2430', hull(0.99), { y: -0.05, h: 0.08, soft: false }); kit.area(o, white, hull(1), { y: 0.03, h: 0.17, soft: false }); for (const s of [-1, 1]) for (const [u, c] of [[0.02, '#4b5563'], [0.09, '#b03340']] as const) kit.cut(o, c, [[u, 0.07], [u + 0.035, 0.07], [u + 0.075, 0.115], [u + 0.035, 0.16], [u, 0.16], [u + 0.04, 0.115]], 0.304 + 0.001 * s)
-  for (const [w, x, y] of [[1.5, -0.2, 0.2], [1.36, -0.2, 0.28], [1.1, -0.22, 0.36]]) { kit.box(o, white, w, 0.08, 0.28, x, y, 0); kit.box(o, kit.window, w * 0.95, 0.03, 0.285, x, y + 0.03, 0) } kit.box(o, white, 0.3, 0.07, 0.3, 0.35, 0.36, 0); kit.box(o, '#2b3340', 0.02, 0.035, 0.3, 0.495, 0.38, 0)
-  kit.cut(o, '#a3222f', [[-0.62, 0.44], [-0.3, 0.44], [-0.38, 0.6], [-0.6, 0.6]], 0.16); kit.rod(o, '#dfe6ea', [0.3, 0.43, 0], [0.3, 0.6, 0], 0.01)
-  return g
-}
+export const liner = (kit: Kit, p: P, len: number) => ships.liner(kit, kit.live(p), 'gotland', len)
 /** The yellow road ferry to Fårö: the same at both ends. */
-export function yellowFerry(kit: Kit, p: P, len: number) { const g = kit.live(p), o = kit.group(g); o.scale.setScalar(len); g.name = 'vehicle road ferry'; kit.box(o, '#e8b51f', 0.86, 0.1, 0.36, 0, -0.03, 0); for (const s of [-1, 1]) { kit.cut(o, '#e8b51f', [[s * 0.42, -0.01], [s * 0.42, 0.07], [s * 0.54, 0.13], [s * 0.54, 0.1]], 0.3); kit.box(o, '#e8b51f', 0.8, 0.06, 0.02, 0, 0.07, s * 0.17) } kit.box(o, '#6d747b', 0.84, 0.01, 0.3, 0, 0.07, 0); kit.box(o, '#f7f6f0', 0.16, 0.2, 0.08, 0, 0.07, -0.16); kit.box(o, kit.window, 0.17, 0.06, 0.09, 0, 0.19, -0.16); for (const [x, c] of [[-0.24, '#c8402f'], [0.24, '#3f78b5']] as const) { kit.box(o, c, 0.17, 0.05, 0.09, x, 0.085, 0.04); kit.box(o, '#33405a', 0.09, 0.04, 0.08, x, 0.135, 0.04) } return g }
+export const yellowFerry = (kit: Kit, p: P, len: number) => ships.roadFerry(kit, kit.live(p), len * 1.08)
 /** A white lighthouse with a red or black band. */
 export function light(kit: Kit, p: P, h: number, band = '') { kit.disk(p, '#f7f4ea', h * 0.13, h * 0.8, 0, 0, 0, h * 0.085, 12); if (band) kit.disk(p, band, h * 0.116, h * 0.2, 0, h * 0.3, 0, h * 0.104, 12); kit.disk(p, '#3b3f46', h * 0.12, h * 0.03, 0, h * 0.8, 0, h * 0.12, 12); kit.disk(p, kit.glow('#ffe9a8', '#dfeef2'), h * 0.065, h * 0.11, 0, h * 0.83, 0, h * 0.065, 10); kit.cone(p, '#b03a30', h * 0.1, h * 0.1, 0, h * 0.94, 0, 10); kit.halo(p, '#ffe9a8', h * 2, 0, h * 0.88, 0) }
 /** Points at even steps along a closed line. */

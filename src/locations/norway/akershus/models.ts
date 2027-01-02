@@ -34,14 +34,6 @@ export function manor(kit: Kit, p: T.Object3D) {
   })
   return { floor: 0.1, front: f, /** 0 shut, 1 wide open. */ open(k: number) { halves.forEach((h, i) => (h.rotation.y = (i ? 1 : -1) * 1.75 * k)) } }
 }
-/** An airliner, nose to +x. */
-export function plane(kit: Kit, p: T.Object3D, tail = '#c8202f', body = '#fbfbf8') {
-  const g = kit.live(p)
-  kit.ball(g, body, 0.52, 0, 0.12, 0, 0.075, 0.075); kit.ball(g, '#33405a', 0.05, 0.43, 0.145, 0, 0.022, 0.045)
-  for (const s of [-1, 1]) { const w = kit.box(g, '#dfe4e8', 0.15, 0.014, 0.52, -0.04, 0.1, s * 0.27); w.rotation.y = s * 0.45; kit.ball(g, '#7d8794', 0.075, 0.05, 0.065, s * 0.2, 0.03, 0.03); const t = kit.box(g, '#dfe4e8', 0.08, 0.012, 0.18, -0.45, 0.14, s * 0.1); t.rotation.y = s * 0.45 }
-  kit.cut(g, tail, [[-0.53, 0], [-0.36, 0], [-0.48, 0.2], [-0.56, 0.2]], 0.016, 0, 0.15, 0)
-  return g
-}
 /** The terminal: a long wave of timber and glass. Front to +z. */
 export function terminal(kit: Kit, p: T.Object3D) {
   const wave = (x: number) => 0.34 + 0.1 * Math.cos((x / 1.1) * Math.PI * 0.5)
@@ -70,8 +62,8 @@ export function timber(kit: Kit, p: T.Object3D) {
   return g
 }
 /** Today's local train: one carriage, 0.55 long. */
-export function carriage(kit: Kit, p: T.Object3D, front: 0 | 1 | -1, to?: vehicles.To) {
-  return vehicles.railcar(kit, kit.live(p), 'vy', { len: 0.55, h: 0.15, w: 0.15, y: 0.04, nose: front, to })
+export function carriage(kit: Kit, p: T.Object3D, front: 0 | 1 | -1, to?: vehicles.To, name: vehicles.Rail = 'vy') {
+  return vehicles.railcar(kit, kit.live(p), name, { len: 0.55, h: 0.15, w: 0.15, y: 0.04, nose: front, to })
 }
 /** The art centre: five rooms spread like a hand of cards, low and pale. */
 export function artHouse(kit: Kit, p: T.Object3D) {

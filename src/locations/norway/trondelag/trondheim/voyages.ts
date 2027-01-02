@@ -7,6 +7,7 @@ const at = (h: number, m = 0): Moment => [1, h + m / 60]
 // The four minutes between St. Olavs gate and Ila are from the timetable before that. `at` is where the stops are on this map, which is squeezed out here.
 const tram = defineVoyage({
   id: 'tram-trondheim', kind: 'tram',
+  by: 'AtB',
   name: 'The Gråkallen line',
   from: 'St. Olavs gate', to: 'Lian',
   source: 'https://api.entur.io/journey-planner/v3/graphql',

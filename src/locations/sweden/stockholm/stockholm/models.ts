@@ -5,6 +5,7 @@ import type { Kit, Paint } from '@/engine/kit'
 import { AMBER, railcar, type To } from '@/locations/norway/vehicles'
 import { leafy } from '@/locations/sweden/vastra-gotaland/goteborg/quick'
 import { flag, home } from '../../shared'
+import * as ships from '../../../norway/ships'
 
 type P = T.Object3D
 export const WHITE = '#fbf8ef', STONE = '#d9cfbd', COPPER = '#6fae98', GOLD = '#f2c23a', BRICK = '#a04a35', SLATE = '#4b5058', SAND = '#e6cf9e'
@@ -123,9 +124,9 @@ export function seglora(kit: Kit, p: P) { const g = kit.live(p), c = '#9b3a2c'; 
 export const farm = (kit: Kit, p: P, i: number) => { const g = kit.live(p); home(kit, g, i % 3 === 1 ? 'shed' : 'falu', 0, 0, { w: 0.26, d: 0.36, h: 0.17, i }); return g }
 
 /** A Djurgården ferry: small, round and white with a black hull, and the same at both ends. */
-export function ferry(kit: Kit, p: P, len = 0.62) { const g = kit.live(p), o = kit.group(g); g.name = 'vehicle ferry'; o.scale.setScalar(len / 2); const hull = (k: number): [number, number][] => [[-1, 0], [-0.8, -0.24 * k], [0, -0.34 * k], [0.8, -0.24 * k], [1, 0], [0.8, 0.24 * k], [0, 0.34 * k], [-0.8, 0.24 * k]]; kit.area(o, '#23272f', hull(1), { y: -0.1, h: 0.24 }); kit.area(o, '#ffffff', hull(1.02), { y: 0.14, h: 0.05 }); kit.box(o, '#ffffff', 1.1, 0.24, 0.46, 0, 0.19, 0); kit.box(o, kit.window, 1.05, 0.12, 0.475, 0, 0.26, 0); kit.box(o, '#ffffff', 1.24, 0.03, 0.56, 0, 0.43, 0); kit.box(o, '#f4f1e6', 0.3, 0.17, 0.3, 0, 0.46, 0); kit.box(o, kit.window, 0.31, 0.08, 0.31, 0, 0.52, 0); kit.box(o, GOLD, 0.09, 0.14, 0.09, -0.25, 0.46, 0); return g }
+export const ferry = (kit: Kit, p: P, len = 0.62) => ships.djurgardBoat(kit, kit.live(p), len)
 /** The big ferries to Finland, all decks and windows. Red or white. */
-export function liner(kit: Kit, p: P, len: number, hull: string, funnel: string) { const g = kit.live(p), o = kit.group(g), pts = (k: number): [number, number][] => [[-1 * k, -0.16], [0.6 * k, -0.16], [0.86 * k, -0.09], [1 * k, 0], [0.86 * k, 0.09], [0.6 * k, 0.16], [-1 * k, 0.16]]; g.name = 'vehicle liner'; o.scale.setScalar(len / 2); kit.area(o, hull, pts(1), { y: -0.05, h: 0.24, soft: false }); for (let i = 0; i < 4; i++) { const w = 1.62 - i * 0.12; kit.box(o, '#ffffff', w, 0.075, 0.31 - i * 0.012, -0.14, 0.19 + i * 0.075, 0); kit.box(o, kit.window, w * 0.97, 0.03, 0.317 - i * 0.012, -0.14, 0.215 + i * 0.075, 0) } kit.box(o, '#ffffff', 0.2, 0.06, 0.32, 0.42, 0.49, 0); kit.box(o, funnel, 0.2, 0.17, 0.15, -0.55, 0.49, 0); return g }
+export const liner = (kit: Kit, p: P, len: number) => ships.liner(kit, kit.live(p), 'viking', len)
 /** A round of colour that drifts over the roofs on still evenings. */
 export function balloon(kit: Kit, p: P, a: string, b: string) { const g = kit.live(p); for (let i = 0; i < 12; i++) { const m = new T.Mesh(new T.SphereGeometry(0.34, 3, 14, (i / 12) * TAU, TAU / 12), kit.paint(i % 2 ? a : b)); m.scale.y = 1.08; g.add(m) } kit.disk(g, a, 0.09, 0.2, 0, -0.46, 0, 0.2, 12); for (const s of [-1, 1]) for (const q of [-1, 1]) kit.rod(g, '#6b5a4c', [s * 0.045, -0.62, q * 0.045], [s * 0.08, -0.44, q * 0.08], 0.004); kit.box(g, '#9c6b3f', 0.1, 0.08, 0.1, 0, -0.7, 0); return g }
 /** The lilacs are out for ten days, and everybody pretends that this is how it always smells. */

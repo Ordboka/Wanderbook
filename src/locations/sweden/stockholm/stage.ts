@@ -17,7 +17,7 @@ export const letters = (strokes: Stroke[], from: number, to = from) => strokes.f
 export const umlaut = (strokes: Stroke[]) => strokes.filter((s) => s.letter === 12 && s.long < 0.1).map((s) => s.at(0.5))
 /** Everyday traffic that would run through the show goes home: boats at sea, trains on the pale land. */
 export function hush(stage: Stagehand, ...names: string[]) { const all: T.Object3D[] = []; stage.root.parent?.traverse((o) => { if (names.some((n) => o.name === `vehicle ${n}`)) all.push(o) }); stage.root.parent?.children.forEach((o) => { if (o.userData.live && o.position.y > 5) all.push(o) }); /* and the clouds */ all.forEach((o) => away(stage.root, o)) }
-export const SHIPS = ['yacht', 'steamer', 'finland', 'fjordboat']
+export const SHIPS = ['yacht', 'steamer', 'viking', 'fjordboat']
 /** Points of the strokes, in the order they are written, each with how far the pen is then. */
 export const along = (strokes: Stroke[], starts: number[], gap: number) => strokes.flatMap((s, i) => dots([s], gap).map((d, k, all) => ({ ...d, at: starts[i] + ((k + 0.5) / all.length) * s.long })))
 

@@ -11,6 +11,7 @@ import { face, show } from '../parts'
 import place from './location'
 import { villa, type VillaLook } from './villa'
 import { alnes, church, giske, pharmacy } from './extras'
+import { airliner } from '@/locations/norway/air'
 
 type Cue = [number, () => void]
 
@@ -338,8 +339,7 @@ export default defineScene(place, {
     kit.box(vigra, '#dfe3e6', 0.1, 0.42, 0.1, 0.6, 0.17, -0.52); kit.box(vigra, kit.window, 0.15, 0.09, 0.15, 0.6, 0.56, -0.52)
     for (let i = 0; i < 7; i++) for (const z of [-0.09, 0.33]) kit.ball(vigra, kit.glow('#fff0b0', '#e9e4d4'), 0.022, -1.5 + i * 0.5, 0.19, z)
     for (const [c, x, z] of [['#c8553d', -1.08, -0.42], ['#f4efe2', 1.15, -0.36], ['#e6c36a', -0.6, -0.46]] as [string, number, number][]) kit.house(vigra, c, x, z, { w: 0.28, d: 0.34, h: 0.22, y: 0.16, turn: 0.2 })
-    const plane = kit.live(vigra); kit.ball(plane, '#fbfcfd', 0.3, 0, 0.1, 0, 0.065, 0.065); kit.box(plane, '#dfe5ea', 0.13, 0.015, 0.62, 0, 0.09, 0); kit.box(plane, '#dfe5ea', 0.07, 0.015, 0.24, -0.25, 0.14, 0); kit.cut(plane, '#1f3468', [[-0.32, 0.12], [-0.17, 0.12], [-0.27, 0.3], [-0.34, 0.3]], 0.02)
-    for (const s of [-1, 1]) kit.ball(plane, '#8f99a3', 0.06, 0.04, 0.06, s * 0.17, 0.03, 0.03)
+    const plane = kit.live(vigra); airliner(kit, plane, 'sas', 0.66, { wheels: true })
     plane.rotation.order = 'YZX'
     every((t) => {
       // In from the sea in the west, a stop by the terminal, and out again to the east.

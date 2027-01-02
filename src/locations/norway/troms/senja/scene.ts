@@ -8,6 +8,7 @@ import { AWAY, R, SITES, VIEW, beds, land, roads } from './ground'
 import place from './location'
 import { antlers, castle, crow, halibut, hut, pair, pine, sail, tooth, troll } from './models'
 import { road } from './ways'
+import * as ships from '../../ships'
 
 type Cue = [number, () => void]
 
@@ -295,7 +296,7 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     // The ferry to Andøya, boats coming home with the cod, the bus and a few cars on the roads, gulls, and an eagle that has seen it all.
-    const ferry = vehicles.carFerry(kit, kit.live(root), 'torghatten', 1.2), boats = [kit.boat(root, 0, 0, { len: 0.7, color: '#c8372d' }), kit.boat(root, 0, 0, { len: 0.6, color: '#e9b23b' }), kit.boat(root, 0, 0, { len: 0.65, color: '#4d8a55' })], bus = vehicles.bus(kit, kit.live(root), 'svipper', { len: 0.8, h: 0.27, w: 0.23, to: '370 Mefjordvær' }), gulls = Array.from({ length: 5 }, (_, i) => kit.gull(root, 0, 0, 0, 0.6 + 0.15 * dice(i))), eagle = kit.gull(root, 0, 0, 0, 1.1, '#6b5038'); bus.scale.setScalar(0.33)
+    const ferry = ships.carFerry(kit, kit.live(root), 'Andenes–Gryllefjord', 1.2), boats = [kit.boat(root, 0, 0, { len: 0.7, color: '#c8372d' }), kit.boat(root, 0, 0, { len: 0.6, color: '#e9b23b' }), kit.boat(root, 0, 0, { len: 0.65, color: '#4d8a55' })], bus = vehicles.bus(kit, kit.live(root), 'svipper', { len: 0.8, h: 0.27, w: 0.23, to: '370 Mefjordvær' }), gulls = Array.from({ length: 5 }, (_, i) => kit.gull(root, 0, 0, 0, 0.6 + 0.15 * dice(i))), eagle = kit.gull(root, 0, 0, 0, 1.1, '#6b5038'); bus.scale.setScalar(0.33)
     const cars = ([['#c8372d', 0, 0.2], ['#f4efe2', 0, 0.42], ['#2f7f9e', 0, 0.62], ['#4d5560', 0, 0.82], ['#e9b23b', 1, 0.1], ['#33638c', 1, 0.6], ['#f4efe2', 2, 0.3], ['#8c3a34', 2, 0.8]] as const).map(([c, w, at]) => { const g = kit.car(root, c); g.scale.setScalar(0.34); return { g, way: ways[w], at } })
     // Out of the fjord, round at sea and in again: a ferry does not turn on the spot.
     const sea = new T.CatmullRomCurve3([[10.35, 7.2], [10.75, 6.95], [11.1, 7.4], [11.15, 9], [10.9, 11], [10.5, 12.4], [10, 12.75], [9.7, 12.2], [10.1, 10.6], [10.4, 9]].map(([x, z]) => V(x, 0, z)), true)

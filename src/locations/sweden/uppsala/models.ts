@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { dice } from '@/engine/ease'
 import type { Kit, Paint } from '@/engine/kit'
+import * as ships from '../../norway/ships'
 
 const BRICK = '#b5583f', TRIM = '#e6cfae', COPPER = '#55736a', SLATE = '#4d5257', DARK = '#3a3138'
 export const COATS = ['#2f5fa8', '#c9503f', '#e2a93a', '#4f8a5a', '#7a5a9c', '#d98aa0', '#38424f', '#e8e2d2']
@@ -105,4 +106,4 @@ export function hoopL(kit: Kit, p: T.Object3D, paint: Paint, r: number, x = 0, y
 /** Örskär, furthest out. */
 export function lighthouse(kit: Kit, p: T.Object3D, x: number, y: number, z: number) { const g = kit.group(p, x, y, z); kit.disk(g, '#f6f3ea', 0.075, 0.44, 0, 0, 0, 0.055, 14); kit.disk(g, '#2b2f38', 0.075, 0.02, 0, 0.44, 0, 0.075, 14); kit.disk(g, kit.glow('#ffe9a0', '#d8e6ea'), 0.04, 0.07, 0, 0.46, 0, 0.04, 10); kit.lathe(g, '#2b2f38', [[0.055, 0], [0.04, 0.04], [0, 0.06]], 0, 0.53, 0, 10); return g }
 /** The State's road ferries are yellow, wherever a road goes on across the water. */
-export function roadFerry(kit: Kit, p: T.Object3D) { const f = kit.live(p), c = '#f2c21c'; const h = kit.box(f, c, 0.5, 0.07, 0.22, 0, -0.02, 0); h.name = 'hull'; kit.box(f, '#6f7276', 0.48, 0.008, 0.18, 0, 0.05, 0); for (const s of [-1, 1]) { kit.box(f, c, 0.44, 0.03, 0.012, 0, 0.055, s * 0.1); kit.box(f, '#6f7276', 0.08, 0.012, 0.17, s * 0.27, 0.045, 0).rotation.z = s * 0.35 } kit.box(f, '#f6f4ec', 0.1, 0.13, 0.05, 0.02, 0.055, 0.1); kit.box(f, kit.window, 0.105, 0.03, 0.055, 0.02, 0.14, 0.1); return f }
+export const roadFerry = (kit: Kit, p: T.Object3D) => ships.roadFerry(kit, kit.live(p), 0.66)

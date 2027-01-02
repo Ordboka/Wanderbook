@@ -5,6 +5,7 @@ const at = (h: number, m = 0): Moment => [1, h + m / 60], place = '/sweden/stock
 // The whole of line 7. The times are those of a weekday in January 2027, from the open data of Trafiklab, by way of https://transitous.org.
 const tram = defineVoyage({
   id: 'tram-stockholm', kind: 'tram',
+  by: 'Storstockholms Lokaltrafik',
   name: 'The tram to Djurgården',
   from: 'T-Centralen', to: 'Waldemarsudde',
   source: 'https://sl.se/reseplanering/var-trafik/sparvag-city',
@@ -22,6 +23,7 @@ const tram = defineVoyage({
 // Line 11 goes on to Akalla. We get off at the red one. The times are from the same place.
 const metro = defineVoyage({
   id: 'metro-stockholm', kind: 'metro',
+  by: 'Storstockholms Lokaltrafik',
   name: 'The blue line under Stockholm',
   from: 'Kungsträdgården', to: 'Solna centrum',
   source: 'https://sl.se/reseplanering/var-trafik/tunnelbana',

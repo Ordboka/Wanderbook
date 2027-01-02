@@ -12,6 +12,7 @@ import place from './location'
 import { GRANITE, V, WASHED, WHITE, curve, doll, lay, regatta, sail, size, skerry, snekke, type Cue, type Ground } from './parts'
 import data from './relief.json'
 import { amli, blindleia, hellesund, lista, loshavn, mandal, railbike, sirdal } from './shows'
+import * as ships from '../ships'
 
 const R = 26, AWAY = -36
 
@@ -154,7 +155,7 @@ export default defineScene(place, {
     const fleet = ([[-13.6, 17.4, 1.5, 0.7, 0.13, '#b9783c', '#d8573c'], [-2.4, 17.6, 1.5, 0.8, -0.11, '#fffdf6', '#3b7ea1'], [3.2, 16.4, 1.6, 0.8, 0.14, '#a8622f', '#e9b23b'], [10.5, 14.2, 1.9, 0.9, -0.12, '#c58a4a', '#5b9a78'], [17.6, 12.2, 1.3, 0.8, 0.13, '#3f7f9f', '#8c4fa0'], [19.6, 6.4, 1, 1.2, -0.15, '#b9783c', '#e8402f']] as const).map(([x, z, a, b, v, wood, coat], i) => ({ ...snekke(kit, root, wood, coat, { len: 0.8, hat: i % 3 === 0 ? '#23356b' : '' }), x, z, a, b, v }))
     const sails = ([[-9, 21, 0.5], [7.5, 20.4, 2.1], [17, 15.4, 4]] as const).map(([x, z, s]) => { const g = kit.live(root), b = kit.boat(g, 0, 0, { color: '#ffffff', len: 0.85, cabin: '' }); b.userData.live = false; kit.rod(b, '#8a6a4a', [0.06, 0, 0], [0.06, 1.05, 0], 0.014); kit.cut(b, '#fffdf6', [[0.03, 0.15], [-0.4, 0.18], [0.03, 1]], 0.012); kit.cut(b, s > 3 ? '#e8546a' : '#fffdf6', [[0.09, 0.14], [0.42, 0.12], [0.09, 0.85]], 0.012); return { g, x, z, s } })
     // The ferry to Denmark leaves Kristiansand, disappears for a while, and is back.
-    const ferry = kit.live(root); vehicles.colorLine(kit, ferry, 1.9, { decks: 3 })
+    const ferry = kit.live(root); ships.liner(kit, ferry, 'superspeed', 1.9)
     const gulls = [0, 1, 2].map((i) => kit.gull(root, 0, 0, 0, 0.8))
     const busy = () => !!regatta.root?.visible
     every((t) => {

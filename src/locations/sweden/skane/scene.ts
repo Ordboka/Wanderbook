@@ -9,6 +9,7 @@ import place from './location'
 import { beech, castle, church, farm, karnan, mill, willow } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
+import * as ships from '../../norway/ships'
 
 export default defineScene(place, {
   // From the south, over the plain, with the Sound and Denmark on the left.
@@ -63,8 +64,7 @@ export default defineScene(place, {
     // ---------- trains and buses in their colours, ferries, sails, and the wind that never stops ----------
     const express = turns(kit, root, every, 4, ['snall', 'sj']), danish = train(kit, root, 'oresund', 3), coast = turns(kit, root, every, 3, [['vy', 'gothenburg'], 'paga'], { to: { paga: ['Helsingborg', 'Malmö'] } }), cross = train(kit, root, 'paga', 2, { to: ['Kristianstad', 'Helsingborg'] }), south = train(kit, root, 'paga', 3, { to: ['Simrishamn', 'Malmö'] }), split = nearest(over.way, land.locate(55.55, 13.06))
     const small = (o: T.Object3D, k: number) => { o.scale.setScalar(k); return o }, cars = ['#c8402f', '#f0ead8', '#3f78b5', '#e2a93a', '#4f8a5a', '#2f3440'].map((c) => small(kit.car(root, c), 0.42)), buses = ([['5 Ödåkra', '5 Helsingborg C'], ['SkE 1 Kristianstad', 'SkE 1 Malmö'], ['SkE 4 Brösarp', 'SkE 4 Ystad']] as [string, string][]).map((to) => { const g = kit.live(root); bus(kit, g, 'skane', { len: 0.4, h: 0.13, w: 0.1, y: 0.03, to }); return g })
-    const ferry = (len: number, stripe: string) => { const f = kit.live(root), hull = kit.cut(f, '#f7f8f7', [[-len / 2, 0.02], [len / 2 - 0.05, 0.02], [len / 2, 0.11], [-len / 2, 0.11]], len * 0.28); hull.name = 'hull'; kit.box(f, stripe, len * 0.96, 0.03, len * 0.285, 0, 0, 0); kit.box(f, '#ffffff', len * 0.72, 0.09, len * 0.24, 0, 0.11, 0); kit.box(f, kit.window, len * 0.73, 0.025, len * 0.245, 0, 0.145, 0); kit.box(f, '#ffffff', len * 0.24, 0.06, len * 0.2, len * 0.1, 0.2, 0); kit.box(f, stripe, 0.05, 0.1, 0.05, -len * 0.14, 0.2, 0); return f }
-    const bornholm = ferry(0.66, '#b8322c'), yachts = Array.from({ length: 7 }, (_, i) => { const b = kit.boat(root, 0, 0, { len: 0.26, color: '#f7f5ee', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0, 0], [0.02, 0.36, 0], 0.007); kit.cut(b, i % 3 ? '#ffffff' : '#e0705a', [[0, 0.06], [-0.12, 0.06], [0, 0.34]], 0.008); kit.cut(b, '#ffffff', [[0.03, 0.06], [0.12, 0.05], [0.03, 0.3]], 0.008); return b })
+    const bornholm = ships.liner(kit, kit.live(root), 'bornholm', 0.72), yachts = Array.from({ length: 7 }, (_, i) => { const b = kit.boat(root, 0, 0, { len: 0.26, color: '#f7f5ee', cabin: '' }); kit.rod(b, '#8a6a4c', [0.02, 0, 0], [0.02, 0.36, 0], 0.007); kit.cut(b, i % 3 ? '#ffffff' : '#e0705a', [[0, 0.06], [-0.12, 0.06], [0, 0.34]], 0.008); kit.cut(b, '#ffffff', [[0.03, 0.06], [0.12, 0.05], [0.03, 0.3]], 0.008); return b })
     // Lillgrund, the wind farm south of the bridge.
     const turbines = Array.from({ length: 8 }, (_, i) => { const p = land.locate(55.51 - (i % 3) * 0.03, 12.72 + Math.floor(i / 3) * 0.05 + (i % 3) * 0.012); kit.disk(root, '#e2c34a', 0.026, 0.09, p.x, -0.01, p.z); kit.rod(root, '#f6f7f7', [p.x, 0, p.z], [p.x, 0.62, p.z], 0.013); const r = kit.live(root, p.x, 0.62, p.z + 0.03); r.rotation.y = 0.3; for (let k = 0; k < 3; k++) { const b = kit.box(r, '#f6f7f7', 0.022, 0.27, 0.008); b.rotation.z = (k * TAU) / 3 } return r })
     const gulls = Array.from({ length: 6 }, (_, i) => kit.gull(root, 0, 0, 0, 0.5, i % 2 ? '#ffffff' : '#eef0f0')), clouds = [[-11, 6.6, -9, 1.2], [8, 6.8, -13, 1.1], [14, 6.2, 4, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s))

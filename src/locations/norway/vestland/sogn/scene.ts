@@ -2,10 +2,10 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { TAU, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
-import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { borgund, english, hopperstad, urnes } from './church'
 import { G, R, buildLand, fallPaint, glacier, height, laerdal, mouth, pass, ribbon, river as bend, track, waterfall } from './land'
+import * as ships from '../../ships'
 
 const EAST = Math.PI / 2
 const v3 = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
@@ -744,7 +744,7 @@ export default defineScene(place, {
     })
 
     // ---------- traffic in the fjord, clouds along the walls ----------
-    const ferry = vehicles.carFerry(kit, kit.live(root), 'fjord1', 1)
+    const ferry = ships.fastCat(kit, kit.live(root), 'fjord1', 0.95)
     const lane = new T.CatmullRomCurve3(([[7.6, -1.9], [5, -1], [1.5, -0.8], [-1.1, 0], [-1.4, 2], [-1.2, 4.2], [-0.6, 6.6], [-0.45, 7.5]] as [number, number][]).map(([x, z]) => v3(x, 0, z))) // Lærdal to Flåm
     // The little ferry between Solvorn and Urnes, and people in kayaks.
     const shuttle = kit.boat(root, 0, 0, { len: 0.62, color: '#ffffff' }); kit.box(root, '#a58a68', 0.4, 0.05, 0.16, 2.05, 0.12, -8.7); kit.box(root, '#a58a68', 0.4, 0.05, 0.16, 3.6, 0.12, -7.35)

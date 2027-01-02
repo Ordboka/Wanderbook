@@ -3,6 +3,7 @@ import type * as T from 'three'
 import { TAU, dice } from '@/engine/ease'
 import type { Kit } from '@/engine/kit'
 import { WHITE, flag, home } from '../shared'
+import * as ships from '../../norway/ships'
 
 type P = T.Object3D
 /** The orange plaster and the tiles of the shipyard. */
@@ -101,7 +102,7 @@ export function corvette(kit: Kit, p: P, len = 0.8) { const b = kit.live(p), k =
 export function yacht(kit: Kit, p: P, len = 0.3, sail = '#ffffff') { const b = kit.boat(p, 0, 0, { len, color: '#f7f5ee', cabin: '' }); kit.rod(b, '#8a6a4c', [len * 0.08, 0, 0], [len * 0.08, len * 1.45, 0], len * 0.022); kit.cut(b, sail, [[len * 0.04, len * 0.2], [-len * 0.44, len * 0.2], [len * 0.04, len * 1.38]], 0.008); kit.cut(b, '#ffffff', [[len * 0.12, len * 0.2], [len * 0.46, len * 0.16], [len * 0.12, len * 1.15]], 0.008); return b }
 /** The white boat to the islands, and the big one to Poland. */
 export function ferry(kit: Kit, p: P, len = 0.55) { const b = kit.live(p); hull(kit, b, '#f8f7f2', len, len * 0.3, len * 0.13); hull(kit, b, '#2f6f9a', len * 1.005, len * 0.305, len * 0.03, len * 0.03); kit.box(b, WHITE, len * 0.55, len * 0.12, len * 0.23, -len * 0.08, len * 0.08, 0); kit.box(b, kit.window, len * 0.56, len * 0.05, len * 0.235, -len * 0.08, len * 0.12, 0); kit.box(b, WHITE, len * 0.18, len * 0.09, len * 0.18, len * 0.06, len * 0.2, 0); kit.box(b, kit.window, len * 0.185, len * 0.04, len * 0.185, len * 0.06, len * 0.23, 0); return b }
-export function liner(kit: Kit, p: P, len = 1.7) { const b = kit.live(p), k = len; hull(kit, b, '#ffffff', k, k * 0.17, k * 0.13, -0.04, 0.5); hull(kit, b, '#23427c', k * 1.009, k * 0.177, k * 0.05, -0.04, 0.5); for (let i = 0; i < 3; i++) { kit.box(b, '#ffffff', k * (0.72 - i * 0.07), k * 0.045, k * 0.15, -k * 0.09, k * (0.095 + i * 0.045), 0); kit.box(b, kit.window, k * (0.7 - i * 0.07), k * 0.016, k * 0.153, -k * 0.09, k * (0.11 + i * 0.045), 0) } kit.box(b, '#23427c', k * 0.09, k * 0.08, k * 0.07, -k * 0.27, k * 0.23, 0); kit.box(b, '#c9303a', k * 0.092, k * 0.018, k * 0.072, -k * 0.27, k * 0.27, 0); return b }
+export const liner = (kit: Kit, p: P, len = 1.7) => ships.liner(kit, kit.live(p), 'stena', len)
 /** A Whiskey class submarine: 76 metres of black steel. */
 export function submarine(kit: Kit, p: P, len = 1.5) {
   const g = kit.live(p), c = '#3a424b', d = '#2b3138', k = len; kit.ball(g, c, k * 0.5, 0, 0, 0, k * 0.055, k * 0.052); kit.box(g, d, k * 0.8, k * 0.018, k * 0.046, 0.02 * k, k * 0.045, 0); kit.box(g, '#5a636c', k * 0.76, 0.004, k * 0.034, 0.02 * k, k * 0.063, 0)

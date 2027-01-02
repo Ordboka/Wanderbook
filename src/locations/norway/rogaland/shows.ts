@@ -3,7 +3,8 @@ import * as T from 'three'
 import type P from './location'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
-import { PAD, STAIRS, V, crag, doll, helicopter, inside, limb, platform, sheep, show, type Cue } from './parts'
+import { PAD, STAIRS, V, crag, doll, inside, limb, platform, sheep, show, type Cue } from './parts'
+import { helicopter } from '@/locations/norway/air'
 
 type World = World3D<keyof typeof P.secrets>
 type Spot = [x: number, y: number, z: number]

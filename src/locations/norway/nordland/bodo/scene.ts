@@ -9,6 +9,8 @@ import * as vehicles from '@/locations/norway/vehicles'
 import { keiser, mjelle } from './north'
 import { current, eagle, swell, u2 } from './parts'
 import place from './location'
+import * as ships from '../../ships'
+import { airliner } from '@/locations/norway/air'
 
 // Seen from the north-west, out at sea: the harbour in front, the mountains across the fjord behind.
 const YAW = -150, FACE = ((YAW - 3) * Math.PI) / 180
@@ -313,7 +315,7 @@ export default defineScene(place, {
     const roll = kit.live(strip); { const c = kit.disk(roll, '#5b6069', 0.2, 0.56, 0, 0, -0.28, 0.2, 18); c.rotation.x = Math.PI / 2; for (const z of [-0.285, 0.285]) kit.ring(roll, '#d9dcdc', 0.11, 0.02, 0, 0, z); kit.box(roll, '#ffffff', 0.05, 0.02, 0.05, 0, 0.19, 0) }
     const movers = [0, 1].map((i) => kit.person(strip, 0, 0, 0, { coat: '#ff8a2b', trousers: '#33405a', hat: '#f2c230', size: 1.3, turn: -Math.PI / 2 }))
     const homes = Array.from({ length: 7 }, (_, i) => { const g = kit.live(strip, 1.95 - i * 0.66, 0, 0.02 + 0.1 * (i % 2)), c = ['#e4735a', '#f2c65a', '#7fb7c4', '#f4eddc', '#9dbb6e', '#d98fb0', '#c98a5a'][i]; if (i % 3 === 2) { birch(g, -0.12, 0, 0.95, 0); birch(g, 0.15, 0.1, 0.75, 0) } else kit.house(g, c, 0, 0, { w: 0.46, d: 0.5, h: 0.42 + 0.3 * (i % 2), floors: 1 + (i % 2), roof: '#565b63' }); return g })
-    const jet = kit.live(strip); { kit.ball(jet, '#ffffff', 0.4, 0, 0.17, 0, 0.1, 0.1); kit.box(jet, '#d9dfe3', 0.16, 0.025, 0.95, 0, 0.14, 0); kit.cut(jet, '#2f6fb0', [[-0.24, 0.2], [-0.4, 0.2], [-0.44, 0.46], [-0.34, 0.46]], 0.03); kit.box(jet, '#d9dfe3', 0.1, 0.02, 0.36, -0.34, 0.2, 0); kit.box(jet, '#33405a', 0.08, 0.05, 0.12, 0.28, 0.2, 0); for (const s of [-1, 1]) kit.ball(jet, '#8b93a0', 0.08, 0.04, 0.09, s * 0.24, 0.04, 0.04) }
+    const jet = kit.live(strip); airliner(kit, jet, 'wideroe', 0.95, { wheels: true })
     secret('carpet', strip, {
       seconds: 10,
       cues: [[0.2, () => sound.glide(110, 330, { dur: 1.6, type: 'sawtooth', vol: 0.05 })], [2, () => sound.tune('67 67', { bpm: 300, voice: 'wood' })], ...homes.map((_, i): [number, () => void] => [2.75 + i * 0.4, () => sound.note(60 + [0, 2, 4, 7, 9, 12, 14][i], { voice: 'wood', dur: 0.2, vol: 0.15 })]), [2.3, () => sound.hiss({ from: 300, to: 500, dur: 3, vol: 0.12 })], [5.9, () => sound.note(40, { voice: 'wood', dur: 0.3, vol: 0.25 })], [6.1, () => sound.hiss({ from: 500, to: 1200, dur: 1.1, vol: 0.12 })], [7.6, () => { sound.hiss({ from: 3000, to: 900, dur: 0.3, vol: 0.12 }); sound.tune('72 76 79:2', { bpm: 300, voice: 'glass' }) }]],
@@ -396,7 +398,7 @@ export default defineScene(place, {
     })
 
     // ---------- the coastal express, which calls twice a day ----------
-    const ship = carries(kit.live(root, -5.58 - DX, 0.05, -16.4 - DZ), 'coast'); ship.rotation.y = 1.44 - Math.PI; vehicles.quay(kit, root, -4.66 - DX, -16.32 - DZ, 1.44 + Math.PI, 2.9, 0.96, G); { const hull: [number, number][] = [[-1.15, 0.42], [-1.08, 0], [1, 0], [1.45, 0.5], [1.05, 0.46]]; kit.cut(ship, '#22262f', hull, 0.66); kit.box(ship, '#c8372d', 2.1, 0.07, 0.68, -0.05, 0, 0); kit.box(ship, '#ffffff', 2.15, 0.06, 0.7, -0.05, 0.4, 0); kit.box(ship, '#ffffff', 1.15, 0.26, 0.56, -0.5, 0.46, 0); kit.box(ship, kit.window, 1.05, 0.08, 0.57, -0.5, 0.56, 0); kit.box(ship, '#ffffff', 0.85, 0.22, 0.46, -0.5, 0.72, 0); kit.box(ship, kit.window, 0.86, 0.08, 0.4, -0.48, 0.8, 0); kit.disk(ship, '#c8372d', 0.15, 0.34, -0.68, 0.94, 0, 0.13); kit.disk(ship, '#22262f', 0.14, 0.07, -0.68, 1.26, 0, 0.13); kit.box(ship, '#c9a878', 1.15, 0.03, 0.62, 0.62, 0.45, 0) }
+    const ship = carries(kit.live(root, -5.58 - DX, 0.05, -16.4 - DZ), 'coast'); ship.rotation.y = 1.44 - Math.PI; vehicles.quay(kit, root, -4.66 - DX, -16.32 - DZ, 1.44 + Math.PI, 2.9, 0.96, G); ships.liner(kit, ship, 'hurtigruten', 2.6)
     waters('coast', { lane: sketch([[-27, -17], [-16, -18.4], [-9.5, -19.6], [-6.4, -19.4], [-5.44, -17.8], [-5.62, -16.4, 'Bodø', [-1, -0.13]], [-5.77, -15.3], [-6.2, -13.9], [-7.6, -12.7], [-10.6, -13.6], [-14, -17], [-24, -22]]), size: 5, far: 3 })
 
     // ---------- the Bodø affair, on Nyholmen across the harbour ----------
@@ -540,7 +542,7 @@ export default defineScene(place, {
       const mason = kit.person(pit, 0.62, 0, 0.45, { coat: '#ff8a2b', trousers: '#33405a', hat: '#f2c230', size: 1.15, turn: -0.9 })
       const tiles = Array.from({ length: 15 }, (_, i) => { const g = kit.live(pit); kit.box(g, pinks[(i * 3 + Math.floor(i / 5)) % 4], 0.36, 0.035, 0.36, 0, 0, 0); kit.box(g, pinks[(i + 2) % 4], 0.05, 0.037, 0.34, 0.06, 0, 0).rotation.y = 0.7 * dice(i, 2); return g })
       const flyer = kit.person(pit, 0, 0, 0, { coat: '#2f6f8f', trousers: '#33405a', hair: '#5a4030', size: 1.25 }), bag = kit.live(flyer.g, 0.13, 0, -0.2); kit.box(bag, '#e4573d', 0.13, 0.24, 0.09, 0, 0.03, 0); kit.rod(bag, '#22202b', [0, 0.27, 0], [0, 0.36, 0.07], 0.01)
-      const jetty = kit.live(pit); kit.ball(jetty, '#ffffff', 0.34, 0, 0, 0, 0.08, 0.08); kit.box(jetty, '#d9dfe3', 0.13, 0.02, 0.8, 0, -0.02, 0); kit.cut(jetty, '#e4573d', [[-0.2, 0.03], [-0.34, 0.03], [-0.37, 0.24], [-0.29, 0.24]], 0.025)
+      const jetty = kit.live(pit); airliner(kit, jetty, 'norwegian', 0.76)
       const gate = kit.live(pit, 0, 1.45, 0.4); kit.sign(gate, 'OSLO AIRPORT', 0.27, 0, 0, 0, { bg: '#ffd21f', ink: '#22202b', font: bold })
       secret('marble', pit, {
         seconds: 10,

@@ -7,6 +7,7 @@ const at = (day: number, h: number, m = 0): Moment => [day, h + m / 60]
 // The times are from the timetables that began on 13 December 2026, on a weekday in winter.
 const gothenburg = defineVoyage({
   id: 'gothenburg', kind: 'train',
+  by: 'Vy',
   name: 'Oslo to Gothenburg and Malmö',
   from: 'Oslo', to: 'Malmö', through: 'Gothenburg',
   source: 'https://www.vy.no/files/eyx1eny7/vyno-production/3a11adc6dfbf2c5521fd7e27ed799ac13a20c7b1.pdf',
@@ -21,21 +22,24 @@ const gothenburg = defineVoyage({
 })
 const stockholm = defineVoyage({
   id: 'stockholm', kind: 'train',
+  by: 'SJ',
   name: 'Oslo to Stockholm',
   from: 'Oslo', to: 'Stockholm',
-  source: 'https://www.vy.no/files/eyx1eny7/vyno-production/aef85e590d962c7a356a53337cdf00153cec76c7.pdf',
+  // SJ's train 660 there and 629 back. Vy has a train of its own on some days around the weekend, but this is the one that runs every weekday.
+  source: 'https://api.entur.io/journey-planner/v3/graphql',
   vessel: () => import('./vehicles').then((m) => m.stockholmTrain), cars: 4, gap: 0.3,
   stops: [
-    { port: 'Oslo', place: '/norway/oslo', at: [59.911, 10.753], leave: at(1, 10, 52), back: { arrive: at(1, 17, 4) } },
-    { port: 'Kongsvinger', place: '/norway/innlandet', at: [60.187, 12], arrive: at(1, 12, 11), leave: at(1, 12, 12), back: { arrive: at(1, 15, 43), leave: at(1, 15, 47) }, via: [[59.953, 11.045], [60.12, 11.47]], over: [['norway/oslo', 0.06], ['norway/akershus', 0.85], ['sweden/varmland', 1]] },
-    { port: 'Karlstad', place: 'varmland/karlstad', at: [59.42, 13.5], arrive: at(1, 14), back: { arrive: at(1, 13, 58) }, via: [[59.885, 12.295], [59.655, 12.59], [59.53, 13.2]], over: [['sweden/varmland', 1]] },
-    { port: 'Hallsberg', place: 'orebro', at: [59.066, 15.11], arrive: at(1, 15, 36), back: { arrive: at(1, 12, 33) }, via: [[59.35, 14.11], [59.24, 14.5], [59.09, 14.85]], over: [['sweden/varmland', 0.5], ['sweden/orebro', 1]] },
-    { port: 'Katrineholm', place: 'sodermanland', at: [58.996, 16.208], arrive: at(1, 16, 6), back: { arrive: at(1, 12, 6) }, over: [['sweden/orebro', 0.75], ['sweden/sodermanland', 1]] },
-    { port: 'Stockholm', place: 'stockholm/stockholm', at: [59.32, 18], arrive: at(1, 17, 11), back: { leave: at(1, 11, 4) }, via: [[59.06, 16.59], [59.13, 17.2], [59.18, 17.6]], over: [['sweden/sodermanland', 0.75], ['sweden/stockholm', 1]] },
+    { port: 'Oslo', place: '/norway/oslo', at: [59.911, 10.753], leave: at(1, 7, 12), back: { arrive: at(1, 16, 15) } },
+    { port: 'Kongsvinger', place: '/norway/innlandet', at: [60.187, 12], arrive: at(1, 8, 53), leave: at(1, 8, 55), back: { arrive: at(1, 14, 39), leave: at(1, 14, 45) }, via: [[59.953, 11.045], [60.12, 11.47]], over: [['norway/oslo', 0.06], ['norway/akershus', 0.85], ['sweden/varmland', 1]] },
+    { port: 'Karlstad', place: 'varmland/karlstad', at: [59.42, 13.5], arrive: at(1, 10, 23), leave: at(1, 10, 26), back: { arrive: at(1, 13, 6), leave: at(1, 13, 9) }, via: [[59.885, 12.295], [59.655, 12.59], [59.53, 13.2]], over: [['sweden/varmland', 1]] },
+    { port: 'Hallsberg', place: 'orebro', at: [59.066, 15.11], arrive: at(1, 11, 38), back: { arrive: at(1, 11, 59) }, via: [[59.35, 14.11], [59.24, 14.5], [59.09, 14.85]], over: [['sweden/varmland', 0.5], ['sweden/orebro', 1]] },
+    { port: 'Katrineholm', place: 'sodermanland', at: [58.996, 16.208], arrive: at(1, 12, 10), leave: at(1, 12, 14), back: { arrive: at(1, 11, 31) }, over: [['sweden/orebro', 0.75], ['sweden/sodermanland', 1]] },
+    { port: 'Stockholm', place: 'stockholm/stockholm', at: [59.32, 18], arrive: at(1, 13, 20), back: { leave: at(1, 10, 29) }, via: [[59.06, 16.59], [59.13, 17.2], [59.18, 17.6]], over: [['sweden/sodermanland', 0.75], ['sweden/stockholm', 1]] },
   ],
 })
 const malmo = defineVoyage({
   id: 'malmo', kind: 'train',
+  by: 'Snälltåget',
   name: 'The Southern Main Line', own: 'Södra stambanan',
   from: 'Stockholm', to: 'Malmö',
   source: 'https://boka.snalltaget.se/en/day-train-hamburg-copenhagen-stockholm',
@@ -50,6 +54,7 @@ const malmo = defineVoyage({
 })
 const night = defineVoyage({
   id: 'night', kind: 'train',
+  by: 'SJ',
   name: 'The night train to Narvik',
   from: 'Stockholm', to: 'Narvik',
   source: 'https://via.tt.se/pressmeddelande/4679502/sj-borjar-kora-nattag-stockholm-narvik-utan-byte?lang=sv',
@@ -69,6 +74,7 @@ const night = defineVoyage({
 })
 const jamtland = defineVoyage({
   id: 'jamtland', kind: 'train',
+  by: 'SJ Nord',
   name: 'The Meråker Line', own: 'Meråkerbanen',
   from: 'Trondheim', to: 'Östersund',
   source: 'https://www.sj.no/wp-content/uploads/2026/10/meraker-line.pdf',
@@ -82,6 +88,7 @@ const jamtland = defineVoyage({
 // The times until the end of January 2027. After that some of them move by a quarter of an hour.
 const gotland = defineVoyage({
   id: 'gotland', kind: 'ship',
+  by: 'Destination Gotland',
   name: 'The Gotland ferry',
   from: 'Nynäshamn', to: 'Visby',
   source: 'https://farjor.avgangstavle.com/nynashamn-visby/',

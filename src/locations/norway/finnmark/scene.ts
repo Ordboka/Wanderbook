@@ -16,6 +16,7 @@ import { stiff } from './nordkapp/rest'
 import seaways from './seaways.json'
 import { aurora, birch, camper, lavvu, pine, plane, smoke } from './shared'
 import { tour, traffic } from './ways'
+import * as ships from '../ships'
 
 const spots = {
   vidda: at(69.66, 24.35), kautokeino: at(69.08, 23.8), silver: at(69.12, 22.6), pines: at(70.17, 24.45), trolls: at(70.29, 25.08), whales: at(71.0, 27.95),
@@ -85,8 +86,7 @@ export default defineScene(place, {
     // ---------- the sea ----------
     // The coastal ship: out from Hammerfest, round every cape, to Kirkenes, and home again.
     const ship = carries(kit.live(root), 'coast'), hull = kit.group(ship); hull.scale.setScalar(0.72)
-    kit.area(hull, '#1d2430', [[-1, -0.2], [0.55, -0.2], [1.05, 0], [0.55, 0.2], [-1, 0.2]], { h: 0.2, y: -0.04, soft: false }); kit.area(hull, '#c8372d', [[-1.005, -0.205], [0.55, -0.205], [1.06, 0], [0.55, 0.205], [-1.005, 0.205]], { h: 0.03, y: 0.1, soft: false }); kit.area(hull, '#ffffff', [[-0.98, -0.19], [0.55, -0.19], [1, 0], [0.55, 0.19], [-0.98, 0.19]], { h: 0.07, y: 0.16, soft: false })
-    for (let i = 0; i < 3; i++) { const w = 1.35 - i * 0.16; kit.box(hull, '#ffffff', w, 0.1, 0.34 - i * 0.02, -0.18 - i * 0.02, 0.23 + i * 0.1, 0); kit.box(hull, kit.window, w - 0.06, 0.04, 0.35 - i * 0.02, -0.18 - i * 0.02, 0.26 + i * 0.1, 0) } kit.box(hull, '#c8372d', 0.17, 0.18, 0.15, -0.45, 0.53, 0)
+    ships.liner(kit, hull, 'hurtigruten', 2.05)
     const seaway = fairway(seaways.coast, { height, size: 1.7 }), sails = round(ship, seaway, { size: 0.9 })
     world.waters('coast', { lane: seaway, size: 1.7, far: 1.4 })
     every((t) => { sails(t); ship.position.y += 0.01 })

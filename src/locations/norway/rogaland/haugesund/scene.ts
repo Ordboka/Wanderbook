@@ -8,6 +8,7 @@ import { G, Q, R, SQUEEZE, bukkoy, dry, karmoy, lands, lay } from './land'
 import { cot, cruiser, longhouse, smack, turbine } from './models'
 import place from './location'
 import { town } from './town'
+import { airliner } from '@/locations/norway/air'
 
 type Ids = typeof place extends LocationInfo<infer K> ? K : never
 export type Haugesund = World3D<Ids>
@@ -70,7 +71,7 @@ export default defineScene(place, {
     loop(ferry, [[-2.15, -9.85], [-3.3, -10.2], [-4.6, -9.75], [-5.2, -9.1], [-5, -8.65], [-4.3, -9], [-3.3, -9.5], [-2.4, -9.45]], 46)
     const old = smack(kit, root, '#3f6f63'); loop(old, [[-4, -5.6], [-4.3, -2], [-3.6, 1.5], [-3.4, 5], [-4.2, 6], [-4.7, 3.4], [-4.8, -1], [-5.6, -3], [-5.4, -5.4]], 80)
     const yacht = kit.live(root); cruiser(kit, yacht, '#c8553d'); loop(yacht, [[3.75, 4.4], [3.55, 6.2], [3.4, 8.4], [4.2, 9.4], [4.7, 8.1], [4.25, 6], [4.35, 4.6]], 50)
-    const plane = kit.live(root); plane.scale.setScalar(0.8); kit.ball(plane, '#fbfaf5', 0.3, 0, 0, 0, 0.055, 0.055); kit.box(plane, '#fbfaf5', 0.12, 0.014, 0.62, 0, -0.01, 0); kit.box(plane, '#1f3468', 0.08, 0.13, 0.014, -0.25, 0.03, 0); kit.ball(plane, '#d8232f', 0.09, 0.225, 0, 0, 0.044, 0.044); kit.box(plane, '#fbfaf5', 0.07, 0.012, 0.22, -0.26, 0.03, 0)
+    const plane = kit.live(root); plane.scale.setScalar(0.8); airliner(kit, plane, 'norwegian', 0.72)
     // In from the south, a short wait, and off again to the north.
     every((t) => { const k = (t / 34) % 1, d = 1 - Math.min(1, k / 0.28), u = Math.min(1, Math.max(0, (k - 0.42) / 0.4)); plane.visible = u < 1; plane.position.set(-1.25 - 2.4 * ramp(u, 0.3, 1), G + 0.07 + 2.6 * ramp(d, 0.2, 1) + 3.6 * ramp(u, 0.15, 0.85), 1.6 + 6.5 * d * d - ramp(u, 0, 0.3) - 8.5 * Math.max(0, u - 0.18)); plane.rotation.set(0, Math.PI / 2 + 0.25 * ramp(u, 0.45, 0.9), 0.32 * ramp(u, 0.2, 0.36) + 0.1 * ramp(d, 0.02, 0.15) - 0.25 * ramp(d, 0.2, 0.5)); plane.scale.setScalar(0.8 * (1 - 0.95 * Math.max(ramp(u, 0.85, 1), ramp(d, 0.88, 1)))) })
     const cars = ['#d8433a', '#3f7fb5', '#e8c56a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.38); return g })

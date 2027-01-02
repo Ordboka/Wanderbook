@@ -2,12 +2,13 @@
 import * as T from 'three'
 import { TAU, dice, lerp, part, ramp, smooth } from '@/engine/ease'
 import type { World3D } from '@/engine/world'
-import { plane, smoke } from '@/locations/norway/finnmark/shared'
+import { smoke } from '@/locations/norway/finnmark/shared'
 import { drive, type Lane, type Road } from '@/locations/norway/finnmark/alta/ways'
 import { doll, flag, limb, maypole } from '../../shared'
 import { manners } from '../../manners'
 import { bound, bus, train } from '../../vehicles'
 import { G, TURNS, spots, type Land } from './land'
+import { airliner } from '@/locations/norway/air'
 
 export type Roads = Record<'e4' | 'r97' | 'link' | 'south' | 'hertso' | 'east' | 'gammel' | 'porson' | 'kallax' | 'air' | 'rail', Road>
 export function life({ kit, root, every, night }: World3D, land: Land, roads: Roads) {
@@ -64,7 +65,7 @@ export function life({ kit, root, every, night }: World3D, land: Land, roads: Ro
     const a: [number, number] = [-3.25, 10.75], b: [number, number] = [-0.35, 11.5], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, turn = -Math.atan2(uz, ux), pos = (s: number): [number, number] => [a[0] + ux * s, a[1] + uz * s], Y = Math.max(...[0, 0.25, 0.5, 0.75, 1].map((k) => height(...pos(l * k)))) + 0.02
     for (let i = 0; i < 12; i++) { const [x, z] = pos(l * ((i + 0.5) / 12)); kit.box(root, '#8f8b83', l / 12 + 0.02, Y + 0.3, 0.4, x, -0.32, z).rotation.y = turn; kit.box(root, '#5f636b', l / 12 + 0.02, 0.014, 0.28, x, Y - 0.02, z).rotation.y = turn; kit.box(root, '#ffffff', 0.12, 0.004, 0.016, x, Y - 0.005, z).rotation.y = turn }
     const [hx, hz] = [-2.15, 10.45]; kit.box(root, '#c9cdd0', 0.55, 0.2 + height(hx, hz) - 0.1, 0.22, hx, 0.1, hz).rotation.y = turn; kit.box(root, kit.window, 0.5, 0.06, 0.225, hx, height(hx, hz) + 0.08, hz).rotation.y = turn; kit.rod(root, '#e9e4d6', [hx + 0.36, 0.1, hz], [hx + 0.36, 0.62, hz], 0.035); kit.box(root, kit.window, 0.11, 0.06, 0.11, hx + 0.36, 0.6, hz)
-    const wing = plane(kit, root); for (const [x, z] of [[0.2, 0], [-0.02, 0.07], [-0.02, -0.07]]) kit.box(wing, '#2b2d36', 0.045, 0.05, 0.02, x, -0.09, z)
+    const wing = kit.live(root); airliner(kit, wing, 'sas', 0.82, { wheels: true, y: 0 })
     const UP = Y + 0.085, tour = new T.CatmullRomCurve3([[...pos(0.35), 0], [...pos(l * 0.7), 0.03], [...pos(l + 1.3), 0.9], [4.2, 13.5, 2.0], [9, 11.5, 3.2], [11.5, 5, 4], [9, -3, 4.2], [0, -7, 4.2], [-9, -5, 3.8], [-12.5, 3, 3], [-10, 9.2, 2.1], [...pos(-3.4), 1.1], [...pos(-1.2), 0.42], [...pos(0.12), 0.02], [...pos(1.2), 0]].map(([x, z, y]) => new T.Vector3(x, UP + y, z))), v = new T.Vector3(), d = new T.Vector3()
     every((time) => {
       const t = time % 95; if (t < 12) { const [x, z] = pos(0.35 + 0.85 * (1 - ramp(t, 6, 9))); wing.position.set(x, UP, z); wing.rotation.set(0, turn + Math.PI * (t < 9.5 ? 1 : 1 - ramp(t, 9.5, 11.5)), 0); if (t < 6) wing.rotation.y = turn + Math.PI * ramp(t, 0.5, 3); return }

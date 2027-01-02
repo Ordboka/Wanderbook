@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { TAU, dice, ramp } from '@/engine/ease'
 import { clock, type Kit } from '@/engine/kit'
+import { airliner } from '@/locations/norway/air'
 
 /** Curtains of northern light over the island: [middle x, y, z, length, height, seed]. They show on a dark night. */
 export function aurora(kit: Kit, root: T.Object3D, every: (f: (t: number) => void) => void, night: () => number, ...veils: number[][]) {
@@ -53,7 +54,7 @@ export function traffic(every: (f: (t: number, dt: number) => void) => void, car
 export const camper = (kit: Kit, root: T.Object3D) => { const g = kit.live(root); kit.box(g, '#f4f2ea', 0.34, 0.17, 0.15, -0.02, 0.05, 0); kit.box(g, '#f4f2ea', 0.12, 0.1, 0.14, 0.18, 0.04, 0); kit.box(g, '#c9773a', 0.345, 0.025, 0.155, -0.02, 0.1, 0); kit.box(g, '#33405a', 0.08, 0.05, 0.145, 0.2, 0.11, 0); for (const u of [-0.12, 0.16]) kit.box(g, '#22202b', 0.07, 0.07, 0.16, u, 0, 0); return g }
 export const smallCar = (kit: Kit, root: T.Object3D, color: string, size = 0.5) => { const g = kit.live(root), m = kit.car(g, color); m.scale.setScalar(size); return g }
 /** The small plane that is the bus up here. */
-export function plane(kit: Kit, root: T.Object3D) {
-  const g = kit.live(root); kit.ball(g, '#f4f4f1', 0.34, 0, 0, 0, 0.06, 0.06); kit.box(g, '#f4f4f1', 0.12, 0.015, 0.7, 0.02, 0.05, 0); kit.box(g, '#3f8a5a', 0.1, 0.13, 0.02, -0.29, 0.03, 0); kit.box(g, '#3f8a5a', 0.08, 0.015, 0.24, -0.3, 0.15, 0); for (const s of [-1, 1]) kit.ball(g, '#3f8a5a', 0.08, 0.06, 0.03, s * 0.17, 0.028, 0.028)
+export function plane(kit: Kit, root: T.Object3D, wheels = false) {
+  const g = kit.live(root); airliner(kit, g, 'wideroe', 0.76, { wheels, y: 0 })
   return g
 }

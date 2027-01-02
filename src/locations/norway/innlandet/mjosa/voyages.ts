@@ -5,6 +5,7 @@ const at = (h: number, m = 0): Moment => [1, h + m / 60], place = '/norway/innla
 // The round trip of Wednesdays and Saturdays in the summer. It begins and ends in Gjøvik; we take the part between Hamar and Lillehammer.
 const steamer = defineVoyage({
   id: 'skibladner', kind: 'ship',
+  by: 'Skibladner',
   name: 'The Skibladner line',
   from: 'Hamar', to: 'Lillehammer',
   source: 'https://www.skibladner.no/travel-with-us/departure-times-and-prices-2027',

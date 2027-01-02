@@ -9,6 +9,7 @@ import { AWAY, LANE, R, SAND, ground, tint, type Site } from './ground'
 import place from './location'
 import { bigRocket, coastalShip, puffin, seaDragon, seaMan, sheep, spermWhale, thinRocket, wharf } from './models'
 import { bed, road, type Span } from './ways'
+import * as ships from '../../ships'
 
 type Cue = [number, () => void]
 const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
@@ -156,7 +157,8 @@ export default defineScene(place, {
     kit.box(stok, '#b6b2a6', 3.25, 0.05, 1.3, -0.36, -0.01, 0.07); kit.box(stok, '#8a7a66', 3.29, 0.32, 0.06, -0.36, -0.28, 0.74); for (let i = 0; i < 9; i++) kit.rod(stok, '#5f5142', [-1.92 + i * 0.39, -0.3, 0.79], [-1.92 + i * 0.39, 0.09, 0.79], 0.022)
     const museum = kit.live(stok, -0.05, 0.04, -0.05), pane = kit.glass('#cdeaf3', 0.26), old = coastalShip(kit, museum, 1.05), doors = [-1, 1].map((s) => { const g = kit.live(museum, 1.22, 0.02, s * 0.43); kit.box(g, '#f2f4f3', 0.025, 1.08, 0.025, 0, 0, -s * 0.41); for (const y of [0, 1.055]) kit.box(g, '#f2f4f3', 0.025, 0.025, 0.42, 0, y, -s * 0.21); kit.mesh(g, new T.PlaneGeometry(0.42, 1.06).rotateY(Math.PI / 2), pane, 0, 0.54, -s * 0.21); return { g, s } }); museum.rotation.y = Math.PI; kit.box(museum, '#dfe3e3', 2.4, 0.04, 0.86, 0, 0, 0); for (const x of [-1.2, -0.72, -0.24, 0.24, 0.72, 1.2]) { for (const z of [-0.43, 0.43]) kit.box(museum, '#f2f4f3', 0.03, 1.12, 0.03, x, 0.02, z); kit.box(museum, '#f2f4f3', 0.03, 0.03, 0.88, x, 1.12, 0) } for (const z of [-0.43, 0.43]) for (const y of [0.55, 1.12]) kit.box(museum, '#f2f4f3', 2.42, 0.025, 0.025, 0, y, z)
     for (const z of [-0.44, 0.44]) kit.mesh(museum, new T.PlaneGeometry(2.4, 1.1), pane, 0, 0.58, z); kit.mesh(museum, new T.PlaneGeometry(2.42, 0.9).rotateX(-Math.PI / 2), pane, 0, 1.15, 0); old.position.y = 0.05
-    const caller = carries(coastalShip(kit, stok, 0.95), 'coast'), captain = kit.person(stok, -1.86, 0.04, 0.22, { coat: '#27324a', trousers: '#27324a', hat: '#1f222b', size: 1.0 }); kit.ball(captain.head, '#e9e4da', 0.075, 0, 0.01, 0.03, 0.06, 0.06); const watch = kit.live(captain.armR, 0, -0.2, 0.03); kit.disk(watch, '#e9b62f', 0.05, 0.02, 0, 0, 0).rotation.x = Math.PI / 2; for (const x of [-1.4, 1.12]) kit.lamp(stok, x, 0.6, 0.02, 0.45)
+    const caller = carries(kit.live(stok), 'coast'), captain = kit.person(stok, -1.86, 0.04, 0.22, { coat: '#27324a', trousers: '#27324a', hat: '#1f222b', size: 1.0 }); kit.ball(captain.head, '#e9e4da', 0.075, 0, 0.01, 0.03, 0.06, 0.06); const watch = kit.live(captain.armR, 0, -0.2, 0.03); kit.disk(watch, '#e9b62f', 0.05, 0.02, 0, 0, 0).rotation.x = Math.PI / 2; for (const x of [-1.4, 1.12]) kit.lamp(stok, x, 0.6, 0.02, 0.45)
+    ships.liner(kit, caller, 'hurtigruten', 1.85)
     // How the other ship comes and goes: down the sound from Sortland, along the quay, and out into Hadselfjorden.
     const way = new T.CatmullRomCurve3(([[6.3, -1.1], [7.4, -0.6], [8.3, 0.1], [9.05, 0.62], [9.75, 0.8], [10.6, 0.6], [11.4, 0.6], [12.15, 1.2], [12.45, 2.3], [12.6, 3.6], [13.0, 5.0]] as P2[]).map(([x, z]) => V(x, 0, z))), miles = way.getLengths(1000), quay = miles[400] / miles[1000], tip = V(0, 0, 0)
     let calling = false

@@ -195,7 +195,7 @@ export default defineScene(place, {
     // ---------- traffic ----------
     const wagon = (name: vehicles.Rail, len: number, nose: -1 | 0 | 1, to?: vehicles.To) => vehicles.railcar(kit, kit.live(root), name, { len, h: 0.31, w: 0.32, nose, to })
     const tram = [wagon('oslotram', 0.86, -1, ['13 Ljabru', '13 Øraker']), wagon('oslotram', 0.86, 1, ['13 Ljabru', '13 Øraker'])]
-    const far = { len: 1, h: 0.31, w: 0.32 }, trains = [{ off: -0.26, cars: ([-1, 0, 1] as const).map((n) => wagon('flytoget', 1, n)) }, { off: 0.26, cars: vehicles.turns(kit, root, every, 3, [vehicles.consist(kit, 'vy', { ...far, to: 'Oslo S' }, 'gothenburg', 'stockholm'), vehicles.consist(kit, 'dovre', far)]) }]
+    const far = { len: 1, h: 0.31, w: 0.32 }, trains = [{ off: -0.26, cars: ([-1, 0, 1] as const).map((n) => wagon('flytoget', 1, n)) }, { off: 0.26, cars: vehicles.turns(kit, root, every, 3, [vehicles.consist(kit, 'vy', { ...far, to: 'Oslo S' }, 'gothenburg'), vehicles.consist(kit, 'sj3000', far), vehicles.consist(kit, 'dovre', far)]) }]
     const cars = ([[street, '#e4553d', 0.1], [street, '#f7f6f2', 0.6], [south, '#f0b23c', 0], [south, '#36506e', 0.45], [south, '#4bb0a0', 0.75], [west, '#8a5a9e', 0.3]] as const).map(([c, paint, from], i) => { const g = kit.car(root, paint); g.scale.setScalar(0.8); return { g, c, from, back: i % 2 === 1, off: c === street ? 0.29 : 0.17 } })
     const OUT = ballast.getLength()
     every((t) => {

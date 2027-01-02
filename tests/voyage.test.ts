@@ -1,8 +1,11 @@
+import * as T from 'three'
 import { expect, test } from 'vitest'
 import { calls as meets, departures, journeys as all, passages, places, platform, region, town, type Place } from '@/core/registry'
-import { clock, day, homeward, hours, over } from '@/core/voyage'
+import { clock, day, homeward, hours, local, over } from '@/core/voyage'
+import { makeKit } from '@/engine/kit'
 import type { Sound } from '@/engine/sound'
 import { World } from '@/engine/world'
+import { TRAINS } from './places/check'
 
 const sound = new Proxy({}, { get: () => () => {} }) as Sound
 
@@ -51,6 +54,20 @@ test('only the trains that really run a journey take you on it', async () => {
   expect(await trains('norway/ostfold')).toEqual(['vy: gothenburg'])
   expect(await trains('sweden/vasternorrland')).toEqual(['night: night', 'norrtag: none', 'sj3000: none'])
 }, 30_000)
+/** Whose trains they are. `npm run operators` asks the real timetables whether `by` in voyages.ts is right, and this makes sure that the train on the map belongs to that company. */
+const FLEET: Record<string, string[]> = { Vy: ['vy', 'bergen'], SJ: ['sj', 'sj3000', 'night'], 'SJ Nord': ['dovre', 'nordland', 'roros', 'rauma'], 'Go-Ahead': ['sorlandet'], Snälltåget: ['snall'], Hurtigruten: ['hurtigruten'], 'Fjord Line': ['fjordline'], 'Destination Gotland': ['gotland'] }
+/** A train of another company that goes on from a change on the way. */
+const ALSO: Record<string, string[]> = { jamtland: ['norrtag'] }
+test('every train and ship on a journey belongs to the company that runs it', async () => {
+  const wrong: string[] = []
+  for (const { voyage: v } of all().filter(({ voyage }) => !local(voyage))) {
+    const own = FLEET[v.by]; if (!own) continue
+    const g = new T.Group(); (await v.vessel())(makeKit(), g, 1); g.traverse((o) => { if (o.name.startsWith('vehicle ') && !own.includes(o.name.slice(8))) wrong.push(`${v.id}, by ${v.by}, is drawn as ${o.name}`) })
+    for (const name of TRAINS[v.id] ?? []) if (!own.includes(name) && !ALSO[v.id]?.includes(name)) wrong.push(`${v.id}, by ${v.by}, is offered by ${name}`)
+    if (v.kind === 'train') expect(TRAINS[v.id], `${v.id} in TRAINS of tests/places/check.ts`).toBeDefined()
+  }
+  expect(wrong).toEqual([])
+})
 test('a station offers everything that leaves from there', () => {
   const from = (path: string, id: string) => platform(passages(places.get(path)!, id)).map(({ voyage }) => voyage.to)
   expect(from('norway/oslo', 'dovre')).toEqual(['Trondheim', 'Bergen', 'Trondheim', 'Stavanger', 'Malmö', 'Stockholm'])

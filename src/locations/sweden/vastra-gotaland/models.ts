@@ -3,6 +3,7 @@ import * as T from 'three'
 import { TAU, dice, lerp } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
 import { FALU, WHITE, home } from '../shared'
+import * as ships from '../../norway/ships'
 
 export const GRANITE = ['#d9a592', '#e3b5a2', '#cf9a8a', '#e8c2b0']
 /** A piece of ground with its own hills and valleys, `r` in every direction, in flat triangles. */
@@ -106,11 +107,7 @@ export function paternoster(kit: Kit, p: T.Object3D, x: number, z: number) {
 }
 
 /** The ferry to Denmark or Germany: white from the waterline up, with a red funnel. Along +x. */
-export function ferry(kit: Kit, p: T.Object3D, len: number) {
-  const g = kit.live(p), o = kit.group(g); o.scale.setScalar(len / 2); const hull = (k: number): P2[] => [[-1 * k, -0.17], [0.6 * k, -0.17], [1 * k, 0], [0.6 * k, 0.17], [-1 * k, 0.17]]
-  kit.area(o, '#1f3f73', hull(1.002), { y: -0.05, h: 0.09, soft: false }); kit.area(o, '#fbfbf8', hull(1), { y: 0.04, h: 0.18, soft: false }); for (let i = 0; i < 4; i++) { const w = 1.52 - i * 0.12; kit.box(o, '#fbfbf8', w, 0.095, 0.33 - i * 0.02, -0.16 - i * 0.02, 0.22 + i * 0.095, 0); kit.box(o, kit.window, w * 0.94, 0.035, 0.342 - i * 0.02, -0.16 - i * 0.02, 0.255 + i * 0.095, 0) }
-  kit.box(o, '#d2322c', 0.24, 0.19, 0.17, -0.5, 0.6, 0); kit.box(o, '#1f3f73', 0.245, 0.044, 0.175, -0.5, 0.75, 0); kit.rod(o, '#dfe6ea', [0.35, 0.6, 0], [0.35, 0.78, 0], 0.01); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) kit.box(o, '#ff8a2f', 0.1, 0.035, 0.03, -0.55 + i * 0.2, 0.235, s * 0.178); return g
-}
+export const ferry = (kit: Kit, p: T.Object3D, len: number) => ships.liner(kit, kit.live(p), 'stena', len)
 /** A sailing boat with a mainsail and a jib. Along +x. */
 export function sailboat(kit: Kit, p: T.Object3D, color = '#ffffff') {
   const g = kit.live(p), sail = (c: string, pts: [number, number][], z: number) => kit.cut(g, c, pts, 0.008, 0, 0, z); kit.area(g, color, [[-0.2, -0.05], [0.05, -0.055], [0.22, 0], [0.05, 0.055], [-0.2, 0.05]], { y: -0.02, h: 0.07, soft: false }); kit.box(g, '#c9a26e', 0.2, 0.02, 0.06, -0.06, 0.05, 0); kit.rod(g, '#8d6a48', [0.03, 0.04, 0], [0.03, 0.56, 0], 0.007); sail('#fffdf6', [[0.02, 0.1], [0.02, 0.54], [-0.19, 0.11]], 0.004); sail('#f3ede0', [[0.045, 0.09], [0.2, 0.08], [0.045, 0.45]], -0.004); return g

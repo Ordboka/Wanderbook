@@ -2,11 +2,11 @@ import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
-import * as vehicles from '@/locations/norway/vehicles'
 import { reindeer } from '../../shared'
 import place from './location'
 import { BLOSSOM, apple, beach, crown, doll, falls, fiddling, limb, massif, mountains, tongue, trunk } from './parts'
 import { fallPaint } from '../sogn/land'
+import * as ships from '../../ships'
 
 type P2 = [x: number, z: number]
 type Cue = [at: number, run: () => void]
@@ -793,7 +793,7 @@ export default defineScene(place, {
     const via = (...p: T.Vector3[][]) => new T.CatmullRomCurve3(p.flatMap((l, i) => (i ? l.slice(1) : l))), dots = (c: T.CatmullRomCurve3) => c.getSpacedPoints(Math.round(c.getLength() * 3))
     const through = dots(south_).filter((v) => v.x < -0.95), ways = [via(dots(roads[2]), through, dots(roads[0]).slice(1)), roads[1]]
     const local = [['#d8573c', 0, 0.1], ['#ffffff', 0, 0.42], ['#8fb0c4', 0, 0.75], ['#3b7ea1', 1, 0.2], ['#e9b23b', 1, 0.7]].map(([c, r, o]) => ({ g: kit.car(root, c as string), road: ways[r as number], lap: ways[r as number].getLength() * 3.4, off: o as number }))
-    const ferry = vehicles.carFerry(kit, kit.live(root), 'norled', 1.1)
+    const ferry = ships.carFerry(kit, kit.live(root), 'Kinsarvik–Utne', 1.1)
     const lane = new T.CatmullRomCurve3([[1.42, -4], [0.3, -5.6], [-0.9, -6.7], [-1.9, -7.7], [-2.35, -8.3]].map(([x, z]) => new T.Vector3(x, 0, z))) // Kinsarvik, Utne, Kvanndal
     for (const [x, z, turn] of [[1.92, -3.24, 0.6], [-2.78, -8.9, 0.64]]) kit.box(root, '#8d8f92', 0.42, 0.2, 0.55, x, 0.06, z).rotation.y = turn
     every((t) => {

@@ -6,6 +6,7 @@ import { outskirts } from '@/engine/outskirts'
 import type { P2, P3 } from '@/engine/kit'
 import { landmarks } from '../landmarks'
 import place from './location'
+import * as ships from '../../ships'
 
 type Cue = [at: number, run: () => void]
 
@@ -587,12 +588,11 @@ export default defineScene(place, {
     // The ferry: from the city to Hovedøya, Bleikøya, Gressholmen, Lindøya and Nakholmen, and home.
     const lane = new T.CatmullRomCurve3(([[5.6, -18.4], [4.66, -16.68], [2.9, -15.49], [1.34, -14.06], [0.6, -11.91], [1.75, -9.88], [2.55, -7.53], [3.23, -5.38], [4.52, -3.44], [5.66, -1.31], [5.48, 0.68], [5.3, 2.66], [5.13, 4.65], [3.78, 6.38], [2.04, 7.5], [-0.05, 8.1], [-2.53, 8.15], [-4, 6.5], [-5.18, 4.47], [-6.15, 2.42], [-6.91, 0.33], [-7.67, -1.76], [-8.07, -4.07], [-8.01, -6.37], [-7.96, -8.67], [-7.33, -11.07], [-5.62, -12.44], [-3.92, -13.82], [-2.21, -15.19], [-0.5, -16.56], [1.13, -18.11], [3.34, -18.76]] as P2[]).map(([x, z]) => new T.Vector3(x, 0, z)), true, 'centripetal'), LAP = 125
     const ferry = kit.live(root), waveK = kit.live(ferry, -0.95, 0.02, 0)
-    kit.area(ferry, '#f4f6f5', [[-0.85, -0.3], [0.5, -0.3], [0.95, 0], [0.5, 0.3], [-0.85, 0.3]], { h: 0.2, soft: false }); kit.box(ferry, '#f4f6f5', 1.25, 0.26, 0.52, -0.15, 0.2); kit.box(ferry, '#1f252e', 1.22, 0.16, 0.535, -0.15, 0.27); kit.box(ferry, kit.window, 1.12, 0.1, 0.54, -0.15, 0.3); kit.box(ferry, '#dfe5e8', 1.3, 0.035, 0.56, -0.15, 0.46); kit.box(ferry, '#f4f6f5', 0.32, 0.2, 0.36, 0.25, 0.49); kit.box(ferry, kit.window, 0.33, 0.1, 0.34, 0.25, 0.55); kit.flag(ferry, -0.78, 0.2, 0, { h: 0.55 }); for (const [x, c] of [[-0.5, '#e9b23b'], [-0.25, '#d8573c'], [-0.02, '#3b7ea1']] as const) doll(ferry, x, 0.49, 0.12, c, { live: false, size: 0.55 })
+    ships.islandBoat(kit, ferry, 1.9); for (const [x, c] of [[-0.5, '#e9b23b'], [-0.25, '#d8573c'], [-0.02, '#3b7ea1']] as const) doll(ferry, x - 0.42, 0.18, 0.1, c, { live: false, size: 0.4 })
     for (const s of [-1, 1]) kit.box(waveK, '#e8f6fa', 0.8, 0.012, 0.05, -0.3, 0, s * 0.2).rotation.y = s * 0.18
     // The big ship to Kiel in Germany leaves every afternoon, and is the tallest thing in sight.
-    const kiel = kit.live(root); kit.area(kiel, '#17294f', [[-1.9, -0.42], [1.1, -0.42], [2, 0], [1.1, 0.42], [-1.9, 0.42]], { h: 0.3, soft: false }); kit.area(kiel, '#17294f', [[-1.85, -0.4], [1, -0.4], [1.75, 0], [1, 0.4], [-1.85, 0.4]], { y: 0.3, h: 0.34, soft: false }); kit.box(kiel, '#ffffff', 2.7, 0.3, 0.7, -0.35, 0.64); kit.box(kiel, '#ffffff', 1.9, 0.14, 0.6, -0.4, 0.94)
-    for (const [y, w, d, x] of [[0.42, 2.7, 0.82, -0.45], [0.72, 2.5, 0.72, -0.35], [0.98, 1.7, 0.62, -0.4]]) kit.box(kiel, kit.window, w, 0.07, d, x, y); kit.box(kiel, '#17294f', 0.42, 0.34, 0.3, -1, 1.08); kit.box(kiel, '#e4553d', 0.43, 0.08, 0.31, -1, 1.22); kit.box(kiel, kit.window, 0.05, 0.1, 0.6, 1.01, 0.8)
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) kit.box(kiel, '#e9803a', 0.26, 0.08, 0.06, -0.9 + i * 0.5, 0.62, s * 0.4); for (const s of [-1, 1]) kit.box(kiel, '#e8f6fa', 1.5, 0.012, 0.07, -2.5, 0.02, s * 0.3).rotation.y = s * 0.16
+    const kiel = ships.liner(kit, kit.live(root), 'fantasy', 4.4);
+    for (const s of [-1, 1]) kit.box(kiel, '#e8f6fa', 1.5, 0.012, 0.07, -2.5, 0.02, s * 0.3).rotation.y = s * 0.16
     kit.halo(kiel, '#ffd9a0', 3.6, 0, 0.8, 0, { strength: 0.4 }); for (const [x, z] of [[17.5, -2.2], [19.4, -1.4], [18.4, -0.4]]) kit.halo(root, '#ffe3b0', 2.6, x, 1.5, z, { strength: 0.4 })
     const yachts = [[-9.3, 6, 0], [10.5, 6.5, 2], [-6.4, 11, 4], [9.3, 12.3, 1], [-17.5, 8.5, 3]].map(([x, z, a], i) => { const g = kit.boat(root, x, z, { len: 0.95, color: i % 3 === 1 ? '#22466b' : '#ffffff', cabin: '' }); kit.rod(g, '#e9e4d6', [0.05, 0, 0], [0.05, 1.35, 0], 0.014); kit.cut(g, '#fffdf4', [[0.02, 0.2], [-0.42, 0.2], [0.02, 1.3]], 0.012); kit.cut(g, ['#fffdf4', '#fffdf4', '#e4553d', '#3f8fd0', '#e9b23b'][i], [[0.08, 0.16], [0.44, 0.12], [0.08, 1.15]], 0.012); return { g, x, z, a } })
     // A wooden motorboat of the kind every cabin owner has, or wants.

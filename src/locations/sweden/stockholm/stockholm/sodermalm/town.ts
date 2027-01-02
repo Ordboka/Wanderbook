@@ -123,7 +123,7 @@ function traffic({ kit, root, every }: Env) {
     return []
   })
   const line = (name: string, set: T.Object3D[], v: number, off: number, back: boolean) => { const w = ways.way(name), way = journey(back ? [...w.dots].reverse() : w.dots), all = (way.long + set.length * 0.47) / v + 11; return (t: number) => { const s = ((t + off) % all) * v; set.forEach((g, i) => { const d = s - i * 0.47; g.visible = d > 0.1 && d < way.long - 0.1; if (g.visible) way.put(g, d, 0, 0.05, 0.14) }) } }
-  const trains = [line('north', turns(kit, root, every, 4, ['snall', 'pendel'], { to: { pendel: '41 Södertälje C' } }), 1.1, 3, false), line('south', turns(kit, root, every, 4, [['vy', 'stockholm'], 'pendel'], { to: { pendel: '43 Nynäshamn' } }), 1.1, 1, false)]
+  const trains = [line('north', turns(kit, root, every, 4, ['snall', 'pendel'], { to: { pendel: '41 Södertälje C' } }), 1.1, 3, false), line('south', turns(kit, root, every, 4, [['sj3000', 'stockholm'], 'pendel'], { to: { pendel: '43 Nynäshamn' } }), 1.1, 1, false)]
   every((t) => { for (const { way, g, from, size, axle } of fleet) { const s = ((t + from) % ROUND) * SPEED; g.visible = s < way.long; if (g.visible) { way.put(g, s, LANE, 0.004, axle); g.scale.setScalar(Math.max(0.001, size * ramp(Math.min(s, way.long - s), 0.05, 0.4))) } } for (const f of trains) f(t) })
 }
 
@@ -133,7 +133,7 @@ function water({ kit, root, every }: Env) {
   const fleet = [[steamer(kit, root, 0.95), LAKE, 0], [yacht(kit, root, 0.5), LAKE, 0.5], [kit.boat(root, 0, 0, { color: '#9c5a32', len: 0.38 }), BAY, 0], [yacht(kit, root, 0.42, '#8a2f2a'), BAY, 0.5], [ferry(kit, root), HOP, 0]] as [T.Object3D, T.CatmullRomCurve3, number][], p = new T.Vector3(), q = new T.Vector3()
   every((t) => fleet.forEach(([g, c, off], i) => { const u = (off + (t * 0.22) / c.getLength()) % 1; c.getPointAt(u, p); c.getTangentAt(u, q); g.position.set(p.x, 0.012 + 0.006 * Math.sin(t * 1.7 + i), p.z); g.rotation.y = Math.atan2(-q.z, q.x) }))
   // The ferry to Finland, by the quay below the cliff.
-  { const g = liner(kit, root, 2.7, '#c8202c', '#c8202c'); g.position.set(-13.7, 0.01, 5.3); g.rotation.y = -0.42; g.userData.live = false }
+  { const g = liner(kit, root, 2.7); g.position.set(-13.7, 0.01, 5.3); g.rotation.y = -0.42; g.userData.live = false }
   for (let i = 0, k = 0; i < 700 && k < 30; i++) { const x = (dice(i, 31) * 2 - 1) * 17, z = (dice(i, 32) * 2 - 1) * 12, d = wet(x, z); if (d > -0.12 || d < -0.2 || out(x, z) > 0.93 || street(x, z) < 0.3 || (x < -10.5 && z > 3.5) || Math.hypot(x - 10.1, z - 10.5) < 1.2 || Math.hypot(x + 15.5, z - 4.5) < 1.4 || [LAKE, BAY, HOP].some((c) => c.getSpacedPoints(50).some((o) => Math.hypot(o.x - x, o.z - z) < 0.45))) continue; k++; const e = 0.1, a = Math.atan2(wet(x + e, z) - wet(x - e, z), wet(x, z + e) - wet(x, z - e)), g = i % 3 ? kit.boat(root, x, z, { color: ['#ffffff', '#9c5a32', '#e8e2d2', '#2f5f8f'][k % 4], len: 0.3, turn: a }) : yacht(kit, root, 0.36, ['#ffffff', '#24466e'][k % 2], true); g.position.set(x, 0.01, z); g.rotation.y = a; g.userData.live = false }
   const gulls = Array.from({ length: 6 }, (_, i) => ({ g: kit.gull(root, 0, 0, 0, 0.36), x: [-3, 9, -11][i % 3], z: [10.6, 11, 7.5][i % 3] })); every((t) => gulls.forEach(({ g, x, z }, i) => { const a = t * 0.45 + i * 1.3; g.position.set(x + Math.cos(a) * (0.9 + i * 0.08), 2.1 + 0.14 * Math.sin(t * 0.8 + i) + i * 0.05, z + Math.sin(a) * 0.8); g.rotation.y = -a - Math.PI / 2; g.flap(t * 8 + i) }))
 }

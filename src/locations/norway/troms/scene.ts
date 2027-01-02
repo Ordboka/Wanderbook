@@ -1,4 +1,3 @@
-import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { readBorder } from '@/engine/border'
@@ -12,6 +11,7 @@ import place from './location'
 import { canyon, church, crowd, griffin, hourglass, lavvu, longboat, plane, rapids, schooner } from './models'
 import { beast, birch, peak, salmon } from './parts'
 import seaways from './seaways.json'
+import * as ships from '../ships'
 
 type Cue = [number, () => void]
 /** From the quay at Lyngseidet to the one at Olderdalen: x, z, x, z. */
@@ -361,9 +361,8 @@ export default defineScene(place, {
 
     // ---------- everyday life ----------
     // The ferry over the Lyngenfjord, the coastal steamer, boats that fish, an eagle, and the reindeer on their way to the winter pastures.
-    const [fx, fz, gx, gz] = FERRY, ferry = vehicles.carFerry(kit, kit.live(root), 'torghatten', 0.42), liner = carries(kit.boat(root, 0, 0, { len: 1.25, color: '#22283a' }), 'coast')
+    const [fx, fz, gx, gz] = FERRY, ferry = ships.carFerry(kit, kit.live(root), 'Lyngseidet–Olderdalen', 0.42), liner = kit.live(root), sisters = ships.relay(kit, liner, (p) => vehicles.coastal(kit, p, 1.2), (p) => ships.liner(kit, p, 'havila', 1.2))
     for (const s of [0, 1]) { const q = kit.live(root, s ? gx - 0.4 : fx + 0.4, 0, s ? gz + 0.275 : fz - 0.275); q.rotation.y = Math.atan2(-(gz - fz), gx - fx); kit.box(q, '#8f8a83', 0.36, 0.2, 0.2, 0, -0.14, 0) }
-    kit.box(liner, '#c8372d', 0.95, 0.05, 0.36, -0.08, 0.14, 0); kit.box(liner, '#ffffff', 0.7, 0.18, 0.28, -0.12, 0.2, 0); kit.box(liner, kit.window, 0.71, 0.05, 0.285, -0.12, 0.28, 0); kit.disk(liner, '#c8372d', 0.07, 0.17, -0.18, 0.38, 0, 0.06, 10)
     const seaway = fairway(seaways.coast, { height, size: 1.5 }), sails = round(liner, seaway, { size: 0.72 })
     waters('coast', { lane: seaway, size: 1.5, far: 1.4 })
     const smack = rowboat(kit, root, '#c8372d', 0.6), smack2 = kit.boat(root, 0, 0, { len: 0.6, color: '#e9b23b' })
@@ -374,7 +373,7 @@ export default defineScene(place, {
     const tread = (a: number, i: number) => { const x = -16.45 + Math.cos(a) * (0.95 + 0.25 * dice(i, 2)), z = -8.7 + Math.sin(a) * (0.7 + 0.2 * dice(i, 3)); return V(x, skin(x, z), z) }
     every((t) => {
       const k = 0.5 - 0.5 * Math.cos(t * 0.16); ferry.position.set(lerp(fx, gx, k), 0, lerp(fz, gz, k)); ferry.rotation.y = Math.atan2(-(gz - fz), gx - fx)
-      sails(t)
+      sails(t); sisters()
       smack.position.set(6 + 0.2 * Math.sin(t * 0.3), 0.01 * Math.sin(t * 2), 11.6); smack.rotation.set(0.06 * Math.sin(t * 1.4), 0.6, 0); smack2.position.set(8.3 + 1.2 * Math.cos(t * 0.1), 0, 14.7 + 0.7 * Math.sin(t * 0.1)); smack2.rotation.y = Math.atan2(-0.7 * Math.cos(t * 0.1), -1.2 * Math.sin(t * 0.1))
       // The whale of the finale needs the open sea for itself, until nobody has said so for a few frames.
       const whale = (alps.userData.whale = Math.max(0, (alps.userData.whale ?? 0) - 1)) > 0; liner.visible &&= !whale; for (const o of [smack, smack2]) o.visible = !whale

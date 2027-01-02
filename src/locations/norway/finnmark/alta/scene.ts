@@ -68,7 +68,7 @@ export default defineScene(place, {
     {
       const dx = air1[0] - air0[0], dz = air1[1] - air0[1], long = Math.hypot(dx, dz), ux = dx / long, uz = dz / long, turn = -Math.atan2(dz, dx), Y = G + 0.05, on = (s: number, side = 0): P2 => [air0[0] + ux * s - uz * side, air0[1] + uz * s + ux * side]
       kit.path(root, '#5b5e66', [on(-0.12), on(long + 0.12)], 0.26, { y: Y }); for (let i = 0; i < 8; i++) kit.box(root, '#ffffff', 0.13, 0.008, 0.018, on(0.35 + i * 0.24)[0], Y, on(0.35 + i * 0.24)[1]).rotation.y = turn
-      const wing = plane(kit, root); for (const [x, z] of [[0.2, 0], [-0.02, 0.07], [-0.02, -0.07]]) kit.box(wing, '#2b2d36', 0.045, 0.05, 0.02, x, -0.09, z)
+      const wing = plane(kit, root, true)
       // It takes off over the water, away from the people by the cathedral, has a look at the fjord, comes in the same way, and turns round where it began.
       const UP = Y + 0.095, START = long - 0.25, TOP = 1.5, tour = new T.CatmullRomCurve3([[...on(START - 0.9), 0], [...on(0.3), 0.02], [...on(-1.2), 0.75], [-9, 7.6, 1.9], [-10.9, 10, 2.8], [-8.6, 13, 3.5], [-3, 14.6, 4], [1.8, 13.8, 4], [2.2, 11.6, 3.8], [-2, 10.9, 3.4], [-7, 11, 2.9], [-10.3, 9.4, 2.4], [-10.2, 7, 2], [...on(-3.4), 1.6], [...on(-1.5), 0.62], [...on(-0.05), 0.03], [...on(0.5), 0]].map(([x, z, y]) => new T.Vector3(x, UP + y, z))), far = tour.getLength()
       every((time) => {

@@ -1,4 +1,3 @@
-import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { known } from '@/engine/answers'
@@ -14,6 +13,7 @@ import { AWAY, RIM, ground, surface, tint, type Site, type Village } from './gro
 import place from './location'
 import { cod, cormorant, critter, hamsunTower, hull, oars, squareSail, twoWayHead } from './models'
 import seaways from './seaways.json'
+import * as ships from '../ships'
 
 type Cue = [number, () => void]
 const V = (x: number, y: number, z: number) => new T.Vector3(x, y, z)
@@ -69,11 +69,10 @@ export default defineScene(place, {
       const gate = kit.group(q, s * 1.41, 0.15, 0); gate.rotation.y = (s * Math.PI) / 2; const arch = (r: number, top: number): P2[] => [[r, 0], ...Array.from({ length: 9 }, (_, i): P2 => { const v = (i / 8) * Math.PI; return [Math.cos(v) * r, top - r + Math.sin(v) * r] }), [-r, 0]]
       kit.cut(gate, '#b3aea4', [...arch(0.21, 0.37), ...arch(0.145, 0.3).reverse()], 0.12, 0, 0, 0); kit.cut(gate, '#a09b92', arch(0.2, 0.36), 0.3, 0, 0, 0.21); kit.cut(gate, '#17181d', arch(0.145, 0.3), 0.02, 0, 0, 0.055)
     }
-    const ferry = kit.live(lane); kit.area(ferry, '#1f3358', [[-0.78, -0.24], [0.78, -0.24], [0.95, 0], [0.78, 0.24], [-0.78, 0.24], [-0.95, 0]], { h: 0.16, soft: false, y: -0.03 }); kit.box(ferry, '#5b6069', 1.6, 0.02, 0.4, 0, 0.13, 0)
-    for (const s of [-1, 1]) kit.box(ferry, '#ffffff', 0.9, 0.22, 0.05, 0, 0.14, s * 0.22); kit.box(ferry, '#ffffff', 0.72, 0.14, 0.5, 0, 0.36, 0); kit.box(ferry, kit.window, 0.6, 0.06, 0.51, 0, 0.4, 0); kit.box(ferry, '#ffffff', 0.26, 0.12, 0.34, 0, 0.5, 0); kit.box(ferry, kit.window, 0.27, 0.05, 0.35, 0, 0.54, 0); kit.box(ferry, '#1f3358', 0.09, 0.16, 0.1, -0.24, 0.5, 0)
+    const ferry = ships.carFerry(kit, kit.live(lane), 'Jektvik–Kilboghamn', 1.9, { cars: false })
     const line = kit.live(lane); for (let i = 0; i < 13; i++) kit.box(line, i % 2 ? '#ffffff' : '#e0442f', 0.1, 0.03, 0.27, 0, 0.012, -1.6 + i * 0.27)
     const label = kit.live(lane, 0, 1.75, 0); kit.sign(label, 'ARCTIC CIRCLE', 0.26)
-    const eater = doll(kit, ferry, '#e9b23b', { hat: '#2f7fc0' }), biteArm = limb(kit, eater, '#e9b23b', 1); eater.position.set(0.22, 0.5, 0.17)
+    const eater = doll(kit, ferry, '#e9b23b', { hat: '#2f7fc0' }), biteArm = limb(kit, eater, '#e9b23b', 1); eater.position.set(0.24, 0.37, 0.05)
     const waffle = kit.live(ferry); for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + Math.PI / 2; kit.ball(waffle, '#e0a64a', 0.13, Math.cos(a) * 0.14, Math.sin(a) * 0.14, 0, 0.13, 0.03) } kit.ball(waffle, '#c8372d', 0.12, 0, 0, 0.02, 0.09, 0.03); kit.ball(waffle, '#fffaf0', 0.07, 0.03, 0.05, 0.045, 0.05, 0.02)
     const cars = [kit.car(lane, '#e4573d'), kit.car(lane, '#f1ead8'), kit.car(lane, '#2f8fd0')]
     act('coastroad', lane, {
@@ -84,8 +83,8 @@ export default defineScene(place, {
         // Three cars from one tunnel to the next, with a sea in between. Then the ferry goes back for more.
         const x = lerp(HALF - 0.95, -HALF + 0.95, ramp(t, 3, 8) - ramp(t, 10.4, 13.6)), jolt = 0.13 * hop(t, 5.35, 5.8), DEEP = HALF + 1.62
         ferry.position.set(x, (t > 0 && t < 13.9 ? 0.012 * Math.sin(t * 1.6) : 0) + jolt, 0)
-        cars.forEach((g, i) => { const on = ramp(t, 0.5 + i * 0.4, 2 + i * 0.4), off = ramp(t, 8.2 + i * 0.4, 9.7 + i * 0.4), at = lerp(lerp(DEEP, x - 0.48 + i * 0.48, on), -DEEP, off); g.visible = Math.abs(at) < DEEP - 0.12; g.scale.setScalar(0.75); g.position.set(at, 0.155 + jolt * 1.3, 0); g.rotation.y = Math.PI })
-        const m = hold(t, 3.2, 3.6, 7.2, 7.5); show(eater, 1, 0.62); show(waffle, m, 0.62 * (1 - 0.45 * ramp(t, 6.7, 7))); waffle.position.set(0.32, 0.86 + 0.1 * hold(t, 6.3, 6.7, 7.3, 7.6), 0.27); biteArm.rotation.x = -2.5 * hold(t, 3.1, 3.6, 7.3, 7.7); waffle.rotation.z = 0.1 * Math.sin(t * 3)
+        cars.forEach((g, i) => { const on = ramp(t, 0.5 + i * 0.4, 2 + i * 0.4), off = ramp(t, 8.2 + i * 0.4, 9.7 + i * 0.4), at = lerp(lerp(DEEP, x - 0.48 + i * 0.48, on), -DEEP, off); g.visible = Math.abs(at) < DEEP - 0.12; g.scale.setScalar(0.75); g.position.set(at, 0.115 + jolt * 1.3, 0); g.rotation.y = Math.PI })
+        const m = hold(t, 3.2, 3.6, 7.2, 7.5); show(eater, 1, 0.62); show(waffle, m, 0.62 * (1 - 0.45 * ramp(t, 6.7, 7))); waffle.position.set(0.34, 0.73 + 0.1 * hold(t, 6.3, 6.7, 7.3, 7.6), 0.27); biteArm.rotation.x = -2.5 * hold(t, 3.1, 3.6, 7.3, 7.7); waffle.rotation.z = 0.1 * Math.sin(t * 3)
         show(line, hold(t, 2.8, 3.4, 9.6, 10.2)); show(label, pop(part(t, 5.4, 5.8)) * (1 - ramp(t, 8.2, 8.6)))
       },
       focus: 0.105, look: [0, 1.2, 0], photo: 6.1,
@@ -301,7 +300,7 @@ export default defineScene(place, {
     const seaway = fairway(seaways.coast, { height, size: 2 })
     waters('coast', { lane: seaway, size: 2, far: 1.4 })
     waters('nordland', { lane: onRails([[rail]], [[12.73, -2.74, 'Mosjøen'], [6.3, -4.5, 'Mo i Rana']]), size: 1.6, far: 1.4 })
-    const express = carries(kit.live(root), 'coast'); kit.area(express, '#22242e', [[-0.55, -0.13], [0.34, -0.13], [0.62, 0], [0.34, 0.13], [-0.55, 0.13]], { h: 0.13, soft: false, y: -0.02 }); kit.box(express, '#c8372d', 0.92, 0.03, 0.25, -0.08, 0.1, 0); kit.box(express, '#ffffff', 0.78, 0.13, 0.22, -0.1, 0.13, 0); kit.box(express, kit.window, 0.7, 0.04, 0.23, -0.1, 0.18, 0); kit.box(express, '#ffffff', 0.48, 0.09, 0.19, -0.02, 0.26, 0); kit.disk(express, '#c8372d', 0.055, 0.15, -0.16, 0.35, 0)
+    const express = kit.live(root), sisters = ships.relay(kit, express, (p) => vehicles.coastal(kit, p, 1.17), (p) => ships.liner(kit, p, 'havila', 1.17)) // the two companies share one timetable, and sail on different days
     const sails = round(express, seaway, { size: 0.85 })
     const smacks = [[-10.6, 2.1, 0.6], [-9.8, 4.4, 0.6], [-19.5, 6.5, 0.7], [18.2, 5.9, 0.6], [11, 5.2, 0.6]].map(([x, z, r], i) => ({ g: kit.boat(root, 0, 0, { len: 0.5, color: ['#c8553d', '#2f6f9e', '#f4efe2'][i % 3] }), v: V(x, 0, z), r })), eagles = [[67.45, 14.5], [68.6, 13.9], [66.4, 13.1]].map(([a, b]) => { const g = kit.gull(root, 0, 3, 0, 1.6, '#6b4f3a'); kit.ball(g, '#ffffff', 0.06, -0.14, 0, 0, 0.02, 0.05); return { g, v: sea(a, b) } })
     const herd = Array.from({ length: 7 }, (_, i) => { const [x, z] = at(66.4 + 0.08 * dice(i, 1), 15.05 + 0.25 * dice(i, 2)); return { g: reindeer(kit, root, x, skin(x, z), z, { size: 0.6, coat: i % 3 ? '#8a6549' : '#cbbba4' }), i } })
@@ -309,7 +308,7 @@ export default defineScene(place, {
     const clouds = [[66.1, 14.6, 1.1], [67.7, 16.1, 1.2], [65.4, 13.2, 0.9]].map(([a, b, s]) => { const v = sea(a, b); return { g: kit.cloud(root, v.x, 3.9 + s, v.z - 1.5, s, '#fff4e6'), x: v.x } })
     every((t) => {
       ride(t + 20)
-      sails(t)
+      sails(t); sisters()
       smacks.forEach(({ g, v, r }, i) => { const a = t * 0.13 + i * 2; g.position.set(v.x + Math.cos(a) * r * 1.4, 0.012 * Math.sin(t * 2 + i), v.z + Math.sin(a) * r * 0.7); g.rotation.y = -a - Math.PI / 2 })
       eagles.forEach(({ g, v }, i) => { const a = t * 0.22 + i * 2, r = 1.6; g.position.set(v.x + Math.cos(a) * r, 2.7 + 0.15 * Math.sin(t * 0.5 + i), v.z + Math.sin(a) * r * 0.7); g.rotation.set(0.15, -a - Math.PI / 2, 0, 'YXZ'); g.flap(0.35 * Math.sin(t * 1.4 + i)) })
       herd.forEach(({ g, i }) => (g.head.rotation.z = -0.8 * Math.max(0, Math.sin(t * 0.7 + i * 1.7))))

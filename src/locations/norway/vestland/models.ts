@@ -2,7 +2,6 @@
 import * as T from 'three'
 import type { Kit, P3 } from '@/engine/kit'
 import { TAU, dice } from '@/engine/ease'
-import * as vehicles from '@/locations/norway/vehicles'
 import { doll } from './parts'
 
 /** Hornelen: straight up in front (+z), a long green back. `wall(x, k)` is a spot on the face, k from the sea (0) to the edge (1). */
@@ -64,14 +63,6 @@ export function platform(kit: Kit, p: T.Object3D) {
 export function gantry(kit: Kit, p: T.Object3D) {
   const c = '#2f78b8'; for (const x of [-0.75, 0.75]) { for (const z of [-0.2, 0.2]) kit.rod(p, c, [x, 0, z], [x, 1.5, z * 0.4], 0.035); kit.box(p, '#f2b632', 0.1, 0.07, 0.56, x, 0, 0) } kit.box(p, c, 1.75, 0.14, 0.2, 0, 1.45, 0); kit.box(p, '#ffffff', 0.7, 0.08, 0.21, 0, 1.48, 0)
   const t = kit.live(p, 0.1, 1.42, 0); kit.box(t, '#f2b632', 0.18, 0.08, 0.26, 0, -0.03, 0); return t
-}
-/** Ferries and ships. Points along +x. `kind` 'express' is the coastal ship, 'ferry' takes cars, 'cat' is the fast one. */
-export function ship(kit: Kit, p: T.Object3D, kind: 'express' | 'ferry' | 'cat') {
-  if (kind === 'ferry') return vehicles.carFerry(kit, kit.live(p), 'fjord1', 0.85)
-  const g = kit.boat(p, 0, 0, { len: kind === 'express' ? 1.5 : 0.55, color: kind === 'express' ? '#22262e' : '#f4f1ea', cabin: '' })
-  if (kind === 'express') { kit.box(g, '#c8372d', 1.1, 0.05, 0.36, -0.1, 0.17, 0); kit.box(g, '#f7f4ec', 1.0, 0.17, 0.32, -0.12, 0.2, 0); kit.box(g, kit.window, 0.9, 0.035, 0.33, -0.12, 0.27, 0); kit.box(g, '#f7f4ec', 0.7, 0.09, 0.26, -0.18, 0.37, 0); kit.box(g, kit.window, 0.62, 0.03, 0.27, -0.16, 0.4, 0); kit.box(g, '#c8372d', 0.16, 0.16, 0.12, -0.3, 0.46, 0); kit.box(g, '#22262e', 0.17, 0.04, 0.13, -0.3, 0.6, 0) }
-  else { kit.box(g, '#23272e', 0.42, 0.03, 0.19, -0.04, 0.07, 0); kit.box(g, '#ffffff', 0.32, 0.09, 0.16, -0.06, 0.1, 0); kit.box(g, '#2f3b4c', 0.33, 0.035, 0.165, -0.05, 0.13, 0) }
-  return g
 }
 /** A longship with shields along the side. Points along +x. */
 export function longship(kit: Kit, p: T.Object3D) {

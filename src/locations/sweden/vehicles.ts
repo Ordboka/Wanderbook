@@ -3,13 +3,13 @@
 import type * as T from 'three'
 import { carries } from '@/core/voyage'
 import type { Kit } from '@/engine/kit'
-import { AMBER, bus as anyBus, engine, multiple, oval, railcar as anyRailcar, turns as anyTurns, type BusLivery, type Draw, type EngineLivery, type RailLivery, type To } from '@/locations/norway/vehicles'
+import { AMBER, bus as anyBus, engine, multiple, oval, railcar as anyRailcar, SJ3000, turns as anyTurns, type BusLivery, type Draw, type EngineLivery, type RailLivery, type To } from '@/locations/norway/vehicles'
 
 const RAIL = {
   /** SJ's X 2000, the grey wedge: from Stockholm to the south and the west. */
   sj: { body: '#a7acae', roof: '#83898d', nose: '#8f9598', skirt: '#7b8185', rake: 0.8, form: 'wedge', text: { say: '@sj', ink: '#ffffff', high: 0.24 }, name: { say: '@sj', ink: '#ffffff', up: 0.42, high: 0.17 } },
   /** SJ 3000, paler: nearly every fast train from Stockholm to the north (https://sv.wikipedia.org/wiki/Bombardier_Regina). */
-  sj3000: { body: '#ced2d4', roof: '#979da2', skirt: '#9da3a7', rake: 0.6, form: 'regina', band: '#23272e', text: { say: '@sj', ink: '#ffffff', on: '#23272e', up: 0.6, high: 0.2, at: 0.92 }, name: { say: '@sj', ink: '#ffffff', up: 0.31, high: 0.19 }, face: { glass: [0.5, 0.92, 0.62, 0.01, 0.03, 0.08], eyes: [[0.78, 0.32, 0.045, 0.05]] } },
+  sj3000: SJ3000,
   /** Tåg i Bergslagen: white and brown, with a red top. Dalarna, Gävle, Örebro, Västerås. */
   bergslagen: { body: '#ece9e2', roof: '#b23a46', nose: '#b23a46', doors: '#dcd6cc', rake: 0.55, form: 'regina', text: [{ say: 'TÅG I BERGSLAGEN', ink: '#6e4a44', high: 0.12 }, { say: '@tib', ink: '#b23a46', high: 0.2, at: 0.9 }], name: { say: '@tib', ink: '#ffffff', up: 0.3, high: 0.18 } },
   /** Inlandsbanan's old railbuses, from Mora or Östersund to Gällivare. */
@@ -122,4 +122,4 @@ export function waxholmBoat(kit: Kit, g: T.Object3D, len: number) {
 
 const small = (name: Rail, n: number) => (kit: Kit, g: T.Object3D, i: number) => void wagon(kit, g, name, i, n, { len: 0.28, h: 0.13, w: 0.12, y: 0.03 })
 /** What can be boarded, small enough for the map of the country. Vy runs the trains from Oslo, and SJ Nord the ones from Trondheim. */
-export const malmoTrain = multiple('vy', 4, ['RE20 Malmö C', 'RE20 Oslo S']), stockholmTrain = multiple('vy', 4, ['Stockholm C', 'Oslo S']), merakerTrain = multiple('roros', 2), snallTrain = small('snall', 4), sleeper = small('night', 5)
+export const malmoTrain = multiple('vy', 4, ['RE20 Malmö C', 'RE20 Oslo S']), stockholmTrain = multiple('sj3000', 4), merakerTrain = multiple('roros', 2), snallTrain = small('snall', 4), sleeper = small('night', 5)

@@ -14,6 +14,7 @@ import { city, skerry, smoke, steamer, summerhouse, yacht } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
 import seaways from './seaways.json'
+import * as ships from '../../norway/ships'
 
 /** Where boats go round, by real places. Every one of these keeps clear of the land. */
 const LANES: Record<string, [lat: number, lon: number][]> = {
@@ -70,15 +71,14 @@ export default defineScene(place, {
     }
 
     // ---------- on rails and roads ----------
-    const north = turns(kit, root, every, 4, ['night', 'pendel'], { to: { pendel: ['40 Uppsala C', '40 Södertälje'] } }), south = turns(kit, root, every, 4, ['snall', ['vy', 'stockholm'], 'sj']), nynas = train(kit, root, 'pendel', 3, { to: ['43 Nynäshamn', '43 Bålsta'] }), roslag = train(kit, root, 'roslag', 3, { to: ['27 Kårsta', '27 Östra station'] }), arlanda = train(kit, root, 'arlanda', 3, { to: ['Arlanda', 'Stockholm C'] })
+    const north = turns(kit, root, every, 4, ['night', 'pendel'], { to: { pendel: ['40 Uppsala C', '40 Södertälje'] } }), south = turns(kit, root, every, 4, ['snall', ['sj3000', 'stockholm'], 'sj']), nynas = train(kit, root, 'pendel', 3, { to: ['43 Nynäshamn', '43 Bålsta'] }), roslag = train(kit, root, 'roslag', 3, { to: ['27 Kårsta', '27 Östra station'] }), arlanda = train(kit, root, 'arlanda', 3, { to: ['Arlanda', 'Stockholm C'] })
     const buses = ([['e18', '639 Hallstavik', '639 Tekniska högsk'], ['r76', '641 Hallstavik', '641 Norrtälje'], ['r222', '474 Hemmesta', '474 Slussen']]).map(([k, ...to]) => { const g = kit.live(root); bus(kit, g, 'sl', { len: 0.34, h: 0.12, w: 0.1, y: 0.03, to: to as [string, string] }); return { g, k } }), cars = ['#e8e8e4', '#2f4f7a', '#8f9296', '#3f6a4c', '#c9a24a'].map((c) => { const g = kit.car(root, c); g.scale.setScalar(0.4); return g })
 
     // ---------- and at sea ----------
     const yachts = [['north', 0], ['north', 0.52], ['south', 0.2], ['south', 0.65], ['far', 0.1], ['far', 0.35], ['far', 0.62], ['far', 0.86], ['strait', 0.3], ['strait', 0.8]].map(([k, off], i) => ({ g: yacht(kit, root, 0.5 + 0.12 * (i % 3), ['#ffffff', '#24466e', '#f4efe2', '#8a2f2a'][i % 4]), lane: lanes[k as string], off: off as number }))
     const white = steamer(kit, root, 0.95), puff = smoke(kit, white, white.funnel), quick = kit.live(root); waxholmBoat(kit, quick, 0.62)
-    const big = kit.live(root); finland(big); const visby = carries(liner(kit, root, 1.5), 'gotland')
+    const big = ships.liner(kit, kit.live(root), 'viking', 1.7), visby = carries(liner(kit, root, 1.5), 'gotland')
     /** The red ship from Kapellskär to Finland, seven storeys high. */
-    function finland(g: T.Object3D) { const hull = (k: number): [number, number][] => [[-1 * k, -0.17], [0.55 * k, -0.17], [1 * k, 0], [0.55 * k, 0.17], [-1 * k, 0.17]], o = kit.group(g, 0, 0, 0); g.name = 'vehicle finland'; o.scale.setScalar(0.85); kit.area(o, '#c8202c', hull(1), { y: -0.04, h: 0.24, soft: false }); for (let i = 0; i < 3; i++) { const w = 1.45 - i * 0.14; kit.box(o, '#ffffff', w, 0.09, 0.32 - i * 0.02, -0.2, 0.2 + i * 0.09, 0); kit.box(o, kit.window, w * 0.95, 0.035, 0.33 - i * 0.02, -0.2, 0.23 + i * 0.09, 0) } kit.box(o, '#c8202c', 0.18, 0.17, 0.14, -0.55, 0.47, 0) }
     const gulls = Array.from({ length: 9 }, (_, i) => ({ b: kit.gull(root, 0, 0, 0, 0.5), at: land.locate([59.47, 59.1, 60.05][i % 3], [19.0, 18.75, 18.95][i % 3]), i })), clouds = [[-9, 6.6, -12, 1.2], [10, 6.2, -11, 1], [16, 5.8, 2, 0.9]].map(([x, y, z, s]) => kit.cloud(root, x, y, z, s))
     const sail = (o: T.Object3D, c: T.CatmullRomCurve3, k: number, lean = 0) => { const u = ((k % 1) + 1) % 1, p = c.getPointAt(u), d = c.getTangentAt(u); o.position.set(p.x, 0.02, p.z); o.rotation.set(lean, Math.atan2(-d.z, d.x), 0, 'YXZ') }
     /** Up and down the line. The last carriage leads on the way back, so that the train never jumps or folds up at its end. */

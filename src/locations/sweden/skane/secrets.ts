@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp } from '@/engine/ease'
+import { carFerry } from '@/locations/norway/ships'
 import { doll, face, flag, limb, show } from '../shared'
 import { ground } from './ground'
 import { blossom, farm, nest, stork } from './models'
@@ -82,8 +83,8 @@ export function secrets({ kit, root, sound, sparks, secret }: Stage) {
     // Helsingør is on the left and Helsingborg on the right, both a good deal closer than they are.
     const quay = (k: -1 | 1) => { const q = kit.group(g, k * PORT, k < 0 ? 0.08 : 0, 0); kit.box(q, '#a59e92', 0.5, 0.1, 0.62, k * 0.06, -0.02, 0); kit.box(q, '#c9c2b4', 0.5, 0.012, 0.62, k * 0.06, 0.08, 0); for (const z of [-0.2, 0.2]) kit.disk(q, '#3a3f46', 0.02, 0.05, -k * 0.13, 0.09, z, 0.024, 8); return q }, danish = quay(-1), swedish = quay(1)
     kit.flag(danish, -0.3, 0.09, -0.2, { h: 0.62, field: '#c8102e', edge: '#ffffff', cross: '#ffffff' }); flag(kit, swedish, -0.22, 0.09, 0.12, 0.42); kit.sign(danish, 'HELSINGØR', 0.08, -0.04, 0.13, 0.325, { bg: '#ffffff', ink: '#a0202c' }); kit.sign(swedish, 'HELSINGBORG', 0.065, 0.06, 0.05, 0.325, { bg: '#ffffff', ink: '#1f5d86' });
-    const ship = kit.live(g), LEN = 1.02; { const h = LEN / 2; kit.cut(ship, '#f7f8f7', [[-h + 0.08, -0.02], [h - 0.08, -0.02], [h, 0.13], [-h, 0.13]], 0.36); kit.cut(ship, '#2f5f8a', [[-h + 0.075, -0.015], [h - 0.075, -0.015], [h - 0.05, 0.035], [-h + 0.05, 0.035]], 0.366); kit.box(ship, '#ffffff', 0.78, 0.13, 0.32, 0, 0.13, 0); kit.box(ship, kit.window, 0.74, 0.045, 0.326, 0, 0.175, 0); kit.box(ship, '#d9c7a2', 0.82, 0.014, 0.35, 0, 0.26, 0); for (const x of [-0.33, 0.33]) { kit.box(ship, '#ffffff', 0.13, 0.13, 0.24, x, 0.274, -0.03); kit.box(ship, kit.window, 0.134, 0.045, 0.2, x, 0.335, -0.03) } kit.box(ship, '#2f5f8a', 0.1, 0.2, 0.09, 0.0, 0.274, -0.12); kit.box(ship, '#ffffff', 0.102, 0.04, 0.092, 0, 0.4, -0.12); for (const z of [-0.17, 0.17]) { kit.rod(ship, '#ffffff', [-0.4, 0.35, z], [0.4, 0.35, z], 0.006); for (let i = 0; i < 9; i++) kit.rod(ship, '#ffffff', [-0.4 + i * 0.1, 0.27, z], [-0.4 + i * 0.1, 0.35, z], 0.004) } }
-    const DECK = 0.275, table = kit.group(ship, 0, DECK, 0.05); kit.disk(table, '#fbf6e6', 0.085, 0.012, 0, 0.13, 0, 0.085, 18); kit.disk(table, '#8a8d94', 0.012, 0.13, 0, 0, 0, 0.012, 8)
+    const ship = kit.live(g), LEN = 1.02; carFerry(kit, ship, { look: 'oresund' }, LEN, { y: 0.02 })
+    const DECK = 0.246, table = kit.group(ship, 0, DECK, 0.05); kit.disk(table, '#fbf6e6', 0.085, 0.012, 0, 0.13, 0, 0.085, 18); kit.disk(table, '#8a8d94', 0.012, 0.13, 0, 0, 0, 0.012, 8)
     // Bread, an egg, a hill of prawns, and a sprig of dill. There is another one for every round.
     const sandwich = [0, 1, 2].map((i) => { const o = kit.live(ship); kit.box(o, '#c98f4e', 0.13, 0.018, 0.09); kit.box(o, '#8cc63f', 0.14, 0.008, 0.1, 0, 0.018, 0); for (let k = 0; k < 7; k++) kit.ball(o, k % 3 ? '#f59a7c' : '#fbc3ae', 0.022, -0.045 + (k % 4) * 0.03, 0.036 + (k > 3 ? 0.016 : 0), k > 3 ? 0 : (k % 2 ? 0.022 : -0.022)); kit.ball(o, '#fff7d8', 0.018, 0.045, 0.045, 0.02); return { o, i } })
     const crew = ([['#d8577a', { skirt: '#8a3f5a', hair: '#d8d4cc' }], ['#3f8a7a', { hat: '#f0e4c8' }]] as const).map(([c, look], i) => { const d = doll(kit, ship, c, look), a = [-1, 1].map((k) => limb(kit, d, c, k)); d.scale.setScalar(0.52); d.position.set(i ? 0.17 : -0.17, DECK, 0.05); face(d, i ? -1 : 1, 0.75); return { d, a, i } })

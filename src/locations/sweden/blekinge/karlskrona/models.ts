@@ -4,6 +4,7 @@ import { TAU, dice } from '@/engine/ease'
 import type { Kit, P2, Paint } from '@/engine/kit'
 import { doll, flag } from '../../shared'
 import { hull } from '../models'
+import * as ships from '../../../norway/ships'
 
 export { frosted } from '../../gavleborg/gavle/models'
 type P = T.Object3D
@@ -118,7 +119,7 @@ export function tower(kit: Kit, p: P, r = 0.24, h = 0.4) { const g = kit.group(p
 /** Drottningskärs kastell on Aspö: a square of granite that never fired in anger. */
 export function castle(kit: Kit, p: P) { const g = kit.group(p); hip(kit, g, '#b0a69f', 0.8, 0.8, 0.26, 0, 0.9); for (const a of [-1, 1]) for (const b of [-1, 1]) kit.box(g, '#bdb3ab', 0.2, 0.3, 0.2, a * 0.33, 0, b * 0.33); kit.box(g, SNOW, 0.5, 0.012, 0.5, 0, 0.26, 0); kit.box(g, '#c2b8b0', 0.34, 0.5, 0.34); hip(kit, g, TILE, 0.4, 0.4, 0.07, 0.5, 0.75); hip(kit, g, SNOW, 0.31, 0.31, 0.09, 0.56, 0.2); for (let a = 0; a < 4; a++) { const q = kit.group(g); q.rotation.y = (a * Math.PI) / 2; for (const x of [-0.08, 0.08]) kit.box(q, kit.windowOff, 0.035, 0.05, 0.01, x, 0.36, 0.171); kit.box(q, '#3a3634', 0.06, 0.05, 0.02, 0, 0.12, 0.372) } return g }
 /** The road ferry to Aspö: yellow, like all of them, and open at both ends. Along x, .9 long. */
-export function yellowFerry(kit: Kit, p: P) { const g = kit.live(p), y = '#f3c022', out: P2[] = [[-0.45, -0.1], [-0.38, -0.14], [0.38, -0.14], [0.45, -0.1], [0.45, 0.1], [0.38, 0.14], [-0.38, 0.14], [-0.45, 0.1]]; g.name = 'vehicle ferry'; kit.area(g, y, out, { y: -0.05, h: 0.12, soft: false }); kit.area(g, '#6d747b', out.map(([a, b]): P2 => [a * 0.97, b * 0.92]), { y: 0.07, h: 0.006, soft: false }); for (const s of [-1, 1]) { kit.box(g, y, 0.66, 0.07, 0.02, 0, 0.07, s * 0.125); kit.box(g, '#5a6068', 0.05, 0.05, 0.2, s * 0.44, 0.03, 0) } kit.box(g, WHITE, 0.2, 0.17, 0.06, 0, 0.07, -0.095); kit.box(g, WHITE, 0.14, 0.08, 0.2, 0, 0.24, -0.03); kit.box(g, kit.window, 0.144, 0.04, 0.204, 0, 0.265, -0.03); kit.rod(g, '#dfe6ea', [0, 0.32, -0.03], [0, 0.44, -0.03], 0.007); for (const [x, c] of [[-0.24, '#c8402f'], [0.22, '#e8ecee']] as const) { const o = kit.car(g, c); o.userData.live = false; o.position.set(x, 0.077, 0.045); o.scale.setScalar(0.32) } return g }
+export const yellowFerry = (kit: Kit, p: P) => ships.roadFerry(kit, kit.live(p), 0.92)
 /** The boat to the outer islands: white, with one broad deck of windows. Along x. */
 export function islandBoat(kit: Kit, p: P, len = 0.62) { const g = kit.live(p), k = len; g.name = 'vehicle boat'; hull(kit, g, '#f8f7f2', k, k * 0.27, k * 0.13, -0.03); hull(kit, g, '#2f5f9a', k * 1.004, k * 0.275, k * 0.03, k * 0.045); kit.box(g, WHITE, k * 0.6, k * 0.11, k * 0.21, -k * 0.09, k * 0.1, 0); kit.box(g, kit.window, k * 0.61, k * 0.05, k * 0.214, -k * 0.09, k * 0.135, 0); kit.box(g, WHITE, k * 0.16, k * 0.09, k * 0.16, k * 0.08, k * 0.21, 0); kit.box(g, kit.window, k * 0.164, k * 0.045, k * 0.164, k * 0.085, k * 0.235, 0); kit.rod(g, '#dfe6ea', [k * 0.06, k * 0.3, 0], [k * 0.06, k * 0.42, 0], 0.006); return g }
 /** Karlskrona C: long, of plaster, with the end of the line behind it. The front looks along +z. */

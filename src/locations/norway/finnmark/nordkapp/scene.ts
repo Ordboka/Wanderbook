@@ -10,6 +10,7 @@ import { CX, CZ, G, R, makeLand, roads, type V2 } from './land'
 import place from './location'
 import { resting, stiff, type Rest } from './rest'
 import seaways from './seaways.json'
+import * as ships from '../../ships'
 
 type V3 = [number, number, number]
 const TINY = 0.001
@@ -80,7 +81,7 @@ export default defineScene(place, {
       kit.box(g, funnel, 0.17, 0.16, 0.14, -0.45, 0.23 + decks * 0.1, 0)
       return g
     }
-    const express = carries(liner(world, 0.62, '#1d2430', 2, '#c8372d'), 'coast')
+    const express = carries(kit.live(world), 'coast'); ships.liner(kit, express, 'hurtigruten', 2.05)
     const seaway = fairway(seaways.coast, { height: (x, z) => (x > 7.5 && x < 10.1 && z > -1.35 && z < -0.4 ? 1 : height(x + CX, z + CZ)) /* and clear of the cruise ship */, size: 2.4 }), sails = round(express, seaway, { size: 0.62 })
     waters('coast', { lane: seaway, size: 2.4, far: 1.7 })
     every((t) => { sails(t) })

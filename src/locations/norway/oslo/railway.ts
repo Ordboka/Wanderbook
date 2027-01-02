@@ -112,7 +112,7 @@ export function railway(kit: Kit, root: T.Object3D, G: number, { middle, long, l
     ['vy', 4, ['R13 Dal', 'R13 Drammen'], [there(5, E), home(11, fromE)]], ['vy', 4, ['R13 Oslo S', 'R13 Drammen'], [turn(12)]], ['vy', 4, ['R21 Moss', 'R21 Stabekk'], [there(3, S), home(8, fromS)]],
     ['flytoget78', 4, ['Oslo Lufthavn', 'Drammen'], [there(2, E), home(7, fromE)]], ['flytoget', 3, undefined, [there(8, E), home(2, fromE)]],
     ['bergen', 4, undefined, [there(4, E, [OSLO]), home(10, fromE, [OSLO])]], ['sorlandet', 4, undefined, [turn(9, [OSLO])]],
-    ['dovre', 4, undefined, [ends(7, N, backN)]], ['vy', 4, ['RE30 Gjøvik', 'RE30 Oslo S'], [ends(2, N, backN)]], ['vy', 4, ['Stockholm C', 'Oslo S'], [ends(11, N, backN)], 'stockholm'],
+    ['dovre', 4, undefined, [ends(7, N, backN)]], ['vy', 4, ['RE30 Gjøvik', 'RE30 Oslo S'], [ends(2, N, backN)]], ['sj3000', 4, undefined, [ends(11, N, backN)]],
     ['vy', 4, ['RE20 Malmö C', 'RE20 Oslo S'], [ends(1, Q, backQ), ends(5, Q, backQ)], 'gothenburg'], ['vy', 4, ['R22 Rakkestad', 'R22 Oslo S'], [ends(8, Q, backQ)]],
   ]
   /** Where the first carriage in the east is, `s` seconds after the train has stopped at Oslo S, and whether it is on its way out. */

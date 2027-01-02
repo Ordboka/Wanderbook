@@ -7,6 +7,7 @@ import { map } from '@/engine/geo'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
 import { graakallen } from './tram'
+import * as ships from '../../ships'
 
 // True to the map: north is -z. Seen from the south-west, across the bend of the river, with the fjord behind.
 type Spot = [lat: number, lon: number]
@@ -185,7 +186,7 @@ export default defineScene(place, {
     // In from the west and out past Munkholmen.
     waters('tram-trondheim', { lane: onRails([[curved(tramway)]], [[-4.7, -2.83, 'St. Olavs gate'], [-13.9, -0.9, 'Ila'], [-8.3, 14.2, 'Munkvoll'], [-14.5, 11.5, 'Lian']]), far: 1.5, hills: up })
     waters('coast', { lane: sketch([[-20, -21], [-11, -15.2], [-5.6, -13], [-3, -12.15], [-1.4, -12.32], [-0.19, -12.73, 'Trondheim', [-0.32, -0.95]], [0.75, -13.1], [1.2, -14.2], [0.8, -15.4], [-0.4, -18.6], [-3.5, -22], [-8, -27]]), size: 4.4, far: 2.8 })
-    kit.area(coaster, '#22262f', [[-1.5, -0.27], [0.9, -0.27], [1.6, 0], [0.9, 0.27], [-1.5, 0.27]], { y: -0.05, h: 0.3, soft: false }); kit.area(coaster, '#c8372d', [[-1.48, -0.28], [0.92, -0.28], [1.62, 0], [0.92, 0.28], [-1.48, 0.28]], { y: 0.2, h: 0.04, soft: false }); kit.box(coaster, '#fbf8f0', 2.1, 0.34, 0.44, -0.3, 0.25, 0); kit.box(coaster, '#fbf8f0', 1.3, 0.2, 0.4, 0, 0.59, 0); for (const [w, y, d] of [[1.95, 0.36, 0.46], [1.95, 0.49, 0.46], [1.2, 0.66, 0.42]]) kit.box(coaster, kit.window, w, 0.05, d, y > 0.6 ? 0 : -0.3, y, 0); kit.box(coaster, '#c8372d', 0.26, 0.3, 0.2, -0.45, 0.79, 0); kit.box(coaster, '#22262f', 0.27, 0.07, 0.21, -0.45, 1.05, 0)
+    ships.liner(kit, coaster, 'hurtigruten', 3.1)
     // Solsiden: glass and brick on the old shipyard, tables in the sun, and the crane they kept. A bridge full of flowers leads there.
     for (const [x, z, c, h] of [[6.62, -6.98, '#a8553f', 0.62], [6.72, -7.75, '#d8c7a8', 0.85]] as [number, number, string, number][]) { kit.block(root, c, 0.62, h, 0.6, x, z, { y: G, turn: 0.1, lit: 0.9 }); for (const k of [-0.18, 0.18]) { kit.rod(root, '#fff6e4', [x - 0.48, G, z + k], [x - 0.48, G + 0.3, z + k], 0.012); kit.cone(root, k > 0 ? '#e8b84c' : '#d8573c', 0.15, 0.09, x - 0.48, G + 0.27, z + k, 8) } }
     const crane = kit.group(root, 7.55, G, -7.3); for (const x of [-0.13, 0.13]) for (const z of [-0.13, 0.13]) kit.rod(crane, '#3f78b0', [x * 1.3, 0, z * 1.3], [x * 0.6, 0.85, z * 0.6], 0.025); kit.box(crane, '#e9e4da', 0.26, 0.2, 0.22, 0, 0.85, 0); for (const z of [-0.05, 0.05]) kit.rod(crane, '#3f78b0', [0, 1, z], [-0.75, 1.75, z * 0.4], 0.022); kit.rod(crane, '#33394a', [-0.74, 1.74, 0], [-0.74, 1.1, 0], 0.01)

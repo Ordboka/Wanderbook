@@ -5,6 +5,7 @@ const at = (h: number, m = 0): Moment => [1, h + m / 60], place = '/sweden/oster
 // Line 3 begins further north, at Vidablick, and ends further west, at Klockaretorpet. We ride as much of it as there is on the map. The times are those of a weekday in January 2027, from the open data of Trafiklab, by way of https://transitous.org.
 const tram = defineVoyage({
   id: 'tram-norrkoping', kind: 'tram',
+  by: 'Östgötatrafiken',
   name: 'Tram 3 through Norrköping',
   from: 'Marielund', to: 'Lokegatan',
   source: 'https://en.wikipedia.org/wiki/Trams_in_Norrk%C3%B6ping',

@@ -5,6 +5,7 @@ const at = (h: number, m = 0): Moment => [1, h + m / 60], place = '/sweden/skane
 // The whole line. The times are those of a weekday in January 2027, from the open data of Trafiklab, by way of https://transitous.org.
 const tram = defineVoyage({
   id: 'tram-lund', kind: 'tram',
+  by: 'Skånetrafiken',
   name: 'The green tram in Lund',
   from: 'Lund C', to: 'ESS',
   source: 'https://en.wikipedia.org/wiki/Lund_tramway',

@@ -9,6 +9,7 @@ import place from './location'
 import { bale, barn, church, combine, oak, pine, skerry, sloop, tram } from './models'
 import { secrets } from './secrets'
 import { sights } from './sights'
+import { airliner } from '@/locations/norway/air'
 
 export default defineScene(place, {
   // Over the ripe plain, with the great lake on the left and thunder a long way off.
@@ -66,8 +67,8 @@ export default defineScene(place, {
     // The yellow trams go round Norrköping for ever.
     const R = 1.09; { const pts = Array.from({ length: 48 }, (_, i): [number, number] => [nkp.x + Math.cos((i / 48) * TAU) * R, nkp.z + Math.sin((i / 48) * TAU) * R]); kit.path(root, '#a49a8c', pts, 0.13, { y: nkp.y + 0.012, closed: true }); for (const o of [-0.03, 0.03]) kit.path(root, '#4c4650', pts.map(([x, z]) => [nkp.x + ((x - nkp.x) * (R + o)) / R, nkp.z + ((z - nkp.z) * (R + o)) / R]), 0.012, { y: nkp.y + 0.018, closed: true }) }
     const trams = [0, 1].map(() => { const g = tram(kit, root); g.scale.setScalar(0.72); return g })
-    // An airliner from Linköping, where they build aeroplanes.
-    const plane = kit.live(root); kit.ball(plane, '#f7f8f8', 0.3, 0, 0, 0, 0.055, 0.055); kit.box(plane, '#f7f8f8', 0.1, 0.014, 0.66, 0.02, -0.02, 0); kit.box(plane, '#f7f8f8', 0.06, 0.012, 0.24, -0.26, 0.03, 0); kit.cut(plane, '#1267a8', [[-0.29, 0.02], [-0.2, 0.02], [-0.25, 0.15], [-0.31, 0.15]], 0.014); const props = [-1, 1].map((v) => { kit.ball(plane, '#d5dadd', 0.08, 0.06, -0.02, v * 0.15, 0.028, 0.028); const p = kit.live(plane, 0.145, -0.02, v * 0.15); kit.box(p, '#4a4f57', 0.006, 0.15, 0.014, 0, -0.075, 0); kit.box(p, '#4a4f57', 0.006, 0.014, 0.15, 0, -0.007, 0); return p })
+    // KLM flies from Linköping, where they build aeroplanes, to Amsterdam.
+    const plane = kit.live(root); airliner(kit, plane, 'klm', 0.72)
     const white = [[-11, 6.4, -10, 1.1], [13, 6.4, 7, 0.9]].map(([x, y, z, q]) => kit.cloud(root, x, y, z, q))
     // Thunder over Sörmland, as every afternoon. It never gets here.
     const storm = kit.live(root, 9.6, 4.1, -13); storm.userData.cloud = 1; for (const [x, y, r] of [[0, 0, 1.0], [1.1, -0.1, 0.8], [-1.1, -0.05, 0.85], [0.3, 0.75, 0.85], [-0.55, 0.65, 0.7], [0.1, 1.5, 0.6], [2, -0.2, 0.5], [-1.9, -0.2, 0.55]]) kit.ball(storm, y > 0.5 ? '#c9cbd8' : '#7d8299', r, x, y, 0, r * 0.75, r * 0.8); const shower = new T.MeshBasicMaterial({ color: '#8d9ab8', transparent: true, opacity: 0.26, depthWrite: false, side: T.DoubleSide }), veil = kit.mesh(storm, new T.CylinderGeometry(1.35, 1.6, 3.7, 14, 1, true), shower, 0.1, -2.2, 0); veil.castShadow = false; veil.scale.z = 0.6
@@ -80,7 +81,7 @@ export default defineScene(place, {
       gulls.forEach((b, i) => { const a = t * 0.35 + i * 1.05, [cx, cz] = i < 3 ? [14.6, 2] : [-12.2, -2.4]; b.position.set(cx + Math.cos(a) * (0.9 + 0.12 * i), 1.55 + 0.15 * Math.sin(t * 0.6 + i), cz + Math.sin(a) * 0.9); b.rotation.y = -a - Math.PI / 2; b.flap(t * 7 + i) })
       reapers.forEach(({ g, reel, x, z }, i) => { const a = t * 0.16 + i * 2, u = Math.cos(a) * 0.33, v = Math.sin(a) * 0.24, y = floor(x + u, z + v); g.position.set(x + u, y + 0.005, z + v); g.rotation.y = Math.atan2(-Math.cos(a) * 0.24, -Math.sin(a) * 0.33); reel.rotation.z = -t * 5 })
       trams.forEach((g, i) => { const a = -t * 0.3 - i * Math.PI; g.position.set(nkp.x + Math.cos(a) * R, nkp.y + 0.005, nkp.z + Math.sin(a) * R); g.rotation.y = Math.PI / 2 - a })
-      { const a = -t * 0.09 + 1, x = Math.cos(a) * 9, z = Math.sin(a) * 6.5; plane.position.set(x - 0.5, 4.2, z - 1); plane.rotation.set(-0.16, Math.atan2(Math.cos(a) * 6.5, Math.sin(a) * 9), 0, 'YXZ'); props.forEach((p) => { p.rotation.x = t * 30 }) }
+      { const a = -t * 0.09 + 1, x = Math.cos(a) * 9, z = Math.sin(a) * 6.5; plane.position.set(x - 0.5, 4.2, z - 1); plane.rotation.set(-0.16, Math.atan2(Math.cos(a) * 6.5, Math.sin(a) * 9), 0, 'YXZ') }
       white.forEach((q) => { q.position.x += 0.001 * Math.sin(t * 0.05) }); storm.position.y = 4.1 + 0.05 * Math.sin(t * 0.3); const f = t % 11; flash.visible = (f > 6 && f < 6.12) || (f > 6.25 && f < 6.5); flash.scale.x = f > 6.2 ? 1 : -0.8
     })
 

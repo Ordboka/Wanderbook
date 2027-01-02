@@ -10,10 +10,10 @@ import { cave, ducks, sisters, torghatten } from './coast'
 import { circle, mosjoen, svartisen, vault } from './inland'
 import { dass, lovund, registers, skier } from './isles'
 import { AWAY, LAKES, R, RAIL, RIVER, ROAD, ROW, SPOT, STREAM, at, drawn, height, icy, land, wide } from './land'
-import { coaster } from './models'
 import place from './location'
 import type { Tools } from './tools'
 import { rails, strip, way } from './ways'
+import * as ships from '../../ships'
 
 export default defineScene(place, {
   // Seen from the open sea in the west-north-west: islands in front, the Seven Sisters in the middle, ice behind. North is to the left.
@@ -144,7 +144,7 @@ export default defineScene(place, {
     for (const [x, z] of farms) { for (let i = 0; i < 6; i++) { const u = x + (i % 3) * 0.6, v = z + Math.floor(i / 3) * 0.6; kit.disk(root, '#2f86a3', 0.23, 0.012, u, 0.008, v); kit.ring(root, '#dfe6e8', 0.24, 0.02, u, 0.05, v).rotation.x = Math.PI / 2 } kit.box(root, '#e4573d', 0.24, 0.2, 0.22, x - 0.55, 0, z + 0.3) }
 
     // ---------- life in general ----------
-    const ship = carries(coaster(kit, root), 'coast'); ship.scale.setScalar(0.46)
+    const ship = carries(kit.live(root), 'coast'); ships.liner(kit, ship, 'hurtigruten', 2.6); ship.scale.setScalar(0.46)
     const boats = ['#e4573d', '#ffffff', '#2f7a6a', '#f2c230', '#2f6fb0'].map((c) => kit.boat(root, 0, 0, { color: c, len: 0.6 }))
     const soar = eagle(kit, root, 0.7), gulls = [0, 1, 2, 3].map((i) => kit.gull(root, 0, 0, 0, 0.95 - i * 0.08)), herd = [0, 1, 2, 3].map((i) => reindeer(kit, root, 0, 0, 0, { size: i === 3 ? 0.42 : 0.6 })), feed = at(66.28, 15.15)
     const mist = [kit.cloud(root, -8, 5.2, -7, 1.2), kit.cloud(root, 14, 5.6, -12, 1.4), kit.cloud(root, 25, 5, -4, 1)], home = mist.map((m) => m.position.x), spot = new T.Vector3(), dir = new T.Vector3()

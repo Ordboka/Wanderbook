@@ -1,7 +1,7 @@
-# Trains, trams, buses and boats
+# Trains, trams, buses, boats and planes
 
-What runs in each part of the map, in the colours it has in real life. Changed in December 2026.
-The colours and shapes live in one file, [src/locations/norway/vehicles.ts](src/locations/norway/vehicles.ts). Change a colour there and it changes in every scene that uses it.
+What runs in each part of the map, in the colours it has in real life. Changed in December 2026 and January 2027.
+The colours and shapes of what runs on land live in one file, [src/locations/norway/vehicles.ts](src/locations/norway/vehicles.ts). Change a colour there and it changes in every scene that uses it.
 Shapes are approximate: right kind of front, window band, stripes, number of cabs and deck layout, not exact models.
 
 ## Changes
@@ -42,37 +42,19 @@ Shapes are approximate: right kind of front, window band, stripes, number of cab
 | Kvaløya, Senja | green / a yellow car | Svipper: white with an orange-red mark |
 | Finnmark, North Cape, Karasjok | red / blue | Snelandia: yellow with black |
 
-### Ferries and ships
-| Where | Before | Now |
-|---|---|---|
-| Kiel ferry (Oslo, the islands, Østfold), Denmark ferry (Agder, Kristiansand) | white hull | Color Line: navy hull under a white ship |
-| Moss–Horten (Østfold, Vestfold) | white with green / blue | dark blue hull, same at both ends, bridge in the middle |
-| Oslo, the islands, Sentrum, Nesodden | blue, red or cream details | white with one dark window band |
-| Møre og Romsdal, Molde, Geiranger, Vestland, Sogn, Nordfjord | blue or green | Fjord1: dark hull, white above, blue details |
-| Hardanger, Lysefjord | green / blue and red | dark hull and white above, or all white for the sightseeing boat |
-| Nordland, Lofoten, Troms, Senja | green, blue, red funnels | dark blue hull, white above |
-| Beffen in Bergen (Bryggen, Nordnes) | white / red | green hull; the Bryggen one also has its red cabin |
-| Skibladner (Mjøsa, Innlandet) | black funnel, red paddle boxes on the overview | cream funnel with a black top, yellow paddle boxes |
-| Fæmund II (Røros) | white hull | black hull |
-| Bitihorn (Valdres) | red stripe, red funnel | white, brown cabin roof, yellow and black funnel |
-
-### Cable cars and planes
-| Where | Before | Now |
-|---|---|---|
-| Ulriken | red | black with yellow edges |
-| Tromsø | red | yellow and dark |
-| Voss | red and white | red and yellow |
-| Åndalsnes, Loen | red trim | black |
-| Planes at Tromsø, Ålesund, Værnes, Narvik, Longyearbyen, Haugesund | red tails | dark blue tails; Haugesund also has a red nose |
+### Ships, planes and cable cars
+Redrawn in January 2027, each after photographs of the real one. They have a section of their own below.
 
 ## Looked at and left alone
-- **Already right:** the Flåm train (dark green), Hurtigruten (black, red and white), Sundbåten in Kristiansund, the two Krossobanen cabins (one red, one blue), the red Fløibanen car, Widerøe's green tails, the Telemark canal boats.
+- **Already right:** the Flåm train (dark green), Sundbåten in Kristiansund, the two Krossobanen cabins (one red, one blue), the dark glass cabins at Åndalsnes and Loen, the Telemark canal boats.
 - **Right for their story:** the red and grey tram at Ekeberg (the old Ekeberg colours, as its text says), the red train on the map of Norway (the slow TV ride of 2009), steam trains, wartime ferries, old trams.
 
 ## The journeys
-The ship to go aboard is `coastalShip`: black, red and white, like the coastal ships elsewhere on the map. She is no ship in particular. Her times are those of [Havila Voyages](https://www.havilavoyages.com/en/itinerary), without the summer and autumn detours into the fjords.
+Every journey says which company runs it (`by` in `voyages.ts`), and a test fails when the train or the ship on the map belongs to another one. `npm run operators` asks the timetables of [Entur](https://developer.entur.org/) who runs each journey, and each ferry crossing in `CROSSINGS`, on a weekday soon. Run it after adding a journey, and now and then, for contracts change. It says `ok`, `WRONG`, or `?` where the data has no such trip; those have to be looked up by hand.
 
-The other ferries of the journeys have the colours of the companies that sail there: Fjord Line between Stavanger and Bergen (red, with a white top), and Destination Gotland. The trains have the colours of the company that runs the line. Where the times come from is the `source` of each journey in `voyages.ts`.
+The coastal express is one line with one timetable, sailed by two companies: [seven ships are Hurtigruten's and four are Havila's](https://en.wikipedia.org/wiki/Hurtigruten). The one to go aboard is Hurtigruten's. The times are from [Havila's page](https://www.havilavoyages.com/en/itinerary), without the summer and autumn detours into the fjords.
+
+SJ runs the trains between Oslo and Stockholm, with its own [SJ 3000](https://sv.wikipedia.org/wiki/Bombardier_Regina). Vy's line R14 from Asker ends at Kongsvinger, where both are on the map. Kristiansand is [the end of the track](https://en.wikipedia.org/wiki/Kristiansand_station), so the train goes out again with its other end in front.
 
 The first two trains are those of the Bergen Line and the Nordland Line above, with the times of one day train each way on a weekday in winter: [Vy, train 63 and 62](https://www.vy.no/files/eyx1eny7/vyno-production/09e6e6a3d4d1e1c74e58bc087d1f98387dbcb1a3.pdf) and [SJ Nord, train 471 and 472](https://www.sj.no/wp-content/uploads/2026/10/nordland-line.pdf). Both timetables began on 13 December 2026. In Bergen and Voss it is the Bergen train that runs through the town. On the map of Oslo four tracks are in use: the trains to Trondheim and Stockholm and the airport train go [east](https://en.wikipedia.org/wiki/Oslo_Central_Station), those to Gothenburg south through [the Follo line](https://en.wikipedia.org/wiki/Follo_Line), and those to Bergen and Stavanger go west into [the tunnel under the town](https://en.wikipedia.org/wiki/Oslo_Tunnel). They come out again at Skøyen, the same train each time, stop there and go on along the motorway. The airport trains and the silver local ones use that line too. The airport train is silver, or [since 2023](https://no.wikipedia.org/wiki/Type_78_(motorvognsett)) darker with an orange line, and the old red and grey local trains (type 69) and the silver ones (type 72) still run, because [the new ones are years late](https://www.vy.no/vygruppen/presse-og-nyheter/2026/3479236). None of these takes anybody on a journey. Two trains of the same type are never at the station together, except those to the airport.
 
@@ -99,17 +81,32 @@ The bright sign says a line and a place, and the vehicle is on its way there. Th
 
 Around Oslo the kind of train tells how far it goes. The red and silver ones (types 69 and 72) are the local trains, L1 and L2. The green Flirts (types 74 and 75) run [the longer lines](https://www.norsketog.no/en/lines/ostlandet), such as Skien–Eidsvoll, Drammen–Lillehammer and Gothenburg. The trains on the map of Oslo share one timetable ([railway.ts](src/locations/norway/oslo/railway.ts)), with the lines in about the proportions of a weekday in January 2027; Flytoget is about one train in six west of the city. Most trains go on under the town to Skøyen. Those of the Gjøvik, Halden and Rakkestad lines, and some to Drammen, turn back at Oslo S.
 
-Less certain: L1 was not in the timetable data that week, so no train says it. The trains to Stockholm and on the Bratsberg line (Porsgrunn–Notodden) say only the place, and no source was found for which type Vy uses to Stockholm. On the map of Oslo the trains to Ski share the tracks of the Follo line; the real L2 follows the old line along the fjord.
+Less certain: L1 was not in the timetable data that week, so no train says it. The trains on the Bratsberg line (Porsgrunn–Notodden) say only the place. On the map of Oslo the trains to Ski share the tracks of the Follo line; the real L2 follows the old line along the fjord.
+
+## Ships, planes and cable cars
+**Ships** are in [ships.ts](src/locations/norway/ships.ts). `liner(kit, g, name, length)` draws one of `LINERS`: Hurtigruten, Havila, Color Line, Fjord Line, Stena Line, Viking Line, Destination Gotland and the rest. `carFerry(kit, g, 'Molde–Vestnes', length)` looks the crossing up in `CROSSINGS` and paints the ferry of the company that sails it, so a new crossing goes in there first. The boats of the towns have a drawing each: Nesodden, the islands off Oslo, Djurgården, Älvsnabben.
+
+**Planes and the helicopter** are in [air.ts](src/locations/norway/air.ts). An airline is only put where it flies, by the list of routes in the article on each airport:
+| Airline | Where |
+|---|---|
+| Widerøe, Dash 8 | [Honningsvåg](https://en.wikipedia.org/wiki/Honningsv%C3%A5g_Airport), [Alta](https://en.wikipedia.org/wiki/Alta_Airport), Finnmark, [Bodø](https://en.wikipedia.org/wiki/Bod%C3%B8_Airport), Tromsø, Gardermoen |
+| SAS, Airbus A320 | [Ålesund](https://en.wikipedia.org/wiki/%C3%85lesund_Airport,_Vigra), [Longyearbyen](https://en.wikipedia.org/wiki/Svalbard_Airport), [Narvik](https://en.wikipedia.org/wiki/Harstad/Narvik_Airport), [Tromsø](https://en.wikipedia.org/wiki/Troms%C3%B8_Airport), [Værnes](https://en.wikipedia.org/wiki/Trondheim_Airport), [Luleå](https://en.wikipedia.org/wiki/Lule%C3%A5_Airport), over Malmö on its way to Copenhagen, Gardermoen |
+| Norwegian, Boeing 737 | [Haugesund](https://en.wikipedia.org/wiki/Haugesund_Airport), from Fauske to Oslo, Gardermoen |
+| KLM, Embraer | [Linköping](https://en.wikipedia.org/wiki/Link%C3%B6ping/Saab_Airport), [Gardermoen](https://en.wikipedia.org/wiki/Oslo_Airport,_Gardermoen) |
+
+They were painted after [this Dash 8](https://commons.wikimedia.org/wiki/File:Wideroee_Dash_8-400.jpg), [this A320](https://commons.wikimedia.org/wiki/File:Airbus_A320-251N_(c-n_12665,_SE-RZA)_2026-03-01_Andre_Gerwing_Collection_ID_027961.jpg) in [the livery of 2019](https://www.sasgroup.net/en/sas-presents-new-livery/) and others like them. The helicopter to the platform is a Sikorsky S-92 of [Bristow](https://en.wikipedia.org/wiki/Bristow_Norway).
+
+**Cable cars** are in the same file (`cableCar`, `funicular`): [Ulriken](https://commons.wikimedia.org/wiki/File:Ulriksbanen_Ulriken_Bergen_2.jpg) has a red and a blue one, [Tromsø](https://commons.wikimedia.org/wiki/File:Fjellheisen_Troms%C3%B8_003.jpg) two dark red ones, and [Åre](https://commons.wikimedia.org/wiki/File:%C3%85rekabinbana.jpg) a red and white one. [Narvik's](https://commons.wikimedia.org/wiki/File:Narvikfjellet_Ski_Resort_seen_from_Narvik_2026-01-10_01.jpg) are dark glass, and [Voss](https://commons.wikimedia.org/wiki/File:Voss_Gondol_i_Vossavangen.jpg) has black ones with a red or a yellow frame. Fløibanen has [Rødhette and Blåmann](https://commons.wikimedia.org/wiki/File:Fl%C3%B8ibanen_i_Bergen.jpg), which hang on the same rope and pass each other half-way up.
 
 ## Not confirmed
 No good source was found for these, so they keep their old look: the Trondheim tram's current colours, the boats on Gjende, the city ferry in Fredrikstad, and the small ferries at Drøbak, Haugesund, Kirkenes and outside Stavanger.
 Less certain than the rest:
-- Which company sails a given ferry route changes with each contract. The ferries show the look of a company common in that region, not a checked operator for each route.
-- The plane colours come from general knowledge, not from a source looked up for this.
+- The ships between Moss and Horten say TORGHATTEN, the [new name of Bastø Fosen](https://www.shippax.com/en/news/basto-fosen-becomes-torghatten-.aspx). The photographs that were found still have the old one.
+- The car ferries of Torghatten Nord, and the name on the side of Boreal's, are drawn without a photograph of that very ship.
 - Narvik's bus uses the colours seen on the buses in Bodø, in the same county.
 
 ## Sweden
-The colours are in [src/locations/sweden/vehicles.ts](src/locations/sweden/vehicles.ts), with the same shapes. The trains were checked against photographs at [nic.funet.fi](https://www.nic.funet.fi/pub/pics/railways/Sweden/). Two of them have an engine in front. The night train to Narvik has a grey Rc6 with a red front ([Boden, February 2026](https://www.railpictures.net/photo/902441)) and pale carriages of ribbed steel with red doors ([B9, BC4 and WL4](https://www.jarnvag.net/vagnguide)); SJ runs it all the way to Narvik again [from December 2026](https://via.tt.se/pressmeddelande/4679502). [Snälltåget](https://en.wikipedia.org/wiki/Sn%C3%A4llt%C3%A5get) has a red Vectron and pale carriages with red ends. The trains to Gothenburg and Stockholm from Oslo are Vy's, drawn in Norway. A bus or a boat is added with the county where it runs, and its comment says where it was seen. The fast boat in Stockholm has a shape of its own, after Waxholmsbolaget's [Värmdö](https://skargardsguiden.se/bat/B17) and [Vånö](https://skargardsguiden.se/bat/B15).
+The colours are in [src/locations/sweden/vehicles.ts](src/locations/sweden/vehicles.ts), with the same shapes. The trains were checked against photographs at [nic.funet.fi](https://www.nic.funet.fi/pub/pics/railways/Sweden/). Two of them have an engine in front. The night train to Narvik has a grey Rc6 with a red front ([Boden, February 2026](https://www.railpictures.net/photo/902441)) and pale carriages of ribbed steel with red doors ([B9, BC4 and WL4](https://www.jarnvag.net/vagnguide)); SJ runs it all the way to Narvik again [from December 2026](https://via.tt.se/pressmeddelande/4679502). [Snälltåget](https://en.wikipedia.org/wiki/Sn%C3%A4llt%C3%A5get) has a red Vectron and pale carriages with red ends. The trains to Gothenburg from Oslo are Vy's, drawn in Norway. A bus or a boat is added with the county where it runs, and its comment says where it was seen. The fast boat in Stockholm has a shape of its own, after Waxholmsbolaget's [Värmdö](https://skargardsguiden.se/bat/B17) and [Vånö](https://skargardsguiden.se/bat/B15).
 
 The shapes follow the types too, after the lead photographs in the [list of Swedish multiple units](https://sv.wikipedia.org/wiki/Lista_%C3%B6ver_motorvagnar_i_Sverige): the wedge of the X 2000, the Regina, the Coradia with its oval of glass, the two floors of Mälartåg, and the Øresund train with a black rubber front.
 - From Stockholm to the north the fast train is mostly the [SJ 3000](https://sv.wikipedia.org/wiki/Bombardier_Regina), and to the south mostly the X 2000.
@@ -124,5 +121,5 @@ Mostly photographs on these pages:
 - Trains: [Norske tog, lines](https://www.norsketog.no/en/lines), [Vy trains](https://mirrors.nic.funet.fi/index/railways/Norway/Vy/index.html), [SJ trains](https://mirrors.nic.funet.fi/index/railways/Norway/sj/index.html), [Railcolor News](https://railcolornews.com/?p=73338), [LKAB's ore engines](https://en.wikipedia.org/wiki/IORE), [Flåm Line](https://en.wikipedia.org/wiki/Fl%C3%A5m_Line)
 - Trams: [Norwegian trams](https://rsync.nic.funet.fi/pub/pics/railways/Norway/trams/index.html)
 - Buses: Wikipedia on [Ruter](https://en.wikipedia.org/wiki/Ruter), [Skyss](https://en.wikipedia.org/wiki/Skyss), [AtB](https://en.wikipedia.org/wiki/AtB), [Snelandia](https://no.wikipedia.org/wiki/Snelandia), [Innlandstrafikk](https://no.wikipedia.org/wiki/Innlandstrafikk), [Agder Kollektivtrafikk](https://no.wikipedia.org/wiki/Agder_Kollektivtrafikk) and [Fram Ekspress](https://no.wikipedia.org/wiki/Fram_Ekspress); [iTromsø on Svipper](https://www.itromso.no/nyheter/s/3M4dn0/her-er-bussen-i-ny-drakt-naa-kan-du-bruke-den-nye-reiseappen); [the electric buses in Bodø](https://klimapartnere.no/losninger/elektrisk-stemning-for-bybusser-i-arktis/)
-- Boats: Wikipedia on [Color Fantasy](https://en.wikipedia.org/wiki/MS_Color_Fantasy), [Fjord1](https://en.wikipedia.org/wiki/Fjord1), [Norled](https://en.wikipedia.org/wiki/Norled), [Torghatten Nord](https://no.wikipedia.org/wiki/Torghatten_Nord), [Skibladner](https://en.wikipedia.org/wiki/Skibladner); [Bitihorn](https://jvb.no/en/boat-mb-bitihorn/)
+- Boats: Wikipedia on [Skibladner](https://en.wikipedia.org/wiki/Skibladner); [Bitihorn](https://jvb.no/en/boat-mb-bitihorn/)
 - Cable cars: Wikipedia on [Ulriksbanen](https://no.wikipedia.org/wiki/Ulriksbanen), [Fjellheisen](https://no.wikipedia.org/wiki/Fjellheisen), [Voss Gondol](https://no.wikipedia.org/wiki/Voss_Gondol), [Loen Skylift](https://no.wikipedia.org/wiki/Loen_Skylift)

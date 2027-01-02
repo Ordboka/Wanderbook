@@ -2,11 +2,13 @@ import { carries } from '@/core/voyage'
 import * as T from 'three'
 import { defineScene } from '@/core/types'
 import { map } from '@/engine/geo'
-import { curved, onRails, sketch } from '@/engine/lane'
+import { curved, onRails, round, sketch } from '@/engine/lane'
 import { TAU, boing, dice, hold, hop, lerp, part, pop, ramp, smooth } from '@/engine/ease'
 import { home } from '@/locations/norway/home'
 import * as vehicles from '@/locations/norway/vehicles'
 import place from './location'
+import * as ships from '../../ships'
+import { cableCar, funicular } from '@/locations/norway/air'
 
 export default defineScene(place, {
   view: { yaw: -42, pitch: 34, distance: 58, target: [1.2, 0.4, 0.8], portrait: { yaw: -42, pitch: 42, distance: 53, target: [1.5, 0, 1] } },
@@ -70,7 +72,7 @@ export default defineScene(place, {
     // Ulriken has a mast and a cable car.
     { const [x, z] = ULRIK, y = ground(x, z); kit.rod(root, '#e8e4da', [x + 0.7, y - 0.5, z - 0.5], [x + 0.7, y + 1.5, z - 0.5], 0.05); kit.box(root, '#c8372d', 0.12, 0.3, 0.12, x + 0.7, y + 0.9, z - 0.5)
       const a: [number, number] = [x - 4.9, z - 1.6], ya = ground(...a); kit.rod(root, '#3a3f49', [a[0], ya + 0.6, a[1]], [x - 0.6, y + 0.35, z - 0.2], 0.018); kit.box(root, '#f6f1e2', 0.7, 0.6, 0.6, a[0], ya - 0.1, a[1]); kit.box(root, '#f6f1e2', 0.8, 0.5, 0.6, x - 0.7, y - 0.35, z - 0.2)
-      const cars = [0, 1].map(() => { const g = kit.live(root); kit.box(g, '#23262c', 0.34, 0.26, 0.26, 0, -0.32, 0); kit.box(g, '#f2c230', 0.345, 0.03, 0.265, 0, -0.32, 0); kit.box(g, '#f2c230', 0.345, 0.025, 0.265, 0, -0.075, 0); kit.box(g, kit.window, 0.35, 0.11, 0.27, 0, -0.2, 0); return g })
+      const cars = (['ulrikenRed', 'ulrikenBlue'] as const).map((n) => { const g = kit.live(root); g.rotation.y = -Math.atan2(1.4, 4.3); return cableCar(kit, g, n) })
       // One up, one down, and a pause at each end.
       every((t) => cars.forEach((g, i) => { const w = ((t / 26 + i / 2) % 1) * 2, k = 0.05 + 0.9 * smooth(part(w < 1 ? w : 2 - w, 0.12, 0.88)); g.position.set(lerp(a[0], x - 0.6, k), lerp(ya + 0.6, y + 0.35, k), lerp(a[1], z - 0.2, k) + (i ? 0.17 : -0.17)) })) }
 
@@ -206,10 +208,10 @@ export default defineScene(place, {
       kit.box(g, funnel, len * 0.08, 0.32, b * 0.42, -len * 0.26, top + decks * 0.17, 0); kit.rod(g, '#e8e4da', [len * 0.12, top + decks * 0.17, 0], [len * 0.12, top + decks * 0.17 + 0.3, 0], 0.015)
       return g
     }
-    carries(liner(-9.55, 7.3, -Math.PI / 2, 2.5, '#26262b', '#c8372d', '#c8372d', 2), 'coast', 'fjord')
     vehicles.quay(kit, root, -8.75, 7.35, -Math.PI / 2, 2.5, 0.82, G)
     // The way out: past Nordnes and north through Byfjorden.
-    waters('coast', { lane: sketch([[-9.42, 7.3, 'Bergen'], [-9.7, 5.6], [-11.4, 2.6], [-13.6, -1.6], [-16, -6.5], [-15, -12], [-11, -17], [-8.5, -24]]), size: 4.6, far: 3.4 }); waters('fjord', { lane: sketch([[-8.5, -24], [-11, -17], [-15, -12], [-16, -6.5], [-13.6, -1.6], [-11.4, 2.6], [-9.7, 5.6], [-9.42, 7.3, 'Bergen']]), size: 4.6, far: 3.4 })
+    const seaway = sketch([[-9.5, 7.3, 'Bergen'], [-9.56, 5.6], [-11.4, 2.6], [-13.6, -1.6], [-16, -6.5], [-15, -12], [-11, -17], [-8.5, -24]]), caller = kit.live(root), sails = round(caller, seaway, { speed: 0.7, wait: 45, late: seaway.legs[0].getLength() / 0.35 + 50 }), next = ships.relay(kit, caller, (p) => vehicles.coastal(kit, p, 2.5), (p) => ships.liner(kit, carries(p, 'fjord'), 'fjordline', 2.7), (p) => ships.liner(kit, p, 'havila', 2.5)); every((t) => { sails(t); next() }) // they share a quay, one at a time
+    waters('coast', { lane: seaway, size: 4.6, far: 3.4 }); waters('fjord', { lane: sketch([[-8.5, -24], [-11, -17], [-15, -12], [-16, -6.5], [-13.6, -1.6], [-11.4, 2.6], [-9.56, 5.6], [-9.5, 7.3, 'Bergen']]), size: 4.6, far: 3.4 })
     { const [a, b] = [rails[0], rails[1]], turn = Math.atan2(1.95, 2.1), on = (d: number): [number, number] => [a + Math.cos(turn) * d, b + Math.sin(turn) * d]; waters('bergen', { lane: onRails([[{ long: 4, at: (d) => ({ x: on(4 - d)[0], y: G + 0.03, z: on(4 - d)[1], deep: Math.max(2.1 - d, d - 3.35) }) }]], [[...on(0.5), 'Bergen']]), size: 1.35, far: 1.6 }) }
     // Skoltegrunnskaien, where the cruise ships tie up next to the fortress.
     kit.box(root, '#b5b0a5', 3.2, G + 0.02, 0.5, -5.7, 0, -8.6); liner(-6.2, -9.5, 0, 3.7, '#fbf9f2', '#2f5f9c', '#2f5f9c', 4)
@@ -386,9 +388,10 @@ export default defineScene(place, {
     for (const s of [-0.16, 0.16]) { const rail = kit.mesh(line, new T.TubeGeometry(track, 50, 0.026, 4), '#c9ced4'); rail.position.set(s, 0.05, 0) }
     kit.house(railway, '#f3dfa8', 0, 0.55, { w: 0.95, d: 0.8, h: 0.8, y: G, roof: '#a85a42', chimney: false }); kit.sign(railway, 'FLØIBANEN', 0.17, 0, G + 0.92, 0.98)
     const top = track.getPoint(1); kit.box(line, '#f6f1e2', 1.7, 0.5, 0.7, -0.4, top.y - 0.23, top.z - 0.6); kit.box(line, kit.window, 1.5, 0.18, 0.72, -0.4, top.y, top.z - 0.6); kit.flag(railway, 1.88, top.y - 0.3, top.z - 0.2, { h: 1.3 })
-    const tram = kit.live(line), cabin = kit.live(tram, 0, 0.06, 0)
-    cabin.scale.setScalar(1.35)
-    kit.box(cabin, '#c8372d', 0.4, 0.2, 0.62); kit.box(cabin, kit.window, 0.42, 0.13, 0.56, 0, 0.18, 0); kit.box(cabin, '#f6f1e2', 0.42, 0.05, 0.64, 0, 0.32, 0)
+    const cabins = (['Rødhette', 'Blåmann'] as const).map((name) => { const tram = kit.live(line), cabin = kit.live(tram, 0, 0.1, 0); cabin.rotation.y = -Math.PI / 2; funicular(kit, cabin, name); return { tram, cabin } })
+    // One pair of rails, and two where the cars meet.
+    const aside = (k: number) => 0.3 * ramp(k, 0.34, 0.43) * (1 - ramp(k, 0.57, 0.66))
+    for (const s of [-1, 1]) { const side = new T.CatmullRomCurve3(Array.from({ length: 33 }, (_, i) => { const k = 0.34 + i / 100, v = track.getPointAt(k); return new T.Vector3(v.x + s * aside(k), v.y, v.z) })); kit.mesh(line, new T.TubeGeometry(side, 40, 0.07, 5), '#5a4a44'); for (const q of [-0.16, 0.16]) kit.mesh(line, new T.TubeGeometry(side, 40, 0.026, 4), '#c9ced4').position.set(q, 0.05, 0) }
     // The terrace everybody walks out on, and the ones who came up for it.
     const EDGE = top.z + 0.42, DECK = top.y - 0.1
     kit.box(railway, '#c9bca4', 1.65, 0.08, 0.75, 1.15, DECK - 0.08, top.z + 0.08); for (const x of [0.42, 1.15, 1.88]) for (const z of [EDGE - 0.05, EDGE - 0.6]) kit.rod(railway, '#8f8676', [x, DECK - 1.3, z], [x, DECK, z], 0.04)
@@ -399,10 +402,9 @@ export default defineScene(place, {
       seconds: 12.5,
       cues: [[0.1, () => sound.tune('86:.5 86', { bpm: 300, vol: 0.12 })], [0.6, () => sound.glide(90, 170, { dur: 4, type: 'triangle', vol: 0.1 })], [4.8, () => sound.tune('79 84', { bpm: 260 })], [6.6, () => sound.tune('67:.5 72:.5 76:.5 79:2', { bpm: 170, voice: 'glass', vol: 0.12 })], ...[7.4, 8.2].map((s): [number, () => void] => [s, () => { sound.note(96, { voice: 'wood', dur: 0.05, vol: 0.12 }); sparks.burst(camera.getWorldPosition(new T.Vector3()), { n: 8, colors: ['#ffffff'], speed: 0.4, up: 0.3, life: 0.4 }) }]), [9.7, () => sound.tune('86:.5 86', { bpm: 300, vol: 0.1 })], [10, () => sound.glide(170, 90, { dur: 2.1, type: 'triangle', vol: 0.08 })]],
       play(t) {
-        const k = ramp(t, 0.5, 4.7) - ramp(t, 9.9, 12.3), d = track.getTangentAt(0.03 + 0.94 * k)
-        track.getPointAt(0.03 + 0.94 * k, tram.position)
-        tram.rotation.x = Math.atan2(d.y, -d.z)
-        cabin.position.x = 0.012 * Math.sin(t * 30) * (k > 0 && k < 1 ? 1 : 0)
+        const k = ramp(t, 0.5, 4.7) - ramp(t, 9.9, 12.3)
+        // On one rope: when one goes up, the other comes down, and each keeps to its own side.
+        cabins.forEach(({ tram, cabin }, i) => { const on = 0.04 + 0.92 * (i ? 1 - k : k), d = track.getTangentAt(on); track.getPointAt(on, tram.position); tram.position.x += (i ? -1 : 1) * aside(on); tram.rotation.x = Math.atan2(d.y, -d.z); cabin.position.x = 0.012 * Math.sin(t * 30 + i) * (k > 0 && k < 1 ? 1 : 0) })
         // Out to the railing, a good look, and back in.
         riders.forEach(({ p, x, size }, i) => {
           const out = part(t, 4.9 + i * 0.15, 5.9 + i * 0.2), back = part(t, 8.8 + i * 0.1, 9.6 + i * 0.08), go = smooth(out) * (1 - smooth(back)), walks = (out > 0 && out < 1) || (back > 0 && back < 1), wave = hold(t, 6.6, 6.9, 8.4, 8.7)
